@@ -4,6 +4,7 @@ import type { en } from './en'
 export default {
   fitWidthUpTo100: 'चौड़ाई के हिसाब से फ़िट करें (100% तक)',
   regions: 'ऊपरी बार और एडिटर के बीच जाएँ',
+  statusBar: 'स्टेटस बार',
   // Record melody (docs/spec/music/hum.md)
   humTitle: 'धुन रिकॉर्ड करें',
   humCountIn: 'शुरुआती गिनती के बाद गाएँ: {beats}',

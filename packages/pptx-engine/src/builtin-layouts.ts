@@ -11,6 +11,7 @@ import { Buffer } from 'buffer'
  * override + slideMaster registration (rels + sldLayoutIdLst), so the result
  * is a regular layout PowerPoint also understands.
  */
+import { nextMasterNumber, withRelationshipPrefix } from './glad/new-parts'
 import type { PackageArchive } from './zip'
 import { relsPathFor, resolveTarget } from './zip'
 import { hasContentTypeOverride, maxRelationshipIdNumber } from './xml-utils'
@@ -228,14 +229,10 @@ export function ensureBuiltinLayout(
     ),
   )
 
-  // sldLayoutId ids live in the ≥2147483648 range per spec
-  let maxId = 2147483648
-  for (const m of masterXml.matchAll(/<p:sldLayoutId\s[^>]*\bid="(\d+)"/g))
-    maxId = Math.max(maxId, Number(m[1]))
-  const idTag = `<p:sldLayoutId id="${maxId + 1}" r:id="${rid}"/>`
+  const idTag = `<p:sldLayoutId id="${nextMasterNumber(archive)}" r:id="${rid}"/>`
   const nextMaster = masterXml.includes('</p:sldLayoutIdLst>')
     ? masterXml.replace('</p:sldLayoutIdLst>', () => `${idTag}</p:sldLayoutIdLst>`)
     : masterXml.replace(/(<p:clrMap\b[^>]*\/>)/, `$1<p:sldLayoutIdLst>${idTag}</p:sldLayoutIdLst>`)
-  archive.entries.set(masterPath, Buffer.from(nextMaster, 'utf8'))
+  archive.entries.set(masterPath, Buffer.from(withRelationshipPrefix(nextMaster), 'utf8'))
   return layoutPath
 }

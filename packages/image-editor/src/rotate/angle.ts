@@ -2,7 +2,7 @@
 // Rotate by angle (docs/spec/image-editor.md, Rotate and flip the image › Rotate by angle…):
 // every layer and mask turned about the canvas centre onto a canvas grown to the turned
 // image's bounding box, resampled once by the free transform's homography; a multiple of 90°
-// takes the lossless turn. One undo step through `doc.resize`.
+// takes the lossless turn. One undo step through `resize` (doc-steps.ts).
 import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
 import { blank, type Pixels } from '../pixels'

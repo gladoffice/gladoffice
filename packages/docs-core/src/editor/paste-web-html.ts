@@ -26,7 +26,22 @@ import { Fragment } from '@tiptap/pm/model'
 
 export { isForeignPasteHtml } from './paste-source'
 
-const PUSHDOWN_PROPS = ['font-family', 'font-size', 'color'] as const
+const PUSHDOWN_PROPS = [
+  'font-family',
+  'font-size',
+  'color',
+  'background-color',
+  'vertical-align',
+] as const
+
+/** A property an element gives the text in it: a block's own fill and vertical alignment are
+ *  not its text's, and <sup> and <sub> say theirs by name */
+function declared(el: HTMLElement, prop: string): string {
+  if (prop === 'vertical-align' && /^SU[PB]$/.test(el.tagName))
+    return el.tagName === 'SUP' ? 'super' : 'sub'
+  const ofText = !/^(background-color|vertical-align)$/.test(prop) || el.tagName === 'SPAN'
+  return ofText ? el.style.getPropertyValue(prop) : ''
+}
 
 /** Table subtrees are left alone: spreadsheet payloads route through the
  *  cell-unwrap lanes, and web-table cell styling keeps today's behavior. */
@@ -62,7 +77,7 @@ export function pushDownWebInlineStyles(html: string): string {
     // chain up to (and including) body — blocks and spans alike
     const effective = (node: Text, prop: string): string => {
       for (let el = node.parentElement; el; el = el.parentElement) {
-        const v = el.style.getPropertyValue(prop)
+        const v = declared(el, prop)
         if (v) return v
         if (el === body) break
       }

@@ -29,6 +29,7 @@ export default {
   aiFillHintInApp: 'AIモデルで不要な物や汚れを取り除きます。',
   searchCommands: 'コマンドを検索',
   regions: '上部バーとエディターの間でフォーカスを移動',
+  statusBar: 'ステータスバー',
   fontOnDevice: 'このデバイス上',
   fontGladOffice: 'GladOfficeフォント',
   fontInDocument: 'このドキュメント内',
@@ -57,6 +58,9 @@ export default {
   alignTop: '上端揃え',
   alignVCenter: '垂直方向中央揃え',
   alignBottom: '下端揃え',
+  distributeH: 'Distribute horizontally',
+  distributeV: 'Distribute vertically',
+  autoSelectGroup: 'Auto-select group',
   applyingFilter: 'フィルターを適用中… {percent}',
   upscaleEnhance: 'スマート拡大・補正',
   upscale: 'スマート拡大',
@@ -287,6 +291,5 @@ export default {
   lossTextSettings:
     'このテキストから、文字間隔、行間、揃えなど、このエディターにないPhotoshopの設定が失われました。「元に戻す」で復元できます。',
   lossHdr: '保存するとHDRゲインマップは含まれないため、HDR画面では写真の明るさが抑えられます。',
-  restoredFlat: '復元用コピーから復元しました。次の調整レイヤーはピクセルになりました：{layers}',
   lossColors: 'sRGB外の色はsRGBに変換されました。保存すると変換後の色が書き込まれます。',
 } satisfies Record<keyof typeof en, string>

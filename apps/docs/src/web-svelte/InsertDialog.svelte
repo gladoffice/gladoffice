@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { bookmarkRanges, deleteBookmark } from '@gladoffice/docs-core/editor/bookmarks'
+  import { newBookmark } from '@gladoffice/docs-core/editor/new-bookmark'
   import { untrack } from 'svelte'
   import { getMarkRange } from '@tiptap/core'
   import type { ChartDisplay, NewChart } from '@gladoffice/docx-engine'
@@ -77,15 +79,10 @@
   let name = $state('')
   let error = $state<StringKey | null>(null)
   function collect() {
-    const result: { name: string; pos: number; preview: string }[] = []
-    const source = kind === 'crossRef' ? editor : target
-    source.state.doc.descendants((node, pos) => {
-      if (Array.isArray(node.attrs.bookmarks))
-        for (const name of node.attrs.bookmarks)
-          result.push({ name, pos, preview: node.textContent.slice(0, 40) })
-      return !node.isLeaf
-    })
-    return result
+    const { doc } = (kind === 'crossRef' ? editor : target).state
+    return [...bookmarkRanges(doc)].flatMap(([name, { pos, from, to }]) =>
+      name.startsWith('_') ? [] : [{ name, pos, preview: doc.textBetween(from, to, ' ') }],
+    )
   }
   let bookmarks = $state(collect())
   let cols = $state(5)
@@ -125,28 +122,17 @@
       error = 'ribbonBookmarkNameInvalid'
       return
     }
-    if (bookmarks.some((b) => b.name === trimmed)) {
+    if (bookmarkRanges(target.state.doc).has(trimmed)) {
       error = 'ribbonBookmarkExists'
       return
     }
-    const cursor = target.state.selection.$from
-    let pos: number | null = null
-    for (let depth = cursor.depth; depth >= 1; depth--)
-      if (['docParagraph', 'docHeading', 'docListItem'].includes(cursor.node(depth).type.name)) {
-        pos = cursor.before(depth)
-        break
-      }
-    if (pos === null) {
+    if (!initial.selection.$from.parent.isTextblock || !initial.selection.$to.parent.isTextblock) {
       error = 'ribbonBookmarkNoCursor'
       return
     }
-    const node = target.state.doc.nodeAt(pos)!
-    target.view.dispatch(
-      target.state.tr.setNodeMarkup(pos, undefined, {
-        ...node.attrs,
-        bookmarks: [...(node.attrs.bookmarks ?? []), trimmed],
-      }),
-    )
+    const { tr } = target.state
+    newBookmark(tr, selection.from, selection.to, trimmed)
+    target.view.dispatch(tr)
     session.acceptOwnChange()
     bookmarks = collect()
     name = ''
@@ -154,15 +140,9 @@
   }
   function removeBookmark(entry: { name: string; pos: number }) {
     if (!session.valid() || !supported) return
-    const node = target.state.doc.nodeAt(entry.pos)
-    if (!node) return
-    const rest = ((node.attrs.bookmarks ?? []) as string[]).filter((n) => n !== entry.name)
-    target.view.dispatch(
-      target.state.tr.setNodeMarkup(entry.pos, undefined, {
-        ...node.attrs,
-        bookmarks: rest.length ? rest : null,
-      }),
-    )
+    const { tr } = target.state
+    deleteBookmark(tr, entry.name)
+    target.view.dispatch(tr)
     session.acceptOwnChange()
     bookmarks = collect()
   }
@@ -175,8 +155,10 @@
         marks: [{ type: 'refField', attrs: { name: entry.name } }],
       })
     else {
-      const dom = target.view.nodeDOM(entry.pos) as HTMLElement | null
-      scrollIntoViewGently(dom, { block: 'center' })
+      const dom = target.view.nodeDOM(entry.pos)
+      scrollIntoViewGently(dom instanceof HTMLElement ? dom : (dom?.parentElement ?? null), {
+        block: 'center',
+      })
     }
     onClose()
   }
@@ -201,7 +183,7 @@
             .chain()
             .focus()
             .setTextSelection({ from: link.from, to: link.to })
-            .setMark('link', { href, rId: null, tooltip: link.tooltip })
+            .setMark('link', { href, rId: null, kept: null, tooltip: link.tooltip })
             .run()
         else
           target
@@ -219,7 +201,7 @@
           .chain()
           .focus()
           .setTextSelection({ from: selection.from, to: selection.to })
-          .setMark('link', { href, rId: null })
+          .setMark('link', { href, rId: null, kept: null })
           .run()
       else {
         const content = {
@@ -322,7 +304,8 @@
             disabled={!writable}
             data-tip={entry.preview}
             onclick={() => bookmarkAction(entry)}>{entry.name}</button
-          ><span class="bookmark-preview">{entry.preview}</span>{#if kind === 'bookmark'}<button
+          ><span class="bookmark-preview">{entry.preview.slice(0, 40)}</span
+          >{#if kind === 'bookmark'}<button
               class="bookmark-del"
               disabled={!writable}
               aria-label={t('ribbonBookmarkDeleteTip')}

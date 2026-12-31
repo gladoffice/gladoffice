@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { untrack } from 'svelte'
+import type { Layer } from '../pixels'
 import type { ToolContext } from '../tools/context'
 
 /** An editor command owns its turn until its returned work finishes, including on failure. */
@@ -56,6 +57,27 @@ export class CommandQueue {
     }
   }
 }
+
+/**
+ * A layer command: `one` on `layer` (the active one), or `many` on all the chosen layers when it is
+ * one of several (docs/spec/image-editor.md, Layer model › Several layers).
+ */
+export const enqueueLayers = (
+  ctx: ToolContext,
+  one: (index: number) => unknown,
+  many: (code: typeof import('../layers/several'), layers: Layer[]) => void,
+  layer = ctx.doc.layers[ctx.doc.active],
+) =>
+  enqueueLayer(
+    ctx,
+    (i) => {
+      const { several } = ctx.doc
+      return several?.includes(layer!)
+        ? import('../layers/several').then((code) => many(code, several))
+        : one(i)
+    },
+    layer,
+  )
 
 /** A layer row or shortcut keeps its layer even if an earlier command changes the stack. */
 export function enqueueLayer(

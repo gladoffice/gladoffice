@@ -30,6 +30,7 @@ export default {
   aiFillHintInApp: 'Entfernt Objekte oder Bildfehler mit einem KI-Modell.',
   searchCommands: 'Befehle suchen',
   regions: 'Zwischen der oberen Leiste und dem Editor wechseln',
+  statusBar: 'Statusleiste',
   fontOnDevice: 'Auf diesem Gerät',
   fontGladOffice: 'GladOffice-Schriften',
   fontInDocument: 'In diesem Dokument',
@@ -58,6 +59,9 @@ export default {
   alignTop: 'Obere Kanten ausrichten',
   alignVCenter: 'Vertikale Mitten ausrichten',
   alignBottom: 'Untere Kanten ausrichten',
+  distributeH: 'Distribute horizontally',
+  distributeV: 'Distribute vertically',
+  autoSelectGroup: 'Auto-select group',
   applyingFilter: 'Filter wird angewendet… {percent}',
   upscaleEnhance: 'Intelligent vergrößern und verbessern',
   upscale: 'Intelligent vergrößern',
@@ -293,8 +297,6 @@ export default {
     'Dieser Text hat die Photoshop-Einstellungen verloren, die dieser Editor nicht kennt, etwa Zeichenabstand, Zeilenabstand und Ausrichtung. Mit „Rückgängig“ werden sie wiederhergestellt.',
   lossHdr:
     'Beim Speichern wird die HDR-Verstärkungskarte weggelassen, sodass das Foto auf einem HDR-Bildschirm weniger hell wirkt.',
-  restoredFlat:
-    'Aus einer Wiederherstellungskopie wiederhergestellt. Diese Einstellungsebenen sind jetzt Pixel: {layers}',
   lossColors:
     'Farben außerhalb von sRGB wurden in sRGB konvertiert; beim Speichern werden die konvertierten Farben geschrieben.',
 } satisfies Record<keyof typeof en, string>

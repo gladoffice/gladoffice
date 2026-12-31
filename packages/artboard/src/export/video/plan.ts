@@ -28,6 +28,8 @@ interface VideoSettings {
   pages?: number[]
   /** ms a page without its own time (`advanceAfter`) stays */
   perPage: number
+  /** ms a video document stops at (absent: the editor's 30 minutes); a recorded talk plays whole */
+  longest?: number
 }
 
 export interface PlannedPage {
@@ -105,11 +107,18 @@ export function planVideo(doc: ArtboardDocument, settings: VideoSettings): Video
     const page = doc.pages[index]
     if (!page) continue
     const timeline = buildTimeline(page, pageContext(doc, page))
-    // a video's scene lasts its length exactly, its clicks played as automatic steps, and
-    // the video stops at 30 minutes (docs/spec/video.md, 1)
-    const { duration, clicks } = isVideo(doc)
-      ? { duration: Math.min(sceneLength(page), VIDEO_MAX - start), clicks: [] }
-      : pageTiming(timeline, page.advanceAfter, settings.perPage)
+    // a video's scene (and a slide's timeline, straight through its pause points) lasts its
+    // length exactly, its clicks played as automatic steps, and the video stops at 30 minutes
+    // (docs/spec/video.md, 1)
+    const { duration, clicks } =
+      isVideo(doc) || page.timeline
+        ? {
+            duration: isVideo(doc)
+              ? Math.min(sceneLength(page), (settings.longest ?? VIDEO_MAX) - start)
+              : sceneLength(page),
+            clicks: [],
+          }
+        : pageTiming(timeline, page.advanceAfter, settings.perPage)
     if (isVideo(doc) && duration <= 0) break
     const planned: PlannedPage = { index, start, duration, clicks, timeline }
     const tr = page.transition
@@ -270,13 +279,19 @@ export function outputSize(
   return { width: even(width * s), height: even(height * s) }
 }
 
-/** where a page of `width` × `height` goes in a frame: as large as fits, centred */
+/**
+ * Where a page of `width` × `height` goes in a frame: as large as fits, centred. A frame that
+ * differs from the page's shape only by its even sides is filled, with no line at an edge.
+ */
 export function placementIn(
   frame: { width: number; height: number },
   width: number,
   height: number,
 ): { scale: number; x: number; y: number } {
-  const scale = Math.min(frame.width / width, frame.height / height)
+  const fit = Math.min(frame.width / width, frame.height / height)
+  const fill = Math.max(frame.width / width, frame.height / height)
+  const rounded = Math.max(frame.width - width * fit, frame.height - height * fit) < 2
+  const scale = rounded ? fill : fit
   return { scale, x: (frame.width - width * scale) / 2, y: (frame.height - height * scale) / 2 }
 }
 

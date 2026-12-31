@@ -519,6 +519,8 @@ test('Docs first open holds none of the parts it loads on use', () => {
   for (const module of [
     'packages/docx-engine/src/metafile.ts',
     'packages/docx-engine/src/tiff.ts',
+    'packages/docx-engine/src/mtef.ts',
+    'packages/docx-engine/src/glad/diagram-parts.ts',
     'packages/docx-engine/src/patch.ts',
     'packages/docx-engine/src/parse.ts',
     'node_modules/jszip/dist/jszip.min.js',
@@ -542,6 +544,17 @@ test('Docs first open holds none of the parts it loads on use', () => {
     'apps/docs/src/web-svelte/Ribbon.svelte',
   ])
     assert.deepEqual(checkModuleGraph(build(module)), [])
+  const worker = (module) => ({
+    ...report([]),
+    firstOpen: { docs: ['assets/parse-worker.js'] },
+    modules: { 'worker:assets/parse-worker.js': ['packages/docx-engine/src/parse.ts', module] },
+  })
+  for (const reader of ['mtef', 'glad/diagram-parts', 'metafile', 'tiff'])
+    assert.match(
+      checkModuleGraph(worker(`packages/docx-engine/src/${reader}.ts`)).join(),
+      /entered its parse worker/,
+    )
+  assert.deepEqual(checkModuleGraph(worker('node_modules/jszip/dist/jszip.min.js')), [])
 })
 
 test('the .gladdoc codec is not in any first-open chunk', () => {

@@ -10,6 +10,7 @@ import {
   ikKeyBoneId,
   ikSettingsAt,
   setupPose,
+  stretchedMatrices,
   validIk,
 } from '../bones/pose'
 import type { BoneLocal, Pose } from '../bones/types'
@@ -45,7 +46,7 @@ export interface BoneRotateOptions extends BoneEditOptions {
   snapDegrees?: number
 }
 
-type BoneValuesPatch = Partial<Pick<Bone, 'x' | 'y' | 'rotation' | 'length'>>
+type BoneValuesPatch = Partial<Pick<Bone, 'length'> & BoneLocal>
 
 function angleOf(matrix: Matrix): number {
   return (Math.atan2(matrix.b, matrix.a) * 180) / Math.PI
@@ -60,9 +61,11 @@ function workingPose(editor: Editor): { project: Project; pose: Pose } {
   }
 }
 
+/** The parent bone's matrix, stretched as its children are placed on it. */
 function parentWorld(project: Project, pose: Pose, boneId: BoneId): Matrix {
   const parentId = project.bones?.[boneId]?.parentId
-  return (parentId && boneWorldMatrices(project, pose).get(parentId)) || IDENTITY
+  const worlds = stretchedMatrices(boneWorldMatrices(project, pose), pose)
+  return (parentId && worlds.get(parentId)) || IDENTITY
 }
 
 /** The IK target that moves when `boneId` (a bone of that constraint's chain) is dragged. */
@@ -96,7 +99,8 @@ export function addBoneByDrag(editor: Editor, from: Vec2, to: Vec2): BoneId {
 /**
  * Sets a bone's values. Design mode: the setup pose (carrying parts and children unless
  * `carry` is false). Animate mode: `x`, `y` and `rotation` at the playhead through the
- * auto-key path; `length` is not animated and always changes the setup.
+ * auto-key path, `scaleX` too (no setup pose has a stretch); `length` is not animated and
+ * always changes the setup.
  */
 export function editBone(
   editor: Editor,

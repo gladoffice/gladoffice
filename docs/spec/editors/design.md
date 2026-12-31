@@ -26,7 +26,9 @@ page with fields`). Acceptance (Chromium, `e2e/web/bulk-create-alignment.spec.ts
   `Design Bulk create is in the File menu and on the toolbar once the page has fields`,
   `Slides Bulk create is in the File menu and on the toolbar once the page has fields`,
   `Website has no Bulk create`. Replacing a slide moves its section start to the first
-  generated slide and puts the generated slides in its custom shows in row order.
+  generated slide and puts the generated slides in its custom shows in row order. A CSV or TSV
+  file is read in its own encoding, also the GBK of a Chinese Excel (`Bulk create reads a CSV
+saved in GBK`, `components/dialogs/dialog-effects.test.ts`).
 - **First open** (coordinator decision, 2026-11-15: the Slides first-open CSS budget,
   quality.md, Budgets). Design, Slides and Website & App open without the code and the
   styles of what the opening does not show. These load when they are first shown
@@ -1032,10 +1034,9 @@ reader keeps whole has no problem`, `packages/templates/src/stray-fields-check.t
   ids and the document's own fields are always written.
 - **Forward safety** (owner direction, 2026-11-23; minor versions, owner decision,
   2026-11-25; the rule of all four formats is docs/format/README.md, Versions and
-  extensions). Later versions will add fields (an animated presentation's slide timelines,
-  pause points, segment notes); a version that reads only some of a file must never open it
+  extensions). Later versions add fields (6.1's are listed in docs/format/CHANGELOG.md); a version that reads only some of a file must never open it
   and drop the rest on the next save. The version is `schema` (major, 6) and `minor`
-  (absent: 0; GladOffice writes it only above 0; this version knows minor 0,
+  (absent: 0; GladOffice writes it only above 0; this version knows minor 1,
   `GLAD_SCHEMA_VERSION` and `GLAD_MINOR` in `glad-schema.ts`).
   - A higher major is refused whole with the newer-file error every format gives
     (`NewerFormatError`, `format: "glad"`): "This design was made with a newer GladOffice
@@ -1086,7 +1087,7 @@ else`. Acceptance: `the reader names each value it resets or
 drops in its notes`, and `read(write(doc)) equals doc for templates of every kind` with no
   reset.
 - **The published JSON Schema** (`gladSchema()`, `/schema/glad.json` and
-  `/schema/glad-6.0.json`; architecture.md, Site metadata) describes `document.json` at its
+  `/schema/glad-6.1.json`; architecture.md, Site metadata) describes `document.json` at its
   root and a page file at `#/$defs/page`, with the `app` objects: a video, audio or 3D
   model's `src` is a `media/<16 hex>.<ext>` path or a `data:` URL. The optional fields have
   their types and ranges, as the reader's checks accept them, so a value the reader would
@@ -1233,7 +1234,8 @@ never the browser print`
 
 ### Steps and sessions
 
-What is one undo step in Design, Slides, Video and Website & App (`store/steps.svelte.ts`):
+What is one undo step in Design, Slides, Video and Website & App (`store/steps.svelte.ts`); Undo
+goes back 100 steps (`HISTORY_LIMIT`):
 
 - **Every edit is a step.** A gesture (a drag, a slider, a colour being dragged) is one. A
   change with no gesture open is a step of its own: a click on a swatch, a typed HEX value, the

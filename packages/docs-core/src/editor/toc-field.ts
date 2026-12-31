@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // What the document's contents fields list, for Update Table (references.ts) and for the page
 // numbers of a new layout (docs/spec/docs-references-ui.md).
+// the type of editor.storage.listNumbering, also for a package that reads this file without the extensions
+import type {} from './extensions/block-nodes'
+import { bookmarkRanges, bookmarkNames } from './bookmarks'
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import {
@@ -39,24 +42,27 @@ function tocSources(switches: Map<string, string>) {
     noPage && { levelOf, noPage, takes: (level: number) => headings && (listed?.(level) ?? true) }
   )
 }
-const bookmarksOf = ({ attrs }: PmNode): string[] => [
-  ...(attrs.bookmarks ?? []),
-  ...(attrs.hiddenBookmarks ?? []),
-]
-/** the top-level blocks with text inside a bookmark, by position, and whether all their text is;
- *  null when its start or end is not found. The editor knows where a bookmark starts only, so
- *  the opened file's XML says where it ends; one made since then holds its paragraph. */
+/** Paragraph anchors and passthrough blocks still take their ends from the file. */
 function bookmarkedBlocks(doc: PmNode, blocks: Block[], bookmark: string) {
   const same = (name: string) => name.toLowerCase() === bookmark.trim().toLowerCase()
   const value = (tag: string, name: string) =>
     decodeEntities(new RegExp(`\\sw:${name}=["']([^"']*)`).exec(tag)?.[1] ?? '')
   const hasText = (xml: string) => /<w:t[\s>]/.test(xml)
   const inside = new Map<number, boolean>()
+  const range = [...bookmarkRanges(doc)].find(([name]) => same(name))?.[1]
+  if (range?.inline) {
+    doc.forEach((node, pos) => {
+      const end = pos + node.nodeSize - 1
+      if (pos < range.to && end > range.from)
+        inside.set(pos, pos + 1 >= range.from && end <= range.to)
+    })
+    return inside
+  }
   let id: string | undefined
   let ended = false
   doc.forEach((node, pos) => {
     if (ended) return
-    const own = bookmarksOf(node).some(same)
+    const own = bookmarkNames(node).some(same)
     const open = id !== undefined
     // in a content control a mark may stand beside the paragraph, where the editor has none
     if (!open && node.isTextblock && !own && !node.attrs.sdtShell) return
@@ -103,7 +109,8 @@ export function collectTocEntries(
     const own = headings[index]?.level
     const style = styles?.get(String(node.attrs.styleId))?.name.toLowerCase() ?? ''
     const level = levelOf.get(style) ?? (own && (takes(own) || unnamed.has(own)) ? own : undefined)
-    const text = visibleText(node)
+    // the list keeps its words when a tracked deletion in the heading is accepted
+    const text = visibleText(node, false)
     if (level === undefined || !text.trim()) return
     cut ||= inside?.get(pos) === false
     entries.push({
@@ -186,7 +193,11 @@ export function tocTargets(editor: Editor, blocks: Block[]): Map<number, number>
     doc.forEach((node, pos) => {
       const xml = node.isTextblock ? '' : xmlOfNode(node, blocks)
       const starts = xml.matchAll(/<w:bookmarkStart\b[^>]*\bw:name="([^"]+)"/g)
-      names.push(...bookmarksOf(node), ...[...starts].map((m) => m[1]!))
+      names.push(
+        ...bookmarkNames(node),
+        ...node.children.flatMap(bookmarkNames),
+        ...[...starts].map((m) => m[1]!),
+      )
       // a bookmark that starts between paragraphs is of the next one
       if (node.attrs.invisibleMarker) return
       for (const name of names.map(decodeEntities)) if (!anchors.has(name)) anchors.set(name, pos)

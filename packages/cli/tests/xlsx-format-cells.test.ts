@@ -176,3 +176,43 @@ it('sheet apply refuses cell protection over more than 10,000 cells', async () =
   expect(result.code).not.toBe(0)
   expect(result.stdout + result.stderr).toContain('10,000')
 })
+
+it('a deleted edge takes its outline along, and the next row gets none', async () => {
+  const file = await book(tempDir(), [
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9],
+  ])
+  const outline = { border: { type: 'outline', style: 'thick' } }
+  const result = await apply(file, [
+    { op: 'formatRange', sheet: 'table', range: 'A1:C3', format: outline },
+    { op: 'deleteRows', sheet: 'table', row: 3, count: 1 },
+    { op: 'insertCols', sheet: 'table', column: 'A', count: 1 },
+  ])
+  expect(result.code, result.stdout).toBe(0)
+  const sides = async (address: string) => {
+    const { border } = await cellFormat(file, address)
+    return ['top', 'right', 'bottom', 'left'].filter((side) => edge(border, side))
+  }
+  expect(await sides('B1')).toEqual(['top', 'left'])
+  expect(await sides('B2')).toEqual(['left'])
+  expect(await sides('C2')).toEqual([])
+  expect(await sides('D2')).toEqual(['right'])
+})
+
+it('null takes an alignment back to the default', async () => {
+  const file = await book(tempDir(), [[1]])
+  const format = (horizontalAlign: string | null, verticalAlign: string | null) => ({
+    op: 'formatRange',
+    sheet: 'table',
+    range: 'A1',
+    format: { horizontalAlign, verticalAlign },
+  })
+  expect((await apply(file, [format('distributed', 'distributed')])).code).toBe(0)
+  expect((await cellFormat(file, 'A1')).xf).toContain('vertical="distributed"')
+  expect((await apply(file, [format(null, null)])).code).toBe(0)
+  expect((await cellFormat(file, 'A1')).xf).not.toMatch(/horizontal=|vertical=/)
+  // and one set earlier in the same batch
+  expect((await apply(file, [format('center', 'top'), format(null, null)])).code).toBe(0)
+  expect((await cellFormat(file, 'A1')).xf).not.toMatch(/horizontal=|vertical=/)
+})

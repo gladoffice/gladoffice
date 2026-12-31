@@ -6,6 +6,7 @@
 // which the editor fetches while idle (docs/spec/image-editor.md, Budgets): a dynamic import
 // carries the list of every file its part needs, and in the editor's own chunk those lists
 // were the first open's (apps/web/config/shared-helpers.ts, imageOnUse).
+import '../late/words'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import type { EditorContext } from '@gladoffice/platform'
 import type { Params } from '@gladoffice/i18n'
@@ -73,22 +74,21 @@ export async function batchConvert(editor: Dialogs, exportFile: EditorContext['e
   editor?.openDialog(BatchDialog, { exportFile })
 }
 
-/** a notice of the tab in one dialog: `notes`, what a save loses and a recovery copy's flat layers */
+/** a notice of the tab in one dialog: `notes`, and what a save loses */
 export async function sayOnce(
   tab: { lang: string; editor: Dialogs },
   notes: [Key, Params?][],
   loses: readonly Loss[],
-  { flattened = [], undrawn = [] }: Partial<Decoded>,
+  { undrawn = [] }: Partial<Decoded>,
   asks: boolean,
 ) {
   await new Promise((resolve) => setTimeout(resolve, 0))
   const code = uiLang(tab.lang)
   const strings = await stringsFor(code)
   const parts = notes.map(([key, params]) => text(strings, code, key, params))
-  if (loses.length || undrawn.length || flattened.length) {
-    const { flattenedText, lossText } = await import('../formats/loss-text')
-    if (loses.length || undrawn.length) parts.push(await lossText(loses, undrawn, code, asks))
-    if (flattened.length) parts.push(await flattenedText(flattened, code))
+  if (loses.length || undrawn.length) {
+    const { lossText } = await import('../formats/loss-text')
+    parts.push(await lossText(loses, undrawn, code, asks))
   }
   const { default: Notice } = await import('../formats/Notice.svelte')
   tab.editor?.openDialog(Notice, { message: parts.join(' ') })

@@ -356,8 +356,6 @@ export default {
   truncated: 'Ce fichier est endommagé : une partie de l’image est manquante.',
   savedFlat:
     'Enregistré en une seule image aplatie : seul un fichier PSD ou .gladimage conserve les calques.',
-  savedAdjustments:
-    'Ces calques de réglage ont été enregistrés sous forme de pixels dans le PSD : {layers}',
   rawNoPreview: 'Ce fichier RAW d’appareil photo ne contient aucune image d’aperçu à ouvrir.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Conversion par lot',
@@ -458,7 +456,6 @@ export default {
   documentInfo: 'Informations sur le document',
   pngTextDamaged:
     'L’image n’a pas été enregistrée : le texte ou la structure du PNG est endommagé ({chunk}).',
-  // English until translated
   autoTone: 'Tonalité automatique',
   autoColor: 'Couleur automatique',
   autoEnhance: 'Amélioration automatique…',
@@ -485,7 +482,19 @@ export default {
   brushDragKeysMac: '⌃⌥-glisser',
   filmGrain: 'Grain de pellicule',
   vignette: 'Vignettage',
+  lightLeak: 'Light leak',
+  halation: 'Halation',
+  halftone: 'Halftone',
+  glitch: 'Glitch',
+  pencilSketch: 'Pencil sketch',
+  comic: 'Comic',
   roughness: 'Irrégularité',
+  variation: 'Variation',
+  inks: 'Inks',
+  colorInks: 'Four colors',
+  shading: 'Shading',
+  colorSteps: 'Color steps',
+  lineWidth: 'Line width',
   roundness: 'Arrondi',
   looks: 'Styles photo',
   scale: 'Échelle',

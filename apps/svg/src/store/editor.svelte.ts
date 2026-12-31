@@ -2,7 +2,7 @@
 import { getContext, setContext } from 'svelte'
 import { COMPARED, documentEdits } from '@gladoffice/platform/document-edits'
 import { showToast } from '@gladoffice/ui/toast-bus'
-import { boneWorldMatrices, ikBoneIds, poseAt, validIk } from '../bones/pose'
+import { boneWorldMatrices, ikBoneIds, poseAt, stretchedMatrices, validIk } from '../bones/pose'
 import type { Pose, PosePatch } from '../bones/types'
 import { displayProjectAt } from '../engine/apply'
 import type { AnchorRef } from '../engine/path-edit'
@@ -102,7 +102,8 @@ export interface DisplayedBone {
  */
 interface BonePreview {
   seek: number
-  project: Project
+  /** the document's, which an undo back to the same project changes too */
+  revision: number
   patch: PosePatch
 }
 
@@ -168,6 +169,8 @@ class DocumentState {
       before,
       this.#editor.playback.currentTime,
       this.#editor.timeline.autoKey,
+      this.#editor.mode.mode === 'design' ? null : this.#editor.playback.currentTime,
+      this.#editor.posePatch,
     )
     const after = effectiveCommand.apply(before)
     if (after === before) {
@@ -409,6 +412,8 @@ class TimelineState {
 class ViewState {
   /** View › Show bones: the canvas bone overlay (on by default). */
   showBones = $state(true)
+  /** Properties' Fill picker is open: a gradient fill has its handles on the canvas. */
+  fillPickerOpen = $state(false)
 
   setShowBones(show: boolean): void {
     this.showBones = show
@@ -601,7 +606,7 @@ export class Editor {
     const preview = this.bonePreview
     return preview &&
       preview.seek === this.playback.seeks &&
-      preview.project === this.document.project
+      preview.revision === this.document.revision
       ? preview.patch
       : undefined
   })
@@ -645,13 +650,15 @@ export class Editor {
   readonly displayedBones: DisplayedBone[] = $derived.by(() => {
     const project = this.document.project
     if (!project.bones) return []
-    const world = boneWorldMatrices(project, this.displayedPose)
+    const pose = this.displayedPose
+    const world = boneWorldMatrices(project, pose)
+    const stretched = stretchedMatrices(world, pose)
     const targets = new Set(validIk(project).map((constraint) => constraint.targetId))
     const driven = ikBoneIds(project)
     return [...world].map(([id, matrix]) => ({
       id,
       origin: { x: matrix.e, y: matrix.f },
-      tip: applyMatrix(matrix, { x: project.bones![id].length, y: 0 }),
+      tip: applyMatrix(stretched.get(id)!, { x: project.bones![id].length, y: 0 }),
       world: matrix,
       ikTarget: targets.has(id),
       inIk: driven.has(id),
@@ -665,7 +672,8 @@ export class Editor {
   previewBones(patch: PosePatch): void {
     const merged: PosePatch = { ...this.#posePatch }
     for (const [id, values] of Object.entries(patch)) merged[id] = { ...merged[id], ...values }
-    this.bonePreview = { seek: this.playback.seeks, project: this.document.project, patch: merged }
+    const { revision } = this.document
+    this.bonePreview = { seek: this.playback.seeks, revision, patch: merged }
     if (!this.timeline.poseNoticeShown) {
       this.timeline.poseNoticeShown = true
       this.showToast(msg('bones.poseNotSaved'))

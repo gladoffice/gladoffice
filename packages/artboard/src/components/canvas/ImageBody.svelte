@@ -3,7 +3,7 @@
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import type { ImageElement } from '../../types'
-  import { cropGeometry } from '../../utils/crop'
+  import { flippedCropGeometry } from '../../utils/crop'
   import { getRenderBridge, hasRenderBridge, shadowFilter } from './bridge'
   import { isPlainShadow, shadowMatrix } from '../../utils/shadow'
   import { recolorFilter } from '../../utils/recolor-filter'
@@ -21,11 +21,16 @@
   import { isSlot } from '../../media/slot'
   import { canvasHost } from './host'
   import GrainLayer from './GrainLayer.svelte'
+  import { hasPattern } from '../../media/artwork'
+
+  /** Safari and every other WebKit; Chromium's user agent names WebKit too. */
+  const isWebKit = () =>
+    /AppleWebKit\//.test(navigator.userAgent) && !/Chrome\//.test(navigator.userAgent)
 
   let { el }: { el: ImageElement } = $props()
 
   const bridge = hasRenderBridge() ? getRenderBridge() : undefined
-  const crop = $derived(cropGeometry(el))
+  const crop = $derived(flippedCropGeometry(el))
   /** inner and perspective shadows are layers; a plain outer one is a drop shadow */
   const special = $derived(el.shadow && !isPlainShadow(el.shadow) ? el.shadow : null)
   const radius = $derived(el.radius === 'circle' ? '50%' : `${el.radius}px`)
@@ -55,6 +60,16 @@
    * in every picture of the page and the show */
   const editing = embedPlace() === 'canvas' && !mediaIsStill()
   const hinted = editing || slotHints()
+  /**
+   * WebKit draws an SVG's `<pattern>` tile without the canvas's zoom and the screen's, so its
+   * pixels show: there such a picture is laid out at its size in screen pixels and scaled back
+   * (docs/spec/svg-editor.md, Patterns in placed artwork). A blur is in px of the layout.
+   */
+  const layoutScale = $derived(
+    editing && isWebKit() && !el.filters.blur && hasPattern(el.src)
+      ? canvasHost.zoom() * devicePixelRatio
+      : 1,
+  )
   const slot = $derived(isSlot(el) ? el.slot : null)
   const slotSize = $derived(Math.min(el.width, el.height))
   const slotIcon = $derived(
@@ -112,14 +127,15 @@
         }
       : undefined}
     style:position="absolute"
-    style:width="{crop.imgW}px"
-    style:height="{crop.imgH}px"
-    style:left="{crop.left}px"
-    style:top="{crop.top}px"
+    style:width="{crop.imgW * layoutScale}px"
+    style:height="{crop.imgH * layoutScale}px"
+    style:left="{crop.left - (crop.imgW * (layoutScale - 1)) / 2}px"
+    style:top="{crop.top - (crop.imgH * (layoutScale - 1)) / 2}px"
     style:max-width="none"
     style:filter
     style:image-rendering={el.pixelated ? 'pixelated' : undefined}
-    style:transform="scale({el.flipH ? -1 : 1}, {el.flipV ? -1 : 1})"
+    style:transform="scale({(el.flipH ? -1 : 1) / layoutScale}, {(el.flipV ? -1 : 1) /
+      layoutScale})"
   />
 {/snippet}
 

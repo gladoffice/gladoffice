@@ -16,6 +16,7 @@ import type { EditorConfig } from './config'
 import {
   copyStyleAction,
   deleteWithUndo,
+  saysLocked,
   designScale,
   fitCanvas,
   insertElements,
@@ -266,7 +267,7 @@ export function bindShortcuts(
       return
     }
     if (mod && key === 'x') {
-      editor.cutSelection()
+      if (!saysLocked(editor.selection)) editor.cutSelection()
       return
     }
     if (mod && key === 'd') {

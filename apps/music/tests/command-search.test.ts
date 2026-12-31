@@ -57,6 +57,7 @@ const DIRECT = [
   'music.barMenu.duplicateBar',
   'music.barMenu.editChord',
   'music.barMenu.pasteAsNewBars',
+  'music.barMenu.respellNotes',
   'music.dot',
   'music.duplicateBar',
   'music.dur16th',
@@ -84,6 +85,7 @@ const DIRECT = [
   'music.metronome',
   'music.panelSheet',
   'music.pianoKeyboard',
+  'music.pianoRoll',
   'music.play',
   'music.playOnEntry',
   'music.sharpen',
@@ -141,6 +143,7 @@ describe('music command search', () => {
     const commands = await adapter!.commands()
     // docs/spec/command-search.md, Ranking: a well-known command ranks first for its exact name
     expectRanksFirst(commands, 'Metronome', 'music.metronome')
+    expectRanksFirst(commands, 'Piano roll', 'music.pianoRoll')
     expect(commands.length).toBeGreaterThan(50)
     const ids = commands.map((command) => command.id)
     expect(new Set(ids).size).toBe(ids.length)

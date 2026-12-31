@@ -73,7 +73,7 @@ export default {
   untitled_audio: 'Audio sin título',
   label_subtitles: 'Subtítulos',
   action_subtitles: 'Nuevos subtítulos',
-  description_subtitles: 'Editar, sincronizar, revisar y convertir subtítulos junto a su video',
+  description_subtitles: 'Editar, sincronizar, revisar y convertir subtítulos junto a su vídeo',
   untitled_subtitles: 'Subtítulos sin título',
   label_scene3d: '3D',
   action_scene3d: 'Nueva escena 3D',
@@ -107,6 +107,7 @@ export default {
   convertTo: 'Convertir a',
   convertOneForAll: 'Un formato para todos',
   convertPerType: 'Un formato por tipo',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'Imágenes',
   convertQuality: 'Calidad',
   convertResize: 'Cambiar tamaño',
@@ -342,6 +343,7 @@ export default {
   storageUnavailable: 'El almacenamiento del navegador no está disponible: {error}',
   errorDiskFull:
     'El disco está lleno. Libera espacio e inténtalo de nuevo, o guarda un documento abierto en otro lugar con «Guardar como».',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Este navegador no permite guardar la elección de idioma.',
   recoveryAvailable: 'Hay una copia de recuperación local de «{name}».',
   recoveryAvailableMany: 'Trabajo sin guardar de una sesión anterior: {n} documentos.',
@@ -432,6 +434,7 @@ export default {
   fontNoticeSimilarFont: 'una fuente similar',
   fontsReplacedAsk: 'Estas fuentes no están disponibles aquí y se sustituirán: {fonts}',
   fontsReplacedContinue: 'Continuar',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'Editor de este archivo',
   openWithEditor: 'Abrir con {editor}',
   markdownAsSource: 'Editando el código fuente de Markdown.',
@@ -497,8 +500,6 @@ export default {
   errorFileInUse: 'Otro programa está usando el archivo. Inténtalo de nuevo.',
   errorFolderMissing:
     'No se encuentra su unidad o carpeta. Conéctala e inténtalo de nuevo, o guarda un documento abierto en otro lugar con Guardar como.',
-  replaceFolderConfirm: '{name} ya existe en esta carpeta. ¿Quieres reemplazarlo?',
-  replaceFolder: 'Reemplazar',
   starFile: 'Marcar «{name}» con una estrella',
   unstarFile: 'Quitar la estrella de «{name}»',
   removeRecent: 'Quitar «{name}» de la lista',
@@ -735,6 +736,7 @@ export default {
   errorNewerFile:
     '«{name}» se creó con una versión más reciente de GladOffice. Guárdalo con otro nombre.',
   errorOtherKind: '«{name}» contiene otro tipo de documento de GladOffice. Elige otro nombre.',
+  replaceFolderConfirm: '{name} ya existe en esta carpeta. ¿Quieres reemplazarlo?',
   errorUncheckedTarget:
     'No se pudo leer «{name}» para comprobar si es un proyecto creado con una versión más reciente de GladOffice. Guárdalo con otro nombre.',
   errorChangedOnDisk: 'Otro programa ha modificado «{name}» en el disco desde que se abrió aquí.',
@@ -841,6 +843,8 @@ export default {
     '«{name}» contiene un archivo grande ({size}). El historial guarda una copia completa con cada cambio, así que la carpeta crece en esa misma medida cada vez.',
   gitIgnoresDocument:
     'Git ignora «{path}», así que las versiones de «{name}» se conservan en este dispositivo y no en el historial de la carpeta.',
+  gitVersionKeptHere:
+    'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Guardar con nota…',
   saveWithNote: 'Guardar con nota',
   saveNote: 'Nota',
@@ -881,6 +885,8 @@ export default {
   hiddenDataRemove: 'Quitar',
   hiddenDataRemoved:
     'Se quitaron los datos ocultos. Se volvió a abrir el documento y se reinició el historial de Deshacer.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'No se pudo inspeccionar el documento: {error}',
   hiddenDataChanged:
     'El documento cambió mientras se quitaban los datos ocultos, así que no se quitó nada. Inténtalo de nuevo.',

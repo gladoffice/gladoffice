@@ -105,6 +105,7 @@ export default {
   convertTo: 'แปลงเป็น',
   convertOneForAll: 'ใช้รูปแบบเดียวกันทั้งหมด',
   convertPerType: 'หนึ่งรูปแบบต่อประเภท',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'รูปภาพ',
   convertQuality: 'คุณภาพ',
   convertResize: 'ปรับขนาด',
@@ -334,6 +335,7 @@ export default {
   storageUnavailable: 'ไม่สามารถใช้พื้นที่จัดเก็บของเบราว์เซอร์ได้: {error}',
   errorDiskFull:
     'ดิสก์เต็มแล้ว เพิ่มพื้นที่ว่างแล้วลองอีกครั้ง หรือบันทึกเอกสารที่เปิดอยู่ไว้ที่อื่นด้วย “บันทึกเป็น”',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'เบราว์เซอร์นี้ไม่อนุญาตให้บันทึกภาษาที่เลือก',
   recoveryAvailable: 'มีสำเนากู้คืนในเครื่องของ “{name}”',
   recoveryAvailableMany: 'งานที่ยังไม่บันทึกจากเซสชันก่อนหน้า: {n} เอกสาร',
@@ -418,6 +420,7 @@ export default {
   fontNoticeSimilarFont: 'แบบอักษรที่คล้ายกัน',
   fontsReplacedAsk: 'แบบอักษรเหล่านี้ไม่มีให้ใช้ที่นี่และจะถูกแทนที่: {fonts}',
   fontsReplacedContinue: 'ดำเนินการต่อ',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'ตัวแก้ไขสำหรับไฟล์นี้',
   openWithEditor: 'เปิดด้วย {editor}',
   markdownAsSource: 'กำลังแก้ไขต้นฉบับ Markdown',
@@ -481,8 +484,6 @@ export default {
   errorFileInUse: 'โปรแกรมอื่นกำลังใช้ไฟล์นี้อยู่ — โปรดลองอีกครั้ง',
   errorFolderMissing:
     'ไม่พบไดรฟ์หรือโฟลเดอร์ของไฟล์นี้ โปรดเชื่อมต่อแล้วลองอีกครั้ง หรือบันทึกเอกสารที่เปิดอยู่ไว้ที่อื่นด้วย “บันทึกเป็น”',
-  replaceFolderConfirm: 'มี {name} อยู่ในโฟลเดอร์นี้แล้ว ต้องการแทนที่หรือไม่?',
-  replaceFolder: 'แทนที่',
   starFile: 'ติดดาว “{name}”',
   unstarFile: 'นำดาวออกจาก “{name}”',
   removeRecent: 'นำ “{name}” ออกจากรายการ',
@@ -702,6 +703,7 @@ export default {
   errorNewerPackage: '{name} สร้างด้วย GladOffice รุ่นที่ใหม่กว่า ให้บันทึกในโฟลเดอร์อื่น',
   errorNewerFile: '{name} สร้างด้วย GladOffice รุ่นที่ใหม่กว่า ให้บันทึกโดยใช้ชื่ออื่น',
   errorOtherKind: '{name} มีเอกสาร GladOffice คนละชนิด ให้เลือกชื่ออื่น',
+  replaceFolderConfirm: 'มี {name} อยู่ในโฟลเดอร์นี้แล้ว ต้องการแทนที่หรือไม่?',
   errorUncheckedTarget:
     'อ่าน {name} ไม่ได้ จึงตรวจสอบไม่ได้ว่าเป็นโปรเจกต์จาก GladOffice รุ่นที่ใหม่กว่าหรือไม่ ให้บันทึกโดยใช้ชื่ออื่น',
   errorChangedOnDisk: 'โปรแกรมอื่นแก้ไข “{name}” บนดิสก์หลังจากที่เปิดไว้ที่นี่',
@@ -807,6 +809,8 @@ export default {
     '{name} มีไฟล์ขนาดใหญ่ ({size}) ประวัติจะเก็บสำเนาเต็มของการเปลี่ยนแปลงแต่ละครั้ง โฟลเดอร์จึงใหญ่ขึ้นเท่ากับขนาดนั้นในแต่ละครั้ง',
   gitIgnoresDocument:
     'Git ละเว้น “{path}” ดังนั้นเวอร์ชันของ “{name}” จึงเก็บไว้ในอุปกรณ์นี้ ไม่ใช่ในประวัติของโฟลเดอร์',
+  gitVersionKeptHere:
+    'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'บันทึกพร้อมหมายเหตุ…',
   saveWithNote: 'บันทึกพร้อมหมายเหตุ',
   saveNote: 'หมายเหตุ',
@@ -847,6 +851,8 @@ export default {
   hiddenDataRemove: 'เอาออก',
   hiddenDataRemoved:
     'นำข้อมูลที่ซ่อนอยู่ออกแล้ว เอกสารถูกเปิดใหม่ จึงเลิกทำได้เฉพาะการแก้ไขหลังจากนี้',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'ตรวจสอบเอกสารไม่ได้: {error}',
   hiddenDataChanged:
     'เอกสารมีการเปลี่ยนแปลงระหว่างนำข้อมูลที่ซ่อนอยู่ออก จึงไม่ได้นำข้อมูลใดออก ลองอีกครั้ง',

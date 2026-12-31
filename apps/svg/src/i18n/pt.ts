@@ -347,6 +347,8 @@ export default {
   'export.copyFailed': 'Não foi possível copiar.',
   'export.saved': 'Salvo como {name}.',
   'export.saveFailed': 'Não foi possível salvar o arquivo.',
+  'export.tooManyFrames':
+    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
   'export.untitledSvg': 'SVG sem título',
   'export.animationNeeded': 'Adicione animação para exportar vídeo ou GIF.',
   'export.preparing': 'Preparando…',
@@ -676,6 +678,10 @@ export default {
   'bones.treeLabel': 'Árvore de ossos',
   'bones.empty':
     'Nenhum osso ainda. No modo Design, escolha a ferramenta Osso (B) e arraste de uma articulação até a ponta.',
+  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRigHint':
+    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
+  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
   'bones.kind': 'Osso',
   'bones.section': 'Osso',
   'bones.name': 'Nome do osso',

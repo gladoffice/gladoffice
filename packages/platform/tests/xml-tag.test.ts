@@ -110,3 +110,59 @@ describe('xsd values', () => {
     )
   })
 })
+
+it('reads awkward markup with the same names, bindings, values and offsets', () => {
+  for (const [xml, expected] of [
+    [
+      `<a b='x' c="&amp;&#65;"/>`,
+      [
+        [
+          'start',
+          'a',
+          undefined,
+          0,
+          25,
+          [
+            ['b', 'x'],
+            ['c', '&A'],
+          ],
+        ],
+      ],
+    ],
+    ['<a\u00a0b\u2003=\ufeff"c"\u2028/>', [['start', 'a', undefined, 0, 13, [['b', 'c']]]]],
+    ['<a\vb\f="c"/>', [['start', 'a', undefined, 0, 11, [['b', 'c']]]]],
+    [
+      '<x:a xmlns:x="u"><x:b/></x:a>',
+      [
+        ['start', 'x:a', 'u', 0, 17, [['xmlns:x', 'u']]],
+        ['start', 'x:b', 'u', 17, 23, []],
+        ['end', 'x:a', 'u', 23, 29, []],
+      ],
+    ],
+    [
+      '<?p?><!DOCTYPE a [<!ELEMENT a EMPTY>]><!--x--><![CDATA[<b/>]]><a/>',
+      [['start', 'a', undefined, 62, 66, []]],
+    ],
+    ['<a b="&bad;"/>', null],
+    ['<a b="x/>', null],
+    ['<a>', null],
+    ['<!--', null],
+    ['<![CDATA[', null],
+    ['<?p', null],
+    ['<!DOCTYPE a [>', null],
+  ] as const) {
+    const tags = readXmlTags(xml)
+    expect(
+      tags &&
+        tags.map((t) => [
+          t.kind,
+          t.name,
+          t.namespace,
+          t.start,
+          t.end,
+          t.attributes.map((a) => [a.name, a.value]),
+        ]),
+      xml,
+    ).toEqual(expected)
+  }
+})

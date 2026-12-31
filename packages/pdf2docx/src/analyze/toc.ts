@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * TOC-entry detection (P6). Dot-leader lines ("Heading ......... 42") read
  * naturally as one text line, but leaving them as plain paragraphs loses
@@ -138,7 +140,7 @@ function tocBlockOf(line: Line, src: TextBlock, level: number, pageNumber: strin
   }
 }
 
-const romanRank = (s: string): number => {
+export const romanRank = (s: string): number => {
   const one: Record<string, number> = { i: 1, v: 5, x: 10, l: 50, c: 100, d: 500, m: 1000 }
   let total = 0
   const t = s.toLowerCase()

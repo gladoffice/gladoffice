@@ -109,6 +109,7 @@ export const en = {
   convertTo: 'Convert to',
   convertOneForAll: 'One format for all',
   convertPerType: 'A format per type',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'Images',
   convertQuality: 'Quality',
   convertResize: 'Resize',
@@ -407,6 +408,7 @@ export const en = {
   errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
   errorNewerFile: '{name} was made by a newer GladOffice; save it under another name.',
   errorOtherKind: '{name} holds another kind of GladOffice document; choose another name.',
+  replaceFolderConfirm: '{name} already exists in this folder. Replace it?',
   errorUncheckedTarget:
     '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
   // another program changed the file since it was opened here (docs/spec/shell.md, A file
@@ -425,11 +427,10 @@ export const en = {
   // the drive is unplugged, the share offline, or the folder was renamed; follows "Could not save …:"
   errorFolderMissing:
     'Its drive or folder cannot be found. Connect it and try again, or save an open document elsewhere with Save As.',
-  replaceFolderConfirm: '{name} already exists in this folder. Replace it?',
-  replaceFolder: 'Replace',
   // the disk the document is saved to, not the browser's own storage; follows "Could not save …:"
   errorDiskFull:
     'The disk is full. Free up space and try again, or save an open document elsewhere with Save As.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'This browser does not allow saving the language choice.',
   recoveryAvailable: 'A local recovery copy of “{name}” is available.',
   recoveryAvailableMany: 'Unsaved work from an earlier session: {n} documents.',
@@ -525,6 +526,7 @@ export const en = {
   // Save As names the fonts drawn here in another face (docs/spec/font-embedding.md, 10)
   fontsReplacedAsk: 'These fonts aren’t available here and will be replaced: {fonts}',
   fontsReplacedContinue: 'Continue',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'Editor for this file',
   openWithEditor: 'Open with {editor}',
   markdownAsSource: 'Editing the Markdown source.',
@@ -864,6 +866,8 @@ export const en = {
     '{name} has a large file ({size}). Its history keeps a full copy of each change, so the folder grows by that much each time.',
   gitIgnoresDocument:
     "Git ignores {path}, so versions of {name} are kept on this device, not in the folder's history.",
+  gitVersionKeptHere:
+    'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Save with note…',
   saveWithNote: 'Save with note',
   saveNote: 'Note',
@@ -884,6 +888,8 @@ export const en = {
   hiddenDataRemove: 'Remove',
   hiddenDataRemoved:
     'Hidden data removed. The document was reopened, so Undo starts again from here.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Could not inspect the document: {error}',
   hiddenDataChanged:
     'The document changed while hidden data was being removed, so nothing was removed. Try again.',

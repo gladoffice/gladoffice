@@ -234,7 +234,8 @@ editor replaced after the plan is never written over`). Before the first write t
     through. A save the app cannot finish or undo is not transactional either: one that stops
     while it writes (the app quit, the power went) or removes files leaves
     the folder part written, and may leave a `.gladoffice-save-<n>` copy, which no reader lists
-    and the next save writes over. Only save a package folder while nothing else is changing it.
+    and the next save removes beside the package's own files, unless the note says that save may still run (`copies a save cut short
+left are gone after the next save, but not while it may still run`, both writers). Only save a package folder while nothing else is changing it.
 
   A folder is a package only when its `mimetype` is a
   regular file (not a link) of at most 256 bytes naming the media type (acceptance `detects a
@@ -379,12 +380,10 @@ editor-wide state is one per tab` (`apps/web/tests/shell-registry.test.ts`).
   there only when that folder already holds a package of the same media type, or is empty
   and named `*.gladdoc`; any other folder gets a subfolder `<name>.gladdoc` (refused when
   that exists and is neither empty nor such a package), so a save never removes a file it did not write. When that
-  subfolder already holds such a package, the user did not pick it: the shell asks first,
-  "Report.gladdoc already exists in this folder. Replace it?" (`replaceFolderConfirm`), as a
-  file picker does for a file, and No cancels the save with nothing written
-  (`SaveOptions.replaceFolder`;
-  `a folder save asks before writing into an existing package it was not given`,
-  `packages/platform/tests/package-folder.test.ts`). The tab's handle is
+  subfolder holds such a package already, the shell asks "Report.gladdoc already exists in this
+  folder. Replace it?", as a file picker does, and a no writes nothing (`a folder save asks before
+writing into an existing package it was not given`, `packages/platform/tests/package-folder.test.ts`).
+  The tab's handle is
   then the folder's: a later Save writes only the entries whose bytes changed and removes
   the entries the document no longer has, never a dot-file or dot-folder (`.git`). The
   editor never sees a folder: the platform packs the folder's entries into the ZIP form

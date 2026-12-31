@@ -593,10 +593,12 @@ describe('which release (the owner order of 2026-12-14: web first, then Linux, t
   it("no release with this system's feed is no update, and a failed request fails the check", async () => {
     const mac = github()
     // macOS, unsigned, has no feed: its .dmg marks a release that is for it
-    expect(await releaseWithFeed('darwin', '1.0.0-alpha.1', mac.fetch)).toBeNull()
-    expect(mac.asked.at(-1)).toBe(
-      `HEAD ${RELEASES}/download/v1.0.0-alpha.2/GladOffice-macos-arm64.dmg`,
-    )
+    for (const arch of ['arm64', 'x64']) {
+      expect(await releaseWithFeed('darwin', '1.0.0-alpha.1', mac.fetch, arch)).toBeNull()
+      expect(mac.asked.at(-1)).toBe(
+        `HEAD ${RELEASES}/download/v1.0.0-alpha.2/GladOffice-macos-${arch}.dmg`,
+      )
+    }
     const failing = (code: number, where: string) =>
       github((url) => (url.includes(where) ? code : undefined)).fetch
     await expect(releaseWithFeed('linux', '1.0.0-alpha.1', failing(500, '.atom'))).rejects.toThrow(
@@ -630,6 +632,8 @@ it('the package kind: an AppImage by its variable, NSIS when packaged on Windows
   folders.push(resources)
   writeFileSync(join(resources, 'package-type'), 'deb\n')
   expect(packageKind('linux', true, {}, resources)).toBe('deb')
+  writeFileSync(join(resources, 'package-type'), 'rpm')
+  expect(packageKind('linux', true, {}, resources)).toBe('rpm')
 })
 
 // links and paths as Linux has them

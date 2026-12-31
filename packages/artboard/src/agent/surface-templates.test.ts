@@ -130,6 +130,41 @@ const slides = [
 describe('artboard agent template tools', () => {
   beforeEach(() => editor.loadDoc(createDocument({ width: 100, height: 100 })))
 
+  // first: a template is fetched once for the page's life
+  it('content whose template loads long after Stop changes nothing in the next run', async () => {
+    const { begin } = open(blankDeck(), async () => ({}))
+    const run = await begin('stopped')
+    let arrive!: () => void
+    const load = vi.spyOn(library, 'load').mockImplementationOnce(async (id) => {
+      await new Promise<void>((resolve) => (arrive = resolve))
+      return structuredClone(all.find((t) => t.id === id)!) as Template
+    })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      const stopped = run
+        .call('write_content', { template: 'sunrise-pitch', pages: slides })
+        .catch(String)
+      await vi.waitFor(() => expect(load).toHaveBeenCalled())
+      const ended = run.end()
+      await vi.advanceTimersByTimeAsync(5000)
+      await Promise.all([stopped, ended])
+    } finally {
+      vi.useRealTimers()
+      load.mockRestore()
+    }
+    const next = await begin('next')
+    await next.call('guide', { topic: 'write-content' })
+    const before = editor.doc
+    const installed = vi.spyOn(editor, 'apart')
+    arrive()
+    // the late call reaches its write within this time (it did, before the check)
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(installed).not.toHaveBeenCalled()
+    expect(editor.doc).toBe(before)
+    installed.mockRestore()
+    await next.end()
+  })
+
   it('the agent searches templates, and apply_template refuses a deck with content', async () => {
     const decide = vi.fn<Decider>(async () => ({
       template: { type: 'choice', choice: 'forest-pitch' },

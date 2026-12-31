@@ -3,7 +3,7 @@
 // button), each row checked against the editor by tests/shortcut-rows.test.ts. Loaded with the
 // list or the command search only.
 import { COMMAND_SEARCH_KEYS } from '@gladoffice/ui/command-search/button'
-import { REGION_KEYS } from '@gladoffice/ui/region-keys'
+import { REGION_KEYS, STATUS_BAR_KEYS } from '@gladoffice/ui/region-keys'
 import type { KeyTableRow } from '@gladoffice/ui/shortcut-table'
 import type { Key } from './i18n'
 
@@ -28,6 +28,7 @@ export const SUBTITLE_SHORTCUT_ROWS: readonly KeyTableRow<Key>[] = [
   { id: 'searchCommands', label: 'searchCommands', keys: [COMMAND_SEARCH_KEYS] },
   // F6: the shell's, between the top bar and the editor (docs/spec/accessibility.md, No trap)
   { id: 'regions', label: 'regions', keys: REGION_KEYS },
+  { id: 'statusBar', label: 'statusBar', keys: STATUS_BAR_KEYS },
 ]
 
 /** rows a drawn control already shows (the Edit menu's rows, quick access) */

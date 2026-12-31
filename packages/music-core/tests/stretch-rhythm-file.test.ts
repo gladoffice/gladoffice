@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import {
   applyMusicOps,
   arrange,
-  loadStretchRhythm,
+  loadLateOps,
   newScore,
   parseMusicFile,
   secondsAt,
@@ -16,7 +16,7 @@ import {
 import { writeEvents } from '../src/file-text'
 import { rejected, undoable } from './helpers'
 
-beforeAll(loadStretchRhythm)
+beforeAll(loadLateOps)
 
 const piece = (id: string): MusicDoc =>
   parseMusicFile(

@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { AGENT_TOOLS as DOCS_APP_TOOLS } from '@gladoffice/docs-core/ai/tools'
+import { REFERENCE_TOOLS } from '@gladoffice/docs-core/ai/reference-tools'
 import { textTools } from '@gladoffice/code/agent/tools'
 import { TEXT_RENDER } from '@gladoffice/code/agent/render'
 import { musicTools } from '@gladoffice/music/agent/surface'
@@ -11,9 +12,34 @@ import { audioTools } from '@gladoffice/audio/agent/surface'
 import { subtitleTools } from '@gladoffice/subtitles/agent/surface'
 import { artboardTools } from '@gladoffice/artboard/agent/tools'
 import { ARTBOARD_RENDER } from '@gladoffice/artboard/agent/render'
-import { pictureSearchTool } from '@gladoffice/platform/library-search-tools'
+import { SVG_ASSET_SEARCH_TOOL, pictureSearchTool } from '@gladoffice/platform/library-search-tools'
 import { GUIDE_TOOL } from '@gladoffice/platform/op-catalog'
 import { IN_APP_TOOLS } from '../src/surface'
+
+/**
+ * The Docs assistant's tool names: the shared catalog's, and those its surface adds, read from
+ * its source (its module needs the app's window types).
+ */
+export function docsAppTools(): string[] {
+  const ai = join(__dirname, '../../../apps/docs/src/renderer/ai')
+  const surface = readFileSync(join(ai, 'agent-surface.ts'), 'utf8')
+  const own = [...surface.matchAll(/^ {2}name: '([a-z_]+)'/gm)].map((m) => m[1]!)
+  // each list the surface joins to the catalog's; a new one has to be named here
+  const joined = [...surface.matchAll(/^ {6}\.concat\((.+)\)$/gm)].map((m) => m[1])
+  if (
+    own.join() !== 'create_document' ||
+    joined.join('; ') !==
+      'created; options.pagePreview ? [DOCS_RENDER] : []; DOCS_LIBRARY_TOOLS; options.stores && available.references ? REFERENCE_TOOLS : []'
+  )
+    throw new Error(`the Docs tool list moved: ${own.join()}; ${joined.join('; ')}`)
+  return [
+    ...[...DOCS_APP_TOOLS, ...REFERENCE_TOOLS].map((tool) => tool.name),
+    ...own,
+    TEXT_RENDER.tool.name,
+    pictureSearchTool('').tool.name,
+    SVG_ASSET_SEARCH_TOOL.tool.name,
+  ]
+}
 
 /**
  * The Sheets assistant's tool names, read from its source (its module needs the app's window
@@ -68,7 +94,7 @@ export function appToolNames(): string[] {
   return [
     ...new Set([
       ...IN_APP_TOOLS,
-      ...DOCS_APP_TOOLS.map((t) => t.name),
+      ...docsAppTools(),
       ...sheetsAppTools(),
       ...[...textTools(), TEXT_RENDER].map((t) => t.tool.name),
       ...musicTools().map((t) => t.tool.name),

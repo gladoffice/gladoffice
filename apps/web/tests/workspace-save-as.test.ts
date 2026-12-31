@@ -362,8 +362,7 @@ it('a linked Audio tab’s Save As in its project drops the link: its next Save 
   expect(toHost).not.toContainEqual(expect.objectContaining({ type: 'linked-save' }))
 })
 
-it('a folder Save As asks the user before writing into an existing package folder it was not given', async () => {
-  // docs/spec/gladdoc.md, Folder form: the platform resolves the picked folder, the shell asks
+it('a folder Save As asks before it writes into an existing package folder', async () => {
   const tab = await mounted()
   const folder: SaveFormat = {
     id: 'gladdoc_folder',
@@ -381,9 +380,10 @@ it('a folder Save As asks the user before writing into an existing package folde
   })
   f.askConfirm.mockResolvedValueOnce(false)
   await workspace.saveTab(tab, true)
-  expect(f.askConfirm).toHaveBeenCalledExactlyOnceWith(
-    expect.objectContaining({ message: 'replaceFolderConfirm', confirm: 'replaceFolder' }),
-  )
+  expect(f.askConfirm).toHaveBeenCalledExactlyOnceWith({
+    message: 'Report.gladdoc already exists in this folder. Replace it?',
+    confirm: 'Replace',
+  })
   expect(answers).toEqual([false])
 })
 

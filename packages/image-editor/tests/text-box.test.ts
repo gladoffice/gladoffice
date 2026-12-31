@@ -324,6 +324,31 @@ describe('the text box', () => {
     expect(doc.layers).toHaveLength(1)
   })
 
+  it("a paragraph box's handles keep their keys from the selection and the tools, and say the frame's size", async () => {
+    const { $, doc } = mountEditor()
+    await press('a', { ctrlKey: true })
+    await waitFor(() => expect(doc.selection).not.toBeNull())
+    await press('t')
+    await waitFor(() => expect($('[data-pe-font]')).not.toBeNull(), { timeout: 5000 })
+    await textPress($('[data-pe-canvas]')!, [290, 200])
+    const area = await waitFor(() => $<HTMLElement>('[data-pe-text]')!)
+    const handle = await waitFor(() => $<HTMLElement>('[data-pe-text-handle="e"]')!)
+    await fireEvent.blur(area, { relatedTarget: handle })
+    const selection = doc.selection
+    const width = () => Number(handle.getAttribute('aria-valuenow'))
+    const before = width()
+    await fireEvent.keyDown(handle, { key: 'ArrowRight', shiftKey: true })
+    await fireEvent.keyDown(handle, { key: 'b' })
+    expect(width()).toBe(before + 10)
+    expect(handle.getAttribute('aria-valuetext')).toBe(`${before + 10} px`)
+    expect(doc.selection).toBe(selection)
+    expect($('[data-pe-text]')).not.toBeNull()
+    // Escape drops the text, as in the box
+    await fireEvent.keyDown(handle, { key: 'Escape' })
+    await waitFor(() => expect($('[data-pe-text]')).toBeNull())
+    expect(doc.layers).toHaveLength(1)
+  })
+
   it('Enter commits a text on a path', async () => {
     // a path shape over the whole picture, a row every 2 px, so the click falls on it
     const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))

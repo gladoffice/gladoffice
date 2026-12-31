@@ -75,7 +75,9 @@
       const command = new EditTextCommand({ pageIndex, runId: run.id, nextText: text });
       editorStore.dispatch(command);
       if (command.refused())
-        uiStore.getState().showError(t('dialogs.error.title'), t('dialogs.error.fontCoverage'));
+        uiStore
+          .getState()
+          .showError(t('dialogs.error.title'), t('dialogs.error.fontCoverage'), true);
     };
     // what takes the place of text goes in whole or not at all, or the text would be lost for a part
     const editWithout = (lacking: string[]) => {

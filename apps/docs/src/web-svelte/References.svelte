@@ -5,12 +5,12 @@
   import type { Editor } from '@tiptap/core'
   import { citationText, type SourceInfo } from '@gladoffice/docx-engine'
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
+  import { insertReferenceCaption } from '@gladoffice/docs-core/editor/insert-caption'
   import {
     insertReferencesToc,
     updateReferencesToc,
     insertReferenceCitation,
     insertReferencesBibliography,
-    insertReferenceCaption,
     insertReferenceIndexMark,
     insertReferencesIndex,
   } from '@gladoffice/docs-core/editor/references'
@@ -105,7 +105,7 @@
   }
   function caption(request: DialogState, label: string, text: string) {
     if (!current(request)) return
-    insertReferenceCaption(props.editor, props.blocks, label, text, t)
+    insertReferenceCaption(props.editor, props.blocks, label, text)
     dialog = null
   }
   function source(request: DialogState, value: SourceInfo) {

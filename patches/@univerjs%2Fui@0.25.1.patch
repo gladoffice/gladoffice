@@ -1,5 +1,5 @@
 diff --git a/lib/es/index.js b/lib/es/index.js
-index 6c1e55d..8e7e8b6 100644
+index 6c1e55d..225e66d 100644
 --- a/lib/es/index.js
 +++ b/lib/es/index.js
 @@ -4158,6 +4158,9 @@ function QuickTileMenuItem(props) {
@@ -60,7 +60,27 @@ index 6c1e55d..8e7e8b6 100644
  			children: menuType && /* @__PURE__ */ jsx(ContextMenuPanel, {
  				menuType,
  				menuSessionVersion: menuSessionVersionRef.current,
-@@ -6482,7 +6498,8 @@ let BrowserClipboardService = class BrowserClipboardService extends Disposable {
+@@ -6272,13 +6288,17 @@ function sanitizeParsedHtml(root, options) {
+ 		for (const { name } of Array.from(element.attributes)) if (name.startsWith("on")) element.removeAttribute(name);
+ 	});
+ }
++// Modified by GladOffice: clipboard HTML is parsed into inert documents, and copied out after it is sanitised
++// (docs/spec/architecture.md, Trusted Types)
++const trustedPolicy = globalThis.trustedTypes?.createPolicy?.("univer-ui", { createHTML: (html) => html });
++const trustedHtml = (html) => trustedPolicy ? trustedPolicy.createHTML(html) : html;
+ function parseHtmlFragment(html, options) {
+-	const doc = new DOMParser().parseFromString(html, "text/html");
++	const doc = new DOMParser().parseFromString(trustedHtml(html), "text/html");
+ 	sanitizeParsedHtml(doc, options);
+ 	return doc.body;
+ }
+ function parseHtmlDocument(html, options) {
+-	const doc = new DOMParser().parseFromString(html, "text/html");
++	const doc = new DOMParser().parseFromString(trustedHtml(html), "text/html");
+ 	sanitizeParsedHtml(doc, options);
+ 	return doc;
+ }
+@@ -6482,7 +6502,8 @@ let BrowserClipboardService = class BrowserClipboardService extends Disposable {
  	async read() {
  		if (!this.supportClipboard) throw new Error("[BrowserClipboardService] read() is not supported on this platform.");
  		try {
@@ -70,3 +90,21 @@ index 6c1e55d..8e7e8b6 100644
  		} catch (e) {
  			this._logService.error("[BrowserClipboardService]", e);
  			this._showClipboardAuthenticationNotification();
+@@ -6516,7 +6537,7 @@ let BrowserClipboardService = class BrowserClipboardService extends Disposable {
+ 			if (!handledByClipboardEvent) {
+ 				const container = createCopyHtmlContainer();
+ 				document.body.appendChild(container);
+-				container.innerHTML = sanitizedHtml;
++				container.innerHTML = trustedHtml(sanitizedHtml);
+ 				try {
+ 					select(container);
+ 					document.execCommand("copy");
+@@ -6575,7 +6596,7 @@ function createCopyHtmlContainer() {
+ 	return div;
+ }
+ function sanitizeHtmlForClipboard(html) {
+-	const doc = new DOMParser().parseFromString(html, HTML_CLIPBOARD_MIME_TYPE);
++	const doc = new DOMParser().parseFromString(trustedHtml(html), HTML_CLIPBOARD_MIME_TYPE);
+ 	sanitizeParsedHtml(doc, { strippedSelector: "script, iframe, object, embed" });
+ 	const fragment = document.createDocumentFragment();
+ 	Array.from(doc.body.childNodes).forEach((node) => {

@@ -9,6 +9,8 @@ import { createSheetsBridge } from '../src/web/bridge'
 import { setModuleLang } from '../src/renderer/i18n/locale'
 import { pagesToPdf } from '../src/web/print-pages'
 import type { OfficeFile } from '@gladoffice/platform'
+import { setRegionMark } from '@gladoffice/platform/region'
+import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { encodeText } from '@gladoffice/platform/text-legacy'
 import { ConvertRefusedError } from '@gladoffice/office-convert'
 import type { SheetsConvertApi } from '../src/web/sheets-converter'
@@ -41,6 +43,8 @@ const worker = vi.hoisted(() => ({
   csvCutRows: 0,
   /** what the editor's save plan writes */
   planned: new Uint8Array([9, 9]) as Uint8Array,
+  /** takes the values out of a converted workbook, in place of its bytes as they are */
+  strip: undefined as (() => Promise<Uint8Array>) | undefined,
   /** archives the save plans wrote */
   writes: 0,
   /** a worker task is running (`run`): what it calls runs in the engine worker */
@@ -169,6 +173,10 @@ vi.mock('@gladoffice/xlsx-gateway/glad/csv-import', async (importOriginal) => {
     csvToXlsxBufferForOpen: vi.fn(),
   }
 })
+// the bytes of these tests are no workbook; what it does: table-headers.test.ts (gateway)
+vi.mock('@gladoffice/xlsx-gateway/glad/tables-as-cells', () => ({
+  tablesAsCells: async (bytes: Uint8Array) => bytes,
+}))
 vi.mock('../src/web/archive-source', () => ({
   browserEntrySource: async () => ({ has: async () => false }),
   applyBrowserPlan: async () => {
@@ -197,7 +205,8 @@ vi.mock('../src/web/save-plan', () => ({
 // (formula-results-save.test.ts, bridge-engine.test.ts)
 vi.mock('../src/web/formula-results', () => ({
   changesValues: () => false,
-  withoutFormulaValues: async (_client: unknown, bytes: Uint8Array) => bytes,
+  withoutFormulaValues: async (_client: unknown, bytes: Uint8Array) =>
+    worker.strip ? worker.strip() : bytes,
   requestBatch: () => ({ written: new Map(), structural: new Map(), renames: new Map() }),
 }))
 vi.mock('../src/web/print-pages', () => ({
@@ -582,6 +591,22 @@ describe('saving through the shell', () => {
     bridge.dispose()
   })
 
+  it('merge sources keep the open workbook’s Region', async () => {
+    setRegionMark('region', 'DE')
+    onTestFinished(() => {
+      setRegionMark('region', undefined)
+      useRegionFormats(undefined)
+    })
+    const { api } = await mount()
+    setRegionMark('region', 'US')
+    await api.selectWorkbooksForMerge()
+    expect(regionFormats().shortDate).toBe('d.m.yyyy')
+    await api.openWorkbookFilesForMerge([
+      { name: 'Prices.csv', bytes: new TextEncoder().encode('Price;Date\n1,5;09.03.2016') },
+    ])
+    expect(worker.csv.at(-1)?.marks).toBe(',.')
+  })
+
   it('a failing merge source closes the sessions already opened', async () => {
     const { api } = await mount()
     worker.failOpen.add('B.xlsx')
@@ -623,6 +648,56 @@ describe('saving through the shell', () => {
     })
     // the journal is written after the edit made while the capture was asked for
     expect([capture.rev, next.rev]).toEqual([2, 3])
+    bridge.dispose()
+  })
+
+  it('a converted workbook still losing its values after its save timed out never answers the next save', async () => {
+    const stripped: ((bytes: Uint8Array) => void)[] = []
+    worker.strip = () => new Promise((done) => stripped.push(done))
+    onTestFinished(() => void (worker.strip = undefined))
+    const { bridge } = await mount({ file: book('Old.xls'), unchanged: true })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    onTestFinished(() => void vi.useRealTimers())
+    const timedOut = expect(bridge.save()).rejects.toThrow(/did not finish saving/)
+    await vi.waitFor(() => expect(stripped).toHaveLength(1))
+    vi.advanceTimersByTime(60_000)
+    await timedOut
+    vi.useRealTimers()
+    const second = bridge.save()
+    await vi.waitFor(() => expect(stripped).toHaveLength(2))
+    stripped[0]!(new Uint8Array([1, 1]))
+    await new Promise((done) => setTimeout(done))
+    stripped[1]!(new Uint8Array([2, 2]))
+    expect((await second).bytes).toEqual(new Uint8Array([2, 2]))
+    bridge.dispose()
+  })
+
+  it('a save after one that timed out waits for the old run and never takes its bytes', async () => {
+    const { bridge, api, edit } = await mount()
+    const write = api.saveWorkbookEdits
+    let release!: () => void
+    const held = new Promise<void>((done) => (release = done))
+    let writes = 0
+    api.saveWorkbookEdits = async (request: unknown) => {
+      const run = ++writes
+      if (run === 1) await held
+      worker.planned = new Uint8Array([run, run])
+      return write(request)
+    }
+    api.notifyPendingEdits('Data A1 one')
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    onTestFinished(() => void vi.useRealTimers())
+    const first = bridge.save()
+    const timedOut = expect(first).rejects.toThrow(/did not finish saving/)
+    await vi.waitFor(() => expect(writes).toBe(1))
+    vi.advanceTimersByTime(60_000)
+    await timedOut
+    vi.useRealTimers()
+    edit()
+    api.notifyPendingEdits('Data A2 two')
+    const second = bridge.save()
+    release()
+    expect(await second).toMatchObject({ bytes: new Uint8Array([2, 2]), rev: 2 })
     bridge.dispose()
   })
 })

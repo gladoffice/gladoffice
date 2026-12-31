@@ -71,6 +71,25 @@ describe('package folders with the production codecs', () => {
     expect(again.written).toEqual([])
   })
 
+  it('copies a save cut short left are gone after the next save, but not while it may still run', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    const entries = docxToGladdoc(fixture('fixtures/docs/06-images-inline.docx'))
+    const save = () => writePackage(dir, entries, 'folder', packGladdoc, gladdocFolderFormat)
+    await save()
+    const names = ['.gladoffice-save-7', '.gladoffice-save-mine']
+    for (const name of names) writeFileSync(join(dir, 'media', name), 'half')
+    mkdirSync(join(dir, 'notes'))
+    writeFileSync(join(dir, 'notes', names[0]!), 'mine')
+    const there = () => names.filter((name) => existsSync(join(dir, 'media', name)))
+    writeFileSync(join(dir, '.gladoffice-save'), `${Date.now()}\n`)
+    await save()
+    expect(there()).toEqual(names)
+    writeFileSync(join(dir, '.gladoffice-save'), '0\n')
+    await save()
+    expect(there()).toEqual(['.gladoffice-save-mine'])
+    expect(existsSync(join(dir, 'notes', names[0]!))).toBe(true)
+  })
+
   it('a note naming a removed picture is kept, and the folder opens again', async () => {
     const dir = join(tempDir(), 'doc.gladdoc')
     const first = docxToGladdoc(fixture('fixtures/docs/06-images-inline.docx'))

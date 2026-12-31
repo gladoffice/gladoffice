@@ -108,6 +108,7 @@ export default {
   convertTo: 'Konversi ke',
   convertOneForAll: 'Satu format untuk semua',
   convertPerType: 'Satu format per jenis',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'Gambar',
   convertQuality: 'Kualitas',
   convertResize: 'Ubah ukuran',
@@ -339,6 +340,7 @@ export default {
   storageUnavailable: 'Penyimpanan browser tidak tersedia: {error}',
   errorDiskFull:
     'Disk penuh. Kosongkan ruang lalu coba lagi, atau simpan dokumen yang terbuka di tempat lain dengan Simpan Sebagai.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Browser ini tidak mengizinkan penyimpanan pilihan bahasa.',
   recoveryAvailable: 'Ada salinan pemulihan lokal untuk “{name}”.',
   recoveryAvailableMany: 'Pekerjaan yang belum disimpan dari sesi sebelumnya: {n} dokumen.',
@@ -428,6 +430,7 @@ export default {
   fontNoticeSimilarFont: 'font serupa',
   fontsReplacedAsk: 'Font berikut tidak tersedia di sini dan akan diganti: {fonts}',
   fontsReplacedContinue: 'Lanjutkan',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'Editor untuk file ini',
   openWithEditor: 'Buka dengan {editor}',
   markdownAsSource: 'Mengedit sumber Markdown.',
@@ -492,8 +495,6 @@ export default {
   errorFileInUse: 'File sedang digunakan oleh program lain — coba lagi.',
   errorFolderMissing:
     'Drive atau foldernya tidak dapat ditemukan. Sambungkan lalu coba lagi, atau simpan dokumen yang terbuka di tempat lain dengan Simpan Sebagai.',
-  replaceFolderConfirm: '{name} sudah ada dalam folder ini. Ganti?',
-  replaceFolder: 'Ganti',
   starFile: 'Beri bintang pada “{name}”',
   unstarFile: 'Hapus bintang dari “{name}”',
   removeRecent: 'Hapus “{name}” dari daftar',
@@ -723,6 +724,7 @@ export default {
     '{name} dibuat dengan versi GladOffice yang lebih baru. Simpan di folder lain.',
   errorNewerFile: '{name} dibuat dengan versi GladOffice yang lebih baru. Simpan dengan nama lain.',
   errorOtherKind: '{name} berisi dokumen GladOffice jenis lain. Pilih nama lain.',
+  replaceFolderConfirm: '{name} sudah ada dalam folder ini. Ganti?',
   errorUncheckedTarget:
     '{name} tidak dapat dibaca untuk memastikan bahwa proyek itu bukan dari versi GladOffice yang lebih baru. Simpan dengan nama lain.',
   errorChangedOnDisk: '“{name}” telah diubah di disk oleh program lain sejak dibuka di sini.',
@@ -829,6 +831,8 @@ export default {
     '{name} memuat file besar ({size}). Riwayat menyimpan salinan lengkap setiap kali ada perubahan, sehingga ukuran folder bertambah sebesar itu setiap kali.',
   gitIgnoresDocument:
     'Git mengabaikan “{path}”, sehingga versi “{name}” disimpan di perangkat ini, bukan dalam riwayat folder.',
+  gitVersionKeptHere:
+    'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Simpan dengan catatan…',
   saveWithNote: 'Simpan dengan catatan',
   saveNote: 'Catatan',
@@ -868,6 +872,8 @@ export default {
   hiddenDataRemove: 'Hapus',
   hiddenDataRemoved:
     'Data tersembunyi telah dihapus dan dokumen dibuka kembali. Urungkan hanya berlaku untuk perubahan baru.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Tidak dapat memeriksa dokumen: {error}',
   hiddenDataChanged:
     'Dokumen berubah saat data tersembunyi sedang dihapus, jadi tidak ada data yang dihapus. Coba lagi.',

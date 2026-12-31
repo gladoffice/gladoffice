@@ -83,6 +83,20 @@ export function nearestSite(
   return best
 }
 
+const leaves = (end: { id: string } | undefined, moving: ReadonlySet<string>) =>
+  !!end && !moving.has(end.id)
+
+/** a connector moved without an element it joins, which lets go of it (PowerPoint) */
+export const letsGo = (el: CanvasElement | null | undefined, moving: ReadonlySet<string>) =>
+  el?.type === 'line' && (leaves(el.connector?.start, moving) || leaves(el.connector?.end, moving))
+
+/** takes off the ends whose elements stay behind; in place */
+export function letGo(el: CanvasElement, moving: ReadonlySet<string>): void {
+  if (el.type !== 'line' || !el.connector) return
+  if (leaves(el.connector.start, moving)) delete el.connector.start
+  if (leaves(el.connector.end, moving)) delete el.connector.end
+}
+
 /**
  * The glued connectors of `now` that may need routing after a change from `was` (both plain
  * pages; immer keeps an unchanged element the same object): a connector that changed itself,

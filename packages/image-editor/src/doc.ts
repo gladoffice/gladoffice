@@ -25,6 +25,7 @@ import type { PaperId } from './brush/ids'
 /** a place in a picture's history (`PictureDoc.savePoint`) */
 export interface SavePoint {
   readonly revision: number
+  readonly starts: number
 }
 
 interface Brands {
@@ -58,7 +59,7 @@ export const fitScale = (width: number, height: number, limits = LIMITS): number
   )
 
 /** the buffers of layers' pixels, those outside the canvas too */
-const buffersOf = (list: readonly { pixels: Pixels; outside?: Outside | undefined }[]) =>
+export const buffersOf = (list: readonly { pixels: Pixels; outside?: Outside | undefined }[]) =>
   list.flatMap(({ pixels, outside }) =>
     [pixels, ...(outside ? [outside.pixels] : [])].map((p) => p.data.buffer),
   )
@@ -144,7 +145,18 @@ export class PictureDoc {
     return this._active
   }
   set active(value: number) {
-    if (this.mayWrite()) this._active = value
+    if (!this.mayWrite()) return
+    this._active = value
+    if (this.layers[value]?.id !== this.chosen?.active) this.chosen = null
+  }
+  /** the layers chosen with the active one, for the session (Layer model › Several layers); see `several` */
+  chosen: { active: number; ids: ReadonlySet<number> } | null = null
+  /** the chosen layers, bottom first, or null for the active one alone: another active layer ends the choice */
+  get several(): Layer[] | null {
+    const { chosen } = this
+    if (!chosen || this.layers[this.active]?.id !== chosen.active) return null
+    const found = this.layers.filter((l) => chosen.ids.has(l.id))
+    return found.length > 1 ? found : null
   }
   /**
    * 0–255 a pixel, or null for no selection (everything). A mask is never changed in place:
@@ -165,6 +177,8 @@ export class PictureDoc {
   private savedRevision = 0
   /** a Save has read the picture: starting it again is a change from that file (`restart`) */
   filed = false
+  /** how often it was started again: a copy read before that holds another picture */
+  starts = 0
   /** Headless documents have one caller. A mounted editor supplies its queue's ownership check. */
   inTurn?: () => boolean
   mayWrite(): boolean {
@@ -224,7 +238,7 @@ export class PictureDoc {
   /** cropped, turned or given another canvas: a Save leaves out the people its file marks by place */
   moved = false
 
-  /** the picture's size; every layer has it (`resize` changes it as one step) */
+  /** the picture's size; every layer has it (`resize`, doc-steps.ts, changes it as one step) */
   width: number
   height: number
 
@@ -245,16 +259,14 @@ export class PictureDoc {
     const layer = this.layers[this.active]!
     return this.target === 'mask' && layer.mask ? layer.mask : layer
   }
-  private geometryVersion = 0
-  get geometry() {
-    return this.geometryVersion
-  }
+  /** counts the changes of size and the starts again (doc-steps.ts) */
+  geometry = 0
 
   /** Resolves the requested layer or mask while it still belongs to this canvas geometry. */
   captureTarget(layer = this.layer): () => Layer | undefined {
-    const geometry = this.geometryVersion
+    const geometry = this.geometry
     return () =>
-      this.geometryVersion === geometry && this.layers.some((l) => l === layer || l.mask === layer)
+      this.geometry === geometry && this.layers.some((l) => l === layer || l.mask === layer)
         ? layer
         : undefined
   }
@@ -295,47 +307,18 @@ export class PictureDoc {
   }
   /** the picture's place in the history now, for `markSaved` once its bytes are written */
   savePoint(): SavePoint {
-    return { revision: this.history.savedRevision }
+    return { revision: this.history.savedRevision, starts: this.starts }
   }
   /** saved at `point` (the place its picture was read at; now by default): a step after it stays a change */
   markSaved(point = this.savePoint()): void {
     if (!this.mayWrite()) return
+    if (point.starts !== this.starts) this.history.rebase()
     this.savedRevision = point.revision
     this.changed()
   }
 
-  /**
-   * The start card's Start drawing (docs/spec/image-editor.md, Start card): a picture with no
-   * history yet starts again at another size, as one layer; the creation, not an undo step.
-   * Inside an AI batch (`group`, the newImage op) it is a step, so a rejected batch rolls it
-   * back and the batch's undo brings the earlier picture back.
-   */
-  restart(first: Pixels): void {
-    if (!this.mayWrite()) return
-    if (this.history.steps.length) throw new Error('only a picture without history starts again')
-    const layers = [makeLayer(first, this.layers[0]?.name ?? 'Background')]
-    const before = { width: this.width, height: this.height, layers: this.layers }
-    const set = (to: typeof before, selection: Uint8Array | null) => {
-      this.geometryVersion++
-      Object.assign(this, to)
-      this.active = 0
-      this.target = 'pixels'
-      this.selection = selection
-    }
-    const start = () => set({ width: first.width, height: first.height, layers }, null)
-    if (this.grouped) {
-      const selection = this.selection
-      this.structural('newImage', start, () => set(before, selection), buffersOf(layers))
-      return
-    }
-    start()
-    if (this.filed) this.history.rebase()
-    this.recordedSelection = null
-    this.changed()
-  }
-
-  /** the steps `group` is collecting, while it runs */
-  private grouped: Step[] | null = null
+  /** the steps `group` (doc-steps.ts) is collecting, while it runs */
+  grouped: Step[] | null = null
   /** a batch (`group`) is under way: its steps are not landed yet */
   get grouping(): boolean {
     return this.grouped !== null
@@ -417,52 +400,6 @@ export class PictureDoc {
     if (this.history.redo()) {
       this.active = Math.min(this.active, this.layers.length - 1)
       this.changed()
-    }
-  }
-
-  /**
-   * Every step `change` records, as one step named `label` (shown as "`prefix`: name"): an
-   * AI batch (src/agent/). When `change` throws, its steps are undone, the selection and the
-   * active layer come back, and the error is thrown on. The selection is not part of the step,
-   * as for the editor's own selection tools.
-   */
-  async group(
-    label: Key,
-    change: () => void | Promise<void>,
-    prefix?: string,
-    commit = (write: () => void) => write(),
-  ): Promise<Step | null> {
-    if (!this.mayWrite()) return null
-    if (this.grouped) throw new Error('one group at a time')
-    this.settle()
-    const steps: Step[] = (this.grouped = [])
-    const before = { selection: this.selection, active: this.active, target: this.target }
-    try {
-      await change()
-      this.grouped = null
-      if (!steps.length) return null
-      const step: Step = {
-        label,
-        ...(prefix ? { prefix } : {}),
-        ...(steps.every((s) => s.noPixels) ? { noPixels: true } : {}),
-        ...weightOf(...steps),
-        undo: () => {
-          for (const s of [...steps].reverse()) s.undo()
-        },
-        redo: () => {
-          for (const s of steps) s.redo()
-        },
-      }
-      commit(() => this.record(step))
-      return step
-    } catch (error) {
-      for (const step of [...steps].reverse()) step.undo()
-      Object.assign(this, before)
-      this.active = Math.min(this.active, this.layers.length - 1)
-      this.changed()
-      throw error
-    } finally {
-      this.grouped = null
     }
   }
 
@@ -548,12 +485,7 @@ export class PictureDoc {
   }
 
   /** a structural change as one step: `apply` does it, `revert` undoes it */
-  private structural(
-    label: Key,
-    apply: () => void,
-    revert: () => void,
-    holds: Step['holds'] = [],
-  ): void {
+  structural(label: Key, apply: () => void, revert: () => void, holds: Step['holds'] = []): void {
     if (!this.mayWrite()) return
     this.settle()
     apply()
@@ -577,7 +509,7 @@ export class PictureDoc {
     const group = this.layers.findIndex(({ id }) => id === parent)
     if (this.layers[group]?.anim && label !== 'duplicateLayer') at = group + 1
     else if (parent !== undefined) layer.parent = parent
-    const previous = this.active
+    const { active: previous, chosen } = this
     this.structural(
       label,
       () => {
@@ -587,6 +519,7 @@ export class PictureDoc {
       () => {
         this.layers.splice(this.layers.indexOf(layer), 1)
         this.active = previous
+        this.chosen = chosen
       },
       buffersOf([layer]),
     )
@@ -699,85 +632,6 @@ export class PictureDoc {
         this.active = i - 1
       },
     })
-  }
-
-  /**
-   * A new picture size as one step named `label` (Crop): `pixels` holds every layer's new
-   * pixels, bottom first, each `width` × `height` (a group's or adjustment layer's entry is
-   * not used), or is a function that makes the new pixels of every layer and every mask.
-   * The selection is dropped, or with `selection` given becomes it (one of the new size, or
-   * null: Rotate and flip, Fit canvas) and comes back on undo; undo brings back the size and
-   * every layer's pixels. The function may also give a buffer's new outside (Pixels outside
-   * the canvas); a buffer it gives none, and every buffer of a list, keeps none.
-   * `scaled`: the whole picture at another size, nothing cut or turned.
-   */
-  resize(
-    width: number,
-    height: number,
-    pixels:
-      | readonly Pixels[]
-      | ((p: Pixels, layer: Layer) => Pixels | { pixels: Pixels; outside?: Outside | undefined }),
-    label: Key,
-    selection?: Uint8Array | null,
-    scaled = false,
-  ): void {
-    if (!this.mayWrite()) return
-    this.settle()
-    // every buffer of the picture's size: the pixel layers and the masks
-    const layers = this.layers.flatMap((l) => [...(l.kind ? [] : [l]), ...(l.mask ? [l.mask] : [])])
-    let next: { pixels: Pixels; outside?: Outside | undefined }[]
-    if (typeof pixels === 'function')
-      next = layers.map((l) => {
-        const made = pixels(l.pixels, l)
-        return 'data' in made ? { pixels: made } : made
-      })
-    else {
-      if (pixels.length !== this.layers.length || this.layers.some((l) => l.mask))
-        throw new Error('resize needs one picture of the new size for every layer')
-      next = this.layers.flatMap((l, i) => (l.kind ? [] : [{ pixels: pixels[i]! }]))
-    }
-    if (next.some(({ pixels: p }) => p.width !== width || p.height !== height))
-      throw new Error('resize needs one picture of the new size for every layer')
-    if (selection && selection.length !== width * height)
-      throw new Error('resize needs the selection at the new size')
-    const before = {
-      width: this.width,
-      height: this.height,
-      layers: layers.map(({ pixels, outside }) => ({ pixels, outside })),
-      selection: this.selection,
-      moved: this.moved,
-    }
-    // the shape layers are rasterized in the step (Layer model › Shape layers), and what a PSD
-    // says of places is marked as no longer true (`Layer.psdKept`)
-    const were = this.layers.map((l) => [l, l.shape, l.psdKept] as const)
-    const set = (w: number, h: number, list: typeof next, mask: Uint8Array | null) => {
-      this.geometryVersion++
-      this.width = w
-      this.height = h
-      layers.forEach((layer, i) => {
-        layer.pixels = list[i]!.pixels
-        layer.outside = list[i]!.outside
-      })
-      this.selection = mask
-      const back = list === before.layers
-      this.moved = before.moved || !(back || scaled)
-      for (const [l, shape, psdKept] of were) {
-        l.shape = back ? shape : undefined
-        l.psdKept = back ? psdKept : psdKept && { ...psdKept, moved: true }
-      }
-    }
-    this.structural(
-      label,
-      () => set(width, height, next, selection ?? null),
-      () =>
-        set(
-          before.width,
-          before.height,
-          before.layers,
-          selection !== undefined ? before.selection : null,
-        ),
-      buffersOf([...before.layers, ...next]),
-    )
   }
 
   /** the visible picture, flattened */

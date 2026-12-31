@@ -6,7 +6,6 @@ import { resolve } from 'node:path'
 import {
   chooseEditorTemplate,
   fallbackFileApis,
-  isReportOnlyNotice,
   openEditorTemplateLibrary,
   previewEditorTemplate,
   repoRoot,
@@ -115,7 +114,7 @@ test('presenting a website shows its exported HTML full screen and Esc leaves', 
 }, testInfo) => {
   const errors: string[] = []
   page.on('console', (m) => {
-    if (m.type() === 'error' && !isReportOnlyNotice(m.text())) errors.push(m.text())
+    if (m.type() === 'error') errors.push(m.text())
   })
   const frame = await fromTemplate(page, 'Kyoto Incense House')
   // the editor is on the second page
@@ -365,7 +364,7 @@ for (const [name, kind] of [
   }, testInfo) => {
     const errors: string[] = []
     page.on('console', (m) => {
-      if (m.type() === 'error' && !isReportOnlyNotice(m.text())) errors.push(m.text())
+      if (m.type() === 'error') errors.push(m.text())
     })
     // a one-page site: its fly-through's switch in the status bar says the template is in
     const frame = await fromTemplate(page, name, undefined, '[data-fly-through-toggle]')

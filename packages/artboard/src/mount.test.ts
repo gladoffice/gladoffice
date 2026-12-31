@@ -260,6 +260,7 @@ describe('mountEditor', () => {
       'Export design',
       'Print…',
       'Resize design',
+      'Check design',
       'Document properties…',
       'Bulk create',
     ])

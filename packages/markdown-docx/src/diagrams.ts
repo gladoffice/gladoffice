@@ -5,7 +5,7 @@
 // SVG labels); WaveDrom draws from its JSON5 source, parsed as data and never run.
 // Every drawing is sanitised. Diagrams are document content: they keep their own
 // default palette in both themes.
-import { htmlPolicy } from '@gladoffice/platform/trusted-types'
+import { cleanLibraryHtml, htmlPolicy } from '@gladoffice/platform/trusted-types'
 import DOMPurify, { type Config } from 'dompurify'
 import type { NewImage } from '@gladoffice/docx-engine'
 import type { DiagramBlock, DiagramRenderer } from './diagrams-core'
@@ -46,6 +46,8 @@ function loadWaveDrom(): Promise<DrawSource> {
 /** Mermaid itself, loaded and configured once. */
 function loadMermaid(): Promise<DrawSource> {
   mermaid ??= import('mermaid').then(({ default: api }) => {
+    // it writes its labels' markup into the page while it draws
+    cleanLibraryHtml((html) => DOMPurify.sanitize(html))
     api.initialize({
       startOnLoad: false,
       securityLevel: 'strict',

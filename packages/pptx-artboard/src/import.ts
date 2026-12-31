@@ -4,6 +4,7 @@
 import {
   createDocument,
   markImported,
+  masterOf,
   uid,
   type ArtboardDocument,
   type BackgroundImage,
@@ -20,12 +21,15 @@ import {
   footerBoxOf,
   getSlideLinks,
   listMasterParts,
+  type MasterPartInfo,
   listSlideLayouts,
   type SlideLayoutInfo,
   getSections,
   getSlideAdvanceTime,
   getSlideHidden,
+  readSlideTransitionSoundXml,
   openPptx,
+  readShowSetup,
   type PackageArchive,
   unescapeXml,
   withParseMemo,
@@ -35,7 +39,7 @@ import { buildRenderSlide, type RenderNode } from '@gladoffice/pptx-render'
 import { assertXmlPartsWithinLimit } from '@gladoffice/platform/zip-parts'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
-import { readMediaTiming } from './media-timing'
+import { mediaVolume, PLAIN_VOLUME, readMediaTiming } from './media-timing'
 import { hiddenIds } from './hidden'
 import { masterOfOwnIds, slideOfOwnIds } from './shape-ids'
 import { readTransitionSound } from './sounds'
@@ -56,6 +60,7 @@ import {
   readFontEmbedding,
   type EmbeddedFont,
 } from './embedded-fonts'
+import type { FileEffects } from './file-effects'
 import { readTheme } from './theme'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
 import {
@@ -233,8 +238,10 @@ async function importDeck(
   // an XML part no parser here could hold (docs/spec/quality.md, Malformed files)
   assertXmlPartsWithinLimit(bytes)
   // the parse, too, gives the page back after each slide (presentation.md, Opening PowerPoint files)
-  const opened = await openPptx(bytes, yieldToMain, true)
-  const source: PptxSource = { pages: {} }
+  const parsed = () => (opts.parsed?.(), yieldToMain())
+  const opened = await openPptx(bytes, parsed, true)
+  const effects: FileEffects = { known: {}, told: {} }
+  const source: PptxSource = { pages: {}, effects }
   const { deck, archive } = opened
   // PowerPoint 365 3D models: their reader loads only for a deck with a GLB part, so the
   // deck's code in Slides' first open holds none of it (scene3d-embed.md, Budgets)
@@ -283,6 +290,7 @@ async function importDeck(
       media: archive.entries,
       tableStyles: tableStyleContext(archive, slide.path),
       bySpid: new Map(),
+      effects,
       childSpids: new Map(),
       links: new Map(getSlideLinks(opened, index).map((l) => [l.elementId, l.target])),
       frames,
@@ -336,6 +344,9 @@ async function importDeck(
       // PowerPoint's background graphics: Hide background graphics hides them
       if (node.decoration) Object.assign(el, { locked: true, master: true })
       const engine = ctx.byId.get(node.sourceId)
+      // a date, footer or number the master shows is no graphic, and follows the master's box
+      const box = node.decoration && FOOTER_PLACEHOLDERS[engine?.placeholder ?? '']
+      if (box && el.type === 'text') el.footer = box
       const spid = engine ? elementSpid(engine) : null
       from.elements[el.id] = node.decoration ? 'decoration' : spid != null ? [spid] : []
       if (!node.decoration && spid != null && hidden.has(spid)) el.hidden = true
@@ -352,9 +363,12 @@ async function importDeck(
     }
     glueConnectors(ctx)
     from.triggers = importAnimations(slide, ctx, opened)
-    for (const { spid, loop } of readMediaTiming(slide.bodySuffix)) {
+    for (const { spid, loop, rawXml } of readMediaTiming(slide.bodySuffix, { preserveXml: true })) {
       const el = ctx.bySpid.get(spid)
-      if (el?.type === 'media' && loop) el.loop = true
+      if (el?.type !== 'media') continue
+      if (loop) el.loop = true
+      const volume = mediaVolume(rawXml!)
+      if (volume !== undefined && volume !== PLAIN_VOLUME) el.volume = volume
     }
     markPlaceholders(render.nodes, elements, ctx, deck.size.cy)
     for (const id of Object.keys(from.elements))
@@ -367,7 +381,11 @@ async function importDeck(
     const t = transition(slide)
     if (t) page.transition = t
     const sound = readTransitionSound(opened, slide)
-    if (sound !== undefined) page.transitionSound = sound
+    if (sound !== undefined) {
+      page.transitionSound = sound
+      const start = readSlideTransitionSoundXml(slide.bodySuffix)
+      if (start.kind === 'file' && start.loop) from.loopingSound = sound
+    }
     // Advance Slide › After
     const after = getSlideAdvanceTime(slide)
     if (after != null) page.advanceAfter = after
@@ -394,17 +412,10 @@ async function importDeck(
   }
   if (!doc.pages.length) doc.pages = [{ id: uid(), background: '#ffffff', elements: [] }]
 
-  // the first slide master and its layouts, for Slide Master view
-  const parts = listMasterParts(archive)
-  const start = parts.findIndex((p) => p.kind === 'master')
-  const group = start < 0 ? [] : [parts[start]!]
-  for (const part of parts.slice(start + 1)) {
-    if (part.kind === 'master') break
-    group.push(part)
-  }
+  // the slide masters, each followed by its layouts, for Slide Master view
   const masterReport = new Map<string, ImportReportItem>()
   source.masters = {}
-  const masters = group.flatMap((part): MasterPage[] => {
+  const importMaster = (part: MasterPartInfo): MasterPage[] => {
     const partSlide = masterOfOwnIds(archive, part.partPath)
     if (!partSlide) return []
     const byId = new Map<string, SlideElement>()
@@ -473,12 +484,17 @@ async function importDeck(
     if (part.kind === 'layout') {
       mp.layout = part.partPath
       const xml = archive.readText(part.partPath) ?? ''
-      if (/<p:bg>/.test(xml)) mp.ownBackground = true
+      if (ownBackground(xml)) mp.ownBackground = true
       if (/<p:sldLayout\b[^>]*\bshowMasterSp=["'](?:0|false)["']/.test(xml)) mp.hidesMaster = true
     }
     source.masters![mp.id] = { part: part.partPath, elements: map, children }
     return [mp]
-  })
+  }
+  const masters: MasterPage[] = []
+  for (const part of listMasterParts(archive)) {
+    masters.push(...importMaster(part))
+    await yieldToMain()
+  }
   if (masters.some((m) => m.kind === 'master')) doc.masters = masters
   function fit(page: Page, parent: Page | undefined, master = false) {
     for (const el of page.elements) {
@@ -493,7 +509,7 @@ async function importDeck(
       values.autofit = box.autoHeight ? 'resize' : (box.autofit ?? 'none')
     }
   }
-  for (const m of masters) if (m.kind === 'layout') fit(m.page, masters[0]?.page, true)
+  for (const m of masters) if (m.kind === 'layout') fit(m.page, masterOf(masters, m)?.page, true)
   for (const page of doc.pages)
     if (page.layout) fit(page, masters.find((m) => m.layout === page.layout)?.page)
   // a box hidden on its layout is not a new slide's
@@ -529,7 +545,10 @@ async function importDeck(
   const guides = readGuides(opened)
   if (guides) doc.guides = guides
   const customShows = readCustomShows(opened, pageIds)
-  if (customShows) doc.customShows = customShows
+  if (customShows) {
+    doc.customShows = customShows
+    source.startupShow = readShowSetup(opened).customShow ?? undefined
+  }
   // PowerPoint's Show without animation is the motion policy never (motion.md, 9.27)
   if (!readShowAnimation(opened)) doc.motion = { ...doc.motion, policy: 'never' }
   // Loop continuously until 'Esc' (design-slide-tools.md, Present button and its menu)

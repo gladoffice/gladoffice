@@ -19,7 +19,7 @@ import {
 import { assertOfficeInput, isEncryptedAt, withOpen } from '../sniff'
 import { officePackage, type OfficePackage } from '../formats/docx-password'
 import { flagString } from '../args'
-import { realizedPath, resolveInputPath, writeChecked } from '../fs'
+import { readInput, realizedPath, resolveInput, resolveInputPath, writeChecked } from '../fs'
 import { assertOfficeOut, inPlaceOutput } from '../in-place-output'
 import type { CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
@@ -73,21 +73,56 @@ async function opened(args: Args, ctx: Ctx, clean = false) {
   return { path, kind, parts, bytes: input.plain, encrypt: input.encrypt }
 }
 
-/**
- * A PDF is refused before anything is read (owner decision, 2026-12-06): four categories
- * could pass for a complete check (docs/spec/pdf-agent.md, Hidden data).
- */
-function refusePdf(args: Args, ctx: Ctx): void {
-  if (isPdf(resolveInputPath(args.positionals[0], ctx)))
-    throw new CliError(EXIT.usage, 'PDF inspect and clean come in Beta', undefined, {
-      reason: 'unsupported',
-      suggestion:
-        'review the PDF in the PDF editor; `gladoffice pdf read` shows its text and fields',
+async function pdfData(args: Args, ctx: Ctx, write: boolean) {
+  if (write && flagString(args, 'remove') !== 'all')
+    throw new CliError(
+      EXIT.usage,
+      'A PDF is written anew as a whole. Use --remove all only.',
+      undefined,
+      { reason: 'invalid_argument' },
+    )
+  const out = flagString(args, 'out')
+  if (write && out && !isPdf(out))
+    throw new CliError(EXIT.usage, '--out must end in .pdf', undefined, {
+      reason: 'invalid_argument',
     })
+  const path = resolveInput(args.positionals[0], ctx)
+  const { loadPdfium, configurePdfFonts, pdfLoadCliError, engineLoadError } =
+    await import('../formats/pdf')
+  await loadPdfium()
+  await configurePdfFonts()
+  const { cleanPdf } = await import('@gladoffice/pdf/headless')
+  const { bytes, found } = await cleanPdf(readInput(path)).catch((error) => {
+    throw pdfLoadCliError(engineLoadError(error), undefined)
+  })
+  const note =
+    'The pages stay as they are drawn, also what does not show: invisible text such as OCR, anything outside the page or under something else, cropped parts of pictures, font names, and data inside image pixels, JPEG 2000 comments, font programs or colour profiles. Comments go with what they draw, such as text boxes, stamps and ink.'
+  if (!write)
+    return {
+      summary: found.length
+        ? `${basename(path)}: ${found.map((f) => `${f.id} (${f.count})`).join(', ')}`
+        : `${basename(path)}: nothing to remove`,
+      detail: {
+        path,
+        categories: found,
+        note,
+        ...(found.length
+          ? { next: `gladoffice clean ${basename(path)} --remove all [--out <path>]` }
+          : {}),
+      },
+    }
+  const output = inPlaceOutput(args, ctx, path)
+  await writeChecked(output, bytes)
+  const removed = found.map((f) => f.id)
+  return {
+    summary: `Rewrote ${basename(output)}${removed.length ? ' and removed ' + removed.join(', ') : ''}`,
+    outputPath: output,
+    detail: { removed, note },
+  }
 }
 
 export const inspect: CommandDef['run'] = async (args, ctx) => {
-  refusePdf(args, ctx)
+  if (isPdf(args.positionals[0] ?? '')) return pdfData(args, ctx, false)
   const { path, kind, parts } = await opened(args, ctx)
   const found = inspectHiddenParts(parts, kind)
   const categories = found.map((f) => ({
@@ -152,7 +187,7 @@ function chosen(value: string | undefined): HiddenCategory[] {
 }
 
 export const clean: CommandDef['run'] = async (args, ctx) => {
-  refusePdf(args, ctx)
+  if (isPdf(args.positionals[0] ?? '')) return pdfData(args, ctx, true)
   const categories = chosen(flagString(args, 'remove'))
   const { path, kind, bytes, parts, encrypt } = await opened(args, ctx, true)
   assertOfficeOut(args, kind, path)

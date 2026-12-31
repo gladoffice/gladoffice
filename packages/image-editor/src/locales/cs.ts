@@ -355,7 +355,6 @@ export default {
   truncated: 'Tento soubor je poškozený: část obrázku chybí.',
   savedFlat:
     'Uloženo jako jeden sloučený obrázek: vrstvy zachová pouze soubor PSD nebo .gladimage.',
-  savedAdjustments: 'Tyto korekční vrstvy byly v PSD uloženy jako pixely: {layers}',
   rawNoPreview: 'Tento soubor RAW z fotoaparátu neobsahuje náhledový obrázek k otevření.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Hromadný převod',
@@ -456,7 +455,6 @@ export default {
   documentInfo: 'Informace o dokumentu',
   pngTextDamaged:
     'Obrázek nebyl uložen, protože text nebo struktura souboru PNG jsou poškozené ({chunk}).',
-  // English until translated
   autoTone: 'Automatická úprava tónů',
   autoColor: 'Automatická úprava barev',
   autoEnhance: 'Automatické vylepšení…',
@@ -482,7 +480,19 @@ export default {
   brushDragKeysMac: '⌃⌥-tažení',
   filmGrain: 'Filmové zrno',
   vignette: 'Vinětace',
+  lightLeak: 'Light leak',
+  halation: 'Halation',
+  halftone: 'Halftone',
+  glitch: 'Glitch',
+  pencilSketch: 'Pencil sketch',
+  comic: 'Comic',
   roughness: 'Drsnost',
+  variation: 'Variation',
+  inks: 'Inks',
+  colorInks: 'Four colors',
+  shading: 'Shading',
+  colorSteps: 'Color steps',
+  lineWidth: 'Line width',
   roundness: 'Kulatost',
   looks: 'Fotostyly',
   scale: 'Měřítko',

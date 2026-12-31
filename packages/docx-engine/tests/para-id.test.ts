@@ -5,6 +5,7 @@
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 
+import { assignParaIds } from '../src/glad/para-id'
 import { generateTableModelXml, parseDocx, saveDocx as save } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
 
@@ -118,6 +119,27 @@ describe('w14:paraId', () => {
     const after = await paraIds(saved)
     expect(after).toHaveLength(2)
     for (const id of after) expect(before).not.toContain(id)
+  })
+
+  it('a new paragraph in the place of one deleted earlier gets an id of its own', async () => {
+    const parsed = await parseDocx(await buildDocx({ bodyXml: BODY, docRootExtraAttrs: W14 }))
+    const kept = [0, 1].map((docxIndex) => ({ kind: 'original' as const, docxIndex }))
+    const first = await saveDocx(parsed, [...kept, edited('first try')])
+    const without = await saveDocx(await parseDocx(first), kept)
+    const second = await saveDocx(await parseDocx(without), [...kept, edited('second try')])
+    expect((await paraIds(second))[2]).not.toBe((await paraIds(first))[2])
+  })
+
+  it('a table with other words in the place of a deleted one gets another id', async () => {
+    const id = async (name: string) => {
+      const cells = ['Name', name].map((text) => `<w:tc>${para('', text)}</w:tc>`).join('')
+      const xml = `<w:document ${W14}><w:body><w:tbl><w:tr>${cells}</w:tr></w:tbl></w:body></w:document>`
+      return /w14:paraId="([0-9A-F]{8})"/.exec(
+        await assignParaIds(xml.replaceAll(' w14:paraId=""', '')),
+      )![1]
+    }
+    expect(await id('Alice')).not.toBe(await id('Bob'))
+    expect(await id('Alice')).toBe(await id('Alice'))
   })
 
   it('a save gives every copy of a duplicated id after the first a new one', async () => {

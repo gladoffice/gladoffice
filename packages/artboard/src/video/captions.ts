@@ -353,7 +353,7 @@ export function captionElement(
   frame: { width: number; height: number },
   style: FullCaptionStyle,
   read?: number,
-): TextElement {
+): TextElement & { strokeBehind?: boolean } {
   const margin = Math.round(CAPTION_MARGIN * frame.height)
   // one px each side for the browser's own rounding of the measured lines
   const x = box.x - 1
@@ -365,7 +365,7 @@ export function captionElement(
           unread: style.unreadColor ?? style.color,
         })
       : null
-  return createText({
+  const text = createText({
     ...(karaoke ? { paragraphs: karaoke } : {}),
     id: 'caption',
     name: 'Caption',
@@ -392,6 +392,7 @@ export function captionElement(
         }
       : {}),
   })
+  return { ...text, strokeBehind: style.background === 'outline' }
 }
 
 /**

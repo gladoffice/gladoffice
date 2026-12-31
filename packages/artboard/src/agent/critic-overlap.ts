@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { sameJson } from '../export/glad-defaults'
+import { maySeeThrough } from '../utils/picture-header-size'
 import { clipPoly, polyArea, polyBox, polyHas, polyHolds, sampled, type Pt } from '../utils/polygon'
 import {
   area,
@@ -28,7 +30,7 @@ import {
   tilt,
   turnedPoly,
 } from './critic-shapes'
-import type { Box } from './critic-types'
+import type { Box, FixOp } from './critic-types'
 
 /** where a text's glyphs are: its lines without the leading above the first and below the last */
 function glyphBox(t: TextInfo): Box {
@@ -44,6 +46,7 @@ function glyphBox(t: TextInfo): Box {
 /** an opaque element painted over most of a text hides it, over part of its lines cuts it */
 export function checkCovered(c: Ctx, t: TextInfo): 'hidden' | 'partly' | undefined {
   const glyphs = glyphBox(t)
+  let unsure: Parameters<typeof push>[1] | undefined
   for (const it of c.items) {
     if (it.order <= t.item.order || it.opacity < 0.9) continue
     const el = it.el
@@ -64,15 +67,27 @@ export function checkCovered(c: Ctx, t: TextInfo): 'hidden' | 'partly' | undefin
       ),
     )
     if (!cut || cut[2] <= 0 || cut[3] <= 0) continue
-    const fix = coverFix(c, t.item, it)
+    const uncover = coverFix(c, t.item, it)
+    const seeThrough = maySeeThrough(pictureOf(el))
     if ((deg ? Math.min(polyArea(part), area(cut)) : area(cut)) >= 0.5 * area(glyphs)) {
+      if (seeThrough) {
+        unsure ??= {
+          check: 'overlap',
+          severity: 'warn',
+          ids: [t.el.id, el.id],
+          box: glyphs,
+          message: `text "${t.text.slice(0, 24)}" may be hidden under ${el.type} ${el.id}, drawn above it: the picture can have see-through parts`,
+          fix: `look at the page; where the picture covers the text, ${uncover.fix}`,
+        }
+        continue
+      }
       push(c, {
         check: 'overlap',
         severity: 'error',
         ids: [t.el.id, el.id],
         box: glyphs,
         message: `text "${t.text.slice(0, 24)}" is hidden under ${el.type} ${el.id}, drawn above it`,
-        fix,
+        ...uncover,
       })
       return 'hidden'
     }
@@ -80,7 +95,12 @@ export function checkCovered(c: Ctx, t: TextInfo): 'hidden' | 'partly' | undefin
     // glyphs by a twentieth of the size (a card over a title's last line, live check
     // 2026-11-07; a sliver of the area of a long text, so the share of the whole never caught
     // it). A picture may be a cut-out over a title's edge by design, so only shapes count.
-    if (el.type !== 'shape' || cut[2] < 0.25 * glyphs[2] || cut[3] < Math.max(2, 0.05 * t.maxSize))
+    if (
+      el.type !== 'shape' ||
+      seeThrough ||
+      cut[2] < 0.25 * glyphs[2] ||
+      cut[3] < Math.max(2, 0.05 * t.maxSize)
+    )
       continue
     push(c, {
       check: 'overlap',
@@ -88,19 +108,27 @@ export function checkCovered(c: Ctx, t: TextInfo): 'hidden' | 'partly' | undefin
       ids: [t.el.id, el.id],
       box: cut,
       message: `text "${t.text.slice(0, 24)}" is partly hidden under ${el.type} ${el.id}, drawn above it (${Math.round(cut[2])}×${Math.round(cut[3])} px of its lines)`,
-      fix,
+      ...uncover,
     })
     return 'partly'
   }
+  if (unsure) push(c, unsure)
   return undefined
 }
+
+/** the picture an element is filled with */
+const pictureOf = (el: Item['el']) =>
+  el.type === 'image' ? el.src : el.type === 'shape' ? (el.fillImage?.src ?? '') : ''
+
+/** a finding's fix in words, and as the ops to try */
+type Fix = { fix: string; tries?: FixOp[][] }
 
 /**
  * How to bring a text above what covers it. reorderElement orders siblings, so it names
  * the text's and the cover's ancestors that share a parent; two in one auto layout's flow
  * keep their order (it is their layout), so one of them has to move.
  */
-function coverFix(c: Ctx, text: Item, cover: Item): string {
+function coverFix(c: Ctx, text: Item, cover: Item): Fix {
   const byId = new Map(c.items.map((it) => [it.el.id, it]))
   const chain = (it: Item) => {
     const out = [it]
@@ -114,9 +142,12 @@ function coverFix(c: Ctx, text: Item, cover: Item): string {
     const flow = (x: Item) => x.auto && !x.el.layout?.absolute && x.el.layout?.pin !== 'stay'
     if (flow(a) && flow(b)) break
     const what = a === text ? 'the text' : a.el.id
-    return `move ${what} above ${b.el.id} (reorderElement), or move one of them`
+    return {
+      fix: `move ${what} above ${b.el.id} (reorderElement), or move one of them`,
+      tries: [[{ op: 'reorderElement', ids: [a.el.id], dir: 'front' }]],
+    }
   }
-  return `move ${text.el.id} or ${cover.el.id} so they no longer overlap`
+  return { fix: `move ${text.el.id} or ${cover.el.id} so they no longer overlap` }
 }
 
 /**
@@ -181,7 +212,8 @@ export function checkCrossing(c: Ctx, t: TextInfo): void {
       el.type === 'shape'
         ? !!el.fillImage?.src || (fillColor(el.fill)?.a ?? 0) >= 0.9
         : el.type === 'image' && !!el.src
-    if (opaque && holdsText(it, glyphs, t)) ground = Math.max(ground, it.order)
+    if (opaque && holdsText(it, glyphs, t) && !maySeeThrough(pictureOf(el)))
+      ground = Math.max(ground, it.order)
   }
   for (const it of c.items) {
     const el = it.el
@@ -340,7 +372,7 @@ export function checkOverlaps(c: Ctx, hidden: Set<TextInfo>): void {
           ids: [a.el.id, b.el.id],
           box: [cut[0], Math.min(cut[1], cut[1] + cut[3]), cut[2], Math.max(2, Math.abs(cut[3]))],
           message: `text "${a.text.slice(0, 24)}" and "${b.text.slice(0, 24)}" touch: ${cut[3] >= 0 ? 'no' : Math.round(-cut[3])} px between their lines`,
-          fix: clearMove(a, b, glyphs, size, 'or put them in one text box'),
+          ...clearMove(a, b, glyphs, size, 'or put them in one text box'),
         })
         continue
       }
@@ -358,6 +390,8 @@ export function checkOverlaps(c: Ctx, hidden: Set<TextInfo>): void {
           box: cut,
           message: `the same text twice: "${a.text.slice(0, 24)}" (${a.el.id} and ${b.el.id}) on top of each other`,
           fix: `removeElement {"id":"${copy.el.id}"}, the copy drawn above`,
+          // one that differs (a link, an animation) is for a person to choose
+          ...(twins(a.el, b.el) ? { tries: [[{ op: 'removeElement', id: copy.el.id }]] } : {}),
         })
         continue
       }
@@ -367,10 +401,14 @@ export function checkOverlaps(c: Ctx, hidden: Set<TextInfo>): void {
         ids: [a.el.id, b.el.id],
         box: cut,
         message: `text "${a.text.slice(0, 24)}" and "${b.text.slice(0, 24)}" overlap by ${Math.round(cut[2])}×${Math.round(cut[3])} px`,
-        fix: clearMove(a, b, glyphs, size, 'or shorten the upper text'),
+        ...clearMove(a, b, glyphs, size, 'or shorten the upper text'),
       })
     }
 }
+
+/** two elements that differ in nothing but their place and name */
+const twins = (a: TextInfo['el'], b: TextInfo['el']) =>
+  sameJson({ ...a, id: '', name: '', x: 0, y: 0 }, { ...b, id: '', name: '', x: 0, y: 0 })
 
 /**
  * The fix of two texts that collide, as the op that clears them: the lower one moved down
@@ -382,11 +420,14 @@ function clearMove(
   glyphs: Map<TextInfo, Box>,
   size: number,
   also: string,
-): string {
+): Fix {
   const [ga, gb] = [glyphs.get(a)!, glyphs.get(b)!]
   const [upper, lower] =
     ga[1] < gb[1] || (ga[1] === gb[1] && a.item.order < b.item.order) ? [a, b] : [b, a]
   const [gu, gl] = upper === a ? [ga, gb] : [gb, ga]
   const dy = Math.max(1, Math.ceil(gu[1] + gu[3] - gl[1] + 0.4 * size))
-  return `move {"id":"${lower.el.id}","dy":${dy}} clears ${upper.el.id} (move whatever sits below ${lower.el.id} by the same), or move {"id":"${upper.el.id}","dy":${-dy}}, ${also}`
+  return {
+    fix: `move {"id":"${lower.el.id}","dy":${dy}} clears ${upper.el.id} (move whatever sits below ${lower.el.id} by the same), or move {"id":"${upper.el.id}","dy":${-dy}}, ${also}`,
+    tries: [[{ op: 'move', id: lower.el.id, dy }], [{ op: 'move', id: upper.el.id, dy: -dy }]],
+  }
 }

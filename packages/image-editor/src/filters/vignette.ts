@@ -4,12 +4,10 @@
 // and the corners never wash grey.
 import { within } from './blur'
 import { defineFilter } from './def'
+import { encodeLinear, LINEAR } from './light'
 
-const GAMMA = 2.2
 /** Amount 100 % takes this many stops off at full strength */
 const STOPS = 3
-const LINEAR = Float32Array.from({ length: 256 }, (_, v) => (v / 255) ** GAMMA)
-const encode = (v: number) => 255 * v ** (1 / GAMMA)
 
 export default defineFilter({
   name: 'vignette',
@@ -56,7 +54,7 @@ export default defineFilter({
         const i = (y * width + x) * 4
         for (let c = i; c < i + 3; c++) {
           const v = LINEAR[s[c]!]!
-          d[c] = encode(lighten ? 1 - (1 - v) * gain : v * gain)
+          d[c] = encodeLinear(lighten ? 1 - (1 - v) * gain : v * gain)
         }
       }
       if (progress && (y & 63) === 63) progress(y / height)

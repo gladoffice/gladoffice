@@ -117,6 +117,22 @@ describe('layout-aware resize', () => {
     together(150, 540)
   })
 
+  it('a comment stays at the object it is on', () => {
+    const doc = createDocument({ width: 1440, height: 1080 })
+    const at = { x: 1300, y: 540 }
+    doc.pages[0].elements.push(createShape({ shapeId: 'circle', width: 100, height: 100, ...at }))
+    doc.pages[0].comments = [{ id: 'c', author: 'A', text: 'Here', at: '', x: 1350, y: 590 }]
+    for (const kind of ['deck', 'design'] as const) {
+      const sized = { ...structuredClone(doc), kind }
+      resizeDocument(sized, 1920, 1080, true)
+      const { elements, comments } = sized.pages[0]
+      expect([comments![0]!.x, comments![0]!.y], kind).toEqual([
+        elements[0]!.x + 50,
+        elements[0]!.y + 50,
+      ])
+    }
+  })
+
   it('keeps the place of an object with no height', () => {
     const doc = createDocument(square)
     const rule = createShape({ shapeId: 'rect', x: 100, y: 200, width: 300, height: 0 })

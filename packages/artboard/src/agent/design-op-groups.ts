@@ -100,12 +100,13 @@ export const DESIGN_OP_GROUPS = [
       'reorderAnimation',
       'setTransition',
       'setCamera',
+      'setSlideTimeline',
       'autoAnimate',
     ],
   },
   {
     name: 'pages',
-    summary: 'add, remove, move, hide, roles, posts, notes, layout, background, size',
+    summary: 'add, copy, remove, move, hide, roles, posts, notes, layout, background, size, fold',
     ops: [
       'addPage',
       'setPage',
@@ -116,6 +117,7 @@ export const DESIGN_OP_GROUPS = [
       'setSlideLayout',
       'setBackground',
       'resizeDocument',
+      'setFold',
     ],
   },
   {
@@ -134,6 +136,7 @@ export const DESIGN_OP_GROUPS = [
       'removeSection',
       'moveSection',
       'setShowSettings',
+      'removeRecording',
     ],
   },
   { name: 'content', summary: 'template placeholders', ops: ['fillFields'] },

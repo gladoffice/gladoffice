@@ -4,6 +4,8 @@
  * and compressed, several at once, then packed into one ZIP. The codecs are passed in (the
  * editor's own, from `../convert`, in the app), so this runs without a canvas in tests.
  */
+import { isAnimation } from '../animation/frames'
+import type { Decoded } from '../codec'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { batchLimit, mapLimited } from '@gladoffice/platform/map-limited'
 import {
@@ -107,6 +109,10 @@ const REASONS: Record<string, Key> = {
 export const pictureReasonKey = (error: unknown): Key =>
   REASONS[(error as Error | undefined)?.name ?? ''] ?? 'batchUnreadable'
 
+/** whether an opened picture is an animation; an animated AVIF opens as its first picture */
+export const isAnimated = ({ layers = [], loses = [] }: Decoded): boolean =>
+  isAnimation(layers) || loses.includes('frames')
+
 /** `pictureReasonKey` worded in `lang`, the editor's dictionaries loaded on use */
 export async function pictureReasons(lang: string): Promise<(error: unknown) => string> {
   const { stringsFor, text, uiLang } = await import('../i18n')
@@ -116,7 +122,8 @@ export async function pictureReasons(lang: string): Promise<(error: unknown) => 
 
 /** the codecs a batch runs through */
 export interface BatchCodec {
-  decode(file: File): Promise<{ pixels: Pixels; type: string }>
+  /** `animated`: `pixels` are one picture of an animation */
+  decode(file: File): Promise<{ pixels: Pixels; type: string; animated?: boolean }>
   resize(p: Pixels, width: number, height: number): Pixels
   encode(p: Pixels, format: PictureFormat, quality?: number): Promise<Blob>
 }
@@ -142,6 +149,8 @@ export interface BatchFile {
   name: string
   bytes: Uint8Array
   mimeType: string
+  /** one picture of an animation, the others left out */
+  animated?: boolean
 }
 
 interface BatchResult {
@@ -166,14 +175,18 @@ export async function convertPictures(
   const outcomes = await mapLimited(
     files,
     options.concurrency ?? batchLimit(),
-    async (file): Promise<{ format: PictureFormat; bytes: Uint8Array } | { reason: string }> => {
+    async (
+      file,
+    ): Promise<
+      { format: PictureFormat; bytes: Uint8Array; animated: boolean } | { reason: string }
+    > => {
       // the file's progress paints before it is decoded (docs/spec/conversions.md, 4)
       if (options.progress) {
         options.progress(++started, files.length)
         await nextPaint()
       }
       try {
-        const { pixels, type } = await codec.decode(file)
+        const { pixels, type, animated = false } = await codec.decode(file)
         const own = ownFormat(file.name, type)
         const format = options.target !== 'keep' ? options.target : own && writes(own) ? own : 'png'
         const size = plannedSize(pixels.width, pixels.height, options.resize)
@@ -186,7 +199,7 @@ export async function convertPictures(
           format,
           hasQuality(format) ? options.quality : undefined,
         )
-        return { format, bytes: new Uint8Array(await blob.arrayBuffer()) }
+        return { format, bytes: new Uint8Array(await blob.arrayBuffer()), animated }
       } catch (error) {
         return { reason: (options.reason ?? message)(error) }
       }
@@ -206,6 +219,7 @@ export async function convertPictures(
         name: outputName(file.name, outcome.format, taken),
         bytes: outcome.bytes,
         mimeType: PICTURE_FORMATS[outcome.format],
+        ...(outcome.animated && { animated: true }),
       })
   })
   return result
@@ -235,7 +249,10 @@ export async function batchOutput(
 
 /** the image editor's own codecs: decode, Image size's resize and the format writers */
 export const pictureCodec: BatchCodec = {
-  decode: (file) => decode(file),
+  decode: async (file) => {
+    const opened = await decode(file)
+    return { ...opened, animated: isAnimated(opened) }
+  },
   resize: resizePixels,
   encode: encodeAs,
 }

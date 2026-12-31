@@ -688,7 +688,8 @@ paragraph id (`w14:paraId`), and the docs ops take it as a target.
 - **Ids kept and never reused** (trial 2026-12-11). A regenerated table keeps the id of
   its first paragraph, so a table op leaves the table's id as it was. A save never gives a
   new paragraph the id of a paragraph the opened file had (one the save removed, such as
-  the blocks a cover page replaced): an agent may still hold it. An id two paragraphs
+  the blocks a cover page replaced): an agent may still hold it. Its words count too, so a new
+  paragraph in the place of one an earlier save removed has another id. An id two paragraphs
   share (from the file, or a copied raw block) stays with the first; a save gives every
   later copy a new one. A new id is also none of the headers' and footers' paragraph ids
   (Word wants one id per paragraph in the whole file).
@@ -1104,6 +1105,8 @@ that page`). `addPage` with `duplicate` returns `copies`, each original element 
   custom size does (`design_apply resizeDocument changes the document and undo run
 restores it`; asked for a vertical 1080×1920 video the model said its tools could not
   change the size, 2026-11-13).
+  `setFold {type, direction?, panels?, page?, side?}` folds a design's pages as a leaflet and
+  returns each page's panels, which a read lists too ([leaflets.md](leaflets.md), Agents).
   The op schemas take plain colours only (fills, gradient stops, text and run colours).
   Optional rendering styles, picture fills and nested table/chart styles are checked
   too, before any edit is installed. Shape `setFill` replaces picture and pattern
@@ -1257,8 +1260,9 @@ reading order as one hive, in one undo step`, `Honeycomb takes two elements`;
     `value`, `placeholder`, `checked`, `step`, `min`, `max`, `options`, `fontFamily`,
     `fontSize`, `fontWeight`, `color`, `fill`, `stroke`, `strokeWidth`, `radius`) adds one
     control (`text`, `email`, `number`, `textarea`, `checkbox`, `radio`, `select`,
-    `button`) built by the editor's own factory, with the panel's defaults (a number
-    input is named `input1`, `input2`, … and starts at 0; a select starts with options 1, 2, 3).
+    `button`) built by the editor's own factory, with the panel's defaults (a field
+    given no `name` takes it from its label, as website-app.md says; a number input is named
+    `input1`, `input2`, … and starts at 0; a select starts with options 1, 2, 3).
     `parent` puts it inside a group, at `index` of its children (default: last); in a layout
     frame it joins the flow there, so a form field sits in its section's column instead of
     over it; without `parent` on a page laid out by auto layout it joins the page's flow at
@@ -1452,6 +1456,8 @@ slide step`).
 transition of the Animate panel`, `the video guide's whip-pan transition and loop
 trigger are accepted`, `a step takes the trigger its effect plays with, and a document
 refuses one it lacks`, `setCamera sets, keeps and removes a page camera move`).
+    `setSlideTimeline` puts a deck's slide on a clock with pause points, or takes it off
+    (`length: null`): editors/design-animation.md, Animated presentations.
   - Editor actions and fields (AI parity, 2026-12-07; `agent/action-ops.ts`): each runs the
     editor's own pure edit. `duplicateElement` (⌘D: `cloneElement`, a copy 16 px down and
     right unless `dx`/`dy`, just above the original in its list, number inputs renamed as a
@@ -1523,7 +1529,8 @@ imported numbered paragraph reads with`, `design read tells autofit resize from 
     `addSection`, `renameSection`, `removeSection`, `moveSection`, `setShowSettings`
     (a deck's Set Up Slide Show: `loop`, Loop until Esc; unset fields keep the setting;
     a design, website or video is refused; owner request, 2026-12-03,
-    editors/design-slide-tools.md, Present button and its menu).
+    editors/design-slide-tools.md, Present button and its menu), `removeRecording` (a deck's
+    recorded talk; same spec, Record a talk).
   - `design_read` shows what these change: each page's transition, advance timing,
     background picture and animation play order (`animationSteps`, the steps
     `reorderAnimation` counts), each element's animations, effects, picture fill,
@@ -2348,6 +2355,27 @@ step`.
 fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at most
   60 listed (`truncated` says how many more); `counts` by severity. The CLI lists them
   as its usual check issues (`warn` is `warning`).
+- **Fix ops.** An issue a plain edit can fix has `ops`, a batch for `design_apply` or
+  `design apply` (`agent/design-fix.ts`). Each check names the ops it would try, best first; an
+  issue gets the first ones that, run on a copy, remove the finding and bring no new error or
+  warning to the page. Nothing locked, or inside a locked group, is changed, and nothing moves
+  inside a group that clips. A picture or shape that moves is judged without the measured ground,
+  which shows the page as it was, so a text it would leave on an unmeasured picture speaks
+  against the fix. A second copy of a text goes only when the two are the same in everything but
+  their place and name. The document itself is never changed. `overflow` grows or widens the
+  box or lowers the font size, `off-page` moves the text inside, `overlap` moves one of two texts
+  apart, brings a covered text to the front or removes a copy, `contrast` takes the nearest
+  darker or lighter shade that reads, `small-text` takes the minimum size, `letter-spacing` 0.3
+  em, `orphan` widens the box, `misaligned` moves the elements onto the line and `stretched`
+  gives the picture its own aspect. The other checks need a person's or a model's judgement and
+  have none; `uneven-gaps` too, since moving a card would leave its caption behind. The panel
+  Check design uses the same ops (editors/design-editing.md). Acceptance
+  (`packages/artboard/src/agent/design-fix.test.ts`): `a finding with a mechanical fix carries
+ops that remove it`, `a fix that would bring another finding, or change a locked element, is not
+offered`, `a copy of a text goes only when it is the same in everything`, `a fix that only trades
+one overlap for others is not offered`, `inside a locked group or one that clips, nothing is
+moved`, `the measured ground does not vouch for a picture that moves under a text`, `the check
+leaves the document writable`.
 - **Checks** (`check` code: what, severity):
   - `overflow`: a fixed-height text taller than its box (shrinking boxes at the
     smallest shrink step), a line that does not wrap wider than its box (error); a
@@ -2375,7 +2403,13 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     (across a quarter of its width and a twentieth of its size or more into its glyphs:
     a card over a title's last line, live check 2026-11-07, run E slide 4, where the
     cut was 4 % of the title's glyphs and `design_check` came back clean; error; a picture
-    is not counted, as cut-outs overlap a title's edge by design). A turned shape covers
+    is not counted, as cut-outs overlap a title's edge by design). A picture that can have
+    see-through parts (an SVG, or a PNG, WebP or GIF whose header says it stores transparency;
+    `maySeeThrough`, `utils/picture-header-size.ts`; its pixels are not decoded) covers for
+    certain nothing: a text half or more under it "may be hidden" (warn, without ops), and
+    `crossing` counts a line behind it as seen (decision 2026-12-30; `overlap calls a text under
+a picture that can have see-through parts maybe hidden, and offers no fix op`, `crossing sees
+a line through a picture that can have see-through parts`). A turned shape covers
     what its turned outline covers, as for `crossing`. The fix names what
     `reorderElement` can order: the text's and the cover's ancestors that share a parent,
     or, when both are in one auto layout's flow, a move instead. Text over a shape, a card or a ground is by design and

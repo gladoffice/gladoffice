@@ -83,6 +83,7 @@ export default {
   noWaveform: 'Nessuna forma d’onda per questo file',
   mediaFailed: 'Il browser non riesce a riprodurre {name}.',
   cannotOpen: 'Impossibile leggere {name} come sottotitoli.',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes:
     '{count, plural, one {# riga ha tempi illeggibili. Rimane nel file.} many {# di righe hanno tempi illeggibili. Rimangono nel file.} other {# righe hanno tempi illeggibili. Rimangono nel file.}}',
   encoding: 'Riapri con un’altra codifica',
@@ -103,6 +104,7 @@ export default {
   loss_metadata: 'dettagli del file',
   loss_markup: 'corsivo, grassetto e sottolineato',
   loss_characters: 'parentesi graffe e barre rovesciate nel testo',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'interruzioni di riga all’interno di un sottotitolo',
   loss_overlaps: 'la fine dei sottotitoli sovrapposti',
   loss_precision: 'millisecondi',
@@ -125,4 +127,5 @@ export default {
   scRedo: 'Ripeti',
   searchCommands: 'Cerca comandi',
   regions: 'Sposta il focus tra la barra superiore e l’editor',
+  statusBar: 'Barra di stato',
 } satisfies Strings

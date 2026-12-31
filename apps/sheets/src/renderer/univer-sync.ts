@@ -152,7 +152,11 @@ export {
   centerContinuousRunEnds,
   toRichTextDocument,
 } from './univer-sync/cell-text'
-export { collectArrayFollowers, preloadEntireWorkbook } from './univer-sync/preload'
+export {
+  collectArrayFollowers,
+  loadEntireWorkbook,
+  preloadEntireWorkbook,
+} from './univer-sync/preload'
 export {
   applyFilterCriteria,
   advancedFilterColumnOptions,

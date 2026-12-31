@@ -7,7 +7,7 @@
 import { fontExtents } from '@gladoffice/ui/css-baseline'
 import { same } from '../formats/psd-effects'
 import { weightOf, type Step, type TileEdit } from '../history'
-import type { Layer, Pixels } from '../pixels'
+import { blank, type Layer, type Pixels } from '../pixels'
 import { shapeMoves, withShape, type PictureDoc } from '../doc'
 import {
   contentBounds,
@@ -20,12 +20,12 @@ import {
 import { contentBox } from '../transform'
 import type { ToolContext } from '../tools/context'
 import type { PenPath } from '../tools/pen/path'
-import { affineOf, compose, isMove, translate, type Affine } from './affine'
+import { affineOf, applied, compose, isMove, translate, type Affine } from './affine'
 import { drawText } from './draw'
 import { hasEffects, textExtra, type TextExtra } from './extra'
 import { movedPath } from './on-path'
 import { psdOnly } from './psd-only'
-import { sameWarp, warpPixels, type TextWarp } from './warp'
+import { sameWarp, warpInto, type TextWarp } from './warp'
 import { aboveBaseline, canvasMeasure, cssFont, drawnLines, LINE, underline } from './layout'
 import { baseStyle, largest, runsOf, type Run } from './runs'
 
@@ -140,48 +140,100 @@ function laidBox(spec: TextSpec, runs: readonly Run[], vertical: boolean): Box {
   ]
 }
 
-/**
- * the box a text is drawn over: the canvas, and as far past it as the lettering may reach
- * within what a layer keeps (Pixels outside the canvas)
- */
-function drawBox(
-  doc: PictureDoc,
-  spec: TextSpec,
-  runs: readonly Run[],
-  extra: TextExtra,
-  transform?: Affine,
-): Box {
+const boundsThrough = ([x0, y0, x1, y1]: Box, m: Affine): Box =>
+  quadBounds([applied(m, x0, y0), applied(m, x1, y0), applied(m, x1, y1), applied(m, x0, y1)])
+
+/** where the lettering and its effects may reach, through `m`, on whole pixels */
+function reach(spec: TextSpec, runs: readonly Run[], extra: TextExtra, m: Affine): Box {
   const [x0, y0, x1, y1] = laidBox(spec, runs, extra.vertical)
-  // letters lean and hang past their line, the stroke and the shadow past the letters, and a
-  // warp bows the lettering by up to three quarters of its box
+  // letters lean and hang past their line, the stroke and the shadow past the letters
   const pad =
     largest(runs, spec.size) +
     extra.strokeWidth +
     (extra.shadow
       ? Math.max(Math.abs(extra.shadowX), Math.abs(extra.shadowY)) + extra.shadowBlur
-      : 0) +
-    (spec.warp && !spec.path ? 0.75 * Math.max(x1 - x0, y1 - y0) : 0)
-  const m = transform ?? translate(0, 0)
-  const corners = [
-    [x0 - pad, y0 - pad],
-    [x1 + pad, y0 - pad],
-    [x1 + pad, y1 + pad],
-    [x0 - pad, y1 + pad],
-  ].map(([x, y]) => [m[0] * x! + m[2] * y! + m[4], m[1] * x! + m[3] * y! + m[5]] as const)
-  return keptBox(quadBounds(corners), doc.width, doc.height)
+      : 0)
+  return boundsThrough([x0 - pad, y0 - pad, x1 + pad, y1 + pad], m)
 }
 
-/** a text layer's lettering as it stands, drawn without its warp (Warp Text's preview) */
-export async function unwarped(doc: PictureDoc, layer: Layer): Promise<Pixels> {
-  const { warp: _, ...spec } = textAt(layer)
-  return (await render(doc, spec, transformOf(layer))).drawn.pixels
+/** the most pixels the lettering is drawn at before its warp */
+const WARP_AREA = 16_000_000
+
+/** a text's lettering before its warp, along its own axes: the box it covers in `pixels`, and the map of those pixels onto the picture */
+export interface Unwarped {
+  pixels: Pixels
+  box: Box | null
+  to: Affine
+}
+
+/**
+ * The lettering drawn whole, off the canvas too, and not turned: the warp bends it along its
+ * own axes and the transform comes after, as in Photoshop. It is drawn at the transform's
+ * scale, so an enlarged text stays sharp.
+ */
+function beforeWarp(spec: TextSpec, transform = translate(0, 0)): Unwarped {
+  const extra = textExtra(spec.box.extra)
+  const runs = runsOf(spec)
+  const [a, b, c, d] = transform
+  let scale: Affine = [Math.hypot(a, b) || 1, 0, 0, Math.hypot(c, d) || 1, 0, 0]
+  let at = reach(spec, runs, extra, scale)
+  const less = Math.sqrt(WARP_AREA / ((at[2] - at[0]) * (at[3] - at[1])))
+  if (less < 1) {
+    scale = [scale[0] * less, 0, 0, scale[3] * less, 0, 0]
+    at = reach(spec, runs, extra, scale)
+  }
+  const pixels = lettering(spec, runs, extra, at, scale)
+  const [sx, , , sy] = scale
+  return {
+    pixels,
+    box: contentBox(pixels),
+    to: compose(transform, [1 / sx, 0, 0, 1 / sy, at[0] / sx, at[1] / sy]),
+  }
+}
+
+/** a text layer's lettering as it stands, before its warp (Warp Text's preview) */
+export async function unwarped(layer: Layer): Promise<Unwarped> {
+  const spec = textAt(layer)
+  await loadFonts(runsOf(spec))
+  return beforeWarp(spec, transformOf(layer))
+}
+
+function drawWarped(doc: PictureDoc, spec: TextSpec, transform?: Affine): Drawn {
+  const { pixels, box, to } = beforeWarp(spec, transform)
+  if (!box) return { pixels: blank(doc.width, doc.height) }
+  // a warp bows the lettering by up to three quarters of its box
+  const pad = 0.75 * Math.max(box[2] - box[0], box[3] - box[1])
+  const reached = boundsThrough([box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad], to)
+  const [x, y, x1, y1] = keptBox(reached, doc.width, doc.height)
+  const out = blank(x1 - x, y1 - y)
+  warpInto(pixels, box, spec.warp!, out, compose(translate(-x, -y), to))
+  return splitWhole({ x, y, pixels: out }, doc.width, doc.height)
 }
 
 /** Redraw an existing text from its loaded face inside the transform's tile edit. */
 function draw(doc: PictureDoc, spec: TextSpec, transform?: Affine): Drawn {
+  // none on a path, as Photoshop
+  if (spec.warp && !spec.path) return drawWarped(doc, spec, transform)
   const extra = textExtra(spec.box.extra)
   const runs = runsOf(spec)
-  const [bx0, by0, bx1, by1] = drawBox(doc, spec, runs, extra, transform)
+  // the canvas, and as far past it as the lettering may reach within what a layer keeps
+  // (Pixels outside the canvas)
+  const reached = reach(spec, runs, extra, transform ?? translate(0, 0))
+  const box = keptBox(reached, doc.width, doc.height)
+  const pixels = lettering(spec, runs, extra, box, transform)
+  const [x, y] = box
+  if (!x && !y && pixels.width === doc.width && pixels.height === doc.height) return { pixels }
+  return splitWhole({ x, y, pixels }, doc.width, doc.height)
+}
+
+/** the text without its warp, drawn through `transform` onto the part `box` of the plane */
+function lettering(
+  spec: TextSpec,
+  runs: readonly Run[],
+  extra: TextExtra,
+  [bx0, by0, bx1, by1]: Box,
+  transform?: Affine,
+): Pixels {
   const c = document.createElement('canvas')
   c.width = bx1 - bx0
   c.height = by1 - by0
@@ -212,16 +264,11 @@ function draw(doc: PictureDoc, spec: TextSpec, transform?: Affine): Drawn {
         }
       }
   }
-  const pixels = {
+  return {
     width: c.width,
     height: c.height,
     data: c2d.getImageData(0, 0, c.width, c.height).data,
   }
-  // Warp Text: the drawn lettering through its envelope (none on a path, as Photoshop)
-  const lettering = spec.warp && !spec.path && contentBox(pixels)
-  const drawn = lettering ? warpPixels(pixels, lettering, spec.warp!) : pixels
-  if (!bx0 && !by0 && c.width === doc.width && c.height === doc.height) return { pixels: drawn }
-  return splitWhole({ x: bx0, y: by0, pixels: drawn }, doc.width, doc.height)
 }
 
 /** an opened text's fonts loaded, so a transform redraws it in its own face (image-editor.md, Busy) */

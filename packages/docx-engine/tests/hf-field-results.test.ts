@@ -36,6 +36,14 @@ describe('the page fields of a header or footer written anew', () => {
     expect(xml).not.toContain('w:dirty')
   })
 
+  it('look like the run that holds them', async () => {
+    const run = { text: `Page ${PAGE_MARK} of ${TOTAL_PAGES_MARK}`, bold: true, color: 'FF0000' }
+    const xml = await saved({ footer: { ...footer, paras: [{ runs: [run] }] } })
+    const runs = xml.match(/<w:r>[\s\S]*?<\/w:r>/g)!
+    expect(runs.length).toBeGreaterThan(8)
+    for (const r of runs) expect(r).toMatch(/<w:rPr>.*<w:b\/>.*FF0000.*<\/w:rPr>/)
+  })
+
   it('store 1 where no layout was at hand, unmarked as Word leaves them', async () => {
     const xml = await saved({ footer })
     expect(resultOf(xml, 'PAGE')).toBe('1')

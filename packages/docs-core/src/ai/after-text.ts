@@ -15,6 +15,12 @@ export function posAfterText(
   const fields: Array<Mark | undefined> = []
   let text = ''
   block.descendants((child, offset) => {
+    // the text of one paragraph or cell does not go on in the next
+    if (child.isTextblock && text) {
+      chars.push(-1)
+      fields.push(undefined)
+      text += '\n'
+    }
     if (!child.isText || child.marks.some((m) => m.type.name === 'del')) return true
     const field = child.marks.find((m) => FIELD_MARKS.has(m.type.name))
     const start = contentStart + offset
@@ -30,6 +36,7 @@ export function posAfterText(
     const end = at + afterText.length - 1
     const field = fields[end]
     const next = fields[end + 1]
+    if (chars[end]! < 0) continue
     if (field && next && field.eq(next)) {
       splits ??= field
       continue

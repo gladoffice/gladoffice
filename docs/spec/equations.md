@@ -39,7 +39,7 @@ The parser reads the LaTeX people type in textbooks, papers and Q&A sites:
   an aligned block.
 - **Fonts and text:** `\mathbb` `\mathcal` `\mathscr` `\mathfrak` `\mathbf` `\boldsymbol`
   `\mathit` `\mathrm` `\mathsf` `\mathtt` and the old switches `\bf` `\rm` `\it` `\cal`;
-  `\text` `\mbox` `\textbf` `\textit` (with `$…$` inside read as math).
+  `\text` `\mbox` `\textbf` `\textit` (with `$…$` inside read as math; bold and italic are drawn).
 - **Symbols:** Greek (with the `\var` forms), relations, binary operators, arrows, dots,
   letter-like symbols (with KaTeX's `\R` `\N` `\Z` for ℝ ℕ ℤ), `\#` `\%` `\&` `\$` `\_`
   `\{` `\}`. A control character XML does not allow (U+0000–U+001F other than tab and line
@@ -127,8 +127,9 @@ MathML Core, with Word's look where Core leaves a choice:
   (`formulaDisplay.sizeHalfPoints`, set when the file is read). A display equation the
   editor inserted is drawn at 12 pt until the document is read again (then at Normal's size).
 - Delimiters (`m:d`) stretch unless `m:grow` is off; a bracket typed in a run does not.
-- A display equation is laid out as a paragraph line, as in Word: it takes the document's
-  paragraph spacing, like a picture, and has no chip box (border or padding) around it; its
+- A display equation is laid out as a paragraph line, as in Word: it takes the line height
+  and spacing of its own `w:spacing`, else of its paragraph style, else of the document
+  (`display equations take the spacing of their paragraph and its style`), and has no chip box (border or padding) around it; its
   hover and selection frames are outlines, which take no room. Each equation of the
   paragraph has a line of its own, at least as high as a line of the document's text and
   higher when the equation is (`every display equation has at least a line of text to

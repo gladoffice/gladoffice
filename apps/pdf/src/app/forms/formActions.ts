@@ -173,6 +173,7 @@ function report(outcome: ScriptOutcome | null): void {
     ui.showError(
       t('forms.scripts.invalidTitle'),
       lines.join('\n') || t('forms.scripts.invalidValue'),
+      true,
     );
     return;
   }

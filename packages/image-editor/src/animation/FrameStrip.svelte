@@ -11,8 +11,7 @@
   import { drawThumb } from '../thumb'
   import type { Layer } from '../pixels'
   import { Layers, Pause, Play, Repeat, Ungroup } from '../vendor/lucide/anim-icons'
-  import { Eye, EyeOff, Plus, Trash2 } from '../vendor/lucide/icons'
-  import { X } from '../vendor/lucide/late-icons'
+  import { Eye, EyeOff, Plus, Trash2, X } from '../vendor/lucide/late-icons'
   import { DEFAULT_DELAY, MAX_DELAY, MAX_PLAYS, MIN_DELAY } from './frames'
   import { SPEEDS, type Animator } from './strip.svelte'
 

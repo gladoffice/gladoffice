@@ -99,10 +99,10 @@ describe('the Layers column', () => {
     ).toBeNull()
   })
 
-  it("Ctrl/⌘-click on a layer's name selects its opaque pixels", async () => {
+  it("Ctrl/⌘-click on a layer's thumbnail selects its opaque pixels", async () => {
     const doc = twoLayers()
     const { edit, root } = mountEditor({ doc })
-    await fireEvent.click(root.querySelector('[data-pe-layer="1"] .pe-layer-name')!, {
+    await fireEvent.click(root.querySelector('[data-pe-layer="1"] [data-pe-layer-thumb]')!, {
       ctrlKey: true,
     })
     expect(doc.selection![8 * 40 + 12]).toBe(255)
@@ -110,7 +110,7 @@ describe('the Layers column', () => {
     // the active layer stays
     expect(doc.active).toBe(1)
     await edit(() => (doc.active = 1))
-    await fireEvent.click(root.querySelector('[data-pe-layer="0"] .pe-layer-name')!, {
+    await fireEvent.click(root.querySelector('[data-pe-layer="0"] [data-pe-layer-thumb]')!, {
       metaKey: true,
     })
     expect(doc.selection!.every((v) => v === 255)).toBe(true)

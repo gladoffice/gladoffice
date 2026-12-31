@@ -128,6 +128,7 @@ export default {
   'ribbon.protect.redactText': 'Segna testo',
   'ribbon.protect.redactArea': 'Segna area',
   'ribbon.protect.applyRedactions': 'Applica',
+  'ribbon.protect.hiddenData': 'Remove hidden data',
   'ribbon.protect.removeMetadata': 'Rimuovi metadati',
   'ribbon.layout.insert': 'Inserisci',
   'ribbon.layout.delete': 'Elimina',
@@ -341,8 +342,6 @@ export default {
   'dialogs.link.submit': 'Aggiungi collegamento',
   'dialogs.properties.title': 'Proprietà del documento',
   'dialogs.properties.titleField': 'Titolo',
-  'dialogs.properties.author': 'Autore',
-  'dialogs.properties.subject': 'Oggetto',
   'dialogs.properties.keywords': 'Parole chiave',
   'dialogs.properties.creator': 'Applicazione',
   'dialogs.properties.file': 'File',
@@ -355,6 +354,13 @@ export default {
   'dialogs.properties.encrypted': 'Crittografato',
   'dialogs.properties.notEncrypted': 'Non crittografato',
   'dialogs.properties.signatures': 'Firme digitali',
+  'dialogs.properties.accessibility': 'Accessibility',
+  'dialogs.properties.nothingMissing': 'Title, language, tags and form fields: nothing missing',
+  'dialogs.properties.noTitle': 'No title',
+  'dialogs.properties.noLanguage': 'No language',
+  'dialogs.properties.notTagged': 'No tags for screen readers',
+  'dialogs.properties.noTooltips': 'Form fields without a tooltip: {count} (pages: {pages})',
+  'dialogs.properties.noTabOrder': 'No Tab order set (pages: {pages})',
   'dialogs.protect.title': 'Protezione con password',
   'dialogs.protect.body': 'Crittografa il documento con AES-256.',
   'dialogs.protect.userPassword': 'Password di apertura',
@@ -399,6 +405,24 @@ export default {
   'dialogs.applyRedactions.removed': 'Rimossi anche campi del modulo e commenti: {items}',
   'dialogs.applyRedactions.elsewhere': 'Il testo oscurato è ancora presente in: {places}',
   'dialogs.applyRedactions.unsearched': 'Ricerca non eseguita in: {places}',
+  'dialogs.hiddenData.found':
+    'The PDF is written anew with only what its pages show, its links and its bookmarks. This is removed:',
+  'dialogs.hiddenData.none':
+    'No hidden data was found. Remove still writes the file anew, without what earlier saves may have left in it.',
+  'dialogs.hiddenData.stays':
+    'What the pages draw stays, also text that does not show, such as recognized text, and cropped parts of pictures.',
+  'dialogs.hiddenData.forms': 'Form fields (their values stay on the pages)',
+  'dialogs.hiddenData.scripts': 'Scripts and actions',
+  'dialogs.hiddenData.tags': 'Tags for screen readers',
+  'dialogs.hiddenData.other': 'Other data',
+  'dialogs.hiddenData.signed':
+    'This PDF is digitally signed, and its signatures would no longer be valid. Use a copy without signatures.',
+  'dialogs.hiddenData.redactions':
+    'Apply the redactions first: the text under the marks would stay in the file.',
+  'dialogs.hiddenData.refused':
+    'This PDF cannot be written anew safely: it has hidden layers, an XFA form or something that cannot be read. Nothing was changed.',
+  'dialogs.hiddenData.changed':
+    'The document changed in the meantime. Open Remove hidden data again.',
   'dialogs.removeMetadata.signed':
     'Questo PDF è firmato digitalmente. La rimozione dei metadati riscrive l’intero file e invalida le firme.',
   'dialogs.createId.title': 'Nuovo ID digitale',
@@ -682,6 +706,7 @@ export default {
   'forms.xfa.saveMessage':
     'Il salvataggio di questo PDF potrebbe causare la perdita dei dati del modulo XFA. Conserva una copia del file originale prima di continuare.',
   'forms.xfa.continueSave': 'Salva comunque',
+  'protect.hiddenDataRemoved': 'Hidden data removed.',
   'protect.metadataRemoved': 'Metadati del documento rimossi.',
   'protect.alreadyEncrypted':
     'Il documento è già protetto. Rimuovi prima la protezione per modificarla.',

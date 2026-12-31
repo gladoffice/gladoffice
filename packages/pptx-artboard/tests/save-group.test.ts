@@ -607,7 +607,12 @@ describe('a changed group saved onto the original pptx', () => {
     const slide = slideOf(saved.bytes)
     const before = childrenOf(slideOf(original))
     const after = childrenOf(slide)
-    for (const id of [...OBJECTS, '12']) expect(after.get(id), id).toBe(before.get(id))
+    // what fades keeps the rest of its XML
+    const half = /<a:alphaModFix amt="50000"\/>/
+    expect(after.get('10')!.replace(half, '')).toBe(before.get('10'))
+    expect(after.get('10')).toMatch(half)
+    expect(after.get('12')).toMatch(/<a:alpha val="50\d{3}"\/>/)
+    for (const id of ['3', '11']) expect(after.get(id), id).toBe(before.get(id))
     expect(slide).toContain(`<p:grpSpPr>${GROUP}</p:grpSpPr>`)
     // the rectangle takes the opacity in its fill, as Export writes it
     expect(after.get('13')).toMatch(/2E75B6/i)
@@ -702,6 +707,20 @@ describe('a changed group saved onto the original pptx', () => {
     await valid(saved.bytes)
   })
 
+  it('undoing mute after a save restores the volume of a grouped video', async () => {
+    const zip = unzipSync(await videoGroupDeck())
+    zip['ppt/slides/slide1.xml'] = strToU8(
+      strFromU8(zip['ppt/slides/slide1.xml']!).replace('vol="80000" mute="1"', 'vol="70%"'),
+    )
+    const { doc, base, group } = await open(zipSync(zip))
+    const clip = group.children.find((c) => c.type === 'media') as MediaElement
+    clip.volume = 0
+    const first = await savePptxOnto(doc, base)
+    expect(slideOf(first.bytes)).toContain('vol="0"')
+    const saved = await savePptxOnto(base.snapshot, { ...first, snapshot: doc })
+    expect(slideOf(saved.bytes)).toMatch(/vol="(70%|70000)"/)
+  })
+
   it('a changed video in a group keeps the other children and its playback options', async () => {
     const original = await videoGroupDeck()
     await valid(original)
@@ -725,6 +744,52 @@ describe('a changed group saved onto the original pptx', () => {
     const again = await open(saved.bytes)
     const back = again.group.children.find((c) => c.type === 'media') as MediaElement
     expect(back.loop).toBeFalsy()
+    await valid(saved.bytes)
+  })
+
+  it('a video in a nested group stays where it is through a change of it or beside it', async () => {
+    const deck = unzipSync(await videoGroupDeck())
+    const path = 'ppt/slides/slide1.xml'
+    const nest = (xml: string) =>
+      '<p:grpSp><p:nvGrpSpPr><p:cNvPr id="30" name="Group 30"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr>' +
+      '<a:xfrm><a:off x="0" y="0"/><a:ext cx="14630400" cy="5486400"/><a:chOff x="0" y="0"/><a:chExt cx="14630400" cy="5486400"/></a:xfrm>' +
+      `</p:grpSpPr>${xml}</p:grpSp>`
+    const flat = strFromU8(deck[path]!)
+    const inside = flat.slice(
+      flat.indexOf('<p:sp><p:nvSpPr><p:cNvPr id="12"'),
+      flat.indexOf('</p:grpSp>'),
+    )
+    deck[path] = strToU8(flat.replace(inside, () => nest(inside)))
+    const original = zipSync(deck)
+    await valid(original)
+    const { doc, base, group } = await open(original)
+    const inner = group.children.find((c) => c.type === 'group') as GroupElement
+    const nestedOf = (bytes: Uint8Array) => childrenOf(childrenOf(slideOf(bytes)).get('30')!)
+    const video = (bytes: Uint8Array) => /<p:video>[\s\S]*?<\/p:video>/.exec(slideOf(bytes))?.[0]
+    const [clipId] = [...nestedOf(original).keys()].slice(-1)
+    setText(caption(inner), 'Beside it')
+    const beside = await savePptxOnto(doc, base)
+    expect(beside.notice).toEqual([])
+    for (const id of OBJECTS)
+      expect(childrenOf(slideOf(beside.bytes)).get(id), id).toBe(
+        childrenOf(slideOf(original)).get(id),
+      )
+    expect(nestedOf(beside.bytes).get('13')).toBe(nestedOf(original).get('13'))
+    expect(nestedOf(beside.bytes).get(clipId)).toBe(nestedOf(original).get(clipId))
+    expect(video(beside.bytes)).toBe(video(original))
+
+    const next = rebase(beside, doc)
+    const clip = inner.children.find((c) => c.type === 'media') as MediaElement
+    clip.loop = false
+    clip.volume = 0.25
+    const saved = await savePptxOnto(doc, next)
+    expect(saved.notice).toEqual([])
+    expect(video(saved.bytes)).toContain('mute="1"')
+    expect(video(saved.bytes)).toContain('vol="25000"')
+    expect(video(saved.bytes)).not.toContain('repeatCount')
+    const clipNow = [...nestedOf(saved.bytes)].find(([, xml]) => xml.includes('<a:videoFile'))![0]
+    expect(video(saved.bytes)).toContain(`<p:spTgt spid="${clipNow}"/>`)
+    expect(nestedOf(saved.bytes).get('13')).toBe(nestedOf(original).get('13'))
     await valid(saved.bytes)
   })
 

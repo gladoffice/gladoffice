@@ -4,7 +4,14 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { isAbsolute, resolve } from 'node:path'
 import { ResponseTooLargeError, fetchRemoteImage, readBodyCapped } from '../remote-image'
-import { cellMover, holds, moveLocation } from '@gladoffice/xlsx-gateway/glad/move-references'
+import {
+  cellMover,
+  holds,
+  moveFormula,
+  moveLocation,
+  offsetFormula,
+  ownCell,
+} from '@gladoffice/xlsx-gateway/glad/move-references'
 import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import type { SheetOperation } from '@gladoffice/sheets-core/op-catalog'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
@@ -27,6 +34,7 @@ import {
   type WorkbookOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type {
+  CellState,
   WorkbookSnapshot,
   WorksheetState,
 } from '@gladoffice/xlsx-gateway/domain/workbook.types'
@@ -36,10 +44,12 @@ import type {
   SheetHyperlinkEdits,
   SheetStructuralOps,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { stripPictureMetadata } from '@gladoffice/ooxml-repair/picture'
 import { assertAllowed, type PathContext } from '../fs'
 import { classifyOpError } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import { imageSize } from './image-size'
+import type { cellAfter } from './xlsx-batch-order'
 import type { FileFilter, SheetFileState } from './xlsx-gateway-payloads'
 import { officePicture } from './picture-convert'
 
@@ -71,6 +81,12 @@ export const isUnread = ({ columns }: FilterDraft): boolean =>
       !/^\s*<(?:\w+:)?(?:filters|customFilters|dynamicFilter|top10)\b/.test(one.file),
   )
 
+export function sameCell(a: CellState | undefined, b: CellState | undefined): boolean {
+  const av = a?.value ?? null
+  const bv = b?.value ?? null
+  return av === bv && a?.error === b?.error && (a?.formula ?? null) === (b?.formula ?? null)
+}
+
 /** `Sheet!A1` for every cell whose value or formula differs between the snapshots */
 export function editedCells(
   before: WorkbookSnapshot,
@@ -81,10 +97,7 @@ export function editedCells(
   for (const sheet of after.sheets) {
     const was = before.sheets.find((s) => s.id === sheet.id)?.cells ?? {}
     for (const address of new Set([...Object.keys(was), ...Object.keys(sheet.cells)])) {
-      const a = was[address]
-      const b = sheet.cells[address]
-      if ((a?.value ?? null) !== (b?.value ?? null) || a?.formula !== b?.formula)
-        out.push(`${name(sheet.id)}!${address}`)
+      if (!sameCell(was[address], sheet.cells[address])) out.push(`${name(sheet.id)}!${address}`)
     }
   }
   return out
@@ -305,7 +318,8 @@ export async function loadImage(
     if (statSync(path).size > MAX_IMAGE_BYTES) fail(`image larger than 20 MB: ${source}`)
     bytes = new Uint8Array(readFileSync(path))
   }
-  bytes = await officePicture(bytes)
+  // without its camera data (docs/spec/office-hidden-data.md)
+  bytes = await officePicture(stripPictureMetadata(bytes))
   const size = imageSize(bytes)
   if (
     !size ||
@@ -332,7 +346,58 @@ function reject_(index: number, message: string): never {
   )
 }
 
+/** A validation cut to `left`: its formulas are written for its first cell, now another one. */
+export function ruleFrom(
+  rule: Record<string, unknown>,
+  ranges: readonly RangeBounds[],
+  left: readonly RangeBounds[],
+): Record<string, unknown> {
+  const [was, now] = [ownCell('validation', ranges), ownCell('validation', left)]
+  const cut = { ...rule }
+  for (const key of ['formula1', 'formula2']) {
+    const text = rule[key]
+    if (typeof text === 'string' && text.startsWith('='))
+      cut[key] = offsetFormula(text, now.startRow - was.startRow, now.startColumn - was.startColumn)
+  }
+  return cut
+}
+
+type RuleDrafts = ReadonlyMap<string, { rules: { rule: object }[] }>
+
+/** The rules the batch gave read the cells where a cut puts them. */
+export function moveRules(
+  drafts: readonly RuleDrafts[],
+  source: string,
+  cut: { from: RangeBounds; to: RangeBounds; toSheet: string },
+): void {
+  const move = moveOf({ kind: 'move-range', ...cut }, source)!
+  for (const [home, { rules }] of drafts.flatMap((draft) => [...draft]))
+    for (const each of rules) {
+      const { subType } = each.rule as { subType?: string }
+      const keys = subType === 'formula' ? ['value'] : ['formula1', 'formula2']
+      each.rule = Object.fromEntries(
+        Object.entries(each.rule).map(([key, text]) => [
+          key,
+          keys.includes(key) && typeof text === 'string' && text.startsWith('=')
+            ? moveFormula(text, home, move)
+            : text,
+        ]),
+      )
+    }
+}
+
 type Link = SheetHyperlinkEdits['edits'][number]
+
+/** The cells of `area` by the address each has after later sorts. */
+function cellsBefore(area: RangeBounds, go: ReturnType<typeof cellAfter>) {
+  const cells = new Map<string, { row: number; column: number }>()
+  for (let row = area.startRow; row <= area.endRow; row++)
+    for (let column = area.startColumn; column <= area.endColumn; column++) {
+      const at = go(row, column)
+      if (at) cells.set(formatAddress(at.row, at.column), { row, column })
+    }
+  return cells
+}
 
 export function carryAnnotations(
   op: Extract<SheetOperation, { op: 'moveRange' | 'copyRange' }>,
@@ -341,6 +406,8 @@ export function carryAnnotations(
   notes: Map<string, SheetNote[]>,
   edits: Map<string, Link[]>,
   reject: (message: string) => never,
+  /** where the sorts after the op put a cell of a sheet; the links are read as they stand after them */
+  after: (sheetId: string) => ReturnType<typeof cellAfter>,
 ) {
   const copy = op.op === 'copyRange'
   if (copy && (op.filterColumn !== undefined || (op.paste ?? 'all') !== 'all')) return
@@ -348,6 +415,7 @@ export function carryAnnotations(
   const dest = name(op.sheetId)
   const from = parseRange(op.source)
   const to = copyTargetBounds({ ...op, op: copy ? 'copy_range' : 'move_range' })
+  const sorted = after(op.sheetId)
   const move = moveOf({ kind: 'move-range', from, to, toSheet: dest }, source)!
   const sheets = [...new Set([source, dest])]
   const arrived: SheetNote[] = []
@@ -381,18 +449,26 @@ export function carryAnnotations(
       links.set(ref, edit.target)
     }
     const kept: Link[] = []
+    const origins =
+      copy && links.size
+        ? cellsBefore(from, after(op.sourceSheetId ?? op.sheetId))
+        : new Map<string, never>()
     if (!copy) state.links.clear()
     for (const [ref, value] of links) {
       const { row, column } = parseAddress(ref)
       const at = go(row, column)
       if (copy) {
         if (sheet === dest && holds(to, parseRange(ref)))
-          cleared.push({ row, column, target: null })
-        else if (sheet === source && holds(from, parseRange(ref))) {
-          const offset = copySourceOffset(op, row - from.startRow, column - from.startColumn)
+          cleared.push({ ...sorted(row, column)!, target: null })
+        const own = sheet === source && origins.get(ref)
+        if (own) {
+          const offset = copySourceOffset(
+            op,
+            own.row - from.startRow,
+            own.column - from.startColumn,
+          )
           pending.push({
-            row: to.startRow + offset.row,
-            column: to.startColumn + offset.column,
+            ...sorted(to.startRow + offset.row, to.startColumn + offset.column)!,
             target: value,
           })
         }

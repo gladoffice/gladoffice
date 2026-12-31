@@ -22,17 +22,15 @@ use calamine::{Data, Dimensions, Reader, Sheets};
 use crate::SidecarError;
 use crate::escher::{self, Blip, BlipKind};
 pub use crate::glad::convert::convert_to_xlsx_bytes;
-use crate::glad::convert::{
-    FormulaElements, check_sheet_names, escape_cell_text, open_by_content,
-};
+use crate::glad::convert::{FormulaElements, check_sheet_names, open_by_content, sheet_specs};
 use crate::glad::convert_formula::{duration_days, iso_serial};
+use crate::glad::csv_import::escape_cell_text;
 use crate::glad::memory_files::File;
 use crate::spreadsheetml;
 use crate::xls_biff::{self, XlsSheetBinary};
 use crate::xls_styles::XlsStyles;
 use crate::xlsx_package::{
-    STYLES_XML, SheetArt, SheetSpec, cell_reference, escape_xml, worksheet_document,
-    write_package,
+    STYLES_XML, SheetArt, cell_reference, escape_xml, worksheet_document, write_package,
 };
 
 /// `s` indices the converter wrote: per cell, per row, and the column spans.
@@ -261,20 +259,22 @@ pub fn convert_to_xlsx(source: &Path, target: &Path) -> Result<ConvertResult, Si
         })
         .collect();
 
-    let sheets: Vec<SheetSpec> = names
-        .iter()
-        .map(|name| SheetSpec {
-            name: name.clone(),
-            state: None,
-        })
-        .collect();
+    let sheets = sheet_specs(workbook.sheets_metadata());
     let styles_xml = match (&binary, &ods) {
         (Some(binary), _) if !binary.styles.is_empty() => binary.styles.styles_xml(),
         (_, Some(ods)) => ods.styles_xml.clone(),
         _ => STYLES_XML.to_string(),
     };
     let date1904 = matches!(&workbook, Sheets::Xls(book) if book.has_1904_epoch());
-    write_package(target, &sheets, "", &sheet_xmls, &art, &styles_xml, date1904)?;
+    write_package(
+        target,
+        &sheets,
+        &elements.names.xml,
+        &sheet_xmls,
+        &art,
+        &styles_xml,
+        date1904,
+    )?;
     Ok(ConvertResult {
         sheets: names.len(),
         cells,
@@ -629,10 +629,7 @@ pub(crate) fn cell_xml(
             }
             format!(r#"<c {head}>{formula_xml}</c>"#)
         }
-        Data::String(text) => format!(
-            r#"<c {head} t="inlineStr">{formula_xml}<is><t xml:space="preserve">{}</t></is></c>"#,
-            escape_cell_text(text),
-        ),
+        Data::String(text) => text_cell(&head, formula_xml, text),
         Data::Float(number) => format!(r#"<c {head}>{formula_xml}<v>{number}</v></c>"#),
         Data::Int(number) => format!(r#"<c {head}>{formula_xml}<v>{number}</v></c>"#),
         Data::Bool(flag) => format!(
@@ -686,11 +683,13 @@ fn date_cell(reference: &str, formula_xml: &str, serial: f64, style: Option<u16>
     format!(r#"<c r="{reference}" s="{style}">{formula_xml}<v>{serial}</v></c>"#)
 }
 
-fn text_cell(head: &str, formula_xml: &str, text: &str) -> String {
-    format!(
-        r#"<c {head} t="inlineStr">{formula_xml}<is><t xml:space="preserve">{}</t></is></c>"#,
-        escape_cell_text(text),
-    )
+/// A formula's text is its result (`<v>`), which a save can take out.
+pub(crate) fn text_cell(head: &str, formula_xml: &str, text: &str) -> String {
+    let text = escape_cell_text(text);
+    if !formula_xml.is_empty() {
+        return format!(r#"<c {head} t="str">{formula_xml}<v>{text}</v></c>"#);
+    }
+    format!(r#"<c {head} t="inlineStr"><is><t xml:space="preserve">{text}</t></is></c>"#)
 }
 
 #[cfg(test)]

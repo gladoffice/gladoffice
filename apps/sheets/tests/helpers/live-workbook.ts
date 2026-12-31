@@ -49,7 +49,7 @@ import { installNumberFormatFix } from '../../src/renderer/numfmt-fix'
 import { installUntouchedEdit } from '../../src/renderer/untouched-edit'
 import { handleSave } from '../../src/renderer/save-actions'
 import { disposeUniver } from '../../src/renderer/univer-dispose'
-import { onCalculationModeChange } from '../../src/renderer/calc-options'
+import { onCalculationModeChange, watchEdits } from '../../src/renderer/calc-options'
 import { readSheetRangeMapped } from '../../src/renderer/univer-sync'
 import {
   installJournalSuppressionUndoFilter,
@@ -77,7 +77,7 @@ export async function closeWorkbooks() {
 export async function liveWorkbook(
   bytes: Uint8Array,
   name = 'book.xlsx',
-  whileLoading?: (runtime: UniverRuntime) => Promise<unknown>,
+  whileLoading?: (runtime: UniverRuntime, state: LazyWorkbookState) => Promise<unknown>,
 ) {
   vi.stubGlobal('Worker', InProcessWorker)
   window.matchMedia ??= (() => ({
@@ -126,7 +126,6 @@ export async function liveWorkbook(
     runtime,
     lazyWorkbookRef: lazy,
     setMessage,
-    fullLoadRunning: ref(false),
     chrome,
   } as unknown as Parameters<typeof installStructuralListener>[0]
   installStructuralListener(gates)
@@ -144,11 +143,12 @@ export async function liveWorkbook(
   )
   injector.add([ISheetClipboardService, { useValue: clipboard as never }])
   installFormulaGates(gates)
+  watchEdits(runtime)
   onCalculationModeChange(runtime, () => {})
   installFormulaStreamHold(runtime)
   installCachedValueFallbackInterceptor(runtime, lazy)
   installNumberFormatFix(runtime, () => false)
-  installFormulaEngine(runtime, lazy)
+  installFormulaEngine(runtime, lazy, setMessage)
   installFormatRules(runtime)
   installLineMoves(runtime, lazy)
   installHeldFormulas(runtime, lazy)
@@ -218,10 +218,15 @@ export async function liveWorkbook(
     void opener.openLazyWorkbook(file, { onInitialRangeLoaded: done })
   })
   univer.__getInjector().get(IUniverInstanceService).focusUnit(`file-${file.sha256}`)
-  await whileLoading?.(runtime)
+  await whileLoading?.(runtime, lazy.current!)
   goOn()
   await vi.waitFor(() => {
-    if (!lazy.current?.flags.preloadComplete) throw new Error('still loading')
+    const { formulaMode, flags, closure } = lazy.current!
+    // a workbook over 50,000 cells stays in the file: open once its formulas are looked at
+    const isOpen = formulaMode
+      ? flags.preloadComplete
+      : /^(active|unavailable)$/.test(closure.status)
+    if (!isOpen) throw new Error('still loading')
   }, 20_000)
 
   /** Until the engine has been quiet for a moment: past the hold after the load (1 s) too. */

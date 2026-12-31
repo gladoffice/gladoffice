@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-import { readImageBytes } from './image-bytes'
 import { infoToSave } from '../renderer/doc-state'
 import { COMPARE_EXTENSIONS, comparisonSource } from './compare-version'
 import { flushSync, mount, unmount, untrack } from 'svelte'
@@ -37,11 +36,12 @@ import {
   commonApi,
   createSession,
   digestOnce,
-  exactBuffer,
+  copyImageToClipboard,
   isByteBuffer,
   applyBrowserPreferences,
   requestShellSave,
   signal,
+  asOfficeFile,
 } from './shared'
 import type { DocsHost } from './host'
 import { bindFontEmbedding, currentFontEmbedding, storeFontEmbedding } from './font-embedding'
@@ -49,7 +49,7 @@ import { setGitFileInfo } from './git-file-info'
 import { documentProperties } from '../renderer/document-properties.svelte'
 import type { MarkdownSaveReceipt } from './markdown-session'
 import { installEditState } from './edit-state'
-import { lockReadMode } from './read-only-elsewhere'
+import { formatNotes } from './format-notes'
 import {
   docsFormatForName,
   docsFormatOf,
@@ -93,6 +93,7 @@ import '@gladoffice/ui/image-viewer.css'
 import { useHostLinks } from '../web-svelte/link-host'
 import '../renderer/tiptap.css'
 import '../renderer/styles.css'
+import '../renderer/styles-para-frames.css'
 import '../renderer/styles-table-dialogs.css'
 import '../renderer/desktop-spelling.css'
 import '../renderer/styles-chart.css'
@@ -362,8 +363,7 @@ export async function mountEditor(
         )[0] ?? null,
     )
     let formatDiagnostics: MarkdownDiagnostic[] = []
-    const diagnosticDetails = (items: MarkdownDiagnostic[]) =>
-      items.map((item) => `${item.code} (${item.path || 'doc'})`).join('; ')
+    const diagnosticDetails = (items: MarkdownDiagnostic[]) => formatNotes(currentLanguage, items)
     const reportFormat = (items: MarkdownDiagnostic[]) => {
       formatDiagnostics = items.map((item) => ({ ...item }))
       formats.onDiagnostics?.(items.map((item) => ({ ...item })))
@@ -516,25 +516,15 @@ export async function mountEditor(
         })
       },
       onBusy: (message) => context.onBusy?.(message),
+      openNew: context.openNew && ((file) => context.openNew!(asOfficeFile(file))),
       async exportFile(file) {
-        const exported = { ...file, id: crypto.randomUUID(), lastModified: Date.now() }
+        const exported = asOfficeFile(file)
         return context.exportFile(exported)
       },
       pickComparisonFile: comparison.pick,
       pickImage: common.pickImageData,
       saveImageAs: common.saveImageAs,
-      async copyImageToClipboard(src: string) {
-        try {
-          if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined')
-            throw new Error('Image clipboard unavailable')
-          const { bytes, mime } = await readImageBytes(src)
-          const blob = new Blob([exactBuffer(bytes)], { type: mime })
-          await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })])
-          return true
-        } catch {
-          return false
-        }
-      },
+      copyImageToClipboard,
       // AI tool services docs-core reads from a bound editor
       fetchImage: common.fetchImage,
     }
@@ -544,7 +534,6 @@ export async function mountEditor(
     applyAiPanelPrefs(await common.getAiPanelPrefs())
     cleanups.push(installScreenTips())
     cleanups.push(installEditState())
-    const lockedRead = lockReadMode()
     const props = createComponentProps<BrowserDocsProps>({
       host,
       lang: currentLanguage,
@@ -555,7 +544,6 @@ export async function mountEditor(
         controller = value
         agent = createDocsAgentMount(value, context)
         if (agent?.writer) props.agentWriter = agent.writer
-        lockedRead.ready(value)
       },
     })
     live.props = props
@@ -930,7 +918,7 @@ export async function mountEditor(
       saved(file) {
         return saved(file)
       },
-      setReadOnly: lockedRead.set,
+      setReadOnly: (locked) => controller?.setLockedElsewhere(locked),
       // the shell's handle call waits for the language's labels as its event does
       setLang: whenLoaded(setLang),
       setAi(available) {

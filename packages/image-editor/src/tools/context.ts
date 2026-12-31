@@ -75,6 +75,8 @@ export interface DialogOptions {
   modal?: boolean
   /** its preview is written into the document, not only drawn: no copy is taken while it is open */
   previews?: boolean
+  /** the command that opens it waits for the answer in its turn: a Save asked for meanwhile cancels it */
+  awaited?: boolean
   /**
    * called when the editor closes or replaces this request, mounted or not, so an
    * unanswered dialog can resolve as cancelled
@@ -113,7 +115,7 @@ export interface DialogExports {
 }
 
 export interface ToolContext {
-  /** the picture: layers, active layer, selection, history (`doc.begin(label)`, `doc.edit(label, …)`, `doc.resize`) */
+  /** the picture: layers, active layer, selection, history (`doc.begin(label)`, `doc.edit(label, …)`) */
   readonly doc: PictureDoc
   /** zoom and pan: a picture point (x, y) is at (view.x + x · view.zoom, view.y + y · view.zoom) on the canvas */
   readonly view: View

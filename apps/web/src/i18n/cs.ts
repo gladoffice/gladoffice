@@ -106,6 +106,7 @@ export default {
   convertTo: 'Převést do',
   convertOneForAll: 'Jeden formát pro všechny',
   convertPerType: 'Formát podle typu',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'Obrázky',
   convertQuality: 'Kvalita',
   convertResize: 'Změnit velikost',
@@ -339,6 +340,7 @@ export default {
   storageUnavailable: 'Úložiště prohlížeče není k dispozici: {error}',
   errorDiskFull:
     'Disk je plný. Uvolněte místo a zkuste to znovu, nebo uložte otevřený dokument jinam pomocí příkazu Uložit jako.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Tento prohlížeč nedovoluje uložit volbu jazyka.',
   recoveryAvailable: 'K dispozici je místní kopie pro obnovení „{name}“.',
   recoveryAvailableMany: 'Neuložená práce z dřívější relace. Počet dokumentů: {n}.',
@@ -428,6 +430,7 @@ export default {
   fontNoticeSimilarFont: 'podobné písmo',
   fontsReplacedAsk: 'Tato písma zde nejsou dostupná a budou nahrazena: {fonts}',
   fontsReplacedContinue: 'Pokračovat',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'Editor pro tento soubor',
   openWithEditor: 'Otevřít v: {editor}',
   markdownAsSource: 'Úprava zdroje Markdownu.',
@@ -492,8 +495,6 @@ export default {
   errorFileInUse: 'Soubor používá jiný program – zkuste to znovu.',
   errorFolderMissing:
     'Jeho jednotku nebo složku nelze najít. Připojte ji a zkuste to znovu, nebo otevřený dokument uložte jinam pomocí Uložit jako.',
-  replaceFolderConfirm: '„{name}“ už v této složce existuje. Nahradit?',
-  replaceFolder: 'Nahradit',
   starFile: 'Označit „{name}“ hvězdičkou',
   unstarFile: 'Odebrat hvězdičku u „{name}“',
   removeRecent: 'Odebrat „{name}“ ze seznamu',
@@ -722,6 +723,7 @@ export default {
   errorNewerPackage: '„{name}“ pochází z novější verze GladOffice. Uložte projekt do jiné složky.',
   errorNewerFile: '„{name}“ pochází z novější verze GladOffice. Uložte soubor pod jiným názvem.',
   errorOtherKind: '„{name}“ obsahuje jiný typ dokumentu GladOffice. Zvolte jiný název.',
+  replaceFolderConfirm: '„{name}“ už v této složce existuje. Nahradit?',
   errorUncheckedTarget:
     '„{name}“ se nepodařilo přečíst a ověřit, zda nejde o projekt z novější verze GladOffice. Uložte projekt pod jiným názvem.',
   errorChangedOnDisk: 'Soubor „{name}“ od otevření zde změnil na disku jiný program.',
@@ -830,6 +832,8 @@ export default {
     '„{name}“ obsahuje velký soubor ({size}). Historie uchovává úplnou kopii při každé změně, takže se složka pokaždé o tolik zvětší.',
   gitIgnoresDocument:
     'Git ignoruje „{path}“, takže verze dokumentu „{name}“ se uchovávají na tomto zařízení, ne v historii složky.',
+  gitVersionKeptHere:
+    'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Uložit s poznámkou…',
   saveWithNote: 'Uložit s poznámkou',
   saveNote: 'Poznámka',
@@ -870,6 +874,8 @@ export default {
   hiddenDataRemove: 'Odebrat',
   hiddenDataRemoved:
     'Skrytá data byla odebrána. Dokument se znovu otevřel. Příkazem „Zpět“ teď můžete vrátit jen nové úpravy.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Dokument se nepodařilo zkontrolovat: {error}',
   hiddenDataChanged:
     'Během odebírání skrytých dat se dokument změnil, takže se nic neodebralo. Zkuste to znovu.',

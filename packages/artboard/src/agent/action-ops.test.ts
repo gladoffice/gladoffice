@@ -206,6 +206,20 @@ describe('editor actions', () => {
     expect(r.records[0]).toMatchObject({ page: r.doc.pages[0]!.id, created: group.id })
   })
 
+  it('addSmartArt with an empty label list gives the sample, and more than 500 labels are refused with the limit', () => {
+    const add = (labels?: string[]) =>
+      applyDesignOps(deck(), [{ op: 'addSmartArt', page: 0, layout: 'basic-process', labels }])
+    const outline = (r: ReturnType<typeof add>) => {
+      if ('failure' in r) throw new Error(r.failure.error)
+      return (r.doc.pages[0]!.elements.at(-1) as GroupElement).diagram!.nodes.map((n) => n.text)
+    }
+    expect(outline(add([]))).toEqual(outline(add()))
+    expect(outline(add(Array(500).fill('x')))).toHaveLength(500)
+    expect(add(Array(501).fill('x'))).toMatchObject({
+      failure: { error: expect.stringContaining('at most 500 labels') },
+    })
+  })
+
   it('addSmartArt and editSmartArt round-trip through the design ops', () => {
     const r = applyDesignOps(deck(), [
       {

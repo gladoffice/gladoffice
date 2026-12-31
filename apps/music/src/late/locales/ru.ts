@@ -4,6 +4,7 @@ import type { en } from './en'
 export default {
   fitWidthUpTo100: 'По ширине (до 100 %)',
   regions: 'Переключиться между верхней панелью и редактором',
+  statusBar: 'Строка состояния',
   // Record melody (docs/spec/music/hum.md)
   humTitle: 'Записать мелодию',
   humCountIn: 'Начните петь после отсчёта: {beats}',

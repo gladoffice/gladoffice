@@ -47,6 +47,7 @@ import {
 import {
   asDrawn,
   offsetsOf,
+  withNodeAlt,
   imageFromProtectedAttrs,
   stripAnchorMarkers,
   chartPatchOf,
@@ -69,6 +70,7 @@ import { signatureOfBlock, signatureOfGenerated } from './signatures'
 import { normalizeZoteroFieldParts } from './zotero-fields'
 import { keepCommentEnds } from './comment-ends'
 import { cellWriter } from './cell-writer'
+import { withFieldNumbers, type FieldNumbers } from '../caption-numbers'
 import { asDirected, asStyled, type RtlByStyle } from './table-direction'
 import { groupTags, isRoundHalves, movedGroups, shellRoundHalves, type Halves } from './sdt-group'
 
@@ -283,7 +285,11 @@ function* planSave(
     (original.textboxes ?? []).reduceRight(
       (out, box, i) =>
         box.zNormalized && !ranked.some((c) => c.index === i && c.zChanged)
-          ? applyShapeZOrderAt(out, { shapeId: box.shapeId, boxIndex: i }, box.z ?? 0)
+          ? applyShapeZOrderAt(
+              out,
+              { shapeId: box.shapeId, boxIndex: i, drawingIndex: box.drawingIndex },
+              box.z ?? 0,
+            )
           : out,
       xml,
     )
@@ -358,6 +364,7 @@ function* planSave(
   const planNode = (node: PmNode) => {
     const revision = node.attrs?.blockRevision as SaveBlock['revision'] | null
     const pushBlock = (block: SaveBlock) => {
+      block = withNodeAlt(node, block, originalByIndex)
       recordSdtEmit(node, block, saveBlocks.length)
       const savedRevision =
         block.kind === 'original' && originalByIndex.get(block.docxIndex)?.blockRevision
@@ -375,7 +382,8 @@ function* planSave(
           ? originalByIndex.get(idx)
           : undefined
       const model = asStyled(pmTableToModel(node), isRtl)
-      const retarget = standInPictures(model)
+      const hyperlinks: string[] = []
+      const retarget = standInPictures(model, [], hyperlinks)
       if (original?.type === 'table') {
         usedIndexes.add(idx!)
         mapAnchor(idx!)
@@ -411,7 +419,7 @@ function* planSave(
         if (inPlace && (patched || !texts)) {
           if (patched && (texts || revisionCleared)) {
             changedCount++
-            const edited = texts && { docxIndex: idx!, retarget }
+            const edited = texts && { docxIndex: idx!, retarget, hyperlinks }
             pushBlock({ kind: 'xml', xml: patched, ...edited })
           } else pushBlock({ kind: 'original', docxIndex: idx! })
         } else {
@@ -434,13 +442,14 @@ function* planSave(
             // the table keeps its first paragraph's id (agent-editors.md, Docs block ids)
             docxIndex: idx!,
             retarget,
+            hyperlinks,
           })
         }
       } else {
         changedCount++
         const again = withOpened(node, model)
         const xml = cells.around(node, again, generateTableModelXml(again))
-        pushBlock({ kind: 'xml', xml, retarget })
+        pushBlock({ kind: 'xml', xml, retarget, hyperlinks })
       }
       return
     }
@@ -485,7 +494,12 @@ function* planSave(
           textboxOffsetY !== undefined &&
           (textboxOffsetX !== original.imageOffsetXEmu ||
             textboxOffsetY !== original.imageOffsetYEmu)
-        const fieldText = fieldTextPatch(node, original)
+        const fieldNumbers = node.attrs?.fieldNumbers as FieldNumbers | null
+        const numbered =
+          fieldNumbers && original.originalXml && original.fieldDisplay
+            ? withFieldNumbers(original.originalXml, original.fieldDisplay, fieldNumbers)
+            : null
+        const fieldText = fieldTextPatch(node.attrs, numbered?.shown ?? original.fieldDisplay)
         const formulaXml = formulaXmlPatch(node, original)
         // chart data edits live in the chart's own part; the body block stays original
         const chartPatch = chartPatchOf(node, original)
@@ -608,7 +622,8 @@ function* planSave(
           if (textboxSizes) xml = patchTextboxSizes(xml, textboxSizes)
           if (textboxStyles) xml = patchShapeStyles(xml, textboxStyles)
           for (const change of [...shapeWrapChanges].sort((a, b) => b.index - a.index)) {
-            const location = { shapeId: change.shapeId, boxIndex: change.index }
+            const { shapeId, drawingIndex, index: boxIndex } = change
+            const location = { shapeId, boxIndex, drawingIndex }
             if (change.wrapChanged) {
               xml = applyShapeWrapForSaveAt(
                 xml,
@@ -643,9 +658,11 @@ function* planSave(
             )
           }
           pushBlock(textboxBlock(xml, textboxTexts))
-        } else if (fieldText && original.originalXml) {
+        } else if ((fieldText || numbered) && original.originalXml) {
           changedCount++
-          pushBlock({ kind: 'xml', xml: patchFieldParagraphXml(original.originalXml, fieldText) })
+          const base = numbered?.xml ?? original.originalXml
+          const xml = fieldText ? patchFieldParagraphXml(base, fieldText) : base
+          pushBlock({ kind: 'xml', xml, ...(copy ? {} : { docxIndex: idx }) })
         } else if (formulaXml) {
           changedCount++
           pushBlock({ kind: 'xml', xml: formulaXml })
@@ -811,6 +828,8 @@ function* planSave(
             generated[name] = generated[name].filter((id) => !isOthers(id))
           continue
         }
+        // oneMarkerPerComment keeps the last end across all halves.
+        if (name === 'commentEnds') continue
         const left = generated[name]?.filter(
           (id) => !(held?.[name] as string[])?.includes(id) && !placed.has(`${name} ${id}`),
         )
@@ -869,12 +888,7 @@ function* planSave(
     if (sb.kind === 'original') {
       const xml = originalByIndex.get(emit.idx)?.originalXml
       if (xml === undefined) return
-      saveBlocks[emit.at] = {
-        kind: 'xml',
-        xml: side === 'open' ? add + xml : xml + add,
-        docxIndex: emit.idx,
-        ...(sb.revision ? { revision: sb.revision } : {}),
-      }
+      saveBlocks[emit.at] = { ...sb, kind: 'xml', xml: side === 'open' ? add + xml : xml + add }
     } else if (sb.kind === 'generated') {
       const gShell = sb.block.sdtShell ?? { ...shell, openXml: '', closeXml: '' }
       // concatenate: a nested wrapper fragment may already sit here, and the
@@ -897,12 +911,7 @@ function* planSave(
     if (sb.kind === 'original') {
       const xml = originalByIndex.get(sb.docxIndex)?.originalXml
       if (xml === undefined) return
-      saveBlocks[at] = {
-        kind: 'xml',
-        xml: before ? frag + xml : xml + frag,
-        docxIndex: sb.docxIndex,
-        ...(sb.revision ? { revision: sb.revision } : {}),
-      }
+      saveBlocks[at] = { ...sb, kind: 'xml', xml: before ? frag + xml : xml + frag }
     } else if (sb.kind === 'generated') {
       const shell = sb.block.sdtShell ?? {
         ...sdtGroupShells.get(group)!,
@@ -926,11 +935,9 @@ function* planSave(
     const { originalXml, sdtShell } = originalByIndex.get(idx)!
     if (sb.kind === 'original' || sb.kind === 'xml') {
       const xml = sb.kind === 'xml' ? sb.xml : (originalXml ?? '')
-      const revision = sb.revision ? { revision: sb.revision } : {}
-      const base = sb.kind === 'xml' ? sb : { kind: 'xml' as const, docxIndex: idx, ...revision }
       const hasTags = xml.startsWith(sdtShell!.openXml) && xml.endsWith(sdtShell!.closeXml)
       const bare = hasTags ? withoutGroupShell(xml, sdtShell) : xml
-      saveBlocks[at] = { ...base, xml: openXml + bare + closeXml }
+      saveBlocks[at] = { ...sb, kind: 'xml', xml: openXml + bare + closeXml }
     } else if (sb.kind === 'generated') sb.block.sdtShell = { ...sdtShell!, openXml, closeXml }
   }
   for (const [group, emits] of sdtGroupEmits) {

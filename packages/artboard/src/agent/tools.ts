@@ -141,7 +141,7 @@ export function artboardTools(): ArtboardTools {
             },
             palette: { type: 'array', items: { type: 'string' }, description: '2-8 CSS colors' },
             mode: { enum: ['whole', 'accents'] },
-            font: { type: 'string', description: 'a self-hosted font family' },
+            font: { type: 'string' },
           },
         },
       ),
@@ -177,7 +177,7 @@ export function artboardTools(): ArtboardTools {
           type: 'object',
           properties: {
             query: { type: 'string' },
-            id: { type: 'string', description: 'an image element' },
+            id: { type: 'string' },
             type: { enum: PICTURE_TYPES },
             limit: { type: 'integer', minimum: 1, maximum: 20, description: 'default 8' },
           },
@@ -218,7 +218,7 @@ export function artboardTools(): ArtboardTools {
         {
           type: 'object',
           properties: {
-            layout: { type: 'string', description: 'layout id or name (see design_read layouts)' },
+            layout: { type: 'string', description: 'layout id or name (design_read)' },
             after: { type: 'integer', description: '0-based slide index (default: the last)' },
           },
         },

@@ -30,6 +30,7 @@ export default {
   aiFillHintInApp: 'Borra un objeto o una mancha con un modelo de IA.',
   searchCommands: 'Buscar comandos',
   regions: 'Cambiar el foco entre la barra superior y el editor',
+  statusBar: 'Barra de estado',
   fontOnDevice: 'En este dispositivo',
   fontGladOffice: 'Fuentes de GladOffice',
   fontInDocument: 'En este documento',
@@ -58,6 +59,9 @@ export default {
   alignTop: 'Alinear bordes superiores',
   alignVCenter: 'Alinear centros verticales',
   alignBottom: 'Alinear bordes inferiores',
+  distributeH: 'Distribute horizontally',
+  distributeV: 'Distribute vertically',
+  autoSelectGroup: 'Auto-select group',
   applyingFilter: 'Aplicando el filtro… {percent}',
   upscaleEnhance: 'Ampliación y mejora inteligentes',
   upscale: 'Ampliación inteligente',
@@ -289,8 +293,6 @@ export default {
     'Este texto ha perdido los ajustes de Photoshop que este editor no tiene, como el espaciado entre letras, el interlineado y la alineación. Al deshacer se recuperan.',
   lossHdr:
     'Al guardar se omite el mapa de ganancia HDR, así que la foto se ve menos luminosa en una pantalla HDR.',
-  restoredFlat:
-    'Restaurado desde una copia de recuperación. Estas capas de ajuste ahora son píxeles: {layers}',
   lossColors:
     'Los colores fuera de sRGB se han convertido a sRGB; al guardar se escriben los colores convertidos.',
 } satisfies Record<keyof typeof en, string>

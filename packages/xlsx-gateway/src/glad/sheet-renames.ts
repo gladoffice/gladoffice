@@ -170,7 +170,14 @@ export async function forgetSheets(
     pkg.write(path, edited)
     touchedEntries.add(path)
   }
-  return editDefinedNameBodies(workbookXml, (formula) =>
-    forget(moves.reduce((text, move) => moveFormula(text, '', move), formula)),
-  )
+  return editDefinedNameBodies(workbookXml, (formula, _name, localSheetId) => {
+    // The sheet plan still needs a local name's self-references to point them at each copy.
+    const local = localSheetId === undefined ? undefined : sheets[localSheetId]
+    return forget(
+      moves.reduce(
+        (text, move) => (move.sheet === local ? text : moveFormula(text, '', move)),
+        formula,
+      ),
+    )
+  })
 }

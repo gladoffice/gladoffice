@@ -15,22 +15,33 @@ import type { CommandDef } from '../tools/context'
 import { formatCombo } from '../keys'
 import { colorizeShipped, denoiseShipped } from '@gladoffice/cutout/folder'
 import { hasColour } from '../adjust/chroma'
-import {
-  colorize,
-  contentAwareFill,
-  copyPixels,
-  pasteFromMenu,
-  smartCommand,
-  smartUpscale,
-} from './actions'
+import { contentAwareFill, copyPixels, pasteFromMenu, smartCommand, smartUpscale } from './actions'
 import { fitCanvas, removeBackground, revealAll, turnImage } from './long-actions'
 import { redo, settle, undo } from './commands'
 import { runCommand } from './context'
 import { deselect, invert, reselect, selectAll } from './select'
 import type { EditorState } from './state.svelte'
+import { loadOnUse } from './load-on-use'
 
 /** Select › Feather, the row with its radius field */
 export { default as FeatherRow } from './FeatherRow.svelte'
+
+/** the editors whose Colorize dialog is loading or open: a second click joins it */
+const colorizing = new WeakSet<EditorState>()
+/** Filter › Colorize…: its dialog, applied at once on Apply (docs/spec/image-editor.md, Colorize) */
+async function colorize(ed: EditorState) {
+  const layer = ed.doc.layers[ed.doc.active]
+  if (!layer || layer.kind || colorizing.has(ed)) return
+  colorizing.add(ed)
+  try {
+    await ed.enqueue(
+      async () => (await (await loadOnUse()).colorizeCommand()).colorizePicture(ed, layer),
+      { finish: true },
+    )
+  } finally {
+    colorizing.delete(ed)
+  }
+}
 
 /** Edit › Cut and Copy: the write starts inside the click; refused, the status bar names the keys */
 const copyFromMenu = (ed: EditorState, cut: boolean) =>
@@ -54,7 +65,7 @@ function rasterizeRow(ed: EditorState): Row {
         (await import('../shape/rasterize')).rasterizeLayer(ed.doc, target),
       )
     },
-    disabled: ed.busy || !(layer?.shape || layer?.text),
+    disabled: ed.busy || !!ed.several || !(layer?.shape || layer?.text),
     mark: 'data-pe-rasterize-layer',
   }
 }
@@ -150,7 +161,7 @@ const smartFilters = (ed: EditorState): Section => [
           id: 'smartDenoise',
           label: `${lateText(ed.code, 'smartDenoise')}…`,
           run: () => void smartCommand(ed, 'denoise'),
-          disabled: ed.busy,
+          disabled: ed.busy || !!ed.several,
           mark: 'data-pe-command-smartDenoise',
         },
       ]
@@ -166,7 +177,7 @@ function colorizeRow(ed: EditorState): Row {
     id: 'colorize',
     label: `${lateText(ed.code, 'colorize')}…`,
     run: () => void colorize(ed),
-    disabled: ed.busy || coloured,
+    disabled: ed.busy || !!ed.several || coloured,
     mark: 'data-pe-command-colorize',
     ...(coloured ? { title: lateText(ed.code, 'colorizeHasColour') } : {}),
   }
@@ -183,7 +194,7 @@ const looksRow = (ed: EditorState): Row => ({
   id: 'looks',
   label: `${ed.t('looks')}…`,
   run: () => runCommand(ed, looksCommand),
-  disabled: ed.busy,
+  disabled: ed.busy || !!ed.several,
   mark: 'data-pe-command-looks',
 })
 
@@ -217,7 +228,7 @@ function imageSections(ed: EditorState, rotation: Section[], tools: Section): Se
     id: 'upscale',
     label: `${lateText(ed.code, 'upscaleEnhance')}…`,
     run: () => void smartUpscale(ed),
-    disabled: ed.busy || !!ed.doc.layers[ed.doc.active]?.kind,
+    disabled: ed.busy || !!ed.several || !!ed.doc.layers[ed.doc.active]?.kind,
     mark: 'data-pe-command-upscale',
   }
   const sizes = SIZES.flatMap((id) => byId.get(id) ?? [])
@@ -376,7 +387,7 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
                   id: 'remove-background',
                   label: `${ed.t('removeBackground')}…`,
                   run: () => void removeBackground(ed),
-                  disabled: ed.busy,
+                  disabled: ed.busy || !!ed.several,
                   mark: 'data-pe-remove-background',
                 },
                 {

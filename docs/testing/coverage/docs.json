@@ -655,6 +655,25 @@
       "note": "Headless: docs_apply insertIndex (references group), the same tool after a block."
     },
     {
+      "id": "ai.setAltText",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/alt-text-op.ts",
+      "tests": [
+        "packages/docs-core/tests/accessibility.test.ts › setAltText keeps what else the drawing says, and taking the mark away leaves no empty list",
+        "packages/cli/tests/docs-accessibility.test.ts › docs check lists what the accessibility panel finds, and its suggested ops settle it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.check_accessibility",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/accessibility-tool.ts",
+      "tests": [
+        "apps/docs/tests/accessibility-panel.test.ts › check_accessibility names each finding with its block and the op that settles it"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "ai.setDocumentInfo",
       "surface": "ai-op",
       "defined": "packages/docs-core/src/ai/info-tool.ts",
@@ -665,6 +684,17 @@
       "status": "covered",
       "note": "apply_ops op from @gladoffice/ooxml-repair/doc-info-op; its name is built there, so no source pattern finds it.",
       "manual": true
+    },
+    {
+      "id": "file.mail-merge",
+      "label": "Mail merge…",
+      "surface": "file",
+      "defined": "apps/docs/src/renderer/document-commands.ts",
+      "tests": [
+        "apps/docs/tests/mail-merge.test.ts › the dialog shows a record, steps to the next, and opens one document",
+        "e2e/web/docs-mail-merge.spec.ts › a pasted table fills a letter, and One document opens the copies in a tab"
+      ],
+      "status": "covered"
     },
     {
       "id": "file.print",
@@ -3888,6 +3918,16 @@
       ],
       "status": "covered",
       "note": "AI proofread: docs.proofread-selection with a selection, docs.proofread (after the whole-document consent prompt) without"
+    },
+    {
+      "id": "review.ribbonAccessibility",
+      "label": "Accessibility",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/Review.svelte",
+      "tests": [
+        "apps/docs/tests/accessibility-panel.test.ts › the panel lists the findings by rule, and each fix takes its row away until nothing is left"
+      ],
+      "status": "covered"
     },
     {
       "id": "review.ribbonSpellcheckBtn",
@@ -8356,6 +8396,16 @@
       "defined": "apps/docs/src/renderer/shortcuts.ts",
       "tests": [
         "packages/ui/tests/command-search.test.ts › Alt+Q opens the search on Windows and Linux; AltGr+Q and Alt+Shift+Q do not"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.status-bar",
+      "surface": "shortcut",
+      "defined": "apps/docs/src/renderer/shortcuts.ts",
+      "tests": [
+        "apps/web/tests/skip-link.test.ts › Shift+F6 in the editor goes to its status bar first, and from there to the open tab or with F6 back",
+        "packages/ui/tests/region-keys.test.ts › goes to the first control that can take the focus, and F6 there gives it back"
       ],
       "status": "covered"
     },

@@ -5,9 +5,19 @@
  * the words over it in subset embedded faces (`embedFaces`, `drawWords`).
  */
 export { faceLoader, fetchFace, loadFontkit } from './faces'
-export { addPdfLink, drawWords, embedFaces, joinPdfs, NO_LIGATURES, type EmbeddedFace } from './pdf'
+export { addOutline, outlineTree, type OutlineHeading, type PdfPlace } from './outline'
+export {
+  addLinks,
+  addPdfLink,
+  drawWords,
+  embedFaces,
+  joinPdfs,
+  NO_LIGATURES,
+  type EmbeddedFace,
+} from './pdf'
 export { pagePicture } from './picture'
 export { embedShapedFont } from './shaped-font'
+export { asArtifact, drawPictureRuns, PdfTags, type PageRun, type PdfTag } from './tags'
 export { bidiRuns } from './shaping'
 export {
   fetchSubsetWasm,
@@ -20,7 +30,9 @@ export {
   HIDDEN_TEXT,
   hideText,
   keepUndrawnInPicture,
+  isWebLink,
   lineShows,
+  pageLinks,
   notInTextLayer,
   pictureTexts,
   readWords,
@@ -29,5 +41,6 @@ export {
   type FaceLoader,
   type FaceSource,
   type LoadedFace,
+  type PageLink,
   type Word,
 } from './words'

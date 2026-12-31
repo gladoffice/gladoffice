@@ -6,6 +6,52 @@ import { expect, it } from 'vitest'
 import { exportAbc, importAbc } from '../src/interchange/abc'
 import { newScore, type NoteEvent } from '../src/model'
 
+it('chord symbols with a ninth or a double sharp come back as chords', () => {
+  for (const symbol of ['F6/9', 'A#7/C##']) {
+    const doc = newScore()
+    doc.sections[0]!.bars[0]!.chords = [{ beat: 1, symbol }]
+    const back = importAbc(exportAbc(doc).text).doc
+    expect(back.sections[0]!.bars[0]!.chords).toEqual([{ beat: 1, symbol }])
+  }
+})
+
+it('ABC keeps the accents and dynamics of grace notes, before a note and at the end of a bar', () => {
+  const doc = newScore()
+  const track = doc.tracks[0]!.id
+  const notes: NoteEvent[] = [
+    { pitch: 62, dur: { base: 8 }, grace: 'acciaccatura', art: ['staccato', 'accent'], dyn: 'f' },
+    { pitch: 60, dur: { base: 1 }, art: ['tenuto'], dyn: 'p' },
+    { pitch: 64, chord: [67], dur: { base: 8 }, grace: 'appoggiatura', art: ['marcato'] },
+  ]
+  doc.sections[0]!.bars[0]!.notes = { [track]: notes }
+  const made = exportAbc(doc)
+  expect(made.text).toContain('{/!f!.!accent!D}"C"!p!!tenuto!C8 {!marcato![EG]}')
+  expect(made.report.filter((note) => note.what.includes('grace'))).toEqual([])
+  const back = importAbc(made.text).doc.sections[0]!.bars[0]!
+  expect(Object.values(back.notes!)[0]).toMatchObject(notes)
+})
+
+it('the marks of an ABC grace note are its own, and are not read as notes', () => {
+  const read = importAbc('X:1\nL:1/4\nM:4/4\nK:C\n!mf!{!trill!L"^dab"g}A4|\n')
+  const notes = Object.values(read.doc.sections[0]!.bars[0]!.notes!)[0]!
+  expect(notes).toHaveLength(2)
+  expect(notes[0]).toMatchObject({ pitch: 79, grace: 'appoggiatura', art: ['accent'] })
+  expect(notes[0]).not.toHaveProperty('dyn')
+  expect(notes[1]).toMatchObject({ pitch: 69, dyn: 'mf' })
+  expect(read.report.map((note) => note.what)).toContain(
+    'ornaments, hairpins and pedal marks of grace notes',
+  )
+})
+
+it('a grace note’s marks between plus signs or inside its chord are not read as notes', () => {
+  const read = importAbc('X:1\nL:1/4\nM:4/4\nK:C\n{+accent+g}A{[!accent!EG]}A2|\n')
+  const notes = Object.values(read.doc.sections[0]!.bars[0]!.notes!)[0]!
+  const graces = notes.filter((note) => note.grace)
+  expect(graces).toHaveLength(2)
+  expect(graces[0]).toMatchObject({ pitch: 79, art: ['accent'] })
+  expect(graces[1]).toMatchObject({ pitch: 64, chord: [67], art: ['accent'] })
+})
+
 const KEYS: Record<string, number> = { C: 0, G: 1, D: 2, E: 4, F: -1, Eb: -3, Ab: -4 }
 const SCALE = [0, 2, 4, 5, 7, 9, 11]
 const ALTERS: Record<string, number> = { '^': 1, '^^': 2, _: -1, __: -2, '=': 0 }

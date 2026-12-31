@@ -26,6 +26,9 @@ import { AT_MAX, validParams } from '../animation/params'
 import { stopsProblem } from '../animation/effects/chart-focus'
 import { buildTimeline, listedSteps, moveStep, pageContext } from '../animation/timeline'
 import { sequenceClashes } from '../animation/sequence'
+import { toClicks, toTimeline } from '../animation/slide-clicks'
+import { fitTimeline } from '../animation/slide-timeline'
+import { SCENE_MAX, SCENE_MIN, clampTime } from '../video/model'
 import { SFX_IDS, type SfxId } from '@gladoffice/music-core/sfx-ids'
 import { replaceAll } from '../find/find'
 import { applyFooter, footerOf, type FooterOptions } from '../footer/footer'
@@ -147,7 +150,7 @@ export const ANIMATION_NOTES = [
   'draw-on (lines and shape strokes): params.direction forward (default), reverse (from the end) or center (from the middle out); params.from, params.to (0-1, default 0 and 1): the stretch of the stroke drawn, kept once drawn. A ray drawn from its far end: {"effect": "draw-on", "params": {"direction": "reverse"}}; the middle 60 % of a band: {"params": {"from": 0.2, "to": 0.8, "direction": "center"}}.',
   'chart-focus (charts): a pointer tour on the chart\'s parts, an emphasis. params.stops: stops \'ms:target\' separated by spaces, ms from the run\'s start, ascending, at most 64, each the whole state from its time: - (nothing pointed), c (category c, 0-based: it stays full, the others dim to params.dim 0.3, one band behind it slides there over params.glide ms, default 450, ending at the stop\'s time), c/s (series s engaged: it stays full in every category, the others drop to params.seriesDim 0.17, 0.5 inside category c); ~k after either: the line (params.line, default -1: the first series drawn as a line) blends to series k\'s values over params.blend ms (default 300), both with a value at every category. A stop without /s releases the series, one without ~k brings the line back. Empty stops: each category in turn. Whatever is on lets go over the run\'s last 250 ms; params.band false: no band. Duration 4000 by default: set it to cover the tour. Example on a combo chart of quarters Q1-Q4 (series 0-3) and a line of the year\'s share (series 4) beside Q3\'s share (series 5): addAnimation {"id":"chart","effect":"chart-focus","at":7200,"duration":5800,"params":{"stops":"300:8 1300:8 2300:17 3200:17/2~5 4300:19/2~5 5200:-","line":4}}.',
   'path: params.orient true turns the element along its path; params.facing is the way the drawing points at rest, degrees (0 right, -90 up).',
-  "at: the ms on the scene's clock an automatic step starts at, whatever its order, delay and element time (videos): it counts from the scene's start, not from the element's time start. Later steps without one count their delays from it. null removes it. Before its step starts, a keyframes element shows its first keyframe (guide keyframes).",
+  "at: the ms on the scene's clock an automatic step starts at, whatever its order, delay and element time (videos, slides with a timeline): it counts from the scene's start, not from the element's time start. Later steps without one count their delays from it. null removes it. Before its step starts, a keyframes element shows its first keyframe (guide keyframes).",
 ]
 
 export const SLIDE_OP_SCHEMAS = {
@@ -200,6 +203,47 @@ export const SLIDE_OP_SCHEMAS = {
     })
     .describe(
       "A page's camera move (Animate › Camera): the page drifts, pushes in or pulls out while it shows",
+    ),
+  setSlideTimeline: z
+    .object({
+      op: z.literal('setSlideTimeline'),
+      page: pageRef,
+      length: z
+        .number()
+        .min(SCENE_MIN)
+        .max(SCENE_MAX)
+        .nullable()
+        .optional()
+        .describe(
+          "the clock's length, ms (default: kept, or what the slide's animations take); null takes the timeline off: each pause point becomes a click",
+        ),
+      segments: z
+        .array(
+          z.object({
+            start: z.number().min(0).max(SCENE_MAX).describe('ms; the first segment starts at 0'),
+            notes: z.string().max(20000).optional().describe('its speaker notes'),
+          }),
+        )
+        .min(1)
+        .max(200)
+        .optional()
+        .describe(
+          'replaces the segments: every start after the first is a pause point, where the show waits for a click; at least 100 ms apart',
+        ),
+      times: z
+        .array(
+          z.object({
+            id: elementId,
+            start: z.number().min(0).optional().describe('ms it appears at'),
+            end: z.number().min(0).optional().describe('ms it goes at'),
+          }),
+        )
+        .max(500)
+        .optional()
+        .describe('when elements of the slide are there (neither start nor end: all the time)'),
+    })
+    .describe(
+      "A deck's slide plays on a clock and waits for a click at each pause point. The first use turns its clicks into pause points; then place steps with at (addAnimation, setAnimation)",
     ),
   addAnimation: z
     .object({ op: z.literal('addAnimation'), id: elementId, effect, ...timing })
@@ -354,6 +398,9 @@ export const SLIDE_OP_SCHEMAS = {
         .describe('Loop until Esc: after the last slide the show starts again at the first'),
     })
     .describe("A deck's Set Up Slide Show settings; unset fields keep the setting"),
+  removeRecording: z
+    .object({ op: z.literal('removeRecording') })
+    .describe('Delete the recorded talk of a deck'),
 } as const
 
 type SlideOp = {
@@ -494,6 +541,27 @@ export function applySlideOp(
       const { op: _op, page: _page, ...set } = op
       page.camera = { ...(page.camera?.move === op.move ? page.camera : {}), ...set, move: op.move }
       return { op: op.op, page: page.id }
+    }
+    case 'setSlideTimeline': {
+      const page = doc.pages[pageIndex(doc, op.page)]!
+      if (resolveKind(doc) !== 'deck')
+        throw new OpError("a slide timeline is for a deck (a video's scenes have a length)")
+      if (op.length === null) {
+        if (op.segments || op.times) throw new OpError('length null takes no segments or times')
+        toClicks(page)
+        return { op: op.op, page: page.id }
+      }
+      toTimeline(page)
+      const length = op.length ?? page.timeline!.length
+      page.timeline = fitTimeline({ length, segments: op.segments ?? page.timeline!.segments })!
+      for (const { id, ...time } of op.times ?? []) {
+        const found = element(doc, id)
+        if (found.page !== page) throw new OpError(`"${id}" is not on this slide`)
+        const fitted = clampTime(time, length)
+        if (fitted) found.el.time = fitted
+        else delete found.el.time
+      }
+      return { op: op.op, page: page.id, duration: page.timeline.length }
     }
     case 'addAnimation': {
       const { el, page } = element(doc, op.id)
@@ -694,6 +762,11 @@ export function applySlideOp(
         throw new OpError('slide show settings are for a presentation')
       if (op.loop !== undefined) setShowLoop(doc, op.loop)
       // design_read shows the settings (`show`)
+      return { op: op.op }
+    }
+    case 'removeRecording': {
+      if (!doc.recording) throw new OpError('the presentation has no recorded talk')
+      delete doc.recording
       return { op: op.op }
     }
   }

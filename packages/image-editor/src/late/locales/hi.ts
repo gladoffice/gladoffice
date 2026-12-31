@@ -30,6 +30,7 @@ export default {
   aiFillHintInApp: 'AI मॉडल से किसी वस्तु या दाग़ को हटाएँ।',
   searchCommands: 'कमांड खोजें',
   regions: 'ऊपरी बार और एडिटर के बीच जाएँ',
+  statusBar: 'स्टेटस बार',
   fontOnDevice: 'इस डिवाइस पर',
   fontGladOffice: 'GladOffice फ़ॉन्ट',
   fontInDocument: 'इस दस्तावेज़ में',
@@ -58,6 +59,9 @@ export default {
   alignTop: 'ऊपरी किनारे संरेखित करें',
   alignVCenter: 'लंबवत केंद्र संरेखित करें',
   alignBottom: 'निचले किनारे संरेखित करें',
+  distributeH: 'Distribute horizontally',
+  distributeV: 'Distribute vertically',
+  autoSelectGroup: 'Auto-select group',
   applyingFilter: 'फ़िल्टर लागू किया जा रहा है… {percent}',
   upscaleEnhance: 'स्मार्ट अपस्केल और सुधार',
   upscale: 'स्मार्ट अपस्केल',
@@ -286,6 +290,5 @@ export default {
   lossTextSettings:
     'इस टेक्स्ट की वे Photoshop सेटिंग हट गई हैं जो इस एडिटर में नहीं हैं, जैसे अक्षरों के बीच की दूरी, पंक्तियों के बीच की दूरी और अलाइनमेंट। पूर्ववत करने पर वे वापस आ जाती हैं।',
   lossHdr: 'सहेजने पर HDR गेन मैप छूट जाता है, इसलिए HDR स्क्रीन पर फ़ोटो कम चमकीली दिखती है।',
-  restoredFlat: 'रिकवरी कॉपी से पुनर्स्थापित किया गया। ये एडजस्टमेंट लेयर अब पिक्सेल हैं: {layers}',
   lossColors: 'sRGB से बाहर के रंग sRGB में बदल दिए गए; सहेजने पर बदले हुए रंग लिखे जाते हैं।',
 } satisfies Record<keyof typeof en, string>

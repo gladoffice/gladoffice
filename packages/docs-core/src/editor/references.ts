@@ -4,7 +4,6 @@ import type { Editor, JSONContent } from '@tiptap/core'
 import {
   bibliographyEntries,
   citationText,
-  generateCaptionXml,
   generateIndexFieldXml,
   generateTocFieldXml,
   type Block,
@@ -17,7 +16,7 @@ import { regionLocale } from '@gladoffice/platform/region'
 import { textOrder } from '@gladoffice/platform/text-order'
 import type { TFunc } from '../i18n/locale'
 import { FIELD_UPDATE } from './control-locks'
-import { cellOf, insertBlock, insertInline } from './place'
+import { insertBlock, insertInline } from './place'
 import { collectTocEntries, tocTables, xmlOfNode } from './toc-field'
 
 // The References tab's commands (the ribbon, the in-app agent's reference tools and the CLI's
@@ -153,51 +152,6 @@ export function nextCaptionNumber(editor: Editor, blocks: Block[], label: string
     if (pattern.test(code)) count++
   })
   return count + 1
-}
-/** a table cell holds a caption as a paragraph with its field, with generateCaptionXml's look */
-function captionParagraph(label: string, number: number, description: string): JSONContent {
-  const look = { type: 'docTextStyle', attrs: { color: '44546A', sizeHalfPoints: 18 } }
-  const instr = ` SEQ ${/\s/.test(label) ? `"${label}"` : label} \\* ARABIC `
-  return {
-    type: 'docParagraph',
-    attrs: { align: 'center' },
-    content: [
-      { type: 'text', text: `${label} `, marks: [look] },
-      {
-        type: 'text',
-        text: String(number),
-        marks: [look, { type: 'instrField', attrs: { instr, dirty: true } }],
-      },
-      ...(description ? [{ type: 'text', text: ` ${description}`, marks: [look] }] : []),
-    ],
-  }
-}
-export function insertReferenceCaption(
-  editor: Editor,
-  blocks: Block[],
-  label: string,
-  text: string,
-  t: TFunc,
-) {
-  const number = nextCaptionNumber(editor, blocks, label)
-  const description = text.trim()
-  if (cellOf(editor.state)) {
-    insertInline(editor, captionParagraph(label, number, description))
-    return
-  }
-  insertBlock(editor, {
-    type: 'docProtected',
-    attrs: {
-      docxIndex: null,
-      blockType: 'passthrough',
-      label: t('ribbonCaption'),
-      genXml: generateCaptionXml(label, number, description),
-      fieldDisplay: {
-        kind: 'text',
-        left: `${label} ${number}${description ? ` ${description}` : ''}`,
-      },
-    },
-  })
 }
 export function insertReferenceIndexMark(editor: Editor, term: string, at: number) {
   if (!term.trim()) return

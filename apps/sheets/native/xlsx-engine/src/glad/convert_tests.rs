@@ -44,6 +44,7 @@ fn converted_formulas_and_text_keep_a_literal_escape() {
     let elements = FormulaElements {
         source: FormulaSource::Excel,
         arrays: vec![vec![((0, 0), (1, 0))]],
+        names: Default::default(),
     };
     let array = elements.of_cells(0, vec![((0, 0), "\"_x0041_\"".to_owned())]);
     assert_eq!(
@@ -391,6 +392,25 @@ fn binary_workbooks_keep_the_1904_epoch() {
 }
 
 #[test]
+fn a_hidden_sheet_stays_hidden() {
+    use calamine::{Sheet, SheetType, SheetVisible};
+    let states = [
+        SheetVisible::Visible,
+        SheetVisible::Hidden,
+        SheetVisible::VeryHidden,
+    ];
+    let specs = sheet_specs(&states.map(|visible| Sheet {
+        name: "Data".into(),
+        typ: SheetType::WorkSheet,
+        visible,
+    }));
+    assert_eq!(
+        specs.iter().map(|sheet| sheet.state).collect::<Vec<_>>(),
+        [None, Some("hidden"), Some("veryHidden")]
+    );
+}
+
+#[test]
 fn xlsb_future_functions_and_stored_values() {
     let path = fs::store(
         "book.xlsb",
@@ -418,4 +438,51 @@ fn xlsb_future_functions_and_stored_values() {
         "{sheet}"
     );
     assert!(sheet.contains(r#"<c r="A2"><v>42</v></c>"#));
+}
+
+#[test]
+fn a_time_and_a_duration_of_an_xlsb_are_no_dates() {
+    use calamine::{ExcelDateTime, ExcelDateTimeType};
+    let at = |serial, kind| Data::DateTime(ExcelDateTime::new(serial, kind, false));
+    let sheet = worksheet_xml(
+        &[
+            ((0, 0), at(0.5, ExcelDateTimeType::DateTime)),
+            ((0, 1), at(1.25, ExcelDateTimeType::TimeDelta)),
+            ((0, 2), at(45351.5, ExcelDateTimeType::DateTime)),
+            ((0, 3), at(45351.0, ExcelDateTimeType::DateTime)),
+        ],
+        HashMap::new(),
+    );
+    for cell in [
+        r#"<c r="A1" s="4"><v>0.5</v>"#,
+        r#"<c r="B1" s="3"><v>1.25</v>"#,
+        r#"<c r="C1" s="2">"#,
+        r#"<c r="D1" s="1">"#,
+    ] {
+        assert!(sheet.contains(cell), "{sheet}");
+    }
+    let formats: Vec<_> = styles_with_times()
+        .split("<cellXfs")
+        .nth(1)
+        .unwrap()
+        .split("numFmtId=\"")
+        .skip(1)
+        .map(|xf| xf.split('"').next().unwrap().to_owned())
+        .collect();
+    assert_eq!(formats, ["0", "14", "22", "46", "21"]);
+}
+
+#[test]
+fn a_formula_keeps_its_text_result_as_a_value() {
+    let elements = FormulaElements {
+        source: FormulaSource::Excel,
+        arrays: Vec::new(),
+        names: Default::default(),
+    };
+    let formulas = elements.of_cells(0, vec![((0, 1), "A1".into())]);
+    let sheet = worksheet_xml(&[((0, 1), Data::String("Private".into()))], formulas);
+    assert!(
+        sheet.contains(r#"<c r="B1" t="str"><f>A1</f><v>Private</v></c>"#),
+        "{sheet}"
+    );
 }

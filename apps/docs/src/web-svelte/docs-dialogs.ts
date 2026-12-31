@@ -32,6 +32,7 @@ export const docsDialogs = {
   autoCorrect: lazyPart(() => import('./AutoCorrect.svelte')),
   preferences: lazyPart(() => import('./Preferences.svelte')),
   documentProperties: lazyPart(() => import('./DocumentProperties.svelte')),
+  mailMerge: lazyPart(() => import('./MailMergeDialog.svelte')),
   exportHtml: lazyPart(() => import('./ExportHtmlDialog.svelte')),
   protect: lazyPart(() => import('./ProtectDialog.svelte')),
   password: lazyPart(() => import('./PasswordDialog.svelte')),

@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // `gladoffice convert` on several files (docs/spec/conversions.md, Batch convert in the CLI and MCP).
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { copyFileSync, existsSync, linkSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { expandGlob } from '../src/commands/convert-batch'
 import { run, tempDir } from './helpers'
+
+const MATRIX = resolve(__dirname, '../../../e2e/fixtures/conversion-matrix')
 
 function folder(files: Record<string, string>): string {
   const dir = tempDir()
@@ -162,4 +164,29 @@ describe('convert on several files', () => {
     expect(d.code, d.stdout).toBe(0)
     expect(existsSync(join(dir, 'into', 'a.html'))).toBe(true)
   }, 180_000)
+
+  it("--force writes a PDF's numbered pages over no input, through a link neither", async () => {
+    const dir = tempDir()
+    copyFileSync(join(MATRIX, 'matrix.pdf'), join(dir, 'a.pdf'))
+    const picture = readFileSync(join(MATRIX, 'pic.png'))
+    for (const name of ['a-01.png', 'b.png']) writeFileSync(join(dir, name), picture)
+    const batch = ['convert', 'a.pdf', 'a-01.png', '--to', 'png', '--out', '.', '--force', '--json']
+    const r = await run(batch, { cwd: dir })
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    expect(readFileSync(join(dir, 'a-01.png')).equals(picture)).toBe(true)
+    expect(existsSync(join(dir, 'a-2-01.png'))).toBe(true)
+
+    mkdirSync(join(dir, 'out'))
+    linkSync(join(dir, 'b.png'), join(dir, 'out/a-01.png'))
+    const linked = ['convert', 'a.pdf', 'b.png', '--to', 'png', '--out', 'out', '--force']
+    expect((await run(linked, { cwd: dir })).code).toBe(0)
+    expect(readFileSync(join(dir, 'out/a-01.png')).equals(picture)).toBe(true)
+  }, 60_000)
+
+  it('an animated GIF converted to PNG says that one picture of it is left', async () => {
+    const dir = tempDir()
+    copyFileSync(join(MATRIX, 'viewers/anim.gif'), join(dir, 'a.gif'))
+    const r = await run(['convert', 'a.gif', '--to', 'png', '--json'], { cwd: dir })
+    expect(r.json().warnings).toMatchObject([{ code: 'animation_not_opened' }])
+  }, 60_000)
 })

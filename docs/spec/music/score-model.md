@@ -86,6 +86,7 @@ interface Track {
   instrument: { preset: InstrumentPreset; params: Record<string, number> }
   mix: { gainDb: number; pan: number; reverbSend: number; mute: boolean; solo: boolean }
   clef?: 'treble' | 'bass' | 'alto' | 'tenor' // schema 4, notes tracks: none = chosen (Tracks › Clef)
+  transpose?: number // 2.2, notes tracks: semitones it sounds from where it is written (Tracks › Written key)
   extensions?: Record<string, unknown> // any JSON object, kept verbatim
 }
 interface Master {
@@ -116,6 +117,19 @@ Decisions taken while building (change them if you disagree):
   the next section is not cut or stepped. Solo stays song-wide: a soloed track muted in a
   section is silent there. Audio renders and playback follow it; MIDI, MusicXML and ABC
   exports do not carry it (they have no per-section mix).
+- **Curves** (2026-12-30). A track's volume and pan can move over time: `Bar.curves` holds, for
+  a track, points `{at, value}` in ticks from the bar's start, so they stay with their bar when
+  bars are added, copied, moved or deleted. The dynamics of a note scale its velocity where it
+  starts, so they reach neither a held note, nor an accompaniment track, nor the pan; a curve
+  does. Volume points are dB added to the track's level and its section mix (−60 to 12, −60 is
+  silence); pan points stand in place of the track's pan. Played, a repeat's points again each
+  time, they make one curve, straight over time between points, holding before the first and after
+  the last (`playedCurve`, `packages/music-core/src/curves.ts`; the same `CurvePoint` as Audio's,
+  `@gladoffice/gladformat/curve`). Freezing and duplicating a track keep them, deleting it drops
+  them, a bar made shorter drops the points past its end, `stretchRhythm` moves them with the
+  notes. The renderer shapes the track's segments before they are mixed (Synthesizer), so the
+  reverb send follows the volume; a song without curves is rendered as before, to the bit. MIDI,
+  MusicXML and ABC exports leave them out and say so. Tests: `packages/music-core/tests/curves.test.ts`.
 - **Drums are three tracks** (Kick, Snare, Hat), each an auto track with role `drums`, a
   drum preset and a row of 16th-note steps, so each has its own level, pan and reverb send.
 - **Ticks.** A tick is 1/192 of a whole note (48 to the quarter): a 64th is 3 ticks, a 32nd 6,
@@ -239,12 +253,13 @@ format), so a group's name says nothing about how a score is written.
   its end and once (after the bar's own repeat), back to the section's first bar or to
   the bar with `segno`. From there no repeat is taken, outer or inner (common practice:
   repeats are not played again after a D.C. or D.S. unless marked, and the model has no
-  such mark), and voltas play only their last ending; play stops after a bar with
+  such mark), and each volta group plays only its own last ending; play stops after a bar with
   `fine`, or goes on at the next bar with `coda` after a bar with `toCoda`.
 - Tests:
   - `music arrange expands repeats and voltas`
   - `music arrange follows D.C. al Fine and D.S. al Coda`
   - `music arrange unfolds nested repeats`
+  - `after D.C. each volta group plays its own last ending`
   - `music arrange gives a volta group with more than one repeat end to its own repeat`
 
 ### Schema 3: performance marks
@@ -595,6 +610,10 @@ interface Lyric {
   `music notation keeps each staff’s syllables apart when the staves sing different words on
 the same beats`, `music notation keeps every note inside its bar when a bar of long
 syllables cannot fit the system`.
+- **Right-to-left interface**: the score's systems, with the names, chords and bar numbers
+  over them, and the piano keyboard are laid out left to right in every interface language.
+  Test: `the score and the piano run left to right in the Arabic interface`
+  (`e2e/web/rtl-time.spec.ts`).
 - **Right-to-left lyrics** (owner request, 2026-12-03, Alpha): Hebrew, Arabic, Persian and
   other right-to-left lyrics follow the engraving of right-to-left vocal scores in Western
   notation. Time still runs left to right, so syllables stay under their notes in score

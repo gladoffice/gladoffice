@@ -13,6 +13,7 @@ export default {
   empty: 'Arkib ini kosong.',
   noMatch: 'Tiada entri yang sepadan.',
   tooLarge: 'Terlalu besar untuk diekstrak',
+  unpacking: 'Unpacking {name}…',
   extracting: 'Mengekstrak {done} daripada {total}…',
   extracted: '{count, plural, other {# fail diekstrak.}}',
   encrypted: 'Arkib ini disulitkan dan tidak dapat dibuka.',

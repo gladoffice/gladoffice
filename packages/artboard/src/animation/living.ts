@@ -37,19 +37,14 @@ export const isLiving = (el: CanvasElement, on = FEATURE_LIVING): el is ImageEle
   on && el.type === 'image' && !!el.src && (!!el.living || !!livingStep(el))
 
 /**
- * The part of the photo the box shows (uncropped photo coordinates 0–1), mirrored with the
- * picture's flips: the live canvas and the still sit in the box under the same flip
- * transform as the photo.
+ * The part of the photo the box shows (uncropped photo coordinates 0–1). The picture's
+ * flips do not change it: the live canvas and the still are mirrored in the box.
  */
 export function livingCrop(el: ImageElement): [number, number, number, number] {
   const g = cropGeometry(el)
   const w = Math.min(1, el.width / g.imgW)
   const h = Math.min(1, el.height / g.imgH)
-  let x = Math.max(0, -g.left / g.imgW)
-  let y = Math.max(0, -g.top / g.imgH)
-  if (el.flipH) x = Math.max(0, 1 - x - w)
-  if (el.flipV) y = Math.max(0, 1 - y - h)
-  return [x, y, w, h]
+  return [Math.max(0, -g.left / g.imgW), Math.max(0, -g.top / g.imgH), w, h]
 }
 
 /** the effect context's picture (timeline-compile.ts): only on an image */

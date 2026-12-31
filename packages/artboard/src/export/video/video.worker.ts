@@ -2,6 +2,7 @@
 // The video export's worker (docs/spec/editors.md, Video and animated GIF export): draws
 // the frames on an OffscreenCanvas and encodes them, asking the page for each page's
 // layers (only the page can render them), so the editor stays responsive.
+import '@gladoffice/platform/trusted-types-default'
 import { gifSink, webCodecsSink, type FrameSink } from './encoder'
 import type { ExportChoice } from './animated-image'
 import type { Picture } from './draw'

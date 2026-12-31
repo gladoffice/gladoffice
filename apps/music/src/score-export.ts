@@ -7,7 +7,14 @@
  * image (SVG). Loaded only on these exports.
  */
 import bravuraUrl from '@vexflow-fonts/bravura/bravura.woff2?url'
-import { TICKS_PER_WHOLE, byline, type MusicDoc } from '@gladoffice/music-core'
+import {
+  TICKS_PER_WHOLE,
+  byline,
+  parseKey,
+  sectionContexts,
+  writtenChord,
+  type MusicDoc,
+} from '@gladoffice/music-core'
 import { layoutScore } from './full-score'
 import { cursorX, PRINT_FILL_LAST, type LaidSystem } from './layout'
 import { trackName } from './names'
@@ -191,10 +198,31 @@ async function printed(
   return { systems, width, meta }
 }
 
+/** The song with its chord symbols as a part that sounds `transpose` semitones away reads them. */
+const writtenChords = (doc: MusicDoc, transpose: number): MusicDoc => ({
+  ...doc,
+  sections: doc.sections.map((section) => {
+    const contexts = sectionContexts(doc, section)
+    return {
+      ...section,
+      bars: section.bars.map((bar, i) => ({
+        ...bar,
+        ...(bar.chords && {
+          chords: bar.chords.map((c) => ({
+            ...c,
+            symbol: writtenChord(c.symbol, parseKey(contexts[i]!.key)!, transpose),
+          })),
+        }),
+      })),
+    }
+  }),
+})
+
 /**
  * The score as written, as the editor's one score lays it out (`layoutScore`): sections in
  * their order with their repeat signs, and with `accompaniment` the auto tracks as each bar
- * plays the first time, in the lighter ink.
+ * plays the first time, in the lighter ink. Where every staff is read in one written key, the
+ * chord symbols are too (format-ops.md, Tracks › Written key).
  */
 export function writtenSystems(
   doc: MusicDoc,
@@ -202,6 +230,11 @@ export function writtenSystems(
   width = LAYOUT_WIDTH,
   tempo = false,
 ): LaidSystem[] {
+  const parts = doc.tracks.filter((t) => accompaniment || t.kind === 'notes')
+  const by = parts[0]?.transpose ?? 0
+  // octaves apart, parts still read one key
+  if (by % 12 && parts.every((t) => ((t.transpose ?? 0) - by) % 12 === 0))
+    doc = writtenChords(doc, by)
   return layoutScore(doc, width, accompaniment, tempo, PRINT_FILL_LAST)
 }
 

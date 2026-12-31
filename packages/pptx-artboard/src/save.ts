@@ -11,12 +11,9 @@ import {
   type GroupElement,
 } from '@gladoffice/artboard/model'
 import {
-  animIdsOf,
-  animOfIds,
   deleteElement,
   elementSpid,
   cNvPrIdsInXml,
-  getSlideAnimations,
   listSlideLayouts,
   materializeSlide,
   openPptx,
@@ -25,21 +22,20 @@ import {
   reparseDeck,
   setSlideAdvanceTime,
   setSlideHidden,
+  setSlideTransitionSoundLoop,
   setSlideBgGraphicsHidden,
   ungroupElement,
   withParseMemo,
 } from '@gladoffice/pptx-engine'
 import {
-  background,
-  backgroundImage,
   exportPptx,
-  glue,
   loadDataUrl,
   writeElements,
   writeLinks,
   writeTiming,
   animatedOf,
   cameraAnimated,
+  chained,
   writeSections,
   writeTransition,
   type ExportNotice,
@@ -49,9 +45,8 @@ import {
 import { dropOldContentFrom } from '@gladoffice/ooxml-repair/old-content'
 import { chartBooks } from './chart-books'
 import type { PptxSource } from './import'
-import { nearestEffect } from './nearest-effect'
 import { writeNotes } from './notes'
-import { asMain, holdSequences, releaseSequences, triggerIds, triggerSequences } from './triggers'
+import { holdSequences, releaseSequences, triggerIds } from './triggers'
 import { writeComments } from './comments'
 import { hideInPlace } from './hidden'
 import { separateCreationIds, slideOfOwnIds } from './shape-ids'
@@ -71,7 +66,6 @@ import {
 } from './save-layouts'
 import {
   canonicalMediaTargetXml,
-  normalizedTimingXml,
   patchMediaTimingXml,
   readMediaTiming,
   retargetMediaTiming,
@@ -81,17 +75,17 @@ import {
   arrangeSlides,
   fromLayout,
   linkedTo,
-  mastersFit,
   placeAbove,
   placeholderSlots,
-  rebindConnectors,
   relinkLayout,
   seedSlide,
   unrouted,
-  writeMasters,
   writeNewPage,
   writeSlideSize,
+  glueShapes,
+  grouping,
 } from './save-slides'
+import { mastersFit, stageMasters, writeBackground } from './save-masters'
 import {
   findBySpid,
   followShape,
@@ -161,13 +155,22 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       .filter((path) => !gone.has(path)),
   )
   const nameCopies = lostInCopies(opened, base, notice)
-  const books = chartBooks(opened, base)
+  const cachedCharts = new Set(base.source.cachedCharts)
+  const books = chartBooks(opened, base, cachedCharts)
   const copies = arrangeSlides(opened, doc, base, layouts, options.copied)
   // the slide size is the document's, whether or not any page changed with it
-  if (doc.width !== base.snapshot.width || doc.height !== base.snapshot.height)
-    writeSlideSize(opened, emu(doc.width), emu(doc.height))
+  const sized = doc.width !== base.snapshot.width || doc.height !== base.snapshot.height
+  if (sized) writeSlideSize(opened, emu(doc.width), emu(doc.height))
   const before = new Map(base.snapshot.pages.map((p) => [p.id, p]))
-  const source: PptxSource = { pages: {} }
+  // the save's own: it notes there what it wrote less of
+  const effects = base.source.effects && {
+    ...base.source.effects,
+    told: { ...base.source.effects.told },
+  }
+  base = { ...base, source: { ...base.source, effects } }
+  const source: PptxSource = { pages: {}, startupShow: base.source.startupShow, effects }
+  if (cachedCharts.size) source.cachedCharts = cachedCharts
+  const { redrawn, commit } = await stageMasters(opened, doc, base, load, notice, books)
   // The original has no link to a page it has not got: one that is there now (its deletion
   // undone after a save) makes the element differ, one that is in neither does not.
   const inOriginal = new Set(before.keys())
@@ -175,13 +178,16 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
 
   for (const [index, raw] of doc.pages.entries()) {
     let from = base.source.pages[raw.id] ?? copies.get(raw.id)?.from
-    const asOpened = linkedTo(before.get(raw.id) ?? copies.get(raw.id)?.old, inOriginal)
-    const page = unrouted(linkedTo(raw, known), asOpened)
+    const last = linkedTo(before.get(raw.id) ?? copies.get(raw.id)?.old, inOriginal)
+    const asOpened = last && chained(last)
+    const page = chained(unrouted(linkedTo(raw, known), asOpened))
+    if (raw.timeline) notice.push({ page: index, kind: 'show-setting', element: 'Timeline' })
     const map: PptxSource['pages'][string]['elements'] = {}
     const entry: PptxSource['pages'][string] = {
       slide: opened.deck.slides[index]!.path,
       elements: map,
     }
+    if (from?.loopingSound) entry.loopingSound = from.loopingSound
     source.pages[page.id] = entry
     const comments = (before?: PptxSource['pages'][string]['comments']) => {
       const refs = writeComments(opened, index, page.comments, before)
@@ -198,12 +204,13 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
         load,
         notice,
         books,
+        redrawn,
       )
       nameCopies(index, page.elements)
       const { members } = grouping(page.elements)
       const children: Record<string, number[]> = {}
       for (const w of written) {
-        ;((map[w.top] ??= []) as number[]).push(w.spid)
+        if (!w.inGroup) ((map[w.top] ??= []) as number[]).push(w.spid)
         if (members.has(w.el.id)) children[w.el.id] = [w.spid]
       }
       if (Object.keys(children).length) entry.children = children
@@ -212,7 +219,9 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       comments()
       continue
     }
-    if (same(page, asOpened)) {
+    // a motion path in the file is in fractions of the slide
+    const repath = sized && hasPath(page.elements)
+    if (same(page, asOpened) && !repath) {
       Object.assign(map, from.elements)
       if (from.children) entry.children = from.children
       if (from.triggers) entry.triggers = from.triggers
@@ -254,19 +263,8 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
         m,
       ]),
     )
-    // read before a shape written again takes its effects out of the timing
     const slide = opened.deck.slides[index]!
-    const timed = { ...slide, bodySuffix: normalizedTimingXml(slide.bodySuffix) }
     const was = { body: slide.bodySuffix, ours: from.triggers ?? [] }
-    const sequences = triggerSequences(timed.bodySuffix).filter((s) => was.ours.includes(s.id))
-    const inexact = [timed, ...sequences.map((s) => asMain(slide, s))]
-      .flatMap(getSlideAnimations)
-      .flatMap((a) => {
-        const effect = nearestEffect(a)
-        const ids = animIdsOf(a)
-        // the timing's writer has PowerPoint's own effect of a kept preset (./export-timing)
-        return effect && !(ids && animOfIds(ids)) ? [{ spid: a.spid, effect }] : []
-      })
     // the sequences we cannot say stay as they are, whatever is written below
     holdSequences(slide, was.ours)
     /** the notices of a paragraph without an effect, by the shape of its list */
@@ -387,13 +385,27 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     }
     for (const el of page.elements)
       if (el.type === 'group' && kept.has(el.id) && !patched.has(el.id)) keepIds(el.children)
-    // master graphics that are not the new layout's are the slide's own from now on
-    // (a slide that hides the master's shapes, as an earlier save may have made it, shows none)
+    // master graphics the page's layout does not draw are the slide's own from now on
     const hides = opened.deck.slides[index]!.masterSpHidden
-    const fits = relaid && !hides && mastersFit(opened, index, doc, page, base)
-    const decorationsChanged =
-      (relaid && !fits) ||
-      old.elements.some((e) => from.elements[e.id] === 'decoration' && !kept.has(e.id))
+    const graphics = page.elements.filter((e) => e.master)
+    // a slide that hides them stays so: its hidden copies are the layout's too
+    const staysHidden = hides && graphics.length > 0 && graphics.every((e) => e.hidden)
+    const drawn = staysHidden
+      ? { ...page, elements: graphics.map(({ hidden: _, ...e }) => e as CanvasElement) }
+      : page
+    const own = graphics.some(
+      (e) => Array.isArray(from.elements[e.id]) && from.elements[e.id]!.length,
+    )
+    // other copies than it had, if only by their ids (a graphic moved away and back)
+    const recopied =
+      relaid || old.elements.some((e) => from.elements[e.id] === 'decoration' && !kept.has(e.id))
+    const fits =
+      !own &&
+      (recopied ||
+        redrawn.has(opened.deck.slides[index]!.layoutPath ?? '') ||
+        (hides && graphics.some((e) => !e.hidden))) &&
+      mastersFit(opened, index, doc, drawn, base, redrawn)
+    const decorationsChanged = !fits && recopied
     // remove what changed or went: only shapes the import brought in, never ones it skipped
     const remove = (spids: number[]) => {
       for (const spid of spids) {
@@ -414,7 +426,8 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     }
     // the master's shapes no longer fit: hide them (whatever the slide said before) and
     // write the slide's own copies
-    if (decorationsChanged) setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, true)
+    if (decorationsChanged || (fits && hides && graphics.length))
+      setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, !fits || !!staysHidden)
     // A new stacking order moves unchanged elements too; otherwise they keep their
     // place among the shapes the import skipped.
     const keptOrder = (ids: string[]) => ids.filter((id) => oldById.has(id) && onPage.has(id))
@@ -426,8 +439,8 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     const rewritten: Written = []
     for (const el of page.elements) {
       const mapped = from.elements[el.id]
-      // a master graphic the new layout draws is the layout's: the slide shows it (review r1)
-      if (fits && !decorationsChanged && el.master && mapped === undefined) {
+      // a master graphic the layout draws is the layout's: the slide shows it (review r1)
+      if (fits && el.master) {
         map[el.id] = 'decoration'
         continue
       }
@@ -475,37 +488,23 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
             notice.push({ page: index, kind, element: el.name ?? el.id })
         remove(mapped)
       }
-      writeLinks(opened, index, doc, written)
-      for (const w of written) {
-        placeAbove(opened, index, w.spid, below)
-        below = w.spid
+      writeLinks(opened, index, pages, written)
+      const spids = written.flatMap((w) => (w.inGroup ? [] : [w.spid]))
+      for (const spid of spids) {
+        placeAbove(opened, index, spid, below)
+        below = spid
       }
-      map[el.id] = written.map((w) => w.spid)
+      map[el.id] = spids
       rewritten.push(...written)
       notice.push(...lostOutlines(index, [el], written))
       retimed ||= !!page.camera || hasEffects(el) || hasEffects(oldById.get(el.id))
     }
     const { groups, members } = grouping(page.elements)
-    // a group written again is its children's shapes on the slide: a later save finds each
-    // by its own id, as it finds a kept group's
+    // a later save finds each child of a group written again by its own id, as a kept group's
     for (const w of rewritten) if (members.has(w.el.id)) children[w.el.id] = [w.spid]
     if (Object.keys(children).length) entry.children = children
-    // connectors written again glue to shapes written in another element (a group's
-    // connector to a shape outside it) or kept as they were; a group, however many of its
-    // shapes are written, or an element written as several shapes has no one shape to glue to
-    glue(opened.deck.slides[index]!, rewritten, (id) => {
-      const shapes = groups.has(id) ? undefined : (children[id] ?? map[id])
-      return Array.isArray(shapes) && shapes.length === 1 ? shapes[0] : undefined
-    })
-    rebindConnectors(opened.deck.slides[index]!, page, from, map, children, rewritten)
-    if (
-      !same(page.background, old.background) ||
-      !same(page.backgroundImage, old.backgroundImage)
-    ) {
-      background(opened, opened.deck.slides[index]!, page.background)
-      if (page.backgroundImage)
-        await backgroundImage(opened, opened.deck.slides[index]!, page.backgroundImage, load)
-    }
+    glueShapes(opened.deck.slides[index]!, page, from, map, children, rewritten)
+    await writeBackground(opened, index, doc, page, old, base, load)
     // the shapes an element is: its children's when it is a group that is none itself
     const shapesOf = (id: string): number[] => {
       const own = map[id] ?? children[id]
@@ -513,6 +512,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     }
     const spidOf = (id: string) => (map[id] === 'decoration' ? null : shapesOf(id)[0])
     const animationsChanged =
+      repath ||
       !same(page.camera, old.camera) ||
       // a sequence went with its object: its effects are plain click steps now
       triggerIds(opened.deck.slides[index]!).length < was.ours.length ||
@@ -526,8 +526,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       // a kept group's children keep their own animations, in nested groups too
       const inKept = (els: CanvasElement[]): ReturnType<typeof animatedOf> =>
         els.flatMap((c) => {
-          const spid = children[c.id]?.[0]
-          const own = spid != null ? animatedOf(spid, c) : []
+          const own = (children[c.id] ?? []).flatMap((spid) => animatedOf(spid, c))
           return c.type === 'group' ? own.concat(inKept(c.children)) : own
         })
       const animated = page.elements.flatMap((e) => {
@@ -548,37 +547,28 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       const camera = cameraAnimated(page, pageContext(doc, page), targets, (effect) =>
         notice.push({ page: index, kind: 'animation-effect', element: effect }),
       )
-      writeTiming(opened, index, [...camera, ...animated], notice, spidOf)
+      writeTiming(opened, index, [...camera, ...animated], notice, spidOf, effects)
       // written from the model, a list's build has every paragraph; one in a kept sequence has not
       const { bodySuffix } = opened.deck.slides[index]!
       for (const [n, spid] of unplayed)
         if (!new RegExp(`<p:spTgt held="${spid}"\\s*>\\s*<p:txEl>`).test(bodySuffix))
           notice.splice(notice.indexOf(n), 1)
-      // a preset we do not have is now the effect it plays as: the save says so
-      const replacedIn = (els: CanvasElement[]) => {
-        for (const el of els) {
-          const was = [from.elements[el.id], from.children?.[el.id]].flat()
-          for (const effect of new Set(
-            inexact.flatMap((a) => (was.includes(a.spid) ? a.effect : [])),
-          ))
-            if (effectsOf(el).some((a) => a.effect === effect))
-              notice.push({ page: index, kind: 'animation-effect', element: effect })
-          if (el.type === 'group') replacedIn(el.children)
-        }
-      }
-      if (inexact.length) replacedIn(page.elements)
     }
     // Replacing a clip must not reset unmodeled playback settings such as mute.
     const retarget = (el: CanvasElement, before: unknown, after: unknown) => {
       if (el.type !== 'media') return []
       const previous = Array.isArray(before) ? originalMedia.get(before[0]!) : undefined
       return previous && previous.kind === el.kind && Array.isArray(after) && after[0] != null
-        ? [retargetMediaTiming(previous, after[0], !!el.loop)]
+        ? [retargetMediaTiming(previous, after[0], !!el.loop, el.volume)]
         : []
     }
+    const inKept = (el: CanvasElement): ReturnType<typeof retarget> =>
+      el.type === 'group'
+        ? el.children.flatMap(inKept)
+        : retarget(el, from.children?.[el.id], children[el.id])
     const media = page.elements.flatMap((el) =>
       el.type === 'group' && kept.has(el.id)
-        ? el.children.flatMap((c) => retarget(c, from.children?.[c.id], children[c.id]))
+        ? inKept(el)
         : retarget(el, from.elements[el.id], map[el.id]),
     )
     const live = opened.deck.slides[index]!
@@ -597,7 +587,10 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       return there.includes(spid) ? [spid] : id ? there : []
     })
     if (lost) notice.push({ page: index, kind: 'animation-effect', element: 'trigger' })
-    if (!same(page.transition, old.transition) || !same(page.transitionSound, old.transitionSound))
+    if (
+      !same(page.transition, old.transition) ||
+      !same(page.transitionSound, old.transitionSound)
+    ) {
       writeTransition(
         opened,
         index,
@@ -605,6 +598,9 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
         (effect) => notice.push({ page: index, kind: 'animation-effect', element: effect }),
         page.transitionSound,
       )
+      if (from.loopingSound && same(page.transitionSound, from.loopingSound))
+        setSlideTransitionSoundLoop(live, true)
+    }
     if (page.advanceAfter !== old.advanceAfter)
       setSlideAdvanceTime(opened.deck.slides[index]!, page.advanceAfter ?? null)
     if (!!page.hidden !== !!old.hidden) setSlideHidden(opened.deck.slides[index]!, !!page.hidden)
@@ -614,7 +610,7 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     // embedded fonts are kept for the letters of the slides as parsed
     if (inPlace) materializeSlide(opened, index)
   }
-  await writeMasters(opened, doc, base, load, source)
+  commit(source)
   if (Object.keys(layoutParts.added).length)
     Object.assign((source.masters ??= {}), layoutParts.added)
   const inDeck = new Set(doc.masters?.map((m) => m.id))
@@ -623,9 +619,11 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     ...removeDeletedLayouts(opened, gone, base),
   }).filter(([id]) => !inDeck.has(id))
   if (removed.length) source.removed = Object.fromEntries(removed)
-  // sections only when they changed: untouched decks keep presentation.xml as it was
+  // moveSlide already orders each section and keeps empty sections that have no page in the editor.
   const shape = (d: ArtboardDocument) =>
-    JSON.stringify(sectionRanges(d).map((r) => [r.section.name, r.pages]))
+    JSON.stringify(
+      sectionRanges(d).map((r) => [r.section.name, r.pages.map((i) => d.pages[i]!.id).sort()]),
+    )
   if (shape(doc) !== shape(base.snapshot)) writeSections(opened, doc)
   // the theme only when it changed: untouched decks keep their theme parts
   if (doc.theme && !same(doc.theme, base.snapshot.theme)) writeTheme(opened, doc.theme)
@@ -638,33 +636,19 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     (doc.customShows?.length || base.snapshot.customShows?.length) &&
     (!same(doc.customShows, base.snapshot.customShows) || slideIds(doc) !== slideIds(base.snapshot))
   )
-    writeCustomShows(opened, doc)
+    writeCustomShows(opened, doc, source.startupShow)
   // the motion policy, only when it changed (motion.md, 9.27)
   const never = (d: ArtboardDocument) =>
     d.motion?.policy === 'never' || d.motion?.policy === 'hover-only'
-  // a setting the deck's presProps part cannot take is named, not lost silently
   const lost = (element: string) => notice.push({ page: 0, kind: 'show-setting', element })
   if (never(doc) !== never(base.snapshot) && !writeShowAnimation(opened, !never(doc)))
-    lost('showAnimation')
+    lost('No animation')
   // Loop until Esc, only when it changed
   if (!!doc.show?.loop !== !!base.snapshot.show?.loop && !writeShowLoop(opened, !!doc.show?.loop))
-    lost('loop')
+    lost('Loop until Esc')
   await dropOldContentFrom(opened.archive.entries, 'pptx')
   return { bytes: await savePptx(opened), notice, source }
 }
 
-/** the page's groups, nested ones too, and the elements in them */
-function grouping(els: CanvasElement[]) {
-  const groups = new Map<string, CanvasElement[]>()
-  const members = new Set<string>()
-  const walk = (list: CanvasElement[], inGroup: boolean) => {
-    for (const e of list) {
-      if (inGroup) members.add(e.id)
-      if (e.type !== 'group') continue
-      groups.set(e.id, e.children)
-      walk(e.children, true)
-    }
-  }
-  walk(els, false)
-  return { groups, members }
-}
+const hasPath = (els: CanvasElement[]): boolean =>
+  els.some((e) => effectsOf(e).some((a) => a.path) || (e.type === 'group' && hasPath(e.children)))

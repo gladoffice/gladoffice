@@ -2169,11 +2169,23 @@
     },
     {
       "id": "bones.fields",
-      "label": "Bone name, X, Y, rotation, length",
+      "label": "Bone name, X, Y, rotation, length, Scale X",
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/BoneSection.svelte",
       "tests": [
-        "apps/svg/src/components/PropertiesPanel/BoneSection.test.ts › shows name, X, Y, rotation and length and edits the setup pose in Design mode"
+        "apps/svg/src/components/PropertiesPanel/BoneSection.test.ts › shows name, X, Y, rotation and length and edits the setup pose in Design mode",
+        "apps/svg/src/components/PropertiesPanel/BoneSection.test.ts › Scale X stretches a bone in Animate mode only, keyed as its other values"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "bones.autoRig",
+      "label": "Rig by layer names",
+      "surface": "panel",
+      "defined": "apps/svg/src/components/BonesPanel/BonesPanel.svelte",
+      "tests": [
+        "apps/svg/src/components/BonesPanel/BonesPanel.test.ts › the Bones panel rigs a drawing by its layers' names"
       ],
       "status": "covered",
       "manual": true
@@ -3159,6 +3171,17 @@
       "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
       "tests": [
         "apps/svg/src/agent/svg-ops.test.ts › bones: adds, changes, reparents and removes bones, attaches parts and edits IK"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.autoRig",
+      "label": "autoRig",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/library/auto-rig.test.ts › a drawing with layers named for the standard bones gets the rig the library asset has",
+        "apps/svg/src/library/auto-rig.test.ts › autoRig names the missing layers, refuses a second rig and warns of a side view facing left"
       ],
       "status": "covered"
     },

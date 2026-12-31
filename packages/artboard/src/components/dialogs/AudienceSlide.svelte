@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import { letterKey } from '@gladoffice/ui/letter-key'
   import { t } from '../../i18n'
   import type { MotionLevel } from '../../animation/reduce'
@@ -81,6 +82,8 @@
   $effect(() => {
     const onResize = () => (size = { w: window.innerWidth, h: window.innerHeight })
     const keys = (e: KeyboardEvent) => {
+      // never on to the editor behind the slides
+      wrapTab(root, e)
       // a key typed into a number input on the slide is the input's
       if (fieldKey(e)) return
       if (letterKey(e) === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -92,8 +95,8 @@
     // a click on the slides in the window puts them full screen (not on a button of its own,
     // nor with the pen or laser, whose clicks draw or point; F still does)
     const click = (e: MouseEvent) => {
+      if (tools && tools.tool !== 'arrow') return
       if (document.fullscreenElement) onFollow?.(e)
-      else if (tools && tools.tool !== 'arrow') return
       else if (!(e.target as Element).closest?.('button')) void audienceFullScreen(window)
     }
     const wheel = (e: WheelEvent) => onWheel?.(e, root)

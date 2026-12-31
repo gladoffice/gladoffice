@@ -349,6 +349,8 @@ export default {
   'export.copyFailed': 'Kopiëren is niet gelukt.',
   'export.saved': 'Opgeslagen als {name}.',
   'export.saveFailed': 'Het bestand kan niet worden opgeslagen.',
+  'export.tooManyFrames':
+    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
   'export.untitledSvg': 'Naamloze SVG',
   'export.animationNeeded': 'Voeg animatie toe om video of GIF te exporteren.',
   'export.preparing': 'Voorbereiden…',
@@ -673,6 +675,10 @@ export default {
   'bones.treeLabel': 'Botboom',
   'bones.empty':
     'Nog geen botten. Kies in de ontwerpmodus het botgereedschap (B) en sleep van een gewricht naar een uiteinde.',
+  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRigHint':
+    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
+  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
   'bones.kind': 'Bot',
   'bones.section': 'Bot',
   'bones.name': 'Botnaam',

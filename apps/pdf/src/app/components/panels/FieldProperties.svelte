@@ -7,6 +7,7 @@
   import { t } from '@/web-svelte/reactive';
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte';
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte';
+  import { markTyped } from '@gladoffice/ui/popover-dismiss';
 
   const document = documentStore;
   const form = formStore;
@@ -75,6 +76,7 @@
           defaultValue={f.name}
           data-testid="field-name"
           data-command="field-props.name"
+          oninput={(e) => markTyped(e.currentTarget)}
           onblur={async (e) => {
             const box = e.currentTarget;
             const typed = box.value;
@@ -93,6 +95,7 @@
           class="text-input"
           defaultValue={f.alternateName}
           data-command="field-props.tooltip"
+          oninput={(e) => markTyped(e.currentTarget)}
           onchange={(e) => update({ alternateName: e.currentTarget.value })}
         />
       {/key}
@@ -105,6 +108,7 @@
             class="text-input"
             defaultValue={f.value}
             data-command="field-props.value"
+            oninput={(e) => markTyped(e.currentTarget)}
             onchange={(e) =>
               void formActions.setValue(selected.pageIndex, f.index, e.currentTarget.value)}
           />
@@ -122,6 +126,7 @@
             aria-label={t('forms.options')}
             data-command="field-props.options"
             defaultValue={f.options?.map((o) => o.label).join('\n')}
+            oninput={(e) => markTyped(e.currentTarget)}
             onchange={(e) => {
               const options = e.currentTarget.value
                 .split('\n')
@@ -161,6 +166,7 @@
             class="number-input"
             defaultValue={f.maxLen ?? 0}
             data-command="field-props.maxLen"
+            oninput={(e) => markTyped(e.currentTarget)}
             onblur={(e) =>
               Number(e.currentTarget.value) !== (f.maxLen ?? 0) &&
               update({ maxLen: Number(e.currentTarget.value) })}

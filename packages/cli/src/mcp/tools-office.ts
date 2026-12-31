@@ -4,7 +4,7 @@ import { READ_UNITS } from '../length-units'
 import { OPS_JSON, READ_THEN_APPLY, type ToolSpec } from './tool-spec'
 
 const DOCS_INLINE =
-  ' Read the range with html enabled. For replaceBlocks, copy each <img data-keep="…"> of the replaced blocks where its picture, note mark or other object belongs, unchanged, including in cells, or omit it to delete it.'
+  ' Before replaceBlocks, docs_read the range with html and copy each <img data-keep="…"> of the replaced blocks where its picture, note mark or other object belongs, unchanged, including in cells, or omit it to delete it.'
 
 /** The table's office tools: info, convert, create, docs, merge, pdf, sheets, slides and render (in table order). */
 export const OFFICE_TOOLS: ToolSpec[] = [
@@ -34,6 +34,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
           'target format, or <category>=<format> (docs=pdf); a file\'s formats: export; all: guide("export")',
       },
       'out',
+      { key: 'recipe', description: 'recipe file, not to; alone: its steps' },
       'force',
       { key: 'embed_fonts', option: 'embed-fonts', description: 'all, or families a,b' },
       {
@@ -72,6 +73,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       { key: 'exact', kind: 'boolean', description: '.glad→html: auto layout fixed' },
       { key: 'pages', description: '.glad/.pptx: range 1-3,5; .ai/.pdf→svg: one page' },
       { key: 'transparent', kind: 'boolean', description: '.glad/.pptx→png' },
+      { key: 'marks', kind: 'boolean', description: '.glad→pdf: bleed, crop, fold marks' },
       {
         key: 'seconds_per_page',
         option: 'seconds-per-page',
@@ -106,6 +108,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         description: 'mp4/webm',
       },
       { key: 'no_sound', option: 'no-sound', kind: 'boolean', description: 'mp4/webm' },
+      { key: 'recording', kind: 'boolean', description: 'mp4/webm: the recorded talk' },
       { key: 'no_captions', option: 'no-captions', kind: 'boolean', description: 'video' },
       { key: 'srt', kind: 'boolean', description: 'mp4: also an .srt' },
       {
@@ -234,8 +237,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Structure and text of a .docx (or .gladdoc) as 0-based blocks (paragraphs, headings, tables, images, charts), each with a 200-character preview; docs_apply ops target these indexes. Flags add comments, tracked changes, styles, sections, fields, notes or header/footer text; full gives whole block text, range narrows.' +
-      DOCS_INLINE,
+      'Structure and text of a .docx (or .gladdoc) as 0-based blocks (paragraphs, headings, tables, images, charts), each with a 200-character preview; docs_apply ops target these indexes. Flags add comments, tracked changes, styles, sections, fields, notes or header/footer text; full gives whole block text, range narrows; html, for replaceBlocks, marks pictures and notes as <img data-keep="…">.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
     options: [
       'password',
@@ -287,7 +289,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Consistency checks on a .docx: fields not evaluated, broken references, stale TOC, missing images, empty charts, empty headings, bold or large body lines standing in for headings; on a .gladdoc first its files (a merge conflict marker, with file and line); one finding per issue.',
+      'Consistency checks on a .docx: fields not evaluated, broken references, stale TOC, missing images, empty charts, and accessibility (alternative text, headings, table header rows, contrast, link texts, language, title), with the op that settles a finding in suggest; on a .gladdoc first its files (a merge conflict marker, with file and line); one finding per issue.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
     options: ['password'],
   },
@@ -311,6 +313,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         required: true,
       },
       { key: 'split', description: 'one file per record' },
+      { key: 'labels', description: 'docx: a record per cell of the first table' },
       'force',
       { key: 'on_missing', option: 'on-missing', choices: ['keep', 'error'] },
       'password',
@@ -321,7 +324,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'inspect',
     readOnly: true,
     description:
-      'Hidden data and personal information in a .docx, .xlsx or .pptx (also macro and template variants), by category with count and items: properties, personal-info, comments, revisions, hidden-text, hidden-sheets, hidden-rows-columns, hidden-slides, notes, custom-xml, picture-metadata, external-links, macros. Run before a file is shared; clean removes what the user picks.',
+      'Hidden data and personal information in a .docx, .xlsx or .pptx (also macro and template variants), by category with count and items: properties, personal-info, comments, revisions, hidden-text, hidden-sheets, hidden-rows-columns, hidden-slides, notes, custom-xml, picture-metadata, external-links, macros. Run before a file is shared; clean removes what the user picks. A PDF: all that clean would drop.',
     positionals: [{ key: 'file', description: 'path of the document' }],
     options: ['password'],
   },
@@ -329,10 +332,14 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'clean',
     command: 'clean',
     description:
-      'Remove categories of hidden data (ids from inspect, "defaults" or "all") from a .docx, .xlsx or .pptx; tracked changes are accepted, hidden sheets, slides and text deleted, other parts kept. In place, or to out.',
+      'Remove categories of hidden data (ids from inspect, "defaults" or "all") from a .docx, .xlsx or .pptx; tracked changes are accepted, hidden sheets, slides and text deleted, other parts kept. A PDF takes only "all": rebuilt from its drawing, forms flattened, invisible text kept. In place, or to out.',
     positionals: [{ key: 'file', description: 'path of the document' }],
     options: [
-      { key: 'remove', description: 'comma-separated ids, defaults or all', required: true },
+      {
+        key: 'remove',
+        description: 'comma-separated ids, defaults or all',
+        required: true,
+      },
       'out',
       'force',
       'password',
@@ -355,7 +362,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       {
         key: 'with',
         description:
-          'also: sizes,notes,links,images,bookmarks,attachments,decorations,security (signatures) or all',
+          'also: sizes,notes,links,images,bookmarks,attachments,decorations,security (signatures),accessibility or all',
       },
       { key: 'find', description: 'text to locate on the pages read' },
     ],
@@ -377,6 +384,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       },
       'fingerprint',
       'author',
+      { key: 'region', description: 'of {date}, e.g. DE' },
       'password',
       'dry-run',
       'out',

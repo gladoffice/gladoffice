@@ -987,10 +987,13 @@ it.each(['txt', 'html'] as const)(
     const view = await open(file)
     const editor = await editorReady('Literal title')
     if (extension === 'html') {
-      const details = 'html-semantic-normalization (doc)'
-      expect(bridge()!.getStatus()).toBe(translate('en', 'appDocsFormatWarning', { details }))
+      const said = (lang: 'en' | 'fr') =>
+        translate(lang, 'appDocsFormatWarning', {
+          details: translate(lang, 'appFormatNoteFormatting'),
+        })
+      expect(bridge()!.getStatus()).toBe(said('en'))
       view.handle.setLang!('fr')
-      expect(bridge()!.getStatus()).toBe(translate('fr', 'appDocsFormatWarning', { details }))
+      expect(bridge()!.getStatus()).toBe(said('fr'))
       view.handle.setLang!('en')
     }
     expect((await view.handle.save()).bytes).toEqual(file.bytes)
@@ -1352,7 +1355,7 @@ it('Docs Save As in another format returns its conversion notes with the capture
   const converted = await view.handle.save({ format: 'docx' })
   expect(converted.name).toBe('Macros.docx')
   expect(converted.notices).toEqual([
-    translate('en', 'appDocsFormatWarning', { details: 'macros-removed (word/vbaProject.bin)' }),
+    translate('en', 'appDocsFormatWarning', { details: translate('en', 'appFormatNoteScripts') }),
   ])
 })
 

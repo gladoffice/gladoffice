@@ -46,8 +46,8 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
   const wraps = pins.map(
     (_, j) => inner.querySelector('.al-pin[data-pin="' + j + '"]') as HTMLElement | null,
   )
-  // below the desktop width pins and scrubs rest at their end, h-scroll at its start (a swipe
-  // row there), read again on every resize; the page's colour follows at every width;
+  // below the desktop width pins and scrubs rest as designed: at their end, those that leave
+  // the design at their start (h-scroll is a swipe row there), read again on every resize; the page's colour follows at every width;
   // below the tablet width parallax is off
   const items = (timeline.scrub || []).map((s: Step) => {
     // sticking is CSS (`position: sticky`, the export's markup)
@@ -113,7 +113,9 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
       if (!it) continue
       const s = it.s
       if (still && !s.color && s.over !== 'page' && s.count?.over !== 'page') {
-        for (const a of it.anims) a.currentTime = s.effect === 'h-scroll' ? 0 : s.duration
+        // an effect that leaves the design as the page scrolls on rests where it began
+        const leaves = /^(h-scroll|scroll-fade|sticky-stack)$/.test(s.effect)
+        for (const a of it.anims) a.currentTime = leaves ? 0 : s.duration
         count(it, 1)
         continue
       }

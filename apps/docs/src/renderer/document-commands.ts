@@ -13,6 +13,8 @@ interface DocumentActions {
   exportHtml(format?: 'single' | 'folder'): Promise<boolean | void>
   /** EPUB through @gladoffice/ebook (docs/spec/viewers.md, Docs and Markdown export to EPUB) */
   exportEpub?(): Promise<boolean | void>
+  /** File › Mail merge… (docs/spec/cli-merge.md, In Docs) */
+  mailMerge?(): void
   /** File › Document properties… (docs/spec/font-embedding.md, 2) */
   documentProperties?(): void
   preferences(): void
@@ -80,6 +82,17 @@ export function createDocumentCommands(actions: DocumentActions): DocsCommandReg
             scope: 'document' as const,
             enabled: actions.hasDocument,
             run: actions.exportEpub,
+          },
+        ]
+      : []),
+    ...(actions.mailMerge
+      ? [
+          {
+            id: 'mail-merge',
+            labelKey: 'appMergeMenu' as const,
+            scope: 'document' as const,
+            enabled: actions.hasDocument,
+            run: actions.mailMerge,
           },
         ]
       : []),
@@ -159,6 +172,7 @@ const FILE_ITEMS = [
   'export-html',
   'export-html-folder',
   'export-epub',
+  'mail-merge',
   'document-properties',
   'preferences',
   // Keyboard Shortcuts is the status bar's button and Ctrl/⌘+/ (editors.md, Keyboard
@@ -172,6 +186,7 @@ const DOCUMENT_ITEMS = new Set([
   'export-html',
   'export-html-folder',
   'export-epub',
+  'mail-merge',
   'document-properties',
 ])
 

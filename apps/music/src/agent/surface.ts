@@ -8,7 +8,7 @@ import {
   applyMusicOps,
   audioTranscribeOp,
   checkScore,
-  loadStretchRhythm,
+  loadLateOps,
   musicOpCatalogBody,
   scoreImportFile,
   scoreText,
@@ -178,24 +178,15 @@ function longCall<S>(run: AgentSurfaceRun<S>): LongCall {
   }
 }
 
-/** Whether a batch holds stretchRhythm, by any casing or its snake_case alias. */
-const stretches = (ops: unknown): boolean =>
-  Array.isArray(ops) &&
-  ops.some(
-    (op) =>
-      String((op as { op?: unknown } | null)?.op ?? '')
-        .replaceAll('_', '')
-        .toLowerCase() === 'stretchrhythm',
-  )
-
 export const MUSIC_SYSTEM_PROMPT = [
   'You edit one music score open in the GladOffice music editor: sections of bars, a melody (notes tracks) and accompaniment generated from chord symbols (auto tracks), with synthesized instruments.',
   'Read with music_read before editing, then edit with music_apply. Before the first op of a group, read its fields with guide {topic}.',
   'Sections are addressed by id (Section id "a" in music_read), never its name; bars and notes are 1-based. Notes count within voice 1 (default) to 8. Each voice of a bar is exactly full: changing a duration consumes or leaves rests. Pitches are MIDI numbers or names such as "F#5"; durations are "1" (whole) "2" "4" "8" "16" "32" "64", with "." for one dot or ".." for two (one dot through 32nds, two through 16ths). Tuplets, grace notes, chords, expression and bar changes use the notes, expression and structure op groups; read guide for their fields.',
   'Use addTuplet/removeTuplet to group notes, insertGrace for a note before the beat, deleteVoice to remove an extra voice, setExpression for marks (dynamics pppp to ffff and accents such as sf or fp, hairpins and text crescendos, slurs, tremolo, ornaments, pizz./arco, 8va, expression words, rehearsal marks) and setBar for meter, key, tempo (also mid-bar tempoAt) and repeats. Op fields and defaults come from guide.',
-  'Tracks are added, copied, moved, deleted and frozen (an auto track into editable notes) with the tracks group; moveNotes moves selected notes by steps, semitones or in time; setLyrics writes a phrase of lyrics into a lyric version (the default unless version or lang is given; lang adds the version of that language when there is none; the words in another language are another version: addLyricVersion, renameLyricVersion, deleteLyricVersion, and selectLyricVersion for the one the score shows); paste, deleteNotes and clearBars are the clipboard; the sound group sets instruments, the mix (level, pan, reverb, mute, solo; per section with setSectionMix), accompaniment patterns per track, section or bar, and the master.',
+  'Use addNotesAt to layer sounding notes by time (48 ticks per quarter). With reshapeNotes any event of a tied note selects the whole chain. Give pitch to edit one pitch of a chord.',
+  'Tracks are added, copied, moved, deleted and frozen (an auto track into editable notes) with the tracks group; moveNotes moves selected notes by steps, semitones or in time; setLyrics writes a phrase of lyrics into a lyric version (the default unless version or lang is given; lang adds the version of that language when there is none; the words in another language are another version: addLyricVersion, renameLyricVersion, deleteLyricVersion, and selectLyricVersion for the one the score shows); paste, deleteNotes and clearBars are the clipboard; the sound group sets instruments, the mix (level, pan, reverb, mute, solo; per section with setSectionMix, over time with setTrackCurve: fades, swells, pan sweeps), accompaniment patterns per track, section or bar, and the master.',
   'music_check lists what is still wrong (overfull bars, notes out of range, unknown chords), and with sound true it measures the rendered score, to judge a mix you cannot hear: use it when the mix, the balance or the loudness matters, not after every edit; music_harmonize suggests chords from the melody with alternatives without changing anything, and the harmonize or setChord ops apply them.',
-  'To replace the score with one attached MusicXML, MXL, MIDI or ABC file, send importScore alone with file "attachment:0" (the first attachment) or "attachment:<id>".',
+  'To replace the score with one attached MusicXML, MXL, MuseScore (.mscz), MIDI or ABC file, send importScore alone with file "attachment:0" (the first attachment) or "attachment:<id>".',
   'To find ready-made music, use music_library_search, and music_library_open to open a copy in a new tab.',
   'Write at most 4 bars per music_apply call, then continue with the next call. The tempo of the whole song is setGlobal bpm; setBar tempo only for a change mid-song the user asked for.',
   'The mix (setTrackMix) applies to the whole song, in every section; for one section only (mute the drums in the intro, a louder pad in the chorus) use setSectionMix.',
@@ -372,7 +363,7 @@ export function createMusicAgentSurface(
         isError: true,
         summary: rejected,
       }
-    if (stretches(ops)) await loadStretchRhythm()
+    await loadLateOps()
     const before = controller.doc
     // an op sent alone (a score import, an attached take) with other ops is refused for that
     // first, naming the first such op, as the command line refuses it (music/hum.md)
@@ -525,8 +516,8 @@ export function createMusicAgentSurface(
           ? {
               ...entry,
               destructive: async (input: Record<string, unknown>) => {
-                // a stretch is assessed by running it: its engine loads first
-                if (stretches(input.ops)) await loadStretchRhythm()
+                // a batch is assessed by running it, so every op must be there
+                await loadLateOps()
                 return deletedBars(controller.doc, input)
               },
             }

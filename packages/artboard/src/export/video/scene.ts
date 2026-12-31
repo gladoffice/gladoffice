@@ -125,6 +125,12 @@ export interface LayerMeta {
    * its targets' moves, opacity and clips are drawn as usual
    */
   glyphs?: { from: number; to: number; step: number }[]
+  /**
+   * page-clock windows [from, to), each from a frame's own time, in which the layer is shown
+   * larger than its picture is sharp: another picture of it at rest, of the part `rect` those
+   * frames show at `scale`, takes its place (capture.ts); its op stays the sampler's
+   */
+  deep?: DeepPicture[]
   /** a hand-drawn boil's frames, each captured once */
   boil?: number[]
   /** the colours its element shows (tint.ts keys), each captured once (custom-motion-extras.md 12.9) */
@@ -138,6 +144,18 @@ export interface LayerMeta {
    * itself in place of its picture (split.ts `vectorOf`, stroke-draw.ts)
    */
   vector?: VectorShape
+}
+
+export interface DeepPicture {
+  from: number
+  to: number
+  /** page px */
+  rect: { x: number; y: number; w: number; h: number }
+  /** output px per page px */
+  scale: number
+  /** the boil's frame and the colour it shows then */
+  boil?: number
+  tint?: string
 }
 
 /**
@@ -255,6 +273,8 @@ export interface DrawOp {
   sample?: number
   /** its picture: its text's glyphs laid out at this page-clock time (LayerMeta.glyphs) */
   glyphs?: number
+  /** its picture: the one of LayerMeta.deep that starts at this page-clock time */
+  deep?: number
   /** a hand-drawn boil's frame (LayerMeta.boil) */
   boil?: number
   /** its element's colour of the moment (LayerMeta.tints) */
@@ -469,7 +489,7 @@ const blendOf = (meta: PageMeta, chain: string[]): BlendMode | undefined =>
     .at(-1)
 
 /** the moment a sampled layer shows at `t`, or undefined outside its windows */
-const sampledAt = (windows: LayerMeta['sampled'], t: number): number | undefined => {
+export const sampledAt = (windows: LayerMeta['sampled'], t: number): number | undefined => {
   const w = windows?.find((w) => t >= w.from && t < w.to)
   return w ? (w.at ?? t) : undefined
 }
@@ -571,6 +591,8 @@ export function pageOps(
     const tint = layerTint(layer, states)
     if (tint) op.tint = tint
     if (layer.glyphs?.some((w) => local >= w.from && local < w.to)) op.glyphs = local
+    const deep = layer.deep?.find((w) => local >= w.from && local < w.to)
+    if (deep) op.deep = deep.from
     const vector = layer.vector && vectorState(layer.vector, states)
     if (vector) op.vector = vector
     const clip = layer.media ? clips.get(layer.media) : undefined

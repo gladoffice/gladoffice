@@ -4,6 +4,7 @@ import type { en } from './en'
 export default {
   fitWidthUpTo100: 'Vừa với chiều rộng (tối đa 100%)',
   regions: 'Chuyển giữa thanh trên cùng và trình chỉnh sửa',
+  statusBar: 'Thanh trạng thái',
   // Record melody (docs/spec/music/hum.md)
   humTitle: 'Thu giai điệu',
   humCountIn: 'Hát sau khi đếm lấy nhịp: {beats}',

@@ -4,6 +4,7 @@
  * space, compared by pixels before import, on the canvas and after save, then after edits.
  */
 import { describe, expect, it } from 'vitest'
+import { stretchedArm } from '../bones/testing'
 import { isConvertibleToPath } from '../engine/to-path'
 import type { AnimTrack, PathNode, Project, SceneNode } from '../model/types'
 import { byNode, SetNodePropsCommand } from '../store/commands'
@@ -276,6 +277,15 @@ describe('source coordinates', () => {
     expect(json).toContain('"minor":2')
     const node = Object.values(deserializeProject(json).project.nodes)[0]
     expect(node?.origin).toEqual({ x: 20, y: 20 })
+  })
+
+  it("a bone's stretch makes the model minor 3, so an older version does not write over it", () => {
+    const json = serializeProject(stretchedArm())
+    expect(json).toContain('"minor":3')
+    expect(deserializeProject(json)).toMatchObject({
+      project: { tracks: stretchedArm().tracks },
+      warnings: [],
+    })
   })
 
   it('a keyed position follows a clipped shape turned into a path', () => {

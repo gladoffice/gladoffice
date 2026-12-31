@@ -5,7 +5,7 @@
  * the permissive allowlist, so a copyleft dependency cannot slip into a release.
  * Walks the installed packages (run after `bun install`) from each workspace's
  * dependencies, optional and peer dependencies, never devDependencies; the Rust
- * engine's equivalent is cargo-deny (apps/sheets/native/xlsx-engine/deny.toml).
+ * graphs' equivalent is cargo-deny (deny.toml).
  * Build and test tools (Vite, Astro and what they pull in) are devDependencies, also in
  * apps that only build a static site, because none of their code ships
  * (docs/spec/architecture.md, Dependency rules).

@@ -82,6 +82,7 @@ export const ru = {
   aiSumSetPageSetup: 'Параметры страницы обновлены',
   aiSumInsertSectionBreak: 'Вставлен разрыв раздела',
   aiSumApplyCommands: 'Применение команд форматирования',
+  aiSumCheckAccessibility: 'Check accessibility',
   aiSumFindText: 'Выполнен поиск по документу',
   // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
   aiSumPictureSearch: 'Выполнен поиск по запросу «{query}» в библиотеке изображений',

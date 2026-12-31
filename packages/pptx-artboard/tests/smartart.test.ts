@@ -147,7 +147,7 @@ describe('SmartArt', () => {
   })
 
   // as SmartArt now: its drawing is the shapes and text (docs/spec/smartart.md, PowerPoint files)
-  it('inserted SmartArt round-trips through PowerPoint as its shapes and text', async () => {
+  it('inserted SmartArt round-trips through PowerPoint as a group of its shapes and text', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'SmartArt' })
     doc.pages = SMARTART_LAYOUTS.map(({ id }) => {
       const g = smartArt(id, 1100, 600, 'Step')
@@ -198,6 +198,25 @@ describe('SmartArt', () => {
     })
     expect(used).toHaveLength(1)
     expect(Buffer.from(used[0]!).equals(Buffer.from(png))).toBe(true)
+  })
+
+  it('a cropped picture of a SmartArt node fills its shape without being stretched', async () => {
+    const modeWith = async (crop: string, stretch = '') => {
+      const zip = unzipSync(pictureNodeDeck('rId1', 'data').bytes)
+      const data = 'ppt/diagrams/data1.xml'
+      zip[data] = strToU8(
+        strFromU8(zip[data]!).replace(
+          '<a:stretch><a:fillRect/>',
+          `${crop}<a:stretch><a:fillRect${stretch}/>`,
+        ),
+      )
+      const { doc } = await importPptx(zipSync(zip))
+      const shape = flat(doc.pages[0]!.elements).find((e) => e.type === 'shape' && e.fillImage)
+      return shape?.type === 'shape' && shape.fillImage?.mode
+    }
+    expect(await modeWith('<a:srcRect t="20000" b="20000"/>')).toBe('fill')
+    expect(await modeWith('<a:srcRect/>', ' l="-20000" r="-20000"')).toBe('fill')
+    expect(await modeWith('<a:srcRect/>')).toBe('stretch')
   })
 
   it('a point picture the data part has no relationship for is not taken from the slide', async () => {

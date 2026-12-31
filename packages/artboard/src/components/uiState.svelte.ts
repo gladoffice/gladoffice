@@ -3,6 +3,8 @@
 import type { Pen } from '../utils/ink'
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import type { ArtboardDocument, TemplateMeta } from '../types'
+import type { TalkRecorder } from '../talk/recorder.svelte'
+import type { ShowStroke } from './show/tools.svelte'
 import { NOTES, RAIL, shownSize, SIDE_PANEL } from './panels/paneSize'
 import { provideCanvasHost } from './canvas/host'
 /** Which editor dialogs / modes are open. Separate from the document store:
@@ -15,6 +17,8 @@ type EditorDialog =
   | 'bulk'
   | 'footer'
   | 'custom-shows'
+  /** Present menu › Record… (docs/spec/editors/design-slide-tools.md, Record a talk) */
+  | 'record-talk'
   | 'zoom-slide'
   | 'zoom-section'
   | 'equation'
@@ -68,6 +72,10 @@ class UiState {
   rehearse = $state(false)
   /** the custom show the running show plays (null: every slide) */
   customShow = $state<string | null>(null)
+  /** what Present drew, for the presenter view it hands the show to (Alt+F5) */
+  showInk: Record<string, ShowStroke[]> = {}
+  /** the talk the show records (design-slide-tools.md, Record a talk) */
+  talk = $state.raw<TalkRecorder | null>(null)
   /** Insert › Screen Recording under way: how to stop it */
   recording = $state.raw<{ stop(): void } | null>(null)
   /** presenter view: notes and the next slide here, the slides in an audience window */
@@ -90,6 +98,8 @@ class UiState {
   gridlines = $state(false)
   /** ruler guides on show (the document keeps where they are) */
   guides = $state(false)
+  /** a folded page's lines, safe boxes and panel names on show (docs/spec/leaflets.md) */
+  foldGuides = $state(true)
   /** moving elements snap to the page, their siblings and shown guides (View › Snapping) */
   snapping = $state(readLocalPref(SNAP_KEY) !== '0')
   /** the Find (Ctrl/⌘+F) or Find and Replace (Ctrl/⌘+H) bar */
@@ -177,11 +187,14 @@ class UiState {
   reset() {
     this.recording?.stop()
     this.recording = null
+    void this.talk?.finish()
+    this.talk = null
     this.dialog = null
     this.templateLibrary = null
     this.presenting = false
     this.rehearse = false
     this.customShow = null
+    this.showInk = {}
     this.presenter = false
     this.sorter = false
     this.outline = false
@@ -191,6 +204,7 @@ class UiState {
     this.ruler = false
     this.gridlines = false
     this.guides = false
+    this.foldGuides = true
     this.find = null
     this.painter = null
     this.drawShape = null

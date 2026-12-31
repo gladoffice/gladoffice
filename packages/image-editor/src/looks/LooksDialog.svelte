@@ -4,6 +4,7 @@
      another; the chosen one previews on the canvas at Amount through the filter dialog's
      session; OK is one undo step, Cancel restores. A bottom sheet with one strip on a phone. -->
 <script lang="ts">
+  import '../late/words'
   import type { Attachment } from 'svelte/attachments'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import { ListboxGrid } from '@gladoffice/ui/svelte/listbox-grid'

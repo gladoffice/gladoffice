@@ -93,8 +93,10 @@ function inlineFormattingSignature(content: PmNode[] | undefined): string[] {
       node.type === 'docInlineImage'
         ? `${node.attrs?.xml ?? ''}${node.attrs?.replace ? ' replaced' : ''}`
         : ''
-    const style = node.type === 'text' ? marks : `${node.type}${picture}${marks}`
-    if (styles[styles.length - 1] !== style) styles.push(style)
+    // Different equations can have the same text. Let normalizedRuns compare their OMML.
+    const math = node.type === 'docInlineMath' ? node.attrs?.omml : ''
+    const style = node.type === 'text' ? marks : `${node.type}${picture}${math}${marks}`
+    if (node.type === 'docInlineMath' || styles[styles.length - 1] !== style) styles.push(style)
   }
   return styles
 }
@@ -118,7 +120,7 @@ function readFormatting(signature: unknown): unknown[][][][] {
 
 /** the paragraph attributes the cell patch writes (cellPPr, setMarkRevisions) */
 const PATCHED =
-  'styleId kind numId ilvl bidi align spaceBefore spaceAfter lineSpacing lineRule lineRawTwips indentLeft indentRight indentFirstLine tabStops bookmarks hiddenBookmarks pageBreakBefore keepNext keepLines widowControl suppressLineNumbers contextualSpacing borders borderLines shadingFill dropCap sdtShell pPrChange pPrRejected paraMarkIns paraMarkDel'
+  'styleId kind numId ilvl bidi align spaceBefore spaceAfter lineSpacing lineRule lineRawTwips indentLeft indentRight indentFirstLine paraUnits tabStops bookmarks hiddenBookmarks pageBreakBefore keepNext keepLines widowControl suppressLineNumbers contextualSpacing borders borderLines shadingFill dropCap sdtShell pPrChange pPrRejected paraMarkIns paraMarkDel'
 /** those of them, and the comment ends, that are no part of a paragraph's format */
 const LOOK =
   'styleId kind numId ilvl pPrChange bookmarks hiddenBookmarks commentStarts commentEnds'.split(' ')
@@ -287,6 +289,10 @@ export const cellTexts = ({ richParas, paras }: TableCell): string[] =>
     ? richParas.map(({ runs }) => runs.map((run) => run.text).join(''))
     : paras
 
+/** what of a paragraph typing in its cell can change, to compare */
+export const markedText = ({ runs, paraMarkIns, paraMarkDel }: TableParagraph): string =>
+  JSON.stringify([runs, paraMarkIns, paraMarkDel])
+
 /** `paragraphs` without the pictures of the runs `gone`, counted over all of them; the runs stay */
 export function withoutPictures(
   paragraphs: readonly TableParagraph[] = [],
@@ -305,9 +311,13 @@ export function isTypedIn(table: TableModel, opened: TableModel): boolean {
   return (
     now!.length === was!.length &&
     same(table.rowRevisions, opened.rowRevisions) &&
-    now!.every(({ richParas, gonePictures }, i) => {
+    now!.every(({ richParas, gonePictures, typedRuns }, i) => {
       const own = was![i]!.richParas
-      return !richParas || same(richParas, gonePictures ? withoutPictures(own, gonePictures) : own)
+      return (
+        !richParas ||
+        typedRuns ||
+        same(richParas, gonePictures ? withoutPictures(own, gonePictures) : own)
+      )
     })
   )
 }
@@ -336,19 +346,20 @@ export function pmTableToModel(table: PmNode): TableModel {
   const rowCantSplit: Array<boolean | null> = []
   const rawTrPrs: Array<string | null> = []
   const rowRevisions: TableModel['rowRevisions'] = []
-  // both halves of a split paragraph hold its comment ends and bookmarks: the first writes them,
-  // but an empty one made before the text leaves the text what both hold
+  // oneMarkerPerComment keeps the last end. The first half with text keeps the starts.
   const written = new Set<string>()
   const fresh = (paragraph: PmNode, text?: PmNode) =>
     Object.fromEntries(
-      (['commentStarts', 'commentEnds', 'bookmarks', 'hiddenBookmarks'] as const).flatMap((end) => {
+      (['commentStarts', 'commentEnds'] as const).flatMap((end) => {
         const ids = nodeBookmarks(paragraph, end)?.filter(
-          (id) => !written.has(end + id) && !(text && nodeBookmarks(text, end)?.includes(id)),
+          (id) =>
+            end === 'commentEnds' ||
+            (!written.has(end + id) && !(text && nodeBookmarks(text, end)?.includes(id))),
         )
         ids?.forEach((id) => written.add(end + id))
         return ids?.length ? [[end, ids]] : []
       }),
-    ) as Pick<TableParagraph, 'commentStarts' | 'commentEnds' | 'bookmarks' | 'hiddenBookmarks'>
+    ) as Pick<TableParagraph, 'commentStarts' | 'commentEnds'>
   for (const rowNode of table.content ?? []) {
     rowHeightsTwips.push((rowNode.attrs?.heightTwips as number | null) ?? null)
     rowHeightRules.push(
@@ -430,8 +441,8 @@ export function pmTableToModel(table: PmNode): TableModel {
           nestedModels.push({ ...(n.attrs.model as TableModel), place: n.attrs.place as string })
           nestedAnchors.push(paraCount)
         } else if (n.type === 'docCellBoxes' && Array.isArray(n.attrs?.boxes)) {
-          heldBoxes.push((n.attrs.cellSource as number | null | undefined) ?? -1)
           for (const box of n.attrs.boxes as TextboxDisplay[]) {
+            heldBoxes.push((n.attrs.cellSource as number | null | undefined) ?? -1)
             cellBoxes.push(box)
             cellBoxAnchors.push(paraCount)
           }
@@ -463,6 +474,8 @@ export function pmTableToModel(table: PmNode): TableModel {
             ...(paragraph.attrs?.pPrRejected ? { pPrRejected: true as const } : {}),
             paraMarkIns: markRevision(paragraph, 'ins') ?? undefined,
             paraMarkDel: markRevision(paragraph, 'del') ?? undefined,
+            bookmarks: nodeBookmarks(paragraph, 'bookmarks'),
+            hiddenBookmarks: nodeBookmarks(paragraph, 'hiddenBookmarks'),
             ...fresh(paragraph, paragraph.attrs?.cellBefore ? cellParas[i + 1] : undefined),
             runs: inlineToRuns(paragraph.content ?? []),
           })),

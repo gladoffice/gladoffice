@@ -3,6 +3,7 @@
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { linkRemotePictures, type PastedHtml } from '@gladoffice/ui/pasted-html'
 import { numberListItems } from '@gladoffice/docs-core/editor/list-starts'
+import { withWordLists } from '@gladoffice/docs-core/editor/paste-word'
 import {
   isForeignPasteHtml,
   pushDownWebInlineStyles,
@@ -15,7 +16,7 @@ export function cleanPastedHtml(
   pictures: PastedHtml = linkRemotePictures(html),
 ): string {
   const cleaned = unwrapSingleCellTable(
-    pictures.html
+    withWordLists(pictures.html)
       // within one comment: Word's `<![if !vml]>` before a shown picture is a whole comment
       // of its own once a parser has written the HTML again
       .replace(/<!--\[if(?:(?!-->)[\s\S])*?<!\[endif\]-->/g, '')

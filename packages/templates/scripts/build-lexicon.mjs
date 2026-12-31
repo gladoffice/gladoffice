@@ -24,6 +24,8 @@ import { s2twp, toTraditional } from '../../../tools/zh-tw.mjs'
 import {
   readAliases,
   readLookNames,
+  readMotionNames,
+  readMotions,
   readLooks,
   readStyleNames,
   readStyles,
@@ -90,6 +92,7 @@ export function buildLexicon() {
   for (const [kind, rows, names] of [
     ['styles', readStyles(), readStyleNames()],
     ['looks', readLooks(), readLookNames()],
+    ['motions', readMotions(), readMotionNames()],
     ['occasions', readOccasions(), readOccasionNames()],
     ['uses', readUses(), readUseNames()],
   ]) {

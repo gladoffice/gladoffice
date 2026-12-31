@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
+import { strToU8, zipSync } from 'fflate'
 import { NodeSelection } from '@tiptap/pm/state'
 import { closeHistory } from '@tiptap/pm/history'
 import type { AgentContext, Reply, ToolExecution } from '@gladoffice/platform'
@@ -407,6 +408,28 @@ describe('Docs shared agent surface', () => {
     await f.end()
     // the output tab is not part of the run's undo
     expect(await f.undo()).toBe('gone')
+  })
+
+  it('merge_records opens the merged copies as a new unsaved docx tab', async () => {
+    const openNew = vi.fn()
+    const template = zipSync({
+      'word/document.xml': strToU8(
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Dear {{Name}}</w:t></w:r></w:p><w:sectPr/></w:body></w:document>',
+      ),
+    })
+    const f = fixture({ openNew, mergeTemplate: async () => ({ template, stem: 'Letter' }) })
+    await f.begin()
+    const result = value(await f.call('merge_records', { records: [{ Name: 'Ada' }] }))
+    expect(result.isError).toBeUndefined()
+    expect(result.mutated).toBe(false)
+    const [file, options] = openNew.mock.calls[0]
+    expect(options).toEqual({ background: true })
+    expect(file.name).toBe('Letter-merged.docx')
+    expect(file.id).toBeTruthy()
+    const failed = value(await f.call('merge_records', { records: [] }))
+    expect(failed.isError).toBe(true)
+    expect(openNew).toHaveBeenCalledTimes(1)
+    await f.end()
   })
 
   it('create_document takes the Default paper setting', async () => {

@@ -21,6 +21,10 @@ export interface CheckIssue {
   blockIndex?: number
   /** docs: the block's stable id (docs read's `id`), a target that survives index shifts */
   blockId?: string
+  /** docs: the finding also stands in the Docs editor's Check Accessibility */
+  accessibility?: true
+  /** docs: which of a text block's pictures (setAltText's pictureIndex) */
+  pictureIndex?: number
   part?: string
   /** an op for `apply` that fixes the finding */
   suggest?: Record<string, unknown>
@@ -36,6 +40,8 @@ export interface CheckIssue {
   ids?: string[]
   box?: number[]
   fix?: string
+  /** design critic: ops for `design apply` that remove the finding and bring no new one */
+  ops?: Record<string, unknown>[]
 }
 
 export type IssueDraft = Omit<CheckIssue, 'id'>

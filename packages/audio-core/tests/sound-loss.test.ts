@@ -4,10 +4,16 @@
 import { describe, expect, it } from 'vitest'
 import { chapterFrames, chapterLabels, id3Frame } from '../src/chapters'
 import { encodeFlacFile } from '../src/flac'
-import { AudioDoc } from '../src/model'
+import { readFlac } from '../src/flac-decode'
+import { mix } from '../src/mix'
+import { AudioDoc, type Clip } from '../src/model'
 import { applyAudioOps } from '../src/ops'
 import { muxM4a } from '../src/encoders/mp4-mux'
+import { decodeProject, projectBytes, readProject, renderSourceBytes } from '../src/project'
+import { remap, resample } from '../src/resample'
 import { planSave, soundEncoding, writeSoundInfo } from '../src/sound-write'
+import { keepVersion, pastedSource } from '../src/source-media'
+import { speakersOf } from '../src/speakers'
 import { commentItem, withTags } from '../src/tags'
 import { readSoundTags, soundInfo, tagLoss } from '../src/tags-file'
 import { readWav, writeWav } from '../src/wav'
@@ -350,6 +356,84 @@ describe('the channel layout', () => {
     // the comment is carried once, not written twice
     const twice = writeSoundInfo(encoded, {}, { toSource: true, source: flac.bytes }).bytes
     expect(text(twice).split('CHANNEL_MASK=')).toHaveLength(2)
+  })
+
+  it('surround is mixed down by the speakers its file names, joined, played and saved', async () => {
+    const g = Math.SQRT1_2
+    // each channel its own power of two, so a side of the mix says which went into it
+    const frame = Array.from({ length: 4 }, (_, c) => Float32Array.of(2 ** -(c + 1)))
+    const file = (mask: number) => {
+      const plain = writeWav(frame, 48000)
+      const fmt = cat([0xfe, 0xff], plain.subarray(22, 36), [22, 0, 16, 0], le(mask), enc(PCM))
+      return grown(cat(plain.subarray(0, 12), chunk('fmt ', fmt), plain.subarray(36)))
+    }
+    const stereo = (sound: Float32Array[]) => remap(sound, 2).map((c) => c[0]!.toFixed(4))
+    const sides = (left: number, right: number) => [left.toFixed(4), right.toFixed(4)]
+    const threeOne = sides(0.5 + g / 8, 0.25 + g / 8)
+    const quad = sides(0.5 + g / 8, 0.25 + g / 16)
+    const source = file(0x0f)
+    const { channels } = readWav(source)
+    expect(stereo(channels)).toEqual(threeOne)
+    expect(stereo(readWav(file(0x33)).channels)).toEqual(quad)
+    // no mask, one of another count, or a speaker above the listener: four corners
+    expect(stereo(frame)).toEqual(quad)
+    expect(stereo(readWav(file(0x3f)).channels)).toEqual(quad)
+    expect(stereo(readWav(file(0x1007)).channels)).toEqual(quad)
+    // the FLAC made from it has it in a comment
+    const flac = writeSoundInfo(
+      encodeFlacFile(channels, 48000, 16),
+      { title: 'T' },
+      { toSource: false, source },
+    ).bytes
+    expect(stereo(readFlac(flac).channels)).toEqual(threeOne)
+    // a document's own mix, also when an effect has replaced its samples
+    const doc = AudioDoc.fromChannels(channels, 48000, 'a')
+    expect(stereo(mix(doc))).toEqual(threeOne)
+    await applyAudioOps(doc, [{ op: 'gain', db: 0 }, { op: 'reverse' }])
+    expect(stereo(mix(doc))).toEqual(threeOne)
+  })
+
+  it('a sound resampled, or pasted beside a newer version of itself, keeps its speakers', () => {
+    const old = readWav(masked(4, 0x0f)).channels
+    expect(speakersOf(resample(old, 48000, 44100))).toBe(0x0f)
+    const next = readWav(masked(4, 0x0f)).channels
+    keepVersion(old, next)
+    const pasted = pastedSource(old, [next])
+    expect(pasted).not.toBe(old)
+    expect(speakersOf(pasted)).toBe(0x0f)
+  })
+
+  it('a project keeps the speakers of its sounds, and tracks that disagree have none', async () => {
+    const threeOne = readWav(masked(4, 0x0f)).channels
+    const doc = AudioDoc.fromChannels(threeOne, 48000, 'a')
+    await applyAudioOps(doc, [{ op: 'reverse' }])
+    const saved = await projectBytes(doc, { bits: 16 })
+    const back = (await decodeProject(await readProject(saved))).doc
+    expect(back.speakers).toBe(0x0f)
+    // a sample over 1 is kept in a float WAV
+    const loud = readWav(masked(4, 0x0f)).channels
+    loud[0]![0] = 1.5
+    expect(speakersOf(readWav(await renderSourceBytes(loud, 48000)).channels)).toBe(0x0f)
+    // rendered with no file behind it
+    const render = writeSoundInfo(writeWav(mix(back), 48000), {}, { toSource: false, from: back })
+    expect(speakersOf(readWav(render.bytes).channels)).toBe(0x0f)
+    // FFmpeg reads the comment in any base
+    const flac = withTags(encodeFlacFile(channels(4), 48000, 16), undefined, {
+      items: [commentItem('WAVEFORMATEXTENSIBLE_CHANNEL_MASK', '15')],
+    })
+    expect(speakersOf(readFlac(flac).channels)).toBe(0x0f)
+
+    const clip = (source: Clip['source']): Clip => ({ source, offset: 0, length: 4, at: 0 })
+    const speakers = (...sources: Clip['source'][]) =>
+      new AudioDoc(
+        48000,
+        4,
+        sources.map((s, i) => AudioDoc.newTrack('t', [clip(s)], `t${i + 1}`)),
+      ).speakers
+    const stereo = remap(channels(2), 4)
+    expect(speakers(threeOne, stereo)).toBe(0x0f)
+    expect(speakers(threeOne, channels(4))).toBeUndefined()
+    expect(speakers(threeOne, readWav(masked(4, 0x33)).channels)).toBeUndefined()
   })
 
   it('a FLAC of six channels is 5.1 by its format, and so is the WAV from it', () => {

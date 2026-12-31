@@ -9,6 +9,9 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { host } from '../host.svelte'
   import InkLayer from '../show/InkLayer.svelte'
+  import TalkMark from '../show/TalkMark.svelte'
+  import { clock } from '../show/clock'
+  import { ui } from '../uiState.svelte'
   import ShowToolButtons from '../show/ShowToolButtons.svelte'
   import ShowSlide from '../show/ShowSlide.svelte'
   import type { PresenterSession } from '../show/presenter-session.svelte'
@@ -33,9 +36,13 @@
   const fit = (width: number, height: number, w: number, h: number) =>
     Math.max(0.01, Math.min(w / width, h / height))
   const scale = $derived(fit(show.doc.width, session.height, box.w, box.h))
-  const clock = (ms: number) => {
-    const s = Math.floor(ms / 1000)
-    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+  /** the notes of a slide's segments (docs/spec/editors/design-animation.md, Animated presentations) */
+  const segments = $derived.by(() => {
+    const all = session.page.timeline?.segments ?? []
+    return all.some((s) => s.notes) ? all : []
+  })
+  const inView = (i: number) => (node: HTMLElement) => {
+    if (i === session.segment) node.scrollIntoView?.({ block: 'nearest' })
   }
 
   $effect(() => {
@@ -85,6 +92,7 @@
       <button type="button" onclick={session.restartTimer} class="timer-btn"
         >{t('Restart timer')}</button
       >
+      {#if ui.talk}<TalkMark talk={ui.talk} />{/if}
       <span class="clock" aria-label={t('Time')} data-clock
         >{new Date(session.now).toLocaleTimeString(locale.current, {
           hour: '2-digit',
@@ -189,20 +197,34 @@
           >
         </div>
         <div class="artboard-scroll notes" style:font-size="{notesSize}px">
-          {session.page.notes || t('No notes for this slide')}
+          {#if session.page.notes || !segments.length}
+            <div>{session.page.notes || t('No notes for this slide')}</div>
+          {/if}
+          {#each segments as s, i (i)}
+            <div
+              class="segment"
+              class:playing={i === session.segment}
+              data-segment-notes
+              {@attach inView(i)}
+            >
+              <!-- inline: spaces between these would show -->
+              <span class="segment-start">{clock(s.start)}</span>{s.notes}
+            </div>
+          {/each}
         </div>
         <div class="nav">
           <button
             type="button"
             aria-label={t('Previous page')}
-            disabled={session.prevIndex === show.index}
-            onclick={() => session.go(session.prevIndex, 'back')}
+            disabled={session.prevIndex === show.index && !session.page.timeline}
+            onclick={session.back}
             class="nav-btn"><Icon icon={ChevronLeft} size={18} /></button
           >
           <button
             type="button"
             aria-label={t('Next page')}
             disabled={session.nextIndex === show.index &&
+              !session.page.timeline &&
               (show.nav === 'back' || show.clicks >= session.timeline.clicks.length)}
             onclick={session.forward}
             class="nav-btn"><Icon icon={ChevronRight} size={18} /></button
@@ -434,6 +456,24 @@
     padding: 1rem;
     line-height: 1.625;
     white-space: pre-wrap;
+  }
+
+  .segment {
+    margin-top: 0.5rem;
+    border-inline-start: 3px solid transparent;
+    padding-inline-start: 0.5rem;
+    color: var(--color-ink-400);
+  }
+
+  .segment.playing {
+    border-color: var(--color-brand-400);
+    color: var(--color-ink-50);
+  }
+
+  .segment-start {
+    margin-inline-end: 0.5rem;
+    font-size: 0.75em;
+    font-variant-numeric: tabular-nums;
   }
 
   .nav {

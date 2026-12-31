@@ -1,4 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type { CSSProperties } from 'react'
+import { relativeLuminance } from '@gladoffice/platform/contrast'
 
 /// Rendered size of a chart SVG (CSS px) and the sheet zoom it renders at.
 export interface ChartTextBox {
@@ -105,20 +108,16 @@ export function chartAreaInk(
 ): string | undefined {
   if (explicit) return explicit
   if (!fill) return undefined
-  const luminance = relativeLuminance(fill)
+  const luminance = luminanceOf(fill)
   return luminance !== undefined && luminance < 0.35 ? '#F2F2F2' : undefined
 }
 
-function relativeLuminance(color: string): number | undefined {
+function luminanceOf(color: string): number | undefined {
   const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color.trim())?.[1]
   if (!hex) return undefined
   const digits =
     hex.length === 3 ? [...hex].map((d) => d + d) : [hex.slice(0, 2), hex.slice(2, 4), hex.slice(4)]
-  const [r, g, b] = digits.map((d) => {
-    const channel = Number.parseInt(d, 16) / 255
-    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
-  }) as [number, number, number]
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  return relativeLuminance(digits.map((d) => Number.parseInt(d, 16)) as [number, number, number])
 }
 
 function round(value: number): number {

@@ -4,6 +4,7 @@
  * looks): each vocabulary's English and Chinese names (`styles/styles.json`,
  * `looks/looks.json`) and, per language, its `i18n/<lang>.json` (`{ "<id>": ["label",
  * "search term", …] }`; English and Chinese files add search terms to the names). Traditional Chinese is generated from Chinese, as everywhere else.
+ * The kinds of motion (`motions/motions.json`; Motions there) are read the same way.
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -13,6 +14,7 @@ import { s2twp, toTraditional } from '../../../tools/zh-tw.mjs'
 const here = dirname(fileURLToPath(import.meta.url))
 const stylesDir = join(here, '..', 'styles')
 const looksDir = join(here, '..', 'looks')
+const motionsDir = join(here, '..', 'motions')
 const readRows = (file) => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : [])
 
 /** The style vocabulary (stylepick's catalogue): `{ id, group, en, zh }` rows. */
@@ -35,6 +37,11 @@ export function readAliases() {
 /** The look vocabulary (the templates' own): `{ id, group, en, zh }` rows. */
 export function readLooks() {
   return readRows(join(looksDir, 'looks.json'))
+}
+
+/** The vocabulary of kinds of motion (the templates' own): `{ id, en, zh, definition }` rows. */
+export function readMotions() {
+  return readRows(join(motionsDir, 'motions.json'))
 }
 
 /**
@@ -66,6 +73,11 @@ export function readLookNames() {
   return namesOf(readLooks(), looksDir)
 }
 
+/** language → motion id → [label, …search terms], as readStyleNames */
+export function readMotionNames() {
+  return namesOf(readMotions(), motionsDir)
+}
+
 /** language → id → [label, …search terms] of a `{ id, en, zh }` vocabulary with names in `<root>/i18n` */
 export function namesOf(styles, root) {
   /** @type {Record<string, Record<string, string[]>>} */
@@ -90,16 +102,23 @@ export function namesOf(styles, root) {
 }
 
 /**
- * The gallery's look labels, one small file per language (`search/looks.<lang>.json`,
- * `{ "<id>": "label" }`), next to the search data. Returns the languages written.
+ * The gallery's look and motion labels, one small file per language
+ * (`search/looks.<lang>.json`, `{ "<id>": "label" }`), next to the search data. Returns the
+ * languages written.
  */
-export function writeLookLabels(root, names = readLookNames()) {
-  for (const [lang, table] of Object.entries(names))
+export function writeLookLabels(root) {
+  const looks = readLookNames()
+  const motions = readMotionNames()
+  for (const [lang, table] of Object.entries(looks))
     writeFileSync(
       join(root, 'src', 'search', `looks.${lang}.json`),
-      JSON.stringify(Object.fromEntries(Object.entries(table).map(([id, [label]]) => [id, label]))),
+      JSON.stringify(
+        Object.fromEntries(
+          Object.entries({ ...table, ...motions[lang] }).map(([id, [label]]) => [id, label]),
+        ),
+      ),
     )
-  return Object.keys(names).sort()
+  return Object.keys(looks).sort()
 }
 
 /**

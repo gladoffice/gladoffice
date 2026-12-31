@@ -68,7 +68,7 @@ function elementDefaults(type: unknown): Defaults {
 /** a default's own copy: a filled-in object is never shared between elements */
 const copy = (v: unknown): unknown => (isObject(v) ? structuredClone(v) : v)
 
-function sameJson(a: unknown, b: unknown): boolean {
+export function sameJson(a: unknown, b: unknown): boolean {
   if (a === b) return true
   if (!isObject(a) || !isObject(b) || Array.isArray(a) !== Array.isArray(b)) return false
   const keys = Object.keys(a)

@@ -1,17 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { PLUGIN_CITATION_FIELD_RE, type Block, type FieldDisplay } from '@gladoffice/docx-engine'
+import { strFromU8, unzipSync } from 'fflate'
+import {
+  PLUGIN_CITATION_FIELD_RE,
+  readPageColor,
+  type Block,
+  type FieldDisplay,
+} from '@gladoffice/docx-engine'
+import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { headingLevelOf } from '@gladoffice/docs-core/editor/headings'
+import { documentLanguage } from '@gladoffice/templates/detect-lang'
 import { excerpt, PLACEHOLDER, type IssueDraft } from '../check'
 import {
   changesLeft,
+  documentBlockIds,
   headerFooterState,
   listComments,
   listRevisions,
   type OpenDocument,
 } from './docx'
 import { blockFieldSpans, fieldSpanName, listFields } from './docx-access'
-import { checkFakeHeadings } from './docx-fake-heading'
 
 export const DOCS_CHECKS = [
   'field_not_evaluated',
@@ -20,9 +28,15 @@ export const DOCS_CHECKS = [
   'content_inside_field',
   'missing_image',
   'chart_empty',
+  'missing_alt_text',
   'empty_heading',
   'heading_skip',
   'fake_heading',
+  'table_header',
+  'low_contrast',
+  'link_text',
+  'no_language',
+  'no_title',
   'unresolved_placeholder',
   'pending_revisions',
   'unresolved_comments',
@@ -44,7 +58,7 @@ interface PmBlock {
   chart?: { series: { values: (number | null)[] }[] }
 }
 
-export function checkDocument(doc: OpenDocument): IssueDraft[] {
+export function checkDocument(doc: OpenDocument, info: DocInfo = {}): IssueDraft[] {
   const blocks = pmBlocks(doc)
   const issues: IssueDraft[] = []
   const blocksByDocx = new Map<number, number>()
@@ -56,8 +70,14 @@ export function checkDocument(doc: OpenDocument): IssueDraft[] {
   checkRefs(parsed, at, issues)
   checkToc(blocks, issues)
   checkInsideFields(doc, issues)
+  let present: ReadonlySet<string> | undefined
   for (const b of blocks) {
     if (b.brokenImage) {
+      present ??= presentTargets(doc.parsed.internal.originalBytes)
+      const xml = parsed.find((block) => block.docxIndex === b.docxIndex)?.originalXml
+      // an EMF needs a browser to draw it here; Word shows it
+      const ids = [...(xml ?? '').matchAll(/\br:(?:embed|link)="([^"]+)"/g)]
+      if (ids.length && ids.every(([, id]) => present!.has(id!))) continue
       issues.push(
         issue(
           'missing_image',
@@ -70,27 +90,8 @@ export function checkDocument(doc: OpenDocument): IssueDraft[] {
     if (b.chart && b.chart.series.every((s) => s.values.every((v) => v === null))) {
       issues.push(issue('chart_empty', 'warning', b, 'chart has no data in any series'))
     }
-    if (b.level && !b.text.trim()) {
-      issues.push(issue('empty_heading', 'warning', b, `heading level ${b.level} has no text`))
-    }
   }
-  let lastLevel = 0
-  for (const b of blocks) {
-    if (!b.level || !b.text.trim()) continue
-    if (lastLevel && b.level > lastLevel + 1) {
-      issues.push(
-        issue(
-          'heading_skip',
-          'info',
-          b,
-          `heading level jumps from ${lastLevel} to ${b.level}`,
-          b.text,
-        ),
-      )
-    }
-    lastLevel = b.level
-  }
-  checkFakeHeadings(doc, issues)
+  issues.push(...accessibility(doc, info))
   checkPlaceholders(doc, blocks, issues)
   const revisions = listRevisions(doc)
   if (revisions.length) {
@@ -126,6 +127,33 @@ export function checkDocument(doc: OpenDocument): IssueDraft[] {
   }
   checkCitations(doc, issues)
   return issues
+}
+
+/** the Docs panel's own findings (docs/spec/document-accessibility.md, Part A) */
+function accessibility(doc: OpenDocument, { title, language }: DocInfo): IssueDraft[] {
+  const ids = documentBlockIds(doc)
+  return doc.mods.accessibility
+    .checkEditor(doc.editor, {
+      title,
+      languages: language,
+      pageColor: readPageColor(doc.parsed),
+      textLanguage: documentLanguage(doc.editor.state.doc.textContent, '').lang,
+    })
+    .map(({ rule, message, text, block, picture, fix }) => {
+      const id = block === undefined ? undefined : ids[block]
+      return {
+        code: rule,
+        level: rule === 'empty_heading' ? 'warning' : 'info',
+        accessibility: true,
+        path: block === undefined ? 'document' : `block[${block}]`,
+        ...(block === undefined ? {} : { blockIndex: block }),
+        ...(picture === undefined ? {} : { pictureIndex: picture }),
+        ...(id ? { blockId: id } : {}),
+        message,
+        ...(text ? { context: excerpt(text, 80) } : {}),
+        ...(fix ? { suggest: { ...fix, ...(id ? { target: { id } } : {}) } } : {}),
+      }
+    })
 }
 
 const PLUGINS: Array<[RegExp, string]> = [
@@ -323,11 +351,34 @@ function fieldKeyword(xml: string | null | undefined): string {
   return /^\s*\\?\s*([A-Za-z]+)/.exec(instr)?.[1]?.toUpperCase() ?? ''
 }
 
+/** The relationships of the body whose part is in the file, or that lead out of it. */
+function presentTargets(docx: Uint8Array): ReadonlySet<string> {
+  const rels = 'word/_rels/document.xml.rels'
+  const names = new Set<string>()
+  const files = unzipSync(docx, {
+    filter: ({ name }) => {
+      names.add(name)
+      return name === rels
+    },
+  })
+  const present = new Set<string>()
+  for (const [tag] of strFromU8(files[rels] ?? new Uint8Array()).matchAll(
+    /<Relationship\s[^>]*>/g,
+  )) {
+    const [id, target] = ['Id', 'Target'].map((n) => new RegExp(`\\s${n}="([^"]*)"`).exec(tag)?.[1])
+    const path = target?.startsWith('/') ? target.slice(1) : `word/${target}`
+    if (id && (names.has(path) || tag.includes('TargetMode="External"'))) present.add(id)
+  }
+  return present
+}
+
 function checkRefs(parsed: Block[], at: (docxIndex: number) => number, issues: IssueDraft[]): void {
   const bookmarks = new Set<string>()
   for (const b of parsed) {
     for (const name of b.bookmarks ?? []) bookmarks.add(name)
     for (const name of b.hiddenBookmarks ?? []) bookmarks.add(name)
+    for (const { rangeMark } of b.runs ?? [])
+      if (rangeMark?.bookmark && !rangeMark.end) bookmarks.add(rangeMark.name)
     // a passthrough block (a SEQ caption) keeps its bookmarks in its original XML only
     for (const m of b.originalXml?.matchAll(/<w:bookmarkStart\b[^>]*\bw:name="([^"]+)"/g) ?? [])
       bookmarks.add(unescapeAttr(m[1]!))
@@ -340,12 +391,12 @@ function checkRefs(parsed: Block[], at: (docxIndex: number) => number, issues: I
     for (const instr of fieldInstructions(xml)) {
       const ref = /^(REF|PAGEREF|NOTEREF)\s+"?([^\s"\\]+)/i.exec(instr)
       if (ref) targets.push({ kind: ref[1]!.toUpperCase(), name: ref[2]! })
-      const link = /^HYPERLINK\b[\s\S]*?\\l\s+"?([^\s"\\]+)/i.exec(instr)
+      // after an address, the place is in that file
+      const link = /^HYPERLINK\s+(?:\\[^l]\s+)*\\l\s+"?([^\s"\\]+)/i.exec(instr)
       if (link) targets.push({ kind: 'HYPERLINK', name: link[1]! })
     }
-    for (const m of xml.matchAll(/<w:hyperlink\b[^>]*\bw:anchor="([^"]+)"/g)) {
-      targets.push({ kind: 'hyperlink', name: m[1]! })
-    }
+    for (const m of xml.matchAll(/<w:hyperlink\b[^>]*\bw:anchor="([^"]+)"[^>]*/g))
+      if (!/\sr:id="[^"]/.test(m[0])) targets.push({ kind: 'hyperlink', name: m[1]! })
     for (const t of targets) {
       if (bookmarks.has(t.name) || seen.has(t.name)) continue
       seen.add(t.name)

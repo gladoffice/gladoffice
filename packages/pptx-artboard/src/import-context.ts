@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // PPTX import: the report, the source and options, and the per-slide context (import.ts).
-import type { CanvasElement, LineCap, LineElement, MasterPage } from '@gladoffice/artboard/model'
+import type {
+  CanvasElement,
+  EffectSound,
+  LineCap,
+  LineElement,
+  MasterPage,
+} from '@gladoffice/artboard/model'
 import {
   elementSpid,
   type LinkTarget,
@@ -13,6 +19,7 @@ import type { CompatReason } from './compat'
 import type { TableStyleContext } from './table-styles'
 import type { CommentRef } from './comments'
 import type { EmbeddedFont } from './embedded-fonts'
+import type { FileEffects } from './file-effects'
 import type { ImportPicture } from './import-pictures'
 import { frameMarkers } from './frame'
 
@@ -40,10 +47,12 @@ export interface ImportReport {
  * the master or layout).
  */
 export interface PptxSource {
+  startupShow?: number
   pages: Record<
     string,
     {
       slide: string
+      loopingSound?: EffectSound
       elements: Record<string, number[] | 'decoration'>
       /** each child of a top-level group: the shape ids of what it is in that group */
       children?: Record<string, number[]>
@@ -54,12 +63,22 @@ export interface PptxSource {
       comments?: Record<string, CommentRef>
     }
   >
+  cachedCharts?: Set<string>
   /** master pages by id: the master or layout part, and the shape ids there of each element and
    * of the children of its groups */
   masters?: Record<
     string,
-    { part: string; elements: Record<string, number[]>; children?: Record<string, number[]> }
+    {
+      part: string
+      elements: Record<string, number[]>
+      children?: Record<string, number[]>
+      /** shapes a save took out, by element id, as they were and the shape each was right above:
+       * an undo puts them back */
+      gone?: Record<string, { el: CanvasElement; xml: string; above?: number }>
+    }
   >
+  /** the effects a save writes as the file had them */
+  effects?: FileEffects
   /** the layouts saves took out of the file, by page id, as they were: an undo puts them back */
   removed?: Record<string, RemovedLayout>
 }
@@ -85,6 +104,8 @@ export interface ImportOptions {
   decodeFonts?: (files: EmbeddedFont[]) => Promise<EmbeddedFont[]>
   /** hears each slide imported, `n` of `count`; the page is given back after each one */
   progress?: (n: number, count: number) => void
+  /** hears each slide parsed, before the first is imported */
+  parsed?: () => void
 }
 
 export const MIME: Record<string, string> = {
@@ -131,6 +152,8 @@ export interface SlideContext {
   pictures: ImportPicture[]
   /** imported elements by their pptx shape id, for animations */
   bySpid: Map<number, CanvasElement>
+  /** the source's `effects`, for a slide's own */
+  effects?: FileEffects
   /** the children of a slide's groups by element id: their shape id in the group */
   childSpids?: Map<string, number>
   /** element links by engine element id, including group children */

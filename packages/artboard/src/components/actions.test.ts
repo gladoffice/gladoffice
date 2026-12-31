@@ -26,6 +26,35 @@ function deck(layoutId: string) {
 const roleOf = (id: string | null) =>
   (editor.page.elements.find((e) => e.id === id) as TextElement | undefined)?.placeholder
 
+it('Delete and Cut leave a locked element where it is', () => {
+  const open = () => {
+    editor.loadDoc(createDocument({ width: 1920, height: 1080 }))
+    editor.addElements([
+      createText({ id: 'kept', text: 'Kept', locked: true }),
+      createText({ id: 'free', text: 'Free' }),
+    ])
+    editor.select(['kept', 'free'])
+  }
+  const ids = () => editor.page.elements.map((e) => e.id)
+  open()
+  deleteWithUndo(editor.selection)
+  expect(ids()).toEqual(['kept'])
+  expect(editor.selection).toEqual(['kept'])
+  deleteWithUndo(editor.selection)
+  expect(ids()).toEqual(['kept'])
+  expect(lastToast()!.text).toBe('Locked — unlock to edit')
+
+  open()
+  editor.cutSelection()
+  expect(ids()).toEqual(['kept'])
+  // what was cut comes back, the locked one is not copied
+  editor.paste()
+  expect(editor.page.elements.map((e) => e.type === 'text' && e.text)).toEqual(['Kept', 'Free'])
+  editor.updateElements(['kept'], { locked: false })
+  deleteWithUndo(['kept'])
+  expect(ids()).not.toContain('kept')
+})
+
 it("a deletion's toast goes once Undo would take back something else", () => {
   deck('title-content')
   editor.setPagesHidden(true, [0])

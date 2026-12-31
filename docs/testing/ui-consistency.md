@@ -35,10 +35,7 @@ this page lists what the spec asserts, as its test names.
 Per kind:
 
 - `<tile>: opens with no console error`: no console error and no uncaught page error while
-  the kind opens (a short, commented allow-list holds the browser's own noise, and, for
-  one kind at a time, the Report-Only Trusted Types reports of a library sink that
-  docs/spec/architecture.md, Trusted Types, leaves until step 4: Univer in Sheets,
-  foliate-js in E-book).
+  the kind opens (a short, commented allow-list holds the browser's own noise).
 - `<tile>: no native select, date, time or colour field in its chrome`: once open, the shell
   page and the editor show no visible `<select>` and no date, time or colour `<input>` outside
   document content (docs/spec/shell.md, Selects are our own; a file input stays native); the

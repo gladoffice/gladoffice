@@ -262,8 +262,33 @@ async function revealShared(group: Element, id: string): Promise<Element | null>
 export async function highlight(element: Element): Promise<void> {
   await frame()
   const target = element as HTMLElement
-  // a panel or sheet that has just opened may still slide in or grow as its parts load: the
-  // target is scrolled to once its place holds still (three frames, at most about 0.6 s)
+  // a panel or sheet that has just opened may still slide in or grow as its parts load
+  await holdsStill(target)
+  scrollIntoViewGently(target, NEAREST)
+  target.focus?.({ preventScroll: true })
+  // a field drawn by its label or button (a colour well) is spotlit there
+  const shown = (target.matches('input') && target.closest<HTMLElement>('label, button')) || target
+  spotlight(shown)
+  void keepInView(target, shown)
+}
+
+const NEAREST = { block: 'nearest', inline: 'nearest' } as const
+
+/**
+ * Scrolls to the target again while it is spotlit: a slow page may drop the smooth scroll, or
+ * lay the panel out anew after it. Does nothing to a target in view; a press, a key or the
+ * wheel ends the spotlight, and this with it.
+ */
+async function keepInView(target: HTMLElement, shown: HTMLElement): Promise<void> {
+  for (;;) {
+    await holdsStill(target)
+    if (!shown.hasAttribute('data-spotlight')) return
+    target.scrollIntoView?.(NEAREST)
+  }
+}
+
+/** Waits until the target's place is the same for three frames, at most about 0.6 s. */
+async function holdsStill(target: HTMLElement): Promise<void> {
   let last = ''
   for (let still = 0, tries = 0; still < 3 && tries < 40; tries++) {
     const box = target.getBoundingClientRect()
@@ -272,11 +297,6 @@ export async function highlight(element: Element): Promise<void> {
     last = now
     await frame()
   }
-  scrollIntoViewGently(target, { block: 'nearest', inline: 'nearest' })
-  target.focus?.({ preventScroll: true })
-  // a field drawn by its label or button (a colour well) is spotlit there
-  const shown = (target.matches('input') && target.closest<HTMLElement>('label, button')) || target
-  spotlight(shown)
 }
 
 let lastNote: HTMLElement | null = null

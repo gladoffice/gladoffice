@@ -28,6 +28,7 @@ import { MARKDOWN_WARNING_CODES } from '../src/formats/markdown'
 import { MUSIC_CHECKS } from '../src/formats/music'
 import { SVG_MEDIA_WARNING_CODES } from '../src/formats/svg-media'
 import { SUBTITLE_CHECKS, SUBTITLE_WARNING_CODES } from '../src/formats/subtitles'
+import { RECIPE_WARNING_CODES } from '../src/formats/recipe'
 import { VIEWER_CONVERT_WARNING_CODES } from '../src/formats/viewer-convert'
 import { SHEET_CHECKS } from '../src/formats/xlsx-check'
 import { XLSX_WRITE_WARNING_CODES } from '../src/formats/xlsx-write'
@@ -68,6 +69,7 @@ export const WARNING_CODE_LISTS: Record<string, readonly string[]> = {
   LIVE_WARNING_CODES,
   MCP_INSTALL_WARNING_CODES,
   MERGE_WARNING_CODES,
+  RECIPE_WARNING_CODES,
   MCP_WARNING_CODES,
   MUSIC_WARNING_CODES,
   SHEET_WARNING_CODES,

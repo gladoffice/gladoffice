@@ -104,7 +104,8 @@ describe('w:framePr frame box rendering', () => {
     const p = editor.view.dom.querySelector('p') as HTMLElement
     expect(p.style.height).toBe('15pt')
     expect(p.style.overflow).toBe('hidden')
-    expect(p.style.float).toBe('')
+    // w:wrap="none": the text runs through the frame, which takes no room
+    expect(p.style.marginRight).toBe('-9999px')
     editor.destroy()
   })
 })

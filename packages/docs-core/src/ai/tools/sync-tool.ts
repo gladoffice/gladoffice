@@ -297,10 +297,18 @@ export function executeSyncTool(
           !REVISION_MARK_TYPES.has(m.type.name) &&
           !(fragmentStyled && FRAGMENT_MARK_TYPES.has(m.type.name)),
       )
+      // sup and sub say only where a character stands; its font and size are those of the place
+      const style = inherited.find((m) => m.type.name === 'docTextStyle')?.attrs
+      const raises = inline.some((n) => n.marks?.some((m) => m.type === 'docTextStyle'))
       const nodes = inline.map((n) => {
         if (n.type !== 'text') return schema.nodeFromJSON(n)
         let marks: readonly Mark[] = inherited
-        for (const m of n.marks ?? []) marks = schema.markFromJSON(m).addToSet(marks)
+        if (raises)
+          marks = schema.mark('docTextStyle', { ...style, vertAlign: null }).addToSet(marks)
+        for (const m of n.marks ?? [])
+          marks = schema
+            .markFromJSON(m.type === 'docTextStyle' ? { ...m, attrs: { ...style, ...m.attrs } } : m)
+            .addToSet(marks)
         return schema.text(n.text ?? '', marks)
       })
       const refusal = track ? null : selectionRefusal(doc, range.from, range.to, nodes)

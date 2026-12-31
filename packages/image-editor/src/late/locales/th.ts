@@ -28,6 +28,7 @@ export default {
   aiFillHintInApp: 'ลบวัตถุหรือตำหนิด้วยโมเดล AI',
   searchCommands: 'ค้นหาคำสั่ง',
   regions: 'สลับระหว่างแถบด้านบนกับตัวแก้ไข',
+  statusBar: 'แถบสถานะ',
   fontOnDevice: 'ในอุปกรณ์นี้',
   fontGladOffice: 'ฟอนต์ GladOffice',
   fontInDocument: 'ในเอกสารนี้',
@@ -55,6 +56,9 @@ export default {
   alignTop: 'จัดแนวขอบบน',
   alignVCenter: 'จัดกึ่งกลางแนวตั้ง',
   alignBottom: 'จัดแนวขอบล่าง',
+  distributeH: 'Distribute horizontally',
+  distributeV: 'Distribute vertically',
+  autoSelectGroup: 'Auto-select group',
   applyingFilter: 'กำลังใช้ฟิลเตอร์… {percent}',
   upscaleEnhance: 'ขยายและปรับปรุงภาพอัจฉริยะ',
   upscale: 'ขยายภาพอัจฉริยะ',
@@ -282,6 +286,5 @@ export default {
   lossTextSettings:
     'ข้อความนี้สูญเสียการตั้งค่าจาก Photoshop ที่โปรแกรมแก้ไขนี้ไม่มี เช่น ระยะห่างระหว่างตัวอักษร ระยะห่างระหว่างบรรทัด และการจัดแนว การเลิกทำจะนำการตั้งค่าเหล่านั้นกลับมา',
   lossHdr: 'การบันทึกจะไม่รวมเกนแมป HDR ภาพถ่ายจึงดูสว่างน้อยลงบนหน้าจอ HDR',
-  restoredFlat: 'คืนค่าจากสำเนากู้คืนแล้ว เลเยอร์ปรับแต่งต่อไปนี้กลายเป็นพิกเซลแล้ว: {layers}',
   lossColors: 'สีที่อยู่นอก sRGB ถูกแปลงเป็น sRGB แล้ว การบันทึกจะเขียนสีที่แปลงแล้วลงไป',
 } satisfies Record<keyof typeof en, string>

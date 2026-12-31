@@ -477,7 +477,9 @@ old value and a value was not checked; `pdf_fields_set`'s description says so (t
   the editor reader's walk without its text session, so no `editable`); for the document, `bookmarks`
   (pdf_bookmarks_list: `title`, one-based `level`, `page` and `y`, or `uri`), `attachments` (`name`,
   `description`, `mimeType`, `size` in bytes), `decorations` (pdf_decorations_list: the saved
-  watermark and header/footer groups) and `security` (`encrypted`, the `permissions` flags and
+  watermark and header/footer groups), `accessibility` (`tagged`, `title` and `language` as
+  true or false, `fields_without_tooltip` with `page` and `name`, `pages_without_tab_order`:
+  document-accessibility.md, Part C) and `security` (`encrypted`, the `permissions` flags and
   `signatures`: each signature's `signer`, `issuer`, `signingTime`, `reason`, `intact`,
   `certificateValid`, `coversWholeDocument`, as Signatures shows them, no trust list). An
   unknown part is `invalid_argument` naming the valid ones.
@@ -493,7 +495,10 @@ old value and a value was not checked; `pdf_fields_set`'s description says so (t
   refused (`unsupported`); the page count, sizes, Info and `security` are still given.
 
 **Apply.** `pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force]
-[--password <pw>]` (MCP `pdf_apply`) runs a batch of ops in order on one open document.
+[--password <pw>] [--region <XX>]` (MCP `pdf_apply`) runs a batch of ops in order on one open
+document. `--region` (MCP `region`) writes the `{date}` and `{time}` of headers, footers and page
+numbers as that region does; without it they follow the computer's (`pdf apply --region writes
+the dates of a footer and of page numbers as that region does`).
 Every op has the in-app tool's name and fields; an op that takes a Send attachment in the
 app takes a `file` path instead. The store-free part of each in-app op (its check and the
 edit it makes) lives beside the app's executor and both call it: `annotation-ops.ts`,
@@ -615,14 +620,27 @@ picture`, `a text looked for on a page that is a picture is never said to be gon
   editors/pdf.md, What redaction and Remove metadata take out. The batch stays atomic: a refused redaction
   writes nothing. The ops' guide text says that the edited file is written over the input
   unless `--out` names a copy (the app's text speaks of its confirmation instead).
-- **Hidden data** (P8; owner decision, 2026-12-06): **`inspect` and `clean` refuse a PDF**
-  for Alpha with `unsupported`, "PDF inspect and clean come in Beta", before anything is read
-  or any folder made: four categories (properties, comments, attachments, form data) could
-  pass for a complete check, and complete removal is not yet proven (review rounds 1-4). The
-  gaps `inspect:pdf` and `clean:pdf` of headless-parity.json; the Alpha detection code is in
-  the branch history (feat/cli-parity) for Beta. `pdf_metadata_remove` (the editor's Remove
-  metadata) drops the Info but Producer and the XMP stream meanwhile, as a full rewrite, and
-  refuses a signed source, as `pdf_compress` with `removeMetadata` does.
+- **Hidden data** (CLI and MCP). `inspect file.pdf` lists exactly what
+  `clean file.pdf --remove all` drops. A PDF is rewritten as a whole, in place or to
+  `--out`. No individual id or `defaults` is accepted. Both refuse a signed or protected
+  PDF, unapplied redactions, XFA, hidden layers or visibility that cannot be reduced to
+  all layers on, and unreadable drawings before creating any output directory.
+  The new flat page tree carries inherited geometry and only the resources used by the
+  drawing. A grammar admits keys by object kind and value type. Page, form, pattern and
+  glyph streams lose comments and marked content wrappers. Inline images stay intact.
+  A JPEG keeps its picture and its JFIF, Adobe and colour profile segments; JP2 retains the
+  signature, file type, header and codestream.
+  Visible widgets become page content. Links and bookmarks retain only URI or explicit
+  local targets. The catalog can retain Lang, PageLayout and PageMode. The writer draws
+  every page of both files with PDFium and refuses when one differs in a pixel
+  (`refuses a page that would lose something it draws`).
+  The inventory groups omitted entries by `properties` (Info except Producer and XMP),
+  `comments`, `attachments`, `form-data`, `scripts`, `tags` and `other` (key names).
+  Structural replacements do not count. All categories have `default: false`.
+  Both commands include a note of what stays: invisible OCR text, anything outside the page
+  or under something else, cropped parts of pictures, font names, and data in image pixels, JPEG 2000
+  comments, font programs or colour profiles. It says too that comments go with what they
+  draw, such as text boxes, stamps and ink.
 
 - **Not headless yet.** The in-app ops the command line does not run yet are the `pdf:`
   entries of `packages/cli/tests/headless-parity.json`, each with its reason (Headless
@@ -648,7 +666,8 @@ PDF guide names OCR once and guide search finds the OCR route`,
     adds the invisible text layer placed by word boxes, as Convert › OCR does, so the PDF
     becomes searchable. Without `languages` it reads English (the command line has no
     interface language). When every page already has text nothing changes and the op says
-    so, without loading language data. `pdf apply` and MCP `pdf_apply` run it. Language data
+    so, without loading language data. Pages that could not be read are named in the warning
+    `pages_not_read`; the others are searchable. `pdf apply` and MCP `pdf_apply` run it. Language data
     that cannot be had rejects that `pdf_ocr` op as `unavailable` with the offline advice,
     so `--mode best-effort` still applies the batch's other ops.
   - `convert` of a PDF to `docx`, `pptx` and `txt` first recognizes, on a copy, the pages
@@ -705,7 +724,9 @@ common metadata's PDF form, the same in the app and on the command line.
 `pdf_metadata_set {title?, description?, keywords?, authors?, language?, creator?}` is the
 shared Info op under the PDF name (`@gladoffice/gladformat/metadata-op`): `title` ↔
 `Title`, `authors` ↔ `Author` (names joined with `"; "`), `description` ↔ `Subject`,
-`keywords` ↔ `Keywords` (joined with `"; "`), `language` ↔ the catalog's `/Lang` (the
+`keywords` ↔ `Keywords` (joined with `"; "`), `language` ↔ the catalog's `/Lang` (UTF-16 in PDFium's calls: until 2026-12-30 it went as UTF-8, so
+other programs read rubbish and the editor missed theirs; `a PDF's language is read and written as
+other programs write and read it`, `apps/pdf/tests/engine/metadata.test.ts`; the
 primary language), `creator` ↔ `Creator`; a field given is set, `""` or `[]` removes it,
 the others stay. `license`, `licenseText` and `source` are refused (no XMP is written). In
 the app it runs `runDocumentOp('properties')` as the Properties dialog's OK does (one history
@@ -776,8 +797,18 @@ Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-head
   (`apps/pdf/tests/app/pdf-headless-redact.test.ts`)
 - `pdf read lists the images the image tools take, nested=false` and
   `pdf read lists the images the image tools take, nested=true` (`apps/pdf/tests/app/pdf-agent-image.test.ts`)
+- `apps/pdf/tests/engine/clean-copy.test.ts` covers
+  `a cleaned PDF holds nothing but what the pages draw`,
+  `a cleaned PDF draws the same pages`,
+  `resource names that look like metadata still draw`,
+  `shared forms use each page’s resources`,
+  `hidden and no-view widgets leave no ink`,
+  `the inventory counts discarded keys on forms and destinations` and
+  `refuses unsafe rewrites and unreadable drawings`.
+- `inspect and clean a PDF over MCP` (`packages/cli/tests/mcp-workflows-office.test.ts`)
 - Through the commands (`packages/cli/tests/pdf-clean.test.ts`):
-  `inspect and clean refuse a PDF (Beta) before writing anything or making a folder`,
+  `inspect and clean a PDF in place or to a copy`,
+  `refused PDFs and partial removals make no folder`,
   `pdf read withholds text and form values and refuses content parts without copy`,
   `pdf apply refuses redaction without copy and redacts with the owner password` and
   `pdf read gives a rotated picture inside a rotated form its displayed box`

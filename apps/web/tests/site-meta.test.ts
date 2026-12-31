@@ -332,7 +332,7 @@ describe('the .gladdoc, .gladsheet and .gladaudio JSON Schemas', () => {
       'schema/gladsheet.json',
       'schema/gladsheet-1.0.json',
       'schema/gladaudio.json',
-      'schema/gladaudio-1.1.json',
+      'schema/gladaudio-1.3.json',
     ])
     const files = siteMetaFiles(SITE)
     for (const file of ENVELOPE_SCHEMA_FILES) {
@@ -407,6 +407,7 @@ describe('.glad JSON Schema', () => {
   })
 
   it('the published schema files are the schema, each with its own address', () => {
+    expect(GLAD_SCHEMA_FILES).toContain('schema/glad-6.0.json')
     for (const file of GLAD_SCHEMA_FILES) {
       const published = JSON.parse(siteMetaFiles(SITE)[file]!)
       expect(published.$id).toBe(SITE + file)

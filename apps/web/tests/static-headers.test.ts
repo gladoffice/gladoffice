@@ -62,18 +62,20 @@ describe('shipped static headers', () => {
     expect(lists.length).toBeGreaterThan(0)
     for (const list of lists) expect(list).toMatch(/\bmicrophone\b/)
   })
-  it('reports Trusted Types violations for the named policies without enforcing them yet', () => {
-    // docs/spec/architecture.md, Trusted Types: step 4 moves the directive into the enforced
-    // policy, a visible change of this test
-    for (const path of ['/', '/index.html', '/editor.html', '/about']) {
+  it('enforces Trusted Types with the named policies on every page', () => {
+    // docs/spec/architecture.md, Trusted Types: a new name is a policy to review there
+    for (const path of [
+      '/',
+      '/index.html',
+      '/editor.html',
+      '/about',
+      '/convert/writer.ab/runner.html',
+    ]) {
       const headers = headersForPath(rules, path)
-      const report = headers['Content-Security-Policy-Report-Only']!
-      expect(report, path).toBe(
-        "require-trusted-types-for 'script'; trusted-types svelte-html svelte-trusted-html dompurify ProseMirrorClipboard default",
+      expect(headers['Content-Security-Policy'], path).toContain(
+        "require-trusted-types-for 'script'; trusted-types svelte-html svelte-trusted-html dompurify ProseMirrorClipboard default tiptap univer-ui univer-docs-ui univer-sheets-ui modern-screenshot html2canvas",
       )
-      // no endpoint in production: the violations show in the console
-      expect(report).not.toMatch(/report-(uri|to)/)
-      expect(headers['Content-Security-Policy'], path).not.toContain('trusted-types')
+      expect(headers['Content-Security-Policy-Report-Only'], path).toBeUndefined()
     }
   })
   it('each page entry installs the default Trusted Types policy before anything else runs', () => {

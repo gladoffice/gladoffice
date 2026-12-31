@@ -383,9 +383,33 @@ endpoint again; a silent one is dropped for five minutes`,
   restores the last session, a saved tab not yet back counts as open with the path its
   file's stored handle gives, so a restart never answers "not open" for it. The extension
   background sends it to every GladOffice tab and answers with the open ones once all
-  have answered or after 500 ms; the desktop endpoint passes it to its page like other
+  have answered, or with the ones known after 500 ms; the desktop endpoint passes it to its page like other
   client messages. `bridge-host` and the desktop endpoint accept `open_check` from
   socket clients.
+- **A busy tab is not taken for a closed file** (decision 2026-12-31).
+  1. After 500 ms with a tab still silent, the extension answers `open_status` with
+     `incomplete: true` and the tabs known so far. It keeps the check, and once the last tab has
+     answered or gone it sends `open_status` with the same `id` again, without the mark. A late
+     tab that has the file open is told at once, still marked, as another may never answer. After
+     three more seconds it drops the check.
+  2. Before a write, the connector waits at most three seconds for that second answer and takes
+     every tab of either: one that has the file open refuses the write as always. A read does not
+     wait. Complete answers cost nothing more, and an endpoint that sends nothing at all is
+     treated as above.
+  3. When the second never comes, the write goes on with the warning `open_check_unanswered`,
+     which names the endpoint. Refusing would let one frozen background tab stop every write. One
+     command waits and warns once for each endpoint, however many files it writes.
+  4. Old and new work together, as version 1 ignores unknown properties: an older connector
+     takes the first answer as the whole one, and an older extension never sends the mark, so its
+     first answer is taken as before. The desktop endpoint has one page and passes the question on.
+
+  Acceptance: `extension asks every GladOffice tab and answers with the open ones`
+  (`apps/extension/tests/background.test.ts`), `a write waits for the whole answer when a busy
+tab misses the first`, `a write goes on with open_check_unanswered when a tab never answers`, `an
+older extension, which marks nothing, is answered at once as before`
+  (`packages/cli/tests/open-files.test.ts`), `an older connector takes the incomplete open_status and
+leaves; the whole one is dropped` (`packages/cli/tests/bridge-host.test.ts`).
+
 - **The desktop's own file grants are unchanged:** a path from `open_check` or from the
   bridge never becomes a grant ([desktop-file-access.md](desktop-file-access.md)).
 
@@ -505,6 +529,12 @@ required parameter is the invalid_argument envelope`, `packages/cli/tests/mcp-pa
   gets `output_exists` and the first file stays. Test in
   `packages/cli/tests/write-scope.test.ts`:
   - `of two concurrent creators of one file, one writes it and the other is refused`
+
+  On a file system without hard links (FAT, some network shares) an empty file takes the name
+  and the whole one replaces it, so a command cut short never leaves part of a document there
+  (`a new output on a volume without hard links appears whole, or not at all`,
+  `packages/cli/tests/fs-atomic.test.ts`).
+
 - **A folder that refuses the write.** An output, or a folder made for it, that the system
   refuses (read-only folder or drive, no permission) fails with `not_writable` (exit 2), naming
   the file asked for (`an output in a read-only folder is refused by its own name, not a temporary
@@ -652,7 +682,7 @@ working beside, read the same way by the CLI, the MCP server, the in-app agent a
 Answers echo the canonical name, so a client that sent an alias learns it. An unknown field is
 refused with `unknown_field` in every domain, so a client never mistakes an ignored field
 for an applied one. Warning and issue codes are snake_case (one name per meaning:
-`formula_error`, `pictures_dropped`, `unresolved_placeholder`, `video_time`, `motion_end_hold`);
+`formula_error`, `pictures_dropped`, `raised_text_flattened`, `unresolved_placeholder`, `video_time`, `motion_end_hold`);
 each module that emits them lists them in a static `*_CODES` / `*_CHECKS` array, the list a
 contract snapshot reads (`packages/cli/tests/issue-codes.test.ts`: `every listed code is
 snake_case`, `every literal warning or issue code in the source is in its module list`). The

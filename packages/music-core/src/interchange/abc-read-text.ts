@@ -18,7 +18,7 @@ export const BAR_FIELD_DECOS: Record<string, keyof VoiceBar['fields'] | 'jumpDc'
 }
 /** A chord symbol (ABC 2.1 §4.18): root, quality, an optional bass. */
 export const CHORD =
-  /^[A-G][#b]?(?:maj|min|dim|aug|sus|add|alt|m|M|[°ø+\-#b()]|\d)*(?:\/[A-G][#b]?)?$/
+  /^[A-G][#b]?(?:maj|min|dim|aug|sus|add|alt|m|M|[°ø+\-#b()]|\d|6\/9)*(?:\/[A-G](?:##?|bb?)?)?$/
 export const DEFAULT_SHORTHANDS: Record<string, string> = {
   '.': 'staccato',
   '~': 'roll',
@@ -65,16 +65,16 @@ export function splitTunes(text: string): { header: string[]; tunes: string[][] 
   return { header, tunes }
 }
 
-/** A line without its comment: `%` outside quotes, unless escaped `\%`. */
+/** A line without its comment (`%` outside quotes), an escaped `\%` read as the sign it is. */
 export function stripComment(line: string): string {
   let quoted = false
   for (let i = 0; i < line.length; i++) {
     const c = line[i]
     if (c === '\\') i++
     else if (c === '"') quoted = !quoted
-    else if (c === '%' && !quoted) return line.slice(0, i)
+    else if (c === '%' && !quoted) return line.slice(0, i).replaceAll('\\%', '%')
   }
-  return line
+  return line.replaceAll('\\%', '%')
 }
 
 export function lengthOf(text: string): number {

@@ -19,7 +19,7 @@ import {
 import { resolveKind } from '../export/html/kind'
 import { builtinLayouts, findLayout, placeholderBox, promptOf } from '../layouts/layouts'
 import { withMasters } from '../masters/derive'
-import { propagateMasters } from '../masters/masters'
+import { masterOf, propagateMasters } from '../masters/masters'
 import type { ArtboardDocument, MasterPage, Page, PlaceholderRole, TextElement } from '../types'
 import { cloneElement } from '../utils/factory'
 import { uid } from '../utils/id'
@@ -145,7 +145,7 @@ export interface MasterSummary {
 /** whether `doc` has slide masters: a deck, said or read from its pages (as export reads it) */
 export const hasMasters = (doc: ArtboardDocument): boolean => resolveKind(doc) === 'deck'
 
-/** A deck's master pages, those Slide Master view opens with: page 0 the master, then the layouts. */
+/** A deck's master pages, those Slide Master view opens with: page 0 the master, then its layouts (then another master and its own). */
 export function describeMasters(doc: ArtboardDocument): MasterSummary[] {
   const opened = withMasters(doc)
   return opened.masters!.map((m, index) => ({
@@ -323,7 +323,7 @@ export function applyMasterOp(
       // its own page id, never one of a layout removed before: a save onto a PowerPoint file
       // knows its layout parts by page id (pptx-mapping.md, Saving onto the original)
       const id = `glad-layout-${layout}-${uid()}`
-      const master = masters.find((m) => m.kind === 'master')
+      const master = masterOf(masters)
       const source = op.copy === undefined ? undefined : layoutPage(masters, op.copy)
       // a copy keeps its connectors and animations on its own copies
       const ids = new Map<string, string>()
@@ -346,7 +346,10 @@ export function applyMasterOp(
         ...(source ? { copyOf: copyOf(source, ids) } : {}),
         page: { ...page, id: `${id}-page` },
       }
-      masters.splice(source ? masters.indexOf(source) + 1 : masters.length, 0, added)
+      // after its source, else the last layout of the first master
+      const next = masters.findIndex((m) => m.kind === 'master' && m !== master)
+      const at = source ? masters.indexOf(source) + 1 : next < 0 ? masters.length : next
+      masters.splice(at, 0, added)
       record = { op: op.op, created: layout, page: added.page.id }
       break
     }

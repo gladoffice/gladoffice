@@ -330,7 +330,7 @@ describe('package folders', () => {
     const project = (json: string) =>
       files({ mimetype: AUDIO, 'project.json': json, 'notes/new.txt': 'x' })
     const newer = new MemoryDirectory('session.gladaudio')
-    await writePackageFolder(newer, project('{"format":"gladaudio","schema":1,"minor":3}'))
+    await writePackageFolder(newer, project('{"format":"gladaudio","schema":1,"minor":4}'))
     await expect(prepareSaveFolder(newer, 'session.gladaudio', AUDIO)).rejects.toMatchObject({
       code: 'newer-package',
       params: { name: 'session.gladaudio' },
@@ -339,7 +339,7 @@ describe('package folders', () => {
     const parent = new MemoryDirectory('Music')
     await writePackageFolder(
       await parent.directory('session.gladaudio', true),
-      project('{"format":"gladaudio","schema":1,"minor":3}'),
+      project('{"format":"gladaudio","schema":1,"minor":4}'),
     )
     await expect(prepareSaveFolder(parent, 'session.gladaudio', AUDIO)).rejects.toMatchObject({
       code: 'newer-package',
@@ -387,18 +387,15 @@ describe('package folders', () => {
     await report.write('content.gdt', strToU8('original'))
     const asked: string[] = []
     const answer = (yes: boolean) => async (name: string) => (asked.push(name), yes)
-    // No, or nobody to ask: cancelled, nothing written
-    await expect(
-      prepareSaveFolder(documents, 'Report.gladdoc', DOC, answer(false)),
-    ).rejects.toMatchObject({ name: 'PlatformCancelledError' })
-    await expect(prepareSaveFolder(documents, 'Report.gladdoc', DOC)).rejects.toMatchObject({
-      name: 'PlatformCancelledError',
-    })
+    // a no, or nobody to ask: nothing written
+    for (const replace of [answer(false), undefined])
+      await expect(
+        prepareSaveFolder(documents, 'Report.gladdoc', DOC, replace),
+      ).rejects.toMatchObject({ name: 'PlatformCancelledError' })
     expect(asked).toEqual(['Report.gladdoc'])
     expect(report.writes).toEqual(['mimetype', 'content.gdt'])
-    // Yes: that package
     expect(await prepareSaveFolder(documents, 'Report.gladdoc', DOC, answer(true))).toBe(report)
-    // never asked for the package folder picked itself, an empty one, or one made now
+    // never for the package folder picked itself, an empty one, or one made now
     asked.length = 0
     expect(await prepareSaveFolder(report, 'Report.gladdoc', DOC, answer(false))).toBe(report)
     await documents.directory('Empty.gladdoc', true)
@@ -1246,6 +1243,25 @@ describe('package folders', () => {
       expect(strFromU8(await (await dir.directory('media')).read('a.png'))).toBe('a')
       for (const [path, bytes] of old) expect(await dir.read(path)).toEqual(bytes)
     }
+  })
+
+  it('copies a save cut short left are gone after the next save, but not while it may still run', async () => {
+    const dir = new MemoryDirectory()
+    const saved = doc({ 'parts/x.gdt': 'x' }, [{ file: 'parts/x.gdt' }])
+    await writePackageFolder(dir, saved)
+    const parts = await dir.directory('parts')
+    const names = ['.gladoffice-save-7', '.gladoffice-save-mine']
+    for (const name of names) await parts.write(name, strToU8('half'))
+    const notes = await dir.directory('notes', true)
+    await notes.write(names[0]!, strToU8('mine'))
+    const there = () => names.filter((name) => parts['entries'].has(name))
+    await dir.write(SAVE_NOTE, strToU8(`${Date.now()}\n`))
+    await writePackageFolder(dir, saved)
+    expect(there()).toEqual(names)
+    await dir.write(SAVE_NOTE, strToU8('0\n'))
+    await writePackageFolder(dir, saved)
+    expect(there()).toEqual(['.gladoffice-save-mine'])
+    expect(strFromU8(await notes.read(names[0]!))).toBe('mine')
   })
 
   it('a file the previous manifest does not list is kept, and never written over', async () => {

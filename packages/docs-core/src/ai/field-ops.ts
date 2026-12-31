@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { liveMatches } from './doc-utils'
+import { bookmarkRanges, userBookmarks } from '../editor/bookmarks'
+import { newBookmark } from '../editor/new-bookmark'
 import type { Mark, Node as PmNode } from '@tiptap/pm/model'
 import type { Op, OpResult, RunEnv, Target, TopBlock } from './ops'
 import type { MoreOpRun } from './more-op-catalog'
 import { FIELD_UPDATE } from '../editor/control-locks'
 import { dateResult, switchOf } from '../editor/date-field'
 import { toBase26Letters, toRoman } from '@gladoffice/i18n/numbering'
-import { fieldMarks } from '../editor/field-codes'
+import { newFieldId } from '../editor/convert/to-pm-inline'
+import { fieldRuns, inheritedMarks, type FieldRun } from '../editor/field-runs'
 import { posAfterText } from './after-text'
 import { blockNumber } from './block-numbers'
 import { validateShape } from './ops/validate'
@@ -43,21 +47,6 @@ const COUNTER_FIELDS = new Set([
   'NUMWORDS',
   'NUMCHARS',
   'PAGEREF',
-])
-/** marks that never carry over onto an inserted field result */
-const NO_INHERIT = new Set([
-  'instrField',
-  'refField',
-  'comment',
-  'ins',
-  'del',
-  'link',
-  'docSym',
-  'ctrlCheckbox',
-  'inlineSdt',
-  'docPtab',
-  'revisionOriginal',
-  'rprChange',
 ])
 const BOOKMARK_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,39}$/
 const SCOPES = ['all', 'SEQ', 'REF', 'DATE'] as const
@@ -162,71 +151,22 @@ export function evaluateIf(args: string): string | undefined {
   return hit ? yes : no
 }
 
-export interface BookmarkHit {
-  node: PmNode
-  pos: number
-}
-
-export function bookmarkNames(node: PmNode, attr: 'bookmarks' | 'hiddenBookmarks'): string[] {
-  const value = node.attrs?.[attr]
-  return Array.isArray(value) ? (value as string[]) : []
-}
-
-function findBookmark(doc: PmNode, name: string): BookmarkHit | null {
-  let hit: BookmarkHit | null = null
-  doc.descendants((node, pos) => {
-    if (hit) return false
-    if (
-      bookmarkNames(node, 'bookmarks').includes(name) ||
-      bookmarkNames(node, 'hiddenBookmarks').includes(name)
-    ) {
-      hit = { node, pos }
-      return false
-    }
-    return true
-  })
-  return hit
-}
-
-export function userBookmarks(doc: PmNode): string[] {
-  const names: string[] = []
-  doc.descendants((node) => {
-    names.push(...bookmarkNames(node, 'bookmarks'))
-    return true
-  })
-  return names
-}
-
 /** bookmark text as shown, minus deleted runs and REF results that point back at `excludeRef` (a REF inside its own bookmark would otherwise grow on every refresh) */
-function liveTextOf(node: PmNode, excludeRef?: string): string {
+function liveTextOf(doc: PmNode, excludeRef: string): string | undefined {
+  const range = bookmarkRanges(doc).get(excludeRef)
+  if (!range) return
+  const node = range.inline ? doc.cut(range.from, range.to) : doc.nodeAt(range.pos)!
   let out = ''
-  let inSeq = false
-  let done = false
-  // a user bookmark on a caption ends after its first visible SEQ (generateParagraphXml), so
-  // Word's REF shows "Table 1"; Word's own _Toc/_Ref bookmarks enclose the whole paragraph
-  const caption = excludeRef !== undefined && bookmarkNames(node, 'bookmarks').includes(excludeRef)
   node.descendants((child) => {
-    if (done || !child.isText) return !done
-    const seq =
-      caption &&
-      child.marks.some(
-        (m) =>
-          m.type.name === 'instrField' &&
-          keywordOf(String(m.attrs.instr)) === 'SEQ' &&
-          !/\\h\b/i.test(String(m.attrs.instr)),
-      )
-    if (inSeq && !seq) {
-      done = true
-      return false
-    }
-    inSeq = seq
+    if (child.isTextblock && out) out += ' '
+    if (!child.isText) return
     const skip = child.marks.some(
       (m) =>
         m.type.name === 'del' ||
-        (excludeRef !== undefined && m.type.name === 'refField' && m.attrs.name === excludeRef),
+        m.attrs.vanish ||
+        (m.type.name === 'refField' && m.attrs.name === excludeRef),
     )
     if (!skip) out += child.text ?? ''
-    return true
   })
   return out
 }
@@ -288,8 +228,8 @@ function resolveField(op: Op, doc: PmNode, pos: number, lang: string | undefined
     const name = tokens(args)[0]
     if (!name || name.startsWith('\\'))
       throw new Error(`insertField: ${type} needs a bookmark name in args`)
-    const target = findBookmark(doc, name)
-    if (!target) {
+    const target = liveTextOf(doc, name)
+    if (target === undefined) {
       const known = userBookmarks(doc)
       throw new Error(
         `insertField: no bookmark named "${name}"${known.length ? `; bookmarks in the document: ${known.slice(0, 20).join(', ')}` : '; the document has no bookmarks (insertBookmark adds one)'}`,
@@ -297,7 +237,7 @@ function resolveField(op: Op, doc: PmNode, pos: number, lang: string | undefined
     }
     if (type === 'PAGEREF') return { instr, result: given ?? '1', dirty: true }
     const plainRef = plainRefSwitches(args.replace(REF_HEAD_RE, ''))
-    const text = given ?? (liveTextOf(target.node, name).trim() || name)
+    const text = given ?? (target.trim() || name)
     return plainRef
       ? { instr, result: text, dirty: false, refName: name }
       : { instr, result: text, dirty: true }
@@ -331,13 +271,6 @@ function insertionPos(b: TopBlock, op: Op, doc: PmNode): number {
   return where.pos
 }
 
-function inheritedMarks(doc: PmNode, pos: number): readonly Mark[] {
-  const $pos = doc.resolve(pos)
-  const neighbour = $pos.nodeBefore ?? $pos.nodeAfter
-  if (!neighbour?.isText) return []
-  return neighbour.marks.filter((m) => !NO_INHERIT.has(m.type.name))
-}
-
 function singleTextBlock(op: Op, env: RunEnv, name: string): TopBlock {
   const blocks = matchTarget(env.tr.doc, op.target as Target, env.sel)
   if (blocks.length !== 1) {
@@ -361,7 +294,7 @@ function runInsertField(op: Op, env: RunEnv): OpResult {
   const r = resolveField(op, tr.doc, pos, env.ctx.styles?.lang)
   const fieldMark = r.refName
     ? schema.marks.refField!.create({ name: r.refName, instr: ` ${r.instr.trim()} `, dirty: false })
-    : schema.marks.instrField!.create({ instr: r.instr, dirty: r.dirty })
+    : schema.marks.instrField!.create({ instr: r.instr, dirty: r.dirty, fieldId: newFieldId() })
   // an empty result is legal for a field but not for a text node: Word's own convention is a space
   tr.insert(pos, schema.text(r.result || ' ', [...inheritedMarks(tr.doc, pos), fieldMark]))
   markChanged(tr, b.pos, env.ctx)
@@ -378,57 +311,22 @@ function runInsertBookmark(op: Op, env: RunEnv): OpResult {
   const { tr } = env
   const name = String(op.name)
   const b = singleTextBlock(op, env, 'insertBookmark')
-  if (findBookmark(tr.doc, name))
+  if (bookmarkRanges(tr.doc).has(name))
     throw new Error(`insertBookmark: bookmark "${name}" already exists`)
-  tr.setNodeMarkup(b.pos, undefined, {
-    ...b.node.attrs,
-    bookmarks: [...bookmarkNames(b.node, 'bookmarks'), name],
-  })
+  const at = b.pos + 1
+  if (typeof op.text === 'string') {
+    const hits = liveMatches(b.node, op.text)
+    if (hits.length > 1 && op.occurrence === undefined)
+      throw new Error(`insertBookmark: set occurrence (1-${hits.length}) to choose one match`)
+    const hit = hits[Number(op.occurrence ?? 1) - 1]
+    if (!hit || hit.from < 0)
+      throw new Error(
+        'insertBookmark: check the exact text and occurrence in the target paragraph and choose plain text',
+      )
+    newBookmark(tr, at + hit.from, at + hit.to, name)
+  } else newBookmark(tr, at, at, name)
   markChanged(tr, b.pos, env.ctx)
   return { op: 'insertBookmark', matched: 1, changed: 1, skippedProtected: 0, detail: name }
-}
-
-interface FieldRun {
-  pos: number
-  end: number
-  text: string
-  marks: readonly Mark[]
-  /** the result spans several text nodes (formatting applied to part of it) */
-  split: boolean
-  instr: Mark | undefined
-  ref: Mark | undefined
-}
-
-/** one entry per field: adjacent text nodes carrying an equal field mark are the same field */
-function fieldRuns(doc: PmNode): FieldRun[] {
-  const out: FieldRun[] = []
-  doc.descendants((node, pos) => {
-    const empty = !node.isText
-    const own = fieldMarks(node)
-    const marks = empty && own.length ? [...inheritedMarks(doc, pos), ...own] : own
-    const instr = marks.find((m) => m.type.name === 'instrField')
-    const ref = marks.find((m) => m.type.name === 'refField')
-    const mark = instr ?? ref
-    if (!mark) return true
-    const prev = out[out.length - 1]
-    if (prev && !empty && prev.end === pos && (prev.instr ?? prev.ref)!.eq(mark)) {
-      prev.end += node.nodeSize
-      prev.text += node.text ?? ''
-      prev.split = true
-    } else {
-      out.push({
-        pos,
-        end: pos + node.nodeSize,
-        text: node.text ?? '',
-        marks,
-        split: false,
-        instr,
-        ref,
-      })
-    }
-    return true
-  })
-  return out
 }
 
 function runUpdateFields(op: Op, env: RunEnv): OpResult {
@@ -441,6 +339,14 @@ function runUpdateFields(op: Op, env: RunEnv): OpResult {
   // A forward REF needs the new caption number. Keep SEQ fields in document order.
   runs.sort((a, b) => Number(!a.instr) - Number(!b.instr))
   const seq = new Map<string, number>()
+  // counted afresh under each heading, which only Word does
+  const byHeading = new Set(
+    runs.map(({ instr }) => {
+      const code = String(instr?.attrs.instr ?? '')
+      const args = argsOf(code)
+      return keywordOf(code) === 'SEQ' && hasSwitch(args, 's') ? seqIdentifier(args) : undefined
+    }),
+  )
   let recomputed = 0
   let dirtied = 0
   let missing = 0
@@ -485,12 +391,12 @@ function runUpdateFields(op: Op, env: RunEnv): OpResult {
         }
         continue
       }
-      const target = findBookmark(tr.doc, name)
-      if (!target) {
+      const target = liveTextOf(tr.doc, name)
+      if (target === undefined) {
         missing++
         continue
       }
-      rewrite(run, liveTextOf(target.node, name).trim() || run.text, false)
+      rewrite(run, target.trim() || run.text, false)
       recomputed++
       continue
     }
@@ -499,11 +405,15 @@ function runUpdateFields(op: Op, env: RunEnv): OpResult {
     const args = argsOf(instr)
     if (keyword === 'SEQ') {
       const id = seqIdentifier(args)
-      if (!id) continue
+      if (!id || byHeading.has(id)) continue
       const value = seqValue(args, seq.get(id))
       seq.set(id, value)
-      if (scope !== 'all' && scope !== 'SEQ') continue
-      rewrite(run, formatSeqNumber(value, switchOf(args, '*')), true)
+      if ((scope !== 'all' && scope !== 'SEQ') || run.locked) continue
+      // \h counts without showing its number, unless a format says how
+      if (hasSwitch(args, 'h') && !switchOf(args, '*')) continue
+      // a code kept as read is written so, its number being known
+      const dirty = run.instr!.attrs.code ? null : true
+      rewrite(run, formatSeqNumber(value, switchOf(args, '*')), dirty)
       recomputed++
     } else if (keyword === 'DATE' || keyword === 'TIME') {
       if (scope !== 'all' && scope !== 'DATE') continue
@@ -543,9 +453,9 @@ function runUpdateFields(op: Op, env: RunEnv): OpResult {
 
 export const FIELD_OP_SIGNATURES: Record<string, string> = {
   insertField:
-    '{ op: "insertField", target, type: "SEQ"|"REF"|"PAGEREF"|"DATE"|"TIME"|"MERGEFIELD"|"IF"|"PAGE"|"NUMPAGES"|"AUTHOR"|..., args?: string, result?: string, position?: "start"|"end", afterText?: string }  // insert a Word field into exactly one paragraph, at its end unless position or afterText says otherwise; args is the instruction after the keyword ({ SEQ Figure \\* ARABIC } = type "SEQ", args "Figure \\* ARABIC"). Computed here: SEQ (visible fields with that identifier so far + 1), REF/PAGEREF (the bookmarked paragraph; insertBookmark creates one), DATE/TIME (now, \\@ picture), MERGEFIELD («Name»), IF with literal operands; PAGE/NUMPAGES show "1"; anything else needs result, the text shown until Word updates it. Fields only Word can compute are marked dirty and refresh when the file opens in Word',
+    '{ op: "insertField", target, type: "SEQ"|"REF"|"PAGEREF"|"DATE"|"TIME"|"MERGEFIELD"|"IF"|"PAGE"|"NUMPAGES"|"AUTHOR"|..., args?: string, result?: string, position?: "start"|"end", afterText?: string }  // insert a Word field into exactly one paragraph, at its end unless position or afterText says otherwise; args is the instruction after the keyword ({ SEQ Figure \\* ARABIC } = type "SEQ", args "Figure \\* ARABIC"). Computed here: SEQ (visible fields with that identifier so far + 1), REF/PAGEREF (the bookmarked text; insertBookmark creates one), DATE/TIME (now, \\@ picture), MERGEFIELD («Name»), IF with literal operands; PAGE/NUMPAGES show "1"; anything else needs result, the text shown until Word updates it. Fields only Word can compute are marked dirty and refresh when the file opens in Word',
   insertBookmark:
-    '{ op: "insertBookmark", target, name }  // bookmark exactly one paragraph (name: letters, digits, underscore, up to 40 characters, unique) so REF / PAGEREF fields can point at it',
+    '{ op: "insertBookmark", target, name, text?: string, occurrence?: n(which match, 1-based) }  // bookmark one paragraph or exact text in it (repeated text needs occurrence) (name: letters, digits, underscore, up to 40 characters, unique) so REF / PAGEREF fields can point at it',
   updateFields:
     '{ op: "updateFields", scope?: "all"|"SEQ"|"REF"|"DATE" }  // recompute the inline fields the editor can: SEQ numbering in document order, REF results from their bookmarks, DATE/TIME to now; with scope "all" every other field (PAGE, NUMPAGES, AUTHOR...) is marked dirty so Word recomputes it on open. For an existing table of contents use the editor tool update_toc',
 }
@@ -581,6 +491,13 @@ export const FIELD_OP_RUNS: Record<string, MoreOpRun> = {
       if (shape) return shape
       if (typeof op.name !== 'string' || !BOOKMARK_NAME.test(op.name))
         return `${where}: name must start with a letter or underscore and use only letters, digits and underscores (max 40)`
+      if (op.text !== undefined && (typeof op.text !== 'string' || !op.text))
+        return `${where}: text must be a non-empty string`
+      if (
+        op.occurrence !== undefined &&
+        (!op.text || !Number.isInteger(op.occurrence) || Number(op.occurrence) < 1)
+      )
+        return `${where}: give text and a positive integer occurrence`
       return null
     },
     apply: runInsertBookmark,

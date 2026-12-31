@@ -4,7 +4,7 @@
 // tests/shortcut-rows.test.ts against the editor, plus the shell's. Loaded with the list or
 // the command search only.
 import { COMMAND_SEARCH_KEYS } from '@gladoffice/ui/command-search/button'
-import { REGION_KEYS } from '@gladoffice/ui/region-keys'
+import { REGION_KEYS, STATUS_BAR_KEYS } from '@gladoffice/ui/region-keys'
 import type { KeyTableRow } from '@gladoffice/ui/shortcut-table'
 import type { CodeKey, CodeStrings } from './strings'
 
@@ -34,6 +34,7 @@ export const CODE_SHORTCUT_ROWS: readonly KeyTableRow<CodeKey>[] = [
   { id: 'searchCommands', label: 'searchCommands', keys: [COMMAND_SEARCH_KEYS] },
   // F6: the shell's, between the top bar and the editor (docs/spec/accessibility.md, No trap)
   { id: 'regions', label: 'regions', keys: REGION_KEYS },
+  { id: 'statusBar', label: 'statusBar', keys: STATUS_BAR_KEYS },
 ]
 
 /** the English of the rows' own keys (strings.ts keeps them out of Code's first open) */

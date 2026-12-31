@@ -84,13 +84,14 @@ export default {
   noWaveform: 'Keine Wellenform für diese Datei',
   mediaFailed: 'Der Browser kann {name} nicht wiedergeben.',
   cannotOpen: '{name} kann nicht als Untertitel gelesen werden.',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes:
     '{count, plural, one {# Zeile enthält nicht lesbare Zeitangaben. Sie bleibt in der Datei.} other {# Zeilen enthalten nicht lesbare Zeitangaben. Sie bleiben in der Datei.}}',
   encoding: 'Mit anderer Codierung erneut öffnen',
   unsureEncoding:
     'Der Text lässt sich mit {encoding} nicht richtig lesen. Wählen Sie die Codierung der Datei.',
   cannotHold: '.{format} kann nicht alles aufnehmen',
-  saveChanges: 'Beim Speichern ändert sich mehr als Ihre Bearbeitungen',
+  saveChanges: 'Beim Speichern ändert sich mehr, als Sie bearbeitet haben',
   losesIntro: 'Der gespeicherten Datei werden fehlen:',
   saveAs: 'Speichern unter…',
   save: 'Speichern',
@@ -104,6 +105,7 @@ export default {
   loss_metadata: 'Dateiinformationen',
   loss_markup: 'Kursiv, Fett und Unterstreichung',
   loss_characters: 'geschweifte Klammern und umgekehrte Schrägstriche im Text',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'Zeilenumbrüche innerhalb eines Untertitels',
   loss_overlaps: 'die Enden sich überlappender Untertitel',
   loss_precision: 'Millisekunden',
@@ -125,4 +127,5 @@ export default {
   scRedo: 'Wiederholen',
   searchCommands: 'Befehle suchen',
   regions: 'Zwischen der oberen Leiste und dem Editor wechseln',
+  statusBar: 'Statusleiste',
 } satisfies Strings

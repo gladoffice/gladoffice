@@ -154,7 +154,12 @@ number`, `Change Shape keeps the shape and swaps its outline`, `switch row and c
   PowerPoint shows them (`masterGraphicsFor`): copies of those a slide on that layout
   shows (what the import gave it), else of the master's shapes (unless the layout
   hides them, `hidesMaster`) and the layout's own, never their date and slide-number
-  boxes (a slide shows those only in boxes of its own). A built-in layout names no text
+  boxes (a slide shows those only in boxes of its own). Its background is the one its layout
+  inherits, which a .pptx save leaves to the layout; after a slide with a plain colour of its
+  own it is that colour. The placeholders have their layout's margins and anchor, and show
+  their prompts in its text style. Acceptance: `New Slide has the background and text area its
+layout inherits, unless its slide has a colour of its own`, `a new slide on its layout’s
+background leaves it to the layout`. A built-in layout names no text
   colour: its boxes are dark, and white on a ground where dark text cannot be read (3:1), as in
   a deck from a dark template. Acceptance: `a new slide on a dark ground has light text where
 its layout names no colour` (`packages/artboard/src/store/slides.test.ts`).
@@ -237,7 +242,9 @@ in it`, `leaving an empty placeholder keeps its prompt and adds no undo step`.
 
 ### Slide Master view (Slides P2)
 
-- **Model:** `ArtboardDocument.masters` lists the slide master and its layouts as pages
+- **Model:** `ArtboardDocument.masters` lists the slide master and its layouts as pages; a
+  deck from PowerPoint may have several masters, each followed by its layouts, so a layout
+  is of the nearest master before it (`masterOf`)
   (`MasterPage`: `id`, `name`, `kind` master or layout, `layout` the `SlideLayout` id a
   layout page stands for, `hidesMaster` for a layout that does not show the master's
   shapes, `copyOf` for a layout `addLayout` copied: `id`, the source's page id (of a copy of a copy, the first one's source), and `elements`,
@@ -260,33 +267,34 @@ in it`, `leaving an empty placeholder keeps its prompt and adds no undo step`.
 - **What the slides get (flattened, then propagated):** slides keep their own copies of
   the master's and their layout's shapes (`master: true`, locked). Closing the view
   replaces those copies on every slide with the current shapes of the master (unless the
-  layout hides them) and of the slide's layout, not their date and slide-number boxes
-  (a slide that hid its background graphics keeps them hidden), moves and
+  layout hides them) and of the slide's layout, not their date, footer and slide-number boxes
+  (a slide that hid its background graphics keeps them hidden, one opened from a file with none
+  too; a date, footer or number the slide shows of its master stays and goes where that has it),
+  moves and
   restyles each placeholder text box to its layout's placeholder of the same role
   (position, size, text size, alignment; the text stays), and gives slides that never
-  set their own background the layout's or the master's (fill and picture). A slide on a
-  layout these master pages do not have (another master of an imported deck) and that
-  master's entries in `layouts` stay as they are. `layouts` are rebuilt from the
+  set their own background the layout's or the master's (fill and picture). With several
+  masters each slide follows its own layout's. A slide on a layout these master pages do not
+  have, and that layout's entry in `layouts`, stay as they are. `layouts` are rebuilt from the
   layout pages, without the boxes hidden there: those are no boxes of a new slide
   (`masters/masters.test.ts`: `a box hidden on its layout is not a new slide’s`; for a file's
   own layouts `pptx-artboard/tests/masters.test.ts`: `are no boxes of a new slide`).
   Render-time linkage (a slide drawing its master live) is not done: the
   canvas, thumbnails, show, print and every export draw slides as they are.
-- **PowerPoint:** import reads the first slide master and its layouts as master pages
+- **PowerPoint:** import reads every slide master and its layouts as master pages
   (`listMasterParts`, `parseMasterPart`, the same renderer as slides; the master's
   shapes a layout shows belong to the master page only; a layout's `showMasterSp="0"` is
   `hidesMaster`). Saving onto the original writes
-  back to a changed master or layout part its background and the moves, resizes,
-  deletions and hiding of its own shapes and placeholders, also of one in a group (`tests/masters.test.ts`:
-  `is hidden in the master part, and shown again by a later save`, engine byte surgery, untouched bytes
-  kept). Everything else an edit changed reaches PowerPoint through the slides: a slide
-  whose background graphics changed carries its own copies (`showMasterSp="0"`), and
-  placeholders sit where the slide has them. Export (a deck with no original to save
+  a changed master or layout into its part, its shapes and background, and leaves the slides to
+  it (pptx-mapping.md, Saving a Slide Master edit; hiding there: `tests/masters.test.ts`, `is hidden
+in the master part, and shown again by a later save`). Export (a deck with no original to save
   onto) writes the deck's masters, its own or derived, as real slideMaster and
   slideLayout parts and puts each slide on its layout (pptx-mapping.md, Slide master
   and layouts on export); a deck with neither (every slide on a built-in layout, no
   Slide Master view yet) keeps the blank master part.
-- **Acceptance:** `closing master view moves placeholders and replaces background
+- **Acceptance:** `an edit of the second master reaches its part and its slides alone, and a
+fresh export draws it on them` (`pptx-artboard/tests/masters.test.ts`),
+  `closing master view moves placeholders and replaces background
 graphics on the slides`, `an edited layout saves into slideLayoutN.xml and untouched
 slides stay byte-identical`, `slide master view refuses to add, delete, duplicate or move
 pages`, `closing master view matches master pages by id, not by position`, `slide master
@@ -702,7 +710,9 @@ shows the open page as a tree, as Figma and Photoshop do.
   selects the range), Alt+↑/↓ moves the element one place up or down among its siblings.
   Keys handled by the tree never reach the canvas (the arrows do not nudge).
 - **Rename** by double-click on the name (Enter keeps it, Escape cancels, empty restores the
-  automatic name). **Hide** and **Lock** toggle the element's `hidden` and `locked` per row
+  automatic name). Delete and Cut (keys and menus) leave a locked element where it is and take the
+  unlocked ones of the selection (`components/actions.test.ts`: `Delete and Cut leave a locked
+element where it is`). **Hide** and **Lock** toggle the element's `hidden` and `locked` per row
   (shown on hover, always when set or on touch).
 - **Reorder** by dragging rows: a row (or the selected rows when it is one of them and they
   share a parent) moves above or below another row **of the same parent**, one undo step
@@ -1136,6 +1146,11 @@ size by 1 pt and keep the layer order for other elements`; (`canvas/habits.test.
   the document's text as the HTML export detects it, else the app's). Acceptance
   (`canvas/habits.test.ts`): `the text editor checks spelling in the document's
 language`.
+- **A new text's colour:** a text added from the Text panel, with `T` or as a calculated
+  result is near-black. Where that does not read (4.5 : 1) on the plain fill behind it, it takes
+  the first of the document's scheme colours text, ground, surface and primary that does, else
+  white (`components/panels/panels.test.ts`: `a new text takes a colour that reads on a dark
+page`).
 - **Typing in a shape:** a shape has no text of its own (no data-model change). Enter, F2
   or a double-click on a shape gives it a centred text box grouped with it, the same
   structure the PowerPoint import makes for a shape with text (the shape, then a text box
@@ -1192,6 +1207,26 @@ then draws or erases ink (docs/spec/parity/slides-replacement.md, rows 101–103
 puts the pen down` (`panels/DrawPanel.test.ts`), `the canvas cursor is the default
 once the pen is down` (`canvas/cursor.test.ts`), `V puts an armed tool down`
   (`shortcuts.test.ts`).
+
+### Check design (Slides, Design)
+
+- **Open.** File › Check design (`file.checkDesign`) opens a side panel with no tab of its own.
+  Not in Slide Master view. It needs no AI and sends nothing.
+- **What it lists.** The design critic's errors and warnings (agent-editors.md, Design critic),
+  slide by slide or page by page: the finding in the interface's language
+  (`panels/check-titles.ts`) and the element's name. Infos, the checks for websites and the `style`
+  check are left out. With nothing to list it says "No problems found".
+- **A press on a finding** shows its page and selects its elements, by their group when they are
+  in one.
+- **Fix** is there only for a finding with `ops` (agent-editors.md, Fix ops). It runs them as one
+  undo step.
+- **It follows the document.** 300 ms after an edit it checks the changed pages again. The
+  others keep their result, unless the page size changed.
+
+- Acceptance (`packages/artboard/src/components/panels/CheckPanel.test.ts`): `Check design lists
+the findings and a press selects the element`, `Fix is one undo step and the finding goes`,
+  `an edit checks only its page again`, `another page size checks every page again`; E2E (`check-design.spec.ts`): `Check design finds a text
+off the slide, shows it and fixes it in one undo step`.
 
 ### Annotate for AI (Design, Website & App, Slides)
 

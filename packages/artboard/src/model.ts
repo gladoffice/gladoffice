@@ -48,11 +48,21 @@ export { createMedia, mediaExtension, MEDIA_TYPES } from './media/media'
 export { withPageNumber } from './text/field'
 export { connectionSites, connectorBox, connectorEnds, routeConnectors } from './utils/connectors'
 export { ADJUSTABLE, adjustmentsOf, ROUNDED_RECT_ADJ, roundedRectRadius } from './data/adjust'
-export { graphics, layoutGraphics, masterGraphicsFor, propagateMasters } from './masters/masters'
+export {
+  graphics,
+  inheritedBackground,
+  isFooterBox,
+  layoutGraphics,
+  masterGraphicsFor,
+  masterOf,
+  onLayoutBackground,
+  propagateMasters,
+} from './masters/masters'
 export { deriveTheme, mastersForExport, withMasters } from './masters/derive'
 export { sectionRanges } from './sections/sections'
 export { LIST_INDENT, NUMBER_STYLES, paragraphMarkers } from './text/list'
 export { effectsOf, setEffects } from './animation/effects'
+export { clicksOnly } from './animation/slide-clicks'
 export { buildTimeline, pageContext, paragraphBuild, toChain } from './animation/timeline'
 export { effectOf } from './animation/effects/index'
 export { slamSide } from './animation/effects/block-slam'

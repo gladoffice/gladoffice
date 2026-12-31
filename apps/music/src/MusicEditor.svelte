@@ -4,7 +4,7 @@
   import { letterKey } from '@gladoffice/ui/letter-key'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { normalizeLang, platformShortcuts, type Params } from '@gladoffice/i18n'
-  import { onDestroy, untrack } from 'svelte'
+  import { onDestroy, tick, untrack } from 'svelte'
   import {
     BPM_RANGE,
     PRESETS,
@@ -14,12 +14,12 @@
     durationTicks,
     notesTracks,
     parseKey,
-    pitchName,
+    trackTranspose,
+    writtenName,
     sectionContexts,
     timeVoice,
     voiceEvents,
     type Duration,
-    type Issue,
     type MusicClip,
     type MusicDoc,
     type VoiceNo,
@@ -53,6 +53,7 @@
   import { NotePreview, readPlayOnEntry, writePlayOnEntry } from './preview'
   import type { OpFailure } from '@gladoffice/platform/op-catalog'
   import type { AudioFormat } from './audio-formats'
+  import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
   import { late } from './late-parts.svelte'
   import Panel from './Panel.svelte'
   import PianoKeyboard from './PianoKeyboard.svelte'
@@ -66,7 +67,7 @@
   void zoomGroup.then((group) => (zoomKeys = group))
   import { ZOOM_MAX, ZOOM_MIN, isTextField, zoomStep, zoomTo } from './zoom'
   import NotePalette from './NotePalette.svelte'
-  import { BAR_MENU_KEYS, besideBarNumber, type BarMenuAt } from './bar-menu'
+  import { BAR_MENU_KEYS, besideBarNumber, menuSpans, whenLoaded, type BarMenuAt } from './bar-menu'
   import MusicToolbar from './MusicToolbar.svelte'
   import MusicBanners from './MusicBanners.svelte'
   import ReferenceSlot from './reference/ReferenceSlot.svelte'
@@ -75,8 +76,7 @@
   import { previewChords, suggestOps, type BarSpan, type ChordPreview } from './suggest'
   import { stretchFollower, stretchOps, stretchedSelection } from './note-values.svelte'
   import { isSilent, melodyIsEmpty } from './starter'
-  import { durationKey, formatIssue, trackName } from './names'
-  import { fitOverlay, showPopover } from './overlay'
+  import { durationKey, trackName } from './names'
   import {
     barsOf,
     displayBars,
@@ -86,7 +86,8 @@
     type BarRange,
     type BarSelection,
   } from './loop'
-  import { READ_ONLY, sameAddress, type Address, type MusicController } from './controller.svelte'
+  import { sameAddress, type Address, type MusicController } from './controller.svelte'
+  import { refusal } from './refusal'
   import { lyricStart, sungNotes, type LyricField } from './lyrics'
   import { withFirstVersion } from './lyric-versions'
   import LyricsField from './LyricsField.svelte'
@@ -174,7 +175,8 @@
     musicLibrary.open()
   }
   let message = $state<MusicMessage | null>(null)
-  const statusMessage = $derived(busy ?? player.error ?? message)
+  let midiNotice = $state<MusicMessage | null>(null)
+  const statusMessage = $derived(busy ?? player.error ?? message ?? midiNotice)
   $effect(() => {
     if (failure) message = failure
   })
@@ -188,30 +190,14 @@
   })
   let chord = $state<(BarMenuAt & { beat: number }) | null>(null)
   let menu = $state<BarMenuAt | null>(null)
+  const refused = (error?: unknown) => (message = { key: 'editRefused', error })
   const lateFailed = (error: unknown) => {
     chord = menu = null
-    message = { key: 'editRefused', error }
+    refused(error)
   }
   let looping = $state(false)
 
-  /** What a refused edit says, in the user's language. */
-  function explain(failure: OpFailure): MusicMessage {
-    const error = failure.error
-    if (error === READ_ONLY) return { key: controller.notice }
-    const symbol = /unknown chord symbol "([^"]*)"/.exec(error)?.[1]
-    if (symbol !== undefined) return { key: 'unknownChord', params: { symbol } }
-    if (/crosses the bar line/.test(error)) return { key: 'crossesBarLine' }
-    if (/at least one bar/.test(error)) return { key: 'lastBar' }
-    if (/at least one section/.test(error)) return { key: 'lastSection' }
-    if (/form would be empty/.test(error)) return { key: 'formEmpty' }
-    if (/MIDI 0-127/.test(error)) return { key: 'pitchOutOfRange' }
-    if (/dot is allowed/.test(error)) return { key: 'noDotted64th' }
-    if (/same pitch/.test(error)) return { key: 'tieNeedsSamePitch' }
-    if (/already has pitch/.test(error)) return { key: 'chordHasPitch' }
-    if (/tuplet is in the way/.test(error)) return { key: 'tupletInTheWay' }
-    if (/does not divide into/.test(error)) return { key: 'tripletTooShort' }
-    return { key: 'editRefused' }
-  }
+  const explain = (failure: OpFailure) => refusal(failure, controller.notice)
 
   function apply(ops: unknown[], accept?: (before: MusicDoc, after: MusicDoc) => boolean): boolean {
     const result = controller.apply(ops, accept)
@@ -250,11 +236,15 @@
       bar: address.bar,
       note: address.note,
       pitch:
-        event.pitch === null ? t('rest') : pitchName(chordPitch ?? event.pitch, key, event.spelled),
+        event.pitch === null
+          ? t('rest')
+          : writtenName(chordPitch ?? event.pitch, key, partShift(), event.spelled),
       duration: t(durationKey(event.dur)),
     })
   }
   const track = () => controller.track
+  /** how far the track sounds from where its staff writes it */
+  const partShift = () => (rolling ? 0 : trackTranspose(controller.doc, track()))
 
   /** The palette's input value and voice; entered notes sound unless turned off. */
   let inputDur = $state<Duration>({ base: 4 })
@@ -383,10 +373,10 @@
     return start
   }
   /** Write at the selected event: a rest takes the input value, a note only the pitch. */
-  function write(address: Address, pitch: number): void {
+  function write(address: Address, pitch: number): boolean {
     const event = controller.event(address)
-    if (!event) return
-    run(
+    if (!event) return false
+    return run(
       writeNote(
         controller.doc,
         track(),
@@ -407,7 +397,7 @@
     const clef = clefFor(controller.doc, track())
     // a clef set by the user: its middle line; else a low instrument's centre
     if (centre < 60 && !controller.doc.tracks.find((t) => t.id === track())?.clef) return centre
-    return staffStepPitch(clef, 4, parseKey('C major')!)
+    return staffStepPitch(clef, 4, parseKey('C major')!) + partShift()
   }
   /** A–G: the letter in the key, in the octave nearest the previous note. */
   function letter(index: number, chord: boolean): void {
@@ -419,11 +409,18 @@
     if (chord) {
       if (event.pitch === null) return
       const top = Math.max(event.pitch, ...(event.chord ?? []))
-      run(addChordNote(controller.doc, track(), at, letterPitch(index, top + 4, view.key)))
+      run(
+        addChordNote(
+          controller.doc,
+          track(),
+          at,
+          letterPitch(index, top + 4, view.key, partShift()),
+        ),
+      )
       return
     }
     const near = previousPitch(controller.doc, track(), at) ?? event.pitch ?? startPitch()
-    write(at, letterPitch(index, near, view.key))
+    write(at, letterPitch(index, near, view.key, partShift()))
   }
   /** The voice toggle: the selection moves to the same time in the other voice. */
   function setVoice(next: VoiceNo): void {
@@ -544,7 +541,9 @@
   /** What the bar menu's rows do here (BarMenu.svelte); `open` is the command search's reveal. */
   const barMenu = {
     apply,
+    applyLate: (ops: unknown[]) => whenLoaded(controller, () => apply(ops), refused),
     editChord: (m: BarMenuAt) => (chord = { section: m.section, bar: m.bar, beat: 1, at: m.at }),
+    spans: (m: BarMenuAt) => menuSpans(selectedSpans(), m),
     paste: pasteFromMenu,
     open: () => {
       const bar = currentBar ?? { section: controller.doc.sections[0]!.id, bar: 1 }
@@ -709,17 +708,25 @@
     if (button.matches('[aria-haspopup], [role="menuitem"], [role="menuitemcheckbox"]')) return
     queueMicrotask(() => {
       const now = document.activeElement
-      if (now === button || now === document.body || now === null)
-        editor.querySelector<HTMLElement>('.music-score')?.focus({ preventScroll: true })
+      if (now === button || now === document.body || now === null) focusScore()
     })
   }
 
-  /** the score's zoom and whether Fit width (up to 100 %) holds (docs/spec/music.md, Zoom) */
-  let zoom = $state(1)
-  let fitted = $state(true)
+  const roll = lazyPart(() => import('./roll/PianoRoll.svelte'))
+  const rolling = $derived(
+    controller.pianoRoll &&
+      !!roll.need((error) => {
+        controller.pianoRoll = false
+        lateFailed(error)
+      }),
+  )
+  const staffView = $state({ zoom: 1, fitted: true })
+  const rollView = $state({ zoom: 1, fitted: false })
+  const view = $derived(rolling ? rollView : staffView)
+  const zoom = $derived(view.zoom)
   const zoomBy = (next: number) => {
-    fitted = false
-    zoom = next
+    view.fitted = false
+    view.zoom = next
   }
   /**
    * The zoom keys wherever focus is in the editor; never the browser's page zoom. On the
@@ -730,7 +737,7 @@
     if (!action) return
     event.preventDefault()
     // Ctrl/⌘+0 selects Fit width (up to 100 %); Ctrl/⌘+Alt+0, the others' Fit width, too
-    if (action === 'fit' || action === 'fitWidth') fitted = true
+    if (action === 'fit' || action === 'fitWidth') view.fitted = true
     else zoomBy(action === 'actual' ? 1 : zoomStep(zoom, action === 'in' ? 1 : -1))
   }
 
@@ -832,6 +839,7 @@
     seek(to)
   }
   function toggleLoop(): void {
+    if (controller.recording && !looping) return
     if (looping) {
       looping = false
       loopSpan = null
@@ -879,14 +887,17 @@
     const from = first ?? (currentBar ? { ...currentBar, note: 1 } : undefined)
     const at = lyricStart(controller.doc, track(), from?.voice ?? inputVoice, from)
     if (!at) message = { key: 'lyricsNoNotes' }
-    else moveLyrics({ at, verse: lyricVerse })
+    else {
+      controller.pianoRoll = false
+      moveLyrics({ at, verse: lyricVerse })
+    }
   }
   function moveLyrics(next: LyricField | null): void {
     lyrics = next
     if (next) {
       lyricVerse = next.verse
       controller.select(next.at)
-    } else editor.querySelector<HTMLElement>('.music-score')?.focus({ preventScroll: true })
+    } else focusScore()
   }
   // a note selected with the mouse or a tap moves the open field there; anything else closes it
   $effect(() => {
@@ -988,6 +999,13 @@
   }
 
   let editor: HTMLDivElement
+  const focusScore = () =>
+    editor.querySelector<HTMLElement>('.music-score')?.focus({ preventScroll: true })
+  $effect.pre(() => {
+    if (rolling) lyrics = null
+    if (document.activeElement === editor?.querySelector('.music-score'))
+      void tick().then(focusScore)
+  })
   function closeChord(): void {
     const away = document.activeElement
     chord = null
@@ -1009,46 +1027,8 @@
     return () => clearInterval(timer)
   })
 
-  /** a prefix for the ids this editor's elements refer to */
-  const uid = $props.id()
-  const issueText = $derived(
-    controller.issues.map((i) => formatIssue(i, controller.doc, strings)).join('\n'),
-  )
-  /** the problems list, open above the count (docs/spec/music/editor.md, Problems list) */
-  let issuesAt = $state<{ x: number; y: number; gap: number } | null>(null)
   /** the Keyboard shortcuts list, opened from the status bar (editors.md, Keyboard shortcuts button) */
   let shortcutsOpen = $state(false)
-  /** A problem's row: its note or bar is selected, a setting opens its panel tab. */
-  function goToIssue(issue: Issue): void {
-    issuesAt = null
-    editor.querySelector<HTMLElement>('.music-score')?.focus({ preventScroll: true })
-    if (issue.section && issue.bar) {
-      if (
-        issue.note &&
-        issue.track &&
-        notesTracks(controller.doc).some((t) => t.id === issue.track)
-      ) {
-        controller.track = issue.track
-        controller.select({
-          section: issue.section,
-          bar: issue.bar,
-          note: issue.note,
-          ...(issue.voice ? { voice: issue.voice } : {}),
-        })
-        return
-      }
-      const index = displayBars(controller.doc).findIndex(
-        (b) => b.section === issue.section && b.bar === issue.bar,
-      )
-      if (index >= 0) selectBars(index, false, false)
-    } else if (issue.scope === 'master' || issue.scope === 'reverb') {
-      panelTab = 'master'
-      panelSheet = true
-    } else if (issue.scope === 'instrument' || issue.scope === 'mix') {
-      panelTab = 'tracks'
-      panelSheet = true
-    }
-  }
   const hintText = $derived.by(() => {
     const current = hint
     if (!current) return ''
@@ -1080,7 +1060,7 @@
     if (event.key === 'Escape') {
       event.preventDefault()
       menu = null
-      editor.querySelector<HTMLElement>('.music-score')?.focus({ preventScroll: true })
+      focusScore()
     } else if (to !== undefined) {
       event.preventDefault()
       items[to]?.focus()
@@ -1242,6 +1222,14 @@
     if (chord && event?.pitch != null) run(addChordNote(controller.doc, track(), at, pitch))
     else write(at, pitch)
   }
+  const midi = lazyPart(() => import('./MidiInput.svelte'))
+  const midiInput = $derived(
+    controller.midiKeyboard &&
+      midi.need((error) => {
+        controller.midiKeyboard = false
+        lateFailed(error)
+      }),
+  )
   const pianoKeyInfo = $derived(parseKey(controller.doc.global.key) ?? parseKey('C major')!)
 </script>
 
@@ -1345,63 +1333,86 @@
           onMusicLibrary={openMusicLibrary}
         />
       {/if}
-      <ScoreView
-        {controller}
-        {player}
-        {strings}
-        lang={normalizeLang(lang)}
-        onChord={(section, bar, beat, at) => {
-          if (!listening) chord = { section, bar, beat, at }
-        }}
-        onBarMenu={(section, bar, at) => {
-          if (!listening) menu = { section, bar, at }
-        }}
-        onWrite={(address, pitch) => {
-          if (!listening) write(address, pitch)
-        }}
-        onChordNote={(address, pitch) => {
-          if (!listening) run(addChordNote(controller.doc, track(), address, pitch))
-        }}
-        onMove={(address, steps, pitch) => {
-          if (!listening) run(movePitch(controller.doc, track(), address, steps, pitch), [address])
-        }}
-        voice={inputVoice}
-        onVoice={(v) => (inputVoice = v)}
-        {inputDur}
-        onFailure={(key) => (message = { key })}
-        {accompaniment}
-        {showTempo}
-        previewChords={suggestion?.chords ?? null}
-        bars={barsOf(barSelection)}
-        {loopBars}
-        onBar={selectBars}
-        onClear={clearSelection}
-        onRename={(title) => apply([{ op: 'setMeta', title }])}
-        bind:zoom
-        bind:fitted
-        onAccompaniment={(track) => {
-          if (listening) return
-          message = null
-          hint = { track }
-        }}
-        lyricField={lyrics}
-      >
-        {#snippet lyricInput(spot: { x: number; y: number; size: number })}
-          {#if lyrics}
-            <LyricsField
-              {controller}
-              field={lyrics}
-              label={lyricLabel(lyrics)}
-              x={spot.x}
-              y={spot.y}
-              size={spot.size}
-              apply={(ops) => apply(withFirstVersion(controller.doc, ops, lang))}
-              onMove={moveLyrics}
-              onCut={() => (message = { key: 'lyricsCut' })}
-            />
-          {/if}
-        {/snippet}
-      </ScoreView>
+      {#if rolling && roll.component}
+        <roll.component
+          {controller}
+          {player}
+          {strings}
+          {t}
+          keys={shortcut(t('keyboardShortcuts'))}
+          {inputDur}
+          voice={inputVoice}
+          onVoice={(v) => (inputVoice = v)}
+          {selected}
+          {sound}
+          {apply}
+          bars={barsOf(barSelection)}
+          {loopBars}
+          onBar={selectBars}
+          onClear={clearSelection}
+          bind:zoom={rollView.zoom}
+          bind:fitted={rollView.fitted}
+        />
+      {:else}
+        <ScoreView
+          {controller}
+          {player}
+          {strings}
+          lang={normalizeLang(lang)}
+          onChord={(section, bar, beat, at) => {
+            if (!listening) chord = { section, bar, beat, at }
+          }}
+          onBarMenu={(section, bar, at) => {
+            if (!listening) menu = { section, bar, at }
+          }}
+          onWrite={(address, pitch) => {
+            if (!listening) write(address, pitch)
+          }}
+          onChordNote={(address, pitch) => {
+            if (!listening) run(addChordNote(controller.doc, track(), address, pitch))
+          }}
+          onMove={(address, steps, pitch) => {
+            if (!listening)
+              run(movePitch(controller.doc, track(), address, steps, pitch), [address])
+          }}
+          voice={inputVoice}
+          onVoice={(v) => (inputVoice = v)}
+          {inputDur}
+          onFailure={(key) => (message = { key })}
+          {accompaniment}
+          {showTempo}
+          previewChords={suggestion?.chords ?? null}
+          bars={barsOf(barSelection)}
+          {loopBars}
+          onBar={selectBars}
+          onClear={clearSelection}
+          onRename={(title) => apply([{ op: 'setMeta', title }])}
+          bind:zoom={staffView.zoom}
+          bind:fitted={staffView.fitted}
+          onAccompaniment={(track) => {
+            if (listening) return
+            message = null
+            hint = { track }
+          }}
+          lyricField={lyrics}
+        >
+          {#snippet lyricInput(spot: { x: number; y: number; size: number })}
+            {#if lyrics}
+              <LyricsField
+                {controller}
+                field={lyrics}
+                label={lyricLabel(lyrics)}
+                x={spot.x}
+                y={spot.y}
+                size={spot.size}
+                apply={(ops) => apply(withFirstVersion(controller.doc, ops, lang))}
+                onMove={moveLyrics}
+                onCut={() => (message = { key: 'lyricsCut' })}
+              />
+            {/if}
+          {/snippet}
+        </ScoreView>
+      {/if}
     </div>
     <Panel
       {controller}
@@ -1419,6 +1430,24 @@
       {lang}
     />
   </div>
+  {#if midiInput}
+    {@const MidiInput = midiInput}
+    <MidiInput
+      {controller}
+      {player}
+      voice={inputVoice}
+      {currentBar}
+      takeName={t('recordTake')}
+      {cursor}
+      {write}
+      {run}
+      {apply}
+      {sound}
+      stopLoop={() => looping && toggleLoop()}
+      say={(next) => (message = next)}
+      bind:notice={midiNotice}
+    />
+  {/if}
   {#if piano}
     <PianoKeyboard
       keyInfo={pianoKeyInfo}
@@ -1428,7 +1457,7 @@
     />
   {/if}
 
-  <div class="music-status">
+  <div class="music-status" data-status-bar>
     <span
       >{lyrics
         ? lyricLabel(lyrics)
@@ -1437,7 +1466,7 @@
               controller.doc.tracks.find((t) => t.id === controller.track)!,
               strings,
             )}: ${describe(first)}`
-          : t('hintSelect')}</span
+          : t(rolling ? 'pianoRollHint' : 'hintSelect')}</span
     >
     <!-- the live region is there before its first message (shell.md, Long actions) -->
     <!-- eslint-disable svelte/no-useless-mustaches -- {' '} keeps the space before the percentage, which Svelte trims at the start of an {#if} block -->
@@ -1469,24 +1498,17 @@
       >
     {/if}
     <span class="music-status-end" role="group" aria-label={t('scoreView')}>
-      {#if controller.issues.length}
-        <!-- a button: keyboard and screen-reader users reach the list (Problems list) -->
-        <button
-          type="button"
-          class="music-issues"
-          title={issueText}
-          aria-describedby="{uid}-issues"
-          aria-haspopup="dialog"
-          aria-expanded={!!issuesAt}
-          onclick={(event) => {
-            const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
-            // below the count when there is room, else above it
-            issuesAt = issuesAt
-              ? null
-              : { x: box.left, y: (box.top + box.bottom) / 2, gap: box.height / 2 + 4 }
-          }}>{t('issueCount', { count: controller.issues.length })}</button
-        >
-        <span id="{uid}-issues" hidden>{issueText}</span>
+      {#if controller.issues.length && late.IssueList.need(refused)}
+        <late.IssueList.component
+          {controller}
+          {focusScore}
+          {strings}
+          {selectBars}
+          onPanel={(tab) => {
+            panelTab = tab
+            panelSheet = true
+          }}
+        />
       {/if}
       <span
         >{t(controller.doc.global.key.endsWith('minor') ? 'keyMinor' : 'keyMajor', {
@@ -1516,8 +1538,8 @@
           onZoomTo={(next) => zoomBy(zoomTo(next))}
           onZoomOut={() => zoomBy(zoomStep(zoom, -1))}
           onZoomIn={() => zoomBy(zoomStep(zoom, 1))}
-          onFitWidth={() => (fitted = !fitted)}
-          fit={fitted ? 'width' : null}
+          onFitWidth={() => (view.fitted = !view.fitted)}
+          fit={view.fitted ? 'width' : null}
           class="music-zoom"
           buttonClass="music-zoom-button"
           sliderClass="music-zoom-slider"
@@ -1560,30 +1582,6 @@
         onClose={() => (transposeAt = null)}
       />
     {/await}
-  {/if}
-
-  {#if issuesAt}
-    <!-- an auto popover: Escape and a press outside close it -->
-    <div
-      class="music-popover music-list-popover music-issue-list"
-      popover="auto"
-      role="dialog"
-      aria-label={t('issuesList')}
-      tabindex="-1"
-      use:showPopover
-      use:fitOverlay={issuesAt}
-      ontoggle={(event) => event.newState === 'closed' && (issuesAt = null)}
-    >
-      <ul>
-        {#each controller.issues as issue, index (index)}
-          <li>
-            <button type="button" onclick={() => goToIssue(issue)}
-              >{formatIssue(issue, controller.doc, strings)}</button
-            >
-          </li>
-        {/each}
-      </ul>
-    </div>
   {/if}
 
   {#if shortcutsOpen}

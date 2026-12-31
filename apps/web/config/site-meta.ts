@@ -48,7 +48,11 @@ const schemaFiles = (name: string, major: number, minor: number) => [
   `schema/${name}-${major}.${minor}.json`,
 ]
 
-export const GLAD_SCHEMA_FILES = schemaFiles('glad', GLAD_SCHEMA_VERSION, GLAD_MINOR)
+/** 6.0 was published: its address stays, with this schema, as a minor only adds fields */
+export const GLAD_SCHEMA_FILES = [
+  ...schemaFiles('glad', GLAD_SCHEMA_VERSION, GLAD_MINOR),
+  'schema/glad-6.0.json',
+]
 
 /** a schema kept as data, with the file's own address as its id (as `gladSchema(id)`) */
 const withId = <T extends { $schema: string }>(schema: T, siteUrl: string, file: string) => {

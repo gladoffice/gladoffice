@@ -5,6 +5,7 @@
 // within its source, unique ids, sources that match their bytes) the reader checks.
 import {
   CLIP_FIELDS,
+  CURVE_FIELDS,
   DUCKING_FIELDS,
   FADE_FIELDS,
   GLADAUDIO_MINOR,
@@ -92,6 +93,22 @@ export function gladaudioSchema(
     },
     ['amount', 'attack', 'release'],
   )
+  const curve = ([min, max]: readonly [number, number]) => ({
+    type: 'array',
+    minItems: 1,
+    maxItems: LIMITS.curvePoints,
+    items: {
+      type: 'array',
+      prefixItems: [FRAMES, range(min, max)],
+      items: false,
+      minItems: 2,
+    },
+  })
+  const curves = object(
+    CURVE_FIELDS,
+    { volume: curve(LIMITS.volumeCurve), pan: curve(LIMITS.panCurve) },
+    [],
+  )
   const track = object(
     TRACK_FIELDS,
     {
@@ -102,6 +119,7 @@ export function gladaudioSchema(
       mute: { type: 'boolean' },
       solo: { type: 'boolean' },
       ducking,
+      curves,
       colour: NAME,
       clips: { type: 'array', maxItems: LIMITS.clips, items: { $ref: '#/$defs/clip' } },
       extensions: { type: 'object' },

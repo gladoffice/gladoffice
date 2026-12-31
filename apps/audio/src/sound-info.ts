@@ -221,7 +221,8 @@ async function soundBytes(
   // cannot hold is left out and named; into the file itself nothing may be left out (Tags);
   // a FLAC from a FLAC carries its cover art. The labels are the mixed state's, as the sound is
   const marked = { labels: state.labels, sampleRate: doc.sampleRate, length }
-  const from = { channelCount: doc.channelCount, sampleRate: doc.sampleRate, moved }
+  const { channelCount, sampleRate, speakers } = doc
+  const from = { channelCount, sampleRate, speakers, moved }
   const how = { toSource: inPlace, source: tagSource ?? source, from, marked }
   const out = tagged(labelled, state.meta, how)
   return { bytes: out.bytes, state, rev, dropped: out.dropped }

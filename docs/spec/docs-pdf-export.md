@@ -468,6 +468,11 @@ of its section, never a width` (`apps/docs/tests/pagination.test.ts`). The same 
 over a corpus of real files with `tools/docs-fidelity/print-text.mjs` (its README, Printed
 text).
 
+## Tags
+
+Every export as PDF is a tagged PDF: headings, lists, tables, figures and links in reading order, with
+the document's language and title ([document-accessibility.md](document-accessibility.md), Part B).
+
 ## Bookmarks
 
 Audit D6 (2026-11-18): Word writes a PDF's bookmarks from the headings; so does Docs. Alpha
@@ -498,7 +503,7 @@ page of its words`).
   `src/office-page.ts`: the file opens in the Docs editor on a page of a local Chrome,
   Chromium or Edge, and its `exportAs('pdf')` makes the bytes) goes through this exporter
   (`renderSheets`), so it writes bookmarks too.
-- Acceptance (`apps/docs/tests/docs-pdf-outline.test.ts`): `the outline nests the headings
+- Acceptance (`packages/pdf-text/tests/outline.test.ts`): `the outline nests the headings
 by level and points at where each starts`, `a document without headings gets no
 outline`; E2E `e2e/web/docs-pdf-outline.spec.ts` (`Export PDF writes bookmarks from the
 headings`, `Export PDF puts a bookmark and a link on the page that shows them`).

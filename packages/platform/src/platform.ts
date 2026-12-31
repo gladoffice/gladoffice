@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { downloadFile, inputFiles, mimeTypeForName, pickerTypes } from './browser'
-import { awayMutations, forgetMutations, keepMutations, recentFiles } from './recent-files'
+import {
+  awayMutations,
+  forgetMutations,
+  keepMutations,
+  recentFiles,
+  renameAway,
+} from './recent-files'
 import { equalFileContent, IndexedDbStorage, PART } from './storage'
 import { sameBytes } from './same-bytes'
 import { checkExtension, ownExtensions, requiredExtensions } from './save-extension'
@@ -210,7 +216,18 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   const handles = new Map<string, BrowserFileHandle | DirectoryHandleLike | null>()
   const imported = new WeakMap<File, string>()
   const saveResults = new Map<string, SaveResult>()
-  const saves = new Map<string, Promise<OfficeFile>>()
+  /** the last save or rename of each file, which the next one waits for */
+  const saves = new Map<string, Promise<unknown>>()
+  function inTurn<T>(id: string, run: () => Promise<T>): Promise<T> {
+    const previous = saves.get(id)
+    const pending = previous ? previous.then(run, run) : run()
+    saves.set(id, pending)
+    const cleanup = () => {
+      if (saves.get(id) === pending) saves.delete(id)
+    }
+    void pending.then(cleanup, cleanup)
+    return pending
+  }
   /** the files opened in this session whose copy storage had no room for, and why */
   const unkept = new Map<string, PlatformError>()
   /** those of them whose handle it had no room for either: `handles` alone knows them */
@@ -546,12 +563,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       throw error
     }
     await ensureWritable(picked)
-    return (await import('./package-folder')).saveFolderHandle(
-      picked,
-      input.name,
-      input.bytes,
-      replace,
-    )
+    const { saveFolderHandle } = await import('./package-folder')
+    return saveFolderHandle(picked, input.name, input.bytes, replace)
   }
 
   async function saveFile(input: OfficeFile, saveOptions: SaveOptions): Promise<OfficeFile> {
@@ -579,7 +592,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     // A new file or Save As must open the picker before any asynchronous storage access.
     if (saveOptions.saveAs && saveOptions.folder) {
       saveOptions.onPick?.()
-      handle = await chooseFolder(input, saveOptions.replaceFolder?.bind(saveOptions))
+      handle = await chooseFolder(input, saveOptions.replaceFolder)
       picked = true
     } else if (saveOptions.saveAs && picker) {
       handle = await pick()
@@ -613,7 +626,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       ...(handle && isDirectoryHandle(handle) ? { form: 'folder' as const } : {}),
     }
     let method: SaveResult['method']
-    saveOptions.onWrite?.()
+    saveOptions.onWrite?.(own)
     if (handle) {
       let expected: Uint8Array[] | undefined
       if (own && !saveOptions.replace) {
@@ -801,9 +814,9 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   }
 
   /**
-   * The file's stored copy takes the new name (docs/spec/shell.md, Tabs › Names). The file on
-   * disk is not renamed: `FileSystemFileHandle.move()` may replace a file that has the name,
-   * and a handle cannot tell whether there is one.
+   * The file's stored copy takes the new name (docs/spec/shell.md, Tabs › Names), and in the
+   * desktop app the file on disk. A browser does not rename that: `FileSystemFileHandle.move()`
+   * may replace a file that has the name, and a handle cannot tell whether there is one.
    */
   async function renameFile(id: string, name: string): Promise<RenameOutcome> {
     const handle = handles.has(id)
@@ -812,6 +825,25 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     const stored = await storage.get<StoredFile>('files', id)
     const mutations: StorageMutation[] = []
     if (stored) mutations.push(...keepMutations({ ...stored, file: { ...stored.file, name } }))
+    const moved =
+      handle && !isDirectoryHandle(handle)
+        ? await handle.renamed?.(name).catch(() => undefined)
+        : undefined
+    if (moved) {
+      try {
+        if (!stored) mutations.push(...(await renameAway(storage, id, name)))
+        mutations.push({ store: 'handles', key: id, value: { id, handle: moved } })
+        await storage.write(mutations)
+        handles.set(id, moved)
+        return 'renamed'
+      } catch (error) {
+        // after a restart only storage knows the path: the file goes back to the one it has
+        const back = await moved.renamed?.(handle!.name).catch(() => undefined)
+        handles.set(id, back ?? moved)
+        if (!back) savedElsewhere.add(id)
+        throw error
+      }
+    }
     // The handle still names the old file: a tab reopened from Recent has no Save As
     // promise, so without the handle its next Save asks where instead of overwriting.
     // A file with no stored copy keeps it: only the handle leads to it, under its old name.
@@ -824,7 +856,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
 
   return {
     files: {
-      rename: (id, name) => visible('Rename file', () => renameFile(id, name)),
+      rename: (id, name) => inTurn(id, () => visible('Rename file', () => renameFile(id, name))),
       open: (openOptions) => visible('Open files', () => openFiles(openOptions)),
       fromFile: (file) => visible('Import file', () => importFile(file)),
       openHandles: (selected) => visible('Open files', () => importHandles(selected)),
@@ -867,15 +899,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       save(file, saveOptions = {}) {
         // Snapshot immediately, before the caller can mutate a view into engine-owned memory.
         const snapshot = heldFile(file)
-        const previous = saves.get(file.id)
-        const run = () => visible('Save file', () => saveFile(snapshot, saveOptions))
-        const pending = previous ? previous.then(run, run) : run()
-        saves.set(file.id, pending)
-        const cleanup = () => {
-          if (saves.get(file.id) === pending) saves.delete(file.id)
-        }
-        void pending.then(cleanup, cleanup)
-        return pending
+        return inTurn(file.id, () => visible('Save file', () => saveFile(snapshot, saveOptions)))
       },
       export: (file) => visible('Export file', () => exportFile(copyOfficeFile(file))),
       get: (id, getOptions) => visible('Read file', () => storedFile(id, getOptions)),

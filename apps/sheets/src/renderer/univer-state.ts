@@ -119,7 +119,13 @@ export interface LazyWorkbookState {
   readonly editJournal: EditJournal
   /// preloadRunning: preloadEntireWorkbook is filling the model — viewport
   /// loads must not evict installed rows or shrink loadedRanges meanwhile.
-  readonly flags: { preloadComplete: boolean; preloadRunning: boolean }
+  /// pastGrid: an entered formula reads cells the grid does not have (past-grid.ts); it is
+  /// 'loading' until the full load has given it its result, 'none' where that cannot be.
+  readonly flags: {
+    preloadComplete: boolean
+    preloadRunning: boolean
+    pastGrid?: 'loading' | 'none' | undefined
+  }
   /// Closure mode: on streamed workbooks whose formula dependency closure is
   /// small, the closure cells are installed once and pinned (re-applied after
   /// viewport eviction) so the engine recalculates them live.
@@ -319,6 +325,33 @@ export function nameFilter(params: unknown): void {
   to.table ??= filterTable.of(to.subUnitId)
 }
 
+/// How many steps Undo goes back: STACK_CAPACITY in patches/@univerjs%2Fcore@0.25.1.patch.
+export const UNDO_STEPS = 100
+/// The newest steps stay whatever they hold, as many as Univer itself keeps.
+const ANY_SIZE_STEPS = 20
+/// What the steps before those may hold together: 100,000 written cells, each as it was and as it
+/// is. A write of 50,000 cells holds about 11 MB, so 100 of them would hold over 1 GB.
+const OLDER_STEP_CELLS = 200_000
+/// Only the newest step still grows, so an older one is counted once.
+const countedSteps = new WeakMap<UndoRedoItemLike, number>()
+
+/// How many of the oldest steps are too much for the memory.
+function stepsPastBudget(stack: readonly UndoRedoItemLike[]): number {
+  let cells = 0
+  for (let at = stack.length - ANY_SIZE_STEPS - 1; at >= 0; at--) {
+    const step = stack[at]!
+    let size = countedSteps.get(step)
+    if (size === undefined) {
+      const redoMutations = [...(step.undoMutations ?? []), ...(step.redoMutations ?? [])]
+      size = undoPayloadCells({ unitID: step.unitID, redoMutations }, OLDER_STEP_CELLS)
+      countedSteps.set(step, size)
+    }
+    cells += size
+    if (cells > OLDER_STEP_CELLS) return at + 1
+  }
+  return 0
+}
+
 let undoFilterInstalled = false
 
 /// Drops undo-stack entries pushed while journalSuppression is active.
@@ -365,10 +398,17 @@ export function installJournalSuppressionUndoFilter(): void {
       }
     }
     originalPush.call(this, item)
-    if (aiBulkUndoGate.active)
-      aiBulkUndoGate.item = (this as { _getUndoStack?(unitId: string): unknown[] | null })
-        ._getUndoStack?.(item.unitID)
-        ?.at(-1)
+    const history = this as {
+      _getUndoStack(unitId: string): UndoRedoItemLike[] | null
+      _updateStatus(): void
+    }
+    const stack = history._getUndoStack(item.unitID)
+    const past = stack ? stepsPastBudget(stack) : 0
+    if (past) {
+      stack!.splice(0, past)
+      history._updateStatus()
+    }
+    if (aiBulkUndoGate.active) aiBulkUndoGate.item = stack?.at(-1)
   }
 }
 

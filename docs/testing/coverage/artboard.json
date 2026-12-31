@@ -1868,6 +1868,26 @@
       "status": "covered"
     },
     {
+      "id": "context.Hide fold guides",
+      "label": "Hide fold guides",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
+      "tests": [
+        "packages/artboard/src/components/canvas/fold-layer.test.ts › a folded page shows its lines and names, and the menu hides them"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "context.Show fold guides",
+      "label": "Show fold guides",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
+      "tests": [
+        "packages/artboard/src/components/canvas/fold-layer.test.ts › a folded page shows its lines and names, and the menu hides them"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "context.Copy",
       "label": "Copy",
       "surface": "context-menu",
@@ -4574,6 +4594,16 @@
       "status": "covered"
     },
     {
+      "id": "toolbar.top.Check design",
+      "label": "Check design",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
+      "tests": [
+        "e2e/web/check-design.spec.ts › Check design finds a text off the slide, shows it and fixes it in one undo step"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "toolbar.top.Export video",
       "label": "Export video",
       "surface": "toolbar",
@@ -4761,6 +4791,17 @@
       "tests": [
         "packages/artboard/src/components/toolbar/top-bar.test.ts › Loop until Esc is a checkable row that toggles the deck's loop and undoes",
         "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › a looping show goes from the last slide to the first"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.top.Record…",
+      "label": "Record…",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/ShowMenu.svelte",
+      "tests": [
+        "e2e/web/record-talk.spec.ts › a talk is recorded, saved, reopened and exported as a video",
+        "packages/artboard/src/components/toolbar/top-bar.test.ts › the present menu lists Normal, Presenter view and Record, then custom shows"
       ],
       "status": "covered"
     },
@@ -7104,6 +7145,16 @@
       "defined": "packages/artboard/src/gallery/GalleryFilterRow.svelte",
       "tests": [
         "packages/artboard/src/gallery/filters.test.ts › the model filter chooses authors and searches them"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "gallery.filters.Motion",
+      "label": "Motion",
+      "surface": "gallery",
+      "defined": "packages/artboard/src/gallery/GalleryFilterRow.svelte",
+      "tests": [
+        "packages/artboard/src/gallery/filters.test.ts › the Motion filter shows only where templates with motions are listed, and keeps those with any chosen one"
       ],
       "status": "covered"
     },

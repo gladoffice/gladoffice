@@ -68,11 +68,14 @@ describe('gladoffice create --type xlsx / sheet', () => {
     const r = await run(['create', '--type', 'xlsx', '--from', table, '--out', out, '--json'])
     expect(r.code).toBe(0)
     expect(r.json().detail).toMatchObject({ sheets: 1, cells: 8, formulas: 1 })
-    // a created workbook stores the engine's formula values (spreadsheet.md, A brand-new
-    // CLI workbook gets the engine's values), and Excel still computes on open
-    expect(r.json().detail).toMatchObject({ cached_values: false, engine_values: 1 })
+    // spreadsheet.md, A new CLI workbook has the engine's values
+    expect(r.json().detail).toMatchObject({
+      cached_values: false,
+      engine_values: 1,
+      formulas_without_value: 0,
+    })
     const sheet = await part(out, 'xl/worksheets/sheet1.xml')
-    expect(sheet).toMatch(/<f>SUM\(B2:B3\)<\/f><v>5<\/v>/)
+    expect(sheet).toContain('<f>SUM(B2:B3)</f><v>5</v>')
     expect(sheet).toContain('Apple')
     expect(await part(out, 'xl/workbook.xml')).toMatch(/<calcPr\b[^>]*\bfullCalcOnLoad="1"/)
     expect(await part(out, 'xl/styles.xml')).toContain('<cellXfs')

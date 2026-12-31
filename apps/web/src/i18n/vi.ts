@@ -107,6 +107,7 @@ export default {
   convertTo: 'Chuyển đổi sang',
   convertOneForAll: 'Một định dạng cho tất cả',
   convertPerType: 'Một định dạng cho mỗi loại',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'Hình ảnh',
   convertQuality: 'Chất lượng',
   convertResize: 'Đổi kích thước',
@@ -338,6 +339,7 @@ export default {
   storageUnavailable: 'Không dùng được bộ nhớ trình duyệt: {error}',
   errorDiskFull:
     'Ổ đĩa đã đầy. Hãy giải phóng dung lượng rồi thử lại, hoặc dùng “Lưu dưới dạng” để lưu tài liệu đang mở vào nơi khác.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Trình duyệt này không cho phép lưu lựa chọn ngôn ngữ.',
   recoveryAvailable: 'Có bản sao khôi phục cục bộ của “{name}”.',
   recoveryAvailableMany: 'Công việc chưa lưu từ phiên trước: {n} tài liệu.',
@@ -425,6 +427,7 @@ export default {
   fontNoticeSimilarFont: 'một phông chữ tương tự',
   fontsReplacedAsk: 'Các phông chữ này không có ở đây và sẽ được thay thế: {fonts}',
   fontsReplacedContinue: 'Tiếp tục',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'Trình chỉnh sửa cho tệp này',
   openWithEditor: 'Mở bằng {editor}',
   markdownAsSource: 'Đang chỉnh sửa nguồn Markdown.',
@@ -489,8 +492,6 @@ export default {
   errorFileInUse: 'Tệp đang được chương trình khác sử dụng. Hãy thử lại.',
   errorFolderMissing:
     'Không tìm thấy ổ đĩa hoặc thư mục chứa tệp. Hãy kết nối rồi thử lại, hoặc lưu tài liệu đang mở ở nơi khác bằng Lưu dưới dạng.',
-  replaceFolderConfirm: '{name} đã tồn tại trong thư mục này. Thay thế mục đó?',
-  replaceFolder: 'Thay thế',
   starFile: 'Gắn dấu sao cho “{name}”',
   unstarFile: 'Bỏ dấu sao khỏi “{name}”',
   removeRecent: 'Xóa “{name}” khỏi danh sách',
@@ -717,6 +718,7 @@ export default {
   errorNewerPackage: '{name} được tạo bằng phiên bản GladOffice mới hơn. Hãy lưu vào thư mục khác.',
   errorNewerFile: '{name} được tạo bằng phiên bản GladOffice mới hơn. Hãy lưu với tên khác.',
   errorOtherKind: '{name} chứa một loại tài liệu GladOffice khác. Hãy chọn tên khác.',
+  replaceFolderConfirm: '{name} đã tồn tại trong thư mục này. Thay thế mục đó?',
   errorUncheckedTarget:
     'Không đọc được {name} để kiểm tra xem dự án có được tạo bằng phiên bản GladOffice mới hơn hay không. Hãy lưu với tên khác.',
   errorChangedOnDisk:
@@ -824,6 +826,8 @@ export default {
     '{name} có tệp lớn ({size}). Lịch sử lưu một bản sao đầy đủ mỗi khi có thay đổi, nên dung lượng thư mục tăng thêm một lượng như vậy mỗi lần.',
   gitIgnoresDocument:
     'Git bỏ qua “{path}”, nên các phiên bản của “{name}” được giữ lại trên thiết bị này, không phải trong lịch sử của thư mục.',
+  gitVersionKeptHere:
+    'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Lưu kèm ghi chú…',
   saveWithNote: 'Lưu kèm ghi chú',
   saveNote: 'Ghi chú',
@@ -863,6 +867,8 @@ export default {
   hiddenDataRemove: 'Xóa',
   hiddenDataRemoved:
     'Đã xóa dữ liệu ẩn và mở lại tài liệu. Bạn chỉ có thể hoàn tác các thay đổi từ thời điểm này trở đi.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Không thể kiểm tra tài liệu: {error}',
   hiddenDataChanged:
     'Tài liệu đã thay đổi trong lúc xóa dữ liệu ẩn nên không có dữ liệu nào bị xóa. Hãy thử lại.',

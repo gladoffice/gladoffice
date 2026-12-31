@@ -105,6 +105,12 @@ export const docsWorkers: WorkerOnUseRule[] = [
   },
 ]
 
+/** the readers the .docx engine loads for a document that needs them, in a worker or the page */
+const docxReaders: AfterOpenRule = {
+  module: /\/packages\/docx-engine\/src\/(?:mtef|glad\/diagram-parts)\.ts$/,
+  why: 'the MathType equations and the SmartArt of a .docx that has them, on its open and its save (docx-engine parse.ts, patch.ts), so one opens and saves the same the first time offline',
+}
+
 /** the .docx build worker's own lazy parts (`workerPartsOnUse`) */
 export const docsWorkerParts: AfterOpenRule[] = [
   {
@@ -130,6 +136,7 @@ export const docsWorkerParts: AfterOpenRule[] = [
     module: /\/packages\/docs-core\/src\/model3d\/docx\.ts$/,
     why: "the 3D pictures' save pass the .docx build loads for a document with a 3D picture (model3d-open.ts), so a first offline save of one finds it",
   },
+  docxReaders,
 ]
 
 /** the shared colour field, which Image's tool rail loads after the first open (`likelyAfterOpen`) */
@@ -171,8 +178,8 @@ export const officeLastSteps: AfterOpenRule = {
 export const artboardOnUse: AfterOpenRule[] = [
   {
     module:
-      /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Shortcuts)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView)|toolbar\/(?:ChartDataDialog|ChartControls|SmartArtControls|ShowMenu)|panels\/(?:Design|Elements|Text|Uploads|Draw|Layers|Comments|Animate)Panel|library\/TemplateLibrary|canvas\/(?:MasterViewBar|PenChip)|find\/FindBar|pickers\/ColorPicker)\.svelte$|\/packages\/ui\/src\/wheel-zoom\.ts$/,
-    why: 'the dialogs, the show, the sorter and outline views, the side panels, the template library, the mode bars except Annotate for AI, the controls of a selected chart or diagram, the colour picker and the wheel pager',
+      /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Shortcuts)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView|FoldLayer)|toolbar\/(?:ChartDataDialog|ChartControls|LineControls|SmartArtControls|ShowMenu)|panels\/(?:(?:Design|Elements|Text|Uploads|Draw|Layers|Comments|Animate)Panel|SegmentNotes)|library\/TemplateLibrary|canvas\/(?:MasterViewBar|PenChip)|find\/FindBar|pickers\/ColorPicker)\.svelte$|\/packages\/ui\/src\/wheel-zoom\.ts$/,
+    why: 'the dialogs, the show, the sorter and outline views, the side panels, the template library, the mode bars except Annotate for AI, the fold guides of a leaflet, the notes of the segments of a timeline, the controls of a selected chart, line or diagram, the colour picker and the wheel pager',
   },
   {
     module: /\/packages\/artboard\/src\/export\/(?:glad-package|pptx-pages)\.ts$/,
@@ -472,6 +479,10 @@ export const subtitlesOnUse: AfterOpenRule[] = [
     why: 'the linked video or sound with its waveform, the Timing dialogs, Find and replace (subtitles.md, 9), so a first offline use finds them',
   },
   {
+    module: /\/apps\/subtitles\/src\/long-wave\.ts$/,
+    why: 'the decoder in pieces for the waveform of a sound over 20 minutes, with Mediabunny, so a first offline use finds it',
+  },
+  {
     module: /\/apps\/subtitles\/src\/ask-losses\.ts$|\/packages\/platform\/src\/text-legacy\.ts$/,
     why: 'the question before a save that loses something, and the encodings other than Unicode a file is saved back in, so a first offline save has both',
   },
@@ -524,6 +535,10 @@ export const audioOnUse: AfterOpenRule[] = [
     module:
       /\/(?:apps\/audio\/src\/SoundPicker\.svelte|packages\/music-core\/src\/sfx\/index\.ts)$/,
     why: 'the sound effects picker and the renderer of the sounds it inserts, so a first offline insert finds them',
+  },
+  {
+    module: /\/(?:apps\/audio\/src\/score|packages\/music-library\/src\/preview\.svelte)\.ts$/,
+    why: 'a score track (audio.md, Score tracks): its reader and the player whose Worker renders it, so a project with a song opens offline',
   },
 ]
 
@@ -579,6 +594,8 @@ export const docsLikely: AfterOpenRule[] = [
 
 /** Docs' parts loaded on first use and kept offline (`onUseAfterOpen`) */
 export const docsOnUse: AfterOpenRule[] = [
+  // the page parses and saves itself where its workers cannot run
+  docxReaders,
   {
     module: /\/packages\/docx-engine\/src\/glad\/chart-workbook\.ts$/,
     why: "a chart's own workbook, written by Edit Data and by a Save of a copied chart",
@@ -589,18 +606,18 @@ export const docsOnUse: AfterOpenRule[] = [
   },
   {
     module:
-      /\/apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab)\.svelte$/,
+      /\/apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab|SmartArtTab)\.svelte$/,
     why: 'the ribbon tabs other than Home (Ribbon.svelte)',
   },
   {
     module:
-      /\/apps\/docs\/src\/web-svelte\/(?:Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog|PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasteSpecial|StyleDialog|CropDialog|MarginDialog|PaperSizeDialog|ReferencesCaptionDialog|ReferencesSourceDialog)\.svelte$/,
+      /\/apps\/docs\/src\/web-svelte\/(?:Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog|PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasteSpecial|StyleDialog|CropDialog|MailMergeDialog|MarginDialog|PaperSizeDialog|ReferencesCaptionDialog|ReferencesSourceDialog)\.svelte$/,
     why: 'the dialogs (docs-dialogs.ts); not the password prompt, which only an encrypted file needs',
   },
   {
     module:
-      /\/apps\/docs\/src\/web-svelte\/(?:Ruler|NavigationPane|CommentsPanel|StylesPane|ComparePanel)\.svelte$/,
-    why: 'the ruler and panels except Ask AI, which waits for a provider, and Markdown tools, which wait for a Markdown file',
+      /\/apps\/docs\/src\/web-svelte\/(?:Ruler|NavigationPane|CommentsPanel|StylesPane|ComparePanel|InkOverlay|AccessibilityPanel)\.svelte$/,
+    why: 'the ruler, the ink of a document and panels except Ask AI, which waits for a provider, and Markdown tools, which wait for a Markdown file',
   },
   {
     module: /\/node_modules\/marked\/lib\/marked\.esm\.js$/,

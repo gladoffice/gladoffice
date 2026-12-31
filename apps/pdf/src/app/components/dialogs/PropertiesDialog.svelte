@@ -1,12 +1,15 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { whileMounted } from '@gladoffice/ui/while-mounted';
-  import { untrack } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { t, lang } from '@/web-svelte/reactive';
   import { input, field } from './form';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
-  import { fromPdfDate, readMetadata, writeMetadata, type Metadata } from '@/engine/pdfium/metadata';
+  import DocInfoFields from '@gladoffice/ui/svelte/DocInfoFields.svelte';
+  import { fromPdfDate, readMetadata } from '@/engine/pdfium/metadata';
+  import { PDF_INFO_FIELDS, readPdfInfo, writePdfInfo, type PdfInfo } from '@/engine/pdfium/info';
+  import { readAccessibility, type PdfAccessibility } from '@/engine/pdfium/accessibility';
   import { runDocumentOp } from '@/app/document/runDocumentOp';
   import { documentStore } from '@/app/stores/documentStore';
   let { onClose }: { onClose: () => void } = $props();
@@ -21,8 +24,50 @@
   const file = $derived(document.current.file);
   const pages = $derived(document.current.pages);
   // The dialog is mounted fresh each time it opens, so reading once is enough.
-  let meta: Metadata | null = $state(untrack(() => (doc ? readMetadata(doc) : null)));
-  const original = untrack(() => JSON.stringify(meta));
+  const meta = untrack(() => (doc ? readMetadata(doc) : null));
+  const opened: PdfInfo = untrack(() => (doc ? readPdfInfo(doc) : {}));
+  let edited: PdfInfo = $state.raw(opened);
+  let creator = $state(meta?.creator ?? '');
+  let access = $state.raw<PdfAccessibility>();
+  // after the dialog is shown: a long form has many fields to read
+  onMount(() => {
+    const timer = setTimeout(() => {
+      try {
+        if (doc && !doc.isDisposed) access = readAccessibility(doc);
+      } catch {
+        // a damaged form cannot be read through: the dialog goes without the report
+      }
+    });
+    return () => clearTimeout(timer);
+  });
+  const pageList = (all: number[]) => {
+    const some = [...new Set(all)];
+    return some.slice(0, 10).join(', ') + (some.length > 10 ? ', …' : '');
+  };
+  // title and language as the fields above have them now
+  const lacks = $derived.by(() => {
+    if (!access) return [];
+    const { tagged, fieldsWithoutTooltip: fields, pagesWithoutTabOrder: tabs } = access;
+    const found = [
+      !edited.title?.trim() && t('dialogs.properties.noTitle'),
+      !edited.language?.length && t('dialogs.properties.noLanguage'),
+      !tagged && t('dialogs.properties.notTagged'),
+      fields.length > 0 &&
+        t('dialogs.properties.noTooltips', {
+          count: fields.length,
+          pages: pageList(fields.map((field) => field.page)),
+        }),
+      tabs.length > 0 && t('dialogs.properties.noTabOrder', { pages: pageList(tabs) }),
+    ].filter((text) => text !== false);
+    return found.length ? found : [t('dialogs.properties.nothingMissing')];
+  });
+  const labels = $derived({
+    title: t('dialogs.properties.titleField'),
+    keywords: t('dialogs.properties.keywords'),
+    subject: '',
+    category: '',
+    company: '',
+  });
   const security = $derived.by(() => {
     const { doc } = document.current;
     return {
@@ -30,13 +75,22 @@
       signatures: doc?.m.FPDF_GetSignatureCount(doc.handle),
     };
   });
+  // the fields give a value of spaces only as none, which is no edit
+  const text = (value: PdfInfo[keyof PdfInfo]) =>
+    typeof value === 'string' && !value.trim() ? '' : value?.length ? JSON.stringify(value) : '';
   const submit = async () => {
-    const text = JSON.stringify(meta);
-    if (text === original) return done();
-    const { title, author, subject, keywords, creator } = meta!;
-    const written = await runDocumentOp(`properties: ${text}`, (d) =>
-      // the dates stay as they were (docs/format/README.md, Common metadata)
-      writeMetadata(d, { title, author, subject, keywords, creator }),
+    // only what was edited: an author string the list reads in another way stays as it is
+    const patch: PdfInfo = Object.fromEntries(
+      PDF_INFO_FIELDS.filter((key) => text(edited[key]) !== text(opened[key])).map((key) => [
+        key,
+        edited[key],
+      ]),
+    );
+    if (creator !== (meta?.creator ?? '')) patch.creator = creator;
+    if (!Object.keys(patch).length) return done();
+    // the dates stay as they were (docs/format/README.md, Common metadata)
+    const written = await runDocumentOp(`properties: ${JSON.stringify(patch)}`, (d) =>
+      writePdfInfo(d, patch),
     );
     if (written) done();
   };
@@ -47,30 +101,17 @@
 {#if doc && file && meta}
   <Modal title={t('dialogs.properties.title')} width="md" testId="properties-dialog" {onClose}>
     <div class="pdf-fields">
+      <DocInfoFields
+        lang={lang()}
+        {labels}
+        basic
+        values={opened}
+        onChange={(info) => (edited = info)}
+      />
       <label class={field}>
-        <span class="pdf-label">{t('dialogs.properties.titleField')}</span>
-        <input data-testid="prop-title" class={input} bind:value={meta.title} />
+        <span class="pdf-label">{t('dialogs.properties.creator')}</span>
+        <input class={input} data-testid="prop-creator" bind:value={creator} />
       </label>
-      <div class="pdf-pair">
-        <label class={field}>
-          <span class="pdf-label">{t('dialogs.properties.author')}</span>
-          <input class={input} bind:value={meta.author} />
-        </label>
-        <label class={field}>
-          <span class="pdf-label">{t('dialogs.properties.subject')}</span>
-          <input class={input} bind:value={meta.subject} />
-        </label>
-      </div>
-      <div class="pdf-pair">
-        <label class={field}>
-          <span class="pdf-label">{t('dialogs.properties.keywords')}</span>
-          <input class={input} bind:value={meta.keywords} />
-        </label>
-        <label class={field}>
-          <span class="pdf-label">{t('dialogs.properties.creator')}</span>
-          <input class={input} bind:value={meta.creator} />
-        </label>
-      </div>
       <dl class="info">
         <dt class="key">{t('dialogs.properties.file')}</dt>
         <dd>{file.name}</dd>
@@ -95,6 +136,12 @@
         </dd>
         <dt class="key">{t('dialogs.properties.signatures')}</dt>
         <dd>{security.signatures}</dd>
+        {#if access}
+          <dt class="key">{t('dialogs.properties.accessibility')}</dt>
+          <dd data-testid="prop-accessibility">
+            {#each lacks as text (text)}<div>{text}</div>{/each}
+          </dd>
+        {/if}
       </dl>
     </div>
     <div class="gladoffice-dialog-actions">

@@ -6,9 +6,11 @@ import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { readImageBytes } from '../web/image-bytes'
 import { builtInStyleId, type StyleMap } from './style-gallery'
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import { mergeFieldName } from '@gladoffice/docx-engine'
 import { isCodeStyle } from '@gladoffice/docs-core/code-paragraph'
 import { shownHeadingLevel } from '@gladoffice/docs-core/editor/headings'
 import { linkedHtml, notesHtml, type ExportNote } from '@gladoffice/docs-core/export-content'
+import { COVER_END_HTML } from '@gladoffice/docs-core/book-export'
 import { hasWords, isWritten, type LeftOut } from './page-words'
 
 /** The same serialized document and resources, inline or laid out as a website folder. */
@@ -417,9 +419,14 @@ interface HtmlExportOptions {
   notes?: Pick<ExportNote, 'kind' | 'id' | 'label' | 'text'>[]
   /** the bookmarks links lead to that the page does not have, by `data-idx` */
   targets?: Map<string, string[]>
+  /** Word's merge fields as `{{code}}`, for the preview of a mail merge */
+  mergeFields?: boolean
 }
 
-type ContentOptions = Pick<HtmlExportOptions, 'styles' | 'leftOut' | 'notes' | 'targets'>
+type ContentOptions = Pick<
+  HtmlExportOptions,
+  'styles' | 'leftOut' | 'notes' | 'targets' | 'mergeFields'
+>
 
 const SCREEN_ONLY_CLASSES = [
   'page-dark',
@@ -436,8 +443,13 @@ export const buildStandaloneHtml = (root: HTMLElement, opts: HtmlExportOptions):
  * The same content for an e-book, its blocks at the top level (chapters split at Heading 1):
  * sizes relative to the text, and no face, line height or width, which the reader's app sets.
  */
-export const buildBookHtml = (root: HTMLElement, opts: ContentOptions): string =>
-  asExported(root, () => serializeContent(root, opts, true))
+export const buildBookHtml = (
+  root: HTMLElement,
+  opts: ContentOptions & {
+    /** the cover page's last block, after which `COVER_END_HTML` stands */
+    coverEnd?: Node | null
+  },
+): string => asExported(root, () => serializeContent(root, opts, true, opts.coverEnd))
 
 /** Screen-only ancestor classes (dark page, marks) are lifted during the synchronous walk so every theme exports the same file. */
 function asExported(root: HTMLElement, write: () => string): string {
@@ -467,6 +479,7 @@ interface Walk {
   leftOut: LeftOut
   notes: NonNullable<HtmlExportOptions['notes']>
   targets: Map<string, string[]>
+  mergeFields?: boolean
   /** the notes whose marks were written, by anchor */
   marked: Set<string>
   /** the bookmarks written */
@@ -476,7 +489,12 @@ interface Walk {
 const anchorOf = ({ kind, id }: { kind?: string; id?: string }) => `${kind}-${id}`
 
 /** The page's blocks, then the notes. */
-function serializeContent(root: HTMLElement, opts: ContentOptions, book: boolean): string {
+function serializeContent(
+  root: HTMLElement,
+  opts: ContentOptions,
+  book: boolean,
+  coverEnd?: Node | null,
+): string {
   const win = root.ownerDocument.defaultView
   if (!win) return ''
   const styleElement = (el: Element) => {
@@ -487,11 +505,15 @@ function serializeContent(root: HTMLElement, opts: ContentOptions, book: boolean
     return element && element.from === el.tagName.toLowerCase() ? element : undefined
   }
   const { leftOut = new Map(), notes = [], targets = new Map() } = opts
-  const page = { win, root, styleElement, book, leftOut, notes, targets }
+  const { mergeFields } = opts
+  const page = { win, root, styleElement, book, leftOut, notes, targets, mergeFields }
   const walk: Walk = { ...page, marked: new Set(), ids: new Set() }
   const body: string[] = []
   const rootCs = win.getComputedStyle(root)
-  for (const child of Array.from(root.childNodes)) serializeNode(child, rootCs, body, walk)
+  for (const child of Array.from(root.childNodes)) {
+    serializeNode(child, rootCs, body, walk)
+    if (child === coverEnd) body.push(COVER_END_HTML)
+  }
   return body.join('') + notesHtml(notes.map((note) => ({ ...note, anchor: anchorOf(note) })))
 }
 
@@ -551,17 +573,40 @@ function markedNote(el: HTMLElement, walk: Walk) {
 const BOOK_LEAVES_OUT =
   /^(font-family|line-height|width|height|min-width|max-width|box-sizing|column-count|column-gap|white-space|direction|unicode-bidi):/
 
+/** px: a cover's title set far down its page would be alone on a phone's */
+const BOOK_SPACE = 96
+
 /** An element's declarations for an e-book (`buildBookHtml`). */
-function bookDecls(decls: string[], parentCs: CSSStyleDeclaration): string[] {
+function bookDecls(decls: string[], parentCs: CSSStyleDeclaration, onPage = false): string[] {
   const parentSize = parseFloat(parentCs.fontSize)
+  // a drawn list number hangs before its text only at its own width
+  const number = decls.includes('display:inline-block')
+  // the writing direction and place of a vertical block on its page: the book's own instead
+  const upright = onPage && decls.includes('writing-mode:vertical-rl')
   return decls
-    .filter((decl) => !BOOK_LEAVES_OUT.test(decl))
+    .filter(
+      (decl) =>
+        (number && decl.startsWith('min-width:')) ||
+        !(BOOK_LEAVES_OUT.test(decl) || (upright && /^(writing-mode|transform):/.test(decl))),
+    )
     .map((decl) => {
       const px = /^font-size:([\d.]+)px$/.exec(decl)
-      return px && parentSize > 0
-        ? `font-size:${parseFloat((Number(px[1]) / parentSize).toFixed(3))}em`
-        : decl
+      if (px && parentSize > 0)
+        return `font-size:${parseFloat((Number(px[1]) / parentSize).toFixed(3))}em`
+      const margin = /^margin:([-\d.]+)px (\S+) ([-\d.]+)px (\S+)$/.exec(decl)
+      if (!margin) return decl
+      const space = (value: string) => (upright ? 0 : Math.min(Number(value), BOOK_SPACE))
+      return `margin:${space(margin[1]!)}px ${margin[2]} ${space(margin[3]!)}px ${margin[4]}`
     })
+}
+
+/** A merge field's code in the place of its result's first text, else the text. */
+function shownText(node: Node, mergeFields = false): string {
+  const field = mergeFields && node.parentElement?.closest<HTMLElement>('[data-instr-field]')
+  const code = field && field.dataset.instrField!.trim()
+  if (!field || !code || mergeFieldName(code) === null) return node.nodeValue ?? ''
+  const first = field.ownerDocument.createTreeWalker(field, NodeFilter.SHOW_TEXT).nextNode()
+  return node === first ? `{{${code}}}` : ''
 }
 
 function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[], walk: Walk): void {
@@ -571,7 +616,7 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
   const joined = first.filter((each) => each instanceof HTMLElement)
   for (const line of first) if (typeof line === 'string') out.push(`<p>${escapeMarkup(line)}</p>`)
   if (node.nodeType === Node.TEXT_NODE) {
-    out.push(escapeMarkup(node.nodeValue ?? ''))
+    out.push(escapeMarkup(shownText(node, walk.mergeFields)))
     return
   }
   if (node.nodeType !== Node.ELEMENT_NODE) return
@@ -627,7 +672,7 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
     const own = decls.find((decl) => decl.startsWith('direction:'))?.slice('direction:'.length)
     // the page's own direction, which no wrapper carries in a book
     bookDir = own ?? (el.parentElement === walk.root && parentCs.direction === 'rtl' ? 'rtl' : '')
-    decls = bookDecls(decls, parentCs)
+    decls = bookDecls(decls, parentCs, el.parentElement === walk.root)
     if (tag === 'img') decls.push('max-width:100%', 'height:auto')
   }
   const note = markedNote(el, walk)
@@ -674,9 +719,15 @@ function serializeNode(node: Node, parentCs: CSSStyleDeclaration, out: string[],
     return
   }
   // the bookmarks starting here, for the links to them
+  const targets = walk.targets.get(el.dataset.idx ?? '') ?? []
+  const inline = targets.length
+    ? Array.from(el.querySelectorAll<HTMLElement>('[data-bookmark-names]')).flatMap((span) =>
+        span.dataset.bookmarkNames!.split(' '),
+      )
+    : []
   const names = [
     ...[...joined, el].flatMap((each) => each.dataset.bookmarks?.split(' ') ?? []),
-    ...(walk.targets.get(el.dataset.idx ?? '') ?? []),
+    ...targets.filter((name) => !inline.includes(name)),
   ].filter((name) => !walk.ids.has(name) && walk.ids.add(name))
   const ids = names.map((name) => `<span id="${escapeMarkup(name)}"></span>`).join('')
   // a code block is <pre><code>, as HTML marks one up

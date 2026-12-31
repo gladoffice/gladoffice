@@ -264,5 +264,24 @@
         /></svg
       >
     </button>
+    {#if typeof navigator.requestMIDIAccess === 'function'}
+      <button
+        type="button"
+        class="music-tool"
+        aria-pressed={controller.midiKeyboard}
+        aria-label={t('midiKeyboard')}
+        data-command="music.midiKeyboard"
+        title={t('midiKeyboardTooltip')}
+        onclick={() => (controller.midiKeyboard = !controller.midiKeyboard)}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><circle cx="8" cy="8" r="6.2" /><path
+            d="M4.6 8h.01M5.6 10.4h.01M8 11.4h.01M10.4 10.4h.01M11.4 8h.01"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          /></svg
+        >
+      </button>
+    {/if}
   </div>
 </div>

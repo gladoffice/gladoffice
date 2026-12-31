@@ -4,6 +4,8 @@
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import LazyPart from '../LazyPart.svelte'
+  import { lazyParts } from '../lazy-parts'
   import { ui } from '../uiState.svelte'
   import { NOTES } from './paneSize'
   import Splitter from './Splitter.svelte'
@@ -51,14 +53,19 @@
     </button>
   </div>
   {#if open}
-    <textarea
-      data-speaker-notes
-      aria-label={t('Speaker notes')}
-      placeholder={t('Click to add speaker notes')}
-      value={editor.page.notes ?? ''}
-      onblur={() => editor.stopNotes()}
-      oninput={(e) => editor.typeNotes(e.currentTarget.value)}
-      class="artboard-scroll notes"></textarea>
+    <div class="artboard-scroll fields">
+      <textarea
+        data-speaker-notes
+        aria-label={t('Speaker notes')}
+        placeholder={t('Click to add speaker notes')}
+        value={editor.page.notes ?? ''}
+        onblur={() => editor.stopNotes()}
+        oninput={(e) => editor.typeNotes(e.currentTarget.value)}
+        class="artboard-scroll notes"></textarea>
+      {#if (editor.page.timeline?.segments.length ?? 0) > 1}
+        <LazyPart part={lazyParts.segmentNotes} />
+      {/if}
+    </div>
   {/if}
 </section>
 
@@ -106,8 +113,16 @@
     }
   }
 
-  .notes {
+  .fields {
+    display: flex;
     min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    overflow: auto;
+  }
+
+  .notes {
+    min-height: 2.5rem;
     flex: 1;
     resize: none;
     background-color: transparent;

@@ -9,6 +9,7 @@ import { NodeSelection, Plugin, TextSelection, type EditorState } from '@tiptap/
 import type { EditorView } from '@tiptap/pm/view'
 import { t } from '../../i18n/locale'
 import {
+  patchFieldParagraphXml,
   patchMathTokens,
   type FieldDisplay,
   type FormulaDisplay,
@@ -16,9 +17,14 @@ import {
   type TextboxDisplay,
 } from '@gladoffice/docx-engine'
 import { ommlFragmentsOf, ommlToMathML } from '@gladoffice/math-latex'
-import { dropActiveSubEditor, notifySubEditorState, setActiveSubEditor } from '../active-editor'
+import {
+  countOpenText,
+  dropActiveSubEditor,
+  notifySubEditorState,
+  setActiveSubEditor,
+} from '../active-editor'
 import { inlineToRuns, runsToInline, textboxParaSignature, type PmNode as PmJson } from '../convert'
-import { boxStillEmpty } from '../convert/save-patches'
+import { boxStillEmpty, fieldTextPatch } from '../convert/save-patches'
 import { formulaLatex, inlineMathML } from '../equation'
 import { notExported } from '../not-exported'
 import { namePastedMissing } from '../paste-source'
@@ -211,13 +217,20 @@ export function wireProtectedInteractionMode(
     if (event.key === 'Enter') startLineBelow(view)
   }
 
+  // a save commits what is typed and leaves it open; a document no longer edited here ends it
+  const onCommit = (event: Event) => {
+    if ((event as CustomEvent).detail === 'end') setEditing(false)
+  }
+
   setEditing(false)
+  window.addEventListener('ai-docs-commit-tables', onCommit)
   dom.addEventListener('mousedown', onMouseDown, true)
   dom.addEventListener('dblclick', onDoubleClick, true)
   dom.addEventListener('click', onClick, true)
   document.addEventListener('mousedown', onDocumentMouseDown, true)
   dom.addEventListener('keydown', onKeyDown, true)
   return () => {
+    window.removeEventListener('ai-docs-commit-tables', onCommit)
     dom.removeEventListener('mousedown', onMouseDown, true)
     dom.removeEventListener('dblclick', onDoubleClick, true)
     dom.removeEventListener('click', onClick, true)
@@ -276,7 +289,7 @@ export function wireTableEditing(
     if (td) dirty.add(td)
   })
 
-  const commit = () => {
+  const { commit, settle } = countOpenText(dom, () => {
     const current = getNode()
     const model = current.attrs.table as TableModel
     const domTds = Array.from(dom.querySelectorAll('td'))
@@ -300,7 +313,7 @@ export function wireTableEditing(
     view.dispatch(
       view.state.tr.setNodeMarkup(pos, undefined, { ...current.attrs, table: { ...model, rows } }),
     )
-  }
+  })
 
   dom.addEventListener('focusout', (e) => {
     const next = (e as FocusEvent).relatedTarget as HTMLElement | null
@@ -311,7 +324,10 @@ export function wireTableEditing(
   return {
     setEditable,
     commit,
-    cleanup: () => window.removeEventListener('ai-docs-commit-tables', commit),
+    cleanup: () => {
+      window.removeEventListener('ai-docs-commit-tables', commit)
+      settle()
+    },
   }
 }
 
@@ -340,11 +356,11 @@ function wireProtectedTextEditing(
   const markDirty = () => {
     dirty = true
   }
-  const commit = () => {
+  const { commit, settle } = countOpenText(dom, () => {
     if (!dirty) return
     dirty = false
     commitChanges()
-  }
+  })
   for (const target of targets) target.addEventListener('keydown', preventProtectedLineBreak)
   dom.addEventListener('input', markDirty)
   window.addEventListener('ai-docs-commit-tables', commit)
@@ -355,6 +371,7 @@ function wireProtectedTextEditing(
       for (const target of targets) target.removeEventListener('keydown', preventProtectedLineBreak)
       dom.removeEventListener('input', markDirty)
       window.removeEventListener('ai-docs-commit-tables', commit)
+      settle()
     },
   }
 }
@@ -394,9 +411,10 @@ export function wireFieldEditing(
     if (JSON.stringify(next) === JSON.stringify(currentField)) return
     const pos = getPos()
     if (typeof pos !== 'number') return
-    view.dispatch(
-      view.state.tr.setNodeMarkup(pos, undefined, { ...current.attrs, fieldDisplay: next }),
-    )
+    const attrs: Record<string, unknown> = { ...current.attrs, fieldDisplay: next }
+    const patch = current.attrs.genXml && fieldTextPatch({ fieldDisplay: next }, currentField)
+    if (patch) attrs.genXml = patchFieldParagraphXml(String(current.attrs.genXml), patch)
+    view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, attrs))
   })
   return { ...editor, opensOnClick: field.kind === 'text' }
 }

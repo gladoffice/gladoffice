@@ -4,11 +4,13 @@
  * which names the place of every fault, and the writer's layout (Layout), which gives the same
  * bytes for the same project and keeps an edit to a few lines. DOM-free.
  */
+import { PAN_CURVE, VOLUME_CURVE, type CurvePoint } from '@gladoffice/gladformat/curve'
 import { NewerFormatError } from '@gladoffice/platform/newer-format'
 import { readMetadata } from '@gladoffice/gladformat/metadata'
 import { cleanProjectMeta, type ProjectMeta } from './project-meta'
 import {
   CLIP_FIELDS,
+  CURVE_FIELDS,
   DUCKING_FIELDS,
   FADE_FIELDS,
   GLADAUDIO_MINOR,
@@ -25,6 +27,7 @@ import {
   TAG_NAME,
   TRACK_FIELDS,
 } from './project-fields'
+import type { CurveName, TrackCurves } from './track-curves'
 
 export interface ProjectFade {
   length: number
@@ -66,6 +69,8 @@ export interface ProjectTrack {
   mute?: boolean
   solo?: boolean
   ducking?: ProjectDucking
+  /** minor 2 */
+  curves?: TrackCurves
   colour?: string
   clips: ProjectClip[]
   extensions?: ProjectExtensions
@@ -228,6 +233,42 @@ class Reader {
   }
 }
 
+const CURVE_RANGES = { volume: VOLUME_CURVE, pan: PAN_CURVE }
+
+/** a curve's points, `[[at, value], …]` in time order (Curves) */
+function readCurve(
+  r: Reader,
+  curves: Obj,
+  name: CurveName,
+  at: string,
+  timeline: number,
+): CurvePoint[] {
+  const { min, max } = CURVE_RANGES[name]
+  const points = r.list(curves, name, at, LIMITS.curvePoints).map((v, i): CurvePoint => {
+    const where = `${at}.${name}[${i}]`
+    if (!Array.isArray(v) || v.length !== 2) fail(`${where}: not [at, value]`)
+    const point = { at: (v as unknown[])[0], value: (v as unknown[])[1] }
+    return {
+      at: r.number(point, 'at', where, 0, timeline, true),
+      value: r.number(point, 'value', where, min, max),
+    }
+  })
+  if (!points.length) fail(`${at}.${name}: no points`)
+  points.forEach((p, i) => {
+    if (i && p.at <= points[i - 1]!.at)
+      fail(`${at}.${name}[${i}]: the points must be in time order`)
+  })
+  return points
+}
+
+const curvesJson = (curves: TrackCurves) =>
+  Object.fromEntries(
+    CURVE_FIELDS.flatMap((name) => {
+      const points = curves[name]
+      return points?.length ? [[name, points.map((p) => [p.at, p.value])]] : []
+    }),
+  )
+
 const ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
 
 /**
@@ -382,6 +423,15 @@ export function parseProjectJson(text: string): ParsedProject {
         release: r.number(d, 'release', where, 0, LIMITS.duckingSeconds),
       }
     }
+    if (t.curves !== undefined) {
+      const where = `${at}.curves`
+      const c = r.object(t.curves, where, CURVE_FIELDS)
+      const curves = {
+        ...(c.volume === undefined ? {} : { volume: readCurve(r, c, 'volume', where, timeline) }),
+        ...(c.pan === undefined ? {} : { pan: readCurve(r, c, 'pan', where, timeline) }),
+      }
+      if (Object.keys(curves).length) track.curves = curves
+    }
     const colour = r.growing(t, 'colour')
     if (colour !== undefined) track.colour = colour
     const clips = r.list(t, 'clips', at, LIMITS.clips)
@@ -533,6 +583,7 @@ export function projectJsonText(project: ProjectJson): string {
         {
           ...t,
           ...(t.ducking ? { ducking: order(t.ducking, DUCKING_FIELDS) } : {}),
+          ...(t.curves ? { curves: curvesJson(t.curves) } : {}),
           clips: t.clips.map((c) =>
             order({ ...c, fadeIn: fade(c.fadeIn), fadeOut: fade(c.fadeOut) }, CLIP_FIELDS),
           ),

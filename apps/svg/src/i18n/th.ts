@@ -341,6 +341,8 @@ export default {
   'export.copyFailed': 'ไม่สามารถคัดลอกได้',
   'export.saved': 'บันทึกเป็น {name} แล้ว',
   'export.saveFailed': 'ไม่สามารถบันทึกไฟล์ได้',
+  'export.tooManyFrames':
+    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
   'export.untitledSvg': 'SVG ที่ไม่มีชื่อ',
   'export.animationNeeded': 'เพิ่มแอนิเมชันเพื่อส่งออกวิดีโอหรือ GIF',
   'export.preparing': 'กำลังเตรียม…',
@@ -638,6 +640,10 @@ export default {
   'bones.treeLabel': 'โครงสร้างกระดูก',
   'bones.empty':
     'ยังไม่มีกระดูก ในโหมดออกแบบ ให้เลือกเครื่องมือกระดูก (B) แล้วลากจากข้อต่อไปยังปลาย',
+  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRigHint':
+    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
+  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
   'bones.kind': 'กระดูก',
   'bones.section': 'กระดูก',
   'bones.name': 'ชื่อกระดูก',

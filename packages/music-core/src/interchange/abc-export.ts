@@ -30,7 +30,7 @@ import { lengthText, LETTERS } from './abc-keys'
 import { authorNames } from '@gladoffice/gladformat/metadata'
 import { drumKeyForPreset, presetForProgram, programForPreset } from './gm'
 import { materialize, type ExportBar } from './musicxml-export'
-import { lostMetadata, type InterchangeNote } from './report'
+import { lostCurves, lostMetadata, type InterchangeNote } from './report'
 
 const UNIT = 24 // L:1/8 in ticks
 const BARS_PER_LINE = 4
@@ -198,6 +198,7 @@ export function exportAbcText(doc: MusicDoc): { text: string; report: Interchang
       kind: 'dropped',
       what: 'song authors other than composers are not represented in ABC',
     })
+  report.push(...lostCurves(doc))
   const lost = (
     part: string | undefined,
     what: string,
@@ -246,7 +247,8 @@ export function exportAbcText(doc: MusicDoc): { text: string; report: Interchang
       : [`P:${doc.form.map((id) => parts.find((p) => p.section.id === id)!.label).join('')}`]),
     ...tracks.map((t) => {
       // the clef, set or chosen; treble is ABC's default (docs/spec/music.md, Tracks › Clef)
-      const clef = trackClef(doc, t.id)
+      // ABC writes the notes as they sound
+      const clef = trackClef(doc, t.id, 0)
       const written = clef === 'treble' || clef === 'percussion' ? '' : ` clef=${clef}`
       return `V:${t.id} name="${t.name.replace(/"/g, "'")}"${written}`
     }),
@@ -382,7 +384,7 @@ export function exportAbcText(doc: MusicDoc): { text: string; report: Interchang
               }
               token += '('.repeat(slurs.get(track)!.opens.get(e) ?? 0)
               if (grace.length) {
-                token += graceText(grace, info, acc, st.tied)
+                token += graceText(grace, track, info, acc, st.tied, lost)
                 grace = []
               }
               if (!spacer && chordAt.has(Math.round(t.start)))
@@ -401,7 +403,7 @@ export function exportAbcText(doc: MusicDoc): { text: string; report: Interchang
               st.tied = tiedSpelling(e, info, acc)
               if (voice === 1 && e.pitch !== null) lyricEvents.push({ event: e, bar: b })
             })
-            if (grace.length) tokens.push(graceText(grace, info, acc, st.tied))
+            if (grace.length) tokens.push(graceText(grace, track, info, acc, st.tied, lost))
             for (const mark of tempos) {
               lost(undefined, 'mid-bar tempo change moved to the next note', 'approximated')
               tokens.push(`[Q:1/4=${mark.bpm}]`)
@@ -449,7 +451,8 @@ export function exportAbcText(doc: MusicDoc): { text: string; report: Interchang
   return { text: [...head, ...body].join('\n') + '\n', report }
 }
 
-const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim()
+/** a field's text: a bare `%` would start a comment */
+const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim().replaceAll('%', '\\%')
 
 /** Written ticks of an event (its notated value; tuplet members as written). */
 function written(e: NoteEvent): number {
@@ -550,11 +553,33 @@ function tiedSpelling(e: NoteEvent, info: KeyInfo, acc: Map<string, number>): Ma
   }
   return out
 }
+type Lost = (part: string | undefined, what: string, kind?: InterchangeNote['kind']) => void
+
+function dynamicText({ dyn }: NoteEvent, track: Track, lost: Lost): string {
+  if (!dyn) return ''
+  if (!ABC_DYNAMICS.has(dyn))
+    lost(track.name, `dynamic ${dyn} is not an ABC 2.1 decoration`, 'approximated')
+  return `!${dyn}!`
+}
+
+const ARTICULATION_TEXT = {
+  staccato: '.',
+  accent: '!accent!',
+  tenuto: '!tenuto!',
+  fermata: '!fermata!',
+  staccatissimo: '!wedge!',
+  marcato: '!marcato!',
+}
+const articulationText = ({ art }: NoteEvent) =>
+  (art ?? []).map((a) => ARTICULATION_TEXT[a]).join('')
+
 function graceText(
   grace: NoteEvent[],
+  track: Track,
   info: KeyInfo,
   acc: Map<string, number>,
   tied: Map<string, number>,
+  lost: Lost,
 ): string {
   let out = ''
   let i = 0
@@ -563,6 +588,7 @@ function graceText(
     let group = ''
     while (i < grace.length && grace[i]!.grace === kind) {
       const g = grace[i++]!
+      group += dynamicText(g, track, lost) + articulationText(g)
       group += noteText({ ...g, tie: undefined }, info, acc, tied) + lengthText(written(g) / UNIT)
     }
     out += `{${kind === 'acciaccatura' ? '/' : ''}${group}}`
@@ -577,7 +603,7 @@ function decorations(
   ei: number,
   track: Track,
   info: KeyInfo,
-  lost: (part: string | undefined, what: string, kind?: InterchangeNote['kind']) => void,
+  lost: Lost,
 ): string {
   let out = ''
   const quote = (text: string) => `"^${text.replace(/"/g, "'")}"`
@@ -587,11 +613,7 @@ function decorations(
     out += quote(e.rehearsal)
     lost(track.name, 'rehearsal mark written as text', 'approximated')
   }
-  if (e.dyn) {
-    out += `!${e.dyn}!`
-    if (!ABC_DYNAMICS.has(e.dyn))
-      lost(track.name, `dynamic ${e.dyn} is not an ABC 2.1 decoration`, 'approximated')
-  }
+  out += dynamicText(e, track, lost)
   if (e.hairpin === 'end') {
     // closes the hairpin that is open in this voice
     const opener = ve
@@ -603,15 +625,7 @@ function decorations(
   if (e.hairpinText) lost(track.name, 'text crescendo written as a hairpin', 'approximated')
   if (e.pedal) out += { down: '!ped!', up: '!ped-up!', change: '!ped-up!!ped!' }[e.pedal]
   if (e.pedalAt) lost(track.name, 'pedal mark inside a note')
-  for (const a of e.art ?? [])
-    out += {
-      staccato: '.',
-      accent: '!accent!',
-      tenuto: '!tenuto!',
-      fermata: '!fermata!',
-      staccatissimo: '!wedge!',
-      marcato: '!marcato!',
-    }[a]
+  out += articulationText(e)
   if (e.orn && e.pitch !== null) {
     const name = ORNAMENTS[e.orn.type]
     out += e.orn.line ? `!${name}(!!${name})!` : `!${name}!`
@@ -646,7 +660,7 @@ function lyricLines(
   events: { event: NoteEvent; bar: number }[],
   track: Track,
   version: string,
-  lost: (part: string | undefined, what: string, kind?: InterchangeNote['kind']) => void,
+  lost: Lost,
 ): string[] {
   const verses = events.flatMap(({ event }) =>
     (event.lyric ?? []).filter((l) => l.version === version).map((l) => l.verse ?? 1),
@@ -668,7 +682,7 @@ function lyricLines(
       tokens.push(
         lyric.text
           .replace(/[_*|~]/g, ' ')
-          .replace(/-/g, '\\-')
+          .replace(/[-%]/g, '\\$&')
           .replace(/\s/g, '~') + (joined ? '-' : ''),
       )
       extend = !!lyric.extend

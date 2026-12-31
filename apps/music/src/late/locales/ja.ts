@@ -4,6 +4,7 @@ import type { en } from './en'
 export default {
   fitWidthUpTo100: '幅に合わせる（最大100%）',
   regions: '上部バーとエディターの間でフォーカスを移動',
+  statusBar: 'ステータスバー',
   // Record melody (docs/spec/music/hum.md)
   humTitle: 'メロディを録音',
   humCountIn: 'カウントインの後に歌ってください：{beats}',

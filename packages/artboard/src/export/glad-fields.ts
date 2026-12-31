@@ -25,6 +25,7 @@ export const DOC_FIELDS: readonly string[] = [
   'name',
   'pages',
   'ramps',
+  'recording',
   'schema',
   'sections',
   'show',
@@ -45,6 +46,7 @@ export const PAGE_FIELDS: readonly string[] = [
   'elements',
   'extensions',
   'flyThrough',
+  'fold',
   'grain',
   'height',
   'hidden',
@@ -55,6 +57,7 @@ export const PAGE_FIELDS: readonly string[] = [
   'post',
   'responsive',
   'role',
+  'timeline',
   'transition',
   'transitionSound',
 ]

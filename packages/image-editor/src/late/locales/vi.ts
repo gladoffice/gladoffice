@@ -30,6 +30,7 @@ export default {
   aiFillHintInApp: 'Xóa vật thể hoặc khuyết điểm bằng mô hình AI.',
   searchCommands: 'Tìm lệnh',
   regions: 'Chuyển giữa thanh trên cùng và trình chỉnh sửa',
+  statusBar: 'Thanh trạng thái',
   fontOnDevice: 'Trên thiết bị này',
   fontGladOffice: 'Phông chữ GladOffice',
   fontInDocument: 'Trong tài liệu này',
@@ -58,6 +59,9 @@ export default {
   alignTop: 'Căn theo cạnh trên',
   alignVCenter: 'Căn giữa theo chiều dọc',
   alignBottom: 'Căn theo cạnh dưới',
+  distributeH: 'Distribute horizontally',
+  distributeV: 'Distribute vertically',
+  autoSelectGroup: 'Auto-select group',
   applyingFilter: 'Đang áp dụng bộ lọc… {percent}',
   upscaleEnhance: 'Phóng to và cải thiện ảnh thông minh',
   upscale: 'Phóng to thông minh',
@@ -286,7 +290,5 @@ export default {
   lossTextSettings:
     'Văn bản này đã mất các thiết lập Photoshop mà trình chỉnh sửa này không có, chẳng hạn như khoảng cách chữ, khoảng cách dòng và căn lề. Hoàn tác sẽ khôi phục chúng.',
   lossHdr: 'Khi lưu, bản đồ độ lợi HDR bị bỏ đi, nên ảnh trông kém sáng hơn trên màn hình HDR.',
-  restoredFlat:
-    'Đã khôi phục từ bản sao khôi phục. Các lớp điều chỉnh này giờ là điểm ảnh: {layers}',
   lossColors: 'Các màu ngoài sRGB đã được chuyển sang sRGB; khi lưu sẽ ghi các màu đã chuyển đổi.',
 } satisfies Record<keyof typeof en, string>

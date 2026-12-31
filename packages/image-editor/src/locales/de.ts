@@ -358,7 +358,6 @@ export default {
   truncated: 'Diese Datei ist beschädigt: Ein Teil des Bildes fehlt.',
   savedFlat:
     'Als einzelnes, auf eine Ebene reduziertes Bild gespeichert: Nur eine PSD- oder .gladimage-Datei behält die Ebenen.',
-  savedAdjustments: 'Diese Einstellungsebenen wurden in der PSD als Pixel gespeichert: {layers}',
   rawNoPreview: 'Diese Kamera-RAW-Datei enthält kein Vorschaubild zum Öffnen.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Stapelkonvertierung',
@@ -459,7 +458,6 @@ export default {
   documentInfo: 'Dokumentinformationen',
   pngTextDamaged:
     'Das Bild wurde nicht gespeichert: PNG-Text oder -Struktur ist beschädigt ({chunk}).',
-  // English until translated
   autoTone: 'Auto-Tonwertkorrektur',
   autoColor: 'Auto-Farbkorrektur',
   autoEnhance: 'Automatisch verbessern…',
@@ -485,7 +483,19 @@ export default {
   brushDragKeysMac: '⌃⌥-Ziehen',
   filmGrain: 'Filmkorn',
   vignette: 'Vignettierung',
+  lightLeak: 'Light leak',
+  halation: 'Halation',
+  halftone: 'Halftone',
+  glitch: 'Glitch',
+  pencilSketch: 'Pencil sketch',
+  comic: 'Comic',
   roughness: 'Rauheit',
+  variation: 'Variation',
+  inks: 'Inks',
+  colorInks: 'Four colors',
+  shading: 'Shading',
+  colorSteps: 'Color steps',
+  lineWidth: 'Line width',
   roundness: 'Rundheit',
   looks: 'Fotolooks',
   scale: 'Skalierung',

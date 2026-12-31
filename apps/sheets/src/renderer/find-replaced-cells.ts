@@ -69,8 +69,12 @@ export function ownReplacements(model: FindModel, query: IFindQuery, date1904: b
       return inFormula
         ? { f: replaceAllOccurrences(old?.f ?? '', query, replaceString), v: null }
         : null
-    if (old?.p?.body)
-      return { p: { ...old.p, body: replacedBody(old.p.body, query, replaceString) } }
+    if (old?.p?.body) {
+      const body = replacedBody(old.p.body, query, replaceString)
+      const v = body.dataStream.replace(/\r\n$/, '').replace(/\r/g, '\n')
+      // the value a file's text with line breaks has beside its document (multiline-text.ts)
+      return { p: { ...old.p, body }, ...(typeof old.v === 'string' && old.v ? { v } : {}) }
+    }
     const value = old?.v as string | number | boolean | null | undefined
     const raw = old?.t === CellValueType.NUMBER ? Number(value) : value
     const replaced = replaceAllOccurrences(String(value ?? ''), query, replaceString)

@@ -72,10 +72,13 @@ export interface AdjustmentDef<V extends Values = Values> {
   auto?(values: V, src: Pixels, mask: Uint8Array | null): V
   /** its dialog's eyedroppers: each sets the values from a clicked pixel's colour */
   picks?: readonly { id: string; label: LateKey; set(values: V, rgb: Rgb): V }[]
-  /** the PSD adjustment layer it is (ag-psd's `adjustment`); without it a PSD keeps its result as pixels */
-  psd?: {
+  /** the PSD adjustment layer it is written as (ag-psd's `adjustment`) */
+  psd: {
     type: string
-    read(adjustment: Record<string, unknown>): V
+    /** without it, it opens as the other adjustment of this type, which looks the same */
+    read?(adjustment: Record<string, unknown>): V
+    /** the adjustments of its type it reads, before the one that reads the rest */
+    takes?(adjustment: Record<string, unknown>): boolean
     write(values: V): { type: string }
   }
 }

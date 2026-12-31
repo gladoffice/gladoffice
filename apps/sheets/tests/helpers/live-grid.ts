@@ -15,10 +15,14 @@ import '@univerjs/engine-formula/facade'
 import { UniverSheetsPlugin } from '@univerjs/sheets'
 import '@univerjs/sheets/facade'
 import { UniverSheetsFormulaPlugin } from '@univerjs/sheets-formula'
-import { UniverSheetsNumfmtPlugin } from '@univerjs/sheets-numfmt'
+import {
+  SheetsNumfmtCellContentController,
+  UniverSheetsNumfmtPlugin,
+} from '@univerjs/sheets-numfmt'
 import '@univerjs/sheets-numfmt/facade'
 import { UniverSheetsConditionalFormattingPlugin } from '@univerjs/preset-sheets-conditional-formatting'
 import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/glad/csv-import'
+import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 import { regionCsvReading } from '@gladoffice/sheets-core/csv-amounts'
 import type { WorkbookCellStyle, WorkbookRangeResult } from '../../src/shared/desktop-api'
 import { watchEdits } from '../../src/renderer/calc-options'
@@ -86,6 +90,10 @@ export function liveGrid(
   // no page draws the grid here, and calculateNowApplied waits for the first draw
   if (calculates) univer.__getInjector().get(LifecycleService).stage = LifecycleStages.Steady
   const runtime = { univer, univerAPI } as unknown as UniverRuntime
+  runtime.univer
+    .__getInjector()
+    .get<{ setNumfmtLocal(locale: string): void }>(SheetsNumfmtCellContentController as never)
+    .setNumfmtLocal(regionFormats().locale)
   watchEdits(runtime)
   watchEntries(runtime)
   installCellWriteRule()

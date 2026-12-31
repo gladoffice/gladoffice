@@ -92,7 +92,12 @@ import { namesProtection, type NamesProtectionDeps } from './app/names-protectio
 import { createChromeActions } from './app/chrome-actions'
 import { selectionHelpers, type SelectionHelpersDeps } from './app/selection-helpers'
 import { pageBreakPreview, type PageBreakPreviewDeps } from './app/page-break-preview'
-import { selectedChartEcho, activePageLayoutEcho, chartDialogTargetEcho } from './app/chrome-echo'
+import {
+  selectedChartEcho,
+  activePageLayoutEcho,
+  chartDialogTargetEcho,
+  dialogOfSelection,
+} from './app/chrome-echo'
 import { registerSheetsAgent } from './app/agent-binding'
 import { ribbonDispatch, type RibbonDispatchDeps } from './app/ribbon-dispatch'
 import { inspectWorkbook, type InspectWorkbookDeps } from './app/inspect-workbook'
@@ -180,7 +185,6 @@ export function App({
   /// value counts from whatever happens to be loaded and the apply command is
   /// cancelled, so instead of a silent no-op the user gets an explicit offer
   /// to fully load the workbook first.
-  const fullLoadRunning = useRef(false)
   const [message, setMessage] = useState(t('appReadyInitial'))
   const [openingWorkbook, setOpeningWorkbook] = useState(
     () =>
@@ -407,7 +411,7 @@ export function App({
 
   // The format pane follows the chart selection; deselecting closes it.
   useEffect(() => {
-    if (!selectedVisual) setChartDialog(null)
+    setChartDialog((open) => dialogOfSelection(open, selectedVisual))
   }, [selectedVisual])
 
   /// A citation link in an AI answer ([B12](sheetnav://B12)): jump the grid to
@@ -491,7 +495,6 @@ export function App({
         pageBreakLayersRef,
         installPageBreakLayers,
         refreshLazyVisuals,
-        fullLoadRunning,
         closeSaveRef,
         visualContext,
         selectionDragRef,
@@ -907,7 +910,6 @@ export function App({
     protectedRangesSnapshot,
     applyProtectedRanges,
     visualContext,
-    fullLoadRunning,
     readContext,
     chartDialog,
     chartEditRef,

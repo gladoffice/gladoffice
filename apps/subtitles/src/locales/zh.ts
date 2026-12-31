@@ -82,6 +82,7 @@ export default {
   noWaveform: '此文件没有波形',
   mediaFailed: '浏览器无法播放{name}。',
   cannotOpen: '无法将{name}作为字幕读取。',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes: '{count, plural, other {有#行的时间无法读取，这些行仍保留在文件中。}}',
   encoding: '以其他编码重新打开',
   unsureEncoding: '用{encoding}读取时文本显示不正常。请选择该文件的编码。',
@@ -100,6 +101,7 @@ export default {
   loss_metadata: '文件详细信息',
   loss_markup: '斜体、加粗和下划线',
   loss_characters: '文本中的花括号和反斜杠',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: '单条字幕内的换行',
   loss_overlaps: '重叠字幕的结束时间',
   loss_precision: '毫秒',
@@ -120,4 +122,5 @@ export default {
   scRedo: '重做',
   searchCommands: '搜索命令',
   regions: '在顶栏与编辑器之间切换焦点',
+  statusBar: '状态栏',
 } satisfies Strings

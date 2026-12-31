@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Header and Footer (docs/spec/editors.md, Header and Footer): the date, footer text and
 // slide number boxes at PowerPoint's bottom row.
-import type { ArtboardDocument, Page, TextElement } from '../types'
+import type { ArtboardDocument, CanvasElement, Page, TextElement } from '../types'
 import { layoutsOf } from '../layouts/layouts'
 import { sameTree } from '../store/same-tree'
 import { contrastRatio, luminance, mixColors, parseColor } from '../utils/color'
 import { createText } from '../utils/factory'
+import { backdropOf, placedElements } from '../utils/scheme'
 import { themeOf } from '../utils/theme'
 
 export interface FooterOptions {
@@ -21,17 +22,22 @@ export interface FooterOptions {
  * page is on no layout yet; the export puts it on the one of its role (masters/derive.ts).
  */
 function isTitle(doc: ArtboardDocument, page: Page): boolean {
+  const layout = layoutsOf(doc).find((l) => l.id === page.layout)
+  // a template's section slide may have a subtitle
+  if (layout?.name === 'Section Header') return false
   if (page.layout === 'title-slide') return true
   if (page.elements.some((e) => e.type === 'text' && e.placeholder === 'subtitle')) return true
-  const layout = layoutsOf(doc).find((l) => l.id === page.layout)
   if (!layout) return page.role === 'title'
   return layout.name === 'Title Slide' || layout.placeholders.some((p) => p.role === 'subtitle')
 }
 
+/** a Header and Footer box of the page's own, not its master's in the file */
+const isBox = (e: CanvasElement): e is TextElement => e.type === 'text' && !!e.footer && !e.master
+
 /** what a page shows now, as the dialog's starting point */
 export function footerOf(page: Page): FooterOptions {
   const box = (kind: TextElement['footer']) =>
-    page.elements.find((e): e is TextElement => e.type === 'text' && e.footer === kind)
+    page.elements.filter(isBox).find((e) => e.footer === kind)
   const date = box('date')
   const text = box('text')
   return {
@@ -46,10 +52,14 @@ export function footerOf(page: Page): FooterOptions {
   }
 }
 
-/** PowerPoint's grey; on a plain dark colour the theme's text colour that shows there, softened */
-function footerColor(doc: ArtboardDocument, page: Page): string {
-  const ground = page.background
-  if (typeof ground !== 'string' || page.backgroundImage) return '#7f7f7f'
+/** PowerPoint's grey; where `box` lies on a plain dark colour the theme's text colour that shows
+ * there, softened */
+function footerColor(doc: ArtboardDocument, page: Page, box: TextElement): string {
+  const placed = placedElements(page.elements)
+  const under = backdropOf([...placed, { el: box, x: box.x, y: box.y }], placed.length)
+  const own = under ? under.type === 'shape' && !under.fillImage && under.fill : page.background
+  const ground = !under && page.backgroundImage ? false : own
+  if (typeof ground !== 'string') return '#7f7f7f'
   if (!parseColor(ground)?.a || luminance(ground) >= 0.5) return '#7f7f7f'
   const { dk1, lt1 } = themeOf(doc).colors
   const text = contrastRatio(dk1, ground) > contrastRatio(lt1, ground) ? dk1 : lt1
@@ -67,7 +77,7 @@ function footerBox(doc: ArtboardDocument, page: Page, place: TextElement['align'
       : place === 'center'
         ? Math.round((doc.width - width) / 2)
         : Math.round(doc.width - width - 80 * k)
-  return createText({
+  const box = createText({
     text,
     fontSize,
     align: place,
@@ -75,9 +85,9 @@ function footerBox(doc: ArtboardDocument, page: Page, place: TextElement['align'
     y: Math.round(doc.height - 70 * k),
     width,
     height: Math.round(fontSize * 1.4),
-    color: footerColor(doc, page),
     autoHeight: false,
   })
+  return { ...box, color: footerColor(doc, page, box) }
 }
 
 /** The slide number at the footer row's right (Header and Footer, and Text › Slide number). */
@@ -96,9 +106,7 @@ export function applyFooter(doc: ArtboardDocument, pages: Page[], o: FooterOptio
       number: was.number === o.number,
     }
     if (!hide && keep.date && keep.text && keep.number) continue
-    page.elements = page.elements.filter(
-      (e) => e.type !== 'text' || !e.footer || (!hide && keep[e.footer]),
-    )
+    page.elements = page.elements.filter((e) => !isBox(e) || (!hide && keep[e.footer!]))
     if (hide) continue
     if (!keep.date && o.date) {
       const el: TextElement = {

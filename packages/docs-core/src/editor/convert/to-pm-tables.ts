@@ -52,7 +52,6 @@ export function formatAttrs(format: ParaFormat | undefined, runs?: Run[]): Recor
     tabStops: format?.tabStops ? JSON.stringify(format.tabStops) : null,
     dropCap: format?.dropCap ? JSON.stringify(format.dropCap) : null,
     frame: format?.frame ? JSON.stringify(format.frame) : null,
-    frameBox: format?.frameBox ? JSON.stringify(format.frameBox) : null,
     textDirection: format?.textDirection ?? null,
     bidi: format?.bidi ?? false,
     bidiInferred: inferredBidi(format, runs),

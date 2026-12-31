@@ -105,6 +105,11 @@ nothing:
   replaced file's permissions are read with `fstatat`, the file is renamed into place with
   `renameat`, and a failed save's temporary file is removed with `unlinkat`, all in the folder
   it opened (`a checked save stays in the folder it opened`);
+- `rename_file`: a granted file, no link, under another name in its own folder: a plain name with
+  the same extension and no leading dot, so a page cannot turn a document into a script. The
+  rename itself refuses a name that is taken (`renameat2` with `RENAME_NOREPLACE`,
+  `renameatx_np` with `RENAME_EXCL` on macOS, `MoveFileExW` without its replace flag), and the
+  new path is granted (`a file is renamed in its folder and never over another`);
 - `file_size`: `fstatat` without following a link, so an entry that became a link is no file;
 - `make_dir`: `mkdirat` in the opened parent (one folder at a time, as the package code asks);
 - `list_dir`: `fdopendir` on the opened folder and `fstatat` for each entry;

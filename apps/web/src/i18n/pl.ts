@@ -106,6 +106,7 @@ export default {
   convertTo: 'Konwertuj na',
   convertOneForAll: 'Jeden format dla wszystkich',
   convertPerType: 'Format dla każdego typu',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'Obrazy',
   convertQuality: 'Jakość',
   convertResize: 'Zmień rozmiar',
@@ -338,6 +339,7 @@ export default {
   storageUnavailable: 'Pamięć przeglądarki jest niedostępna: {error}',
   errorDiskFull:
     'Dysk jest pełny. Zwolnij miejsce i spróbuj ponownie albo zapisz otwarty dokument w innym miejscu za pomocą polecenia „Zapisz jako”.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Ta przeglądarka nie pozwala zapisać wyboru języka.',
   recoveryAvailable: 'Dostępna jest lokalna kopia odzyskiwania „{name}”.',
   recoveryAvailableMany: 'Niezapisana praca z wcześniejszej sesji. Liczba dokumentów: {n}.',
@@ -428,6 +430,7 @@ export default {
   fontNoticeSimilarFont: 'podobna czcionka',
   fontsReplacedAsk: 'Te czcionki nie są tu dostępne i zostaną zastąpione: {fonts}',
   fontsReplacedContinue: 'Kontynuuj',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'Edytor tego pliku',
   openWithEditor: 'Otwórz w: {editor}',
   markdownAsSource: 'Edycja źródła Markdown.',
@@ -492,8 +495,6 @@ export default {
   errorFileInUse: 'Inny program używa tego pliku. Spróbuj ponownie.',
   errorFolderMissing:
     'Nie można znaleźć dysku lub folderu tego pliku. Podłącz go i spróbuj ponownie albo zapisz otwarty dokument w innym miejscu za pomocą opcji Zapisz jako.',
-  replaceFolderConfirm: '„{name}” już istnieje w tym folderze. Czy go zastąpić?',
-  replaceFolder: 'Zastąp',
   starFile: 'Oznacz „{name}” gwiazdką',
   unstarFile: 'Usuń gwiazdkę z „{name}”',
   removeRecent: 'Usuń „{name}” z listy',
@@ -726,6 +727,7 @@ export default {
     '„{name}” utworzono w nowszej wersji GladOffice. Zapisz projekt w innym folderze.',
   errorNewerFile: '„{name}” utworzono w nowszej wersji GladOffice. Zapisz plik pod inną nazwą.',
   errorOtherKind: '„{name}” zawiera dokument GladOffice innego typu. Wybierz inną nazwę.',
+  replaceFolderConfirm: '„{name}” już istnieje w tym folderze. Czy go zastąpić?',
   errorUncheckedTarget:
     'Nie udało się odczytać „{name}”, aby sprawdzić, czy to nie projekt z nowszej wersji GladOffice. Zapisz projekt pod inną nazwą.',
   errorChangedOnDisk: 'Od otwarcia tutaj inny program zmienił na dysku plik „{name}”.',
@@ -832,6 +834,8 @@ export default {
     '„{name}” zawiera duży plik ({size}). Historia zachowuje pełną kopię przy każdej zmianie, więc folder za każdym razem powiększa się o tyle samo.',
   gitIgnoresDocument:
     'Git ignoruje „{path}”, dlatego wersje dokumentu „{name}” są przechowywane na tym urządzeniu, a nie w historii folderu.',
+  gitVersionKeptHere:
+    'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Zapisz z notatką…',
   saveWithNote: 'Zapisz z notatką',
   saveNote: 'Notatka',
@@ -872,6 +876,8 @@ export default {
   hiddenDataRemove: 'Usuń',
   hiddenDataRemoved:
     'Ukryte dane zostały usunięte. Dokument został ponownie otwarty. Polecenie „Cofnij” obejmuje teraz tylko nowe zmiany.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Nie udało się sprawdzić dokumentu: {error}',
   hiddenDataChanged:
     'Podczas usuwania ukrytych danych dokument się zmienił, więc nic nie usunięto. Spróbuj ponownie.',

@@ -30,6 +30,12 @@
 <item oor:path="/org.openoffice.Inet/Settings"><prop oor:name="ooInetHTTPSProxyPort" oor:op="fuse"><value>9</value></prop></item>
 </oor:items>
 `
+  // Trusted Types (docs/spec/architecture.md): this page loads soffice.js, and starts its
+  // threads from it, by plain addresses; no other script or worker starts here
+  const glue = new URL('soffice.js', location.href).href
+  window.trustedTypes?.createPolicy('default', {
+    createScriptURL: (url) => (new URL(url, location.href).href === glue ? url : null),
+  })
   const parent = window.parent
   const post = (message, transfer) => parent.postMessage(message, location.origin, transfer || [])
   /** the job being converted: { id, to, filter } */

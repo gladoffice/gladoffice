@@ -25,6 +25,7 @@ import {
   Tab,
   findTab,
   linkedTabs,
+  refusedElsewhere,
   requests,
   scheduleSession,
   workspace,
@@ -49,9 +50,9 @@ import { isInputError } from '@gladoffice/platform/error-report'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { notify } from '../notices.svelte'
 import { contentDigest } from './editor'
+import { askFontEmbedding, fontsAgreed, missingFontsNotice, tellsMissingFonts } from './fonts'
 import { holdLocalVersions, keepVersion, replacedCopy } from './keep-version'
 import { notifyNotKept, refreshRecent } from './recent'
-import { askFontEmbedding, confirmReplacedFonts, replacedFontsOf } from './save-fonts'
 import { currentTabFormat, outgrownFor } from './tab-format'
 import { reopenTab } from './tabs'
 import { t } from '../../i18n/runtime.svelte'
@@ -274,17 +275,22 @@ export function autosave(tab: Tab): Promise<void> {
   // a viewer never edits its file: nothing to recover (docs/spec/viewers.md)
   if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning || isViewer(tab.kind))
     return Promise.resolve()
-  // a read-only tab never replaces the editing window's newer copy with its own older one
-  // (docs/spec/shell.md, Same file in several windows)
-  if (tab.openElsewhere && !unsavedEdit(tab)) return Promise.resolve()
+  if (tab.openElsewhere && !lostUncopied(tab)) return Promise.resolve()
   return tab.recovery.run(() => persistRecovery(tab))
 }
+
+/** The copy is the editing window's (docs/spec/shell.md, Same file in several windows): another
+ * writes it only until it holds what was unsaved there as it lost the right to edit. */
+const lostUncopied = (tab: Tab): boolean =>
+  tab.lostRev !== undefined && unsavedEdit(tab) && (tab.copy?.rev ?? -1) < tab.lostRev
 
 /** The tab has an edit its last recovery copy does not hold. */
 export const unsavedEdit = (tab: Tab): boolean => tab.dirty && tab.editRev !== tab.copy?.rev
 
 /** A recovery copy waits for input to rest at most this long (docs/spec/quality.md). */
 const RECOVERY_MAX_WAIT_MS = 15_000
+/** the first ones of a new document, until one holds an edit: nothing else holds its work */
+const FIRST_COPY_MAX_WAIT_MS = 3000
 /** after a try that took longer than a second, none for three times that, at most 20 s */
 const SLOW_COPY_MS = 1000
 const COPY_REST_MAX_MS = 20_000
@@ -300,7 +306,8 @@ export function autosaveWhenIdle(tab: Tab, wanted: () => boolean): void {
   const earlier = resting.get(tab)
   resting.set(tab, earlier ? () => earlier() || wanted() : wanted)
   if (earlier) return
-  void whenInputRests(RECOVERY_MAX_WAIT_MS).then(() =>
+  const first = !tab.file && !tab.edited && !tab.copy?.rev
+  void whenInputRests(first ? FIRST_COPY_MAX_WAIT_MS : RECOVERY_MAX_WAIT_MS).then(() =>
     scheduleIdle(() => {
       const still = resting.get(tab)
       resting.delete(tab)
@@ -326,6 +333,9 @@ async function persistRecovery(tab: Tab): Promise<void> {
   try {
     let file = recoveryCopy(tab, await serialize(tab, true))
     if (tab.closed) return
+    // asked after the capture, which commits the editor's open drafts
+    if (tab.openElsewhere || (tab.dirty && !unsavedEdit(tab)))
+      if (await (await import('./file-lock')).leavesCopy(tab, file.id)) return
     try {
       await platform.autosave.put(file)
     } catch (error) {
@@ -378,6 +388,10 @@ export async function copyHidden(tab: Tab): Promise<void> {
   if (running && uncopied()) await autosave(tab)
 }
 
+const tell = (notice?: string) => {
+  if (notice) notify(notice)
+}
+
 /** What a finished save says: written, downloaded, or downloaded because the picker failed. */
 function savedNotice(result: SaveResult | undefined, name: string): string {
   if (result?.pickerFailed) return t('pickerFailedDownload', { name })
@@ -414,11 +428,13 @@ function exportWithUserGesture(file: OfficeFile, signal?: AbortSignal): Promise<
 /**
  * An editor's export, written by the shell (docs/spec/shell.md, Exports): true when
  * written, false when the user closed the dialog; never a save or a recent file.
- * `signal` closes the "ready to save" prompt (an AI export the user stopped).
+ * `signal` closes the "ready to save" prompt (an AI export the user stopped); `tab`: the
+ * document of a person's export, whose missing fonts the notice names.
  */
 export async function exportFromEditor(
   { notices = [], ...file }: OfficeFile & { notices?: string[] },
   signal?: AbortSignal,
+  tab?: Tab,
 ): Promise<boolean> {
   try {
     const method = await exportWithUserGesture(file, signal)
@@ -430,6 +446,7 @@ export async function exportFromEditor(
           : t('savedName', { name: file.name }),
     )
     for (const notice of notices) notify(notice)
+    if (tab && tellsMissingFonts(tab, file.name)) void missingFontsNotice(tab).then(tell)
     return true
   } catch (error) {
     if (isPlatformCancellation(error)) return false
@@ -441,7 +458,7 @@ export async function exportFromEditor(
 /** An island's export: the shell writes it and tells the editor how it went. */
 export async function exportForTab(tab: Tab, requestId: string, file: OfficeFile): Promise<void> {
   try {
-    const saved = await exportFromEditor(file)
+    const saved = await exportFromEditor(file, undefined, tab)
     tab.send({ type: 'exported', requestId, outcome: saved ? 'saved' : 'canceled' })
   } catch (error) {
     tab.send({
@@ -557,11 +574,7 @@ export async function saveTab(
   } = {},
 ): Promise<boolean> {
   if (unavailable(tab)) return false
-  // the file is edited in another window: Edit here first (shell.md, Same file in several windows)
-  if (tab.openElsewhere) {
-    notify(() => t('openElsewhereSaveBlocked', { name: tab.title }), { input: true })
-    return false
-  }
+  if (refusedElsewhere(tab)) return false
   // an earlier Save As's copy is not what this save wrote, a linked save's included
   tab.savedCopy = undefined
   // a linked tab's Save writes back into its host (docs/spec/shell.md, Linked tabs)
@@ -626,19 +639,9 @@ export async function saveTab(
             tileKind(tab.kind, tab.docKind),
           )
         : undefined
-    // the user's Save As names the fonts drawn here in another face before anything is
-    // written (docs/spec/font-embedding.md, 10); the workspace control's `format` never asks.
-    // The PDF editor's plain Save asks too, as it is how a PDF is usually written, but once
-    // per set of fonts in the session.
-    const plainAsks = !saveAs && tab.kind === 'pdf'
-    if ((saveAs || plainAsks) && !viewer && !options.agent && !options.format) {
-      const fallen = await replacedFontsOf(tab, (format ?? current)?.id, readFonts)
-      const key = fallen.map((font) => font.family).join('\n')
-      if (!plainAsks || key !== tab.fontsAgreed) {
-        if (!(await confirmReplacedFonts(fallen))) return false
-        if (plainAsks) tab.fontsAgreed = key
-      }
-    }
+    // the workspace control's `format` never asks
+    if (!viewer && !options.agent && !options.format)
+      if (!(await fontsAgreed(tab, (format ?? current)?.id, saveAs, readFonts))) return false
     // a save in a git folder is a version there, maybe with a note (git-folder.md); a plain
     // Save plans it now, any save commits where it went
     const git = !viewer && platform.gitFolder ? await import('../../git-folder/shell') : undefined
@@ -676,6 +679,11 @@ export async function saveTab(
       !format && tab.file && recovered && recovered.id !== current?.id ? current : undefined
     // the outside agent's edits this capture holds; one noted later is its own version
     const outsideSeen = git?.outsideEditsSeen()
+    // asked before the capture, for the tab may reopen on the file written
+    const missingFonts =
+      saveAs && !options.agent && tellsMissingFonts(tab, `.${format?.extensions[0]}`)
+        ? missingFontsNotice(tab, readFonts)
+        : undefined
     // what a Save As in another format changed, in the user's language; not file data
     const {
       notices = [],
@@ -765,11 +773,10 @@ export async function saveTab(
           ...(target?.folder
             ? {
                 folder: true,
-                // the picked folder holds a package of that name: asked, as a file picker asks
                 replaceFolder: (name: string) =>
                   askConfirm({
                     message: t('replaceFolderConfirm', { name }),
-                    confirm: t('replaceFolder'),
+                    confirm: t('changedOnDiskReplace'),
                   }),
               }
             : {}),
@@ -777,7 +784,10 @@ export async function saveTab(
           // a copy's dialog starts beside the tab's own file (docs/spec/desktop.md)
           ...(copy ? { startFrom: tab.file?.id ?? file.id } : {}),
           onPick: () => choosing(true),
-          onWrite: () => choosing(false),
+          onWrite: (own) => {
+            if (own && refusedElsewhere(tab)) throw new PlatformCancelledError('Save file')
+            choosing(false)
+          },
         },
         options.signal,
         tileKind(tab.kind, tab.docKind),
@@ -816,6 +826,7 @@ export async function saveTab(
       tab.unembedded = fonts
     }
     for (const notice of notices) notify(notice)
+    void missingFonts?.then(tell)
     if (!unrecorded) forgetCopies(tab, obsolete)
     // an adopt that would reopen the tab on a file without an edit made while it was written
     // leaves the tab as it was: still unsaved, on its own file
@@ -869,7 +880,7 @@ export async function saveTab(
     git?.savedOutsideEdits(tab, outsideSeen)
     if (git && landed) {
       const message = options.message ?? restored
-      // closing waits for the local version a document git ignores keeps instead
+      // closing waits for the local version kept where git took none
       const release = holdLocalVersions()
       void git
         .commitTabSave(tab, landed, saved, {

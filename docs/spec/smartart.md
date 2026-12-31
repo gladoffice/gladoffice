@@ -165,7 +165,8 @@ An op that cannot apply throws `DiagramOpError` with a sentence saying why.
 
 - `addSmartArt { page, layout, labels?, levels?, x?, y?, width?, height?, index? }`:
   `labels` are the nodes' text in outline order, `levels` their levels (default 0 each, or
-  the layout's sample outline when `labels` is absent). Returns the group id, the node ids
+  the layout's sample outline when `labels` is absent or empty). More than 500 labels are
+  refused by the op, not by its schema (API version 2 shipped without a bound). Returns the group id, the node ids
   and each node's text box id. `vertical-list`, the Alpha name, is read as
   `vertical-bullet-list`.
 - `editSmartArt { id, action, node?, text?, child?, layout?, picture? }`: one core op on a
@@ -273,6 +274,8 @@ assistants go. It is one undo step, and nothing changes before it.
 
 ## Editing in Docs
 
+- What draws and picks a block opens with Docs (docs-core `editor/smartart-attrs.ts`,
+  `editor/smartart-pick.ts`); the layout engine and the actions load on use (quality.md, Docs).
 - A SmartArt block (docs-core `editor/smartart.ts`) keeps an inserted or edited outline in
   `genDiagram` and shows `diagramDisplay` drawn by our layout (`diagramDrawing` in
   diagram-core: the shapes Slides draws, as flat boxes with the shared colours

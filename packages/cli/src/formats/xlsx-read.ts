@@ -472,11 +472,6 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
   )
 }
 
-export async function hasThemePart(source: Buffer): Promise<boolean> {
-  const zip = await JSZip.loadAsync(source)
-  return zip.file('xl/theme/theme1.xml') !== null
-}
-
 export function styleHasThemeColor(style: WorkbookStyleEdit): boolean {
   const colors: unknown[] = [style.fontColor, style.fillColor]
   for (const edge of [style.borderTop, style.borderBottom, style.borderLeft, style.borderRight]) {

@@ -2,12 +2,14 @@
 // Modified by GladOffice.
 // Accept and Reject (docs-word-fidelity.md, 10): first what stands in the paragraphs, then their
 // marks, each of which is the end of its paragraph.
+import { anchorWholeParagraphs, bookmarkNames, markBookmarks } from './bookmarks'
 import type { Editor } from '@tiptap/core'
 import { Fragment, type Node as PmNode, type ResolvedPos } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import { TableMap } from '@tiptap/pm/tables'
 import { resolvePropChangeXml, type RevisionInfo } from '@gladoffice/docx-engine'
 import { cellClipTwips } from './convert/to-pm'
+import { nestedReview } from './nested-review'
 import {
   FLAG_MARKS,
   type FormatChange,
@@ -99,6 +101,9 @@ function settleMarks(tr: Transaction, marks: SettledMark[], start: number): void
     const next = $after.parent.maybeChild($after.index() + between.length)
     if (next && isParagraph(next) && (node.content.size || !between.length)) {
       if (between.length) tr.delete($after.pos, $after.pos + Fragment.from(between).size)
+      // A file can already contain the tracked break when it opens.
+      markBookmarks(tr, pos + 1, at.pos, bookmarkNames(node))
+      markBookmarks(tr, $after.pos + 1, $after.pos + next.nodeSize - 1, bookmarkNames(next))
       tr.setNodeMarkup(pos, next.type, joinedAttrs(node, next, attr === 'paraMarkIns'))
       tr.join($after.pos)
       // round the joined paragraph, so that no range ends before it starts
@@ -197,13 +202,14 @@ function splitChanges(at: ResolvedPos): RevisionRange[] {
 
 /** `ranges` with the rest of each split they touch: a file with part of its marks no longer tells it. */
 export function withWholeSplits(doc: PmNode, ranges: RevisionRange[]): RevisionRange[] {
-  const out = new Map(ranges.map((r) => [`${r.kind} ${r.from}`, r]))
+  const key = ({ kind, from, nested }: RevisionRange) => [kind, from, nested?.index].join(' ')
+  const out = new Map(ranges.map((r) => [key(r), r]))
   for (const { kind, from, partner } of ranges) {
-    if (partner) out.set(`${partner.kind} ${partner.from}`, partner)
+    if (partner) out.set(key(partner), partner)
     if (kind !== 'cellIns' && kind !== 'tablePrChange') continue
     const at = doc.resolve(from)
     if (at.parent.type.name !== 'docTableRow') continue
-    for (const r of splitChanges(at)) out.set(`${r.kind} ${r.from}`, r)
+    for (const r of splitChanges(at)) out.set(key(r), r)
   }
   return [...out.values()]
 }
@@ -250,8 +256,14 @@ export function applyRevisions(
     kind === 'rPrChange' ||
     (kind === 'tablePrChange' &&
       !(mode === 'reject' && doc.nodeAt(from)!.attrs.prChange.old?.colspan))
+  const nested = ranges.filter((r) => r.nested)
+  for (const at of new Set(nested.map(({ from }) => from))) {
+    const picks = nested.filter(({ from }) => from === at)
+    const { model } = doc.nodeAt(at)!.attrs
+    tr.setNodeAttribute(at, 'model', nestedReview.changes!.settleNested(model, picks, mode, all))
+  }
   const formats = ranges.filter(isFormat)
-  const others = ranges.filter((r) => !isFormat(r)).sort((a, b) => b.from - a.from)
+  const others = ranges.filter((r) => !isFormat(r) && !r.nested).sort((a, b) => b.from - a.from)
   // the format of a text or a table first, as its insertion or deletion may take it away; then in
   // reverse order, which keeps earlier positions valid while later ranges mutate
   for (const r of [...formats, ...others]) {
@@ -483,5 +495,6 @@ export function applyRevisions(
       else tr.removeMark(from, end, state.schema.marks[settled])
   }
   settleMarks(tr, marks, start)
+  anchorWholeParagraphs(tr)
   if (tr.docChanged) editor.view.dispatch(tr)
 }

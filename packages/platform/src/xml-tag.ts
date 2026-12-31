@@ -35,7 +35,14 @@ export interface XmlTag {
 
 const XML_NAMESPACE = 'http://www.w3.org/XML/1998/namespace'
 const NAMED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
-const SPACE = /\s/
+
+function space(code: number): boolean {
+  return (
+    code === 32 ||
+    (code >= 9 && code <= 13) ||
+    (code >= 160 && /\s/.test(String.fromCharCode(code)))
+  )
+}
 
 function decode(value: string): string | null {
   let failed = false
@@ -70,8 +77,11 @@ function split(name: string): { prefix: string | undefined; local: string } {
 
 /** Thrown by `xmlTags` for markup it cannot read. */
 export class XmlUnreadable extends Error {
-  constructor() {
+  /** where: the start of the tag or section that cannot be read, or the end of the text */
+  readonly at: number
+  constructor(at = 0) {
     super('unreadable XML markup')
+    this.at = at
   }
 }
 
@@ -91,16 +101,20 @@ export function readXmlTags(xml: string): XmlTag[] | null {
  * tag; throws `XmlUnreadable` where `readXmlTags` answers null (possibly after yielding).
  */
 export function* xmlTags(xml: string): Generator<XmlTag, void, undefined> {
+  let at = 0
   const fail = (): never => {
-    throw new XmlUnreadable()
+    throw new XmlUnreadable(at)
   }
-  const open: { name: string; bindings: Map<string, string> }[] = []
-  const resolve = (prefix: string | undefined, own: Map<string, string>): string | undefined => {
+  const open: { name: string; bindings: Map<string, string> | undefined }[] = []
+  const resolve = (
+    prefix: string | undefined,
+    own: Map<string, string> | undefined,
+  ): string | undefined => {
     if (prefix === 'xml') return XML_NAMESPACE
     const key = prefix ?? ''
-    if (own.has(key)) return own.get(key) || undefined
+    if (own?.has(key)) return own.get(key) || undefined
     for (let index = open.length - 1; index >= 0; index -= 1) {
-      const bound = open[index]!.bindings.get(key)
+      const bound = open[index]!.bindings?.get(key)
       if (bound !== undefined) return bound || undefined
     }
     return undefined
@@ -110,24 +124,20 @@ export function* xmlTags(xml: string): Generator<XmlTag, void, undefined> {
     const close = xml.indexOf(closer, at + opener.length)
     return close < 0 ? fail() : close + closer.length
   }
-  let at = 0
   for (;;) {
     at = xml.indexOf('<', at)
     if (at < 0) break
-    let next = at
-    for (const [opener, closer] of [
-      ['<!--', '-->'],
-      ['<![CDATA[', ']]>'],
-      ['<?', '?>'],
-    ] as const) {
-      next = skip(at, opener, closer)
-      if (next !== at) break
-    }
-    if (next !== at) {
-      at = next
+    if (xml[at + 1] === '?') {
+      at = skip(at, '<?', '?>')
       continue
     }
-    if (xml.startsWith('<!', at)) {
+    if (xml[at + 1] === '!') {
+      let next = skip(at, '<!--', '-->')
+      if (next === at) next = skip(at, '<![CDATA[', ']]>')
+      if (next !== at) {
+        at = next
+        continue
+      }
       // a doctype, with an internal subset in brackets when it has one
       const bracket = xml.indexOf('[', at)
       const close = xml.indexOf('>', at)
@@ -140,7 +150,12 @@ export function* xmlTags(xml: string): Generator<XmlTag, void, undefined> {
     const closing = xml[at + 1] === '/'
     let cursor = at + (closing ? 2 : 1)
     const nameStart = cursor
-    while (cursor < xml.length && !SPACE.test(xml[cursor]!) && !'/>'.includes(xml[cursor]!))
+    while (
+      cursor < xml.length &&
+      !space(xml.charCodeAt(cursor)) &&
+      xml[cursor] !== '/' &&
+      xml[cursor] !== '>'
+    )
       cursor += 1
     const name = xml.slice(nameStart, cursor)
     if (name === '') return fail()
@@ -149,7 +164,7 @@ export function* xmlTags(xml: string): Generator<XmlTag, void, undefined> {
     let selfClosing = false
     for (;;) {
       const from = cursor
-      while (cursor < xml.length && SPACE.test(xml[cursor]!)) cursor += 1
+      while (cursor < xml.length && space(xml.charCodeAt(cursor))) cursor += 1
       if (cursor >= xml.length) return fail()
       if (xml[cursor] === '>') break
       if (xml.startsWith('/>', cursor) && !closing) {
@@ -159,19 +174,25 @@ export function* xmlTags(xml: string): Generator<XmlTag, void, undefined> {
       }
       if (closing) return fail()
       const attributeStart = cursor
-      while (cursor < xml.length && !SPACE.test(xml[cursor]!) && !'=/>'.includes(xml[cursor]!))
+      while (
+        cursor < xml.length &&
+        !space(xml.charCodeAt(cursor)) &&
+        xml[cursor] !== '=' &&
+        xml[cursor] !== '/' &&
+        xml[cursor] !== '>'
+      )
         cursor += 1
       const attributeName = xml.slice(attributeStart, cursor)
-      while (cursor < xml.length && SPACE.test(xml[cursor]!)) cursor += 1
+      while (cursor < xml.length && space(xml.charCodeAt(cursor))) cursor += 1
       if (attributeName === '' || xml[cursor] !== '=') return fail()
       cursor += 1
-      while (cursor < xml.length && SPACE.test(xml[cursor]!)) cursor += 1
+      while (cursor < xml.length && space(xml.charCodeAt(cursor))) cursor += 1
       const quote = xml[cursor]
       if (quote !== '"' && quote !== "'") return fail()
       const close = xml.indexOf(quote, cursor + 1)
       if (close < 0) return fail()
       const raw = xml.slice(cursor + 1, close)
-      const value = raw.includes('<') ? null : decode(raw)
+      const value = raw.includes('<') ? null : raw.includes('&') ? decode(raw) : raw
       if (value === null || attributes.some((other) => other.name === attributeName)) return fail()
       cursor = close + 1
       attributes.push({ name: attributeName, value, from, to: cursor })
@@ -195,11 +216,11 @@ export function* xmlTags(xml: string): Generator<XmlTag, void, undefined> {
         nameEnd,
       }
     } else {
-      const bindings = new Map<string, string>()
-      for (const attribute of attributes) {
-        if (attribute.name === 'xmlns') bindings.set('', attribute.value)
-        else if (attribute.name.startsWith('xmlns:'))
-          bindings.set(attribute.name.slice(6), attribute.value)
+      let bindings: Map<string, string> | undefined
+      for (const { name, value } of attributes) {
+        if (name !== 'xmlns' && !name.startsWith('xmlns:')) continue
+        bindings ??= new Map()
+        bindings.set(name.slice(6), value)
       }
       yield {
         kind: 'start',
@@ -218,6 +239,7 @@ export function* xmlTags(xml: string): Generator<XmlTag, void, undefined> {
     }
     at = end
   }
+  at = xml.length
   if (open.length > 0) fail()
 }
 

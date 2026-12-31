@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// The refusal of `inspect` and `clean` for a PDF (Beta), and the copy permission of `pdf read`
-// and `pdf apply`, through the commands (docs/spec/pdf-agent.md, Command line and MCP).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { degrees, PDFDocument, PDFName, PDFString } from 'pdf-lib'
 import { PNG } from 'pngjs'
 import { describe, expect, it } from 'vitest'
-import { run, tempDir } from './helpers'
+import { run, tempDir, writeMinimalPdf } from './helpers'
 import { noCopyPdf } from './pdf-helpers'
 
 function pngBytes(): Uint8Array {
@@ -70,21 +68,53 @@ async function hiddenDataPdf(): Promise<string> {
 }
 
 describe('gladoffice inspect and clean on a PDF', () => {
-  it('inspect and clean refuse a PDF (Beta) before writing anything or making a folder', async () => {
+  it('inspect and clean a PDF in place or to a copy', async () => {
     const pdf = await hiddenDataPdf()
     const before = readFileSync(pdf)
-    const dir = join(tempDir(), 'new')
-    const inspect = await run(['inspect', pdf, '--json'])
-    expect(inspect.json()).toMatchObject({ code: 'unsupported' })
-    expect(inspect.json().message).toBe('PDF inspect and clean come in Beta')
-    for (const remove of ['properties', 'all', 'comments']) {
-      const r = await run(['clean', pdf, '--remove', remove, '--out', join(dir, 'x.pdf'), '--json'])
-      expect(r.json(), remove).toMatchObject({ code: 'unsupported' })
-      expect(r.json().message).toBe('PDF inspect and clean come in Beta')
-    }
-    expect((await run(['clean', pdf, '--remove', 'properties', '--json'])).code).toBe(1)
-    expect(existsSync(dir)).toBe(false)
+    const out = join(tempDir(), 'shared.pdf')
+    const inspected = (await run(['inspect', pdf, '--json'])).json().detail
+    expect(inspected.categories).toEqual(
+      expect.arrayContaining(
+        ['properties', 'attachments', 'form-data'].map((id) =>
+          expect.objectContaining({ id, default: false }),
+        ),
+      ),
+    )
+    expect(inspected.note).toContain('OCR')
+    const cleaned = (await run(['clean', pdf, '--remove', 'all', '--out', out, '--json'])).json()
+    expect(cleaned.detail.removed).toEqual(inspected.categories.map(({ id }: { id: string }) => id))
+    expect(cleaned.detail.note).toBe(inspected.note)
     expect(readFileSync(pdf).equals(before)).toBe(true)
+    const read = (await run(['pdf', 'read', out, '--json'])).json().detail
+    expect(read.pages_read.map((p: { text: string }) => p.text.trim())).toEqual(['42', '42'])
+    expect(read.fields ?? []).toHaveLength(0)
+    const plain = writeMinimalPdf(join(tempDir(), 'plain.pdf'), 'Keep this', { author: 'RemoveMe' })
+    expect((await run(['clean', plain, '--remove', 'all'])).code).toBe(0)
+    expect(readFileSync(plain).includes('RemoveMe')).toBe(false)
+    expect((await run(['inspect', plain, '--json'])).json().detail.categories).toEqual([])
+  })
+
+  it('refused PDFs and partial removals make no folder', async () => {
+    const pdf = await hiddenDataPdf()
+    const dir = join(tempDir(), 'new')
+    const target = ['--out', join(dir, 'x.pdf'), '--json']
+    for (const id of ['defaults', 'comments', 'all,properties', 'missing']) {
+      const r = await run(['clean', pdf, '--remove', id, ...target])
+      expect(r.code).toBe(1)
+      expect(r.json().message).toContain('only')
+    }
+    const protectedFile = await noCopyPdf()
+    for (const command of [
+      ['inspect', protectedFile, '--json'],
+      ['clean', protectedFile, '--remove', 'all', '--password', 'user', ...target],
+    ]) {
+      const r = await run(command)
+      expect(r.json()).toMatchObject({
+        code: 'unsupported',
+        message: expect.stringMatching(/remove.*password/i),
+      })
+    }
+    expect(existsSync(dir)).toBe(false)
   })
 })
 

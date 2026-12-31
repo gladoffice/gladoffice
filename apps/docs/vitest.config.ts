@@ -115,6 +115,7 @@ export default defineConfig({
   test: {
     setupFiles: [
       '../../packages/ui/tests/setup-popover.ts',
+      '../../packages/ui/tests/patient-waits.ts',
       '../../packages/docs-core/tests/setup-strings.ts',
     ],
     include: ['tests/**/*.test.ts'],

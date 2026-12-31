@@ -13,20 +13,23 @@
  *    style included) at a shared edge distance on ≥2 pages → a PAGE field.
  *
  * A line that gets no place in the header or footer stays in the body on every page;
- * only page numbers that count with the pages go all the same (not from cell data).
+ * only page numbers that count with the pages go all the same (not from cell data, and not
+ * those a tagged PDF names as text), and numbers from 5 or i, ii, iii get a numbering of their own.
  *
  * Text appearing at the top of only one or two pages is content, not a
  * header — the repeat threshold scales with the page count.
  */
 import type { PdfChar } from '../ir'
 import { groupIntoLines, isSpaceCode } from './lines'
-import { countingLines } from '../glad/page-numbers'
+import { countingLines, ownNumbering, type PageNumbering } from '../glad/page-numbers'
 
 /** a line is header/footer material only within this distance of the page edge */
 const BAND_PT = 96
 /** repeated lines need max(this, REPEAT_RATIO × text pages) occurrences */
 const REPEAT_MIN_PAGES = 3
 const REPEAT_RATIO = 0.2
+/** numbers of their own need this share of the pages: the others will show one too */
+const OWN_NUMBERING_RATIO = 0.8
 /** page-number lines need this many pages with one at the same edge distance */
 const PAGENO_MIN_PAGES = 2
 /** edge distances within this tolerance (pt) are the same header/footer slot */
@@ -142,6 +145,8 @@ export interface FurnitureHf {
   edgeDistPt: number
   /** the slot repeats on the document's first text page too */
   coversFirstPage: boolean
+  /** the page numbers when they are not 1, 2, 3 */
+  numbering?: PageNumbering
 }
 
 export interface FurnitureResult {
@@ -203,7 +208,7 @@ function hfShell(
  * page (value === page+1 on every probe) becomes HF_PAGE_MARK — a run left
  * as text would repeat the representative page's number on every page. Slots
  * whose numbers do not track the physical page (offset numbering, roman)
- * stay un-emittable — reproducing them wrong is worse than omitting them.
+ * stay un-emittable here; ownNumbering may give them their own start.
  */
 function pageNoHf(band: 'top' | 'bottom', slot: Slot, firstTextPage: number): FurnitureHf | null {
   const samples = [...slot.lines].sort((a, b) => a.page - b.page)
@@ -283,6 +288,8 @@ export function detectFurniture(
     Math.max(REPEAT_MIN_PAGES, Math.ceil(REPEAT_RATIO * textPages.length)),
   )
   const firstTextPage = textPages[0]!.at
+  const numberedPages = new Set([...top, ...bottom].filter((l) => l.pageNo).map((l) => l.page))
+  const unseated: { band: 'top' | 'bottom'; slot: Slot }[] = []
   for (const [bandName, band] of [
     ['top', top],
     ['bottom', bottom],
@@ -306,9 +313,19 @@ export function detectFurniture(
       // cell-data promises the data survives somewhere: a slot with no
       // header/footer seat stays in the cells instead of vanishing
       if (!entry && keepUnemitted) continue
+      if (!entry) unseated.push({ band: bandName, slot })
+      // a tagged number that is not the page's own is the text's, and the footer cannot show it
       for (const line of entry
-        ? slot.lines
-        : countingLines(slot.lines, (l) => lineText(l.chars), digitRuns)) {
+        ? slot.lines.filter(
+            (l) =>
+              !l.chars.some((c) => c.tagged) ||
+              digitRuns(lineText(l.chars)).some((run) => run.value === l.page + 1),
+          )
+        : countingLines(
+            slot.lines.filter((l) => !l.chars.some((c) => c.tagged)),
+            (l) => lineText(l.chars),
+            digitRuns,
+          )) {
         for (const c of line.chars) drop[line.page]!.add(c)
         droppedLines++
       }
@@ -349,6 +366,27 @@ export function detectFurniture(
         for (const c of line.chars) drop[line.page]!.add(c)
         droppedLines++
       }
+    }
+  }
+  // a document counts its pages in one way here, and 1, 2, 3 goes first
+  if (!hf.some((entry) => entry.pageNo)) {
+    for (const { band, slot } of unseated) {
+      if (
+        slot.pages.size < OWN_NUMBERING_RATIO * textPages.length ||
+        // another numbering elsewhere: this one would go on over its pages
+        [...numberedPages].some((page) => !slot.pages.has(page)) ||
+        slot.lines.some((l) => l.chars.some((c) => c.tagged)) ||
+        hf.filter((entry) => entry.band === band).length >= HF_MAX_PER_BAND
+      )
+        continue
+      const own = ownNumbering(
+        slot.lines.map((l) => ({ page: l.page, text: lineText(l.chars) })),
+        HF_PAGE_MARK,
+      )
+      const shell = own && hfShell(band, slot.lines[0]!, slot.pages.has(0))
+      if (!shell) continue
+      hf.push({ ...shell, ...own, pageNo: true })
+      break
     }
   }
   return { drop, droppedLines, hf }

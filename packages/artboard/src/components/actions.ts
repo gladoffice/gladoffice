@@ -13,6 +13,7 @@ import { designScaleOf, pageHeight } from '../utils/pages'
 import { ui } from './uiState.svelte'
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
 import { beginPresenter, dropPresenter } from './show/presenter-launch'
+import { keepInk } from './show/keep-ink'
 import { lazyParts } from './lazy-parts'
 import { preview } from './responsive/preview.svelte'
 import { isVideo, videoFull } from '../video/model'
@@ -20,6 +21,7 @@ import { resolveKind } from '../export/html/kind'
 import { shapeTextOf, wrapShapeText } from '../utils/shape-text'
 import { luminance } from '../utils/color'
 import { createText } from '../utils/factory'
+import { fitTextColour } from '../form/colours'
 
 /**
  * User-level actions shared by the toolbar, keyboard shortcuts, the context
@@ -126,7 +128,13 @@ export function insertElements(
   els: CanvasElement[],
   { edit, from }: { edit?: boolean; from?: Started } = {},
 ) {
-  editor.addLate(placeNew(els.map(withDefaultShape), from), from?.page ?? editor.page.id)
+  const pageId = from?.page ?? editor.page.id
+  const page = editor.doc.pages[editor.landing(pageId)]!
+  const placed = placeNew(els.map(withDefaultShape), from)
+  editor.addLate(
+    placed.map((el) => fitTextColour(editor.doc, page, el)),
+    pageId,
+  )
   if (edit && els.length === 1 && els[0].type === 'text') editor.startTextEdit(els[0].id)
 }
 
@@ -140,9 +148,17 @@ export function toastWithUndo(message: string, duration?: number) {
   })
 }
 
+/** whether every element of `ids` is locked; says so, as nothing is deleted or cut then */
+export function saysLocked(ids: string[]): boolean {
+  if (!ids.length || editor.unlocked(ids).length) return false
+  toast(t('Locked — unlock to edit'))
+  return true
+}
+
 /** Delete with an "Undo" affordance in the toast. */
 export function deleteWithUndo(ids: string[]) {
-  const count = ids.filter((id) => findElement(editor.page, id)).length
+  if (saysLocked(ids)) return
+  const count = editor.unlocked(ids).filter((id) => findElement(editor.page, id)).length
   if (!count) return
   editor.deleteElements(ids)
   toastWithUndo(count === 1 ? t('Element deleted') : t('{count} elements deleted', { count }))
@@ -301,6 +317,8 @@ export function startPresenter(): void {
     ui.presenter = false
     ui.customShow = null
     dropPresenter()
+    void keepInk(ui.showInk)
+    ui.showInk = {}
     // Alt+F5 from Present handed its full screen over: the editor never stays full screen
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {})
   })

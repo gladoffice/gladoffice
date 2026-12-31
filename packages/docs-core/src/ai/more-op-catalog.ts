@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The field, list, tab-stop, row-height, cover-page, arrange, bookmark-delete and find-replace ops in the op catalog
+ * The field, list, tab-stop, row-height, cover-page, alt-text, arrange, bookmark-delete and find-replace ops in the op catalog
  * (docs/spec/docs-shared-agent.md, List numbering, Laziness and budget): their names and keys
  * from Docs' first open, for the op list and the field checks. Their signatures, guide
  * recipes, checks and changes (`./more-ops`: field-ops, list-ops, tab-ops, table-row-ops, cover-op,
@@ -29,7 +29,7 @@ export const MORE_OP_INFO = {
   },
   insertBookmark: {
     name: 'insertBookmark',
-    keys: ['name'],
+    keys: ['name', 'text', 'occurrence'],
     target: 'required',
   },
   updateFields: {
@@ -83,6 +83,11 @@ export const MORE_OP_INFO = {
     keys: ['preset', 'subtitle', 'title', 'author'],
     target: 'none',
   },
+  setAltText: {
+    name: 'setAltText',
+    keys: ['text', 'decorative', 'pictureIndex'],
+    target: 'required',
+  },
   arrangeObject: {
     name: 'arrangeObject',
     keys: ['order'],
@@ -108,7 +113,12 @@ let loaded: typeof import('./more-ops') | null = null
 // setImageProperties' `position` writes the Position gallery's place, whose code loads with these
 const placing = (op: Op) => op.op === 'setImageProperties' && op.position !== undefined
 
-/** `ops` hold one of these ops, or a `position`, whose code has not loaded yet */
+// a length typed with its unit may be in characters or lines, whose words load with these
+const typedLength = (op: Op) =>
+  op.op === 'setParagraphFormat' &&
+  Object.entries(op).some(([key, v]) => /^(?:indent|space)/.test(key) && typeof v === 'string')
+
+/** `ops` hold one of these ops, a `position` or a typed length, whose code has not loaded yet */
 export const needsMoreOps = (ops: unknown): boolean =>
   !loaded &&
   Array.isArray(ops) &&
@@ -116,7 +126,7 @@ export const needsMoreOps = (ops: unknown): boolean =>
     (op) =>
       !!op &&
       typeof op === 'object' &&
-      (Object.hasOwn(MORE_OP_INFO, (op as Op).op) || placing(op as Op)),
+      (Object.hasOwn(MORE_OP_INFO, (op as Op).op) || placing(op as Op) || typedLength(op as Op)),
   )
 
 export async function loadMoreOps(): Promise<void> {
@@ -125,6 +135,18 @@ export async function loadMoreOps(): Promise<void> {
 
 /** the Position gallery's place for setImageProperties, once loaded */
 export const loadedPlace = () => loaded?.PICTURE_PLACE
+
+/** a typed length in characters or lines, once loaded; undefined for any other value */
+export const loadedCharLine = (value: unknown) =>
+  typeof value === 'string' ? loaded?.parseCharLine(value) : undefined
+
+/** check_accessibility's answer (accessibility-tool.ts), which loads with these */
+export async function accessibilityReport(
+  ...args: Parameters<typeof import('./more-ops').accessibilityReport>
+): Promise<string> {
+  await loadMoreOps()
+  return loaded!.accessibilityReport(...args)
+}
 
 /** the ops guide's recipes for these ops; none until their code has loaded */
 export const moreOpRecipes = (): readonly string[] => loaded?.MORE_OP_RECIPES ?? []

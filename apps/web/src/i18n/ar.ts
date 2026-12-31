@@ -106,6 +106,7 @@ export default {
   convertTo: 'تحويل إلى',
   convertOneForAll: 'تنسيق واحد للجميع',
   convertPerType: 'تنسيق لكل نوع',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'صور',
   convertQuality: 'الجودة',
   convertResize: 'تغيير الحجم',
@@ -332,6 +333,7 @@ export default {
   storageUnavailable: 'تخزين المتصفح غير متاح: {error}',
   errorDiskFull:
     'القرص ممتلئ. حرّر مساحة وأعد المحاولة، أو احفظ مستندًا مفتوحًا في مكان آخر باستخدام «حفظ باسم».',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'لا يسمح هذا المتصفح بحفظ اختيار اللغة.',
   recoveryAvailable: 'تتوفر نسخة استرداد محلية من «{name}».',
   recoveryAvailableMany: 'أعمال غير محفوظة من جلسة سابقة. عدد المستندات: {n}.',
@@ -417,6 +419,7 @@ export default {
   fontNoticeSimilarFont: 'خط مشابه',
   fontsReplacedAsk: 'هذه الخطوط غير متاحة هنا وسيتم استبدالها: {fonts}',
   fontsReplacedContinue: 'متابعة',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'محرر هذا الملف',
   openWithEditor: 'فتح باستخدام {editor}',
   markdownAsSource: 'تحرير مصدر Markdown.',
@@ -480,8 +483,6 @@ export default {
   errorFileInUse: 'الملف قيد الاستخدام في برنامج آخر. حاول مجددًا.',
   errorFolderMissing:
     'تعذّر العثور على محرك الأقراص أو المجلد الذي يوجد فيه. وصّله وحاول مجددًا، أو احفظ المستند المفتوح في مكان آخر باستخدام «حفظ باسم».',
-  replaceFolderConfirm: 'يوجد «{name}» بالفعل في هذا المجلد. هل تريد استبداله؟',
-  replaceFolder: 'استبدال',
   starFile: 'تمييز «{name}» بنجمة',
   unstarFile: 'إزالة النجمة من «{name}»',
   removeRecent: 'إزالة «{name}» من القائمة',
@@ -702,6 +703,7 @@ export default {
   errorNewerPackage: 'أُنشئ «{name}» بإصدار أحدث من GladOffice. احفظه في مجلد آخر.',
   errorNewerFile: 'أُنشئ «{name}» بإصدار أحدث من GladOffice. احفظه باسم آخر.',
   errorOtherKind: 'يحتوي «{name}» على مستند GladOffice من نوع آخر. اختر اسمًا آخر.',
+  replaceFolderConfirm: 'يوجد «{name}» بالفعل في هذا المجلد. هل تريد استبداله؟',
   errorUncheckedTarget:
     'تعذّرت قراءة «{name}» للتحقق من أنه ليس مشروعًا من إصدار أحدث من GladOffice. احفظه باسم آخر.',
   errorChangedOnDisk: 'غيّر برنامج آخر «{name}» على القرص منذ فتحه هنا.',
@@ -809,6 +811,8 @@ export default {
     'يحتوي «{name}» على ملف كبير ({size}). تحتفظ المحفوظات بنسخة كاملة عند كل تغيير، فيزداد حجم المجلد بهذا القدر كل مرة.',
   gitIgnoresDocument:
     'يتجاهل Git الملف «{path}»، لذا يُحتفظ بإصدارات «{name}» على هذا الجهاز وليس في محفوظات المجلد.',
+  gitVersionKeptHere:
+    'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'حفظ مع ملاحظة…',
   saveWithNote: 'حفظ مع ملاحظة',
   saveNote: 'ملاحظة',
@@ -848,6 +852,8 @@ export default {
   hiddenDataRemove: 'إزالة',
   hiddenDataRemoved:
     'أُزيلت البيانات المخفية. أُعيد فتح المستند، ويمكن التراجع عن التغييرات الجديدة فقط.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'تعذّر فحص المستند: {error}',
   hiddenDataChanged: 'تغيّر المستند أثناء إزالة البيانات المخفية، فلم يُزَل أي شيء. حاول مرة أخرى.',
   hiddenDataProperties: 'خصائص المستند',

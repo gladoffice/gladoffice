@@ -2,7 +2,7 @@
 <script lang="ts">
   import { ANNOT } from '@/engine/pdfium/annots';
   import { documentStore } from '@/app/stores/documentStore';
-  import { annotationStore } from '@/app/stores/annotationStore';
+  import { annotationStore, isAnnotation } from '@/app/stores/annotationStore';
   import {
     annotationActions,
     hexToRgb,
@@ -13,6 +13,7 @@
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte';
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte';
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte';
+  import { markTyped } from '@gladoffice/ui/popover-dismiss';
 
   const document = documentStore;
   const annotation = annotationStore;
@@ -23,7 +24,7 @@
           document.current.doc,
           selected.pageIndex,
           document.current.pageRevisions[selected.pageIndex] ?? 0,
-        ).find((a) => a.name === selected.name)
+        ).find((a) => isAnnotation(selected, selected.pageIndex, a))
       : undefined,
   );
   const update = (patch: Parameters<typeof annotationActions.update>[2]) =>
@@ -37,10 +38,11 @@
     </div>
     <label class="prop">
       <span class="key">{t('comments.author')}</span>
-      {#key `a${info.name}`}
+      {#key `a${info.index}${info.name}`}
         <input
           class="text-input"
           defaultValue={info.author}
+          oninput={(e) => markTyped(e.currentTarget)}
           onchange={(e) => update({ author: e.currentTarget.value })}
         />
       {/key}
@@ -125,12 +127,13 @@
     <div class="contents-label">
       {t('comments.contents')}
     </div>
-    {#key `c${info.name}${info.contents}`}
+    {#key `c${info.index}${info.name}${info.contents}`}
       <textarea
         class="contents-input"
         aria-label={t('comments.contents')}
         defaultValue={info.contents}
         data-testid="prop-contents"
+        oninput={(e) => markTyped(e.currentTarget)}
         onchange={(e) => update({ contents: e.currentTarget.value })}></textarea>
     {/key}
     <button

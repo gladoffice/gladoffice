@@ -175,10 +175,13 @@ import {
 import { applyPropertyChanges, type PropertyChanges } from './doc-properties'
 import { patchHfPicturesXml } from './run-picture'
 import type { BlockRevisionMark } from './glad/block-revision-xml'
+import { withDrawingAlt, type DrawingAlt } from './glad/picture-alt'
+import { onPicture } from './glad/picture-runs'
 import { ownChart, type ChartEdit } from './glad/chart-copy'
-import { diagramWriter, type SizedDiagram } from './glad/diagram-parts'
+import type { SizedDiagram } from './glad/diagram-parts'
 import { passOnSave, withoutOldContent } from './glad/document-pass'
 import { writeCommentTimes } from './glad/comment-times'
+import { dropEmptiedLinks } from './glad/emptied-links'
 import { dropUnreachable } from './glad/unreachable'
 import { hfPartCopy, hfPartXml, withoutWatermark } from './glad/hf-part'
 import { loadHash, mediaPathFor, settleDrawingIds } from './glad/ids'
@@ -509,6 +512,7 @@ export type SaveBlock = (
       kind: 'xml'
       xml: string
       docxIndex?: number
+      hyperlinks?: string[]
       /** svgBase64: the new bytes as an SVG, written beside the bitmap */
       replaceImage?: { base64: string; mime: NewImage['mime']; svgBase64?: string }
       /** the outside file the fragment's picture is linked to from now on; null breaks the link */
@@ -530,6 +534,8 @@ export type SaveBlock = (
 ) & {
   /** Top-level tracked insertion/deletion wrapper. */
   revision?: BlockRevisionMark
+  /** the alternative text its drawing gets; `rId` names the picture opened, as for onPicture */
+  drawingAlt?: DrawingAlt & { rId?: string }
 }
 
 export interface SaveOptions {
@@ -669,6 +675,7 @@ export interface SaveOptions {
       numId: string
       abstractNumId: string
       startOverrides: Record<number, number>
+      overrideNumId?: string
     }>
     /** replace one w:lvl of an existing abstractNum (Adjust List Indents / define on an existing list) */
     levelEdits?: Array<{ abstractNumId: string; ilvl: number; level: CustomNumberingLevel }>
@@ -858,7 +865,14 @@ function replaceAbstractNumLevel(
     }
     body = body.slice(0, insertAt) + lvlXml + body.slice(insertAt)
   }
-  return xml.replace(abs[0], () => body)
+  // A list's own level takes precedence over the shared one, also on a restart.
+  return xml
+    .replace(abs[0], () => body)
+    .replace(/<w:num\s[^>]*>[\s\S]*?<\/w:num>/g, (num) =>
+      /<w:abstractNumId\b[^>]*\bw:val="([^"]+)"/.exec(num)?.[1] === abstractNumId
+        ? num.replace(lvlRe, (existing) => mergeLevelXml(existing, level, ilvl))
+        : num,
+    )
 }
 
 /**
@@ -1061,7 +1075,8 @@ export async function saveDocx(
       (fb, i) =>
         fb.kind === 'original' &&
         fb.docxIndex === visibleOriginalOrder[i] &&
-        fb.revision === undefined,
+        fb.revision === undefined &&
+        fb.drawingAlt === undefined,
     ) &&
     options.section === undefined &&
     options.trailingSectPr === undefined &&
@@ -1334,7 +1349,7 @@ export async function saveDocx(
     // original-image patch path (imagePatchOf)
     const marginAlign =
       image.posOffsetEmu === undefined && image.posH && image.posV
-        ? { h: image.posH, v: image.posV }
+        ? { h: image.posH, v: image.posV, ...image.posFrom }
         : undefined
     return image.wrap
       ? applyImageWrap(xml, image.wrap, image.posOffsetEmu, marginAlign, image.zOrder)
@@ -1492,20 +1507,23 @@ export async function saveDocx(
     )
   }
 
-  const {
-    parts: newDiagramParts,
-    newDiagramXml,
-    retargetDiagram,
-  } = diagramWriter({
-    zip,
-    relate(type, target) {
-      const rId = `rId${nextRelNum++}`
-      newRels.push({ rId, type, target, external: false })
-      return rId
-    },
-    landMedia,
-    docPrId: () => DOCPR_ID_BASE + ++docPrSeq,
-  })
+  // loaded for a save with an inserted or edited SmartArt block
+  const savesDiagram = finalBlocks.some(
+    (fb) => fb.kind === 'diagram' || (fb.kind === 'xml' && fb.replaceDiagram),
+  )
+  const diagrams = savesDiagram
+    ? (await import('./glad/diagram-parts')).diagramWriter({
+        zip,
+        relate(type, target) {
+          const rId = `rId${nextRelNum++}`
+          newRels.push({ rId, type, target, external: false })
+          return rId
+        },
+        landMedia,
+        docPrId: () => DOCPR_ID_BASE + ++docPrSeq,
+      })
+    : null
+  const newDiagramParts = diagrams?.parts ?? []
 
   // ---- ink annotations: floating anchored pictures, re-emitted wholesale ----
   const inksByBlock = new Map<number, NewInkImage[]>()
@@ -1899,19 +1917,19 @@ export async function saveDocx(
     for (const r of options.numbering?.restartNums ?? []) {
       const absId = pendingAbs.get(r.abstractNumId) ?? r.abstractNumId
       if (absId.startsWith('pending-')) continue
-      const overrides = Object.entries(r.startOverrides)
-        .map(
-          ([ilvl, v]) =>
-            `<w:lvlOverride w:ilvl="${ilvl}"><w:startOverride w:val="${v}"/></w:lvlOverride>`,
-        )
+      const levels = r.overrideNumId
+        ? parsed.numbering.get(r.overrideNumId)?.levelOverrides
+        : undefined
+      const overrides = Object.keys({ ...levels?.xml, ...r.startOverrides })
+        .map((ilvl) => {
+          const value = r.startOverrides[Number(ilvl)]
+          const start = value === undefined ? '' : `<w:startOverride w:val="${value}"/>`
+          return `<w:lvlOverride w:ilvl="${ilvl}">${start}${levels?.xml[Number(ilvl)] ?? ''}</w:lvlOverride>`
+        })
         .join('')
       numXmls.push(
         `<w:num w:numId="${r.numId}"><w:abstractNumId w:val="${absId}"/>${overrides}</w:num>`,
       )
-    }
-    for (const edit of options.numbering?.levelEdits ?? []) {
-      if (edit.abstractNumId.startsWith('pending-')) continue
-      xml = replaceAbstractNumLevel(xml, edit.abstractNumId, edit.ilvl, edit.level)
     }
     if ((options.numbering?.picBullets?.length ?? 0) > 0) {
       const relsPath = 'word/_rels/numbering.xml.rels'
@@ -1945,6 +1963,10 @@ export async function saveDocx(
         : xml.replace('</w:numbering>', () => `${absXmls.join('')}</w:numbering>`)
     }
     xml = xml.replace('</w:numbering>', `${numXmls.join('')}</w:numbering>`)
+    for (const edit of options.numbering?.levelEdits ?? []) {
+      if (edit.abstractNumId.startsWith('pending-')) continue
+      xml = replaceAbstractNumLevel(xml, edit.abstractNumId, edit.ilvl, edit.level)
+    }
     numberingXmlOut = xml
   }
   if (removedListStyles.length > 0) {
@@ -2423,6 +2445,11 @@ export async function saveDocx(
     } else if (fb.kind === 'xml') {
       xml = unwrapSlicesByIndex.size > 0 ? stripUnwrappedShell(fb.xml, fb.docxIndex) : fb.xml
       fbDocxIndex = fb.docxIndex
+      if (fb.hyperlinks?.length)
+        xml = xml.replace(
+          /<w:hyperlink r:id="glad:link:(\d+)"/g,
+          (_, i) => `<w:hyperlink r:id="${allocateHyperlinkRel(fb.hyperlinks![i]!)}"`,
+        )
       if (fb.replaceImage) {
         const { svgBase64, ...bitmap } = fb.replaceImage
         xml = retargetImageBlip(
@@ -2441,11 +2468,11 @@ export async function saveDocx(
         newRels.push({ rId, type: CHART_REL_TYPE, target: `/${chart}`, external: false })
         xml = xml.replace(/(?<=<c:chart\b[^>]*\br:id=")[^"]+/, () => rId)
       }
-      if (fb.replaceDiagram) xml = retargetDiagram(xml, fb.replaceDiagram)
+      if (fb.replaceDiagram) xml = diagrams!.retargetDiagram(xml, fb.replaceDiagram)
     } else if (fb.kind === 'chart') {
       xml = await embedChart(fb.chart, fb.extentPx)
     } else if (fb.kind === 'diagram') {
-      xml = newDiagramXml(fb)
+      xml = diagrams!.newDiagramXml(fb)
     } else if (fb.kind === 'images') {
       xml = embedImages(fb.images)
     } else {
@@ -2453,6 +2480,8 @@ export async function saveDocx(
       if (fb.image.linkTarget) xml = withPictureLink(xml, linkImageFile(fb.image.linkTarget))
     }
     xml = resolvePictureLinkTokens(resolveNewPictures(xml), linkImageFile)
+    const alt = fb.drawingAlt
+    if (alt) xml = onPicture(xml, alt.rId, (run) => withDrawingAlt(run, alt))
     // Inject newly created per-section header/footer references into the section's sectPr
     // (the reference must be the first sectPr child)
     const refTags = fbDocxIndex !== undefined ? sectionRefTags.get(fbDocxIndex) : undefined
@@ -3717,7 +3746,7 @@ function buildCommentsXml(
         // In-paragraph w:t-level patch: text edits keep the comment's rich formatting,
         // multiple paragraphs, and inline links
         const patched = patchParagraphTexts(orig.xml, c.text)
-        if (patched !== null) return patched
+        if (patched !== null) return dropEmptiedLinks(patched)
       }
       const attrs =
         `w:id="${escapeXmlAttr(c.id)}" w:author="${escapeXmlAttr(c.author)}"` +

@@ -389,13 +389,18 @@ const ALIGNMENT_CARRIED = ['relativeIndent', 'justifyLastLine', 'shrinkToFit', '
 
 function buildAlignment(baseXf: string, delta: WorkbookStyleEdit): string {
   const baseAlignment = /<alignment\b[^>]*\/?>/.exec(baseXf)?.[0] ?? ''
-  const horizontal = delta.horizontalAlignment ?? readAttribute(baseAlignment, 'horizontal')
+  const horizontal =
+    delta.horizontalAlignment !== undefined
+      ? delta.horizontalAlignment
+      : readAttribute(baseAlignment, 'horizontal')
   const vertical =
     delta.verticalAlignment !== undefined
-      ? XLSX_VERTICAL[delta.verticalAlignment]
+      ? delta.verticalAlignment && XLSX_VERTICAL[delta.verticalAlignment]
       : readAttribute(baseAlignment, 'vertical')
   const wrap =
-    delta.wrapText !== undefined ? delta.wrapText : readAttribute(baseAlignment, 'wrapText') === '1'
+    delta.wrapText !== undefined
+      ? delta.wrapText
+      : ['1', 'true'].includes(readAttribute(baseAlignment, 'wrapText') ?? '')
   // 0 clears the rotation (the attribute's absence is "no rotation").
   const rotation =
     delta.textRotation !== undefined
@@ -424,7 +429,13 @@ function buildAlignment(baseXf: string, delta: WorkbookStyleEdit): string {
   // the cell already applies it, so the rest of its attributes belong with it
   // applyAlignment is xsd:boolean, which spells true both ways
   const applyAlignment = readCoreAttribute(baseXf, 'applyAlignment')
-  const applies = modeled.length > 0 || applyAlignment === '1' || applyAlignment === 'true'
+  const applies =
+    modeled.length > 0 ||
+    applyAlignment === '1' ||
+    applyAlignment === 'true' ||
+    // the alignment cleared here was applied, and so was the rest of the element
+    delta.horizontalAlignment === null ||
+    delta.verticalAlignment === null
   const attributes =
     applies && ownsItsAlignment(baseXf)
       ? [

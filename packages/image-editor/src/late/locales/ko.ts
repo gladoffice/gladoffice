@@ -28,6 +28,7 @@ export default {
   aiFillHintInApp: 'AI 모델로 물체나 잡티를 제거합니다.',
   searchCommands: '명령 검색',
   regions: '상단 표시줄과 편집기 사이에서 포커스 이동',
+  statusBar: '상태 표시줄',
   fontOnDevice: '이 기기',
   fontGladOffice: 'GladOffice 글꼴',
   fontInDocument: '이 문서',
@@ -56,6 +57,9 @@ export default {
   alignTop: '위쪽 가장자리 정렬',
   alignVCenter: '수직 가운데 정렬',
   alignBottom: '아래쪽 가장자리 정렬',
+  distributeH: 'Distribute horizontally',
+  distributeV: 'Distribute vertically',
+  autoSelectGroup: 'Auto-select group',
   applyingFilter: '필터 적용 중… {percent}',
   upscaleEnhance: '스마트 확대 및 보정',
   upscale: '스마트 확대',
@@ -284,6 +288,5 @@ export default {
   lossTextSettings:
     '이 텍스트에서 자간, 행간, 정렬처럼 이 편집기에 없는 Photoshop 설정이 사라졌습니다. 실행 취소하면 되돌아옵니다.',
   lossHdr: '저장하면 HDR 게인 맵이 빠지므로 HDR 화면에서 사진이 덜 밝게 보입니다.',
-  restoredFlat: '복구 사본에서 복원했습니다. 다음 조정 레이어는 이제 픽셀입니다: {layers}',
   lossColors: 'sRGB를 벗어난 색상은 sRGB로 변환되었습니다. 저장하면 변환된 색상이 기록됩니다.',
 } satisfies Record<keyof typeof en, string>

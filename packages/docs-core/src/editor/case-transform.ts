@@ -4,6 +4,7 @@ import type { Editor, Storage } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { TextSelection, type Selection, type Transaction } from '@tiptap/pm/state'
 import { replaceText } from './caret-marks'
+import { defaultParagraphStyle } from './text-style-resolve'
 
 export type CaseMode =
   'upper' | 'lower' | 'title' | 'sentence' | 'toggle' | 'halfWidth' | 'fullWidth'
@@ -94,12 +95,22 @@ export function nextCaseMode(text: string): CaseMode {
   return 'lower'
 }
 
-/** the run's own language (`w:lang`), which Word goes by, else the document's */
-function languageOf(node: PmNode, storage: Partial<Storage>): string | undefined {
-  const raw = node.marks.find((mark) => mark.type.name === 'docTextStyle')?.attrs.rawRPr as
-    string | null | undefined
-  const own = /<w:lang\b[^>]*?\bw:val="([^"]+)"/.exec(raw ?? '')?.[1]
-  return own ?? storage.listNumbering?.docDefaults?.lang
+/** the language Word goes by: the run's own (`w:lang`), its style's, its paragraph style's, the document's */
+function languageOf(
+  node: PmNode,
+  parent: PmNode | null,
+  storage: Partial<Storage>,
+): string | undefined {
+  const attrs = node.marks.find((mark) => mark.type.name === 'docTextStyle')?.attrs
+  const own = /<w:lang\b[^>]*?\bw:val="([^"]+)"/.exec(attrs?.rawRPr ?? '')?.[1]
+  const { styles, docDefaults } = storage.listNumbering ?? {}
+  const ofParagraph = styles?.get(parent?.attrs.styleId) ?? defaultParagraphStyle(styles)
+  return (
+    own ??
+    styles?.get(attrs?.styleId)?.display?.lang ??
+    ofParagraph?.display?.lang ??
+    docDefaults?.lang
+  )
 }
 
 /**
@@ -118,11 +129,11 @@ export function rewriteCase(
   const map = (pos: number) => tr.mapping.slice(mapFrom).map(pos)
   let changed = 0
   let line = ''
-  let runs: { node: PmNode; start: number; at: number; end: number }[] = []
+  let runs: { language?: string; start: number; at: number; end: number }[] = []
   const rewriteLine = () => {
-    for (const { node, start, at, end } of runs) {
+    for (const { language, start, at, end } of runs) {
       // the line as a whole: a word, a sentence or a kana with its voiced mark can cross runs
-      const convert = (text: string) => transformCase(text, mode, languageOf(node, storage))
+      const convert = (text: string) => transformCase(text, mode, language)
       const next = convert(line).slice(
         convert(line.slice(0, at)).length,
         convert(line.slice(0, end)).length,
@@ -134,14 +145,14 @@ export function rewriteCase(
     line = ''
     runs = []
   }
-  doc.nodesBetween(from, to, (node, pos) => {
+  doc.nodesBetween(from, to, (node, pos, parent) => {
     if (node.isTextblock || node.type.name === 'hardBreak') rewriteLine()
     else if (node.isText) {
       if (node.marks.some((mark) => mark.type.name === 'del')) return
       const start = Math.max(from, pos)
       const at = line.length
       line += node.text!.slice(start - pos, to - pos)
-      runs.push({ node, start, at, end: line.length })
+      runs.push({ language: languageOf(node, parent, storage), start, at, end: line.length })
       // a note's or an index entry's mark stands inside a word, a picture or a formula between two
     } else if (node.isLeaf && !['docNoteRef', 'docXeMark'].includes(node.type.name)) line += ' '
   })

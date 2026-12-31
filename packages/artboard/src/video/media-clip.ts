@@ -3,6 +3,7 @@
 // clip plays at a time, and the edits of the timeline and the AI (trim, slip, split, the
 // time a new clip takes). Pure; the engine's own needs (settings, autoplay) are in model.ts.
 import type { CanvasElement, ElementTime, MediaClip, MediaElement, Page } from '../types'
+import { withLength } from '../animation/slide-timeline'
 import {
   RATE_MAX,
   RATE_MIN,
@@ -171,7 +172,8 @@ export function placeMedia(
   if (empty && video && video.duration! > scene) {
     const room = VIDEO_MAX - (opts.total - scene)
     scene = Math.max(scene, Math.min(SCENE_MAX, room, Math.round(video.duration!)))
-    page.advanceAfter = scene
+    if (page.timeline) page.timeline = withLength(page.timeline, scene)
+    else page.advanceAfter = scene
   }
   const from = empty ? 0 : Math.min(Math.max(0, opts.playhead), scene - TIME_MIN)
   for (const m of media) {

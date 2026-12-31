@@ -189,10 +189,10 @@ const PROPERTIES: AnimatableProperty[] = [
   'ikMix',
   'ikBend',
 ]
-export const BONE_PROPERTIES: AnimatableProperty[] = ['x', 'y', 'rotation']
 const property: JsonSchema = {
   enum: PROPERTIES,
-  description: 'a bone takes x, y and rotation; an IK chain’s last bone also ikMix, ikBend',
+  description:
+    'a bone takes x, y, rotation and scaleX (its stretch, 1: none); an IK chain’s last bone also ikMix, ikBend',
 }
 const ikMix = unit('0 to 1, IK over FK')
 const ikSoftness = size('ease-out near full reach')
@@ -848,6 +848,11 @@ export const OPS = {
     note: 'Flip which way a two-bone IK limb bends',
     fields: { id: ref('IK constraint') },
     required: ['id'],
+  },
+  autoRig: {
+    group: 'bones',
+    note: 'Give a drawn person the standard rig (bones, attached parts, IK, motions) from layers named chest, head, upper-arm-l, forearm-l, hand-l (may be left out), thigh-l, shin-l, foot-l and the same with -r; hips, spine and neck too if drawn. The drawing has no bones yet and a side view faces right',
+    fields: { view: { enum: ['side', 'front'], description: 'read off the feet when left out' } },
   },
   applyMotion: {
     group: 'bones',

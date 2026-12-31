@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // setGlobal {bpm} scales the written tempos (docs/spec/music/format-ops.md, Song ops).
 import { describe, expect, it } from 'vitest'
-import { loadStretchRhythm, newScore, type MusicDoc } from '../src'
+import { loadLateOps, newScore, type MusicDoc } from '../src'
 import { rejected, undoable } from './helpers'
 
 /** a score at 100 BPM with a bar tempo, a ramp and a mid-bar tempo */
@@ -50,7 +50,7 @@ describe('music ops setGlobal bpm and the written tempos', () => {
     expect(rejected(tempos(), [{ op: 'stretchRhythm', factor: 2 }]).error).toContain(
       'still loading; send it again',
     )
-    await loadStretchRhythm()
+    await loadLateOps()
     expect(undoable(tempos(), [{ op: 'stretchRhythm', factor: 2 }]).sections[0]!.bars).toHaveLength(
       8,
     )

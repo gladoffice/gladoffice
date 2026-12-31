@@ -457,9 +457,8 @@ fn index_worksheet_xml<R: std::io::BufRead>(
             }
             Event::End(element) if element.local_name().as_ref() == "f" => {
                 in_formula = false;
-                // formula text is an ST_Xstring with the cell text's escapes
-                // (spreadsheet.md, Escapes in formula text)
                 if let Some(builder) = cell_builder.as_mut() {
+                    // formula text is an ST_Xstring, as cell text is
                     if let std::borrow::Cow::Owned(decoded) = decode_xlsx_escapes(&builder.formula)
                     {
                         builder.formula = decoded;

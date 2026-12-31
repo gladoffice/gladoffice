@@ -26,6 +26,7 @@ import {
   findTab,
   linkedTabs,
   moveTab,
+  refusedElsewhere,
   requests,
   restoredTab,
   scheduleSession,
@@ -284,10 +285,7 @@ export async function reopenUnsaved(
   if (!own || tab.closed || tab.closing || tab.saveRunning) return
   // its unsaved work would take the place of the editing window's recovery copy (shell.md, Same
   // file in several windows)
-  if (tab.openElsewhere) {
-    notify(() => t('openElsewhereSaveBlocked', { name: tab.title }), { input: true })
-    return
-  }
+  if (refusedElsewhere(tab)) return
   let copy: OfficeFile | undefined
   if (options.carried) {
     // the work it goes on with takes the place of its copy in one write: a crash finds either
@@ -465,7 +463,7 @@ export function beginRename(tab: Tab): void {
 /**
  * Give the tab the name the user typed (docs/spec/shell.md, Header › Tabs › Names): the
  * tab, the editor, the session and the next save take it at once, and so does the stored
- * copy; a file on disk keeps its name.
+ * copy; a file on disk takes it in the desktop app and keeps its own in a browser.
  */
 export async function renameTab(tab: Tab, input: string): Promise<void> {
   const title = renamedTitle(tab.title, input, tab.named)
@@ -480,6 +478,11 @@ export async function renameTab(tab: Tab, input: string): Promise<void> {
   tab.file = { ...file, name }
   try {
     const outcome = (await platform.files.rename?.(file.id, name)) ?? 'none'
+    // a save that ran until then has given the tab the name it wrote
+    if (outcome === 'renamed' && tab.file?.id === file.id) {
+      tab.file = { ...tab.file, name }
+      tab.title = title
+    }
     if (outcome === 'save-as') {
       tab.asks = { ...tab.asks, saveAsFirst: true }
       const notice = platform.app === 'desktop' ? 'renameSavesAnewDesktop' : 'renameSavesAnew'

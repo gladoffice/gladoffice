@@ -75,17 +75,3 @@ export function pressGroup(
   }
   press.startPress(e, handlers, button)
 }
-
-function openMenu(ed: EditorState, id: 'adjustment', button: HTMLElement) {
-  const r = button.getBoundingClientRect()
-  ed.flyout = null
-  ed.barMenu = null
-  ed.menu = { id, x: r.left, y: r.bottom + 2 }
-}
-
-/** the adjustments for the New adjustment layer menu (loaded with it) */
-export async function adjustmentMenu(ed: EditorState, button: HTMLElement) {
-  if (ed.menu?.id === 'adjustment') return void (ed.menu = null)
-  ed.adjustments = (await import('../adjust/registry')).ADJUSTMENTS
-  openMenu(ed, 'adjustment', button)
-}

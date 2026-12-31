@@ -171,6 +171,13 @@ export function checkAlignment(c: Ctx, textOf: Map<Item, TextInfo>): void {
             box: axis === 'x' ? [v0, u[1], span, u[3]] : [u[0], v0, u[2], span],
             message: `${what} edges at ${axis} = ${r1(target)} (${name(on)}) and ${offsets.join(', ')} (${name(off)}): ${r1(Math.max(...off.map((m) => Math.abs(m.v - target))))} px off`,
             fix: `move ${name(off)} to ${axis} ${r1(target)} so they line up (or at least 8 px apart if not meant to)`,
+            tries: [
+              off.map((m) => ({
+                op: 'move',
+                id: m.item.el.id,
+                [axis === 'x' ? 'dx' : 'dy']: target - m.v,
+              })),
+            ],
           },
         })
       }
@@ -596,6 +603,7 @@ export function checkPictures(c: Ctx): void {
           box: it.box,
           message: `the picture is drawn ${Math.round((Math.exp(distortion) - 1) * 100)} % out of its aspect (${Math.round(sw)}×${Math.round(sh)} source in a ${Math.round(el.width)}×${Math.round(el.height)} box)`,
           fix: `crop instead of stretching (remove the stretch crop) or make the box ${Math.round((el.height * sw) / sh)}×${Math.round(el.height)}`,
+          tries: [[{ op: 'resize', id: el.id, width: (el.height * sw) / sh }]],
         })
       scale = Math.max(el.width / sw, el.height / sh)
     } else scale = Math.max(el.width / sw, el.height / sh) * Math.max(1, el.cropScale ?? 1)

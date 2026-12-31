@@ -9,8 +9,8 @@ import {
   pageHeight,
   remapPageLinks,
   showOrder,
-  showStart,
   showEnd,
+  showStart,
   stepShown,
 } from './pages'
 import {
@@ -213,6 +213,7 @@ describe('custom slide shows', () => {
     expect(stepShown(pages, pages.length, -1, order)).toBe(0)
   })
 
+  // docs/spec/editors/design-slide-tools.md, Custom shows (review presenter-swap r2)
   it('Home and End stay put in a custom show whose slides are all hidden', () => {
     const pages = [createPage(), { ...createPage(), hidden: true }, createPage(), createPage()]
     expect(showEnd(pages, 1, 1, [1])).toBe(1)

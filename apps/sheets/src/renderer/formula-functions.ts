@@ -302,6 +302,14 @@ export function installDateFunctions(
                 ? NumberValueObject.create(60)
                 : serial
             })
+          // Univer lets a day the month does not have run into the next one
+          if (name === 'EDATE')
+            return elementwise([normalized[0]!, normalized[1]!, result], (start, months, date) => {
+              if (!date.isNumber()) return date
+              const end = +(monthEnd.calculate(start, months) as BaseValueObject).getValue()
+              const last = Math.min(+date.getValue(), end) - offset
+              return NumberValueObject.create(last, date.getPattern())
+            })
           if (
             name === 'YEARFRAC' &&
             normalized.slice(0, 2).every((v) => v.isNumber()) &&
@@ -316,9 +324,7 @@ export function installDateFunctions(
           const answer = bonds.test(name)
             ? monthEndBond(name, normalized.map(firstValue), result)
             : result
-          return /^(COUPNCD|COUPPCD|DATE|DATEVALUE|EDATE|EOMONTH|TODAY|NOW|WORKDAY(\.INTL)?)$/.test(
-            name,
-          )
+          return /^(COUPNCD|COUPPCD|DATE|DATEVALUE|EOMONTH|TODAY|NOW|WORKDAY(\.INTL)?)$/.test(name)
             ? answer.minus(NumberValueObject.create(offset))
             : answer
         }

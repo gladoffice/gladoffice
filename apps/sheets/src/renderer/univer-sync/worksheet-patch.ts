@@ -432,6 +432,7 @@ export function applyJournalOverlay(
         const baseFont = fontTextStyleOf(worksheet.getSheet().getComposedCellStyle(row, column))
         contents.set(row, column, {
           p: toRichTextDocument(entry.value, [...entry.rich], baseFont),
+          ...(entry.value.includes('\n') ? { v: entry.value, t: CellValueType.STRING } : {}),
         })
       } else {
         // only a forced string stays text through the style write below; p: a file's
@@ -596,16 +597,14 @@ export function patchWorksheetRangeInner(
         (cell.rich || !(useFormulas && cell.formula))
           ? {
               p: toRichTextDocument(
-                joinLines ? joinManualBreaks(shrinkText) : shrinkText,
-                joinLines
-                  ? cell.rich?.map((run) => ({ ...run, text: joinManualBreaks(run.text) }))
-                  : cell.rich,
+                shrinkText,
+                cell.rich,
                 cellFontTextStyle(effectiveStyle),
                 shrinkScale,
               ),
               ...(typeof displayValue !== 'string' ? { v: displayValue } : {}),
               // Excel joins manual breaks only visually — CHAR(10) stays in
-              // the stored value; keep v raw so formulas and copies see it.
+              // the stored value; v beside the document has multiline-text.ts join them.
               ...(joinLines ? { v: displayValue, t: CellValueType.STRING } : {}),
             }
           : useFormulas && cell.formula

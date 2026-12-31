@@ -145,6 +145,10 @@ export async function convertThrough(
   options: { signal?: AbortSignal; onProgress?(phase: Phase, fraction?: number): void },
 ): Promise<Uint8Array | null> {
   const api = await load()
+  if (to === 'xls') {
+    const { tablesAsCells } = await import('@gladoffice/xlsx-gateway/glad/tables-as-cells')
+    bytes = await tablesAsCells(bytes)
+  }
   try {
     const result = await api.convert(bytes.slice(), from, to, options)
     if (result.format !== to) throw new Error(`The converter returned ${result.format}.`)

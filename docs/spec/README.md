@@ -44,6 +44,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [scene3d-embed.md](scene3d-embed.md)           | 3D models in Slides and Design: the model3d element, poster, orbit, PowerPoint, AI ops                            |
 | [code-layer.md](code-layer.md)                 | The code layer: a code element's script drawing in a sandboxed frame, seek contract, trust, poster, ops           |
 | [map-element.md](map-element.md)               | Maps in Design, Slides, Website & App and Video: the geo pack, projections, lookup, ops                           |
+| [leaflets.md](leaflets.md)                     | Folded leaflets: a page's fold, panels and names, guides, print PDF with bleed and marks, the op                  |
 | [docs-model3d.md](docs-model3d.md)             | 3D models in Docs: a picture with its model beside it, Word's am3d, Turn, ops                                     |
 | [libraries.md](libraries.md)                   | Libraries everywhere: addresses, entry points, the choose rule, insert mode, sound library                        |
 | [music-library.md](music-library.md)           | The music library: import, served files, facets, search, preview, view                                            |
@@ -71,6 +72,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [mobile.md](mobile.md)                         | The Android (and later iOS) app: what differs, keys, building                                                     |
 | [quality.md](quality.md)                       | Tests, CI, budgets, licensing, release checks                                                                     |
 | [accessibility.md](accessibility.md)           | The interface's own accessibility: keyboard, focus, names and roles, the axe scan, screen-reader checks           |
+| [doc accessibility](document-accessibility.md) | Design, not built: an accessibility checker for the user's documents and tagged PDF, for Docs and PDF             |
 | [site-pages.md](site-pages.md)                 | The static About, Privacy and Licences pages                                                                      |
 | [styles-site.md](styles-site.md)               | gladoffice.com/styles: a page per visual style, templates, live previews                                          |
 

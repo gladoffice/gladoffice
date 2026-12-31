@@ -85,8 +85,14 @@ export function freshDragCopy(slice: Slice, view: EditorView): Slice {
   const cellAt = (pos: number) => cellAround(view.state.doc.resolve(pos))?.pos
   const isElsewhere = at === undefined || cellAt(at) !== cellAt(view.state.selection.from)
   const content = mapNodes(slice.content, (node) => {
-    if (node.isText) return node.mark(node.marks.map(renewed))
-    if (copying) return node.type.create(placeless(node), node.content, node.marks)
+    const marks = copying ? node.marks.filter((m) => m.type.name !== 'bookmark') : node.marks
+    if (node.isText) return node.mark(marks.map(renewed))
+    if (copying)
+      return node.type.create(
+        { ...placeless(node), bookmarks: null, hiddenBookmarks: null },
+        node.content,
+        marks,
+      )
     // a paragraph's place counts in the cell it was opened in
     if (!isElsewhere || node.attrs.cellSource == null) return node
     const attrs = { ...node.attrs, cellSource: null, cellBefore: false, cellSdt: null }

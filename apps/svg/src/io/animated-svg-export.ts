@@ -3,6 +3,7 @@ import { drawnChildren } from '../model/clip'
 import {
   boneAnimation,
   boneChain,
+  boneStretch,
   frameTime,
   groupConjugation,
   lastFrame,
@@ -76,8 +77,21 @@ interface AnimatedNode {
   warning: string
 }
 
+/**
+ * How long before a jump its old value ends: CSS merges two keyframes at one percentage, and
+ * percentages have six decimals.
+ */
+const JUMP_MS = 0.1
+
+/** In time order; of the keys at one time (a jump), the first ends just before the last. */
 function sortedTrack(track: AnimTrack): AnimTrack {
-  return { ...track, keyframes: [...track.keyframes].sort((left, right) => left.time - right.time) }
+  const sorted = [...track.keyframes].sort((left, right) => left.time - right.time)
+  const keyframes = sorted.flatMap((keyframe, index) => {
+    if (sorted[index + 1]?.time !== keyframe.time) return [keyframe]
+    if (sorted[index - 1]?.time === keyframe.time) return []
+    return [{ ...keyframe, time: keyframe.time - JUMP_MS }]
+  })
+  return { ...track, keyframes }
 }
 
 function easingAt(track: AnimTrack, time: number): Easing {
@@ -617,6 +631,32 @@ function boneWrappers(
     return className
   }
 
+  /** The class of a bone's own stretch, inside its place: its children do not take it. */
+  const stretchClasses = new Map<BoneId, string>()
+  const stretchFor = (boneId: BoneId, keyframes: Keyframe[]): string => {
+    const known = stretchClasses.get(boneId)
+    if (known) return known
+    const className = classNameForNode(`${boneId}-stretch`, usedClasses, 'b')
+    stretchClasses.set(boneId, className)
+    const track = sortedTrack({ id: '', nodeId: '', property: 'scaleX', keyframes })
+    const css = (time: number) =>
+      matrixCss({ a: Number(sampleTrack(track, time)), b: 0, c: 0, d: 1, e: 0, f: 0 })
+    const animated = project.duration > 0
+    const name = `${className}-pose`
+    if (animated)
+      keyframeRules.push(
+        keyframesRule(
+          name,
+          keyedPoints([track], project.duration, project.fps, css),
+          (value) => `transform:${String(value)};`,
+        ),
+      )
+    styleRules.push(
+      `.${className}{transform-box:view-box;transform-origin:0 0;transform:${css(0)};${animated ? animationProperties([name], project.duration, loop) : ''}}`,
+    )
+    return className
+  }
+
   /**
    * `P⁻¹` and `W(setup)⁻¹ · P` as one `matrix()` keyframe per frame, `P` the sampled parent
    * world: one animation per parent group, and per parent group and bone.
@@ -650,6 +690,11 @@ function boneWrappers(
     const bones = chain.map((boneId) =>
       serializeAttributes({ class: classFor(boneId), ...marker(boneId) }),
     )
+    const stretch = boneStretch(project, node.boneId)
+    if (stretch)
+      bones.push(
+        serializeAttributes({ class: stretchFor(node.boneId, stretch), ...marker(node.boneId) }),
+      )
     let groups: string[]
     const parentId = framed.parentOf.get(node.id)
     if (parentId !== undefined && framed.worlds.has(parentId)) {

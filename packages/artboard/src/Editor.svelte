@@ -71,6 +71,10 @@
   $effect(() => (kind === 'site' ? bindGeneratedEditToast(editor) : undefined))
   /** a deck edits like slides: a slide rail beside the canvas and speaker notes under it */
   const deck = $derived(kind === 'deck')
+  /** a video, or a slide with a timeline (docs/spec/editors/design-animation.md) */
+  const timed = $derived(
+    kind === 'video' || (deck && !!editor.page?.timeline && !ui.sorter && !ui.outline),
+  )
   /** the accent follows the kind of document (theme.css): Website & App share one */
   const accentKind = $derived(kind === 'app' ? 'site' : kind)
   /** Fly-through mode (docs/spec/fly-through.md, 4.1): a deck's, a video's or a website page's */
@@ -200,7 +204,7 @@
             {#if ui.find}<LazyPart part={lazyParts.find} />{/if}
             {#if ui.pen}<LazyPart part={lazyParts.pen} />{/if}
             <!-- a video's preview stage over the canvas (loaded only for a video) -->
-            {#if kind === 'video'}
+            {#if timed}
               {#await import('./components/video/index') then video}<video.StageHost />{/await}
             {/if}
           </div>
@@ -209,8 +213,8 @@
                 narrow={narrow.current}
               />{/await}{/if}
         </div>
-        <!-- a video's timeline (docs/spec/video.md, 3): loaded only for a video document -->
-        {#if kind === 'video' && !editor.masterView}
+        <!-- a video's timeline (docs/spec/video.md, 3): loaded only for a video or a slide on a clock -->
+        {#if timed && !editor.masterView}
           {#await import('./components/video/index') then video}<video.Timeline
               {canvasHeight}
               phone={narrow.current}
@@ -248,6 +252,7 @@
     {@render dialog(lazyParts.print, ['print'])}
     {@render dialog(lazyParts.headerFooter, ['footer'])}
     {@render dialog(lazyParts.customShows, ['custom-shows'])}
+    {@render dialog(lazyParts.recordTalk, ['record-talk'])}
     {@render dialog(lazyParts.zoom, ['zoom-slide', 'zoom-section'])}
     {@render dialog(lazyParts.equation, ['equation'])}
     {@render dialog(lazyParts.removeBackground, ['remove-background', 'edit-picture'])}

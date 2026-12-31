@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
+import { docsPanels } from './docs-panels'
 
 /**
  * The ribbon tabs other than Home, each loaded on its first use (editors.md, Docs, First
@@ -8,7 +9,10 @@ import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
  */
 export const ribbonTabs = {
   insert: lazyPart(() => import('./Insert.svelte')),
-  draw: lazyPart(() => import('./Draw.svelte')),
+  // with the ink layer, so the first stroke of a pen chosen there meets it
+  draw: lazyPart(
+    async () => (await Promise.all([import('./Draw.svelte'), docsPanels.ink.load()]))[0],
+  ),
   design: lazyPart(() => import('./Design.svelte')),
   layout: lazyPart(() => import('./Layout.svelte')),
   references: lazyPart(() => import('./References.svelte')),

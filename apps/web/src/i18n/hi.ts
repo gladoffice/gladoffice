@@ -107,6 +107,7 @@ export default {
   convertTo: 'इसमें बदलें',
   convertOneForAll: 'सभी के लिए एक फ़ॉर्मैट',
   convertPerType: 'हर प्रकार के लिए एक फ़ॉर्मैट',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'इमेज',
   convertQuality: 'गुणवत्ता',
   convertResize: 'आकार बदलें',
@@ -336,6 +337,7 @@ export default {
   storageUnavailable: 'ब्राउज़र स्टोरेज उपलब्ध नहीं है: {error}',
   errorDiskFull:
     'डिस्क भर गई है। जगह खाली करके फिर से कोशिश करें, या “इस रूप में सहेजें” से किसी खुले दस्तावेज़ को कहीं और सहेजें।',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'यह ब्राउज़र भाषा का चुनाव सहेजने की अनुमति नहीं देता।',
   recoveryAvailable: '“{name}” की एक लोकल रिकवरी कॉपी उपलब्ध है।',
   recoveryAvailableMany: 'पिछले सत्र का बिना सहेजा काम: {n} दस्तावेज़।',
@@ -424,6 +426,7 @@ export default {
   fontNoticeSimilarFont: 'मिलता-जुलता फ़ॉन्ट',
   fontsReplacedAsk: 'ये फ़ॉन्ट यहाँ उपलब्ध नहीं हैं, इसलिए इन्हें बदला जाएगा: {fonts}',
   fontsReplacedContinue: 'जारी रखें',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'इस फ़ाइल का संपादक',
   openWithEditor: '{editor} के साथ खोलें',
   markdownAsSource: 'Markdown स्रोत संपादित किया जा रहा है।',
@@ -489,8 +492,6 @@ export default {
   errorFileInUse: 'कोई दूसरा प्रोग्राम इस फ़ाइल का उपयोग कर रहा है। फिर कोशिश करें।',
   errorFolderMissing:
     'इसकी ड्राइव या फ़ोल्डर नहीं मिल रहा है। उसे कनेक्ट करके फिर कोशिश करें, या खुले दस्तावेज़ को “इस रूप में सहेजें” से कहीं और सहेजें।',
-  replaceFolderConfirm: 'इस फ़ोल्डर में {name} पहले से मौजूद है। इसे बदलें?',
-  replaceFolder: 'बदलें',
   starFile: '“{name}” पर स्टार लगाएँ',
   unstarFile: '“{name}” से स्टार हटाएँ',
   removeRecent: '“{name}” को सूची से हटाएँ',
@@ -717,6 +718,7 @@ export default {
   errorNewerFile:
     '{name} को GladOffice के इससे नए संस्करण में बनाया गया था। इसे किसी दूसरे नाम से सहेजें।',
   errorOtherKind: '{name} में दूसरे प्रकार का GladOffice दस्तावेज़ है। कोई दूसरा नाम चुनें।',
+  replaceFolderConfirm: 'इस फ़ोल्डर में {name} पहले से मौजूद है। इसे बदलें?',
   errorUncheckedTarget:
     '{name} को पढ़कर यह जाँचना संभव नहीं हुआ कि यह GladOffice के नए संस्करण का प्रोजेक्ट तो नहीं है। इसे किसी दूसरे नाम से सहेजें।',
   errorChangedOnDisk:
@@ -824,6 +826,8 @@ export default {
     '“{name}” में एक बड़ी फ़ाइल ({size}) है। इतिहास हर बदलाव की पूरी कॉपी रखता है, इसलिए फ़ोल्डर का आकार हर बार उतना ही बढ़ जाता है।',
   gitIgnoresDocument:
     'Git “{path}” को अनदेखा करता है, इसलिए “{name}” के वर्शन फ़ोल्डर के इतिहास में नहीं, बल्कि इस डिवाइस पर रखे जाते हैं।',
+  gitVersionKeptHere:
+    'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'नोट के साथ सहेजें…',
   saveWithNote: 'नोट के साथ सहेजें',
   saveNote: 'नोट',
@@ -864,6 +868,8 @@ export default {
   hiddenDataRemove: 'हटाएँ',
   hiddenDataRemoved:
     'छिपा हुआ डेटा हटा दिया गया। दस्तावेज़ फिर से खोला गया है। अब केवल नए बदलाव पूर्ववत किए जा सकते हैं।',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'दस्तावेज़ की जाँच नहीं हो सकी: {error}',
   hiddenDataChanged:
     'छिपा हुआ डेटा हटाते समय दस्तावेज़ बदल गया, इसलिए कुछ भी नहीं हटाया गया। फिर कोशिश करें।',

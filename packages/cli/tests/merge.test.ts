@@ -668,7 +668,9 @@ it('merge matches Unicode and spaced headings and reports unknown names', async 
   expect(strict.code).not.toBe(0)
   expect(existsSync(out)).toBe(false)
   expect((await run(args)).code).toBe(0)
-  expect(await documentXml(out)).toContain('王明 Ada Lovelace {{not a field!}}')
+  expect((await documentXml(out)).replace(/<[^>]+>/g, '')).toContain(
+    '王明 Ada Lovelace {{not a field!}}',
+  )
   const split = await run([
     'merge',
     template,

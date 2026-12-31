@@ -7,9 +7,11 @@
  */
 import { DESIGN_ITEMS, SCHEME_ROLES } from '../types'
 import { DECOR_ITEMS } from '../types-style'
+import { PANEL_COUNTS } from '../fold/check'
+import { FOLD_TYPES } from '../types-fold'
 import { PAGE_ROLES } from '../roles'
 import { THEME_SLOTS } from '../utils/theme'
-import { CLIPS_GUARD, MUSIC_SCORE_URL } from '../video/model'
+import { CLIPS_GUARD, MUSIC_SCORE_URL, SCENE_MAX, SCENE_MIN } from '../video/model'
 import { EASING_IDS } from '../animation/easing'
 import { LIMITS } from './glad-limits'
 import { CAMERA_MOVES } from './glad-transitions'
@@ -377,6 +379,13 @@ export const PAGE_VALUES: Record<string, Schema> = {
     },
     ['move'],
   ),
+  timeline: obj(
+    {
+      length: range(SCENE_MIN, SCENE_MAX),
+      segments: list(obj({ start: range(0, SCENE_MAX), notes: str }, ['start']), { minItems: 1 }),
+    },
+    ['length', 'segments'],
+  ),
   comments: list(
     obj(
       {
@@ -397,6 +406,30 @@ export const PAGE_VALUES: Record<string, Schema> = {
   autoLayout,
   responsive,
   flyThrough: FLY_THROUGH,
+  // the first field above minor 0 (docs/spec/leaflets.md, File)
+  fold: {
+    ...obj(
+      {
+        type: oneOf(FOLD_TYPES),
+        direction: { const: 'horizontal' },
+        panels: list({ type: 'number', exclusiveMinimum: 0 }),
+        side: { const: 'inside' },
+      },
+      ['type'],
+    ),
+    allOf: FOLD_TYPES.map((type) => ({
+      if: { properties: { type: { const: type } } },
+      then: {
+        properties: {
+          panels: {
+            type: 'array',
+            minItems: PANEL_COUNTS[type][0],
+            maxItems: PANEL_COUNTS[type][1],
+          },
+        },
+      },
+    })),
+  },
   post: obj(
     {
       date: pattern(/^\d{4}-\d{2}-\d{2}$/),
@@ -453,6 +486,48 @@ export const DOC_VALUES: Record<string, Schema> = {
   ),
   customShows: list(obj({ id: str, name: str, pages: list(str) }, ['id', 'name', 'pages'])),
   show: obj({ loop: { const: true } }),
+  recording: obj(
+    {
+      duration: atLeast0,
+      voice: dataOr(/^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/]+={0,2}$/),
+      slides: list(
+        obj(
+          {
+            page: str,
+            at: atLeast0,
+            back: { const: true },
+            zoom: { const: true },
+            clicks: list(atLeast0),
+            on: list(obj({ at: atLeast0, id: str }, ['at', 'id'])),
+          },
+          ['page', 'at'],
+        ),
+        { minItems: 1 },
+      ),
+      screens: list(
+        obj({ at: atLeast0, end: atLeast0, color: oneOf(['black', 'white']) }, [
+          'at',
+          'end',
+          'color',
+        ]),
+      ),
+      ink: list(
+        obj(
+          {
+            page: str,
+            at: atLeast0,
+            end: atLeast0,
+            gone: atLeast0,
+            d: str,
+            highlighter: { const: true },
+          },
+          ['page', 'at', 'end', 'd'],
+        ),
+      ),
+      laser: list(list(list({ type: 'number' }, { minItems: 3, maxItems: 3 }), { minItems: 1 })),
+    },
+    ['duration', 'slides'],
+  ),
   film: object,
   fonts: obj(
     {

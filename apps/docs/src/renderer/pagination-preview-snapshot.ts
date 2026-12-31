@@ -470,7 +470,7 @@ export function snapshotPreview(props: PreviewProps) {
       state.html = ''
     } else {
       state.cloneKids = null
-      state.html = Array.from(pm.children, (c) => cloneBlockHtml(c as HTMLElement)).join('')
+      state.html = (Array.from(pm.children) as HTMLElement[]).map(cloneBlockHtml).join('')
     }
   } finally {
     if (measureNeutralize) pm.classList.toggle('measuring-columns', wasMeasuring)

@@ -12,7 +12,8 @@ import type { Json, ToolInfo } from '@gladoffice/bridge-protocol'
 import { VERSION } from '../cli'
 import type { PathContext } from '../fs'
 import { CONTROL_UNAVAILABLE, unavailable } from '../live/client'
-import { CliError, EXIT, jsonError, toJsonError } from '../result'
+import { withOpenScope } from '../open-files'
+import { CliError, EXIT, jsonError, toJsonError, type Warning } from '../result'
 import { strictInput, unknownParameters } from './strict'
 import {
   exportToPath,
@@ -164,6 +165,17 @@ function errorResult(tool: string, error: unknown): CallToolResult {
   return failure(jsonError(tool, 'conversion_failed', (error as Error).message))
 }
 
+/** Each write has its own open-file scope and warnings: the server's scope lasts for its whole life. */
+async function written(
+  ctx: PathContext,
+  write: () => Promise<JsonObject>,
+): Promise<CallToolResult> {
+  const warnings: Warning[] = []
+  const warn = (warning: Warning) => void warnings.push(warning)
+  const value = await withOpenScope({ env: ctx.env, warn, mcp: true }, write)
+  return text(warnings.length ? { ...value, warnings } : value)
+}
+
 /** Registers `live_status` and `live_connect`; the mirrored tools follow a connection. */
 export function registerLiveTools(server: McpServer, ctx: PathContext): void {
   let session: LiveSession | undefined
@@ -263,8 +275,8 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
         }
         case 'document_save':
         case 'document_save_as':
-          return text(
-            await saveToPath(
+          return await written(ctx, () =>
+            saveToPath(
               live,
               {
                 ...stringArgs(args, ['tabId', 'format']),
@@ -280,8 +292,8 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
             throw new CliError(EXIT.usage, 'options must be an object', undefined, {
               reason: 'invalid_argument',
             })
-          return text(
-            await exportToPath(
+          return await written(ctx, () =>
+            exportToPath(
               live,
               {
                 ...stringArgs(args, ['tabId', 'format', 'path']),

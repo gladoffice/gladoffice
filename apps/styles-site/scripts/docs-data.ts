@@ -16,6 +16,7 @@ import { DICTIONARIES, docsStrings } from '../src/docs/i18n/strings'
 import { docsPages, mediaTypes, samples } from '../src/docs/lib/model'
 import { isDelivered, type Translations } from '../src/docs/lib/translations'
 import {
+  DEVELOPER_SOURCES,
   FORMAT_SOURCES,
   parseHelp,
   typeOf,
@@ -174,6 +175,9 @@ const contract = JSON.parse(read('packages/cli/api/contract.json')) as Contract
 const sources: Omit<DocsData, 'chrome'> = {
   readme: read('docs/format/README.md'),
   changelog: read('docs/format/CHANGELOG.md'),
+  developers: Object.fromEntries(
+    Object.entries(DEVELOPER_SOURCES).map(([id, path]) => [id, read(path)]),
+  ),
   formats: FORMAT_SOURCES.map((f) => ({
     id: f.id,
     markdown: read(f.markdown),

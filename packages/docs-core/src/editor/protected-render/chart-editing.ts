@@ -9,6 +9,7 @@
 import type { ChartDisplay } from '@gladoffice/docx-engine'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { EditorView } from '@tiptap/pm/view'
+import { countOpenText } from '../active-editor'
 import {
   preventProtectedLineBreak,
   protectedText,
@@ -56,7 +57,7 @@ export function wireChartEditing(
       numbers = loaded
       showValues()
     })
-  const commit = () => {
+  const { commit, settle } = countOpenText(dom, () => {
     const current = getNode()
     const model = current.attrs.chartDisplay as ChartDisplay | null
     if (!model) return
@@ -91,7 +92,7 @@ export function wireChartEditing(
     view.dispatch(
       view.state.tr.setNodeMarkup(pos, undefined, { ...current.attrs, chartDisplay: next }),
     )
-  }
+  })
   for (const target of targets) target.addEventListener('keydown', preventProtectedLineBreak)
   window.addEventListener('ai-docs-commit-tables', commit)
   return {
@@ -100,6 +101,7 @@ export function wireChartEditing(
     cleanup: () => {
       for (const target of targets) target.removeEventListener('keydown', preventProtectedLineBreak)
       window.removeEventListener('ai-docs-commit-tables', commit)
+      settle()
     },
   }
 }

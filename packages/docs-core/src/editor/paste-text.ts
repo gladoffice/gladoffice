@@ -93,9 +93,9 @@ export function pasteTextSlice(text: string, $context: ResolvedPos, view: Editor
       break
     }
   }
-  // the default parser's line handling: consecutive breaks collapse to one split
+  // an empty line is an empty paragraph, as in Word
   const blocks = text
-    .split(/(?:\r\n?|\n)+/)
+    .split(/\r\n?|\n/)
     .map((line) => paragraph.create(attrs, line ? schema.text(line, marks) : null))
   // open ends so single-line text merges inline into the destination paragraph
   return new Slice(Fragment.from(blocks), 1, 1)

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The image editor's selection commands (docs/spec/image-editor.md, Code layout).
 import {
-  alphaMask,
   bounds,
   clearSelected,
   combine,
@@ -11,6 +10,7 @@ import {
   type SelectMode,
 } from '../selection'
 import { draw, rebuildAnts } from './canvas'
+import { enqueueLayers } from './command-queue.svelte'
 import type { Key } from '../i18n'
 import { capturePaintTarget } from './lock'
 import { releaseHeld } from './pointer'
@@ -115,6 +115,12 @@ export function fillWith(ed: EditorState, which: 'foreground' | 'background') {
 /** the pending transform (a Move drag held included) is applied before its pixels are copied */
 export function layerViaCopy(ed: EditorState) {
   const surface = requestSurface(ed)
+  if (!ed.doc.selection && ed.doc.several)
+    return enqueueLayers(
+      ed.ctx,
+      () => {},
+      (m, layers) => m.duplicateLayers(ed.doc, layers),
+    )
   return ed.enqueue(() => {
     settle(ed)
     const { target, selection } = surface()
@@ -127,17 +133,6 @@ export function layerViaCopy(ed: EditorState) {
     )
     // no selection: the whole layer, its pixels outside the canvas too
     if (!selection) copy.outside = layer.outside
-  })
-}
-
-/** Ctrl/⌘-click on a layer in the simple list: its alpha as the selection */
-export function layerSelection(ed: EditorState, index: number) {
-  const { doc } = ed
-  const layer = doc.layers[index]
-  if (!layer || layer.kind) return
-  return ed.enqueue(() => {
-    if (!doc.layers.includes(layer)) return
-    setSelection(ed, alphaMask(layer.pixels), true, 'loadSelection')
   })
 }
 

@@ -350,6 +350,8 @@ export default {
   'export.copyFailed': 'Nie udało się skopiować.',
   'export.saved': 'Zapisano jako {name}.',
   'export.saveFailed': 'Nie udało się zapisać pliku.',
+  'export.tooManyFrames':
+    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
   'export.untitledSvg': 'SVG bez tytułu',
   'export.animationNeeded': 'Dodaj animację, aby wyeksportować wideo lub GIF.',
   'export.preparing': 'Przygotowywanie…',
@@ -680,6 +682,10 @@ export default {
   'bones.treeLabel': 'Drzewo kości',
   'bones.empty':
     'Brak kości. W trybie projektowania wybierz narzędzie Kość (B) i przeciągnij od stawu do końca.',
+  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRigHint':
+    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
+  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
   'bones.kind': 'Kość',
   'bones.section': 'Kość',
   'bones.name': 'Nazwa kości',

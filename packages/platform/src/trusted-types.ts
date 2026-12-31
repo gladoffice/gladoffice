@@ -78,14 +78,26 @@ export function trustedScriptUrl(url: string | URL): string {
 }
 
 let defaultInstalled = false
+let cleanHtml: ((html: string) => string) | undefined
+
+/**
+ * Lets a library's own HTML sinks take markup in this document: from now on the `default`
+ * policy passes it through `clean`, a DOMPurify call. For a library that writes markup from a
+ * document into the page itself (Mermaid); called as it loads.
+ */
+export function cleanLibraryHtml(clean: (html: string) => string): void {
+  cleanHtml = clean
+}
 
 /**
  * The narrow `default` policy (architecture.md, Trusted Types step 4): the browser calls it
- * for a script URL handed to a sink as a plain string, which is what Vite's bundled
- * `new Worker(new URL(…, import.meta.url))` and the libraries' workers do. It lets through
- * only the page's own origin and its `blob:` URLs, as `worker-src` does. It has no
- * `createHTML` and no `createScript`: every HTML sink still needs a named policy and no
- * script text is ever made trusted. Called first by each page entry, once per document.
+ * for a plain string handed to a sink. A script URL, which is what Vite's bundled
+ * `new Worker(new URL(…, import.meta.url))` and the libraries' workers hand over, passes only
+ * from the page's own origin or its `blob:` URLs, as `worker-src` allows. HTML without a `<`
+ * is text and makes no element (a library that clears a node, or decodes entities); any other
+ * is refused unless a library's cleaner was set (`cleanLibraryHtml`). It has no
+ * `createScript`: no script text is ever made trusted. Called first by each page entry and by
+ * what starts a worker inside a worker, once per document or worker.
  */
 export function installDefaultPolicy(): void {
   if (defaultInstalled) return
@@ -97,6 +109,7 @@ export function installDefaultPolicy(): void {
   // `default` throws (WebKit), and the first one is the same narrow policy
   if (factory.defaultPolicy) return
   ;(factory.createPolicy as (name: string, rules: object) => unknown)('default', {
+    createHTML: (html: string) => (html.includes('<') ? (cleanHtml?.(html) ?? null) : html),
     createScriptURL: checkScriptUrl,
   })
 }

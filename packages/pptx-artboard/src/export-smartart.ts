@@ -105,12 +105,13 @@ export function lostOutlines(
   elements: CanvasElement[],
   written: Array<{ el: CanvasElement }>,
 ): ExportNotice[] {
-  const frames = new Set(written.map((w) => w.el))
+  const own = new Set(written.map((w) => w.el.id))
   return elements.flatMap((el): ExportNotice[] => {
-    if (el.type !== 'group' || el.master || frames.has(el)) return []
-    return el.diagram
-      ? [{ page, kind: 'smartart-shapes', element: el.name ?? el.id }]
-      : lostOutlines(page, el.children, written)
+    if (el.type !== 'group' || el.master) return []
+    if (!el.diagram) return lostOutlines(page, el.children, written)
+    // a group of its shapes is written with them, a frame alone
+    const frame = own.has(el.id) && !el.children.some((c) => own.has(c.id))
+    return frame ? [] : [{ page, kind: 'smartart-shapes', element: el.name ?? el.id }]
   })
 }
 

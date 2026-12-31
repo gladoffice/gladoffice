@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { formatColor, parseColor } from '@gladoffice/ui/color'
 import { dkColor } from './dark-page'
 
 /** Word's automatic text colour resolves to the paper ink (the var already flips on the dark page) */
@@ -9,6 +10,22 @@ const AUTO_INK_CSS = 'var(--docs-paper-ink)'
  *  from documents and clipboard payloads reach inline styles only in this form. */
 export function hexColor(value: unknown): string | null {
   return typeof value === 'string' && /^[0-9A-Fa-f]{6}$/.test(value) ? value : null
+}
+
+/** A CSS colour of pasted HTML (also by name) as six hex digits; null for none or a transparent one */
+export function cssHexColor(css: string): string | null {
+  const color = parseColor(css)
+  return color?.a
+    ? formatColor({ ...color, a: 1 })
+        .slice(1)
+        .toUpperCase()
+    : null
+}
+
+/** The fill pasted HTML gives an element: none for white, the page's own */
+export function cssFill({ style }: HTMLElement, attribute = ''): string | null {
+  const hex = cssHexColor(style.backgroundColor || attribute)
+  return hex === 'FFFFFF' ? null : hex
 }
 
 /** CSS colour of six hex digits (no '#') with an optional alpha 0-1: `rgba()` when

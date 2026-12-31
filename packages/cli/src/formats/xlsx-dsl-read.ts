@@ -17,6 +17,7 @@ import {
   type FillSpec,
   type StyleColor,
 } from '@gladoffice/xlsx-gateway/domain/style-color'
+import { sameCell } from './xlsx-gateway-wire'
 import { workbookDate1904 } from '@gladoffice/xlsx-gateway/glad/xlsx-workbook-xml'
 import { lazyEntrySource } from '@gladoffice/xlsx-gateway/glad/basic-workbook'
 import type { CellEdit, EntrySource } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
@@ -299,21 +300,12 @@ export function diffCells(
         column,
         writeValue: true,
         cell: a
-          ? { value: a.value, ...(a.formula ? { formula: a.formula } : {}) }
+          ? { value: a.value, error: a.error, ...(a.formula ? { formula: a.formula } : {}) }
           : { value: null },
       })
     }
   }
   return out
-}
-
-function sameCell(
-  a: { value: unknown; formula?: string | undefined } | undefined,
-  b: { value: unknown; formula?: string | undefined } | undefined,
-): boolean {
-  const av = a?.value ?? null
-  const bv = b?.value ?? null
-  return av === bv && (a?.formula ?? null) === (b?.formula ?? null)
 }
 
 export function buildSheetPlan(
@@ -397,8 +389,8 @@ export function patchToStyleEdit(p: CellFormatPatch, edges = ALL_EDGES): Workboo
   if (p.fill !== undefined) out.fill = p.fill === null ? null : fillSpec(p.fill)
   else if (p.fillColor !== undefined) out.fillColor = styleColor(p.fillColor)
   if (p.numberFormat !== undefined) out.numberFormat = p.numberFormat ?? 'General'
-  if (p.horizontalAlign) out.horizontalAlignment = p.horizontalAlign
-  if (p.verticalAlign) out.verticalAlignment = p.verticalAlign
+  if (p.horizontalAlign !== undefined) out.horizontalAlignment = p.horizontalAlign
+  if (p.verticalAlign !== undefined) out.verticalAlignment = p.verticalAlign
   if (p.indent !== undefined) out.indent = p.indent ?? 0
   if (p.textRotation !== undefined) {
     const r = p.textRotation

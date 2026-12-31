@@ -4,7 +4,7 @@
 import { colorNodeHex, type DrawingAnchorMeta } from '../parse-drawing-geometry'
 import { EMU_PER_PX } from '../parse-xml-text'
 import type { Run, TextboxDisplay, ThemeColors } from '../types'
-import { attrsOf, findChild, type XNode } from '../xml-utils'
+import { attrsOf, childrenOf, findChild, type XNode } from '../xml-utils'
 
 const emuToPx = (emu: number): number => Math.round((emu / EMU_PER_PX) * 100) / 100
 
@@ -45,6 +45,22 @@ export function canvasBackgroundBox(
   }
 }
 
+/** a bent or curved connector's own bends and arrowheads */
+export function readConnector(
+  box: TextboxDisplay,
+  prst: string,
+  spPr: XNode,
+  head: boolean,
+  tail: boolean,
+): void {
+  const adjust: Record<string, number> = {}
+  for (const gd of childrenOf(findChild(findChild(spPr, 'a:prstGeom') ?? {}, 'a:avLst') ?? {})) {
+    const { name, fmla } = attrsOf(gd)
+    if (name && fmla?.startsWith('val ')) adjust[name] = Number(fmla.slice(4))
+  }
+  box.connector = { prst, adjust, ...(head ? { head } : {}), ...(tail ? { tail } : {}) }
+}
+
 /** a line's dash, and room for its stroke: one thicker than the box would be clipped */
 export function readLineStroke(
   box: TextboxDisplay,
@@ -62,6 +78,24 @@ export function readLineStroke(
   box.offsetYEmu = (box.offsetYEmu ?? 0) - Math.round(((band - box.heightPx) / 2) * EMU_PER_PX)
   box.heightPx = band
   if (box.minHeightPx !== undefined) box.minHeightPx = band
+}
+
+/** The anchor of a shape in a table cell, by the same rule as cellAnchoredRuns. */
+export function cellAnchorMeta(meta: DrawingAnchorMeta): DrawingAnchorMeta {
+  if (!meta.anchored || meta.outsideCell) return meta
+  const ofPage = (rel: string | undefined) => rel === 'page' || rel === 'margin'
+  return {
+    ...meta,
+    ...(ofPage(meta.relH) ? { relH: 'column' } : {}),
+    ...(ofPage(meta.relV) ? { relV: 'paragraph' } : {}),
+  }
+}
+
+/** wp:align of a shape in its cell */
+export function alignInCell(box: TextboxDisplay, meta: DrawingAnchorMeta): void {
+  if (meta.outsideCell || meta.offsetXEmu !== undefined) return
+  if (meta.alignH === 'center') box.cellAlign = 'center'
+  else if (meta.alignH === 'right' || meta.alignH === 'outside') box.cellAlign = 'right'
 }
 
 /**

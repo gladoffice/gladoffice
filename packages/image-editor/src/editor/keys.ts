@@ -7,7 +7,7 @@ import { eventKey, findRow, type KeyRow } from '../keys'
 import { zoomAbout } from '../view'
 import { contentAwareFill, newLayer } from './actions'
 import { enqueueLayer } from './command-queue.svelte'
-import { draw } from './canvas'
+import { draw, moveCode } from './canvas'
 import {
   captureSelection,
   choose,
@@ -105,10 +105,11 @@ function keyActions(ed: EditorState): Record<string, (e: KeyboardEvent) => unkno
     freeTransform: () => {
       void choose(ed, 'move')
         .then(outsideCode)
+        .then(moveCode)
         .then(() => ed.interact(() => ed.moving || startTransform(ed)))
     },
     layerViaCopy: () => layerViaCopy(ed),
-    mergeDown: () => enqueueLayer(ed.ctx, (i) => doc.mergeDown(i)),
+    mergeDown: () => void (doc.several ?? enqueueLayer(ed.ctx, (i) => doc.mergeDown(i))),
     newLayer: () => newLayer(ed),
     fit: () => {
       ed.view = ed.fit(doc.width, doc.height, ed.vw, ed.vh)
@@ -131,7 +132,7 @@ function keyActions(ed: EditorState): Record<string, (e: KeyboardEvent) => unkno
     redo: () => redo(ed),
     stepBackward: () => undo(ed),
     repeatFilter: () => {
-      if (!ed.lastFilter) return false
+      if (!ed.lastFilter || doc.several) return false
       // a long action is under way: the filter waits (the key is still used)
       // an open polygon closes first: the filter captures its mask (Busy)
       if (!ed.busy) {
@@ -196,6 +197,10 @@ export function keyHandlers(ed: EditorState) {
       target?.closest('[data-pe-brush-panel]')
     )
       return
+    // a paragraph frame's handle sizes the frame with its arrows (../text/TextBox.svelte)
+    if (!e.ctrlKey && !e.metaKey && target?.closest('[data-pe-text-handle]')) return
+    // the Layers list the keyboard brought the focus to (../layer-rows.ts)
+    if (/^Arrow(Up|Down)$/.test(e.key) && target?.closest('[data-pe-keys]')) return
     // the status bar's zoom menu keeps its keys, and ArrowDown on a rail group with more tools
     // or on Zoom opens its menu (Tool rail; editors.md, View tools)
     if (

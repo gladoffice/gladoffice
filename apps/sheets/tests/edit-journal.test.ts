@@ -687,6 +687,16 @@ describe('style conversion', () => {
     })
   })
 
+  it('maps a cleared alignment both ways', () => {
+    const cleared = {
+      horizontalAlignment: null,
+      justifyLastLine: false,
+      verticalAlignment: null,
+    }
+    expect(toNeutralStyle({ ht: null, vt: null })).toEqual(cleared)
+    expect(fromNeutralStyle(cleared)).toEqual({ ht: null, vt: null })
+  })
+
   it('maps text rotation and double underline both ways', () => {
     expect(toNeutralStyle({ tr: { a: 45 } })).toEqual({ textRotation: 45 })
     expect(toNeutralStyle({ tr: { a: -45 } })).toEqual({ textRotation: 135 })

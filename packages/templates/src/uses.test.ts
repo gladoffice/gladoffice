@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { readUseGroups, readUseNames, readUses } from '../scripts/use-names.mjs'
 import { usesProblems } from '../scripts/validate-core.mjs'
-import { labelInput, labelProblems, setUsesText } from '../tools/uses-core.mjs'
+import { labelInput, labelProblems, setIdsText, setUsesText } from '../tools/uses-core.mjs'
 
 interface Use {
   id: string
@@ -112,6 +112,11 @@ describe('uses (template-semantics.md, Uses)', () => {
     const has = '{"id":"a","uses":["cafe"],"styles":["x"]}'
     expect(setUsesText(has, ['bakery'])).toBe('{"id":"a","uses":["bakery"],"styles":["x"]}')
     expect(setUsesText(has, ['cafe'])).toBe(has)
+    // another list goes to its own place in the order, and uses after it
+    const film = setIdsText(inline, 'motions', ['line-draw'])
+    expect(film).toBe(
+      '{"id":"a","styles":["woodcut"],"motions":["line-draw"],"occasions":["christmas"],"i18n":{}}',
+    )
   })
 
   it('a relabelling shard sees the uses a template carries now', () => {

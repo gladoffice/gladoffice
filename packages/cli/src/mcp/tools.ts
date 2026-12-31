@@ -203,7 +203,7 @@ function batchParams(tool: ToolSpec): ParamSpec[] {
       key: 'mode',
       choices: BATCH_MODES,
       description:
-        'strict (default): a rejected op writes nothing; best-effort: writes the valid ops (image, audio: those before the first rejected one), answers partial',
+        'strict (default): a rejected op writes nothing; best-effort: writes the valid ops (image, audio: up to the first rejected)',
     },
   ]
 }
@@ -306,7 +306,8 @@ function kindSchema({ kind, min = 0, max }: ResolvedParam): z.ZodTypeAny {
       return z.boolean()
     case 'integer': {
       const n = z.number().int().min(min)
-      return max === undefined ? n : n.max(max)
+      // zod writes the largest safe integer there, 27 bytes a client gets for each parameter
+      return max === undefined ? n.meta({ maximum: undefined }) : n.max(max)
     }
     case 'number':
       return z.number()

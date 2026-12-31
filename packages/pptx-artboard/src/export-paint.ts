@@ -28,8 +28,8 @@ export interface ExportNotice {
   /**
    * `smartart`: a SmartArt frame of the file, whose outline we do not read, became loose shapes;
    * `smartart-shapes`: a diagram saved as its shapes, without its outline (docs/spec/smartart.md);
-   * `show-setting`: a Set Up Slide Show setting (`element`: `loop` or `showAnimation`) the
-   * deck's presProps part could not take
+   * `show-setting`: what the show loses (`element`: its label), a slide's timeline or a Set Up
+   * Slide Show setting the deck's presProps part could not take
    */
   kind:
     | CanvasElement['type']
@@ -52,7 +52,7 @@ export interface ExportNotice {
  * element's picture, the file leaves out, by 1-based slide and kind, and apart, whose elements
  * are in the file: the animation effects played as another or left out, how many changed charts
  * lost the workbook their data came from, the SmartArt diagrams written as their shapes, and
- * whether a save could not write a Set Up Slide Show setting.
+ * what the show loses.
  */
 export function exportLosses(notice: readonly ExportNotice[]): {
   lost: { slide: number; kind: string }[]
@@ -60,13 +60,14 @@ export function exportLosses(notice: readonly ExportNotice[]): {
   workbooks: number
   /** the 1-based slides whose SmartArt is in the file as shapes */
   smartArtAsShapes: number[]
-  showSettings?: true
   /** equations and embedded objects that are in the file as their pictures */
   pictures: number
   /** the pages were scaled into the sizes PowerPoint opens */
   scaled: boolean
   /** what elements that are in the file are there without */
   leftOut: LeftOut[]
+  /** what the show loses, by its label: a slide's timeline, a setting the deck could not take */
+  settings: string[]
 } {
   const inFile = new Set<ExportNotice['kind']>([
     'animation-effect',
@@ -86,6 +87,9 @@ export function exportLosses(notice: readonly ExportNotice[]): {
   const smartArtAsShapes = notice.filter((n) => n.kind === 'smartart-shapes').map((n) => n.page + 1)
   const pictures = notice.filter((n) => PICTURED.includes(n.kind)).length
   const leftOut = notice.filter((n) => n.kind === 'left-out').map((n) => n.element as LeftOut)
+  const settings = [
+    ...new Set(notice.filter((n) => n.kind === 'show-setting').map((n) => n.element)),
+  ]
   return {
     lost,
     effects: [...new Set(effects)],
@@ -94,7 +98,7 @@ export function exportLosses(notice: readonly ExportNotice[]): {
     pictures,
     scaled,
     leftOut,
-    ...(notice.some((n) => n.kind === 'show-setting') ? { showSettings: true as const } : {}),
+    settings,
   }
 }
 const PICTURED: ExportNotice['kind'][] = ['equation', 'ole']
@@ -191,15 +195,15 @@ export function coverCrop(
   return picture > box ? { l: cut, r: cut } : { t: cut, b: cut }
 }
 
-/** a stretched `<a:blipFill>` cropped to cover the box (Fill), as `coverCrop` cuts it */
-function coverLook(xml: string, bytes: Uint8Array, boxW: number, boxH: number): string {
+/** the `a:srcRect` of a picture that covers its box (Fill), as `coverCrop` cuts it; empty for none */
+export function coverRect(bytes: Uint8Array, boxW: number, boxH: number): string {
   const size = imageSizeFromBytes(bytes)
-  if (!size) return xml
-  const crop = Object.entries(coverCrop(size, boxW, boxH))
-  if (!crop.length) return xml
-  const rect = `<a:srcRect ${crop.map(([k, v]) => `${k}="${v}"`).join(' ')}/>`
-  return xml.replace('<a:stretch>', () => `${rect}<a:stretch>`)
+  const crop = size ? Object.entries(coverCrop(size, boxW, boxH)) : []
+  return crop.length ? `<a:srcRect ${crop.map(([k, v]) => `${k}="${v}"`).join(' ')}/>` : ''
 }
+
+const coverLook = (xml: string, bytes: Uint8Array, boxW: number, boxH: number): string =>
+  xml.replace('<a:stretch>', () => `${coverRect(bytes, boxW, boxH)}<a:stretch>`)
 
 /**
  * The page's background picture over its fill: `<a:blipFill>` with `a:stretch` (Fill

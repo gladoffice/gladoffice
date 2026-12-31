@@ -345,6 +345,8 @@ export default {
   'export.copyFailed': 'Không thể sao chép.',
   'export.saved': 'Đã lưu thành {name}.',
   'export.saveFailed': 'Không thể lưu tệp.',
+  'export.tooManyFrames':
+    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
   'export.untitledSvg': 'SVG chưa đặt tên',
   'export.animationNeeded': 'Thêm hoạt ảnh để xuất video hoặc GIF.',
   'export.preparing': 'Đang chuẩn bị…',
@@ -668,6 +670,10 @@ export default {
   'bones.treeLabel': 'Cây xương',
   'bones.empty':
     'Chưa có xương nào. Ở chế độ Thiết kế, hãy chọn công cụ Xương (B) rồi kéo từ khớp đến đầu mút.',
+  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRigHint':
+    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
+  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
   'bones.kind': 'Xương',
   'bones.section': 'Xương',
   'bones.name': 'Tên xương',

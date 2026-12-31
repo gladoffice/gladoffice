@@ -31,6 +31,7 @@ import type { FormControlElement, TextCalc } from './types-form'
 export { FORM_CONTROLS, type FormControlElement, type TextCalc } from './types-form'
 export type * from './types-video'
 import type { LightFieldElement } from './types-lightfield'
+import type { PageFold } from './types-fold'
 import type { CodeElement } from './types-code'
 export type * from './types-code'
 import type { FlyThrough, FlyThroughHolder } from './types-fly-through'
@@ -39,7 +40,9 @@ import type { ImageFilters, ImageRecolor, ImageZoom, PictureLook } from './types
 export * from './types-image'
 import type { SketchFill } from './types-sketch'
 export * from './types-sketch'
-import type { CustomShow, ShowSettings } from './types-show'
+import type { CustomShow, ShowSettings, SlideTimeline, TalkRecording } from './types-show'
+import type { TemplateMeta } from './types-template'
+export type * from './types-template'
 import type { MapGroup } from './types-map'
 export type * from './types-map'
 export type * from './types-show'
@@ -396,7 +399,11 @@ export interface ElementAnimation {
   at?: number
   /** the sound it plays when it starts (docs/spec/sound-effects.md); automatic and click steps only */
   sound?: EffectSound
-  pptxPreset?: string // PowerPoint's `class:id:subtype` (pptx-mapping.md, Animation presets)
+  /**
+   * the PowerPoint preset it came from, `class:id:subtype` (docs/spec/pptx-mapping.md,
+   * Animation presets): written back while the effect is still the one it plays as; `#`: the file's own
+   */
+  pptxPreset?: string
 }
 
 /** PowerPoint's slide transitions the show plays (`random` picks one each time) */
@@ -1451,6 +1458,7 @@ export interface Page extends Grainy, Extensible, FlyThroughHolder, PageDecor {
   name?: string
   /** what the page is for (docs/spec/template-semantics.md, Roles) */
   role?: PageRole
+  fold?: PageFold // one side of a folded leaflet (docs/spec/leaflets.md)
   post?: PagePost // an `article` page's post metadata, which makes it a post (website-app.md)
   transition?: PageTransition
   /**
@@ -1463,6 +1471,8 @@ export interface Page extends Grainy, Extensible, FlyThroughHolder, PageDecor {
   custom?: string[]
   /** Advance Slide › After: ms the show stays before moving on by itself */
   advanceAfter?: number
+  /** a slide that plays on a clock with pause points */
+  timeline?: SlideTimeline
   /** the page's camera move (docs/spec/motion.md, 5.1) */
   camera?: PageCamera
   /** review comments on the page (schema 3) */
@@ -1543,6 +1553,7 @@ export interface ArtboardDocument extends SiteDoc, Extensible, FontsDoc, InfoDoc
   customShows?: CustomShow[]
   /** a deck's Set Up Slide Show settings (design-slide-tools.md, Present button and its menu) */
   show?: ShowSettings
+  recording?: TalkRecording // a talk kept (design-slide-tools.md, Record a talk)
   kind?: DocKind
   /** a video's audio clips, any number (docs/spec/video.md, Audio tracks) */
   audio?: AudioClip[]
@@ -1566,71 +1577,10 @@ export interface ArtboardDocument extends SiteDoc, Extensible, FontsDoc, InfoDoc
   film?: FilmSettings
   /** shades made from colours (docs/spec/editors.md, Shades), at most 8 */
   ramps?: ColorRamp[]
-  /** both colour schemes by role (docs/spec/editors.md, Light and dark colours); absent:
-   * worked out from the document's own colours when needed */
+  /** both colour schemes by role (docs/spec/editors.md, Light and dark colours); absent: computed */
   colorScheme?: ColorScheme
   createdAt: number
   updatedAt: number
-}
-
-/** Localized template metadata (searchable in every locale) */
-interface TemplateI18nEntry {
-  name?: string
-  tags?: string[]
-  description?: string
-}
-
-/** Template = document content + catalog metadata */
-export interface TemplateMeta {
-  id: string
-  name: string
-  category: string
-  tags: string[]
-  width: number
-  height: number
-  /** dominant colors for the gallery filter */
-  palette: string[]
-  /** premium-feeling short description shown in gallery */
-  description?: string
-  /** the model and effort that authored this template (e.g. 'Claude Opus 5.5 xhigh', 'GPT 6 Astra xhigh'; docs/spec/author-names.md) */
-  author?: string
-  /** translations keyed by locale (e.g. 'zh', 'fr') */
-  i18n?: Record<string, TemplateI18nEntry>
-  /** language of the design's own text (ISO 639-1, e.g. 'en', 'ar'); derived by the catalog build */
-  lang?: string
-  /** number of pages */
-  pageCount?: number
-  /** some pages are long, scrolling web pages (derived by the catalog build) */
-  scroll?: boolean
-  /** empty photo frames the user is expected to fill */
-  photos?: number
-  /** image elements that already carry artwork (derived by the catalog build) */
-  images?: number
-  /** languages the template's text has a translation in (derived by the catalog build) */
-  tr?: string[]
-  /** ids of the picker's styles its artwork is in (template-semantics.md, Styles and looks) */
-  styles?: string[]
-  /** ids of the templates' own looks: layout, composition and visual traits */
-  looks?: string[]
-  /** ids of the days of the year it is made for (template-semantics.md, Occasions) */
-  occasions?: string[]
-  /** 0-100, 50 when absent: orders the library, never shown (template-semantics.md, Importance) */
-  importance?: number
-  /** ids of the use cases it is made for, most fitting first (template-semantics.md, Uses) */
-  uses?: string[]
-  /** another editor's gallery entry (svg-editor.md, Samples): its card shows this picture */
-  thumb?: string
-  /** that entry's file: the preview shows it, Use opens it */
-  artwork?: string
-}
-
-/**
- * The use vocabulary's names in one language (`search/uses.<lang>.json`): group id → name,
- * use-case id → [name, group id]
- */
-export interface UseNames {
-  groups: Record<string, string>
-  uses: Record<string, [string, string]>
 }
 
 export interface Template extends TemplateMeta {

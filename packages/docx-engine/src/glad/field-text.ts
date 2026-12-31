@@ -35,6 +35,24 @@ const textOf = (items: readonly Item[]) => items.map(({ key }) => key.slice(4)).
 const itemsOfText = (text: string): Item[] =>
   [...text].map((char) => ({ xml: '', path: [], key: `char${char}` }))
 
+/** the pairs of two page numbers, each number of them whole: 45 and 34 share no 4 */
+function numberPairs(was: readonly Item[], is: readonly Item[]) {
+  const wholes = (items: readonly Item[]) => {
+    const parts: Item[][] = []
+    items.forEach((item, i) => {
+      const inNumber = i && /^[\p{L}\p{N}]{2}/u.test(textOf(items.slice(i - 1, i + 1)))
+      if (inNumber) parts.at(-1)!.push(item)
+      else parts.push([item])
+    })
+    return new Map(parts.map((part) => [{ ...part[0]!, key: textOf(part) }, part]))
+  }
+  const [from, to] = [wholes(was), wholes(is)]
+  const same = pairs([...from.keys()], [...to.keys()], ({ key }) => key)
+  return new Map(
+    [...same].flatMap(([a, b]) => from.get(a)!.map((item, i) => [item, to.get(b)![i]!] as const)),
+  )
+}
+
 const RTL_OFF = /<w:rPr\s*\/>|<w:rtl\s[^>]*"(?:0|false|off)"\s*\/>/g
 /** a run for right-to-left letters; one of the file's own right-to-left runs takes the others too */
 function rtlRun(run: Frame): Frame {
@@ -83,13 +101,19 @@ function patchedParagraph(xml: string, patch: FieldTextPatch): string {
   const rtl = new Set<Item>()
 
   /** where text typed between the shown items `prev` and `next` goes, and what stands round it */
-  const placeOf = (start: number, end: number, prev: number, next: number): [number, Frame[]] => {
+  const placeOf = (
+    start: number,
+    end: number,
+    prev: number,
+    next: number,
+    isNumber?: boolean,
+  ): [number, Frame[]] => {
     const cut = own.slice(prev < 0 ? start : prev, next < 0 ? end : next).filter((i) => gone.has(i))
     const depthOf = (i: number) => fields.depth[i]!
     if (cut.length) {
       const at = cut
         .map((item) => own.indexOf(item))
-        .reduce((a, b) => (depthOf(b) < depthOf(a) ? b : a))
+        .reduce((a, b) => ((isNumber ? depthOf(b) > depthOf(a) : depthOf(b) < depthOf(a)) ? b : a))
       return [at, [...own[at]!.path]]
     }
     const lo =
@@ -130,7 +154,7 @@ function patchedParagraph(xml: string, patch: FieldTextPatch): string {
     put.set(at, [...(put.get(at) ?? []), ...items])
   }
 
-  const edit = (start: number, end: number, now: string, opened?: string) => {
+  const edit = (start: number, end: number, now: string, opened?: string, isNumber?: boolean) => {
     const shown = own.slice(start, end).filter(shows)
     const [was, is] = [opened === undefined ? shown : itemsOfText(opened), itemsOfText(now)]
     const sides = runSides(now, /<w:bidi\b(?![^>]*"(?:0|false|off)")/.test(pPr))
@@ -140,7 +164,7 @@ function patchedParagraph(xml: string, patch: FieldTextPatch): string {
       offset += item.key.length - 4
     }
     const wasOf = pairs(shown, was, (item) => item.key)
-    const isOf = pairs(was, is, (item) => item.key)
+    const isOf = isNumber ? numberPairs(was, is) : pairs(was, is, (item) => item.key)
     const ownOf = new Map([...wasOf].map(([item, from]) => [isOf.get(from), item]))
     const before = new Set(isOf.values())
     for (const [item, from] of wasOf) if (!isOf.has(from)) gone.add(item)
@@ -167,7 +191,7 @@ function patchedParagraph(xml: string, patch: FieldTextPatch): string {
         continue
       }
       const next = mine ? own.indexOf(mine, prev + 1) : -1
-      if (typed.length) type(typed, placeOf(start, end, prev, next))
+      if (typed.length) type(typed, placeOf(start, end, prev, next, isNumber))
       typed = []
       prev = next
     }
@@ -183,7 +207,7 @@ function patchedParagraph(xml: string, patch: FieldTextPatch): string {
   if (patch.left !== undefined)
     edit(hasNumber && !isWhole ? tabs[0]! + 1 : 0, end, patch.left, patch.opened?.left)
   if (patch.right !== undefined && tabs.length)
-    edit(tabs.at(-1)! + 1, own.length, patch.right, patch.opened?.right)
+    edit(tabs.at(-1)! + 1, own.length, patch.right, patch.opened?.right, true)
 
   const out = [...own, undefined].flatMap((item, i) => [
     ...(put.get(i) ?? []),

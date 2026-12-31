@@ -44,16 +44,15 @@ export function levelTables(channels: readonly Level[]): [Uint8Array, Uint8Array
   return [r!, g!, b!]
 }
 
-/** a channel's table for a gain of `k` (−1 to 1): up to 30 % more or less of it */
-const gain = (k: number) => Uint8Array.from({ length: 256 }, (_, v) => clamp(v * (1 + 0.3 * k)))
+/** Temperature and Tint (each −100 to 100) as what red, green and blue are multiplied by: up to 30 % more or less */
+export const temperatureTintGains = (temperature: number, tint: number) =>
+  [temperature, -tint, -temperature].map((v) => 1 + (0.3 * v) / 100)
 
-/** Temperature and Tint (each −100 to 100) as red, green and blue tables */
-export function temperatureTintTables(
-  temperature: number,
-  tint: number,
-): [Uint8Array, Uint8Array, Uint8Array] {
-  return [gain(temperature / 100), gain(-tint / 100), gain(-temperature / 100)]
-}
+/** Temperature and Tint as red, green and blue tables */
+export const temperatureTintTables = (temperature: number, tint: number) =>
+  temperatureTintGains(temperature, tint).map((k) =>
+    Uint8Array.from({ length: 256 }, (_, v) => clamp(v * k)),
+  ) as [Uint8Array, Uint8Array, Uint8Array]
 
 /** one table for every channel: brightness and contrast, each −100 to 100 */
 export function brightnessContrast(brightness: number, contrast: number): Uint8Array {
@@ -193,8 +192,9 @@ export function hslShift(
     if (c0 > 0)
       h = max === r ? ((g - b) / c0 + 6) % 6 : max === g ? (b - r) / c0 + 2 : (r - g) / c0 + 4
     shiftOf(c0 > 0 ? h * 60 : NaN, at)
-    const sat = 1 + at.saturation / 100
-    const light = at.lightness / 100
+    // Master and a colour's shift add up, at most to the end of the scale
+    const sat = Math.max(0, 1 + at.saturation / 100)
+    const light = Math.max(-1, Math.min(1, at.lightness / 100))
     h = (h + (((at.hue % 360) + 360) % 360) / 60) % 6
     // the chroma scaled by the saturation, within what the lightness allows
     const c = Math.min(c0 * sat, 1 - Math.abs(2 * l - 1))
@@ -231,7 +231,10 @@ export const desaturate: Render = (src, dst) => {
   }
 }
 
-/** keeps `dst` to the selection: each pixel moves from `src` toward `dst` by the mask's weight */
+/**
+ * keeps `dst` to the selection: each pixel moves from `src` toward `dst` by the mask's weight,
+ * its colour weighted by alpha, or one moved over transparency would darken
+ */
 export function masked(src: Pixels, dst: Pixels, mask: Uint8Array): void {
   const s = src.data
   const o = dst.data
@@ -239,7 +242,12 @@ export function masked(src: Pixels, dst: Pixels, mask: Uint8Array): void {
     const w = mask[p]!
     if (w === 255) continue
     const i = p * 4
-    for (let c = 0; c < 4; c++) o[i + c] = s[i + c]! + ((o[i + c]! - s[i + c]!) * w) / 255
+    const from = s[i + 3]! * (255 - w)
+    const to = o[i + 3]! * w
+    const a = from + to
+    // transparent before and after: the hidden colour stays, as an undo saves only the selection's tiles
+    for (let c = i; c < i + 3; c++) o[c] = a ? (s[c]! * from + o[c]! * to) / a : s[c]!
+    o[i + 3] = a / 255
   }
 }
 

@@ -127,6 +127,7 @@ export default {
   'ribbon.protect.redactText': 'Tandakan teks',
   'ribbon.protect.redactArea': 'Tandakan kawasan',
   'ribbon.protect.applyRedactions': 'Gunakan',
+  'ribbon.protect.hiddenData': 'Remove hidden data',
   'ribbon.protect.removeMetadata': 'Alih keluar metadata',
   'ribbon.layout.insert': 'Sisip',
   'ribbon.layout.delete': 'Padam',
@@ -340,8 +341,6 @@ export default {
   'dialogs.link.submit': 'Tambah pautan',
   'dialogs.properties.title': 'Sifat dokumen',
   'dialogs.properties.titleField': 'Tajuk',
-  'dialogs.properties.author': 'Pengarang',
-  'dialogs.properties.subject': 'Subjek',
   'dialogs.properties.keywords': 'Kata kunci',
   'dialogs.properties.creator': 'Aplikasi',
   'dialogs.properties.file': 'Fail',
@@ -354,6 +353,13 @@ export default {
   'dialogs.properties.encrypted': 'Disulitkan',
   'dialogs.properties.notEncrypted': 'Tidak disulitkan',
   'dialogs.properties.signatures': 'Tandatangan digital',
+  'dialogs.properties.accessibility': 'Accessibility',
+  'dialogs.properties.nothingMissing': 'Title, language, tags and form fields: nothing missing',
+  'dialogs.properties.noTitle': 'No title',
+  'dialogs.properties.noLanguage': 'No language',
+  'dialogs.properties.notTagged': 'No tags for screen readers',
+  'dialogs.properties.noTooltips': 'Form fields without a tooltip: {count} (pages: {pages})',
+  'dialogs.properties.noTabOrder': 'No Tab order set (pages: {pages})',
   'dialogs.protect.title': 'Perlindungan kata laluan',
   'dialogs.protect.body': 'Sulitkan dokumen dengan AES-256.',
   'dialogs.protect.userPassword': 'Kata laluan untuk membuka',
@@ -398,6 +404,24 @@ export default {
   'dialogs.applyRedactions.removed': 'Medan borang dan komen yang turut dialih keluar: {items}',
   'dialogs.applyRedactions.elsewhere': 'Teks yang dipadam masih terdapat dalam: {places}',
   'dialogs.applyRedactions.unsearched': 'Tidak dicari: {places}',
+  'dialogs.hiddenData.found':
+    'The PDF is written anew with only what its pages show, its links and its bookmarks. This is removed:',
+  'dialogs.hiddenData.none':
+    'No hidden data was found. Remove still writes the file anew, without what earlier saves may have left in it.',
+  'dialogs.hiddenData.stays':
+    'What the pages draw stays, also text that does not show, such as recognized text, and cropped parts of pictures.',
+  'dialogs.hiddenData.forms': 'Form fields (their values stay on the pages)',
+  'dialogs.hiddenData.scripts': 'Scripts and actions',
+  'dialogs.hiddenData.tags': 'Tags for screen readers',
+  'dialogs.hiddenData.other': 'Other data',
+  'dialogs.hiddenData.signed':
+    'This PDF is digitally signed, and its signatures would no longer be valid. Use a copy without signatures.',
+  'dialogs.hiddenData.redactions':
+    'Apply the redactions first: the text under the marks would stay in the file.',
+  'dialogs.hiddenData.refused':
+    'This PDF cannot be written anew safely: it has hidden layers, an XFA form or something that cannot be read. Nothing was changed.',
+  'dialogs.hiddenData.changed':
+    'The document changed in the meantime. Open Remove hidden data again.',
   'dialogs.removeMetadata.signed':
     'PDF ini telah ditandatangani secara digital. Jika metadata dialih keluar, seluruh fail akan ditulis semula dan semua tandatangan akan menjadi tidak sah.',
   'dialogs.createId.title': 'ID digital baharu',
@@ -679,6 +703,7 @@ export default {
   'forms.xfa.saveMessage':
     'Menyimpan PDF ini mungkin menyebabkan kehilangan data borang XFA. Simpan salinan fail asal sebelum meneruskan.',
   'forms.xfa.continueSave': 'Simpan juga',
+  'protect.hiddenDataRemoved': 'Hidden data removed.',
   'protect.metadataRemoved': 'Metadata dokumen dialih keluar.',
   'protect.alreadyEncrypted':
     'Dokumen sudah dilindungi. Alih keluar keselamatan dahulu untuk mengubahnya.',

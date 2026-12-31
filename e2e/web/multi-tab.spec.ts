@@ -12,6 +12,8 @@
 // a reload does: it restores the session the first window stored (shell.md, Recovery: "Open
 // tabs come back after a reload").
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { strFromU8, unzipSync } from 'fflate'
+import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis, recoveryBytes, savedSession } from './helpers'
 
 const name = 'shared.txt'
@@ -251,4 +253,70 @@ test('Edit here moves editing to this window and the other becomes read-only', a
   // and editing can move back
   await editHere(page)
   await expect(openElsewhere(second)).toHaveCount(1)
+})
+
+// shell.md, Same file in several windows: "Docs opens its Read mode", and a window without the
+// editing right writes no recovery copy.
+test("a Word file edited in another window takes no typing, and that window's recovery copy stays", async ({
+  page,
+  context,
+}) => {
+  const word = 'shared.docx'
+  const bytes = await buildDocx({ bodyXml: '<w:p><w:r><w:t>First line</w:t></w:r></w:p>' })
+  const copied = async () => {
+    const copy = await recoveryBytes(page, word)
+    return copy ? strFromU8(unzipSync(copy)['word/document.xml']!) : ''
+  }
+  await dropFile(
+    page,
+    word,
+    Buffer.from(bytes),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  // not by `editor`, which waits for the File button: Read mode has none
+  const body = (of: Page) =>
+    of
+      .frameLocator('.editor-panel:not([hidden]) iframe[data-editor-kind="docs"]')
+      .locator('.ProseMirror')
+      .first()
+  const type = async (of: Page, text: string) => {
+    await of.bringToFront()
+    await body(of).getByText('First line').click()
+    await of.keyboard.press('End')
+    await of.keyboard.type(text)
+  }
+  await editor(page, 'docs')
+  await expect(body(page)).toContainText('First line')
+  await type(page, ' ONE')
+  await expect.poll(copied, { timeout: 40_000 }).toContain('ONE')
+
+  const second = await context.newPage()
+  await fallbackFileApis(second)
+  await second.goto('/')
+  await second.locator('.tab', { hasText: word }).click()
+  await expect(openElsewhere(second)).toHaveCount(1)
+  const theirs = body(second)
+  await expect(theirs).toContainText('First line ONE', { timeout: 120_000 })
+  await expect(theirs).toHaveAttribute('contenteditable', 'false')
+  await type(page, ' TWO')
+  await expect.poll(copied, { timeout: 40_000 }).toContain('TWO')
+
+  await type(second, ' NOPE')
+  // Escape leaves the Read mode the user chose, not this one
+  await second.keyboard.press('Escape')
+  await type(second, ' NOPE')
+  await expect(theirs).not.toContainText('NOPE')
+  await expect(theirs).toHaveAttribute('contenteditable', 'false')
+  await second.close()
+  expect(await copied()).toMatch(/ONE.*TWO/)
+
+  // Edit here gives the right to edit
+  const third = await context.newPage()
+  await fallbackFileApis(third)
+  await third.goto('/')
+  await third.locator('.tab', { hasText: word }).click()
+  await expect(body(third)).toContainText('TWO', { timeout: 120_000 })
+  await openElsewhere(third).getByRole('button', { name: 'Edit here', exact: true }).click()
+  await expect(body(third)).toHaveAttribute('contenteditable', 'true')
+  await expect(body(page)).toHaveAttribute('contenteditable', 'false')
 })

@@ -28,6 +28,7 @@ import {
   type Track,
   type VoiceNo,
 } from '../model'
+import { mapBarCurves } from '../curves'
 import { units, cutToBar, overwrite, takeTicks, startOf } from '../voice-edit'
 import type { BarsClip, NotesClip } from '../clipboard'
 import { fitPastedLyrics } from '../lyric-versions'
@@ -576,6 +577,8 @@ export function refillChanged(doc: MusicDoc, before: Map<Bar, BarContext>): void
       const where = `${section.name} bar ${b + 1}`
       if (old && (old.ticks !== context.ticks || old.timeSig[0] !== context.timeSig[0]))
         refill(where, bar, context)
+      // a curve's points past a bar that got shorter go; the line to the next point stays
+      mapBarCurves(bar, (points) => points.filter((p) => p.at < context.ticks))
       if ((bar.tempoAt?.length ?? 0) > MAX_TEMPO_AT)
         throw new OpError(
           `${where}: a bar keeps at most ${MAX_TEMPO_AT} tempo changes`,

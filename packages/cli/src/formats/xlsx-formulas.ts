@@ -9,9 +9,11 @@ import {
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { encodeXlsxEscapes } from '@gladoffice/xlsx-gateway/gateway/xlsx-escapes'
 import { extractFunctionNames } from '@gladoffice/sheets-core/formula-functions'
+import { encodeXlsxEscapes } from '@gladoffice/xlsx-gateway/gateway/xlsx-escapes'
+import { xlsxWasmPath } from '../resources'
 import { XlsxEngineClient } from './xlsx-engine'
+import { workbookPackage } from './xlsx-package'
 import { CliError, EXIT, type Warning } from '../result'
 import { formulaReads, type Read } from './xlsx-formula-reads'
 import {
@@ -214,42 +216,66 @@ export async function evaluateFormulas(
  * the save cannot rewrite gives back `bytes` as they are (the editor then shows what the
  * file stores).
  */
-export async function withEngineValues(path: string, bytes: Uint8Array): Promise<Uint8Array> {
-  return (await engineValuesFor(path, bytes)).bytes
+export const withEngineValues = async (path: string, bytes: Uint8Array): Promise<Uint8Array> =>
+  (await engineValues(path, bytes)).bytes
+
+/** How many formulas of a new workbook got the engine's value, and how many have none. */
+export interface EngineValueCounts {
+  engine_values: number
+  formulas_without_value: number
 }
 
-/**
- * A brand-new workbook with the engine's values (spreadsheet.md, A brand-new CLI workbook
- * gets the engine's values): the engine reads a file, so it gets a temporary copy, never
- * the destination.
- */
-export async function newWorkbookValues(bytes: Uint8Array) {
+/** `withEngineValues` for a workbook the CLI just made, in memory (spreadsheet.md, A new CLI
+ *  workbook has the engine's values). */
+export async function fillNewWorkbook(
+  bytes: Buffer,
+): Promise<{ bytes: Uint8Array; counts?: EngineValueCounts }> {
+  const { source } = workbookPackage(bytes)
+  let formulas = false
+  let escapes = false
+  for (const path of await source.paths()) {
+    if (!/\/(worksheets\/[^/]+|sharedStrings)\.xml$/.test(path)) continue
+    const xml = await source.readText(path)
+    // a table of plain cells is not opened once more
+    formulas ||= /<f[\s>]/.test(xml)
+    // the engine would count with the stored text of such a cell, not with what it shows
+    escapes ||= /_x[0-9A-Fa-f]{4}_/.test(xml.replace(/<f[\s>][^<]*/g, ''))
+  }
+  if (!formulas || !xlsxWasmPath()) return { bytes }
   const { withTempDir } = await import('./gladsheet')
   return withTempDir(async (dir) => {
     const copy = join(dir, 'new.xlsx')
     writeFileSync(copy, bytes)
-    return engineValuesFor(copy, bytes)
+    const { bytes: filled, missing, given } = await engineValues(copy, bytes, escapes)
+    const counts = { engine_values: given, formulas_without_value: missing - given }
+    return { bytes: filled, counts }
   })
 }
 
-/** `withEngineValues`, with how many formulas got a value. */
-async function engineValuesFor(
+async function engineValues(
   path: string,
   bytes: Uint8Array,
-): Promise<{ bytes: Uint8Array; count: number }> {
-  const unchanged = { bytes, count: 0 }
+  leave = false,
+): Promise<{ bytes: Uint8Array; missing: number; given: number }> {
   let values: SheetFormulaValues[]
+  let without = 0
   try {
     values = await withOpenWorkbook(path, async (client, wb) => {
-      if ((await arrayFormulaCells(client, wb)).length) return []
       const missing: CellAt[] = []
       for (const sheet of wb.sheets)
         for (const cell of await sheetFormulaCells(client, wb.sessionId, sheet))
           if (cell.formula !== undefined && cell.value == null)
             missing.push({ sheet: sheet.name, row: cell.row, column: cell.column })
-      if (!missing.length) return []
-      const formulas = await workbookFormulas(client, wb)
-      const counted = await countedResults(client, path, wb, formulas, [], noExcelResult)
+      without = missing.length
+      if (!without || leave || (await arrayFormulaCells(client, wb)).length) return []
+      const counted = await countedResults(
+        client,
+        path,
+        wb,
+        await workbookFormulas(client, wb),
+        [],
+        noExcelResult,
+      )
       const bySheet = new Map<string, SheetFormulaValues['cells'][number][]>()
       for (const { sheet, row, column } of missing) {
         const cell = counted.get(cellAt({ sheet, row, column }))
@@ -264,7 +290,7 @@ async function engineValuesFor(
       }
       return [...bySheet].map(([sheetName, cells]) => ({ sheetName, cells }))
     })
-    if (!values.length) return unchanged
+    if (!values.length) return { bytes, missing: without, given: 0 }
     // the planner loads the sheets an edit or a structural journal names: an empty journal
     // loads each sheet that takes values
     const written = await applyCellEditsToXlsx(
@@ -283,10 +309,13 @@ async function engineValuesFor(
       [],
       values,
     )
-    const count = values.reduce((sum, sheet) => sum + sheet.cells.length, 0)
-    return { bytes: written.buffer, count }
+    const given = values.reduce(
+      (sum, sheet) => sum + sheet.cells.filter(({ value }) => value !== null).length,
+      0,
+    )
+    return { bytes: written.buffer, missing: without, given }
   } catch {
-    return unchanged
+    return { bytes, missing: without, given: 0 }
   }
 }
 
@@ -416,7 +445,7 @@ export async function countedResults(
   let left = formulas.flatMap((cell) => {
     const computed =
       results.has(cellAt(cell)) &&
-      // the vendored engine computes with a formula's escapes undecoded
+      // the engine reads the stored text as it is, its `_xHHHH_` escapes too
       encodeXlsxEscapes(cell.formula) === cell.formula &&
       !extractFunctionNames(cell.formula).some((name) => missing.has(name))
     const reads = computed ? readsOf(cell.formula, cell.sheet) : undefined
@@ -441,7 +470,7 @@ const noExcelResult = ({ formatted, isError }: RecalcResult['cells'][number]): b
 
 /** A result that says the engine could not compute the formula, not what the formula gives. */
 export const isEngineGap = (formatted: unknown): boolean =>
-  formatted === UNKNOWN_FUNCTION_RESULT || formatted === UNPARSED_RESULT
+  ['#CIRC!', UNKNOWN_FUNCTION_RESULT, UNPARSED_RESULT].includes(formatted as string)
 
 /**
  * The engine's results for these cells of a sheet, read as runs of adjacent cells in a row,

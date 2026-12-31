@@ -403,7 +403,7 @@ describe('layer model', () => {
     expect(at(m!.mask!.pixels, 0, 0)).toEqual([255, 255, 255, 255])
     expect(at(m!.mask!.pixels, 1, 0)).toEqual([0, 0, 0, 255])
     expect(at(b!.pixels, 0, 0)).toEqual([200, 100, 50, 255])
-    expect(curves.psd!.read(a!.psd as Record<string, unknown>)).toEqual(values)
+    expect(curves.psd.read!(a!.psd as Record<string, unknown>)).toEqual(values)
   })
 
   it('PSD writes a mask as the grey the editor reads from it, erased parts hidden', () => {

@@ -746,7 +746,10 @@ describe('svg op catalog', () => {
     const cases: [unknown, RegExp][] = [
       [{ op: 'setKeys', node: 'box', bone: 'foot', property: 'x', keys: [key] }, /one of them/],
       [{ op: 'setKeys', property: 'rotation', keys: [key] }, /one of them/],
-      [{ op: 'setKeys', bone: 'foot', property: 'opacity', keys: [key] }, /x, y and rotation only/],
+      [
+        { op: 'setKeys', bone: 'foot', property: 'opacity', keys: [key] },
+        /x, y, rotation and scaleX .* only/,
+      ],
       // a value the suggested property cannot take is replaced (review 2026-12-03)
       [
         {
@@ -755,7 +758,7 @@ describe('svg op catalog', () => {
           property: 'fillColor',
           keys: [{ time: 0, value: '#ff0000' }],
         },
-        /x, y and rotation only/,
+        /x, y, rotation and scaleX .* only/,
       ],
       [
         {
@@ -783,7 +786,7 @@ describe('svg op catalog', () => {
       { op: 'removeTrack', bone: 'foot', property: 'fillColor' },
     ])
     if (!('failure' in bare)) throw new Error('accepted removeTrack fillColor')
-    expect(bare.failure.error).toMatch(/x, y and rotation only/)
+    expect(bare.failure.error).toMatch(/x, y, rotation and scaleX .* only/)
     expect(bare.failure.error).not.toMatch(/Try:/)
     const keyedFoot = run(project, [
       { op: 'setKeys', bone: 'foot', property: 'y', keys: [{ time: 0, value: 5 }] },

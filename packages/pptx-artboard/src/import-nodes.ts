@@ -99,18 +99,23 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
   const local = { x: 0, y: 0, w, h }
   if (node.fill.kind === 'none' && !(node.stroke && node.stroke.widthPx > 0)) {
     // text only; a no-fill box's shadow falls on the glyphs
-    if (!body) return null
+    const linked = ctx.links.has(node.sourceId)
+    if (!body && !linked) return null
     // the box's glow falls on its glyphs too (design-styles.md, Text glow)
     effects({ ...node, glow: undefined }, ctx)
     // an empty placeholder comes as an empty box; one without a role goes (markPlaceholders)
-    const text = textElement(body, node.text, { x, y, w, h }, ctx, name, !!node.placeholder)
-    if (!text) return null
-    const sh = shadow(node.shadow)
-    if (sh) text.shadow = sh
-    const glow = fxOf(node).glow
-    if (glow && !text.glow) text.glow = glow
-    if (node.placeholder && text.text) note(ctx, 'placeholder.flattened', 'info')
-    return placed(text, node)
+    const text =
+      body && textElement(body, node.text, { x, y, w, h }, ctx, name, !!node.placeholder, linked)
+    if (text) {
+      const sh = shadow(node.shadow)
+      if (sh) text.shadow = sh
+      const glow = fxOf(node).glow
+      if (glow && !text.glow) text.glow = glow
+      if (node.placeholder && text.text) note(ctx, 'placeholder.flattened', 'info')
+      return placed(text, node)
+    }
+    // nothing to see, but an area of the slide to click
+    if (!linked) return null
   }
 
   const prst = src?.presetGeometry ?? (src?.customGeometry ? undefined : 'rect')
@@ -127,7 +132,17 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
     note(ctx, 'shape.open-path', 'approx')
   // a picture or texture fill (docs/spec/editors.md, Picture and texture fill)
   const filled = node.fill.kind === 'image' ? pictureFill(node.fill, ctx, 'fill') : undefined
-  const picture = filled && filledPicture(filled, src?.anchor.originalXml ?? '', w, h)
+  const xml = src?.anchor.originalXml
+  // a SmartArt shape laid out from its data has no XML, and not the box its picture was cropped
+  // for: cropped to the box it has, the picture is not stretched
+  const cut = node.fill.kind === 'image' ? node.fill : undefined
+  const cropped =
+    !xml && (cut?.srcRect || Object.values(cut?.fillRect ?? {}).some((inset) => inset < 0))
+  const picture =
+    filled &&
+    (cropped && filled.mode === 'stretch'
+      ? { ...filled, mode: 'fill' as const }
+      : filledPicture(filled, xml ?? '', w, h))
   // a pattern fill: PowerPoint's preset in its two colours
   const pattern =
     node.fill.kind === 'pattern'
@@ -452,7 +467,7 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
   if (node.media) note(ctx, 'picture.media', 'lost')
   const recolor = pictureRecolor(src)
   // the effects it maps draw on the page; one it cannot map is drawn without
-  if (!recolor && (node.duotone || node.clrChange || node.biLevel != null))
+  if (node.lum || (!recolor && (node.duotone || node.clrChange || node.biLevel != null)))
     note(ctx, 'picture.recolor', 'approx')
   const { x, y, w, h } = node.box
   const bytes = src?.mediaRef ? ctx.media.get(src.mediaRef) : undefined

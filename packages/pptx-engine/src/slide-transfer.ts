@@ -13,6 +13,7 @@ import { Buffer } from 'buffer'
 
 import type { SlideSize } from './types'
 import { readAuthors } from './comments'
+import { hasPicturesOf, nextMasterNumber, numberLayouts } from './glad/new-parts'
 import { renewCommentIds, slideTargets, type SlideLinks } from './glad/slide-copy'
 import { PackageArchive, relsPathFor, resolveTarget, type Relationship } from './zip'
 import { hasContentTypeOverride, maxRelationshipIdNumber } from './xml-utils'
@@ -441,10 +442,13 @@ function findIdenticalLayout(
   masterXml: string,
   themeXml: string | null,
   layoutXml: string,
+  chain: NonNullable<SlideBundle['chain']>,
 ): string | null {
   for (const path of archive.entries.keys()) {
     if (!/^ppt\/slideMasters\/slideMaster\d+\.xml$/.test(path)) continue
-    if (archive.readText(path) !== masterXml) continue
+    // an imported master has the layout numbers it got here
+    if (numberLayouts(archive.readText(path)!, 0) !== numberLayouts(masterXml, 0)) continue
+    if (!hasPicturesOf(archive, path, chain.parts, chain.masterPath)) continue
     const rels = [...archive.readRels(path).values()]
     if (themeXml != null) {
       const themeRel = rels.find((r) => r.type.endsWith('/theme'))
@@ -454,7 +458,11 @@ function findIdenticalLayout(
     for (const rel of rels) {
       if (!rel.type.endsWith(LAYOUT_REL)) continue
       const layoutPath = resolveTarget(path, rel.target)
-      if (archive.readText(layoutPath) === layoutXml) return layoutPath
+      if (
+        archive.readText(layoutPath) === layoutXml &&
+        hasPicturesOf(archive, layoutPath, chain.parts, chain.layoutPath)
+      )
+        return layoutPath
     }
   }
   return null
@@ -478,16 +486,17 @@ function registerMaster(archive: PackageArchive, masterPath: string): boolean {
       'utf8',
     ),
   )
-  // sldMasterId ids must be unique and ≥ 2147483648
-  let maxId = 2147483647
-  for (const m of pres.matchAll(/<p:sldMasterId\s[^>]*id="(\d+)"/g))
-    maxId = Math.max(maxId, Number(m[1]))
+  const id = nextMasterNumber(archive)
+  archive.entries.set(
+    masterPath,
+    Buffer.from(numberLayouts(archive.readText(masterPath)!, id + 1), 'utf8'),
+  )
   archive.entries.set(
     PRES_PATH,
     Buffer.from(
       pres.replace(
         '</p:sldMasterIdLst>',
-        `<p:sldMasterId id="${maxId + 1}" r:id="${rid}"/></p:sldMasterIdLst>`,
+        `<p:sldMasterId id="${id}" r:id="${rid}"/></p:sldMasterIdLst>`,
       ),
       'utf8',
     ),
@@ -509,7 +518,7 @@ export function importSourceLayout(archive: PackageArchive, bundle: SlideBundle)
   if (layoutXml == null || masterXml == null) return null
   const themeXml = chain.themePath ? partText(chain.parts, chain.themePath) : null
 
-  const existing = findIdenticalLayout(archive, masterXml, themeXml, layoutXml)
+  const existing = findIdenticalLayout(archive, masterXml, themeXml, layoutXml, chain)
   if (existing) return existing
 
   const pres = archive.readText(PRES_PATH)

@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // The markers of ranges in a written body: one pair and one reference for each comment, bookmarks in
 // pairs, none for a move that is settled (docs/spec/docs-source-roundtrip.md, Writer hygiene).
+
+import { linkSourceName } from './bookmarks'
+import { attrsOfTag } from './block-revision-xml'
 
 // a reference is a run of its own: only its properties beside it, never past its run's end
 const COMMENT_MARKER_RE =
@@ -40,23 +44,66 @@ const BOOKMARK_RE = /<w:bookmark(Start|End)\b[^>]*?(?:\/>|>\s*<\/w:bookmark(?:St
 /** a bookmark that was one pair stays one: its first start and last end after it. Without an end it
  * ends where it starts; an end without its start goes */
 export function pairedBookmarks(xml: string, original: string): string {
-  const orders = (body: string) => {
-    const order = new Map<string, string>()
-    for (const [tag, side] of body.matchAll(BOOKMARK_RE))
-      order.set(idOf(tag), (order.get(idOf(tag)) ?? '') + side![0])
-    return order
-  }
-  const [was, now, seen] = [orders(original), orders(xml), new Map<string, number>()]
-  return xml.replace(BOOKMARK_RE, (tag: string, side: string) => {
+  const ids = new Map<string, string>()
+  const originalOrder = new Map<string, string>()
+  for (const [tag, side] of original.matchAll(BOOKMARK_RE)) {
     const id = idOf(tag)
-    const order = now.get(id)!
-    if (was.get(id) !== 'SE' || order === 'SE') return tag
-    const at = seen.get(id) ?? 0
-    seen.set(id, at + 1)
-    const [start, end] = [order.indexOf('S'), order.lastIndexOf('E')]
-    if (side === 'End') return at === end && start >= 0 && start < end ? tag : ''
+    originalOrder.set(id, (originalOrder.get(id) ?? '') + side![0])
+    if (side === 'Start') ids.set(attrsOfTag(tag)['w:name']!, id)
+  }
+  const pairs = new Map<string, { start?: number; end?: number; editedEnd?: number }>()
+  const pieces = new Map<number, string>()
+  const newEnds = new Map<string, number>()
+  let paragraphEnd = -1
+  for (const match of xml.matchAll(BOOKMARK_RE)) {
+    const [tag, side] = match
+    const at = match.index
+    let id = idOf(tag)
+    const generated = !id
+    if (generated) {
+      const name = attrsOfTag(tag)['w:name']!
+      if (linkSourceName.test(name)) continue
+      if (!ids.has(name)) {
+        // pairRangeBookmarks assigns a fresh id to the first pair it sees.
+        if (side === 'End') newEnds.set(name, at)
+        continue
+      }
+      id = ids.get(name)!
+      pieces.set(at, id)
+    }
+    if (originalOrder.get(id) !== 'SE') continue
+    const pair = pairs.get(id) ?? {}
+    pairs.set(id, pair)
+    if (side === 'Start') pair.start ??= at
+    else {
+      // A numbered end on its own has no name for the paragraph merge. In the
+      // same paragraph the editor's end supersedes it, even when it moved left.
+      if (generated) {
+        if (at > paragraphEnd) paragraphEnd = xml.indexOf('</w:p>', at)
+        pair.editedEnd = paragraphEnd
+      }
+      if (generated || at > (pair.editedEnd ?? -1)) pair.end = at
+    }
+  }
+  return xml.replace(BOOKMARK_RE, (tag: string, side: string, at: number) => {
+    const id = pieces.get(at) ?? idOf(tag)
+    if (
+      !id &&
+      side === 'End' &&
+      newEnds.size &&
+      (newEnds.get(attrsOfTag(tag)['w:name']!) ?? at) > at
+    )
+      return ''
+    const pair = pairs.get(id)
+    if (!pair) return tag
+    const { start, end } = pair
+    if (start === undefined) return ''
+    const closed = end !== undefined && end > start
+    const last = `<w:bookmarkEnd w:id="${id}"/>`
+    if (side === 'End') return closed && at === end ? (pieces.has(at) ? last : tag) : ''
     if (at !== start) return ''
-    return start < end ? tag : `${tag}<w:bookmarkEnd w:id="${id}"/>`
+    const first = pieces.has(at) ? tag.replace('w:id=""', () => `w:id="${id}"`) : tag
+    return closed ? first : first + last
   })
 }
 

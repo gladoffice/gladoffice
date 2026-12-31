@@ -63,6 +63,9 @@ export function outlivesRow(table: PmNode, index: number, { attrs: { rowspan } }
 }
 
 export interface RevisionRange {
+  /** a change in a cell of a nested table, all of which stand at their table's node: which now, its
+   *  text, and what it is known by when others there are settled */
+  nested?: { index: number; text: string; name: string }
   insertedBy?: string
   move?: string
   partner?: RevisionRange
@@ -128,6 +131,7 @@ export const PARAGRAPH_FORMAT_FIELDS = [
   'indentFirstLine',
   'spaceBefore',
   'spaceAfter',
+  'paraUnits',
   'pageBreakBefore',
   'keepNext',
   'keepLines',
@@ -237,7 +241,9 @@ export function paragraphPropertiesChanged(before: PmNode, after: PmNode): boole
 export function joinedAnchors(first: PmNode, last: PmNode): Record<string, string[] | null> {
   return Object.fromEntries(
     PARAGRAPH_ANCHORS.map((name) => {
-      const both = new Set<string>([...(first.attrs[name] ?? []), ...(last.attrs[name] ?? [])])
+      const held = (node: PmNode) =>
+        node.content.size && !name.startsWith('comment') ? [] : (node.attrs[name] ?? [])
+      const both = new Set<string>([...held(first), ...held(last)])
       return [name, both.size ? [...both] : null]
     }),
   )

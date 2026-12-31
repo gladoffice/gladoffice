@@ -261,3 +261,40 @@ test('an undone comment and footnote are not in the saved file', async ({ page }
   for (const file of Object.values(saved.files))
     if (!file.dir) expect(await file.async('string'), file.name).not.toContain('SECRET')
 })
+
+test('typing in a cell of a nested table is tracked, saved, and rejected again', async ({
+  page,
+}, info) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const p = (s: string) => `<w:p><w:r><w:t>${s}</w:t></w:r></w:p>`
+  const table = (cell: string) =>
+    `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="6000"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="6000" w:type="dxa"/></w:tcPr>${cell}</w:tc></w:tr></w:tbl>`
+  const bodyXml = table(table(p('Inner text')) + p('Outer')) + p('After')
+  await dropFile(page, 'Nested.docx', Buffer.from(await buildDocx({ bodyXml })), MIME)
+  const frame = await editor(page, 'docs')
+  const content = frame.locator('.editor-scroll .tiptap')
+  const cell = content.locator('.doc-nested-table td')
+  await expect(cell).toHaveText('Inner text')
+  await openRibbonTab(frame, 'review')
+  const tracking = frame.getByRole('button', { name: 'Track Changes', exact: true })
+  await tracking.click()
+  await expect(tracking).toHaveAttribute('aria-pressed', 'true')
+  await cell.click()
+  await expect(cell).toBeFocused()
+  await page.keyboard.press(caretKey('End'))
+  await page.keyboard.type(' typed')
+  await expect(cell).toHaveText('Inner text typed')
+  await content.locator('p', { hasText: 'After' }).click()
+  await expect(cell.locator('.doc-ins')).toHaveText(' typed')
+
+  const saved = await saveDownload(page, info, 'nested-tracked.docx')
+  const xml = await (await JSZip.loadAsync(saved.bytes)).file('word/document.xml')!.async('string')
+  expect(xml.match(/<w:ins\b/g)).toHaveLength(1)
+  expect(xml).toMatch(/Inner text<\/w:t><\/w:r><w:ins [^>]*><w:r>.* typed<\/w:t><\/w:r><\/w:ins>/)
+
+  await frame.getByRole('button', { name: 'Reject', exact: true }).click()
+  await frame.getByRole('button', { name: 'Reject All Changes', exact: true }).click()
+  await expect(cell).toHaveText('Inner text')
+  await expect(cell.locator('.doc-ins')).toHaveCount(0)
+})

@@ -7,10 +7,12 @@ import {
   connectorBox,
   linkHref,
   marksAsRuns,
+  textParagraphs,
   type CanvasElement,
   type ChartElement,
   type ElementLink,
   type GroupElement,
+  type ImageElement,
   type ShapeElement,
   type TableElement,
   type TextElement,
@@ -18,6 +20,8 @@ import {
 import {
   child,
   children,
+  insertChild,
+  make,
   parse,
   removeAttr,
   removeEl,
@@ -33,6 +37,7 @@ import {
   escapeXmlAttr,
   generateParagraphXml,
   patchedElementXml,
+  patchPictureSrcRect,
   patchSlideXml,
   setChartData,
   type OpenedPptx,
@@ -41,12 +46,20 @@ import {
 import { carry, carryAttrs, insertedFirst, parseIn, put } from './carry'
 import { carryText, type LinkXml } from './carry-text'
 import { writtenData } from './chart'
-import type { ExportNotice, LoadImage } from './export-paint'
-import { connectorFrame, line, presetFor, shape } from './export-shapes'
+import { coverRect, type ExportNotice, type LoadImage } from './export-paint'
+import {
+  connectorFrame,
+  line,
+  pictureCrop,
+  pictureGeometryXml,
+  presetFor,
+  shape,
+} from './export-shapes'
 import { engineRunLink, text } from './export-text'
 import { readsBack } from './read-back'
 import { fitsText, same, turnedDiagram, unlabelled } from './save-compare'
 import { tableXml } from './table'
+import { emu } from './units'
 
 /** The slide an element is on, and what writing on it takes. */
 interface OnSlide {
@@ -148,17 +161,46 @@ function linkWriter({ opened, index, pages, made }: Writing): LinkXml {
   }
 }
 
-/** Writes a shape's name and link on its label. A click that also plays a sound keeps it. */
+/** Writes a shape's name and link on its label. */
 function relabel(label: El, el: CanvasElement, was: CanvasElement, link: LinkXml): void {
   if (!same(el.name, was.name)) setAttr(label, 'name', escapeXmlAttr(el.name ?? ''))
-  if (same(el.link, was.link)) return
+  const have = child(label, 'a:hlinkClick')
+  if (same(el.link, was.link) || (!have && onWords(el, was))) return
+  relink(have ?? insertedFirst(label, '<a:hlinkClick/>'), el, link)
+}
+
+/** Gives a click the link of `el`. One that also plays a sound keeps it. */
+function relink(have: El, el: CanvasElement, link: LinkXml): void {
   const markup = el.link && link(linkHref(el.link as ElementLink))
-  const have = child(label, 'a:hlinkClick') ?? insertedFirst(label, '<a:hlinkClick/>')
   if (!markup && !children(have).length) return removeEl(have)
   for (const name of ['r:id', 'action']) removeAttr(have, name)
   carryAttrs(have, undefined, parse(markup ?? NO_LINK)!.root)
 }
 const NO_LINK = '<a:hlinkClick r:id="" action="ppaction://noaction"/>'
+
+/** The XML of a group in a group with its new name and link. */
+export function relabelled(
+  on: OnSlide,
+  xml: string,
+  el: CanvasElement,
+  was: CanvasElement,
+): string {
+  const made: string[] = []
+  const root = parseIn(on.opened.deck.slides[on.index]!.bodyPrefix, xml)
+  const label = root && children(root).flatMap((k) => children(k, 'p:cNvPr'))[0]
+  if (!label) return xml
+  relabel(label, el, was, linkWriter({ ...on, made }))
+  const now = serialize(root)
+  tidy(on.opened, on.index, made.join(''), now)
+  return now
+}
+
+/** Whether the link of a text may stand on its words, all of which share it: as the box's own link
+ * it is not on its runs. */
+const onWords = (el: CanvasElement, was: CanvasElement): boolean =>
+  el.type === 'text' &&
+  !!was.link &&
+  !textParagraphs(was as TextElement).some((p) => p.runs.some((r) => r.href))
 
 /** The elements that are one shape: itself, or a shape and its text in a group, whose opacity is
  * multiplied into both, as in Export. */
@@ -266,11 +308,25 @@ async function keepPart(
   // PowerPoint has not (a pill) is another outline at a new size
   const outline = resized && el.type === 'shape' && !el.path && !presetFor(el.shapeId, el.adjust)
   let [before, after] = [{ ...was, ...(outline ? {} : place(el)) } as CanvasElement, el]
-  const picture = (s: CanvasElement) => 'fillImage' in s && s.fillImage && [s.fillImage, s.opacity]
-  if (el.type === 'shape' && same(picture(el), picture(was))) {
-    before = { ...before, fillImage: undefined } as CanvasElement
-    // a picture that covers its shape is cut anew for a new size
-    if (!resized || el.fillImage?.mode !== 'fill') after = { ...el, fillImage: undefined }
+  // a picture that covers its shape is cut anew for a new size
+  let cover: string | undefined
+  if (el.type === 'shape' && el.fillImage && same(el.fillImage, (was as ShapeElement).fillImage)) {
+    // nor is the colour under it, whose opacity would be carried over the picture
+    const bare = { fillImage: undefined, fill: 'transparent' }
+    before = { ...before, ...bare } as CanvasElement
+    after = { ...el, ...bare }
+    if (el.opacity !== was.opacity) fade(own, (1 - (el.fillImage.transparency ?? 0)) * el.opacity)
+    if (resized && el.fillImage.mode === 'fill') {
+      const bytes = (await on.load(el.fillImage.src))?.bytes
+      const rect = (s: CanvasElement) => bytes && coverRect(bytes, s.width, s.height)
+      if (rect(el) !== rect(was)) cover = rect(el)
+    }
+  }
+  const fill = child(child(own, 'p:spPr')!, 'a:blipFill')
+  if (cover !== undefined && fill) {
+    children(fill, 'a:srcRect').forEach(removeEl)
+    const after = fill.kids.findIndex((k) => k === child(fill, 'a:blip')) + 1
+    if (cover) insertChild(fill, make(fill, cover), after)
   }
   if (!outline && same(unlabelled(before), unlabelled(after))) return true
   const [a, b] = [await written(on, before), await written(on, after)]
@@ -285,6 +341,32 @@ async function keepPart(
     if (!carryText(body, el, was as TextElement, link)) return false
   }
   return readsBack(on, serialize(own), ...xmls)
+}
+
+/** Gives a picture its opacity, and the outline of its new size: PowerPoint stretches it with the box. */
+function reframe(own: El, el: ImageElement, was: ImageElement): void {
+  const outline = (e: ImageElement) => {
+    const xml = pictureGeometryXml(e, emu(e.width), emu(e.height)) ?? ''
+    return parse(`<p:spPr>${xml}</p:spPr>`)!.root
+  }
+  carry(child(own, 'p:spPr')!, outline(was), outline(el))
+  if (el.opacity !== was.opacity) fade(own, el.opacity)
+}
+
+/** Gives the picture of a shape its opacity. */
+function fade(own: El, opacity: number): void {
+  const blip = walk(own).find((k) => k.name === 'a:blip')
+  if (!blip) return
+  children(blip, 'a:alphaModFix').forEach(removeEl)
+  if (opacity < 1) insertedFirst(blip, `<a:alphaModFix amt="${Math.round(opacity * 100000)}"/>`)
+}
+
+/** The XML of a picture with the part of it that shows at its new size, which PowerPoint stretches. */
+function recut(xml: string, el: ImageElement, was: ImageElement): string {
+  // the canvas measures the picture's own proportions when it shows it
+  const old = pictureCrop({ ...was, naturalAspect: el.naturalAspect })
+  const now = pictureCrop(el)
+  return same(old, now) ? xml : patchPictureSrcRect(xml, now)
 }
 
 /** Whether a shape's XML holds a PowerPoint equation, which the model has only a picture of
@@ -322,7 +404,10 @@ async function keep(
   const own = branches[0]!
   const [now, old] = [partsOf(el), partsOf(was)]
   const link = linkWriter(on)
-  const changed = !same(unlabelled(el), unlabelled(was))
+  // a picture's opacity is written on it below
+  const picture = own.name === 'p:pic' && el.type === 'image'
+  const before = picture ? { ...was, opacity: el.opacity } : was
+  const changed = !same(unlabelled(el), unlabelled(before as CanvasElement))
   const resized = !same([el.width, el.height], [was.width, was.height])
   // of a block that is no equation it is the fallback that shows
   if (branches.length > 1 && changed && !hasEquation(xml)) return null
@@ -333,19 +418,24 @@ async function keep(
   } else if (own.name === 'p:sp' || own.name === 'p:cxnSp') {
     if (!sameLayout(el, was) || !sameWay(own, el, was)) return null
     if (changed && hasEquation(xml) && !now.some((p) => p.type === 'text')) return null
-    for (const [i, part] of now.entries())
+    for (const [i, part] of now.entries()) {
+      const body = child(own, 'p:txBody')
+      if (body && !same(part.link, old[i]!.link) && onWords(part, old[i]!))
+        for (const have of walk(body).filter((k) => k.name === 'a:hlinkClick'))
+          relink(have, part, link)
       if (!(await keepPart(on, own, part, old[i]!, link))) return null
+    }
     // an end glued elsewhere is glued once the page is written (rebindConnectors)
     if (el.type === 'line' && was.type === 'line')
       for (const end of walk(own).filter((k) => /^a:(st|end)Cxn$/.test(k.name))) {
         const which = end.name === 'a:stCxn' ? 'start' : 'end'
         if (!same(el.connector?.[which], was.connector?.[which])) removeEl(end)
       }
-    // a picture cut to a shape has another outline at a new size (docs/spec/editors.md)
-  } else if (changed || (resized && el.type === 'image' && el.mask)) return null
+  } else if (changed) return null
+  if (picture) reframe(own, el, was as ImageElement)
   for (const branch of branches) {
     const label = children(branch).flatMap((k) => children(k, 'p:cNvPr'))[0]
     if (label) relabel(label, el, was, link)
   }
-  return serialize(root)
+  return picture && resized ? recut(serialize(root), el, was as ImageElement) : serialize(root)
 }

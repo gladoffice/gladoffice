@@ -10,6 +10,7 @@
   import PresenterPanel from './PresenterPanel.svelte'
   import { PresenterSession } from '../show/presenter-session.svelte'
   import { leftFullScreenEnds, openPresenterWindow, takePresenter } from '../show/presenter-launch'
+  import { keepInk } from '../show/keep-ink'
   import { mirrorHead } from '../show/head-mirror'
   import { EscapeLock, fullScreenLeft } from '../show/escape-lock'
   import { keepAwake } from '../show/wake-lock'
@@ -30,13 +31,16 @@
   }
   // ended from either window: this page leaves full screen and the editor follows the talk
   const session = new PresenterSession((index) => {
+    if (!ui.presenter) return
     leaveFullScreen()
     ui.presenter = false
     ui.customShow = null
     editor.setPageIndex(index)
+    void keepInk(session.tools.ink)
   })
   provideCalcLive(session.live)
   $effect(keepAwake)
+  $effect(() => ui.talk?.screen(session.tools.screen))
   $effect(() => () => {
     ui.customShow = null
   })
@@ -61,6 +65,7 @@
     openedAt = Date.now()
     // fonts the slides need arrive later as new @font-face rules
     const stopMirror = mirrorHead(document, win.document)
+    win.document.title = `${session.show.doc.name} – ${t('Presenter view')}`
     win.document.body.style.margin = '0'
     win.document.body.replaceChildren()
     const app = mount(PresenterPanel, {

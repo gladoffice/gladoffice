@@ -38,6 +38,8 @@ import {
 import {
   isLeftover,
   listedDespite,
+  isStagedCopy,
+  leftCopies,
   SAVE_NOTE,
   stoppedSave,
   writeAll,
@@ -108,6 +110,8 @@ interface Listing {
   stamps: Map<string, Stamp>
   /** every entry for the name rule (`classifyListing`) */
   names: ListedName[]
+  /** copies a save that was cut short left (`isStagedCopy`) */
+  staged: string[]
 }
 
 const emptyListing = (): Listing => ({
@@ -116,6 +120,7 @@ const emptyListing = (): Listing => ({
   keeps: new Set(),
   stamps: new Map(),
   names: [],
+  staged: [],
 })
 
 /** a name's bytes as UTF-8, or undefined when they are not UTF-8; a leading U+FEFF is part of
@@ -169,12 +174,16 @@ function walk(dir: string, prefix: string, found: Listing, maxParts: number): bo
   for (const entry of readdirSync(dir, { withFileTypes: true, encoding: 'buffer' })) {
     const name = nameOf(entry.name)
     const shown = name ?? entry.name.toString('utf-8')
+    const rel = prefix ? `${prefix}/${shown}` : shown
+    if (entry.isFile() && isStagedCopy(shown)) {
+      found.staged.push(rel)
+      continue
+    }
     // a dot-entry or a system file is never read, written or removed
     if (skipped(shown)) {
       keeps = true
       continue
     }
-    const rel = prefix ? `${prefix}/${shown}` : shown
     if (name !== undefined && entry.isDirectory()) {
       found.kinds.set(rel, 'directory')
       found.names.push({ path: rel, kind: 'directory' })
@@ -788,7 +797,11 @@ export async function writePackageFolder(
     writes,
     [...folders].filter((f) => !listing.kinds.has(f)).sort((x, y) => x.length - y.length),
     removals,
-    { note, hidden: [...stopped.unlisted].filter((name) => !listed?.has(name)) },
+    {
+      note,
+      hidden: [...stopped.unlisted].filter((name) => !listed?.has(name)),
+      staged: wait ? [] : leftCopies(listing.staged, [...entries.keys(), ...(listed ?? [])]),
+    },
     basename(root),
   ).catch((error: unknown) => {
     throw isChangedOnDisk(error) ? stale(root, CHANGED) : error

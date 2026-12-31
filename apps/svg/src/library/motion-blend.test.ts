@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { applySvgOpsWith } from '../agent/svg-ops'
 import { boneAnimation } from '../bones/bake'
 import { boneWorldMatrices, poseAt, setupPose } from '../bones/pose'
+import { boneTrack } from '../bones/testing'
 import { exportLottie } from '../io/lottie-export'
 import { readSvgFile } from '../io/svg-file'
 import type { Matrix } from '../model/geometry'
@@ -159,6 +160,17 @@ describe('motion blending', () => {
     const arm = frames(mixed).map((t) => poseAt(mixed, t)['upper-arm-r'].rotation)
     for (let i = 1; i < arm.length; i += 1)
       expect(Math.abs(arm[i] - arm[i - 1]), `frame ${i}`).toBeLessThan(30)
+  })
+
+  it('a motion keeps the stretch of the bones it moves and starts a crossfade where they are', () => {
+    const still = open(PERSON)
+    const stretch = boneTrack('forearm-l', 'scaleX', [[0, 2]])
+    const base = { ...still, duration: 2000, tracks: [stretch] }
+    const waved = applied(base, 'wave', 0, { crossfade: 300 })
+    expect(waved.tracks).toContainEqual(stretch)
+    const [a, b] = [worlds(base, 0), worlds(waved, 0)]
+    for (const id of ['hand-l', 'hand-l-target'])
+      expect(distance(a.get(id)!, b.get(id)!), id).toBeLessThan(0.5)
   })
 
   it('a once motion with a crossfade blends back to the base before its end', () => {

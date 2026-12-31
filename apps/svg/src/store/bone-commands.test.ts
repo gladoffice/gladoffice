@@ -118,6 +118,17 @@ describe('bone commands', () => {
     expect(editor.document.project).toBe(before)
   })
 
+  it('moving a part in Design mode moves it as shown, whatever its bone is keyed to', () => {
+    const project = makeProject({
+      bones: [bone('arm', null, 100, 100, 0, 50)],
+      nodes: [rect('sleeve', { x: 100, y: 90 }, 'arm')],
+      tracks: [boneTrack('arm', 'scaleX', [[0, 2]]), boneTrack('arm', 'rotation', [[0, 90]])],
+    })
+    load(project)
+    editor.document.execute(SetNodePropsCommand(['sleeve'], forAll({ transform: { x: 110 } })))
+    expect(editor.document.project.nodes.sleeve!.transform).toMatchObject({ x: 110, y: 90 })
+  })
+
   it('rotating a bone in Animate mode with auto-key writes a rotation keyframe', () => {
     load(rig(), 'animate')
     const before = editor.document.project
@@ -160,6 +171,37 @@ describe('bone commands', () => {
     editor.playback.seek(250)
     expect(editor.displayedPose.arm.rotation).toBe(0)
     expect(editor.displayProject).toBe(before)
+  })
+
+  it("typing a previewed bone's old value again shows the old pose", () => {
+    load(rig(), 'animate')
+    editor.timeline.setAutoKey(false)
+    editor.playback.seek(250)
+    editBone(editor, 'arm', { rotation: 40 })
+    expect(editor.displayedPose.arm.rotation).toBe(40)
+    editBone(editor, 'arm', { rotation: 0 })
+    expect(editor.displayedPose.arm.rotation).toBe(0)
+    expect(editor.document.canUndo()).toBe(false)
+  })
+
+  it('a preview an edit ended stays away after its undo, and one taken back is not keyed', () => {
+    load(rig(), 'animate')
+    editor.timeline.setAutoKey(false)
+    const before = editor.document.project
+    editor.playback.seek(250)
+    editBone(editor, 'arm', { rotation: 40 })
+    editor.document.execute(SetNodePropsCommand(['upper'], forAll({ opacity: 0.5 })))
+    editor.document.undo()
+    expect(editor.document.project).toBe(before)
+    expect(editor.displayedPose.arm.rotation).toBe(0)
+
+    const { y } = editor.displayedPose.arm
+    editBone(editor, 'arm', { y: y + 40 })
+    editBone(editor, 'arm', { y })
+    editor.timeline.setAutoKey(true)
+    editBone(editor, 'arm', { x: 77, y })
+    const keyed = editor.document.project.tracks.filter((track) => track.boneId === 'arm')
+    expect(keyed.map((track) => track.property)).toEqual(['x'])
   })
 
   it('detaching or deleting with a pose previewed (auto-key off) keeps the part where it is shown (review 2026-12-04)', () => {

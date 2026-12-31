@@ -241,12 +241,14 @@ export const kindRegistry = {
   },
   // scores with notation and a synthesizer (docs/spec/music.md)
   music: {
-    extensions: ['musicxml', 'gladmusic', 'mid', 'midi', 'mxl', 'abc'],
+    extensions: ['musicxml', 'gladmusic', 'mid', 'midi', 'mxl', 'mscz', 'mscx', 'abc'],
     typical: 3,
-    // .midi is .mid under another name: it saves back as .midi (docs/spec/music.md)
-    aliases: ['midi'],
-    // a compressed MusicXML opens as a new score; Export writes plain .musicxml, never .mxl
-    openOnly: ['mxl'],
+    // .midi is .mid under another name: it saves back as .midi (docs/spec/music.md); .mscx is
+    // the score inside a .mscz
+    aliases: ['midi', 'mscx'],
+    // a compressed MusicXML opens as a new score; Export writes plain .musicxml, never .mxl.
+    // MuseScore files are only read
+    openOnly: ['mxl', 'mscz', 'mscx'],
     // File › Import reads MusicXML saved as .xml (owner decision, 2026-11-25); the shell
     // opens .xml in Code & Text
     imports: ['xml'],
@@ -254,6 +256,8 @@ export const kindRegistry = {
       'application/vnd.gladoffice.music+json',
       'application/vnd.recordare.musicxml+xml',
       'application/vnd.recordare.musicxml',
+      'application/x-musescore',
+      'application/x-musescore+xml',
       'audio/midi',
       'audio/x-midi',
       'text/vnd.abc',
@@ -501,7 +505,7 @@ export const kindBuild = {
   sheets: {
     source: '/apps/sheets/src/web/index.ts',
     mount: 'island',
-    firstOpenMs: 15520, // 15420 → 15520, 2026-12-23: the engine on zip 9.10 (advisories) is 25 KB Brotli larger
+    firstOpenMs: 15360,
     likelyAfterOpen: sheetsLikely,
     onUseAfterOpen: [
       {
@@ -517,7 +521,7 @@ export const kindBuild = {
   slides: {
     source: '/apps/web/src/artboard-island.ts',
     mount: 'island',
-    firstOpenMs: 6970,
+    firstOpenMs: 5690,
     likelyAfterOpen: artboardLikely,
     onUseAfterOpen: artboardOnUse,
     workersOnUse: artboardWorkers,
@@ -526,7 +530,7 @@ export const kindBuild = {
   pdf: {
     source: '/apps/pdf/src/web/index.ts',
     mount: 'island',
-    firstOpenMs: 11270,
+    firstOpenMs: 11160,
     likelyAfterOpen: [
       {
         module: /\/packages\/pdf-text\/src\/subset\.ts$|\/packages\/fonts\/src\/index\.ts$/,
@@ -546,12 +550,13 @@ export const kindBuild = {
         why: 'the Sign and Certify dialog with its Select (shell.md, Selects are our own) and the text a field’s font lacks (editors/pdf.md, Text in any script), out of the first open but there offline',
       },
       {
-        module: /\/apps\/pdf\/src\/engine\/(?:sign\/index|forms\/scriptRunner)\.ts$/,
-        why: 'signing and the check of signatures with node-forge, and the scripts of a form with their Worker, which most files never use, out of the first open but there offline',
+        module:
+          /\/apps\/pdf\/src\/engine\/(?:sign\/index|forms\/scriptRunner|pdfdoc\/clean-copy)\.ts$/,
+        why: 'signing and the check of signatures with node-forge, the scripts of a form with their Worker, and the copy without hidden data, which most files never use, out of the first open but there offline',
       },
       {
         module:
-          /\/apps\/pdf\/src\/(?:app\/components\/dialogs\/(?:Bates|Batch|Measure|Compare|Crop|HeaderFooter|PageNumbers|Watermark|Background|ToImages|Print)Dialog|app\/components\/dialogs\/PageToolsHost|app\/add-files\/AddFilesDialog|web-svelte\/CjkRegionMenu)\.svelte$/,
+          /\/apps\/pdf\/src\/(?:app\/components\/dialogs\/(?:Bates|Batch|Measure|Compare|Crop|HeaderFooter|PageNumbers|Watermark|Background|ToImages|Print|HiddenData)Dialog|app\/components\/dialogs\/PageToolsHost|app\/add-files\/AddFilesDialog|web-svelte\/CjkRegionMenu)\.svelte$/,
         why: 'the dialogs with a Select (shell.md, Selects are our own), out of the first open but there offline',
       },
       colorField,
@@ -559,15 +564,15 @@ export const kindBuild = {
     workerPartsOnUse: [
       {
         module:
-          /\/apps\/pdf\/src\/(?:app\/document\/operations|engine\/pdfdoc\/page-tools-redaction)\.ts$/,
-        why: 'the operations the PDFium worker does, redactions among them, so a first offline one finds them',
+          /\/apps\/pdf\/src\/(?:app\/document\/operations|engine\/pdfdoc\/(?:page-tools-redaction|clean-copy))\.ts$/,
+        why: 'the operations the PDFium worker does, redactions and the clean copy among them, so a first offline one finds them',
       },
     ],
   },
   design: {
     source: '/apps/web/src/artboard-island.ts',
     mount: 'island',
-    firstOpenMs: 6970,
+    firstOpenMs: 5690,
     likelyAfterOpen: artboardLikely,
     onUseAfterOpen: [...artboardOnUse, websiteOnUse],
     workersOnUse: artboardWorkers,
@@ -585,15 +590,16 @@ export const kindBuild = {
     mount: 'page',
     // owner decision 2026-12-19, the bundled UI fonts: 2390 → 2392 ms for the tokens' longer
     // --font-ui and the new --font-mono (+55 B Brotli in the shared tokens CSS; 2391 ms measured)
-    firstOpenMs: 2392,
+    firstOpenMs: 2370,
     likelyAfterOpen: [
       {
         module: /\/apps\/music\/src\/score-export\.ts$/,
         why: 'Export the score as PDF or PNG (File menu)',
       },
       {
-        module: /\/apps\/music\/src\/(ChordEditor|BarMenu)\.svelte$/,
-        why: 'the chord editor and the bar menu (music/editor.md), which the editor loads as soon as it is open',
+        module:
+          /\/apps\/music\/src\/(ChordEditor|BarMenu|IssueList|MarksPanel|MasterPanel)\.svelte$/,
+        why: 'the chord editor, the bar menu, the problems list and the Marks and Master tabs (music/editor.md), which the editor loads as soon as it is open',
       },
       lazySelect("the toolbar's Count-in, the panel's Tracks, Song and Marks fields"),
       ...pdfOutput,
@@ -601,8 +607,12 @@ export const kindBuild = {
     onUseAfterOpen: [
       {
         module:
-          /\/apps\/music\/src\/(hum\/HumRecord|Transpose|StemsDialog|reference\/ReferenceStrip)\.svelte$/,
-        why: "Record melody (its dialog, capture and analysis, with the Worker its code names; music/hum.md), the Transpose dialog with Note values (music/editor.md), the dialog and ZIP of Export › Stems (music/interchange.md) and the reference recording's strip (music/reference.md), so a first offline use finds them",
+          /\/apps\/music\/src\/(hum\/HumRecord|roll\/PianoRoll|Transpose|StemsDialog|reference\/ReferenceStrip)\.svelte$/,
+        why: "Record melody (its dialog, capture and analysis, with the Worker its code names; music/hum.md), the piano roll and Transpose dialog with Note values (music/editor.md), the dialog and ZIP of Export › Stems (music/interchange.md) and the reference recording's strip (music/reference.md), so a first offline use finds them",
+      },
+      {
+        module: /\/apps\/music\/src\/MidiInput\.svelte$/,
+        why: 'MIDI keyboard entry and recording on first use (music/editor.md)',
       },
       {
         module: /\/apps\/music\/src\/import-score\.ts$/,
@@ -631,8 +641,9 @@ export const kindBuild = {
     ],
     workerPartsOnUse: [
       {
-        module: /\/packages\/zip-gate\/src\/|\/packages\/platform\/src\/zip-parts\.ts$/,
-        why: 'the ZIP checks the import Worker loads with the first compressed MusicXML (.mxl), so a first offline .mxl import finds them',
+        module:
+          /\/packages\/zip-gate\/src\/|\/packages\/platform\/src\/zip-parts\.ts$|\/packages\/music-core\/src\/interchange\/mscx\.ts$/,
+        why: 'the ZIP checks the import Worker loads with the first compressed score (.mxl, .mscz) and the reader of MuseScore files, so a first offline import finds them',
       },
       {
         module:
@@ -678,6 +689,10 @@ export const kindBuild = {
         worker: /(?:^|\/)worker-[^/]+\.js$/,
         why: 'the encode Worker (audio.md, Formats), started by the first Save, Export or WebCodecs resample',
       },
+      {
+        worker: /(?:^|\/)preview-worker-[^/]+\.js$/,
+        why: "the library player's Worker, which renders a score track (audio.md, Score tracks)",
+      },
     ],
     ownCode: /apps\/audio\/src\/|packages\/audio-core\/src\//,
     firstOpenBrotli: 150 * 1024,
@@ -688,6 +703,7 @@ export const kindBuild = {
     mount: 'page',
     // its first budget: 733 ms measured + 3 %, 2026-12-24
     firstOpenMs: 755,
+    likelyAfterOpen: [lazySelect('the encoding a file is read again in')],
     onUseAfterOpen: [shortcutListOnUse, ...subtitlesOnUse],
     ownCode: /apps\/subtitles\/src\/|packages\/subtitles-core\/src\//,
     firstOpenBrotli: 40 * 1024,
@@ -695,7 +711,7 @@ export const kindBuild = {
   ebook: {
     source: '/packages/ebook/src/index.ts',
     mount: 'page',
-    firstOpenMs: 630,
+    firstOpenMs: 600,
     likelyAfterOpen: ebookLikely,
     onUseAfterOpen: ebookOnUse,
     ownCode: /packages\/ebook\/src\//,
@@ -704,7 +720,7 @@ export const kindBuild = {
   archive: {
     source: '/packages/viewer-archive/src/index.ts',
     mount: 'page',
-    firstOpenMs: 660,
+    firstOpenMs: 630,
     onUseAfterOpen: archiveOnUse,
     ownCode: /packages\/viewer-archive\/src\//,
     firstOpenBrotli: 60 * 1024,
@@ -712,7 +728,7 @@ export const kindBuild = {
   font: {
     source: '/packages/viewer-font/src/index.ts',
     mount: 'page',
-    firstOpenMs: 670,
+    firstOpenMs: 650,
     onUseAfterOpen: fontOnUse,
     ownCode: /packages\/viewer-font\/src\//,
     firstOpenBrotli: 60 * 1024,
@@ -720,7 +736,7 @@ export const kindBuild = {
   email: {
     source: '/packages/viewer-email/src/index.ts',
     mount: 'page',
-    firstOpenMs: 650,
+    firstOpenMs: 630,
     onUseAfterOpen: emailOnUse,
     ownCode: /packages\/viewer-email\/src\//,
     firstOpenBrotli: 60 * 1024,
@@ -728,7 +744,7 @@ export const kindBuild = {
   calendar: {
     source: '/packages/viewer-calendar/src/index.ts',
     mount: 'page',
-    firstOpenMs: 680,
+    firstOpenMs: 670,
     onUseAfterOpen: calendarOnUse,
     ownCode: /packages\/viewer-calendar\/src\//,
     firstOpenBrotli: 60 * 1024,
@@ -736,7 +752,7 @@ export const kindBuild = {
   notebook: {
     source: '/packages/viewer-notebook/src/index.ts',
     mount: 'page',
-    firstOpenMs: 660,
+    firstOpenMs: 630,
     onUseAfterOpen: notebookOnUse,
     ownCode: /packages\/viewer-notebook\/src\//,
     firstOpenBrotli: 60 * 1024,
@@ -744,7 +760,7 @@ export const kindBuild = {
   video: {
     source: '/packages/viewer-video/src/index.ts',
     mount: 'page',
-    firstOpenMs: 630,
+    firstOpenMs: 600,
     likelyAfterOpen: videoLikely,
     onUseAfterOpen: videoOnUse,
     ownCode: /packages\/viewer-video\/src\//,
@@ -754,7 +770,7 @@ export const kindBuild = {
   model: {
     source: '/packages/viewer-model/src/index.ts',
     mount: 'page',
-    firstOpenMs: 630,
+    firstOpenMs: 600,
     onUseAfterOpen: modelOnUse,
     ownCode: /packages\/viewer-model\/src\//,
     firstOpenBrotli: 250 * 1024,
@@ -763,7 +779,7 @@ export const kindBuild = {
   paged: {
     source: '/packages/viewer-paged/src/index.ts',
     mount: 'page',
-    firstOpenMs: 630,
+    firstOpenMs: 600,
     onUseAfterOpen: pagedOnUse,
     workerPartsOnUse: pagedWorkerParts,
     ownCode: /packages\/viewer-paged\/src\/|packages\/djvu\/src\//,
@@ -772,7 +788,7 @@ export const kindBuild = {
   cad: {
     source: '/packages/viewer-cad/src/index.ts',
     mount: 'page',
-    firstOpenMs: 630,
+    firstOpenMs: 600,
     onUseAfterOpen: cadOnUse,
     ownCode: /packages\/viewer-cad\/src\//,
     firstOpenBrotli: 60 * 1024,
@@ -791,7 +807,7 @@ export const kindBuild = {
   hex: {
     source: '/packages/viewer-hex/src/index.ts',
     mount: 'page',
-    firstOpenMs: 650,
+    firstOpenMs: 620,
     onUseAfterOpen: hexOnUse,
     ownCode: /packages\/viewer-hex\/src\//,
     firstOpenBrotli: 20 * 1024,

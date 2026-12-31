@@ -112,6 +112,29 @@ pub fn write_file(grants: &Grants, path: String, bytes: &[u8]) -> Result<(), Str
     crate::atomic_save::write_checked(&grants.check(&path)?, bytes)
 }
 
+/// A granted file under another name in its own folder, and its new path, granted (docs/spec/shell.md,
+/// Tabs, Names). It keeps its extension, never replaces an entry that has the name, and a link is
+/// left, as its target would be renamed. The page shows any refusal as a file that keeps its name.
+pub fn rename_file(grants: &Grants, path: String, name: String) -> Result<String, String> {
+    let given = Path::new(&path);
+    let extension = |file: &Path| file.extension().map(|ending| ending.to_ascii_lowercase());
+    let plain = crate::start_folder::plain_name(&name).is_some() && !name.starts_with('.') && !name.contains(':');
+    if !plain || extension(given).is_none() || extension(given) != extension(Path::new(&name)) {
+        return Err(format!("{name} is not a new name for {path}."));
+    }
+    let failed = |error: std::io::Error| format!("Cannot rename {path}: {error}");
+    let resolved = grants.check(&path)?;
+    let (folder, old) = open_parent(&resolved).map_err(failed)?;
+    let link = std::fs::symlink_metadata(given).map_err(failed)?.file_type().is_symlink();
+    if link || folder.stat(old, false).map_err(failed)?.kind != Kind::File {
+        return Err(format!("{path} is not a file."));
+    }
+    let renamed = given.with_file_name(&name).to_string_lossy().into_owned();
+    folder.rename_new(old, name.as_ref()).map_err(failed)?;
+    grants.grant(std::slice::from_ref(&renamed));
+    Ok(renamed)
+}
+
 /// Opens a resolved path for reading in its folder, opened as every command opens it, so a
 /// folder swapped for a link after the grant check fails the open (desktop-file-access.md,
 /// Checked, then used). It never waits (a pipe put where a file was).
@@ -357,6 +380,35 @@ mod tests {
             let _ = done.send((read_at_most(&path, Some(16)).is_err(), read_at_most(&path, None).is_err()));
         });
         assert_eq!(result.recv_timeout(std::time::Duration::from_secs(5)), Ok((true, true)));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_file_is_renamed_in_its_folder_and_never_over_another() {
+        let dir = temp("rename");
+        let path = |name: &str| dir.join(name).to_string_lossy().trim_start_matches(r"\\?\").to_owned();
+        let read = |name: &str| std::fs::read(dir.join(name)).ok();
+        let grants = Grants::default();
+        let rename = |from: &str, to: &str| rename_file(&grants, path(from), to.into());
+        std::fs::write(dir.join("Report.docx"), b"mine").unwrap();
+        std::fs::write(dir.join("Taken.docx"), b"theirs").unwrap();
+        assert!(rename("Report.docx", "Plan.docx").is_err(), "not granted");
+        grants.grant(&[path("Report.docx")]);
+        for refused in ["Taken.docx", "../Plan.docx", "Plan.sh", "Plan", ".Plan.docx", "a:Plan.docx", ""] {
+            assert!(rename("Report.docx", refused).is_err(), "{refused}");
+        }
+        assert_eq!((read("Report.docx"), read("Taken.docx")), (Some(b"mine".to_vec()), Some(b"theirs".to_vec())));
+        assert_eq!(rename("Report.docx", "Plan.DOCX"), Ok(path("Plan.DOCX")));
+        assert_eq!((read("Report.docx"), read("Plan.DOCX")), (None, Some(b"mine".to_vec())));
+        // the next save goes to the new path
+        write_file(&grants, path("Plan.DOCX"), b"more").unwrap();
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink(dir.join("Plan.DOCX"), dir.join("Link.docx")).unwrap();
+            grants.grant(&[path("Link.docx")]);
+            assert!(rename("Link.docx", "Other.docx").is_err());
+            assert_eq!(read("Plan.DOCX"), Some(b"more".to_vec()));
+        }
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

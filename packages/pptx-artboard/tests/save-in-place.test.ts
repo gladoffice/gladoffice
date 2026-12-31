@@ -46,6 +46,8 @@ const TITLE =
   `<p:spPr>${frame(914400, 3657600, 7315200, 914400)}</p:spPr><p:txBody><a:bodyPr><a:normAutofit fontScale="92500"/></a:bodyPr><a:lstStyle/>` +
   `<a:p>${run('First line')}<a:br><a:rPr lang="de-DE"/></a:br>${run('Page ')}<a:fld id="{B6F15528-21DE-4FAA-801E-634DDDAF4B2B}" type="slidenum">` +
   `<a:rPr lang="de-DE"/><a:t>1</a:t></a:fld>${run(' of many')}</a:p></p:txBody></p:sp>`
+/** all the words of a text, linked; `savedParts` adds the relationship */
+const LINKED = run('Site').replace('/><a:t>', '><a:hlinkClick r:id="rId900"/></a:rPr><a:t>')
 const LINE =
   `<p:cxnSp><p:nvCxnSpPr>${label(40, 'Straight')}<p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr>${frame(914400, 3657600, 3657600, 914400)}` +
   `<a:prstGeom prst="line"><a:avLst/></a:prstGeom></p:spPr>${STYLE}</p:cxnSp>`
@@ -88,6 +90,14 @@ async function savedParts(xml: string, ...edits: Edit[]): Promise<Record<string,
       .replace('</p:spTree>', `${xml}</p:spTree>`)
       .replace('</p:clrMapOvr>', `</p:clrMapOvr>${TIMING}`),
   )
+  const rels = SLIDE.replace('slides/', 'slides/_rels/') + '.rels'
+  if (xml.includes('rId900'))
+    zip[rels] = strToU8(
+      strFromU8(zip[rels]!).replace(
+        '</Relationships>',
+        '<Relationship Id="rId900" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.org/a" TargetMode="External"/></Relationships>',
+      ),
+    )
   const bytes = zipSync(zip)
   const { doc, source } = await importPptx(bytes)
   let base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
@@ -390,6 +400,29 @@ describe('one small edit of a shape changes only that in the file', () => {
     expect(slide).toContain(xml.slice(xml.indexOf('</p:cNvPr>')))
     expect(slide).toMatch(/id="40" name="Plan &amp; more" descr="What it shows"><a:hlinkClick /)
     expect(slide).toContain('creationId')
+  })
+
+  it.each([
+    ['a text box', TITLE.replace(/<a:p>.*<\/a:p>/, `<a:p>${LINKED}</a:p>`)],
+    [
+      'a shape with text',
+      shape(`<p:txBody><a:bodyPr/><a:lstStyle/><a:p>${LINKED}</a:p></p:txBody>`),
+    ],
+  ])('the link of all the words of %s is changed and removed on them', async (_name, xml) => {
+    const box = (el: CanvasElement) => (el.type === 'group' ? el.children.at(-1)! : el)
+    const link: Edit = (el) => {
+      expect(box(el).link).toEqual({ url: 'https://example.org/a' })
+      box(el).link = { url: 'https://example.org/b' }
+    }
+    const changed = await savedParts(xml, link)
+    expect(strFromU8(changed[SLIDE]!).match(/<a:hlinkClick\b/g)).toHaveLength(1)
+    const back = await importPptx(zipSync(changed))
+    expect(box(back.doc.pages[0]!.elements.at(-1)!).link).toEqual({ url: 'https://example.org/b' })
+    const removed = await savedParts(xml, link, (el) => delete box(el).link)
+    expect(strFromU8(removed[SLIDE]!)).not.toContain('hlinkClick')
+    expect(strFromU8(removed[SLIDE.replace('slides/', 'slides/_rels/') + '.rels']!)).not.toContain(
+      'https://example.org/',
+    )
   })
 
   it.each<[string, object, number]>([

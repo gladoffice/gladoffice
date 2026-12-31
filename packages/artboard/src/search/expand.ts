@@ -113,8 +113,11 @@ function splitUnspaced(
   /** whether `pending` follows a word of the lexicon */
   let afterWord = false
   const flush = () => {
-    // one or two kana after a word are its ending (an adjective's or a verb's), no word of their own
-    if (pending && !(afterWord && /^[぀-ゟ]{1,2}$/.test(pending))) out.push(slot(pending, []))
+    // one or two kana after a word are its ending (an adjective's or a verb's), and one other
+    // letter there ends a compound (the Chinese for "event" after "product launch"): no words
+    // of their own
+    if (pending && !(afterWord && /^(?:[぀-ゟ]{1,2}|\p{Script=Han})$/u.test(pending)))
+      out.push(slot(pending, []))
     pending = ''
   }
   for (let i = 0; i < parts.length;) {

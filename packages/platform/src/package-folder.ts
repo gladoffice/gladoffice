@@ -14,11 +14,13 @@ import { zipSync, type Zippable } from 'fflate'
 import { readAudioFolder, writeAudioEntries } from './audio-folder'
 import { unzipAudioPackage } from './audio-package'
 import { PlatformCancelledError, PlatformError } from './errors'
+import { filesOf, type Found } from './folder-tree'
 import * as saving from './folder-writes'
 import { sameBytes } from './same-bytes'
 import { unzipCapped } from './unzip-capped'
 import { assertWritableTarget } from './write-guard'
-import type { DirectoryHandleLike, PackageDirectory, PackageEntry } from './directory-handle'
+import type { DirectoryHandleLike } from './directory-handle'
+import type { PackageDirectory, PackageEntry } from './package-directory'
 import {
   classifyListing,
   entryCount,
@@ -37,12 +39,8 @@ import { FOLDER_PACKAGES, GLADAUDIO_MIMETYPE, storedMimetype } from './zip-head'
 /** A package's entries by their `/` path, `mimetype` first. */
 export type PackageFiles = Map<string, Uint8Array>
 
-export {
-  isDirectoryHandle,
-  type DirectoryHandleLike,
-  type PackageDirectory,
-  type PackageEntry,
-} from './directory-handle'
+export { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
+export type { PackageDirectory, PackageEntry } from './package-directory'
 
 /** A File System Access directory handle (or the desktop app's) as a package directory. */
 export function fsaDirectory(handle: DirectoryHandleLike): PackageDirectory {
@@ -309,19 +307,6 @@ export async function writeAudioFolder(
   return { ...done, entries: sortedEntries(done.entries) }
 }
 
-/** A destination entry as the save's own listing found it, `name` as the folder spells it. */
-interface Found {
-  name: string
-  kind: 'file' | 'directory' | 'other'
-  size?: number
-  /** a folder's entries by their case-folded name */
-  children?: Map<string, Found>
-  /** a folder's dot-entries and system files: counted and kept, never entered */
-  dots?: number
-  /** a file this save writes, or a folder it makes */
-  planned?: boolean
-}
-
 interface Plan {
   writes: saving.FolderWrite[]
   /** the folders the writes make, parents first */
@@ -371,28 +356,20 @@ async function previousOwner(
   }
 }
 
-/** The files of a surveyed folder by their `/` path, as the listing found them. */
-function filesOf(node: Found, prefix = '', out = new Map<string, Found>()): Map<string, Found> {
-  for (const child of node.children!.values()) {
-    const path = prefix + child.name
-    if (child.kind === 'directory') filesOf(child, `${path}/`, out)
-    else if (child.kind === 'file') out.set(path, child)
-  }
-  return out
-}
-
 /** The folder listed once, within the package limits, dot-entries counted and not entered. */
 async function survey(
   folder: PackageDirectory,
   prefix: string,
-  left: { count: number; names: ListedName[] },
+  left: { count: number; names: ListedName[]; staged: string[] },
 ): Promise<Found> {
   const node: Found = { name: folder.name, kind: 'directory', children: new Map(), dots: 0 }
   for (const entry of await folder.list(LISTED)) {
     // a system file anywhere (media/Thumbs.db) is skipped as the reader skips it: taken for an
     // entry, the save removed it or refused it as bad media
     if (isSkipped(entry.name)) {
-      node.dots!++
+      if (entry.kind === 'file' && saving.isStagedCopy(entry.name))
+        left.staged.push(prefix + entry.name)
+      else node.dots!++
       continue
     }
     const path = prefix + entry.name
@@ -423,7 +400,7 @@ export async function listFolder(
   operation: string,
   incoming: Iterable<string> = [],
 ) {
-  const left = { count: LISTED, names: [] as ListedName[] }
+  const left = { count: LISTED, names: [] as ListedName[], staged: [] as string[] }
   const root = await survey(dir, '', left)
   // the name rule over the listing and the names a save writes, before anything is read
   // (a save's names among themselves: one that folds like a listed name is the plan's
@@ -447,7 +424,7 @@ export async function listFolder(
     (await existing(parentOf(path))).read(baseName(path), max)
   const sizeOf = async (path: string, found: Found) =>
     found.size ?? (await (await existing(parentOf(path))).size?.(found.name))
-  return { root, listed, readListed, sizeOf }
+  return { root, listed, readListed, sizeOf, staged: left.staged }
 }
 
 async function planWrite(
@@ -474,7 +451,8 @@ async function planWrite(
   for (const [key, path] of keys) if (folders.has(key)) throw unsafe(path)
   // the folder as it is, listed once, and what its previous package lists: the format reads
   // only the text it needs (a manifest, a page), each file within the entry limit
-  const { root, listed, readListed, sizeOf } = await listFolder(dir, 'Save file', files.keys())
+  const found = await listFolder(dir, 'Save file', files.keys())
+  const { root, listed, readListed, sizeOf } = found
   const mimetype = packageMimetype(files)
   const limits = limitsOf(mimetype)
   const format = given ?? (mimetype ? await packageFormat(mimetype) : undefined)
@@ -504,7 +482,12 @@ async function planWrite(
   }
   const manifest = readable ? owns : () => false
   owns = (path) => left.has(path) || manifest(path)
-  const before = { note, hidden: [...unlisted].filter((path) => !manifest(path)) }
+  const hidden = [...unlisted].filter((path) => !manifest(path))
+  const before = {
+    note,
+    hidden,
+    staged: wait ? [] : saving.leftCopies(found.staged, [...files.keys(), ...owned]),
+  }
   const plan: Plan = { writes: [], made: [], removals: [], emptied: [], entries: new Map(), before }
   let total = 0
   for (const path of saving.writeOrder(files.keys())) {
@@ -818,9 +801,8 @@ const notAPackage = (name: string) =>
  * holds a package of this media type, or is empty and named like the file (`*.gladdoc`);
  * else a subfolder `name` in it, refused when one of that name in any letter case exists and
  * is neither empty nor such a package. A save never removes a file it did not write, nor
- * writes over a newer audio project (`assertWritableTarget`). A subfolder that already holds
- * such a package was not picked by the user: `replace` is asked first, as a file picker asks,
- * and without a yes the save is cancelled.
+ * writes over a newer audio project (`assertWritableTarget`). Nobody picked a subfolder that
+ * already holds such a package: `replace` is asked, and without a yes the save is cancelled.
  */
 export async function prepareSaveFolder(
   picked: PackageDirectory,
@@ -828,21 +810,20 @@ export async function prepareSaveFolder(
   mimetype: string,
   replace?: (name: string) => Promise<boolean>,
 ): Promise<PackageDirectory> {
-  const dir = await saveFolder(picked, name, mimetype)
+  const { dir, holdsPackage } = await saveFolder(picked, name, mimetype)
   await assertWritableTarget({ kind: 'folder', name: dir.name, dir })
-  // asked last: never for a folder the save would refuse anyway
-  if (dir !== picked && !empty(await dir.list(LISTED)) && !(await replace?.(dir.name)))
-    throw new PlatformCancelledError('Save file')
+  if (holdsPackage && !(await replace?.(dir.name))) throw new PlatformCancelledError('Save file')
   return dir
 }
 
 const empty = (listed: PackageEntry[]) => !listed.some((entry) => !isDotName(entry.name))
 
+/** `holdsPackage`: the folder is not the one picked and holds a document already. */
 async function saveFolder(
   picked: PackageDirectory,
   name: string,
   mimetype: string,
-): Promise<PackageDirectory> {
+): Promise<{ dir: PackageDirectory; holdsPackage: boolean }> {
   const extension = /\.[^.]+$/.exec(name)?.[0].toLowerCase() ?? ''
   // the folder picked is the user's, not a package: listed once, without the package limit
   const listed = await picked.list()
@@ -850,7 +831,7 @@ async function saveFolder(
     (await folderMimetype(picked, listed)) === mimetype ||
     (picked.name.toLowerCase().endsWith(extension) && empty(listed))
   )
-    return picked
+    return { dir: picked, holdsPackage: false }
   // the folder spelled exactly so; else a case-insensitive volume opens `report.gladdoc` for
   // `Report.gladdoc`: the one folded match, and several with none exact are refused
   const folded = listed.filter((entry) => fold(entry.name) === fold(name))
@@ -861,8 +842,9 @@ async function saveFolder(
   const dir = await picked.directory(existing?.name ?? name, !existing)
   // listed again, even when made just now: a sync client may have filled it meanwhile
   const inside = await dir.list(LISTED)
-  if (!empty(inside) && (await folderMimetype(dir, inside)) !== mimetype) throw notAPackage(name)
-  return dir
+  const holdsPackage = !empty(inside)
+  if (holdsPackage && (await folderMimetype(dir, inside)) !== mimetype) throw notAPackage(name)
+  return { dir, holdsPackage }
 }
 
 /**

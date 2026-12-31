@@ -374,7 +374,7 @@ describe('Home categories', () => {
       design: '.glad .vsdx .vsd .pub',
       web: '.glad',
       movie: '.glad',
-      music: '.musicxml .gladmusic .mid .mxl .abc .xml',
+      music: '.musicxml .gladmusic .mid .mxl .mscz .abc .xml',
       svg: '.svg .ai .lottie .json',
       audio: '.mp3 .wav .m4a .flac .ogg .aac .opus .gladaudio .mp4 .webm .mov .m4v',
       subtitles: '.srt .vtt .ass .ssa .sbv .ttml .lrc',
@@ -522,7 +522,7 @@ describe('Home categories', () => {
     // Music's File › Import reads MusicXML saved as .xml too
     expect(editors.music.imports).toEqual(['xml'])
     expect(readFileSync(new URL('../../music/src/formats.ts', import.meta.url), 'utf8')).toContain(
-      "SCORE_IMPORT_EXTENSIONS = ['musicxml', 'xml',",
+      "SCORE_IMPORT_EXTENSIONS = 'musicxml xml ",
     )
     // the Video viewer's Save frame as PNG is its one write outside Save As
     expect(
@@ -764,7 +764,7 @@ it('doc, odt and rtf open in Docs', () => {
 })
 
 it('music kinds route notation files and keep generic XML as text', () => {
-  for (const extension of ['musicxml', 'mxl', 'mid', 'midi', 'abc']) {
+  for (const extension of ['musicxml', 'mxl', 'mscz', 'mscx', 'mid', 'midi', 'abc']) {
     expect(fileKind(`piece.${extension.toUpperCase()}`)).toBe('music')
     expect(supportedExtensions).toContain(`.${extension}`)
   }

@@ -30,7 +30,7 @@ import {
   familyNeeds,
   warmFamilyFont,
 } from '@/engine/fonts/fallback';
-import { errorMessage } from '@/app/error-message';
+import { errorMessage, isInputMistake } from '@/app/error-message';
 import { uiStore } from '@/app/stores/uiStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { t } from '@/app/i18n.svelte';
@@ -103,7 +103,7 @@ export function withTextFonts(
       lacking.length && editWithout?.(lacking)
         ? t('dialogs.error.fontLettersLeftOut', { characters: lacking.join(' ') })
         : errorMessage(error);
-    ui.showError(t('dialogs.error.title'), message);
+    ui.showError(t('dialogs.error.title'), message, isInputMistake(error));
     return false;
   });
   const tracked = work.finally(() => {

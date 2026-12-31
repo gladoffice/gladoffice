@@ -60,6 +60,14 @@ describe('permissions', () => {
       expect(permissionAllowed('local-fonts', at), at).toBe(true)
   })
 
+  it('only the app can use MIDI and even it cannot use system exclusive messages', () => {
+    const app = 'app://gladoffice/#/music'
+    expect(permissionAllowed('midi', app)).toBe(true)
+    expect(permissionAllowed('midi', 'https://example.com/')).toBe(false)
+    expect(permissionAllowed('midi', 'gladoffice-content://localhost/show.html')).toBe(false)
+    expect(permissionAllowed('midiSysex', app)).toBe(false)
+  })
+
   it('the screen stays on for our own page only', () => {
     expect(permissionAllowed('screen-wake-lock', 'app://gladoffice/#/slides')).toBe(true)
     expect(permissionAllowed('screen-wake-lock', 'https://example.com/')).toBe(false)

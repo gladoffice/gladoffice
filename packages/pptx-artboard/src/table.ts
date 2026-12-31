@@ -13,6 +13,7 @@ import {
   type TableElement,
   type TextElement,
 } from '@gladoffice/artboard/model'
+import { spanOwner } from '@gladoffice/artboard/utils/table'
 import type { Paragraph } from '@gladoffice/pptx-engine'
 import { commonEnds, escapeXmlAttr, generateParagraphXml } from '@gladoffice/pptx-engine'
 import { emu, hexColor } from './units'
@@ -66,8 +67,9 @@ export function tableXml(
           const box = boxes.get(`${row}:${col}`)
           // a covered cell: horizontal and/or vertical continuation of the merge above/left
           if (!box) {
-            const above = row > 0 && covers(t, row - 1, col, row, col)
-            const left = col > 0 && covers(t, row, col - 1, row, col)
+            const start = spanOwner(t, row, col)
+            const above = start.row < row
+            const left = start.col < col
             const attrs = `${left ? ' hMerge="1"' : ''}${above ? ' vMerge="1"' : ''}`
             return `<a:tc${attrs}><a:txBody><a:bodyPr/><a:lstStyle/><a:p/></a:txBody><a:tcPr/></a:tc>`
           }
@@ -213,17 +215,6 @@ function tableTextXml(
   prepareLinks?.(current)
   const body = current.map(generateParagraphXml).join('') || '<a:p/>'
   return `<a:txBody><a:bodyPr/><a:lstStyle/>${body}</a:txBody>`
-}
-
-/** does the cell at (r, c) span over (row, col)? */
-function covers(t: TableElement, r: number, c: number, row: number, col: number): boolean {
-  for (let rr = r; rr >= 0; rr--)
-    for (let cc = c; cc >= 0; cc--) {
-      const cell = t.rows[rr]?.cells[cc]
-      if (cell && !cell.merged)
-        return rr + (cell.rowSpan ?? 1) > row && cc + (cell.colSpan ?? 1) > col
-    }
-  return false
 }
 
 /** One imported cell: its text box (box-local, insets applied), fill, lines and spans. */

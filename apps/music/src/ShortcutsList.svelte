@@ -5,7 +5,7 @@
   import ShortcutsDialog from '@gladoffice/ui/svelte/ShortcutsDialog.svelte'
   import { isLang, platformShortcuts } from '@gladoffice/i18n'
   import { COMMAND_SEARCH_KEYS } from '@gladoffice/ui/command-search/button'
-  import { REGION_KEYS } from '@gladoffice/ui/region-keys'
+  import { REGION_KEYS, STATUS_BAR_KEYS } from '@gladoffice/ui/region-keys'
   import { lateText } from './late/strings.svelte'
   import { shortcutRows } from './shortcut-rows'
 
@@ -38,6 +38,11 @@
         id: 'regions',
         label: lateText(lang, 'regions'),
         keys: REGION_KEYS.map((keys) => platformShortcuts(keys, code)),
+      },
+      {
+        id: 'statusBar',
+        label: lateText(lang, 'statusBar'),
+        keys: STATUS_BAR_KEYS.map((keys) => platformShortcuts(keys, code)),
       },
     ]
     const half = Math.ceil(rows.length / 2)

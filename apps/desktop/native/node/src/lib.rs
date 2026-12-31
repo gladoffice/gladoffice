@@ -354,6 +354,12 @@ pub async fn write_file(path: String, bytes: Uint8Array) -> Result<()> {
     off_thread(move || package_folders::write_file(&app.grants, path, &bytes)).await
 }
 
+#[napi(js_name = "rename_file")]
+pub async fn rename_file(path: String, name: String) -> Result<String> {
+    let app = app()?;
+    off_thread(move || package_folders::rename_file(&app.grants, path, name)).await
+}
+
 #[napi(js_name = "file_size")]
 pub async fn file_size(path: String) -> Result<Option<i64>> {
     let app = app()?;

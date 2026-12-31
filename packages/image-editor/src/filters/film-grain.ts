@@ -4,22 +4,13 @@
 // noise is a hash of the pixel's place and a fixed seed, so a preview, OK and a repeat agree.
 import { blurValues, within } from './blur'
 import { defineFilter, type FilterValues } from './def'
+import { hash } from './light'
 import type { Pixels } from '../pixels'
 
 /** the grain's spread (σ, in levels) on a midtone at Amount 100 % */
 const STRENGTH = 24
-const SEED = 0x5f3759df
 /** the spread of a uniform value in [−1, 1) */
 const UNIFORM_SIGMA = 1 / Math.sqrt(3)
-
-/** a hash of (x, y, layer) as a number in [−1, 1) (lowbias32) */
-function hash(x: number, y: number, layer: number): number {
-  let k = Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1) ^ Math.imul(layer + 1, 0x9e3779b9)
-  k ^= SEED
-  k = Math.imul(k ^ (k >>> 16), 0x7feb352d)
-  k = Math.imul(k ^ (k >>> 15), 0x846ca68b)
-  return ((k ^ (k >>> 16)) >>> 0) / 2147483648 - 1
-}
 
 /** how much blurring with σ `sigma` narrows white noise's spread: √Σk² of blurValues' kernel */
 function narrowing(sigma: number): number {

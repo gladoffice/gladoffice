@@ -51,6 +51,7 @@ const OPTIONS: Record<string, readonly string[]> = {
   resolution: MOTION_FORMATS,
   'seconds-per-page': MOTION_FORMATS,
   transparent: ['png', 'webp'],
+  marks: ['pdf'],
   // the formats whose dialog offers Current page or All pages
   pages: ['pdf', 'png', 'jpg', 'svg', 'docx', ...MOTION_FORMATS],
 }
@@ -121,7 +122,7 @@ async function pdf({ input, from, args, ctx }: ExportCall): Promise<Produced> {
     input,
     ctx,
     'gladofficeExportPdf',
-    { scale: scale(args) },
+    { scale: scale(args), marks: flagBool(args, 'marks') },
     { onProgress: (done, total) => ctx.log(`page ${done}/${total}`), ...pages(args) },
   )
   for (const font of fonts.missing) font.fallback = metricCompatible(font.family) ?? font.fallback
@@ -271,12 +272,20 @@ interface PptxLosses {
   workbooks: number
   scaled?: boolean
   leftOut?: string[]
+  settings?: string[]
 }
 
 /** The PowerPoint export's notice as warnings, each loss named (pptx-mapping.md, Lossy on export). */
 export function pptxLossWarnings(losses: PptxLosses) {
-  const { lost, effects, smartArtAsShapes, workbooks, scaled, leftOut } = losses
+  const { lost, effects, smartArtAsShapes, workbooks, scaled, leftOut, settings } = losses
   const warnings = []
+  if (settings?.includes('Timeline'))
+    warnings.push({
+      code: 'slide_timeline_as_clicks',
+      message:
+        "PowerPoint has no slide timeline: each pause point is a click, and the notes of the segments joined their slide's notes",
+      suggestion: 'export to HTML (--to html) or a video (--to mp4)',
+    })
   if (scaled)
     warnings.push({
       code: 'pages_scaled',
@@ -622,6 +631,7 @@ function warnFonts(ctx: CommandContext, fonts: FontReport): void {
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
 export const DESIGN_EXPORTS_WARNING_CODES = [
   'animations_changed',
+  'slide_timeline_as_clicks',
   'chart_workbooks_replaced',
   'elements_skipped',
   'fonts_in_picture',

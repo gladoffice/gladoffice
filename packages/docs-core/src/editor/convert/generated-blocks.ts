@@ -3,6 +3,8 @@
 import {
   RUN_GROUP_FIELD_RE,
   firstElement,
+  ownUnits,
+  withKeptUnits,
   mergePPrFormat,
   mergeRPrModel,
   parseLazyMediaUrl,
@@ -38,6 +40,14 @@ import { unitsFormat } from '../para-units'
 const itemOutline = (level: unknown): { outlineOnly?: true; level?: number } =>
   typeof level === 'number' ? { outlineOnly: true, level: level || 10 } : {}
 
+/** the tracked change of a format with the characters and lines the old one had */
+function withOldUnits(change: string, { format, rawPPr }: Block): string {
+  const { old = {}, ...rest } = JSON.parse(change) as { old?: Record<string, unknown> }
+  const was = (old.format ?? old) as Record<string, unknown>
+  const units = withKeptUnits({ ...was, ...unitsFormat(was) }, ownUnits(format, rawPPr))
+  return JSON.stringify({ ...rest, old: old.format ? { ...old, format: units } : units })
+}
+
 /**
  * High-fidelity pPr passthrough for in-place paragraph edits: text-only edits
  * reuse the original <w:pPr> bytes verbatim; format edits merge the six
@@ -60,12 +70,12 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
     // indents: an indent edit must also write their cancel attributes
     // (w:firstLineChars="0"…), which only mergePPrFormat knows how to do —
     // the generator's plain rebuild would let the style indent win on reload
-    const { charIndents, linesInForce, spaceBefore, spaceAfter } = original.format ?? {}
-    const chars = charIndents && !indentSame(original.format, generated.format)
+    const chars = original.format?.charIndents && !indentSame(original.format, generated.format)
     // the same for the style's line spacing (w:beforeLines…) against an edit in points
     const lines =
-      linesInForce &&
-      (spaceBefore !== generated.format?.spaceBefore || spaceAfter !== generated.format?.spaceAfter)
+      original.format?.linesInForce &&
+      (original.format.spaceBefore !== generated.format?.spaceBefore ||
+        original.format.spaceAfter !== generated.format?.spaceAfter)
     if ((!chars && !lines) || !structureSame || generated.type !== 'paragraph') return
     let built = mergePPrFormat('', generated.format, original.format)
     if (generated.pPrChange) built = setPPrChange(built, generated.pPrChange)
@@ -76,6 +86,7 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
   if (!structureSame) {
     const sectPr = firstElement(original.rawPPr, 'w:sectPr')
     if (sectPr) generated.sectPr = sectPr
+    generated.format = withKeptUnits(generated.format, ownUnits(original.format, original.rawPPr))
     return
   }
   let rawPPr = formatSame
@@ -93,7 +104,7 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
     // the file's own record keeps its bytes
     generated.pPrChange !== JSON.stringify(original.pPrChangeInfo)
   ) {
-    rawPPr = setPPrChange(rawPPr, generated.pPrChange)
+    rawPPr = setPPrChange(rawPPr, withOldUnits(generated.pPrChange, original))
   }
   generated.rawPPr = withMarks(rawPPr, generated)
 }
@@ -241,7 +252,7 @@ export function nodeFormat(node: PmNode): ParaFormat | undefined {
   if (node.attrs?.frame) {
     try {
       const parsed = JSON.parse(String(node.attrs.frame))
-      if (parsed && typeof parsed === 'object' && parsed.wTwips > 0) format.frame = parsed
+      if (parsed && typeof parsed === 'object') format.frame = parsed
     } catch {
       /* ignore malformed */
     }
@@ -327,6 +338,9 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
   return {
     type: 'paragraph',
     styleId: (node.attrs?.styleId as string) ?? undefined,
+    ...(node.attrs?.styleId && node.attrs.styleId === node.attrs.unnumberedStyle
+      ? { numberingOff: true }
+      : {}),
     format,
     bookmarks,
     hiddenBookmarks,
@@ -368,7 +382,20 @@ const wrappersOf = (node: PmNode): Run =>
 
 export function inlineToRuns(content: PmNode[]): Run[] {
   const runs: Run[] = []
+  let active: string[] = []
+  const change = (names: string[]) => {
+    for (const name of active)
+      if (!names.includes(name))
+        runs.push({ text: '', xeTerm: '', rangeMark: { name, bookmark: true, end: true } })
+    for (const name of names)
+      if (!active.includes(name))
+        runs.push({ text: '', xeTerm: '', rangeMark: { name, bookmark: true } })
+    active = names
+  }
   for (const node of content) {
+    const names = node.marks?.find((m) => m.type === 'bookmark')?.attrs?.names as
+      string[] | undefined
+    if (active.length || names) change(names ?? [])
     if (node.type === 'hardBreak') {
       // a soft line end is one space with the space before it
       if (node.attrs?.softBreak && runs.at(-1)?.text.endsWith(' ')) continue
@@ -489,6 +516,7 @@ export function inlineToRuns(content: PmNode[]): Run[] {
     if (node.type !== 'text' || !node.text) continue
     runs.push(...symRuns(runFromMarks(node.text, node.marks ?? []), node.marks))
   }
+  if (active.length) change([])
   return mergeRuns(runs)
 }
 

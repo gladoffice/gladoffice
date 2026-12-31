@@ -29,6 +29,7 @@ export default {
   aiFillHintInApp: 'Verwijder met een AI-model een object of oneffenheid.',
   searchCommands: 'Opdrachten zoeken',
   regions: 'Wisselen tussen de bovenbalk en de editor',
+  statusBar: 'Statusbalk',
   fontOnDevice: 'Op dit apparaat',
   fontGladOffice: 'GladOffice-lettertypen',
   fontInDocument: 'In dit document',
@@ -57,6 +58,9 @@ export default {
   alignTop: 'Bovenranden uitlijnen',
   alignVCenter: 'Verticale middelpunten uitlijnen',
   alignBottom: 'Onderranden uitlijnen',
+  distributeH: 'Distribute horizontally',
+  distributeV: 'Distribute vertically',
+  autoSelectGroup: 'Auto-select group',
   applyingFilter: 'Filter toepassen… {percent}',
   upscaleEnhance: 'Slim vergroten en verbeteren',
   upscale: 'Slim vergroten',
@@ -291,7 +295,6 @@ export default {
     'Deze tekst is de Photoshop-instellingen kwijtgeraakt die deze editor niet heeft, zoals letterafstand, regelafstand en uitlijning. Met Ongedaan maken krijg je ze terug.',
   lossHdr:
     'Bij het opslaan wordt de HDR-gainmap weggelaten, waardoor de foto op een HDR-scherm minder helder lijkt.',
-  restoredFlat: 'Hersteld uit een herstelkopie. Deze aanpassingslagen zijn nu pixels: {layers}',
   lossColors:
     'Kleuren buiten sRGB zijn geconverteerd naar sRGB; bij het opslaan worden de geconverteerde kleuren weggeschreven.',
 } satisfies Record<keyof typeof en, string>

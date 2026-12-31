@@ -30,6 +30,7 @@ export default {
   aiFillHintInApp: 'Pomocí modelu AI odstraňte z obrázku nežádoucí objekt nebo vadu.',
   searchCommands: 'Hledat příkazy',
   regions: 'Přepnout mezi horní lištou a editorem',
+  statusBar: 'Stavový řádek',
   fontOnDevice: 'V tomto zařízení',
   fontGladOffice: 'Písma GladOffice',
   fontInDocument: 'V tomto dokumentu',
@@ -58,6 +59,9 @@ export default {
   alignTop: 'Zarovnat horní okraje',
   alignVCenter: 'Zarovnat svislé středy',
   alignBottom: 'Zarovnat dolní okraje',
+  distributeH: 'Distribute horizontally',
+  distributeV: 'Distribute vertically',
+  autoSelectGroup: 'Auto-select group',
   applyingFilter: 'Aplikace filtru… {percent}',
   upscaleEnhance: 'Chytré zvětšení a vylepšení',
   upscale: 'Chytré zvětšení',
@@ -288,6 +292,5 @@ export default {
   lossTextSettings:
     'Tento text přišel o nastavení z Photoshopu, která tento editor nemá, například prostrkání písmen, řádkování a zarovnání. Příkaz Zpět je vrátí.',
   lossHdr: 'Uložení vynechá mapu zisku HDR, takže fotografie na obrazovce HDR vypadá méně jasně.',
-  restoredFlat: 'Obnoveno z kopie pro obnovení. Tyto korekční vrstvy jsou nyní pixely: {layers}',
   lossColors: 'Barvy mimo sRGB byly převedeny do sRGB; při uložení se zapíšou převedené barvy.',
 } satisfies Record<keyof typeof en, string>

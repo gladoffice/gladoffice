@@ -852,6 +852,7 @@ without it every element shows its final state.
 | Pin (`timeline.pins`)              | the section in `.al-pin` (its scroll length `d px + dv vh` as content after it, `::after`), `position: sticky; top: 0`                | no pin: the section scrolls                           |
 | Pinned scrubs (`s.pin`)            | progress = how far the wrapper has scrolled past its section's top margin over its scroll length; the step's slice of it, as designed | final state                                           |
 | Section scrubs, scroll values      | the design window moved with the step's section (`data-al-y`: its designed top)                                                       | final state                                           |
+| Scroll fade, a stack's shrinking   | as section scrubs                                                                                                                     | start state: their end is not the design              |
 | Scroll theme (page colour)         | as page scrubs; the colour is taken when its window ends                                                                              | the same                                              |
 | Sticking (`s.stick`, sticky stack) | `position: sticky` at the designed offset (`.al-stick`, `--stick`)                                                                    | scrolls                                               |
 | Parallax (`timeline.scroll`)       | the band's own `ViewTimeline` where supported (fine pointer), else its live box each frame; touch: half the move                      | tablet: as desktop; phone: off                        |
@@ -885,7 +886,7 @@ page names the section it is measured against` (`animation/web4.test.ts`).
 - Reveal reads each element's live box (responsive-web.md › Motion).
 - A `scroll-scrub` with `over: page` uses the live CSS page's scroll range, like a
   page scroll value, without script layout or pin spacers. Acceptance: `page scrubs use the live CSS page
-range` (`animation/flow-scroll.test.ts`) and `a page scrub compiles a whole-page
+range`, `below desktop %s rests at its start, as designed` (`animation/flow-scroll.test.ts`) and `a page scrub compiles a whole-page
 window` (`animation/web4.test.ts`). Whole-page instrument scrubs and values continue
   to follow user scrolling at every width and in reduced motion; automatic entrances,
   loops and parallax remain off there. Without script their stored final reference

@@ -79,9 +79,16 @@ function tooltipOf(tag: string | undefined): string | undefined {
 
 const HLINK_CLICK_RE = /<a:hlinkClick\b([^>]*?)(?:\/>|>([\s\S]*?)<\/a:hlinkClick>)/
 
-/** Strip the hlinkClick inside the element XML's first cNvPr (keeping other children). */
-function stripHlink(xml: string): string {
-  return xml.replace(HLINK_CLICK_RE, '')
+/** The object's own cNvPr: where its open tag ends and, unless self-closing, its children. */
+export function ownCNvPr(
+  xml: string,
+): { open: RegExpExecArray; inner: string; innerEnd: number } | null {
+  const open = /<p:cNvPr\b((?:"[^"]*"|'[^']*'|[^"'>])*?)(\/?)>/.exec(xml)
+  if (!open) return null
+  const innerStart = open.index + open[0].length
+  if (open[2] === '/') return { open, inner: '', innerEnd: innerStart }
+  const end = xml.indexOf('</p:cNvPr>', innerStart)
+  return end < 0 ? null : { open, inner: xml.slice(innerStart, end), innerEnd: end }
 }
 
 /** What Action Settings put on the click besides its target: the sound and the highlight. */
@@ -111,14 +118,17 @@ export function setElementLink(
 
   const previousXml = patchSlideXml(slide)
   const existingXml = patchedElementXml(el)
-  let xml = stripHlink(existingXml)
-  const extras = clickExtras(existingXml)
+  // only the element's own click: its words and a group's members have links of their own
+  const own = ownCNvPr(existingXml)
+  if (!own) return null
+  let inner = own.inner.replace(HLINK_CLICK_RE, '')
+  const extras = clickExtras(own.inner)
   const close = extras.children ? `>${extras.children}</a:hlinkClick>` : '/>'
 
   if (target || extras.attrs || extras.children) {
     let hlink: string
     // The UI edits the target only; keep PowerPoint's ScreenTip unless the caller sets one
-    const tooltip = target?.tooltip ?? tooltipOf(/<a:hlinkClick\b[^>]*>/.exec(existingXml)?.[0])
+    const tooltip = target?.tooltip ?? tooltipOf(/<a:hlinkClick\b[^>]*>/.exec(own.inner)?.[0])
     const tip = (tooltip ? ` tooltip="${escapeXmlAttr(tooltip)}"` : '') + extras.attrs
     if (!target) {
       hlink = `<a:hlinkClick xmlns:r="${R_NS}" r:id="" action="${NO_ACTION}"${extras.attrs}${close}`
@@ -135,20 +145,15 @@ export function setElementLink(
       const rid = appendRel(opened, slide, SLIDE_REL_TYPE, fileName, false)
       hlink = `<a:hlinkClick xmlns:r="${R_NS}" r:id="${rid}" action="${SLDJUMP_ACTION}"${tip}${close}`
     }
-    // Insert into the first cNvPr (hlinkClick is cNvPr's first valid child)
-    const cNvPr = /<p:cNvPr\b((?:"[^"]*"|'[^']*'|[^"'>])*?)(\/?)>/.exec(xml)
-    if (!cNvPr) return null
-    if (cNvPr[2] === '/') {
-      // Self-closing → expand into a tag pair
-      xml =
-        xml.slice(0, cNvPr.index) +
-        `<p:cNvPr${cNvPr[1]}>${hlink}</p:cNvPr>` +
-        xml.slice(cNvPr.index + cNvPr[0].length)
-    } else {
-      const at = cNvPr.index + cNvPr[0].length
-      xml = xml.slice(0, at) + hlink + xml.slice(at)
-    }
+    // hlinkClick is cNvPr's first valid child
+    inner = hlink + inner
   }
+  const closed = own.open[2] === '/'
+  const rest = existingXml.slice(closed ? own.innerEnd : own.innerEnd + '</p:cNvPr>'.length)
+  const xml =
+    existingXml.slice(0, own.open.index) +
+    (closed && !inner ? own.open[0] : `<p:cNvPr${own.open[1]}>${inner}</p:cNvPr>`) +
+    (hasFallback(existingXml) ? rest.replace(HLINK_CLICK_RE, '') : rest)
 
   el.anchor = { ...el.anchor, originalXml: xml }
   // Post-surgery fragment is the sole truth: clear text dirty so patches don't overwrite; structural rebuild persists it
@@ -277,9 +282,14 @@ export function getRunLinks(
   return out
 }
 
+/** PowerPoint's zooms keep their link on the fallback picture only. */
+const hasFallback = (xml: string) => /^\s*<mc:AlternateContent\b/.test(xml)
+
 /** Resolve the hlinkClick rId in an element fragment against the slide rels; null if none/unresolvable. */
 function resolveLinkInXml(opened: OpenedPptx, slide: Slide, xml: string): LinkTarget | null {
-  const tag = /<a:hlinkClick\b[^>]*>/.exec(xml)?.[0]
+  const own = (part: string) => /<a:hlinkClick\b[^>]*>/.exec(ownCNvPr(part)?.inner ?? '')?.[0]
+  const tag =
+    own(xml) ?? (hasFallback(xml) ? own(xml.slice(xml.lastIndexOf('<mc:Fallback'))) : null)
   return tag ? resolveHlinkTag(opened, slide, tag) : null
 }
 
@@ -332,12 +342,9 @@ export function getSlideLinks(
   const out: Array<{ elementId: string; target: LinkTarget }> = []
   const walk = (elements: Slide['elements']) => {
     for (const el of elements) {
-      let xml = el.anchor.originalXml
-      // Restrict the group's own match to its nvGrpSpPr header so a child link
-      // doesn't make the whole group clickable
-      if (el.type === 'group')
-        xml = /<p:nvGrpSpPr\b[^>]*>[\s\S]*?<\/p:nvGrpSpPr>/.exec(xml)?.[0] ?? ''
-      const target = resolveLinkInXml(opened, slide, xml)
+      // Only the element's own properties: a link on a word or on a group's child
+      // doesn't make the whole element clickable
+      const target = resolveLinkInXml(opened, slide, el.anchor.originalXml)
       if (target) out.push({ elementId: el.id, target })
       if (el.type === 'group') walk(el.children)
     }

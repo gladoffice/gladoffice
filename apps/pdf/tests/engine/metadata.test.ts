@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { PDFDocument, PDFHexString, PDFName, PDFString } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { rotatePages } from '@/engine/pdfium/pages';
 import { PdfDocument } from '@/engine/pdfium/document';
@@ -9,6 +10,32 @@ import { makeFixture } from './helpers/fixtures';
 import { buildClassicPdf, buildXrefStreamPdf } from './text/pdfFixtures';
 
 describe('metadata', () => {
+  it('Remove metadata leaves only Producer', async () => {
+    const source = buildClassicPdf(
+      [
+        { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+        { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
+        { num: 3, body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] >>' },
+        {
+          num: 4,
+          body: '<< /Author (Jane) /Producer (Press) /Trapped /True /Stra#DFe (Road) /__proto__ (Other) >>',
+        },
+      ],
+      1,
+    );
+    const doc = await PdfDocument.open(
+      Buffer.from(
+        Buffer.from(source).toString('latin1').replace('/Root', '/Info 4 0 R /Root'),
+        'latin1',
+      ),
+    );
+    clearMetadata(doc);
+    const saved = Buffer.from(doc.save()).toString('latin1');
+    doc.dispose();
+    expect(saved).toContain('Press');
+    expect(saved).not.toMatch(/Trapped|Jane|Road|Other|__proto__/);
+  });
+
   it('rotation keeps the Info after cross-reference repair', async () => {
     const source = buildClassicPdf(
       [
@@ -99,6 +126,23 @@ describe('metadata', () => {
     const { title, language } = readPdfInfo(doc);
     expect([title?.length, language]).toEqual([4096, undefined]);
     doc.dispose();
+  });
+
+  it("a PDF's language is read and written as other programs write and read it", async () => {
+    const key = PDFName.of('Lang');
+    for (const value of [PDFString.of('de-CH'), PDFHexString.fromText('de-CH')]) {
+      const made = await PDFDocument.create();
+      made.addPage();
+      made.catalog.set(key, value);
+      const doc = await PdfDocument.open(await made.save());
+      expect(readPdfInfo(doc).language).toEqual(['de-CH']);
+      writePdfInfo(doc, { language: ['fr-CA'] });
+      const saved = await PDFDocument.load(doc.save());
+      expect(saved.catalog.lookup(key, PDFString, PDFHexString).decodeText()).toBe('fr-CA');
+      writePdfInfo(doc, { language: [] });
+      expect(readPdfInfo(doc).language).toBeUndefined();
+      doc.dispose();
+    }
   });
 
   it('parses PDF dates', () => {

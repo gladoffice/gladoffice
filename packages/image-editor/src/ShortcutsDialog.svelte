@@ -1,8 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import './late/words'
   import { platformShortcuts } from '@gladoffice/i18n'
   import { COMMAND_SEARCH_KEYS } from '@gladoffice/ui/command-search/button'
-  import { REGION_KEYS } from '@gladoffice/ui/region-keys'
+  import { REGION_KEYS, STATUS_BAR_KEYS } from '@gladoffice/ui/region-keys'
   import ShortcutsDialog from '@gladoffice/ui/svelte/ShortcutsDialog.svelte'
   import type { Lang } from '@gladoffice/i18n'
   import type { Key } from './i18n'
@@ -62,6 +63,11 @@
                   id: 'regions',
                   label: lateText(code, 'regions'),
                   keys: REGION_KEYS.map((keys) => platformShortcuts(keys, lang, mac)),
+                },
+                {
+                  id: 'statusBar',
+                  label: lateText(code, 'statusBar'),
+                  keys: STATUS_BAR_KEYS.map((keys) => platformShortcuts(keys, lang, mac)),
                 },
               ]
             : []),

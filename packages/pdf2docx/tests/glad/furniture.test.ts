@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
+import JSZip from 'jszip'
+import { PDFDict, PDFDocument, PDFName, PDFOperator, PDFOperatorNames, type PDFRef } from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
+import { convertPdfToDocx } from '../../src'
 import { detectFurniture, type FurniturePage } from '../../src/analyze/furniture'
 import type { PdfChar } from '../../src/ir'
 import { mkText } from '../helpers/chars'
+import { loadPdfium } from '../helpers/wasm'
 
 const HEIGHT = 792
 
@@ -55,5 +59,102 @@ describe('detectFurniture: what leaves the page', () => {
     expect(dropped('Page 7 of 20', 'Page 8 of 20', 'Page 9 of 20')).toBe(3)
     expect(dropped('2024', '2024')).toBe(0)
     expect(dropped('250', '1200', '40')).toBe(0)
+  })
+
+  it('page numbers from another number, or i, ii, iii, become a PAGE field that counts as they do', async () => {
+    const convert = async (numbers: string[], sizes: [number, number][] = []) => {
+      const doc = await PDFDocument.create()
+      for (const [at, number] of numbers.entries()) {
+        const page = doc.addPage(sizes[at] ?? [612, 792])
+        page.drawText(`Body ${'q'.repeat(at + 1)}`, { x: 72, y: 400, size: 11 })
+        if (number) page.drawText(number, { x: 300, y: 40, size: 11 })
+      }
+      const { docx } = await convertPdfToDocx(await doc.save(), { pdfium: await loadPdfium() })
+      const zip = await JSZip.loadAsync(docx)
+      const xml = await zip.file('word/document.xml')!.async('string')
+      const footers = await Promise.all(zip.file(/footer\d*\.xml$/).map((f) => f.async('string')))
+      return { numbering: xml.match(/<w:pgNumType[^>]*>/g) ?? [], footer: footers.join('') }
+    }
+    const rows = await convert(['101', '102', '103'])
+    expect(rows.numbering).toEqual(['<w:pgNumType w:start="101"/>'])
+    expect(rows.footer).toMatch(/PAGE/)
+    const words = await convert(['Page 7 of 20', 'Page 8 of 20', 'Page 9 of 20'])
+    expect(words.numbering).toEqual(['<w:pgNumType w:start="7"/>'])
+    expect(words.footer).toContain('of 20')
+    expect((await convert(['', '1', '2', '3', '4', '5'])).numbering).toEqual([
+      '<w:pgNumType w:start="0"/>',
+    ])
+    // a later section goes on in the same format
+    const landscape: [number, number] = [792, 612]
+    expect((await convert(['i', 'ii', 'iii'], [[612, 792], landscape])).numbering).toEqual([
+      '<w:pgNumType w:fmt="lowerRoman" w:start="1"/>',
+      '<w:pgNumType w:fmt="lowerRoman"/>',
+      '<w:pgNumType w:fmt="lowerRoman"/>',
+    ])
+    expect((await convert(['xxxv', 'xxxvi', 'xxxvii', 'xxxviii'])).numbering).toEqual([
+      '<w:pgNumType w:fmt="lowerRoman" w:start="35"/>',
+    ])
+    expect((await convert(['1', '2', '3'])).numbering).toEqual([])
+    expect((await convert(['i', 'ii', '1', '2', '3'])).numbering).toEqual([])
+  })
+
+  it('a numbering of its own never runs on over pages numbered in another way, nor onto a cover', () => {
+    const low = (text: string) => mkText(text, 280, { y: 60 }).chars
+    const numbered = (pages: PdfChar[][]) =>
+      detectFurniture(pages.map((chars, i) => ({ index: i, heightPt: HEIGHT, chars }))).hf
+    const page = (i: number, foot: PdfChar[]) => [...foot, ...body(`Body ${'q'.repeat(i)}`)]
+    const five = ['5', '6', '7', '8'].map((n, i) => page(i, footer(n)))
+    expect(numbered([...five, page(4, low('1'))])).toEqual([])
+    // a cover that is a picture alone has no text to number
+    const cover = numbered([[], ...['1', '2', '3', '4'].map((n, i) => page(i, footer(n)))])
+    expect(cover).toMatchObject([{ numbering: { start: 0 }, coversFirstPage: false }])
+  })
+
+  it('a tagged number that counts with the pages stays in the text', async () => {
+    const convert = async (inTree: boolean, numbers = [2022, 2023, 2024]) => {
+      const doc = await PDFDocument.create()
+      const ctx = doc.context
+      const root = ctx.register(ctx.obj({ Type: 'StructTreeRoot' }))
+      doc.catalog.set(PDFName.of('StructTreeRoot'), root)
+      doc.catalog.set(PDFName.of('MarkInfo'), ctx.obj({ Marked: true }))
+      const kids: PDFRef[] = []
+      const parents: (number | PDFRef[])[] = []
+      for (const [at, number] of numbers.entries()) {
+        const page = doc.addPage([612, 792])
+        page.node.set(PDFName.of('StructParents'), ctx.obj(at))
+        const refs = [0, 1].map((id) =>
+          ctx.register(ctx.obj({ Type: 'StructElem', S: 'P', K: id, P: root, Pg: page.ref })),
+        )
+        kids.push(...refs)
+        parents.push(at, refs)
+        const draw = (id: number, text: string, y: number, artifact: boolean) => {
+          page.pushOperators(
+            PDFOperator.of(
+              artifact
+                ? PDFOperatorNames.BeginMarkedContent
+                : PDFOperatorNames.BeginMarkedContentSequence,
+              artifact ? ['/Artifact'] : ['/P', `<</MCID ${id}>>`],
+            ),
+          )
+          page.drawText(text, { x: 72, y, size: 11 })
+          page.pushOperators(PDFOperator.of(PDFOperatorNames.EndMarkedContent))
+        }
+        draw(0, `Results ${'q'.repeat(at + 1)}`, 400, false)
+        draw(1, String(number), 740, !inTree)
+      }
+      ctx.lookup(root, PDFDict).set(PDFName.of('K'), ctx.obj(kids))
+      ctx.lookup(root, PDFDict).set(PDFName.of('ParentTree'), ctx.obj({ Nums: parents }))
+      const { docx } = await convertPdfToDocx(await doc.save(), { pdfium: await loadPdfium() })
+      const xml = await (await JSZip.loadAsync(docx)).file('word/document.xml')!.async('string')
+      return xml.replace(/<w:pgNumType[^>]*>/g, '')
+    }
+    const tagged = await convert(true)
+    const artifact = await convert(false)
+    for (const year of ['2022', '2023', '2024']) {
+      expect(tagged).toContain(year)
+      expect(artifact).not.toContain(year)
+    }
+    // one of them is not its page's number: a header that counts the pages cannot stand for it
+    expect(await convert(true, [1, 57, 3, 4])).toContain('57')
   })
 })

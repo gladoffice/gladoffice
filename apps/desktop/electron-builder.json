@@ -325,6 +325,28 @@
       "desktopActions": { "quickbar": { "Exec": "gladoffice --quickbar" } }
     }
   },
+  "rpm": {
+    "packageName": "gladoffice",
+    "executableArgs": ["%F"],
+    "artifactName": "GladOffice-linux-x86_64.rpm",
+    "depends": [
+      "libgtk-3.so.0()(64bit)",
+      "libnss3.so()(64bit)",
+      "libgbm.so.1()(64bit)",
+      "libasound.so.2()(64bit)",
+      "libcups.so.2()(64bit)",
+      "libdbus-1.so.3()(64bit)",
+      "libstdc++.so.6()(64bit)",
+      "libnotify.so.4()(64bit)",
+      "libsecret-1.so.0()(64bit)",
+      "xdg-utils"
+    ],
+    "compression": "xz",
+    "desktop": {
+      "entry": { "Actions": "quickbar;" },
+      "desktopActions": { "quickbar": { "Exec": "gladoffice --quickbar" } }
+    }
+  },
   "toolsets": { "appimage": "1.0.3" },
   "appImage": {
     "artifactName": "GladOffice-linux-x86_64.AppImage",

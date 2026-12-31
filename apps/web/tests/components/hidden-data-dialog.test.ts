@@ -150,7 +150,8 @@ it('Remove takes the chosen categories out of a fresh capture and reopens the ta
   expect(ui.inspectDocument).toBeUndefined()
   await vi.waitFor(() => expect(f.reopen).toHaveBeenCalled())
   expect(f.capture).toHaveBeenCalledTimes(2)
-  expect(f.remove).toHaveBeenCalledWith(f.captured.bytes, 'docx', ['properties', 'comments'])
+  const chosen = ['properties', 'comments']
+  expect(f.remove).toHaveBeenCalledWith(f.captured.bytes, 'docx', chosen, undefined, undefined, [])
   expect(f.reopen).toHaveBeenCalledWith(
     f.tabs[0],
     expect.objectContaining({ id: 'report', bytes: new Uint8Array([2]) }),
@@ -158,6 +159,21 @@ it('Remove takes the chosen categories out of a fresh capture and reopens the ta
   )
   await vi.waitFor(() => expect(f.notify).toHaveBeenCalled())
   expect(f.notify.mock.calls[0]![0]()).toBe('hiddenDataRemoved')
+})
+
+it('Remove names the PivotTables that may still hold what it removed', async () => {
+  const dialog = await open([{ category: 'hidden-rows-columns', count: 1, items: [] }])
+  f.remove.mockImplementationOnce(async (...args: unknown[]) => {
+    ;(args[5] as string[]).push('Sales', 'Costs')
+    return new Uint8Array([2])
+  })
+  if (!boxes(dialog)[0]!.checked) boxes(dialog)[0]!.click()
+  flushSync()
+  button(dialog, 'remove')!.click()
+  await vi.waitFor(() => expect(f.notify).toHaveBeenCalledTimes(2))
+  const [text, ...how] = f.notify.mock.calls[1]!
+  expect(text()).toBe('hiddenDataPivots(Sales and Costs)')
+  expect(how).toEqual([false, undefined, { stay: true }])
 })
 
 it('an edit made while Remove runs keeps the tab and removes nothing', async () => {
@@ -304,7 +320,7 @@ it("a workbook under Excel's own password is inspected, and Remove writes it und
   expect(f.inspect).toHaveBeenCalledWith(plain, 'docx')
   button(dialog, 'remove')!.click()
   await vi.waitFor(() => expect(f.reopen).toHaveBeenCalled(), CRYPTO)
-  expect(f.remove).toHaveBeenCalledWith(plain, 'docx', ['properties'])
+  expect(f.remove).toHaveBeenCalledWith(plain, 'docx', ['properties'], undefined, undefined, [])
   const written = (f.reopen.mock.calls[0]![1] as { bytes: Uint8Array }).bytes
   expect((await decryptDocx(written, 'VelvetSweatshop')).plain).toEqual(new Uint8Array([2]))
 }, 60_000)

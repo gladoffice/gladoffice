@@ -343,6 +343,8 @@ export default {
   'export.copyFailed': 'कॉपी नहीं की जा सकी।',
   'export.saved': '{name} के रूप में सहेजा गया।',
   'export.saveFailed': 'फ़ाइल सहेजी नहीं जा सकी।',
+  'export.tooManyFrames':
+    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
   'export.untitledSvg': 'शीर्षकहीन SVG',
   'export.animationNeeded': 'वीडियो या GIF निर्यात करने के लिए ऐनिमेशन जोड़ें।',
   'export.preparing': 'तैयार किया जा रहा है…',
@@ -665,6 +667,10 @@ export default {
   'bones.treeLabel': 'बोन ट्री',
   'bones.empty':
     'अभी कोई बोन नहीं। डिज़ाइन मोड में बोन टूल (B) चुनें और जोड़ से सिरे तक ड्रैग करें।',
+  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRigHint':
+    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
+  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
   'bones.kind': 'बोन',
   'bones.section': 'बोन',
   'bones.name': 'बोन का नाम',

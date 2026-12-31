@@ -1097,6 +1097,8 @@ for (const [name, body, notes] of [
     await docs.locator('.editor-scroll .tiptap').first().press('ControlOrMeta+p')
     // the rows of the last part stand apart from the text, below their header
     await expect(docs.locator('.pv-page .pv-table').first()).toBeAttached()
+    // a tagged PDF reads a repeated header once
+    await expect(docs.locator('.pv-repeated-rows .pv-table').first()).toBeAttached()
     await expect
       .poll(async () => {
         const { missing, cut, doubled } = await docs.locator('body').evaluate(readPrintedText)

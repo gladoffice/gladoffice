@@ -28,6 +28,7 @@ import {
 } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportLosses, exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
+import { resizeDocument } from '@gladoffice/artboard/utils/resize'
 import { ANIMATION_EFFECTS, MEDIA_EFFECTS } from '@gladoffice/artboard/animation/effects'
 
 const fx = (effect: string, extra: Record<string, unknown> = {}) =>
@@ -259,7 +260,7 @@ describe('the humour effects in PowerPoint (docs/spec/motion.md, 9.8)', () => {
       el.animation = fx(effect, { order: i, ...extra })
       doc.pages[0]!.elements.push(el)
     })
-    // a dealt group: each child takes the group's preset
+    // a dealt group takes the preset as one
     const a = createShape({ x: 0, y: 0, width: 100, height: 100 })
     const b = createShape({ x: 120, y: 0, width: 100, height: 100 })
     doc.pages[0]!.elements.push({
@@ -280,8 +281,7 @@ describe('the humour effects in PowerPoint (docs/spec/motion.md, 9.8)', () => {
       ['fade', null],
       ['wipe', 'left'],
       ['wipe', 'top'],
-      // the dealt children fly from the bottom, PowerPoint's own side
-      ['flyIn', null],
+      // the dealt group flies from the bottom, PowerPoint's own side
       ['flyIn', null],
       ['teeter', null],
     ])
@@ -406,8 +406,7 @@ describe('the batch 1 effects in PowerPoint (docs/spec/motion.md, 9.9)', () => {
   it("the new effects map to PowerPoint's nearest preset and are listed", async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Batch 1' })
     const cases: [string, Record<string, unknown>, string, string | undefined][] = [
-      // an iris from the centre is PowerPoint's Circle (anim-presets.test.ts); off it, a zoom
-      ['iris', { params: { x: 20 } }, 'zoom', undefined],
+      ['iris', { params: { x: 20 } }, 'shapeIn', undefined],
       ['diagonal-wipe', { params: { from: 'right' } }, 'wipe', 'right'],
       ['ink-roll', { params: { from: 'top' } }, 'wipe', 'top'],
       // PowerPoint's own side (the bottom) reads back as no side
@@ -784,8 +783,8 @@ describe('effects only PowerPoint has (docs/spec/pptx-mapping.md, Animations)', 
     const nearest = {
       blinds: 'blinds',
       wave: 'wiggle',
-      blindsOut: 'wipe-out',
-      fadedZoom: 'zoom',
+      blink: 'pulse',
+      dissolveOut: 'fade-out',
     }
     const doc = createDocument({ width: 1920, height: 1080 })
     doc.pages[0]!.elements = Object.keys(nearest).map((name) =>
@@ -837,9 +836,94 @@ describe('effects only PowerPoint has (docs/spec/pptx-mapping.md, Animations)', 
   })
 })
 
+it('a motion path keeps its length on the page when the deck is resized', async () => {
+  const doc = createDocument({ width: 960, height: 540 })
+  doc.kind = 'deck'
+  doc.pages[0]!.elements.push({
+    ...createShape({ shapeId: 'rect', x: 100, y: 100, width: 100, height: 100 }),
+    animation: fx('path', { path: 'M 0 0 L 240 0' }),
+  })
+  const { bytes } = await exportPptx(doc)
+  const { doc: opened, source } = await importPptx(bytes)
+  const base: PptxBase = { bytes, source, snapshot: structuredClone(opened) }
+  for (const scaled of [true, false]) {
+    const now = structuredClone(opened)
+    resizeDocument(now, 1920, 1080, scaled)
+    const back = (await importPptx((await savePptxOnto(now, base)).bytes)).doc
+    expect(back.pages[0]!.elements[0]!.animation!.path).toBe('M 0 0 L 240 0')
+  }
+})
+
+describe('steps at absolute times in PowerPoint (docs/spec/video.md, 1)', () => {
+  it('a save writes them as the chain Export writes, on a new page and a changed one', async () => {
+    const page = createPage()
+    page.elements = [1200, 300].map((at, i) => ({
+      ...createShape({ shapeId: 'rect', x: 300 * i, width: 200, height: 100 }),
+      animation: fx('fade', { at }),
+    }))
+    // two effects of one click stay on it
+    const clicked = [600, 900].map((x) => ({
+      ...createShape({ shapeId: 'rect', x, width: 200, height: 100 }),
+      animation: fx('fade', { trigger: 'click', order: 1 }),
+    }))
+    page.elements.push(...clicked)
+    const doc = createDocument({ width: 1920, height: 1080 })
+    doc.pages = [createPage(), createPage()]
+    const starts = async (bytes: Uint8Array, slide: number) =>
+      getSlideAnimations((await openPptx(bytes)).deck.slides[slide]!).map((a) => [
+        a.trigger,
+        a.delayMs,
+      ])
+    const fresh = await exportPptx({ ...doc, pages: [page] })
+    const wanted = await starts(fresh.bytes, 0)
+    expect(wanted.map(([, ms]) => ms)).toEqual([300, 900, 0, 0])
+    expect(wanted.map(([trigger]) => trigger).slice(2)).toEqual(['onClick', 'withPrev'])
+
+    const { bytes } = await exportPptx(doc)
+    const { doc: opened, source } = await importPptx(bytes)
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(opened) }
+    opened.pages[0]!.elements = structuredClone(page.elements)
+    opened.pages.push({ ...structuredClone(page), id: 'new' })
+    const saved = await savePptxOnto(opened, base)
+    expect(await starts(saved.bytes, 0)).toEqual(wanted)
+    expect(await starts(saved.bytes, 2)).toEqual(wanted)
+    // the next save, with nothing changed on them, leaves the slides as they are
+    const next = { ...saved, snapshot: structuredClone(opened) }
+    opened.pages[1]!.notes = 'Notes'
+    const slide = (file: Uint8Array) => strFromU8(unzipSync(file)['ppt/slides/slide1.xml']!)
+    expect(slide((await savePptxOnto(opened, next)).bytes)).toBe(slide(saved.bytes))
+  })
+})
+
+describe('a slide with a timeline in PowerPoint (docs/spec/editors/design-animation.md)', () => {
+  it('each pause point is a click, whose steps start when they did', async () => {
+    const doc = createDocument({ width: 1920, height: 1080 })
+    const at = (ms: number) => ({
+      ...createShape({ shapeId: 'rect', x: ms / 4, width: 200, height: 100 }),
+      animation: fx('fade', { at: ms }),
+    })
+    const page = doc.pages[0]!
+    // the later step of the second segment is the first on the page
+    page.elements = [at(1700), at(1100), at(300)]
+    page.notes = 'Whole'
+    page.timeline = { length: 3000, segments: [{ start: 0 }, { start: 1000, notes: 'Second' }] }
+    const { bytes, notice } = await exportPptx(doc)
+    const anims = getSlideAnimations((await openPptx(bytes)).deck.slides[0]!)
+    expect(anims.map((a) => [a.trigger, a.delayMs])).toEqual([
+      ['afterPrev', 300],
+      ['onClick', 100],
+      ['withPrev', 600],
+    ])
+    expect(exportLosses(notice).settings).toEqual(['Timeline'])
+    const { doc: back } = await importPptx(bytes)
+    expect(back.pages[0]!.notes).toBe('Whole\nSecond')
+    expect(page.timeline).toBeDefined()
+  })
+})
+
 describe("PowerPoint's Zoom, preset 53 (docs/spec/pptx-mapping.md, Animations)", () => {
-  /** a title that fades in, and two shapes with PowerPoint's Zoom, in and out */
-  async function zooms() {
+  /** a title that fades in, and two shapes with a PowerPoint preset (its Zoom), in and out */
+  async function zooms(preset = 53) {
     const doc = createDocument({ width: 1920, height: 1080 })
     const title = createText({ text: 'Title', x: 100, y: 100, width: 600, height: 100 })
     title.animation = fx('fade', { trigger: 'click', order: 1 })
@@ -851,8 +935,8 @@ describe("PowerPoint's Zoom, preset 53 (docs/spec/pptx-mapping.md, Animations)",
     const zip = unzipSync((await exportPptx(doc)).bytes)
     const part = 'ppt/slides/slide1.xml'
     // PowerPoint's gallery writes 53 for Zoom; 23 is its Basic Zoom
-    const xml = strFromU8(zip[part]!).replaceAll('presetID="23"', 'presetID="53"')
-    expect(xml.match(/presetID="53"/g)).toHaveLength(2)
+    const xml = strFromU8(zip[part]!).replaceAll('presetID="23"', `presetID="${preset}"`)
+    expect(xml.split(`presetID="${preset}"`).slice(1)).toHaveLength(2)
     zip[part] = strToU8(xml)
     const bytes = zipSync(zip)
     const { doc: opened, source } = await importPptx(bytes)
@@ -875,14 +959,29 @@ describe("PowerPoint's Zoom, preset 53 (docs/spec/pptx-mapping.md, Animations)",
     title.animation = fx('fade', { trigger: 'click', order: 1, duration: 900 })
     const saved = await savePptxOnto(opened, base)
     expect(effects((await importPptx(saved.bytes)).doc)).toEqual(['fade', 'zoom', 'zoom-out'])
-    // the file has PowerPoint's own Zoom again, so the save has nothing to name
     expect(saved.notice).toEqual([])
-    const again = getSlideAnimations((await openPptx(saved.bytes)).deck.slides[0]!)
-    expect(again.map((a) => a.effect)).toEqual(['fade', 'fadedZoom', 'fadedZoomOut'])
+    const again = strFromU8(unzipSync(saved.bytes)['ppt/slides/slide1.xml']!)
+    expect(again.match(/presetID="53"/g)).toHaveLength(2)
+  })
+
+  it('a save names the presets it wrote as another effect, once', async () => {
+    // Thread, which PowerPoint's gallery no longer has
+    const { bytes, opened, source } = await zooms(39)
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(opened) }
+    const title = opened.pages[0]!.elements[0]!
+    title.animation = fx('fade', { trigger: 'click', order: 1, duration: 900 })
+    // the others at another length, or they keep the file's own
+    for (const el of opened.pages[0]!.elements.slice(1)) el.animation!.duration = 700
+    const saved = await savePptxOnto(opened, base)
+    const notice = (element: string) => ({ page: 0, kind: 'animation-effect', element })
+    expect(saved.notice).toEqual([notice('fade'), notice('fade-out')])
+    const next = { bytes: saved.bytes, source: saved.source, snapshot: structuredClone(opened) }
+    title.animation = fx('fade', { trigger: 'click', order: 1, duration: 300 })
+    expect((await savePptxOnto(opened, next)).notice).toEqual([])
   })
 
   it('a save names no replaced preset that the user took off or left on an untouched slide', async () => {
-    const { bytes, opened, source } = await zooms()
+    const { bytes, opened, source } = await zooms(39)
     const base: PptxBase = { bytes, source, snapshot: structuredClone(opened) }
     opened.pages[0]!.notes = 'Only the notes'
     expect((await savePptxOnto(opened, base)).notice).toEqual([])
@@ -1108,18 +1207,8 @@ describe('the motion policy in PowerPoint (docs/spec/motion.md, 9.27)', () => {
     const { doc, source } = await importPptx(bytes)
     const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
     const saved = await savePptxOnto({ ...doc, show: { loop: true } }, base)
-    expect(saved.notice).toContainEqual({ page: 0, kind: 'show-setting', element: 'loop' })
-    // the editor's save note: a setting, not an element left out
-    expect(exportLosses(saved.notice)).toEqual({
-      lost: [],
-      effects: [],
-      workbooks: 0,
-      smartArtAsShapes: [],
-      pictures: 0,
-      scaled: false,
-      leftOut: [],
-      showSettings: true,
-    })
+    // a setting, not an element left out
+    expect(exportLosses(saved.notice)).toMatchObject({ lost: [], settings: ['Loop until Esc'] })
     // a part it can edit: no notice
     const fine = await saveLoop(withPresProps('<p:clrMru/>'), true)
     expect(showPr(fine)).toContain('loop="1"')

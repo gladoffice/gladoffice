@@ -68,6 +68,7 @@
     },
     "styles": { "$ref": "#/$defs/ids" },
     "looks": { "$ref": "#/$defs/ids" },
+    "motions": { "type": "array", "$ref": "#/$defs/ids", "maxItems": 2 },
     "occasions": { "type": "array", "$ref": "#/$defs/ids", "maxItems": 5 },
     "uses": { "type": "array", "$ref": "#/$defs/ids", "maxItems": 3 },
     "pages": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/page" } },
@@ -362,6 +363,18 @@
         "transition": { "type": "object" },
         "transitionSound": { "type": ["string", "object"] },
         "custom": { "description": "the user's own edits, never in a template", "not": {} },
+        "fold": {
+          "description": "a leaflet's sheet, folded (docs/spec/leaflets.md, Model)",
+          "type": "object",
+          "required": ["type"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "enum": ["half", "roll", "z", "gate", "accordion", "cross"] },
+            "direction": { "const": "horizontal" },
+            "panels": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 } },
+            "side": { "const": "inside" }
+          }
+        },
         "advanceAfter": { "type": "number", "minimum": 0 },
         "camera": { "description": "docs/spec/motion.md, 5.1", "type": "object" },
         "flyThrough": {

@@ -35,6 +35,6 @@ export const wheel: MotionEffect = {
   params: { spokes: 1 },
   sample: (p, ctx): MotionFrame => ({ polygon: wheelPolygon(num(ctx.params.spokes, 1), p) }),
   reduced: 'fade',
-  pptx: { effect: 'splitIn' },
+  pptx: { effect: 'wheel' },
   video: 'exact',
 }

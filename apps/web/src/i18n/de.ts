@@ -107,6 +107,7 @@ export default {
   convertTo: 'Konvertieren in',
   convertOneForAll: 'Ein Format für alle',
   convertPerType: 'Ein Format pro Typ',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'Bilder',
   convertQuality: 'Qualität',
   convertResize: 'Größe ändern',
@@ -342,6 +343,7 @@ export default {
   storageUnavailable: 'Der Browserspeicher ist nicht verfügbar: {error}',
   errorDiskFull:
     'Der Datenträger ist voll. Geben Sie Speicherplatz frei und versuchen Sie es erneut, oder speichern Sie ein geöffnetes Dokument mit „Speichern unter“ an einem anderen Ort.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Dieser Browser erlaubt nicht, die Sprachauswahl zu speichern.',
   recoveryAvailable: 'Eine lokale Wiederherstellungskopie von „{name}“ ist verfügbar.',
   recoveryAvailableMany: 'Ungespeicherte Arbeit aus einer früheren Sitzung: {n} Dokumente.',
@@ -433,6 +435,7 @@ export default {
   fontNoticeSimilarFont: 'eine ähnliche Schriftart',
   fontsReplacedAsk: 'Diese Schriftarten sind hier nicht verfügbar und werden ersetzt: {fonts}',
   fontsReplacedContinue: 'Weiter',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'Editor für diese Datei',
   openWithEditor: 'Öffnen mit {editor}',
   markdownAsSource: 'Markdown-Quelltext wird bearbeitet.',
@@ -499,8 +502,6 @@ export default {
   errorFileInUse: 'Ein anderes Programm verwendet die Datei. Versuchen Sie es erneut.',
   errorFolderMissing:
     'Das Laufwerk oder der Ordner der Datei wurde nicht gefunden. Schließen Sie das Laufwerk an und versuchen Sie es erneut, oder speichern Sie ein geöffnetes Dokument mit „Speichern unter“ an einem anderen Ort.',
-  replaceFolderConfirm: '{name} ist in diesem Ordner bereits vorhanden. Ersetzen?',
-  replaceFolder: 'Ersetzen',
   starFile: '„{name}“ mit einem Stern markieren',
   unstarFile: 'Stern von „{name}“ entfernen',
   removeRecent: '„{name}“ aus der Liste entfernen',
@@ -742,6 +743,7 @@ export default {
     '„{name}“ wurde mit einer neueren Version von GladOffice erstellt. Speichern Sie es unter einem anderen Namen.',
   errorOtherKind:
     '„{name}“ enthält ein GladOffice-Dokument eines anderen Typs. Wählen Sie einen anderen Namen.',
+  replaceFolderConfirm: '{name} ist in diesem Ordner bereits vorhanden. Ersetzen?',
   errorUncheckedTarget:
     '„{name}“ konnte nicht gelesen werden. Daher lässt sich nicht prüfen, ob das Projekt mit einer neueren Version von GladOffice erstellt wurde. Speichern Sie es unter einem anderen Namen.',
   errorChangedOnDisk:
@@ -852,6 +854,8 @@ export default {
     '„{name}“ enthält eine große Datei ({size}). Im Verlauf wird bei jeder Änderung eine vollständige Kopie gespeichert. Der Ordner wächst jedes Mal um diese Größe.',
   gitIgnoresDocument:
     'Git ignoriert „{path}“, daher werden Versionen von „{name}“ auf diesem Gerät abgelegt und nicht im Verlauf des Ordners.',
+  gitVersionKeptHere:
+    'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Mit Notiz speichern…',
   saveWithNote: 'Mit Notiz speichern',
   saveNote: 'Notiz',
@@ -893,6 +897,8 @@ export default {
   hiddenDataRemove: 'Entfernen',
   hiddenDataRemoved:
     'Ausgeblendete Daten entfernt. Beim erneuten Öffnen wurde der Verlauf für „Rückgängig“ zurückgesetzt.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Das Dokument konnte nicht geprüft werden: {error}',
   hiddenDataChanged:
     'Beim Entfernen der ausgeblendeten Daten hat sich das Dokument geändert. Deshalb wurde nichts entfernt. Versuchen Sie es erneut.',

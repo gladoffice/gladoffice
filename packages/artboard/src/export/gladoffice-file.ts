@@ -39,6 +39,8 @@ import { sanitizeComposite } from '../animation/clip-shape'
 import { AT_MAX, validIds, validParams } from '../animation/params'
 import { sanitizeEmbed } from '../embed/embed'
 import { sanitizeMap } from '../map/glad'
+import { foldProblem } from '../fold/check'
+import { sanitizeShow } from '../talk/recording'
 import { sanitizeSlot } from '../media/slot'
 import { sanitizeLiving } from '../animation/living'
 import { sanitizeModel3d } from '../model3d/glad'
@@ -51,7 +53,7 @@ import { isEffectSound } from '../sound/sounds'
 import { GLAD_DOC_KINDS, GLAD_FORMAT, GLAD_SCHEMA_VERSION, GLAD_MUSIC_SCORE } from './glad-schema'
 import { sanitizeChart } from './glad-chart'
 import { LIMITS } from './glad-limits'
-import { validCamera } from './glad-transitions'
+import { sanitizePageMotion } from './glad-transitions'
 import { layoutOfPage } from '../masters/masters'
 import { sanitizeMarks } from './glad-names'
 import { sanitizeStroke } from './glad-stroke'
@@ -474,10 +476,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
   if (raw.template !== undefined && (typeof raw.template !== 'string' || !raw.template))
     delete raw.template
   sanitizeMotion(raw)
-  // Set Up Slide Show: only `loop: true` (design-slide-tools.md, Present button and its menu)
-  if (raw.show !== undefined)
-    if ((raw.show as { loop?: unknown } | null)?.loop === true) raw.show = { loop: true }
-    else delete raw.show
+  sanitizeShow(raw)
   if (raw.defaultShape !== undefined) {
     if (!validDefaultShape(raw.defaultShape)) delete raw.defaultShape
     else
@@ -887,11 +886,10 @@ function sanitizeExtras(doc: ArtboardDocument) {
     const p = page as unknown as Record<string, unknown>
     if (!validFill(p.background)) p.background = '#ffffff'
     if (outside(p.height, 50, LIMITS.pageHeight)) delete p.height
-    if (p.name !== undefined && typeof p.name !== 'string') delete p.name
-    if (p.notes !== undefined && typeof p.notes !== 'string') delete p.notes
+    for (const key of ['name', 'notes', 'layout']) if (typeof p[key] !== 'string') delete p[key]
     if (p.hidden !== undefined && typeof p.hidden !== 'boolean') delete p.hidden
-    if (p.layout !== undefined && typeof p.layout !== 'string') delete p.layout
     if (p.role !== undefined && !isCatalogName(p.role)) delete p.role
+    if (p.fold !== undefined && foldProblem(p.fold)) delete p.fold
     sanitizeCustom(p)
     keepDecor(p)
     keepGrain(page)
@@ -905,7 +903,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
       delete p.transition
     // a transition's params (docs/spec/motion.md, 9.12): malformed ones are dropped
     else if (tr?.params !== undefined && !validParams(tr.params)) delete tr.params
-    if (p.camera !== undefined && !validCamera(p.camera)) delete p.camera
+    sanitizePageMotion(page)
     sanitizeLayout(page as unknown as Record<string, unknown>, 'page')
     visit(page.elements)
   }
@@ -949,7 +947,8 @@ export function parseGladModel(raw: unknown, options: GladModelOptions = {}): Ar
   const d = raw as Record<string, unknown>
 
   // a newer minor's fields this version does not know are dropped (glad-strict.ts)
-  if (options.newer) options.notes?.ignored?.push(...dropStrays(d).map(where))
+  const strays = options.newer ? dropStrays(d) : []
+  options.notes?.ignored?.push(...strays.map(where))
   // another schema is refused whole; the model holds only its known fields (glad-strict.ts)
   checkSchemaAndFields(d, fail, where)
   // the fields the writer left out as defaults come back first (glad-defaults.ts)

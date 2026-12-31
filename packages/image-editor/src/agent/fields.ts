@@ -19,6 +19,15 @@ export const LAYER = int(
   'layer index from image_read (0 is the bottom); default the active layer',
 )
 
+export const LAYERS: Field = {
+  type: 'array',
+  items: int(0, undefined, 'layer index from image_read'),
+  minItems: 1,
+  maxItems: 1000,
+  description:
+    'instead of layer: several indices at once, a group for its layers; the last one listed becomes active',
+}
+
 /** a picture coordinate; `where` says its range */
 export const COORD = (where = 'any'): Field => num(undefined, undefined, `picture px, ${where}`)
 export const POINT = {

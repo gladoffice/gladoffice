@@ -101,7 +101,9 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
   player, the preview, `render --time`, the MP4 and GIF exports, the HTML export and the
   HyperFrames and Remotion exports agree) in every document kind; the Video timeline and
   video authors write it. PowerPoint has no absolute start: its export rewrites the page's
-  steps as a chain first (`toChain`, element times ignored as PowerPoint ignores them).
+  steps as a chain first (`toChain`, element times ignored as PowerPoint ignores them), and so does
+  a save onto the original; click steps keep their clicks (`a save writes them as the chain Export writes, on a new page and a
+changed one`).
   - **Reordering** (the Animations pane's move earlier or later, `moveStep`): on a page
     whose automatic steps use `at`, the moved group and the group it passes swap their
     starts (each group's steps keep their offsets from its start) and every automatic
@@ -739,6 +741,9 @@ then`). From the count-in's end until the take is added, offered or dropped the 
     overlap that span, a confirmation asks first (Cancel, Replace); Cancel adds nothing.
     Clip and captions are one undo step. A refusal (the 30-minute end, over 50 MB) is
     said in a toast. Pure part: `video/narration.ts` `addNarration`.
+- **Right-to-left interface:** the rows and their names stay left to right, as time runs; the
+  popovers opened from them follow the interface. Test (`e2e/web/rtl-time.spec.ts`):
+  `the video timeline keeps its playhead and scene span at their times in the Arabic interface`.
 - **Playhead and preview:** a click or drag on the ruler moves the playhead; the canvas
   area shows the frame at that time on a preview stage over the editing canvas (the show's
   renderer and the player's `seek`, the same frames the export draws, except that an empty
@@ -753,9 +758,13 @@ then`). From the count-in's end until the take is added, offered or dropped the 
   `updatedAt`; an undo or redo counts); what the editing canvas writes as it shows the
   next scene under the stage (a text box's measured height, a picture's natural aspect,
   calculated results: no undo step) is not, so it never stops the playback (before, a
-  real video stopped at the first scene change). Reduced motion does not stop a preview
+  real video stopped at the first scene change). Nor is a template's music that joins the
+  document once the whole piece is rendered (1): the playback, which has been playing it from
+  its stream, runs on. Reduced motion does not stop a preview
   the user started. Acceptance (`components/video/Timeline-transport.test.ts`): `Play goes
-on into the next scene while the canvas measures it, and an edit stops it`; E2E
+on into the next scene while the canvas measures it, and an edit stops it`;
+  (`components/video/Timeline-late-music.test.ts`): `music that joins the document while the
+video plays leaves it playing`; E2E
   (`e2e/web/video-timeline.spec.ts`): `Play and Play full screen run on through scenes
 with text to the end of the video`.
 - **Retiming is pure** (`video/retime.ts`): the timeline shows each automatic step's
@@ -983,7 +992,10 @@ sounds.ts`), a video element's own sound staying on its clip.
   clips (section 1) by `@gladoffice/audio-core/sound-clip` (each distinct sound once), at 48 kHz
   stereo (resampled with `@gladoffice/audio-core`; a surround sound mixed down by its `remap`,
   audio.md, Formats, so the centre channel's speech is heard as in the preview: `a 5.1 sound is
-mixed down with its centre, usually the speech`, `export/video/audio-mix.test.ts`); then mixed (`export/video/audio-mix.ts`):
+mixed down with its centre, usually the speech`, `export/video/audio-mix.test.ts`); a video
+  clip's sound track that starts after its picture, which `decodeAudioData` hands over from its
+  first sample, gets that time back as silence (`a clip whose sound starts after its picture
+keeps that time, also when played faster`, same file); then mixed (`export/video/audio-mix.ts`):
   gains and linear fades applied, the sum soft-limited at 0 dBFS, cut at the video's end.
   The mix is pure maths that imports only types, so the encoder chunk the SVG editor's
   video export also loads (`@gladoffice/artboard/video-encoder`) carries neither the sound
@@ -1006,7 +1018,10 @@ mixed down with its centre, usually the speech`, `export/video/audio-mix.test.ts
 duck`, multiplied in `mixWindow`) and by the preview (a second gain node per music clip,
   scheduled with the same points). Only the music lane ducks (`duck` on another lane is
   dropped). Without a clip on the Voice lane there is nothing to duck under, so a film with
-  no voice mixes as before.
+  no voice mixes as before. The Remotion project writes the envelope into the clip's volume
+  (`music ducks under the voice in the project`, `export/remotion/write.test.ts`); HyperFrames
+  has no volume over time, so its export names the clip as left out (`a music clip that ducks is
+named, as HyperFrames cannot carry it`, `export/hyperframes/write.test.ts`).
 - **Loudness** (video gaps item 8). `film.loudness` (`setFilm {loudness}`, LUFS, -24 to
   -10; absent: off; the guide recommends -14, the platforms' level) normalises the whole
   export's mix: the mix is measured (ITU-R BS.1770-4 integrated loudness, K-weighted and
@@ -1357,8 +1372,8 @@ export is described (no licence text needed for a format).
       is not a file of the zip is removed.
       Not yet checked by rendering: a video inside an element's clip (the fidelity samples
       hold none; section 5, Fidelity). Their `hyperframes lint` is not run here (no
-      third-party tool in the repository or CI); a manual check before a release is proposed
-      in TODO.md. Acceptance (`export/hyperframes/write.test.ts`): `the page has the viewport
+      third-party tool in the repository or CI) but by hand before a release (decision 2026-12-31;
+      [RELEASE.md](../RELEASE.md), Release checks still done by hand); not run yet. Acceptance (`export/hyperframes/write.test.ts`): `the page has the viewport
 of the document's size and no zoom`, `the root carries the composition contract`, `every
 timed clip has an id, a start, a duration and the clip class`, `a caption cue is an inline
 composition on the captions track`, `a video inside an element's clip is timed inside an
@@ -1994,8 +2009,8 @@ guide.test.ts`: `guide design video-recipes returns the recipes guide`;
 --step 200`; the twin: "a strip of frames every 0.2 s");
   - **acting** (section 12): anticipation, a small move the other way 80-150 ms before a
     jump, throw or strike, and follow-through after the stop, beside the overshoot keys.
-    The idea of renaming the side-car `.srt` of an MP4 with burned-in captions (item 6) waits
-    for a player test and an owner decision. The twin's translations are made again from it
+    The side-car `.srt` of an MP4 with burned-in captions (item 6) got its own name on
+    2026-12-30 (section 10). The twin's translations are made again from it
     (styles-site.md, Prompt) (`video-motion-guide.test.ts`: `holds the craft round`).
     Information films (Alpha borrow round, owner-approved 2026-12-02), both twins, within the
     same caps: a section **14. Recipes: information films** in the recipes topic with five
@@ -2209,10 +2224,12 @@ opts)`, with the page side `src/design-page-export.ts`): any export the page scr
     Options, with the Export dialog's start values: `--fps` (30; 1-60), `--resolution` (the
     short side in px, 1080; or `page`), `--quality` (`medium`, `high`, `very-high`; high),
     `--no-sound`, `--no-captions` (the sound and the burned captions are on when the document
-    has them, as in the dialog), `--srt` (the captions also as `<name>.srt` beside the MP4, the
-    app's SRT writer `captionsFile`; a warning when there are none; the captions alone are
-    `convert clip.glad --to srt|vtt`, conversions.md, Headless exports). A design or deck that is
-    not a video plays each page 5 s, as the dialog starts. `detail` gives `width`, `height`,
+    has them, as in the dialog), `--recording` (a deck's recorded talk in place of its slides;
+    editors/design-slide-tools.md, Record a talk), `--srt` (the captions also beside the MP4,
+    named as the dialog names them (section 10), by the app's SRT writer `captionsFile`; a
+    warning when there are none; the captions alone are `convert clip.glad --to srt|vtt`,
+    conversions.md, Headless exports). A design or deck that is not a video plays each page
+    5 s, as the dialog starts. `detail` gives `width`, `height`,
     `fps`, `frames`, `duration_ms`, `video_codec`, `audio_codec` (null without sound), `notes`
     (the export's own: `fallback`, `no-sound`, `sound-skipped`, `simplified`, ...), with
     `skipped` and `simplified` when set, `srt` and `fonts`. Where the browser has no AAC
@@ -2238,7 +2255,7 @@ opts)`, with the page side `src/design-page-export.ts`): any export the page scr
 that asked for them`. Acceptance
     (`packages/cli/tests/video-export.test.ts`, skipped without Chrome or ffmpeg): `convert
 --to mp4 writes the video with its sound and captions, and verify-mp4 passes it`, `--srt
-writes the captions beside the MP4`, `--no-sound writes a silent MP4`;
+writes the captions beside the MP4 under a name players do not load`, `--no-sound writes a silent MP4`;
     (`packages/cli/tests/mcp-workflows-office.test.ts`) `the convert tool writes an MP4 from a
 video`.
   - **Frames over time** (video gaps, 2026-11-18; an outside agent rendered one `--time` at a
@@ -2438,7 +2455,9 @@ px size with the unit and an example`). `design check` warns
     cue but a style keep the style; Remove all captions removes both.
   - Layout: the text 600 weight, line height 1.25, wrapped greedily at spaces, else
     between characters; the plate pads 0.4 em left and right, 0.15 em above and below,
-    `rgba(0, 0, 0, 0.62)`; the outline a black text stroke of 1/14 em. The cue is drawn as
+    `rgba(0, 0, 0, 0.62)`; the outline a black text stroke of 1/14 em, drawn behind the letters
+    (`an outlined caption keeps its letters whole: the outline is drawn behind them`). The cue
+    is drawn as
     a text element (the canvas renderer's own) on a transparent page of the document's
     size: its box runs to the far safe margin and holds the text against the near one. Its
     lines are the measurer's, each kept on one line (`wrap: false`, `white-space: pre`), so
@@ -2452,6 +2471,14 @@ px size with the unit and an example`). `design check` warns
     are placed on the scenes the export plays (a page subset: on its own clock). GIF draws
     them too; the dialog shows Captions for Video and GIF when the video has captions, and
     Subtitle file (.srt) for Video only, saved after the video through the same save.
+    Its name (`besideVideo`, the CLI's `--srt` too): `subtitles-film.srt` beside burned-in
+    captions, `film.srt` when they are not burned in, for the player to load. Players load a
+    subtitle file by its name, and would show burned captions twice: VLC 3.0.23 loads
+    `film.srt`, `film.en.srt` and every other name that starts with the film's
+    (`film-subtitles-en.srt` too), and none that only ends with it (tried headless,
+    2026-12-30); mpv by default loads the film's own name, alone or with a language (its
+    source, `player/external_files.c`). Export subtitles in the row's menu has no video
+    beside it and keeps `film.srt`.
   - Loading: the captions code (the row, the style popover, subtitle files in and out,
     the captions' export and AI modules) loads with the timeline or on use, never in
     Design's or Slides' first open (2, Budgets).
@@ -2545,7 +2572,9 @@ export writes a clip per cue and a VTT file`, `the caption ops change the docume
 through undoable operations`, `render --time draws the caption showing at that moment`
 (CLI), `adding, editing and trimming a cue on the Captions row`
 (E2E), `an imported SRT shows in the preview at its times` (E2E), `a video exports with
-burned-in captions and an SRT file` (E2E).
+burned-in captions and an SRT file` (E2E), `the subtitle file beside burned-in captions has a
+name players do not load` (`packages/artboard/src/video/subtitles.test.ts`). The CLI warns
+(`subtitle_file_beside`) when an earlier export left a `film.srt` beside such a video.
 
 ## 11. Video and audio elements as clips
 
@@ -3288,7 +3317,9 @@ ease? }`, `at` in ms on the element's clock (from its `time.start`, else its gro
 - **Video export** (`export/video/`): a light field is a layer of its own, as a moving 3D
   model (`split.ts`, `LayerMeta.media`), whose frames the frame loop draws at the element's
   size in output pixels for its seconds on its clock (`lightfield/clip.ts`), in the worker or
-  on the page; MP4, WebM and GIF alike.
+  on the page; MP4, WebM and GIF alike. The video export of a design, a deck or a website draws
+  it still, and its notice says so (`a light field that stands still in the video is named`,
+  `components/dialogs/export-formats.test.ts`).
 - **HyperFrames and Remotion exports**: the poster as a picture, listed as left out (it does
   not move there); no script is added.
 - **Decks, designs, websites and apps** (editors/design-objects.md, Light fields): the same

@@ -29,14 +29,18 @@ function nextMergeKey(kind: string): string {
 }
 
 /** Hidden and locked paths are never edited, whichever ancestor carries it. */
-export function isEditableNode(project: Project, id: NodeId): boolean {
+export function isEditableNode(
+  project: Project,
+  id: NodeId,
+  parents?: ReadonlyMap<NodeId, NodeId>,
+): boolean {
   const visited = new Set<NodeId>()
   let current: NodeId | null = id
   while (current && !visited.has(current)) {
     const node = project.nodes[current]
     if (!node || !node.visible || node.locked) return false
     visited.add(current)
-    current = findParentId(project, current)
+    current = parents ? (parents.get(current) ?? null) : findParentId(project, current)
   }
   return true
 }

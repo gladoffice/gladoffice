@@ -842,6 +842,10 @@ export const pl = {
   ribbonGroupTracking: 'Śledzenie',
   ribbonCompare: 'Porównaj',
   ribbonCompareTip: 'Porównaj: wybierz inny dokument i porównaj różnice akapit po akapicie',
+  ribbonAccessibility: 'Check Accessibility',
+  ribbonAccessibilityTip:
+    'Check Accessibility: find what keeps readers who hear the document or see little from it',
+  ribbonGroupAccessibility: 'Accessibility',
   ribbonProtectDoc: 'Chroń dokument',
   ribbonProtectDocTip:
     'Ochrona dokumentu: hasło do modyfikacji, ograniczenia edytowania i prywatność',

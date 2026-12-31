@@ -1,3 +1,5 @@
+// Modified by GladOffice.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 const normalizeWhitespace = str => str ? str
     .replace(/[\t\n\f\r ]+/g, ' ')
     .replace(/^[\t\n\f\r ]+/, '')
@@ -158,14 +160,14 @@ const parseXML = async blob => {
     const buffer = await blob.arrayBuffer()
     const str = new TextDecoder('utf-8').decode(buffer)
     const parser = new DOMParser()
-    const doc = parser.parseFromString(str, MIME.XML)
+    const doc = parser.parseFromString(trustedHtml(str), MIME.XML)
     const encoding = doc.xmlEncoding
         // `Document.xmlEncoding` is deprecated, and already removed in Firefox
         // so parse the XML declaration manually
         || str.match(/^<\?xml\s+version\s*=\s*["']1.\d+"\s+encoding\s*=\s*["']([A-Za-z0-9._-]*)["']/)?.[1]
     if (encoding && encoding.toLowerCase() !== 'utf-8') {
         const str = new TextDecoder(encoding).decode(buffer)
-        return parser.parseFromString(str, MIME.XML)
+        return parser.parseFromString(trustedHtml(str), MIME.XML)
     }
     return doc
 }
@@ -313,7 +315,7 @@ export const makeFB2 = async blob => {
                 ?? (el.classList.contains('title') ? el.textContent : ''))
             return {
                 ids, title, titles, load: () => url,
-                createDocument: () => new DOMParser().parseFromString(str, MIME.XHTML),
+                createDocument: () => new DOMParser().parseFromString(trustedHtml(str), MIME.XHTML),
                 // doo't count image data as it'd skew the size too much
                 size: blob.size - Array.from(el.querySelectorAll('[src]'),
                     el => el.getAttribute('src')?.length ?? 0)

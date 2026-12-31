@@ -135,7 +135,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         key: 'sound',
         kind: 'boolean',
         description:
-          'render and measure too (slow; detail.sound): loudness (LUFS), true peak (dBTP), tracks ([id, LU against the dry mix], loudest first; null: not heard, or under 0.5 s), and each section as played: bars, seconds, loudness, playing tracks, silences from 1 s (bar of the section)',
+          'render and measure too (slow; detail.sound): loudness (LUFS), true peak (dBTP), tracks ([id, LU against the dry mix]; null: not heard, or under 0.5 s), and per section played: bars, seconds, loudness, tracks, silences from 1 s',
       },
     ],
   },
@@ -226,7 +226,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         key: 'stems',
         kind: 'boolean',
         description:
-          'audio: each track as a file beside out, "<stem> 01 <track>.<ext>" (detail.files), all of one length, at mix level with its own reverb, without the master compressor and limiter; not with start, end, reference or mix',
+          'audio: each track as a file beside out, "<stem> 01 <track>.<ext>" (detail.files), of one length, at mix level, without the master compressor and limiter; not with start, end, reference or mix',
       },
       {
         key: 'include_muted',
@@ -581,7 +581,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'The cues of a subtitle file: id, start and end (seconds), text, characters a second; more.from when there are more.',
+      'The cues of a subtitle file: id, start, end (seconds), text, characters a second; more.from: where to go on.',
     positionals: [{ key: 'file', description: 'path' }],
     options: [
       { key: 'from', kind: 'integer', description: 'the first cue id' },

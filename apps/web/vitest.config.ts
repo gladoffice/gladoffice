@@ -11,6 +11,7 @@ export default defineConfig({
           name: 'shell',
           include: ['tests/**/*.test.ts'],
           exclude: components,
+          setupFiles: ['../../packages/ui/tests/patient-waits.ts'],
           environment: 'node',
           // the editor-runtime tests import it inside the test, after their globals; on a
           // loaded machine its first transform alone passes the 5 s default
@@ -26,7 +27,10 @@ export default defineConfig({
           name: 'components',
           include: components,
           environment: 'jsdom',
-          setupFiles: ['tests/components/web-animations.ts'],
+          setupFiles: [
+            'tests/components/web-animations.ts',
+            '../../packages/ui/tests/patient-waits.ts',
+          ],
           testTimeout: 30_000,
         },
       },

@@ -79,7 +79,10 @@ hint and no way to choose its size.
   blank picture that size and background, hides the card and gives the picture the focus; it is the creation of the
   picture, not an edit, so it records no undo step and the tab stays clean, unless a Save has already read the
   blank picture: then the new one is a change from that file (`tests/save-races.test.ts`:
-  `a Save after Start drawing writes the new canvas, not the one saved before`). The card goes
+  `a Save after Start drawing writes the new canvas, not the one saved before`). A copy of it
+  (an agent's delivery) is no such file, until the agent marks the tab saved with it (`a copy
+of a picture no file holds leaves Start drawing no change`, `a copy taken before Start
+drawing never marks the new canvas saved`). The card goes
   for good at the first edit of any kind (a stroke, a paste, a library picture, an AI op),
   at the first press on the canvas, and when Open image is chosen; Image library only asks
   the shell, so leaving the library without a choice leaves the card (a choice replaces the
@@ -101,7 +104,7 @@ hint and no way to choose its size.
   transparent; every layer mask is cut or extended the same way, its new area white (the
   layer shows there, as a mask from no selection does); the selection moves with the
   picture and is cut with it (dropped when nothing is left). One undo step named as the
-  row, through the step that changes the picture's size (`doc.resize`); the same size
+  row, through the step that changes the picture's size (`resize`, src/doc-steps.ts); the same size
   changes nothing. The dialog loads on use (`src/size/`).
 
 Acceptance (`tests/start.test.ts`): `a new image shows the start card and a file does
@@ -128,6 +131,13 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
     `navigator.userAgentData`, whose `mobile` keeps Android phones at 4096 px for their
     memory), it is 8192 px on the longer side and at most 50 MP. A 48 MP picture took about
     1.2 GB and painted at 60 fps there.
+  - Every layer and every mask is the size of the picture, so a layered file (.psd,
+    .gladimage, an animation) opens there at the size at which they hold at most 500 MP (2 GB)
+    together, though never smaller than the 4096 × 4096 px every engine opens: ten layers of
+    48 MP open whole, twenty at 25 MP each (`layersScale`, `src/size/fit-editor.ts`; decision
+    2026-12-30; acceptance: `opens whole while its layers hold at most 500 MP together, and
+scaled down past that`, `never opens smaller than in the other engines`). Layers added in
+    the editor are not counted.
   - Everywhere else (WebKit: Safari, all iOS browsers, the macOS and Linux desktop apps;
     Firefox; the command line), it is 4096 px. Playwright's WebKit took 6.5 GB and about 1.3 s
     a brush frame on the same 48 MP picture (../tmp/image-size-limit/RESULT.md).
@@ -492,8 +502,10 @@ colour and size and undo brings the text back`.
   base style and one style run a run (font `{ name: family }`, fontSize, fauxBold,
   fauxItalic, underline, fillColor), the stroke of the Text options as each run's
   strokeFlag, strokeColor and outlineWidth, and `orientation: 'vertical'` for vertical
-  text. The shadow of the Text options is not a type-layer setting: it is saved in the
-  pixels only, and a reopened text has none. Every other format saves a text layer's
+  text. The shadow of the Text options is not a type-layer setting, and a Photoshop drop shadow
+  would be drawn a second time over the pixels, which have it: it is kept in the file's
+  GladOffice record (`gladoffice:texts`, Full image editor › Text), so a text reopened here has it
+  still. A `.gladimage` keeps the whole source. Every other format saves a text layer's
   pixels. **Opening** a PSD type layer (ours or Photoshop's) gives a text layer: its pixels
   from the file, its source from the type data: one run a style run, the family from the
   font name (a PostScript name loses its style suffix such as `-Bold` or `-Italic`, which
@@ -536,7 +548,7 @@ lettering`, `the box of a transformed text opens transformed`; (`tests/text.test
   `a transformed text's shadow offset and blur follow its transform`; (`tests/text-psd.test.ts`):
   `a text is the editor's own only where it holds every setting and its value, known or not`,
   `a plain text of Photoshop's is the editor's own`,
-  `PSD round trip of runs keeps the runs and the pixels`, `a Photoshop font name gives its
+  `PSD round trip of runs keeps the runs and the pixels`, `PSD round trip keeps a text's shadow`, `a Photoshop font name gives its
 family and style`, `PSD round trip keeps a text's transform`, `a Photoshop type layer's turn
 becomes its text's transform`. E2E (`e2e/web/image-editor-text.spec.ts`): `a committed text
 is edited again with the Text tool and undo brings back the old text`, `a transformed text
@@ -611,7 +623,8 @@ show`, `a Move drag moves by whole pixels, live and at the release`; in a real
   (its text source's box, moved with its content, as the Text tool finds it), so a press
   between the letters or inside an O picks the text (owner, 2026-11-23). A press where no
   layer has a visible pixel keeps the active layer. Ctrl/⌘ while pressing moves the active
-  layer instead (Photoshop's toggle). Groups and adjustment layers are not picked (their
+  layer instead (Photoshop's toggle). Shift-click, several chosen layers and Auto-select
+  group: Layer model › Several layers. Groups and adjustment layers are not picked (their
   pixel layers are); a hidden layer never is. With a selection the drag moves the selection's
   pixels on the active layer as before. A pending free transform is not affected (a press
   outside its frame applies it). Acceptance (`tests/move-autoselect.test.ts`): `a press on a
@@ -670,8 +683,8 @@ hover outline follows the pointer`.
   whole pixels (a centre rounds), so the pixels are not resampled; the whole layer moves even
   with a selection, and the selection stays. One undo step (Move) each; none when the layer is
   aligned already. A shape layer's geometry and a text layer's source follow as for a Move
-  drag. The buttons are disabled with nothing to align (an empty or hidden layer, a group or
-  an adjustment layer), while a transform is pending and during a long action. They are
+  drag. Several layers and groups, and Distribute: Layer model › Several layers. The buttons
+  are disabled with nothing to align (an empty or hidden layer, or an adjustment layer), while a transform is pending and during a long action. They are
   command-search entries (`image.align.left`, `.hCenter`, `.right`, `.top`, `.vCenter`,
   `.bottom`, under Move, with English aliases), and their code loads with the Move tool's
   options. Acceptance (`tests/move-align.test.ts`): `the six alignments of a box to a target,
@@ -2475,20 +2488,26 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   opens its dialog again with its values. OK adds one undo step only if those values changed.
 - **PSD:** blend modes, masks, groups and the adjustment layers that PSD has (the ones
   ag-psd reads and writes) are kept both ways, and one opened from a PSD goes back as it was read
-  with only what was changed since: Hue/Saturation's colour ranges and Colorize, a gradient map's
+  with only what was changed since: Hue/Saturation's Colorize and colour ranges moved from their
+  usual places, a gradient map's
   middle colours, a photo filter's Lab colour, Use Legacy. Where these change the look, the notice
-  says that they are not shown. The others are written as their result on
-  a pixel layer. After Save or Save As writes a PSD, even from another format, the shell
-  names those layers on the first such save and again when the set changes
-  (`tests/recovery-copy.test.ts`: `Save names the adjustments written as pixels in the PSD`).
-  The flattened picture is always written. Other formats save the visible
-  result, as before. Known limit (owner decision, 2026-12-17): that pixel layer is
-  drawn over what it was made from, so where the picture under such an adjustment is partly
-  transparent (a soft cut-out edge, a half-transparent layer) a PSD reader shows it more
-  solid than the editor does (50 % becomes 75 %); opaque pixels come out exact. No normal
-  pixel layer can keep the alpha under it; Beta writes these adjustments as Photoshop's own
-  adjustment layers instead (TODO.md). Test (`tests/adjust3.test.ts`): `a PSD stand-in is
-exact over opaque pixels and more solid over partly transparent ones`.
+  says that they are not shown. The three adjustments Photoshop has none of go as those of its own
+  that look the same (Beta, 2026-12-30; measured over the whole range of colours, partly
+  transparent ones too: at most one level of 255 a channel, HSL by colour exact):
+  - **Temperature and tint** as Levels: each channel is multiplied by a number, which is a
+    white point (more) or an output white (less). It opens again as Levels, under its name.
+  - **Desaturate** as a monochrome Channel mixer of 30, 59 and 11 %, luma's weights. It opens
+    again as that. Photoshop's Hue/Saturation at −100 is not used: its grey is HSL's lightness.
+  - **HSL by colour** as Hue/Saturation with its ranges, whose usual places (full 15° round the
+    hue, fading over 30° more) are ours. A Photoshop Hue/Saturation with ranges in those places
+    opens as HSL by colour, so it is shown as well; without ranges it opens as Hue/Saturation.
+
+  Photoshop's own drawing of Hue/Saturation is not ours to the level (HSL by colour takes the
+  Hue/Saturation dialog's formulas). The flattened picture is always written. Other formats save
+  the visible result, as before. Tests (`tests/adjust3.test.ts`): `temperature and tint, desaturate
+and HSL by colour look the same from a PSD, partly transparent pixels too`, `a Photoshop
+Hue/Saturation with ranges in their usual places opens as HSL by colour, others as Hue/Saturation`.
+
 - The compositing of these loads on use (Budgets, below).
 
 - **Lock** (owner decision, 2026-11-23, Photoshop's Lock all): every layer row has a lock
@@ -2512,6 +2531,83 @@ exact over opaque pixels and more solid over partly transparent ones`.
 edit, delete, merge and opacity and says so`, `lock is one undo step and a duplicate is
 unlocked`, `a layer in a locked group is locked`, `a locked layer refuses a brush stroke
 on the canvas`, `PSD keeps the layer lock`.
+
+- **Several layers** (Beta, 2026-12-30; P3 of the Move tool proposals, as in Photoshop and
+  Affinity). Beside its active layer the picture keeps which layers are chosen with it
+  (`PictureDoc.chosen`: their ids and the active layer's; `several`: the layers, or null for
+  one). The choice belongs to the session: it is not saved and choosing is no undo step. It
+  holds only while the same layer is active, so whatever makes another layer active (a new
+  layer, a merge, a plain click) leaves one layer chosen, and every tool that needs one layer
+  goes on with the active one: the paint, retouch, fill and selection tools, Cut, Copy and
+  Delete of pixels.
+  - **Choosing in the panel:** a click on a row's name or thumbnail chooses that layer alone.
+    Ctrl/⌘-click on the name adds the layer, which becomes active, or takes it out (the last
+    one stays); Ctrl/⌘-click on the thumbnail still loads the selection. Shift-click on the
+    name or the layer's thumbnail chooses the rows from the active layer to it; the active
+    layer stays, so the next Shift-click measures from it again. A folded group's row stands
+    for its layers.
+  - **By keys:** when the keyboard brought the focus to the list (after a click the arrows still
+    nudge), the Up and Down arrows choose the next row, with Shift the rows from the active
+    layer to it. Ctrl/⌘+Enter on a name adds it or takes it out, Shift+Enter chooses to it.
+  - **By touch** (Beta, 2026-12-30): a finger held on a row's name or thumbnail
+    (`@gladoffice/ui/long-press`) adds the layer or takes it out, as Ctrl/⌘-click on the name
+    does; lifting it changes nothing more, and no context menu opens. While several are chosen a
+    tap does the same; with one left a tap chooses one again. A finger that moves first scrolls.
+    The eye, the lock, a group's arrow, a mask's thumbnail and a double tap (Rename) stay as they
+    are, and so do mouse and pen.
+  - **On the canvas** (Move, no selection, nothing pending): Shift-click adds the layer
+    Auto-select finds, or takes out a chosen one; Shift-drag moves all of them straight. A
+    press on a chosen layer keeps them all for the drag; a click there without a drag chooses
+    it alone. A press where no layer shows keeps the choice and drags it.
+  - **Auto-select group** (a checkbox in Move's options while the picture has a group; for the
+    session, off at first): a press picks the outermost group of the layer it finds.
+  - **A group counts as its pixel layers** for Move and what follows from it, a group alone too
+    (Move said that it has no pixels). A chosen layer in a chosen group counts once.
+  - **On all of them, each one undo step:** Move, nudges and the free transform with its flips
+    and turns, about the box round them all; an Alt-drag's copies; Align, to the selection's
+    box, else to the box round them all (one layer: to the canvas), a group as one;
+    **Distribute horizontally** and **vertically** (two buttons after Align, from three layers
+    or groups on): the first and the last stay and the gaps between become equal; Duplicate
+    layer (also Ctrl/⌘+J without a selection), each copy above its original; Delete layer;
+    Ctrl/⌘+G, into one group at the topmost one's place; the eye and the lock of a chosen row;
+    Opacity (the digit keys too) and Blend mode. With a selection, Move and the transform move
+    the selected pixels of each; a shape or text layer the selection touches asks to be
+    rasterized first, one it does not touch stays as it is.
+  - **Locked layers stay put:** they are left out and the notice says "The layer is locked."; a
+    group with a locked layer in it is not deleted. When all are locked nothing happens.
+    Deleting never takes the last pixel layer.
+  - **Disabled with several chosen**, as they are for one layer: Move up and down, Merge down,
+    Add mask, Layer style, Ungroup, Rasterize, Warp, Remove background, Smart Upscale &
+    Enhance, the Auto commands, the adjustments and the filters. A new adjustment layer goes
+    above the active layer.
+  - **Live pixels:** the ways of one layer (Tools › Move). The fast way draws the moved layers
+    and the runs of layers between them in order; a layer in groups that pass everything
+    through counts as plain.
+  - **Accessible:** both lists are grids (`role="grid"`, `aria-multiselectable`), each row with
+    `aria-selected`. A chosen row looks as an active one; among several the active one has a bar
+    at its start.
+  - **For the assistant, the command line and MCP:** `layers`, a list of indices, instead of
+    `layer` in `move`, `transform`, `alignLayer`, `duplicateLayer`, `deleteLayer`,
+    `groupLayer` and `setLayer`, and `distributeLayers {axis, layers}`. They run the same code; a
+    locked layer among them is refused by its number, as for one. `image_read` marks the layers
+    chosen with the active one with +.
+  - **Loading:** choosing, the common frame and its parts load with the Move tool or the first
+    such click (`src/layers/several.ts`, `src/editor/several.ts`); the first open gains the
+    field and the hooks.
+  - Acceptance (`tests/several-layers.test.ts`): `Ctrl/⌘-click adds a layer or takes it out,
+Shift-click chooses a range`, `arrows with Shift choose rows once the keyboard brought the
+focus`, `another active layer ends the choice, and undo brings it back`, `Shift-click with
+Move adds a layer and a drag moves all in one undo step`, `a click on a chosen layer chooses
+it alone, a drag from it moves all`, `a held finger adds a layer or takes it out, and a tap does
+while several are chosen`, `Auto-select group moves the group`, `a run of nudges
+moves all in one undo step`, `the free transform scales all about their common box`, `an
+Alt-drag moves copies, one undo step with them`, `locked layers stay put`, `Align and
+Distribute move the chosen layers`, `delete, duplicate, group, hide, opacity and blend act on
+all in one undo step`, `what is for one layer is disabled`; (`tests/move-live.test.ts`) `a
+drag of several shows them at the pointer, the layer between in its place`;
+    (`tests/agent-several.test.ts`) `layers takes several in one step`, `a wrong list is
+refused`; E2E (`e2e/web/image-editor-several-layers.spec.ts`): `Shift-click chooses two
+layers and one drag moves both`, `a held finger and a tap choose several layers`.
 
 ### Shape layers (owner, 2026-11-23; Photoshop's and Photopea's shape layers)
 
@@ -2787,13 +2883,16 @@ download failed, so choosing it again retries`). Blur Background's subject searc
   a free transform draws the text and its path through the text's transform. PSD: the text is written as
   pixels with its text record as point text, and each text's path (moved with its lettering) is kept
   in a GladOffice element of the file's XMP (`gladoffice:texts`, URI-encoded JSON by layer
-  id: `{ path?, frame? }`), so the text reopens on its path here; a missing or damaged record opens the texts as
+  id: `{ path?, frame?, shadow? }`), so the text reopens on its path here; a missing or damaged record opens the texts as
   point text. Photoshop's own text-on-path record lives in the type engine data, which
-  ag-psd reads (`textPath`) but cannot write, so Photoshop sees point text; reading
-  Photoshop's path texts is a later step. The AI's `text` op takes
+  ag-psd reads (`textPath`) but cannot write, so Photoshop sees point text. A Photoshop text on a
+  path opens on its path (Beta, 2026-12-30): its Bézier segments and where the text starts on them;
+  one on the path's other side (Flip) opens as point text, as we do not draw it. Where Photoshop's
+  text ends before the path does, that end is not kept. It stays as
+  Photoshop drew it until its text or style is changed, and is saved with its path in our record. The AI's `text` op takes
   `path` (`[x, y]` points, a polyline) and `pathOffset`. Acceptance: `characters on a path
 follow its direction and stop at its end`, `a click on the work path with Text starts text
-on the path`, `a text on a path is drawn a character at a time along it, and moves with Move`, `the text op
+on the path`, `a text on a path is drawn a character at a time along it, and moves with Move`, `a Photoshop text on a path opens on its path, and keeps it when it is saved`, `the text op
 types on a path given as points from an offset`, `a text on
 a path reopens on its path from a PSD`, `a damaged GladOffice record in a PSD's XMP opens the
 texts as point text`, `Enter commits a text on a path`, `Enter in point text is the box's own new
@@ -2811,7 +2910,8 @@ line`.
   Photoshop (the live box shows them past its bottom edge, so nothing typed is lost). Vertical paragraph text wraps at the frame's height into more columns, from the right:
   its place (`x`) is the frame's right edge and the frame runs left from it (a drag's right
   side), its width handles sit on the left edge (Left widens it), sideways Latin runs break
-  between words, and columns past the frame's left edge are not drawn (the first column always is). A vertical
+  between words, and inside a word longer than the frame is high (`a sideways word longer than a
+vertical frame is high breaks inside, as in the box`), and columns past the frame's left edge are not drawn (the first column always is). A vertical
   frame is at least a column wide and a character deep (`frameMin`; a horizontal one a character
   wide and a line deep), for a drag and for the handles. Acceptance: `a vertical paragraph frame
 narrower than a column still draws its first column`, `a narrow vertical drag makes a frame at
@@ -2828,7 +2928,10 @@ least a column wide`. A vertical paragraph
   committed. The handles are in the Tab order after the box (named Width, Height, and both);
   on a focused handle the arrow keys resize the frame by 1 px (10 with Shift), the right edge
   with Left and Right, the bottom with Up and Down, the corner with all four, and the box
-  stays open while the focus is on a handle. A transformed paragraph text shows no handles (its frame changes with Free
+  stays open while the focus is on a handle. For a screen reader a handle is a slider that says
+  the frame's size; its keys never move a selection or choose a tool, and Escape drops the text
+  as in the box (`a paragraph box's handles keep their keys from the selection and the tools, and
+say the frame's size`). A transformed paragraph text shows no handles (its frame changes with Free
   transform). PSD: a paragraph text is written as Photoshop's box text (`shapeType: 'box'`,
   `boxBounds` the frame) and a box text is read back with its frame, so it wraps in both
   programs. The AI's `text` op takes `width` and `height` (both or neither) for paragraph
@@ -2862,8 +2965,9 @@ vertical paragraph frame runs left from its right edge, its width handles on the
   hidden, as Photoshop does. A paragraph text, a text on a path and a vertical text warp
   the same way over their lettering (Photoshop allows warp on point and paragraph text; on
   a path the style is ignored, as Photoshop disables it). Move, Free transform and runs work
-  as before; the warp is applied to the drawn lettering after the text's transform, over its
-  box on the picture (`warpPixels`). PSD: written and read as
+  as before; the warp bends the lettering along its own axes, over its whole box (a part off
+  the canvas too), and the text's transform comes after (`warpInto`; decision 2026-12-31), as in
+  Photoshop. PSD: written and read as
   ag-psd `warp` (`style`, `value` the bend, `perspective` and `perspectiveOther` the
   distortions, `rotate` horizontal or vertical), so Photoshop shows the same text warped,
   and our envelopes are compared with Photoshop's renders by hand (to be checked). A Photoshop
@@ -2875,7 +2979,8 @@ lettering as its envelope says`, `a warped text reopens unwarped in its box and 
 again on commit`, `PSD round trip keeps a text's warp`, `PSD round trip keeps a Photoshop warp we do not draw
 while the text is not redrawn`, `the text op warps text, and editText changes or removes
 the warp`, `the Text options' Warp text dialog warps the active text layer, and None takes it off`,
-  `a warped text is drawn through its warp and keeps it when edited`, `Warp text previews live on
+  `a warped text is drawn through its warp and keeps it when edited`, `a turned text is warped
+along its own axes, as Photoshop does`, `a warped text partly off the canvas keeps its envelope`, `Warp text previews live on
 the canvas and changes the layer only on OK`, `the warp preview warps once a frame however many
 values come in`, `a warp preview that is ready after Cancel shows nothing`, `Warp text OK is its own
 step, and none when the warp is unchanged`, `Warp text is not offered on a text on a path`. The envelopes are our own
@@ -2927,12 +3032,12 @@ blacks, absolute}`: each range `{cyan, magenta, yellow, black}` (−100 to 100 %
   layer.
 - **Temperature and tint** `{temperature, tint}` (−100 to 100): Temperature raises red and
   lowers blue (warmer) or the reverse, by up to 30 %; Tint lowers green (towards magenta) or
-  raises it. A lookup table a channel. PSD has no such layer: its result is written as pixels.
+  raises it. A lookup table a channel. PSD: a Levels layer (Layer model › PSD).
 - **HSL by colour** `{master, reds, yellows, greens, cyans, blues, magentas}`: each part
   `{hue (−180° to 180°), saturation, lightness (−100 to 100)}`; a pixel takes Master plus the
   share of each range its hue is in (full within 15° of the range's hue, 0°, 60° … 300°,
   fading out over the next 30°); greys take Master only. The shift is the Hue/Saturation
-  dialog's. PSD: written as its result on pixels.
+  dialog's. PSD: a Hue/Saturation layer with its colour ranges.
 
 Acceptance (`packages/image-editor/tests/adjust3.test.ts`):
 
@@ -3048,6 +3153,47 @@ Acceptance (`packages/image-editor/tests/film-filters.test.ts`):
 - `film grain and vignette are Filter menu rows and image_apply ops`
 - E2E (`e2e/web/image-editor-filters.spec.ts`): `film grain and vignette apply from the Filter
 menu`
+
+#### Light and style effects (Beta, 2026-12-30)
+
+Six more filters, all procedural (no pictures, no models), at the end of the Filter menu's
+filters, each with the shared dialog, an `image_apply` op of the filter group and the filter
+worker. Each gives the same picture on every run: chance comes from a hash of the place, and
+Variation (1–20) picks another set. All but Glitch keep the alpha; light is added in linear
+light (gamma 2.2, `src/filters/light.ts`).
+
+- **Light leak** `{amount, size, angle, hue, variation}`: three soft patches and two narrow
+  streaks of light on the side Angle names (0 right, 90 top), Size deep. Red fills up first,
+  then green, then blue, so the colour goes from red over orange to near white; Hue turns it.
+- **Halation** `{amount, radius, threshold}`: what is lighter than Threshold (in linear light)
+  glows round itself, a near and a far blur, in red with 0.3 green and 0.06 blue.
+- **Halftone** `{cellSize, angle, inks}`: dots on turned screens, black at Angle, cyan −30°,
+  magenta +30°, yellow −45° from it, or black alone. The dots' cover is the tone (the
+  screen's own share of heights), so the picture seen from afar keeps its lightness.
+- **Glitch** `{amount, variation}`: bands of rows in up to three clusters slip sideways, round
+  the edge; red and blue part from green, further in the bands that slipped.
+- **Pencil sketch** `{radius, amount, shading, monochromatic}`: the picture's lightness over its
+  blurred own gives the lines; slanting strokes shade the dark parts, two layers of them in
+  the darkest. The strokes have a size in the picture's pixels, so a preview passes `scale`.
+  Without Monochromatic the picture's colours show, paler.
+- **Comic** `{colorSteps, lineWidth, amount}`: Reduce noise twice, lightness in Color steps
+  flat steps, stronger colour, and ink lines where a fine and a coarse blur differ.
+
+Not made: flares and rainbows (they need a place in the picture, a handle on the canvas), double
+exposure (two layers and Screen do it), pixel art (Pixelate and the Pixel art mode).
+
+Acceptance (`packages/image-editor/tests/style-filters.test.ts`):
+
+- `each gives the same picture on every run`, `all but Glitch keep the alpha`
+- `light leak lights the side its angle names, red furthest in, and only ever adds light`
+- `halation glows red round a light and leaves a picture without lights as it is`
+- `halftone prints dots whose cover is the tone, white stays plain`
+- `glitch moves whole rows and parts the colours; an even picture stays even`
+- `pencil sketch draws a dark line at an edge on white paper`
+- `comic flattens the tones to its steps and inks the edges`
+- `the light and style effects are Filter menu rows and image_apply ops`
+- E2E (`e2e/web/image-editor-filters.spec.ts`): `a pencil sketch and a glitch apply from the
+Filter menu`
 
 #### Blur Background and Remove Scratches & Dust (owner decision, 2026-12-10; Alpha, moved from Beta the same day)
 
@@ -3793,9 +3939,10 @@ second layer says so too`).
   (on). Resizes every layer with high-quality smoothing (`imageSmoothingQuality = 'high'`,
   stepped halving when shrinking below half) through the step that changes the picture's
   size. One undo step. With the proportions kept the text and shape layers keep their sources,
-  scaled (Layer model › Shape layers; Tools › Text stays editable): a text's place and sizes and
-  every length of its Text options (the stroke's width, the shadow's offset and blur), a
-  shape's geometry and stroke. The side typed last is the master (Keep proportions on): its
+  scaled (Layer model › Shape layers; Tools › Text stays editable): a text's place and sizes, its
+  paragraph frame and its path, and every length of its Text options (the stroke's width, the
+  shadow's offset and blur; `a text scaled with its picture keeps its lines: frame and path scale
+too`), a shape's geometry and stroke. The side typed last is the master (Keep proportions on): its
   factor scales the sources and the other side is rounded from it, so 100 × 300 with the height
   200 is 67 × 200 and still a uniform resize (the factor is the dialog's, never worked out again
   from the rounded side). The factor is a fraction (the side typed over the picture's, or the
@@ -3812,7 +3959,7 @@ second layer says so too`).
   turns or mirrors the whole image: every pixel layer and every layer mask (a group or an
   adjustment layer has no pixels and is left as it is), and a 90° turn swaps the canvas's
   width and height. It is one undo step, named as its row, through the same step that
-  changes the picture's size (`doc.resize`, as Crop and Image size); undo and redo bring the
+  changes the picture's size (`resize`, src/doc-steps.ts, as Crop and Image size); undo and redo bring the
   pixels and the size back exactly. The selection turns or mirrors with the image, so it
   still covers the same pixels; undo brings back the selection the step started with. A text
   layer's source goes with its pixels in the same step, as it does through a crop, Fit canvas,
@@ -3847,7 +3994,7 @@ brings it back`. Since 2026-11-21 the five rows and Rotate by angle… are the I
   takes the lossless turn of the rows above (0° and 360° change nothing and record no
   step). The selection turns with the image, resampled the same way (dropped when nothing
   of it is left); undo brings back the selection the step started with. One undo step named
-  as the row, through `doc.resize`; undo and redo bring the pixels, the size and the
+  as the row, through `resize`; undo and redo bring the pixels, the size and the
   selection back exactly. A pending edit is applied when the row is chosen, as for Rotate.
   Cancel or Escape changes nothing. There is no live preview: the result shows on OK.
   Budgets: the row's label and the dialog's strings are in the late dictionary
@@ -3996,7 +4143,7 @@ one chunk on use; the worker side stays out`.
       every other pixel layer and every mask is resized as Image size resizes them (the other
       text and shape layers keep their sources, scaled), and the
       layer is replaced by the model's result, in one undo step named "Smart Upscale"
-      through the step that changes the picture's size (`doc.resize`). Enhance (keep size)
+      through the step that changes the picture's size (`resize`). Enhance (keep size)
       changes that layer's pixels only (one undo step, "Smart Enhance"). The result carries
       the layer's own alpha, sampled bilinearly at the new size by the worker (Keep size keeps
       it as it is), so the page never resizes the layer itself and takes the worker's buffer as
@@ -4061,7 +4208,10 @@ one chunk on use; the worker side stays out`.
       A Save or Save As that writes the tab's file first cancels an open dialog, so no
       preview (Layer Style, an adjustment) is ever written; one still open at the Save's turn
       (kept by an agent's batch it waited for, or opened by the command before it) is
-      cancelled there, and the Save takes the next turn. A capture of bytes for elsewhere
+      cancelled there, and the Save takes the next turn. A dialog whose answer the turn before
+      the Save waits for (a PDF page chooser, Remove Background, Smart Upscale, Denoise,
+      Colorize) is cancelled too, open already or opened while the Save waits: the Save never
+      waits for an answer, and the picture stays as it was. A capture of bytes for elsewhere
       (an agent's delivery or export, Duplicate, Hidden data) leaves the user's dialog alone
       and answers "not ready" while one is open, or once its turn comes while the preview of
       Layer Style or an adjustment layer is in the document; a recovery copy waits as before. A command requested while a dialog holds the
@@ -4169,7 +4319,7 @@ bytes are made, is kept and is in the next copy only`). The cost is the layers' 
       - `two queued Move arrows move the selection twice`
       - `a saved file the editor did not capture marks nothing saved`
       - `Save never writes the preview of an open Layer Style`
-      - in `tests/save-races.test.ts`: `a Save requested while an agent batch holds the editor never writes the Layer Style preview`, `a Save asked for while a new adjustment layer's dialog loads never writes its preview`, `a recovery copy waits while a dialog's preview is on the picture`
+      - in `tests/save-races.test.ts`: `a Save requested while an agent batch holds the editor never writes the Layer Style preview`, `a Save asked for while a new adjustment layer's dialog loads never writes its preview`, `a recovery copy waits while a dialog's preview is on the picture`, `a Save asked for over Remove Background's open dialog cancels it and saves`, `a Save waiting behind an import cancels the page chooser it opens`, `bytes for elsewhere wait for the page chooser an import opens`
       - `Save As never writes the preview of the Layer Style its options dismiss`
       - `Recognize Text applies a visible Free Transform as its own step first`
       - `cancelling a new adjustment layer after another step removes only that layer`
@@ -4565,9 +4715,7 @@ with a permissive licence); load everything on use.
   `src/late/on-use.ts`; each such part, and the command search, imports `src/late/words.ts`,
   which adds them before the part draws. The other languages keep these words in their one file
   in `src/locales/`, checked against the full key set: moved to the late files, a part opened
-  before its late file arrived would show English in another language. History step names stay
-  in `firstOpen`, as do the save options card's words, so a Save As needs no further file for
-  them. First open 102,866 → about 101,690 B, cap 102,106 B (102,400 B since 2026-12-24). Tests: `tests/words.test.ts`.
+  before its late file arrived would show English in another language. First open 102,866 → about 101,690 B, cap 102,106 B (102,400 B since 2026-12-24). Tests: `tests/words.test.ts`.
 - **The packs' loaders** (2026-12-24, the first open was at its cap): what a pack loads when a tool,
   an option or a command is first chosen is named in `src/packs/on-use.ts`, in the `long-actions`
   chunk, since each dynamic import carries the list of every file its part needs. A tool chosen
@@ -4597,6 +4745,27 @@ with a permissive licence); load everything on use.
   1.4 KB each compress worse apart, 3.5 KB Brotli in all. Test:
   `the pixel filters are one chunk, without what layer styles, looks or the dialog load alone`
   (`apps/web/tests/shared-helpers.test.ts`).
+- **The dialogs are two chunks** (2026-12-30): `image-adjust`, the adjustments' dialogs, loaded
+  with the first of them opened (7.2 KB Brotli instead of 10.9 KB in 10 chunks), and
+  `image-dialogs`, those only the opened editor loads: Image and Canvas Size, Rotate by an angle,
+  Warp Text and Layer Style. The readers and writers of animated files are one too
+  (`image-animation`). Test: `the adjustment dialogs are one chunk, those only the editor loads
+another` (`apps/web/tests/shared-helpers.test.ts`).
+- **Room in the first open** (2026-12-30; it was 104,141 B, over the cap of 102,400 B). A layer's
+  pixels outside the canvas (`src/outside.ts`) had joined `long-actions`; the codec, the sizes
+  and the texts import them too, and Batch convert, PDF and XPS load those without the editor, so
+  Rollup could no longer count on the editor being there and cut its first open in two. They are a
+  chunk of their own now (`image-outside`), which `long-actions` imports, so it is still fetched
+  while idle and kept offline. A module that loads without the editor joins no editor chunk and
+  imports no `src/late/words.ts`. Moved out besides, all of it used by later parts alone: a new
+  size, a start again and several steps as one (`src/doc-steps.ts`, in the same chunk), the Layers column's icons and
+  helpers, Colorize's call, and the English of command, filter, adjustment and history step names:
+  the menus, the History panel, the shortcuts list, the command search and the assistant, which
+  show them, import `src/late/words.ts`, as does the `long-actions` chunk, which every open loads
+  with the Layers column (a Save As needs no further file for its card). `firstOpen` keeps the tools',
+  modes' and first-open steps' names. A new filter or adjustment adds only its menu row. Tests:
+  `the first open names no on-use word` (`tests/words.test.ts`), `pixels outside the canvas are a
+chunk of their own, as parts without the editor load them` (`apps/web/tests/shared-helpers.test.ts`).
 - The next feature added to the image editor first moves other code out to a later tier to make
   room: neither budget below is raised for it (owner decision, 2026-12-10, with the last raise).
 - The whole editor with every module loaded may reach 287,400 B Brotli (289 KiB + 200 B until
@@ -4997,6 +5166,8 @@ radius?, sides?, points?, lineWidth?}` (group `paint`): a new **shape layer** ab
     whole pixels (`alignOffset`) onto the selection's box, or the canvas without a selection,
     as one Move step; the selection stays. A shape layer keeps its geometry and a text layer
     its text, as a Move keeps them.
+  - `distributeLayers {axis, layers}` (group `layer`; the Move tool's Distribute), and
+    `layers` in the layer ops: Layer model › Several layers.
   - `flipLayer {direction, layer?}` (group `layer`; the Move tool's Flip horizontally and
     vertically, `flipH`/`flipV` of the free transform's corners): the selection's pixels, or
     the layer's content in its box, mirrored in place, one step Flip horizontal or Flip
@@ -5465,7 +5636,7 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
   - **Kept, not drawn:** a PSD layer's Fill opacity and Blend If and its mask's density and
     feather, a layer's knockout, effects we do not draw, settings of adjustment layers ours have no
     place for, artboards, and the guides with their colours. What holds places is kept only until the picture is cropped, turned,
-    flipped or resized: that one step (`PictureDoc.resize`) marks it (`moved`), undo takes the mark
+    flipped or resized: that one step (`resize`) marks it (`moved`), undo takes the mark
     back, and a picture that opens scaled down loses its artboards and guides at once. The guides go from
     the opened file into the saved one (`carry.ts`) while the picture is not `moved` and has the file's size. The notice says so, and
     the command line names them as not kept (`image apply` without `--out` refuses). An effect
@@ -5541,12 +5712,11 @@ none`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's co
   - An older version of GladOffice (the web app put back, or an older desktop app on the same
     profile) opens such a copy as a PSD under the picture's name: the layers are there, but a Save
     with no edit since writes the PSD's bytes under that name.
-  - Resource 4719 keeps each layer's exact opacity and, for adjustments PSD cannot represent,
-    the adjustment id and values. For these layers it also keeps the original mask when
+  - Resource 4719 keeps each layer's exact opacity and, for adjustments a PSD opens as another one (Layer
+    model › PSD), the adjustment id and values. For these layers it also keeps the original mask when
     clipping or painting would lose detail in PSD's opaque grey mask. Restore uses the PSD layer ids to recover the original order
-    across groups and makes the adjustments editable again. For an older copy without settings
-    or a newer adjustment the editor does not know, it keeps the PSD pixels and names those
-    layers once in the notice. A text's shadow stays drawn but not editable, and the selection
+    across groups and gives them the adjustment they had; one of a newer
+    version, which the editor does not know, stays the PSD's. The selection
     and the history are gone. A PSD that cannot be made
     (its memory) leaves a flat copy, as before.
   - Cost (Node, a loaded machine; the copy, its time, the peak memory against a flat copy's): 109 MB,
@@ -5561,7 +5731,7 @@ keeps the spelling of the name`, `reopens Temperature and tint with its saved va
     `50% red over white stays white after Desaturate and Threshold at 166`,
     `a PSD recovery copy keeps the exact layer opacity`,
     `recovers a masked adjustment with clipping, blend and opacity without changing PSD export`,
-    `names the pixel layers from an older copy or an unknown adjustment`, `keeps the layers and the name of a picture never saved`, `keeps texts,
+    `an adjustment of a newer version stays the PSD's adjustment layer`, `keeps the layers and the name of a picture never saved`, `keeps texts,
 masks, groups, blend modes, opacity, hidden and locked layers, and adjustments`, `a restored
 photo's Save keeps its camera data`, `a restored TIFF's Save keeps its text tags and profile, and
 nothing is told as lost`, `a restored PNG keeps the picture's Info and paper`, `a restored
@@ -5651,7 +5821,7 @@ hidden while empty (shell.md, a live region that exists before its first message
 flyout rows and menu rows show a pointer cursor, and so does a check box's label.
 **Hit sizes** (usability review, 2026-11-13): on a desktop nothing is under 24 px (buttons,
 selects and number fields 28 px, sliders and colour swatches 24 px, the flyout arrow
-16 px with its 5 px glyph, Swap and Default colours 20 px, a check box's row 28 px, the
+16 px with its 5 px glyph, Swap and Default colours 24 px round icons that stay close together, a check box's row 28 px, the
 Levels markers strip 20 px); a frame's handles (crop, Move) take the pointer within 12 px.
 On a touch screen (`pointer: coarse`) buttons, menu rows, selects, number fields and
 sliders are 44 px, the options bar grows to fit, and the handles take a finger within
@@ -5720,6 +5890,55 @@ border`, `popup rows are 29 px, 7px 10px, radius 5`, `no blanket button rule rea
 File trigger or the quick-access buttons`, `the editor keeps the one shared focus ring`.
 Strings live in the package's own dictionaries (21 languages, English source,
 `satisfies` against it), switched live like Remove Background's.
+
+## Beyond 8 bits and 50 megapixels (design, 2026-12-30; not built)
+
+What each costs, from `../tmp/image-size-limit/RESULT.md` and the code. The editor holds about six
+buffers the size of the picture: the layer, the composite canvas, a preview, the two sides of a
+whole-layer step in the history (capped at 256 MB) and a working copy.
+
+| Picture           | 8 bits (now)      | 16 bits | 32-bit float |
+| ----------------- | ----------------- | ------- | ------------ |
+| 24 MP, one layer  | 96 MB             | 192 MB  | 384 MB       |
+| 24 MP, six copies | 576 MB            | 1.15 GB | 2.3 GB       |
+| 48 MP, one layer  | 192 MB            | 384 MB  | 768 MB       |
+| 48 MP, six copies | 1.2 GB (measured) | 2.3 GB  | 4.6 GB       |
+
+**16 bits.** Every tool at 16 bits doubles all of that, leaves two whole-layer steps of history at
+24 MP and touches every pixel loop, while the canvas shows 8 bits anyway. So the pixels edited stay
+8-bit, and the depth is kept where it matters: in the file written.
+
+- A PNG or TIFF of 16 bits a channel opens as now. The editor already holds the file's bytes for
+  its metadata (`formats/carry.ts`), so nothing more is kept in memory.
+- A Save to PNG or TIFF is 16-bit when the background layer's pixels are still the file's and all
+  that lies above it are adjustment layers without a mask, at Normal: the save reads the 16-bit
+  samples again and runs the adjustments on them, in strips of 256 rows (8192 px: 16 MB).
+- Any other edit (a stroke, a filter, a crop, a second pixel layer) saves 8 bits, and the first Save
+  says so and asks where, as it does today (`losses.ts`, `bits`).
+- Needs: our own 16-bit PNG reader and writer (the browser's gives 8; inflate is in fflate) and
+  TIFF strips from UTIF.js before `toRGBA8`; each adjustment's sum on 0–1 numbers without rounding,
+  with today's 8-bit tables made from it, so the two cannot differ; the Image menu's adjustments
+  offered as adjustment layers on such a picture, as on the pixels they would end the 16 bits.
+- Not in it: colours outside sRGB (converted on opening), HDR gain maps, 16-bit PSD.
+- First step, about 500 lines: the reader and writer, the tables (Levels, Curves,
+  Brightness/Contrast, Invert, Temperature/Tint), command line included. The other adjustments follow
+  one by one; one that is not ready saves 8 bits as above.
+
+**Tiled canvas.** The limit is memory and canvas size, not speed: Chromium painted 48 MP at 17 ms a
+frame, its largest canvas is 268 MP (16384²), and WebKit was 23 times slower a brush step at 11 MP.
+
+- Pixels become sparse 256 × 256 tiles a layer (256 KB each; an empty tile is absent, one colour is
+  four bytes), so a layer costs what it covers. The history already keeps tiles (64 × 64); it then
+  holds them by reference, and a step costs one side instead of two.
+- The composite is drawn for the tiles in view only, from a half-size pyramid when zoomed out: a
+  1600 × 1000 view needs at most 40 tiles, 10 MB, whatever the picture's size.
+- Every pixel loop reads or writes the whole buffer (about 55 modules). They move in three steps, each of use
+  alone: the composite canvas for the view only (one buffer of six less, no loop changes); layers cut
+  to their content's box, as `outside` does already; then tiles behind a row reader, tool by tool, a
+  tool not moved yet taking a whole copy as now.
+- AI fill, Smart Upscale and Select subject already work on a part or a reduced copy.
+- The limit rises only with the third step, first in Chromium: 100 MP would need about 1.2 GB with
+  one full layer, what 48 MP needs now. WebKit keeps 4096 px until it is measured with tiles.
 
 ## Budgets
 

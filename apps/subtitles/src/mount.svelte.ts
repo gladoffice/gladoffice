@@ -22,6 +22,7 @@ import {
 import {
   convertDocument,
   newDocument,
+  SubtitleReadError,
   type Loss,
   type SubtitleDoc,
   type SubtitleFormat,
@@ -67,7 +68,13 @@ export async function mountEditor(
     try {
       opened = await openSubtitles(file.bytes, file.name, LEGACY_ENCODING_BY_LANG[context.lang])
     } catch (cause) {
-      throw new Error(text(strings, lang, 'cannotOpen', { name: file.name }), { cause })
+      const line = cause instanceof SubtitleReadError ? cause.line : undefined
+      throw new Error(
+        line === undefined
+          ? text(strings, lang, 'cannotOpen', { name: file.name })
+          : text(strings, lang, 'cannotOpenLine', { name: file.name, line }),
+        { cause },
+      )
     }
   }
   const { format } = opened.doc

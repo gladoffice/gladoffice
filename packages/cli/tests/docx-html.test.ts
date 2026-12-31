@@ -37,6 +37,35 @@ it('a fenced block of Markdown comes back from Word as it was, indentation too',
   expect(readFileSync(at('out.md'), 'utf8')).toBe(`Before\n\n\`\`\`\n${code}\n\`\`\`\n\nAfter\n`)
 })
 
+it('Word to Markdown says that raised and lowered text becomes plain', async () => {
+  const dir = tempDir()
+  const at = (name: string) => join(dir, name)
+  const codes = async () => {
+    const r = await run([
+      'convert',
+      at('a.docx'),
+      '--to',
+      'md',
+      '--out',
+      at('out.md'),
+      '--force',
+      '--json',
+    ])
+    expect(r.code).toBe(0)
+    return ((r.json().warnings ?? []) as { code: string }[]).map((w) => w.code)
+  }
+  writeFileSync(at('in.md'), 'Area[^1]\n\n[^1]: A note\n')
+  expect((await run(['convert', at('in.md'), '--to', 'docx', '--out', at('a.docx')])).code).toBe(0)
+  expect(await codes()).not.toContain('raised_text_flattened')
+  const op = { op: 'insertContent', html: '<p>10<sup>2</sup> m</p>', afterBlockIndex: 0 }
+  writeFileSync(at('ops.json'), JSON.stringify([op]))
+  expect((await run(['docs', 'apply', at('a.docx'), '--ops', at('ops.json')])).code).toBe(0)
+  expect(await codes()).toContain('raised_text_flattened')
+  const html = at('out.html')
+  expect((await run(['convert', at('a.docx'), '--to', 'html', '--out', html])).code).toBe(0)
+  expect(readFileSync(html, 'utf8')).toContain('10<sup>2</sup> m')
+})
+
 it('the footnotes of Markdown come back from Word as they were', async () => {
   const dir = tempDir()
   const at = (name: string) => join(dir, name)
@@ -70,7 +99,7 @@ function reviewed(): string {
     '<w:tbl><w:tblGrid><w:gridCol w:w="900"/></w:tblGrid><w:tr><w:tc><w:p><w:r><w:t>Nested cell</w:t></w:r></w:p></w:tc></w:tr></w:tbl>'
   swap(
     '<w:tbl>',
-    `<w:p>${field('begin')}<w:r><w:instrText> SEQ Figure </w:instrText></w:r>${field('separate')}<w:r><w:t>7</w:t></w:r>${field('end')}<w:r><w:t> Caption kept</w:t></w:r><w:r><w:rPr><w:vanish/></w:rPr><w:t>HIDDENCAPTION</w:t></w:r><w:moveFrom w:id="951" w:author="Ann"><w:r><w:t>HIDDENMOVE</w:t></w:r></w:moveFrom></w:p><w:tbl>`,
+    `<w:p>${field('begin')}<w:r><w:instrText> SEQ Figure </w:instrText></w:r>${field('separate')}<w:r><w:t>7</w:t></w:r>${field('end')}<w:r><w:t xml:space="preserve"> Caption kept</w:t></w:r><w:r><w:rPr><w:vanish/></w:rPr><w:t>HIDDENCAPTION</w:t></w:r><w:moveFrom w:id="951" w:author="Ann"><w:r><w:t>HIDDENMOVE</w:t></w:r></w:moveFrom></w:p><w:tbl>`,
   )
   const cellAt = xml.indexOf('>Plain cell</w:t>')
   const paraAt = Math.max(xml.lastIndexOf('<w:p>', cellAt), xml.lastIndexOf('<w:p ', cellAt))

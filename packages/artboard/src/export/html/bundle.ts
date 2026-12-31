@@ -10,6 +10,7 @@ import { strToU8 } from 'fflate'
 import { atOnce, inSlices } from '@gladoffice/platform/slices'
 import { transitionAnimation } from '../../animation/keyframes'
 import { arrivalQuery } from '../../animation/arrive'
+import { clicksOnly } from '../../animation/slide-clicks'
 import { buildTimeline, pageContext } from '../../animation/timeline'
 import { boundLoops, endlessMotion } from '../../animation/bounded'
 import { documentSeed } from '../../animation/random'
@@ -495,6 +496,7 @@ function* htmlFilesSteps(
       fonts,
       missingFonts: embedded.missing,
       assets: [...assets.keys()],
+      exact,
     }),
   )
   for (const [path, bytes] of assets) files.set(path, bytes)
@@ -545,7 +547,8 @@ export async function exportHtmlFiles(
   if (hasLightField(doc)) await loadLightFieldRuntime()
   // trusted code runs in the pages (docs/spec/code-layer.md, 7)
   const code = await codeToRun(doc)
-  const own = await inlineBlobImages(doc)
+  // the pages' player waits for clicks, not at pause points (design-animation.md)
+  const own = await inlineBlobImages({ ...doc, pages: doc.pages.map(clicksOnly) })
   // a website's or app's hovers never make a text less readable (docs/spec/motion.md, 9.32)
   const ready =
     kind === 'site' || kind === 'app'

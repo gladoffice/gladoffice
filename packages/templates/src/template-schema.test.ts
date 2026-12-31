@@ -51,6 +51,7 @@ const TEMPLATE_KEYS = [
   'lang',
   'styles',
   'looks',
+  'motions',
   'occasions',
   'uses',
   'pages',
@@ -80,6 +81,7 @@ const PAGE_KEYS = [
   'transition',
   'transitionSound',
   'custom',
+  'fold',
   'advanceAfter',
   'camera',
   'comments',
@@ -179,10 +181,14 @@ const typesMatch: [
   // `generated` marks a generated standard page in memory, never stored (site/standard.ts);
   // `unknownFlyThrough` holds a fly-through of a kind this version does not know, written back as `flyThrough`;
   // `decor` records what the user's last whole style wrote (agent-editors.md, Design critic) and
-  // `show` is a deck's own Set Up Slide Show settings: a document's, not a template's
+  // `show` is a deck's own Set Up Slide Show settings, `timeline` a slide's own clock with pause
+  // points: a document's, not a template's
   Same<
     (typeof PAGE_KEYS)[number],
-    Exclude<keyof Page, 'extensions' | 'generated' | 'unknownFlyThrough' | 'decor' | 'show'>
+    Exclude<
+      keyof Page,
+      'extensions' | 'generated' | 'unknownFlyThrough' | 'decor' | 'show' | 'timeline'
+    >
   >,
   Same<(typeof ELEMENT_KEYS)[number], Exclude<keyof CanvasElement, 'extensions'>>,
   Same<(typeof MOTION_KEYS)[number], keyof DocMotion>,

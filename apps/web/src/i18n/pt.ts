@@ -107,6 +107,7 @@ export default {
   convertTo: 'Converter para',
   convertOneForAll: 'Um formato para todos',
   convertPerType: 'Um formato por tipo',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'Imagens',
   convertQuality: 'Qualidade',
   convertResize: 'Redimensionar',
@@ -340,6 +341,7 @@ export default {
   storageUnavailable: 'O armazenamento do navegador não está disponível: {error}',
   errorDiskFull:
     'O disco está cheio. Libere espaço e tente novamente, ou salve um documento aberto em outro local com “Salvar Como”.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Este navegador não permite salvar a escolha de idioma.',
   recoveryAvailable: 'Há uma cópia de recuperação local de “{name}”.',
   recoveryAvailableMany: 'Trabalho não salvo de uma sessão anterior: {n} documentos.',
@@ -432,6 +434,7 @@ export default {
   fontNoticeSimilarFont: 'uma fonte semelhante',
   fontsReplacedAsk: 'Estas fontes não estão disponíveis aqui e serão substituídas: {fonts}',
   fontsReplacedContinue: 'Continuar',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'Editor deste arquivo',
   openWithEditor: 'Abrir com {editor}',
   markdownAsSource: 'Editando o código-fonte do Markdown.',
@@ -497,8 +500,6 @@ export default {
   errorFileInUse: 'Outro programa está usando o arquivo. Tente novamente.',
   errorFolderMissing:
     'Não foi possível encontrar a unidade ou a pasta do arquivo. Conecte-a e tente novamente, ou salve um documento aberto em outro lugar com Salvar Como.',
-  replaceFolderConfirm: '{name} já existe nesta pasta. Substituir?',
-  replaceFolder: 'Substituir',
   starFile: 'Marcar “{name}” com estrela',
   unstarFile: 'Remover a estrela de “{name}”',
   removeRecent: 'Remover “{name}” da lista',
@@ -731,6 +732,7 @@ export default {
   errorNewerFile:
     '“{name}” foi criado em uma versão mais recente do GladOffice. Salve com outro nome.',
   errorOtherKind: '“{name}” contém outro tipo de documento do GladOffice. Escolha outro nome.',
+  replaceFolderConfirm: '{name} já existe nesta pasta. Substituir?',
   errorUncheckedTarget:
     'Não foi possível ler “{name}” para verificar se o projeto é de uma versão mais recente do GladOffice. Salve com outro nome.',
   errorChangedOnDisk:
@@ -838,6 +840,8 @@ export default {
     '{name} contém um arquivo grande ({size}). O histórico guarda uma cópia completa a cada alteração, então a pasta aumenta esse tanto a cada vez.',
   gitIgnoresDocument:
     'O Git ignora “{path}”, por isso as versões de “{name}” ficam armazenadas neste dispositivo, não no histórico da pasta.',
+  gitVersionKeptHere:
+    'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Salvar com observação…',
   saveWithNote: 'Salvar com observação',
   saveNote: 'Observação',
@@ -878,6 +882,8 @@ export default {
   hiddenDataRemove: 'Remover',
   hiddenDataRemoved:
     'Dados ocultos removidos. O documento foi reaberto e o histórico do comando Desfazer foi reiniciado.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Não foi possível inspecionar o documento: {error}',
   hiddenDataChanged:
     'O documento mudou durante a remoção dos dados ocultos, por isso nada foi removido. Tente novamente.',

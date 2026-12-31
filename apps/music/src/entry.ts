@@ -5,11 +5,11 @@
  * tried on a scratch copy first, so the next op addresses the events the previous one left.
  */
 import {
-  DURATION_BASES,
-  TICKS_PER_WHOLE,
+  alignment,
+  beatGroup,
+  meterRests,
   applyMusicOps,
   barEvents,
-  barTicks,
   diatonicStep,
   durationFor,
   nudgePitch,
@@ -22,6 +22,7 @@ import {
   staffPitch,
   timeVoice,
   voiceEvents,
+  writtenKey,
   type Bar,
   type Duration,
   type KeyInfo,
@@ -35,6 +36,8 @@ import type { OpFailure } from '@gladoffice/platform/op-catalog'
 import { isComposing } from '@gladoffice/ui/composing'
 import { letterKey } from '@gladoffice/ui/letter-key'
 import type { Address } from './controller.svelte'
+
+export const blackKey = (pitch: number) => [1, 3, 6, 8, 10].includes(pitch % 12)
 
 type Op = Record<string, unknown>
 /** A batch for one history step, the selection after it and the pitches to sound. */
@@ -91,45 +94,6 @@ export function voiceView(
     timeSig: context.timeSig,
     key: parseKey(context.key) ?? parseKey('C major')!,
   }
-}
-
-/** One beat group: a dotted quarter in compound meters (6/8, 9/8, 12/8), else one beat. */
-function beatGroup(timeSig: TimeSig): number {
-  const [upper, lower] = timeSig
-  const beat = TICKS_PER_WHOLE / lower
-  return lower >= 8 && upper > 3 && upper % 3 === 0 ? beat * 3 : beat
-}
-
-/** Where a value may start: on its own multiple when it divides the bar, else on a group. */
-const alignment = (unit: number, timeSig: TimeSig) =>
-  barTicks(timeSig) % unit === 0 ? unit : beatGroup(timeSig)
-
-/**
- * The rests for a gap from `start` lasting `length` that show the meter: the largest
- * plain value (or the dotted beat group of a compound meter) that starts where its
- * value may start (a gap from beat 2 of 4/4 to the end: a quarter, then a half).
- */
-function meterRests(start: number, length: number, timeSig: TimeSig): Duration[] {
-  const group = beatGroup(timeSig)
-  const candidates = [
-    ...DURATION_BASES.map((base) => ({ base })),
-    ...(durationFor(group)?.dots ? [durationFor(group)!] : []),
-  ].sort((a, b) => durationTicks(b) - durationTicks(a))
-  const out: Duration[] = []
-  let at = start
-  const end = start + length
-  while (at < end) {
-    const fit = candidates.find((d) => {
-      const ticks = durationTicks(d)
-      return at + ticks <= end && at % alignment(ticks, timeSig) === 0
-    })
-    // an odd gap (inside a tuplet's grid) falls back to the largest rests
-    const next = fit ? [fit] : fillTicks(end - at).slice(0, 1)
-    if (!next.length) break
-    out.push({ ...next[0]! })
-    at += durationTicks(next[0]!)
-  }
-  return out
 }
 
 /**
@@ -557,7 +521,7 @@ export function addChordNote(
   track: string,
   address: Address,
   pitch: number,
-): EditResult {
+): Edit | null {
   const view = voiceView(doc, track, address.section, address.bar, address.voice ?? 1)
   const event = view?.events[address.note - 1]
   if (!event || event.pitch === null || pitch < 0 || pitch > 127) return null
@@ -631,13 +595,13 @@ export function movePitch(
  * Move one note of a chord by keys (docs/spec/music/editor.md, Single notes in chords): by
  * steps or semitones, going on past the chord's other pitches instead of landing on them.
  */
-export function moveChordNote(
+export function chordMove(
   doc: MusicDoc,
   track: string,
   address: Address,
   pitch: number,
   by: { steps?: number; semitones?: number },
-): EditResult {
+) {
   const view = voiceView(doc, track, address.section, address.bar, address.voice ?? 1)
   const event = view?.events[address.note - 1]
   if (!view || !event || event.pitch === null) return null
@@ -655,6 +619,19 @@ export function moveChordNote(
         : { semitones: (by.semitones ?? 0) * times }
     to = nudgePitch(pitch, move, view.key, event.spelled)
   } while (others.includes(to) && times < 128)
+  return { to, move }
+}
+
+export function moveChordNote(
+  doc: MusicDoc,
+  track: string,
+  address: Address,
+  pitch: number,
+  by: { steps?: number; semitones?: number },
+): EditResult {
+  const target = chordMove(doc, track, address, pitch, by)
+  if (!target) return null
+  const { to, move } = target
   if (to < 0 || to > 127 || to === pitch) return null
   return {
     ops: [moveOp(address, track, move, pitch)],
@@ -772,11 +749,14 @@ export function previousPitch(doc: MusicDoc, track: string, address: Address): n
   return undefined
 }
 
-/** The letter (0 = C … 6 = B) in the key, in the octave nearest `near`. */
-export function letterPitch(letter: number, near: number, key: KeyInfo): number {
+/**
+ * The letter (0 = C … 6 = B) in the key, in the octave nearest `near`; on a staff that
+ * sounds `transpose` semitones from where it is written, the letter its player reads.
+ */
+export function letterPitch(letter: number, near: number, key: KeyInfo, transpose = 0): number {
   let best = -1
   for (let octave = -1; octave <= 9; octave++) {
-    const p = staffPitch(letter, octave, key)
+    const p = staffPitch(letter, octave, writtenKey(key, transpose)) + transpose
     if (p < 0 || p > 127) continue
     if (best < 0 || Math.abs(p - near) < Math.abs(best - near)) best = p
   }

@@ -4,6 +4,7 @@ import type { en } from './en'
 export default {
   fitWidthUpTo100: 'Přizpůsobit šířce (max. 100 %)',
   regions: 'Přepnout mezi horní lištou a editorem',
+  statusBar: 'Stavový řádek',
   // Record melody (docs/spec/music/hum.md)
   humTitle: 'Nahrát melodii',
   humCountIn: 'Začněte zpívat po odpočtu: {beats}',

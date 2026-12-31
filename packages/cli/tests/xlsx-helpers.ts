@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import JSZip from 'jszip'
 import { expect } from 'vitest'
+import { withoutFormulaValues } from '../src/formats/xlsx-save-operations'
 import { run } from './helpers'
 
 /** ref → { value, formula? } of one worksheet part, shared and inline strings resolved */
@@ -48,23 +49,9 @@ export async function book(dir: string, rows: unknown[][]): Promise<string> {
   return out
 }
 
-/**
- * The created workbook's formulas without the engine's values `create` stores (spreadsheet.md,
- * A brand-new CLI workbook gets the engine's values): the fixtures that store results of
- * their own start from formulas without any.
- */
+/** The formulas without the values `create` gives them, as a changed workbook has them. */
 export async function withoutStoredResults(path: string): Promise<void> {
-  const zip = await JSZip.loadAsync(readFileSync(path))
-  for (const name of Object.keys(zip.files).filter((n) => /^xl\/worksheets\/[^/]+\.xml$/.test(n))) {
-    const xml = await zip.file(name)!.async('string')
-    zip.file(
-      name,
-      xml.replace(/<c\b[^>]*>(?:(?!<\/c>)[\s\S])*?<f[\s/>][\s\S]*?<\/c>/g, (cell) =>
-        cell.replace(/ t="(?:str|e|b|n)"/, '').replace(/<v>[^<]*<\/v>/, ''),
-      ),
-    )
-  }
-  writeFileSync(path, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }))
+  writeFileSync(path, await withoutFormulaValues(readFileSync(path)))
 }
 
 export async function part(path: string, name: string): Promise<string> {

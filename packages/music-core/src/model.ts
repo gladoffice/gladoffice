@@ -11,6 +11,7 @@ import type { Voice } from './synth/instruments/voice'
 import type { VoiceData } from './synth/voice-data'
 import type { LyricVersions } from './lyric-versions'
 import type { MusicReference } from './reference'
+import type { TrackCurves } from './curves'
 import type { Metadata } from '@gladoffice/gladformat/metadata'
 
 export const MUSIC_MIME = 'application/vnd.gladoffice.music+json'
@@ -284,6 +285,8 @@ export interface Bar {
   ramp?: TempoRamp
   /** schema 3: tempo changes inside the bar */
   tempoAt?: TempoAt[]
+  /** 2.2: per track, its volume and pan over time (score-model.md, Curves) */
+  curves?: Record<string, TrackCurves>
   repeatStart?: true
   /** how many times the passage plays */
   repeatEnd?: number
@@ -342,6 +345,8 @@ export interface Track {
   mix: TrackMix
   /** schema 4, notes tracks: the clef the staff shows; none = chosen (docs/spec/music.md, Tracks › Clef) */
   clef?: TrackClef
+  /** 2.2, notes tracks: semitones it sounds from where it is written (format-ops.md, Tracks › Written key) */
+  transpose?: number
   /** 2.1: the part this track is a staff of; neighbours sharing it are a grand staff (docs/format/gladmusic.md, Tracks) */
   part?: string
   extensions?: Extensions

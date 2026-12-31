@@ -127,7 +127,8 @@ describe('image command', () => {
     )
     const layered = await cli(['image', 'read', join(dir, 'big.psd')], dir)
     expect(layered.code, layered.stdout + layered.stderr).toBe(0)
-    expect(JSON.parse(layered.stdout).detail).toMatchObject({ width: 4096, height: 20, layers: 2 })
+    // 19.98, rounded down: a file written at this size opens whole the next time
+    expect(JSON.parse(layered.stdout).detail).toMatchObject({ width: 4096, height: 19, layers: 2 })
   })
 
   it('image apply never writes a scaled-down picture over its input', async () => {

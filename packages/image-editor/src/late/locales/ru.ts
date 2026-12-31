@@ -29,6 +29,7 @@ export default {
   aiFillHintInApp: 'Удалите объект или дефект с помощью модели ИИ.',
   searchCommands: 'Поиск команд',
   regions: 'Переключиться между верхней панелью и редактором',
+  statusBar: 'Строка состояния',
   fontOnDevice: 'На этом устройстве',
   fontGladOffice: 'Шрифты GladOffice',
   fontInDocument: 'В этом документе',
@@ -57,6 +58,9 @@ export default {
   alignTop: 'Выровнять по верхнему краю',
   alignVCenter: 'Выровнять центры по вертикали',
   alignBottom: 'Выровнять по нижнему краю',
+  distributeH: 'Distribute horizontally',
+  distributeV: 'Distribute vertically',
+  autoSelectGroup: 'Auto-select group',
   applyingFilter: 'Применение фильтра… {percent}',
   upscaleEnhance: 'Умное увеличение и улучшение',
   upscale: 'Умное увеличение',
@@ -290,8 +294,6 @@ export default {
     'Этот текст утратил настройки Photoshop, которых нет в этом редакторе, например межбуквенный интервал, межстрочный интервал и выравнивание. Отмена действия вернёт их.',
   lossHdr:
     'При сохранении карта усиления HDR не записывается, поэтому на HDR-экране фото выглядит менее ярким.',
-  restoredFlat:
-    'Восстановлено из копии для восстановления. Эти корректирующие слои теперь преобразованы в пиксели: {layers}',
   lossColors:
     'Цвета вне sRGB преобразованы в sRGB; при сохранении записываются преобразованные цвета.',
 } satisfies Record<keyof typeof en, string>

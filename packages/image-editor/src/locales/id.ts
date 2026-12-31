@@ -355,7 +355,6 @@ export default {
   truncated: 'File ini rusak: sebagian gambar hilang.',
   savedFlat:
     'Disimpan sebagai satu gambar datar: hanya file PSD atau .gladimage yang mempertahankan lapisan.',
-  savedAdjustments: 'Lapisan penyesuaian berikut disimpan sebagai piksel di PSD: {layers}',
   rawNoPreview: 'File RAW kamera ini tidak memiliki gambar pratinjau untuk dibuka.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Konversi massal',
@@ -456,7 +455,6 @@ export default {
   documentInfo: 'Info dokumen',
   pngTextDamaged:
     'Gambar tidak disimpan karena data teks dalam PNG atau struktur filenya rusak ({chunk}).',
-  // English until translated
   autoTone: 'Atur tonalitas otomatis',
   autoColor: 'Atur warna otomatis',
   autoEnhance: 'Sempurnakan secara otomatis…',
@@ -482,7 +480,19 @@ export default {
   brushDragKeysMac: '⌃⌥-seret',
   filmGrain: 'Butiran film',
   vignette: 'Vinyet',
+  lightLeak: 'Light leak',
+  halation: 'Halation',
+  halftone: 'Halftone',
+  glitch: 'Glitch',
+  pencilSketch: 'Pencil sketch',
+  comic: 'Comic',
   roughness: 'Kekasaran',
+  variation: 'Variation',
+  inks: 'Inks',
+  colorInks: 'Four colors',
+  shading: 'Shading',
+  colorSteps: 'Color steps',
+  lineWidth: 'Line width',
   roundness: 'Kebulatan',
   looks: 'Gaya foto',
   scale: 'Skala',

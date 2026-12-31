@@ -416,6 +416,14 @@
           "clef": {
             "enum": ["treble", "bass", "alto", "tenor"]
           },
+          "transpose": {
+            "type": "integer",
+            "minimum": -36,
+            "maximum": 36,
+            "not": {
+              "const": 0
+            }
+          },
           "part": {
             "type": "string",
             "minLength": 1,

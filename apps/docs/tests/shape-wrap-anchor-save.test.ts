@@ -129,3 +129,25 @@ it('shape side wrapping refuses an unknown drawing identity', () => {
     source,
   )
 })
+
+it('the wrap of a connector without an id reaches its own drawing, not the text box after it', async () => {
+  const connector = buildShapeParagraphXml({ prst: 'bentConnector5', withTextbox: false, id: 7 })
+    .replace(/<wp:wrap\w+[^>]*?\/>/, '<wp:wrapNone/>')
+    .replace(/<wp:wrapSquare[\s\S]*?<\/wp:wrapSquare>/, '<wp:wrapNone/>')
+  const box = buildShapeParagraphXml({ prst: 'rect', withTextbox: true, id: 8 })
+  const run = (xml: string) => /<w:r>[\s\S]*<\/w:r>/.exec(xml)![0]
+  const view = await open(`<w:p>${run(connector)}${run(box)}</w:p>`)
+  const node = view.editor.state.doc.child(0)
+  const [first, ...rest] = node.attrs.textboxes
+  expect(rest).toHaveLength(1)
+  view.editor.view.dispatch(
+    view.editor.state.tr.setNodeAttribute(0, 'textboxes', [
+      { ...first, behind: true, floating: true },
+      ...rest,
+    ]),
+  )
+  const { xml } = await view.save()
+  const [one, two] = drawingsOf(xml)
+  expect(one).toContain('behindDoc="1"')
+  expect(two).not.toContain('behindDoc="1"')
+})

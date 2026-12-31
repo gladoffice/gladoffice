@@ -106,6 +106,7 @@ export default {
   convertTo: '変換先',
   convertOneForAll: 'すべて同じ形式',
   convertPerType: '種類ごとに形式を選択',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: '画像',
   convertQuality: '画質',
   convertResize: 'サイズ変更',
@@ -339,6 +340,7 @@ export default {
   storageUnavailable: 'ブラウザーのストレージを利用できません: {error}',
   errorDiskFull:
     'ディスクがいっぱいです。空き容量を増やしてもう一度試すか、「名前を付けて保存」で開いているドキュメントを別の場所に保存してください。',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'このブラウザーでは言語の選択を保存できません。',
   recoveryAvailable: '「{name}」のローカル復元用コピーがあります。',
   recoveryAvailableMany: '前回のセッションの未保存の作業があります: {n}件のドキュメント。',
@@ -429,6 +431,7 @@ export default {
   fontNoticeSimilarFont: '似たフォント',
   fontsReplacedAsk: '次のフォントはここでは使用できないため、置き換えられます：{fonts}',
   fontsReplacedContinue: '続行',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'このファイルのエディター',
   openWithEditor: '{editor}で開く',
   markdownAsSource: 'Markdownのソースを編集しています。',
@@ -494,8 +497,6 @@ export default {
   errorFileInUse: '別のプログラムがこのファイルを使用しています。もう一度お試しください。',
   errorFolderMissing:
     'ファイルのあるドライブまたはフォルダーが見つかりません。接続してもう一度試すか、開いているドキュメントを「名前を付けて保存」で別の場所に保存してください。',
-  replaceFolderConfirm: 'このフォルダーにはすでに{name}があります。置き換えますか？',
-  replaceFolder: '置き換える',
   starFile: '「{name}」にスターを付ける',
   unstarFile: '「{name}」のスターを外す',
   removeRecent: '「{name}」をリストから削除',
@@ -727,6 +728,7 @@ export default {
     '「{name}」は新しいバージョンのGladOfficeで作成されています。別の名前で保存してください。',
   errorOtherKind:
     '「{name}」には別の種類のGladOffice文書が入っています。別の名前を選んでください。',
+  replaceFolderConfirm: 'このフォルダーにはすでに{name}があります。置き換えますか？',
   errorUncheckedTarget:
     '「{name}」を読み取れず、新しいバージョンのGladOfficeで作成されたプロジェクトかどうか確認できません。別の名前で保存してください。',
   errorChangedOnDisk:
@@ -834,6 +836,8 @@ export default {
     '「{name}」には大きなファイル（{size}）が含まれています。変更ごとにファイル全体のコピーが履歴に残るため、そのたびにフォルダーの容量が同じ分だけ増えます。',
   gitIgnoresDocument:
     'Gitが「{path}」を無視するため、「{name}」のバージョンはフォルダーの履歴ではなく、このデバイスに保存されます。',
+  gitVersionKeptHere:
+    'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'メモを付けて保存…',
   saveWithNote: 'メモを付けて保存',
   saveNote: 'メモ',
@@ -874,6 +878,8 @@ export default {
   hiddenDataRemove: '削除',
   hiddenDataRemoved:
     '非表示のデータを削除しました。ドキュメントを開き直したため、「元に戻す」の履歴がリセットされました。',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'ドキュメントを検査できませんでした：{error}',
   hiddenDataChanged:
     '非表示のデータを削除している間にドキュメントが変更されたため、何も削除されませんでした。もう一度お試しください。',

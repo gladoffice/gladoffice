@@ -103,11 +103,19 @@ const REF_RE =
 // `index % 2` guard covers both kinds. One level of nesting covers [[...],[...]].
 // A table may omit its name inside the table (e.g. [@Q1]). Keep an
 // external workbook prefix with its sheet name so the qualifier stays intact.
-const REWRITE_SKIP_RE =
-  /("(?:[^"]|"")*"|(?<!['\\])\[(?:'.|[^\][']|\[(?:'.|[^\]['])*\])*\](?![\p{L}\p{N}_.]))/su
+// A quoted sheet name comes first: a double quote in it opens no text.
+const SHEET_OR_SKIP_RE =
+  /'(?:[^']|'')+'!|("(?:[^"]|"")*"|(?<!['\\])\[(?:'.|[^\][']|\[(?:'.|[^\]['])*\])*\](?![\p{L}\p{N}_.]))/gsu
 
 export function splitFormulaForRewrite(formula: string): string[] {
-  return formula.split(REWRITE_SKIP_RE)
+  const parts: string[] = []
+  let from = 0
+  for (const { 0: match, 1: protectedPart, index } of formula.matchAll(SHEET_OR_SKIP_RE)) {
+    if (protectedPart === undefined) continue
+    parts.push(formula.slice(from, index), protectedPart)
+    from = index + match.length
+  }
+  return [...parts, formula.slice(from)]
 }
 
 function decodeQuotedSheetName(quoted: string): string {
@@ -162,6 +170,13 @@ function sheetPrefixApplies(
 const ROW_SPAN_RE =
   /(?<![\p{L}\p{N}_.\\$!:])(?:(?:'((?:[^']|'')+)'|([\p{L}\p{N}_.]+))!)?(\$?)([0-9]{1,7}):(\$?)([0-9]{1,7})(?![\p{L}\p{N}_.\\($!:])/gu
 
+/** A quoted sheet name before whole columns or rows is taken as one: `'Q1 Sales'!B:B` holds no Q1. */
+const orQuotedSheet = (reference: RegExp) =>
+  new RegExp(`${reference.source}|'(?:[^']|'')+'!`, reference.flags)
+const COPIED_REF_RE = orQuotedSheet(REF_RE)
+const COPIED_COLUMN_SPAN_RE = orQuotedSheet(COLUMN_SPAN_RE)
+const COPIED_ROW_SPAN_RE = orQuotedSheet(ROW_SPAN_RE)
+
 /**
  * Rewrites A1-style references for COPY/FILL semantics (Excel's fill handle):
  * relative axes shift by the cell's offset from its source cell, `$`-anchored
@@ -181,8 +196,9 @@ export function offsetFormulaRefs(
   const rewritten = segments.map((segment, index) => {
     if (index % 2 === 1) return segment
     let out = segment.replace(
-      REF_RE,
+      COPIED_REF_RE,
       (match, quoted, bare, aAbsC, aCol, aAbsR, aRow, bAbsC, bCol, bAbsR, bRow) => {
+        if (aCol === undefined) return match
         const prefix = quoted !== undefined ? `'${quoted}'!` : bare !== undefined ? `${bare}!` : ''
         const turn = source?.transpose && !aAbsC && !aAbsR && !bAbsC && !bAbsR ? source : undefined
         const first = offsetRefPart(
@@ -215,7 +231,8 @@ export function offsetFormulaRefs(
       },
     )
     if (columnDelta !== 0) {
-      out = out.replace(COLUMN_SPAN_RE, (match, quoted, bare, aAbs, aCol, bAbs, bCol) => {
+      out = out.replace(COPIED_COLUMN_SPAN_RE, (match, quoted, bare, aAbs, aCol, bAbs, bCol) => {
+        if (aCol === undefined) return match
         const prefix = quoted !== undefined ? `'${quoted}'!` : bare !== undefined ? `${bare}!` : ''
         // Returns the full component including its anchor ("$B" stays "$B").
         const shift = (abs: string, letters: string): string | null => {
@@ -234,7 +251,8 @@ export function offsetFormulaRefs(
     // on fill-right). REF_RE needs a column component, so without this pass
     // whole-row refs silently stay stale on copy/fill.
     if (rowDelta !== 0) {
-      out = out.replace(ROW_SPAN_RE, (match, quoted, bare, aAbs, aRow, bAbs, bRow) => {
+      out = out.replace(COPIED_ROW_SPAN_RE, (match, quoted, bare, aAbs, aRow, bAbs, bRow) => {
+        if (aRow === undefined) return match
         const prefix = quoted !== undefined ? `'${quoted}'!` : bare !== undefined ? `${bare}!` : ''
         // Returns the full component including its anchor ("$2" stays "$2").
         const shift = (abs: string, digits: string): string | null => {

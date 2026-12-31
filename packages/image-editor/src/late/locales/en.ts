@@ -31,6 +31,7 @@ export const en = {
   searchCommands: 'Search commands',
   // F6, the shell's key between the top bar and the editor (docs/spec/accessibility.md)
   regions: 'Move between the top bar and the editor',
+  statusBar: 'Status bar',
   // the Text tool's font picker (the shared FontPicker's strings)
   fontOnDevice: 'On this device',
   fontGladOffice: 'GladOffice fonts',
@@ -64,6 +65,9 @@ export const en = {
   alignTop: 'Align top edges',
   alignVCenter: 'Align vertical centers',
   alignBottom: 'Align bottom edges',
+  distributeH: 'Distribute horizontally',
+  distributeV: 'Distribute vertically',
+  autoSelectGroup: 'Auto-select group',
   // the notice while a filter runs on the whole layer (Filter menu, OK); {percent}: how much is done, as 40%
   applyingFilter: 'Applying the filter… {percent}',
   // Image menu and the Crop flyout: the upscale dialog's row, its undo steps and its notice
@@ -303,6 +307,5 @@ export const en = {
   lossTextSettings:
     'This text lost its Photoshop settings that this editor does not have, such as letter spacing, line spacing and alignment. Undo brings them back.',
   lossHdr: 'Saving leaves out the HDR gain map, so the photo looks less bright on an HDR screen.',
-  restoredFlat: 'Restored from a recovery copy. These adjustment layers are now pixels: {layers}',
   lossColors: 'Colors outside sRGB were converted to sRGB; saving writes the converted colors.',
 }

@@ -69,6 +69,7 @@ export const lerp = (a: number, b: number, w: number) => (w >= 1 ? b : w <= 0 ? 
  */
 export function blendLocal(base: BoneLocal, motion: BoneLocal, w: number): BoneLocal {
   return {
+    ...base,
     x: lerp(base.x, motion.x, w),
     y: lerp(base.y, motion.y, w),
     rotation: lerp(base.rotation, motion.rotation, w),
@@ -78,6 +79,7 @@ export function blendLocal(base: BoneLocal, motion: BoneLocal, w: number): BoneL
 /** The base plus the motion's offset from `rest`, times `w`. */
 export function addLocal(base: BoneLocal, motion: BoneLocal, rest: BoneLocal, w: number) {
   return {
+    ...base,
     x: base.x + w * (motion.x - rest.x),
     y: base.y + w * (motion.y - rest.y),
     rotation: base.rotation + w * (motion.rotation - rest.rotation),

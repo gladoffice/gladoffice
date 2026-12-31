@@ -135,6 +135,8 @@ it('Name on comments and Motion are stored at once and Follow the system stores 
   localStorage.setItem('gladoffice.ui.userName', 'Ada')
   await open()
   const name = box('settings-name')
+  // styled as the fields beside it
+  expect(name.closest('.gladoffice-form')).not.toBeNull()
   expect(name.closest('label')?.textContent).toBe('Name on comments')
   expect(name.value).toBe('Ada')
   name.value = 'Grace'

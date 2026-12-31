@@ -8,9 +8,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { luma } from '../src/adjust/maths'
 import { adjustmentDef, renderOf, type Values } from '../src/adjust/registry'
 import { applyImageOps, imageOpCatalogBody } from '../src/agent'
+import { asLayers } from '../src/codec'
 import { PictureDoc } from '../src/doc'
 import { decodePsd, encodePsd } from '../src/formats/psd'
-import { fromPsd } from '../src/layers/psd'
+import { composite } from '../src/layers/composite'
+import { forPsd, fromPsd } from '../src/layers/psd'
 import { adjust } from '../src/packs/adjust'
 import { blank } from '../src/pixels'
 import type { ToolContext } from '../src/tools/context'
@@ -119,6 +121,9 @@ describe('further adjustments', () => {
     expect(flat[0]).toBe(flat[1])
     expect(run('hslRanges', blue, { reds: { saturation: -100 } })).toEqual(blue)
     expect(run('hslRanges', grey, { master: { lightness: 100 } })).toEqual([255, 255, 255, 255])
+    // Master and the reds at −100 add up to grey, no further
+    const all = { saturation: -100 }
+    expect(run('hslRanges', red, { master: all, reds: all })).toEqual([120, 120, 120, 255])
     // an orange (30°) is half way between reds and yellows: half the reds' shift
     const orange = [200, 120, 40, 255]
     const half = run('hslRanges', orange, { reds: { lightness: -100 } })
@@ -234,114 +239,71 @@ describe('further adjustments', () => {
     expect(ours[1]!.adjustment!.values).toEqual(photo)
     expect(ours[2]!.adjustment!.values).toEqual(mixer)
     expect(ours[3]!.adjustment!.values).toEqual(selective)
-    // temperature and tint and HSL by colour have no PSD layer: their result is written as pixels
-    expect(adjustmentDef('temperatureTint')!.psd).toBeUndefined()
-    expect(adjustmentDef('hslRanges')!.psd).toBeUndefined()
   })
 
-  it('PSD writes temperature and tint and HSL by colour as their result on a pixel layer', async () => {
-    const red = [200, 40, 40, 255]
-    const base = { name: 'Base', visible: true, opacity: 1, pixels: solid(2, 1, red) }
-    const adjustment = (id: string, change: Values) => ({
-      name: id,
-      visible: true,
-      // PSD keeps opacity in 8 bits: 153 / 255 exactly
-      opacity: 0.6,
-      kind: 'adjustment' as const,
-      pixels: solid(0, 0, []),
-      adjustment: { id, values: { ...adjustmentDef(id)!.defaults(), ...change } },
+  it('temperature and tint, desaturate and HSL by colour look the same from a PSD, partly transparent pixels too', () => {
+    // every 17th level of each channel, each colour at two alphas
+    const levels = Array.from({ length: 16 }, (_, i) => i * 17)
+    const colours = levels.flatMap((r) => levels.flatMap((g) => levels.map((b) => [r, g, b])))
+    const pixels = blank(64, 128)
+    colours.forEach((c, i) => {
+      pixels.data.set([...c, 255], i * 8)
+      pixels.data.set([...c, 128], i * 8 + 4)
     })
-    const warm = adjustment('temperatureTint', { temperature: 100 })
-    const hsl = adjustment('hslRanges', { reds: { hue: 120, saturation: 0, lightness: 0 } })
-    const { forPsd } = await import('../src/layers/psd')
-    const written = await forPsd([base, warm, hsl], 2, 1)
-    const back = decodePsd(encodePsd(written, 2, 1, solid(2, 1, red)))
-    expect(back.layers.map((l) => [l.name, l.kind, l.adjustment, l.opacity])).toEqual([
-      ['Base', undefined, undefined, 1],
-      ['temperatureTint', undefined, undefined, 0.6],
-      ['hslRanges', undefined, undefined, 0.6],
-    ])
-    // each pixel layer holds what was under it, adjusted
-    const warmed = run('temperatureTint', red, { temperature: 100 })
-    expect([...back.layers[1]!.pixels.data.subarray(0, 4)]).toEqual(warmed)
-    const under = [0, 1, 2].map((i) => Math.round(red[i]! * 0.4 + warmed[i]! * 0.6))
-    const turned = run('hslRanges', [...under, 255], { reds: { hue: 120 } })
-    const got = [...back.layers[2]!.pixels.data.subarray(0, 4)]
-    for (const i of [0, 1, 2])
-      expect(Math.abs(got[i]! - turned[i]!), `channel ${i}`).toBeLessThan(4)
-    expect(got[1]).toBeGreaterThan(got[0]!)
-  })
-
-  it('PSD keeps a hidden temperature adjustment, alone or in a hidden group, as a hidden pixel layer', async () => {
-    const red = [200, 40, 40, 255]
-    const base = { name: 'Base', visible: true, opacity: 1, pixels: solid(2, 1, red) }
-    const warm = (name: string, extra: { visible: boolean; parent?: number }) => ({
-      name,
-      opacity: 1,
-      kind: 'adjustment' as const,
-      pixels: solid(0, 0, []),
-      adjustment: {
-        id: 'temperatureTint',
-        values: { ...adjustmentDef('temperatureTint')!.defaults(), temperature: 100 },
-      },
-      ...extra,
-    })
-    const group = {
-      id: 5,
-      name: 'Group',
-      visible: false,
-      opacity: 1,
-      kind: 'group' as const,
-      pixels: solid(0, 0, []),
-    }
-    const { forPsd } = await import('../src/layers/psd')
-    const written = await forPsd(
-      [
-        base,
-        warm('Alone', { visible: false }),
-        group,
-        warm('Inside', { visible: true, parent: 5 }),
-      ],
-      2,
-      1,
-    )
-    const back = decodePsd(encodePsd(written, 2, 1, solid(2, 1, red)))
-    expect(back.layers.map((l) => [l.name, l.kind, l.visible])).toEqual([
-      ['Base', undefined, true],
-      ['Alone', undefined, false],
-      ['Inside', undefined, true],
-      ['Group', 'group', false],
-    ])
-    const warmed = run('temperatureTint', red, { temperature: 100 })
-    expect([...back.layers[1]!.pixels.data.subarray(0, 4)]).toEqual(warmed)
-    expect([...back.layers[2]!.pixels.data.subarray(0, 4)]).toEqual(warmed)
-  })
-
-  it('a PSD stand-in is exact over opaque pixels and more solid over partly transparent ones', async () => {
-    const pixels = blank(2, 1)
-    pixels.data.set([200, 40, 40, 255, 200, 40, 40, 128])
     const base = { name: 'Base', visible: true, opacity: 1, pixels }
-    const warm = {
-      name: 'Warm',
-      visible: true,
-      opacity: 1,
-      kind: 'adjustment' as const,
-      pixels: solid(0, 0, []),
-      adjustment: {
-        id: 'temperatureTint',
-        values: { ...adjustmentDef('temperatureTint')!.defaults(), temperature: 100 },
-      },
+    const shift = (hue: number, saturation: number, lightness: number) => ({
+      hue,
+      saturation,
+      lightness,
+    })
+    const ranges = {
+      ...adjustmentDef('hslRanges')!.defaults(),
+      master: shift(5, -10, 0),
+      reds: shift(40, 20, -10),
+      magentas: shift(-30, -50, 15),
     }
-    const { forPsd } = await import('../src/layers/psd')
-    const { composite } = await import('../src/layers/composite')
-    const { asLayers } = await import('../src/codec')
-    const shown = composite(asLayers([base, warm]), 2, 1).data
-    const written = await forPsd([base, warm], 2, 1)
-    // what a PSD reader draws: the stand-in as a plain layer over the base
-    const read = composite(asLayers(written), 2, 1).data
-    expect([...read.subarray(0, 4)]).toEqual([...shown.subarray(0, 4)])
-    expect(shown[7]).toBe(128)
-    expect(read[7]).toBeGreaterThan(180)
+    const cases: [string, Values, string, number][] = [
+      ['temperatureTint', { temperature: 100, tint: -100 }, 'levels', 1],
+      ['temperatureTint', { temperature: -37, tint: 53 }, 'levels', 1],
+      ['desaturate', {}, 'channelMixer', 1],
+      ['hslRanges', ranges, 'hslRanges', 0],
+    ]
+    for (const [id, values, opens, off] of cases) {
+      const layers = [
+        base,
+        {
+          name: 'Mine',
+          visible: true,
+          opacity: 0.6,
+          kind: 'adjustment' as const,
+          pixels: blank(0, 0),
+          adjustment: { id, values },
+        },
+      ]
+      const back = fromPsd(decodePsd(encodePsd(forPsd(layers), 64, 128, pixels)).layers)
+      expect(back[1]).toMatchObject({ name: 'Mine', kind: 'adjustment', adjustment: { id: opens } })
+      const [was, now] = [layers, back].map((l) => composite(asLayers(l), 64, 128).data)
+      const most = was!.reduce((max, v, i) => Math.max(max, Math.abs(v - now![i]!)), 0)
+      expect(most, id).toBeLessThanOrEqual(off)
+    }
+  })
+
+  it('a Photoshop Hue/Saturation with ranges in their usual places opens as HSL by colour, others as Hue/Saturation', () => {
+    const master = { hue: 10, saturation: 0, lightness: 0 }
+    const reds = { a: 315, b: 345, c: 15, d: 45, hue: 40, saturation: 20, lightness: 0 }
+    const opened = (parts: object) => {
+      const psd = { type: 'hue/saturation', master, ...parts }
+      const layer = { name: 'a', visible: true, opacity: 1, pixels: blank(0, 0), psd }
+      return fromPsd([layer])[0]!.adjustment!
+    }
+    expect(opened({ reds })).toMatchObject({
+      id: 'hslRanges',
+      values: { master, reds: { hue: 40, saturation: 20, lightness: 0 } },
+    })
+    const plain = { id: 'hueSaturation', values: master }
+    expect(opened({})).toEqual(plain)
+    expect(opened({ reds: { ...reds, c: 30 } })).toEqual(plain)
+    expect(opened({ reds, colorize: true })).toEqual(plain)
   })
 
   it('the new adjustments are Image menu rows and image_apply ops', async () => {

@@ -72,7 +72,8 @@ gladoffice convert site.glad --to astro                      # a website or app 
 gladoffice convert deck.pptx --to handouts                   # a deck's slide pictures and notes in Word: deck-handouts.docx
 gladoffice convert clip.glad --to hyperframes                # a HyperFrames video composition (alias --to zip), not a website
 gladoffice convert clip.glad --to remotion                  # a video as a Remotion project: clip-remotion.zip
-gladoffice convert clip.glad --to mp4 --srt                 # the app's MP4 export in a local Chrome: sound, burned captions, .srt beside
+gladoffice convert clip.glad --to mp4 --srt                 # the app's MP4 export in a local Chrome: sound, burned captions, subtitles-clip.srt beside (clip.srt with --no-captions)
+gladoffice convert talk.glad --to mp4 --recording           # the talk recorded while presenting: its voice, slides and clicks
 gladoffice convert clip.glad --to mp4 --fps 60 --resolution 720 --quality very-high --no-sound --no-captions
 gladoffice convert clip.glad --to mp4 --run-code            # code elements you trust drawn frame by frame (sandboxed, offline); else posters
 gladoffice convert deck.pptx --to gif                       # also webm, apng, webp, svg, docx, html, hyperframes, zip (slide PNGs)
@@ -112,7 +113,7 @@ gladoffice sheet check book.xlsx --fail-on warning          # exit 5 on a warnin
 gladoffice create --type docx --from report.md --out report.docx   # or --from fragment.html (restricted HTML)
 gladoffice docs read report.docx [--range 0-9] [--html] [--full] [--comments] [--revisions] [--header-footer] --json
 gladoffice docs apply report.docx --ops ops.json [--dry-run]   # target: {"id":"1A2B3C4D"} (docs read's id), blockIndexes, nodeType…
-gladoffice docs check report.docx --json                    # also fake_heading (bold or large body lines), with a setHeadingLevel fix
+gladoffice docs check report.docx --json                    # also accessibility: missing_alt_text, fake_heading, table_header, low_contrast…, with the fixing op in suggest
 echo '[{"op":"setDocumentInfo","title":"Q3 report","authors":[]}]' | gladoffice docs apply report.docx --ops -   # the file's Info (also sheet, slides, design; audio: a project's meta and a sound's tags, with album and date); read gives detail.info
 gladoffice convert report.docx --to gladdoc --out report.gladdoc [--folder]   # a document kept in git (also: convert report.docx report.gladdoc/)
 gladoffice gladdoc check report.gladdoc   # after a git merge: conflict markers, unknown fields, ids, with file and line
@@ -160,7 +161,7 @@ gladoffice image apply photo.png --ops caption.json --out captioned.png   # a `t
 gladoffice image apply photo.webp --ops resize.json --out web.jpg --quality 85   # PNG JPEG WebP GIF TIFF PSD TGA BMP; JPEG, lossy WebP and BMP via a local Chrome
 gladoffice image apply logo.psd --out logo.png --colors 64 --dither   # no ops: only converts; --lossless for WebP
 gladoffice convert photo.jpg --to webp --quality 80        # png/jpg/webp/gif/psd/tif/tga/bmp→each other, the same save options
-gladoffice convert song.gladmusic --to musicxml|mid|abc      # and score.musicxml|.mxl|.mid|.abc --to gladmusic
+gladoffice convert song.gladmusic --to musicxml|mid|abc      # and score.musicxml|.mxl|.mscz|.mid|.abc --to gladmusic
 gladoffice audio read voice.wav --json                        # tracks, loudness, quiet stretches, sections (WAV, FLAC; MP3, M4A, Ogg with a local Chrome)
 gladoffice audio apply voice.wav --ops ops.json [--dry-run] [--quiet] [--out voice.flac] [--bits 24]   # the Audio editor's ops (`gladoffice guide audio`)
 gladoffice audio check voice.wav [--target -16] --json
@@ -196,7 +197,7 @@ gladoffice svg apply walk.svg --ops ops.json --mode best-effort  # any apply: th
 gladoffice inspect report.docx [--json]                     # hidden data by category: properties, comments, tracked changes, hidden sheets/slides/text, notes, picture metadata…
 gladoffice clean report.docx --remove comments,revisions,defaults [--out shared.docx]   # removes those categories (ids from inspect, defaults or all); tracked changes are accepted
 gladoffice merge invoice-template.docx --data values.json --out invoice.docx [--on-missing error]
-gladoffice merge letter.docx --data records.json --out letters.docx [--split --out 'letter-{n}.docx']   # an array of records: one docx, a section each, or one file each; a table row naming {{items.x}} repeats (docs/spec/cli-merge.md)
+gladoffice merge letter.docx --data records.json --out letters.docx [--split --out 'letter-{n}.docx'] [--labels]   # an array of records: one docx, a section each, or one file each, or (--labels) a sheet of labels from the first table; Word's MERGEFIELDs are filled too; a table row naming {{items.x}} repeats (docs/spec/cli-merge.md)
 gladoffice pdf read scan.pdf [--page 3 | --range 1-5] [--full] --json
 gladoffice pdf read contract.pdf --with notes,bookmarks,security --find "Jane Doe" --json   # also links, images, attachments, sizes, decorations or all; matches = where the text is
 gladoffice pdf apply form.pdf --ops ops.json [--out filled.pdf] [--dry-run] [--password pw]   # the PDF editor AI's ops (`gladoffice guide pdf`): fill and flatten form fields, insert another PDF's pages, rotate, delete, reorder, extract and split into files, redact text or areas, remove the metadata
@@ -312,17 +313,16 @@ open).
 | A range compared or signed inside a function that takes arrays, `=MAX(-B1:B3)`, `=SUM(B1:B3>1)`                              | not computed: `#NAME?`                                                                                                                          |
 | `REGEXTEST` with a pattern outside the subset both GladOffice engines share (look-around, back-references, `\b`, `(a+)+`, …) | not computed: `#NAME?` (`docs/spec/editors/spreadsheet.md`, Formula functions the headless engine adds)                                         |
 
-`sheet apply` never writes the engine's results into the file. A batch that changes
+`sheet apply` never writes the engine's results into an existing workbook. A batch that changes
 values, formulas, rows, columns, sheets, names, tables, pivots, filters or links leaves
 every formula of the workbook without its stored result and marks the workbook to
 recalculate on open (`fullCalcOnLoad`), so Excel and GladOffice compute every result
 themselves; a batch of styles or metadata only keeps every stored result byte for byte
 (`docs/spec/editors/spreadsheet.md`, Formula results in the saved file). A program that
 reads values without a formula engine (openpyxl, pandas) sees no result for those formulas
-until a spreadsheet application saves the file again. A brand-new workbook, one `create`
-makes or `convert` (or `sheet apply --out`) converts from another format, is the exception:
-each formula the local engine can compute stores its result (`engine_values` counts them),
-and `fullCalcOnLoad` is still set. The formulas a batch writes are
+until a spreadsheet application saves the file again. A new workbook has them: `create`, and an
+.xlsx converted from another format, store the engine's result for each formula it can compute
+(`engine_values`; `formulas_without_value` counts the others), and Excel still recalculates on open. The formulas a batch writes are
 checked with the engine: those it cannot calculate are listed in the `formulas_not_cached`
 warning. A workbook that calculates manually (`calcMode="manual"`) keeps its mode and gets
 the `manual_calculation` warning. A formula such as `=B2:B5*2` is saved as a dynamic array
@@ -469,7 +469,9 @@ Use `gladoffice guide design flyThrough` for the fly-through ops and
 
 `page` is a 0-based index or a page id; an op given an element `id` and a `page` the element
 is not on is refused with the element's look-alikes on that page, and `addPage` with
-`duplicate` returns `copies` (original id → copy id). `resizeDocument` sets the page size. `design check` runs
+`duplicate` returns `copies` (original id → copy id). `resizeDocument` sets the page size. `setFold` folds
+a design's pages as a leaflet (`roll`, `half`, `z`, `gate`, `accordion`, `cross`) and returns the
+panels to place content in, as `design read --json` lists them. `design check` runs
 the validator the GladOffice template library is held to (a font that is not a GladOffice font,
 such as a device font, text overflow and off-page elements are warnings), then the
 layout critic (overflow, overlap, contrast, small text, alignment, gaps, orphans,

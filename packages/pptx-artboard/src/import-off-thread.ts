@@ -5,6 +5,9 @@ import type { ImportProgress, ImportReply, ImportRequest, ImportResult } from '.
 import { applyRaster, reportKey } from './import-pictures'
 import { rasterizeOnPage } from './import-raster'
 
+/** how long the import may go without another slide read */
+const QUIET_MS = 180_000
+
 function createImportWorker() {
   return createTimedWorker<ImportRequest, ImportReply>({
     create: () =>
@@ -39,7 +42,14 @@ export async function importPptxOffThread(
     reply = await worker.run(
       { bytes, ...(name === undefined ? {} : { name }) },
       {
-        ...(progress ? { progress: (value) => progress(...(value as ImportProgress)) } : {}),
+        timeoutMs: QUIET_MS,
+        quiet: true,
+        ...(progress && {
+          progress: (value) => {
+            const [n, count] = value as ImportProgress
+            if (count) progress(n, count)
+          },
+        }),
         ...(signal ? { signal } : {}),
       },
     )

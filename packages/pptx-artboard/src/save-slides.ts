@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Saving onto the original: slide order, layouts, placeholders, connectors, size, new pages and masters (save.ts).
+// Saving onto the original: slide order, layouts, placeholders, connectors, size and new pages (save.ts).
 import {
-  masterGraphicsFor,
+  onLayoutBackground,
   routeConnectors,
   type ArtboardDocument,
   type CanvasElement,
@@ -21,7 +21,6 @@ import {
   materializeSlide,
   moveSlide,
   patchedElementXml,
-  patchSlideXml,
   reorderElement,
   setElementConnection,
   setSlideBgGraphicsHidden,
@@ -32,6 +31,7 @@ import {
 import {
   background,
   backgroundImage,
+  glue,
   writeElements,
   writeSlideSettings,
   type ExportNotice,
@@ -39,13 +39,12 @@ import {
   type PlaceholderSlot,
   type Written,
 } from './export'
-import type { ChartBooks } from './chart'
+import { chartMark, type ChartBooks } from './chart'
 import type { PptxSource } from './import'
 import { placeholderRoles } from './placeholder-roles'
 import { canonical, graphic, originIn, same, unframed } from './save-compare'
-import { cxnRef, moveFrame, placementOf } from './save-elements'
-import { hideInPlace } from './hidden'
-import { masterOfOwnIds } from './shape-ids'
+import { cxnRef } from './save-elements'
+import { mastersFit, type Redrawn } from './save-masters'
 
 /** The package a deck was opened from, what each page came from, and the deck as loaded. */
 export interface PptxBase {
@@ -146,7 +145,9 @@ function copiedFrom(
     const pair = (a: CanvasElement[], b: CanvasElement[]) => {
       const left = [...b]
       for (const e of a) {
-        const at = left.findIndex((x) => x.type === e.type && x.name === e.name)
+        const at = left.findIndex(
+          (x) => x.type === e.type && x.name === e.name && chartMark(x) === chartMark(e),
+        )
         if (at < 0) continue
         const [x] = left.splice(at, 1)
         ids.set(e.id, x!.id)
@@ -361,6 +362,38 @@ export function unrouted(page: Page, was: Page | undefined): Page {
   }
 }
 
+/** the page's groups, nested ones too, and the elements in them */
+export function grouping(els: CanvasElement[]) {
+  const groups = new Map<string, CanvasElement[]>()
+  const members = new Set<string>()
+  const walk = (list: CanvasElement[], inGroup: boolean) => {
+    for (const e of list) {
+      if (inGroup) members.add(e.id)
+      if (e.type !== 'group') continue
+      groups.set(e.id, e.children)
+      walk(e.children, true)
+    }
+  }
+  walk(els, false)
+  return { groups, members }
+}
+
+/**
+ * Glues the connectors of a page once it is written. Those written again glue to shapes written
+ * in another element (a group's connector to a shape outside it) or kept as they were; a group,
+ * however many of its shapes are written, or an element written as several shapes has no one
+ * shape to glue to.
+ */
+export function glueShapes(...on: Parameters<typeof rebindConnectors>): void {
+  const [slide, page, , map, children, rewritten] = on
+  const { groups } = grouping(page.elements)
+  glue(slide, rewritten, (id) => {
+    const shapes = groups.has(id) ? undefined : (children[id] ?? map[id])
+    return Array.isArray(shapes) && shapes.length === 1 ? shapes[0] : undefined
+  })
+  rebindConnectors(...on)
+}
+
 /**
  * Connector glue onto the shapes as saved: PowerPoint's stCxn/endCxn name shape ids, and an
  * element written again has new ones. An end the document glues goes to its element; an
@@ -368,10 +401,10 @@ export function unrouted(page: Page, was: Page | undefined): Page {
  * its shape to the new id, and comes unglued when the shape went. Glue that does not
  * change leaves the connector's XML as it was.
  */
-export function rebindConnectors(
+function rebindConnectors(
   slide: Slide,
   page: Page,
-  from: PptxSource['pages'][string],
+  from: Pick<PptxSource['pages'][string], 'elements' | 'children'>,
   map: PptxSource['pages'][string]['elements'],
   children: Record<string, number[]>,
   rewritten: Written,
@@ -421,6 +454,13 @@ export function rebindConnectors(
   }
   walk(page.elements)
   const shapesOf = (id: string) => children[id] ?? map[id]
+  const groupIds = new Set(
+    slide.elements.flatMap((e) =>
+      [...e.anchor.originalXml.matchAll(/<p:nvGrpSpPr>\s*<p:cNvPr\b[^>]*?\sid="(\d+)"/g)].map((m) =>
+        Number(m[1]),
+      ),
+    ),
+  )
   for (const line of all.values()) {
     const spids = shapesOf(line.id)
     if (line.type !== 'line' || !Array.isArray(spids) || spids.length !== 1) continue
@@ -437,12 +477,12 @@ export function rebindConnectors(
       const glued = line.connector?.[which]
       const target = glued && all.get(glued.id)
       const ids = glued && shapesOf(glued.id)
-      // a group written again is its children's shapes, which glue cannot name
+      // a group written as loose shapes has none that glue could name
       const one =
         target &&
         Array.isArray(ids) &&
         ids.length === 1 &&
-        (target.type !== 'group' || same(ids, from.elements[glued.id]))
+        (target.type !== 'group' || groupIds.has(ids[0]!))
           ? ids[0]!
           : undefined
       if (group) {
@@ -500,44 +540,6 @@ export function writeSlideSize(opened: OpenedPptx, cx: number, cy: number) {
   opened.deck.size = { cx, cy }
 }
 
-/**
- * Whether the layout of new slide `index` draws the page's master graphics: they are
- * those the master draws on a slide of the original on that layout (with none, those of
- * the master and layout pages as opened, as New Slide gives them). A slide pasted from
- * another deck (Keep Source Formatting), or one whose graphics were hidden, does not fit.
- */
-export function mastersFit(
-  opened: OpenedPptx,
-  index: number,
-  doc: ArtboardDocument,
-  page: Page,
-  base: PptxBase,
-): boolean {
-  const slide = opened.deck.slides[index]!
-  const key = (p: Page, drawn: (el: CanvasElement) => boolean) =>
-    canonical(p.elements.filter((el) => el.master && drawn(el)).map(graphic))
-  const want = key(page, () => true)
-  const layoutNow = new Map(doc.pages.map((p) => [p.id, p.layout]))
-  let compared = false
-  for (const p of base.snapshot.pages) {
-    // a slide this save moves to another layout does not show what that layout draws
-    if (layoutNow.get(p.id) !== p.layout) continue
-    const from = base.source.pages[p.id]
-    const other = from && opened.deck.slides.find((s) => s.path === from.slide)
-    if (!other || other.masterSpHidden) continue
-    if (other.layoutPath !== slide.layoutPath) continue
-    // what the master draws there (a graphic a save wrote onto the slide is the slide's)
-    if (key(p, (el) => from.elements[el.id] === 'decoration') === want) return true
-    compared = true
-  }
-  if (compared) return false
-  // no slide on this layout to compare with: what the master and the layout draw, as the
-  // deck was opened (Slide Master view's pages); else no graphics fit a layout that has none
-  const drawn = masterGraphicsFor({ ...base.snapshot, pages: [] }, slide.layoutPath ?? '')
-  if (drawn) return canonical(drawn.map(graphic)) === want
-  return want === '[]' && !slide.decorations?.length
-}
-
 /** Write a page that has no slide to keep from scratch, as the export does. Returns what
  * was written, and whether the page's master graphics were left to the master. */
 export async function writeNewPage(
@@ -549,17 +551,20 @@ export async function writeNewPage(
   load: LoadImage,
   notice: ExportNotice[],
   books: ChartBooks,
+  redrawn: Redrawn,
 ): Promise<{ written: Written; fits: boolean }> {
   // a new slide may bring its layout's empty placeholders: start empty, as the page says
   for (const el of [...opened.deck.slides[index]!.elements])
     deleteElement(opened, opened.deck.slides[index]!, el.id)
-  background(opened, opened.deck.slides[index]!, page.background)
-  if (page.backgroundImage)
+  const inherits =
+    opened.deck.slides[index]!.layoutPath === page.layout && onLayoutBackground(doc, page)
+  if (!inherits) background(opened, opened.deck.slides[index]!, page.background)
+  if (!inherits && page.backgroundImage)
     await backgroundImage(opened, opened.deck.slides[index]!, page.backgroundImage, load)
   const pages = doc.pages.map((p) => p.id)
   // master graphics that are this layout's stay the master's: the new slide shows them;
   // others (docs/spec/pptx-mapping.md) are written as the slide's own, the master's hidden
-  const fits = mastersFit(opened, index, doc, page, base)
+  const fits = mastersFit(opened, index, doc, page, base, redrawn)
   if (!fits) setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, true)
   const own = fits ? page.elements.filter((el) => !el.master) : page.elements
   // on its own layout, its placeholders are that layout's
@@ -568,73 +573,6 @@ export async function writeNewPage(
       ? placeholderSlots(opened, index, page)
       : undefined
   const written = await writeElements(opened, index, own, load, notice, pages, slots, books)
-  writeSlideSettings(opened, index, doc, page, written, notice)
+  writeSlideSettings(opened, index, doc, page, written, notice, base.source.effects)
   return { written, fits }
-}
-
-/** A master or layout part with another name. */
-export const named = (xml: string, name: string): string =>
-  // the start tag by its quoted attributes (a raw `>` may stand in one); a function, so a
-  // name with `$&` or `$1` stays literal
-  xml.replace(
-    /<p:cSld\b(?:\s+[\w:]+\s*=\s*(?:"[^"]*"|'[^']*'))*\s*>/,
-    () => `<p:cSld name="${escapeXmlAttr(name)}">`,
-  )
-
-/**
- * Slide Master view's edits that PowerPoint's master and layout parts take back: the
- * background, and the moves, resizes, deletions and hiding of their own shapes. The rest
- * reaches PowerPoint through the slides (docs/spec/editors.md, Slide Master view).
- */
-export async function writeMasters(
-  opened: OpenedPptx,
-  doc: ArtboardDocument,
-  base: PptxBase,
-  load: LoadImage,
-  source: PptxSource,
-): Promise<void> {
-  if (!base.source.masters) return
-  source.masters = {}
-  const before = new Map((base.snapshot.masters ?? []).map((m) => [m.id, m]))
-  // the layouts before their master: a box without a place of its own is read at its master's,
-  // and would be moved twice once that is written
-  for (const mp of [...(doc.masters ?? [])].reverse()) {
-    const from = base.source.masters[mp.id]
-    const old = before.get(mp.id)
-    if (!from || !old) continue
-    const map: Record<string, number[]> = {}
-    source.masters[mp.id] = { ...from, elements: map }
-    // a renamed layout (the agent's renameLayout): its `<p:cSld name>`
-    const xml = mp.name !== old.name ? opened.archive.readText(from.part) : undefined
-    if (xml) opened.archive.entries.set(from.part, new TextEncoder().encode(named(xml, mp.name)))
-    if (same(mp.page, old.page)) {
-      Object.assign(map, from.elements)
-      continue
-    }
-    const part = masterOfOwnIds(opened.archive, from.part)
-    if (!part) continue
-    const now = new Map(mp.page.elements.map((e) => [e.id, e]))
-    for (const was of old.page.elements) {
-      const spids = from.elements[was.id] ?? []
-      const live = part.elements.find((e) => spids.includes(elementSpid(e) ?? -1))
-      const el = now.get(was.id)
-      if (!live) continue
-      if (!el) {
-        deleteElement(opened, part, live.id)
-        continue
-      }
-      map[el.id] = spids
-      if (!same(el, was) && !same(placementOf(el), placementOf(was))) moveFrame(live, el, was)
-    }
-    hideInPlace(part, mp.page.elements, old.page.elements, from)
-    if (
-      !same(mp.page.background, old.page.background) ||
-      !same(mp.page.backgroundImage, old.page.backgroundImage)
-    ) {
-      background(opened, part, mp.page.background)
-      if (mp.page.backgroundImage)
-        await backgroundImage(opened, part, mp.page.backgroundImage, load)
-    }
-    opened.archive.entries.set(from.part, new TextEncoder().encode(patchSlideXml(part)))
-  }
 }

@@ -32,7 +32,7 @@ import { applyTemplateTo, searchTemplates, writeContentTo } from '../formats/des
 import { templateQuery } from '@gladoffice/artboard/agent/templates'
 import type { IgnoredField } from '@gladoffice/artboard/agent/content'
 import { describeMasters, hasMasters } from '@gladoffice/artboard/agent/master-ops'
-import { critiqueDesign } from '@gladoffice/artboard/agent/critic'
+import { critiqueWithFixes } from '@gladoffice/artboard/agent/design-fix'
 import { cliLayouter } from '../formats/font-layouter'
 import { pageTexts, reviewErrors } from '@gladoffice/artboard/agent/design-review'
 import { reviewDetail } from '../review'
@@ -438,7 +438,7 @@ async function designFindings(
 ) {
   // the critic (docs/spec/agent-editors.md, Design critic), measured with the GladOffice
   // fonts' advances where the files are here, else the estimate
-  const issues = critiqueDesign(doc, {
+  const issues = critiqueWithFixes(doc, {
     layouter: await cliLayouter(ctx.env),
     estimate: true,
     ...(only === undefined ? {} : { pages: [only] }),
@@ -468,6 +468,7 @@ async function designFindings(
       box: i.box,
       // the critic is shared with the app, whose tools its advice may name
       fix: i.fix && outsideApp(i.fix, 'cli'),
+      ...(i.ops ? { ops: i.ops } : {}),
     })),
   ]
   return { issues, motion, drafts }

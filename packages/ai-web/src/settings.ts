@@ -584,8 +584,11 @@ export function usableConfiguration(configuration: AiConfiguration | null | unde
  */
 export const noEndpoint = (provider: Provider | undefined): boolean =>
   provider === 'acp' || provider === 'prompt'
-/** A Forget whose write failed: the key still in storage stays forgotten for this page. */
-let forgottenHere = false
+/**
+ * The last Forget (its revision) until storage takes it or a newer save, else 0: the key still
+ * in storage stays forgotten for this page.
+ */
+let forgottenHere = 0
 /**
  * Another window's save or Forget takes effect when this window comes back to the front
  * (owner decision, 2026-12-07; docs/spec/ai.md, Other windows): the shell calls this then,
@@ -687,7 +690,6 @@ export async function setConfiguration(
 ): Promise<ConfigurationUpdateResult> {
   // an editor frame never writes settings: they are saved in the shell's key tab
   if (shellHost()) throw new Error('AI settings are saved in the app, not in an editor.')
-  forgottenHere = false
   // the form's held key (`KEY_HELD_BY_SHELL`) is the key stored now, for the same provider
   // origin only: a key never moves to another provider or endpoint, nor comes back once gone
   let apiKey = input.apiKey
@@ -722,6 +724,8 @@ export async function setConfiguration(
   const held = sealed ? { ...config, sealed } : config
   const previous = copyVault()
   const revision = nextRevision()
+  const forgotten = forgottenHere
+  let written = false
   // A remembered replacement is unavailable until storage acknowledges it. The
   // old provider is revoked now, never after a slow persistence operation.
   session.configuration = config.remember ? null : config
@@ -731,8 +735,9 @@ export async function setConfiguration(
     // a sealed key is stored without the key itself
     await writeRemembered(
       config.remember ? (sealed ? { ...held, apiKey: '' } : config) : null,
-      () => session.revision === revision,
+      () => (written = session.revision === revision),
     )
+    if (written && forgottenHere === forgotten) forgottenHere = 0
   } catch (error) {
     if (config.remember) {
       if (session.revision === revision) {
@@ -766,7 +771,7 @@ export async function setConfiguration(
 }
 export async function forgetConfiguration(): Promise<ForgetConfigurationResult> {
   if (shellHost()) throw new Error('AI settings are saved in the app, not in an editor.')
-  nextRevision()
+  const forgotten = (forgottenHere = nextRevision())
   // Revocation takes effect immediately, even while storage is blocked or a
   // prior settings read/write is pending. Null also suppresses future reloads.
   session.configuration = null
@@ -776,9 +781,9 @@ export async function forgetConfiguration(): Promise<ForgetConfigurationResult> 
   notifyChange()
   try {
     await writeRemembered(null)
+    if (forgottenHere === forgotten) forgottenHere = 0
     return {}
   } catch {
-    forgottenHere = true
     return {
       warning: en.forgetPartial,
     }

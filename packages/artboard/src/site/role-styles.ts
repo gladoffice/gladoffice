@@ -118,6 +118,10 @@ function shapeRadius(s: ShapeElement | ImageElement): number {
   return 0
 }
 
+/** about how wide a text of one line is, its letter spacing with it */
+export const textWidth = (t: Pick<TextElement, 'text' | 'fontSize' | 'letterSpacing'>): number =>
+  Math.ceil(Array.from(t.text).length * t.fontSize * (0.6 + t.letterSpacing))
+
 function buttonOf(frame: GroupElement): RoleButtonStyle | undefined {
   const ground = groundOf(frame)
   const label = frame.children.find((c): c is TextElement => c.type === 'text' && c.role === 'cta')
@@ -125,10 +129,13 @@ function buttonOf(frame: GroupElement): RoleButtonStyle | undefined {
   const fill =
     ground.type === 'shape' && typeof ground.fill === 'string' ? ground.fill : 'transparent'
   const pad = frame.autoLayout?.padding
+  // a label as wide as its button, centred in it, has its padding beside the words
+  const centred = label.align === 'center' && label.width >= frame.width - 1
+  const left = centred ? Math.max(0, (frame.width - textWidth(label)) / 2) : label.x
   const style: RoleButtonStyle = {
     fill,
     radius: shapeRadius(ground),
-    paddingX: Math.round(pad ? pad.l : label.x),
+    paddingX: Math.round(pad?.l || left),
     paddingY: Math.round(pad ? pad.t : label.y),
   }
   const stroke = ground.type === 'shape' ? ground.stroke : undefined

@@ -203,6 +203,22 @@ describe('shiftFormulaRefs at the grid edge', () => {
 })
 
 describe('offsetFormulaRefs', () => {
+  it('a sheet name that holds a cell address stays before whole columns and rows', () => {
+    const copied = (formula: string) => offsetFormulaRefs(formula, 1, 1)
+    expect(copied("=SUM('Q1 Sales'!$B:$B)")).toBe("=SUM('Q1 Sales'!$B:$B)")
+    expect(copied("=SUM('Q1 Sales'!B:B,'Q1''s A1'!2:3)+'Q1 Sales'!B2")).toBe(
+      "=SUM('Q1 Sales'!C:C,'Q1''s A1'!3:4)+'Q1 Sales'!C3",
+    )
+  })
+
+  it('a sheet name with a double quote stays, and the references beside it move', () => {
+    const copied = (formula: string) => offsetFormulaRefs(formula, 1, 1)
+    expect(copied(`=SUM('Q1 "Sales"'!B:B)+A1`)).toBe(`=SUM('Q1 "Sales"'!C:C)+B2`)
+    expect(copied(`='5" pipe'!A1&"it's A1"&'5" pipe'!B2`)).toBe(
+      `='5" pipe'!B2&"it's A1"&'5" pipe'!C3`,
+    )
+  })
+
   it('shifts unquoted Unicode sheet references on fill, including whole rows and columns', () => {
     expect(offsetFormulaRefs('=\u660e\u7ec6!B2', 1, 0)).toBe('=\u660e\u7ec6!B3')
     expect(offsetFormulaRefs('=SUM(\u660e\u7ec6!$B2:C$4,\u96c6\u8a08!B:D,بيانات!2:4)', 1, 1)).toBe(

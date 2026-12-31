@@ -9,8 +9,10 @@
     RenameBoneCommand,
     ReparentBoneCommand,
   } from '../../store/bone-commands'
+  import { msg } from '../../i18n'
   import { getEditor } from '../../store/editor.svelte'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
+  import { autoRigNames, AutoRigCommand } from '../../library/auto-rig'
   import { motionsFor } from '../../library/motion'
   import MotionMenu from './MotionMenu.svelte'
   import { boneEntries, boneParts } from './tree'
@@ -32,6 +34,7 @@
   const selectedId = $derived(editor.selection.selectedBoneId)
   const constraints = $derived(project.ik ?? [])
   const motions = $derived(motionsFor(project))
+  const names = $derived(entries.length ? { found: [], missing: [] } : autoRigNames(project))
   const targetIds = $derived(new Set(validIk(project).map((constraint) => constraint.targetId)))
   // the bend shown: the constraint's own in Design mode, the keyed one at the playhead in Animate
   const bendTime = $derived(editor.mode.mode === 'design' ? null : editor.playback.currentTime)
@@ -120,6 +123,12 @@
     dropId = null
   }
 
+  function rigByNames() {
+    if (names.missing.length)
+      editor.showToast(msg('bones.autoRigMissing', { names: names.missing.join(', ') }), 'error')
+    else editor.document.execute(AutoRigCommand())
+  }
+
   function boneName(id: BoneId): string {
     return project.bones?.[id]?.name ?? id
   }
@@ -143,6 +152,14 @@
             tool: t('bones.tool'),
             shortcut: t('bones.toolKey'),
           })}</span
+        >
+      {/if}
+      {#if names.found.length > 2}
+        <button
+          type="button"
+          data-command="svg.bones.autoRig"
+          title={t('bones.autoRigHint')}
+          onclick={rigByNames}>{t('bones.autoRig')}</button
         >
       {/if}
     </div>

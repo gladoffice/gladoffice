@@ -496,8 +496,6 @@ export const en = {
   'No notes for this slide': 'No notes for this slide',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Editable slides (.pptx)',
-  'Loop until Esc and Show without animation could not be saved in this PowerPoint file':
-    'Loop until Esc and Show without animation could not be saved in this PowerPoint file',
   '{count} elements could not be exported to PowerPoint':
     '{count} elements could not be exported to PowerPoint',
   'PowerPoint plays {count} animation effects as others or leaves them out':
@@ -721,6 +719,17 @@ export const en = {
   'From beginning': 'From beginning',
   'From current slide': 'From current slide',
   'Next placeholder': 'Next placeholder',
+  'Record…': 'Record…',
+  'Record the presentation': 'Record the presentation',
+  'Recorded: {time}': 'Recorded: {time}',
+  'Open as a video': 'Open as a video',
+  'None of the recorded slides is in this presentation any more.':
+    'None of the recorded slides is in this presentation any more.',
+  'Your voice, the slides and your clicks are recorded while you present, and kept in this presentation. Nothing leaves this device.':
+    'Your voice, the slides and your clicks are recorded while you present, and kept in this presentation. Nothing leaves this device.',
+  'Recording again replaces the recording.': 'Recording again replaces the recording.',
+  'The microphone stopped. What was recorded is kept.':
+    'The microphone stopped. What was recorded is kept.',
   'Custom slide show…': 'Custom slide show…',
   'Custom Shows': 'Custom Shows',
   'Custom Show': 'Custom Show',
@@ -818,6 +827,10 @@ export const en = {
   'Memes & jokes|look group': 'Memes & jokes|look group',
   // the fly-through looks for what it does; the kinds' looks use the kind names
   'Zoom reveal|fly-through look': 'Zoom reveal|fly-through look',
+  'Search motions': 'Search motions',
+  'Loading motions…': 'Loading motions…',
+  'Could not load motions': 'Could not load motions',
+  'No motions found': 'No motions found',
   'Use|what a template is for': 'Use|what a template is for',
   'Search uses': 'Search uses',
   'Loading uses…': 'Loading uses…',
@@ -1371,6 +1384,7 @@ export const en = {
   Pen: 'Pen',
   'Pen (⌘P)': 'Pen (⌘P)',
   'Laser pointer': 'Laser pointer',
+  'Highlighter (⌘I)': 'Highlighter (⌘I)',
   'Laser pointer (⌘L)': 'Laser pointer (⌘L)',
   'Black screen': 'Black screen',
   'Black screen (B)': 'Black screen (B)',
@@ -1581,6 +1595,7 @@ export const en = {
   'Café|sound': 'Café|sound',
   'Office|sound': 'Office|sound',
   'City traffic|sound': 'City traffic|sound',
+  'Keep your ink annotations?': 'Keep your ink annotations?',
   'Keep the new slide timings?': 'Keep the new slide timings?',
   Keep: 'Keep',
   "Don't keep": "Don't keep",
@@ -2295,6 +2310,7 @@ export const en = {
     'An animated picture from another app is shown still in the video.',
   'Some code did not run, so its poster is shown.':
     'Some code did not run, so its poster is shown.',
+  'Light fields are shown still in the video.': 'Light fields are shown still in the video.',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':
     'Living photos are shown still: this browser cannot draw them (no WebGL).',
   'Some sounds could not be read and are left out: {names}':
@@ -3507,6 +3523,60 @@ export const en = {
     'Replace the captions of this video with the transcript?',
   '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
     '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}',
+  'Half fold': 'Half fold',
+  'Roll fold (trifold)': 'Roll fold (trifold)',
+  'Z fold': 'Z fold',
+  'Gate fold': 'Gate fold',
+  'Accordion fold': 'Accordion fold',
+  'Cross fold (map)': 'Cross fold (map)',
+  'Cover|leaflet': 'Cover|leaflet',
+  'Cover, left half': 'Cover, left half',
+  'Cover, right half': 'Cover, right half',
+  'Cover, top half': 'Cover, top half',
+  'Cover, bottom half': 'Cover, bottom half',
+  'Back cover': 'Back cover',
+  'Inside flap': 'Inside flap',
+  'Outside {n}': 'Outside {n}',
+  'Inside {n}': 'Inside {n}',
+  'Opening {n}': 'Opening {n}',
+  '{panel} (upside down)': '{panel} (upside down)',
+  'Hide fold guides': 'Hide fold guides',
+  'Show fold guides': 'Show fold guides',
+  'Bleed and crop marks': 'Bleed and crop marks',
+  'This file cannot be opened: reading it takes too long.':
+    'This file cannot be opened: reading it takes too long.',
+  'Add a pause point': 'Add a pause point',
+  'Remove the pause point': 'Remove the pause point',
+  'Pause point {n}': 'Pause point {n}',
+  'Notes from {time}': 'Notes from {time}',
+  'The slide plays on a clock and waits for a click at each pause point.':
+    'The slide plays on a clock and waits for a click at each pause point.',
+  // ── Check design (docs/spec/editors/design-editing.md)
+  'Check design': 'Check design',
+  'Checking…': 'Checking…',
+  'No problems found': 'No problems found',
+  'The design could not be checked': 'The design could not be checked',
+  Fix: 'Fix',
+  'Text does not fit its box': 'Text does not fit its box',
+  'Letters are too far apart': 'Letters are too far apart',
+  'Text runs off the page': 'Text runs off the page',
+  'Text overlaps or is covered': 'Text overlaps or is covered',
+  'A line or shape crosses the text': 'A line or shape crosses the text',
+  'Placeholder text is left': 'Placeholder text is left',
+  'Text is hard to read on the picture': 'Text is hard to read on the picture',
+  'Text has low contrast': 'Text has low contrast',
+  'Text is too small': 'Text is too small',
+  'One word is alone on the last line': 'One word is alone on the last line',
+  'A line breaks at the wrong punctuation': 'A line breaks at the wrong punctuation',
+  'Elements almost line up': 'Elements almost line up',
+  'Gaps are uneven': 'Gaps are uneven',
+  'A large area is empty': 'A large area is empty',
+  'A box is almost empty': 'A box is almost empty',
+  'Too many fonts': 'Too many fonts',
+  'Too many colors': 'Too many colors',
+  'The picture is stretched': 'The picture is stretched',
+  'The picture is enlarged too much': 'The picture is enlarged too much',
+  'A picture frame is empty': 'A picture frame is empty',
 }
 
 export type MessageKey = keyof typeof en

@@ -27,9 +27,10 @@ import { createTable } from '../../utils/table'
 import ContextToolbar from './ContextToolbar.svelte'
 import { loadSelect } from '@gladoffice/ui/svelte/lazy-select'
 import { pick } from '../../../tests/select'
+import { lazyParts } from '../lazy-parts'
 
 // the toolbar's LazySelect fields, as after the idle load
-beforeAll(async () => void (await loadSelect()))
+beforeAll(async () => void (await Promise.all([loadSelect(), lazyParts.lineControls.load()])))
 
 // jsdom plays no video: the frame on screen is this picture
 vi.mock('../../media/playing.svelte', async (original) => ({

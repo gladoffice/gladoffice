@@ -355,7 +355,6 @@ export default {
   truncated: 'このファイルは破損しています。画像の一部が欠けています。',
   savedFlat:
     '1枚の統合画像として保存しました。レイヤーを保持できるのはPSDまたは.gladimageファイルだけです。',
-  savedAdjustments: '次の調整レイヤーはPSDにピクセルとして保存されました：{layers}',
   rawNoPreview: 'このカメラRAWファイルには、開けるプレビュー画像がありません。',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: '一括変換',
@@ -456,7 +455,6 @@ export default {
   documentInfo: 'ドキュメント情報',
   pngTextDamaged:
     'PNGのテキストまたは構造が破損しているため、画像を保存しませんでした（{chunk}）。',
-  // English until translated
   autoTone: '自動階調補正',
   autoColor: '自動カラー補正',
   autoEnhance: '自動補正…',
@@ -482,7 +480,19 @@ export default {
   brushDragKeysMac: '⌃⌥-ドラッグ',
   filmGrain: 'フィルムグレイン',
   vignette: '周辺減光',
+  lightLeak: 'Light leak',
+  halation: 'Halation',
+  halftone: 'Halftone',
+  glitch: 'Glitch',
+  pencilSketch: 'Pencil sketch',
+  comic: 'Comic',
   roughness: 'ラフさ',
+  variation: 'Variation',
+  inks: 'Inks',
+  colorInks: 'Four colors',
+  shading: 'Shading',
+  colorSteps: 'Color steps',
+  lineWidth: 'Line width',
   roundness: '真円率',
   looks: '写真スタイル',
   scale: '倍率',

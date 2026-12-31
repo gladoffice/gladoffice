@@ -17,6 +17,10 @@ describe('escapeMarkup', () => {
     expect(escaped).toBe('x&quot; onload=&quot;alert(1)&#39; y')
   })
 
+  it('escapeMarkup leaves out the control characters XML cannot hold', () => {
+    expect(escapeMarkup('page one\fpage\vtwo\u0007\uffff\tend\n')).toBe('page one page two\tend\n')
+  })
+
   it('escapeMarkup takes numbers', () => {
     expect(escapeMarkup(42)).toBe('42')
   })

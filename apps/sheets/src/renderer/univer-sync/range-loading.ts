@@ -52,6 +52,7 @@ import {
   resetStaleWrapAutoHeights,
 } from './wrap-autofit'
 import { installDecorations } from './decorations'
+import { noteShownRange } from './shown-cells'
 
 /// After horizontal scrolling the viewport range no longer covers frozen
 /// columns; fetch that strip separately (patched without eviction).
@@ -495,6 +496,7 @@ export async function loadRange(
           hiddenRowsInfo(state, sheetId),
         )
         if (!ownsAllCells(state)) state.loadedRanges.set(sheetId, availableRange)
+        else noteShownRange(state, sheetId, availableRange)
         patchedRange = availableRange
         // Partial recalc windows follow the user: far outside the anchored
         // window the grid would show raw (possibly poisoned) file cache —

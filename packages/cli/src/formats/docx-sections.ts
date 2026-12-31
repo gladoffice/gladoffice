@@ -20,7 +20,7 @@ import {
 } from '@gladoffice/docs-core/editor/hf-sections'
 
 /** The sections of the text; edits to the opened file's wait in `side.sectPr` until the save. */
-function sections(doc: OpenDocument): SectionInText[] {
+export function sections(doc: OpenDocument): SectionInText[] {
   const { parsed, side } = doc
   const saved = readSections(parsed).map((info) => {
     const { firstBlockIndex: first, lastBlockIndex: last } = info

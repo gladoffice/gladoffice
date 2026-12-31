@@ -42,6 +42,17 @@ export const FORMAT_SOURCES: {
   },
 ]
 
+/** the pages for developers beside the formats, the command line and the AI, in the contents' order */
+export const DEVELOPER_SOURCES: Record<string, string> = {
+  'extension-bridge': 'docs/developers/extension-bridge.md',
+  'exported-sites': 'docs/developers/exported-sites.md',
+  'npm-packages': 'docs/developers/npm-packages.md',
+  architecture: 'docs/developers/architecture.md',
+  contributing: 'docs/developers/contributing.md',
+  security: 'SECURITY.md',
+  assets: 'docs/developers/assets.md',
+}
+
 export interface CliCommand {
   name: string
   /** the usage's alternatives, each a whole command line */
@@ -73,6 +84,8 @@ export interface DocsData {
   }
   readme: string
   changelog: string
+  /** the text of each `DEVELOPER_SOURCES` page, by its id */
+  developers: Record<string, string>
   formats: { id: OwnFormat; markdown: string; version: { major: number; minor: number } }[]
   cli: { version: string; readme: string; commands: CliCommand[] }
   mcp: { api: number; tools: McpTool[]; errors: { code: string; exitCode: number }[] }

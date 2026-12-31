@@ -4,6 +4,7 @@ import { tableTexts } from '../../utils/table'
 import type { ArtboardDocument, CanvasElement, DocKind } from '../../types'
 import { pageHeight } from '../../utils/pages'
 import { effectsOf } from '../../animation/effects'
+import { hasAutoLayout } from '../../components/responsive/ops'
 
 const KIND_LABEL: Record<DocKind, string> = {
   deck: 'a presentation (one self-playing HTML file)',
@@ -23,6 +24,8 @@ interface ReadmeInput {
   /** the families the export does not carry */
   missingFonts?: string[]
   assets: string[]
+  /** exported at its exact size: auto layout does not reflow */
+  exact?: boolean
 }
 
 /**
@@ -59,6 +62,7 @@ export function buildReadme({
   fonts,
   missingFonts = [],
   assets,
+  exact,
 }: ReadmeInput): string {
   const target = new Map(
     doc.pages.map((p, i) => [p.id, kind === 'deck' ? `slide ${i + 1}` : `\`${pageFiles[i]}\``]),
@@ -135,10 +139,16 @@ export function buildReadme({
 
   lines.push('## Notes for developers and AI agents', '')
   lines.push(
-    `- This export is a pixel-faithful **visual reference**. Every element is absolutely positioned in design pixels inside a ${doc.width}-px-wide page, and the page is scaled to fit the window.`,
+    ...(!exact && doc.pages.some(hasAutoLayout)
+      ? [
+          `- Pages with auto layout reflow to the window's width. Their boxes are flex and grid, sized in design pixels of a ${doc.width}-px-wide page (\`--s\` is one of them).`,
+        ]
+      : [
+          `- This export is a pixel-faithful **visual reference**. Every element is absolutely positioned in design pixels inside a ${doc.width}-px-wide page, and the page is scaled to fit the window.`,
+        ]),
     '- To build a real site or app from it, rebuild the layout with semantic HTML (header, nav, main, section, footer), flex/grid and responsive units. Keep the colors and fonts from `tokens.css`, the text from the pages and the images from `assets/`.',
     '- Each element carries `data-name` (its layer name), `data-el-id`, `data-el-type` and the classes `artboard-el artboard-<type>`; linked elements are `<a>` tags pointing at the target page file.',
-    '- Entrance animations are plain CSS keyframes (`artboard-fade`, `artboard-fly-up`, …) started by the small inline script at the bottom of each file.',
+    "- Entrance animations are plain CSS keyframes (`artboard-fade`, `artboard-fly-up`, …) started by the page's script (`js/` in a website, inline in a single file).",
     '',
   )
   return lines.join('\n')

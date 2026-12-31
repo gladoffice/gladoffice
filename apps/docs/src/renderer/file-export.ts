@@ -15,6 +15,7 @@ import type {
   PendingPdfExport,
 } from './file-actions'
 import { fileLifecycle } from './file-load'
+import { infoAccess } from './info-access'
 
 const SOURCE_SUFFIX = /\.(?:docx|docm|dotx|dotm|gladdoc|md|markdown|txt|html?|doc|odt|rtf)$/i
 export const fileStem = (name: string) => name.replace(SOURCE_SUFFIX, '')
@@ -35,6 +36,15 @@ export type PdfExportKind = 'pdf' | 'images'
 
 const BUSY_KEY = { pdf: 'appExportingPdf', images: 'appExportingImages' } as const
 const PAGE_KEY = { pdf: 'appExportingPdfPage', images: 'appExportingImagesPage' } as const
+
+/** The language and title a PDF names: Info's, else the styles' language or the text's own. */
+async function named(ctx: FileActionContext) {
+  const { documentLanguage } = await import('@gladoffice/templates/detect-lang')
+  const { title, language } = await infoAccess(ctx).read()
+  const own = language?.[0] ?? ctx.doc?.parsed.docDefaults?.lang
+  const text = ctx.editor?.state.doc.textContent ?? ''
+  return { title, lang: own ?? (documentLanguage(text, '').lang || undefined) }
+}
 
 /** The preview's sheets rendered into one PDF, handed to `take` or to the shell's export. */
 async function exportPreviewPdf(
@@ -64,7 +74,10 @@ async function exportPreviewPdf(
         onPage?.(n, total)
       },
       // the headings as bookmarks, in a PDF of the user's (docs-pdf-export.md, Bookmarks)
-      { bookmarks: kind === 'pdf' && bookmarks },
+      {
+        bookmarks: kind === 'pdf' && bookmarks,
+        tagged: kind === 'pdf' ? await named(ctx) : undefined,
+      },
     )
     // the fonts drawn in a similar face for want of their bytes (docs/spec/fonts.md, Exports)
     const notice = substituted.length
@@ -218,7 +231,23 @@ export function runUserExport(ctx: FileActionContext, kind: PdfExportKind): Prom
 // at once, so a document replaced while that code loads is not exported (shell.md, Long actions).
 const more = () => import('./file-export-more')
 export type ExportCtx = Pick<FileActionContext, 'doc' | 'editor' | 'setStatus' | 'host'> &
-  Partial<Pick<FileActionContext, 'footnotes' | 'endnotes'>>
+  Partial<
+    Pick<
+      FileActionContext,
+      | 'footnotes'
+      | 'endnotes'
+      | 'comments'
+      | 'sections'
+      | 'header'
+      | 'footer'
+      | 'hfVariants'
+      | 'sectionHfEdits'
+      | 'hfLinks'
+      | 'docInfo'
+      | 'removePersonalInfo'
+      | 'removePersonalInfoDirty'
+    >
+  >
 
 /** `run` once that code is here; a load that fails (offline) replaces "Exporting…" with why
  * (quality.md, Nothing spins forever) */

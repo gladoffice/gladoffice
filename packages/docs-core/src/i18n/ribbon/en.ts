@@ -840,6 +840,10 @@ export const en = {
   ribbonGroupTracking: 'Tracking',
   ribbonCompare: 'Compare',
   ribbonCompareTip: 'Compare: pick another document and diff it by paragraph',
+  ribbonAccessibility: 'Check Accessibility',
+  ribbonAccessibilityTip:
+    'Check Accessibility: find what keeps readers who hear the document or see little from it',
+  ribbonGroupAccessibility: 'Accessibility',
   ribbonProtectDoc: 'Protect Document',
   ribbonProtectDocTip: 'Protect document: a password to modify, editing restrictions and privacy',
   ribbonGroupProtect: 'Protect',

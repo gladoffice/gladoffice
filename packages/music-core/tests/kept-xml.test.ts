@@ -5,9 +5,9 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest'
 import { applyMusicOps } from '../src/ops'
-import { loadStretchRhythm } from '../src'
+import { loadLateOps } from '../src'
 
-beforeAll(loadStretchRhythm)
+beforeAll(loadLateOps)
 import { exportMusicXml, importMusicXml as importWithMix } from '../src/interchange/musicxml'
 import { explainHarmless } from '../src/interchange/report'
 import { parseMusicFile, serialize, serializeText } from '../src/file'

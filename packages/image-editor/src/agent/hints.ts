@@ -108,6 +108,22 @@ export const HINTS: Record<string, Partial<Field>> = {
   'vignette.roundness': {
     description: 'percent: 0 follows the picture aspect, 100 a circle',
   },
+  'lightLeak.amount': { description: 'percent' },
+  'lightLeak.size': { description: 'percent: how far the light reaches into the picture' },
+  'lightLeak.angle': {
+    description: 'degrees: the side the light comes from: 0 right, 90 top, 180 left, -90 bottom',
+  },
+  'lightLeak.hue': { description: 'degrees: 0 leaves it orange-red' },
+  'lightLeak.variation': { description: 'seed: another set of light patches' },
+  'halation.amount': { description: 'percent' },
+  'halation.threshold': { description: `${LEVEL}: only lighter pixels glow` },
+  'halftone.angle': { description: 'degrees, the black screen; the other inks turn with it' },
+  'glitch.amount': { description: 'percent' },
+  'glitch.variation': { description: 'seed: another set of broken bands' },
+  'pencilSketch.amount': { description: 'percent: how dark the lines are' },
+  'pencilSketch.shading': { description: 'percent: how dark the slanting strokes are' },
+  'comic.colorSteps': { description: 'steps of lightness' },
+  'comic.amount': { description: 'percent: how dark the ink lines are' },
   'reduceNoise.strength': {
     description: 'steps: how different a colour may be and still count as similar',
   },

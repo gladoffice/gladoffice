@@ -12,8 +12,10 @@ import { commonEnds } from './glad/text-ends'
 export { commonEnds } from './glad/text-ends'
 import { withMasterFrames } from './glad/layout-frames'
 import { checkParts, typesUntouched } from './glad/save-check'
+import { inSection, withRelationshipPrefix } from './glad/new-parts'
 import { slideInOrder } from './glad/slide-order'
 import { scaleTableGrid } from './glad/table-scale'
+import { liesOnItsSide } from './glad/lying'
 import { dropSlideFromCustomShows, parseCustomShows } from './custom-shows'
 import { readShowSetup, setShowSetup } from './show-setup'
 import { isLockedXml, patchAspectLockXml, patchLockXml } from './object-lock'
@@ -326,6 +328,7 @@ export {
   animDiagramPart,
   animOnDiagramPart,
   animEffectSound,
+  passesOf,
   type AnimTarget,
 } from './animation'
 export { animOptionSections, animVariantOf } from './anim-presets'
@@ -1455,7 +1458,7 @@ export function patchSlideXml(slide: Slide): string {
   }
   parts.push(slide.bodySuffix)
   const xml = parts.join('')
-  return xml === slide.originalXml ? xml : slideInOrder(xml)
+  return xml === slide.originalXml ? xml : withRelationshipPrefix(slideInOrder(xml))
 }
 
 /**
@@ -3353,16 +3356,10 @@ function registerNewSlide(opened: OpenedPptx, sourceIndex: number, newPath: stri
   const srcTag = srcRid
     ? new RegExp(`<p:sldId\\s[^>]*r:id="${srcRid}"[^>]*/>`).exec(pres)?.[0]
     : undefined
-  let nextPres = srcTag
+  const nextPres = srcTag
     ? pres.replace(srcTag, () => `${srcTag}${newSldId}`)
     : pres.replace('</p:sldIdLst>', () => `${newSldId}</p:sldIdLst>`)
-  const sourceId = /\sid="(\d+)"/.exec(srcTag ?? '')?.[1]
-  if (sourceId)
-    nextPres = nextPres.replace(
-      new RegExp(`<p14:sldId\\s[^>]*id="${sourceId}"[^>]*/>`),
-      (tag) => tag + `<p14:sldId id="${id}"/>`,
-    )
-  archive.entries.set(presPath, Buffer.from(nextPres, 'utf8'))
+  archive.entries.set(presPath, Buffer.from(inSection(nextPres, srcTag, id), 'utf8'))
 
   const slide = parseSlideFromArchive(
     archive,
@@ -3404,12 +3401,15 @@ export function duplicateSlide(
   const slide = registerNewSlide(opened, sourceIndex, newPath)
   if (!slide) return null
   if (opts?.clearText) {
-    for (const el of slide.elements) {
+    const clear = (el: SlideElement, group?: string) => {
+      if (el.type === 'group') for (const child of el.children) clear(child, group ?? el.id)
       if ((el.type === 'text' || el.type === 'shape') && (el as TextElement).text) {
         ;(el as TextElement).text!.paragraphs = [{ runs: [{ text: '' }] }]
-        el.dirty = true
+        if (group) patchGroupChildText(slide, group, el as TextElement)
+        else el.dirty = true
       }
     }
+    for (const el of slide.elements) clear(el)
   }
   return slide
 }
@@ -7330,12 +7330,12 @@ function throughGroups(
   let px = own.offset.x + cx / 2
   let py = own.offset.y + cy / 2
   let { rot, flipH, flipV } = own
+  let lying = liesOnItsSide(rot)
   for (let i = groups.length - 1; i >= 0; i--) {
     const g = groups[i]!
     const o = g.transform.offset
     const ch = childRect(g)
     const { sx, sy } = groupScale(g)
-    const lying = Math.abs(((((rot / 60000) % 180) + 180) % 180) - 90) < 45
     cx *= lying ? sy : sx
     cy *= lying ? sx : sy
     const dx = ((px - ch.x) * sx - o.cx / 2) * (g.transform.flipH ? -1 : 1)
@@ -7346,6 +7346,8 @@ function throughGroups(
     // a mirror turns the member's own angle the other way
     if (g.transform.flipH !== g.transform.flipV) rot = -rot
     rot += g.transform.rot
+    // group by group, as drawn (buildGroup, pptx-render)
+    lying = lying !== liesOnItsSide(g.transform.rot)
     flipH = flipH !== g.transform.flipH
     flipV = flipV !== g.transform.flipV
   }

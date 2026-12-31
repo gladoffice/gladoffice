@@ -14,6 +14,7 @@ import {
   tableEditing,
 } from '@tiptap/pm/tables'
 import type { Decoration } from '@tiptap/pm/view'
+import { wordNow } from '@gladoffice/platform/wall-time'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { t } from '../../i18n/locale'
 import { hexColor } from '../text-color'
@@ -28,12 +29,16 @@ import {
   revisionDisplayState,
 } from '../revision-view'
 import { cellSpacingGridSharesTwips } from '../convert'
+import { countOpenText } from '../active-editor'
 import { cellTexts, withoutPictures } from '../convert/pm-table-model'
 import { constrainTableWidthAtCell } from '../table-sizing'
 import { tableColumnDrag } from '../table-column-drag'
 import { cellBoxesSpec, renderTableSpec } from '../protected-render'
 import { pasteIntoField, tdBlocks, tdParas } from './protected-editing'
+import { holdsChanges, isShown, loadNestedReview, nestedReview } from '../nested-review'
 import {
+  GRID_BORDERS,
+  pastedGrid,
   tableCellAttrs,
   cellLines,
   tableRowEatCss,
@@ -65,6 +70,10 @@ export {
 } from './table-css'
 export type { CellMarTwips, TableBordersAttr } from './table-css'
 
+/** the columns of the grid, as the first row has them */
+const columnsOf = (table: PmNode) =>
+  table.firstChild?.children.reduce((n, { attrs }) => n + (Number(attrs.colspan) || 1), 0) ?? 0
+
 export const DocTable = Node.create({
   name: 'docTable',
   group: 'block',
@@ -86,7 +95,10 @@ export const DocTable = Node.create({
       /** table shading (tblPr w:shd), hex without '#' */
       tblFill: { default: null as string | null },
       cellMarEdited: { default: false },
-      borders: { default: null as Record<string, unknown> | null },
+      borders: {
+        default: null as Record<string, unknown> | null,
+        parseHTML: (table: HTMLTableElement) => (pastedGrid(table) ? GRID_BORDERS : null),
+      },
       tblAlign: { default: null as string | null },
       tblFloat: { default: null as string | null },
       tblFloatSource: { default: null as string | null },
@@ -108,7 +120,11 @@ export const DocTable = Node.create({
       /** display only: an autofit table drawn at the grid Word saved, until AutoFit is chosen */
       tblDrawFixed: { default: false },
       /** the file's table has none of its own: `borders` are its style's, drawn, never saved */
-      noOwnBorders: { default: false },
+      noOwnBorders: {
+        default: false,
+        // a save would give a pasted table lines the page does not show
+        parseHTML: (table: HTMLTableElement) => !pastedGrid(table),
+      },
       indentTwips: { default: null as number | null },
       tblStyleId: { default: null as string | null },
       tblLook: { default: null as Record<string, boolean> | null },
@@ -377,10 +393,7 @@ export const DocTable = Node.create({
     // A colgroup with normalized percentages defines the column grid whenever the
     // pct list matches the grid, so a table clamped to the content box compresses
     // its columns proportionally instead of overflowing via fixed td px widths.
-    let firstRowCols = 0
-    node.firstChild?.forEach((cell) => {
-      firstRowCols += Number(cell.attrs.colspan) || 1
-    })
+    const firstRowCols = columnsOf(node)
     const rawPct = node.attrs.colWidthsPct as number[] | null
     if (displayAutoFit !== 'contents' && rawPct?.length) {
       // zero-width grid slots get a small floor, short grids pad with the average —
@@ -434,7 +447,8 @@ export const DocTable = Node.create({
         dom,
         contentDOM,
         update: (next, decos) => {
-          if (!next.sameMarkup(current)) return false
+          // the drawn <col>s are those of the columns it was built with
+          if (!next.sameMarkup(current) || columnsOf(next) !== columnsOf(current)) return false
           current = next
           sizeGrid(decos)
           return true
@@ -456,7 +470,8 @@ export const DocTable = Node.create({
 
 export const DocTableRow = Node.create({
   name: 'docTableRow',
-  content: '(docTableCell | docTableHeader)+',
+  // A row covered entirely by rowspans has no cells of its own.
+  content: '(docTableCell | docTableHeader)*',
   addAttributes() {
     return {
       heightTwips: { default: null as number | null },
@@ -564,10 +579,12 @@ export const DocCellBoxes = Node.create({
   },
 })
 
-/** What typing in place would lose, as it leaves plain text: tables in the cell, tracked changes. */
-const holdsMore = ({ nestedTables, richParas }: TableCell): boolean =>
-  !!nestedTables?.length ||
-  !!richParas?.some(({ runs }) => runs.some((run) => run.ins || run.del || run.rPrChange))
+/** What typing in place would lose: tables in the cell, tracked changes of format, and other ones
+ *  until what compares the typed text with them has loaded. */
+const holdsMore = (cell: TableCell): boolean =>
+  !!cell.nestedTables?.length ||
+  !!cell.richParas?.some((p) => p.pPrChange || p.runs.some((run) => run.rPrChange)) ||
+  (!nestedReview.changes && holdsChanges(cell))
 
 /** What a typed line would hold as its text alone, though the page shows it as the text. */
 const holdsMarks = ({ richParas }: TableCell): boolean =>
@@ -696,19 +713,20 @@ export const DocNestedTable = Node.create({
       }
 
       dom.addEventListener('dragstart', startDrag)
-      /** the cell without the pictures deleted from its `td`: in doubt one stays */
-      const withoutDeleted = (cell: TableCell, td: HTMLElement): TableCell => {
+      /** the runs whose pictures were deleted from the `td` of `cell`: in doubt one stays */
+      const deletedFrom = (cell: TableCell, td: HTMLElement): number[] => {
         const own = drawnPictures.get(td) ?? []
-        const held = cell.richParas ? 'richParas' : 'typedOver'
-        const places = (cell[held] ?? [])
+        const places = (cell.richParas ?? cell.typedOver ?? [])
           .flatMap(({ runs }) => runs)
           .flatMap(({ image }, i) => (image?.dataUrl && !image.rule ? [i] : []))
-        if (isDragging || !dom.isConnected || places.length !== own.length) return cell
+        if (isDragging || !dom.isConnected || places.length !== own.length) return []
         const missing = missingFrom(td)
-        const gone = places.filter(
+        return places.filter(
           (_, i) => missing.includes(own[i]!) && !isMoved(own[i]!, movedTo.get(own[i]!)),
         )
-        if (!gone.length) return cell
+      }
+      const withoutDeleted = (cell: TableCell, gone: number[]): TableCell => {
+        const held = cell.richParas ? 'richParas' : 'typedOver'
         return {
           ...cell,
           [held]: withoutPictures(cell[held], gone),
@@ -758,10 +776,16 @@ export const DocNestedTable = Node.create({
           })
         })
         applyEditable()
+        if (cells.some(holdsChanges)) prepare()
       }
+      const prepare = () =>
+        void loadNestedReview().then(applyEditable, () => {
+          // offline before it was ever loaded: such a cell stays closed, others go unrecorded with a notice
+        })
+      dom.addEventListener('focusin', prepare)
       render()
 
-      const commit = () => {
+      const { commit, settle } = countOpenText(dom, () => {
         // before a cell is drawn anew
         noteMoved(isDragging ? undefined : ownTds())
         const model = currentNode.attrs.model as TableModel | null
@@ -770,13 +794,22 @@ export const DocNestedTable = Node.create({
         let k = 0
         let typed = false
         let changed = false
+        const { enabled, author } = editor.storage.trackChanges
+        const by = enabled ? { author, date: wordNow() } : null
         const rows = model.rows.map((row) =>
           row.map((cell) => {
             if (cell.vMerge === 'continue') return cell
             const td = tds[k++]
             if (!td || cell.nestedTables?.length) return cell
             // also in a cell not typed in now: one moved out of it may be deleted where it went
-            const left = withoutDeleted(cell, td)
+            const isRecorded = enabled || cell.typedRuns || holdsChanges(cell)
+            const changes = isRecorded ? nestedReview.changes : undefined
+            const gone = deletedFrom(cell, td)
+            const left = !gone.length
+              ? cell
+              : changes && cell.richParas
+                ? changes.withoutPictures(cell, gone, by)
+                : withoutDeleted(cell, gone)
             if (!dirty.has(td)) {
               changed ||= left !== cell
               return left
@@ -788,9 +821,19 @@ export const DocNestedTable = Node.create({
               (sources, j) =>
                 JSON.stringify(sources) === JSON.stringify(cell.lineSources?.[j] ?? [j]),
             )
-            if (sameLines !== false && JSON.stringify(paras) === JSON.stringify(cellTexts(cell))) {
+            const isSame = JSON.stringify(paras) === JSON.stringify(cellTexts(cell))
+            // text a view hides counts with the recorder alone
+            if (sameLines !== false && isSame && !(changes && holdsChanges(cell))) {
               changed ||= left !== cell
               return left
+            }
+            if (changes) {
+              const sources = lineSources ?? paras.map((_, j) => (j ? [] : [0]))
+              const recorded = changes.typedCell(left, paras, sources, by, isShown)
+              if (recorded) {
+                changed ||= recorded !== cell
+                return recorded
+              }
             }
             typed = true
             const next = {
@@ -814,7 +857,7 @@ export const DocNestedTable = Node.create({
           track.warnedNested = true
           showToast(t('ribbonNestedUntracked'), 'info')
         }
-      }
+      })
 
       const onFocusOut = (e: Event) => {
         const next = (e as FocusEvent).relatedTarget as HTMLElement | null
@@ -848,6 +891,7 @@ export const DocNestedTable = Node.create({
         },
         destroy: () => {
           window.removeEventListener('ai-docs-commit-tables', commit)
+          settle()
           editor.off('update', applyEditable)
         },
       }

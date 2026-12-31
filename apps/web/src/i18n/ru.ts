@@ -107,6 +107,7 @@ export default {
   convertTo: 'Преобразовать в',
   convertOneForAll: 'Один формат для всех',
   convertPerType: 'Формат для каждого типа',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'Изображения',
   convertQuality: 'Качество',
   convertResize: 'Изменить размер',
@@ -341,6 +342,7 @@ export default {
   storageUnavailable: 'Хранилище браузера недоступно: {error}',
   errorDiskFull:
     'Диск заполнен. Освободите место и повторите попытку или сохраните открытый документ в другом месте с помощью команды «Сохранить как».',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Этот браузер не позволяет сохранить выбор языка.',
   recoveryAvailable: 'Есть локальная копия «{name}» для восстановления.',
   recoveryAvailableMany: 'Несохранённая работа из предыдущего сеанса. Документов: {n}.',
@@ -430,6 +432,7 @@ export default {
   fontNoticeSimilarFont: 'похожий шрифт',
   fontsReplacedAsk: 'Эти шрифты здесь недоступны и будут заменены: {fonts}',
   fontsReplacedContinue: 'Продолжить',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'Редактор для этого файла',
   openWithEditor: 'Открыть в: {editor}',
   markdownAsSource: 'Редактирование исходного кода Markdown.',
@@ -495,8 +498,6 @@ export default {
   errorFileInUse: 'Файл используется другой программой — повторите попытку.',
   errorFolderMissing:
     'Не удаётся найти диск или папку этого файла. Подключите их и повторите попытку или сохраните открытый документ в другом месте с помощью команды «Сохранить как».',
-  replaceFolderConfirm: 'В этой папке уже есть «{name}». Заменить?',
-  replaceFolder: 'Заменить',
   starFile: 'Отметить «{name}» звёздочкой',
   unstarFile: 'Убрать звёздочку у «{name}»',
   removeRecent: 'Убрать «{name}» из списка',
@@ -733,6 +734,7 @@ export default {
   errorNewerFile:
     '«{name}» создан в более новой версии GladOffice. Сохраните файл под другим именем.',
   errorOtherKind: '«{name}» содержит документ GladOffice другого типа. Выберите другое имя.',
+  replaceFolderConfirm: 'В этой папке уже есть «{name}». Заменить?',
   errorUncheckedTarget:
     'Не удалось прочитать «{name}» и проверить, не создан ли проект в более новой версии GladOffice. Сохраните проект под другим именем.',
   errorChangedOnDisk: 'После открытия здесь файл «{name}» изменила на диске другая программа.',
@@ -840,6 +842,8 @@ export default {
     'В «{name}» есть большой файл ({size}). При каждом изменении в истории сохраняется полная копия, поэтому размер папки каждый раз увеличивается на эту величину.',
   gitIgnoresDocument:
     'Git игнорирует «{path}», поэтому версии «{name}» хранятся на этом устройстве, а не в истории папки.',
+  gitVersionKeptHere:
+    'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Сохранить с заметкой…',
   saveWithNote: 'Сохранить с заметкой',
   saveNote: 'Заметка',
@@ -880,6 +884,8 @@ export default {
   hiddenDataRemove: 'Удалить',
   hiddenDataRemoved:
     'Скрытые данные удалены. Документ открыт заново, поэтому отменять можно только новые действия.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Не удалось проверить документ: {error}',
   hiddenDataChanged:
     'Во время удаления скрытых данных документ изменился, поэтому ничего не удалено. Повторите попытку.',

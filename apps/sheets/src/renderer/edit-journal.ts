@@ -4,6 +4,7 @@ import {
   renameSheetInFormula,
   renameSheetInLinkTarget,
 } from '@gladoffice/xlsx-gateway/glad/sheet-references'
+import type { PivotRefreshLayout } from '@gladoffice/xlsx-gateway/glad/pivot-definition'
 import { isCellMove, type CellMoveOp } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import type { SheetProtectionWish } from '@gladoffice/xlsx-gateway/glad/sheet-protection-wish'
 import type {
@@ -314,6 +315,7 @@ export interface EditJournal {
       cachePath: string
       sheetId: string
       newOutputRef: string
+      layout?: PivotRefreshLayout
       relayout?: WorkbookPivotAdd
     }
   >
@@ -424,7 +426,7 @@ export function recordPivotCacheRefresh(journal: EditJournal, cachePath: string)
 }
 
 /// Records one pivot output-area expansion after layout growth (location ref
-/// write-back); when relayout is present it is an A3 layout edit, and the saver
+/// write-back) with the layout it has then; when relayout is present it is an A3 layout edit, and the saver
 /// regenerates definition/cacheDefinition from it.
 export function recordPivotRefreshUpdate(
   journal: EditJournal,
@@ -432,13 +434,13 @@ export function recordPivotRefreshUpdate(
   cachePath: string,
   sheetId: string,
   newOutputRef: string,
-  relayout?: WorkbookPivotAdd,
+  change: { layout?: PivotRefreshLayout; relayout?: WorkbookPivotAdd },
 ): void {
   journal.pivotRefreshUpdates.set(path, {
     cachePath,
     sheetId,
     newOutputRef,
-    ...(relayout === undefined ? {} : { relayout }),
+    ...change,
   })
 }
 

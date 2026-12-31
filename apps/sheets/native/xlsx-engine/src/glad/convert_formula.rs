@@ -73,6 +73,19 @@ pub(crate) fn xls_formula(text: &str) -> Option<String> {
     Some(text.to_string())
 }
 
+/// What a name of an .xls stands for, when that is one cell or range of a sheet. calamine
+/// gives the first token of any other formula as if it were all, the sheet without quotes.
+pub(crate) fn xls_name_target(text: &str, length: u16) -> Option<String> {
+    let (sheet, cells) = text.rsplit_once('!')?;
+    // the sizes of PtgRef3d and PtgArea3d
+    let whole = length == if cells.contains(':') { 11 } else { 7 };
+    let references = a1_references(cells).len() == cells.split(':').count();
+    if sheet == "#REF" || !whole || !references {
+        return None;
+    }
+    xls_formula(&format!("'{}'!{cells}", sheet.replace('\'', "''")))
+}
+
 /// The A1 references (1-based column, row) in Excel formula text, outside strings and
 /// quoted sheet names.
 fn a1_references(text: &str) -> Vec<(u32, u32)> {

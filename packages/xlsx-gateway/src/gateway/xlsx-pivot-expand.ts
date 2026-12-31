@@ -14,6 +14,8 @@ import {
   PIVOT_SHOW_DATA_AS_BASE_ITEM,
   showDataAsToOoxml,
 } from '../domain/pivot-value-modes'
+import type { PivotRefreshLayout } from '../glad/pivot-definition'
+import { patchPivotParts } from '../glad/pivot-patch'
 import { relsPathFor, resolveRelTarget, type MutablePackage } from './xlsx-drawing-add'
 import { buildCacheDefinitionXml, buildPivotTableXml, type PivotAddition } from './xlsx-pivot-add'
 
@@ -36,6 +38,8 @@ export interface PivotRefreshUpdate {
   /// e.g. "F1:G7".  May equal the current ref (no-op), larger, or (after a
   /// layout edit) smaller.
   readonly newOutputRef: string
+  /// The members, those hidden and the lines after a refresh or a slicer.
+  readonly layout?: PivotRefreshLayout | undefined
   /// Layout edit (A3): the full edited layout in the pivot-addition shape.
   /// The pivotTableDefinition and pivotCacheDefinition are regenerated from
   /// it — the original name, cacheId, and records rel id stay; the emptied
@@ -217,7 +221,7 @@ export async function applyPivotLayoutExpansions(
       oldArea.end.row === newArea.end.row
 
     // Same size and no layout edit: no-op.
-    if (sameArea && update.relayout === undefined) continue
+    if (sameArea && update.relayout === undefined && update.layout === undefined) continue
 
     // Moved origin (shouldn't happen on refresh, but fail safe).
     if (oldArea.start.col !== newArea.start.col || oldArea.start.row !== newArea.start.row) {
@@ -245,9 +249,15 @@ export async function applyPivotLayoutExpansions(
     }
 
     if (update.relayout === undefined) {
-      const updatedTableXml = updateLocationRef(pivotTableXml, update.newOutputRef)
-      pkg.write(pivotTablePath, updatedTableXml)
+      const cacheXml = await pkg.readText(update.cachePath)
+      const patched = update.layout && patchPivotParts(pivotTableXml, cacheXml, update.layout)
+      const table = patched?.table ?? pivotTableXml
+      pkg.write(pivotTablePath, updateLocationRef(table, update.newOutputRef))
       touchedEntries.add(pivotTablePath)
+      if (patched && patched.cache !== cacheXml) {
+        pkg.write(update.cachePath, patched.cache)
+        touchedEntries.add(update.cachePath)
+      }
       continue
     }
     await applyPivotRelayout(

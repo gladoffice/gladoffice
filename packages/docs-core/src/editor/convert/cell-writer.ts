@@ -17,7 +17,7 @@ import {
 import type { PmNode } from '../convert'
 import { MERGED_FROM, placesOf } from '../merged-cells'
 import { cellSignature, controlsIn } from './pm-table-model'
-import { tableTextsPatchFromModel } from './save-patches'
+import { stripAnchorMarkers, tableTextsPatchFromModel } from './save-patches'
 
 interface OpenedCell {
   block: Block
@@ -233,19 +233,44 @@ export function cellWriter(
       return withControlsAround(xml, 'tr', sources, rows, placed, withCells)
     },
     /** `model` of `table` with the content of the cells the opened file has, but for its `keepRows` */
-    write: (table: PmNode, model: TableModel): TableModel => ({
-      ...model,
-      rows: model.rows.map((row, r) => {
-        if (model.keepRows?.[r] != null) return row
-        const cells = shown(row)
-        return row.map((cell) => {
-          const node = table.content?.[r]?.content?.[cells.indexOf(cell)]
-          const was = openedAs(node)
-          const contentXml = was && contentOf(node!, cell, was)
-          return contentXml === undefined ? cell : { ...cell, contentXml }
-        })
-      }),
-    }),
+    write: function write(table: PmNode | undefined, model: TableModel): TableModel {
+      return {
+        ...model,
+        rows: model.rows.map((row, r) => {
+          if (model.keepRows?.[r] != null) return row
+          const cells = shown(row)
+          return row.map((cell) => {
+            const node = table?.content?.[r]?.content?.[cells.indexOf(cell)]
+            if (cell.nestedTables)
+              cell = {
+                ...cell,
+                nestedTables: cell.nestedTables.map((nested) =>
+                  nested.xml === undefined ? write(undefined, nested) : nested,
+                ),
+              }
+            // Nested tables share their paragraphs with the editor and other copies.
+            if (!table && cell.anchoredBoxes)
+              cell = {
+                ...cell,
+                richParas: cell.richParas?.map((p) => ({ ...p, runs: [...p.runs] })),
+              }
+            const was = openedAs(node)
+            cell.anchoredBoxes?.forEach(({ cellDrawings }, i) => {
+              if (!cellDrawings || (was && cell.heldBoxes![i] !== -1)) return
+              const paras = cell.richParas!
+              const at = Math.min(cell.anchoredBoxAnchors![i]!, paras.length - 1)
+              for (const xml of cellDrawings)
+                paras[at]!.runs.push({
+                  text: '',
+                  image: { dataUrl: '', xml: stripAnchorMarkers(xml) },
+                })
+            })
+            const contentXml = was && contentOf(node!, cell, was)
+            return contentXml === undefined ? cell : { ...cell, contentXml }
+          })
+        }),
+      }
+    },
     /**
      * How many controls the cells of a row had in the file. Cells that are nowhere now count too
      * where they may still be shown: merged into one of the row, or rewritten as one nobody opened.

@@ -365,6 +365,16 @@ it('music score PDF keeps Arabic punctuation, digits and marks that only the scr
   for (const text of ['؟', '،', '؛']) expect(pdf).toContain(text)
 })
 
+it('music score PDF keeps Arabic titles and words with ff, fi and fl whole', async () => {
+  const score = sung(['office', 'coffee', 'find', 'flow'])
+  score.meta.title = 'أغنية بلا عنوان'
+  const bytes = await exportScore(score, 'pdf', options(undefined, false))
+  const pdf = await pdfToText(bytes)
+  for (const text of ['office', 'coffee', 'find', 'flow']) expect(pdf).toContain(text)
+  // the letters of a word joined, so read back as one word, not letter by letter
+  for (const text of ['أغنية', 'بلا', 'عنوان']) expect(pdf).toContain(text)
+})
+
 it('music score PDF names the characters no font can draw instead of dropping them silently', async () => {
   let missing = ''
   // Syriac: no GladOffice face; U+0591: in Heebo's range, not in its font

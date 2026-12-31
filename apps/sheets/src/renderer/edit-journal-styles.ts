@@ -172,10 +172,13 @@ export function toNeutralStyle(shown: Record<string, unknown>): WorkbookStyleEdi
   if (typeof s.ht === 'number' && UNIVER_HORIZONTAL[s.ht]) {
     style.horizontalAlignment = UNIVER_HORIZONTAL[s.ht]
     if (style.horizontalAlignment === 'distributed') style.justifyLastLine = s.ht === 7
+  } else if (s.ht === null) {
+    style.horizontalAlignment = null
+    style.justifyLastLine = false
   }
   if (typeof s.vt === 'number' && UNIVER_VERTICAL[s.vt]) {
     style.verticalAlignment = UNIVER_VERTICAL[s.vt]
-  }
+  } else if (s.vt === null) style.verticalAlignment = null
   if ('tb' in s && typeof s.tb === 'number') style.wrapText = s.tb === 3
   if ('tr' in s) {
     // Univer angles are counterclockwise-positive; OOXML stores 0-90 up,
@@ -295,10 +298,10 @@ export function fromNeutralStyle(style: WorkbookStyleEdit): Record<string, unkno
     s.ht =
       style.horizontalAlignment === 'distributed' && style.justifyLastLine
         ? 7
-        : XLSX_HORIZONTAL_TO_UNIVER[style.horizontalAlignment]
+        : style.horizontalAlignment && XLSX_HORIZONTAL_TO_UNIVER[style.horizontalAlignment]
   }
   if (style.verticalAlignment !== undefined) {
-    s.vt = XLSX_VERTICAL_TO_UNIVER[style.verticalAlignment]
+    s.vt = style.verticalAlignment && XLSX_VERTICAL_TO_UNIVER[style.verticalAlignment]
   }
   if (style.wrapText !== undefined) s.tb = style.wrapText ? 3 : null
   if (style.textRotation !== undefined) {

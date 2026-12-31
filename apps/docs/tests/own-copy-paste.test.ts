@@ -9,8 +9,15 @@ import { closeHistory } from '@tiptap/pm/history'
 import { NodeSelection, TextSelection } from '@tiptap/pm/state'
 import { mountHfEditor } from '@gladoffice/docs-core/editor/hf-editor'
 import { pasteReader } from '@gladoffice/docs-core/editor/paste-source'
+import { bookmarkRanges } from '@gladoffice/docs-core/editor/bookmarks'
 import { moveBlocks } from '@gladoffice/docs-core/editor/move-block'
-import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { CellSelection } from '@tiptap/pm/tables'
+import { mergeCells } from '@gladoffice/docs-core/editor/merged-cells'
+import { box, table } from './helpers/cell-file'
+import {
+  buildDocx,
+  IMAGE_PARAGRAPH_XML,
+} from '../../../packages/docx-engine/tests/helpers/build-docx'
 import {
   act,
   nativeRoot,
@@ -19,6 +26,8 @@ import {
   NATIVE_ROOT_PRELOAD_MS,
 } from './helpers/native-test-ui'
 
+// jsdom takes about 0.4 s for the computed style of one text box, several times a paste
+vi.setConfig({ testTimeout: 60_000 })
 beforeAll(async () => {
   await preloadNativeRoot()
   await pasteReader.ready()
@@ -65,6 +74,7 @@ const body = (blocks: string) =>
 const docx = (blocks: string, { note2 = run('Second note'), title = '' } = {}) =>
   buildDocx({
     bodyXml: body(blocks),
+    withImage: blocks.includes('rId10'),
     extraRels:
       `<Relationship Id="rId20" Type="${REL}/footnotes" Target="footnotes.xml"/>` +
       `<Relationship Id="rId21" Type="${REL}/comments" Target="comments.xml"/>` +
@@ -266,19 +276,17 @@ describe('cut and paste inside one document', () => {
     const controller = await open(BOOKMARKED)
     const { editor } = controller
     const named = () => {
-      const found: unknown[] = []
-      editor.state.doc.forEach(
-        (n) => n.attrs.bookmarks && found.push([n.textContent, n.attrs.bookmarks]),
-      )
-      return found
+      const { doc } = editor.state
+      const { from, to } = bookmarkRanges(doc).get('here')!
+      return doc.textBetween(from, to)
     }
     selectBookmarked(editor, false)
     const held = take(editor, 'cut')
     selectIn(editor, 'Closing')
     paste(editor, held)
-    expect(named()).toEqual([['CTargetlosing', ['here']]])
+    expect(named()).toBe('Target')
     act(() => editor.commands.undo())
-    expect(named()).toEqual([['', ['here']]])
+    expect(named()).toBe('')
   })
 
   it('Docs paste of cut text back on its own line keeps its bookmark', async () => {
@@ -1171,6 +1179,85 @@ describe('copy and paste inside one document', () => {
     const tables: string[] = []
     editor.state.doc.forEach((n) => void (n.type.name === 'docTable' && tables.push(n.textContent)))
     expect(tables).toEqual(['c1c2', 'c1c2'])
+  })
+
+  it('a copied table keeps the text box beside the cell text after saving', async () => {
+    const cell = TEXT_BOX.replace('<w:p>', '<w:p>' + run('c1')).replace(
+      'width:200pt',
+      'position:absolute;width:200pt',
+    )
+    const { xml } = await saved(await twice(TABLE.replace(para(run('c1')), cell)))
+    const copies = all(xml, /<w:tbl>(.*?)<\/w:tbl>/g)
+    expect(copies).toHaveLength(3)
+    for (const copy of copies) {
+      expect(copy).toContain('>c1<')
+      expect(copy!.match(/<w:txbxContent>.*?>Box text<.*?<\/w:txbxContent>/g)).toHaveLength(1)
+    }
+  })
+
+  it('merging a pasted cell with the cell above keeps both boxes', async () => {
+    const rows = table(para(run('First') + box('Copied')), para(run('Right'))).replace(
+      '</w:tbl>',
+      `<w:tr><w:tc>${para(run('Second') + box('Original').replace('id="9"', 'id="10"'))}</w:tc><w:tc><w:p/></w:tc></w:tr><w:tr><w:tc>${para(run('Last'))}</w:tc><w:tc><w:p/></w:tc></w:tr></w:tbl>`,
+    )
+    const controller = await open(rows)
+    const { editor } = controller
+    const cells = (from: number, to = from) => {
+      const positions: number[] = []
+      const { doc, tr } = editor.state
+      doc.descendants((node, at) => {
+        if (node.type.name === 'docTableCell') positions.push(at)
+      })
+      editor.view.dispatch(
+        tr.setSelection(CellSelection.create(doc, positions[from]!, positions[to]!)),
+      )
+    }
+    cells(0, 1)
+    const held = take(editor, 'copy')
+    cells(4, 5)
+    paste(editor, held)
+    cells(2, 4)
+    expect(mergeCells(editor.state, editor.view.dispatch)).toBe(true)
+    expect(
+      editor.state.doc
+        .child(1)
+        .child(1)
+        .firstChild!.children.filter((n) => n.type.name === 'docCellBoxes'),
+    ).toHaveLength(2)
+    const { xml } = await saved(controller)
+    expect(xml.match(/>First</g)).toHaveLength(2)
+    expect(xml.match(/>Original</g)).toHaveLength(1)
+    expect(xml.match(/>Copied</g)).toHaveLength(2)
+  })
+
+  it('a copied nested table keeps the text box in its cell', async () => {
+    const inner = TABLE.replace(run('c1'), run('Inner') + box('Nested box'))
+    const { xml } = await saved(
+      await twice(TABLE.replace(para(run('c1')), inner + para(run('Outer')))),
+    )
+    expect(xml.match(/>Inner</g)).toHaveLength(3)
+    expect(xml.match(/>Nested box</g)).toHaveLength(3)
+  })
+
+  it('each copied cell has just one text box with its inline picture', async () => {
+    const drawing = box('Caption').replace(
+      '</w:txbxContent>',
+      IMAGE_PARAGRAPH_XML + '</w:txbxContent>',
+    )
+    const { xml } = await saved(await twice(TABLE.replace(run('c1'), run('c1') + drawing)))
+    expect(xml.match(/>Caption</g)).toHaveLength(3)
+    expect(xml.match(/r:embed="rId10"/g)).toHaveLength(3)
+  })
+
+  it('a copied VML text box has its own shape id', async () => {
+    const cell = TEXT_BOX.replace('<v:shape ', '<v:shape id="_x0000_s1026" ').replace(
+      'width:200pt',
+      'position:absolute;width:200pt',
+    )
+    const { xml } = await saved(await twice(TABLE.replace(para(run('c1')), cell)))
+    const ids = all(xml, /<v:shape [^>]*\bid="([^"]+)"/g)
+    expect(ids[0]).toBe('_x0000_s1026')
+    expect(new Set(ids).size).toBe(3)
   })
 
   const OWN_LINES = /<w:tblBorders>.*<\/w:tblBorders>/.exec(TABLE)![0]

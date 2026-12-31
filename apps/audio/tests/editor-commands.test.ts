@@ -370,6 +370,28 @@ describe('audio editor commands', () => {
     expect(duck().getAttribute('aria-pressed')).toBe('true')
   })
 
+  it('the curve button shows the lane, whose points are undoable changes of the track', async () => {
+    await rampOpen(1)
+    const curves = () => controls('track.curves')[0]!
+    curves().click()
+    flushSync()
+    expect(curves().getAttribute('aria-pressed')).toBe('true')
+    const lane = () => ui.host.querySelector<SVGElement>('.curve-lane svg')!
+    await vi.waitFor(() => expect(lane()).toBeTruthy())
+    const points = () => lane().querySelectorAll('circle')
+    expect(points()).toHaveLength(0)
+    lane().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    flushSync()
+    expect(points()).toHaveLength(1)
+    points()[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+    flushSync()
+    expect(points()[0]!.getAttribute('aria-valuetext')).toBe('-1 dB')
+    click('quick.undo')
+    expect(points()[0]!.getAttribute('aria-valuetext')).toBe('0 dB')
+    click('quick.undo')
+    expect(points()).toHaveLength(0)
+  })
+
   it('Space on the editor starts playback and Stop ends it', async () => {
     await rampOpen(1)
     press(' ')

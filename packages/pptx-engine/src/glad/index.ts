@@ -3,10 +3,10 @@
 import * as engine from '../index'
 import { dropUnusedAuthors } from './comment-authors'
 import { beginParseMemo, endParseMemo, withParseMemo } from './parse-memo'
+import { fitBundle } from './paste-fit'
 import { removeLinksToSlide, slideRef } from './slide-links'
 
 export * from '../index'
-export { animIdsOf, animOfIds } from './anim-ids'
 export { chartExtension } from './chart-mark'
 export {
   getSlideAnimations,
@@ -30,7 +30,9 @@ export {
   setChartData,
 } from './chart-text'
 export { footerBoxName, footerBoxOf, requestedFooter } from './footer-boxes'
+export { liesOnItsSide } from './lying'
 export { withParseMemo } from './parse-memo'
+export { scaleTableGrid } from './table-scale'
 export { nextCNvPrId } from '../insert'
 export {
   removePartWithOwnedResources,
@@ -60,6 +62,14 @@ export const deleteSlide: typeof engine.deleteSlide = (opened, index) => {
   dropUnusedAuthors(opened.archive)
   return true
 }
+
+export const pasteSlide: typeof engine.pasteSlide = (opened, afterIndex, bundle, opts) =>
+  engine.pasteSlide(
+    opened,
+    afterIndex,
+    fitBundle(bundle, opened.deck.size, opened.archive.readText('ppt/presentation.xml') ?? ''),
+    opts,
+  )
 
 export const deleteSlideComment: typeof engine.deleteSlideComment = (opened, ...args) => {
   const deleted = engine.deleteSlideComment(opened, ...args)

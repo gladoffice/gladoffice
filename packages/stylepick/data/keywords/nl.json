@@ -17222,6 +17222,159 @@
         "kralenweven in een dicht raster"
       ],
       "extra": []
+    },
+    "silent-film": {
+      "tr": [
+        "versierde tussentitel",
+        "filmbeeld in sepia",
+        "blauwe nachttint",
+        "irisshot",
+        "zwart cirkelvignet",
+        "verticale filmkrassen",
+        "stof en flikkering",
+        "orthochromatische grijstinten",
+        "cinema uit de jaren 1910",
+        "cinema uit de jaren 1920",
+        "witte letters op zwarte titelkaart",
+        "afgeronde beeldhoeken",
+        "vast camerastandpunt bij toneelscènes",
+        "film gedraaid met een handzwengel",
+        "bioscooppaleis"
+      ],
+      "extra": []
+    },
+    "inflatable-3d": {
+      "tr": [
+        "met lucht gevuld vinyl",
+        "lasnaden",
+        "samengeknepen plooien",
+        "luchtventiel",
+        "opblaasbare belettering",
+        "look van opblaasbaar zwemspeelgoed",
+        "letters van opgeblazen folie",
+        "glansplekken op kunststof",
+        "bolstaande vormen",
+        "opgeblazen voorwerpen",
+        "dik, afgerond woordbeeld",
+        "strakgespannen kunststof",
+        "zachte contactschaduw",
+        "opgepompt 3D-effect"
+      ],
+      "extra": []
+    },
+    "embroidered-frieze": {
+      "tr": [
+        "lange strook linnen",
+        "contoursteek in wol",
+        "opgelegde en vastgehechte draden",
+        "platte figuren in zijaanzicht",
+        "boord met dierenparen",
+        "boord met schuine strepen",
+        "opschriften in geborduurde kapitalen",
+        "plantaardig geverfde wol",
+        "borduurwerk uit de elfde eeuw",
+        "verhaal van links naar rechts",
+        "onbedekte linnen ondergrond",
+        "middeleeuwse beeldstrook",
+        "gestileerde, verstrengelde bomen",
+        "geborduurde kroniek"
+      ],
+      "extra": []
+    },
+    "pencil-test": {
+      "tr": [
+        "geperforeerd animatiepapier",
+        "registratiegaten",
+        "omcirkelde framenummers",
+        "blauwe constructielijnen",
+        "correcties in rood potlood",
+        "doorschijnende onion-skinbeelden",
+        "zoekende potloodlijn",
+        "handgetekende animatie",
+        "tussentekeningen",
+        "tekenvellen op een lichttafel",
+        "timingstreepjes",
+        "wiebelende contour",
+        "onafgewerkte lijntekening",
+        "werktafel van een animator"
+      ],
+      "extra": []
+    },
+    "knolling": {
+      "tr": [
+        "voorwerpen haaks op elkaar",
+        "parallelle rangschikking",
+        "gelijke tussenruimtes",
+        "recht van boven gezien",
+        "uitgestalde onderdelen",
+        "gereedschap in een raster",
+        "inhoud van een set",
+        "paklijst in beeld",
+        "gelijkmatig licht zonder schaduwen",
+        "geordende voorwerpen",
+        "uitgestalde ingrediënten",
+        "gedemonteerde onderdelen",
+        "productfoto van bovenaf",
+        "matte eenkleurige ondergrond"
+      ],
+      "extra": []
+    },
+    "gyotaku": {
+      "tr": [
+        "inktafdruk van een vis",
+        "textuur van schubben",
+        "vinstralen",
+        "oog met penseel ingeschilderd",
+        "dun washipapier",
+        "met de hand gewreven afdruk",
+        "klein rood zegel",
+        "penseelschrift",
+        "grijze en zwarte inkt",
+        "onderbroken inktstructuur",
+        "vangstregistratie door vissers",
+        "grotendeels leeg vel",
+        "Japanse natuurdruk",
+        "prent voor een visrestaurant"
+      ],
+      "extra": []
+    },
+    "microscopy": {
+      "tr": [
+        "rond beeldveld",
+        "fluorescerende kleurstoffen",
+        "oplichtende cellen op zwart",
+        "gekleurde weefselcoupe",
+        "roze en violette kleuring",
+        "celwanden en celkernen",
+        "diatomeeën",
+        "kristallen in gepolariseerd licht",
+        "schaalbalk",
+        "dunne verwijslijnen",
+        "dunne optische doorsnede",
+        "geringe scherptediepte",
+        "celbiologie",
+        "foto van een microscooppreparaat"
+      ],
+      "extra": []
+    },
+    "ink-in-water": {
+      "tr": [
+        "zich ontvouwende inktwolk",
+        "zijdeachtige pluimen",
+        "doorschijnende geplooide sluiers",
+        "fijne uitlopende slierten",
+        "gekleurde inkt in een waterbak",
+        "stilgezet slowmotionbeeld",
+        "zuiver witte achtergrond",
+        "diepzwarte achtergrond",
+        "indigo en magenta",
+        "gewichtloze kleur",
+        "omkrullende pluimkoppen",
+        "foto van vloeistof in beweging",
+        "abstracte vloeistofvormen",
+        "dichte fluweelachtige kern"
+      ],
+      "extra": []
     }
   }
 }

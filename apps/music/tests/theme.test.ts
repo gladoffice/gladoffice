@@ -4,10 +4,12 @@ import { expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
-const css = readFileSync(
-  resolve(dirname(fileURLToPath(import.meta.url)), '../src/music.css'),
-  'utf8',
-)
+// the chord symbols' rules are a file of their own
+const css = ['music.css', 'chords.css']
+  .map((name) =>
+    readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../src', name), 'utf8'),
+  )
+  .join('\n')
 const cursorCss = readFileSync(
   resolve(dirname(fileURLToPath(import.meta.url)), '../src/cursor.css'),
   'utf8',
@@ -52,7 +54,10 @@ it('music controls meet the desktop hit-area sizes and grow to 44 px on touch', 
   )
   const desktop: [string, RegExp, string?][] = [
     ['.music-bar-number', /height: 24px[\s\S]*font: 11px/],
-    ['.music-chord', /min-width: 24px[\s\S]*min-height: 24px/],
+    [
+      '.music-chord',
+      /--target: max\(24px, 24px \/ var\(--music-zoom, 1\)\)[\s\S]*min-width: var\(--target\)[\s\S]*min-height: var\(--target\)/,
+    ],
     ['.music-track-name', /min-height: 24px/],
     ['.music-toggle', /width: 28px[\s\S]*height: 28px/, trackControls],
     ['.music-step', /height: 24px/],
@@ -164,10 +169,10 @@ it('the playing cursor moves on its own layer: a transform, never left', () => {
   const marks = view.slice(view.indexOf("class={['music-cursor'"), view.indexOf('=> grabCursor('))
   expect(marks.match(/style:transform="translateX\(\{cursor\.x\}px\)"/g)).toHaveLength(2)
   expect(marks).not.toContain('style:left')
-  // playing, it glides between placements as long as their interval
-  const glide = Number(/const GLIDE = ([\d.]+)/.exec(view)?.[1])
+  // playing, it glides between placements as long as their interval (cursor-follow.ts)
   expect(rule('.music-cursor.gliding,\n.music-cursor-handle.gliding', cursorCss)).toContain(
-    `transition: transform ${glide * 1000}ms linear`,
+    'transition: transform var(--music-glide) linear',
   )
+  expect(marks.match(/style:--music-glide="\{glide\}ms"/g)).toHaveLength(2)
   expect(marks).toContain('{ grabbed: !!grab, gliding }')
 })

@@ -9,6 +9,7 @@ import type { SectionCut } from '../sections-in-text'
 import type {
   ChartDisplay,
   DiagramDisplay,
+  DrawingAlt,
   FieldDisplay,
   FormulaDisplay,
   ImageEffects,
@@ -27,6 +28,7 @@ import {
   imageResizePlugin,
   floatingObjectDragPlugin,
 } from './pictures'
+import { pasteReader } from '../paste-source'
 import { runPicturePlugin } from './run-picture-plugin'
 import {
   buildProtectedDom,
@@ -72,6 +74,8 @@ export const DocProtected = Node.create({
       styleId: { default: null as string | null },
       label: { default: '' },
       previewText: { default: '' },
+      /** its drawing's alternative text; null when it has no drawing, or a new one untouched */
+      alt: { default: null as DrawingAlt | null },
       /** the hidden and moved-away pieces of its text, which an export leaves out */
       leftOut: { default: null },
       imageHref: { default: null },
@@ -162,6 +166,8 @@ export const DocProtected = Node.create({
       diagramDisplay: { default: null as DiagramDisplay | null },
       /** self-contained OOXML fragment for editor-created content (new tables) */
       genXml: { default: null as string | null },
+      /** what Update Field put in the number fields of the opened paragraph (caption-numbers.ts) */
+      fieldNumbers: { default: null as Array<string | null> | null },
       /** of a new section break */
       cut: { default: null as SectionCut | null },
       /** new image awaiting embedding at save time */
@@ -223,6 +229,7 @@ export const DocProtected = Node.create({
         imageWrap: str(meta.imageWrap),
         model3d: cleanModel3d(meta.model3d),
         imageSvg: svg?.imageSvg ?? null,
+        ...pasteReader.placeAndLook(el, meta),
       }
     }
     return [

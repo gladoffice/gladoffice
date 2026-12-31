@@ -41,7 +41,31 @@ const hasDpkg =
   process.platform === 'linux' &&
   spawnSync('dpkg-deb', ['--version']).status === 0
 
+const hasRpm =
+  hasDpkg &&
+  ['rpm', 'rpmbuild', 'rpm2cpio', 'cpio'].every((t) => !spawnSync(t, ['--version']).error)
+
+/** the .deb's tree as an .rpm */
+function buildRpm(root, path, { version, directory }) {
+  const spec = join(directory, 'fixture.spec')
+  writeFileSync(
+    spec,
+    `Name: gladoffice\nVersion: ${version}\nRelease: 1\nSummary: Synthetic\nLicense: Apache-2.0\nAutoReqProv: no\n%description\nSynthetic\n%files\n/opt\n/usr\n`,
+  )
+  const made = spawnSync(
+    'rpmbuild',
+    // no strip or debug steps on the stand-in files
+    ['-bb', '--noclean', '--define', '__os_install_post %{nil}', '--define', 'debug_package %{nil}']
+      .concat(['--define', `_topdir ${directory}/rpm`, '--define', '__spec_install_pre %{nil}'])
+      .concat(['--define', '_rpmfilename fixture.rpm', '--buildroot', root, spec]),
+    { encoding: 'utf8' },
+  )
+  assert.equal(made.status, 0, made.stderr)
+  copyFileSync(join(directory, 'rpm/RPMS/fixture.rpm'), path)
+}
+
 function fixture({
+  rpm = false,
   exec = '/opt/GladOffice/gladoffice %F',
   packageName = 'gladoffice',
   binary = true,
@@ -109,11 +133,16 @@ function fixture({
   }
   nativeLicenseMutation?.({ nativeLicensesDirectory, packagedNativeLicenses, root })
   licenseMutation?.({ licensesDirectory, packagedLicenses, root })
-  const path = join(directory, 'fixture.deb')
-  const result = spawnSync('dpkg-deb', ['--build', '--root-owner-group', root, path], {
-    encoding: 'utf8',
-  })
-  assert.equal(result.status, 0, result.stderr)
+  const path = join(directory, rpm ? 'fixture.rpm' : 'fixture.deb')
+  if (rpm) {
+    rmSync(join(root, 'DEBIAN'), { recursive: true })
+    buildRpm(root, path, { version, directory })
+  } else {
+    const result = spawnSync('dpkg-deb', ['--build', '--root-owner-group', root, path], {
+      encoding: 'utf8',
+    })
+    assert.equal(result.status, 0, result.stderr)
+  }
   return {
     path,
     licensesDirectory,
@@ -154,6 +183,25 @@ for (const [name, options, expected] of [
     }
   })
 }
+
+for (const [name, options, failed] of [
+  ['accepts the same files', {}, []],
+  ['rejects a mismatched version', { version: '99.0.0' }, ['version']],
+  ['rejects a launcher of another name', { desktopFile: 'gladoffice.desktop' }, ['app-id']],
+])
+  test(`rpm inspection ${name}`, { skip: !hasRpm }, () => {
+    const artifact = fixture({ ...options, rpm: true })
+    try {
+      const { checks } = verifyDeb(artifact.path, artifact)
+      assert.deepEqual(
+        checks.filter(({ ok }) => !ok).map(({ id }) => id),
+        failed,
+        JSON.stringify(checks),
+      )
+    } finally {
+      artifact.close()
+    }
+  })
 
 for (const [name, customMime] of [
   ['missing', null],

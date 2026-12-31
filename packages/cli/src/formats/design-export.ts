@@ -7,9 +7,10 @@
  * the headless export (headless-export.ts, design-page-video.ts). No encoder of our own and
  * no ffmpeg. The captions can also go beside it as an .srt (the app's SRT writer).
  */
+import { existsSync } from 'node:fs'
 import { basename, dirname, extname, join } from 'node:path'
 import type { ArtboardDocument, CanvasElement } from '@gladoffice/artboard/types'
-import { captionsFile } from '@gladoffice/artboard/video/subtitles'
+import { besideVideo, captionsFile } from '@gladoffice/artboard/video/subtitles'
 import {
   EXPORT_OPTIONS,
   exportSettingsFor,
@@ -39,6 +40,8 @@ interface MotionOptions {
   quality?: VideoQuality
   sound: boolean
   captions: boolean
+  /** the deck's recorded talk (design-page-video.ts) */
+  recording?: boolean
   runCode?: boolean
 }
 
@@ -123,6 +126,7 @@ function motionOptions(format: MotionFormat, args: ParsedArgs): MotionOptions {
     ...(quality ? { quality } : {}),
     sound: !flagBool(args, 'no-sound'),
     captions: !flagBool(args, 'no-captions'),
+    ...(video && flagBool(args, 'recording') ? { recording: true } : {}),
     ...(flagBool(args, 'run-code') ? { runCode: true } : {}),
   }
 }
@@ -136,11 +140,26 @@ export async function convertMotion(
   ctx: CommandContext,
 ): Promise<{ bytes: Uint8Array; output: string; detail: Record<string, unknown> }> {
   const opts = motionOptions(format, args)
-  const stem = join(dirname(output), basename(output, extname(output)))
+  if (opts.recording && flagString(args, 'pages'))
+    throw usage('--recording plays the slides the talk showed, not --pages', 'leave --pages out')
+  if (opts.recording && !(await openDesign(input)).recording)
+    throw usage('--recording: this presentation has no recorded talk', 'leave --recording out')
+  const dir = dirname(output)
+  const name = basename(output, extname(output))
   // the .srt passes the output's own freshness check, before the long export
   const srt = flagBool(args, 'srt')
-    ? resolveOutput(`${stem}.srt`, ctx, { force: flagBool(args, 'force'), fresh: true })
+    ? resolveOutput(join(dir, besideVideo(name, opts.captions)), ctx, {
+        force: flagBool(args, 'force'),
+        fresh: true,
+      })
     : undefined
+  // left by an earlier export: a player would still show it over the burned captions
+  const loaded = join(dir, besideVideo(name, false))
+  if (srt && opts.captions && existsSync(loaded))
+    ctx.warn({
+      code: 'subtitle_file_beside',
+      message: `players load ${basename(loaded)} by itself and show the captions twice: delete or rename it`,
+    })
   const { bytes, made, fonts } = await headlessExport<Made>(
     input,
     ctx,
@@ -158,7 +177,10 @@ export async function convertMotion(
   const same = made.ext === format || (format === 'apng' && made.ext === 'png')
   const written = same
     ? output
-    : resolveOutput(`${stem}.${made.ext}`, ctx, { force: flagBool(args, 'force'), fresh: true })
+    : resolveOutput(join(dir, `${name}.${made.ext}`), ctx, {
+        force: flagBool(args, 'force'),
+        fresh: true,
+      })
   if (!same)
     ctx.warn({
       code: 'video_fallback',
@@ -215,5 +237,6 @@ export const DESIGN_EXPORT_WARNING_CODES = [
   'code_not_run',
   'no_captions',
   'sound_skipped',
+  'subtitle_file_beside',
   'video_fallback',
 ] as const

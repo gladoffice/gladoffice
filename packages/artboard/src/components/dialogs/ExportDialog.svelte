@@ -38,7 +38,12 @@
   import type { DocKind } from '../../types'
   import { getEditorConfig } from '../config'
   import { confirmExportFonts, confirmReplacedFonts, errorToast, toast } from '../overlays.svelte'
-  import { exportNotice, gladLossNotice, pptxLossNotice } from '../../export/pptx-notice'
+  import {
+    documentLosses,
+    exportNotice,
+    gladLossNotice,
+    pptxLossNotice,
+  } from '../../export/pptx-notice'
   import { copyEditorError } from '@gladoffice/platform/error-report'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -65,6 +70,8 @@
   let scale = $state<Scale>('2')
   let range = $state<Range>('current')
   let transparent = $state(false)
+  /** PDF of a design: bleed, crop marks and fold marks (docs/spec/leaflets.md, Print PDF) */
+  let marks = $state(false)
   /** HTML: the fixed export even where pages have auto layout (docs/spec/auto-layout.md) */
   let exactLayout = $state(false)
   let fontScope = $state<FontEmbedScope>(fontScopes.get(editor.doc.id) ?? 'slices')
@@ -171,9 +178,13 @@
   let videoAbort: AbortController | null = null
   /** frames done while a video is made */
   let frames = $state<{ done: number; total: number; realtime: boolean } | null>(null)
+  /** a recorded talk plays whole, however long it was (design-slide-tools.md, Record a talk) */
+  const longest = $derived(ui.exportDoc ? Infinity : undefined)
   /** what plays, as the options stand */
   const plan = $derived(
-    animated ? planVideo(doc, { pages: chosenPages, perPage: Number(perPage) * 1000 }) : null,
+    animated
+      ? planVideo(doc, { pages: chosenPages, perPage: Number(perPage) * 1000, longest })
+      : null,
   )
   /** the sound planner, loaded with Video or GIF (never in an editor's first open: video.md, 2) */
   let audioPlan = $state.raw<typeof import('../../export/video/audio-plan') | null>(null)
@@ -195,6 +206,7 @@
     fps: Number(format === 'gif' ? gifFps : videoFps),
     perPage: Number(perPage) * 1000,
     pages: chosenPages,
+    longest,
     sound: format === 'video' && soundOn,
     captions: captionsOn,
   })
@@ -366,7 +378,8 @@
           `${name}.pptx`,
         )
         // the closing toast, in place of "Exported"
-        losses = pptxLossNotice(skipped, effects, workbooks, flyThroughLosses, scaled, pictures)
+        const left = documentLosses(doc, flyThroughLosses)
+        losses = pptxLossNotice(skipped, effects, workbooks, left, scaled, pictures)
         losses = exportNotice(missingFonts, losses)
       } else if (format === 'docx') {
         // Design → Word (docs/spec/design-docx-export.md): the converter loads on this
@@ -424,6 +437,7 @@
         ])
         videoAbort = new AbortController()
         frames = { done: 0, total: summary?.frames ?? 0, realtime: false }
+        const burned = captionsOn
         const out = await exportVideo(
           doc,
           { ...videoOptions, runCode: trustedCode },
@@ -435,9 +449,10 @@
         saved = await save(out.blob, `${name}.${out.ext}`)
         // the captions as a subtitle file beside it (docs/spec/video.md, 10)
         if (saved && format === 'video' && hasCaptions && subtitleFile) {
-          const { captionsFile, SUBTITLE_TYPES } = await import('../../video/subtitles')
+          const { besideVideo, captionsFile, SUBTITLE_TYPES } =
+            await import('../../video/subtitles')
           const srt = new Blob([captionsFile(doc, 'srt')], { type: SUBTITLE_TYPES.srt })
-          await save(srt, `${name}.srt`)
+          await save(srt, besideVideo(name, burned))
         }
         if (saved) {
           toast(videoNotice(out.notes, out.simplified, out.skipped, out.ext, container), {
@@ -451,7 +466,13 @@
         const out = await exportHyperFrames(doc, { uiLang: htmlLang(locale.current) })
         missingFonts = out.missingFonts
         saved = await save(out.blob, `${name}-hyperframes.zip`)
-        const kept = [...new Set(out.lossy.map((l) => l.name))]
+        const kept = [
+          ...new Set(
+            out.lossy.map((l) =>
+              l.what === 'duck' ? `${l.name} (${t('Duck under voice')})` : l.name,
+            ),
+          ),
+        ]
         if (saved && kept.length) {
           toast(
             t('Exported. Some motion stays at its end state: {elements}', {
@@ -487,6 +508,7 @@
         let pictureTexts: string[] = []
         const blob = await exportPdf(doc, {
           pageIndexes: chosenPages,
+          marks: marks && kind === 'design',
           scale: parseInt(scale, 10),
           onProgress: (done, total) =>
             (progress = t('Exporting page {n}/{total}…', { n: done, total })),
@@ -679,6 +701,21 @@
         data-command="dialog.export.exact-layout"
       />
       <span aria-hidden="true" class="artboard-checkbox" class:on={exactLayout}>
+        <Icon icon={Check} size={12} strokeWidth={3} />
+      </span>
+    </label>
+  {/if}
+
+  {#if format === 'pdf' && kind === 'design'}
+    <label class="artboard-toggle-row spaced">
+      <span class="artboard-option-label">{t('Bleed and crop marks')}</span>
+      <input
+        type="checkbox"
+        class="sr-only"
+        bind:checked={marks}
+        data-command="dialog.export.marks"
+      />
+      <span aria-hidden="true" class="artboard-checkbox" class:on={marks}>
         <Icon icon={Check} size={12} strokeWidth={3} />
       </span>
     </label>

@@ -4,7 +4,7 @@
 // document's audio lanes. Pure: the panel only lays these out.
 import { animationKind, effectsOf } from '../animation/effects'
 import type { ArtboardDocument, AudioClip, CanvasElement, Page } from '../types'
-import { AUDIO_TRACKS, VIDEO_MAX, elementWindow, sceneLength } from './model'
+import { AUDIO_TRACKS, VIDEO_MAX, elementWindow, isVideo, sceneLength } from './model'
 import { autoEnd, autoSteps, timedElements, type StepRef } from './retime'
 
 /** a scene on the video's clock */
@@ -28,6 +28,16 @@ export function sceneBlocks(doc: Pick<ArtboardDocument, 'pages'>): SceneBlock[] 
     start += length
   })
   return out
+}
+
+/** what the timeline shows: a video's scenes, or a deck's current slide alone */
+export const timelineBlocks = (
+  doc: Pick<ArtboardDocument, 'pages' | 'kind'>,
+  index: number,
+): SceneBlock[] => {
+  const page = doc.pages[index]
+  if (isVideo(doc) || !page) return sceneBlocks(doc)
+  return [{ index, page, start: 0, length: sceneLength(page) }]
 }
 
 export type SegmentKind = 'entrance' | 'emphasis' | 'exit' | 'loop' | 'media'

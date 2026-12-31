@@ -4,10 +4,9 @@
 // clipboard service and paste hooks over a live grid.
 import { Blob } from 'node:buffer'
 import { CellValueType } from '@univerjs/core'
-import { SheetsNumfmtCellContentController } from '@univerjs/sheets-numfmt'
 import { ISheetClipboardService, PREDEFINED_HOOK_NAME_PASTE } from '@univerjs/sheets-ui'
 import { afterEach, expect, it } from 'vitest'
-import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
+import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { provideRegionPaste } from '../src/renderer/region-paste-loader'
 import { trickyBook } from './helpers/formula-book'
 import { disposeGrids, openedCsv } from './helpers/live-grid'
@@ -23,10 +22,6 @@ async function grid(region: string | undefined, date1904 = false) {
   useRegionFormats(region)
   const { runtime, sheet } = await openedCsv('x,y\n')
   const injector = runtime.univer.__getInjector()
-  // as load.ts sets it
-  injector
-    .get<{ setNumfmtLocal(locale: string): void }>(SheetsNumfmtCellContentController as never)
-    .setNumfmtLocal(regionFormats().locale)
   let copied = { text: '', html: '' }
   const clipboard = sheetClipboard(
     injector,

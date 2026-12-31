@@ -105,11 +105,23 @@ export async function settleDrawingIds(save: {
       return /\bTarget="([^"]*)"/.exec(tag ?? '')?.[1] ?? ''
     })
   }
-  return named(
+  const body = named(
     newDocumentXml,
     new Set(docPrIds(documentXml)),
     (rId) => newRels.find((r) => r.rId === rId)?.target ?? '',
   )
+  // a copied VML shape gets a number of its own; what the opened file has twice stays
+  const SHAPE = /(<v:shape\b[^>]*?\sid=["']_x0000_s)(\d+)(?=["'])/g
+  const left = new Map<string, number>()
+  for (const [, , id] of documentXml.matchAll(SHAPE)) left.set(id!, (left.get(id!) ?? 0) + 1)
+  let last = 0
+  for (const m of body.matchAll(/\b(?:id|o:spid)=["']_x0000_s(\d+)/g))
+    last = Math.max(last, Number(m[1]))
+  return body.replace(SHAPE, (tag, head, id) => {
+    const count = left.get(id) ?? 1
+    left.set(id, count - 1)
+    return count > 0 ? tag : head + ++last
+  })
 }
 
 /** SHA-256 as hex, loaded by the first save that writes new parts (not at Docs' opening) */

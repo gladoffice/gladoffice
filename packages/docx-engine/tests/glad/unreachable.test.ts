@@ -96,7 +96,7 @@ const COMMENTS: Partial<BuildDocxOptions> = {
     extension(
       'commentsIds',
       'w16cid:commentsIds',
-      '<w16cid:commentId w16cid:paraId="0000000A" w16cid:durableId="AAAAAAAA"/>' +
+      '<w16cid:commentId w16cid:paraId="0000000a" w16cid:durableId="AAAAAAAA"/>' +
         '<w16cid:commentId w16cid:paraId="0000000C" w16cid:durableId="CCCCCCCC"/>',
     ),
     extension(
@@ -113,14 +113,14 @@ const COMMENTS: Partial<BuildDocxOptions> = {
   binaryParts: [picture('note')],
 }
 
-const notes = (kind: 'footnote' | 'endnote'): Partial<BuildDocxOptions> => ({
+const notes = (kind: 'footnote' | 'endnote', type = ''): Partial<BuildDocxOptions> => ({
   extraRels: rel('n1', `${kind}s`, `${kind}s.xml`),
   extraParts: [
     story(
       `${kind}s`,
       `${kind}s`,
       `<w:${kind} w:type="separator" w:id="-1"><w:p/></w:${kind}>` +
-        `<w:${kind} w:id="1">${p(`${run('SECRET')}<w:hyperlink r:id="h1">${run('x')}</w:hyperlink>${blip('p1')}`)}</w:${kind}>` +
+        `<w:${kind}${type} w:id="1">${p(`${run('SECRET')}<w:hyperlink r:id="h1">${run('x')}</w:hyperlink>${blip('p1')}`)}</w:${kind}>` +
         `<w:${kind} w:id="2">${p(run('KEPT'))}</w:${kind}><w:${kind} w:id="3">${p(run('UNUSED'))}</w:${kind}>`,
     ),
     relsOf(
@@ -210,6 +210,94 @@ describe('a deleted paragraph takes with it', () => {
     expect(all(await without(built, [1], { comments }))).not.toContain('SECRET')
   })
 
+  it('the people its comment only mentions or gives a task, unless another place names them', async () => {
+    const person = (name: string, address: string) =>
+      `<w15:person w15:author="${name}"><w15:presenceInfo w15:providerId="AD" w15:userId="S::${address}::1"/></w15:person>`
+    const mention = (id: string, text: string) =>
+      `<w:hyperlink r:id="${id}"><w:r><w:rPr><w:rStyle w:val="Mention"/></w:rPr><w:t>${text}</w:t></w:r></w:hyperlink>`
+    const field = `<w:r><w:instrText> HYPERLINK "mailto:Gus@x.example" </w:instrText></w:r>${run('@Gus')}`
+    const extraParts = COMMENTS.extraParts!.filter(
+      ({ path }) => !/people|\/comments\.xml/.test(path),
+    )
+    const built = await buildDocx({
+      bodyXml: p(run('stays')) + commented('gone', 1) + commented('other', 3),
+      extraRels: COMMENTS.extraRels,
+      extraParts: [
+        ...extraParts,
+        story(
+          'comments',
+          'comments',
+          comment(
+            1,
+            'Ann',
+            'x',
+            '0000000A',
+            mention('m1', '@Fay O&apos;Hara') + mention('m2', '@Hal') + field,
+          ) +
+            comment(
+              3,
+              'Cy',
+              'y',
+              '0000000C',
+              mention('m3', '@Hal') +
+                run(' @Anna ') +
+                '<w:fldSimple w:instr=" HYPERLINK &quot;mailto:kim%2Bteam@x.example&quot; "><w:r><w:t>@Kim</w:t></w:r></w:fldSimple>',
+            ),
+        ),
+        relsOf(
+          'comments',
+          rel('m1', 'hyperlink', 'mailto:fay@x.example', true) +
+            rel('m2', 'hyperlink', 'mailto:hal@x.example', true) +
+            rel('m3', 'hyperlink', 'mailto:hal@x.example', true),
+        ),
+        extension(
+          'people',
+          'w15:people',
+          person("Fay O'Hara", 'fay@x.example') +
+            person('Gus Long', 'gus@x.example') +
+            person('Hal Long', 'hal@x.example') +
+            person('Ida', 'ida@x.example') +
+            person('Ann', 'ann@x.example') +
+            '<w15:person w15:author="Kim Long"><w15:presenceInfo w15:providerId="AD" w15:userId="i:0#.f|membership|kim+team@x.example"/></w15:person>' +
+            '<w15:person w15:author="Jo"><w15:presenceInfo w15:providerId="AD" w15:userId="S::SECRET TASK"/></w15:person>',
+        ),
+      ],
+    })
+    const people = (await without(built, [1])).get('word/people.xml')!
+    for (const word of ['fay@', 'gus@', '"Jo"', 'ann@']) expect(people).not.toContain(word)
+    for (const word of ['hal@', 'ida@', 'kim+']) expect(people).toContain(word)
+    expect((await without(built, [0])).get('word/people.xml')).toContain('fay@')
+  })
+
+  it.each([
+    ['link', '<w:hyperlink r:id="m1"><w:r><w:t>@Fay</w:t></w:r></w:hyperlink>'],
+    [
+      'field',
+      '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> HYPERLINK "mailto:fay@x.example" </w:instrText></w:r>' +
+        '<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>@Fay</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>',
+    ],
+  ])('a mention deleted from the words of a comment, as a %s', async (form, mention) => {
+    const people =
+      '<w15:person w15:author="Fay Long"><w15:presenceInfo w15:providerId="AD" w15:userId="S::fay@x.example::1"/></w15:person>'
+    const built = await buildDocx({
+      bodyXml: commented('text', 1),
+      extraRels: COMMENTS.extraRels,
+      extraParts: [
+        story('comments', 'comments', comment(1, 'Cy', 'ask ', '0000000A', mention)),
+        relsOf(
+          'comments',
+          form === 'link' ? rel('m1', 'hyperlink', 'mailto:fay@x.example', true) : '',
+        ),
+        extension('people', 'w15:people', people),
+      ],
+    })
+    const { comments } = await parseDocx(built)
+    expect(comments[0]!.text).toBe('ask @Fay')
+    const text = all(await without(built, [], { comments: [{ ...comments[0]!, text: 'ask' }] }))
+    expect(text).not.toContain('fay@')
+    expect(text).toContain('ask')
+  })
+
   it.each(['footnote', 'endnote'] as const)('its %s, with address and picture', async (kind) => {
     const built = await buildDocx({
       bodyXml: p(run('stays')) + noted('gone', kind, 1) + noted('other', kind, 2),
@@ -221,6 +309,16 @@ describe('a deleted paragraph takes with it', () => {
     expect(text).not.toContain('secret.example')
     expect([...parts.keys()]).not.toContain('word/media/note.png')
     for (const word of ['KEPT', 'UNUSED', 'separator']) expect(text).toContain(word)
+  })
+
+  it('deleting a paragraph removes its explicitly normal footnote and picture', async () => {
+    const built = await buildDocx({
+      bodyXml: p(run('stays')) + noted('gone', 'footnote', 1),
+      ...notes('footnote', ' w:type="normal"'),
+    })
+    const parts = await without(built, [1])
+    expect(all(parts)).not.toContain('SECRET')
+    expect([...parts.keys()]).not.toContain('word/media/note.png')
   })
 
   it('the header of its section, with the picture in it', async () => {

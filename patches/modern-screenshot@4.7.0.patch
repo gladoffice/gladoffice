@@ -1,0 +1,24 @@
+diff --git a/dist/index.mjs b/dist/index.mjs
+index 4ebba57..0439b45 100644
+--- a/dist/index.mjs
++++ b/dist/index.mjs
+@@ -656,6 +656,7 @@ function cloneElement(node, context) {
+   return node.cloneNode(false);
+ }
+ 
++let blankPolicy;
+ function getSandBox(context) {
+   let sandbox = context.sandbox;
+   if (!sandbox) {
+@@ -669,7 +670,10 @@ function getSandBox(context) {
+         sandbox.style.visibility = "hidden";
+         sandbox.style.position = "fixed";
+         ownerDocument.body.appendChild(sandbox);
+-        sandbox.srcdoc = '<!DOCTYPE html><meta charset="UTF-8"><title></title><body>';
++        // Modified by GladOffice: a constant (docs/spec/architecture.md, Trusted Types)
++        const blank = '<!DOCTYPE html><meta charset="UTF-8"><title></title><body>';
++        blankPolicy ??= globalThis.trustedTypes?.createPolicy?.("modern-screenshot", { createHTML: () => blank });
++        sandbox.srcdoc = blankPolicy ? blankPolicy.createHTML("") : blank;
+         context.sandbox = sandbox;
+       }
+     } catch (error) {

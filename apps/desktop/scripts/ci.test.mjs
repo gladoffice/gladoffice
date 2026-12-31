@@ -40,15 +40,13 @@ test('desktop CI builds each system with electron-builder, macOS on Apple silico
       ),
       `${os} ${target}`,
     )
-  // ONNX Runtime publishes no Intel macOS build to stage (onnxruntime.mjs): Intel Macs wait
-  // for Beta's macOS decision
+  // Intel Macs and the .rpm are new packages, apart from the released ones (below)
   assert.equal((plan.match(/"os":/g) ?? []).length, 3)
   // macOS only ever in a run of its own, which no release waits for
   assert.match(
     workflow,
     /options:\n {10}- linux,windows\n {10}- linux\n {10}- windows\n {10}- macos\n {8}default: linux,windows\n/,
   )
-  // the .rpm and the Flatpak are Beta (owner decision, 2026-12-11)
   assert.doesNotMatch(desktop, /rpm|flatpak|tauri|webkit2gtk|gstreamer/i)
   // macOS builds unsigned until the Apple Developer account
   assert.match(desktop, /CSC_IDENTITY_AUTO_DISCOVERY: 'false'/)
@@ -96,10 +94,46 @@ test('desktop CI runs script regressions and full locked native tests before pac
     assert.doesNotMatch(gate, /continue-on-error:|if:/)
 })
 
+test('a new package is built only when asked for, in a run no release counts or waits for', () => {
+  const job = (name) =>
+    workflow.split(new RegExp(`^ {2}${name}:\\s*$`, 'm'))[1].split(/^ {2}\S/m)[0]
+  assert.match(
+    workflow,
+    /new-packages:\n[^\n]*\n {8}type: choice\n {8}options:\n {10}- none\n {10}- rpm\n {10}- macos-x64\n {10}- rpm,macos-x64\n {8}default: none\n/,
+  )
+  // the released systems' jobs run without one, and only then
+  assert.match(plan, /^\s*if: inputs\.new-packages == 'none'$/m)
+  assert.match(job('notify'), /if: \$\{\{ failure\(\) && inputs\.new-packages == 'none' \}\}/)
+  assert.match(job('rpm'), /needs: web\n {4}if: contains\(inputs\.new-packages, 'rpm'\)\n/)
+  assert.match(
+    job('macos-x64'),
+    /needs: web\n {4}if: contains\(inputs\.new-packages, 'macos-x64'\)\n/,
+  )
+  // the gate reads the systems from the run's name, and none from this one (release-gate.test.mjs)
+  assert.match(
+    workflow,
+    /^run-name: Desktop suite \(\$\{\{ inputs\.new-packages == 'none' && inputs\.systems \|\| format\('new packages \{0\}', inputs\.new-packages\) \}\}\)$/m,
+  )
+  // nor does such a run take the place of a waiting one of the same systems
+  assert.match(
+    workflow,
+    /group: desktop-suite-\$\{\{ github\.ref \}\}-\$\{\{ inputs\.new-packages == 'none' && inputs\.systems \|\| inputs\.new-packages \}\}\n/,
+  )
+  assert.match(job('rpm'), /package\.mjs --out \.cache\/desktop-out --linux rpm /)
+  assert.match(job('rpm'), /verify-deb\.mjs \.cache\/desktop-out\/GladOffice-linux-x86_64\.rpm /)
+  assert.match(job('rpm'), /fedora:latest[\s\S]*rpm-smoke\.sh/)
+  assert.match(job('macos-x64'), /runs-on: macos-15-intel\n/)
+  assert.match(job('macos-x64'), /--mac --arch x64 /)
+  assert.doesNotMatch(job('macos-x64'), /onnxruntime\.mjs/)
+})
+
 // the web build needs all of the macOS runner's memory
 test('the macOS job takes its web build from Linux and starts the unsigned app', () => {
   const web = workflow.split(/^ {2}web:\s*$/m)[1]?.split(/^ {2}\S/m)[0] ?? ''
-  assert.match(web, /if: inputs\.systems == 'macos'\n {4}runs-on: ubuntu-latest/)
+  assert.match(
+    web,
+    /if: inputs\.systems == 'macos' \|\| inputs\.new-packages != 'none'\n {4}runs-on: ubuntu-latest/,
+  )
   assert.match(web, /node apps\/desktop\/scripts\/app-web\.mjs --desktop/)
   assert.match(step('The web build made on Linux'), /if: runner\.os == 'macOS'/)
   assert.match(step('Web build for the app'), /if: runner\.os != 'macOS'/)
@@ -111,7 +145,7 @@ test('the macOS job takes its web build from Linux and starts the unsigned app',
   // the web job is skipped for the other systems, whose desktop jobs still run
   assert.match(
     desktop,
-    /needs: \[plan, web\]\n[^\n]*\n {4}if: \$\{\{ !failure\(\) && !cancelled\(\) \}\}/,
+    /needs: \[plan, web\]\n[^\n]*\n {4}if: \$\{\{ !failure\(\) && !cancelled\(\) && inputs\.new-packages == 'none' \}\}/,
   )
   assert.ok(position('scripts/package.mjs') < position('name: Start the macOS app'))
   // the bundle is named after electron-builder.json's executableName, not its productName

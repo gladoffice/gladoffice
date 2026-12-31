@@ -81,6 +81,7 @@ export const th = {
   aiSumSetPageSetup: 'อัปเดตการตั้งค่าหน้าแล้ว',
   aiSumInsertSectionBreak: 'แทรกตัวแบ่งส่วนแล้ว',
   aiSumApplyCommands: 'ใช้คำสั่งการจัดรูปแบบ',
+  aiSumCheckAccessibility: 'Check accessibility',
   aiSumFindText: 'ค้นหาในเอกสารแล้ว',
   // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
   aiSumPictureSearch: 'ค้นหา “{query}” ในคลังรูปภาพแล้ว',

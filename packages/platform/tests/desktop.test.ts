@@ -95,6 +95,59 @@ describe('desktop files', () => {
     expect(files['/home/me/notes.md']).toBe('# Hello')
   })
 
+  it('a rename moves the file on disk after a save still running, and one that has the name stays', async () => {
+    const files: Record<string, string> = {
+      '/home/me/notes.md': '# Hello',
+      '/home/me/taken.md': 'theirs',
+    }
+    const { app } = fakeDesktop(files, { open: ['/home/me/notes.md'], save: '/home/me/new.md' })
+    const answer = app.answer
+    app.answer = (command, args, body) => {
+      if (command !== 'rename_file') return answer(command, args, body)
+      const { path, name } = args as { path: string; name: string }
+      const to = path.replace(/[^/]+$/, name)
+      if (to in files) throw 'Cannot rename: File exists'
+      files[to] = files[path]!
+      delete files[path]
+      return to
+    }
+    const storage = new MemoryStorage()
+    const options = { pickers: () => desktopPickers, storage: pathHandleStorage(storage) }
+    const platform = createPlatform(options)
+    const [opened] = await platform.files.open({ accept: ['.md'] })
+    const write = (text: string) => ({ ...opened!, bytes: new TextEncoder().encode(text) })
+    const saved = platform.files.save(write('# Changed'))
+    expect(await platform.files.rename!(opened!.id, 'plan.md')).toBe('renamed')
+    await saved
+    expect(files).toEqual({ '/home/me/plan.md': '# Changed', '/home/me/taken.md': 'theirs' })
+    expect(platform.files.path!(opened!.id)).toBe('/home/me/plan.md')
+    // the next save, also after a restart, writes the renamed file
+    const restarted = createPlatform(options)
+    expect((await restarted.files.recent()).map(({ name }) => name)).toEqual(['plan.md'])
+    await restarted.files.save({ ...write('# Later'), name: 'plan.md' })
+    expect(files['/home/me/plan.md']).toBe('# Later')
+    // storage refuses the new path, the only one a restart would know: the file goes back
+    const write$ = vi.spyOn(storage, 'write').mockRejectedValueOnce(new Error('full'))
+    await expect(restarted.files.rename!(opened!.id, 'lost.md')).rejects.toThrow()
+    write$.mockRestore()
+    expect(files['/home/me/plan.md']).toBe('# Later')
+    expect(restarted.files.path!(opened!.id)).toBe('/home/me/plan.md')
+    // a file with no copy in storage is listed under its new name
+    await storage.write([
+      { store: 'files', key: opened!.id, delete: true },
+      {
+        store: 'settings',
+        key: `recent:${opened!.id}`,
+        value: { id: opened!.id, name: 'plan.md', accessedAt: 1, away: true },
+      },
+    ])
+    expect(await restarted.files.rename!(opened!.id, 'away.md')).toBe('renamed')
+    expect(await restarted.files.recent()).toMatchObject([{ name: 'away.md', away: true }])
+    // the name is taken: the next save asks where, as in a browser
+    expect(await restarted.files.rename!(opened!.id, 'taken.md')).toBe('save-as')
+    expect(files['/home/me/taken.md']).toBe('theirs')
+  })
+
   it('a save refused because another program holds the file has its own code', async () => {
     const files = { '/home/me/notes.md': '# Hello' }
     const { app } = fakeDesktop(files, { open: ['/home/me/notes.md'] })

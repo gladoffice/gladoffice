@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The notice after a video export (docs/spec/video.md, 4).
 import { describe, expect, it } from 'vitest'
+import { hasMovingField } from '../../export/video/split'
+import { createLightField } from '../../lightfield/insert'
+import { createPage } from '../../utils/factory'
 import { videoNotice } from './export-formats'
 
 describe('videoNotice', () => {
@@ -26,6 +29,15 @@ describe('videoNotice', () => {
     expect(videoNotice(['sound-skipped'], [], ['Interview'], 'mp4', 'mp4')).toBe(
       'Exported. Some sounds could not be read and are left out: Interview',
     )
+  })
+
+  it('a light field that stands still in the video is named', () => {
+    expect(videoNotice(['lightfield-still'], [], [], 'mp4', 'mp4')).toBe(
+      'Exported. Light fields are shown still in the video.',
+    )
+    const page = { ...createPage(), elements: [createLightField({ width: 1280, height: 720 })] }
+    expect(hasMovingField([page])).toBe(true)
+    expect(hasMovingField([createPage()])).toBe(false)
   })
 
   it('each note of the export notice is a line of its own', () => {

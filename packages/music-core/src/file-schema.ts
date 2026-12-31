@@ -2,7 +2,7 @@
 /**
  * The JSON Schema (2020-12) of the `.gladmusic` envelope (docs/format/gladmusic.md;
  * format-ops.md, File format › Versions), published at gladoffice.com/schema/gladmusic.json
- * and gladmusic-2.1.json. It checks the structure, keys, types and ranges; the bar, event
+ * and gladmusic-2.2.json. It checks the structure, keys, types and ranges; the bar, event
  * and pattern strings are checked by the grammar and the strict gate (`readMusicFile`).
  */
 import { MAX_BARS, MAX_FORM, MAX_SECTIONS, MAX_TRACKS } from './file'
@@ -17,6 +17,7 @@ import {
   MAX_LYRIC_VERSIONS,
 } from './lyric-versions'
 import { PRESET_NAMES, TRACK_CLEFS } from './model'
+import { MAX_TRANSPOSE } from './written-key'
 import { MAX_REFERENCE_OFFSET_MS, MAX_REFERENCE_VOLUME, REFERENCE_HASH } from './reference'
 import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
 
@@ -104,6 +105,12 @@ export function gladmusicSchema(id_?: string): Record<string, unknown> {
         solo: { type: 'boolean' },
       }),
       clef: { enum: [...TRACK_CLEFS] },
+      transpose: {
+        type: 'integer',
+        minimum: -MAX_TRANSPOSE,
+        maximum: MAX_TRANSPOSE,
+        not: { const: 0 },
+      },
       part: { type: 'string', minLength: 1, maxLength: 64 },
       extensions,
     },

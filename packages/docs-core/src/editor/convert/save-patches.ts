@@ -3,6 +3,7 @@
 import {
   nestedTableXmls,
   ommlFragmentsOf,
+  openedAltOf,
   parseLazyMediaUrl,
   patchTableCellTexts,
   unwrapBlockRevision,
@@ -15,11 +16,13 @@ import {
   type ChartDisplay,
   type ChartPatch,
   type ChartSeriesPatch,
+  type DrawingAlt,
   type FieldDisplay,
   type FieldTextPatch,
   type FormulaDisplay,
   type ImageWrap,
   type NewImage,
+  type SaveBlock,
   type TableCell,
   type TableModel,
   type TextboxDisplay,
@@ -30,7 +33,7 @@ import { replaceEquations } from '../equation'
 import { shapeWrapOf } from '../floating-z-order'
 import type { PmNode } from '../convert'
 import { cellAsRejected, mergeRuns } from './generated-blocks'
-import { cellTexts, isTypedIn, withoutPictures } from './pm-table-model'
+import { cellTexts, isTypedIn, markedText, withoutPictures } from './pm-table-model'
 import { normalizedFormat, normalizedRuns } from './signatures'
 
 type Attrs = NonNullable<PmNode['attrs']>
@@ -49,6 +52,13 @@ export function asDrawn(image: NewImage, attrs: Attrs): NewImage {
   const offsets = offsetsOf(attrs)
   const bases = { relH: attrs.imageRelH ?? undefined, relV: attrs.imageRelV ?? undefined }
   if (offsets) image.posOffsetEmu = { ...offsets, ...bases }
+  // as imagePatchOf: both axes, and only without offsets
+  if (wrap && attrs.imagePosH && attrs.imagePosV) {
+    image.posH = attrs.imagePosH as NewImage['posH']
+    image.posV = attrs.imagePosV as NewImage['posV']
+    image.posFrom = bases as NewImage['posFrom']
+  }
+  if (attrs.imageCrop) image.crop = attrs.imageCrop as NewImage['crop']
   if (attrs.imageZOrder != null) image.zOrder = Number(attrs.imageZOrder)
   if (attrs.imageRotDeg) image.rotDeg = Number(attrs.imageRotDeg)
   if (attrs.imageFlipH) image.flipH = true
@@ -74,6 +84,27 @@ export function imageFromProtectedAttrs(node: PmNode): NewImage | null {
   if (svg) image.svgBase64 = svg[1]
   return image
 }
+
+/** the block with its drawing's alternative text, when that is not what it holds */
+export function withNodeAlt(
+  node: PmNode,
+  block: SaveBlock,
+  opened: ReadonlyMap<number, Block>,
+): SaveBlock {
+  const alt = node.attrs?.alt as DrawingAlt | null | undefined
+  if (!alt) return block
+  const source = 'docxIndex' in block ? opened.get(block.docxIndex!) : undefined
+  const xml = block.kind === 'xml' ? block.xml : (source?.originalXml ?? '')
+  const held =
+    block.kind === 'image'
+      ? { text: block.image.altText ?? '' }
+      : openedAltOf(xml, source?.imageRId)
+  return held && sameAlt(held, alt)
+    ? block
+    : { ...block, drawingAlt: { ...alt, rId: source?.imageRId } }
+}
+
+const sameAlt = (a: DrawingAlt, b: DrawingAlt) => a.text === b.text && a.decorative === b.decorative
 
 /** cloned XML must not repeat the anchor's bookmark/comment/control ids, nor a control's binding */
 export function stripAnchorMarkers(xml: string): string {
@@ -276,8 +307,8 @@ export function tableTextsPatchFromModel(
   const isReplied = (p: TableParagraph) =>
     Object.values(repliesOf(p)).some((ids) => ids && ids.length > 0)
   const placedIn =
-    (was: TableParagraph[] | undefined) =>
-    (p: TableParagraph): CellParaPatch => {
+    (was: TableParagraph[] | undefined, rich: TableParagraph[] | undefined) =>
+    (p: TableParagraph, i = 0): CellParaPatch => {
       const patch = {
         runs: p.runs,
         source: p.source,
@@ -286,6 +317,9 @@ export function tableTextsPatchFromModel(
         bookmarks: namesOf(p),
         shell: p.shell,
         ...repliesOf(p),
+        // Only the first half inherits the original XML.
+        ...(p.source !== undefined &&
+          p.source === rich?.[i - 1]?.source && { commentEnds: p.commentEnds }),
       }
       if (!rows) return patch
       const from = was?.[p.source!]
@@ -315,6 +349,7 @@ export function tableTextsPatchFromModel(
     const cells = patchableCells(row)
     // moved into another row's vertical merge: its cells no longer stand where the file has them
     if (
+      cells.length !== origRow.length ||
       cells.some((cell, c) => (cell.vMerge === 'continue') !== (origRow[c]?.vMerge === 'continue'))
     ) {
       rebuild(r)
@@ -351,7 +386,7 @@ export function tableTextsPatchFromModel(
     ): readonly CellParaPatch[] | null => {
       const origTexts = parsedCellParaTexts(originalCell)
       const origRich = originalCell.richParas
-      const placed = placedIn(origRich)
+      const placed = placedIn(origRich, cell.richParas)
       // formatting changed somewhere in the table: patch each paragraph whose runs or settings
       // differ, keeping the others (and their drawings) as written
       if (rows) {
@@ -369,7 +404,7 @@ export function tableTextsPatchFromModel(
           if (rich?.length && origRich?.length) {
             changed = true
             const last = origRich.length - 1
-            return rich.map((p, i) => placed(read ? p : { ...p, source: Math.min(i, last) }))
+            return rich.map((p, i) => placed(read ? p : { ...p, source: Math.min(i, last) }, i))
           }
           rebuild(r)
           return null
@@ -450,6 +485,22 @@ function nestedTextsDiff(
     return patchableCells(row).map((cell, c): CellTextsPatch | null => {
       const originalCell = origRow[c]
       if (!originalCell || cell.vMerge === 'continue') return null
+      if (cell.typedRuns) {
+        const opened = originalCell.richParas ?? []
+        const isPlaced = cell.richParas!.length === opened.length
+        const paras = cell.richParas!.map((p, i): CellParaPatch =>
+          isPlaced && p.source === i && markedText(p) === markedText(opened[i]!)
+            ? null
+            : {
+                runs: p.runs,
+                source: p.source,
+                marks: { ins: p.paraMarkIns ?? null, del: p.paraMarkDel ?? null },
+              },
+        )
+        if (paras.every((p) => p === null)) return null
+        changed = true
+        return paras
+      }
       const text = JSON.stringify(cell.paras)
       const richTexts = parsedCellParaTexts(originalCell)
       const plain = cell.richParas ? originalCell.paras : cellTexts(originalCell)
@@ -616,6 +667,7 @@ export function textboxStylesPatch(
 interface ShapeWrapChange {
   index: number
   shapeId?: string
+  drawingIndex?: number
   wrap: ImageWrap | null
   wrapChanged: boolean
   z?: number
@@ -643,6 +695,7 @@ export function shapeWrapPatchOf(
       out.push({
         index: i,
         shapeId: boxes[i].shapeId,
+        drawingIndex: originals[i].drawingIndex,
         wrap: mode,
         wrapChanged,
         ...(zChanged ? { z } : {}),
@@ -653,9 +706,11 @@ export function shapeWrapPatchOf(
   return out
 }
 
-export function fieldTextPatch(node: PmNode, original: Block): FieldTextPatch | null {
-  const current = node.attrs?.fieldDisplay as FieldDisplay | null
-  const initial = original.fieldDisplay
+export function fieldTextPatch(
+  attrs: PmNode['attrs'],
+  initial: FieldDisplay | undefined,
+): FieldTextPatch | null {
+  const current = attrs?.fieldDisplay as FieldDisplay | null
   if (!current || !initial || current.kind !== initial.kind) return null
   const patch: FieldTextPatch = {}
   if ((current.left ?? '') !== (initial.left ?? '')) patch.left = current.left ?? ''

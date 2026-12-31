@@ -4,7 +4,7 @@ import { drawnChildren, maskLayerOf } from '../model/clip'
 import { shapeToPathData } from '../engine/to-path'
 import { hasEffects } from '../model/effects'
 import { drawnMarkers } from '../model/markers'
-import { boneAnimation, unbindMatrix } from '../bones/bake'
+import { boneAnimation, boneStretch, unbindMatrix } from '../bones/bake'
 import { orderedBoneIds } from '../bones/pose'
 import { pathDataToCubicPaths, type CubicPath } from '../engine/path'
 import type { Matrix } from '../model/geometry'
@@ -705,6 +705,20 @@ function boneTransform(boneId: BoneId, context: ExportContext): JsonObject {
   }
 }
 
+/** A bone's own stretch, on a layer of its own below the bone's: its children do not take it. */
+function stretchTransform(keyframes: Keyframe[], name: string, context: ExportContext): JsonObject {
+  const track = keyTrack('scaleX', keyframes)
+  return {
+    a: { a: 0, k: [0, 0, 0] },
+    p: { a: 0, k: [0, 0, 0] },
+    s: vectorFromTracks(track, undefined, 'scaleX', 'scaleY', name, 1, 1, context, 100, 100),
+    r: { a: 0, k: 0 },
+    o: { a: 0, k: 100 },
+    sk: { a: 0, k: 0 },
+    sa: { a: 0, k: 0 },
+  }
+}
+
 /** One null layer per bone, first in the list; empty without bones. */
 function boneLayers(context: ExportContext): JsonObject[] {
   const bones = context.project.bones ?? {}
@@ -754,11 +768,25 @@ function emitNode(
   if (!node || groups.some((group) => group.id === id)) return
   const boneId = attachedBone(node, context)
   if (boneId) {
+    let bone = context.boneLayerIndex.get(boneId)
+    const stretch = boneStretch(context.project, boneId)
+    if (stretch) {
+      const { name } = context.project.bones![boneId]
+      const layer = nullLayer(
+        `${name} Stretch`,
+        'gladoffice:bone',
+        stretchTransform(stretch, name, context),
+        bone,
+        context,
+      )
+      out.push(layer)
+      bone = layer.ind as number
+    }
     let chain = nullLayer(
       `${node.name} Bind`,
       'gladoffice:bind',
       matrixTransform(unbindMatrix(context.project, boneId)),
-      context.boneLayerIndex.get(boneId),
+      bone,
       context,
     )
     out.push(chain)

@@ -2989,6 +2989,8 @@ function renameTableColumn(tableXml: string, id: number, name: string): string {
 }
 
 function readCellStyleIndex(worksheetXml: string, address: string): number | undefined {
+  // Avoid compiling a pattern per address for the unstyled cells of a CSV import.
+  if (GLAD && !/\ss\s*=/.test(worksheetXml)) return undefined
   const match = new RegExp(`<c\\b([^>]*)\\br="${address}"([^>]*?)[/>]`).exec(worksheetXml)
   if (!match) return undefined
   const index = readXmlAttribute(`${match[1] ?? ''} ${match[2] ?? ''}`, 's')
@@ -3630,6 +3632,9 @@ function serializeStyledCell(
     // A cleared cell keeps its formatting only if it keeps a style index.
     return styleIndex === undefined ? '' : `<c r="${address}"${style}/>`
   }
+  if (cell.error) {
+    return `<c r="${address}"${style} t="e"><v>${escapeCellText(String(cell.value))}</v></c>`
+  }
   if (typeof cell.value === 'string') {
     if (rich && rich.length > 0) {
       const runs = rich
@@ -3724,9 +3729,9 @@ function existingArrayRef(cellXml: string): string | undefined {
 }
 
 function formulaXml(address: string, formula: string, arrayRef?: string): string {
-  // formula text carries the cell text's escapes (spreadsheet.md, Escapes in formula text)
-  const text = escapeXmlText(
-    encodeXlsxEscapes(withFutureFunctionMarkers(ours.withStoredRows(ours.joinLongTexts(formula)))),
+  // escaped as cell text is (spreadsheet.md, Escapes in formula text)
+  const text = escapeCellText(
+    withFutureFunctionMarkers(ours.withStoredRows(ours.joinLongTexts(formula))),
   )
   // An existing array extent wins over the spill heuristic, which can only
   // guess the master's own address.
@@ -3758,7 +3763,8 @@ function parseCell(worksheetXml: string, address: string): CellState {
   const attributes = `${match[1] ?? ''}${match[2] ?? ''}`
   const body = match[3] ?? ''
   const formula = /<f(?:\s[^>]*[^/>])?>([\s\S]*?)<\/f>/.exec(body)?.[1]
-  if (formula !== undefined) return { value: null, formula: `=${decodeFormulaText(formula)}` }
+  if (formula !== undefined)
+    return { value: null, formula: `=${decodeXlsxEscapes(decodeXmlText(formula))}` }
   const type = /\bt="([^"]+)"/.exec(attributes)?.[1]
   if (type === 's') throw new Error(`Shared-string cell ${address} is not writable in this PoC.`)
   if (type === 'inlineStr') {
@@ -3787,7 +3793,7 @@ function parseWorksheetCells(
     const body = match[2] ?? ''
     const formula = /<f(?:\s[^>]*[^/>])?>([\s\S]*?)<\/f>/.exec(body)?.[1]
     if (formula !== undefined) {
-      cells[address] = { value: null, formula: `=${decodeFormulaText(formula)}` }
+      cells[address] = { value: null, formula: `=${decodeXlsxEscapes(decodeXmlText(formula))}` }
       continue
     }
     const type = readXmlAttribute(attributes, 't')
@@ -3806,6 +3812,8 @@ function parseWorksheetCells(
       cells[address] = { value: isTrueBooleanCell(rawValue) }
     } else if (type === 'str') {
       cells[address] = { value: decodeCellText(rawValue) }
+    } else if (type === 'e') {
+      cells[address] = { value: decodeXmlText(rawValue), error: true }
     } else {
       const numericValue = Number(rawValue)
       cells[address] = {
@@ -3817,8 +3825,10 @@ function parseWorksheetCells(
 }
 
 async function readSharedStrings(source: EntrySource): Promise<readonly string[]> {
-  if (!(await source.has('xl/sharedStrings.xml'))) return []
-  const xml = await source.readText('xl/sharedStrings.xml')
+  // some writers spell the part's name in another case
+  const part = (await source.paths()).find((path) => /^xl\/sharedStrings\.xml$/i.test(path))
+  if (!part) return []
+  const xml = await source.readText(part)
   return parseSharedStringsXml(xml)
 }
 
@@ -3854,12 +3864,6 @@ function escapeXmlText(input: string): string {
 
 function escapeCellText(input: string): string {
   return escapeXmlText(encodeXlsxEscapes(input))
-}
-
-/// The inverse of formulaXml's encoding (spreadsheet.md, Escapes in formula text); a CR in
-/// a formula string stays a CR, unlike cell text.
-function decodeFormulaText(input: string): string {
-  return decodeXlsxEscapes(decodeXmlText(input))
 }
 
 /// Mirrors the sidecar: raw CRLF folds first so `_x000D_` + LF (Excel's CR LF)

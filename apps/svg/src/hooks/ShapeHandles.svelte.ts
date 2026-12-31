@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-import { applyMatrix, getNodeWorldMatrix, invertMatrix, type Matrix } from '../model/geometry'
+import {
+  applyMatrix,
+  getNodeWorldMatrix,
+  invertMatrix,
+  parentIndex,
+  type Matrix,
+} from '../model/geometry'
 import {
   isHandledShape,
   SQUARE_CORNERS,
@@ -85,12 +91,15 @@ export class ShapeHandles {
     if ((tool !== 'select' && tool !== 'node') || ids.length !== 1) return null
     const project = this.#displayProject()
     const node = project.nodes[ids[0]!]
-    if (!isHandledShape(node) || !isEditableNode(project, node.id)) return null
+    if (!isHandledShape(node)) return null
+    // one index for both walks up the groups: without it each step searches the whole document
+    const parents = parentIndex(project)
+    if (!isEditableNode(project, node.id, parents)) return null
     // the handles load with the first rectangle or ellipse selected; until then it scales
     // by the selection box (a failed load is tried again with the next selection)
     const kit = handleKit.need(() => {})
     if (!kit) return null
-    const matrix = getNodeWorldMatrix(project, node.id)
+    const matrix = getNodeWorldMatrix(project, node.id, parents)
     const origin = transformIsFree(
       this.#editor.document.project.nodes[node.id] ?? node,
       this.#editor.document.project.tracks,

@@ -29,6 +29,7 @@ export default {
   aiFillHintInApp: 'Hapus objek atau noda pada gambar dengan model AI.',
   searchCommands: 'Cari perintah',
   regions: 'Beralih antara bilah atas dan editor',
+  statusBar: 'Bilah status',
   fontOnDevice: 'Di perangkat ini',
   fontGladOffice: 'Font GladOffice',
   fontInDocument: 'Di dokumen ini',
@@ -57,6 +58,9 @@ export default {
   alignTop: 'Sejajarkan tepi atas',
   alignVCenter: 'Sejajarkan tengah vertikal',
   alignBottom: 'Sejajarkan tepi bawah',
+  distributeH: 'Distribute horizontally',
+  distributeV: 'Distribute vertically',
+  autoSelectGroup: 'Auto-select group',
   applyingFilter: 'Menerapkan filter… {percent}',
   upscaleEnhance: 'Perbesar dan sempurnakan secara cerdas',
   upscale: 'Perbesar secara cerdas',
@@ -291,8 +295,6 @@ export default {
     'Teks ini kehilangan pengaturan Photoshop yang tidak ada di editor ini, seperti jarak antarhuruf, jarak antarbaris, dan perataan. Urungkan akan mengembalikannya.',
   lossHdr:
     'Penyimpanan tidak menyertakan peta gain HDR, sehingga foto tampak kurang terang di layar HDR.',
-  restoredFlat:
-    'Dipulihkan dari salinan pemulihan. Lapisan penyesuaian berikut kini berupa piksel: {layers}',
   lossColors:
     'Warna di luar sRGB telah dikonversi ke sRGB; penyimpanan menulis warna hasil konversi.',
 } satisfies Record<keyof typeof en, string>

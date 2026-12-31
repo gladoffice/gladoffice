@@ -65,6 +65,45 @@ it('a chart with cached values shows and saves the new results, redrawn once', a
   expect(f.redrawn).toHaveBeenCalledTimes(1)
 })
 
+it('a chart over a deleted or inserted row has a point less or more, also one edited before', async () => {
+  const stored = chart(CHART, 'Data!$D$1:$D$4', [1, 2, 3, 4])
+  Object.assign(stored.chart.series[0]!, {
+    categories: ['a', 'b', 'c', 'd'],
+    categoriesRef: 'Data!$C$1:$C$4',
+  })
+  const f = await open()
+  const synced = async (run: () => unknown) => {
+    await run()
+    await vi.waitFor(() => expect(f.visuals.chartSyncRef.current.timer).toBeNull(), 10_000)
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    return toSaveChartEdits(f.state.editJournal)?.[0]?.series?.[0]
+  }
+  await synced(() =>
+    f
+      .sheet()
+      .getRange('C1:D4')
+      .setValues([
+        ['a', 1],
+        ['b', 2],
+        ['c', 3],
+        ['d', 4],
+      ]),
+  )
+  ;(f.state.file.visuals as unknown[]).push(stored)
+  await synced(() => f.sheet().getRange('D1').setValue(9))
+  expect(await synced(() => f.sheet().deleteRow(3))).toMatchObject({
+    values: [9, 2, 3],
+    categories: ['a', 'b', 'c'],
+    valuesRef: 'Data!$D$1:$D$3',
+  })
+  expect(await synced(() => f.sheet().insertRowBefore(1))).toMatchObject({
+    values: [9, 0, 2, 3],
+    blanks: [1],
+    categories: ['a', '', 'b', 'c'],
+    valuesRef: 'Data!$D$1:$D$4',
+  })
+})
+
 it('a formula error stays the gap the file has, in another calculation and its Undo', async () => {
   const stored = chart(CHART, 'Data!$B$1:$B$3', [2, 0, 6])
   Object.assign(stored.chart.series[0]!, { blanks: [1] })

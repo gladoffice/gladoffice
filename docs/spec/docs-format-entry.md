@@ -48,7 +48,9 @@ extension. Choosing the current format is the same-format Save As above.
   `.gladdoc` keeps them ([gladdoc.md](gladdoc.md), Macros).
 - txt, md and html are lossy: the chooser says so before saving, and the details
   (unsupported marks, nodes, merged cells, images) appear as format conversion notes
-  after saving. Unlike a same-format text session, a cross-format conversion never
+  after saving, each loss once and in plain words, never as a code (`format-notes.ts`;
+  `conversion notes tell each loss once, in plain words`, `apps/docs/tests/format-notes.test.ts`).
+  Unlike a same-format text session, a cross-format conversion never
   refuses: what a format cannot hold is dropped or reduced to its text, never
   silently. Every picture with its bytes in the document (a `data:` image) is kept as a
   Markdown image, and so as an `<img>` in html: block pictures, pictures inline in a line

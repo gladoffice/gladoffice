@@ -13,6 +13,7 @@ export default {
   empty: 'Este archivo comprimido está vacío.',
   noMatch: 'Ningún elemento coincide.',
   tooLarge: 'Demasiado grande para descomprimir',
+  unpacking: 'Unpacking {name}…',
   extracting: 'Extrayendo {done} de {total}…',
   extracted:
     '{count, plural, one {# archivo extraído.} many {# de archivos extraídos.} other {# archivos extraídos.}}',

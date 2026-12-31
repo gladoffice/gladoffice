@@ -29,6 +29,7 @@ export default {
   aiFillHintInApp: 'أزل عنصرًا أو عيبًا في الصورة باستخدام نموذج ذكاء اصطناعي.',
   searchCommands: 'البحث عن الأوامر',
   regions: 'التنقّل بين الشريط العلوي والمحرر',
+  statusBar: 'شريط الحالة',
   fontOnDevice: 'على هذا الجهاز',
   fontGladOffice: 'خطوط GladOffice',
   fontInDocument: 'في هذا المستند',
@@ -57,6 +58,9 @@ export default {
   alignTop: 'محاذاة الحواف العلوية',
   alignVCenter: 'توسيط عمودي',
   alignBottom: 'محاذاة الحواف السفلية',
+  distributeH: 'Distribute horizontally',
+  distributeV: 'Distribute vertically',
+  autoSelectGroup: 'Auto-select group',
   applyingFilter: 'جارٍ تطبيق عامل التصفية… {percent}',
   upscaleEnhance: 'التكبير والتحسين الذكيان',
   upscale: 'التكبير الذكي',
@@ -284,7 +288,5 @@ export default {
   lossTextSettings:
     'فقد هذا النص إعدادات Photoshop التي لا تتوفر في هذا المحرر، مثل تباعد الأحرف وتباعد الأسطر والمحاذاة. التراجع يعيدها.',
   lossHdr: 'الحفظ يستبعد خريطة كسب HDR، لذا تبدو الصورة أقل سطوعًا على شاشة HDR.',
-  restoredFlat:
-    'تمت الاستعادة من نسخة استرداد. أصبحت طبقات التعديل التالية الآن وحدات بكسل: {layers}',
   lossColors: 'حُوِّلت الألوان الخارجة عن نطاق sRGB إلى sRGB، والحفظ يكتب الألوان المحوَّلة.',
 } satisfies Record<keyof typeof en, string>

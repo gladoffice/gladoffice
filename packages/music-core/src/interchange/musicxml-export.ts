@@ -21,10 +21,10 @@ import {
   type TimeSig,
   type TrackClef,
 } from '../model'
-import { grandStaffParts, trackClef } from '../tracks'
+import { grandStaffParts, trackClef, trackTranspose } from '../tracks'
 import { UNKNOWN_LYRIC_LANG } from '../lyric-versions'
 import { programForPreset } from './gm'
-import { lostMetadata, type InterchangeNote } from './report'
+import { lostCurves, lostMetadata, type InterchangeNote } from './report'
 import { escapeMarkup as x } from '@gladoffice/platform/escape'
 import { fragments, TYPES } from './musicxml-notes'
 import { identificationXml } from './musicxml-meta'
@@ -32,7 +32,8 @@ import { MAJOR_KEYS, MINOR_KEYS, soundDynamics } from './musicxml-directions'
 import { OUR_PART } from './musicxml-parts'
 import { ACCEL_WORDS, RESTORE_WORDS, RIT_WORDS, writtenTempo } from './musicxml-tempo'
 import { child, readXml } from './musicxml-xml'
-import { midiOf, parseKey, spell, type KeyInfo, type Spelled } from '../theory'
+import { keyName, midiOf, parseKey, spell, type KeyInfo, type Spelled } from '../theory'
+import { writtenChord, writtenEvent, writtenKey } from '../written-key'
 
 /** A track's clef as MusicXML writes it (docs/spec/music.md, Tracks › Clef). */
 const CLEF_XML: Record<TrackClef, string> = {
@@ -407,6 +408,36 @@ function barDirections(
   return out
 }
 
+/** A transposing part's bars as its player reads them (format-ops.md, Tracks › Written key). */
+function partBars(bars: ExportBar[], track: string, transpose: number): ExportBar[] {
+  if (!transpose) return bars
+  return bars.map((b) => {
+    const from = keyInfo(b.key)
+    const to = writtenKey(from, transpose)
+    const move = (bar: Bar): Bar => ({
+      ...bar,
+      notes: {
+        ...bar.notes,
+        [track]: (bar.notes[track] ?? []).map((e) => writtenEvent(e, from, transpose)),
+      },
+    })
+    const chords = b.bar.chords?.map((c) => ({
+      ...c,
+      symbol: writtenChord(c.symbol, from, transpose),
+    }))
+    return {
+      ...b,
+      key: keyName(to),
+      bar: { ...move(b.bar), ...(chords ? { chords } : {}) },
+      ...(b.endingFrom ? { endingFrom: move(b.endingFrom) } : {}),
+    }
+  })
+}
+const transposeXml = (semitones: number) => {
+  const octaves = Math.trunc(semitones / 12)
+  return `<transpose>${tag('chromatic', semitones % 12)}${octaves ? tag('octave-change', octaves) : ''}</transpose>`
+}
+
 export function exportScore(doc: MusicDoc): { text: string; report: InterchangeNote[] } {
   const report = lostMetadata(
     doc.meta,
@@ -439,6 +470,7 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
     report.push({ kind: 'dropped', what: 'lyric versions other than the default' })
   if (JSON.stringify(doc.master) !== JSON.stringify(defaultMaster()) || doc.seed !== 1)
     report.push({ kind: 'dropped', what: 'synthesizer master settings and random seed' })
+  report.push(...lostCurves(doc))
   for (const track of doc.tracks)
     if (
       track.kind === 'notes' &&
@@ -454,7 +486,10 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
   for (const track of doc.tracks)
     if (bars.some(({ bar }) => bar.notes[track.id]?.some((e) => e.blend)))
       report.push({ kind: 'dropped', part: track.name, what: 'blended chord sound' })
+  const scoreBars = bars
   const parts = doc.tracks.map((track, ti) => {
+    const transpose = trackTranspose(doc, track.id)
+    const bars = partBars(scoreBars, track.id, transpose)
     const id = `P${ti + 1}`
     let divisions = 1
     for (const { bar, ticks, timeSig } of bars) {
@@ -504,6 +539,7 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
           content += timeXml(timeSig)
         // the clef, set or chosen; a drum voice's staff writes none (Tracks › Clef)
         if (bi === 0 && clef !== 'percussion') content += CLEF_XML[clef]
+        if (bi === 0 && transpose) content += transposeXml(transpose)
         content += '</attributes>'
         if (bi === 0)
           content += direction(`<other-direction print-object="no">${OUR_PART}</other-direction>`)

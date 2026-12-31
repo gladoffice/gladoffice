@@ -9,7 +9,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 it('Docs image insertion rejects a replaced document while image decoding is pending', async () => {
-  let decode: () => void = () => {}
+  let decode: (() => void) | undefined
   vi.stubGlobal(
     'Image',
     class {
@@ -34,8 +34,9 @@ it('Docs image insertion rejects a replaced document while image decoding is pen
     'Picture',
     () => current,
   )
+  await vi.waitFor(() => expect(decode).toBeDefined(), { timeout: 10_000 })
   current = false
-  decode()
+  decode!()
   expect(await pending).toBe(false)
   expect(editor.state.doc.textContent).toBe('Original')
   expect(editor.state.doc.childCount).toBe(1)

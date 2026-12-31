@@ -848,6 +848,10 @@ export const it = {
   ribbonGroupTracking: 'Rilevamento modifiche',
   ribbonCompare: 'Confronta',
   ribbonCompareTip: 'Confronta: scegli un altro documento e confronta le differenze per paragrafo',
+  ribbonAccessibility: 'Check Accessibility',
+  ribbonAccessibilityTip:
+    'Check Accessibility: find what keeps readers who hear the document or see little from it',
+  ribbonGroupAccessibility: 'Accessibility',
   ribbonProtectDoc: 'Proteggi documento',
   ribbonProtectDocTip:
     'Proteggi documento: password di modifica, limitazioni di modifica e privacy',

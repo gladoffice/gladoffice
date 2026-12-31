@@ -114,6 +114,25 @@ describe('relationships and content types keep the prefix of the file', () => {
 })
 
 describe('the small writers', () => {
+  it('removing a merged cell link also removes its external address', () => {
+    const sheet =
+      '<worksheet><sheetData/><mergeCells><mergeCell ref="A1:B1"/></mergeCells>' +
+      '<hyperlinks><hyperlink ref="A1:B1" r:id="rId1"/></hyperlinks></worksheet>'
+    const rels = `<Relationships xmlns="${RELS}"><Relationship Id="rId1" Type="${OFFICE}/hyperlink" Target="https://example.com/" TargetMode="External"/></Relationships>`
+    const patch = applyHyperlinkEdits(sheet, rels, [{ row: 0, column: 0, target: null }])
+    expect(patch.worksheetXml).not.toContain('<hyperlink')
+    expect(patch.relsXml).not.toContain('example.com')
+  })
+
+  it('removing the link at A2 leaves A3 and A4 linked to the same address', () => {
+    const sheet =
+      '<worksheet><sheetData/><hyperlinks><hyperlink ref="A2:A4" r:id="rId1" tooltip="Details"/></hyperlinks></worksheet>'
+    const rels = `<Relationships xmlns="${RELS}"><Relationship Id="rId1" Type="${OFFICE}/hyperlink" Target="https://example.com/" TargetMode="External"/></Relationships>`
+    const patch = applyHyperlinkEdits(sheet, rels, [{ row: 1, column: 0, target: null }])
+    expect(patch.worksheetXml).toBe(sheet.replace('A2:A4', 'A3:A4'))
+    expect(patch.relsXml).toBe(rels)
+  })
+
   it('a link goes into relationships with a prefix', () => {
     const edits = [{ row: 0, column: 0, target: 'https://example.com/' }]
     const { relsXml } = applyHyperlinkEdits(

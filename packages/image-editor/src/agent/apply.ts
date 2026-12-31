@@ -5,6 +5,7 @@
  * index, reason and usage, and nothing of the batch stays. The same code runs in the app and
  * in the command line; what needs a browser or a model comes from `ApplyEnv`.
  */
+import '../late/words'
 import { adjustmentDef, renderOf } from '../adjust/registry'
 import { bounds, type Render } from '../adjust/maths'
 import { MAX_SIDE, type PictureDoc } from '../doc'
@@ -46,15 +47,6 @@ import type { LateKey } from '../late/strings.svelte'
 import { normal, rotateByAngle } from '../rotate/angle'
 import type { TextSpec } from '../text/commit'
 import { textBoxOf } from '../text/extra'
-import { contentBounds, wholeBox } from '../outside'
-import {
-  boxQuad,
-  rotate as turnQuad,
-  scale as scaleQuad,
-  type Box,
-  type Point,
-  type Quad,
-} from '../transform'
 import {
   normalizeOps,
   opAliasIndex,
@@ -78,7 +70,8 @@ import { MODEL_OP_NAMES, modelOp } from './models'
 import { STROKE_OP_NAMES, strokeOp } from './strokes'
 import { pixelOp } from './pixel'
 import { LAYER_EXTRA_OP_NAMES, layerExtraOp, shapeLabel } from './layer-extras'
-import { LAYER_TOOL_OP_NAMES, layerToolOp, placeLayer } from './layer-tools'
+import { LAYER_TOOL_OP_NAMES, layerToolOp } from './layer-tools'
+import { placeOp, severalOp } from './several'
 import { frameOp } from './frames'
 import { layerStyleOp } from './layer-style'
 import { warpOf } from './fields'
@@ -299,6 +292,9 @@ async function subjectIn(
   return mask
 }
 
+const nextGroup = (doc: PictureDoc, name: (key: Key) => string) =>
+  name('groupName').replace('{n}', String(doc.layers.filter((l) => l.kind === 'group').length + 1))
+
 /** one op, applied; its line for the summary */
 async function run(
   doc: PictureDoc,
@@ -328,6 +324,15 @@ async function run(
     })
   if (def.op === NEW_IMAGE_OP) return newImage(doc, raw)
   if (def.op === RECOGNIZE_TEXT_OP) return recognizeText(doc, raw, env, (m) => fail(m, def))
+  if (raw.layers !== undefined)
+    return severalOp(doc, def, raw, {
+      fail: (message, reason, details) => fail(message, def, reason, details),
+      groupName: () => nextGroup(doc, name),
+      one: (layer, first) => {
+        const { layers: _, ...op } = raw
+        return run(doc, def, { ...op, layer }, env, first ? warn : () => {})
+      },
+    })
   const tool = LAYER_TOOL_OP_NAMES.has(def.op)
   if (tool || LAYER_EXTRA_OP_NAMES.has(def.op))
     return (tool ? layerToolOp : layerExtraOp)(doc, def, raw, {
@@ -618,41 +623,9 @@ async function other(
     case 'transform': {
       pick(doc, def, raw)
       needPixels(doc, def)
-      const layer = pixelLayer(doc)
-      const box: Box | null = doc.selection
-        ? bounds(doc.selection, doc.width, doc.height)
-        : def.op === 'move'
-          ? wholeBox(layer)
-          : contentBounds(layer)
-      if (!box) throw fail(`layer #${doc.active} has no opaque pixels to ${def.op}`, def)
-      let quad: Quad = boxQuad(box)
-      if (def.op === 'move') {
-        const dx = (raw.dx as number | undefined) ?? 0
-        const dy = (raw.dy as number | undefined) ?? 0
-        if (!dx && !dy) throw fail('give dx, dy or both (picture px)', def)
-        quad = quad.map(([x, y]) => [x + dx, y + dy]) as Quad
-      } else {
-        const sx =
-          ((raw.scaleX as number | undefined) ?? (raw.scaleY as number | undefined) ?? 100) / 100
-        const sy =
-          ((raw.scaleY as number | undefined) ?? (raw.scaleX as number | undefined) ?? 100) / 100
-        const angle = (raw.angle as number | undefined) ?? 0
-        if (sx === 1 && sy === 1 && !(angle % 360))
-          throw fail('give scaleX, scaleY or angle: this transform changes nothing', def)
-        const about = (raw.center as Point | undefined) ?? [
-          (box[0] + box[2]) / 2,
-          (box[1] + box[3]) / 2,
-        ]
-        quad = turnQuad(scaleQuad(quad, sx, sy, about), angle, about)
-      }
-      const moved = await placeLayer(doc, layer, box, quad, doc.selection, def.name)
-      if (!moved) throw fail('too large: too far from the canvas to keep', def, 'out_of_range')
-      const selected = !!doc.selection
-      if (selected) doc.selection = moved && bounds(moved, doc.width, doc.height) ? moved : null
-      const where = selected ? 'the selection' : `layer #${doc.active}`
-      return def.op === 'move'
-        ? `moved ${where} by ${(raw.dx as number | undefined) ?? 0}, ${(raw.dy as number | undefined) ?? 0} px`
-        : `transformed ${where}`
+      return placeOp(doc, def, raw, [pixelLayer(doc)], `layer #${doc.active}`, (m, reason) =>
+        fail(m, def, reason),
+      )
     }
     case 'setLayer': {
       const i = pick(doc, def, raw)
@@ -685,11 +658,7 @@ async function other(
     case 'groupLayer': {
       pick(doc, def, raw)
       install(doc)
-      const groups = doc.layers.filter((l) => l.kind === 'group').length
-      groupLayer(
-        doc,
-        (raw.name as string | undefined) ?? name('groupName').replace('{n}', String(groups + 1)),
-      )
+      groupLayer(doc, (raw.name as string | undefined) ?? nextGroup(doc, name))
       return `grouped into #${doc.active}`
     }
     case 'addMask': {

@@ -36,23 +36,27 @@
 {#if error}
   <Modal onClose={clear} title={error.title} testId="error-dialog">
     <p class="message">{error.message}</p>
-    <p class="report">
-      {t('dialogs.error.reportWhere')}
-      <a class="link" href={BUG_REPORT_ISSUES} target="_blank" rel="noopener noreferrer"
-        >{t('dialogs.error.githubIssues')}</a
-      >
-      ·
-      <a class="link" href="mailto:{BUG_REPORT_EMAIL}">{BUG_REPORT_EMAIL}</a>
-    </p>
+    {#if !error.mistake}
+      <p class="report">
+        {t('dialogs.error.reportWhere')}
+        <a class="link" href={BUG_REPORT_ISSUES} target="_blank" rel="noopener noreferrer"
+          >{t('dialogs.error.githubIssues')}</a
+        >
+        ·
+        <a class="link" href="mailto:{BUG_REPORT_EMAIL}">{BUG_REPORT_EMAIL}</a>
+      </p>
+    {/if}
     {#if copied !== undefined}
       <p class="status" role="status">
         {copied ? t('dialogs.error.copied') : t('dialogs.error.copyFailed')}
       </p>
     {/if}
     <div class="gladoffice-dialog-actions">
-      <Button onclick={() => void report()} testId="error-dialog-copy"
-        >{t('dialogs.error.copyDetails')}</Button
-      >
+      {#if !error.mistake}
+        <Button onclick={() => void report()} testId="error-dialog-copy"
+          >{t('dialogs.error.copyDetails')}</Button
+        >
+      {/if}
       <Button variant="primary" onclick={clear}>{t('common.ok')}</Button>
     </div>
   </Modal>

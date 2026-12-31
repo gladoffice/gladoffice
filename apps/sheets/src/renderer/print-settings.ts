@@ -7,6 +7,7 @@
  * _xlnm.Print_Area / _xlnm.Print_Titles defined names).
  */
 import { columnIndex, columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { decodeHeaderFooter } from '@gladoffice/xlsx-gateway/glad/header-footer'
 import type { WorkbookPagePrintSettings } from '../shared/desktop-api'
 import type { HeaderFooterParts, PageSetupJournalState, StructuralJournalOp } from './edit-journal'
 import { regionPaperSize } from './paper-sizes'
@@ -353,86 +354,4 @@ function normaliseArea(reference: string): string {
     `${columnLabel(bounds.startColumn)}${bounds.startRow + 1}:` +
     `${columnLabel(bounds.endColumn)}${bounds.endRow + 1}`
   )
-}
-
-/// Excel's formatting toggles (&B bold, &I italic, &U underline, &S strike)
-/// and codes the layout cannot render (&E elapsed, &X/&Y, &Z path): they
-/// carry no text of their own, so they are dropped. Any other &X is literal
-/// user text and must survive.
-const STRIPPED_CODES = new Set(['B', 'I', 'U', 'S', 'E', 'X', 'Y', 'Z'])
-
-/// Excel's encoded header/footer → left/center/right parts. Field codes the
-/// layout resolves (&P &N &D &T &F &A &G picture, && literal) stay verbatim;
-/// formatting codes (font/size/color/bold/…) and unsupported codes (&Z path)
-/// are stripped, while an unrecognised &X is kept as the literal text Excel
-/// prints. Text before the first section marker is centered.
-export function decodeHeaderFooter(encoded: string): HeaderFooterParts | null {
-  const sections = { L: '', C: '', R: '' }
-  let current: 'L' | 'C' | 'R' = 'C'
-  let index = 0
-  while (index < encoded.length) {
-    const character = encoded[index] ?? ''
-    if (character !== '&') {
-      sections[current] += character
-      index += 1
-      continue
-    }
-    const next = encoded[index + 1]
-    if (next === undefined) break
-    if (next === '&') {
-      sections[current] += '&&'
-      index += 2
-      continue
-    }
-    // &"Font Name,Style" — skip the whole quoted spec.
-    if (next === '"') {
-      const close = encoded.indexOf('"', index + 2)
-      index = close === -1 ? encoded.length : close + 1
-      continue
-    }
-    // &nn font size.
-    if (/[0-9]/.test(next)) {
-      index += 2
-      while (index < encoded.length && /[0-9]/.test(encoded[index] ?? '')) index += 1
-      continue
-    }
-    const code = next.toUpperCase()
-    // &K followed by an RRGGBB or theme color spec.
-    if (code === 'K') {
-      index += 8
-      continue
-    }
-    if (code === 'L' || code === 'C' || code === 'R') {
-      current = code
-      index += 2
-      continue
-    }
-    if (
-      code === 'P' ||
-      code === 'N' ||
-      code === 'D' ||
-      code === 'T' ||
-      code === 'F' ||
-      code === 'A' ||
-      code === 'G'
-    ) {
-      sections[current] += `&${code}`
-      index += 2
-      continue
-    }
-    // An unrecognised &X is literal user text, not a code: keeping the
-    // character (and any space after the &) is what Excel prints.
-    if (STRIPPED_CODES.has(code)) {
-      index += 2
-      continue
-    }
-    sections[current] += `&${code}`
-    index += 2
-  }
-  if (sections.L === '' && sections.C === '' && sections.R === '') return null
-  return {
-    ...(sections.L === '' ? {} : { left: sections.L }),
-    ...(sections.C === '' ? {} : { center: sections.C }),
-    ...(sections.R === '' ? {} : { right: sections.R }),
-  }
 }

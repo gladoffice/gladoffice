@@ -17,8 +17,9 @@ import {
   type TimeSig,
   type Track,
 } from '../model'
+import { respell } from '../context-spelling'
 import { applyImportMix, type MixUnit } from './import-mix'
-import type { ImportOptions, ImportResult, InterchangeNote } from './report'
+import { lostCurves, type ImportOptions, type ImportResult, type InterchangeNote } from './report'
 import { cutText } from '@gladoffice/platform/cut-text'
 import { writableText } from '@gladoffice/gladformat/metadata'
 import { GM_NAMES, drumKeyForPreset, presetForProgram, programForPreset } from './gm'
@@ -456,6 +457,14 @@ export function importMidi(bytes: Uint8Array, options: ImportOptions = {}): Impo
     throw new Error(
       `MIDI could not be notated in ${broken.track}, measure ${broken.bar}: ${broken.message}`,
     )
+  // MIDI has pitches without names (format-ops.md, Respelling)
+  const named = doc.tracks.filter((t) => !DRUM_PRESETS.includes(t.instrument.preset))
+  for (const section of doc.sections)
+    respell(
+      doc,
+      section,
+      named.map((t) => t.id),
+    )
   // the mix only, one unit per source track and channel (Default import mix)
   const units = new Map<string, MixUnit>()
   for (const track of doc.tracks) {
@@ -546,6 +555,7 @@ export function exportMidi(doc: MusicDoc): { bytes: Uint8Array; report: Intercha
     kind: 'dropped',
     what: 'master effects, output gain and render seed are not represented in MIDI',
   })
+  report.push(...lostCurves(doc))
   // the title only (interchange.md, Song metadata)
   if (Object.keys(doc.meta).some((field) => field !== 'title'))
     report.push({

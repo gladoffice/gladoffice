@@ -343,6 +343,8 @@ export default {
   'export.copyFailed': 'تعذّر النسخ.',
   'export.saved': 'تم الحفظ باسم {name}.',
   'export.saveFailed': 'تعذّر حفظ الملف.',
+  'export.tooManyFrames':
+    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
   'export.untitledSvg': 'SVG بلا عنوان',
   'export.animationNeeded': 'أضف تحريكًا لتصدير فيديو أو GIF.',
   'export.preparing': 'جارٍ التحضير…',
@@ -644,6 +646,10 @@ export default {
   'bones.poseNotSaved': 'الإطار الرئيسي التلقائي معطّل: لا يتم حفظ هذه الوضعية.',
   'bones.treeLabel': 'شجرة العظام',
   'bones.empty': 'لا توجد عظام بعد. في وضع التصميم، اختر أداة العظمة (B) واسحب من مفصل إلى طرف.',
+  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRigHint':
+    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
+  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
   'bones.kind': 'عظمة',
   'bones.section': 'عظمة',
   'bones.name': 'اسم العظمة',

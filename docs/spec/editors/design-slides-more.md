@@ -115,8 +115,10 @@ file validator keeps a filled background`, `hide background graphics hides the m
   Other text uses its own faces, subset
   (`@gladoffice/pdf-text`, shared with Sheets): selectable, searchable and sharp. Text in a
   face the PDF cannot embed (the web fonts the app serves as WOFF2) stays in the picture.
-  Links on elements stay clickable, including grouped elements
-  (`PDF links preserve Unicode paths and unmatched parentheses`).
+  Links on elements stay clickable, including grouped elements, as do links of single words,
+  and a link to a slide goes to its page where that is exported
+  (`PDF links preserve Unicode paths and unmatched parentheses`, `links to slides, and links of
+single words on each of their lines, work in the PDF`).
 - **Acceptance:** `a page range parses and clamps`, `handouts chunk slides by sheet`,
   `the outline flows onto as many sheets as its text needs`, `the print preview numbers a
 sheet by its place, not 1`, `print shows handouts, notes and ranges` (E2E: the sheets in
@@ -139,8 +141,9 @@ Two fields PowerPoint decks need most, both optional and absent by default
   exports and the HTML export place the text alike. The text panel shows Top, Middle
   and Bottom next to the horizontal alignment while the box has a fixed height.
 - `Page.hidden?: boolean`: the slide stays in the deck and the editor but is skipped
-  when presenting and in every export below. The slide rail dims it and its menu has
-  Hide slide / Show slide.
+  when presenting and in every export below. The slide rail, and the page strip of
+  a website or a design, dims it and strikes its number through (`a hidden page's number is
+struck in the page strip`, `components/panels/rail.test.ts`); its menu has Hide slide / Show slide.
 - **Hidden slides in exports:** PDF, pictures, SVG, Word, handouts, HTML and video take the
   shown slides only (`shownPages`, `export/print.ts`, one list for the Export dialog,
   `exportAs`, Batch convert, the CLI and MCP); a deck whose slides are all hidden exports them
@@ -173,8 +176,10 @@ Two fields PowerPoint decks need most, both optional and absent by default
   are cut from each side of the image and the rest fills the box, stretched if its shape
   differs (PowerPoint never keeps the aspect). Without it the artboard's cover-fit crop
   (`cropX`, `cropY`, `cropScale`) applies. Everything draws through `cropGeometry`, so
-  the canvas and every export agree. Cropping the picture in the editor goes back to
-  cover-fit.
+  the canvas and every export agree. A flip mirrors what the box shows and never changes
+  which part of the picture that is, as in PowerPoint; the crop's fractions are those of the
+  picture before its flips (`a flipped picture shows the same part, mirrored`). Cropping the
+  picture in the editor goes back to cover-fit.
 - The reader reads only schema 6 (earlier schemas never shipped; the package around the
   model: design.md, The .glad file). Unknown values are dropped. Groups nest at most 64 deep, the
   cap PowerPoint import keeps: grouping does not nest deeper, and a deeper file is not a

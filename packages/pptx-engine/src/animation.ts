@@ -126,10 +126,7 @@ export interface SlideAnimation {
    * writer emits them unchanged, so editing another animation never downgrades this one.
    */
   presetXml?: string
-  /**
-   * presetID/presetClass/presetSubtype of a kept-verbatim effect (read-back, with presetXml);
-   * without presetXml, ids of the effect's own class to write in place of the effect's
-   */
+  /** presetID/presetClass/presetSubtype of a kept-verbatim effect (read-back, with presetXml) */
   preset?: { id: number; cls: string; sub: number }
   /**
    * Media effects only: the target's media kind, so the writer can add the
@@ -815,12 +812,11 @@ function effectParXml(gen: IdGen, p: Placed): string {
   if (p.a.presetXml) return placePresetXml(gen, p)
   const def = animPresetOf(p.a.effect, p.a.variant)
   if (def) return presetParXml(gen, p, def)
-  const own = PRESET[p.a.effect as HandEffectKind]
-  const preset = p.a.preset?.cls === own.cls ? p.a.preset : { ...own, sub: presetSubtypeOf(p.a) }
+  const preset = PRESET[p.a.effect as HandEffectKind]
   const path = motionPathPresetFor(p.a)
   return (
     '<p:par>' +
-    `<p:cTn id="${gen.next()}" presetID="${path?.id ?? preset.id}" presetClass="${preset.cls}" presetSubtype="${preset.sub}"${p.a.effect === 'motionPath' ? ` ${MOTION_PATH_EASE}` : ''} fill="hold"${grpAttr(p)} nodeType="${NODE_TYPE[p.a.trigger]}">` +
+    `<p:cTn id="${gen.next()}" presetID="${path?.id ?? preset.id}" presetClass="${preset.cls}" presetSubtype="${presetSubtypeOf(p.a)}"${p.a.effect === 'motionPath' ? ` ${MOTION_PATH_EASE}` : ''} fill="hold"${grpAttr(p)} nodeType="${NODE_TYPE[p.a.trigger]}">` +
     `<p:stCondLst><p:cond delay="${p.startMs}"/></p:stCondLst>` +
     (path ? '<p:iterate type="lt"><p:tmPct val="0"/></p:iterate>' : '') +
     `<p:childTnLst>${effectBehaviorsXml(gen, p.a)}</p:childTnLst>` +
@@ -830,12 +826,11 @@ function effectParXml(gen: IdGen, p: Placed): string {
 
 /** The effect node of a PowerPoint preset, attribute for attribute as PowerPoint writes it. */
 function presetParXml(gen: IdGen, p: Placed, def: AnimPresetDef): string {
-  const ids = p.a.preset?.cls === def.cls ? p.a.preset : def
   const attrs = [
     `id="${gen.next()}"`,
-    `presetID="${ids.id}"`,
+    `presetID="${def.id}"`,
     `presetClass="${def.cls}"`,
-    `presetSubtype="${ids.sub}"`,
+    `presetSubtype="${def.sub}"`,
     def.head,
     def.iter && !unbuilt(p.a) ? `grpId="${p.grpId}"` : '',
     `nodeType="${NODE_TYPE[p.a.trigger]}"`,
@@ -1495,7 +1490,7 @@ export function animEffectSound(presetXml: string | undefined): string | null {
 }
 
 /** How many passes an effect holds what follows it for: its repeat count, one without or when open-ended. */
-function passesOf(par: string | null | undefined): number {
+export function passesOf(par: string | null | undefined): number {
   const repeat = par ? parRepeat(par) : null
   return typeof repeat === 'number' ? repeat : 1
 }
@@ -1609,6 +1604,11 @@ function readEffectsIn(timing: string, seq: { start: number; end: number }): Sli
     if (/<p:sndTgt\b/.test(body)) modeled = false
     // nor a repeat
     if (/\brepeatCount=/.test(attrs)) modeled = false
+    // nor Auto-reverse, or an amount of turning or growing that is no option
+    if (/\sautoRev="(?:1|true)"/.test(attrs)) modeled = false
+    if (!option && effect === 'spin' && !/\sby="21600000"/.test(body)) modeled = false
+    if (!option && effect === 'grow' && !/<p:by x="150000" y="150000"\/>/.test(body))
+      modeled = false
     const direction = directionFromPreset(effect, psub)
     if (direction && psub !== presetIdsOf(effect).sub) anim.direction = direction
     if (!modeled && parStart >= 0 && parClose >= 0) {
@@ -1636,8 +1636,6 @@ function animEq(x: SlideAnimation, y: SlideAnimation): boolean {
     (x.paragraph ?? null) === (y.paragraph ?? null) &&
     (x.direction ?? null) === (y.direction ?? null) &&
     (x.variant ?? null) === (y.variant ?? null) &&
-    (x.preset?.id ?? null) === (y.preset?.id ?? null) &&
-    (x.preset?.sub ?? null) === (y.preset?.sub ?? null) &&
     (x.presetXml ?? null) === (y.presetXml ?? null) &&
     (x.triggerSpid ?? null) === (y.triggerSpid ?? null)
   )
@@ -2051,8 +2049,21 @@ export function pruneTimingForSpids(
   paragraphs?: number,
 ): boolean {
   if (!spids.size) return false
-  const timing = /<p:timing>[\s\S]*?<\/p:timing>/.exec(slide.bodySuffix)?.[0]
-  if (!timing) return false
+  // a compatibility block has a timing in each branch
+  const body = slide.bodySuffix.replace(new RegExp(TIMING_RE, 'g'), (timing) =>
+    prunedTiming(timing, spids, paragraphs),
+  )
+  if (body === slide.bodySuffix) return false
+  slide.bodySuffix = body
+  slide.structureDirty = true
+  return true
+}
+
+/** What an animation can play on besides the slide, which every main sequence names. */
+const PLAYED_RE = /<p:(?:spTgt|sndTgt|inkTgt)\b/
+
+/** One timing for pruneTimingForSpids; '' when nothing is left to play. */
+function prunedTiming(timing: string, spids: ReadonlySet<number>, paragraphs?: number): string {
   const spTgt = /<p:spTgt spid="(\d+)"(?:>\s*<p:txEl>\s*<p:pRg\s[^>]*>)?/g
   const drops = (m: RegExpExecArray) =>
     spids.has(Number(m[1])) &&
@@ -2119,23 +2130,18 @@ export function pruneTimingForSpids(
       changed = true
     }
   }
-  if (!changed) return false
+  if (!changed) return timing
   xml = xml.replace(/<p:bldLst\s*\/>|<p:bldLst\s*>\s*<\/p:bldLst>/g, '')
-  if (/<p:spTgt\b/.test(xml)) {
+  if (PLAYED_RE.test(xml)) {
     for (let pass = 0; pass < MAX_TIMING_COLLAPSE_PASSES; pass++) {
       const prev = xml
       xml = xml.replace(/<p:par\b[^>]*>(?:(?!<p:par\b|<\/p:par>)[\s\S])*?<\/p:par>/g, (blk) =>
-        /<p:spTgt\b/.test(blk) ? blk : '',
+        PLAYED_RE.test(blk) ? blk : '',
       )
       if (xml === prev) break
     }
   }
-  slide.bodySuffix =
-    /<p:spTgt\b/.test(xml) || /<p:bldDgm\b/.test(xml)
-      ? slide.bodySuffix.replace(timing, () => xml)
-      : slide.bodySuffix.replace(timing, '')
-  slide.structureDirty = true
-  return true
+  return PLAYED_RE.test(xml) || /<p:bldDgm\b/.test(xml) ? xml : ''
 }
 
 /** Every cNvPr id inside an element's XML fragment (group children included). */

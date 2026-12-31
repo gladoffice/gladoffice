@@ -13,6 +13,8 @@
     type DocumentController,
     EMPTY_BLOCKS,
   } from '../renderer/document-controller.svelte'
+  import { accessibilityPanel } from '../renderer/accessibility-panel.svelte'
+  import { infoAccess } from '../renderer/info-access'
   import { twipsToPx } from '../renderer/units'
   import { previewStyle } from '../renderer/preview-style'
   import { docBodyFont, docThemeCss } from '../renderer/doc-style-css'
@@ -32,7 +34,6 @@
   import PasteOptions from './PasteOptions.svelte'
   import HeaderFooter from './HeaderFooter.svelte'
   import PageNotes from './PageNotes.svelte'
-  import InkOverlay from './InkOverlay.svelte'
   import StatusBar from './StatusBar.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import type { MarkdownInsertRequest } from '../renderer/markdown-tools'
@@ -80,7 +81,9 @@
   const CommentsPanel = $derived(docsPanels.comments.component)
   const StylesPane = $derived(docsPanels.styles.component)
   const ComparePanel = $derived(docsPanels.compare.component)
+  const AccessibilityPanel = $derived(docsPanels.accessibility.component)
   const AiAskPopover = $derived(docsPanels.ask.component)
+  const InkOverlay = $derived(docsPanels.ink.component)
   const need = (part: LazyPart<unknown>) => part.need(showStatusError)
   let rootClick: MouseEvent | undefined
   let readModeFocusRequest: Element | null | undefined
@@ -504,7 +507,7 @@
                         }
                       : undefined}
                     {lang}
-                  />{/if}{#if (vm.inkAnnotations.length > 0 || vm.inkTool !== 'select') && !vm.readMode}<InkOverlay
+                  />{/if}{#if (vm.inkAnnotations.length > 0 || vm.inkTool !== 'select') && !vm.readMode && need(docsPanels.ink) && InkOverlay}<InkOverlay
                     tool={vm.isProtected || !vm.formatState.editable ? 'select' : vm.inkTool}
                     color={vm.inkTool === 'highlighter' ? vm.inkHighlighter.color : vm.inkPen.color}
                     width={vm.inkTool === 'highlighter' ? vm.inkHighlighter.width : vm.inkPen.width}
@@ -543,7 +546,7 @@
               </div>
             </div>{/if}
         </div>
-        {#if vm.readMode}<button
+        {#if vm.readMode && !vm.lockedElsewhere}<button
             class="read-exit"
             use:focusReadModeExit
             onclick={() => vm.setReadMode(false)}>{t('appExitReadMode')}</button
@@ -577,6 +580,16 @@
               otherName={vm.compareResult.otherName}
               entries={vm.compareResult.entries}
               onClose={() => vm.setCompareResult(null)}
+              {lang}
+            />{/if}{/if}{#if vm.doc && accessibilityPanel.open}{#if need(docsPanels.accessibility) && AccessibilityPanel}<AccessibilityPanel
+              editor={editorIdentity}
+              documentKey={vm.doc}
+              info={() => infoAccess(vm.fileCtxRef.current)}
+              chosenInfo={vm.docInfo}
+              pageColor={vm.pageColor}
+              canEdit={!vm.readMode && !vm.isProtected}
+              onClose={() => (accessibilityPanel.open = false)}
+              onError={showStatusError}
               {lang}
             />{/if}{/if}
       </div>

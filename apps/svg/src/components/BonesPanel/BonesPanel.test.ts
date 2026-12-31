@@ -53,6 +53,26 @@ describe('Bones panel', () => {
     expect(view.queryByRole('tree')).toBeNull()
   })
 
+  it("the Bones panel rigs a drawing by its layers' names", async () => {
+    const named = PERSON.replace(/<metadata>[\s\S]*?<\/metadata>/, '').replaceAll(
+      'data-gladoffice-bone=',
+      'id=',
+    )
+    const headless = setup(readSvgFile(named.replace('id="head"', 'id="skull"'), 'a.svg').project)
+    const toast = vi.spyOn(headless.editor, 'showToast')
+    await fireEvent.click(headless.view.getByRole('button', { name: 'Rig by layer names' }))
+    expect(toast.mock.calls[0]![0]).toMatchObject({ vars: { names: 'head' } })
+    headless.view.unmount()
+
+    const { editor, view } = setup(readSvgFile(named, 'a.svg').project)
+    await fireEvent.click(view.getByRole('button', { name: 'Rig by layer names' }))
+    expect(view.getByRole('button', { name: 'Motion' })).toBeTruthy()
+    expect(editor.document.project.ik).toHaveLength(4)
+    editor.document.undo()
+    flushSync()
+    expect(editor.document.project.bones ?? {}).toEqual({})
+  })
+
   it('the empty Bones tab in Animate says the Bone tool is Design mode only', () => {
     const { editor, view } = setup(makeProject({ bones: [] }))
     expect(view.container.textContent).not.toContain('Design mode only')

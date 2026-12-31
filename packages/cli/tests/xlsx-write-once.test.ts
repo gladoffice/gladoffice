@@ -4,8 +4,11 @@
 // interrupted command leaves the old file or the new one; this holds for every command that
 // writes a workbook, not only for writeWorkbook.
 import { readFileSync, writeFileSync } from 'node:fs'
+import { readCentralDirectory } from '@gladoffice/zip-gate'
+import JSZip from 'jszip'
 import { join } from 'node:path'
 import { expect, it, vi } from 'vitest'
+import * as limits from '../src/limits'
 import { run, tempDir } from './helpers'
 import { book, cells, part } from './xlsx-helpers'
 
@@ -77,4 +80,52 @@ it('create --header writes the destination once', async () => {
   const result = await run(['create', '--type', 'xlsx', '--from', table, '--out', out, '--header'])
   expect(result.code, result.stdout + result.stderr).toBe(0)
   expect(writesTo(out)).toBe(1)
+})
+
+it("a write keeps an untouched part's stored bytes", async () => {
+  const dir = tempDir()
+  const file = await book(dir, [[2, '=A1*2']])
+  const zip = await JSZip.loadAsync(readFileSync(file))
+  const name = 'xl/theme/theme1.xml'
+  zip.file(name, '<theme/>', { compression: 'STORE', date: new Date(2001, 2, 4) })
+  writeFileSync(
+    file,
+    await zip.generateAsync({ type: 'nodebuffer', streamFiles: true, compression: 'DEFLATE' }),
+  )
+  const stored = () => {
+    const bytes = readFileSync(file)
+    const entry = readCentralDirectory(bytes).find((e) => e.name === name)!
+    return {
+      data: bytes.subarray(entry.dataStart, entry.dataStart + entry.csize),
+      time: entry.header.slice(12, 16),
+    }
+  }
+  const before = stored()
+  const ops = join(dir, 'ops.json')
+  writeFileSync(ops, JSON.stringify([{ op: 'setCell', address: 'A1', value: 7 }]))
+  const result = await run(['sheet', 'apply', file, '--ops', ops])
+  expect(result.code, result.stdout + result.stderr).toBe(0)
+  expect((await cells(file, 'xl/worksheets/sheet1.xml')).get('A1')).toEqual({ value: 7 })
+  expect(stored()).toEqual(before)
+})
+
+it('a write inflates each part at most once', async () => {
+  const file = await book(tempDir(), [[2, '=A1*2']])
+  const source = readFileSync(file)
+  const { writeWorkbook } = await import('../src/formats/xlsx-write')
+  const reads = vi.spyOn(limits, 'readPartBytes')
+  try {
+    await writeWorkbook(
+      source,
+      [{ sheetName: 'table', row: 0, column: 0, writeValue: true, cell: { value: 3 } }],
+      file,
+    )
+    const parts = reads.mock.calls
+      .filter(([bytes]) => bytes === source)
+      .map(([, entry]) => entry.name)
+    expect(parts).toContain('xl/worksheets/sheet1.xml')
+    expect(new Set(parts).size).toBe(parts.length)
+  } finally {
+    reads.mockRestore()
+  }
 })

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A book page loads no frame (docs/spec/viewers.md, E-book; docs/spec/architecture.md,
 // Outside content): a chapter's remote iframe would otherwise load when the page opens.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { makeBook, withoutFrames, withoutHints } from '../src/foliate'
 import { writeEpub } from '../src/epub-write'
 import { writeKf8 } from '../src/kf8-write'
@@ -130,6 +130,35 @@ describe('a book page loads no frame', () => {
       '<link " rel=dns-prefetch href=https://tracker.example/>',
     ])
       expect(withoutHints(link)).not.toMatch(/(?<!data-)\brel\s*=/i)
+  })
+
+  it('an EPUB page loses its scripts and the addresses of objects before any is set anew', async () => {
+    const sample = sampleBook()
+    const chapter = sample.chapters[0]!
+    chapter.xhtml = chapter.xhtml
+      .replace(
+        '</head>',
+        '<script src="https://tracker.example/a.js"></script><script>let a = 1</script></head>',
+      )
+      .replace(
+        '</body>',
+        '<object data="https://tracker.example/o"><p>Instead</p></object><embed src="https://tracker.example/e"/></body>',
+      )
+    // Trusted Types refuse a remote address for a script, as in the app
+    const setAttribute = vi.spyOn(Element.prototype, 'setAttribute').mockImplementation(function (
+      this: Element,
+      name,
+      value,
+    ) {
+      if (/^(script|object|embed)$/.test(this.localName)) throw new TypeError('Refused script URL')
+      this.setAttributeNS(null, name, value)
+    })
+    const book = await makeBook(new File([writeEpub(sample).slice()], 'book.epub'))
+    const page = await (await fetch(await book.sections![0]!.load!())).text()
+    setAttribute.mockRestore()
+    expect(page).toContain('It begins')
+    expect(page).toContain('Instead')
+    expect(page).not.toMatch(/<script|tracker/)
   })
 
   it('every page of an opened book goes through it', async () => {

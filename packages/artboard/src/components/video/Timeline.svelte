@@ -20,27 +20,31 @@
   import { editor, findElement } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import type { AudioClip } from '../../types'
-  import { SCENE_MAX, SCENE_MIN, TIME_MIN, sceneLength, videoLength } from '../../video/model'
+  import { SCENE_MAX, SCENE_MIN, TIME_MIN, isVideo, sceneLength } from '../../video/model'
   import { addAudioClip, setSceneLength, splitMedia } from '../../video/ops'
   import { CLIP_REFUSALS, clipFromAudio } from '../../video/clips'
   import { toast } from '../overlays.svelte'
   import { placeMedia } from '../../video/media-clip'
-  import { audioLanes, sceneBlocks, sceneRows } from '../../video/rows'
+  import { audioLanes, sceneRows, timelineBlocks } from '../../video/rows'
   import { beatGrid, rulerMarks, type Tempo } from '../../video/beats'
   import { loadPieceTempos, piecesWithoutTempo } from '../../video/piece-tempo'
   import NumberField from '../ui/NumberField.svelte'
+  import { ui } from '../uiState.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Splitter from '../panels/Splitter.svelte'
   import { roomNextFrame, shownSize } from '../panels/paneSize'
   import AudioLanes from './AudioLanes.svelte'
   import CaptionRow from './CaptionRow.svelte'
   import ElementRows from './ElementRows.svelte'
+  import PauseButton from './PauseButton.svelte'
+  import PausePoints from './PausePoints.svelte'
   import SceneStrip from './SceneStrip.svelte'
   import { addClipMenu } from './addClip'
   import { documentHasSound } from '../../sound/sounds'
   import { waitingClips } from '../template-music-wait.svelte'
+  import { editStamp } from '../../store/edit-stamp'
   import { getEditorConfig } from '../config'
-  import { drag } from './drag'
+  import { activates, drag } from './drag'
   import { clock, rulerLabel, timeline, TIMELINE, timelineRoom } from './state.svelte'
 
   /**
@@ -66,9 +70,11 @@
   /** the sticky column of names, px */
   const LABEL = 168
   const RULER = 22
-  const STRIP = 48
+  /** a deck's slide with a timeline (docs/spec/editors/design-animation.md): its one scene */
+  const slide = $derived(!isVideo(editor.doc))
+  const STRIP = $derived(slide ? 0 : 48)
 
-  const blocks = $derived(sceneBlocks(editor.doc))
+  const blocks = $derived(timelineBlocks(editor.doc, editor.pageIndex))
   const length = $derived(blocks.reduce((n, b) => Math.max(n, b.start + b.length), 0))
   const current = $derived(blocks.find((b) => b.index === editor.pageIndex))
   const offset = $derived(current?.start ?? 0)
@@ -224,8 +230,9 @@
   // any edit returns to the editing canvas: a change the user makes stamps updatedAt (an
   // undo or redo puts another stamp back); what the canvas measures for the scene it shows
   // under the stage (text heights, picture aspects) is no edit, so playing runs on through
-  // the scenes (docs/spec/video.md, 3, Playhead and preview)
-  const stamp = $derived(editor.doc.updatedAt)
+  // the scenes (docs/spec/video.md, 3, Playhead and preview); a template's music that joins
+  // once it is rendered is none either
+  const stamp = $derived(editStamp(editor.doc))
   $effect(() => {
     void stamp
     untrack(() => timeline.stopPreview())
@@ -237,27 +244,15 @@
   })
 
   const toggle = () => (timeline.playing ? timeline.pause() : timeline.play())
-  /** Space on a button, or on a block or edge reached with the keyboard, is its own; a block
-   *  focused by a press (drag.ts) leaves Space to Play */
-  const activates = (target: EventTarget | null) => {
-    const el = target as Element | null
-    if (el?.closest?.('button')) return true
-    if (!el?.closest?.('[role="button"],[role="slider"]')) return false
-    try {
-      return el.matches(':focus-visible')
-    } catch {
-      return true
-    }
-  }
 
   // a video or audio element added to the scene takes its time from the playhead (video.md, 11)
   $effect(() => {
     editor.placeAdded = (page, added, d) => {
-      const block = sceneBlocks(d).find((b) => b.page.id === page.id)
+      const block = timelineBlocks(d, editor.pageIndex).find((b) => b.page.id === page.id)
       const local = block ? timeline.playhead - block.start : 0
       placeMedia(page, added, {
         playhead: local >= 0 && block && local < block.length ? local : 0,
-        total: videoLength(d),
+        total: length,
       })
     }
     return () => {
@@ -267,6 +262,7 @@
 
   // an audio file added another way becomes a Music clip at the playhead (video.md, 3)
   $effect(() => {
+    if (slide) return
     editor.soundToLane = (media) => {
       if (media.kind !== 'audio') return false
       const made = clipFromAudio(editor.doc, {
@@ -286,8 +282,17 @@
     }
   })
 
-  /** the one selected video or audio element's row, which Split cuts */
+  // each slide has its own clock, from its start (an edit replaces the page, not its id)
+  const pageId = $derived(editor.page.id)
+  $effect(() => {
+    void pageId
+    if (slide) untrack(() => timeline.rewind())
+  })
+
+  /** the one selected video or audio element's row, which Split cuts (not on a slide, whose
+   *  exports play a clip from its start) */
   const clipRow = $derived.by(() => {
+    if (slide) return undefined
     const [id, more] = editor.selection
     return id && !more ? rows.find((r) => r.id === id && r.el.type === 'media') : undefined
   })
@@ -299,15 +304,16 @@
   /** S: split the selected video or audio element at the playhead (video.md, 11) */
   function splitSelected(): boolean {
     const [id, more] = editor.selection
-    if (!id || more || findElement(editor.page, id)?.type !== 'media') return false
+    if (!clipRow || !id || more || findElement(editor.page, id)?.type !== 'media') return false
     return splitMedia(id, timeline.playhead - offset) !== null
   }
 
   // Space plays and pauses (never while a text caret is in the canvas); Esc leaves the preview
   $effect(() => {
+    // a show over the editor has the keys and the sound
+    if (ui.presenting || ui.presenter) return untrack(() => timeline.stopPreview())
     const onKey = (e: KeyboardEvent) => {
-      // a modal dialog over the editor (the template library) owns its keys
-      // a field, a Select and its open list keep their keys (Space picks, letters jump)
+      // a modal dialog, a field, a Select and its open list keep their keys (Space picks)
       if (e.defaultPrevented || inModal(e) || typing(e.target) || editor.editingTextId) return
       if (e.code === 'Space' && !e.repeat && !activates(e.target)) {
         e.preventDefault()
@@ -349,6 +355,7 @@
     return () => window.removeEventListener('resize', read)
   })
   const narrow = $derived(windowWidth < 480)
+  const lengthName = $derived(slide ? t('Duration') : t('Scene length'))
   /** a phone's sheet of tracks, closed at each visit (docs/spec/video.md, 3, Phone layout) */
   let sheet = $state(false)
   const folded = $derived(phone ? !sheet : timeline.collapsed)
@@ -378,7 +385,7 @@
   {#if !folded && !phone}
     <Splitter
       pane={TIMELINE}
-      kind="video"
+      kind={editor.doc.kind ?? 'video'}
       axis="y"
       label={t('Resize timeline')}
       bind:value={timeline.height}
@@ -445,6 +452,7 @@
       <!-- the status bar's Fit width (ZoomGroup): an arrow between two bars -->
       <Icon icon={FIT_WIDTH} size={15} />
     </button>
+    {#if slide}<PauseButton />{/if}
     {#if clipRow}
       <!-- the selected clip's Split, as S (docs/spec/video.md, 11) -->
       <button
@@ -490,9 +498,9 @@
     {/if}
     <div class="transport-end">
       <NumberField
-        label={narrow ? undefined : t('Scene length')}
+        label={narrow ? undefined : lengthName}
         unit="s"
-        ariaLabel={t('Scene length')}
+        ariaLabel={lengthName}
         command="timeline.scene-length-field"
         value={scene / 1000}
         min={SCENE_MIN / 1000}
@@ -582,18 +590,21 @@
               {/if}
             {/each}
           </div>
+          {#if slide}<PausePoints {rows} {px} label={LABEL} />{/if}
         </div>
-        <!-- the scene strip -->
-        <div class="strip-row" style:height="{STRIP}px">
-          <div class="strip-label" style:width="{LABEL}px">
-            {t('Scenes')}
+        {#if !slide}
+          <!-- the scene strip -->
+          <div class="strip-row" style:height="{STRIP}px">
+            <div class="strip-label" style:width="{LABEL}px">
+              {t('Scenes')}
+            </div>
+            <div class="lane-track">
+              <SceneStrip {blocks} {px} />
+            </div>
           </div>
-          <div class="lane-track">
-            <SceneStrip {blocks} {px} />
-          </div>
-        </div>
+        {/if}
         <ElementRows {rows} {offset} {scene} {px} label={LABEL} />
-        {#if !rows.length}
+        {#if !rows.length && !slide}
           <div class="empty-row">
             <div class="empty-corner" style:width="{LABEL}px"></div>
             <div class="empty-note">
@@ -601,8 +612,10 @@
             </div>
           </div>
         {/if}
-        <CaptionRow {px} label={LABEL} {ends} />
-        <AudioLanes {lanes} {px} label={LABEL} {ends} {onAddClip} />
+        {#if !slide}
+          <CaptionRow {px} label={LABEL} {ends} />
+          <AudioLanes {lanes} {px} label={LABEL} {ends} {onAddClip} />
+        {/if}
         <!-- the selected scene's span, and the playhead over every row -->
         {#if current}
           <div
@@ -707,11 +720,19 @@
     gap: 0.25rem;
   }
 
+  /* time runs left to right in every language, the rows' names at its start: the playhead, the
+     drags and the scrolling count from there */
   .tracks {
     position: relative;
+    direction: ltr;
     min-height: 0;
     flex: 1;
     overflow: auto;
+  }
+  :global([dir='rtl'])
+    .tracks
+    :is(.empty-note, :global([role='dialog']), :global([data-clip-popover])) {
+    direction: rtl;
   }
 
   .tracks-body {

@@ -2,6 +2,7 @@
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { untrack } from 'svelte'
+  import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import { menuAt } from '@gladoffice/ui/menu-position'
   import { menuRowsKey } from '@gladoffice/ui/svelte/menu'
   import { ChevronLeft, ChevronRight, Volume2, VolumeOff, X } from 'lucide'
@@ -11,9 +12,9 @@
     hiddenNext,
     nextShown,
     pageHeight,
+    showEnd,
     showOrder,
     showStart,
-    showEnd,
     stepShown,
   } from '../../utils/pages'
   import { resolveKind } from '../../export/html/kind'
@@ -32,15 +33,17 @@
   import { provideLiveLightFields } from '../../lightfield/live.svelte'
   import { CalcLive, fieldKey, provideCalcLive } from '../../calc/live.svelte'
   import { EscapeLock, fullScreenLeft, showEscapeDown, showEscapeUp } from '../show/escape-lock'
-  import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import { slidesOf } from '../../fly-through/slides'
   import type FlyThroughShow from '../show/FlyThroughShow.svelte'
-  import { pageShot } from '../../fly-through/shot'
   import { fillToCss } from '../../utils/fills'
+  import { keepInk } from '../show/keep-ink'
   import InkLayer from '../show/InkLayer.svelte'
+  import ShowGrid from '../show/ShowGrid.svelte'
+  import TalkMark from '../show/TalkMark.svelte'
   import { ShowTools, showMove } from '../show/tools.svelte'
   import { ShowWheel } from '../show/wheel'
   import { keepAwake } from '../show/wake-lock'
+  import { StageClock, stepsFrom, withoutClips, type ClockMoment } from '../show/slide-clock'
   import {
     firedSteps,
     followLink,
@@ -96,7 +99,7 @@
   // long web pages fit the width and scroll; everything else fits the screen
   const long = $derived(ph / doc.width > (size.h / size.w) * 1.6)
   const scale = $derived(long ? size.w / doc.width : Math.min(size.w / doc.width, size.h / ph))
-  const hasBuilds = $derived(buildTimeline(page).clicks.length > 0)
+  const hasBuilds = $derived(!!page.timeline || buildTimeline(page).clicks.length > 0)
   /**
    * a deck's fly-through: its move replaces the slide transition, the slide's builds
    * start once it has arrived (docs/spec/fly-through.md, 2.4)
@@ -134,12 +137,16 @@
   const soundByKey = $derived(documentSounds(doc))
   /** each sounding step of a group as it starts; a new page or the end of the show drops them */
   const { steps: soundSteps, quiet } = showSounds(sounds, motion, () => soundByKey)
+  /** a slide with a timeline: its clock */
+  let clock: StageClock | null = null
   /** the click group the next forward plays */
   let clickAt = 0
   /** the elements clicked on this visit that start effects of their own */
   let fired: string[] = []
   let shownTimeline: Timeline | null = null
   $effect(() => () => sounds.close())
+  // a talk being recorded hears what the show does (design-slide-tools.md, Record a talk)
+  $effect(() => ui.talk?.screen(ended ? 'black' : tools.screen))
   $effect(keepAwake)
   // the page shown and the next are readied in idle time, not the whole deck at the start
   // (docs/spec/sound-effects.md, Ready before they play)
@@ -168,8 +175,10 @@
         ],
       }).then((answer) => {
         if (answer === 'keep') editor.setPageTimings(times)
+        return keepInk(tools.ink)
       })
-    }
+    } else if (handOff) ui.showInk = tools.ink
+    else void keepInk(tools.ink)
     ui.presenting = false
     ui.reading = false
     ui.customShow = null
@@ -256,9 +265,10 @@
   /** the next click build, or the next page once the builds are used up */
   const forward = () => {
     if (ended) return exit()
-    if (player?.next()) {
+    if (clock?.forward()) return
+    if (!clock && player?.next()) {
       soundSteps(shownTimeline?.clicks[clickAt++])
-      return
+      return ui.talk?.click()
     }
     // the end of a zoom's slide or section: back to the zoom's slide, shown finished
     const back = returns.at(-1)
@@ -272,6 +282,7 @@
   }
   const back = () => {
     if (ended) ended = false
+    else if (clock?.back()) return
     else if (visited.length) {
       const path = visited.slice(0, -1)
       const to = visited.at(-1)!
@@ -350,6 +361,8 @@
       if (end) exit()
     }
     const onKey = (e: KeyboardEvent) => {
+      // never on to the editor behind the show; an open menu has its own Tab
+      if (!menu && root) wrapTab(root, e)
       // a key typed into a number input on the slide is the input's
       if (fieldKey(e)) return
       if (menu || grid) {
@@ -436,9 +449,10 @@
       // a new page starts at its top (the previous one may have been scrolled)
       root.scrollTop = 0
       const timeline = showTimeline(doc, page, motion)
-      const p = artboardPlayer(node, timeline, livePieces)
+      const p = artboardPlayer(node, withoutClips(page, timeline), livePieces)
       player = p
       quiet()
+      ui.talk?.slide(page.id, { back: nav === 'back', zoom: zooming })
       shownTimeline = timeline
       clickAt = 0
       fired = []
@@ -469,19 +483,27 @@
           if (stopped || index !== shown) return
           if (paused || tools.tool !== 'arrow' || tools.screen !== 'none' || menu || grid) {
             // a looping show of one slide with nothing left to play has nothing to wait for
-            if (looping && nextIndex === index && clickAt >= (shownTimeline?.clicks.length ?? 0))
-              return
+            const played = !clock && clickAt >= (shownTimeline?.clicks.length ?? 0)
+            if (looping && nextIndex === index && played) return
             return tick()
           }
           const builds = clickAt
           forward()
           // still on this slide (a build played): wait again; a looping show of one slide
-          // with nothing left to play stays put without polling
-          if (index === shown && !ended && !(looping && nextIndex === index && clickAt === builds))
-            tick()
+          // with nothing left to play stays put without polling; a clock waits at its next stop
+          const still = looping && nextIndex === index && clickAt === builds
+          if (!clock && index === shown && !ended && !still) tick()
         }, ms)
       }
-      if (nav === 'back') {
+      if (page.timeline) {
+        const change = (moment: ClockMoment) => {
+          clearTimeout(timer)
+          quiet()
+          soundSteps(stepsFrom(timeline.auto, moment))
+        }
+        const stage = { root: node, player: p, page, timeline }
+        clock = new StageClock(stage, arrival, nav === 'back', change, () => tick())
+      } else if (nav === 'back') {
         p.finish()
         tick()
       } else {
@@ -495,6 +517,8 @@
       }
       return () => {
         stopped = true
+        clock?.close()
+        clock = null
         clearTimeout(timer)
         quiet()
         p.finish()
@@ -523,6 +547,7 @@
     const on = shownTimeline && triggerAt(e.target as Element, shownTimeline)
     if (shownTimeline && on !== null) {
       fired.push(on)
+      ui.talk?.fired(on)
       const steps = firedSteps(shownTimeline, fired, fired.length - 1)
       player?.run(steps)
       return soundSteps(steps)
@@ -650,6 +675,8 @@
     </div>
   {/if}
 
+  {#if ui.talk}<div class="talk"><TalkMark talk={ui.talk} /></div>{/if}
+
   {#if ended}
     <!-- PowerPoint's end of the show: black, one more click or key to leave -->
     <div data-show-ended class="show-ended">
@@ -678,7 +705,7 @@
       type="button"
       aria-label={t('Previous page')}
       onclick={back}
-      disabled={prevIndex === index}
+      disabled={prevIndex === index && !page.timeline}
       class="round-btn"
     >
       <Icon icon={ChevronLeft} size={18} />
@@ -749,41 +776,14 @@
   {/if}
 
   {#if grid}
-    <!-- See All Slides: pick one -->
-    <div
-      data-show-grid
-      role="dialog"
-      tabindex="-1"
-      aria-label={t('See All Slides')}
-      class="artboard-scroll overview"
-      onclick={(e) => e.stopPropagation()}
-      onkeydown={(e) => e.stopPropagation()}
-    >
-      {#each doc.pages as p, i (p.id)}
-        <button
-          type="button"
-          aria-label={t('Slide {n} of {count}', { n: i + 1, count })}
-          aria-current={i === index}
-          onclick={() => {
-            grid = false
-            go(i)
-          }}
-          class="thumb"
-          class:current={i === index}
-          class:hidden-slide={p.hidden}
-        >
-          <PageThumbnail
-            page={p}
-            width={doc.width}
-            height={pageHeight(doc, p)}
-            targetWidth={200}
-            number={i + 1}
-            flyThrough={pageShot(doc, p, 'still', true)}
-          />
-          <span class="thumb-number">{i + 1}</span>
-        </button>
-      {/each}
-    </div>
+    <ShowGrid
+      {doc}
+      {index}
+      pick={(i) => {
+        grid = false
+        go(i)
+      }}
+    />
   {/if}
 </div>
 
@@ -812,10 +812,14 @@
     overflow-y: auto;
   }
 
+  .talk,
   .rehearse-timer {
     position: absolute;
     top: 1rem;
     left: 1rem;
+  }
+
+  .rehearse-timer {
     border-radius: 0.5rem;
     background-color: color-mix(in oklab, var(--color-scrim) 90%, transparent);
     padding-inline: 0.75rem;
@@ -944,40 +948,5 @@
     .menu-item:hover {
       background-color: color-mix(in oklab, var(--color-on-scrim) 10%, transparent);
     }
-  }
-
-  .overview {
-    position: absolute;
-    inset: 0;
-    z-index: 10;
-    display: grid;
-    grid-auto-rows: min-content;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 1rem;
-    overflow-y: auto;
-    background-color: color-mix(in oklab, var(--color-scrim) 95%, transparent);
-    padding: 2rem;
-  }
-
-  .thumb {
-    border-radius: 0.25rem;
-  }
-
-  .current {
-    outline-style: solid;
-    outline-width: 2px;
-    outline-color: var(--color-brand-400);
-  }
-
-  .hidden-slide {
-    opacity: 50%;
-  }
-
-  .thumb-number {
-    margin-top: 0.25rem;
-    display: block;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    color: color-mix(in oklab, var(--color-on-scrim) 70%, transparent);
   }
 </style>

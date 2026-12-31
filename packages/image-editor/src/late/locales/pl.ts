@@ -29,6 +29,7 @@ export default {
   aiFillHintInApp: 'Usuń obiekt lub drobną niedoskonałość obrazu za pomocą modelu AI.',
   searchCommands: 'Szukaj poleceń',
   regions: 'Przełącz się między górnym paskiem a edytorem',
+  statusBar: 'Pasek stanu',
   fontOnDevice: 'Na tym urządzeniu',
   fontGladOffice: 'Czcionki GladOffice',
   fontInDocument: 'W tym dokumencie',
@@ -57,6 +58,9 @@ export default {
   alignTop: 'Wyrównaj górne krawędzie',
   alignVCenter: 'Wyrównaj środki w pionie',
   alignBottom: 'Wyrównaj dolne krawędzie',
+  distributeH: 'Distribute horizontally',
+  distributeV: 'Distribute vertically',
+  autoSelectGroup: 'Auto-select group',
   applyingFilter: 'Stosowanie filtra… {percent}',
   upscaleEnhance: 'Inteligentne powiększanie i ulepszanie',
   upscale: 'Inteligentne powiększanie',
@@ -290,8 +294,6 @@ export default {
   lossTextSettings:
     'Ten tekst utracił ustawienia Photoshopa, których nie ma w tym edytorze, takie jak odstępy między literami, interlinia i wyrównanie. Polecenie Cofnij je przywraca.',
   lossHdr: 'Zapis pomija mapę wzmocnienia HDR, więc na ekranie HDR zdjęcie wygląda na mniej jasne.',
-  restoredFlat:
-    'Przywrócono z kopii odzyskiwania. Te warstwy dopasowania są teraz pikselami: {layers}',
   lossColors:
     'Kolory spoza sRGB zostały przekonwertowane na sRGB; przy zapisie zapisywane są przekonwertowane kolory.',
 } satisfies Record<keyof typeof en, string>

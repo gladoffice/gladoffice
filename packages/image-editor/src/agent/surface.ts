@@ -5,6 +5,7 @@
  * history ("AI: Levels"); a run is undone while its steps are still the latest ones. Loaded
  * by `lazy.ts` when the assistant first talks to the tab.
  */
+import '../late/words'
 import type {
   AgentHostPort,
   AgentToolCapability,

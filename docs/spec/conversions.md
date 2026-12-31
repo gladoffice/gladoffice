@@ -707,18 +707,30 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
 - **Running headers in PDF → Office** (`packages/pdf2docx`, furniture pass): a top or bottom
   line counts as a running header only when it repeats at the same place on most pages
   (verbatim, or with the physical page number in it); a single page's first line never does.
-  Word takes such a line as its page header (the number as a PAGE field) and Excel as each
+  Word takes such a line as its page header (the number as a PAGE field in the line's own font,
+  size and colour) and Excel as each
   sheet's print header (`&P`). PowerPoint has no header seat and a slide is its page, so
   every slide keeps its page's lines, running headers included (2026-11-19; before, they
   were removed from every slide and lost). A line leaves the page only when it is written in
   the header or footer; a third repeated line stays in the text of every page. The one
-  exception is a line that is only a page number and counts with the pages: when it cannot
-  become a PAGE field (numbering from 5, or i, ii, iii), it is removed from Word's text and
-  kept in Excel's cells (2026-12-22).
+  exception is a line that is only a page number and counts with the pages. Where Word would
+  count otherwise (numbering from 5, or i, ii, iii), the PAGE field gets that start and format when
+  the same numbering holds on every page that has one, in one place, those are at least 80 % of the
+  pages, and no other page number is in the header or footer (2026-12-30; test: `page numbers from another number,
+or i, ii, iii, become a PAGE field that counts as they do`). Otherwise, as when i, ii is followed by
+  1, 2, 3, the line is removed from Word's text; Excel keeps it in its cells (2026-12-22). In a tagged PDF such a line stays when the page's
+  structure tree holds it: Word and others tag what belongs to the text, such as a table's years
+  2022, 2023, 2024, and mark a page number as an artifact (2026-12-30; test: `a tagged number
+that counts with the pages stays in the text`). Without tags the two look the same, and
+  the line counts as a page number.
 - **Links in PDF → Word** keep the annotated text clickable across lines, including inside
   table cells and text boxes. External links use the same allowed schemes as PDF extraction.
 - **Tagged tables in PDF → Excel**: a borderless table with tagged cells uses their order in each row, so a header spanning a narrow gap cannot join two numeric columns.
   - `PDF to Excel separates tagged prices and totals and keeps multiword cells`
+- **Running text in PDF → Excel**: a paragraph of more lines is one cell with those lines, and a
+  column that no table sizes is as wide as its widest such paragraph
+  (`a column of running text is as wide as its paragraphs`,
+  `packages/pdf2docx/tests/glad/text-columns.test.ts`).
 - **Links in PDF → Excel** (`packages/pdf2docx/src/glad/cell-links.ts`, 2026-12-25): a cell links to
   the site or page that its text links to; a page is cell A1 of the sheet that holds it. A cell
   holds one link in Excel, so the first is kept, and one longer than 2,079 characters is left out,
@@ -767,11 +779,32 @@ and `blob:` URLs are embedded (an unlinked first picture before any text is the 
 with their alt text. A `data:` URL is decoded in place, never fetched: the app's CSP has no
 `data:` in `connect-src`, so `fetch` refused every picture of a Docs EPUB until 2026-11-12
 (the conversion matrix found 0 of 6 pictures of `06-images-inline.docx`). Pictures inline
-in a line and in table cells are embedded like block pictures. From the File menu the title is the file name without its extension;
+in a line and in table cells are embedded like block pictures. The title is the one of a Word document's
+Info; without one, from the File menu the file name without its extension, and
 a conversion without a dialog (10.7, the CLI and MCP `convert`) takes the first heading's text, else the
 file name (`firstHeading` in `@gladoffice/ebook/html-epub`; audit U19, 2026-11-18). The language is the
-document's (Docs detects it from the text, falling back to the UI language); a Markdown
+document's (that of Info, else Docs detects it from the text, falling back to the UI language); a Markdown
 file's is the UI language.
+
+What a book takes from a Word document beside its words (2026-12-30), decided once for Docs, its
+assistant, the CLI and MCP by `documentBook` (`packages/docs-core/src/book-export.ts`):
+
+- **Info**: title, authors (`dc:creator`) and language; no authors when Inspect
+  Document removed the personal information.
+- **Cover page**: one from Word's Cover Page gallery or from ours is a page of its own before the first
+  chapter (`epub:type="titlepage"`), without the page break after it. Its first picture is the
+  book's cover; a cover page that is only a picture is the cover alone.
+- **Direction**: a right-to-left book turns its pages from the right
+  (`page-progression-direction`). A document with most of its letters in vertical sections is a
+  vertical book (`writing-mode: vertical-rl`), which turns that way too; one that mixes both is
+  written in the way of most of its letters.
+- **Styles** are the classes of one `style.css`, not `style` attributes, so that a reader's own
+  settings win. No space above or below a block is over 96 px: a cover's title set far down its
+  page would be alone on a phone's.
+- **Notes**: a mark is a `noteref` and its text a `footnote`, which readers show in place.
+- **What a book cannot hold** is named after the export (a notice in Docs, the warning
+  `formatting_dropped` in the CLI and MCP): headers and footers, comments, hidden text, vertical
+  text in a horizontal book, pictures that could not be read. There is no fixed layout.
 
 One path makes the book (audit D15, 2026-11-18): `htmlToBook` takes the title (with
 `headingTitle`, the first heading's text, else the given title) and `toc` (false: the
@@ -788,6 +821,26 @@ Chapter markup (`packages/ebook/tests/html-epub.test.ts`)
 - `EPUB preserves equations alone and beside text as MathML`
 - `EPUB shows completed and open tasks before their labels`
 - `EPUB links to headings in this chapter and the next`
+- `styles are classes of one stylesheet, those of a drawing stay`
+- `notes are marked as a reader shows them in place`
+- `a cover page is a page of its own without the break after it; its picture is the cover`
+- `a vertical or right-to-left book turns its pages from the right`
+- `a picture that cannot be read is told`
+- `a link to a heading that begins like a note is no note`
+
+What a book takes from a Word document:
+
+- `an EPUB has the authors and title of Info, the cover page apart, and a notice of what it lacks`
+  (`apps/docs/tests/epub-export.test.ts`)
+- `Word to EPUB takes the title and authors of Info, and says that headers are left out`,
+  `a vertical Word document is a vertical book read from the right`,
+  `a vertical section made longer decides the book`,
+  `the authors are left out when Word removes personal information, a lost picture is told`,
+  `a cover page of Word’s gallery is a page of its own, its picture the cover`
+  (`packages/cli/tests/docx-epub.test.ts`)
+- `the language of an EPUB is not that of its hidden text` (`apps/docs/tests/epub-export.test.ts`)
+- `a book hangs a drawn list number at its width, and lays no vertical block on a page`
+  (`apps/docs/tests/html-export.test.ts`)
 
 Acceptance: `a document with headings saves as an EPUB with a table of contents`
 (`apps/docs/tests/epub-export.test.ts`), `Markdown exports as EPUB`
@@ -999,7 +1052,8 @@ settings })` → `{ files, skipped, notes, canceled }`, each job a `File` and it
   while the editor is not ready or busy; `unsupported` means not offered); a Save As is
   checked against the editor's Save As list only once that list has come.
 - Pictures → PDF runs in the shell page: `@gladoffice/pdf/picture-pdf` (`pictureToPdf`, the
-  PDF editor's Add files decoding and `imagesToPdf`; PDFium's WebAssembly from the build's
+  PDF editor's Add files decoding and `imagesToPdf`; an SVG as the picture it draws, through the
+  Image editor's decoder; PDFium's WebAssembly from the build's
   own file, as the Image editor's PDF pages), loaded on use.
 - Once the editor has mounted, the runner calls `save({ format, agent: true, settings })`
   for a `save` target or the workspace control's `exportAs(format)` for an `export`
@@ -1010,7 +1064,9 @@ settings })` → `{ files, skipped, notes, canceled }`, each job a `File` and it
   is removed) before the next file starts; only one host exists at a time (pictures run
   beside it, native-compute.md, Multi-core batch). A file gets 3
   minutes to open and 2 minutes without progress to convert; then it is skipped with "The
-  conversion took too long".
+  conversion took too long". A PDF that needs a password or is damaged is skipped at once with
+  that reason (for a password "Password required", the title of the editor's own prompt; pdf `mount.test.ts`:
+  `a conversion hears at once why a PDF cannot be opened: a password, or damage`).
 - Headless fixes this needs (each in its editor's spec): Sheets' Save As CSV, TSV and JSON
   loss dialog asks nothing for `agent: true`; Audio's Save As MP3 and Ogg takes
   `settings.bitrate`; Slides and Design exports through the workspace control never open
@@ -1115,6 +1171,8 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
       on the whole video's clock).
     - `transparent`, a design's PNG (one page or the ZIP) as the dialog's Transparent
       background: without the page's fill, background picture and fly-through backdrop.
+    - `marks`, a design's PDF with bleed, crop marks and fold marks, the dialog's Bleed and crop
+      marks ([leaflets.md](leaflets.md), Print PDF); the CLI's `--marks`, the MCP's `marks`.
     - `text`, an SVG drawing's Optimized SVG with its fonts embedded (`embed`), as outlines
       (`outline`) or with font names only (`names`, the default), the dialog's Text. Text no
       GladOffice font draws keeps its font name, and the answer names those fonts (the
@@ -1337,6 +1395,83 @@ click sets the converter's target`, `the map shows only the added
 files' formats`, `on a phone the map lists the targets instead of arrows`; the Help
   site's map E2E (`e2e/styles-site/help.spec.ts`) passes unchanged, and its page list is
   unchanged by the category moves.
+
+### 10.9 Recipes (decision 2026-12-30)
+
+A recipe is a saved list of steps that Batch convert, the CLI and the MCP `convert` tool run on
+many files. It is plain data, `{ "version": 1, "name": …, "steps": [{ "step": …, "options": {…} }] }`:
+no scripts, expressions, branches or loops. `@gladoffice/platform/recipes` is the one module that
+knows the steps, checks a recipe, writes it as a file or a link and says what a file becomes; the
+page, the CLI and MCP only call it.
+
+| Step              | Takes    | Options (start value)                                                                                                                                                                                                                       | What runs                                                                                                          |
+| ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `pdf-ocr`         | PDF      | `languages` (`["eng"]`, up to 3)                                                                                                                                                                                                            | `pdf_ocr`, pages without text only                                                                                 |
+| `pdf-compress`    | PDF      | `quality` high, medium (start) or low                                                                                                                                                                                                       | `pdf_compress`                                                                                                     |
+| `pdf-watermark`   | PDF      | `text`, `size` 4–144 pt (48), `angle` (45), `opacity` % (25), `color`                                                                                                                                                                       | `pdf_watermark_add`, centred on every page                                                                         |
+| `pdf-clean`       | PDF      | none                                                                                                                                                                                                                                        | `cleanPdf`                                                                                                         |
+| `image-resize`    | pictures | `mode` percent or fit; `percent` 1–400 (50); `width` × `height` px (1920 × 1080), fit never enlarges                                                                                                                                        | the `imageSize` op                                                                                                 |
+| `image-watermark` | pictures | `mark` text or logo; `text` and `color`, or `logo` (a PNG, JPEG or WebP as a data URL, at most 300 KB); `position` nine points or `tile`; `size` % (30: the mark's longer side of the picture's shorter one); `angle` (0); `opacity` % (50) | the `text`, `insertPicture`, `transform`, `setLayer` and `move` ops                                                |
+| `image-compress`  | pictures | `quality` 1–100 (80)                                                                                                                                                                                                                        | the quality JPEG, WebP or AVIF is written with                                                                     |
+| `image-clean`     | pictures | none                                                                                                                                                                                                                                        | written without the file's EXIF, XMP and comments; the pixels are not written anew when no other step changes them |
+| `export`          | any      | `to`, a target of the conversion table; the last step only                                                                                                                                                                                  | the picture's writer, else the file's own converter                                                                |
+
+- **Angles** are degrees counter-clockwise, in both watermarks.
+- **One kind.** PDF steps and picture steps do not mix in a recipe: no file would fit both. A
+  recipe of `export` alone takes any file.
+- **Checked whole.** Unknown steps, fields and values, a missing version, more than 20 steps, a
+  name over 100 characters and a file over 1 MB are refused with what is wrong; a newer
+  version says that a newer GladOffice made it. A left-out option has its start value. An option its
+  mode does not use is dropped. A watermark without its text or logo opens for editing but does not
+  run.
+- **Opened once, written once.** PDF steps run in one op batch on the open document
+  (`apps/pdf/src/headless/recipe.ts`; only `pdf-clean`, which writes the file anew, divides
+  it). A picture is one open document (`packages/image-editor/src/batch/recipe.ts`), written once in its final format:
+  its own, PNG where that is not written (HEIC, camera RAW), or the exported picture format. `export` to another kind of file
+  gives the result to that file's converter; a picture goes there as a PNG, or a JPEG when the recipe has `image-compress`.
+- **Files that do not fit** are named with their reason, as 10.3's skipped files: another kind,
+  no such target, an animated picture (a step would keep one frame), `image-compress` where the written format has
+  no quality.
+- **No loss for nothing.** A picture no step changes keeps its bytes, and `image-compress` never
+  gives a larger file than it was given. What else the written format cannot keep (a TIFF's other
+  pages, a PSD's effects) is said in the notes. A TIFF to clean is always written anew.
+- **The watermark is a layer**: a text stays a text layer; a logo is a picture layer; `tile` is
+  one picture layer of the turned mark repeated in staggered rows. `.gladimage` and PSD keep it, other formats show it burnt in.
+- **The page.** "Use a recipe" is the third choice under Convert to. Its part loads when chosen: the saved recipes, the name, the steps (add, remove, Move up,
+  Move down, their options), Save, Delete, Save as file, Open file, Copy link. Saved recipes are in this browser's
+  storage (`gladoffice.convert.recipes`; the desktop app's own), and go with a settings
+  export. A storage that refuses says so.
+- **Links** are `#/convert?recipe=<base64url>`: the recipe is in the fragment, which no
+  browser sends to a server (a `recipe` in the address's search is not read). A logo is left
+  out, which the page says; the reader chooses one. A recipe from a file or link only fills the
+  form, with a line saying where it came from. It runs when Convert is pressed, and is saved when Save is.
+- **Cancel** ends as 10.3 says; it also stops text recognition at once. Pages that could not be
+  read are named (`pages_not_read`).
+- **CLI and MCP.** `gladoffice convert <files> --recipe <file> --out <folder>` (MCP
+  `recipe`); each output's format comes from the recipe, so `--to` is refused with it. Neither an input nor the recipe is ever written over. Without files,
+  `--recipe <file>` checks the recipe and prints its steps.
+- **Left out**, as they need engine work: a logo, a position or tiles in the PDF watermark;
+  steps for Office files; steps after an export.
+
+Acceptance:
+
+- Unit (`packages/platform/tests/recipes.test.ts`): the round trip through file and link, and what
+  a damaged, oversized, newer or unknown recipe is refused with.
+- MCP (`packages/cli/tests/mcp.test.ts`): `the convert tool runs a recipe, and alone it says its steps`.
+- Unit (`apps/pdf/tests/engine/headless-recipe.test.ts`, `packages/image-editor/tests/batch-recipe.test.ts`):
+  each step in its core; the watermark is a layer at its place and a tile covers the picture in one.
+- Unit (`apps/web/tests/convert-recipe.test.ts`): `a recipe names the files it does not take, and
+runs the others`, `the export at the end converts what the steps made, not the user's file`,
+  `Cancel keeps the finished files whole and nothing of the running one`; component
+  (`apps/web/tests/components/convert-recipe-part.test.ts`): `steps are added, moved and removed,
+and an export stays last`, `a link's recipe is shown as from outside, and a damaged one is
+refused`.
+- CLI (`packages/cli/tests/convert-recipe.test.ts`): `two steps run on ten files`, `the watermark is
+a layer in .gladimage and burnt in for PNG`, `a scan is read, marked, cleaned and exported as
+text`, `a file that does not fit is skipped with its reason`, `a recipe without files prints its
+steps, and a wrong one says what is wrong`; the size budget (`mcp.test.ts`).
+- E2E (`e2e/web/batch-recipe.spec.ts`, Chromium): `a recipe is built, saved, run on two pictures and
+opened from its link`.
 
 ## 11. Macro-enabled Office files (coordinator decision, 2026-11-25)
 
@@ -1960,6 +2095,26 @@ decision: the md/html/txt → pdf layout page, about 570 KB. 22.5 MB since 2026-
 brush engine; measured 20.6 MB since 2026-12-24, without the image editor. Further growth must first find
 savings, not another raise).
 
+##### Word and Excel pages without a browser (design only, 2026-12-30)
+
+What holds today: `convert --to pdf` and `render` of a `.docx` or `.xlsx` work offline and
+without the app, but need a Chrome, Chromium or Edge on the computer; without one they answer
+`unavailable` with the way to install it. What is missing is only a computer with no browser,
+such as a small container. Three ways, none built:
+
+| Way                                                                              | What it takes                                                                                                                                                                 | Size for the user                                           | Same pages as the app                                                       | Work (agent time, estimated) |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------- |
+| A. `gladoffice setup --browser` fetches Chrome's headless shell once, when asked | a pinned version and checksum per system, a folder the browser search also looks in, removal                                                                                  | 262 to 282 MB unpacked on Linux; nothing in the npm package | yes, the same code                                                          | about half a day             |
+| B. The CLI lays pages out itself in Node                                         | line breaking, tables, floats, notes and shaping with the bundled fonts for Word; cell text, charts and drawings for Excel; both today measured from the browser's own layout | a few MB more                                               | no: a second layout engine, which would differ from the app at every change | weeks, and then for ever     |
+| C. LibreOffice when it is installed                                              | a call and a time limit                                                                                                                                                       | nothing                                                     | no: another program's pages, which `render` would show as ours              | an hour                      |
+
+**Choice: A, when somebody asks for it; not B or C.** `render` is how an agent checks its own
+work, so pages that differ from the app's are worse than a clear refusal. A is a download, which
+AGENTS.md allows the CLI today only for a picture the user named: it needs a decision first. It
+would never run by itself, only by that command, and the shell also needs system libraries that
+a bare container may lack (the error then names them). Until then a container image adds
+Chromium from its own packages and sets `CHROME_PATH`.
+
 #### SVG drawings (`exports/svg-routes.ts`; agent Alpha pack, 2026-11-18)
 
 Each `.svg` route runs `gladoffice svg export` with the same options (svg-editor.md,
@@ -2078,10 +2233,10 @@ a link to each: `detail.file_urls`) and `skipped` (`{ input, code, message, sugg
 converted, else the exit code of the first refusal's code. One input without `--out` or with a file `--out`
 behaves as before. Output names are unique in the batch (`a.pdf`, `a-2.pdf`), and an input of
 the batch in the out folder counts as taken, so even with `--force` no output replaces an input
-(`convert a.docx a.pdf --to docs=pdf --out .` writes `a-2.pdf`). The MCP `convert` tool takes `files` (an array of paths and globs) in
+(`convert a.docx a.pdf --to docs=pdf --out .` writes `a-2.pdf`; a PDF's page pictures beside an input `a-01.png` are `a-2-01.png`, …). Any other output that would land on an input, by name or through a link, is refused. The MCP `convert` tool takes `files` (an array of paths and globs) in
 place of `file` when there are several, `to` as above and `out` as the folder; its schema
 stays within the MCP budget (`packages/cli/tests/mcp.test.ts`), trimming descriptions where
-needed.
+needed. `--recipe <file>` (MCP `recipe`) runs a recipe in place of `--to` (section 10.9).
 
 Acceptance (`packages/cli/tests/convert-batch.test.ts`): `convert takes several paths and
 globs into an out folder`, `--to per category picks each file's target`, `a file with no

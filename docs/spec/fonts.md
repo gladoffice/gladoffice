@@ -601,8 +601,8 @@ script fallbacks).
   since the look before, count as a finished load. It serves Home's format bubbles
   (shell.md), the Sheets grid and ribbon, and Docs' ribbon, pagination, tab stops, line
   shrinks and canvas metrics. The Sheets ribbon waits while a folded group is open: measuring
-  draws the groups anew, which closed a list open in one (`ribbon-fold.test.ts`: `keeps the list
-open in it when a font arrives, and is measured again once it closes`). Docs cuts the sheets of
+  draws the groups anew, which closed a list open in one. A resized window waits too
+  (`ribbon-fold.test.ts`: `keeps the list open in it when %s, and is measured again once it closes`). Docs cuts the sheets of
   Print, Export PDF and Page Preview once, so while a face is loading or a layout pass is due
   they wait for the faces (`facesLoaded`, at most 10 s) and for the passes after them: sheets cut
   in the fallback face lost the lines that moved over a page end. Acceptance:
@@ -846,6 +846,15 @@ itself the line says "a similar font" instead of a face.
   report of the same families leaves a shown notice as it is (`the font notice stays, with its
 focused button, when the same fonts are reported again`,
   `apps/web/tests/components/font-notice.test.ts`).
+- **When the file is written.** A person's Save As or export of a Docs or Slides document says it
+  again beside "Saved" and names the fonts: "Not available here, so shown with similar fonts:
+  Foo Sans → Noto Sans, Bar Serif". Only those the document still uses and this device still
+  lacks: the editor is asked for its font list (`font-embedding`), and only when the opened file
+  had a different look. No question and no wait: the file is written either way. Only a format that
+  keeps the fonts' names says so: before one that draws the text (PDF, pictures, HTML) the user was
+  asked already ([font-embedding.md](font-embedding.md), 10), plain text has no fonts, and a plain
+  Save or an AI's says nothing (`Save As and an export name the fonts this device lacks, a plain Save and
+an AI do not`, `apps/web/tests/workspace-save-fonts.test.ts`).
 - **The file is never changed.** The document keeps every name as written (docx
   `w:rFonts`, pptx `a:latin`, `a:ea` and `a:cs`, xlsx `<font><name>`); only the
   drawing substitutes.

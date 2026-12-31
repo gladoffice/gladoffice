@@ -88,6 +88,7 @@ the method.
   date given; 'vendor' and 'claim' mean the project's own statement, not checked by us.
 - **Templates / assets** (added 2026-12-03). Each table with a templates, assets or library row gives
   published COUNTS where a vendor states them, with the date and the source in the file's Sources.
+  The row's name carries the date of the counts, 3 December 2026; "today" in a cell is that day.
   The form is "free: N (account and licence terms) · paid: M": free means usable without paying
   (the cell says if an account is needed); "?" means the vendor publishes no number or no free
   and paid split. A few counts are ours, made by counting listings or files on the date given, and

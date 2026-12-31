@@ -28,7 +28,7 @@ const CHANGES_LAYER: ReadonlySet<ToolId> = new Set<ToolId>([
 
 type Target = ReturnType<PictureDoc['captureTarget']>
 
-function askRasterize(ctx: ToolContext, target: Target) {
+export function askRasterize(ctx: ToolContext, target: Target) {
   void import('../shape/rasterize').then((m) => m.askRasterize(ctx, target))
 }
 

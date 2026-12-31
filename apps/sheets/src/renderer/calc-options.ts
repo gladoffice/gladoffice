@@ -153,9 +153,11 @@ export function watchEdits(runtime: UniverRuntime): void {
 
 /**
  * Whether an edit's results are still to come: Univer calculates some 100 ms after it, the
- * engine of a large workbook (`state`, univer-sync/recalc.ts) after 600 ms.
+ * engine of a large workbook (`state`, univer-sync/recalc.ts) after 600 ms, and a formula that
+ * reads cells still in the file once they are loaded (past-grid.ts).
  */
 export function awaitsResults(runtime: UniverRuntime, state: LazyWorkbookState | null): boolean {
+  if (state?.flags?.pastGrid === 'loading') return true
   const { timer = null, running = false } = state?.recalc ?? {}
   if ((timer || running) && state!.editJournal.cells.size > 0) return true
   const count = editCounts.get(runtime)

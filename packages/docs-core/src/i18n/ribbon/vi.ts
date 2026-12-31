@@ -840,6 +840,10 @@ export const vi = {
   ribbonGroupTracking: 'Theo dõi',
   ribbonCompare: 'So sánh',
   ribbonCompareTip: 'So sánh: chọn một tài liệu khác và so khớp theo từng đoạn văn',
+  ribbonAccessibility: 'Check Accessibility',
+  ribbonAccessibilityTip:
+    'Check Accessibility: find what keeps readers who hear the document or see little from it',
+  ribbonGroupAccessibility: 'Accessibility',
   ribbonProtectDoc: 'Bảo vệ tài liệu',
   ribbonProtectDocTip: 'Bảo vệ tài liệu: mật khẩu sửa đổi, hạn chế chỉnh sửa và quyền riêng tư',
   ribbonGroupProtect: 'Bảo vệ',

@@ -36,8 +36,17 @@ import {
   serializeReadable,
   type InterchangeNote,
 } from '@gladoffice/music-core'
-import { extension, readInput, resolveInput, resolveOutput, writeChecked, writeCopy } from '../fs'
+import {
+  extension,
+  guardInputs,
+  readInput,
+  resolveInput,
+  resolveOutput,
+  writeChecked,
+  writeCopy,
+} from '../fs'
 import type { CommandContext, CommandDef } from '../registry'
+import { regionFlag } from '../region-flag'
 import { CliError, EXIT } from '../result'
 import { allRoutes, OFFICE_FAMILY } from './convert'
 import { dedicatedFor } from '../exports/dedicated'
@@ -46,8 +55,12 @@ import { exportArea } from '../exports/routes'
 import type { Produced } from '../exports/types'
 import { hasLegacyMacros } from '@gladoffice/platform/compound-file'
 import { escapeMarkup } from '@gladoffice/platform/escape'
-import { isRegion } from '@gladoffice/platform/region'
-import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
+import { AsyncLocalStorage } from 'node:async_hooks'
+import {
+  formatsForRegion,
+  setRegionScope,
+  type RegionFormats,
+} from '@gladoffice/sheets-core/region-formats'
 import { convertViewer, isViewerRoute } from '../formats/viewer-convert'
 import { isBatch, runBatch, serialRunner, type BatchRunner } from './convert-batch'
 import { poolSize, serveConversions, workerRunner, type PoolData } from './convert-pool'
@@ -70,6 +83,7 @@ function inputAndOutput(args: ParsedArgs): { to: string; out: string } | undefin
 }
 
 export const run: CommandDef['run'] = async (args, ctx) => {
+  if (args.flags.recipe !== undefined) return runRecipe(args, ctx)
   const pair = inputAndOutput(args)
   // several inputs, globs, a target per category or an --out folder: a batch
   // (docs/spec/conversions.md, Batch convert in the CLI and MCP)
@@ -87,6 +101,20 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     outputPath: output,
     detail,
   }
+}
+
+/** `--recipe`: a batch whatever the files, or without files the recipe's steps (conversions.md, 10.9) */
+async function runRecipe(args: ParsedArgs, ctx: CommandContext) {
+  const { recipeOf, recipeSteps } = await import('../formats/recipe')
+  const recipe = recipeOf(args, ctx)!
+  if (flagString(args, 'to') !== undefined)
+    throw new CliError(EXIT.usage, '--to is part of the recipe', undefined, {
+      reason: 'invalid_argument',
+      suggestion: 'leave out --to, or add an export step to the recipe',
+    })
+  return args.positionals.length
+    ? runBatch(args, ctx, batchRunner(ctx), recipe)
+    : recipeSteps(recipe)
 }
 
 /**
@@ -113,6 +141,16 @@ async function convertFile(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<{ output: string; detail: Record<string, unknown> }> {
+  guardInputs([input, ...(args.batch?.sources ?? [])])
+  if (args.batch?.recipe)
+    return (await import('../formats/recipe')).convertByRecipe(
+      convertFile,
+      input,
+      to,
+      out,
+      args,
+      ctx,
+    )
   const from = extension(input)
   // only a Word document's PDF reads --markup; every other route would ignore it
   markupFlag(args, from === 'gladdoc' ? 'docx' : (OFFICE_FAMILY[from] ?? from))
@@ -211,31 +249,12 @@ const KEEPS_MACROS: Readonly<Record<string, string>> = {
   gladsheet: 'xlsm',
 }
 
-let regionTurn: Promise<unknown> = Promise.resolve()
+const conversionRegion = new AsyncLocalStorage<RegionFormats>()
+setRegionScope(() => conversionRegion.getStore())
 
-/**
- * `work` with the region's formats, which are module-wide: one MCP server runs many
- * conversions at once, so they take their turns (spreadsheet.md, Region formats).
- */
+/** Without a region: en-US, with a CSV's dates left text (spreadsheet.md, Region formats). */
 function inRegion<T>(region: string | undefined, work: () => Promise<T>): Promise<T> {
-  const turn = regionTurn.then(async () => {
-    useRegionFormats(region, true)
-    try {
-      return await work()
-    } finally {
-      useRegionFormats(undefined)
-    }
-  })
-  regionTurn = turn.catch(() => undefined)
-  return turn
-}
-
-/** `--region XX` (spreadsheet.md, Region formats); none is en-US with a CSV's dates left text */
-function regionFlag(args: ParsedArgs): string | undefined {
-  const code = flagString(args, 'region')?.toUpperCase()
-  if (code !== undefined && !isRegion(code))
-    throw new CliError(EXIT.usage, `--region ${code}: not a two-letter region such as DE`)
-  return code
+  return conversionRegion.run(formatsForRegion(region, true), work)
 }
 
 /** the sources `convert` writes PDF from: `.docx and .xlsx` */
@@ -421,12 +440,12 @@ async function fromGladsheet(
       xlsx = await (await import('@gladoffice/ooxml-repair')).dropMacros(xlsx, { asDocument: true })
     // the cache sidecar's values may predate the cells: the xlsx keeps none (spreadsheet.md,
     // Conversions)
-    const w = await writeComputed(xlsx, output, { converted: true })
+    const w = await writeComputed(xlsx, output, { converted: true, fill: true })
     for (const note of w.notes ?? []) ctx.warn(note)
     return {
       detail: {
         cached_values: w.cachedValues,
-        ...(w.engineValues !== undefined ? { engine_values: w.engineValues } : {}),
+        ...w.counts,
         ...(to === 'xlsx' && macros ? { macros_removed: true } : {}),
         ...(w.warning ? { warning: w.warning } : {}),
       },
@@ -582,7 +601,16 @@ async function produce(
     const doc = await openDocument(readInput(input), 'read')
     try {
       const exported = documentHtml(doc, ctx.warn)
-      const markdown = notesMarkdown(await htmlToMarkdown(exported.html), exported.notes)
+      // Markdown counts on by itself: another number starts a list of its own
+      const html = exported.html.replace(/<\/li><li value="(\d+)"/g, '</li></ol><ol start="$1"><li')
+      const markdown = notesMarkdown(await htmlToMarkdown(html), exported.notes)
+      // a note's mark has an id
+      if (/<su[bp]>/.test(exported.html))
+        ctx.warn({
+          code: 'raised_text_flattened',
+          message: 'superscript and subscript have no Markdown form: 10² reads 102 there',
+          suggestion: 'convert to HTML when they matter',
+        })
       if (exported.skipped.images > 0) {
         ctx.warn({
           code: 'pictures_dropped',
@@ -609,13 +637,7 @@ async function produce(
   if (lost.length)
     ctx.warn({ code: 'legacy_sheet_loss', message: `The XLSX copy omits: ${lost.join(', ')}.` })
   const macros = hasLegacyMacros(source)
-  return {
-    detail: {
-      sheets: r.sheets,
-      engine_values: r.engineValues,
-      ...(macros ? { macros_removed: true } : {}),
-    },
-  }
+  return { detail: { ...r, ...(macros ? { macros_removed: true } : {}) } }
 }
 
 /** MusicXML and MIDI both ways; what the conversion dropped or approximated is detail.report. */
@@ -683,4 +705,5 @@ export const CONVERT_WARNING_CODES = [
   'music_deviations',
   'password_removed',
   'pictures_dropped',
+  'raised_text_flattened',
 ] as const

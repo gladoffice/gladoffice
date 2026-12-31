@@ -364,15 +364,59 @@ and ends on the original text`, `count-up plays in the show and the HTML export`
   `count-up shows the final number with reduced motion`, `count-up exports to PowerPoint
 as a fade`.
 
-### Animated presentations (Beta): the file
+### Animated presentations (Beta)
 
-Fields reserved now (format freeze before Alpha, 2026-11-27) so that the Beta feature
-(TODO.md, Animated presentations) is an additive minor change: a page's `timeline`,
-`{length, segments: [{start, notes?}]}` (docs/format/glad.md, Reserved: a slide's
-timeline). A segment's end is the next segment's `start`, and every `start` after the first
-is a pause point; per-segment speaker notes live in the segment. `advanceAfter` stays
-separate: a self-running show's wait after the last segment. Nothing reads or writes
-`timeline` before Beta; the Beta version raises the `.glad` minor.
+A slide may play on a clock like a video scene and stop at pause points (TODO.md, Animated
+presentations, step 1; 2026-12-30). Decks only; the Video editor's timeline, stage and edits
+are used as they are, and load when such a slide is first shown.
+
+- **The file.** A page's `timeline`: `{length, segments: [{start, notes?}]}`
+  (docs/format/glad.md, A slide's timeline; `.glad` minor 1, written only when a page has
+  one). A segment ends at the next one's `start`; every `start` after the first is a pause
+  point. `animation/slide-timeline.ts` holds the rules (`fitTimeline`, `pausesOf`, `stopsOf`).
+- **Playing.** `buildTimeline` plays such a page as a video's scene (docs/spec/video.md, 1):
+  element times count, a click step plays in its place in the order, an effect a click on an
+  element starts too, and a clip without commands plays from when it shows. `sceneLength` is the timeline's length.
+- **On and off.** Animate panel, page view: **Timeline** (a toggle). On (`toTimeline`): every
+  step takes its start as `at`, and each click becomes a pause point where the build before it
+  ends (a by-paragraph build: one step for each paragraph). Off (`toClicks`): each pause point
+  becomes a click again, but for one nothing starts after before the next: a click needs an
+  effect. Either is one undo step.
+- **The panel** under the canvas is the Video timeline with the current slide as its one
+  scene: ruler, element rows, keyframes, snapping, zoom, playing. It has no scene strip,
+  captions or audio lanes: a slide's sounds are its media elements and its effects' sounds.
+  Nor does it split a clip; a clip trimmed by its left edge plays trimmed in the show and in
+  MP4, and from its start in HTML and PowerPoint.
+  One more button adds a pause point at the playhead, or removes the one there; the marks on
+  the ruler are dragged, and a click on one moves the playhead to it. The preview plays
+  through pause points. A pause point keeps 100 ms from its neighbours and from the ends.
+- **The show** (Present and both windows of presenter view), one `SlideClock`
+  (`components/show/slide-clock.ts`): it plays to the next pause point and waits there, the
+  whole slide standing still (loops and clips too; background music plays on), just before what starts at that moment.
+  Forward while it plays jumps to the pause point and waits (option A); forward while it
+  waits plays on; after the last segment it leaves the slide. Back shows the pause point
+  before, waiting; before the first one it is the previous slide. Coming back to a slide shows
+  its end. At the end loops go on. **Advance after** counts at each stop. Reduced motion
+  keeps every start, so pause points still reveal what they did.
+- **Notes.** `notes` of a segment, beside the slide's own. The notes pane shows a field for
+  each segment, named by its start, once there is a pause point; presenter view lists them
+  under the slide's notes, the one playing (or waiting at its end) highlighted and in view.
+- **Exports.** HTML and PowerPoint get the slide as `toClicks` makes it: a click for each
+  pause point, an element that comes or goes during the slide fading in at once or
+  disappearing. What they cannot do is named: an effect still running at a pause point runs
+  to its end there, and PowerPoint has no segment notes, which join the slide's notes
+  (`PowerPoint leaves out: Timeline`). MP4, GIF, HyperFrames and Remotion play straight
+  through: a pause becomes nothing.
+- **AI, CLI and MCP:** `setSlideTimeline` (page, length or null, segments, element times);
+  `design read` gives the page's `timeline`. Steps are placed with `at` of `addAnimation` and
+  `setAnimation`.
+- **Budget:** 900 lines with tests, no new dependency.
+- **Acceptance:** `a slide's clicks become pause points and come back as clicks`, `a
+by-paragraph build becomes a step for each paragraph`, `a timeline from a file is fitted or
+dropped`, `a file with a slide timeline is minor 1 and any other minor 0`; (`slide-clock.test.ts`)
+  `it plays to the next pause point and waits`, `forward while it plays jumps to the pause
+point`, `back shows the pause point before`; (E2E `slide-timeline.spec.ts`) `a pause point
+stops the show until a click, and Back returns to it`.
 
 ### Video and animated GIF export (Design and Slides)
 
@@ -510,12 +554,24 @@ one at a time`.
     (256 MB); over the page cap the largest zooms are lowered first, then every layer
     alike. A huge or hostile element therefore costs at most the cap, whatever its size.
   - **Deep zoom:** where a layer is on screen at more than 1.15 × the scale its picture
-    was captured at (a camera diving 30-40× into a dot, a word or a chart point), it is
-    captured as the player shows it for those frames (the `sampled` path: the page is
-    still mounted, the player seeks, the browser draws the vector content at that scale,
-    clipped to the page). While the layer's whole frame state holds still, one capture
-    serves the hold. Video clips, 3D clips and animated SVG pictures are not re-captured,
-    and text while it is drawn from its glyphs keeps its pictures at twice the output size.
+    was captured at (a camera diving 30-40× into a dot, a word or a chart point; every
+    layer of a page far over the page cap), those frames get a picture of their own
+    (`LayerMeta.deep`): the layer at rest, only the part the frame shows (with 64 px of
+    overscan around the page) at the scale it shows it, itself within the layer cap. While
+    the layer's whole frame state holds still, one picture serves the hold. The picture is
+    placed, faded and clipped by the frame's own op, as every other is; it is not
+    motion-blurred. Video clips, 3D clips and animated SVG pictures are not re-captured, and
+    text while it is drawn from its glyphs keeps its pictures at twice the output size.
+    - Until 2026-12-30 these frames were captured as the player shows them, so two clocks
+      placed one layer. The browser reckons an animation's progress in seconds, so a step
+      that falls on a frame could come out just before it (0.3 s / 6 s × 40 is under 2)
+      where the sampler has it on it: the player's picture still had the drawing outside
+      the page, and a held picture kept it out for the whole hold. And a frame beside such
+      a window had no move to blur from: its shutter opened on an op without its matrix,
+      which smeared the layer off the page for that frame. The player's captures were slow
+      too: one frame of a map film at 1440p with 56 of them took 43 to 58 s on a busy
+      machine, 1.5 s from the layers at rest (the CLI stops an export after 120 s without a
+      new frame).
   - **Cost** (measured 2026-11-14, 1080p at 30 fps, Chromium on the dev server, the same
     machine and load): the kinetic-intro proof reel 315 s before, 293 s after; the
     data-explainer reel 906 s before, 791 s after (no growth beyond noise: the page-sized
@@ -542,7 +598,9 @@ groups' steps reach, within the cap`, `a deep zoom captures the visible part at 
 frame's scale`, `a text drawn from its glyphs is captured where its frames bring it in`,
     `the capture never exceeds the pixel cap`, `a page's pictures stay
 within the page cap, the largest zooms lowered first`, `a deep zoom held still is
-captured once`, `the frame times of a page are the ones the export draws`.
+captured once`, `over the page cap, a change that falls on a frame is drawn on that
+frame`, `the frame beside a deep zoom is blurred along its own move`, `the frame times of a page are
+the ones the export draws`.
 
   What one picture cannot carry (text segments and character strips, overlays, a style
   moved to its own value, a stroke drawn along its length that the compositor does not
@@ -589,8 +647,8 @@ stroke-draw.ts`; motion craft round 2, 2026-11-16). A Draw on or Route draw step
     (design-formatting.md, Stroke fade) are drawn as the canvas draws them.
   - **Still captured frame by frame:** everything else above, lines and connectors with
     arrowheads, dashes or elbow and curved routes (drawn by their own renderer), Draw on of any
-    other element (a wipe, drawn natively as an inset clip already), and a layer in a
-    deep zoom (its `sampled` windows win).
+    other element (a wipe, drawn natively as an inset clip already). In a deep zoom the
+    stroke is painted at the size of the frame's own picture.
   - **Tolerance:** the native and the captured frames of the same moments agree to SSIM
     ≥ 0.98 over the drawing (E2E with the render harness, Chromium): canvas 2D and SVG
     rasterise the same path, width, caps, joins and dash with the same antialiasing

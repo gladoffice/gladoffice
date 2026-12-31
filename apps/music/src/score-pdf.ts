@@ -295,39 +295,6 @@ interface Words {
 /** Every character's embedded font, per style. */
 type Faces = Map<string, Map<string, PDFFont>>
 
-async function embedFaces(pdf: PDFDocument, all: Words[]): Promise<Faces> {
-  const [{ sfntBytes, fallbackRuns }, { loadFontkit }] = await Promise.all([
-    import('@gladoffice/fonts'),
-    import('@gladoffice/pdf-text'),
-  ])
-  pdf.registerFontkit(await loadFontkit())
-  const byStyle = new Map<string, { style: TextStyle; text: string }>()
-  for (const words of all) {
-    const key = styleKey(words.style)
-    const entry = byStyle.get(key) ?? { style: words.style, text: '' }
-    entry.text += words.text
-    byStyle.set(key, entry)
-  }
-  const faces: Faces = new Map()
-  for (const [key, { style, text }] of byStyle) {
-    const chars = new Map<string, PDFFont>()
-    faces.set(key, chars)
-    const unique = [...new Set(text.replace(/\s/g, ''))].join('')
-    const byFamily = new Map<string, string>()
-    for (const run of fallbackRuns(TEXT_FAMILY, unique))
-      byFamily.set(run.family, (byFamily.get(run.family) ?? '') + run.text)
-    for (const [family, familyText] of byFamily) {
-      const result = await sfntBytes(family, style.weight, familyText, { italic: style.italic })
-      if (!result.ok) continue
-      for (const face of result.faces) {
-        const font = await pdf.embedFont(face.bytes)
-        for (const char of face.text) if (!chars.has(char)) chars.set(char, font)
-      }
-    }
-  }
-  return faces
-}
-
 /**
  * The standard Times faces (not embedded, WinAnsi only), for hosts without the
  * GladOffice fonts; a character they cannot encode is left out.
@@ -649,26 +616,20 @@ export async function scorePdf(
     })
   for (const item of placed)
     for (const w of systemWords(item)) words.push({ page: item.page, words: w })
-  // right-to-left words are shaped in the GladOffice faces of their script, and so are, with
-  // the standard Times faces (the CLI's), words those faces cannot draw (CJK, Hebrew, Arabic)
-  const ltrFirst = words.filter((w) => !w.words.rtl)
-  const faces = options.standardText
+  // the standard Times faces (the CLI's) set the words they can draw; right-to-left words and
+  // all others are shaped in the GladOffice faces of their script
+  const faces: Faces = options.standardText
     ? await standardFaces(
         pdf,
-        ltrFirst.map((w) => w.words),
+        words.filter((w) => !w.words.rtl).map((w) => w.words),
       )
-    : await embedFaces(
-        pdf,
-        ltrFirst.map((w) => w.words),
-      )
+    : new Map()
   const drawsAll = (w: Words) => {
     const own = faces.get(styleKey(w.style))
     // the plain space only: Times (WinAnsi) cannot encode a thin or no-break space
     return [...w.text].every((c) => c === ' ' || own?.has(c))
   }
-  const shapes = new Set(
-    words.filter((w) => w.words.rtl || (options.standardText && !drawsAll(w.words))),
-  )
+  const shapes = new Set(words.filter((w) => w.words.rtl || !drawsAll(w.words)))
   const shaped = [...shapes]
   const plain = words.filter((w) => !shapes.has(w))
   const pages = Array.from({ length: count }, () => pdf.addPage([pageWidth, pageHeight]))
@@ -683,8 +644,7 @@ export async function scorePdf(
 
 /**
  * Words in the GladOffice fonts of their scripts (docs/spec/music/score-model.md,
- * Right-to-left lyrics): right-to-left words, and the words the standard Times faces cannot
- * draw. Each character goes to the face slice that has it (marks, tatweels and spaces with
+ * Right-to-left lyrics): all but those in the standard Times faces. Each character goes to the face slice that has it (marks, tatweels and spaces with
  * the character before them); each piece of one slice is shaped (Arabic letters join) and
  * kept as real text (pdf-text's shaped faces), the pieces laid out in visual order. A
  * character no face has is left out and noted in `missing`.

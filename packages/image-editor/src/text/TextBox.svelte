@@ -5,9 +5,11 @@
      and the selection put back by its offsets; a word an input method still composes is
      taken before anything is drawn again. Loaded when a box first opens. -->
 <script lang="ts">
+  import '../late/words'
   import { untrack } from 'svelte'
   import type { EditorState } from '../editor/state.svelte'
   import { commitText, dropText } from '../editor/text.svelte'
+  import { applied } from './affine'
   import { TextEditing } from './editing.svelte'
   import { cssFont, frameMin, LINE } from './layout'
   import { diffAt, type RunStyle } from './runs'
@@ -58,6 +60,7 @@
       },
     ]
   })
+  const size = $derived([ed.text?.frame?.width ?? 0, ed.text?.frame?.height ?? 0].map(Math.round))
   let resizing: { which: Which; x: number; y: number; width: number; height: number } | null = null
   function grabHandle(e: PointerEvent, which: Which) {
     const frame = ed.text?.frame
@@ -73,6 +76,7 @@
   const heightLabel = $derived(ed.t('height'))
   /** the arrow keys on a focused handle: 1 px a press, 10 with Shift, each edge its own way */
   function keyHandle(e: KeyboardEvent, which: Which) {
+    if (e.key === 'Escape') return keydown(e)
     const t = ed.text
     const step = e.shiftKey ? 10 : 1
     const dx =
@@ -120,7 +124,7 @@
     if (!m) return `left:${x + t.x * zoom}px;top:${y + t.y * zoom}px;${min};${ed.textBox.css}`
     // a transformed text (Text stays editable): the box at its place through the transform,
     // turned, scaled or flipped about that corner, before the box's own transform (vertical text's)
-    const [px, py] = [m[0] * t.x + m[2] * t.y + m[4], m[1] * t.x + m[3] * t.y + m[5]]
+    const [px, py] = applied(m, t.x, t.y)
     const own = /transform:\s*([^;]+)/.exec(ed.textBox.css)?.[1] ?? ''
     return `left:${x + px * zoom}px;top:${y + py * zoom}px;${min};${ed.textBox.css};transform-origin:0 0;transform:matrix(${m.slice(0, 4).join(',')},0,0) ${own}`
   })
@@ -314,9 +318,12 @@
   <!-- a paragraph frame's edge or corner: dragged, it resizes the frame (Tools › Text: Paragraph text) -->
   <div
     class="pe-text-handle"
-    role="button"
+    role="slider"
     tabindex="0"
     aria-label={h.label}
+    aria-orientation={h.which === 's' ? 'vertical' : 'horizontal'}
+    aria-valuenow={h.which === 's' ? size[1] : size[0]}
+    aria-valuetext={`${h.which === 'e' ? size[0] : h.which === 's' ? size[1] : size.join(' × ')} px`}
     data-pe-text-handle={h.which}
     style="left:{h.left}px;top:{h.top}px;cursor:{h.cursor}"
     onkeydown={(e) => keyHandle(e, h.which)}

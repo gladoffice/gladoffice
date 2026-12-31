@@ -20,6 +20,7 @@
   import { editor, VIDEO_FIT_MARGIN } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { pageHeight } from '../../utils/pages'
+  import { isVideo } from '../../video/model'
   import { previewAudio } from '../../video/preview-audio'
   import { filmCss, filmOf, hasLook, previewGrainFrame } from '../../video/film'
   import { grainTileUrl } from '../../export/video/look'
@@ -40,7 +41,9 @@
 
   const doc = $derived(editor.doc)
   const margin = $derived(full ? 0 : VIDEO_FIT_MARGIN)
-  const plan = $derived(planVideo(doc, { perPage: 5000 }))
+  const plan = $derived(
+    planVideo(doc, { perPage: 5000, ...(isVideo(doc) ? {} : { pages: [editor.pageIndex] }) }),
+  )
   const moment = $derived(plan.pages.length ? videoAt(plan, timeline.playhead) : null)
 
   let box = $state({ width: 0, height: 0 })

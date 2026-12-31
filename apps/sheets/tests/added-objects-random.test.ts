@@ -448,11 +448,11 @@ it('expired Undo steps release moved sparklines', async () => {
   for (let i = 0; i < 5; i++) f.sheet().insertRowsBefore(1, 1)
   const before = saved().lines
   expect(before).toHaveLength(1)
-  for (let i = 0; i < 20; i++) f.sheet().insertRowsBefore(1, 1)
+  for (let i = 0; i < 100; i++) f.sheet().insertRowsBefore(1, 1)
   await settle()
-  expect(depth()).toBe(20)
+  expect(depth()).toBe(100)
   expect(f.state.editJournal.lineMoves.size).toBe(depth())
-  for (let i = 0; i < 20; i++) await command('univer.command.undo')
+  for (let i = 0; i < 100; i++) await command('univer.command.undo')
   expect(saved().lines).toEqual(before)
 })
 

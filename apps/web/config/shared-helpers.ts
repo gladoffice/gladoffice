@@ -46,7 +46,8 @@ export const formatVersion =
 
 /**
  * The reuse helpers that the editors' openings share, each well under 1 KB: markup escaping
- * and base64 (`@gladoffice/platform/escape`, `/base64`), the cut of a long text (`/cut-text`), the lazy agent surface, the "does
+ * and base64 (`@gladoffice/platform/escape`, `/base64`), the cut of a long text (`/cut-text`),
+ * the contrast of two colours (`/contrast`), the lazy agent surface, the "does
  * the user type here" check (`@gladoffice/ui/editable-target`), the viewers' lazy
  * dictionaries (`@gladoffice/i18n/lazy-strings`), and the loader of parts used on first
  * use (`@gladoffice/ui/svelte/lazy-part`, Docs and the artboard editor) with the toast bus
@@ -69,7 +70,7 @@ export const formatVersion =
  * of them (`playback`, below).
  */
 export const editorHelpers =
-  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|cut-text|base64|lazy-agent-surface)|i18n\/src\/lazy-strings|ooxml-repair\/src\/main-part))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|cut-text|base64|contrast|lazy-agent-surface)|i18n\/src\/lazy-strings|ooxml-repair\/src\/main-part))\.ts$/
 
 /**
  * The playback report the tab's control reads (`@gladoffice/platform/playback`, about 0.4 KB
@@ -221,7 +222,7 @@ export const commandPalette = /\/apps\/web\/src\/components\/(?:CommandPalette|D
  * (`@gladoffice/platform/search-lexicon`, about 0.3 KB) and the shell's call that provides
  * it (`library-search.ts`) ride along: the shell provides the lexicon after its first paint,
  * so nothing of it is in a first open, and the library views that ask for it load later
- * (docs/spec/libraries.md, 9). The icons' hover motion (`icon-motion.ts`, its stylesheet
+ * (docs/spec/libraries.md, 9). The icons' hover motion (`bar-extras.ts`, its stylesheet
  * about 1.2 KB Brotli; shell.md, Icon hover motion) rides along too: in the shell's first CSS
  * it put Docs' first open over its budget (968,830 B of 946 KiB), and nothing moves before a
  * hover. So does the shell's service worker code (`service-worker.ts`, about 1 KB): it
@@ -231,7 +232,7 @@ export const commandPalette = /\/apps\/web\/src\/components\/(?:CommandPalette|D
  * (`theme-reveal.ts`, 0.8 KB): only a click needs them, and it must not wait for a request.
  */
 export const middleClick =
-  /\/(?:packages\/(?:ui\/src\/in-app-clicks|platform\/src\/(?:search-lexicon|report-page|report-text|format-categories))|apps\/web\/src\/(?:middle-click|library-search|icon-motion|service-worker|lib\/theme-reveal))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/in-app-clicks|platform\/src\/(?:search-lexicon|report-page|report-text|format-categories))|apps\/web\/src\/(?:middle-click|library-search|bar-extras|service-worker|lib\/theme-reveal))\.ts$/
 
 /**
  * The design editor's capability registry (about 1 KB, docs/spec/architecture.md, Artboard
@@ -425,16 +426,23 @@ export const codeLayer =
   /\/packages\/artboard\/src\/code\/(?:runner\.ts|protocol\.ts|trust\.svelte\.ts|model\.ts|ui\.svelte\.ts)(?:\?|$)/
 
 /**
- * Music's Transpose dialog with the `stretchRhythm` engine it loads (docs/spec/music/editor.md,
- * Transpose) as ONE lazy chunk, `music-note-values`, on first use; in no first open (Music's
- * is at its budget). Without this the engine, which music-core loads on use and the AI panel
- * loads too, would be a chunk of its own beside the dialog's. The reference recording's strip
- * and its playback, storage and export (docs/spec/music/reference.md) join it: also on use,
- * and too small for a request of their own; so do Export › Stems's dialog and ZIP
- * (docs/spec/music/interchange.md, Stems). Only these modules.
+ * Music's Transpose dialog with the late ops (docs/spec/music/editor.md, Late ops) as ONE lazy
+ * chunk, `music-note-values`, on first use; in no first open (Music's is at its budget).
+ * Without this the ops, which music-core loads on use and the AI panel loads too, would be a
+ * chunk of their own beside the dialog's. The reference recording's strip
+ * and its playback, storage and export (docs/spec/music/reference.md) and the piano roll
+ * and MIDI keyboard (docs/spec/music/editor.md) join it on use; so do Export › Stems's dialog
+ * and ZIP (docs/spec/music/interchange.md, Stems), too small for a request of their own.
  */
 export const musicNoteValues =
-  /\/(?:apps\/music\/src\/(?:(?:Transpose|StemsDialog)\.svelte|stems\.ts|reference\/(?:ReferenceStrip\.svelte|recording\.ts))|packages\/music-core\/src\/(?:ops\/stretch|stem-files)\.ts)(?:\?|$)/
+  /\/(?:apps\/music\/src\/(?:(?:Transpose|StemsDialog)\.svelte|stems\.ts|MidiInput\.svelte|midi-in\.ts|roll\/(?:PianoRoll\.svelte|CurveRow\.svelte|roll\.ts)|reference\/(?:ReferenceStrip\.svelte|recording\.ts))|packages\/music-core\/src\/(?:stem-files|record-take|played-notes|ops\/(?:late|stretch|apply-played|apply-curve|apply-respell))\.ts)(?:\?|$)/
+
+/**
+ * Music's Marks and Master tabs and its problems list as ONE lazy chunk, `music-late`, fetched
+ * right after the first open (`late-parts.svelte.ts`), so they are no request each.
+ */
+export const musicLate =
+  /\/apps\/music\/src\/(?:MarksPanel|MasterPanel|LyricVersions|IssueList)\.svelte(?:\?|$)/
 
 /**
  * Inspect document (docs/spec/office-hidden-data.md, Editors): the shell's dialog and the
@@ -510,22 +518,24 @@ export const docsPrintParts = /\/apps\/docs\/src\/web\/pdf-export\/[^/]+\.ts$/
  * (`renderer/html-export.ts`) with the image, EPUB and HTML export actions
  * (`renderer/file-export-more.ts`, out of Docs' first open, 2026-12-11); the inline save's chart patcher and its data-binding pass, which
  * the inline parse also loads for a file with bound controls (`docx-data-binding.ts`); and the code of the AI's field, list,
- * tab-stop, row-height, cover-page, arrange, bookmark-delete and find-replace ops with the list marker overlay they share with the list dialogs
+ * tab-stop, row-height, cover-page, alt-text, arrange, bookmark-delete and find-replace ops and the accessibility checker with the list marker overlay they share with the list dialogs
  * (`ai/more-ops.ts` and what it imports, `editor/numbering-overlay.ts`, the number styles
  * `editor/list-formats.ts` the define dialogs share, Word's multilevel list library
  * `renderer/multilevel-library.ts` of the Multilevel List gallery, the list dialogs' numbering
  * actions `renderer/numbering-dialog-actions.ts`; docs/spec/
- * docs-shared-agent.md, List numbering); and the save's serialization (`renderer/doc-bytes.ts`,
+ * docs-shared-agent.md, List numbering); what records typing in the cells of a nested table
+ * (`editor/nested-changes.ts`, for the first click into one); and the save's serialization (`renderer/doc-bytes.ts`,
  * which the first save or recovery copy loads); and the page's own Word parser with the preview of
  * changed styles (`renderer/engine-on-use.ts`); Replace All outside the body
  * (`renderer/replace-elsewhere.ts`); and the reading of a paste
- * (`renderer/paste-html.ts`), which a paste before it is in waits for. ONE chunk, `docs-text`, fetched while idle
+ * (`renderer/paste-html.ts`), which a paste before it is in waits for; and Update Field on the
+ * numbers of captions (`editor/caption-numbers.ts`), a new bookmark (`editor/new-bookmark.ts`). ONE chunk, `docs-text`, fetched while idle
  * (shell-registry.ts, `likelyAfterOpen`), so they stay out of Docs' first open without
  * waiting for pdf-lib (owner, 2026-11-28; docs/spec/docs-word-fidelity.md, Budgets). They were
  * in `docs-print` from 2026-11-25, where a chart or an .md file cost about 208 KiB cold.
  */
 export const docsTextParts =
-  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:doc-bytes|engine-on-use|file-export-more|html-export|markdown-files|html-import|paste-html|paste-html-cleanup|multilevel-library|numbering-dialog-actions|replace-elsewhere)|packages\/docs-core\/src\/(?:chart-part-patches|docx-data-binding(?:-write)?|i18n\/(?:strings-paste|paste\/zh(?:-TW)?)|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:convert\/(?:save-plan|cell-writer)|unsettled-changes|numbering-overlay|list-formats|own-copy|paste-(?:text|web-html|word)|markdown-paste)|ai\/(?:more-ops|field-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op)))\.ts$/
+  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:doc-bytes|engine-on-use|file-export-more|html-export|markdown-files|html-import|paste-html|paste-html-cleanup|multilevel-library|numbering-dialog-actions|replace-elsewhere)|packages\/docs-core\/src\/(?:accessibility(?:\/fake-heading)?|chart-part-patches|docx-data-binding(?:-write)?|i18n\/(?:strings-paste|paste\/zh(?:-TW)?)|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:convert\/(?:save-plan|cell-writer)|unsettled-changes|numbering-overlay|list-formats|own-copy|caption-numbers|field-runs|char-line|new-bookmark|nested-changes|paste-(?:picture|text|web-html|word)|markdown-paste)|ai\/(?:more-ops|field-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op|alt-text-op|accessibility-tool)))\.ts$/
 
 /**
  * The LaTeX parser of equations and the OMML → LaTeX reader (`@gladoffice/math-latex/parse`,
@@ -582,16 +592,41 @@ export const upscaleParts =
  * a press before they arrive waits for them, docs/spec/image-editor.md, Brush engine ›
  * Loading), and the loaders of Smart Upscale, Colorize, the shortcuts list and the command
  * search (`editor/on-use.ts`: their lists of files, 0.2 KB Brotli, left the first open on
- * 2026-12-16) and of the packs' tools, options and commands (`packs/on-use.ts`, about 0.9 KB), and
- * a layer's pixels outside the canvas (`outside.ts`: the Move tool, Crop, the sizes, filters,
- * shapes and texts, the AI's ops): ONE chunk, `long-actions`, with the Layers column and its
- * editable names, which the
+ * 2026-12-16) and of the packs' tools, options and commands (`packs/on-use.ts`, about 0.9 KB): ONE
+ * chunk, `long-actions`, with the Layers column, its
+ * editable names and its rows' choosing (`layer-rows.ts`), which the
  * opened editor fetches while idle (shell-registry.ts, `likelyAfterOpen`). Left to Rollup the
  * small modules would be chunks of their own, each a request on first use, and the last three
  * joined a 287 KB Brotli chunk with three.js and Audio's encoders (2026-12-12).
  */
 export const imageOnUse =
-  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer|on-use)|packs\/on-use|outside|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source|paste|cutout|stroke|brush\/(?:preview|choice|media|presets|begin|fields|bristles|grain|ink|random|wet))\.ts$|(?:editor\/LayersColumn|LayerName|formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
+  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer|on-use)|packs\/on-use|selection-shapes|frame-reach|key-sections|align-offset|layer-rows|shape\/drop-source|paste|cutout|stroke|brush\/(?:preview|choice|media|presets|begin|fields|bristles|grain|ink|random|wet))\.ts$|(?:editor\/LayersColumn|LayerName|formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
+
+/**
+ * A layer's pixels outside the canvas, and the document's steps that later parts take
+ * (`doc-steps.ts`): a chunk of their own beside `long-actions`, which imports it:
+ * the codec, the sizes and the texts import it too, and Batch convert, PDF and XPS reach those
+ * without the editor. In `long-actions` it made that chunk theirs, so Rollup cut the editor's
+ * first open in two (2 KB Brotli).
+ */
+export const imageOutside = /\/packages\/image-editor\/src\/(?:outside|doc-steps|whole)\.ts$/
+
+/**
+ * The picture document as the editor's first open and a batch recipe on the Convert page both
+ * take it: its layers, history, selection and the paint options, code only, as ONE chunk,
+ * `image-document`. Left to Rollup, the recipe reached these inside the editor's own code, so
+ * its first open was cut in seven (3 KB Brotli) and a recipe loaded the editor's screen.
+ */
+export const imageDocument =
+  /\/packages\/image-editor\/src\/(?:doc|history|save-formats|pixels|transform|selection|fill-mode|paint|brush\/start)\.ts$/
+
+/** The image editor's text layers, drawn and edited again: ONE chunk (8 KB instead of 9 KB in 6). */
+export const imageText =
+  /\/packages\/image-editor\/src\/text\/(?:commit|draw|extra|layout|on-path|psd-only|runs|warp)\.ts$/
+
+/** What changes a picture's size, frame or angle: ONE chunk (5 KB instead of 7 KB in 7). */
+export const imageSize =
+  /\/packages\/image-editor\/src\/(?:size\/(?:canvas|fit|map-texts|reframe|resize|scale-sources|turn)|rotate\/angle|text\/affine|tools\/select\/crop-frame)\.ts$/
 
 /**
  * The image editor's pixel filters (`src/filters/<name>.ts`, 0.3 to 1.4 KB Brotli each) as ONE
@@ -601,7 +636,29 @@ export const imageOnUse =
  * `blur.ts` and `def.ts`, which layer styles and the filter dialog import without a filter.
  */
 export const imageFilters =
-  /\/packages\/image-editor\/src\/filters\/(?:add-noise|auto-enhance|emboss|film-grain|find-edges|gaussian-blur|high-pass|median|motion-blur|pixelate|reduce-noise|remove-scratches|unsharp-mask|vignette)\.ts$/
+  /\/packages\/image-editor\/src\/filters\/(?:add-noise|auto-enhance|comic|emboss|film-grain|find-edges|gaussian-blur|glitch|halation|halftone|high-pass|light|light-leak|median|motion-blur|pencil-sketch|pixelate|reduce-noise|remove-scratches|unsharp-mask|vignette)\.ts$/
+
+/**
+ * The dialogs of the image editor's adjustments as ONE chunk, `image-adjust`, loaded with the first
+ * one opened: 7.2 KB Brotli instead of 10.9 KB in 10 chunks, as they compress together. Not
+ * `Buttons.svelte`, which the filter and look dialogs import too.
+ */
+export const imageAdjust =
+  /\/packages\/image-editor\/src\/adjust\/(?:AutoEnhance|AutoRow|BlackWhite|ColorBalance|Curves|GradientMap|Histogram|Levels|Markers|Sliders|Threshold)\.svelte(?:\?|$)/
+
+/**
+ * The image editor's dialogs that only the opened editor loads, for the same reason ONE chunk,
+ * `image-dialogs` (4.6 KB instead of 6.4 KB in 5). Apart from `image-adjust`, which the
+ * adjustments' registry can load without the editor: together they made the editor's own code
+ * theirs, so Rollup cut its first open in two (4 KB Brotli). Not the look dialog, which imports
+ * `looks/open.ts`, which loads it.
+ */
+export const imageDialogs =
+  /\/packages\/image-editor\/src\/(?:size\/(?:CanvasSize|ImageSize)|rotate\/RotateAngle|text\/WarpText|layers\/LayerStyle)\.svelte(?:\?|$)/
+
+/** The image editor's readers and writers of animated files, ONE chunk (2.6 KB instead of 3.5 KB in 5). */
+export const imageAnimation =
+  /\/packages\/image-editor\/src\/animation\/(?:apng|decode|encode|stills|webp-anim)\.ts$/
 
 /**
  * The image editor's late strings in one language (`late/locales/<lang>.ts`, loaded when a
@@ -628,7 +685,7 @@ export const cutoutClient = /\/packages\/cutout\/src\/(?:client|channel)\.ts$/
  * nothing in Audio's opening does.
  */
 export const audioEffectParts =
-  /\/apps\/audio\/src\/(?:(?:EffectDialog|DuckingFields)\.svelte|effect-run\.ts)(?:\?|$)/
+  /\/apps\/audio\/src\/(?:(?:EffectDialog|DuckingFields|TrackCurve)\.svelte|effect-run\.ts)(?:\?|$)/
 
 /**
  * Code & Text's and Audio's Keyboard shortcuts lists (editors.md, Keyboard shortcuts button):
@@ -655,11 +712,12 @@ export const codeDiff = /\/(?:apps\/code\/src\/DiffView\.svelte|node_modules\/@c
  * model (`audio-core/src/model.ts`, with `label-moves.ts`), its peaks, its resampler and the
  * range effects, ONE chunk, `peaks`, in Audio's first open. The effects and the resampler are
  * also imported by the parts loaded on use (the effect runner, speech's loudness), which
- * otherwise cut each into a chunk of its own, one request more each in the opening. None
- * imports anything outside the five at run time.
+ * otherwise cut each into a chunk of its own, one request more each in the opening. So do the
+ * speakers' order, the curves, a kept source and the project's fields and tags, which the model
+ * reads: 0.6 KB less in one chunk than in five.
  */
 export const audioModelParts =
-  /\/packages\/audio-core\/src\/(?:model|label-moves|peaks|resample|effects)\.ts$/
+  /\/packages\/audio-core\/src\/(?:model|label-moves|peaks|resample|effects|speakers|track-curves|source-media|project-fields|project-meta|mix|score-bytes)\.ts$/
 
 /**
  * A sound file's tag reader and the one writer of Info into sound files (docs/format/

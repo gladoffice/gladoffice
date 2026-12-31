@@ -195,3 +195,28 @@ it('the Info and pixels outside the canvas go into a .gladimage and come back', 
   expect(back.info).toMatchObject({ title: 'Harbour' })
   expect(back.layers[0]!.outside).toEqual(outside)
 })
+
+it('an Info op keeps what a .gladimage says beside the known Info fields', async () => {
+  const dir = tempDir()
+  const info = { title: 'Pier', mood: 'calm', authors: [{ name: 'Ada', page: 'a.example' }] }
+  const folder = folderOf(dir, { info })
+  const saved = async (op: object) => {
+    writeFileSync(join(dir, 'ops.json'), JSON.stringify([{ op: 'setDocumentInfo', ...op }]))
+    const applied = await cli(['image', 'apply', folder, '--ops', 'ops.json'], dir)
+    expect(applied.code, applied.stdout).toBe(0)
+    return JSON.parse(readFileSync(join(folder, 'image.json'), 'utf8')).info
+  }
+  expect(await saved({ title: 'Harbour' })).toEqual({ ...info, title: 'Harbour' })
+  // one person twice, told apart by the role
+  const twice = [
+    { name: 'Sam', role: 'artist', page: 'a.example' },
+    { name: 'Sam', role: 'editor', page: 'b.example' },
+  ]
+  const manifest = join(folder, 'image.json')
+  const image = JSON.parse(readFileSync(manifest, 'utf8'))
+  writeFileSync(manifest, JSON.stringify({ ...image, info: { ...info, authors: twice } }))
+  expect((await saved({ title: 'Quay' })).authors).toEqual(twice)
+  // the last known field gone, the others still are the file's
+  expect(await saved({ title: '', authors: [] })).toEqual({ mood: 'calm' })
+  expect(await saved({ title: 'Again' })).toEqual({ title: 'Again', mood: 'calm' })
+})

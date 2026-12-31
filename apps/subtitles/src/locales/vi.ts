@@ -83,6 +83,7 @@ export default {
   noWaveform: 'Không có dạng sóng cho tệp này',
   mediaFailed: 'Trình duyệt không thể phát {name}.',
   cannotOpen: 'Không thể đọc {name} dưới dạng phụ đề.',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes:
     '{count, plural, other {# dòng có thời gian không đọc được. Các dòng này vẫn nằm trong tệp.}}',
   encoding: 'Mở lại bằng bảng mã',
@@ -90,7 +91,7 @@ export default {
   cannotHold: '.{format} không thể chứa mọi nội dung',
   saveChanges: 'Lưu sẽ thay đổi nhiều hơn những gì bạn đã sửa',
   losesIntro: 'Tệp đã lưu sẽ không có:',
-  saveAs: 'Lưu thành…',
+  saveAs: 'Lưu dưới dạng…',
   save: 'Lưu',
   loss_styles: 'kiểu',
   loss_positions: 'vị trí',
@@ -102,6 +103,7 @@ export default {
   loss_metadata: 'thông tin chi tiết của tệp',
   loss_markup: 'chữ nghiêng, đậm và gạch chân',
   loss_characters: 'dấu ngoặc nhọn và dấu gạch chéo ngược trong văn bản',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'ngắt dòng bên trong một câu',
   loss_overlaps: 'thời điểm kết thúc của các câu chồng nhau',
   loss_precision: 'mili giây',
@@ -122,4 +124,5 @@ export default {
   scRedo: 'Làm lại',
   searchCommands: 'Tìm lệnh',
   regions: 'Chuyển giữa thanh trên cùng và trình chỉnh sửa',
+  statusBar: 'Thanh trạng thái',
 } satisfies Strings

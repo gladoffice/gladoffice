@@ -429,6 +429,10 @@ closes the side panel and the appearance, so a phone gets its page back`).
   Selecting text offers Highlight and Add note (in the footer row, so the page never
   reflows under a selection; the viewer also reads the selection from outside the page,
   because WebKit runs no listener inside a frame sandboxed without scripts); a bookmark button marks the current page.
+- An EPUB page loses its scripts, and its objects and embeds their address, as it is read
+  (2026-12-30). None of them loads, but foliate-js sets each resource's address anew, Trusted
+  Types refuse a remote one there, and the chapter stayed blank (tests: `an EPUB page loses its scripts and the addresses of objects before any is set anew`,
+  and the web audit waits for the hostile chapter's heading).
 - A book page loads no frame (2026-11-23 audit): before a section becomes a blob page, its
   `<iframe>`, `<frame>`, `<frameset>`, `<object>`, `<embed>` and `<portal>` tags are
   renamed (`gladoffice-blocked-…`, so the page stays well formed) and an (X)HTML page gets
@@ -497,7 +501,12 @@ text, so Marathi keeps its eyelash ra`). A character no embedded face
 words around an emoji as real text`). The chapters keep no legacy `background`
     attribute, so the page picture never fetches the picture it names (area review
     2026-12-17; acceptance `a picture named by a legacy background attribute is never
-fetched for Save As PDF`).
+fetched for Save As PDF`). The PDF opens with the book's nested contents as bookmarks.
+    Without contents, only a reflowable book with several chapters gets chapter bookmarks.
+    A missing fragment in the contents leads to the chapter start. Children of a missing
+    chapter move up a level. Links to chapters, anchors, web pages and email addresses
+    cover each visible line. A link without a destination stays plain text (E2E
+    `Save As PDF keeps the contents as bookmarks and the links between chapters and to the web`).
   - **DOCX**: each chapter a Heading 1 with its headings, paragraphs and pictures, through
     the repository's Word writer `@gladoffice/markdown-docx` (the book's HTML as Markdown,
     then Word; `@gladoffice/html2docx` needs a page laid out by the shell's html2docx frame,
@@ -508,7 +517,8 @@ fetched for Save As PDF`).
   use `@gladoffice/ebook/html-epub` (the HTML as a book, then `epub-write`) loaded on use.
   Code & Text's item is **Export as EPUB…**, beside Export as Word. Docs hands it the
   content its HTML export writes
-  ([docs-export-lifecycle.md](docs-export-lifecycle.md), What an export leaves out). A link to
+  ([docs-export-lifecycle.md](docs-export-lifecycle.md), What an export leaves out), with its
+  Info, cover page and direction (conversions.md, 9). A link to
   a place in another chapter names that chapter; one whose target the book lacks is plain text.
 
 Acceptance (`packages/ebook/tests/`):
@@ -582,7 +592,9 @@ shows`).
 - Unpacking and packing run in slices (quality.md, Long tasks yield), so the window answers
   while a large entry opens or a zip is written: `a large LZMA 7z entry unpacks a step at a
 time, once for two readers`, `a large zip entry unpacks a step at a time`, `Save As ZIP packs
-a step at a time and keeps the dates` (`slices.test.ts`). An archive closed meanwhile opens
+a step at a time and keeps the dates` (`slices.test.ts`). When that takes longer than
+  300 ms, the status line says which entry is being unpacked (`the status names an entry that
+takes long to unpack until it opens`). An archive closed meanwhile opens
   nothing: `an entry still unpacking when its archive closes opens nothing`. Small entries,
   which an archive can hold by the thousand, go in one step without a stream of their own
   (`small entries are unpacked and packed without a stream each`), and a 7z folder that

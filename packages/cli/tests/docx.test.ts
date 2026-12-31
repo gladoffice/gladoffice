@@ -331,6 +331,13 @@ describe('gladoffice docx (docs editor under jsdom)', () => {
         },
         {
           op: 'insertField',
+          target: { blockIndexes: [b.index] },
+          type: 'DOCPROPERTY',
+          args: 'Company',
+          result: 'Acme',
+        },
+        {
+          op: 'insertField',
           target: { blockIndexes: [c.index] },
           type: 'REF',
           args: 'Opening \\h',
@@ -353,6 +360,12 @@ describe('gladoffice docx (docs editor under jsdom)', () => {
     )
     const applied = await run(['docs', 'apply', copy, '--ops', ops, '--json'])
     expect(applied.code, applied.stdout).toBe(0)
+    // the save numbers notes in reading order: an id from before it could name another note
+    const said = (applied.json().detail.results as { output: string }[]).map((r) => r.output)
+    expect(said.filter((s) => /^Inserted (foot|end)note/.test(s))).toEqual([
+      expect.stringMatching(/^Inserted footnote in block \d+; the save gives it its id/),
+      expect.stringMatching(/^Inserted endnote in block \d+; the save gives it its id/),
+    ])
     if (process.env.W5_KEEP)
       writeFileSync(join(process.env.W5_KEEP, 'fields.docx'), readFileSync(copy))
 
@@ -369,7 +382,7 @@ describe('gladoffice docx (docs editor under jsdom)', () => {
         }),
       ]),
     )
-    // the SEQ paragraph re-opens protected: the field is read from its XML
+    // the DOCPROPERTY paragraph re-opens protected: its fields are read from its XML
     expect(fields).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -480,7 +493,7 @@ describe('gladoffice docx (docs editor under jsdom)', () => {
     expect(noMatch.code).toBe(1)
     expect(noMatch.json().message).toContain('does not contain')
 
-    // the endnote mark sits in the (now protected) SEQ paragraph: refused, nothing changes
+    // the endnote mark sits in the (now protected) DOCPROPERTY paragraph: refused, nothing changes
     const locked = join(dir, 'locked.json')
     writeFileSync(
       locked,

@@ -140,13 +140,14 @@ describe('the Present split button (design-slide-tools.md, Present button and it
     expect(rule('.split-arrow')).toMatch(/border: 1px solid/)
   })
 
-  it('the present menu lists Normal, Presenter view, then custom shows', async () => {
+  it('the present menu lists Normal, Presenter view and Record, then custom shows', async () => {
     open('deck', 3, ['Short', 'Long'])
     await showMenu()
     expect(command('Slide show options').getAttribute('aria-expanded')).toBe('true')
     expect(rows()).toEqual([
       'Normal',
       'Presenter view',
+      'Record…',
       '—',
       'Short',
       'Long',
@@ -166,6 +167,7 @@ describe('the Present split button (design-slide-tools.md, Present button and it
     expect(rows()).toEqual([
       'Normal',
       'Presenter view',
+      'Record…',
       '—',
       'Custom slide show…',
       '—',
@@ -227,6 +229,7 @@ describe('the Present split button (design-slide-tools.md, Present button and it
     expect(items.map((i) => i.textContent!.trim())).toEqual([
       'Normal',
       'Presenter view',
+      'Record…',
       'Custom slide show…',
       'Loop until Esc',
     ])
@@ -242,11 +245,11 @@ describe('the Present split button (design-slide-tools.md, Present button and it
     expect(document.activeElement).toBe(items[1])
     expect(pressed.defaultPrevented).toBe(true)
     down('End')
-    expect(document.activeElement).toBe(items[3])
+    expect(document.activeElement).toBe(items[4])
     down('ArrowDown')
     expect(document.activeElement).toBe(items[0])
     down('ArrowUp')
-    expect(document.activeElement).toBe(items[3])
+    expect(document.activeElement).toBe(items[4])
     down('Home')
     expect(document.activeElement).toBe(items[0])
     // the keys stayed in the menu
@@ -254,7 +257,7 @@ describe('the Present split button (design-slide-tools.md, Present button and it
     // from the menu box itself, Up goes to the last row
     menu.focus()
     down('ArrowUp')
-    expect(document.activeElement).toBe(items[3])
+    expect(document.activeElement).toBe(items[4])
     // Escape closes it and gives the focus back to the arrow
     down('Escape')
     expect(document.querySelector('[data-start-show]')).toBeNull()

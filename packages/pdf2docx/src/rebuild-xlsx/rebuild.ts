@@ -207,6 +207,8 @@ interface SheetBuilder {
   rowHeightsPt: Map<number, number>
   /** per-column width claims in pt (max across the page's tables) */
   colWidthsPt: number[]
+  /** the same of wrapped text, for the columns no table sizes */
+  textWidthsPt: number[]
   row: number
   /** page x-position → sheet column mapping (P27) */
   slots: number[]
@@ -404,6 +406,12 @@ function emitTextRow(sheet: SheetBuilder, styles: StylePool, block: TextBlock): 
   if (text.includes('\n')) style.align = { wrapText: true }
   if (parsed.kind === 'number' && parsed.numFmt !== 'General') style.numFmt = parsed.numFmt
   const col = slotOf(sheet.slots, block.box.x0)
+  if (style.align?.wrapText)
+    sheet.textWidthsPt[col] = Math.max(
+      sheet.textWidthsPt[col] ?? 0,
+      // room for the cell's padding and a substitute font, so its lines stay the page's
+      (block.box.x1 - block.box.x0) * 1.1,
+    )
   const spec: SheetCell = { row: sheet.row, col, styleId: styles.cellXf(style) }
   spec.links = linksOf([block])
   spec.value =
@@ -435,6 +443,7 @@ function emitGroup(groupPages: readonly IrPage[], styles: StylePool): SheetSpec 
     merges: [],
     rowHeightsPt: new Map(),
     colWidthsPt: [],
+    textWidthsPt: [],
     row: 0,
     slots: planColumnSlots(groupPages, runBounds),
   }
@@ -485,8 +494,9 @@ function emitGroup(groupPages: readonly IrPage[], styles: StylePool): SheetSpec 
   const spec: SheetSpec = { name, cells: sheet.cells }
   if (sheet.merges.length > 0) spec.merges = sheet.merges
   if (sheet.rowHeightsPt.size > 0) spec.rowHeightsPt = sheet.rowHeightsPt
+  sheet.textWidthsPt.forEach((width, col) => (sheet.colWidthsPt[col] ||= width))
   if (sheet.colWidthsPt.length > 0) {
-    spec.colWidths = sheet.colWidthsPt.map((w) => (w > 0 ? ptToColumnChars(w) : undefined))
+    spec.colWidths = Array.from(sheet.colWidthsPt, (w) => (w > 0 ? ptToColumnChars(w) : undefined))
   }
   return spec
 }

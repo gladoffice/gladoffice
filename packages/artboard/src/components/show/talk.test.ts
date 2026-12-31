@@ -1,0 +1,242 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// Record the presentation (docs/spec/editors/design-slide-tools.md, Record a talk): the dialog,
+// the show it starts and what it keeps.
+import { flushSync } from 'svelte'
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
+import { editor } from '../../store/editorStore.svelte'
+import type { ElementAnimation } from '../../types'
+import { createPage, createShape } from '../../utils/factory'
+import { closeEditor, openEditor, stubBrowser } from '../test-editor'
+import { overlays } from '../overlays.svelte'
+import { ui } from '../uiState.svelte'
+import { PresenterSession } from './presenter-session.svelte'
+
+vi.setConfig({ testTimeout: 60_000 })
+
+const mic = vi.hoisted(() => ({
+  refused: null as Error | null,
+  released: vi.fn(),
+  /** the recorder stops by itself: its microphone is gone */
+  lose: () => {},
+}))
+vi.mock('../video/audio/record', () => ({
+  canRecordVoice: () => true,
+  openMicrophone: async () => {
+    if (mic.refused) throw mic.refused
+    return { getTracks: () => [] }
+  },
+  deniedMicrophone: (e: Error) => e.name === 'NotAllowedError',
+  releaseMicrophone: mic.released,
+  recordVoice: () => {
+    let resolve: (take: Blob) => void = () => {}
+    const done = new Promise<Blob>((r) => (resolve = r))
+    const end = () =>
+      resolve(new Blob([new Uint8Array([1, 2, 3])], { type: 'audio/webm;codecs=opus' }))
+    mic.lose = end
+    return { level: () => 0.5, stop: end, done }
+  },
+}))
+vi.mock('../../sound/player', () => ({
+  createSoundPlayer: () => ({ play() {}, prepare() {}, close() {} }),
+  warmSounds: () => {},
+}))
+
+let now = 0
+beforeAll(stubBrowser)
+beforeEach(async () => {
+  mic.refused = null
+  now = 0
+  await openEditor([], { kind: 'deck', width: 1920 })
+  const fade: ElementAnimation = {
+    effect: 'fade',
+    trigger: 'click',
+    duration: 0,
+    delay: 0,
+    order: 0,
+  }
+  editor.mapDocument((d) => {
+    d.pages = ['a', 'b', 'c'].map((id) => ({ ...createPage(), id }))
+    d.pages[0]!.elements = [createShape({ id: 'box', animation: fade })]
+    d.pages[1]!.elements = [
+      createShape({ id: 'key' }),
+      createShape({ id: 'door', animation: { ...fade, clickOn: 'key' } }),
+    ]
+  })
+  vi.spyOn(performance, 'now').mockImplementation(() => now)
+})
+afterEach(() => {
+  closeEditor()
+  vi.restoreAllMocks()
+})
+
+/** the dialog and the show load when they are first shown */
+const LOADED = { timeout: 20_000 }
+const find = <T extends HTMLElement>(selector: string) =>
+  vi.waitFor(() => {
+    flushSync()
+    const node = document.querySelector<T>(selector)
+    if (!node) throw new Error(`no ${selector}`)
+    return node
+  }, LOADED)
+const key = (k: string, at: number, init: KeyboardEventInit = {}) => {
+  now = at
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: k, ...init }))
+  flushSync()
+}
+async function start() {
+  ui.dialog = 'record-talk'
+  ;(await find('[data-talk-record]')).click()
+  await find('.present-mode [data-talk-mark]')
+}
+const recorded = () =>
+  vi.waitFor(() => {
+    flushSync()
+    expect(editor.doc.recording).toBeDefined()
+    return editor.doc.recording!
+  })
+
+it("the show's slides, clicks and black screens are recorded with their times", async () => {
+  await start()
+  key(' ', 1000)
+  key('b', 2000)
+  key('b', 2500)
+  key(' ', 3000)
+  now = 3500
+  document.querySelector<HTMLElement>('.present-mode [data-el-id="key"]')!.click()
+  key('ArrowLeft', 4000)
+  key('End', 5000)
+  // past the last slide: the black end of the show
+  key(' ', 6000)
+  key(' ', 7000)
+  expect(ui.presenting).toBe(false)
+  expect(await recorded()).toEqual({
+    duration: 7000,
+    // the codec's name is left out, so a file keeps the voice as a medium of its own
+    voice: 'data:audio/webm;base64,AQID',
+    slides: [
+      { page: 'a', at: 0, clicks: [1000] },
+      { page: 'b', at: 3000, on: [{ at: 3500, id: 'key' }] },
+      { page: 'a', at: 4000, back: true },
+      { page: 'c', at: 5000, back: true },
+    ],
+    screens: [
+      { at: 2000, end: 2500, color: 'black' },
+      { at: 6000, end: 7000, color: 'black' },
+    ],
+  })
+  // the dialog comes back with what can be done with it; one undo takes the recording away
+  await find('[data-talk-export]')
+  editor.undo()
+  expect(editor.doc.recording).toBeUndefined()
+})
+
+it('the pen and the laser are recorded on their slides', async () => {
+  await start()
+  const layer = () => document.querySelector<SVGSVGElement>('.present-mode [data-show-ink]')!
+  const point = (type: string, at: number, x: number, y: number) => {
+    now = at
+    const svg = layer()
+    svg.getBoundingClientRect = () => new DOMRect(0, 0, 960, 540)
+    svg.setPointerCapture = () => {}
+    svg.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: x, clientY: y }))
+    flushSync()
+  }
+  key('p', 500, { ctrlKey: true })
+  point('pointerdown', 1000, 10, 20)
+  point('pointermove', 1200, 30, 20)
+  point('pointerup', 1400, 30, 20)
+  key('e', 1800)
+  key('i', 1810, { ctrlKey: true })
+  point('pointerdown', 1820, 10, 20)
+  point('pointerup', 1900, 10, 20)
+  key('l', 2000, { ctrlKey: true })
+  point('pointermove', 2100, 100, 100)
+  point('pointermove', 2110, 101, 100)
+  point('pointermove', 2120, 102, 100)
+  // it rests, moves again, and stays behind with its slide
+  point('pointermove', 2500, 110, 100)
+  key('End', 3000)
+  key('Escape', 4000)
+  key('Escape', 4000)
+  const { ink, laser } = await recorded()
+  expect(ink).toEqual([
+    { page: 'a', at: 1000, end: 1400, gone: 1800, d: 'M20 40 L20 40 L60 40' },
+    { page: 'a', at: 1820, end: 1900, d: 'M20 40 L20 40', highlighter: true },
+  ])
+  // the recording keeps the ink: the slides are not asked about
+  expect(overlays.dialog?.title).not.toBe('Keep your ink annotations?')
+  expect(laser).toEqual([
+    [
+      [2100, 200, 200],
+      [2120, 204, 200],
+      [2450, 204, 200],
+      [2500, 220, 200],
+      [2950, 220, 200],
+      [3000, 220, 200],
+    ],
+  ])
+})
+
+it('a microphone that goes away keeps what was recorded', async () => {
+  await start()
+  now = 1500
+  mic.lose()
+  const mark = await find('.present-mode [data-talk-mark] [role="status"]')
+  expect(mark.textContent).toContain('What was recorded is kept')
+  // the show goes on, the recording does not
+  expect(ui.presenting).toBe(true)
+  key(' ', 3000)
+  key('Escape', 4000)
+  expect(await recorded()).toMatchObject({ duration: 1500, slides: [{ page: 'a', at: 0 }] })
+})
+
+it('presenter view records the same', () => {
+  const heard: unknown[] = []
+  const say =
+    (what: string) =>
+    (...args: unknown[]) =>
+      heard.push([what, ...args])
+  ui.talk = { slide: say('slide'), click: say('click'), fired: say('fired') } as never
+  const session = new PresenterSession(() => {})
+  session.arrive()
+  session.forward()
+  session.forward()
+  const at = Object.assign(document.createElement('div'), { textContent: 'key' })
+  at.setAttribute('data-el-id', 'key')
+  session.follow({ target: at } as never)
+  session.moves.previous()
+  session.close()
+  ui.talk = null
+  expect(heard).toEqual([
+    ['slide', 'a', { back: false, zoom: false }],
+    ['click'],
+    ['slide', 'b', { back: false, zoom: false }],
+    ['fired', 'key'],
+    ['slide', 'a', { back: true, zoom: false }],
+  ])
+})
+
+it('without the microphone nothing starts and the dialog says why', async () => {
+  mic.refused = Object.assign(new Error('no'), { name: 'NotAllowedError' })
+  ui.dialog = 'record-talk'
+  ;(await find('[data-talk-record]')).click()
+  const alert = await find('[data-record-talk] [role="alert"]')
+  expect(alert.textContent).toContain('Microphone access was denied')
+  expect([ui.presenting, ui.talk]).toEqual([false, null])
+})
+
+it('ink drawn after the microphone went away is asked about when the show ends', async () => {
+  await start()
+  mic.lose()
+  await vi.waitFor(() => expect(ui.talk!.lost).toBe(true))
+  key('p', 500, { ctrlKey: true })
+  const svg = document.querySelector<SVGSVGElement>('.present-mode [data-show-ink]')!
+  svg.getBoundingClientRect = () => new DOMRect(0, 0, 960, 540)
+  svg.setPointerCapture = () => {}
+  for (const type of ['pointerdown', 'pointerup'])
+    svg.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: 10, clientY: 20 }))
+  key('Escape', 1000)
+  key('Escape', 1000)
+  expect(overlays.dialog?.title).toBe('Keep your ink annotations?')
+})

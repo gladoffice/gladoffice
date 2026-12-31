@@ -45,7 +45,7 @@ import {
   darkPageColor,
 } from '@gladoffice/docs-core/editor/dark-page'
 import { fillInk } from '@gladoffice/docs-core/editor/shading-ink'
-import { chainReachesDefault, styleRunDecls } from './doc-style-run-css'
+import { chainReachesDefault, spacedAs, styleRunDecls } from './doc-style-run-css'
 import { textOutlineDecl } from '@gladoffice/docs-core/editor/text-outline'
 import { textAlignDecl } from '@gladoffice/docs-core/editor/text-effects'
 import {
@@ -691,17 +691,17 @@ export function docStyleCss(parsed: ParsedDocFull): string {
       `margin-bottom:${cssGridSpacingPt(afterPt)}`,
       `line-height:${lh ?? cssGridLineBase()}`,
     ]
+    const spaceDecls = blockDecls.slice(0, 2).join(';')
     rules.push(`${blockSel} { ${blockDecls.join(';')} }`)
     // a picture, chart or display equation paragraph spaces like any paragraph; the static
     // 8pt chip margin put every in-flow picture 8pt too low in documents whose default
     // after-spacing is 0 (their strut and line-height stay untouched)
     rules.push(
-      `.doc-page :is(.doc-protected[data-doc-protected="image"], .doc-protected-chart, .doc-protected-formula):not(.doc-img-float) { ${blockDecls.slice(0, 2).join(';')} }`,
-    )
-    // so do the paragraph an inline text box sits in (the next paragraph overlapped it)
-    // and the text of a paragraph beside its side-wrapped box (its own line)
-    rules.push(
-      `.doc-page .doc-protected-textboxes:not(.doc-protected-floating):not(.doc-protected-wrapside), .doc-page .doc-protected-wrapside > .doc-textbox-stray { ${blockDecls.slice(0, 2).join(';')} }`,
+      `.doc-page :is(.doc-protected[data-doc-protected="image"], .doc-protected-chart):not(.doc-img-float) { ${spaceDecls} }`,
+      // no stronger than a [data-style] rule: an equation has its paragraph style's spacing
+      `.doc-page .doc-protected-formula { ${spaceDecls} }`,
+      // the paragraph an inline text box sits in, and the text beside a side-wrapped box
+      `.doc-page .doc-protected-textboxes:not(.doc-protected-floating):not(.doc-protected-wrapside), .doc-page .doc-protected-wrapside > .doc-textbox-stray { ${spaceDecls} }`,
     )
     // default-level auto collapses to 0 between two list items like the direct/
     // per-style variants; scoped to unstyled items (styled ones resolve their
@@ -1077,7 +1077,7 @@ export function docStyleCss(parsed: ParsedDocFull): string {
     // w:contextualSpacing: consecutive same-style paragraphs swallow the spacing
     // between them (ListParagraph/ListBullet carry this — Word lists are tight)
     if (d.contextualSpacing) {
-      const s = `[data-style="${CSS.escape(info.styleId)}"]`
+      const s = spacedAs(info.styleId, parsed)
       // !important so blockAttrs' inline margins (direct w:spacing) can't win:
       // Word swallows adjacent same-style spacing regardless of its source.
       // A direct w:contextualSpacing w:val="0" (.ctx-sp-off) re-enables the

@@ -522,7 +522,8 @@ Searching). Fonts and icons are not in it yet.
   even where the lexicon lists them as a term (French "de"). A word written without spaces is
   split into the lexicon's words, longest first: CJK by its letters, a word of one letter
   included (the Japanese for "black cat" is black + cat; one or two kana right after a word are
-  its ending), Thai by the platform's dictionary words ("sound of rain": sound + rain). A word
+  its ending, and one other character there the end of a compound: the Chinese for "technology
+  product launch event" is technology + product launch), Thai by the platform's dictionary words ("sound of rain": sound + rain). A word
   the lexicon lacks is tried in its plain form: without the Arabic article ("the rain": rain),
   or a Russian or Ukrainian word with another case ending (дождя: дождь), loading those forms'
   shards.

@@ -5,8 +5,8 @@
 // rasterised once through the PNG export's path (the page as the exports render it,
 // captured by modern-screenshot with the page-picture fonts), over the part of its own box
 // the frames show, at the largest scale they show it (capture.ts), cropped to what it
-// draws; a boil once per frame. A zoom deeper than the
-// pixel caps allow is captured as the player shows it for those frames. A layer whose effect canvas 2D cannot
+// draws; a boil once per frame. A zoom deeper than the pixel caps allow is captured again for
+// those frames, the part they show. A layer whose effect canvas 2D cannot
 // draw from one picture (text segments, overlays, a computed style, a stroke drawn along
 // its length, an outline morph, a text mark) is captured as the player shows it, frame by
 // frame, while that effect plays: the page stays mounted for it until the export lets go.
@@ -26,7 +26,7 @@ import { pictureFonts, mountRenderedPage } from '../rasterize'
 import { decodeDataUrl } from '../html/assets'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { LayerPictures, Picture } from './draw'
-import { IDENTITY, mul, pageOps, translate, type Mat, type PageMeta } from './scene'
+import { IDENTITY, mul, pageOps, sampledAt, translate, type Mat, type PageMeta } from './scene'
 import { sampleTimeline } from '../../animation/sample'
 import { extentOf, planCapture, type Rect } from './capture'
 import { allSteps, boxOf, splitLayers } from './split'
@@ -35,7 +35,7 @@ import { glyphLayout, scaledGlyphs, type GlyphLayout } from './glyphs'
 import { model3dClip, modelBytes, type Model3dClip } from './model3d'
 import { livingClip, livingReader, type LivingClip } from './living'
 import { lightFieldClip, needsSamples, type LightFieldClip } from '../../lightfield/clip'
-import { cropGeometry } from '../../utils/crop'
+import { cropGeometry, flippedCropGeometry } from '../../utils/crop'
 import { artworkFontCss, artworkFrameWithFonts } from '../../media/artwork'
 import { svgArtwork, type PictureFrames, type SvgArtworkModule } from '../../host/capabilities'
 import { animatedPictures, pictureClock } from './animated-picture'
@@ -272,7 +272,7 @@ async function paintArtwork(
   ].filter(Boolean)
   if (filters.length) ctx.filter = filters.join(' ')
   // the picture in its box, flipped about its own centre (ImageBody)
-  const { imgW, imgH, left, top } = cropGeometry(el)
+  const { imgW, imgH, left, top } = flippedCropGeometry(el)
   ctx.translate(left + imgW / 2, top + imgH / 2)
   ctx.scale(el.flipH ? -1 : 1, el.flipV ? -1 : 1)
   ctx.drawImage(image, -imgW / 2, -imgH / 2, imgW, imgH)
@@ -602,7 +602,7 @@ export async function openPage(
     const copies = meta.layers.map((lm) => 1 + (lm.boil?.length ?? 0) + (lm.tints?.length ?? 0))
     const plan = planCapture(meta, frameOps, boxes.map(extentOf), opts.scale, copies)
     plan.deep.forEach((windows, i) => {
-      if (windows.length) meta.layers[i]!.sampled = [...(meta.layers[i]!.sampled ?? []), ...windows]
+      if (windows.length) meta.layers[i]!.deep = windows
     })
 
     const options: Options & { autoDestruct: boolean } = {
@@ -656,36 +656,45 @@ export async function openPage(
       return capture(false, plan.layers[layer]!.rect, opts.scale * 2, fineContext)
     }
 
+    /**
+     * the shown layer `i` at rest, or through its boil's filter frame `boil`, or in the colour
+     * `tint`, painted by the player (tint.ts)
+     */
+    const captureAs = async (
+      i: number,
+      rect: Rect,
+      scale: number,
+      boil?: number,
+      tint?: string,
+    ) => {
+      const last = meta.layers[i]!.chain.at(-1)
+      const node = last ? elNodes.get(last) : undefined
+      const undo =
+        last && tint !== undefined
+          ? tintElement(artboardPlayer, root, timeline, last, tint)
+          : undefined
+      const was = node?.style.filter ?? ''
+      if (last && node && boil !== undefined) node.style.filter = `url(#${boilId(last, boil)})`
+      const p = await capture(i === 0, rect, scale)
+      if (node && boil !== undefined) node.style.filter = was
+      undo?.()
+      return p
+    }
     const layers: LayerPictures[] = []
     for (let i = 0; i < units.length; i++) {
       show(i)
       const { rect, scale } = plan.layers[i]!
-      const pictures: LayerPictures = {
-        picture: await capture(i === 0, rect, scale),
-      }
+      const pictures: LayerPictures = { picture: await captureAs(i, rect, scale) }
       const lm = meta.layers[i]!
-      const last = lm.chain.at(-1)
-      const node = last ? elNodes.get(last) : undefined
-      // a hand-drawn boil: its layer again through each of its filter's frames
-      if (lm.boil?.length && node && last) {
-        const was = node.style.filter
-        pictures.boil = new Map()
-        for (const k of lm.boil) {
-          node.style.filter = `url(#${boilId(last, k)})`
-          const p = await capture(false, rect, scale)
-          if (p) pictures.boil.set(k, p)
-        }
-        node.style.filter = was
+      if (lm.boil?.length) pictures.boil = new Map()
+      for (const k of lm.boil ?? []) {
+        const p = await captureAs(i, rect, scale, k)
+        if (p) pictures.boil!.set(k, p)
       }
-      // its element in each colour it shows, painted by the player (tint.ts)
-      if (lm.tints?.length && last) {
-        pictures.tints = new Map()
-        for (const k of lm.tints) {
-          const undo = tintElement(artboardPlayer, root, timeline, last, k)
-          const p = await capture(false, rect, scale)
-          undo()
-          if (p) pictures.tints.set(k, p)
-        }
+      if (lm.tints?.length) pictures.tints = new Map()
+      for (const k of lm.tints ?? []) {
+        const p = await captureAs(i, rect, scale, undefined, k)
+        if (p) pictures.tints!.set(k, p)
       }
       layers.push(pictures)
     }
@@ -809,6 +818,16 @@ export async function openPage(
       async sample(layer, local) {
         const laid = await glyphs(layer, local)
         if (laid !== undefined) return laid
+        const { sampled, deep } = meta.layers[layer]!
+        const at = sampledAt(sampled, local) === undefined && deep?.find((w) => w.from === local)
+        if (at) {
+          // the page as it is at rest: the frame's op moves the picture, not the player, whose
+          // clock rounds a change that falls on the frame to its other side
+          player?.cancel()
+          player = null
+          show(layer)
+          return captureAs(layer, at.rect, at.scale, at.boil, at.tint)
+        }
         seek(local)
         show(layer)
         bare(true)

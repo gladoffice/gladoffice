@@ -28,6 +28,7 @@ export default {
   aiFillHintInApp: 'הסרת אובייקט או פגם בתמונה באמצעות מודל AI.',
   searchCommands: 'חיפוש פקודות',
   regions: 'מעבר בין הסרגל העליון לעורך',
+  statusBar: 'שורת מצב',
   fontOnDevice: 'במכשיר הזה',
   fontGladOffice: 'גופני GladOffice',
   fontInDocument: 'במסמך הזה',
@@ -56,6 +57,9 @@ export default {
   alignTop: 'יישור הקצוות העליונים',
   alignVCenter: 'יישור המרכזים האנכיים',
   alignBottom: 'יישור הקצוות התחתונים',
+  distributeH: 'Distribute horizontally',
+  distributeV: 'Distribute vertically',
+  autoSelectGroup: 'Auto-select group',
   applyingFilter: 'מחיל את המסנן… {percent}',
   upscaleEnhance: 'הגדלה ושיפור חכמים',
   upscale: 'הגדלה חכמה',
@@ -283,6 +287,5 @@ export default {
   lossTextSettings:
     'הטקסט הזה איבד את הגדרות Photoshop שאינן קיימות בעורך הזה, כמו ריווח אותיות, מרווח בין שורות ויישור. ביטול הפעולה מחזיר אותן.',
   lossHdr: 'השמירה משמיטה את מפת ההגבר של HDR, ולכן התמונה נראית פחות בהירה במסך HDR.',
-  restoredFlat: 'שוחזר מעותק שחזור. שכבות ההתאמה הבאות הן כעת פיקסלים: {layers}',
   lossColors: 'צבעים שמחוץ ל-sRGB הומרו ל-sRGB; השמירה כותבת את הצבעים המומרים.',
 } satisfies Record<keyof typeof en, string>

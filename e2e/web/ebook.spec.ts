@@ -4,6 +4,7 @@
 // The books are written in the test with the package's own writer; nothing is downloaded.
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName } from 'pdf-lib'
 import { xhtmlDocument } from '../../packages/ebook/src/book'
 import { writeEpub } from '../../packages/ebook/src/epub-write'
 import { sampleBook } from '../../packages/ebook/tests/fixtures'
@@ -134,6 +135,60 @@ test('Save As AZW3 writes a file that opens again as the same book', async ({ pa
   await expect(root.locator('.eb-panel')).toContainText('Chapter One')
   await expect(root.locator('.eb-panel')).toContainText('Part B')
   await expect(root.locator('.eb-panel')).toContainText('Chapter Two')
+})
+
+test('Save As PDF keeps the contents as bookmarks and the links between chapters and to the web', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/')
+  const book = sampleBook()
+  // A single block spans three page bodies, so each clone contains all three links.
+  const lines = 'Another line.<br/>'.repeat(36)
+  book.chapters[0]!.xhtml = xhtmlDocument(
+    'Chapter One',
+    `<div><a href="#part-b">Part B</a><br/>${lines}` +
+      `<h2 id="part-b">Part B</h2><a href="chapter-2.xhtml#end">The end</a><br/>${lines}` +
+      '<a href="https://example.org/book">Website</a></div>',
+  )
+  book.chapters[1]!.xhtml = xhtmlDocument(
+    'Chapter Two',
+    `<div>Chapter Two<br/>${lines}<p id="end">The end.</p></div>`,
+  )
+  await dropFile(page, 'links.epub', Buffer.from(writeEpub(book)), 'application/epub+zip')
+  await viewer(page)
+  const { bytes } = await saveDownload(page, testInfo, 'links.pdf', 'pdf')
+  const pdf = await PDFDocument.load(bytes)
+  const pages = pdf.getPages()
+  expect(pages).toHaveLength(5)
+  const destination = (item: PDFDict) => {
+    const ref = item.lookup(PDFName.of('Dest'), PDFArray).get(0)
+    return pages.findIndex((p) => p.ref === ref) + 1
+  }
+  expect(pdf.catalog.get(PDFName.of('PageMode'))?.toString()).toBe('/UseOutlines')
+  const outline = pdf.catalog.lookup(PDFName.of('Outlines'), PDFDict)
+  const first = outline.lookup(PDFName.of('First'), PDFDict)
+  const part = first.lookup(PDFName.of('First'), PDFDict)
+  const second = first.lookup(PDFName.of('Next'), PDFDict)
+  expect(
+    [first, part, second].map((item) => [
+      item.lookup(PDFName.of('Title'), PDFHexString).decodeText(),
+      destination(item),
+    ]),
+  ).toEqual([
+    ['Chapter One', 1],
+    ['Part B', 2],
+    ['Chapter Two', 4],
+  ])
+  const links = pages.map((p) =>
+    (p.node.Annots()?.asArray() ?? []).map((ref) => {
+      const link = pdf.context.lookup(ref, PDFDict)
+      const action = link.lookupMaybe(PDFName.of('A'), PDFDict)
+      return action
+        ? action.lookup(PDFName.of('URI'), PDFHexString).decodeText()
+        : destination(link)
+    }),
+  )
+  expect(links).toEqual([[2], [5], ['https://example.org/book'], [], []])
 })
 
 // docs/spec/viewers.md, E-book › Save As › PDF: Carlito draws no CJK and no emoji; the

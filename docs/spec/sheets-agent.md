@@ -241,7 +241,9 @@ answer "not available headless … use the GladOffice app".
   batch no longer counts (`A batch can move the cells of a table it deleted`).
 - **Paste Special** is `copyRange` with `paste` (`all` by default, `values`, `formulas`,
   `formats`) and `transpose`. In CLI and MCP, Paste All replaces the destination link with the
-  source link or clears it when absent (`copyRange Paste All replaces and clears links`). Values paste computed results, formulas paste formulas and
+  source link or clears it when absent (`copyRange Paste All replaces and clears links`). An error
+  typed as a value stays one where it lands, and a text that reads like it a text (`an error typed
+as a value stays an error where it is copied, moved or filled to, a text stays a text`). Values paste computed results, formulas paste formulas and
   constants, both keep the target's formats; formats reset the target's formats and lay the
   source's, keeping its contents: a formula stays, in the grid and in the saved file, and
   the selection and merges are left alone. Paste All also replaces the whole cell format,
@@ -297,6 +299,7 @@ answer "not available headless … use the GladOffice app".
   or where the batch has moved rows, columns or sheets; it never reads an empty value. A filter
   takes an error as a value like any other. `sortRange` keys, pivots, charts and
   `convertToValues` leave out the same formulas (`computedValues`). Acceptance (`packages/cli/tests/xlsx-op-values.test.ts`):
+  `an error and a text with its letters, copied in the batch, are what a formula reads`,
   `removeDuplicates compares and moves the results of formulas`, `a formula's value counts the
 batch's earlier edits`, `a filtered copy, a subtotal and a filter read the results of
 formulas`, `an op that cannot have a value of a formula is refused and writes nothing`, `an op that
@@ -410,11 +413,20 @@ starts with` (app).
   In the CLI and MCP each cell goes whole, as in the grid's own Sort (the save's `sort-rows`): its
   format, its note and its link go with it, those of the file and those the batch gave before the
   sort. Validations, conditional formats and sparklines stay where they are, and so does a link over
-  several cells. The assistant's `sort_range` in the editor still moves values only. Acceptance
+  several cells. The link of a cell copied earlier in the batch goes along too. A `moveRange` or a
+  `copyRange` of everything whose cells have a validation or conditional format given earlier in
+  the batch, and whose target the rule does not cover, is refused with the way out (a later batch),
+  as the save would leave the rule behind. A rule given earlier reads the cells where a `moveRange`
+  puts them;
+  a validation cut at its first cell keeps each cell's own check. The assistant's `sort_range` in
+  the editor still moves values only. Acceptance
   (`packages/cli/tests/xlsx-moved-cells.test.ts`):
   `sortRange takes the formats of the cells along, also those the batch gave before it`,
   `sortRange takes notes and links along, and leaves rules where they are`,
   `sortRange and … go in one batch`,
+  `the link of a copied cell goes along when the copy is sorted`,
+  `cells with a validation or format of the same batch are not moved without it`,
+  `a validation of the batch cut at its first cell still checks each cell by its own`,
   `sortRange orders a sheet the same batch made and filled`.
 - **addImage** in the dock inserts a picture the user attached to the Send:
   `path: "attachment:<index>"` (0-based, as for `merge_attached_workbooks`). The bytes come
@@ -520,7 +532,9 @@ file could not hold, in words`).
 - **References to another sheet.** `addPivot.sourceRange` and a `listRef` data validation's
   `range` take `Sheet!A1:E10` and `'Sheet name'!A1:E10`. The pivot reads its source from that
   sheet (a sheet named both ways must agree with the op's `sheet`); the list keeps the sheet in
-  its formula, quoted where Excel needs it (`'My Sheet'!A1:A5`). The sheet must exist (with
+  its formula, quoted where Excel needs it (`'My Sheet'!A1:A5`), and is written with `$`, for
+  without it Excel shifts the list a row in each next cell (`a dropdown from cells reads the same
+cells in every cell it is on`). The sheet must exist (with
   `did_you_mean` when it does not). A malformed reference is refused in words (`expected a cell
 or range such as A1:E10 or Sheet!A1:E10`), never with the pattern the check uses. One
   function does this for the CLI and the in-app agent (`resolveSheetRanges`,
@@ -1018,8 +1032,8 @@ the older forms stay valid.
   `distributed` alignment (with `justifyLastLine`) and a `distributed` vertical alignment.
 - **clearConditionalFormats** takes an optional `range`: it removes only the rules that touch
   the range, each with all its ranges (the editor deletes them from the grid; the CLI drops
-  their `<conditionalFormatting>` sections and refuses a section with an x14 extension, as a
-  full rewrite does). It is a delete, not an edit: the guides offer no recipe for editing one
+  their `<conditionalFormatting>` sections with their parts in the extension list, and the rules
+  that are only there, such as Excel's 3Stars, with a range or without). It is a delete, not an edit: the guides offer no recipe for editing one
   rule (Codex review r2: the reader does not return every rule's fields, so rules cleared
   alongside could not be restored). Like the other rule payloads, a ranged clear must follow
   any row or column shift of its sheet in the batch, and it cannot share a batch with

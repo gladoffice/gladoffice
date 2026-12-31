@@ -219,7 +219,7 @@ it.each([
     'header',
     2,
     '<oddFooter>&amp;L&amp;A&amp;CPage &amp;P of &amp;N&amp;R&amp;F</oddFooter>',
-    '&amp;L&amp;G&amp;CPrice list&amp;RMine',
+    '&amp;L&amp;G&amp;C&amp;&quot;Calibri,Bold&quot;&amp;14Price list&amp;RMine',
   ],
 ])(
   'an edited %s keeps the other half, and the words and picture of its own sections',

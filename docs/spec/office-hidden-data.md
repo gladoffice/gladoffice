@@ -66,8 +66,8 @@ picture is not touched; the colour profile and the Exif orientation of a JPEG, P
 viewers ignore that orientation: Images to PDF and the SVG editor's PDF turn the picture on the
 page (a PNG too), a turned PNG an op of `gladoffice pdf apply` names goes in with its pixels
 turned, and a turned JPEG put on a page (inserted, replaced, a stamp or a watermark) is coded
-again upright, at quality 95. The person's own document and photo keep everything: only
-the exported copy is cut. PNG and PDF exports of a design are drawn anew and never had it.
+again upright, at quality 95. A design, website, deck or video in our own format keeps the photo
+as it was added: only the exported copy is cut. PNG and PDF exports of a design are drawn anew and never had it.
 A PowerPoint export of a design or of a deck in our own format (`toPptx`: the app, the CLI and
 MCP) cuts it too, and draws a JPEG its Exif orientation turns upright, as not every reader
 applies it: that photo is coded again, at quality 92. A deck opened from PowerPoint is written
@@ -79,6 +79,13 @@ The app loads what cuts the pictures (`picture-metadata.ts`) with the first save
 idle, never with the first open. When it cannot be loaded, the save or export fails with its usual
 message and writes nothing: no picture goes out uncut, and the document keeps its photo and its
 unsaved mark.
+
+A picture a person adds to a Word document or a workbook is cut as it goes in (decision
+2026-12-30): Insert, paste, drop, Change Picture and a picture bullet in Docs, Insert, paste and drop
+in Sheets, the assistant's picture ops in both, those of `docs apply` and `sheet apply` and the MCP
+tools, and the pictures of a Markdown file that the CLI makes a document. Pixels, colour profile and
+orientation stay, and nothing is coded again for it. Pictures already in an opened file stay byte
+for byte (Inspect document covers them), and so does a picture pasted as part of formatted text.
 
 A Word document's HTML (one file, website folder, Save As, the CLI's), EPUB and Markdown copies
 cut it too (`stripPicturesIn`, on the text that holds the pictures as data URLs), and so do Code
@@ -110,7 +117,8 @@ recorded as a track of its own, as action cameras do.
 | `macros`              | docm, xlsm, pptm | The VBA project (`vbaProject.bin`, its data and signatures)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | The VBA parts; the file keeps its macro-enabled type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 When hidden cells feed a PivotTable, CLI clean warns by name that its cache may still
-contain those values (`clean names PivotTables that cache cleared cells`).
+contain those values (`clean names PivotTables that cache cleared cells`). The dialog says the same
+in a notice that stays (`Remove names the PivotTables that may still hold what it removed`).
 
 Not covered (listed for a later change): hidden text from a style, data a TIFF's camera
 MakerNote points at outside its own value, ActiveX
@@ -187,11 +195,10 @@ while the dialog is open keeps the categories as the user ticked them`.
   `detail.removed` lists what was removed and `detail.not_found` what was asked for but not
   there. Inspection and removal use one byte snapshot of the input, including a no-op copy.
   The file must fit the family's snapshot budget (256 MiB for Excel, 512 MiB for Word or PowerPoint).
-- `inspect` and `clean` refuse a `.pdf` for Alpha, "PDF inspect and clean come in Beta"
-  (owner decision, 2026-12-06; pdf-agent.md, Command line and MCP: Hidden data). A `--remove`
+- PDFs support `inspect` and whole-file `clean --remove all` (pdf-agent.md, Hidden data). A `--remove`
   list that names no category is a usage error.
   An unknown id is a usage error naming the valid ones. MCP `clean`.
-- Both take `--password <pw>` for an encrypted file; a cleaned one stays encrypted
+- Both take `--password <pw>` for an encrypted Office file; a cleaned one stays encrypted
   (docs-encrypted-files.md, CLI and MCP).
 - The MCP server's instructions and the agent skill (`skills/gladoffice/`: `SKILL.md` and `files.md`)
   tell an agent to run `inspect` before a file is shared and `clean` with the user's choice.
@@ -246,6 +253,13 @@ changed save drops the thumbnail, the title lists and the folder path, a plain o
 (`packages/xlsx-gateway/tests/non-value-saves.test.ts`); `an edit leaves nothing of the content
 as last saved` and `inspect names a workbook's folder path and clean removes it`
 (`packages/cli/tests/hidden-data.test.ts`).
+
+Pictures added to Word documents and workbooks: `a photo a person or the agent adds loses its camera
+data and nothing else` (`packages/docs-core/tests/picture-exif.test.ts`); `Replace Image cuts the
+photo's camera data` (`apps/docs/tests/coverage-d-ribbon-picture.test.ts`); `a photo a person or the
+assistant adds loses its camera data and nothing else`
+(`apps/sheets/tests/picture-camera-data.test.ts`); `docs apply, sheet apply and a Markdown file made
+a document add a photo without its camera data` (`packages/cli/tests/picture-exif.test.ts`).
 
 Pictures and videos in exports: `packages/artboard/src/export/picture-metadata.test.ts`,
 `picture-metadata-pptx.test.ts` (`a PowerPoint export carries its photos without it`, `a photo the camera turned is drawn upright in a

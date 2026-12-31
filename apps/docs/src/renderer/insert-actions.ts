@@ -14,6 +14,7 @@ import {
 } from '@gladoffice/docx-engine'
 import { tableModelToPmNode } from '@gladoffice/docs-core/editor/convert'
 import { effectiveBidi } from '@gladoffice/docs-core/editor/direction'
+import { GRID_BORDERS } from '@gladoffice/docs-core/editor/extensions/table-css'
 import { insertPageBreak } from '@gladoffice/docs-core/editor/page-break'
 import { insertBlock } from '@gladoffice/docs-core/editor/place'
 import { isStraightLineKind } from '@gladoffice/docs-core/editor/shape-svg'
@@ -28,9 +29,6 @@ export function insertTableAt(editor: Editor, rows: number, cols: number): void 
   if (!supportsInsert(editor, 'table')) return
   rows = clampTableCount(rows, MAX_TABLE_ROWS)
   cols = clampTableCount(cols, MAX_TABLE_COLS)
-  // Word default single 0.5pt borders: also what generateTableModelXml writes on
-  // save — without them the freshly inserted table renders invisible until reload
-  const line = { style: 'single', szEighths: 4, color: 'auto' }
   const { $to } = editor.state.selection
   const table = {
     // as in Word, the first column stands where the paragraph's lines begin
@@ -39,7 +37,8 @@ export function insertTableAt(editor: Editor, rows: number, cols: number): void 
     colWidthsPct: Array.from({ length: cols }, () => 100 / cols),
     widthPct: 100,
     autoFit: 'window' as const,
-    borders: { top: line, bottom: line, left: line, right: line, insideH: line, insideV: line },
+    // without them the table shows no lines until it is opened again
+    borders: GRID_BORDERS,
   }
   // inside a cell a top-level docTable insert would split the outer table
   // — Word semantics is a nested child table at the end of the cell
@@ -359,9 +358,9 @@ export function supportsInsert(editor: Editor, feature: InsertFeature): boolean 
   if (feature === 'link') return !!marks.link
   if (feature === 'crossRef') return !!marks.refField
   if (feature === 'field') return !!marks.instrField
-  const attribute = feature === 'bookmark' ? 'bookmarks' : 'dropCap'
+  if (feature === 'bookmark') return !!nodes.docParagraph?.spec.attrs?.bookmarks
   const cursor = editor.state.selection.$from
   for (let depth = cursor.depth; depth > 0; depth--)
-    if (attribute in cursor.node(depth).attrs) return true
+    if ('dropCap' in cursor.node(depth).attrs) return true
   return false
 }

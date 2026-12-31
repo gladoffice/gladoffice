@@ -40,6 +40,7 @@
   import MenuBar, { type MenuBarMenu, type MenuBarRow } from '@gladoffice/ui/svelte/MenuBar.svelte'
   import ToolbarOverflow, { type ToolbarGroup } from '@gladoffice/ui/svelte/ToolbarOverflow.svelte'
   import type { AudioController } from './controller.svelte'
+  import { scoreAt } from './controller-parts'
   import { EFFECTS, type Effect } from './effects'
   import { uiLang } from './i18n'
   import Track from './Track.svelte'
@@ -338,6 +339,7 @@
     ...edits.slice(4).map(editEntry),
     'separator',
     ...speechEntries(),
+    ...scoreEntries(),
     // the labels (docs/spec/audio.md, Labels)
     {
       label: t('addLabel'),
@@ -361,6 +363,18 @@
       command: `effect.${entry.id}`,
       run: () => void openEffect(entry),
     }))
+  /** Edit's row of a score, with the cursor on it (docs/spec/audio.md, Score tracks) */
+  const scoreEntries = (): MenuBarRow[] =>
+    c.openLinked && scoreAt(c.doc, c.selection)
+      ? [
+          {
+            label: t('editScore'),
+            disabled: c.busy,
+            command: 'edit.score',
+            run: () => void c.editScore(),
+          },
+        ]
+      : []
   /** Edit's speech row, above the labels: speech from text at the cursor (docs/spec/tts.md, 8); the dialog loads on click */
   const speechEntries = (): MenuBarRow[] => [
     {
@@ -787,6 +801,7 @@
     border-bottom: 1px solid var(--border);
   }
   .au-ruler canvas {
+    direction: ltr;
     display: block;
     width: 100%;
     height: 24px;
@@ -798,7 +813,9 @@
     display: flex;
     flex-direction: column;
   }
+  /* time runs left to right in every language: a right-to-left box scrolls from 0 down */
   .au-hscroll {
+    direction: ltr;
     flex: 1;
     min-width: 0;
     overflow-x: auto;

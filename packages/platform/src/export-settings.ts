@@ -44,6 +44,8 @@ export interface ExportSettings {
   pages?: string
   /** a design's PNG: without the page's background (the dialog's Transparent background) */
   transparent?: boolean
+  /** a design's PDF: bleed, crop marks and fold marks around each page (docs/spec/leaflets.md) */
+  marks?: boolean
   /** a design's video and animated picture: the seconds each page shows */
   perPage?: number
   /** an SVG drawing's Optimized SVG: its text with embedded fonts, as outlines, or font names only */

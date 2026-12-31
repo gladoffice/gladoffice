@@ -408,13 +408,13 @@ about 2.3 s, 210 KB → about 2.9 s).
 Tried and not taken: starting the app's scripts only after the first paint (the inline script
 adds them from a `<template>`) gives 1.07–1.23 s on every run even at load 24, but makes the
 app's start depend on the inline script and its CSP hash, delays the scripts by a round trip
-on a slow network, and reports a CSP issue in Best practices (96); an owner decision.
+on a slow network, and reports a CSP issue in Best practices (96). Dropped for good (decision 2026-12-31).
 
 ## Lighthouse LCP check, Alpha RC (2026-12-14)
 
 Owner decision, 2026-12-14: for Alpha the target is a median mobile LCP of **3.0 s** per page
-(was 2.5 s); starting the scripts after the first paint (about 1.1 s) moves to Beta, which goes
-back to 2.5 s. Reason: Lighthouse's simulated LCP counts the bytes of the initial scripts that end
+(was 2.5 s); starting the scripts after the first paint (about 1.1 s) was moved to Beta then, and
+dropped on 2026-12-31. Reason: Lighthouse's simulated LCP counts the bytes of the initial scripts that end
 before the observed paint (Heading in the HTML above), so it stays a race with the scripts (single
 runs 2.0–3.3 s), while the real first paint is the real LCP: real FCP = real LCP at 34–108 ms.
 
@@ -491,8 +491,8 @@ Causes, from the reports' network records and `lcp-breakdown-insight`:
   (about 370-450 ms observed), and by then the 28 initial scripts are in too (220-240 KB), so the
   simulation charges them before the paint: 3.0-3.3 s, against 2.2 s on a local preview, whose
   requests take no server time. Putting the style sheets before the scripts in the HTML changed
-  nothing measurable (live A/B through a routed document, six pairs). Left for Beta's scripts
-  after the first paint (TODO); within Alpha only fewer first-open bytes would move it.
+  nothing measurable (live A/B through a routed document, six pairs). Only fewer first-open bytes
+  would move it.
 - **`/new/doc`**: the 302 costs about 0.1 s on the median (one hop of about 170 ms observed); the
   rest is Home's race. The redirect stays: the app is built with relative addresses
   (`base: './'`), so answering `/new/doc` with the page itself would need an HTML of its own.
@@ -516,7 +516,7 @@ interleaved. The machine was busy (load 12-28), so these compare A with B and ce
 Still over 3.0 s after these fixes, to confirm on the hosting after the next deploy: `/styles/`
 (its picture comes from a second origin, so its connection and the four pictures' 115 KB follow
 the page; the B runs' render delay was 0.6 s of a loaded CPU) and Home with the editors' first
-open (Beta, scripts after the first paint).
+open.
 
 ## Lighthouse LCP on the live site, dev.5 (2026-12-26)
 
@@ -557,5 +557,17 @@ open (Beta, scripts after the first paint).
 | `/styles`          | **3.30**       | 6.16     | 0.000 |
 | `/styles/art-deco` | 2.10           | 3.08     | 0.190 |
 
-The style page's CLS was 0.04, 0.20 and 0.19 in its three runs (0.001 on dev.1); its cause is not
-looked into yet.
+The style page's CLS was 0.04, 0.20 and 0.19 in its three runs (0.001 on dev.1). Two causes, found
+on 2026-12-30:
+
+- The style's own fonts (Lato and Limelight on Art Deco) arrive after the first paint. In the
+  system's font the crumbs and the keywords took a line more each, so the name, the keywords and the
+  preview jumped up by 30 to 53 px (0.17 in one step). The text now starts in a device font
+  scaled to the style's fonts (styles-site.md, Each style page wears its own style).
+- On a phone the preview bar grew to a second row when the page's script showed its buttons, in
+  the runs that painted before the script ran (0.01 to 0.10). Their room is now kept from the start.
+
+Measured by routing the change into the live pages of four styles (Art Deco, Vintage Circus, Lit Haiku,
+Airline) in English, Chinese and Arabic: headless Chromium at 412 × 823, 1.6 Mbit/s, 150 ms, CPU
+slowed 4 times, three runs each. CLS was 0.007 to 0.246 before and 0.004 to 0.011 after (Art Deco
+in English 0.222 to 0.236, then 0.005 in each run). Not yet measured with Lighthouse on a deployed site.

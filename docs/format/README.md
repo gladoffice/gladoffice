@@ -64,8 +64,7 @@ Optimized SVG export drops the model and is a plain SVG.
 
 ## Common metadata
 
-Every GladOffice format carries the same optional metadata, defined once here (owner
-decision, 2026-12-03, Alpha). Each format page says where its block lives; the block may
+Every GladOffice format carries the same optional metadata, defined once here. Each format page says where its block lives; the block may
 hold fields of its own beside these (a design's `subject`, a sound's `album`), which that page
 defines. Every field is optional, and an absent field and an empty one say the same:
 a writer leaves empty fields out. No format stores a created, modified or saved time (a save
@@ -117,8 +116,7 @@ puts it.
   authors, so only the GladOffice formats keep it.
 - **No older fields.** The fields these replace (`.glad` `info.author` and `info.comments`,
   `.gladmusic` `meta.composer`, `.gladaudio` `meta.artist` and `meta.comment`) are not read:
-  nothing was released with them, and GladOffice's own files were rewritten (owner decision,
-  2026-12-03). The block is part of each format's current version, with no minor of its own.
+  nothing was released with them. The block is part of each format's current version, with no minor of its own.
 
 The block is laid out like the rest of its file (a field or an item a line where the format
 lays JSON out for git) in the order of the table above, so the same metadata always gives
@@ -127,7 +125,10 @@ the same bytes.
 ### In other formats
 
 Export writes the metadata into the target's own fields, and import reads them back into
-the block. A field the target cannot hold is not written.
+the block. A field the target cannot hold is not written. A target with one text for the rights
+gives back `license` when the text is an SPDX expression, else `licenseText`; a single word of
+letters only (`Proprietary`) is an expression by its syntax too, so it is `licenseText` unless it is
+an identifier in common use (`MIT`, `ISC`, `Zlib`…).
 
 | Target                                   | Mapping |
 | ---------------------------------------- | ------- |
@@ -152,8 +153,7 @@ above are one code path.
 
 ## Status: compatible from Alpha on
 
-From Alpha on, changes are additive and compatible; a newer minor opens read-only (owner
-decision, 2026-11-27). A file a released GladOffice writes opens in every later version of
+From Alpha on, changes are additive and compatible; a newer minor opens read-only. A file a released GladOffice writes opens in every later version of
 the same major, and a later version's file of the same major opens read-only in an earlier
 one (Versions and extensions, below). Before Alpha the formats changed without
 compatibility, and GladOffice's own templates and data were converted.
@@ -166,7 +166,7 @@ number, `schema`, and an optional **minor**
 number, `minor` (absent means 0; a writer may leave out 0): in `.glad`'s `document.json`,
 in a `.gladmusic` file, in `.gladdoc`'s `document.json`, in `.gladsheet`'s
 `workbook.json` and in `.gladaudio`'s `project.json`. The rule below is the same for all
-five formats (owner decision, 2026-11-25).
+five formats.
 
 All five formats are **strict**:
 
@@ -188,7 +188,7 @@ All five formats are **strict**:
 ### Names from a growing list
 
 Some fields name one entry of a list that GladOffice keeps adding to. A value a reader does
-not know there is **kept, not refused** (owner decision, 2026-11-27): the reader keeps it
+not know there is **kept, not refused**: the reader keeps it
 verbatim, writes it back when it saves, and degrades only what it shows, the way it keeps an
 element of a type it does not know. Such a value is a name: a letter or digit, then up to 99
 letters, digits, `.`, `_`, `:` or `-`; anything else in these fields is dropped as malformed.
@@ -257,7 +257,7 @@ How a reader treats a version:
 - **A lower major:** refused; nothing was released before the current majors, so no reader
   converts an older one.
 
-The current versions are `.glad` schema 6, `.gladmusic` schema 2 (minor 1; [gladmusic.md](gladmusic.md), Versions and extensions), `.gladdoc`
+The current versions are `.glad` schema 6 (minor 1; [glad.md](glad.md), Versions and extensions), `.gladmusic` schema 2 (minor 1; [gladmusic.md](gladmusic.md), Versions and extensions), `.gladdoc`
 schema 1, `.gladsheet` schema 1, `.gladaudio` schema 1 (minor 1: `tags`) and the SVG editor's model `glad-svg` schema 1.
 
 ### Files inside files
@@ -285,8 +285,9 @@ The `.glad` and `.gladdoc` pages link to the JSON Schema GladOffice publishes fo
 page to the one for `project.json`; each is generated from the reader's own tables. The `.gladmusic` page links to the JSON Schema of its
 envelope; the strings inside follow the grammar the page gives. Each schema is published at
 `gladoffice.com/schema/<name>.json` (the current version) and pinned at
-`gladoffice.com/schema/<name>-<major>.<minor>.json` (`glad-6.0.json`, `gladmusic-2.1.json`,
-`gladdoc-1.0.json`, `gladsheet-1.0.json`, `gladaudio-1.1.json`).
+`gladoffice.com/schema/<name>-<major>.<minor>.json` (`glad-6.1.json`, `gladmusic-2.2.json`,
+`gladdoc-1.0.json`, `gladsheet-1.0.json`, `gladaudio-1.3.json`). `glad-6.0.json` stays at its
+address with the schema of 6.1, which only adds fields.
 
 For an AI agent that makes files for a person to open, the shorter guide
 [gladoffice.com/agents.md](https://gladoffice.com/agents.md) (`apps/web/public/agents.md`)

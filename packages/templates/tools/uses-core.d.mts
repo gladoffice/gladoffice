@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Types of uses-core.mjs (template uses).
 export function setUsesText(text: string, uses: string[]): string
+export function setIdsText(text: string, key: string, ids: string[]): string
 export function labelProblems(
   rows: { id: string; u?: string[]; uses?: string[] }[],
   ids: Set<string>,

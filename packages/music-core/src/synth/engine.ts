@@ -22,6 +22,7 @@ import { CutReverb, tailCuts } from './cuts'
 import { applyMaster, compressed, compressorFor, outputStage } from './master'
 import {
   SAMPLE_RATE,
+  aloneMix,
   byStart,
   renderLength,
   renderSegment,
@@ -41,6 +42,8 @@ interface Placement {
   key: string
   start: number
   gains: TrackGains
+  /** one side of a track whose pan moves */
+  side: 0 | 1 | undefined
 }
 
 export interface RenderStats {
@@ -138,11 +141,12 @@ export class MusicRenderer {
       throw new RangeError(`Invalid typed array length: ${length}`)
     const next = new Map<string, Placement>()
     for (const spec of byStart(specs))
-      next.set(`${spec.track.id}:${spec.start}`, {
+      next.set(`${spec.track.id}:${spec.start}:${spec.pan?.side ?? ''}`, {
         track: spec.track.id,
         key: spec.key,
         start: spec.start,
-        gains: trackGains(doc, spec.track, spec.section),
+        gains: trackGains(doc, spec),
+        side: spec.pan?.side,
       })
     const prepared: Prepared = {
       source,
@@ -237,12 +241,9 @@ export class MusicRenderer {
    */
   dryTrack(id: string): Float32Array {
     const out = new Float32Array(this.dryL.length)
-    for (const p of this.placements.values()) {
-      const gain = p.track === id ? Math.hypot(p.gains.dryL, p.gains.dryR) : 0
-      if (!gain) continue
-      const samples = this.segments.get(p.key)!
-      for (let i = 0; i < samples.length; i++) out[p.start + i]! += samples[i]! * gain
-    }
+    const add = aloneMix(out)
+    for (const p of this.placements.values())
+      if (p.track === id) add(this.segments.get(p.key)!, p.start, p.gains, p.side)
     return out
   }
 

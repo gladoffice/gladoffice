@@ -3,7 +3,7 @@
 // A slot for the user's material on the canvas and in pictures of the page
 // (docs/spec/video.md, 11, Slots).
 import { flushSync, mount, unmount } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { embedLiveContext } from '../../embed/preview.svelte'
 import { SLOT_HINTS, STILL } from '../../media/playing.svelte'
 import type { ImageElement } from '../../types'
@@ -23,6 +23,70 @@ function draw(el: ImageElement, context?: Map<unknown, unknown>) {
   flushSync()
   return target
 }
+
+describe('flips', () => {
+  it('a flipped picture shows the same part, mirrored', () => {
+    // a 2:1 picture in a square box, cropped to its left half: it lies at 0, twice as wide
+    const left = createImage({ src: 'a.png', width: 100, height: 100, naturalAspect: 2, cropX: 0 })
+    const lies = (el: ImageElement) => {
+      const { left, top, width, height, transform } = draw(el).querySelector('img')!.style
+      return { left, top, width, height, transform }
+    }
+    expect(lies(left)).toMatchObject({ left: '0px', width: '200px' })
+    // mirrored about its own centre, the left half is in the box when it lies at -100
+    expect(lies({ ...left, flipH: true })).toMatchObject({
+      left: '-100px',
+      width: '200px',
+      transform: 'scale(-1, 1)',
+    })
+    const top = { ...left, naturalAspect: 0.5, cropY: 0, flipV: true }
+    expect(lies(top)).toMatchObject({ top: '-100px', height: '200px', transform: 'scale(1, -1)' })
+  })
+})
+
+describe('patterns in placed artwork', () => {
+  const svg = (body: string) =>
+    `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9">${body}</svg>`)}`
+  const tiled = svg('<defs><pattern id="p" width="3" height="3"/></defs>')
+  const picture = (src: string) => createImage({ src, width: 80, height: 40, flipH: true })
+  const layout = (target: Element) => {
+    const { width, height, left, top, transform } = target.querySelector('img')!.style
+    return [width, height, left, top, transform]
+  }
+  const unzoomed = ['80px', '40px', '0px', '0px', 'scale(-1, 1)']
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    editor.zoom = 1
+  })
+  const browser = (userAgent: string) =>
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent)
+
+  it('in WebKit a picture with a pattern is laid out at the zoomed size', () => {
+    browser('Mozilla/5.0 AppleWebKit/605.1.15 Version/26.5 Safari/605.1.15')
+    editor.zoom = 4
+    const canvas = embedLiveContext('canvas')
+    // scaled back about its centre, it stands where it stood
+    expect(layout(draw(picture(tiled), canvas))).toEqual([
+      '320px',
+      '160px',
+      '-120px',
+      '-60px',
+      'scale(-0.25, 0.25)',
+    ])
+    expect(layout(draw(picture(svg('<path d="M0 0h9"/>')), canvas))).toEqual(unzoomed)
+    // a picture of the page is no zoomed canvas
+    expect(layout(draw(picture(tiled), new Map<unknown, unknown>([[STILL, true]])))).toEqual(
+      unzoomed,
+    )
+  })
+
+  it('in Chromium a picture with a pattern keeps its layout at every zoom', () => {
+    browser('Mozilla/5.0 AppleWebKit/537.36 Chrome/150.0.0.0 Safari/537.36')
+    editor.zoom = 4
+    expect(layout(draw(picture(tiled), embedLiveContext('canvas')))).toEqual(unzoomed)
+  })
+})
 
 describe('slots', () => {
   it('a slot shows its label only on the editing canvas', () => {

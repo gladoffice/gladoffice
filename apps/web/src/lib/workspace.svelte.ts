@@ -30,7 +30,7 @@ export {
   took,
   localVersionsSettled,
 } from './workspace/save'
-export { replacedFontsOf } from './workspace/save-fonts'
+export { replacedFontsOf } from './workspace/fonts'
 export { currentTabFormat } from './workspace/tab-format'
 export {
   closeTab,
@@ -67,6 +67,7 @@ export {
 } from './workspace/recent'
 export {
   readyToReload,
+  refusedElsewhere,
   reloadRisksWork,
   confirmReload,
   startWorkspace,

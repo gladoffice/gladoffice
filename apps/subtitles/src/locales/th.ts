@@ -83,6 +83,7 @@ export default {
   noWaveform: 'ไม่มีรูปคลื่นสำหรับไฟล์นี้',
   mediaFailed: 'เบราว์เซอร์เล่น {name} ไม่ได้',
   cannotOpen: 'อ่าน {name} เป็นคำบรรยายไม่ได้',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes: '{count, plural, other {มี # บรรทัดที่อ่านเวลาไม่ได้ บรรทัดเหล่านี้ยังคงอยู่ในไฟล์}}',
   encoding: 'เปิดใหม่ด้วยการเข้ารหัส',
   unsureEncoding: 'ข้อความอ่านได้ไม่ถูกต้องเมื่อใช้ {encoding} เลือกการเข้ารหัสของไฟล์',
@@ -101,6 +102,7 @@ export default {
   loss_metadata: 'รายละเอียดไฟล์',
   loss_markup: 'ตัวเอียง ตัวหนา และการขีดเส้นใต้',
   loss_characters: 'วงเล็บปีกกาและแบ็กสแลชในข้อความ',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'การขึ้นบรรทัดใหม่ภายในคำบรรยาย',
   loss_overlaps: 'เวลาสิ้นสุดของคำบรรยายที่ทับซ้อนกัน',
   loss_precision: 'มิลลิวินาที',
@@ -121,4 +123,5 @@ export default {
   scRedo: 'ทำซ้ำ',
   searchCommands: 'ค้นหาคำสั่ง',
   regions: 'สลับระหว่างแถบด้านบนกับตัวแก้ไข',
+  statusBar: 'แถบสถานะ',
 } satisfies Strings

@@ -178,6 +178,7 @@ export async function handleSave(
     cachePath: update.cachePath,
     sheetId: update.sheetId,
     newOutputRef: update.newOutputRef,
+    ...(update.layout === undefined ? {} : { layout: update.layout }),
     ...(update.relayout === undefined ? {} : { relayout: update.relayout }),
   }))
   const definedNamesState = collectDefinedNamesState(ctx.univerRef.current, state)

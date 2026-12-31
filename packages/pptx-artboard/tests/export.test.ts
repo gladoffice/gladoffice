@@ -252,11 +252,11 @@ describe('PPTX export', () => {
     if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
   })
 
-  it('groups flatten with their children where they were', async () => {
+  it('a translucent group is flattened with its children where they were', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Group' })
     const child = createShape({ shapeId: 'rect', x: 10, y: 20, width: 100, height: 100 })
     doc.pages[0]!.elements.push({
-      ...createShape({}),
+      ...createShape({ opacity: 0.5 }),
       type: 'group',
       x: 500,
       y: 300,
@@ -269,11 +269,11 @@ describe('PPTX export', () => {
     expect(el.transform.offset).toMatchObject({ x: 510 * 6350, y: 320 * 6350 })
   })
 
-  it('a hidden group, also inside a shown group, is written hidden', async () => {
+  it('a hidden flattened group, also inside a shown group, is written hidden', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Hidden group' })
     const group = (children: unknown[], hidden = false) =>
       ({
-        ...createShape({}),
+        ...createShape({ opacity: 0.5 }),
         type: 'group',
         x: 0,
         y: 0,
@@ -370,6 +370,7 @@ describe('PPTX export', () => {
       lost: [{ slide: 2, kind: 'picture' }],
       effects: ['typewriter'],
       smartArtAsShapes: [],
+      settings: [],
       workbooks: 0,
       pictures: 0,
       scaled: false,

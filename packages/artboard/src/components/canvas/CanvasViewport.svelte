@@ -6,8 +6,7 @@
   import { untrack } from 'svelte'
   import { canvasWheel } from './wheel'
   import { editor, findElement } from '../../store/editorStore.svelte'
-  import { createText, cloneElements, createShape } from '../../utils/factory'
-  import { renameInputCopies } from '../../calc/model'
+  import { createText, createShape } from '../../utils/factory'
   import { elementAabb, rectsIntersect, unionRects, clamp, type Rect } from '../../utils/geometry'
   import { collectSnapCandidates, snapRect } from '../../utils/snapping'
   import { pagePlacement, deltaToLocal } from '../../utils/transform'
@@ -16,8 +15,7 @@
   import { cancelAllDrags, startDrag } from '../../utils/drag'
   import { isJsonFile } from '../../media/artwork'
   import { centredOn, isPicture, lottieOf, newPicture } from './dropFiles'
-  import { panelItemElement, pictureOf } from './dropFiles'
-  import type { PanelItem } from './dropFiles'
+  import { panelItemElement, pictureOf, type PanelItem } from './dropFiles'
   import type { CanvasElement } from '../../types'
   import { pageHeight } from '../../utils/pages'
   import { tabChangesLevel } from '../../text/runs'
@@ -49,6 +47,10 @@
   import CanvasOverlays from './CanvasOverlays.svelte'
   import GridAndRuler from './GridAndRuler.svelte'
   import GuidesLayer from './GuidesLayer.svelte'
+  import LazyPart from '../LazyPart.svelte'
+  import { lazyParts } from '../lazy-parts'
+  import { foldLayout } from '../../fold/fold'
+  import { letGo, letsGo } from '../../utils/connectors'
   import CommentBadges from './CommentBadges.svelte'
   import EmptyPageHint from './EmptyPageHint.svelte'
   import PageRenderer from './PageRenderer.svelte'
@@ -296,12 +298,10 @@
         if (ev.altKey || deepKey(ev)) {
           // Alt-drag (Canva, Figma) and Ctrl/⌘-drag (PowerPoint) move copies
           const picked = ids.map((id) => findElement(editor.page, id))
-          const copies = cloneElements(
-            picked.filter((el): el is CanvasElement => !!el && !el.locked),
-          )
-          if (copies.length) {
-            editor.addElements(renameInputCopies(editor.doc, copies))
-            ids = copies.map((c) => c.id)
+          const free = picked.filter((el): el is CanvasElement => !!el && !el.locked)
+          if (free.length) {
+            editor.duplicateElements(free)
+            ids = [...editor.selection]
           }
         }
         const pg = editor.page
@@ -318,25 +318,18 @@
         }
         if (rects.length) startBox = unionRects(rects)
         drop = liftForMove(startPositions.keys())
-        // a connector moved without the elements it joins lets go of them (PowerPoint)
         const moving = new Set(ids)
-        const lets = (end?: { id: string }) => !!end && !moving.has(end.id)
-        const loose = ids.filter((id) => {
-          const el = findElement(pg, id)
-          return el?.type === 'line' && (lets(el.connector?.start) || lets(el.connector?.end))
-        })
-        if (loose.length)
-          editor.updateElements(loose, (d) => {
-            if (d.type !== 'line' || !d.connector) return
-            if (lets(d.connector.start)) delete d.connector.start
-            if (lets(d.connector.end)) delete d.connector.end
-          })
+        const loose = ids.filter((id) => letsGo(findElement(pg, id), moving))
+        if (loose.length) editor.updateElements(loose, (d) => letGo(d, moving))
         snapCandidates = collectSnapCandidates(
           pg,
           editor.doc.width,
           pageHeight(editor.doc, pg),
           new Set(ids),
-          ui.guides ? editor.doc.guides : [],
+          [
+            ...((ui.guides && editor.doc.guides) || []),
+            ...((ui.foldGuides && foldLayout(editor.doc, pg)?.lines) || []),
+          ],
         )
       },
       onMove: (dx, dy, ev) => {
@@ -968,6 +961,7 @@
     {/if}
     <GridAndRuler height={currentHeight} />
     <GuidesLayer height={currentHeight} />
+    {#if page.fold}<LazyPart part={lazyParts.fold} height={currentHeight} />{/if}
     <CommentBadges />
     {#if page.elements.length === 0}<EmptyPageHint height={currentHeight} />{/if}
     <!-- snap guides live in page space -->

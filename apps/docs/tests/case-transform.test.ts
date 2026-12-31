@@ -12,6 +12,9 @@ import {
 } from '@gladoffice/docs-core/editor/case-transform'
 import { mountHfEditor } from '@gladoffice/docs-core/editor/hf-editor'
 import { createDocsAgentSurface } from '../src/renderer/ai/agent-surface'
+import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { p } from './helpers/cell-file'
+import { editAndSave, run, saved } from './helpers/checked-save'
 import { editorEdits } from './helpers/editor-edits'
 
 describe('transformCase', () => {
@@ -57,22 +60,32 @@ describe("the document's language", () => {
     return editor
   }
 
-  it("the in-app assistant's Change Case follows it", async () => {
-    const editor = turkish('istanbul')
-    const { surface } = createDocsAgentSurface({
-      getEditor: () => editor,
-      getSourceGeneration: () => 1,
-      edits: editorEdits(editor),
-      editable: () => true,
-      getNumIds: () => ({ bullet: null, ordered: null }),
-    })
-    await surface.inspect({})
-    await surface.beginRun({ runId: 'r', attachmentIds: [] })
-    const ops = [{ op: 'changeCase', target: { blockIndexes: [0] }, mode: 'upper' }]
-    await surface.execute({ runId: 'r', call: { id: 't', name: 'apply_ops', input: { ops } } })
-    expect(editor.state.doc.textContent).toBe('İSTANBUL')
-    editor.destroy()
-  })
+  it.each(['the document', 'a style'])(
+    "the in-app assistant's Change Case follows it: %s",
+    async (by) => {
+      const editor = turkish('istanbul')
+      if (by === 'a style')
+        Object.assign(editor.storage.listNumbering, {
+          docDefaults: { lang: 'en-US' },
+          styles: new Map([
+            ['N', { type: 'paragraph', isDefault: true, display: { lang: 'tr-TR' } }],
+          ]),
+        })
+      const { surface } = createDocsAgentSurface({
+        getEditor: () => editor,
+        getSourceGeneration: () => 1,
+        edits: editorEdits(editor),
+        editable: () => true,
+        getNumIds: () => ({ bullet: null, ordered: null }),
+      })
+      await surface.inspect({})
+      await surface.beginRun({ runId: 'r', attachmentIds: [] })
+      const ops = [{ op: 'changeCase', target: { blockIndexes: [0] }, mode: 'upper' }]
+      await surface.execute({ runId: 'r', call: { id: 't', name: 'apply_ops', input: { ops } } })
+      expect(editor.state.doc.textContent).toBe('İSTANBUL')
+      editor.destroy()
+    },
+  )
 
   it('a text box or a header, an editor of its own, follows it too', () => {
     const main = turkish('ana metin')
@@ -94,6 +107,32 @@ describe("the document's language", () => {
 })
 
 describe('applyCase', () => {
+  it('follows the language of a character or paragraph style of a Word file', async () => {
+    const style = (type: string, id: string, rest: string) =>
+      `<w:style w:type="${type}" w:styleId="${id}"><w:name w:val="${id}"/>${rest}</w:style>`
+    const lang = (tag: string) => `<w:rPr><w:lang w:val="${tag}"/></w:rPr>`
+    const styled = (id: string) =>
+      `<w:r><w:rPr><w:rStyle w:val="${id}"/></w:rPr><w:t xml:space="preserve">ilk </w:t></w:r>`
+    const bytes = await buildDocx({
+      bodyXml:
+        p('<w:pPr><w:pStyle w:val="TrChild"/></w:pPr>' + run('ilk ') + styled('En')) +
+        p(run('ilk ') + styled('Az')),
+      extraStylesXml:
+        style('paragraph', 'Tr', lang('tr-TR')) +
+        style('paragraph', 'TrChild', '<w:basedOn w:val="Tr"/>') +
+        style('character', 'En', lang('en-US')) +
+        style('character', 'Az', lang('az-Latn-AZ')),
+    })
+    const { xml } = saved(
+      await editAndSave(bytes, (editor, { styles, docDefaults }) => {
+        Object.assign(editor.storage.listNumbering, { styles, docDefaults })
+        editor.commands.selectAll()
+        applyCase(editor, 'upper')
+      }),
+    )
+    expect(xml.replace(/<[^>]*>/g, '')).toBe('İLK ILK ILK İLK ')
+  })
+
   it("follows the run's language, else the document's, in Turkish and Azeri", () => {
     const run = (text: string, tag: string) => ({
       type: 'text',

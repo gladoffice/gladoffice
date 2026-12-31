@@ -52,7 +52,10 @@ node apps/desktop/scripts/native-notices.mjs --manifest apps/desktop/native/node
 while it stages the app, and puts the generated pair in `resources/licenses/` beside
 Electron's `LICENSE` (as `LICENSE.electron.txt`) and Chromium's `LICENSES.chromium.html`, so
 every package carries them and the Licences page links them
-([desktop-electron.md](desktop-electron.md), Packaging and signing). The `.deb` also installs
+([desktop-electron.md](desktop-electron.md), Packaging and signing). The Windows installer of
+1.0.0-alpha.0.dev.9, unpacked on 2026-12-31, holds the notices of its own target
+(`x86_64-pc-windows-msvc`, 339 components, the Windows crates included) and those of ONNX
+Runtime, Tesseract and Leptonica beside their libraries. The `.deb` and the `.rpm` also install
 the folder at `/usr/share/doc/gladoffice/native-licenses`. Web inventory mapping stays
 unchanged. The deb inspector
 requires the current Cargo.lock-bound source inventory and compares both native

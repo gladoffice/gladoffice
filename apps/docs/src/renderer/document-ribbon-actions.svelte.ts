@@ -8,6 +8,7 @@ import type {
   SourceInfo,
 } from '@gladoffice/docx-engine'
 import { addReferenceSource } from '@gladoffice/docs-core/editor/references'
+import { accessibilityPanel } from './accessibility-panel.svelte'
 import type { ListDialogKind } from './list-dialog-model'
 import type { TableDialogKind, TablePropertiesTab } from './table-dialog-values'
 import { editableOrToast, ensureCaretInTable } from '@gladoffice/docs-core/editor/table-ops'
@@ -277,6 +278,7 @@ export function createDocumentRibbonActions(
       setShowProtectDialog(true)
     },
     onCompare: () => void compareWithFile(),
+    onAccessibility: () => (accessibilityPanel.open = true),
     onViewMode: setViewMode,
     onReadMode: st.setReadMode,
     onShowGrid: setShowGrid,

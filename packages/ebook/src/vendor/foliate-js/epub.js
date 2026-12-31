@@ -1,3 +1,5 @@
+// Modified by GladOffice.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import * as CFI from './epubcfi.js'
 
 const NS = {
@@ -812,14 +814,18 @@ class Loader {
 
         // parse and replace in HTML
         if ([MIME.XHTML, MIME.HTML, MIME.SVG].includes(mediaType)) {
-            let doc = new DOMParser().parseFromString(str, mediaType)
+            let doc = new DOMParser().parseFromString(trustedHtml(str), mediaType)
             // change to HTML if it's not valid XHTML
             if (mediaType === MIME.XHTML && (doc.querySelector('parsererror')
             || !doc.documentElement?.namespaceURI)) {
                 console.warn(doc.querySelector('parsererror')?.innerText ?? 'Invalid XHTML')
                 item.mediaType = MIME.HTML
-                doc = new DOMParser().parseFromString(str, item.mediaType)
+                doc = new DOMParser().parseFromString(trustedHtml(str), item.mediaType)
             }
+            // none of these loads (../foliate.ts), and Trusted Types throw when their address is set
+            for (const el of doc.querySelectorAll('script')) el.remove()
+            for (const el of doc.querySelectorAll('object, embed'))
+                for (const attr of ['data', 'src']) el.removeAttribute(attr)
             // replace hrefs in XML processing instructions
             // this is mainly for SVGs that use xml-stylesheet
             if ([MIME.XHTML, MIME.SVG].includes(item.mediaType)) {
@@ -942,7 +948,7 @@ export class EPUB {
     async #loadXML(uri) {
         const str = await this.loadText(uri)
         if (!str) return null
-        const doc = this.parser.parseFromString(str, MIME.XML)
+        const doc = this.parser.parseFromString(trustedHtml(str), MIME.XML)
         if (doc.querySelector('parsererror'))
             throw new Error(`XML parsing error: ${uri}
 ${doc.querySelector('parsererror').innerText}`)
@@ -1037,7 +1043,7 @@ ${doc.querySelector('parsererror').innerText}`)
     }
     async loadDocument(item) {
         const str = await this.loadText(item.href)
-        return this.parser.parseFromString(str, item.mediaType)
+        return this.parser.parseFromString(trustedHtml(str), item.mediaType)
     }
     getMediaOverlay() {
         return new MediaOverlay(this, this.#loadXML.bind(this))

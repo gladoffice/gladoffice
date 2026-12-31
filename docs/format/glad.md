@@ -18,7 +18,7 @@ a file of a newer minor version opens read-only ([README.md](README.md), Status)
 | Media type      | `application/vnd.gladoffice.design+zip`  |
 | Container       | ZIP, or a folder with the same files     |
 | Version fields  | `"format": "glad"`, `"schema": 6` and `"minor"` (absent: 0) in `document.json` |
-| JSON Schema     | [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json) (this version, pinned: [glad-6.0.json](https://gladoffice.com/schema/glad-6.0.json)) |
+| JSON Schema     | [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json) (this version, pinned: [glad-6.1.json](https://gladoffice.com/schema/glad-6.1.json)) |
 | Reader, writer  | `readGlad`, `writeGlad` (`packages/artboard/src/export/glad-package.ts`) |
 | The JSON files  | `packageJson`, `assemblePackage` (`packages/artboard/src/export/glad-files.ts`) |
 | Folder form     | `readPackageFolder`, `writePackageFolder`, `packPackage` (`packages/platform/src/package-folder.ts`) |
@@ -203,6 +203,7 @@ already compressed are stored; the others are deflated.
 | `opus`      | `audio/opus`                             | stored   |
 | `flac`      | `audio/flac`                             | stored   |
 | `weba`      | `audio/webm`                             | stored   |
+| `qta`       | `audio/quicktime`                        | stored   |
 | `wav`       | `audio/wav`                              | deflated |
 | `mp4`       | `video/mp4`                              | stored   |
 | `webm`      | `video/webm`                             | stored   |
@@ -211,6 +212,7 @@ already compressed are stored; the others are deflated.
 | `ttf`       | `font/ttf`                               | deflated |
 | `otf`       | `font/otf`                               | deflated |
 | `gladmusic` | `application/vnd.gladoffice.music+json`  | deflated |
+| `js`        | `text/javascript`                        | deflated |
 
 The writer moves a `data:<type>;base64,<data>` URL into `media/` only when its type is in
 this table and its base64 is canonical, so that the reader gives back exactly the same
@@ -267,12 +269,13 @@ times its minified size).
 | `id`          | written | a string that names the document |
 | `kind`        | no | `design`, `deck`, `site`, `app` or `video` (Kinds, below); another value is dropped |
 | `layouts`     | no | a deck's slide layouts when it has no `masters` (a deck imported from PowerPoint); with `masters` they are derived from the layout pages and not written; absent: the built-in set |
-| `masters`     | no | a deck's slide master and layouts, as pages (`{id, name, kind: "master" \| "layout", page, …}`), inline |
+| `masters`     | no | a deck's slide masters and layouts, as pages (`{id, name, kind: "master" \| "layout", page, …}`), inline; a layout is of the nearest master before it. A layout made as a copy has `copyOf` (minor 1): `{id, elements}`, the layout it was copied from and a map from that layout's element ids to the copy's |
 | `sections`    | no | a deck's sections, in order: `{id, name, start}` (`start` is the page id of its first slide) |
 | `flyThrough`  | no | a deck's or video's fly-through: its `kind` (`strip`, `model`, `road`, `space`, `canvas` or `fixed`), its `stops` keyed by page id, its items and settings; an unknown kind is kept verbatim and not drawn ([docs/spec/fly-through.md](../spec/fly-through.md), 1) |
 | `theme`       | no | a deck's theme: `colors` (the twelve PowerPoint slots `dk1` … `folHlink` as `#rrggbb`) and `fonts` (`major`, `minor`) |
 | `customShows` | no | named runs of slides: `{id, name, pages}` (page ids) |
 | `show`        | no | a deck's Set Up Slide Show settings: `{loop?: true}` (Loop until Esc: after the last slide the show starts again at the first) |
+| `recording`   | no | minor 1: a deck's recorded talk (A recorded talk, below) |
 | `audio`       | no | a video's sound clips, any number (Animation and time, below) |
 | `captions`    | no | a video's captions, at most 2000 cues (below) |
 | `film`        | no | a video's motion blur, grade and grain ([docs/spec/motion/film-post.md](../spec/motion/film-post.md)) |
@@ -327,6 +330,40 @@ value of the wrong shape is dropped, a string over its limit is cut, and `gladof
 check` names each (`value_reset`), a key that is not one of the fields above included; an
 `info` that is not an object is dropped.
 
+### A recorded talk
+
+A deck presented once and kept (minor 1; [docs/spec/editors/design-slide-tools.md](../spec/editors/design-slide-tools.md),
+Record a talk). Every time in `recording` is ms on the recording's own clock, from 0 to `duration`:
+
+- `voice`: the speaker, a `media/<16 hex>.weba` (or other audio) entry; absent when none was kept.
+- `slides`: each slide as it came on show, in order of time, a slide as often as it was shown:
+  `{page, at, back?, zoom?, clicks?, on?}`. `page` is the page id (one no longer in the file is skipped by
+  a reader, the slide before it staying); `back: true` shows it finished,
+  `zoom: true` zooms it in (a followed zoom) instead of its own transition; `clicks` are the times its
+  click builds were played, in order (of a slide with a `timeline`, by turns when it came to a
+  pause point or its end and when a click played on, each the first time); `on` the clicks on elements that start effects of their own
+  (`clickOn`), `{at, id}`.
+- `screens`: when the screen was `black` or `white`: `{at, end, color}`.
+- `ink`: the pen's strokes, and with `highlighter: true` the highlighter's,
+  `{page, at, end, gone?, d, highlighter?}`: drawn from `at` to `end` along the SVG path
+  `d` (`M` and `L` only, in page px), shown whenever its slide is, until it was erased at `gone`.
+- `laser`: where the laser pointed, a list of trails of `[ms, x, y]` in page px on the slide shown
+  then; the dot moves evenly between two points and is off between two trails.
+
+```json
+"recording": {
+  "duration": 9200,
+  "voice": "media/5f0c1f4f3a0d9b21.weba",
+  "slides": [
+    { "page": "p1", "at": 0, "clicks": [2100, 4000] },
+    { "page": "p2", "at": 6300 }
+  ],
+  "screens": [{ "at": 8000, "end": 9200, "color": "black" }]
+}
+```
+
+A malformed `recording` is dropped whole.
+
 ### Pages
 
 `document.json`'s `pages` lists the pages in order, each by the name of its file: the page
@@ -354,6 +391,7 @@ A page file holds one page:
 | `notes`        | no | a slide's speaker notes (plain text) |
 | `hidden`       | no | a slide skipped when presenting |
 | `layout`       | no | the id of the slide layout it was made from |
+| `timeline`     | no | minor 1: the slide plays on a clock: `{length, segments}` (A slide's timeline, below) |
 | `transition`   | no | how the page enters in a show or a video: `{effect, duration, params?}` |
 | `transitionSound` | no | the sound the page plays when it appears |
 | `advanceAfter` | no | milliseconds before the show moves on by itself; a video scene's exact length |
@@ -363,9 +401,24 @@ A page file holds one page:
 | `grain`        | no | a print texture over the page |
 | `comments`     | no | review comments |
 | `autoLayout`, `responsive` | no | a website page's layout and its tablet and phone changes ([docs/spec/auto-layout.md](../spec/auto-layout.md)) |
+| `fold`         | no | minor 1: the page is one side of a folded leaflet: `{type, direction?, panels?, side?}` (Folded pages, below) |
 | `post`         | no | a website's `article` page as a post: `{date, author?, category?, tags?, excerpt?, draft?}`; `date` is an ISO 8601 day (`2026-11-27`), `tags` a list of strings, `draft: true` leaves it out of exports ([docs/spec/template-semantics.md](../spec/template-semantics.md), Semantic websites). Content, so a plain field, not in `app` |
 | `app`          | no | GladOffice's own fields (App fields, below) |
 | `extensions`   | no | data of other programs, kept verbatim and never interpreted |
+
+### Folded pages
+
+A design's page may be one side of a folded sheet (minor 1; [docs/spec/leaflets.md](../spec/leaflets.md)).
+`fold.type` is `half`, `roll` (a trifold whose flap folds in), `z`, `gate`, `accordion` or `cross`
+(a row of folds, then one across them). `direction: "horizontal"` runs the fold lines across the page;
+absent, they run down it. `panels` holds the panels' widths in proportion, as on the outside from its
+left (top) edge: 2 for `half`, 3 for `roll`, `z` and `gate`, 3 to 12 for `accordion`, 2 to 8 for
+`cross`; absent, the type's own widths. `side: "inside"` marks the sheet's other side, whose widths
+are mirrored. The fold changes nothing that is drawn; a malformed one is dropped.
+
+```json
+"fold": { "type": "roll", "panels": [97, 100, 100], "side": "inside" }
+```
 
 ### Elements
 
@@ -415,7 +468,7 @@ Each type adds its own fields. The required ones decide whether the file opens:
 | `image`      | (none) | `src`, `alt` (the picture's text alternative, at most 250 characters; `""` marks a decorative picture), `cropX`, `cropY`, `cropScale`, `radius` (px or `"circle"`), `flipH`, `flipV`, `filters`, `mask`, `living` (a Living Photo), `pixelated` (`true`: drawn with nearest-neighbour pixels at any size, for pixel art; absent: smooth) |
 | `shape`      | (none) | `shapeId`, `fill` (a colour, `"transparent"` or a gradient), `stroke`, `strokeWidth`, `path` (SVG path commands, at most 500,000 characters) |
 | `line`       | (none) | `stroke`, `strokeWidth`, `strokeStyle`, `startCap`, `endCap` |
-| `group`      | `children` (a list of elements, at most 64 groups deep) | `autoLayout`, `map` (a map: its region, projection, places, routes, highlighted countries, values, camera and colours, from which an editor rebuilds its parts; a reader without it keeps the group, whose parts still draw and animate; [docs/spec/map-element.md](../spec/map-element.md)) |
+| `group`      | `children` (a list of elements, at most 64 groups deep) | `autoLayout`, `scaleContent`, `honeycomb` (`{columns, gap}`: the children are the cells of a hive), `diagram` and `diagramParts` (A diagram, below), `map` (a map: its region, projection, places, routes, highlighted countries, values, camera and colours, from which an editor rebuilds its parts; a reader without it keeps the group, whose parts still draw and animate; [docs/spec/map-element.md](../spec/map-element.md)) |
 | `table`      | `columns` (widths above 0), `rows` (each with a `height`) | `cells` in each row, `fontFamily`, `fontSize`, `color`, `padding`, `borderColor`, `borderWidth` |
 | `chart`      | `chart: {type, categories, series}` (1 to 255 series, at most 1,000 categories, names of at most 500 characters) | `legend` and the chart's other options |
 | `media`      | `kind` (`video` or `audio`), `src` (the file, from the package), `mimeType` | `poster`, `loop`, `volume`, `music` (a library piece, its score as a `.gladmusic` file, `edited: true` when edited in GladOffice); a video's framing, the picture's numbers: `fit` (`"cover"`; absent: contained), `cropScale` (1 to 10), `cropX`, `cropY` (0 to 1; 0.5 centred) and `filters` ([docs/spec/video.md](../spec/video.md), 11, Framing a clip) |
@@ -424,6 +477,16 @@ Each type adds its own fields. The required ones decide whether the file opens:
 | `model3d`    | `src` (a GLB file, from the package: a `.glad` always carries the model itself, never a library reference), `camera` (`azimuth`, `elevation`, `distance`, `fov`, `target`) | `poster` ([docs/spec/scene3d-embed.md](../spec/scene3d-embed.md)) |
 | `lightfield` | `field` with 1 to 8 `layers` | `poster` ([docs/spec/video.md](../spec/video.md), 14) |
 | `code`       | `src` (the script, a `media/` `.js` file), `runtime` | `poster`, `params`, `seek`, `posterTime`, `posterOf` (The code element, below) |
+
+A diagram: a group with `diagram` (minor 1) is a SmartArt diagram. `diagram` is
+`{layout, nodes}`: `layout` is one of `basic-list`, `vertical-bullet-list`,
+`basic-process`, `chevron-process`, `basic-cycle`, `org-chart`, `basic-pyramid`,
+`basic-matrix`, `basic-venn` and `radial`, and `nodes` is the outline in order, 1 to 500 of
+`{id, text, level, picture?}`. `level` is 0 for a top-level node, at most 32; a node's parent
+is the nearest earlier node one level up. `diagramParts` maps a child's id to the id of the
+node it draws, or to `""` for a connector; a child it does not name is the user's own. The
+children are ordinary elements, so a reader that only draws may ignore both fields
+([docs/spec/smartart.md](../spec/smartart.md)).
 
 A placeholder paragraph may carry an `inherited` object. It records the resolved
 `fontSize`, `fontFamily`, `color`, `fontWeight`, `italic`, `letterSpacing`, `align`,
@@ -487,9 +550,7 @@ reader that does not know the type, at any minor version, does not drop the elem
 
 ### The code element
 
-The type `code` is the code layer ([docs/spec/code-layer.md](../spec/code-layer.md); owner
-decision 2026-12-12, implemented in Alpha as reserved before the format freeze, plus two
-optional fields): a box whose own script draws on a canvas, run by GladOffice in a sandboxed
+The type `code` is the code layer ([docs/spec/code-layer.md](../spec/code-layer.md)): a box whose own script draws on a canvas, run by GladOffice in a sandboxed
 frame with no network, on the host's clock, and only once this device trusts the script. A
 reader that does not run code (an older GladOffice among them) draws its `poster`.
 
@@ -510,8 +571,8 @@ reader that does not run code (an older GladOffice among them) draws its `poster
 - `seek: true`: the script draws any moment of the page's clock on request, so a video
   export and a scrub draw the same frame as playing does. GladOffice writes it; a code
   element without it is never run.
-- `posterTime` (optional, new): seconds on the page clock the poster shows; absent 0.
-- `posterOf` (optional, new): what the poster was drawn from, as a light field's.
+- `posterTime` (optional): seconds on the page clock the poster shows; absent 0.
+- `posterOf` (optional): what the poster was drawn from, as a light field's.
 
 ### App fields
 
@@ -622,7 +683,10 @@ post 1080 × 1080.
   Optional: `easing`, `params` (the effect's own parameters), `split` (`line`, `word` or
   `grapheme`, for text), `byParagraph`, `path` (a motion path: SVG `M`, `L`, `C`, `Z`
   commands), `sync` (the id of an element whose effect this one follows), `clickOn` (with `click`: the id of the
-  element of the same page a click on which starts it, not any click) and `sound`. The
+  element of the same page a click on which starts it, not any click), `sound` and
+  `pptxPreset` (minor 1: the PowerPoint preset an imported effect came from, `class:id:subtype`,
+  such as `entr:10:0`, and after a `#` an id the open PowerPoint file knows the effect by; an export
+  writes the preset back, and nothing else reads it). The
   effects are the names in `ANIMATION_EFFECTS`
   (`packages/artboard/src/template-rules/animation-effects.mjs`): entrances such as
   `fade`, `fly-up`, `zoom`, `wipe`, `typewriter`, exits such as `fade-out` and
@@ -669,16 +733,14 @@ post 1080 × 1080.
 [docs/spec/video.md](../spec/video.md) and [docs/spec/motion.md](../spec/motion.md)
 specify the rest.
 
-### Reserved: a slide's timeline
+### A slide's timeline
 
-Reserved for animated presentations (Beta; [docs/spec/editors/design-animation.md](../spec/editors/design-animation.md),
-Animated presentations). This version neither writes nor reads it: it arrives with a higher
-minor, so a file that has it opens read-only here (Versions and extensions). A writer must
-not use the name for anything else.
+Minor 1 (animated presentations, [docs/spec/editors/design-animation.md](../spec/editors/design-animation.md),
+Animated presentations): a reader of minor 0 opens a file that has it read-only.
 
 - **`timeline`** on a page: `{length, segments}`. The slide plays on a clock like a video
   scene; its elements' `time` and their steps' `at` are on that clock.
-  - `length`: the clock's length in milliseconds.
+  - `length`: the clock's length in milliseconds, 500 to 600,000.
   - `segments`: `[{start, notes?}, …]`, sorted by `start`, the first at 0. A segment plays
     from its `start` to the next one's: every later `start` is a **pause point**, where the
     show stops and waits for a click (a click while it plays jumps to the pause point). After
@@ -869,8 +931,8 @@ Each JSON file exactly as GladOffice writes it (Layout, above). `document.json`:
 ## Versions and extensions
 
 The version is `schema`, the major version, 6, and `minor`, the minor version (absent: 0;
-GladOffice writes it only above 0). This version of the format is schema 6, minor 0. The
-rule, the same for all four GladOffice formats, is in
+GladOffice writes it only above 0). This version of the format is schema 6, minor 1. The
+rule, the same for all five GladOffice formats, is in
 [README.md](README.md) (Versions and extensions):
 
 - A file of a higher major is refused as a whole with the `newer_format` error of every
@@ -880,7 +942,11 @@ rule, the same for all four GladOffice formats, is in
   and extensions). Another major is refused too ("Not a valid .glad design file: schema is
   not 6"); nothing was released before schema 6.
 - A writer writes the lowest minor the file actually uses (README.md, Versions and
-  extensions); GladOffice leaves `minor` out, since this version adds nothing above minor 0.
+  extensions). GladOffice writes `"minor": 1` when the document has a field minor 1 brought
+  (a page's `fold`, a slide's `timeline`, a deck's `recording`, a group's `diagram` or
+  `diagramParts`, an animation's `pptxPreset`, a layout's `copyOf`) and leaves `minor` out
+  otherwise. The JSON Schema does not check this, and the reader opens a file with one of these
+  fields and no `minor`.
 - A file of schema 6 and a higher minor opens: the reader drops the fields it does not
   know (except inside an element of an unknown type), at every level and inside `app`,
   says that the file was made by a newer GladOffice, and keeps the file read-only:
@@ -889,7 +955,7 @@ rule, the same for all four GladOffice formats, is in
   dropped, and the command line refuses to write such a file in place.
 - A later minor may add element types; a reader keeps them (Element types added later,
   above).
-- In a file of minor 0, a field schema 6 does not define on the document, a page (master
+- In a file of minor 0 or 1, a field this version does not define on the document, a page (master
   pages included) or an element of a known type, or inside an `app` object, is refused, and
   the error names its file and path.
 

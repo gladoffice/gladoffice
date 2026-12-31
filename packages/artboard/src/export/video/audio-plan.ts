@@ -153,7 +153,8 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
       if (at !== undefined) groups.push({ at, steps })
     })
     // outside its time an element makes no sound (video documents)
-    const shown = video ? windows(page.elements) : new Map<string, { start: number; end: number }>()
+    const timed = video || !!page.timeline
+    const shown = timed ? windows(page.elements) : new Map<string, { start: number; end: number }>()
     const commands = new Map<string, { at: number; effect: string }[]>()
     for (const g of groups)
       for (const { at, step } of starts(g.steps)) {
@@ -176,7 +177,7 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
       const from = shown.get(el.id)?.start ?? 0
       const until = Math.min(p.duration, shown.get(el.id)?.end ?? Infinity)
       // a video's clip (docs/spec/video.md, 11): from its offset, at its rate, its fades
-      const clip = video && !el.music ? clipSettings(el) : null
+      const clip = timed && !el.music ? clipSettings(el) : null
       if (clip?.muted) continue
       const rate = clip?.rate ?? 1
       for (const span of mediaSpans(list, until)) {

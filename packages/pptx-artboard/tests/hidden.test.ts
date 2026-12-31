@@ -92,10 +92,10 @@ describe('hidden objects', () => {
       ...{ rotation: 0, opacity: 1, children: [pair, createText({ id: 'in', text: 'In' })] },
     } as GroupElement)
     for (const { bytes } of [await savePptxOnto(doc, base), await exportPptx(doc)])
-      expect(shown((await reopen(bytes)).els)).toBe('One -Draft -Two In')
+      expect(shown((await reopen(bytes)).els)).toBe('One -Draft [-Two In]')
     els[2]!.hidden = true
     expect(shown((await reopen((await savePptxOnto(doc, base)).bytes)).els)).toBe(
-      'One -Draft -Two -In',
+      'One -Draft -[-Two In]',
     )
   })
 

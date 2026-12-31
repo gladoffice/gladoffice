@@ -140,6 +140,7 @@ export async function mountEditor(
           editing(): boolean
           held(): boolean
           cancelDialog(): void
+          cancelAwaited(): () => void
           dialogOpen(): boolean
           previewing(): boolean
           finishPending(): void | Promise<void>
@@ -283,8 +284,7 @@ export async function mountEditor(
       { ...decoded.scaled, scaledWidth: decoded.pixels.width, scaledHeight: decoded.pixels.height },
     ])
   if (decoded?.truncated) notes.push(['truncated'])
-  if (notes.length || loses.length || decoded?.flattened || decoded?.undrawn)
-    void sayOnce(notes, loses, decoded)
+  if (notes.length || loses.length || decoded?.undrawn) void sayOnce(notes, loses, decoded)
   async function sayOnce(
     notes: [Key, Params?][],
     loses: readonly Loss[] = [],
@@ -294,7 +294,6 @@ export async function mountEditor(
   }
 
   let saidFlat = false
-  let saidPixels = ''
 
   // the save options chosen last on Save As for this file, by type (at first those it was
   // written with), kept for Save and an AI's save (docs/spec/image-editor.md, Full
@@ -330,7 +329,6 @@ export async function mountEditor(
     const from = original
     try {
       const point = doc.savePoint()
-      if (!background) doc.filed = true
       const { width, height, active, paper, info, moved } = doc
       const picture = background
         ? { layers: doc.layers.map(cloneLayer), width, height, active, paper, info, moved }
@@ -440,6 +438,7 @@ export async function mountEditor(
           written.set(original.bytes, doc.savePoint())
           return { file: { ...original, rev: edits().rev } }
         }
+        if (!options?.background && !options?.copy) doc.filed = true
         // in an object, so that the promise does not hold a recovery copy's turn
         return {
           file: capture(type, named(name), picked, options?.background, options?.small),
@@ -449,34 +448,21 @@ export async function mountEditor(
         const context = props.editor.context()
         return (await context.enqueue(perform, { check: checkRecovery, finish: true })).file
       }
-      const finished = async () => {
-        const file: EditorCapture = await (await perform()).file
-        if (userSave && file.mimeType === 'image/vnd.adobe.photoshop') {
-          const { pixelsInPsd } = await codec()
-          const flat = (await pixelsInPsd(doc.layers)).map(({ index }) => doc.layers[index]!)
-          const ids = flat
-            .map((l) => l.id)
-            .sort()
-            .join()
-          if (ids && ids !== saidPixels) {
-            const lang = uiLang(props.lang)
-            const layers = new Intl.ListFormat(lang).format(flat.map((l) => l.name))
-            file.notices = [text(await stringsFor(lang), lang, 'savedAdjustments', { layers })]
-          }
-          saidPixels = ids
-        }
-        return file
-      }
+      const finished = async () => (await perform()).file
       const editor = props.editor
       if (!editor) return finished()
       for (;;) {
         // a dialog still open at the Save's turn (kept by the long action it waited for, or
         // opened by the command before it) is cancelled too, its restoring step ahead of the
         // next turn
-        const file = await editor.enqueue(async () => {
-          if (options?.copy && editor.previewing()) throw new EditorNotReadyError()
-          return !options?.copy && editor.dialogOpen() ? null : finished()
-        })
+        const stop = options?.copy ? () => {} : editor.cancelAwaited()
+        const file = await editor
+          .enqueue(async () => {
+            stop()
+            if (options?.copy && editor.previewing()) throw new EditorNotReadyError()
+            return !options?.copy && editor.dialogOpen() ? null : finished()
+          })
+          .finally(stop)
         if (file) return file
         editor.cancelDialog()
       }
@@ -496,6 +482,7 @@ export async function mountEditor(
         name = file.name
         context.onTitle(name)
         if (!point) return
+        doc.filed = true
         original = file
         converted = unkept = false
         recovered = false

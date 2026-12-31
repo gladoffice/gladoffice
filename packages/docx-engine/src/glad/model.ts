@@ -6,7 +6,7 @@ import type { Diagram } from '@gladoffice/diagram-core'
 import type { CharIndents } from '../types'
 import type { Locks } from './control-locks'
 import type { DocumentPass } from './document-pass'
-import type { SpacingLines } from './para-units'
+import type { SpacingLines } from './line-units'
 
 /** An inline content control: its properties as written and the text it held. */
 export interface InlineSdt {
@@ -80,6 +80,11 @@ declare module '../notes' {
 }
 
 declare module '../types' {
+  interface NumberingDef {
+    /** A restart needs the list's own levels, which may differ from its abstract definition. */
+    levelOverrides?: { numId: string; xml: Record<number, string> }
+  }
+
   interface ParaFormat {
     /** character-unit indents to write on a rebuilt w:ind next to their twips twins,
      *  set by an edit in characters (the parser never sets it: it fills charIndents) */
@@ -98,6 +103,10 @@ declare module '../types' {
     spacingLines?: SpacingLines
   }
 
+  interface DocDefaults {
+    spacingLines?: SpacingLines
+  }
+
   interface NoteRun {
     href?: string
     /** drawn in place of the text a field without a result does not have (display only) */
@@ -112,7 +121,8 @@ declare module '../types' {
     /** a field without a result, whole as read: the run has no text and stands in an index
      * entry's slot (an empty `xeTerm`), its instruction in `instrField` */
     fldXml?: string
-    /** the format of `fldBookmarkText`, whose run stands in the same slot */
+    /** the format of `fldBookmarkText`, whose run stands in the same slot; beside `fldXml` the
+     * code's own, which a result put in takes */
     fldFormat?: Partial<Run>
     /** A citation's or an unmodeled field's code as read, from its begin run through its
      * separate run (citation-fields.ts); written back in place of a code made from `instrField` */
@@ -218,6 +228,8 @@ declare module '../types' {
     heldBoxes?: number[]
     /** the paragraphs a cell of a nested table had before it was typed in, for their pictures */
     typedOver?: TableParagraph[]
+    /** typed in with its changes recorded: `richParas` is what it holds, each with its `source` */
+    typedRuns?: true
     /** Opened paragraphs contributing text to each line, in reading order after a join. */
     lineSources?: number[][]
     /** what the cell is written with after its properties; without it that is generated */
@@ -252,6 +264,8 @@ declare module '../types' {
   }
 
   interface TextboxDisplay {
+    /** Cell boxes move together. The first carries the drawings for a copy without a source cell. */
+    cellDrawings?: string[]
     /** Rounded callout preset adjustments from a:avLst. */
     adjust?: Record<string, number>
     /** floating VML WordArt (fitshape textpath, e.g. a body watermark): the box draws the
@@ -268,6 +282,15 @@ declare module '../types' {
     wrapCentered?: true
     /** line/connector shape: its a:prstDash val (lgDash, sysDot…), display-only */
     lineDash?: string
+    /** where a shape in a table cell is aligned in it (wp:align) */
+    cellAlign?: 'center' | 'right'
+    /** bent or curved connector: its preset, a:avLst values and arrowheads, display-only */
+    connector?: {
+      prst: string
+      adjust: Record<string, number>
+      head?: boolean
+      tail?: boolean
+    }
   }
 
   interface GeneratedBlock {

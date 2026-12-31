@@ -356,7 +356,6 @@ export default {
   truncated: 'Этот файл повреждён: часть изображения отсутствует.',
   savedFlat:
     'Сохранено как одно сведённое изображение: слои сохраняет только файл PSD или .gladimage.',
-  savedAdjustments: 'Эти корректирующие слои сохранены в PSD как пиксели: {layers}',
   rawNoPreview: 'В этом файле RAW камеры нет изображения для предпросмотра.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Пакетное преобразование',
@@ -457,7 +456,6 @@ export default {
   documentInfo: 'Сведения о документе',
   pngTextDamaged:
     'Изображение не сохранено: текстовые данные или структура PNG повреждены ({chunk}).',
-  // English until translated
   autoTone: 'Автотон',
   autoColor: 'Автокоррекция цвета',
   autoEnhance: 'Автоулучшение…',
@@ -483,7 +481,19 @@ export default {
   brushDragKeysMac: '⌃⌥-перетаскивание',
   filmGrain: 'Плёночное зерно',
   vignette: 'Виньетирование',
+  lightLeak: 'Light leak',
+  halation: 'Halation',
+  halftone: 'Halftone',
+  glitch: 'Glitch',
+  pencilSketch: 'Pencil sketch',
+  comic: 'Comic',
   roughness: 'Шероховатость',
+  variation: 'Variation',
+  inks: 'Inks',
+  colorInks: 'Four colors',
+  shading: 'Shading',
+  colorSteps: 'Color steps',
+  lineWidth: 'Line width',
   roundness: 'Округлость',
   looks: 'Фотостили',
   scale: 'Масштаб',

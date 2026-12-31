@@ -16,7 +16,10 @@ import {
   timelineSelection,
   type MonthKey,
 } from '@gladoffice/xlsx-gateway/domain/pivot-timeline'
-import { pivotWithDefinition } from '@gladoffice/xlsx-gateway/glad/pivot-definition'
+import {
+  pivotRefreshLayout,
+  pivotWithDefinition,
+} from '@gladoffice/xlsx-gateway/glad/pivot-definition'
 import type { WorkbookFile, WorkbookPivotDefinition } from '../shared/desktop-api'
 import { journalSize, recordPivotCacheRefresh, recordPivotRefreshUpdate } from './edit-journal'
 import { t, type StringKey } from './i18n/locale'
@@ -34,10 +37,11 @@ import {
   pivotAreas,
   pivotDefinition,
   pivotSourceSheetId,
+  readPivotDefinition,
   sheetPivots,
   type SheetPivot,
 } from './sheet-pivots'
-import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
 import { inOneStep } from './undo-batch'
 import { pushVisualUndo } from './univer-sync'
 import { applyGrownPivotOutput, readPivotSourceGrid } from './workbook-ops'
@@ -141,15 +145,13 @@ function adoptPivotOutput(
     return
   }
   if (pivot.cachePath !== null) {
-    // On save, the pivotTableDefinition's location ref becomes the new area; OOXML
-    // write-back of rowItems/colItems, sharedItems and hidden entries is deferred:
-    // refreshOnLoad makes Excel rebuild them on open (see the pivot-engine TODO).
     recordPivotRefreshUpdate(
       state.editJournal,
       pivot.path,
       pivot.cachePath,
       sheetMeta.id,
       newOutputRef,
+      { layout: pivotRefreshLayout(definition) },
     )
     recordPivotCacheRefresh(state.editJournal, pivot.cachePath)
   }
@@ -482,9 +484,11 @@ function fieldsWithFilterPanel(ctx: PivotActionContext, pivotPath: string): Set<
 }
 
 /** The pivot at the selection for a field picker, or null once the user is told why not. */
-function pickerPivot(
-  ctx: PivotActionContext,
-): { found: FoundPivot; definition: WorkbookPivotDefinition; taken: Set<number> } | null {
+async function pickerPivot(ctx: PivotActionContext): Promise<{
+  found: FoundPivot
+  definition: WorkbookPivotDefinition
+  taken: Set<number>
+} | null> {
   const state = ctx.lazyWorkbookRef.current
   if (!state) {
     ctx.setMessage(t('appSlicerNeedsFile'))
@@ -495,11 +499,13 @@ function pickerPivot(
     ctx.setMessage(t('appCursorNotInPivot'))
     return null
   }
-  if (!found.definition) {
+  const { pivot } = found
+  const definition = await readPivotDefinition(state, pivot.path)
+  if (ctx.lazyWorkbookRef.current !== state) return null
+  if (!definition) {
     ctx.setMessage(t('appPivotDefNotLoaded'))
     return null
   }
-  const { definition, pivot } = found
   return {
     found,
     // what a report filter hides has no place in a new pivot's journal entry
@@ -521,8 +527,8 @@ function dimensionFields(definition: WorkbookPivotDefinition): number[] {
 
 /// Insert slicer: when the cursor hits a pivot, open the field picker
 /// (row/column/report-filter dimension fields).
-export function handleOpenSlicerPicker(ctx: PivotActionContext): void {
-  const picked = pickerPivot(ctx)
+export async function handleOpenSlicerPicker(ctx: PivotActionContext): Promise<void> {
+  const picked = await pickerPivot(ctx)
   if (!picked) return
   const { found, definition, taken } = picked
   const fields: { field: number; name: string }[] = []
@@ -555,6 +561,7 @@ function slicerMembers(
 ): Pick<SlicerUiState, 'members' | 'selected'> | null {
   const members: SlicerMember[] = []
   const selected: number[] = []
+  const page = definition.pageFields.find((entry) => entry.field === field)?.item ?? null
   definition.fieldItems[field]?.forEach((item, member) => {
     if (item.x === null) return
     const shared = definition.fields[field]?.sharedItems[item.x]
@@ -563,7 +570,7 @@ function slicerMembers(
       label:
         shared === null || shared === undefined || shared === '' ? t('appBlank') : String(shared),
     })
-    if (!item.hidden) selected.push(member)
+    if (!item.hidden && (page === null || page === member)) selected.push(member)
   })
   return members.length === 0 ? null : { members, selected }
 }
@@ -593,6 +600,27 @@ export function handleCreateSlicer(
   ctx.setSlicers((current) => [...current, slicer])
   ctx.setMessage(t('appSlicerCreated', { name: slicer.fieldName }))
   return null
+}
+
+/** What a report filter shows in the cell beside its name, above the PivotTable. */
+function writeReportFilter(
+  target: UniverWorksheet,
+  definition: WorkbookPivotDefinition,
+  field: number,
+  bounds: { startRow: number; startColumn: number },
+): void {
+  const { pageFields } = definition
+  const at = pageFields.findIndex((page) => page.field === field)
+  const row = bounds.startRow - 1 - pageFields.length + at
+  if (at < 0 || row < 0) return
+  const { name, sharedItems } = definition.fields[field]!
+  if (target.getRange(row, bounds.startColumn).getValue() !== name) return
+  const members = definition.fieldItems[field]!.filter(({ x }) => x !== null)
+  const shown = members.filter(({ hidden }) => !hidden)
+  const one = shown.length === 1 ? String(sharedItems[shown[0]!.x!] ?? '') : '(Multiple Items)'
+  target
+    .getRange(row, bounds.startColumn + 1)
+    .setValue(shown.length === members.length ? '(All)' : one)
 }
 
 /// Applies the slicer's selection to the pivot: unselected members become
@@ -632,6 +660,7 @@ function applySlicerSelection(
     const { data } = recomputePivotData(next, sourceValues)
     const bounds = parseRange(definition.outputRef)
     const newOutputRef = applyGrownPivotOutput(target, next, data, bounds)
+    writeReportFilter(target, next, slicer.field, bounds)
     adoptPivotOutput(state, sheetMeta, pivot, next, bounds, newOutputRef)
     ctx.setPendingEdits(journalSize(state.editJournal), `${slicer.sheetId} pivot table`)
     return null
@@ -743,8 +772,8 @@ export function handleRemoveSlicer(ctx: PivotActionContext, slicerId: string): v
 
 /// Insert timeline: like the slicer picker, but only ungrouped fields whose
 /// non-blank cache items all parse as dates qualify.
-export function handleOpenTimelinePicker(ctx: PivotActionContext): void {
-  const picked = pickerPivot(ctx)
+export async function handleOpenTimelinePicker(ctx: PivotActionContext): Promise<void> {
+  const picked = await pickerPivot(ctx)
   if (!picked) return
   const { found, definition, taken } = picked
   const fields: { field: number; name: string }[] = []

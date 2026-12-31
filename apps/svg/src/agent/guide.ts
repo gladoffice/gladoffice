@@ -16,11 +16,10 @@ export const SVG_GUIDE_INTRO = [
 const HOW_TO: Record<string, string[]> = {
   shapes: [
     'How to: x, y of a layer is its position in its parent group (the artboard at the top level): a rectangle’s or image’s top-left, an ellipse’s centre, a line’s start, a path’s origin (0,0 of its d), a text’s baseline start. A polygon’s points are in the parent’s space; it is placed at their box.',
-    'Layers are drawn in order: later layers are on top. index counts from the back (0 = bottom).',
     'clip groups the layers; the top-most becomes the clipping shape (not drawn) and the others show only inside it. releaseClip draws the shape again; svg_read marks a clipping group clip: true.',
     'mask groups the layers; the top-most becomes the opacity mask (not drawn): in luminance mode white shows the others and black hides them, in alpha mode its opacity does. releaseMask draws it again; svg_read marks a masked group mask: luminance or alpha.',
     'Rotation and scale turn about the anchor: a rectangle’s, image’s or shape’s centre, else the layer’s origin (an ellipse’s centre); svg_read shows any other anchor as ax, ay (a polygon added here turns about the centre of its box).',
-    'Rounded corners: rx, and ry for elliptical ones (default rx). A pie, an open arc or a chord is an ellipse with startAngle and endAngle (degrees clockwise from the right; the outline runs from start to end) and arcType slice, arc or chord; equal angles make it whole again. It stays an editable ellipse; toPath turns it into a path.',
+    'A pie, an open arc or a chord is an ellipse with startAngle and endAngle (the outline runs from start to end) and arcType. It stays an editable ellipse; toPath turns it into a path.',
   ],
   style: [
     'How to: gradients use the shape’s own coordinates (px).',
@@ -36,12 +35,14 @@ const HOW_TO: Record<string, string[]> = {
     'boolean flattens curves within 0.1 px and writes one path with the first shape’s style, at its place in the layer order; the shapes it used are removed. Text, images, lines and groups are refused.',
   ],
   animate: [
-    'How to: the timeline runs from 0 to duration (ms). setKeys writes a key per time (replacing a key at the same time); a key’s easing shapes the move to the next key (linear by default, hold, a preset or a cubic bezier [x1, y1, x2, y2] with x1 and x2 from 0 to 1). Properties: x, y (position), rotation, scaleX, scaleY, opacity, fillColor, strokeColor (solid paints only), strokeWidth, dashOffset (line drawing: dash the stroke first) and pathD (morph: the same commands as the path’s d).',
+    'How to: the timeline runs from 0 to duration (ms). setKeys writes a key per time (replacing a key at the same time); easing as in setEasing. Properties: x, y (position), rotation, scaleX, scaleY, opacity, fillColor, strokeColor (solid paints only), strokeWidth, dashOffset (line drawing: dash the stroke first) and pathD (morph: the same commands as the path’s d).',
     'A loop: give the last key the same value as the first. Keys of a bone move it relative to its parent bone, like setBone.',
   ],
   bones: [
-    'How to rig: add a root bone at the hip, then child bones from each pivot to the next (thigh from the hip to the knee, shin from the knee to the ankle); attach each part to its bone (attach), which moves it rigidly about the pivot. Draw order stays the layers’ order.',
-    'How to animate a limb with IK: {"op":"addIk","bone":"shin","id":"legIk","target":"foot"} adds the IK constraint legIk to the shin (its parent, the thigh, joins the chain) and makes the target bone foot at the ankle. The target is a bone: key its x and y with setKeys {"bone":"foot"}, and the two bones follow. Rotation keys of bones in an IK chain are ignored while it is on (the result warns, listing them). flipBend turns the knee the other way.',
+    'A person who is to walk: draw and name the parts as autoRig wants them, then autoRig and applyMotion.',
+    'How to rig: add a root bone at the hip, then child bones from each pivot to the next (thigh from the hip to the knee, shin on to the ankle); attach each part to its bone.',
+    'How to animate a limb with IK: addIk on the shin (Examples) takes in the thigh and makes the target bone foot at the ankle: key its x and y with setKeys {"bone":"foot"}, and the two bones follow. Rotation keys of bones in an IK chain are ignored while it is on. flipBend turns the knee the other way.',
+    'Squash and stretch: key a bone’s scaleX (1: as drawn). Its parts stretch along the bone, its child bones move with its tip and keep their size, and an IK limb reaches farther.',
     'Pin a limb, then let go: key ikMix (0–1) or ikBend (1 or -1, held) on the chain’s last bone.',
     'A walk cycle: duration about 1000 ms; key each foot target’s x and y at 0, 250, 500, 750 and 1000 ms (lift the foot by a negative y while it moves forward, the last key equal to the first), the second foot half a cycle later, and the hip’s y down a little at each step.',
   ],

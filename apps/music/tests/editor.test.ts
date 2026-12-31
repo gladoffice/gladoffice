@@ -834,7 +834,7 @@ describe('music editor interaction fixes', () => {
       number().dispatchEvent(opened)
       flushSync()
       expect(opened.defaultPrevented).toBe(true)
-      expect(items()).toHaveLength(6)
+      expect(items()).toHaveLength(7)
       await vi.waitFor(() => expect(document.activeElement).toBe(items()[0]))
       press('ArrowDown')
       expect(document.activeElement).toBe(items()[1])
@@ -866,7 +866,7 @@ describe('music editor interaction fixes', () => {
       expect(items()).toHaveLength(0)
       vi.advanceTimersByTime(1)
       flushSync()
-      expect(items()).toHaveLength(6)
+      expect(items()).toHaveLength(7)
     } finally {
       vi.useRealTimers()
     }
@@ -996,11 +996,12 @@ describe('music editor interaction fixes', () => {
     ])
     expect(rows[0]).toEqual(['write a note', 'A–G'])
     // the list ends with Search commands, as in every editor (docs/spec/command-search.md),
-    // and the shell's F6 (docs/spec/accessibility.md, No trap)
-    expect(rows.at(-3)).toEqual(['play or pause', 'Space'])
-    expect(rows.at(-2)?.[0]).toBe('Search commands')
-    expect(rows.at(-1)).toEqual(['Move between the top bar and the editor', 'F6'])
-    expect(rows).toHaveLength(en.keyboardShortcuts.split(';').length + 2)
+    // and the shell's F6 and Shift+F6 (docs/spec/accessibility.md, No trap)
+    expect(rows.at(-4)).toEqual(['play or pause', 'Space'])
+    expect(rows.at(-3)?.[0]).toBe('Search commands')
+    expect(rows.at(-2)).toEqual(['Move between the top bar and the editor', 'F6'])
+    expect(rows.at(-1)).toEqual(['Status bar', 'Shift+F6'])
+    expect(rows).toHaveLength(en.keyboardShortcuts.split(';').length + 3)
     list.querySelector<HTMLButtonElement>('[data-close]')!.click()
     flushSync()
     expect(document.querySelector('[data-shortcuts-dialog]')).toBeNull()
@@ -1240,6 +1241,22 @@ describe('music editor interaction fixes', () => {
     panel.querySelectorAll<HTMLButtonElement>('.music-tab')[1]!.click()
     flushSync()
     expect(panel.classList.contains('sheet-open')).toBe(true)
+  })
+
+  it("music the first staff's name stands clear of the chord symbols in every system", async () => {
+    const { host } = await open(newScore())
+    const systems = [...host.querySelectorAll('.music-system')]
+    expect(systems.length).toBeGreaterThan(1)
+    await vi.waitFor(() =>
+      expect(systems.every((system) => system.querySelector('.music-staff-name'))).toBe(true),
+    )
+    for (const system of systems) {
+      const top = (selector: string) =>
+        Number.parseFloat(system.querySelector<HTMLElement>(selector)!.style.top)
+      // the name's 14 px line ends over the chord's; both under the bar numbers (music.css)
+      expect(top('.music-staff-name') + 14).toBeLessThanOrEqual(top('.music-chord'))
+      expect(top('.music-staff-name')).toBeGreaterThanOrEqual(46)
+    }
   })
 
   it('the tab list holds only tabs and the panel headings follow the title', async () => {

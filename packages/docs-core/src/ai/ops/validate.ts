@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { parseTwips } from '../lengths'
-import { parseCharLine } from '../../editor/para-units'
+import { loadedCharLine } from '../more-op-catalog'
 import type { Target, Op, OpDef } from '../ops'
 import { targetIdList } from '../block-ids'
 
@@ -276,7 +276,7 @@ export function validateParagraphFields(op: Op, where: string): string | null {
     return `${where}: outlineLevel must be an integer from 0 (body text) to 9`
   for (const k of PARA_LENGTH_KEYS) {
     if (op[k] === undefined || op[k] === null) continue
-    const unit = parseCharLine(op[k])
+    const unit = loadedCharLine(op[k])
     if (unit) {
       if (k.startsWith('indent') ? 'chars' in unit : 'lines' in unit && unit.lines >= 0) continue
       return `${where}: ${k} takes ${k.startsWith('indent') ? 'characters ("2ch")' : 'lines ("1line", 0 or more)'}, not ${k.startsWith('indent') ? 'lines' : 'characters'}`

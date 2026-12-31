@@ -7,7 +7,9 @@ import { bounds } from '../selection'
 import { alignOffset, type Align } from '../align-offset'
 import { contentBounds } from '../outside'
 import type { Box, Quad } from '../transform'
+import { alignPlaces, distributePlaces, roots } from '../layers/several'
 import { draw } from './canvas'
+import { chosenOf, placeSeveral, severalBounds } from './several'
 import type { EditorState } from './state.svelte'
 import { commitTransform, renderTransform, startTransform } from './transform'
 
@@ -15,9 +17,12 @@ export { ALIGNS, alignOffset } from '../align-offset'
 
 /**
  * The active layer's bounds the Move tool outlines (Tools › Move, Layer bounds): its content
- * box; null for an empty or hidden layer, a group or an adjustment layer.
+ * box, or the box round several layers or a group's; null for an empty or hidden layer, or an
+ * adjustment layer.
  */
 export function layerBounds(doc: PictureDoc): Box | null {
+  const several = severalBounds(doc)
+  if (several !== undefined) return several
   const layer = doc.layer
   return layer.kind || !layer.visible ? null : contentBounds(layer)
 }
@@ -47,8 +52,23 @@ function target(ed: EditorState): Box {
 /** whether there is something to align: an active pixel layer with content, nothing pending */
 export const canAlign = (ed: EditorState): boolean => !ed.moving && !ed.busy && !!activeBounds(ed)
 
-/** aligns the active layer's content (one undo step; none when it is aligned already) */
+/** the Distribute buttons and their late strings */
+export const DISTRIBUTES = [
+  ['horizontal', 'distributeH'],
+  ['vertical', 'distributeV'],
+] as const
+/** Distribute: three chosen layers or groups at least */
+export const canDistribute = (ed: EditorState): boolean =>
+  canAlign(ed) && !!ed.several && roots(ed.doc, ed.several).length > 2
+export const distribute = (ed: EditorState, axis: 'horizontal' | 'vertical'): void =>
+  placeSeveral(ed, (all) => distributePlaces(all, axis))
+
+/** aligns the active layer's content (one undo step; none when it is aligned already), or several's */
 export function alignLayer(ed: EditorState, how: Align): void {
+  if (chosenOf(ed.doc))
+    return placeSeveral(ed, (all) =>
+      alignPlaces(all, how, ed.doc.selection || all.length < 2 ? target(ed) : null),
+    )
   const surface = ed.doc.captureTarget()
   const reference = target(ed)
   void ed.enqueue(() => {

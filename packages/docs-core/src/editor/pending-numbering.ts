@@ -22,6 +22,7 @@ export interface PendingNumbering {
     numId: string
     abstractNumId: string
     startOverrides: Record<number, number>
+    overrideNumId?: string
   }>
   /** one w:lvl of an existing abstractNum rewritten (Adjust List Indents on a parsed list) */
   levelEdits: Array<{

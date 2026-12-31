@@ -14,6 +14,8 @@ import { execFileSync } from 'node:child_process'
 import { describe, expect, it, vi } from 'vitest'
 import { unzipSync } from 'fflate'
 import { AudioDoc, keepSourceMedia } from '@gladoffice/audio-core'
+import { newScore } from '@gladoffice/music-core'
+import { serialize } from '@gladoffice/music-core/file'
 import { packProject, writeProject } from '@gladoffice/audio-core/project'
 import { infoItem, withTags } from '@gladoffice/audio-core/tags'
 import { projectTags } from '@gladoffice/audio-core/text-tags'
@@ -57,6 +59,42 @@ function ops(dir: string, name: string, list: unknown[]) {
 }
 
 describe('audio projects in the CLI', () => {
+  it('a score goes in as a track, is kept as itself and is replaced by its next version', async () => {
+    const dir = tempDir()
+    const voice = tone(dir, 'voice.wav', 1, 0.25)
+    const song = join(dir, 'song.gladmusic')
+    const score = newScore('Song')
+    score.sections[0]!.bars.length = 1
+    score.sections[0]!.bars[0]!.notes.melody = [{ pitch: 60, dur: { base: 1 } }]
+    writeFileSync(song, serialize(score))
+    const project = join(dir, 'film.gladaudio')
+    const add = [{ op: 'addTrack', name: 'Song', file: song, at: 1 }]
+    const made = await cli(
+      ['audio', 'apply', voice, '--ops', ops(dir, 'add.json', add), '--out', project],
+      dir,
+    )
+    expect(made.code, made.stderr).toBe(0)
+    const media = () =>
+      Object.entries(unzipSync(readFileSync(project))).find(([n]) => n.endsWith('.gladmusic'))![1]
+    expect(Buffer.from(media()).equals(readFileSync(song))).toBe(true)
+
+    const track = async () => {
+      const read = await cli(['audio', 'read', project], dir)
+      return JSON.parse(read.stdout).detail.tracks[1]
+    }
+    const [clip] = (await track()).clips
+    expect(clip).toMatchObject({ from: 1, score: 'song.gladmusic' })
+
+    // half as fast, so longer
+    score.global.bpm /= 2
+    writeFileSync(song, serialize(score))
+    const swap = [{ op: 'replaceSound', track: 't2', at: 1, file: song }]
+    const again = await cli(['audio', 'apply', project, '--ops', ops(dir, 'swap.json', swap)], dir)
+    expect(again.code, again.stderr).toBe(0)
+    expect((await track()).clips[0].to).toBeGreaterThan(clip.to + 1)
+    expect(Buffer.from(media()).equals(readFileSync(song))).toBe(true)
+  })
+
   it('audio apply keeps a .gladaudio a project, file or folder, and renders its mix', async () => {
     const dir = tempDir()
     const voice = tone(dir, 'voice.wav', 2, 0.25)
@@ -368,7 +406,7 @@ describe('audio projects in the CLI', () => {
     expect((await cli(make, dir)).code).toBe(0)
     const zip = unzipSync(readFileSync(newer))
     const json = JSON.parse(new TextDecoder().decode(zip['project.json']))
-    json.minor = 2
+    json.minor = 9
     json.automation = 'automation.json'
     zip['project.json'] = new TextEncoder().encode(JSON.stringify(json))
     zip['automation.json'] = new TextEncoder().encode('{"lanes":[]}')

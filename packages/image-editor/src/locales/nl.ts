@@ -357,7 +357,6 @@ export default {
   truncated: 'Dit bestand is beschadigd: een deel van de afbeelding ontbreekt.',
   savedFlat:
     'Opgeslagen als één afgevlakte afbeelding: alleen een PSD- of .gladimage-bestand behoudt de lagen.',
-  savedAdjustments: 'Deze aanpassingslagen zijn als pixels opgeslagen in de PSD: {layers}',
   rawNoPreview: 'Dit RAW-bestand van de camera bevat geen voorbeeldafbeelding om te openen.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Bulkconversie',
@@ -458,7 +457,6 @@ export default {
   documentInfo: 'Documentinformatie',
   pngTextDamaged:
     'De afbeelding is niet opgeslagen: de tekst of de structuur van het PNG-bestand is beschadigd ({chunk}).',
-  // English until translated
   autoTone: 'Automatische tooncorrectie',
   autoColor: 'Automatische kleurcorrectie',
   autoEnhance: 'Automatisch verbeteren…',
@@ -484,7 +482,19 @@ export default {
   brushDragKeysMac: '⌃⌥-slepen',
   filmGrain: 'Filmkorrel',
   vignette: 'Vignettering',
+  lightLeak: 'Light leak',
+  halation: 'Halation',
+  halftone: 'Halftone',
+  glitch: 'Glitch',
+  pencilSketch: 'Pencil sketch',
+  comic: 'Comic',
   roughness: 'Ruwheid',
+  variation: 'Variation',
+  inks: 'Inks',
+  colorInks: 'Four colors',
+  shading: 'Shading',
+  colorSteps: 'Color steps',
+  lineWidth: 'Line width',
   roundness: 'Rondheid',
   looks: 'Fotostijlen',
   scale: 'Schaal',

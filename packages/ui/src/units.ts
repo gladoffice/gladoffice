@@ -28,7 +28,7 @@ export type Unit =
   | 'line'
 
 /**
- * The one exception to untranslated symbols (owner decision, 2026-12-10): Docs' characters
+ * The one exception to untranslated symbols (decision 2026-12-10): Docs' characters
  * and lines read as Word writes them in Chinese, Japanese and Korean. The only table of
  * those labels; a change of wording is a change here.
  */

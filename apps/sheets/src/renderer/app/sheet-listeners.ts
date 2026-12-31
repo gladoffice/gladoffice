@@ -17,6 +17,7 @@ import {
   holdsVisuals,
   inheritDuplicateFileState,
   lazySheetMeta,
+  UNDO_STEPS,
   type UniverRuntime,
   type LazyWorkbookState,
 } from '../univer-state'
@@ -38,6 +39,7 @@ import {
   DOCS_NORMAL_EDITOR_UNIT_ID_KEY,
   DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY,
   IUndoRedoService,
+  RANGE_TYPE,
   type IUndoRedoItem,
   type IRange,
   type IWorksheetData,
@@ -124,9 +126,6 @@ interface JournalListenerDeps {
   readonly sparklineDisposablesRef: RefObject<{ dispose(): void }[]>
   readonly sparklineTimerRef: RefObject<ReturnType<typeof setTimeout> | null>
 }
-
-/** how many steps Univer's history keeps */
-const UNDO_STEPS = 20
 
 export function installJournalListener(deps: JournalListenerDeps) {
   const {
@@ -517,6 +516,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
       const isGrowth =
         structuralOp.kind === 'insert-rows' &&
         !isUndo(params) &&
+        // a person's insert is of whole rows, a paste's of the columns pasted
+        params.range?.rangeType !== RANGE_TYPE.ROW &&
         end ===
           runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(structuralSheetId)?.getMaxRows()
       const hidden = isGrowth ? dressNewLines(runtime, state, structuralSheetId, 'row') : []
@@ -551,6 +552,15 @@ export function installJournalListener(deps: JournalListenerDeps) {
       })
       refreshLazyVisuals(state)
       redrawCellVisuals(state)
+      // a chart over these lines has a point more or less; the one before them, as a range
+      // whose last line went ends there
+      const from = Math.max(0, structuralOp.index - 1)
+      queueChartDataSync(structuralSheetId, {
+        startRow: structuralOp.kind.endsWith('rows') ? from : 0,
+        endRow: Infinity,
+        startColumn: structuralOp.kind.endsWith('rows') ? 0 : from,
+        endColumn: Infinity,
+      })
       moveFilters(state, structuralSheetId, structuralOp)
       movePivotSources(state, structuralSheetId, structuralOp)
       // Allow-edit ranges are kept in screen space; the page-break

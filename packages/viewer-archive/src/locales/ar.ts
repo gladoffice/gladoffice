@@ -13,6 +13,7 @@ export default {
   empty: 'هذا الأرشيف فارغ.',
   noMatch: 'لا توجد عناصر مطابقة.',
   tooLarge: 'أكبر من أن يُفك ضغطه',
+  unpacking: 'Unpacking {name}…',
   extracting: 'جارٍ استخراج {done} من {total}…',
   extracted:
     '{count, plural, zero {لم يُستخرج أي ملف.} one {تم استخراج ملف واحد.} two {تم استخراج ملفين.} few {تم استخراج # ملفات.} many {تم استخراج # ملفًا.} other {تم استخراج # ملف.}}',

@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest'
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
 import { GLADOFFICE_MIME } from './formats'
 import { gladJsonEntries, readGlad, writeGlad } from './glad-package'
-import { newNotes, pageNames } from './glad-files'
+import { newNotes, packageJson, pageNames } from './glad-files'
+import { opaqueElement } from './glad-unknown'
 import { createDocument, createImage, createPage, createShape, createText } from '../utils/factory'
 import type { ArtboardDocument } from '../types'
 import { packageOf } from '../../tests/glad-package-of'
@@ -245,6 +246,51 @@ describe('.glad schema 6 files', () => {
     ])
   })
 
+  it('a file with a slide timeline is minor 1 and any other minor 0', async () => {
+    const documentJson = async () => JSON.parse(filesOf(await writeGlad(doc))['document.json']!)
+    const doc = createDocument({ width: 100, height: 100 })
+    expect(await documentJson()).not.toHaveProperty('minor')
+    const timeline = { length: 3000, segments: [{ start: 0, notes: 'a' }, { start: 1000 }] }
+    doc.pages[0]!.timeline = timeline
+    expect(await documentJson()).toMatchObject({ schema: 6, minor: 1 })
+    const notes = newNotes()
+    const back = await readGlad(await writeGlad(doc), notes)
+    expect(back.pages[0]!.timeline).toEqual(timeline)
+    expect(notes).toEqual(newNotes())
+  })
+
+  it('a recorded talk survives a save and a malformed one is dropped', async () => {
+    const doc = deck(2)
+    const [a, b] = doc.pages.map((page) => page.id)
+    doc.recording = {
+      duration: 9200,
+      voice: 'data:audio/webm;base64,GkXfowEAAAAAAAAf',
+      slides: [
+        { page: a!, at: 0, clicks: [2100], on: [{ at: 3000, id: 'x' }] },
+        { page: b!, at: 6300 },
+        { page: a!, at: 7000, back: true },
+      ],
+      screens: [{ at: 8000, end: 9200, color: 'black' }],
+      ink: [{ page: a!, at: 100, end: 400, gone: 900, d: 'M10 20 L30 40' }],
+      laser: [
+        [
+          [1000, 10, 20],
+          [1100, 12, 20],
+        ],
+      ],
+    }
+    const bytes = await writeGlad(doc)
+    const document = JSON.parse(filesOf(bytes)['document.json']!)
+    // the voice is a file of its own, and the file says it needs the version that knows a talk
+    expect(document.recording.voice).toMatch(/^media\/[0-9a-f]{16}\.weba$/)
+    expect(document.minor).toBe(1)
+    const notes = newNotes()
+    expect((await readGlad(bytes, notes)).recording).toEqual(doc.recording)
+    expect(notes).toMatchObject({ resets: [], unknown: [] })
+    doc.recording.slides[1]!.at = 9300
+    expect(await readGlad(await writeGlad(doc))).not.toHaveProperty('recording')
+  })
+
   it('a newer minor opens with the fields it does not know dropped and says so', async () => {
     const shape = { id: 's', type: 'shape', x: 0, y: 0, width: 10, height: 10 }
     const newer = fileDoc(
@@ -264,9 +310,48 @@ describe('.glad schema 6 files', () => {
     )
     expect(doc.pages[0]!.elements).toHaveLength(1)
     expect(doc).not.toHaveProperty('minor')
+    // also for a caller that asks for no notes, as the CLI's conversions do
+    expect((await readGlad(packageOf(newer))).pages).toHaveLength(1)
     // the same unknown field in a file of this minor is refused
     await expect(readGlad(packageOf({ ...newer, minor: 0 }))).rejects.toThrow('unknown field')
     await expect(readGlad(packageOf({ ...newer, minor: -1 }))).rejects.toThrow('minor is not')
+  })
+
+  it('a file is minor 1 only when it uses a field minor 1 brought', async () => {
+    const at = { x: 0, y: 0, width: 10, height: 10 }
+    const shape = (more = {}) => ({ id: 's', type: 'shape', ...at, ...more })
+    const group = (children: unknown[], more = {}) => ({
+      ...{ id: 'g', type: 'group', ...at, children },
+      ...more,
+    })
+    const step = { effect: 'fade', duration: 500, delay: 0, order: 0, trigger: 'click' }
+    const kept = { ...step, pptxPreset: 'entr:10:0' }
+    const diagram = { layout: 'basic-list', nodes: [{ id: 'n', text: 'One', level: 0 }] }
+    const master = { id: 'm', name: 'M', kind: 'master', page: { id: 'mp', elements: [] } }
+    const layout = { id: 'l', name: 'L', kind: 'layout', page: { id: 'lp', elements: [] } }
+    const minor = (elements: unknown[], more = {}) =>
+      JSON.parse(packageJson(fileDoc({ elements }, more)).get('document.json')!).minor
+    expect(minor([shape({ animation: step }), group([shape()])])).toBeUndefined()
+    expect(minor([], { masters: [master, layout] })).toBeUndefined()
+    expect(minor([group([shape()], { diagram })])).toBe(1)
+    expect(minor([group([group([shape()], { diagramParts: { s: 'n' } })])])).toBe(1)
+    expect(minor([shape({ animation: kept })])).toBe(1)
+    // on a fly-through's canvas and in its scene too
+    const smartArt = { element: group([shape()], { diagram }) }
+    expect(minor([], { flyThrough: { kind: 'canvas', decorations: [smartArt] } })).toBe(1)
+    expect(minor([], { flyThrough: { kind: 'fixed', objects: [smartArt] } })).toBe(1)
+    // an unknown element's own field of that name is not ours
+    const unknown = { type: 'flowchart', diagram: 'A --> B' }
+    expect(minor([{ ...unknown, [opaqueElement]: { original: unknown } }])).toBeUndefined()
+    expect(minor([shape({ animations: [step, kept] })])).toBe(1)
+    const copy = { ...layout, copyOf: { id: 'x', elements: {} } }
+    expect(minor([], { masters: [master, copy] })).toBe(1)
+    const onMaster = { ...master, page: { id: 'mp', elements: [group([], { diagram })] } }
+    expect(minor([], { masters: [onMaster] })).toBe(1)
+    // this version knows the minor it writes: the file is not a newer one
+    const notes = newNotes()
+    await readGlad(packageOf(fileDoc({ elements: [shape({ animation: kept })] })), notes)
+    expect(notes.newer).toBeUndefined()
   })
 
   it('the reader names each value it resets or drops in its notes', async () => {

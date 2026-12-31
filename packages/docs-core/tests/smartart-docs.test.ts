@@ -9,9 +9,9 @@ import { validateOoxml, xmllintAvailable } from '../../../tools/ooxml-validate/v
 import { editorExtensions } from '../src/editor/extensions'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/editor/convert'
 import { executeTool } from '../src/ai/tools'
-import { smartArtActionAttrs, newSmartArtAttrs } from '../src/editor/smartart'
+import { smartArtActionAttrs, smartArtCommand, newSmartArtAttrs } from '../src/editor/smartart'
 import { diagramSpecOf } from '../src/editor/extensions/protected-box-spec'
-import { selectedSmartArt, smartArtCommand } from '../src/editor/smartart-pick'
+import { selectedSmartArt } from '../src/editor/smartart-pick'
 import type { Diagram } from '@gladoffice/diagram-core'
 import { wordPictureSrc } from '../src/editor/image-actions'
 

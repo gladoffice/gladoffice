@@ -130,6 +130,13 @@
     changed = false
   }
 
+  // the keyboard may leave the open palette and change what the colour is for (a theme's Light or
+  // Dark): a held colour is picked first, for what it was chosen for
+  function leave(event: FocusEvent): void {
+    const to = event.relatedTarget as Node | null
+    if (held && to && !wrap?.contains(to)) close()
+  }
+
   // a held colour is the user's pick even when an outer popover's Escape unmounts the field
   onDestroy(() => {
     if (held) onPick(held)
@@ -158,6 +165,7 @@
   class="menu-select"
   class:color-split={split}
   onclick={(event) => event.preventDefault()}
+  onfocusout={leave}
   onchange={(event) => {
     // the hex field's own change on blur is not a pick: only the close reports one
     if (event.target !== wrap) event.stopPropagation()

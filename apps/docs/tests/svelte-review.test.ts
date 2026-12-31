@@ -71,6 +71,7 @@ function review() {
     protectActive: false,
     onProtectDoc: vi.fn(),
     onCompare: vi.fn(),
+    onAccessibility: vi.fn(),
     readOnly: false,
   })
   const target = document.body.appendChild(document.createElement('div'))
@@ -147,6 +148,7 @@ it('Docs Svelte Review dispatches comment commands and revision menus', async ()
     ['ribbonTrackChanges', 'onTrackChanges', true],
     ['ribbonSpellcheckBtn', 'onSpellcheck', false],
     ['ribbonCompare', 'onCompare', undefined],
+    ['ribbonAccessibility', 'onAccessibility', undefined],
     ['ribbonProtectDoc', 'onProtectDoc', undefined],
   ] as const) {
     await ui.click(key)

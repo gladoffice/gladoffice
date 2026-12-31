@@ -124,6 +124,7 @@ export default {
   'ribbon.protect.redactText': '标记文本',
   'ribbon.protect.redactArea': '标记区域',
   'ribbon.protect.applyRedactions': '应用',
+  'ribbon.protect.hiddenData': 'Remove hidden data',
   'ribbon.protect.removeMetadata': '删除元数据',
   'ribbon.layout.insert': '插入',
   'ribbon.layout.delete': '删除',
@@ -329,8 +330,6 @@ export default {
   'dialogs.link.submit': '添加链接',
   'dialogs.properties.title': '文档属性',
   'dialogs.properties.titleField': '标题',
-  'dialogs.properties.author': '作者',
-  'dialogs.properties.subject': '主题',
   'dialogs.properties.keywords': '关键词',
   'dialogs.properties.creator': '创建应用程序',
   'dialogs.properties.file': '文件',
@@ -343,6 +342,13 @@ export default {
   'dialogs.properties.encrypted': '已加密',
   'dialogs.properties.notEncrypted': '未加密',
   'dialogs.properties.signatures': '数字签名',
+  'dialogs.properties.accessibility': 'Accessibility',
+  'dialogs.properties.nothingMissing': 'Title, language, tags and form fields: nothing missing',
+  'dialogs.properties.noTitle': 'No title',
+  'dialogs.properties.noLanguage': 'No language',
+  'dialogs.properties.notTagged': 'No tags for screen readers',
+  'dialogs.properties.noTooltips': 'Form fields without a tooltip: {count} (pages: {pages})',
+  'dialogs.properties.noTabOrder': 'No Tab order set (pages: {pages})',
   'dialogs.protect.title': '密码保护',
   'dialogs.protect.body': '使用AES-256加密本文档。',
   'dialogs.protect.userPassword': '打开文档的密码',
@@ -383,6 +389,24 @@ export default {
   'dialogs.applyRedactions.removed': '同时移除了以下表单域和批注：{items}',
   'dialogs.applyRedactions.elsewhere': '涂黑的文字仍存在于：{places}',
   'dialogs.applyRedactions.unsearched': '未搜索：{places}',
+  'dialogs.hiddenData.found':
+    'The PDF is written anew with only what its pages show, its links and its bookmarks. This is removed:',
+  'dialogs.hiddenData.none':
+    'No hidden data was found. Remove still writes the file anew, without what earlier saves may have left in it.',
+  'dialogs.hiddenData.stays':
+    'What the pages draw stays, also text that does not show, such as recognized text, and cropped parts of pictures.',
+  'dialogs.hiddenData.forms': 'Form fields (their values stay on the pages)',
+  'dialogs.hiddenData.scripts': 'Scripts and actions',
+  'dialogs.hiddenData.tags': 'Tags for screen readers',
+  'dialogs.hiddenData.other': 'Other data',
+  'dialogs.hiddenData.signed':
+    'This PDF is digitally signed, and its signatures would no longer be valid. Use a copy without signatures.',
+  'dialogs.hiddenData.redactions':
+    'Apply the redactions first: the text under the marks would stay in the file.',
+  'dialogs.hiddenData.refused':
+    'This PDF cannot be written anew safely: it has hidden layers, an XFA form or something that cannot be read. Nothing was changed.',
+  'dialogs.hiddenData.changed':
+    'The document changed in the meantime. Open Remove hidden data again.',
   'dialogs.removeMetadata.signed': '此PDF已添加数字签名。删除元数据会重写整个文件，导致签名失效。',
   'dialogs.createId.title': '新建数字身份',
   'dialogs.createId.body': '创建自签名证书并保存为.p12文件。',
@@ -650,6 +674,7 @@ export default {
   'forms.xfa.saveTitle': '保存此XFA表单？',
   'forms.xfa.saveMessage': '保存此PDF可能导致XFA表单数据丢失。继续前请保留原始文件的副本。',
   'forms.xfa.continueSave': '仍然保存',
+  'protect.hiddenDataRemoved': 'Hidden data removed.',
   'protect.metadataRemoved': '已删除文档元数据。',
   'protect.alreadyEncrypted': '文档已受保护。如需更改，请先解除保护。',
   'protect.signHint': '拖出方框以创建可见签名，或单击页面创建不可见签名。',

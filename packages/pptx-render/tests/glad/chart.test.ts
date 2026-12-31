@@ -20,6 +20,29 @@ const box = {
 }
 const draw = (model: ChartModel) => buildChartNode('c', 'c', model, box, vp, metrics)
 
+describe('value axis of horizontal bars', () => {
+  it('the label at the right end stays in the frame', () => {
+    for (const reversed of [false, true]) {
+      const node = draw({
+        kind: 'bar',
+        barDir: 'bar',
+        grouping: 'percentStacked',
+        categories: ['A'],
+        series: [{ name: 'S', values: [2] }],
+        valAxis: { labelSizePt: 18, reversed },
+      })!
+      const labels = node.labels.filter((l) => l.text.endsWith('%'))
+      const style = { fontFamily: 'Calibri', fontSizePx: labels[0]!.fontSizePx }
+      const end = Math.max(
+        ...labels.map(
+          (l) => l.x + metrics.measure(l.text, { ...style, bold: false, italic: false }),
+        ),
+      )
+      expect(end).toBeLessThanOrEqual(box.w)
+    }
+  })
+})
+
 describe('chart legends', () => {
   const bars = (legendPos: 'b' | 'r'): ChartModel => ({
     kind: 'bar',

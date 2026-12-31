@@ -26,7 +26,7 @@ import {
 } from './encoder'
 import { openPage, type CapturedPage, type PageSession } from './layers'
 import { codeToRun, type RunCode } from './code'
-import { simplifiedEffects, stillArtwork } from './split'
+import { hasMovingField, simplifiedEffects, stillArtwork } from './split'
 import { outputSize, pageFrames, placementIn, planVideo, type VideoPlan } from './plan'
 import { makeCanvas, runFrames, type PageSource, type VideoJob } from './run'
 import { videoTags } from './tags'
@@ -36,7 +36,7 @@ import { planAudio, type PlannedSound } from './audio-plan'
 import { framesIn, sourceKey, type AudioJob } from './audio-mix'
 import { readSources } from './audio-read'
 import { decodeAudio } from './audio-decode'
-import { probeSound } from '../../media/probe'
+import { probeSound, probeSoundStart } from '../../media/probe'
 import { captionMeasurer, captionPicture, captionSpans } from './captions'
 import type { ExportChoice } from './animated-image'
 import { filmJob } from './look'
@@ -58,6 +58,8 @@ interface VideoExportOptions {
   sound?: boolean
   /** burn its captions into the frames (a video; docs/spec/video.md, 10) */
   captions?: boolean
+  /** ms a video document stops at, as `planVideo` takes it */
+  longest?: number
   /** the encoder's quality (a video); absent: high */
   quality?: VideoQuality
   /** which code elements run (docs/spec/code-layer.md, 8); absent: none, their posters show */
@@ -73,7 +75,8 @@ interface VideoExportOptions {
  * `mp4-size` (its H.264 encoder refuses only this size or frame rate; tells `fallback`'s cause),
  * `simplified` (effects and transitions turning in 3-D, drawn flat, listed in `simplified`),
  * `artwork-still` (an animated picture from another app is drawn still), `living-still` (a
- * living picture is drawn still: no WebGL in the worker or on the page), `code-not-run` (a code
+ * living picture is drawn still: no WebGL in the worker or on the page), `lightfield-still` (a
+ * light field of a design, deck or website is drawn still), `code-not-run` (a code
  * element showed its poster: not run, or its code stopped).
  */
 type VideoNote =
@@ -90,6 +93,7 @@ type VideoNote =
   | 'simplified'
   | 'artwork-still'
   | 'living-still'
+  | 'lightfield-still'
   | 'code-not-run'
 
 interface VideoExportResult {
@@ -133,6 +137,7 @@ async function audioJob(
       (await import('@gladoffice/audio-core/sound-clip')).renderSynthClip(s, rate),
     // a clip whose sound track the browser cannot decode is named in the notice
     hasSound: probeSound,
+    soundStart: probeSoundStart,
   })
   const playing = sounds.filter((s) => sources.has(sourceKey(s)))
   if (!playing.length) return { job: null, skipped }
@@ -172,7 +177,8 @@ export async function exportVideo(
 ): Promise<VideoExportResult> {
   const code = await codeToRun(doc, opts.pages, opts.runCode)
   doc = drawableDocument(doc, t('Needs a newer GladOffice'), t('Code'))
-  const plan = planVideo(doc, { pages: opts.pages, perPage: opts.perPage })
+  const { pages, perPage, longest } = opts
+  const plan = planVideo(doc, { pages, perPage, longest })
   if (!plan.pages.length) throw new Error('There are no pages to export')
   const size = outputSize(doc.width, doc.height, opts.resolution)
   const env = await browserEncoders(size.width, size.height, opts.fps)
@@ -198,7 +204,9 @@ export async function exportVideo(
   const simplified = simplifiedEffects(plan)
   if (simplified.length) notes.add('simplified')
   // an animated SVG without the SVG editor's metadata is drawn still (svg-editor.md)
-  if (stillArtwork(plan.pages.map((p) => doc.pages[p.index]!))) notes.add('artwork-still')
+  const shown = plan.pages.map((p) => doc.pages[p.index]!)
+  if (stillArtwork(shown)) notes.add('artwork-still')
+  if (!isVideo(doc) && hasMovingField(shown)) notes.add('lightfield-still')
   // the sound (docs/spec/video.md, 4): a GIF has none; a video has it when asked for
   // an animated image (GIF, APNG, WebP) has none: its sounds are looked at for the notice
   const still = opts.format === 'gif' || opts.format === 'apng' || opts.format === 'webp'
@@ -274,7 +282,7 @@ export async function exportVideo(
           number: planned.index + 1,
           fonts,
           clicks: planned.clicks,
-          video: isVideo(doc),
+          video: isVideo(doc) || !!page.timeline,
           code: code.run,
           times: pageFrames(plan, i, opts.fps),
           // a deck's fly-through is drawn frame by frame under its fill-less pages (fly-through.ts); a

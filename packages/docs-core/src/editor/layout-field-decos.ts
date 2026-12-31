@@ -2,6 +2,7 @@
 // Body fields evaluated against the page layout (PAGEREF; docs/spec/docs-layout-fields.md):
 // the cached result is hidden and the layout's result drawn in its place, as decorations
 // only, so the document model and its saved XML keep the file's cached text.
+import { bookmarkNames } from './bookmarks'
 import { Extension } from '@tiptap/core'
 import type { Mark, Node as PmNode } from '@tiptap/pm/model'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
@@ -74,18 +75,9 @@ export function instrFieldRanges(doc: PmNode): FieldRange[] {
 
 /** layout inputs of one top-level block: its style, text and every bookmark it holds */
 export function layoutParaOf(node: PmNode, top: number): LayoutPara {
-  const bookmarks: string[] = []
-  const collect = (n: PmNode) => {
-    for (const key of ['bookmarks', 'hiddenBookmarks'] as const) {
-      const list = n.attrs?.[key] as unknown
-      if (Array.isArray(list)) bookmarks.push(...(list as string[]))
-    }
-  }
-  collect(node)
+  const bookmarks = bookmarkNames(node).slice()
   node.descendants((n) => {
-    if (n.isText) return false
-    collect(n)
-    return true
+    bookmarks.push(...bookmarkNames(n))
   })
   const styleId = node.attrs?.styleId as string | null | undefined
   // a protected passthrough block shows its preview text

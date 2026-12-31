@@ -256,7 +256,7 @@ it('a paragraph whose list form field goes with its change can be typed in again
     '<w:r><w:instrText xml:space="preserve"> FORMDROPDOWN </w:instrText></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>'
   const text = '<w:r><w:t>Kept</w:t></w:r>'
   const caption =
-    '<w:p><w:r><w:t xml:space="preserve">Table </w:t></w:r><w:fldSimple w:instr=" SEQ Table "><w:r><w:t>1</w:t></w:r></w:fldSimple>'
+    '<w:p><w:r><w:t xml:space="preserve">Table </w:t></w:r><w:fldSimple w:instr=" DOCPROPERTY Table "><w:r><w:t>1</w:t></w:r></w:fldSimple>'
   const bodyXml = `<w:p>${text}<w:ins ${BY}>${list}</w:ins></w:p>${PLAIN}${caption}<w:ins ${BY}><w:r><w:t>new</w:t></w:r></w:ins></w:p>${PLAIN}`
   const { controller, bytes, parts, all } = await open('text box', () => ({ bodyXml }))
   const { editor } = controller
@@ -275,7 +275,7 @@ it('a paragraph whose list form field goes with its change can be typed in again
 
 it('a caption renamed before Reject All keeps the name and its change, and is named as left', async () => {
   const text = (words: string) => `<w:r><w:t xml:space="preserve">${words}</w:t></w:r>`
-  const seq = `<w:fldSimple w:instr=" SEQ Table ">${text('1')}</w:fldSimple>`
+  const seq = `<w:fldSimple w:instr=" DOCPROPERTY Table ">${text('1')}</w:fldSimple>`
   const ins = (inner: string) => `<w:ins ${BY}>${inner}</w:ins>`
   for (const [caption, change] of [
     [`${text('Table ')}${ins(seq)}${text(' Title')}`, ins(seq)],
@@ -335,6 +335,22 @@ it('a nested table copied before Accept All and pasted after it is named as left
   const copy = copied.type.create(placeless(copied))
   editor.view.dispatch(editor.state.tr.insert(pos + node.nodeSize, copy))
   await all('accept', 'some tracked changes stay in the file')
+})
+
+it('a header part of any name is settled', async () => {
+  const zip = await JSZip.loadAsync(await buildDocx(PLACES.header!))
+  const name = Object.keys(zip.files).find((path) => /header\d*\.xml$/.test(path))!
+  const own = 'header_default.xml'
+  for (const path of Object.keys(zip.files)) {
+    const xml = zip.files[path]!.dir ? null : await zip.file(path)!.async('string')
+    if (xml?.includes(name.slice('word/'.length)))
+      zip.file(path, xml.replaceAll(name.slice('word/'.length), own))
+  }
+  zip.file(`word/${own}`, await zip.file(name)!.async('string')).remove(name)
+  const settled = await settleOutside(await zip.generateAsync({ type: 'uint8array' }), 'accept')
+  const parts = await partsOf(settled!.bytes)
+  expect(pending(parts)).toEqual([])
+  expect(parts[`word/${own}`]).toContain('new</w:t>')
 })
 
 it('a source that cannot be read again: nothing is changed, and one message says so', async () => {

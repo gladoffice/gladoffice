@@ -459,7 +459,7 @@ export function cloneChildren(pm: HTMLElement, origin: number, factor: number): 
   const kids: CloneChild[] = []
   let gapAccum = 0
   const read = flowRects(pm)
-  for (const el of Array.from(pm.children) as HTMLElement[]) {
+  for (const [index, el] of (Array.from(pm.children) as HTMLElement[]).entries()) {
     const rect = read(el.getBoundingClientRect())
     if (el.classList.contains('page-gap') || el.classList.contains('page-float-host')) {
       gapAccum += rect.height
@@ -478,7 +478,7 @@ export function cloneChildren(pm: HTMLElement, origin: number, factor: number): 
       !el.classList.contains('doc-table-float-flow')
     if (!float) gapAccum += innerGap
     kids.push({
-      html: cloneBlockHtml(el),
+      html: cloneBlockHtml(el, index),
       vTop,
       vBottom: vTop + h,
       mt: el.matches('.doc-vert-block:not(.doc-vert-lead)') ? 0 : parseFloat(cs.marginTop) || 0,
@@ -530,7 +530,12 @@ export function shouldPruneClones(pages: number, elements: number): boolean {
  * (data-base-rowspan): the canvas grows rowspans to bridge the phantom rows,
  * but the clone hides/drops them, so the grown spans would swallow real rows.
  */
-export function cloneBlockHtml(el: HTMLElement): string {
+export function cloneBlockHtml(el: HTMLElement, index: number): string {
+  // the same block on every sheet, for the PDF's tags (document-accessibility.md, Part B)
+  return blockHtml(el).replace(/^<[\w-]+/, (tag) => `${tag} data-pv-block="${index}"`)
+}
+
+function blockHtml(el: HTMLElement): string {
   if (!el.querySelector('tr.page-gap, tr.page-repeat-header, [data-base-rowspan]')) {
     return el.outerHTML
   }
@@ -738,9 +743,11 @@ export const EDGE_LEAK_PX = 12
 
 /** The windows of a floating table shown apart: its repeated header, then its rows. */
 export const tableWindows = ({ from, to, y, repeatHeader: header }: PageTablePiece) => [
-  ...(header ? [{ from: header.top, to: header.top + header.height, top: y - header.height }] : []),
+  ...(header
+    ? [{ from: header.top, to: header.top + header.height, top: y - header.height, isHeader: true }]
+    : []),
   // the outer half of its last border
-  { from, to: to + 1, top: y },
+  { from, to: to + 1, top: y, isHeader: false },
 ]
 
 /**

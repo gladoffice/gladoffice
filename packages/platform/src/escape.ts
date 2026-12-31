@@ -11,6 +11,14 @@ const ENTITIES: Record<string, string> = {
   "'": '&#39;',
 }
 
-/** `&`, `<`, `>`, `"` and `'` as character references. */
+/**
+ * `&`, `<`, `>`, `"` and `'` as character references. XML has no form for the other control
+ * characters, and a file with one does not open: the page and column breaks of a PDF's text
+ * become spaces, the rest go.
+ */
 export const escapeMarkup = (text: string | number): string =>
-  String(text).replace(/[&<>"']/g, (char) => ENTITIES[char]!)
+  String(text).replace(
+    // eslint-disable-next-line no-control-regex -- the characters XML cannot hold are the subject
+    /[&<>"'\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,
+    (char) => ENTITIES[char] ?? (/[\v\f]/.test(char) ? ' ' : ''),
+  )

@@ -46,7 +46,7 @@ function worksheet(rows: number, merges: Merge[] = [], columns = 2): PrintWorksh
       )
       return {
         getDisplayValues: () => grid,
-        getValues: () => grid,
+        getCellDatas: () => grid.map((line) => line.map((v) => ({ v }))),
         getCellStyleData: () => null,
         getCellData: () => null,
       }
@@ -345,7 +345,7 @@ describe('buildPrintPages', () => {
         )
         return {
           getDisplayValues: () => grid,
-          getValues: () => grid,
+          getCellDatas: () => grid.map((line) => line.map((v) => ({ v }))),
           getCellStyleData: () => null,
           getCellData: () => null,
         }

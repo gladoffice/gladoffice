@@ -103,6 +103,7 @@ function deck(): ArtboardDocument {
     { id: 's1', name: 'One', start: doc.pages[0]!.id },
     { id: 's2', name: 'Two', start: 'p2' },
   ]
+  doc.recording = { duration: 1000, slides: [{ page: 'p2', at: 0 }] }
   return doc
 }
 
@@ -585,6 +586,29 @@ const CASES: [string, unknown[], () => void][] = [
     () => expect(doc().pages[1]!.camera).toEqual({ move: 'push-in', amount: 0.04 }),
   ],
   [
+    'setSlideTimeline',
+    [
+      {
+        op: 'setSlideTimeline',
+        page: 0,
+        length: 4000,
+        segments: [{ start: 0, notes: 'Hello' }, { start: 1500 }],
+        times: [{ id: 'a', start: 1500 }],
+      },
+      { op: 'setSlideTimeline', page: 1, length: 2000 },
+      { op: 'setSlideTimeline', page: 1, length: null },
+    ],
+    () => {
+      expect(doc().pages[0]!.timeline).toEqual({
+        length: 4000,
+        segments: [{ start: 0, notes: 'Hello' }, { start: 1500 }],
+      })
+      expect(el('a').time).toEqual({ start: 1500 })
+      expect(el('c').animation).toMatchObject({ trigger: 'auto', at: expect.any(Number) })
+      expect(doc().pages[1]).not.toHaveProperty('timeline')
+    },
+  ],
+  [
     'autoAnimate',
     [{ op: 'autoAnimate', page: 0 }],
     () => expect(el('t').animation ?? el('t').animations).toBeTruthy(),
@@ -744,6 +768,11 @@ const CASES: [string, unknown[], () => void][] = [
     'setShowSettings',
     [{ op: 'setShowSettings', loop: true }],
     () => expect(doc().show).toEqual({ loop: true }),
+  ],
+  [
+    'removeRecording',
+    [{ op: 'removeRecording' }],
+    () => expect(doc()).not.toHaveProperty('recording'),
   ],
   [
     'arrange places elements in a row, a column and a grid inside a box',

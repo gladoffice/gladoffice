@@ -29,7 +29,6 @@ import { paraBorderCss, paraBorderPadding, paraBorderPaddingDecls } from '../hf-
 import { paraFrameCss } from '../para-frame'
 import { DK_SIDE, dkBackground, dkBorder } from '../dark-page'
 import { fillInk } from '../shading-ink'
-import { frameBoxCss } from './pictures'
 
 /**
  * Custom schema mirroring the docx-engine Block model 1:1.
@@ -51,9 +50,9 @@ export const anchorAttrs = {
   styleId: { default: null as string | null },
   aiChanged: { default: false },
   /** user bookmark names starting in this paragraph */
-  bookmarks: { default: null as string[] | null },
+  bookmarks: { default: null as string[] | null, keepOnSplit: false },
   /** Word internal bookmarks (_Ref/_Toc…): kept out of the bookmark manager, written back verbatim on paragraph rebuild so cross-references don't break */
-  hiddenBookmarks: { default: null as string[] | null },
+  hiddenBookmarks: { default: null as string[] | null, keepOnSplit: false },
   /** Endpoints of cross-paragraph comment ranges (only one end in this paragraph); written back on paragraph rebuild to avoid orphan marks */
   commentStarts: { default: null as string[] | null },
   commentEnds: { default: null as string[] | null },
@@ -108,8 +107,6 @@ export const anchorAttrs = {
   shadingClear: { default: null as boolean | null },
   /** sides a direct w:pBdr resets to none: cancels the style-level border (display-only) */
   borderReset: { default: null as string | null },
-  /** JSON ParaFrameBox: w:framePr width/height/wrap the paragraph lays out in (display-only) */
-  frameBox: { default: null as string | null },
   /** w:sz (half-points) of the paragraph mark / dropped empty runs; sizes the line of run-less paragraphs */
   emptyRunSize: { default: null as number | null },
   /** w:rFonts of the paragraph mark / dropped empty runs; faces the line of run-less paragraphs */
@@ -126,7 +123,7 @@ export const anchorAttrs = {
   tabStops: { default: null as string | null },
   /** drop cap: JSON {type:'drop'|'margin',lines:number} */
   dropCap: { default: null as string | null },
-  /** positioned frame: JSON ParaFrame (w:framePr with a width) */
+  /** positioned frame: JSON ParaFrame (w:framePr) */
   frame: { default: null as string | null },
   /** w:pPr w:textDirection: tbRl | tbRlV | btLr (rendered inside frames) */
   textDirection: { default: null as string | null },
@@ -417,7 +414,6 @@ const CLIPBOARD_PARA_ATTR_TYPES: Record<string, 'string' | 'number' | 'boolean'>
   shadingDisplay: 'string',
   shadingClear: 'boolean',
   borderReset: 'string',
-  frameBox: 'string',
   emptyRunSize: 'number',
   emptyRunFont: 'string',
   markSize: 'number',
@@ -453,10 +449,14 @@ function clipboardParaPayload(attrs: Record<string, unknown>): string | null {
 }
 
 /** Inverse of clipboardParaPayload for parseHTML getAttrs: restores only
- *  whitelisted keys whose runtime type matches, null when absent/malformed. */
+ *  whitelisted keys whose runtime type matches, null when absent/malformed. HTML of
+ *  another program gives its alignment. */
 export function clipboardParaAttrs(el: HTMLElement): Record<string, unknown> | null {
   const raw = el.getAttribute?.('data-para')
-  if (!raw) return null
+  if (!raw) {
+    const align = (el.style.textAlign || (el.getAttribute('align') ?? '')).toLowerCase()
+    return ['center', 'right', 'justify'].includes(align) ? { align } : null
+  }
   let parsed: unknown
   try {
     parsed = JSON.parse(raw)
@@ -474,6 +474,67 @@ export function clipboardParaAttrs(el: HTMLElement): Record<string, unknown> | n
     attrs[key] = v
   }
   return Object.keys(attrs).length > 0 ? attrs : null
+}
+
+type Decls = { styles: string[]; classes: string[] }
+
+/** a paragraph's own line height and snapping to the grid, from its attributes */
+export function lineDecls(attrs: Record<string, unknown>): Decls {
+  const styles: string[] = []
+  const classes: string[] = []
+  const lineRule = (attrs.lineRule as 'auto' | 'atLeast' | 'exact' | null) ?? undefined
+  const lineRawTwips = attrs.lineRawTwips != null ? Number(attrs.lineRawTwips) : undefined
+  const lineSpacing = attrs.lineSpacing ? Number(attrs.lineSpacing) : undefined
+  const lh = cssLineHeight(lineRule, lineRawTwips, lineSpacing)
+  if (lh) styles.push(`line-height:${lh}`)
+  const lhCap = cssExactLineCap(lineRule, lineRawTwips)
+  if (lhCap) styles.push(`--doc-lh-cap:${lhCap}`)
+  const leadTop = cssLeadTop(lineRule, lineRawTwips, lineSpacing)
+  if (leadTop) styles.push(`--doc-lead-top:${leadTop}`)
+  // grid-doc span snapping (doc-style-css): fixed-height lines opt out (atLeast
+  // never snaps, including the line="0" opt-out form), multiples scale
+  if ((lineRule === 'exact' && lineRawTwips) || lineRule === 'atLeast') {
+    classes.push('doc-lh-fixed')
+  } else {
+    const mult =
+      lineSpacing ?? (lineRule === 'auto' && lineRawTwips ? lineRawTwips / 240 : undefined)
+    // explicit single (mult 1) still overrides an inherited style/doc multiple
+    if (mult) styles.push(`--doc-line-mult:${mult}`)
+  }
+  // w:snapToGrid=0: opt this paragraph out of docGrid line snapping (the
+  // round(up) expressions read the pitch var, so a local ~0 disables them;
+  // .doc-nosnap re-declares --doc-line-max as natural x mult on the paragraph
+  // AND its spans — an inline var would not reach spans, which .doc-page *
+  // re-declares per element)
+  if (attrs.snapToGrid === false) {
+    styles.push('--doc-grid-pitch:0.0001px')
+    classes.push('doc-nosnap')
+  }
+  return { styles, classes }
+}
+
+/** a paragraph's own space before and after */
+export function spaceDecls(attrs: Record<string, unknown>): Decls {
+  const styles: string[] = []
+  const classes: string[] = []
+  // explicit 0 must still emit (w:after="0" overrides the style/docDefaults margin)
+  // autospacing replaces the literal with Word's HTML auto value (14pt, measured);
+  // the sp-auto-* classes let CSS collapse it to 0 between two list items (Word)
+  if (attrs.spaceBeforeAuto) {
+    styles.push(`margin-top:${cssGridSpacingPt(WORD_AUTO_SPACING_PT)}`)
+    classes.push('sp-auto-b')
+  } else if (attrs.spaceBefore != null)
+    styles.push(`margin-top:${cssGridSpacingPt(Number(attrs.spaceBefore) / 20)}`)
+  if (attrs.spaceAfterAuto) {
+    styles.push(`margin-bottom:${cssGridSpacingPt(WORD_AUTO_SPACING_PT)}`)
+    classes.push('sp-auto-a')
+  } else if (attrs.spaceAfter != null)
+    styles.push(`margin-bottom:${cssGridSpacingPt(Number(attrs.spaceAfter) / 20)}`)
+  // direct w:contextualSpacing: same-style adjacency suppression / explicit opt-out
+  // (the style-level rules live in doc-style-css and honor these classes)
+  if (attrs.contextualSpacing === true) classes.push('ctx-sp')
+  else if (attrs.contextualSpacing === false) classes.push('ctx-sp-off')
+  return { styles, classes }
 }
 
 /**
@@ -583,41 +644,16 @@ export function blockAttrs(
       styles.push('--doc-line-factor:var(--doc-line-factor-latin,1.2)')
     }
   }
-  const lineRule = (node.attrs.lineRule as 'auto' | 'atLeast' | 'exact' | null) ?? undefined
-  const lineRawTwips = node.attrs.lineRawTwips != null ? Number(node.attrs.lineRawTwips) : undefined
-  const lineSpacing = node.attrs.lineSpacing ? Number(node.attrs.lineSpacing) : undefined
-  const lh = cssLineHeight(lineRule, lineRawTwips, lineSpacing)
-  if (lh) styles.push(`line-height:${lh}`)
+  const add = (more: Decls) => {
+    styles.push(...more.styles)
+    classes.push(...more.classes)
+  }
+  add(lineDecls(node.attrs))
   // w:hideMark cell: its last mark does not size the row (docs-word-fidelity.md, 9)
   // a rule alone there gets no text line either (styles.css .doc-mark-hidden)
   if (node.attrs.markHidden && (!node.textContent || spaceOnly)) {
     styles.push('line-height:0')
     classes.push('doc-mark-hidden')
-    attrs['class'] = classes.join(' ')
-  }
-  const lhCap = cssExactLineCap(lineRule, lineRawTwips)
-  if (lhCap) styles.push(`--doc-lh-cap:${lhCap}`)
-  const leadTop = cssLeadTop(lineRule, lineRawTwips, lineSpacing)
-  if (leadTop) styles.push(`--doc-lead-top:${leadTop}`)
-  // grid-doc span snapping (doc-style-css): fixed-height lines opt out (atLeast
-  // never snaps, including the line="0" opt-out form), multiples scale
-  if ((lineRule === 'exact' && lineRawTwips) || lineRule === 'atLeast') {
-    classes.push('doc-lh-fixed')
-    attrs['class'] = classes.join(' ')
-  } else {
-    const mult =
-      lineSpacing ?? (lineRule === 'auto' && lineRawTwips ? lineRawTwips / 240 : undefined)
-    // explicit single (mult 1) still overrides an inherited style/doc multiple
-    if (mult) styles.push(`--doc-line-mult:${mult}`)
-  }
-  // w:snapToGrid=0: opt this paragraph out of docGrid line snapping (the
-  // round(up) expressions read the pitch var, so a local ~0 disables them;
-  // .doc-nosnap re-declares --doc-line-max as natural x mult on the paragraph
-  // AND its spans — an inline var would not reach spans, which .doc-page *
-  // re-declares per element)
-  if (node.attrs.snapToGrid === false) {
-    styles.push('--doc-grid-pitch:0.0001px')
-    classes.push('doc-nosnap')
     attrs['class'] = classes.join(' ')
   }
   // list items already indent via padding; a margin would double-shift them.
@@ -642,23 +678,7 @@ export function blockAttrs(
     if (listGeometry && firstLine < 0) styles.push(`--li-hang:${-firstLine / 20}pt`)
     else if (!listGeometry || firstLine > 0) styles.push(`text-indent:${firstLine / 20}pt`)
   }
-  // explicit 0 must still emit (w:after="0" overrides the style/docDefaults margin)
-  // autospacing replaces the literal with Word's HTML auto value (14pt, measured);
-  // the sp-auto-* classes let CSS collapse it to 0 between two list items (Word)
-  if (node.attrs.spaceBeforeAuto) {
-    styles.push(`margin-top:${cssGridSpacingPt(WORD_AUTO_SPACING_PT)}`)
-    classes.push('sp-auto-b')
-  } else if (node.attrs.spaceBefore != null)
-    styles.push(`margin-top:${cssGridSpacingPt(Number(node.attrs.spaceBefore) / 20)}`)
-  if (node.attrs.spaceAfterAuto) {
-    styles.push(`margin-bottom:${cssGridSpacingPt(WORD_AUTO_SPACING_PT)}`)
-    classes.push('sp-auto-a')
-  } else if (node.attrs.spaceAfter != null)
-    styles.push(`margin-bottom:${cssGridSpacingPt(Number(node.attrs.spaceAfter) / 20)}`)
-  // direct w:contextualSpacing: same-style adjacency suppression / explicit opt-out
-  // (the style-level rules live in doc-style-css and honor these classes)
-  if (node.attrs.contextualSpacing === true) classes.push('ctx-sp')
-  else if (node.attrs.contextualSpacing === false) classes.push('ctx-sp-off')
+  add(spaceDecls(node.attrs))
   if (classes.length > 0) attrs['class'] = classes.join(' ')
   const shdBg = hexColor(node.attrs.shadingDisplay ?? node.attrs.shadingFill)
   // authored colors stay the declaration; the --dk-* twins feed the dark page (dark-page.ts)
@@ -699,9 +719,6 @@ export function blockAttrs(
       if (!listGeometry || side === 'top' || side === 'bottom') styles.push(`padding-${side}:0`)
     }
   }
-  // a positioned frame (below) models the same w:framePr; frameBox only covers frames without a width
-  if (node.attrs.frameBox && !node.attrs.frame)
-    styles.push(...frameBoxCss(String(node.attrs.frameBox)))
   if (node.attrs.tabStops) {
     // Tab advances are measured by TabStopExtension; bar stops only paint a rule.
     attrs['data-tab-stops'] = String(node.attrs.tabStops)
@@ -735,10 +752,11 @@ export function blockAttrs(
   if (node.attrs.frame) {
     try {
       const frame = JSON.parse(String(node.attrs.frame)) as ParaFrame
-      if (frame && frame.wTwips > 0) {
+      if (frame) {
         const fc = paraFrameCss(frame, node.attrs.textDirection as TextFlowDirection | null)
         attrs['class'] = [attrs['class'], ...fc.classes].filter(Boolean).join(' ')
         styles.push(...fc.styles)
+        Object.assign(attrs, fc.data)
       }
     } catch {
       /* ignore malformed */

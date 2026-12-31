@@ -502,7 +502,7 @@ their VML twins, as Word draws them.
   (docs-picture-tab-ui.md).
 - **Line width and dash.** A line or connector shape draws its own `a:ln w` and `a:prstDash`
   (Word's patterns in line widths: `dash` 4-3, `lgDash` 8-3, `sysDash` 3-1, `dot` 1-3, `sysDot`
-  1-1 and the dash-dot mixes), in the `a:ln` colour (scheme colours included) before the style's
+  1-1 and the dash-dot mixes; a VML stroke's `dashstyle` the same), in the `a:ln` colour (scheme colours included) before the style's
   `a:lnRef`. A box thinner than its stroke grows about the line's centre so the stroke is not cut,
   and a line no taller than its stroke is drawn level.
 - **Groups and canvases.** Children of a group (`wpg:wgp`, nested `wpg:grpSp`) map through each
@@ -514,7 +514,11 @@ their VML twins, as Word draws them.
   middle of a narrow band, centred on the line.
 - **Drawings in table cells.** A picture anchored in a table cell with `layoutInCell="1"` is laid
   out in the cell: its page- and margin-relative offsets measure from the cell's paragraph and
-  column, not from the page. With `layoutInCell="0"` it keeps the page frame.
+  column, not from the page. With `layoutInCell="0"` it keeps the page frame. A shape follows
+  the same rule, and its `wp:align` counts in the cell: centred or right in it, at the left when it
+  is the wider one (WC048, WC049).
+- **Bent and curved connectors** draw their own `a:avLst` bends, which may lie outside the shape's
+  box, with their flips and the arrowheads of `a:headEnd` and `a:tailEnd`.
 
 Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
 
@@ -532,6 +536,10 @@ paragraph's earlier lines`
 - `canvas children sit at their own offsets over the canvas background`
 - `an inline canvas draws its picture at the picture own size and offset`
 - `a layoutInCell picture measures its margin-relative offset from the cell`
+- `a layoutInCell shape is placed and aligned in its cell, another one on the page`
+- `a connector keeps its bends, its flips and the ends its arrows stand at`, and in
+  `apps/docs/tests/shape-svg.test.ts` `a bent connector turns where its adjust values say, also
+outside its box`
 - `children of a group with tiny child units keep their mapped size`
 
 ## 8. Charts
@@ -764,11 +772,30 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   Enter inserts a mark, joining two paragraphs deletes the first one's. Docs holds the inserted and
   the deleted mark of a paragraph (`paraMarkIns`, `paraMarkDel`: author, date, id; both at once when
   one author inserted and another deleted it), for every paragraph, heading and list item of the
-  body and of its table cells. Nested tables stay as the file has them, and a cell of one that holds
-  tracked changes takes no typing until they are settled, as typing there leaves plain text. A click into such a
-  cell, or into one that holds a further table, says so. Typing in any other nested cell is not recorded
-  with Track Changes on (a known limit, TODO.md). The first such edit in each open document
-  shows a notice: `Track Changes warns once per document when typing in nested cells`.
+  body and of its table cells.
+- **A cell of a nested table** is typed in as plain lines, so its changes come from comparing those
+  lines with the cell's runs (`editor/nested-changes.ts`, loaded with the first click into a nested
+  table or the first cell that holds changes). The cell is one text with a break for each paragraph
+  mark; between the first and the last difference the old is struck and the new put in, a field or
+  symbol whole. Somebody's change, a field and a paragraph mark between two differences stay where
+  the text still has them: `what is typed on both sides of a change, a field or a mark at once leaves
+it alone`. A picture deleted is struck too. One's own insertion goes outright, another author's is struck inside it. Such changes
+  are in the list and in the count, and Next, Accept and Reject take each alone;
+  its id for assistants stays while others of its cell are settled. Without Track
+  Changes, typing leaves the changes already there. The cell shows them as the text does, in each
+  markup view; with balloons, which a nested table has none of, a deletion stays struck in its line.
+  A cell with a tracked change of format, or with a
+  further table, takes no typing, and a click says so. Changes the file came with, in a cell nobody
+  typed in, are settled by Accept All and Reject All only. While the code has not loaded (offline
+  before its first use), an edit is not recorded and a notice says so once per document:
+  `Track Changes warns once per document while the recorder of nested cells has not loaded`. Tests
+  (`apps/docs/tests/nested-cell-tracking.test.ts`):
+  - `a word typed in a nested cell is recorded, and nothing else of the file changes`
+  - `typing on in a cell with one's own and another author's changes`
+  - `an added line and a line taken out are recorded with their paragraph marks`
+  - `Accept All and Reject All, and one change alone, give the expected files; Undo brings each back`
+  - `typing without tracking in a cell with changes keeps the changes of others`
+- **Settling.**
   - A change in the list covers text and the mark after it when one author made both alike; a mark
     alone is a change of its own. For agents a mark reads as `¶`.
   - Accept and Reject settle the text first, then the marks from the last to the first. A mark that
@@ -881,7 +908,8 @@ the grid`).
   app, its assistant and the CLI's `acceptChanges` and `rejectChanges` with `all: true` share it, and
   one Undo takes everything back, in a session that never used the assistant too
   (`without an assistant, Reject All takes a tracked Replace All back in every place, and Undo each`):
-  `accept all settles it, and one Undo and Redo take it back and forth`.
+  `accept all settles it, and one Undo and Redo take it back and forth`. A header or footer part may
+  have any number or word in its name (`a header part of any name is settled`).
   Accept or Reject of one change, or by author or date, leaves them.
 - **Accept and Reject of one change** settle the one Next or Previous highlighted,
   even when both changes cover the same words. A cell or single-cell row uses the cell highlight.
@@ -1383,6 +1411,43 @@ Tests:
 - `packages/docs-core/tests/font-embed-docx.test.ts`:
   `a new docx saved with Used slices and Mirror margins keeps mode 15 and one settings part`
   (the settings writer and the font embedder both reuse the blank document's part)
+
+## 18. Paragraph frames (w:framePr)
+
+Read from Word's own PDFs of 69 body files with frames (2026-12-30):
+
+- A frame in a table cell is plain text of the cell, and so is a frame that names no size and
+  no place (`w:wrap` alone).
+- A missing `w:hAnchor` is the page when `w:x` is given, else the margin. A missing `w:vAnchor` is
+  the page when `w:y` is given, the margin when `w:yAlign` is, else the text. A `w:y` wins over
+  `w:yAlign`, and nothing aligns to the text. A missing `w:wrap` is `around`; `none` lets the text
+  run through the frame.
+- A paragraph's `w:framePr` fills in attribute by attribute from its style's; a save writes the
+  paragraph's own attributes back as they were. A `w:x` or `w:y` of 0 also
+  wins over the alignment, and without an anchor is at the margin or the text (tdf112287B).
+- Paragraphs in a row with the same `w:framePr` are one frame. Without `w:w`, one paragraph is as
+  wide as its text, several take the whole column; in text columns no frame without a width is wider than one of them.
+- After a frame at the text with `notBeside` the next one stands below it.
+- Other different frames in a row are each placed from their own anchor and may overlap; the text keeps
+  clear of the one that reaches lowest.
+
+The canvas shows a frame as a float at its horizontal place. One measured from the page or the
+margin gets its height on the page from the pagination, by the same `data-tblp-*` shift as a
+floating table (section 9). A negative `w:y` from the text moves the frame up.
+
+Known limits: CSS wraps text on one side of a float, so a centred frame and one with `notBeside`
+take their lines whole, and a frame past the middle of the column has its text on the left only;
+a frame's `w:h` is not kept for a frame of several paragraphs; a frame whose place on the page is
+above its anchor moves up only while the page is still blank there; a frame that only its
+paragraph style sets is plain text; the text of a cell runs under a shape in it that Word wraps
+above and below.
+
+Tests: `packages/docx-engine/tests/body-frames.test.ts` and `apps/docs/tests/para-frame.test.ts`:
+`a missing anchor is the page for a number, the margin for an alignment`, `a paragraph in a table
+cell has no frame`, `a paragraph's frame fills in from its style`, `a frame placed from the page or
+the margin takes its Y from the pagination`, `paragraphs in a row with the same frame are one frame,
+and the text clears the lowest`, `a changed paragraph keeps its own w:framePr, without its style's`,
+`typing keeps the decorations as they are; new markup of the paragraph makes them anew`.
 
 ## Harness results
 

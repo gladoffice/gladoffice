@@ -15,6 +15,7 @@ export const lazyParts = {
   print: lazyPart(() => import('./print/PrintDialog.svelte')),
   headerFooter: lazyPart(() => import('./dialogs/HeaderFooterDialog.svelte')),
   customShows: lazyPart(() => import('./dialogs/CustomShowsDialog.svelte')),
+  recordTalk: lazyPart(() => import('./dialogs/RecordTalkDialog.svelte')),
   zoom: lazyPart(() => import('./dialogs/ZoomDialog.svelte')),
   equation: lazyPart(() => import('./dialogs/EquationDialog.svelte')),
   removeBackground: lazyPart(() => import('./dialogs/RemoveBackgroundDialog.svelte')),
@@ -34,11 +35,16 @@ export const lazyParts = {
   chartData: lazyPart(() => import('./toolbar/ChartDataDialog.svelte')),
   // a selected chart's controls in the context toolbar, and the Present button's menu
   chartControls: lazyPart(() => import('./toolbar/ChartControls.svelte')),
+  lineControls: lazyPart(() => import('./toolbar/LineControls.svelte')),
   // a selected SmartArt diagram's node panel (docs/spec/smartart.md, Node panel)
   smartArtControls: lazyPart(() => import('./toolbar/SmartArtControls.svelte')),
   // a selected map's panel and the map code and data it loads (docs/spec/map-element.md, 4)
   mapControls: lazyPart(() => import('../map/MapControls.svelte')),
   showMenu: lazyPart(() => import('./toolbar/ShowMenu.svelte')),
+  // the notes of a timeline's segments, in the speaker notes
+  segmentNotes: lazyPart(() => import('./panels/SegmentNotes.svelte')),
+  // a folded page's fold lines, safe boxes and panel names (docs/spec/leaflets.md, Editor)
+  fold: lazyPart(() => import('./canvas/FoldLayer.svelte')),
   // the bars of a mode: Slide Master view, Find, the pen, Annotate
   masterView: lazyPart(() => import('./canvas/MasterViewBar.svelte')),
   find: lazyPart(() => import('./find/FindBar.svelte')),
@@ -59,6 +65,7 @@ export const lazyParts = {
   draw: lazyPart(() => import('./panels/DrawPanel.svelte')),
   layers: lazyPart(() => import('./panels/LayersPanel.svelte')),
   comments: lazyPart(() => import('./panels/CommentsPanel.svelte')),
+  check: lazyPart(() => import('./panels/CheckPanel.svelte')),
   // a website's standard pages (docs/spec/editors/website-app.md): the pages bar's block, the
   // Auto-generated mark, the add menu and Post details; no other kind loads them
   standardPages: lazyPart(() => import('./panels/StandardPagesBlock.svelte')),

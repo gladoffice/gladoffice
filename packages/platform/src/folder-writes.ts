@@ -22,6 +22,15 @@ const isMedium = (path: string) => path.startsWith('media/')
 
 /** a copy a save writes beside a file it replaces: a dot-file, so no reader lists it */
 export const STAGED_COPY = '.gladoffice-save-'
+/** such a copy's name, which a save that was cut short leaves */
+export const isStagedCopy = (name: string) => /^\.gladoffice-save-\d+$/.test(name)
+/** those of `copies` the next save removes: a save makes them only beside the package's own
+ * files (`own`), so in any other folder, as of a package within this one, they are not ours */
+export function leftCopies(copies: readonly string[], own: Iterable<string>): string[] {
+  const parent = (path: string) => path.slice(0, path.lastIndexOf('/') + 1)
+  const folders = new Set(Array.from(own, parent))
+  return copies.filter((path) => folders.has(parent(path)))
+}
 
 /** what a running save changes under plain names, a line each in its order: a new file
  * `<sha256> <path>`, a replaced one `<sha256>=<path>`, one it removes `<sha256>-<path>`; and last
@@ -108,8 +117,9 @@ export const listedDespite = async (
   return written ?? only((name) => !unlisted.has(name))
 }
 
-/** The note a save finds, and what it names that the previous package does not show. */
-export type Before = { note: string; hidden: readonly string[] }
+/** The note a save finds, what it names that the previous package does not show, and the copies
+ * to remove (`leftCopies`), none while they may be a running save's. */
+export type Before = { note: string; hidden: readonly string[]; staged: readonly string[] }
 
 export interface FolderWrite {
   path: string
@@ -158,7 +168,7 @@ export async function writeAll(
   writes: readonly FolderWrite[],
   made: readonly string[],
   removals: readonly string[],
-  { note: before, hidden }: Before = { note: '', hidden: [] },
+  { note: before, hidden, staged }: Before = { note: '', hidden: [], staged: [] },
   /** the folder's, for the user */
   name = '',
 ): Promise<void> {
@@ -261,5 +271,6 @@ export async function writeAll(
     throw error
   }
   if (noted) await quiet(files.remove(SAVE_NOTE, 'file'))
-  for (const path of removals.filter(isMedium)) await quiet(files.remove(path, 'file'))
+  for (const path of [...staged, ...removals.filter(isMedium)])
+    await quiet(files.remove(path, 'file'))
 }

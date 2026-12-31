@@ -146,6 +146,28 @@ function share(h: number, centre: number): number {
   return d <= 15 ? 1 : d >= 45 ? 0 : (45 - d) / 30
 }
 
+/** the usual place of the `i`th range in Photoshop's Hue/Saturation: `share`'s own fade in from a to b, and out from c to d */
+export function rangePlace(i: number) {
+  const at = (d: number) => (i * 60 + d + 360) % 360
+  return { a: at(-45), b: at(-15), c: at(15), d: at(45) }
+}
+
+/**
+ * the colour ranges a Photoshop Hue/Saturation changes: `none`, or all in their `usual` places, as
+ * HSL by colour has them, or some `moved` by hand
+ */
+export function hueRanges(adjustment: object): 'none' | 'usual' | 'moved' {
+  const parts = adjustment as Partial<Record<string, HslShift & ReturnType<typeof rangePlace>>>
+  const used = HSL_PARTS.slice(1).flatMap((p, i) => {
+    const r = parts[p]
+    const place = rangePlace(i)
+    return r && (r.hue || r.saturation || r.lightness)
+      ? [(['a', 'b', 'c', 'd'] as const).every((k) => (r[k] - place[k]) % 360 === 0)]
+      : []
+  })
+  return !used.length ? 'none' : used.every(Boolean) ? 'usual' : 'moved'
+}
+
 export const hslRanges: PixelMap<HslRanges> = {
   id: 'hslRanges',
   defaults: () => Object.fromEntries(HSL_PARTS.map((p) => [p, none()])) as HslRanges,

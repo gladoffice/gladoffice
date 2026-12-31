@@ -681,13 +681,15 @@ export interface SaveOptions {
    */
   onPick?(): void
   /**
-   * A folder Save As resolved to an existing package folder `name` inside the folder the
-   * user picked: true writes into it; false, or no such callback, cancels the save
-   * (docs/spec/gladdoc.md, Folder form).
+   * The folder picked holds a package folder of this `name` already: true writes into it, false
+   * or no answerer cancels the save (docs/spec/gladdoc.md, Folder form).
    */
-  replaceFolder?(name: string): Promise<boolean>
-  /** The target is known and the bytes are about to be written (or downloaded). */
-  onWrite?(): void
+  replaceFolder?: (name: string) => Promise<boolean>
+  /**
+   * The target is known and the bytes are about to be written (or downloaded). `own`: over the
+   * document's own file, without a pick; throwing then leaves it as it is.
+   */
+  onWrite?(own: boolean): void
   /**
    * The id of the file a copy is made from (Save As another format): the desktop dialog
    * starts in that file's folder, the copy having an id of its own (docs/spec/desktop.md,
@@ -705,7 +707,7 @@ export interface SaveOptions {
   /** the recovery copies this save makes obsolete: they go as the saved file is recorded, never before */
   obsolete?: OfficeFile[]
 }
-export type RenameOutcome = 'save-as' | 'none'
+export type RenameOutcome = 'renamed' | 'save-as' | 'none'
 export interface SaveResult {
   file: OfficeFile
   /** Download means the browser download was requested, not that disk persistence was verified. */
@@ -801,7 +803,8 @@ export interface Platform {
     lastSaveResult(id: string): SaveResult | undefined
     /**
      * Rename a stored file (docs/spec/shell.md, Header › Tabs › Names): `save-as` when it
-     * has a file on disk, which keeps its name (the next save should ask where), `none`
+     * has a file on disk, which keeps its name (the next save should ask where), `renamed` when
+     * that file has the new name (the desktop app), `none`
      * when it has none. Recent files show the new name in either case.
      */
     rename?(id: string, name: string): Promise<RenameOutcome>

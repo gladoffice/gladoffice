@@ -85,6 +85,7 @@ export default {
   noWaveform: 'Aucune forme d’onde pour ce fichier',
   mediaFailed: 'Le navigateur ne peut pas lire {name}.',
   cannotOpen: '{name} ne peut pas être lu comme des sous-titres.',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes:
     '{count, plural, one {# ligne contient des temps illisibles. Elle reste dans le fichier.} many {# de lignes contiennent des temps illisibles. Elles restent dans le fichier.} other {# lignes contiennent des temps illisibles. Elles restent dans le fichier.}}',
   encoding: 'Rouvrir avec un autre encodage',
@@ -104,6 +105,7 @@ export default {
   loss_metadata: 'les informations sur le fichier',
   loss_markup: 'l’italique, le gras et le soulignement',
   loss_characters: 'les accolades et les barres obliques inverses du texte',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'les sauts de ligne à l’intérieur d’un sous-titre',
   loss_overlaps: 'les fins des sous-titres qui se chevauchent',
   loss_precision: 'les millisecondes',
@@ -126,4 +128,5 @@ export default {
   scRedo: 'Rétablir',
   searchCommands: 'Rechercher des commandes',
   regions: 'Basculer entre la barre supérieure et l’éditeur',
+  statusBar: 'Barre d’état',
 } satisfies Strings

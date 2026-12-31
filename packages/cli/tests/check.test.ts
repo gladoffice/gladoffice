@@ -7,6 +7,11 @@ import { describe, expect, it } from 'vitest'
 import { checkResult, type IssueDraft } from '../src/check'
 import { run, tempDir } from './helpers'
 
+const PNG_1PX = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64',
+)
+
 async function patchZip(
   path: string,
   edits: Record<string, (xml: string) => string>,
@@ -162,6 +167,36 @@ describe('sheet check', () => {
 })
 
 describe('docs check', () => {
+  it('a picture this program cannot draw is not reported missing', async () => {
+    const dir = tempDir()
+    const at = (name: string) => join(dir, name)
+    writeFileSync(at('pic.png'), PNG_1PX)
+    writeFileSync(at('in.md'), '![one](pic.png)\n\nText\n')
+    expect((await run(['convert', at('in.md'), '--to', 'docx', '--out', at('a.docx')])).code).toBe(
+      0,
+    )
+    const missing = async () => {
+      const r = await run(['docs', 'check', at('a.docx'), '--json'])
+      return (r.json().detail.issues as { code: string }[]).some((i) => i.code === 'missing_image')
+    }
+    const zip = await JSZip.loadAsync(readFileSync(at('a.docx')))
+    const rels = 'word/_rels/document.xml.rels'
+    const name = /media\/[^"]*\.png/.exec(await zip.file(rels)!.async('string'))![0]
+    const emf = name.replace('.png', '.emf')
+    zip.file(rels, (await zip.file(rels)!.async('string')).replace(name, emf))
+    const types = await zip.file('[Content_Types].xml')!.async('string')
+    zip.file(
+      '[Content_Types].xml',
+      types.replace('</Types>', '<Default Extension="emf" ContentType="image/emf"/></Types>'),
+    )
+    zip.file(`word/${emf}`, new Uint8Array(200))
+    writeFileSync(at('a.docx'), await zip.generateAsync({ type: 'uint8array' }))
+    expect(await missing()).toBe(false)
+    zip.remove(`word/${emf}`)
+    writeFileSync(at('a.docx'), await zip.generateAsync({ type: 'uint8array' }))
+    expect(await missing()).toBe(true)
+  })
+
   it('finds unevaluated TOC fields, heading skips, placeholders and broken anchors', async () => {
     const dir = tempDir()
     const md = join(dir, 'doc.md')
@@ -182,6 +217,8 @@ describe('docs check', () => {
             '<w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGEREF </w:instrText></w:r>' +
             '<w:r><w:instrText xml:space="preserve">split_target \\h </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>' +
             '<w:r><w:t>3</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>' +
+            '<w:p><w:hyperlink r:id="rId99" w:anchor="elsewhere"><w:r><w:t>a part of a site</w:t></w:r></w:hyperlink></w:p>' +
+            '<w:p><w:fldSimple w:instr=" HYPERLINK &quot;https://site.test/&quot; \\l &quot;faraway&quot; "><w:r><w:t>site</w:t></w:r></w:fldSimple></w:p>' +
             '<w:p><w:fldSimple w:instr=" REF &quot;quoted_target&quot; \\h "><w:r><w:t>4</w:t></w:r></w:fldSimple></w:p>' +
             '<w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> PAGE </w:instrText></w:r>' +
             '<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p><w:sectPr',
@@ -201,6 +238,8 @@ describe('docs check', () => {
     expect(codes).toContain('unresolved_placeholder')
     expect(codes).toContain('broken_ref')
     expect(codes).not.toContain('toc_stale')
+    // a place on a web site is no bookmark of the document
+    expect(JSON.stringify(issues)).not.toMatch(/elsewhere|faraway/)
     expect(issues.find((i) => i.code === 'broken_ref')).toMatchObject({
       level: 'error',
       message: 'hyperlink points at bookmark "nowhere", which does not exist',

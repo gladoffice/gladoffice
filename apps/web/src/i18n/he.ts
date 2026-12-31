@@ -105,6 +105,7 @@ export default {
   convertTo: 'המרה אל',
   convertOneForAll: 'פורמט אחד לכולם',
   convertPerType: 'פורמט לכל סוג',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'תמונות',
   convertQuality: 'איכות',
   convertResize: 'שינוי גודל',
@@ -329,6 +330,7 @@ export default {
   storageUnavailable: 'אחסון הדפדפן אינו זמין: {error}',
   errorDiskFull:
     'הדיסק מלא. יש לפנות מקום ולנסות שוב, או לשמור מסמך פתוח במקום אחר באמצעות ״שמירה בשם״.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'הדפדפן הזה אינו מאפשר לשמור את בחירת השפה.',
   recoveryAvailable: 'קיים עותק שחזור מקומי של “{name}”.',
   recoveryAvailableMany: 'עבודה שלא נשמרה מהפעלה קודמת: {n} מסמכים.',
@@ -415,6 +417,7 @@ export default {
   fontNoticeSimilarFont: 'גופן דומה',
   fontsReplacedAsk: 'הגופנים האלה אינם זמינים כאן, ויוחלפו: {fonts}',
   fontsReplacedContinue: 'המשך',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'עורך עבור קובץ זה',
   openWithEditor: 'פתח באמצעות {editor}',
   markdownAsSource: 'עריכת מקור Markdown.',
@@ -478,8 +481,6 @@ export default {
   errorFileInUse: 'הקובץ נמצא בשימוש של תוכנה אחרת. יש לנסות שוב.',
   errorFolderMissing:
     'לא ניתן למצוא את הכונן או את התיקייה של הקובץ. יש לחבר אותם ולנסות שוב, או לשמור מסמך פתוח במקום אחר באמצעות ״שמירה בשם״.',
-  replaceFolderConfirm: '״{name}״ כבר קיים בתיקייה זו. להחליף אותו?',
-  replaceFolder: 'החלפה',
   starFile: 'סימון „{name}” בכוכב',
   unstarFile: 'הסרת הכוכב מ-„{name}”',
   removeRecent: 'הסרת „{name}” מהרשימה',
@@ -694,6 +695,7 @@ export default {
   errorNewerPackage: '{name} נוצר בגרסה חדשה יותר של GladOffice. יש לשמור אותו בתיקייה אחרת.',
   errorNewerFile: '{name} נוצר בגרסה חדשה יותר של GladOffice. יש לשמור אותו בשם אחר.',
   errorOtherKind: '{name} מכיל מסמך GladOffice מסוג אחר. יש לבחור שם אחר.',
+  replaceFolderConfirm: '״{name}״ כבר קיים בתיקייה זו. להחליף אותו?',
   errorUncheckedTarget:
     'לא ניתן לקרוא את {name} ולבדוק אם נוצר בגרסה חדשה יותר של GladOffice. יש לשמור אותו בשם אחר.',
   errorChangedOnDisk: 'תוכנה אחרת שינתה את “{name}” בדיסק מאז שנפתח כאן.',
@@ -799,6 +801,8 @@ export default {
     'ב-{name} יש קובץ גדול ({size}). ההיסטוריה שומרת עותק מלא בכל שינוי, ולכן התיקייה גדלה בנפח הזה בכל פעם.',
   gitIgnoresDocument:
     'Git מתעלם מהקובץ “{path}”, ולכן הגרסאות של “{name}” נשמרות במכשיר הזה ולא בהיסטוריה של התיקייה.',
+  gitVersionKeptHere:
+    'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'שמירה עם הערה…',
   saveWithNote: 'שמירה עם הערה',
   saveNote: 'הערה',
@@ -836,6 +840,8 @@ export default {
   hiddenDataDeletesContent: 'הסרה זו תמחק תוכן מהמסמך.',
   hiddenDataRemove: 'הסרה',
   hiddenDataRemoved: 'הנתונים המוסתרים הוסרו. המסמך נפתח מחדש, ומעכשיו אפשר לבטל רק שינויים חדשים.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'לא ניתן לבדוק את המסמך: {error}',
   hiddenDataChanged: 'המסמך השתנה במהלך הסרת הנתונים המוסתרים, ולכן דבר לא הוסר. יש לנסות שוב.',
   hiddenDataProperties: 'מאפייני המסמך',

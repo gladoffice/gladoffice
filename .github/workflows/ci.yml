@@ -76,11 +76,36 @@ jobs:
       - name: Check new dependencies
         run: bun run check:new-deps
 
+      # The reviewed licences are in deny.toml; the engine keeps upstream's shorter list beside it.
       - name: Check Rust dependency licenses (spreadsheet engine)
         uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1
         with:
           command: check licenses
           manifest-path: apps/sheets/native/xlsx-engine/Cargo.toml
+
+      - name: Check Rust dependency licenses (spreadsheet engine for the web)
+        uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1
+        with:
+          command: check licenses
+          manifest-path: packages/xlsx-wasm/rust/Cargo.toml
+
+      - name: Check Rust dependency licenses (tracer)
+        uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1
+        with:
+          command: check licenses
+          manifest-path: packages/trace-wasm/rust/Cargo.toml
+
+      - name: Check Rust dependency licenses (MP3 encoder)
+        uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1
+        with:
+          command: check licenses
+          manifest-path: tools/mp3-wasm/Cargo.toml
+
+      - name: Check Rust dependency licenses (desktop app and CLI addon)
+        uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1
+        with:
+          command: check licenses
+          manifest-path: apps/desktop/native/Cargo.toml
 
       - name: Check formatting
         run: bun run format:check

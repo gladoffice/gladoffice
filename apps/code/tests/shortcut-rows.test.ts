@@ -12,7 +12,7 @@ import ShortcutsList from '../src/ShortcutsList.svelte'
 import { en } from '../src/strings'
 
 /** the shell's keys, bound outside the editor (command-search.md, Keys; accessibility.md, No trap) */
-const SHELL = new Set(['searchCommands', 'regions'])
+const SHELL = new Set(['searchCommands', 'regions', 'statusBar'])
 
 async function open() {
   const host = document.body.appendChild(document.createElement('div'))

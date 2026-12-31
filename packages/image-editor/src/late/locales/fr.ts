@@ -30,6 +30,7 @@ export default {
   aiFillHintInApp: 'Supprimez un objet ou un défaut à l’aide d’un modèle d’IA.',
   searchCommands: 'Rechercher des commandes',
   regions: 'Basculer entre la barre supérieure et l’éditeur',
+  statusBar: 'Barre d’état',
   fontOnDevice: 'Sur cet appareil',
   fontGladOffice: 'Polices GladOffice',
   fontInDocument: 'Dans ce document',
@@ -58,6 +59,9 @@ export default {
   alignTop: 'Aligner les bords supérieurs',
   alignVCenter: 'Aligner les centres verticaux',
   alignBottom: 'Aligner les bords inférieurs',
+  distributeH: 'Distribute horizontally',
+  distributeV: 'Distribute vertically',
+  autoSelectGroup: 'Auto-select group',
   applyingFilter: 'Application du filtre… {percent}',
   upscaleEnhance: 'Agrandissement et amélioration intelligents',
   upscale: 'Agrandissement intelligent',
@@ -292,8 +296,6 @@ export default {
     'Ce texte a perdu les réglages Photoshop que cet éditeur ne propose pas, comme l’espacement des lettres, l’interligne et l’alignement. La commande Annuler les rétablit.',
   lossHdr:
     'L’enregistrement omet la carte de gain HDR ; la photo paraît donc moins lumineuse sur un écran HDR.',
-  restoredFlat:
-    'Restauré à partir d’une copie de récupération. Ces calques de réglage sont désormais des pixels : {layers}',
   lossColors:
     'Les couleurs hors sRGB ont été converties en sRGB ; l’enregistrement écrit les couleurs converties.',
 } satisfies Record<keyof typeof en, string>

@@ -20,7 +20,12 @@ import {
   WORD_AUTO_SPACING_PT,
   SPACE_ONLY_RE,
 } from '../../line-metrics'
-import { custGeomBackgroundCss, shapeBackgroundCss, shapeTextInsetsPx } from '../shape-svg'
+import {
+  custGeomBackgroundCss,
+  connectorCss,
+  shapeBackgroundCss,
+  shapeTextInsetsPx,
+} from '../shape-svg'
 import { pictureTransformFns, quarterTurnInsetPx, quarterTurnMarginCss } from '../image-rotation'
 import { dkBackground, dkBorder, dkColor, type DkBorderSide } from '../dark-page'
 import { hfCellGeometry, hfCellParaStyle, hfRowStyle, wordArtSvgParts } from '../hf-dom'
@@ -104,6 +109,14 @@ export function textboxIsFilled(box: TextboxDisplay): boolean {
 export const textboxLeftPx = (box: TextboxDisplay): number =>
   (box.offsetXEmu ?? 0) / 9525 - (box.lineVert ? (box.widthPx ?? 0) / 2 : 0)
 
+/** the left of a box in its cell, whose width is that of the boxes' strut; Word starts one
+ *  wider than the cell at the cell's left */
+export function cellLeftCss(box: TextboxDisplay): string {
+  if (!box.cellAlign) return `${textboxLeftPx(box).toFixed(1)}px`
+  const free = `100% - ${box.widthPx ?? 0}px`
+  return `max(0px, calc(${box.cellAlign === 'center' ? `(${free})/2` : free}))`
+}
+
 export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }): string {
   const boxW = box.widthPx ?? 189
   const boxH = box.heightPx ?? 113
@@ -117,26 +130,21 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
   const insetLeft = pad(box.insetLeftPx ?? 9.6, geomInset?.l ?? 0)
   // preset/custom geometry renders as an SVG background so the border follows
   // the outline (a clip-path would clip a CSS outline away with the box corners)
+  const line = {
+    diag: box.lineDiag,
+    vert: box.lineVert,
+    flipH: box.flipH,
+    flipV: box.flipV,
+    ...(box.borderWidthPx ? { widthPx: box.borderWidthPx } : {}),
+    ...(box.lineDash ? { dash: box.lineDash } : {}),
+  }
   const geomCss = box.pathData
     ? custGeomBackgroundCss(box.pathData, boxW, boxH, box.fill, box.borderColor)
-    : box.prst
-      ? shapeBackgroundCss(
-          box.prst,
-          boxW,
-          boxH,
-          box.fill,
-          box.borderColor,
-          {
-            diag: box.lineDiag,
-            vert: box.lineVert,
-            flipH: box.flipH,
-            flipV: box.flipV,
-            ...(box.borderWidthPx ? { widthPx: box.borderWidthPx } : {}),
-            ...(box.lineDash ? { dash: box.lineDash } : {}),
-          },
-          box.adjust,
-        )
-      : null
+    : box.connector
+      ? connectorCss(box.connector, boxW, boxH, box.borderColor ?? '000000', line)
+      : box.prst
+        ? shapeBackgroundCss(box.prst, boxW, boxH, box.fill, box.borderColor, line, box.adjust)
+        : null
   const waStyle = box.wordArtId ? WORDART_CSS[box.wordArtId] : undefined
   // picture fill (photo boxes / a:blipFill): tiles repeat at natural size,
   // stretch fills cover the whole box. Document data, hence inline.
@@ -159,8 +167,9 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
   // (100% = 0px collapses the cap below the floor, pinning every in-cell
   // float at the page edge) and position from the cell anyway: no clamp.
   const rawLeftPx = textboxLeftPx(box).toFixed(1)
-  const leftCss =
-    box.widthPx && !box.pagePinned && !box.pageRelX && !opts?.inCell
+  const leftCss = opts?.inCell
+    ? cellLeftCss(box)
+    : box.widthPx && !box.pagePinned && !box.pageRelX
       ? `clamp(calc(0px - var(--doc-margin-left,0px)), ${rawLeftPx}px, ` +
         `calc(var(--doc-content-w,100%) - ${box.widthPx}px + var(--doc-margin-right,0px)))`
       : `${rawLeftPx}px`
@@ -309,7 +318,13 @@ export function runSpanSpecs(
     if (styles.length) attrs.style = styles.join(';')
     out.push(['img', attrs])
   }
-  return run.del || run.vanish || run.noteRef?.hidden ? [leftOutSpec(!run.del, out)] : out
+  // hidden or shown with the view, as the marks of the text are (styles.css, .rev-display-*)
+  const drawn: DomSpec[] = run.del
+    ? [['span', { class: 'doc-left-out doc-del', ...NOT_EXPORTED }, ...out]]
+    : run.vanish || run.noteRef?.hidden
+      ? [leftOutSpec(true, out)]
+      : out
+  return run.ins ? [['span', { class: 'doc-ins' }, ...drawn]] : drawn
 }
 
 export function textSpanSpec(

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument, CaptionCue } from '../types'
-import { createDocument } from '../utils/factory'
+import { createDocument, createText } from '../utils/factory'
+import { textCss } from '../components/canvas/bridge'
 import type { LineMeasurer } from '../keep/fit'
 import {
   CUE_MIN,
@@ -141,6 +142,16 @@ describe('captions', () => {
     const outlined = captionElement(short, frame, { ...style, background: 'outline' })
     expect(outlined.backgroundColor).toBeUndefined()
     expect(outlined.strokeColor).toBe('#000000')
+  })
+
+  it('an outlined caption keeps its letters whole: the outline is drawn behind them', () => {
+    const frame = { width: 1920, height: 1080 }
+    const style = { ...captionStyle(video()), background: 'outline' as const }
+    const el = captionElement(captionBox('你好，世界', frame, style, fixed), frame, style)
+    expect(textCss(el)).toContain('paint-order:stroke')
+    // a document's own outlined text keeps its look
+    const own = createText({ strokeColor: '#000000', strokeWidth: 4 })
+    expect(textCss(own)).not.toContain('paint-order')
   })
 
   it("a caption keeps the measurer's lines in the browser", () => {

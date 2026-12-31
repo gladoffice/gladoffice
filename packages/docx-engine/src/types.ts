@@ -390,8 +390,9 @@ export interface Run {
    * Paste link makes (LINK_SOURCE_PREFIX); carried in the index entry's slot (an empty `xeTerm`).
    * The save pairs the two ends under one id. `live`: the end as the editor holds it, which
    * is always written anew, so the two ends of a range never come from different saves.
+   * GladOffice also reads every other bookmark over a part of the text, marked `bookmark`.
    */
-  rangeMark?: { name: string; end?: true; live?: true }
+  rangeMark?: { name: string; end?: true; live?: true; bookmark?: true }
   /**
    * The run is a cross-reference (REF field) to the named bookmark; `text`
    * holds the cached display result. Regenerates as a full REF field.
@@ -738,8 +739,8 @@ export type ParaBorderSides = Partial<Record<'t' | 'b' | 'l' | 'r', ParaBorderLi
  * instead of clipping.
  */
 export interface ParaFrame {
-  /** frame width (w:w); text wraps inside it */
-  wTwips: number
+  /** frame width (w:w); text wraps inside it. Omit for as wide as its text */
+  wTwips?: number
   /** frame height (w:h); omit for auto height */
   hTwips?: number
   /** height rule, only written with hTwips (default 'atLeast') */
@@ -762,6 +763,12 @@ export interface ParaFrame {
   yAlign?: 'top' | 'center' | 'bottom' | 'inside' | 'outside' | 'inline'
   /** w:anchorLock */
   anchorLock?: boolean
+  /** the paragraph's own w:framePr attributes, written back as they were */
+  own?: Record<string, string>
+  /** display only: a frame without a width in text columns is no wider than one of them */
+  maxTwips?: number
+  /** display only: the frame stands in the right half of its column, the text wraps on its left */
+  right?: boolean
 }
 
 /** text flow of a frame, cell or section (w:textDirection): tbRl = vertical with
@@ -2282,6 +2289,8 @@ export interface NewImage {
    */
   posH?: 'left' | 'center' | 'right'
   posV?: 'top' | 'center' | 'bottom'
+  /** what `posH` and `posV` align to; absent = the margin box */
+  posFrom?: { relH?: 'page' | 'margin'; relV?: 'page' | 'margin' | 'line' }
   /**
    * stacking rank among anchored drawings (only with `wrap`): written as
    * relativeHeight base + zOrder, so overlapping behindDoc anchors keep a
@@ -2304,6 +2313,8 @@ export interface NewImage {
   /** mirror flips (a:xfrm flipH/flipV) */
   flipH?: boolean
   flipV?: boolean
+  /** source crop (a:srcRect) as fractions of the picture */
+  crop?: { l: number; t: number; r: number; b: number }
 }
 
 export type BlockType = 'paragraph' | 'heading' | 'listItem' | 'table' | 'image' | 'passthrough'
@@ -2832,6 +2843,7 @@ export interface GeneratedBlock {
   outlineOnly?: boolean
   styleId?: string
   list?: { kind: 'bullet' | 'ordered'; numId: string; ilvl: number }
+  numberingOff?: boolean
   format?: ParaFormat
   /** emit this exact <w:pPr> instead of rebuilding it (see Block.rawPPr) */
   rawPPr?: string
@@ -3054,6 +3066,8 @@ export interface StyleInfo {
   collapsed?: boolean
   /** w:basedOn (the parent's own id, unresolved) */
   basedOn?: string
+  /** the style's own w:framePr attributes */
+  frameAttrs?: Record<string, string>
   /** w:semiHidden — Word itself hides it from the style gallery (e.g. DefaultParagraphFont) */
   semiHidden?: boolean
   /** w:qFormat — candidate for Word's quick style gallery */

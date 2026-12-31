@@ -22,7 +22,7 @@
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
-  import Select from '@gladoffice/ui/svelte/Select.svelte'
+  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   import { focusFirstRow } from '@gladoffice/ui/svelte/menu'
   import MenuBar, { type MenuBarMenu, type MenuBarRow } from '@gladoffice/ui/svelte/MenuBar.svelte'
   import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte'
@@ -297,7 +297,7 @@
   {#if c.cue}
     <CueFields bind:this={fields} controller={c} cue={c.cue} onLeave={() => table()?.focus()} />
   {/if}
-  <div class="su-status">
+  <div class="su-status" data-status-bar>
     <span>{c.t('cueCount', { count: c.doc.cues.length })}</span>
     {#if c.issues.length}
       <span data-su-problems>{c.t('problemCount', { count: c.issues.length })}</span>
@@ -309,7 +309,7 @@
       >
     {/if}
     {#if encoding}
-      <Select
+      <LazySelect
         action
         label={c.t('encoding')}
         title={c.t('encoding')}

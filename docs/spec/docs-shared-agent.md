@@ -49,7 +49,7 @@ Docs core defines no hosted tools. `web_search`, `image_search`, `analyze_media`
 and `generate_image`, their host capabilities, the old desktop skill wrappers
 (`docs-skill`, `files-skill`) and their dictionary strings were deleted on
 2026-10-12. The agent prompt names only tools in `AGENT_TOOLS` and the adapter's
-own `create_document`.
+own `create_document` and `merge_records`.
 
 ## New documents
 
@@ -64,6 +64,9 @@ resource is fetched. The current document is unchanged: the call is not an edit,
 needs no editable document, and is not part of the run's undo. The output tab is
 undone or closed on its own. The tool is advertised only when the mount has
 `openNew`. Empty content, a missing title or content the import cannot convert is a tool error (`isError`) and opens nothing.
+
+`merge_records {records, labels?}` fills the open document's fields with each record and opens
+the copies as one new unsaved tab in the same way (cli-merge.md, In Docs).
 
 ## Editor commands as tools (2026-10-17)
 
@@ -105,8 +108,9 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   the table's section. Distribute Rows measures rendered rows and is not offered.
 - `changeCase {target, mode}` (apply_ops): the Change Case rewrite (`rewriteCase`, shared
   with Shift+F3 and the Home menu), formatting kept, tracked deletions left alone. Turkish and
-  Azeri text (the run's `w:lang`, else the document's, in text boxes and headers too) keeps
-  its own i and ı. A line is read as a whole, so a word or a sentence that crosses runs of
+  Azeri text (the run's `w:lang`, else its character style's, its paragraph style's or the
+  document's, in text boxes and headers too) keeps its own i and ı
+  (`follows the language of a character or paragraph style of a Word file`). A line is read as a whole, so a word or a sentence that crosses runs of
   different formatting keeps its form (`reads a sentence across the runs it is in`). Notes,
   comments and bookmarks stay, and Track Changes records it:
   `keeps notes, comments, bookmarks and struck text, and with tracking can be rejected`
@@ -307,19 +311,22 @@ reopen?}` with `reopen: true` its Reopen, through the host's comments store
   `edit_comment rewrites a comment and resolve_comment reopen opens the thread again`;
   (`packages/cli/tests/docx-headless-tools.test.ts`):
   `editComment rewrites a comment and resolveComment reopens a thread`.
-- `insertBookmark {target, name}` (trial fix, 2026-12-11): the bookmark encloses its
-  target text, as Word's Insert › Bookmark over a selection does, because Word's REF
-  returns the enclosed text: the whole paragraph, or for a caption (a paragraph with a SEQ
-  field) its label and number, as Word's own caption bookmarks do. The editor's REF result
-  takes the same text. Until 2026-12-11 the bookmark was written empty, before the
+- `insertBookmark {target, name, text?, occurrence?}` encloses the exact text in one
+  target paragraph. Use a one-based occurrence to choose among repeated matches.
+  Acceptance in Docs and the CLI (`packages/cli/tests/docx-dialog-ops.test.ts`):
+  `insertBookmark with text bookmarks those words`. Without text, REF returns
+  the whole paragraph, or for a caption (a paragraph with a SEQ
+  field) its label and number, as Word's own caption bookmarks do: the bookmark is made on those
+  words, by Insert > Bookmark at a caret too (`newBookmark`). A bookmark the file has around a
+  whole caption stays around it, and its REF shows all of it (2026-12-31). Until 2026-12-11 the bookmark was written empty, before the
   paragraph's text, and a cross-reference went blank when Word updated its fields. `docs
 check` finds a bookmark in a caption kept as a passthrough block by its original XML
-  (it reported `broken_ref` for it). Acceptance
-  (`packages/docx-engine/tests/glad/caption-bookmarks.test.ts`): `a bookmark encloses its
-paragraph's runs`, `a caption's bookmark encloses its label and number`, `Word's _Toc
-bookmark encloses the whole caption`, `a hidden SEQ does not end a bookmark`, `a caption's
-bookmark ends inside its tracked move, which stays whole`, `a caption's bookmark ends inside
-its nested content controls, which stay whole`;
+  (it reported `broken_ref` for it). A HYPERLINK to a place on a web site refers to no bookmark of the file, and
+  an EMF or WMF picture that cannot be drawn is not a missing one. Acceptance
+  (`packages/docx-engine/tests/glad/caption-bookmarks.test.ts`): `%s on the
+paragraph encloses its runs`; (`apps/docs/tests/bookmark-ranges.test.ts`, a bookmark on a caption):
+  `of the file, words included, stays round all of it, and a reference shows all of it`, `made here
+by %s is round its label and number, and stays there`;
   (`packages/cli/tests/docx-dialog-ops.test.ts`): `insertBookmark on a caption saves a
 bookmark around its label and number, and check finds it`.
 - Inserting a SEQ follows earlier restarts and repeats of that sequence. Update Fields
@@ -393,7 +400,8 @@ guide's `references` group: `updateToc`, `listSources`, `addSource`, `insertCita
 {term, blockIndex, afterText?}` and `insertIndex {afterBlockIndex?}` run
 `executeReferenceTool` (docs-core `ai/reference-tools.ts`, with the ribbon commands in
 `editor/references.ts`); a block position takes the place of the selection (a citation or
-an index entry goes after `afterText`, else at the block end; the bibliography and the
+an index entry goes after `afterText`, which never runs over from one table cell or paragraph into
+the next, else at the block end; the bibliography and the
 index after the block, else at the document end). The CLI lays out no pages: `updateToc` and `insertIndex` leave
 the page numbers empty in fields marked dirty, which Word fills when it opens the file.
 New sources are saved in the file's `b:Sources` part. `listSources` answers the tags as
@@ -409,8 +417,8 @@ Acceptance in `packages/cli/tests/docx-references.test.ts`:
 - `lists the References ops in the docs guide`
 
 Captions and cross-references are already covered by `insertField` (SEQ, REF) and
-`insertBookmark`. Not offered yet: shapes, Distribute Rows and alt text of existing
-pictures.
+`insertBookmark`. Alternative text is `setAltText`, and `check_accessibility` lists what lacks it
+(document-accessibility.md). Not offered yet: shapes and Distribute Rows.
 
 ### List numbering (2026-12-01)
 
@@ -1021,6 +1029,7 @@ and in `e2e/web/docs-header-footer.spec.ts`,
 - `invalid operations reject atomically and unsupported hosted tools cannot run`
 - `create_document opens the content as a new unsaved docx tab`
 - `create_document is not offered without openNew`
+- `merge_records opens the merged copies as a new unsaved docx tab`
 - `the Docs agent prompt names only catalog tools`
 - `a replaced source rejects staged mutations`
 - `Stop keeps edits already installed in the run`

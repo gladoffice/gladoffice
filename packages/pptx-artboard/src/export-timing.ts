@@ -2,7 +2,7 @@
 // PPTX export: animations, the timing tree and slide transitions (export.ts).
 import {
   buildTimeline,
-  effectOf,
+  clicksOnly,
   slamSide,
   effectsOf,
   toChain,
@@ -14,18 +14,21 @@ import {
   type Page,
 } from '@gladoffice/artboard/model'
 import {
-  animOfIds,
+  cleanupSupersededSlideResources,
   elementSpid,
+  patchSlideXml,
   patchSlideTimingXml,
   setSlideAnimations,
   setSlideTransitionOptions,
+  setSlideTransitionSound,
   type OpenedPptx,
   type SlideAnimation,
   type SlideElement,
 } from '@gladoffice/pptx-engine'
 import { NATIVE_TRANSITIONS, P14, P15, setPlainTransition } from './transitions'
-import { irisPreset, keptPreset, splitSub, wheelSub } from './anim-presets'
 import { normalizedTimingXml, patchMediaTimingXml, readMediaTiming } from './media-timing'
+import { writtenAs } from './anim-presets'
+import { fileEffect, type FileEffects } from './file-effects'
 import { splitTriggers, withoutTriggers } from './triggers'
 import { writeEffectSounds, writeTransitionSound } from './sounds'
 import { EMU_PER_PX } from './units'
@@ -39,23 +42,13 @@ export const zoomName = (el: CanvasElement, n: number) =>
       ? `Equation ${n + 1}`
       : undefined
 
-/** an effect as PowerPoint's preset (the effect registry's mapping), or null when it has none */
-const animationPreset = (effect: string) => {
-  const pptx = effectOf(effect).pptx
-  return pptx
-    ? {
-        effect: pptx.effect as SlideAnimation['effect'],
-        ...(pptx.direction ? { direction: pptx.direction } : {}),
-        ...(pptx.lossy ? { lossy: true } : {}),
-      }
-    : null
-}
-
 const MEDIA_COMMANDS = new Set(['play', 'pause', 'stop'])
 
 /** an animated element as the timing writer takes it (a clip says what it is) */
 type Animated = {
   spid: number
+  /** the element's id */
+  of?: string
   animation: ElementAnimation
   media?: 'video' | 'audio'
   /** a By Paragraph build: the paragraphs it plays, in order */
@@ -71,6 +64,7 @@ export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
     const paragraphs = paragraphBuild(el, animation)
     return {
       spid,
+      of: el.id,
       animation,
       box: { x: el.x, y: el.y, width: el.width, height: el.height },
       ...(el.type === 'media' ? { media: el.kind } : {}),
@@ -179,6 +173,42 @@ function slidePath(path: string, width: number, height: number): string {
 }
 
 /**
+ * The steps with their delays. A step of a click may start before the one listed before it
+ * (a negative delay, slide-clicks.ts), which PowerPoint's chain cannot say: such a click's
+ * steps are put in the order of their starts.
+ */
+function byStart<T extends { animation: ElementAnimation; on?: number }>(
+  steps: readonly T[],
+): (T & { delay: number })[] {
+  const groups: T[][] = []
+  for (const s of steps) {
+    const last = groups.at(-1)?.[0]
+    const same =
+      last &&
+      s.animation.trigger === 'click' &&
+      last.animation.trigger === 'click' &&
+      last.on === s.on &&
+      last.animation.order === s.animation.order
+    if (same) groups.at(-1)!.push(s)
+    else groups.push([s])
+  }
+  return groups.flatMap((group) => {
+    if (!group.some((s) => s.animation.delay < 0))
+      return group.map((s) => ({ ...s, delay: s.animation.delay }))
+    let at = 0
+    let before: ElementAnimation | null = null
+    const placed = group.map((s) => {
+      // a group's one step comes again for each of its children, at the same start
+      if (s.animation !== before) at += s.animation.delay
+      before = s.animation
+      return { s, at }
+    })
+    placed.sort((a, b) => a.at - b.at)
+    return placed.map(({ s, at }, i) => ({ ...s, delay: at - (placed[i - 1]?.at ?? 0) }))
+  })
+}
+
+/**
  * The page's timeline as PowerPoint's main sequence. Artboard delays count from the
  * start of the step before in the same group, as the engine's `withPrev` delays do (it
  * writes PowerPoint's starts from the click, or the slide, itself). The effects a click on
@@ -189,15 +219,19 @@ function timing(
   note: (effect: string) => void,
   size: { width: number; height: number },
   spidOf: SpidOf,
+  effects: FileEffects | undefined,
 ): {
   anims: SlideAnimation[]
   sounds: (EffectSound | undefined)[]
   triggers: { spid: number; groups: number }[]
 } {
+  const written = new Map(
+    animated.map(({ animation }) => [animation, writtenAs(animation, size)] as const),
+  )
   // what PowerPoint has: effects with a preset that play with the slide or on a click
   // (loops, hover and scroll steps are left out, and listed in the notice)
   const played = animated.filter(({ animation: a }) => {
-    const ok = (a.trigger === 'auto' || a.trigger === 'click') && animationPreset(a.effect) !== null
+    const ok = (a.trigger === 'auto' || a.trigger === 'click') && !!written.get(a)
     if (!ok) note(a.effect)
     return ok
   })
@@ -218,8 +252,10 @@ function timing(
   ]
   const rank = ({ on, animation }: (typeof items)[number]) =>
     on !== undefined ? 2 + starters.indexOf(on) : animation.trigger === 'click' ? 1 : 0
-  const sorted = items.sort(
-    (a, b) => rank(a) - rank(b) || a.animation.order - b.animation.order || a.index - b.index,
+  const sorted = byStart(
+    items.sort(
+      (a, b) => rank(a) - rank(b) || a.animation.order - b.animation.order || a.index - b.index,
+    ),
   )
   const out: SlideAnimation[] = []
   /** the sound of each effect written, by its place in `out` (its first part only) */
@@ -231,7 +267,7 @@ function timing(
   let last: ElementAnimation | null = null
   /** where each object's effects begin in `out` */
   const begins: { spid: number; at: number }[] = []
-  for (const { spid, animation, media, paragraphs, chart, box, on } of sorted) {
+  for (const { spid, of = '', animation, media, paragraphs, chart, box, on, delay } of sorted) {
     const key = animation.trigger === 'click' ? `click ${on ?? ''} ${animation.order}` : 'auto'
     const first = key !== group
     if (first) out.push(...pending.splice(0))
@@ -240,13 +276,29 @@ function timing(
     // a group's step on its next child plays with the one before, not its delay later
     const again = animation === last
     last = animation
-    // an iris from the centre is PowerPoint's Circle, Box, Diamond or Plus (one filter)
-    const shaped = animation.effect === 'iris' ? irisPreset(animation.params) : null
-    const preset: NonNullable<ReturnType<typeof animationPreset>> = shaped
-      ? { effect: 'splitIn' }
-      : animationPreset(animation.effect)!
+    const step = {
+      spid,
+      trigger: !first ? 'withPrev' : key === 'auto' ? 'afterPrev' : 'onClick',
+      delayMs: again ? 0 : delay,
+    } as const
+    const { kept, less } = fileEffect(effects, of, animation, size)
+    if (kept) {
+      const xml = kept.presetXml
+        ?.replace(/(<p:spTgt\s[^>]*\bspid=")\d+/g, (_, head) => head + spid)
+        // a build group of its own: the file's number may be another effect's by now
+        .replace(/^(<p:par>\s*<p:cTn\b[^>]*?\sgrpId=")\d+/, (_, head) => head + (1e6 + out.length))
+      const effect: SlideAnimation = { ...kept, ...step, ...(xml && { presetXml: xml }) }
+      if (animation.sound !== undefined) sounds.set(effect, animation.sound)
+      out.push(effect)
+      continue
+    }
+    const preset = written.get(animation)!
     // effects PowerPoint plays as another one; a group's wipe clips each child on its own
-    if (preset.lossy || (again && (preset.effect === 'wipe' || preset.effect === 'wipeOut')))
+    if (
+      preset.lossy ||
+      less ||
+      (again && (preset.effect === 'wipe' || preset.effect === 'wipeOut'))
+    )
       note(animation.effect)
     // a wipe or a fly from the side the element names (docs/spec/motion.md, 2.1, 9.7 and 9.9),
     // a wipe out towards it; so are a dragged window's fly and an annotation's wipe (9.8)
@@ -278,44 +330,29 @@ function timing(
         ? from
         : preset.direction
     const effect: SlideAnimation = {
-      spid,
+      ...step,
       effect: preset.effect,
       ...(direction ? { direction } : {}),
-      ...(animation.effect === 'path' && animation.path
-        ? { motionPath: slidePath(animation.path, size.width, size.height) }
-        : {}),
-      trigger: !first ? 'withPrev' : key === 'auto' ? 'afterPrev' : 'onClick',
+      ...(preset.variant ? { variant: preset.variant } : {}),
+      ...(preset.pathPreset
+        ? { motionPath: preset.motionPath, pathPreset: preset.pathPreset }
+        : animation.effect === 'path' && animation.path
+          ? { motionPath: slidePath(animation.path, size.width, size.height) }
+          : {}),
       durationMs: animation.duration,
-      delayMs: again ? 0 : animation.delay,
       ...(media && MEDIA_COMMANDS.has(animation.effect) ? { mediaKind: media } : {}),
     }
-    // the PowerPoint preset it came from keeps its name (docs/spec/pptx-mapping.md, Animation
-    // presets); a Split's subtype is always its params', an iris names its shape
-    const named =
-      animation.effect === 'barn-door'
-        ? { cls: 'entr', id: 16, sub: splitSub(animation.params) }
-        : animation.effect === 'wheel'
-          ? { cls: 'entr', id: 21, sub: wheelSub(animation.params) }
-          : (keptPreset(animation.pptxPreset, animation.effect, animation.params) ??
-            shaped ??
-            // the engine writes its shrink as id 30, Float Out in LibreOffice's table
-            (animation.effect === 'shrink-turn' ? { cls: 'exit', id: 31, sub: 0 } : null))
-    const native = named && animOfIds(named)
-    if (native && named.cls !== 'path') delete effect.direction
-    // an effect the engine has no writer for is written as ours, under the preset's ids
-    else if (named) effect.preset = named
-    if (native) Object.assign(effect, native)
     if (animation.effect === 'chart-grow' && chart && chart.categories > 0) {
       const build = chartBuild(effect, chart, Number(animation.params?.stagger ?? 60) || 0)
       if (animation.sound !== undefined) sounds.set(build[0]!, animation.sound)
       out.push(...build)
       continue
     }
-    const step = animation.params?.chartStep
-    if (chart && step === 'gridLegend') effect.chart = { step }
-    if (chart && (step === 'ptInSeries' || step === 'ptInCategory'))
+    const chartStep = animation.params?.chartStep
+    if (chart && chartStep === 'gridLegend') effect.chart = { step: chartStep }
+    if (chart && (chartStep === 'ptInSeries' || chartStep === 'ptInCategory'))
       effect.chart = {
-        step,
+        step: chartStep,
         series: Number(animation.params!.series),
         category: Number(animation.params!.category),
       }
@@ -348,7 +385,8 @@ type SpidOf = (id: string) => number | null | undefined
 
 /**
  * The slide's main sequence, and those that clicks on objects start, from these animated
- * shapes (an empty list clears them). Held sequences (triggers.ts) stay as they are.
+ * shapes (an empty list clears them). Held sequences (triggers.ts) stay as they are. `effects`:
+ * those of the file this is saved onto.
  */
 export function writeTiming(
   opened: OpenedPptx,
@@ -356,6 +394,7 @@ export function writeTiming(
   animated: Animated[],
   notice: ExportNotice[],
   spidOf: SpidOf,
+  effects?: FileEffects,
 ): void {
   const slide = opened.deck.slides[index]!
   const targets = new Set<number>()
@@ -374,10 +413,12 @@ export function writeTiming(
     animated,
     (effect) => notice.push({ page: index, kind: 'animation-effect', element: effect }),
     {
-      width: opened.deck.size.cx / EMU_PER_PX,
-      height: opened.deck.size.cy / EMU_PER_PX,
+      // whole pixels, as the import has them
+      width: Math.round(opened.deck.size.cx / EMU_PER_PX),
+      height: Math.round(opened.deck.size.cy / EMU_PER_PX),
     },
     spidOf,
+    effects,
   )
   const body = normalizedTimingXml(slide.bodySuffix)
   const rest = withoutTriggers(body)
@@ -431,6 +472,8 @@ export function writeTransition(
   const nearest = effect ? TRANSITIONS[effect]?.pptx : undefined
   const native = effect ? NATIVE_TRANSITIONS[effect] : undefined
   if (effect && nearest?.lossy) note(effect)
+  if (sound === undefined) setSlideTransitionSound(opened, index, { kind: 'none' })
+  const before = live.bodySuffix
   setPlainTransition(
     live,
     effect === 'uncover' ? 'pull' : nearest?.lossy || native ? nearest!.effect : effect,
@@ -467,13 +510,17 @@ export function writeTransition(
   }
   // the page's sound, also without a transition (docs/spec/sound-effects.md)
   writeTransitionSound(opened, live, sound)
+  if (/<p:stSnd\b/.test(before))
+    cleanupSupersededSlideResources(opened, live, before, patchSlideXml(live))
 }
 
 /**
  * A page whose automatic steps start at absolute times (`at`, docs/spec/video.md, 1) as a
- * copy whose steps are a chain, which PowerPoint plays; any other page as it is
+ * copy whose steps are a chain, which PowerPoint plays, and a slide with a timeline with its
+ * pause points as clicks; any other page as it is
  */
 export function chained(page: Page): Page {
+  if (page.timeline) return clicksOnly(page)
   const timed = (els: readonly CanvasElement[]): boolean =>
     els.some(
       (el) =>

@@ -85,6 +85,7 @@ export default {
   noWaveform: 'لا يوجد شكل موجي لهذا الملف',
   mediaFailed: 'لا يستطيع المتصفح تشغيل {name}.',
   cannotOpen: 'تتعذر قراءة {name} كملف ترجمة.',
+  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
   badTimes:
     '{count, plural, zero {# سطر بأوقات تتعذر قراءتها. تبقى في الملف.} one {سطر واحد (#) بأوقات تتعذر قراءتها. يبقى في الملف.} two {سطران (#) بأوقات تتعذر قراءتها. يبقيان في الملف.} few {# أسطر بأوقات تتعذر قراءتها. تبقى في الملف.} many {# سطرًا بأوقات تتعذر قراءتها. تبقى في الملف.} other {# سطر بأوقات تتعذر قراءتها. تبقى في الملف.}}',
   encoding: 'إعادة الفتح بترميز',
@@ -104,6 +105,7 @@ export default {
   loss_metadata: 'تفاصيل الملف',
   loss_markup: 'المائل والغامق والتسطير',
   loss_characters: 'الأقواس المعقوفة والشرطات المائلة العكسية في النص',
+  loss_emptyCues: 'cues without text',
   loss_lineBreaks: 'فواصل الأسطر داخل المقطع',
   loss_overlaps: 'نهايات المقاطع المتداخلة',
   loss_precision: 'أجزاء الألف من الثانية',
@@ -125,4 +127,5 @@ export default {
   scRedo: 'إعادة',
   searchCommands: 'البحث عن الأوامر',
   regions: 'التنقل بين الشريط العلوي والمحرر',
+  statusBar: 'شريط الحالة',
 } satisfies Strings

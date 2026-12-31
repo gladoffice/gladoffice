@@ -294,7 +294,7 @@ describe('pictures the browser cannot draw (docs/spec/conversions.md, 8. PDF)', 
       return { width: 40, height: 20, data: new Uint8ClampedArray(solidRgba(40, 20, [9, 9, 9])) };
     };
     const load = vi.fn(async () => decoder);
-    const names = ['a.avif', 'b.tiff', 'c.TIF', 'd.heic', 'e.heif', 'f.psd'];
+    const names = ['a.avif', 'b.tiff', 'c.TIF', 'd.heic', 'e.heif', 'f.psd', 'g.svg'];
     const images = [];
     for (const name of names)
       images.push(await pictureToImage({ name, bytes: new Uint8Array([1, 2, 3]) }, browser, load));
@@ -305,13 +305,14 @@ describe('pictures the browser cannot draw (docs/spec/conversions.md, 8. PDF)', 
       'image/heic',
       'image/heif',
       'image/vnd.adobe.photoshop',
+      'image/svg+xml',
     ]);
     expect(images.map((i) => [i.name, i.width, i.height])).toEqual(
       names.map((name) => [name, 40, 20]),
     );
     const doc = await PdfDocument.open(await imagesToPdf(images, { pageSize: 'fit' }));
-    expect(doc.pageCount).toBe(6);
-    expect(doc.m.FPDFPage_CountObjects(doc.page(5))).toBe(1);
+    expect(doc.pageCount).toBe(7);
+    expect(doc.m.FPDFPage_CountObjects(doc.page(6))).toBe(1);
     doc.dispose();
   });
 

@@ -380,6 +380,7 @@ export const TOOLS: ToolSpec[] = [
               'Design, deck: only these pages, such as 1-3, 5; a hidden slide only by its own number.',
           },
           transparent: { type: 'boolean', description: 'Design, deck PNG: no page background.' },
+          marks: { type: 'boolean', description: 'Design PDF: bleed, crop and fold marks.' },
           perPage: { type: 'number', description: 'Design video, GIF: seconds a page, 1-60.' },
           text: {
             type: 'string',

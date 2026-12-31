@@ -108,6 +108,7 @@ export default {
   convertTo: 'Converteren naar',
   convertOneForAll: 'Eén indeling voor alles',
   convertPerType: 'Een indeling per type',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'Afbeeldingen',
   convertQuality: 'Kwaliteit',
   convertResize: 'Formaat wijzigen',
@@ -342,6 +343,7 @@ export default {
   storageUnavailable: 'Browseropslag is niet beschikbaar: {error}',
   errorDiskFull:
     'De schijf is vol. Maak ruimte vrij en probeer het opnieuw, of sla een geopend document elders op met Opslaan als.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Deze browser staat niet toe dat de taalkeuze wordt opgeslagen.',
   recoveryAvailable: 'Er is een lokale herstelkopie van ‘{name}’.',
   recoveryAvailableMany: 'Niet-opgeslagen werk uit een eerdere sessie: {n} documenten.',
@@ -434,6 +436,7 @@ export default {
   fontNoticeSimilarFont: 'een vergelijkbaar lettertype',
   fontsReplacedAsk: 'Deze lettertypen zijn hier niet beschikbaar en worden vervangen: {fonts}',
   fontsReplacedContinue: 'Doorgaan',
+  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
   editorChoiceLabel: 'Editor voor dit bestand',
   openWithEditor: 'Openen met {editor}',
   markdownAsSource: 'De Markdown-bron wordt bewerkt.',
@@ -500,8 +503,6 @@ export default {
   errorFileInUse: 'Een ander programma gebruikt dit bestand. Probeer het opnieuw.',
   errorFolderMissing:
     'Het station of de map van het bestand is niet gevonden. Sluit het aan en probeer het opnieuw, of sla een geopend document elders op met Opslaan als.',
-  replaceFolderConfirm: '{name} bestaat al in deze map. Vervangen?',
-  replaceFolder: 'Vervangen',
   starFile: '‘{name}’ een ster geven',
   unstarFile: 'De ster van ‘{name}’ verwijderen',
   removeRecent: '‘{name}’ uit de lijst verwijderen',
@@ -738,6 +739,7 @@ export default {
   errorNewerFile:
     '‘{name}’ is gemaakt met een nieuwere versie van GladOffice. Sla het op onder een andere naam.',
   errorOtherKind: '‘{name}’ bevat een ander soort GladOffice-document. Kies een andere naam.',
+  replaceFolderConfirm: '{name} bestaat al in deze map. Vervangen?',
   errorUncheckedTarget:
     '‘{name}’ kon niet worden gelezen. Daardoor is niet te controleren of het project uit een nieuwere versie van GladOffice komt. Sla het op onder een andere naam.',
   errorChangedOnDisk:
@@ -846,6 +848,8 @@ export default {
     '{name} bevat een groot bestand ({size}). De geschiedenis bewaart bij elke wijziging een volledige kopie. De map groeit dus telkens met die bestandsgrootte.',
   gitIgnoresDocument:
     'Git negeert ‘{path}’, dus versies van ‘{name}’ worden op dit apparaat bewaard, niet in de geschiedenis van de map.',
+  gitVersionKeptHere:
+    'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Opslaan met notitie…',
   saveWithNote: 'Opslaan met notitie',
   saveNote: 'Notitie',
@@ -886,6 +890,8 @@ export default {
   hiddenDataRemove: 'Verwijderen',
   hiddenDataRemoved:
     'Verborgen gegevens verwijderd. Het document is opnieuw geopend. Met ‘Ongedaan maken’ kun je nu alleen nieuwe wijzigingen terugdraaien.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Het document kon niet worden gecontroleerd: {error}',
   hiddenDataChanged:
     'Het document is gewijzigd tijdens het verwijderen van verborgen gegevens. Daarom is er niets verwijderd. Probeer het opnieuw.',

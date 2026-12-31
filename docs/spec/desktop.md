@@ -145,7 +145,7 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
 - **Download for offline use**, in Settings (desktop only), two choices with their sizes from the
   list: **Essentials** (everything but the pictures in templates and the picture library: templates, translations, style data,
   the SVG library, music, search, 3D models, motion, fonts, the two on-use models and picture
-  thumbnails, which only the 2,640 style pictures have, so most pictures in templates are missing
+  thumbnails, which only the 2,659 style pictures have, so most pictures in templates are missing
   offline until they were used once; speech is in the app) and **Everything** (Essentials and every full-size picture).
   Download shows progress and can be paused; downloading again resumes, as each kept file is
   skipped. Before it starts the app checks the free disk space against what is missing; a disk
@@ -633,7 +633,8 @@ dialog sends no current path`. Shell: `a copy’s Save As asks the dialog to sta
 tab’s own file` (`apps/web/tests/workspace-save-as.test.ts`). Native, also:
 `only_a_plain_suggested_name_reaches_the_dialog`,
 `a_document_folder_starts_in_the_folder_that_holds_it`
-(`start_folder.rs`), `the folder dialog starts where the document is`
+(`start_folder.rs`), `dialogs_start_in_the_folder_picked_from_until_all_data_is_cleared`
+(`storage.rs`), `the folder dialog starts where the document is`
 (`packages/platform/tests/desktop-git.test.ts`), `keeping history asks the folder dialog to
 start at the document` (`apps/web/tests/workspace-git-folder.test.ts`), `holds_matches_an_exact_grant_or_a_granted_folder_itself`
 (`granted_paths.rs`).
@@ -808,7 +809,8 @@ the main process, with our own minisign check before anything installs (owner de
   | Microsoft Store (MSIX)     | no check of its own: the Store updates it                                                            | the same          |
 
   A `.deb` never updates itself: apt owns its files. The `.rpm` (Beta) is treated as a
-  `.deb` without our apt source until a dnf repository exists.
+  `.deb` without our apt source until a dnf repository exists
+  (`an_rpm_install_checks_by_itself_but_only_leads_to_the_release_page`).
 
 - **Notices**: an automatic check shows a notice or the Ask me prompt only when it finds a
   version or a download is ready; one that finds nothing or fails stays quiet (the dialog
@@ -902,10 +904,12 @@ desktop-electron.md, Packaging and signing):
 | ------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | Linux   | AppImage (x86_64)                   | `package.mjs --linux deb,AppImage` on Linux                                                            |
 | Linux   | `.deb` (amd64)                      | the same run                                                                                           |
-| Linux   | `.rpm`, Flatpak                     | Beta (owner decision, 2026-12-11); until then the AppImage serves Fedora and other systems             |
+| Linux   | `.rpm` (x86_64)                     | `package.mjs --linux rpm` on Linux; not released yet ([below](#the-rpm))                               |
+| Linux   | Flatpak                             | Beta (owner decision, 2026-12-11); until then the AppImage serves other systems                        |
 | Windows | NSIS installer (x64)                | `package.mjs --win` on Windows                                                                         |
 | Windows | MSIX (x64), for the Microsoft Store | the Windows run's app folder, packed by `makeappx` on Windows ([below](#microsoft-store-package-msix)) |
-| macOS   | `.dmg` (arm64; x64 Beta)            | `package.mjs --mac --arch arm64` on macOS, unsigned ([below](#unsigned-macos-app))                     |
+| macOS   | `.dmg` (arm64)                      | `package.mjs --mac --arch arm64` on macOS, unsigned ([below](#unsigned-macos-app))                     |
+| macOS   | `.dmg` (x64)                        | `package.mjs --mac --arch x64` on an Intel Mac; not released yet                                       |
 
 The Alpha update's Linux packages are the `.deb` and the AppImage only. The `.rpm` (a dnf
 repository later; it updates by download until then) and a Flatpak (first a self-hosted
@@ -919,6 +923,33 @@ set up (decision 2026-12-23, below); the MSIX is signed by Microsoft when the St
 it. The macOS app is released unsigned as a test build too (decision 2026-12-27, below).
 The release order (web, then Linux and Windows, then macOS) is in
 [desktop-electron.md](desktop-electron.md).
+
+### The .rpm
+
+For Fedora and other rpm systems, built by `package.mjs --linux rpm` alone, never beside the
+`.deb` and the AppImage, and made in CI only when asked for (docs/testing/ci.md, Desktop
+suite, New packages). It holds the `.deb`'s files but our apt key, under the same paths.
+
+- **Dependencies** are library names (`libgtk-3.so.0()(64bit)`), which every rpm system's
+  packages provide, whatever each system calls them.
+- **Version.** `1.0.0-alpha.1` is `1.0.0~alpha.1`, which rpm orders before 1.0.0.
+- **Updating.** rpm runs the old package's removal script after the new one's install step, and
+  electron-builder's would take `/usr/bin/gladoffice` away; ours ends at once unless the last
+  copy goes (`rpmAfterRemove`).
+- **Removing** leaves nothing in `/opt/GladOffice` or `/usr/share/doc/gladoffice`: the package
+  owns both folders.
+- **Checks.** `verify-deb.mjs` inspects it as it does the `.deb`; `scripts/rpm-smoke.sh` installs
+  it in a Fedora container, looks for libraries it does not ask for, starts the app
+  (`launch-check.mjs`), updates it over itself and removes it.
+
+Before it is released: its name in `release-assets.json` and the Install dialog, its own steps
+under Uninstall in Updates & storage (until then it shows every package's), a size budget, and its
+job in `desktop-release.yml`.
+
+Acceptance (`node --test apps/desktop/scripts/*.test.mjs`): `the .rpm installs what the .deb
+does, without the apt key, and removes all of it`, `rpm inspection accepts the same files`,
+`rpm inspection rejects a mismatched version`, `rpm inspection rejects a launcher of another
+name` (the last three skip without `rpmbuild`).
 
 ### Unsigned Windows installer
 
@@ -965,6 +996,11 @@ for Apple silicon and macOS 13 or later (what Electron 45 supports).
   update: a new version leads to the release page, as for a `.deb` without our apt source. So
   there is no `latest-mac.yml` and no `.zip`; a release has a macOS version when it holds the
   `.dmg`, and that is what the app looks for.
+- **Intel Macs** (not released yet): the same app built for x64, without ONNX Runtime, which has
+  no build for them; its models run in WebAssembly ([native-compute.md](native-compute.md), ONNX
+  Runtime). It looks for a release that holds its own `GladOffice-macos-x64.dmg`. Made in CI only
+  when asked for (docs/testing/ci.md, Desktop suite, New packages). Acceptance: `only the Intel
+macOS app goes without ONNX Runtime` (`electron-builder.test.mjs`).
 - **Later**, with an Apple Developer account: Developer ID, notarization, the `.zip` and
   `latest-mac.yml`, and updates in the app (TODO.md, "macOS signing").
 
@@ -1073,6 +1109,30 @@ The public key is `PUBLIC_KEY` in `native/core/src/updates.rs` (`release-assets.
 --app-key` prints it); minisign verifies the signature's trusted comment and prints it: compare the
 `version:` it names with the release's tag, so an older signed `SHA256SUMS` is not taken for this one. On Windows, `Get-FileHash <file>` gives the SHA-256 to
 compare with the file's line in `SHA256SUMS`.
+
+## Homebrew
+
+Decision 2026-12-31: Linux first, from the AppImage; macOS once its package is signed. The cask
+is `apps/desktop/homebrew/gladoffice.rb`, a template that holds no version and no hash.
+`node apps/desktop/scripts/homebrew-cask.mjs <version> <SHA256SUMS>` prints it filled in from a
+published release, and refuses a release without the AppImage. The result goes by hand into
+`Casks/gladoffice.rb` of the tap `gladoffice/homebrew-tap`, which GladTerm shares and its release
+creates: never a second tap, and never a change to GladTerm's files there
+([RELEASE.md](../RELEASE.md), Homebrew).
+
+- `brew install --cask gladoffice/tap/gladoffice` moves the AppImage to
+  `~/Applications/GladOffice.AppImage` and writes its menu entry with its file types.
+- **Updates stay the app's.** `auto_updates true` says that the app updates itself; its rename
+  replaces the file in `~/Applications` ([desktop-electron.md](desktop-electron.md), Updates).
+  `brew upgrade` takes such a cask only when the installed app appears older or the user asks for
+  it, and puts a published release in the same place. Not tried with Homebrew yet.
+- `brew uninstall` leaves the user's data. `--zap`, which the user asks for by name, also moves
+  `~/.config/GladOffice` (settings, recovery copies) and the updater's cache to the trash.
+
+Acceptance (`apps/desktop/scripts/homebrew-cask.test.mjs`): `the Homebrew cask names the version,
+the hash and the AppImage of the release`, `the Homebrew cask is for x86_64 Linux and leaves updates
+to the app`, `the Homebrew cask's stanzas are in the order brew style asks for`, `a release without
+the AppImage and a tag for a version are refused`.
 
 ## Release workflow
 

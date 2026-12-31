@@ -185,12 +185,18 @@ export async function insertImageFromDataUrl(
   })
 }
 
-/** A picture's attributes from a data URL, SVG or raster; null when it is no picture Word holds. */
+/** A picture a person or an op adds, without its camera data (docs/spec/office-hidden-data.md). */
+export async function withoutCameraData(dataUrl: string): Promise<string> {
+  return (await import('@gladoffice/ooxml-repair/picture')).stripPictureUrl(dataUrl)
+}
+
+/** An added picture's attributes from a data URL, SVG or raster; null when it is no picture Word holds. */
 export async function pictureAttrsOf(
   dataUrl: string,
   label: string,
   size?: { width: number; height: number },
 ): Promise<Record<string, unknown> | null> {
+  dataUrl = await withoutCameraData(dataUrl)
   if (!/^data:image\/svg\+xml[;,]/.test(dataUrl)) return rasterPictureAttrs(dataUrl, label, size)
   const text = svgTextOf(dataUrl)
   return text === null ? null : svgPictureAttrsFor(text, label)
@@ -286,11 +292,16 @@ export function placePicture(
   insertBlock(editor, picture, over && !cell ? { from, to } : undefined, chain)
 }
 
-/** a new picture in a line, no wider than its cell */
-function inlineImage(attrs: Record<string, unknown>, cell: PmNode | null): JSONContent {
+/** the width a cell has for a picture; 0 or less when it is not known */
+export function cellRoom(cell: PmNode | null): number {
   const columns = (cell?.attrs.colwidth as number[] | null) ?? []
   // Word's cell margins: 108 twips on each side
-  const room = columns.reduce((sum, width) => sum + width, 0) - 15
+  return columns.reduce((sum, width) => sum + width, 0) - 15
+}
+
+/** a new picture in a line, no wider than its cell */
+function inlineImage(attrs: Record<string, unknown>, cell: PmNode | null): JSONContent {
+  const room = cellRoom(cell)
   const [width, height] = [Number(attrs.imageWidthPx), Number(attrs.imageHeightPx)]
   const scale = room > 0 ? Math.min(1, room / width) : 1
   const widthPx = Math.max(1, Math.round(width * scale))

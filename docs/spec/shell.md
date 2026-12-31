@@ -50,7 +50,7 @@ gives the focus back`, `the "+" menu closes as the other menus do: the "+", a pr
 Escape, Tab`, `a cancelled press on the "+" leaves its menu open and still closable`, `the "+" menu
 closes when the focus moves to another control, and stays on the "+"`, `the "+"
 menu takes only its own keys`; (`e2e/web/shell-basics.spec.ts`) `the "+" menu shows which item has the keyboard focus
-in forced colours and makes a new document`; (`e2e/web/shell-phone-topbar.spec.ts`) `on a
+in forced colours and makes a new document` (and Open file opens the file picker); (`e2e/web/shell-phone-topbar.spec.ts`) `on a
 phone with four documents open the tabs scroll and the "+" and Menu stay in the window`;
 
 - the connection state, shown only when offline;
@@ -621,7 +621,11 @@ moves the focused tab and the order survives a reload`. Test:
     change of the strip's width, such as a narrowed window, also while the tab is renamed; the
     name field is never narrower than a tab (100 px), so the other tabs scroll instead. A tab
     wider than the strip shows its inline start: its left edge, its right edge in
-    right-to-left text. Acceptance (`e2e/web/shell-basics.spec.ts`): `the active tab
+    right-to-left text. The strip shows no scrollbar, since one that takes room would lift the
+    tabs off the bar's bottom line; a vertical mouse wheel over it scrolls the tabs, down
+    towards the last one (`apps/web/src/bar-extras.ts`, loaded after the first paint; `the wheel
+over the tabs scrolls a full strip, down towards the last tab`,
+    `apps/web/tests/components/bar-extras.test.ts`). Acceptance (`e2e/web/shell-basics.spec.ts`): `the active tab
 scrolls into view in a full strip without moving the page`;
     (`apps/web/tests/components/header-open.test.ts`) `the active tab comes into view from
 its inline start, in either direction`; (`apps/web/tests/components/tab-keys.test.ts`)
@@ -828,7 +832,13 @@ named as the file, and a later rename in the editor reaches it`
     (`packages/artboard/src/mount.test.ts`).
     The name is kept with the session.
     On disk (`platform.files.rename`):
-    - a file with a handle is never renamed in place. `FileSystemFileHandle.move()` replaces a
+    - in the desktop app a file on disk takes the new name in its folder, after a save still
+      running, and nothing is said (decision 2026-12-17). The main process does it
+      (`rename_file`, [desktop-file-access.md](desktop-file-access.md)) for a path the user
+      granted, and never over a file that has the name. Where it cannot (the name is taken or
+      not allowed there, a read-only folder, a file system that cannot promise not to replace,
+      a link, a document folder), the file is left and it goes as in a browser, next;
+    - in a browser a file with a handle is never renamed in place. `FileSystemFileHandle.move()` replaces a
       file that already has the name (Chromium 151 with its web platform experiments on, and
       in the private file system of Chromium and Firefox), a handle cannot tell whether there
       is one, and Chrome 158 refuses every move of a file on disk (tried 2026-12-23). So the
@@ -836,9 +846,8 @@ named as the file, and a later rename in the editor reaches it`
       after the file is reopened from Recent, writes a new file under the new name, with
       the save picker suggesting it (as Save As); the old file stays as it was, and the
       notice says so: "This browser cannot rename the file on disk…" on the web, "The file
-      on disk keeps its old name…" in the desktop app, which has no browser to blame and
-      does not rename on disk yet (`renameSavesAnewDesktop`; renaming there is a Beta line
-      in TODO.md; owner decision, 2026-12-17). A file kept on disk only (`away`) keeps its
+      on disk keeps its old name…" in the desktop app, which has no browser to blame
+      (`renameSavesAnewDesktop`; owner decision, 2026-12-17). A file kept on disk only (`away`) keeps its
       stored handle, or Recent files would lose it: this session's next Save asks where, and
       opened again in a later session it is the old file under its old name (`a renamed file
 whose copy went stays listed, and this session asks where to save it`,
@@ -857,7 +866,8 @@ beside the tab`, `Close tabs to the right closes only those and stops at a Cance
     `Close all tabs closes every tab, stops at a Cancel and then shows Home`
     (`apps/web/tests/workspace-rename.test.ts`); `a file with a handle is saved anew, never
 moved over a file that has the name`, `a file without a handle only changes its recent
-name` (`packages/platform/tests/platform.test.ts`). Acceptance (Chromium,
+name` (`packages/platform/tests/platform.test.ts`); `a rename moves the file on disk after a
+save still running, and one that has the name stays` (`packages/platform/tests/desktop.test.ts`). Acceptance (Chromium,
     `e2e/web/tab-names.spec.ts`): `a double click renames the tab and the page title`,
     `Escape and an empty name keep the old name`, `the tab menu renames, duplicates and
 closes`, `File › Rename renames the tab`, `Close tabs to the right closes only those`,
@@ -1428,7 +1438,7 @@ full card content width below the title row` (`e2e/web/home-layout.spec.ts`).
         | Image             | the image formats, HEIC, JPEG XL, camera RAW, `.svg`                                   | `.png .jpg .webp .gif .avif .tif .psd .gladimage .bmp .tga` | `.ico`                                                                             |
         | SVG Vector        | `.svg .ai .lottie .json`                                                               | `.svg`                                                      | `.png .pdf .svg .json .lottie .mp4 .webm .gif .apng .webp` (`.svg`: Optimized SVG) |
         | Code & Text       | its text formats, `.csv .tsv`                                                          | its text formats but the exports                            | `.docx .epub .json .yaml .toml .xml .csv .tsv .srt .vtt`                           |
-        | Music             | `.musicxml .gladmusic .mid .mxl .abc .xml`                                             | `.gladmusic`                                                | `.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png`                     |
+        | Music             | `.musicxml .gladmusic .mid .mxl .mscz .abc .xml`                                       | `.gladmusic`                                                | `.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png`                     |
         | Audio             | `.mp3 .wav .m4a .flac .ogg .aac .opus .mp4 .webm .mov .m4v`                            | `.mp3 .wav .m4a .flac .ogg .opus`                           | none                                                                               |
         | Subtitles         | `.srt .vtt .ass .ssa .sbv .ttml .lrc`                                                  | the same                                                    | none                                                                               |
         | 3D (off in Alpha) | `.glb .gltf .obj .stl`                                                                 | `.glb`                                                      | `.obj .stl .png .jpg .webp .mp4 .webm .gif`                                        |
@@ -1759,7 +1769,7 @@ their editors` (`e2e/web/template-groups.spec.ts`).
     category, the other filters and the search (AND); each one's counts follow all the
     others. Each is a button opening a popover (a sheet on phones; Escape or a press
     outside closes it, `FilterPopover.svelte`). The row reads: size, the host's facets, Made with (Model,
-    below), Style, Looks (owner request, 2026-10-31), Use (2026-11-01).
+    below), Style, Looks (owner request, 2026-10-31), Motion (2026-12-30), Use (2026-11-01).
     - **Size:** one choice in three tiers: **All sizes** (the default); by orientation,
       Portrait, Landscape and Square (the width over the height above 1.05, below 0.95, or
       between); then named formats grouped by use and aspect, not exact pixels
@@ -1832,6 +1842,12 @@ kind that keeps that kind's fly-through templates`, `the Looks filter keeps the 
 background layer templates`
       (`packages/templates/src/gallery.integration.test.ts`); end to end (Chromium,
       `e2e/web/template-filters.spec.ts`): `a Looks group heading chooses all its looks`.
+    - **Motion** (decision 2026-12-30; template-semantics.md, Motions): the same popover as Looks
+      for the kinds of motion of animated templates, any of the chosen ones (OR), without groups. The
+      button shows only while the category lists a template with `motions`, or a motion is chosen.
+      The names come with the looks' (`loadLookNames`), also when an address names a motion.
+      Acceptance: `the Motion filter shows only where templates with motions are listed, and keeps
+those with any chosen one` (`packages/artboard/src/gallery/filters.test.ts`).
     - **Use** (owner decision, 2026-11-01; template-semantics.md, Uses): a "Use" button (with
       the number chosen) opens the same popover as Looks (`ChoiceFilter.svelte`): a search box,
       then the 15 groups of the use vocabulary, each a checkbox row in bold with its use cases
@@ -2095,10 +2111,11 @@ finds a template by its id in All and in its category` (`e2e/web/gallery-id-sear
       | `model`    | Made with, repeated      | an author as the catalogue writes it (`GPT 6 Astra xhigh`)                              |
       | `style`    | Style                    | a style id                                                                              |
       | `look`     | Looks, repeated per look | a look id                                                                               |
+      | `motion`   | Motion, repeated         | a motion id                                                                             |
       | `use`      | Use, repeated per use    | a use-case or group id                                                                  |
       | `language` | language order           | `all` (no language first) or a language code (only designs in it); default: mine first  |
 
-      A list (`model`, `look`, `use`) is one parameter per value, sorted, without repeats; a
+      A list (`model`, `look`, `motion`, `use`) is one parameter per value, sorted, without repeats; a
       comma also separates values, so `model=A,B` is `model=A&model=B`. The preview's
       author link names one model. For example `#/templates?category=business-card&tag=noir&size=525x300&model=GPT+6+Astra+xhigh&look=split-layout`.
       Opening such an address (a link, Back, Forward, an edited address or a reload)
@@ -2923,6 +2940,8 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
 - **Prefilled route.** `#/convert?to=<ext>&from=<ext>[,<ext>…]` (conversions.md, 10.4):
   `to` preselects One format for all with that target, `from` limits Add files. Help
   pages link to it.
+- **Recipes.** Use a recipe, the third choice under Convert to, and `#/convert?recipe=…`
+  (conversions.md, 10.9).
 - **Path redirects on the main site** (as New links; owner, 2026-11-16): the exact path
   `/convert` goes to `/#/convert` and `/viewers` to `/#/viewers`, 302, keeping the query
   (`/convert?to=pdf` reaches the page with `to=pdf`: the app reads the query from the hash
@@ -3263,6 +3282,10 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       (the tab stays unsaved for an edit the file already holds); later never is. The viewers
       cannot edit: they report no revision, and a capture of theirs is a copy. A late answer to a capture the shell stopped waiting for (timeout, closed host)
       is dropped by its `captureId`; it never replaces kept bytes or answers a later `saved`.
+      Sheets starts a capture only after the renderer's run before it has ended, also one whose
+      capture timed out, so that run's older workbook never answers with the newer revision (`a
+save after one that timed out waits for the old run and never takes its bytes`, `a converted
+workbook still losing its values after its save timed out never answers the next save`).
     - **The tab's file.** `own`: the tab's file (id, handle, name, format, form) or none. A
       recovery copy is a separate record (`copy`, with its revision) and is never assigned to
       `own`; Open with, rename, Save As and Discard read `own` only. Open with goes on with the
@@ -3824,8 +3847,17 @@ window's Remove leaves the editing window's recovery copy`,
 window is refused and names it`, `apps/web/tests/linked-tabs.test.ts`). The editor is told through `EditorHandle.setReadOnly(true)` (`{ type: 'read-only' }`
   to a frame, sent again when the editor mounts) and blocks edits with the read-only mode it
   already has:
-  - **Docs** opens its Read mode (the reading view, in which the document is not editable);
-    Edit here leaves it again, unless the user had chosen Read mode themselves.
+  - **Docs** opens its Read mode (the reading view, in which the document is not editable), and
+    neither loading a document nor Escape leaves it; its Exit button is not shown. Edit here leaves
+    it again, unless the user had chosen Read mode themselves. What is still being typed in a
+    header, text box, cell or equation is committed first and its editing ends (`drafts are committed
+before the right to edit goes, and nothing edits the document after`,
+    `apps/docs/tests/read-only-elsewhere.test.ts`; `a text box being typed in ends its editing, with
+its text, as another window edits the file`, `apps/docs/tests/move-mode.test.ts`). From then on the
+    editor refuses every change of the document but loading and layout, whoever asks: Undo by an
+    assistant in another tab, a picture dragged, a field updated in Page Preview. Read mode hides
+    the Find panel, so Ctrl+F there is the browser's own search (`Ctrl+F in Read mode is the
+browser's own search, as the panel is not shown`).
   - **Music** refuses every edit, Undo and Redo and the AI's ops included, as for a file of a
     newer version (music/editor.md, Files of a newer version; `MusicController.lockedElsewhere`),
     with its plain "That change could not be made." (the strip says why).
@@ -3840,9 +3872,17 @@ window is refused and names it`, `apps/web/tests/linked-tabs.test.ts`). The edit
   save is still a version of the file (version-history.md).
 - **Data safety.** The lock never decides what is kept. A tab that loses the lock keeps its
   unsaved state and writes its recovery copy at once if it holds an edit its last copy does
-  not; so unsaved work is in the copy by the time the other window edits. A read-only tab
-  writes a recovery copy only for an edit made in it (an editor without a read-only mode), so
-  hiding or reloading it never replaces the newer copy the editing window wrote. For the moment
+  not; so unsaved work is in the copy by the time the other window edits. After that, and in a tab
+  that was read-only from the start, it writes none (2026-12-30): the copy is the editing window's,
+  and an edit made in an editor without a read-only mode would replace newer work. Such an edit
+  stays in its tab, closing asks about it, and Edit here lets it be copied and saved. A copy still
+  being made as the lock went, and one made by a tab without an edit since its last copy (a Reload
+  after Edit here), is not written over a stored copy newer than the tab's own (`a copy still being
+made as editing goes never replaces the newer one of the other window`, `Reload after Edit here
+leaves the other window's newer copy, unless this tab was edited`). A Save that was already
+  running asks the lock again just before it writes over the tab's own file; one to a file picked
+  for it goes on, as that file is the user's choice and a picker may have emptied it (`a Save over
+the file is refused if editing went while it ran; one to another file is not`). For the moment
   before a restored tab's lock is refused, a Save that ends without one (cancelled or failed)
   copies nothing its own copy already holds (`a Save cancelled right after Restore leaves the
 editing window's recovery copy`, `apps/web/tests/save-model.test.ts`). Closing it
@@ -3862,16 +3902,18 @@ Acceptance (`apps/web/tests/workspace-file-lock.test.ts`): `a tab takes the lock
 and releases it when it closes`, `a tab whose file is locked elsewhere is read-only and its
 save is refused`, `Edit here steals the lock and the tab that lost it becomes read-only`,
 `a tab that loses the lock writes its unsaved edit to its recovery copy`, `a read-only tab
-writes no recovery copy without an edit of its own`, `a tab reopened in place keeps its
+writes no recovery copy, not even of an edit made in it`, `a tab reopened in place keeps its
 window's lock`, `the lock follows the tab’s file when a save gives it another id`, `the
 editor hears read-only when it mounts and when the lock changes`, `viewers take no lock`, `without Web Locks every tab stays editable`;
 (`apps/music/tests/read-only.test.ts`) `a score open in another window refuses edits, Undo and
-Redo`; (`apps/docs/tests/read-only-elsewhere.test.ts`) `the lock's read-only opens Read mode
-and Edit here leaves it`, `Edit here keeps the Read mode the user chose`;
+Redo`; (`apps/docs/tests/read-only-elsewhere.test.ts`) `a document loaded in
+a window without the right to edit stays in Read mode until Edit here`, `Edit here keeps the Read
+mode the user chose`;
 (`apps/web/tests/editor-runtime-read-only.test.ts`) `an editor frame passes read-only to its
 editor`; (E2E, `e2e/web/multi-tab.spec.ts`) `a file open in another window is read-only
 here with Edit here`, `Edit here moves editing to this window and the other becomes
-read-only`.
+read-only`, `a Word file edited in another window takes no typing, and that window's recovery copy
+stays`.
 
 ## Linked tabs (owner, 2026-11-11)
 
@@ -4164,8 +4206,8 @@ keep their own controls in the top bar.
     Word section without a page size (docs-word-fidelity.md, 4), a sheet without a paper size
     (editors/spreadsheet.md, Paper of a sheet that names none) and a score PDF
     (music/interchange.md, Score PDF and image). Design, Slides and the PDF editor's
-    picture pages keep their own paper choices. The CLI has no Region: Word files stay A4
-    and a score PDF takes its locale's paper.
+    picture pages keep their own paper choices. The CLI has no Region setting: Word files stay
+    A4, a score PDF takes its locale's paper, and `convert` and `pdf apply` take `--region`.
   - **Default paper (Docs)** (owner decision, 2026-12-07), under the Region Select: the
     shared Select of **Region default** (the default, nothing stored), then the Docs Size
     gallery's papers (`PAPER_SIZES`: Letter, Legal, Executive, A3, A4, A5, B4 and B5 (JIS),
@@ -4769,7 +4811,7 @@ the Inter Latin slice, once, before their CSS`.
   value is written with its unit in text. The symbols are the same in every UI language and
   are never translated: pt, px, cm, mm, in, pi, em, °, %, s, ms, × (a label that only
   repeated the unit, such as "Size (pt)", drops it). The one exception is Docs' characters
-  and lines (owner decision, 2026-12-10): `ch` and `line` in every language but Chinese,
+  and lines (decision 2026-12-10): `ch` and `line` in every language but Chinese,
   Japanese and Korean, which show the words Word's Paragraph dialog uses there (the
   character and line words of Simplified and Traditional Chinese, Japanese and Korean); one
   table holds them (`CJK_LABELS` and `unitLabel` in `packages/ui/src/units.ts`), so a
@@ -4795,7 +4837,11 @@ the Inter Latin slice, once, before their CSS`.
   pt (px / 2, `packages/artboard/src/utils/fontSteps.ts`).
   Docs' length fields follow its measurement-unit preference. A typed number may be in ASCII,
   full-width, Arabic-Indic, Persian, Devanagari or Thai digits, with a point, a comma, their
-  full-width forms or the Arabic decimal mark (U+066B) before the decimals; one reader
+  full-width forms or the Arabic decimal mark (U+066B) before the decimals. A comma before exactly
+  three digits at the number's end (`1,920`; `1,920.5`) groups thousands instead where the Region
+  groups with a comma, and `0,500` stays a half everywhere (decision 2026-12-30; `a comma before three
+digits groups thousands in a field where the Region groups with a comma`,
+  `packages/platform/tests/region.test.ts`); one reader
   (`typedNumber`, `@gladoffice/platform/digits`) serves the unit parser, the status bar's zoom and
   the page and preview-size fields, and typed dates share its digits. Acceptance:
   `full-width, Arabic-Indic and Persian digits and decimal marks read as numbers`
@@ -4848,6 +4894,9 @@ to its value from before the typing`); such fields change a dialog's draft or a 
   the text is dropped, never applied to the new object: a field of a selection names it
   (`target`). A field marks waiting text with `markTyped`
   (`@gladoffice/ui/popover-dismiss`), whose press listener is the one place that leaves it.
+  Text fields that apply when they are left (a PDF note's author and contents, a form field's
+  properties) mark theirs too (2026-12-30); Escape does not drop it there. Sheets' chart Format
+  pane needs none: it stays with the chart it was opened for.
   Docs' ribbon font name and size apply on Enter only. Acceptance
   (`packages/ui/tests/unit-field.test.ts`): `a press outside applies the typed value before
 the press selects something else`, `a popover that closes on the press applies the value
@@ -5002,7 +5051,11 @@ a month's grid has every day once in any time zone`.
   picks once when the palette closes, one undo step, as the native input's `change` did; the
   palette's strings are its own, every language in `packages/ui/src/strings-color-picker.ts`.
   A palette that closes on every pick (Docs' ribbon palette) gets an Apply button under the
-  square, and the colour waits for it. The palette loads on the field's first open, and the
+  square, and the colour waits for it. Escape closes the palette before a popover around the
+  field (`Escape closes the palette before a popover around the field`), and the keyboard
+  leaving a palette that holds a colour closes it and picks the colour, so it goes to what it was chosen for
+  (`a held colour is picked when the keyboard leaves the open palette`,
+  `packages/ui/tests/color-dropdown.test.ts`). The palette loads on the field's first open, and the
   square on More Colors' first press, so a field costs only its well when an editor opens.
   A first open still loading is given up by Escape, a press elsewhere or the well again, so a
   slow palette never opens after the user moved on; one that failed to load is asked for again by
@@ -5543,7 +5596,9 @@ programmatically refocuses its own input. In Sheets, a selection the grid sets o
 (Univer's start-up sync, which can land after the menu opened or closed) leaves the focus on
 the File menu or its trigger while the user's last press was there, on a ribbon button whose
 menu that press opened (the Number format list flashed and was gone, 2026-12-23; `Sheets cell
-focus leaves an open ribbon menu the focus until a row is picked`), and on any control of the
+focus leaves an open ribbon menu the focus until a row is picked`), on a row of that list while keys
+go through it (`Sheets cell focus leaves an open ribbon list the focus while keys go through its
+rows`), and on any control of the
 ribbon or status bar that Tab, F6, an arrow key or the shell's hand-over gave it; a press anywhere else, a
 cell or a menu's row included, and a Ctrl/⌘ chord on File (handed to the grid, editors.md, Sheets chrome) give
 the grid its focus back (`apps/sheets/src/web/editor-focus-guard.ts`; editor-focus-guard.test.ts).
@@ -5871,7 +5926,8 @@ shell library's insert address` (`apps/svg/src/components/MenuBar/MenuBar.svelte
   the number alone, the caret never enters the unit and typing never changes it (a press on
   the unit lands in the field's end, the caret after the number).
   The slider shows, in a popover under the field kept in the window (`dropdownOf`, Menus
-  stay in the window), whenever the focus is in the component (the number, the slider, the
+  stay in the window), and above it where it would lie on a dialog's buttons (`the slider never
+covers the buttons of its dialog`), whenever the focus is in the component (the number, the slider, the
   arrow) and hides when the focus leaves it or on a press outside. Showing it never moves the
   focus: it stays in the number, so typing works at once. Escape hides it and keeps (or
   gives back) the focus in the number, and goes no further (it never closes a dialog around

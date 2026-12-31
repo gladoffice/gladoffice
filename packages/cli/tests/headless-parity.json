@@ -1,12 +1,13 @@
 {
   "about": "headless-parity.test.ts (docs/spec/agent-editors.md, Headless parity): same = in-app name → the headless tool or op doing the same job, or 'n/a: <why>' when the job has no meaning on a file; gaps = not headless yet, with the reason (Alpha: closed in this release; Beta; owner decision; switched off; no op in the app), and whether the live connection (live_tab_execute) still offers it; appGaps = headless ops the in-app assistant lacks; notOffered = <coverage area>:<command id> (<prefix>* for a group) of a UI command an AI surface does not offer, with the reason. notRun = ops of the PowerPoint engine that every surface refuses, with the reason. Every list only shrinks: remove a closed gap and lower max with it; a new gap needs the owner's reason. Audit ids (AB1, P3…) are ../tmp/cli-parity/REPORT.md's.",
-  "max": 69,
+  "max": 67,
   "notRun": {
     "slides:setRedaction": "it only marks a picture as hidden from GenOffice's assistant; the picture stays in the file, so its name would promise a redaction. deleteElement removes a picture"
   },
   "same": {
     "docs:get_document_context": "docs_read",
     "docs:read_blocks": "docs_read",
+    "docs:check_accessibility": "docs_check",
     "docs:read_comments": "docs_read",
     "docs:read_revisions": "docs_read",
     "docs:read_notes": "docs_read",
@@ -14,6 +15,8 @@
     "docs:apply_ops": "docs_apply",
     "docs:set_track_changes": "docs_apply",
     "docs:write_document": "create_docx",
+    "docs:create_document": "create_docx",
+    "docs:picture_search": "design_pictures",
     "docs:replace_selection": "n/a: the user's text selection; a file is edited by block (replaceBlocks)",
     "sheets:get_workbook_context": "sheet_read",
     "sheets:read_range": "sheet_read",
@@ -97,8 +100,6 @@
     "pdf:pdf_image_opacity": "Beta: page images need the editor's session (P4)",
     "pdf:pdf_image_crop": "Beta: page images need the editor's session (P4)",
     "pdf:pdf_image_cutout": "needs the editor's page-image session (P4); offered through the live connection",
-    "inspect:pdf": "Beta: owner decision 2026-12-06 (four categories could pass for a complete check; P8)",
-    "clean:pdf": "Beta: owner decision 2026-12-06 (complete removal not yet proven, Codex r1–r4; P8)",
     "convert:docs:doc": "Beta: legacy Office needs the office converter (DO9)",
     "convert:docs:odt": "Beta: legacy Office needs the office converter (DO9)",
     "convert:docs:rtf": "Beta: legacy Office needs the office converter (DO9)",

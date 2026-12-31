@@ -54,10 +54,9 @@ export interface PptxModule {
     smartArtAsShapes: number[]
     workbooks: number
     pictures: number
-    /** a save: a Set Up Slide Show setting it could not write */
-    showSettings?: true
     scaled: boolean
     leftOut: PptxLeftOut[]
+    settings: string[]
   }
   savePptxOnto(
     doc: ArtboardDocument,

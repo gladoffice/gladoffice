@@ -2,19 +2,22 @@
 // The page's one way to the main process (docs/spec/desktop-electron.md, Preload): functions
 // only, so no ipcRenderer, event or Node object ever reaches the page.
 import { type IpcRendererEvent, contextBridge, ipcRenderer, webFrame, webUtils } from 'electron'
-import { isPasteClick } from './menu-paste'
+import { isPasteChoice } from './menu-paste'
 
 const COMPUTE_PORT = 'gladoffice:compute-port'
 
 // synchronous, so the main process knows of the click before the menu asks for the clipboard
-const onClick = (event: MouseEvent) => {
-  if (isPasteClick(event)) ipcRenderer.sendSync('gladoffice:menu-paste')
+const onChoice = (event: MouseEvent | KeyboardEvent) => {
+  if (isPasteChoice(event)) ipcRenderer.sendSync('gladoffice:menu-paste')
 }
-window.addEventListener('click', onClick, true)
+const listen = (page: Window) => {
+  page.addEventListener('click', onChoice, true)
+  page.addEventListener('keydown', onChoice, true)
+}
+listen(window)
 // no preload runs in the editors' own frames; another origin's frame has no contentDocument
 const onLoad = ({ target }: Event) => {
-  if (target instanceof HTMLIFrameElement && target.contentDocument)
-    target.contentWindow?.addEventListener('click', onClick, true)
+  if (target instanceof HTMLIFrameElement && target.contentDocument) listen(target.contentWindow!)
 }
 document.addEventListener('load', onLoad, true)
 

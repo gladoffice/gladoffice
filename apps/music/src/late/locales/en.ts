@@ -5,6 +5,7 @@ export const en = {
   fitWidthUpTo100: 'Fit width (up to 100 %)',
   // F6, the shell's key between the top bar and the editor (docs/spec/accessibility.md)
   regions: 'Move between the top bar and the editor',
+  statusBar: 'Status bar',
   // Record melody (docs/spec/music/hum.md)
   humTitle: 'Record melody',
   humCountIn: 'Sing after the count-in: {beats}',

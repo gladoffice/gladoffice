@@ -34,8 +34,7 @@ export const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'se
 export const MINIMUM = 95
 /** the LCP check's target: the median mobile LCP of every page, in seconds (owner, 2026-11-26).
  * 3.0 s for Alpha (owner, 2026-12-14): Lighthouse's simulated LCP counts the initial scripts that
- * end before the first paint (docs/perf.md, Heading in the HTML); Beta starts them after the first
- * paint and goes back to 2.5 s */
+ * end before the first paint (docs/perf.md, Heading in the HTML) */
 export const LCP_TARGET = 3.0
 /** the categories --perf-report-only prints without failing (Alpha; Beta gates them again) */
 export const REPORT_ONLY_IN_ALPHA = ['performance']

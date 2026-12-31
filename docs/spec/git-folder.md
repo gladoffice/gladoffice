@@ -183,11 +183,11 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   name and its folders, never against every saved name.
 - **Git's own work under way.** While the repository is in the middle of a merge, rebase,
   cherry-pick, revert or bisect, or the index holds the document's conflict entries, a save
-  makes no version and says so: a single-parent commit would mark the conflict resolved.
+  makes no version in git, keeps a local one and says so: a single-parent commit would mark the conflict resolved.
   The save itself has written; the user finishes git's work in git. Both are checked with
   the index lock held, so a merge that began while the save waited for it is seen.
 - **Repositories a save leaves alone** (`git_repo.rs`; 2026-12-23). In each of these the save
-  has written the document, no version is made, HEAD, the branches and the index stay as they
+  has written the document, no version is made in git, a local one is kept, HEAD, the branches and the index stay as they
   were, and the notice says why:
   - **No branch** (a detached HEAD): no branch would hold the version, so the next checkout, or
     `git submodule update`, would drop it. A submodule is in this state after a clone. Its
@@ -269,8 +269,10 @@ version`; `an edit between the capture and the mark keeps its own version`). A
   git configuration has them; otherwise `GladOffice` with an empty e-mail address, for the
   commit and for its reflog alike (a machine with no git identity at all can turn history on).
 - **Not in the local store.** A document in a git folder keeps no IndexedDB version: its
-  history is the repository's. The exception is a document git ignores (below, Files git
-  ignores): its saves keep local versions, and closing the window waits for them too.
+  history is the repository's. The exception is a save git makes no version of (git's own work
+  under way, a repository a save leaves alone, a file git ignores, an error), an outside agent's
+  save too: unless it is over the local store's size limit (the notice says so), it keeps a local
+  version, and closing the window waits for it too.
 - **Save As** commits where the save went: into a folder with history it is a version there
   (the destination decides), out of one it keeps a local version. Export and copies make no
   commit, as they keep no version.
@@ -367,9 +369,10 @@ The dialog of version-history.md, with its versions read from git:
   its first 500 characters (then `…`); a note over 64 KiB, which only another program can
   write, is not loaded and shows as `…`. Such a note is marked cut (`noteCut`) and **Edit
   note…** is off for it, so the shortened text never replaces the whole note.
-- **Local versions** newer than the last commit of the document, or all of them when it has
-  none, are listed above the commits, as rows of version-history.md: a document git ignores
-  keeps its versions there. Older ones stay out, as the folder's history took their place.
+- **Local versions** newer than the document's first listed commit, or all of them when it has
+  none, stand among the commits by their time, as rows of version-history.md: they are the saves
+  git made no version of, and stay listed after git takes versions again. Older ones stay out, as
+  the folder's history took their place.
 - **What changed** (the "summary of what changed" of the owner's decision): the selected
   version's row shows one more line, the summary of what that version changed against the
   version before it, worded as the messages are (`commitSummary`), reading only the entries
@@ -636,7 +639,8 @@ Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
 - `closing right after Saved waits for the git lookup and the version it starts`
 - `a document git ignores keeps local versions and says why once per tab`
 - `closing the window waits for the local version of a document git ignores`
-- `local versions git has none of or are newer than its last are listed (git ignores the document)`
+- `a save git can make no version of keeps a local one and says why once`
+- `the list keeps the local versions of the saves git did not take, by time`
   (`apps/web/tests/components/version-history-git.test.ts`)
 
 Shell (`apps/web/tests/git-folder-messages.test.ts`):
