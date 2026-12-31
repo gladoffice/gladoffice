@@ -72,7 +72,6 @@ export default {
   'Add the secrets': '添加密钥',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     '仅需一次：在Cloudflare中基于此仓库创建应用。此后每次“发布”都会更新网站。',
-  'How to connect the repository': '如何连接仓库',
   'Project name': '项目名称',
   'Build command': '构建命令',
   'Root directory': '根目录',

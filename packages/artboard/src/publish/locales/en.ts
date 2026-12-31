@@ -77,7 +77,6 @@ export const en = {
   'Add the secrets': 'Add the secrets',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.',
-  'How to connect the repository': 'How to connect the repository',
   'Project name': 'Project name',
   'Build command': 'Build command',
   'Root directory': 'Root directory',

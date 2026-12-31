@@ -74,7 +74,6 @@ export default {
   'Add the secrets': 'הוספת הסודות',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     'פעם אחת בלבד: ב-Cloudflare, יש ליצור יישום מהמאגר הזה. לאחר מכן כל “פרסום” מעדכן את האתר.',
-  'How to connect the repository': 'איך מחברים את המאגר',
   'Project name': 'שם הפרויקט (Project name)',
   'Build command': 'פקודת הבנייה (Build command)',
   'Root directory': 'ספריית השורש (Root directory)',

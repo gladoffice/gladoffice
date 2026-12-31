@@ -78,7 +78,6 @@ export default {
   'Add the secrets': 'सीक्रेट जोड़ें',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     'सिर्फ़ एक बार: Cloudflare में इस रिपॉज़िटरी से एक ऐप्लिकेशन बनाएँ। उसके बाद हर बार “प्रकाशित करें” से वेबसाइट अपडेट होगी।',
-  'How to connect the repository': 'रिपॉज़िटरी कैसे कनेक्ट करें',
   'Project name': 'प्रोजेक्ट का नाम (Project name)',
   'Build command': 'बिल्ड कमांड (Build command)',
   'Root directory': 'रूट डायरेक्टरी (Root directory)',

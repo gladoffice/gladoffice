@@ -81,7 +81,6 @@ export default {
   'Add the secrets': 'Ajouter les secrets',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     'Une seule fois : dans Cloudflare, créez une application à partir de ce dépôt. Ensuite, chaque publication met le site web à jour.',
-  'How to connect the repository': 'Comment connecter le dépôt',
   'Project name': 'Nom du projet',
   'Build command': 'Commande de build',
   'Root directory': 'Répertoire racine',

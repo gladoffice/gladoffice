@@ -78,7 +78,6 @@ export default {
   'Add the secrets': 'Přidat tajné klíče',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     'Jen jednou: v Cloudflare vytvořte z tohoto repozitáře aplikaci. Potom už každé publikování web aktualizuje.',
-  'How to connect the repository': 'Jak připojit repozitář',
   'Project name': 'Název projektu',
   'Build command': 'Příkaz sestavení',
   'Root directory': 'Kořenový adresář',
