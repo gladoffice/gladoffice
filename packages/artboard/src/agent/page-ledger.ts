@@ -6,8 +6,8 @@
  */
 import type { ArtboardDocument, CanvasElement, Fill } from '../types'
 import { pageHeight } from '../utils/pages'
-import { area, fillColor, flatten, parse, relLum, type Rgb } from './critic-base'
-import type { Box } from './critic-types'
+import { area, fillColor, flatten, parse, relLum } from './critic-base'
+import type { Box, Rgb } from './critic-types'
 import { hueFamily } from './style-never'
 
 export interface LedgerItem {
