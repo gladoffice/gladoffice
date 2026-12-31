@@ -178,6 +178,38 @@ build's dist>` must say every model piece is on gladoffice.com (the apps downloa
      --source-ref refs/tags/<tag>                                                              # built by desktop-release.yml from the tag
    ```
 
+### Homebrew
+
+After each desktop release with Linux, once `gladoffice/homebrew-tap` exists (GladTerm's release
+creates it; until then skip this). From this repository's checkout, with the tap cloned beside it:
+
+```bash
+version=1.0.0-alpha.1
+gh release download "v$version" -R gladoffice/gladoffice -p 'SHA256SUMS*' --dir ../brew-check
+minisign -Vm ../brew-check/SHA256SUMS -P "$(node apps/desktop/scripts/release-assets.mjs --app-key)"  # its comment names this version
+mkdir -p ../homebrew-tap/Casks
+node apps/desktop/scripts/homebrew-cask.mjs "$version" ../brew-check/SHA256SUMS > ../homebrew-tap/Casks/gladoffice.rb
+git -C ../homebrew-tap status --short        # Casks/gladoffice.rb (or Casks/) and nothing else
+git -C ../homebrew-tap add Casks/gladoffice.rb
+git -C ../homebrew-tap commit -m "GladOffice $version"
+```
+
+Before the push, on a Linux computer with Homebrew (the first time all of it, later the first
+two commands and the last):
+
+```bash
+brew tap gladoffice/tap "$(realpath ../homebrew-tap)"      # the local clone, with the commit above
+brew style gladoffice/tap/gladoffice && brew audit --cask gladoffice/tap/gladoffice
+brew install --cask gladoffice/tap/gladoffice              # start it from the menu, open a .docx with it
+brew uninstall --cask gladoffice/tap/gladoffice            # the app and its menu entry go, ~/.config/GladOffice stays
+brew untap gladoffice/tap
+```
+
+Then `git -C ../homebrew-tap push`, and `brew install --cask gladoffice/tap/gladoffice` works for
+everyone. A fault that `brew style` or `brew audit` names is mended in
+`apps/desktop/homebrew/gladoffice.rb`, never in the tap alone
+([spec/desktop.md](spec/desktop.md), Homebrew).
+
 ## The web build's manifest and provenance
 
 Owner decisions, 2026-11-28. Every release says what gladoffice.com should serve and where
