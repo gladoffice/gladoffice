@@ -188,6 +188,57 @@ it("the PDF editor's plain Save asks once per set of replaced fonts", async () =
   expect(f.askConfirm).toHaveBeenCalledTimes(3)
 })
 
+it("Save As and an editor's Export share one answer per open document", async () => {
+  const { replacedFontsAgreed } = await import('../src/lib/workspace/fonts')
+  const tab = await mounted('pdf')
+  f.askSaveFormat.mockResolvedValue(pdf)
+  const exportNaming = (...fonts: string[]) =>
+    replacedFontsAgreed(tab, fonts, { message: fonts.join(), confirm: 'Continue' })
+  // Cancel remembers nothing
+  f.askConfirm.mockResolvedValueOnce(false)
+  expect(await exportNaming('Foo Sans', 'Bar Serif')).toBe(false)
+  expect(await exportNaming('Foo Sans', 'Bar Serif')).toBe(true)
+  expect(f.askConfirm).toHaveBeenCalledTimes(2)
+  // the same fonts, in any order, or fewer of them: no further question
+  expect(await exportNaming('Bar Serif', 'foo sans')).toBe(true)
+  expect(await exportNaming('Foo Sans')).toBe(true)
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(f.askConfirm).toHaveBeenCalledTimes(2)
+  // a new one asks again, naming all
+  expect(await exportNaming('Foo Sans', 'New Sans')).toBe(true)
+  expect(f.askConfirm).toHaveBeenLastCalledWith({
+    message: 'Foo Sans,New Sans',
+    confirm: 'Continue',
+  })
+  expect(f.askConfirm).toHaveBeenCalledTimes(3)
+  // another document asks for itself
+  const other = workspace.createTab('docs')
+  await replacedFontsAgreed(other, ['Foo Sans'], { message: 'Foo Sans', confirm: 'Continue' })
+  expect(f.askConfirm).toHaveBeenCalledTimes(4)
+})
+
+it("a frame's font question is answered at once after Continue", async () => {
+  const { connect } = await import('../src/lib/workspace/editor')
+  const tab = workspace.createTab('docs')
+  tab.frame = document.body.appendChild(document.createElement('iframe'))
+  connect(tab)
+  const sent = vi.fn()
+  tab.send = sent
+  const question = { type: 'confirm', message: 'Fonts', button: 'Continue', fonts: ['Foo Sans'] }
+  for (const requestId of ['1', '2']) {
+    tab.channel!.onmessage!(new MessageEvent('message', { data: { ...question, requestId } }))
+    await vi.waitFor(() =>
+      expect(sent).toHaveBeenCalledWith({ type: 'confirmed', requestId, yes: true }),
+    )
+  }
+  expect(f.askConfirm).toHaveBeenCalledExactlyOnceWith({ message: 'Fonts', confirm: 'Continue' })
+  // a question that names no fonts is always asked
+  const { fonts: _fonts, ...plain } = question
+  for (const requestId of ['3', '4'])
+    tab.channel!.onmessage!(new MessageEvent('message', { data: { ...plain, requestId } }))
+  expect(f.askConfirm).toHaveBeenCalledTimes(3)
+})
+
 it('a failing font check never stops the save', async () => {
   const tab = await mounted()
   f.askSaveFormat.mockResolvedValue(pdf)

@@ -122,8 +122,12 @@ it("a frame's question is the shell's dialog: the answer comes back, a closed fr
     title: 'Conversion report',
   })
   // a question whose go-on button says what happens (font-embedding.md, 10: Continue)
-  void bridge.ask('Fonts will be replaced', false, 'Export', 'Continue')
-  expect(send.mock.calls[2][0]).toMatchObject({ title: 'Export', button: 'Continue' })
+  void bridge.ask('Fonts will be replaced', false, 'Export', 'Continue', ['Foo Sans'])
+  expect(send.mock.calls[2][0]).toMatchObject({
+    title: 'Export',
+    button: 'Continue',
+    fonts: ['Foo Sans'],
+  })
   expect(send.mock.calls[2][0]).not.toHaveProperty('alone')
   bridge.receive({ type: 'confirmed', requestId: send.mock.calls[0][0].requestId, yes: true })
   expect(await yes).toBe(true)

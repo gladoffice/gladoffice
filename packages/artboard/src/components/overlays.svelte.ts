@@ -8,6 +8,7 @@
  * State lives here so any code — store actions, keyboard shortcuts, the web
  * app's pages — can open them; `OverlayHost` (mounted once by the app) draws them.
  */
+import type { Platform } from '@gladoffice/platform'
 import { showToast, type ToastData } from '@gladoffice/ui/toast-bus'
 import { t } from '../i18n'
 import { retryDocumentFonts } from '../fonts/loader'
@@ -159,8 +160,10 @@ export function closeOverlays() {
 export async function confirmReplacedFonts(
   doc: ArtboardDocument,
   format: string,
+  confirm: Platform['dialogs']['confirm'],
 ): Promise<boolean> {
   let fonts: string
+  let families: string[]
   try {
     const [{ fontEmbedState }, { drawsText, replacedFonts, replacedFontsList }] = await Promise.all(
       [import('../fonts/embedding'), import('@gladoffice/fonts/substitution')],
@@ -168,21 +171,17 @@ export async function confirmReplacedFonts(
     if (!drawsText(format)) return true
     const replaced = replacedFonts((await fontEmbedState({ documentNow: doc })).rows)
     fonts = replacedFontsList(replaced, t('a similar font'))
+    families = replaced.map((font) => font.family)
   } catch {
     // a failing check never stops the export it only warns about
     return true
   }
   if (!fonts) return true
-  return (
-    (await choiceDialog({
-      title: t('Export'),
-      message: t('These fonts aren’t available here and will be replaced: {fonts}', { fonts }),
-      choices: [
-        { id: 'cancel', label: t('Cancel') },
-        { id: 'export', label: t('Export'), primary: true },
-      ],
-    })) === 'export'
-  )
+  return confirm(t('These fonts aren’t available here and will be replaced: {fonts}', { fonts }), {
+    title: t('Export'),
+    confirm: t('Export'),
+    fonts: families,
+  })
 }
 
 /** Retry failed document fonts, then let the user choose whether to use fallbacks. */

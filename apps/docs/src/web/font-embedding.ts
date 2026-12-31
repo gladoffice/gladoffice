@@ -75,6 +75,7 @@ let asking: Promise<boolean> | null = null
 
 async function askReplacedFonts(t: TFunc, format: string): Promise<boolean> {
   let fonts: string
+  let families: string[]
   try {
     const embedding = currentFontEmbedding()
     if (!embedding) return true
@@ -83,10 +84,9 @@ async function askReplacedFonts(t: TFunc, format: string): Promise<boolean> {
       import('@gladoffice/fonts/substitution'),
     ])
     // the PDF writer needs each font's bytes, so a device font it cannot read is replaced too
-    fonts = replacedFontsList(
-      replacedFonts(rows, { unreadable: format === 'pdf' }),
-      t('appFontsSimilar'),
-    )
+    const replaced = replacedFonts(rows, { unreadable: format === 'pdf' })
+    fonts = replacedFontsList(replaced, t('appFontsSimilar'))
+    families = replaced.map((font) => font.family)
   } catch {
     // a failing check never stops the export it only warns about
     return true
@@ -96,6 +96,7 @@ async function askReplacedFonts(t: TFunc, format: string): Promise<boolean> {
     platform.dialogs.confirm(t('appFontsReplacedAsk', { fonts }), {
       title: t('appExport'),
       confirm: t('appFontsReplacedContinue'),
+      fonts: families,
     })
   )
 }

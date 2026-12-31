@@ -367,7 +367,7 @@
       await templateMusicReady()
       if (['pdf', 'png', 'jpeg', 'handouts'].includes(format) && !(await confirmExportFonts(doc)))
         return
-      if (!(await confirmReplacedFonts(doc, format))) return
+      if (config.confirm && !(await confirmReplacedFonts(doc, format, config.confirm))) return
       const name = fileStem()
       const pageIndex = currentIndex
       if (format === 'pptx') {

@@ -198,7 +198,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   files = createEditorFileBridge({ kind: message.kind, send })
   const asks = files
   setDialogHost({
-    confirm: (text, labels) => asks.ask(text, false, labels?.title, labels?.confirm),
+    confirm: (text, labels) => asks.ask(text, false, labels?.title, labels?.confirm, labels?.fonts),
     alert: async (text, title) => void (await asks.ask(text, true, title)),
   })
   let currentTheme = message.theme
