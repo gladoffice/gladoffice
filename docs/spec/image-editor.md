@@ -1173,7 +1173,9 @@ released before the code has loaded waits for it and keeps what left the canvas`
   and 100 megapixels (`LARGEST_LAYER`), on every device alike, as a file moves between them.
   What a step puts past that is dropped when it lands, from the sides farthest from the
   canvas. A move or a transform that would leave nothing of the layer is refused: the layer
-  stays where it is (the frame is cancelled; the AI's op says it is too large).
+  stays where it is (the frame is cancelled and the notice line says why; the AI's op says it
+  is too large). Acceptance (`tests/outside.test.ts`): `a nudge and a free transform refused as
+too far from the canvas say so`.
   Every step that sets an outside and every reader (PSD, `.gladimage`) cuts through it
   (`splitWhole`) and no writer has a bound of its own, so what the editor holds, a file holds
   and opens again. A crop or a smaller canvas never makes the box larger, so it never deletes
