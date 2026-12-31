@@ -1793,7 +1793,12 @@ cannot add markup to the chart SVG`, `packages/pptx-artboard/tests/chart.test.ts
       `injectCSS: false` and Docs loads the same rules as `apps/docs/src/renderer/tiptap.css`.
       Known and accepted: Mermaid's icon library asks for a policy of its own (`iconify`), is
       refused and goes on without it; modern-screenshot does not copy an outside SVG's
-      `<defs>`. `{@html}` values are still only funnelled, not sanitised.
+      `<defs>`. `{@html}` values are not sanitised a second time (decided 2026-12-31): DOMPurify would load
+      with every editor to clean what its maker already escapes. Each value is one of our own
+      constants, or the guard's table names what makes it safe, so a new one is read before it
+      is added: `every {@html} value is our own constant or is made safe where it is written`
+      (`packages/platform/tests/trusted-sinks.test.ts`) and `the canvas makers write drawing
+only, whatever the document holds` (`packages/artboard/src/utils/html-makers.test.ts`).
       Acceptance: `the default policy takes script URLs from the page origin or blob: only, and
 no markup or script` (`packages/platform/tests/trusted-types.test.ts`), `each page entry
 installs the default Trusted Types policy before anything else runs`
