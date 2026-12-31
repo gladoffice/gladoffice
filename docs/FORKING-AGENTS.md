@@ -20,6 +20,31 @@ Facts that save time:
   translates.
 - Before you publish, do the [licence list](#licence-list).
 
+## The parts one by one
+
+No part has a build or a page of its own. In the whole repository every one runs inside the shell:
+`bun run dev`, then the address below. Alone, it runs in a page you write (way 2). Its tests run
+alone: `bun run --filter @gladoffice/<name> test`, and `typecheck` in the place of `test`.
+
+| Part                                  | What it is                                             | Starts in                         | Address in the shell                |
+| ------------------------------------- | ------------------------------------------------------ | --------------------------------- | ----------------------------------- |
+| `apps/docs`                           | Word documents                                         | `src/web/index.ts`, in a frame    | `#/new/doc`                         |
+| `apps/sheets`                         | Excel workbooks (Univer grid, Rust engine)             | `src/web/index.ts`, in a frame    | `#/new/sheet`                       |
+| `apps/pdf`                            | PDF files                                              | `src/web/index.ts`, in a frame    | `#/new/pdf`                         |
+| `packages/artboard`                   | Slides, Design, Website & App, Video                   | `apps/web/src/artboard-island.ts` | `#/new/slides`, `#/new/design`      |
+| `apps/code`                           | Text, Markdown, HTML and source code                   | `src/index.ts`                    | `#/new/text`                        |
+| `apps/music`                          | Scores and songs                                       | `src/index.ts`                    | `#/new/music`                       |
+| `apps/audio`                          | Sound files                                            | `src/index.ts`                    | `#/new/audio`                       |
+| `apps/subtitles`                      | Subtitle files                                         | `src/index.ts`                    | `#/new/subtitles`                   |
+| `apps/svg`                            | Vector drawings and animations                         | `src/index.ts`                    | `#/new/svg`                         |
+| `packages/image-editor`               | Pictures                                               | `src/shell.svelte.ts`             | `#/new/image`                       |
+| `apps/scene3d`                        | 3D scenes, switched off (`GLADOFFICE_FEATURE_3D=on`)   | `src/index.ts`                    | `#/new/3d`                          |
+| `packages/ebook`, `packages/viewer-*` | Viewers, each for one family of files                  | `src/index.ts`                    | open a file                         |
+| `packages/cli`                        | The `gladoffice` command and the MCP server            | `bin/gladoffice`                  | none; `node packages/cli/build.mjs` |
+| `apps/desktop`                        | The Electron app around the web build                  | `electron/`                       | none; see its README                |
+| `apps/extension`                      | The browser extension that connects agents to the page | `src/`                            | none; see its README                |
+| `apps/styles-site`                    | The Styles, Help and developer sites                   | `scripts/build*.mjs`              | none; see its README                |
+
 ## Way 1: the whole repository
 
 ```bash
@@ -39,7 +64,8 @@ bun run dev
 A **kind** is one editor or viewer (`docs`, `pdf`, `cad`, …). The SVG editor already has a switch
 that takes it out (`GLADOFFICE_FEATURE_SVG=off`); follow what it does for the others.
 
-**Hide it: three edits.** The code stays, the build leaves the editor out:
+**Hide it: three edits** (read from the code of that switch, not yet tried for another kind). The code
+stays, the build leaves the editor out:
 
 1. `kindsWith` in `apps/web/src/shell-registry.ts`: let the filter also refuse the kind. File
    opening, the new links and the build's list of editors come from it. To keep only a few, write
@@ -49,7 +75,9 @@ that takes it out (`GLADOFFICE_FEATURE_SVG=off`); follow what it does for the ot
    line there; they run in a frame, and step 1 is enough.
 
 **Remove it.** Take its name out of `EditorKind` in `packages/platform/src/types.ts` and run
-`bun run --filter @gladoffice/web typecheck`: it names the typed tables that still hold it. The type
+`bun run --filter @gladoffice/web typecheck`: it names the typed tables that still hold it. It
+needs the fetched assets and more memory than Node takes by itself
+(`NODE_OPTIONS=--max-old-space-size=7000`). The type
 check does not see text, so search too: `rg -w <kind>` and `rg <package name>`. For the CAD viewer
 that gives:
 
@@ -130,7 +158,8 @@ for (const file of files) {
       if (name.startsWith('@gladoffice/') && !here.has(name)) delete json[field][name]
   if (json.name === 'gladoffice' && file === 'package.json') {
     // only what the copied tools use; the rest are tools of the whole suite
-    const keep = /^(@gladoffice\/.*|@typescript\/native|opencc-js|typescript|svelte|vite|vitest)$/
+    const keep =
+      /^(@gladoffice\/.*|@typescript\/native|fast-check|opencc-js|typescript|svelte|vite|vitest)$/
     for (const name of Object.keys(json.devDependencies))
       if (!keep.test(name)) delete json.devDependencies[name]
     Object.assign(json, { name: 'cuedesk', version: '0.1.0', description: 'A subtitle editor' })
@@ -176,6 +205,12 @@ them under "Only in devDependencies"). Copy those too if you want to run such te
   },
   "devDependencies": { "@sveltejs/vite-plugin-svelte": "^6.2.4", "vite": "^7.3.1" }
 }
+```
+
+`apps/cuedesk/tsconfig.json`:
+
+```json
+{ "extends": "../subtitles/tsconfig.json", "include": ["main.ts"] }
 ```
 
 `apps/cuedesk/vite.config.ts` (`license` writes the notices of the npm packages in the build):
@@ -277,6 +312,10 @@ async function show(file?: OfficeFile) {
     onEdit: (rev) => (revision = rev),
     onDirty: () => {},
     onTitle: (title) => (document.title = `${title} - CueDesk`),
+    exportFile: async (exported) => {
+      await platform.files.export(exported)
+      return true
+    },
     request: run,
   })
 }
@@ -327,8 +366,12 @@ run('new')
 ### 4. Install, build, test
 
 ```bash
+mkdir -p apps/cuedesk/public
+cp LICENSE NOTICE.md packages/ui/src/fonts/*-OFL.txt apps/cuedesk/public/   # they go with the site
+git add . && git commit -m "CueDesk: a page around the subtitle editor"
 bun install               # not --frozen-lockfile: the lock file loses what you left out
 bun run build             # dist/, a static site
+bunx svelte-check --tsconfig apps/cuedesk/tsconfig.json
 bun run --filter @gladoffice/subtitles typecheck
 bun run --filter @gladoffice/subtitles test
 bun run --filter @gladoffice/subtitles-core test
@@ -337,8 +380,9 @@ bun run preview
 
 The page has no tabs, no recovery copy after a crash, no theme button and no AI. The theme follows
 the system until you set `data-theme` on `<html>`. AI stays away as long as the context has no
-`agentSessionId`. For fewer languages delete files in the `locales/` folders; the editor shows
-English where a language is missing. Keep `en.ts`, and `zh.ts` or neither Chinese file.
+`agentSessionId`. For fewer languages delete the dictionaries of the others (`git ls-files | grep '/fr\.ts$'`
+shows where French has them) and run `node prune.mjs` again; the editor shows English where a
+language is missing. Keep `en.ts`. `tools/zh-tw.mjs` makes `zh-TW.ts` from `zh.ts`.
 
 ### Other parts this way
 

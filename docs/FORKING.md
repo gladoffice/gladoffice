@@ -24,14 +24,15 @@ first prompt is:
    for the small ones: Subtitles, Music, Code & Text, 3D and the viewers.
 
 `node tools/parts.mjs subtitles` (or any other app or package) prints what a part needs: the
-packages, the folders outside them, the data that is not in Git, and which import pulls in the
-biggest pieces. `--json` gives the same to a program. The parts are not on npm and will not be for
+packages, the folders outside them, the data that is not in Git, and an import that pulls in each
+of the biggest pieces. The Audio editor, for example, needs the whole design editor and 23 more
+packages for the names of its sounds. `--json` gives the same to a program. The parts are not on npm and will not be for
 now; you copy source code.
 
 ## The parts
 
 "Other packages" is what the part cannot run without. "What brings the most" names the packages
-that pull in the most others: cut that one import, and those go too. The last column is data that
+that pull in the most others: if nothing you keep imports it any more, those go too. The last column is data that
 `bun run assets:fetch` downloads, or that is built; you need it only for the features that use it.
 
 <!-- parts-table:begin -->
@@ -67,9 +68,9 @@ that pull in the most others: cut that one import, and those go too. The last co
 
 <!-- parts-table:end -->
 
-What each of them is, how it is built, run and tested stands in its own `README.md`. Two are not in
-the table: `apps/web` is the shell that holds all of them (start page, tabs, files), and
-`apps/mobile` is only an outline. `packages/artboard` is the editor behind Slides, Design, Website &
+What each of them is, where it starts and how to run and test it: [FORKING-AGENTS.md](FORKING-AGENTS.md#the-parts-one-by-one)
+and the part's own `README.md`. Two are not in the table: `apps/web` is the shell that holds all of
+them (start page, tabs, files), and `apps/mobile` is a project for phones that is not released. `packages/artboard` is the editor behind Slides, Design, Website &
 App and Video. Packages such as `docx-engine`, `pptx-engine`, `xlsx-gateway`, `subtitles-core` and
 `music-core` have no interface at all: they read, change and write files, also in Node
 ([npm-packages.md](developers/npm-packages.md)).
@@ -85,8 +86,8 @@ Tried means that somebody followed the steps to a working program.
 | Only Docs and Sheets     | Way 1, and keep `docs` and `sheets`. Sheets needs the spreadsheet engine, built with Rust                                            | no                     |
 | One editor less          | Way 1: hide it, or remove it completely                                                                                              | the type check only    |
 | Your name and logo       | See [Name, logo and colours](FORKING-AGENTS.md#name-logo-and-colours)                                                                | in the subtitle editor |
-| Your own addresses       | See [Addresses](FORKING-AGENTS.md#addresses). A web build without any address serves everything itself                               | in the subtitle editor |
-| Fewer languages          | Way 2: delete the language files. Way 1: see [Languages](FORKING-AGENTS.md#languages)                                                | no                     |
+| Your own addresses       | See [Addresses](FORKING-AGENTS.md#addresses). A web build without any address serves everything itself                               | no                     |
+| Fewer languages          | Way 2: delete the language files. Way 1: see [Languages](FORKING-AGENTS.md#languages)                                                | in the subtitle editor |
 | No AI                    | Way 2: there is none until you add it. Way 1: nothing is sent until a user sets up a provider; there is no switch that builds it out | in the subtitle editor |
 
 ## What stays and what may change
@@ -158,8 +159,11 @@ source code.
 - **The AAC encoder** in `packages/audio-core` is under Fraunhofer's licence: its full text goes with
   it, the source code must be available free of charge, no copyright fee may be charged for it, and
   it grants no patent licence. If you do not need it, leave out
-  `packages/audio-core/src/encoders/fdk_aac.wasm` and what loads it.
-- **Libraries from npm:** your program must carry their notices. The full web build writes them to
+  `packages/audio-core/src/encoders/fdk_aac.wasm` and what loads it (`fdk-aac.ts` beside it).
+- **A licence file inside a part** (`LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`) stays with it.
+- **Libraries from npm:** your program must carry their notices. One of them, mediabunny (sound and
+  video files), is under MPL-2.0: say where its source code is, and publish the changes if you change
+  its own files. The full web build writes them to
   `licenses/THIRD-PARTY-NOTICES.txt`. In a page of your own, switch on Vite's `build.license`, and
   add by hand what is not an npm package: fonts, models and WebAssembly files.
 

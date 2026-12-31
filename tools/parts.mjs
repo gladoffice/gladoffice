@@ -191,7 +191,7 @@ function print(part) {
   const list = (title, items) =>
     items.length && lines.push('', title, ...items.map((i) => `  ${i}`))
   list(
-    'What brings the most (packages that would go with it, and the import that needs it):',
+    'What brings the most (packages that would go with it, and the first import that needs it):',
     heavy(part)
       .slice(0, 8)
       .map((p) => `${p.dir}: ${p.brings}\n    ${p.through.join(' > ')}\n    ${p.because}`),
