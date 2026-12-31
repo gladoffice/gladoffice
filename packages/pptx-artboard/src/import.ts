@@ -243,7 +243,6 @@ async function importDeck(
   const parsed = () => (opts.parsed?.(), yieldToMain())
   const opened = await openPptx(bytes, parsed, true)
   const effects: FileEffects = { known: {}, told: {} }
-  const living: NonNullable<PptxSource['living']> = {}
   const source: PptxSource = { pages: {}, effects }
   const { deck, archive } = opened
   // PowerPoint 365 3D models: their reader loads only for a deck with a GLB part, so the
@@ -383,7 +382,7 @@ async function importDeck(
       const volume = mediaVolume(rawXml!)
       if (volume !== undefined && volume !== PLAIN_VOLUME) el.volume = volume
     }
-    readLiving(opened, slide.path, ctx.bySpid, living)
+    readLiving(opened, slide.path, ctx.bySpid, source)
     markPlaceholders(render.nodes, elements, ctx, deck.size.cy)
     for (const id of Object.keys(from.elements))
       if (!elements.some((e) => e.id === id)) delete from.elements[id]
@@ -427,7 +426,6 @@ async function importDeck(
     opts.progress?.(index + 1, deck.slides.length)
     await yieldToMain()
   }
-  if (Object.keys(living).length) source.living = living
   if (!doc.pages.length) doc.pages = [{ id: uid(), background: '#ffffff', elements: [] }]
 
   // the slide masters, each followed by its layouts, for Slide Master view

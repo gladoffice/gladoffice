@@ -50,7 +50,6 @@ import { writeNotes } from './notes'
 import { holdSequences, releaseSequences, triggerIds } from './triggers'
 import { writeComments } from './comments'
 import { hideInPlace } from './hidden'
-import { asClips } from './living'
 import { separateCreationIds, slideOfOwnIds } from './shape-ids'
 import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
@@ -126,11 +125,6 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   const load = options.loadImage ?? loadDataUrl
   const notice: ExportNotice[] = []
   if (same(doc, base.snapshot)) return { bytes: base.bytes, notice, source: base.source }
-  // a living picture nobody changed stays the clip it is in the file (living-photo.md, 5)
-  const clips = base.source.living ?? {}
-  const { doc: shown, kept: livingClips } = asClips(doc, clips)
-  doc = shown
-  base = { ...base, snapshot: asClips(base.snapshot, clips).doc }
   await readySounds(doc)
   let opened = await openPptx(base.bytes, undefined, true)
   // a deck saved with no slides has none to insert new ones after; without a layout to seed
@@ -179,7 +173,6 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   }
   base = { ...base, source: { ...base.source, effects } }
   const source: PptxSource = { pages: {}, startupShow: base.source.startupShow, effects }
-  if (Object.keys(livingClips).length) source.living = livingClips
   if (cachedCharts.size) source.cachedCharts = cachedCharts
   const { redrawn, commit } = await stageMasters(opened, doc, base, load, notice, books)
   // The original has no link to a page it has not got: one that is there now (its deletion

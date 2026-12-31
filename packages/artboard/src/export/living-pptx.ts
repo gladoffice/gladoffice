@@ -3,13 +3,20 @@
 // period of each as a looping MP4 that starts with its slide, its frame at rest as the poster.
 import { FEATURE_LIVING } from '@gladoffice/platform/features'
 import { blobToDataUrl } from '@gladoffice/platform/base64'
-import { effectsOf, setEffects, setPlaysWithSlide } from '../animation/effects'
-import { elementLivingPlan, livingStep } from '../animation/living'
+import { setPlaysWithSlide } from '../animation/effects'
+import { elementLivingPlan } from '../animation/living'
 import { fnv1a } from '../animation/random'
 import { createMedia } from '../media/media'
-import { LIVING_SOURCE_KEY } from './living-mark'
+import { inFile, livingMark, withPictures, type InFile } from './living-mark'
+import { forEachElement } from '../utils/pages'
 import { picturePixels, within } from '../utils/picture-pixels'
-import type { ArtboardDocument, CanvasElement, GroupElement, ImageElement, Page } from '../types'
+import type {
+  ArtboardDocument,
+  CanvasElement,
+  GroupElement,
+  ImageElement,
+  MediaElement,
+} from '../types'
 
 interface Clip {
   src: string
@@ -88,8 +95,8 @@ async function clipOf(doc: ArtboardDocument, el: ImageElement): Promise<Clip | n
   return { src: await blobToDataUrl(blob), poster: await blobToDataUrl(poster) }
 }
 
-async function asClip(doc: ArtboardDocument, el: ImageElement): Promise<CanvasElement> {
-  if (!livingStep(el) || !plain(el)) return el
+/** the picture's clip, starting with its slide */
+async function filmOf(doc: ArtboardDocument, el: ImageElement): Promise<MediaElement | null> {
   const { width, height, filters, flipH, flipV, borderColor, borderWidth } = el
   const look = { width, height, filters, flipH, flipV, borderColor, borderWidth }
   const drawn = JSON.stringify([elementLivingPlan(el), look])
@@ -100,52 +107,43 @@ async function asClip(doc: ArtboardDocument, el: ImageElement): Promise<CanvasEl
     if (clips.size > KEEP) clips.delete(clips.keys().next().value!)
   }
   const made = await clip
-  if (!made) return el
-  const out = createMedia({
-    kind: 'video',
-    src: made.src,
-    mimeType: 'video/mp4',
-    x: el.x,
-    y: el.y,
-    width: el.width,
-    height: el.height,
-    poster: made.poster,
-    ...(el.name ? { name: el.name } : {}),
-  })
-  Object.assign(out, { id: el.id, loop: true, extensions: { [LIVING_SOURCE_KEY]: el } })
-  // '' too: it marks the picture as decorative
-  if (el.alt !== undefined) Object.assign(out, { alt: el.alt })
-  if (el.link) out.link = el.link
-  if (el.hidden) out.hidden = true
-  setEffects(
-    out,
-    effectsOf(el).filter((a) => a.effect !== 'living-photo'),
-  )
+  if (!made) return null
+  const out = createMedia({ kind: 'video', mimeType: 'video/mp4', ...made })
+  out.loop = true
   // before the slide's own effects, which do not wait for it
   setPlaysWithSlide(out, true, Number.MIN_SAFE_INTEGER)
   return out
 }
 
-/** the document with its living pictures as clips; the document itself is not changed */
-export async function withLivingVideos(doc: ArtboardDocument): Promise<ArtboardDocument> {
+/**
+ * The document with its living pictures as a .pptx has them, as clips or photos with their
+ * marks; the document itself is not changed. `file`: the opened deck a save goes onto, as its
+ * file has it (`livingInFile`). A picture with the mark it has there stays as it is there, and
+ * one no new clip can be made of keeps the clip it had while it shows the same photo.
+ */
+export async function withLivingVideos(
+  doc: ArtboardDocument,
+  file?: ArtboardDocument,
+): Promise<ArtboardDocument> {
   if (!FEATURE_LIVING) return doc
-  let changed = false
+  const had: InFile[] = []
+  for (const page of file?.pages ?? [])
+    forEachElement(page, (el) => void ((el as InFile).livingMark && had.push(el)))
+  const by = new Map<ImageElement, InFile>()
   // one after the other: each encodes a video
-  const each = async (els: CanvasElement[]): Promise<CanvasElement[]> => {
-    const out: CanvasElement[] = []
+  const each = async (els: CanvasElement[], plays: boolean): Promise<void> => {
     for (const el of els) {
-      const made: CanvasElement =
-        el.type === 'image'
-          ? await asClip(doc, el)
-          : el.type === 'group' && plainGroup(el)
-            ? { ...el, children: await each(el.children) }
-            : el
-      changed ||= el.type === 'image' && made !== el
-      out.push(made)
+      if (el.type === 'group') await each(el.children, plays && plainGroup(el))
+      const mark = el.type === 'image' && livingMark(el)
+      if (!mark) continue
+      const same = JSON.stringify(mark)
+      const clip =
+        had.find((h) => JSON.stringify(h.livingMark) === same) ||
+        (plays && plain(el) && (await filmOf(doc, el))) ||
+        had.find((h) => h.id === el.id && h.livingMark!.photo === mark.photo)
+      by.set(el, inFile(el, mark, clip))
     }
-    return out
   }
-  const pages: Page[] = []
-  for (const page of doc.pages) pages.push({ ...page, elements: await each(page.elements) })
-  return changed ? { ...doc, pages } : doc
+  for (const page of doc.pages) await each(page.elements, true)
+  return by.size ? withPictures(doc, (el) => by.get(el)) : doc
 }

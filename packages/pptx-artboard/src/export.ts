@@ -106,7 +106,6 @@ import {
   withOpacity,
 } from './export-paint'
 import { withAlt } from './alt-text'
-import { livingSource } from '@gladoffice/artboard/export/living-mark'
 import { markLiving } from './living'
 import { type PlaceholderSlot, engineRunLink, paragraphs, text } from './export-text'
 import {
@@ -331,8 +330,9 @@ export async function writeElements(
           const slide = opened.deck.slides[index]!
           const clip = slide.elements.at(-1)!
           clip.anchor.originalXml = withAlt(clip.anchor.originalXml, el)
-          const living = livingSource(el)
-          if (living) await markLiving(opened, slide, clip, living, load, bytes)
+          // without them a save keeps the clip it would replace, whose photo is nowhere else
+          if (!(await markLiving(opened, slide, clip, el, load, bytes)))
+            notice.push({ page: index, kind: 'image-source', element: name })
         }
       } else if (el.type === 'model3d') {
         // PowerPoint 365's 3D model with the poster as its picture (scene3d-embed.md)

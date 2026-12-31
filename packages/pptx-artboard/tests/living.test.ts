@@ -12,10 +12,15 @@ import {
   type ArtboardDocument,
   type CanvasElement,
   type ImageElement,
-  type MediaElement,
 } from '@gladoffice/artboard/model'
 import { setPlaysWithSlide } from '@gladoffice/artboard/animation/effects'
-import { LIVING_SOURCE_KEY } from '@gladoffice/artboard/export/living-mark'
+import {
+  inFile,
+  livingInFile,
+  livingMark,
+  type InFile,
+} from '@gladoffice/artboard/export/living-mark'
+import { withLivingVideos } from '@gladoffice/artboard/export/living-pptx'
 import { loopSoundOf } from '@gladoffice/artboard/sound/loop-sound'
 import { loadSfx, sfxWav } from '@gladoffice/music-core/sfx'
 import { toBase64 } from '@gladoffice/platform/base64'
@@ -41,19 +46,11 @@ const living = (): ImageElement => ({
 })
 
 /** the clip `withLivingVideos` makes of the picture */
-function clipOf(el: ImageElement): MediaElement {
-  const { x, y, width, height, name, alt } = el
-  const box = { x, y, width, height }
-  const out = createMedia({
-    kind: 'video',
-    src: MP4,
-    mimeType: 'video/mp4',
-    poster: POSTER,
-    ...box,
-  })
-  Object.assign(out, { name, alt, loop: true, extensions: { [LIVING_SOURCE_KEY]: el } })
-  setPlaysWithSlide(out, true, 0)
-  return out
+function clipOf(el: ImageElement): InFile {
+  const film = createMedia({ kind: 'video', src: MP4, mimeType: 'video/mp4', poster: POSTER })
+  film.loop = true
+  setPlaysWithSlide(film, true, 0)
+  return inFile(el, livingMark(el)!, film)
 }
 const deck = (...elements: CanvasElement[]): ArtboardDocument => {
   const doc = createDocument({ width: 1920, height: 1080 })
@@ -70,7 +67,9 @@ async function saved(bytes: Uint8Array, change: (doc: ArtboardDocument) => void)
   const { doc, source } = await importPptx(bytes)
   const now = structuredClone(doc)
   change(now)
-  return { doc: now, ...(await savePptxOnto(now, { bytes, snapshot: doc, source })) }
+  const snapshot = livingInFile(doc, source.living ?? {})
+  const written = await withLivingVideos(now, snapshot)
+  return { written, ...(await savePptxOnto(written, { bytes, snapshot, source })) }
 }
 
 describe('living pictures in a .pptx', () => {
@@ -95,7 +94,7 @@ describe('living pictures in a .pptx', () => {
 
   it('a clip without the mark, or whose video is another now, stays a clip', async () => {
     const plain = clipOf(living())
-    delete plain.extensions
+    delete plain.livingMark
     const { bytes } = await exportPptx(deck(plain))
     expect(slide(bytes)).not.toContain('glad:living')
     expect(first((await importPptx(bytes)).doc).type).toBe('media')
@@ -107,7 +106,7 @@ describe('living pictures in a .pptx', () => {
   })
 
   it('a living picture that is a photo in the file keeps its settings and painted masks', async () => {
-    const { bytes } = await exportPptx(deck({ ...living(), rotation: 10 }))
+    const { bytes } = await exportPptx(await withLivingVideos(deck({ ...living(), rotation: 10 })))
     if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
     const el = first((await importPptx(bytes)).doc) as ImageElement
     expect(el).toMatchObject({ type: 'image', rotation: 10, living: living().living })
@@ -140,17 +139,19 @@ describe('living pictures in a .pptx', () => {
     expect(first(again.doc)).toMatchObject({ type: 'image', x: 300, living: living().living })
     // and the next save of the same session, too
     const next = await savePptxOnto(
-      { ...out.doc, pages: out.doc.pages.map((p) => ({ ...p, notes: 'Hello' })) },
-      { bytes: out.bytes, snapshot: out.doc, source: out.source },
+      { ...out.written, pages: out.written.pages.map((p) => ({ ...p, notes: 'Hello' })) },
+      { bytes: out.bytes, snapshot: out.written, source: out.source },
     )
     expect(slide(next.bytes)).toContain('playFrom(0.0)')
     expect(media(next.bytes).filter((p) => p.endsWith('.mp4'))).toHaveLength(1)
   })
 
-  it('a living picture changed after opening is saved as its photo, living, without the old clip', async () => {
+  it('with another photo it is saved as that photo, living, without the old clip', async () => {
     const { bytes } = await exportPptx(deck(clipOf(living())))
     const out = await saved(bytes, (doc) => {
-      ;(first(doc) as ImageElement).living!.layers = [{ kind: 'glow', amount: 0.3 }]
+      const el = first(doc) as ImageElement
+      el.src = png(120)
+      el.living!.layers = [{ kind: 'glow', amount: 0.3 }]
     })
     expect(media(out.bytes).some((p) => p.endsWith('.mp4'))).toBe(false)
     const el = first((await importPptx(out.bytes)).doc) as ImageElement
