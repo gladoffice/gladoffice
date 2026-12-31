@@ -273,6 +273,12 @@ const PROVIDER_ERROR_KEYS: Record<ProviderErrorKind, AgentPanelKey> = {
   network: 'providerUnreachable',
   endpoint: 'providerError',
 }
+/** What the status line says while the model shows no text yet. */
+export const PHASE_TEXT = {
+  thinking: 'phaseThinking',
+  'tool-input': 'phaseWritingStep',
+  waiting: 'phaseWaiting',
+} as const satisfies Record<string, AgentPanelKey>
 export function agentPanelBusy(status: AgentSessionSnapshot['status']): boolean {
   return ['preparing', 'running', 'stopping'].includes(status)
 }

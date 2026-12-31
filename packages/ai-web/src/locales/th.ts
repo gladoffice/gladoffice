@@ -216,4 +216,6 @@ export default {
   unlockWrong: 'วลีรหัสผ่านไม่ถูกต้อง',
   unlockButton: 'ปลดล็อก',
   unlockCancel: 'ยกเลิก',
+  problem_quota:
+    'The account with this provider has no balance or quota left. Check your plan and balance with the provider.',
 } satisfies AiPanelStrings

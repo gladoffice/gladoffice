@@ -7,6 +7,7 @@ import {
   KIND_PROBLEM,
   PROBLEM_KIND,
   PROVIDER_PROBLEMS,
+  waitSeconds,
   type ProviderErrorKind,
   type ProviderProblem,
 } from './provider-problems'
@@ -48,13 +49,16 @@ export type { ProviderErrorKind, ProviderProblem } from './provider-problems'
  */
 export class ProviderError extends Error {
   readonly problem: ProviderProblem
+  /** `rate-limit`: the whole seconds the provider asks to wait, when it says. */
+  readonly wait: number | undefined
   constructor(
     readonly kind: ProviderErrorKind,
     message: string,
     problem?: ProviderProblem,
-    options?: ErrorOptions,
+    options?: ErrorOptions & { wait?: number | undefined },
   ) {
     super(message, options)
+    this.wait = options?.wait
     this.name = 'ProviderError'
     this.problem = problem ?? KIND_PROBLEM[kind]
   }
@@ -66,10 +70,13 @@ function streamError(data: string): ProviderError {
   const status =
     Number(/"code":\s*([45]\d\d)\b/.exec(data)?.[1]) ||
     (/rate_limit|insufficient_quota/.test(data) && 429) ||
+    (/context_length_exceeded/.test(data) && 400) ||
     (/overloaded|server_error|"api_error"/.test(data) && 500)
   if (!status) return invalid()
   const problem = classifyStatus(status, data)
-  return new ProviderError(PROBLEM_KIND[problem], PROVIDER_PROBLEMS[problem], problem)
+  return new ProviderError(PROBLEM_KIND[problem], PROVIDER_PROBLEMS[problem], problem, {
+    wait: problem === 'rate-limit' ? waitSeconds(null, data) : undefined,
+  })
 }
 const connectionLost = () =>
   new ProviderError('network', PROVIDER_PROBLEMS['connection-lost'], 'connection-lost')

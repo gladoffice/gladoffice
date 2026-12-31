@@ -134,6 +134,8 @@ export const en = {
     'The provider rejected the API key. Check that you copied the whole key and that it is still active.',
   problem_rateLimit:
     'The provider’s rate limit or quota was reached. Wait a moment, or check your plan and balance with the provider.',
+  problem_quota:
+    'The account with this provider has no balance or quota left. Check your plan and balance with the provider.',
   problem_notFound:
     'Nothing was found at this address. Check the base URL: it usually ends at /v1, without /chat/completions.',
   problem_model: 'The provider does not know this model ID. Check the model ID in AI settings.',

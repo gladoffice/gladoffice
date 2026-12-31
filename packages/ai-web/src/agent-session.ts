@@ -24,6 +24,7 @@ import {
   createAgentTransport,
   providerFailureKind,
   providerFailureProblem,
+  providerWaitOf,
 } from './agent-transport'
 import { complete, type ProviderErrorKind } from './client'
 import { agentStyleLine, createDocumentReview } from './agent-review'
@@ -332,6 +333,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     if (said) show({ role: 'assistant', text: said, runId: run.id })
     state.phase = null
     state.problem = error && errorKind ? providerFailureProblem(error) : null
+    state.wait = error ? providerWaitOf(error) : undefined
     if (error)
       show({
         role: 'note',
@@ -340,6 +342,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
         runId: run.id,
         errorKind,
         problem: state.problem,
+        ...(state.wait ? { wait: state.wait } : {}),
       })
     else if (canceled) show({ role: 'note', note: 'stopped', text: '', runId: run.id })
     else if (!said)
@@ -644,6 +647,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                 const loop: AgentLoop = new AgentLoop({
                   compaction: { maxMessages: COMPACT_MESSAGES },
                   maxHistory: MAX_HISTORY_MESSAGES,
+                  tooLarge: (error) => providerFailureProblem(error) === 'too-large',
                   transport: createAgentTransport({
                     accessGeneration: run.generation,
                     domain: context.manifest.domain,
@@ -660,9 +664,14 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                   events: {
                     onPhase: (phase) => {
                       const next =
-                        phase.kind === 'thinking' || phase.kind === 'tool-input' ? phase.kind : null
-                      if (next === state.phase) return
+                        phase.kind === 'thinking' ||
+                        phase.kind === 'tool-input' ||
+                        phase.kind === 'waiting'
+                          ? phase.kind
+                          : null
+                      if (next === state.phase && phase.seconds === state.wait) return
                       state.phase = next
+                      state.wait = phase.seconds
                       notify()
                     },
                     onText: (text) => {

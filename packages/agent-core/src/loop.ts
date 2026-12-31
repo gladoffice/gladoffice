@@ -30,10 +30,10 @@ import {
 } from './loop-notes'
 import {
   SUMMARIZE_SYSTEM,
-  COMPACT_SUMMARY_HEADER,
-  COMPACT_SUMMARY_ACK,
+  cutToolOutput,
+  foldedInto,
   messageSize,
-  withoutImages,
+  shrinkHistory,
   capHistoryImages,
   historySize,
   mechanicalDigest,
@@ -76,9 +76,8 @@ const COMPACT_KEEP_RECENT_BYTES = 96 * 1024
 /** Pre-truncation of each tool output in the summary request (the compaction request itself must not blow up on huge outputs) */
 const SUMMARIZE_TOOL_OUTPUT_MAX = 2_000
 const SUMMARIZE_TIMEOUT_MS = 30_000
-/** When over budget mid-run, keep the last N tool messages verbatim and truncate earlier outputs to this length */
+/** When over budget mid-run, keep the last N tool messages verbatim and truncate earlier outputs */
 const STALE_TOOL_KEEP_RECENT = 2
-const STALE_TOOL_OUTPUT_MAX = 1_000
 
 /** Unified turn budget across the suite's chat panels (apps may still override per loop) */
 export const DEFAULT_MAX_TURNS = 100
@@ -205,11 +204,7 @@ export class AgentLoop<TSnapshot = unknown> {
         const cut = this.findCompactCut(keepRecentBytes)
         if (cut > 0) {
           const digest = mechanicalDigest(this.history.slice(0, cut))
-          this.history = [
-            { role: 'user', text: `${COMPACT_SUMMARY_HEADER}\n${digest}` },
-            { role: 'assistant', text: COMPACT_SUMMARY_ACK },
-            ...this.history.slice(cut),
-          ]
+          this.history = [...foldedInto(digest), ...this.history.slice(cut)]
         }
       }
     }
@@ -387,11 +382,7 @@ export class AgentLoop<TSnapshot = unknown> {
     // the summary was pending. Discard its result before touching that history.
     if (generation !== this.generation) return
     if (!summary) summary = mechanicalDigest(dropped)
-    this.history = [
-      { role: 'user', text: `${COMPACT_SUMMARY_HEADER}\n${summary}` },
-      { role: 'assistant', text: COMPACT_SUMMARY_ACK },
-      ...this.history.slice(cut),
-    ]
+    this.history = [...foldedInto(summary), ...this.history.slice(cut)]
   }
 
   /** Hand the folded conversation to the model for a summary; returns null on failure/timeout (falls back to the mechanical digest). */
@@ -469,16 +460,7 @@ export class AgentLoop<TSnapshot = unknown> {
       if (m.role !== 'tool') continue
       recent++
       if (recent <= STALE_TOOL_KEEP_RECENT) continue
-      m.results = m.results.map((r) => {
-        const text =
-          r.output.length > STALE_TOOL_OUTPUT_MAX
-            ? {
-                ...r,
-                output: `${r.output.slice(0, STALE_TOOL_OUTPUT_MAX)}\n…(output truncated: too long)`,
-              }
-            : r
-        return withoutImages(text)
-      })
+      m.results = m.results.map(cutToolOutput)
     }
   }
 
@@ -622,8 +604,13 @@ export class AgentLoop<TSnapshot = unknown> {
               retriesUsed < TOOL_ARGS_DROP_RETRIES &&
               error.includes(TOOL_ARGS_DROP_MARK) &&
               this.toolCalls.length === 0
-            const delay = retryEmpty ? emptyDelay : EMPTY_STREAM_RETRY_DELAYS_MS[0]
-            if ((retryEmpty || retryDrop) && !this.cancelled) {
+            const smaller =
+              !this.turnText && this.toolCalls.length === 0 && this.options.tooLarge?.(error)
+                ? shrinkHistory(this.history, this.runUserMsg)
+                : null
+            if (smaller) this.history = smaller
+            const delay = smaller ? 0 : retryEmpty ? emptyDelay : EMPTY_STREAM_RETRY_DELAYS_MS[0]
+            if ((retryEmpty || retryDrop || smaller) && !this.cancelled) {
               setTimeout(() => {
                 if (generation !== this.generation) return
                 // Stopped during the backoff window: finalize like a normal cancel

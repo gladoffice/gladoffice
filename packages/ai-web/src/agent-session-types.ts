@@ -79,11 +79,20 @@ export type AgentDisplayEntry =
       errorKind?: ProviderErrorKind | null
       /** `failed`: what exactly went wrong with the provider request, when known. */
       problem?: ProviderProblem | null
+      /** `failed`: the seconds a rate limit asks to wait, when the provider says. */
+      wait?: number | undefined
       /** `final`: the summaries of what the run changed. */
       changes?: readonly string[]
       /** `failed`: the local agent's problem, when it was one (docs/spec/ai-acp.md). */
       acp?: AcpProblemNote | null
     }
+/** Why a run failed, as a note and the session's last error both hold it. */
+export interface AgentFailure {
+  errorKind?: ProviderErrorKind | null
+  problem?: ProviderProblem | null
+  wait?: number | undefined
+  acp?: AcpProblemNote | null
+}
 export interface AcpProblemNote {
   problem: AcpProblem
   /** `login`: the agent's login steps from the agent list, shown apart from the text. */
@@ -131,7 +140,9 @@ export interface AgentSessionSnapshot {
   /** The local agent's problem of the last run's error, when it was one. */
   acp?: AcpProblemNote | null
   /** What the model is doing before its text shows: thinking or writing a step. */
-  phase?: 'thinking' | 'tool-input' | null
+  phase?: 'thinking' | 'tool-input' | 'waiting' | null
+  /** The seconds a rate limit asks to wait: during phase `waiting`, or the last run's error. */
+  wait?: number | undefined
   /**
    * A destructive call waits for the user's Allow once or Deny (docs/spec/ai.md,
    * Confirming destructive actions); answered with `confirm(id, allow)`.

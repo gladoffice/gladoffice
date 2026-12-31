@@ -226,4 +226,6 @@ export default {
   unlockWrong: 'パスフレーズが違います。',
   unlockButton: 'ロック解除',
   unlockCancel: 'キャンセル',
+  problem_quota:
+    'The account with this provider has no balance or quota left. Check your plan and balance with the provider.',
 } satisfies AiPanelStrings

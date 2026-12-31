@@ -902,13 +902,41 @@ output limit goes back to the model to split`). It is never a provider error.
     run goes on. It is never a provider error; before, the whole answer was
     `invalid-response` and the run ended (14 times in the showcase)
     (`a tool call whose arguments are not valid JSON goes back to the model`).
+- **Provider limits** (2026-12-31). The app keeps no table of models' sizes: a table goes
+  stale and knows no local model. It takes the limit from the provider's own refusal.
+  Budget: 200 source lines without strings.
+  - **Output.** A 400 that names the model's largest `max_tokens`, or what its context has
+    left beside the request (at least 1,024 tokens), sends the request once more with that
+    number. The model's own limit is kept for the page's later requests, never stored
+    (`asks again with the limit the provider named, and at once the next time`). Before, this
+    showed as `too-large` and told the user to start a new chat, which could not help.
+  - **Context.** A `too-large` refusal before any text makes the conversation smaller and
+    sends it again: what came before the user's message is folded into a digest, made without
+    a request (an earlier summary stays in it), and the run's tool outputs are cut to 1,000
+    characters but for the newest; when that is not smaller, the newest too. The loop repeats
+    it while something can be cut, then ends with the problem (`folds the earlier conversation,
+keeping what the user asked`, `cuts older tool outputs of the run, then the newest`, `a
+message that cannot be made smaller ends the run with the error`; `a conversation too large
+for the model is folded and the message sent again`). The transcript shows "Earlier
+    conversation summarized", as after any fold. A server that cuts a long request silently
+    (Ollama's default) is not seen.
+  - **Rate limit.** The time to wait is read from `retry-after-ms`, `Retry-After` or the
+    refusal's text (OpenAI's and Groq's "try again in 6.5s", Gemini's `retryDelay`): a browser
+    sees those headers only where the provider exposes them. Up to 60 seconds the dock waits,
+    says so in its status line and sends the same request again, at most three times and
+    never after text has shown; Stop ends the wait (`sends the request again after the time the
+provider named`, `Stop during the wait sends nothing more`). A longer wait ends the run
+    and the message names the minutes; a limit without a time ends it as before (`a long wait
+ends the run and names the time; so does a limit that never passes`, `a limit without a time is
+not waited for`). An account with nothing left is `quota`, no `rate-limit`; a single
+    request over the tokens a minute allows is `too-large`: waiting helps neither.
 - **Provider problems** (`ProviderError.problem`, `packages/ai-web/src/provider-problems.ts`;
   `kind` stays the coarse `unauthorized`, `rate-limit`, `network` or `endpoint`): `key`
-  (HTTP 401 or 403), `rate-limit` (429; also 402 and a 400 whose body says the account
+  (HTTP 401 or 403), `rate-limit` (429), `quota` (402, and a 400 or a 429 without a time to
+  wait whose body says the account
   has no balance, credit or quota left, such as DeepSeek's 402 "Insufficient Balance" or
   Anthropic's "credit balance is too low": its text asks the user to check their plan and
-  balance, where before it was `bad-request` and sent them to the model ID; live check
-  2026-11-07), `not-found` (404 on a custom endpoint: the base
+  balance, live check 2026-11-07), `not-found` (404 on a custom endpoint: the base
   URL is wrong), `model` (a 400, 404 or 422 whose body talks about the model, OpenRouter's
   404 "No endpoints found for …", or a 404
   from a fixed provider), `too-large` (413, or a 400 about the context length or request
@@ -925,7 +953,7 @@ ends, frees the editor and keeps the edit`) and `invalid-response`. The
   error) and one localized text (`providerProblemText`, the settings dictionaries'
   `problem_*` keys) that the dock and Test connection show
   (`provider failures are classified by status and body`, `an account out of balance is
-the rate limit or quota, not a refused request`). An error sent inside a stream, after its
+its own problem, not a refused request`). An error sent inside a stream, after its
   HTTP 200, is classified alike by the status it carries (OpenRouter) or its name (Anthropic's
   `overloaded_error`, OpenAI's `rate_limit_exceeded`); one with neither is `invalid-response`
   (`an error sent inside a stream says what went wrong`).
@@ -1876,8 +1904,22 @@ apply_template leaves no sample text`). `unplaced` keeps listing what found no
 - **Pictures** stay empty frames or keep the template's artwork (Keeping content).
   Where the user's provider makes pictures (OpenAI, Gemini, OpenRouter), "Generate a
   picture" fills a picture frame on request ([generated-pictures.md](generated-pictures.md)).
-- **Planned:** a separate intent decision before a run (today the model's tool choice, by the
-  system prompt).
+- **No intent step** (looked at 2026-12-31): a separate decision before a run would cost every
+  message a request and its wait. The model already reads the document before it writes, large
+  deletions and overwrites wait for Allow once (Confirming destructive actions), and a run is
+  one Undo. No record shows an edit it would have saved: the in-app assistant has no eval, and
+  the one for outside agents (tools/agent-evals) met every check, 41 of 41, in its first run.
+  To take up again only with such a case.
+- **No script tool** (looked at 2026-12-31): a sandboxed script over the document's data would
+  bring little that the ops do not. Its case is many cells computed at once: `fillRange` puts a
+  formula down 200,000 cells and `convertToValues` keeps the results; `findReplace`,
+  `textToColumns`, `removeDuplicates`, sorting and pivots do the rest, each checked, confirmed
+  and undone as an op. The code layer's sandbox could not be used as it is: its page draws on a
+  canvas and returns bitmaps, so data out needs a page of its own on the content origin. The
+  threats that would have to be shut: document text steering the script (its result goes
+  through the ops' own confirmation all the same), data leaving by network or navigation, a
+  script that never ends or fills the memory, a result too large for the page, and a script
+  mistaken for a trusted code element.
 - Acceptance (test names): `a deck generated from a topic is content applied to a
 template`, `the agent searches templates, and apply_template refuses a deck with content`,
   `write_content without a template uses the open deck's design`, `write_content picks
