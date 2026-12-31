@@ -201,7 +201,8 @@ fills to choose from; changing a whole picture in the Image editor.
 - `without a frame it is a new picture`
 - `another picture in its place drops the mark`
 - `the Elements panel offers a new one`
-- `a WebP scaled down on the way in keeps its transparency` (`export/images.test.ts`)
+- `a WebP scaled down on the way in`: `stays a WebP`, else `is a JPEG without transparency` or
+  `is a PNG with transparency where the browser writes no WebP` (`export/images.test.ts`)
 - `a picture the user paid for is used by the next call when an edit refused the first`
 - `the control asks for the class that hides it without a picture provider`
 - `the assistant has the tool only with a picture provider, asks first, and refuses an outside run`

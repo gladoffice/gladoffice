@@ -14,23 +14,30 @@ import { pictureName } from '@gladoffice/platform/export-settings'
 import { importImageFile, importLottieFile, zipPictures } from './images'
 import { clearToast, lastToast } from '../../dev/src/toasts'
 
-it('a WebP scaled down on the way in keeps its transparency', async () => {
-  vi.stubGlobal('createImageBitmap', async () => ({ width: 4096, height: 2048, close() {} }))
-  const context = vi
-    .spyOn(HTMLCanvasElement.prototype, 'getContext')
-    .mockReturnValue({ drawImage() {} } as never)
-  const url = vi
-    .spyOn(HTMLCanvasElement.prototype, 'toDataURL')
-    .mockImplementation((type) => `data:${type};base64,`)
-  try {
-    const srcOf = async (type: string) => (await importImageFile(new Blob(['x'], { type }))).src
-    expect(await srcOf('image/webp')).toBe('data:image/png;base64,')
-    expect(await srcOf('image/jpeg')).toBe('data:image/jpeg;base64,')
-  } finally {
-    context.mockRestore()
-    url.mockRestore()
+describe('a WebP scaled down on the way in', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
     vi.unstubAllGlobals()
+  })
+  /** the type it is kept as, in a browser that writes WebP or not, with this alpha in one pixel */
+  async function keptAs(writesWebp: boolean, alpha: number) {
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 4096, height: 2048, close() {} }))
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      drawImage() {},
+      getImageData: () => ({ data: new Uint8ClampedArray([0, 0, 0, 255, 9, 9, 9, alpha]) }),
+    } as never)
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockImplementation(
+      (type) => `data:${type === 'image/webp' && !writesWebp ? 'image/png' : type};base64,`,
+    )
+    const { src } = await importImageFile(new Blob(['x'], { type: 'image/webp' }))
+    return src.slice('data:'.length, src.indexOf(';'))
   }
+
+  it('stays a WebP', async () => expect(await keptAs(true, 0)).toBe('image/webp'))
+  it('is a JPEG without transparency where the browser writes no WebP', async () =>
+    expect(await keptAs(false, 255)).toBe('image/jpeg'))
+  it('is a PNG with transparency where the browser writes no WebP', async () =>
+    expect(await keptAs(false, 254)).toBe('image/png'))
 })
 
 describe('PNG and JPG export of several pages', () => {
