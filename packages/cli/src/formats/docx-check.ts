@@ -391,8 +391,11 @@ function checkRefs(parsed: Block[], at: (docxIndex: number) => number, issues: I
     for (const instr of fieldInstructions(xml)) {
       const ref = /^(REF|PAGEREF|NOTEREF)\s+"?([^\s"\\]+)/i.exec(instr)
       if (ref) targets.push({ kind: ref[1]!.toUpperCase(), name: ref[2]! })
-      // after an address, the place is in that file
-      const link = /^HYPERLINK\s+(?:\\[^l]\s+)*\\l\s+"?([^\s"\\]+)/i.exec(instr)
+      // after an address, the place is in that file; \o and \t take a text of their own
+      const link =
+        /^HYPERLINK\s+(?:\\[ot]\s+(?:"[^"]*"|[^\s"\\]+)\s+|\\[^lot]\s+)*\\l\s+"?([^\s"\\]+)/i.exec(
+          instr,
+        )
       if (link) targets.push({ kind: 'HYPERLINK', name: link[1]! })
     }
     for (const m of xml.matchAll(/<w:hyperlink\b[^>]*\bw:anchor="([^"]+)"[^>]*/g))
