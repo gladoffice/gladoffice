@@ -63,6 +63,21 @@ function textDecorationState(
 
 const dropCapPluginKey = new PluginKey<DecorationSet>('dropCap')
 
+/**
+ * Word writes a drop cap as a paragraph of its own, a frame beside the paragraph after it
+ * (docs/spec/docs-word-fidelity.md, 18). The longest is a short word; Insert › Drop Cap keeps
+ * the letter in its paragraph.
+ */
+function standsAlone(node: ProseMirrorNode, doc: ProseMirrorNode, offset: number): boolean {
+  const text = node.textContent.trim()
+  return (
+    text !== '' &&
+    text.length <= 12 &&
+    !/\s/.test(text) &&
+    !!doc.nodeAt(offset + node.nodeSize)?.isTextblock
+  )
+}
+
 export const DropCapExtension = Extension.create({
   name: 'dropCap',
   addProseMirrorPlugins() {
@@ -97,6 +112,16 @@ export const DropCapExtension = Extension.create({
               const ownSize =
                 firstSz !== undefined &&
                 (restSz !== undefined ? firstSz >= Math.max(restSz, 20) * 1.8 : firstSz >= 48)
+              if (ownSize && standsAlone(node, state.doc, offset)) {
+                const gap = /"hSpace":(\d+)/.exec(raw)?.[1]
+                decos.push(
+                  Decoration.node(offset, offset + node.nodeSize, {
+                    class: 'drop-cap-frame doc-para-frame-float',
+                    ...(gap ? { style: `margin-right:${Number(gap) / 20}pt` } : {}),
+                  }),
+                )
+                return
+              }
               decos.push(
                 Decoration.node(offset, offset + node.nodeSize, {
                   'data-drop-cap': raw,

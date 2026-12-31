@@ -1501,6 +1501,14 @@ above its anchor moves up only while the page is still blank there; a frame that
 paragraph style sets is plain text; the text of a cell runs under a shape in it that Word wraps
 above and below.
 
+**Drop caps.** Word writes a drop cap as a paragraph of its own: the letter at its big size with
+`w:framePr w:dropCap`, before the paragraph it belongs to (`tdf150438`, `tdf150200`). It is drawn
+as a float beside that paragraph, at its left edge or, for `margin`, outside it, with `w:hSpace`
+between them. A paragraph with a drop cap that holds more than one word keeps the letter in its
+own text, as Insert › Drop Cap makes it.
+Test: `apps/docs/tests/para-frame.test.ts`: `a drop cap in a paragraph of its own stands beside the
+next one`.
+
 Tests: `packages/docx-engine/tests/body-frames.test.ts` and `apps/docs/tests/para-frame.test.ts`:
 `a missing anchor is the page for a number, the margin for an alignment`, `a paragraph in a table
 cell has no frame`, `a paragraph's frame fills in from its style`, `a frame placed from the page or

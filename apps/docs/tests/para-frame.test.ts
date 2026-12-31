@@ -235,3 +235,42 @@ describe('w:framePr paragraph frames', () => {
     expect(p.style.writingMode).toBe('')
   })
 })
+
+it('a drop cap in a paragraph of its own stands beside the next one', () => {
+  const dropCap = JSON.stringify({ type: 'drop', lines: 3, hSpace: 144 })
+  const cap = (text: string, more: object[] = []) => {
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: {
+        type: 'doc',
+        content: [
+          {
+            type: 'docParagraph',
+            attrs: { docxIndex: null, dropCap },
+            content: [
+              {
+                type: 'text',
+                text,
+                marks: [{ type: 'docTextStyle', attrs: { sizeHalfPoints: 106 } }],
+              },
+            ],
+          },
+          ...more,
+        ],
+      },
+    })
+    const p = editor.view.dom.querySelector('p')!.cloneNode(true) as HTMLParagraphElement
+    editor.destroy()
+    return p
+  }
+  const next = { type: 'docParagraph', content: [{ type: 'text', text: 'orem ipsum' }] }
+  const alone = cap('L', [next])
+  expect(alone.classList.contains('drop-cap-frame')).toBe(true)
+  expect(alone.classList.contains('doc-para-frame-float')).toBe(true)
+  expect(alone.classList.contains('has-drop-cap')).toBe(false)
+  expect(alone.style.marginRight).toBe('7.2pt')
+  // nothing to stand beside, or a paragraph that holds its own text
+  expect(cap('L').classList.contains('has-drop-cap')).toBe(true)
+  expect(cap('Lorem ipsum', [next]).classList.contains('has-drop-cap')).toBe(true)
+})
