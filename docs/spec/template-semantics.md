@@ -1671,7 +1671,7 @@ top level, after `pages`:
   source is one of three, never bytes:
   - a music library piece: `piece` its id (the library's catalogue, video scores included)
     and `src` `""`;
-  - a built-in sound's id in `src` (`packages/music-core/src/sfx/ids.ts`);
+  - a built-in sound's id in `src` (`packages/music-core/src/sfx/groups.ts`);
   - a **synthesized sound** on the `sfx` lane: `synth` holds one recipe as data
     (`{ recipe, params?, seed, gainDb, pan? }`, video.md, 1, Audio tracks; the recipes and
     their ranges in sound-effects.md, Recipes) and `src` is `""`.

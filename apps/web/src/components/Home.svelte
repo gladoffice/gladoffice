@@ -203,7 +203,7 @@
       // the Audio card's: the built-in sound effects (audio.md, Sound effects); the id list
       // is a few KiB with no signal code, so the synthesizer stays out of Home
       void import('@gladoffice/music-core/sfx-ids')
-        .then(({ SFX }) => (counts = { ...counts, audio: SFX.length }))
+        .then(({ SFX_IDS }) => (counts = { ...counts, audio: SFX_IDS.length }))
         .catch(() => undefined)
       musicFiles = newLibraryFiles()
       void musicFiles

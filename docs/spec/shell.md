@@ -1573,7 +1573,7 @@ editor with the image library` (`e2e/web/image-editor-library.spec.ts`).
     the sound library", `openSoundEffects`), a link to
     `#/new/audio?sounds` that opens a new Audio tab with its Sound effects list open
     (owner decision, 2026-11-17; audio.md, Sound effects; New links). The number is the
-    length of the sound list the Audio editor offers (`SFX`, `@gladoffice/music-core/sfx-ids`,
+    number of sounds in the sound library (`SFX_IDS`, `@gladoffice/music-core/sfx-ids`,
     a few KiB without any signal code), read when Home loads its counts (idle, not in the
     first paint). The SVG Vector and Audio count links, like the others, are there from the
     first paint and show the library's name ("SVG assets", `svgAssets`; "Sound effects

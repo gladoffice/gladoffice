@@ -9,10 +9,11 @@ nothing is fetched. A deck keeps its sounds through PowerPoint, the HTML export 
 
 ## Sounds
 
-101 sounds: the first 22 below, the useful ones of PowerPoint's built-in list, a few modern
+The first 101 sounds, and the later groups made for over 1,000 (A library of over 1,000 sounds,
+below). The first 22 are the useful ones of PowerPoint's built-in list, a few modern
 interface sounds and three for the humour motion families (docs/spec/motion/families-and-choreographies.md, 3.12). `id` is what files and the
-AI use; the label's artboard dictionary key is the label with the `|sound` context
-(`Push|sound`: "Push" is also a transition), listed in `sound/labels.ts` `SOUND_LABELS`; the file name is the name
+AI use; the label is the sound's English name, its other languages' names are in the names'
+own files (Names, below); the file name is the name
 written into a PowerPoint file (PowerPoint's own for its built-ins, so PowerPoint's Sound
 menu shows them by their usual name). Every sound has an author (`author` in the list, as
 templates have `author` and pieces a `composer` author): the recipe's writer: "GPT 6.1 Sol xhigh" for Applause, "Claude Opus 5.5" for the others.
@@ -58,9 +59,8 @@ the cursor as a sound of the popover does (libraries.md, 3 and 5).
 
 ### How they are made
 
-- `packages/music-core/src/sfx/ids.ts` is the list above (ids, labels, file names,
-  lengths, authors) with no signal code, so the editor
-  can import it cheaply. `src/sfx/recipes.ts` holds one recipe per sound, the 17 hand-made
+- `packages/music-core/src/sfx/first.ts` is the list above (ids, labels, file names,
+  lengths, authors) with no signal code. `src/sfx/recipes.ts` holds one recipe per sound, the 17 hand-made
   ones built from the synthesizer's primitives (sine and FM oscillators,
   PolyBLEP pulses, seeded noise, one-pole and state-variable filters, exponential
   envelopes). `@gladoffice/music-core/sfx` exports `renderSfx(id, sampleRate)` (mono
@@ -203,7 +203,7 @@ response or wavetable is used); author "GPT 6.2 Astra xhigh".
   `sfx1/render.ts` (`renderSfx1`, the product's rendering), `sfx1/measure.ts` (the package's
   checks) and `sfx1/expect-sound.ts` (the tests' common expectations), and `sfx/loop.ts`.
 - **The list:** `sfx1/ids.ts` holds the 79 rows (id, category, label, file name, length,
-  `loop`, tags, author) with no signal code; `ids.ts` appends them to `SFX`, so every
+  `loop`, tags, author) with no signal code; `list.ts` appends them to `SFX`, so every
   consumer of the list (the library, the Animate panel's menu, the Audio editor, the video
   sound lanes, the AI's ids, PowerPoint and HTML export) has them. A test keeps each module's
   `info` equal to its row. Ids, labels and file names are unique across all 101.
@@ -221,7 +221,9 @@ response or wavetable is used); author "GPT 6.2 Astra xhigh".
   no fades, then the same −16 LUFS target and −1 dBFS ceiling, measured on the loop played
   twice. The seam check (`measure.ts` `loopSeam`): the step from the last sample to the first
   under 1.5 × the loop's own 99th-percentile step, the 50 ms either side of the join within
-  6 dB in level and brightness, and neither end more than 12 dB under the loop.
+  6 dB in level and brightness, and neither end more than 12 dB under the loop. A beat's first
+  stroke may fall on the join: a rise over 6 dB passes when the loop rises as much in at least
+  three other places. A fall never passes.
 - **Where a loop loops:** a loop sound added to a video's sound lane is a looped clip
   (`loop: true`): lengthened, it repeats (video.md, Audio tracks); the AI's `addAudioClip`
   makes it a loop too unless the op says `loop: false`, so it fills the video (video.md, AI). Elsewhere it plays once,
@@ -231,10 +233,8 @@ response or wavetable is used); author "GPT 6.2 Astra xhigh".
   sound, or repeating a loop to a chosen length when inserting it into an Audio document.
 - **New category `ambience`** (room tone, crowd murmur, café, office, city traffic), last in
   the library's rail (libraries.md, 4).
-- **Names:** each label is an artboard dictionary key `<Label>|sound`, as for the first 22, in
-  English; the other dictionaries hold the English text until a translation package
-  replaces it (i18n.md, `tools/i18n-untranslated.mjs`). So does the category's name,
-  `category_ambience`, in the library's own dictionary.
+- **Names:** as every sound's (A library of over 1,000 sounds, Names). The category's name,
+  `category_ambience`, is in the library's own dictionary.
 
 | `id`                 | Label              | Category    | Length     |
 | -------------------- | ------------------ | ----------- | ---------- |
@@ -288,26 +288,26 @@ response or wavetable is used); author "GPT 6.2 Astra xhigh".
 | `scribble`           | Scribble           | objects     | 1.4 s      |
 | `bubble`             | Bubble             | objects     | 0.25 s     |
 | `bubbles`            | Bubbles            | objects     | 1.5 s      |
-| `cork-pop`           | Cork pop           | objects     | 0.5 s      |
+| `cork-pop`           | Cork pop           | kitchen     | 0.5 s      |
 | `coin-drop`          | Coin drop          | objects     | 1.4 s      |
 | `coins`              | Coins              | objects     | 1 s        |
 | `desk-bell`          | Desk bell          | objects     | 2 s        |
-| `doorbell`           | Doorbell           | objects     | 2 s        |
-| `door-knock`         | Door knock         | objects     | 0.9 s      |
-| `door-close`         | Door close         | objects     | 0.9 s      |
-| `footsteps`          | Footsteps          | objects     | 3 s        |
-| `clock-tick-loop`    | Clock ticking      | objects     | 4 s (loop) |
-| `phone-vibrate`      | Phone vibrate      | objects     | 1.4 s      |
+| `doorbell`           | Doorbell           | home        | 2 s        |
+| `door-knock`         | Door knock         | home        | 0.9 s      |
+| `door-close`         | Door close         | home        | 0.9 s      |
+| `footsteps`          | Footsteps          | people      | 3 s        |
+| `clock-tick-loop`    | Clock ticking      | home        | 4 s (loop) |
+| `phone-vibrate`      | Phone vibrate      | machines    | 1.4 s      |
 | `zipper`             | Zipper             | objects     | 0.7 s      |
-| `glass-clink`        | Glass clink        | objects     | 1.2 s      |
+| `glass-clink`        | Glass clink        | kitchen     | 1.2 s      |
 | `rain-loop`          | Rain               | nature      | 8 s (loop) |
 | `wind-loop`          | Wind loop          | nature      | 8 s (loop) |
 | `waves-loop`         | Waves              | nature      | 8 s (loop) |
 | `wave-crash`         | Wave crash         | nature      | 3.5 s      |
 | `stream-loop`        | Stream             | nature      | 6 s (loop) |
-| `birdsong`           | Birdsong           | nature      | 3 s        |
-| `bird-chirp`         | Bird chirp         | nature      | 0.6 s      |
-| `crickets-loop`      | Crickets           | nature      | 6 s (loop) |
+| `birdsong`           | Birdsong           | animals     | 3 s        |
+| `bird-chirp`         | Bird chirp         | animals     | 0.6 s      |
+| `crickets-loop`      | Crickets           | animals     | 6 s (loop) |
 | `thunder`            | Thunder            | nature      | 3.5 s      |
 | `thunder-distant`    | Distant thunder    | nature      | 3.5 s      |
 | `fire-loop`          | Fire               | nature      | 6 s (loop) |
@@ -328,6 +328,81 @@ Acceptance (test names, music-core):
 - `every loop is seamless and keeps its level across the join`
 - `the loops are the twelve -loop sounds`
 - `a loop sound becomes a looped clip on a video's sound lane` (artboard)
+
+## A library of over 1,000 sounds
+
+Decision 2026-12-31: the library grows to over 1,000 sounds. The later sounds (`sfx/sfx2/`)
+are recipes like the first 101, in **groups**: a file `sfx2/<group>.ts` exports an array named
+after itself (`people-sport.ts`: `peopleSport`) of `{ info, recipe }`; a file another one of the
+folder imports is a part of it, not a group. Budget: 350 lines of source outside tests,
+dictionaries, generated files and this description, net of what goes.
+
+### Loading
+
+| Part                   | Module                                    | Holds                                                              | Loads with                                                     |
+| ---------------------- | ----------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------- |
+| `sfx-ids` (`ids.ts`)   | `groups.ts`                               | the ids by group; `isSfxId`, `COMMON_SFX`                          | an editor's first open: the readers check ids                  |
+| `sfx-list` (`list.ts`) | `first.ts`, `sfx1/ids.ts`, `sfx2/list.ts` | names, tags, lengths, categories, loops, authors, file names       | a sound menu, the library, the assistant's sound and video ops |
+| `sfx` (`index.ts`)     | `recipes.ts`, `sfx1/recipes.ts`           | the first 101 recipes, `loadSfx`, `renderSfx`, `sfxWav`, `sfxInfo` | the first sound that is played, inserted or exported           |
+| a group                | `sfx2/<group>.ts`                         | its sounds' recipes                                                | `loadSfx(ids)` for a sound of the group                        |
+
+- `renderSfx`, `sfxWav` and `sfxInfo` stay synchronous: whoever calls them awaits
+  `loadSfx(ids)` first with the sounds it is about to use, and only their groups load. A sound
+  whose group is not loaded throws, naming it. Ids that are no sound's are passed over.
+- **Files keep working.** An id, a file name and a file made with one stay valid for good. A
+  document's unknown id is treated as before (Model): kept or dropped as its format says.
+- PowerPoint, HTML and video exports write what they wrote; they await the groups first.
+
+### Names
+
+One data file per language, `packages/artboard/src/sound/locales/<lang>.ts`, by sound id
+(`satisfies` against `en.ts`, so a missing name is a type error). The app reads English from the
+list; `en.ts` is for the types and the translation tools (`tools/i18n-untranslated.mjs`).
+`soundLabelsIn(lang)` (`@gladoffice/artboard/sound/label-names`) loads a language's file on use.
+The 101 translated names moved here from the artboard's dictionary, whose `|sound` keys are gone.
+
+### Menus
+
+The Animate panel's Sound menu, the video's Add a sound effect menu and the Audio editor's
+Sound effects popover list the 22 `COMMON_SFX` sorted by name in the UI language, in the first two
+with the built-in sounds the document already uses, and end with **Sound library…**, which has them
+all. In the Animate panel a sound chosen in the library becomes the sound of the row that
+opened it (libraries.md, 5, `into=effect`). A click in the video's menu waits for the sounds'
+list; when it cannot load, the menu says so and the next click tries again.
+
+### Agents
+
+No schema and no description lists the ids. `sound` is a string; an unknown id is refused with
+the nearest one (`did_you_mean`). Ids come from a search (`findSounds`,
+`@gladoffice/music-core/sfx-find`), whose lines give id, name, category, length, peak offset (or
+"a seamless loop") and band: in the app the tool `sound_search { query, limit? }` (decks, videos,
+the Audio editor); outside it `gladoffice guide audio sounds --query "door"` and MCP `guide`
+with `topic: "sounds"` and `query`, which gives 40 at most and says how many more there are. Without a query it gives the categories with their counts.
+The MCP server's list of tools does not grow.
+
+### Adding sounds
+
+1. The group's file in `sfx2/`, which exports its sounds as an array of the file's own name
+   (`people-sport.ts`, `peopleSport`). Parts and helpers may lie beside it, and another group
+   may borrow from it; the script stops at a sound that no group has. What several groups
+   share is in `sfx2/kit.ts`. Each sound's category one of `SFX_CATEGORIES` (libraries.md, 4).
+   Its file name in a PowerPoint file is `<id>.wav`; only the first 101 have names of their own.
+2. `bun packages/music-core/scripts/sfx-list.ts` writes `groups.ts`, `sfx2/list.ts` and
+   `sfx2/load.ts`, and adds the English names to every language's names file (a gone sound's
+   name goes; a translated one stays).
+3. `bun packages/music-core/scripts/sfx-meta.ts` measures them.
+
+One table test holds every later sound to the rules of the first 101; there is no test file
+per sound.
+
+Acceptance: music-core `sfx2/sfx2.test.ts` `the generated list is the groups' own rows`, `ids,
+labels and file names are unique across the library`, `every later sound keeps the library's
+rules`; `load.test.ts` `a sound of a group renders once its group is loaded`, `a sound whose
+group is not loaded is refused by name`; `find.test.ts` `finds sounds by a word with their
+length, peak and band`, `without a match it gives the categories with their counts`; artboard
+`the sound menu lists none, the common sounds and the document's own`, `a sound chosen in the
+library becomes the effect's`; audio `the sound library shows its cards a page at a time`; cli
+`guide audio sounds finds sounds by a query`.
 
 ## Model
 
@@ -356,7 +431,7 @@ interface ElementAnimation {
 ## UI (Animate panel)
 
 - **Page transition** section, under the transition's options: a **Sound** row: a dropdown
-  with None (the default), then the 101 sounds sorted by their label in the UI language, and,
+  with None (the default), then the common sounds and the document's own (Menus, above), and,
   when the page has an imported sound, that sound as "{name} (from the file)"; next to it a
   ▶ button that plays the chosen sound once (disabled for None). The row shows whether or
   not the page has a transition, in presentations (the document category of the Animate
@@ -468,11 +543,10 @@ seed and rate give the same samples every time (`renderSynth`, in
 
 ### What the agent sees
 
-- `guide audio sound` lists the recipes with their parameters and defaults, and every
-  built-in sound with its length, peak offset and band (`id length/peak s, low–high Hz`),
-  so an agent can choose and align sounds without rendering them. The CLI and the agent
-  surface pass these to `audioOpCatalogBody` with the ids; the op module itself imports
-  neither.
+- `guide audio sound` lists the recipes with their parameters and defaults. A search
+  (Agents, above) gives the built-in sounds with their length, peak offset and band, so an
+  agent can choose and align sounds without rendering them. The CLI and the agent surface pass
+  the recipes to `audioOpCatalogBody`; the op module itself imports neither.
 - The built-ins' metadata is a generated table, `@gladoffice/music-core/sfx-meta`
   (`packages/music-core/src/sfx/meta.ts`, regenerated by `bun
 packages/music-core/scripts/sfx-meta.ts`): for each sound its length (s), peak offset
@@ -531,7 +605,7 @@ so`, `pan keeps the near side and the centre`, `a mono document ignores pan and 
 `vary stays within its bounds and repeats with its seed`, `the default seed differs with
 at and repeats for the same op`, `reverbSend adds a 1.5 s tail`, `250 sound ops on 3 tracks
 apply in a few seconds` (audio-core `sound.test.ts`); `audio_apply places a synthesized
-sound`, `guide audio sound lists the recipes and the built-ins' metadata` (cli
+sound`, `guide audio sound lists the recipes` (cli
 `audio-sound.test.ts`).
 
 ## Playing in Present
@@ -648,10 +722,10 @@ export) writes the sounds into the video's sound track as the show plays them
 
 - `setTransition` takes `sound`: an id, or `null` for none (with `effect: "none"` a page
   can have a sound and no transition). `addAnimation` and `setAnimation` take `sound` the
-  same way. Unknown ids are rejected with the list.
+  same way. Unknown ids are rejected with the nearest one (Agents, above).
 - `design read` shows a page's `transitionSound` and an effect's `sound` as the id, or an
   imported one as `{ name }` (never its bytes).
-- `guide animation` lists the sound ids.
+- `guide animation` says where the ids come from.
 
 ## `.gladsound` documents
 
@@ -764,7 +838,7 @@ offset and fades in and out without a click`
 - `apply to all pages copies the transition sound`
 - `the timeline gives an effect's first step its sound and loops none`
 - `the steps of a group sound as they start, their delays summed`
-- `the sound menu lists none and every sound sorted by label` (component)
+- `the sound menu lists none, the common sounds and the document's own` (component)
 - `the preview button plays the chosen sound and picking plays nothing` (component)
 - `the show plays the transition sound going forward, not back, and not when muted`
 - `a page's sounds and the next page's are rendered when it is shown, in idle time`

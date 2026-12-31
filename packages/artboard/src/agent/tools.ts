@@ -9,6 +9,7 @@ import { TEMPLATE_SEARCH_INPUT } from './templates'
 import { CRITIC_GUIDE, DESIGN_CHECK_INPUT } from './critic'
 import { fontGuide } from './validate'
 import { SVG_ASSET_SEARCH_TOOL, svgAssetInsertTool } from './svg-asset-tools'
+import { SOUND_SEARCH_TOOL } from '@gladoffice/platform/library-search-tools'
 import { PICTURE_TYPES } from '@gladoffice/platform/picture-mediums.mjs'
 
 export const WEBSITE_SEMANTICS =
@@ -233,6 +234,7 @@ export function artboardTools(): ArtboardTools {
     ),
   ]
   const slides: AgentToolCapability[] = [
+    SOUND_SEARCH_TOOL,
     {
       tool: tool(
         'add_slide',
@@ -311,6 +313,7 @@ export function artboardTools(): ArtboardTools {
     },
   ]
   const video: AgentToolCapability[] = [
+    SOUND_SEARCH_TOOL,
     {
       tool: tool(
         'export_video',

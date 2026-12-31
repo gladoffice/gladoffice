@@ -10,7 +10,7 @@ import { SFX1_AUTHOR, type Sfx1Info } from './types'
 
 export const info: Sfx1Info = {
   id: 'clock-tick-loop',
-  category: 'objects',
+  category: 'home',
   label: 'Clock ticking',
   file: 'clocktickloop.wav',
   seconds: 4,

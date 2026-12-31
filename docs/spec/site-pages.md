@@ -235,8 +235,8 @@ purpose, including commercial use, without attribution or licence notices. Fonts
 third-party components retain their own licences; the permission covers users' works.
 
 The music section distinguishes CC0 score data (`.gladmusic`, notes, rhythm and
-instrument choice) from the Apache-2.0 synthesizer code, instrument parameter files and the
-101 slide sound recipes (the first 22 and the SFX1 set; sound-effects.md). No recordings ship; instrument models and five sound
+instrument choice) from the Apache-2.0 synthesizer code, instrument parameter files and
+over 1,000 sound effect recipes (sound-effects.md). No recordings ship; instrument models and five sound
 recipes were analysed from references kept outside the repository. Thank the score
 sources (OpenScore, PDMX, Mutopia and those in NOTICE.md). Exported MP3, WAV, FLAC, M4A,
 PDF/PNG/SVG scores and videos fall under the additional permission.

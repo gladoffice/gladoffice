@@ -20,7 +20,8 @@ import { renderVoice } from '../src/synth/voice-render'
 import { mulberry32 } from '../src/synth/prng'
 import { fft } from '../src/synth/spectral/noise'
 import { loadDataFromDisk } from '../src/synth/data-disk'
-import { SFX_IDS, renderSfx } from '../src/sfx'
+import { loadSfx, renderSfx } from '../src/sfx'
+import { SFX_GROUPS } from '../src/sfx/groups'
 
 /** the rate every fingerprint renders at: half the synthesizer's, twice as fast */
 const SR = 22_050
@@ -95,13 +96,26 @@ function instrumentSound(preset: InstrumentPreset): Float64Array {
   return renderVoice(preset, defaultParams(preset), [midi], 0.4, 0.8, SR, mulberry32(1))
 }
 
-/** every instrument (`instrument:<preset>`) and sound effect (`sfx:<id>`) fingerprint */
-export function soundFingerprints(): Record<string, Fingerprint> {
+/** every instrument (`instrument:<preset>`) and sound effect (`sfx:<id>`) by its group */
+export const FINGERPRINT_GROUPS: Readonly<Record<string, readonly string[]>> = {
+  instruments: PRESET_NAMES.map((preset) => `instrument:${preset}`),
+  ...Object.fromEntries(
+    Object.entries(SFX_GROUPS).map(([group, ids]) => [group, ids.map((id) => `sfx:${id}`)]),
+  ),
+}
+
+/** the fingerprints of one group of `FINGERPRINT_GROUPS` */
+export async function soundFingerprints(group: string): Promise<Record<string, Fingerprint>> {
   loadDataFromDisk()
   const out: Record<string, Fingerprint> = {}
-  for (const preset of PRESET_NAMES)
-    out[`instrument:${preset}`] = fingerprint(instrumentSound(preset))
-  for (const id of SFX_IDS) out[`sfx:${id}`] = fingerprint(renderSfx(id, SR, { cache: false }))
+  if (group === 'instruments') {
+    for (const preset of PRESET_NAMES)
+      out[`instrument:${preset}`] = fingerprint(instrumentSound(preset))
+    return out
+  }
+  const ids = SFX_GROUPS[group as keyof typeof SFX_GROUPS]
+  await loadSfx(ids)
+  for (const id of ids) out[`sfx:${id}`] = fingerprint(renderSfx(id, SR, { cache: false }))
   return out
 }
 
@@ -149,7 +163,9 @@ if (import.meta.main) {
   } catch {
     // no baseline yet: every id is new
   }
-  const now = soundFingerprints()
+  const now: Record<string, Fingerprint> = {}
+  for (const group of Object.keys(FINGERPRINT_GROUPS))
+    Object.assign(now, await soundFingerprints(group))
   const changed = soundChanges(released, now)
   if (changed.length) {
     console.error(`${changed.length} released sound(s) changed:\n${changed.join('\n')}\n${RULE}`)

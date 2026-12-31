@@ -10,7 +10,7 @@ import { SFX1_AUTHOR, type Sfx1Info } from './types'
 
 export const info: Sfx1Info = {
   id: 'crickets-loop',
-  category: 'nature',
+  category: 'animals',
   label: 'Crickets',
   file: 'cricketsloop.wav',
   seconds: 6.0,

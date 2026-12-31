@@ -171,6 +171,12 @@ export const officeLastSteps: AfterOpenRule = {
   why: 'the document properties of a workbook that has some, and the macros a .pptx or .xlsx leaves out: a save fails without them; for a deck also where the .glad worker cannot run',
 }
 
+/** the later built-in sounds (`onUseAfterOpen`; sound-effects.md, Loading): recipes by group */
+const laterSounds: AfterOpenRule = {
+  module: /\/packages\/music-core\/src\/sfx\/sfx2\/[\w-]+\.ts$/,
+  why: 'the built-in sounds past the first 101, so one plays, and a document with one exports, offline',
+}
+
 /**
  * the artboard editor's parts that load when first shown (`onUseAfterOpen`;
  * docs/spec/editors/design.md, First open; packages/artboard/src/components/lazy-parts.ts)
@@ -193,6 +199,7 @@ export const artboardOnUse: AfterOpenRule[] = [
     module: /\/packages\/pptx-artboard\/src\/preset-player\.ts$/,
     why: "what plays PowerPoint's own animation presets in a show, which plays the nearest without it",
   },
+  laterSounds,
   officeLastSteps,
   fontEmbedding,
   colorField,
@@ -550,6 +557,7 @@ export const audioOnUse: AfterOpenRule[] = [
       /\/(?:apps\/audio\/src\/SoundPicker\.svelte|packages\/music-core\/src\/sfx\/index\.ts)$/,
     why: 'the sound effects picker and the renderer of the sounds it inserts, so a first offline insert finds them',
   },
+  laterSounds,
   {
     module: /\/(?:apps\/audio\/src\/score|packages\/music-library\/src\/preview\.svelte)\.ts$/,
     why: 'a score track (audio.md, Score tracks): its reader and the player whose Worker renders it, so a project with a song opens offline',

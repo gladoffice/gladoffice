@@ -9,7 +9,8 @@
  */
 import { z } from 'zod'
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
-import { SFX_IDS, isSfxId, sfxInfo } from '@gladoffice/music-core/sfx-ids'
+import { SFX_IDS, isSfxId } from '@gladoffice/music-core/sfx-ids'
+import { sfxInfo } from '@gladoffice/music-core/sfx-list'
 import { effectsOf } from '../animation/effects'
 import { soundSummary } from '../sound/sounds'
 import { VIDEO_MOTION_GUIDE, VIDEO_RECIPES_GUIDE } from './video-motion-guide'
@@ -193,10 +194,7 @@ const SCHEMAS = {
       lane: lane
         .optional()
         .describe('default: sfx for a sound, music for a piece, voice for a file'),
-      sound: z
-        .string()
-        .optional()
-        .describe(`a built-in sound: ${SFX_IDS.join(', ')}`),
+      sound: z.string().optional().describe('a built-in sound, by id (sound_search)'),
       piece: z.string().optional().describe('a music library piece id'),
       file: z
         .string()
@@ -335,7 +333,6 @@ function addAudioClip(
   if (op.sound !== undefined && !isSfxId(op.sound)) {
     const guess = didYouMean(op.sound, SFX_IDS)
     throw new OpError(`unknown sound "${op.sound}"`, 'target_not_found', {
-      available: [...SFX_IDS],
       ...(guess ? { did_you_mean: guess } : {}),
     })
   }
@@ -380,7 +377,7 @@ function addAudioClip(
   const seconds = (known ?? duration) / 1000
   const base = made(
     op.sound !== undefined
-      ? clipFromSound(doc, op.sound, start, track)
+      ? clipFromSound(doc, sfxInfo(op.sound), start, track)
       : op.piece !== undefined
         ? clipFromPiece(doc, {
             src: read!.src,

@@ -4,6 +4,7 @@
 // image library's `type` and the picture and SVG libraries' `color`) and what choosing does
 // (`new`, or `insert` and `into`; the former `from` is read as `new`); the template gallery and
 // the music library keep their own parameters and take the same origin after them. Pure, no DOM.
+import type { LibraryInto } from '@gladoffice/platform'
 import { FEATURE_SVG } from '@gladoffice/platform/features'
 import { PICTURE_TYPES } from '@gladoffice/platform/picture-mediums.mjs'
 import { isColourName } from '@gladoffice/platform/picture-colours.mjs'
@@ -35,18 +36,20 @@ const hasColourFilter = (library: OverlayLibrary) => library !== 'sounds'
 export interface LibraryOrigin {
   new?: string
   insert?: string
-  /** with `insert`: the picture is for the page's background */
-  into?: 'background'
+  /** with `insert`: the place in the tab the item is for */
+  into?: LibraryInto
 }
+
+/** the library each place takes its items from */
+const INTO: Record<LibraryInto, OverlayLibrary> = { background: 'pictures', effect: 'sounds' }
 
 /** the libraries the Pictures | SVG switch joins (libraries.md, 3, The library switch) */
 export const SWITCH_LIBRARIES: readonly OverlayLibrary[] = ['pictures', 'svg-assets']
 
 /**
  * The other library of the switch, as `view` is (3): the search words, the colour and the mode
- * stay; the category and the type are the library's own and go, and so does the background
- * (pictures only). An insert target that cannot take the other library's items (`takes`)
- * becomes New file from that tab.
+ * stay; the category and the type are the library's own and go, and so does `into`. An
+ * insert target that cannot take the other library's items (`takes`) becomes New file from that tab.
  */
 export function switchedView(
   view: LibraryView,
@@ -94,8 +97,8 @@ export function withMode(
     return {
       ...rest,
       insert: target,
-      // the background is the pictures' only (a switch may have left them)
-      ...(target === opener.insert && opener.into && view.library === 'pictures'
+      // only from its own library (a switch may have left it)
+      ...(target === opener.insert && opener.into && view.library === INTO[opener.into]
         ? { into: opener.into }
         : {}),
     }
@@ -145,14 +148,10 @@ function readOrigin(
   library?: OverlayLibrary,
 ): LibraryOrigin {
   const insert = params.get('insert')
+  const into = params.get('into') as LibraryInto | null
   // an insert target must take this library's items now (3); else New file
   if (insert && isOpen(insert, library))
-    return {
-      insert,
-      ...(params.get('into') === 'background' && library !== 'svg-assets' && library !== 'sounds'
-        ? { into: 'background' }
-        : {}),
-    }
+    return { insert, ...(library && into && INTO[into] === library ? { into } : {}) }
   const tab = params.get('new') ?? params.get('from')
   return tab && isOpen(tab) ? { new: tab } : {}
 }

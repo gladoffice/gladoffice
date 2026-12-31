@@ -67,7 +67,7 @@ import { documentLanguage } from '../../template-rules/detect-lang.mjs'
 import { documentText } from '../../layout/direction'
 import { sfxWav } from '@gladoffice/music-core/sfx'
 import { dataUrlBytes } from '@gladoffice/platform/base64'
-import { documentSounds, soundKey } from '../../sound/sounds'
+import { documentSounds, readySounds, soundKey } from '../../sound/sounds'
 import { siteFileName, siteHeadTags, sitePageTitle } from '../../site/settings'
 import { standardExportDoc, taxonomySlugs } from '../../site/standard-export'
 import type { EffectSound } from '../../types'
@@ -555,6 +555,7 @@ export async function exportHtmlFiles(
   // (docs/spec/editors/design-objects.md, Light fields)
   if (hasLightField(doc)) await loadLightFieldRuntime()
   await loadLivingSource(doc)
+  await readySounds(doc)
   // trusted code runs in the pages (docs/spec/code-layer.md, 7)
   const code = await codeToRun(doc)
   const own = await inlineBlobImages(doc)

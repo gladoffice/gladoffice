@@ -72,7 +72,7 @@
     {
       "glyph": "sparkles",
       "title": "Integrierte Soundeffekte",
-      "text": "Unter **Soundeffekte** finden Sie 101 integrierte Klänge samt Dauer. Spielen Sie einen zur Probe ab oder wählen Sie ihn aus, um ihn als Clip am Cursor einzufügen. Das lässt sich in einem Schritt rückgängig machen. **Soundbibliothek…** öffnet die durchsuchbare Bibliothek mit acht Kategorien. Eine `.gladsound`-Datei enthält einen Klang als Rezept; im Bereich **Klangschichten** ändern Sie Ton, Rauschen und Tonhöhe jeder Schicht."
+      "text": "Unter **Soundeffekte** finden Sie 22 gängige integrierte Klänge samt Dauer. Spielen Sie einen zur Probe ab oder wählen Sie ihn aus, um ihn als Clip am Cursor einzufügen. Das lässt sich in einem Schritt rückgängig machen. **Soundbibliothek…** öffnet die durchsuchbare Bibliothek, die in Kategorien gegliedert ist. Eine `.gladsound`-Datei enthält einen Klang als Rezept; im Bereich **Klangschichten** ändern Sie Ton, Rauschen und Tonhöhe jeder Schicht."
     },
     {
       "glyph": "arrow-right-left",

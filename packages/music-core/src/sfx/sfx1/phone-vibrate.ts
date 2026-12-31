@@ -9,7 +9,7 @@ import { SFX1_AUTHOR, type Sfx1Info } from './types'
 
 export const info: Sfx1Info = {
   id: 'phone-vibrate',
-  category: 'objects',
+  category: 'machines',
   label: 'Phone vibrate',
   file: 'phonevibrate.wav',
   seconds: 1.4,
