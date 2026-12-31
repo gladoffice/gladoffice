@@ -59,18 +59,68 @@ it('a website opens with its repository and a token, and lists its entries', asy
   expect(document.body.textContent).toContain('Nothing found.')
 })
 
-it('a wrong token and a repository without .pages.yml are said', async () => {
-  site = harness({ 'a.md': 'A' })
+it('a wrong token is said', async () => {
+  site = harness()
   site.go('#/content?repository=ada/bakery')
   type(await find('[data-publish-token]'), 'wrong')
   document.querySelector<HTMLButtonElement>('[data-content-open] button')!.click()
   expect((await find('[data-content-failure]')).textContent).toContain('did not accept')
+})
+
+it('a website without .pages.yml shows what was found, and the choice is one commit', async () => {
+  const { '.pages.yml': _, 'about.json': about, ...posts } = POSTS
+  site = harness({
+    ...posts,
+    '_data/about.json': about!,
+    'notes/a.md': '---\ntitle: A\n---\n',
+    'notes/b.md': '---\ntitle: B\n---\n',
+  })
+  site.go('#/content?repository=ada/bakery')
   await signIn()
-  await vi.waitFor(() =>
-    expect(document.querySelector('[data-content-failure]')?.textContent).toContain(
-      'Astro project',
-    ),
-  )
+  const found = await find('[data-content-found]')
+  expect(found.querySelector('h1')!.textContent).toBe('We found these articles')
+  const boxes = [...found.querySelectorAll<HTMLInputElement>('[type="checkbox"]')]
+  expect(
+    boxes.map((box) => [box.ariaLabel ?? box.getAttribute('aria-label'), box.checked]),
+  ).toEqual([
+    ['Posts', true],
+    ['Notes', true],
+    ['About', false],
+  ])
+  expect(found.textContent).toContain('2 articles')
+  expect(found.querySelector('details')!.textContent).toContain('title: string')
+  const commits = site.github.commits.size
+  boxes[1]!.click()
+  type(await find('[data-content-found-item="posts"] [type="text"]'), 'Diary')
+  ;(await find('[data-content-use]')).click()
+  await vi.waitFor(() => expect(titles()).toEqual(['Two', 'One']))
+  expect(site.github.commits.size).toBe(commits + 1)
+  const file = site.github.files()['.pages.yml']!
+  expect(file).toContain('label: Diary')
+  expect(file).not.toContain('path: notes')
+  expect(document.querySelector('nav [aria-current]')!.textContent).toBe('Diary')
+})
+
+it('a .pages.yml another person made meanwhile is opened, not written over', async () => {
+  const { '.pages.yml': config, ...rest } = POSTS
+  site = harness(rest)
+  site.go('#/content?repository=ada/bakery')
+  await signIn()
+  const button = await find('[data-content-use]')
+  site.github.push({ '.pages.yml': config! })
+  button.click()
+  await vi.waitFor(() => expect(titles()).toEqual(['Two', 'One']))
+  expect(site.github.files()['.pages.yml']).toBe(config)
+})
+
+it('a website without articles says what is looked for', async () => {
+  site = harness({ 'a.md': 'A' })
+  site.go('#/content?repository=ada/bakery')
+  await signIn()
+  const found = await find('[data-content-found]')
+  expect(found.textContent).toContain('No articles were found.')
+  expect(found.textContent).toContain('Markdown')
+  expect(found.querySelector('button')).toBeNull()
 })
 
 it('a repository that was renamed on GitHub opens once', async () => {

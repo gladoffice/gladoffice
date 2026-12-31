@@ -121,7 +121,6 @@ export default {
   tookTheirs: 'הגרסה שב-GitHub נמצאת כעת כאן.',
   keptDraft: 'הטיוטה שלך נשמרת במכשיר זה.',
   no: 'לא',
-  noConfig: 'המאגר הזה לא מציין מהו התוכן שלו. יש לפרסם שוב את האתר מ-GladOffice כפרויקט Astro.',
   badConfig: 'יש שגיאה ב-.pages.yml: {reason}',
   configProblems: 'לא ניתן היה לקרוא חלקים מ-.pages.yml, והם הושמטו:',
   failedName: 'יש לכתוב את המאגר בצורה owner/name.',

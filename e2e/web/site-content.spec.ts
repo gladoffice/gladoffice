@@ -26,8 +26,8 @@ content:
   'src/styles/article.css': '.article { color: rgb(1, 2, 3) }',
 }
 
-async function open(page: Page) {
-  const github = fakeContent(FILES)
+async function open(page: Page, files: Record<string, string> = FILES, shows = 'list') {
+  const github = fakeContent(files)
   await page.route('https://api.github.com/**', async (route) => {
     const request = route.request()
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
@@ -46,7 +46,7 @@ async function open(page: Page) {
   await page.goto('/#/content?repository=ada/bakery')
   await page.locator('[data-publish-token]').fill(GITHUB_TOKEN)
   await page.locator('[data-content-open] button').click()
-  await expect(page.locator('[data-content-list]')).toBeVisible()
+  await expect(page.locator(`[data-content-${shows}]`)).toBeVisible()
   return github.github
 }
 // in WebKit a request of a page with a service worker passes the route and reaches GitHub
@@ -89,6 +89,29 @@ test('an article is written with a picture and saved as one commit', async ({ pa
   expect(files[path]).toContain('Warm and **good**')
   expect(files[path]).toContain('image: /assets/loaf.png')
   expect(files[ONE]).toBe(FILES[ONE])
+})
+
+test('a website without .pages.yml opens with what was found', async ({ page }) => {
+  const toml = '+++\ntitle = "Rye"\ndate = 2026-01-02\n+++\n\nWarm.\n'
+  const files = { 'content/blog/rye.md': toml, 'content/blog/oat.md': toml.replace('Rye', 'Oat') }
+  const github = await open(page, files, 'found')
+  const found = page.locator('[data-content-found]')
+  await expect(found.locator('[data-content-found-item="content/blog"]')).toContainText(
+    '2 articles',
+  )
+  await found.locator('summary').click()
+  await expect(found.locator('details')).toContainText('date: date')
+  await found.locator('[type="text"]').fill('Journal')
+  expect(github.files()['.pages.yml']).toBeUndefined()
+  await found.locator('[data-content-use]').click()
+  await expect(page.locator('[data-content-list] h1')).toHaveText('Journal')
+  expect(github.files()['.pages.yml']).toContain('format: toml-frontmatter')
+
+  await page.locator('[data-content-list] th a', { hasText: 'Rye' }).click()
+  await page.locator('[data-at="title"] input').fill('Dark rye')
+  await page.locator('[data-content-save]').click()
+  await expect(state(page)).toHaveText('Saved')
+  expect(github.files()['content/blog/rye.md']).toBe(toml.replace('Rye', 'Dark rye'))
 })
 
 test('the content manager works with the keyboard and at phone width', async ({ page }) => {

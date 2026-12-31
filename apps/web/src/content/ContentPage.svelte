@@ -6,6 +6,7 @@
   import { tick, untrack } from 'svelte'
   import '../i18n/en-late'
   import { t as shellText } from '../i18n/runtime.svelte'
+  import { notify } from '../lib/notices.svelte'
   import Entry from './Entry.svelte'
   import EntryList from './EntryList.svelte'
   import Library from './Media.svelte'
@@ -18,6 +19,7 @@
     siteAt,
     viewIn,
     type Site,
+    type Unset,
   } from './site.svelte'
   import { t } from './strings'
 
@@ -26,6 +28,8 @@
 
   const view = $derived(viewIn(query))
   let site = $state.raw<Site>()
+  /** the website has no .pages.yml yet */
+  let unset = $state.raw<Unset>()
   let failure = $state<string>()
   /** the person has to say which website, or give a token */
   let asks = $state(false)
@@ -36,6 +40,7 @@
     const known = token ? undefined : siteAt(view)
     failure = known?.refused
     site = failure ? undefined : known
+    unset = undefined
     asks = !site && (!repository || !!failure || (!token && !(await hasToken().catch(() => false))))
     // a new entry that was saved has its own address since, which no event told
     if (failure && location.hash.startsWith('#/content?')) query = location.hash.split('?')[1]!
@@ -45,12 +50,27 @@
     try {
       const found = await openSite({ repository, branch }, token, remember)
       if (repository !== view.repository || branch !== view.branch) return
-      site = found
-      if (!found) failure = t('noConfig')
+      if ('proposal' in found) unset = found
+      else site = found
     } catch (error) {
-      failure =
-        error instanceof DataError ? t('badConfig', { reason: error.message }) : failureText(error)
+      failure = reasonOf(error)
       asks = !(error instanceof DataError)
+    }
+  }
+  const reasonOf = (error: unknown) =>
+    error instanceof DataError ? t('badConfig', { reason: error.message }) : failureText(error)
+
+  async function use(chosen: Parameters<Unset['use']>[0]) {
+    const from = unset
+    try {
+      const made = await from?.use(chosen)
+      if (!made || unset !== from) return
+      ;[site, unset] = [made, undefined]
+      await tick()
+      page?.querySelector<HTMLElement>('h1')?.focus()
+    } catch (error) {
+      const reason = reasonOf(error)
+      if (reason) notify(reason, true)
     }
   }
   $effect(() => {
@@ -144,6 +164,17 @@
     </div>
   {:else if asks}
     <OpenSite {view} {failure} onopen={open} />
+  {:else if unset}
+    <nav aria-label={t('contents')}>
+      <p class="place">{view.repository}</p>
+      <a class="other" href="#/content">{t('otherSite')}</a>
+      <a href="#/home">{shellText('backToHome')}</a>
+    </nav>
+    <div class="view">
+      {#await import('./FoundContent.svelte') then { default: FoundContent }}
+        <FoundContent proposal={unset.proposal} onuse={use} />
+      {/await}
+    </div>
   {:else}
     <div class="view">
       <a href="#/home">{shellText('backToHome')}</a>

@@ -7,6 +7,7 @@ import { electron } from '@gladoffice/platform/desktop-window'
 import { repositoryIn } from '@gladoffice/platform/github-place'
 import { githubToken, keepGithubToken } from '@gladoffice/platform/github-token'
 import {
+  CONFIG_FILE,
   contentsOf,
   type Collection,
   type Media,
@@ -14,6 +15,7 @@ import {
   type SiteConfig,
 } from '@gladoffice/site-content/config'
 import { desktopStore } from '@gladoffice/site-content/desktop'
+import type { Proposal } from '@gladoffice/site-content/detect'
 import { draftsOf, type Draft } from '@gladoffice/site-content/drafts'
 import { DataError } from '@gladoffice/site-content/entry'
 import { inputFiles } from '@gladoffice/platform/browser'
@@ -263,12 +265,17 @@ export async function hasToken(): Promise<boolean> {
   return ((await desktop.invoke('publish_github_status')) as { token: boolean }).token
 }
 
-/** none: the repository has no `.pages.yml` */
+/** a website without `.pages.yml`: what was found, and what makes it one that can be opened */
+export interface Unset {
+  proposal: Proposal
+  use: (chosen: { name: string; label: string }[]) => Promise<Site | undefined>
+}
+
 export async function openSite(
   { repository, branch }: Place,
   given?: string,
   remember = false,
-): Promise<Site | undefined> {
+): Promise<Site | Unset> {
   const desktop = electron()
   const token = given ?? githubToken()
   let store: Awaited<ReturnType<typeof contentOf>>
@@ -286,9 +293,28 @@ export async function openSite(
     store = await openContent({ repository, branch, token, fetch })
     if (given) keepGithubToken(given, remember)
   }
-  const config = await store.config()
-  if (!config) return undefined
-  return (opened = new Site(store, config, desktop ? undefined : githubToken(), repository))
+  const site = async () => {
+    const config = await store.config()
+    if (!config) return undefined
+    return (opened = new Site(store, config, desktop ? undefined : githubToken(), repository))
+  }
+  const found = await site()
+  if (found) return found
+  const { configText, findContent } = await import('@gladoffice/site-content/detect')
+  const proposal = await findContent(store)
+  return {
+    proposal,
+    async use(chosen) {
+      try {
+        const content = configText(proposal, chosen)
+        await store.save([{ path: CONFIG_FILE, content }], `Add ${CONFIG_FILE}`)
+      } catch (error) {
+        // another person made one meanwhile: that one counts
+        if (!(error instanceof ContentConflict)) throw error
+      }
+      return site()
+    },
+  }
 }
 
 /** says what went wrong with a change; a conflict here is a file that another person changed */
