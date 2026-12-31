@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Markdown editor on a page, with the extensions that read and write Markdown here
+// (docs/spec/site-content.md, 1, The visual editor).
+import type { Editor, JSONContent } from '@tiptap/core'
+import { modules } from './editor'
+
+interface VisualOptions {
+  element: HTMLElement
+  document: JSONContent
+  /** the attributes of the text's element, its name among them */
+  attributes: Record<string, string>
+  /** the node of a block that is edited as its source, in `attrs.text`, and what stands above it */
+  source: { type: string; label: string }
+  /** where to show a picture from; '' for none: nothing is loaded from the address itself */
+  picture: (address: string) => Promise<string>
+  /** after each change and each move of the caret */
+  onchange: (edited: boolean) => void
+}
+
+export async function mountVisual(options: VisualOptions): Promise<Editor> {
+  const [{ Editor, extensions }, { Node }] = await Promise.all([
+    modules(false),
+    import('@tiptap/core'),
+  ])
+  const { source, picture } = options
+
+  const Source = Node.create({
+    name: source.type,
+    group: 'block',
+    atom: true,
+    addAttributes: () => ({ text: { default: '' } }),
+    renderHTML: ({ node }) => ['pre', {}, String(node.attrs.text)],
+    addNodeView: () => (view) => {
+      let { node } = view
+      const dom = document.createElement('label')
+      dom.dataset.markdownSource = ''
+      const area = document.createElement('textarea')
+      area.spellcheck = false
+      area.value = node.attrs.text
+      dom.append(source.label, area)
+      area.addEventListener('input', () => {
+        const at = view.getPos()
+        if (at === undefined) return
+        view.editor.view.dispatch(
+          view.editor.state.tr.setNodeMarkup(at, undefined, { text: area.value }),
+        )
+      })
+      return {
+        dom,
+        update(next) {
+          if (next.type !== node.type) return false
+          node = next
+          if (area.value !== next.attrs.text) area.value = next.attrs.text
+          return true
+        },
+        stopEvent: ({ target }) => target === area,
+        ignoreMutation: () => true,
+      }
+    },
+  })
+
+  const editor = new Editor({
+    injectCSS: false,
+    element: options.element,
+    extensions: [
+      ...extensions.map((extension) => {
+        if (extension.name === 'starterKit')
+          return extension.configure({ link: { openOnClick: false } })
+        // drawn by the browser, without KaTeX's own styles and fonts
+        if (/^(?:block|inline)Math$/.test(extension.name))
+          return extension.configure({ katexOptions: { output: 'mathml', throwOnError: false } })
+        if (extension.name !== 'image') return extension
+        return (extension as ReturnType<typeof Node.create>).extend({
+          addNodeView:
+            () =>
+            ({ node }) => {
+              const dom = document.createElement('img')
+              dom.alt = node.attrs.alt || node.attrs.src
+              void picture(node.attrs.src).then((address) => address && (dom.src = address))
+              return { dom }
+            },
+        })
+      }),
+      Source,
+    ],
+    content: options.document,
+    editorProps: { attributes: options.attributes },
+    onTransaction: ({ transaction }) => options.onchange(transaction.docChanged),
+  })
+  return editor
+}

@@ -4561,7 +4561,7 @@ done`).
     button either. A recovery copy no window shows is what it deletes.
     Confirmed, it unregisters the service worker and deletes every Cache Storage cache,
     every IndexedDB database of the origin (`indexedDB.databases()`, else
-    `gladoffice-browser-v1` and `gladoffice-versions-v1`), localStorage and sessionStorage,
+    `gladoffice-browser-v1`, `gladoffice-versions-v1` and `gladoffice-content-v1`), localStorage and sessionStorage,
     then loads a fresh Home at the app's base address. A database it cannot list or delete
     may still hold documents and keys: the rest is cleared, the dialog says what failed
     ("Some data could not be cleared: …") and nothing reloads (2026-12-16 review). Tests:

@@ -156,7 +156,9 @@ export function newEntryPath(
     .filter((part) => part && !/^\.+$/.test(part))
     .map((part) => (part === extension ? `untitled${extension}` : part))
   const file = (collection.subfolders ? parts : parts.slice(-1)).join('/')
-  return free([collection.path, file].filter(Boolean).join('/'), taken)
+  const path = [collection.path, file].filter(Boolean).join('/')
+  const { locales } = collection
+  return free(locales ? pathInLocale(path, locales.default, collection) : path, taken)
 }
 
 /** What is written into an entry for a file of a library; none for a file outside of it. */

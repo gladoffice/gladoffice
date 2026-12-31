@@ -31,13 +31,15 @@ shown once the document was published as an Astro project (`site.publish.github.
 publishing. And one address of its own, `#/content?repository=<owner/name>&branch=<name>`, which can be
 kept as a bookmark; without a repository it asks for one. No Home card, no menu entry.
 
-It is a page of the shell in a tab of its own, loaded on first use. It has four views; Back and
-the browser's own Back go one view up.
+It is a page of the shell in Home's place, as Batch convert is, loaded on first use
+(`apps/web/src/content/`). It has four views, each with its own address, so the browser's Back returns to the
+same entry. Home, in the bar and in the page, leaves it; the opened website stays open for this visit and what
+was typed stays as a draft.
 
 **A. Open a website.** Only when no repository is given, or no token is kept.
-"Open a website" · fields "Repository" (hint "owner/name"), "GitHub token" with the link "Create a token"
+"Open a website" · "Each save is published with the next build of the website." · fields "Repository" (hint "owner/name"), "GitHub token" with the link "Create a token"
 and "Give it only this repository, with the permission Contents, Read and write." · checkbox "Remember
-on this device" · button "Open". The token field is the Publish dialog's component.
+the token in this browser, unencrypted" (not in the desktop app) · button "Open". The token field is the Publish dialog's component.
 
 **B. The list.** Left the content: groups with their collections and single files by label, below them
 the media libraries. Right the chosen collection: its name, "Search" field, button "New entry", and a
@@ -258,7 +260,7 @@ pause.
 
 ## 9. Drafts
 
-`draftsOf` (`drafts.ts`). What is typed is kept in the browser (the platform's settings store in IndexedDB) by
+`draftsOf` (`drafts.ts`). What is typed is kept in the browser (IndexedDB `gladoffice-content-v1`) by
 repository, branch and file, or by the collection for a new entry, once nothing was typed for a second and
 when the page is hidden. It holds the text it began from, git's name of it and the pictures that were added,
 and a save removes it. Export settings leaves drafts out. A draft opens again with "You have a draft from

@@ -205,3 +205,5 @@ export const homePageCards = [
 }[]
 /** a page card's id, which is also its route's name */
 export type HomePageId = (typeof homePageCards)[number]['id']
+/** a page in Home's place; the content of websites has no card (docs/spec/site-content.md, 1) */
+export type ShellPageId = HomePageId | 'content'

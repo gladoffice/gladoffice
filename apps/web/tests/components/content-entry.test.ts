@@ -1,0 +1,161 @@
+// SPDX-License-Identifier: Apache-2.0
+// The content of a website: one entry (docs/spec/site-content.md, 1, C).
+import type { Editor } from '@tiptap/core'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { MemoryStorage } from '../../../../packages/platform/tests/memory-storage'
+import { find, harness, POSTS, signIn, type } from './content-harness.svelte'
+
+const storage = vi.hoisted(() => ({ value: undefined as unknown }))
+vi.mock('@gladoffice/platform', async (original) => ({
+  ...(await original<typeof import('@gladoffice/platform')>()),
+  IndexedDbStorage: function () {
+    return storage.value
+  },
+}))
+beforeEach(() => {
+  storage.value = new MemoryStorage()
+})
+let site: ReturnType<typeof harness> | undefined
+afterEach(async () => {
+  await site?.stop()
+  site = undefined
+})
+
+const ONE = 'posts/2026-01-01-one.md'
+const at = (entry: string, more = '&at=posts') =>
+  `#/content?repository=ada/bakery${more}&entry=${encodeURIComponent(entry)}`
+async function open(entry: string, more?: string, files?: Record<string, string>) {
+  site = harness(files)
+  site.go(at(entry, more))
+  await signIn()
+  await find('[data-content-entry]')
+  return site
+}
+const input = <E extends HTMLElement = HTMLInputElement>(field: string) =>
+  find<E>(`[data-at="${field}"] :is(input, textarea)`)
+const press = async (selector: string) => (await find<HTMLButtonElement>(selector)).click()
+const state = () => document.querySelector('[data-content-state]')?.textContent?.trim()
+
+async function asMarkdown() {
+  await press('[data-at="body"] [role="switch"]')
+  return find<HTMLTextAreaElement>('[data-at="body"] textarea[aria-label]')
+}
+
+it('a rich text is edited as it looks, and what did not change keeps its source', async () => {
+  const text = '---\ntitle: A\n---\nOne *kept*  text.\n\n<aside>Mine</aside>\n\nLast one.\n'
+  const { github } = await open(ONE, undefined, { ...POSTS, [ONE]: text })
+  const box = await find('[data-at="body"] .ProseMirror')
+  expect(box.querySelector('em')!.textContent).toBe('kept')
+  const source = box.querySelector('textarea')!
+  expect(source.value).toBe('<aside>Mine</aside>')
+  // an unchanged text is no change
+  await new Promise((resolve) => setTimeout(resolve, 400))
+  expect(state()).toBe('Saved')
+  type(source, '<aside>Yours</aside>')
+  await vi.waitFor(() => expect(state()).toBe('Unsaved changes'))
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(github.files()[ONE]).toBe(text.replace('Mine', 'Yours')))
+  expect((await asMarkdown()).value).toContain('One *kept*  text.')
+})
+
+it('a changed title is one commit that touches its own line', async () => {
+  const { github } = await open(ONE)
+  expect(state()).toBe('Saved')
+  type(await input('title'), 'One: more')
+  expect(state()).toBe('Unsaved changes')
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(state()).toBe('Saved'))
+  expect(github.files()[ONE]).toBe(POSTS[ONE]!.replace('One', '"One: more"'))
+})
+
+it('a save with a problem goes to its field and sends nothing', async () => {
+  const { github } = await open(ONE)
+  const commits = github.commits.size
+  type(await input('title'), '')
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(state()).toBe('1 field needs attention.'))
+  const title = await input('title')
+  await vi.waitFor(() => expect(document.activeElement).toBe(title))
+  expect(document.getElementById(title.getAttribute('aria-describedby')!)!.textContent).toBe(
+    'Fill in this field.',
+  )
+  expect(github.commits.size).toBe(commits)
+})
+
+it('a new article is written with a picture and saved as one commit', async () => {
+  const { github } = await open('')
+  type(await input('title'), 'Fresh Bread')
+  const file = await input('image')
+  const bytes = new Uint8Array([137, 80])
+  const picture = new File([bytes], 'loaf.png', { type: 'image/png' })
+  Object.defineProperty(file, 'files', { value: [picture], configurable: true })
+  Object.defineProperty(file, 'value', { value: '', writable: true })
+  file.dispatchEvent(new Event('change', { bubbles: true }))
+  await vi.waitFor(() =>
+    expect(document.querySelector('[data-at="image"] output')?.textContent).toBe(
+      '/assets/loaf.png',
+    ),
+  )
+  await press('[data-at="links"] > .button')
+  type(await input('links[0].url'), 'https://a.example')
+  type(await asMarkdown(), 'Warm.\n')
+  const commits = github.commits.size
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(location.hash).toContain('fresh-bread.md'))
+  expect(github.commits.size).toBe(commits + 1)
+  const [, text] = Object.entries(github.files()).find(([path]) => path.includes('fresh-bread'))!
+  expect(text).toContain('image: /assets/loaf.png')
+  expect(text).toContain('url: https://a.example')
+  expect(text).toMatch(/\n\nWarm\.\n$/)
+  expect(github.files()).toHaveProperty(['public/assets/loaf.png'])
+})
+
+it('a draft opens again, and Discard brings the file back', async () => {
+  const { go } = await open(ONE)
+  type(await input('title'), 'Typed')
+  // typed right before the page goes
+  const box = await find('[data-at="body"] .ProseMirror')
+  const { editor } = box as unknown as { editor: Editor }
+  editor.commands.insertContentAt(1, 'Late ')
+  go('#/content?repository=ada/bakery&at=posts')
+  await find('[data-content-list]')
+  await vi.waitFor(() => expect(document.body.textContent).toContain('Draft on this device'))
+  go(at(ONE))
+  await find('[data-content-draft]')
+  expect((await input('title')).value).toBe('Typed')
+  await vi.waitFor(() =>
+    expect(document.querySelector('.ProseMirror')?.textContent).toBe('Late First text.'),
+  )
+  await press('[data-content-draft] button')
+  await vi.waitFor(async () => expect((await input('title')).value).toBe('One'))
+  expect(document.querySelector('[data-content-draft]')).toBeNull()
+})
+
+it('a single file opens at once, and one with a mistake is mended as text', async () => {
+  const { github } = await open('about.json', '&at=about', {
+    ...POSTS,
+    'about.json': '{ "motto": ',
+  })
+  expect(document.body.textContent).toContain('This file has a mistake')
+  const text = await find<HTMLTextAreaElement>('[data-content-entry] textarea')
+  type(text, '{ "motto": "Mended" }\n')
+  await press('[data-content-save]')
+  await vi.waitFor(async () => expect((await input('motto')).value).toBe('Mended'))
+  expect(github.files()['about.json']).toBe('{ "motto": "Mended" }\n')
+})
+
+it('each language has its tab, and a new version starts from the default one', async () => {
+  const languages = `i18n: { locales: [{ code: en, label: English }, { code: fr, label: French }], default: en }
+content:
+  - { name: posts, type: collection, path: posts, i18n: { scheme: files, path: { type: filename, position: suffix, separator: ., default: omit } }, fields: [{ name: title, type: string }] }
+`
+  const files = { '.pages.yml': languages, 'posts/a.md': '---\ntitle: Bread\n---\n' }
+  const { github, go } = await open('posts/a.md', undefined, files)
+  const [, french] = document.querySelectorAll<HTMLAnchorElement>('nav a')
+  expect(french!.textContent).toBe('French')
+  go(french!.getAttribute('href')!)
+  await press('[data-content-create]')
+  type(await input('title'), 'Pain')
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(github.files()['posts/a.fr.md']).toBe('---\ntitle: Pain\n---\n'))
+})

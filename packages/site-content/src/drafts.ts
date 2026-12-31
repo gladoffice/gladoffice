@@ -15,14 +15,12 @@ export interface Draft {
   at: number
 }
 
-/** excluded from Export settings by this name (apps/web/src/settings/transfer-keys.ts) */
-const PREFIX = 'gladoffice.content.draft:'
 const PAUSE = 1000
 
-/** the drafts of one branch of one repository, in the platform's settings store */
+/** the drafts of one branch of one repository; `storage` is a database of their own */
 export function draftsOf(storage: PlatformStorage, repository: string, branch: string) {
   // neither name can hold a line end
-  const place = `${PREFIX}${repository.toLowerCase()}\n${branch}\n`
+  const place = `${repository.toLowerCase()}\n${branch}\n`
   const waiting = new Map<string, { draft: Draft; timer: ReturnType<typeof setTimeout> }>()
   // one write after the other: a slow one may not bring back what was removed
   let last: Promise<void> = Promise.resolve()

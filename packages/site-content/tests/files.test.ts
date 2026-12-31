@@ -49,6 +49,14 @@ it('a new entry is named by the template, in every script, and never takes a nam
   expect(name('A', "filename: '{primary}.md',", [], 'My Name')).toBe('content/posts/my-name.md')
 })
 
+it('a new entry of the default language has that language’s mark', () => {
+  const place = { at: 'suffix', separator: '.', omit: false } as const
+  const codes = ['en', 'fr'].map((code) => ({ code, label: code }))
+  const locales = { codes, default: 'en', scheme: 'files', place } as const
+  const made = newEntryPath({ ...posts(), locales: { ...locales, codes } }, { title: 'A' }, NOW, [])
+  expect(made).toMatch(/a\.en\.md$/)
+})
+
 it('a translation lies where the configuration says, and is read back', () => {
   const file = 'content/posts/guides/about.md'
   for (const [place, french] of [

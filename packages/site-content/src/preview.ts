@@ -24,6 +24,29 @@ const dataUrl = (bytes: Uint8Array, path: string) =>
 const said = (value: unknown) =>
   typeof value === 'string' || typeof value === 'number' ? escapeMarkup(value).trim() : ''
 
+export type Added = { path: string; content: Uint8Array }
+
+/** The pictures of a website as `data:` addresses, each fetched once; '' for one that is elsewhere. */
+export function pictureReader(content: Pick<OpenContent, 'bytes'>, media: Media[]) {
+  const pictures = new Map<string, Promise<string>>()
+  function fromRepository(path: string): Promise<string> {
+    const known = pictures.get(path)
+    if (known) return known
+    const made = content.bytes(path).then((bytes) => (bytes ? dataUrl(bytes, path) : ''))
+    // one that failed is asked for again
+    made.catch(() => pictures.delete(path))
+    pictures.set(path, made)
+    return made
+  }
+  /** `added` holds the pictures that are not in the repository yet */
+  return async (address: string, added: Added[] = []): Promise<string> => {
+    const path = mediaPath(address, media)
+    if (path === undefined) return ''
+    const own = added.find((each) => each.path === path)
+    return own ? dataUrl(own.content, path) : fromRepository(path).catch(() => '')
+  }
+}
+
 /**
  * The preview of a website's articles, or none where the site has no article design of ours. The page
  * it makes is for the content origin's `show` frame. `safe` needs a DOM.
@@ -32,6 +55,7 @@ export async function openPreview(
   content: Pick<OpenContent, 'paths' | 'read' | 'bytes'>,
   media: Media[],
   safe: Pick<typeof Safe, 'sanitizeHtml' | 'localCss' | 'bodyDocument'>,
+  read = pictureReader(content, media),
 ) {
   const found = content.paths().find((path) => `/${path}`.endsWith(`/${ARTICLE}`))
   if (found === undefined) return undefined
@@ -51,26 +75,9 @@ export async function openPreview(
   const { lang, dir } = isData(site) ? site : {}
   const language = typeof lang === 'string' && /^[\w-]+$/.test(lang) ? lang : 'en'
 
-  const pictures = new Map<string, Promise<string>>()
-  function fromRepository(path: string): Promise<string> {
-    const known = pictures.get(path)
-    if (known) return known
-    const made = content.bytes(path).then((bytes) => (bytes ? dataUrl(bytes, path) : ''))
-    // one that failed is asked for again
-    made.catch(() => pictures.delete(path))
-    pictures.set(path, made)
-    return made
-  }
-
-  /** the page for `values`; `added` holds the pictures that are not in the repository yet */
-  return async (values: Data, added: { path: string; content: Uint8Array }[] = []) => {
-    async function picture(address: string): Promise<string> {
-      const path = mediaPath(address.replace(/&amp;/g, '&'), media)
-      if (path === undefined) return ''
-      const own = added.find((each) => each.path === path)
-      if (own) return dataUrl(own.content, path)
-      return fromRepository(path).catch(() => '')
-    }
+  /** the page for `values` */
+  return async (values: Data, added: Added[] = []) => {
+    const picture = (address: string) => read(address.replace(/&amp;/g, '&'), added)
     const body = marked.parse(String(values[BODY] ?? ''), { async: false })
     const addresses = [...new Set([...body.matchAll(PICTURE)].map(([, , address]) => address!))]
     const data = new Map(
