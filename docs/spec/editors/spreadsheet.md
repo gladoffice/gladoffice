@@ -1567,6 +1567,34 @@ edit`. The styled fixtures
       whole-sheet bulk fills) still require the full-part planner and retain its
       allocation limit; the existing AI size gate also remains.
 
+      **Rows and columns in a worksheet over 64 MiB (design, 2026-12-31; not built).** Inserted,
+      deleted or moved lines renumber every row below them, or every cell, and can change any
+      formula, so the save has to write the whole part again. The way of cell edits does not serve:
+      it holds the chosen rows as text on both sides, and here they are all rows. What it needs:
+      1. _A pump in place of a plan._ The archive writer hands out the part in bands of whole rows
+         (8 MiB), takes each band back changed and compresses it before it gives the next, with one
+         band in memory. The reader keeps its place between bands: `readSheetRows` inflates the
+         part from its start on each call, which would be quadratic. The rest of the plan (other
+         parts, sheet list) is made before, as today.
+      2. _The one function for references._ A band is rewritten as a small worksheet by the code the
+         save has (`structure.ts`, `move-references.ts`), in JavaScript. A second one in Rust would
+         be faster and would drift from it.
+      3. _A first pass for what bands share:_ the master and range of each shared formula, whose
+         followers can lie in a later band and which is written out when its cells come to read
+         differently; the ranges of array formulas; the used extent. It also finds what the save
+         refuses (an array formula cut in two) before a byte is written.
+      4. _Head and tail as today:_ columns, merged cells, rules, links and filters stand before or
+         after the rows and go through `moveSheetParts` as a worksheet without rows.
+      5. _Formulas of other worksheets_ that name this one follow by the same pass, without new
+         numbers, when they too are over the limit; now such a save is refused.
+      6. _Stored results_ leave the formula cells as in any save that changes values.
+
+      Sorting, moved blocks and inserted cells take cells from one band to another, and moved rows
+      change the order of bands: they stay refused. By estimate over 350 lines (the pump and its
+      worker protocol in Rust and TypeScript, the first pass, the band as a worksheet), against a
+      limit of 250 for building it now. Until then the save refuses, names the part and leaves the
+      file as it was (`archive-source.ts`).
+
       Measured with Node 24 on the shared Linux machine, using the same generated
       47,234,793-byte CSV with 1,048,576 rows and five columns. The worksheet XML is
       199,252,868 bytes (190 MiB); the edited package is 23,965,421 bytes. The test
