@@ -1,0 +1,48 @@
+{
+  "title": "Plik GLADSOUND: efekt dźwiękowy zapisany jako przepis | GladOffice",
+  "description": "Plik .gladsound opisuje efekt dźwiękowy jako warstwy tonów i szumu, nie jako nagranie. Zobacz, co ma w środku, zmień go w przeglądarce i zapisz jako WAV lub MP3.",
+  "h1": "GLADSOUND",
+  "name": "Dźwięk GladOffice",
+  "lead": "GLADSOUND opisuje, jak powstaje kliknięcie, świst lub dzwonek. To krótki plik tekstowy, z którego GladOffice odtwarza dźwięk.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.gladsound`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`application/vnd.gladoffice.sound+json`"
+    },
+    {
+      "label": "Twórca",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Tekst JSON, lista warstw"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co jest w środku",
+      "paragraphs": [
+        "Każda warstwa wskazuje przepis, np. ton, szum, szarpnięcie struny, dzwonek lub uderzenie, z wysokością, poziomem i szybkością wybrzmiewania. Warstwa może zaczynać się później lub powtarzać, za każdym razem ciszej. Plik może podawać tytuł, autorów i licencję.",
+        "Nie zawiera nagrania, skryptu ani adresu, więc jego otwarcie niczego nie uruchamia ani nie pobiera."
+      ]
+    },
+    {
+      "h2": "Zmienianie i używanie",
+      "paragraphs": [
+        "Aplikacja Audio pokazuje warstwy w panelu **Warstwy dźwięku**, gdzie zmieniasz wartość i słyszysz wynik. Gdy dodasz kolejny klip, etykietę lub wyciszenie, plik nie może już ich pomieścić i Zapisz jako proponuje zamiast tego projekt lub plik dźwiękowy.",
+        "W prezentacji polecenie **Z pliku .gladsound…** na końcu menu Dźwięk nadaje ten dźwięk slajdowi lub animacji."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Otwiera dźwięk z jego warstwami, zapisuje go jako `.gladsound` oraz jako WAV, FLAC, MP3, M4A lub Ogg Opus."
+    }
+  ],
+  "related": ["formats/gladaudio", "formats/wav", "formats/gladmusic"]
+}

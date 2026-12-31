@@ -1,0 +1,42 @@
+{
+  "title": "Konwersja MSCZ na PDF z nutami za darmo, bez wysyłania | GladOffice",
+  "description": "Wydrukuj partyturę MuseScore .mscz lub zapisz ją jako PDF bez MuseScore. Za darmo, w przeglądarce, bez wysyłania. Strony A4 lub Letter z numerami i ostrymi nutami.",
+  "h1": "Konwersja MSCZ na PDF",
+  "lead": "Zamień partyturę MuseScore na strony do druku lub czytania na tablecie, na komputerze bez MuseScore.",
+  "app": "music",
+  "why": {
+    "h2": "Po co konwertować MSCZ na PDF",
+    "text": "Muzyk, który chce tylko grać z nut, nie potrzebuje programu do nut: PDF otwiera się wszędzie i drukuje tak, jak wygląda."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik MuseScore",
+      "text": "Naciśnij **Otwórz Muzykę i nuty** na tej stronie, a następnie wybierz Plik › Otwórz… i wskaż plik `.mscz`. **Raport konwersji** wymienia, czego aplikacja nie mogła przejąć."
+    },
+    {
+      "title": "Sprawdź tytuł",
+      "text": "Sprawdź tytuł i kompozytora w **Ustawieniach utworu**. W menu Plik › Eksportuj zaznacz lub odznacz **Eksport partytury zawiera akompaniament**."
+    },
+    {
+      "title": "Eksport PDF",
+      "text": "Wybierz Plik › Eksportuj › Partytura w PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nuty, oznaczenia, symbole akordów i słowa, rysowane jako linie i litery, które pozostają ostre po powiększeniu."
+    },
+    {
+      "text": "Tytuł i kompozytor u góry pierwszej strony."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Partytura jest układana od nowa, więc systemy i strony łamią się w innych miejscach niż w MuseScore."
+    },
+    {
+      "text": "Obrazy, teksty w ramkach i czcionki wybrane w MuseScore nie są przenoszone."
+    }
+  ],
+  "related": ["convert/mscz-to-musicxml", "convert/mid-to-pdf", "formats/mscz", "apps/music"]
+}
