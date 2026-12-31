@@ -171,8 +171,11 @@ export const officeLastSteps: AfterOpenRule = {
   why: 'the document properties of a workbook that has some, and the macros a .pptx or .xlsx leaves out: a save fails without them; for a deck also where the .glad worker cannot run',
 }
 
-/** the later built-in sounds (`onUseAfterOpen`; sound-effects.md, Loading): recipes by group */
-const laterSounds: AfterOpenRule = {
+/**
+ * the later built-in sounds (`onUseAfterOpen`, and `workerPartsOnUse` of the .pptx save worker,
+ * which renders a deck's sounds into the file; sound-effects.md, Loading): recipes by group
+ */
+export const laterSounds: AfterOpenRule = {
   module: /\/packages\/music-core\/src\/sfx\/sfx2\/[\w-]+\.ts$/,
   why: 'the built-in sounds past the first 101, so one plays, and a document with one exports, offline',
 }
@@ -188,8 +191,8 @@ export const artboardOnUse: AfterOpenRule[] = [
     why: 'the dialogs, the show, the sorter and outline views, the side panels, the template library, the mode bars except Annotate for AI, the fold guides of a leaflet, the veil while the AI edits, the notes of the segments of a timeline, the controls of a selected chart, line or diagram, the colour picker and the wheel pager',
   },
   {
-    module: /\/packages\/artboard\/src\/export\/(?:glad-package|pptx-pages)\.ts$/,
-    why: 'the .glad worker every .glad and .pptx save goes through, and the one slide size of every export to PowerPoint',
+    module: /\/packages\/artboard\/src\/(?:export\/(?:glad-package|pptx-pages)|pptx\/copy)\.ts$/,
+    why: "the .glad worker every .glad and .pptx save goes through, the one slide size of every export to PowerPoint, and what opens a translated deck's copy, which an AI on this computer can write offline",
   },
   {
     module: /\/packages\/artboard\/src\/export\/(?:living-pptx|picture-metadata)\.ts$/,

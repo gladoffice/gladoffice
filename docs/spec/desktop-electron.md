@@ -1120,7 +1120,7 @@ Built with electron-builder, at build time only (owner decision, 2026-12-10). Th
 - **Linux in the Alpha update: `.deb` and AppImage only** (owner decision, 2026-12-11). The
   `.rpm` (built when asked for; dnf repository later, it updates by download until then) and a
   Flatpak go to Beta. The Flatpak is made from the released `.deb`, as a self-hosted bundle and
-  repository on our own site; Flathub's rules leave its manifest to a person
+  repository on our own site; Flathub is not planned
   ([desktop.md](desktop.md#flatpak)).
 - Licence notices: Electron's `LICENSE` and `LICENSES.chromium.html` ship in every package
   and the Licences page links them; `native-notices.mjs` covers the addon's crates on all

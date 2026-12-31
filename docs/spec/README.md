@@ -12,7 +12,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 
 The table lists the specs to start from. A detail of one editor or engine has a file of its own,
 named after it (`docs-*`, `pdf-*`, `pptx-*`, `sheets-*`, `music-*`, `desktop-*`); the spec it belongs
-to links to it.
+to links to it. For people who take GladOffice or a part of it and change it: [FORKING.md](../FORKING.md).
 
 | Spec                                           | Covers                                                                                                            |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |

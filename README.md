@@ -258,6 +258,8 @@ Before changing anything, read:
 
 - [AGENTS.md](AGENTS.md): rules for every contributor, human or agent (spec and test
   first, licences, no third-party requests at runtime)
+- [docs/FORKING.md](docs/FORKING.md): take GladOffice, or only one of its editors, and make it
+  your own product
 - [docs/HANDOVER.md](docs/HANDOVER.md): the state of the project and why it is built
   this way
 - [docs/spec/README.md](docs/spec/README.md): the specifications, and
