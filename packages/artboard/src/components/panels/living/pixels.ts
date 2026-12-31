@@ -6,35 +6,16 @@ import type { Detection } from '@gladoffice/living-photo/analyse'
 import { maskSize } from '@gladoffice/living-photo/brush'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { runWorkerTask } from '@gladoffice/platform/worker-task'
+import { picturePixels, type PicturePixels } from '../../../utils/picture-pixels'
 
-/** the photo's pixels at the masks' size */
-export interface PhotoPixels {
-  w: number
-  h: number
-  data: Uint8ClampedArray
-}
+export type { PicturePixels as PhotoPixels }
 
 /** the photo drawn at w × h (or at the masks' size for its own aspect) */
-export async function photoPixels(
-  src: string,
-  size?: { w: number; h: number },
-): Promise<PhotoPixels> {
-  const img = new Image()
-  img.crossOrigin = 'anonymous'
-  img.src = src
-  await img.decode()
-  const { w, h } = size ?? maskSize(img.naturalWidth, img.naturalHeight)
-  const canvas = document.createElement('canvas')
-  canvas.width = w
-  canvas.height = h
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })
-  if (!ctx) throw new Error('No 2D canvas')
-  ctx.drawImage(img, 0, 0, w, h)
-  return { w, h, data: ctx.getImageData(0, 0, w, h).data }
-}
+export const photoPixels = (src: string, size?: { w: number; h: number }): Promise<PicturePixels> =>
+  picturePixels(src, (w, h) => size ?? maskSize(w, h))
 
 /** Detect in a module worker; where workers are missing, on the page after a paint */
-export async function runDetect(px: PhotoPixels): Promise<Detection> {
+export async function runDetect(px: PicturePixels): Promise<Detection> {
   if (typeof Worker !== 'undefined') {
     try {
       const worker = new Worker(new URL('./detect.worker.ts', import.meta.url), {

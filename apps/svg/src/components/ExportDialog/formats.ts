@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Export dialog's format tabs, apart from the dialog so the command search lists them
 // without loading it (docs/spec/command-search.md, Save as and export types).
+import '../../i18n/en-late'
 
 /** Formats rendered frame by frame (docs/spec/svg-editor.md, Export). */
 export type MediaFormat = 'mp4' | 'webm' | 'gif' | 'apng' | 'webp' | 'frames'

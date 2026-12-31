@@ -19,6 +19,7 @@
   import type { KeyframeControl } from './fields'
   import NumericProperty from './NumericProperty.svelte'
   import { isComposing } from '@gladoffice/ui/composing'
+  import '../../i18n/en-late'
 
   /**
    * Properties of the selected bone (docs/spec/svg-bones.md, Editing): name, X, Y, rotation

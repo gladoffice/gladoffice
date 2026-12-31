@@ -7,28 +7,29 @@ import { en as appEn } from './app/en'
 import type { zh as appZh } from './app/zh'
 import { en as ribbonEn } from './ribbon/en'
 import type { zh as ribbonZh } from './ribbon/zh'
-import { editorStrings } from './strings-editor'
-import { tableStrings } from './strings-table'
+import { en as editorEn } from './editor/en'
+import type { zh as editorZh } from './editor/zh'
+import { en as tableEn } from './table/en'
+import type { zh as tableZh } from './table/zh'
 import { loadShard, type Dictionary } from './shards'
 
 export type StringKey =
   | keyof typeof appZh
   | keyof typeof ribbonZh
-  | keyof typeof tableStrings.zh
-  | keyof typeof editorStrings.zh
+  | keyof typeof tableZh
+  | keyof typeof editorZh
   | keyof typeof aiZh
 export type TFunc = (key: StringKey, params?: Params) => string
 
 /**
- * English is bundled with the editor; another language's `ai/`, `app/` and `ribbon/`
- * shards load on demand (docs/spec/editors.md, Docs, First open). The small editor and
- * table tables stay bundled in every language.
+ * English is bundled with the editor; another language's shards load on
+ * demand (docs/spec/editors.md, Docs, First open).
  */
 const english: Dictionary = {
   ...appEn,
   ...ribbonEn,
-  ...tableStrings.en,
-  ...editorStrings.en,
+  ...tableEn,
+  ...editorEn,
   ...aiEn,
 }
 /** A loaded language's dictionaries, looked up in order (each shard as its module exports it). */
@@ -47,10 +48,12 @@ export function loadDocsStrings(lang: Lang): Promise<void> {
       loadShard('app', lang),
       loadShard('ribbon', lang),
       loadShard('ai', lang),
+      loadShard('editor', lang),
+      loadShard('table', lang),
     ])
-      .then(([app, ribbon, ai]) => {
+      .then(([app, ribbon, ai, editor, table]) => {
         // a key in two shards takes the later one, as the merged table did
-        loaded[lang] = [ai, editorStrings[lang], tableStrings[lang], ribbon, app]
+        loaded[lang] = [ai, editor, table, ribbon, app]
       })
       .catch(() => undefined)
       .finally(() => loading.delete(lang))

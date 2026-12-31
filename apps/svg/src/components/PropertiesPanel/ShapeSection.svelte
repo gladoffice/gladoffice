@@ -11,6 +11,7 @@
   import { getEditor } from '../../store/editor.svelte'
   import { eachNode, sharedValue } from './fields'
   import NumericProperty from './NumericProperty.svelte'
+  import '../../i18n/en-late'
 
   let { nodes }: { nodes: RectNode[] | EllipseNode[] } = $props()
 

@@ -11,6 +11,7 @@ import {
 } from './lottie-import-read'
 import { registerNode } from './lottie-import-shapes'
 import { colorString } from './lottie-import-style'
+import '../i18n/en-late'
 
 const WEIGHTS: Array<[RegExp, number]> = [
   [/thin|hairline/i, 100],

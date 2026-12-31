@@ -1120,7 +1120,6 @@ are one chunk, and nothing else joins it`;
   - the pptx writer (`pptx-engine/src/generate.ts`), which the `@gladoffice/pptx-render`
     index brought in: Docs takes `imageSizeFromBytes` from `@gladoffice/pptx-render/image-dpi`;
   - the language detector of the HTML and EPUB exports (`@gladoffice/templates/detect-lang`).
-    The editor and table dictionaries of Chinese stay bundled (editors.md, Docs, First open).
 - Slides first-open CSS (coordinator, 2026-11-15): the CSS files of `opening.slides` in
   `editor-preload.json` (the artboard editor's opening, which Design and Website & App
   share) are at most 17,920 B Brotli together (`SLIDES_FIRST_OPEN_CSS_BROTLI`: the measured

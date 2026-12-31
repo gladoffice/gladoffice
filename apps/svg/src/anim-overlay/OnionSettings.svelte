@@ -8,6 +8,7 @@
   import TimingField from '../components/Timeline/TimingField.svelte'
   import { getEditor, type OnionSettings } from '../store/editor.svelte'
   import { clampOnionSetting, ONION_LIMITS } from './times'
+  import '../i18n/en-late'
 
   const editor = getEditor()
   const { t } = editor

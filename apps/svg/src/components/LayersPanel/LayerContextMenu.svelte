@@ -16,6 +16,7 @@
   import type { ArrangeDirection } from '../../store/structure-commands'
   import { boneEntries, indentedName } from '../BonesPanel/tree'
   import Icon from '../Icon.svelte'
+  import '../../i18n/en-late'
 
   /**
    * The layer menu of a right-click, on a layer row or on a shape on the canvas

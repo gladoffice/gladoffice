@@ -8,6 +8,7 @@ import type { VideoQuality } from '@gladoffice/platform/export-settings'
 import type { Project } from '../model/types'
 import type { SvgText } from './svg-serialization'
 import { frameSize, frameSvg } from './png-export'
+import '../i18n/en-late'
 
 export type VideoFormat = 'mp4' | 'webm' | 'gif' | 'apng' | 'webp'
 
