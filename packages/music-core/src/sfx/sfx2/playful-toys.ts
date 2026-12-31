@@ -80,7 +80,7 @@ export const toys: Sfx1Module[] = [
   }),
   // a child's uneven little phrase and the two-note end
   sound('objects', 'toy-piano', 'Toy piano', 'toypiano', 2.9, 'toy piano, child, plink, tune, cute', (b) => {
-    for (const [at, note] of [[0, 79], [0.24, 76], [0.5, 81], [0.73, 79], [0.99, 84], [1.35, 83], [1.58, 79], [1.62, 88]] as const) {
+    for (const [at, note] of [[0, 76], [0.24, 79], [0.5, 74], [0.73, 81], [0.99, 77], [1.35, 83], [1.58, 72], [1.62, 84]] as const) {
       b.strike(at + 0.004, b.between(0.55, 0.8), rod(note), 0.0004)
       b.strike(at + 0.004, 0.5, plastic(880, 0.007), 0.0004)
       b.puff(at + 0.13, 0.12, 1200, 1, 0.006, 0.002)
@@ -155,7 +155,7 @@ export const toys: Sfx1Module[] = [
       b.drive(at + 0.06, 0.12, b.grit(0.09, () => 1500, swell(0.09)), [[1500, 1, 0.0012], [3300, 0.8, 0.0008]])
       b.strike(at, 0.35, BOARD, 0.001)
     }
-    return b.end(0.35, 0.13, 2.4)
+    return b.end(0.35, 0.13, 3.2)
   }),
   // the tower goes: one lean, then all of them at once, the last ones roll over
   sound('objects', 'blocks-fall', 'Wooden blocks falling', 'blocfall', 1.9, 'wooden blocks, fall, tumble, crash, toy', (b) => {
@@ -232,11 +232,11 @@ export const toys: Sfx1Module[] = [
   }),
   sound('objects', 'pillow-hit', 'Pillow hit', 'pillow', 0.8, 'pillow, fight, soft, feathers, bed', (b) => {
     b.air(0, 0.7, 0.13, glide(350, 900, 0.13), 1, swell(0.13, 1.6))
-    b.thump(0.115, 1.2, 150, 78, 0.045, 0.006)
-    b.puff(0.115, 2.6, 330, 0.6, 0.045, 0.005)
+    b.thump(0.115, 0.8, 150, 78, 0.045, 0.006)
+    b.puff(0.115, 3.9, 450, 0.6, 0.045, 0.005)
     b.puff(0.12, 0.8, 1500, 0.6, 0.02, 0.004)
     // the filling settles
-    b.drive(0.17, 0.12, b.grit(0.5, (t) => 900 * Math.exp(-t / 0.15) + 5, (t) => Math.exp(-t / 0.18)), [[1900, 1, 0.0015], [900, 1, 0.002]])
+    b.drive(0.17, 0.6, b.grit(0.5, (t) => 900 * Math.exp(-t / 0.15) + 5, (t) => Math.exp(-t / 0.18)), [[1900, 1, 0.0015], [900, 1, 0.002]])
     return b.end(0.25, 0.08, 1.6)
   }),
   // a dry finger over tight rubber: it grips and slips hundreds of times a second
@@ -341,7 +341,7 @@ export const toys: Sfx1Module[] = [
       b.strike(at + 0.12, 0.6, [[420, 1, 0.01]], 0.0005)
       b.puff(at + 0.12, 0.8, 3600, 0.7, 0.002)
     }
-    return b.end(0.25, 0.12, 2.6)
+    return b.end(0.25, 0.12, 3.4)
   }),
   // two hands in a full box
   sound('objects', 'bricks-box', 'Rummaging toy bricks', 'brickbox', 2.7, 'toy bricks, rummage, search, plastic, box', (b) => {

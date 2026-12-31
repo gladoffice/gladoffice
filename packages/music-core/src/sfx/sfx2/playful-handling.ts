@@ -20,12 +20,12 @@ export const handling: Sfx1Module[] = [
     b.air(0, 0.4, 0.12, 900, 0.8, swell(0.12))
     b.thump(0.1, 1.4, 120, 66, 0.045, 0.004)
     b.strike(0.1, 0.9, BOARD, 0.002)
-    b.puff(0.1, 1.7, 520, 0.6, 0.03, 0.003)
+    b.puff(0.1, 2.7, 520, 0.6, 0.03, 0.003)
     for (let i = 0; i < 9; i++) b.strike(0.12 + 0.2 * b.between(0, 1) ** 1.5, b.between(0.12, 0.35), body(b.between(420, 1300), BLOCK, 0.01), 0.0005)
     b.puff(0.26, 0.9, 700, 0.7, 0.05, 0.02)
     for (const [at, v] of [[0.38, 0.3], [0.45, 0.18], [0.62, 0.15]] as const) snap(b, at, v, 1700)
     b.air(0.4, 0.35, 0.5, 1500, 0.7, swell(0.5, 0.6))
-    return b.end(0.35, 0.12, 1.9)
+    return b.end(0.35, 0.12, 2.6)
   }),
   // catch, runner up the shaft, and the canopy goes tight like a drum
   sound('objects', 'umbrella-open', 'Umbrella opened', 'umbropen', 0.75, 'umbrella, open, rain, automatic, whoosh', (b) => {
