@@ -95,7 +95,8 @@ it('the controls show the side the table style gives the cell, as the page does'
   const centred = ['center', 'center', 'center', 'align-center']
   for (const style of ['Calendar', 'Mixed']) expect(await sides(plain, style)).toEqual(centred)
   const own = `<w:p><w:pPr><w:jc w:val="right"/></w:pPr>${run('Head')}</w:p>`
-  expect((await sides(own, 'Calendar')).slice(1)).toEqual(['right', 'right', 'align-right'])
+  // the cell keeps the style's side for a paragraph beside it without its own
+  expect(await sides(own, 'Calendar')).toEqual(['center', 'right', 'right', 'align-right'])
   const rtl = `<w:p><w:pPr><w:bidi/></w:pPr>${run('Head')}</w:p>`
   expect(await sides(rtl, 'Plain')).toEqual(['', 'right', 'right', 'align-right'])
 })

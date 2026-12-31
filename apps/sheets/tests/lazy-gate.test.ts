@@ -470,7 +470,7 @@ describe('proposeOperations: gate rejection (lazy workbook)', () => {
       { op: 'clear_range', sheetId: 'sh1', range: 'B2:B3' },
       { op: 'fill_range', sheetId: 'sh1', source: 'D1', target: 'B1:B2' },
       { op: 'copy_range', sheetId: 'sh1', source: 'D1:E2', target: 'B2' },
-    ]) {
+    ] as const) {
       const after = proposeOperations(
         lazyContext(lazyState()),
         [

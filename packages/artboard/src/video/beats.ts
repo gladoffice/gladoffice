@@ -28,8 +28,8 @@ interface BeatMark {
 const DEFAULT_BEATS_PER_BAR = 4
 /** marks closer than this are left out */
 const MARK_MIN_PX = 6
-/** the most marks one call gives (a 30-minute video at 300 bpm has 9 000 beats) */
-const MAX_MARKS = 20_000
+/** the most marks one call gives (30 minutes at 300 bpm, played 4 times as fast: 36 000 beats) */
+const MAX_MARKS = 40_000
 
 /**
  * A music library catalogue entry's tempo as a clip keeps it: its `bpm` and the numerator

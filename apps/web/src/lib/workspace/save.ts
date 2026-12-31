@@ -705,7 +705,7 @@ export async function saveTab(
       decided,
       !!own,
     )) as EditorCapture
-    // a rename since the start made it ask where: over again, with what its type loses (Save state)
+    await tab.renaming // may make it ask where: over again, with what its type loses (Save state)
     if (tab.asks?.saveAsFirst && loses && !format && !warns && !options.agent) {
       dropCapture(tab, file)
       return Promise.resolve().then(() => saveTab(tab, saveAs, options))

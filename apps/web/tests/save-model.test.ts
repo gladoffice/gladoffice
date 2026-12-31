@@ -730,6 +730,24 @@ it('a rename while a save runs that makes it ask where still says what an .odt l
   expect(world.disk.get('o.odt')).toBe('odt::o')
 })
 
+it('a save waits for a rename still being stored, which may make it ask where', async () => {
+  const { world, process, tab, editor } = await opened({ 'o.odt': 'odt::o' })
+  world.type(editor)
+  const asked = vi.fn((_formats: unknown, _current?: unknown) => undefined)
+  world.answerType = asked
+  world.answerPicker = () => 'o.odt'
+  let stored = (_outcome: 'save-as') => {}
+  process.platform.files.rename = () => new Promise((resolve) => (stored = resolve))
+  void process.shell.renameTab(tab, 'other')
+  const saving = process.shell.saveTab(tab)
+  await process.settle()
+  expect(asked).not.toHaveBeenCalled()
+  stored('save-as')
+  expect(await saving).toBe(false)
+  expect(asked).toHaveBeenCalledOnce()
+  expect(world.disk.get('o.odt')).toBe('odt::o')
+})
+
 it('a duplicate of an .odt that lost nothing asks only where to save', async () => {
   const { world, process, tab } = await opened({ 'o.odt': 'odt::o' })
   await process.shell.duplicateTab(tab)

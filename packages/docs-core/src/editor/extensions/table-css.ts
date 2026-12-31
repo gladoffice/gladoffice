@@ -218,8 +218,12 @@ function tableCellHtml(node: PmNode): Record<string, string> {
     // `background` shorthand that shares the attribute with a custom property
     cellColor ? `color:#${cellColor};${dkColor(cellColor)}` : '',
     cellFill ? `background-color:#${cellFill};${dkBackground(`#${cellFill}`)}` : '',
-    node.attrs.styleAlign ? `text-align:${node.attrs.styleAlign}` : '',
-    node.attrs.align ? textAlignDecl(String(node.attrs.align)) : '',
+    // each paragraph carries its own side; one without takes the style's, not its neighbours'
+    node.attrs.styleAlign
+      ? `text-align:${node.attrs.styleAlign}`
+      : node.attrs.align
+        ? textAlignDecl(String(node.attrs.align))
+        : '',
     node.attrs.noWrap && !node.attrs.noWrapSpill ? 'white-space:nowrap' : '',
     node.attrs.vAlign && node.attrs.vAlign !== 'top'
       ? `vertical-align:${node.attrs.vAlign === 'center' ? 'middle' : 'bottom'}`

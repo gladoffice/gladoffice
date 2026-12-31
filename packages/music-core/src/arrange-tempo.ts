@@ -93,6 +93,10 @@ export function sectionTempo(doc: MusicDoc, section: Section): TempoPiece[][] {
   return section.bars.map((_, b) => barTempo(section, beats, b, state))
 }
 
+/** Whether a volta group starts at bar `i`. */
+export const opensGroup = (bars: Bar[], i: number) =>
+  bars[i]!.ending?.includes(1) && !bars[i - 1]?.ending?.includes(1)
+
 /**
  * The tempo where playback jumps to bar `b` (a repeat, a volta, D.C. or D.S., a new section):
  * the section's marks before it in written order, without the bars of other endings, so a
@@ -105,7 +109,7 @@ function jumpState(doc: MusicDoc, section: Section, beats: number[], b: number):
   for (let i = 0; i < b; i++) {
     const ending = section.bars[i]!.ending
     let last = i
-    while (last < b && section.bars[last + 1]!.ending) last++
+    while (last < b && section.bars[last + 1]!.ending && !opensGroup(section.bars, last + 1)) last++
     const played = last < b ? section.bars[last]!.ending : own
     if (ending && !ending.some((pass) => played!.includes(pass))) continue
     barTempo(section, beats, i, state)

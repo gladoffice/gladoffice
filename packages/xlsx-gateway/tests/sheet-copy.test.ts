@@ -80,7 +80,7 @@ describe('a copied sheet', () => {
     const file = await workbook({
       'xl/workbook.xml':
         `<workbook xmlns="${MAIN}" xmlns:r="${OFFICE}"><sheets><sheet name="Data" sheetId="1" r:id="rId1"/>` +
-        '<sheet name="Other" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm.Print_Area" localSheetId="0">Prix[#All]</definedName><definedName name="PrixÉté">2</definedName></definedNames></workbook>',
+        '<sheet name="Other" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm.Print_Area" localSheetId="0">Prix[#All]</definedName><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">SUM(Prix:Other!$A$1)</definedName><definedName name="PrixÉté">2</definedName></definedNames></workbook>',
       'xl/worksheets/Sheet1.xml':
         `<worksheet xmlns="${MAIN}" xmlns:r="${OFFICE}"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Cost</t></is></c>` +
         '<c r="B1"><f>SUM(Prix[Cost])*PrixÉté</f></c></row><row r="2"><c r="A2"><v>5</v></c></row></sheetData>' +
@@ -95,6 +95,8 @@ describe('a copied sheet', () => {
     const names = await zip.file('xl/workbook.xml')!.async('text')
     expect(names).toContain('localSheetId="0">Prix[#All]<')
     expect(names).toContain('localSheetId="2">Prix_2[#All]<')
+    // the first sheet of a range of sheets is no table
+    expect(names).not.toContain('Prix_2:')
   })
 
   it("the save moves a copied sheet's sparkline and preserves group settings", async () => {

@@ -133,6 +133,15 @@ describe('readSources', () => {
     })
     await expect(read).rejects.toMatchObject({ name: 'AbortError' })
     expect(decoded).toBe(1)
+    // nor does it wait for the one being decoded
+    const late = new AbortController()
+    const waiting = readSources([sound({ src: 'data:a' })], {
+      signal: late.signal,
+      decode: () => new Promise(() => {}),
+      sfx: () => new Float32Array(0),
+    })
+    late.abort()
+    await expect(waiting).rejects.toMatchObject({ name: 'AbortError' })
   })
 
   it('a clip whose sound starts after its picture keeps that time, also when played faster', async () => {

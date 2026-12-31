@@ -478,6 +478,11 @@ export async function renameTab(tab: Tab, input: string): Promise<void> {
   if (!file) return
   const name = fileNameFor(title, file.name, tab.named)
   tab.file = { ...file, name }
+  await (tab.renaming = storeName(tab, file, name, title))
+  void refreshRecent()
+}
+
+async function storeName(tab: Tab, file: OfficeFile, name: string, title: string): Promise<void> {
   try {
     const outcome = (await platform.files.rename?.(file.id, name)) ?? 'none'
     // a save that ran until then has given the tab the name it wrote
@@ -493,7 +498,6 @@ export async function renameTab(tab: Tab, input: string): Promise<void> {
   } catch (error) {
     notify(() => t('storageUnavailable', { error: messageForError(error) }), true)
   }
-  void refreshRecent()
 }
 
 /**
