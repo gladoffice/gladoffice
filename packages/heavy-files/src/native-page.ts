@@ -10,10 +10,6 @@ import { NATIVE_HELLO } from './native-onnx'
 
 const GPU_PROVIDERS = new Set(['cuda', 'directml', 'coreml'])
 
-/** whether the app's own runtime has a GPU provider that may work */
-export const nativeGpu = async (): Promise<boolean> =>
-  Boolean((await nativeCaps())?.onnx?.providers.some((provider) => GPU_PROVIDERS.has(provider)))
-
 type Call = { id: number; cmd: string; bytes: Uint8Array; meta: unknown }
 
 const release = (session: number) =>

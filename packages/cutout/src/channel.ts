@@ -9,7 +9,7 @@
  */
 import { filesInApp } from '@gladoffice/heavy-files/in-app'
 import { serveNativeOnnx } from '@gladoffice/heavy-files/native-page'
-import { APP_DOWNLOADS, modelFolder, modelsSite, MODELS_KEPT_MS, ortFolder } from './folder'
+import { APP_DOWNLOADS, modelFolder, modelsSite, ortFolder } from './folder'
 import type { CancelRequest, CutReply, WorkerRequest } from './protocol'
 
 /** whether model `file` is already on this device as part of the app (no first-use download) */
@@ -34,6 +34,8 @@ type Outgoing = WorkerRequest extends infer R
 
 let worker: Worker | null = null
 let next = 0
+/** the worker ends after this long with no request */
+const IDLE_MS = 120_000
 let idle: ReturnType<typeof setTimeout> | undefined
 
 function stop() {
@@ -56,7 +58,7 @@ function start(): Worker {
     if (!job) return
     if (reply.type === 'progress' || reply.type === 'tiles') return job.progress?.(reply)
     waiting.delete(reply.id)
-    if (!waiting.size) idle = setTimeout(stop, MODELS_KEPT_MS)
+    if (!waiting.size) idle = setTimeout(stop, IDLE_MS)
     if (reply.type === 'error') job.reject(new Error(reply.message))
     else job.resolve(reply)
   }

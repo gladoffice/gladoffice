@@ -12,34 +12,23 @@ import {
   readDownloads,
   type Piece,
 } from '@gladoffice/heavy-files'
-import { nativeGpu } from '@gladoffice/heavy-files/native-page'
-import { hasGpu } from '@gladoffice/heavy-files/ort'
 import { platform } from '@gladoffice/platform'
 import { freeMemoryGb, nativeCaps } from '@gladoffice/platform/native-compute'
 import { showToast } from '@gladoffice/ui/toast-bus'
-import { LARGER_UPSCALE_FILE, modelFolder, modelsSite, MODELS_KEPT_MS } from './folder'
+import { modelFolder, modelsSite } from './folder'
 import { stringsFor, text, uiLang, type Key } from './i18n'
 
+/** Each runs on the app's own ONNX Runtime only, which an Intel Mac has not. */
 interface LargerModel {
   /** its files' names in the build's list: `larger/` and the name in packages/cutout/larger/ */
   files: readonly string[]
   /** the tool's name in Settings (src/locales) */
   name: Key
-  /** runs on a GPU only, the app's own runtime's or WebGPU's */
-  gpu: boolean
-  /** runs on the app's own ONNX Runtime only, which an Intel Mac has not */
-  native?: true
   /** the free memory (GB) below which it is neither offered nor run */
   memoryGb: number
 }
 
 export const LARGER_MODELS = {
-  upscale: {
-    files: [LARGER_UPSCALE_FILE],
-    name: 'upscaleTitle',
-    gpu: true,
-    memoryGb: 3,
-  },
   ocr: {
     files: [
       'larger/ppocr-characters.json',
@@ -51,8 +40,6 @@ export const LARGER_MODELS = {
       'larger/ppocr-v5-thai-rec.onnx',
     ],
     name: 'recognizeText',
-    gpu: false,
-    native: true,
     memoryGb: 3,
   },
 } as const satisfies Record<string, LargerModel>
@@ -78,15 +65,9 @@ async function piecesOf(id: LargerId): Promise<Piece[]> {
   return files.every(Boolean) ? files.flatMap((pieces) => pieces!) : []
 }
 
-/** when each model last ran (Infinity: now): while it is open, its own memory is not free */
-const ran = new Map<LargerId, number>()
-
-async function fits(id: LargerId): Promise<boolean> {
-  const { gpu, native, memoryGb }: LargerModel = LARGER_MODELS[id]
-  if (native && !(await nativeCaps())?.onnx) return false
-  const open = Date.now() - (ran.get(id) ?? -Infinity) < MODELS_KEPT_MS
-  if (!open && ((await freeMemoryGb()) ?? 0) < memoryGb) return false
-  return !gpu || (await nativeGpu()) || hasGpu()
+async function fits({ memoryGb }: LargerModel): Promise<boolean> {
+  if (!(await nativeCaps())?.onnx) return false
+  return ((await freeMemoryGb()) ?? 0) >= memoryGb
 }
 
 export async function largerState(id: LargerId): Promise<LargerState> {
@@ -95,7 +76,7 @@ export async function largerState(id: LargerId): Promise<LargerState> {
   const pieces = await piecesOf(id).catch(() => [])
   if (!pieces.length) return none
   const missing = await missingPieces(pieces, modelsSite())
-  const fit = await fits(id)
+  const fit = await fits(LARGER_MODELS[id])
   if (!missing.length) return { state: fit ? 'ready' : 'unfit', bytes: sum(pieces) }
   return fit ? { state: 'offer', bytes: sum(missing) } : none
 }
@@ -153,35 +134,18 @@ const told = new Set<LargerId>()
  * model cannot run or fails, `standard` does the work, `tell` hears it once a visit, and a failed
  * one is not tried again in that visit.
  */
-export function withLarger<T>(
+export async function withLarger<T>(
   id: LargerId,
   larger: () => Promise<T>,
   standard: () => Promise<T>,
   tell: () => void = tellUser,
-  signal?: AbortSignal,
 ): Promise<T> {
-  if (platform.app !== 'desktop' || failed.has(id)) return standard()
-  return choose(id, larger, standard, tell, signal)
-}
-
-async function choose<T>(
-  id: LargerId,
-  larger: () => Promise<T>,
-  standard: () => Promise<T>,
-  tell: () => void,
-  signal?: AbortSignal,
-): Promise<T> {
+  if (failed.has(id)) return standard()
   const { state } = await largerState(id)
-  signal?.throwIfAborted()
   if (state === 'ready')
     try {
-      ran.set(id, Infinity)
-      const result = await larger()
-      ran.set(id, Date.now())
-      return result
+      return await larger()
     } catch (error) {
-      ran.delete(id)
-      if (signal?.aborted) throw error
       console.warn(`GladOffice: the larger model (${id}) failed`, error)
       failed.add(id)
     }

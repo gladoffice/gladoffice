@@ -589,10 +589,6 @@ Wang), converted by GladOffice to ONNX with fp16 weights. The licence is in
 DF2K (DIV2K and Flickr2K) and OST. DIV2K's terms say it is "made available for academic
 research purpose only"; Flickr2K and OST state no licence.
 
-The desktop app also offers Real-ESRGAN's larger model (RealESRGAN_x4plus) for the same tool,
-downloaded only when the user asks for it: the same author, licence and conversion. Its authors name
-the same training data.
-
 ### Image editor AI fill model
 
 The AI mode of the image editor's Content-aware fill and Spot healing brush (removing an
@@ -601,14 +597,6 @@ object or blemish) runs MI-GAN 512 (Places2 weights) by Picsart AI Research
 (PAIR)), in its ONNX pipeline export converted by GladOffice to fp16 weights. Its licence is
 in `packages/cutout/assets/inpaint`. The model was trained on Places2, offered by its authors
 for academic research and education purposes; GladOffice's owner accepted those terms.
-
-### Image editor Colorize model
-
-The image editor's Colorize runs DDColor tiny by Xiaoyang Kang et al.
-(https://github.com/piddnad/DDColor, Apache-2.0, code and weights), converted by GladOffice to
-ONNX with fp16 weights. Its licence is in `packages/cutout/assets/colorize`. The model was
-trained on ImageNet, whose terms allow non-commercial research and educational use;
-GladOffice's owner accepted those terms.
 
 ### Image editor Smart Denoise model
 

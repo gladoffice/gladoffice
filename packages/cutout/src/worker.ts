@@ -109,7 +109,7 @@ let gpu: Promise<boolean> | undefined
  * (docs/spec/desktop.md, What the app carries)
  */
 async function sourceOf(folder: string, site: string, model: string): Promise<ModelSource> {
-  if (APP_DOWNLOADS.includes(model) || model.startsWith('larger/')) {
+  if (APP_DOWNLOADS.includes(model)) {
     const pieces = (await readDownloads(folder))[model]
     if (!pieces) throw new Error(`Cannot load ${model}: the build does not list it`)
     const store = await globalThis.caches?.open(MODELS_CACHE).catch(() => undefined)
@@ -131,14 +131,11 @@ async function open(
   model: string,
 ) {
   const [source, runtime] = await Promise.all([sourceOf(folder, site, model), readOrt(ort)])
-  const larger = model.startsWith('larger/')
   return withFallback(
     (backend) => openWith(backend, source, runtime, progress),
     await (gpu ??= hasGpu()),
     await hasNative(),
-    // a GPU too small for a larger model still runs the others
-    larger ? undefined : () => (gpu = Promise.resolve(false)),
-    !larger,
+    () => (gpu = Promise.resolve(false)),
   )
 }
 

@@ -17,7 +17,6 @@
   } from './upscale-client'
   import { colorizeAb, mergeChroma } from './colorize-client'
   import type { ColorizeResult, DenoiseResult, UpscaleResult, UpscaleScale } from './upscale-dialog'
-  import LargerModel from './LargerModel.svelte'
   import { alphaAt, TILE_MODELS } from './upscale-tiles'
   import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import { keepFocus } from '@gladoffice/ui/keep-focus'
@@ -443,16 +442,6 @@
     <p class="upscale-note">
       {t(colouring ? 'colorizeHelp' : denoising ? 'denoiseHelp' : 'upscaleHelp')}
     </p>
-    {#if !colouring && !denoising}
-      <LargerModel
-        id="upscale"
-        {lang}
-        onReady={() => {
-          job?.abort()
-          preview()
-        }}
-      />
-    {/if}
     <div class="upscale-status" aria-live="polite" data-upscale-status={phase}>
       {#if phase === 'failed'}
         <p class="upscale-note">

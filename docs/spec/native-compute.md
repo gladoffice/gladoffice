@@ -1138,7 +1138,8 @@ The Russian and Arabic recognisers leave out the Latin words on a page. A scan t
 is two to three times Tesseract's. At most 2.5 GB of memory. PP-OCRv6 medium read about as well, took
 three to ten times as long and up to 5.8 GB, so it is not used. Its dictionary has no „ and no ¡: a German
 opening quotation mark is lost or read as another.
-**When.** The app's caps offer `onnx` (`native` in `LARGER_MODELS`; there is no WebAssembly path), the
+
+**When.** The app's caps offer `onnx` (there is no WebAssembly path), the
 model is downloaded and fits (`withLarger`; desktop.md, Larger AI models), and the languages have a
 recogniser. Else the worker is the one of today: the app's Tesseract, then tesseract.js. From the
 first page that fails, that one reads the rest, the large model is ended at once and it is not opened

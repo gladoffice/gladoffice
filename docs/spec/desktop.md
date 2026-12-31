@@ -239,9 +239,9 @@ The desktop app offers, for some tools, a larger model than the one every build 
 2026-12-31). The web and mobile apps never do. Size budget of this shared part: 250 source lines
 without tests and strings; it took about 320, a third of them the line's component.
 
-- **The catalogue** is `LARGER_MODELS` (`@gladoffice/cutout/larger`): each model's files, whether it
-  needs a GPU or the app's own ONNX Runtime (`native`; Intel Macs have none) and the free memory
-  below which it is neither offered nor run. The files are the
+- **The catalogue** is `LARGER_MODELS` (`@gladoffice/cutout/larger`): each model's files and the free
+  memory below which it is neither offered nor run. Each runs on the app's own ONNX Runtime, on the
+  processor; Intel Macs have none. The files are the
   `larger` pack, `packages/cutout/larger/` (not in git). Every web deploy serves them at
   `models/<sha>/larger/<name>` and every build lists their pieces in `downloads.json` like the other
   models downloaded on their own (What the app carries). A build without a file does not offer its
@@ -259,35 +259,20 @@ without tests and strings; it took about 320, a third of them the line's compone
   refuses its download; a downloaded one runs offline.
 - **This computer.** Free memory is asked of the compute process each time (`native_memory`, answered
   in GB without the addon; on macOS half of the installed memory, since its free figure leaves out
-  what it can reclaim). No answer counts as none. It is not asked again within two minutes of the
-  model's last run, while the model is open and its own memory is not free. A GPU is one of the
-  native runtime's GPU providers or a hardware WebGPU adapter; whether the GPU's own memory is
-  enough shows only when the model runs.
+  what it can reclaim). No answer counts as none.
 - **The choice.** `withLarger` runs the larger model when it is here and fits, else the standard one. A
   downloaded model that does not fit now, or that fails, leaves the work to the standard one; the
-  user is told once a visit, and a failed one is not tried again in that visit. A cancelled job is
-  no failure.
+  user is told once a visit (a toast), and a failed one is not tried again in that visit.
 
-### The larger upscaler
-
-Size budget: 200 source lines without tests, strings and the converter. On hold (2026-12-31): the model is
-in no pack, and so not offered, until it is decided whether DIV2K's terms (academic research) allow it.
-
-- **Smart Upscale & Enhance: Real-ESRGAN x4plus** (`realesrgan-x4plus_fp16.onnx`, BSD-3-Clause),
-  for 2×, 4× and Enhance alike. It runs through the same tiles (`TILE_MODELS.upscaleLarger`: 256 px,
-  34 px margin); its receptive field is larger than the margin, so a tiled picture is close to one
-  made whole, not equal. The dialog's preview and time estimate come from the model the job will use.
-- **A GPU only.** It never runs on WebAssembly: a GPU that cannot open or run it leaves the work to
-  the standard model, and does not turn WebGPU off for the others.
-- **Where the line is:** in the dialog, above the status; a finished download runs the preview
-  again. The notice that the standard model did the work is a toast.
+No model is taken whose training data is for non-commercial research only (decision 2026-12-31). Every
+larger picture model looked at is of that kind, so Smart Upscale & Enhance, Remove background and AI fill keep the
+standard model.
 
 Acceptance: (`packages/cutout/tests/larger.test.ts`) `a larger model is offered in the desktop app
-only, with a GPU and enough free memory`, `a download checks and keeps each piece, goes on where it
-stopped and drops an earlier version`, `a download the disk has no room for fails`, `a removed model is
-offered again, and other models stay`, `the standard model does the work when the larger one is
-absent, unfit or fails, and says so once`; (`upscale-tiles.test.ts`) `a model for a
-GPU only fails where none runs it, and WebAssembly never opens it`;
+only, with the app's own runtime and enough free memory`, `a download checks and keeps each piece,
+goes on where it stopped and drops an earlier version`, `a download the disk has no room for fails`,
+`a removed model is offered again, and other models stay`, `the standard model does the work when the
+larger one is absent, unfit or fails, and says so once`;
 (`apps/desktop/electron/compute.test.ts`) `says how much memory is free, without the addon`; the offline list's test (Offline mode) leaves a larger model out.
 
 ## Video and sound

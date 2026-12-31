@@ -12,7 +12,7 @@
  * size. Pure: no DOM.
  */
 import type { Pixels } from './colour'
-import { DENOISE_MODEL_FILE, LARGER_UPSCALE_FILE, UPSCALE_MODEL_FILE } from './folder'
+import { DENOISE_MODEL_FILE, UPSCALE_MODEL_FILE } from './folder'
 
 /** a tiled model: its file, its output's factor, the margin its tiles run with, and the multiple its input sides must be */
 interface TileModel {
@@ -24,9 +24,6 @@ interface TileModel {
 
 export const TILE_MODELS = {
   upscale: { file: UPSCALE_MODEL_FILE, native: 4, margin: 34, multiple: 1 },
-  // its receptive field is hundreds of pixels, so tiled is close to whole, never equal; the
-  // upscaler's margin keeps the dialog's crop and estimate the same for both
-  upscaleLarger: { file: LARGER_UPSCALE_FILE, native: 4, margin: 34, multiple: 1 },
   // the margin is not the receptive field: the network's channel attention averages the
   // whole tile, so tiled is close to whole, never equal (measured in the spec)
   denoise: { file: DENOISE_MODEL_FILE, native: 1, margin: 32, multiple: 16 },
