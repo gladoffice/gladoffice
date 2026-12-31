@@ -1868,6 +1868,17 @@
       "status": "covered"
     },
     {
+      "id": "context.Folded preview…",
+      "label": "Folded preview…",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
+      "tests": [
+        "packages/artboard/src/components/dialogs/FoldPreview.test.ts › the preview shows each panel's two sides and closes with the slider",
+        "e2e/web/leaflets.spec.ts › the folded preview closes from flat to the cover"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "context.Hide fold guides",
       "label": "Hide fold guides",
       "surface": "context-menu",
@@ -3667,6 +3678,17 @@
       "status": "covered"
     },
     {
+      "id": "toolbar.image.Smart Upscale",
+      "label": "Smart Upscale",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/ImageControls.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/RemoveBackgroundDialog.test.ts › Smart Upscale shows its progress and replaces the picture in one undo step",
+        "e2e/web/image-editor-upscale.spec.ts › a design's picture is upscaled in its box and one undo restores it"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "toolbar.image.Remove background",
       "label": "Remove background",
       "surface": "toolbar",
@@ -5161,7 +5183,8 @@
       "defined": "packages/artboard/src/components/dialogs/ResizeDialog.svelte",
       "tests": [
         "packages/artboard/src/components/dialogs/dialog-effects.test.ts › W and H typed in Resize this design are the size the design gets",
-        "packages/artboard/src/components/dialogs/dialog-effects.test.ts › Resize without re-lay-out keeps the elements where they were"
+        "packages/artboard/src/components/dialogs/dialog-effects.test.ts › Resize scales the page as one drawing, and lays it out again only when asked",
+        "packages/artboard/src/components/dialogs/dialog-effects.test.ts › Resize without scaling keeps the elements where they were"
       ],
       "status": "covered"
     },
@@ -5182,6 +5205,17 @@
       "tests": [],
       "status": "exempt",
       "note": "dialog title; see dialog.zoom.Insert"
+    },
+    {
+      "id": "dialog.upscale.Cancel",
+      "label": "Cancel",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/RemoveBackgroundDialog.svelte",
+      "manual": true,
+      "tests": [
+        "packages/artboard/src/components/dialogs/RemoveBackgroundDialog.test.ts › Smart Upscale shows its progress and replaces the picture in one undo step"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.zoom.Cancel",

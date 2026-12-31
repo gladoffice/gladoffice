@@ -400,9 +400,11 @@ const OP_SCHEMAS = {
       width: z.number().int().min(1).max(20000).describe('px'),
       height: z.number().int().min(1).max(20000).describe('px'),
       scaleContent: z
-        .boolean()
+        .union([z.boolean(), z.literal('whole')])
         .optional()
-        .describe('re-lay-out the content for the new size (default true)'),
+        .describe(
+          'true (default): re-lay-out the content for the new size; "whole": scale each page as one drawing, centred; false: leave it',
+        ),
     })
     .describe(
       "Resize this design (Resize): the document's page size in px, e.g. 1080x1920 for a vertical video; not on a website or app",

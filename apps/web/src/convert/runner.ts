@@ -290,14 +290,23 @@ async function convertOne(
   }
   const bytes = new Uint8Array(await file.arrayBuffer())
   if (target.via === 'pictures-to-pdf') {
+    const paper = settings.pdf ?? PDF_PICTURE_START
+    const drawing = /\.svg$/i.test(file.name)
+    if (drawing) {
+      const { svgToPdf } = await import('@gladoffice/svg/io/batch-pdf')
+      // a drawing the SVG editor cannot read may still show as a picture
+      const pdf = await svgToPdf(await file.text(), file.name, paper).catch(() => null)
+      if (pdf) return { bytes: pdf, mimeType: 'application/pdf' }
+    }
     const { pictureToPdf } = await import('@gladoffice/pdf/picture-pdf')
-    const pdf = await pictureToPdf(
-      { name: file.name, bytes },
-      settings.pdf ?? PDF_PICTURE_START,
-    ).catch(() => {
+    const pdf = await pictureToPdf({ name: file.name, bytes }, paper).catch(() => {
       throw new Error(t('convertReasonOpenFailed'))
     })
-    return { bytes: pdf, mimeType: 'application/pdf' }
+    return {
+      bytes: pdf,
+      mimeType: 'application/pdf',
+      ...(drawing ? { notes: [t('convertSvgAsPicture')] } : {}),
+    }
   }
   const pageEditor = pageEditors[kind]
   // an Office template opens as the new document File › Open makes of it

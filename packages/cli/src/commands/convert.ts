@@ -220,7 +220,7 @@ export const convertCommand: CommandDef = {
       name: 'page-size',
       value: 'fit|a4|letter',
       description:
-        'picture→pdf: a page the size of the picture (fit, the default), or the picture fitted on A4 or Letter',
+        'picture or svg→pdf: a page the size of the picture (fit, the default), or the picture fitted on A4 or Letter',
     },
     {
       name: 'html-format',

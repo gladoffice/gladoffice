@@ -21,7 +21,9 @@ Part of [editors.md](../editors.md).
   checked state (checkbox, radio), step (number, positive, default 1) and options (select,
   one value per line). Radios with the same field name form one native group. A new field's
   name is its label in lower case with hyphens (`your-e-mail`, letters of any script), with a
-  number after a name its page already has; a number input's is `input1`, `input2`, …. A ticked
+  number after a name its page already has; a number input's is `input1`, `input2`, …. The
+  name does not follow a label changed later: what receives a published form knows the old one
+  (decision 2026-12-31). A ticked
   box or radio without an initial value sends `on` or its label. A button's
   label is its caption and it exports as `type="button"`. No validation settings, event
   handlers or form JavaScript are added; where a website's forms send is its Website

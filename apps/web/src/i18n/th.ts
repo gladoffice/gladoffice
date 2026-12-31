@@ -331,6 +331,8 @@ export default {
   convertReasonOpenFailed: 'เปิดไฟล์นี้ไม่ได้',
   convertReasonNotOffered: 'ไฟล์นี้ไม่รองรับ {format}',
   convertReasonTooLong: 'การแปลงใช้เวลานานเกินไป',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'เบราว์เซอร์นี้ส่งออกวิดีโอไม่ได้',
   storageUnavailable: 'ไม่สามารถใช้พื้นที่จัดเก็บของเบราว์เซอร์ได้: {error}',
   errorDiskFull:
@@ -809,6 +811,7 @@ export default {
     '{name} มีไฟล์ขนาดใหญ่ ({size}) ประวัติจะเก็บสำเนาเต็มของการเปลี่ยนแปลงแต่ละครั้ง โฟลเดอร์จึงใหญ่ขึ้นเท่ากับขนาดนั้นในแต่ละครั้ง',
   gitIgnoresDocument:
     'Git ละเว้น “{path}” ดังนั้นเวอร์ชันของ “{name}” จึงเก็บไว้ในอุปกรณ์นี้ ไม่ใช่ในประวัติของโฟลเดอร์',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'บันทึกพร้อมหมายเหตุ…',

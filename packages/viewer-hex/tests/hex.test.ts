@@ -3,8 +3,10 @@
 import type { EditorContext, OfficeFile, Platform } from '@gladoffice/platform'
 import { tick } from 'svelte'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { MAX_SCROLL_HEIGHT, ROW_HEIGHT, row, visibleRows } from '../src/dump'
+import { columnAt, digitAt, MAX_SCROLL_HEIGHT, ROW_HEIGHT, row, visibleRows } from '../src/dump'
+import { HexEdits } from '../src/edits'
 import { mountEditor } from '../src/index'
+import { hexReader } from '../src/reader'
 
 HTMLElement.prototype.showPopover ??= () => {}
 HTMLElement.prototype.hidePopover ??= () => {}
@@ -36,10 +38,10 @@ function context(opened: OfficeFile): EditorContext {
 
 let container: HTMLElement
 afterEach(() => container?.remove())
-async function open(bytes: Uint8Array, chosen = false) {
+async function open(bytes: Uint8Array, chosen = false, more: Partial<EditorContext> = {}) {
   container = document.createElement('div')
   document.body.append(container)
-  const handle = await mountEditor(container, { ...context(file(bytes)), chosen })
+  const handle = await mountEditor(container, { ...context(file(bytes)), chosen, ...more })
   for (let i = 0; i < 5; i++) await tick()
   return handle
 }
@@ -80,7 +82,98 @@ describe('dump', () => {
   })
 })
 
+describe('edits', () => {
+  test('an overwritten byte changes no other and leaves the file it opened alone', () => {
+    const original = new Uint8Array([1, 2, 3, 4])
+    const edits = new HexEdits(original)
+    expect(edits.bytes()).toBe(original)
+    edits.set(2, 0xff)
+    expect([...edits.bytes()]).toEqual([1, 2, 0xff, 4])
+    expect([...edits.subarray(1, 3)]).toEqual([2, 0xff])
+    expect([...original]).toEqual([1, 2, 3, 4])
+  })
+
+  test('undo and redo take one byte at a time, and typing ends the redo', () => {
+    const edits = new HexEdits(new Uint8Array([1, 2]))
+    edits.set(0, 0xa1)
+    edits.set(0, 0xab, true)
+    edits.set(1, 0xcd)
+    expect(edits.undo()).toBe(1)
+    expect(edits.undo()).toBe(0)
+    expect([...edits.bytes()]).toEqual([1, 2])
+    expect(edits.undo()).toBeUndefined()
+    expect(edits.redo()).toBe(0)
+    expect([...edits.bytes()]).toEqual([0xab, 2])
+    edits.set(1, 0xee)
+    expect(edits.redo()).toBeUndefined()
+    // every change counts, an undo and a redo too: never back
+    expect(edits.rev).toBe(7)
+  })
+
+  test('a character of the hex column names its byte', () => {
+    for (let column = 0; column < 16; column++) {
+      expect(columnAt(digitAt(column))).toBe(column)
+      expect(columnAt(digitAt(column) + 1)).toBe(column)
+    }
+    expect(columnAt(60)).toBe(15)
+  })
+
+  test("the agent reads the edited bytes and the opened file's type", async () => {
+    const elf = new Uint8Array(32)
+    elf.set([0x7f, 0x45, 0x4c, 0x46, 2, 1, 1])
+    const edits = new HexEdits(elf)
+    edits.set(0, 0xaa)
+    const reader = hexReader(elf, edits)
+    expect(await reader.info()).toMatchObject({ size: 32, type: 'ELF' })
+    expect((await reader.read({ part: 'bytes:0', limit: 1000 })).text).toContain('aa 45 4c 46')
+  })
+})
+
 describe('viewer', () => {
+  const press = async (...keys: (string | KeyboardEventInit)[]) => {
+    for (const key of keys) {
+      const init = typeof key === 'string' ? { key } : key
+      container
+        .querySelector('.hex-scroll')!
+        .dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }))
+      await tick()
+    }
+  }
+  const dump = () => container.querySelector('.hex-bytes')!.textContent!.trim()
+
+  test('digits typed overwrite the byte at the cursor, and undo takes them back', async () => {
+    const onEdit = vi.fn()
+    const handle = await open(new Uint8Array([0x10, 0x20, 0x30]), false, { onEdit })
+    await press('ArrowRight', 'a', 'B', 'c')
+    expect(dump()).toBe('10 ab c0')
+    expect(onEdit.mock.calls).toEqual([[1], [2], [3]])
+    const saved = await handle.save()
+    expect(saved).toMatchObject({ name: 'data.bin', rev: 3 })
+    expect([...saved.bytes]).toEqual([0x10, 0xab, 0xc0])
+    // not the opened file's date: the later of two windows' recovery copies stays
+    expect(saved.lastModified).toBeGreaterThan(1)
+    await press({ key: 'z', ctrlKey: true }, { key: 'z', ctrlKey: true })
+    expect(dump()).toBe('10 20 30')
+    expect(container.querySelector('[data-hex-at]')!.textContent).toBe('1: 20')
+    expect(await handle.redo!()).toBe(true)
+    await tick()
+    expect(dump()).toBe('10 ab 30')
+  })
+
+  test('a file open in another window takes no edit', async () => {
+    const onEdit = vi.fn()
+    const handle = await open(new Uint8Array([0x10]), false, { onEdit })
+    handle.setReadOnly!(true)
+    await press('f', 'f')
+    expect(dump()).toBe('10')
+    handle.setReadOnly!(false)
+    await press('f')
+    handle.setReadOnly!(true)
+    expect(await handle.undo!()).toBe(false)
+    expect(dump()).toBe('f0')
+    expect(onEdit).toHaveBeenCalledTimes(1)
+  })
+
   test('only the visible rows are rendered for a large file', async () => {
     const bytes = new Uint8Array(8 * 1024 * 1024)
     for (let i = 0; i < bytes.length; i += 4096) bytes[i] = i & 0xff
@@ -124,7 +217,7 @@ describe('viewer', () => {
     // a save without a format hands back the file untouched
     expect((await handle.save()).bytes).toBe(original)
   })
-  test('the keys move the dump by a row, a screen and to either end', async () => {
+  test('the keys move the cursor by a row, a screen and to either end, and the dump follows', async () => {
     // jsdom lays nothing out: the scroll area is 200 px tall and holds its 1,000 rows
     const rows = 1000
     const sized = (name: 'clientHeight' | 'scrollHeight', value: number) =>
@@ -140,22 +233,20 @@ describe('viewer', () => {
       const bytes = new Uint8Array(rows * 16).map((_, i) => i & 0xff)
       await open(bytes)
       const scroller = container.querySelector<HTMLElement>('.hex-scroll')!
-      const press = async (key: string) => {
-        scroller.dispatchEvent(
-          new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
-        )
-        await tick()
-      }
+      const at = () => container.querySelector('[data-hex-at]')!.textContent!.split(':')[0]
       const firstOffset = () => container.querySelector('.hex-offset')!.textContent
-      await press('ArrowDown')
-      expect(scroller.scrollTop).toBe(ROW_HEIGHT)
-      await press('ArrowUp')
-      expect(scroller.scrollTop).toBe(0)
+      await press('ArrowRight', 'ArrowDown')
+      expect(at()).toBe('11')
       // a screen is the rows that fit less one: (200 / 20 - 1) rows
       await press('PageDown')
-      expect(scroller.scrollTop).toBe(9 * ROW_HEIGHT)
-      await press('PageUp')
+      expect(at()).toBe('a1')
+      // row 10 is the first below the ten on screen
+      expect(scroller.scrollTop).toBe(ROW_HEIGHT)
+      await press('PageUp', 'ArrowUp')
+      expect(at()).toBe('1')
       expect(scroller.scrollTop).toBe(0)
+      await press('ArrowLeft')
+      expect(at()).toBe('0')
       await press('End')
       expect(scroller.scrollTop).toBe(rows * ROW_HEIGHT)
       // the rows drawn follow: the last row is on screen

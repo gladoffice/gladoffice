@@ -481,12 +481,15 @@ function relayoutOnce(
  * Where an element stays while the page scrolls (Figma's "Fix position when scrolling"):
  * `layout.pin` (auto-layout.md): the viewport's top or bottom, or `stay`, its own spot.
  */
-type Pin = NonNullable<LayoutChild['pin']>
+type Pin = Exclude<LayoutChild['pin'], 'none' | undefined>
 
-export const pinOf = (el: CanvasElement): Pin | undefined => el.layout?.pin
+export const pinOf = (el: CanvasElement): Pin | undefined =>
+  el.layout?.pin === 'none' ? undefined : el.layout?.pin
 
-/** the layout patch that pins an element (null: it scrolls with the page) */
-export const pinPatch = (pin: Pin | null): Partial<LayoutChild> => ({ pin: pin ?? undefined })
+/** the layout patch that pins an element at a width (null: it scrolls with the page) */
+export const pinPatch = (pin: Pin | null, bp: Width): Partial<LayoutChild> => ({
+  pin: pin ?? (bp === 'desktop' ? undefined : 'none'),
+})
 
 // ───────────────────────── mobile patterns (auto-layout.md, Mobile patterns)
 

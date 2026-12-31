@@ -137,14 +137,20 @@ function pictureDpi(args: ExportCall['args'], bytes: Uint8Array): number {
   return dpi
 }
 
-/** Images → PDF: one page the size of the picture at its dpi, or on A4 or Letter, a JPEG's own bytes in it (Batch convert's start values) */
-async function picture({ input, args, ctx }: ExportCall): Promise<Produced> {
+/** `--page-size`, checked */
+export function pageSizeOf(args: ExportCall['args']): (typeof PAGE_SIZES)[number] {
   const pageSize = (flagString(args, 'page-size') ?? 'fit') as (typeof PAGE_SIZES)[number]
   if (!PAGE_SIZES.includes(pageSize))
     throw new CliError(EXIT.usage, `--page-size ${pageSize} is not fit, a4 or letter`, undefined, {
       reason: 'invalid_argument',
       suggestion: 'try --page-size a4',
     })
+  return pageSize
+}
+
+/** Images → PDF: one page the size of the picture at its dpi, or on A4 or Letter, a JPEG's own bytes in it (Batch convert's start values) */
+async function picture({ input, args, ctx }: ExportCall): Promise<Produced> {
+  const pageSize = pageSizeOf(args)
   await loadPdfium()
   const { imagesToPdf, jpegSize } = await import('@gladoffice/pdf/headless')
   const bytes = readInput(input)

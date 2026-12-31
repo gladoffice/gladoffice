@@ -809,6 +809,12 @@ export interface Platform {
      */
     rename?(id: string, name: string): Promise<RenameOutcome>
     /**
+     * The desktop app: a package's file, still at `path`, becomes the folder of `files` under the same name
+     * (docs/spec/git-folder.md, From a file to its folder), if it still holds the entry `''`.
+     * False, and nothing changed, where the file system cannot do that in one step.
+     */
+    toFolder?(id: string, path: string, files: ReadonlyMap<string, Uint8Array>): Promise<boolean>
+    /**
      * The real path a file's handle holds: in the desktop app, whose pickers and launch
      * files give real paths; undefined in a browser (docs/spec/agent-connector.md, Open files).
      */

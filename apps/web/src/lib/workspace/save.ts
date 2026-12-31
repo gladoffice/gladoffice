@@ -44,7 +44,7 @@ import { currentSaveFormat, needsFreshSaveGesture, needsSaveFormatChoice } from 
 import { firstSaveStem } from '@gladoffice/platform/file-stem'
 import { fileNameFor } from '../../doc-name'
 import { scheduleIdle, whenInputRests } from '../../idle'
-import { isViewer, tileKind } from '../../file-kind'
+import { savesFile, tileKind } from '../../file-kind'
 import { messageForError, messageForSaveError } from '../error-message'
 import { isInputError } from '@gladoffice/platform/error-report'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
@@ -273,7 +273,7 @@ export function restoredFrom(tab: Tab, recovery: OfficeFile): void {
 /** @public tests reach it through `typeof import()` */
 export function autosave(tab: Tab): Promise<void> {
   // a viewer never edits its file: nothing to recover (docs/spec/viewers.md)
-  if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning || isViewer(tab.kind))
+  if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning || !savesFile(tab.kind))
     return Promise.resolve()
   if (tab.openElsewhere && !lostUncopied(tab)) return Promise.resolve()
   return tab.recovery.run(() => persistRecovery(tab))
@@ -522,7 +522,7 @@ function isCopy(
   current: SaveFormat | undefined,
   inGitFolder: boolean,
 ): boolean {
-  if (isViewer(tab.kind) || format?.export || (tab.link && !format?.project)) return true
+  if (!savesFile(tab.kind) || format?.export || (tab.link && !format?.project)) return true
   if (!format || !current || format.id === current.id) return false
   const otherForm =
     !!format.folder !== !!current.folder && format.extensions[0] === current.extensions[0]
@@ -581,9 +581,9 @@ export async function saveTab(
   // (never a newer GladOffice's file, which asks where first: editor.ts, keepNewerFile)
   if (tab.link && !saveAs && !tab.asks?.saveAsFirst) return (await linkedTabs()).saveLinked(tab)
   // a viewer's Save is Save As: it only converts (docs/spec/viewers.md, The viewer frame)
-  const viewer = isViewer(tab.kind)
+  const viewer = !savesFile(tab.kind)
   if (viewer) saveAs = true
-  // a viewer with no format to convert to (the hex viewer) has nothing to save
+  // a viewer with no format to convert to has nothing to save
   if (viewer && !tab.saveFormats?.length) return false
   // what this save replaces, read before it is written (docs/spec/version-history.md)
   const { firstVersion } = tab

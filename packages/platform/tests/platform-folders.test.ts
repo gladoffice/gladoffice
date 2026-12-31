@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { strFromU8, strToU8 } from 'fflate'
 import { createPlatform } from '../src/platform'
 import { PlatformError } from '../src/errors'
+import type { BrowserFileHandle } from '../src/types'
 import {
   fsaDirectory,
   packPackage,
@@ -282,6 +283,48 @@ describe('the project folder kept across visits', () => {
     expect((await later.files.recallProjectFolder?.())?.granted).toBe(false)
     await later.files.rememberProjectFolder?.(null)
     expect(await later.files.recallProjectFolder?.()).toBeNull()
+  })
+
+  it('a file that becomes its folder is saved into the folder from then on, after a restart too', async () => {
+    const entries = { mimetype: DOC, ...MANIFEST, 'body.gdt': 'one\n' }
+    const folder = fsaHandle('Report.gladdoc')
+    const file: BrowserFileHandle & { path: string } = {
+      name: 'Report.gladdoc',
+      path: '/work/Report.gladdoc',
+      getFile: async () => new File([zip(entries) as Uint8Array<ArrayBuffer>], 'Report.gladdoc'),
+      createWritable: async () => {
+        throw new Error('the file is gone')
+      },
+      async toFolder(files) {
+        if (!files.has('')) return undefined
+        const inside = new Map([...files].filter(([name]) => name))
+        await writePackageFolder(fsaDirectory(folder), inside)
+        return folder
+      },
+    }
+    const storage = new MemoryStorage()
+    const platform = createPlatform({ storage })
+    const [opened] = await platform.files.openHandles([file])
+    const files = unpackPackage(opened!.bytes)
+    // where the system cannot, the document stays its file
+    expect(await platform.files.toFolder!(opened!.id, file.path, files)).toBe(false)
+    expect(await platform.files.toFolder!('unknown', file.path, files)).toBe(false)
+    const whole = new Map([['', opened!.bytes], ...files])
+    // the document was saved as another file meanwhile
+    expect(await platform.files.toFolder!(opened!.id, '/work/Old.gladdoc', whole)).toBe(false)
+    expect(await platform.files.toFolder!(opened!.id, file.path, whole)).toBe(true)
+    expect((await platform.files.recent())[0]!.form).toBe('folder')
+    for (const [text, later] of [
+      ['two\n', platform],
+      ['three\n', createPlatform({ storage })],
+    ] as const) {
+      const saved = await later.files.save({
+        ...opened!,
+        bytes: zip({ ...entries, 'body.gdt': text }),
+      })
+      expect(saved.form).toBe('folder')
+      expect(strFromU8(await fsaDirectory(folder).read('body.gdt'))).toBe(text)
+    }
   })
 
   it('a package folder opened as the project and as a document keeps an id of its own', async () => {

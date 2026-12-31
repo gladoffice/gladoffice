@@ -119,6 +119,7 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   pick_folder: { electron: true, args: { currentPath: optional(path) } },
   list_dir: { args: { path, limit: optional(whole(2 ** 32 - 1)) } },
   make_dir: { args: { path } },
+  file_to_folder: { args: { path }, body: true },
   remove_path: {
     args: { path, kind: optional(oneOf('file', 'directory')), root: optional(path) },
   },

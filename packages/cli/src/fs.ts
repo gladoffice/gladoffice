@@ -228,7 +228,8 @@ export async function writeChecked(
   await preflightWrite(abs, options)
   writeOutput(abs, repaired)
   // the workbook engine reads back what it wrote
-  if (held?.encrypt && encrypt && typeof plain !== 'string') held.files.set(abs, plain)
+  if (held && typeof plain !== 'string' && ((held.encrypt && encrypt) || held.files.has(abs)))
+    held.files.set(abs, plain)
   warnOfficeLock(realizedPath(abs))
 }
 

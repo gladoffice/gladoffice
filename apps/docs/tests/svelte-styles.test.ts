@@ -477,6 +477,19 @@ it('Docs Svelte Styles creates a character style on the active sub-editor only',
   expect(sub.isActive('docTextStyle')).toBe(false)
 })
 
+it('the Styles pane list is one Tab stop that takes the arrow keys', async () => {
+  const ui = setup(true)
+  const cards = () => [...ui.target.querySelectorAll<HTMLElement>('[role="option"]')]
+  const stops = () => cards().filter((card) => card.tabIndex === 0)
+  // the cards turn on after the pane is up
+  await vi.waitFor(() => expect(stops()).toHaveLength(1))
+  expect(stops()[0]!.getAttribute('aria-selected')).toBe('true')
+  stops()[0]!.focus()
+  stops()[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
+  expect(document.activeElement).toBe(cards().at(-1))
+  expect(stops()).toEqual([cards().at(-1)])
+})
+
 it('Docs Svelte Styles pane menu stays on screen, takes focus and gives it back on Escape', async () => {
   const ui = setup(true)
   const card = ui.card('Heading1')

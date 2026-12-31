@@ -234,6 +234,7 @@ export default {
     'Elige uno o más formatos. Cada uno recibe su propia copia, con los elementos reorganizados para encajar — este diseño no cambia.',
   W: 'An.',
   H: 'Al.',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)':
     'Reorganizar elementos para ajustarlos (sin deformar)',
   Resize: 'Cambiar tamaño',
@@ -812,6 +813,9 @@ export default {
   'More rows and columns…': 'Más filas y columnas…',
   'Number of columns': 'Número de columnas',
   'Number of rows': 'Número de filas',
+  'Hide page': 'Hide page',
+  'Show page': 'Show page',
+  'Hidden page': 'Hidden page',
   'Hide slide': 'Ocultar diapositiva',
   'Show slide': 'Mostrar diapositiva',
   'Hidden slide': 'Diapositiva oculta',
@@ -1173,6 +1177,7 @@ export default {
   'Screen recording': 'Grabación de pantalla',
   Recording: 'Grabando',
   'Stop recording': 'Detener grabación',
+  'Smart Upscale': 'Ampliación inteligente',
   'Remove background': 'Quitar fondo',
   'Edit image': 'Editar imagen',
   SmartArt: 'SmartArt',
@@ -2227,6 +2232,8 @@ export default {
   'Loops anywhere, no sound': 'Se repite en cualquier sitio, sin sonido',
   'HyperFrames (HTML)': 'HyperFrames (HTML)',
   'A composition to render as video': 'Una composición para renderizar como vídeo',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'Exportado. Algunos movimientos se quedan en su estado final: {elements}',
   'Remotion project (.zip)': 'Proyecto de Remotion (.zip)',
@@ -3596,4 +3603,9 @@ export default {
   'The picture is stretched': 'The picture is stretched',
   'The picture is enlarged too much': 'The picture is enlarged too much',
   'A picture frame is empty': 'A picture frame is empty',
+  'Folded preview': 'Folded preview',
+  'Folded preview…': 'Folded preview…',
+  'Flat|leaflet': 'Flat|leaflet',
+  'Closed|leaflet': 'Closed|leaflet',
+  'The folded preview could not be made.': 'The folded preview could not be made.',
 } satisfies Record<keyof typeof en, string>

@@ -20,6 +20,7 @@
     "./io/lottie-export": "./src/io/lottie-export.ts",
     "./io/vector-file": "./src/io/vector-file.ts",
     "./io/pdf-export": "./src/io/pdf-export.ts",
+    "./io/batch-pdf": "./src/io/batch-pdf.ts",
     "./io/dialog-export": "./src/io/dialog-export.ts",
     "./io/headless-export": "./src/io/headless-export.ts",
     "./io/frames-export": "./src/io/frames-export.ts",

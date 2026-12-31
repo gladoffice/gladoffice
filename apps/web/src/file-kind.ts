@@ -51,6 +51,9 @@ export const pageViewers = (Object.keys(editors) as EditorKind[]).filter(
 ) as ViewerKind[]
 export const isViewer = (kind: string): kind is ViewerKind =>
   Object.hasOwn(editors, kind) && !!editors[kind as EditorKind].viewer
+/** the kinds that change their file in place: every editor, and the hex viewer */
+export const savesFile = (kind: EditorKind): boolean =>
+  !editors[kind].viewer || !!editors[kind].editsFile
 /** the kinds that make documents of their own: every kind but the viewers */
 export type DocumentKind = Exclude<EditorKind, ViewerKind>
 

@@ -4,6 +4,7 @@ import type { AutoLayout, CanvasElement, GroupElement, Page } from '../../types'
 import type { MeasureText } from '../../layout/resolve'
 import { pagePlacement } from '../../utils/transform'
 import { effectiveElement, overrideAt } from '../../layout/breakpoints'
+import { sanitizeLayout } from '../../layout/sanitize'
 import {
   ctaBarOf,
   focalFromClick,
@@ -230,11 +231,18 @@ describe('relayout', () => {
 
 describe('fixed when scrolling', () => {
   it('pinning is a layout field, overridable per breakpoint', () => {
-    let p = writeAt(row(), 'a', 'desktop', { layout: pinPatch('top') })
+    let p = writeAt(row(), 'a', 'desktop', { layout: pinPatch('top', 'desktop') })
     expect(pinOf(find(p, 'a'))).toBe('top')
-    p = writeAt(p, 'a', 'phone', { layout: pinPatch('bottom') })
+    p = writeAt(p, 'a', 'phone', { layout: pinPatch('bottom', 'phone') })
     expect(find(p, 'a').responsive).toEqual({ phone: { layout: { pin: 'bottom' } } })
-    p = writeAt(p, 'a', 'desktop', { layout: pinPatch(null) })
+    // Off at a breakpoint turns off what it would inherit
+    p = writeAt(p, 'a', 'phone', { layout: pinPatch(null, 'phone') })
+    expect(pinOf(effectiveElement(find(p, 'a'), 'phone'))).toBeUndefined()
+    expect(pinOf(effectiveElement(find(p, 'a'), 'tablet'))).toBe('top')
+    const kept = structuredClone(find(p, 'a'))
+    sanitizeLayout(kept as never, 'element')
+    expect(kept).toEqual(find(p, 'a'))
+    p = writeAt(p, 'a', 'desktop', { layout: pinPatch(null, 'desktop') })
     expect(find(p, 'a').layout).toBeUndefined()
   })
 })

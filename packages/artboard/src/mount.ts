@@ -900,11 +900,8 @@ export async function mountEditor(
         ;({ blob } = out)
         file = `${name}-hyperframes.zip`
         notEmbedded = out.missingFonts
-        const kept = [...new Set(out.lossy.map((l) => l.name))]
-        if (kept.length)
-          lossNotice = t('Exported. Some motion stays at its end state: {elements}', {
-            elements: kept.join(', '),
-          })
+        const { hyperFramesNotice } = await import('./components/dialogs/export-formats')
+        lossNotice = hyperFramesNotice(out.lossy)
       } else if (format === 'remotion' && exportsToRemotion(kind)) {
         const out = await (await import('./export/remotion')).exportRemotion(doc)
         ;({ blob } = out)

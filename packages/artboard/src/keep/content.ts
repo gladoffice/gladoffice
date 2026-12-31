@@ -4,7 +4,7 @@
 // and inline emphasis; pictures keep their crop focus and zoom; tables, charts and media
 // are kept whole; collections keep their items. Each keeps the animations, and a picture
 // the filters and recolour, the user set by hand (`custom`).
-import type { ElementRole, PageRole } from '../roles'
+import type { ElementRole, PageRole, SectionKind } from '../roles'
 import { baseStyle, resolveStyle, textParagraphs } from '../text/runs'
 import type {
   CanvasElement,
@@ -88,7 +88,10 @@ export interface ContentCollection {
   items: ContentItem[][]
 }
 
-export type ContentItem = ContentText | ContentPicture | ContentObject | ContentCollection
+export type ContentItem = (ContentText | ContentPicture | ContentObject | ContentCollection) & {
+  /** the kind of the website band it was in */
+  section?: SectionKind
+}
 
 export interface PageContent {
   role?: PageRole
@@ -228,7 +231,10 @@ export function pageContent(
     ...(roles.role ? { role: roles.role } : {}),
     ownRole: roles.ownRole,
     things: copy(roles.things),
-    items: roles.slots.map((s) => item(s, area, roles.copies)).filter((i): i is ContentItem => !!i),
+    items: roles.slots.flatMap((s) => {
+      const i = item(s, area, roles.copies)
+      return i ? [s.section ? { ...i, section: s.section } : i] : []
+    }),
   }
 }
 

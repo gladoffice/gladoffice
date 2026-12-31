@@ -6,7 +6,7 @@ import type { PageFold } from '../types-fold'
 import { defaultPanels } from './check'
 import { isRtlDocument } from '../layout/direction'
 import { pageHeight, pxPerInch } from '../utils/pages'
-import { resizeDocument } from '../utils/resize'
+import { resizeDocument, type ScaleContent } from '../utils/resize'
 
 const SAFE_MM = 5
 /** how much narrower a roll fold's inner flap, and each flap of a gate fold, is */
@@ -191,7 +191,7 @@ export function resizeFolded(
   doc: ArtboardDocument,
   width: number,
   height: number,
-  scaleContent: boolean,
+  scaleContent: ScaleContent,
   fold?: PageFold | null,
 ): void {
   resizeDocument(doc, width, height, scaleContent)

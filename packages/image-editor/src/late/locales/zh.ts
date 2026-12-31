@@ -56,6 +56,7 @@ export default {
   alignBottom: '底边对齐',
   distributeH: 'Distribute horizontally',
   distributeV: 'Distribute vertically',
+  tooFar: 'The layer stays where it was: it cannot be kept that far from the canvas.',
   autoSelectGroup: 'Auto-select group',
   applyingFilter: '正在应用滤镜… {percent}',
   upscaleEnhance: '智能放大与增强',

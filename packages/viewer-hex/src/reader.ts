@@ -6,12 +6,13 @@
  */
 import { sniffMagic } from '@gladoffice/platform/magic'
 import type { ViewerReader } from '@gladoffice/viewer-kit'
-import { row, rowCount } from './dump'
+import { type Bytes, row, rowCount } from './dump'
 
 const PARTS = ['info', 'bytes:<offset>']
 
-export function hexReader(bytes: Uint8Array): ViewerReader {
-  const info = { size: bytes.byteLength, type: sniffMagic(bytes)?.label ?? 'unknown' }
+/** `file`: as it opened, which names its type; `bytes`: as it is now */
+export function hexReader(file: Uint8Array, bytes: Bytes = file): ViewerReader {
+  const info = { size: bytes.length, type: sniffMagic(file)?.label ?? 'unknown' }
   return {
     async info() {
       return { ...info, parts: PARTS }
@@ -21,12 +22,12 @@ export function hexReader(bytes: Uint8Array): ViewerReader {
       const offset = /^bytes:(\d+)$/.exec(part)?.[1]
       if (offset === undefined)
         throw new Error(`Unknown part "${part}"; the parts are ${PARTS.join(', ')}.`)
-      if (Number(offset) >= bytes.byteLength)
-        throw new Error(`Offset ${offset} is past the end of the file (${bytes.byteLength} bytes).`)
+      if (Number(offset) >= bytes.length)
+        throw new Error(`Offset ${offset} is past the end of the file (${bytes.length} bytes).`)
       const lines: string[] = []
       let used = 0
       let index = Math.floor(Number(offset) / 16)
-      for (; index < rowCount(bytes.byteLength); index++) {
+      for (; index < rowCount(bytes.length); index++) {
         const { offset: at, hex, ascii } = row(bytes, index)
         const line = `${at}  ${hex}  |${ascii}|`
         // room is kept for the line that says where the rest starts
@@ -34,7 +35,7 @@ export function hexReader(bytes: Uint8Array): ViewerReader {
         lines.push(line)
         used += line.length + 1
       }
-      const more = index * 16 < bytes.byteLength ? `\n… more: bytes:${index * 16}` : ''
+      const more = index * 16 < bytes.length ? `\n… more: bytes:${index * 16}` : ''
       return { text: lines.join('\n') + more }
     },
   }

@@ -253,7 +253,7 @@ pub fn git_folder_of(git: &GitFolders, path: String) -> Option<String> {
 }
 /// The files a save produced, framed as `git_read` frames them (`u32` name length, name,
 /// `u32` size, bytes, little-endian).
-fn unframe(mut bytes: &[u8]) -> Result<Files, String> {
+pub(crate) fn unframe(mut bytes: &[u8]) -> Result<Files, String> {
     fn take<'a>(bytes: &mut &'a [u8], length: usize) -> Result<&'a [u8], String> {
         if bytes.len() < length {
             return Err("The save's files came cut short.".into());

@@ -54,6 +54,19 @@ afterEach(() => {
 })
 
 describe('ColorDropdown colour field', () => {
+  it("the swatches are named in the page's language", async () => {
+    document.documentElement.lang = 'fr'
+    const { target, open } = field()
+    await open()
+    const names = [...target.querySelectorAll('.gcp-theme-base .gcp-swatch')].map((swatch) => [
+      swatch.getAttribute('aria-label'),
+      swatch.getAttribute('title'),
+    ])
+    expect(names).toHaveLength(10)
+    expect(names[0]).toEqual(['Blanc', 'Blanc'])
+    document.documentElement.removeAttribute('lang')
+  })
+
   it('loads its palette on first open, labelled in the page language, and passes data attributes to its well', async () => {
     document.documentElement.lang = 'fr'
     const { target, well, open } = field({ 'data-pe-tint': '' })

@@ -6644,7 +6644,15 @@
             "unit": "px"
           },
           "scaleContent": {
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "const": "whole",
+                "type": "string"
+              }
+            ]
           },
           "width": {
             "maximum": 20000,

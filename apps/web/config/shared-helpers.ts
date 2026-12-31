@@ -568,7 +568,7 @@ export const lexiconExpand =
  * dialog and model worker.
  */
 export const upscaleParts =
-  /\/packages\/(?:image-editor\/src\/size\/(?:upscale|colorize)-command\.ts|cutout\/src\/(?:upscale-(?:dialog|client|tiles)\.ts|colorize(?:-client)?\.ts|UpscaleDialog\.svelte))(?:\?|$)/
+  /\/packages\/(?:image-editor\/src\/size\/(?:upscale-(?:command|picture)|colorize-command)\.ts|cutout\/src\/(?:upscale-(?:dialog|client|tiles)\.ts|colorize(?:-client)?\.ts|UpscaleDialog\.svelte))(?:\?|$)/
 
 /**
  * The image editor's long actions with the small parts several on-use parts share and its
