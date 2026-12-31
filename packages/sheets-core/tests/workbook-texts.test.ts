@@ -157,6 +157,48 @@ it('what a compared formula shows stays where it comes from, through names and t
   expect(await stays(source)).toEqual(['Bonn', 'Kiel'])
 })
 
+it('a comparison with a joined text, in its own table, or by a name of one sheet keeps its text', async () => {
+  const joined = book([
+    { cells: { A1: '2025 Budget', B1: '=IF(A1=2025&" Budget",1,0)', A2: 'Ann', B2: '=A2&""=C1' } },
+  ])
+  expect(await offered(joined)).toEqual([])
+  const own = book(
+    [
+      {
+        cells: { A1: 'Status', B1: 'Is', A2: 'Open', B2: '=IF([@Status]="Open",1,0)', D1: 'Free' },
+        rels: [['table', '../tables/table1.xml']],
+      },
+    ],
+    {
+      'xl/tables/table1.xml': `<table xmlns="${MAIN}" id="1" name="T" displayName="T" ref="A1:B2"><tableColumns count="2"><tableColumn id="1" name="Status"/><tableColumn id="2" name="Is"/></tableColumns></table>`,
+    },
+  )
+  expect(await stays(own)).toEqual(['Open'])
+  const each = (text: string) => ({ cells: { A1: text, B1: '=COUNTIF(States,"Open")' } })
+  const local = (i: number) =>
+    `<definedName name="States" localSheetId="${i}">Sheet${i + 1}!$A$1</definedName>`
+  const twice = book([each('Open'), each('Shut')], {}, local(0) + local(1))
+  expect(await stays(twice)).toEqual(['Open', 'Shut'])
+})
+
+it('a place in a text, in a name too, keeps the sheet names and the headers of tables', async () => {
+  const source = book(
+    [
+      {
+        name: 'Sales',
+        cells: { A1: 'Amount', A2: 3, B1: 'Free', C1: '=SUM(Amt)' },
+        rels: [['table', '../tables/table1.xml']],
+      },
+    ],
+    {
+      'xl/tables/table1.xml': `<table xmlns="${MAIN}" id="1" name="Orders" displayName="Orders" ref="A1:A2"><tableColumns count="1"><tableColumn id="1" name="Amount"/></tableColumns></table>`,
+    },
+    '<definedName name="Amt">INDIRECT("Orders[Amount]")</definedName>',
+  )
+  expect(await offered(source)).toEqual(['Free'])
+  expect(await stays(source)).toEqual(['Sales', 'Amount'])
+})
+
 it('shared formulas and rules count for all their cells', async () => {
   const source = book([
     {

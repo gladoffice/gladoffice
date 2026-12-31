@@ -7,6 +7,7 @@ import {
   formatSheetQualifier,
   scanSheetRanges,
 } from '@gladoffice/xlsx-gateway/glad/sheet-references'
+import { tableRequest } from '@gladoffice/xlsx-gateway/glad/table-references'
 import { extractFunctionNames } from './formula-functions'
 
 /** What a workbook's formulas can name. */
@@ -33,7 +34,6 @@ const TOKENS = new RegExp(
     String.raw`|([\p{L}_\\][\p{L}\p{M}\p{N}_.\\]*)\[((?:'[\s\S]|[^[\]']|\[(?:'[\s\S]|[^[\]'])*\])*)\]`,
   'giu',
 )
-const ITEMS = /(?:^|\[)((?:'[\s\S]|[^[\]'])+)(?:$|\])/g
 /** Only absolute names read the same area at every use. */
 const NAMED_AREA = /^(?:\$[A-Z]+\$\d+(?::\$[A-Z]+\$\d+)?|\$[A-Z]+:\$[A-Z]+|\$\d+:\$\d+)$/i
 
@@ -59,10 +59,7 @@ export function formulaReads(wb: NamedCells) {
     if (!table) return undefined
     const { startRow, endRow, startColumn, endColumn } = table.range
     const columns = table.columns?.map((column) => column.toLowerCase()) ?? []
-    const found = [...asked.matchAll(ITEMS)]
-      .map(([, item]) => item!.replace(/'([\s\S])/g, '$1').toLowerCase())
-      .filter((item) => !item.startsWith('#'))
-      .map((item) => columns.indexOf(item))
+    const found = tableRequest(asked).columns.map((item) => columns.indexOf(item))
     const [first, last] =
       found.length && !found.includes(-1)
         ? [startColumn + Math.min(...found), startColumn + Math.max(...found)]

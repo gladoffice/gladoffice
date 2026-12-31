@@ -46,7 +46,6 @@ import type {
   WorkbookChartEdit,
   WorkbookRichRun,
 } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
-import type { NamedCells } from './formula-reads'
 import { comparedCells, ruleFormula, type PlacedFormula } from './workbook-compares'
 
 type RunFormat = Omit<WorkbookRichRun, 'text'>
@@ -205,13 +204,11 @@ async function read(source: EntrySource) {
   )
   const theme = themeColors(await one('theme'))
 
-  const workbook: Omit<NamedCells, 'sheets'> & { sheets: { name: string; tables: Tables }[] } = {
-    sheets: [],
-    definedNames: all(book, 'definedName').map((el) => ({
-      name: attr(el, 'name') ?? '',
-      formula: textOf(el),
-    })),
-  }
+  const definedNames = all(book, 'definedName').map((el) => ({
+    name: attr(el, 'name') ?? '',
+    formula: textOf(el),
+  }))
+  const workbook = { sheets: [] as { name: string; tables: Tables }[], definedNames }
   const formulas: PlacedFormula[] = []
   const compared: { sheet: string; area: Area }[] = []
   const found: Found[] = []
@@ -398,18 +395,28 @@ async function read(source: EntrySource) {
 
   const isCompared = comparedCells(workbook, formulas, compared, lastColumn)
   const texts: Found[] = []
-  const literals = formulas
-    .flatMap(({ text }) => text.match(/"(?:[^"]|"")*"/g) ?? [])
+  const written = [...formulas.map(({ text }) => text), ...definedNames.map((each) => each.formula)]
+  const literals = written
+    .flatMap((text) => text.match(/"(?:[^"]|"")*"/g) ?? [])
     .join('\n')
     .toLowerCase()
   const asks =
     paths.some((path) => /vbaProject\.bin$/i.test(path)) ||
-    formulas.some(({ text }) => /\b(?:INDIRECT|CELL)\s*\(/i.test(text))
+    written.some((text) => /\b(?:INDIRECT|CELL)\s*\(/i.test(text))
+  // a macro or a place made of texts can name a table's column too
+  const isHeader = (sheet: string, row: number, column: number) =>
+    !!workbook.sheets
+      .find(({ name }) => name === sheet)
+      ?.tables.some(
+        ({ range, headerRowCount }) =>
+          headerRowCount > 0 && row === range.startRow && holdsCell(range, row, column),
+      )
   const named = new Set<string>()
   for (const text of found) {
     const stays =
       text.kind === 'cell'
-        ? isCompared(text.sheet, cellArea(text.row, text.column))
+        ? isCompared(text.sheet, cellArea(text.row, text.column)) ||
+          (asks && isHeader(text.sheet, text.row, text.column))
         : text.kind === 'name' && (asks || literals.includes(text.sheet.toLowerCase()))
     if (!stays) texts.push(text)
     else if (!named.has(`${text.place} ${text.text}`)) {

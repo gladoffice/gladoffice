@@ -4,7 +4,7 @@
 import { colNumber, renameColumns, type Renamed } from '@gladoffice/ooxml-repair/formula-shift'
 import { setAttribute, tagAttributes } from '@gladoffice/ooxml-repair/opc'
 import { emptyStrings, STRING_CELL } from '@gladoffice/ooxml-repair/shared-strings'
-import { writeSheet } from '@gladoffice/pptx-engine/chart-cells'
+import { cellName, writeSheet } from '@gladoffice/pptx-engine/chart-cells'
 import { placeAt, rangeOf, seriesXml } from '@gladoffice/pptx-engine/chart-ranges'
 import {
   materializeSharedFormulaGroups,
@@ -109,7 +109,13 @@ function dateLabel(label: string | null) {
   return serial < 61 ? serial - 1 : serial
 }
 
-export async function editWorkbook(held: string, xml: string, { partPath, patch }: ChartEdit) {
+/** `keepFormulas`: a cell with a formula is not written over. */
+export async function editWorkbook(
+  held: string,
+  xml: string,
+  { partPath, patch }: ChartEdit,
+  keepFormulas = false,
+) {
   const before = parseChartPartXml(xml, partPath)!
   const put = (ref: string | undefined, values: (string | number | null)[], old: unknown[]) => {
     const at = rangeOf(ref)
@@ -141,14 +147,20 @@ export async function editWorkbook(held: string, xml: string, { partPath, patch 
   const renames = []
   for (const [tag] of workbook.matchAll(/<sheet\b[^>]*>/g)) {
     const attrs = tagAttributes(tag)
-    const cells = writes.filter((w) => w.sheet === attrs.get('name'))
+    let cells = writes.filter((w) => w.sheet === attrs.get('name'))
     if (!cells.length) continue
     const path = resolveRelationshipTargetPath(book, rels.get(attrs.get('r:id')!)!.target)!
+    const xml = await zip.file(path)!.async('string')
+    if (keepFormulas)
+      cells = cells.filter(
+        ({ c, r }) =>
+          !new RegExp(`<c r="${cellName(c, r)}"[^>]*[^/]>(?:(?!</c>)[^])*<f\\b`).test(xml),
+      )
     renames.push(...(await tableNames(zip, path, cells)))
     const edited = ({ row, column }: SharedFormulaCell) =>
       cells.some(({ r, c }) => r === row + 1 && c === column + 1)
     const sheet = materializeSharedFormulaGroups(
-      await zip.file(path)!.async('string'),
+      xml,
       ({ anchor, followers }) => edited(anchor) || followers.some(edited),
       () => false,
       'throw',

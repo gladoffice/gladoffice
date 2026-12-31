@@ -40,6 +40,8 @@ type TextKind = 'docx' | 'pptx'
 interface Wrap {
   open: () => string
   close: () => string
+  /** a content control has an id: words a translation puts apart from it stand beside it */
+  once?: boolean
 }
 
 /** A run of a paragraph: what stands around it, and its XML with its own or with another text. */
@@ -110,6 +112,7 @@ function controlUnits(control: El, wraps: readonly Wrap[], lang: string): Unit[]
   const wrap = {
     open: () => control.open + head.map(serialize).join('') + content.open,
     close: () => content.close + control.close,
+    once: true,
   }
   // like a link it is never left empty
   const units = joined(unitsOf(content, [...wraps, wrap], true, lang))
@@ -257,11 +260,17 @@ function joined(units: Unit[]): Unit[] {
 /** Units as XML, neighbours with the same elements around them inside one copy of these. */
 function written(units: readonly { wraps: readonly Wrap[]; xml(): string }[]): string {
   let out = ''
+  const used = new Set<Wrap>()
+  let around: Wrap[] = []
   units.forEach(({ wraps, xml }, i) => {
-    if (units[i - 1]?.wraps !== wraps) out += wraps.map((wrap) => wrap.open()).join('')
+    if (units[i - 1]?.wraps !== wraps) {
+      around = wraps.filter((wrap) => !wrap.once || !used.has(wrap))
+      for (const wrap of around) used.add(wrap)
+      out += around.map((wrap) => wrap.open()).join('')
+    }
     out += xml()
     if (units[i + 1]?.wraps !== wraps)
-      out += [...wraps]
+      out += around
         .reverse()
         .map((wrap) => wrap.close())
         .join('')
@@ -516,7 +525,7 @@ export async function writeOfficeTexts(
       const text = parts.get(label.id)?.[0]?.text
       return text === undefined || text === label.text ? [] : [{ label, text }]
     })
-    if (changes.length) await writeChartLabels(pkg, part, changes)
+    if (changes.length) await writeChartLabels(pkg, part, labels, changes)
   }
   if (kind === 'docx') setLanguage(pkg, lang)
   return pkg.save(kind)

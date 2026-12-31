@@ -59,7 +59,10 @@ export async function translateOpenWorkbook(
 ): Promise<TranslateResult> {
   if (!(await ctx.commitActiveEditor())) throw new DocumentChangedError()
   // an Undo puts back what the grid held, so it must hold every cell
-  if (choice.replace) await ctx.fullLoad()
+  if (choice.replace) {
+    await ctx.fullLoad()
+    if (!ctx.state.flags.preloadComplete) throw new Error('The workbook is not loaded in full.')
+  }
   // a sheet's protection is known once it has loaded
   if (choice.replace && textsLocked(ctx.state)) throw new Error('The workbook is protected.')
   const captured = await capture()

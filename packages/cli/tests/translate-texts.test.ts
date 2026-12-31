@@ -141,6 +141,20 @@ it('a workbook refuses a wrong id, wrong marks, a compared text and other ops, a
   }
 }, 180_000)
 
+it('one sheet of the texts is that one alone, also beside a name that ends in a !', async () => {
+  const file = await workbook()
+  const ops = [
+    { op: 'addSheet', name: 'table!' },
+    { op: 'setCell', sheet: 'table!', address: 'A1', value: 'Private' },
+  ]
+  const r = await apply('sheet', file, ops)
+  expect(r.code, r.stdout).toBe(0)
+  const words = async (sheet: string) =>
+    (await texts('sheet', file, '--sheet', sheet)).map(({ text }) => text)
+  expect(await words('table')).not.toContain('Private')
+  expect(await words('table!')).toEqual(['table!', 'Private'])
+}, 180_000)
+
 it('one slide or page of the texts, counted from 0', async () => {
   const [, [, deck], [, design]] = (await files()) as [never, [string, string], [string, string]]
   expect(new Set((await texts('slides', deck, '--slide', '0')).map(({ page }) => page))).toEqual(

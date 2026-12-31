@@ -75,7 +75,10 @@ export async function readWorkbookTexts({ source }: WorkbookPackage, sheet?: str
       sheetNotFoundHints(sheet, sheets),
     )
   const on = ({ at = '' }: { at?: string }) =>
-    sheet === undefined || at === sheet || at.startsWith(`${sheet}!`)
+    sheet === undefined ||
+    at === sheet ||
+    // a sheet's name may end in a '!' itself
+    (!sheets.includes(at) && at.slice(0, at.lastIndexOf('!')) === sheet)
   return {
     texts: listedTexts(texts.filter(on)),
     kept: kept.filter(on),

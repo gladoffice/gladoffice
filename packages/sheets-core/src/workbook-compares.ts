@@ -8,6 +8,7 @@ import {
   type Area,
 } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { editSheetReferences } from '@gladoffice/xlsx-gateway/glad/sheet-references'
+import { nameOwnTable } from '@gladoffice/xlsx-gateway/glad/table-references'
 import { extractFunctionNames } from './formula-functions'
 import { formulaReads, type NamedCells, type Read } from './formula-reads'
 
@@ -31,9 +32,9 @@ const HARMLESS = new Set(
   ).split(' '),
 )
 const OPERATOR = String.raw`(?:<=|>=|<>|=|<|>)`
-/** A comparison with nothing or with a number holds for any text alike. */
+/** A comparison with nothing or with a number holds for any text alike, not one joined to more. */
 const SAFE = new RegExp(
-  String.raw`${OPERATOR}\s*(?:""|-?\d[\d.]*%?(?![\w.:!]))|""\s*${OPERATOR}`,
+  String.raw`${OPERATOR}\s*(?:""|-?\d[\d.]*%?(?![\w.:!]))(?!\s*&)|(?<!&\s*)""\s*${OPERATOR}`,
   'g',
 )
 
@@ -88,9 +89,13 @@ export function comparedCells(
   lastColumn: number,
 ): (sheet: string, area: Area) => boolean {
   const readsOf = formulaReads({ sheets: workbook.sheets })
-  const names = new Map(
-    (workbook.definedNames ?? []).map(({ name, formula }) => [name.toLowerCase(), formula]),
-  )
+  // sheets can each have a name of their own: it stands for all of these places
+  const names = new Map<string, string[]>()
+  for (const { name, formula } of workbook.definedNames ?? []) {
+    const key = name.toLowerCase()
+    names.set(key, [...(names.get(key) ?? []), formula])
+  }
+  const tablesOf = new Map(workbook.sheets.map(({ name, tables = [] }) => [name, tables]))
   const tables = new Set(
     workbook.sheets.flatMap(({ tables = [] }) => tables.map(({ name }) => name?.toLowerCase())),
   )
@@ -112,18 +117,23 @@ export function comparedCells(
         if (external) return '0'
         if (address || !name || /^(?:TRUE|FALSE)$/i.test(name)) return undefined
         if (/^\s*\(/.test(formula.slice(end))) return undefined
-        const body = names.get(name.toLowerCase())
-        if (body !== undefined && depth < 8) return `(${plain(body, depth + 1)})`
+        const bodies = names.get(name.toLowerCase())
+        if (bodies && depth < 8)
+          return `(${bodies.map((body) => plain(body, depth + 1)).join(',')})`
         return tables.has(name.toLowerCase()) ? undefined : '0'
       },
       true,
     )
 
-  const pending = formulas.map(({ sheet, area, text }) => ({
-    sheet,
-    area,
-    text: plain(text.replace(/^=/, '')),
-  }))
+  const pending = formulas.map(({ sheet, area, text }) => {
+    const formula = text.replace(/^=/, '')
+    const cell = { row: area.startRow, column: area.startColumn, formula }
+    return {
+      sheet,
+      area,
+      text: plain(nameOwnTable(cell, tablesOf.get(sheet) ?? []) ?? formula),
+    }
+  })
   const readBy = ({ sheet, area, text }: PlacedFormula): Read[] => {
     const first = readsOf(text, sheet)
     const [rows, columns] = [area.endRow - area.startRow, area.endColumn - area.startColumn]

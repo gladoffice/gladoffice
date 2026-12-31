@@ -148,6 +148,14 @@ it('Replace is one undo step, with the sheet names in the formulas', async () =>
   expect(now()).toMatchObject({ name: 'DATA', cell: 'WORK', header: { left: 'PLAN' } })
 })
 
+it('Replace writes nothing into a workbook that could not be loaded in full', async () => {
+  const { ctx, run, now } = grid()
+  const was = now()
+  ctx.state.flags.preloadComplete = false
+  await expect(run()).rejects.toThrow('not loaded')
+  expect(now()).toEqual(was)
+})
+
 it('formats within a cell are written as rich text', async () => {
   const plain = { bold: false, italic: false, underline: false, strikethrough: false }
   const rich = [

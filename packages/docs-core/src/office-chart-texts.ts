@@ -79,8 +79,25 @@ export function chartLabels(root: El, name: string): ChartLabel[] | null {
 export async function writeChartLabels(
   pkg: Pkg,
   part: string,
-  changes: readonly { label: ChartLabel; text: string }[],
+  labels: readonly ChartLabel[],
+  given: readonly { label: ChartLabel; text: string }[],
 ): Promise<void> {
+  // the workbook's table takes the name of a column once
+  const taken = new Map(
+    labels.flatMap((label) =>
+      label.of === 'series' && !given.some((each) => each.label === label)
+        ? [[label.text.toLowerCase(), label.text] as const]
+        : [],
+    ),
+  )
+  const changes = given.map(({ label, text: base }) => {
+    if (label.of === 'category') return { label, text: base }
+    let text = base
+    const isTaken = () => (taken.get(text.toLowerCase()) ?? label.text) !== label.text
+    for (let n = 2; isTaken(); n++) text = base + n
+    taken.set(text.toLowerCase(), label.text)
+    return { label, text }
+  })
   const before = serialize(pkg.xml(part)!)
   for (const { label, text } of changes)
     for (const value of label.at) {
@@ -97,8 +114,8 @@ export async function writeChartLabels(
   }
   if (patch.categories) patch.categories = Array.from(patch.categories, (each) => each ?? null)
   const { editWorkbook } = await import('@gladoffice/docx-engine/chart-workbook')
-  // a workbook we cannot read stays as it is and never stops the translation, as at Docs' save
-  const edited = await editWorkbook(toBase64(held), before, { partPath: part, patch }).catch(
+  // a formula there stays, and a workbook we cannot read never stops the translation
+  const edited = await editWorkbook(toBase64(held), before, { partPath: part, patch }, true).catch(
     () => null,
   )
   if (edited) pkg.write(book, fromBase64(edited.base64))

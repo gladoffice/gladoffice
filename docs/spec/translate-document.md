@@ -61,7 +61,9 @@ translated, in a line (a name) and around whole paragraphs (a cover page, a tabl
 A Word file's chart (and a PowerPoint file's, for the CLI) keeps its categories and series names
 twice: in the chart, and in the workbook that Edit Data opens. Both get the translation, by the
 code that Docs' own chart edits use (`editWorkbook`), which also renames the columns of the table
-there; a workbook that cannot be read stays as it is. The names stay in a chart of two types, with
+there: two series that would get one name differ by a number in both places. A label that the
+workbook makes by a formula is translated in the chart alone, and a workbook that cannot be read
+stays as it is. The names stay in a chart of two types, with
 categories of several levels, or of the newer kinds (waterfall, funnel).
 
 The dialog says that content controls or chart names stay; the rest is in the help.
@@ -83,7 +85,7 @@ numbers, dates, error values, and what an array formula or a PivotTable fills.
   read as Excel reads them; a comparison with a place that only a calculation knows
   (`INDIRECT`, `OFFSET`) keeps every text of the cells.
 - **Sheet names** become legal and unique ones. They stay when a formula has the name as text, uses
-  `INDIRECT` or `CELL`, or the workbook has macros.
+  `INDIRECT` or `CELL`, or the workbook has macros; in these two cases the headers of tables stay too.
 - **A table's headers** are translated with every formula that names its columns.
 - **Comments with a thread** are signed by their authors, so they stay and are named.
 - A line break in a cell and a field code in a header (`&P`) are marks. A text Excel has no room for
@@ -227,6 +229,7 @@ texts and to find what is compared.
 - `a table of contents reads as its headings`
 - `the copy of a text box for older versions of Word gets the same text`
 - `a content control in a line is translated in its place`
+- `words put apart from a content control stand beside it, not in a second one`
 - `comments are translated, their authors and ids kept`
 - `a chart's categories and series names go into the chart and its workbook`
 - `a content control that shows data or holds a choice stays and is named`
@@ -241,6 +244,8 @@ texts and to find what is compared.
 - `formats and line breaks in a cell are marks and come back`
 - `a text that a formula or a lookup compares with stays and is named`
 - `what a compared formula shows stays where it comes from, through names and tables too`
+- `a comparison with a joined text, in its own table, or by a name of one sheet keeps its text`
+- `a place in a text, in a name too, keeps the sheet names and the headers of tables`
 - `shared formulas and rules count for all their cells`
 - `lists, filters and PivotTables keep their texts`
 - `another workbook keeps nothing, and a place made of texts keeps these and the sheet names`
@@ -276,6 +281,7 @@ texts and to find what is compared.
 
 - `a CSV is translated into a new .xlsx, and the tab stays`
 - `Replace is one undo step, with the sheet names in the formulas`
+- `Replace writes nothing into a workbook that could not be loaded in full`
 - `formats within a cell are written as rich text`
 - `a workbook that changed meanwhile, or is protected, is not replaced`
 - `a chart made in this session keeps its title and is named`
@@ -296,6 +302,7 @@ texts and to find what is compared.
 
 - `read --texts lists every text, and writeTexts writes a translation of them`
 - `one slide or page of the texts, counted from 0`
+- `one sheet of the texts is that one alone, also beside a name that ends in a !`
 - `a wrong id, wrong marks, other ops beside it and --track are refused, and the file stays`
 - `a workbook is translated with its sheet names, notes, header and chart, and its results stay`
 - `a workbook refuses a wrong id, wrong marks, a compared text and other ops, and stays`

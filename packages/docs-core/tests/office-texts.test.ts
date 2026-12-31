@@ -234,6 +234,19 @@ describe('a Word file', () => {
     ).rejects.toThrow(/marks/)
   })
 
+  it('words put apart from a content control stand beside it, not in a second one', async () => {
+    const file = word(
+      para(control(run('Ada'), '<w:id w:val="9"/>') + '<w:r><w:tab/></w:r>' + run('Signed')),
+    )
+    const [text] = (await officeTexts(file, 'docx')).texts
+    expect(text!.text).toBe('<1>Ada</1><2/><3>Signed</3>')
+    const xml = part(
+      await writeOfficeTexts(file, 'docx', { [text!.id]: '<1>Ada</1><2/> <3>Signé</3>' }, 'fr'),
+    )
+    expect(xml.match(/<w:sdt>/g)).toHaveLength(1)
+    expect(xml).toMatch(/<w:tab\/>.*> <.*Signé/)
+  })
+
   it('comments are translated, their authors and ids kept', async () => {
     const comments = `${HEAD}<w:comments ${NS}><w:comment w:id="3" w:author="Ada">${para('<w:r><w:annotationRef/></w:r>' + run('Too long'))}</w:comment></w:comments>`
     const file = word(para(run('Body')), { 'word/comments.xml': comments }, [
@@ -296,6 +309,37 @@ describe('a Word file', () => {
       .join('')
     for (const words of ['NORTH &amp; CO', 'SALES', 'COSTS']) expect(inBook).toContain(words)
     expect(inBook).not.toContain('Sales')
+
+    // the table there takes a name once: both places get the same
+    const same = await writeOfficeTexts(
+      file,
+      'docx',
+      Object.fromEntries(
+        (await officeTexts(file, 'docx')).texts
+          .filter(({ text }) => /Sales|Costs/.test(text))
+          .map(({ id }) => [id, 'Total']),
+      ),
+      'fr',
+    )
+    expect(part(same, 'word/charts/chart1.xml')).toMatch(/Total<.*Total2</)
+
+    const parts = unzipSync(file)
+    const sheets = unzipSync(parts['word/embeddings/book.xlsx']!)
+    const path = 'xl/worksheets/sheet1.xml'
+    sheets[path] = strToU8(
+      strFromU8(sheets[path]!).replace(
+        /<c r="A2"[^>]*>.*?<\/c>/,
+        '<c r="A2" t="str"><f>D2&amp;" &amp; co"</f><v>North &amp; co</v></c>',
+      ),
+    )
+    parts['word/embeddings/book.xlsx'] = zipSync(sheets)
+    const kept = unzipSync(await shouted(zipSync(parts)))
+    expect(strFromU8(kept['word/charts/chart1.xml']!)).toContain('NORTH &amp; CO')
+    const after = Object.values(unzipSync(kept['word/embeddings/book.xlsx']!)).map((bytes) =>
+      strFromU8(bytes),
+    )
+    expect(after.join('')).toContain('<f>D2&amp;" &amp; co"</f>')
+    expect(after.join('')).toContain('SALES')
 
     const two = withChart(
       `<c:barChart>${ser(0, 'Sales', 'B')}</c:barChart><c:lineChart>${ser(1, 'Costs', 'C')}</c:lineChart>`,
