@@ -37,7 +37,7 @@ const BAR: Mode[] = [
 ]
 
 /** one render: the rate, the seeded randomness and the length, with the shared sources */
-export class Kit {
+class Kit {
   constructor(
     readonly sr: number,
     readonly rng: Random,

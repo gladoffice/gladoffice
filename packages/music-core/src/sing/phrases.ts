@@ -21,7 +21,7 @@ export interface PhraseNote {
   syllable?: Syllable
 }
 
-export interface PlacedPhrase {
+interface PlacedPhrase {
   /** seconds in the piece of the first sample: the first note's start less its consonants */
   start: number
   /** seconds in the piece of the first note */

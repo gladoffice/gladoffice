@@ -16,7 +16,7 @@ import { STONE, adults, talker } from './places-kit'
 const SETTLED = 0.5
 
 /** a hall: seconds to die away, its strength, how much the walls swallow the highs */
-export type Hall = [decay: number, wet: number, damping?: number]
+type Hall = [decay: number, wet: number, damping?: number]
 
 /** a drinking glass's modes, as ratios of its lowest */
 export const GLASS = [1, 2.32, 4.25, 6.63]

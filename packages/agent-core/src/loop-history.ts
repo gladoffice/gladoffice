@@ -72,7 +72,7 @@ export function messageSize(m: AgentMessage): number {
 }
 
 /** A tool result without its pictures, saying so to the model. */
-export function withoutImages(r: AgentToolResult): AgentToolResult {
+function withoutImages(r: AgentToolResult): AgentToolResult {
   if (!r.images?.length) return r
   const { images: _images, ...rest } = r
   return { ...rest, output: `${r.output}\n${IMAGE_DROPPED_NOTE}` }

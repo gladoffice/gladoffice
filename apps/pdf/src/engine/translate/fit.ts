@@ -19,7 +19,7 @@ export interface Piece {
   show(size: string): string;
 }
 
-export interface Fitted {
+interface Fitted {
   pieces: Piece[];
   scale: number;
   overflows: boolean;

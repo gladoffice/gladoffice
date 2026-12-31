@@ -274,7 +274,7 @@ function clausePitch(clause: Syllable[], timed: Sound[], stop: number): Target[]
   return out
 }
 
-export interface Spoken {
+interface Spoken {
   audio: Float32Array
   /** each word's sounds, and each sound's length in samples */
   spans: WordTokens[]

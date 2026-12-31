@@ -115,7 +115,7 @@ export const voice = (
 }
 
 /** one voice of a crowd: when, how long, its pitch, its swell, its breath against that, its strength */
-export interface Call {
+interface Call {
   at: number
   long: number
   f0: Curve

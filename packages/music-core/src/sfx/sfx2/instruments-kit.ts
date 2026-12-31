@@ -18,8 +18,8 @@ export interface Band extends Room {
   /** timing, tuning and vibrato: apart from the noise, whose length depends on the rate */
   events: Random
 }
-export type StringName = keyof typeof STRINGS
-export type WindName = keyof typeof WINDS
+type StringName = keyof typeof STRINGS
+type WindName = keyof typeof WINDS
 
 /** a random share of ± `spread` */
 export const stray = (c: Band, spread: number) => spread * (2 * c.events.next() - 1)
@@ -77,7 +77,7 @@ const TOUCH: Record<StringName, Touch> = {
   sitar: { knock: [2800, 0.8, 0.06, 0.0005, 0.005] },
 }
 
-export interface Pluck {
+interface Pluck {
   /** dB an octave above 500 Hz: a harder stroke is a brighter one */
   hard?: number
   /** the string is stopped after so many seconds */

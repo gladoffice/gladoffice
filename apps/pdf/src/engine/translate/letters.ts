@@ -64,7 +64,7 @@ export interface Drawing {
   page: Rect;
 }
 
-export interface Drawn {
+interface Drawn {
   object: number;
   /** the form it is in, or 0 */
   form: number;

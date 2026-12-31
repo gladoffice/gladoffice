@@ -26,7 +26,7 @@ import { VOICE_TYPES } from '../video/audio/record'
 /** small letters stay sharp when zoomed in on; ten minutes still fit in a data URL */
 const SCREEN_BITS = 4_000_000
 
-export interface ScreenDevices {
+interface ScreenDevices {
   screen: MediaStream
   voice?: MediaStream | undefined
   camera?: MediaStream | null
