@@ -3,7 +3,7 @@
 # @gladoffice/music
 
 The Music editor (Svelte 5) for `.gladmusic`: the score drawn with VexFlow, note, chord
-and lyrics entry, a piano roll and a drum grid, recording from a MIDI keyboard or a hummed melody,
+and lyrics entry, guitar and bass tablature, a piano roll and a drum grid, recording from a MIDI keyboard or a hummed melody,
 tracks and their instruments, playback through the in-browser synthesizer in a Worker, import of
 MusicXML, MuseScore, MIDI and ABC, export as audio, as one file per track and as score PDF or
 image, and the agent surface. The shell mounts it in its page. Score model, ops and
