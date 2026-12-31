@@ -10,6 +10,7 @@ import {
   IFormulaRuntimeService,
   Interpreter,
   NumberValueObject,
+  type ArrayValueObject,
   type BaseAstNode,
   type BaseReferenceObject,
   type BaseValueObject,
@@ -67,8 +68,19 @@ function groupsOf(trees: readonly Tree[], readersOf: (tree: Tree) => Tree[]) {
 }
 
 /// What a cell not known yet may hold. A formula that gives the same with each does not need it:
-/// a reference in the branch IF does not take, ROWS(A1:A5) in A1.
-const UNKNOWN = [null, ErrorValueObject.create(ErrorType.NA), NumberValueObject.create(0)]
+/// a reference in the branch IF does not take, ROWS(A1:A5) in A1. The number is one that no
+/// formula falls back to: IFERROR(A1,0) makes 0 of an empty cell and of an error.
+const UNKNOWN = [null, ErrorValueObject.create(ErrorType.NA), NumberValueObject.create(7.25)]
+
+/** What a result shows, to compare it with another. */
+const shown = (value: BaseValueObject): string =>
+  JSON.stringify(
+    value.isArray()
+      ? (value as ArrayValueObject)
+          .getArrayValue()
+          .map((row) => row.map((cell) => cell && !cell.isNull() && cell.getValue()))
+      : !value.isNull() && value.getValue(),
+  )
 
 export function installCircularFormulas(
   runtime: UniverRuntime,
@@ -95,7 +107,7 @@ export function installCircularFormulas(
     if (!value)
       service.getUnitData()[tree.unitId]?.[tree.subUnitId]?.setValue(tree.row, tree.column, {})
   }
-  /** Its value now; null for one of several cells or one that comes later. */
+  /** Its value now; null for one that comes later. */
   const resultOf = (tree: Tree): BaseValueObject | null => {
     const node = generator._getTreeNode(tree)
     if (interpreter.checkAsyncNode(node)) return null
@@ -107,7 +119,7 @@ export function installCircularFormulas(
     const value = result.isReferenceObject()
       ? (result as unknown as BaseReferenceObject).toArrayValueObject()
       : result
-    return value.isArray() && !isSingleCell(value) ? null : firstValue(value)
+    return value.isArray() && !isSingleCell(value) ? value : firstValue(value)
   }
 
   const calculate = (readers: ReadonlyMap<Tree, Tree[]>) => {
@@ -119,14 +131,14 @@ export function installCircularFormulas(
     // one put back is met again at the end
     for (const tree of queue) {
       queue.delete(tree)
-      const results = UNKNOWN.map((value) => {
+      let result: BaseValueObject | null = null
+      const results = new Set<string | null>()
+      for (const value of UNKNOWN) {
         for (const read of reads.get(tree)!) if (unknown.has(read)) write(read, value)
-        return resultOf(tree)
-      })
-      const [result] = results
-      const same = (other: BaseValueObject | null) =>
-        other?.isNull() === result?.isNull() && other?.getValue() === result?.getValue()
-      if (!result || !results.every(same)) continue
+        result = resultOf(tree)
+        results.add(result && shown(result))
+      }
+      if (!result || results.size > 1) continue
       unknown.delete(tree)
       write(tree, result)
       for (const reader of readers.get(tree)!) if (unknown.has(reader)) queue.add(reader)
@@ -142,9 +154,16 @@ export function installCircularFormulas(
     const listed = new Map(runList.map((tree) => [tree.treeId, tree]))
     const readersOf = (tree: Tree) => {
       const at = tree.toRTreeItem()
-      const ids = new Set(this._dependencyManagerService.searchDependency(at))
-      for (const id of this._dependencyRTreeCacheForAddressFunction.bulkSearch(at)) ids.add(id)
-      return [...ids].flatMap((id) => listed.get(id) ?? [])
+      const readers: Tree[] = []
+      for (const ids of [
+        this._dependencyManagerService.searchDependency(at),
+        this._dependencyRTreeCacheForAddressFunction.bulkSearch(at),
+      ])
+        for (const id of ids) {
+          const reader = listed.get(id)
+          if (reader) readers.push(reader)
+        }
+      return readers
     }
     const groups = groupsOf(runList, readersOf)
     if (!groups.some(({ circular }) => circular)) return false

@@ -18,4 +18,10 @@ it('a filled formula pasted where its reference leaves the sheet is #REF!', asyn
   await live.settle(300)
   expect(live.cell('Sheet1', 'A1')).toBe('=#REF!+I1 → #REF!')
   expect(live.cell('Sheet1', 'D5')).toBe('=K4+L5 → 0')
+  // a name nobody defined that reads as a cell past the last column
+  sheet.getRange('E4').setValue({ f: '=YTD2025+1', si: 'name' })
+  sheet.getRange('E5').setValue({ si: 'name' })
+  await live.settle(300)
+  expect(live.cell('Sheet1', 'E4')).toBe('=YTD2025+1 → #NAME?')
+  expect(live.cell('Sheet1', 'E5')).toMatch(/ → #NAME\?$/)
 })

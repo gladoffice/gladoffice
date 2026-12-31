@@ -2504,9 +2504,10 @@ whose target names no part refuses`.
     the values a PDF export shows), in memory before the one write. `fullCalcOnLoad` stays set.
     What the engine cannot compute stays without a value, never with a wrong one, and so does all
     that rests on it, directly or through others (`countedResults`): a function it lacks (also inside
-    `IFERROR`; `CELL` and `INFO` count as lacking, as it computes them for some arguments only), a circle, a formula
+    `IFERROR`; `CELL` and `INFO` count as lacking, as it computes them for some arguments only), a formula
     with an `_xHHHH_` escape, an error only the engine has (Excel's own errors are stored), and
-    every formula of a workbook with array formulas or with such an escape in a text. `NOW`, `RAND` and the like keep
+    every formula of a workbook with array formulas or with such an escape in a text. A circle is 0
+    (Circular formulas): `a new workbook has 0 for a circle, and no value beside a text with an escape`. `NOW`, `RAND` and the like keep
     the value of that moment until the file is recalculated. The report counts both:
     `engine_values` and `formulas_without_value`. An existing workbook gets none. Tests:
     `a new workbook leaves what the engine cannot compute without a value`, `a formula that hides
@@ -4352,9 +4353,13 @@ its function comes`.
   (`circular-formulas.ts`) and in the headless engine (`Model::evaluate_cell`). What counts is
   what the result needs, not what the formula names: `=IF(A1=1,0,D1)` breaks the circle while A1
   is 1, and `=ROWS(A1:A5)` in A1 is 5. The grid tries each formula of a circle with its unknown
-  cells empty, an error and 0; one that always gives the same has that result. A workbook that Excel
+  cells empty, an error and a number (7.25, as `IFERROR(A1,0)` makes 0 of the others); one that
+  always gives the same has that result. A workbook that Excel
   calculates iteratively (`calcPr/@iterate`) is not covered: the grid runs each formula once, as
-  before, and the headless engine leaves the file's values. Nothing says that a formula is
+  before, and the headless engine leaves the file's values. Known limits: a formula of a seeming circle that
+  uses `RAND` differs at each try and so is 0; a formula that reads its own spill
+  (`=SEQUENCE(2)+A2` in A1) is not found; the headless engine calls circular only what it met on
+  the way, so where an error ends `SUM` early, a cell after it may count from the 0. Nothing says that a formula is
   circular: Error Checking lists error values, which 0 is not. Acceptance
   (`apps/sheets/tests/circular-formulas.test.ts`):
   `a circular formula is 0 and what reads it is calculated from 0, whatever is edited, undone or redone`,

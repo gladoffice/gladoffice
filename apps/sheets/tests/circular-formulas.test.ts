@@ -52,8 +52,15 @@ it('a formula that only seems circular has its result', async () => {
     B5: '=COUNT(B5:B9)',
     B6: '=IFERROR(B6,7)',
     B7: '=SUM(INDIRECT("B7:B8"))',
+    // the unknown value hidden by IFERROR
+    E1: '=IFERROR(E1,0)+1',
+    F1: '=IFERROR(F2,0)+5',
+    F2: '=IF(TRUE,10,F1)',
+    // several cells
+    G1: '=IF(TRUE,SEQUENCE(2),G1)',
   })
   expect(values('B1', 'C1', 'D1', 'B3', 'B4', 'B5', 'B6', 'B7')).toEqual([0, 10, 20, 5, 0, 0, 0, 0])
+  expect(values('E1', 'F1', 'F2', 'G1', 'G2')).toEqual([0, 15, 10, 1, 2])
   await type({ A1: '0' })
   expect(values('B1', 'C1', 'D1')).toEqual([0, 0, 0])
 })

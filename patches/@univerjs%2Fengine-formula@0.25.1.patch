@@ -21,13 +21,16 @@ index 74cbd12be37f46790162692ff304b20783b9eab2..afd99958cbadc1a78cd72cc68af903a4
  					deleteFormulaIdMap.set(formulaId, {
  						r,
  						c,
-@@ -11242,7 +11250,8 @@ var ReferenceNode = class extends BaseAstNode {
+@@ -11242,7 +11250,11 @@ var ReferenceNode = class extends BaseAstNode {
  		referenceObject.setCurrentRowAndColumn(currentRow, currentCol);
  		const { x, y } = this.getRefOffset();
  		referenceObject.setRefOffset(x, y);
 -		if (!this._isPrepareMerge && referenceObject.isExceedRange()) this.setValue(ErrorValueObject.create("#NAME?"));
-+		// Modified by GladOffice: a reference that a shared formula moved off the sheet is #REF!, as its text reads.
-+		if (!this._isPrepareMerge && referenceObject.isExceedRange()) this.setValue(ErrorValueObject.create(x || y ? "#REF!" : "#NAME?"));
++		if (!this._isPrepareMerge && referenceObject.isExceedRange()) {
++			// Modified by GladOffice: a reference that a shared formula moved off the sheet is #REF!, as its text reads.
++			referenceObject.setRefOffset();
++			this.setValue(ErrorValueObject.create(referenceObject.isExceedRange() ? "#NAME?" : "#REF!"));
++		}
  		else this.setValue(referenceObject);
  	}
  	setRefOffset(x = 0, y = 0) {
