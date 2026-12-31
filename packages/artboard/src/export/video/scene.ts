@@ -766,7 +766,8 @@ export function frameScene(
     const steady = (draw: PageDraw | undefined, op: DrawOp) =>
       !!draw && !!input(draw.page).meta.layers[op.layer]?.steady
     // a black screen over the picture keeps it on the page
-    const first = current.ops.findLastIndex((op) => !steady(current, op)) + 1
+    let first = current.ops.length
+    while (first > 0 && steady(current, current.ops[first - 1]!)) first--
     if (out[0]?.ops.some((op) => steady(out[0], op)) && first < current.ops.length)
       current.over = current.ops.splice(first)
   }
