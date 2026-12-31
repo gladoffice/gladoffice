@@ -245,6 +245,8 @@ describe('viewer', () => {
       await press('PageUp', 'ArrowUp')
       expect(at()).toBe('1')
       expect(scroller.scrollTop).toBe(0)
+      await press('ArrowLeft')
+      expect(at()).toBe('0')
       await press('End')
       expect(scroller.scrollTop).toBe(rows * ROW_HEIGHT)
       // the rows drawn follow: the last row is on screen
