@@ -117,7 +117,7 @@ export const stage: Sfx1Module[] = [
     1.4,
     (c) => {
       // two high strings a semitone apart, trembling, over slow low pulses
-      const shiver: Curve = (t) => 0.55 + 0.45 * Math.abs(Math.sin(Math.PI * 9 * t))
+      const shiver: Curve = (t) => 0.35 + 0.65 * Math.abs(Math.sin(Math.PI * 13 * t))
       const rise = c.drift(4)
       for (const n of [76, 77]) {
         const x = c.tone(midi(n), harmonics(12, 1.25))
@@ -133,10 +133,10 @@ export const stage: Sfx1Module[] = [
       }
       c.under(c.hiss('band', 4200, 0.8), 0.012, (t) => shiver(t) * (0.3 + rise(t)), true)
       c.under(c.tone(midi(40), harmonics(10, 1.2)), 0.05, (t) => 0.7 + 0.4 * rise(t), true)
-      for (const [k, n] of [28, 28, 28, 29].entries()) {
-        c.far(pluck(c, midi(n) * 2, 0.5, 0.3), 0.25 + 2 * k, 0.32)
-        c.far(thump(c.sr, 90, 48, 0.008, 0.12), 0.25 + 2 * k, 0.2)
-        c.far(pluck(c, midi(n) * 2, 0.3, 0.3), 0.75 + 2 * k, 0.18)
+      for (const [k, n] of [28, 28, 31, 27].entries()) {
+        c.far(pluck(c, midi(n) * 2, 0.5, 0.3), 0.25 + 2 * k, 0.16)
+        c.far(thump(c.sr, 90, 48, 0.008, 0.12), 0.25 + 2 * k, 0.1)
+        c.far(pluck(c, midi(n) * 2, 0.3, 0.3), 0.75 + 2 * k, 0.09)
       }
       // the wood of the bow on the strings
       for (let k = 0; k < 7; k++)
@@ -380,8 +380,8 @@ export const tales: Sfx1Module[] = [
       // far away, a music box runs down
       for (const [at, n] of [
         [2.9, 88],
-        [3.2, 83],
-        [3.56, 84],
+        [3.2, 84],
+        [3.56, 83],
         [4, 80],
         [4.6, 81],
       ] as const)
@@ -466,10 +466,17 @@ export const tales: Sfx1Module[] = [
         62, 69, 67, 65, 64, 65, 67, 62, 60, 62, 64, 65, 67, 65, 64, 60, 62, 69, 71, 72, 71, 69, 67,
         65, 64, 62, 60, 64, 62, 62,
       ]
+      // the same note sounds the same each time: one render for each
+      const strings = new Map<number, Signal>()
+      const string = (n: number, tau: number) => {
+        const x = strings.get(n) ?? pluck(c, midi(n), tau)
+        strings.set(n, x)
+        return x
+      }
       for (const [k, n] of tune.entries())
-        if (k % 5 !== 4) c.far(pluck(c, midi(n), 0.42), 0.1 + k / 3 + 0.012 * c.ev.next(), 0.3)
+        if (k % 5 !== 4) c.far(string(n, 0.42), 0.1 + k / 3 + 0.012 * c.ev.next(), 0.3)
       for (const [k, n] of [50, 57, 48, 55, 50, 57, 48, 57, 50, 50].entries())
-        c.far(pluck(c, midi(n), 0.6), 0.1 + k, 0.26)
+        c.far(string(n, 0.6), 0.1 + k, 0.26)
       // mugs on the table, and two that meet
       for (const [at, g] of [
         [1.5, 0.5],
@@ -589,7 +596,7 @@ export const tales: Sfx1Module[] = [
             0.0004,
           ),
           at,
-          0.36,
+          0.24,
         )
       for (const at of [3.05, 8.55, 8.7]) c.far(knock(c, 560, 0.02, WOOD, 0.8), at, 0.35)
       c.near(dull(c, borrow(c, materials, 'cloth-snap'), 2200), 8.9, 0.3)
