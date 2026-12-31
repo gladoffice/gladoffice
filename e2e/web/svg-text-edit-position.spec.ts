@@ -195,6 +195,7 @@ async function offsets(
 
 test('the caret stands at the drawn letters where the box lays its own out otherwise', async ({
   page,
+  browserName,
 }, testInfo) => {
   await page.goto('/')
   const path = testInfo.outputPath('carets.svg')
@@ -215,16 +216,20 @@ test('the caret stands at the drawn letters where the box lays its own out other
   const text = (id: string) => svg.locator(`.artboard [data-node-id="${id}"] text`)
   /** how far the caret is from the drawn place before character `index` (-1: after the last) */
   const off = (id: string, index: number) =>
-    text(id).evaluate((element: SVGTextElement, at) => {
-      const last = element.getNumberOfChars() - 1
-      const place = at < 0 ? element.getEndPositionOfChar(last) : element.getStartPositionOfChar(at)
-      // the drawn run's right edge: WebKit gives a squeezed text's places unsqueezed
-      const run = element.getBBox()
-      const x = at < 0 ? run.x + run.width : place.x
-      const drawn = new DOMPoint(x, place.y).matrixTransform(element.getScreenCTM()!).x
-      const mark = document.querySelector('.canvas-text-mark.is-caret')
-      return mark ? Math.abs(mark.getBoundingClientRect().left - drawn) : Infinity
-    }, index)
+    text(id).evaluate(
+      (element: SVGTextElement, [at, byRun]) => {
+        const last = element.getNumberOfChars() - 1
+        const place =
+          at < 0 ? element.getEndPositionOfChar(last) : element.getStartPositionOfChar(at)
+        const run = element.getBBox()
+        const x = at < 0 && byRun ? run.x + run.width : place.x
+        const drawn = new DOMPoint(x, place.y).matrixTransform(element.getScreenCTM()!).x
+        const mark = document.querySelector('.canvas-text-mark.is-caret')
+        return mark ? Math.abs(mark.getBoundingClientRect().left - drawn) : Infinity
+      },
+      // WebKit gives a squeezed text's places unsqueezed; Firefox on a Mac gives the run 2 px more
+      [index, browserName === 'webkit'] as const,
+    )
   const edit = async (id: string) => {
     // on its first letter: a spaced-out text has nothing between its letters
     const on = await text(id).evaluate((element: SVGTextElement) => {
@@ -279,7 +284,6 @@ for (const [zoom, steps] of [
 ] as const) {
   test(`the editing box draws the text where the drawing shows it at ${zoom}`, async ({
     page,
-    browserName,
   }, testInfo) => {
     await page.goto('/')
     const path = testInfo.outputPath('texts.svg')
@@ -320,17 +324,10 @@ for (const [zoom, steps] of [
       // (the browser may hint HTML letters a pixel apart from SVG ones). Windows keeps the
       // stretched text's first letter's anti-aliased edge at its own size, so the 5.35 times
       // stretch widens it 5–6 px at every zoom (svg-editor.md, its known limit). Read from the
-      // CI runner's screenshots only, not yet confirmed on a real Windows machine (TODO.md).
-      // Firefox on a Mac sets the letters 2–3 px towards the line's start at every zoom, 9–11 px
-      // in the stretched text (svg-editor.md, the same place)
-      const stretched = id === 'stretched'
-      const limit = (edge: number) => {
-        if (process.platform === 'darwin' && browserName === 'firefox') return stretched ? 11 : 3
-        return edge === 0 && stretched && process.platform === 'win32' ? 6 : 2
-      }
+      // CI runner's screenshots only, not yet confirmed on a real Windows machine (TODO.md)
       layout.forEach((delta, edge) =>
         expect(Math.abs(delta), `${id} layout: ${layout.join(', ')}`).toBeLessThanOrEqual(
-          limit(edge),
+          edge === 0 && id === 'stretched' && process.platform === 'win32' ? 6 : 2,
         ),
       )
     }

@@ -201,6 +201,23 @@ export function textEditBoxFor(
 }
 
 /**
+ * The drawn run's box from its first letter to its last. Firefox on a Mac gives a text's
+ * `getBBox` 2 px more before the first letter and after the last (stretched with a set length);
+ * no other difference of the two is taken away, as WebKit's places of squeezed letters are wrong.
+ */
+function runBox(element: SVGTextElement): Pick<DOMRect, 'x' | 'y' | 'width' | 'height'> {
+  const { x, y, width, height } = element.getBBox()
+  const count = element.getNumberOfChars?.() ?? 0
+  if (count === 0) return { x, y, width, height }
+  const start = element.getStartPositionOfChar(0).x
+  const end = element.getEndPositionOfChar(count - 1).x
+  const room = Math.min(start, end) - x
+  const after = x + width - Math.max(start, end)
+  if (room <= 0 || Math.abs(room - after) > 0.01) return { x, y, width, height }
+  return { x: x + room, y, width: width - room - after, height }
+}
+
+/**
  * The box for a drawn text, measured from the canvas's `<text>`: its resolved font, spacing,
  * direction and white space, and the drawn run's box (its line: the font's ascent and
  * descent around the baseline as the text sets it, a `dominant-baseline` or `baseline-shift`
@@ -236,7 +253,7 @@ export function measureTextEditBox(
       wordSpacing: px(style.wordSpacing),
       font,
     }
-    const run = element.getBBox()
+    const run = runBox(element)
     if (!(run.height > 0)) return { ...measured, drawn: undefined }
     return {
       ...measured,

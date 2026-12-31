@@ -190,4 +190,39 @@ describe('the text editing box', () => {
     )
     expect(plain).toEqual(textEditBoxFor(text, at(1, 2)))
   })
+
+  it('a browser that gives the run more room at both ends has the box on the letters', () => {
+    const measure = (places: number[], run: { x: number; width: number }, rtl = false) =>
+      measureTextEditBox(
+        {
+          ownerDocument: {
+            defaultView: {
+              getComputedStyle: () => ({
+                fontSize: '20px',
+                letterSpacing: 'normal',
+                wordSpacing: 'normal',
+                getPropertyValue: (name: string) => (name === 'direction' && rtl ? 'rtl' : ''),
+              }),
+            },
+          },
+          textContent: 'ab',
+          getAttribute: () => null,
+          getBBox: () => ({ y: -16, height: 21, ...run }),
+          getNumberOfChars: () => places.length - 1,
+          getStartPositionOfChar: (index: number) => ({ x: places[index] }),
+          getEndPositionOfChar: (index: number) => ({ x: places[index + 1] }),
+        } as unknown as SVGTextElement,
+        text,
+        at(0, 0),
+      ).drawn
+    // Firefox on a Mac: 2 px before the first letter and 2 px after the last
+    expect(measure([0, 12, 24], { x: -2, width: 28 })).toMatchObject({
+      left: 0,
+      width: 24,
+      stops: [0, 12, 24],
+    })
+    expect(measure([24, 12, 0], { x: -2, width: 28 }, true)).toMatchObject({ left: 0, width: 24 })
+    // letters whose places say something else (WebKit's squeezed ones) leave the run as it is
+    expect(measure([0, 30, 60], { x: 0, width: 24 })).toMatchObject({ left: 0, width: 24 })
+  })
 })
