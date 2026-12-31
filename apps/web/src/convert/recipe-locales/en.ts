@@ -51,7 +51,7 @@ export const en = {
   'only word': 'This recipe takes Word files',
   'office notFound': '“{find}” was not found',
   'office left':
-    '“{find}” still stands in {n} places that this step does not change, such as formulas, numbers, fields or links',
+    '“{find}” still stands in {n, plural, one {# place} other {# places}} that this step does not change, such as formulas, numbers, fields or links',
   'office signature': 'The digital signature was removed, as the file changed',
   noQuality: '{format} has no quality to lower; convert it to JPEG, WebP or AVIF',
   animated: 'An animated picture would lose its frames',
