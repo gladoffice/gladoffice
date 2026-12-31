@@ -7,6 +7,7 @@ import {
   KIND_PROBLEM,
   PROBLEM_KIND,
   PROVIDER_PROBLEMS,
+  waitSeconds,
   type ProviderErrorKind,
   type ProviderProblem,
 } from './provider-problems'
@@ -48,13 +49,16 @@ export type { ProviderErrorKind, ProviderProblem } from './provider-problems'
  */
 export class ProviderError extends Error {
   readonly problem: ProviderProblem
+  /** `rate-limit`: the whole seconds the provider asks to wait, when it says. */
+  readonly wait: number | undefined
   constructor(
     readonly kind: ProviderErrorKind,
     message: string,
     problem?: ProviderProblem,
-    options?: ErrorOptions,
+    options?: ErrorOptions & { wait?: number | undefined },
   ) {
     super(message, options)
+    this.wait = options?.wait
     this.name = 'ProviderError'
     this.problem = problem ?? KIND_PROBLEM[kind]
   }
@@ -66,10 +70,13 @@ function streamError(data: string): ProviderError {
   const status =
     Number(/"code":\s*([45]\d\d)\b/.exec(data)?.[1]) ||
     (/rate_limit|insufficient_quota/.test(data) && 429) ||
+    (/context_length_exceeded/.test(data) && 400) ||
     (/overloaded|server_error|"api_error"/.test(data) && 500)
   if (!status) return invalid()
   const problem = classifyStatus(status, data)
-  return new ProviderError(PROBLEM_KIND[problem], PROVIDER_PROBLEMS[problem], problem)
+  return new ProviderError(PROBLEM_KIND[problem], PROVIDER_PROBLEMS[problem], problem, {
+    wait: problem === 'rate-limit' ? waitSeconds(null, data) : undefined,
+  })
 }
 const connectionLost = () =>
   new ProviderError('network', PROVIDER_PROBLEMS['connection-lost'], 'connection-lost')
@@ -278,6 +285,9 @@ export function geminiToolInput(call: Json): Json {
 export function cutOff(call: Omit<ToolCall, 'input' | 'truncated'>): ToolCall {
   return { ...call, input: {}, truncated: true }
 }
+/** An answer that filled the context was cut off, as one at the output limit. */
+export const anthropicStop = (reason: unknown): string =>
+  reason === 'model_context_window_exceeded' ? 'max_tokens' : string(reason)
 export function assertCompletedTools(provider: Provider, completion: Completion): void {
   if (['content_filter', 'refusal', 'safety'].includes(completion.stopReason))
     throw new ProviderError('endpoint', PROVIDER_PROBLEMS['bad-request'], 'bad-request')
@@ -423,7 +433,7 @@ export async function readProviderStream(
           if (!block || block.closed) throw invalid()
           block.closed = true
         } else if (type === 'message_delta') {
-          stopReason = string(object(json.delta).stop_reason) || stopReason
+          stopReason = anthropicStop(object(json.delta).stop_reason) || stopReason
           usage = mergeUsage(usage, usageOf('anthropic', json))
         } else if (type === 'message_stop') {
           if (!anthropicStarted || !stopReason || [...blocks.values()].some((b) => !b.closed))

@@ -226,4 +226,6 @@ export default {
   unlockWrong: 'A frase secreta está incorreta.',
   unlockButton: 'Desbloquear',
   unlockCancel: 'Cancelar',
+  problem_quota:
+    'The account with this provider has no balance or quota left. Check your plan and balance with the provider.',
 } satisfies AiPanelStrings

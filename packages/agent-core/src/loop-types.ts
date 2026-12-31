@@ -64,6 +64,11 @@ export interface AgentLoopOptions<TSnapshot = unknown> {
   maxHistory?: number
   /** Context compaction; false disables it (enabled by default with default thresholds) */
   compaction?: CompactionOptions | false
+  /**
+   * Whether a transport error says that the request was too large for the model: the loop then
+   * makes the conversation smaller and sends it again (docs/spec/ai.md, Provider limits).
+   */
+  tooLarge?(error: string): boolean
   /** capture rollback state; invoked right before tools run (see snapshotBefore) */
   captureSnapshot?(): TSnapshot
   /** wrap instruction + skill context into the user message text */

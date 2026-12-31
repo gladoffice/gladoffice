@@ -12,6 +12,7 @@
     CONFIRM_UNIT_KEYS,
     foldedSummary,
     lastFailedNote,
+    PHASE_TEXT,
     type AgentPanelProps,
     type AgentPanelSnapshot,
   } from './agent-panel'
@@ -29,7 +30,7 @@
     type AcpProblem,
     type ProviderProblem,
   } from './provider-problems'
-  import type { AcpProblemNote } from './agent-session-types'
+  import type { AgentFailure } from './agent-session-types'
   import { isDesktopAi } from './settings'
 
   let {
@@ -138,14 +139,11 @@
     }
   })
   /** A failure in words: the provider's or local agent's problem when known, else the coarse kind. */
-  const failureText = (
-    problem: ProviderProblem | null | undefined,
-    kind: Parameters<typeof agentPanelErrorKey>[0],
-    acp?: AcpProblemNote | null,
-  ) =>
+  const failureText = ({ acp, problem, errorKind, wait }: AgentFailure) =>
     (acp && problemTexts[`acp:${acp.problem}`]) ||
+    (wait && t('rateLimitWait', { minutes: number(Math.ceil(wait / 60)) })) ||
     (problem && problemTexts[problem]) ||
-    t(agentPanelErrorKey(kind))
+    t(agentPanelErrorKey(errorKind))
   // long prompts fold after this many lines
   const FOLD_LINES = 20
   const queueDisabled = $derived(
@@ -372,7 +370,7 @@
             <div class="note failed row" data-note="failed">
               <p>
                 {t('failedNote')}
-                {failureText(message.problem, message.errorKind, message.acp)}
+                {failureText(message)}
                 {#if message.acp?.command}<code dir="ltr">{message.acp.command}</code>{/if}
               </p>
               {#if index === lastFailed && snapshot.hasLastRequest && available}
@@ -485,7 +483,8 @@
       {#if snapshot.queueCanceled}{t('stopping')}
       {:else if snapshot.undoPending}{t('undoPending')}
       {:else if snapshot.session.status === 'running' && snapshot.session.phase}{t(
-          snapshot.session.phase === 'thinking' ? 'phaseThinking' : 'phaseWritingStep',
+          PHASE_TEXT[snapshot.session.phase],
+          { seconds: number(snapshot.session.wait ?? 0) },
         )}
       {:else if snapshot.session.status !== 'idle'}{t(snapshot.session.status)}
       {:else if snapshot.queuePending}{t('preparing')}
@@ -495,11 +494,7 @@
           snapshot.attachmentError
         ]}
       {:else if snapshot.notice}{t(snapshot.notice)}
-      {:else if snapshot.session.error}{failureText(
-          snapshot.session.problem,
-          snapshot.session.errorKind,
-          snapshot.session.acp,
-        )}
+      {:else if snapshot.session.error}{failureText(snapshot.session)}
       {:else if snapshot.session.stopped}{t('stopped')}{/if}
     </div>
     {#if available}
