@@ -10,7 +10,7 @@ import { maskComment, withChannelMask } from './channel-mask'
 import { streamInfo } from './flac-decode'
 import type { Channels } from './model'
 import type { MediaExt } from './project-fields'
-import { isScoreBytes } from './score-bytes'
+import { isGladsoundBytes, isScoreBytes } from './score-bytes'
 import { speakersOf } from './speakers'
 import { withTags } from './tags'
 import { isWav } from './wav'
@@ -77,6 +77,7 @@ export function mediaExtOf(b: Uint8Array): MediaExt | undefined {
   if (tag(body, 0) === 'fLaC') return 'flac'
   if (body[0] === 0xff && (body[1]! & 0xe0) === 0xe0) return (body[1]! & 0x06) === 0 ? 'aac' : 'mp3'
   if (body !== b) return 'mp3'
+  if (isGladsoundBytes(b)) return 'gladsound'
   return isScoreBytes(b) ? 'gladmusic' : undefined
 }
 

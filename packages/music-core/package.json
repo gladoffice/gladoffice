@@ -15,6 +15,7 @@
     "./sfx-ids": "./src/sfx/ids.ts",
     "./sfx-search": "./src/sfx/search.ts",
     "./sfx-synth": "./src/sfx/synth.ts",
+    "./sound-file": "./src/sfx/gladsound.ts",
     "./sfx-synth-check": "./src/sfx/synth-check.ts",
     "./sfx-synth-shape": "./src/sfx/synth-shape.ts",
     "./sfx-measure": "./src/sfx/measure.ts",

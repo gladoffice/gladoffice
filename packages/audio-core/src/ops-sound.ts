@@ -33,6 +33,17 @@ const SEED: JsonSchema = {
   minimum: 0,
 }
 
+/** a sound made of layers in place of a name; `./gladsound` checks it, the hosts' guide describes it */
+export const DOCUMENT: JsonSchema = {
+  type: 'object',
+  description: 'a .gladsound document, {"layers":[…]} (guide audio sound)',
+}
+/** the ops that take a `document`, and the field it stands in for: exactly one is given */
+export const OR_DOCUMENT: Partial<Record<string, string>> = {
+  insertSound: 'sound',
+  replaceSound: 'file',
+}
+
 const PLACE: Record<string, JsonSchema> = {
   track: text('track id from audio_read (default: the selected track, else the first)'),
   at: num('where, seconds (default: the cursor)', 0),
@@ -49,11 +60,11 @@ export const SOUND_OPS = {
     group: 'sound',
     fields: {
       sound: { type: 'string', description: "the sound effect's id" },
+      document: DOCUMENT,
       ...PLACE,
       gainDb: num('dB relative to the sound (default 0)', -60, 12),
       mode: oneOf(['insert', 'overlay'], 'default insert'),
     },
-    required: ['sound'],
   },
   insertSynth: {
     group: 'sound',
