@@ -14,7 +14,6 @@ import { Buffer } from 'buffer'
 import type { SlideSize } from './types'
 import { readAuthors } from './comments'
 import { hasPicturesOf, nextMasterNumber, numberLayouts } from './glad/new-parts'
-import { defaultStyleXml } from './glad/presentation-order'
 import { withRelationshipPrefix } from './glad/quotes'
 import { renewCommentIds, slideTargets, type SlideLinks } from './glad/slide-copy'
 import { PackageArchive, relsPathFor, resolveTarget, type Relationship } from './zip'
@@ -41,8 +40,6 @@ export interface SlideBundleChain {
   /** the chain parts and everything they reference, base64 like `parts` */
   readonly parts: Readonly<Record<string, string>>
   readonly contentTypes: Readonly<Record<string, string>>
-  /** the source deck's `p:defaultTextStyle`, which text outside a placeholder inherits */
-  readonly defaultTextStyle?: string
 }
 
 export interface SlideBundle {
@@ -180,7 +177,6 @@ export function collectSlideBundle(
       ...(c.themePath ? { themePath: c.themePath } : {}),
       parts: chainParts,
       contentTypes: chainCT,
-      defaultTextStyle: defaultStyleXml(archive.readText('ppt/presentation.xml') ?? ''),
     }
   }
 

@@ -3,7 +3,8 @@
 import * as engine from '../index'
 import { dropUnusedAuthors } from './comment-authors'
 import { beginParseMemo, endParseMemo, withParseMemo } from './parse-memo'
-import { fitBundle } from './paste-fit'
+import { type CopiedSlide, fitBundle } from './paste-fit'
+import { defaultStyleXml } from './presentation-order'
 import { removeLinksToSlide, slideRef } from './slide-links'
 
 export * from '../index'
@@ -63,6 +64,12 @@ export const deleteSlide: typeof engine.deleteSlide = (opened, index) => {
   removeLinksToSlide(opened, ref)
   dropUnusedAuthors(opened.archive)
   return true
+}
+
+export const copySlide = (...args: Parameters<typeof engine.copySlide>): CopiedSlide | null => {
+  const bundle = engine.copySlide(...args)
+  const textDefaults = defaultStyleXml(args[0].archive.readText('ppt/presentation.xml') ?? '')
+  return bundle && { ...bundle, textDefaults }
 }
 
 export const pasteSlide: typeof engine.pasteSlide = (opened, afterIndex, bundle, opts) =>

@@ -199,13 +199,16 @@ function fitted(xml: string, fit: Fit, deckStyle?: string): string {
   return motions(sized(out + placed(xml.slice(end), fit), fit.s), fit)
 }
 
+/** `textDefaults`: the source deck's `p:defaultTextStyle`, which text outside a placeholder inherits */
+export type CopiedSlide = SlideBundle & { readonly textDefaults?: string }
+
 /**
  * The bundle for a deck with slides of size `to`. Its own master and layouts, which come
  * along with its source formatting (`keepSource`), are fitted the same way each time, so a second
  * slide finds them.
  */
 export function fitBundle(
-  bundle: SlideBundle,
+  bundle: CopiedSlide,
   to: Size,
   presentationXml: string,
   keepSource?: boolean,
@@ -217,7 +220,7 @@ export function fitBundle(
   const { chain } = bundle
   const deckStyle =
     keepSource && chain
-      ? (chain.defaultTextStyle ?? '')
+      ? (bundle.textDefaults ?? '')
       : s === 1
         ? undefined
         : (defaultStyleXml(presentationXml) ?? '')
