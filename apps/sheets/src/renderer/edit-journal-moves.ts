@@ -183,7 +183,8 @@ export function moveEntries(
   type Rewrite = (text: string, step: Move, from: Place, to: Place) => string
   /** the text the move makes, or on Undo the one from before it */
   const textAfter = (kind: string, text: string, from: Place, to: Place, rewrite: Rewrite) => {
-    const was = undone?.texts.get(textKey(kind, from))?.get(text)
+    const lefts = undone?.texts.get(textKey(kind, from)) ?? []
+    const was = [...lefts].find(([left]) => isStill(left, text))?.[1]
     if (was !== undefined || !move) return was ?? text
     const left = rewrite(text, move, from, to)
     const key = textKey(kind, to)

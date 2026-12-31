@@ -31,7 +31,7 @@ const plotted = (series: readonly Plotted[]) =>
   JSON.stringify(
     series.map(({ name, values, categories, valuesRef, categoriesRef }) =>
       valuesRef && categoriesRef
-        ? [valuesRef, categoriesRef].map((ref) => ref.replaceAll("'", ''))
+        ? [name, ...[valuesRef, categoriesRef].map((ref) => ref.replaceAll("'", ''))]
         : [name, values, categories],
     ),
   )
@@ -40,20 +40,24 @@ const plotted = (series: readonly Plotted[]) =>
 function replotted(
   chart: ChartVisualState,
   { series }: PivotChartData,
-): Pick<ChartStateEdit, 'series' | 'seriesSet'> | null {
+): Pick<ChartStateEdit, 'series' | 'seriesSet' | 'title'> | null {
+  const [only] = chart.series.length === 1 && series.length === 1 ? chart.series : []
   const now = series.map((one) => ({
     ...one,
+    // as Excel names the one series of a PivotTable
+    name: only?.name === 'Total' ? only.name : one.name,
     values: [...one.values],
     categories: [...one.categories],
   }))
   if (plotted(chart.series) === plotted(now)) return null
   if (now.length === chart.series.length && now.every((one) => one.valuesRef && one.categoriesRef))
     return {
+      // the chart of one value is called after it
+      ...(only && chart.title === only.name ? { title: series[0]!.name } : {}),
       series: now.map(({ name, ...one }, index) => ({
         ...one,
         index,
-        // the one series of a PivotTable has another name in Excel ("Total")
-        ...(now.length === 1 || name === chart.series[index]!.name ? {} : { name }),
+        ...(name === chart.series[index]!.name ? {} : { name }),
       })),
     }
   if (!seriesReplaceable(chart)) return null

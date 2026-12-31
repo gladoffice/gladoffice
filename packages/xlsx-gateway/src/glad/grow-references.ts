@@ -19,8 +19,7 @@ export function grownArea(area: Area, { single, marks }: Address, move: GrowMove
   const [first, last] = marks.row
   const isColumn =
     !single &&
-    first === last &&
-    (!pinned || first === '$') &&
+    (pinned ? first === '$' && last === '$' : first !== '$' || last === '$') &&
     area.startColumn >= data.startColumn &&
     area.endColumn <= data.endColumn &&
     (area.startRow === data.startRow || area.startRow === data.startRow - headers)

@@ -188,7 +188,7 @@ export function applyAiTableRowAdd(
   updateTableAdd(state.editJournal, op.sheetId, op.tableName, { area: edit.area })
   if (!edit.append) return
   const growth = { kind: 'grow', area: dataOf(area, 1), headers: 1, rows: [edit.count] } as const
-  const grow = referenceGrowth(runtime, rulesFor, op.sheetId, growth)
+  const grow = referenceGrowth(runtime, state, rulesFor, op.sheetId, growth)
   grow(false)
   pushVisualUndo(runtime, { undo: () => grow(true), redo: () => grow(false) })
 }

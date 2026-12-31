@@ -8,7 +8,7 @@ import {
   SetDefinedNameMutation,
 } from '@univerjs/engine-formula'
 import { SetRangeValuesMutation, SetRangeValuesUndoMutationFactory } from '@univerjs/sheets'
-import type { Growth } from '@gladoffice/xlsx-gateway/glad/grow-references'
+import { shrinking, type Growth } from '@gladoffice/xlsx-gateway/glad/grow-references'
 import {
   moveFormula,
   offsetFormula,
@@ -19,12 +19,20 @@ import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { CELLS_MOVED_MUTATION, follows, type SheetFormulas } from './formula-moves'
 import type { ruleMutations } from './line-moves'
 import type { RuleStep } from './moved-file-state'
-import type { UniverRuntime } from './univer-state'
+import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
 type CellValues = Record<number, Record<number, ICellData>>
 
-/** The formulas of a sheet that grow. The cells of a shared formula get one each when any does. */
-function grownFormulas(rows: SheetFormulas, home: string, move: Move): CellValues {
+const placeKey = (...place: string[]) => place.join('|')
+
+/** The formulas of a sheet that grow, without the `known` ones. The cells of a shared formula get
+ *  one each when any does. */
+function grownFormulas(
+  rows: SheetFormulas,
+  home: string,
+  move: Move,
+  known?: ReadonlySet<string>,
+): CellValues {
   const changed: CellValues = {}
   const shared = new Map<string, { row: number; column: number; f: string }[]>()
   const torn = new Set<string>()
@@ -34,7 +42,7 @@ function grownFormulas(rows: SheetFormulas, home: string, move: Move): CellValue
   for (const [row, columns] of Object.entries(rows))
     for (const [column, { f, si, x = 0, y = 0 }] of Object.entries(columns)) {
       // only a range grows
-      if (!f.includes(':')) continue
+      if (!f.includes(':') || known?.has(placeKey(home, row, column))) continue
       const original = offsetFormula(f, y, x)
       const text = moveFormula(original, home, move)
       const at = { row: Number(row), column: Number(column), f: text }
@@ -60,6 +68,7 @@ export const dataOf = (area: Area, headers: number): Area => ({
  *  own sheet. The save does the same to the file by the operation in the journal. */
 export function referenceGrowth(
   runtime: UniverRuntime,
+  state: LazyWorkbookState,
   rulesFor: typeof ruleMutations,
   subUnitId: string,
   op: Growth,
@@ -72,14 +81,17 @@ export function referenceGrowth(
   const move = moveOf(op, book.getSheetBySheetId(subUnitId)!.getSheetName())!
   const redos: IMutationInfo[] = []
   const undos: IMutationInfo[] = []
-  const formulas = injector.get(FormulaDataModel).getFormulaData()[unitId] ?? {}
+  const formulasOf = (id: string) =>
+    (injector.get(FormulaDataModel).getFormulaData()[unitId]?.[id] ?? {}) as SheetFormulas
+  const known = state.flags.preloadComplete ? undefined : new Set<string>()
   for (const sheet of book.getSheets()) {
     const id = sheet.getSheetId()
-    const cellValue = grownFormulas(
-      (formulas[id] ?? {}) as SheetFormulas,
-      sheet.getSheetName(),
-      move,
-    )
+    const name = sheet.getSheetName()
+    const formulas = formulasOf(id)
+    if (known)
+      for (const [row, columns] of Object.entries(formulas))
+        for (const column of Object.keys(columns)) known.add(placeKey(name, row, column))
+    const cellValue = grownFormulas(formulas, name, move)
     if (Object.keys(cellValue).length > 0) {
       const write = { unitId, subUnitId: id, cellValue }
       const restore = injector.invoke(SetRangeValuesUndoMutationFactory, write)
@@ -107,7 +119,22 @@ export function referenceGrowth(
     redos.push(set(now))
     undos.push(set(was))
   }
+  /** Formulas that load after the growth come grown (moved-file-state.ts), so no step has them. */
+  const loadedSince = (step: Move) => {
+    for (const sheet of book.getSheets()) {
+      const id = sheet.getSheetId()
+      const cellValue = grownFormulas(formulasOf(id), sheet.getSheetName(), step, known)
+      if (Object.keys(cellValue).length > 0)
+        commands.syncExecuteCommand(
+          SetRangeValuesMutation.id,
+          follows({ unitId, subUnitId: id, cellValue }),
+        )
+    }
+  }
+  let first = true
   return (undo) => {
+    if (known && !first) loadedSince(undo ? { ...move, ...shrinking(op) } : move)
+    first = false
     for (const { id, params } of undo ? undos : redos) commands.syncExecuteCommand(id, params)
     commands.syncExecuteCommand(CELLS_MOVED_MUTATION, { unitId, subUnitId, op, undo })
   }

@@ -15,6 +15,7 @@ describe('a table that grows', () => {
   it.each([
     ['=SUM(D2:D6)', '=SUM(D2:D8)'],
     ['=SUM($D$2:$D$6)', '=SUM($D$2:$D$8)'],
+    ['=SUM(D2:D$6)', '=SUM(D2:D$8)'],
     ['=COUNTA(A1:A6)', '=COUNTA(A1:A8)'],
     ['=VLOOKUP(F1,A2:D6,4,0)', '=VLOOKUP(F1,A2:D8,4,0)'],
     ['=SUM(data!d2:d6)', '=SUM(data!d2:d8)'],

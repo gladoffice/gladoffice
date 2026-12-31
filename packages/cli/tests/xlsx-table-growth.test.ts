@@ -55,6 +55,22 @@ it('addTableRow at the end takes references to the whole column along: cells, na
   expect(part(out, 'xl/tables/table1.xml')).toContain('ref="A1:B6"')
 })
 
+it('a block moved in from another sheet before the growth is read as part of the column', async () => {
+  const out = await book()
+  await apply(out, [
+    { op: 'addTable', range: 'A1:B4', name: 'Sales' },
+    { op: 'addSheet', name: 'Other' },
+    { op: 'setRange', sheet: 'Other', start: 'C2', values: [[1], [2], [3]] },
+    { op: 'setCell', sheet: 'Other', address: 'F1', value: '=SUM(C2:C4)' },
+  ])
+  await apply(out, [
+    { op: 'setRowsHidden', sheet: 'sales', row: 9, hidden: true },
+    { op: 'moveRange', sourceSheet: 'Other', source: 'C2:C4', sheet: 'sales', target: 'B2' },
+    { op: 'addTableRow', tableName: 'Sales' },
+  ])
+  expect(part(out, 'xl/worksheets/sheet2.xml')).toContain('<f>SUM(sales!B2:B5)</f>')
+})
+
 it('so does a table made in the same batch, and a row put in further up does not twice', async () => {
   const out = await book()
   await apply(out, [

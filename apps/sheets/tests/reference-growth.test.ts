@@ -3,6 +3,7 @@
 import { afterEach, expect, it } from 'vitest'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { applyAiTableAdd, applyAiTableRowAdd } from '../src/renderer/workbook-ops'
+import { recordCellsMoved } from '../src/renderer/range-move'
 import { ruleMutations } from '../src/renderer/line-moves'
 import { univerDefinedNames } from '../src/renderer/univer-sync/names-notes'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
@@ -91,6 +92,59 @@ it('typing under a table takes references to its whole column along, with Undo a
   expect(file(SHEET)).toContain('D2=MAX($B$2:$B$12)')
   expect(file(OTHER)).toContain('<f>SUM(Data!B$2:B$12)</f>')
   expect(file('xl/workbook.xml')).toContain('Data!$B$2:$B$12<')
+})
+
+it('lines inserted before and after a growth, and a renamed sheet, leave the file as the grid', async () => {
+  const b = await liveWorkbook(read())
+  b.sheet('Data').insertRowsBefore(0, 1)
+  await type(b, 'B12', { v: 1000 })
+  b.sheet('Data').insertRowsBefore(3, 2)
+  await type(b, 'B15', { v: 1 })
+  b.sheet('Data').setName('Sold')
+  b.sheet('Sold').deleteRows(5, 1)
+  await b.settle()
+  expect(formula(b, 'Other', 'A1')).toBe('=SUM(Sold!B$3:B$14)')
+  const file = await parts(b)
+  expect(file(OTHER)).toContain('<f>SUM(Sold!B$3:B$14)</f>')
+  expect(file('xl/workbook.xml')).toContain('Sold!$B$3:$B$14<')
+  expect(file(SHEET)).toContain('<f>SUM(B3:B14)</f>')
+  expect(file('xl/tables/table1.xml')).toContain('ref="A2:B14"')
+})
+
+it('a formula of the file that loads after a growth follows its Undo and Redo', async () => {
+  const b = await liveWorkbook(withTable())
+  b.state().flags.preloadComplete = false
+  await type(b, 'B11', { v: 1000 })
+  // as moved-file-state.ts hands it over: grown already
+  const cellValue = { 4: { 1: { f: '=SUM(Data!B2:B11)' } } }
+  await b.run('sheet.mutation.set-range-values', { ...b.at('Other'), cellValue })
+  await b.run('univer.command.undo')
+  expect(formula(b, 'Other', 'B5')).toBe('=SUM(Data!B2:B10)')
+  await b.run('univer.command.redo')
+  expect(formula(b, 'Other', 'B5')).toBe('=SUM(Data!B2:B11)')
+})
+
+it('the Undo of a growth keeps a formula that was as long, also after a rename and its Undo', async () => {
+  const b = await liveWorkbook(withTable())
+  await type(b, 'D5', { f: "=SUM('Data'!B2:B11)" })
+  await type(b, 'B11', { v: 1000 })
+  b.sheet('Data').setName('Sold')
+  await b.run('univer.command.undo')
+  await b.run('univer.command.undo')
+  await b.settle()
+  expect(formula(b, 'Data', 'D5')).toMatch(/B2:B11/)
+  expect((await parts(b))(SHEET)).toMatch(/<f>SUM\((&apos;|')?Data(&apos;|')?!B2:B11\)<\/f>/)
+})
+
+it('the charts read all rows of the column again, also after an Undo', async () => {
+  const b = await liveWorkbook(withTable())
+  const area = { startRow: 1, endRow: 9, startColumn: 0, endColumn: 1 }
+  const op = { kind: 'grow', area, headers: 1, rows: [2] } as const
+  const { subUnitId, unitId } = b.at('Data')
+  const moved = (undo: boolean) =>
+    recordCellsMoved(b.runtime, b.state(), { unitId, subUnitId, op, undo })
+  expect(moved(false)).toEqual([[subUnitId, { ...area, endRow: 11 }]])
+  expect(moved(true)).toEqual([[subUnitId, { ...area, endRow: 11 }]])
 })
 
 it('a formula written in the session grows, and comes back as it was', async () => {

@@ -4,6 +4,7 @@ import { readChartAxes } from '@gladoffice/sheets-core/chart-axes'
 import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { afterAll, afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { recordChartEdit } from '../src/renderer/edit-journal-visuals'
 import type { SlicerUiState } from '../src/renderer/panel-models'
 import {
   handleCreateSlicer,
@@ -147,6 +148,35 @@ it('Edit PivotTable gives the chart the new rows', async () => {
   }
   expect(handleEditPivotApply(ctx, config as never)).toBeNull()
   expect(added()).toEqual([['Sum of Sales', 'Data!G2:G4', [5, 2, 8], ['Ann', 'Bob', 'Cy']]])
+})
+
+it('another value of as many cells names the series and the chart anew', async () => {
+  await f.runOps([pivot()])
+  await settle()
+  await insertChart()
+  f.select('G2')
+  const ctx = pivotContext()
+  const config = {
+    sourceRange: pivotEditInitial(ctx)!.sourceRange,
+    rowFieldIndices: [0],
+    colFieldIndices: [],
+    groupings: [],
+    labelFilters: [],
+    valueFilters: [],
+    values: [{ fieldIndex: 2, agg: 'count' }],
+    targetCell: 'F1',
+  }
+  expect(handleEditPivotApply(ctx, config as never)).toBeNull()
+  expect(added()[0]![0]).toBe('Count of Sales')
+  expect(f.state.editJournal.visualAdds[0]!.chart!.title).toBe('Count of Sales')
+})
+
+it('a new set of series drops the settings of the old ones by number', () => {
+  const { editJournal } = f.state
+  recordChartEdit(editJournal, CHART, { seriesAxis: { 1: 'secondary' }, title: 'Kept' })
+  const seriesSet = [{ name: 'One', values: [1] }]
+  recordChartEdit(editJournal, CHART, { seriesSet })
+  expect(editJournal.chartEdits.get(CHART)).toEqual({ title: 'Kept', seriesSet })
 })
 
 it('a PivotChart of the file is built again too, one with other cells is not', async () => {

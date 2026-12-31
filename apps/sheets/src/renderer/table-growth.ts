@@ -129,7 +129,7 @@ export function edgeGrowth(
       const op = down
         ? ({ kind: 'grow', area: dataOf(area, headers), headers, rows: [appendRows] } as const)
         : undefined
-      const grow = op && referenceGrowth(runtime, rulesFor, sheetId, op, steps)
+      const grow = op && referenceGrowth(runtime, state, rulesFor, sheetId, op, steps)
       const move = op && moveOf(op, sheet.getName())!
       if (move)
         for (const row of Object.values(cellValue))
