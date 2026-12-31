@@ -19718,6 +19718,25 @@
                           },
                           "type": "array"
                         },
+                        "clefs": {
+                          "items": {
+                            "anyOf": [
+                              {
+                                "enum": [
+                                  "treble",
+                                  "bass",
+                                  "alto",
+                                  "tenor"
+                                ],
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "type": "array"
+                        },
                         "key": {
                           "required": true,
                           "type": "string"
@@ -22000,6 +22019,11 @@
           "set_track_clef"
         ],
         "fields": {
+          "bar": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
           "clef": {
             "anyOf": [
               {
@@ -22016,6 +22040,9 @@
               }
             ],
             "required": true
+          },
+          "section": {
+            "type": "string"
           },
           "track": {
             "required": true,
