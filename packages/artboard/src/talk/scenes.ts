@@ -102,8 +102,11 @@ function playedSteps(
   { slide, from }: Visit,
   travel: number,
   times: SlideTimes | undefined,
+  triggers: boolean,
 ): Played[] {
-  const timeline = buildTimeline(page, { ...pageContext(doc, page), triggers: true })
+  const timeline = buildTimeline(page, { ...pageContext(doc, page), triggers })
+  const alone = new Set<string>()
+  forEachElement(page, (el) => void (autoplays(el) && alone.add(el.id)))
   const out: Played[] = []
   const play = (steps: Step[], start: number | undefined) => {
     let at = start
@@ -120,7 +123,7 @@ function playedSteps(
     for (const step of timeline.auto) {
       ms += step.delay
       // a clip that plays by itself has no effect: `clipCommands` plays it
-      const own = step.kind !== 'media' || step.index !== undefined
+      const own = step.kind !== 'media' || !alone.has(step.id)
       if (own && !step.chartPart && !step.member) out.push({ step, ...times.of(ms) })
     }
   } else play(timeline.auto, ended ?? from + travel)
@@ -239,9 +242,14 @@ type Overlay = (page: Page, start: number, end: number) => CanvasElement[]
 
 /**
  * The slides of the document's recorded talk as the scenes of a video, `over` drawn on each;
- * null without a talk, or when none of its slides is left.
+ * null without a talk, or when none of its slides is left. Without `triggers` what an element's
+ * click starts is left out, as in the deck's own video: it stands there from the first frame.
  */
-export function talkScenes(source: ArtboardDocument, over?: Overlay): ArtboardDocument | null {
+export function talkScenes(
+  source: ArtboardDocument,
+  over?: Overlay,
+  triggers = true,
+): ArtboardDocument | null {
   const { recording, sections: _s, customShows: _c, show: _l, ...doc } = source
   const shown = recording ? visits(source, recording) : []
   if (!recording || !shown.length) return null
@@ -260,7 +268,7 @@ export function talkScenes(source: ArtboardDocument, over?: Overlay): ArtboardDo
     before = from
     const travel = move?.duration ?? 0
     const times = from.timeline && slideTimes(from.timeline, visit.slide, visit.from + travel)
-    const steps = playedSteps(source, from, visit, travel, times)
+    const steps = playedSteps(source, from, visit, travel, times, triggers)
     for (let start = visit.from, end; start < visit.to; start = end) {
       end = Math.min(visit.to, start + SCENE_MAX)
       // the rest must be long enough for a scene
@@ -301,10 +309,12 @@ export function talkScenes(source: ArtboardDocument, over?: Overlay): ArtboardDo
 
 /**
  * A presentation template as a video one, each slide a scene (docs/spec/video.md, 1): the talk
- * nobody gave, its slides and clicks where the deck's own video has them.
+ * nobody gave, its slides and clicks where the deck's own video has them. For one page of it
+ * (`whole` false) there is no fly-through: the document it joins does not take one.
  */
-export function templateScenes(template: Template): Template {
-  const { id, name, width, height, pages, flyThrough } = template
+export function templateScenes(template: Template, whole = true): Template {
+  const { id, name, width, height, pages } = template
+  const flyThrough = whole ? template.flyThrough : undefined
   const deck: ArtboardDocument = {
     ...createDocument({ name, width, height }),
     kind: 'deck',
@@ -327,7 +337,7 @@ export function templateScenes(template: Template): Template {
       : clicks
     return { page: page.id, at: start, clicks: times.map((ms) => from + ms) }
   })
-  const video = talkScenes({ ...deck, recording: { duration: at, slides } })
+  const video = talkScenes({ ...deck, recording: { duration: at, slides } }, undefined, false)
   if (!video) return template
   return {
     ...template,

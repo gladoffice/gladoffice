@@ -104,14 +104,20 @@ export async function searchTemplates(
   return { hits, ...(site && onePageQuery(q.query) ? { hint: ONE_PAGE_HINT_CLI } : {}) }
 }
 
-/** the template for a document of `kind`: a video takes each slide as a scene (video.md, 1) */
-export const asScenes = (t: LoadedTemplate, kind: string | undefined): LoadedTemplate =>
-  kind === 'video' && t.category === 'presentation' ? { ...t, ...templateScenes(t) } : t
+/** the template (or one page of it) for a document of `kind`: a video takes each slide as a scene (video.md, 1) */
+export const asScenes = (
+  t: LoadedTemplate,
+  kind: string | undefined,
+  whole = true,
+): LoadedTemplate =>
+  kind === 'video' && t.category === 'presentation' ? { ...t, ...templateScenes(t, whole) } : t
 
 /** a library template with its pictures inlined, as a template to lay pages out with */
 function inlined(t: LoadedTemplate) {
   const { doc } = designFromTemplate(t)
-  return { ...t, width: doc.width, height: doc.height, pages: doc.pages }
+  const { width, height, pages, flyThrough } = doc
+  // the fly-through's stops are the new page ids
+  return { ...t, width, height, pages, ...(flyThrough ? { flyThrough } : {}) }
 }
 
 const hasContent = (doc: ArtboardDocument) => doc.pages.some((p) => holdsContent(p.elements))
@@ -126,7 +132,7 @@ export function applyTemplateTo(
   sample: boolean,
   onePage?: { templatePage: unknown; page?: unknown; layout?: unknown },
 ): { doc: ArtboardDocument; detail: Record<string, unknown>; music?: AudioClip[] } {
-  const t = inlined(asScenes(template, doc.kind))
+  const t = inlined(asScenes(template, doc.kind, !onePage))
   if (onePage) {
     // one page of it (docs/spec/agent-editors.md, One template page): added after the last
     // page unless --page names one; --layout names the page it lays out

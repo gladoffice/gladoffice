@@ -547,9 +547,9 @@ describe('the variable-axis text effects', () => {
   })
 
   // docs/spec/motion/build-batches.md, axis-wave
-  const wave = (params?: Record<string, string>) =>
+  const wave = (params?: Record<string, string>, duration = 3000) =>
     compileEffect(
-      { effect: 'axis-wave', duration: 3000, trigger: 'loop', ...(params ? { params } : {}) },
+      { effect: 'axis-wave', duration, trigger: 'loop', ...(params ? { params } : {}) },
       title({ effect: 'axis-wave', trigger: 'loop' }),
       CTX,
     ).lens!
@@ -570,6 +570,9 @@ describe('the variable-axis text effects', () => {
     for (const t of [0, 3000, 6000])
       for (const at of [0, 0.3, 1]) expect(lens.crest(plan, t, at)).toBeCloseTo(0)
     expect(lens.crest(plan, 4200, 0.4)).toBeCloseTo(lens.crest(plan, 1200, 0.4))
+    // at rest while its delay runs, and as fast as it is set
+    expect(lens.crest(plan, -1500, 0.5)).toBeCloseTo(0)
+    expect(lens.crest(wave(undefined, 500), 250, 0.5)).toBe(1)
   })
 
   it('axis-wave swells the letters at its crest only, and takes the spans away', () => {

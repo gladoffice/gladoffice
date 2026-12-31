@@ -123,7 +123,7 @@ export const axisWave: MotionEffect = {
       r: 0,
       l: 0,
       sd: [0, 0],
-      d: Math.max(1000, ctx.duration),
+      d: Math.max(1, ctx.duration),
       loop: 1,
       wave: 1,
     },

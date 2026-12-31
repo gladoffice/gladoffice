@@ -343,10 +343,17 @@ video finds only them` (`agent/templates.test.ts`), `every video template has mo
     the same in `design apply-template` on a video and `design create --kind video
 --template <presentation>`. The template search for kind `video` still finds the
     video categories only; `--category presentation` finds the decks.
+  - One page of it (Add this page) takes no camera's way: the video it joins has no
+    fly-through. What a click on another element starts stands there from the first frame, as in
+    the MP4.
+  - Known limit: a loop starts after the last build (loops follow the automatic sequence, and
+    a scene's clicks are in it), in the deck's MP4 after the automatic ones; a page camera's move
+    takes the scene's length.
   - In the library, All shows the video templates first, then the presentations.
   - Tests: `each slide is a scene as long as the deck's own video shows it`, `keeps every slide, a
 timeline straight through its pause points and a loop`, `a fly-through takes its way before
-the slide begins` (`talk/talk-video.test.ts`), `a presentation in a video turns each slide into
+the slide begins`, `what another element's click starts stands there, as in the deck's own
+video`, `a clip a timeline starts with its own Play still plays` (`talk/talk-video.test.ts`), `a presentation in a video turns each slide into
 a scene, whole, one page or as a new file` (`components/panels/templates.test.ts`), `a video's
 library has its own kinds first, then the presentations` (`components/library/scope.test.ts`),
     `apply_template turns the slides of a presentation into the scenes of a video`

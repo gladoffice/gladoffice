@@ -541,6 +541,7 @@ describe('gladoffice design: video', () => {
         width: 1920,
         height: 1080,
         palette: ['#ffffff'],
+        flyThrough: { kind: 'road', theme: 'dusk', stops: { One: { t: 0 }, Two: { t: 1 } } },
         pages: ['One', 'Two'].map((t) => ({
           id: t,
           background: '#ffffff',
@@ -548,7 +549,6 @@ describe('gladoffice design: video', () => {
         })),
       }),
     )
-    const scene = { advanceAfter: 5000, elements: [{ animation: { trigger: 'auto', at: 1000 } }] }
     const made = join(dir, 'made.glad')
     const r = await run([
       'design',
@@ -562,11 +562,21 @@ describe('gladoffice design: video', () => {
       '--json',
     ])
     expect(r.code, r.stdout).toBe(0)
-    expect(await readGladFile(made)).toMatchObject({ kind: 'video', pages: [scene, scene] })
+    const check = async (path: string) => {
+      const { kind, pages, flyThrough } = (await readGladFile(path)) as ArtboardDocument
+      expect(kind).toBe('video')
+      // the camera's way to the second slide comes before its build
+      const way = pages[1]!.advanceAfter! - 5000
+      expect(way).toBeGreaterThan(0)
+      const scene = (at: number) => ({ elements: [{ animation: { trigger: 'auto', at } }] })
+      expect(pages).toMatchObject([scene(1000), scene(way + 1000)])
+      expect(Object.keys(flyThrough!.stops!)).toEqual(pages.map((p) => p.id))
+    }
+    await check(made)
     const { file } = await newVideo(dir)
     const applied = await run(['design', 'apply-template', file, '--template', template, '--json'])
     expect(applied.code, applied.stdout).toBe(0)
-    expect(await readGladFile(file)).toMatchObject({ kind: 'video', pages: [scene, scene] })
+    await check(file)
   })
 
   it('render --time picks the scene on the video clock', () => {

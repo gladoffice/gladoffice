@@ -9,13 +9,15 @@ import { copyPages } from './resize'
 import { restOf, sampleId } from './sample'
 import { rekeyFlyThrough } from '../fly-through/sanitize'
 
-/** the template as `doc` takes it: in a video each slide of a presentation is a scene (video.md, 1) */
+/** the template as `doc` takes it: in a video each slide of a presentation is a scene (video.md, 1);
+ * `whole`: not only one page of it */
 export const templateFor = async (
   doc: Pick<ArtboardDocument, 'kind'>,
   template: Template,
+  whole = true,
 ): Promise<Template> =>
   doc.kind === 'video' && template.category === 'presentation'
-    ? (await import('../talk/scenes')).templateScenes(template)
+    ? (await import('../talk/scenes')).templateScenes(template, whole)
     : template
 
 /**

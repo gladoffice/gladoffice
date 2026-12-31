@@ -78,7 +78,8 @@ export function artboardLens(
   }
   // half the text wide; off either end as a period starts and ends, so the text rests there
   const crest = (plan: LensPlan, t: number, at: number) => {
-    const u = (((t / plan.d) % 1) + 1) % 1
+    // before its delay is over the text rests
+    const u = Math.max(0, t / plan.d) % 1
     const dist = Math.abs(at - (1.5 * u - 0.25))
     return dist < 0.25 ? Math.pow(Math.cos(2 * Math.PI * dist), 2) : 0
   }

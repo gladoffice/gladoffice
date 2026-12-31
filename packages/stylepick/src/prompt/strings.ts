@@ -333,7 +333,7 @@ export const PROMPT_EN: PromptStrings = {
       photo:
         'Let the lens do the moving: a slow push in, a slide past something near and out of focus, a shift of focus from near to far. A photo that only grows looks like a slide: part the subject from its background and move the two at different speeds. Sound: the place itself (wind, street, room), hands on things, at most one shutter click.',
       print:
-        'Build the picture as a press does: one flat ink at a time, a hair out of register, then pressed home; sheets lift, turn and stack under a camera square to the paper. Blurs and soft glows turn ink into light: keep edges hard, and let a colour arrive whole. Sound: a roller, the thump of the press, paper sliding and tearing.',
+        'Build the picture as a press does: one flat ink at a time, a hair out of register, then pressed home; sheets lift, turn and stack under a camera square to the paper. Soft shadows and glows turn ink into light: leave them out, and let a colour arrive whole. Sound: a roller, the thump of the press, paper sliding and tearing.',
       'east-asian':
         'Let the empty part of the picture act: the camera travels along it as a hand unrolls a scroll, and mist, water or bare ground joins two places. Ornament from edge to edge leaves the eye nowhere to go: keep one thing moving in the open part and let it settle before the cut. Sound: one plucked string or wooden knock with silence around it, water, paper.',
     },

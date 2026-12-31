@@ -229,7 +229,9 @@ export async function addPageFrom(
   const asked = editor.doc.pages[editor.pageIndex]?.id
   endGestures(editor)
   const [template, { addTemplatePage }] = await Promise.all([
-    templateFor(editor.doc, shown).then((t) => inlineTemplatePage(t, n, fetch, missingPictures)),
+    templateFor(editor.doc, shown, false).then((t) =>
+      inlineTemplatePage(t, n, fetch, missingPictures),
+    ),
     import('../../keep/template-page'),
   ])
   if (editor.masterView || !writable()) return false

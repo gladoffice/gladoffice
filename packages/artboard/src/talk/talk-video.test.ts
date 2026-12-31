@@ -481,5 +481,46 @@ describe('a presentation template as a video', () => {
     const travel = pages[1]!.advanceAfter! - 5000
     expect(travel).toBeGreaterThan(0)
     expect(effectsOf(pages[1]!.elements[0]!)[0]!.at).toBe(travel + 1000)
+    // one page of it joins a video that does not fly
+    const alone = templateScenes(
+      template([page('a'), page('b', [box('in', fade())])], {
+        flyThrough: { kind: 'road', theme: 'dusk', stops } as unknown as Template['flyThrough'],
+      }),
+      false,
+    )
+    expect(alone.pages[1]!.advanceAfter).toBe(5000)
+    expect(effectsOf(alone.pages[1]!.elements[0]!)[0]!.at).toBe(1000)
+  })
+
+  it("what another element's click starts stands there, as in the deck's own video", () => {
+    const { pages } = templateScenes(
+      template([page('a', [box('button'), box('answer', fade({ clickOn: 'button' }))])]),
+    )
+    expect(pages[0]!.elements[1]).not.toHaveProperty('hidden')
+    expect(effectsOf(pages[0]!.elements[1]!)).toEqual([])
+  })
+
+  it('a clip a timeline starts with its own Play still plays', () => {
+    const play: ElementAnimation = {
+      effect: 'play',
+      trigger: 'auto',
+      duration: 0,
+      delay: 0,
+      order: 0,
+      at: 1000,
+    }
+    const clip = createMedia({
+      kind: 'video',
+      src: 'data:video/mp4;base64,AAAA',
+      mimeType: 'video/mp4',
+    })
+    const { pages } = templateScenes(
+      template([
+        page('a', [{ ...clip, id: 'film', animation: play }], {
+          timeline: { length: 6000, segments: [{ start: 0 }] },
+        }),
+      ]),
+    )
+    expect(effectsOf(pages[0]!.elements[0]!)).toMatchObject([{ effect: 'play', at: 1000 }])
   })
 })
