@@ -202,7 +202,8 @@ whole body is one source block.
 The article alone holds source blocks: a quote or a list does not take one in, since the writer has no form for it.
 A picture alone in its paragraph comes from the parser without the paragraph and gets one for the editor.
 `writeRichText` refuses a source inside of another block; it never answers an empty text for one.
-A source block that is cut or copied is one again where it is pasted.
+A source block that is cut or copied is one again where it is pasted, and one that is dragged where it is dropped. The browser
+tells a new selection late, so the editor reads it first: with an old, empty one the browser would copy the block's label instead.
 
 Each block of the article has the direction of its own text (`dir="auto"`, not in the file), so the bullets, the quote bar and the
 columns of a left-to-right text are at its left in a right-to-left app, and the other way round.
@@ -482,3 +483,4 @@ served`.
 
 - `an article is written with a picture and saved as one commit`
 - `the content manager works with the keyboard and at phone width`
+- `a source block is cut, copied and dragged whole, however new the selection is`
