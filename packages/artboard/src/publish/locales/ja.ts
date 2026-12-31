@@ -87,5 +87,5 @@ export default {
   'Root directory': 'ルートディレクトリ',
   'Articles changed in the repository, left as they are: {count}':
     'リポジトリで変更されたため、そのままにした記事：{count}',
-  'Edit articles…': 'Edit articles…',
+  'Edit articles…': '記事を編集…',
 } satisfies Record<keyof typeof en, string>

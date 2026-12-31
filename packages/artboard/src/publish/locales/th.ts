@@ -82,5 +82,5 @@ export default {
   'Root directory': 'ไดเรกทอรีราก (Root directory)',
   'Articles changed in the repository, left as they are: {count}':
     'บทความที่ถูกเปลี่ยนในรีโพซิทอรีและคงไว้ตามเดิม: {count}',
-  'Edit articles…': 'Edit articles…',
+  'Edit articles…': 'แก้ไขบทความ…',
 } satisfies Record<keyof typeof en, string>

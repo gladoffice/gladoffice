@@ -18,5 +18,8 @@
   "publishLead": "GladOffice会将此网站发布到互联网上，放在你的Cloudflare账号中，任何人都可以打开。它在其中的名称：",
   "publishGithubLead": "GladOffice会将此网站放入你的GitHub仓库，网站可由此发布到互联网上，任何人都可以打开。之前发布到那里的网站文件会被替换。仓库：",
   "publishReplaces": "它将取代你之前以此名称发布的网站。",
-  "publishAllow": "发布"
+  "publishAllow": "发布",
+  "contentTitle": "保存到此仓库？",
+  "contentLead": "GladOffice会将你对网站内容的更改保存到你的GitHub仓库，这些内容可由此发布到互联网上，任何人都可以阅读。在关闭GladOffice之前，每个仓库只询问一次。仓库：",
+  "contentAllow": "保存"
 }
