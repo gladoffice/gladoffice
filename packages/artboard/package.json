@@ -128,6 +128,7 @@
     "@sveltejs/vite-plugin-svelte": "^6.2.4",
     "@testing-library/svelte": "^5.4.2",
     "@types/three": "0.187.0",
+    "astro": "7.4.7",
     "jsdom": "^28.1.0",
     "postcss": "^8.5.6",
     "svelte-check": "^4.7.6",

@@ -88,7 +88,8 @@ Part of [editors.md](../editors.md).
       designed pages' relative paths and links work unchanged in `astro dev`, the build and on
       any static host; `site` is the Website settings address when there is one; HTML and CSS not
       minified (`compressHTML: false`, `cssMinify: false`: the pages stay as exported), no dev
-      toolbar; a small rehype step of its own (no dependency) that gives every `http:` or
+      toolbar; a small integration of its own (no dependency: it adds a step to Astro's own Markdown processor, as
+      `markdown.rehypePlugins` needs `@astrojs/markdown-remark` since Astro 7) that gives every `http:` or
       `https:` link in the posts' Markdown `target="_blank" rel="noopener noreferrer"`, as the
       designed pages' outside links have, while relative links and `#` anchors stay as written
       (owner decision, 2026-12-16; `the Astro config opens the posts' outside links in a new
@@ -1114,5 +1115,7 @@ nothing of the design`, `the labels for the content manager are in the language 
   project may generate real list, category and tag pages from posts in either case. With
   neither, the project has the designed pages, the 404 and the layout ready for posts, but no
   list pages.
-- Acceptance: `the Astro project builds and its post page matches the article layout` (the
-  build runs in CI with `astro` as a dev dependency of the test only).
+- Acceptance (`packages/artboard/src/export/html/astro-build.test.ts`, a real `astro build` of an
+  exported website with a blog, in every unit-test run; `astro` is a dev dependency of the test
+  only): `the Astro project builds, with its pages, its blog and its posts`, `the Astro config opens
+the posts' outside links in a new tab and leaves relative links`.
