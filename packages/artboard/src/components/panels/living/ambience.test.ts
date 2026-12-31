@@ -7,6 +7,7 @@ import { flushSync } from 'svelte'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { presetLayers } from '@gladoffice/living-photo'
 import { sfxSamples } from '@gladoffice/music-core/sfx'
+import { effectsOf, setEffects } from '../../../animation/effects'
 import { editor } from '../../../store/editorStore.svelte'
 import { createDocument, createImage } from '../../../utils/factory'
 import type { ArtboardDocument, ImageElement, MediaElement } from '../../../types'
@@ -90,6 +91,17 @@ it('a second choice takes the first one’s place and keeps its volume; None rem
   expect(sound()).toMatchObject({ x, volume: 0.4 })
   await setAmbience('p', undefined)
   expect(sound()).toBeUndefined()
+})
+
+it('it starts with the page, before an entrance that waits', async () => {
+  open()
+  editor.updateElements(['p'], (el) => {
+    const fade = { effect: 'fade', trigger: 'auto', duration: 500, delay: 2000, order: 1 } as const
+    setEffects(el, [...effectsOf(el), fade])
+  })
+  await setAmbience('p', 'rain-loop')
+  const planned = planAudio(editor.doc, planVideo(editor.doc, { perPage: 5000 }))
+  expect(planned).toMatchObject([{ src: 'rain-loop', start: 0 }])
 })
 
 it('a choice that comes late is dropped: a newer one, or no living picture any more', async () => {

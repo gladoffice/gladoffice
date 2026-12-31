@@ -191,11 +191,8 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
     for (const el of mediaOf(page.elements)) {
       const list = commands.get(el.id)
       if (!list) continue
-      // rendered again at the mix's rate: resampling its file would bend the loop's join
-      const loop = loopSoundOf(el)
-      // background sound plays on over the pause points: its times are on the video's clock
-      const through = !!el.music || !!loop
-      const clock = (ms: number) => (through ? heldTime(p, ms) : ms)
+      // background music plays on over the pause points: its times are on the video's clock
+      const clock = (ms: number) => (el.music ? heldTime(p, ms) : ms)
       const from = clock(shown.get(el.id)?.start ?? 0)
       const until = clock(Math.min(length, shown.get(el.id)?.end ?? Infinity))
       // a video's clip (docs/spec/video.md, 11): from its offset, at its rate, its fades
@@ -207,15 +204,16 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
         // outside its time an element makes no sound
         const a = Math.max(span.from, from)
         if (span.to <= a) continue
-        const parts = through ? [{ from: a, to: span.to }] : betweenHolds(p, a, span.to)
+        const parts = el.music ? [{ from: a, to: span.to }] : betweenHolds(p, a, span.to)
         for (const part of parts)
           out.push(
             sound({
               role: el.music ? 'music' : 'media',
               id: el.id,
               name: el.name ?? el.music?.name ?? el.kind,
-              src: loop ?? el.src,
-              start: p.start + (through ? part.from : heldTime(p, part.from)),
+              // by its id: resampling its file would bend the loop's join
+              src: loopSoundOf(el) ?? el.src,
+              start: p.start + (el.music ? part.from : heldTime(p, part.from)),
               duration: part.to - part.from,
               offset: (clip?.offset ?? 0) + (span.offset + (part.from - span.from)) * rate,
               volume: el.volume ?? 1,

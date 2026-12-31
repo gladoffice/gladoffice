@@ -1,108 +1,105 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// A looping built-in sound played by Web Audio (docs/spec/living-photo.md, 4.5): when the
-// element's own sound is taken away, and when it is not.
+// A looping built-in sound played by Web Audio (docs/spec/living-photo.md, 4.5): when the samples
+// are heard, and when the element is.
 import { afterEach, expect, it, vi } from 'vitest'
 import { encodeWav } from '@gladoffice/music-core/wav'
 import { seamlessLoop } from './seamless'
 
-/** a player whose state the test sets */
-function player() {
-  const el = document.createElement('audio')
-  let paused = true
-  Object.defineProperty(el, 'paused', { get: () => paused })
-  return Object.assign(el, {
-    set(next: boolean) {
-      paused = next
-      el.dispatchEvent(new Event(next ? 'pause' : 'playing'))
-    },
-  })
-}
+const WAV = encodeWav([Float32Array.of(0, 0.5, -0.5, 0.25)], 22_050, 16, { ICMT: 'mark' })
+const settled = () => new Promise((r) => setTimeout(r, 0))
 
-function audio(resume: () => Promise<void> = async () => undefined) {
-  const nodes: {
-    loop: boolean
-    start: ReturnType<typeof vi.fn>
-    stop: ReturnType<typeof vi.fn>
-  }[] = []
-  const gain = { gain: { value: 1 }, connect: vi.fn() }
-  const silent = { gain: { value: 1 }, connect: vi.fn() }
-  const gains = [gain, silent]
-  const taken = vi.fn(() => ({ connect: vi.fn() }))
-  const close = vi.fn(async () => undefined)
-  let samples = new Float32Array(0)
+/** a player with its loop, in a browser whose Web Audio starts as `resume` does */
+function player(resume = async () => {}, read = async () => WAV.slice().buffer) {
+  const el = document.createElement('audio')
+  const nodes: { loop: boolean; start: () => void; stop: () => void }[] = []
+  const gain = () => ({ gain: { value: 1 }, connect: vi.fn() })
+  const web = { own: gain(), out: gain(), nodes, samples: new Float32Array(0) }
+  const gains = [web.own, web.out]
+  const calls = { taken: vi.fn(() => gain()), suspend: vi.fn(), close: vi.fn() }
   vi.stubGlobal(
     'AudioContext',
     class {
-      destination = {}
       resume = resume
-      close = close
-      createMediaElementSource = taken
+      suspend = calls.suspend
+      close = calls.close
+      createMediaElementSource = calls.taken
       createGain = () => gains.shift()
       createBuffer(_: number, length: number, rate: number) {
-        samples = new Float32Array(length)
-        return { duration: length / rate, getChannelData: () => samples }
+        web.samples = new Float32Array(length)
+        return { duration: length / rate, getChannelData: () => web.samples }
       }
       createBufferSource() {
-        const node = { loop: false, connect: vi.fn(), start: vi.fn(), stop: vi.fn() }
-        nodes.push(node)
-        return node
+        nodes.push({ loop: false, start: vi.fn(), stop: vi.fn(), ...{ connect: vi.fn() } })
+        return nodes.at(-1)
       }
     },
   )
-  return { nodes, gain, silent, taken, close, samples: () => samples }
+  const end = seamlessLoop(el, read)
+  const on = async (type: string) => {
+    el.dispatchEvent(new Event(type))
+    await settled()
+  }
+  return { el, end, on, ...web, ...calls, samples: () => web.samples }
 }
-
-const WAV = encodeWav([Float32Array.of(0, 0.5, -0.5, 0.25)], 22_050, 16, { ICMT: 'mark' })
-const read = async () => WAV.slice().buffer
-const settled = () => new Promise((r) => setTimeout(r, 0))
 
 afterEach(() => vi.unstubAllGlobals())
 
 it('the samples themselves repeat while the player plays, at its volume and mute', async () => {
-  const web = audio()
-  const el = player()
-  const end = seamlessLoop(el, read)
-  expect(web.taken).not.toHaveBeenCalled()
-  el.volume = 0.5
-  el.set(false)
-  await settled()
+  const p = player()
+  p.el.volume = 0.5
+  await p.on('playing')
   // the file's four samples only: not its mark
-  expect(web.samples()).toHaveLength(4)
-  expect(web.samples()[1]).toBeCloseTo(0.5, 3)
-  expect(web.taken).toHaveBeenCalledWith(el)
-  expect(web.silent.gain.value).toBe(0)
-  expect(web.nodes).toHaveLength(1)
-  expect(web.nodes[0]!.loop).toBe(true)
-  expect(web.gain.gain.value).toBe(0.5)
-  el.muted = true
-  el.dispatchEvent(new Event('volumechange'))
-  expect(web.gain.gain.value).toBe(0)
+  expect(p.samples()).toHaveLength(4)
+  expect(p.samples()[1]).toBeCloseTo(0.5, 3)
+  expect(p.own.gain.value).toBe(0)
+  expect(p.nodes).toMatchObject([{ loop: true }])
+  expect(p.out.gain.value).toBe(0.5)
+  p.el.muted = true
+  await p.on('volumechange')
+  expect(p.out.gain.value).toBe(0)
   // the player starting over is no new start here
-  el.dispatchEvent(new Event('playing'))
-  expect(web.nodes).toHaveLength(1)
-  el.set(true)
-  expect(web.nodes[0]!.stop).toHaveBeenCalled()
-  el.set(false)
-  await settled()
-  expect(web.nodes).toHaveLength(2)
-  end()
-  expect(web.nodes[1]!.stop).toHaveBeenCalled()
-  expect(web.close).toHaveBeenCalled()
+  await p.on('seeked')
+  await p.on('playing')
+  expect(p.nodes).toHaveLength(1)
+  expect(p.nodes[0]!.stop).not.toHaveBeenCalled()
+  p.end()
+  expect(p.nodes[0]!.stop).toHaveBeenCalled()
+  expect(p.close).toHaveBeenCalled()
+})
+
+it('a pause, as when its slide is left, stops all it started; the next start goes on', async () => {
+  const p = player()
+  await p.on('playing')
+  await p.on('pause')
+  expect(p.nodes[0]!.stop).toHaveBeenCalled()
+  expect(p.suspend).toHaveBeenCalled()
+  await p.on('playing')
+  expect(p.nodes).toHaveLength(2)
+  expect(p.taken).toHaveBeenCalledTimes(1)
+})
+
+it('moved or at another speed, the player itself is heard', async () => {
+  const p = player()
+  await p.on('playing')
+  p.el.currentTime = 3
+  await p.on('seeked')
+  expect(p.nodes[0]!.stop).toHaveBeenCalled()
+  expect(p.own.gain.value).toBe(1)
+  await p.on('playing')
+  expect(p.own.gain.value).toBe(0)
+  p.el.playbackRate = 2
+  await p.on('ratechange')
+  await p.on('playing')
+  expect(p.own.gain.value).toBe(1)
+  expect(p.nodes).toHaveLength(2)
 })
 
 it('the player is heard as it is where Web Audio cannot start or the file cannot be read', async () => {
-  const waiting = audio(() => new Promise(() => undefined))
-  const el = player()
-  seamlessLoop(el, read)
-  el.set(false)
-  await settled()
+  const waiting = player(() => new Promise(() => undefined))
+  await waiting.on('playing')
   expect(waiting.taken).not.toHaveBeenCalled()
-
-  const unread = audio()
-  const other = player()
-  seamlessLoop(other, () => Promise.reject(new Error('file://')))
-  other.set(false)
-  await settled()
+  const unread = player(undefined, () => Promise.reject(new Error('file://')))
+  await unread.on('playing')
   expect(unread.taken).not.toHaveBeenCalled()
 })

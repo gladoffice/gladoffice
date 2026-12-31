@@ -3,7 +3,7 @@
 // as an ordinary audio clip that starts with the page, placed as background music is, beside it.
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import { bytesToDataUrl } from '@gladoffice/platform/base64'
-import { nextOrder, setPlaysWithSlide } from '../../../animation/effects'
+import { setPlaysWithSlide } from '../../../animation/effects'
 import { isLiving } from '../../../animation/living'
 import { locale } from '../../../i18n/locale.svelte'
 import { isBackgroundMusic, MUSIC_ICON } from '../../../media/backgroundMusic'
@@ -65,7 +65,8 @@ export async function setAmbience(id: string, sound: SfxId | undefined): Promise
       el.loop = true
       // the volume set on the sound before it stays
       if (old?.type === 'media' && old.volume !== undefined) el.volume = old.volume
-      setPlaysWithSlide(el, true, nextOrder(rest))
+      // before the page's own effects, whose delays it would else wait for
+      setPlaysWithSlide(el, true, -1)
       rest.push(el)
     }
     page.elements = rest

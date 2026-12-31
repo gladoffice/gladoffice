@@ -35,15 +35,10 @@
     const p = player
     const src = loop
     if (!p || !src) return
-    let gone = false
-    let end: (() => void) | undefined
-    void import('../../media/seamless').then((m) => {
-      if (!gone) end = m.seamlessLoop(p, async () => dataUrlBytes(src).buffer)
-    })
-    return () => {
-      gone = true
-      end?.()
-    }
+    const end = import('../../media/seamless').then((m) =>
+      m.seamlessLoop(p, async () => dataUrlBytes(src).buffer),
+    )
+    return () => void end.then((stop) => stop())
   })
   // the toolbar reads the player (its current frame); one per element
   $effect(() => {
