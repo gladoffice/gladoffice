@@ -347,6 +347,34 @@ file or a catalogue template each), `<kind> viewer has no axe violations`,
 `SVG Vector's Code mode has no axe violations`,
 `the Video viewer's Save As GIF dialog has no axe violations`.
 
+## The sites
+
+The style site, the Help site, the developer docs and the small pages of the main site (About,
+Privacy, Licences & credits, the connector page, the 404 page) are held to WCAG 2.2 AA, in light
+and dark. What a page of any of them does:
+
+- its first Tab stop is a skip link to the content, in the page's language;
+- small text on a style page takes `--s-text` or `--s-muted`, 4.5:1 on the style's ground and
+  surface; the style's own primary and accent colours are sure of 3:1 only and serve large text,
+  lines and shapes. `tests/contrast.test.ts` computes this for every style in both schemes;
+- a search is a combobox whose options are the links; its count and "no results" are announced,
+  and paging the style browser moves the focus to the new page's first style;
+- a table or code block that scrolls sideways is a Tab stop, so that the arrow keys scroll it;
+- a link to another site says that it opens in a new tab (site-pages.md).
+
+`bun run check:a11y-sites` (`e2e/a11y/sites.spec.ts`, its config serves the builds) reads one page
+of every type, listed in one table there; a new page type is one line in it. The release suite
+runs it: the job `sites` on the style site, Help and docs, the job `a11y` on the small pages of the
+web build. Template previews are documents and are left out. Acceptance (test names):
+
+- `<site>, <type>, <language>: no axe violations`: axe-core with WCAG 2.2 A and AA and its best
+  practices, contrast and target size included, at 1280 and 390 px, light and dark, and with the
+  menus, searches and filters open; in Arabic, Japanese and German (the docs are in English
+  only) at 1280 px light and 390 px dark;
+- `<site>, <type>: Tab reaches the end, and every stop shows`: every stop has a name, is in
+  view, shows its focus and is 24 px at least unless it is in a line of text;
+- `<site>, <type>: nothing is cut or scrolls sideways at 320 px` (400 % zoom).
+
 ## Keyboard regressions (E2E, push tier)
 
 Specs in `e2e/web/` that join the E2E sets like any other: `e2e/web/a11y-keyboard.spec.ts` (2.5 minutes on Chromium, so `SLOW` in `e2e/web/ci-specs.ts`: the full tier runs it, the push tier leaves it out).
