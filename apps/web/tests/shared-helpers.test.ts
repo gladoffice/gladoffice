@@ -475,7 +475,6 @@ describe('Smart Upscale & Enhance', () => {
   it('its command, dialog, client and tile maths are one chunk on use; the worker side stays out', () => {
     for (const file of [
       'image-editor/src/size/upscale-command.ts',
-      'image-editor/src/size/upscale.ts',
       'image-editor/src/size/colorize-command.ts',
       'cutout/src/upscale-dialog.ts',
       'cutout/src/upscale-client.ts',
@@ -491,13 +490,16 @@ describe('Smart Upscale & Enhance', () => {
       expect(sharedLibraryChunk(`/repo/packages/cutout/src/${file}`), file).toBe('cutout-client')
     for (const file of ['worker.ts', 'protocol.ts', 'RemoveBackgroundDialog.svelte', 'folder.ts'])
       expect(sharedLibraryChunk(`/repo/packages/cutout/src/${file}`), file).toBeUndefined()
-    // the step takes the resize from the chunk of sizes
-    expect(sharedLibraryChunk('/repo/packages/image-editor/src/size/resize.ts')).toBe('image-size')
+    // the step, which image ops take without the menu command, is with the sizes
+    for (const file of ['resize.ts', 'upscale.ts'])
+      expect(sharedLibraryChunk(`/repo/packages/image-editor/src/size/${file}`), file).toBe(
+        'image-size',
+      )
   })
 })
 
 describe('the image editor on use', () => {
-  it('the long actions, the Ellipse and Feather masks and the shortcuts list keys are one chunk; the first open keeps its own', () => {
+  it('the long actions and the shortcuts list keys are one chunk; the first open keeps its own', () => {
     for (const file of [
       'editor/long-actions.ts',
       'editor/modal-answer.ts',
@@ -508,7 +510,6 @@ describe('the image editor on use', () => {
       'cutout.ts',
       'formats/PdfPage.svelte',
       'formats/PdfPage.svelte?svelte&type=style&lang.css',
-      'selection-shapes.ts',
       'frame-reach.ts',
       'key-sections.ts',
     ])
@@ -527,6 +528,7 @@ describe('the image editor on use', () => {
   it('what a batch recipe shares with the editor is code without its screen: the document, texts and sizes, a chunk each', () => {
     for (const [chunk, names] of Object.entries({
       'image-document': ['doc', 'pixels', 'selection', 'paint', 'brush/start'],
+      'image-paint': ['stroke', 'selection-shapes', 'brush/media', 'shape/drop-source'],
       'image-text': ['text/commit', 'text/layout'],
       'image-size': ['size/resize', 'rotate/angle', 'text/affine'],
     }))

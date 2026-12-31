@@ -3,7 +3,7 @@
 // select's mask and Select › Feather's softened edge, read by the Layers panel, the Ellipse tool,
 // the Feather row and the AI's ops,
 // never by the first open; in the web build they travel with the long actions' chunk
-// (apps/web/config/shared-helpers.ts, imageOnUse). The rest of the selection is selection.ts.
+// (apps/web/config/shared-helpers.ts, imagePaint). The rest of the selection is selection.ts.
 import type { Pixels } from './pixels'
 import { lassoMask } from './selection'
 

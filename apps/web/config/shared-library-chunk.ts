@@ -51,6 +51,7 @@ import {
   imageAnimation,
   imageDialogs,
   imageDocument,
+  imagePaint,
   imageFilters,
   imageLateLocale,
   imageOnUse,
@@ -137,6 +138,7 @@ export function sharedLibraryChunk(id: string): string | undefined {
   // the image editor's long actions and the small on-use parts with them (config/shared-helpers.ts)
   if (imageOnUse.test(path)) return 'long-actions'
   if (imageOutside.test(path)) return 'image-outside'
+  if (imagePaint.test(path)) return 'image-paint'
   // its document, its texts, and its sizes and turns: a chunk each (config/shared-helpers.ts)
   if (imageDocument.test(path)) return 'image-document'
   if (imageText.test(path)) return 'image-text'
