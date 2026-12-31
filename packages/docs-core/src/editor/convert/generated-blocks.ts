@@ -12,6 +12,7 @@ import {
   setMarkRevisions,
   setPPrChange,
   stripPPrChange,
+  withPPrChild,
   symbolGlyph,
   symbolPuaChar,
   type Block,
@@ -51,8 +52,8 @@ function withOldUnits(change: string, { format, rawPPr }: Block): string {
 /**
  * High-fidelity pPr passthrough for in-place paragraph edits: text-only edits
  * reuse the original <w:pPr> bytes verbatim; format edits merge the six
- * format-model children into it (everything else keeps its bytes). Structure
- * changes (type / style / list) fall back to a full rebuild around the section break.
+ * format-model children into it (everything else keeps its bytes). On a structure
+ * change (type / style / list) the writer replaces what names the structure.
  */
 export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
   // the reader gives a list item no level
@@ -83,19 +84,23 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
     return
   }
   const formatSame = sameFormat(original.format, generated.format)
-  if (!structureSame) {
-    const sectPr = firstElement(original.rawPPr, 'w:sectPr')
-    if (sectPr) generated.sectPr = sectPr
-    generated.format = withKeptUnits(generated.format, ownUnits(original.format, original.rawPPr))
-    return
-  }
-  let rawPPr = formatSame
-    ? original.rawPPr
-    : mergePPrFormat(
-        original.rawPPr,
-        { ...unmodelledFormat(original.format, generated.format), ...generated.format },
-        original.format,
-      )
+  // the old style's direction, characters and lines do not come along
+  const was = structureSame
+    ? original.format
+    : { ...ownUnits(original.format, original.rawPPr), bidiInherited: undefined }
+  let rawPPr =
+    formatSame && (structureSame || !original.format?.bidiInherited)
+      ? original.rawPPr
+      : mergePPrFormat(
+          original.rawPPr,
+          { ...unmodelledFormat(was, generated.format), ...generated.format },
+          was,
+        )
+  const now = generated.format
+  if (!now?.tabStops && was?.tabStops?.some(({ rel, inherited }) => !rel && !inherited))
+    rawPPr = withPPrChild(rawPPr, 'w:tabs', null)
+  if (was?.dropCap && !now?.dropCap && !now?.frame) rawPPr = withPPrChild(rawPPr, 'w:framePr', null)
+  if (!structureSame) generated.restyled = true
   // Strip pPrChange when the user accepted/rejected it (pPrChange: null in generated block)
   if (generated.pPrChange === null && original.pPrChangeInfo !== undefined) {
     rawPPr = stripPPrChange(rawPPr)
@@ -107,6 +112,17 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
     rawPPr = setPPrChange(rawPPr, withOldUnits(generated.pPrChange, original))
   }
   generated.rawPPr = withMarks(rawPPr, generated)
+}
+
+/** a split twin has the settings and the mark's look of its source, but pPrChange and the section's
+ *  end belong to the anchored original alone, and body text begun after a heading has a plain mark */
+export function applyTwinPPr(generated: GeneratedBlock, original: Block): void {
+  delete generated.pPrChange
+  let rawPPr = stripPPrChange(original.rawPPr ?? '')
+  const isBody = original.type === 'heading' && generated.type === 'paragraph'
+  for (const tag of ['w:sectPr', ...(isBody ? ['w:rPr'] : [])])
+    rawPPr = rawPPr.replace(firstElement(rawPPr, tag), '')
+  if (rawPPr) applyRawPPr(generated, { ...original, rawPPr })
 }
 
 const sameFormat = (a: ParaFormat | undefined, b: ParaFormat | undefined): boolean =>

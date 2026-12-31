@@ -617,3 +617,14 @@ export function pmTableToModel(table: PmNode): TableModel {
       : {}),
   }
 }
+
+/** a table wider than the paper is shown narrower (clampTableColWidths): unless resized, its columns
+ *  are written as wide as the file has them */
+export function withFileWidths(table: PmNode, model: TableModel, file?: TableModel): TableModel {
+  const { colWidthsTwips: read } = file ?? {}
+  const { colWidthsTwips: now } = model
+  const isAsShown = JSON.stringify(now) === JSON.stringify(table.attrs?.colWidthsTwips)
+  if (!read || read.length !== now?.length || file!.widthPct || !isAsShown) return model
+  const total = (widths: number[]) => widths.reduce((sum, width) => sum + width, 0)
+  return total(read) > total(now) ? { ...model, colWidthsTwips: read } : model
+}

@@ -3,8 +3,11 @@
 // and saved as the app saves, leaves the rest of the paragraph's XML as it was.
 import { pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { applyCase } from '@gladoffice/docs-core/editor/case-transform'
+import { deleteCells } from '@gladoffice/docs-core/editor/table-ops'
 import { acceptAllRevisions, rejectAllRevisions } from '@gladoffice/docs-core/editor/revisions'
 import type { Editor } from '@tiptap/core'
+import { addRowAfter } from '@tiptap/pm/tables'
+import { applyParagraphStyleId } from '../src/renderer/style-actions'
 import { describe, expect, it } from 'vitest'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
@@ -435,5 +438,188 @@ describe('left and right in a paragraph its style turns right to left', () => {
       )
       expect(xml).toContain(`<w:pStyle w:val="Rtl"/>${has}</w:pPr>`)
     }
+  })
+})
+
+it('a tab or a line break deleted beside a nested table is saved', async () => {
+  const nested = `<w:tbl><w:tblGrid><w:gridCol w:w="900"/></w:tblGrid><w:tr><w:tc><w:p>${run('In')}</w:p></w:tc></w:tr></w:tbl>`
+  for (const mark of ['<w:tab/>', '<w:br/>']) {
+    const line = `<w:p><w:r><w:t>a</w:t>${mark}<w:t>b</w:t></w:r></w:p>`
+    const bodyXml = `<w:tbl><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid><w:tr><w:tc>${nested}${line}</w:tc></w:tr></w:tbl><w:p/>`
+    const { xml } = saved(
+      await editAndSave(bodyXml, (editor) => {
+        const at = after(editor, 'a', 1)
+        editor.commands.deleteRange({ from: at, to: at + 1 })
+      }),
+    )
+    expect(xml).toContain(nested)
+    expect(xml).not.toContain(mark)
+    expect(xml).toMatch(/>ab<|>a<.*>b</)
+  }
+})
+
+describe('a table written again', () => {
+  const cell = (text: string, tcPr: string) =>
+    `<w:tc><w:tcPr>${tcPr}</w:tcPr><w:p>${run(text)}</w:p></w:tc>`
+  const table = (tblPr: string, widths: number[], rows: string[]) =>
+    `<w:tbl><w:tblPr>${tblPr}</w:tblPr><w:tblGrid>${widths.map((w) => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.map((row) => `<w:tr>${row}</w:tr>`).join('')}</w:tbl><w:p/>`
+
+  it("a row given a height keeps its cells' pattern, theme colours and percentage widths", async () => {
+    const cells =
+      cell(
+        'one',
+        '<w:tcW w:w="4000" w:type="pct"/><w:shd w:val="pct50" w:color="FF0000" w:fill="FFFF00"/>',
+      ) +
+      cell(
+        'two',
+        '<w:tcW w:w="1000" w:type="pct"/><w:tcBorders><w:top w:val="single" w:sz="8" w:space="0" w:color="4472C4" w:themeColor="accent1"/></w:tcBorders><w:shd w:val="clear" w:color="auto" w:fill="4472C4" w:themeFill="accent1"/>',
+      )
+    const bodyXml = table('<w:tblW w:w="5000" w:type="pct"/>', [2000, 6000], [cells])
+    const heighten = (editor: Editor, fill?: string) => {
+      const $at = editor.state.doc.resolve(after(editor, 'one'))
+      const tr = editor.state.tr.setNodeAttribute($at.before(2), 'heightTwips', 600)
+      if (fill) tr.setNodeAttribute($at.before(3), 'fill', fill)
+      editor.view.dispatch(tr)
+    }
+    expect(saved(await editAndSave(bodyXml, (editor) => heighten(editor))).xml).toContain(cells)
+    const { xml } = saved(await editAndSave(bodyXml, (editor) => heighten(editor, '00FF00')))
+    expect(xml).toContain('<w:shd w:val="clear" w:color="auto" w:fill="00FF00"/>')
+    expect(xml).not.toContain('pct50')
+  })
+
+  it('Delete Cells, shift left, gives the moved cells the width of their new column', async () => {
+    const widths = [1000, 2000, 3000]
+    const tcW = (w: number) => `<w:tcW w:w="${w}" w:type="dxa"/>`
+    const row = (name: string) => widths.map((w, i) => cell(name + i, tcW(w))).join('')
+    const bodyXml = table('<w:tblW w:w="6000" w:type="dxa"/>', widths, [row('a'), row('b')])
+    const { xml } = saved(
+      await editAndSave(bodyXml, (editor) => {
+        editor.commands.setTextSelection(after(editor, 'a0'))
+        expect(deleteCells('shiftLeft')(editor.state, editor.view.dispatch)).toBe(true)
+      }),
+    )
+    expect(xml).toContain(cell('a1', tcW(1000)) + cell('a2', tcW(2000)))
+    expect(xml).toContain(row('b'))
+  })
+
+  it('a row added to a table wider than the page is as wide as the others', async () => {
+    const [wide, narrow] = [9000, 8000].map((w) => `<w:tcW w:w="${w}" w:type="dxa"/>`)
+    const row = cell('one', wide!) + cell('two', narrow!)
+    const tblPr = '<w:tblW w:w="17000" w:type="dxa"/><w:tblLayout w:type="fixed"/>'
+    const { xml } = saved(
+      await editAndSave(table(tblPr, [9000, 8000], [row]), (editor) => {
+        editor.commands.setTextSelection(after(editor, 'one'))
+        addRowAfter(editor.state, editor.view.dispatch)
+      }),
+    )
+    expect(xml).toContain('<w:gridCol w:w="9000"/><w:gridCol w:w="8000"/>')
+    expect(xml.split(wide!)).toHaveLength(3)
+    expect(xml.split(narrow!)).toHaveLength(3)
+  })
+})
+
+describe('a restyled paragraph', () => {
+  const KEPT =
+    '<w:kinsoku w:val="0"/><w:snapToGrid w:val="0"/><w:spacing w:before="0"/><w:textAlignment w:val="center"/>'
+  const LOOK =
+    '<w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New"/><w:lang w:val="fr-FR"/></w:rPr>'
+  const NUM = '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>'
+  const pPr = (inner: string) => `<w:p><w:pPr>${inner}</w:pPr>${run('Text')}</w:p>`
+  const restyle = (bodyXml: string, act: (editor: Editor) => void, extraStylesXml = '') =>
+    editAndSave({ bodyXml, extraStylesXml, withNumbering: true }, (editor) => {
+      editor.commands.setTextSelection(after(editor, 'Text'))
+      act(editor)
+    }).then((outcome) => saved(outcome).xml)
+
+  it('a paragraph given a style, a heading level or a list keeps every property the editor does not hold', async () => {
+    const shading = [
+      '<w:shd w:val="clear" w:color="auto" w:fill="4472C4" w:themeFill="accent1"/>',
+      '<w:shd w:val="pct25" w:color="FF0000" w:fill="00FF00"/>',
+    ]
+    for (const shd of shading) {
+      const had = `<w:kinsoku w:val="0"/>${shd}${KEPT.slice(KEPT.indexOf('/>') + 2)}${LOOK}`
+      const quote = await restyle(pPr(had), (e) => applyParagraphStyleId(e, 'Quote', null))
+      expect(quote).toContain(`<w:pPr><w:pStyle w:val="Quote"/>${had}</w:pPr>`)
+      const heading = await restyle(pPr(had), (e) => applyParagraphStyleId(e, 'Heading1', 1))
+      expect(heading).toContain(`<w:pPr><w:pStyle w:val="Heading1"/>${had}</w:pPr>`)
+      const item = await restyle(pPr(had), (e) => {
+        const attrs = { ...e.state.doc.firstChild!.attrs, kind: 'bullet', numId: '1', ilvl: 0 }
+        e.view.dispatch(e.state.tr.setNodeMarkup(0, e.schema.nodes.docListItem, attrs))
+      })
+      expect(item).toContain(`<w:pPr><w:pStyle w:val="ListParagraph"/>${NUM}${had}</w:pPr>`)
+      const plain = await restyle(pPr(`<w:pStyle w:val="ListParagraph"/>${NUM}${had}`), (e) => {
+        const attrs = { ...e.state.doc.firstChild!.attrs, styleId: null }
+        e.view.dispatch(e.state.tr.setNodeMarkup(0, e.schema.nodes.docParagraph, attrs))
+      })
+      expect(plain).toContain(`<w:pPr>${had}</w:pPr>`)
+    }
+  })
+
+  it('a restyled paragraph keeps its side under a right-to-left style', async () => {
+    const rtl = (id: string) =>
+      `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${id}"/><w:pPr><w:bidi/></w:pPr></w:style>`
+    const styles = rtl('Rtl') + rtl('Other')
+    for (const [from, to, had, has] of [
+      ['', 'Rtl', 'right', 'left'],
+      ['Rtl', '', 'left', 'right'],
+      ['Rtl', 'Other', 'left', 'left'],
+    ]) {
+      const named = (id: string) => (id ? `<w:pStyle w:val="${id}"/>` : '')
+      const xml = await restyle(
+        pPr(`${named(from!)}<w:jc w:val="${had}"/>${LOOK}`),
+        (e) => e.view.dispatch(e.state.tr.setNodeAttribute(0, 'styleId', to || null)),
+        styles,
+      )
+      expect(xml).toContain(`<w:pPr>${named(to!)}<w:jc w:val="${has}"/>${LOOK}</w:pPr>`)
+    }
+  })
+
+  it('tabs and a drop cap taken off a restyled paragraph stay off', async () => {
+    const tabs = '<w:tabs><w:tab w:val="left" w:pos="720"/></w:tabs>'
+    const frame =
+      '<w:framePr w:dropCap="drop" w:lines="3" w:wrap="around" w:vAnchor="text" w:hAnchor="text"/>'
+    for (const [had, attr] of [
+      [tabs, 'tabStops'],
+      [frame, 'dropCap'],
+    ])
+      for (const style of ['Quote', null]) {
+        const xml = await restyle(pPr(had! + LOOK), (e) => {
+          expect(e.state.doc.firstChild!.attrs[attr!]).toBeTruthy()
+          e.view.dispatch(e.state.tr.setNodeAttribute(0, attr!, null))
+          if (style) applyParagraphStyleId(e, style, null)
+        })
+        const named = style ? `<w:pStyle w:val="${style}"/>` : ''
+        expect(xml).toContain(`<w:pPr>${named}${LOOK}</w:pPr>`)
+      }
+  })
+
+  it('a paragraph with an empty w:pPr is restyled to well-formed XML', async () => {
+    const bodyXml = `<w:p><w:pPr />${run('Text')}</w:p>`
+    const styled = await restyle(bodyXml, (e) => applyParagraphStyleId(e, 'Quote', null))
+    expect(styled).toContain('<w:p><w:pPr><w:pStyle w:val="Quote"/></w:pPr><w:r>')
+    const centred = await restyle(bodyXml, (e) =>
+      e.view.dispatch(e.state.tr.setNodeAttribute(0, 'align', 'center')),
+    )
+    expect(centred).toContain('<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r>')
+  })
+
+  it('a restyled paragraph with a direction of its own keeps its side', async () => {
+    const rtl =
+      '<w:style w:type="paragraph" w:styleId="Rtl"><w:name w:val="Rtl"/><w:pPr><w:bidi/></w:pPr></w:style>'
+    const had = `<w:bidi w:val="0"/><w:jc w:val="right"/>${LOOK}`
+    const xml = await restyle(
+      pPr(had),
+      (e) => e.view.dispatch(e.state.tr.setNodeAttribute(0, 'styleId', 'Rtl')),
+      rtl,
+    )
+    expect(xml).toContain(`<w:pPr><w:pStyle w:val="Rtl"/>${had}</w:pPr>`)
+  })
+
+  it('Enter after a heading leaves the look of its mark behind', async () => {
+    const heading = `<w:pStyle w:val="Heading1"/>${KEPT}`
+    const xml = await restyle(pPr(heading + LOOK), (e) => pressEnter(e, after(e, 'Text')))
+    expect(xml).toContain(`<w:pPr>${heading}${LOOK}</w:pPr>`)
+    expect(xml.split(LOOK)).toHaveLength(2)
+    expect(xml).toContain(`<w:p><w:pPr>${KEPT}</w:pPr></w:p>`)
   })
 })

@@ -221,6 +221,8 @@ declare module '../types' {
   }
 
   interface TableCell {
+    /** what `rawTcPr` still says as the model does: it keeps its bytes */
+    ownLook?: ('fill' | 'borders' | 'width')[]
     /** display-only (docs-core autofit): a noWrap line wider than its final columns wraps */
     noWrapSpill?: boolean
     /** the text boxes an edited cell still holds of the opened one, by the paragraph that anchors
@@ -296,8 +298,8 @@ declare module '../types' {
   }
 
   interface GeneratedBlock {
-    /** the section break of a paragraph whose <w:pPr> is rebuilt */
-    sectPr?: string
+    /** `rawPPr` is of the paragraph before it got another style, level or list: those are written anew */
+    restyled?: true
   }
 
   interface TableCondFormat {

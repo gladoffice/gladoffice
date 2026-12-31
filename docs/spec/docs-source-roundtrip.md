@@ -72,7 +72,14 @@ rules those cases hold:
   in place, also while other rows are inserted, deleted or moved; a change the save can only
   write by building the row again (text turned in a frame, another number of cells) would lose the control, so the save is refused
   with a reason (`appDocsCellControlMoved`) and writes nothing. Deleting a whole row is
-  allowed, and takes that row's controls only.
+  allowed, and takes that row's controls only. A paragraph moved behind another one of its cell
+  takes the control that holds it alone along. The recovery copy of a refused save is written
+  without the control: it keeps the text and is saved as a new file first (Every field written
+  once). Translate in place and mail merge build their file unchecked too, but refuse here as a
+  save does. Budget: 25 lines of code, decision 2026-12-31.
+  - `a controlled paragraph moved within its cell keeps its control`
+  - `the recovery copy of a row that loses its control keeps its text`
+  - `only a kept recovery copy is written without a cell's control` (`docx-build-off-thread.test.ts`)
   - `a row edited while another is deleted keeps its control and its bytes`
   - `a row written again without its controls refuses the save, also beside a deleted row`
 - A save declares on the document root the namespaces of what it writes (formulas `m:`,
@@ -315,10 +322,32 @@ rules those cases hold:
 - A table rewritten because its formatting changed keeps each cell paragraph's style
   (`w:pStyle`).
   - `bolding a word in a table cell keeps the cell paragraph's style`
+- A body paragraph given another style, level or list keeps every other property it was opened
+  with, as a cell paragraph does: its `w:pStyle`, `w:numPr` and `w:outlineLvl` are replaced in its
+  own `w:pPr`, whose other children change only where the model says so. Before, the whole
+  `w:pPr` was built from the model, which lost what the model does not hold: the mark's font and
+  language, a hidden mark, theme and pattern shading, `w:before="0"` against the space the new
+  style gives, the grid and hyphenation switches. Enter at the end of a heading still starts body
+  text without the look of the heading's mark. Budget: 40 lines of code, decision 2026-12-31
+  (`edited-paragraph.test.ts`).
+  - `a paragraph given a style, a heading level or a list keeps every property the editor does not hold`
+  - `a restyled paragraph keeps its side under a right-to-left style`
+  - `Enter after a heading leaves the look of its mark behind`
+  - `tabs and a drop cap taken off a restyled paragraph stay off`
+  - `a paragraph with an empty w:pPr is restyled to well-formed XML`
+  - `a restyled paragraph with a direction of its own keeps its side`
 - A rewritten table keeps the column widths it was read with, to the twip: the editor
   holds widths in whole pixels (15 twips), so a column the user did not resize saves
   its original `w:gridCol`/`w:tcW` (4000, not 4005; pagination corpus 23 in Word).
   - `a rewritten table keeps column widths that do not fall on whole pixels`
+- A row written again keeps, of each cell the file has, the shading, borders and width the edit
+  left as they were: the model holds a pattern as its mixed colour, a theme colour as its value and
+  a percentage as twips. A table wider than the paper is shown narrower; its columns, unless
+  resized, are written as wide as the file has them, so that a new row is as wide as the others.
+  Budget: 35 lines of code, decision 2026-12-31 (`edited-paragraph.test.ts`).
+  - `a row given a height keeps its cells' pattern, theme colours and percentage widths`
+  - `a row added to a table wider than the page is as wide as the others`
+  - `Delete Cells, shift left, gives the moved cells the width of their new column`
 - Character formatting changed in a cell (bold, a colour, typing in another style) patches
   only the paragraphs whose runs changed: the table, its other cells and what a cell
   holds besides text (drawings, text boxes) stay as written. Only a change to the table,
@@ -573,6 +602,7 @@ engine.
   - `a picture put into a cell keeps what that cell and the others hold`
   - `a picture put into a table in a control keeps the control`: the control around the table, also with a row added
   - `typing beside a nested table keeps it and the text boxes of the cell`
+  - `a tab or a line break deleted beside a nested table is saved` (`edited-paragraph.test.ts`)
   - `an empty cell made of another one does not bring back what was deleted with that`: a place
     belongs to one cell; one made empty by a split or a shift has none
   - `Delete Cells, shift up, moves the text boxes with their text`: a row is patched in place only
@@ -709,8 +739,8 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   Deleting the entire span removes the field.
 - **Section breaks stay.** Word keeps a section's end (`w:sectPr`) in the mark of its last
   paragraph. When that paragraph holds text, the break stays whatever becomes of the paragraph
-  but its deletion as a whole: rebuilt properties (a style, a bullet, a list level) take the
-  break over, with a page setup changed in the same session; Enter or a paste of paragraphs
+  but its deletion as a whole: changed properties (a style, a bullet, a list level) keep the
+  break, with a page setup changed in the same session; Enter or a paste of paragraphs
   leaves it with the end of the text; joined to the paragraph before, the joined paragraph ends
   the section. A paragraph whose text is all struck is still opened as text, and Accept leaves it
   empty rather than taking the section with it.
@@ -778,7 +808,7 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   and `\l "bookmark"` (with optional `\o "tip"`) become editable links. Other switches
   keep the field protected. A changed link may use the element form. A comment the file anchors by
   its reference alone (no range markers anywhere, as LibreOffice writes) is written back
-  with its reference alone, never given a range. Limits until Beta's strict writer: a comment range kept
+  with its reference alone, never given a range. Limits: a comment range kept
   this way covers the whole paragraph; a field's result runs
   after the first take its format; a comment the user keeps after deleting all its text stays
   at that paragraph; a table row written again whole (a paragraph format changed in a cell), a
@@ -1058,8 +1088,8 @@ file it came from, as Word saves a recovered document (shell.md › Save state).
 folder restored so is saved as a `.gladdoc` file first (Save As › Save as type offers the
 folder): a folder picker would let the parent folder's pick write into the original package. The
 CLI exits with a conversion error naming the part and the field. Bookmarks and comment ranges
-are not checked here (the corpus counts them). Keeping every marker and field exactly in
-place is Beta's strict writer (TODO.md).
+are not checked here (the corpus counts them). An edited paragraph
+keeps them in place because its own XML stays (An edited paragraph).
 
 `apps/docs/tests/field-count.test.ts` (`five edits and saves write every field once`): every field
 code Word knows, without a result and with one, in the body, a cell, a text box, a header and a

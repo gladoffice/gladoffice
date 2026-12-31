@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import type { Editor } from '@tiptap/core'
 import { strFromU8, unzipSync } from 'fflate'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { t } from '@gladoffice/docs-core/i18n/locale'
 import {
   buildBlankDocx,
   parseChartPartXml,
@@ -430,6 +431,26 @@ describe('the fields of a document saved in the worker', () => {
       code: 'paragraph-markup-kept',
     })
   })
+})
+
+it("only a kept recovery copy is written without a cell's control", async () => {
+  const line = (text: string) => `<w:p><w:r><w:t>${text}</w:t></w:r></w:p>`
+  const bodyXml = `<w:tbl><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid><w:tr><w:tc><w:sdt><w:sdtPr><w:alias w:val="Customer"/></w:sdtPr><w:sdtContent>${line('Alice')}</w:sdtContent></w:sdt>${line('Notes')}</w:tc></w:tr></w:tbl><w:p/>`
+  const parsed = await parseDocx(await buildDocx({ bodyXml }))
+  const pmJson = blocksToPmDoc(parsed.blocks)
+  // what only a row built again can write
+  pmJson.content![0]!.content![0]!.content![0]!.content![1]!.attrs!.textDirection = 'tbRl'
+  vi.stubGlobal('document', { documentElement: { dataset: { region: 'FR' } } })
+  vi.stubGlobal('Worker', FakeWorker)
+  vi.resetModules()
+  const { ctx, state } = fileActionContext(editorOf(pmJson))
+  state.doc = { parsed }
+  state.sections = []
+  const { buildDocBytes } = await import('../src/renderer/doc-bytes')
+  // as Translate in place and mail merge build theirs
+  await expect(buildDocBytes(ctx, { recovery: true })).rejects.toThrow(t('appDocsCellControlMoved'))
+  const bytes = await buildDocBytes(ctx, { recovery: true, dropControls: true })
+  expect(strFromU8(unzipSync(bytes!)['word/document.xml']!)).toMatch(/>Alice<.*>Notes</s)
 })
 
 it('a save that embeds no fonts runs no font pass on the page', async () => {

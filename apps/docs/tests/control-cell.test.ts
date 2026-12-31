@@ -25,6 +25,9 @@ const BODY =
 const DROP = { textDirection: 'tbRl' }
 const LIST = { kind: 'bullet', numId: '1', ilvl: 0 }
 
+const OUTER = '<w:sdt><w:sdtPr><w:alias w:val="Outer"/></w:sdtPr><w:sdtContent>'
+const OUTER_END = '</w:sdtContent></w:sdt>'
+
 const editors: Editor[] = []
 afterEach(() => {
   for (const editor of editors.splice(0)) editor.destroy()
@@ -52,8 +55,9 @@ async function open(bodyXml = BODY) {
     })
     return at
   }
-  const save = async () => {
-    const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+  const save = async (recovery?: boolean) => {
+    const doc = editor.getJSON() as PmNode
+    const plan = pmDocToSavePlan(doc, parsed.blocks, undefined, undefined, undefined, recovery)
     const saved = await saveDocx(parsed, plan.saveBlocks)
     return (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
   }
@@ -190,6 +194,53 @@ describe('a table cell holding a content control', () => {
     attr(two.editor, two.textAt('Site') - 1, DROP)
     deleteFirstRow(two.editor)
     await expect(two.save()).rejects.toThrow(t('appDocsCellControlMoved'))
+  })
+
+  it('the recovery copy of a row that loses its control keeps its text', async () => {
+    const { editor, textAt, save } = await open()
+    attr(editor, textAt('Notes') - 1, DROP)
+    await expect(save()).rejects.toThrow(t('appDocsCellControlMoved'))
+    expect(await save(true)).toMatch(/>Alice<.*>Notes</s)
+  })
+
+  it.each([
+    ['down', BODY, 'Alice', 'Notes'],
+    ['up', BODY, 'Notes', 'Alice'],
+    [
+      'in two controls',
+      BODY.replace('<w:sdt>', `${OUTER}<w:sdt>`).replace('</w:sdt>', `</w:sdt>${OUTER_END}`),
+      'Alice',
+      'Notes',
+    ],
+  ])(
+    'a controlled paragraph moved within its cell keeps its control (%s)',
+    async (_, body, moved, past) => {
+      const { editor, textAt, save } = await open(body)
+      const from = textAt(moved) - 1
+      const node = editor.state.doc.nodeAt(from)!
+      const tr = editor.state.tr.delete(from, from + node.nodeSize)
+      const other = tr.mapping.map(textAt(past) - 1)
+      const at = moved === 'Alice' ? other + tr.doc.nodeAt(other)!.nodeSize : other
+      editor.view.dispatch(tr.insert(at, node))
+      const xml = await save()
+      const cell = body.slice(body.indexOf('<w:tc>') + 6, body.indexOf('</w:tc>'))
+      const notes = '<w:p><w:r><w:t>Notes</w:t></w:r></w:p>'
+      const plain = xml.replace(/<w:tcPr>.*?<\/w:tcPr>/s, '').replace(/ xml:space="preserve"/g, '')
+      expect(plain).toContain(`<w:tc>${notes}${cell.replace(notes, '')}</w:tc>`)
+    },
+  )
+
+  it('Enter in a controlled paragraph moved within its cell writes the control once', async () => {
+    const { editor, textAt, save } = await open()
+    const node = editor.state.doc.nodeAt(textAt('Alice') - 1)!
+    const from = textAt('Alice') - 1
+    const tr = editor.state.tr.delete(from, from + node.nodeSize)
+    editor.view.dispatch(tr.insert(from + tr.doc.nodeAt(from)!.nodeSize, node))
+    editor.commands.setTextSelection(textAt('Alice') + 2)
+    editor.commands.splitBlock()
+    const xml = await save()
+    expect(xml.split('w:val="Customer"')).toHaveLength(2)
+    expect(xml).toMatch(/>Notes<.*Customer.*>Al<.*>ice</s)
   })
 
   it('of every paragraph attribute only the ones written in place leave a row in place', async () => {
