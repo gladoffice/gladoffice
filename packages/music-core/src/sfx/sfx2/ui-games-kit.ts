@@ -4,7 +4,7 @@
  * tones, struck parts, soft mallets, puffs of noise, a room, and the voices of an 8-bit
  * console's sound chip: pulses of 12.5, 25 and 50 %, a stepped triangle, held noise.
  */
-import type { Random } from '../../synth/prng'
+import { mulberry32, type Random } from '../../synth/prng'
 import { reverbPlan, reverberate } from '../../synth/reverb'
 import { hit, lowpass, mix, noise, partials, shape, svf, tone, type Signal } from '../dsp'
 import type { Sfx1Info, Sfx1Module, Sfx1Recipe } from '../sfx1/types'
@@ -134,6 +134,19 @@ export function room(x: Signal, sr: number, decay: number, wet: number, damping 
   const out = Float64Array.from(x)
   for (let i = 0; i < out.length; i++) out[i] = out[i]! + (left[i]! + right[i]!) / 2
   return out
+}
+
+/**
+ * A generator of its own for pitches and times: noise draws one number a sample, so what is
+ * drawn after it would differ between the sample rates.
+ */
+export const fork = (rng: Random) => mulberry32(Math.floor(rng.next() * 2 ** 32))
+
+/** rounds the highest peaks, which a short knock needs to be as loud as its neighbours */
+export function soften(x: Signal, drive: number): Signal {
+  let peak = 0
+  for (const v of x) peak = Math.max(peak, Math.abs(v))
+  return x.map((v) => Math.tanh((v * drive) / (peak || 1)))
 }
 
 /** folds what rings past the loop's end into its start: a loop of notes needs no crossfade */

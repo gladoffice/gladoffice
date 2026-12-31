@@ -19,6 +19,8 @@ import {
   mallet,
   room,
   wrap,
+  fork,
+  soften,
   sound,
   type Curve,
 } from './ui-games-kit'
@@ -72,7 +74,7 @@ const lock = sound(
       BOLT.map(([hz, a, tau]) => [hz * 0.72, a, tau * 0.9]),
       0.5,
     )
-    return strike(
+    strike(
       out,
       sr,
       0.066,
@@ -83,6 +85,7 @@ const lock = sound(
       ],
       0.9,
     )
+    return soften(out, 3)
   },
 )
 
@@ -309,7 +312,8 @@ const screenshot = sound(
     // the picture slides off to its corner
     const n = Math.round(0.26 * sr)
     const slide = svf(noise(n, rng), sr, 'band', glide(1500, 5200, 0.2), 1.3)
-    return mix(out, shape(slide, sr, swell(0.26, 0.6)), sr, 0.13, 0.5)
+    mix(out, shape(slide, sr, swell(0.26, 0.6)), sr, 0.13, 0.35)
+    return soften(out, 3.5)
   },
 )
 
@@ -319,6 +323,7 @@ const drag = sound(
   0.6,
   ['drag', 'slide', 'move', 'pull', 'scrape'],
   (sr, rng, seconds) => {
+    const events = fork(rng)
     const out = buffer(seconds, sr)
     puff(out, sr, rng, 0.003, 1500, 1, 0.001, 0.004, 0.5)
     const n = Math.round(0.53 * sr)
@@ -329,13 +334,16 @@ const drag = sound(
     for (let i = 0; i < n; i++) {
       if (i < next) continue
       const v = speed(i / sr)
-      grains[i] = (0.5 + rng.next()) * v
-      next = i + sr / ((60 + 260 * v) * (0.6 + 0.8 * rng.next()))
+      // one sample long: scaled so that the pulse weighs the same at every rate
+      grains[i] = (sr / 44_100) * (0.5 + events.next()) * v
+      next += sr / ((60 + 260 * v) * (0.6 + 0.8 * events.next()))
     }
     const body = svf(grains, sr, 'band', 480, 3)
     mix(body, svf(grains, sr, 'band', 1130, 3.5), sr, 0, 0.8)
     const rub = svf(noise(n, rng), sr, 'band', (t) => 900 + 1500 * speed(t), 0.8)
-    shape(rub, sr, (t) => 0.09 * speed(t))
+    // and white noise carries more per hertz at a low rate
+    const rubbed = 0.09 * Math.sqrt(sr / 44_100)
+    shape(rub, sr, (t) => rubbed * speed(t))
     mix(out, body, sr, 0.05, 1.6)
     return mix(out, rub, sr, 0.05)
   },
@@ -373,7 +381,8 @@ const dropIn = sound(
       tile.map(([hz, a, tau]) => [hz * 1.06, a, tau * 0.7]),
       0.22,
     )
-    return puff(out, sr, rng, 0.128, 2100, 0.8, 0.0008, 0.003, 0.16)
+    puff(out, sr, rng, 0.128, 2100, 0.8, 0.0008, 0.003, 0.16)
+    return soften(out, 2.5)
   },
   'dropin',
 )
@@ -483,6 +492,7 @@ const achievement = sound(
   2.4,
   ['achievement', 'trophy', 'award', 'unlocked', 'badge', 'reward'],
   (sr, rng, seconds) => {
+    const events = fork(rng)
     const out = buffer(seconds, sr)
     // the badge drops into view on a soft low hit, then opens into a wide chord
     play(out, sr, 0.003, 0.4, glide(130, 62, 0.09), hit(0.003, 0.08), [1, 0.4, 0.2], 0.8)
@@ -497,8 +507,8 @@ const achievement = sound(
       play(out, sr, at, 1.9, midi(note) * 0.997, pad, [0.5, 0.3, 0.16, 0.08], 0.22)
     }
     for (let k = 0; k < 9; k++) {
-      const note = [91, 96, 98, 103][Math.floor(rng.next() * 4)]!
-      mallet(out, sr, 0.5 + k * 0.085 + rng.next() * 0.03, midi(note), 0.06, 0.16 * 0.9 ** k)
+      const note = [91, 96, 98, 103][Math.floor(events.next() * 4)]!
+      mallet(out, sr, 0.5 + k * 0.085 + events.next() * 0.03, midi(note), 0.06, 0.16 * 0.9 ** k)
     }
     return room(out, sr, 1.3, 0.26)
   },

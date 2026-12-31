@@ -23,6 +23,7 @@ import {
   mallet,
   room,
   wrap,
+  fork,
   sound,
   type Curve,
 } from './ui-games-kit'
@@ -214,6 +215,7 @@ const teleport = sound(
   1.6,
   ['teleport', 'warp', 'beam', 'portal', 'magic', 'space'],
   (sr, rng, seconds) => {
+    const events = fork(rng)
     const out = buffer(seconds, sr)
     const length = 0.85
     const n = Math.round(length * sr)
@@ -242,7 +244,7 @@ const teleport = sound(
     // and is gone: a small pop of air closing in, then dust
     play(out, sr, length - 0.01, 0.2, glide(900, 110, 0.06), hit(0.002, 0.03), [1, 0.2], 0.9)
     for (let k = 0; k < 7; k++)
-      mallet(out, sr, length + 0.03 + k * 0.05, 1500 + 2600 * rng.next(), 0.04, 0.16 * 0.8 ** k)
+      mallet(out, sr, length + 0.03 + k * 0.05, 1500 + 2600 * events.next(), 0.04, 0.16 * 0.8 ** k)
     return room(out, sr, 1.1, 0.4, 0.2)
   },
 )
@@ -292,6 +294,8 @@ const chestOpens = sound(
   2.7,
   ['treasure', 'chest', 'open', 'loot', 'gold', 'game'],
   (sr, rng, seconds) => {
+    const creak = fork(rng)
+    const glints = fork(rng)
     const out = buffer(seconds, sr)
     // the hasp
     puff(out, sr, rng, 0.004, 2300, 1, 0.001, 0.006, 0.9)
@@ -313,9 +317,10 @@ const chestOpens = sound(
     for (let i = 0; i < n; i++) {
       if (i < next) continue
       const u = i / n
-      slips[i] = (0.7 + 0.6 * rng.next()) * Math.sin(Math.PI * u) ** 0.7
+      // one sample long: scaled so that the pulse weighs the same at every rate
+      slips[i] = (sr / 44_100) * (0.7 + 0.6 * creak.next()) * Math.sin(Math.PI * u) ** 0.7
       const rate = 48 + 85 * u + 32 * Math.sin(TAU * 1.6 * u)
-      next = i + (sr / rate) * (0.93 + 0.14 * rng.next())
+      next += (sr / rate) * (0.93 + 0.14 * creak.next())
     }
     const lid = buffer(0.85, sr)
     for (const [hz, q, gain] of [
@@ -343,7 +348,14 @@ const chestOpens = sound(
     for (const [k, note] of [74, 78, 81, 85, 88, 90, 93, 97].entries())
       mallet(out, sr, 1.06 + k * 0.062, midi(note), 0.2 + 0.02 * k, 0.32 + 0.02 * k, 1.5)
     for (let k = 0; k < 12; k++)
-      mallet(out, sr, 1.35 + k * 0.07 + 0.03 * rng.next(), 2900 + 3300 * rng.next(), 0.05, 0.1)
+      mallet(
+        out,
+        sr,
+        1.35 + k * 0.07 + 0.03 * glints.next(),
+        2900 + 3300 * glints.next(),
+        0.05,
+        0.1,
+      )
     return room(out, sr, 1.1, 0.24)
   },
   'chest',
