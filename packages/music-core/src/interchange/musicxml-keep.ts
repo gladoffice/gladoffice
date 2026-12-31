@@ -153,7 +153,7 @@ export function placeClefs(
       keepInBar(bars, c.measure, track.id, c.at, c.node, [], c.report)
       c.report('approximated', 'clef change inside a bar shown from the next bar')
     }
-    if (c.clef && target && (inside || shown.get(c.staff) !== c.clef))
+    if (c.clef && target && (inside || part.ours || shown.get(c.staff) !== c.clef))
       setBarClef(target, track.id, c.clef)
     shown.set(c.staff, c.clef)
   }

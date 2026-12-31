@@ -10,6 +10,7 @@ import {
   importMusicXml,
   loadLateOps,
   newScore,
+  trackClef,
   parseClip,
   parseMusicFile,
   readMusicFile,
@@ -86,6 +87,18 @@ describe('music clef changes', () => {
     expect(read(twice).split('|')[2]).toBe('aa')
     // a copy inside one clef writes nothing
     expect(stored(undoable(doc, [{ op: 'duplicateBar', section: 'a', bar: 2 }]))).toHaveLength(2)
+  })
+
+  it('notes under a clef change do not choose the clef before it', () => {
+    const doc = undoable(song(), [
+      { op: 'setBarNotes', section: 'a', bar: 1, notes: 'C5/1 | D5/1 | C3/1 | D3/1' },
+      from(3, 'bass'),
+      { op: 'duplicateBar', section: 'a', bar: 3 },
+    ])
+    expect(trackClef(doc, 'melody')).toBe('treble')
+    expect(read(doc).slice(0, 5)).toBe('--bbb')
+    const again = importAbc(exportAbc(doc).text).doc
+    expect(trackClef(again, 'melody')).toBe('treble')
   })
 
   it('split and joined bars, tuplets and voice 2 keep the clef', () => {
@@ -198,6 +211,22 @@ describe('music clef changes', () => {
         .text.match(/<sign>\w/g)!
         .join(),
     ).toBe('<sign>F,<sign>G,<sign>F')
+    const signs = (d: MusicDoc) =>
+      exportMusicXml(d)
+        .text.match(/<sign>\w/g)!
+        .join()
+    const third = { op: 'stretchRhythm', section: 'a', bar: 3, toBar: 3, factor: 2 }
+    const melody3 = octave.doc.sections[0]!.id
+    expect(signs(undoable(octave.doc, [{ ...third, section: melody3 }]))).toBe(
+      '<sign>F,<sign>G,<sign>F',
+    )
+    // a kept clef goes with the change it announced
+    expect(signs(undoable(inside.doc, [from(2, null, inside.doc.sections[0]!.id, id)]))).toBe(
+      '<sign>F',
+    )
+    // our own file keeps a change to the clef that holds anyway: later edits end at it
+    const same = exportMusicXml(song([from(3, 'treble')])).text
+    expect(stored((await importMusicXml(same)).doc)).toHaveLength(1)
     expect(exportMusicXml((await importMusicXml(back)).doc).text).toBe(back)
   })
 
@@ -217,6 +246,10 @@ describe('music clef changes', () => {
     expect(later.doc.tracks[0]!.clef).toBe('alto')
     expect(read(later.doc, later.doc.tracks[0]!.id)).toBe('--ba')
     expect(later.report.filter((r) => /clef/.test(r.what))).toHaveLength(1)
+    const two = importAbc(
+      'X:1\nM:4/4\nL:1/4\nK:C clef=treble\nC D [K:clef=bass] E F [K:clef=treble]|c d e f|\n',
+    )
+    expect(two.report.filter((r) => /clef/.test(r.what))).toHaveLength(1)
     const midi = exportMidi(doc).report
     expect(midi.filter((r) => r.what === 'clef changes')).toHaveLength(1)
   })

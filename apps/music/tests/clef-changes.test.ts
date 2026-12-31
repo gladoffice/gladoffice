@@ -75,6 +75,20 @@ describe('music clef changes on the score', () => {
     expect(new Set(clefSizes(systems[at - 1]!.target)).size).toBe(2)
   })
 
+  it('a key signature in the middle of a line stands on the lines of the clef that holds', () => {
+    const sharp = (clef: string) => {
+      const doc = edited(score(), [
+        from(2, clef),
+        { op: 'setBar', section: 'a', bar: 2, key: 'G major' },
+      ])
+      const { target, bars } = draw(doc)[0]!
+      const sign = target.querySelector('.vf-keysignature text')!
+      return Number(sign.getAttribute('y')) - bars[1]!.staves[0]!.top
+    }
+    // F sharp: the treble clef's top line, the bass clef's fourth
+    expect(sharp('bass') - sharp('treble')).toBeCloseTo(10, 3)
+  })
+
   it('a score without a change is laid out as before', () => {
     expect(JSON.stringify(layoutScore(score(), 900, false))).not.toMatch(/clefs|endClefs/)
   })

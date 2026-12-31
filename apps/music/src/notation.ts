@@ -118,9 +118,12 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
     const barTicks = bar.ticks ?? (timeSig[0] * TICKS_PER_WHOLE) / timeSig[1]
     const signature = timeSig.join('/')
     const marks = bar.marks ?? {}
+    const clefOn = (s: number) => bar.clefs?.[s] ?? spec.staves[s]!.clef
     const staves = spec.staves.map((staff, s) => {
       const stave = new Stave(bar.x, staffY(s), bar.width)
       if (bar.clefAndKey) stave.addClef(staff.clef)
+      // VexFlow places a later bar's key signature by the stave's clef, which only drawing one sets
+      else Object.assign(stave, { clef: clefOn(s) })
       if (bar.endClefs?.[s]) stave.addEndClef(bar.endClefs[s], 'small')
       if (staff.clef !== 'percussion' && (bar.clefAndKey || bar.previousKey)) {
         const from = bar.previousKey && parseKey(bar.previousKey)
@@ -173,7 +176,6 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
     if (bar.ramp) above[0]!.push({ x0: bar.x, x1: right, y0: staffY(0) - 22, y1: staffY(0) - 4 })
     const notesX = Math.max(...staves.map((stave) => stave.getNoteStartX()))
     const notesEnd = Math.min(...staves.map((stave) => stave.getNoteEndX()))
-    const clefOn = (s: number) => bar.clefs?.[s] ?? spec.staves[s]!.clef
     for (const stave of staves) stave.setNoteStartX(notesX).draw()
     // Jump texts may coexist (D.S. al Fine, for example), so draw each explicitly.
     if (marks.jump || marks.fine || marks.toCoda)

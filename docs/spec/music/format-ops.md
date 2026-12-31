@@ -1032,6 +1032,7 @@ Clef choice sets and clears its clef`.
   each section starts anew. `clef: null` there takes that change away, so the clef from before
   holds. No note moves: only the place on the staff, where a click writes, and where a first
   typed letter lands follow the clef of the bar (`packages/music-core/src/clefs.ts`).
+  - A track whose clef is chosen has it chosen from the notes before its first change only.
   - The form does not matter: a bar has one clef in every pass of a repeat, D.C. or the form.
   - Bars that an op adds, copies or deletes leave the others as they were read (`keepClefs`): the
     bar that brought a clef may go, the next one then has the change. A duplicated bar or section

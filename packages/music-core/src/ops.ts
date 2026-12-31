@@ -248,7 +248,8 @@ function runOps(
       const did = [applyOne(copy, op)]
       if (op.op === 'setMaster' && op.keepSounds !== undefined) keep = op.keepSounds
       for (const id of tracks) if (!copy.tracks.some((t) => t.id === id)) retired.push(id)
-      if (op.op !== 'setTrackClef') keepClefs(copy, clefs, tracks)
+      // stretched bars are new ones that carry their clefs themselves
+      if (op.op !== 'setTrackClef' && op.op !== 'stretchRhythm') keepClefs(copy, clefs, tracks)
       refillChanged(copy, sigs)
       // a two-note tremolo that lost its second note is a plain note of its length, as the
       // MusicXML import reads one; one an op asks for wrongly stays, for the read to refuse

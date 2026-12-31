@@ -288,8 +288,11 @@ function assemble(
             `ABC: bar ${b + 1} has more than ${MAX_EVENTS} events in one voice; split the tune`,
           )
         bar.notes[tracks[vi]!.id] = events
-        if (vb?.clef && vb.clef !== shown[vi] && !v.percussion)
+        if (vb?.clef && vb.clef !== shown[vi] && !v.percussion) {
           setBarClef(bar, tracks[vi]!.id, (shown[vi] = vb.clef))
+          // the voice changes from ABC's default, not from a clef chosen from the notes
+          tracks[vi]!.clef ??= 'treble'
+        }
       })
       if (chords.size)
         bar.chords = [...chords]

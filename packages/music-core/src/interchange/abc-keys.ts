@@ -146,7 +146,7 @@ const itemsIn = (bar: VoiceBar) => bar.layers.reduce((n, layer) => n + layer.len
 export function changeClef(v: Voice, clef: TrackClef | undefined): void {
   if (!clef) return
   const items = itemsIn(v.cur)
-  if (items) v.nextClef = { clef, items }
+  if (items) v.nextClef = { clef, items: v.nextClef?.items ?? items }
   else if (v.bars.length) v.cur.clef = clef
   else v.clef = clef
 }

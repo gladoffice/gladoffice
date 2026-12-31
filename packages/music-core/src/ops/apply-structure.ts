@@ -506,7 +506,17 @@ export function applyStructureOp(
       if (op.section !== undefined) {
         const section = findSection(doc, op.section)
         const no = op.bar ?? 1
-        setBarClef(findBar(section, no), track.id, op.clef ?? undefined)
+        const bar = findBar(section, no)
+        setBarClef(bar, track.id, op.clef ?? undefined)
+        // a MusicXML clef kept inside the bar before announced the clef that was here
+        const bars = doc.sections.flatMap((s) => s.bars)
+        const before = bars[bars.indexOf(bar) - 1]
+        if (before?.extra) {
+          before.extra = before.extra.filter(
+            (x) => x.track !== track.id || !x.xml.includes('<clef'),
+          )
+          if (!before.extra.length) delete before.extra
+        }
         return `track "${track.name}" (${track.id}): ${op.clef ? `${op.clef} clef from` : 'no clef change in'} ${section.name} bar ${no}`
       }
       if (op.bar !== undefined) throw rejected('a clef change needs its section', op.op)
