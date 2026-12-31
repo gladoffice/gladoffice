@@ -315,6 +315,17 @@ rules those cases hold:
 - A table rewritten because its formatting changed keeps each cell paragraph's style
   (`w:pStyle`).
   - `bolding a word in a table cell keeps the cell paragraph's style`
+- A body paragraph given another style, level or list keeps every other property it was opened
+  with, as a cell paragraph does: its `w:pStyle`, `w:numPr` and `w:outlineLvl` are replaced in its
+  own `w:pPr`, whose other children change only where the model says so. Before, the whole
+  `w:pPr` was built from the model, which lost what the model does not hold: the mark's font and
+  language, a hidden mark, theme and pattern shading, `w:before="0"` against the space the new
+  style gives, the grid and hyphenation switches. Enter at the end of a heading still starts body
+  text without the look of the heading's mark. Budget: 40 lines of code, decision 2026-12-31
+  (`edited-paragraph.test.ts`).
+  - `a paragraph given a style, a heading level or a list keeps every property the editor does not hold`
+  - `a restyled paragraph keeps its side under a right-to-left style`
+  - `Enter after a heading leaves the look of its mark behind`
 - A rewritten table keeps the column widths it was read with, to the twip: the editor
   holds widths in whole pixels (15 twips), so a column the user did not resize saves
   its original `w:gridCol`/`w:tcW` (4000, not 4005; pagination corpus 23 in Word).
@@ -709,8 +720,8 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   Deleting the entire span removes the field.
 - **Section breaks stay.** Word keeps a section's end (`w:sectPr`) in the mark of its last
   paragraph. When that paragraph holds text, the break stays whatever becomes of the paragraph
-  but its deletion as a whole: rebuilt properties (a style, a bullet, a list level) take the
-  break over, with a page setup changed in the same session; Enter or a paste of paragraphs
+  but its deletion as a whole: changed properties (a style, a bullet, a list level) keep the
+  break, with a page setup changed in the same session; Enter or a paste of paragraphs
   leaves it with the end of the text; joined to the paragraph before, the joined paragraph ends
   the section. A paragraph whose text is all struck is still opened as text, and Accept leaves it
   empty rather than taking the section with it.

@@ -5,6 +5,7 @@ import { pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/conve
 import { applyCase } from '@gladoffice/docs-core/editor/case-transform'
 import { acceptAllRevisions, rejectAllRevisions } from '@gladoffice/docs-core/editor/revisions'
 import type { Editor } from '@tiptap/core'
+import { applyParagraphStyleId } from '../src/renderer/style-actions'
 import { describe, expect, it } from 'vitest'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
@@ -435,5 +436,70 @@ describe('left and right in a paragraph its style turns right to left', () => {
       )
       expect(xml).toContain(`<w:pStyle w:val="Rtl"/>${has}</w:pPr>`)
     }
+  })
+})
+
+describe('a restyled paragraph', () => {
+  const KEPT =
+    '<w:kinsoku w:val="0"/><w:snapToGrid w:val="0"/><w:spacing w:before="0"/><w:textAlignment w:val="center"/>'
+  const LOOK =
+    '<w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New"/><w:lang w:val="fr-FR"/></w:rPr>'
+  const NUM = '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>'
+  const pPr = (inner: string) => `<w:p><w:pPr>${inner}</w:pPr>${run('Text')}</w:p>`
+  const restyle = (bodyXml: string, act: (editor: Editor) => void, extraStylesXml = '') =>
+    editAndSave({ bodyXml, extraStylesXml, withNumbering: true }, (editor) => {
+      editor.commands.setTextSelection(after(editor, 'Text'))
+      act(editor)
+    }).then((outcome) => saved(outcome).xml)
+
+  it('a paragraph given a style, a heading level or a list keeps every property the editor does not hold', async () => {
+    const shading = [
+      '<w:shd w:val="clear" w:color="auto" w:fill="4472C4" w:themeFill="accent1"/>',
+      '<w:shd w:val="pct25" w:color="FF0000" w:fill="00FF00"/>',
+    ]
+    for (const shd of shading) {
+      const had = `<w:kinsoku w:val="0"/>${shd}${KEPT.slice(KEPT.indexOf('/>') + 2)}${LOOK}`
+      const quote = await restyle(pPr(had), (e) => applyParagraphStyleId(e, 'Quote', null))
+      expect(quote).toContain(`<w:pPr><w:pStyle w:val="Quote"/>${had}</w:pPr>`)
+      const heading = await restyle(pPr(had), (e) => applyParagraphStyleId(e, 'Heading1', 1))
+      expect(heading).toContain(`<w:pPr><w:pStyle w:val="Heading1"/>${had}</w:pPr>`)
+      const item = await restyle(pPr(had), (e) => {
+        const attrs = { ...e.state.doc.firstChild!.attrs, kind: 'bullet', numId: '1', ilvl: 0 }
+        e.view.dispatch(e.state.tr.setNodeMarkup(0, e.schema.nodes.docListItem, attrs))
+      })
+      expect(item).toContain(`<w:pPr><w:pStyle w:val="ListParagraph"/>${NUM}${had}</w:pPr>`)
+      const plain = await restyle(pPr(`<w:pStyle w:val="ListParagraph"/>${NUM}${had}`), (e) => {
+        const attrs = { ...e.state.doc.firstChild!.attrs, styleId: null }
+        e.view.dispatch(e.state.tr.setNodeMarkup(0, e.schema.nodes.docParagraph, attrs))
+      })
+      expect(plain).toContain(`<w:pPr>${had}</w:pPr>`)
+    }
+  })
+
+  it('a restyled paragraph keeps its side under a right-to-left style', async () => {
+    const rtl = (id: string) =>
+      `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${id}"/><w:pPr><w:bidi/></w:pPr></w:style>`
+    const styles = rtl('Rtl') + rtl('Other')
+    for (const [from, to, had, has] of [
+      ['', 'Rtl', 'right', 'left'],
+      ['Rtl', '', 'left', 'right'],
+      ['Rtl', 'Other', 'left', 'left'],
+    ]) {
+      const named = (id: string) => (id ? `<w:pStyle w:val="${id}"/>` : '')
+      const xml = await restyle(
+        pPr(`${named(from!)}<w:jc w:val="${had}"/>${LOOK}`),
+        (e) => e.view.dispatch(e.state.tr.setNodeAttribute(0, 'styleId', to || null)),
+        styles,
+      )
+      expect(xml).toContain(`<w:pPr>${named(to!)}<w:jc w:val="${has}"/>${LOOK}</w:pPr>`)
+    }
+  })
+
+  it('Enter after a heading leaves the look of its mark behind', async () => {
+    const heading = `<w:pStyle w:val="Heading1"/>${KEPT}`
+    const xml = await restyle(pPr(heading + LOOK), (e) => pressEnter(e, after(e, 'Text')))
+    expect(xml).toContain(`<w:pPr>${heading}${LOOK}</w:pPr>`)
+    expect(xml.split(LOOK)).toHaveLength(2)
+    expect(xml).toContain(`<w:p><w:pPr>${KEPT}</w:pPr></w:p>`)
   })
 })

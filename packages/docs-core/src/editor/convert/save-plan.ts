@@ -13,10 +13,8 @@ import {
   patchShapeStyles,
   textboxBlock,
   blockRunGroups,
-  firstElement,
   generateTableModelXml,
   standInPictures,
-  stripPPrChange,
   unwrapBlockRevision,
   type Block,
   type ChartDisplay,
@@ -63,7 +61,13 @@ import {
   formulaXmlPatch,
   nestedXmlWriter,
 } from './save-patches'
-import { applyRawPPr, asRejected, pmNodeToGeneratedBlock, mergeRuns } from './generated-blocks'
+import {
+  applyRawPPr,
+  applyTwinPPr,
+  asRejected,
+  pmNodeToGeneratedBlock,
+  mergeRuns,
+} from './generated-blocks'
 import { blockToPmNode } from './to-pm'
 import { PARAGRAPH_ANCHORS } from '../revision-fields'
 import { signatureOfBlock, signatureOfGenerated } from './signatures'
@@ -819,12 +823,7 @@ function* planSave(
         mapAnchor(idx!)
         applyRawPPr(generated, base!)
       } else if (original) {
-        // A split twin has the settings and the mark's look of its source, but pPrChange and the
-        // section's end belong only to the anchored original.
-        delete generated.pPrChange
-        const rawPPr = stripPPrChange(base!.rawPPr ?? '')
-        const sectPr = firstElement(rawPPr, 'w:sectPr')
-        if (rawPPr) applyRawPPr(generated, { ...base!, rawPPr: rawPPr.replace(sectPr, '') })
+        applyTwinPPr(generated, base!)
         // Such a shell (one of a multi-block sdt has part of the tags) must be emitted
         // exactly once, by the anchor (shellRoundHalves puts it round all halves).
         if (isRoundHalves(original.sdtShell)) delete generated.sdtShell

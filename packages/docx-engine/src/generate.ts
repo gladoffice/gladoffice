@@ -50,6 +50,7 @@ import { markerXml, setMarkRevisions } from './glad/block-revision-xml'
 import {
   cellPPr,
   editedCell,
+  restyledPPr,
   typedParas,
   withoutDrawings,
   withoutEmptied,
@@ -2802,7 +2803,7 @@ export function generateParagraphXml(block: GeneratedBlock, ctx: GenerateContext
     own.ends +
     crossEnds +
     marks.ends
-  if (block.rawPPr !== undefined) return `<w:p>${block.rawPPr}${content}</w:p>`
+  if (block.rawPPr !== undefined && !block.restyled) return `<w:p>${block.rawPPr}${content}</w:p>`
 
   const children: PPrChild[] = []
   let styleId: string | undefined
@@ -2826,7 +2827,7 @@ export function generateParagraphXml(block: GeneratedBlock, ctx: GenerateContext
     children.push({ name: 'w:numPr', xml: numPrXml({ ilvl, numId: block.list.numId }) })
   } else if (block.numberingOff) children.push({ name: 'w:numPr', xml: numPrXml() })
   children.push(...formatPPrChildren(block.format))
-  if (block.sectPr) children.push({ name: 'w:sectPr', xml: block.sectPr })
+  if (block.restyled) return `<w:p>${restyledPPr(block, children)}${content}</w:p>`
   if (block.pPrChange) {
     const revision = revisionPPrChangeXml(block.pPrChange)
     if (revision) children.push({ name: 'w:pPrChange', xml: revision })

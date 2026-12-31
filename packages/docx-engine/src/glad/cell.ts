@@ -13,7 +13,7 @@ import {
   type CellParaPatch,
 } from '../generate'
 import { resolvePropChangeXml } from '../revision-xml'
-import type { ParaFormat, Run, TableCell, TableParagraph } from '../types'
+import type { GeneratedBlock, ParaFormat, Run, TableCell, TableParagraph } from '../types'
 import { holdsParagraphs, isRepeatingItem } from './inline-sdt'
 import { nestedSegments } from './nested-tables'
 import { editedParagraph, joinedParagraph, textOf, typedParagraph } from './paragraph-merge'
@@ -38,6 +38,20 @@ function withPPrChild(pPr: string, name: string, xml: string | null): string {
   }
   if (!others.length) return ''
   return `${open ?? '<w:pPr>'}${others.map((child) => child.xml).join('')}</w:pPr>`
+}
+
+/** the kept properties of a paragraph given another style, level or list, those taken from `fresh` */
+export function restyledPPr(
+  { rawPPr = '', format }: GeneratedBlock,
+  fresh: ReadonlyArray<{ name: string; xml: string }>,
+): string {
+  const names = ['w:pStyle', 'w:numPr', 'w:outlineLvl']
+  // left and right turn with the direction the new style gives
+  if (format?.bidiInherited) names.push('w:jc')
+  return names.reduce(
+    (pPr, name) => withPPrChild(pPr, name, fresh.find((child) => child.name === name)?.xml ?? null),
+    rawPPr,
+  )
 }
 
 const inShell = (shell: TableParagraph['shell'], xml: string) =>

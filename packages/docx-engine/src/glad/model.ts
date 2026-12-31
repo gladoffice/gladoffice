@@ -294,8 +294,8 @@ declare module '../types' {
   }
 
   interface GeneratedBlock {
-    /** the section break of a paragraph whose <w:pPr> is rebuilt */
-    sectPr?: string
+    /** `rawPPr` is of the paragraph before it got another style, level or list: those are written anew */
+    restyled?: true
   }
 
   interface TableCondFormat {
