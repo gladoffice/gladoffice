@@ -1130,7 +1130,9 @@ the pixels`.
   which brings back the size and every layer. Escape cancels. The crop is pending once the
   frame was moved or resized or the aspect or the angle was changed (each such change is
   one adjustment; a run of Straighten changes less than a second apart is one); a frame
-  that only started on the selection's box, or an untouched one, is not pending. A pending
+  that only started on the selection's box, or an untouched one, is not pending. When Undo or
+  Redo changes the picture's size, the frame starts anew in the chosen aspect (`undoing a crop
+puts the frame of the chosen aspect on the picture, ready to apply`). A pending
   crop is applied without a question when another tool is chosen, another action starts,
   or the picture is saved or exported (owner, 2026-11-13; it replaces the earlier "Apply
   the crop?" question).
