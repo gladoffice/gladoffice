@@ -23,6 +23,9 @@
     get index() {
       return show.index
     },
+    get ended() {
+      return show.ended
+    },
     get elapsed() {
       return Math.max(0, now - startedAt)
     },
@@ -44,5 +47,11 @@
   onclick={(e) => e.stopPropagation()}
   onkeydown={(e) => e.stopPropagation()}
 >
-  <PhoneRemote show={phoneShow} close={phone.close} hidden={!phone.shown} onphone={phone.onphone} />
+  <PhoneRemote
+    show={phoneShow}
+    close={phone.close}
+    hidden={!phone.shown}
+    audience
+    onphone={phone.onphone}
+  />
 </div>

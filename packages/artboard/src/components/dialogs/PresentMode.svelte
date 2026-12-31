@@ -781,7 +781,7 @@
     <LazyPart
       part={lazyParts.presentPhone}
       onfail={phone.close}
-      {...{ phone, startedAt, doc, index, tools, step: stepTo, go }}
+      {...{ phone, startedAt, doc, index, ended, tools, step: stepTo, go }}
     />
   {/if}
 

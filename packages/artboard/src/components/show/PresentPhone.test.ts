@@ -93,6 +93,7 @@ it('in Present the panel goes out of sight once the phone is in, and the remote 
   await press()
   expect(panel()!.hidden).toBe(false)
   expect(document.activeElement).toBe(panel())
+  expect(panel()!.textContent).toContain('The audience sees this code')
   expect(state).toMatchObject({ index: 0, notes: 'Notes 1', elapsed: '0:00' })
   panel()!.click()
   expect(state.index, 'a click in the panel turns no slide').toBe(0)
@@ -110,6 +111,11 @@ it('in Present the panel goes out of sight once the phone is in, and the remote 
   await phone({ point: [500, 500] })
   expect(find('[data-laser]')!.getAttribute('cx')).toBe('960')
   await phone({ point: null })
+
+  await phone('next')
+  expect(state.slide).toBe('End of slides')
+  await phone('back')
+  expect(state.slide).toBe('Slide 3 of 3')
 
   // the button brings the panel back and puts it away; the server runs all the time
   await press()

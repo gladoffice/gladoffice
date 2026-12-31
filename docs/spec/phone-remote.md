@@ -34,7 +34,9 @@ pictures, the list, the laser, Present and the port (2026-12-31) add 550.
 - **In Present**, without presenter view, the show's toolbar has the same button. Its panel lies on
   the audience's screen, so it goes out of sight as soon as a phone is connected and the remote goes
   on; the button brings it back and puts it away. Its Close button, Esc in it and the end of the
-  show end the remote. The time is counted from the start of the show.
+  show end the remote. The time is counted from the start of the show. On the
+  black screen after the last slide the phone says "End of slides"; Next then ends the show, as a key
+  does.
 - **New code** ends the present remote and shows another code: for another phone, or when the
   phone's browser lost its place. With several networks (Wi-Fi and cable, a virtual machine's) the
   panel lists this computer's addresses; choosing one makes a new code for it.
@@ -47,8 +49,9 @@ pictures, the list, the laser, Present and the port (2026-12-31) add 550.
 
 What the panel says besides:
 
-- "Anyone who can watch this network can read your notes, so use one you trust." The connection is
-  plain HTTP: no certificate can be had for a local address that a phone would accept.
+- "The phone that connects, and anyone who can watch this network, can see every slide, hidden ones
+  too, and read your notes. Use a network you trust." In Present also: "The audience sees this code
+  too: the first phone that scans it becomes the remote." The connection is plain HTTP: no certificate can be had for a local address that a phone would accept.
 - "If the phone cannot connect, allow GladOffice when the system's firewall asks, or in its
   settings." Windows asks at the first start ("Allow public and private networks to access this
   app?"), and Cancel there keeps blocking until it is changed in Windows Security; macOS asks only
@@ -160,6 +163,7 @@ Nothing is stored, in the document or in the settings.
 - `the page has a strict policy, names no other site and holds no text of the show`
 - `the page shows notes as text, never as markup`
 - `the page asks for one picture at a time, the slide on show first`
+- `a picture nobody waits for any more is not asked for`
 - `a slide chosen in the list, and a finger on the picture, reach the show`
 - `the page says when it is lost, taken or over`
 
@@ -172,6 +176,7 @@ Nothing is stored, in the document or in the settings.
 - `a browser has no Phone remote button`
 - `the panel shows the code and the address, and the phone's commands drive the show`
 - `the phone goes to a slide, points at it and gets its picture`
+- `a slide that comes in while a picture waits plays first too`
 - `the panel's end stops the server: closed, with Esc, or with the show`
 - `New code and another network start again`
 - `a refused start says why`

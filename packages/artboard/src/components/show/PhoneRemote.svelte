@@ -30,11 +30,14 @@
     show,
     close,
     hidden = false,
+    audience = false,
     onphone,
   }: {
     show: PhoneShow
     close: () => void
     hidden?: boolean
+    /** the panel lies on the audience's screen */
+    audience?: boolean
     /** a phone has connected, or a new code waits for one */
     onphone?: (connected: boolean) => void
   } = $props()
@@ -51,7 +54,9 @@
   })
   const shown = $derived({
     index: show.index,
-    slide: t('Slide {n} of {count}', { n: show.index + 1, count: show.doc.pages.length }),
+    slide: show.ended
+      ? t('End of slides')
+      : t('Slide {n} of {count}', { n: show.index + 1, count: show.doc.pages.length }),
     notes: cutText(
       [page.notes, ...segments.map((segment) => `${clock(segment.start)} ${segment.notes ?? ''}`)]
         .filter(Boolean)
@@ -120,7 +125,8 @@
   let fonts: ReturnType<typeof import('../../export/rasterize').pictureFonts> | undefined
   const draw = async (slide: number): Promise<Uint8Array> => {
     // drawing holds up the page: the slide that has just come in plays first
-    await new Promise((done) => setTimeout(done, turned + SETTLE_MS - Date.now()))
+    for (let wait; (wait = turned + SETTLE_MS - Date.now()) > 0;)
+      await new Promise((done) => setTimeout(done, wait))
     const { pictureFonts, rasterizePage } = await import('../../export/rasterize')
     const { doc } = show
     const one = doc.pages[slide]!
@@ -235,7 +241,12 @@
       </div>
     {/if}
     <div class="note">
-      {t('Anyone who can watch this network can read your notes, so use one you trust.')}
+      {t(
+        'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.',
+      )}
+      {#if audience}
+        {t('The audience sees this code too: the first phone that scans it becomes the remote.')}
+      {/if}
     </div>
     <div class="note">
       {t(

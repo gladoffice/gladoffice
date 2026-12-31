@@ -7,6 +7,8 @@ export interface PhoneShow {
   readonly doc: ArtboardDocument
   /** the slide on show */
   readonly index: number
+  /** the black screen after the last slide is on */
+  readonly ended?: boolean
   /** ms since the talk began, and the time of day */
   readonly elapsed: number
   readonly now: number

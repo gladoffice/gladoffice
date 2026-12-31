@@ -142,6 +142,8 @@ it("the panel shows the code and the address, and the phone's commands drive the
   expect(state).toMatchObject({ slide: 'Slide 1 of 3', notes: 'Notes 1', black: false })
   expect(find('[data-phone-address]')!.textContent).toBe('http://192.168.1.20:5000/token1')
   expect(panel()!.querySelector('img')!.src).toMatch(/^data:image\/svg/)
+  expect(panel()!.textContent).toContain('every slide, hidden ones too')
+  expect(panel()!.textContent).not.toContain('The audience sees this code')
   expect(presenter.document.activeElement).toBe(panel())
 
   await phone('on')
@@ -204,6 +206,27 @@ it('the phone goes to a slide, points at it and gets its picture', async () => {
     [2, 0],
   ])
   expect(error).toHaveBeenCalledOnce()
+})
+
+it('a slide that comes in while a picture waits plays first too', async () => {
+  vi.stubGlobal('gladofficeDesktop', desktop)
+  await start()
+  await open()
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout'] })
+  try {
+    const sent = () => calls.filter(([name]) => name === 'phone_remote_picture').length
+    await phone({ go: 1 })
+    await phone({ picture: 1 })
+    await vi.advanceTimersByTimeAsync(600)
+    await phone('back')
+    await vi.advanceTimersByTimeAsync(600)
+    expect(sent()).toBe(0)
+    await vi.advanceTimersByTimeAsync(600)
+    vi.useRealTimers()
+    await vi.waitFor(() => expect(sent()).toBe(1))
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 it("the panel's end stops the server: closed, with Esc, or with the show", async () => {

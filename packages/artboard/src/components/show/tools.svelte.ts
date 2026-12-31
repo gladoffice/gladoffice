@@ -52,14 +52,18 @@ export class ShowTools {
     this.tool = this.tool === tool ? 'arrow' : tool
     if (this.tool !== 'laser') this.laser = null
   }
-  /** the tool in hand before the phone pointed */
-  #before: ShowTool = 'arrow'
+  /** the tool in hand before the phone pointed, while it does */
+  #before: ShowTool | null = null
   /** the phone's laser, and with null the tool in hand again */
   point(at: { page: string; x: number; y: number } | null) {
     if (at) {
-      if (this.tool !== 'laser') this.#before = this.tool
+      this.#before ??= this.tool
       this.tool = 'laser'
-    } else if (this.laser && this.tool === 'laser') this.tool = this.#before
+    } else if (this.#before === null) return
+    else {
+      if (this.tool === 'laser') this.tool = this.#before
+      this.#before = null
+    }
     this.laser = at
   }
   erase(page: string) {

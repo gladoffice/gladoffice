@@ -25,13 +25,11 @@ const slides = [2, 2, 0.5].map((ratio, i) => ({ ratio, hidden: i === 1 }))
 
 /** what is in view is what the test says */
 class Seen {
-  static see: (rows: Element[]) => void
+  static see: (rows: Element[], isIntersecting?: boolean) => void
   rows = new Set<Element>()
   constructor(heard: (rows: { isIntersecting: boolean; target: Element }[]) => void) {
-    Seen.see = (rows) =>
-      heard(
-        rows.filter((r) => this.rows.has(r)).map((target) => ({ isIntersecting: true, target })),
-      )
+    Seen.see = (rows, isIntersecting = true) =>
+      heard(rows.filter((r) => this.rows.has(r)).map((target) => ({ isIntersecting, target })))
   }
   observe(row: Element) {
     this.rows.add(row)
@@ -180,6 +178,49 @@ it('the page asks for one picture at a time, the slide on show first', async () 
   expect(asked()).toBe('0,1,2,2,0,1')
 })
 
+it('a picture nobody waits for any more is not asked for', async () => {
+  const { images, document, el } = open(joined)
+  let show = await stream()
+  const asked = () => images.map((img) => img.getAttribute('src')!.split('/').at(-1)).join()
+  const loads = (img = images.at(-1)!) => img.dispatchEvent(new page!.window.Event('load'))
+  show.onmessage!({ data: JSON.stringify({ index: 2 }) })
+  el('slides').click()
+  let rows = [...document.querySelectorAll('#list button')]
+  Seen.see(rows)
+  Seen.see([rows[0]!], false)
+  loads()
+  expect(asked(), 'the first row left the view').toBe('2,1')
+  el('slides').click()
+  loads()
+  expect(asked(), 'the list is closed').toBe('2,1')
+
+  // a slide added during the show has no picture, and the page goes on
+  show.onmessage!({ data: JSON.stringify({ index: 3, notes: 'New' }) })
+  expect(asked()).toBe('2,1')
+  expect(el('notes').textContent).toBe('New')
+  expect(el('picture').hidden).toBe(true)
+
+  // a picture that never came does not hold up those of a new connection, and coming late
+  // starts no second one beside it
+  show.onmessage!({ data: JSON.stringify({ index: 0 }) })
+  const late = images.at(-1)!
+  document.dispatchEvent(new page!.window.Event('visibilitychange'))
+  show = await stream(2)
+  show.onmessage!({ data: JSON.stringify({ index: 0 }) })
+  expect(asked()).toBe('2,1,0,0')
+  loads(late)
+  expect(asked()).toBe('2,1,0,0')
+
+  // a new code: the old token must not count as a wrong one again and again
+  el('slides').click()
+  rows = [...document.querySelectorAll('#list button')]
+  Seen.see([rows[1]!])
+  show.end!()
+  loads()
+  Seen.see([rows[2]!])
+  expect(asked()).toBe('2,1,0,0')
+})
+
 it('a slide chosen in the list, and a finger on the picture, reach the show', async () => {
   const { asked, el } = open(joined)
   const show = await stream()
@@ -207,6 +248,14 @@ it('a slide chosen in the list, and a finger on the picture, reach the show', as
   await vi.waitFor(() => expect(asked.at(-1)).toBe('POST /token/point'))
   // while the first is on its way only the last place counts
   expect(asked).toEqual(['POST /token/point/500/250', 'POST /token/point'])
+
+  asked.length = 0
+  touch('pointerdown', 110, 45)
+  show.end!()
+  touch('pointermove', 50, 50)
+  touch('pointerup')
+  await Promise.resolve()
+  expect(asked, 'after the end').toEqual(['POST /token/point/500/250'])
 })
 
 it('the page says when it is lost, taken or over', async () => {

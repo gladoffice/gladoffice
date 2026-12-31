@@ -51,19 +51,24 @@ let events
 let timer
 const post = (what) =>
   fetch(at + '/' + what, { method: 'POST', signal: AbortSignal.timeout(5000) })
-function say(text, live) {
+// after the end the token is a wrong one, and ten of those shut this phone out of the next show
+let live = false
+function say(text, on) {
+  live = on
+  if (!live) pictures = []
   el('status').textContent = text
-  for (const button of [...buttons, el('slides')]) button.disabled = !live
+  for (const button of [...buttons, el('slides')]) button.disabled = !on
 }
 
 // one picture at a time: the computer draws them, and a browser has few connections to spare
 let pictures = []
-let loading = false
+/** the one on its way */
+let loading
 function load() {
-  const [slide, img] = pictures.shift() || []
-  loading = !!img
+  const [slide, img] = (live && pictures.shift()) || []
+  loading = img
   if (!img) return
-  img.onload = img.onerror = load
+  img.onload = img.onerror = () => loading === img && load()
   img.src = at + '/picture/' + slide
 }
 function newImage() {
@@ -75,11 +80,15 @@ function turn(to) {
   index = to
   const now = newImage()
   el('picture').replaceChildren(now)
-  el('picture').style.setProperty('--ratio', slides[to].ratio)
   // what was asked for a slide that has gone is dropped, and the next slide is drawn ahead
-  pictures = pictures.filter(([, img]) => el('list').contains(img))
+  pictures = pictures.filter(([, , row]) => row)
   if (slides[to + 1]) pictures.unshift([to + 1, newImage()])
-  pictures.unshift([to, now])
+  // a slide added during the show is not among them
+  el('picture').hidden = el('point').hidden = !slides[to]
+  if (slides[to]) {
+    el('picture').style.setProperty('--ratio', slides[to].ratio)
+    pictures.unshift([to, now])
+  }
   if (!loading) load()
   for (const row of el('list').children) mark(row)
 }
@@ -89,18 +98,19 @@ function mark(row) {
 }
 
 const seen = new IntersectionObserver((rows) => {
-  for (const { isIntersecting, target } of rows)
-    if (isIntersecting) {
-      seen.unobserve(target)
-      pictures.push([target.value, target.firstChild])
-      if (!loading) load()
-    }
+  for (const { isIntersecting, target } of rows) {
+    pictures = pictures.filter(([, , row]) => row !== target)
+    const img = target.firstChild
+    if (isIntersecting && !img.hasAttribute('src')) pictures.push([target.value, img, target])
+  }
+  if (!loading) load()
 })
 function list(open) {
   el('slides').setAttribute('aria-expanded', String(open))
   el('stage').hidden = open
   el('list').hidden = !open
   seen.disconnect()
+  pictures = pictures.filter(([, , row]) => !row)
   el('list').replaceChildren()
   if (!open) return
   for (const [slide, { ratio, hidden }] of slides.entries()) {
@@ -132,7 +142,7 @@ async function point(to) {
   place = to
   if (pointing) return
   pointing = true
-  while (place !== undefined) {
+  while (live && place !== undefined) {
     const next = place
     place = undefined
     await post('point' + next).catch(() => undefined)
@@ -198,7 +208,7 @@ async function connect() {
   ;({ words, slides } = JSON.parse(text))
   // a new connection asks again for a picture that the old one lost
   index = undefined
-  pictures = []
+  loading = undefined
   list(false)
   document.documentElement.lang = words.lang
   document.documentElement.dir = words.dir
@@ -206,8 +216,8 @@ async function connect() {
   el('notes').setAttribute('aria-label', words.notes)
   const source = (events = new EventSource(at + '/events'))
   source.onmessage = (event) => {
-    show(JSON.parse(event.data))
     say('', true)
+    show(JSON.parse(event.data))
   }
   source.addEventListener('end', () => {
     source.close()

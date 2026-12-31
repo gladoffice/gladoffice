@@ -43,9 +43,17 @@ describe('slide show keys pick the pen, the laser and a blank screen', () => {
     tools.use('highlighter')
     tools.point(null)
     expect(tools.tool).toBe('highlighter')
+    // the computer's own laser is not the phone's to put down
     tools.use('laser')
+    tools.laser = { page: 's1', x: 5, y: 6 }
     tools.point(null)
-    expect(tools.tool).toBe('laser')
+    expect([tools.tool, tools.laser]).toEqual(['laser', { page: 's1', x: 5, y: 6 }])
+    tools.use('laser')
+    // the mouse leaves the slide while the phone points
+    tools.point({ page: 's1', x: 1, y: 2 })
+    tools.laser = null
+    tools.point(null)
+    expect(tools.tool).toBe('arrow')
   })
 
   it('B and W blank the screen; any other key brings the slide back', () => {
