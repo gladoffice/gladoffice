@@ -310,7 +310,7 @@ function validateRegion(
     for (const item of bullets) {
       const ok = item.marker.weak
         ? anyHanging || (indentedWeakCount >= 2 && indented(item))
-        : strongCount >= 2 || item.hanging
+        : strongCount >= 2 || item.hanging || item.lines[0]!.startsItem
       if (ok) {
         accepted.set(item, { kind: 'bullet', level, marker: item.marker.text })
       }
