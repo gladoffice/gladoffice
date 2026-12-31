@@ -25,6 +25,8 @@ async function openSettings() {
 
 it('Website settings save standard pages and the site title together, and Cancel discards changes', async () => {
   await openEditor([], { kind: 'site' })
+  const publish = { cloudflare: { account: 'a'.repeat(32), name: 'news' } }
+  editor.outside((d) => void (d.site = { publish }))
   const steps = editor.past.length
   const dialog = await openSettings()
   const article = 'Article & text pages'
@@ -32,7 +34,7 @@ it('Website settings save standard pages and the site title together, and Cancel
   await fireEvent.input(dialog.getByLabelText('Site title'), { target: { value: 'News' } })
   await fireEvent.click(dialog.getByLabelText(article))
   await fireEvent.click(dialog.getByRole('button', { name: 'Save' }))
-  expect(editor.doc.site).toEqual({ title: 'News', standardPages: { article: true } })
+  expect(editor.doc.site).toEqual({ title: 'News', standardPages: { article: true }, publish })
   expect(editor.past.length).toBe(steps + 1)
   await vi.waitFor(
     () =>
@@ -50,7 +52,7 @@ it('Website settings save standard pages and the site title together, and Cancel
   expect(editor.doc.site?.standardPages).toEqual({ article: true })
   expect(editor.past.length).toBe(steps + 1)
   flushSync(() => editor.undo())
-  expect(editor.doc.site).toBeUndefined()
+  expect(editor.doc.site).toEqual({ publish })
 })
 
 it('Website settings choose, take from the selection and remove the share picture and the favicon', async () => {

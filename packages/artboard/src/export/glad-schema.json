@@ -3931,6 +3931,31 @@
             }
           },
           "additionalProperties": false
+        },
+        "publish": {
+          "type": "object",
+          "properties": {
+            "cloudflare": {
+              "type": "object",
+              "required": ["account", "name"],
+              "properties": {
+                "account": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$"
+                },
+                "address": {
+                  "type": "string",
+                  "pattern": "^https:\\/\\/"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false

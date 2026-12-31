@@ -632,6 +632,21 @@ export const DOC_VALUES: Record<string, Schema> = {
         true,
       ),
       standardPages: obj({ article: { const: true }, lists: { const: true } }, [], true),
+      publish: obj(
+        {
+          cloudflare: obj(
+            {
+              account: pattern(/^[0-9a-f]{32}$/),
+              name: pattern(/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/),
+              address: pattern(/^https:\/\//),
+            },
+            ['account', 'name'],
+            true,
+          ),
+        },
+        [],
+        true,
+      ),
     },
     [],
     true,

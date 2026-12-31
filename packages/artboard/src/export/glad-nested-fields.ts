@@ -92,8 +92,10 @@ export const NESTED_FIELDS: Readonly<Record<string, string>> = {
   'doc.recording.voice[]': 'at duration src',
   'doc.sections[]': 'collapsed id name start',
   'doc.show': 'loop',
-  'doc.site': 'description favicon form lang shareImage standardPages title url',
+  'doc.site': 'description favicon form lang publish shareImage standardPages title url',
   'doc.site.form': 'action method',
+  'doc.site.publish': 'cloudflare',
+  'doc.site.publish.cloudflare': 'account address name',
   'doc.site.standardPages': 'article lists',
   'doc.theme': 'colors fonts name',
   'doc.theme.colors':

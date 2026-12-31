@@ -2185,6 +2185,42 @@ export default {
     'Exportiert. Manche Bewegungen bleiben im Endzustand: {elements}',
   'Remotion project (.zip)': 'Remotion-Projekt (.zip)',
   'React code to render with Remotion': 'React-Code zum Rendern mit Remotion',
+  // ── a website published to Cloudflare (docs/spec/publish-site.md)
+  'Publish…': 'Publish…',
+  'The desktop app can publish the website straight to Cloudflare.':
+    'The desktop app can publish the website straight to Cloudflare.',
+  'Site name': 'Site name',
+  'API token': 'API token',
+  'It needs these permissions: Workers Scripts, Edit, and Account Settings, Read.':
+    'It needs these permissions: Workers Scripts, Edit, and Account Settings, Read.',
+  'Create a token': 'Create a token',
+  'Anyone on the internet can open the site.': 'Anyone on the internet can open the site.',
+  Publish: 'Publish',
+  'Publishing…': 'Publishing…',
+  'Preparing the files…': 'Preparing the files…',
+  '{done} of {total} files sent': '{done} of {total} files sent',
+  'Forget token': 'Forget token',
+  'Your website is online.': 'Your website is online.',
+  'A new address can take a minute to answer.': 'A new address can take a minute to answer.',
+  Open: 'Open',
+  'The system keychain is not available: the token is kept until you close GladOffice.':
+    'The system keychain is not available: the token is kept until you close GladOffice.',
+  'Use small letters, digits and hyphens for the name, with no hyphen at the ends.':
+    'Use small letters, digits and hyphens for the name, with no hyphen at the ends.',
+  'Cloudflare did not accept the token.': 'Cloudflare did not accept the token.',
+  'The token lacks a permission.': 'The token lacks a permission.',
+  'The token reaches several accounts. Create one for a single account.':
+    'The token reaches several accounts. Create one for a single account.',
+  'Your Cloudflare account has no workers.dev address yet. Open Workers & Pages in its dashboard once, then try again.':
+    'Your Cloudflare account has no workers.dev address yet. Open Workers & Pages in its dashboard once, then try again.',
+  'Your account already has a Worker with this name, and this document did not publish it. Choose another name.':
+    'Your account already has a Worker with this name, and this document did not publish it. Choose another name.',
+  'Cloudflare takes files of up to 25 MB: {file}': 'Cloudflare takes files of up to 25 MB: {file}',
+  'The website has more than 20,000 files.': 'The website has more than 20,000 files.',
+  'Cloudflare is busy. Try again later.': 'Cloudflare is busy. Try again later.',
+  'Cloudflare could not be reached. Check your connection.':
+    'Cloudflare could not be reached. Check your connection.',
+  'Publishing failed: {error}': 'Publishing failed: {error}',
   'Astro project (.zip)': 'Astro-Projekt (.zip)',
   'Website code to build with Astro': 'Website-Code zum Erstellen mit Astro',
   'Exported. Some motion is left out: {elements}':
