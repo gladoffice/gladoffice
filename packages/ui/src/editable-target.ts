@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { letterKey } from './letter-key'
+
 /**
  * Whether an event target (or the focused element) is a place where the user types: an
  * input, text area or select (a native one, or the shared Select, whose combobox trigger and
@@ -22,4 +24,17 @@ export function isEditableTarget(target: EventTarget | null | undefined): boolea
   // the nearest contenteditable decides: a contenteditable="false" island is not editable
   const host = el.closest('[contenteditable]')
   return !!host && host.getAttribute('contenteditable')?.toLowerCase() !== 'false'
+}
+
+/**
+ * Undo or Redo pressed on a Select's button: it keeps the focus after a pick and has no text
+ * of its own, so the editor takes the pick back though `isEditableTarget` is true there.
+ */
+export function isUndoOnSelect(e: KeyboardEvent): boolean {
+  return (
+    (e.ctrlKey || e.metaKey) &&
+    !e.altKey &&
+    ['z', 'y'].includes(letterKey(e)) &&
+    !!(e.target as Element | null)?.closest?.('button[role="combobox"]')
+  )
 }

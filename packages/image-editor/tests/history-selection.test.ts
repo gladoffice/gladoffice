@@ -162,6 +162,22 @@ describe('the editor records selection steps', () => {
     expect(doc.selection).toBe(all)
   })
 
+  it('Ctrl+Z and Ctrl+Y act with the focus on a Select, whose other keys stay its own', async () => {
+    const { doc } = mountEditor()
+    await press('a', { ctrlKey: true })
+    const all = doc.selection
+    await press('d', { ctrlKey: true })
+    const select = document.createElement('button')
+    select.setAttribute('role', 'combobox')
+    document.querySelector('.pe-root')!.append(select)
+    await press('z', { ctrlKey: true }, select)
+    expect(doc.selection).toBe(all)
+    await press('y', { ctrlKey: true }, select)
+    expect(doc.selection).toBeNull()
+    await press('a', { ctrlKey: true }, select)
+    expect(doc.selection).toBeNull()
+  })
+
   it('a drag of Quick selection is one step', async () => {
     const { doc, $ } = mountEditor({ packs: [select2] })
     await press('w')

@@ -88,6 +88,24 @@ describe('standard commands', { timeout: 30_000 }, () => {
     expect(editor.tool.active).toBe('node')
   })
 
+  it('Ctrl+Z and Ctrl+Y act with the focus on a Select', () => {
+    const target = document.body.appendChild(document.createElement('div'))
+    const { editor, key, order } = setup(target)
+    const before = order()
+    editor.selection.select(['a'])
+    key({ key: 'x', ctrlKey: true })
+    const select = target.appendChild(document.createElement('button'))
+    select.setAttribute('role', 'combobox')
+    const on = (key: string) => {
+      select.dispatchEvent(new KeyboardEvent('keydown', { key, ctrlKey: true, bubbles: true }))
+      flushSync()
+    }
+    on('z')
+    expect(order()).toEqual(before)
+    on('y')
+    expect(order()).toEqual(['b', 'hidden', 'locked'])
+  })
+
   it('Ctrl+] and Ctrl+Shift+[ change the stacking order', () => {
     const { editor, key, order } = setup()
     editor.selection.select(['a'])

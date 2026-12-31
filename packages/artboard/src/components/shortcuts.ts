@@ -2,7 +2,7 @@
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 import { tick } from 'svelte'
 import { IS_MAC } from '@gladoffice/i18n'
-import { isEditableTarget } from '@gladoffice/ui/editable-target'
+import { isEditableTarget, isUndoOnSelect } from '@gladoffice/ui/editable-target'
 import { isComposing } from '@gladoffice/ui/composing'
 import { zoomKey } from '@gladoffice/ui/zoom-keys'
 import { letterKey } from '@gladoffice/ui/letter-key'
@@ -121,13 +121,7 @@ export function bindShortcuts(
       return
     }
 
-    // a Select keeps the focus after a pick and has no text of its own: Undo takes the pick back
-    const history =
-      mod &&
-      !e.altKey &&
-      (key === 'z' || key === 'y') &&
-      (e.target as Element | null)?.closest?.('button[role="combobox"]')
-    if (!history && isEditableTarget(e.target)) return
+    if (isEditableTarget(e.target) && !isUndoOnSelect(e)) return
     // the canvas (or the page body) has the focus: not the rail, the outline view or a panel
     const target = e.target
     const onCanvas =
