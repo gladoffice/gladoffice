@@ -72,6 +72,7 @@ fn sheet(rows: &[Vec<u8>]) -> Vec<u8> {
     .concat()
 }
 
+/// An empty sheet stands for a chart sheet.
 fn converted(styles: Option<Vec<u8>>, sheets: &[Vec<u8>]) -> Vec<u8> {
     let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
     let mut add = |name: &str, bytes: &[u8]| {
@@ -82,6 +83,12 @@ fn converted(styles: Option<Vec<u8>>, sheets: &[Vec<u8>]) -> Vec<u8> {
     let mut relationships = String::new();
     for (index, bytes) in sheets.iter().enumerate() {
         let number = index + 1;
+        let kind = if bytes.is_empty() { "chart" } else { "work" };
+        let bytes = if bytes.is_empty() {
+            &[0x81, 1, 0, 0x82, 1, 0]
+        } else {
+            &bytes[..]
+        };
         let head = [0_u32.to_le_bytes(), (number as u32).to_le_bytes()].concat();
         let names = [
             text(&format!("rId{number}")),
@@ -90,9 +97,9 @@ fn converted(styles: Option<Vec<u8>>, sheets: &[Vec<u8>]) -> Vec<u8> {
         .concat();
         book.extend(record(SHEET, &[head, names].concat()));
         relationships += &format!(
-            r#"<Relationship Id="rId{number}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet{number}.bin"/>"#
+            r#"<Relationship Id="rId{number}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/{kind}sheet" Target="{kind}sheets/sheet{number}.bin"/>"#
         );
-        add(&format!("xl/worksheets/Sheet{number}.bin"), bytes);
+        add(&format!("xl/{kind}sheets/Sheet{number}.bin"), bytes);
     }
     book.extend([record(END_SHEETS, &[]), record(0x0084, &[])].concat());
     add(WORKBOOK, &book);
@@ -212,4 +219,11 @@ fn an_xlsb_format_that_cannot_be_read_leaves_the_cell_plain() {
 
     let without_styles = converted(None, &[cells(0..2)]);
     assert_eq!(shown(&without_styles, 1, "B1"), "0");
+}
+
+#[test]
+fn an_xlsb_with_a_chart_sheet_opens() {
+    let xlsx = converted(None, &[Vec::new(), sheet(&[number(0, 0, 7.0)])]);
+    assert!(!read(&xlsx, "xl/worksheets/sheet1.xml").contains("<c "));
+    assert!(read(&xlsx, "xl/worksheets/sheet2.xml").contains("<v>7</v>"));
 }

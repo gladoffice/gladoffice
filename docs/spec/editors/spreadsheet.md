@@ -1700,11 +1700,11 @@ MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
       calamine without a formula and keep their stored values. Acceptance:
       `an imported xls keeps its array formula over its range and its repeated formulas`;
       Rust (`convert.rs`): `an_xls_array_formula_stays_one_array_formula_over_its_range`.
-    - An xlsx sheet the workbook names a chart sheet (its relationship type) converts as
+    - An xlsx or xlsb sheet the workbook names a chart sheet (its relationship type) converts as
       an empty sheet beside the others; any other sheet calamine cannot read, such as a
       worksheet without `sheetData`, fails the conversion rather than becoming a blank
       tab. Acceptance: Rust (`convert.rs`):
-      `a_chart_sheet_converts_as_an_empty_sheet_beside_its_data`,
+      `a_chart_sheet_converts_as_an_empty_sheet_beside_its_data`, `an_xlsb_with_a_chart_sheet_opens`,
       `a_worksheet_without_sheet_data_is_an_error_not_an_empty_sheet`.
     - XLS and XLSB keep the workbook date system, including for times and formula results.
       XLSB future functions keep their Excel names, including nested calls. An unreadable

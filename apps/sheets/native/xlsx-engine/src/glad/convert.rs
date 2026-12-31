@@ -323,17 +323,17 @@ fn sheet_cells(workbook: &mut Workbook, name: &str) -> Result<SheetCells, String
             Ok((values, formulas))
         }};
     }
+    // a sheet the workbook names a chart sheet has no cells; any other unreadable sheet stays an
+    // error
+    let chart = workbook
+        .sheets_metadata()
+        .iter()
+        .any(|s| s.name == name && s.typ == calamine::SheetType::ChartSheet);
+    if chart {
+        return Ok((Vec::new(), Vec::new()));
+    }
     match workbook {
         Sheets::Xlsx(book) => {
-            // a sheet the workbook names a chart sheet has no cells; any other unreadable
-            // sheet stays an error
-            let chart = book
-                .sheets_metadata()
-                .iter()
-                .any(|s| s.name == name && s.typ == calamine::SheetType::ChartSheet);
-            if chart {
-                return Ok((Vec::new(), Vec::new()));
-            }
             let sheet: Result<SheetCells, String> = streamed!(book);
             // calamine decodes the escapes of an xlsx's text, not of its formulas
             sheet.map(|(values, mut formulas)| {
