@@ -26,7 +26,7 @@ export const translateDocumentEnglish = {
   nothing: 'There is no text to translate.',
   kept: 'Not translated; the original text stays:',
   overflow: 'The text no longer fits in these boxes:',
-  controls: 'Content controls are not translated.',
+  controls: 'Some content controls are not translated.',
   failed: 'The document could not be translated. Nothing was changed.',
   changed: 'The document was changed meanwhile. Nothing was replaced.',
   onPage: 'Page {page}',

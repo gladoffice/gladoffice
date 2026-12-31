@@ -216,6 +216,13 @@ describe('the texts of a deck', () => {
     expect(listed(editor.doc)).toEqual([['text', 'Hello']])
   })
 
+  it('a box named notes and the speaker notes have ids of their own', () => {
+    const doc = deck({ ...box('Shown'), id: 'notes' })
+    doc.pages[0]!.notes = 'Said'
+    const ids = designTexts(doc).map(({ id }) => id)
+    expect(new Set(ids).size).toBe(2)
+  })
+
   it('writeTexts is a design op, and refuses wrong marks and ids', () => {
     const doc = deck(box('Hello'))
     const write = (texts: Record<string, string>) =>

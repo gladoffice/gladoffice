@@ -89,6 +89,8 @@ describe('marks', () => {
     expect(translatedParts(range, '<5>c</5><2/><3>b</3><4/><1>a</1>')).not.toBeNull()
     expect(translatedParts(range, '<1>a</1><4/><3>b</3><2/><5>c</5>')).toBeNull()
     expect(translatedParts(range, '<1>a b</1><2/><3></3><4/><5>c</5>')).toBeNull()
+    const number = [{ text: 'See ' }, { text: '123', link: true }]
+    expect(translatedParts(number, '<1>Voir </1><2></2>')).toBeNull()
   })
 
   it('texts to write are checked together, and every wrong one is named', () => {

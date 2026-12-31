@@ -5,6 +5,7 @@
 // examples) is the list, plus the fields its handlers read that the reference leaves out.
 import type { OpDoc } from '@gladoffice/pptx-ops/op-docs'
 import { closestField, unknownFieldError } from '../op-errors'
+import { TEXTS_FIELDS, TEXTS_OP } from './office-texts'
 import { FILE_OPS } from './pptx-file-ops'
 
 /** Fields a handler reads that its reference does not name (`tests/slides-op-fields.test.ts` keeps this complete). */

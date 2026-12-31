@@ -34,22 +34,23 @@ Related: [ai.md](ai.md), [ai-copy-prompt.md](ai-copy-prompt.md),
 
 ## What is translated
 
-| Text                                                                               | Docs | Slides, Design |
-| ---------------------------------------------------------------------------------- | ---- | -------------- |
-| Paragraphs, headings, lists, tables                                                | yes  | yes            |
-| Headers, footers, footnotes, endnotes                                              | yes  | none there     |
-| Text boxes and shapes' text, groups                                                | yes  | yes            |
-| Alt text                                                                           | yes  | yes            |
-| Chart title and axis titles                                                        | yes  | yes            |
-| Chart categories and series names                                                  | no   | yes            |
-| SmartArt                                                                           | yes  | yes            |
-| Speaker notes                                                                      | -    | yes            |
-| Table of contents                                                                  | yes  | -              |
-| Comments, content controls, fields' values, equations, code, pictures of text      | no   | no             |
-| Text deleted with Track Changes; the slide master's own text; form controls' lists | no   | no             |
+| Text                                                                                       | Docs | Slides, Design |
+| ------------------------------------------------------------------------------------------ | ---- | -------------- |
+| Paragraphs, headings, lists, tables                                                        | yes  | yes            |
+| Headers, footers, footnotes, endnotes                                                      | yes  | none there     |
+| Text boxes and shapes' text, groups                                                        | yes  | yes            |
+| Alt text                                                                                   | yes  | yes            |
+| Chart title and axis titles                                                                | yes  | yes            |
+| Chart categories and series names                                                          | no   | yes            |
+| SmartArt                                                                                   | yes  | yes            |
+| Speaker notes                                                                              | -    | yes            |
+| Table of contents                                                                          | yes  | -              |
+| Comments, some content controls (below), fields' values, equations, code, pictures of text | no   | no             |
+| Text deleted with Track Changes; the slide master's own text; form controls' lists         | no   | no             |
 
-What is not translated stays exactly as it was. The dialog names content controls when the
-document has any with text; the rest is in the help.
+What is not translated stays exactly as it was. A content control stays when it stands in a line
+(a name, a date), is locked, or shows the file's data; one around whole paragraphs, such as a
+cover page or a table of contents, is translated. The dialog names those that stay; the rest is in the help.
 
 A text without a letter (numbers, dashes) is not sent.
 
@@ -103,7 +104,9 @@ An outside agent is the translator itself, so it gets the texts, not a provider 
 
 - `docs read --texts` / `docs_read { texts: true }`, and the same for `slides` and `design`: every
   text of the file as `{id, place, page?, text}` (page or slide from 0, as in the other reads), with
-  the marks above. A file with content controls says so in `notCovered`.
+  the marks above. In `docs` and `slides`, `notCovered` names chart
+  categories and series names (a file keeps them twice, in the chart and in its workbook) and
+  content controls that stay.
 - the op `writeTexts { texts: {id: text}, lang }` in `docs apply`, `slides apply` and `design
 apply`: writes them back under the rule above, with the direction of `lang`. An id that is not
   there or a text whose marks are wrong refuses the whole op and names them, so nothing is

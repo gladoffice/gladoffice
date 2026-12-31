@@ -189,6 +189,27 @@ describe('a Word file', () => {
     expect(xml).not.toContain('In the box')
   })
 
+  it('a copy follows its original only, and a body text like it leaves it alone', async () => {
+    const file = word(para(run('Bank')) + para(box('Bank')))
+    const { texts } = await officeTexts(file, 'docx')
+    const body = texts.find(({ place }) => place === 'text')!
+    const xml = part(await writeOfficeTexts(file, 'docx', { [body.id]: 'Banque' }, 'fr'))
+    expect(xml.match(/Banque/g)).toHaveLength(1)
+    expect(xml.match(/>Bank</g)).toHaveLength(2)
+  })
+
+  it('a text box deleted with Track Changes, and a field over two paragraphs, stay', async () => {
+    const file = word(
+      para(run('Kept') + `<w:del w:id="1">${box('Redacted')}</w:del>`) +
+        para(field('begin') + code('REF a') + field('separate') + run('First')) +
+        para(run('Second') + field('end') + run('after')),
+    )
+    expect(await textsOf(file)).toEqual([
+      ['text', 'Kept'],
+      ['text', 'after'],
+    ])
+  })
+
   it('a content control stays and is named', async () => {
     const control = (inner: string, settings = '') =>
       `<w:sdt><w:sdtPr>${settings}</w:sdtPr><w:sdtContent>${inner}</w:sdtContent></w:sdt>`
@@ -253,7 +274,7 @@ describe('a Word file', () => {
 
 it("a presentation's texts come from its slides, notes, charts and SmartArt", async () => {
   const slideRun = (text: string, format = '') =>
-    `<a:r><a:rPr lang="en-US" dirty="0"${format}/><a:t>${text}</a:t></a:r>`
+    `<a:r><a:rPr lang='en-US' dirty="0"${format}/><a:t>${text}</a:t></a:r>`
   const shape = (type: string, inner: string) =>
     `<p:sp><p:nvSpPr><p:cNvPr id="2" name="t"/><p:cNvSpPr/><p:nvPr><p:ph${type}/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/>${inner}</p:txBody></p:sp>`
   const slide = (inner: string) =>

@@ -39,9 +39,13 @@ export async function readTexts(
   page?: number,
 ): Promise<Record<string, unknown> & { texts: unknown[] }> {
   const { texts, controls } = await officeTexts(bytes, kind)
+  const notCovered = [
+    'chart categories and series names',
+    ...(controls ? ['content controls that stand in a line, are locked or show data'] : []),
+  ]
   return {
     texts: listedTexts(page === undefined ? texts : texts.filter((text) => text.page === page + 1)),
-    ...(controls ? { notCovered: ['content controls'] } : {}),
+    notCovered,
   }
 }
 

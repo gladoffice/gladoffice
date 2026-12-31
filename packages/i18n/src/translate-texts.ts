@@ -95,7 +95,7 @@ export function translatedParts(
       const text = m[2]
       const atom = source.text === undefined
       if (atom ? !!text?.trim() : text === undefined) return null
-      if (source.link && LETTER.test(source.text ?? '') && !text?.trim()) return null
+      if (source.link && /[\p{L}\p{N}]/u.test(source.text ?? '') && !text?.trim()) return null
       if (source.fixed && [...seen].some((other) => runs[other]!.fixed && other > run)) return null
       seen.add(run)
       if (!atom) style = run

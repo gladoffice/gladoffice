@@ -72,7 +72,7 @@ const up = (el: El, test: (el: El) => boolean): El | null => {
 
 /** what only a spelling check wrote */
 const PROOF =
-  /<w:(?:lang|noProof)\b[^>]*\/>|\s(?:lang|altLang|dirty|err|smtClean|noProof)="[^"]*"(?=[^<]*>)/g
+  /<w:(?:lang|noProof)\b[^>]*\/>|\s(?:lang|altLang|dirty|err|smtClean|noProof)=(?:"[^"]*"|'[^']*')(?=[^<]*>)/g
 
 function unitsOf(parent: El, wraps: readonly Wrap[], link: boolean, lang: string): Unit[] {
   const units: Unit[] = []
@@ -149,7 +149,9 @@ const slideFormat = (format: string, prefix: string, lang: string) =>
     : `<${prefix}rPr lang="${lang}"/>`
 
 /** A field begun in one paragraph and ended in a later one, such as a table of contents. */
-type OpenFields = { result: boolean }[]
+type OpenFields = { result: boolean; code: string }[]
+/** fields whose result is a list of the document's own words */
+const LIST_FIELD = /^\s*(TOC|TOA|INDEX|HYPERLINK)\b/i
 
 /**
  * A field is one thing, its value computed; a link's words are text inside it, and so are the
@@ -192,11 +194,12 @@ function foldFields(units: Unit[], open: OpenFields): Unit[] {
         continue
       }
     }
-    const inCode = open.length > 0 && !open.at(-1)!.result
-    if (unit.field === 'begin') open.push({ result: false })
+    const computed = open.some(({ result, code }) => !result || !LIST_FIELD.test(code))
+    if (unit.field === 'begin') open.push({ result: false, code: '' })
+    else if (unit.field === 'code' && open.length) open.at(-1)!.code += unit.code
     else if (unit.field === 'separate' && open.length) open.at(-1)!.result = true
     else if (unit.field === 'end') open.pop()
-    if (!unit.field && !inCode) out.push(unit)
+    if (!unit.field && !computed) out.push(unit)
     else out.push({ wraps: unit.wraps, xml: () => unit.xml(), fixed: true })
   }
   return out
@@ -288,6 +291,7 @@ function storiesOf(pkg: Pkg, kind: TextKind): Story[] {
 }
 
 const isFallback = (el: El) => el.name === 'mc:Fallback'
+const isDeleted = (el: El) => /^w:(del|moveFrom)$/.test(el.name)
 /** a content control whose text is locked, or comes from the file's data */
 const keepsItsText = (el: El) => {
   const settings = el.name === 'w:sdt' && child(el, 'w:sdtPr')
@@ -321,6 +325,7 @@ function read(pkg: Pkg, kind: TextKind, lang: string) {
     let count = 0
     let pictures = 0
     for (const el of walk(root)) {
+      if (/^(w:p|wp:docPr|pic:cNvPr)$/.test(el.name) && up(el, isDeleted)) continue
       const older = copy || !!up(el, isFallback)
       if (/^(wp:docPr|pic:cNvPr|p:cNvPr)$/.test(el.name)) {
         const text = decode(attr(el, 'descr') ?? '')
@@ -411,24 +416,30 @@ export async function writeOfficeTexts(
   const found = read(pkg, kind, lang)
   const parts = acceptTexts(offered(found), given)
   const byText = new Map(
-    offered(found).flatMap(({ id, text }) => (id in given ? [[text, given[id]!]] : [])),
+    offered(found).flatMap(({ id, place, text }) =>
+      id in given ? [[`${place} ${text}`, given[id]!]] : [],
+    ),
   )
   /** what goes into a text: a copy's own runs take the translation of its original */
-  const partsFor = (id: string, text: string | null, runs: readonly TextRun[], copy: boolean) => {
-    const translation = copy && text !== null ? byText.get(text) : undefined
+  const partsFor = (
+    { id, text, copy }: Pick<Paragraph, 'id' | 'text' | 'copy'>,
+    place: TextPlace,
+    runs: readonly TextRun[],
+  ) => {
+    const translation = copy ? byText.get(`${place} ${text}`) : undefined
     return translation === undefined ? parts.get(id) : translatedParts(runs, translation)
   }
 
   direct(pkg, found.roots, isRtlLang(lang))
   for (const alt of found.altTexts) {
-    const translated = partsFor(alt.id, markedText([alt]), [alt], alt.copy)?.[0]?.text
+    const translated = partsFor({ ...alt, text: markedText([alt]) }, 'altText', [alt])?.[0]?.text
     if (translated !== undefined)
       setAttr(alt.el, 'descr', escapeText(translated).replace(/"/g, '&quot;'))
   }
   // a text box's paragraphs before the one it stands in, whose XML holds them
   for (const paragraph of [...found.paragraphs].reverse()) {
     const { p, units } = paragraph
-    const translated = partsFor(paragraph.id, paragraph.text, units, paragraph.copy)
+    const translated = partsFor(paragraph, paragraph.place, units)
     if (!translated) continue
     const now = translated.map(({ run, text }) => ({
       wraps: units[run]!.wraps,

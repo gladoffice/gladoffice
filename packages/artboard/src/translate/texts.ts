@@ -110,7 +110,8 @@ function slotsOf(doc: ArtboardDocument): Slot[] {
       }
     }
     page.notes?.split('\n').forEach((line, n) =>
-      plain(`notes/${n}`, 'notes', line, (text) => {
+      // no element has an empty id
+      plain(`/notes/${n}`, 'notes', line, (text) => {
         const lines = page.notes!.split('\n')
         lines[n] = text
         page.notes = lines.join('\n')
