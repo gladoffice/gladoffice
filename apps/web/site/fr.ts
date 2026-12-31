@@ -176,6 +176,13 @@ export default {
   externalHeading: 'Contenu externe dans les documents',
   externalText:
     'Les images qu’un document référence sur d’autres sites ne sont pas chargées : GladOffice affiche à la place un emplacement réservé ou un lien. L’ouverture d’un document ne déclenche donc aucune requête vers un autre site. Si vous intégrez vous-même une vidéo, une carte ou un autre contenu dans Design, Website & App ou Slides, ce contenu n’est chargé depuis son site qu’après un clic sur Aperçu. Un site que vous exportez le charge normalement. Si vous signez un document avec horodatage, seule une empreinte de la signature est envoyée au serveur d’horodatage que vous indiquez.',
+  publishHeading: 'Publishing a website',
+  publishText:
+    'When you press Publish, GladOffice sends the website’s files and your access token straight from your device to the service you chose, Cloudflare or GitHub, and to no one else. Nothing is sent before that. Anyone can open the published site, and everyone can see the files of a public repository.',
+  publishToken:
+    'The token is never part of a document or a settings backup. In the desktop app it is kept in your system’s keychain or, when there is none, only until you close the app. In the web app, which publishes only to GitHub, it is kept in memory until you close or reload the page or, if you choose to remember it, unencrypted in this browser until you clear the site’s data. Forget token removes it at any time.',
+  publishKept:
+    'The document remembers where the website is: for Cloudflare the account, name and address, for GitHub the repository, branch and folder. The repository also holds the document’s internal id and a list of the website’s files.',
   logsHeading: 'Journaux du serveur',
   logsText:
     'Le site se compose de pages statiques hébergées sur Cloudflare ; nous n’exploitons aucun serveur et ne conservons aucun journal d’accès. Pour fournir les pages et bloquer les attaques, Cloudflare traite les données techniques de chaque visite (comme l’adresse IP, les informations du navigateur et, si nécessaire, un cookie de sécurité) conformément à {cloudflarePolicy}, sans que nous contrôlions ce traitement. Nous avons désactivé toutes les fonctions statistiques facultatives de Cloudflare (comme Web Analytics et les mesures de performances du navigateur) et nos pages ne contiennent aucun script d’analyse ; le tableau de bord affiche uniquement les totaux intégrés à la plateforme, jamais les visiteurs individuels.',

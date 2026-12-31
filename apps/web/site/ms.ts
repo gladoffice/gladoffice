@@ -174,6 +174,13 @@ export default {
   externalHeading: 'Kandungan luaran dalam dokumen',
   externalText:
     'Imej pada laman lain yang dipautkan oleh dokumen tidak dimuatkan. GladOffice memaparkan pemegang tempat atau pautan sebagai ganti, jadi tiada sambungan ke laman lain apabila dokumen dibuka. Kandungan yang anda sendiri benamkan dalam Design, Website & App dan Slides, seperti video atau peta, hanya dimuatkan daripada laman sumber selepas anda menekan Pratonton. Laman yang dieksport memuatkannya seperti biasa. Apabila anda menandatangani dokumen dengan cap masa, hanya cap jari digital tandatangan dihantar ke pelayan cap masa yang anda tetapkan.',
+  publishHeading: 'Publishing a website',
+  publishText:
+    'When you press Publish, GladOffice sends the website’s files and your access token straight from your device to the service you chose, Cloudflare or GitHub, and to no one else. Nothing is sent before that. Anyone can open the published site, and everyone can see the files of a public repository.',
+  publishToken:
+    'The token is never part of a document or a settings backup. In the desktop app it is kept in your system’s keychain or, when there is none, only until you close the app. In the web app, which publishes only to GitHub, it is kept in memory until you close or reload the page or, if you choose to remember it, unencrypted in this browser until you clear the site’s data. Forget token removes it at any time.',
+  publishKept:
+    'The document remembers where the website is: for Cloudflare the account, name and address, for GitHub the repository, branch and folder. The repository also holds the document’s internal id and a list of the website’s files.',
   logsHeading: 'Log pelayan',
   logsText:
     'Laman ini terdiri daripada halaman statik yang dihoskan pada Cloudflare; kami tidak mengendalikan pelayan sendiri dan tidak menyimpan log akses. Untuk menghantar halaman dan menyekat serangan, Cloudflare memproses butiran teknikal setiap lawatan (seperti alamat IP dan butiran pelayar, serta kuki keselamatan apabila diperlukan) di bawah {cloudflarePolicy}, bukan di bawah kawalan kami. Kami telah mematikan setiap ciri statistik pilihan Cloudflare (seperti Web Analytics dan cerapan prestasi pelayar), dan halaman kami tidak mengandungi sebarang skrip analitik; papan pemuka hanya menunjukkan jumlah keseluruhan yang disediakan secara terbina dalam oleh platform, dan tidak pernah menunjukkan pelawat individu.',

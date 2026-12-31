@@ -188,7 +188,9 @@ The app's own routes are hash routes, so they never reach it.
   recognition, background removal, AI fill, Smart Upscale & Enhance, Smart Denoise, text to speech); external content in documents
   (linked images are not loaded, embeds the user added load after Preview
   ([design-objects.md](editors/design-objects.md#embeds-design-website--app-slides-owner-decision-2026-11-03)),
-  a PDF timestamp sends only the signature's hash to the server the user names); server logs (the
+  a PDF timestamp sends only the signature's hash to the server the user names); publishing a website
+  (what goes to Cloudflare or GitHub and when, where the token stays, what the document and the
+  repository keep, [publish-site.md](publish-site.md)); server logs (the
   owner's text, naming the template, font, image, style-picture and apt sites and the converter
   files); the browser extension and AI tools on the user's computer (the bridge,
   `docs/spec/browser-bridge.md`); desktop and mobile apps and command line (the desktop
@@ -343,6 +345,7 @@ Unit (`apps/web/tests/site-pages.test.ts`):
 - `all static page external links open safely in a new tab`
 - `static page external text links have a decorative icon and all external links have a localized new-tab hint`
 - `external-link decoration preserves same-origin and mailto navigation`
+- `the privacy page says what publishing a website sends and where its token stays`
 - `the privacy page ends with its date in the page language`
 - `the About page isolates the version as left-to-right text in every page language`
 - `the privacy page names no decision service in any page language`
