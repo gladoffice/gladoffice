@@ -3,8 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { en } from '@/locales/en';
+import { artboardStringsIn } from '@gladoffice/artboard/strings-in';
 import ts from 'typescript';
 import { parse } from 'svelte/compiler';
+
+const artboardGerman = await artboardStringsIn('de');
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -121,8 +124,13 @@ function missingSvelteKeys(source: string, dictionary: unknown): string[] {
   function visit(value: unknown): void {
     if (!value || typeof value !== 'object') return;
     const node = value as { type?: string; start: number; end: number };
-    if (node.type === 'CallExpression')
-      missing.push(...missingLiteralKeys(source.slice(node.start, node.end), dictionary));
+    if (node.type === 'CallExpression') {
+      const call = source.slice(node.start, node.end);
+      // Annotate's strings are the artboard's (docs/spec/ai.md, PDF editor), keyed by their English
+      if (call.startsWith('marking.t('))
+        missing.push(...missingLiteralKeys(call, {}).filter((key) => artboardGerman(key) === key));
+      else missing.push(...missingLiteralKeys(call, dictionary));
+    }
     Object.values(value).forEach(visit);
   }
   visit(parse(source, { modern: true }));
