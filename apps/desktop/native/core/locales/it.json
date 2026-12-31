@@ -18,5 +18,8 @@
   "publishLead": "GladOffice metterà questo sito web su Internet, nel tuo account Cloudflare, dove chiunque potrà aprirlo. Il suo nome lì:",
   "publishGithubLead": "GladOffice metterà questo sito web nel tuo repository GitHub, da cui può arrivare su Internet, dove chiunque può aprirlo. I file del sito web pubblicato lì in precedenza vengono sostituiti. Il repository:",
   "publishReplaces": "Sostituisce il sito web che hai pubblicato in precedenza con questo nome.",
-  "publishAllow": "Pubblica"
+  "publishAllow": "Pubblica",
+  "contentTitle": "Salvare in questo repository?",
+  "contentLead": "GladOffice salverà le tue modifiche al contenuto del sito web nel tuo repository GitHub, da cui possono arrivare su Internet, dove chiunque può leggerle. La domanda viene fatta una volta per ogni repository, fino alla chiusura di GladOffice. Il repository:",
+  "contentAllow": "Salva"
 }

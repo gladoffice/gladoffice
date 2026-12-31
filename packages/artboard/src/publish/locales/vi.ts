@@ -83,5 +83,5 @@ export default {
   'Root directory': 'Thư mục gốc (Root directory)',
   'Articles changed in the repository, left as they are: {count}':
     'Bài viết đã thay đổi trong kho lưu trữ, được giữ nguyên: {count}',
-  'Edit articles…': 'Edit articles…',
+  'Edit articles…': 'Sửa bài viết…',
 } satisfies Record<keyof typeof en, string>

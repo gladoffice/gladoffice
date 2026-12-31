@@ -18,5 +18,8 @@
   "publishLead": "GladOffice akan menempatkan situs web ini di internet, di akun Cloudflare Anda, sehingga siapa pun dapat membukanya. Namanya di sana:",
   "publishGithubLead": "GladOffice akan menempatkan situs web ini di repositori GitHub Anda, yang darinya situs dapat tayang di internet, tempat siapa pun dapat membukanya. File situs web yang sebelumnya dipublikasikan di sana akan diganti. Repositori:",
   "publishReplaces": "Situs web ini akan menggantikan situs web yang sebelumnya Anda publikasikan dengan nama ini.",
-  "publishAllow": "Publikasikan"
+  "publishAllow": "Publikasikan",
+  "contentTitle": "Simpan ke repositori ini?",
+  "contentLead": "GladOffice akan menyimpan perubahan Anda pada konten situs web di repositori GitHub Anda, yang darinya perubahan itu dapat tayang di internet, tempat siapa pun dapat membacanya. Anda ditanya sekali untuk setiap repositori, sampai GladOffice ditutup. Repositori:",
+  "contentAllow": "Simpan"
 }

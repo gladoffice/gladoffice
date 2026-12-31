@@ -18,5 +18,8 @@
   "publishLead": "GladOffice umieści tę witrynę w internecie, na Twoim koncie Cloudflare, gdzie każdy będzie mógł ją otworzyć. Jej nazwa na koncie:",
   "publishGithubLead": "GladOffice umieści tę witrynę w Twoim repozytorium GitHub, skąd może ona trafić do internetu, gdzie każdy może ją otworzyć. Pliki opublikowanej tam wcześniej witryny zostaną zastąpione. Repozytorium:",
   "publishReplaces": "Zastąpi witrynę opublikowaną wcześniej przez Ciebie pod tą nazwą.",
-  "publishAllow": "Opublikuj"
+  "publishAllow": "Opublikuj",
+  "contentTitle": "Zapisać w tym repozytorium?",
+  "contentLead": "GladOffice zapisze Twoje zmiany w treści witryny w Twoim repozytorium GitHub, skąd mogą one trafić do internetu, gdzie każdy może je przeczytać. Pytanie pojawia się raz dla każdego repozytorium, do zamknięcia GladOffice. Repozytorium:",
+  "contentAllow": "Zapisz"
 }

@@ -18,5 +18,8 @@
   "publishLead": "GladOffice가 이 웹사이트를 사용자의 Cloudflare 계정을 통해 인터넷에 게시하며, 누구나 열 수 있게 됩니다. 계정 내 이름:",
   "publishGithubLead": "GladOffice가 이 웹사이트를 사용자의 GitHub 리포지토리에 저장합니다. 여기에서 인터넷에 게시될 수 있으며 누구나 열 수 있게 됩니다. 이전에 그곳에 게시한 웹사이트의 파일은 대체됩니다. 리포지토리:",
   "publishReplaces": "이전에 이 이름으로 게시한 웹사이트를 대체합니다.",
-  "publishAllow": "게시"
+  "publishAllow": "게시",
+  "contentTitle": "이 리포지토리에 저장할까요?",
+  "contentLead": "GladOffice가 웹사이트 콘텐츠의 변경 내용을 사용자의 GitHub 리포지토리에 저장합니다. 여기에서 인터넷에 게시될 수 있으며 누구나 읽을 수 있게 됩니다. GladOffice를 종료할 때까지 리포지토리마다 한 번만 묻습니다. 리포지토리:",
+  "contentAllow": "저장"
 }

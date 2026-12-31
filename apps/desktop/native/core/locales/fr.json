@@ -18,5 +18,8 @@
   "publishLead": "GladOffice va mettre ce site web en ligne, dans votre compte Cloudflare, où n’importe qui pourra l’ouvrir. Son nom sur Cloudflare :",
   "publishGithubLead": "GladOffice va placer ce site web dans votre dépôt GitHub, d’où il peut être mis en ligne et ouvert par n’importe qui. Les fichiers du site web publié là auparavant sont remplacés. Le dépôt :",
   "publishReplaces": "Il remplace le site web que vous avez publié auparavant sous ce nom.",
-  "publishAllow": "Publier"
+  "publishAllow": "Publier",
+  "contentTitle": "Enregistrer dans ce dépôt ?",
+  "contentLead": "GladOffice va enregistrer vos modifications du contenu du site web dans votre dépôt GitHub, d’où elles peuvent être mises en ligne et lues par n’importe qui. La question n’est posée qu’une fois par dépôt, jusqu’à la fermeture de GladOffice. Le dépôt :",
+  "contentAllow": "Enregistrer"
 }

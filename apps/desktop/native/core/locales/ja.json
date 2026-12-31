@@ -18,5 +18,8 @@
   "publishLead": "GladOfficeはこのウェブサイトをお使いのCloudflareアカウントからインターネットに公開します。誰でも開けるようになります。公開先の名前：",
   "publishGithubLead": "GladOfficeはこのウェブサイトをGitHubリポジトリに保存します。そこからインターネットに公開でき、誰でも開けるようになります。以前そこに公開したウェブサイトのファイルは置き換えられます。リポジトリ：",
   "publishReplaces": "以前この名前で公開したウェブサイトは置き換えられます。",
-  "publishAllow": "公開"
+  "publishAllow": "公開",
+  "contentTitle": "このリポジトリに保存しますか？",
+  "contentLead": "GladOfficeはウェブサイトのコンテンツへの変更をGitHubリポジトリに保存します。そこからインターネットに公開でき、誰でも読めるようになります。確認はリポジトリごとに一度だけで、GladOfficeを終了するまで有効です。リポジトリ：",
+  "contentAllow": "保存"
 }
