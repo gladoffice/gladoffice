@@ -34,11 +34,6 @@ text is therefore marked as Word marks it while it is typed:
   Track Changes. A header or footer written as plain text (`applyHfText`) and a note
   (`noteEntryXml`) take the same rule where their runs are made.
 - A block put in as a whole that begins with a right-to-left letter gets `w:bidi`.
-- A paragraph of an opened file runs from right to left when its own properties, its style, its
-  list level or the document defaults say `w:bidi`, a Latin text too (`fdo43093b`); only without
-  any of these does its first strong letter decide. What the style gives is never written into the
-  paragraph: `a paragraph whose style is right-to-left runs so, whatever its letters`
-  (`packages/docs-core/tests/word-fidelity-render.test.ts`).
 - The runs of an opened file stay as they are. Only new text, and the spaces and signs beside
   it up to the next letter, are marked, also in a run with `<w:rtl w:val="0"/>`, as the mark
   says where the page shows them. A field beside it keeps its result:
