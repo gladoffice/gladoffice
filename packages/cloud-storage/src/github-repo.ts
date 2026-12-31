@@ -54,6 +54,18 @@ function refusal({ status, headers }: Response, message: string, reading: boolea
   return as('refused', message.slice(0, 300) || `HTTP ${status}`)
 }
 
+/** requests to GitHub's API with a user's token */
+export const githubRequests = (
+  options: Pick<RepositoryOptions, 'token' | 'fetch' | 'signal' | 'wait'>,
+) =>
+  requester({
+    ...options,
+    api: GITHUB_API,
+    headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2026-03-10' },
+    refusal: (answer, said, { method }) =>
+      refusal(answer, (said as { message?: string } | undefined)?.message ?? '', !method),
+  })
+
 /** git's own name of a file's content */
 export const blobName = (bytes: Uint8Array): Promise<string> =>
   hexDigest('SHA-1', new TextEncoder().encode(`blob ${bytes.length}\0`), bytes)
@@ -74,16 +86,8 @@ const moved = (error: unknown) =>
 
 export async function openRepository(options: RepositoryOptions) {
   const { onProgress, sent = new Set<string>() } = options
-  const requests = requester({
-    api: GITHUB_API,
-    token: options.token,
-    headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2026-03-10' },
-    fetch: options.fetch,
-    signal: options.signal,
-    wait: options.wait,
-    refusal: (answer, said, { method }) =>
-      refusal(answer, (said as { message?: string } | undefined)?.message ?? '', !method),
-  })
+  const { token, fetch, signal, wait } = options
+  const requests = githubRequests({ token, fetch, signal, wait })
   // a renamed repository answers from its new address
   const get = <T>(path: string) => requests.ask<T>(path, { redirect: 'follow' })
   const send = <T>(method: string, path: string, body: unknown) =>
