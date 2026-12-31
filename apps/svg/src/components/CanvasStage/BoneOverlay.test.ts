@@ -2,13 +2,16 @@
 // The Bone tool and posing on the canvas, through the pointer (docs/spec/svg-bones.md, Editing).
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { boneWorldMatrices, setupPose } from '../../bones/pose'
 import { bone, expectPoint, makeProject, rect } from '../../bones/testing'
+import { loadLazyParts } from '../../lazy-parts'
 import type { Project } from '../../model/types'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import { enterMode } from '../../store/mode'
 import CanvasStage from './CanvasStage.svelte'
+
+beforeAll(() => loadLazyParts())
 
 // The artboard is 800 × 600 and drawn at 800 × 600 client pixels from the page's corner,
 // so a client point is the same artboard point.

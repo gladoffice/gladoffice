@@ -391,6 +391,7 @@ A page file holds one page:
 | `notes`        | no | a slide's speaker notes (plain text) |
 | `hidden`       | no | a slide skipped when presenting |
 | `layout`       | no | the id of the slide layout it was made from |
+| `timeline`     | no | minor 1: the slide plays on a clock: `{length, segments}` (A slide's timeline, below) |
 | `transition`   | no | how the page enters in a show or a video: `{effect, duration, params?}` |
 | `transitionSound` | no | the sound the page plays when it appears |
 | `advanceAfter` | no | milliseconds before the show moves on by itself; a video scene's exact length |

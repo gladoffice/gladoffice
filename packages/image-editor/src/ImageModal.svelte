@@ -6,10 +6,9 @@
   import Question from './Question.svelte'
   import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
-  import { decode, encode } from './codec'
+  import { decode, encode, hasTransparency } from './codec'
   import { docFrom, type PictureDoc } from './doc'
   import { en, stringsFor, text, uiLang, type Key, type Strings } from './i18n'
-  import { hasTransparency } from './pixels'
   import ImageEditor from './ImageEditor.svelte'
   import type { ImageEditorResult } from './index'
 

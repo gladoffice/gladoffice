@@ -445,6 +445,7 @@ fn a_formula_keeps_its_text_result_as_a_value() {
     let elements = FormulaElements {
         source: FormulaSource::Excel,
         arrays: Vec::new(),
+        names: Default::default(),
     };
     let formulas = elements.of_cells(0, vec![((0, 1), "A1".into())]);
     let sheet = worksheet_xml(&[((0, 1), Data::String("Private".into()))], formulas);

@@ -494,10 +494,6 @@
     min-width: 0;
     font-weight: 500;
   }
-  .recipe-head .icon-button:disabled {
-    cursor: default;
-    opacity: 0.35;
-  }
   .recipe-up :global(svg) {
     transform: rotate(90deg);
   }
