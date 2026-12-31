@@ -52,6 +52,7 @@ export const PERMISSIONS = [
   '--socket=wayland',
   '--socket=fallback-x11',
   '--socket=pulseaudio',
+  '--socket=cups',
   '--device=all',
   '--filesystem=host',
   '--talk-name=org.freedesktop.secrets',
@@ -142,7 +143,6 @@ export function build(deb, out) {
     rmSync(repo, { recursive: true, force: true })
     mkdirSync(out, { recursive: true })
     run('flatpak', ['build-export', '--arch=x86_64', repo, app, BRANCH])
-    run('flatpak', ['build-update-repo', repo])
     return repo
   } finally {
     rmSync(work, { recursive: true, force: true })

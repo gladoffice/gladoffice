@@ -99,7 +99,8 @@ test('the metainfo file is valid AppStream and calls a pre-release a development
   assert.equal(checked.status, 0, checked.stdout + checked.stderr)
 })
 
-test('the sandbox lets no program of the system be started', () => {
+test('the sandbox lets no program of the system be started, and lets the app print', () => {
+  assert.ok(PERMISSIONS.includes('--socket=cups'))
   assert.ok(
     !PERMISSIONS.some((arg) => /org\.freedesktop\.Flatpak|session-bus|system-bus/.test(arg)),
   )
@@ -154,7 +155,7 @@ test("the Flatpak workflow takes the tag's checked .deb, starts by hand and publ
   order(make, 'minisign -V', 'sha256sum -c', 'flatpak.mjs build', 'flatpak-smoke.sh')
   assert.doesNotMatch(make, /secrets\./)
   // the key is used only after the approval, on a repository that passed the smoke test
-  order(sign, 'needs: build', 'environment: desktop-release', 'flatpak.mjs site')
+  order(sign, 'needs: build', 'environment: desktop-release', 'flatpak.mjs site', '--appstream')
   // desktop-release.yml would refuse a release that holds an unknown GladOffice-… asset
   assert.doesNotMatch(BUNDLE, /^GladOffice-/)
 })

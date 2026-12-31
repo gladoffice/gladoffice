@@ -973,7 +973,8 @@ Built and tested only by the workflow `desktop-flatpak.yml`, started by hand; no
   `com.gladoffice.GladOffice.metainfo.xml` is what software centres show. The file manager menus
   stay out: Flatpak exports none.
 - **What the sandbox lets through** (`PERMISSIONS`): network; Wayland, or X11 where there is no
-  Wayland; sound; `--filesystem=host`, as a save writes beside the file and renames, and document
+  Wayland; sound; printers (`--socket=cups`), as `window.print()` opens GTK's own dialog, not the
+  print portal; `--filesystem=host`, as a save writes beside the file and renames, and document
   folders, project folders, history in a folder and Recent need the real path, not the single file
   the file portal gives; `--device=all` for the graphics card, the camera and MIDI keyboards; the
   keychain (`org.freedesktop.secrets`) and "show in folder" (`org.freedesktop.FileManager1`).
@@ -993,7 +994,8 @@ Built and tested only by the workflow `desktop-flatpak.yml`, started by hand; no
   `GladOffice-`: a later run of `desktop-release.yml` on the tag refuses such a file when it is
   not in the signed `SHA256SUMS`.
 - **Checks.** `flatpak-smoke.sh` installs it from the repository, looks for libraries that neither
-  the runtime nor the base has, starts the app (`launch-check.mjs --flatpak`) and removes it.
+  the runtime nor the base has, starts the app (`launch-check.mjs --flatpak`) and removes it. Once
+  signed, the repository must answer `flatpak update --appstream` with the published key.
 
 **Flathub: nothing is prepared, on purpose.** Its rules (docs.flathub.org, For app authors ›
 Requirements, read 2026-12-31) say that a manifest "must not contain AI-generated or AI-assisted
@@ -1006,7 +1008,7 @@ into it.
 Acceptance (`apps/desktop/scripts/flatpak.test.mjs`): `the Flatpak holds the .deb's app under names
 Flatpak exports, and says what it is`, `the desktop file's command is the Flatpak's and its icon the
 app id`, `the metainfo file is valid AppStream and calls a pre-release a development one`, `the
-sandbox lets no program of the system be started`, `a file too large for the site is a release
+sandbox lets no program of the system be started, and lets the app print`, `a file too large for the site is a release
 asset, and the site leads to it`, `the Flatpak workflow takes the tag's checked .deb, starts by hand
 and publishes nothing`; (`launch-check.test.mjs`) `a Flatpak's launcher gets its own arguments
 first and keeps the session bus`; (`updates.rs`) `a_flatpak_never_updates_itself_nor_checks_by_itself`;

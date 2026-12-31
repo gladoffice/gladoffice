@@ -103,6 +103,11 @@ jobs:
           printf '%s\n' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
           key=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}')
           node apps/desktop/scripts/flatpak.mjs site repo "$TAG" dist-flatpak flatpak-assets --key "$key"
+      # software centres read this list, and only when the key we publish signed it
+      - name: The signed repository answers with its software list
+        run: |
+          flatpak remote-add --user --gpg-import=apps/desktop/apt/gladoffice.gpg gladoffice-signed "$PWD/repo"
+          flatpak update --user --appstream gladoffice-signed
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: gladoffice-flatpak-repository
