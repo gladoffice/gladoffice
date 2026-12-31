@@ -17,7 +17,7 @@ import { speakWords } from './words'
 let en: ReturnType<typeof loadEnData> | undefined
 let zh: ReturnType<typeof loadZhData> | undefined
 
-const enData = async () => (await import('./data/en.json')).default
+const enData = async () => (await import('@gladoffice/music-core/lexicon-en')).default
 const zhData = async () => (await import('./data/zh.json')).default
 
 /** loads the data without reading it */
@@ -27,7 +27,7 @@ export async function fetchRobot(): Promise<void> {
 
 /** the G2P on the small data; the Chinese is read only for a text that needs it */
 async function smallG2P(chinese: boolean): Promise<G2P> {
-  en ??= loadEnData({ 'lexicon.txt': (await enData()).lexicon })
+  en ??= loadEnData({ 'lexicon.txt': (await enData()).words })
   if (chinese && !zh) {
     const { dict, phrases, chars } = await zhData()
     // the characters are kept by reading: "characters, tab, reading"

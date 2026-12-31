@@ -628,7 +628,7 @@ Dictionary (https://github.com/cmusphinx/cmudict, BSD-style licence, Copyright (
 Mellon University), the jieba dictionary (https://github.com/fxsjy/jieba, MIT) and pypinyin's
 phrase and character readings (https://github.com/mozillazg/python-pinyin, MIT). The music
 editor's robot singer reads words with parts of the CMU Pronouncing Dictionary and of
-pypinyin's readings (`packages/music-core/models/sing-en.txt`, `sing-zh.txt`).
+pypinyin's readings (`packages/music-core/src/sing/lexicon-en.json`, `models/sing-zh.txt`).
 
 ### Offline speech to text models
 

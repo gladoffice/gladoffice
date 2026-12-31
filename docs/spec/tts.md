@@ -502,15 +502,17 @@ by itself.
   syllable nears (after Xu's target approximation): a falling line with a rise on stressed
   syllables, the four tones and the light one, a rise at the end of a question. A word's time
   is the length of its own sounds, exact to a sample. A symbol without a sound is passed over.
-- **Pronunciation data** (`src/robot/data/`, built by `tools/tts/robot/build.mjs` from the
-  `tts` pack and the spelling dictionary's word list): `en.json`, CMUdict's entries for
-  the words that list has or builds (257 KB gzipped), and `zh.json`, jieba's common words,
-  pypinyin's readings of the words that do not read as their characters do, and the
-  characters by reading (258 KB gzipped), each with its licence inside. They are part of the
-  code: two chunks of the speech worker, loaded on use, so no editor's first open grows, and
-  the CLI and the npm package carry them. On the golden sentences of 3 and 4 they read 13 of
-  2,446 English words and 11 of 2,315 Chinese syllables otherwise than the pack does, mostly
-  rare names. Rare words come from the letter rules or character by character.
+- **Pronunciation data**, cut from the `tts` pack: for English the one lexicon it shares with the
+  robot singer (`@gladoffice/music-core/lexicon-en`, built by `packages/music-core/tools/sing-data.ts`:
+  CMUdict's entries for the words the American and British spelling lists have or build, 258 KB
+  gzipped); for Chinese `src/robot/data/zh.json` (built by `tools/tts/robot/build.mjs`: jieba's
+  common words, pypinyin's readings of the words that do not read as their characters do, and every
+  character of the pack by reading, Traditional ones too, 276 KB gzipped). Each has its licence
+  inside. They are part of the code: two chunks of the speech worker, loaded on use, so no editor's
+  first open grows, and the CLI and the npm package carry them. On the golden sentences of 3 and 4
+  they read 8 of 2,446 English words and 11 of 2,315 Chinese syllables otherwise than the pack does,
+  mostly rare names. Rare words come from the letter rules or character by character. A text in which
+  a voice finds nothing to read is refused, not spoken as an empty clip (`speakWhole`, both voices).
 - **The speech dialog** (6): while the model is not stored, the download notice ends with
   "Robot voice needs no download." With this voice chosen there is no notice, no download
   failure and no download, and Preview and Generate work whatever `availability()` says, also
@@ -522,7 +524,9 @@ by itself.
 Chinese initial, final and tone sounds`, `k before "ee" bursts lower than t`, `a symbol without
 a sound is passed over, and a word without a vowel is spoken`, `word times come from the
 lengths of its own sounds`, `the same text sounds the same, and the speed sets its length`,
-  `reads English inside Chinese and Chinese inside English`, `speaks in Node without any speech
+  `reads English inside Chinese and Chinese inside English`, `every character of a Traditional
+Chinese text is spoken`, `the breath after p, t and k follows the burst without a hole`, `a text
+with nothing to read is refused`, `speaks in Node without any speech
 files`, `an aborted signal stops it between two sentences`; `tests/voices.test.ts`: `the robot
 voice is the last, for both languages, and never the default`; `tests/protocol.test.ts`: `the
 robot voice is spoken without opening the model`; `tests/client.test.ts`: `the robot voice is

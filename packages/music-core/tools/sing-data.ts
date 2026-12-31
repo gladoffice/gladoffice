@@ -1,21 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Builds the robot singer's dictionaries (docs/spec/music/singer.md) from the speech pack's data
+ * Builds the robot singer's dictionaries (docs/spec/music/singer.md), the English one also the
+ * robot voice's (docs/spec/tts.md, 12), from the speech pack's data
  * and the spelling dictionary pack (`bun run assets:fetch`); the same sources give the same bytes.
  *
  *   bun packages/music-core/tools/sing-data.ts [--speech packages/tts/files] [--dict packages/fonts/dict/source]
  *
- *   models/sing-en.txt  "word codes" (src/sing/arpabet.ts): CMUdict's words that the spelling
- *                       dictionary lists, and their inflections that the rules read otherwise
+ *   src/sing/lexicon-en.json  "word codes" (src/sing/arpabet.ts): CMUdict's words that the
+ *                       spelling dictionary lists or builds, and those the rules would read otherwise
  *   models/sing-zh.txt  "zh-ong 中种…", every common character by its first reading, then
  *                       "=word reading reading…" for the words that read one otherwise
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { decodePhones, derive } from '../src/sing/arpabet'
-import { letterToSound } from '../src/sing/letter-to-sound'
-import { DATA_DIR } from '../src/synth/data-disk'
+import { decodePhones, derive, encodePhones, samePhones } from '../src/sing/arpabet'
 
 const ROOT = join(import.meta.dirname, '../../..')
 const { values } = parseArgs({
@@ -30,26 +29,29 @@ const licence = (title: string, file: string) =>
   [title, '', ...lines(join(values.speech, file))].map((l) => `# ${l}`.trimEnd())
 const write = (name: string, all: string[]) => {
   const text = all.join('\n') + '\n'
-  writeFileSync(join(DATA_DIR, name), text)
+  writeFileSync(join(import.meta.dirname, '../models', name), text)
   console.log(`${name}: ${all.length} lines, ${Buffer.byteLength(text)} bytes`)
 }
 
 const spelled = new Set(
-  lines(join(values.dict, 'en_US.dic'), 'latin1').map((l) => l.split('/')[0]!.trim().toLowerCase()),
+  ['en_US.dic', 'en_GB.dic']
+    .flatMap((name) => lines(join(values.dict, name), 'latin1'))
+    .map((l) => l.split('/')[0]!.trim().toLowerCase()),
 )
 // common words the spelling dictionary keeps only as forms of others
 for (const word of ['is', 'has', 'his', 'into']) spelled.add(word)
 const spoken = new Map(
   lines(join(values.speech, 'en/lexicon.txt')).map((line) => line.split(' ') as [string, string]),
 )
-const listed = (word: string) => word.length > 1 && spelled.has(word)
-/** what the singer would read with the listed words alone */
-const ruled = (word: string, depth = 0): string[] | undefined =>
-  listed(word) && spoken.has(word)
-    ? decodePhones(spoken.get(word)!)
-    : depth > 2
-      ? undefined
-      : derive(word, (stem) => ruled(stem, depth + 1))
+/** the endings and beginnings the spelling dictionary adds to its words by rule */
+const AFFIX = /^(?:re|un|dis|in|pre|de|con|pro|en|mis|a)|(?:s|e?d|ing|e?rs?|est|ly|ion|able)$/g
+const listed = (word: string) =>
+  spelled.has(word) ||
+  [...word.matchAll(AFFIX)].some(({ index, 0: affix }) => {
+    const stem = index ? word.slice(0, index) : word.slice(affix.length)
+    // two letters are enough: only is "on" with an ending
+    return stem.length > 1 && (spelled.has(stem) || spelled.has(stem + 'e'))
+  })
 /** `derive` leaves out -est, and stems that lose an e, double a letter or turn y to i before -er */
 const inflected = (word: string) => {
   if (derive(word, (stem) => (spelled.has(stem) ? [''] : undefined))) return true
@@ -59,23 +61,30 @@ const inflected = (word: string) => {
   const shorter = stem.slice(0, -1)
   return [stem, `${stem}e`, shorter, `${shorter}y`].some((s) => spelled.has(s))
 }
-write('sing-en.txt', [
-  ...licence(
-    'Words and sounds from the CMU Pronouncing Dictionary, a selection by GladOffice.',
-    'en/LICENSE-cmudict.txt',
-  ),
-  ...[...spoken]
-    .filter(
-      ([word, codes]) =>
-        listed(word) ||
-        (inflected(word) &&
-          (ruled(word) ?? letterToSound(word)).join() !== decodePhones(codes).join()),
-    )
-    .map((entry) => entry.join(' ')),
-  'a N',
-  'i X',
-  'o j',
-])
+const chosen = new Map([...spoken].filter(([word]) => listed(word)))
+/** a word's phones as the voices find them in `from`: listed, or a regular inflection */
+const read = (word: string, from: Map<string, string>, depth = 0): string[] | undefined =>
+  from.has(word)
+    ? decodePhones(from.get(word)!)
+    : depth > 2
+      ? undefined
+      : derive(word, (stem) => read(stem, from, depth + 1))
+// also the words that the chosen ones lack or lead to otherwise (water, from "wat"), whatever the
+// letter rules make of them: their inflections need them too (letters)
+for (const word of new Set([...spelled, ...[...spoken.keys()].filter(inflected)])) {
+  const right = read(word, spoken)
+  if (right && !samePhones(right, read(word, chosen) ?? [])) chosen.set(word, encodePhones(right))
+}
+// letters that are words, or sung as one
+for (const [word, codes] of ['a N', 'i X', 'o j'].map((line) => line.split(' ')))
+  chosen.set(word!, codes!)
+const LEXICON = join(import.meta.dirname, '../src/sing/lexicon-en.json')
+const english = {
+  licence: lines(join(values.speech, 'en/LICENSE-cmudict.txt')).join('\n'),
+  words: [...chosen].map((entry) => entry.join(' ')).join('\n'),
+}
+writeFileSync(LEXICON, JSON.stringify(english, null, 2) + '\n')
+console.log(`lexicon-en.json: ${chosen.size} words, ${english.words.length} characters`)
 
 /** readings a song wants first: who, long */
 const SUNG: Record<string, string> = { 谁: 'sh-ei', 長: 'ch-ang', 长: 'ch-ang' }
