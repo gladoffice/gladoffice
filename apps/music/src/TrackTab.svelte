@@ -36,7 +36,7 @@
       ...TAB_TUNING_NAMES.map((name) => ({ value: name as string, label: t(`tab_${name}`) })),
       // a tuning from a file, by its strings from the lowest
       ...(tuning === 'own'
-        ? [{ value: 'own', label: track.tab!.strings.toReversed().map(stringName).join(' ') }]
+        ? [{ value: 'own', label: [...track.tab!.strings].reverse().map(stringName).join(' ') }]
         : []),
     ]}
     onchange={(event) => {

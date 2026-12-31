@@ -123,7 +123,7 @@ function grounded(frames: Frame[], soles: Soles): { shifts: number[]; back: numb
   const shifts = lifts.map((v, i) => {
     if (v !== null || !planted.length) return v ?? 0
     // a loop's flight may cross its seam
-    const a = planted.findLast((p) => p < i) ?? planted.at(-1)! - n
+    const a = planted.filter((p) => p < i).at(-1) ?? planted.at(-1)! - n
     const b = planted.find((p) => p > i) ?? planted[0]! + n
     const [from, to] = [lifts[(a + n) % n] ?? 0, lifts[b % n] ?? 0]
     return from + ((to - from) * (i - a)) / (b - a)
