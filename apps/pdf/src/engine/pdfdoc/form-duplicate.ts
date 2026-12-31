@@ -91,7 +91,8 @@ function separate(pdf: EditablePdf, { widgets, names }: CopiedFields): void {
 
 /** Gives a copied field actions of its own, as the original's scripts keep the names they have. */
 function ownActions(pdf: EditablePdf, field: Value): void {
-  const seen = new Set<number>();
+  /** By the original's object: two events can share an action, and a chain come back to itself. */
+  const made = new Map<number, Ref>();
   const own = (value: Value, key: string): Value => {
     if (value.kind === 'array')
       return { kind: 'array', items: value.items.map((v) => own(v, key)) };
@@ -105,11 +106,13 @@ function ownActions(pdf: EditablePdf, field: Value): void {
         }
       return value;
     }
-    // a chain of actions that comes back to itself
-    if (seen.has(value.num)) return value;
-    seen.add(value.num);
+    const known = made.get(value.num);
+    if (known) return known;
     const object = pdf.object(value.num);
-    return pdf.add(own(structuredClone(object.value), key), object.stream);
+    const copy = pdf.add({ kind: 'atom', raw: 'null' }, object.stream);
+    made.set(value.num, copy);
+    pdf.object(copy.num).value = own(structuredClone(object.value), key);
+    return copy;
   };
   for (const key of ['A', 'AA']) {
     const held = get(field, key);

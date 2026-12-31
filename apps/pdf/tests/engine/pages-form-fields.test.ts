@@ -141,7 +141,7 @@ it('a duplicated field with its script in the field above its box leaves the ori
         { num: 21, body: '<< /S /JavaScript /JS (AFSimple_Calculate\\("SUM", "net, rate"\\);) >>' },
         {
           num: 22,
-          body: '<< /FT /Tx /T (gross) /Parent 20 0 R /AA << /C 21 0 R >> /Kids [23 0 R] >>',
+          body: '<< /FT /Tx /T (gross) /Parent 20 0 R /AA << /C 21 0 R /V 21 0 R >> /Kids [23 0 R] >>',
         },
         { num: 23, body: box(22, 600) },
         { num: 30, body: '<< /FT /Tx /T (rate) /V (2) /Kids [31 0 R] >>' },
@@ -156,6 +156,7 @@ it('a duplicated field with its script in the field above its box leaves the ori
     const { byName } = readFormScripts(doc);
     expect([...byName.keys()].sort()).toEqual(['net', 'net_2', 'rate', 'sum.gross', 'sum.gross_2']);
     expect(byName.get('sum.gross')!.calculate).toBe('AFSimple_Calculate("SUM", "net, rate");');
+    expect(byName.get('sum.gross')!.validate).toBe(byName.get('sum.gross')!.calculate);
     // rate is on the page that was not copied
     expect(byName.get('sum.gross_2')!.calculate).toBe('AFSimple_Calculate("SUM", "net_2, rate");');
     expect(calculationOrder(doc)).toHaveLength(2);
