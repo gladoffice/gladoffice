@@ -747,7 +747,8 @@ comparison table:
   **Check and install automatically** (the default), **Check and tell me**, **Don't
   check**. For a `.deb` a note says that it never updates itself. For the Microsoft Store
   package the three choices are hidden and one line says "Updated automatically by the
-  Microsoft Store" (`appUpdatesStore`).
+  Microsoft Store" (`appUpdatesStore`); for a Flatpak one says that the system's software updater
+  installs new versions.
 - **Storage**: the Install dialog's section (`StorageSection.svelte`), measured and
   cleared by the app: "Used about {size}" is everything in the app's data, local data,
   cache and config folders (`app_storage`); **Clear cached templates, fonts, pictures and
@@ -763,8 +764,9 @@ comparison table:
   and every bit of Chromium's web data (`clear_app_data`, with `clearStorageData()`), and Home
   reloads.
 - **How to uninstall**, for the running package: Windows, Settings › Apps › Installed apps
-  › GladOffice › Uninstall; `.deb`, `sudo apt remove gladoffice`; AppImage, delete the
-  file (all three for a build of unknown kind). The Windows uninstaller also deletes the
+  › GladOffice › Uninstall; `.deb`, `sudo apt remove gladoffice`; `.rpm`, `sudo dnf remove
+gladoffice`; Flatpak, `flatpak uninstall com.gladoffice.GladOffice`; AppImage, delete the
+  file; macOS, move it to the Trash (a build of unknown kind shows the released packages'). The Windows uninstaller also deletes the
   updater's folder (`%LOCALAPPDATA%\gladoffice-updater`).
 
 Acceptance (`apps/web/tests/components/app-updates-dialog.test.ts`): `Updates and
@@ -810,6 +812,7 @@ the main process, with our own minisign check before anything installs (owner de
   | `.deb` with our apt source | no check of its own: the system's software updater updates it                                        | the same          |
   | `.deb` without it          | a notice with **Download** (the release page in the browser)                                         | the same          |
   | Microsoft Store (MSIX)     | no check of its own: the Store updates it                                                            | the same          |
+  | Flatpak                    | no check of its own: the system's software updater updates it                                        | the same          |
 
   A `.deb` never updates itself: apt owns its files. The `.rpm` (Beta) is treated as a
   `.deb` without our apt source until a dnf repository exists
@@ -908,7 +911,7 @@ desktop-electron.md, Packaging and signing):
 | Linux   | AppImage (x86_64)                   | `package.mjs --linux deb,AppImage` on Linux                                                            |
 | Linux   | `.deb` (amd64)                      | the same run                                                                                           |
 | Linux   | `.rpm` (x86_64)                     | `package.mjs --linux rpm` on Linux; not released yet ([below](#the-rpm))                               |
-| Linux   | Flatpak                             | Beta (owner decision, 2026-12-11); until then the AppImage serves other systems                        |
+| Linux   | Flatpak (x86_64)                    | `flatpak.mjs` from a released `.deb`; not released yet ([below](#flatpak))                             |
 | Windows | NSIS installer (x64)                | `package.mjs --win` on Windows                                                                         |
 | Windows | MSIX (x64), for the Microsoft Store | the Windows run's app folder, packed by `makeappx` on Windows ([below](#microsoft-store-package-msix)) |
 | macOS   | `.dmg` (arm64)                      | `package.mjs --mac --arch arm64` on macOS, unsigned ([below](#unsigned-macos-app))                     |
@@ -916,8 +919,7 @@ desktop-electron.md, Packaging and signing):
 
 The Alpha update's Linux packages are the `.deb` and the AppImage only. The `.rpm` (a dnf
 repository later; it updates by download until then) and a Flatpak (first a self-hosted
-bundle and repository on our own site, with a Flathub submission prepared alongside) come
-in Beta.
+bundle and repository on our own site; Flathub later, [below](#flatpak)) come in Beta.
 
 The Linux packages carry no third-party code signature: the update packages carry the
 updater's own minisign signature ([Updates](#updates)) and the apt repository is signed with
@@ -936,6 +938,9 @@ suite, New packages). It holds the `.deb`'s files but our apt key, under the sam
 - **Dependencies** are library names (`libgtk-3.so.0()(64bit)`), which every rpm system's
   packages provide, whatever each system calls them.
 - **Version.** `1.0.0-alpha.1` is `1.0.0~alpha.1`, which rpm orders before 1.0.0.
+- **Installing** is `sudo dnf install ./GladOffice-linux-x86_64.rpm`. The package has no OpenPGP
+  signature: since version 6 `rpm -i` and `rpm -U` refuse it, while dnf takes a file the user
+  names.
 - **Updating.** rpm runs the old package's removal script after the new one's install step, and
   electron-builder's would take `/usr/bin/gladoffice` away; ours ends at once unless the last
   copy goes (`rpmAfterRemove`).
@@ -945,14 +950,71 @@ suite, New packages). It holds the `.deb`'s files but our apt key, under the sam
   it in a Fedora container, looks for libraries it does not ask for, starts the app
   (`launch-check.mjs`), updates it over itself and removes it.
 
-Before it is released: its name in `release-assets.json` and the Install dialog, its own steps
-under Uninstall in Updates & storage (until then it shows every package's), a size budget, and its
-job in `desktop-release.yml`.
+Before it is released: a green run of its job, its name in `release-assets.json` and the Install
+dialog, and its job in `desktop-release.yml`. The first run (52868812900, 2026-12-31) installed and
+started the app in Fedora 45 and stopped only at the script's own `rpm -U`, which refused the
+unsigned package; without the converter it is about 250 MiB.
 
 Acceptance (`node --test apps/desktop/scripts/*.test.mjs`): `the .rpm installs what the .deb
 does, without the apt key, and removes all of it`, `rpm inspection accepts the same files`,
 `rpm inspection rejects a mismatched version`, `rpm inspection rejects a launcher of another
 name` (the last three skip without `rpmbuild`).
+
+### Flatpak
+
+One package for every Linux system with Flatpak, from our own repository (decision 2026-12-11).
+Built and tested only by the workflow `desktop-flatpak.yml`, started by hand; not released yet.
+
+- **From the released `.deb`.** `scripts/flatpak.mjs build` puts the files of a tag's published
+  `.deb` into a Flatpak on `org.freedesktop.Platform` with `org.electronjs.Electron2.BaseApp`
+  (`refs` names both with their version). Nothing is compiled, so the Flatpak is the app the other
+  systems got, and making it can neither hold up nor change the desktop release. The desktop file,
+  the icon and the MIME definitions go under the app id, as Flatpak exports only those;
+  `com.gladoffice.GladOffice.metainfo.xml` is what software centres show. The file manager menus
+  stay out: Flatpak exports none.
+- **What the sandbox lets through** (`PERMISSIONS`): network; Wayland, or X11 where there is no
+  Wayland; sound; printers (`--socket=cups`), as `window.print()` opens GTK's own dialog, not the
+  print portal; `--filesystem=host`, as a save writes beside the file and renames, and document
+  folders, project folders, history in a folder and Recent need the real path, not the single file
+  the file portal gives; `--device=all` for the graphics card, the camera and MIDI keyboards; the
+  keychain (`org.freedesktop.secrets`) and "show in folder" (`org.freedesktop.FileManager1`).
+  Never `org.freedesktop.Flatpak`, which would let the app start any program of the system.
+- **What does not work inside it**: LibreOffice of the system (the app's own converter does the
+  work), local agents installed outside the home folder, and the agent connector of the system's
+  `gladoffice` command, which cannot see the app's socket.
+- **Updates are Flatpak's**: the app makes no check of its own (`flatpak` in `package-type`,
+  `Package::Flatpak`), and Updates & storage says that the system's software updater installs new
+  versions. The bundle names the repository, so an app installed from it is updated too.
+- **The repository** (`flatpak.mjs site`) is a static OSTree repository with the newest version
+  only, signed with the apt key, for a Cloudflare Pages project of its own,
+  `flatpak.gladoffice.com`. A Pages file may not exceed 25 MiB, so the few larger objects
+  (Electron, `app.asar`) are assets of the tag's release, `flatpak-<hash>.filez`, which
+  `_redirects` leads to. `gladoffice.flatpakref` installs the app, `gladoffice.flatpakrepo` adds
+  the repository. The bundle is `gladoffice-linux-x86_64.flatpak`. No asset starts with
+  `GladOffice-`: a later run of `desktop-release.yml` on the tag refuses such a file when it is
+  not in the signed `SHA256SUMS`.
+- **Checks.** `flatpak-smoke.sh` installs it from the repository, looks for libraries that neither
+  the runtime nor the base has, starts the app (`launch-check.mjs --flatpak`) and removes it. Once
+  signed, the repository must answer `flatpak update --appstream` with the published key.
+
+**Flathub: nothing is prepared, on purpose.** Its rules (docs.flathub.org, For app authors ›
+Requirements, read 2026-12-31) say that a manifest "must not contain AI-generated or AI-assisted
+content", that AI agents must not open the submission, and that all AI-made code in the app is to be
+disclosed. An open-source app must be built entirely from source without network, the store takes
+only stable releases, and an app that has "only existed for a very short period of time" is
+generally refused. So a person writes that manifest by hand, after 1.0.0; the files here are not to be copied
+into it.
+
+Acceptance (`apps/desktop/scripts/flatpak.test.mjs`): `the Flatpak holds the .deb's app under names
+Flatpak exports, and says what it is`, `the desktop file's command is the Flatpak's and its icon the
+app id`, `the metainfo file is valid AppStream and calls a pre-release a development one`, `the
+sandbox lets no program of the system be started, and lets the app print`, `a file too large for the site is a release
+asset, and the site leads to it`, `the Flatpak workflow takes the tag's checked .deb, starts by hand
+and publishes nothing`; (`launch-check.test.mjs`) `a Flatpak's launcher gets its own arguments
+first and keeps the session bus`; (`updates.rs`) `a_flatpak_never_updates_itself_nor_checks_by_itself`;
+(`app-updates-dialog.test.ts`) `a Flatpak names flatpak for uninstalling and the system updater in
+place of the choices`, `an .rpm install names dnf for uninstalling, and a new version leads to its
+download`.
 
 ### Unsigned Windows installer
 

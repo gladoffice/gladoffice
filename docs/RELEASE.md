@@ -210,6 +210,31 @@ everyone. A fault that `brew style` or `brew audit` names is mended in
 `apps/desktop/homebrew/gladoffice.rb`, never in the tap alone
 ([spec/desktop.md](spec/desktop.md), Homebrew).
 
+### Flatpak
+
+Not released yet: the first time needs the Pages project below and a green run. After a desktop
+release with Linux ([spec/desktop.md](spec/desktop.md), Flatpak):
+
+```bash
+tag=v1.0.0-alpha.1
+gh workflow run desktop-flatpak.yml -R gladoffice/gladoffice --ref main -f tag=$tag -f repository=true
+```
+
+`build` makes the Flatpak from the tag's published `.deb`, installs it and starts it; without
+`repository` the run ends there and is only a test. `repository` waits for your approval (the
+Environment `desktop-release`, for the apt key) and publishes nothing: it leaves two artifacts, put
+online by hand, the assets first, as the site leads to them:
+
+```bash
+gh run download <run id> -R gladoffice/gladoffice -n gladoffice-flatpak-assets -D flatpak-assets
+gh run download <run id> -R gladoffice/gladoffice -n gladoffice-flatpak-repository -D dist-flatpak
+gh release upload "$tag" -R gladoffice/gladoffice flatpak-assets/*
+npx wrangler pages deploy dist-flatpak --project-name gladoffice-flatpak --branch main
+flatpak install --user https://flatpak.gladoffice.com/gladoffice.flatpakref   # as a user does
+```
+
+Keep the assets of the release before: an update that began before the deploy still asks for them.
+
 ## The web build's manifest and provenance
 
 Owner decisions, 2026-11-28. Every release says what gladoffice.com should serve and where

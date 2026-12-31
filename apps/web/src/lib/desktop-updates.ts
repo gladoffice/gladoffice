@@ -8,7 +8,8 @@ import '../i18n/en-late'
 
 export type UpdateMode = 'auto' | 'notify' | 'off'
 /** `store`: the Microsoft Store's MSIX, which the Store updates */
-export type UpdatePackage = 'appimage' | 'nsis' | 'deb' | 'rpm' | 'store' | 'dmg' | 'other'
+export type UpdatePackage =
+  'appimage' | 'nsis' | 'deb' | 'rpm' | 'flatpak' | 'store' | 'dmg' | 'other'
 type UpdateAction = 'install' | 'offer' | 'system-updater' | 'download'
 export type UpdateStatus =
   | { state: 'idle' | 'checking' | 'current' | 'failed' }
@@ -85,9 +86,14 @@ export const runUpdateCommand = (command: 'updates_install' | 'updates_open_down
   appCommand<UpdateStatus | undefined>(command)
 export const skipUpdate = (version: string) => appCommand('updates_skip', { version })
 
-/** a `.deb` with our apt source and the Store's package never check, so never ask */
+/** the system updates it: the app never checks for a version itself (updates.rs, system_managed) */
+export const systemManaged = (info: Pick<UpdateInfo, 'package' | 'aptSource'>) =>
+  info.package === 'store' ||
+  info.package === 'flatpak' ||
+  (info.package === 'deb' && info.aptSource)
+
 export const asksFirstRun = (info: Pick<UpdateInfo, 'answered' | 'package' | 'aptSource'>) =>
-  !info.answered && info.package !== 'store' && !(info.package === 'deb' && info.aptSource)
+  !info.answered && !systemManaged(info)
 
 /** The status the app reports, for the dialog while it is open. */
 let watcher: ((status: UpdateStatus) => void) | undefined

@@ -630,10 +630,10 @@ export default {
   appUpdatesMode_auto: 'अपने आप जाँचें और इंस्टॉल करें',
   appUpdatesMode_notify: 'जाँचें और मुझे बताएँ',
   appUpdatesMode_off: 'न जाँचें',
-  appUpdatesDebApt:
-    '.deb पैकेज से इंस्टॉल किया गया: नए वर्शन आपके सिस्टम का सॉफ़्टवेयर अपडेटर इंस्टॉल करता है।',
-  appUpdatesDebManual:
-    '.deb पैकेज से इंस्टॉल किया गया: GladOffice नए वर्शन के बारे में बताता है और उसका डाउनलोड लिंक देता है।',
+  appUpdatesPackageSystem:
+    '{package} पैकेज से इंस्टॉल किया गया: नए वर्शन आपके सिस्टम का सॉफ़्टवेयर अपडेटर इंस्टॉल करता है।',
+  appUpdatesPackageManual:
+    '{package} पैकेज से इंस्टॉल किया गया: GladOffice नए वर्शन के बारे में बताता है और उसका डाउनलोड लिंक देता है।',
   appUpdatesDmgManual:
     '.dmg से इंस्टॉल किया गया: GladOffice नए वर्शन के बारे में बताता है और उसका डाउनलोड लिंक देता है।',
   updateSettingTitle: 'GladOffice को कैसे अपडेट करें?',
@@ -652,7 +652,7 @@ export default {
     'कैश किए गए टेम्पलेट, फ़ॉन्ट, इमेज और संगीत साफ़ करें (लगभग {size})',
   appUninstall_nsis:
     'Windows: सेटिंग › ऐप्स › इंस्टॉल किए गए ऐप्स में जाएँ, फिर GladOffice › अनइंस्टॉल करें चुनें।',
-  appUninstall_deb: 'Linux (.deb): टर्मिनल में {command} चलाएँ।',
+  appUninstall_command: 'Linux ({package}): टर्मिनल में {command} चलाएँ।',
   appUninstall_appimage: 'Linux (AppImage): AppImage फ़ाइल हटा दें।',
   appUninstall_dmg: 'macOS: GladOffice बंद करें, फिर उसे ऐप्लिकेशन फ़ोल्डर से रद्दी में ले जाएँ।',
   guideTitle_chrome: 'कंप्यूटर पर Chrome',

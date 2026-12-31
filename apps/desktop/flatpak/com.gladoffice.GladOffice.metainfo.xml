@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<component type="desktop-application">
+  <id>com.gladoffice.GladOffice</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <name>GladOffice</name>
+  <summary>Documents, spreadsheets, presentations, PDF and design</summary>
+  <developer id="com.gladoffice">
+    <name>Tom Chen &amp; GladOffice contributors</name>
+  </developer>
+  <description>
+    <p>
+      GladOffice is a free, open-source office app that works on your own computer. It edits
+      documents, spreadsheets, presentations, PDF files, designs, images, video and music, and
+      opens and saves Word, Excel and PowerPoint files.
+    </p>
+    <p>There is no sign-up and no tracking. AI features stay hidden until you set up a provider.</p>
+  </description>
+  <launchable type="desktop-id">com.gladoffice.GladOffice.desktop</launchable>
+  <url type="homepage">https://gladoffice.com</url>
+  <url type="bugtracker">https://github.com/gladoffice/gladoffice/issues</url>
+  <url type="vcs-browser">https://github.com/gladoffice/gladoffice</url>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="@VERSION@" date="@DATE@" type="@TYPE@" />
+  </releases>
+</component>

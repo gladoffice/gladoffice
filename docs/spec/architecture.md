@@ -2834,6 +2834,9 @@ release versions and keep their own numbers.
   `apt.gladoffice.com`), deployed by the owner after each release with
   `wrangler pages deploy dist-apt --project-name gladoffice-apt --branch main`; a handful of small
   files, far under the Pages limits ([desktop.md](desktop.md#apt-repository)).
+- **Flatpak site** (`flatpak.gladoffice.com`, not online yet): the static folder `dist-flatpak` of
+  `desktop-flatpak.yml`, a Pages project of its own (`gladoffice-flatpak`), whose files over
+  25 MiB are release assets ([desktop.md](desktop.md#flatpak)).
 - The agent connector ships inside as the sidecar `gladoffice-connector` from Beta;
   `--connector` and `--mcp` forward to it, and the AI settings dialog's Connect AI agents
   runs its setup ([agent-connector.md](agent-connector.md#desktop-app)).

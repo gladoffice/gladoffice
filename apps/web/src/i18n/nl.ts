@@ -650,10 +650,10 @@ export default {
   appUpdatesMode_auto: 'Automatisch controleren en installeren',
   appUpdatesMode_notify: 'Controleren en mij op de hoogte stellen',
   appUpdatesMode_off: 'Niet controleren',
-  appUpdatesDebApt:
-    'Geïnstalleerd vanuit het .deb-pakket: de software-updater van je systeem installeert nieuwe versies.',
-  appUpdatesDebManual:
-    'Geïnstalleerd vanuit het .deb-pakket: GladOffice meldt een nieuwe versie en geeft de downloadlink.',
+  appUpdatesPackageSystem:
+    'Geïnstalleerd vanuit het {package}-pakket: de software-updater van je systeem installeert nieuwe versies.',
+  appUpdatesPackageManual:
+    'Geïnstalleerd vanuit het {package}-pakket: GladOffice meldt een nieuwe versie en geeft de downloadlink.',
   appUpdatesDmgManual:
     'Geïnstalleerd vanuit het .dmg-bestand: GladOffice meldt een nieuwe versie en geeft de downloadlink.',
   updateSettingTitle: 'Hoe wil je GladOffice bijwerken?',
@@ -673,7 +673,7 @@ export default {
     'Sjablonen, lettertypen, afbeeldingen en muziek in de cache wissen (ongeveer {size})',
   appUninstall_nsis:
     'Windows: Instellingen › Apps › Geïnstalleerde apps, en kies dan GladOffice › Verwijderen.',
-  appUninstall_deb: 'Linux (.deb): voer {command} uit in een terminal.',
+  appUninstall_command: 'Linux ({package}): voer {command} uit in een terminal.',
   appUninstall_appimage: 'Linux (AppImage): verwijder het AppImage-bestand.',
   appUninstall_dmg:
     'macOS: stop GladOffice en verplaats het dan vanuit de map Apps naar de prullenmand.',

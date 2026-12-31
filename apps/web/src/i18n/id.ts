@@ -637,10 +637,10 @@ export default {
   appUpdatesMode_auto: 'Periksa dan pasang otomatis',
   appUpdatesMode_notify: 'Periksa dan beri tahu saya',
   appUpdatesMode_off: 'Jangan periksa',
-  appUpdatesDebApt:
-    'Dipasang dari paket .deb: pemutakhir perangkat lunak di sistem Anda memasang versi baru.',
-  appUpdatesDebManual:
-    'Dipasang dari paket .deb: GladOffice memberi tahu Anda tentang versi baru dan menautkan unduhannya.',
+  appUpdatesPackageSystem:
+    'Dipasang dari paket {package}: pemutakhir perangkat lunak di sistem Anda memasang versi baru.',
+  appUpdatesPackageManual:
+    'Dipasang dari paket {package}: GladOffice memberi tahu Anda tentang versi baru dan menautkan unduhannya.',
   appUpdatesDmgManual:
     'Dipasang dari .dmg: GladOffice memberi tahu Anda tentang versi baru dan menautkan unduhannya.',
   updateSettingTitle: 'Bagaimana Anda ingin GladOffice diperbarui?',
@@ -660,7 +660,7 @@ export default {
     'Hapus template, font, gambar, dan musik yang tersimpan di cache (sekitar {size})',
   appUninstall_nsis:
     'Windows: Pengaturan › Aplikasi › Aplikasi terinstal, lalu GladOffice › Uninstal.',
-  appUninstall_deb: 'Linux (.deb): jalankan {command} di terminal.',
+  appUninstall_command: 'Linux ({package}): jalankan {command} di terminal.',
   appUninstall_appimage: 'Linux (AppImage): hapus berkas AppImage.',
   appUninstall_dmg:
     'macOS: keluar dari GladOffice, lalu pindahkan dari folder Aplikasi ke Tong Sampah.',

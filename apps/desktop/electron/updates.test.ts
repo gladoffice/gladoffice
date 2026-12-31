@@ -634,6 +634,8 @@ it('the package kind: an AppImage by its variable, NSIS when packaged on Windows
   expect(packageKind('linux', true, {}, resources)).toBe('deb')
   writeFileSync(join(resources, 'package-type'), 'rpm')
   expect(packageKind('linux', true, {}, resources)).toBe('rpm')
+  writeFileSync(join(resources, 'package-type'), 'flatpak\n')
+  expect(packageKind('linux', true, {}, resources)).toBe('flatpak')
 })
 
 // links and paths as Linux has them
