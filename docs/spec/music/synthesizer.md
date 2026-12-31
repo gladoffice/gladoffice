@@ -533,7 +533,6 @@ Nothing is rendered for them unless `sound` is asked for.
 
 Acceptance: `measureScore gives a tone of known level its loudness, true peak, levels, bars and
 silences`, `measureScore gives a silence that starts with a section to that section`,
-`a silence at the end of a score lasts to its last bar`,
 `measureScore lists the loudest track first, whatever the ids`, `renderScore hands scoreMeter one
 track at a time, for the figures measureScore gives`, `measureScore measures a rendered score, a muted track as not heard, and renders
 nothing twice`, `measureScore ends when its pause throws, and gives a score without sound no
