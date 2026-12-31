@@ -97,6 +97,7 @@ import {
   DocNestedTable,
   NativeTableSupport,
 } from './extensions/tables'
+import { TableStyleLook } from './extensions/table-look'
 import { ImageCopyExtension } from './extensions/pictures'
 import { DocProtected } from './extensions/protected-node'
 import { NoteNumbers } from './extensions/note-numbers'
@@ -284,6 +285,8 @@ export const editorExtensions = withHtmlInertAttributes([
   FieldCodesExtension,
   NativeTableSupport,
   TableHandle,
+  // the last extension's plugin goes first: the recorder compares the rows before this restyles them
+  TableStyleLook,
   TrackChangesExtension,
   SectionBreakKeeper,
   NoteNumbers,

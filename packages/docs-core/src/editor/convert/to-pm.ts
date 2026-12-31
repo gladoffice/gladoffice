@@ -279,9 +279,10 @@ export function cellClipTwips(
   return Math.max(0, h - padTop - padBottom - borderTwips)
 }
 
-/** attributes that are not a property's: the raw bytes are settled by themselves, columns stay */
+/** attributes that are not a property's: the raw bytes are settled by themselves, columns stay, and
+ *  the look of the table's style follows the table (extensions/table-look.ts) */
 const NOT_OLD =
-  /^(?:raw|original|rowspan|colwidth|colWidths|widthPx|clipHeightTwips|prChange)|Revision$/
+  /^(?:raw|original|rowspan|colwidth|colWidths|widthPx|clipHeightTwips|prChange|style|bold|color|collapsedBw)|Revision$/
 
 const trackedProps = (info: PropChangeInfo | null | undefined) =>
   info ? { author: info.author, date: info.date, old: null } : null
@@ -321,22 +322,17 @@ function sameGrid(row: PmNode[], old: PmNode[]): boolean {
 /** Gives each tracked property change of a table, its rows and cells the attributes it had before.
  *  A row whose grid cannot be restored keeps none: Reject leaves its changes pending. */
 function keepOldProps(table: PmNode, before: PmNode): void {
-  const change = (node: PmNode) =>
-    node.attrs!.prChange as { old: Record<string, unknown>; cells?: Record<string, object> } | null
-  const style = change(table)
+  const change = (node: PmNode) => node.attrs!.prChange as { old: Record<string, unknown> } | null
   const keep = (node: PmNode, was: PmNode, split?: PmNode[] | null) => {
     const attrs = node.attrs!
     const own = change(node)
-    if (!own && !style) return
-    if (own) own.old = {}
+    if (!own) return
+    own.old = {}
     for (const [key, value] of Object.entries(was.attrs!)) {
       if (NOT_OLD.test(key) || JSON.stringify(value) === JSON.stringify(attrs[key])) continue
-      if (style && /^(styleFill|styleBorders|styleAlign|bold|color|collapsedBw)$/.test(key)) {
-        const cells = (style.cells ??= {})
-        Object.assign((cells[attrs.cellPlace as string] ??= {}), { [key]: value })
-      } else if (own) own.old[key] = value
+      own.old[key] = value
     }
-    if (own && split) {
+    if (split) {
       const colwidth = attrs.colwidth && split.flatMap((cell) => cell.attrs!.colwidth)
       Object.assign(own.old, { colspan: split.length, colwidth })
     }
@@ -494,6 +490,7 @@ function tableNode(
       tblStyleId: model.tblStyleId ?? null,
       tblLook: model.tableLook ?? null,
       tblLookEdited: false,
+      tblRowBandSize: model.rowBandSize ?? null,
       bidiVisual: model.bidiVisual ?? false,
       tblCaption: model.caption ?? null,
       tblDescription: model.description ?? null,

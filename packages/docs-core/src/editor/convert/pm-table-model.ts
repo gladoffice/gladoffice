@@ -59,8 +59,6 @@ function rowStructure(row: PmNode): unknown[] {
       cell.attrs?.rowspan ?? 1,
       cell.attrs?.colwidth ?? null,
       cell.attrs?.fill ?? null,
-      cell.attrs?.color ?? null,
-      cell.attrs?.bold ?? false,
       cell.attrs?.align ?? null,
       cell.attrs?.vAlign ?? null,
       cell.attrs?.borders ?? null,
