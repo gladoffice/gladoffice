@@ -174,7 +174,7 @@ export function svgOpCatalog(): OpCatalog {
   return catalogCache
 }
 
-const NOTATION = `${FIELD_NOTATION} \`gladoffice svg read <file>\` shows the layer, bone and IK ids.`
+const NOTATION = `${FIELD_NOTATION} \`gladoffice svg read <file>\` shows the ids.`
 
 /**
  * `guide svg` lists the groups with each op's signature; `guide svg <group>` prints the
