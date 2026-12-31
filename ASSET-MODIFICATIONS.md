@@ -896,6 +896,10 @@ keep_io_types=True)`, so inputs and outputs stay float32 (2026-11-02). Compared 
 - `en/lexicon.txt`: the CMU Pronouncing Dictionary (BSD-style) with one pronunciation per word
   and the regular inflections the runtime rebuilds left out; `en/LICENSE-cmudict.txt`
   unmodified. Built by `tools/tts/en/build.mjs`.
+- `packages/tts/src/robot/data/en.json` and `zh.json` (kept in git): a selection of
+  `en/lexicon.txt`, and of `zh/dict.txt`, `zh/phrases.txt` and `zh/chars.txt` (the characters
+  grouped by reading), with the same licences inside. Built by `tools/tts/robot/build.mjs`; the
+  English words are chosen with the en_US spelling dictionary's word list, which is not copied.
 - The build gzips every file into `tts/<hash>/` pieces of at most 20 MiB (docs/spec/tts.md, 6).
 
 ## Speech to text files (packages/stt/files, the `stt` pack)
