@@ -10,6 +10,7 @@ export const translateDocumentEnglish = {
   result: 'Result',
   copy: 'New copy',
   copyHint: 'The open document stays as it is.',
+  copyUnprotected: 'The copy is not protected: it opens without a password and has no restrictions.',
   replace: 'Replace the text',
   replaceTracked: 'Turn off Track Changes to replace the text.',
   replaceLocked: 'This document cannot be edited.',

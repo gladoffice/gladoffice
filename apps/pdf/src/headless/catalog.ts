@@ -275,7 +275,7 @@ export function pdfHeadlessOps(): readonly PdfHeadlessOp[] {
     {
       tool: written(
         PDF_TEXTS_WRITE_TOOL,
-        "Write a translation of the document's texts in their places. Read them with pdf read --texts (MCP: texts): texts maps their ids to the translations, with every <n>…</n> mark exactly once, moved with its words; lang is their language, such as fr. Comes first in its batch, as the ids are those of the file as it is. Texts left out stay. The letters get smaller where a translation is longer, and a warning names the texts that do not fit even so. Refuses a protected PDF.",
+        "Write a translation of the document's texts in their places. Read them with pdf read --texts (MCP: texts): texts maps their ids to the translations, with every <n>…</n> mark exactly once, moved with its words; lang is their language, such as fr. Comes first in its batch, as the ids are those of the file as it is. Texts left out stay. The letters get smaller where a translation is longer, and a warning names the texts that do not fit even so, another those that stayed because they cannot be drawn anew. Refuses a protected PDF.",
       ),
       needs: ['modify', 'copy'],
       group: 'document',

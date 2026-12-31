@@ -196,6 +196,9 @@
               <input type="radio" name="{id}-result" value={false} bind:group={choice.replace} />
               <span>{t('copy')} <span class="hint">{t('copyHint')}</span></span>
             </label>
+            {#if host.unprotected}
+              <p class="hint" data-translate-unprotected>{t('copyUnprotected')}</p>
+            {/if}
             <label class="choice">
               <input
                 type="radio"

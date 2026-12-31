@@ -68,15 +68,17 @@ export async function prepareText(text: string, face: TextFace = {}): Promise<vo
   }
   let missing = '';
   for (const [family, chars] of wanted) {
-    if (face.family || face.bold) await ensureFamilyFont(familiesOf(family || null, face)[0]!, chars);
     if (!family) {
+      const own = familiesOf(null, face);
+      for (const name of own) await ensureFamilyFont(name, chars);
+      // one of them draws a stretch of text: what it lacks is for the fallback fonts
       const uncovered = [...chars].filter(
-        (ch) => ch === '?' || !face.family || !familyFontFor(face.family, ch),
+        (ch) => ch === '?' || !own.length || own.some((name) => !familyFontFor(name, ch)),
       );
-      if (face.family && face.bold) await ensureFamilyFont(face.family, chars);
       wanted.set('', uncovered.join(''));
       continue;
     }
+    if (face.bold) await ensureFamilyFont(familiesOf(family, face)[0]!, chars);
     if (await ensureFamilyFont(family, `${chars}\u200c\u200d`))
       throw new FallbackFontError('download', chars);
     missing += [...new Set(chars)].filter((ch) => !familyFontFor(family, ch)).join('');
@@ -275,18 +277,39 @@ export class EmbeddedText {
     return directionRuns(text, start, end, base).flatMap((run) => {
       const rtl = run.direction === 'rtl';
       const parts = scriptRuns(DRAWN, text.slice(run.start, run.end)).flatMap((piece) => {
-        const family = familiesOf(piece.fallback, face).find((name) =>
-          [...piece.text].some((ch) => ch.trim() && familyFontFor(name, ch)),
-        );
+        const drawing = (text: string) =>
+          familiesOf(piece.fallback, face).find((name) =>
+            [...text].some((ch) => familyFontFor(name, ch)),
+          );
+        // a font may have the space and none of the letters
+        const family = drawing(piece.text.replace(/\s/gu, '')) ?? drawing(piece.text);
         return fallbackSegments(piece.text, family).flatMap((part) => {
           const font = (family && familyFontFor(family, part)) || fallbackFontFor(part);
           if (font) return [{ text: part, rtl, font }];
-          const shown = part.replace(IGNORABLE, '').replace(/[^\s]/gu, '?');
-          return shown ? [{ text: shown, rtl, font: fallbackFontFor(shown) }] : [];
+          const seen = part.replace(IGNORABLE, '');
+          const shown = seen.replace(/[^\s]/gu, '?');
+          return shown
+            ? [{ text: shown, rtl, font: fallbackFontFor(shown), missing: seen }]
+            : [];
         });
       });
       return rtl ? parts.reverse() : parts;
     });
+  }
+
+  /** Whether the prepared fonts have every character of `text`. */
+  draws(text: string, face: TextFace): boolean {
+    const missing = this.parts(text, 0, text.length, face).flatMap((part) =>
+      'missing' in part ? [part.missing] : [],
+    );
+    // every font has these: it did not arrive
+    if (missing.some((part) => /[!-~]/.test(part))) throw new FallbackFontError('download', text);
+    return !missing.length;
+  }
+
+  /** Forgets the lines laid out so far; what they drew stays among the fonts. */
+  forgetLines(): void {
+    this.lines.clear();
   }
 
   /** The characters of `text` from `start` to `end`, in the direction the whole text has. */

@@ -113,11 +113,14 @@ The copy is a PDF, named `Report-fr.pdf`.
   still have fitted on the line before starts a new paragraph. So columns and table cells stay
   apart. A word divided at a line's end is joined again. Rotated text and pages turned by the
   viewer are read upright.
+- **Painted-over text**, under a later filled box or picture that lets nothing through, is not read: what
+  was whited out is neither sent nor shown again.
 - **Marks** are for bold, italic, colour, size (a raised number) and links.
 - **Neighbours.** Paragraphs of one size stay of one size where they need nearly the same.
 - **Fit.** A paragraph keeps its place, first size, alignment, slant, weight and colour. A single line
-  may run on to the next thing beside it, and any paragraph down to the middle of the empty space
-  below. What still does not fit gets smaller in steps of 5 %, to 60 % and not under 4 points; what
+  may run on to the next thing beside it (a text, line, picture or form field, also for turned text; an entry
+  of the contents over its dots, which start after it), and any paragraph down to the middle of the empty
+  space below. What still does not fit gets smaller in steps of 5 %, to 60 % and not under 4 points; what
   overflows even then is drawn at that size and listed.
 - **Fonts.** Latin, Greek and Cyrillic text takes the free face like Times, Arial or Courier that the page's
   font resembles, other scripts the GladOffice font of [fonts.md](fonts.md), as subsets.
@@ -127,9 +130,13 @@ The copy is a PDF, named `Report-fr.pdf`.
 - **Tags.** The new text takes the place of the old in the structure of a tagged PDF, and the
   document's language is set.
 - **Pages without readable text** (scans, also with a text layer from OCR; fonts that do not say
-  which letters they draw) stay as they are, and the dialog and the reads name them.
+  which letters they draw) stay as they are, and the dialog and the reads name them. A full-page picture
+  with a title over it is a page with text.
+- **Paragraphs that stay** are listed as not translated: those with a sign its font does not name, those
+  whose translation has a character no font of ours draws, and the text of a form that several pages show
+  where one of them joins it with words of its own.
 - **A protected PDF** is not replaced: its password must be removed first. A copy has no protection, and is
-  made only when the PDF allows changes and copying.
+  made only when the PDF allows changes and copying (decision 2026-12-31); the dialog says so before Translate.
 - **A signed PDF**: the translation is appended, as every edit is, in a copy too: the signatures hold
   for what was signed, and a reader says that the file was changed since.
 
@@ -199,9 +206,10 @@ An outside agent is the translator itself, so it gets the texts, not a provider 
   half-written. Texts left out stay. In `docs`, `slides` and `sheet apply` it goes alone in its
   batch and is never tracked; in `design apply` it is an op like any other and names the boxes that overflow.
 - `pdf read --texts` / `pdf_read { texts: true }` (pages from 1, as in the PDF's other reads; `--page`
-  or `--range` for some) with `notRead`, the pages whose text cannot be read, and the op
+  or `--range` for some) with `notRead`, the pages whose text cannot be read, and `kept`, the
+  paragraphs that cannot be translated (left out when there are none), and the op
   `pdf_texts_write { texts, lang }` in `pdf apply`: first in its batch, and it names the paragraphs
-  that overflow.
+  that overflow (warning `text_overflow`) and those that stayed (`text_kept`).
 - ids are positions: they are those of the file as it was read, and an edit between makes them
   stale. The op takes them from the document as it is when the op runs.
 
@@ -209,7 +217,7 @@ The in-app assistant has the same reading and the same op: `design_read { texts:
 `design_apply`; in Docs `get_document_context { texts: n }` (from text _n_ on, as much as one answer
 holds, `next` the number to go on from) and `apply_ops`, refused with Track Changes on; in Sheets
 `get_workbook_context { texts: n }` and `propose_operations`, refused in a protected workbook; in PDF
-`pdf_texts_read { from: n }` (with `notRead`) and `pdf_texts_write`.
+`pdf_texts_read { from: n }` (with `notRead`, and `kept` for the first twenty of `keptCount`) and `pdf_texts_write`.
 
 **Copy prompt** ([ai-copy-prompt.md](ai-copy-prompt.md), 5): the dialog asks for the
 language and the terms and closes; Translate hands the dock a prompt for the tools above. The
@@ -253,7 +261,7 @@ editor's first open grows but for the menu item.
 Workbooks: 500 lines were planned, about 1,300 were needed, two thirds of them to read a workbook's
 texts and to find what is compared.
 
-PDFs: 1,000 lines were planned, about 1,800 were needed: a third for the paragraphs, a third to read
+PDFs: 1,000 lines were planned, about 2,100 were needed: a third for the paragraphs, a third to read
 and write the pages, the rest for the fit, the app, the CLI and MCP.
 
 ## Acceptance (test names)
@@ -341,6 +349,7 @@ and write the pages, the rest for the fit, the app, the CLI and MCP.
 `apps/pdf/tests/engine/translate-paragraphs.test.ts`:
 
 - `lines of a paragraph join, and a short last line ends it`
+- `a paragraph with a sign without a name stays and is told, a number is not`
 - `columns and table cells stay apart`
 - `a drawn line, a bullet, a number and an indent start a paragraph`
 - `a word divided at the end of a line is whole again`
@@ -353,8 +362,15 @@ and write the pages, the rest for the fit, the app, the CLI and MCP.
 - `bold, colour and a link stay with their words, and the link moves with them`
 - `numbers beside a translated text stay where they were`
 - `a longer translation gets smaller, and one that cannot fit is listed`
+- `a form field beside a text is not drawn over`
+- `an entry of the contents runs over its dots, which start after it`
+- `digits in Chinese text are drawn, and a text with a sign no font has stays and is told`
+- `text that was painted over is neither sent nor shown again`
+- `a spot colour keeps its colour when a text beside it is translated`
 - `Arabic is drawn from the right`
 - `text in a form that two pages share is translated on both`
+- `a form whose text one page joins with its own stays on all pages, and is told`
+- `a turned text keeps clear of what stands beside it on the page`
 - `rotated text and turned pages keep their direction`
 - `a tagged PDF keeps its structure and gets the language`
 - `scanned pages are named and stay`
@@ -368,6 +384,7 @@ and write the pages, the rest for the fit, the app, the CLI and MCP.
 - `the button opens the dialog, and a protected PDF is only copied`
 - `a copy opens translated, and the PDF stays`
 - `Replace is one undo step`
+- `Cancel while the PDF is replaced shows no error`
 - `a PDF that changed meanwhile is not replaced`
 - `the assistant reads every text and writes its translation`
 
@@ -380,6 +397,7 @@ and write the pages, the rest for the fit, the app, the CLI and MCP.
 - `the result lists what stayed and what overflows`
 - `a provider's problem is told, and the form stays for another try`
 - `the pages of a PDF whose text cannot be read are named`
+- `the copy of a protected PDF is said to be unprotected before Translate`
 - `replace is off with its reason`
 - `with copy prompt the request goes to the dock, for the open document`
 

@@ -46,7 +46,7 @@ export const PDF_PAGES_REPLACE_TOOL = opTool(
 
 export const PDF_PAGES_EXTRACT_TOOL = opTool(
   'pdf_pages_extract',
-  'Copy the listed pages, in the given order, into one new PDF opened as an unsaved tab. The source PDF is unchanged; delete pages separately when asked to move them.',
+  'Copy pages into a new PDF. The listed pages, in the given order, open as one unsaved tab. The source PDF is unchanged; delete pages separately when asked to move them.',
   { pages: schema.pages(1000) },
 );
 

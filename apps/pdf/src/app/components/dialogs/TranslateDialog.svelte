@@ -20,6 +20,7 @@
   host={{
     pages: 'page',
     replaceOff: !doc || isEncrypted(doc) ? 'locked' : undefined,
+    unprotected: !!doc && isEncrypted(doc),
     handOver: copiesPrompt() ? askPdfAgent : undefined,
     run: (choice, progress) => translateOpenPdf(lang(), choice, progress),
   }}

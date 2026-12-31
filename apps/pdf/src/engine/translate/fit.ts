@@ -4,7 +4,7 @@ import type { TranslatedPart } from '@gladoffice/i18n/translate-texts';
 import { directionRuns, type EmbeddedText, type TextFace } from '../fonts/embedded-text';
 import type { Rect } from '../pdfium/links';
 import { wrap } from '../pdfium/missing-text';
-import { inOrder, type Block, type BlockRun, type Placed } from './paragraphs';
+import { inOrder, type Block, type BlockRun, type Line, type Placed } from './paragraphs';
 
 /** Text in one format, to draw at a point of its block's frame. */
 export interface Piece {
@@ -199,11 +199,17 @@ export function fit(
 
 /**
  * A text that stays, drawn anew because it shares an object with one that is replaced: every
- * stretch of it where it was, and as long as it was.
+ * stretch of it where it was, and as long as it was. `starts`: from where on a leader is drawn.
  */
-export function again(block: Block, { fonts, face }: Setting): Piece[] {
-  return block.lines.flatMap(({ letters, rtl, v }) => {
-    const order = inOrder(letters, rtl);
+export function again(
+  block: Block,
+  { fonts, face }: Setting,
+  starts: ReadonlyMap<Line, number>,
+): Piece[] {
+  return block.lines.flatMap((line) => {
+    const { letters, rtl, v } = line;
+    const from = starts.get(line) ?? -Infinity;
+    const order = inOrder(letters, rtl).filter(({ u }) => u >= from);
     const stretches: Placed[][] = [];
     for (const letter of order) {
       const last = stretches.at(-1)?.at(-1);
@@ -219,9 +225,9 @@ export function again(block: Block, { fonts, face }: Setting): Piece[] {
       const run: BlockRun = { text, look, object, ...none };
       const u = Math.min(...stretch.map((letter) => letter.u));
       const width = Math.max(...stretch.map(({ right }) => right)) - u;
-      const line = fonts.line(text, 0, text.length, face(run));
-      const stretched = line.width ? width / (line.width * size) : 1;
-      return { run, u, v: v + rise, size, width, stretch: stretched, show: line.show };
+      const drawn = fonts.line(text, 0, text.length, face(run));
+      const stretched = drawn.width ? width / (drawn.width * size) : 1;
+      return { run, u, v: v + rise, size, width, stretch: stretched, show: drawn.show };
     });
   });
 }

@@ -4,12 +4,14 @@
  * file: PDFium writes neither shaped text nor the marks that tie text to the structure of a page.
  */
 import { isRtlLang } from '@gladoffice/i18n';
+import type { TranslatedPart } from '@gladoffice/i18n/translate-texts';
 import { PdfError } from '../errors';
 import { EmbeddedText, prepareText, type TextFace } from '../fonts/embedded-text';
 import { FallbackFontError } from '../fonts/fallback';
 import { valuesOf } from '../pdfdoc/accessibility-fix';
 import { get, parseValue, resolveValue, resourcesOf, set, valueText, type Value } from '../pdfdoc/compact';
 import { pageObject } from '../pdfdoc/page-labels';
+import { boundsOf } from '../pdfium/annot-geometry';
 import type { PdfDocument } from '../pdfium/document';
 import { writePdfInfo } from '../pdfium/info';
 import { readAnnotRect, writeAnnotRect, type Rect } from '../pdfium/links';
@@ -19,9 +21,27 @@ import { deflate, fromLatin1 } from '../text/pdfdoc/bytes';
 import { RawPdf } from '../text/pdfdoc/raw';
 import { appendRevision, streamObject, type RevisionObject } from '../text/pdfdoc/revision';
 import { again, boxOf, fit, type Piece, type Setting } from './fit';
-import type { Change, PageText } from './index';
+import type { PageText } from './index';
 import { drawnObjects } from './letters';
-import { frameOf, type Block, type BlockRun } from './paragraphs';
+import {
+  frameOf,
+  isUnnamed,
+  leaderAfter,
+  sharing,
+  type Block,
+  type BlockRun,
+  type Line,
+} from './paragraphs';
+
+/** What is drawn on a page anew: a block with its translation, or without one where it was. */
+type Change = Map<Block, TranslatedPart[] | null>;
+
+/** A page and the translations it is to get; `done` is told what became of them. */
+export interface ToWrite {
+  page: PageText;
+  wanted: ReadonlyMap<Block, TranslatedPart[]>;
+  done(written: { change: Change; overflowing: ReadonlySet<Block> }): void;
+}
 
 const LATIN = { sans: 'Arial', serif: 'Times New Roman', mono: 'Courier New' };
 /** The scripts whose letters look different from one language to the other. */
@@ -43,28 +63,83 @@ function faceFor(lang: string): (run: BlockRun) => TextFace {
   });
 }
 
-/** Loads what the texts need; a character no font has is drawn as a question mark. */
-async function prepareFonts(changes: Iterable<Change>, face: Setting['face']): Promise<void> {
-  const wanted = new Map<string, { face: TextFace; text: Set<string> }>();
-  for (const change of changes)
-    for (const [{ runs }, parts] of change)
-      for (const { run, text } of parts ?? runs.map(({ text }, run) => ({ run, text }))) {
-        const own = face(runs[run]!);
-        const key = `${own.family} ${own.bold}`;
-        const entry = wanted.get(key) ?? { face: own, text: new Set() };
-        wanted.set(key, entry);
-        for (const letter of (text ?? '').normalize()) entry.text.add(letter);
-      }
-  for (const { face: own, text } of wanted.values())
-    await prepareText([...text].join(''), own).catch((error: unknown) => {
-      if (!(error instanceof FallbackFontError && error.reason === 'coverage')) throw error;
-    });
+const asIs = (runs: readonly BlockRun[]): TranslatedPart[] =>
+  runs.map(({ text }, run) => ({ run, text }));
+
+/** The words to draw, by the face that draws them. */
+export class Words {
+  private wanted = new Map<string, { face: TextFace; words: Set<string> }>();
+  readonly face: Setting['face'];
+
+  constructor(lang: string) {
+    this.face = faceFor(lang);
+  }
+
+  /** `runs` are those of a block. */
+  add(runs: readonly object[], parts = asIs(runs as BlockRun[])): void {
+    for (const { run, text = '' } of parts) {
+      const face = this.face(runs[run] as BlockRun);
+      const key = `${face.family} ${face.bold}`;
+      const entry = this.wanted.get(key) ?? { face, words: new Set() };
+      this.wanted.set(key, entry);
+      // whole words: which font draws a mark depends on the letter before it
+      for (const word of text.normalize().split(/\s+/)) entry.words.add(word);
+    }
+  }
+
+  /** Loads the fonts; a character that none has keeps its text as it is (changeOf). */
+  async prepare(): Promise<void> {
+    for (const { face, words } of this.wanted.values())
+      await prepareText([...words].join(' '), face).catch((error: unknown) => {
+        if (!(error instanceof FallbackFontError && error.reason === 'coverage')) throw error;
+      });
+  }
 }
 
-/** What the text must keep clear of, in the frame of the page's upright text. */
+/**
+ * The wanted texts, with what must be drawn anew beside them: the leader after one, and what
+ * shares an object with one. A text is left out when a character of these has no font.
+ */
+function changeOf(
+  { blocks, drawing }: PageText,
+  wanted: ToWrite['wanted'],
+  setting: Setting,
+): Change {
+  const { fonts, face } = setting;
+  const isDrawn = ({ runs }: Block, parts = asIs(runs)) =>
+    parts.every(({ run, text = '' }) => fonts.draws(text.normalize(), face(runs[run]!)));
+  const able = new Map([...wanted].filter(([block, parts]) => isDrawn(block, parts)));
+  const change: Change = new Map();
+  for (const block of able.keys()) {
+    const line = setting.rtl ? undefined : leaderAfter(block);
+    const leader = line && blocks.find(({ lines }) => lines.includes(line));
+    // one in a form is on other pages too
+    const isOwn = leader && ![...leader.objects].some((object) => drawing.nested.has(object));
+    const group = [...sharing(blocks, isOwn ? [block, leader] : [block])];
+    if (group.some((each) => !able.has(each) && (isUnnamed(each) || !isDrawn(each)))) continue;
+    for (const each of group) change.set(each, able.get(each) ?? null);
+  }
+  return change;
+}
+
+const around = (
+  { left, right, bottom, top }: Rect,
+  move: (x: number, y: number) => [number, number],
+): Rect =>
+  boundsOf(
+    [move(left, bottom), move(right, bottom), move(left, top), move(right, top)].map(([x, y]) => ({
+      x,
+      y,
+    })),
+  );
+
+/** What the text must keep clear of, on the page. */
 function obstaclesOf({ blocks, drawing }: PageText): Rect[] {
   const { page } = drawing;
-  const upright = blocks.filter(({ angle }) => !angle).map(boxOf);
+  // the box around a text at a slant is mostly empty
+  const texts = blocks
+    .filter(({ angle }) => !(angle % 90))
+    .map((block) => around(boxOf(block), frameOf(block.angle).out));
   const rules = drawing.rules.map(([x1, y1, x2, y2]) => ({
     left: Math.min(x1, x2),
     right: Math.max(x1, x2),
@@ -72,7 +147,26 @@ function obstaclesOf({ blocks, drawing }: PageText): Rect[] {
     top: Math.max(y1, y2),
   }));
   const pictures = drawing.pictures.filter((p) => p.right - p.left < 0.9 * (page.right - page.left));
-  return [...upright, ...rules, ...pictures];
+  return [...texts, ...rules, ...pictures, ...drawing.fields];
+}
+
+/** The page as the texts of one angle see it: these texts, where they may go, what stands there. */
+function viewOf(page: PageText, angle: number, obstacles: readonly Rect[]) {
+  const { into } = frameOf(angle);
+  const blocks = page.blocks.filter((block) => block.angle === angle);
+  const { left, right, bottom } = around(page.drawing.page, into);
+  const edges = {
+    left: Math.min(...blocks.map((block) => block.left)),
+    right: Math.max(...blocks.map((block) => block.right)),
+    bottom: Math.min(...blocks.map((block) => boxOf(block).bottom)),
+  };
+  const area: Rect = {
+    left: edges.left,
+    right: Math.max(edges.right, right - Math.max(0, edges.left - left)),
+    bottom: Math.min(edges.bottom, bottom + 36),
+    top: Infinity,
+  };
+  return { into, blocks, area, taken: obstacles.map((each) => around(each, into)) };
 }
 
 /** Paragraphs of one size stay of one size, but for those that need far less. */
@@ -94,37 +188,44 @@ function place(
   setting: Setting,
   even: ReadonlyMap<string, number> = new Map(),
 ) {
-  const { left, right, bottom } = page.drawing.page;
-  const upright = page.blocks.filter(({ angle }) => !angle);
-  const edges = {
-    left: Math.min(...upright.map((block) => block.left)),
-    right: Math.max(...upright.map((block) => block.right)),
-    bottom: Math.min(...upright.map((block) => boxOf(block).bottom)),
-  };
-  const area: Rect = {
-    left: edges.left,
-    right: Math.max(edges.right, right - Math.max(0, edges.left - left)),
-    bottom: Math.min(edges.bottom, bottom + 36),
-    top: Infinity,
-  };
-  const taken = obstaclesOf(page);
+  const obstacles = obstaclesOf(page);
+  const views = new Map(
+    [...new Set([...change.keys()].map(({ angle }) => angle))].map((angle) => [
+      angle,
+      viewOf(page, angle, obstacles),
+    ]),
+  );
+  // where a leader starts now
+  const starts = new Map<Line, number>();
   const pieces: Placement[] = [];
   const overflowing = new Set<Block>();
   const scales = new Map<Block, number>();
   const put = (block: Block, drawn: Piece[]) =>
     pieces.push(...drawn.map((piece) => ({ ...piece, block })));
   for (const [block, parts] of change) {
-    if (!parts) {
-      put(block, again(block, setting));
-      continue;
-    }
-    const own = boxOf(block);
+    if (!parts) continue;
+    const { blocks, area, taken } = views.get(block.angle)!;
+    const boxes = [boxOf(block)];
+    const leader = leaderAfter(block);
+    const dots = leader && blocks.find(({ lines }) => lines.includes(leader));
+    const cuts = !!dots && change.has(dots);
+    if (cuts) boxes.push(boxOf(dots));
     const others = taken.filter(
       (o) =>
-        // neither itself nor what stands behind it
-        !(o.left <= own.left && o.right >= own.right && o.top >= own.top && o.bottom <= own.bottom),
+        // neither itself, nor what stands behind it, nor the dots it may run over
+        !boxes.some(
+          ({ left, right, bottom, top }) =>
+            o.left < left + 0.01 &&
+            o.right > right - 0.01 &&
+            o.top > top - 0.01 &&
+            o.bottom < bottom + 0.01,
+        ),
     );
-    const columns = upright.filter(
+    if (cuts) {
+      const { right } = leader!;
+      others.push({ ...boxes[0]!, left: right - 3 * block.size, right });
+    }
+    const columns = blocks.filter(
       (other) =>
         other.lines.length > 1 && Math.abs(other.left - block.left) < 0.5 * block.size,
     );
@@ -133,9 +234,14 @@ function place(
     const fitted = fit(block, parts, setting, others, area, column, largest);
     scales.set(block, fitted.scale);
     put(block, fitted.pieces);
-    if (!block.angle) taken.push(fitted.box);
+    if (cuts) starts.set(leader!, fitted.box.right + 0.3 * block.size);
+    if (!(block.angle % 90)) {
+      const box = around(fitted.box, frameOf(block.angle).out);
+      for (const view of views.values()) view.taken.push(around(box, view.into));
+    }
     if (fitted.overflows) overflowing.add(block);
   }
+  for (const [block, parts] of change) if (!parts) put(block, again(block, setting, starts));
   return { pieces, overflowing, scales };
 }
 
@@ -249,34 +355,29 @@ const ref = (num: number): Value => ({ kind: 'ref', num, gen: 0 });
 
 export async function drawTexts(
   doc: PdfDocument,
-  changes: ReadonlyMap<PageText, Change>,
+  pages: Iterable<ToWrite>,
+  words: Words,
   lang: string,
-  progress?: () => void,
-): Promise<{ bytes: Uint8Array; overflowing: Set<Block> }> {
-  const face = faceFor(lang);
-  await prepareFonts(changes.values(), face);
+): Promise<Uint8Array> {
+  await words.prepare();
   // no name of an earlier translation of the same file
   const prefix = `Glad${Date.now().toString(36)}`;
+  const { face } = words;
   const setting: Setting = { fonts: new EmbeddedText(undefined, prefix), rtl: isRtlLang(lang), face };
-  const overflowing = new Set<Block>();
-
-  // a form is written once for all its pages: they are read before the first one is written
-  const nested = [...changes].filter(([{ drawing }, change]) =>
-    [...change.keys()].some(({ objects }) => [...objects].some((at) => drawing.nested.has(at))),
-  );
-  for (const [{ index }] of nested) doc.page(index);
   const contents: { index: number; content: string; opacities: Set<number> }[] = [];
-  for (const [page, change] of changes) {
-    const laid = layOut(page, change, setting);
-    for (const block of laid.overflowing) overflowing.add(block);
-    const marks = takeOut(doc, page, change);
-    moveLinks(doc, page, laid.pieces);
-    contents.push({ index: page.index, ...contentOf(laid.pieces, marks) });
-    generateContent(doc, page.index);
-    if (!nested.length) doc.releasePage(page.index);
-    progress?.();
+  for (const { page, wanted, done } of pages) {
+    const change = changeOf(page, wanted, setting);
+    if (change.size) {
+      const { pieces, overflowing } = layOut(page, change, setting);
+      const marks = takeOut(doc, page, change);
+      moveLinks(doc, page, pieces);
+      contents.push({ index: page.index, ...contentOf(pieces, marks) });
+      generateContent(doc, page.index);
+      done({ change, overflowing });
+    } else done({ change, overflowing: new Set() });
+    setting.fonts.forgetLines();
   }
-  writePdfInfo(doc, { language: [lang] });
+  if (contents.length) writePdfInfo(doc, { language: [lang] });
 
   const raw = await RawPdf.parse(doc.save({ incremental: countSignatures(doc) > 0 }));
   if (!raw) throw new PdfError('UNSUPPORTED', 'Cannot parse the document structure');
@@ -318,5 +419,5 @@ export async function drawTexts(
   }
   const bytes = appendRevision(raw, objects);
   if (!bytes) throw new PdfError('UNSUPPORTED', 'The structure of this PDF cannot be added to');
-  return { bytes, overflowing };
+  return bytes;
 }

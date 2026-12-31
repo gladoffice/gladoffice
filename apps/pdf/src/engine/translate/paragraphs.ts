@@ -193,6 +193,13 @@ function leadersOf(letters: Placed[]): boolean[] {
   return same.flatMap((run) => run.map(() => run.length >= 4 && LEADER.test(run[0]!.text)));
 }
 
+/** The dots or dashes between a text of one line and its page number. */
+export function leaderAfter({ lines }: Block): Line | undefined {
+  const { row, rtl } = lines[0]!;
+  const next = row[row.indexOf(lines[0]!) + 1];
+  return lines.length === 1 && !rtl && next && leadersOf(next.letters)[0] ? next : undefined;
+}
+
 /**
  * The letters of a line as they are read. PDFium's own order is no help from right to left: it
  * goes by the pieces a program draws.
@@ -475,6 +482,16 @@ function underline(rows: Row[], drawing: Drawing, angle: number): void {
     }
 }
 
+/** Whether a letter of the block has no name, so that it cannot be drawn anew. */
+export const isUnnamed = ({ lines }: Block) =>
+  lines.some(({ letters }) => letters.some(({ text }) => !text));
+
+/** The words of a block that is not offered for translation; '' for a number or a sign. */
+export function wordsKept({ text, runs }: Block): string {
+  const all = text === null ? runs.map((run) => run.text).join('') : '';
+  return WORD.test(all) || CJK.test(all) ? all.trim() : '';
+}
+
 /** `some` and every block that shares an object with one of them. */
 export function sharing(blocks: readonly Block[], some: readonly Block[]): Set<Block> {
   const found = new Set(some);
@@ -541,8 +558,7 @@ export function blocksOf(drawing: Drawing, targets: string[] = []): Block[] {
     for (const group of groups) blocks.push(blockOf(group, angle, drawing, targets, twins, margin));
   }
   // a text that cannot be read cannot be drawn anew either, so what shares an object with it stays
-  const unread = ({ lines }: Block) => lines.some((l) => l.letters.some((c) => !c.text));
-  for (const block of sharing(blocks, blocks.filter(unread))) block.text = null;
+  for (const block of sharing(blocks, blocks.filter(isUnnamed))) block.text = null;
   const first = ({ lines }: Block) => Math.min(...lines[0]!.letters.map(({ order }) => order));
   return blocks.sort((a, b) => first(a) - first(b));
 }

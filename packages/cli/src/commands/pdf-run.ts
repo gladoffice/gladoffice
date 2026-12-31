@@ -127,7 +127,13 @@ async function read(
     const scans = detail.notRead.length
       ? `; ${plural(detail.notRead.length, 'page')} whose text cannot be read`
       : ''
-    return { summary: `${basename(path)}: ${plural(detail.texts.length, 'text')}${scans}`, detail }
+    const kept = detail.kept
+      ? `; ${plural(detail.kept.length, 'paragraph')} that cannot be translated`
+      : ''
+    return {
+      summary: `${basename(path)}: ${plural(detail.texts.length, 'text')}${kept}${scans}`,
+      detail,
+    }
   }
   const { formPages, ...text } = doc
   const first = doc.pages_read[0]?.page

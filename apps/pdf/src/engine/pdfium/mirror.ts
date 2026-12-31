@@ -14,6 +14,7 @@ import { rasterizeForOcr, type OcrRaster } from '../ocr/raster';
 import type { OperationCall } from '../../app/document/operations';
 import type { CleanCopy } from '../pdfdoc/clean-copy';
 import type { RedactedTexts } from '../pdfdoc/page-tools-redaction';
+import type { PdfTexts, WrittenTexts } from '../translate';
 
 export interface SearchOptions {
   matchCase?: boolean;

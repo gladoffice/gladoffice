@@ -2,7 +2,7 @@
 // Translate document in PDFs: letters put together into paragraphs (docs/spec/translate-document.md).
 import { expect, it } from 'vitest';
 import type { Drawing, Letter, Look } from '@/engine/translate/letters';
-import { blocksOf } from '@/engine/translate/paragraphs';
+import { blocksOf, wordsKept } from '@/engine/translate/paragraphs';
 
 const LOOK: Look = { face: 'sans', bold: false, italic: false, color: [0, 0, 0, 255] };
 
@@ -34,7 +34,7 @@ function draw(pieces: Piece[], more: Partial<Drawing> = {}): Drawing {
     });
   });
   const page = { left: 0, bottom: 0, right: 600, top: 800 };
-  const none = { rules: [], dashes: [], pictures: [], silent: [], nested: new Set<number>() };
+  const none = { rules: [], dashes: [], pictures: [], fields: [], silent: [], nested: new Map() };
   return { letters, ...none, page, ...more };
 }
 
@@ -60,6 +60,15 @@ it('lines of a paragraph join, and a short last line ends it', () => {
     'The board met on Tuesday to talk about the budget of the next year and closed the meeting.',
     'Another paragraph follows without any space before it.',
   ]);
+});
+
+it('a paragraph with a sign without a name stays and is told, a number is not', () => {
+  const drawing = draw([...lines(50, 700, ['A formula with a sign']), { text: '1,250', x: 50, y: 600 }]);
+  drawing.letters[5]!.text = '';
+  const blocks = blocksOf(drawing);
+  expect(blocks.map(({ text }) => text)).toEqual([null, null]);
+  expect(blocks.map(wordsKept).map((words) => /with a sign$/.test(words))).toEqual([true, false]);
+  expect(wordsKept(blocks[1]!)).toBe('');
 });
 
 it('columns and table cells stay apart', () => {

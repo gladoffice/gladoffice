@@ -71,6 +71,7 @@ it('the button opens the dialog, and a protected PDF is only copied', async () =
   expect(button.disabled).toBe(false);
   button.click();
   await vi.waitFor(() => expect(document.querySelector('[data-replace-off="locked"]')).toBeTruthy(), 20_000);
+  expect(document.querySelector('[data-translate-unprotected]')).toBeTruthy();
   for (const part of parts) await unmount(part);
   uiStore.getState().closeDialog();
 });
@@ -96,6 +97,29 @@ it('Replace is one undo step', async () => {
   expect(await saved(pagesOf)).toEqual(['PAGE ONE', 'PAGE TWO']);
   expect(historyStore.getState().past).toHaveLength(1);
   expect(await undoDocumentOp()).toBe(true);
+  expect(await saved(pagesOf)).toEqual(['Page one', 'Page two']);
+});
+
+it('Cancel while the PDF is replaced shows no error', async () => {
+  await open();
+  const cancel = new AbortController();
+  // as the new bytes are put in the place of the old
+  const { replaceBytes } = documentStore.getState();
+  documentStore.setState({
+    replaceBytes: (...args) => {
+      cancel.abort();
+      return replaceBytes(...args);
+    },
+  });
+  const { showError } = uiStore.getState();
+  const shown = vi.fn();
+  uiStore.setState({ showError: shown });
+  const choice = { lang: 'fr' as const, terms: '', replace: true };
+  const progress = { signal: cancel.signal, onProgress() {} };
+  await expect(translateOpenPdf('en', choice, progress, undefined, shout)).rejects.toBeTruthy();
+  documentStore.setState({ replaceBytes });
+  uiStore.setState({ showError });
+  expect(shown).not.toHaveBeenCalled();
   expect(await saved(pagesOf)).toEqual(['Page one', 'Page two']);
 });
 

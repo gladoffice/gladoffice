@@ -140,7 +140,7 @@ const readTexts: Operation<[signal?: AbortSignal, progress?: () => void], PdfTex
   progress,
 ) => {
   const { readPdfTexts } = await import('../../engine/translate');
-  const doc = await PdfDocument.open(bytes, password);
+  const doc = await openToWrite(bytes, password);
   try {
     return readPdfTexts(doc, undefined, progress);
   } finally {
@@ -163,12 +163,12 @@ const writeTexts: Operation<
   const { writePdfTexts } = await import('../../engine/translate');
   if (typeof document === 'undefined')
     (await import('../../web/fonts')).configureFonts(undefined, fonts);
-  let doc = await PdfDocument.open(bytes, password);
+  let doc = await openToWrite(bytes, password);
   try {
     if (unlock && isEncrypted(doc)) {
       const open = doc.save({ withoutSecurity: true });
       doc.dispose();
-      doc = await PdfDocument.open(open);
+      doc = await openToWrite(open);
     }
     return await writePdfTexts(doc, texts, lang, progress);
   } finally {

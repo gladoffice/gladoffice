@@ -43,7 +43,8 @@ export async function translateOpenPdf(
   if (!pdf) throw new DocumentChangedError();
   const { bytes, password } = pdf;
   const going = () => signal.throwIfAborted();
-  const { texts, notRead } = await runOperation('readTexts', bytes, password, [], going, signal);
+  const read = await runOperation('readTexts', bytes, password, [], going, signal);
+  const { texts, notRead } = read;
   const done = await translateTexts(texts, {
     lang: choice.lang,
     terms: choice.terms,
@@ -52,12 +53,22 @@ export async function translateOpenPdf(
     translate: providerTranslator(ask),
   });
   const count = Object.keys(done.texts).length;
-  const result = { count, failed: done.failed, notRead: notRead.map((index) => index + 1) };
+  const failed = [...done.failed, ...read.kept];
+  const result = { count, failed, notRead: notRead.map((index) => index + 1) };
   if (!count) return result;
+  const written = ({ count, overflow, kept }: WrittenTexts) => ({
+    ...result,
+    count,
+    overflow,
+    failed: [...failed, ...kept],
+  });
   if (choice.replace) {
-    const guard = { assertCurrent: going, signal };
-    const { overflow } = await replaceTexts(done.texts, choice.lang, guard, pdf.state);
-    return { ...result, overflow };
+    // Cancel ends the commit without its error dialog
+    const assertCurrent = () => {
+      if (signal.aborted) throw new DocumentOpCancelled();
+    };
+    const guard = { assertCurrent, signal };
+    return written(await replaceTexts(done.texts, choice.lang, guard, pdf.state));
   }
   const copy = await runOperation(
     'writeTexts',
@@ -69,8 +80,7 @@ export async function translateOpenPdf(
   );
   const name = `${pdf.name.replace(/\.pdf$/i, '')}-${choice.lang}.pdf`;
   return {
-    ...result,
-    overflow: copy.overflow,
+    ...written(copy),
     open: () => getPlatform().openNew?.({ name, bytes: copy.bytes }),
   };
 }
@@ -106,6 +116,7 @@ export async function replaceTexts(
 }
 
 const read = new WeakMap<Uint8Array, PdfTexts>();
+const KEPT = 20;
 
 /** The assistant's read, a part from the text `from` on; the parts of one PDF come from one read. */
 export async function readOpenTexts(from: unknown, assertCurrent: () => void) {
@@ -115,9 +126,11 @@ export async function readOpenTexts(from: unknown, assertCurrent: () => void) {
   const { bytes, password } = pdf;
   if (!read.has(bytes))
     read.set(bytes, await runOperation('readTexts', bytes, password, [], assertCurrent));
-  const { texts, notRead } = read.get(bytes)!;
+  const { texts, kept, notRead } = read.get(bytes)!;
+  const named = kept.slice(0, KEPT).map(({ page, text }) => ({ page, text: text.slice(0, 80) }));
   return JSON.stringify({
     ...(JSON.parse(textsPage(texts, from)) as object),
+    ...(kept.length && !from ? { kept: named, keptCount: kept.length } : {}),
     ...(notRead.length ? { notRead: notRead.map((index) => index + 1) } : {}),
   });
 }

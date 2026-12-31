@@ -1,16 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // Translate document in PDFs: the pages read and written (docs/spec/translate-document.md).
 import { readFileSync } from 'node:fs';
-import { degrees, PDFDocument, rgb, StandardFonts, type PDFPage } from 'pdf-lib';
+import { degrees, PDFDocument, PDFName, rgb, StandardFonts, type PDFPage } from 'pdf-lib';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import './helpers/pdfium';
 import { encryptFixture } from './helpers/fixtures';
 import { loadFontPackage, serveOwnOrigin } from './helpers/ownOrigin';
 import { taggedPdf } from './helpers/tagged';
+import { operate } from '@/app/document/operations';
 import { resetFallbackFonts } from '@/engine/fonts/fallback';
 import { get, resolveValue } from '@/engine/pdfdoc/compact';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { addLink, readLinks } from '@/engine/pdfium/links';
+import { renderPage } from '@/engine/pdfium/render';
 import { extractPageText, readLetters } from '@/engine/pdfium/text';
 import { createSelfSignedId, signDocument, verifySignatures } from '@/engine/sign';
 import { readPdfTexts, writePdfTexts } from '@/engine/translate';
@@ -179,6 +181,76 @@ describe('translate a PDF', { timeout: 60_000 }, () => {
     expect(overflow.map(({ text }) => text)).toEqual(['Rest']);
   });
 
+  it('a form field beside a text is not drawn over', async () => {
+    const bytes = await pdfWith((page, pdf) => {
+      page.drawText('Name', { x: 50, y: 300 });
+      const field = pdf.getForm().createTextField('name');
+      field.addToPage(page, { x: 110, y: 295, width: 150, height: 18 });
+    });
+    const { bytes: after } = await translated(bytes, 'de', () => 'Vollständiger Name');
+    expect((await placeOf(after, 'Vollständiger Name')).right).toBeLessThan(110);
+  });
+
+  it('an entry of the contents runs over its dots, which start after it', async () => {
+    const bytes = await pdfWith((page) => {
+      page.drawText('Costs', { x: 50, y: 300 });
+      page.drawText('.'.repeat(60), { x: 86, y: 300 });
+      page.drawText('12', { x: 300, y: 300 });
+    });
+    const longer = 'Kosten und Einnahmen';
+    const { bytes: after, overflow } = await translated(bytes, 'de', () => longer);
+    expect(overflow).toEqual([]);
+    const [entry, dots] = [await placeOf(after, longer), await placeOf(after, '....')];
+    expect(entry.top - entry.bottom).toBeGreaterThan(7);
+    expect(dots.left).toBeGreaterThan(entry.right);
+    expect(await pageText(after)).toMatch(/\.{10,} ?12$/);
+  });
+
+  it('digits in Chinese text are drawn, and a text with a sign no font has stays and is told', async () => {
+    const bytes = await pdfWith((page) => {
+      page.drawText('Line five', { x: 50, y: 300 });
+      page.drawText('A strange sign', { x: 50, y: 200 });
+    });
+    const { bytes: after, count, kept } = await translated(bytes, 'de', (text) =>
+      text === 'Line five' ? '第 5 行' : 'Zeichen \u{10a00}',
+    );
+    expect(await pageText(after)).toMatch(/第 ?5 ?行/);
+    expect(await pageText(after)).toContain('A strange sign');
+    expect(await pageText(after)).not.toContain('?');
+    expect([count, kept]).toEqual([1, [{ place: 'text', page: 1, text: 'A strange sign' }]]);
+  });
+
+  it('text that was painted over is neither sent nor shown again', async () => {
+    const bytes = await pdfWith((page) => {
+      page.drawText('Salary: 90,000 secret', { x: 50, y: 300 });
+      page.drawRectangle({ x: 45, y: 295, width: 200, height: 20, color: rgb(1, 1, 1) });
+      page.drawText('Salary: withheld', { x: 50, y: 300 });
+      page.drawText('A marked text', { x: 50, y: 200 });
+      page.drawRectangle({ x: 45, y: 195, width: 200, height: 20, color: rgb(1, 1, 0), opacity: 0.4 });
+    });
+    const { texts } = await textsIn(bytes);
+    expect(texts.map(({ text }) => text)).toEqual(['Salary: withheld', 'A marked text']);
+  });
+
+  it('a spot colour keeps its colour when a text beside it is translated', async () => {
+    const bytes = await pdfWith((page, { context }) => {
+      const tint = { FunctionType: 2, Domain: [0, 1], C0: [1, 1, 1], C1: [1, 0, 0], N: 1 };
+      const spot = ['Separation', 'Red', 'DeviceRGB', context.register(context.obj(tint))];
+      page.node.set(PDFName.of('Resources'), context.obj({ ColorSpace: { Spot: spot } }));
+      page.setFont(page.doc.embedStandardFont(StandardFonts.Helvetica));
+      const fill = context.flateStream('/Spot cs 1 scn 0 0 400 50 re f');
+      page.node.addContentStream(context.register(fill));
+      page.drawText('Some text', { x: 50, y: 300 });
+    });
+    const args = [{ 'p1.1': 'Text' }, 'de', 'http://localhost/', false] as const;
+    const written = await operate({ name: 'writeTexts', bytes, password: undefined, args: [...args] });
+    const after = (written as { bytes: Uint8Array }).bytes;
+    const { data, width, height } = await opened(after, (doc) => renderPage(doc, 0, { scale: 1 }));
+    const at = 4 * ((height - 20) * width + 100);
+    // red in either order of the channels
+    expect([...data.slice(at, at + 3)].filter((value) => value > 200)).toHaveLength(1);
+  });
+
   it('Arabic is drawn from the right', async () => {
     const bytes = await pdfWith((page) =>
       paragraph.forEach((line, i) => page.drawText(line, { x: 50, y: 300 - i * 15 })),
@@ -206,6 +278,32 @@ describe('translate a PDF', { timeout: 60_000 }, () => {
     );
     expect(await pageText(after)).toBe('Rapport annuel Première page');
     expect(await pageText(after, 1)).toBe('Rapport annuel');
+  });
+
+  it('a form whose text one page joins with its own stays on all pages, and is told', async () => {
+    const header = await pdfWith((page) => page.drawText('Annual report', { x: 10, y: 370 }));
+    const bytes = await pdfWith(async (page, pdf) => {
+      const [form] = await pdf.embedPdf(header);
+      page.drawPage(form!, { x: 20, y: 0 });
+      const second = pdf.addPage([400, 400]);
+      second.drawPage(form!, { x: 20, y: 0 });
+      second.drawText('of the board', { x: 107, y: 370, size: 12 });
+    });
+    const { bytes: after, count, kept } = await translated(bytes, 'fr', () => 'Rapport');
+    expect([count, kept.map(({ page }) => page)]).toEqual([0, [1, 2]]);
+    expect(await pageText(after)).toBe('Annual report');
+    expect(await pageText(after, 1)).toBe('Annual report of the board');
+  });
+
+  it('a turned text keeps clear of what stands beside it on the page', async () => {
+    const bytes = await pdfWith((page) => {
+      page.setRotation(degrees(90));
+      page.drawText('Total', { x: 100, y: 50, rotate: degrees(90) });
+      page.drawText('12,5', { x: 100, y: 110, rotate: degrees(90) });
+    });
+    const { bytes: after } = await translated(bytes, 'de', () => 'Gesamtsumme');
+    const [words, number] = [await placeOf(after, 'Gesamtsumme'), await placeOf(after, '12,5')];
+    expect(words.top).toBeLessThan(number.bottom);
   });
 
   it('rotated text and turned pages keep their direction', async () => {
@@ -259,6 +357,11 @@ describe('translate a PDF', { timeout: 60_000 }, () => {
       scan.drawText('Page 2', { x: 180, y: 10, size: 9 });
     });
     expect((await textsIn(bytes)).notRead).toEqual([1]);
+    const cover = await pdfWith(async (page, pdf) => {
+      page.drawImage(await pdf.embedPng(png), { x: 0, y: 0, width: 400, height: 400 });
+      page.drawText('Annual report', { x: 50, y: 300, size: 32 });
+    });
+    expect(await textsIn(cover)).toMatchObject({ notRead: [], texts: [{ text: 'Annual report' }] });
     const { bytes: after } = await translated(bytes, 'fr', (_, id) =>
       id === 'p1.1' ? 'Une page de texte' : undefined,
     );

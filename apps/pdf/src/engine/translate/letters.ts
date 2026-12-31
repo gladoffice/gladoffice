@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 /** What a page draws, as Translate document needs it (docs/spec/translate-document.md, PDFs). */
+import { boundsOf } from '../pdfium/annot-geometry';
+import { ANNOT } from '../pdfium/annots';
 import { markNames } from '../pdfium/decoration-groups';
 import type { PdfDocument } from '../pdfium/document';
-import { readLinks, type Rect } from '../pdfium/links';
-import { readF32, readF64, readU32, readUtf8, withAlloc } from '../pdfium/memory';
+import { readAnnotRect, readLinks, type Rect } from '../pdfium/links';
+import { readBytes, readF32, readF64, readU32, readUtf8, withAlloc } from '../pdfium/memory';
 import { objectBounds } from '../pdfium/objects';
 import { compose, IDENTITY, matrix, placed, type Matrix } from '../pdfium/page-images';
 import { visibleBox } from '../pdfium/pages';
@@ -52,10 +54,12 @@ export interface Drawing {
   /** lines so short and thin that they may stand under a word */
   dashes: { object: number; box: Rect }[];
   pictures: Rect[];
+  /** the boxes of form fields */
+  fields: Rect[];
   /** text objects PDFium tells no letters of: spaces, and a text drawn twice */
   silent: { object: number; box: Rect }[];
-  /** those of the objects that are in a form, which other pages may draw too */
-  nested: Set<number>;
+  /** the form of each object that is in one, which other pages may draw too */
+  nested: Map<number, number>;
   /** what of the page is shown */
   page: Rect;
 }
@@ -109,15 +113,14 @@ function lookOf(doc: PdfDocument, object: number): Look {
   };
 }
 
-function readRules(doc: PdfDocument, { object, toPage }: Drawn): Drawing['rules'] {
+/** The straight lines of a path, on the page. */
+function edgesOf(doc: PdfDocument, segments: number[], toPage: Matrix): Drawing['rules'] {
   const m = doc.m;
-  const [a, b, c, d, e, f] = compose(toPage, matrix(doc, object));
+  const [a, b, c, d, e, f] = toPage;
   let from: [number, number] | undefined;
   let start: [number, number] | undefined;
   const rules: Drawing['rules'] = [];
-  for (const segment of listOf(m.FPDFPath_CountSegments(object), (i) =>
-    m.FPDFPath_GetPathSegment(object, i),
-  )) {
+  for (const segment of segments) {
     const to = withAlloc(m, 8, (p): [number, number] => {
       m.FPDFPathSegment_GetPoint(segment, p, p + 4);
       const [x, y] = [readF32(m, p), readF32(m, p + 4)];
@@ -132,9 +135,82 @@ function readRules(doc: PdfDocument, { object, toPage }: Drawn): Drawing['rules'
   return rules;
 }
 
+/** The upright box that `edges` draw, if they draw nothing else. */
+function boxIn(edges: Drawing['rules']): Rect | null {
+  if (edges.length < 3 || edges.length > 5) return null;
+  const points = edges.flatMap(([x1, y1, x2, y2]) => [{ x: x1, y: y1 }, { x: x2, y: y2 }]);
+  const { left, bottom, right, top } = boundsOf(points);
+  const at = (value: number, ...sides: number[]) => sides.some((side) => Math.abs(value - side) < 0.1);
+  return points.every(({ x, y }) => at(x, left, right) && at(y, bottom, top))
+    ? { left, bottom, right, top }
+    : null;
+}
+
+/** What a filled box or a picture may hide of what was drawn before it; null for all others. */
+function coverOf(doc: PdfDocument, { object, form, toPage }: Drawn, box: Rect | null): Rect | null {
+  const m = doc.m;
+  if (!box || [object, form].some((each) => each && m.FPDFPageObj_HasTransparency(each))) return null;
+  const clip = m.FPDFPageObj_GetClipPath(object);
+  let shown = box;
+  for (let k = 0, count = clip ? m.FPDFClipPath_CountPaths(clip) : 0; k < count; k++) {
+    const segments = listOf(m.FPDFClipPath_CountPathSegments(clip, k), (i) =>
+      m.FPDFClipPath_GetPathSegment(clip, k, i),
+    );
+    const edge = boxIn(edgesOf(doc, segments, toPage));
+    if (!edge) return null;
+    shown = {
+      left: Math.max(shown.left, edge.left),
+      bottom: Math.max(shown.bottom, edge.bottom),
+      right: Math.min(shown.right, edge.right),
+      top: Math.min(shown.top, edge.top),
+    };
+  }
+  return shown;
+}
+
+const isFilled = ({ m }: PdfDocument, path: number) =>
+  withAlloc(m, 8, (p) => m.FPDFPath_GetDrawMode(path, p, p + 4) && readU32(m, p) > 0);
+
+const SAMPLES = [0.1, 0.3, 0.5, 0.7, 0.9];
+/** Whether a picture lets nothing through: only its pixels tell of a mask. */
+function isOpaque({ m, handle }: PdfDocument, page: number, picture: number): boolean {
+  const bitmap = m.FPDFImageObj_GetRenderedBitmap(handle, page, picture);
+  if (!bitmap) return false;
+  // the formats without an opacity come before BGRA, 4
+  if (m.FPDFBitmap_GetFormat(bitmap) < 4) {
+    m.FPDFBitmap_Destroy(bitmap);
+    return true;
+  }
+  const [width, height] = [m.FPDFBitmap_GetWidth(bitmap), m.FPDFBitmap_GetHeight(bitmap)];
+  const [start, stride] = [m.FPDFBitmap_GetBuffer(bitmap), m.FPDFBitmap_GetStride(bitmap)];
+  const opaque = SAMPLES.every((y) =>
+    SAMPLES.every((x) => {
+      const at = start + stride * Math.floor(y * height) + 4 * Math.floor(x * width);
+      return readBytes(m, at + 3, 1)[0] === 255;
+    }),
+  );
+  m.FPDFBitmap_Destroy(bitmap);
+  return opaque;
+}
+
+function fieldsOf(doc: PdfDocument, index: number): Rect[] {
+  const m = doc.m;
+  const page = doc.page(index);
+  return listOf(m.FPDFPage_GetAnnotCount(page), (i) => m.FPDFPage_GetAnnot(page, i)).flatMap(
+    (annot) => {
+      if (!annot) return [];
+      const isField = m.FPDFAnnot_GetSubtype(annot) === ANNOT.WIDGET;
+      const box = readAnnotRect(doc, annot);
+      m.FPDFPage_CloseAnnot(annot);
+      return isField ? [box] : [];
+    },
+  );
+}
+
 /**
  * The page read anew without its marks, as an /ActualText hides the letters it stands for.
- * Invisible and clipping text is left out, and so is what lies outside the page.
+ * Invisible and clipping text is left out, and so is what lies outside the page or is painted
+ * over: whited-out text is nobody's to send or to show again.
  */
 export function readDrawing(doc: PdfDocument, index: number): Drawing {
   const m = doc.m;
@@ -155,13 +231,17 @@ export function readDrawing(doc: PdfDocument, index: number): Drawing {
       rules: [],
       dashes: [],
       pictures: [],
+      fields: fieldsOf(doc, index),
       silent: [],
-      nested: new Set(drawn.flatMap(({ form }, i) => (form ? [i] : []))),
+      nested: new Map(),
       page: shown,
     };
     const looks = new Map<number, { index: number; look: Look }>();
+    const covers: { index: number; box: Rect; picture?: number; opaque?: boolean }[] = [];
+    const places = new Map(drawn.map(({ object }, i) => [object, i]));
     for (const [i, each] of drawn.entries()) {
-      const { object, toPage } = each;
+      const { object, form, toPage } = each;
+      if (form) drawing.nested.set(i, places.get(form)!);
       if (hidden.has(object)) continue;
       const type = m.FPDFPageObj_GetType(object);
       if (type === FPDF_PAGEOBJ_TEXT) {
@@ -169,11 +249,28 @@ export function readDrawing(doc: PdfDocument, index: number): Drawing {
         if (mode < 3) looks.set(object, { index: i, look: lookOf(doc, object) });
       } else if (type === FPDF_PAGEOBJ_IMAGE || type === FPDF_PAGEOBJ_PATH) {
         const box = placed(toPage, objectBounds(doc, object));
-        if (type === FPDF_PAGEOBJ_IMAGE) drawing.pictures.push(box);
-        else if (box.top - box.bottom < 3 && box.right - box.left > 2)
-          drawing.dashes.push({ object: i, box });
-        if (type === FPDF_PAGEOBJ_PATH && drawing.rules.length < MAX_RULES)
-          drawing.rules.push(...readRules(doc, each));
+        let cover: Rect | null = null;
+        if (type === FPDF_PAGEOBJ_IMAGE) {
+          drawing.pictures.push(box);
+          cover = coverOf(doc, each, box);
+        } else {
+          if (box.top - box.bottom < 3 && box.right - box.left > 2)
+            drawing.dashes.push({ object: i, box });
+          if (drawing.rules.length < MAX_RULES) {
+            const segments = listOf(m.FPDFPath_CountSegments(object), (k) =>
+              m.FPDFPath_GetPathSegment(object, k),
+            );
+            const edges = edgesOf(doc, segments, compose(toPage, matrix(doc, object)));
+            drawing.rules.push(...edges);
+            if (isFilled(doc, object)) cover = coverOf(doc, each, boxIn(edges));
+          }
+        }
+        if (cover)
+          covers.push({
+            index: i,
+            box: cover,
+            ...(type === FPDF_PAGEOBJ_IMAGE ? { picture: object } : {}),
+          });
       }
     }
     const read = new Set<number>();
@@ -207,6 +304,17 @@ export function readDrawing(doc: PdfDocument, index: number): Drawing {
         const angle = Math.round((Math.atan2(b, a) * 180) / Math.PI);
         m.FPDFText_GetLooseCharBox(textPage, i, p);
         const [left, top, right, bottom] = [0, 4, 8, 12].map((at) => readF32(m, p + at)) as Matrix;
+        const [u, v] = [(left + right) / 2, (top + bottom) / 2];
+        const isHidden = covers.some(
+          (cover) =>
+            cover.index > known.index &&
+            u > cover.box.left &&
+            u < cover.box.right &&
+            v > cover.box.bottom &&
+            v < cover.box.top &&
+            (cover.opaque ??= cover.picture === undefined || isOpaque(doc, page, cover.picture)),
+        );
+        if (isHidden) continue;
         const across = angle % 180 === 0;
         const advance = angle % 90 ? 0 : across ? right - left : top - bottom;
         const middle = { x: across ? (left + right) / 2 : x, y: y + (across ? size / 4 : 0) };

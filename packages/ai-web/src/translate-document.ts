@@ -51,6 +51,8 @@ export interface TranslateHost {
   pages: 'page' | 'slide'
   /** why the text cannot be replaced */
   replaceOff?: 'tracked' | 'locked' | undefined
+  /** the document has a password or restrictions, and its copy has none */
+  unprotected?: boolean
   /**
    * With copy prompt: hands the user's own AI tool the request instead (ai-copy-prompt.md, 5).
    * The tool works on the open document, so the text is always replaced.
