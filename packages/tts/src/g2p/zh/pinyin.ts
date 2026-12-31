@@ -5,7 +5,7 @@
  * word is cut by forward maximum matching over the phrase list; a phrase takes its phrase
  * reading, any other character its first reading.
  */
-import type { ZhData } from './data'
+import type { Syllable, ZhData } from './data'
 
 /** characters pypinyin has readings for (RE_HANS) */
 const HANS = /^[〇-礼㐀-䶿一-鿿豈-﫿\u{20000}-\u{3134a}]$/u
@@ -59,10 +59,17 @@ function runs(word: string): { text: string; hans: boolean }[] {
   return out
 }
 
-export function lazyPinyin(word: string, data: ZhData): Pinyin {
+/** `own`: our readings (polyphones.ts) by offset in the text in which the word begins at `start` */
+export function lazyPinyin(
+  word: string,
+  data: ZhData,
+  own: ReadonlyMap<number, Syllable>,
+  start: number,
+): Pinyin {
   const initials: string[] = []
   const finals: string[] = []
-  const push = (syllable: string) => {
+  const push = (usual: Syllable) => {
+    const syllable = own.get(start + finals.length) ?? usual
     const dash = syllable.indexOf('-')
     initials.push(syllable.slice(0, dash))
     finals.push(syllable.slice(dash + 1))

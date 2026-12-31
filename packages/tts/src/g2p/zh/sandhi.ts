@@ -8,12 +8,14 @@
  * numeral, before a digit, in decimals), in ordinals even when di4 is a separate word, and in
  * dates (yi1 yue4, yi1 hao4); misaki gives such a yi tone 2 or 4.
  */
-import type { ZhData } from './data'
+import type { Syllable, ZhData } from './data'
 import { lazyPinyin } from './pinyin'
 import { cutForSearch } from './segment'
 
 /** [word, part-of-speech tag] */
 export type Seg = [string, string]
+/** our readings (polyphones.ts) by offset in the text */
+type OwnReadings = ReadonlyMap<number, Syllable>
 
 const BU = '不'
 const YI = '一'
@@ -73,7 +75,7 @@ const MUST_NEUTRAL = new Set(
 )
 const MUST_NOT_NEUTRAL = new Set(
   (
-    '人人 以下 佼佼 冉冉 分子 卵子 原子 吵吵 哈哈 女子 娃哈哈 学子 ' +
+    '长长了 人人 以下 佼佼 冉冉 分子 卵子 原子 吵吵 哈哈 女子 娃哈哈 学子 ' +
     '家家户户 局地 干嘛 幺幺 恳恳 想想 打打 攘攘 数数 整整 死死 熙熙 瓜子 ' +
     '电子 男子 留得 石子 算子 考考 耕地 花花草草 莘莘 莲子 落地 虎虎 袅袅 ' +
     '量子 青青 '
@@ -90,8 +92,8 @@ const inNeutral = (word: string): boolean =>
   MUST_NEUTRAL.has(word) || MUST_NEUTRAL.has(word.slice(-2))
 
 /** finals with yi fixed to n2 for the interjection en (pypinyin >= 0.44 gives none) */
-function wordFinals(word: string, data: ZhData): string[] {
-  const finals = lazyPinyin(word, data).finals
+function wordFinals(word: string, data: ZhData, own: OwnReadings, start: number): string[] {
+  const finals = lazyPinyin(word, data, own, start).finals
   ;[...word].forEach((c, i) => {
     if (c === '嗯') finals[i] = 'n2'
   })
@@ -119,8 +121,10 @@ function neutralSandhi(word: string, pos: string, input: string[], data: ZhData)
   const before = ge >= 1 ? (word[ge - 1] ?? '') : ''
   if (end && '吧呢啊呐噻嘛吖嗨呐哦哒滴哩哟喽啰耶喔诶'.includes(end))
     finals[last] = tone(finals[last] ?? '', '5')
-  else if (end && '的地得'.includes(end)) finals[last] = tone(finals[last] ?? '', '5')
-  else if (word.length === 1 && '了着过'.includes(word) && ['ul', 'uz', 'ug'].includes(pos))
+  // ours: not where they read di4 (mudi, caodi) or de2 (huode), which misaki makes neutral too
+  else if (/的$|地$|^..不得$|^.不得$/.test(word) && finals[last]?.startsWith('e'))
+    finals[last] = tone(finals[last] ?? '', '5')
+  else if (/^(?:了|着|过)$/.test(word) && pos[0] === 'u' && /^(?:e|uo)\d/.test(finals[0] ?? ''))
     finals[last] = tone(finals[last] ?? '', '5')
   else if (word.length > 1 && '们子'.includes(end) && ['r', 'n'].includes(pos))
     finals[last] = tone(finals[last] ?? '', '5')
@@ -289,9 +293,15 @@ function mergeReduplication(seg: Seg[]): Seg[] {
 function mergeThreeTones(
   seg: Seg[],
   data: ZhData,
+  own: OwnReadings,
   test: (a: string[], b: string[]) => boolean,
 ): Seg[] {
-  const finals = seg.map(([word, pos]) => (X_ENG.has(pos) ? ['0'] : wordFinals(word, data)))
+  let at = 0
+  const finals = seg.map(([word, pos]) => {
+    const start = at
+    at += word.length
+    return X_ENG.has(pos) ? ['0'] : wordFinals(word, data, own, start)
+  })
   const merged = seg.map(() => false)
   const out: Seg[] = []
   seg.forEach(([word, pos], i) => {
@@ -325,14 +335,15 @@ function mergeEr(seg: Seg[]): Seg[] {
   return out
 }
 
-export function preMerge(input: Seg[], data: ZhData): Seg[] {
+export function preMerge(input: Seg[], data: ZhData, own: OwnReadings): Seg[] {
   let seg = mergeBu(input)
   seg = mergeYi(seg)
   seg = mergeReduplication(seg)
-  seg = mergeThreeTones(seg, data, (a, b) => allThree(a) && allThree(b))
+  seg = mergeThreeTones(seg, data, own, (a, b) => allThree(a) && allThree(b))
   seg = mergeThreeTones(
     seg,
     data,
+    own,
     (a, b) => toneOf(a[a.length - 1]) === '3' && toneOf(b[0]) === '3',
   )
   return mergeEr(seg)
