@@ -6,13 +6,7 @@ import { boneWorldMatrices, IDENTITY, ikKeyBoneId, MIN_STRETCH, setupPose } from
 import { translate, type TranslationMessage } from '../i18n'
 import type { EnglishKey } from '../i18n/en'
 import { createGroup, createImage } from '../model/factories'
-import {
-  applyMatrix,
-  decomposeMatrix,
-  type Matrix,
-  matrixForTransform,
-  multiplyMatrices,
-} from '../model/geometry'
+import { applyMatrix, decomposeMatrix, type Matrix, multiplyMatrices } from '../model/geometry'
 import type {
   AnimatableProperty,
   AnimTrack,
