@@ -28,7 +28,8 @@ export abstract class TokenTarget {
   protected given = () => (this.asksToken ? this.token.trim() : undefined)
 
   protected refuse(failed: PublishReason, reasons: PublishReason[]) {
-    this.refused = reasons.includes(failed)
+    // until another token has published: one just typed is kept only then
+    this.refused ||= reasons.includes(failed)
   }
 
   protected async accepted(): Promise<void> {

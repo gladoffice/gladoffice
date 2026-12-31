@@ -64,6 +64,8 @@ export function projectFiles(
   // the pages in a folder of their own: what is beside it never reaches the web
   const root = site.astro ? base : `${base}public/`
   const out = new Map([...files].map(([path, bytes]) => [root + path, bytes]))
+  // the export's notes for developers, with the document's own name: not a page of the site
+  if (!site.astro) out.delete(`${root}README.md`)
   const encode = (text: string) => new TextEncoder().encode(text)
   if (site.actions) {
     const name = ['gladoffice', 'website', ...(site.folder?.split('/') ?? [])].join('-')

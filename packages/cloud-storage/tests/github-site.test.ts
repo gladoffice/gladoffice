@@ -46,7 +46,10 @@ function setup(start?: Record<string, string>) {
 it('a site becomes one commit, with the settings Cloudflare builds from', async () => {
   const { github, publish, posts } = setup({ 'README.md': 'Mine', LICENSE: 'MIT' })
   const progress: number[][] = []
-  const done = await publish({ onProgress: (...sent) => progress.push(sent) })
+  const done = await publish({
+    files: encode({ ...PAGES, 'assets/a.jpg': picture(1), 'README.md': 'Notes' }),
+    onProgress: (...sent) => progress.push(sent),
+  })
   expect(done).toMatchObject({
     site: place,
     address: 'https://github.com/ada/bakery',

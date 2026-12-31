@@ -138,7 +138,7 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
       onSent,
     )
     if ('failed' in answer) {
-      this.refuse(answer.failed, ['token', 'permission', 'repository'])
+      this.refuse(answer.failed, ['token', 'permission'])
       return { failure: this.said(answer) }
     }
     this.site = answer.site

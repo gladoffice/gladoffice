@@ -83,6 +83,16 @@ it('the web app commits a website, and the document keeps its place', async () =
   press('go')
   await shown('address')
   expect(github.commits.size).toBe(2)
+
+  // a repository GitHub does not show may be a slip in its name: the kept token stays
+  await reopen()
+  await type('repository', 'ada/bakrey')
+  press('go')
+  await shown('failure')
+  expect(part('token')).toBeNull()
+  await type('repository', 'ada/bakery')
+  press('go')
+  await shown('address')
 }, 60_000)
 
 it('the token is remembered only when asked, and forgotten', async () => {

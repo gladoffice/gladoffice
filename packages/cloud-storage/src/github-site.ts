@@ -226,7 +226,7 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
       site,
       address: `https://github.com/${repository}`,
       ...(ours ? { worker } : {}),
-      files: options.files.size,
+      files: project.files.size,
       uploaded: changed.length,
     }
     onProgress?.(0, changed.length)
