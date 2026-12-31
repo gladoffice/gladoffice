@@ -8,6 +8,7 @@
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { en, stringsFor, text as say, uiLang, type Key, type Strings } from './i18n'
   import { playMono, type Playing } from './play'
+  import type { ShownProps } from './show'
   import { voiceLabel } from './voice-label'
   import type { SpeechDialogResult } from './index'
 
@@ -21,17 +22,12 @@
     lang,
     text: initial = '',
     returnFocus,
-    colours = '',
+    colours,
     onDone,
   }: {
     mode: 'narration' | 'insert'
-    lang: string
     text?: string
-    returnFocus?: HTMLElement | undefined
-    /** the editor's kind colour as custom properties (index.ts, kindColours) */
-    colours?: string
-    onDone: (result: SpeechDialogResult | null) => void
-  } = $props()
+  } & ShownProps<SpeechDialogResult> = $props()
 
   const code = $derived(uiLang(lang))
   let strings = $state.raw<Strings>(en)

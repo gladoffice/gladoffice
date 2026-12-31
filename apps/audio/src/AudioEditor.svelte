@@ -383,7 +383,7 @@
       label: t('insertSpeech'),
       disabled: c.busy,
       command: 'insert.speech',
-      run: () => void c.insertSpeech(root),
+      run: () => void import('./insert-speech').then((m) => m.insertSpeech(c, root)),
     },
     {
       label: t('transcribeSpeech'),

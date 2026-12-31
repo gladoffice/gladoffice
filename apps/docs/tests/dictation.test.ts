@@ -4,7 +4,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { createFront } from '@gladoffice/platform/front'
-import { dictation, insertSpoken } from '../src/renderer/dictation.svelte'
+import { insertSpoken } from '../src/renderer/dictation-run'
+import { dictation } from '../src/renderer/dictation.svelte'
 
 interface Heard {
   onProgress: (share: number | null) => void

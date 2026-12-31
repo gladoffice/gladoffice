@@ -36,12 +36,10 @@ import {
   HeardMix,
   PREVIEW,
   scoreAt,
-  speechOp,
   takeOps,
   taskText,
   type Heard,
   type Selection,
-  type SpeechMade,
   type Task,
 } from './controller-parts'
 
@@ -520,31 +518,6 @@ export class AudioController {
       this.message = ''
       return this.#do(ops, prepared.modules)
     }
-  }
-
-  /**
-   * Insert speech… (docs/spec/tts.md, 8): the speech dialog, loaded on use, then the speech
-   * in at the cursor (the playhead while playing), one undo step; false when cancelled.
-   */
-  async insertSpeech(target?: HTMLElement): Promise<boolean> {
-    const at = this.playing ? this.player.position() : this.selection.start
-    const { openSpeechDialog } = await import('@gladoffice/tts-ui')
-    const result = await openSpeechDialog({
-      mode: 'insert',
-      lang: this.lang,
-      ...(target ? { target } : {}),
-    })
-    return result ? this.putSpeech(result, at) : false
-  }
-
-  /** speech made by the dialog, through the `tts` op at frame `at`: one undo step */
-  putSpeech(result: SpeechMade, at = this.selection.start): boolean {
-    this.stop()
-    this.message = ''
-    const spoken = { ...result.speech }
-    const name = this.doc.tracks.length ? {} : { name: this.t('speechTrack') }
-    const op = { ...speechOp(result), at: at / this.rate, ...name }
-    return this.#do([op], { speech: () => spoken })
   }
 
   removeTrack(id: string): void {
