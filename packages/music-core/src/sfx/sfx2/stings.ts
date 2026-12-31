@@ -315,30 +315,6 @@ const musical: Sfx1Module[] = [
       return k.room(out, 0.35, 1.7, 5000)
     },
   ),
-  sound(
-    'drum-fill',
-    'Drum fill',
-    'drumfill',
-    'music',
-    2.9,
-    'drums, fill, rock, band, transition',
-    (k) => {
-      const out = k.buf()
-      const step = 0.107
-      for (let i = 0; i < 14; i++) {
-        const accent = (i % 4 === 0 ? 1 : 0.68) * k.between(0.92, 1)
-        const x =
-          i < 5
-            ? k.snare()
-            : k.drum(i < 8 ? 196 : i < 11 ? 138 : 92, i < 8 ? 0.11 : i < 11 ? 0.15 : 0.2)
-        k.add(out, x, i * step + k.between(0, 0.004), accent)
-        if (i % 4 === 0) k.add(out, k.kick(), i * step, 0.5)
-      }
-      k.add(out, k.kick(), 14 * step, 1)
-      k.add(out, k.crash(1.4, 0.55), 14 * step, 0.95)
-      return k.room(k.drive(out, 1.3), 0.14, 0.5)
-    },
-  ),
   // soft mallets wake the low modes first; the bright ones follow as the plate goes chaotic
   sound(
     'cymbal-swell',
