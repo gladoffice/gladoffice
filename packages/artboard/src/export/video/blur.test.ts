@@ -7,7 +7,7 @@ import { splitLayers } from './split'
 import { planVideo } from './plan'
 import { createDocument, createPage, createShape } from '../../utils/factory'
 import type { ArtboardDocument, Page } from '../../types'
-import { IDENTITY, translate, type DrawOp, type Mat, type PageDraw } from './scene'
+import { IDENTITY, mul, rotation, translate, type DrawOp, type Mat, type PageDraw } from './scene'
 
 /** layer 0 stands still, layer 1 moves `speed` page px a ms to the right */
 const sceneAt =
@@ -188,6 +188,62 @@ describe('motion blur', () => {
     expect(pan[0]!.ops[1]!.trail!.moves).toHaveLength(8)
   })
 
+  it("the copies of a frame's separate movers fit one copy budget", () => {
+    // `n` spinning layers, each its own way, the k-th `size(k)` px wide on a 1080p frame
+    const spin =
+      (n: number, speed = (k: number) => 1 + k / 10) =>
+      (t: number): PageDraw[] => [
+        {
+          page: 0,
+          ops: Array.from({ length: n }, (_, k) => {
+            const m = rotation((k % 2 ? 1 : -1) * speed(k) * t)
+            return { layer: k, alpha: 1, matrix: mul(translate(960, 540), m), clips: [] }
+          }),
+        },
+      ]
+    const sized = (side: (k: number) => number): BlurLayers => ({
+      ...layers(),
+      rect: (_page, k) => ({ x: -side(k) / 2, y: -side(k) / 2, w: side(k), h: side(k) }),
+    })
+    const cost = (scene: PageDraw[], side: (k: number) => number) =>
+      scene[0]!.ops.reduce(
+        (sum, op) => sum + (op.trail?.moves.length ?? 0) * side(op.layer) ** 2,
+        0,
+      )
+    const budget = 2 * 1920 * 1080
+    // forty of 150 px: fewer copies each, all still blurred, a wider smear over the gaps
+    const many = spin(40)(500)
+    expect(
+      blurScene(
+        many,
+        500,
+        opts,
+        spin(40),
+        sized(() => 150),
+      ),
+    ).toBe(40)
+    expect(cost(many, () => 150)).toBeLessThanOrEqual(budget)
+    // one alone keeps its samples
+    const one = spin(1)(500)
+    blurScene(
+      one,
+      500,
+      opts,
+      spin(1),
+      sized(() => 150),
+    )
+    expect(one[0]!.ops[0]!.trail!.moves.length).toBeGreaterThan(
+      many[0]!.ops[0]!.trail!.moves.length,
+    )
+    // where even two copies each do not fit, the slowest are drawn sharp
+    const big = spin(8)(500)
+    const wide = () => 900
+    expect(blurScene(big, 500, opts, spin(8), sized(wide))).toBeLessThan(8)
+    expect(cost(big, wide)).toBeLessThanOrEqual(budget)
+    expect(big[0]!.ops[0]!.trail).toBeUndefined()
+    expect(big[0]!.ops[7]!.trail!.moves.length).toBeGreaterThanOrEqual(2)
+  })
+
   it('an op not drawn at an end of the shutter stays where the frame has it there', () => {
     // the layer appears at 1000: from the open to the frame it does not move
     const appearing = (t: number): PageDraw[] => {
@@ -300,6 +356,59 @@ describe('drawing a motion-blurred run', () => {
     expect(count('blur run-canvas')).toBe(8)
     expect(count('frame blur-canvas')).toBe(1)
     expect(log).toHaveLength(21)
+  })
+
+  it("a filtered layer's copies cover its box and the filter's reach, not the frame", () => {
+    const boxOf = (filters: DrawOp['filters']) => {
+      const log: string[] = []
+      const op: DrawOp = {
+        layer: 0,
+        alpha: 1,
+        matrix: translate(20, 20),
+        clips: [],
+        filters,
+        trail: { count: 1, moves: [IDENTITY, IDENTITY] },
+      }
+      drawFrame(recorder('frame', log), [{ page: 0, ops: [op] }], () => page(1), canvases(log))
+      return log.at(-1)!.split(' ').at(-1)!.split(',').slice(4).map(Number)
+    }
+    // the 50 px picture at 20, 2 px of room, and 3 x 4 px of blur or 5 + 3 x 3 of a shadow
+    expect(boxOf([['saturate', 2]])).toEqual([18, 18, 54, 54])
+    expect(boxOf([['blur', 4]])).toEqual([6, 6, 78, 78])
+    expect(boxOf([['drop-shadow', 0, 5, 3, '#000']])).toEqual([4, 4, 82, 82])
+  })
+
+  it('a small run is blurred on small canvases, its smear clipped to its box', () => {
+    const log: string[] = []
+    const frame = recorder('frame', log)
+    Object.assign(frame.canvas, { width: 1920, height: 1080 })
+    frame.rect = (...box: number[]) => void log.push(`frame clip ${box.join(',')}`)
+    const spin = (px: number) => {
+      log.length = 0
+      const p = page(1)
+      const rect = { x: 0, y: 0, w: px, h: px }
+      Object.assign(p.meta, { width: 1920, height: 1080 })
+      p.meta.layers[0]!.rect = rect
+      p.layers[0]!.picture!.rect = rect
+      const op: DrawOp = {
+        layer: 0,
+        alpha: 1,
+        matrix: translate(900, 400),
+        clips: [],
+        trail: { count: 1, moves: [IDENTITY, IDENTITY], smear: 2 },
+      }
+      drawFrame(frame, [{ page: 0, ops: [op] }], () => p, canvases(log))
+      return log
+    }
+    // 50 px, and 8 px of room for the smear on every side
+    expect(spin(50)).toEqual([
+      'frame clip 0,0,1920,1080',
+      'run-small picture0 source-over 1 none 0,0,50,50',
+      ...Array(2).fill('blur-small run-small-canvas lighter 0.5 none 0,0,66,66,0,0,66,66'),
+      'frame clip 892,392,66,66',
+      'frame blur-small-canvas source-over 1 blur(2px) 0,0,66,66,892,392,66,66',
+    ])
+    expect(spin(600)[1]).toBe('run picture0 source-over 1 none 0,0,600,600')
   })
 
   it('a slide is copied at whole pixels', () => {
