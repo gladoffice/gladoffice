@@ -66,7 +66,12 @@ export type MotionGroup =
 
 /** what a document is for, as far as motion goes */
 export type { MotionCategory } from './motion-category'
-export { CATEGORY_TRIGGERS, motionCategory, triggerLabel } from './motion-category'
+export {
+  CATEGORY_TRIGGERS,
+  motionCategory,
+  templateCategory,
+  triggerLabel,
+} from './motion-category'
 
 export interface CatalogueRow {
   id: string

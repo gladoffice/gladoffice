@@ -260,17 +260,43 @@ export function svgAsset(
   }
 }
 
-/**
- * Each library bundle's pack (`animals--flat-cut` → `svg-library-20261117s-06`), as the build
- * reads it from packs.json; none in a build or test without it
- */
-const LIBRARY_PACKS: Readonly<Record<string, string>> = (() => {
+/** a map the build writes as JSON; empty in a build or test without it */
+function builtMap<T>(json: string | undefined): Readonly<Record<string, T>> {
   try {
-    return JSON.parse(import.meta.env.GLADOFFICE_SVG_LIBRARY_PACKS || '{}')
+    return JSON.parse(json || '{}')
   } catch {
     return {}
   }
-})()
+}
+
+/**
+ * Each library bundle's pack (`animals--flat-cut` → `svg-library-20261117s-06`), as the build
+ * reads it from packs.json
+ */
+const LIBRARY_PACKS = builtMap<string>(import.meta.env.GLADOFFICE_SVG_LIBRARY_PACKS)
+
+/** the ready motions of each library asset that has its own, as the build reads them from the index */
+const LIBRARY_MOTIONS = builtMap<string[]>(import.meta.env.GLADOFFICE_SVG_LIBRARY_MOTIONS)
+
+const bundleUrl = (category: string, style: string, library: string) =>
+  new URL(`bundles/${category}--${style}.json`, library).href
+
+/**
+ * The library asset `id` as `fetchSvgAsset` takes it, with its own motions, from its id alone
+ * (`<category>-<subject>-<style>`), so a drawing already in a document needs no index; null for
+ * any other id.
+ */
+export function svgLibraryAsset(
+  id: string,
+  library = svgLibraryBase(),
+  motions: Readonly<Record<string, string[]>> = LIBRARY_MOTIONS,
+): (Pick<SvgAsset, 'id' | 'name' | 'url'> & { motions: string[] }) | null {
+  const category = SVG_ASSET_CATEGORIES.find((c) => id.startsWith(`${c}-`))
+  const style = SVG_ASSET_STYLES.find((s) => id.endsWith(`-${s}`))
+  if (!category || !style) return null
+  const url = `${bundleUrl(category, style, library)}#${encodeURIComponent(id)}`
+  return { id, name: id, url, motions: Object.hasOwn(motions, id) ? motions[id]! : [] }
+}
 
 /** A library entry as an asset, its name and tags from `translations` where they have them */
 function libraryAsset(
@@ -283,7 +309,7 @@ function libraryAsset(
   const { id, category, style, rig, view, motions } = entry
   const name = own(translations?.names, id) ?? entry.name
   const tags = entry.tags.map((tag) => own(translations?.tags, tag) ?? tag)
-  const bundle = new URL(`bundles/${category}--${style}.json`, library).href
+  const bundle = bundleUrl(category, style, library)
   const pack = own(packs, `${category}--${style}`)
   return {
     id,

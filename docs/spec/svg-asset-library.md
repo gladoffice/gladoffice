@@ -1241,11 +1241,31 @@ leaves them out and lists them in its notice.
 - A motion that travels plays in place. The insert answers with `travel`, the px/s its planted
   feet move back, so the caller can move the group (or the ground) at that speed and no foot slides.
 
-Not in the pilot: a Motion menu in the SVG Vector editor or in the design editors' toolbar for an
-asset's own motions (no new control was asked for), and motions for the library's older `parts`
-assets, whose hints are prose.
+**The Motion menu** (decision 2026-12-31: people without AI use the motions too). Beside the
+swatches of a selected library drawing (section 13, Recolour) the context toolbar of Design,
+Slides, Website & App and Video has a **Motion** menu: None, then the drawing's ready motions.
 
-Size budget: 300 lines of source without tests and drawings.
+- It is shown when the asset group still holds bone parts with a pivot, its `assetId` is a library
+  id, and it has motions: any figure on a standard rig, and a `parts` asset the build knows to
+  have `motions` (`GLADOFFICE_SVG_LIBRARY_MOTIONS`, read from the library's index like the packs of
+  section 13). So selecting a drawing fetches nothing. A document whose motion category is print
+  (motion.md) has no menu, as its Animate panel offers no effects.
+- Opening it fetches the drawing's file from the library's bundle and bakes its motions
+  (`assetMotions`: `movingAsset` at the size the parts have now); until then a row says that they
+  load, and if the file cannot be had, that they could not be loaded. None works without it.
+- Picking a motion writes its Custom motion step on each part that moves, and None writes none.
+  Both first remove **every** Custom motion step of the parts, so motions never pile up; every
+  other effect, the colours, the places and the sizes stay. One undo step.
+- The present motion is told from the data, with no new field: the one motion that moves exactly
+  the parts that have a Custom motion step, each with its duration and its trigger. Steps edited
+  by hand, or two motions that fit, mark no row.
+- The rig's motions have translated names; an asset's own are its ids in words (`open-door` is
+  "Open door"), English until the library's translations hold them.
+
+Not in the pilot: the SVG Vector editor's Motion menu for an asset's own motions, and motions for
+the library's older `parts` assets, whose hints are prose.
+
+Size budget: 300 lines of source without tests and drawings, and 200 for the menu.
 
 **The drawn subjects** (pilot of 30, decision 2026-12-31): people, animals, tools, vehicles, food
 and buildings in `flat-cut`, one palette, drawn in code. They are ordinary library assets (CC0-1.0,
@@ -1368,12 +1388,13 @@ dragged is an undo step of its own`). An uploaded asset file is kept in
   context toolbar (the design editor's properties bar) shows the swatches as in the SVG
   Vector editor's Swatches tab (section 12): per swatch a chip of its base colour and a
   smaller chip per tone, each titled with its reference, opening the editor's existing
-  colour picker. Changing a base recolours its tones with the same `recolourSwatch`
+  colour picker, and after them the Motion menu (section 10). Changing a base recolours its
+  tones with the same `recolourSwatch`
   (`@gladoffice/ui/swatches`), and every fill, stroke and gradient stop of that group that
   names the swatch or a tone changes with it (its alpha kept), one undo step (a drag in
   the picker is one step). Changing a tone sets that tone only. A shape whose fill or
   stroke is changed by hand (an edit that marks it as the user's own, `utils/custom.ts`)
-  drops that reference, as in section 12. No other new control, no new UI string.
+  drops that reference, as in section 12.
 - **Per-part motion:** each part group keeps its bone's pivot (`pivot`: `[x, y]` in % of
   the group's own box, normally 0–100), and a Custom motion step on a part turns it about
   that pivot: a `keyframes` step on a group with a `pivot` and no `params.origin` is
@@ -2317,7 +2338,13 @@ it`, `a colour set by hand drops the shape's swatch reference`, `a part keeps it
 Custom motion step turns it about the pivot`, `the asset group keeps the rig with each
 bone's parent, pivot and end`, `two assets with the same gradient id keep their own
 colours`, `the converter loads only when an asset is inserted`
-(check-web-build budgets unchanged); pieces of one path
+(check-web-build budgets unchanged); the Motion menu (section 10) `a figure picks a motion or
+none from the Motion menu, each one undo step`, `the Motion menu says when the motions cannot be
+loaded, and asks once`, `no Motion menu for a drawing without motions or a printed document`, `a
+motion takes the place of the last one, None removes it, and other effects stay`, `the present
+motion is told from the steps, and none or an edited one is not named`, `a library asset is found
+by its id alone, with its own motions`, `the build names the library assets with motions of their
+own`; pieces of one path
 (`packages/artboard/src/utils/winding.test.ts`) `two overlapping pieces that run opposite ways
 fill their overlap`, `a piece inside another stays a hole`, `a ring inside a turned piece
 turns with it and stays a hole`, `pieces that do not overlap and evenodd paths are left as
