@@ -771,11 +771,11 @@ export function onlyXeFields(xml: string): boolean {
   // an instruction-less field stays editable unless it nests another field,
   // which the empty-instruction run could not carry through a save
   if (instrs.some((text) => text.trim() === '') && fieldsNested(xml)) return false
-  // a caption beside a chart or an object stays one block, which draws both
+  // a caption beside a chart, an object or a row of floating pictures stays one block, which draws both
   const caption =
     [...instrs, ...simple].some((text) => /^\s*SEQ\s/i.test(text!)) &&
     !fieldsNested(xml) &&
-    !/<w:(?:pict|object)\b/.test(xml) &&
+    !/<w:(?:pict|object)\b|<wp:anchor\b[^]*<wp:anchor\b/.test(xml) &&
     (!xml.includes('<w:drawing') || (xml.includes('<pic:pic') && !RICH_DRAWING_RE.test(xml)))
   const simpleOk = simple.every((raw) => {
     const text = decodeEntities(raw!)

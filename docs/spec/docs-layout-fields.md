@@ -133,8 +133,8 @@ with their original instructions and cached results.
 - **A caption or a heading with a SEQ is an ordinary paragraph** with its number, and the STYLEREF
   of its chapter, as fields in it: Track Changes records what is typed in it, Enter splits it, and
   a save keeps the fields as read. A picture that shares the paragraph stands in its text, as in
-  Word (2026-12-31). It stays a block where a field stands in another, or a chart, a shape or an
-  object shares the paragraph.
+  Word (2026-12-31). It stays a block where a field stands in another, or a chart, a shape, an
+  object or more than one floating picture shares the paragraph.
   Tests: `apps/docs/tests/tracked-splits.test.ts`:
   `text typed in %s is a change, and Enter in it one too`,
   `text typed in a caption %s its %s picture is a change`.
