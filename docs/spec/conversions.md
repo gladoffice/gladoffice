@@ -1549,11 +1549,13 @@ page, the CLI and MCP only call it.
     diagrams, slide masters. It leaves what is computed or bound: formulas, numbers and dates,
     chart data, fields other than a link's words and a table of contents, locked and data-bound
     controls, deleted text, a table's column names (formulas name them), link addresses, sheet
-    names, properties and alternative text. The notes say how many places still show the text, and
+    names, properties, alternative text and an Excel comment that mentions somebody (the mention
+    names its place in the text). The notes say how many places still show the text, and
     when it was not found; then the bytes are the file's own. Excel recalculates on opening.
-  - `office-compress` takes a new picture only when it is smaller. It leaves pictures under 50 KB,
-    JPEGs that Exif turns (Office shows them unturned), other formats, and pictures laid as tiles,
-    whose pixels are their size on the page.
+  - `office-compress` takes a new picture only when it is smaller, and the new file likewise. It
+    knows PNG and JPEG by their first bytes. It leaves pictures under 50 KB, JPEGs that Exif turns
+    (Office shows them unturned), other formats, and pictures laid as tiles, whose pixels are their
+    size on the page.
   - `word-watermark` replaces the file's own watermark. A logo is washed out and fits the margins, as
     Word's. Excel and PowerPoint have no watermark.
   - A digital signature ends with any change, and the notes say so. A file with a password is

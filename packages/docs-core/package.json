@@ -26,6 +26,7 @@
     "@gladoffice/pptx-render": "*",
     "@gladoffice/scene3d-core": "*",
     "@gladoffice/ui": "*",
+    "@gladoffice/xlsx-gateway": "*",
     "@gladoffice/zip-gate": "*",
     "@noble/hashes": "^2.0.1",
     "@tiptap/core": "3.31.0",

@@ -35,7 +35,8 @@ function pack(main: keyof typeof TYPES, parts: Record<string, string | Uint8Arra
     Object.fromEntries(
       Object.entries(all).map(([name, data]) => [
         name,
-        typeof data === 'string' ? strToU8(data) : data,
+        // a picture is stored: these blank ones would deflate to nothing
+        typeof data === 'string' ? strToU8(data) : [data, { level: 0 }],
       ]),
     ),
   )
@@ -130,6 +131,57 @@ it("a workbook's texts change, its column names and numbers do not", async () =>
   expect(year.notes).toEqual([{ code: 'left', find: '2025', n: 1 }])
 })
 
+it('a column name with a line break is known, and notes keep their spaces', async () => {
+  const note = (...texts: string[]) =>
+    `<comment ref="A1" authorId="0"><text>${texts.map((text) => `<r><t>${text}</t></r>`).join('')}</text></comment>`
+  const thread = 'http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments'
+  const source = pack('xl/workbook.xml', {
+    'xl/workbook.xml': `<workbook ${X}><sheets><sheet name="S" sheetId="1" r:id="r1"/></sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels': rels([
+      ['r1', 'worksheet', 'worksheets/sheet1.xml'],
+      ['r2', 'sharedStrings', 'sharedStrings.xml'],
+    ]),
+    'xl/sharedStrings.xml': `<sst ${X}><si><t>Acme\nname</t></si><si><t>Acme</t></si></sst>`,
+    'xl/worksheets/sheet1.xml': `<worksheet ${X}><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c></row><row r="2"><c r="A2" t="s"><v>1</v></c></row></sheetData><tableParts count="1"><tablePart r:id="r1"/></tableParts></worksheet>`,
+    'xl/worksheets/_rels/sheet1.xml.rels': rels(
+      [
+        ['r1', 'table', '../tables/table1.xml'],
+        ['r2', 'comments', '../comments1.xml'],
+      ],
+      '<Relationship Id="r3" Type="http://schemas.microsoft.com/office/2017/10/relationships/threadedComment" Target="../threadedComments/threadedComment1.xml"/>',
+    ),
+    'xl/tables/table1.xml': `<table ${X} id="1" name="T" displayName="T" ref="A1:A2"><tableColumns count="1"><tableColumn id="1" name="Acme_x000a_name"/></tableColumns></table>`,
+    'xl/comments1.xml': `<comments ${X}><authors><author>A</author></authors><commentList>${note('By Ac', 'me here')}</commentList></comments>`,
+    'xl/threadedComments/threadedComment1.xml': `<ThreadedComments xmlns="${thread}"><threadedComment ref="A1" id="1"><text>Acme thread</text></threadedComment><threadedComment ref="A1" id="2"><text>@Jo Acme</text><mentions><mention startIndex="0" length="3"/></mentions></threadedComment></ThreadedComments>`,
+  })
+  const { bytes, notes } = await runOfficeSteps(source, 'xlsx', replace('Acme', 'Glad'), env)
+  expect(part(bytes, 'xl/sharedStrings.xml')).toMatch(/Acme\nname.*<t>Glad<\/t>/s)
+  const comments = part(bytes, 'xl/comments1.xml')
+  expect(comments).toContain('By Glad')
+  expect(comments).toContain('<t xml:space="preserve"> here</t>')
+  const threads = part(bytes, 'xl/threadedComments/threadedComment1.xml')
+  expect(threads).toContain('Glad thread')
+  expect(threads).toContain('@Jo Acme')
+  // the column's name and the comment that mentions somebody
+  expect(notes).toEqual([{ code: 'left', find: 'Acme', n: 2 }])
+})
+
+it('a file that compressing would enlarge stays as it is', async () => {
+  // deflated in the source; the package's own writer stores a PNG
+  const picture = new Uint8Array(60_000)
+  picture.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+  const stored = word(para(run('Body')), {
+    'word/_rels/document.xml.rels': rels([['p1', 'image', 'media/a.png']]),
+    'word/media/a.png': picture,
+  })
+  const source = zipSync(unzipSync(stored))
+  const steps = [step('office-compress')]
+  const change = vi.fn(async () => picture.slice(0, 50_000))
+  const { bytes } = await runOfficeSteps(source, 'docx', steps, { picture: change })
+  expect(change).toHaveBeenCalledTimes(1)
+  expect(bytes).toBe(source)
+})
+
 it('a text that is not there leaves the bytes', async () => {
   const source = word(para(run('Nothing')))
   const { bytes, notes } = await runOfficeSteps(source, 'docx', replace('.*', 'x'), env)
@@ -167,7 +219,15 @@ it('large pictures are made smaller, turned, tiled and small ones stay', async (
   )
   const blip = (id: string, fill: string) =>
     `<p:blipFill><a:blip r:embed="${id}"/>${fill}</p:blipFill>`
-  const names = ['big.jpg', 'big.png', 'turned.jpg', 'tiled.png', 'small.png', 'same.jpg']
+  const names = [
+    'big.jpg',
+    'big.png',
+    'photo.png', // a JPEG by its bytes
+    'turned.jpg',
+    'tiled.png',
+    'small.png',
+    'same.jpg',
+  ]
   const source = pack('ppt/presentation.xml', {
     'ppt/presentation.xml': `<p:presentation ${P}/>`,
     'ppt/_rels/presentation.xml.rels': rels([['r1', 'slide', 'slides/slide1.xml']]),
@@ -182,9 +242,9 @@ it('large pictures are made smaller, turned, tiled and small ones stay', async (
           ? turned
           : name === 'small.png'
             ? picture(0x89).slice(0, 900)
-            : name.endsWith('png')
-              ? picture(0x89, 0x50, 0x4e, 0x47)
-              : picture(0xff, 0xd8),
+            : name.endsWith('png') && name !== 'photo.png'
+              ? picture(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)
+              : picture(0xff, 0xd8, 0xff),
       ]),
     ),
   })
@@ -193,7 +253,12 @@ it('large pictures are made smaller, turned, tiled and small ones stay', async (
   )
   const steps = [step('office-compress', { size: 800, quality: 60 })]
   const { bytes } = await runOfficeSteps(source, 'pptx', steps, { picture: change })
-  expect(change.mock.calls.map(([, name]) => name)).toEqual(['big.jpg', 'big.png', 'same.jpg'])
+  expect(change.mock.calls.map(([, name]) => name)).toEqual([
+    'big.jpg',
+    'big.png',
+    'photo.jpg',
+    'same.jpg',
+  ])
   expect(change.mock.calls[0]!.slice(2)).toEqual([
     [
       step('image-resize', { mode: 'fit', width: 800, height: 800 }),
@@ -207,6 +272,7 @@ it('large pictures are made smaller, turned, tiled and small ones stay', async (
   expect(Object.fromEntries(sizes)).toEqual({
     'big.jpg': 1000,
     'big.png': 1000,
+    'photo.png': 1000,
     'turned.jpg': 60_000,
     'tiled.png': 60_000,
     'small.png': 900,
@@ -232,6 +298,15 @@ it('a Word file gets a watermark in place of its own', async () => {
   const names = Object.keys(unzipSync(third.bytes))
   expect(names.filter((name) => /^word\/media\/.*\.png$/.test(name))).toHaveLength(1)
   expect(names.map((name) => part(third.bytes, name)).join('')).not.toContain('FINAL')
+})
+
+it('a Word file without section properties gets its watermark too', async () => {
+  const source = pack('word/document.xml', {
+    'word/document.xml': `<w:document ${W}><w:body>${para(run('Body'))}</w:body></w:document>`,
+  })
+  const steps = [step('word-watermark', { text: 'DRAFT' })]
+  const { bytes } = await runOfficeSteps(source, 'docx', steps, env)
+  expect((await parseDocx(bytes)).watermarkText).toBe('DRAFT')
 })
 
 it('a signature that goes is said', async () => {

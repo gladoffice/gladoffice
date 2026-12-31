@@ -3,7 +3,12 @@
  * A batch recipe's Office steps on one package (docs/spec/conversions.md, 10.9): the page and the
  * command line, which open the file and write pictures their own way, share it.
  */
-import { parseDocx, saveDocx, type PictureWatermarkSpec } from '@gladoffice/docx-engine'
+import {
+  defaultSectPrXml,
+  parseDocx,
+  saveDocx,
+  type PictureWatermarkSpec,
+} from '@gladoffice/docx-engine'
 import { repairPackage } from '@gladoffice/ooxml-repair'
 import { hasSignature } from '@gladoffice/ooxml-repair/has-signature'
 import {
@@ -15,6 +20,7 @@ import {
 import { assertOfficeZip } from '@gladoffice/ooxml-repair/office-zip'
 import { Pkg } from '@gladoffice/ooxml-repair/pkg'
 import { dataUrlBytes, toBase64 } from '@gladoffice/platform/base64'
+import { sniffMagic } from '@gladoffice/platform/magic'
 import { completeStep, type RecipeOptions, type RecipeStep } from '@gladoffice/platform/recipes'
 import { imageSizeFromBytes } from '@gladoffice/pptx-render/image-dpi'
 import { replaceOfficeText } from './office-replace'
@@ -68,16 +74,19 @@ async function compress(
   const fit = completeStep('image-resize', { mode: 'fit', width: size, height: size })
   const lower = completeStep('image-compress', { quality })
   for (const part of pkg.parts()) {
-    const name = /\/media\/([^/]+\.(?:png|jpe?g))$/i.exec(part)?.[1]
+    const stem = /\/media\/([^/]+)\.\w+$/i.exec(part)?.[1]
     const picture = pkg.bytesOf(part)!
-    if (!name || picture.length < SMALL || tiled.has(part)) continue
-    const ext = name.split('.').pop()!.toLowerCase()
-    if (ext !== 'png' && jpegOrientation(picture) !== 1) continue
+    if (!stem || picture.length < SMALL || tiled.has(part)) continue
+    // some programs name a JPEG .png
+    const ext = { png: 'png', jpeg: 'jpg' }[sniffMagic(picture)?.id ?? '']
+    if (!ext || (ext === 'jpg' && jpegOrientation(picture) !== 1)) continue
     signal?.throwIfAborted()
-    const made = await change(picture, name, ext === 'png' ? [fit] : [fit, lower], ext)
+    const steps = ext === 'png' ? [fit] : [fit, lower]
+    const made = await change(picture, `${stem}.${ext}`, steps, ext)
     if (made && made.length < picture.length) pkg.write(part, made)
   }
-  return pkg.save(kind)
+  const saved = await pkg.save(kind)
+  return saved.length < bytes.length ? saved : bytes
 }
 
 /** a logo as a picture that Word holds: it has no WebP */
@@ -106,7 +115,10 @@ async function watermark(
   const blocks = doc.blocks.flatMap(({ hidden, docxIndex }) =>
     hidden || docxIndex === null ? [] : [{ kind: 'original' as const, docxIndex }],
   )
+  // the engine puts the mark in the headers of the sections there are
+  const closed = doc.blocks.some((b) => b.hidden && b.originalXml?.includes('<w:sectPr'))
   const saved = await saveDocx(doc, blocks, {
+    ...(closed ? {} : { trailingSectPr: defaultSectPrXml() }),
     watermark:
       options.mark === 'logo'
         ? { image: await logoOf(options.logo as string, env) }

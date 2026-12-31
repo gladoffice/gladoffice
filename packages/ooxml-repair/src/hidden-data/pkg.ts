@@ -345,7 +345,10 @@ export class Pkg {
           : this.data[n]!)
       entries[n] = [
         content,
-        { level: /\.(xml|rels|bin|vml)$/i.test(n) ? 6 : 0, mtime: times.get(n) ?? fallback },
+        {
+          level: /\.(xml|rels|bin|vml|emf|wmf|bmp)$/i.test(n) ? 6 : 0,
+          mtime: times.get(n) ?? fallback,
+        },
       ]
     }
     return repairPackage(zipSync(entries), kind, { convertPicture: null, input: null })

@@ -14,11 +14,13 @@ import {
   escapeText,
   localName,
   removeEl,
+  setAttr,
   textOf,
   touch,
   walk,
   type El,
 } from '@gladoffice/ooxml-repair/xml'
+import { decodeXlsxEscapes } from '@gladoffice/xlsx-gateway/gateway/xlsx-escapes'
 import { isFallback, keepsItsText, LIST_FIELD, up, type OpenFields } from './office-texts'
 
 /** elements around runs, whose words are the paragraph's own */
@@ -78,6 +80,9 @@ function replaceIn(pieces: Piece[], find: RegExp, replace: string, sheet: boolea
       const edited = text.slice(0, Math.max(0, match.index - from)) + words + text.slice(end - from)
       piece.el.kids = [escapeText(edited)]
       touch(piece.el)
+      // the repair does not look at notes: a space at a run's end would go
+      if (/^[wx]:t$/.test(piece.el.name) && edited !== edited.trim())
+        setAttr(piece.el, 'xml:space', 'preserve')
       // `at` is counted before the text changes; the places of the matches before stay right
       piece.text = edited
       words = ''
@@ -104,6 +109,9 @@ const plain = (xml: string): string =>
       .replace(TAG, (tag) => (inLine.test(/^<\/?(?:\w+:)?(\w+)/.exec(tag)?.[1] ?? '') ? '' : '\n')),
   )
 
+/** a line break is `_x000a_` in a column's name and itself in its cell */
+const columnName = (text: string) => decodeXlsxEscapes(text).replace(/\r\n?/g, '\n').toLowerCase()
+
 /** The names of the tables' columns: Excel calls a file damaged whose header cells differ. */
 const columnNames = (pkg: Pkg): Set<string> =>
   new Set(
@@ -113,11 +121,11 @@ const columnNames = (pkg: Pkg): Set<string> =>
       .flatMap((part) => pkg.xml(part) ?? [])
       .flatMap(walk)
       .filter((el) => localName(el) === 'tableColumn')
-      .map((el) => decode(attr(el, 'name') ?? '').toLowerCase()),
+      .map((el) => columnName(decode(attr(el, 'name') ?? ''))),
   )
 
 const isLine = (el: El, kind: Kind): boolean =>
-  /^[wa]:p$/.test(el.name) ||
+  /^(?:[wa]:p|p:text)$/.test(el.name) ||
   (kind === 'xlsx' &&
     (/^(?:x:)?(?:si|is|text)$/.test(el.name) ||
       (/^(?:x:)?c$/.test(el.name) && attr(el, 't') === 'str')))
@@ -151,14 +159,20 @@ export async function replaceOfficeText(
       if (!isLine(el, kind) || up(el, keepsItsText)) continue
       const story = up(el, (each) => each.name === 'w:txbxContent') ?? root
       if (!fields.has(story)) fields.set(story, [])
-      const cell = localName(el) === 'c'
-      const pieces = cell
-        ? children(el)
-            .filter((kid) => localName(kid) === 'v')
-            .map((v) => ({ el: v, text: textOf(v) }))
-        : piecesOf(el, fields.get(story)!)
+      // a computed cell's value, and the comments that are one text: Excel's threads, old PowerPoint's
+      const whole =
+        localName(el) === 'c'
+          ? children(el).filter((kid) => localName(kid) === 'v')
+          : localName(el) === 'text' && !children(el).length
+            ? [el]
+            : undefined
+      // a mention names its place in the text
+      if (whole?.[0] === el && children(el.parent!).some((kid) => localName(kid) === 'mentions'))
+        continue
+      const pieces =
+        whole?.map((one) => ({ el: one, text: textOf(one) })) ?? piecesOf(el, fields.get(story)!)
       const text = pieces.map((piece) => piece?.text ?? '').join('')
-      if (columns.has(text.toLowerCase())) continue
+      if (columns.has(columnName(text))) continue
       const done = replaceIn(pieces, pattern, words, kind === 'xlsx')
       if (!done) continue
       replaced += done
