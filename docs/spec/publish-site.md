@@ -191,7 +191,7 @@ below. It is in the `Authorization` header and nowhere else.
    replaces the site.
 4. The branch is never forced. If it moved meanwhile, everything is read again, once.
 
-**Requests**, all below `https://api.github.com/repos/<owner>/<name>`: the repository, `git/ref`,
+**Requests** (`github-repo.ts`, which knows nothing of a site), all below `https://api.github.com/repos/<owner>/<name>`: the repository, `git/ref`,
 `git/commits`, `git/trees` and the list's `git/blobs` to read; then `git/blobs` for each changed file
 that is not text (text goes inside the tree, up to 5 MB in all), `git/trees`, `git/commits` and
 `PATCH git/refs`. Which files changed is known from git's own hashes, so nothing is downloaded. An

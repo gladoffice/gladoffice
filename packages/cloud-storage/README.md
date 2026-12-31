@@ -19,6 +19,10 @@ Drive (docs/spec/cloud-storage.md); a website at Cloudflare or in a GitHub repos
 onProgress })` puts a folder of files on the web as a Worker of the user's own Cloudflare account
   (docs/spec/publish-site.md, 3). The desktop app's main process and
   `gladoffice publish` call it.
+- `./github-repo`: `openRepository({ repository, branch, token, fetch, signal, sent, onProgress, wait })`
+  for a branch of a GitHub repository: `read()` (every file's path and git hash), `blob(sha)`,
+  `commit(state, { files, gone }, message)`, never forced, and `retried(work)`, which reads and commits
+  once more when the branch moved; `blobName(bytes)` is git's hash of a file. Refusals are a `PublishError`.
 - `./github-site`: `publishToGithub({ files, site, document, token, replace, sent, fetch, signal,
 onProgress, wait })` commits a website to the user's repository, for Cloudflare to publish
   (docs/spec/publish-site.md, 7). The page, the desktop app's main process and the CLI call it.
