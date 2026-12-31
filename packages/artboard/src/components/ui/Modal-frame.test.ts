@@ -148,8 +148,11 @@ it('the artboard dialogs put their primary last in the shared actions row and dr
     const source = read(`../${file}`)
     const markup = source.slice(0, source.indexOf('<style>'))
     for (const at of markup.matchAll(/gladoffice-dialog-primary/g)) {
-      // no other button between the primary and the end of its row
-      const rest = markup.slice(at.index!)
+      // no other button between the primary and the end of its row; the other branches of
+      // its {#if} are never shown beside it
+      const rest = markup
+        .slice(at.index!)
+        .replace(/^((?:(?!\{[#:/])[^])*)\{:else[^]*?\{\/if\}/, '$1')
       expect(rest.slice(0, rest.indexOf('</div>')), file).not.toContain('<button')
       expect(
         markup.slice(0, at.index!).lastIndexOf('gladoffice-dialog-actions'),

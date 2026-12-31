@@ -11,7 +11,7 @@ const text = (v: unknown) =>
 
 /** an address of an article: small letters of any script, digits (not alone: `blog/2/` is the
  * list's second page) and hyphens */
-export const isPostSlug = (v: string) =>
+const isPostSlug = (v: string) =>
   /^(?!\d+$)(?!-+$)[\p{L}\p{N}\p{M}-]{1,80}$/u.test(v) && v === v.normalize('NFC').toLowerCase()
 
 /** `raw` as post metadata: each field well-formed or gone; undefined without a valid date */

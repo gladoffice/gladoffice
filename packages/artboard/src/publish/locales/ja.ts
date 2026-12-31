@@ -5,7 +5,7 @@ export default {
   'Site name': 'サイト名',
   'API token': 'APIトークン',
   'It needs these permissions: Workers Scripts, Edit, and Account Settings, Read.':
-    '必要な権限：Workers Scripts の Edit と、Account Settings の Read。',
+    '必要な権限：Workers ScriptsのEditと、Account SettingsのRead。',
   'Create a token': 'トークンを作成',
   'Anyone on the internet can open the site.': 'インターネット上の誰でもサイトを開けます。',
   Publish: '公開',
