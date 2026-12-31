@@ -7,7 +7,7 @@ import { PdfError } from '../errors';
 import type { PdfDocument } from '../pdfium/document';
 import { isEncrypted } from '../pdfium/security';
 import { countSignatures } from '../pdfium/signatures';
-import { deflate, fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
+import { concatBytes, deflate, fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
 import { parseOps } from '../text/pdfdoc/contentOps';
 import { RawPdf } from '../text/pdfdoc/raw';
 import { appendRevision, streamObject, type RevisionObject } from '../text/pdfdoc/revision';
@@ -116,7 +116,7 @@ export async function fixAccessibility(
   }
   for (const [num, ids] of artifacts) {
     const page = pageOf(num);
-    const content = await raw.pageContent(num);
+    const content = await contentOf(raw, pdf, page);
     const packed = content && (await deflate(asArtifacts(pdf, page, content, ids)));
     if (!packed) return cannot('The content of the page cannot be read');
     const body = streamObject('<< /Filter /FlateDecode >>', packed);
@@ -137,6 +137,20 @@ export async function fixAccessibility(
     appendRevision(raw, [...revision, ...streams], plain) ??
     cannot('The structure of this PDF cannot be added to')
   );
+}
+
+/** The page's content as one, or null when a part has a filter that is not read here. */
+async function contentOf(raw: RawPdf, pdf: CanonicalPdf, page: Value) {
+  const held = get(page, 'Contents');
+  // `/Contents` may name an array that is an object of its own, which `raw.pageContent` does not read
+  const list = resolveValue(pdf, held);
+  const parts: Uint8Array[] = [];
+  for (const part of list?.kind === 'array' ? list.items : itemsOf(held)) {
+    const data = part.kind === 'ref' && (await raw.streamData(part.num));
+    if (!data) return null;
+    parts.push(data, fromLatin1('\n'));
+  }
+  return concatBytes(parts);
 }
 
 /** Takes element `id` from its parent's contents. */

@@ -30,7 +30,7 @@ export function scannedPages(doc: PdfDocument): number[] {
 }
 
 export const isScanned = (doc: PdfDocument, page: number): boolean =>
-  !extractPageText(doc, page).trim() && pageHasImage(doc, page);
+  pageHasImage(doc, page) && !extractPageText(doc, page).trim();
 
 /**
  * A PDF that looks scanned: none of its first `pages` pages has text, and one of them

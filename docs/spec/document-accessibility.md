@@ -104,8 +104,8 @@ Left: one listening each with NVDA and VoiceOver by a person.
 **The report.** `readAccessibility` (`apps/pdf/src/engine/pdfium/accessibility.ts`) says whether the
 PDF is tagged, has a title and a language, which pages are a picture without text, which fields have
 no tooltip (each field once), on which pages with fields no Tab order is set (`/Tabs`), and which
-figures of the structure have no alternative text. It changes nothing. Document Properties shows what
-is missing as rows; the editor reads in its worker. `pdf read --with accessibility` (MCP `with`) and
+figures of the structure have no alternative text. Document Properties shows what
+is missing as rows; the editor reads in its worker, on the copy that draws the pages. `pdf read --with accessibility` (MCP `with`) and
 the assistant's `pdf_metadata_read` give the same, each list up to 1,000. "Nothing missing" speaks of
 these only, and says so.
 

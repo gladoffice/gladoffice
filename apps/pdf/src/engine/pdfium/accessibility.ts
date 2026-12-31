@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** What a PDF lacks for a screen reader or the keyboard (docs/spec/document-accessibility.md, Part C). */
-import type { Value } from '../pdfdoc/compact';
+import { resolveValue, resourcesOf, type Value } from '../pdfdoc/compact';
 import { pageObject } from '../pdfdoc/page-labels';
 import { at, lacksTabOrder, readFigures, widgetsOf, type Figure } from '../pdfdoc/structure';
 import { isText, readText } from '../pdfdoc/stringSecurity';
@@ -60,12 +60,15 @@ export function readAccessibility(doc: PdfDocument): PdfAccessibility {
     const num = pageObject(doc, index);
     numbers.set(num, index + 1);
     const loaded = doc.hasLoadedPage(index);
-    if (!described.has(num) && isScanned(doc, index)) out.pagesWithoutText.push(index + 1);
+    const page = pdf.object(num).value;
+    // a page that names no picture is not loaded: a long document would hold up the drawing
+    const pictures = at(pdf, resolveValue(pdf, resourcesOf(pdf, page)), 'XObject');
+    const mayScan = !described.has(num) && pictures?.kind === 'dict' && pictures.pairs.length > 0;
+    if (mayScan && isScanned(doc, index)) out.pagesWithoutText.push(index + 1);
     const here = bare.filter((figure) => figure.page === num);
     if (here.length) placeFigures(doc, index, here, places);
     if (!loaded) doc.releasePage(index);
 
-    const page = pdf.object(num).value;
     if (lacksTabOrder(pdf, page)) out.pagesWithoutTabOrder.push(index + 1);
     for (const widget of widgetsOf(pdf, page)) {
       // a field's name is its own and those above it; its tooltip stands where its own name does

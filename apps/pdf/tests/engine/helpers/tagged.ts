@@ -18,8 +18,14 @@ export async function taggedPdf({ figures = 0 } = {}) {
   first!.setFontDictionary(name('F1'), font.ref);
   first!.Resources()!.set(name('Properties'), context.obj({ MC0: { MCID: 4 } }));
   const square = (x: number) => `${x} 100 40 40 re f`;
+  // each line a stream of its own, in an array that is an object of its own
   const draw = (page: typeof first, content: string) =>
-    page!.set(name('Contents'), context.register(context.flateStream(content)));
+    page!.set(
+      name('Contents'),
+      context.register(
+        context.obj(content.split('\n').map((line) => context.register(context.flateStream(line)))),
+      ),
+    );
   draw(
     first,
     [
