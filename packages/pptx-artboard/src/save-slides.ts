@@ -240,7 +240,9 @@ export function arrangeSlides(
     const path = base.source.pages[page.id]?.slide
     const current = path ? opened.deck.slides.findIndex((s) => s.path === path) : -1
     if (current >= 0) {
-      if (current !== k) moveSlide(opened, current, k)
+      // out of order, every page after it would be written on another page's slide
+      if (current !== k && !moveSlide(opened, current, k))
+        throw new Error('The slides of this file cannot be put in order')
       return
     }
     const origin = copiedFrom(page, doc, base, copied)

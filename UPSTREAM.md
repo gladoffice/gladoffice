@@ -196,6 +196,8 @@ that no test misses. A whole engine takes hours.
   gives those observations workbook rows and keeps linked ends in their runs during replacement.
   Tests in `packages/pptx-ops/tests/glad/ops.test.ts`.
 
+- `src/sections.ts`: `moveSlide` leaves a slide listed without its part where it is. Test:
+  `packages/pptx-artboard/tests/save-new-slides.test.ts`.
 - `src/index.ts` uses member placement for Ungroup (`tests/ungroup-quarter-turn.test.ts`).
   `src/slide-transfer.ts` and `src/comments.ts` carry reviewers to the copied slide,
   `src/resource-cleanup.ts` detaches comments from removed shapes

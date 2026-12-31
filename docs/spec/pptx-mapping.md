@@ -997,7 +997,9 @@ so`, `a slide whose objects have over 20 MB takes none along`; (`pptxSaver.test.
 charts of copied slides take along, in the worker only`.
 - **Save** (`savePptxOnto(doc, base)`), on the parsed base package:
   1. Slides no page comes from are deleted; slides are moved into page order
-     (`deleteSlide`, `moveSlide`). What pointed at a deleted slide goes with it, since
+     (`deleteSlide`, `moveSlide`). A slide the file lists without its part is no page and keeps
+     its place in the list (`tests/save-new-slides.test.ts`, `deleting a slide takes that slide
+out of the file, and no other`); slides that cannot be put in order stop the save. What pointed at a deleted slide goes with it, since
      PowerPoint repairs a file with a relationship to a part it has not got: click and hover
      links on slides, notes, layouts, masters and in SmartArt (their text, shape or picture
      stays), its places in custom shows, sections and the outline view, and a slide zoom, which becomes its picture
