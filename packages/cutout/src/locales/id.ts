@@ -57,6 +57,7 @@ export default {
     'Mewarnai foto hitam putih. Warna yang dipilih hanyalah perkiraan; kurangi intensitas agar warnanya lebih lembut.',
   colorizeFailed: 'Fitur Warnai tidak berfungsi di perangkat ini.',
   recognizeText: 'Kenali teks',
+  speechToText: 'Speech to text',
   largerName: 'Larger AI model for {tool} ({size})',
   largerOffer: 'A larger model gives better results. It downloads {size} once.',
   largerDownload: 'Download',

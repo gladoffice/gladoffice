@@ -18,7 +18,10 @@ import { showToast } from '@gladoffice/ui/toast-bus'
 import { modelFolder, modelsSite } from './folder'
 import { stringsFor, text, uiLang, type Key } from './i18n'
 
-/** Each runs on the app's own ONNX Runtime only, which an Intel Mac has not. */
+/**
+ * Each runs on the app's own ONNX Runtime only, on the processor (`serveNativeOnnx` with `cpu`):
+ * an Intel Mac has none, and an older app's cannot
+ */
 interface LargerModel {
   /** its files' names in the build's list: `larger/` and the name in packages/cutout/larger/ */
   files: readonly string[]
@@ -41,6 +44,15 @@ export const LARGER_MODELS = {
     ],
     name: 'recognizeText',
     memoryGb: 3,
+  },
+  // speech to text's Whisper large-v3-turbo (docs/spec/stt.md, 11), each file gzipped
+  speech: {
+    files: ['encoder.onnx', 'decoder.onnx', 'config.json', 'vocab.tiktoken', 'vad.onnx'].map(
+      (name) => `larger/turbo/${name}.gzip`,
+    ),
+    name: 'speechToText',
+    // 4.8 GB is the sum of each process's highest while the graphs open (docs/spec/stt.md, 11)
+    memoryGb: 5,
   },
 } as const satisfies Record<string, LargerModel>
 
@@ -66,7 +78,7 @@ async function piecesOf(id: LargerId): Promise<Piece[]> {
 }
 
 async function fits({ memoryGb }: LargerModel): Promise<boolean> {
-  if (!(await nativeCaps())?.onnx) return false
+  if (!(await nativeCaps())?.onnx?.keep) return false
   return ((await freeMemoryGb()) ?? 0) >= memoryGb
 }
 

@@ -39,6 +39,8 @@ export default {
   detectLanguage: 'Rozpoznat automaticky',
   standardModel: 'Standardní ({size})',
   betterModel: 'Lepší, pomalejší ({size})',
+  bestModel: 'Best ({size})',
+  smallerModel: 'The larger model could not run here, so a smaller one did the work.',
   sttMissing: 'Převod řeči na text není v tomto sestavení k dispozici.',
   staysHere: 'Řeč zůstává v tomto zařízení.',
   sttFailed: 'Řeč se nepodařilo přepsat.',

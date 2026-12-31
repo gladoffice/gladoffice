@@ -65,6 +65,7 @@ export const en = {
   colorizeFailed: 'Colorize does not work on this device.',
   // the desktop app's larger models (docs/spec/desktop.md, Larger AI models)
   recognizeText: 'Recognize text',
+  speechToText: 'Speech to text',
   largerName: 'Larger AI model for {tool} ({size})',
   largerOffer: 'A larger model gives better results. It downloads {size} once.',
   largerDownload: 'Download',

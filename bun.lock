@@ -1601,6 +1601,7 @@
       "name": "@gladoffice/tts-ui",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/cutout": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/stt": "*",

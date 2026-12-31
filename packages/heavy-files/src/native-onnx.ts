@@ -8,7 +8,19 @@
  */
 import { decodeFrame } from '@gladoffice/platform/native-compute'
 
-export type NativeInvoke = (cmd: string, bytes: Uint8Array, meta?: unknown) => Promise<Uint8Array>
+/** `own`: the bytes are the call's alone, so they may move instead of being copied */
+export type NativeInvoke = (
+  cmd: string,
+  bytes: Uint8Array,
+  meta?: unknown,
+  own?: boolean,
+) => Promise<Uint8Array>
+
+/**
+ * A model's bytes, or how to read them: a large model is read when its session opens and not
+ * held beside it. What the reader answers is the session's own.
+ */
+export type NativeModel = Uint8Array | (() => Promise<Uint8Array>)
 
 // the types native_onnx_run takes; any other (float16 too) is refused before the call, so the
 // model falls back to onnxruntime-web
@@ -120,10 +132,11 @@ const NOT_OPEN = 'The session is not open.'
 
 async function load(
   invoke: NativeInvoke,
-  model: Uint8Array,
+  model: NativeModel,
   providers: readonly string[],
 ): Promise<Loaded> {
-  const answer = await invoke('native_onnx_load', model, { providers })
+  const own = typeof model === 'function'
+  const answer = await invoke('native_onnx_load', own ? await model() : model, { providers }, own)
   const loaded = JSON.parse(new TextDecoder().decode(answer)) as Loaded
   if (!providers.includes(loaded.provider)) {
     await invoke('native_onnx_release', new Uint8Array(0), { session: loaded.session }).catch(
@@ -138,7 +151,7 @@ export class NativeSession {
   private constructor(
     private readonly invoke: NativeInvoke,
     // kept to open the model again when the app closed its session
-    private readonly model: Uint8Array,
+    private readonly model: NativeModel,
     private readonly providers: readonly string[],
     private id: number,
     readonly provider: string,
@@ -148,7 +161,7 @@ export class NativeSession {
 
   static async create(
     invoke: NativeInvoke,
-    model: Uint8Array,
+    model: NativeModel,
     providers = GPU_ONLY,
   ): Promise<NativeSession> {
     const { session, provider, inputs, outputs } = await load(invoke, model, providers)
@@ -189,7 +202,7 @@ export class NativeSession {
 export const nativeOrt = (invoke: NativeInvoke, providers?: readonly string[]) => ({
   Tensor: NativeTensor,
   InferenceSession: {
-    create: (model: Uint8Array) => NativeSession.create(invoke, model, providers),
+    create: (model: NativeModel) => NativeSession.create(invoke, model, providers),
   },
 })
 
@@ -239,7 +252,7 @@ let nextCall = 0
 let listening = false
 
 /** a native call through the page */
-export const invokeViaPage: NativeInvoke = async (cmd, bytes, meta) => {
+export const invokeViaPage: NativeInvoke = async (cmd, bytes, meta, own = false) => {
   const to = await port()
   if (!to) throw new Error('No native ONNX Runtime here')
   if (!listening) {
@@ -254,7 +267,7 @@ export const invokeViaPage: NativeInvoke = async (cmd, bytes, meta) => {
   const id = nextCall++
   // a run's body is encodeFeeds' own copy, so it moves; a model's bytes are copied, as the
   // session keeps them to load again and the caller's web fallback opens them
-  const transfer = cmd === 'native_onnx_run' ? [bytes.buffer as ArrayBuffer] : []
+  const transfer = own || cmd === 'native_onnx_run' ? [bytes.buffer as ArrayBuffer] : []
   return new Promise((resolve, reject) => {
     waiting.set(id, { resolve, reject })
     to.postMessage({ id, cmd, bytes, meta }, transfer)

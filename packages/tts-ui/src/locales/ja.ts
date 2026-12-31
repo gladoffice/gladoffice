@@ -39,6 +39,8 @@ export default {
   detectLanguage: '自動検出',
   standardModel: '標準({size})',
   betterModel: '高精度、低速({size})',
+  bestModel: 'Best ({size})',
+  smallerModel: 'The larger model could not run here, so a smaller one did the work.',
   sttMissing: 'このビルドでは音声テキスト変換を利用できません。',
   staysHere: '音声はこのデバイスの外に送信されません。',
   sttFailed: '音声を文字起こしできませんでした。',

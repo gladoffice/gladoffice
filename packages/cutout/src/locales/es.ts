@@ -58,6 +58,7 @@ export default {
     'Colorea una foto en blanco y negro. Los colores son aproximados; si reduces la intensidad, serán más suaves.',
   colorizeFailed: 'La opción «Colorear» no funciona en este dispositivo.',
   recognizeText: 'Reconocer texto',
+  speechToText: 'Speech to text',
   largerName: 'Larger AI model for {tool} ({size})',
   largerOffer: 'A larger model gives better results. It downloads {size} once.',
   largerDownload: 'Download',

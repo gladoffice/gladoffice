@@ -39,6 +39,8 @@ export default {
   detectLanguage: 'Tự động phát hiện',
   standardModel: 'Tiêu chuẩn ({size})',
   betterModel: 'Tốt hơn, chậm hơn ({size})',
+  bestModel: 'Best ({size})',
+  smallerModel: 'The larger model could not run here, so a smaller one did the work.',
   sttMissing: 'Tính năng chuyển giọng nói thành văn bản không có trong bản dựng này.',
   staysHere: 'Lời nói được giữ lại trên thiết bị này.',
   sttFailed: 'Không thể chép lại lời nói.',

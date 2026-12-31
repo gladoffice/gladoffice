@@ -57,6 +57,7 @@ export default {
     'Colorise une photo en noir et blanc. Les couleurs sont estimées ; réduisez l’intensité pour obtenir des tons plus doux.',
   colorizeFailed: 'L’option « Coloriser » ne fonctionne pas sur cet appareil.',
   recognizeText: 'Reconnaître le texte',
+  speechToText: 'Speech to text',
   largerName: 'Larger AI model for {tool} ({size})',
   largerOffer: 'A larger model gives better results. It downloads {size} once.',
   largerDownload: 'Download',

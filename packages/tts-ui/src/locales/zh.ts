@@ -39,6 +39,8 @@ export default {
   detectLanguage: '自动检测',
   standardModel: '标准（{size}）',
   betterModel: '效果更好，速度较慢（{size}）',
+  bestModel: 'Best ({size})',
+  smallerModel: 'The larger model could not run here, so a smaller one did the work.',
   sttMissing: '此版本不支持语音转文字。',
   staysHere: '语音不会离开此设备。',
   sttFailed: '无法转录语音。',

@@ -39,6 +39,8 @@ export default {
   detectLanguage: 'Détecter automatiquement',
   standardModel: 'Standard ({size})',
   betterModel: 'Meilleur, plus lent ({size})',
+  bestModel: 'Best ({size})',
+  smallerModel: 'The larger model could not run here, so a smaller one did the work.',
   sttMissing: 'La reconnaissance vocale n’est pas disponible dans cette version.',
   staysHere: 'La parole reste sur cet appareil.',
   sttFailed: 'Impossible de transcrire la parole.',

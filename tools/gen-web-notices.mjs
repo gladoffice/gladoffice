@@ -682,11 +682,11 @@ export function generateWebNotices({
   const sttFiles = join(root, 'packages/stt/files')
   if (speech && existsSync(join(sttFiles, 'vad.onnx.gz'))) {
     add(
-      'Model: Whisper base and small, Silero VAD v6, OpenCC character tables (speech to text)',
+      'Model: Whisper base, small and large-v3-turbo (desktop app), Silero VAD v6, OpenCC character tables (speech to text)',
       'MIT (Whisper and Silero VAD, code and weights); Apache-2.0 (OpenCC data)',
       'https://github.com/openai/whisper',
       textsAt(sttFiles),
-      'Whisper by OpenAI, exported to ONNX and quantised to 8 bits by GladOffice (ASSET-MODIFICATIONS.md), trained on 680,000 hours of audio and transcripts collected from the internet (not published). Silero VAD v6 by the Silero Team (MIT), unmodified. Chinese is put into one script with single-character tables from OpenCC (https://github.com/BYVoid/OpenCC, Apache-2.0), shipped in the worker.',
+      'Whisper by OpenAI, exported to ONNX and quantised to 8 bits by GladOffice (ASSET-MODIFICATIONS.md), trained on audio and transcripts collected from the internet (not published). Silero VAD v6 by the Silero Team (MIT), unmodified. Chinese is put into one script with single-character tables from OpenCC (https://github.com/BYVoid/OpenCC, Apache-2.0), shipped in the worker.',
     )
   }
 

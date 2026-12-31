@@ -39,6 +39,8 @@ export default {
   detectLanguage: 'Automatisch erkennen',
   standardModel: 'Standard ({size})',
   betterModel: 'Besser, langsamer ({size})',
+  bestModel: 'Best ({size})',
+  smallerModel: 'The larger model could not run here, so a smaller one did the work.',
   sttMissing: 'Die Spracherkennung ist in dieser Version nicht verfügbar.',
   staysHere: 'Die Sprachaufnahme bleibt auf diesem Gerät.',
   sttFailed: 'Die Sprache konnte nicht transkribiert werden.',

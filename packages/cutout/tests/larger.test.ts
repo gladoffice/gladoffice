@@ -82,9 +82,21 @@ it("a larger model is offered in the desktop app only, with the app's own runtim
   expect((await largerState('ocr')).state).toBe('none')
   Object.assign(machine, { gb: 16, onnx: null })
   expect((await largerState('ocr')).state).toBe('none')
-  Object.assign(machine, { onnx: {}, app: undefined })
+  // an older app's runtime, which does not serve a worker on the processor
+  machine.onnx = {}
+  expect((await largerState('ocr')).state).toBe('none')
+  Object.assign(machine, { onnx: { keep: true }, app: undefined })
   expect((await largerState('ocr')).state).toBe('none')
   expect(asked).toEqual([])
+})
+
+it('every model of the catalogue is offered from a build that lists its files', async () => {
+  const { LARGER_MODELS, largerState } = await load()
+  for (const id of ['ocr', 'speech'] as const) {
+    const list = Object.fromEntries(LARGER_MODELS[id].files.map((file) => [file, pieces]))
+    vi.stubGlobal('fetch', async () => Response.json(list))
+    expect((await largerState(id)).state).toBe('offer')
+  }
 })
 
 it('a download checks and keeps each piece, goes on where it stopped and drops an earlier version', async () => {

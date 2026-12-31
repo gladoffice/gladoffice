@@ -65,6 +65,14 @@ it('Transcribe speech puts the words of the selection in as labels, one undo ste
   expect(button('quick.undo')!.disabled).toBe(true)
 })
 
+it('Transcribe speech says when a smaller model did the work of the larger one', async () => {
+  await start()
+  transcribe.mockReset().mockResolvedValue({ ...transcript, instead: 'base' })
+  click('edit.transcribe')
+  await vi.waitFor(() => expect(labels()).toEqual(['Hello there.']))
+  await vi.waitFor(() => expect(ui.host.textContent).toContain('so a smaller one did the work.'))
+})
+
 it('Transcribe speech that hears no speech says so and changes nothing', async () => {
   await start()
   transcribe.mockReset().mockResolvedValue({ language: 'en', duration: 3000, segments: [] })

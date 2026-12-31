@@ -27,7 +27,15 @@ export async function transcribeVideo(
   const decode = (src: string) => decodeAudio(src, { copy: false, rate: SPEECH_RATE })
   const audio = plan && (await speechSound(plan, decode, options.signal))
   if (!audio) return null
-  const { language, ...transcript } = await transcriber.transcribe({ ...request, audio }, options)
+  const { language, instead, ...transcript } = await transcriber.transcribe(
+    { ...request, audio },
+    options,
+  )
   const cues = transcriptCues({ language, ...transcript })
-  return { language, cues, ...(plan.within ? { within: plan.within } : {}) }
+  return {
+    language,
+    cues,
+    ...(plan.within ? { within: plan.within } : {}),
+    ...(instead ? { smaller: true } : {}),
+  }
 }

@@ -63,12 +63,16 @@ export async function transcribeOpened(
     detectLanguage((await whisper.decode([s.sot], null, encoded)).logits, tok)
   // Auto: the recording's language from its first long window (else its longest)
   let main = chosen
+  /** the first window's encoding, when finding the language made it */
+  let ahead: { encoded: unknown } | undefined
   if (main === undefined && windows.length) {
     const first =
       windows.find((w) => w.end - w.start >= LONG) ??
       windows.reduce((a, b) => (b.end - b.start > a.end - a.start ? b : a))
     const chunk = audio.subarray(first.start, first.end)
-    main = (await detect(await whisper.encode(logMel(chunk, whisper.config.n_mels)))).token
+    const encoded = await whisper.encode(logMel(chunk, whisper.config.n_mels))
+    main = (await detect(encoded)).token
+    if (first === windows[0]) ahead = { encoded }
   }
   /** speech per language, samples: the transcript's language is the most spoken */
   const spoken = new Map<string, number>()
@@ -78,7 +82,10 @@ export async function transcribeOpened(
     for (let from = window.start; from === window.start || window.end - from >= MIN_REST;) {
       signal?.throwIfAborted()
       const chunk = audio.subarray(from, window.end)
-      const encoded = await whisper.encode(logMel(chunk, whisper.config.n_mels))
+      const { encoded } = ahead ?? {
+        encoded: await whisper.encode(logMel(chunk, whisper.config.n_mels)),
+      }
+      ahead = undefined
       // a recording may change language: a long window sure of another one switches
       let language = main!
       if (chosen === undefined && chunk.length >= LONG) {

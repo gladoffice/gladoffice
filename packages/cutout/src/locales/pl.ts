@@ -57,6 +57,7 @@ export default {
     'Nadaje kolory czarno-białemu zdjęciu. Kolory są dobierane w przybliżeniu, a mniejsza intensywność daje łagodniejsze barwy.',
   colorizeFailed: 'Kolorowanie nie działa na tym urządzeniu.',
   recognizeText: 'Rozpoznaj tekst',
+  speechToText: 'Speech to text',
   largerName: 'Larger AI model for {tool} ({size})',
   largerOffer: 'A larger model gives better results. It downloads {size} once.',
   largerDownload: 'Download',

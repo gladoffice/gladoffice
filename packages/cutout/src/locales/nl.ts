@@ -58,6 +58,7 @@ export default {
     'Kleurt een zwart-witfoto in. De kleuren zijn een schatting en worden zachter als je de intensiteit verlaagt.',
   colorizeFailed: 'Inkleuren werkt niet op dit apparaat.',
   recognizeText: 'Tekst herkennen',
+  speechToText: 'Speech to text',
   largerName: 'Larger AI model for {tool} ({size})',
   largerOffer: 'A larger model gives better results. It downloads {size} once.',
   largerDownload: 'Download',

@@ -241,7 +241,7 @@ without tests and strings; it took about 320, a third of them the line's compone
 
 - **The catalogue** is `LARGER_MODELS` (`@gladoffice/cutout/larger`): each model's files and the free
   memory below which it is neither offered nor run. Each runs on the app's own ONNX Runtime, on the
-  processor; Intel Macs have none. The files are the
+  processor (`onnx.keep` in the caps; Intel Macs and apps up to dev.9 lack it). The files are the
   `larger` pack, `packages/cutout/larger/` (not in git). Every web deploy serves them at
   `models/<sha>/larger/<name>` and every build lists their pieces in `downloads.json` like the other
   models downloaded on their own (What the app carries). A build without a file does not offer its
@@ -269,7 +269,8 @@ larger picture model looked at is of that kind, so Smart Upscale & Enhance, Remo
 standard model.
 
 Acceptance: (`packages/cutout/tests/larger.test.ts`) `a larger model is offered in the desktop app
-only, with the app's own runtime and enough free memory`, `a download checks and keeps each piece,
+only, with the app's own runtime and enough free memory`, `every model of the catalogue is offered from
+a build that lists its files`, `a download checks and keeps each piece,
 goes on where it stopped and drops an earlier version`, `a download the disk has no room for fails`,
 `a removed model is offered again, and other models stay`, `the standard model does the work when the
 larger one is absent, unfit or fails, and says so once`;

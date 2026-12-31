@@ -58,6 +58,7 @@ export default {
     'Mewarnakan foto hitam putih. Warna yang digunakan hanyalah anggaran; kurangkan keamatan untuk mendapatkan warna yang lebih lembut.',
   colorizeFailed: 'Ciri Warnakan tidak berfungsi pada peranti ini.',
   recognizeText: 'Cam teks',
+  speechToText: 'Speech to text',
   largerName: 'Larger AI model for {tool} ({size})',
   largerOffer: 'A larger model gives better results. It downloads {size} once.',
   largerDownload: 'Download',
