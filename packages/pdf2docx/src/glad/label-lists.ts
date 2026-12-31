@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { LineUnit, UnitRow } from '../analyze/units'
 import { rectUnion } from '../geometry'
+import type { PdfChar } from '../ir'
+import { isRtlScript } from '../script'
 import { taggedCells } from './tagged-cells'
 
 // a bullet (one sign that is no letter, digit or currency; Word's second level is the letter o),
 // or a number, letter or roman numeral with its closing sign
 const LABEL =
-  /^([\p{Po}\p{Pd}\p{So}\p{Sm}\p{Co}o]|[(（[]?(\d{1,3}(\.\d{1,3})*|\p{L}|[ivxlcdm]+|[一二三四五六七八九十百]+)[.)\]．）、])$/iu
+  /^([\p{Po}\p{Pd}\p{So}\p{Sm}\p{Co}o]|[(（[]?(\p{Nd}{1,3}(\.\p{Nd}{1,3})*|\p{L}|[ivxlcdm]+|[一二三四五六七八九十百]+)[.)\]．）、])$/iu
 // 2.1 is a label only beside others: alone it may be a value
 const OUTLINE_NUMBER = /^\d{1,3}(\.\d{1,3})+$/
 // a label of any other kind ("Third.", "11th.", "AA|"), told by its closing sign
@@ -22,13 +24,26 @@ const textOf = (unit: LineUnit) =>
 
 // Rows of a label and one text are a list: its tab stop only looks like the gap of two columns.
 export function isLabelList(rows: UnitRow[], page: UnitRow[]): boolean {
-  if (rows.some((row) => row.units.length !== 2) || isTaggedTable(rows)) return false
-  if (!hasKnownLabels(rows)) return tabbedNeighbours(rows, page).length > 0
-  return areWords(rows.map((row) => textOf(row.units[1]!))) && !isLegend(rows)
+  if (rows.some((row) => row.units.length !== 2)) return false
+  const rtl = isFromRight(rows)
+  const parts = rtl ? rows.map(mirrored) : rows
+  if (isTaggedTable(parts)) return false
+  if (!hasKnownLabels(parts, rtl)) return !rtl && tabbedNeighbours(rows, page).length > 0
+  return areWords(parts.map((row) => textOf(row.units[1]!))) && !isLegend(parts)
 }
 
-function hasKnownLabels(rows: UnitRow[]): boolean {
-  const labels = labelsOf(rows)
+// Hebrew and Arabic have the labels on the right.
+const isFromRight = (rows: UnitRow[]) =>
+  rows.some((row) => row.units[0]!.chars.some((ch) => isRtlScript(ch.script)))
+
+const mirrored = (row: UnitRow): UnitRow => ({ ...row, units: [...row.units].reverse() })
+
+// The pieces hold their signs from left to right: the label 2.1. of a line that reads from the
+// right is ".2.1" there, and its closing bracket looks like an opening one.
+const fromRight = (label: string) => label.replace(/^[.([]([^)\]]+)$/, '$1.')
+
+function hasKnownLabels(rows: UnitRow[], rtl: boolean): boolean {
+  const labels = rtl ? labelsOf(rows).map(fromRight) : labelsOf(rows)
   return (
     labels.some((label) => LABEL.test(label)) &&
     labels.every((label) => LABEL.test(label) || OUTLINE_NUMBER.test(label))
@@ -53,14 +68,33 @@ const sameEdge = (a: LineUnit, b: LineUnit) =>
 
 // Each row in one piece again, or the page's columns would part the labels from their texts.
 export function listItems(rows: UnitRow[], page: UnitRow[]): LineUnit[] {
-  const others = hasKnownLabels(rows) ? [] : tabbedNeighbours(rows, page)
-  for (const { units } of [...rows, ...others]) units[0]!.chars[0]!.startsItem = true
-  return rows.map(({ units: [label, text] }) => ({
-    ...text!,
-    chars: [...label!.chars, ...text!.chars],
-    box: rectUnion(label!.box, text!.box),
-    wordCount: label!.wordCount + text!.wordCount,
+  const rtl = isFromRight(rows)
+  const others = rtl || hasKnownLabels(rows, false) ? [] : tabbedNeighbours(rows, page)
+  for (const { units } of [...rows, ...others]) units.at(rtl ? -1 : 0)!.chars[0]!.startsItem = true
+  return rows.map(({ units: [left, right] }) => ({
+    ...(rtl ? left! : right!),
+    chars: [...left!.chars, ...(rtl ? [gapAfter(left!, right!.box.x0)] : []), ...right!.chars],
+    box: rectUnion(left!.box, right!.box),
+    wordCount: left!.wordCount + right!.wordCount,
   }))
+}
+
+// A line that has spaces gets none for its gaps when its signs are put in reading order (rtl.ts),
+// and a label is only one before a space.
+function gapAfter({ box, chars }: LineUnit, x1: number): PdfChar {
+  const last = chars.at(-1)!
+  const x = { x0: box.x1, x1 }
+  return {
+    ...last,
+    code: 32,
+    text: ' ',
+    box: { ...last.box, ...x },
+    looseBox: { ...last.looseBox, ...x },
+    originX: box.x1,
+    isGenerated: false,
+    isHyphen: false,
+    script: 'common',
+  }
 }
 
 // The lines above and below with such a label too, whose text follows without a gap: what parts

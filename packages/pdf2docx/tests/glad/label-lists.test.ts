@@ -144,6 +144,29 @@ it('a legend of different signs stays a table', () => {
   expect(blocksOf(list(['•', '•', '•']))).toHaveLength(3)
 })
 
+it('labels on the right of Hebrew or Arabic text make a list', () => {
+  // as the pieces come from the PDF: each from left to right, the label at the right edge
+  const items = (labels: string[], text: string): Row[] =>
+    labels.map((label, i) => [
+      700 - 14 * i,
+      [text.repeat(i + 1), 300 - 5 * text.length * (i + 1)],
+      [label, 320],
+    ])
+  expect(blocksOf(items(['.1', '.2', '.3'], 'םולש'))).toEqual(
+    [1, 2, 3].map((n) => ({ list: 'ordered 0', text: 'שלום'.repeat(n) })),
+  )
+  expect(blocksOf(items(['.2.1', '.2.2', '.2.3'], 'םולש םולש'))[0]).toEqual({
+    list: 'ordered 1',
+    text: 'שלום שלום',
+  })
+  expect(blocksOf(items(['.١', '.٢', '.٣'], 'مالس'))[0]).toMatchObject({ text: '١. سلام' })
+  expect(blocksOf(items(['•', '•', '•'], 'مالس'))).toMatchObject(
+    Array(3).fill({ list: 'bullet 0' }),
+  )
+  expect(blocksOf(items(['(א', '(ב', '(ג'], 'םולש'))[0]).toMatchObject({ text: 'א) שלום' })
+  expect(blocksOf(items(['30', '10', '20'], 'םולש'))).toEqual(['table'])
+})
+
 it('a value that is missing, or a caption above, does not make a list of a table', () => {
   const values: Row[] = ['Jan.', 'Feb.', 'Mar.'].map((month, i) => [
     686 - 14 * i,
