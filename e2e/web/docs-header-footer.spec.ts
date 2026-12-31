@@ -210,6 +210,36 @@ test('a header between pages stays open for typing when a switch gives it anothe
     expect(texts).toContain(text)
 })
 
+test('editing goes on at the first page when an empty header has no strip on its own page any more', async ({
+  page,
+}) => {
+  const pages =
+    '<w:p><w:r><w:t>Body remains intact</w:t></w:r></w:p>' +
+    '<w:p><w:pPr><w:pageBreakBefore/></w:pPr><w:r><w:t>Page two</w:t></w:r></w:p>'
+  const { frame, tools } = await openDocument(page, false, pages)
+  // the first page's own strip, there while it is edited or holds something
+  const header = frame.locator('.page-wrap .page-hf-header:not(.page-gap-hf)')
+  const switchOddEven = tools.getByRole('button', {
+    name: 'Different Odd & Even Pages',
+    exact: true,
+  })
+  await openRibbonTab(frame, 'insert')
+  await frame.locator('.docs-ribbon').getByRole('button', { name: 'Header', exact: true }).click()
+  await frame.locator('[data-command="insert.header-footer-edit"][data-value="header"]').click()
+  await expect(header.locator('.page-hf-editor')).toBeFocused()
+  await switchOddEven.click()
+  const strip = frame.locator('.page-gap-hf.page-hf-header[data-hf-page-idx="1"]')
+  await strip.dblclick()
+  await expect(strip.locator('.page-hf-editor')).toBeFocused()
+  await page.keyboard.type('Even pages')
+  await switchOddEven.click()
+  await expect(header.locator('.page-hf-editor')).toBeFocused()
+  await page.keyboard.type('All pages')
+  await tools.getByRole('button', { name: 'Close Header and Footer', exact: true }).click()
+  await expect(header).toHaveText('All pages')
+  await expect(strip).toHaveText('All pages')
+})
+
 test('edits and deletes footnotes through the Svelte note list', async ({ page }, testInfo) => {
   const { frame, content } = await openDocument(page, true)
   const notes = frame.locator('.page-wrap .page-notes:not(.page-endnotes)')

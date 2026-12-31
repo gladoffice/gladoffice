@@ -58,7 +58,7 @@ function fillExcelCells(doc: Document): boolean {
     }
   if (!fills.size) return false
   for (const cell of doc.querySelectorAll<HTMLElement>('td, th')) {
-    const fill = fills.get(cell.className)
+    const fill = [...cell.classList].map((name) => fills.get(name)).find(Boolean)
     // the browser takes nothing but a colour here
     if (fill && !cell.style.backgroundColor) cell.style.backgroundColor = fill
   }
@@ -82,6 +82,9 @@ export function pushDownWebInlineStyles(html: string): string {
     const doc = new window.DOMParser().parseFromString(trustedHtml(html), 'text/html')
     const body = doc.body
     let changed = fillExcelCells(doc)
+    // it names no font, and would hide the one its code element gets
+    for (const el of body.querySelectorAll<HTMLElement>('code [style]'))
+      if (/^monospace$/i.test(el.style.fontFamily)) el.style.fontFamily = ''
     const textNodes: Text[] = []
     const collect = (el: Element): void => {
       for (const child of [...el.childNodes]) {

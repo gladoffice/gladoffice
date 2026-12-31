@@ -222,10 +222,12 @@ export function patchImageParagraphXml(xml: string, patch: ImagePatch): string {
     if (open) {
       const pPr = rawPPrOf(out.slice(open.index)) ?? ''
       const at = pPr ? out.indexOf(pPr, open.index) : open.index + open[0].length
-      const own = pPr.split('<w:pPrChange')[0]!
-      // the picture's style may centre it: only a plain paragraph is left without a w:jc
-      const left = own.includes('<w:jc ') && !own.includes('<w:pStyle ') ? null : 'left'
-      const jc = pPrWithJc(pPr, patch.align && patch.align !== 'left' ? patch.align : left)
+      // a style, the default one too, may centre it: left is written
+      let side = patch.align ?? 'left'
+      // Word's left and right are the start and end side in a right-to-left paragraph
+      if (rawBool(/<w:bidi(?:\s[^>]*)?\/>/.exec(pPr.split('<w:pPrChange')[0]!)?.[0]))
+        side = side === 'left' ? 'right' : side === 'right' ? 'left' : side
+      const jc = pPrWithJc(pPr, side)
       out = out.slice(0, at) + jc + out.slice(at + pPr.length)
     }
   }
@@ -3341,7 +3343,9 @@ function tableModelXml(
   const gridRecord =
     gridChange && !gridChange.resolved
       ? `<w:tblGridChange w:id="${escapeXmlAttr(gridChange.id ?? '0')}"><w:tblGrid>${gridChange.oldXml ?? ''}</w:tblGrid></w:tblGridChange>`
-      : ''
+      : gridChange === undefined && originalTableXml
+        ? firstElement(firstElement(originalTableXml, 'w:tblGrid'), 'w:tblGridChange')
+        : ''
   const grid = `<w:tblGrid>${widths.map((width) => `<w:gridCol w:w="${width}"/>`).join('')}${gridRecord}</w:tblGrid>`
   const kept = keptRows(model, originalTableXml)
   const rows = model.rows

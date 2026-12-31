@@ -313,7 +313,7 @@ export function createDocumentEvents(
     if (!kind) return
     const si = Number(el.dataset.hfSection ?? 0)
     const variant = shown ?? (el.dataset.hfVariant as HfView | undefined) ?? 'default'
-    const pageIdx = Number(el.dataset.hfPageIdx ?? 0)
+    let pageIdx = Number(el.dataset.hfPageIdx ?? 0)
     const page = el.dataset.hfPage ?? '1'
     const resolved = hf.hfResolveAt(si, kind, variant)
     const place = () => [hf.hfSections.length, hf.hfSections[si]?.lastBlockIndex].join()
@@ -346,15 +346,21 @@ export function createDocumentEvents(
     hfEditorRef.current = handle
     setHfEditing({ kind, section: si, variant, pageIdx, owner: resolved.owner })
     // a re-pagination (Link to Previous, distance, another strip's commit) rebuilds the
-    // gap widgets: the open editor moves into the strip's new element instead of dying
-    const selector = `.page-gap-hf.page-hf-${kind}[data-hf-page-idx="${pageIdx}"]`
+    // gap widgets: the open editor moves into the new element of a strip that shows the same
+    // header, on its own page where that still does
+    const selector = `.page-gap-hf.page-hf-${kind}[data-hf-section="${si}"][data-hf-variant="${variant}"]`
     const watch = () => {
       if (hfEditorRef.current !== handle) return
       if (!host.isConnected) {
-        const next = options.root()?.querySelector<HTMLElement>(selector)
+        const strips = [...(options.root()?.querySelectorAll<HTMLElement>(selector) ?? [])]
+        const next = strips.find((s) => s.dataset.hfPageIdx === String(pageIdx)) ?? strips[0]
         if (!next) {
           handle.exit()
           return
+        }
+        if (next.dataset.hfPageIdx !== String(pageIdx)) {
+          pageIdx = Number(next.dataset.hfPageIdx)
+          setHfEditing({ kind, section: si, variant, pageIdx, owner: resolved.owner })
         }
         saved = Array.from(next.childNodes)
         next.replaceChildren(handle.editor.view.dom)

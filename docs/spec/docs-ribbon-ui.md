@@ -59,7 +59,7 @@ Different Odd & Even keep the strip of the first page open for typing`,
 `apps/docs/tests/coverage-b-header-footer.test.ts`). A strip between two pages does the same, and
 stays open when Link to Previous is switched off: its editor opens at once on the text the page has after the switch, and moves
 into the strip the page layout draws next, so nothing typed is lost (`a header between pages stays
-open for typing when a switch gives it another text`, `e2e/web/docs-header-footer.spec.ts`).
+open for typing when a switch gives it another text`, `editing goes on at the first page when an empty header has no strip on its own page any more`, `e2e/web/docs-header-footer.spec.ts`). An editor only ever moves into a strip of the same section and kind of header.
 
 The alignment buttons show the paragraph's own alignment, else that of its style (`Docs Paragraph
 shows the alignment of the style where the paragraph names none`,

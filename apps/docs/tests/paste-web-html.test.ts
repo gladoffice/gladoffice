@@ -94,13 +94,13 @@ describe('formatting of a web page', () => {
         '.xl66 {mso-pattern:auto none; background:yellow}\n.xl67{background:url(https://a.example/x)}\n' +
         '.xl68{font-weight:700}--></style></head><body><table><tr><td class=xl65>a</td>' +
         '<td class=xl66>b</td><td class=xl67>c</td><td class=xl68>d</td>' +
-        '<td class=xl65 style="background:red">e</td></tr></table></body></html>',
+        '<td class=xl65 style="background:red">e</td><td class="xl65 bold">f</td></tr></table></body></html>',
     )
     const fills: unknown[] = []
     doc.descendants(
       (node) => void (node.type.name === 'docTableCell' && fills.push(node.attrs.fill)),
     )
-    expect(fills).toEqual(['DDEBF7', 'FFFF00', null, null, 'FF0000'])
+    expect(fills).toEqual(['DDEBF7', 'FFFF00', null, null, 'FF0000', 'DDEBF7'])
   })
 
   it('keeps superscript inside a sized span of a table cell', () => {
@@ -120,15 +120,16 @@ describe('formatting of a web page', () => {
     const runs = runStyles(
       paste(
         '<p style="font-family:Georgia">Run <code>npm</code> or <code style="font-family:monospace">bun</code>' +
-          ' or <code style="font-family:Courier New">make</code></p><table><tr><td><code>ls</code> it</td></tr></table>',
+          ' or <code style="font-family:Courier New">make</code></p><p><code><span style="font-family:monospace">cd</span></code></p><table><tr><td><code>ls</code> it</td></tr></table>',
       ),
     )
     const font = (text: string) => runs.find((run) => run.text.trim() === text)?.attrs?.font ?? null
-    expect(['Run', 'npm', 'bun', 'make', 'ls', 'it'].map(font)).toEqual([
+    expect(['Run', 'npm', 'bun', 'make', 'cd', 'ls', 'it'].map(font)).toEqual([
       'Georgia',
       'Consolas',
       'Consolas',
       'Courier New',
+      'Consolas',
       'Consolas',
       null,
     ])

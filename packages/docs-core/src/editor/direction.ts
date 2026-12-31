@@ -83,7 +83,8 @@ export function alignAttrAt(doc: PmNode, pos: number, align: Align, styles: Styl
   for (let depth = $pos.depth; !styled && depth > 0; depth--) {
     const look = styles?.get(String($pos.node(depth).attrs.tblStyleId ?? ''))?.tableDisplay
     const parts = look && [look, ...(Object.values(look) as TableCondFormat[])]
-    styled = parts?.find((part) => part.paraJc)?.paraJc
+    // whichever part the cell is in: any other side than this one has to be overruled
+    styled = parts?.find((part) => part.paraJc && part.paraJc !== align)?.paraJc
   }
   return alignAttrFor(align, effectiveBidi(attrs), styled)
 }

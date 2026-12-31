@@ -15,7 +15,8 @@ type Parsed = Parameters<Parameters<typeof editAndSave>[1]>[1]
 
 const STYLES =
   '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:pPr><w:jc w:val="center"/></w:pPr></w:style>' +
-  '<w:style w:type="table" w:styleId="Calendar"><w:name w:val="Calendar"/><w:tblStylePr w:type="firstRow"><w:pPr><w:jc w:val="center"/></w:pPr></w:tblStylePr></w:style>'
+  '<w:style w:type="table" w:styleId="Calendar"><w:name w:val="Calendar"/><w:tblStylePr w:type="firstRow"><w:pPr><w:jc w:val="center"/></w:pPr></w:tblStylePr></w:style>' +
+  '<w:style w:type="table" w:styleId="Mixed"><w:name w:val="Mixed"/><w:pPr><w:jc w:val="left"/></w:pPr><w:tblStylePr w:type="firstRow"><w:pPr><w:jc w:val="center"/></w:pPr></w:tblStylePr></w:style>'
 const TITLE = `<w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr>${run('Head')}</w:p>`
 const cellOf = (paragraph: string, style = '') =>
   `<w:tbl><w:tblPr>${style}<w:tblW w:w="4000" w:type="dxa"/></w:tblPr><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="4000" w:type="dxa"/></w:tcPr>${paragraph}</w:tc></w:tr></w:tbl><w:p/>`
@@ -57,8 +58,10 @@ it('a cell takes left over the style of its text and of its table', async () => 
   const act = (editor: Editor, parsed: Parsed) =>
     void setCellAlignment('top', 'left', parsed.styles)(editor.state, editor.view.dispatch)
   expect(await savedAfter(cellOf(TITLE), act)).toContain(LEFT)
-  const table = cellOf(`<w:p>${run('Head')}</w:p>`, '<w:tblStyle w:val="Calendar"/>')
-  expect(await savedAfter(table, act)).toContain(LEFT)
+  for (const style of ['Calendar', 'Mixed']) {
+    const table = cellOf(`<w:p>${run('Head')}</w:p>`, `<w:tblStyle w:val="${style}"/>`)
+    expect(await savedAfter(table, act)).toContain(LEFT)
+  }
   expect(await savedAfter(cellOf(`<w:p>${run('Head')}</w:p>`), act)).not.toContain('w:jc')
 })
 

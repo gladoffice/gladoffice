@@ -46,10 +46,13 @@ it('setTableProperties sets the alignment, the default cell margins and row brea
 
 it('setTableProperties reverses the columns of a table in the file and turns them back', async () => {
   const cell = (text: string) => `<w:tc><w:p><w:r><w:t>${text}</w:t></w:r></w:p></w:tc>`
+  // a pending change of the widths stays with the table
+  const widths =
+    '<w:tblGridChange w:id="1"><w:tblGrid><w:gridCol w:w="2500"/><w:gridCol w:w="1500"/></w:tblGrid></w:tblGridChange>'
   let bytes = await buildDocx({
     bodyXml:
       '<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="0" w:type="auto"/></w:tblPr>' +
-      `<w:tblGrid><w:gridCol/><w:gridCol/></w:tblGrid><w:tr>${cell('a')}${cell('b')}</w:tr></w:tbl><w:p/>`,
+      `<w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/>${widths}</w:tblGrid><w:tr>${cell('a')}${cell('b')}</w:tr></w:tbl><w:p/>`,
   })
   for (const rightToLeft of [true, false]) {
     const doc = await parseDocx(bytes)
@@ -70,6 +73,7 @@ it('setTableProperties reverses the columns of a table in the file and turns the
     expect(!!table.bidiVisual).toBe(rightToLeft)
     expect(table.rows[0]!.map(({ paras }) => paras)).toEqual([['a'], ['b']])
     expect(table.tblStyleId).toBe('TableGrid')
+    expect(again.blocks[0]!.originalXml).toContain(widths)
   }
 })
 
