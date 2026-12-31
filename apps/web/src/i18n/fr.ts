@@ -853,6 +853,7 @@ export default {
     '« {name} » contient un fichier volumineux ({size}). L’historique garde une copie complète à chaque modification, ce qui augmente d’autant la taille du dossier.',
   gitIgnoresDocument:
     'Git ignore «\u00a0{path}\u00a0»\u00a0: les versions de «\u00a0{name}\u00a0» sont donc conservées sur cet appareil et non dans l’historique du dossier.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Enregistrer avec une note…',

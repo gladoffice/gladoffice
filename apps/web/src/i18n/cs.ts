@@ -832,6 +832,7 @@ export default {
     '„{name}“ obsahuje velký soubor ({size}). Historie uchovává úplnou kopii při každé změně, takže se složka pokaždé o tolik zvětší.',
   gitIgnoresDocument:
     'Git ignoruje „{path}“, takže verze dokumentu „{name}“ se uchovávají na tomto zařízení, ne v historii složky.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Uložit s poznámkou…',

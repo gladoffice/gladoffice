@@ -2,7 +2,7 @@
 /**
  * The viewer frame every viewer shares (docs/spec/viewers.md, The viewer frame): the File
  * row with Open and Save As, the viewer's content below it, and Save As through the
- * viewer's converters. A viewer never edits its file.
+ * viewer's converters. A viewer never edits its file, but for the hex viewer (`edits`).
  */
 import type { OfficeFile, PlaybackCommand, SaveFormat } from '@gladoffice/platform'
 
@@ -31,6 +31,16 @@ export interface Viewer {
   mountActions?(target: HTMLElement): () => void
   setLang?(lang: string): void
   focus?(): void
+  /**
+   * a viewer that changes its file in place (the hex viewer): the tab then saves as an editor's
+   * does, and the shell's kind has `editsFile`; the viewer reports each change with `onEdit`
+   */
+  edits?: {
+    capture(): { bytes: Uint8Array; rev: number }
+    undo(): boolean
+    redo(): boolean
+    setReadOnly(readOnly: boolean): void
+  }
   /** the tab's playback control (`EditorHandle.playback`; docs/spec/shell.md) */
   playback?(command: PlaybackCommand): void
   /**

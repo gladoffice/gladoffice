@@ -4,22 +4,35 @@ import { mount, unmount } from 'svelte'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { sniffMagic } from '@gladoffice/platform/magic'
 import type { Viewer } from '@gladoffice/viewer-kit'
+import { HexEdits } from './edits'
 import HexView from './HexView.svelte'
 import { stringsFor, uiLang } from './i18n'
 
 export async function openHex(file: OfficeFile, context: EditorContext): Promise<Viewer> {
   const lang = uiLang(context.lang)
-  // the bytes never change and are never proxied (they may be 64 MiB)
-  const bytes = $state.raw(file.bytes)
+  const edits = new HexEdits(file.bytes)
   const format = sniffMagic(file.bytes)?.label
-  const props = $state({ lang, strings: await stringsFor(lang) })
+  const props = $state({ lang, strings: await stringsFor(lang), readOnly: false, rev: 0 })
   let focus: (() => void) | undefined
+  let show: ((offset: number) => void) | undefined
+  const changed = () => {
+    props.rev = edits.rev
+    context.onEdit?.(edits.rev)
+  }
+  const step = (offset: number | undefined) => {
+    if (offset === undefined) return false
+    changed()
+    show?.(offset)
+    return true
+  }
+  const undo = () => !props.readOnly && step(edits.undo())
+  const redo = () => !props.readOnly && step(edits.redo())
   return {
     mount(target) {
       const view = mount(HexView, {
         target,
         props: {
-          bytes,
+          edits,
           format,
           chosen: !!context.chosen,
           get lang() {
@@ -28,13 +41,31 @@ export async function openHex(file: OfficeFile, context: EditorContext): Promise
           get strings() {
             return props.strings
           },
-          ready: (callback: () => void) => (focus = callback),
+          get readOnly() {
+            return props.readOnly
+          },
+          get rev() {
+            return props.rev
+          },
+          changed,
+          undo,
+          redo,
+          ready: (focuses: () => void, shows: (offset: number) => void) => {
+            focus = focuses
+            show = shows
+          },
         },
       })
       return () => void unmount(view)
     },
-    // read-only, and no format to convert to: Save As offers nothing
+    // no format to convert to: Save As writes the same bytes elsewhere
     converters: [],
+    edits: {
+      capture: () => ({ bytes: edits.bytes(), rev: edits.rev }),
+      undo,
+      redo,
+      setReadOnly: (readOnly) => (props.readOnly = readOnly),
+    },
     async setLang(code) {
       const next = uiLang(code)
       const strings = await stringsFor(next)
@@ -42,6 +73,6 @@ export async function openHex(file: OfficeFile, context: EditorContext): Promise
       props.strings = strings
     },
     focus: () => focus?.(),
-    reader: () => import('./reader').then((m) => m.hexReader(file.bytes)),
+    reader: () => import('./reader').then((m) => m.hexReader(file.bytes, edits)),
   }
 }

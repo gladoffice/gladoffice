@@ -854,6 +854,7 @@ export default {
     '„{name}“ enthält eine große Datei ({size}). Im Verlauf wird bei jeder Änderung eine vollständige Kopie gespeichert. Der Ordner wächst jedes Mal um diese Größe.',
   gitIgnoresDocument:
     'Git ignoriert „{path}“, daher werden Versionen von „{name}“ auf diesem Gerät abgelegt und nicht im Verlauf des Ordners.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Mit Notiz speichern…',

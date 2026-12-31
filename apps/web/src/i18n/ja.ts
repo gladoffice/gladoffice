@@ -836,6 +836,7 @@ export default {
     '「{name}」には大きなファイル（{size}）が含まれています。変更ごとにファイル全体のコピーが履歴に残るため、そのたびにフォルダーの容量が同じ分だけ増えます。',
   gitIgnoresDocument:
     'Gitが「{path}」を無視するため、「{name}」のバージョンはフォルダーの履歴ではなく、このデバイスに保存されます。',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'メモを付けて保存…',

@@ -779,6 +779,7 @@ export default {
     '“{name}”中有一个大文件（{size}）。历史记录会为每次更改保留完整副本，因此文件夹每次都会增加这么多空间。',
   gitIgnoresDocument:
     'Git忽略了“{path}”，因此“{name}”的版本保留在此设备上，而不在文件夹的历史记录中。',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: '保存并添加备注…',

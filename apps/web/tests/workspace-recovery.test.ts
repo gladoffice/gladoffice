@@ -1114,6 +1114,18 @@ it('recovery copies no tab claims are offered in one notice, to restore or disca
   )
 })
 
+it('a recovery copy only its bytes place, as a hex edit is, is offered and opens as hex', async () => {
+  await platform.autosave.put(officeFile('raw', 'mystery.xyz', '\u0000\u0001\u0002'))
+  await workspace.restoreSession('home')
+  const [, , actions] = f.notify.mock.calls[0] as unknown as [
+    unknown,
+    unknown,
+    { run(): Promise<void> }[],
+  ]
+  await actions[0]!.run()
+  expect(workspace.workspace.tabs.map(({ kind, dirty }) => [kind, dirty])).toEqual([['hex', true]])
+})
+
 it('Clear history keeps the files open tabs show', async () => {
   const other = officeFile('other', 'Other.docx', 'other')
   await storage.write([
