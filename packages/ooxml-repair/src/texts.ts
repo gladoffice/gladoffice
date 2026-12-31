@@ -103,6 +103,7 @@ function runUnits(run: El, wraps: readonly Wrap[], link: boolean, lang: string):
     link: linked,
     key: clean,
     xml: (now = words) => {
+      // eslint-disable-next-line no-control-regex -- the characters XML 1.0 does not allow
       const shown = escapeText(now.replace(/[\0-\x08\v\f\x0e-\x1f]/g, ''))
       return word
         ? `<${tag}>${wordFormat(clean, prefix, lang, now)}<${prefix}t xml:space="preserve">${shown}</${prefix}t></${tag}>`

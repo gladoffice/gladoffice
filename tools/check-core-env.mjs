@@ -179,6 +179,7 @@ const ALLOWED_SUBPATHS = new Set([
   // the artboard model's font fallbacks, script tables and hosted-font list, and the
   // yield helper
   '@gladoffice/fonts/fallback',
+  '@gladoffice/fonts/drawn-width',
   '@gladoffice/fonts/scripts',
   '@gladoffice/fonts/hosted/manifest.json',
   '@gladoffice/fonts/hosted',
