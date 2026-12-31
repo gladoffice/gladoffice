@@ -2,6 +2,7 @@
 // @vitest-environment jsdom
 // Paste a table (docs/spec/conversions.md, Slides and Design).
 import { describe, expect, it } from 'vitest'
+import { clearToast, lastToast } from '../../dev/src/toasts'
 import { GLAD_CLIPBOARD, pasteRoute } from './paste-route'
 import { createPastedTable, parseHtmlTable, parseTsv, tableFromClipboard } from './paste-table'
 
@@ -58,6 +59,19 @@ describe('paste a table', () => {
     expect(
       pasteRoute({ typing: false, types: [GLAD_CLIPBOARD, 'text/plain'], html: '', text: tsv }),
     ).toBe('own')
+  })
+
+  it('a table longer than 500 rows says that its first 500 came in', () => {
+    const text = (rows: number) => 'a\tb\n'.repeat(rows)
+    const html = (rows: number) => `<table>${'<tr><td>a</td><td>b</td></tr>'.repeat(rows)}</table>`
+    clearToast()
+    expect(tableFromClipboard('', text(500))).toHaveLength(500)
+    expect(tableFromClipboard(html(500), '')).toHaveLength(500)
+    expect(lastToast()).toBeNull()
+    expect(tableFromClipboard('', text(501))).toHaveLength(500)
+    expect(lastToast()?.text).toBe('501 rows (first 500)')
+    expect(tableFromClipboard(html(620), text(620))).toHaveLength(500)
+    expect(lastToast()?.text).toBe('620 rows (first 500)')
   })
 
   it('a pasted row span ends with its row group', () => {

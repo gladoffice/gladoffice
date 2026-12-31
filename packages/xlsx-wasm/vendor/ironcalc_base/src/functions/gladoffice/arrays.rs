@@ -554,6 +554,30 @@ impl Model<'_> {
         self.evaluate_node_in_context(arg, cell)
     }
 
+    /// The numbers of a calculated array in AGGREGATE. Hidden rows and nested totals count in
+    /// one whatever the option says, as Microsoft documents. A function over a range is left to
+    /// Excel, as in SUMPRODUCT.
+    pub(crate) fn aggregate_array(&mut self, arg: &Node, skip_errors: bool, cell: CellReferenceIndex)
+        -> Result<Vec<f64>, CalcResult> {
+        let held = || not_computed(cell, "AGGREGATE");
+        if !produces_array(arg) && super::calls_function(arg) { return Err(held()); }
+        let value = {
+            let _context = ArrayContext::enter(None);
+            self.array_argument(arg, cell)
+        };
+        if !matches!(value, CalcResult::Array(_)) { return Err(held()); }
+        let mut numbers = Vec::new();
+        for item in self.grid_of(&value, cell)?.into_iter().flatten() {
+            match item {
+                CalcResult::Number(n) => numbers.push(n),
+                CalcResult::Error { error: Error::NIMPL, .. } => return Err(held()),
+                e @ CalcResult::Error { .. } if !skip_errors => return Err(e),
+                _ => {}
+            }
+        }
+        Ok(numbers)
+    }
+
     fn argument_grid(&mut self, arg: &Node, cell: CellReferenceIndex) -> Result<Grid, CalcResult> {
         let value = self.array_argument(arg, cell);
         if value.is_error() && !matches!(arg, Node::ReferenceKind { .. }) {
