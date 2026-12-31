@@ -9,7 +9,7 @@ fonts, script fallback, font bytes for PDF writers, and the shared `FontPicker`.
 ## API
 
 Exports `.`, `./device`, `./urls`, `./fallback`, `./metric-compatible`, `./width`, `./picture`,
-`./woff2`, `./embed`, `./FontPicker.svelte`, `./FontEmbedList.svelte`, `./FontScopeChoice.svelte`,
+`./woff2`, `./embed`, `./identify`, `./FontPicker.svelte`, `./FontEmbedList.svelte`, `./FontScopeChoice.svelte`,
 `./hosted/manifest.json`:
 
 - `ensureFont(family, weight?, text?)`: loads only the faces and unicode-range shards needed.
@@ -22,6 +22,8 @@ Exports `.`, `./device`, `./urls`, `./fallback`, `./metric-compatible`, `./width
 - `./embed` (font embedding on save; loaded on use, not re-exported from `.`): `familyStatus`,
   `fontEmbedRows`, `chosenFamilies`, `embedFaces` and the slice merger `mergeSlices`, with the
   shared types of `@gladoffice/platform/font-embed`.
+- `./identify` (loaded on use): `identifyFont(picture, words, options)`, the served fonts nearest to a
+  line of recognized text, and `placeText`, where that text goes in one of them.
 - `FontPicker.svelte`: hosts translate its English strings (`FONT_PICKER_STRINGS`).
 - `FontEmbedList.svelte`: the Embed fonts switch and per-font list (docs/spec/font-embedding.md,
   2 and 3) for Save As, Document properties and the SVG export; props `embedding`
@@ -36,7 +38,8 @@ Exports `.`, `./device`, `./urls`, `./fallback`, `./metric-compatible`, `./width
 - `src/`: catalogue, loader, device fonts, fallback (`scripts.mjs`, plain JS shared with Node).
 - `hosted/`: font files, `manifest.json`, per-family `faces.json`; pinned in `packs.json`, fetched
   by `bun run assets:fetch`, written by `packages/templates/tools/fonts/fetch.mjs` and `slice.py`;
-  never hand-edit.
+  never hand-edit. `hosted/font-shapes/` is written by `bun tools/font-shapes/make.ts` (repository
+  root) after a change of the fonts.
 - `tools/`: `slice.py` (pinned non-Google families, `*.json` recipes); `woff2.mjs` (`packages/ui/src/fonts`).
 
 ## Test
@@ -51,4 +54,4 @@ Exports `.`, `./device`, `./urls`, `./fallback`, `./metric-compatible`, `./width
 
 ## Spec
 
-[docs/spec/fonts.md](../../docs/spec/fonts.md), [docs/spec/font-embedding.md](../../docs/spec/font-embedding.md), [docs/spec/architecture.md](../../docs/spec/architecture.md) (Fonts site).
+[docs/spec/fonts.md](../../docs/spec/fonts.md) (Identify a font), [docs/spec/font-embedding.md](../../docs/spec/font-embedding.md), [docs/spec/architecture.md](../../docs/spec/architecture.md) (Fonts site).

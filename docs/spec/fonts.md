@@ -1131,6 +1131,52 @@ Acceptance:
 - `an export does not name a font drawn in its metric-compatible face`
 - `HTML and SVG exports embed a granted device font whose license allows it`
 
+## Identify a font
+
+Which of the fonts we serve is the text in a picture set in (decision 2026-11-27, built
+2026-12-31)? `identifyFont` in `@gladoffice/fonts/identify` answers for one line of
+recognized text, with no trained model: the words are known, so each font can be drawn and
+compared. The image editor and its AI op use it (image-editor.md, Recognize text), and through
+the op the command line and MCP.
+
+- **In:** the picture and the line's words with their boxes and confidence, as OCR gives them.
+  The line is cut out, reduced to about 48 px tall and levelled (up to 8° either way); ink and
+  ground are told apart by colour, so light text on dark works too.
+- **Shortlist.** A descriptor file holds, for each face, six numbers for each Latin letter,
+  digit and common sign: advance, left edge, width, bottom, top, and the share of its box that
+  is inked. They predict the known words' proportions, density and profile; the 24 nearest
+  families go on. Weights between the described ones are interpolated.
+- **Draw and compare.** Each family on the shortlist is loaded, the up to three words that say
+  most (long, surely read) are drawn into their ink boxes and compared with the picture. A word
+  weighs by its length and by its confidence squared: a misread word compares wrong letters.
+- **Chinese, Japanese, Korean, Greek, Cyrillic, Arabic and the other scripts** have no
+  descriptors: every family of the script (at most 40) is drawn, on about four characters. Kana
+  and Hangul name their language; Han alone is taken by the OCR language, else as Simplified
+  Chinese. A line that mixes such a script with Latin is compared by the former.
+- **Out:** up to five families, best first, each with its weight and slant, the text's colour,
+  and the levelled line, from which `placeText` measures the size, start, baseline and turn of
+  the text in a chosen font. Null when the words cannot be told from the ground.
+- **A font we do not serve** gets the nearest look-alikes; nothing says that it is not the font.
+- **The file** is `packages/fonts/hosted/font-shapes/<sha>.bin` (gzip, at most 150 KB), loaded
+  on first use from where the fonts are. `bun tools/font-shapes/make.ts` writes it and its name
+  in `src/identify/load.ts`: run it after a change of the hosted fonts, and add the file to
+  their asset pack. The font site and a build with its own fonts serve the folder beside the
+  families.
+- **Measured** with `tools/font-shapes/made-set.py` (test pictures drawn by FreeType, not by
+  our own rasteriser) and `measure.ts`: in 720 Latin lines of 60 families (16 to 40 px; clean, light on dark, JPEG,
+  turned up to a few degrees; word boxes a little off, the words right) the right family is first
+  in 86 % and among the five in 96 %, a font of the right class first in 99 %; from 24 px, 88 %
+  and 97 %. In 204 Simplified Chinese lines 83 % and 100 %, in 429 Japanese ones 80 % and 97 %.
+  About 0.2 s a line once the fonts are loaded. Real photographs, and words read wrong, do worse.
+
+Acceptance (`packages/fonts/tests/identify.test.ts`): `the descriptors come back from their
+file as they were written`, `finds a line set in Lato first, with its colour` (and five other
+families), `tells a bold from a regular`, `places the text at the size, start and baseline it
+was read from`, `a line turned by a few degrees is measured level and placed turned`, `a
+Japanese line is compared with the Japanese fonts, without descriptors`, `gives nothing for
+words that cannot be told from the ground, and stops when asked`, `the hosted descriptors are
+the pinned file, small, and hold the fonts`.
+
 ## Rules that change
 
 - `editors.md` (Design, Fonts) and `architecture.md` (font catalog) said the picker offers
