@@ -1517,6 +1517,7 @@ page, the CLI and MCP only call it.
   it). A picture is one open document (`packages/image-editor/src/batch/recipe.ts`), written once in its final format:
   its own, PNG where that is not written (HEIC, camera RAW), or the exported picture format. `export` to another kind of file
   gives the result to that file's converter; a picture goes there as a PNG, or a JPEG when the recipe has `image-compress`.
+- **A PDF watermark's logo is not compressed**: it sits in a form, whose pictures `pdf-compress` leaves.
 - **Files that do not fit** are named with their reason, as 10.3's skipped files: another kind,
   no such target, an animated picture (a step would keep one frame), `image-compress` where the written format has
   no quality.
@@ -1550,7 +1551,7 @@ page, the CLI and MCP only call it.
     chart data, fields other than a link's words and a table of contents, locked and data-bound
     controls, deleted text, a table's column names (formulas name them), link addresses, sheet
     names, properties, alternative text and an Excel comment that mentions somebody (the mention
-    names its place in the text). The notes say how many places still show the text, and
+    names its place in the text), with its thread's copy for older Excel. The notes say how many places still show the text, and
     when it was not found; then the bytes are the file's own. Excel recalculates on opening.
   - `office-compress` takes a new picture only when it is smaller, and the new file likewise. It
     knows PNG and JPEG by their first bytes. It leaves pictures under 50 KB, JPEGs that Exif turns

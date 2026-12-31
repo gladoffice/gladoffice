@@ -4,7 +4,7 @@
 // what only removed parts used and rebuilds the zip with every other part as it was.
 import { unzipSync, zipSync } from 'fflate'
 import { repairPackage } from '../index'
-import { entryTimes } from '../zip'
+import { entryTimes, zipLevel } from '../zip'
 import { dropContentLists } from '../old-content'
 import { relType } from '../opc'
 import { resolveTarget, type Kind } from '../package'
@@ -346,7 +346,7 @@ export class Pkg {
       entries[n] = [
         content,
         {
-          level: /\.(xml|rels|bin|vml|emf|wmf|bmp)$/i.test(n) ? 6 : 0,
+          level: zipLevel(n),
           mtime: times.get(n) ?? fallback,
         },
       ]

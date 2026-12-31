@@ -124,6 +124,28 @@ const columnNames = (pkg: Pkg): Set<string> =>
       .map((el) => columnName(decode(attr(el, 'name') ?? ''))),
   )
 
+const hasMention = (comment: El) => children(comment).some((kid) => localName(kid) === 'mentions')
+
+/** The authors that the old copies of threads with a mention have: `tc=` and the first comment's id. */
+const mentionAuthors = (pkg: Pkg): Set<string> =>
+  new Set(
+    pkg
+      .parts()
+      .filter((part) => /^xl\/threadedComments\//i.test(part))
+      .flatMap((part) => pkg.xml(part) ?? [])
+      .flatMap(walk)
+      .filter((el) => localName(el) === 'threadedComment' && hasMention(el))
+      .map((el) => `tc=${attr(el, 'parentId') ?? attr(el, 'id')}`.toLowerCase()),
+  )
+
+/** the author of an Excel note's `text` */
+function noteAuthor(text: El, root: El): string | undefined {
+  const at = attr(text.parent!, 'authorId')
+  const authors = children(root).find((el) => localName(el) === 'authors')
+  const author = at && authors && children(authors)[Number(at)]
+  return author ? textOf(author).toLowerCase() : undefined
+}
+
 const isLine = (el: El, kind: Kind): boolean =>
   /^(?:[wa]:p|p:text)$/.test(el.name) ||
   (kind === 'xlsx' &&
@@ -142,6 +164,7 @@ export async function replaceOfficeText(
   const words = kind === 'xlsx' ? allowed.replace(/_(?=x[0-9a-f]{4}_)/gi, '_x005F_') : allowed
   const pkg = Pkg.open(bytes)
   const columns = columnNames(pkg)
+  const mentions = mentionAuthors(pkg)
   const count = (text: string) => text.match(pattern)?.length ?? 0
   let replaced = 0
   let left = pkg.allRels().filter(([, rel]) => rel.external && count(decode(rel.target)) > 0).length
@@ -166,8 +189,9 @@ export async function replaceOfficeText(
           : localName(el) === 'text' && !children(el).length
             ? [el]
             : undefined
-      // a mention names its place in the text
-      if (whole?.[0] === el && children(el.parent!).some((kid) => localName(kid) === 'mentions'))
+      // a mention names its place in the text; the thread's old copy stays with it
+      if (whole?.[0] === el && hasMention(el.parent!)) continue
+      if (mentions.size && localName(el) === 'text' && mentions.has(noteAuthor(el, root) ?? ''))
         continue
       const pieces =
         whole?.map((one) => ({ el: one, text: textOf(one) })) ?? piecesOf(el, fields.get(story)!)

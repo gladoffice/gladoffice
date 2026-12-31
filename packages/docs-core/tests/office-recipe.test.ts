@@ -132,8 +132,8 @@ it("a workbook's texts change, its column names and numbers do not", async () =>
 })
 
 it('a column name with a line break is known, and notes keep their spaces', async () => {
-  const note = (...texts: string[]) =>
-    `<comment ref="A1" authorId="0"><text>${texts.map((text) => `<r><t>${text}</t></r>`).join('')}</text></comment>`
+  const note = (author: number, ...texts: string[]) =>
+    `<comment ref="A1" authorId="${author}"><text>${texts.map((text) => `<r><t>${text}</t></r>`).join('')}</text></comment>`
   const thread = 'http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments'
   const source = pack('xl/workbook.xml', {
     'xl/workbook.xml': `<workbook ${X}><sheets><sheet name="S" sheetId="1" r:id="r1"/></sheets></workbook>`,
@@ -151,19 +151,21 @@ it('a column name with a line break is known, and notes keep their spaces', asyn
       '<Relationship Id="r3" Type="http://schemas.microsoft.com/office/2017/10/relationships/threadedComment" Target="../threadedComments/threadedComment1.xml"/>',
     ),
     'xl/tables/table1.xml': `<table ${X} id="1" name="T" displayName="T" ref="A1:A2"><tableColumns count="1"><tableColumn id="1" name="Acme_x000a_name"/></tableColumns></table>`,
-    'xl/comments1.xml': `<comments ${X}><authors><author>A</author></authors><commentList>${note('By Ac', 'me here')}</commentList></comments>`,
-    'xl/threadedComments/threadedComment1.xml': `<ThreadedComments xmlns="${thread}"><threadedComment ref="A1" id="1"><text>Acme thread</text></threadedComment><threadedComment ref="A1" id="2"><text>@Jo Acme</text><mentions><mention startIndex="0" length="3"/></mentions></threadedComment></ThreadedComments>`,
+    'xl/comments1.xml': `<comments ${X}><authors><author>A</author><author>tc={1F}</author><author>tc={2F}</author></authors><commentList>${note(0, 'By Ac', 'me here')}${note(1, 'Copy: Acme thread')}${note(2, 'Copy: Acme first, @Jo Acme')}</commentList></comments>`,
+    'xl/threadedComments/threadedComment1.xml': `<ThreadedComments xmlns="${thread}"><threadedComment ref="A1" id="{1F}"><text>Acme thread</text></threadedComment><threadedComment ref="A2" id="{2F}"><text>First</text></threadedComment><threadedComment ref="A2" id="{3F}" parentId="{2F}"><text>@Jo Acme</text><mentions><mention startIndex="0" length="3"/></mentions></threadedComment></ThreadedComments>`,
   })
   const { bytes, notes } = await runOfficeSteps(source, 'xlsx', replace('Acme', 'Glad'), env)
   expect(part(bytes, 'xl/sharedStrings.xml')).toMatch(/Acme\nname.*<t>Glad<\/t>/s)
   const comments = part(bytes, 'xl/comments1.xml')
   expect(comments).toContain('By Glad')
   expect(comments).toContain('<t xml:space="preserve"> here</t>')
+  expect(comments).toContain('Copy: Glad thread')
+  expect(comments).toContain('Copy: Acme first, @Jo Acme')
   const threads = part(bytes, 'xl/threadedComments/threadedComment1.xml')
   expect(threads).toContain('Glad thread')
   expect(threads).toContain('@Jo Acme')
-  // the column's name and the comment that mentions somebody
-  expect(notes).toEqual([{ code: 'left', find: 'Acme', n: 2 }])
+  // the column's name, the comment that mentions somebody and twice in its thread's old copy
+  expect(notes).toEqual([{ code: 'left', find: 'Acme', n: 4 }])
 })
 
 it('a file that compressing would enlarge stays as it is', async () => {
