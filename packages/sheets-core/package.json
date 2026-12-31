@@ -24,6 +24,7 @@
     "./region-input": "./src/region-input.ts",
     "./numfmt-dbnum": "./src/numfmt-dbnum.ts",
     "./formula-functions": "./src/formula-functions.ts",
+    "./film-table": "./src/film-table.ts",
     "./filter-conditions": "./src/filter-conditions.ts",
     "./sheet-filters": "./src/sheet-filters.ts",
     "./workbook-html": "./src/workbook-html.ts",

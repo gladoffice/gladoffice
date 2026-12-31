@@ -6,7 +6,7 @@ import type { CanvasElement, ElementAnimation, ElementTime, MediaElement, Page }
 import { autoplays, clipSettings } from '../video/model'
 import { textParagraphs } from '../text/runs'
 import { animationKind, effectsOf } from './effects'
-import { countUpFrames } from './countup'
+import { countStepFrames } from './countup'
 import { cssEasing, easing } from './easing'
 import { CLIPS, withEnds, type MotionKeyframe } from './frame'
 import type { EffectContext, ParamValue } from './registry'
@@ -163,7 +163,7 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
       continue
     }
     if (a.effect === 'count-up' && el.type === 'text') {
-      const count = countUpFrames(el.text, a.duration, a.easing)
+      const count = countStepFrames(el.text, a)
       if (count) step.count = count
     }
     const rest = paragraphSteps(el, a, step)

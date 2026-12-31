@@ -1,0 +1,184 @@
+// SPDX-License-Identifier: Apache-2.0
+// Data to video (docs/spec/data-film.md).
+import { describe, expect, it } from 'vitest'
+import { countFrame } from '../animation/countup'
+import { buildTimeline } from '../animation/timeline'
+import { parseGladOfficeFile, serializeDoc } from '../model'
+import type { CanvasElement, ElementAnimation, GroupElement, Page, TextElement } from '../types'
+import { dataFilm, FILM_KINDS, filmPlan, type FilmOptions, type FilmTable } from './data-film'
+import { filmNumber } from './data-film-number'
+
+const cities: FilmTable = {
+  names: ['Lisbon', 'Porto', 'Faro'],
+  periods: ['2021', '2022', '2023'],
+  values: [
+    [4, 2, 5],
+    [1, 6, 3],
+    [2, 3, 3],
+  ],
+}
+const film = (table: FilmTable, options: Partial<FilmOptions> & Pick<FilmOptions, 'kind'>) =>
+  dataFilm(table, { title: 'Stays', locale: 'en-US', ...options })
+const chart = (table: FilmTable, options: Partial<FilmOptions> & Pick<FilmOptions, 'kind'>): Page =>
+  film(table, options).doc.pages[1]!
+
+const steps = (el: CanvasElement): ElementAnimation[] =>
+  [el.animation, ...(el.animations ?? [])].filter((a): a is ElementAnimation => !!a)
+const every = (els: readonly CanvasElement[]): CanvasElement[] =>
+  els.flatMap((el) => [el, ...(el.type === 'group' ? every(el.children) : [])])
+const group = (page: Page, name: string) =>
+  page.elements.find((el) => el.type === 'group' && el.name === name) as GroupElement
+const part = (g: GroupElement, name: string) =>
+  g.children.filter((el) => el.name === name) as TextElement[]
+
+interface Kf {
+  offset: number
+  y?: number
+  sx?: number
+}
+/** the element's keyframes at a time of the scene, ms (no easing: read at the keys) */
+const at = (el: CanvasElement, ms: number): Kf => {
+  const s = steps(el).find((a) => a.effect === 'keyframes')!
+  const list = JSON.parse(String(s.params!.kf)) as Kf[]
+  return list.reduce((a, b) =>
+    Math.abs(b.offset * s.duration - ms) < Math.abs(a.offset * s.duration - ms) ? b : a,
+  )
+}
+
+describe('data film', () => {
+  it('every kind survives save and reopen unchanged', () => {
+    for (const kind of FILM_KINDS)
+      for (const portrait of [false, true]) {
+        const { doc } = film(cities, { kind, portrait })
+        const text = serializeDoc(doc)
+        expect(serializeDoc(parseGladOfficeFile(text))).toBe(text)
+        expect(doc.kind).toBe('video')
+        expect(doc.pages.map((p) => p.name)).toEqual(['Opening', 'Chart', 'Closing'])
+      }
+  })
+
+  it('a race ranks by the value of the moment', () => {
+    const page = chart(cities, { kind: 'race', seconds: 20 })
+    const [lisbon, porto] = [group(page, 'Lisbon'), group(page, 'Porto')]
+    // as drawn: 2023
+    expect(lisbon.y).toBeLessThan(porto.y)
+    const run = steps(part(lisbon, 'Value')[0]!).find((a) => a.effect === 'count-up')!
+    const mid = run.at! + run.duration / 2
+    expect(porto.y + at(porto, mid).y!).toBeLessThan(lisbon.y + at(lisbon, mid).y!)
+  })
+
+  it("ties keep the table's order", () => {
+    const page = chart(cities, { kind: 'race' })
+    expect(group(page, 'Porto').y).toBeLessThan(group(page, 'Faro').y)
+  })
+
+  it("the running value ends on the element's text", () => {
+    for (const kind of FILM_KINDS) {
+      const page = chart(cities, { kind })
+      const counts = buildTimeline(page).auto.filter((s) => s.count)
+      expect(counts.length).toBeGreaterThan(0)
+      const texts = new Map(every(page.elements).map((el) => [el.id, el]))
+      for (const s of counts)
+        expect(countFrame(s.count!, s.duration, s.duration)).toBe(
+          (texts.get(s.id) as TextElement).text,
+        )
+    }
+  })
+
+  it('negative bars grow left of the zero line', () => {
+    const page = chart(
+      { ...cities, values: [[4, 2, -5], ...cities.values.slice(1)] },
+      { kind: 'race' },
+    )
+    const line = page.elements.find((el) => el.name === 'Zero line')!
+    const lisbon = group(page, 'Lisbon')
+    const bars = part(lisbon, 'Bar')
+    expect(bars).toHaveLength(2)
+    const negative = bars[1]!
+    expect(lisbon.x + negative.x + negative.width).toBeCloseTo(line.x + 1, 0)
+    expect(part(lisbon, 'Value')[0]!.text).toBe('−5')
+  })
+
+  it('a gap is bridged and said', () => {
+    const plan = filmPlan(
+      { ...cities, values: [[4, null, 6], ...cities.values.slice(1)] },
+      { kind: 'race' },
+    )
+    expect(plan.table.values[0]).toEqual([4, 5, 6])
+    expect(plan.notices).toEqual([{ code: 'gaps', n: 1 }])
+  })
+
+  it('60 periods at most, the last kept', () => {
+    const periods = Array.from({ length: 130 }, (_, i) => String(1890 + i))
+    const plan = filmPlan(
+      { names: ['A', 'B'], periods, values: [periods.map(Number), periods.map(() => 1)] },
+      { kind: 'race' },
+    )
+    expect(plan.table.periods.length).toBeLessThanOrEqual(60)
+    expect(plan.table.periods.at(-1)).toBe('2019')
+    expect(plan.notices).toEqual([{ code: 'periods', n: 3 }])
+  })
+
+  it('more names than a kind takes: the largest of the last period', () => {
+    const names = Array.from({ length: 20 }, (_, i) => `N${i}`)
+    const table = { names, periods: ['1', '2'], values: names.map((_, i) => [1, i]) }
+    const plan = filmPlan(table, { kind: 'columns' })
+    expect(plan.table.names).toEqual(names.slice(8))
+    expect(plan.notices).toEqual([{ code: 'names', n: 12, of: 20 }])
+    const ring = filmPlan(table, { kind: 'ring' })
+    expect(ring.table.names).toHaveLength(8)
+    expect(ring.table.names.at(-1)).toBe('Other')
+    expect(ring.table.values.flat().reduce((a, b) => a! + b!, 0)).toBe(190)
+  })
+
+  it('one period grows and holds', () => {
+    const page = chart({ ...cities, periods: [''], values: [[4], [1], [2]] }, { kind: 'race' })
+    const bar = part(group(page, 'Lisbon'), 'Bar')[0]!
+    expect(at(bar, 0).sx).toBe(0)
+    expect(at(bar, 1e6).sx).toBe(1)
+    expect(page.elements.some((el) => el.name === 'Period')).toBe(false)
+  })
+
+  it('a line needs two periods', () => {
+    const one = { names: ['A'], periods: ['2020'], values: [[3]] }
+    expect(filmPlan(one, { kind: 'line' }).problem).toBe('no-periods')
+    expect(filmPlan(one, { kind: 'race' }).problem).toBe('no-names')
+    // one column of values: the line goes along its labels
+    const column = { names: ['A', 'B'], periods: [''], values: [[3], [4]] }
+    expect(filmPlan(column, { kind: 'line' }).table.periods).toEqual(['A', 'B'])
+  })
+
+  it('a ring refuses negative values', () => {
+    const table = { names: ['A', 'B'], periods: ['2020'], values: [[3], [-1]] }
+    expect(filmPlan(table, { kind: 'ring' }).problem).toBe('negative')
+    expect(() => film(table, { kind: 'ring' })).toThrow('negative')
+    expect(filmPlan({ ...table, values: [[0], [0]] }, { kind: 'ring' }).problem).toBe('empty')
+  })
+
+  it('the scenes last what was asked', () => {
+    const total = (seconds?: number) =>
+      film(cities, { kind: 'line', ...(seconds ? { seconds } : {}) }).doc.pages.reduce(
+        (sum, p) => sum + p.advanceAfter!,
+        0,
+      )
+    expect(total(25)).toBe(25_000)
+    expect(total()).toBe(14_000)
+    expect(total(2)).toBe(10_000)
+    for (const kind of FILM_KINDS)
+      for (const el of every(chart(cities, { kind, seconds: 10 }).elements))
+        for (const s of steps(el))
+          expect(s.at! + s.duration).toBeLessThanOrEqual(10_000 - 2400 - 3200)
+  })
+
+  it('values follow the locale', () => {
+    const write = (values: number[], locale: string, unit = {}) =>
+      filmNumber(values, unit, locale)(values[0]!)
+    expect(write([1_234_567], 'en-US')).toBe('1.23M')
+    expect(write([1_234_567], 'zh-CN')).toBe('123万')
+    expect(write([1234.5], 'de-DE', { suffix: ' €', decimals: 2 })).toBe('1.234,50 €')
+    expect(write([-0.25], 'en-US', { percent: true, decimals: 0 })).toBe('−25%')
+    // small values beside large ones still say something
+    expect(write([40_000, 3e9], 'en-US')).toBe('40.0K')
+    expect(filmNumber([3e6], {}, 'en-US')(2e6, true)).toBe('2M')
+  })
+})

@@ -501,8 +501,9 @@ async function countLayout(
   const specimens = [original]
   for (const g of needed) {
     if (has.has(g)) continue
-    if (zeroOf(g) < 0) return null
-    specimens.push(written(count.number.replace(/\p{Nd}/gu, g)))
+    // a sign or a letter only another text of the list has: that text
+    if (zeroOf(g) < 0) specimens.push(written(count.frames.find((f) => f.includes(g))!))
+    else specimens.push(written(count.number.replace(/\p{Nd}/gu, g)))
   }
   const range = document.createRange()
   const rectOf = (node: Node, a: number, b: number) => {
