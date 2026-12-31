@@ -494,7 +494,9 @@ the Video editor's work: no second timeline, no talk editor.
   **Order of the slides** when the talk went back or jumped (a slide shown twice has both its times one after the other).
   The file is written on every save, so what was converted is kept while the talk stays as it is. The narration is put
   onto the finished file: the open deck keeps its `recording`, not media elements, and a slide the talk shows loses a narration the
-  file had, as when it is recorded again in PowerPoint. A save as .ppt or .odp leaves the whole recording out and says so.
+  file had, as when it is recorded again in PowerPoint. An opened deck keeps the code for a save offline (its on-use
+  parts), except the AAC encoder, which only the installed app keeps ([audio.md](../audio.md), Budgets): without it the save names the
+  **Voice recording**. A save as .ppt or .odp leaves the whole recording out and says so.
 
 - **A deck recorded in PowerPoint** opens with its narrations as what they are, sounds and videos that play with their
   slide, and each save keeps them, their marks and their times. They do not become a `recording`: that would lose something
