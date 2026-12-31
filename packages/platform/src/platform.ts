@@ -607,8 +607,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         'Save file',
         { params: { cloud: 'agent' } },
       )
-    // the target must carry the format's extension, in every editor (a folder is named by
-    // the user or after the file)
+    // the target carries the format's extension (a folder is named by the user or its file)
     if (handle && !isDirectoryHandle(handle)) {
       const required = requiredExtensions(input, saveOptions.extensions)
       await checkExtension(handle, required, 'Save file', picked)
@@ -632,7 +631,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
             : saveOptions.base
         // the bytes to write count too: a save written though it was reported as failed
         expected = [...(base ? [base] : []), file.bytes]
-      }
+      } else if (saveOptions.target && !saveOptions.replace) expected = [] // a new file: nothing yet
       const entries = await writeTarget(handle, file.bytes, own, expected)
       if (entries) saveOptions.onEntries?.(entries)
       handles.set(file.id, handle)
@@ -719,8 +718,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         : readHandle(stored.handle, id)
     const file = await (quick && !ask ? answered(read) : read).catch(() => undefined)
     if (!file) return 'unread'
-    if (!file.bytes.length || (!file.cutOff && (await sameFileContent(file, copy))))
-      return undefined
+    if (!file.bytes.length && !cloud) return undefined // in the cloud no picker empties a file
+    if (!file.cutOff && (await sameFileContent(file, copy))) return undefined
     if (signal?.aborted || handles.get(id) !== live) return undefined
     await keepOpened([{ file, handle: stored }])
     handles.set(id, stored.handle)
@@ -741,7 +740,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     const entry = await storage.get<StoredFile>('files', id)
     if (ask && savedElsewhere.has(id)) {
       const handle = (await storage.get<StoredHandle>('handles', id))?.handle
-      if (handle) return openAway({ id: createId(), handle }, signal)
+      const away = handle && !(agent && 'newer' in handle)
+      if (away) return openAway({ id: createId(), handle }, signal)
       return entry && officeFile({ ...entry.file, id: createId() })
     }
     if (entry) {

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { build } from 'vite'
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import { cloudStorageSetup, writeCloudStorage } from '../config/cloud-storage'
+import { cloudStorage, cloudStorageSetup, writeCloudStorage } from '../config/cloud-storage'
 import { headersForPath, parseStaticHeaders } from '../config/static-headers'
 
 const site = 'https://gladoffice.com/'
@@ -37,11 +37,14 @@ async function shellCode(setup: ReturnType<typeof cloudStorageSetup>) {
       minify: false,
       rollupOptions: {
         input: 'virtual:menus',
-        external: [/\/cloud\/shell/],
+        // the shell around it, which this test does not build
+        external: [/\/src\/(?:lib|i18n)\//, /\/lib\/|strings\.svelte/],
         preserveEntrySignatures: 'strict',
       },
     },
+    worker: { format: 'es' },
     plugins: [
+      cloudStorage(dist(), helper(), setup),
       {
         name: 'menus',
         resolveId: (id) => (id === 'virtual:menus' ? id : undefined),
@@ -49,6 +52,7 @@ async function shellCode(setup: ReturnType<typeof cloudStorageSetup>) {
           id === 'virtual:menus'
             ? `import { cloudHere } from '/src/cloud/here.ts'
                export { openFromCloud, saveToCloud } from '/src/cloud/commands.ts'
+               export const read = async () => (await import('/src/cloud/host.ts')).read
                export const menu = cloudHere ? 'the menu row' : 'none'`
             : undefined,
       },
@@ -76,12 +80,12 @@ it('without a client id the build has no page, header, worker or menu row of it'
   }
   const code = await shellCode(null)
   expect(code).not.toContain('the menu row')
-  expect(code).not.toMatch(/import\(/)
+  expect(code).not.toContain('drive.worker')
   expect(code).not.toMatch(/google/i)
   // the same with one shows that this looks at the right thing
   const configured = await shellCode(cloudStorageSetup(env, site))
   expect(configured).toContain('the menu row')
-  expect(configured).toMatch(/import\(/)
+  expect(configured).toContain('drive.worker')
 })
 
 it('only the worker may connect to Google, and the helper names Google’s hosts only', () => {

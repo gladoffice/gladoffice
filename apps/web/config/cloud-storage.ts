@@ -127,6 +127,10 @@ export function writeCloudStorage(
 export const cloudStorage = (...where: Parameters<typeof writeCloudStorage>): Plugin => ({
   name: 'gladoffice-cloud-storage',
   apply: 'build',
+  enforce: 'pre',
+  // Vite writes a worker as soon as a module naming it is read, before dead code goes
+  load: (id) =>
+    !where[2] && /\/src\/cloud\/(?:host|shell)\.ts$/.test(id) ? 'export {}' : undefined,
   closeBundle() {
     writeCloudStorage(...where)
   },

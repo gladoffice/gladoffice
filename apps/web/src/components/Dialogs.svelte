@@ -28,7 +28,8 @@
   // script's focus is not keyboard focus (shell.md, Focus): after a dropped file a browser
   // would ring it; Tab shows the ring as usual
   $effect(() => {
-    showModalWhen(confirmDialog, dialogs.confirm, { cancel: 'cancel' })
+    // closed unanswered when what it waits for has come (a sign-in in another window)
+    showModalWhen(confirmDialog, dialogs.confirm, { cancel: 'cancel', close: true })
     if (dialogs.confirm && (!dialogs.confirm.title || dialogs.confirm.alone))
       confirmPrimary?.focus({ focusVisible: false } as FocusOptions)
     // Chrome and Firefox let the keyboard into a scroller by themselves; WebKitGTK does not,

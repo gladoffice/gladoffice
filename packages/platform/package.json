@@ -9,6 +9,8 @@
     ".": "./src/index.ts",
     "./features": "./src/features.ts",
     "./cloud-build": "./src/cloud-build.ts",
+    "./cloud-file": "./src/cloud-file.ts",
+    "./cloud-handle": "./src/cloud-handle.ts",
     "./front": "./src/front.ts",
     "./conversions": "./src/conversions.ts",
     "./recipes": "./src/recipes.ts",
@@ -128,7 +130,6 @@
   "dependencies": {
     "@embedpdf/pdfium": "^2.15.1",
     "@gladoffice/agent-core": "*",
-    "@gladoffice/cloud-storage": "*",
     "@gladoffice/zip-gate": "*",
     "fflate": "^0.8.3"
   }

@@ -7,7 +7,7 @@ provider does, and Google Drive.
 
 ## Public API
 
-- `.`: `CloudProvider` (`read`, `write`), `CloudFile` (what is kept of a file: never a token),
+- `.`: `CloudProvider` (`read`, `newId`, `write`), `CloudFile` (what is kept of a file: never a token),
   `CloudError` with its `reason`.
 - `./google-drive`: `googleDrive({ token, digest, fetch, wait, api })`, Drive v3.
 

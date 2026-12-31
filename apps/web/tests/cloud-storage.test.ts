@@ -15,6 +15,7 @@ import { SCOPE, helperStep, type HelperConfig } from '../src/cloud/pages/helper'
 const f = vi.hoisted(() => ({
   notify: vi.fn<(message: string | (() => string), ...rest: unknown[]) => void>(),
   platform: {} as Record<string, unknown>,
+  record: vi.fn(async (..._: unknown[]) => {}),
 }))
 vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
 vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify, dismiss: vi.fn() }))
@@ -23,7 +24,7 @@ vi.mock('../src/prefetch', () => ({
   prefetchEditor: vi.fn(),
   downloadEditor: vi.fn(async () => {}),
 }))
-vi.mock('../src/versions/store', () => ({ versionStore: () => ({ record: async () => {} }) }))
+vi.mock('../src/versions/store', () => ({ versionStore: () => ({ record: f.record }) }))
 
 type Shell = typeof import('../src/lib/workspace.svelte')
 type Tab = import('../src/lib/workspace.svelte').Tab
@@ -130,7 +131,7 @@ async function start() {
     }
   })
   const { createPlatform } = await import('@gladoffice/platform/platform')
-  const { cloudRecords, setCloudHost } = await import('../../../packages/platform/src/cloud-handle')
+  const { cloudRecords, setCloudHost } = await import('@gladoffice/platform/cloud-handle')
   const platform = createPlatform({
     storage: cloudRecords(storage),
     pickers: () => ({ showSaveFilePicker: async () => Promise.reject(new Error('unused')) }),
@@ -276,6 +277,9 @@ it('a file changed in Drive asks; Cancel, a copy and Replace do what they say', 
   pressOther()
   expect(await saving).toBe(true)
   expect(drive.text('f1')).toBe('mine')
+  // the version history keeps what was replaced
+  await vi.waitFor(() => expect(f.record).toHaveBeenCalled())
+  expect(textOf((await f.record.mock.calls.at(-1)![1]) as OfficeFile)).toBe('theirs')
 
   drive.put('f1', 'theirs again')
   tab.dirty = true
@@ -325,6 +329,55 @@ it('Save to Google Drive makes a file in the chosen folder, which the tab then h
   await edit(tab, 'new')
   expect(await shell.saveTab(tab)).toBe(true)
   expect(drive.files.size).toBe(2)
+})
+
+it('a new file is made once, through a new sign-in and Try again', async () => {
+  const tab = shell.createTab('code')
+  await edit(tab, 'new')
+  // made, but the answer is lost and the token ends before the next look
+  drive.fail(/^POST/, 'lost')
+  drive.before(() => {
+    drive.fail(/^GET/, { status: 401 })
+    drive.before()
+  })
+  let saving = cloud.saveToCloud(tab)
+  ;(await asked('Where in Google Drive')).answer(true)
+  await saving
+  expect(tab.dirty).toBe(false)
+  expect([...drive.files.keys()]).toEqual(['f1', 'made-1'])
+
+  const other = shell.createTab('code')
+  await edit(other, 'other')
+  drive.fail(/^POST/, 'lost')
+  drive.before(() => {
+    drive.fail(/^GET/, 'cut')
+    drive.before()
+  })
+  saving = cloud.saveToCloud(other)
+  ;(await asked('Where in Google Drive')).answer(true)
+  await saving
+  expect(other.dirty).toBe(true)
+  const [again] = f.notify.mock.calls.at(-1)![2] as { run(): void }[]
+  again!.run()
+  await vi.waitFor(() => expect(other.dirty).toBe(false))
+  expect([...drive.files.keys()]).toEqual(['f1', 'made-1', 'made-2'])
+})
+
+it('a type kept as a folder is not offered for Google Drive', async () => {
+  const tab = shell.createTab('code')
+  await edit(tab, 'new')
+  const type = { label: '', mimeType: 'text/plain', extensions: ['.txt'] }
+  tab.saveFormats = [
+    { ...type, id: 'folder', folder: true },
+    { ...type, id: 'text' },
+    { ...type, id: 'md', extensions: ['.md'] },
+  ] as never
+  const saving = cloud.saveToCloud(tab)
+  ;(await asked('Where in Google Drive')).answer(true)
+  await vi.waitFor(() => expect(dialogs.saveFormat).toBeDefined())
+  expect(dialogs.saveFormat!.formats.map(({ id }) => id)).toEqual(['text', 'md'])
+  dialogs.saveFormat!.answer(undefined)
+  await saving
 })
 
 it('a sign-in that ran out opens the window once and the save goes on', async () => {

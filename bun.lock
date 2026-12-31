@@ -789,6 +789,9 @@
     "packages/cloud-storage": {
       "name": "@gladoffice/cloud-storage",
       "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/platform": "*",
+      },
       "devDependencies": {
         "@types/node": "^24.10.1",
         "typescript": "~6.0.3",
@@ -1326,7 +1329,6 @@
       "dependencies": {
         "@embedpdf/pdfium": "^2.15.1",
         "@gladoffice/agent-core": "*",
-        "@gladoffice/cloud-storage": "*",
         "@gladoffice/zip-gate": "*",
         "fflate": "^0.8.3",
       },

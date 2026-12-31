@@ -102,8 +102,11 @@ lets that file connect to Google's API and nothing else.
   Drive has no conditional write: a change in the moment between the look and the write is not
   seen, and stays in Drive's own version history.
 - **A lost answer.** After a cut upload the worker looks again: when the file already holds the
-  bytes, the save is done; else it sends them again, four tries in all. A new file gets its id
-  before it is sent, so a second try never makes a second file.
+  bytes, the save is done; else it sends them again, four tries in all, over nothing but what the
+  first try found: an edit another person made since is `changed`, after Replace too. A new file
+  gets its id when its place is chosen, and keeps it through a new sign-in and Try again, so it
+  is never made twice. An edit made here after such a lost answer makes the next save ask: Drive
+  holds the save before, which the tab does not know of.
 - Files over 5 MiB go up in pieces of 8 MiB, and an upload goes on from the byte Drive has.
 - What fails is said with its reason, that the changes are kept on this device, and offers Try
   again and Save As.
@@ -138,6 +141,8 @@ lets that file connect to Google's API and nothing else.
 - `a save writes the bytes and is confirmed by the new revision`
 - `a file changed meanwhile is not written over, and Replace writes it`
 - `an upload cut after Drive took it is found done, not sent twice`
+- `an edit made after an upload whose answer was lost is not written over`
+- `a new file tried again later, under another name too, is still the one file`
 - `a change made between two tries is not written over`
 - `a new file whose answer is lost is made once`
 - `a large file goes on from the byte Drive has after a cut`
@@ -152,7 +157,9 @@ lets that file connect to Google's API and nothing else.
 `packages/platform/tests/cloud-handle.test.ts`:
 
 - `a cloud file is stored without functions and comes back whole`
-- `a new file has its id only once it is made`
+- `a new file keeps its id through a failed save, and is recorded once it is made`
+- `an AI reads no cloud file, also where a Save As went elsewhere unrecorded`
+- `a file emptied in the cloud opens empty`
 - `nothing in the background reads a cloud file`
 - `a build that no longer has the cloud opens the kept copy`
 - `a local file still opens beside a cloud file`
@@ -166,6 +173,8 @@ are; Google played):
 - `a file changed in Drive asks; Cancel, a copy and Replace do what they say`
 - `a file opened again while its tab has edits still asks before it is replaced`
 - `Save to Google Drive makes a file in the chosen folder, which the tab then has`
+- `a new file is made once, through a new sign-in and Try again`
+- `a type kept as a folder is not offered for Google Drive`
 - `a sign-in that ran out opens the window once and the save goes on`,
   `a sign-in given up leaves the tab unsaved and says nothing`
 - `a restored tab asks nothing of Google, and its save still compares`

@@ -90,14 +90,50 @@ it('a change made between two tries is not written over', async () => {
 
 it('a new file whose answer is lost is made once', async () => {
   drive.fail(/^POST/, 'lost')
-  const { id: _, ...fresh } = own
-  const saved = await provider().write({ ...fresh, folder: 'work' }, bytes('new'))
+  const fresh: CloudFile = { ...own, id: await provider().newId(), fresh: true, folder: 'work' }
+  const saved = await provider().write(fresh, bytes('new'), [])
   expect(saved).toEqual({ ...own, id: 'made-1' })
   expect(drive.files.size).toBe(2)
   expect(drive.files.get('made-1')).toMatchObject({ name: 'report.txt', parents: ['work'] })
   // the file made a moment ago is written to, not made again
   await provider().write(saved, bytes('newer'), [sha(bytes('new'))])
   expect(drive.files.size).toBe(2)
+})
+
+it('a new file tried again later, under another name too, is still the one file', async () => {
+  const fresh: CloudFile = { ...own, id: await provider().newId(), fresh: true }
+  // made, but the answer and every look after it are lost
+  drive.fail(/^POST/, 'lost')
+  const cut = googleDrive({
+    token: 'token-1',
+    api: drive.url,
+    digest: async (content) => sha(content),
+    wait: async () => drive.fail(/^GET/, 'cut'),
+  })
+  expect(await reason(cut.write(fresh, bytes('new'), []))).toBe('offline')
+  const again = { ...fresh, name: 'report.md' }
+  expect(await reason(provider().write(again, bytes('newer'), []))).toBe('changed')
+  await provider().write(again, bytes('newer'))
+  expect(drive.files.size).toBe(2)
+  expect(drive.files.get(fresh.id)).toMatchObject({ name: 'report.md', revision: 2 })
+})
+
+it('an edit made after an upload whose answer was lost is not written over', async () => {
+  const losing = (id: string) =>
+    googleDrive({
+      token: 'token-1',
+      api: drive.url,
+      digest: async (content) => sha(content),
+      wait: async () => drive.put(id, 'theirs'),
+    })
+  drive.fail(/^POST/, 'lost')
+  const fresh: CloudFile = { ...own, id: await provider().newId(), fresh: true }
+  expect(await reason(losing(fresh.id).write(fresh, bytes('new'), []))).toBe('changed')
+  expect(drive.text(fresh.id)).toBe('theirs')
+  // Replace: what was there when it began, not what came later
+  drive.fail(/^PATCH/, 'lost')
+  expect(await reason(losing('f1').write(own, bytes('mine')))).toBe('changed')
+  expect(drive.text('f1')).toBe('theirs')
 })
 
 it('a large file goes on from the byte Drive has after a cut', async () => {

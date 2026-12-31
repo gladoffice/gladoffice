@@ -57,6 +57,19 @@ it('a save whose AI run is stopped closes the "ready to save" dialog', async () 
   expect(dialog.open).toBe(false)
 })
 
+it('a question that its caller takes back closes', async () => {
+  const target = document.body.appendChild(document.createElement('div'))
+  component = mount(Dialogs, { target })
+  const asked = askConfirm({ message: 'Go on in the other window', confirm: 'Open it again' })
+  flushSync()
+  const dialog = target.querySelector<HTMLDialogElement>('#confirm-dialog')!
+  expect(dialog.open).toBe(true)
+  dialogs.confirm!.answer(undefined)
+  expect(await asked).toBe(false)
+  flushSync()
+  expect(dialog.open).toBe(false)
+})
+
 it('shell: the Close, Save, confirm, bridge and Save as type dialogs use the shared dialog frame', () => {
   const target = document.body.appendChild(document.createElement('div'))
   component = mount(Dialogs, { target })

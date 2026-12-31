@@ -9,15 +9,15 @@ import {
   isPlatformCancellation,
 } from '@gladoffice/platform'
 import { t } from '../i18n/runtime.svelte'
-import { askConfirm } from '../lib/dialogs.svelte'
+import { askChangedOnDisk, askConfirm } from '../lib/dialogs.svelte'
 import { messageForError } from '../lib/error-message'
 import { notify } from '../lib/notices.svelte'
 import { openFromSystem } from '../lib/workspace/open'
 import { refreshRecent } from '../lib/workspace/recent'
 import { saveTab } from '../lib/workspace/save'
 import type { Tab } from '../lib/workspace/state.svelte'
-import { driveError } from './host'
-import { DRIVE, accessToken, pickFiles, pickFolder } from './session'
+import { driveError, newId, read } from './host'
+import { DRIVE, pickFiles, pickFolder } from './session'
 import { cloudText } from './strings.svelte'
 
 const provider = 'google-drive'
@@ -46,30 +46,36 @@ export async function askPlace(): Promise<CloudPlace> {
     other: { label: cloudText('cloudChooseFolder'), pick: () => (inFolder = true) },
   })
   if (!top && !inFolder) throw new PlatformCancelledError(DRIVE)
-  const folder = inFolder ? await pickFolder() : undefined
-  if (!inFolder) await accessToken()
-  return ({ name, mimeType }) =>
-    cloudHandle({ provider, name, mimeType, ...(folder ? { folder } : {}) })
+  try {
+    const folder = inFolder ? await pickFolder() : undefined
+    // one id for all the tries of this save: a file whose answer was lost is not made again
+    const place = {
+      provider,
+      id: await newId(),
+      fresh: true,
+      ...(folder ? { folder } : {}),
+    } as const
+    return ({ name, mimeType }) => cloudHandle({ ...place, name, mimeType })
+  } catch (error) {
+    throw driveError(error)
+  }
 }
 
 export async function saveToCloud(tab: Tab): Promise<void> {
   try {
     await saveTab(tab, true, { place: await askPlace() })
-  } catch (thrown) {
-    const error = driveError(thrown)
+  } catch (error) {
     if (!isPlatformCancellation(error))
       notify(() => t('saveFailed', { name: tab.title, error: messageForError(error) }), error)
   }
 }
 
 /** Another person or program changed the file in Drive: a copy is the primary button. */
-export async function askChangedInCloud(name: string): Promise<'replace' | 'save-as' | undefined> {
-  let replace = false
-  const copy = await askConfirm({
-    title: DRIVE,
-    message: cloudText('cloudChanged', { name }),
-    confirm: cloudText('cloudSaveCopy'),
-    other: { label: t('changedOnDiskReplace'), pick: () => (replace = true) },
-  })
-  return replace ? 'replace' : copy ? 'save-as' : undefined
+export const askChangedInCloud = (name: string) =>
+  askChangedOnDisk(name, cloudText('cloudChanged', { name }), cloudText('cloudSaveCopy'))
+
+/** What Replace is about to replace, for the tab's version history. */
+export async function replacedInCloud(id: string, tabFile: OfficeFile): Promise<OfficeFile> {
+  const { file, bytes, modified } = (await read(id))!
+  return { id: tabFile.id, name: file.name, mimeType: file.mimeType, bytes, lastModified: modified }
 }

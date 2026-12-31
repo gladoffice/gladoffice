@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // A file in the cloud as a handle (docs/spec/cloud-storage.md, 3).
-import type { CloudContent, CloudFile } from '@gladoffice/cloud-storage'
+import type { CloudContent, CloudFile } from '../src/cloud-file'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { cloudHandle, cloudRecords, setCloudHost, type CloudHost } from '../src/cloud-handle'
 import { createPlatform } from '../src/platform'
@@ -31,7 +31,8 @@ beforeEach(() => {
     ),
     write: vi.fn<CloudHost['write']>(async (file, written) => {
       content = new TextDecoder().decode(written)
-      return { ...file, id: file.id ?? 'made' }
+      const { fresh: _, ...made } = file
+      return made
     }),
   }
   setCloudHost(host)
@@ -53,8 +54,8 @@ it('a cloud file is stored without functions and comes back whole', async () => 
   expect(again!.id).toBe(file!.id)
 })
 
-it('a new file has its id only once it is made', async () => {
-  const { id: _, ...fresh } = report
+it('a new file keeps its id through a failed save, and is recorded once it is made', async () => {
+  const fresh: CloudFile = { ...report, id: 'made', fresh: true }
   const files = platform().files
   const file = { id: 'a', name: 'report.txt', mimeType: '', lastModified: 1, bytes: bytes('new') }
   host.write.mockRejectedValueOnce(new Error('cut'))
@@ -62,8 +63,29 @@ it('a new file has its id only once it is made', async () => {
   await expect(files.save(file, target())).rejects.toThrow('cut')
   expect(await raw.get('handles', 'a')).toBeUndefined()
   await files.save(file, target())
+  expect(host.write).toHaveBeenLastCalledWith(fresh, bytes('new'), [])
+  expect(await raw.get('handles', 'a')).toEqual({ id: 'a', cloud: { ...report, id: 'made' } })
+  await files.save(file, { ...target(), replace: true })
   expect(host.write).toHaveBeenLastCalledWith(fresh, bytes('new'), undefined)
-  expect(await raw.get('handles', 'a')).toEqual({ id: 'a', cloud: { ...fresh, id: 'made' } })
+})
+
+it('an AI reads no cloud file, also where a Save As went elsewhere unrecorded', async () => {
+  const { files } = platform()
+  const [file] = await files.openHandles([cloudHandle(report)])
+  const write = raw.write.bind(raw)
+  raw.write = () => Promise.reject(new Error('full'))
+  const target = cloudHandle({ ...report, id: 'copy', fresh: true })
+  await expect(files.save(file!, { saveAs: true, target })).rejects.toThrow()
+  raw.write = write
+  host.read.mockClear()
+  expect(text(await files.get(file!.id, { ask: true, agent: true }))).toBe('monday')
+  expect(host.read).not.toHaveBeenCalled()
+})
+
+it('a file emptied in the cloud opens empty', async () => {
+  const [file] = await platform().files.openHandles([cloudHandle(report)])
+  content = ''
+  expect(text(await platform().files.get(file!.id, { ask: true }))).toBe('')
 })
 
 it('nothing in the background reads a cloud file', async () => {

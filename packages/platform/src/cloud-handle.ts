@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // A file in the user's cloud storage as a file handle (docs/spec/cloud-storage.md, 3).
-import type { CloudContent, CloudFile } from '@gladoffice/cloud-storage'
+import type { CloudContent, CloudFile } from './cloud-file'
 import { handleRecords } from './handle-records'
 import type { BrowserFileHandle, PlatformStorage, StoredHandle } from './storage-types'
 
@@ -40,15 +40,15 @@ export function cloudHandle(cloud: CloudFile): BrowserFileHandle {
       return file
     },
     writeOnly: true,
-    ...(cloud.id ? {} : { created: true as const }),
-    getFile: async () => take((await hosted().read(file.id!))!),
+    ...(cloud.fresh ? { created: true as const } : {}),
+    getFile: async () => take((await hosted().read(file.id))!),
     async newer(kept, signal) {
-      const read = await hosted().read(file.id!, kept, signal)
+      const read = await hosted().read(file.id, kept, signal)
       return read && take(read)
     },
     async isSameEntry(other) {
       const { id, provider } = (other as Partial<CloudHandle>).cloud ?? {}
-      return !!id && id === file.id && provider === file.provider
+      return id === file.id && provider === file.provider
     },
     // reading is never 'granted', so only what the user opens is read (platform.ts)
     queryPermission: async ({ mode }) => (mode === 'read' ? 'prompt' : 'granted'),

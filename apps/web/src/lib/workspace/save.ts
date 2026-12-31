@@ -618,7 +618,13 @@ export async function saveTab(
     // read once: the Embed fonts row and the replaced-fonts question share it
     let fontState: Promise<FontEmbedState | undefined> | undefined
     const readFonts = () => (fontState ??= askFontEmbedding(tab))
-    const preselected = tab.saveFormats?.find((entry) => entry.id === options.preselect) ?? current
+    // a cloud storage takes files: a package's folder form is not offered there
+    const offered = tab.saveFormats?.filter((entry) => !(options.place && entry.folder))
+    const preselected =
+      offered?.find((entry) => entry.id === options.preselect) ??
+      (options.place && current?.folder
+        ? offered?.find((entry) => entry.extensions[0] === current.extensions[0])
+        : current)
     const fontsChoice: SaveFontsChoice | undefined =
       !options.agent && tab.saveFormats?.some((entry) => entry.fonts)
         ? { state: readFonts, choose: (setting) => (fonts = setting) }
@@ -637,9 +643,7 @@ export async function saveTab(
       : viewer || needsSaveFormatChoice(saveAs || warns, tab.saveFormats, options.agent)
         ? await askSaveFormat(
             tab.title,
-            ends
-              ? tab.saveFormats!.map((entry) => ({ ...entry, signed: true as const }))
-              : tab.saveFormats!,
+            ends ? offered!.map((entry) => ({ ...entry, signed: true as const })) : offered!,
             preselected,
             tab.kind,
             fontsChoice,
@@ -818,7 +822,11 @@ export async function saveTab(
           return write()
         }
         // the version history keeps what is replaced, read before the save writes
-        const onDisk = await platform.files.get(toWrite.id, { disk: true }).catch(() => undefined)
+        const onDisk = await (
+          cloud
+            ? cloud.replacedInCloud(error.params.id!, toWrite)
+            : platform.files.get(toWrite.id, { disk: true })
+        ).catch(() => undefined)
         replaced = Promise.resolve(onDisk)
         tab.firstVersion = { fileId: toWrite.id, replaced }
         return write(true)

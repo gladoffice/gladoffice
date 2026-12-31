@@ -1,25 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // What a cloud storage does for GladOffice (docs/spec/cloud-storage.md, 3 and 4).
 
-/** What is kept of a file in the cloud, with the handles of the files on disk: never a token. */
-export interface CloudFile {
-  provider: 'google-drive'
-  /** none: a file not made yet, in `folder` (none: the storage's top) */
-  id?: string
-  folder?: string
-  name: string
-  mimeType: string
-}
+import type { CloudContent, CloudFile } from '@gladoffice/platform/cloud-file'
 
-export interface CloudContent {
-  file: CloudFile
-  bytes: Uint8Array<ArrayBuffer>
-  modified: number
-}
+export type { CloudContent, CloudFile }
 
 export interface CloudProvider {
   /** The file as the storage has it; undefined when its content has the digest `kept`. */
   read(id: string, kept?: string): Promise<CloudContent | undefined>
+  /** An id for a new file, which every try to make it then has: it is never made twice. */
+  newId(): Promise<string>
   /**
    * Resolves only once the service has confirmed a revision with these bytes. `expected`: the
    * digests of the contents it may replace, any when absent; a file with another content rejects

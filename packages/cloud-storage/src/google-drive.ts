@@ -148,15 +148,15 @@ export function googleDrive({
   }
 
   async function upload(
-    id: string,
     file: CloudFile,
     made: boolean,
     bytes: Uint8Array<ArrayBuffer>,
   ): Promise<DriveFile> {
-    const { name, mimeType, folder } = file
-    const about = JSON.stringify(
-      made ? {} : { id, name, mimeType, ...(folder ? { parents: [folder] } : {}) },
-    )
+    const { id, name, mimeType, folder, fresh } = file
+    const about = JSON.stringify({
+      ...(made ? {} : { id, ...(folder ? { parents: [folder] } : {}) }),
+      ...(fresh ? { name, mimeType } : {}),
+    })
     const method = made ? 'PATCH' : 'POST'
     const url = (type: string) =>
       `${api}/upload/drive/v3/files${made ? `/${encodeURIComponent(id)}` : ''}?uploadType=${type}&${FIELDS}`
@@ -208,12 +208,15 @@ export function googleDrive({
       }
     },
 
+    async newId() {
+      const answer = await ask('/generateIds?count=1&space=drive')
+      return (await whole(answer.json() as Promise<{ ids: string[] }>)).ids[0]!
+    },
+
     async write(file, bytes, expected) {
       const content = await digest(bytes)
-      const id =
-        file.id ??
-        ((await whole((await ask('/generateIds?count=1&space=drive')).json())) as { ids: string[] })
-          .ids[0]!
+      const { id } = file
+      let replaceable = expected
       const confirmed = ({ headRevisionId, sha256Checksum, size, ...now }: DriveFile) => {
         const same = sha256Checksum ? sha256Checksum === content : Number(size) === bytes.byteLength
         if (now.id !== id || !headRevisionId || !same) throw new CloudError('unconfirmed')
@@ -222,15 +225,15 @@ export function googleDrive({
       }
       for (let tried = 1; ; tried++) {
         const now = await find(id)
-        if (file.id && (!now || now.trashed)) throw new CloudError('gone')
-        if (now) {
-          const has = await contentOf(now)
-          // an upload whose answer was lost, or nothing new
-          if (has === content) return confirmed({ ...now, sha256Checksum: has })
-          if (expected && !expected.includes(has)) throw new CloudError('changed')
-        }
+        if (now ? now.trashed : !file.fresh) throw new CloudError('gone')
+        const has = now && (await contentOf(now))
+        // an upload whose answer was lost, or nothing new
+        if (now && has === content) return confirmed({ ...now, sha256Checksum: has })
+        // a later try may replace no more than the first one saw
+        replaceable ??= has ? [has] : []
+        if (has && !replaceable.includes(has)) throw new CloudError('changed')
         try {
-          return confirmed(await upload(id, file, !!now, bytes))
+          return confirmed(await upload(file, !!now, bytes))
         } catch (error) {
           const { reason } = error as CloudError
           if (!['offline', 'busy', 'unconfirmed'].includes(reason) || tried === TRIES) throw error

@@ -59,6 +59,8 @@ export const read: CloudHost['read'] = async (id, kept, signal) => {
   }
 }
 
+export const newId = () => call<string>({ do: 'new-id' })
+
 export const write: CloudHost['write'] = async (file, bytes, expected) => {
   try {
     return await call<CloudFile>({
@@ -73,7 +75,7 @@ export const write: CloudHost['write'] = async (file, bytes, expected) => {
         `${file.name} was changed in ${DRIVE} since it was opened here.`,
         'changed-on-disk',
         'Save file',
-        { params: { name: file.name, cloud: 'changed' } },
+        { params: { name: file.name, cloud: 'changed', id: file.id } },
       )
     throw driveError(error, ` ${cloudText('cloudKept')}`)
   }
