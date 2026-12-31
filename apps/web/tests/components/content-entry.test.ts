@@ -3,6 +3,7 @@
 import type { Editor } from '@tiptap/core'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { MemoryStorage } from '../../../../packages/platform/tests/memory-storage'
+import { contentOf } from '@gladoffice/ui/content-frame'
 import { notices } from '../../src/lib/notices.svelte'
 import { find, harness, POSTS, signIn, type } from './content-harness.svelte'
 
@@ -136,6 +137,15 @@ it('a conflict shows both versions, and neither is lost', async () => {
   await press('[data-content-mine]')
   await vi.waitFor(() => expect(github.files()[ONE]).toContain('title: Mine'))
   expect(state()).toBe('Saved')
+})
+
+it('the preview shows the entry in the design of the site', async () => {
+  const styles = { 'src/styles/article.css': '.article{color:red}' }
+  await open(ONE, undefined, { ...POSTS, ...styles })
+  await press('[data-content-preview-switch]')
+  const frame = await find<HTMLIFrameElement>('[data-content-preview]')
+  expect(frame.getAttribute('sandbox')).not.toContain('allow-same-origin')
+  expect(String(contentOf(frame)!.html)).toContain('<strong>text</strong>')
 })
 
 it('a draft opens again, and Discard brings the file back', async () => {

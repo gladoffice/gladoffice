@@ -29,6 +29,11 @@
   const form = untrack(() => new EntryForm(site, content, path, from))
   let failure = $state<string>()
   let ready = $state(false)
+  let preview = $state(false)
+  const previews = $derived(
+    content.type === 'collection' &&
+      site.content.paths().some((each) => `/${each}`.endsWith('/src/styles/article.css')),
+  )
   let element = $state<HTMLElement>()
   form.open().then(
     () => (ready = true),
@@ -111,6 +116,15 @@
               ? ''
               : t('savedState')}
     </span>
+    {#if previews && form.text === undefined}
+      <button
+        type="button"
+        class="button"
+        aria-pressed={preview}
+        onclick={() => (preview = !preview)}
+        data-content-preview-switch>{t('preview')}</button
+      >
+    {/if}
     <button
       type="button"
       class="button primary"
@@ -154,7 +168,7 @@
     >
   </p>
 {:else}
-  <div>
+  <div class="both" class:preview={preview && form.text === undefined}>
     <div class="form" bind:this={element} data-content-entry>
       {#if form.draftAt !== undefined}
         <p class="draft" data-content-draft>
@@ -211,6 +225,11 @@
         {/if}
       {/if}
     </div>
+    {#if preview && form.text === undefined}
+      <div class="shown">
+        {#await import('./Preview.svelte') then { default: Preview }}<Preview {form} />{/await}
+      </div>
+    {/if}
   </div>
   {#if form.conflict}
     <Conflict
@@ -226,6 +245,27 @@
 {/if}
 
 <style>
+  .both.preview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+  .shown {
+    position: sticky;
+    top: 0;
+    height: calc(100dvh - 160px);
+  }
+  header .button[aria-pressed='true'] {
+    background: var(--bg-selected);
+  }
+  @media (max-width: 1000px) {
+    .both.preview {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .both.preview .form {
+      display: none;
+    }
+  }
   nav,
   .draft {
     padding: var(--space-3) var(--space-4);
