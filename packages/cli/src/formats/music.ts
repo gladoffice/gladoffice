@@ -611,19 +611,18 @@ export async function renderScoreFile(
   const { ensureDom } = await import('../dom')
   await ensureDom()
   const fontBytes = new Uint8Array(readFileSync(font))
-  await measureTextWithoutCanvas(fontBytes)
   // Hebrew, Arabic and Persian lyrics: the GladOffice faces of their script, read from disk
-  if (format === 'pdf') configureLocalFontFiles()
+  configureLocalFontFiles()
+  const sung = doc.sections.flatMap((section) =>
+    section.bars.flatMap((bar) =>
+      Object.values(bar.notes).flatMap((events) =>
+        events.flatMap((e) => (e.lyric ?? []).map((l) => l.text)),
+      ),
+    ),
+  )
+  await measureTextWithoutCanvas(fontBytes, sung.join(''))
   const { exportScore, isRtlText, scorePageSvgs } = await import('@gladoffice/music/score-export')
   const { en } = await import('@gladoffice/music/strings')
-  const hasRtlLyrics = (score: MusicDoc) =>
-    score.sections.some((section) =>
-      section.bars.some((bar) =>
-        Object.values(bar.notes).some((events) =>
-          events.some((e) => e.lyric?.some((l) => isRtlText(l.text))),
-        ),
-      ),
-    )
   let missing = ''
   const exportOptions = {
     lang: 'en',
@@ -674,7 +673,7 @@ export async function renderScoreFile(
       detail.missing = missing
       warnings.push(`characters left out (no font for them here): ${[...missing].join(' ')}`)
     }
-    if (hasRtlLyrics(doc))
+    if (sung.some(isRtlText))
       warnings.push(
         'right-to-left lyrics are drawn shaped and in order; the order in which PDF readers extract mixed-direction text from them is approximate',
       )
@@ -694,15 +693,50 @@ interface MeasureFont {
 }
 
 let measureFont: MeasureFont | undefined
+/** The GladOffice faces the lyrics' characters are set in where Times has none, by character. */
+let wordFonts = new Map<string, WordFont>()
+
+interface WordFont {
+  unitsPerEm: number
+  layout(text: string): { advanceWidth: number }
+}
+/** What the standard Times faces encode (WinAnsi), near enough: a letter past it needs a face. */
+const IN_TIMES = /^[\u0020-\u007e\u00a0-\u00ff\u2010-\u2026\u20ac]$/
+
+async function loadWordFonts(text: string): Promise<void> {
+  wordFonts = new Map()
+  const chars = new Set([...text].filter((c) => !IN_TIMES.test(c)))
+  if (!chars.size) return
+  // the tatweels a split word is drawn with (score-model.md, Right-to-left lyrics)
+  if (/\p{Script=Arabic}/u.test(text)) chars.add('\u0640')
+  const [{ fallbackRuns, sfntBytes }, { loadFontkit }] = await Promise.all([
+    import('@gladoffice/fonts'),
+    import('@gladoffice/pdf-text'),
+  ])
+  const fontkit = await loadFontkit()
+  const families = new Map<string, string>()
+  for (const c of chars) {
+    const family = fallbackRuns('Source Serif 4', c)[0]?.family
+    if (family) families.set(family, (families.get(family) ?? '') + c)
+  }
+  for (const [family, own] of families) {
+    const got = await sfntBytes(family, 400, own)
+    for (const face of got.ok ? got.faces : []) {
+      const font = fontkit.create(face.bytes) as unknown as WordFont
+      for (const c of face.text) if (!wordFonts.has(c)) wordFonts.set(c, font)
+    }
+  }
+}
 
 /**
  * jsdom has no canvas, and VexFlow places everything by measured text: the clef's and
  * key signature's widths, where a stem meets its notehead, where a dot or flag goes. Music
  * glyphs are measured from Bravura's own outlines (as a browser measures them); words in
- * the PDF's standard Times faces (pdf-lib's metrics), so lyrics and labels are as wide
- * as they print.
+ * the PDF's standard Times faces (pdf-lib's metrics), and lyrics those cannot draw in the
+ * GladOffice faces the PDF sets them in, so words are as wide as they print.
  */
-async function measureTextWithoutCanvas(fontBytes: Uint8Array): Promise<void> {
+async function measureTextWithoutCanvas(fontBytes: Uint8Array, lyrics: string): Promise<void> {
+  await loadWordFonts(lyrics)
   if (!measureFont) {
     const { loadFontkit } = await import('@gladoffice/pdf-text')
     const fontkit = await loadFontkit()
@@ -737,6 +771,18 @@ type TimesFaces = Record<
   { widthOfTextAtSize(text: string, size: number): number }
 >
 
+/** The text's characters one by one, but those of one GladOffice face together: their letters join. */
+function faceRuns(text: string): { char: string; font?: WordFont }[] {
+  const out: { char: string; font?: WordFont }[] = []
+  for (const char of text) {
+    const font = wordFonts.get(char)
+    const last = out.at(-1)
+    if (font && last?.font === font) last.char += char
+    else out.push({ char, ...(font ? { font } : {}) })
+  }
+  return out
+}
+
 /** A canvas `measureText` for a CSS font: Bravura glyphs from the font, words in Times. */
 function measureCss(css: string, text: string, times: TimesFaces) {
   const m = /(\d+(?:\.\d+)?)(px|pt)\s+(.*)$/.exec(css)
@@ -751,7 +797,14 @@ function measureCss(css: string, text: string, times: TimesFaces) {
   let descent = 0
   let left = 0
   let right = 0
-  for (const char of text) {
+  for (const { char, font: own } of faceRuns(text)) {
+    if (own) {
+      width += (own.layout(char).advanceWidth * size) / own.unitsPerEm
+      right = width
+      ascent = Math.max(ascent, size * 0.7)
+      descent = Math.max(descent, size * 0.2)
+      continue
+    }
     const cp = char.codePointAt(0)!
     if (music && font?.hasGlyphForCodePoint(cp)) {
       const scale = size / font.unitsPerEm

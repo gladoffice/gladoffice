@@ -70,7 +70,7 @@ export const setTrackTabSchema = z
       .describe('the fret the capo is on (default 0: none); the frets written count from it'),
   })
   .describe(
-    "Tablature under a notes track's staff, linked to its notes: each gets a string and fret by a playable rule, or the string setNote chose; no pitch or sound changes",
+    "Tablature under a notes track's staff, linked to its notes: each gets a string and fret by a playable rule, or the string chosen for the note; no pitch or sound changes",
   )
 
 /** `setNote`'s own field, here for the size of schemas.ts. */

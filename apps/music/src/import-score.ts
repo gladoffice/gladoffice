@@ -40,8 +40,10 @@ export interface WorkerFile {
 }
 export type OpenedScore = Awaited<ReturnType<typeof openMusicFile>>
 /** the Worker's answer: the result, or the refusal with its name, limit and path */
-export type WorkerAnswer<T> =
-  T | { failed: { name: string; message: string; limit?: number; path?: string } }
+export type WorkerAnswer<T> = T | Refused
+interface Refused {
+  failed: { name: string; message: string; limit?: number; path?: string }
+}
 
 export async function importScore(file: {
   name: string
@@ -70,8 +72,8 @@ async function inWorker<T extends object>(file: WorkerFile, signal?: AbortSignal
     signal,
     failure: 'The importer failed.',
   })
-  if (!('failed' in answer)) return answer
-  const { name, message, limit, path } = answer.failed
+  if (!('failed' in answer)) return answer as T
+  const { name, message, limit, path } = (answer as Refused).failed
   // the message has its path in front already
   const error = path === undefined ? new Error(message) : new MusicFileError(message, '')
   throw Object.assign(
