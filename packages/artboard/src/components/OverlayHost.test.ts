@@ -2,11 +2,13 @@
 // @vitest-environment jsdom
 // A toast's action button (docs/spec/editors.md, Check spelling and Translate slide).
 import { flushSync, mount, unmount } from 'svelte'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, expect, it, vi } from 'vitest'
+import { lazyParts } from './lazy-parts'
 import OverlayHost from './OverlayHost.svelte'
 import { choiceDialog, finishDialog, overlays, toast } from './overlays.svelte'
 import { clearToast } from '../../dev/src/toasts'
 
+beforeAll(async () => void (await lazyParts.choice.load()))
 const apps: ReturnType<typeof mount>[] = []
 afterEach(() => {
   for (const app of apps.splice(0)) void unmount(app)

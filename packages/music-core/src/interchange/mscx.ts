@@ -6,7 +6,7 @@
  */
 import { parseKey } from '../theory'
 import { writtenKey, writtenName } from '../written-key'
-import { keyShift, MAJOR_KEYS } from './musicxml-directions'
+import { keyShift } from './musicxml-directions'
 import { child, children, descendants, readXml, value, type Xml } from './musicxml-xml'
 import type { ImportOptions, ImportResult, InterchangeNote } from './report'
 import { importScore } from './musicxml-import'
@@ -40,6 +40,7 @@ import {
   writtenTicks,
 } from './mscx-parts'
 import { TEMPO_FACTOR } from './musicxml-tempo'
+import { MAJOR_KEYS } from './musicxml-written'
 
 /** Where a line starts. */
 interface Start {

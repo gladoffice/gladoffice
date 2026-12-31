@@ -13,7 +13,7 @@ const src = join(dirname(fileURLToPath(import.meta.url)), '..')
 /** file (from src) → why its handler needs no guard */
 const EXEMPT: Record<string, string> = {
   'components/canvas/middlePaste.ts': 'only blocks a middle-click paste',
-  'components/OverlayHost.svelte': 'its own dialog, Escape only',
+  'components/dialogs/ChoiceDialog.svelte': 'its own dialog, Escape only',
   'components/fly-through/FlyThroughMode.svelte': 'Escape only, which a modal stops',
   'components/fly-through/model/PageObject.svelte': 'Escape only, which a modal stops',
   'components/panels/living/LivingPanel.svelte': 'Escape only, which a modal stops',

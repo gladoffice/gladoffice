@@ -35,7 +35,7 @@ saved in GBK`, `components/dialogs/dialog-effects.test.ts`).
   (`packages/artboard/src/components/lazy-parts.ts`, `lazyPart` from
   `@gladoffice/ui/svelte/lazy-part`, the helper Docs uses): the dialogs (Export, Print,
   Header & Footer, Custom Shows, Zoom, Equation, Remove Background, Resize, Bulk create,
-  Shortcuts, Insert table, Embed, Chart data), the recording bar,
+  Shortcuts, Insert table, Embed, Chart data, the question with choices), the recording bar,
   the show (Present, the web presentation, Presenter view), the slide sorter and outline
   views, the side panels, the template library (Template library in the editor, below),
   the bars of a mode (Slide Master view, Find, the pen, Annotate) and the colour picker in

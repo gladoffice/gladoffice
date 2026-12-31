@@ -5204,7 +5204,7 @@ time or colour field in its chrome`). Offline, the shared `Select` and the edito
   shell loads the stylesheet for itself and every editor mounted in the page; Docs, Sheets
   and PDF inline it into their frame's stylesheet; the artboard island, whose first-open
   CSS has a byte budget, states the same values in its own dialog styles: `Modal.svelte` for
-  every artboard dialog and OverlayHost's choice dialog, whose close is the editor's 28 px
+  every artboard dialog and the choice dialog (`ChoiceDialog.svelte`), whose close is the editor's 28 px
   icon button so the first-open CSS does not grow (`the artboard modal states the shared
 dialog frame` and the other tests in `packages/artboard/src/components/ui/Modal-frame.test.ts`;
   `e2e/web/dialog-frame-artboard.spec.ts`), the × in a system colour in high contrast included.

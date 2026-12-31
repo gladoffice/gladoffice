@@ -656,6 +656,10 @@ export const kindBuild = {
           /\/packages\/music-core\/src\/(?:flac|synth\/stems)\.ts$|\/packages\/audio-core\/src\/encoders\/(?:encode|mp3)\.ts$/,
         why: 'the FLAC and MP3 encoders the audio-export Worker loads with the first export of its format, and the renderer of one track alone the render Worker loads with the first Export › Stems (music/interchange.md), so a first offline export finds them',
       },
+      {
+        module: /\/packages\/music-core\/src\/sing\/singing\.ts$/,
+        why: "the robot singer, which the render Worker loads with the first score that has one (music/singer.md), so it sings offline but for the words' dictionaries",
+      },
     ],
     workersOnUse: [
       {

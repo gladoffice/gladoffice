@@ -2007,7 +2007,7 @@ chooser inside keeps the dialog open`, `packages/ui/tests/modal.test.ts`). A pre
   of Export and Print) is a modal `<dialog>` of its own, so it opens above; a toast is a
   manual popover, so it shows over a modal (the shared toast, shell.md › One editor toast).
   The artboard's `Modal.svelte` and
-  `OverlayHost.svelte`, the PDF editor's dialog frame (`Modal.svelte`, through the `modal`
+  `ChoiceDialog.svelte`, the PDF editor's dialog frame (`Modal.svelte`, through the `modal`
   action since 2026-11-20, like its XFA warning and CJK region dialogs: Tab wraps, the
   Escape keydown closes, the `[data-autofocus]` control takes the first focus, else the
   first control after the close button), the Docs dialog shell

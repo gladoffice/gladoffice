@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
+import { loadSinging } from '../../src/sing/on-use'
 import { herPhoneOf, phoneOf, type PhoneName, type VowelName } from '../../src/sing/phones'
 import type { PhraseNote } from '../../src/sing/phrases'
 import { SINGERS } from '../../src/synth/instruments/singer'
@@ -8,6 +9,7 @@ import { mulberry32 } from '../../src/synth/prng'
 import { cents, checkFamily, pitchOf, rms, rmsAt } from './family'
 
 const SR = 44_100
+await loadSinging()
 
 checkFamily('singers', SINGERS, {
   budget: 40,
