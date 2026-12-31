@@ -1349,7 +1349,7 @@ export async function saveDocx(
     // original-image patch path (imagePatchOf)
     const marginAlign =
       image.posOffsetEmu === undefined && image.posH && image.posV
-        ? { h: image.posH, v: image.posV }
+        ? { h: image.posH, v: image.posV, ...image.posFrom }
         : undefined
     return image.wrap
       ? applyImageWrap(xml, image.wrap, image.posOffsetEmu, marginAlign, image.zOrder)

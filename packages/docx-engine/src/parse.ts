@@ -5424,7 +5424,7 @@ function extractRuns(
             !held &&
             (empty = emptyField(mergeIf ?? fieldInstr, fieldRunNodes, fieldCachedRuns))
           )
-            pushRun({ ...empty, ...(link ? { link } : {}) }, rev)
+            pushRun({ ...empty, fldFormat: resultFormat(), ...(link ? { link } : {}) }, rev)
           else if (fieldRevs.size > 1 && !hyper) pushZoteroCachedRuns(zoteroField?.part ?? 'single')
           else if (ref) {
             const name = ref[1] ?? ref[2]
@@ -5591,7 +5591,7 @@ function extractRuns(
             // table cells and textbox content.
             for (const cached of fieldCachedRuns) pushRun(cached, rev)
           } else if ((empty = wholeField(fieldInstr, fieldRunNodes)))
-            pushRun({ ...empty, ...(link ? { link } : {}) }, rev)
+            pushRun({ ...empty, fldFormat: resultFormat(), ...(link ? { link } : {}) }, rev)
           fieldInstr = ''
           fieldSeparated = false
           fieldCached = ''

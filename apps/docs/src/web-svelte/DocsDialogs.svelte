@@ -228,6 +228,7 @@
         vm.formatState.editable &&
         vm.formatDialogOwner === vm.doc?.parsed}
       styles={vm.ribbonStyles}
+      blocks={vm.doc.parsed.blocks}
       docDefaults={vm.doc.parsed.docDefaults}
       pageWidth={vm.section?.pageWidth}
       docGrid={vm.section?.docGrid}

@@ -23,7 +23,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-render  | `6f20ab6380`    | 91            |
 | xlsx-gateway | `6f20ab6380`    | 3121          |
 | xlsx-engine  | `6f20ab6380`    | 7505          |
-| docx-engine  | `6f20ab6380`    | 4224          |
+| docx-engine  | `6f20ab6380`    | 4246          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -565,6 +565,9 @@ grows only its table`).
 - `src/parse.ts`, `src/parse-props.ts`, `src/types.ts`, `src/generate.ts`: carry partial and
   multi-paragraph bookmarks as run boundaries so edits keep their text and original ids.
   Test: apps/docs/tests/bookmark-ranges.test.ts.
+- `src/generate.ts`, `src/patch.ts`, `src/types.ts`: a new picture's crop, and what its place aligns to. Test:
+  `apps/docs/tests/copied-picture.test.ts`. `src/parse.ts`: a field without a result has the format of its
+  code. Test: `apps/docs/tests/empty-fields.test.ts`.
 - `src/parse-package.ts`, `src/patch.ts`: the levels a list has of its own go with a restart, and a
   changed level reaches them; `src/generate.ts`, `src/types.ts`: a number taken away stays away where
   the style has one. Test: `apps/docs/tests/coverage-d-numbering.test.ts`.

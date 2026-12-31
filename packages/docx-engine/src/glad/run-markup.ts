@@ -204,21 +204,3 @@ export function withMarkupRuns(runs: Run[], instrXml: InstrXml): Run[] {
     return runs
   return withControls(withLinkFields(withFieldCodes(runs, instrXml)))
 }
-
-/**
- * The runs with `ends`, a caption paragraph's bookmark ends: after its label and number (its
- * first visible SEQ field), as Word's own caption bookmarks, so that a REF field shows those;
- * at the end of any other paragraph.
- */
-export function withBookmarkEnds(runs: Run[], ends: string): Run[] {
-  if (!ends) return runs
-  let last = runs.findIndex((r) => /^\s*SEQ\b(?!.*\\h\b)/i.test(r.instrField ?? ''))
-  if (last < 0) return [...runs, { text: '', markup: ends }]
-  while (runs[last + 1] && runs[last + 1]!.instrField === runs[last]!.instrField) last++
-  const { ins, del, sdt, link } = runs[last]!
-  return [
-    ...runs.slice(0, last + 1),
-    { text: '', markup: ends, ins, del, sdt, link },
-    ...runs.slice(last + 1),
-  ]
-}

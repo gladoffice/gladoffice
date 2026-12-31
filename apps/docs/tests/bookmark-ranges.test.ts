@@ -2,7 +2,8 @@
 import { flushSync, mount, unmount } from 'svelte'
 import InsertDialog from '../src/web-svelte/InsertDialog.svelte'
 import { bookmarkRanges } from '@gladoffice/docs-core/editor/bookmarks'
-import { beforeAll, expect, it } from 'vitest'
+import { newBookmark } from '@gladoffice/docs-core/editor/new-bookmark'
+import { beforeAll, describe, expect, it } from 'vitest'
 import type { Editor } from '@tiptap/core'
 import { strFromU8, unzipSync } from 'fflate'
 import { docxToGladdoc, gladdocToDocx } from '@gladoffice/gladdoc'
@@ -49,6 +50,69 @@ it('bold on a line keeps the bookmarks inside it at their words', async () => {
   expect(xml).toContain(end(9))
   expect(shown(part(gladdocToDocx(docxToGladdoc(bytes)), 'document'))).toBe(shown(xml))
 })
+describe('a bookmark on a caption', () => {
+  const field = (instr: string, result: string) =>
+    `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> ${instr} </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>${run(result)}<w:r><w:fldChar w:fldCharType="end"/></w:r>`
+  const number = run('Figure ') + field('SEQ Figure \\* ARABIC', '7')
+  const reference = p(run('See ') + field('REF Price', 'old'))
+  const update = (e: Editor) =>
+    expect(executeOps(e, [{ op: 'updateFields', scope: 'REF' }]).ok).toBe(true)
+  const withoutCodes = (xml: string) => shown(xml.replace(/<w:instrText.*?<\/w:instrText>/g, ''))
+
+  it('of the file, words included, stays round all of it, and a reference shows all of it', async () => {
+    const body = p(start() + number + run(' Prices') + end()) + reference
+    const { xml } = saved(
+      await editAndSave(body, (e) => {
+        type(e, 3)
+        update(e)
+      }),
+    )
+    expect(withoutCodes(xml)).toBe('[Price:FiXgure 7 Prices]See FiXgure 7 Prices')
+  })
+
+  it.each([
+    ['is all of the caption', run('Figure ') + field('SEQ Figure', '7')],
+    [
+      'has no result yet',
+      run('Figure ') + field('SEQ Figure', '').replace(/<w:r><w:t.*?<\/w:r>/, ''),
+    ],
+  ])('made here stays round label and number when that %s', async (_name, caption) => {
+    const { xml } = saved(
+      await editAndSave(p(caption) + reference, (e) => {
+        const { tr } = e.state
+        newBookmark(tr, 4, 4, 'Price')
+        e.view.dispatch(tr)
+        e.view.dispatch(e.state.tr.insertText(' Prices', e.state.doc.child(0).nodeSize - 1))
+        expect(executeOps(e, [{ op: 'updateFields' }]).ok).toBe(true)
+      }),
+    )
+    expect(withoutCodes(xml)).toMatch(/^\[Price:Figure (\d)\] PricesSee Figure \1$/)
+  })
+
+  it.each(['the caret', 'the assistant'])(
+    'made here by %s is round its label and number, and stays there',
+    async (by) => {
+      const { xml } = saved(
+        await editAndSave(p(number + run(' Prices')) + reference, (e) => {
+          if (by === 'the caret') {
+            const { tr } = e.state
+            newBookmark(tr, 4, 4, 'Price')
+            e.view.dispatch(tr)
+          } else
+            expect(
+              executeOps(e, [
+                { op: 'insertBookmark', target: { blockIndexes: [0] }, name: 'Price' },
+              ]).ok,
+            ).toBe(true)
+          type(e, e.state.doc.child(0).nodeSize - 1)
+          update(e)
+        }),
+      )
+      expect(withoutCodes(xml)).toBe('[Price:Figure 7] PricesXSee Figure 7')
+    },
+  )
+})
+
 it('typing in, before and after a bookmark over a part of a line keeps its ends', async () => {
   const { xml } = saved(
     await editAndSave(line, (e) => {
