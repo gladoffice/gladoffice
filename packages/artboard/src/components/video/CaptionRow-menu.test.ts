@@ -319,8 +319,8 @@ it('Transcribe speech says when a smaller model did the work of the larger one',
   const { view, run } = await transcribeDialog([])
   const toasts: string[] = []
   setToastEmitter(({ text }) => void toasts.push(text))
-  const result = await stt.transcribeVideo()
-  stt.transcribeVideo.mockResolvedValueOnce({ ...result!, smaller: true })
+  const result = { ...(await stt.transcribeVideo()), smaller: true }
+  stt.transcribeVideo.mockResolvedValueOnce(result)
   await fireEvent.click(run)
   await vi.waitFor(() =>
     expect(toasts.at(-1)).toBe(

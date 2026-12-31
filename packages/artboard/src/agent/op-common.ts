@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { z } from 'zod'
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
+import type { SttModel } from '@gladoffice/stt'
 import { cleanVariation, STRETCH_MAX, STRETCH_MIN } from '../text/axes'
 import { firstFamily, isFontFamilyName, isRunHref } from '../text/runs'
 import {
@@ -258,7 +259,7 @@ export interface ResolvedSpeech {
 /** what a video's `transcribeCaptions` op asks the host for (video-transcribe.ts) */
 export interface TranscribeRequest {
   language?: string
-  model?: 'base' | 'small'
+  model?: SttModel
   /** Chinese in traditional characters; absent: the host's choice */
   traditional?: boolean
   /** `speechPlan`'s (export/video/speech-sound.ts); absent: all speech */
