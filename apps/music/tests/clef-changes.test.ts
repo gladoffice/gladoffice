@@ -76,8 +76,7 @@ describe('music clef changes on the score', () => {
   })
 
   it('a score without a change is laid out as before', () => {
-    const [{ spec }] = layoutScore(score(), 900, false) as [{ spec: object }]
-    expect(JSON.stringify(spec)).not.toMatch(/clefs|endClefs/)
+    expect(JSON.stringify(layoutScore(score(), 900, false))).not.toMatch(/clefs|endClefs/)
   })
 
   it('the first typed letter lands on the clef that holds in its bar', () => {
