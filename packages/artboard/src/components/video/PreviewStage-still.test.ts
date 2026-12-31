@@ -56,4 +56,12 @@ it("the camera's picture is drawn once more above the moving scene, and only whi
   timeline.seek(3000)
   flushSync()
   expect(drawn()).toEqual([true])
+  // a black screen of the talk lies over it: it stays under that, on the scene
+  const black = createShape({ width: 1000, height: 500, time: { end: 1000 } })
+  const covered = [pages[0]!, { ...pages[1]!, elements: [...pages[1]!.elements, black] }]
+  editor.loadDoc({ ...editor.doc, pages: structuredClone(covered) })
+  timeline.length = 4000
+  timeline.seek(2200)
+  flushSync()
+  expect(drawn()).toEqual([true])
 })

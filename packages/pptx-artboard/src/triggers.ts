@@ -288,7 +288,7 @@ export function releaseSequences(
  * nothing, and one version of it where the file had two (`mc:AlternateContent`) and nothing left
  * in it needs a newer PowerPoint.
  */
-function settledTiming(body: string, node = 'Seq'): string {
+export function settledTiming(body: string, node = 'Seq'): string {
   const timing = slideTiming(body)
   if (!timing) return body
   const versions = [

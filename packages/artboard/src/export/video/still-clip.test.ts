@@ -4,13 +4,14 @@ import { expect, it } from 'vitest'
 import { createMedia } from '../../media/media'
 import type { ArtboardDocument, Page } from '../../types'
 import { createDocument, createPage, createShape } from '../../utils/factory'
+import { blurScene } from './blur'
 import { planVideo } from './plan'
 import { frameScene } from './scene'
 import { splitLayers } from './split'
 
 const [W, H] = [1000, 500]
 
-function scenes(...pictures: [boolean, boolean]) {
+function scenes(pictures: [boolean, boolean], flies = false) {
   const page = (picture: boolean): Page => ({
     ...createPage(),
     advanceAfter: 1500,
@@ -25,6 +26,15 @@ function scenes(...pictures: [boolean, boolean]) {
                 mimeType: 'video/webm',
               }),
               clip: { muted: true as const, still: true as const },
+              ...(flies && {
+                animation: {
+                  effect: 'fly-up',
+                  trigger: 'auto',
+                  delay: 0,
+                  duration: 600,
+                  order: 0,
+                } as const,
+              }),
             },
           ]
         : []),
@@ -37,11 +47,11 @@ function scenes(...pictures: [boolean, boolean]) {
   const inputs = plan.pages.map((p) => ({
     meta: splitLayers(doc.pages[p.index]!, W, H, p.timeline, p.clicks, true).meta,
   }))
-  return (t: number) => frameScene(plan, t, (i) => inputs[i]!).at(-1)!
+  return (t: number) => frameScene(plan, t, (i) => inputs[i]!)
 }
 
 it("the camera's picture stands still over a transition between two scenes that have it", () => {
-  const at = scenes(true, true)
+  const at = (t: number) => scenes([true, true])(t).at(-1)!
   const moving = at(1900)
   expect(moving.transition).toBeDefined()
   expect(moving.ops.map((op) => op.layer)).toEqual([0])
@@ -52,7 +62,20 @@ it("the camera's picture stands still over a transition between two scenes that 
 })
 
 it('the picture comes in with its scene when the one before has none', () => {
-  const moving = scenes(false, true)(1900)
+  const moving = scenes([false, true])(1900).at(-1)!
   expect(moving.ops).toHaveLength(2)
   expect(moving).not.toHaveProperty('over')
+})
+
+it('a still picture with an animation of its own keeps its motion blur', () => {
+  const at = scenes([true, true], true)
+  const scene = at(1700)
+  const layers = {
+    rect: () => ({ x: 0, y: 0, w: W, h: H }),
+    still: () => false,
+    scale: () => 1,
+    size: (): [number, number] => [W, H],
+  }
+  expect(blurScene(scene, 1700, { open: 20, samples: 16 }, at, layers)).toBe(1)
+  expect(scene.at(-1)!.over![0]!.trail).toBeDefined()
 })

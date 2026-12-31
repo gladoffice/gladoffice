@@ -670,6 +670,7 @@ The play order follows the main sequence:
   as their objects are painted, so where the file plays the automatic ones in another order (a narration's
   sound lies on top and plays first) each gets an `order` of its own, 0 the last (2026-12-31; `automatic
 effects that play in another order than their objects are painted keep their starts`).
+  An effect repeated for a time (`repeatDur`) keeps the file's XML, as one repeated a number of times does.
 - `durationMs` and `delayMs` copy directly.
 
 **Triggers** (2026-12-24): effects that a click on an object starts are sequences of their own

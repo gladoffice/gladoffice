@@ -18,8 +18,9 @@ import {
   type Slide,
   type SlideAnimation,
 } from '@gladoffice/pptx-engine'
-import { patchMediaTimingXml } from './media-timing'
+import { normalizedTimingXml, patchMediaTimingXml } from './media-timing'
 import { P14, P15 } from './transitions'
+import { settledTiming } from './triggers'
 
 /** PowerPoint's size for a narration's icon */
 const ICON = 304800
@@ -64,7 +65,9 @@ function withPlays(anims: SlideAnimation[], plays: { at: number; anim: SlideAnim
 /** The extensions of the slide without those of an earlier recording, and with the laser's. */
 function withLaser(slide: Slide, laser: SlideNarration['laser'], size: { cx: number; cy: number }) {
   const own = new RegExp(`<p:ext uri="(?:\\${LASER}|\\${EVENTS})">[\\s\\S]*?</p:ext>`, 'g')
-  const xml = slide.bodySuffix.replace(own, '').replace(/<p:extLst>\s*<\/p:extLst>/, '')
+  const xml = slide.bodySuffix
+    .replace(own, '')
+    .replace(/<p:extLst(?:\/>|>\s*<\/p:extLst>)(\s*<\/p:sld>)/, '$1')
   const trails = laser.map(
     (trail) =>
       `<p14:tracePtLst>${trail
@@ -88,9 +91,11 @@ function withLaser(slide: Slide, laser: SlideNarration['laser'], size: { cx: num
 function clear(opened: OpenedPptx, slide: Slide) {
   const old = new Set(narrationSpids(slide))
   for (const el of [...slide.elements])
+    // a group it was put into holds what is not a narration too
     if (
-      old.has(elementSpid(el) ?? -1) ||
-      /<p15:isNarration\b[^>]*\bval="(?:1|true)"/.test(el.anchor.originalXml)
+      el.type === 'picture' &&
+      (old.has(elementSpid(el) ?? -1) ||
+        /<p15:isNarration\b[^>]*\bval="(?:1|true)"/.test(el.anchor.originalXml))
     )
       deleteElement(opened, slide, el.id)
 }
@@ -152,8 +157,9 @@ function narrate(opened: OpenedPptx, talk: SlideNarration) {
   // the slide as it is now: each clip added read it anew
   const slide = opened.deck.slides[talk.slide]!
   if (plays.length) {
+    slide.bodySuffix = normalizedTimingXml(slide.bodySuffix)
     setSlideAnimations(slide, withPlays(getSlideAnimations(slide), plays))
-    slide.bodySuffix = patchMediaTimingXml(slide.bodySuffix, nodes)
+    slide.bodySuffix = settledTiming(patchMediaTimingXml(slide.bodySuffix, nodes))
   }
   setSlideAdvanceTime(slide, Math.round(talk.advance))
   withLaser(slide, talk.laser, size)

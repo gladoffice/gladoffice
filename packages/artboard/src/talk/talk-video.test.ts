@@ -115,6 +115,25 @@ describe('a recorded talk as a video', () => {
     expect(scene!.elements.every((el) => el.depth === null)).toBe(true)
   })
 
+  it('a slide too short for a scene leaves none of its hidden picture in the one before', () => {
+    const src = 'data:video/webm;base64,AA=='
+    const video = talkVideo(
+      deck([page('a'), page('b'), page('c')], {
+        duration: 6000,
+        camera: { clips: [{ src, at: 0, duration: 6000 }], hidden: ['b'] },
+        slides: [
+          { page: 'a', at: 0 },
+          { page: 'b', at: 3000 },
+          { page: 'c', at: 3400 },
+        ],
+      }),
+    )!
+    const media = video.pages.map((p) =>
+      p.elements.map((el) => el.type === 'media' && [el.time, el.clip?.offset]),
+    )
+    expect(media).toEqual([[[{ end: 3000 }, undefined]], [[undefined, 3400]]])
+  })
+
   it('a resting laser stays across a split of its slide', () => {
     const at = 590_000
     const video = talkVideo(

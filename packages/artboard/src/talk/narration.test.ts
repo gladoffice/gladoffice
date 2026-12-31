@@ -103,6 +103,38 @@ it("the camera's clips are placed on their slides, and stay off a hidden one", a
   expect(last).toMatchObject([{ at: 60, duration: 2940 }])
 })
 
+it('a slide too short to be shown leaves none of a hidden picture in the one before', async () => {
+  const doc = deck({
+    duration: 6000,
+    camera: { clips: [{ src: 'cam', at: 0, duration: 6000 }], hidden: ['b'] },
+    slides: [
+      { page: 'a', at: 0 },
+      { page: 'b', at: 3000 },
+      { page: 'c', at: 3400 },
+    ],
+  })
+  const { recordingLosses } = await withNarration(file, doc)
+  expect(mp4.mock.calls).toEqual([
+    ['cam', 0, 3000],
+    ['cam', 3400, 2600],
+  ])
+  // PowerPoint stops at the slide the talk passed over
+  expect(recordingLosses).toEqual(['Order of the slides'])
+  doc.pages[1]!.hidden = true
+  expect((await withNarration(file, doc)).recordingLosses).toEqual([])
+})
+
+it('two saves at once leave nothing that failed for the next', async () => {
+  mp4.mockRejectedValueOnce(new Error('offline'))
+  const doc = deck({
+    duration: 4000,
+    camera: { clips: [{ src: 'cam', at: 0, duration: 4000 }] },
+    slides: [{ page: 'a', at: 0 }],
+  })
+  await Promise.all([withNarration(file, doc), withNarration(file, doc)])
+  expect((await withNarration(file, doc)).recordingLosses).toEqual([])
+})
+
 it('a slide shown twice has both times one after another, and what is not kept is named', async () => {
   mp4.mockRejectedValue(new Error('no H.264'))
   const { recordingLosses } = await withNarration(
@@ -146,7 +178,7 @@ it('a second save makes nothing again, but tries again what failed', async () =>
   const doc = deck({
     duration: 4000,
     voice: [{ src: '0.25', at: 0, duration: 4000 }],
-    camera: { clips: [{ src: 'cam', at: 0, duration: 4000 }] },
+    camera: { clips: [{ src: 'another', at: 0, duration: 4000 }] },
     slides: [{ page: 'a', at: 0 }],
   })
   await withNarration(file, doc)

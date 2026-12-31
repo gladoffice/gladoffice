@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A recorded talk as PowerPoint's narration, and a deck PowerPoint recorded
 // (docs/spec/editors/design-slide-tools.md, Record a talk, PowerPoint).
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import type { SlideNarration } from '@gladoffice/artboard/capabilities'
 import {
@@ -9,7 +10,13 @@ import {
   createShape,
   type MediaElement,
 } from '@gladoffice/artboard/model'
-import { getSlideAdvanceTime, narrationSpids, openPptx, savePptx } from '@gladoffice/pptx-engine'
+import {
+  getSlideAdvanceTime,
+  groupElements,
+  narrationSpids,
+  openPptx,
+  savePptx,
+} from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportPptx, importPptx, savePptxOnto, writeNarration } from '../src/index'
 
@@ -112,6 +119,64 @@ describe('a recorded talk in PowerPoint', () => {
     expect(d.slides[0]!.originalXml.match(/<p14:laserTraceLst /g)).toHaveLength(1)
     const media = [...archive.entries.keys()].filter((p) => /media\/media\d+\./.test(p))
     expect(media).toHaveLength(4)
+  })
+})
+
+/** the exported deck with its first slide's XML changed */
+async function changed(change: (xml: string) => string, doc = deck()) {
+  const files = unzipSync((await exportPptx(doc)).bytes)
+  const name = 'ppt/slides/slide1.xml'
+  const xml = strFromU8(files[name]!)
+  const other = change(xml)
+  expect(other).not.toBe(xml)
+  return zipSync({ ...files, [name]: strToU8(other) })
+}
+
+describe('a slide as PowerPoint writes it', () => {
+  const creation =
+    '<p:extLst><p:ext uri="{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}">' +
+    '<p14:creationId xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" val="1"/></p:ext></p:extLst>'
+
+  it.each([
+    ['an id on its drawing', '</p:cSld>', `${creation}</p:cSld>`],
+    ['an empty extension list', '</p:sld>', '<p:extLst/></p:sld>'],
+  ])('one without animations and with %s has one timing and one list', async (_, at, put) => {
+    const doc = deck()
+    for (const el of doc.pages[0]!.elements) delete el.animation
+    const bytes = await writeNarration(await changed((xml) => xml.replace(at, put), doc), talk())
+    await valid(bytes)
+    const xml = (await slideOne(bytes)).originalXml
+    expect(xml.match(/<p:timing\b/g)).toHaveLength(1)
+    expect(xml.slice(xml.indexOf('</p:cSld>')).match(/<p:extLst\b/g)).toHaveLength(1)
+    expect(xml.indexOf('<p:timing')).toBeGreaterThan(xml.indexOf('</p:cSld>'))
+  })
+
+  it('a timing in two versions becomes one, with the narration', async () => {
+    const bytes = await writeNarration(
+      await changed((xml) =>
+        xml.replace(
+          /<p:timing>.*<\/p:timing>/s,
+          (timing) =>
+            '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">' +
+            '<mc:Choice xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" Requires="p14">' +
+            `${timing}</mc:Choice><mc:Fallback>${timing}</mc:Fallback></mc:AlternateContent>`,
+        ),
+      ),
+      talk(),
+    )
+    await valid(bytes)
+    expect((await slideOne(bytes)).originalXml.match(/<p:timing\b/g)).toHaveLength(1)
+  })
+
+  it('a narration that was grouped with a shape does not take the shape along', async () => {
+    const once = await openPptx(await writeNarration((await exportPptx(deck())).bytes, talk()))
+    const slide = once.deck.slides[0]!
+    const pics = slide.elements.filter((el) => el.type === 'picture').map((el) => el.id)
+    const shape = slide.elements.find((el) => el.type !== 'picture')!
+    expect(groupElements(once, 0, [shape.id, pics.at(-1)!])).toBeTruthy()
+    const again = await writeNarration(await savePptx(once), talk())
+    await valid(again)
+    expect((await slideOne(again)).elements.some((el) => el.type === 'group')).toBe(true)
   })
 })
 

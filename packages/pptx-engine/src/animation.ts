@@ -1243,6 +1243,12 @@ export function patchSlideTimingXml(bodySuffix: string, anims: SlideAnimation[])
   return writeTriggerSeqs(body, main, triggered, orig)
 }
 
+/** The slide's own extension list, not its drawing's (`p:cSld`), which PowerPoint always writes. */
+function slideExtLstAt(bodySuffix: string): number {
+  const at = bodySuffix.lastIndexOf('<p:extLst')
+  return at > bodySuffix.lastIndexOf('</p:cSld>') ? at : -1
+}
+
 function patchMainTimingXml(bodySuffix: string, anims: SlideAnimation[], orig: OrigBuilds): string {
   const timingM = TIMING_RE.exec(bodySuffix)
   if (timingM) {
@@ -1259,7 +1265,7 @@ function patchMainTimingXml(bodySuffix: string, anims: SlideAnimation[], orig: O
   const xml = buildTimingXml(anims)
   // Insertion point: before </p:sld>; with a slide-level <p:extLst> (legal after
   // timing, but PowerPoint emits timing first), insert before the last extLst
-  const ext = stripped.lastIndexOf('<p:extLst')
+  const ext = slideExtLstAt(stripped)
   const sldEnd = stripped.lastIndexOf('</p:sld>')
   const at = ext >= 0 ? ext : sldEnd
   if (at < 0) return stripped
@@ -1359,7 +1365,7 @@ const EMPTY_TIMING =
   '<p:childTnLst></p:childTnLst></p:cTn></p:par></p:tnLst></p:timing>'
 
 function insertTiming(bodySuffix: string, xml: string): string {
-  const ext = bodySuffix.lastIndexOf('<p:extLst')
+  const ext = slideExtLstAt(bodySuffix)
   const at = ext >= 0 ? ext : bodySuffix.lastIndexOf('</p:sld>')
   return at < 0 ? bodySuffix : bodySuffix.slice(0, at) + xml + bodySuffix.slice(at)
 }
@@ -1603,7 +1609,7 @@ function readEffectsIn(timing: string, seq: { start: number; end: number }): Sli
     // nor is the sound an effect plays
     if (/<p:sndTgt\b/.test(body)) modeled = false
     // nor a repeat
-    if (/\brepeatCount=/.test(attrs)) modeled = false
+    if (/\brepeat(?:Count|Dur)=/.test(attrs)) modeled = false
     // nor Auto-reverse, or an amount of turning or growing that is no option
     if (/\sautoRev="(?:1|true)"/.test(attrs)) modeled = false
     if (!option && effect === 'spin' && !/\sby="21600000"/.test(body)) modeled = false

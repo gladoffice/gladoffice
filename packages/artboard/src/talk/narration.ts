@@ -9,8 +9,9 @@ import { t } from '../i18n'
 import type { ArtboardDocument } from '../types'
 import type { TalkClip } from '../types-show'
 import { pageHeight } from '../utils/pages'
-import { cameraBox } from './camera'
+import { cameraBox, cameraClips } from './camera'
 import { visits } from './scenes'
+import { CLIP_LEAST } from './takes'
 import { toMp4, type Mp4Clip } from './to-mp4'
 
 /** a stretch of a clip: from `offset` in it, at `at` on the slide, ms */
@@ -20,9 +21,6 @@ interface Part {
   at: number
   duration: number
 }
-
-/** a camera part too short to be seen, ms */
-const SLIVER = 200
 
 /** a slide's own time in the talk; one shown several times has them one after another */
 interface Told {
@@ -42,13 +40,23 @@ function toldSlides(doc: ArtboardDocument): Told[] {
   return [...told.values()]
 }
 
-const partsOf = (clips: readonly TalkClip[] = [], { spans }: Told): Part[] =>
+const partsOf = (
+  clips: readonly (TalkClip & { offset?: number })[] = [],
+  { spans }: Told,
+): Part[] =>
   spans.flatMap(({ from, to, at }) =>
     clips.flatMap((clip) => {
       const start = Math.max(from, clip.at)
       const duration = Math.min(to, clip.at + clip.duration) - start
       return duration > 0
-        ? [{ src: clip.src, offset: start - clip.at, at: at + start - from, duration }]
+        ? [
+            {
+              src: clip.src,
+              offset: start - clip.at + (clip.offset ?? 0),
+              at: at + start - from,
+              duration,
+            },
+          ]
         : []
     }),
   )
@@ -75,8 +83,8 @@ async function voiceOf(parts: Part[], length: number): Promise<Uint8Array> {
   return encodeAudio(mono ? mix.slice(0, 1) : mix, RATE, 'm4a')
 }
 
-/** What the last write made, by its kind and parts: a .pptx tab writes its whole file on every save. */
-let made = new Map<string, { parts: Part[]; result: Promise<unknown> }>()
+/** What was made for the talk as it is: a .pptx tab writes its whole file on every save. */
+const made = new Map<string, { parts: Part[]; result: Promise<unknown> }>()
 
 const sameParts = (a: Part[], b: Part[]) =>
   a.length === b.length &&
@@ -89,21 +97,21 @@ export async function withNarration<T extends { bytes: Uint8Array }>(
 ): Promise<T & { recordingLosses: string[] }> {
   const talk = doc.recording!
   const { camera } = talk
-  const before = made
-  const now: typeof made = new Map()
-  made = now
+  const used = new Set<string>()
   const once = <R>(key: string, parts: Part[], make: () => Promise<R>): Promise<R | null> => {
-    const kept = before.get(key)
-    const result =
-      kept && sameParts(kept.parts, parts)
-        ? (kept.result as Promise<R | null>)
-        : make().catch(() => {
-            // offline before the encoder was ever loaded: the next save tries again
-            now.delete(key)
-            return null
-          })
-    now.set(key, { parts, result })
-    return result
+    used.add(key)
+    const kept = made.get(key)
+    if (kept && sameParts(kept.parts, parts)) return kept.result as Promise<R | null>
+    const entry = {
+      parts,
+      result: make().catch(() => {
+        // offline before the encoder was ever loaded: the next save tries again
+        if (made.get(key) === entry) made.delete(key)
+        return null
+      }),
+    }
+    made.set(key, entry)
+    return entry.result
   }
   const told = toldSlides(doc)
   const slides: SlideNarration[] = []
@@ -120,7 +128,7 @@ export async function withNarration<T extends { bytes: Uint8Array }>(
     // the clip before runs on for a moment into its slide until the next begins (takes.ts)
     const seen =
       camera && !camera.hidden?.includes(page.id)
-        ? partsOf(camera.clips, slide).filter(({ duration }) => duration >= SLIVER)
+        ? partsOf(cameraClips(talk), slide).filter(({ duration }) => duration >= CLIP_LEAST)
         : []
     const pictures: SlideNarration['pictures'] = []
     for (const [k, part] of seen.entries()) {
@@ -171,7 +179,11 @@ export async function withNarration<T extends { bytes: Uint8Array }>(
       laser,
     })
   }
-  const order = told.some((s, k) => s.spans.length > 1 || s.index < (told[k - 1]?.index ?? 0))
+  for (const key of made.keys()) if (!used.has(key)) made.delete(key)
+  // PowerPoint plays every slide that is not hidden, in the deck's order
+  const inOrder = doc.pages.flatMap((page, k) => (page.hidden ? [] : [k]))
+  const start = inOrder.indexOf(told[0]?.index ?? 0)
+  const order = told.some((s, k) => s.spans.length > 1 || s.index !== inOrder[start + k])
   const colours = new Set(talk.screens?.map((s) => s.color))
   const recordingLosses = [
     voiceLost && t('Voice recording'),

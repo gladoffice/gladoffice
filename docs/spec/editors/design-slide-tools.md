@@ -438,7 +438,7 @@ the Video editor's work: no second timeline, no talk editor.
   recorded is kept.
   - **Kept** in `recording.camera`: its clips, `corner` (bottom right when absent), `size` (medium when absent; a round one
     is as wide as three quarters of a rectangular one: 15, 22 or 30 % of the slide's width), `shape` (a rectangle with round
-    corners when absent, or `round`) and the slides it is `hidden` on. The dialog shows these with a recording
+    corners when absent, or `round`) and the slides it is `hidden` on, also where such a slide was on show too briefly to be a scene of its own. The dialog shows these with a recording
     that has a picture, each change one undo step, and **Remove camera picture**, which leaves the talk.
   - **In the video** it is a video element without sound on each scene, in its corner, at the time it was
     recorded; over the slide, the ink and the laser, under a black or white screen. Over a slide transition it

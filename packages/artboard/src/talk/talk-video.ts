@@ -14,7 +14,7 @@ import { MAX_KEYFRAMES } from '../animation/effects/keyframes'
 import { LASER, LASER_OPACITY, laserRadius, showPen } from '../components/show/ink-look'
 import { talkScenes } from './scenes'
 import { SCENE_MIN } from '../video/model'
-import { cameraBox } from './camera'
+import { cameraBox, cameraClips } from './camera'
 
 /** the black and white screens of `start` to `end`, over everything on the page */
 function screens(
@@ -150,17 +150,21 @@ function pictures(
   doc: ArtboardDocument,
   page: Page,
   id: string,
-  { camera }: TalkRecording,
+  talk: TalkRecording,
   start: number,
   end: number,
 ) {
+  const { camera } = talk
   if (!camera || camera.hidden?.includes(id)) return []
   const { shape } = camera
   const box = cameraBox(camera, { width: doc.width, height: pageHeight(doc, page) })
-  return camera.clips.flatMap(({ src, at, duration }, k) => {
+  const clips = cameraClips(talk)
+  return clips.flatMap(({ src, at, duration, offset, cut }, k) => {
     // its last picture stands until the next clip's first: no flicker between them
-    const next = camera.clips[k + 1]?.at ?? Infinity
-    const until = next - (at + duration) < SCENE_MIN ? next : at + duration
+    const next = clips[k + 1]?.at ?? Infinity
+    // (not over a slide it is hidden on)
+    const joined = !cut && next - (at + duration) < SCENE_MIN
+    const until = joined ? next : at + duration
     if (at >= end || until <= start) return []
     const el = createMedia({
       kind: 'video',
@@ -188,7 +192,7 @@ function pictures(
         clip: {
           muted: true as const,
           still: true as const,
-          ...(at < start ? { offset: start - at } : {}),
+          ...(offset || at < start ? { offset: offset + Math.max(0, start - at) } : {}),
         },
         ...(Object.keys(time).length ? { time } : {}),
       },

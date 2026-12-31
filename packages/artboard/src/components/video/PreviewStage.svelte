@@ -4,7 +4,7 @@
   import { untrack } from 'svelte'
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
   import type { ParamValue } from '../../animation/registry'
-  import type { ArtboardDocument, Page, TransitionEffect } from '../../types'
+  import type { ArtboardDocument, CanvasElement, Page, TransitionEffect } from '../../types'
   import { planVideo, videoAt } from '../../export/video/plan'
   import {
     perspectiveOf,
@@ -20,7 +20,7 @@
   import { editor, VIDEO_FIT_MARGIN } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { pageHeight } from '../../utils/pages'
-  import { isVideo } from '../../video/model'
+  import { elementShown, isVideo } from '../../video/model'
   import { previewAudio } from '../../video/preview-audio'
   import { filmCss, filmOf, hasLook, previewGrainFrame } from '../../video/film'
   import { grainTileUrl } from '../../export/video/look'
@@ -162,12 +162,17 @@
     )
     return css.replace(/ both$/, ` ${-Math.round(tr.local)}ms 1 normal both paused`)
   })
-  const stillOf = (page: Page | undefined) =>
-    page?.elements.filter((el) => el.type === 'media' && el.clip?.still) ?? []
-  /** clips that stand still over the transition, as the export has them (video.md, 11) */
-  const still = $derived(
-    animation && shown && stillOf(under?.page).length ? stillOf(shown.page) : [],
-  )
+  /** clips that stand still over the transition, as the export has them (video.md, 11): none lies
+   * under anything else that is shown */
+  const still = $derived.by(() => {
+    if (!animation || !shown || !under) return []
+    const stands = (el: CanvasElement) => el.type === 'media' && !!el.clip?.still
+    const shownOf = ({ page, local }: typeof shown) =>
+      page.elements.filter((el) => !el.hidden && elementShown(el, local))
+    if (!shownOf(under).some(stands)) return []
+    const els = shownOf(shown)
+    return els.slice(els.map(stands).lastIndexOf(false) + 1)
+  })
   const stillPages = new WeakMap<Page, Page>()
   /**
    * the film's look over the scenes, as the export draws it (docs/spec/motion/film-post.md,
