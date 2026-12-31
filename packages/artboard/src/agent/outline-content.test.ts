@@ -5,6 +5,16 @@ import { outlineContent, outlineDeck } from './outline-content'
 
 const slides = (markdown: string) => outlineContent(markdown, 'File name')!.slides
 
+it('for a website the whole text stands, however long and deep', () => {
+  const long = 'A long sentence about the harbour. '.repeat(20).trim()
+  const bullets = Array.from({ length: 12 }, (_, i) => `- point ${i}`).join('\n')
+  const { slides } = outlineContent(`# Plan\n\n## Why\n\n${long}\n\n${bullets}`, 'plan', true)!
+  expect(slides).toHaveLength(2)
+  expect(slides[1]).toMatchObject({ title: 'Why', body: long })
+  expect(slides[1]!.bullets).toHaveLength(12)
+  expect(slides[1]!.notes).toBeUndefined()
+})
+
 describe('a document as a deck', () => {
   it('headings become slides, lists bullets, short subsections cards', () => {
     expect(
