@@ -112,7 +112,7 @@ const config: KnipConfig = {
       // tools/sheets-fidelity/univer-editor.mjs bundles apps/sheets's own Univer packages, which
       // resolve through the hoisted node_modules (declaring them at the root moves other hoists);
       // e2e/web/long-session/image.ts makes a PSD with the image editor's own ag-psd, and
-      // tools/font-shapes/measure.ts reads its pictures with the CLI's sharp, both hoisted too
+      // tools/font-shapes/measure.ts reads its pictures with the web app's sharp, both hoisted too
       ignoreDependencies: [
         'jscpd',
         'axe-core',
