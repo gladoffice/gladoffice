@@ -61,15 +61,15 @@ it('a slide becomes a clip for each part, and a click shows and starts the next'
     notes: 'Hello',
     timeline: { length: 3000, segments: [{ start: 0 }, { start: 1000, notes: 'Now' }] },
   })
-  page.elements.push({ ...createShape({}), alt: 'A rising line' })
-  page.elements.push({ ...createShape({}), alt: 'Not shown', hidden: true })
+  page.elements.push(createImage({ alt: 'A rising line' }))
+  page.elements.push(createImage({ alt: 'Not shown', hidden: true }))
   const progress: number[][] = []
   const doc = await withSlideClips(deck([createPage(), page]), [1], {
     onProgress: (...at) => progress.push(at),
   })
   const [first, second] = doc.pages[1]!.elements as MediaElement[]
   expect(first).toMatchObject({ type: 'media', x: 0, y: 0, width: 1920, height: 1080 })
-  expect(first!.alt).toBe('Sales grew\nA rising line')
+  expect(first).toHaveProperty('alt', 'Sales grew\nA rising line')
   expect(effectsOf(first!).map((a) => [a.effect, a.trigger])).toEqual([['play', 'auto']])
   expect(effectsOf(second!).map((a) => [a.effect, a.trigger])).toEqual([
     ['fade', 'click'],

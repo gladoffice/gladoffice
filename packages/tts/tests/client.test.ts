@@ -30,6 +30,11 @@ class FakeWorker {
   }
 }
 
+const idOf = (message: TtsRequest) => {
+  if (message.type === 'prepare') throw new Error('prepare has no id')
+  return message.id
+}
+
 const chunk = (start: number) => ({
   audio: new Float32Array(4),
   sampleRate: 24_000,
@@ -132,7 +137,7 @@ describe('speech client', () => {
     abort.abort()
     await expect(result).rejects.toMatchObject({ name: 'AbortError' })
     const worker = FakeWorker.all[0]!
-    expect(worker.sent[1]).toEqual({ type: 'cancel', id: worker.sent[0]!.id })
+    expect(worker.sent[1]).toEqual({ type: 'cancel', id: idOf(worker.sent[0]!) })
     // the worker is kept: the model stays open
     expect(worker.terminate).not.toHaveBeenCalled()
   })
@@ -193,7 +198,7 @@ describe('speech client', () => {
     )
     await vi.waitFor(() => expect(FakeWorker.all[0]?.sent).toHaveLength(1))
     const worker = FakeWorker.all[0]!
-    const id = worker.sent[0]!.id
+    const id = idOf(worker.sent[0]!)
     worker.reply({ type: 'progress', id, loaded: 5, total: 10 })
     worker.reply({
       type: 'result',
