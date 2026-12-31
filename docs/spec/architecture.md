@@ -2329,7 +2329,9 @@ assets:pack --snapshot templates` refuses unless the clone is clean and equal, r
     and pull request) refuses a change that adds more than 3 MB to the repository, packed, or
     a new file over 1 MB. The size is that of a thin pack, what a push would send: a changed
     line of an 11 MB packs.json counts as its delta. A deliberate exception is a commit
-    trailer `Repo-growth: <MB> <reason>`, which raises both limits for its change. A snapshot
+    trailer `Repo-growth: <MB> <reason>`, which raises both limits for its change. A
+    runner's fresh clone packs a long text history up to a fifth larger than a local repository
+    does (28.4 against 24.0 MB on 31 December 2026), so leave that room. A snapshot
     group still in git does not count. Tests: `tools/tests/check-repo-growth.test.mjs`.
   - Never published: the picture sources in `packages/templates/assets/src/` (PNG
     originals, source zips, code-art sources; about 18 GB). Git ignores the folder; they
