@@ -702,6 +702,9 @@ export default {
   'timeline.property.ikBend': 'IK: ohyb',
   'bones.attachField': 'Kost',
   'bones.none': 'Žádná',
+  'bones.bendWith': 'Bends with',
+  'bones.bendWithHint':
+    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
   'bones.attachTo': 'Připojit ke kosti',
   'bones.detach': 'Odpojit od kosti',
   'bones.attachedTo': 'Připojeno k {name}',

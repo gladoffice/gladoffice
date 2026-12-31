@@ -700,6 +700,9 @@ export default {
   'timeline.property.ikBend': 'IK: изгиб',
   'bones.attachField': 'Кость',
   'bones.none': 'Нет',
+  'bones.bendWith': 'Bends with',
+  'bones.bendWithHint':
+    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
   'bones.attachTo': 'Привязать к кости',
   'bones.detach': 'Отвязать от кости',
   'bones.attachedTo': 'Привязано к {name}',

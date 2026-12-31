@@ -807,8 +807,8 @@ export const OPS = {
   },
   attach: {
     group: 'bones',
-    note: 'Attach layers to a bone; they move rigidly with it',
-    fields: { ids: refs('layer'), bone: ref('bone') },
+    note: 'Attach layers to a bone; they move rigidly with it, or paths bend with bendWith too',
+    fields: { ids: refs('layer'), bone: ref('bone'), bendWith: refs('bone', 0) },
     required: ['ids', 'bone'],
   },
   detach: {

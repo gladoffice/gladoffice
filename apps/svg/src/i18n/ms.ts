@@ -709,6 +709,9 @@ export default {
   'timeline.property.ikBend': 'Lenturan IK',
   'bones.attachField': 'Tulang',
   'bones.none': 'Tiada',
+  'bones.bendWith': 'Bends with',
+  'bones.bendWithHint':
+    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
   'bones.attachTo': 'Lekatkan pada tulang',
   'bones.detach': 'Tanggalkan daripada tulang',
   'bones.attachedTo': 'Dilekatkan pada {name}',

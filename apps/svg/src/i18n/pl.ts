@@ -713,6 +713,9 @@ export default {
   'timeline.property.ikBend': 'IK: zgięcie',
   'bones.attachField': 'Kość',
   'bones.none': 'Brak',
+  'bones.bendWith': 'Bends with',
+  'bones.bendWithHint':
+    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
   'bones.attachTo': 'Dołącz do kości',
   'bones.detach': 'Odłącz od kości',
   'bones.attachedTo': 'Dołączono do: {name}',

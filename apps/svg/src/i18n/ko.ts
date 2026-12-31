@@ -691,6 +691,9 @@ export default {
   'timeline.property.ikBend': 'IK 굽힘 방향',
   'bones.attachField': '본',
   'bones.none': '없음',
+  'bones.bendWith': 'Bends with',
+  'bones.bendWithHint':
+    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
   'bones.attachTo': '본에 연결',
   'bones.detach': '본에서 분리',
   'bones.attachedTo': '{name}에 연결됨',

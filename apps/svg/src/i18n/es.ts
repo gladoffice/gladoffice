@@ -708,6 +708,9 @@ export default {
   'timeline.property.ikBend': 'Flexión de IK',
   'bones.attachField': 'Hueso',
   'bones.none': 'Ninguno',
+  'bones.bendWith': 'Bends with',
+  'bones.bendWithHint':
+    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
   'bones.attachTo': 'Asociar al hueso',
   'bones.detach': 'Desasociar del hueso',
   'bones.attachedTo': 'Asociado a {name}',

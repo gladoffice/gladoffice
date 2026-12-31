@@ -177,7 +177,8 @@ picture`, `large SVGs opened together, one closed while it loads, open whole`.
   written only above 0: a file writes the lowest minor its content needs. Minor 1
   (2026-12-04) adds the gallery `shape` layer (Basic shapes), minor 2 (2026-12-24) a
   layer's `origin` (Source coordinates), minor 3 (2026-12-30) a bone's stretch
-  (svg-bones.md, Stretch); a file with none of them stays minor 0. The metadata element uses the namespace
+  (svg-bones.md, Stretch), minor 4 (2026-12-31) a path that bends over several bones
+  (svg-bones.md, Mesh skinning); a file with none of them stays minor 0. The metadata element uses the namespace
   `https://gladoffice.com/ns/svg/1` without a `version` attribute. Pre-Alpha files with
   no `format` and `version: 1` in the JSON or `version="1"` on the element open as schema 1.
   A higher major does not read the model (the reader's `NewerFormatError`, format

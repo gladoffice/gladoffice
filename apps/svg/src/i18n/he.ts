@@ -669,6 +669,9 @@ export default {
   'timeline.property.ikBend': 'IK: כיפוף',
   'bones.attachField': 'עצם',
   'bones.none': 'ללא',
+  'bones.bendWith': 'Bends with',
+  'bones.bendWithHint':
+    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
   'bones.attachTo': 'צרף לעצם',
   'bones.detach': 'נתק מהעצם',
   'bones.attachedTo': 'מחובר אל {name}',

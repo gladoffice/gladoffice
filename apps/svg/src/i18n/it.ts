@@ -713,6 +713,9 @@ export default {
   'timeline.property.ikBend': 'IK: flessione',
   'bones.attachField': 'Osso',
   'bones.none': 'Nessuno',
+  'bones.bendWith': 'Bends with',
+  'bones.bendWithHint':
+    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
   'bones.attachTo': 'Collega all’osso',
   'bones.detach': 'Scollega dall’osso',
   'bones.attachedTo': 'Collegato a {name}',

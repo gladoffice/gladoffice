@@ -671,6 +671,9 @@ export default {
   'timeline.property.ikBend': 'ทิศทางการงอ IK',
   'bones.attachField': 'กระดูก',
   'bones.none': 'ไม่มี',
+  'bones.bendWith': 'Bends with',
+  'bones.bendWithHint':
+    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
   'bones.attachTo': 'ยึดกับกระดูก',
   'bones.detach': 'แยกออกจากกระดูก',
   'bones.attachedTo': 'ยึดกับ {name}',

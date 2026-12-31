@@ -717,6 +717,9 @@ export default {
   'timeline.property.ikBend': 'IK-Beugung',
   'bones.attachField': 'Knochen',
   'bones.none': 'Keine',
+  'bones.bendWith': 'Bends with',
+  'bones.bendWithHint':
+    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
   'bones.attachTo': 'An Knochen anhängen',
   'bones.detach': 'Von Knochen lösen',
   'bones.attachedTo': 'An {name} angehängt',

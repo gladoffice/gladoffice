@@ -787,6 +787,9 @@ export const en = {
     'The limb eases out over this distance before it is fully straight, instead of snapping straight',
   'bones.attachField': 'Bone',
   'bones.none': 'None',
+  'bones.bendWith': 'Bends with',
+  'bones.bendWithHint':
+    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
   'bones.attachTo': 'Attach to bone',
   'bones.detach': 'Detach from bone',
   'bones.attachedTo': 'Attached to {name}',

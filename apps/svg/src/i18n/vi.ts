@@ -701,6 +701,9 @@ export default {
   'timeline.property.ikBend': 'Chiều gập IK',
   'bones.attachField': 'Xương',
   'bones.none': 'Không có',
+  'bones.bendWith': 'Bends with',
+  'bones.bendWithHint':
+    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
   'bones.attachTo': 'Gắn vào xương',
   'bones.detach': 'Tách khỏi xương',
   'bones.attachedTo': 'Đã gắn vào {name}',

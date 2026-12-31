@@ -698,6 +698,9 @@ export default {
   'timeline.property.ikBend': 'IK बेंड',
   'bones.attachField': 'बोन',
   'bones.none': 'कोई नहीं',
+  'bones.bendWith': 'Bends with',
+  'bones.bendWithHint':
+    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
   'bones.attachTo': 'बोन से जोड़ें',
   'bones.detach': 'बोन से अलग करें',
   'bones.attachedTo': '{name} से जुड़ा',

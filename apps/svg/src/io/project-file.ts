@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readVersion, type FormatVersion } from '@gladoffice/gladformat/version'
 import { formatJsonLines, type JsonLinesLayout } from '@gladoffice/platform/json-lines'
-import { isBoneProperty } from '../bones/pose'
+import { isBoneProperty, withKnownBones } from '../bones/pose'
 import { readEffects } from '../model/effects'
 import { isMaskMode } from '../model/clip'
 import { ARC_TYPES, arcFields } from '../model/arc'
@@ -43,15 +43,16 @@ const SVG_FORMAT = 'glad-svg'
 /**
  * the model's version this editor reads, and the newest it writes (docs/spec/svg-editor.md,
  * Model version): minor 1 has gallery shape layers, minor 2 a layer's `origin`, minor 3 a
- * bone's stretch (its `scaleX` track)
+ * bone's stretch (its `scaleX` track), minor 4 a path that bends over several bones
  */
-export const SVG_VERSION = { format: SVG_FORMAT, schema: 1, minor: 3 } as const
+export const SVG_VERSION = { format: SVG_FORMAT, schema: 1, minor: 4 } as const
 
 /** The lowest minor that holds `project`, so a file without the newer parts stays readable. */
 function minorFor(project: Project): number {
+  const nodes = Object.values(project.nodes)
+  if (nodes.some((node) => node.type === 'path' && node.bendBoneIds)) return 4
   if (project.tracks.some((track) => track.boneId !== undefined && track.property === 'scaleX'))
     return 3
-  const nodes = Object.values(project.nodes)
   if (nodes.some((node) => node.origin)) return 2
   return nodes.some((node) => node.type === 'shape') ? 1 : 0
 }
@@ -450,8 +451,10 @@ function readNodeShape(value: unknown, path: string, warnings: WarningList): Sce
     }
   }
   if (type === 'path') {
-    warnUnknown(object, [...BASE_NODE_FIELDS, 'd'], path, warnings)
-    return { ...base, type, d: stringAt(object.d, `${path}.d`) }
+    warnUnknown(object, [...BASE_NODE_FIELDS, 'd', 'bendBoneIds'], path, warnings)
+    const d = stringAt(object.d, `${path}.d`)
+    if (!Array.isArray(object.bendBoneIds)) return { ...base, type, d }
+    return { ...base, type, d, bendBoneIds: object.bendBoneIds.map(textOr) }
   }
   if (type === 'shape') {
     warnUnknown(
@@ -799,7 +802,8 @@ function validateBones(project: Project): Project {
   }
   const nodes = project.nodes
   for (const [id, node] of Object.entries(nodes)) {
-    if (node.boneId !== undefined && !bones[node.boneId]) {
+    if (node.type === 'path' && node.bendBoneIds) nodes[id] = withKnownBones(node, bones)
+    else if (node.boneId !== undefined && !bones[node.boneId]) {
       const { boneId: _unknown, ...rest } = node
       nodes[id] = rest as SceneNode
     }

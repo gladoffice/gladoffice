@@ -706,6 +706,9 @@ export default {
   'timeline.property.ikBend': 'IK-buiging',
   'bones.attachField': 'Bot',
   'bones.none': 'Geen',
+  'bones.bendWith': 'Bends with',
+  'bones.bendWithHint':
+    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
   'bones.attachTo': 'Aan bot koppelen',
   'bones.detach': 'Van bot loskoppelen',
   'bones.attachedTo': 'Gekoppeld aan {name}',

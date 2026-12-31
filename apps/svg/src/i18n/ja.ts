@@ -695,6 +695,9 @@ export default {
   'timeline.property.ikBend': 'IK曲げ方向',
   'bones.attachField': 'ボーン',
   'bones.none': 'なし',
+  'bones.bendWith': 'Bends with',
+  'bones.bendWithHint':
+    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
   'bones.attachTo': 'ボーンにアタッチ',
   'bones.detach': 'ボーンからデタッチ',
   'bones.attachedTo': '{name}にアタッチ済み',

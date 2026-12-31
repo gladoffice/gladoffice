@@ -649,6 +649,9 @@ export default {
   'timeline.property.ikBend': 'IK弯曲方向',
   'bones.attachField': '骨骼',
   'bones.none': '无',
+  'bones.bendWith': 'Bends with',
+  'bones.bendWithHint':
+    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
   'bones.attachTo': '附加到骨骼',
   'bones.detach': '从骨骼分离',
   'bones.attachedTo': '已附加到{name}',
