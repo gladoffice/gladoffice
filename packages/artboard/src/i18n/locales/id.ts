@@ -2218,6 +2218,8 @@ export default {
   'Loops anywhere, no sound': 'Berulang di mana saja, tanpa suara',
   'HyperFrames (HTML)': 'HyperFrames (HTML)',
   'A composition to render as video': 'Komposisi untuk dirender sebagai video',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'Diekspor. Sebagian gerakan tetap pada keadaan akhirnya: {elements}',
   'Remotion project (.zip)': 'Proyek Remotion (.zip)',

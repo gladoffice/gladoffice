@@ -2139,6 +2139,8 @@ export default {
   'Loops anywhere, no sound': '随处循环播放，无声音',
   'HyperFrames (HTML)': 'HyperFrames（HTML）',
   'A composition to render as video': '可渲染为视频的合成',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     '已导出。部分动效停留在结束状态：{elements}',
   'Remotion project (.zip)': 'Remotion项目（.zip）',

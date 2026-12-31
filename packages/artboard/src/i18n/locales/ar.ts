@@ -2169,6 +2169,8 @@ export default {
   'Loops anywhere, no sound': 'يتكرر في كل مكان، بلا صوت',
   'HyperFrames (HTML)': 'تصدير HyperFrames (HTML)',
   'A composition to render as video': 'تركيبة تُعرض كفيديو',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'تم التصدير. تبقى بعض الحركات في حالتها النهائية: {elements}',
   'Remotion project (.zip)': 'مشروع Remotion (.zip)',

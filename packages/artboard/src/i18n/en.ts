@@ -2284,6 +2284,8 @@ export const en = {
   'Loops anywhere, no sound': 'Loops anywhere, no sound',
   'HyperFrames (HTML)': 'HyperFrames (HTML)',
   'A composition to render as video': 'A composition to render as video',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'Exported. Some motion stays at its end state: {elements}',
   'Remotion project (.zip)': 'Remotion project (.zip)',

@@ -2202,6 +2202,8 @@ export default {
   'Loops anywhere, no sound': 'कहीं भी लूप होता है, बिना आवाज़ के',
   'HyperFrames (HTML)': 'HyperFrames प्रोजेक्ट (HTML)',
   'A composition to render as video': 'वीडियो के रूप में रेंडर होने वाला कंपोज़िशन',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'निर्यात हो गया। कुछ गति अपनी अंतिम स्थिति में रुकी रहती है: {elements}',
   'Remotion project (.zip)': 'Remotion प्रोजेक्ट (.zip)',

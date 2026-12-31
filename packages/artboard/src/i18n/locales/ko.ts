@@ -2193,6 +2193,8 @@ export default {
   'Loops anywhere, no sound': '어디서나 반복, 소리 없음',
   'HyperFrames (HTML)': 'HyperFrames(HTML)',
   'A composition to render as video': '비디오로 렌더링할 컴포지션',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     '내보냈습니다. 일부 모션은 마지막 상태로 유지됩니다: {elements}',
   'Remotion project (.zip)': 'Remotion 프로젝트(.zip)',

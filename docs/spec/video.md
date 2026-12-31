@@ -1312,7 +1312,8 @@ export is described (no licence text needed for a format).
   - fonts as the HTML export writes them (embedded, our own files; no font request).
   - What CSS keyframes cannot carry (text segments, generated pieces, masks drawn per
     frame, count ups, strokes drawn along their length) is exported at its end state and
-    listed in the notice.
+    listed in the notice. Music that would duck under the voice is named in a sentence of its
+    own (`a HyperFrames export names the music that no longer ducks apart from the motion`).
   - As built (`export/hyperframes/`: `write.ts` the composition, `motion.ts` the
     keyframes, `sounds.ts` the sounds, `index.ts` the DOM steps): the zip holds
     `index.html`, `media/…` and `fonts/…` (the fonts as `@font-face` rules in the page's

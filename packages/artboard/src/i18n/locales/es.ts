@@ -2231,6 +2231,8 @@ export default {
   'Loops anywhere, no sound': 'Se repite en cualquier sitio, sin sonido',
   'HyperFrames (HTML)': 'HyperFrames (HTML)',
   'A composition to render as video': 'Una composición para renderizar como vídeo',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'Exportado. Algunos movimientos se quedan en su estado final: {elements}',
   'Remotion project (.zip)': 'Proyecto de Remotion (.zip)',

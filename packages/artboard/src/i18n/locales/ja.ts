@@ -2188,6 +2188,8 @@ export default {
   'Loops anywhere, no sound': 'どこでもループ再生、音声なし',
   'HyperFrames (HTML)': 'HyperFrames（HTML）',
   'A composition to render as video': '動画としてレンダリングするコンポジション',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     '書き出しました。一部のモーションは終了状態のままです：{elements}',
   'Remotion project (.zip)': 'Remotionプロジェクト（.zip）',

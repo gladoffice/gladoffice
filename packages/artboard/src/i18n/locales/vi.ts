@@ -2193,6 +2193,8 @@ export default {
   'Loops anywhere, no sound': 'Lặp lại ở mọi nơi, không có âm thanh',
   'HyperFrames (HTML)': 'HyperFrames (HTML)',
   'A composition to render as video': 'Một bố cục để kết xuất thành video',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'Đã xuất. Một số chuyển động giữ nguyên ở trạng thái cuối: {elements}',
   'Remotion project (.zip)': 'Dự án Remotion (.zip)',

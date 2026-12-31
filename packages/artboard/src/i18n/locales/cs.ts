@@ -2205,6 +2205,8 @@ export default {
   'Loops anywhere, no sound': 'Opakuje se všude, bez zvuku',
   'HyperFrames (HTML)': 'HyperFrames (HTML)',
   'A composition to render as video': 'Kompozice k vykreslení jako video',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'Exportováno. Některé pohyby zůstanou v koncovém stavu: {elements}',
   'Remotion project (.zip)': 'Projekt Remotion (.zip)',

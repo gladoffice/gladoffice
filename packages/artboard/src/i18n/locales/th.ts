@@ -2179,6 +2179,8 @@ export default {
   'Loops anywhere, no sound': 'เล่นวนได้ทุกที่ ไม่มีเสียง',
   'HyperFrames (HTML)': 'ส่งออกเป็น HyperFrames (HTML)',
   'A composition to render as video': 'องค์ประกอบที่จะเรนเดอร์เป็นวิดีโอ',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'ส่งออกแล้ว การเคลื่อนไหวบางส่วนค้างอยู่ที่สถานะสุดท้าย: {elements}',
   'Remotion project (.zip)': 'โปรเจกต์ Remotion (.zip)',
