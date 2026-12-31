@@ -1868,6 +1868,17 @@
       "status": "covered"
     },
     {
+      "id": "context.Folded preview…",
+      "label": "Folded preview…",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
+      "tests": [
+        "packages/artboard/src/components/dialogs/FoldPreview.test.ts › undefined",
+        "e2e/web/leaflets.spec.ts › the folded preview closes from flat to the cover"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "context.Hide fold guides",
       "label": "Hide fold guides",
       "surface": "context-menu",

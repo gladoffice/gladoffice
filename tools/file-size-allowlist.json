@@ -5,7 +5,7 @@
   "apps/docs/tests/pagination.test.ts": 5660,
   "apps/music/src/MusicEditor.svelte": 1605,
   "apps/music/src/ScoreView.svelte": 1337,
-  "apps/music/src/music.css": 1068,
+  "apps/music/src/music.css": 1048,
   "apps/pdf/src/engine/text/commands/EditTextCommand.ts": 1317,
   "apps/pdf/src/engine/text/commands/editTextHelpers.ts": 1727,
   "apps/pdf/src/engine/text/commands/partialEdit.ts": 1737,

@@ -17,8 +17,9 @@
     removeFixedObject,
     setFixedState,
   } from '../../../fly-through/fixed/edit'
-  import { objectAtStop } from '../../../fly-through/fixed/scene'
+  import { objectAtStop, shownColour } from '../../../fly-through/fixed/scene'
   import NumberField from '../../ui/NumberField.svelte'
+  import Overlay from './Overlay.svelte'
 
   /**
    * The fixed camera's side panel in Fly-through mode (docs/spec/fly-through.md, 13.8): move the
@@ -30,6 +31,8 @@
   const scene = $derived(fixedOf(editor.doc, target))
   const deck = $derived(target.page === undefined)
   let picked = $state<string | null>(null)
+  const label = (el: CanvasElement) =>
+    el.name || (el.type === 'text' ? el.text.slice(0, 24) : '') || `${el.type} ${el.id.slice(0, 4)}`
   const object = $derived(scene?.objects?.find((o) => o.element.id === picked))
   const track = $derived(
     scene ? flyThroughTrack(scene, flyThroughStops(editor.doc, target), editor.doc) : null,
@@ -37,6 +40,14 @@
   const index = $derived(track && stop ? track.stops.findIndex((s) => s.id === stop) : -1)
   const here = $derived(object && track && index >= 0 ? objectAtStop(object, track, index) : null)
   const keyed = $derived(!!(object && stop && object.states?.[stop]))
+  /** the shown objects where they are at this stop, for their boxes on the canvas */
+  const shown = $derived.by(() => {
+    const at = track
+    if (!at || index < 0) return []
+    return (scene?.objects ?? [])
+      .filter((o) => !o.element.hidden)
+      .map((o) => ({ label: label(o.element), element: objectAtStop(o, at, index).element }))
+  })
   /** the slide's selected elements, which can join the scene (a deck's) */
   const selected = $derived(
     deck ? editor.page.elements.filter((e) => editor.selection.includes(e.id)) : [],
@@ -63,15 +74,14 @@
     return c ? formatColor({ ...c, a: 1 }) : '#000000'
   })
 
-  const label = (el: CanvasElement) =>
-    el.name || (el.type === 'text' ? el.text.slice(0, 24) : '') || `${el.type} ${el.id.slice(0, 4)}`
-
   /** key this stop with the object's whole state here, `patch` over it */
   function setHere(patch: FixedState) {
     if (!here || !stop || !picked) return
     const el = here.element
     const field = colourField
-    const own = object?.states?.[stop]
+    // a colour a state gave the object stays with it; its own needs no key
+    const shown = shownColour(here)
+    const own = field && (object!.element as unknown as Record<string, unknown>)[field]
     const state: FixedState = {
       x: el.x,
       y: el.y,
@@ -79,7 +89,7 @@
       height: el.height,
       rotation: el.rotation,
       opacity: el.opacity,
-      ...(field && own?.[field] !== undefined ? { [field]: own[field] } : {}),
+      ...(field && shown !== undefined && shown !== own ? { [field]: shown } : {}),
       ...patch,
     }
     const id = picked
@@ -221,6 +231,13 @@
     </div>
   {/if}
   <p class="hint">{t('Pick an object, then set where it is at this stop.|fixed camera')}</p>
+  <Overlay
+    objects={shown}
+    {picked}
+    onPick={(id) => (picked = id)}
+    onChange={setHere}
+    onRemove={remove}
+  />
 </div>
 
 <style>

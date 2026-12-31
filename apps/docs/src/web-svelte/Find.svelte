@@ -43,7 +43,7 @@
   import { createNavigationSearch, type SearchState } from '../renderer/navigation-search'
   import { isComposing } from '@gladoffice/ui/composing'
   import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
-  import { tabList } from '@gladoffice/ui/tab-keys'
+  import { optionList, tabList } from '@gladoffice/ui/tab-keys'
   let {
     editor,
     onClose,
@@ -457,6 +457,7 @@
         class="find-results"
         role="listbox"
         aria-label={t('appFindResults', { count: searchState.matches.length })}
+        {@attach optionList}
       >
         {#each searchState.matches.slice(0, RESULTS_LIST_CAP) as match, i (`${match.from}-${i}`)}
           {@const ctx = matchContext(match)}

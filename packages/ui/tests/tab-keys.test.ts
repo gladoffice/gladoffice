@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // docs/spec/accessibility.md, Keyboard › Composite widgets
 import { afterEach, describe, expect, it } from 'vitest'
-import { tabList, tabListKeydown } from '../src/tab-keys'
+import { optionList, tabList, tabListKeydown } from '../src/tab-keys'
 
 afterEach(() => document.body.replaceChildren())
 
@@ -74,4 +74,29 @@ it('tabList gives a tab list the arrow keys and one Tab stop, the picked tab', a
   expect(right(tabs[1]!)).toBe('a')
   stop()
   expect(right(tabs[0]!)).toBe('a')
+})
+
+it('optionList gives a list the arrow keys and one Tab stop, the option with the focus', () => {
+  document.body.innerHTML = `<div role="listbox">${['a', 'b', 'c', 'd']
+    .map((id) => `<button role="option" id="${id}" aria-selected="${id === 'c'}"></button>`)
+    .join('')}</div>`
+  const all = [...document.querySelectorAll<HTMLButtonElement>('[role="option"]')]
+  all[1]!.disabled = true
+  const stops = () => all.filter((o) => !o.disabled && o.tabIndex === 0).map((o) => o.id)
+  const press = (key: string) => {
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+    return document.activeElement?.id
+  }
+  const stop = optionList(document.querySelector<HTMLElement>('[role="listbox"]')!)
+  expect(stops()).toEqual(['c'])
+  all[2]!.focus()
+  expect(press('ArrowUp')).toBe('a')
+  expect(stops()).toEqual(['a'])
+  expect(press('ArrowUp')).toBe('a')
+  expect(press('End')).toBe('d')
+  expect(press('ArrowDown')).toBe('d')
+  expect(press('Home')).toBe('a')
+  all[0]!.blur()
+  expect(stops()).toEqual(['c'])
+  stop()
 })

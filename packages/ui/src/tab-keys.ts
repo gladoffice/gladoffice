@@ -6,14 +6,46 @@ import { isComposing } from './composing'
  * one Tab stop, the picked tab, else the first one on. Returns the teardown.
  */
 export function tabList(list: HTMLElement): () => void {
-  const tabs = () => [...list.querySelectorAll<HTMLElement>('[role="tab"]:not(:disabled)')]
-  const oneStop = () => {
-    const all = tabs()
-    const stop = all.find((tab) => tab.getAttribute('aria-selected') === 'true') ?? all[0]
-    for (const tab of all) tab.tabIndex = tab === stop ? 0 : -1
+  return oneTabStop(list, '[role="tab"]:not(:disabled)', (event, tabs) => {
+    tabListKeydown(event, tabs, getComputedStyle(list).direction === 'rtl')
+  })
+}
+
+/**
+ * A one-column `role="listbox"` whose options are buttons that say `aria-selected`
+ * (`{@attach optionList}`): ArrowUp, ArrowDown, Home and End move the focus and stop at the ends;
+ * Enter or Space presses the option. One Tab stop: the option with the focus, else the selected
+ * one, else the first one on. Returns the teardown.
+ */
+export function optionList(list: HTMLElement): () => void {
+  const move = (event: KeyboardEvent, options: HTMLElement[]) => {
+    if (isComposing(event) || event.altKey || event.ctrlKey || event.metaKey) return
+    const at = options.findIndex((option) => option.contains(event.target as Node))
+    const last = options.length - 1
+    const next = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: last }[event.key]
+    if (at < 0 || next === undefined) return
+    event.preventDefault()
+    options[Math.max(0, Math.min(last, next))]!.focus()
   }
-  const onKey = (event: KeyboardEvent) =>
-    void tabListKeydown(event, tabs(), getComputedStyle(list).direction === 'rtl')
+  return oneTabStop(list, '[role="option"]:not(:disabled)', move, true)
+}
+
+function oneTabStop(
+  list: HTMLElement,
+  selector: string,
+  keydown: (event: KeyboardEvent, items: HTMLElement[]) => void,
+  followFocus = false,
+): () => void {
+  const items = () => [...list.querySelectorAll<HTMLElement>(selector)]
+  const oneStop = () => {
+    const all = items()
+    const stop =
+      (followFocus && all.find((item) => item.matches(':focus'))) ||
+      all.find((item) => item.getAttribute('aria-selected') === 'true') ||
+      all[0]
+    for (const item of all) item.tabIndex = item === stop ? 0 : -1
+  }
+  const onKey = (event: KeyboardEvent) => keydown(event, items())
   oneStop()
   const observer = new MutationObserver(oneStop)
   observer.observe(list, {
@@ -21,9 +53,13 @@ export function tabList(list: HTMLElement): () => void {
     subtree: true,
     attributeFilter: ['aria-selected', 'disabled'],
   })
+  list.addEventListener('focusin', oneStop)
+  list.addEventListener('focusout', oneStop)
   list.addEventListener('keydown', onKey)
   return () => {
     observer.disconnect()
+    list.removeEventListener('focusin', oneStop)
+    list.removeEventListener('focusout', oneStop)
     list.removeEventListener('keydown', onKey)
   }
 }

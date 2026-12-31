@@ -52,6 +52,18 @@ on; None removes it. A page added after a folded one is the sheet's other side. 
 page shows its fold lines, safe boxes and panel names (above the page, never on it); elements snap to
 the fold lines. The page's context menu hides and shows them. They never print or export.
 
+## Folded preview
+
+A folded page's context menu has **Folded preview…**, a dialog that shows the sheet in space, one
+slider from flat to closed; it opens partly closed. Each panel is the page's picture cut to the
+panel's box, the sheet's other side on its back; a sheet whose other side has no page yet shows blank
+paper there. The panel beside the cover stays still and the others turn about the edge they share with
+their neighbour (`fold/pose.ts`): a gate fold's flaps come over it together, a
+roll's inside flap before its cover, an accordion's panels go to and fro, and a cross fold closes its upper row
+first, then its columns. A closed sheet shows its cover. It is a look, not a proof: paper has no
+thickness, and the preview prints and exports nothing. Nothing to do for an agent or the CLI: it reads
+the panels, and changes nothing.
+
 ## Print PDF
 
 Export › PDF of a design has **Bleed and crop marks**: `exportPdf` with `marks`. The page stays the
@@ -92,5 +104,8 @@ mark at both ends`, `without marks the page is as before`
 - `ResizeDialog.test.ts`: `the fold is chosen where the size is, and one undo takes both back`;
   `fold-layer.test.ts`: `a folded page
 shows its lines and names, and the menu hides them`
-- `e2e/web/leaflets.spec.ts`: `a roll fold shows its panels, a new page is its inside, and the PDF has
+- `pose.test.ts`: `an open sheet is flat and shows its inside`, `a closed one is one stack with its
+cover to the reader`;
+  `FoldPreview.test.ts`: `the preview shows each panel's two sides and closes with the slider`
+- `e2e/web/leaflets.spec.ts`: `the folded preview closes from flat to the cover`, `a roll fold shows its panels, a new page is its inside, and the PDF has
 marks`, `undo takes the fold away in one step`
