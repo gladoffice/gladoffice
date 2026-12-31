@@ -9,8 +9,8 @@ opening the panel, typing a key, storing settings, or opening a document.
 
 Supported protocols: Anthropic Messages, OpenAI Chat Completions, Gemini
 `generateContent`, and a custom OpenAI-compatible base URL. The client preserves
-normalized tool calls and Gemini thought signatures. The initial implementation
-buffers each provider turn and emits the completed result; it does not claim token-by-token streaming.
+normalized tool calls and Gemini thought signatures, and answers stream (`provider-stream.ts`).
+The ready-made providers' hosts are in `connect-hosts.ts`.
 The legacy bridge retains editor tool-loop compatibility without importing a native transport.
 
 **Local agent (ACP)** (docs/spec/ai-acp.md): `acp-agents.ts` (the shared agent list of
@@ -43,15 +43,19 @@ probe. Tests: `tests/acp-*.test.ts`, with a test-only Node agent host
   of a page asks for it in `KeyUnlockDialog.svelte` (`src/key-unlock.ts`, loaded on use),
   and the derived key stays in `settings-session.ts` for that page (docs/spec/ai.md,
   Encrypt the API key with a passphrase).
-- No cookies, referrer, request cache, redirects, proxy, login, tracking, or automatic
-  retry of chat requests. No API key appears in a URL. Provider error bodies are not
+- No cookies, referrer, request cache, redirects, proxy, login or tracking. A request is sent
+  again by itself only when the provider names a limit it can meet or a short time to wait
+  (docs/spec/ai.md, Provider limits). No API key appears in a URL. Provider error bodies are not
   reflected into UI.
 - Configured built-in providers have fixed HTTPS origins. A document's legacy
   `request.settings` cannot replace the endpoint or key. Custom endpoints reject
   userinfo, query strings, fragments, and insecure HTTP except loopback.
-- Provider replies render as plain text, never HTML. Chat is held in memory only.
+- Provider replies render from data, never as HTML. Chat is held in memory only.
 
-## Decisions
+## Requests outside a conversation
+
+`@gladoffice/ai-web/pictures` and `./picture-dialog`: Generate a picture and Generative fill
+(docs/spec/generated-pictures.md).
 
 `askProvider(ask, { lang, at, signal })` from `@gladoffice/ai-web/ask-provider` sends one request
 to the user's provider for an editor's own control and tells a failure in the interface language.
@@ -83,5 +87,5 @@ keeping production keys server-side. GladOffice supplies no key and no backend:
 
 `bun run --filter @gladoffice/ai-web test` covers provider payloads, authentication headers,
 CORS/redirect safety, key-free URLs, explicit storage, quota errors, Gemini tool
-signatures, and no-network settings operations. Real provider calls require the
-user's own key and have not been made during development.
+signatures, and no-network settings operations. The tests use a mocked provider; a real one needs
+the user's own key and is tried by hand.

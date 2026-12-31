@@ -2,7 +2,7 @@
 
 # @gladoffice/templates
 
-The design template library: about 11,700 templates (`templates/<id>.json`) with their
+The design template library: about 12,300 templates (`templates/<id>.json`) with their
 categories, search data, translations, styles, looks, occasions and uses, the picture
 library, and the validator, render and import tools. The document format and search engine
 are `@gladoffice/artboard`; the visual-style catalogue is `@gladoffice/stylepick`.
@@ -20,6 +20,10 @@ are `@gladoffice/artboard`; the visual-style catalogue is `@gladoffice/stylepick
   (`template/<xxx>.json`, one of a fixed 4,096; architecture.md, Templates, Template shards).
 
 ## Layout
+
+The templates, their translations, the search lexicon, the picture records and the generated
+catalogue are not in this repository: `bun run assets:fetch` brings them, and they are changed in
+`gladoffice/assets` (AGENTS.md, Who does what).
 
 - `templates/`: one JSON per template (the build packs them into the site's fixed shards). `styles/`, `looks/`, `motions/`, `occasions/`, `uses/`, `lexicon/`: vocabularies.
 - `translations/<en|fr|zh|es|ja|ko>/`: template text translations (zh-TW generated).

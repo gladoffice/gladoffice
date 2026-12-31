@@ -4,6 +4,8 @@
 
 `@gladoffice/platform` is the browser-only operating-system boundary. Importing it opens no database, makes no network request, requests no permission, and loads no editor or WASM engine. Production code uses native browser APIs; no runtime dependencies, Electron, filesystem paths, `Buffer`, Node built-ins or remote services are required.
 
+Many subpaths load on their own, without the root; the ones that matter are described below, and `package.json` lists them all.
+
 ## Editor integration
 
 Import `platform`, `EditorContext`, `EditorHandle`, `OfficeFile` and `EditorKind` from the package root. Editors export `mountEditor(container, context)`. Keep editor IDs stable across serialization, notify `context.onDirty`, and return serialized bytes from `EditorHandle.save()`; the shell decides when to persist or download them. Exports (a PNG, a PDF, a copy in another format) go through `context.exportFile`, which the shell always provides; editors never call `platform.files.export` themselves. Do not pretend that an unsupported desktop capability succeeded. Use `UnsupportedCapabilityError` for explicit errors and remove or disable irrelevant UI.

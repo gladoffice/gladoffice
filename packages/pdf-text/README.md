@@ -11,7 +11,8 @@ Design and other editors use it. It does not lay pages out or choose fonts
 
 ## API
 
-Exports `.`, `./subset` and `./page-svg`:
+Exports `.`, `./subset`, `./page-svg`, `./faces`, `./shaping`, and `./picture-notice` with
+`./picture-sample` (which texts of an exported PDF a search does not find):
 
 - `readWords`, `HIDDEN_TEXT`: the words of a page with their boxes and faces.
 - `pagePicture`: the page as a picture.
