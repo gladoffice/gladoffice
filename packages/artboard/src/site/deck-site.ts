@@ -610,13 +610,17 @@ export function deckSite(deck: ArtboardDocument, notes = false): ArtboardDocumen
     ...(deck.fonts ? { fonts: deck.fonts } : {}),
     site: { lang: documentLanguage(documentText(deck), 'en').lang },
     pages: [
-      relayoutPage(page, WIDTH, estimateTextHeight, {
+      relayoutPage(page, WIDTH, roomyHeight, {
         designWidth: WIDTH,
         rtl: look.rtl,
       }),
     ],
   }
 }
+
+/** bold letters are about an eighth wider than the estimate's: a title is never cut short of a line */
+const roomyHeight: typeof estimateTextHeight = (el, width, size) =>
+  estimateTextHeight(el, el.fontWeight >= 600 ? width / 1.12 : width, size)
 
 function lookOf(slides: Slide[], scale: number, page: string, rtl: boolean): Look {
   const inks = new Set<string>()

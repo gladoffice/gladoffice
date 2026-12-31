@@ -254,6 +254,13 @@ describe('a deck as a website', () => {
     expect(holding(site, 'b')).toBeDefined()
   })
 
+  it('a bold title that nearly fills its line has the height of two', () => {
+    const name = 'Harbour gardens for everyone'
+    const site = deckSite(deck(slide([{ ...title(name), fontWeight: 700 }, say('A plan', 300)])))
+    const head = texts(site).find((el) => el.text === name && el.fontSize > 40)!
+    expect(head.height).toBeGreaterThan(2 * head.fontSize)
+  })
+
   it('every text can be read on its ground', () => {
     const site = deckSite(
       deck(
