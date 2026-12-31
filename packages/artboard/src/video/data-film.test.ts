@@ -36,13 +36,16 @@ interface Kf {
   y?: number
   sx?: number
 }
-/** the element's keyframes at a time of the scene, ms (no easing: read at the keys) */
+/** the element's keyframes at a time of the scene, ms, evenly between two keys */
 const at = (el: CanvasElement, ms: number): Kf => {
   const s = steps(el).find((a) => a.effect === 'keyframes')!
   const list = JSON.parse(String(s.params!.kf)) as Kf[]
-  return list.reduce((a, b) =>
-    Math.abs(b.offset * s.duration - ms) < Math.abs(a.offset * s.duration - ms) ? b : a,
-  )
+  const next = list.findIndex((k) => k.offset * s.duration >= ms)
+  if (next < 1) return next ? list.at(-1)! : list[0]!
+  const [a, b] = [list[next - 1]!, list[next]!]
+  const q = (ms / s.duration - a.offset) / (b.offset - a.offset)
+  const mix = (p: 'y' | 'sx') => (a[p] ?? 0) + ((b[p] ?? 0) - (a[p] ?? 0)) * q
+  return { offset: ms / s.duration, y: mix('y'), sx: mix('sx') }
 }
 
 describe('data film', () => {
@@ -65,6 +68,20 @@ describe('data film', () => {
     const run = steps(part(lisbon, 'Value')[0]!).find((a) => a.effect === 'count-up')!
     const mid = run.at! + run.duration / 2
     expect(porto.y + at(porto, mid).y!).toBeLessThan(lisbon.y + at(lisbon, mid).y!)
+  })
+
+  it('a race of many periods stays within a step and its places settle', () => {
+    const periods = Array.from({ length: 60 }, (_, i) => String(1960 + i))
+    const names = Array.from({ length: 15 }, (_, i) => `N${i}`)
+    const values = names.map((_, n) => periods.map((_, p) => 50 + 40 * Math.sin(n * 2 + p * 0.9)))
+    const page = chart({ names, periods, values }, { kind: 'race', seconds: 180 })
+    for (const el of every(page.elements))
+      for (const s of steps(el))
+        if (s.effect === 'keyframes')
+          expect(JSON.parse(String(s.params!.kf)).length).toBeLessThanOrEqual(64)
+    const last = names.map((_, n) => values[n]!.at(-1)!)
+    const first = group(page, names[last.indexOf(Math.max(...last))]!)
+    expect(at(first, 1e6).y ?? 0).toBeCloseTo(0, 0)
   })
 
   it("ties keep the table's order", () => {

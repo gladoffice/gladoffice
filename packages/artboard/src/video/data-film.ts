@@ -134,7 +134,7 @@ export function filmPlan(
       shown.names.push(rest)
       shown.values.push([left.reduce((sum, i) => sum + table.values[i]![0]!, 0)])
     }
-    return { table: shown, notices, seconds: 14, ...(problem ? { problem } : {}) }
+    return { table: shown, notices, seconds: 12, ...(problem ? { problem } : {}) }
   }
   const every = Math.ceil(total / PERIODS)
   if (every > 1) {
@@ -189,10 +189,7 @@ function titleFit(title: string, sizes: readonly number[], width: number, most: 
 }
 
 const mark = (x: number, y: number, size: number) =>
-  play(
-    block({ x, y, width: size * 1.6, height: size * 0.22 }, LOOK.primary, { name: 'Mark' }),
-    step('wipe', 0, 500, { easing: 'settle' }),
-  )
+  block({ x, y, width: size * 1.6, height: size * 0.22 }, LOOK.primary, { name: 'Mark' })
 
 function opening(title: string, periods: readonly string[], f: Frame): CanvasElement[] {
   const width = f.width - 2 * f.margin
@@ -214,7 +211,7 @@ function opening(title: string, periods: readonly string[], f: Frame): CanvasEle
         { x: f.margin, y, width, size: t.size, lines: t.lines },
         { fontWeight: 700, name: 'Title' },
       ),
-      step('text-rise', 150, 800),
+      step('text-rise', 0, 800),
     ),
   ]
   if (named.length)
@@ -246,7 +243,7 @@ function heading(title: string, periods: readonly string[], f: Frame, clock: Clo
     title,
     f.portrait ? [64, 54, 46] : [56, 48, 40],
     width - beside,
-    f.portrait ? 3 : 2,
+    f.portrait ? 4 : 2,
   )
   const elements: CanvasElement[] = [
     mark(f.margin, y - 30, 44),
@@ -305,12 +302,12 @@ function closing(
   write: (v: number) => string,
 ): CanvasElement[] {
   const width = f.width - 2 * f.margin
-  const order = largest(t)
-    .filter((i) => t.values[i]!.some((v) => v !== null))
-    .slice(0, 3)
+  const all = largest(t)
+  const now = all.filter((i) => t.values[i]!.at(-1) !== null)
+  const order = (now.length ? now : all).slice(0, 3)
   const sizes = f.portrait ? [92, 68, 68] : [120, 76, 76]
   const under = [title, t.periods.at(-1)].filter(Boolean).join(' · ')
-  const small = titleFit(under, f.portrait ? [48, 40] : [44, 38], width, 2)
+  const small = titleFit(under, f.portrait ? [48, 40] : [44, 38], width, 4)
   const headHeight = small.size * 1.2 * small.lines + 56
   const rowHeight = (k: number) => sizes[k]! * (f.portrait ? 2.7 : 1.45)
   const height = headHeight + order.reduce((sum, _, k) => sum + rowHeight(k), 0)
@@ -329,14 +326,19 @@ function closing(
     // its last value: a name may end before the last period
     const value = write([...t.values[i]!].reverse().find((v) => v !== null)!)
     const beside = f.portrait ? 0 : widthOf(value, size) + 60
-    const name = fitted(t.names[i]!, size, width - beside)
+    const named = [1, 0.8, 0.65]
+      .map((s) => Math.round(size * s))
+      .find((s) => widthOf(t.names[i]!, s) <= width - beside)
+    const nameSize = named ?? Math.round(size * 0.65)
+    const name = fitted(t.names[i]!, nameSize, width - beside)
     const at = 250 + 180 * k
     if (name)
       out.push(
         play(
           label(
             name,
-            { x: f.margin, y, width: width - beside, size },
+            // on the line its value stands on
+            { x: f.margin, y: y + (size - nameSize), width: width - beside, size: nameSize },
             { fontWeight: k ? 500 : 700, name: t.names[i]! },
           ),
           step('rise', at, 600),
@@ -388,9 +390,11 @@ export function dataFilm(
 
   const middle = seconds * 1000 - OPEN - CLOSE
   const single = table.periods.length < 2 || kind === 'ring'
+  // a line and a lone name's columns start with their first period: nothing grows before it
+  const grown = kind === 'line' || (kind === 'columns' && table.names.length === 1) ? 900 : GROWN
   const clock: Clock = single
     ? { grown: Math.min(middle - HOLD, 3200), run: 0 }
-    : { grown: GROWN, run: middle - GROWN - HOLD }
+    : { grown, run: middle - grown - HOLD }
   const { elements, area } = heading(title, table.periods, frame, clock)
   const chart = { race: barRace, columns, line: lines, ring }[kind]
 

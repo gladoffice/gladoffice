@@ -70,11 +70,12 @@ export interface ChartInput {
   share: (v: number) => string
 }
 
-/** wider than Jost draws it, so a box made by it holds its text */
+// Jost is narrower than the estimate: this still holds its text
+const run = (text: string, size: number) => [{ text, font: `${0.94 * size}px`, letterSpacing: 0 }]
 export const widthOf = (text: string, size: number): number =>
-  estimateMeasurer.width([{ text, font: `${size}px`, letterSpacing: 0 }])
+  estimateMeasurer.width(run(text, size))
 export const linesOf = (text: string, size: number, width: number): number =>
-  estimateMeasurer.lines([{ text, font: `${size}px`, letterSpacing: 0 }], width)
+  estimateMeasurer.lines(run(text, size), width)
 
 /** the text cut to `width` px with an ellipsis */
 export function fitted(text: string, size: number, width: number): string {
@@ -155,6 +156,31 @@ function thinned(keys: readonly Key[]): Key[] {
     out.push(k)
   })
   return out
+}
+
+/** at most `most` of the keys, those the way between them needs (Ramer-Douglas-Peucker) */
+export function fewest(keys: readonly Key[], most: number): Key[] {
+  const off = (a: Key, b: Key, k: Key) => {
+    const q = (k.at - a.at) / (b.at - a.at)
+    const way = (p: 'y' | 'opacity') => Math.abs(k[p]! - (a[p]! + (b[p]! - a[p]!) * q))
+    return Math.max(way('y'), 100 * way('opacity'))
+  }
+  for (let near = 1; ; near *= 1.5) {
+    const kept = new Set([0, keys.length - 1])
+    const open: [number, number][] = [[0, keys.length - 1]]
+    for (let part = open.pop(); part; part = open.pop()) {
+      const [from, to] = part
+      let [far, worst] = [near, -1]
+      for (let i = from + 1; i < to; i++) {
+        const d = off(keys[from]!, keys[to]!, keys[i]!)
+        if (d > far) [far, worst] = [d, i]
+      }
+      if (worst < 0) continue
+      kept.add(worst)
+      open.push([from, worst], [worst, to])
+    }
+    if (kept.size <= most) return keys.filter((_, i) => kept.has(i))
+  }
 }
 
 /** the step through `keys`, which all name the same properties; none when it moves nothing */

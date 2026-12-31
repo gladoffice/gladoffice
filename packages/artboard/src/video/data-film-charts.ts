@@ -8,6 +8,7 @@ import {
   block,
   colourOf,
   countIn,
+  fewest,
   fitted,
   GROW,
   heldAt,
@@ -69,11 +70,13 @@ export function barRace({ table, frame, area, clock, write }: ChartInput): Canva
   const last = table.periods.length - 1
   const at = moments(table.periods.length, clock)
   const shown = Math.min(10, names.length)
-  const pitch = Math.min(area.height / shown, portrait ? 190 : 130)
+  const pitch = Math.min(area.height / shown, portrait ? 190 : 150)
   const top = area.y + (portrait ? 0 : (area.height - pitch * shown) / 2)
 
-  // each name's rank at each moment; ties keep the table's order
-  const ranks = at.map(({ period }) => {
+  // each name's rank ten times a second; ties keep the table's order
+  const ticks = last > 0 ? Math.round(clock.run / 100) : 0
+  const ranks = Array.from({ length: ticks + 1 }, (_, k) => {
+    const period = ticks ? (k / ticks) * last : 0
     const now = values.map((row) => valueAt(row, period))
     const there = names.map((_, i) => i).filter((i) => now[i] !== null)
     there.sort((a, b) => now[b]! - now[a]! || a - b)
@@ -82,7 +85,7 @@ export function barRace({ table, frame, area, clock, write }: ChartInput): Canva
   const inside = (rank: number | undefined) => rank !== undefined && rank >= 0 && rank < shown
   const racers = names.map((_, i) => i).filter((i) => ranks.some((r) => inside(r[i])))
 
-  const size = Math.round(Math.min(portrait ? 40 : 38, pitch * (portrait ? 0.3 : 0.48)))
+  const size = Math.round(Math.min(portrait ? 42 : 46, pitch * (portrait ? 0.3 : 0.48)))
   const figure = Math.round(size * 1.05)
   const nameWidth = portrait
     ? area.width
@@ -112,16 +115,20 @@ export function barRace({ table, frame, area, clock, write }: ChartInput): Canva
     const row = values[i]!
     const grow = growAt(Math.max(0, ranks[0]![i]!), shown, clock.grown)
     const lengths = at.map((m, k) => ({ at: m.at, length: px(heldAt(row, m.period), k) }))
-    const seen = at.map((_, k) => inside(ranks[k]![i]))
-    const slot = (k: number) => (seen[k] ? ranks[k]![i]! : shown) * pitch
-    const y = seen.at(-1) ? top + slot(at.length - 1) : frame.height + 40
-    // it changes place as its value passes another's, and fades past the last place
-    const places = at.map((m, k): Key => ({
-      at: m.at,
-      y: top + slot(k) - y,
-      opacity: seen[k] ? 1 : 0,
-      ...(k < at.length - 1 && slot(k) !== slot(k + 1) ? { ease: 'glide' } : {}),
-    }))
+    const rank = (k: number) => ranks[Math.min(ticks, Math.max(0, k))]![i]!
+    const y = inside(rank(ticks)) ? top + rank(ticks) * pitch : frame.height + 40
+    // it changes place while its value passes another's, over 700 ms, and fades past the last
+    const near = [-3, -2, -1, 0, 1, 2, 3]
+    const mean = (of: (rank: number) => number, k: number) =>
+      near.reduce((sum, d) => sum + of(rank(k + d)), 0) / near.length
+    const places = fewest(
+      Array.from({ length: ticks + 4 }, (_, k): Key => ({
+        at: clock.grown + 100 * k,
+        y: top + pitch * mean((r) => (inside(r) ? r : shown), k) - y,
+        opacity: mean((r) => (inside(r) ? 1 : 0), k),
+      })),
+      62,
+    )
     const end = Math.max(0, lengths.at(-1)!.length)
     const text = write(heldAt(row, last))
     const colour = colourOf(i)
@@ -169,11 +176,7 @@ export function barRace({ table, frame, area, clock, write }: ChartInput): Canva
         name: names[i]!,
         children,
       }),
-      ...moves([
-        { ...places[0]!, at: 0, ease: undefined, opacity: 0 },
-        { ...places[0]!, at: 300, ease: undefined },
-        ...places,
-      ]),
+      ...moves([{ ...places[0]!, at: 0, opacity: 0 }, { ...places[0]!, at: 300 }, ...places]),
     )
   })
   if (fixed)
@@ -390,7 +393,7 @@ export function lines({ table, frame, area, clock, write }: ChartInput): CanvasE
       values.map((row) => y(heldAt(row, period))),
       tag,
       top + tag / 2 - 24,
-      top + height,
+      top + height - tag / 2,
     ),
   )
   const pad = 12
@@ -513,6 +516,8 @@ export function ring({ table, frame, area, write, share: percent }: ChartInput):
   const amounts = table.values.map((row) => row[0]!)
   const total = amounts.reduce((sum, v) => sum + v, 0)
   const { portrait } = frame
+  // parts of 100 say their share themselves and need no sum
+  const parts = Math.abs(total * (table.unit?.percent ? 100 : 1) - 100) < 0.05
   const across = Math.min(
     portrait ? 760 : area.height,
     portrait ? area.height * 0.52 : area.width * 0.42,
@@ -534,8 +539,7 @@ export function ring({ table, frame, area, write, share: percent }: ChartInput):
   }
   const sweep = 1800
   const out: CanvasElement[] = [play(chart, step('chart-grow', 200, sweep))]
-  // parts of 100 % need no sum
-  if (!table.unit?.percent) {
+  if (!parts) {
     const size = Math.min(72, Math.floor((72 * across * 0.4) / widthOf(write(total), 72)))
     out.push(
       play(
@@ -557,8 +561,8 @@ export function ring({ table, frame, area, write, share: percent }: ChartInput):
   const top = from.y + (portrait ? 0 : (room - pitch * n) / 2)
   const size = Math.round(Math.min(44, pitch * 0.5))
   const shares = amounts.map((v) => percent(v / total))
-  const share = widest(shares, size) + 20
-  const values = table.unit?.percent
+  const share = widest(shares, size) + 48
+  const values = parts
     ? 0
     : widest(
         amounts.map((v) => write(v)),
