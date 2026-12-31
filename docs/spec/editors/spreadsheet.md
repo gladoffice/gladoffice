@@ -1377,7 +1377,7 @@ says so and is never saved over unasked`.
       become results, and formatting and other sheets are lost. **Save as CSV/TSV**
       keeps the format; **Save as .xlsx** uses the shell's Save As picker and writes an
       XLSX copy, the tab keeping its own file (shell.md, Save as type). Cancel, backdrop or Escape write nothing.
-      The save waits for the answer without a limit (`web-bridge.test.ts`, `the question of a CSV
+      The save waits for the answer without a limit (`delimited-save-dialog.test.ts`, `the question of a CSV
 save may stay open for as long as the person likes`).
     - **Don't ask again** is stored as `1` at
       `localStorage['gladoffice.sheets.delimitedSaveNoWarning']` only when the
@@ -4081,10 +4081,18 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
   - The mark is on the cell (`custom.held`, `apps/sheets/src/renderer/held-cells.ts`) and goes
     where the whole cell goes: a move, a sort, a copied sheet, an Undo. Any other write of a
     content ends it. So a held formula that is typed or pasted again is computed, and one that is
-    only confirmed (F2, Enter) is when the engine can by now, as after a name was added; the
-    name alone does not end it. An array that is only confirmed stays held. An Undo that brings such a cell back takes what the user wrote there out
+    only confirmed (F2, Enter) is when the engine can by now. An array that is only confirmed stays held. An Undo that brings such a cell back takes what the user wrote there out
     of the journal, so the file's formula stays; a formula an Undo brings back as the file has
     it is no edit either.
+  - A name, a table or a function that comes ends it too (decision 2026-12-31, `held-release.ts`):
+    with the calculation that follows, the held formulas that name it, themselves or through a
+    defined name, are asked about again, and those the engine can compute by now are computed; no
+    other held formula is asked. They stay the file's formulas, no edit of the user. When the name
+    goes, as with an Undo, they are held to the value of the file again. An array of several cells
+    stays held. Acceptance (`apps/sheets/tests/held-release-live.test.ts`): `is computed when its name
+comes, alone or through another name`, `is held again to the value
+of the file when the name goes with an Undo`, `is computed when its table comes`, `is computed when
+its function comes`.
   - An edit may change what a held formula reads. Its value stays, on the screen and in the file:
     we have no other, and the saved file asks Excel to calculate everything when it opens it
     (`fullCalcOnLoad`). After the first edit of a workbook with such values the status bar says

@@ -15,6 +15,7 @@ import { installFormulaParser } from './formula-parser'
 import { indexedFormulaText } from './formula-view'
 import { installIfsEmptySetFix } from './ifs-empty-set'
 import { installRateFallback } from './rate-function'
+import { installHeldRelease } from './held-release'
 import { t } from './i18n/locale'
 import { installPastGrid } from './past-grid'
 import { pivotDefinitionsOf } from './sheet-pivots'
@@ -58,6 +59,7 @@ export function installFormulaEngine(
     installFormulaLexerFix(runtime),
   ]
   installTableReferences(runtime, stateRef)
+  installHeldRelease(runtime, stateRef)
   installFormulaResults(runtime, stateRef)
   installPastGrid(
     runtime,
