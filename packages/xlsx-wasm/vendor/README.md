@@ -33,7 +33,7 @@ Attributes the standard makes optional are optional to the reader (2026-12-24), 
 - `src/functions/date_and_time.rs` — ISOWEEKNUM follows Excel weekdays before March 1900 (`excel_scalar_week`).
 - `src/functions/gladoffice/excel.rs` — DOLLAR intersects a range with the formula cell (`excel_scalar_currency`).
 - `src/functions/gladoffice.rs` leaves SUMPRODUCT with numeric text in an explicit one-cell range uncomputed (`sumproduct_single_text_range`).
-- `src/functions/gladoffice/statistics.rs` and `subtotal.rs` evaluate AGGREGATE on plain references with hidden-row, nested total and error options.
+- `src/functions/gladoffice/statistics.rs` and `subtotal.rs` evaluate AGGREGATE on plain references with hidden-row, nested total and error options, and its functions 14 to 19 on calculated arrays (`gladoffice/arrays.rs`, `excel_array_aggregate`).
 
 - `src/functions/mathematical_sum.rs` uses numeric pairs from `gladoffice/excel.rs`.
   That module also coerces direct logical arguments for statistics and `mathematical.rs`

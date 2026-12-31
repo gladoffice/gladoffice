@@ -3,6 +3,7 @@ import { chmodSync, readFileSync, realpathSync, statSync, writeFileSync } from '
 import { join } from 'node:path'
 import JSZip from 'jszip'
 import { expect, it } from 'vitest'
+import { computeFormulaCells } from '../src/formats/xlsx-formulas'
 import { run, tempDir } from './helpers'
 import { startFakeApp } from './live-helpers'
 import { book, cells, part, withoutStoredResults } from './xlsx-helpers'
@@ -622,7 +623,7 @@ async function engineGapBook(): Promise<string> {
             [
               '=SUM(Jan:Feb!A2)',
               '=SUM(OFFSET(A5,0,0,-2,1))',
-              '=AGGREGATE(14,0,A4:A5*1,1)',
+              '=AGGREGATE(9,0,A4:A5*1)',
               '=A1*2',
               '=E4+1',
             ],
@@ -647,7 +648,7 @@ it("an unrelated apply never turns Excel's stored result into an engine value", 
   const grid = await cells(file, SUMMARY)
   expect(grid.get('A1')).toEqual({ formula: 'SUM(Jan:Feb!A2)', value: null })
   expect(grid.get('B1')).toEqual({ formula: 'SUM(OFFSET(A5,0,0,-2,1))', value: null })
-  expect(grid.get('C1')).toEqual({ formula: '_xlfn.AGGREGATE(14,0,A4:A5*1,1)', value: null })
+  expect(grid.get('C1')).toEqual({ formula: '_xlfn.AGGREGATE(9,0,A4:A5*1)', value: null })
   expect(grid.get('D1')).toEqual({ formula: 'A1*2', value: null })
   expect(grid.get('E1')).toEqual({ formula: 'E4+1', value: null })
   expect(detail.warnings ?? []).toEqual([])
@@ -735,8 +736,8 @@ it('sheet check warns, not errs, on an error only the local engine computes', as
 it('sheet check does not take a result that hides what the engine cannot compute', async () => {
   const file = await book(tempDir(), [[1], [2]])
   const formulas = {
-    C1: '=IFERROR(AGGREGATE(14,0,A1:A2*1,1),0)',
-    C2: '=1/IFERROR(AGGREGATE(14,0,A1:A2*1,1),0)',
+    C1: '=IFERROR(AGGREGATE(9,0,A1:A2*1),0)',
+    C2: '=1/IFERROR(AGGREGATE(9,0,A1:A2*1),0)',
     C3: '=1/COUNT(FOOBARFN(A1))',
     C4: '=1/IFERROR(SUM(table:table!A9),0)',
     C5: '=IFERROR(1/A9,0)',
@@ -764,7 +765,7 @@ it('sheet check does not take the result of a formula that reads one the engine 
   const file = await book(tempDir(), [
     [
       1,
-      '=IFERROR(AGGREGATE(14,0,A1:A2*1,1),0)',
+      '=IFERROR(AGGREGATE(9,0,A1:A2*1),0)',
       '=1/B1',
       '=IF(B1=5,1,2)',
       '=1/A9',
@@ -890,7 +891,7 @@ it('a formula that hides an engine gap, or reads one that does, gets no value', 
   const rows = [
     [
       1,
-      '=IFERROR(AGGREGATE(14,0,A1:A1*1,1),"none")',
+      '=IFERROR(AGGREGATE(9,0,A1:A1*1),"none")',
       '=B1&"!"',
       '=IF(COUNTA(B:C)>0,1,2)',
       '=IFERROR(LEN("_x0041_"),0)',
@@ -1028,6 +1029,30 @@ it('an edit computes named table totals and leaves no old result of other names'
   expect(read.json().detail.rows).toEqual([[70, '#NAME?']])
 })
 
+it('an edit computes names that calculate with constants, fixed cells and totals', async () => {
+  const file = await book(tempDir(), [
+    ['Amount', '=A2*VatRate', '=Gross+1', '=ROUND(Share,2)', '=VatText&"!"', '=IFERROR(Doubled,0)'],
+    [10],
+    [30],
+  ])
+  await apply(file, [
+    { op: 'addDefinedName', name: 'VatRate', ref: '0.2' },
+    { op: 'addDefinedName', name: 'Gross', ref: 'SUM(table!$A$2:$A$3)*1.2' },
+    { op: 'addDefinedName', name: 'Share', ref: 'table!$A$2/SUM(table!$A:$A)' },
+    { op: 'addDefinedName', name: 'VatText', ref: '"VAT"' },
+    { op: 'addDefinedName', name: 'Doubled', ref: 'table!$A$2:$A$3*2' },
+  ])
+  await apply(file, [{ op: 'setCell', address: 'A2', value: 20 }])
+  const saved = await cells(file, 'xl/worksheets/sheet1.xml')
+  expect(saved.get('B1')?.formula).toBe('A2*VatRate')
+  const read = await run(['sheet', 'read', file, '--range', 'B1:E1', '--json'])
+  expect(read.json().detail.rows).toEqual([[4, 61, 0.4, 'VAT!']])
+  // F1's name holds a range outside a total: no result, not the 0 of its IFERROR
+  const asked = new Map([['table', [1, 5].map((column) => ({ row: 0, column }))]])
+  const found = (await computeFormulaCells(file, asked)).get('table')
+  expect([...found!.keys()]).toEqual(['0|1'])
+})
+
 it('sheet read names held 3D cells and keeps stored results', async () => {
   const file = await book(tempDir(), [
     [1, '=COUNT(table:Last!A1)', '=SUM(table:Last!A1)', '=STDEV(A1:A2)'],
@@ -1085,7 +1110,7 @@ it('a new workbook leaves what the engine cannot compute without a value', async
   const input = join(dir, 'input.json')
   const file = join(dir, 'gap.xlsx')
   const rows = [
-    [3, '=IFERROR(AGGREGATE(14,0,A1:A2*1,1),0)'],
+    [3, '=IFERROR(AGGREGATE(9,0,A1:A2*1),0)'],
     [5, '=B1+1'],
     [null, '=SUM(A1:A2)'],
     // the literal text _x0041_, which the file writes as _x005F_x0041_

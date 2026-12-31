@@ -881,6 +881,44 @@ fn excel_range_options() {
 }
 
 #[test]
+fn excel_array_aggregate() {
+    let mut m = new_empty_model();
+    for (i, (key, value)) in [("a", "4"), ("b", "9"), ("a", "7"), ("a", "1"), ("b", "text")].iter().enumerate() {
+        m._set(&format!("B{}", i + 1), key);
+        m._set(&format!("C{}", i + 1), value);
+    }
+    // a hidden row counts in a calculated array, whatever the option says
+    let sheet = m.workbook.worksheet_mut(0).unwrap();
+    sheet.set_row_height(3, 24.0).unwrap();
+    sheet.rows[0].hidden = true;
+    let cases = [
+        ("=AGGREGATE(14,6,C1:C4/(B1:B4=\"a\"),1)", "7"),
+        ("=AGGREGATE(15,6,C1:C4/(B1:B4=\"a\"),2)", "4"),
+        ("=AGGREGATE(14,7,C1:C4*1,2)", "7"),
+        ("=AGGREGATE(16,6,C1:C4/(B1:B4=\"a\"),0.5)", "4"),
+        ("=AGGREGATE(17,6,C1:C4/(B1:B4=\"a\"),4)", "7"),
+        ("=AGGREGATE(14,6,C1:C5*1,1)", "9"),
+        ("=AGGREGATE(14,6,{3,8,5},2)", "5"),
+        ("=AGGREGATE(14,6,SEQUENCE(4),1)", "4"),
+        ("=AGGREGATE(14,6,C1:C4/(B1:B4=\"a\"),4)", "#NUM!"),
+        ("=AGGREGATE(14,6,C1:C4/(B1:B4=\"z\"),1)", "#NUM!"),
+        ("=AGGREGATE(14,0,C1:C4/(B1:B4=\"a\"),1)", "#DIV/0!"),
+        ("=AGGREGATE(14,4,C1:C5*1,1)", "#VALUE!"),
+        // a function over a range, a whole column and functions 1 to 13 are left to Excel
+        ("=AGGREGATE(15,6,ROW(C1:C4)/(B1:B4=\"a\"),1)", NOT_COMPUTED),
+        ("=AGGREGATE(14,6,C:C/(B:B=\"a\"),1)", NOT_COMPUTED),
+        ("=IFERROR(AGGREGATE(9,6,C1:C4*1),0)", NOT_COMPUTED),
+    ];
+    for (i, (formula, _)) in cases.iter().enumerate() {
+        m._set(&format!("E{}", i + 1), formula);
+    }
+    m.evaluate();
+    for (i, (formula, answer)) in cases.iter().enumerate() {
+        assert_eq!(m._get_text(&format!("E{}", i + 1)), *answer, "{formula}");
+    }
+}
+
+#[test]
 fn excel_qualified_error() {
     let mut m = new_empty_model();
     m._set("A1", "=Sheet1!#REF!");
@@ -958,7 +996,7 @@ fn excel_scalar_currency() {
 fn excel_aggregate_probe() {
     let mut m = new_empty_model();
     m._set("A1", "=AGGREGATE()");
-    m._set("A2", "=IFERROR(AGGREGATE(14,0,B1:B2*1,1),0)");
+    m._set("A2", "=IFERROR(AGGREGATE(9,0,B1:B2*1),0)");
     let empty = [(1, "#DIV/0!"), (2, "0"), (3, "0"), (4, "0"), (6, "0"), (7, "#DIV/0!"), (8, "#DIV/0!"), (9, "0"), (12, "#NUM!"), (13, "#N/A"), (14, "#NUM!")];
     for (id, _) in empty {
         m._set(&format!("C{id}"), &format!("=AGGREGATE({id},0,F1:F3{})", if id == 14 { ",1" } else { "" }));

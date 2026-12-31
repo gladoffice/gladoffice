@@ -72,8 +72,8 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
   - Assistant: a connection that goes silent waits until Stop
   - Music: MIDI import rounds note lengths to its grid and does not follow a program change inside a channel
   - PDF: Undo of an edit in rotated text draws the text anew
-  - Sheets: Undo of the first of two edits of one cell; `SUM(INDEX(SEQUENCE(…)))` and CHOOSECOLS in the grid answer #REF!; the command line leaves unions, intersections, calculated names and AGGREGATE over calculated arrays or filtered rows uncomputed; printing leaves out comments; tab-separated text with a line break inside quotes pastes as two rows
-  - Slides and Design: of a pasted table the first 500 rows come in, without a word
+  - Sheets: printing leaves out comments. The command line leaves uncomputed: unions and intersections of references (each needs a new kind of node in the formula tree of the engine, with its writing, moving and renaming, and in every function that reads ranges); calculated names that hold a range outside a total, a relative cell, another function (`OFFSET`) or another name; AGGREGATE over an array that calls a function on a range (`ROW(…)/(…)`), and over filtered rows under the options that keep hidden rows (Excel's answer is not documented: ask Excel first)
+  - Done 2026-12-31 (branch beta/sheets-limits-1231): Undo of a later edit of a cell keeps the theme colours of the file; arrays larger than the grid inside a function, and CHOOSECOLS and CHOOSEROWS with a list of positions; quoted cells of pasted tab-separated text; on the command line, names of constants, fixed cells and totals, and AGGREGATE 14 to 19 over calculated arrays; Slides and Design say when only the first 500 rows of a pasted table came in
   - Code & Text: decimals with more digits than a number holds are rounded between JSON and YAML
   - Video: words timed for karaoke in an ASS file leave out punctuation and line breaks
   - Office repair on saving: a missing first relationships part (`_rels/.rels`), XML that is not well formed and wrong sizes in the ZIP headers are neither mended nor told.
