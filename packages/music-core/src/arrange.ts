@@ -5,7 +5,8 @@
  * expanded form.
  */
 import { EPS, pedalLookup, pedalSpans, prefixLength } from './arrange-pedal'
-import { opensGroup, STEP_BEATS, secondsFor, tempoMap, type TempoSegment } from './arrange-tempo'
+import { playOrder } from './arrange-order'
+import { STEP_BEATS, secondsFor, tempoMap, type TempoSegment } from './arrange-tempo'
 import { drumRow } from './drum-fill'
 import {
   BASIC_DYNAMICS,
@@ -32,9 +33,12 @@ import {
   type TimeSig,
   type Track,
 } from './model'
+import { sings } from './played-track'
 import { playedBpm } from './preset-compat'
+import { sungBy, type Sung } from './sing/verse'
 import { lowestAtOrAbove, parseChord, type ChordInfo } from './theory'
 
+export { playOrder } from './arrange-order'
 export {
   STEP_BEATS,
   beatAt,
@@ -61,6 +65,8 @@ export interface ArrangedEvent {
    * note at `dur - held` and the pedal as CC64 (docs/spec/music/interchange.md, MIDI)
    */
   held?: number
+  /** on a track that sings: what this event sings (docs/spec/music/singer.md) */
+  sung?: Sung
 }
 export interface TimelineBar {
   section: Section
@@ -91,92 +97,6 @@ export interface Arrangement {
   chords: ChordSpan[]
   tracks: { track: Track; events: ArrangedEvent[] }[]
   tempo: TempoSegment[]
-}
-
-/**
- * The bars of a section in play order, repeats, voltas and D.C./D.S. written out
- * (docs/spec/music/score-model.md, Repeats): the written index and the pass of the
- * innermost repeat, from 1.
- */
-export function playOrder(bars: Bar[]): { index: number; pass: number }[] {
-  const out: { index: number; pass: number }[] = []
-  /** the last ending of the volta group bar `i` is in */
-  const lastEnding = (i: number) => {
-    let [from, to] = [i, i]
-    while (!opensGroup(bars, from) && bars[from - 1]?.ending) from--
-    while (bars[to + 1]?.ending && !opensGroup(bars, to + 1)) to++
-    return Math.max(...bars.slice(from, to + 1).flatMap((b) => b.ending!))
-  }
-  /** innermost last; `voltas`: this pass has reached the repeat's volta group */
-  const open: { start: number; pass: number; voltas: boolean }[] = []
-  /** where a repeat end with no open start goes back to */
-  let floor = 0
-  let jumped = false
-  /** after the D.C. or D.S.: repeats are not taken, voltas play their last ending */
-  let navigated = false
-  for (let i = 0; i < bars.length && out.length < 100_000;) {
-    const bar = bars[i]!
-    if (navigated) {
-      const pass = bar.ending ? lastEnding(i) : 1
-      if (bar.ending && !bar.ending.includes(pass)) {
-        i++
-        continue
-      }
-      out.push({ index: i, pass })
-      if (bar.fine) break
-      const coda = bar.toCoda ? bars.findIndex((b, k) => k > i && b.coda) : -1
-      i = coda > i ? coda : i + 1
-      continue
-    }
-    const starts = bar.repeatStart && !jumped
-    jumped = false
-    const top = open.at(-1)
-    // the bar after a repeat's volta group ends that repeat: no ending, the next group's
-    // first ending, or a repeat start
-    const nextGroup = opensGroup(bars, i)
-    if (top?.voltas && (!bar.ending || nextGroup || starts)) {
-      open.pop()
-      if (!open.length) floor = i
-    }
-    // a last volta that starts the next repeat plays as that volta (Wedding March, bar 18)
-    const voltaPass = starts && bar.ending && top?.voltas && !nextGroup ? top.pass : undefined
-    if (starts) open.push({ start: i, pass: 1, voltas: false })
-    else if (bar.ending && !bar.repeatStart && open.length) open.at(-1)!.voltas = true
-    const pass = voltaPass ?? open.at(-1)?.pass ?? 1
-    // back at its start, the bar's ending is not a volta of the repeat it opens
-    const back = bar.repeatStart && !starts
-    if (bar.ending && !back && !bar.ending.includes(pass)) {
-      i++
-      continue
-    }
-    out.push({ index: i, pass })
-    if (bar.repeatEnd !== undefined) {
-      if (!open.length) open.push({ start: floor, pass: 1, voltas: false })
-      const ended = open.at(-1)!
-      if (ended.pass < bar.repeatEnd) {
-        ended.pass++
-        ended.voltas = false
-        i = ended.start
-        jumped = true
-        continue
-      }
-      open.pop()
-      if (!open.length) floor = i + 1
-    }
-    if (bar.jump) {
-      navigated = true
-      i =
-        bar.jump === 'dc'
-          ? 0
-          : Math.max(
-              0,
-              bars.findIndex((b) => b.segno),
-            )
-      continue
-    }
-    i++
-  }
-  return out
 }
 
 export function timeline(doc: MusicDoc): TimelineBar[] {
@@ -581,6 +501,7 @@ function notesEvents(
   }
   /** the pedal span holding a note's end */
   const heldAt = pedalLookup(pedal)
+  const sung = sings(track) ? sungBy(doc, track, bars) : undefined
   const out = notes
     .map((n): Pending => {
       const art = n.event.art
@@ -619,6 +540,7 @@ function notesEvents(
         ...(recover !== undefined ? { recover } : {}),
         ...(held > 0 ? { held } : {}),
         ...(pizzAt(n.start) ? { pizz: true as const } : {}),
+        ...(sung ? { sung: sung(n.event, n.bar) } : {}),
         note: n,
       }
     })
@@ -783,7 +705,7 @@ function realise(events: Pending[], tempo: TempoSegment[]): ArrangedEvent[] {
   const consumed = new Set<Pending>()
   const piece = (n: Pending, [offset, length, pitch]: Piece, first: boolean): ArrangedEvent => {
     // a tremolo or ornament piece is played at its own length, never held
-    const { note: _note, from, recover, held: _held, ...rest } = n
+    const { note: _note, from, recover, held: _held, sung, ...rest } = n
     return {
       ...rest,
       start: n.start + offset,
@@ -792,6 +714,7 @@ function realise(events: Pending[], tempo: TempoSegment[]): ArrangedEvent[] {
       pitches: n.note.blended && pitch === n.note.pitch ? [...n.note.blended] : [pitch],
       ...(first && recover !== undefined ? { recover } : {}),
       ...(first && from !== undefined ? { from } : {}),
+      ...(sung ? { sung: first ? sung : {} } : {}),
     }
   }
   const partnersOf = tremoloPartners(events)

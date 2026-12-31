@@ -901,6 +901,10 @@ keep_io_types=True)`, so inputs and outputs stay float32 (2026-11-02). Compared 
   grouped by reading), with the same licences inside. Built by `tools/tts/robot/build.mjs`; the
   English words are chosen with the en_US spelling dictionary's word list, which is not copied.
 - The build gzips every file into `tts/<hash>/` pieces of at most 20 MiB (docs/spec/tts.md, 6).
+- `packages/music-core/models/sing-en.txt` and `sing-zh.txt` (docs/spec/music/singer.md): cut from
+  the two files above by `packages/music-core/tools/sing-data.ts`: the CMU Pronouncing Dictionary's
+  words that a spelling dictionary lists, and pypinyin's readings of common characters and of the
+  words that read them another way. Each licence stands at the top of its file.
 
 ## Speech to text files (packages/stt/files, the `stt` pack)
 

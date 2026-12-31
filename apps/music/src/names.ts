@@ -201,7 +201,12 @@ const NUMBERED = /^(.+?)((?: (?:[IVX]+|\d+))(?:, (?:[IVX]+|\d+))*)$/
 function partName(name: string, track: Track, strings: MusicStrings): string | undefined {
   // "Bass" is the bass line of a new score, or a bass voice on a choir
   if (name === 'Bass')
-    return translate(strings, track.instrument.preset === 'choir' ? 'part_bassVoice' : 'track_bass')
+    return translate(
+      strings,
+      ['choir', 'singer', 'singerHigh'].includes(track.instrument.preset)
+        ? 'part_bassVoice'
+        : 'track_bass',
+    )
   const key = DEFAULT_NAMES[name] ?? PART_NAMES[name] ?? INSTRUMENT_NAMES[name]
   if (key) return translate(strings, key)
   const numbered = NUMBERED.exec(name)

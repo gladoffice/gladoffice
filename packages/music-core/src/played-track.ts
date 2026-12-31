@@ -112,6 +112,10 @@ export const playedVoice = (
     ? track.instrument.voice
     : presetVoice(playedTrack(track).instrument.preset)
 
+/** Whether a track sings its words (docs/spec/music/singer.md). */
+export const sings = (track: Pick<Track, 'instrument'> & Partial<Pick<Track, 'role'>>): boolean =>
+  !!modelNode(playedVoice(track))?.sings
+
 /**
  * What a track plays (format-ops.md, File format › Kept instrument sounds): its kept voice
  * when this version can play it, else its preset's (or the preset's fallback's).
