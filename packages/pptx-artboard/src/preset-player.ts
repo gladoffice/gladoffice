@@ -16,7 +16,7 @@ import {
 } from '@gladoffice/pptx-engine/anim-behaviors'
 import { keptPreset } from './anim-presets'
 import { tint, tinted, tinting } from './preset-colours'
-import { maskPolygon } from './preset-masks'
+import { maskPolygon, maskSteps, uncovers } from './preset-masks'
 
 /**
  * opacity, x and y (page px), width and height (factors), turn (degrees), four numbers each
@@ -34,17 +34,22 @@ const MASK_TOLERANCE = 0.15
 const FPS = 120
 const MAX_SAMPLES = 3600
 
+const ORIGIN = { x: 0, y: 0 }
+
 const far = (a: number[], b: number[]) =>
   a.reduce(
     (most, n, i) => Math.max(most, Math.abs(n - b[i]!) / (TOLERANCE[i] ?? MASK_TOLERANCE)),
     0,
   )
 
-/** when a behaviour starts, ends or passes one of its own keyframes: a value may jump there */
+/** when a behaviour starts, ends or passes one of its own keyframes or steps: a value may jump there */
 function turns({ behaviors, durMs }: AnimEffectProgram): number[] {
   const at = behaviors.flatMap((b) => {
     const steps = 'steps' in b ? b.steps : 'frames' in b ? b.frames : []
-    return [0, 1, 2, ...steps.map((s) => s.tm)].map((k) => b.delay + (k ? k * b.dur : 0))
+    const n = (b.type === 'filter' && maskSteps(b.filter)) || 0
+    return [0, 1, 2, ...steps.map((s) => s.tm), ...Array.from({ length: n }, (_, i) => i / n)].map(
+      (k) => b.delay + (k ? k * b.dur : 0),
+    )
   })
   return [...new Set(at)].filter((ms) => ms > 0 && ms < durMs)
 }
@@ -88,19 +93,21 @@ function samples(program: AnimEffectProgram, ctx: EffectContext, blinks: boolean
   }
   const at = ([ms, o]: [number, number]): Sample => {
     const f = animFrameAt(program, ms, own)
-    // the player moves an element along its group's sides
-    const by = rotatePoint(
-      { x: (f.dx + f.innerDx) * page.width, y: (f.dy + f.innerDy) * page.height },
-      { x: 0, y: 0 },
-      -turned,
+    // the player moves an element along its group's sides; under a mask, which lies along the
+    // shape's own, it slides along those
+    const by = rotatePoint({ x: f.dx * page.width, y: f.dy * page.height }, ORIGIN, -turned)
+    const slid = rotatePoint(
+      { x: f.innerDx * page.width, y: f.innerDy * page.height },
+      ORIGIN,
+      box.rotation,
     )
     return {
       o,
       v: [
         // the player shows an entrance's shape and hides an exit's itself
         blinks && f.visible === false ? 0 : f.opacity,
-        by.x,
-        by.y,
+        by.x + slid.x,
+        by.y + slid.y,
         f.scaleX,
         f.scaleY,
         f.rotationDeg,
@@ -182,10 +189,13 @@ export const presetMotion: PptxPlayerModule['presetMotion'] = (a) => {
   return {
     ...(colours.length && { members }),
     plays: (ctx) =>
-      !colours.length ||
-      (ctx.type === 'group'
-        ? members(ctx).length > 0
-        : tinted(program, ctx.paint).length > 0 && of(ctx).every(({ v }) => !v.some(Number.isNaN))),
+      // a clip of a line without height or width shows nothing of it
+      !(uncovers(program) && !(ctx.box.width && ctx.box.height)) &&
+      (!colours.length ||
+        (ctx.type === 'group'
+          ? members(ctx).length > 0
+          : tinted(program, ctx.paint).length > 0 &&
+            of(ctx).every(({ v }) => !v.some(Number.isNaN)))),
     keyframes: (ctx) => keyframesOf(of(ctx), tinted(program, ctx.paint)),
     // PowerPoint leaves a shape where its effect ends: Credits above the slide
     holds: (ctx) =>

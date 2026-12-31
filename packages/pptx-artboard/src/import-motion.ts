@@ -25,6 +25,7 @@ import { readEffectSounds } from './sounds'
 import { type SlideContext, note } from './import-context'
 import { pagePath, playedAs } from './anim-presets'
 import { tinting } from './preset-colours'
+import { uncovers } from './preset-masks'
 import { remember } from './file-effects'
 import { asMain, presets, repeats, triggerSequences } from './triggers'
 
@@ -55,10 +56,18 @@ function animationParams(a: SlideAnimation): ElementAnimation['params'] {
 }
 
 /** whether the show's player does to an element all that a preset it has does in PowerPoint */
-function playsWhole(el: CanvasElement, effect: SlideAnimation['effect']): boolean {
+function playsWhole(
+  el: CanvasElement,
+  effect: SlideAnimation['effect'],
+  { theme }: SlideContext,
+): boolean {
   if (el.type === 'text' || el.type === 'group') return false
-  const targets = new Set(tinting(presetProgram(effect)!).map((b) => b.target))
-  if (!targets.size) return true
+  const program = presetProgram(effect)!
+  if (uncovers(program) && !(el.width && el.height)) return false
+  const colours = tinting(program)
+  if (!colours.length) return true
+  if (!theme && colours.some((b) => b.type !== 'colorBy')) return false
+  const targets = new Set(colours.map((b) => b.target))
   const paint = paintable(el)
   return !!(targets.has('fill') ? paint?.fill : targets.has('stroke') && paint?.stroke)
 }
@@ -69,7 +78,7 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
     const el = ctx.bySpid.get(a.spid)
     // a preset the show's player has plays as in PowerPoint, but a text's letters all at once
     const own = !a.presetXml && playsPreset({ effect: played.effect, pptxPreset: played.key })
-    if (!played.exact && !(own && el && playsWhole(el, a.effect)))
+    if (!played.exact && !(own && el && playsWhole(el, a.effect, ctx)))
       note(ctx, 'animation.effect', 'approx')
     return played.effect
   }

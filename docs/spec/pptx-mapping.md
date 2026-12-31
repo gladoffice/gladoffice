@@ -684,15 +684,18 @@ video, HTML, HyperFrames and Remotion exports and the CLI's pages all play the s
 - **Reveal filters** (`pptx-artboard/src/preset-masks.ts`) are one clip polygon (the frame field
   `polygon`), drawn with the outlines of the effects and page transitions of the same names. An
   exit hides what the entrance of its filter shows. Under Peek the mask stands still while the shape
-  slides. The file names a filter and nothing else, so what follows is chosen here: 6 blinds, 8 by 6
+  slides, along its own sides. The file names a filter and nothing else, so what follows is chosen here: 6 blinds, 8 by 6
   squares, 32 random bars, 16 strips, 20 by 15 speckles in 12 steps, and the filter lying along the
-  sides of a turned shape.
+  sides of a turned shape. A line without height or width has nothing to clip: it plays its nearest
+  effect and is listed.
+- An emphasis or exit shows nothing of itself before it starts, so an entrance before it plays whole.
 - **Colours** (`src/preset-colours.ts`) use the colour keyframes `fc` and `sc`: the fill or text colour
   and the outline of the element, mixed in RGB towards the deck's own theme colour
   (`TimelineContext.scheme`), or turned and moved in HSL. A shape with text is a group here, and its
   shape and text each play the preset. A gradient or picture has no colour to change, and a preset with
   another colour than the gallery's is kept but not read: both play as their nearest effect and are
-  listed. Two colour effects on one shape each start from its own colour.
+  listed, as is a theme colour in a deck whose theme cannot be read. A paragraph's plays as its nearest
+  too: colour keyframes paint a whole element. Two colour effects on one shape each start from its own colour.
 - A Remotion project leaves an element still that changes its width or height alone (Stretch, Swivel) and
   lists it, as it does every motion beyond opacity, position, scale and turn.
 - Known limits: PowerPoint plays Drop, Flip, Whip, Shimmer and Wave, and any effect set so, letter by
@@ -716,7 +719,11 @@ up behind the edge of where it stands`, `a direction changed here plays, and is 
 names it`, `Transparency plays and saves the amount of the file`, `a colour preset takes the deck’s own theme
 colour, mixed in RGB, and keeps it`, `Complementary Color and Darken turn and move the shape’s own colours
 in HSL`, `a shape with text and a text box change the colours they have`, `without the colour it changes,
-or with another than the gallery’s, the nearest effect plays`, `in a turned group a shape travels along the slide, not
+or with another than the gallery’s, the nearest effect plays`, `ungrouped, every child takes the colour preset, whether the player has
+loaded or not`, `an exit waiting for its turn leaves the entrance before it alone`, `a colour preset on a
+paragraph, and a reveal of a flat line, play as their nearest`, `Peek slides a turned shape along its own
+sides, behind its own edge`, `a square Dissolve has shown stays`, `a theme that cannot be read lists the
+presets that name its colours`, `in a turned group a shape travels along the slide, not
 along the group`, `an emphasis waiting for its turn leaves the effect before it alone`, `an effect changed here, or given an easing or a loop,
 plays as its own`, `less motion makes an entrance a fade, leaves an emphasis out and keeps what stays`,
 `a text box plays whole, and is listed as PowerPoint may play its letters`;

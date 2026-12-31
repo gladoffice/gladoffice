@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // PowerPoint's own frames of its presets (docs/spec/pptx-mapping.md, Animation presets): the
 // time nodes the .pptx has against what the page's timeline shows.
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { loadPresetPlayer } from '@gladoffice/artboard/animation/preset-player'
 import { reduceTimeline } from '@gladoffice/artboard/animation/reduce'
@@ -16,6 +16,7 @@ import {
   pageContext,
   type ArtboardDocument,
 } from '@gladoffice/artboard/model'
+import { ungroupInPlace } from '@gladoffice/artboard/utils/ungroup'
 import {
   elementSpid,
   openPptx,
@@ -452,6 +453,86 @@ describe('the player of PowerPoint presets (docs/spec/pptx-mapping.md, Animation
       const own = doc.pages[0]!.elements[0]!.animation!
       own.pptxPreset += '#1-a'
       expect(timelineOf(doc).clicks[0]![0]!.paint).toBeUndefined()
+    })
+
+    it('ungrouped, every child takes the colour preset, whether the player has loaded or not', async () => {
+      const doc = await one({ effect: 'objectColor' })
+      const page = doc.pages[0]!
+      const { animation, ...shape } = page.elements[0]!
+      const inner = { ...shape, id: 'inner', type: 'group', children: [{ ...shape, id: 'deep' }] }
+      page.elements = [
+        { ...shape, id: 'g', type: 'group', animation, children: [shape, inner] },
+      ] as never
+      ungroupInPlace(doc, page, ['g'])
+      expect(page.elements.map((el) => el.animation?.pptxPreset)).toEqual([
+        animation!.pptxPreset,
+        animation!.pptxPreset,
+      ])
+    })
+
+    it('an exit waiting for its turn leaves the entrance before it alone', async () => {
+      const doc = await one({ effect: 'blinds' })
+      const el = doc.pages[0]!.elements[0]!
+      const out = (await one({ effect: 'shapeOut' })).pages[0]!.elements[0]!.animation!
+      // After Previous, in the same click
+      el.animations = [{ ...out, order: el.animation!.order, delay: el.animation!.duration }]
+      const { polygon } = shownState(doc, 250)
+      expect([seen(polygon!, 50, 4), seen(polygon!, 50, 12)]).toEqual([true, false])
+    })
+
+    it('a colour preset on a paragraph, and a reveal of a flat line, play as their nearest', async () => {
+      const text = await one({ effect: 'fontColor' })
+      text.pages[0]!.elements = [
+        createText({
+          ...{ id: 't', text: 'One\nTwo', color: '#204060', x: 0, y: 0, width: 90 },
+          animation: { ...text.pages[0]!.elements[0]!.animation!, params: { paragraph: 1 } },
+        }),
+      ]
+      expect(Object.keys(timelineOf(text).clicks[0]![0]!.kf![1]!)).toContain('scale')
+
+      const flat = await one({ effect: 'blinds', variant: 'vertical' })
+      flat.pages[0]!.elements[0]!.height = 0
+      expect(JSON.stringify(timelineOf(flat).clicks[0]![0]!.kf)).not.toMatch(/null/)
+    })
+
+    it('Peek slides a turned shape along its own sides, behind its own edge', async () => {
+      const { x, y, polygon } = shownState(await one({ effect: 'peekIn' }, 90), 250)
+      // its bottom faces left
+      expect([x, y].map((v) => Math.round(v ?? 0))).toEqual([-61, 0])
+      expect([seen(polygon!, 50, 42), seen(polygon!, 50, 46)]).toEqual([true, false])
+    })
+
+    it('a square Dissolve has shown stays', async () => {
+      const doc = await one({ effect: 'dissolveIn' })
+      // two of its steps have as many corners with this seed
+      doc.motion = { ...doc.motion, seed: 'demo' }
+      doc.pages[0]!.elements[0]!.id = 'shape11'
+      const timeline = timelineOf(doc)
+      let before: boolean[] = []
+      for (let ms = 0; ms <= 500; ms += 4) {
+        const { polygon } = stateOf(doc, 0, ms / 500, timeline)
+        const now = GRID.map(([x, y]) => !polygon || seen(polygon, x!, y!))
+        expect(
+          before.some((v, i) => v && !now[i]),
+          `${ms} ms`,
+        ).toBe(false)
+        before = now
+      }
+    })
+
+    it('a theme that cannot be read lists the presets that name its colours', async () => {
+      const files = unzipSync(await deck([{ effect: 'fillColor' }, { effect: 'darken' }]))
+      for (const [name, data] of Object.entries(files))
+        if (/^ppt\/theme\/theme\d+\.xml$/.test(name))
+          files[name] = strToU8(
+            strFromU8(data).replace(
+              /<a:hlink>[\s\S]*?<\/a:hlink>/,
+              '<a:hlink><a:prstClr val="blue"/></a:hlink>',
+            ),
+          )
+      const { doc, report } = await importPptx(zipSync(files))
+      expect(doc.theme).toBeUndefined()
+      expect(report.items.find((i) => i.code === 'animation.effect')?.count).toBe(1)
     })
 
     it('Transparency plays and saves the amount of the file', async () => {

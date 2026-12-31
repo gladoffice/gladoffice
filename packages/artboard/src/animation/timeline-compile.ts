@@ -17,7 +17,7 @@ import {
   type Ease,
 } from './easing'
 import { filled, frameAt, withEnds, type MotionFrame, type MotionKeyframe } from './frame'
-import type { EffectContext, Kid, Member, RuntimePlan } from './registry'
+import type { EffectContext, Kid, Member, MotionEffect, RuntimePlan } from './registry'
 import { effectOf } from './effects/index'
 import { presetEffect, type SlidePlace } from './preset-player'
 import { seedOf } from './random'
@@ -25,7 +25,7 @@ import { outlineClip, strokeRoute } from './parts'
 import { livingContext } from './living'
 import { partTimes } from './chart-parts'
 import { pathLength, pathPoints } from './effects/path'
-import { paintable, paintedFrames, paintOf } from './effects/keyframes-colour'
+import { paintedFrames, paintOf } from './effects/keyframes-colour'
 import type { Step, StepPart, TimelineContext } from './timeline-types'
 
 /** keyframes a second where the browser plays sampled keyframes (springs, procedural effects) */
@@ -47,7 +47,7 @@ function effectContext(
     box: { x: el.x, y: el.y, width: el.width, height: el.height, rotation: el.rotation },
     page: { width: ctx.width, height: ctx.height },
     ...(extra.place ? { turned: extra.place.turned } : {}),
-    ...(a.pptxPreset ? { scheme: ctx.scheme, paint: paintable(el as CanvasElement) } : {}),
+    ...(a.pptxPreset ? { scheme: ctx.scheme, paint: extra.paint } : {}),
     params: { ...effect.params, ...partPivot(a.effect, el), ...a.params },
     seed: seedOf(ctx.seed, el.id, extra.index ?? 0),
     depth: extra.depth !== undefined ? extra.depth : (el.depth ?? 0),
@@ -131,8 +131,8 @@ export function memberSteps(
   a: ElementAnimation,
   step: Step,
   ctx: TimelineContext,
+  effect: MotionEffect = presetEffect(a) ?? effectOf(a.effect),
 ): { step: Step; el: CanvasElement; a: ElementAnimation }[] {
-  const effect = presetEffect(a) ?? effectOf(a.effect)
   const kids = kidsOf(group)
   if (!effect.members || !kids?.length || group.type !== 'group') return []
   const list: Member[] = effect.members(effectContext(a, group, ctx, { kids }))
@@ -179,7 +179,12 @@ export function memberParts(
   ctx: TimelineContext,
 ): { id: string; a: ElementAnimation; at: number }[] {
   const step: Step = { id: group.id, effect: a.effect, duration: a.duration, delay: 0 }
-  return memberSteps(group, a, step, ctx).map((m) => ({ id: m.el.id, a: m.a, at: m.step.delay }))
+  // the effect of the document: a PowerPoint preset's player may not have loaded
+  return memberSteps(group, a, step, ctx, effectOf(a.effect)).map((m) => ({
+    id: m.el.id,
+    a: m.a,
+    at: m.step.delay,
+  }))
 }
 
 /**
@@ -239,6 +244,8 @@ export function compileEffect(
     band?: EffectContext['band']
     /** where it stands on the slide, for PowerPoint's own frames */
     place?: SlidePlace
+    /** the own colours it can paint, for the same */
+    paint?: Step['paint']
   } = {},
 ): Pick<
   Step,
@@ -295,8 +302,9 @@ export function compileEffect(
   const out: ReturnType<typeof compileEffect> = { kind: effect.kind, rm: effect.reduced }
   if (period) out.duration = period
   if (effect.holds === true || (effect.holds && effect.holds(ectx))) out.hold = true
-  // PowerPoint's emphasis shows nothing of itself before it starts: a Blink begins hidden
-  if (preset?.kind === 'emphasis') out.fwd = true
+  // PowerPoint's emphasis or exit shows nothing of itself before it starts: a Blink begins hidden,
+  // and an exit's full mask would undo the entrance's before it
+  if (preset && preset.kind !== 'entrance') out.fwd = true
   if (effect.drag) out.drag = true
   if (effect.adds?.(ectx)) out.add = true
   // a loop that stops after `stop` ms plays the whole periods that fit (docs/spec/motion.md, 9.8)

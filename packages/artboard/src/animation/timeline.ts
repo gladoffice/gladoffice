@@ -21,6 +21,7 @@ import { documentSeed } from './random'
 import { strokeOf } from './parts'
 import { simulatedScroll } from './scroll'
 import { SCRUBBED } from './scrub'
+import { paintable } from './effects/keyframes-colour'
 import { DEFAULT_CONTEXT, type Step, type Timeline, type TimelineContext } from './timeline-types'
 import {
   chartOf,
@@ -213,7 +214,7 @@ export function previewTimeline(
           ...strokeOf(el),
           ...chartOf(el, s.paragraph),
           ...kidsAt(el),
-          ...(a.pptxPreset ? { place: slidePlaces(page).get(id) } : {}),
+          ...(a.pptxPreset ? { place: slidePlaces(page).get(id), paint: paintable(el) } : {}),
         }),
       ),
     )

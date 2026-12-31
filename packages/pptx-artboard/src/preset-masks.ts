@@ -10,6 +10,7 @@ import { checker } from '@gladoffice/artboard/animation/effects/kitsch-transitio
 import { blocks } from '@gladoffice/artboard/animation/effects/transitions-b2'
 import { wheelPolygon } from '@gladoffice/artboard/animation/effects/wheel'
 import { mulberry32 } from '@gladoffice/artboard/animation/random'
+import type { AnimEffectProgram } from '@gladoffice/pptx-engine/anim-behaviors'
 
 const BANDS = 6
 const BARS = 32
@@ -46,6 +47,24 @@ function shape(name: string, k: number, ratio: number): number[] {
   return fan(0, 2 * Math.PI, (a) => [50 + (r / ratio) * Math.cos(a), 50 + r * Math.sin(a)])
 }
 
+/** whether a program shows its shape through a reveal filter */
+export const uncovers = ({ behaviors }: AnimEffectProgram) =>
+  behaviors.some((b) => b.type === 'filter' && b.filter !== 'fade')
+
+/** the steps a filter comes in, all at once each; undefined: it moves */
+export const maskSteps = (filter: string): number | undefined =>
+  filter.startsWith('dissolve') ? STEPS : filter.startsWith('randombar') ? BARS : undefined
+
+/** how many of `n` steps are done at `t`, a share of the whole that may be a hair too small */
+const done = (t: number, n: number) => Math.floor(t * n + 1e-9)
+
+let strewn: { seed: number; steps: number[][] } | undefined
+/** the squares of each step of Dissolve; those of the last seed are kept, for its many samples */
+function squares(seed: number): number[][] {
+  if (strewn?.seed !== seed) strewn = { seed, steps: blocks(seed, STEPS, 20, 15) }
+  return strewn.steps
+}
+
 /** what a filter has uncovered at `t` (0–1) */
 function uncovered(filter: string, t: number, ratio: number, seed: number): number[] {
   const [, name, arg = ''] = /^(\w+)(?:\((\w+)\))?$/.exec(filter)!
@@ -69,11 +88,11 @@ function uncovered(filter: string, t: number, ratio: number, seed: number): numb
       const rand = mulberry32(seed)
       const at = Array.from({ length: BARS }, () => rand())
       const turn = at.map((v) => at.filter((o) => o < v).length)
-      const bars = slatPolygon(BARS, true, (i) => (turn[i]! < Math.floor(t * BARS) ? 1 : 0))
+      const bars = slatPolygon(BARS, true, (i) => (turn[i]! < done(t, BARS) ? 1 : 0))
       return down ? bars : across(bars)
     }
     case 'dissolve':
-      return blocks(seed, STEPS, 20, 15)[Math.floor(t * STEPS)]!
+      return squares(seed)[done(t, STEPS)]!
     case 'strips': {
       // a flight of steps down the diagonal, the first strip a whole width ahead of the last
       const left = arg.endsWith('Left')
