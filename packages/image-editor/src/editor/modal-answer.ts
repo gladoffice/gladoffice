@@ -12,7 +12,12 @@ export async function modalAnswer<T>(
   if (ed.lifetime.signal.aborted) return null
   closeDialog(ed, 'cancel')
   const stop = new AbortController()
-  const request = { props: {}, holdsTurn: ed.queue.running, replaced: () => stop.abort() }
+  const request = {
+    props: {},
+    holdsTurn: ed.queue.running,
+    awaited: ed.queue.running,
+    replaced: () => stop.abort(),
+  }
   ed.dialog = request
   try {
     return await open(stop.signal)

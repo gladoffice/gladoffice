@@ -21,6 +21,7 @@ import { normalizedTimingXml } from './media-timing'
 import { readEffectSounds } from './sounds'
 import { type SlideContext, note } from './import-context'
 import { pagePath, playedAs } from './anim-presets'
+import { remember } from './file-effects'
 import { asMain, presets, repeats, triggerSequences } from './triggers'
 
 const DIRECTIONS: Record<string, AnimationEffect> = {
@@ -97,30 +98,6 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
   }
 }
 
-/** What an effect of the file is on the page, but for when it starts; null when nothing is. */
-export function readAs(
-  a: SlideAnimation,
-  ctx: SlideContext,
-): Pick<ElementAnimation, 'effect' | 'duration' | 'params' | 'path' | 'pptxPreset'> | null {
-  const effect = animationEffect(a, ctx)
-  if (!effect) return null
-  const played = playedAs(a)
-  const params = played ? played.params : animationParams(a)
-  // the preset is written back while the effect stays (Animation presets)
-  const preset = a.pathPreset ? `path:${a.pathPreset}:0` : played?.key
-  return {
-    effect,
-    duration: durationOf(a),
-    ...(params ? { params } : {}),
-    // a motion path in page px (PowerPoint's is in fractions of the slide)
-    ...(effect === 'path' ? { path: pagePath(a.motionPath ?? 'M 0 0 L 0.25 0', ctx.size) } : {}),
-    ...(preset ? { pptxPreset: preset } : {}),
-  }
-}
-
-const durationOf = (a: SlideAnimation): number =>
-  a.effect === 'appear' || a.effect === 'disappear' ? 1 : isMediaEffect(a.effect) ? 0 : a.durationMs
-
 /**
  * The slide's effects: the main sequence, then the ones a click on an object starts
  * (docs/spec/pptx-mapping.md, Animations, Triggers). A sequence comes in whole or not at all:
@@ -176,7 +153,12 @@ function importSequence(
       order += 1
       prev = null
     }
-    const duration = durationOf(a)
+    const duration =
+      a.effect === 'appear' || a.effect === 'disappear'
+        ? 1
+        : isMediaEffect(a.effect)
+          ? 0
+          : a.durationMs
     // what follows waits for its repeats, which the page does not play
     const lasts = duration * passesOf(a.presetXml)
     // the engine's delays count from the step before: its start (withPrev) or end (afterPrev)
@@ -204,25 +186,34 @@ function importSequence(
       a.chart?.step === 'gridLegend' &&
       next?.spid === a.spid &&
       next.chart?.step === 'category'
-    const read = charted ? { effect: 'chart-grow' as const, duration } : el ? readAs(a, ctx) : null
+    const effect = charted ? 'chart-grow' : el ? animationEffect(a, ctx) : null
     if (!el) note(ctx, 'animation.target', 'lost')
     if (at <= through) {
       prev = { start, end: start + lasts }
       continue
     }
     if (el && a.paragraph != null && el.type !== 'text') note(ctx, 'animation.effect', 'approx')
-    if (el && read) {
+    if (el && effect) {
       const animation: ElementAnimation = {
-        ...read,
+        effect,
+        duration,
         delay: Math.max(0, start - (prev?.start ?? 0)),
         trigger: order === 0 ? 'auto' : 'click',
         order,
         ...(clickOn !== undefined && { clickOn }),
       }
-      const { params } = animation
+      const played = charted ? null : playedAs(a)
+      const params = charted ? undefined : played ? played.params : animationParams(a)
+      if (params) animation.params = params
       const sound = sounds[at]
       if (sound !== undefined) animation.sound = sound
       if (charted) grows.set(el, { grow: animation, part: 0, stagger: 60 })
+      // a motion path in page px (PowerPoint's is in fractions of the slide)
+      if (effect === 'path') animation.path = pagePath(a.motionPath ?? 'M 0 0 L 0.25 0', ctx.size)
+      // the preset is written back while the effect stays (Animation presets)
+      if (played?.key) animation.pptxPreset = played.key
+      if (a.pathPreset) animation.pptxPreset = `path:${a.pathPreset}:0`
+      if (ctx.effects && !charted) remember(ctx.effects, a, animation)
       // a second effect on the same shape is one more of its effects (Add Animation)
       if (el.animation) el.animations = [...(el.animations ?? []), animation]
       else el.animation = animation
@@ -240,6 +231,7 @@ function importSequence(
               part.variant === a.variant &&
               part.direction === a.direction &&
               part.durationMs === a.durationMs &&
+              repeats(part.presetXml ?? '') === repeats(a.presetXml ?? '') &&
               (!i || (part.trigger === later && !part.delayMs && !sounds[at + i]))
             )
           })

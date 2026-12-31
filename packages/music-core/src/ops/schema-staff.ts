@@ -48,7 +48,7 @@ export const setTrackTransposeSchema = z
       .max(MAX_TRANSPOSE)
       .nullable()
       .describe(
-        'how far it sounds from where it is written: B♭ clarinet or trumpet -2, F horn -7, alto saxophone -9, tenor saxophone -14, guitar or double bass -12; null or 0: written as it sounds',
+        'semitones from where it is written to where it sounds: B♭ clarinet or trumpet -2, F horn -7, alto saxophone -9, tenor saxophone -14, guitar or double bass -12; null or 0: written as it sounds',
       ),
   })
   .describe(

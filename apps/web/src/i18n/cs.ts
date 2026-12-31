@@ -106,6 +106,7 @@ export default {
   convertTo: 'Převést do',
   convertOneForAll: 'Jeden formát pro všechny',
   convertPerType: 'Formát podle typu',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'Obrázky',
   convertQuality: 'Kvalita',
   convertResize: 'Změnit velikost',
@@ -339,6 +340,7 @@ export default {
   storageUnavailable: 'Úložiště prohlížeče není k dispozici: {error}',
   errorDiskFull:
     'Disk je plný. Uvolněte místo a zkuste to znovu, nebo uložte otevřený dokument jinam pomocí příkazu Uložit jako.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Tento prohlížeč nedovoluje uložit volbu jazyka.',
   recoveryAvailable: 'K dispozici je místní kopie pro obnovení „{name}“.',
   recoveryAvailableMany: 'Neuložená práce z dřívější relace. Počet dokumentů: {n}.',
@@ -872,6 +874,8 @@ export default {
   hiddenDataRemove: 'Odebrat',
   hiddenDataRemoved:
     'Skrytá data byla odebrána. Dokument se znovu otevřel. Příkazem „Zpět“ teď můžete vrátit jen nové úpravy.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Dokument se nepodařilo zkontrolovat: {error}',
   hiddenDataChanged:
     'Během odebírání skrytých dat se dokument změnil, takže se nic neodebralo. Zkuste to znovu.',

@@ -412,6 +412,48 @@ describe('table references', () => {
     expect(again.cell('Ledger', 'S1')).toBe('=MAX(Items[Paid]) → 40')
   }, 120_000)
 
+  it('in the text of an INDIRECT are read, and follow the table', async () => {
+    const b = await liveWorkbook(tablesBook())
+    const typedFormulas = [
+      '=SUM(INDIRECT("Items[Cost]"))',
+      '=SUM(INDIRECT("Items["&B1&"]"))',
+      '=ROWS(INDIRECT("Items"))',
+      '=INDIRECT("Fees[[#Totals],[Fee]]")',
+      '=INDIRECT("Items[None]")',
+      '=SUM(INDIRECT("B2:B3"))',
+      '=SUM(INDIRECT("Items[Cost]",FALSE))',
+      '=SUM(INDIRECT("Items[Cost]",NA()))',
+      '=SUM(INDIRECT({"Items[Cost]","B2"}))',
+      '=Later',
+    ]
+    b.runtime.univerAPI
+      .getActiveWorkbook()!
+      .insertDefinedName('Later', '=SUM(INDIRECT("Items[Paid]"))')
+    b.sheet('Ledger').getRange('B1').setValue('Cost')
+    for (const [row, text] of typedFormulas.entries())
+      await perform(b, typed('Ledger', row, 18, text))
+    await b.settle()
+    const answers = () => typedFormulas.map((_, at) => value(b, 'Ledger', `S${at + 1}`))
+    const odd = ['#N/A', '#VALUE!', '#REF!']
+    expect(answers()).toEqual([15, 15, 3, 6, '#REF!', 500, 15, ...odd])
+    await put(b, 'Stock', 'B3', 40)
+    expect(answers().slice(0, 3)).toEqual([51, 51, 3])
+    await perform(b, insert('Stock', 2))
+    await put(b, 'Stock', 'B3', 100)
+    expect(answers()).toEqual([151, 151, 4, 6, '#REF!', 500, 151, ...odd])
+    await perform(b, { kind: 'rename', sheet: 'Stock', to: "The table's place" })
+    await b.settle()
+    expect(answers().slice(0, 3)).toEqual([151, 151, 4])
+    await perform(b, typed("The table's place", 0, 1, 'Paid'))
+    await b.settle()
+    expect(answers().at(-1)).toBe(151)
+    // a name goes before a table, as in a formula
+    b.runtime.univerAPI.getActiveWorkbook()!.insertDefinedName('Items', '=Rates!$A$1')
+    await perform(b, typed('Ledger', 0, 19, '=ROWS(INDIRECT("Items"))'))
+    await b.settle()
+    expect(value(b, 'Ledger', 'T1')).toBe(1)
+  }, 120_000)
+
   it('to a deleted sheet or column are #REF!, on the screen and in the file, until an Undo', async () => {
     const b = await liveWorkbook(tablesBook())
     await b.run('sheet.command.remove-sheet', b.at('Stock'))

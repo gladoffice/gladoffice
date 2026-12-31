@@ -8,6 +8,7 @@ import { finishSave } from '../../engine/pdfdoc/finish-save';
 import { createGridSplit, type GridCount } from '../../engine/pdfdoc/page-tools-grid';
 import type { NupOptions } from '../../engine/pdfdoc/page-tools-layout';
 import { createNup } from '../../engine/pdfdoc/page-tools-nup';
+import type { CleanCopy } from '../../engine/pdfdoc/clean-copy';
 import type { RedactedTexts, RedactionTarget } from '../../engine/pdfdoc/page-tools-redaction';
 import { scalePagesToPaper } from '../../engine/pdfdoc/page-tools-size';
 import { movePages, reorderPages } from '../../engine/pdfdoc/reorder';
@@ -116,6 +117,9 @@ const redactTexts: Operation<
   return redactExactTexts(bytes, targets, password, encodeJpeg, progress);
 };
 
+const clean: Operation<[signal?: AbortSignal], CleanCopy> = async (bytes) =>
+  (await import('../../engine/pdfdoc/clean-copy')).cleanPdf(bytes);
+
 const operations = {
   rotate: onDocument(rotatePages),
   delete: onDocument(deletePages),
@@ -133,11 +137,18 @@ const operations = {
     createGridSplit(bytes, count, password, signal),
   redact,
   redactTexts,
-} satisfies Record<string, Operation<never[], Uint8Array | RedactedTexts>>;
+  clean,
+} satisfies Record<string, Operation<never[], Uint8Array | RedactedTexts | CleanCopy>>;
 
 export type OperationName = keyof typeof operations;
 /** Those that can take minutes, whatever the size of the file; they take a signal and `progress`. */
-export const LONG: readonly OperationName[] = ['nup', 'splitGrid', 'redact', 'redactTexts'];
+export const LONG: readonly OperationName[] = [
+  'nup',
+  'splitGrid',
+  'redact',
+  'redactTexts',
+  'clean',
+];
 export type OperationArgs<Name extends OperationName> =
   Parameters<(typeof operations)[Name]> extends [unknown, unknown, ...infer Args] ? Args : never;
 export type OperationResult<Name extends OperationName> = Awaited<

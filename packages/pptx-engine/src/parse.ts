@@ -3853,6 +3853,7 @@ function parseFill(spPr: any, ctx: ParseContext): Fill | undefined {
         fr && (fr['@_l'] != null || fr['@_t'] != null || fr['@_r'] != null || fr['@_b'] != null)
           ? { l: pct(fr['@_l']), t: pct(fr['@_t']), r: pct(fr['@_r']), b: pct(fr['@_b']) }
           : undefined
+      const srcRect = parseSrcRect(blip['a:srcRect'])
       const tl = blip['a:tile']
       // A bare self-closing <a:tile/> parses to '' — it still tiles with all defaults
       const tlAttrs = tl && typeof tl === 'object' ? tl : {}
@@ -3872,6 +3873,7 @@ function parseFill(spPr: any, ctx: ParseContext): Fill | undefined {
         mode: 'a:tile' in blip ? 'tile' : 'stretch',
         ...(alpha != null && alpha < 1 ? { alpha } : {}),
         ...(fillRect ? { fillRect } : {}),
+        ...(srcRect ? { srcRect } : {}),
         ...(duotone ? { duotone } : {}),
         ...(clrChange ? { clrChange } : {}),
         ...(lum ? { lum } : {}),

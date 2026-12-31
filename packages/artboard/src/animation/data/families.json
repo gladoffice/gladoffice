@@ -216,7 +216,11 @@
       "camera": "pull-out",
       "parallax": true,
       "never": ["squash-pop", "text-pop"],
-      "members": { "photo-aerial": {}, "photo-tiltshift": {} },
+      "members": {
+        "photo-aerial": {},
+        "photo-tiltshift": {},
+        "knolling": { "S": "grid-slide" }
+      },
       "voice": {
         "picture": ["focus-in", "iris", "colour-in"],
         "transitions": ["parallax-push", "zoom-through", "push", "fade"],
@@ -306,7 +310,8 @@
         "photo-lomo": {},
         "photo-slide-film": {},
         "technicolor": {},
-        "direct-on-film": {}
+        "direct-on-film": {},
+        "silent-film": { "S": "iris", "X": "circle" }
       },
       "voice": {
         "picture": ["film-develop", "colour-in", "polaroid", "focus-in", "film-burn"],
@@ -390,7 +395,8 @@
         "bengal-school": {},
         "indochina-school": {},
         "turkish-ebru": { "S": { "effect": "ink-bleed", "params": { "medium": "marble" } } },
-        "acrylic-pour": {}
+        "acrylic-pour": {},
+        "ink-in-water": {}
       },
       "voice": {
         "hero": [{ "effect": "ink-bleed", "ms": 1600 }],
@@ -764,7 +770,8 @@
         "monoline": {},
         "pen-flourish": {},
         "hand-lettering": { "title": "brush-write" },
-        "rotoscope": {}
+        "rotoscope": {},
+        "pencil-test": {}
       },
       "voice": {
         "picture": [{ "effect": "scribble-in", "params": { "density": 2.5 } }, "iris", "hatch-in"],
@@ -916,7 +923,8 @@
         "pressed-flowers": {},
         "antaimoro-paper": {},
         "curiosity-cabinet": {},
-        "stipple-dotwork": {}
+        "stipple-dotwork": {},
+        "microscopy": {}
       },
       "voice": {
         "picture": ["focus-in", "colour-in", "hatch-in", "slider-reveal"],
@@ -938,6 +946,7 @@
         "wood-engraving": {},
         "zine-woodcut": {},
         "nature-print": {},
+        "gyotaku": {},
         "collagraph": {},
         "cordel": {},
         "lubok": {},
@@ -1178,6 +1187,7 @@
         "ralli-quilt": { "S": { "effect": "stitch", "params": { "kind": "running" } } },
         "tivaevae": { "S": { "effect": "stitch", "params": { "kind": "running" } } },
         "embroidery": {},
+        "embroidered-frieze": {},
         "phulkari": {},
         "bojagi": {},
         "zardozi": {},
@@ -1998,7 +2008,8 @@
         "blobject": {},
         "hand-painted-3d-game": {},
         "liquid-chrome": {},
-        "cutaway-diorama": {}
+        "cutaway-diorama": {},
+        "inflatable-3d": { "S": "squash-pop" }
       },
       "voice": {
         "picture": ["scale-in", "card-flip", "glass-focus"],

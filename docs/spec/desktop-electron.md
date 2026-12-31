@@ -110,7 +110,7 @@ function unchanged behind napi; "Electron" means an Electron API replaces a Taur
 
 | Area                    | Commands / plugin today                                                                                                                                                                                                | On Electron                                                                                                                                                                                                                                          |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Open and save           | `pick_open_files`, `pick_save_file`, `read_file`, `write_file`, `file_size`, `read_file_range`                                                                                                                         | dialogs: Electron `dialog.showOpenDialog` / `showSaveDialog`, started where `start_folder.rs` says (addon), the picked paths granted by the addon; reads and atomic writes (`atomic_save.rs`, `ReplaceFileW` on Windows) addon                       |
+| Open and save           | `pick_open_files`, `pick_save_file`, `read_file`, `write_file`, `file_size`, `read_file_range`, `rename_file`                                                                                                          | dialogs: Electron `dialog.showOpenDialog` / `showSaveDialog`, started where `start_folder.rs` says (addon), the picked paths granted by the addon; reads and atomic writes (`atomic_save.rs`, `ReplaceFileW` on Windows) addon                       |
 | Grants                  | `grants.rs`, `granted_paths.rs`, `granted-paths.json`                                                                                                                                                                  | addon, unchanged. New: a dropped file is granted (Drag and drop, below)                                                                                                                                                                              |
 | Package folders         | `pick_folder`, `list_dir`, `make_dir`, `remove_path`                                                                                                                                                                   | `dialog.showOpenDialog({ properties: ['openDirectory'] })`, the rest addon                                                                                                                                                                           |
 | Android document picker | `pick_save_document`, `write_document` (`documents.rs`)                                                                                                                                                                | not on the desktop (mobile only; Mobile, below)                                                                                                                                                                                                      |
@@ -957,8 +957,8 @@ download left in the cache goes once a check finds nothing newer than the app`).
   names a local feed for tests (electron-updater's generic provider), with the same
   signature check, in a development run only; a packaged app ignores it.
 - **Which package this is.** A packaged Windows app is the NSIS install (the core tells a Store install from its
-  app package); a packaged Linux app whose electron-builder `package-type` file says `deb` is
-  the `.deb`; one without that file is an AppImage when its runtime's `APPIMAGE` is set and the
+  app package); a packaged Linux app whose electron-builder `package-type` file says `deb` or `rpm` is
+  that package; one without that file is an AppImage when its runtime's `APPIMAGE` is set and the
   app runs from inside its `APPDIR` (GladOffice opened by another program's AppImage inherits
   both variables, whose file must never be replaced); a packaged macOS app is `dmg`; anything else, a development run included, is `other` and never checks by
   itself.
@@ -1098,8 +1098,8 @@ Built with electron-builder, at build time only (owner decision, 2026-12-10). Th
   its existing tests. Linux: the desktop file lists every MIME type and the `.deb`
   installs `com.gladoffice.GladOffice.xml`. macOS: `Info.plist`'s exported types move to `extendInfo`.
 - **Linux in the Alpha update: `.deb` and AppImage only** (owner decision, 2026-12-11). The
-  `.rpm` and a Flatpak go to Beta: electron-builder builds no `.rpm` until then. The `.rpm`
-  is new (dnf repository later; it updates by download until then). The Flatpak comes first as a self-hosted bundle and repository on our
+  `.rpm` (built when asked for; dnf repository later, it updates by download until then) and a
+  Flatpak go to Beta. The Flatpak comes first as a self-hosted bundle and repository on our
   own site, with a Flathub submission prepared alongside it.
 - Licence notices: Electron's `LICENSE` and `LICENSES.chromium.html` ship in every package
   and the Licences page links them; `native-notices.mjs` covers the addon's crates on all
@@ -1116,11 +1116,11 @@ hands electron-builder the configuration below; `--dist` and `--content` name th
 (`scripts/{onnxruntime,tesseract}.mjs`; a missing one fails unless
 `--without-libraries`). The packages are the system's own architecture unless `--arch x64`
 or `--arch arm64` names one, with the addon and libraries built for it (`--cargo-target
-native/target/<triple>`). Alpha CI builds no macOS x64 package, as ONNX Runtime publishes no Intel
-macOS build to stage. Intel macOS ships in Beta as a normal package without native ONNX
-Runtime: x86_64 macOS builds without staging it, the native compute port reports ONNX
-unavailable, and the app's AI features fall back to the WASM engine, as on the web (owner
-decision, 2026-12-11).
+native/target/<triple>`). ONNX Runtime publishes no Intel macOS build, so `--mac --arch x64`
+asks for none: the native compute port reports ONNX unavailable, and the app's AI features fall
+back to the WASM engine, as on the web (owner decision, 2026-12-11). `--linux rpm` builds the
+`.rpm` ([desktop.md](desktop.md), The .rpm). Neither is in a release yet; the Desktop suite makes
+them when asked for (docs/testing/ci.md, New packages).
 
 - **One configuration.** `electron-builder.json` holds what Tauri's configuration held
   (identifier, names, copyright, icons from `apps/desktop/icons`,
@@ -1309,7 +1309,7 @@ Sizes table updated):
 | Addon + `gladoffice-engine`                  | ≤ 30 MB (today's Rust code without Tauri and WebKit glue) |
 | `.deb`                                       | ≤ 425 MiB (owner decision, 2026-12-11)                    |
 | NSIS (the Windows installer)                 | ≤ 401 MiB (decision 2026-12-22)                           |
-| `.rpm` (Beta)                                | ≤ Tauri's measured size + 90 MiB (about 290 MiB)          |
+| `.rpm` (Beta)                                | set from its first CI build; it holds the `.deb`'s files  |
 | AppImage                                     | ≤ 490 MiB (owner decision, 2026-12-11)                    |
 | RAM, Home open, idle 30 s (sum of PSS)       | ≤ the web app in Chrome + 120 MB                          |
 | RAM, compute process before any native call  | 0 (not started)                                           |

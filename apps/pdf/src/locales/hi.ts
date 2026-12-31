@@ -127,6 +127,7 @@ export default {
   'ribbon.protect.redactText': 'टेक्स्ट चिह्नित करें',
   'ribbon.protect.redactArea': 'क्षेत्र चिह्नित करें',
   'ribbon.protect.applyRedactions': 'लागू करें',
+  'ribbon.protect.hiddenData': 'Remove hidden data',
   'ribbon.protect.removeMetadata': 'मेटाडेटा हटाएँ',
   'ribbon.layout.insert': 'सम्मिलित करें',
   'ribbon.layout.delete': 'हटाएँ',
@@ -353,6 +354,13 @@ export default {
   'dialogs.properties.encrypted': 'एन्क्रिप्टेड',
   'dialogs.properties.notEncrypted': 'एन्क्रिप्टेड नहीं',
   'dialogs.properties.signatures': 'डिजिटल हस्ताक्षर',
+  'dialogs.properties.accessibility': 'Accessibility',
+  'dialogs.properties.nothingMissing': 'Title, language, tags and form fields: nothing missing',
+  'dialogs.properties.noTitle': 'No title',
+  'dialogs.properties.noLanguage': 'No language',
+  'dialogs.properties.notTagged': 'No tags for screen readers',
+  'dialogs.properties.noTooltips': 'Form fields without a tooltip: {count} (pages: {pages})',
+  'dialogs.properties.noTabOrder': 'No Tab order set (pages: {pages})',
   'dialogs.protect.title': 'पासवर्ड सुरक्षा',
   'dialogs.protect.body': 'दस्तावेज़ को AES-256 से एन्क्रिप्ट करें.',
   'dialogs.protect.userPassword': 'खोलने का पासवर्ड',
@@ -395,6 +403,24 @@ export default {
   'dialogs.applyRedactions.removed': 'फ़ॉर्म फ़ील्ड और टिप्पणियाँ भी हटाई गईं: {items}',
   'dialogs.applyRedactions.elsewhere': 'रिडैक्ट किया गया टेक्स्ट अब भी यहाँ मौजूद है: {places}',
   'dialogs.applyRedactions.unsearched': 'इनमें खोज नहीं की गई: {places}',
+  'dialogs.hiddenData.found':
+    'The PDF is written anew with only what its pages show, its links and its bookmarks. This is removed:',
+  'dialogs.hiddenData.none':
+    'No hidden data was found. Remove still writes the file anew, without what earlier saves may have left in it.',
+  'dialogs.hiddenData.stays':
+    'What the pages draw stays, also text that does not show, such as recognized text, and cropped parts of pictures.',
+  'dialogs.hiddenData.forms': 'Form fields (their values stay on the pages)',
+  'dialogs.hiddenData.scripts': 'Scripts and actions',
+  'dialogs.hiddenData.tags': 'Tags for screen readers',
+  'dialogs.hiddenData.other': 'Other data',
+  'dialogs.hiddenData.signed':
+    'This PDF is digitally signed, and its signatures would no longer be valid. Use a copy without signatures.',
+  'dialogs.hiddenData.redactions':
+    'Apply the redactions first: the text under the marks would stay in the file.',
+  'dialogs.hiddenData.refused':
+    'This PDF cannot be written anew safely: it has hidden layers, an XFA form or something that cannot be read. Nothing was changed.',
+  'dialogs.hiddenData.changed':
+    'The document changed in the meantime. Open Remove hidden data again.',
   'dialogs.removeMetadata.signed':
     'इस PDF पर डिजिटल हस्ताक्षर हैं। मेटाडेटा हटाने पर पूरी फ़ाइल दोबारा लिखी जाएगी, इसलिए इसके हस्ताक्षर मान्य नहीं रहेंगे।',
   'dialogs.createId.title': 'नई डिजिटल ID',
@@ -673,6 +699,7 @@ export default {
   'forms.xfa.saveMessage':
     'इस PDF को सहेजने से XFA फ़ॉर्म का डेटा खो सकता है। आगे बढ़ने से पहले मूल फ़ाइल की एक प्रति रखें।',
   'forms.xfa.continueSave': 'फिर भी सहेजें',
+  'protect.hiddenDataRemoved': 'Hidden data removed.',
   'protect.metadataRemoved': 'दस्तावेज़ का मेटाडेटा हटा दिया गया.',
   'protect.alreadyEncrypted': 'दस्तावेज़ पहले से सुरक्षित है. बदलाव के लिए पहले सुरक्षा हटाएँ.',
   'protect.signHint':

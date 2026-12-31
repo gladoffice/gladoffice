@@ -477,7 +477,9 @@ old value and a value was not checked; `pdf_fields_set`'s description says so (t
   the editor reader's walk without its text session, so no `editable`); for the document, `bookmarks`
   (pdf_bookmarks_list: `title`, one-based `level`, `page` and `y`, or `uri`), `attachments` (`name`,
   `description`, `mimeType`, `size` in bytes), `decorations` (pdf_decorations_list: the saved
-  watermark and header/footer groups) and `security` (`encrypted`, the `permissions` flags and
+  watermark and header/footer groups), `accessibility` (`tagged`, `title` and `language` as
+  true or false, `fields_without_tooltip` with `page` and `name`, `pages_without_tab_order`:
+  document-accessibility.md, Part C) and `security` (`encrypted`, the `permissions` flags and
   `signatures`: each signature's `signer`, `issuer`, `signingTime`, `reason`, `intact`,
   `certificateValid`, `coversWholeDocument`, as Signatures shows them, no trust list). An
   unknown part is `invalid_argument` naming the valid ones.
@@ -493,7 +495,10 @@ old value and a value was not checked; `pdf_fields_set`'s description says so (t
   refused (`unsupported`); the page count, sizes, Info and `security` are still given.
 
 **Apply.** `pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force]
-[--password <pw>]` (MCP `pdf_apply`) runs a batch of ops in order on one open document.
+[--password <pw>] [--region <XX>]` (MCP `pdf_apply`) runs a batch of ops in order on one open
+document. `--region` (MCP `region`) writes the `{date}` and `{time}` of headers, footers and page
+numbers as that region does; without it they follow the computer's (`pdf apply --region writes
+the dates of a footer and of page numbers as that region does`).
 Every op has the in-app tool's name and fields; an op that takes a Send attachment in the
 app takes a `file` path instead. The store-free part of each in-app op (its check and the
 edit it makes) lives beside the app's executor and both call it: `annotation-ops.ts`,
@@ -661,7 +666,8 @@ PDF guide names OCR once and guide search finds the OCR route`,
     adds the invisible text layer placed by word boxes, as Convert › OCR does, so the PDF
     becomes searchable. Without `languages` it reads English (the command line has no
     interface language). When every page already has text nothing changes and the op says
-    so, without loading language data. `pdf apply` and MCP `pdf_apply` run it. Language data
+    so, without loading language data. Pages that could not be read are named in the warning
+    `pages_not_read`; the others are searchable. `pdf apply` and MCP `pdf_apply` run it. Language data
     that cannot be had rejects that `pdf_ocr` op as `unavailable` with the offline advice,
     so `--mode best-effort` still applies the batch's other ops.
   - `convert` of a PDF to `docx`, `pptx` and `txt` first recognizes, on a copy, the pages
@@ -718,7 +724,9 @@ common metadata's PDF form, the same in the app and on the command line.
 `pdf_metadata_set {title?, description?, keywords?, authors?, language?, creator?}` is the
 shared Info op under the PDF name (`@gladoffice/gladformat/metadata-op`): `title` ↔
 `Title`, `authors` ↔ `Author` (names joined with `"; "`), `description` ↔ `Subject`,
-`keywords` ↔ `Keywords` (joined with `"; "`), `language` ↔ the catalog's `/Lang` (the
+`keywords` ↔ `Keywords` (joined with `"; "`), `language` ↔ the catalog's `/Lang` (UTF-16 in PDFium's calls: until 2026-12-30 it went as UTF-8, so
+other programs read rubbish and the editor missed theirs; `a PDF's language is read and written as
+other programs write and read it`, `apps/pdf/tests/engine/metadata.test.ts`; the
 primary language), `creator` ↔ `Creator`; a field given is set, `""` or `[]` removes it,
 the others stay. `license`, `licenseText` and `source` are refused (no XMP is written). In
 the app it runs `runDocumentOp('properties')` as the Properties dialog's OK does (one history

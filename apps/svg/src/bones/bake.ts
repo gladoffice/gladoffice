@@ -60,6 +60,8 @@ export const MAX_SAMPLED_FRAMES = 216_000
 
 /** An export that would sample more than MAX_SAMPLED_FRAMES frames is refused. */
 export class TooManyFramesError extends Error {
+  /** what the editor says for it */
+  readonly key = 'export.tooManyFrames'
   constructor(readonly frames: number) {
     super(
       `This animation has ${frames} frames to sample; an export samples at most ${MAX_SAMPLED_FRAMES} (an hour at 60 fps). Shorten it or lower its frame rate.`,

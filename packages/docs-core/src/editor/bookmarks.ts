@@ -50,8 +50,29 @@ export function bookmarkRanges(doc: Node) {
   return found
 }
 
+/** Settled changes can leave a mark round a whole paragraph, which the reader gives as its anchor. */
+export function anchorWholeParagraphs(tr: Transaction) {
+  for (const [name, { from, to, inline }] of bookmarkRanges(tr.doc)) {
+    const at = tr.doc.resolve(from)
+    if (!inline || from !== at.start() || to !== at.end()) continue
+    dropMarks(tr, from, to, name)
+    addBookmark(tr, from, to, name)
+  }
+}
+
 export const userBookmarks = (doc: Node) =>
   [...bookmarkRanges(doc).keys()].filter((name) => !name.startsWith('_'))
+
+function dropMarks(tr: Transaction, from: number, to: number, name: string) {
+  const type = tr.doc.type.schema.marks.bookmark!
+  tr.doc.nodesBetween(from, to, (node, at) => {
+    const names = bookmarkNames(node)
+    if (!node.isInline || !names.includes(name)) return
+    const rest = names.filter((n) => n !== name)
+    if (rest.length) tr.addMark(at, at + node.nodeSize, type.create({ names: rest }))
+    else tr.removeMark(at, at + node.nodeSize, type)
+  })
+}
 
 export function deleteBookmark(tr: Transaction, name: string) {
   const range = bookmarkRanges(tr.doc).get(name)
@@ -62,13 +83,6 @@ export function deleteBookmark(tr: Transaction, name: string) {
     tr.setNodeAttribute(pos, 'bookmarks', rest.length ? rest : null)
     return pos
   }
-  const type = tr.doc.type.schema.marks.bookmark!
-  tr.doc.nodesBetween(from, to, (node, at) => {
-    const names = bookmarkNames(node)
-    if (!node.isInline || !names.includes(name)) return
-    const rest = names.filter((n) => n !== name)
-    if (rest.length) tr.addMark(at, at + node.nodeSize, type.create({ names: rest }))
-    else tr.removeMark(at, at + node.nodeSize, type)
-  })
+  dropMarks(tr, from, to, name)
   return tr.doc.resolve(from).before()
 }

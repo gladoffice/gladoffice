@@ -73,6 +73,7 @@ describe('form scripts in the app', () => {
     expect(uiStore.getState().errorDialog).toEqual({
       title: 'Invalid value',
       message: 'The value must be between 0 and 120.',
+      mistake: true,
     });
   });
 

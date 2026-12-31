@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The gladoffice launcher: runs the entry chunk dist/gladoffice.mjs. In a repository
 // checkout the build is (re)run first when it is missing or older than the sources
-// it is made from (under the shared ../tmp/build.lock where there is one), so
+// it is made from (under the shared ../tmp/cli-build.lock where there is one), so
 // `node packages/cli/bin/gladoffice` always runs the current code.
 import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, statSync } from 'node:fs'
@@ -69,8 +69,8 @@ if (existsSync(join(root, 'build.mjs'))) {
   const built = existsSync(bundle) ? statSync(bundle).mtimeMs : 0
   if (sources.some((d) => newest(d) > built)) {
     const build = [process.execPath, join(root, 'build.mjs')]
-    // where the checkout sits beside a shared tmp/ (several worktrees on one machine), every
-    // build waits for its build lock (AGENTS.md); a plain checkout builds at once
+    // several worktrees on one machine build one after the other, under a lock of their own: the
+    // long web and Rust builds hold build.lock for up to half an hour. A plain checkout builds at once
     // the shared tmp/ sits beside the main checkout, which a worktree reaches only through
     // git's common directory (a worktree's own `..` is the worktrees folder)
     const common = spawnSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {
@@ -79,7 +79,7 @@ if (existsSync(join(root, 'build.mjs'))) {
     })
     const lock =
       common.status === 0 && common.stdout.trim()
-        ? join(dirname(dirname(common.stdout.trim())), 'tmp', 'build.lock')
+        ? join(dirname(dirname(common.stdout.trim())), 'tmp', 'cli-build.lock')
         : ''
     const locked = lock !== '' && existsSync(lock)
     process.stderr.write(

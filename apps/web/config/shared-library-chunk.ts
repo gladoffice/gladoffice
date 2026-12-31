@@ -47,10 +47,16 @@ import {
   unknownFile,
   uiShapes,
   upscaleParts,
+  imageAdjust,
+  imageAnimation,
+  imageDialogs,
+  imageDocument,
   imageFilters,
   imageLateLocale,
   imageOnUse,
   imageOutside,
+  imageSize,
+  imageText,
   versionHistory,
 } from './shared-helpers'
 import { scene3dChunk } from './scene3d-chunks'
@@ -131,8 +137,16 @@ export function sharedLibraryChunk(id: string): string | undefined {
   // the image editor's long actions and the small on-use parts with them (config/shared-helpers.ts)
   if (imageOnUse.test(path)) return 'long-actions'
   if (imageOutside.test(path)) return 'image-outside'
+  // its document, its texts, and its sizes and turns: a chunk each (config/shared-helpers.ts)
+  if (imageDocument.test(path)) return 'image-document'
+  if (imageText.test(path)) return 'image-text'
+  if (imageSize.test(path)) return 'image-size'
   // its pixel filters, one chunk on the first filter chosen (config/shared-helpers.ts)
   if (imageFilters.test(path)) return 'image-filters'
+  // its adjustments' dialogs, the files of animations, and its other dialogs: a chunk each (config/shared-helpers.ts)
+  if (imageAdjust.test(path)) return 'image-adjust'
+  if (imageAnimation.test(path)) return 'image-animation'
+  if (imageDialogs.test(path)) return 'image-dialogs'
   // one chunk per language of the image editor's late strings (config/shared-helpers.ts)
   const lateLocale = imageLateLocale.exec(path)?.[1]
   if (lateLocale) return `image-late-${lateLocale}`

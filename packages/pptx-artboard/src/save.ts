@@ -14,7 +14,6 @@ import {
   deleteElement,
   elementSpid,
   cNvPrIdsInXml,
-  getSlideAnimations,
   listSlideLayouts,
   materializeSlide,
   openPptx,
@@ -46,9 +45,8 @@ import {
 import { dropOldContentFrom } from '@gladoffice/ooxml-repair/old-content'
 import { chartBooks } from './chart-books'
 import type { PptxSource } from './import'
-import { isLess, keptEffects, readAgain } from './kept-effects'
 import { writeNotes } from './notes'
-import { asMain, holdSequences, releaseSequences, triggerIds, triggerSequences } from './triggers'
+import { holdSequences, releaseSequences, triggerIds } from './triggers'
 import { writeComments } from './comments'
 import { hideInPlace } from './hidden'
 import { separateCreationIds, slideOfOwnIds } from './shape-ids'
@@ -68,7 +66,6 @@ import {
 } from './save-layouts'
 import {
   canonicalMediaTargetXml,
-  normalizedTimingXml,
   patchMediaTimingXml,
   readMediaTiming,
   retargetMediaTiming,
@@ -165,7 +162,13 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
   const sized = doc.width !== base.snapshot.width || doc.height !== base.snapshot.height
   if (sized) writeSlideSize(opened, emu(doc.width), emu(doc.height))
   const before = new Map(base.snapshot.pages.map((p) => [p.id, p]))
-  const source: PptxSource = { pages: {}, startupShow: base.source.startupShow }
+  // the save's own: it notes there what it wrote less of
+  const effects = base.source.effects && {
+    ...base.source.effects,
+    told: { ...base.source.effects.told },
+  }
+  base = { ...base, source: { ...base.source, effects } }
+  const source: PptxSource = { pages: {}, startupShow: base.source.startupShow, effects }
   if (cachedCharts.size) source.cachedCharts = cachedCharts
   const { redrawn, commit } = await stageMasters(opened, doc, base, load, notice, books)
   // The original has no link to a page it has not got: one that is there now (its deletion
@@ -260,21 +263,8 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
         m,
       ]),
     )
-    // read before a shape written again takes its effects out of the timing
     const slide = opened.deck.slides[index]!
-    const timed = { ...slide, bodySuffix: normalizedTimingXml(slide.bodySuffix) }
     const was = { body: slide.bodySuffix, ours: from.triggers ?? [] }
-    const sequences = triggerSequences(timed.bodySuffix).filter((s) => was.ours.includes(s.id))
-    // one in a sequence that is kept stays as it is
-    const effects = [timed, ...sequences.map((s) => asMain(slide, s))]
-      .flatMap(getSlideAnimations)
-      .filter((a) => a.triggerSpid == null)
-    const verbatim = keptEffects(effects, page, from, doc)
-    const untouched = new Set(verbatim.values())
-    const inexact = effects.flatMap((a) => {
-      const effect = !untouched.has(a) && isLess(a) && readAgain(a, doc)?.effect
-      return effect ? [{ spid: a.spid, effect }] : []
-    })
     // the sequences we cannot say stay as they are, whatever is written below
     holdSequences(slide, was.ours)
     /** the notices of a paragraph without an effect, by the shape of its list */
@@ -557,25 +547,12 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
       const camera = cameraAnimated(page, pageContext(doc, page), targets, (effect) =>
         notice.push({ page: index, kind: 'animation-effect', element: effect }),
       )
-      writeTiming(opened, index, [...camera, ...animated], notice, spidOf, verbatim)
+      writeTiming(opened, index, [...camera, ...animated], notice, spidOf, effects)
       // written from the model, a list's build has every paragraph; one in a kept sequence has not
       const { bodySuffix } = opened.deck.slides[index]!
       for (const [n, spid] of unplayed)
         if (!new RegExp(`<p:spTgt held="${spid}"\\s*>\\s*<p:txEl>`).test(bodySuffix))
           notice.splice(notice.indexOf(n), 1)
-      // a preset we do not have is now the effect it plays as: the save says so
-      const replacedIn = (els: CanvasElement[]) => {
-        for (const el of els) {
-          const was = [from.elements[el.id], from.children?.[el.id]].flat()
-          for (const effect of new Set(
-            inexact.flatMap((a) => (was.includes(a.spid) ? a.effect : [])),
-          ))
-            if (effectsOf(el).some((a) => a.effect === effect))
-              notice.push({ page: index, kind: 'animation-effect', element: effect })
-          if (el.type === 'group') replacedIn(el.children)
-        }
-      }
-      if (inexact.length) replacedIn(page.elements)
     }
     // Replacing a clip must not reset unmodeled playback settings such as mute.
     const retarget = (el: CanvasElement, before: unknown, after: unknown) => {
@@ -585,9 +562,13 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
         ? [retargetMediaTiming(previous, after[0], !!el.loop, el.volume)]
         : []
     }
+    const inKept = (el: CanvasElement): ReturnType<typeof retarget> =>
+      el.type === 'group'
+        ? el.children.flatMap(inKept)
+        : retarget(el, from.children?.[el.id], children[el.id])
     const media = page.elements.flatMap((el) =>
       el.type === 'group' && kept.has(el.id)
-        ? el.children.flatMap((c) => retarget(c, from.children?.[c.id], children[c.id]))
+        ? inKept(el)
         : retarget(el, from.elements[el.id], map[el.id]),
     )
     const live = opened.deck.slides[index]!

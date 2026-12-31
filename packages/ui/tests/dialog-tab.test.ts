@@ -37,6 +37,13 @@ it('Tab wraps at the edges of a modal dialog in an editor frame instead of leavi
   event = tab(true)
   wrapTab(node, event)
   expect(document.activeElement).toBe(last)
+  // from the page behind, it comes in at either end
+  last!.blur()
+  wrapTab(node, tab())
+  expect(document.activeElement).toBe(first)
+  first!.blur()
+  wrapTab(node, tab(true))
+  expect(document.activeElement).toBe(last)
 })
 
 it('controls Tab does not stop on are no edge: hidden ones and the unpicked radios', () => {

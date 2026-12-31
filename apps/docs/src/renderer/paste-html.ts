@@ -30,7 +30,12 @@ import {
   isForeignPasteHtml,
 } from '@gladoffice/docs-core/editor/paste-web-html'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
-import { pastedPicture, placePicture } from '@gladoffice/docs-core/editor/image-actions'
+import { cellRoom, pastedPicture, placePicture } from '@gladoffice/docs-core/editor/image-actions'
+import {
+  copiedPlaceAndLook,
+  inlineCopiedPictures,
+} from '@gladoffice/docs-core/editor/paste-picture'
+import { cellOf } from '@gladoffice/docs-core/editor/place'
 import {
   looksLikeMarkdown,
   markdownPasteHtmlOffThread,
@@ -50,13 +55,14 @@ import type { Hold } from './paste-queue'
 Object.assign(pasteReader, {
   cellBorders: pastedCellBorders,
   control: pastedControl,
+  placeAndLook: copiedPlaceAndLook,
   // ProseMirror hands over the HTML only.
   pictures: (source: string) => {
     const event = window.event as ClipboardEvent | undefined
     const rtf = event?.clipboardData?.getData('text/rtf')
     const { html, missing } = withRtfPictures(source, rtf || '')
     if (missing) noteMissingPictures()
-    return html
+    return inlineCopiedPictures(html)
   },
 } satisfies Partial<typeof pasteReader>)
 
@@ -156,12 +162,15 @@ export function createPasteHandling(
   }
 
   return {
-    transformPastedHTML: (source) => {
+    transformPastedHTML: (source, view) => {
       const { html, missing } = readPasted(source)
       const pictures = linkRemotePictures(html)
       linkedPictures = pictures.linked
       missingPictures = missing
-      return cleanPastedHtml(html, pictures)
+      const cleaned = cleanPastedHtml(html, pictures)
+      const cell = cellOf(view.state)
+      const room = cellRoom(cell)
+      return cell ? inlineCopiedPictures(cleaned, room > 0 ? room : undefined) : cleaned
     },
 
     /** the DOM paste event, before ProseMirror reads it */
@@ -330,7 +339,7 @@ export function createPasteHandling(
       const text = data.getData('text/plain')
       // image-only copies keep the bitmap even when text/plain carries the
       // source URL (browser "Copy image" does that) — Word pastes the picture
-      if (imageFile && (!text.trim() || imageOnlyHtml)) {
+      if (imageFile && (!text.trim() || imageOnlyHtml) && !html.includes('data-image-meta')) {
         hold(view, pastedPicture(imageFile), noteMissingPictures, (attrs) => {
           if (attrs && editorRef.current)
             placePicture(editorRef.current, attrs, { over: true, focus: false })

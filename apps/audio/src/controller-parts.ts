@@ -8,7 +8,7 @@ import {
   type Channels,
   type Track,
 } from '@gladoffice/audio-core'
-import { isScore } from '@gladoffice/audio-core/score-source'
+import { isScore } from '@gladoffice/audio-core/score-bytes'
 import type { Spoken } from '@gladoffice/audio-core/ops'
 
 /** The track plays as recorded: from 0, whole or cut into clips that adjoin, nothing set on it. */

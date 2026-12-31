@@ -11,7 +11,7 @@ import { mix } from './mix'
 import type { AudioDoc, Channels } from './model'
 import type { AudioSelection } from './ops'
 import type { ProjectMeta } from './project-meta'
-import { isScore } from './score-source'
+import { isScore } from './score-bytes'
 import { sourceMediaOf } from './source-media'
 
 export { dbOf }

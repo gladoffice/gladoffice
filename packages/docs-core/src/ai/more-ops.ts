@@ -15,6 +15,7 @@ import { DELETE_BOOKMARK_RUN, DELETE_BOOKMARK_SIGNATURE } from './bookmark-delet
 import { FIND_REPLACE_RUN } from './find-replace-op'
 import { FIELD_OP_RUNS, FIELD_OP_SIGNATURES } from './field-ops'
 
+export { parseCharLine } from '../editor/char-line'
 export * as PICTURE_PLACE from '../editor/picture-place'
 export { accessibilityReport } from './accessibility-tool'
 

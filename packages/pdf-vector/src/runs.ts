@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Each text object's glyphs by code, and its string where every code is one plain character
 // (docs/spec/svg-editor.md, Import of .ai and PDF: Text).
+import { askedBy } from './codes'
 import { apply, invert, type Matrix } from './matrix'
 import type { VectorPdfium } from './pdfium'
 
@@ -23,12 +24,20 @@ export interface Glyph {
 }
 
 export interface Run {
-  /** the font to ask for its glyphs */
+  /** the font to ask for its glyphs, and for the rare codes of a composite one (`askGlyph`) */
   font: number
+  rareFont: number | undefined
   size: number
   glyphs: Glyph[]
   /** null when a code is not one plain character of its own */
   text: string | null
+}
+
+/** What to ask PDFium for a glyph's outline or width; null when it cannot be asked. */
+export function askGlyph(run: Run, code: number): { font: number; character: number } | null {
+  const asked = askedBy(code)
+  const font = asked?.rare ? run.rareFont : run.font
+  return asked && font ? { font, character: asked.character } : null
 }
 
 /** The page's first `max` text objects, those in forms too, in drawing order. */
@@ -130,6 +139,7 @@ export function readRuns(
   page: number,
   copy: number,
   max: number,
+  rareFonts: () => ReadonlyMap<number, number>,
 ): Map<number, Run> {
   const runs = new Map<number, Run>()
   const objects = textObjects(m, page, max)
@@ -148,7 +158,10 @@ export function readRuns(
     const glyphs = codes.get(copies[i]!)
     if (!glyphs) return
     const [font, size] = [m._FPDFTextObj_GetFont(copies[i]!), fontSize(m, obj)]
-    const run: Run = { font, size, glyphs, text: null }
+    const rareFont = glyphs.some(({ code }) => askedBy(code)?.rare)
+      ? rareFonts().get(font)
+      : undefined
+    const run: Run = { font, rareFont, size, glyphs, text: null }
     runs.set(obj, run)
     const own = chars.get(obj)
     if (own?.length !== glyphs.length) return
@@ -188,7 +201,8 @@ export function laysOutAlike(m: VectorPdfium, run: Run): boolean {
       const alike = Math.hypot(glyph.x - along, glyph.y) <= PLACE_TOLERANCE * size
       let advance = widths.get(glyph.code)
       if (advance === undefined) {
-        const known = m._FPDFFont_GetGlyphWidth(run.font, glyph.code, size, width)
+        const ask = askGlyph(run, glyph.code)
+        const known = ask && m._FPDFFont_GetGlyphWidth(ask.font, ask.character, size, width)
         advance = known ? m.HEAPF32[width >> 2]! : NaN
         widths.set(glyph.code, advance)
       }

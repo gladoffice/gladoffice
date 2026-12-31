@@ -1295,6 +1295,7 @@ test('Batch convert loads with its page, never in the shell or a first open', ()
       'assets/index.js': ['/r/apps/web/src/main.ts'],
       'assets/convert.js': [
         '/r/apps/web/src/convert/runner.ts',
+        '/r/packages/platform/src/recipes.ts',
         '/r/apps/web/src/hidden-editor.ts',
         '/r/packages/platform/src/conversions.json',
       ],
@@ -1309,7 +1310,7 @@ test('Batch convert loads with its page, never in the shell or a first open', ()
   const inDocs = convertErrors(report, {
     opening: { docs: ['assets/docs.js', 'assets/convert.js'] },
   })
-  assert.equal(inDocs.length, 3)
+  assert.equal(inDocs.length, 4)
   assert.match(inDocs.join('\n'), /runner entered the docs first open: .*convert\/runner\.ts/)
   assert.match(inDocs.join('\n'), /conversion table entered the docs first open/)
   report.initialJavaScript.push({ file: 'assets/browser.js' }, { file: 'assets/office-pdf.js' })

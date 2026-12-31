@@ -343,6 +343,8 @@ export default {
   'export.copyFailed': 'تعذّر النسخ.',
   'export.saved': 'تم الحفظ باسم {name}.',
   'export.saveFailed': 'تعذّر حفظ الملف.',
+  'export.tooManyFrames':
+    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
   'export.untitledSvg': 'SVG بلا عنوان',
   'export.animationNeeded': 'أضف تحريكًا لتصدير فيديو أو GIF.',
   'export.preparing': 'جارٍ التحضير…',

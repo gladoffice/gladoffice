@@ -163,8 +163,8 @@ else {
   startWorkspace()
   shellUp()
   // after the first paint, in one chunk: the app's rule for middle, Ctrl and ⌘ clicks (shell.md,
-  // Links to routes), the libraries' search in any language (libraries.md, 9) and the icons'
-  // hover motion (shell.md, Icon hover motion), the service worker's registration, and what a
+  // Links to routes), the libraries' search in any language (libraries.md, 9) and the bar's
+  // icon motion and tab wheel (bar-extras.ts), the service worker's registration, and what a
   // later click needs at once: a bug report's text and the theme toggle's circle
   const serviceWorker = () => import('./service-worker')
   setTimeout(() => {
@@ -172,7 +172,7 @@ else {
     void loadThemeReveal()
     void import('./middle-click').then((module) => module.followMiddleClicks())
     void import('./library-search').then((module) => module.provideLibrarySearch())
-    void import('./icon-motion')
+    void import('./bar-extras')
     void import('./components/CommandPalette.svelte')
     void serviceWorker().then(({ registerServiceWorker }) =>
       registerServiceWorker(

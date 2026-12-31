@@ -238,7 +238,7 @@ describe('pasted copy of an anchored protected block', () => {
 })
 
 describe('split twin bookmark/comment anchors', () => {
-  it('emits bookmarks and comment endpoints only on the anchor, not the twin', () => {
+  it('emits bookmarks and comment starts only on the anchor; both halves offer the comment end', () => {
     const block: Block = {
       id: 'b0',
       type: 'paragraph',
@@ -268,7 +268,8 @@ describe('split twin bookmark/comment anchors', () => {
     expect(twin.block.bookmarks).toBeUndefined()
     expect(twin.block.hiddenBookmarks).toBeUndefined()
     expect(twin.block.commentStarts).toBeUndefined()
-    expect(twin.block.commentEnds).toBeUndefined()
+    // the comment covers the second half too: the save writes the last end only
+    expect(twin.block.commentEnds).toEqual(['7'])
   })
 })
 

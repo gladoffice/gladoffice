@@ -140,9 +140,13 @@ it('a file that does not read well says so, and reads again in the encoding chos
   const picker = () => one<HTMLButtonElement>('[data-command="status.encoding"]')
   picker().click()
   flushSync()
-  const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((row) =>
-    row.textContent!.includes('Cyrillic'),
-  )!
+  // the list's code loads with the first press (LazySelect)
+  const option = await vi.waitFor(() => {
+    const rows = [...document.querySelectorAll<HTMLElement>('[role="option"]')]
+    const row = rows.find((each) => each.textContent!.includes('Cyrillic'))
+    expect(row).toBeDefined()
+    return row!
+  })
   option.click()
   await vi.waitFor(() => expect(text().value).toBe('Привет, как дела?'))
   flushSync()

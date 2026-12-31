@@ -4,7 +4,7 @@
 // native libraries, the notices), turns electron-builder.json's one association list into
 // each system's form, builds, gives the .deb its debconf question and prints the sizes.
 //
-//   node scripts/package.mjs --out <dir> [--linux deb,AppImage] [--win] [--mac]
+//   node scripts/package.mjs --out <dir> [--linux deb,AppImage | --linux rpm] [--win] [--mac]
 //     [--dist <web build>] [--content <dist-usercontent>] [--cargo-target <dir>]
 //     [--libraries <dir with onnxruntime/, tesseract/>] [--without-libraries]
 //     [--arch x64|arm64]
@@ -23,6 +23,9 @@ import { generateBundleNotices } from '../../../tools/gen-web-notices.mjs'
 const desktop = fileURLToPath(new URL('..', import.meta.url))
 const repo = resolve(desktop, '../..')
 export const LIBRARIES = ['onnxruntime', 'tesseract']
+/** ONNX Runtime has no build for Intel Macs, whose app runs its models in WebAssembly. */
+export const librariesFor = (platform, arch) =>
+  LIBRARIES.filter((name) => !(name === 'onnxruntime' && platform === 'darwin' && arch === 'x64'))
 /**
  * The Linux app id (owner decision, 2026-12-15): reverse-DNS, as GNOME 50.0 and 50.1 grant
  * portal shortcuts only to such ids. It names the desktop file, Electron's Wayland app_id and
@@ -164,6 +167,17 @@ const MENU_FILES = {
   [`${LINUX_APP_ID}.nemo_action`]: '/usr/share/nemo/actions',
 }
 
+/**
+ * electron-builder's removal script for the .rpm: rpm runs the old package's script after the
+ * new one's install step at an update too (its argument then counts the copies left), where it
+ * would take away the `gladoffice` command.
+ */
+export function rpmAfterRemove(template) {
+  const [shebang, ...rest] = template.split('\n')
+  if (!shebang.startsWith('#!')) throw new Error('The removal script starts with no #! line')
+  return [shebang, '[ "$1" = 0 ] || exit 0', ...rest].join('\n')
+}
+
 /** Dolphin's service menu (by MIME type) and Nemo's action (by extension). */
 export function linuxMenus(associations, kinds, words) {
   const types = [
@@ -231,22 +245,31 @@ export function builderConfig(base, { stage, output, dist, content, version, wor
     }))
   config.win.fileAssociations = fileAssociations.map(plain)
   config.linux.mimeTypes = [...new Set(fileAssociations.map((a) => a.mimeType))]
-  for (const target of [config.deb, config.appImage]) {
+  for (const target of [config.deb, config.rpm, config.appImage]) {
     const actions = target.desktop.desktopActions
     actions.quickbar = {
       ...Object.fromEntries(desktopKeys('Name', 'settingsQuickBar', words)),
       ...actions.quickbar,
     }
   }
-  config.deb.fpm = [
+  const installed = [
     `${join(desktop, `resources/${LINUX_APP_ID}.xml`)}=/usr/share/mime/packages/${LINUX_APP_ID}.xml`,
-    `${join(desktop, 'apt/gladoffice.gpg')}=/usr/share/gladoffice/gladoffice.gpg`,
     ...Object.entries(MENU_FILES).map(
       ([file, folder]) => `${join(stage, 'menus', file)}=${folder}/${file}`,
     ),
     `${join(dist, 'licenses')}/=/usr/share/doc/gladoffice/licenses`,
     `${join(stage, 'resources/licenses')}/=/usr/share/doc/gladoffice/native-licenses`,
   ]
+  config.deb.fpm = [
+    `${join(desktop, 'apt/gladoffice.gpg')}=/usr/share/gladoffice/gladoffice.gpg`,
+    ...installed,
+  ]
+  // rpm removes only the folders a package names as its own
+  config.rpm.fpm = [
+    ...['/opt/GladOffice', '/usr/share/doc/gladoffice'].flatMap((own) => ['--directories', own]),
+    ...installed,
+  ]
+  config.rpm.afterRemove = join(stage, 'rpm-after-remove.tpl')
   // electron-builder runs in the staged app, which has no dependencies: run in apps/desktop it
   // would pack the workspace's node_modules; so the project's own files are named absolutely
   config.directories = { app: join(stage, 'app'), output, buildResources: desktop }
@@ -314,7 +337,7 @@ export function appManifest(version, description) {
 }
 
 /** The app folder electron-builder packs and the resources beside it. */
-function stageApp({ stage, cargoTarget, libraries, withoutLibraries, version }) {
+function stageApp({ stage, cargoTarget, libraries, withoutLibraries, version, arch }) {
   rmSync(stage, { recursive: true, force: true })
   const app = join(stage, 'app')
   const resources = join(stage, 'resources')
@@ -337,7 +360,7 @@ function stageApp({ stage, cargoTarget, libraries, withoutLibraries, version }) 
       )
   cpSync(join(release, CDYLIB[process.platform]), join(app, 'native', ADDON))
   cpSync(join(release, engine), join(resources, engine))
-  for (const name of LIBRARIES) {
+  for (const name of librariesFor(process.platform, arch)) {
     const from = join(libraries, name)
     if (existsSync(from)) cpSync(from, join(resources, name), { recursive: true })
     else if (!withoutLibraries)
@@ -399,7 +422,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     ![undefined, 'x64', 'arm64'].includes(values.arch)
   ) {
     console.error(
-      'Usage: node scripts/package.mjs --out <dir> --linux deb,AppImage | --win | --mac [--arch x64|arm64]',
+      'Usage: node scripts/package.mjs --out <dir> --linux deb,AppImage | --linux rpm | --win | --mac [--arch x64|arm64]',
     )
     process.exit(2)
   }
@@ -412,6 +435,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     libraries: resolve(values.libraries),
     withoutLibraries: values['without-libraries'],
     version,
+    arch: values.arch ?? process.arch,
   })
   const base = readJson(join(desktop, 'electron-builder.json'))
   const kinds = readJson(join(repo, 'packages/platform/src/conversions.json')).kinds
@@ -434,8 +458,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // the Electron already installed, when it is this system's (no download)
   if (values.linux && process.platform === 'linux')
     config.electronDist = join(repo, 'node_modules/electron/dist')
-  if (values.linux) {
-    const builder = createRequire(createRequire(import.meta.url).resolve('electron-builder'))
+  const linux = values.linux?.split(',') ?? []
+  const builder = createRequire(createRequire(import.meta.url).resolve('electron-builder'))
+  if (linux.includes('rpm')) {
+    const removal = builder.resolve('app-builder-lib/templates/linux/after-remove.tpl')
+    writeFileSync(config.rpm.afterRemove, rpmAfterRemove(readFileSync(removal, 'utf8')))
+  }
+  if (linux.includes('AppImage')) {
     const { getAppImageTools } = builder('app-builder-lib/out/toolsets/linux')
     const { mksquashfs } = await getAppImageTools(config.toolsets.appimage)
     const toolset = join(stage, 'appimage-toolset')
@@ -447,7 +476,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     projectDir: join(stage, 'app'),
     config,
     publish: 'never',
-    ...(values.linux && { linux: values.linux.split(',') }),
+    ...(values.linux && { linux }),
     ...(values.win && { win: ['nsis'] }),
     ...(values.mac && { mac: ['dmg'] }),
     // the system's own architecture unless named: the staged addon and libraries are one
@@ -455,12 +484,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     ...(values.arch && { [values.arch]: true }),
   })
   const deb = join(out, config.deb.artifactName)
-  if (existsSync(deb)) {
+  if (linux.includes('deb')) {
     addAptSource(deb)
     refreshFeed(join(out, 'latest-linux.yml'), deb)
   }
   const appImage = join(out, config.appImage.artifactName)
-  if (existsSync(appImage)) verifyAppImage(appImage)
+  if (linux.includes('AppImage')) verifyAppImage(appImage)
   // the packaged layout's own start, which the E2E projects (the development layout) never see
   if (values.linux && process.platform === 'linux')
     run('node', [join(desktop, 'scripts/launch-check.mjs'), join(out, 'linux-unpacked')])

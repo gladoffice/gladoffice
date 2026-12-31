@@ -105,6 +105,7 @@ export default {
   convertTo: 'המרה אל',
   convertOneForAll: 'פורמט אחד לכולם',
   convertPerType: 'פורמט לכל סוג',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'תמונות',
   convertQuality: 'איכות',
   convertResize: 'שינוי גודל',
@@ -329,6 +330,7 @@ export default {
   storageUnavailable: 'אחסון הדפדפן אינו זמין: {error}',
   errorDiskFull:
     'הדיסק מלא. יש לפנות מקום ולנסות שוב, או לשמור מסמך פתוח במקום אחר באמצעות ״שמירה בשם״.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'הדפדפן הזה אינו מאפשר לשמור את בחירת השפה.',
   recoveryAvailable: 'קיים עותק שחזור מקומי של “{name}”.',
   recoveryAvailableMany: 'עבודה שלא נשמרה מהפעלה קודמת: {n} מסמכים.',
@@ -838,6 +840,8 @@ export default {
   hiddenDataDeletesContent: 'הסרה זו תמחק תוכן מהמסמך.',
   hiddenDataRemove: 'הסרה',
   hiddenDataRemoved: 'הנתונים המוסתרים הוסרו. המסמך נפתח מחדש, ומעכשיו אפשר לבטל רק שינויים חדשים.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'לא ניתן לבדוק את המסמך: {error}',
   hiddenDataChanged: 'המסמך השתנה במהלך הסרת הנתונים המוסתרים, ולכן דבר לא הוסר. יש לנסות שוב.',
   hiddenDataProperties: 'מאפייני המסמך',

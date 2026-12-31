@@ -571,9 +571,9 @@ export class AudioController {
   }
 
   /** an op on a track's place in the mix, heard at once */
-  trackOp(op: object): void {
+  trackOp(op: object, modules?: AudioOpModules): void {
     const playing = this.playing
-    this.#took(applyAudioOpsSync(this.doc, [op], this.#env()))
+    this.#took(applyAudioOpsSync(this.doc, [op], this.#env(), modules))
     if (playing) void this.play()
   }
 

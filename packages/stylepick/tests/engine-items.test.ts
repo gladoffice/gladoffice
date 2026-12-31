@@ -130,19 +130,13 @@ describe('applyItems', () => {
         ...choose('shapes', B.items.shapes),
         ...choose('motion', B.items.motion),
       }).doc
+      // the motion item owns every animation, also of the parts inside an ornament's group
+      const still = (key: string, value: unknown) =>
+        key === 'animation' || key === 'animations' ? undefined : value
       const pick = (d: ArtboardDocument) =>
         flat(d.pages.flatMap((p: Page) => p.elements))
           .filter(decor)
-          .map((el) => {
-            const {
-              animation: _a,
-              animations: _b,
-              ...rest
-            } = el as CanvasElement & {
-              animations?: unknown
-            }
-            return rest
-          })
+          .map((el) => JSON.parse(JSON.stringify(el, still)))
       expect(pick(out), doc.id).toEqual(pick(doc))
     }
   })

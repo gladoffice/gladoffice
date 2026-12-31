@@ -1132,6 +1132,29 @@ describe('MusicXML schema 3 marks', () => {
     expect(exportMusicXml(doc).text).toContain('<dashes type="stop"')
   })
 
+  it('musicxml ends a text crescendo at a dashes stop nothing started, not at another line’s stop', async () => {
+    const dashes = (type: string, number: number, words = '') =>
+      direction(`${words && `<words>${words}</words>|`}<dashes type="${type}" number="${number}"/>`)
+    const hairpins = async (...marks: string[]) => {
+      const { doc } = await importMusicXml(
+        score(
+          `<measure number="1">${attrs}${marks[0]}${q('C')}${marks[1]}${q('D')}${marks[2]}${q('E')}${q('F')}</measure>`,
+        ),
+      )
+      return events(doc).map((e) => e.hairpin)
+    }
+    const dim = dashes('start', 1, 'dim. molto')
+    // MuseScore wrote "dim. molto" as start 1 and stop 2
+    expect(await hairpins(dim, '', dashes('stop', 2))).toEqual(['dim', undefined, 'end', undefined])
+    const other = dashes('start', 2, 'espressivo')
+    expect(await hairpins(dim + other, dashes('stop', 2), dashes('stop', 1))).toEqual([
+      'dim',
+      undefined,
+      'end',
+      undefined,
+    ])
+  })
+
   it('musicxml keeps extreme and accent dynamics and cross-checks sound dynamics', async () => {
     const dyn = (inner: string, sound?: number) =>
       direction(

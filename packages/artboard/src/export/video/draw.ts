@@ -182,9 +182,11 @@ function paintMask(ctx: Ctx2D, m: SoftMask, at: Mat) {
 function pictureOf(op: DrawOp, page: DrawnPage): Picture | null | undefined {
   const layer = page.layers[op.layer]
   if (op.sample !== undefined || op.glyphs !== undefined) return page.samples?.get(op.layer)
+  const rest = op.deep !== undefined ? page.samples?.get(op.layer) : layer?.picture
   const vector = op.vector && page.meta.layers[op.layer]?.vector
   const box = vector && page.meta.targets[vector.id]?.box
-  if (vector && box && layer?.picture) return vectorPicture(vector, box, layer.picture, op.vector!)
+  if (vector && box && rest) return vectorPicture(vector, box, rest, op.vector!)
+  if (op.deep !== undefined) return rest
   if (op.boil !== undefined && layer?.boil?.has(op.boil)) return layer.boil.get(op.boil)
   if (op.tint !== undefined && layer?.tints?.has(op.tint)) return layer.tints.get(op.tint)
   return layer?.picture

@@ -3,7 +3,6 @@
  * A track's volume and pan over time (docs/spec/music/score-model.md, Curves): points on the
  * ticks of the bars, so they stay with their bar when bars are moved, copied or deleted.
  */
-import { z } from 'zod'
 import { PAN_CURVE, VOLUME_CURVE, type CurvePoint } from '@gladoffice/gladformat/curve'
 import { secondsAt, type Arrangement } from './arrange'
 import { TICKS_PER_QUARTER, type Bar, type MusicDoc } from './model'
@@ -16,23 +15,6 @@ export type TrackCurves = Partial<Record<CurveName, CurvePoint[]>>
 export const CURVE_RANGES = { volume: VOLUME_CURVE, pan: PAN_CURVE } as const
 /** Points one track's curve keeps in a bar. */
 export const MAX_BAR_POINTS = 256
-
-const pointsSchema = (name: CurveName) =>
-  z
-    .array(
-      z.strictObject({
-        at: z.number().int().min(0),
-        value: z.number().min(CURVE_RANGES[name].min).max(CURVE_RANGES[name].max),
-      }),
-    )
-    .min(1)
-    .max(MAX_BAR_POINTS)
-    .optional()
-
-/** The curves in a bar of the file, by track id. */
-export const barCurvesSchema = z
-  .record(z.string(), z.strictObject({ volume: pointsSchema('volume'), pan: pointsSchema('pan') }))
-  .optional()
 
 /** What a bar's curves cannot hold: an unknown track, or points out of order or past its end. */
 export function curvesProblem(

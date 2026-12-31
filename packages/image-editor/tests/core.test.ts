@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { makeLayer, PictureDoc } from '../src/doc'
 import { fitLayersToEditor, fitToEditor } from '../src/size/fit-editor'
+import { scaleSource } from '../src/size/scale-sources'
 import { History, TILE } from '../src/history'
 import { Smoother } from '../src/paint'
 import { dabRadius } from '../src/tools/retouch/dabs'
@@ -193,6 +194,26 @@ describe('layers', () => {
     expect([fitted.layers[0]!.pixels.width, fitted.layers[0]!.mask!.pixels.height]).toEqual([
       4096, 8,
     ])
+  })
+
+  it('a text scaled with its picture keeps its lines: frame and path scale too', () => {
+    const anchor = { x: 10, y: 20, in: null, out: [30, 40] as [number, number], smooth: true }
+    const spec = {
+      x: 10,
+      y: 20,
+      value: 'a',
+      font: 'Noto Sans',
+      size: 30,
+      bold: false,
+      color: '#000000',
+      box: { extra: {}, css: '' },
+      frame: { width: 100, height: 60 },
+      path: { path: { closed: false, anchors: [anchor, anchor] }, offset: 8 },
+    }
+    const half = scaleSource({ spec, box: [0, 0, 10, 10] }, 0.5).spec
+    expect(half).toMatchObject({ size: 15, frame: { width: 50, height: 30 } })
+    expect(half.path!.offset).toBe(4)
+    expect(half.path!.path.anchors[0]).toEqual({ ...anchor, x: 5, y: 10, out: [15, 20] })
   })
 
   it('merge down keeps the look', () => {

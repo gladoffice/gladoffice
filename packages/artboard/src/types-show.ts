@@ -52,6 +52,7 @@ export interface TalkStroke {
   gone?: number
   /** an SVG path of M and L in page px */
   d: string
+  highlighter?: true
 }
 
 /** a deck presented once and kept (docs/spec/editors/design-slide-tools.md, Record a talk) */

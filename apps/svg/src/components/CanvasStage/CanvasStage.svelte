@@ -20,7 +20,6 @@
   import { ikTargetOf } from '../../store/bone-actions'
   import { boneParts } from '../BonesPanel/tree'
   import { adjustHandles, handleKit, layerMenu, textEditBox } from '../../lazy-parts'
-  import BoneOverlay from './BoneOverlay.svelte'
   import CanvasNode from './CanvasNode.svelte'
   import { FIRST_DRAW, FirstDraw } from './first-draw.svelte'
   import SceneDefs from './SceneDefs.svelte'
@@ -440,18 +439,22 @@
           />
         {/if}
       {/if}
+
       {#if interaction.snapGuides.length > 0}
         <SnapGuides guides={interaction.snapGuides} />
       {/if}
       <!-- above the selection handles: a bone's tip wins over a part's handle (svg-bones.md) -->
       {#if shownBones.length > 0}
-        <BoneOverlay
-          bones={shownBones}
-          accentIds={accentBoneIds}
-          parts={selectedBoneParts}
-          {zoom}
-          {coarse}
-        />
+        {@const BoneOverlay = handleKit.need(() => {})?.BoneOverlay}
+        {#if BoneOverlay}
+          <BoneOverlay
+            bones={shownBones}
+            accentIds={accentBoneIds}
+            parts={selectedBoneParts}
+            {zoom}
+            {coarse}
+          />
+        {/if}
       {/if}
       <!-- the Node tool's points load with its first use (lazy-parts.ts, handleKit) -->
       {#if activeTool === 'node'}
@@ -464,6 +467,17 @@
             {coarse}
           />
         {/if}
+      {/if}
+      <!-- above every other handle: the layer's Fill picker is open (Gradient handles) -->
+      {#if editor.view.fillPickerOpen && handleKit.component}
+        {@const GradientHandles = handleKit.component.GradientHandles}
+        <GradientHandles
+          project={displayProject}
+          {zoom}
+          {coarse}
+          spacePressed={interaction.spacePressed}
+          toProjectPoint={interaction.toProjectPoint}
+        />
       {/if}
       <rect
         class="artboard-border"

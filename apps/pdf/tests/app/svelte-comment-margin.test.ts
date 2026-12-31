@@ -9,6 +9,7 @@ import type { AnnotationInfo } from '@/engine/pdfium/annots';
 
 const note = (name: string, index = 0): AnnotationInfo => ({
   index,
+  object: 0,
   name,
   subtype: 1,
   rect: { left: 10, bottom: 10, right: 30, top: 30 },

@@ -26,6 +26,8 @@ import {
   NATIVE_ROOT_PRELOAD_MS,
 } from './helpers/native-test-ui'
 
+// jsdom takes about 0.4 s for the computed style of one text box, several times a paste
+vi.setConfig({ testTimeout: 60_000 })
 beforeAll(async () => {
   await preloadNativeRoot()
   await pasteReader.ready()

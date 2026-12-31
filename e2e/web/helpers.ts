@@ -106,8 +106,10 @@ const NOT_FOUND = 'Failed to load resource: the server responded with a status o
  * The push tier's sparse build has no template pictures (e2e/web/ci-specs.ts), and the Home
  * page, the Templates panel and the service worker fetch them when they get to it, so how
  * many fail depends on timing; console messages carry no URL, so the responses are counted.
+ * In a full build a picture that is not found is a fault, and its error stays.
  */
 export function withoutMissingPictures(page: Page): (errors: string[]) => string[] {
+  if (!sparseBuild) return (errors) => errors
   let missing = 0
   page.on('response', (r) => {
     if (r.status() === 404 && new URL(r.url()).pathname.startsWith('/templates/img/')) missing++

@@ -111,6 +111,8 @@ export class PresenterSession {
   /** `end`: the show ends at a slide (End show, Esc in either window) */
   constructor(end: (index: number) => void) {
     this.#end = end
+    this.tools.ink = ui.showInk
+    ui.showInk = {}
     this.#sounds.muted = showSession.muted
     this.#timer = setInterval(() => {
       this.now = Date.now()

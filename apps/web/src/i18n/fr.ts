@@ -108,6 +108,7 @@ export default {
   convertTo: 'Convertir en',
   convertOneForAll: 'Un seul format pour tous',
   convertPerType: 'Un format par type',
+  convertUseRecipe: 'Use a recipe',
   convertPictures: 'Images',
   convertQuality: 'Qualité',
   convertResize: 'Redimensionner',
@@ -344,6 +345,7 @@ export default {
   storageUnavailable: 'Le stockage du navigateur n’est pas disponible : {error}',
   errorDiskFull:
     'Le disque est plein. Libérez de l’espace et réessayez, ou enregistrez un document ouvert ailleurs avec « Enregistrer sous ».',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Ce navigateur ne permet pas d’enregistrer le choix de langue.',
   recoveryAvailable: 'Une copie de récupération locale de « {name} » est disponible.',
   recoveryAvailableMany: 'Travail non enregistré d’une session précédente : {n} documents.',
@@ -896,6 +898,8 @@ export default {
     'Données masquées supprimées. La réouverture du document a réinitialisé l’historique d’annulation.',
   hiddenDataChanged:
     'Le document a changé pendant la suppression des données masquées. Rien n’a donc été supprimé. Réessayez.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Impossible d’inspecter le document : {error}',
   hiddenDataProperties: 'Propriétés du document',
   hiddenDataPersonalInfo: 'Informations personnelles',

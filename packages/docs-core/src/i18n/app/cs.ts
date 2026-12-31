@@ -524,6 +524,7 @@ export const cs = {
   appFormatNoteScripts: 'makra a skripty byly odstraněny',
   appFormatNoteHidden: 'dříve skrytý text se nyní může zobrazit',
   appFormatNoteFailed: 'soubor se nepodařilo převést',
+  appFormatNoteBytes: 'some bytes are not readable text and show as \uFFFD',
   appDocsConverterUnavailable:
     'Tento formát vyžaduje převodník dokumentů, který v tomto sestavení není k dispozici.',
   appDocsConverterDownload: 'Stahování převodníku dokumentů… {percent}',

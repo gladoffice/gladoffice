@@ -2,6 +2,7 @@
 // A talk being recorded (docs/spec/editors/design-slide-tools.md, Record a talk): the voice and
 // what the show does, on one clock. The show tells it; the dialog that began it keeps it.
 import { releaseMicrophone, recordVoice, type VoiceTake } from '../components/video/audio/record'
+import type { ShowStroke } from '../components/show/tools.svelte'
 import type { TalkRecording, TalkSlide, TalkStroke } from '../types-show'
 import { CLIP_MAX_BYTES } from '../video/model'
 import { audioDataUrl } from '../video/clips'
@@ -99,14 +100,14 @@ export class TalkRecorder {
     this.#pen = this.#now
   }
   /** the pen's strokes on a page now: one more than before, or none when they were erased */
-  strokes(page: string, paths: readonly string[]) {
+  strokes(page: string, strokes: readonly ShowStroke[]) {
     const at = this.#now
     if (at === undefined) return
     const there = this.#ink.filter((s) => s.page === page && s.gone === undefined)
-    if (paths.length < there.length) for (const s of there) s.gone = at
+    if (strokes.length < there.length) for (const s of there) s.gone = at
     else
-      for (const d of paths.slice(there.length))
-        this.#ink.push({ page, at: this.#pen ?? at, end: at, d })
+      for (const stroke of strokes.slice(there.length))
+        this.#ink.push({ page, at: this.#pen ?? at, end: at, ...stroke })
   }
   /** where the laser points on the slide; null: it is off */
   laser(to: { x: number; y: number } | null) {

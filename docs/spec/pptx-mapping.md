@@ -547,7 +547,9 @@ edited diagram saved as its shapes writes it. Acceptance: `a SmartArt node fille
 picture keeps its picture when the edited diagram saves as its shapes`, `a point picture
 the data part has no relationship for is not taken from the slide`: that point has the colour of its
 layout. The picture is its point's alone, not its child's or a connector's
-(`pptx-engine/tests/glad/diagram-pictures.test.ts`). A crop on it (`a:srcRect`) is not read. A picture written into a package that already
+(`pptx-engine/tests/glad/diagram-pictures.test.ts`). One with a crop (`a:srcRect`) fills its
+shape without being stretched: the crop is for the box PowerPoint gave the point, not the one
+it has here (`a cropped picture of a SmartArt node fills its shape without being stretched`). A picture written into a package that already
 holds the same bytes shares that part, whichever of `.jpg` and `.jpeg` each spells (the part
 keeps its name and the content types stay as they were), so the picture keeps its part name
 too (`a JPEG written as .jpg reuses the same picture stored as .jpeg, content types
@@ -613,20 +615,25 @@ as here, and what each option means there (its side, axis, shape or spokes as th
 way to the effect itself`). The percentage of a Transparency is not in its ids and is written as 50.
 - By Paragraph takes lines of one preset with the same options only (`paragraphs with other options of
 one preset stay apart`).
-- **Kept as the file has them:** a preset of PowerPoint 97 to 2003 that its gallery no longer has
-  (Crawl In, Flash Once, Thread and others), and any effect set otherwise than the gallery's (a repeat,
-  Auto-reverse, letters one by one, another amount of Spin or Grow/Shrink), plays as the nearest of its class. When a save writes
-  the slide's timing again, it writes such an effect's own XML back in its new place, for the shape
-  its element is now, as long as the element's effect does what it did: another effect, length or
-  option writes the effect itself. Of a shape's effects that do the same each is known by its turn,
-  while the page has as many as the file. A repeat that goes this way is named in the save's notice.
-  What follows a repeated effect starts on the page after its repeats. One on a paragraph or another part of its shape is written from the
-  page. A fresh Export has no file to take them from and writes the nearest (`src/kept-effects.ts`;
-  `a preset the gallery no longer has, and one set otherwise in the file, keep their XML in a slide
-written again`, `an effect with a repeat, Auto-reverse or another amount goes with what it does, not
-with its place`, `a repeat stays beside a By Paragraph build, and goes with
-a notice when its path is another on a wider slide`, `what follows a repeated effect waits for its
-repeats`).
+- **Kept as the file has them** (`src/file-effects.ts`): an effect that no preset says whole, one of
+  PowerPoint 97 to 2003 (Crawl In, Flash Once, Thread) or one set otherwise than the gallery's (a repeat,
+  Auto-reverse, letters one by one, another amount). The import gives it an id, a digest of the effect,
+  after a `#` in `pptxPreset`, and remembers under it (`PptxSource.effects`, handed on by every save) the
+  effect and the animation it was read as. An animation with that id that does what it was read as is
+  written as the file had it, wherever and whenever it plays now; one that does something else is
+  written as its preset or effect, and the first save to do so names it. So does the first save of one
+  pasted from another deck, whose effect this file does not have. An effect on a paragraph
+  or another part of its shape is always written from the page, as the parts may be others by now, and a fresh Export has no file to take one from.
+
+  What follows a repeated effect starts on the page after its repeats (`what follows a repeated effect
+waits for its repeats`). Acceptance: `a preset the gallery no longer has, and one set otherwise in
+the file, keep their XML in a slide written again`, `an effect with a repeat, Auto-reverse or another
+amount goes with what it does, not with its place`, `a repeat stays beside a By Paragraph build, and
+goes with a notice when its path is another on a wider slide`; `tests/file-effects.test.ts`: `of two
+effects that do the same, the one deleted is the one that goes`, `of two effects that do the same,
+each keeps its own repeat in another order`, `a copied object’s effect is the one it was copied from,
+on another slide too`, `an effect changed or deleted comes back as the file had it when that is undone
+after a save`, `an effect pasted from another deck is named, as its repeat stays behind`.
 
 Acceptance (`packages/pptx-artboard/tests/anim-presets.test.ts`): `every preset, with its options, plays
 as an effect of its class and is saved as it was`, `every preset path keeps its name while its path is
@@ -1135,7 +1142,8 @@ other children`, `a child of a nested group keeps its animation when a sibling i
      effects on each of its shapes, as in Export, whenever the timing is written again (`a group
 written in one save keeps its own animation on every shape in the next`). A group written
      again as a whole, as in Export (Groups), is one with no `chOff`/`chExt`, an empty one, one whose other
-     properties changed, or one with a changed video or sound in a nested group. Acceptance: `a scaled group keeps its SVG
+     properties changed, or one with a nested group that holds a video or sound and cannot be saved in place itself (`a video in a
+nested group stays where it is through a change of it or beside it`). Acceptance: `a scaled group keeps its SVG
 picture, chart and OLE object, only its frame changes`, `changing one child of a group
 keeps the others, only that child changes`, `a child moved in its group keeps
 its object, only its frame changes`, `a group changed again after a save keeps its
@@ -1325,8 +1333,8 @@ picture, given %s, leaves none that is not shown`).
   turned box keeps its slope (`a turned line made longer keeps its direction`). An upright or level
   line does not show that the file flips it across itself: the flip it had is taken from the way it runs (`%s line with%s,
 turned or longer, opens where it was left`). In a group stretched unevenly the change is worked out on the
-  slide and taken back to the group's space; a child turned a quarter has its own width along the
-  group's height there, as when it is opened (`a line or shape with "%s" in a group stretched unevenly
+  slide and taken back to the group's space; a child nearer a quarter turn than upright (45 up to 135 degrees) has
+  its own width along the group's height there, as when it is opened and ungrouped (`liesOnItsSide`) (`a line or shape with "%s" in a group stretched unevenly
 opens where it was left`). A text box that fits its text and
   was only moved keeps its height. Acceptance: `moving %s changes only its place`, `a wider text
 box, and a taller shape, get only a new size`, `a connector follows the shape moved, and keeps its

@@ -34,6 +34,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
           'target format, or <category>=<format> (docs=pdf); a file\'s formats: export; all: guide("export")',
       },
       'out',
+      { key: 'recipe', description: 'recipe file, not to; alone: its steps' },
       'force',
       { key: 'embed_fonts', option: 'embed-fonts', description: 'all, or families a,b' },
       {
@@ -361,7 +362,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       {
         key: 'with',
         description:
-          'also: sizes,notes,links,images,bookmarks,attachments,decorations,security (signatures) or all',
+          'also: sizes,notes,links,images,bookmarks,attachments,decorations,security (signatures),accessibility or all',
       },
       { key: 'find', description: 'text to locate on the pages read' },
     ],
@@ -383,6 +384,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       },
       'fingerprint',
       'author',
+      { key: 'region', description: 'of {date}, e.g. DE' },
       'password',
       'dry-run',
       'out',

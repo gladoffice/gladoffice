@@ -858,6 +858,20 @@ describe('mcp server', () => {
     expect(readFileSync(join(out, 'b.html'), 'utf8')).toContain('<h1')
   }, 120_000)
 
+  it('the convert tool runs a recipe, and alone it says its steps', async () => {
+    const recipe = join(dir, 'half.recipe.json')
+    const steps = [{ step: 'export', options: { to: 'html' } }]
+    writeFileSync(recipe, JSON.stringify({ version: 1, name: 'Web', steps }))
+    writeFileSync(join(dir, 'by-recipe.md'), '# By recipe\n')
+    const told = await call('convert', { recipe })
+    expect(told.isError, told.text).toBe(false)
+    expect(told.json().detail.steps).toEqual(steps)
+    const out = join(dir, 'recipe-out')
+    const r = await call('convert', { files: [join(dir, 'by-recipe.md')], recipe, out })
+    expect(r.isError, r.text).toBe(false)
+    expect(readFileSync(join(out, 'by-recipe.html'), 'utf8')).toContain('By recipe')
+  }, 120_000)
+
   it('mcp music tools: create, apply, check, render and convert over the protocol', async () => {
     const instructions = client.getInstructions() ?? ''
     expect(instructions).toContain(

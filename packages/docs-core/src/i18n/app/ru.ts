@@ -530,6 +530,7 @@ export const ru = {
   appFormatNoteScripts: 'макросы и скрипты удалены',
   appFormatNoteHidden: 'скрытый текст теперь может отображаться',
   appFormatNoteFailed: 'не удалось преобразовать файл',
+  appFormatNoteBytes: 'some bytes are not readable text and show as \uFFFD',
   appDocsConverterUnavailable:
     'Для этого формата нужен конвертер документов, который недоступен в этой сборке.',
   appDocsConverterDownload: 'Загрузка конвертера документов… {percent}',

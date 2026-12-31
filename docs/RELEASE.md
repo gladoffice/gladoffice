@@ -599,9 +599,9 @@ release's notes. Trigger the suite afterwards anyway.
   final production build, on an idle machine, Lighthouse with the mobile and desktop presets,
   three runs each, on Home and each editor's first open (`/#/new/<type>`, 13 pages: 78 runs,
   about 30-45 min, an estimate until the first real run). **Target: the median mobile LCP is at
-  most 3.0 s on every page for Alpha** (owner decision, 2026-12-14, replacing 2.5 s; Beta goes
-  back to 2.5 s with the scripts starting after the first paint, as Lighthouse's simulated LCP
-  counts the initial scripts before the first paint, [perf.md](perf.md) › Heading in the HTML);
+  most 3.0 s on every page for Alpha** (owner decision, 2026-12-14, replacing 2.5 s:
+  Lighthouse's simulated LCP counts the initial scripts before the first paint, and starting them
+  after it is not wanted, 2026-12-31; [perf.md](perf.md) › Heading in the HTML);
   a page over it is listed with its cause. The Alpha RC measurement is in
   [perf.md](perf.md) › Lighthouse LCP check, Alpha RC (2026-12-14). One command does it, and
   refuses to start on a busy machine:

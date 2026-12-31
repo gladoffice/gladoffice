@@ -168,7 +168,17 @@
       "defined": "packages/artboard/src/components/show/tools.svelte.ts",
       "tests": [
         "e2e/web/slides-show.spec.ts › the pen draws in the show",
-        "packages/artboard/src/components/show/tools.test.ts › Ctrl+P, Ctrl+L, Ctrl+A and Esc switch the tool"
+        "packages/artboard/src/components/show/tools.test.ts › Ctrl+P, Ctrl+I, Ctrl+L, Ctrl+A and Esc switch the tool"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "show-key.highlighter",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/show/tools.svelte.ts",
+      "tests": [
+        "packages/artboard/src/components/show/tools.test.ts › Ctrl+P, Ctrl+I, Ctrl+L, Ctrl+A and Esc switch the tool"
       ],
       "status": "covered",
       "manual": true
@@ -178,7 +188,7 @@
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/show/tools.svelte.ts",
       "tests": [
-        "packages/artboard/src/components/show/tools.test.ts › Ctrl+P, Ctrl+L, Ctrl+A and Esc switch the tool",
+        "packages/artboard/src/components/show/tools.test.ts › Ctrl+P, Ctrl+I, Ctrl+L, Ctrl+A and Esc switch the tool",
         "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Ctrl+L shows the laser dot where the pointer is"
       ],
       "status": "covered",
@@ -189,7 +199,7 @@
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/show/tools.svelte.ts",
       "tests": [
-        "packages/artboard/src/components/show/tools.test.ts › Ctrl+P, Ctrl+L, Ctrl+A and Esc switch the tool"
+        "packages/artboard/src/components/show/tools.test.ts › Ctrl+P, Ctrl+I, Ctrl+L, Ctrl+A and Esc switch the tool"
       ],
       "status": "covered",
       "manual": true

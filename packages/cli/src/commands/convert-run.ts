@@ -36,8 +36,17 @@ import {
   serializeReadable,
   type InterchangeNote,
 } from '@gladoffice/music-core'
-import { extension, readInput, resolveInput, resolveOutput, writeChecked, writeCopy } from '../fs'
+import {
+  extension,
+  guardInputs,
+  readInput,
+  resolveInput,
+  resolveOutput,
+  writeChecked,
+  writeCopy,
+} from '../fs'
 import type { CommandContext, CommandDef } from '../registry'
+import { regionFlag } from '../region-flag'
 import { CliError, EXIT } from '../result'
 import { allRoutes, OFFICE_FAMILY } from './convert'
 import { dedicatedFor } from '../exports/dedicated'
@@ -46,7 +55,6 @@ import { exportArea } from '../exports/routes'
 import type { Produced } from '../exports/types'
 import { hasLegacyMacros } from '@gladoffice/platform/compound-file'
 import { escapeMarkup } from '@gladoffice/platform/escape'
-import { isRegion } from '@gladoffice/platform/region'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import {
   formatsForRegion,
@@ -75,6 +83,7 @@ function inputAndOutput(args: ParsedArgs): { to: string; out: string } | undefin
 }
 
 export const run: CommandDef['run'] = async (args, ctx) => {
+  if (args.flags.recipe !== undefined) return runRecipe(args, ctx)
   const pair = inputAndOutput(args)
   // several inputs, globs, a target per category or an --out folder: a batch
   // (docs/spec/conversions.md, Batch convert in the CLI and MCP)
@@ -92,6 +101,20 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     outputPath: output,
     detail,
   }
+}
+
+/** `--recipe`: a batch whatever the files, or without files the recipe's steps (conversions.md, 10.9) */
+async function runRecipe(args: ParsedArgs, ctx: CommandContext) {
+  const { recipeOf, recipeSteps } = await import('../formats/recipe')
+  const recipe = recipeOf(args, ctx)!
+  if (flagString(args, 'to') !== undefined)
+    throw new CliError(EXIT.usage, '--to is part of the recipe', undefined, {
+      reason: 'invalid_argument',
+      suggestion: 'leave out --to, or add an export step to the recipe',
+    })
+  return args.positionals.length
+    ? runBatch(args, ctx, batchRunner(ctx), recipe)
+    : recipeSteps(recipe)
 }
 
 /**
@@ -118,6 +141,16 @@ async function convertFile(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<{ output: string; detail: Record<string, unknown> }> {
+  guardInputs([input, ...(args.batch?.sources ?? [])])
+  if (args.batch?.recipe)
+    return (await import('../formats/recipe')).convertByRecipe(
+      convertFile,
+      input,
+      to,
+      out,
+      args,
+      ctx,
+    )
   const from = extension(input)
   // only a Word document's PDF reads --markup; every other route would ignore it
   markupFlag(args, from === 'gladdoc' ? 'docx' : (OFFICE_FAMILY[from] ?? from))
@@ -219,16 +252,9 @@ const KEEPS_MACROS: Readonly<Record<string, string>> = {
 const conversionRegion = new AsyncLocalStorage<RegionFormats>()
 setRegionScope(() => conversionRegion.getStore())
 
+/** Without a region: en-US, with a CSV's dates left text (spreadsheet.md, Region formats). */
 function inRegion<T>(region: string | undefined, work: () => Promise<T>): Promise<T> {
   return conversionRegion.run(formatsForRegion(region, true), work)
-}
-
-/** `--region XX` (spreadsheet.md, Region formats); none is en-US with a CSV's dates left text */
-function regionFlag(args: ParsedArgs): string | undefined {
-  const code = flagString(args, 'region')?.toUpperCase()
-  if (code !== undefined && !isRegion(code))
-    throw new CliError(EXIT.usage, `--region ${code}: not a two-letter region such as DE`)
-  return code
 }
 
 /** the sources `convert` writes PDF from: `.docx and .xlsx` */
@@ -575,7 +601,9 @@ async function produce(
     const doc = await openDocument(readInput(input), 'read')
     try {
       const exported = documentHtml(doc, ctx.warn)
-      const markdown = notesMarkdown(await htmlToMarkdown(exported.html), exported.notes)
+      // Markdown counts on by itself: another number starts a list of its own
+      const html = exported.html.replace(/<\/li><li value="(\d+)"/g, '</li></ol><ol start="$1"><li')
+      const markdown = notesMarkdown(await htmlToMarkdown(html), exported.notes)
       // a note's mark has an id
       if (/<su[bp]>/.test(exported.html))
         ctx.warn({

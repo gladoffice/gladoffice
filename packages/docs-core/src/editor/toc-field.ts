@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // What the document's contents fields list, for Update Table (references.ts) and for the page
 // numbers of a new layout (docs/spec/docs-references-ui.md).
+// the type of editor.storage.listNumbering, also for a package that reads this file without the extensions
+import type {} from './extensions/block-nodes'
 import { bookmarkRanges, bookmarkNames } from './bookmarks'
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'

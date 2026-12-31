@@ -345,6 +345,8 @@ export default {
   'export.copyFailed': 'コピーできませんでした。',
   'export.saved': '{name}として保存しました。',
   'export.saveFailed': 'ファイルを保存できませんでした。',
+  'export.tooManyFrames':
+    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
   'export.untitledSvg': '無題のSVG',
   'export.animationNeeded': 'アニメーションを追加すると、ビデオまたはGIFをエクスポートできます。',
   'export.preparing': '準備しています…',

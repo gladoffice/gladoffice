@@ -9,6 +9,7 @@ import { decodeText } from '@gladoffice/platform/text'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import { setToastLoader } from '@gladoffice/ui/toast-bus'
 import App from './App.svelte'
+import { TooManyFramesError } from './bones/bake'
 import { createLazySvgAgentSurface } from './agent/lazy'
 import { SVG_EXPORT_FORMATS } from './io/export-formats'
 import { serializeSvgFile } from './io/svg-file'
@@ -176,7 +177,14 @@ export async function mountEditor(
       const { rev } = editor.document.edits
       // An unedited file goes back byte for byte.
       if (original && !editor.document.isDirty()) return { ...original, rev }
-      const bytes = new TextEncoder().encode(serializeSvgFile(editor.document.project))
+      let text: string
+      try {
+        text = serializeSvgFile(editor.document.project)
+      } catch (error) {
+        // the shell's notice shows an error's own message
+        throw error instanceof TooManyFramesError ? new Error(editor.t(error.key)) : error
+      }
+      const bytes = new TextEncoder().encode(text)
       // A recovery capture is no save: it must not replace the receipt of a pending one.
       if (!options?.background) {
         captured = { bytes, revision: editor.document.historyRevision }

@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 // Accept and Reject (docs-word-fidelity.md, 10): first what stands in the paragraphs, then their
 // marks, each of which is the end of its paragraph.
-import { bookmarkNames, markBookmarks } from './bookmarks'
+import { anchorWholeParagraphs, bookmarkNames, markBookmarks } from './bookmarks'
 import type { Editor } from '@tiptap/core'
 import { Fragment, type Node as PmNode, type ResolvedPos } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
@@ -495,5 +495,6 @@ export function applyRevisions(
       else tr.removeMark(from, end, state.schema.marks[settled])
   }
   settleMarks(tr, marks, start)
+  anchorWholeParagraphs(tr)
   if (tr.docChanged) editor.view.dispatch(tr)
 }
