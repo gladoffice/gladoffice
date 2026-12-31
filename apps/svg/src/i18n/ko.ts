@@ -572,6 +572,15 @@ export default {
   'io.svg.scriptPreserved':
     '루트 수준 <script> 요소를 문서 헤더에 유지했습니다. 편집기에서는 실행되지 않습니다.',
   'io.svg.scriptSaved': '파일 자체의 스크립트가 함께 저장됩니다.',
+  'io.dragonbones.imported': 'DragonBones skeleton imported.',
+  'io.dragonbones.pictures':
+    'Pictures that were not found were left out: choose a .zip with the skeleton, its texture file and its pictures.',
+  'io.dragonbones.scale':
+    'Bone scales across a bone, scales passed on to other bones and skewing were left out.',
+  'io.dragonbones.other':
+    'Meshes, nested skeletons, colour changes, drawing order changes and deformations were left out.',
+  'io.dragonbones.animations':
+    'The animation “{name}” was imported; {count} other animation(s) were left out.',
   'io.lottie.imported': 'Lottie 애니메이션을 가져왔습니다.',
   'io.lottie.previewOriginal': '원본 애니메이션 미리 보기',
 

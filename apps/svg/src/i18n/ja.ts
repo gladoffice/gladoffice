@@ -573,6 +573,15 @@ export default {
   'io.svg.scriptPreserved':
     'ルートレベルの<script>要素をドキュメントのヘッダーに保持しました。エディターでは実行されません。',
   'io.svg.scriptSaved': 'ファイル自身のスクリプトは一緒に保存されます。',
+  'io.dragonbones.imported': 'DragonBones skeleton imported.',
+  'io.dragonbones.pictures':
+    'Pictures that were not found were left out: choose a .zip with the skeleton, its texture file and its pictures.',
+  'io.dragonbones.scale':
+    'Bone scales across a bone, scales passed on to other bones and skewing were left out.',
+  'io.dragonbones.other':
+    'Meshes, nested skeletons, colour changes, drawing order changes and deformations were left out.',
+  'io.dragonbones.animations':
+    'The animation “{name}” was imported; {count} other animation(s) were left out.',
   'io.lottie.imported': 'Lottieアニメーションをインポートしました。',
   'io.lottie.previewOriginal': '元のアニメーションをプレビュー',
 

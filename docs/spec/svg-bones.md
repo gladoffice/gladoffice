@@ -29,8 +29,7 @@ The workflow follows what Spine, DragonBones, Rive and Synfig share, in our own 
   (already how the SVG editor keys shapes).
 
 No runtime or code from those tools is used. Spine's runtimes need a Spine licence and are
-never used; no importer for other skeleton formats in this version (DragonBones JSON and
-Rive are candidates later, by licence).
+never used. DragonBones JSON is imported (below); Rive is a candidate later, by licence.
 
 ## Model
 
@@ -680,7 +679,41 @@ into a path first (Convert to path).
 - **Not done:** shares set by hand (a weight brush), and dragging a bent path in Animate mode
   moves it at rest, so it follows the pointer only where its bones are not turned.
 
+## DragonBones import (Beta)
+
+File › Import Lottie… and the op `importLottie` (the app's AI, the CLI, MCP) also take a
+DragonBones skeleton, JSON of format 5.5, 5.6 or 6.0: the `_ske.json` alone, which gives the
+bones and their motion, or a `.zip` with it, its `_tex.json` and its PNG (a texture atlas or a file
+for each picture). An attachment of the app's AI is the `.json` alone. It opens as a new drawing
+(`io/dragonbones-import.ts`, our own code from the published format notes, loaded on use).
+
+| DragonBones                                                 | Here                                                                   |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------- |
+| the first `armature`, its bones with place, turn and length | the skeleton; the artboard is laid round the setup pose with a margin  |
+| a slot, in drawing order                                    | a group attached to the slot's bone                                    |
+| its image displays                                          | a picture each, cut from the atlas (8-bit PNG); the shown one opaque   |
+| `displayFrame` (display switching)                          | held opacity keys on the slot's pictures                               |
+| `color.aM`, `colorFrame`                                    | the group's opacity                                                    |
+| `ik`: `chain`, `bendPositive`, `weight` and its frames      | an IK constraint of one or two bones, keyed mix and bend               |
+| `translateFrame`, `rotateFrame` (turns by `clockwise`)      | the bone's x, y and rotation tracks                                    |
+| `scaleFrame` x                                              | the bone's stretch                                                     |
+| `tweenEasing`, `curve`                                      | linear, held or cubic keys; a curve through more points, a key at each |
+| `defaultActions`' animation, else the first; `playTimes`    | the timeline; 0 loops, any other plays once                            |
+
+**Left out**, said in the notice: other animations, meshes, nested skeletons, colour changes other
+than the alpha, drawing order changes, deformations, a bone's scale in the setup pose, across the
+bone or passed on to its children, skewing, and pictures that are not found (JPEG and WebP
+pictures and atlas parts packed on their side count as such). Not said: other skins than the default
+one, events, bounding boxes, and 6.0's physics and transform constraints. A file older than 5.5
+is refused with that reason.
+
 ## Acceptance
+
+- DragonBones import (`io/dragonbones-import.test.ts`, on a skeleton made there): `its bones, slots
+and pictures lie as the skeleton says, on the artboard`, `its animation moves the bones and swaps the
+displays`, `a limb with IK reaches its target, and a keyed weight lets it go`, `says what it leaves
+out`, `the importLottie op takes one too, for the AI, the CLI and MCP`, `is saved as an SVG that opens
+as it was`.
 
 Unit tests in `apps/svg/src/bones/*.test.ts` and beside the commands, exporters and
 components they cover; E2E `e2e/web/svg-bones.spec.ts`:

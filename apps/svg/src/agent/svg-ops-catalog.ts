@@ -886,7 +886,7 @@ export const OPS = {
   [SVG_INFO_OP]: SVG_INFO_DEF,
   importLottie: {
     group: 'document',
-    note: 'Replace the drawing with a Lottie (.json or .lottie), as File › Import Lottie does; read it again for its ids',
+    note: 'Replace the drawing with a Lottie (.json or .lottie) or a DragonBones 5.5+ skeleton (.json, or a .zip with its pictures), as File › Import Lottie does; read it again for its ids',
     fields: {
       file: text('"attachment:<index>" in the app, a file path on the command line', {
         minLength: 1,

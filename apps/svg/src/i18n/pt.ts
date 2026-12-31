@@ -580,6 +580,15 @@ export default {
   'io.svg.scriptPreserved':
     'Um elemento <script> no nível raiz foi mantido no cabeçalho do documento; ele não é executado no editor.',
   'io.svg.scriptSaved': 'O script do próprio arquivo é salvo com ele.',
+  'io.dragonbones.imported': 'DragonBones skeleton imported.',
+  'io.dragonbones.pictures':
+    'Pictures that were not found were left out: choose a .zip with the skeleton, its texture file and its pictures.',
+  'io.dragonbones.scale':
+    'Bone scales across a bone, scales passed on to other bones and skewing were left out.',
+  'io.dragonbones.other':
+    'Meshes, nested skeletons, colour changes, drawing order changes and deformations were left out.',
+  'io.dragonbones.animations':
+    'The animation “{name}” was imported; {count} other animation(s) were left out.',
   'io.lottie.imported': 'Animação do Lottie importada.',
   'io.lottie.previewOriginal': 'Pré-visualização da animação original',
 

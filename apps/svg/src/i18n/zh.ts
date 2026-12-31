@@ -557,6 +557,15 @@ export default {
   'io.svg.linkedPictures': '{count}张链接图片未加载，显示为空白。它们的地址仍保留在文件中。',
   'io.svg.scriptPreserved': '文档头部保留了一个根级<script>元素，它不会在编辑器中运行。',
   'io.svg.scriptSaved': '文件自带的脚本会随文件一并保存。',
+  'io.dragonbones.imported': 'DragonBones skeleton imported.',
+  'io.dragonbones.pictures':
+    'Pictures that were not found were left out: choose a .zip with the skeleton, its texture file and its pictures.',
+  'io.dragonbones.scale':
+    'Bone scales across a bone, scales passed on to other bones and skewing were left out.',
+  'io.dragonbones.other':
+    'Meshes, nested skeletons, colour changes, drawing order changes and deformations were left out.',
+  'io.dragonbones.animations':
+    'The animation “{name}” was imported; {count} other animation(s) were left out.',
   'io.lottie.imported': 'Lottie动画已导入。',
   'io.lottie.previewOriginal': '预览原始动画',
 

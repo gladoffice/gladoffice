@@ -1896,7 +1896,8 @@ figures as they were.
 
 ## Lottie import
 
-File › Import Lottie… (a `.json` or the first animation of a `.lottie`), a Lottie dropped
+File › Import Lottie… (a `.json` or the first animation of a `.lottie`; a DragonBones skeleton
+too, by its own importer: svg-bones.md, DragonBones import), a Lottie dropped
 in Design and Video (Artwork in Design and Video) and `lottieToSvg` share one importer,
 `io/lottie-import.ts` (the entry, the layers, masks and mattes), `lottie-import-shapes.ts`
 (a shape list), `lottie-import-style.ts` (fills, strokes, gradients),
