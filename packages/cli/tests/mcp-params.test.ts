@@ -265,10 +265,11 @@ describe('mcp tool parameters', () => {
       for (const [key, p] of Object.entries(tool.props))
         expect(p.description ?? '', `${name}.${key}`).not.toMatch(leak)
     }
-    for (const def of defaultRegistry().list())
-      expect(commandHelp(def), def.name).not.toMatch(
-        /checkout|repository|bun run|packages\/|docs\/spec/i,
-      )
+    for (const def of defaultRegistry().list()) {
+      // `publish --github` commits to the user's own repository and has to name it
+      const help = commandHelp(def).replaceAll(def.name === 'publish' ? 'repository' : '\0', '')
+      expect(help, def.name).not.toMatch(/checkout|repository|bun run|packages\/|docs\/spec/i)
+    }
   })
 
   it('marks every tool that writes a file as not read-only', () => {
