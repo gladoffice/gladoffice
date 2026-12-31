@@ -1873,7 +1873,7 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
       "tests": [
-        "packages/artboard/src/components/dialogs/FoldPreview.test.ts › undefined",
+        "packages/artboard/src/components/dialogs/FoldPreview.test.ts › the preview shows each panel's two sides and closes with the slider",
         "e2e/web/leaflets.spec.ts › the folded preview closes from flat to the cover"
       ],
       "status": "covered"
