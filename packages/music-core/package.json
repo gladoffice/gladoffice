@@ -38,7 +38,9 @@
     "./played-notes": "./src/played-notes.ts",
     "./practice": "./src/practice.ts",
     "./record-take": "./src/record-take.ts",
-    "./hum-hear": "./src/hum/hear.ts"
+    "./hum-hear": "./src/hum/hear.ts",
+    "./arpabet": "./src/sing/arpabet.ts",
+    "./letter-to-sound": "./src/sing/letter-to-sound.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",

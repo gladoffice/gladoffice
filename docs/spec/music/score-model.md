@@ -585,7 +585,8 @@ interface Lyric {
 - **Lyrics** belong to notes, not rests (a rest with a lyric is a parse error), and to
   one voice. A syllable with `begin` or `middle` is followed by a hyphen in the next
   syllable of its verse; `extend` draws the melisma line to the last note before the
-  verse's next syllable. Lyrics never sound. `setLyric` and `setLyrics` write them
+  verse's next syllable. Lyrics sound only on a
+  track whose instrument sings ([singer.md](singer.md)). `setLyric` and `setLyrics` write them
   (Op catalog); MusicXML keeps them both ways (Interchange › MusicXML). The notation
   layer is in `apps/music`; core keeps no layout data.
 - **Lyrics on the score** (2026-10-28, MCP test pass): the score (editor, PDF, images)

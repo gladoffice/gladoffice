@@ -1,0 +1,1604 @@
+# Readings from pypinyin (https://github.com/mozillazg/python-pinyin), a selection by GladOffice.
+#
+# The MIT License (MIT)
+#
+# Copyright (c) 2016 mozillazg, 闲耘 <hotoo.cn@gmail.com>
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy of
+# this software and associated documentation files (the "Software"), to deal in
+# the Software without restriction, including without limitation the rights to
+# use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+# the Software, and to permit persons to whom the Software is furnished to do so,
+# subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+# FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+# COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+# IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+# CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+- 呣嗯
+-a 啊嗄锕阿
+-ai 凒叆哀哎唉啀嗌嗳噯埃壒娭娾嫒愛懓懝挨捱敱敳暧曖欸毐溾爱瑷癌皑皧矮砹硋碍礙艾蔼譺躷锿隘霭騃
+-an 侒俺唵垵安岸峖庵按揞晻暗案桉氨犴痷盦盫胺菴谙铵闇鞍韽鮟鹌黯
+-ang 卬昂盎肮醠骯
+-ao 傲凹厫嗷坳垇墺奡奥媪媼岙嶅廒懊拗敖梎澳熬爊獒獓璈磝翱芺螯袄遨鏊鏖镺隞骜鳌
+-e 俄偔厄呃咹噁噩囮垩妸娥娿婀屙岋峨峩恶悪惡愕扼搹珴皒腭苊莪萼蛾讹谔豟軶轭遏鄂鈋鈪鍔锇锷阏阨頞颚额饿鰐鳄鵞鹅鹗
+-ei 诶
+-en 峎恩摁煾蒽
+-er 二儿児兒厼唲尓尔弍栭毦洏洱爾珥粫而耳薾贰迩铒隭饵駬鲕鸸
+-i 一乂义乊乙亦亿以仪伊佚佾依倚偯億冝刈劓勩匜医呓呭咦咿噫圯垼埸墿壹夁夷奕姨嫛宐宜寱寲屹峄嶷已帠幆庡廙异弈弋弌弬彛彜彝彞役忆怈怡怿恞悒悘悥意憶懌懿扆抑挹揖攺敼斁旖易晹暆曎杙枻栘栧棭椅椸槸檹欹殔殪毅沂浂浥溢漪潩瀷炈熠熼猗獈畩異疑疫痍痬瘗瘞癔益睪矣祎移笖箷簃縊繄绎缢羛義羿翊翌翳翼肄胰臆舣艺苡苢薏蘙蚁蛜蛡蜴螘螠衣衤裔裛裿觺訑訳譩議讉议译诒诣谊贻踦轶迆迤迻逸遗遺邑醫鎰钇铱镒镱頤顊顗颐飴饴驿骮鮨鷁鹢鹥黟齸
+-ia 丫亚亜亞伢压厑厓吖呀哑唖圧垭埡堐壓娅孲岈崕崖庘押挜掗揠枒桠氩氬涯牙猚玡琊痖睚砑笌芽蚜衙讶軋轧迓錏鐚铔雅鸦鸭
+-ian 严乵俨偃偐偣兖兗剦匽厌厣厭咽唁啱堰塩墕奄妍姸嫣嬮宴岩崦嵃嵒嵓嶖巖延弇彥彦愝抁掩敥昖晏曮棪椻椼檐檿沿淹渰渷湮溎滟演灎灔炎烟烻焉焑焰焱煙熖燕琰甗盐眼研砚碞筵簷綖縯罨胭腌艳芫菸萒蜒衍言讠谚谳赝郾鄢酽醼閆闫阉阎雁顔颜餍验魇鷃麣鼴鼹
+-iang 仰佯养垟央姎崸徉怏恙扬攁敭旸暘杨柍样楊様殃氜氧氱泱洋漾炀炴烊煬珜疡痒眻秧羊羕羪蛘鉠鍚钖阳陽鞅飏鸯
+-iao 傜吆咬喓嗂垚夭妖姚媱尧尭峣崾幺徭愮摇暚曜杳枖柼楆榣爻猺珧瑶眑祅窈窑繇耀肴腰舀苭药藥蘨要謡谣轺遥邀鑰钥闄靿飖騕鳐鴢鹞
+-ie 业也亱倻冶叶吔啘噎嚈埜堨墷壄夜嶫抴掖晔暍曗曳枼椰楪歋殗洂液潱烨燁爷爺皣耶腋葉谒邺鄴野鍱鎁鎑靥页
+-in 侌印吟吲喑噾因垔垠垽堙夤姻寅尹崟崯廕廴引愔慇憖憗朄栶檭檼殷氤洇淫淾狺瘖瘾癊癮禋粌絪緸胤茚茵荫蔭蚓螾裀諲鄞銀铟银闉阴陰隐霪音飲饮駰骃鮣
+-ing 偀僌嘤婴媖媵嫈嬴孆孾应影摬撄映暎朠桜楹樱渶滢潆濙瀛瀯瀴灜熒瑛瑩璎瓔甇瘿盈硬籝缨罂膺英茔荧莹莺萤营萦蝇螢贏赢迎郢鑍颍颖鶑鹦鹰
+-iong 佣俑傛傭勇咏喁噰埇墉壅嫞庸廱彮恿悀惥慂慵拥槦永泳涌灉用甬痈癕砽硧臃蛹踊邕鄘镛雍顒颙饔鯒鳙
+-iou 亴优佑侑偤優卣又友右呦哊囿姷宥尢尤峟幼幽忧怣悠攸斿有柚楢槱櫌沋油泑游湵滺瀀牖犹狖猷由疣祐羑耰莜莠莸蚰蚴蝣诱遊邮酉釉铀铕鮋鱿鲉黝鼬
+-o 哟哦唷喔噢
+-ou 偶吘呕塸怄櫙欧殴沤瓯筽耦膒藕讴鏂鸥
+-u 乌五仵伆伍侮俉倵兀务勿午吴吾呒呜唔啎嗚圬坞塢婺嫵寤屋屼嵍嵨巫庑廡忤悟悮戊扤捂敄无晤杇杌梧橆歍武毋汙污洖洿浯潕烏焐無物牾玝珷甒碔祦箼舞芜芴蜈螐譕诬误迕邬鋈錻钨铻雾骛鵐鹀鹉鹜鼯
+-ua 佤劸哇嗗嗢娃娲挖搲攨洼瓦畖砙蛙袜韈
+-uai 喎外崴歪竵
+-uan 万丸刓剜卍卐妧婉完宛弯彎惋挽晚晥晩椀湾潫烷玩琓琬畹皖盌碗笂纨绾脘腕芄菀萬蜿豌踠顽
+-uang 亡亾仼妄尣尩尪彺往徃徍忘惘旺暀望枉汪王網网罔莣辋迋魍
+-uei 为亹伟伪位偉偎儰卫危叞味唯喂囗围圩墛委威娓媁媦尉尾峗峞嵬巍帏帷幃微惟愇慰撱暐未桅梶沩洈洧浘涠渭潍潙潿炜為煀煟煨爲猥猬玮畏痿硙維緭纬维胃艉苇菋萎葳蒍蔚薇薳蝟螱诿谓軎违逶違鍏鍡闈闱隈霨霺韦韪頠魏鮠鰃鲔鳂鳚
+-uen 刎吻問妏彣抆揾文桽榅汶温溫炆玟璺瘒瘟稳紊纹芠蚊蟁鎾閺閿闅问闻阌雯駇魰鰛鳁
+-ueng 嗡嵡暡滃瓮甕瞈翁蓊蕹鎓鹟齆
+-uo 仴倭偓卧媉幄我挝握擭斡枂楃沃涡渥硪窝肟莴萵蜗踒雘龌
+-v 与乻予于伃伛余俞俣偊匬唹喅喻噳圉圫域堉堣堬妤妪娱嫗嬩宇寓寙屿峪崳嵎嵛嶎庾彧御忬悆惐愈愉愚慾懙扜扵挧揄敔於昱杅棛棜棫楀楡楰榆欎欤欲毓浴淤淯渔渝湡漁潏灪焴煜燏燠牏狱玉玗玙瑀瑜璵畭瘀瘉瘐盂睮矞礇禦禹禺秗稶穻窬窳竽籲紆繘纡羽聿肀育腴臾舁舆與芋萸蓣蕍虞蜮裕觎誉諛语谀谕豫踰迂逾遇遹邘郁鄅鍝鐭钰閾阈隅雓雨雩預预餘饫馀騟驭髃鬰鬻魚鱊鱼鴪鹆鹬龉
+-van 元冤原厡员員囦园圆園圓垣垸塬妴媛媴嫄寃怨悁惌愿掾援杬棩榬橼沅渆渊湲源爰猿獂瑗眢禐笎箢緣缘羱肙苑薗蚖蜎螈衏袁辕远遠鎱院願鳶鸢鸳鼋
+-ve 刖噦岄岳嶽彟悅悦戉曰月樾瀹玥箹籆籰粤粵约越跃躍軏钺閱閲阅鸑龠
+-vn 云伝允勻匀囩妘孕恽惲愠愪抎昀晕枟殒氲氳涢煴熨狁筠筼篔紜緷纭缊耘芸蒀蒕蒷蕓蕴贇赟运郓郧酝鋆陨雲霣韗韫韵頵
+b-a 仈八叭吧哵坝妭岜峇巴巼弝扒把拔捌柭灞爸犮疤癹笆粑紦罢罷羓耙胈芭茇菝豝跋钯霸靶魃鮊鲃鲅鲌
+b-ai 佰拜拝掰摆擘敗柏白百稗粨粺襬败
+b-an 伴办半坂坢岅扮扳拌搬攽斑板湴版班瓣瓪瘢癍绊舨般辦辬钣闆阪颁
+b-ang 傍帮幇梆棒棓榜浜磅縍绑膀蚌谤邦镑
+b-ao 保儤包堡堢報嫑孢宝寚寳寶忁报抱暴曓枹煲爆窇笣緥胞苞葆薄蚫褒褓豹趵铇雹饱骲鲍鸨齙龅
+b-ei 俻倍備北卑呗唄备孛悖悲惫杯梖焙牬狈琲碑碚背蓓被褙贝辈邶鐾钡陂鞁鞴鹎
+b-en 倴坋坌奔本栟畚笨翉苯贲锛
+b-eng 伻嘣埄塴崩泵琣琫甏甭痭繃绷蹦迸
+b-i 佖俾偪匕吡哔嗶坒堛壁夶妣婢嬖嬶屄币庇庳弊弻弼彃彼必怭怶愎敝枈柀柲楅榌比毕毖毙沘湢滗濞煏熚狴獘獙珌璧畀畢痹皕碧禆秕笓笔筆筚箅篦粊罼聛腷臂舭苾荜萆蓖蔽薜裨襞賁贔赑跸躄逼避邲鄙鎞铋閉閟闭陛鞸髀鰏鲾鵖鼻
+b-ian 便匾卞变変峅弁忭扁抃昪汳汴煸砭窆笾箯編緶缏编苄蝙褊變贬辧辨辩辫边遍鞭鯾鳊
+b-iao 俵儦婊幖彪摽杓标標膘藨表裱謤錶镖镳飆飊飑飙飚驫骠髟鰾鳔
+b-ie 別别咇憋瘪蹩鳖
+b-in 傧儐宾彬摈斌槟殡滨濒玢缤膑豳邠镔髌鬓
+b-ing 丙並仌併兵冫冰垪寎并幷怲掤摒昞昺柄栤棅炳病禀秉竝蛃邴鞞餠饼
+b-o 亳伯僰剥勃博卜哱啵嚗嶓帗帛愽拨挬搏播檗波浡渤煿犻玻瓟癶砵礴箔箥簙簸紴脖膊舶菠蔔跛踣鎛钵钹铂镈饽駁駮驳鹁
+b-u 不卟吥哺埗埠布庯怖悑捕晡柨步歩瓿簿补補踄逋部醭鈈钚餢鵏鸔
+c-a 嚓擦
+c-ai 倸偲啋婇寀彩才採材棌毝猜睬綵纔菜蔡裁財财踩采
+c-an 傪儏参參叅嬠孱惨惭慘憯掺残灿璨穇粲蚕餐骖
+c-ang 仓仺伧倉欌沧滄濸獊舱苍蒼藏鑶
+c-ao 嘈嶆懆操曹曺槽漕糙艚艹草
+c-e 侧側册厕厠廁恻憡拺敇测測笧策筴箣粣荝
+c-en 岑嵾梣涔
+c-eng 噌层嶒曾蹭
+c-i 伺佽刺呲垐嬨庛慈柌栨次此泚瓷甆疵磁礠祠糍茈茨蛓蠀词赐辞雌鹚齹
+c-ong 丛从匆囪囱婃孮従從怱悰枞棇樷欉淙潨焧熜爜琮璁緫聪苁茐葱藂賨骢
+c-ou 凑腠輳辏
+c-u 促徂殂猝瘯簇粗蔟蹙蹴酢醋顣
+c-uan 撺櫕欑殩汆熶爨窜篡蹿鑹
+c-uei 倅催凗啐啛崔嶉悴慛摧榱槯毳淬漼獕璀瘁皠粹紣翠脃脆膵萃
+c-uen 吋存寸忖拵村澊皴竴膥邨
+c-uo 剉剒厝夎嵯挫措搓撮棤痤睉矬磋脞莝蒫虘蹉躦酂銼錯锉错鹾
+ch-a 偛叉嗏垞姹察岔嵖差扠插搽杈查槎檫汊疀碴秅紁肞臿茬茶衩诧蹅鍤锸镲馇
+ch-ai 侪儕拆柴犲茝虿豺钗
+ch-an 丳产僝儳刬剷劖婵嬋巉廛忏搀摲斺梴毚浐湹潹潺澶瀍瀺灛產産禅缠羼蝉蟾襜觇諂讒谄谗躔鑱铲镡镵阐韂颤馋骣
+ch-ang 伥倀倡偿僘兏厂厰唱场場娼嫦尝常廠徜怅悵惝敞昌昶晿暢椙氅焻猖玚瑺畅畼肠苌菖誯鋹锠長长阊鬯鲳鲿
+ch-ao 仯吵嘲巢弨怊抄晁朝漅潮炒焣焯煼耖訬超钞鼂
+ch-e 伡俥偖勶坼彻扯掣撤澈瞮砗硩車车迠
+ch-en 儭嗔嚫塵宸尘忱愖抻晨曟榇樄沉煁琛瘎瞋硶碜綝臣衬谌谶趁辰郴鍖陈霃龀
+ch-eng 丞乗乘偁僜呈城埕塍塖娍宬峸徎悜惩成承挰撑晟朾枨柽棖棦橙泟澂澄牚珵珹琤畻瞠秤称程稱絾罉蛏裎诚赬逞郕酲鏿鐣铖骋
+ch-i 侈傺勅叱叺吃呎哧啻嗤坻垑墀媸尺弛彨彲彳恜恥持敕斥杘歭池湁炽痴瘈瘛癡眵竾笞箎篪絺翄翅耻胵茌蚇蚩蚳螭袲褫赤踟迟銐饬驰魑鶒鸱黐齿
+ch-ong 充冲宠崇崈忡憧沖爞珫緟罿翀舂艟茺虫蟲銃铳
+ch-ou 丑丒仇俦偢儔吜怞惆愁抽搊杻杽栦椆殠犨犫畴疇瘳瞅矁稠筹篘紬絒绸臭裯踌酧酬醜雠
+ch-u 亍俶傗储儊儲処出刍初厨嘼埱处媰岀廚怵憷搐敊杵柷楚楮樗橱櫉櫥歜滀滁濋琡畜矗础絀绌耡蒢蒭蜍褚触趎躇鄐鉏锄閦除雏黜齣
+ch-ua 欻歘
+ch-uai 啜嘬揣搋踹
+ch-uan 串传僢喘圌巛川椽歂氚穿舛舡船荈踳遄钏
+ch-uang 凔创噇幢床怆愴摐摤牀牎疮瘡窓窗窻闯
+ch-uei 倕吹垂捶搥棰椎槌炊箠腄錘鎚锤陲
+ch-uen 偆唇媋春椿橁櫄淳湻睶純纯莼蝽蠢醇醕錞陙鹑
+ch-uo 娖婼惙戳歠磭繛绰踔辍辶酫龊
+d-a 亣剳呾哒嗒垯墶大妲怛打搭沓炟瘩眔笚笪答羍耷荙褡跶达達鎉鎝阘靼鞑
+d-ai 代傣叇呆呔埭岱带帯帶廗待怠戴柋歹殆瀻玳瑇甙簤绐袋贷迨逮骀鴏黛
+d-an 丹亶伔但儋勯单啖啗啿嘾噉帎弹彈惮憚憺担掸擔旦柦殚殫氮淡澹瓭疍疸瘅癉癚眈窞箪簞紞耽聃胆萏蛋褝襌觛诞赕郸黮
+d-ang 党凼噹垱壋宕当挡档欓氹灙珰當盪砀筜簹荡菪蟷裆谠逿铛雼
+d-ao 倒刀刂到叨噵导導岛島悼捣擣朷椡槝氘焘燾瓙盗祷禂稻纛艔蹈道鱽
+d-e 嘚得徳德恴悳惪棏的锝
+d-en 扥
+d-eng 凳噔嬁嶝戥櫈灯燈登瞪磴竳等簦蹬邓鐙镫
+d-i 仾低俤偙唙啲嘀地坔坘埞堤墑墬娣嫡嶳帝底廸弟弤彽怟慸抵拞掋敌旳柢梊梑棣樀氐涤滴牴狄珶睇砥碲磾笛第篴籴缔羝翟苖荻菂蒂蔕觌觝詆诋谛豴趆迪递邸釱鍉镝鞮骶
+d-ian 佃典厧坫垫墊壂奌奠婰嵮巅巔店惦掂攧敁敟槙殿淀滇点玷电甸瘨癜癫碘簟踮钿阽電靛颠點
+d-iao 伄凋刁叼吊屌弔弴彫掉殦汈瘹碉窎蓧藋调貂鋽钓铞铫雕鲷鵰
+d-ie 叠喋嗲垤堞嵽幉恎戜揲曡爹牒疂眰碟耊耋蝶谍跌蹀迭鲽
+d-ing 丁仃叮啶定嵿忊椗玎疔盯矴碇耵聢腚萣薡订酊鐤钉铤锭頂顶饤鼎
+d-iou 丟丢铥
+d-ong 东侗倲冬冻凍动咚埬墥姛岽峒崠崬恫懂戙挏昸東栋氡氭洞硐絧胨胴董蝀鸫
+d-ou 兜兠唞抖斗枓梪橷痘窦篼蔸蚪豆逗都陡鬥鬬
+d-u 剢嘟堵妒妬帾度杜椟殬殰毒涜渎渡牍牘犊独獨瓄皾督睹碡秺笃肚芏荰蠹覩读赌鍍镀阇韣韥髑黩
+d-uan 断椴段煅短端簖緞缎耑躖鍛锻
+d-uei 兊兌兑垖堆塠对対嵟怼憝憞懟碓祋襨鐓鐜镦队頧鴭
+d-uen 伅吨噸囤墩庉惇撴敦楯橔沌潡炖燉盹盾砘礅趸踲蹲蹾遁遯钝顿
+d-uo 亸剁剟咄哆哚垛垜埵堕墮多夛夺奲尮崜嶞惰憜掇敓敚敠朵柁柮椯缍舵裰跺踱躱躲軃铎鵽
+f-a 乏伐发垡姂彂栰法珐琺發砝笩筏罚鍅閥阀髮
+f-an 仮凡勫反墦婏嬎帆幡忛旛杋柉梵棥樊氾汎泛瀿烦煩燔犯璠畈番矾範籓緐繁繙羳翻范蕃藩蘩訉贩蹯軓返鐇鐢钒饭鷭
+f-ang 仿倣匚坊埅妨房放方昉枋汸牥紡纺肪舫芳访邡钫防鲂
+f-ei 剕匪厞吠啡妃屝废悱扉斐暃朏杮棐榧櫠沸淝狒痱癈篚绯翡肥肺腓芾菲蜚蜰蟦誹诽費费鐨镄霏非飝飞騑鲱
+f-en 份偾分吩坟墳奋奮帉忿愤昐枌梤棻棼氛汾濆瀵焚粉粪紛纷翂肦芬蚠蚡衯酚鲼黺
+f-eng 丰俸偑僼冯凤凨凮唪夆奉寷封峯峰捀摓枫檒沣沨湗溄烽犎疯瘋砜綘缝葑蜂諷讽豐逢鄷酆鎽锋靊風风
+f-ou 否殕紑缶
+f-u 乀付伏伕佛俌俘俯偩傅冨凫刜副匐呋咐垘垺复夫妇姇孚孵富尃岪巿幅幞府弗彿復怫扶抚拂拊敷斧旉服栿桴棴榑氟泭洑浮涪滏焤父玞甫癁砆砩祓祔福稃符筟箙簠粰紨紱綍綒绂绋缚罘肤腐腑腹芙芣苻茯莩菔蚥蚨蚹蜉蝠蝮袝袱複覆讣负赋赙赴趺跗辅辐郛鄜釜鈇鍑鍢阜阝附頫馥驸鬴鮄鲋鵩麩麸黻黼
+g-a 伽呷嘎噶尕尬旮钆魀
+g-ai 丐乢垓姟忋戤改杚概槩溉漑盖祴絯蓋该赅钙陔
+g-an 乹仠倝坩尴尶干幹忓感扞擀攼敢旰杆柑橄汵泔淦澉玕甘疳皯矸秆竿簳粓绀肝芉苷衦赣赶酐魐鱤鳡
+g-ang 冈冮刚剛岗崗戆掆杠棡港焹矼筻綱纲缸罡肛釭钢
+g-ao 吿告峼搞暠杲槀槁槔槹檺皋睾祰稿筶篙糕缟羔膏藁诰郜锆镐高髙
+g-e 个仡佮個割各咯哥哿嗝圪彁愅戈挌搁搿敋格槅歌滆牱犵獦疙硌箇纥肐胳膈舸葛虼蛒袼鉻鎶铬镉閣閤阁隔革鞈骼鬲鴐鸽
+g-ei 給给
+g-en 亘哏揯根艮茛跟
+g-eng 哽埂峺庚暅更梗椩畊綆緪绠羹耕耿赓郠鲠鶊
+g-ong 供公共功厷塨宫宮工巩幊廾弓恭愩拱拲攻杛栱汞珙肱蚣觥贡躬鞏龔龚
+g-ou 佝冓勾垢够姤媾岣彀构枸構沟煹狗笱篝緱缑苟褠觏诟購购遘鉤钩鞲
+g-u 估傦古呱咕唃啒嘏固堌姑孤尳崓崮愲扢故柧梏棝榖榾毂汩沽泒牯痼皷皼盬瞽祻稒穀笟箍縎罟股臌苽菇菰蛄蛊觚詁诂谷轂轱辜逧酤钴锢雇顾骨鲴鸪鹄鹘鼓
+g-ua 刮剐剮卦叧寡挂掛栝瓜罣聒胍褂诖鸹
+g-uai 乖叏夬怪恠拐掴摑枴
+g-uan 倌关冠官悹悺惯掼摜棺毌泴涫潅灌琯瓘瘝盥祼筦管罐莞观貫贯輨錧鏆鑵關馆鳏鸛鹳
+g-uang 侊俇光咣垙姯广廣撗桄洸灮犷胱逛
+g-uei 亀佹傀刽刿劊匦匭厬圭垝妫姽媯嫢嬀宄嶡巂帰庋廆归攱晷柜桂桧椝槶槻槼檜櫃歸氿湀炔珪瑰璝瓌癸皈瞡硅祪簋膭蓕规诡贵跪轨邽闺鬶鬼鱥鲑鳜龜龟
+g-uen 丨惃棍滚璭磙绲衮袞辊鮌鲧
+g-uo 呙咼啯国國堝墎崞幗彉彍惈果椁槨淉濄猓瘑腘菓虢蜾蝈裹过過郭鈛鍋锅馃馘
+h- 噷
+h-a 哈奤蛤铪
+h-ai 亥咍嗐嗨妎孩害氦海还醢骇骸
+h-an 丆函含哻喊嫨寒屽岾崡嵅悍憨憾捍撖撼旱晗暵汉汗浛涵澏瀚焊焓熯猂睅筨罕翰菡蚶螒邗邯酣闬阚韩頷顸颔鼾
+h-ang 夯斻杭珩笐绗航蚢貥
+h-ao 傐儫号哠嗥嘷噑嚎壕好悎昊晧暭曍椃毫浩淏滈濠灏灝獆獋皓皞皡皥秏籇耗蒿薅蚝蠔豪貉郝鄗鎬颢
+h-e 何劾合呵和啝喝嗬垎壑峆曷柇核楁河涸渮焃煂燺狢癋皬盉盍盒禾秴粭翮荷菏蚵螛褐诃贺赫郃鑉阂阖鞨颌饸鶴鹖鹤龁龢
+h-ei 嘿潶黑
+h-en 佷很恨拫狠痕
+h-eng 亨哼堼姮恆恒悙桁横橫蘅衡鑅鴴鸻
+h-ong 仜叿吽哄垬妅娂宏弘泓洪渹澒烘硔竑粠紅紭綋红纮翃苰薨虹訇讧谹轰鉷銾鋐鍧闀闂闳魟鸿黉
+h-ou 侯候厚后吼喉垕堠帿後洉犼猴睺篌糇豞逅骺鲎齁
+h-u 乎乕乥互呼唬唿囫垀壶壷嫭嫮寣岵帍弖弧忽怘怙惚戯户戽扈抇护搰摢斛昈曶楜槲槴汻沪浒湖滹烀煳狐猢琥瑚瓠祜笏箶粐糊綔縠胡膴苸葫蔛虎蝴觳鄠鍙餬鹕鹱
+h-ua 划化华哗埖姡婲婳嫿崋搳摦撶杹枠桦椛槬樺滑猾画畫花芲话釪鋘铧骅
+h-uai 咶坏壊徊怀槐淮褢踝
+h-uan 唤喚喛圜奂嬛宦寰峘嵈幻患愌懽换換擐桓梙欢洹浣涣渙漶澣澴焕煥獾环瑍環瓛痪瘓睆絙緩繯缓缳萑豢轘逭郇锾阛驩鬟鲩鹮
+h-uang 凰喤崲巟幌徨怳恍惶愰慌晃曂朚櫎湟滉潢煌熀獚瑝璜癀皇皝皩磺篁簧肓荒葟蝗衁谎遑鍠鐄隍韹鱑鳇黃黄
+h-uei 会僡卉咴哕喙噕嚖回囬圚孈幑廽彗彙徽恚恛恢恵悔惠慧拻挥晖晦會槥橞檅櫘殨毀毁汇泋洃洄浍滙濊灰烩煇珲痐睳瞺秽篲绘缋翚翬茴荟蕙薈虺蛔蟪袆譭讳诙诲贿辉迴鐬闠阓隓隳麾
+h-uen 倱堚婚忶惛慁掍昏昬梡棔浑涽混渾溷琿繉荤诨閽阍馄魂鼲
+h-uo 伙佸俰剨吙嚯夥奯惑或捇攉曤楇活漷濩火癨眓砉祸秮耠获藿蠖豁货邩鈥鑊钬锪镬霍
+j-i 丌乩亟亽伋伎佶偈偮兾冀几击剂剞剤勣卙即及叽吉咭哜唧嗘嚌圾垍基墼妓姞姫姬嫉季寂寄屐岌峜嵆嵇嵴嶯己幾廭彶忌忣急悸惎愱戟戢技挤掎擊敧旡既暨暩曁机极枅棘楫檝檵櫅殛汲泲洎济済漈潗激濈犄犱狤玑璣畸畿疾痵瘠矶祭禨积稷稽穄笄笈箕籍紀紒級緝績繋繼级纪继绩缉罽羁肌脊膌臮芨芰茤荠蓟蕺藉虀虮裚襀覊觊記諅计讥记诘谻赍跡跻跽蹐蹟輯辑迹鍓鐖际集霁饥骥髻鬾鰶鱀鲚鲫鶺鸡鹡麂齌齎齑
+j-ia 价佳假傢價加叚嘉埉夹夾婽嫁家岬幏忦戛戞斝架枷梜槚泇浃珈甲痂瘕稼笳胛茄荚葭蛱袈袷贾跏迦郏鎵钾铗镓頬颊駕驾
+j-ian 件俭倹健僭儉兼冿减剑剪劍劎囏囝坚堅墹奸姦尖幵建彅惤戋戔戬拣挸捡搛枧柬栫梘检検椾楗榗樫檢歼毽洊涧渐湔湕溅漸澗濺瀽煎熸牮犍玪监監睑睷瞼硷碱笕笺简箭篯簡繝缄缣翦肩腱舰艰茧荐菅蒹蔪裥见謇譾谏谫贱趼践蹇釼鉴鐗鐧鑳锏键間间鞬鞯饯鲣鳒鹣鹼
+j-iang 僵匠壃奖姜将將嵹弶彊桨櫤殭江浆犟獎疆礓糨绛缰耩膙蒋蔣薑螿講讲豇酱醤降韁鱂鳉
+j-iao 交佼侥僥僬儌剿劋叫嘦噍噭姣娇峤徺徼恔憍憿挢搅摷撹攪敎教敫斠晈椒浇湫湬滘灚焦煍狡獥珓璬皎皦矫礁窖笅簥绞缴胶脚膲艽茭蕉虠蛟蟜蟭角譥跤轿较郊酵醮鐎铰饺骄鲛鹪
+j-ie 介借倢偼傑刼劫劼卩喈嗟堺姐婕嫅孑尐屆届岕崨悈戒截拮捷接揭杢杰桀椄楐楬榤檞洁湝滐煯玠界畍疖疥痎皆睫碣秸竭節結絜结羯节芥蚧街解讦诫阶颉骱鲒
+j-in 仅今伒僅兓劲卺唫噤埐堇妗嫤嬧寖尽嶜巹巾廑斤晋枃槿殣津浸溍濅烬煡珒琎瑾璡盡矜矝禁筋紟紧縉缙荩衿襟覲觐觔谨赆近进進金釿钅锦靳饉馑黅
+j-ing 井京亰俓倞儆兢净凈刭剄坕坙境婧宑弪弳径徑惊憬敬旌景晶暻桱梷橸泾浄淨燝猄獍璟璥痉睛穽竞竟竫競竸粳精經经肼胫腈茎荆菁蟼警踁迳镜阱靓靖静靜颈鲸麖鼱
+j-iong 冂冏囧埛扃澃炅炯烱煚熲窘蘏迥颎駉
+j-iou 久九僦厩咎啾就廄揪救旧朻柩桕欍殧灸牞玖疚究糺紤纠臼舅赳酒阄韭鬏鸠鹫
+j-v 举乬侷俱倨具冣剧勮句咀啹埧姖婅寠局居屦崌巈巨惧懅抅拒拘拠挙挶据掬昛桔梮椇椈椐榉榘橘沮泃泦洰湨炬焗犋狙琚疽矩窭粔粷罝聚舉艍苣苴莒菊菹蒟蜛袓裾詎讵趄距跼踞蹫輂遽醵鉅钜锔锯閰雎鞠鞫飓驹鮈鴡龃
+j-van 倦劵勌勬卷呟埍姢娟巻捐涓狷眷绢脧臇蔨蠲鄄鎸鐫锩镌隽鹃
+j-ve 倔傕决劂勪厥噘噱嚼屫崛弡憰抉挗掘撅攫桷橛橜欔殌決泬灍爵獗玦珏瑴瘚矍矡絕絶绝芵蕨觉譎诀谲貜蹶蹻鐍鐝钁镢駃
+j-vn 俊儁军君均寯峻捃桾浚濬焌珺畯皹竣箘箟莙菌蚐軍郡鍕钧馂骏鲪麇麕
+k-a 卡咔咖喀垰胩裃鉲
+k-ai 凯剀剴塏嵦开忾恺愒愾慨揩暟楷烗鎎鐦铠锎锴開闿
+k-an 侃偘刊勘坎堪崁嵁惂戡槛檻看瞰矙砍磡竷莰衎龕龛
+k-ang 亢伉囥嫝嵻康忼慷扛抗槺漮炕犺砊穅糠鏮钪闶鱇
+k-ao 丂尻拷栲洘烤犒考铐靠
+k-e 克刻剋匼可咳嗑坷壳客尅岢嵑嵙恪愙搕敤柯棵榼氪渴溘牁珂疴瞌磕礊科稞窠缂苛蝌课趷轲钶锞顆颏颗騍髁
+k-en 啃垦恳懇掯肯裉褃龈
+k-eng 吭坑挳硁硻鍞铿阬
+k-ong 倥埪孔崆恐悾控涳硿空躻
+k-ou 冦口叩寇扣抠敂滱眍窛筘芤蔻釦
+k-u 刳哭喾嚳堀库枯瘔矻秙窟绔苦袴裤酷骷
+k-ua 侉咵垮夸姱挎胯跨銙骻
+k-uai 侩哙噲块墤巜快狯獪筷脍蒯郐鲙
+k-uan 宽寬款歀髋
+k-uang 儣况劻匡哐圹壙夼忹恇懭旷昿曠框洭爌狂狅眶矌矿穬筐絋纩诓诳贶軠邝
+k-uei 亏匮喟喹夔奎媿尯巙悝愦愧戣揆暌楏樻櫆溃潰煃盔睽瞆窥簣聩葵蒉虁蝰跬逵鍨隗餽馈馗骙魁
+k-uen 困坤堃壸尡崐崑悃捆昆焜熴琨睏祵稛綑裈裩貇醌锟閫阃髡鲲鹍
+k-uo 廓扩拡括挄擴桰筈葀蛞闊阔霩鞹韕頢
+l-a 剌啦喇垃拉旯楋溂砬磖翋腊蜡辣邋镴
+l-ai 來倈唻崃崍徕来梾棶涞濑瀬癞睐籁莱赉赖铼鵣
+l-an 兰厱嚂壈婪嬾岚嵐惏懒拦揽攬斓栏榄欄滥漤澜灠烂爛篮缆罱蓝蘭褴襕襤览谰钄镧阑
+l-ang 啷埌嫏廊朗桹榔樃浪烺狼琅瑯硠稂莨蒗蜋螂郎郞鎯锒閬阆
+l-ao 佬僗劳咾唠姥嫪崂恅憦捞栳橑橯涝潦澇烙牢珯痨磱簩粩老耂耢荖軂轑酪醪鐒铑铹髝
+l-e 乐了叻忇楽樂泐竻肋饹鳓
+l-ei 儡勒嘞垒壘嫘擂樏櫐欙泪洡涙畾癗磊磥礌类累纇缧罍羸耒腂蕾诔轠酹鑸镭雷類颣鱩鸓
+l-eng 倰冷堎塄崚愣棱楞睖稜踜
+l-i 丽例俐俚俪傈儷刕利剺劙力励历厉厘厤厲吏呖哩唎唳喱嚟嚦娌嫠峛廲悡悧悷戾搮攦攭曆曞朸李枥栎栗栛梨梩棙樆檪櫔櫟欐歷沥浬涖溧漓澧瀝犁狸猁理琍瑮璃瓑瓥疠疬痢癧皪砅砺砾礼禮离立笠篥篱粒粝粴缡罹苈荔莅莉藜蛎蜊蟸蠡裏裡詈豊跞轹逦郦醴里釐锂隶隷離骊鱺鲡鲤鳢鴗鹂麜黎黧
+l-ia 俩
+l-ian 亷僆堜奁嫾嬚帘廉怜恋憐戀摙敛斂梿楝殓殮浰涟湅潋濂濓炼燫琏簾練縺练联聯脸臁莲蔹蘝蠊裢裣褳襝连連錬鍊鎌鏈鐮链镰鰱鲢
+l-iang 两亮俍兩凉啢喨墚晾梁椋樑湸粮粱良蜽谅踉辆量魉魎
+l-iao 僚叾嘹寥寮尞尥屪嵺嶛廖撂撩敹料暸曢燎獠疗療瞭簝繚缭聊蓼蟟蹽辽遼鐐钌镣鷯鹩
+l-ie 儠冽列劣咧埒埓姴挒捩栵洌烈煭猎睙裂趔躐迾鬣鮤鴷
+l-in 临亃冧凛吝啉崊嶙廪懍懔拎晽林檩淋獜琳璘疄痳癝瞵磷箖粦粼膦菻蔺赁躏辚遴邻霖驎鱗鳞麐麟
+l-ing 令伶凌另呤囹夌姈岭岺彾掕棂泠灵炩爧玲瓴皊祾笭绫羚翎聆舲苓菱蛉袊詅酃鈴铃陵零領领鯪鲮鸰齡龄
+l-iou 六刘塯媹嵧旈旒柳桺榴橮流浏溜熘琉留疁瘤硫绺蹓遛鎏鏐锍镏镠雡霤飗馏骝鶹鹠鹨
+l-ong 咙嚨垄垅屸嶐拢曨栊梇槞泷湰珑瓏癃眬矓砻礲窿笼聋胧茏躘鑨陇隆霳龙
+l-ou 偻剅喽娄婁嵝嶁慺搂摟楼樓溇漊漏瘘瘺篓耧蒌蝼镂陋鞻髅
+l-u 侓僇剹勠卢卤噜嚕嚧圥垆塶塷娽峍庐廬彔录戮掳摝撸擄枦栌椂樐樚橹櫓櫨氇泸淥渌漉潞澛瀘炉玈璐瓐甪盝盧矑碌祿禄穋箓簏簬簵粶胪舻芦菉蘆虏赂路轳辂辘逯録鏀鏴鐪镥陆露颅騄鲁鲈鸬鹭鹿麓
+l-uan 乱亂卵圞娈孪峦挛攣曫栾欒滦脔銮鑾鸞鸾
+l-uen 仑伦囵崘崙惀抡棆沦纶耣论踚轮陯
+l-uo 倮儸啰摞曪椤欏泺洛洜漯猡珞瘰癳硦箩络罗羅腡荦萝落蓏螺蠃裸逻鏍鑼锣雒骆骡
+l-v 侣侶儢吕垏寽屡履嵂律捋旅梠榈櫖櫚氯滤率祣穭箻繂绿缕膂葎虑褛鋁铝閭闾馿驴
+l-ve 掠擽略畧锊
+m-a 吗嘛妈媽嬤嬷孖杩獁玛瑪码祃蚂蟆鎷马骂麻
+m-ai 买劢卖埋脉荬迈邁霾鷶麥麦
+m-an 僈墁姏嫚屘幔悗慢摱曼槾満满漫熳獌睌瞒缦蔓蛮螨谩鄤鏋镘鞔馒鬘鳗
+m-ang 吂尨忙杧氓漭牤牻痝盲硥硭笀芒茫莽蛖蟒蠎邙铓駹
+m-ao 冃冇冐冒卯堥峁帽懋旄昴枆柕楙毛氂泖牦犛猫瑁眊瞀矛耄茂茅茆蓩蟊袤貌贸鄚鄮酕铆锚髦髳
+m-e 么嚒嚜麼
+m-ei 坆妹媒媚媺寐嵄嵋抺挴旀昧枚梅楣槑毎每沒没沬浼渼湄湈煤玫眉眛矀禖篃美苺莓袂郿酶镁镅霉鬽魅鹛
+m-en 们們悶懑扪椚焖璊钔門门闷
+m-eng 儚冡勐夢孟懜懞懵擝曚朦梦檬濛猛獴甍盟瞢矇礞艋艨萌蒙虻蜢蝱蠓锰霿饛鯭鹲
+m-i 侎冞冪咪嘧塓孊宓密峚幂幎弥弭彌攠敉櫁汨沵泌洣渳瀰灖爢猕瓕眯瞇祢禰秘簚米粎糜糸縻羋脒芈蒾藌蘼蜜觅谜谧迷醚靡麋麿
+m-ian 偭免冕勉勔喕娩婂宀棉檰櫋沔渑湎眄眠矊緜緬绵缅腼面靣麵
+m-iao 喵妙庙描杪淼渺眇瞄秒緢緲缈苗藐邈鹋
+m-ie 乜吀咩孭懱搣滅灭篾蔑蠛
+m-in 刡垊姄岷崏忞悯惽愍慜抿敏敯旻旼暋民泯湣潣珉琘皿砇笢簢緡缗蠠闵闽鳘黾
+m-ing 佲冥名命姳明暝朙椧洺溟眀眳瞑茗蓂螟酩铭鳴鸣
+m-iou 谬
+m-o 劘嚩塻墨妺嫫嫼寞尛帓帞庅懡抹摩摸摹昩末枺模殁沫湐漠獏瘼眜眽眿磨秣粖絈耱膜茉莫蓦藦蘑謩谟貊貘銆鏌镆陌靺馍魔麽默
+m-ou 侔哞恈某牟眸繆缪蛑谋鍪
+m-u 亩募坶墓姆幕幙慕拇暮木楘母毪沐牡牧牳畝畞目睦砪穆苜鉧钼雮
+n-a 乸吶呐哪娜拏拿捺納纳肭衲豽貀那鎿钠镎靹
+n-ai 乃奈奶嬭柰氖渿熋耐腉艿萘迺鼐
+n-an 南喃囡婻枏柟楠湳男腩莮赧难難
+n-ang 乪囊囔攮曩馕齉
+n-ao 呶垴孬峱巎恼挠淖猱瑙硇脑腦臑蛲铙闹
+n-e 呢讷
+n-ei 內内馁
+n-en 嫩嫰恁
+n-eng 能
+n-i 伱伲你倪儗匿坭妮妳嫟孴尼怩惄拟旎昵暱棿檷氼泥溺狔猊睨縌聣腝腻臡蜺觬逆铌霓鲵麑
+n-ian 哖唸埝姩年廿念拈捻撚撵碾艌蔫辇辗鲇鲶黏
+n-iang 娘嬢孃酿
+n-iao 嫋嬝嬲尿脲茑袅褭鸟
+n-ie 啮喦嗫圼孽帇捏敜枿槷涅湼糵聂臬菍蘖蹑躡鎳鑷钀镊镍陧颞齧
+n-in 您拰脌
+n-ing 佞儜凝咛宁寕寗寜寧拧柠檸泞狞獰甯聍鬡
+n-iou 妞忸扭牛纽钮
+n-ong 侬儂农哝弄浓濃癑秾脓襛
+n-ou 啂槈檽耨鎒鐞
+n-u 傉努奴孥弩怒砮胬驽
+n-uan 暖煖
+n-uo 傩喏愞懦挪搦糯诺锘
+n-v 女恧朒沑籹衄钕
+n-ve 疟瘧硸虐
+p-a 啪帕怕杷潖爬琶舥葩趴
+p-ai 俳哌徘拍排棑派湃牌簰簲蒎
+p-an 判叛拚搫攀槃沜泮洀溿潘爿畔畨盘盼磐蟠袢襻蹒鋬鑻鞶
+p-ang 乓厐厖嗙嫎庞彷徬旁滂耪胖螃逄雱鳑
+p-ao 刨匏咆垉庖抛拋泡炮炰狍疱砲礮脬袍跑麅
+p-ei 佩呸培姵嶏帔斾旆柸沛珮胚裴赔辔配醅锫陪霈馷
+p-en 呠喷噴湓瓫盆
+p-eng 倗剻嘭堋弸彭怦恲憉抨挷捧朋梈棚椖槰澎烹砰硼碰竼篷膨蓬蟚蟛輣髼鹏
+p-i 丕仳伓伾僻劈匹啤噼嚊嚭圮坯埤壀媲嫓屁崥庀悂批披旇枇毗毘毞淠潎狓琵甓疋疲痞癖皮睥砒紕纰罴羆脾腗芘蚍蜱譬貔辟邳郫鈚铍陴霹髬鲏鸊鼙
+p-ian 偏囨楄楩片犏篇翩胼谝蹁鍂騗骈骗
+p-iao 僄剽嘌嫖彯慓漂瓢瞟票縹缥薸螵顠飄飘
+p-ie 嫳撇氕瞥苤
+p-in 品嚬姘嫔嬪拼榀牝矉聘蠙貧贫频颦
+p-ing 乒俜凭呯坪娉屏岼帡帲平枰檘洴瓶苹萍蘋评鲆
+p-o 叵坡婆岶敀昢桲泊泼洦潑珀皤破笸粕蒪迫鄱钋钷颇魄
+p-ou 剖咅婄抔捊掊箁裒
+p-u 仆匍噗圃埔墣扑撲攴攵普曝朴樸浦溥濮瀑璞脯舖莆菩葡蒱蒲谱贌蹼酺鐠铺镤镨
+q-i 七乞亓亝企俟倛僛其凄启呮啓嘁器圻埼奇契妻婍屺岂岐崎嵜帺弃忔悽愭憩懠戚掑攲旂旗暣期杞柒栔栖桤桼棄棊棋棨棲榿槭櫀欺歧气氣汔汽沏泣淇淒湇漆炁猉玘琦琪畦砌碁碕碛祁祇祈祺禥簯簱粸紪綦綮绮缼耆脐芑芪萁萋葺蕲蚑蛴褀讫起跂蹊迄郪錡锜颀骐骑鬐鳍麒齐
+q-ia 恰愘拤掐洽葜髂
+q-ian 乾仟仱伣佥俔倩偂儙凵前千嗛堑壍岍嵌悓悭愆慊扦拑掔掮揵搴杄槧檶欠歉汧浅潜灊牵瓩皘签箝箞簽籤縴缱肷脥芊芡茜蒨虔褰谦谴迁遣钎钤钱钳铅阡靬顅骞鹐黔黚
+q-iang 丬呛唴墏墙墻嫱嶈強强戕戗抢枪槍樯炝繈羌羟腔蔷薔蘠蜣謒跄蹡鎗锖锵镪
+q-iao 乔侨俏僑僺劁墝墽峭嵪巧悄愀憔撬敲桥槗樵橇殻瞧硗硚窍繑缲翘荞譙诮谯跷鄡鍫鍬锹陗鞒鞘
+q-ie 且切妾怯悏惬愜挈洯癿窃竊笡箧蛪踥郄鍥鐑锲
+q-in 亲侵勤吣嗪噙埁嫀寑寝嶔揿搇撳擒昑梫檎沁溱珡琴瘽禽秦笉綅芩芹螼衾親赾钦锓骎鬵
+q-ing 倾剠卿圊埥寈庆庼情擎晴暒檠檾櫦殑氢氫氰淸清甠磬箐罄苘蜻請謦请轻鑋青頃顷鲭黥
+q-iong 惸焪琼瓊睘瞏穷穹竆筇芎茕蛩蛬跫邛銎
+q-iou 丘俅叴囚坵巯巰楸殏毬求泅浗渞湭球璆皳秋糗萩虬蚯蝤裘訄逎逑遒邱酋釚銶鞦鞧鳅
+q-v 伹佉刞劬区厺去取坥娶屈岴嶇抾敺曲朐欋氍渠璩癯瞿磲祛竘粬紶翑胠臞菃蕖蘧蛆蛐蟝蠼衢袪覰覷覻觑诎趋趣躯鑺閴闃阒驱鸜鸲麴麹黢鼩龋
+q-van 佺全券劝圈埢悛惓拳搼权棬椦權泉洤湶烇犬犭瑔畎痊筌绻荃蜷詮诠醛铨颧鬈鰁
+q-ve 却卻埆塙墧崅悫愨榷瘸皵硞确碏碻缺阕阙雀鹊
+q-vn 囷夋宭帬羣群裙逡
+r-an 冉嘫姌染橪然燃繎苒蚦蚺髯
+r-ang 儴嚷壌壤攘瀼瓤禳穰蘘让躟
+r-ao 娆扰桡橈绕饶
+r-e 惹热熱
+r-en 人亻仁仞任刃刄壬妊姙屻岃忈忍忎朲梕棯秹稔紝絍纫荏衽认轫韧飪饪魜
+r-eng 仍扔礽
+r-i 日鈤驲
+r-ong 傇冗坈媶嫆嬫容峵嵘戎曧栄榕溶熔狨绒肜茸荣蓉蝾融鎔镕
+r-ou 厹揉柔渘粈糅肉葇蹂鍒鞣
+r-u 乳儒入嗕嚅如媷嬬孺帤曘杁汝洳溽濡筎缛茹蓐薷蠕褥襦辱邚鄏铷
+r-ua 挼
+r-uan 偄壖朊礝緛软阮
+r-uei 叡枘桵汭瑞睿芮蕊蕤蚋蜹锐
+r-uen 润潤閏闰
+r-uo 偌嵶弱焫爇箬若蒻鄀鰯
+s-a 仨卅挲摋撒櫒泧洒潵脎萨鈒钑靸颯飒
+s-ai 噻塞愢揌簺腮赛鳃
+s-an 三仐伞俕傘叁帴弎散毵糁糣繖馓
+s-ang 丧嗓搡桑颡
+s-ao 埽嫂慅扫搔溞瘙缫臊骚髞鳋
+s-e 啬歰洓涩濇琗瑟瘷穑繬色铯
+s-en 森槮
+s-eng 僧
+s-i 丝亖佀価俬兕凘厮厶司咝嗣嘶四姒寺巳廝思撕斯杫楒死汜泗泤洍涘澌瀃牭磃祀禩私笥絲緦纟缌耜肆蕬蛳鈶锶飤飼饲驷鸶
+s-ong 凇娀宋崧嵩嵷忪怂悚愯慫松枩柗淞竦耸菘讼诵送鎹颂
+s-ou 叜叟嗖嗽嗾廋搜擞擻溲瞍籔艘蒐薮螋锼颼飕馊
+s-u 俗傃僳嗉塑夙宿愫愬憟橚泝涑溯潚潥珟甦稣窣簌粛粟素肃膆苏訴诉谡速遬酥骕
+s-uan 匴狻痠笇算蒜酸
+s-uei 亗倠夊岁嵗歲歳濉燧瓍眭睢砕碎祟穗綏繀繐繸绥荽虽谇遂邃鐩隋随隧隨髓
+s-uen 孙孫损榫狲笋箰簨荪隼飧
+s-uo 乺傞唆唢嗍嗦娑惢所梭琐睃索缩羧蓑鎈鎻鏁锁鮻
+sh-a 倽傻儍刹剎厦唼啑啥帹杀歃沙煞痧砂箑紗繌纱翣莎萐裟鎩铩閯霎魦鲨
+sh-ai 晒筛簛酾
+sh-an 删剡剼善埏墠墡姗嬗山幓扇掞搧擅敾晱杉椫樿汕潬潸澘炶煽熌珊疝笘縿繕缮膳膻芟苫蟮衫謆讪赡跚邖鄯鐥钐闪陕骟鱓鳝
+sh-ang 上伤商垧墒尙尚恦晌殇殤漡熵绱裳觞赏鑜
+sh-ao 劭勺哨少弰捎旓梢潲烧焼睄稍筲绍艄芍苕蛸邵韶
+sh-e 佘厍奢射弽慑慴捨摄摵歙涉滠灄畬畲社舌舍蛇设赊赦韘麝
+sh-ei 谁
+sh-en 什伸侁呻哂妽姺娠婶审宷屾慎昚棽椹沈深渖渗滲燊珅甚甡申瘆瘮眘矧砷神祳穼紳绅肾胂莘蜃訷诜谂身鯵鲹
+sh-eng 偗剩剰勝升圣墭声嵊昇晠曻枡橳泩湦焺牲生甥盛省眚笙绳胜鍟陞
+sh-i 世丗乭亊事仕似使侍兘势匙十叓史嗜噬埘士失奭始实実室宩寔尸屍屎崼嵵市师師式弑弒忕恃拭拾施时旹是昰時枾柿栻氏浉湜湿炻煶狮矢石示礻祏筮簭籂絁舐舓莳葹蓍虱蚀蝕蝨螫视詩誓識识试诗谥豉豕轼适逝適釈释鈰鍦铈食飠餝饣饰駛驶鲥鲺鳾鸤
+sh-ou 兽収受售垨守寿手扌授收狩瘦绶艏鏉首
+sh-u 书侸倏倐儵叔塾墅姝婌孰尌尗属屬庶恕戍抒捒掓摅数數暑曙書朮术束杸枢树梳樹橾殊殳毹沭淑漱潄潻澍瀭熟疎疏癙秫竖紓纾署腧舒菽蔬薥薯蜀蠴術赎输述鄃鮛黍鼠
+sh-ua 刷唰耍誜
+sh-uai 帅摔甩蟀衰
+sh-uan 拴栓涮闩
+sh-uang 双塽孀樉欆爽鏯雙霜骦
+sh-uei 帨水氵涗涚睡税誰
+sh-uen 吮橓瞬舜顺
+sh-uo 搠朔槊烁獡矟硕箾蒴說说铄
+t-a 他侤塌塔墖她它崉挞搨撻榻牠獭祂褟趿踏蹋遢铊闼鞳鳎
+t-ai 儓冭台坮太忲态抬旲檯汰泰炱炲粏肽胎臺苔薹跆邰酞钛颱鲐
+t-an 倓傝叹坍坛坦埮墰墵壇壜婒忐怹惔憳憻探摊昙檀毯湠滩潭灘炭燂璮痰瘫癱碳磹菼袒覃譚谈谭贪郯醈钽锬顃
+t-ang 伖倘偒傥儻唐啺嘡堂塘帑搪摥棠樘汤淌湯溏烫煻爣瑭矘糖羰膅膛蓎螗螳趟蹚躺醣鎲钂镋镗饄饧
+t-ao 匋咷啕套嫍弢慆掏搯桃梼檮洮涛淘滔祹絛縧绦绹萄讨迯逃醄陶韜韬饕騊鼗
+t-e 忑忒慝特蟘鋱铽
+t-eng 滕熥疼痋縢腾藤誊邆騰
+t-i 体倜偍剃剔厗啼嚏屉屜崹悌悐惕惖挮提擿替梯殢洟涕漽禵稊綈緹绨缇荑薙裼踢蹄蹏軆逖醍銻鍗锑題题騠體髰鯷鳀鶗鷈鷉鹈
+t-ian 唺填天屇忝恬悿掭搷晪殄添湉甜田畋畑畠腆舔菾鍩阗靦餂
+t-iao 佻岧庣挑朓条條眺祒祧窕笤粜絩脁蓨蜩跳迢鋚鞗髫鯈鲦龆
+t-ie 呫帖怗萜貼贴鐡鐵铁餮
+t-ing 亭侹停厅厛听圢婷嵉庭廷挺桯梃楟榳汀渟烃烴烶珽町筳綎耓聤艇莛葶蜓閮霆鞓颋
+t-ong 仝佟僮勭同哃嗵峂峝庝彤恸捅朣桐桶樋橦潼炵獞痛眮瞳砼秱童筒筩粡統统茼衕通酮铜鲖
+t-ou 偷头投敨綉緰透钭頭骰
+t-u 兔凸吐图圖圗土堍宊屠峹嶀徒怢悇梌涂湥潳瘏秃稌突荼菟葖途酴鍎钍鵚鷋
+t-uan 剸团団團彖慱抟檲湍湪疃貒鏄
+t-uei 僓尵推煺穨腿蛻蜕褪退颓
+t-uen 吞呑屯暾氽涒焞臀豚饨鲀
+t-uo 乇仛佗侂咃唾坨妥媠庹彵托拓拖杔柝椭橐毤沰沱砣箨脱讬跎酡陀陁驮驼鸵鼍
+x-i 习係傒僖兮凞卌厀吸呬咥唏唽喜嘻嚱墍夕奚媳嬉屃屣屭嶲希席徆徙徯忚忥怬恄恓息悉悕惁惜慀戏扱昔晞晰晳暿曦析枲桸椞椺槢橀檄欷氥汐洗浠淅溪潟烯煕熄熙熹熺熻牺犀玺瘜皙盻瞦矖矽硒磶礂禊禧稀稧穸窸粞系細细绤羲翕肸膝舃舄舾菥葸蓰虩蜥螅蟋蟢蠵袭襲西覤觋谿豀豨赥躧郤醯鉨鉩鎴鑴铣锡闟阋隙隰雟霫饩鬩鱚鳛鸂鼷
+x-ia 下侠傄匣吓嚇圷夏峡懗敮暇柙梺煆狎狭瑕睱瞎硖祫縖罅翈舺虾辖遐鍜鎼鏬閜霞騢鰕黠
+x-ian 仙佡先冼县咸啣垷妶姭娊娴嫌宪尟屳岘峴崄弦憪憲憸挦掀显晛暹杴櫶氙涎澖灦狝猃献獫玁现珗現痫癇癎睍祆筅箲籼粯絃線繊纎纤线羡腺臽舷苋莧莶薟藓蚬衔贤赻跣跹酰醎鍌铦锨閑闲限险陷霰顯馅鲜鹇鹹鼸
+x-iang 乡享亯像勨厢向响嚮姠巷庠廂想楿橡湘珦瓖瓨相祥箱緗缃翔芗葙蚃衖襄详象郷鑲镶項项飨饷香骧鮝鲞
+x-iao 傚効哓哮啸嘯嚣孝宵小崤庨彇效敩晓暁枭枵校櫹殽毊洨消淆潇焇熽猇痚痟皢硝笑筊筱箫綃绡翛肖萧萷虓蟰逍銷销霄驍骁魈鸮
+x-ie 些亵偕偞写冩劦勰协卨卸噧寫屑屟峫廨徢恊愶懈拹挟揳携撷斜暬械楔榍榭歇泄泻洩渫澥瀣燮猲獬紲絏綊緤緳繲绁缬胁脋薢薤藛蝎蟹谐谢邂邪鞋齛
+x-in 伩信俽噺囟孞心忄忻惞新昕欣歆焮芯薪衅訢訫辛鐔鑫锌阠馨
+x-ing 侀倖兴刑型垶姓娙幸形性悻惺擤星杏煋猩瑆皨硎篂腥興荇荥行謃邢醒钘铏陉騂骍
+x-iong 兄凶匂匈夐忷敻汹洶焸熊胸雄
+x-iou 休俢修咻嗅岫庥朽樇溴潃珛琇秀綇繍绣羞脩袖褎貅鎀鏅锈馐髹鸺
+x-v 偦勖勗叙吁呴嘘墟姁婿媭序徐恤戌旭昫晇朂栩槒歔汿洫湑溆烼煦獝盨盱稸窢糈絮續绪续胥蓄蓿虚虛裇許许诩谞酗醑銊鑐需須须顼魆魣
+x-van 儇吅喧嫙宣悬愃揎旋晅暄楦檈泫渲漩炫烜煊玄玹瑄璇璿癣眩眴碹箮縼绚萱衒譞谖轩选選鏇铉镟
+x-ve 乴削坹壆学學岤泶疶穴茓薛血袕谑踅雪靴鳕
+x-vn 伨侚偱勋卂噀嚑坃埙壎寻尋峋巡巺巽廵徇循恂愻旬曛栒殉汛洵浔潠潯灥焄熏燻獯珣窨荀荨蕈薫薰蘍训讯询迅逊鄩醺驯鱏鲟
+z-a 匝咂咋帀拶杂沞砸磼紮臜臢鉔
+z-ai 仔傤儎再哉在宰崽栽洅灾烖甾睵菑载
+z-an 儧儹兂咱揝攒攢昝暂桚灒瓉瓒瓚簪簮糌賛赞趱鄼錾鐕鐟
+z-ang 奘弉牂脏臧葬蔵賍赃駔驵
+z-ao 凿唣噪慥早枣梍棗澡灶燥璪皁皂竃竈糟藻蚤譟趮蹧躁造遭鑿
+z-e 仄伬则則唶啧夨嫧崱帻择昃泽皟礋笮箦舴諎责赜迮
+z-ei 戝贼鱡
+z-en 怎谮
+z-eng 増增憎熷甑缯罾赠鄫锃
+z-i 兹剚吇呰咨啙嗞姉姊姿子字孜孳崰嵫恣栥梓椔淄渍滋滓牸玆眥眦禌秭笫籽粢紫缁胾自芓觜訾谘資赀资辎鍿鎡锱镃髭鲻齍龇
+z-ong 倧偬宗嵏嵕嵸总惣摠朡棕潈熧燪疭瘲碂粽緵縦總纵综腙踪錝鍐鬃鯼
+z-ou 奏揍棷棸楱诹走邹鄹陬驺鲰
+z-u 俎卒唨崒崪族爼祖租箤组蒩诅足鎺鏃镞阻
+z-uan 攥纂纘缵躜鑽钻
+z-uei 厜嘴噿嶊晬最朘栬槜檇祽罪蕞蟕酻醉
+z-uen 尊嶟樽繜遵鐏鳟
+z-uo 佐作侳做唑坐左座怍捽昨椊琢祚筰繓胙莋阼
+zh-a 乍偧劄吒咤哳喳奓宱扎拃挓揸搾札柞柤査栅楂榨渣炸煠牐皻眨砟蚱诈醡鍘铡閘闸霅鮺鲊鲝齄
+zh-ai 债債夈宅寨摘斋榸瘵砦窄粂鉙齋
+zh-an 佔占嫸展崭嶃嶄惉战戦戰斩旃枬栈栴桟棧橏毡氈沾湛盏瞻站粘绽蘸詹邅閚霑颭飐鳣黵
+zh-ang 丈仉仗傽嫜嶂帐帳幛张張彰掌暲杖樟涨漳獐璋瘬瘴章粻胀蟑賬账鄣鏱障
+zh-ao 兆召啁垗妱巶找招昭曌棹沼炤照爪爫皽瞾笊罩肇诏赵趙鍣钊
+zh-e 哲啫喆嗻埑悊折摺晢晣柘浙淛潪着磔粍者蔗蛰蜇褶谪赭辄辙这這遮锗鷓鹧
+zh-en 侦侲圳嫃帧挋振搸斟昣朕枕栕桢榛樼殝浈湞潧珍珎瑧瑱甄畛疹真眹砧祯禛稹箴缜聄胗臻葴蒖蓁薽诊贞赈轸酖錱鎭鎮针镇阵陣震鱵鸩
+zh-eng 争姃媜峥征徰徵怔抍拯挣政整正氶烝爭狰症癥睁睜筝箏蒸證证诤郑钲铮
+zh-i 之侄俧倁值偫儨制劧卮厔只吱咫嗭址坧垁埴執夂姪娡寘峙巵帙帜庢庤廌彘徝志忮恉慹懫戠执扺指挚掷搱摭支旨智枝枳柣栀栉桎梽植椥楖止殖汁沚治滞潌炙畤痔痣直知砋礩祉祗祬秩秷稚穉窒筫紙紩絷織纸织置聀职職肢胝脂至致芝芷蛭蜘螲觯豸质贽趾跖踬蹠軹轵郅酯鋕铚锧阯陟雉駤骘鯯鳷鴙鸷黹
+zh-ong 中仲伀众偅冢塚尰幒彸忠柊汷煄瘇盅种穜终肿腫舯螽衆衷踵蹱重銿鍾鐘钟锺
+zh-ou 伷侜僽冑周呪咒喌噣妯宙州帚昼洲珘甃皱盩箒籀籕粙粥纣绉肘胄舟詋诌赒輈轴酎骤
+zh-u 丶主伫佇住侏劚助劯嘱墸孎宔拄曯朱杼柱株槠橥櫧注洙渚潴灟炢炷烛煮燭猪珠眝瞩砫硃祝祩秼窋竹竺笁笜筑箸紵纻翥舳苎茱著蛀蛛蠋袾詝诛诸豬贮躅軴逐邾钃铢铸陼驻鯺麈
+zh-ua 抓簻髽
+zh-uai 拽跩
+zh-uan 专啭堟嫥孨専專撰瑑砖篆譔赚轉转颛馔
+zh-uang 壮妆庄撞桩梉樁漴焋状粧装裝
+zh-uei 坠墜惴畷硾笍缀缒赘轛追锥隹骓
+zh-uen 准凖準窀肫衠谆迍
+zh-uo 倬劅卓叕啄啅彴拙捉撯擢斀斫晫桌梲棁棳椓櫡汋浊浞涿濯灂灼炪犳窡籗茁诼酌镯鷟
+=一丘之貉 -i q-iou zh-i h-e
+=一了百了 -i l-iao b-ai l-iao
+=一刹那 -i ch-a n-a
+=一朝 -i zh-ao
+=一朝一夕 -i zh-ao -i x-i
+=一模一样 -i m-u -i -iang
+=一目了然 -i m-u l-iao r-an
+=一笑了之 -i x-iao l-iao zh-i
+=一语中的 -i -v zh-ong d-i
+=一走了之 -i z-ou l-iao zh-i
+=一针见血 -i zh-en j-ian x-ie
+=七十二行 q-i sh-i -er h-ang
+=万头攒动 -uan t-ou c-uan d-ong
+=三藏 s-an z-ang
+=三重 s-an ch-ong
+=上行 sh-ang h-ang
+=下不了台 x-ia b-u l-iao t-ai
+=下调 x-ia t-iao
+=不了 b-u l-iao
+=不了了之 b-u l-iao l-iao zh-i
+=不甚了了 b-u sh-en l-iao l-iao
+=不省人事 b-u x-ing r-en sh-i
+=不着边际 b-u zh-uo b-ian j-i
+=丑角 ch-ou j-ve
+=东阿 d-ong -e
+=两肋插刀 l-iang l-ei ch-a d-ao
+=中牟 zh-ong m-u
+=中行 zh-ong h-ang
+=丹参 d-an sh-en
+=主角 zh-u j-ve
+=丽都 l-i d-u
+=久别重逢 j-iou b-ie ch-ong f-eng
+=义薄云天 -i b-o -vn t-ian
+=乍暖还寒 zh-a n-uan h-uan h-an
+=乐亭 l-ao t-ing
+=乐亭县 l-ao t-ing x-ian
+=乐器 -ve q-i
+=乐团 -ve t-uan
+=乐坛 -ve t-an
+=乐工 -ve g-ong
+=乐师 -ve sh-i
+=乐府 -ve f-u
+=乐府诗 -ve f-u sh-i
+=乐律 -ve l-v
+=乐手 -ve sh-ou
+=乐曲 -ve q-v
+=乐歌 -ve g-e
+=乐清 -ve q-ing
+=乐理 -ve l-i
+=乐章 -ve zh-ang
+=乐舞 -ve -u
+=乐谱 -ve p-u
+=乐都 l-e d-u
+=乐队 -ve d-uei
+=乐音 -ve -in
+=乘舆 sh-eng -v
+=九重 j-iou ch-ong
+=乱弹 l-uan t-an
+=乱弹琴 l-uan t-an q-in
+=乳臭未干 r-u x-iou -uei g-an
+=了不得 l-iao b-u d-e
+=了不起 l-iao b-u q-i
+=了事 l-iao sh-i
+=了如指掌 l-iao r-u zh-i zh-ang
+=了得 l-iao d-e
+=了悟 l-iao -u
+=了断 l-iao d-uan
+=了然 l-iao r-an
+=了然于胸 l-iao r-an -v x-iong
+=了结 l-iao j-ie
+=了若指掌 l-iao r-uo zh-i zh-ang
+=了解 l-iao j-ie
+=二十八宿 -er sh-i b-a x-iou
+=二重 -er ch-ong
+=二重唱 -er ch-ong ch-ang
+=二重奏 -er ch-ong z-ou
+=二重性 -er ch-ong x-ing
+=交响乐 j-iao x-iang -ve
+=交差 j-iao ch-ai
+=交恶 j-iao -u
+=交行 j-iao h-ang
+=交还 j-iao h-uan
+=京都 j-ing d-u
+=亭长 t-ing zh-ang
+=亲家 q-ing j-ia
+=亲家母 q-ing j-ia m-u
+=人事不省 r-en sh-i b-u x-ing
+=人参 r-en sh-en
+=人参果 r-en sh-en g-uo
+=什物 sh-i -u
+=什锦 sh-i j-in
+=今朝 j-in zh-ao
+=仓卒 c-ang c-u
+=仔猪 z-i zh-u
+=仔细 z-i x-i
+=以牙还牙 -i -ia h-uan -ia
+=伎俩 j-i l-iang
+=众矢之的 zh-ong sh-i zh-i d-i
+=会计 k-uai j-i
+=会计师 k-uai j-i sh-i
+=会长 h-uei zh-ang
+=传记 zh-uan j-i
+=伺机 s-i j-i
+=似乎 s-i h-u
+=似懂非懂 s-i d-ong f-ei d-ong
+=似是而非 s-i sh-i -er f-ei
+=似曾相识 s-i c-eng x-iang sh-i
+=似笑非笑 s-i x-iao f-ei x-iao
+=伽利略 j-ia l-i l-ve
+=伽蓝 q-ie l-an
+=何曾 h-e z-eng
+=佛事 f-o sh-i
+=佛像 f-o x-iang
+=佛光 f-o g-uang
+=佛光寺 f-o g-uang s-i
+=佛典 f-o d-ian
+=佛号 f-o h-ao
+=佛堂 f-o t-ang
+=佛塔 f-o t-a
+=佛学 f-o x-ve
+=佛家 f-o j-ia
+=佛寺 f-o s-i
+=佛山 f-o sh-an
+=佛山市 f-o sh-an sh-i
+=佛手 f-o sh-ou
+=佛教 f-o j-iao
+=佛教徒 f-o j-iao t-u
+=佛殿 f-o d-ian
+=佛法 f-o f-a
+=佛爷 f-o -ie
+=佛牙 f-o -ia
+=佛珠 f-o zh-u
+=佛祖 f-o z-u
+=佛经 f-o j-ing
+=佛罗伦萨 f-o l-uo l-uen s-a
+=佛门 f-o m-en
+=佛门弟子 f-o m-en d-i z-i
+=佛陀 f-o t-uo
+=佛龛 f-o k-an
+=供给 g-ong j-i
+=供给制 g-ong j-i zh-i
+=便宜 p-ian -i
+=便宜货 p-ian -i h-uo
+=便血 b-ian x-ie
+=保长 b-ao zh-ang
+=信差 x-in ch-ai
+=倔强 j-ve j-iang
+=借尸还魂 j-ie sh-i h-uan h-uen
+=借花献佛 j-ie h-ua x-ian f-o
+=停泊 t-ing b-o
+=偿还 ch-ang h-uan
+=傀儡 k-uei l-ei
+=像模像样 x-iang m-u x-iang -iang
+=兄长 x-iong zh-ang
+=充塞 ch-ong s-e
+=光栅 g-uang sh-an
+=克什米尔 k-e sh-i m-i -er
+=免不了 m-ian b-u l-iao
+=兔起鹘落 t-u q-i h-u l-uo
+=党参 d-ang sh-en
+=全军覆没 q-van j-vn f-u m-o
+=公差 g-ong ch-ai
+=六安 l-u -an
+=关卡 g-uan q-ia
+=内省 n-ei x-ing
+=内行 n-ei h-ang
+=军乐 j-vn -ve
+=军乐队 j-vn -ve d-uei
+=军长 j-vn zh-ang
+=农行 n-ong h-ang
+=冷颤 l-eng zh-an
+=出头露面 ch-u t-ou l-ou m-ian
+=出差 ch-u ch-ai
+=出没 ch-u m-o
+=出没无常 ch-u m-o -u ch-ang
+=出落 ch-u l-a
+=出血 ch-u x-ie
+=刀削 d-ao x-iao
+=分行 f-en h-ang
+=切削 q-ie x-iao
+=列传 l-ie zh-uan
+=列车长 l-ie ch-e zh-ang
+=刚劲 g-ang j-ing
+=刚正不阿 g-ang zh-eng b-u -e
+=刚直不阿 g-ang zh-i b-u -e
+=刨床 b-ao ch-uang
+=刨花 b-ao h-ua
+=刨花板 b-ao h-ua b-an
+=利爪 l-i zh-ua
+=别传 b-ie zh-uan
+=刮削 g-ua x-iao
+=刹时 ch-a sh-i
+=刹那 ch-a n-a
+=刻薄 k-e b-o
+=剥皮 b-ao p-i
+=劝降 q-van x-iang
+=加勒比海 j-ia l-e b-i h-ai
+=动弹 d-ong t-an
+=助长 zh-u zh-ang
+=劲射 j-ing sh-e
+=劲敌 j-ing d-i
+=劲旅 j-ing l-v
+=劲风 j-ing f-eng
+=劳什子 l-ao sh-i z-i
+=勒令 l-e l-ing
+=勒索 l-e s-uo
+=勾勒 g-ou l-e
+=匀称 -vn ch-en
+=包扎 b-ao z-a
+=十四行诗 sh-i s-i h-ang sh-i
+=午觉 -u j-iao
+=华达呢 h-ua d-a n-i
+=协调 x-ie t-iao
+=单于 ch-an -v
+=单薄 d-an b-o
+=南乐 n-an -ve
+=卜卦 b-u g-ua
+=卜筮 b-u sh-i
+=卜辞 b-u c-i
+=卜骨 b-u g-u
+=占便宜 zh-an p-ian -i
+=占卜 zh-an b-u
+=卡壳 q-ia k-e
+=卡子 q-ia z-i
+=卷土重来 j-van t-u ch-ong l-ai
+=厂长 ch-ang zh-ang
+=厌恶 -ian -u
+=厚朴 h-ou p-o
+=厚此薄彼 h-ou c-i b-o b-i
+=厚积薄发 h-ou j-i b-o f-a
+=厚薄 h-ou b-o
+=厦门 x-ia m-en
+=县长 x-ian zh-ang
+=参差 c-en c-i
+=参差不齐 c-en c-i b-u q-i
+=参谋长 c-an m-ou zh-ang
+=双重 sh-uang ch-ong
+=反弹 f-an t-an
+=反省 f-an x-ing
+=发人深省 f-a r-en sh-en x-ing
+=发卡 f-a q-ia
+=发还 f-a h-uan
+=受不了 sh-ou b-u l-iao
+=受降 sh-ou x-iang
+=古刹 g-u ch-a
+=古朴 g-u p-iao
+=古都 g-u d-u
+=句读 j-v d-ou
+=另辟蹊径 l-ing p-i x-i j-ing
+=叨扰 t-ao r-ao
+=只争朝夕 zh-i zh-eng zh-ao x-i
+=可恶 k-e -u
+=台长 t-ai zh-ang
+=司务长 s-i -u zh-ang
+=司长 s-i zh-ang
+=吁请 -v q-ing
+=吃里扒外 ch-i l-i p-a -uai
+=各行各业 g-e h-ang g-e -ie
+=同行 t-ong h-ang
+=名角 m-ing j-ve
+=吐蕃 t-u b-o
+=吐血 t-u x-ie
+=吐谷浑 t-u -v h-uen
+=吞没 t-uen m-o
+=吟哦 -in -e
+=否极泰来 p-i j-i t-ai l-ai
+=含情脉脉 h-an q-ing m-o m-o
+=听差 t-ing ch-ai
+=吸着 x-i zh-uo
+=告老还乡 g-ao l-ao h-uan x-iang
+=呜呜咽咽 -u -u -ie -ie
+=呜咽 -u -ie
+=呢喃 n-i n-an
+=呢子 n-i z-i
+=呢绒 n-i r-ong
+=呱呱叫 g-ua g-ua j-iao
+=味同嚼蜡 -uei t-ong j-iao l-a
+=呵叻 k-e l-e
+=呼吁 h-u -v
+=咋呼 zh-a h-u
+=咋舌 z-e sh-e
+=和稀泥 h-uo x-i n-i
+=咔嚓 k-a ch-a
+=咖喱 g-a l-i
+=咬文嚼字 -iao -uen j-iao z-i
+=咯血 k-a x-ie
+=咱家 z-a j-ia
+=咳血 k-e x-ie
+=哨卡 sh-ao q-ia
+=哪吒 n-e zh-a
+=哽咽 g-eng -ie
+=唱主角 ch-ang zh-u j-ve
+=啁啾 zh-ou j-iou
+=商行 sh-ang h-ang
+=商贾 sh-ang g-u
+=啜泣 ch-uo q-i
+=喀什 k-a sh-i
+=喀嚓 k-a ch-a
+=器乐 q-i -ve
+=噱头 x-ve t-ou
+=嚼舌头 j-iao sh-e t-ou
+=嚼舌根 j-iao sh-e g-en
+=回弹 h-uei t-an
+=回纥 h-uei h-e
+=团长 t-uan zh-ang
+=囤积 t-uen j-i
+=囤积居奇 t-uen j-i j-v q-i
+=困难重重 k-uen n-an ch-ong ch-ong
+=固着 g-u zh-uo
+=国乐 g-uo -ve
+=土生土长 t-u sh-eng t-u zh-ang
+=圩场 x-v ch-ang
+=地壳 d-i q-iao
+=地窨子 d-i -in z-i
+=坦率 t-an sh-uai
+=垫圈 d-ian j-van
+=埋怨 m-an -van
+=埋没 m-ai m-o
+=堰塞湖 -ian s-e h-u
+=堵塞 d-u s-e
+=塔什干 t-a sh-i g-an
+=塞音 s-e -in
+=填塞 t-ian s-e
+=增长 z-eng zh-ang
+=增长点 z-eng zh-ang d-ian
+=壅塞 -iong s-e
+=声乐 sh-eng -ve
+=处长 ch-u zh-ang
+=复辟 f-u b-i
+=外传 -uai zh-uan
+=外行 -uai h-ang
+=外行人 -uai h-ang r-en
+=外长 -uai zh-ang
+=大不了 d-a b-u l-iao
+=大埔 d-a b-u
+=大堡礁 d-a p-u j-iao
+=大处着眼 d-a ch-u zh-uo -ian
+=大模大样 d-a m-u d-a -iang
+=大气磅礴 d-a q-i p-ang b-o
+=大腹便便 d-a f-u p-ian p-ian
+=大藏 d-a z-ang
+=大藏经 d-a z-ang j-ing
+=大都 d-a d-u
+=大都会 d-a d-u h-uei
+=大黄鱼 d-ai h-uang -v
+=太行山 t-ai h-ang sh-an
+=央行 -iang h-ang
+=失调 sh-i t-iao
+=奇偶 j-i -ou
+=奇数 j-i sh-u
+=奉还 f-eng h-uan
+=奏乐 z-ou -ve
+=女红 n-v g-ong
+=女角 n-v j-ve
+=好似 h-ao s-i
+=好恶 h-ao -u
+=好逸恶劳 h-ao -i -u l-ao
+=如履薄冰 r-u l-v b-o b-ing
+=如来佛 r-u l-ai f-o
+=如狼似虎 r-u l-ang s-i h-u
+=如胶似漆 r-u j-iao s-i q-i
+=如花似玉 r-u h-ua s-i -v
+=如饥似渴 r-u j-i s-i k-e
+=妄自菲薄 -uang z-i f-ei b-o
+=妙着 m-iao zh-ao
+=威吓 -uei h-e
+=婀娜 -e n-uo
+=婀娜多姿 -e n-uo d-uo z-i
+=嫌恶 x-ian -u
+=嫡长子 d-i zh-ang z-i
+=字模 z-i m-u
+=字里行间 z-i l-i h-ang j-ian
+=孟什维克 m-eng sh-i -uei k-e
+=学长 x-ve zh-ang
+=孱弱 ch-an r-uo
+=官差 g-uan ch-ai
+=官长 g-uan zh-ang
+=定都 d-ing d-u
+=宛似 -uan s-i
+=宝刹 b-ao ch-a
+=宝坻 b-ao d-i
+=宝藏 b-ao z-ang
+=审判长 sh-en p-an zh-ang
+=审度 sh-en d-uo
+=审时度势 sh-en sh-i d-uo sh-i
+=家什 j-ia sh-i
+=家长 j-ia zh-ang
+=家长制 j-ia zh-ang zh-i
+=富商大贾 f-u sh-ang d-a g-u
+=寒伧 h-an ch-en
+=寒颤 h-an zh-an
+=对牛弹琴 d-uei n-iou t-an q-in
+=对称 d-uei ch-en
+=对称性 d-uei ch-en x-ing
+=对称轴 d-uei ch-en zh-ou
+=寻思 x-in s-i
+=封禅 f-eng sh-an
+=射干 -ie g-an
+=尉迟 -v ch-i
+=小传 x-iao zh-uan
+=小便宜 x-iao p-ian -i
+=少不了 sh-ao b-u l-iao
+=尖削 j-ian x-iao
+=尖酸刻薄 j-ian s-uan k-e b-o
+=尿泡 s-uei p-ao
+=尿血 n-iao x-ie
+=局长 j-v zh-ang
+=屏住 b-ing zh-u
+=屏息 b-ing x-i
+=屏气 b-ing q-i
+=属意 zh-u -i
+=州长 zh-ou zh-ang
+=工尺 g-ong ch-e
+=工行 g-ong h-ang
+=工长 g-ong zh-ang
+=左传 z-uo zh-uan
+=巨擘 j-v b-o
+=巨贾 j-v g-u
+=差事 ch-ai sh-i
+=差使 ch-ai sh-i
+=差役 ch-ai -i
+=差旅费 ch-ai l-v f-ei
+=差遣 ch-ai q-ian
+=巴勒斯坦 b-a l-e s-i t-an
+=巷道 h-ang d-ao
+=市长 sh-i zh-ang
+=师长 sh-i zh-ang
+=帝都 d-i d-u
+=干着急 g-an zh-ao j-i
+=年长 n-ian zh-ang
+=广种薄收 g-uang zh-ong b-o sh-ou
+=店长 d-ian zh-ang
+=庭长 t-ing zh-ang
+=建行 j-ian h-ang
+=建都 j-ian d-u
+=开小差 k-ai x-iao ch-ai
+=弄堂 l-ong t-ang
+=弥勒 m-i l-e
+=弥勒佛 m-i l-e f-o
+=弦乐 x-ian -ve
+=弦乐器 x-ian -ve q-i
+=弹冠相庆 t-an g-uan x-iang q-ing
+=弹力 t-an l-i
+=弹劾 t-an h-e
+=弹射 t-an sh-e
+=弹性 t-an x-ing
+=弹性体 t-an x-ing t-i
+=弹琴 t-an q-in
+=弹簧 t-an h-uang
+=弹簧钢 t-an h-uang g-ang
+=弹词 t-an c-i
+=强劲 q-iang j-ing
+=归心似箭 g-uei x-in s-i j-ian
+=归还 g-uei h-uan
+=归降 g-uei x-iang
+=当差 d-ang ch-ai
+=形似 x-ing s-i
+=微薄 -uei b-o
+=心事重重 x-in sh-i ch-ong ch-ong
+=心肌梗塞 x-in j-i g-eng s-e
+=忖度 c-uen d-uo
+=念佛 n-ian f-o
+=总得 z-ong d-ei
+=总长 z-ong zh-ang
+=恐吓 k-ong h-e
+=恫吓 d-ong h-e
+=恰似 q-ia s-i
+=悬崖勒马 x-van -ia l-e m-a
+=慰藉 -uei j-ie
+=憎恶 z-eng -u
+=懂行 d-ong h-ang
+=懒觉 l-an j-iao
+=成行 ch-eng h-ang
+=成都 ch-eng d-u
+=成都市 ch-eng d-u sh-i
+=成都平原 ch-eng d-u p-ing -van
+=成长 ch-eng zh-ang
+=户长 h-u zh-ang
+=所长 s-uo zh-ang
+=扁舟 p-ian zh-ou
+=扎染 z-a r-an
+=扒手 p-a sh-ou
+=扒灰 p-a h-uei
+=扒鸡 p-a j-i
+=打击乐 d-a j-i -ve
+=打击乐器 d-a j-i -ve q-i
+=打颤 d-a zh-an
+=执拗 zh-i n-iou
+=执着 zh-i zh-uo
+=执著 zh-i zh-uo
+=抄没 ch-ao m-o
+=投降 t-ou x-iang
+=护士长 h-u sh-i zh-ang
+=抱佛脚 b-ao f-o j-iao
+=抹布 m-a b-u
+=抽咽 ch-ou -ie
+=拉纤 l-a q-ian
+=拌和 b-an h-uo
+=拍卖行 p-ai m-ai h-ang
+=拓本 t-a b-en
+=拓片 t-a p-ian
+=拔苗助长 b-a m-iao zh-u zh-ang
+=拖沓 t-uo t-a
+=拗不过 n-iou b-u g-uo
+=招行 zh-ao h-ang
+=招降 zh-ao x-iang
+=拜佛 b-ai f-o
+=拥塞 -iong s-e
+=择菜 zh-ai c-ai
+=拱券 g-ong x-van
+=拾级而上 sh-e j-i -er sh-ang
+=挺括 t-ing g-ua
+=捆扎 k-uen z-a
+=换血 h-uan x-ie
+=换行 h-uan h-ang
+=排行 p-ai h-ang
+=排行榜 p-ai h-ang b-ang
+=排长 p-ai zh-ang
+=掺和 ch-an h-uo
+=提防 d-i f-ang
+=揣度 ch-uai d-uo
+=援藏 -van z-ang
+=搀和 ch-an h-uo
+=搅和 j-iao h-uo
+=搅混 j-iao g-uen
+=搪塞 t-ang s-e
+=摇滚乐 -iao g-uen -ve
+=摩挲 m-a s-a
+=攒动 c-uan d-ong
+=攒眉 c-uan m-ei
+=改行 g-ai h-ang
+=放血 f-ang x-ie
+=故伎重演 g-u j-i ch-ong -ian
+=故技重演 g-u j-i ch-ong -ian
+=故都 g-u d-u
+=敲诈勒索 q-iao zh-a l-e s-uo
+=敷衍了事 f-u -ian l-iao sh-i
+=文蛤 -uen g-e
+=无的放矢 -u d-i f-ang sh-i
+=旦角 d-an j-ve
+=旧地重游 j-iou d-i ch-ong -iou
+=旧都 j-iou d-u
+=星宿 x-ing x-iou
+=暖和 n-uan h-uo
+=暴晒 p-u sh-ai
+=曝光 b-ao g-uang
+=曾孙 z-eng s-uen
+=曾祖 z-eng z-u
+=曾祖父 z-eng z-u f-u
+=月氏 -ve zh-i
+=有朝一日 -iou zh-ao -i r-i
+=有模有样 -iou m-u -iou -iang
+=有的放矢 -iou d-i f-ang sh-i
+=服务行业 f-u -u h-ang -ie
+=朝三暮四 zh-ao s-an m-u s-i
+=朝不保夕 zh-ao b-u b-ao x-i
+=朝夕 zh-ao x-i
+=朝夕相处 zh-ao x-i x-iang ch-u
+=朝思暮想 zh-ao s-i m-u x-iang
+=朝日 zh-ao r-i
+=朝气 zh-ao q-i
+=朝气蓬勃 zh-ao q-i p-eng b-o
+=朝阳 zh-ao -iang
+=朝霞 zh-ao x-ia
+=朝露 zh-ao l-u
+=木栅 m-u sh-an
+=木模 m-u m-u
+=未了 -uei l-iao
+=未卜 -uei b-u
+=未卜先知 -uei b-u x-ian zh-i
+=末了 m-o l-iao
+=本行 b-en h-ang
+=朴刀 p-o d-ao
+=机长 j-i zh-ang
+=杀出重围 sh-a ch-u ch-ong -uei
+=杂沓 z-a t-a
+=杉木 sh-a m-u
+=村长 c-uen zh-ang
+=枕藉 zh-en j-ie
+=柏拉图 b-o l-a t-u
+=柏林 b-o l-in
+=柞树 z-uo sh-u
+=柞蚕 z-uo c-an
+=查查 zh-a zh-a
+=栅极 sh-an j-i
+=标的 b-iao d-i
+=栓塞 sh-uan s-e
+=校准 j-iao zh-uen
+=校勘 j-iao k-an
+=校场 j-iao ch-ang
+=校对 j-iao d-uei
+=校本 j-iao b-en
+=校样 j-iao -iang
+=校核 j-iao h-e
+=校正 j-iao zh-eng
+=校注 j-iao zh-u
+=校点 j-iao d-ian
+=校订 j-iao d-ing
+=校长 x-iao zh-ang
+=校阅 j-iao -ve
+=校验 j-iao -ian
+=核儿 h-u -er
+=桑葚 s-ang sh-en
+=桔梗 j-ie g-eng
+=梗塞 g-eng s-e
+=槟榔 b-ing l-ang
+=模具 m-u j-v
+=模子 m-u z-i
+=模板 m-u b-an
+=模样 m-u -iang
+=次长 c-i zh-ang
+=款识 k-uan zh-i
+=歌仔戏 g-e z-i x-i
+=正传 zh-eng zh-uan
+=武行 -u h-ang
+=歪打正着 -uai d-a zh-eng zh-ao
+=段长 d-uan zh-ang
+=殷红 -ian h-ong
+=民乐 m-in -ve
+=气势磅礴 q-i sh-i p-ang b-o
+=水浒传 sh-uei h-u zh-uan
+=求神拜佛 q-iou sh-en b-ai f-o
+=汇丰银行 h-uei f-eng -in h-ang
+=江都 j-iang d-u
+=汤匙 t-ang ch-i
+=沉没 ch-en m-o
+=沉着 ch-en zh-uo
+=沙参 sh-a sh-en
+=没入 m-o r-u
+=没奈何 m-o n-ai h-e
+=没完没了 m-ei -uan m-ei l-iao
+=没收 m-o sh-ou
+=没药 m-o -iao
+=没落 m-o l-uo
+=泄露 x-ie l-ou
+=泊位 b-o -uei
+=波罗的海 b-o l-uo d-i h-ai
+=洋行 -iang h-ang
+=活佛 h-uo f-o
+=流血 l-iou x-ie
+=浅薄 q-ian b-o
+=测度 c-e d-uo
+=浑朴 h-uen p-iao
+=浑身解数 h-uen sh-en x-ie sh-u
+=海参 h-ai sh-en
+=海参崴 h-ai sh-en -uei
+=浸没 j-in m-o
+=消长 x-iao zh-ang
+=涡河 g-uo h-e
+=淡泊 d-an b-o
+=淡薄 d-an b-o
+=淤塞 -v s-e
+=深恶痛绝 sh-en -u t-ong j-ve
+=淹没 -ian m-o
+=温情脉脉 -uen q-ing m-o m-o
+=游说 -iou sh-uei
+=湮没 -ian m-o
+=湮没无闻 -ian m-o -u -uen
+=滋长 z-i zh-ang
+=漂泊 p-iao b-o
+=漯河 t-a h-e
+=潦倒 l-iao d-ao
+=潦草 l-iao c-ao
+=澹台 t-an t-ai
+=灵长目 l-ing zh-ang m-u
+=点着 d-ian zh-ao
+=烹调 p-eng t-iao
+=爪子 zh-ua z-i
+=爵士乐 j-ve sh-i -ve
+=牙龈 -ia -in
+=牟平 m-u p-ing
+=牧畜 m-u x-v
+=犍为 q-ian -uei
+=犯不着 f-an b-u zh-ao
+=犯得着 f-an d-e zh-ao
+=独辟蹊径 d-u p-i x-i j-ing
+=猜度 c-ai d-uo
+=献血 x-ian x-ie
+=率先 sh-uai x-ian
+=率性 sh-uai x-ing
+=率直 sh-uai zh-i
+=率真 sh-uai zh-en
+=率领 sh-uai l-ing
+=班长 b-an zh-ang
+=琢磨 zh-uo m-o
+=瑜伽 -v j-ia
+=瓜蔓 g-ua -uan
+=瓦窑堡 -ua -iao b-u
+=生还 sh-eng h-uan
+=生长 sh-eng zh-ang
+=生长期 sh-eng zh-ang q-i
+=生长激素 sh-eng zh-ang j-i s-u
+=生长点 sh-eng zh-ang d-ian
+=甲壳 j-ia q-iao
+=电子音乐 d-ian z-i -in -ve
+=畜产 x-v ch-an
+=畜养 x-v -iang
+=畜牧 x-v m-u
+=畜牧业 x-v m-u -ie
+=畜牧场 x-v m-u ch-ang
+=番禺 p-an -v
+=番茄 f-an q-ie
+=疏勒 sh-u l-e
+=疑似 -i s-i
+=疯长 f-eng zh-ang
+=瘠薄 j-i b-o
+=白术 b-ai zh-u
+=的哥 d-i g-e
+=的士 d-i sh-i
+=的确 d-i q-ve
+=盛饭 ch-eng f-an
+=目的 m-u d-i
+=目的地 m-u d-i d-i
+=目的性 m-u d-i x-ing
+=目的论 m-u d-i l-uen
+=直截了当 zh-i j-ie l-iao d-ang
+=直率 zh-i sh-uai
+=相似 x-iang s-i
+=相率 x-iang sh-uai
+=相称 x-iang ch-en
+=省亲 x-ing q-in
+=省悟 x-ing -u
+=省视 x-ing sh-i
+=省长 sh-eng zh-ang
+=着凉 zh-ao l-iang
+=着力 zh-uo l-i
+=着墨 zh-uo m-o
+=着急 zh-ao j-i
+=着想 zh-uo x-iang
+=着意 zh-uo -i
+=着手 zh-uo sh-ou
+=着数 zh-ao sh-u
+=着法 zh-ao f-a
+=着火 zh-ao h-uo
+=着眼 zh-uo -ian
+=着眼于 zh-uo -ian -v
+=着眼点 zh-uo -ian d-ian
+=着色 zh-uo s-e
+=着落 zh-uo l-uo
+=着装 zh-uo zh-uang
+=着迷 zh-ao m-i
+=着重 zh-uo zh-ong
+=着重点 zh-uo zh-ong d-ian
+=着陆 zh-uo l-u
+=着魔 zh-ao m-o
+=睡着 sh-uei zh-ao
+=睡觉 sh-uei j-iao
+=督率 d-u sh-uai
+=矿长 k-uang zh-ang
+=破镜重圆 p-o j-ing ch-ong -van
+=硬着陆 -ing zh-uo l-u
+=碌碡 l-iou zh-ou
+=磅礴 p-ang b-o
+=礼乐 l-i -ve
+=礼佛 l-i f-o
+=社长 sh-e zh-ang
+=神似 sh-en s-i
+=神佛 sh-en f-o
+=神出鬼没 sh-en ch-u g-uei m-o
+=禅让 sh-an r-ang
+=科长 k-e zh-ang
+=秘鲁 b-i l-u
+=称心 ch-en x-in
+=称心如意 ch-en x-in r-u -i
+=称职 ch-en zh-i
+=稀薄 x-i b-o
+=稽首 q-i sh-ou
+=穷困潦倒 q-iong k-uen l-iao d-ao
+=空调 k-ong t-iao
+=窥伺 k-uei s-i
+=立传 l-i zh-uan
+=立地成佛 l-i d-i ch-eng f-o
+=站长 zh-an zh-ang
+=简朴 j-ian p-iao
+=管乐 g-uan -ve
+=管乐器 g-uan -ve q-i
+=管弦乐 g-uan x-ian -ve
+=籍没 j-i m-o
+=类似 l-ei s-i
+=粘合剂 n-ian h-e j-i
+=粘土 n-ian t-u
+=粘液 n-ian -ie
+=粘稠 n-ian ch-ou
+=粘结 n-ian j-ie
+=糜子 m-ei z-i
+=系带 j-i d-ai
+=素朴 s-u p-iao
+=繁花似锦 f-an h-ua s-i j-in
+=纤夫 q-ian f-u
+=纤手 q-ian sh-ou
+=纪传体 j-i zh-uan t-i
+=纯朴 ch-uen p-iao
+=纰缪 p-i m-iou
+=纳降 n-a x-iang
+=纷至沓来 f-en zh-i t-a l-ai
+=组长 z-u zh-ang
+=终了 zh-ong l-iao
+=经传 j-ing zh-uan
+=结扎 j-ie z-a
+=给与 j-i -v
+=给予 j-i -v
+=给付 j-i f-u
+=给养 j-i -iang
+=给水 j-i sh-uei
+=络子 l-ao z-i
+=统率 t-ong sh-uai
+=绿林 l-u l-in
+=绿林好汉 l-u l-in h-ao h-an
+=罗刹 l-uo ch-a
+=罚没 f-a m-o
+=羊圈 -iang j-van
+=老佛爷 l-ao f-o -ie
+=老本行 l-ao b-en h-ang
+=耙子 p-a z-i
+=肋骨 l-ei g-u
+=股长 g-u zh-ang
+=胜似 sh-eng s-i
+=胳臂 g-e b-ei
+=胶着 j-iao zh-uo
+=胸椎 x-iong zh-uei
+=脉脉 m-o m-o
+=脉脉含情 m-o m-o h-an q-ing
+=脊椎 j-i zh-uei
+=脊椎动物 j-i zh-uei d-ong -u
+=脊椎骨 j-i zh-uei g-u
+=脖颈 b-o g-eng
+=腰椎 -iao zh-uei
+=膀胱 p-ang g-uang
+=自传 z-i zh-uan
+=自怨自艾 z-i -van z-i -i
+=自省 z-i x-ing
+=自给 z-i j-i
+=自给自足 z-i j-i z-i z-u
+=舍我其谁 sh-e -uo q-i sh-uei
+=般若 b-o r-e
+=船长 ch-uan zh-ang
+=芫花 -van h-ua
+=花呢 h-ua n-i
+=苍劲 c-ang j-ing
+=苍术 c-ang zh-u
+=苦差 k-u ch-ai
+=苦差事 k-u ch-ai sh-i
+=英雄传 -ing x-iong zh-uan
+=茁壮成长 zh-uo zh-uang ch-eng zh-ang
+=茄子 q-ie z-i
+=茅塞顿开 m-ao s-e d-uen k-ai
+=草率 c-ao sh-uai
+=荸荠 b-i q-i
+=莎草 s-uo c-ao
+=莞尔 -uan -er
+=莞尔一笑 -uan -er -i x-iao
+=莲花落 l-ian h-ua l-ao
+=菲薄 f-ei b-o
+=落下 l-a x-ia
+=落子 l-ao z-i
+=董事长 d-ong sh-i zh-ang
+=蔚县 -v x-ian
+=蕃茄 f-an q-ie
+=蕴藉 -vn j-ie
+=薄命 b-o m-ing
+=薄幸 b-o x-ing
+=薄弱 b-o r-uo
+=薄情 b-o q-ing
+=薄技 b-o j-i
+=薄暮 b-o m-u
+=薄荷 b-o h-e
+=薄酒 b-o j-iou
+=薄雾 b-o -u
+=藏历 z-ang l-i
+=藏戏 z-ang x-i
+=藏族 z-ang z-u
+=藏药 z-ang -iao
+=藏青 z-ang q-ing
+=藏香 z-ang x-iang
+=藤蔓 t-eng -uan
+=虚与委蛇 x-v -v -uei -i
+=虾蟆 h-a m-a
+=蚌埠 b-eng b-u
+=蚌埠市 b-eng b-u sh-i
+=蛤蚧 g-e j-ie
+=蛤蜊 g-e l-i
+=血淋淋 x-ie l-in l-in
+=行业 h-ang -ie
+=行伍 h-ang -u
+=行会 h-ang h-uei
+=行列 h-ang l-ie
+=行列式 h-ang l-ie sh-i
+=行号 h-ang h-ao
+=行家 h-ang j-ia
+=行家里手 h-ang j-ia l-i sh-ou
+=行市 h-ang sh-i
+=行当 h-ang d-ang
+=行情 h-ang q-ing
+=行款 h-ang k-uan
+=行规 h-ang g-uei
+=行话 h-ang h-ua
+=行货 h-ang h-uo
+=行距 h-ang j-v
+=行道 h-ang d-ao
+=行长 h-ang zh-ang
+=行间 h-ang j-ian
+=衣着 -i zh-uo
+=衣锦还乡 -i j-in h-uan x-iang
+=补给 b-u j-i
+=补给线 b-u j-i x-ian
+=表率 b-iao sh-uai
+=袅娜 n-iao n-uo
+=袅袅娜娜 n-iao n-iao n-uo n-uo
+=裁判长 c-ai p-an zh-ang
+=装模作样 zh-uang m-u z-uo -iang
+=褪去 t-uen q-v
+=褪色 t-uei sh-ai
+=西洋参 x-i -iang sh-en
+=西藏 x-i z-ang
+=覆没 f-u m-o
+=见长 j-ian zh-ang
+=角力 j-ve l-i
+=角斗 j-ve d-ou
+=角色 j-ve s-e
+=角逐 j-ve zh-u
+=解数 x-ie sh-u
+=解法 x-ie f-a
+=解调 j-ie t-iao
+=言归正传 -ian g-uei zh-eng zh-uan
+=警长 j-ing zh-ang
+=讨价还价 t-ao j-ia h-uan j-ia
+=讨还 t-ao h-uan
+=议长 -i zh-ang
+=评传 p-ing zh-uan
+=评弹 p-ing t-an
+=诈降 zh-a x-iang
+=诗行 sh-i h-ang
+=诘问 j-ie -uen
+=诚朴 ch-eng p-iao
+=语塞 -v s-e
+=诱降 -iou x-iang
+=课长 k-e zh-ang
+=谁家 sh-uei j-ia
+=调人 t-iao r-en
+=调价 t-iao j-ia
+=调侃 t-iao k-an
+=调停 t-iao t-ing
+=调养 t-iao -iang
+=调制 t-iao zh-i
+=调剂 t-iao j-i
+=调匀 t-iao -vn
+=调合 t-iao h-e
+=调味 t-iao -uei
+=调味品 t-iao -uei p-in
+=调和 t-iao h-e
+=调唆 t-iao s-uo
+=调处 t-iao ch-u
+=调幅 t-iao f-u
+=调弄 t-iao n-ong
+=调情 t-iao q-ing
+=调戏 t-iao x-i
+=调控 t-iao k-ong
+=调摄 t-iao sh-e
+=调教 t-iao j-iao
+=调整 t-iao zh-eng
+=调料 t-iao l-iao
+=调档 t-iao d-ang
+=调治 t-iao zh-i
+=调温 t-iao -uen
+=调理 t-iao l-i
+=调皮 t-iao p-i
+=调笑 t-iao x-iao
+=调经 t-iao j-ing
+=调羹 t-iao g-eng
+=调色 t-iao s-e
+=调色板 t-iao s-e b-an
+=调节 t-iao j-ie
+=调节税 t-iao j-ie sh-uei
+=调解 t-iao j-ie
+=调试 t-iao sh-i
+=调调 t-iao d-iao
+=调谐 t-iao x-ie
+=调适 t-iao sh-i
+=调音 t-iao -in
+=调频 t-iao p-in
+=豆豉 d-ou ch-i
+=貌似 m-ao s-i
+=贝勒 b-ei l-e
+=财会 c-ai k-uai
+=财长 c-ai zh-ang
+=质朴 zh-i p-iao
+=趔趄 l-ie q-ie
+=躯壳 q-v q-iao
+=车行 ch-e h-ang
+=轧机 zh-a j-i
+=轧钢 zh-a g-ang
+=转行 zh-uan h-ang
+=软和 r-uan h-uo
+=软着陆 r-uan zh-uo l-u
+=轴对称 zh-ou d-uei ch-en
+=轻率 q-ing sh-uai
+=轻薄 q-ing b-o
+=轻音乐 q-ing -in -ve
+=辗转 zh-an zh-uan
+=辗转反侧 zh-an zh-uan f-an c-e
+=辟谷 b-i g-u
+=辟邪 b-i x-ie
+=辱没 r-u m-o
+=迁都 q-ian d-u
+=近似 j-in s-i
+=近似值 j-in s-i zh-i
+=返老还童 f-an l-ao h-uan t-ong
+=返还 f-an h-uan
+=还乡 h-uan x-iang
+=还乡团 h-uan x-iang t-uan
+=还价 h-uan j-ia
+=还俗 h-uan s-u
+=还债 h-uan zh-ai
+=还击 h-uan j-i
+=还原 h-uan -van
+=还嘴 h-uan z-uei
+=还愿 h-uan -van
+=还我河山 h-uan -uo h-e sh-an
+=还手 h-uan sh-ou
+=还清 h-uan q-ing
+=还礼 h-uan l-i
+=还给 h-uan g-ei
+=还贷 h-uan d-ai
+=还阳 h-uan -iang
+=还魂 h-uan h-uen
+=进给 j-in j-i
+=远涉重洋 -van sh-e ch-ong -iang
+=连长 l-ian zh-ang
+=迫击炮 p-ai j-i p-ao
+=退还 t-uei h-uan
+=送还 s-ong h-uan
+=遒劲 q-iou j-ing
+=道行 d-ao h-eng
+=道长 d-ao zh-ang
+=那不勒斯 n-a b-u l-e s-i
+=邮差 -iou ch-ai
+=部长 b-u zh-ang
+=都城 d-u ch-eng
+=都察院 d-u ch-a -van
+=都尉 d-u -uei
+=都市 d-u sh-i
+=都柏林 d-ou b-o l-in
+=都江堰 d-u j-iang -ian
+=都督 d-u d-u
+=都统 d-u t-ong
+=鄙薄 b-i b-o
+=酋长 q-iou zh-ang
+=配乐 p-ei -ve
+=配给 p-ei j-i
+=配角 p-ei j-ve
+=酷似 k-u s-i
+=释迦牟尼 sh-i j-ia m-u n-i
+=里弄 l-i l-ong
+=里长 l-i zh-ang
+=重修 ch-ong x-iou
+=重光 ch-ong g-uang
+=重出 ch-ong ch-u
+=重印 ch-ong -in
+=重叠 ch-ong d-ie
+=重合 ch-ong h-e
+=重启 ch-ong q-i
+=重唱 ch-ong ch-ang
+=重围 ch-ong -uei
+=重复 ch-ong f-u
+=重头 ch-ong t-ou
+=重奏 ch-ong z-ou
+=重婚 ch-ong h-uen
+=重孙 ch-ong s-uen
+=重审 ch-ong sh-en
+=重庆 ch-ong q-ing
+=重建 ch-ong j-ian
+=重振旗鼓 ch-ong zh-en q-i g-u
+=重提 ch-ong t-i
+=重播 ch-ong b-o
+=重操旧业 ch-ong c-ao j-iou -ie
+=重整旗鼓 ch-ong zh-eng q-i g-u
+=重新 ch-ong x-in
+=重温 ch-ong -uen
+=重演 ch-ong -ian
+=重犯 ch-ong f-an
+=重现 ch-ong x-ian
+=重生 ch-ong sh-eng
+=重申 ch-ong sh-en
+=重组 ch-ong z-u
+=重见天日 ch-ong j-ian t-ian r-i
+=重读 ch-ong d-u
+=重蹈覆辙 ch-ong d-ao f-u zh-e
+=重返 ch-ong f-an
+=重迭 ch-ong d-ie
+=重逢 ch-ong f-eng
+=重重 ch-ong ch-ong
+=重阳 ch-ong -iang
+=金蝉脱壳 j-in ch-an t-uo q-iao
+=钦差 q-in ch-ai
+=钦差大臣 q-in ch-ai d-a ch-en
+=铅山 -ian sh-an
+=铜臭 t-ong x-iou
+=铤而走险 t-ing -er z-ou x-ian
+=银行 -in h-ang
+=锁钥 s-uo -ve
+=键盘乐器 j-ian p-an -ve q-i
+=镇长 zh-en zh-ang
+=长上 zh-ang sh-ang
+=长兄 zh-ang x-iong
+=长势 zh-ang sh-i
+=长大 zh-ang d-a
+=长女 zh-ang n-v
+=长子 zh-ang z-i
+=长孙 zh-ang s-uen
+=长官 zh-ang g-uan
+=长成 zh-ang ch-eng
+=长相 zh-ang x-iang
+=长老 zh-ang l-ao
+=长者 zh-ang zh-e
+=长脸 zh-ang l-ian
+=长辈 zh-ang b-ei
+=长进 zh-ang j-in
+=闭塞 b-i s-e
+=问卜 -uen b-u
+=队长 d-uei zh-ang
+=阻塞 z-u s-e
+=阿弥陀佛 -e m-i t-uo f-o
+=阿房宫 -e p-ang g-ong
+=阿胶 -e j-iao
+=阿谀 -e -v
+=阿谀奉承 -e -v f-eng ch-eng
+=附着 f-u zh-uo
+=附着力 f-u zh-uo l-i
+=降伏 x-iang f-u
+=降服 x-iang f-u
+=降顺 x-iang sh-uen
+=降龙伏虎 x-iang l-ong f-u h-u
+=院长 -van zh-ang
+=陪都 p-ei d-u
+=雁行 -ian h-ang
+=雄劲 x-iong j-ing
+=雅乐 -ia -ve
+=雕琢 d-iao zh-uo
+=霓裳 n-i ch-ang
+=露一手 l-ou -i sh-ou
+=露头 l-ou t-ou
+=露脸 l-ou l-ian
+=露面 l-ou m-ian
+=露馅 l-ou x-ian
+=青藏高原 q-ing z-ang g-ao -van
+=靓丽 l-iang l-i
+=靓女 l-iang n-v
+=非得 f-ei d-ei
+=靠泊 k-ao b-o
+=音乐 -in -ve
+=音乐剧 -in -ve j-v
+=音乐界 -in -ve j-ie
+=顾虑重重 g-u l-v ch-ong ch-ong
+=预卜 -v b-u
+=颉颃 x-ie h-ang
+=频数 p-in sh-uo
+=颤栗 zh-an l-i
+=风调雨顺 f-eng t-iao -v sh-uen
+=飘泊 p-iao b-o
+=馆长 g-uan zh-ang
+=首都 sh-ou d-u
+=首长 sh-ou zh-ang
+=马勒 m-a l-e
+=马尾 m-a -i
+=骠骑 p-iao q-i
+=骨殖 g-u sh-i
+=鬼使神差 g-uei sh-i sh-en ch-ai
+=鬼蜮伎俩 g-uei -v j-i l-iang
+=鸡肋 j-i l-ei
+=鸡血石 j-i x-ie sh-i
+=鸭绿江 -ia l-u j-iang
+=黄陂 h-uang p-i
+=黏着 n-ian zh-uo
+=鼓乐 g-u -ve
+=鼓乐齐鸣 g-u -ve q-i m-ing
+=鼻塞 b-i s-e
+=龟兹 q-iou c-i
+=龟裂 j-vn l-ie

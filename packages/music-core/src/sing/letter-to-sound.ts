@@ -6,7 +6,7 @@
  * and g soften before e, i and y), then a default stress: the first syllable, or the one
  * before -tion, -sion, -ic, -ity and similar endings. Output is ARPAbet like CMUdict.
  */
-import { isVowel } from './inflect'
+import { isVowel } from './arpabet'
 
 const V = 'aeiouy'
 const isV = (c: string | undefined): boolean => !!c && V.includes(c)
