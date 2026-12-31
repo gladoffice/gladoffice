@@ -7,7 +7,7 @@ import { ensureDom } from '../dom'
 import { extension, readInput, resolveInputPath, withHeldInput, type PathContext } from '../fs'
 import { assertPackageWithinLimits, FAMILY } from '../limits'
 import { CliError, EXIT } from '../result'
-import { assertOfficeInput, isEncryptedFile, type OfficeFamily } from '../sniff'
+import { assertOfficeInput, isEncryptedFile, withOpen, type OfficeFamily } from '../sniff'
 
 export interface OfficePackage {
   plain: Uint8Array
@@ -70,7 +70,7 @@ export async function officePackage(
 /**
  * `run` with an encrypted Office file at `abs` read decrypted, in memory; with `keep`, the
  * Office files it writes are encrypted under the same password. `run` hears whether somebody
- * set that password (`asked`).
+ * set that password (`asked`). A workbook whose workbook part is UTF-16 is read in UTF-8.
  */
 export async function withOfficePassword<T>(
   abs: string,
@@ -78,9 +78,24 @@ export async function withOfficePassword<T>(
   run: (asked: boolean) => Promise<T>,
   { family = FAMILY[extension(abs)], keep = false }: { family?: OfficeFamily; keep?: boolean } = {},
 ): Promise<T> {
-  if (!family || !isEncryptedFile(abs)) return run(false)
+  if (!family) return run(false)
+  if (!isEncryptedFile(abs)) {
+    const utf8 = family === 'xlsx' ? await utf8Input(abs) : null
+    return utf8 ? withHeldInput(abs, utf8, () => run(false)) : run(false)
+  }
   const { plain, encrypt, asked = false } = await officePackage(abs, password, family)
   return withHeldInput(abs, plain, () => run(asked), keep ? encrypt : undefined)
+}
+
+async function utf8Input(abs: string): Promise<Uint8Array | null> {
+  const { utf16Workbook, withWorkbookPart } = await import('./xlsx-package')
+  try {
+    const part = withOpen(abs, utf16Workbook)
+    return part ? await withWorkbookPart(readInput(abs), part) : null
+  } catch {
+    // a damaged or oversized package: the command that reads it says what is wrong
+    return null
+  }
 }
 
 /** withOfficePassword for a command whose first argument is the file. */
