@@ -703,6 +703,15 @@
       },
       "usage": "transcribe <media> [--out file.srt|vtt|ass|txt|json] [--format srt|vtt|ass|txt|json] [--lang auto|en|zh|…] [--model base|small] [--traditional] [--force]"
     },
+    "translate": {
+      "options": {
+        "force": "switch",
+        "from": "value",
+        "out": "value",
+        "to": "value"
+      },
+      "usage": "translate <file.docx|xlsx|xlsm|pptx|glad> --to <language> [--from <language>] [--out <file>] [--force]"
+    },
     "tts": {
       "options": {
         "captions": "value",

@@ -760,6 +760,7 @@
         "@gladoffice/svg": "*",
         "@gladoffice/templates": "*",
         "@gladoffice/trace-wasm": "*",
+        "@gladoffice/translate": "*",
         "@gladoffice/tts": "*",
         "@gladoffice/ui": "*",
         "@gladoffice/viewer-archive": "*",

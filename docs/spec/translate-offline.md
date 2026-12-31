@@ -73,7 +73,7 @@ measured on a busy machine.
 ## CLI and MCP
 
 `gladoffice translate <file> --to <language> [--from <language>] [--out <file>] [--force]` writes a
-copy of a .docx, .pptx or .xlsx in the other language, beside the file as `<name>-<to>.<ext>` by
+copy of a .docx, .xlsx, .xlsm, .pptx or .glad in the other language, beside the file as `<name>-<to>.<ext>` by
 default, and lists what stayed. The models are read from `GLADOFFICE_TRANSLATE_DIR` or a checkout's
 `packages/translate/files/`; nothing is downloaded. MCP has no tool for it: an assistant translates
 better itself (`texts`, `writeTexts`).

@@ -90,6 +90,13 @@ export function sttFilesDir(env: NodeJS.ProcessEnv, from = scriptDir()): string 
   return root && join(root, 'packages', 'stt', 'files')
 }
 
+/** The offline translation's files in GLADOFFICE_TRANSLATE_DIR or the checkout's packages/translate/files/. */
+export function translateFilesDir(env: NodeJS.ProcessEnv, from = scriptDir()): string | undefined {
+  if (env.GLADOFFICE_TRANSLATE_DIR) return env.GLADOFFICE_TRANSLATE_DIR
+  const root = checkoutRoot(from)
+  return root && join(root, 'packages', 'translate', 'files')
+}
+
 function firstExisting(candidates: (string | null)[]): string | null {
   return candidates.find((p): p is string => !!p && existsSync(p)) ?? null
 }

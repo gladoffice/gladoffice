@@ -32,6 +32,7 @@
     "./motion-showcase": "./src/animation/showcase/index.ts",
     "./video-encoder": "./src/export/video/encoder.ts",
     "./export-fonts": "./src/fonts/embed.ts",
+    "./translate/texts": "./src/translate/texts.ts",
     "./types": "./src/types.ts",
     "./roles": "./src/roles.ts",
     "./PageRenderer.svelte": "./src/components/canvas/PageRenderer.svelte",
