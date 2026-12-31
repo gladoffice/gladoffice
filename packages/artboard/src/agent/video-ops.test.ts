@@ -297,7 +297,7 @@ describe('video ops', () => {
     })
   })
 
-  it('an op with an unknown sound id is rejected with the list', () => {
+  it('an op with an unknown sound id is rejected with the nearest one', () => {
     const result = applyDesignOps(video(), [{ op: 'addAudioClip', sound: 'chimes' }])
     expect(result).toMatchObject({
       failure: {
@@ -307,8 +307,9 @@ describe('video ops', () => {
         did_you_mean: 'chime',
       },
     })
+    // never the list of ids: the library holds too many (sound-effects.md, Agents)
     if (!('failure' in result)) throw new Error('accepted')
-    expect(result.failure.available).toContain('applause')
+    expect(result.failure.available).toBeUndefined()
     // a piece or a file the host did not read
     expect(applyDesignOps(video(), [{ op: 'addAudioClip', piece: 'nope' }])).toMatchObject({
       failure: { reason: 'target_not_found' },

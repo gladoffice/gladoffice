@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { z } from 'zod'
-import { OpError, type GuideTopic } from '@gladoffice/platform/op-catalog'
+import { didYouMean, OpError, type GuideTopic } from '@gladoffice/platform/op-catalog'
 import { keyframesGuide } from './keyframes-guide'
 import { checkSteppedEases } from './kf-step-ease'
 import { effectRow } from '../animation/catalogue'
@@ -29,7 +29,7 @@ import { sequenceClashes } from '../animation/sequence'
 import { toClicks, toTimeline } from '../animation/slide-clicks'
 import { fitTimeline } from '../animation/slide-timeline'
 import { SCENE_MAX, SCENE_MIN, clampTime } from '../video/model'
-import { SFX_IDS, type SfxId } from '@gladoffice/music-core/sfx-ids'
+import { SFX_IDS, isSfxId, type SfxId } from '@gladoffice/music-core/sfx-ids'
 import { replaceAll } from '../find/find'
 import { applyFooter, footerOf, type FooterOptions } from '../footer/footer'
 import { findLayout, layoutsOf } from '../layouts/layouts'
@@ -95,9 +95,17 @@ const motionPath = z
   .describe('effect path: SVG path data (M, L, C, Z) in page px from where the element is')
 /** a built-in sound (docs/spec/sound-effects.md); null removes it */
 const sound = z
-  .enum(SFX_IDS as [SfxId, ...SfxId[]])
+  .string()
+  .refine(isSfxId, {
+    error: ({ input }) => {
+      const guess = didYouMean(String(input), SFX_IDS)
+      return `unknown sound "${input}"${guess ? ` (did you mean "${guess}"?)` : ''}`
+    },
+  })
   .nullable()
-  .describe('a sound it plays as it starts (null: none)')
+  .describe(
+    'a built-in sound it plays as it starts, by id (sound_search); null: none',
+  ) as unknown as z.ZodType<SfxId | null>
 const timing = {
   trigger: z
     .enum(TRIGGER_NAMES)

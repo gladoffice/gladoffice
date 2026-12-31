@@ -45,8 +45,8 @@ export function clipSamples(clip: Pick<AudioClip, 'src' | 'synth'>): Promise<Cli
           return { channels: renderSynthClip(synth, SFX_RATE), rate: SFX_RATE }
         }
         if (isSfxId(src)) {
-          const { renderSfx } = await import('@gladoffice/music-core/sfx')
-          return { channels: [renderSfx(src, SFX_RATE)], rate: SFX_RATE }
+          const { sfxSamples } = await import('@gladoffice/music-core/sfx')
+          return { channels: [await sfxSamples(src, SFX_RATE)], rate: SFX_RATE }
         }
         const Offline = globalThis.OfflineAudioContext
         if (!Offline) return null

@@ -41,7 +41,7 @@ type Sfx = typeof import('@gladoffice/music-core/sfx')
 
 interface SoundPlayerOptions {
   context?: () => AudioLike
-  sfx?: () => Promise<Pick<Sfx, 'renderSfx'>>
+  sfx?: () => Promise<Pick<Sfx, 'sfxSamples'>>
   now?: () => number
   /** runs work when the browser is idle */
   idle?: (f: () => void) => void
@@ -86,7 +86,7 @@ export function createSoundPlayer(options: SoundPlayerOptions = {}): SoundPlayer
           if (typeof sound === 'string') {
             const sfx = await loadSfx()
             // at one rate for every context, so what was rendered ahead (warmSounds) is reused
-            const samples = sfx.renderSfx(sound, SFX_RATE)
+            const samples = await sfx.sfxSamples(sound, SFX_RATE)
             const out = ctx.createBuffer(1, samples.length, SFX_RATE)
             out.copyToChannel(samples as Float32Array<ArrayBuffer>, 0)
             return out
@@ -163,7 +163,7 @@ export function warmSounds(
     sfx = () => import('@gladoffice/music-core/sfx'),
     idle = idleSlice,
   }: {
-    sfx?: () => Promise<Pick<Sfx, 'renderSfx'>>
+    sfx?: () => Promise<Pick<Sfx, 'sfxSamples'>>
     idle?: (f: () => void) => void
   } = {},
 ): void {
@@ -171,7 +171,7 @@ export function warmSounds(
   if (!ids.length) return
   void sfx()
     .then((m) => {
-      for (const id of ids) idle(() => void m.renderSfx(id, SFX_RATE))
+      for (const id of ids) idle(() => void m.sfxSamples(id, SFX_RATE).catch(() => undefined))
     })
     .catch(() => undefined)
 }
