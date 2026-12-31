@@ -79,7 +79,8 @@ export async function readRichText(text: string): Promise<RichText> {
   const exact =
     !mixed && tokens.map(({ raw }) => raw).join('') === markdown && !PRIVATE.test(markdown)
   if (exact && tokens.some(({ type }) => type !== 'space' && type !== 'def')) {
-    const { source, ...document } = await parseMarkdownOffThread(shown)
+    const { source, ...parsed } = await parseMarkdownOffThread(shown)
+    const document = framed(parsed)
     const made = withSources(document, sources)
     const kept = made.content?.filter(({ type }) => type === SOURCE).length
     if (source && kept === sources.length)
@@ -89,6 +90,13 @@ export async function readRichText(text: string): Promise<RichText> {
     document: { type: 'doc', content: [{ type: SOURCE, attrs: { text: markdown } }] },
     was: { text, sources: [] },
   }
+}
+
+/** a picture alone in its paragraph comes without it from the parser, and no editor takes it so */
+function framed(node: JSONContent): JSONContent {
+  if (node.type === 'image') return { type: 'paragraph', content: [node] }
+  if (!node.content || /^(?:paragraph|heading)$/.test(node.type!)) return node
+  return { ...node, content: node.content.map(framed) }
 }
 
 function withSources(document: JSONContent, sources: string[]): JSONContent {
@@ -113,6 +121,9 @@ export async function writeRichText(document: JSONContent, { was }: RichText): P
     free.delete(i)
     return { type: 'paragraph', content: [{ type: 'text', text: standIn(i) }] }
   })
+  // the writer would take the whole document for an empty one
+  if (JSON.stringify(content).includes(`"type":"${SOURCE}"`))
+    throw new Error('A source inside of another block has no Markdown.')
   const written = await serializeMarkdown({ ...document, content }, was.blocks)
   const whole = was.blocks ? written : `${written.trimEnd()}\n`
   const text = whole.replace(STAND_INS, (_, i: string) => sources[Number(i)] ?? '')

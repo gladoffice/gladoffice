@@ -88,6 +88,12 @@ it('a source block is edited, moved, added and deleted like any other', async ()
   ).toBe(`${text}\n<hr>\n`)
 })
 
+it('a source inside of another block is refused, never written as an empty text', async () => {
+  const wrap = (blocks: JSONContent[]) =>
+    blocks.splice(0, 2, { type: 'blockquote', content: [...blocks.slice(0, 2)] })
+  await expect(edited('a\n\n<b>x</b>\n\nc\n', wrap)).rejects.toThrow('no Markdown')
+})
+
 it('an empty text gets its first paragraph', async () => {
   expect(await edited('', (blocks) => blocks.splice(0, 1, paragraph('Hi *there*')))).toBe(
     'Hi \\*there\\*\n',

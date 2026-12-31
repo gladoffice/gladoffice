@@ -24,9 +24,11 @@ export async function mountVisual(options: VisualOptions): Promise<Editor> {
   ])
   const { source, picture } = options
 
+  // the article alone holds sources: inside of a quote or a list they have no Markdown
+  const content = `(block | ${source.type})+`
+  const Article = Node.create({ name: 'doc', topNode: true, content })
   const Source = Node.create({
     name: source.type,
-    group: 'block',
     atom: true,
     addAttributes: () => ({ text: { default: '' } }),
     renderHTML: ({ node }) => ['pre', {}, String(node.attrs.text)],
@@ -65,7 +67,7 @@ export async function mountVisual(options: VisualOptions): Promise<Editor> {
     extensions: [
       ...extensions.map((extension) => {
         if (extension.name === 'starterKit')
-          return extension.configure({ link: { openOnClick: false } })
+          return extension.configure({ document: false, link: { openOnClick: false } })
         // drawn by the browser, without KaTeX's own styles and fonts
         if (/^(?:block|inline)Math$/.test(extension.name))
           return extension.configure({ katexOptions: { output: 'mathml', throwOnError: false } })
@@ -81,6 +83,7 @@ export async function mountVisual(options: VisualOptions): Promise<Editor> {
             },
         })
       }),
+      Article,
       Source,
     ],
     content: options.document,
