@@ -175,6 +175,8 @@ describe('font embedding in the artboard editor', () => {
       kind: 'deck' as const,
       fonts: { embed: true, scope: 'characters' as const },
     }
+    // the saver names a loss once, here to the recovery copy; the user's save says it
+    let lost = 2
     const sources: [Partial<ArtboardEditorContext>, string | undefined][] = [
       [{ file: await fontFile() }, undefined],
       [
@@ -184,7 +186,11 @@ describe('font embedding in the artboard editor', () => {
             doc: deck,
             report: { compat: [], items: [] },
             loaded() {},
-            save: async () => ({ bytes: pptx, skipped: 2 }),
+            save: async () => {
+              const skipped = lost
+              lost = 0
+              return { bytes: pptx, skipped }
+            },
           }),
         },
         '2 elements could not be exported to PowerPoint',
@@ -198,6 +204,7 @@ describe('font embedding in the artboard editor', () => {
       expect(lastToast()).toBeNull()
       expect((await handle.save()).unembedded).toEqual(['Test Sans', 'Other Sans'])
       expect(lastToast()?.text).toBe(notice)
+      lost = 2 // two more, which the export is the first to lose
       if (over.fromPptx)
         expect((await handle.exportAs!('pptx')).notices).toEqual([
           'Exported. Not embedded, so other devices may show another font: Test Sans, Other Sans. ' +
