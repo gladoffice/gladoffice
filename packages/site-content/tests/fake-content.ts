@@ -2,7 +2,6 @@
 // The shared fake GitHub with the GraphQL reads of blobs, which it has not itself. The CLI's and the
 // desktop app's tests use it too.
 import { blobName } from '@gladoffice/cloud-storage/github-repo'
-import { expect } from 'vitest'
 import { fakeGithub, GITHUB_TOKEN } from '../../cloud-storage/tests/fake-github'
 
 export { GITHUB_TOKEN }
@@ -35,7 +34,8 @@ export function fakeContent(files: Record<string, string>) {
       return answer
     }
     if (answers.spent) return Response.json({ errors: [{ type: 'RATE_LIMITED' }] })
-    expect(new Headers(init!.headers).get('Authorization')).toBe(`Bearer ${GITHUB_TOKEN}`)
+    if (new Headers(init!.headers).get('Authorization') !== `Bearer ${GITHUB_TOKEN}`)
+      return Response.json({ message: 'Bad credentials' }, { status: 401 })
     const { query } = JSON.parse(String(init!.body)) as { query: string }
     const texts = new Map<string, string>()
     for (const text of Object.values(github.files()))

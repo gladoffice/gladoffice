@@ -47,7 +47,7 @@ async function open(page: Page) {
   await page.locator('[data-publish-token]').fill(GITHUB_TOKEN)
   await page.locator('[data-content-open] button').click()
   await expect(page.locator('[data-content-list]')).toBeVisible()
-  return github
+  return github.github
 }
 const state = (page: Page) => page.locator('[data-content-state]')
 
@@ -55,7 +55,7 @@ test('an article is written with a picture and saved as one commit', async ({ pa
   const github = await open(page)
   await page.locator('[data-content-new]').click()
   await page.locator('[data-at="title"] input').fill('Fresh bread')
-  await page.locator('[data-at="image"] button').click()
+  await page.locator('[data-at="image"] button').first().click()
   const chooser = page.waitForEvent('filechooser')
   await page.locator('dialog [data-content-upload]').click()
   const buffer = Buffer.from(
