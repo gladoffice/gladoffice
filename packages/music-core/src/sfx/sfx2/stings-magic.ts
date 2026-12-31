@@ -234,7 +234,7 @@ export const magic: Sfx1Module[] = [
     (k) => {
       const long = k.s + LOOP_FADE
       const simmer = k.wander(0.3, 1.5)
-      const murmur = k.hiss(long, 'low', 420, 0.8, (t) => 0.13 * (1 + 0.4 * simmer(t)))
+      const murmur = k.hiss(long, 'low', 420, 0.8, (t) => 0.2 * (1 + 0.4 * simmer(t)))
       const out = seamless(
         k.add(
           murmur,
@@ -245,7 +245,8 @@ export const magic: Sfx1Module[] = [
       )
       for (let i = 0; i < 62; i++) {
         const f = 130 * 2 ** (2.3 * k.rng.next() ** 1.3)
-        const at = k.s * ((i + k.rng.next()) / 62)
+        // none starts right after the join, which would sound like a step
+        const at = 0.06 + (k.s - 0.08) * ((i + k.rng.next()) / 62)
         k.around(out, k.bubble(f, k.between(0.4, 1)), at, k.between(0.3, 1) * (200 / f) ** 0.3)
       }
       for (let i = 0; i < 110; i++)
@@ -321,7 +322,7 @@ export const magic: Sfx1Module[] = [
       const scale = [0, 2, 4, 7, 9]
       for (let i = 0; i < 64; i++) {
         const u = (i / 63) ** 1.25
-        const step = Math.max(1, Math.round(16 * (1 - u) + k.between(-3, 3)))
+        const step = Math.min(14, Math.max(1, Math.round(16 * (1 - u) + k.between(-3, 3))))
         const note = 86 + 12 * Math.floor(step / 5) + scale[step % 5]!
         k.add(
           out,
