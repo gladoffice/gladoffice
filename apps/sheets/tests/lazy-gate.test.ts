@@ -466,6 +466,23 @@ describe('proposeOperations: gate rejection (lazy workbook)', () => {
     )
     expect(outcome.ok).toBe(false)
     if (!outcome.ok) expect(outcome.error).toMatch(/find_replace on A1:B2 overlaps.*find_replace/)
+    for (const earlier of [
+      { op: 'clear_range', sheetId: 'sh1', range: 'B2:B3' },
+      { op: 'fill_range', sheetId: 'sh1', source: 'D1', target: 'B1:B2' },
+      { op: 'copy_range', sheetId: 'sh1', source: 'D1:E2', target: 'B2' },
+    ]) {
+      const after = proposeOperations(
+        lazyContext(lazyState()),
+        [
+          earlier,
+          { op: 'find_replace', sheetId: 'sh1', range: 'A1:B2', find: 'West', replace: 'East' },
+        ],
+        'test',
+      )
+      expect(!after.ok && after.error).toMatch(
+        new RegExp(`overlaps cells an earlier ${earlier.op}`),
+      )
+    }
     const afterSetCell = proposeOperations(
       lazyContext(lazyState()),
       [

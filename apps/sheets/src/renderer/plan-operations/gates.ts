@@ -59,6 +59,12 @@ export function findReplaceAfterWriteError(
       written.push({ sheetId: op.sheetId, bounds: range, op: op.op })
     } else if (op.op === 'set_cell' || op.op === 'set_formula' || op.op === 'clear_cell') {
       written.push({ sheetId: op.sheetId, bounds: parseRange(op.address), op: op.op })
+    } else if (op.op === 'clear_range') {
+      written.push({ sheetId: op.sheetId, bounds: parseRange(op.range), op: op.op })
+    } else if (op.op === 'fill_range') {
+      written.push({ sheetId: op.sheetId, bounds: parseRange(op.target), op: op.op })
+    } else if (op.op === 'copy_range') {
+      written.push({ sheetId: op.sheetId, bounds: copyTargetBounds(op), op: op.op })
     } else if (op.op === 'set_range' && (op.range ?? op.start)) {
       const anchor = parseRange((op.range ?? op.start) as string)
       written.push({
