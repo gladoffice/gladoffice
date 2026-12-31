@@ -207,7 +207,7 @@ function* htmlFilesSteps(
 ): Generator<void, Map<string, string | Uint8Array>> {
   // the pages' player waits for clicks: a slide's pause points are clicks (design-animation.md)
   const paused = new Set(source.pages.flatMap((p) => (p.timeline ? [p.id] : [])))
-  source = { ...source, pages: source.pages.map(clicksOnly) }
+  source = { ...source, pages: source.pages.map((page) => clicksOnly(page)) }
   source = drawableDocument(source, t('Needs a newer GladOffice'), t('Code'))
   const { doc, files: assets, fileFor } = extractAssets(source)
   const files = new Map<string, string | Uint8Array>()

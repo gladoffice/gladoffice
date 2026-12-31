@@ -23,7 +23,7 @@ import { NATIVE_TRANSITIONS, plainTransition } from './transitions'
 import { normalizedTimingXml } from './media-timing'
 import { effectStarts, readEffectSounds } from './sounds'
 import { type SlideContext, note } from './import-context'
-import { pagePath, playedAs } from './anim-presets'
+import { movedPath, pagePath, pathEnd, playedAs, type Point } from './anim-presets'
 import { tinting } from './preset-colours'
 import { uncovers } from './preset-masks'
 import { remember } from './file-effects'
@@ -174,6 +174,10 @@ function importSequence(
     { grow: ElementAnimation; of: ReadEffect; part: number; stagger: number }
   >()
   const read: ReadEffect[] = []
+  /** where the paths so far left each shape: the page counts the next one from there */
+  const left = new Map<number, Point>()
+  /** the clips the last command paused, which another Pause lets go on */
+  const paused = new Set<number>()
   for (const a of items) {
     at += 1
     if (a.triggerSpid != null) continue
@@ -208,7 +212,10 @@ function importSequence(
       a.chart?.step === 'gridLegend' &&
       next?.spid === a.spid &&
       next.chart?.step === 'category'
-    const effect = charted ? 'chart-grow' : el ? animationEffect(a, ctx) : null
+    let effect = charted ? 'chart-grow' : el ? animationEffect(a, ctx) : null
+    if (effect === 'pause' && paused.delete(a.spid)) effect = 'play'
+    else if (effect === 'pause') paused.add(a.spid)
+    else if (isMediaEffect(a.effect)) paused.delete(a.spid)
     if (!el) note(ctx, 'animation.target', 'lost')
     if (at <= through) {
       // a click of its own shows each later paragraph, unless they come by themselves
@@ -234,7 +241,12 @@ function importSequence(
       read.push(of)
       if (charted) grows.set(el, { grow: animation, of, part: 0, stagger: 60 })
       // a motion path in page px (PowerPoint's is in fractions of the slide)
-      if (effect === 'path') animation.path = pagePath(a.motionPath ?? 'M 0 0 L 0.25 0', ctx.size)
+      if (effect === 'path') {
+        const path = pagePath(a.motionPath ?? 'M 0 0 L 0.25 0', ctx.size)
+        const from = clickOn === undefined ? left.get(a.spid) : undefined
+        animation.path = from ? movedPath(path, { x: -from.x, y: -from.y }) : path
+        left.set(a.spid, pathEnd(path))
+      }
       // the preset is written back while the effect stays (Animation presets)
       if (played?.key) animation.pptxPreset = played.key
       if (a.pathPreset) animation.pptxPreset = `path:${a.pathPreset}:0`

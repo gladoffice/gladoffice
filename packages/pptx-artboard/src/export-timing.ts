@@ -27,7 +27,7 @@ import {
 } from '@gladoffice/pptx-engine'
 import { NATIVE_TRANSITIONS, P14, P15, setPlainTransition } from './transitions'
 import { normalizedTimingXml, patchMediaTimingXml, readMediaTiming } from './media-timing'
-import { writtenAs } from './anim-presets'
+import { movedPath, pathEnd, writtenAs, type Point } from './anim-presets'
 import { fileEffect, type FileEffects } from './file-effects'
 import { splitTriggers, withoutTriggers } from './triggers'
 import { writeEffectSounds, writeTransitionSound } from './sounds'
@@ -281,6 +281,10 @@ function timing(
   let group: string | null = null
   /** the effect written last: a group's one step comes again for each of its children */
   let last: ElementAnimation | null = null
+  /** where the slide's own motion paths left each shape, px: a path of the file is from the shape's place */
+  const left = new Map<number, Point>()
+  /** the clips the last command paused, by sequence: PowerPoint's Play starts a clip again */
+  const paused = new Set<string>()
   /** where each object's effects begin in `out` */
   const begins: { spid: number; at: number }[] = []
   for (const { spid, of = '', animation, media, paragraphs, chart, box, on, delay } of sorted) {
@@ -297,7 +301,14 @@ function timing(
       trigger: !first ? 'withPrev' : key === 'auto' ? 'afterPrev' : 'onClick',
       delayMs: again ? 0 : delay,
     } as const
-    const { kept, less } = fileEffect(effects, of, animation, size)
+    const from = on === undefined ? left.get(spid) : undefined
+    const path = animation.path && from ? movedPath(animation.path, from) : animation.path
+    if (path && on === undefined && animation.effect === 'path') left.set(spid, pathEnd(path))
+    const clip = `${spid} ${on}`
+    const goesOn = animation.effect === 'play' && paused.has(clip)
+    if (animation.effect === 'pause') paused.add(clip)
+    else if (MEDIA_COMMANDS.has(animation.effect)) paused.delete(clip)
+    const { kept, less } = fileEffect(effects, of, from ? { ...animation, path } : animation, size)
     if (kept) {
       const xml = kept.presetXml
         ?.replace(/(<p:spTgt\s[^>]*\bspid=")\d+/g, (_, head) => head + spid)
@@ -308,7 +319,7 @@ function timing(
       out.push(effect)
       continue
     }
-    const preset = written.get(animation)!
+    const preset = from && path ? writtenAs({ ...animation, path }, size)! : written.get(animation)!
     // effects PowerPoint plays as another one; a group's wipe clips each child on its own
     if (
       preset.lossy ||
@@ -336,24 +347,24 @@ function timing(
             ? 'top'
             : 'left'
           : undefined
-    const from = sided
+    const side = sided
       ? (animation.params?.from ?? own ?? (animation.effect === 'wipe' ? 'left' : undefined))
       : preset.effect === 'wipeOut'
         ? (animation.params?.to ?? 'left')
         : undefined
     const direction =
-      from === 'left' || from === 'right' || from === 'top' || from === 'bottom'
-        ? from
+      side === 'left' || side === 'right' || side === 'top' || side === 'bottom'
+        ? side
         : preset.direction
     const effect: SlideAnimation = {
       ...step,
-      effect: preset.effect,
+      effect: goesOn ? 'mediaPause' : preset.effect,
       ...(direction ? { direction } : {}),
       ...(preset.variant ? { variant: preset.variant } : {}),
       ...(preset.pathPreset
         ? { motionPath: preset.motionPath, pathPreset: preset.pathPreset }
-        : animation.effect === 'path' && animation.path
-          ? { motionPath: slidePath(animation.path, size.width, size.height) }
+        : animation.effect === 'path' && path
+          ? { motionPath: slidePath(path, size.width, size.height) }
           : {}),
       durationMs: animation.duration,
       ...(media && MEDIA_COMMANDS.has(animation.effect) ? { mediaKind: media } : {}),
@@ -536,7 +547,7 @@ export function writeTransition(
  * pause points as clicks; any other page as it is
  */
 export function chained(page: Page): Page {
-  if (page.timeline) return clicksOnly(page)
+  if (page.timeline) return clicksOnly(page, true)
   const timed = (els: readonly CanvasElement[]): boolean =>
     els.some(
       (el) =>

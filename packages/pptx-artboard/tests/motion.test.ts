@@ -10,6 +10,7 @@ import {
   createChart,
   createDocument,
   createImage,
+  createMedia,
   createPage,
   createShape,
   createText,
@@ -938,6 +939,66 @@ describe('effects only PowerPoint has (docs/spec/pptx-mapping.md, Animations)', 
       duration: 750,
     })
   })
+})
+
+it("a second motion path starts where the first ends, counted from the shape's place in the file", async () => {
+  const doc = createDocument({ width: 1000, height: 500 })
+  const paths = ['M 0 0 L 200 100', 'M 0 0 L 0 -50', 'M 0 0 L 100 0']
+  const [animation, ...animations] = paths.map((path, order) => fx('path', { path, order }))
+  doc.pages[0]!.elements = [{ ...createShape(), animation, animations }]
+  const { bytes } = await exportPptx(doc)
+  const inFile = async (file: Uint8Array) =>
+    getSlideAnimations((await openPptx(file)).deck.slides[0]!).map((a) => a.motionPath)
+  const absolute = ['M 0 0 L 0.2 0.2', 'M 0.2 0.2 L 0.2 0.1', 'M 0.2 0.1 L 0.3 0.1']
+  expect(await inFile(bytes)).toEqual(absolute)
+  const { doc: back, source } = await importPptx(bytes)
+  const el = back.pages[0]!.elements[0]!
+  expect(effectsOf(el).map((a) => a.path)).toEqual(paths)
+  // the last one follows when the one before goes
+  const now = structuredClone(back)
+  now.pages[0]!.elements[0]!.animations!.shift()
+  const saved = await savePptxOnto(now, { bytes, source, snapshot: back })
+  expect(await inFile(saved.bytes)).toEqual([absolute[0], 'M 0.2 0.2 L 0.3 0.2'])
+})
+
+it('what plays over a pause point stops there and goes on after the click', async () => {
+  const doc = createDocument({ width: 1000, height: 500 })
+  doc.kind = 'deck'
+  const clip = {
+    ...createMedia({
+      kind: 'audio',
+      src: 'data:audio/mpeg;base64,SUQzAwAAAAAAAA==',
+      mimeType: 'audio/mpeg',
+    }),
+    duration: 60000,
+  }
+  const page = doc.pages[0]!
+  page.elements = [
+    { ...createShape(), animation: fx('path', { path: 'M 0 0 L 200 0', at: 500, duration: 1000 }) },
+    clip,
+  ]
+  page.timeline = { length: 3000, segments: [{ start: 0 }, { start: 1000 }] }
+  const { bytes } = await exportPptx(doc)
+  const anims = getSlideAnimations((await openPptx(bytes)).deck.slides[0]!)
+  const click = anims.findIndex((a) => a.trigger === 'onClick')
+  const plays = (list: typeof anims) => list.map((a) => [a.effect, a.durationMs, a.motionPath])
+  expect(plays(anims.slice(0, click))).toEqual([
+    ['mediaPlay', 0, undefined],
+    ['motionPath', 500, 'M 0 0 L 0.1 0'],
+    ['mediaPause', 0, undefined],
+  ])
+  // PowerPoint's Pause lets a paused clip go on
+  expect(plays(anims.slice(click)).sort()).toEqual([
+    ['mediaPause', 0, undefined],
+    ['motionPath', 500, 'M 0.1 0 L 0.2 0'],
+  ])
+  const { doc: back } = await importPptx(bytes)
+  const sound = back.pages[0]!.elements.find((el) => el.type === 'media')!
+  expect(effectsOf(sound).map((a) => [a.effect, a.trigger])).toEqual([
+    ['play', 'auto'],
+    ['pause', 'auto'],
+    ['play', 'click'],
+  ])
 })
 
 it('a motion path keeps its length on the page when the deck is resized', async () => {

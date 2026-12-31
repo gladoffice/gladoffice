@@ -1821,7 +1821,13 @@ Details for text elements:
 These cases go in a short export notice, not in the import report.
 
 A slide's timeline goes as clicks, one for each pause point (editors/design-animation.md, Animated
-presentations), named `Timeline` among what the file leaves out.
+presentations), named `Timeline` among what the file leaves out (`what plays over a pause point stops
+there and goes on after the click`).
+
+A shape's motion paths after its first: the file counts each from the shape's place on the slide, the
+page from where the path before left it (`a second motion path starts where the first ends, counted from
+the shape's place in the file`). Play on a clip that Pause stopped is written as another Pause and read
+back as Play: PowerPoint's Pause lets a paused clip go on, its Play starts it again.
 
 The notice lists what the file leaves out (an element of a kind PowerPoint has no place for,
 a clip or a 3D model that could not be written, a picture that could not be read, a SmartArt

@@ -4,6 +4,8 @@
 import type { CanvasElement, ElementAnimation, Page } from '../types'
 import { SCENE_DEFAULT } from '../video/model'
 import { animationKind, effectsOf, setEffects } from './effects'
+import { easing } from './easing'
+import { pathPoints } from './effects/path'
 import { fitTimeline, joined, pausesOf } from './slide-timeline'
 import { buildTimeline, groupEnd } from './timeline'
 import { timedElements } from './timeline-starts'
@@ -110,12 +112,78 @@ function settle(page: Page, steps: readonly Placed[], bases: readonly number[]):
   })
 }
 
-/** take the slide off its clock (a draft, changed in place): each pause point becomes a click, but for one nothing starts after */
-export function toClicks(page: Page): void {
+/** a path's data through these points, counted from the first or from 0,0; none that lie straight between others */
+function pathOf(points: readonly { x: number; y: number }[], own = false): string {
+  const from = own ? points[0]! : { x: 0, y: 0 }
+  const bends = points.filter((p, i) => {
+    const [a, b] = [points[i - 1], points[i + 1]]
+    return !a || !b || Math.abs((p.x - a.x) * (b.y - p.y) - (p.y - a.y) * (b.x - p.x)) > 0.001
+  })
+  return bends
+    .map(({ x, y }, i) => `${i ? 'L' : 'M'} ${r3(x - from.x)} ${r3(y - from.y)}`)
+    .join(' ')
+}
+const r3 = (n: number) => Math.round(n * 1000) / 1000
+
+/**
+ * Stand still at each pause point, as the show does: a clip that plays is paused and goes on after
+ * the click, and a motion path is two, up to the pause point and from there. Any other effect
+ * runs to its end.
+ */
+function stopAtPauses(steps: Placed[], pauses: readonly number[]): void {
+  for (const at of pauses) {
+    for (const el of new Set(steps.map((s) => s.el))) {
+      if (el.type !== 'media' || el.music) continue
+      const own = steps.filter((s) => s.el === el && s.start < at)
+      own.sort((x, y) => x.start - y.start)
+      let since: number | undefined
+      let heard = 0
+      for (const { a, start } of own) {
+        if (since !== undefined && a.effect !== 'play') heard += start - since
+        since = a.effect === 'play' ? (since ?? start) : undefined
+        if (a.effect === 'stop') heard = 0
+      }
+      if (since === undefined) continue
+      if (!el.loop && el.duration && heard + at - since >= el.duration) continue
+      const add = (effect: 'play' | 'pause', start: number) => {
+        const a: ElementAnimation = { effect, duration: 0, delay: 0, trigger: 'auto', order: 0 }
+        steps.push({ el, a, start })
+      }
+      add('pause', at - 1)
+      add('play', at)
+    }
+    for (const s of [...steps]) {
+      const { a, start } = s
+      if (a.effect !== 'path' || !a.path || start >= at || start + a.duration <= at) continue
+      const share = easing(a.easing ?? 'ease-in-out')((at - start) / a.duration)
+      const points = pathPoints(a.path, 100)
+      const cut = Math.min(99, Math.max(1, Math.round(share * 100)))
+      const { pptxPreset: _, sound: __, ...rest } = a
+      s.a = { ...a, path: pathOf(points.slice(0, cut + 1)), duration: at - start }
+      delete s.a.pptxPreset
+      steps.push({
+        ...s,
+        a: {
+          ...rest,
+          path: pathOf(points.slice(cut), true),
+          duration: start + a.duration - at,
+        },
+        start: at,
+      })
+    }
+  }
+}
+
+/**
+ * Take the slide off its clock (a draft, changed in place): each pause point becomes a click, but
+ * for one nothing starts after. `still`: what plays over one stops there, where it can.
+ */
+export function toClicks(page: Page, still = false): void {
   const { timeline } = page
   if (!timeline) return
   const { steps } = placed(page)
   const pauses = pausesOf(timeline)
+  if (still) stopAtPauses(steps, pauses)
   const elements = elementsOf(page)
   for (const el of elements) {
     const { start = 0, end = timeline.length } = el.time ?? {}
@@ -151,9 +219,9 @@ export function toClicks(page: Page): void {
 }
 
 /** the page as a reader without slide timelines plays it: with clicks (a copy, or the page itself) */
-export function clicksOnly(page: Page): Page {
+export function clicksOnly(page: Page, still = false): Page {
   if (!page.timeline) return page
   const copy = JSON.parse(JSON.stringify(page)) as Page
-  toClicks(copy)
+  toClicks(copy, still)
   return copy
 }
