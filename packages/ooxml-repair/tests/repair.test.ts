@@ -444,6 +444,48 @@ describe('repairPackage', () => {
     }
   })
 
+  it('a save writes a missing first relationships part for a main part in its usual place', async () => {
+    for (const [kind, main] of [
+      ['docx', 'word/document.xml'],
+      ['xlsx', 'xl/Workbook.xml'],
+      ['pptx', 'ppt/presentation.xml'],
+    ] as const) {
+      const type = kind === 'docx' ? DOC_CT : ''
+      const parts = { '[Content_Types].xml': strToU8(CT(type)), [main]: strToU8('<root/>') }
+      const saved = await repairPackage(zipSync(parts), kind)
+      const out = unzipSync(saved)
+      expect(text(out, '_rels/.rels')).toContain(`/officeDocument" Target="${main}"/>`)
+      expect(text(out, '[Content_Types].xml')).toContain(`PartName="/${main}"`)
+      expect(await repairPackage(saved, kind)).toBe(saved)
+      // without the manifest too: both are written
+      const bare = unzipSync(await repairPackage(zipSync({ [main]: strToU8('<root/>') }), kind))
+      expect(Object.keys(bare)).toEqual(['[Content_Types].xml', '_rels/.rels', main])
+    }
+    // back with the document's properties only, as a save that writes those leaves them
+    const core = 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core'
+    const properties = ROOT_RELS.replace(/Type="[^"]*"/, `Type="${core}-properties"`).replace(
+      'word/document.xml',
+      'docProps/core.xml',
+    )
+    const rels = text(
+      repairDocx(
+        docx('<w:p/>', {
+          '_rels/.rels': strToU8(properties),
+          'docProps/core.xml': strToU8('<a/>'),
+        }),
+      ),
+      '_rels/.rels',
+    )
+    expect(rels).toContain('Id="rId1"')
+    expect(rels).toMatch(/Id="rId2" Type="[^"]*\/officeDocument" Target="word\/document.xml"/)
+    // which part is the main one is not guessed
+    const other = zipSync({
+      '[Content_Types].xml': strToU8(CT()),
+      'word/trial.xml': strToU8('<a/>'),
+    })
+    expect(await repairPackage(other, 'docx')).toBe(other)
+  })
+
   it('returns the same bytes when nothing needs a fix', async () => {
     const bytes = zipSync(docx('<w:p/>'))
     expect(await repairPackage(bytes, 'docx')).toBe(bytes)

@@ -616,7 +616,13 @@ fallback the id of the shape`); a picture without `spPr` gets an empty one.
     repeated relationship id is renamed. When the manifest is absent and the package
     relationship identifies the main part, the same rules rebuild it on save.
     Acceptance (`packages/ooxml-repair/tests/repair.test.ts`):
-    `a save rebuilds a missing content types manifest from surviving relationships`.
+    `a save rebuilds a missing content types manifest from surviving relationships`. When the
+    package's own relationships (`_rels/.rels`) are absent or name no main part, and that part
+    is in its usual place (`word/document.xml`, `xl/workbook.xml`, `ppt/presentation.xml`),
+    they name it again (2026-12-31): `a save writes a missing first relationships part for a
+main part in its usual place`. A main part elsewhere is not guessed: such a file does not open
+    here either. Sheets says on opening that no value of such a workbook can be saved
+    (spreadsheet.md, Said on opening too).
   - digital signature (2026-12-24): its parts (`_xmlsignatures/`, or .NET's
     `package/services/digital-signature/`), their relationship and their content types are left
     out, as the signature is over the content before the edit
