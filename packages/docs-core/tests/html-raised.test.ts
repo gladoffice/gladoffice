@@ -25,8 +25,11 @@ it('a table cell keeps the marks and links of its text as they were read', () =>
   expect(written(table)).toBe(table)
 })
 
-it('a line break inside bold text of a cell still parts its paragraphs', () => {
-  const [table] = read('<table><tr><td><strong>one<br>two</strong></td></tr></table>')
+it('a line break inside bold or linked text of a cell parts its paragraphs, which keep both', () => {
+  const link = (text: string) => `<a href="https://example.com/"><strong>${text}</strong></a>`
+  const cells = (html: string) => `<table><tr><td>${html}</td></tr></table>`
+  expect(written(cells(link('one<br>two')))).toBe(cells(`${link('one')}<br>${link('two')}`))
+  const [table] = read(cells(link('one<br>two')))
   const cell = table!.content![0]!.content![0]!
   expect(cell.content!.map((p) => p.content![0]!.text)).toEqual(['one', 'two'])
 })

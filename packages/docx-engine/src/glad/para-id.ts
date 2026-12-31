@@ -11,6 +11,8 @@ const W14_URI = 'http://schemas.microsoft.com/office/word/2010/wordml'
 const MC_URI = 'http://schemas.openxmlformats.org/markup-compatibility/2006'
 const MARKUP = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<w:p(?=[\s>/])[^>]*>/g
 
+const TABLE_TAG = /<\/?w:tbl(?=[\s>])[^>]*>/g
+
 /** the w14:paraId of the first paragraph of an element's XML (inside an sdt or a table, too) */
 export function paraIdOf(xml: string): string | undefined {
   const at = xml.search(/<w:p[\s>/]/)
@@ -52,13 +54,13 @@ export function paraIdKeeper(
 function endOfBlock(xml: string, at: number): number {
   const before = xml.slice(xml.lastIndexOf('</w:p>', at) + 1, at)
   let depth = 0
-  for (const [tag] of before.matchAll(/<\/?w:tbl>/g))
-    depth = tag === '<w:tbl>' ? depth + 1 : Math.max(depth - 1, 0)
+  for (const [tag] of before.matchAll(TABLE_TAG))
+    depth = tag.startsWith('</') ? Math.max(depth - 1, 0) : depth + 1
   if (!depth) return xml.indexOf('</w:p>', at)
-  const tables = /<\/?w:tbl>/g
+  const tables = new RegExp(TABLE_TAG)
   tables.lastIndex = at
   let tag: RegExpExecArray | null
-  while (depth && (tag = tables.exec(xml))) depth += tag[0] === '<w:tbl>' ? 1 : -1
+  while (depth && (tag = tables.exec(xml))) depth += tag[0].startsWith('</') ? -1 : 1
   return tables.lastIndex || xml.length
 }
 

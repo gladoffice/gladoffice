@@ -225,7 +225,10 @@ describe('w14:paraId', () => {
         await assignParaIds(`<w:document><w:body>${body}</w:body></w:document>`),
       )![1]
     for (const lead of [table(p('in')) + p(''), p('x') + table(p('in'))])
-      expect(await first(table(lead, p('Alice')))).not.toBe(await first(table(lead, p('Bob'))))
+      for (const tag of ['<w:tbl>', '<w:tbl xmlns:w="w">']) {
+        const of = (name: string) => first(table(lead, p(name)).replace('<w:tbl>', tag))
+        expect(await of('Alice')).not.toBe(await of('Bob'))
+      }
     // what follows the table is no part of it
     const nested = table(table(p('in')) + p(''), p('Alice'))
     expect(await first(nested + p('one'))).toBe(await first(nested + p('two')))

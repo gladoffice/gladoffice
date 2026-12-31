@@ -270,11 +270,13 @@ function cellParas(
         push()
       } else if (
         (INLINE_MARK_TAGS[tag] || /^(?:sup|sub|a)$/.test(tag)) &&
-        !el.querySelector('br,p,div,img')
+        !el.querySelector('p,div,img')
       ) {
         const inline = el.ownerDocument.createDocumentFragment()
         inline.append(el.cloneNode(true))
-        addRuns(inlineToRuns(parseInline(inline, [])))
+        for (const node of parseInline(inline, []))
+          if (node.type === 'hardBreak') push()
+          else addRuns(inlineToRuns([node]))
       } else walk(el)
     })
   }
