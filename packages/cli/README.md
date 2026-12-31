@@ -436,8 +436,9 @@ keeping the imported files' own bytes, `check` adds the project reader's warning
 the other, the same bytes back.
 
 A `.gladsound` ([docs/format/gladsound.md](../../docs/format/gladsound.md)) is one sound effect
-kept as synthesizer layers instead of samples. Every audio command reads it; `audio apply` writes
-one when it holds nothing but that sound, and `audio render` makes a WAV, FLAC, MP3 or M4A of it.
+kept as synthesizer layers instead of samples. `audio read`, `apply`, `check` and `render` take it;
+`audio apply` writes one when it holds nothing but that sound, and `audio render` makes a WAV, FLAC,
+MP3 or M4A of it.
 
 ### Subtitles (`.srt`, `.vtt`, `.ass`, `.ssa`, `.sbv`, `.ttml`, `.lrc`)
 

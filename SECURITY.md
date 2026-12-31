@@ -92,9 +92,11 @@ report. Remove personal data and keys.
   asks for that setting before any check.
 - The desktop app's **phone remote** for a slide show listens on the local network, only while
   the person has it on. The first phone with the code becomes the remote. The connection is not
-  encrypted: anyone who can watch the network can see the slides and read the notes.
+  encrypted: anyone who can watch the network can see the slides, read the notes and turn slides.
 - The command line downloads a picture whose address stands in what it is asked to do, and OCR data,
   templates and music from GladOffice's sites ([Command line](packages/cli/README.md), Network).
+- `gladoffice mcp --http` listens on a port, on `127.0.0.1` unless told otherwise; another address
+  needs `--token`. It downloads the URLs a client passes.
 
 ## The desktop app
 

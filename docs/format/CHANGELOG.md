@@ -29,7 +29,6 @@ A reader of 6.0 opens a 6.1 file read-only, everything drawn in place, without t
 - The diagram layouts `mind-map`, `flowchart-down` and `flowchart-right` with a node's `kind`,
   `label` and `links`, and a connector's `bend`: where an elbow's middle segment crosses, as a
   share of the way ([glad.md](glad.md), A diagram).
-
 - A media element's `clip.still`: it stands still over its scene's transition
   ([video.md](../spec/video.md), 11).
 - A chart's and a group's `alt`: the text alternative, as an image has it (2026-12-31).

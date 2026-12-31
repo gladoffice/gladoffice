@@ -78,7 +78,7 @@
 - Mind maps and flowcharts (docs/spec/diagrams.md): `addSmartArt` takes the layouts `mind-map`, `flowchart-down` and `flowchart-right`, and `outline`, the diagram as indented text; `editSmartArt` takes `setOutline`, `setKind`, `setLabel`, `link` and `unlink`.
 - `slides apply` (MCP `slides_apply`): `setElementAltText {target, text?, decorative?}` sets what a screen reader says of a picture, chart, diagram or group.
 - `docs apply` (MCP `docs_apply`): `insertBookmark` takes `text` and `occurrence`, to enclose a part of a paragraph; `setTableProperties` takes `rightToLeft`.
-- `image apply` (MCP `image_apply`): the filters `halftone`, `lightLeak`, `halation`, `glitch`, `pencilSketch` and `comic`. `recognizeText` takes `identifyFonts` (each line's likely fonts and colour) and `replace` (every line becomes a text layer over the repaired picture).
+- `image apply` (MCP `image_apply`): the filters `halftone`, `lightLeak`, `halation`, `glitch`, `pencilSketch` and `comic`. `recognizeText` takes `identifyFonts` (each line's likely fonts and colour) and `replace` (each line it reads surely becomes a text layer over the repaired picture).
 - `svg apply` (MCP `svg_apply`): `attach` takes `bendWith`, more bones a path bends with; an empty list makes it rigid again.
 - `music apply` (MCP `music_apply`): `setTrackClef` takes `section` and `bar`, for a clef that changes from that bar on. A song with one is a `.gladmusic` 2.2 file.
 - `design apply` (MCP `design_apply`), video documents: `zoomPath {id, stops: [{at, until, x, y, scale?}]}` zooms in on places of a screen recording, a screenshot or a group, one after another, as ordinary Custom motion steps.
