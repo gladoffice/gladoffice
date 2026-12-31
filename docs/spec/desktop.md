@@ -929,8 +929,8 @@ desktop-electron.md, Packaging and signing):
 | macOS   | `.dmg` (x64)                        | `package.mjs --mac --arch x64` on an Intel Mac; not released yet                                       |
 
 The Alpha update's Linux packages are the `.deb` and the AppImage only. The `.rpm` (a dnf
-repository later; it updates by download until then) and a Flatpak (first a self-hosted
-bundle and repository on our own site; Flathub later, [below](#flatpak)) come in Beta.
+repository later; it updates by download until then) and a Flatpak (a self-hosted
+bundle and repository on our own site; no Flathub, [below](#flatpak)) come in Beta.
 
 The Linux packages carry no third-party code signature: the update packages carry the
 updater's own minisign signature ([Updates](#updates)) and the apt repository is signed with
@@ -1008,13 +1008,12 @@ Built and tested only by the workflow `desktop-flatpak.yml`, started by hand; no
   the runtime nor the base has, starts the app (`launch-check.mjs --flatpak`) and removes it. Once
   signed, the repository must answer `flatpak update --appstream` with the published key.
 
-**Flathub: nothing is prepared, on purpose.** Its rules (docs.flathub.org, For app authors ›
+**Flathub is not planned** (owner decision, 2026-12-31). Its rules (docs.flathub.org, For app authors ›
 Requirements, read 2026-12-31) say that a manifest "must not contain AI-generated or AI-assisted
 content", that AI agents must not open the submission, and that all AI-made code in the app is to be
 disclosed. An open-source app must be built entirely from source without network, the store takes
 only stable releases, and an app that has "only existed for a very short period of time" is
-generally refused. So a person writes that manifest by hand, after 1.0.0; the files here are not to be copied
-into it.
+generally refused. The files here must not be sent there.
 
 Acceptance (`apps/desktop/scripts/flatpak.test.mjs`): `the Flatpak holds the .deb's app under names
 Flatpak exports, and says what it is`, `the desktop file's command is the Flatpak's and its icon the
