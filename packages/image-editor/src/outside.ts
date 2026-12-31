@@ -61,10 +61,7 @@ export function withOutside(edit: TileEdit, layer: Layer, after: Outside | undef
         ...step,
         // both: the step that made `before` may be gone from the history (its oldest steps
         // dropped) or never there (a file's own), and this one still holds it
-        holds: [
-          ...(step.holds ?? []),
-          ...[before, after].flatMap((o) => (o ? [o.pixels.data.buffer] : [])),
-        ],
+        holds: [...(step.holds ?? []), ...[before, after].flatMap((o) => (o ? [o.pixels] : []))],
         undo: () => (step.undo(), set(before)),
         redo: () => (step.redo(), set(after)),
       }

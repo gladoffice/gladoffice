@@ -12,7 +12,39 @@ export function blank(width: number, height: number): Pixels {
   return { width, height, data: new Uint8ClampedArray(width * height * 4) }
 }
 
+/** the part of a layer at rest that holds something, at (x, y): transparent black lies round it */
+export interface Rest {
+  readonly x: number
+  readonly y: number
+  /** never written: copies share it */
+  readonly pixels: Pixels
+  /** another layer at rest with the same part */
+  again(): Pixels
+}
+/** the layers at rest (./rest, loaded with the first): reading one's `data` makes it whole */
+export const resting = new WeakMap<Pixels, Rest>()
+
+/**
+ * where `p` may hold something inside `box`, and what to read it from without waking it: the
+ * part's corner `at` is (x, y) of `from`; null where all is transparent
+ */
+export function partIn(p: Pixels, box: readonly [number, number, number, number]) {
+  const r = resting.get(p)
+  const from = r?.pixels ?? p
+  const { x: left, y: top } = r ?? { x: 0, y: 0 }
+  const at: [number, number, number, number] = [
+    Math.max(box[0], left),
+    Math.max(box[1], top),
+    Math.min(box[2], left + from.width),
+    Math.min(box[3], top + from.height),
+  ]
+  if (at[0] >= at[2] || at[1] >= at[3]) return null
+  return { from, at, x: at[0] - left, y: at[1] - top }
+}
+
 export function clone(p: Pixels): Pixels {
+  const r = resting.get(p)
+  if (r) return r.again()
   return { width: p.width, height: p.height, data: new Uint8ClampedArray(p.data) }
 }
 
@@ -170,6 +202,9 @@ export function flatten(
   height: number,
   box?: [number, number, number, number],
 ): Pixels {
+  // layers at rest are drawn without waking them
+  if (!box && layers.some((l) => resting.has(l.pixels)))
+    return flattenBox(layers, width, [0, 0, width, height])
   const out = blank(width, height)
   let first = true
   for (const layer of layers) {
@@ -237,15 +272,21 @@ export function flattenBox(
     // the bottom layer at full opacity is copied straight into the picture, not blended
     const copy = first && layer.opacity >= 1
     first = false
+    const held = partIn(layer.pixels, box)
+    if (!held) continue
+    const [left, top, right, bottom] = held.at
     const part: Pixels = copy
       ? out
       : { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }
-    for (let y = 0; y < h; y++)
+    const { data, width: stride } = held.from
+    for (let y = 0; y < bottom - top; y++) {
+      const from = ((held.y + y) * stride + held.x) * 4
       part.data.set(
-        layer.pixels.data.subarray(((y0 + y) * width + x0) * 4, ((y0 + y) * width + x1) * 4),
-        y * w * 4,
+        data.subarray(from, from + (right - left) * 4),
+        ((top - y0 + y) * w + left - x0) * 4,
       )
-    if (!copy) over(out, part, layer.opacity)
+    }
+    if (!copy) over(out, part, layer.opacity, [left - x0, top - y0, right - x0, bottom - y0])
   }
   return out
 }

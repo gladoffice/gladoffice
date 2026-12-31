@@ -6,8 +6,19 @@
 
 /** a canvas holding a picture, onto which layers are drawn with their blend modes */
 export interface NativeCanvas {
-  /** draws `src` (RGBA, `stride` pixels wide), read from (sx, sy) on, with the mode and opacity (0–1) */
-  draw(src: Uint8ClampedArray, stride: number, sx: number, sy: number, mode: string, opacity: number): void
+  /**
+   * draws `src` (RGBA, `stride` pixels wide), read from (sx, sy) on, with the mode and opacity
+   * (0–1), over the canvas or over `at`, [x, y, width, height] of it
+   */
+  draw(
+    src: Uint8ClampedArray,
+    stride: number,
+    sx: number,
+    sy: number,
+    mode: string,
+    opacity: number,
+    at?: readonly [number, number, number, number],
+  ): void
   /** the canvas's pixels, written into `out` (the picture's size) */
   read(out: Uint8ClampedArray): void
 }
@@ -23,15 +34,15 @@ export function nativeCanvas(width: number, height: number, data: Uint8ClampedAr
   type Bytes = Uint8ClampedArray<ArrayBuffer>
   ctx.putImageData(new ImageData(data as Bytes, width, height), 0, 0)
   return {
-    draw(src, stride, sx, sy, mode, opacity) {
+    draw(src, stride, sx, sy, mode, opacity, [x, y, w, h] = [0, 0, width, height]) {
       // the part of `src` under the picture, put (not blended) onto the layer's canvas
-      layerCtx.putImageData(new ImageData(src as Bytes, stride, src.length / 4 / stride), -sx, -sy, sx, sy, width, height)
+      layerCtx.putImageData(new ImageData(src as Bytes, stride, src.length / 4 / stride), x - sx, y - sy, sx, sy, w, h)
       ctx.globalAlpha = opacity
       // colorDodge → color-dodge; Normal is source-over
       ctx.globalCompositeOperation = (
         mode === 'normal' ? 'source-over' : mode.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
       ) as GlobalCompositeOperation
-      ctx.drawImage(layer, 0, 0)
+      ctx.drawImage(layer, x, y, w, h, x, y, w, h)
     },
     read(out) {
       out.set(ctx.getImageData(0, 0, width, height).data)

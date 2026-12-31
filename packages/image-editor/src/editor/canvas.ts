@@ -12,6 +12,8 @@ import type { EditorState } from './state.svelte'
  * ./large-view (Beyond 8 bits and 50 megapixels › The composite of the view)
  */
 export const canvasLimit = { whole: 4096 * 4096 }
+/** from how many pixels of layers in all the idle ones rest (./rest-layers): 256 MB */
+export const restFrom = { pixels: 64_000_000 }
 let largeCode: typeof import('./large-view') | undefined
 
 /** the picture inside `box`, from `source`, onto what `paint` draws */
@@ -75,6 +77,17 @@ export function recomposite(
   const y1 = Math.min(doc.height, Math.ceil(box[3]))
   if (x0 >= x1 || y0 >= y1) return
   putPicture(ed, [x0, y0, x1, y1], source)
+  if (doc.layers.length > 1 && doc.layers.length * doc.width * doc.height > restFrom.pixels) {
+    clearTimeout(ed.resting)
+    ed.resting = setTimeout(
+      () =>
+        void import('./rest-layers').then(
+          (m) => m.restLayers(ed),
+          () => {},
+        ),
+      2000,
+    )
+  }
   draw(ed)
 }
 

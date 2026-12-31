@@ -2,7 +2,7 @@
 // Selection transforms (docs/spec/image-editor.md, Tools › Transform): the selection's
 // box maps onto a quadrilateral through one homography, sampled bilinearly, so flip,
 // rotate, scale and four-corner warp are the same function with different corners.
-import { sample, type Pixels } from './pixels'
+import { resting, sample, type Pixels } from './pixels'
 
 export type Point = [number, number]
 /** corners in order: top-left, top-right, bottom-right, bottom-left */
@@ -12,6 +12,11 @@ type Matrix = number[] // 3 × 3, row-major
 
 /** the box round a layer's content (its pixels that are not wholly transparent), or null */
 export function contentBox(p: Pixels): Box | null {
+  const r = resting.get(p)
+  if (r) {
+    const box = contentBox(r.pixels)
+    return box && [box[0] + r.x, box[1] + r.y, box[2] + r.x, box[3] + r.y]
+  }
   let [x0, y0, x1, y1] = [p.width, p.height, 0, 0]
   for (let y = 0; y < p.height; y++)
     for (let x = 0, i = y * p.width * 4 + 3; x < p.width; x++, i += 4)

@@ -3,7 +3,7 @@
 // tiles they touched, before and after; layer changes are steps of their own. At most
 // `maxSteps` steps and `maxBytes` are kept; the oldest go first.
 import type { Key } from './i18n'
-import type { Pixels } from './pixels'
+import { resting, type Pixels } from './pixels'
 
 export const TILE = 64
 
@@ -12,8 +12,8 @@ export interface Step {
   redo(): void
   /** memory the step alone holds, in bytes */
   bytes: number
-  /** whole buffers it holds that other steps may hold too: the history counts each once */
-  holds?: readonly ArrayBufferLike[]
+  /** whole pictures and buffers it holds that other steps may hold too: the history counts each once */
+  holds?: readonly (ArrayBufferLike | Pixels)[]
   /** its name, a dictionary key (the tool or command: Brush, Crop, Merge down…) */
   label: Key
   /** the layer it was made on (`PictureDoc.record` adds it) */
@@ -62,7 +62,9 @@ export class History {
   }
   get bytes(): number {
     const { bytes, holds } = weightOf(...this.done)
-    return [...new Set(holds)].reduce((sum, b) => sum + b.byteLength, bytes)
+    // a layer at rest by what it keeps
+    const buffers = holds.map((b) => ('data' in b ? (resting.get(b)?.pixels ?? b).data.buffer : b))
+    return [...new Set(buffers)].reduce((sum, b) => sum + b.byteLength, bytes)
   }
   /** every step kept, oldest first: the done ones, then the undone ones */
   get steps(): readonly Step[] {
