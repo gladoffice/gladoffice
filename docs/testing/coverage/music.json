@@ -13,6 +13,16 @@
       "min": 41
     },
     {
+      "id": "staff-ops",
+      "files": [
+        "packages/music-core/src/ops/schema-staff.ts"
+      ],
+      "pattern": "^export const (\\w+)Schema = z$",
+      "flags": "m",
+      "prefix": "op.",
+      "min": 4
+    },
+    {
       "id": "agent-tools",
       "files": [
         "apps/music/src/agent/surface.ts"
