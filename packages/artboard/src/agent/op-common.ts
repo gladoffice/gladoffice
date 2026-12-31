@@ -287,6 +287,8 @@ export interface OpContext {
   /** each `removeBackground` picture's cut-out by element id and the picture it was cut from,
    * null when the model found no background (picture-host.ts; the CLI's design-cutouts.ts) */
   cutouts?: ReadonlyMap<string, { src: string; transparent: number; from: string } | null>
+  /** in the app: each `upscalePicture` picture's result by element id, and the picture it was made from */
+  upscales?: ReadonlyMap<string, { src: string; from: string }>
   /** the geo pack's data for the batch's map ops (map-context.ts; docs/spec/map-element.md, 5) */
   geo?: GeoData
   /** the length of each video or audio file the batch embeds, ms by data URL, read before it runs (setSceneLength clip) */

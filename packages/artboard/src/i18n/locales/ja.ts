@@ -1162,6 +1162,7 @@ export default {
   'Screen recording': '画面録画',
   Recording: '録画中',
   'Stop recording': '録画を停止',
+  'Smart Upscale': 'スマート拡大',
   'Remove background': '背景の削除',
   'Edit image': '画像を編集',
   SmartArt: 'SmartArt',

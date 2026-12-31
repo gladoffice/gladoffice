@@ -228,6 +228,7 @@ describe('picture ops', () => {
       imageEditor: async () => ({
         openImageEditor: async () => null,
         removePictureBackground: cut,
+        upscalePicture: async () => null,
         pictureFrames: async () => null,
       }),
     })
@@ -252,6 +253,37 @@ describe('picture ops', () => {
     ])
     expect(swapped.output.applied).toBe(false)
     expect(JSON.stringify(swapped.output)).toMatch(/changed earlier in this batch/)
+  })
+
+  it('upscalePicture puts the upscaled picture into the same box, one undo step', async () => {
+    const upscaled = vi.fn(
+      async (_options: { scale?: number }): Promise<{ blob: Blob } | { failed: string }> => ({
+        blob: new Blob([new Uint8Array([1, 2, 3])], { type: 'image/png' }),
+      }),
+    )
+    registerArtboardCapabilities({
+      imageEditor: async () => ({
+        openImageEditor: async () => null,
+        removePictureBackground: async () => null,
+        upscalePicture: upscaled,
+        pictureFrames: async () => null,
+      }),
+    })
+    expect(
+      failure(applyDesignOps(design(), [{ op: 'upscalePicture', id: 'img', scale: 2 }])),
+    ).toMatch(/needs the app/)
+    const { output, undo } = await run([{ op: 'upscalePicture', id: 'img', scale: 2 }])
+    expect(output.applied).toBe(true)
+    expect(upscaled.mock.lastCall![0]).toMatchObject({ src: PNG, scale: 2 })
+    const after = find<ImageElement>(editor.documentNow, 'img')
+    expect(after.src).toBe('data:image/png;base64,AQID')
+    await undo()
+    expect(find<ImageElement>(editor.documentNow, 'img')).toEqual({ ...after, src: PNG })
+
+    upscaled.mockResolvedValueOnce({ failed: 'too large' })
+    const refused = await run([{ op: 'upscalePicture', id: 'img', scale: 4 }])
+    expect(refused.output.applied).toBe(false)
+    expect(JSON.stringify(refused.output)).toMatch(/too large/)
   })
 })
 

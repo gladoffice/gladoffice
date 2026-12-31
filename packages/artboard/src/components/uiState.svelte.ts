@@ -23,6 +23,7 @@ type EditorDialog =
   | 'zoom-section'
   | 'equation'
   | 'remove-background'
+  | 'upscale-picture'
   | 'background-music'
   | 'edit-picture'
   | 'site-settings'

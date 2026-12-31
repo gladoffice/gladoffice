@@ -1166,6 +1166,7 @@ export default {
   'Screen recording': 'Perekaman layar',
   Recording: 'Merekam',
   'Stop recording': 'Hentikan perekaman',
+  'Smart Upscale': 'Perbesar secara cerdas',
   'Remove background': 'Hapus latar belakang',
   'Edit image': 'Edit gambar',
   SmartArt: 'SmartArt',

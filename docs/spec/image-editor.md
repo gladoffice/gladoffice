@@ -4133,6 +4133,18 @@ one chunk on use; the worker side stays out`.
     another editor, which does not ask) stops the dialog and the job. A failure says why in
     the notice for a few seconds (the download, or the device) and changes nothing; nothing
     is ever thrown on the page.
+  - **On a picture in Design and Slides:** the picture toolbar has **Smart Upscale** beside Remove
+    background (the artboard editors, so Website and Video too). It opens the same dialog, loaded
+    on first use through the `imageEditor` host capability (`upscalePicture`), with the same
+    limits. After Apply a small dialog shows the job's progress over the editor, with **Cancel**:
+    here the job does not run in the background, since a slide has no layer to keep the result on
+    when its picture changed meanwhile. The result replaces the picture in one undo step and in
+    the same box, crop and look (JPEG when an opaque JPEG came in, else PNG); Cancel, ✕ and Escape
+    stop the model and change nothing, and a failure says why in a toast. The AI's op is
+    `upscalePicture` (agent-editors.md). Acceptance: `Smart Upscale shows its progress and
+replaces the picture in one undo step` (`RemoveBackgroundDialog.test.ts`), `another editor's
+picture: the dialog's scale, the progress, the picture back in its own type`
+    (`packages/image-editor/tests/upscale-picture.test.ts`).
   - **What it changes:** the active stack layer as it was when the row was chosen (the
     layer's own pixels, never its mask when the mask is the paint target), as Remove
     background does (the model sees that layer only, so a layered picture keeps its other

@@ -86,6 +86,7 @@ export default {
   'toolbar.image.Filters':
     'adjust, brightness, contrast, saturation, blur, sepia, grayscale, black and white',
   'toolbar.image.Crop to shape': 'mask, circle crop, round image',
+  'toolbar.image.Smart Upscale': 'enhance, super resolution, sharpen, enlarge picture',
   'toolbar.image.Remove background':
     'cutout, bg, background remover, transparent background, erase background',
   'toolbar.image.Radius': 'rounded corners, corner radius',

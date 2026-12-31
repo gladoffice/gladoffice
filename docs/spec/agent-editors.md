@@ -1874,6 +1874,12 @@ edit and, like every op, lands in the batch's one undo step. The ops live in the
     earlier op of the same batch replaced is refused (the cut-out is of the picture before the
     batch). A picture where the
     model finds no background is refused, and so is an image without a picture.
+  - `upscalePicture {id, scale}` is Picture Tools › Smart Upscale (image-editor.md, On a picture
+    in Design and Slides) without its dialog, `scale` 1 (cleaned and sharper at its size), 2 or 4.
+    The app makes the picture before the batch runs, and stopping the run stops the model; the
+    image keeps its box. A picture that would be above the image editor's largest one, or that
+    is new or was replaced earlier in the batch, is refused. The CLI says "needs the app", as for
+    `image apply`'s `upscale`: a live tab runs it.
 - **Paragraphs** (op group `text`). `setRichText` paragraphs (and `setTableCell`'s) also
   take the paragraph's `align`, `spaceBefore` and `spaceAfter` (px, 0–2000) and `level` (0–8,
   the list indent level), and runs take `baseline` (`super`, `sub` or `none`: superscript
@@ -1905,6 +1911,7 @@ Acceptance (`packages/artboard/src/agent/more-ops.test.ts`):
 `an equation whose LaTeX does not parse is refused`,
 `equations and the cut-out are refused where nothing prepared them`,
 `the app draws an equation before the batch, one undo step`,
+`upscalePicture puts the upscaled picture into the same box, one undo step`,
 `removeBackground puts the image editor's cut-out into the picture, one undo step`
 (and `design apply removes a picture's background with the cut-out model`,
 `design apply removes an SVG picture's background, drawn first as the app draws it`,

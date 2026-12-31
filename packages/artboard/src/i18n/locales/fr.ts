@@ -1171,6 +1171,7 @@ export default {
   'Screen recording': 'Enregistrement de l’écran',
   Recording: 'Enregistrement',
   'Stop recording': 'Arrêter l’enregistrement',
+  'Smart Upscale': 'Agrandissement intelligent',
   'Remove background': 'Supprimer l’arrière-plan',
   'Edit image': 'Modifier l’image',
   SmartArt: 'SmartArt',

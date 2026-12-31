@@ -255,7 +255,11 @@
     {@render dialog(lazyParts.recordTalk, ['record-talk'])}
     {@render dialog(lazyParts.zoom, ['zoom-slide', 'zoom-section'])}
     {@render dialog(lazyParts.equation, ['equation'])}
-    {@render dialog(lazyParts.removeBackground, ['remove-background', 'edit-picture'])}
+    {@render dialog(lazyParts.removeBackground, [
+      'remove-background',
+      'upscale-picture',
+      'edit-picture',
+    ])}
     {@render dialog(lazyParts.resize, ['resize'])}
     {@render dialog(lazyParts.bulk, ['bulk'])}
     {@render dialog(lazyParts.shortcuts, ['shortcuts'])}

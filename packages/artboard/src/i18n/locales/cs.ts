@@ -1165,6 +1165,7 @@ export default {
   'Screen recording': 'Nahrávání obrazovky',
   Recording: 'Nahrávání',
   'Stop recording': 'Zastavit nahrávání',
+  'Smart Upscale': 'Chytré zvětšení',
   'Remove background': 'Odstranit pozadí',
   'Edit image': 'Upravit obrázek',
   SmartArt: 'SmartArt',

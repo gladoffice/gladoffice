@@ -1170,6 +1170,7 @@ export default {
   'Screen recording': 'Schermopname',
   Recording: 'Opname',
   'Stop recording': 'Opname stoppen',
+  'Smart Upscale': 'Slim vergroten',
   'Remove background': 'Achtergrond verwijderen',
   'Edit image': 'Afbeelding bewerken',
   SmartArt: 'SmartArt',
