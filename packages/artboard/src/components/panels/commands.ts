@@ -94,6 +94,12 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
     stateful: true,
   },
   {
+    id: 'panel.design.Use a logo…',
+    label: 'Use a logo…',
+    panel: 'design',
+    stateful: true,
+  },
+  {
     id: 'panel.design.Make shades from the selection',
     label: 'Make shades from the selection',
     panel: 'design',

@@ -11,7 +11,8 @@ const opened = () =>
   waitFor(() => expect(document.querySelector('[data-pe-apply]:not([disabled])')).not.toBeNull(), {
     timeout: 20_000,
   })
-vi.mock('../src/codec', () => ({
+vi.mock('../src/codec', async (original) => ({
+  hasTransparency: (await original<typeof import('../src/codec')>()).hasTransparency,
   decode: async () => {
     const data = new Uint8ClampedArray(4 * 4 * 4).fill(255)
     return { pixels: { width: 4, height: 4, data }, type: 'image/jpeg' }

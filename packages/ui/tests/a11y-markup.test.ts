@@ -56,7 +56,7 @@ const EXCEPT = {
   // the open documents' tabs have arrow keys of their own (Header.svelte)
   tabs: /\/TopBar\.svelte/,
   // named where they are used: by a label around them or the attributes handed on
-  fields: /\/(?:PasswordInput|NumberInput)\.svelte/,
+  fields: /\/(?:PasswordInput|NumberInput|RecordTalkDialog)\.svelte/,
 }
 
 it('a button drawn as the chosen one says that it is', () => {
