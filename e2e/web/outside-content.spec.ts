@@ -5,6 +5,8 @@
 // and take content only from the app; an opened SVG frames, runs and loads nothing; its own
 // script and an imported Lottie play only there.
 import { writeFile } from 'node:fs/promises'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { expect, test } from '@playwright/test'
 import {
   contentPages,
@@ -195,8 +197,73 @@ test.describe('an SVG opened in the SVG Vector editor', () => {
     await expect(frame).toHaveAttribute('src', new RegExp(`^${contentOrigin(baseURL!)}/svg-run\\.`))
     expect(await frame.getAttribute('sandbox')).toBe('allow-scripts')
     // its script ran there, and could not reach the app
-    await expect(dialog.frameLocator('iframe').locator('#dot')).toHaveAttribute('fill', '#ff0000')
+    const drawing = dialog.frameLocator('iframe').frameLocator('iframe')
+    await expect(drawing.locator('#dot')).toHaveAttribute('fill', '#ff0000')
     expect(await page.evaluate(() => '__outsideRan' in window)).toBe(false)
+  })
+
+  test("a file's own script reaches no other host", async ({ page }, testInfo) => {
+    await fallbackFileApis(page)
+    const reached: string[] = []
+    const server = createServer((request, response) => {
+      reached.push(request.url!)
+      response.end('<p>reached</p>')
+    })
+    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
+    const other = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+    // a frame of the script's own would have a fresh RTCPeerConnection
+    const script = `
+      function attempt(what) { try { what(); return 'done' } catch (error) { return error.name } }
+      function framed(set) {
+        return attempt(function () {
+          var frame = document.createElement('iframe')
+          set(frame)
+          document.body.append(frame)
+        })
+      }
+      addEventListener('load', function () {
+        String.prototype.indexOf = function () { return -1 }
+        var html = '<p>x</p>'
+        document.getElementById('dot').setAttribute('data-ways', [
+          attempt(function () { new RTCPeerConnection() }),
+          framed(function (frame) { frame.srcdoc = html }),
+          framed(function (frame) { frame.setAttribute('srcdoc', html) }),
+          attempt(function () { document.body.insertAdjacentHTML('beforeend', '<iframe SrcDoc="x"></iframe>') }),
+          attempt(function () { document.body.insertAdjacentHTML('beforeend', '<i>drawn</i>') })
+        ].join(' '))
+      })
+      function leave() { location = '${other}/left' }`
+    const path = testInfo.outputPath('leaving.svg')
+    await writeFile(
+      path,
+      '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">' +
+        `<script><![CDATA[${script}]]></script><circle id="dot" cx="60" cy="60" r="30" fill="#3276cd"/></svg>`,
+    )
+    try {
+      await page.goto('/')
+      await openFile(page, path)
+      const root = await editor(page, 'svg')
+      await root.getByRole('button', { name: 'View', exact: true }).click()
+      await root.getByRole('menuitem', { name: 'Run script preview' }).click()
+      const dot = page
+        .locator('[data-content-preview="svg-run"]')
+        .frameLocator('iframe')
+        .frameLocator('iframe')
+        .locator('#dot')
+      await expect(dot).toHaveAttribute(
+        'data-ways',
+        'ReferenceError TypeError TypeError TypeError done',
+      )
+      // refused by the policy of the page around it, which says so in the console
+      const refused = page.waitForEvent('console', (message) =>
+        /Content.Security.Policy/i.test(message.text()),
+      )
+      await dot.evaluate(() => (window as unknown as { leave(): void }).leave())
+      await refused
+      expect(reached).toEqual([])
+    } finally {
+      server.close()
+    }
   })
 
   test('Preview original animation plays the Lottie on the content origin', async ({
@@ -251,7 +318,8 @@ test.describe('an SVG opened in the SVG Vector editor', () => {
     const frame = dialog.locator('iframe')
     await expect(frame).toHaveAttribute('src', new RegExp(`^${contentOrigin(baseURL!)}/lottie\\.`))
     // lottie-web drew it there, its expression with it, out of the app's reach
-    await expect(dialog.frameLocator('iframe').locator('svg path').first()).toBeAttached()
+    const drawing = dialog.frameLocator('iframe').frameLocator('iframe')
+    await expect(drawing.locator('svg path').first()).toBeAttached()
     expect(await page.evaluate(() => '__outsideRan' in window)).toBe(false)
   })
 })

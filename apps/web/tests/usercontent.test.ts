@@ -89,6 +89,51 @@ describe('the content site', () => {
     expect(site.headers(site.pages.embed, [APP])['Cross-Origin-Embedder-Policy']).toBeUndefined()
   })
 
+  it("a file's own script is guarded before it runs", () => {
+    // docs/spec/architecture.md, A file's own script: shown one frame further in, where our
+    // guard is the first script and the file's markup frames nothing
+    const shown = (page: 'svg-run' | 'lottie', data: Record<string, unknown>) => {
+      const { window } = new JSDOM('<!doctype html><body></body>', {
+        runScripts: 'outside-only',
+        url: 'https://usercontent.gladoffice.com/page',
+      })
+      const parent = { postMessage: () => undefined }
+      Object.assign(window, { fakeParent: parent })
+      window.eval(`(function (parent) {${scriptsOf(page)[0]!}})(fakeParent)`)
+      const event = new window.Event('message')
+      Object.assign(event, { data: { type: 'gladoffice-content', ...data } })
+      Object.defineProperties(event, { source: { value: parent }, origin: { value: APP } })
+      window.dispatchEvent(event)
+      const frame = window.document.querySelector('iframe')!
+      expect(frame.getAttribute('sandbox')).toBe('allow-scripts')
+      const inner = new JSDOM(frame.srcdoc).window.document
+      window.close()
+      return inner
+    }
+    for (const page of ['svg-run', 'lottie'] as const) {
+      expect(policyOf(page).get('require-trusted-types-for')).toBe("'script'")
+      expect(policyOf(page).get('trusted-types')).toBe('default')
+    }
+    const svg = shown('svg-run', {
+      html: '<!doctype html><body><iframe SRCDOC="x"></iframe><script>own()</script></body>',
+    })
+    expect(svg.scripts[0]!.text).toContain('delete window.RTCPeerConnection')
+    expect(svg.scripts[1]!.text).toBe('own()')
+    expect(svg.querySelector('[srcdoc]')).toBeNull()
+    expect(svg.compatMode).toBe('CSS1Compat')
+    // lottie-web, then the guard and the player, each by hash; the animation is data
+    const animation = { nm: '</script><b>&"\\' }
+    const lottie = shown('lottie', { animation })
+    const [library, player, data, ...rest] = [...lottie.scripts].map((script) => script.text)
+    expect(rest).toEqual([])
+    expect(player).toContain('delete window.RTCPeerConnection')
+    for (const script of [library!, player!])
+      expect(policyOf('lottie').get('script-src')).toContain(
+        `'sha256-${createHash('sha256').update(script).digest('base64')}'`,
+      )
+    expect(JSON.parse(data!)).toEqual(animation)
+  })
+
   it('a page takes content only from the app that framed it', () => {
     const receiver = scriptsOf('show')[0]!
     /** runs the page's script with a parent and the given origin's message; what it showed */

@@ -57,9 +57,53 @@ const showPage =
   ' if (root.scrollHeight > root.clientHeight || root.scrollWidth > root.clientWidth) root.tabIndex = 0;' +
   " else root.removeAttribute('tabindex') }" +
   " new ResizeObserver(stop).observe(root); addEventListener('resize', stop) }"
-const playLottie =
-  'function (data) { document.body.style.margin = 0; lottie.loadAnimation({ container: document.body,' +
-  " renderer: 'svg', loop: true, autoplay: true, animationData: data.animation }) }"
+
+/**
+ * First in a page that runs a file's own script (docs/spec/architecture.md, A file's own
+ * script): no CSP directive stops WebRTC, so its constructor goes, and Trusted Types refuse
+ * every way to a frame with a script of its own, which would have a fresh one. The file's
+ * script may replace any built-in function, so the policy calls only the ones kept here
+ */
+const GUARD = `(function () {
+  delete window.RTCPeerConnection
+  delete window.webkitRTCPeerConnection
+  delete window.XSLTProcessor
+  if (!window.trustedTypes) return
+  var apply = Reflect.apply, lower = String.prototype.toLowerCase, indexOf = String.prototype.indexOf
+  trustedTypes.createPolicy('default', {
+    createHTML: function (text, type, sink) {
+      if (sink !== 'Element innerHTML' && sink !== 'Element outerHTML' && sink !== 'ShadowRoot innerHTML' &&
+        sink !== 'Element insertAdjacentHTML' && sink !== 'Range createContextualFragment') return null
+      return apply(indexOf, apply(lower, text, []), ['srcdoc']) < 0 ? text : null
+    },
+    createScript: function (text, type, sink) { return sink === 'Location href' ? null : text }
+  })
+})()`
+const GUARD_POLICY = "require-trusted-types-for 'script'; trusted-types default"
+/**
+ * Shows a file's own script one frame further in: a frame can navigate itself to any address
+ * its parent's policy allows, and the app's allows https: for embeds, this page's nothing.
+ * `content`: the inner page's HTML after `scripts`, an expression of `data`
+ */
+const showGuarded = (scripts: string[], content: string) =>
+  `function (data) {
+  if (window.trustedTypes) trustedTypes.createPolicy('default', { createHTML: function (text) { return text } })
+  var frame = document.createElement('iframe')
+  frame.setAttribute('sandbox', 'allow-scripts')
+  frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0'
+  frame.srcdoc = '<!doctype html>' + ${JSON.stringify(scripts.map((script) => `<script>${script}</script>`).join(''))} + ${content}
+  document.body.append(frame)
+}`
+const lottieScripts = () => [
+  inline(readFileSync(require.resolve('lottie-web/build/player/lottie.min.js'), 'utf8')),
+  `${GUARD}
+addEventListener('DOMContentLoaded', function () {
+  document.body.style.margin = 0
+  lottie.loadAnimation({ container: document.body, renderer: 'svg', loop: true, autoplay: true,
+    animationData: JSON.parse(document.getElementById('animation').textContent) })
+})`,
+]
+const lottieData = `'<script type="application/json" id="animation">' + JSON.stringify(data.animation).replace(/</g, '\\\\u003c') + '</script>'`
 
 /** a module of ours as one script that defines `globalName`; built once per process */
 const bundles = new Map<string, string>()
@@ -175,20 +219,27 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
     },
     // an SVG's own scripts, on Run script preview (svg-editor.md, Import safety)
     'svg-run': {
-      scripts: [contentReceiver(appOrigins, write)],
+      scripts: [
+        inline(
+          contentReceiver(
+            appOrigins,
+            showGuarded([GUARD], "String(data.html).replace(/srcdoc/gi, '_srcdoc')"),
+          ),
+        ),
+      ],
       scriptSources: "'unsafe-inline'",
-      policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
+      policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}; ${GUARD_POLICY}`,
       sandbox: 'allow-scripts',
       isolated: true,
     },
     // an imported Lottie as lottie-web plays it, expressions included (svg-editor.md)
     lottie: {
-      scripts: [
-        inline(readFileSync(require.resolve('lottie-web/build/player/lottie.min.js'), 'utf8')),
-        contentReceiver(appOrigins, playLottie),
-      ],
-      scriptSources: "'unsafe-eval'",
-      policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
+      scripts: [inline(contentReceiver(appOrigins, showGuarded(lottieScripts(), lottieData)))],
+      scriptSources: [
+        ...lottieScripts().map((script) => `'sha256-${hash(script)}'`),
+        "'unsafe-eval'",
+      ].join(' '),
+      policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}; ${GUARD_POLICY}`,
       sandbox: 'allow-scripts',
       isolated: true,
     },
