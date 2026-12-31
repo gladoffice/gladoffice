@@ -825,6 +825,7 @@ export default {
     '{name} có tệp lớn ({size}). Lịch sử lưu một bản sao đầy đủ mỗi khi có thay đổi, nên dung lượng thư mục tăng thêm một lượng như vậy mỗi lần.',
   gitIgnoresDocument:
     'Git bỏ qua “{path}”, nên các phiên bản của “{name}” được giữ lại trên thiết bị này, không phải trong lịch sử của thư mục.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Lưu kèm ghi chú…',

@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // Git folders through the shell's real save, restore and stop (docs/spec/git-folder.md).
 import { zipSync } from 'fflate'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { isInputError } from '@gladoffice/platform/error-report'
 import type {
   EditorCapture,
@@ -27,6 +27,7 @@ const f = vi.hoisted(() => {
       forget: vi.fn(async () => {}),
       rename: vi.fn(async (): Promise<string> => 'none'),
       path: vi.fn((id: string): string | undefined => `/work/${id}`),
+      toFolder: vi.fn(async (_id: string, _files: ReadonlyMap<string, Uint8Array>) => true),
     },
     git: {
       folders: vi.fn(async () => [...folders]),
@@ -289,6 +290,72 @@ it("a package folder's version holds its entries as the folder writer left them"
   expect(await workspace.saveTab(tab)).toBe(true)
   await settle()
   expect(f.git.commit).toHaveBeenCalledWith('/work/deck', expect.any(String), entries)
+})
+
+describe('a package saved as one file', () => {
+  const entries = { mimetype: 'application/vnd.gladoffice.design+zip', 'document.json': '{}' }
+  const bytes = zipSync(
+    Object.fromEntries(
+      Object.entries(entries).map(([name, text]) => [
+        name,
+        [new TextEncoder().encode(text), { level: 0 }],
+      ]),
+    ),
+  )
+  const file: OfficeFile = { ...deck, bytes, form: undefined }
+  const save = async () => {
+    const tab = await mount(workspace.createTab('slides', file), file, bytes)
+    tab.saveFormats = [
+      { id: 'glad', extensions: ['glad'], mimeType: 'x' },
+      { id: 'glad-folder', extensions: ['glad'], mimeType: 'x', folder: true },
+    ]
+    expect(await workspace.saveTab(tab)).toBe(true)
+    await settle()
+    return tab
+  }
+  const single = ['/work/deck', 'Save: Deck.glad', new Map([['', bytes]])]
+  const names = () => [...f.files.toFolder.mock.calls[0]![1].keys()]
+
+  it('is kept as that file first, then becomes its folder, the next version', async () => {
+    f.files.toFolder.mockImplementationOnce(async () => {
+      expect(f.git.commit.mock.calls).toEqual([single])
+      return true
+    })
+    const tab = await save()
+    expect(names()).toEqual(['', 'mimetype', 'document.json'])
+    const [, , inside] = f.git.commit.mock.calls[1]!
+    expect(f.git.commit.mock.calls[1]).toEqual([
+      '/work/deck',
+      'Keep Deck.glad as a folder',
+      expect.any(Map),
+    ])
+    expect([...inside!.keys()]).toEqual(['mimetype', 'document.json'])
+    expect(tab.file!.form).toBe('folder')
+    expect(f.notify).toHaveBeenCalledTimes(2)
+  })
+
+  it('stays that file when it cannot be replaced, which is tried again, or the disk has no way, which is not', async () => {
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    f.files.toFolder.mockRejectedValueOnce(new Error('No space left on device'))
+    const tab = await save()
+    expect(tab.file!.form).toBeUndefined()
+    expect(warned).toHaveBeenCalledOnce()
+    f.files.toFolder.mockResolvedValueOnce(false)
+    for (let saves = 0; saves < 2; saves++) {
+      expect(await workspace.saveTab(tab)).toBe(true)
+      await settle()
+    }
+    expect(f.files.toFolder).toHaveBeenCalledTimes(2)
+    expect(f.git.commit.mock.calls).toEqual([single, single, single])
+    expect(tab.file!.form).toBeUndefined()
+    warned.mockRestore()
+  })
+
+  it('stays that file when git kept no version of it', async () => {
+    f.git.commit.mockRejectedValueOnce(new Error('a merge is under way'))
+    await save()
+    expect(f.files.toFolder).not.toHaveBeenCalled()
+  })
 })
 
 it('turning history on commits the document on disk as it is and writes nothing', async () => {

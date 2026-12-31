@@ -842,6 +842,7 @@ export default {
     '«{name}» contiene un archivo grande ({size}). El historial guarda una copia completa con cada cambio, así que la carpeta crece en esa misma medida cada vez.',
   gitIgnoresDocument:
     'Git ignora «{path}», así que las versiones de «{name}» se conservan en este dispositivo y no en el historial de la carpeta.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Guardar con nota…',

@@ -800,6 +800,7 @@ export default {
     'ב-{name} יש קובץ גדול ({size}). ההיסטוריה שומרת עותק מלא בכל שינוי, ולכן התיקייה גדלה בנפח הזה בכל פעם.',
   gitIgnoresDocument:
     'Git מתעלם מהקובץ “{path}”, ולכן הגרסאות של “{name}” נשמרות במכשיר הזה ולא בהיסטוריה של התיקייה.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'שמירה עם הערה…',

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Git folders in the shell (docs/spec/git-folder.md): the desktop app's only. Loaded when
 // `platform.gitFolder` exists, by a save, a mount, an AI session or Version history. Nothing
-// here writes, moves or removes the user's files: history is read, and each save adds to it.
+// here writes, moves or removes the user's files but to-folder.ts, after a save: history is
+// read, and each save adds to it.
 import { type GitVersion, type OfficeFile, platform } from '@gladoffice/platform'
 import { packPackage, packageMimetype } from '@gladoffice/platform/package-folder'
 import { referencedMedia } from '@gladoffice/platform/audio-package'
@@ -27,6 +28,7 @@ import {
   summaryEntries,
 } from './messages'
 import { outsideEdits, watchAiEdits } from './ai-commits'
+import { keepAsFolder } from './to-folder'
 import { pageBridge } from '../lib/page-bridge.svelte'
 
 export { askNoteOnSave } from './prefs'
@@ -139,7 +141,10 @@ export function commitTabSave(
           { stay: true },
         ),
     })
-    if (version) toldUnkept.delete(tab)
+    if (version) {
+      toldUnkept.delete(tab)
+      await keepAsFolder(git, tab, plan.path, saved)
+    }
     return version
   }).catch((error: unknown) => {
     const { name } = saved

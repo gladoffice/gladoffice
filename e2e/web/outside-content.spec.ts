@@ -211,7 +211,8 @@ test.describe('an SVG opened in the SVG Vector editor', () => {
     })
     await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
     const other = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
-    // a frame of the script's own would have a fresh RTCPeerConnection
+    // a frame of the script's own would have a fresh RTCPeerConnection; its attribute's name in
+    // two parts, as the page renames a plain one
     const script = `
       function attempt(what) { try { what(); return 'done' } catch (error) { return error.name } }
       function framed(set) {
@@ -226,9 +227,9 @@ test.describe('an SVG opened in the SVG Vector editor', () => {
         var html = '<p>x</p>'
         document.getElementById('dot').setAttribute('data-ways', [
           attempt(function () { new RTCPeerConnection() }),
-          framed(function (frame) { frame.srcdoc = html }),
-          framed(function (frame) { frame.setAttribute('srcdoc', html) }),
-          attempt(function () { document.body.insertAdjacentHTML('beforeend', '<iframe SrcDoc="x"></iframe>') }),
+          framed(function (frame) { frame['src' + 'doc'] = html }),
+          framed(function (frame) { frame.setAttribute('src' + 'doc', html) }),
+          attempt(function () { document.body.insertAdjacentHTML('beforeend', '<iframe Src' + 'Doc="x"></iframe>') }),
           attempt(function () { document.body.insertAdjacentHTML('beforeend', '<i>drawn</i>') })
         ].join(' '))
       })

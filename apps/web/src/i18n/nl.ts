@@ -847,6 +847,7 @@ export default {
     '{name} bevat een groot bestand ({size}). De geschiedenis bewaart bij elke wijziging een volledige kopie. De map groeit dus telkens met die bestandsgrootte.',
   gitIgnoresDocument:
     'Git negeert ‘{path}’, dus versies van ‘{name}’ worden op dit apparaat bewaard, niet in de geschiedenis van de map.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Opslaan met notitie…',

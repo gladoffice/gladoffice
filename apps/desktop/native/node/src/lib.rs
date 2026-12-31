@@ -381,6 +381,19 @@ pub async fn list_dir(path: String, limit: Option<u32>) -> Result<Value> {
     to_js(Ok(off_thread(move || package_folders::list_dir(&app.grants, path, limit)).await?))
 }
 
+/// False where the system cannot put a folder in a file's place in one step (Windows).
+#[napi(js_name = "file_to_folder")]
+pub async fn file_to_folder(path: String, files: Uint8Array) -> Result<bool> {
+    let app = app()?;
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    return off_thread(move || gladoffice_desktop_core::to_folder::file_to_folder(&app.grants, path, &files)).await;
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    {
+        let _ = (app, path, files);
+        Ok(false)
+    }
+}
+
 #[napi(js_name = "make_dir")]
 pub async fn make_dir(path: String) -> Result<()> {
     let app = app()?;

@@ -11,7 +11,8 @@ document). Every save there is a commit and version history reads the commits. R
 and read**. The app never replaces, moves, rolls back or removes a file of the user's for
 history's sake: each save commits a version (with Save with note…), Version history lists
 them, and any version opens read-only (Preview) or as unsaved changes (Restore). **Beta** adds
-Restore in place on disk and the conversion of a package's ZIP file to its folder form.
+the conversion of a package's ZIP file to its folder form (built 2026-12-31: From a file to its
+folder), the one step that replaces a file of the user's; Restore in place on disk is still open.
 
 Related specs: [version-history.md](version-history.md) (the dialog this feature backs),
 [desktop.md](desktop.md), [gladdoc.md](gladdoc.md) (Folder form, Package folders),
@@ -112,7 +113,8 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
 - **Forms.** A package in its folder form (`report.gladdoc/`, gladdoc.md, Folder form) is kept
   as its files, so git shows and merges their lines; a package in its ZIP form, `.svg`,
   `.gladmusic` and every other format are kept as one file each. A save writes the form the
-  document has; in Alpha nothing converts one form to the other (Beta). **Save As to the
+  document has; the first one of a ZIP form then turns it into its folder (From a file to its
+  folder). **Save As to the
   other form** of the same package (the type with the same extension, one with the folder
   flag and one without: the ZIP type of a folder document, or the folder type of a ZIP one),
   for a document in a git folder (looked up when it saves, never a cached mark), is a copy:
@@ -276,6 +278,35 @@ version`; `an edit between the capture and the mark keeps its own version`). A
 - **Save As** commits where the save went: into a folder with history it is a version there
   (the destination decides), out of one it keeps a local version. Export and copies make no
   commit, as they keep no version.
+
+### From a file to its folder
+
+A package saved in its ZIP form in a git folder becomes its folder under the same name, on its
+own save (owner answer 5; decision 2026-12-31): git then shows and merges what changed inside it.
+
+- **After the save, not in it.** The save writes the ZIP and its version is committed, as ever.
+  Only when git took that version does the folder replace the file, and is committed as the
+  next version, `Keep {name} as a folder`; a notice says so. So nothing is ever only in one
+  place: the ZIP that goes is in the history, byte for byte, and no backup is kept beside it.
+- **One step.** The folder is written whole beside the file (`.gladoffice-folder-<pid>-<n>`),
+  every file, folder and name flushed to the disk; then the two change places in one step of the
+  file system (Linux `renameat2` with `RENAME_EXCHANGE`, macOS `renameatx_np` with
+  `RENAME_SWAP`). At every moment the name leads to the old file or the new folder, whole. The
+  old file goes once that is on the disk; a computer switched off before may leave one hidden
+  `.gladoffice-folder-…` entry, never the only copy.
+- **Another writer.** The file must still hold the bytes the save wrote, looked at before and
+  again once it is out of the way; if it does not, the two change back and the other program's
+  file stays the document. A program that holds the file open and writes into it later writes to
+  the removed file, as after any save.
+- **Where there is no such step** the document stays a ZIP and every save works as before: on
+  Windows, whose moves would leave a moment with neither under the name, and on file systems
+  that refuse it (some network drives). The same when anything fails (a full disk): the next save
+  tries again.
+- **Left as files**: an audio project (its sounds are too large to copy at a save, and git keeps
+  them whole in either form), a package over 256 MiB, a document reached through a link, and an
+  outside agent's own save.
+- **Permissions**: who may read or write the file may do so in the folder; its group only when the
+  folder has the same group and the file no ACL. ACLs and extended attributes are not carried over.
 
 ### Messages
 
@@ -514,7 +545,7 @@ editor without its own read-only state made inert, and a cut note not editable.
 3. Save with note keeps the note, a blank line, then the generated message.
 4. The large-file warning stays at 50 MiB.
 5. Each document converts to its folder on its own save; a folder is never converted at once
-   (Beta, with the conversion itself).
+   (built 2026-12-31: From a file to its folder).
 6. File associations for `.glad`, `.gladdoc`, `.gladsheet` and `.gladaudio` (double-click opening on every
    system) come with the desktop build of Alpha (A7, TODO.md), not in this change.
 7. An outside agent's edit is its own `AI:` version at once (AI edits, above).
@@ -522,6 +553,22 @@ editor without its own read-only state made inert, and a cut note not editable.
    (above), and another program's write during a save is the limitation every save has.
 
 ## Acceptance (test names)
+
+From a file to its folder (`to_folder_tests.rs`, Linux and macOS; `platform-folders.test.ts`;
+`workspace-git-folder.test.ts`):
+
+- `a_file_becomes_its_folder_and_nothing_else_is_left`
+- `a_full_disk_at_any_step_leaves_the_file_or_the_folder_whole_and_nothing_half_made`
+- `a_computer_switched_off_at_any_step_has_the_file_or_the_folder_whole`
+- `what_another_program_writes_meanwhile_stays_the_document`
+- `a_file_that_is_not_what_was_saved_is_left`
+- `a_name_that_leads_out_of_the_folder_or_is_hidden_is_refused`
+- `a_private_file_becomes_a_private_folder`
+- `a_granted_file_is_a_granted_folder_afterwards`
+- `a file that becomes its folder is saved into the folder from then on, after a restart too`
+- `is kept as that file first, then becomes its folder, the next version`
+- `stays that file when it cannot be replaced, which is tried again, or the disk has no way, which is not`
+- `stays that file when git kept no version of it`
 
 Native, on real repositories in temporary folders (`cargo test`; `git_folder.rs`,
 `git_gix_tests.rs`):

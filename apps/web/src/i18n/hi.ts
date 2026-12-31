@@ -825,6 +825,7 @@ export default {
     '“{name}” में एक बड़ी फ़ाइल ({size}) है। इतिहास हर बदलाव की पूरी कॉपी रखता है, इसलिए फ़ोल्डर का आकार हर बार उतना ही बढ़ जाता है।',
   gitIgnoresDocument:
     'Git “{path}” को अनदेखा करता है, इसलिए “{name}” के वर्शन फ़ोल्डर के इतिहास में नहीं, बल्कि इस डिवाइस पर रखे जाते हैं।',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'नोट के साथ सहेजें…',

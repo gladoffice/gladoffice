@@ -245,6 +245,29 @@ mod unix {
             done(result)
         }
 
+        /// The two entries change places in one step, a file and a folder too.
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        pub fn exchange(&self, one: &OsStr, other: &OsStr) -> io::Result<()> {
+            let (one, other) = (c_name(one)?, c_name(other)?);
+            let fd = self.fd.as_raw_fd();
+            // SAFETY (both): the names are NUL-terminated and alive for the call
+            #[cfg(target_os = "linux")]
+            let result = unsafe {
+                libc::syscall(libc::SYS_renameat2, fd, one.as_ptr(), fd, other.as_ptr(), libc::RENAME_EXCHANGE) as libc::c_int
+            };
+            #[cfg(target_os = "macos")]
+            let result = unsafe { libc::renameatx_np(fd, one.as_ptr(), fd, other.as_ptr(), libc::RENAME_SWAP) };
+            done(result)
+        }
+
+        /// The folder's own permissions.
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        pub fn set_mode(&self, mode: u32) -> io::Result<()> {
+            use std::os::unix::fs::PermissionsExt;
+            let folder = open_at(self.fd.as_raw_fd(), OsStr::new("."), libc::O_RDONLY | libc::O_DIRECTORY, 0).map(File::from)?;
+            folder.set_permissions(std::fs::Permissions::from_mode(mode))
+        }
+
         /// A file, a link itself or an empty folder, never what a link leads to.
         pub fn remove(&self, name: &OsStr, folder: bool) -> io::Result<()> {
             let name = c_name(name)?;
