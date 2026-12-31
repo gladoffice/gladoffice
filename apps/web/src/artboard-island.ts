@@ -14,6 +14,7 @@ registerArtboardCapabilities({
   pptxOpen: () => import('@gladoffice/pptx-artboard/open'),
   pptxEmbeddedFonts: () => import('@gladoffice/pptx-artboard/embedded-fonts'),
   pptxChart: () => import('@gladoffice/pptx-artboard/chart'),
+  pptxPlayer: () => import('@gladoffice/pptx-artboard/preset-player'),
   svgSamples: () => import('@gladoffice/svg/samples'),
   svgArtwork: () => import('@gladoffice/svg/artwork'),
   imageEditor: () => import('@gladoffice/image-editor'),

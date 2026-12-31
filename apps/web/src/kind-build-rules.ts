@@ -189,6 +189,10 @@ export const artboardOnUse: AfterOpenRule[] = [
     module: /\/packages\/artboard\/src\/export\/picture-metadata\.ts$/,
     why: "what cuts the camera data of a photo's PowerPoint save and export, which fail without it",
   },
+  {
+    module: /\/packages\/pptx-artboard\/src\/preset-player\.ts$/,
+    why: "what plays PowerPoint's own animation presets in a show, which plays the nearest without it",
+  },
   officeLastSteps,
   fontEmbedding,
   colorField,

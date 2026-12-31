@@ -228,7 +228,12 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
       step,
       compileEffect(
         charted ? { ...a, duration: step.duration } : a,
-        { ...el, opacity: step.paragraph === undefined ? el.opacity : 1 },
+        {
+          ...el,
+          // PowerPoint's own frames depend on the place on the slide, in a group too
+          ...(a.pptxPreset && boxes.get(el.id)),
+          opacity: step.paragraph === undefined ? el.opacity : 1,
+        },
         ctx,
         {
           index: step.index ?? 0,

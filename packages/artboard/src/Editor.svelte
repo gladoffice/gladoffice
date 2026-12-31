@@ -3,6 +3,7 @@
   import { tick, untrack } from 'svelte'
   import { MediaQuery } from 'svelte/reactivity'
   import type { ArtboardDocument } from './types'
+  import { loadPresetPlayer } from './animation/preset-player'
   import { editor } from './store/editorStore.svelte'
   import { ensureDocumentFonts } from './fonts/loader'
   import { setEditorConfig, type EditorConfig } from './components/config'
@@ -82,6 +83,15 @@
     ui.flyThrough && (docHoldsFlyThrough(editor.doc) || kind === 'site') && !editor.masterView,
   )
   const endShow = () => (ui.presenting = false)
+  /** a deck with PowerPoint's own effects waits for their player (pptx-mapping.md, Animation presets) */
+  let showReady = $state(true)
+  $effect.pre(() => {
+    if (!ui.presenting && !ui.presenter) return
+    const loading = untrack(() => loadPresetPlayer(editor.doc.pages))
+    if (!loading) return
+    showReady = false
+    void loading.then(() => (showReady = true))
+  })
   const flyThroughMode = () => import('./components/fly-through/index')
   /** the trust prompt loads only for a document with code (docs/spec/code-layer.md, 4) */
   const holdsCode = $derived.by(() => {
@@ -282,8 +292,12 @@
           part={lazyParts.webPresent}
           onfail={endShow}
         />{:else if kind === 'video' || ui.playDoc}{#await import('./components/video/index') then video}<video.PlayFullScreen
-          />{/await}{:else}<LazyPart part={lazyParts.present} onfail={endShow} />{/if}{/if}
-    {#if ui.presenter}<LazyPart part={lazyParts.presenter} />{/if}
+          />{/await}{:else}<LazyPart
+          part={lazyParts.present}
+          when={showReady}
+          onfail={endShow}
+        />{/if}{/if}
+    {#if ui.presenter}<LazyPart part={lazyParts.presenter} when={showReady} />{/if}
     <!-- toasts, confirmations and context menus -->
     <OverlayHost />
   </div>

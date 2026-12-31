@@ -72,7 +72,7 @@ export function canvasPreview() {
 
   const preview = (
     ids: string[],
-    a: Pick<ElementAnimation, 'effect' | 'duration' | 'path' | 'params' | 'easing'>,
+    a: Pick<ElementAnimation, 'effect' | 'duration' | 'path' | 'params' | 'easing' | 'pptxPreset'>,
   ) =>
     a.effect === 'scroll-theme'
       ? previewColor(ids)
@@ -86,6 +86,7 @@ export function canvasPreview() {
               ...(a.path ? { path: a.path } : {}),
               ...(a.params ? { params: a.params } : {}),
               ...(a.easing ? { easing: a.easing } : {}),
+              ...(a.pptxPreset ? { pptxPreset: a.pptxPreset } : {}),
             },
             pageContext(editor.doc, editor.page),
           ),

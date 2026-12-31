@@ -58,6 +58,15 @@ describe('motionMatrix', () => {
     close(apply(motionMatrix({ scale: 2 }, g), 300, 200), [400, 250])
   })
 
+  it('a turned target is as wide and high as `wh` says along its own sides', () => {
+    // a box of 200 × 100 turned a quarter about its centre (200, 150)
+    const own = mul(mul(translate(200, 150), rotation(90)), translate(-100, -50))
+    const g: TargetGeom = { ...geom(100, 100, 200, 100), box: own }
+    // half its width is half its height on the page
+    close(apply(motionMatrix({ wh: [0.5, 1] }, g), 200, 50), [200, 100])
+    close(apply(motionMatrix({ wh: [0.5, 1] }, g), 250, 150), [250, 150])
+  })
+
   it('a target inside a turned parent moves along its parent', () => {
     // parent turned 90°: a move along its x goes down the page
     const parent = mul(translate(500, 500), rotation(90))

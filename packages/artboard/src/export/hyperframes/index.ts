@@ -2,6 +2,7 @@
 // The HyperFrames export as the Export dialog runs it (docs/spec/video.md, 5): charts
 // drawn, new pictures inlined and the fonts carried as the HTML export does, then the
 // composition (./write) zipped. Loaded on demand.
+import { loadPresetPlayer } from '../../animation/preset-player'
 import { hasChart, loadChartRenderer } from '../../chart/render'
 import { collectFonts, embeddedFontCss } from '../../fonts/embed'
 import { documentText } from '../../layout/direction'
@@ -28,6 +29,7 @@ export async function exportHyperFrames(
   { uiLang = 'en', perPage }: { uiLang?: string; perPage?: number } = {},
 ): Promise<HyperFramesExport> {
   if (source.pages.some((page) => hasChart(page.elements))) await loadChartRenderer()
+  await loadPresetPlayer(source.pages)
   const doc = await inlineBlobImages(source)
   // the caption font, with the glyphs the captions draw (docs/spec/video.md, 10)
   const captionFonts = captionFontPage(doc)

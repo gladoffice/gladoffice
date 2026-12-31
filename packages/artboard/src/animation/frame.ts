@@ -80,6 +80,11 @@ export interface MotionFrame {
   // the gallery effects (docs/spec/motion.md, 9.13)
   /** a shear in degrees along x and y, after the element's own rotation (a poster slam) */
   skew?: [number, number]
+  /**
+   * factors on the width and height along the element's own sides, after its own rotation
+   * (`sx` and `sy` are along the page's): PowerPoint's presets (pptx-mapping.md)
+   */
+  wh?: [number, number]
   // batch 4: shader backgrounds and variable axes (docs/spec/motion.md, 9.14)
   /** the phase (0–1) of a loop its runtime piece draws itself: a shader's frame, a lens's place */
   ph?: number
@@ -118,6 +123,7 @@ const REST: Required<
     | 'spot'
     | 'pts'
     | 'skew'
+    | 'wh'
     | 'fc'
     | 'sc'
     | 'gc'
@@ -132,6 +138,7 @@ const REST: Required<
   spot: [number, number, number, number]
   pts: number[]
   skew: [number, number]
+  wh: [number, number]
 } = {
   opacity: 1,
   x: 0,
@@ -174,6 +181,7 @@ const REST: Required<
   // batch 3
   carve: -1,
   skew: [0, 0],
+  wh: [1, 1],
   // batch 4
   ph: 0,
   ax: 1,
@@ -226,6 +234,7 @@ const PROPS: FrameProp[] = [
   'carve',
   // the gallery effects
   'skew',
+  'wh',
   // batch 4
   'ph',
   'ax',

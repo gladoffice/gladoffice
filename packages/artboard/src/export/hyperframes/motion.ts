@@ -48,6 +48,7 @@ const CARRIED = new Set<string>([
   'lift',
   'plates',
   'skew',
+  'wh',
   // colour keyframes, as custom properties the painted nodes read (custom-motion-extras.md
   // 12.9); a gradient's stops (`gc`) are left out
   'fc',

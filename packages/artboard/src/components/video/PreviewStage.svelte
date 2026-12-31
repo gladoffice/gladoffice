@@ -3,6 +3,7 @@
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { untrack } from 'svelte'
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
+  import { loadPresetPlayer } from '../../animation/preset-player'
   import type { ParamValue } from '../../animation/registry'
   import type { ArtboardDocument, Page, TransitionEffect } from '../../types'
   import { planVideo, videoAt } from '../../export/video/plan'
@@ -44,13 +45,17 @@
 
   const doc = $derived(played ?? editor.doc)
   const margin = $derived(full ? 0 : VIDEO_FIT_MARGIN)
-  const plan = $derived(
-    planVideo(doc, {
+  /** counts up once the player of PowerPoint's own effects is there: planned again with it */
+  let players = $state(0)
+  $effect(() => void loadPresetPlayer(doc.pages)?.then(() => players++))
+  const plan = $derived.by(() => {
+    void players
+    return planVideo(doc, {
       perPage: 5000,
       longest: played && Infinity,
       ...(isVideo(doc) ? {} : { pages: [editor.pageIndex] }),
-    }),
-  )
+    })
+  })
   const moment = $derived(plan.pages.length ? videoAt(plan, timeline.playhead) : null)
 
   let box = $state({ width: 0, height: 0 })

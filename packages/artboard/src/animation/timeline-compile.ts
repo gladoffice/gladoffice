@@ -19,6 +19,7 @@ import {
 import { filled, frameAt, withEnds, type MotionFrame, type MotionKeyframe } from './frame'
 import type { EffectContext, Kid, Member, RuntimePlan } from './registry'
 import { effectOf } from './effects/index'
+import { presetEffect } from './preset-player'
 import { seedOf } from './random'
 import { outlineClip, strokeRoute } from './parts'
 import { livingContext } from './living'
@@ -208,7 +209,7 @@ export function placeMembers(steps: Step[], members: Map<Step, Step[]>): Step[] 
  */
 export function compileEffect(
   a: { effect: string; duration: number } & Partial<
-    Pick<ElementAnimation, 'params' | 'easing' | 'path' | 'trigger' | 'split'>
+    Pick<ElementAnimation, 'params' | 'easing' | 'path' | 'trigger' | 'split' | 'pptxPreset'>
   >,
   el: Pick<CanvasElement, 'id' | 'type' | 'x' | 'y' | 'width' | 'height' | 'rotation'> & {
     opacity?: number
@@ -255,7 +256,7 @@ export function compileEffect(
   /** a loop whose period follows from the element (MotionEffect.period) */
   duration?: number
 } {
-  const effect = effectOf(a.effect)
+  const effect = presetEffect(a) ?? effectOf(a.effect)
   const ectx = effectContext(a, el, ctx, extra)
   // a period that follows from the element (a marquee's width at its speed)
   const period = effect.period?.(ectx)

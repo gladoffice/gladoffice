@@ -168,6 +168,7 @@ export function previewTimeline(
     path?: string
     params?: ElementAnimation['params']
     easing?: ElementAnimation['easing']
+    pptxPreset?: ElementAnimation['pptxPreset']
   },
   ctx: TimelineContext = DEFAULT_CONTEXT,
 ): Timeline {

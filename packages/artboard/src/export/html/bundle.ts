@@ -9,6 +9,7 @@ import { hasChart, loadChartRenderer } from '../../chart/render'
 import { strToU8 } from 'fflate'
 import { atOnce, inSlices } from '@gladoffice/platform/slices'
 import { transitionAnimation } from '../../animation/keyframes'
+import { loadPresetPlayer } from '../../animation/preset-player'
 import { arrivalQuery } from '../../animation/arrive'
 import { clicksOnly } from '../../animation/slide-clicks'
 import { buildTimeline, pageContext } from '../../animation/timeline'
@@ -542,6 +543,7 @@ export async function exportHtmlFiles(
   if (doc.pages.some((page) => hasChart(page.elements))) await loadChartRenderer()
   // calculated results carry their formulas (render.ts); the evaluator loads only for them
   if (hasResults(doc)) await loadCalc()
+  await loadPresetPlayer(doc.pages)
   // a light field plays through a runtime of its own; its text loads only for one
   // (docs/spec/editors/design-objects.md, Light fields)
   if (hasLightField(doc)) await loadLightFieldRuntime()

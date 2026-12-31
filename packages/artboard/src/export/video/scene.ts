@@ -312,17 +312,20 @@ export function motionMatrix(f: MotionFrame, g: TargetGeom): Mat {
   const sy = k * q * (f.sy ?? 1) * turnX
   const r = f.rotate ?? 0
   const [kx, ky] = f.skew ?? [0, 0]
-  if (!tx && !ty && sx === 1 && sy === 1 && !r && !kx && !ky) return IDENTITY
+  const [w, h] = f.wh ?? [1, 1]
+  const inOwn = kx || ky || w !== 1 || h !== 1
+  if (!tx && !ty && sx === 1 && sy === 1 && !r && !inOwn) return IDENTITY
   let local = mul(translate(g.cx + tx, g.cy + ty), rotation(r))
   local = mul(mul(local, [sx, 0, 0, sy, 0, 0]), translate(-g.cx, -g.cy))
   const move = mul(mul(g.parent, local), invert(g.parent))
-  if (!kx && !ky) return move
-  // the shear comes after the element's own rotation (player.ts writes it after the own
+  if (!inOwn) return move
+  // the own width and height and the shear come after the element's own rotation (player.ts writes it after the own
   // transform): in the box's own axes, about the origin, which its own rotation keeps
   const [ox, oy] = applyMat(mul(invert(g.box), g.parent), g.cx, g.cy)
   const tan = (d: number) => Math.tan((d * Math.PI) / 180)
-  const shear = mul(mul(translate(ox, oy), [1, tan(ky), tan(kx), 1, 0, 0]), translate(-ox, -oy))
-  return mul(move, mul(mul(g.box, shear), invert(g.box)))
+  const about = [w, h * tan(ky), w * tan(kx), h, 0, 0] as Mat
+  const shaped = mul(mul(translate(ox, oy), about), translate(-ox, -oy))
+  return mul(move, mul(mul(g.box, shaped), invert(g.box)))
 }
 
 /** where `m` takes the point (x, y) */

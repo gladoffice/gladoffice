@@ -10,7 +10,8 @@
  * package uses; the host's loaders are type-checked against them.
  */
 import type { TemplateLibrary } from './catalog-types'
-import type { ArtboardDocument, ChartElement } from '../types'
+import type { EffectContext, MotionEffect } from '../animation/registry'
+import type { ArtboardDocument, ChartElement, ElementAnimation } from '../types'
 
 /** `@gladoffice/templates` */
 export interface TemplatesModule {
@@ -102,6 +103,15 @@ export interface PptxEmbeddedFontsModule {
 /** `@gladoffice/pptx-artboard/chart` */
 export interface PptxChartModule {
   chartToSvg(data: ChartElement['chart'], width: number, height: number): string
+}
+
+/** `@gladoffice/pptx-artboard/preset-player` */
+export interface PptxPlayerModule {
+  /** the frames of an animation's PowerPoint preset; undefined once it was changed */
+  presetMotion(
+    a: { effect: string } & Partial<Pick<ElementAnimation, 'pptxPreset' | 'params' | 'duration'>>,
+  ):
+    (Required<Pick<MotionEffect, 'keyframes'>> & { holds(ctx: EffectContext): boolean }) | undefined
 }
 
 /** One SVG asset as a picker shows it: names and tags in the reader's language. */
@@ -210,6 +220,7 @@ export interface ArtboardCapabilities {
   pptxOpen: () => Promise<PptxOpenModule>
   pptxEmbeddedFonts: () => Promise<PptxEmbeddedFontsModule>
   pptxChart: () => Promise<PptxChartModule>
+  pptxPlayer: () => Promise<PptxPlayerModule>
   svgSamples: () => Promise<SvgSamplesModule>
   svgArtwork: () => Promise<SvgArtworkModule>
   imageEditor: () => Promise<ImageEditorModule>
@@ -242,6 +253,7 @@ export const pptx = (): Promise<PptxModule> => load('pptx')
 export const pptxOpen = (): Promise<PptxOpenModule> => load('pptxOpen')
 export const pptxEmbeddedFonts = (): Promise<PptxEmbeddedFontsModule> => load('pptxEmbeddedFonts')
 export const pptxChart = (): Promise<PptxChartModule> => load('pptxChart')
+export const pptxPlayer = (): Promise<PptxPlayerModule> => load('pptxPlayer')
 export const svgSamples = (): Promise<SvgSamplesModule> => load('svgSamples')
 export const svgArtwork = (): Promise<SvgArtworkModule> => load('svgArtwork')
 export const imageEditor = (): Promise<ImageEditorModule> => load('imageEditor')

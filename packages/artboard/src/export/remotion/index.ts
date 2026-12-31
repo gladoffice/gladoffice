@@ -2,6 +2,7 @@
 // The Remotion project export as the Export dialog runs it (docs/spec/video.md, 13): charts
 // drawn, new pictures inlined and the fonts carried as the HyperFrames export does, then
 // the project (./write) zipped. Loaded on demand.
+import { loadPresetPlayer } from '../../animation/preset-player'
 import { hasChart, loadChartRenderer } from '../../chart/render'
 import { collectFonts, embeddedFontCss } from '../../fonts/embed'
 import type { ArtboardDocument, Page } from '../../types'
@@ -60,6 +61,7 @@ async function flyThroughWorld(doc: ArtboardDocument) {
 
 export async function exportRemotion(source: ArtboardDocument): Promise<RemotionExport> {
   if (source.pages.some((page) => hasChart(page.elements))) await loadChartRenderer()
+  await loadPresetPlayer(source.pages)
   const doc = await inlineBlobImages(source)
   const captionFonts = captionFontPage(doc)
   const embedded = await collectFonts(captionFonts ? [...doc.pages, captionFonts] : doc.pages)

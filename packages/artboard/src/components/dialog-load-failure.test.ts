@@ -23,6 +23,7 @@ import { editor } from '../store/editorStore.svelte'
 import { createText } from '../utils/factory'
 import { closeEditor, elements, openEditor, stubBrowser } from './test-editor'
 import { ui } from './uiState.svelte'
+import { registerArtboardCapabilities } from '../host/capabilities'
 import { clearToast, lastToast } from '../../dev/src/toasts'
 
 beforeAll(stubBrowser)
@@ -72,6 +73,28 @@ it('a show whose code cannot load ends, and the shortcuts work', async () => {
   flushSync()
   expect(ui.presenting).toBe(false)
   expect(deletes()).toBe(true)
+}, 30_000)
+
+it('a show with PowerPoint’s own effects waits for their player, and starts without one that cannot load', async () => {
+  let fail = () => {}
+  const player = new Promise<never>((_, reject) => (fail = () => reject(new Error('offline'))))
+  registerArtboardCapabilities({ pptxPlayer: () => player })
+  const text = createText({ id: 'x', text: 'Hi', x: 0, y: 0, width: 100, height: 40 })
+  text.animation = {
+    ...{ effect: 'rise', duration: 1000, delay: 0, trigger: 'click', order: 1 },
+    pptxPreset: 'entr:42:0',
+  }
+  await openEditor([text])
+  clearToast()
+  ui.presenting = true
+  flushSync()
+  await new Promise((done) => setTimeout(done, 50))
+  // the show's code is asked for (and fails here) only once the player has answered
+  expect(ui.presenting).toBe(true)
+  fail()
+  await vi.waitFor(() => expect(lastToast()?.kind).toBe('error'), 20_000)
+  flushSync()
+  expect(ui.presenting).toBe(false)
 }, 30_000)
 
 it('an audio lane’s + whose picker or menu cannot load says so and closes', async () => {
