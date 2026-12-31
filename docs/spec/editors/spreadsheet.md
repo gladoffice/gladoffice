@@ -188,6 +188,9 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     out-of-sheet ADDRESS coordinates give #VALUE! and PERMUTATIONA(0,2) gives #NUM!.
     The headless engine holds unions in AREAS, binary searches and lookup vectors with blanks or errors in XMATCH,
     fractional MULTINOMIAL arguments and ranges in scalar positions even under IFERROR (`everyday_excel_held`).
+  - In live recalculation ROWS and COLUMNS count every line of a whole column or row, SUMPRODUCT of
+    areas of different shapes is #VALUE!, and VALUE reads `(5)` as -5 (`whole columns, unequal areas
+and numbers in brackets count as in Excel`). The headless engine has not been compared on these.
   - `bonds_excel` checks DISC, INTRATE, RECEIVED, PRICEDISC, PRICEMAT, YIELDDISC,
     YIELDMAT, ACCRINTM, ACCRINT, COUPDAYBS, COUPDAYS, COUPDAYSNC, COUPNCD, COUPNUM,
     COUPPCD, PRICE, YIELD, DURATION, MDURATION and VDB against
@@ -966,6 +969,11 @@ keeps the computer's order after a conversion's region and after a DOM`;
   - a text the agent's `find_replace` leaves, in a small range and a large one. These
     three also read what only Univer reads of typing (`1,234` and `12%` in en-US, `12:30`), by `typedText` (`text-to-columns.ts`).
 
+  The texts of the assistant's `set_cell` and `set_range` are no typing: they are read as en-US in every
+  Region, so that one batch gives one workbook everywhere: `1.5` is a number and `1,5` a text also in
+  Germany (decision 2026-12-31). Acceptance: `the assistant's texts are read alike in every region`
+  (`apps/sheets/tests/agent-texts-region.test.ts`).
+
   Acceptance: `plain text keeps empty edge cells with Paste and the keyboard`,
   `plain text reopens with the values used by SUM`,
   `a column pasted in Germany is read as Germany writes it`, `cells copied inside
@@ -1311,10 +1319,13 @@ through a calculation, and Undo of it brings the format back`, `a file's own for
     id, name and file handle. Save and Ctrl/Command+S write that format through the
     shell, in place wherever XLSX can save in place. Reuse Export CSV/TSV: the active
     sheet's display values, with Export's text-size limits. Save loads a workbook of which the
-    grid has a part in full first, up to 250,000 cells (`FULL_LOAD_MAX_CELLS`); above that it
-    writes nothing and says that the file is too large. Acceptance (unit,
+    grid has a part in full first, up to 250,000 cells (`FULL_LOAD_MAX_CELLS`). Above that it
+    writes the opened text's own lines with the edited cells in them (`editedCsv` in
+    `csv-source.ts`, 2026-12-31). After a formula, a filled area, a sort, or an inserted, deleted
+    or moved row or column it writes nothing and says that the file is too large. Acceptance (unit,
     `apps/sheets/tests/large-csv-save.test.ts`): `an edited file over 50,000 cells is saved with
-every row`, `a file too large to load in full says so, and loads nothing`.
+every row`, `an edited file too large to load in full is saved from its own lines`, `a file too
+large to load in full says so, and loads nothing`.
     - **As the file is written** (2026-12-24; `csvForm` in `csv-source.ts`, `web/text-save.ts`).
       A save in the file's own format, Save As under another name and an outside agent's save
       too, keeps its separator, its `sep=` line, its line end (the first one in the file, for
@@ -1376,6 +1387,8 @@ says so and is never saved over unasked`.
       become results, and formatting and other sheets are lost. **Save as CSV/TSV**
       keeps the format; **Save as .xlsx** uses the shell's Save As picker and writes an
       XLSX copy, the tab keeping its own file (shell.md, Save as type). Cancel, backdrop or Escape write nothing.
+      The save waits for the answer without a limit (`delimited-save-dialog.test.ts`, `the question of a CSV
+save may stay open for as long as the person likes`).
     - **Don't ask again** is stored as `1` at
       `localStorage['gladoffice.sheets.delimitedSaveNoWarning']` only when the
       user chooses to keep CSV/TSV. It skips this warning for both formats, retaining
@@ -1912,6 +1925,23 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
       `window.print()`, with `@page` set to the paper size and no browser margins. The
       browser does not report a cancelled print dialog, so the status says the job was
       sent.
+    - **Fonts and numbers of headers.** The font codes of a header or footer print: font and style,
+      size, colour, bold, italic, underline, double underline, strikethrough, superscript and
+      subscript. A theme colour prints black. A section whose text the person changed prints without
+      them, as it is saved. A first page number of the file (`firstPageNumber` with
+      `useFirstPageNumber`) starts `&P` and decides which pages are even; `&N` stays the number of
+      pages. Acceptance (unit): `the font codes style the text after them`, `prints the formats of
+the file in every section whose text is still its own` (`print-settings.test.ts`), `page numbers
+start where the file says, and tell the even pages` (`print-pages.test.ts`).
+    - **Title rows inside the printed rows.** Title rows below the first printed row stay in their
+      place there and repeat only on the pages after them, as in Excel: with row 3 as the title,
+      page 1 has rows 1, 2, 3, 4 and page 2 starts with row 3. Pages before them have none, and
+      neither has a print area that ends above them; title rows above the print area repeat on all
+      its pages. The page count and the fit-to-page scale count each page's own head. Title columns
+      that stand inside a print area do not repeat yet. Acceptance (unit,
+      `print-pages.test.ts`): `title rows below the first row stay in their place and repeat on the
+pages after them`, `pages before the title rows and an area that ends above them have none`,
+      `fit to page counts title rows below the first row once on the first page`.
     - File › Export PDF writes the same pages with real text (`packages/pdf-text`,
       shared with Docs; `pdf-lib`, loaded only when the user exports). Each page is a
       picture of everything but the text (`@gladoffice/pdf-text/page-svg`: the print
@@ -3110,6 +3140,14 @@ it where the cell is` in `undo-delete-save.test.ts`.
   sheet shows those of its source and reads its own cells, including sparklines added before
   the copy. Copy and Rename use the same rule to rewrite the sheet name in those sources.
   Acceptance: `a copied sheet reads its added sparklines from its own cells`.
+  A person puts a picture in a cell and takes it out again with the names Excel has: Place in Cell in
+  the picture's menu, into the cell under its upper left corner in place of that cell's content, and
+  Place over Cells in the menu of a cell with a picture, there only then. Each is one step for Undo.
+  `addImage` has `placement: "inCell"` for the assistant, the CLI and MCP. A placed picture is the
+  cell's own content (`custom.picture`, `apps/sheets/src/renderer/cell-picture-actions.ts`; `picture`
+  in the journal's entry): it goes where the cell goes and ends with another content, and the save
+  writes it as Excel does (`xlsx-cell-image-add.ts`). PNG, JPEG and GIF only. Acceptance:
+  `cell-picture-place.test.ts` (Sheets), `addImage places a picture in a cell` (CLI).
   Cut moves file sparklines with their cells, including across sheets. Each destination
   gets a group with the same settings. Empty groups disappear. Source ranges follow the
   cut only when included in it.
@@ -3431,9 +3469,21 @@ the sheet scrolls`, `an object left in place by a scroll lies where a new one wo
   on the sheet and in its stored copy (`a chart over a deleted or inserted row has a point less or
 more, also one edited before`).
   Each range read checks the edit journal at most once for changes to formula inputs.
+  A save waits for results still on their way, at most 2 seconds and only with a chart, and lets
+  the charts read them first.
+  The CLI and MCP do the same after a batch that changes values (`xlsx-chart-results.ts`): where a
+  row or column of cells a chart plots holds a formula, the engine calculates it in the file as it
+  was and as it is, and a chart gets the results that are others, or that the save took out. With
+  the same results the chart stays byte for byte; what the engine cannot compute, and a workbook
+  with array formulas, keeps the file's numbers. Each series is judged by its own reference. The
+  file writer (`cell-copies.ts`) knows no results and takes no numbers out for a formula it did not
+  write. Acceptance (`packages/cli/tests/xlsx-chart-formulas.test.ts`): `a batch gives a chart the
+new results of its formulas, and each series its own`, `a chart whose formulas give what they gave
+stays byte for byte`.
   Acceptance (`apps/sheets/tests/chart-formula-results.test.ts`): `a formula error stays the gap the file
 has, in another calculation and its Undo`, `a chart with cached values shows and saves
-the new results, redrawn once`, `a chart without cached values is redrawn once, and nothing is
+the new results, redrawn once`, `a save right after an edit has the new results in its charts`, `a
+chart without cached values is redrawn once, and nothing is
 written into it`, `a chart over other cells is left alone`, `a calculation without an edit, as
 after opening, changes no chart of the file`, `a chart without cached values reads its cells once
 they are loaded`, `a chart reads the file's cached value for a formula the engine cannot compute,
@@ -4011,12 +4061,21 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
     file wrote it, including its stored value. Acceptance (`apps/sheets/tests/formula-gate-live.test.ts`)
     `a one-cell array sums the products again when an operand changes`,
     `a one-cell array counts blanks below the grid`.
-  - Multi-cell arrays with stored results stay held. The reader sends the same `arrayRef`
-    for a fixed area and a dynamic spill. To compute fixed areas, carry the anchor's `cm`
-    through the range read and resolve it with `dynamicArrayMetadata`. At `setRuntimeData`
-    fit the result to the fixed area after moves, clipping it and filling missing positions
-    with `#N/A`. Check dependents, edits to the anchor, sort, Undo and reopen alongside a
-    dynamic array with the same formula that can still grow or shrink.
+  - An array with a fixed area, such as `{=B2:B4*2}` in F1:F3, computes when its operations work
+    element by element (`fixed-arrays.ts`). Its first cell gives every cell of the area its result:
+    one row or column repeats over the area, what is over is cut off, and a place without a result
+    is `#N/A`. What reads any cell of the area is computed after it. A row put into the area makes it
+    longer. The other cells cannot be sorted apart, as before; a content written or moved into
+    one stays, and the save then writes that array with its first cell only and the other results as
+    values, once those of the last edit are there (at most 2 s). An
+    array is fixed when its cell has no `cm` in the file (`arrayFixed` of the range read); with
+    `cm` it counts as dynamic and stays held, as it may grow or shrink. TRANSPOSE, MMULT, LINEST and
+    other functions that make arrays stay held. Acceptance
+    (`apps/sheets/tests/fixed-arrays-live.test.ts`): `is calculated again with an edit, and so is
+what reads any of its cells`, `repeats a column, cuts off what is over, and says #N/A where
+nothing is`, `keeps its area in the saved file and is calculated when that is opened`,
+    `grows with a row put into it`, `leaves a value the user writes into it, and the save has all as
+shown`.
   - One gate decides (`holdFormulas` in `univer-sync/lazy-window.ts`), for every cell that is read
     from the file. It asks the engine's own parser (`formula-parser.ts`): the tree Univer would run
     has a node for each function and name it does not know and each operator it misreads
@@ -4072,10 +4131,18 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
   - The mark is on the cell (`custom.held`, `apps/sheets/src/renderer/held-cells.ts`) and goes
     where the whole cell goes: a move, a sort, a copied sheet, an Undo. Any other write of a
     content ends it. So a held formula that is typed or pasted again is computed, and one that is
-    only confirmed (F2, Enter) is when the engine can by now, as after a name was added; the
-    name alone does not end it. An array that is only confirmed stays held. An Undo that brings such a cell back takes what the user wrote there out
+    only confirmed (F2, Enter) is when the engine can by now. An array that is only confirmed stays held. An Undo that brings such a cell back takes what the user wrote there out
     of the journal, so the file's formula stays; a formula an Undo brings back as the file has
     it is no edit either.
+  - A name, a table or a function that comes ends it too (decision 2026-12-31, `held-release.ts`):
+    with the calculation that follows, the held formulas that name it, themselves or through a
+    defined name, are asked about again, and those the engine can compute by now are computed; no
+    other held formula is asked. They stay the file's formulas, no edit of the user. When the name
+    goes, as with an Undo, they are held to the value of the file again. An array of several cells
+    stays held. Acceptance (`apps/sheets/tests/held-release-live.test.ts`): `is computed when its name
+comes, alone or through another name`, `is held again to the value
+of the file when the name goes with an Undo`, `is computed when its table comes`, `is computed when
+its function comes`.
   - An edit may change what a held formula reads. Its value stays, on the screen and in the file:
     we have no other, and the saved file asks Excel to calculate everything when it opens it
     (`fullCalcOnLoad`). After the first edit of a workbook with such values the status bar says
@@ -4107,7 +4174,7 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
     `keep it when an edit changes what they read, and the status bar says so once`,
     `name their current places after a sheet rename and a row insertion`,
     `stay, as all others do, when a row or column is resized or hidden, and when a name goes`,
-    `are asked about anew when they are typed, entered or pasted again, and end under another content`,
+    `are asked about anew when they are entered again, and end under another content`,
     `are saved without a pause, however many they are and however many rows came between`,
     `go with their cells to another sheet, down with a sort and past a new row`,
     `are not those with a name: one typed here has its value when the saved file is opened`,

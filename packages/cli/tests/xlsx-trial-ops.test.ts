@@ -89,8 +89,8 @@ describe('sheet apply: the trial ops', () => {
     expect(read.json().detail.rows).toEqual([
       ['Sum of Actual', 'Month', null, null],
       ['Category', '2027-01', '2027-02', 'Grand Total'],
-      ['Staff', 62300, 60800, 123100],
       ['Goods', 17150, null, 17150],
+      ['Staff', 62300, 60800, 123100],
       ['Grand Total', 79450, 60800, 140250],
     ])
     expect(await part(out, 'xl/pivotTables/pivotTable1.xml')).toContain(
@@ -109,8 +109,8 @@ describe('sheet apply: the trial ops', () => {
       ['Month', '2027-01'],
       [null, null],
       ['Category', 'Sum of Actual'],
-      ['Staff', 62300],
       ['Goods', 17150],
+      ['Staff', 62300],
       ['Grand Total', 79450],
     ])
     expect(read.json().detail.formats.B17).toMatchObject({ numberFormat: '#,##0' })
@@ -148,10 +148,36 @@ describe('sheet apply: the trial ops', () => {
     const subtotal = { op: 'subtotal', sheet, range: 'A1:C4', groupBy: 'A', columns: ['C'] }
     const refused = await apply(out, [{ ...subtotal, function: 'sum' }])
     expect(refused.json().message).toContain('a pivot reads this sheet')
-    expect((await apply(out, [{ op: 'deleteRows', sheet, row: 2, count: 1 }])).code).not.toBe(0)
+    for (const [row, count] of [
+      [1, 1],
+      [2, 3],
+    ]) {
+      const stays = await apply(out, [{ op: 'deleteRows', sheet, row, count }])
+      expect(stays.json().message).toContain('header row, a row and a column of data must stay')
+    }
     const inserted = await apply(out, [{ op: 'insertRows', sheet, row: 3, count: 2 }])
     expect(inserted.code, inserted.stdout).toBe(0)
     expect(await part(out, cache)).toContain('ref="A1:C6"')
+    expect((await apply(out, [{ op: 'deleteRows', sheet, row: 3, count: 2 }])).code).toBe(0)
+    expect(await part(out, cache)).toContain('ref="A1:C4"')
+  })
+
+  it('columns go in and out of the source of a pivot, but not one it uses', async () => {
+    const out = await budget()
+    const { columnField: _, ...plain } = PIVOT
+    expect((await apply(out, [plain])).code).toBe(0)
+    const sheet = 'Expenses'
+    const added = { op: 'insertCols', sheet, column: 'B', count: 1 }
+    const used = await apply(out, [added, { op: 'deleteCols', sheet, column: 'D', count: 1 }])
+    expect(used.json().message).toContain('PivotTable "ExpensesByMonth" uses Actual')
+    const free = await apply(out, [added, { op: 'deleteCols', sheet, column: 'A', count: 1 }])
+    expect(free.code, free.stdout).toBe(0)
+    expect(await part(out, 'xl/pivotCache/pivotCacheDefinition1.xml')).toContain('ref="A1:C4"')
+    // Month is gone since: a later batch finds the fields by their headers
+    const later = await apply(out, [{ op: 'deleteCols', sheet, column: 'C', count: 1 }])
+    expect(later.json().message).toContain('uses Actual')
+    const blank = await apply(out, [{ op: 'deleteCols', sheet, column: 'A', count: 1 }])
+    expect(blank.code, blank.stdout).toBe(0)
   })
 
   it('inserting above a pivot on its source sheet moves both ranges', async () => {
@@ -210,7 +236,7 @@ describe('sheet apply: the trial ops', () => {
     expect((await apply(out, [PIVOT])).code).toBe(0)
     const read = await run(['sheet', 'read', out, '--sheet', 'Summary', '--formats', '--json'])
     const formats = read.json().detail.formats
-    for (const cell of ['B16', 'C16', 'D16', 'B17', 'D18'])
+    for (const cell of ['B16', 'D16', 'B17', 'C17', 'D18'])
       expect(formats[cell], cell).toMatchObject({ numberFormat: '#,##0' })
     expect(formats.B15?.numberFormat).toBeUndefined()
   })

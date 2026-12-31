@@ -95,6 +95,9 @@ export interface PivotAddition {
   /// File name of the source sheet (worksheetSource@sheet).
   readonly sourceSheetName: string
   readonly sourceArea: PivotArea
+  /// The column of each field in the source, from its first; null when it was deleted. Without it
+  /// the fields are the columns.
+  readonly sourceColumns?: readonly (number | null)[] | undefined
   /// Baked output area, headers and grand totals included.
   readonly location: PivotArea
   readonly name: string
@@ -382,12 +385,17 @@ async function readSourceRows(
   ))
     cells.set(address!, cell)
 
-  const { startRow, startColumn, endRow, endColumn } = addition.sourceArea
+  const { startRow, startColumn, endRow } = addition.sourceArea
   // Row 0-indexed in PivotArea; row 0 is the header → data starts at row 1
   const rows: SourceValue[][] = []
   for (let r = startRow + 1; r <= endRow; r++) {
     const row: SourceValue[] = []
-    for (let c = startColumn; c <= endColumn; c++) {
+    for (const column of addition.sourceColumns ?? addition.fieldNames.keys()) {
+      if (column === null) {
+        row.push(null)
+        continue
+      }
+      const c = startColumn + column
       const address = `${columnLabel(c)}${r + 1}`
       row.push(
         addition.labels?.[address] ??
@@ -660,7 +668,9 @@ function validateAddition(addition: PivotAddition): void {
   ) {
     throw new PivotAddError(`Pivot "${addition.name}" has an out-of-range hidden item.`)
   }
-  const sourceWidth = addition.sourceArea.endColumn - addition.sourceArea.startColumn + 1
+  const sourceWidth =
+    addition.sourceColumns?.length ??
+    addition.sourceArea.endColumn - addition.sourceArea.startColumn + 1
   if (sourceWidth !== addition.fieldNames.length) {
     throw new PivotAddError(
       `Pivot "${addition.name}" has ${addition.fieldNames.length} field names for a ${sourceWidth}-column source.`,

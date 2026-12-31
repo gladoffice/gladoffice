@@ -2,7 +2,7 @@
 
 ## Operation definitions
 
-- `{op:"setCell", sheetId, address:"B2", value}` — writes a single value (string/number/boolean/null). Optional `expectedValue` for concurrency protection.
+- `{op:"setCell", sheetId, address:"B2", value}` — writes a single value (string/number/boolean/null). A string is read as en-US whatever the user's region ("1.5" is a number, "1,5" a text); send numbers as JSON numbers. Optional `expectedValue` for concurrency protection.
 - `{op:"setFormula", sheetId, address, formula:"=SUM(A1:A10)"}` — writes a formula, must start with =. Optional `expectedFormula`.
 - `{op:"clearCell", sheetId, address}` — clears a single cell.
 - `{op:"setRange", sheetId, start:"B2", values:[[row1], [row2], …]}` — bulk write: a 2D array laid out by rows, spreading right and down from start. **values must be rectangular — every row the same length** (use null for a cell to clear; a shorter row would silently leave stale content behind). Instead of start you may pass `range:"B2:D5"`, whose size must exactly match values. **Strings starting with = are written as formulas.** Always use setRange for contiguous regions; never split them into many setCell ops.

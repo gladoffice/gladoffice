@@ -312,6 +312,13 @@ export function formulaResultsStripper(options: StripOptions = {}): (xml: string
       ({ top, left, bottom, right }) =>
         top <= area.bottom && bottom >= area.top && left <= area.right && right >= area.left,
     )
+  /// Whether every result but the array's first is a value of this save: it has only that one left
+  const isOverwritten = ({ top, left, bottom, right }: Area) => {
+    for (let row = top; row <= bottom; row += 1)
+      for (let column = left; column <= right; column += 1)
+        if (written.has(`${row}|${column}`) === (row === top && column === left)) return false
+    return true
+  }
   return (band) => {
     const xml = canonicalPart(band, part)
     const out: string[] = []
@@ -394,7 +401,11 @@ export function formulaResultsStripper(options: StripOptions = {}): (xml: string
               for (const result of results) active.add(areaOf(result)!)
             } else active.add(area)
             cell.anchor = true
-            if (type === 'array' && ref !== own && (cell.held ? over : spills))
+            if (
+              type === 'array' &&
+              ref !== own &&
+              (cell.held ? over : spills || isOverwritten(area))
+            )
               cell.extent = {
                 from: tag.start,
                 to: tag.end,

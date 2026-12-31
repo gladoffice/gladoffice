@@ -6,6 +6,8 @@ export const vi = {
   appChartVideo: 'Chart video',
   appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
   appRemoveBackground: 'Xóa nền',
+  appPlaceInCell: 'Place in Cell',
+  appPlaceOverCells: 'Place over Cells',
   appEditPicture: 'Chỉnh sửa hình ảnh',
   appDelimitedSaveTitle: 'Lưu dưới dạng {format}?',
   appDelimitedSaveBody:
@@ -295,8 +297,11 @@ export const vi = {
     'Khi gộp ô, chỉ giá trị đầu tiên được giữ lại. Đã xóa {count, plural, other {# ô}}. Thao tác này quá lớn nên không thể hoàn tác.',
   appPivotSheetNoStructural:
     'PivotTable trên trang tính này sẽ không di chuyển cùng các ô của nó — không thể chèn hoặc xóa hàng và cột, cũng không thể hợp nhất ô tại đây. Hãy thực hiện thay đổi trên trang tính không có PivotTable, ví dụ trong một bản sao của dữ liệu.',
-  appPivotSourceNoStructural:
-    'PivotTable đọc dữ liệu từ trang tính này — có thể chèn hàng tại đây, nhưng không thể chèn cột hoặc ô, và không thể xóa bất cứ thứ gì. Hãy đổi giá trị ngay tại chỗ, hoặc làm việc trên bản sao ở trang tính khác.',
+  appPivotSourceStays:
+    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+  appPivotFieldGoesAsk:
+    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
+  appPivotFieldGoes: 'Delete column',
   appSaveErrPivotSourceShift:
     'PivotTable đọc dữ liệu từ một trang tính có hàng hoặc cột đã bị chèn hoặc xóa — không thể lưu như vậy. Hãy hoàn tác các thay đổi đó, rồi lưu.',
   appSaveSerializeFailed:

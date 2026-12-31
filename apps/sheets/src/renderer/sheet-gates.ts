@@ -8,7 +8,9 @@ import { MAX_PATCH_ENTRY_BYTES } from '../shared/desktop-api'
 import type { StringKey } from './i18n/locale'
 import { pivotTaken, splitsPivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { pivotAreas, pivotDefinition, sheetPivots } from './sheet-pivots'
+import type { Area } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { takesSource } from '@gladoffice/xlsx-gateway/glad/pivot-fields'
+import { pivotAreas, pivotDefinition, pivotsReading, sheetPivots } from './sheet-pivots'
 import { tablesOn } from './table-references'
 import {
   isWholeInGrid,
@@ -61,22 +63,28 @@ export function wholeGridFailure(op: string): GateFailure {
   }
 }
 
-/** `op` is an op's name or the grid's command: what a PivotTable reads follows inserted rows alone
- *  (movePivotSources). */
+/** `op` is an op's name or the grid's command: what a PivotTable reads follows whole rows and columns
+ *  alone (movePivotSources). */
 export function pivotSourceFailure(
   state: LazyWorkbookState,
   sheetId: string,
   op: string,
+  lines: readonly Lines[] = [],
 ): GateFailure | null {
-  const shifts =
-    /^(sheet\.command\.)?(insert.(col|cells)|(remove|delete).(row|col|cells)|subtotal$)/.test(op)
-  const source = shifts ? pivotSourceSheetName(state, sheetId) : null
-  if (source !== null)
+  const source = pivotSourceSheetName(state, sheetId)
+  if (source === null) return null
+  const takes = (area: Area) =>
+    /(remove|delete).(row|col)/.test(op) &&
+    lines.some(({ axis, at, count }) => takesSource(area, axis, at, Math.abs(count)))
+  if (
+    /^(sheet\.command\.)?((insert|remove|delete).cells|subtotal$)/.test(op) ||
+    pivotsReading(state, sheetId).some(({ area }) => takes(area))
+  )
     return {
       reason:
-        `A PivotTable reads its source data from "${source}" — rows can be inserted there, but ` +
-        'not columns, cells or subtotals, and nothing can be deleted. Change the values in place, or work on a copy of the data on another sheet.',
-      messageKey: 'appPivotSourceNoStructural',
+        `A PivotTable reads its source data from "${source}": its header row, one row of data and ` +
+        'one column must stay, and no cells or subtotals go in. Insert or delete whole rows and columns, or work on a copy of the data on another sheet.',
+      messageKey: 'appPivotSourceStays',
     }
   return null
 }
@@ -162,7 +170,7 @@ export function structuralFailure(
       : lines
   return (
     pivotSheetFailure(state, sheetId, shifts) ??
-    pivotSourceFailure(state, sheetId, id) ??
+    pivotSourceFailure(state, sheetId, id, lines) ??
     (deleting ? tableLinesFailure(state, sheetId, lines) : null)
   )
 }

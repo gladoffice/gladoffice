@@ -6,15 +6,17 @@ import {
   parseRange,
   type RangeBounds,
   parseAddress,
+  rangeCellCount,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import {
   copyTargetBounds,
+  MAX_EXPANDED_CELL_OPS,
   type MoveRangeOperation,
   type PrimitiveOperation,
   type WorkbookOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import { moveFormula } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { areaText, moveFormula } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { type StringKey, t } from '../i18n/locale'
 import { type PivotEditContext, findPivotAt, pivotEditTarget } from '../pivot-actions'
@@ -31,47 +33,92 @@ import { pivotAreas } from '../sheet-pivots'
 import { isWholeInGrid, type LazyWorkbookState, type UniverRuntime } from '../univer-state'
 import { holdsCellPictures } from '../visuals-loader'
 
-/** A find_replace over cells an earlier op in the batch writes. Its per-cell
- * expansion reads the grid before the batch, so it would overwrite that
- * write with a replace of the old text. */
-export function findReplaceAfterWriteError(
-  operations: readonly WorkbookOperation[],
-): string | null {
-  const written: { sheetId: string; bounds: RangeBounds; op: string }[] = []
+type WriteArea = { sheetId: string; bounds: RangeBounds; op: string; bulk: boolean }
+
+/** The cells whose content an op writes, and whether the grid does it in one step at the op's own
+ *  turn (`bulk`) rather than cell by cell after every such step. */
+function contentWritten(op: WorkbookOperation): Omit<WriteArea, 'op' | 'sheetId'> | null {
+  switch (op.op) {
+    case 'set_cell':
+    case 'set_formula':
+    case 'clear_cell':
+      return { bounds: parseRange(op.address), bulk: false }
+    case 'set_range': {
+      const start = op.range ?? op.start
+      if (!start) return null
+      const { startRow, startColumn } = parseRange(start)
+      const endRow = startRow + op.values.length - 1
+      const endColumn = startColumn + (op.values[0]?.length ?? 1) - 1
+      return { bounds: { startRow, endRow, startColumn, endColumn }, bulk: false }
+    }
+    case 'clear_range':
+    case 'find_replace':
+    case 'sort_range': {
+      const bounds = parseRange(op.range)
+      return { bounds, bulk: rangeCellCount(bounds) > MAX_EXPANDED_CELL_OPS }
+    }
+    case 'fill_range':
+      return { bounds: parseRange(op.target), bulk: true }
+    case 'copy_range':
+      return { bounds: copyTargetBounds(op), bulk: true }
+    case 'remove_duplicates':
+      return { bounds: parseRange(op.range), bulk: true }
+    case 'text_to_columns':
+      // how far right it writes depends on the texts
+      return { bounds: { ...parseRange(op.range), endColumn: Infinity }, bulk: true }
+    case 'add_image':
+      return op.placement === 'inCell' ? { bounds: parseRange(op.anchorCell), bulk: true } : null
+    case 'goal_seek':
+      return { bounds: parseRange(op.byCell), bulk: true }
+    default:
+      return null
+  }
+}
+
+const REWRITES = new Set([
+  ...['find_replace', 'sort_range', 'remove_duplicates', 'text_to_columns'],
+  // takes the place of a content that would be written after it
+  'add_image',
+])
+
+/** An op that rewrites cells from what they hold, over cells an earlier op of the batch writes. One
+ *  of the two then works cell by cell: it is planned from the grid before the batch and written after
+ *  the other, so one change undoes the other. Two bulk steps run in order. */
+export function rewriteAfterWriteError(operations: readonly WorkbookOperation[]): string | null {
+  const written: WriteArea[] = []
   for (const op of operations) {
-    if (op.op === 'find_replace') {
-      const range = parseRange(op.range)
+    if (op.op === 'move_range') {
+      const from = { sheetId: op.sourceSheetId ?? op.sheetId, bounds: parseRange(op.source) }
+      const moved = written.filter(
+        ({ sheetId, bounds }) => sheetId === from.sheetId && areasOverlap(bounds, from.bounds),
+      )
+      for (const entry of moved)
+        written.push({ ...entry, sheetId: op.sheetId, bounds: copyTargetBounds(op) })
+      continue
+    }
+    const writes = contentWritten(op)
+    if (!writes || !('sheetId' in op)) continue
+    const { sheetId } = op
+    if (!sheetId) continue
+    if (REWRITES.has(op.op)) {
+      const place = 'range' in op ? String(op.range) : areaText(writes.bounds)
+      const range = parseRange(place)
       const earlier = written.find(
         (entry) =>
-          entry.sheetId === op.sheetId &&
-          entry.bounds.startRow <= range.endRow &&
-          entry.bounds.endRow >= range.startRow &&
-          entry.bounds.startColumn <= range.endColumn &&
-          entry.bounds.endColumn >= range.startColumn,
+          entry.sheetId === sheetId &&
+          !(entry.bulk && writes.bulk) &&
+          areasOverlap(entry.bounds, range),
       )
-      if (earlier) {
+      if (earlier)
         return (
-          `find_replace on ${op.range} overlaps cells an earlier ${earlier.op} in this batch ` +
-          'writes; it would replace in their old text and undo that write. Put both changes in ' +
-          'one find_replace or propose it in a separate batch after this one.'
+          `${op.op} on ${place} overlaps cells an earlier ${earlier.op} in this batch writes; ` +
+          'it would work on their old content and one of the two changes would be lost. ' +
+          (op.op === 'find_replace' && earlier.op === 'find_replace'
+            ? 'Put both changes in one find_replace or propose it in a separate batch after this one.'
+            : 'Propose it in a separate batch after this one.')
         )
-      }
-      written.push({ sheetId: op.sheetId, bounds: range, op: op.op })
-    } else if (op.op === 'set_cell' || op.op === 'set_formula' || op.op === 'clear_cell') {
-      written.push({ sheetId: op.sheetId, bounds: parseRange(op.address), op: op.op })
-    } else if (op.op === 'set_range' && (op.range ?? op.start)) {
-      const anchor = parseRange((op.range ?? op.start) as string)
-      written.push({
-        sheetId: op.sheetId,
-        bounds: {
-          startRow: anchor.startRow,
-          endRow: anchor.startRow + op.values.length - 1,
-          startColumn: anchor.startColumn,
-          endColumn: anchor.startColumn + (op.values[0]?.length ?? 1) - 1,
-        },
-        op: op.op,
-      })
     }
+    written.push({ sheetId, op: op.op, ...writes })
   }
   return null
 }
@@ -234,7 +281,14 @@ export function lazyGateFailure(
       messageKey: 'appPivotSheetNoMove',
     }
   }
-  const sourceFailure = pivotSourceFailure(state, sheetId, operation.op)
+  const sourceFailure = pivotSourceFailure(
+    state,
+    sheetId,
+    operation.op,
+    operation.op === 'delete_rows'
+      ? [{ axis: 'row', at: operation.row - 1, count: operation.count }]
+      : [],
+  )
   if (sourceFailure) return sourceFailure
   if (PIVOT_GATED_OPS.has(operation.op)) {
     const lines =

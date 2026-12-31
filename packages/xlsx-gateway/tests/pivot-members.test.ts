@@ -55,11 +55,30 @@ describe('PivotTable members', () => {
       ['East ', 8],
       [null, 16],
     ])
-    expect(values(shown)).toEqual([1, 2, 4, 8, 16, 31])
+    expect(values(shown)).toEqual([2, 1, 4, 8, 16, 31])
     expect(growPivotDefinition(definition, source).grown).toBe(false)
     expect(values(recomputePivotData(definition, source).data)).toEqual(values(shown))
     const without = applyPivotSlicer(definition, source, 0, [1, 2, 3, 4])
-    expect(values(recomputePivotData(without, source).data)).toEqual([2, 4, 8, 16, 30])
+    expect(values(recomputePivotData(without, source).data)).toEqual([1, 4, 8, 16, 29])
+  })
+
+  it('the members of a new PivotTable are in order', () => {
+    const { shown } = made([
+      [null, 1],
+      ['West', 1],
+      [true, 1],
+      ['east', 1],
+      [10, 1],
+      [9, 1],
+    ])
+    expect(shown.slice(0, -1).map(([label]) => label)).toEqual([
+      '9',
+      '10',
+      'east',
+      'West',
+      'true',
+      '',
+    ])
   })
 
   it('a logical value and its name in any case are one member', () => {

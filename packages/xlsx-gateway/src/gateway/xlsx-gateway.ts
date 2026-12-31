@@ -949,6 +949,7 @@ export interface SheetTableEdit extends Omit<TableEdit, 'worksheetPath'> {
 
 export interface SheetPivotAddition {
   readonly labels?: PivotAddition['labels']
+  readonly sourceColumns?: PivotAddition['sourceColumns']
   /// Sheet that receives the pivot output.
   readonly sheetName: string
   readonly sourceSheetName: string
@@ -2074,6 +2075,7 @@ export async function planCellEditsToXlsx(
           additionPaths.get(addition.sheetName) ??
           (await resolveWorksheetPath(pkg, addition.sheetName)),
         labels: addition.labels,
+        sourceColumns: addition.sourceColumns,
         sourceSheetName: addition.sourceSheetName,
         sourceArea: addition.sourceArea,
         location: addition.location,

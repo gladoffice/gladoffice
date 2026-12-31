@@ -776,6 +776,7 @@ fn build_sheet(
                 }),
                 formula: None,
                 array_ref: None,
+                array_fixed: false,
                 // the default xf, as the worksheet indexer reads an unstyled cell
                 style_index: Some(read.and_then(|(_, style)| style).unwrap_or(0)),
                 rich: None,
