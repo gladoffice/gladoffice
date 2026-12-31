@@ -12,7 +12,7 @@ file service.
 From the repository root, after installing the pinned dependencies and building the spreadsheet WASM package:
 
 - `bun run --filter @gladoffice/web dev` starts the browser development server.
-- `bun run --filter @gladoffice/web build` writes the root static `dist/`. Its portable Node wrapper allocates an 8 GiB heap for the full office-engine bundle (12 GiB from 2026-11-26 to 2026-11-28; Rollup's module graph is about 5 GiB of it); set `GLADOFFICE_BUILD_HEAP_MB` to adjust it.
+- `bun run --filter @gladoffice/web build` writes the root static `dist/`. Its portable Node wrapper allows a 12 GiB heap for the full office-engine bundle (8 GiB was no longer enough on 2026-12-31); set `GLADOFFICE_BUILD_HEAP_MB` to adjust it.
 - `bun run --filter @gladoffice/web preview` serves the built distribution locally.
 - `bun run --filter @gladoffice/web test` runs the shell's unit tests: files, saving and recovery, tabs, settings, the site's pages, the build's configuration.
 - `bun run --filter @gladoffice/web typecheck` checks the shell and its typed platform/editor boundary.
