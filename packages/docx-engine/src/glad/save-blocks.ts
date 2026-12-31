@@ -95,7 +95,8 @@ export function blockIds(
 
 /**
  * A whole paragraph or table marked inserted or deleted as Word writes it: each run, paragraph
- * mark and row. The block's own XML when it says so already; null for any other block.
+ * mark and row. The block's own XML when it says so already or has no tracked form; null when it
+ * is more than one element.
  */
 export function markBlock(
   xml: string,
@@ -112,10 +113,15 @@ export function markBlock(
   if (!revision.over && readParagraphRevision(inner)) return xml
   const marked = (block: string, mark: BlockRevisionMark) => {
     const own = { ...mark, id: mark.id ?? allocateId() }
-    return (
+    const form =
       paragraphRevisionXml(block, own, allocateId) ??
       (/^<w:tbl[\s>]/.test(block) ? tableRevisionXml(block, own, allocateId) : null)
-    )
+    if (form !== null || !single) return form
+    // the paragraphs and rows of a control take the change too. An embedded document or a range
+    // marker has no tracked form, and a w:ins or w:del around it is not valid: it stays as it is
+    return /^<w:(?:sdt|customXml)[\s>]/.test(block)
+      ? tableRevisionXml(block, own, allocateId)
+      : block
   }
   const { over } = revision
   const out = marked(over ? (marked(inner, over) ?? inner) : inner, revision)
