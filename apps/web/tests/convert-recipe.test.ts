@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // A recipe in the page's batch runner (docs/spec/conversions.md, 10.9).
-import { beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { EditorKind } from '@gladoffice/platform'
 import { targetsFor } from '@gladoffice/platform/conversions'
 import { completeStep, type RecipeStep } from '@gladoffice/platform/recipes'
@@ -35,8 +35,12 @@ const jobs = (recipe: RecipeStep[], ...names: string[]) =>
 const compress = completeStep('pdf-compress')
 const resize = completeStep('image-resize')
 
+afterEach(() => vi.unstubAllGlobals())
+
 beforeEach(() => {
   vi.clearAllMocks()
+  // the recipes' words, a rune module, load with the first file
+  vi.stubGlobal('$state', (value: unknown) => value)
   recipePdf.mockImplementation(async () => ({ bytes: new Uint8Array([2]), notes: ['a note'] }))
   runPictureSteps.mockImplementation(async () => ({
     bytes: new Uint8Array([3]),

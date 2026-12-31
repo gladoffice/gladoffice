@@ -159,7 +159,7 @@ describe('help site', () => {
     expect(APPS.nameOf('svg')).toBe('SVG Vector')
     expect(APPS.newLink('svg')).toBe('/#/new/svg')
     // the editors of this build's Home cards (3D off), and every viewer
-    expect(APPS.editors).toHaveLength(12)
+    expect(APPS.editors).toHaveLength(13)
     expect(APPS.viewers).toEqual(DATA.viewerKinds)
     // every app has a page
     for (const slug of APP_SLUGS) expect(CONTENT.byId.has(`apps/${slug}`), slug).toBe(true)
