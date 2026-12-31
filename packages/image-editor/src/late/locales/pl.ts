@@ -290,7 +290,7 @@ export default {
   lossLayers: 'warstwy Photoshopa',
   lossBits: 'więcej niż 8 bitów na kanał',
   lossDeep:
-    'Ten obraz ma 16 bitów na kanał. PNG lub TIFF zachowa je, dopóki jedynymi zmianami są Jasność/Kontrast, Poziomy, Krzywe, Odwróć kolory oraz Temperatura i odcień, dodawane jako warstwy dopasowania. Po każdej innej edycji zapis będzie miał 8 bitów.',
+    'Ten obraz ma 16 bitów na kanał. PNG lub TIFF zachowa je, dopóki jedynymi zmianami są warstwy dopasowania, z maskami lub bez, z wyjątkiem warstw Próg i Mapa gradientu. Menu Obraz dodaje swoje dopasowania jako takie warstwy. Po każdej innej edycji zapis będzie miał 8 bitów.',
   lossCmyk: 'kolory CMYK',
   lossMetadata: 'metadane EXIF lub XMP',
   lossSmartObjects: 'obiekty inteligentne',

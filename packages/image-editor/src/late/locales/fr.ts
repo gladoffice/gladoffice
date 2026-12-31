@@ -292,7 +292,7 @@ export default {
   lossLayers: 'les calques Photoshop',
   lossBits: 'la profondeur de plus de 8 bits par couche',
   lossDeep:
-    'Cette image compte 16 bits par couche. Un PNG ou un TIFF les conserve tant que les seules modifications sont Luminosité/Contraste, Niveaux, Courbes, Inverser les couleurs et Température et teinte, ajoutées comme calques de réglage. Après toute autre modification, l’enregistrement écrit 8 bits.',
+    'Cette image compte 16 bits par couche. Un PNG ou un TIFF les conserve tant que les seules modifications sont des calques de réglage, avec ou sans masque, sauf Seuil et Courbe de dégradé. Le menu Image ajoute ses réglages sous cette forme. Après toute autre modification, l’enregistrement écrit 8 bits.',
   lossCmyk: 'les couleurs CMYK',
   lossMetadata: 'les métadonnées EXIF ou XMP',
   lossSmartObjects: 'les objets dynamiques',
