@@ -8,7 +8,7 @@ import { isProtectedPackage } from '@gladoffice/platform/protected-package'
 import { recipeKind, recipeTarget, type RecipeStep } from '@gladoffice/platform/recipes'
 import { openErrorText } from '@gladoffice/ui/open-errors'
 import { currentLang } from '../i18n/runtime.svelte'
-import { recipeWord } from './recipe-strings'
+import { recipeWord, recipeWordsLoaded } from './recipe-strings'
 
 /** what the recipe makes of a file by its name, or why it does not take it */
 export function recipeFit(
@@ -65,6 +65,7 @@ export async function runSteps(
   ext: string,
   signal?: AbortSignal,
 ): Promise<{ bytes: Uint8Array; mimeType: string; notes?: string[] }> {
+  await recipeWordsLoaded()
   if (recipeKind(steps) === 'pdf') {
     const { recipePdf } = await import('@gladoffice/pdf/recipe-pdf')
     const done = await recipePdf(new Uint8Array(await file.arrayBuffer()), steps, signal)

@@ -1,141 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
-import { createI18n, defineStrings, type Params } from '@gladoffice/i18n'
-import type { StepName } from '@gladoffice/platform/recipes'
+// The recipe part's words (docs/spec/conversions.md, 10.9), loaded with it on first use. A language
+// has a file once its translation is delivered; until then it shows English.
+import type { Params } from '@gladoffice/i18n'
+import { reactiveStrings } from '@gladoffice/ui/svelte/reactive-strings'
 import { currentLang } from '../i18n/runtime.svelte'
+import { en } from './recipe-locales/en'
 
-const steps: Record<`step ${StepName}`, string> = {
-  'step pdf-ocr': 'Recognize text (OCR)',
-  'step pdf-compress': 'Compress PDF',
-  'step pdf-watermark': 'Add watermark to PDF',
-  'step pdf-clean': 'Remove hidden data from PDF',
-  'step image-resize': 'Resize picture',
-  'step image-watermark': 'Add watermark to picture',
-  'step image-compress': 'Compress picture',
-  'step image-clean': 'Remove picture metadata',
-  'step office-clean': 'Remove properties and personal data',
-  'step office-replace': 'Find and replace text',
-  'step office-compress': 'Compress pictures in the file',
-  'step word-watermark': 'Add watermark to Word document',
-  'step export': 'Convert to',
-}
-
-const en = {
-  ...steps,
-  recipe: 'Recipe',
-  newRecipe: 'New recipe',
-  name: 'Name',
-  steps: 'Steps',
-  addStep: 'Add step',
-  moveUp: 'Move up: {step}',
-  moveDown: 'Move down: {step}',
-  remove: 'Remove: {step}',
-  save: 'Save',
-  delete: 'Delete',
-  saveFile: 'Save as file',
-  openFile: 'Open file',
-  copyLink: 'Copy link',
-  linkCopied: 'Link copied. It contains the steps.',
-  linkNoLogo: 'Link copied. The logo is not in the link; whoever opens it chooses one.',
-  linkFailed: 'The link could not be copied.',
-  saved: 'Saved',
-  notStored: 'There is no room to save this recipe here. Save it as a file.',
-  fromOutside: 'This recipe came from a file or a link. Check its steps before you convert.',
-  incomplete: 'Step {n} needs a text or a logo.',
-  damaged: 'This is not a recipe, or it is damaged.',
-  // a document as a presentation (./outline.ts)
-  picturesLeftOut: 'The pictures of the document are not on the slides',
-  videoPartsLeftOut: 'Audio tracks, captions and the film look are not in the presentation',
-  noNumbers: 'The sheet has no column of numbers for a chart',
-  noOutline: 'The document has no text for slides, or too many headings for one presentation',
-  'too-large': 'This recipe is larger than 1 MB.',
-  newer: 'This recipe was made with a newer version of GladOffice.',
-  invalid: 'This recipe cannot be used: {error}',
-  'only pdf': 'This recipe takes PDF files',
-  'only image': 'This recipe takes pictures',
-  'only office': 'This recipe takes Word, Excel and PowerPoint files',
-  'only word': 'This recipe takes Word files',
-  'office notFound': '“{find}” was not found',
-  'office left':
-    '“{find}” still stands in {n} places that this step does not change, such as formulas, numbers, fields or links',
-  'office signature': 'The digital signature was removed, as the file changed',
-  noQuality: '{format} has no quality to lower; convert it to JPEG, WebP or AVIF',
-  animated: 'An animated picture would lose its frames',
-  'option languages': 'Language',
-  'option quality': 'Quality',
-  'option text': 'Text',
-  'option size': 'Size',
-  'option scale': 'Size',
-  'option find': 'Find',
-  'option replace': 'Replace with',
-  'option case': 'Case',
-  'option layout': 'Layout',
-  'option angle': 'Angle',
-  'option opacity': 'Opacity',
-  'option color': 'Color',
-  'option mode': 'Size',
-  'option percent': 'Percent',
-  'option width': 'Width',
-  'option height': 'Height',
-  'option mark': 'Watermark',
-  'option logo': 'Logo',
-  'option position': 'Position',
-  'option to': 'Format',
-  'value high': 'High quality',
-  'value medium': 'Medium quality',
-  'value low': 'Smallest file',
-  'value match': 'Match case',
-  'value ignore': 'Ignore case',
-  'value diagonal': 'Diagonal',
-  'value horizontal': 'Horizontal',
-  'value percent': 'Percent',
-  'value fit': 'Fit within',
-  'value text': 'Text',
-  'value logo': 'Logo',
-  'value top-left': 'Top left',
-  'value top': 'Top',
-  'value top-right': 'Top right',
-  'value left': 'Left',
-  'value center': 'Center',
-  'value right': 'Right',
-  'value bottom-left': 'Bottom left',
-  'value bottom': 'Bottom',
-  'value bottom-right': 'Bottom right',
-  'value tile': 'Tiles',
-  secondLanguage: 'Second language',
-  none: 'None',
-  chooseLogo: 'Choose picture',
-  logoRefused: 'Choose a PNG, JPEG or WebP picture of at most 300 KB.',
-}
-
-/** the recipe part's texts, loaded with it (docs/spec/conversions.md, 10.9) */
-const translate = createI18n(
-  defineStrings({
-    en,
-    zh: en,
-    'zh-TW': en,
-    ja: en,
-    ko: en,
-    fr: en,
-    de: en,
-    es: en,
-    th: en,
-    id: en,
-    ru: en,
-    ar: en,
-    pt: en,
-    it: en,
-    pl: en,
-    cs: en,
-    nl: en,
-    ms: en,
-    he: en,
-    hi: en,
-    vi: en,
-  }),
+type Strings = Record<keyof typeof en, string>
+const dictionary = reactiveStrings<Strings>(
+  en,
+  import.meta.glob<{ default: Strings }>(['./recipe-locales/*.ts', '!./recipe-locales/en.ts']),
 )
 
-export const recipeWord = (key: keyof typeof en, params?: Params): string =>
-  translate(currentLang(), key, params)
+/** for a note that is made once and does not follow its language */
+export const recipeWordsLoaded = () => dictionary.stringsFor(currentLang())
+export const recipeWord = (key: keyof Strings, params?: Params): string =>
+  dictionary.text(currentLang(), key, params)
 /** the name of an option or of one of its values, which the core module lists */
 export const recipeName = (kind: 'option' | 'value', id: string): string =>
-  recipeWord(`${kind} ${id}` as keyof typeof en)
+  recipeWord(`${kind} ${id}` as keyof Strings)
