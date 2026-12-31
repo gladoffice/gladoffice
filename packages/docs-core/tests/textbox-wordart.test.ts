@@ -61,7 +61,7 @@ it('a trimmed WordArt and one with small letters fill the box with their ink', (
   expect(dom.querySelector('svg text')?.getAttribute('transform')).toBe(
     'scale(2 2) translate(0 70)',
   )
-  const other = render(box({ text: 'Demo', colorHex: 'e4e4e4' }))
+  const other = render(box({ text: 'Demo', colorHex: 'e4e4e4', opacity: 0.5 }))
   expect(other.querySelector('svg text')?.getAttribute('transform')).toBe(
     'scale(2 2) translate(0 70)',
   )
