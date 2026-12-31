@@ -109,6 +109,8 @@
       const n = s === '' ? NaN : Number(s)
       return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : values.inset[i]!
     }) as KeyframeValues['inset']
+    // an emptied side beside others is not empty: it shows the value it takes
+    fields[side]!.value = shown(inset[side]!)
     if (was && was.every((n, i) => n === inset[i])) return
     editKeyframe(kfRef, { inset })
   }
@@ -210,7 +212,7 @@
                 class="artboard-number"
                 type="text"
                 inputmode="decimal"
-                {@attach typedUnit(f.unit ?? 'px')}
+                {@attach typedUnit(f.unit ?? 'px', true)}
                 step={f.step}
                 value={kf[f.prop] === undefined ? '' : shown(kf[f.prop]! * f.scale)}
                 placeholder={shown(values[f.prop] * f.scale)}
@@ -232,7 +234,7 @@
                 class="artboard-number"
                 type="text"
                 inputmode="decimal"
-                {@attach typedUnit('%')}
+                {@attach typedUnit('%', true)}
                 min="0"
                 max="100"
                 step="1"

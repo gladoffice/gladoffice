@@ -235,7 +235,6 @@
         max={50 * TWIPS_PER_CM}
         {disabled}
         ariaLabel={t(label)}
-        live
         onCommit={(twips) => update((twips ?? 0) / TWIPS_PER_CM)}
         onEnter={submit}
       /></span

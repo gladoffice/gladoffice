@@ -269,9 +269,19 @@
       }
     }
   }
-  function commitSize(text: string) {
+  function commitSize(text: string, waited = false) {
     const context = begin()
-    const pt = parseFontSize(text, props.lang, docsDialogs.unitParser.component)
+    const parser = docsDialogs.unitParser
+    const pt = parseFontSize(text, props.lang, parser.component)
+    if (pt === null && text.trim() && !parser.component && !waited) {
+      // `16px` before the parser is there waits in the field; leaving the field drops it
+      sizeDraft = text
+      const again = () => {
+        if (sizeDraft === text && valid(context)) commitSize(text, true)
+      }
+      parser.load().then(again, again)
+      return
+    }
     sizeDraft = null
     if (pt !== null) textStyle({ sizeHalfPoints: Math.round(pt * 2) }, context)
     else {

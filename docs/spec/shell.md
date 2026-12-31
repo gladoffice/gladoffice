@@ -4824,11 +4824,18 @@ the Inter Latin slice, once, before their CSS`.
   cannot convert (`em` into a pt field) leaves the value as it was. Where the shared box and
   parser do not fit an editor's first-open budget (quality.md, Budgets), the field keeps a
   lighter form: Docs' ribbon font size draws its unit with the box loaded just after the first
-  paint and reads another unit than pt with the parser loaded with the first key; SVG
+  paint and reads another unit than pt with the parser loaded with the focus; SVG
   Vector's Properties and colour picker keep their own field with the unit written at its end
   (`property-suffix`, px unless another; X, Y, W and H convert px without writing it) and load
-  the parser when a field takes the focus, so a commit never waits for it; its timeline fields
-  stay number fields that take a bare number (typed units there are Beta); the status bar's zoom field keeps its % while edited and takes a number with or
+  the parser when a field takes the focus. In both, a bare number applies at once; only a value
+  with a unit committed before the parser is there waits for it, shown as typed, and then
+  applies, unless the document or the selection changed, Escape was pressed or (in Docs, whose
+  size applies on Enter only) the field was left meanwhile; a save in that moment does not have
+  it yet, and the document is unsaved again once it applies. Where the parser cannot load, the
+  field goes back to its value (`a value typed with a unit before the parser is there applies
+once it is`, `PropertiesPanel.units-cold.test.ts`; `a size typed in another unit before the
+parser is there applies once it is`, `apps/docs/tests/svelte-font-group.test.ts`). SVG Vector's
+  timeline fields stay number fields that take a bare number (typed units there are Beta); the status bar's zoom field keeps its % while edited and takes a number with or
   without %, never another unit. A slider field whose typing ends unreadable (`12em`) goes back
   to its value from before the typing; a field whose change rewrites the file (PDF annotation
   opacity) applies once the typing or the drag is done. Each editor keeps its
@@ -4890,7 +4897,17 @@ layer before a press selects another`, `Escape drops a typed or stepped value an
 selection`, `PropertiesPanel.multi.test.ts`). A field that previews its value live (`oninput`) goes back to the value from
   before the typing on Escape and when it is left empty or unreadable (`a live field goes back
 to its value from before the typing`); such fields change a dialog's draft or a tool's
-  setting, never the document, so typing adds no undo step. When the object changes in another way while text waits (an undo, an AI edit),
+  setting, never the document, so typing adds no undo step. A field previews live only where
+  nothing else in the dialog follows from its value: going back restores one value, not what
+  others took from it. So Docs' lengths apply when they are left, Paper size's alone while
+  typing (its errors and OK follow), and a refused `2em` changes nothing: no other length, and
+  no paragraph of a mixed selection (`a refused length leaves the indents of mixed paragraphs as
+they were`, `a refused length moves no other length of the Multilevel dialog`, `a live length
+left unreadable goes back to its value from before the typing`). Typing the shown value again
+  still counts as a choice for a mixed selection. A field of the artboard that may be empty (a
+  keyframe's properties, Advance after) goes back to empty after text that is no value, once it
+  was emptied (`text that is no value goes back to what an emptied field was left with`,
+  `typed-unit.test.ts`). When the object changes in another way while text waits (an undo, an AI edit),
   the text is dropped, never applied to the new object: a field of a selection names it
   (`target`). A field marks waiting text with `markTyped`
   (`@gladoffice/ui/popover-dismiss`), whose press listener is the one place that leaves it.

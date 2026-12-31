@@ -87,8 +87,11 @@ function button(target: HTMLElement, key: StringKey) {
   if (!found) throw new Error(`Missing button ${key}`)
   return found
 }
-function click(target: HTMLElement) {
-  flushSync(() => target.click())
+function click(element: HTMLElement) {
+  // a press leaves the field that is typed in before its click
+  const field = document.activeElement
+  if (field instanceof HTMLInputElement && field !== element) flushSync(() => field.blur())
+  flushSync(() => element.click())
 }
 function type(input: HTMLInputElement, value: string) {
   flushSync(() => {
