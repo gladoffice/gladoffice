@@ -66,6 +66,7 @@
 
 ### Added
 
+- `pdf apply` (MCP `pdf_apply`) takes `pdf_accessibility_set`: the Tab order of form fields (`tabOrder` `auto`, `structure` or `rows`), and for the figures of a tagged PDF alternative text (`alt`) or the mark `decorative`. `pdf read --with accessibility` also lists `pages_without_text` and `figures_without_alt`.
 - The npm package has the template and music libraries: `design search`, a library id in `--template`, `music search` and `music open` (MCP `design_templates`, `music_library_search`, `music_library_open`, now listed) download what they need from GladOffice's own sites and keep it for offline use. `GLADOFFICE_LIBRARY_SITE=off` allows no download.
 - `design apply` (MCP `design_apply`): `resizeDocument` takes `scaleContent: "whole"`, which scales each page as one drawing, centred; `true`, the default, still lays the content out again.
 - `docs read`, `slides read` and `design read` have `--texts` (MCP `texts`): every text of the document as `{id, place, page?, text}`, its formats as marks `<1>…</1>`, to translate. The new op `writeTexts { texts, lang }` of `docs apply`, `slides apply` and `design apply` writes a translation back with its formatting, and sets the direction of the language.

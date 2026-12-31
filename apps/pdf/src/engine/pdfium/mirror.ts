@@ -5,6 +5,7 @@
  * rasterize them for OCR; and operations by name on bytes of their own. Nothing here edits a
  * document in a slot; the page's own PDFium instance stays the document of record. Kept apart from the worker shell so tests run it in Node.
  */
+import { readAccessibility, type PdfAccessibility } from './accessibility';
 import { PdfDocument, type Rotation } from './document';
 import { configurePdfium, type PdfiumSource } from './module';
 import { renderPage, type RenderedBitmap } from './render';
@@ -38,11 +39,19 @@ export type MirrorRequest =
       forms?: boolean;
     }
   | { type: 'search'; slot: string; page: number; query: string; options: SearchOptions }
+  | { type: 'accessibility'; slot: string }
   | { type: 'ocrRaster'; slot: string; page: number; dpi: number; rotation: Rotation }
   | ({ type: 'run' } & OperationCall);
 
 export type MirrorResult =
-  null | RenderedBitmap | SearchHit[] | OcrRaster | Uint8Array | RedactedTexts | CleanCopy;
+  | null
+  | RenderedBitmap
+  | SearchHit[]
+  | PdfAccessibility
+  | OcrRaster
+  | Uint8Array
+  | RedactedTexts
+  | CleanCopy;
 
 interface MirrorReply {
   value: MirrorResult;
@@ -97,6 +106,8 @@ export function createMirror(progress?: () => void): {
             doc.releasePage(request.page);
           }
         }
+        case 'accessibility':
+          return { value: readAccessibility(docOf(request.slot)), transfer: [] };
         case 'ocrRaster': {
           const doc = docOf(request.slot);
           try {

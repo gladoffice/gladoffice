@@ -143,6 +143,7 @@ const SUMMARIES: Record<string, (input: Input) => string> = {
   pdf_redactions_apply: () => say('redactionsApply'),
   pdf_signature_place: (input) => on(input, 'signature'),
   pdf_bookmarks_set: () => say('bookmarksSet'),
+  pdf_accessibility_set: () => say('accessibilitySet'),
   pdf_compress: () => say('compress'),
   pdf_ocr: (input) => on(input, 'ocr'),
   pdf_pages_replace: (input) => say('replace', { pages: pagesOf(input) }),

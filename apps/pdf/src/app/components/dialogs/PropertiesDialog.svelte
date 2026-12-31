@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { whileMounted } from '@gladoffice/ui/while-mounted';
-  import { onMount, untrack } from 'svelte';
+  import { untrack } from 'svelte';
   import { t, lang } from '@/web-svelte/reactive';
   import { input, field } from './form';
   import Button from './Button.svelte';
@@ -9,8 +9,13 @@
   import DocInfoFields from '@gladoffice/ui/svelte/DocInfoFields.svelte';
   import { fromPdfDate, readMetadata } from '@/engine/pdfium/metadata';
   import { PDF_INFO_FIELDS, readPdfInfo, writePdfInfo, type PdfInfo } from '@/engine/pdfium/info';
-  import { readAccessibility, type PdfAccessibility } from '@/engine/pdfium/accessibility';
-  import { runDocumentOp } from '@/app/document/runDocumentOp';
+  import type { PdfAccessibility, PdfFigure } from '@/engine/pdfium/accessibility';
+  import type { AccessibilityFix } from '@/engine/pdfdoc/accessibility-fix';
+  import { rectToDevice } from '@/engine/pdfium/coords';
+  import { isEncrypted, userPermissions } from '@/engine/pdfium/security';
+  import { runDocumentOp, runNamedOp } from '@/app/document/runDocumentOp';
+  import { accessibilityOf, renderPageBitmap } from '@/app/render/pageMirror';
+  import { onPages } from '@/app/document/edits';
   import { documentStore } from '@/app/stores/documentStore';
   let { onClose }: { onClose: () => void } = $props();
   const done = whileMounted(() => onClose());
@@ -29,17 +34,59 @@
   let edited: PdfInfo = $state.raw(opened);
   let creator = $state(meta?.creator ?? '');
   let access = $state.raw<PdfAccessibility>();
-  // after the dialog is shown: a long form has many fields to read
-  onMount(() => {
-    const timer = setTimeout(() => {
-      try {
-        if (doc && !doc.isDisposed) access = readAccessibility(doc);
-      } catch {
-        // a damaged form cannot be read through: the dialog goes without the report
-      }
+  // after the dialog is shown, as every page is read, and again after each repair
+  $effect(() => {
+    const of = doc;
+    const timer = setTimeout(async () => {
+      if (!of || of.isDisposed) return;
+      // a damaged file cannot be read through: the dialog goes without the report
+      const read = await accessibilityOf(of).catch(() => undefined);
+      if (of !== document.current.doc) return;
+      access = read;
+      mending = false;
     });
     return () => clearTimeout(timer);
   });
+  const canMend = $derived(!!doc && !doc.isDisposed && userPermissions(doc).modify);
+  /** the first figure without a description; the next one takes its place */
+  const figure = $derived(
+    canMend && doc && !isEncrypted(doc) ? access?.figuresWithoutAlt[0] : undefined,
+  );
+  let alt = $state('');
+  let altInput = $state<HTMLInputElement>();
+  /** until the report is read again: what it names now is mended already */
+  let mending = $state(false);
+  const mend = async (fix: AccessibilityFix, place: string) => {
+    if (mending) return;
+    mending = true;
+    if (!(await runNamedOp('accessibility', [fix], place))) mending = false;
+    else if (fix.figures) {
+      alt = '';
+      altInput?.focus();
+    }
+  };
+  const describe = (id: number, text?: string) =>
+    mend({ figures: [{ id, ...(text ? { alt: text } : {}) }] }, onPages([figure!.page - 1]));
+  /** Draws the figure's part of its page. */
+  const picture = (canvas: HTMLCanvasElement, { page, rect }: PdfFigure) => {
+    const of = doc;
+    if (!of || !rect) return;
+    const size = Math.max(rect.right - rect.left, rect.top - rect.bottom, 1);
+    const { width, height } = of.pageInfo(page - 1);
+    // the whole page is drawn: a small figure on a poster stays small
+    const scale = Math.min(2, 160 / size, 2000 / Math.max(width, height));
+    void renderPageBitmap(of, page - 1, scale)
+      .then(({ data, width, height }) => {
+        if (of.isDisposed || !canvas.isConnected) return;
+        const box = rectToDevice(of, page - 1, rect, scale);
+        canvas.width = Math.max(1, box.width);
+        canvas.height = Math.max(1, box.height);
+        canvas
+          .getContext('2d')
+          ?.putImageData(new ImageData(data, width, height), -box.left, -box.top);
+      })
+      .catch(() => canvas.remove());
+  };
   const pageList = (all: number[]) => {
     const some = [...new Set(all)];
     return some.slice(0, 10).join(', ') + (some.length > 10 ? ', …' : '');
@@ -47,19 +94,24 @@
   // title and language as the fields above have them now
   const lacks = $derived.by(() => {
     if (!access) return [];
-    const { tagged, fieldsWithoutTooltip: fields, pagesWithoutTabOrder: tabs } = access;
+    const { tagged, fieldsWithoutTooltip: fields, pagesWithoutText: scans } = access;
     const found = [
       !edited.title?.trim() && t('dialogs.properties.noTitle'),
       !edited.language?.length && t('dialogs.properties.noLanguage'),
       !tagged && t('dialogs.properties.notTagged'),
+      scans.length > 0 &&
+        t('dialogs.properties.noText', {
+          pages: pageList(scans),
+          command: `${t('ribbon.tabs.convert')} › ${t('ribbon.convert.ocr')}`,
+        }),
       fields.length > 0 &&
         t('dialogs.properties.noTooltips', {
           count: fields.length,
           pages: pageList(fields.map((field) => field.page)),
         }),
-      tabs.length > 0 && t('dialogs.properties.noTabOrder', { pages: pageList(tabs) }),
     ].filter((text) => text !== false);
-    return found.length ? found : [t('dialogs.properties.nothingMissing')];
+    const mendable = access.pagesWithoutTabOrder.length + access.figuresWithoutAlt.length;
+    return found.length || mendable ? found : [t('dialogs.properties.nothingMissing')];
   });
   const labels = $derived({
     title: t('dialogs.properties.titleField'),
@@ -140,6 +192,66 @@
           <dt class="key">{t('dialogs.properties.accessibility')}</dt>
           <dd data-testid="prop-accessibility">
             {#each lacks as text (text)}<div>{text}</div>{/each}
+            {#if access.pagesWithoutTabOrder.length}
+              <div class="finding">
+                {t('dialogs.properties.noTabOrder', {
+                  pages: pageList(access.pagesWithoutTabOrder),
+                })}
+                {#if canMend}
+                  <Button
+                    testId="prop-tab-order"
+                    disabled={mending}
+                    onclick={() =>
+                      mend(
+                        { tabOrder: 'auto' },
+                        onPages(access!.pagesWithoutTabOrder.map((page) => page - 1)),
+                      )}>{t('dialogs.properties.setTabOrder')}</Button
+                  >
+                {/if}
+              </div>
+            {/if}
+            {#if access.figuresWithoutAlt.length}
+              <div>
+                {t('dialogs.properties.noAlt', {
+                  count: access.figuresWithoutAlt.length,
+                  pages: pageList(access.figuresWithoutAlt.map(({ page }) => page)),
+                })}
+              </div>
+            {/if}
+            {#if figure}
+              <form
+                class="finding"
+                onsubmit={(event) => {
+                  event.preventDefault();
+                  if (alt.trim()) void describe(figure.id, alt.trim());
+                }}
+              >
+                {#key figure}
+                  <canvas width="1" height="1" {@attach (canvas) => picture(canvas, figure)}
+                  ></canvas>
+                {/key}
+                <input
+                  class={input}
+                  data-testid="prop-figure-alt"
+                  aria-label={t('dialogs.properties.figureAlt', { page: figure.page })}
+                  placeholder={t('dialogs.properties.figureAlt', { page: figure.page })}
+                  maxlength="2000"
+                  bind:this={altInput}
+                  bind:value={alt}
+                />
+                <Button type="submit" testId="prop-figure-apply" disabled={mending || !alt.trim()}
+                  >{t('common.apply')}</Button
+                >
+                {#if figure.decorative}
+                  <Button
+                    testId="prop-figure-decorative"
+                    disabled={mending}
+                    onclick={() => void describe(figure.id)}
+                    >{t('dialogs.properties.decorative')}</Button
+                  >
+                {/if}
+              </form>
+            {/if}
           </dd>
         {/if}
       </dl>
@@ -170,5 +282,17 @@
 
   .key {
     color: var(--text-muted);
+  }
+
+  .finding {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block: 0.25rem;
+  }
+
+  .finding input {
+    flex: 1 1 100%;
   }
 </style>

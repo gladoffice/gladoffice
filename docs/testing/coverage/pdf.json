@@ -3286,6 +3286,15 @@
       "status": "covered"
     },
     {
+      "id": "ai.pdf_accessibility_set",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-file.test.ts › PDF agent reads what a PDF lacks for accessibility and mends it in one undoable step"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "ai.pdf_bookmarks_set",
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
@@ -5243,6 +5252,15 @@
       "defined": "apps/pdf/src/headless/redact.ts",
       "tests": [
         "apps/pdf/tests/app/pdf-headless-redact.test.ts › pdf apply removes the metadata as Remove metadata does"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_accessibility_set",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/edit-ops.ts",
+      "tests": [
+        "apps/pdf/tests/engine/accessibility-fix.test.ts › pdf_accessibility_set writes alternative text into the structure element"
       ],
       "status": "covered"
     },

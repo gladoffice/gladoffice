@@ -154,7 +154,7 @@ export const PDF_DECORATION_EDIT_OPS: readonly DecorationOp[] = [
   {
     tool: opTool(
       'pdf_page_numbers_add',
-      'Add page numbers to the listed pages, like Page numbers. Every page when pages is omitted. format must contain {page} and may contain {total}, e.g. "Page {page} of {total}". start is the number of the first listed page. Defaults: bottom-center, "{page}", start 1, margin 30, size 10, black.',
+      'Add page numbers to the listed pages. Like the Page numbers command. Every page when pages is omitted. format must contain {page} and may contain {total}, e.g. "Page {page} of {total}". start is the number of the first listed page. Defaults: bottom-center, "{page}", start 1, margin 30, size 10, black.',
       {
         pages,
         position,
@@ -201,7 +201,7 @@ export const PDF_DECORATION_EDIT_OPS: readonly DecorationOp[] = [
   {
     tool: opTool(
       'pdf_bates_add',
-      'Stamp sequential Bates numbers on the listed pages, like Bates numbering. Prefix + zero-padded number + suffix, in page order. Defaults: start 1, 6 digits, bottom-right, margin 24, size 10.',
+      'Stamp sequential Bates numbers on the listed pages. Like the Bates numbering command. Prefix + zero-padded number + suffix, in page order. Defaults: start 1, 6 digits, bottom-right, margin 24, size 10.',
       {
         pages: schema.pages(1000),
         start: { type: 'integer', minimum: 0, description: 'number of the first page' },
@@ -251,7 +251,7 @@ export const PDF_DECORATION_EDIT_OPS: readonly DecorationOp[] = [
   {
     tool: opTool(
       'pdf_background_add',
-      'Put a background beneath the content of the listed pages, like Background. A colour and/or a picture the user attached to this Send. fit keeps the picture proportions, fill stretches it to the page.',
+      'Put a background beneath the content of the listed pages. Like the Background command. A colour and/or a picture the user attached to this Send. fit keeps the picture proportions, fill stretches it to the page.',
       {
         pages: schema.pages(1000),
         color: schema.color,

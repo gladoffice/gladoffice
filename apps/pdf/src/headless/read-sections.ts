@@ -11,6 +11,7 @@ import { PdfDocument } from '../engine/pdfium/document';
 import { readPageImages } from '../engine/pdfium/page-images';
 import { userPermissions } from '../engine/pdfium/security';
 import {
+  accessibilityLists,
   listBookmarks,
   listDecorations,
   listFileAttachments,
@@ -93,12 +94,7 @@ export async function readPdfSections(
     const out: Record<string, unknown> = {};
     for (const section of options.sections) {
       if (section === 'accessibility') {
-        const { fieldsWithoutTooltip, pagesWithoutTabOrder, ...rest } = readAccessibility(doc);
-        out.accessibility = {
-          ...rest,
-          fields_without_tooltip: bounded('fields_without_tooltip', fieldsWithoutTooltip),
-          pages_without_tab_order: bounded('pages_without_tab_order', pagesWithoutTabOrder),
-        };
+        out.accessibility = accessibilityLists(readAccessibility(doc), bounded);
         continue;
       }
       if (section !== 'security') {

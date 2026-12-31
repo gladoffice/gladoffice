@@ -15,6 +15,7 @@ import { readPdfSections } from '@/headless/read-sections';
 import { imagesToPdf } from '@/engine/convert';
 import { setPlatform, type Platform } from '@/platform';
 import { call, openAgent, saved, send, textPdf } from './helpers/agent-ops';
+import { taggedPdf } from '../engine/helpers/tagged';
 
 let agent: PdfAgentSurface | undefined;
 afterEach(() => {
@@ -57,6 +58,35 @@ it('PDF agent reads and replaces the bookmark outline through the bookmark comma
   expect(list!.ok && JSON.parse(list!.value.output).items).toMatchObject(items);
   expect(await agent.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'undone' });
   expect(await saved(readBookmarks)).toEqual([]);
+});
+
+it('PDF agent reads what a PDF lacks for accessibility and mends it in one undoable step', async () => {
+  const { bytes, ids } = await taggedPdf();
+  agent = await openAgent(bytes);
+  const report = async () => {
+    const [read] = await send(agent!, 'read', [call('pdf_metadata_read')]);
+    return read!.ok && JSON.parse(read!.value.output).accessibility;
+  };
+  expect(await report()).toMatchObject({
+    tagged: true,
+    pages_without_tab_order: [2],
+    figures_without_alt: [{ id: ids.photo, page: 1 }, { id: ids.chart }, { id: ids.ornament }],
+  });
+  const [set, unknown] = await send(agent, 'run', [
+    call('pdf_accessibility_set', {
+      tabOrder: 'auto',
+      figures: [{ id: ids.photo, alt: 'A house' }],
+    }),
+    call('pdf_accessibility_set', { figures: [{ id: 1, alt: 'A house' }] }),
+  ]);
+  expect(set).toMatchObject({ ok: true, value: { mutated: true } });
+  expect(unknown).toMatchObject({ ok: false, code: 'invalid' });
+  expect(await report()).toMatchObject({
+    pages_without_tab_order: [],
+    figures_without_alt: [{ id: ids.chart }, { id: ids.ornament }],
+  });
+  expect(await agent.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'undone' });
+  expect((await report()).figures_without_alt).toHaveLength(3);
 });
 
 it('PDF agent reads links, attachments and security as pdf read does', async () => {

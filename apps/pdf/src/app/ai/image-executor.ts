@@ -50,7 +50,7 @@ export const PDF_IMAGE_TOOLS: readonly AgentToolDef[] = [
   ),
   tool(
     'pdf_image_crop',
-    'Crop one PDF image using intrinsic pixel coordinates, changing pixels and affine footprint together. Malformed or unsupported Form structures fail without a source change.',
+    'Crop one PDF image. Uses intrinsic pixel coordinates, changing pixels and affine footprint together. Malformed or unsupported Form structures fail without a source change.',
     {
       page,
       imageIndex,

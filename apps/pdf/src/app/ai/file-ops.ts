@@ -13,7 +13,7 @@ import { MAX_LIST_ITEMS, type FlatBookmark } from './read-lists';
 export const PDF_BOOKMARKS_SET_OP: SharedPdfOp<Bookmark[]> = {
   tool: opTool(
     'pdf_bookmarks_set',
-    'Replace the whole bookmark outline, like editing the Bookmarks panel. items is the flat bookmark list a read returns (title, level, page, y), edited: the first item has level 1 and each next level is at most one deeper. Each bookmark targets a page or a web link (uri). An empty list removes all bookmarks.',
+    'Replace the whole bookmark outline. Like editing the Bookmarks panel. items is the flat bookmark list a read returns (title, level, page, y), edited: the first item has level 1 and each next level is at most one deeper. Each bookmark targets a page or a web link (uri). An empty list removes all bookmarks.',
     {
       items: {
         type: 'array',
@@ -83,7 +83,7 @@ export const PDF_COMPRESS_TOOL = opTool(
 
 export const PDF_OCR_TOOL = opTool(
   'pdf_ocr',
-  "Recognize the text of scanned pages and add it as an invisible, selectable text layer, like Convert > OCR. Takes several seconds per page. By default it recognizes every page that has no text yet, in English plus the user's interface language; give languages (Tesseract codes) for another language. For a long document, recognize up to about 30 pages per call.",
+  "Recognize the text of scanned pages. It is added as an invisible, selectable text layer, like Convert > OCR. Takes several seconds per page. By default it recognizes every page that has no text yet, in English plus the user's interface language; give languages (Tesseract codes) for another language. For a long document, recognize up to about 30 pages per call.",
   {
     pages: { ...schema.pages(1000), description: 'One-based page numbers; default all.' },
     languages: {
