@@ -1,0 +1,93 @@
+{
+  "title": "ASS subtitle file: what it is and how to edit it | GladOffice",
+  "description": "An .ass file holds subtitles with fonts, colours, positions and karaoke. See what is inside, edit its text and times in your browser and convert it to SRT or VTT.",
+  "h1": "ASS",
+  "name": "Advanced SubStation Alpha subtitles",
+  "lead": "ASS is a subtitle format with styling: each line can have its own font, colour, place on the picture and effect. It is common for anime and karaoke.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.ass`; the older version is `.ssa`",
+      "src": ["apps/web/src/shell-registry.ts kindRegistry subtitles"]
+    },
+    {
+      "label": "Made by",
+      "value": "SubStation Alpha and later Aegisub, subtitle editors for Windows",
+      "src": ["general: history of SubStation Alpha and ASS"]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Plain text in sections",
+      "src": ["general: ASS file format description"]
+    },
+    {
+      "label": "Time step",
+      "value": "A hundredth of a second",
+      "src": ["docs/spec/subtitles.md › 4. What a format cannot hold (precision)"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What is inside",
+      "paragraphs": [
+        "`[Script Info]` holds the title and the size of the picture the positions are meant for. `[V4+ Styles]` names the styles with their fonts, colours and margins. `[Events]` has one `Dialogue:` line for each subtitle, with its times, its style and its text; `Comment:` lines are not shown.",
+        "Codes in braces change a part of a line: `{\\i1}` starts italics, `{\\an8}` moves the line to the top, `{\\k50}` times a syllable for karaoke. `\\N` breaks the line. Fonts can be embedded in the file."
+      ],
+      "src": ["general: ASS file format description", "docs/spec/subtitles.md › 1. The document"]
+    },
+    {
+      "h2": "What the Subtitles app does with ASS",
+      "list": [
+        {
+          "text": "Edits the text and the times. The codes stay in sight in the text.",
+          "src": ["docs/spec/subtitles.md › 1. The document"]
+        },
+        {
+          "text": "Keeps styles, comments and embedded fonts as they are in the file. A new cue takes the style of the one before it.",
+          "src": ["docs/spec/subtitles.md › 2. Nothing is lost on Save"]
+        },
+        {
+          "text": "Checks for overlaps only within one style, because signs and speech often show together.",
+          "src": ["docs/spec/subtitles.md › 7. Checks"]
+        },
+        {
+          "text": "Saves as SRT, WebVTT and the other formats with italics, bold and underline. Styles, positions and effects are named as lost before you save.",
+          "src": [
+            "docs/spec/subtitles.md › 3. Another format",
+            "docs/spec/subtitles.md › 4. What a format cannot hold"
+          ]
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "Edits the lines and times, and converts them to SRT, WebVTT, SBV, TTML or LRC.",
+      "src": ["docs/spec/subtitles.md › 9. The editor"]
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Styling", "Position", "Read by"],
+    "rows": [
+      {
+        "label": "ASS",
+        "cells": ["Fonts, colours, effects", "Anywhere", "Desktop players such as VLC and mpv"]
+      },
+      { "label": "SRT", "cells": ["Basic tags in many players", "None", "Almost everything"] },
+      { "label": "WebVTT", "cells": ["Classes and CSS", "Cue settings", "Web browsers"] }
+    ],
+    "src": ["general: ASS, SubRip and WebVTT format descriptions and player support"]
+  },
+  "faq": [
+    {
+      "q": "Can GladOffice show the fonts and colours of an ASS file?",
+      "a": "No. The Subtitles app shows the codes in the text and the plain words on the picture. A player such as VLC or mpv draws the styles, and GladOffice keeps them for it when you save.",
+      "src": [
+        "docs/spec/subtitles.md › 1. The document",
+        "docs/spec/subtitles.md › 2. Nothing is lost on Save"
+      ]
+    }
+  ],
+  "related": ["formats/srt", "formats/vtt", "formats/lrc", "formats/mp4"]
+}

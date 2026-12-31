@@ -96,12 +96,6 @@
       ]
     }
   ],
-  "comingConversions": [
-    {
-      "text": "A abertura de arquivos MuseScore `.mscz` está prevista para breve.",
-      "coming": true
-    }
-  ],
   "faq": [
     {
       "q": "Posso abrir um arquivo MIDI e vê-lo como partitura?",

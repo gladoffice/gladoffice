@@ -50,8 +50,11 @@
       "src": ["docs/spec/docs-pdf-export.md › Pages STIX Two Math"]
     },
     {
-      "text": "**Real text**, selectable and searchable, in the document's fonts or close equivalents (named in the export notice).",
-      "src": ["docs/spec/docs-pdf-export.md › Faces"]
+      "text": "**Real text**, selectable and searchable, in the document's fonts or close equivalents (named before the export).",
+      "src": [
+        "docs/spec/docs-pdf-export.md › Faces",
+        "docs/spec/font-embedding.md › Fonts that will be replaced (When it asks)"
+      ]
     },
     {
       "text": "**Web and email links** stay clickable.",
@@ -60,6 +63,10 @@
     {
       "text": "**Bookmarks** from Heading 1 to Heading 6, nested by level, each pointing at its heading; the PDF opens with its bookmarks panel shown.",
       "src": ["docs/spec/docs-pdf-export.md › Bookmarks", "apps/docs/src/web/pdf-export/outline.ts"]
+    },
+    {
+      "text": "**Tags for screen readers**: headings, lists, tables, links and the alternative text of pictures, in reading order.",
+      "src": ["docs/spec/document-accessibility.md › Part B: tagged PDF from Docs"]
     }
   ],
   "changes": [
@@ -72,7 +79,7 @@
       "src": ["docs/spec/docs-pdf-export.md Every PDF comes from the pagination preview's sheets"]
     },
     {
-      "text": "Headings inside tables, text boxes, headers or footers get no bookmark, and neither does a paragraph that is a heading only through a numbered list style.",
+      "text": "Headings inside tables, text boxes, headers or footers get no bookmark.",
       "src": ["docs/spec/docs-pdf-export.md › Bookmarks"]
     }
   ],
@@ -110,10 +117,11 @@
     },
     {
       "q": "Will my fonts look right?",
-      "a": "For common Microsoft fonts GladOffice uses free fonts with the same letter widths (Carlito for Calibri, for example), so lines and pages break in the same places. A font it has no copy of is replaced by a similar one, and the export tells you which. In Chrome and Edge you can let GladOffice use the fonts installed on your computer.",
+      "a": "For common Microsoft fonts GladOffice uses free fonts with the same letter widths (Carlito for Calibri, for example), so lines and pages break in the same places. A font it has no copy of is replaced by a similar one, and the app names it and asks before it writes the PDF. In Chrome and Edge you can let GladOffice use the fonts installed on your computer.",
       "src": [
         "docs/spec/fonts.md metric-compatible Office faces",
-        "docs/spec/docs-pdf-export.md › Faces Local Font Access"
+        "docs/spec/docs-pdf-export.md › Faces Local Font Access",
+        "docs/spec/font-embedding.md › Fonts that will be replaced (When it asks)"
       ]
     }
   ],

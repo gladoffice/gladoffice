@@ -34,14 +34,15 @@
     {
       "glyph": "scaling",
       "title": "Resize to any size",
-      "text": "A new design opens at A4 portrait, and while its page is empty it also offers A4 landscape, Square and **More**. File › Resize design turns a page into another size, for example an A4 flyer into a square post. Its list shows each size once, paper sizes first, with a Portrait / Landscape switch. The rulers measure the page in real inches: an A4 page is 8.27 in wide.",
+      "text": "A new design opens at A4 portrait, and while its page is empty it also offers A4 landscape, Square and **More**. File › Resize design turns a page into another size, for example an A4 flyer into a square post. **Scale the content to fit** keeps the page as one drawing; the other choice lays the elements out again for the new shape. Its list shows each size once, paper sizes first, with a Portrait / Landscape switch. The rulers measure the page in real inches: an A4 page is 8.27 in wide.",
       "src": [
         "docs/spec/editors/presentation.md › Resize by kind, Size presets, New-document sizes",
         "docs/spec/shell.md › Design card (opens an A4 portrait design)",
         "packages/artboard/src/data/presets.ts",
         "packages/artboard/src/components/canvas/SizeChooser.svelte",
         "docs/spec/editors/design.md › PDF and print page size (canvas rulers; A4 design ruler 8.27 in)",
-        "packages/artboard/src/components/toolbar/TopBar.svelte 'Resize design'"
+        "packages/artboard/src/components/toolbar/TopBar.svelte 'Resize design'",
+        "docs/spec/editors/presentation.md (Scale the content to fit)"
       ]
     },
     {
@@ -79,11 +80,12 @@
     {
       "glyph": "chart-column",
       "title": "Charts and tables",
-      "text": "Insert charts and tables, and change a chart's numbers with **Edit data**.",
+      "text": "Insert charts, tables, mind maps and flowcharts, and change a chart's numbers with **Edit data**.",
       "src": [
         "docs/spec/editors.md › Charts",
         "docs/spec/editors.md › Tables",
-        "packages/artboard/src/chart/data.ts"
+        "packages/artboard/src/chart/data.ts",
+        "docs/spec/diagrams.md"
       ]
     },
     {
@@ -135,6 +137,39 @@
       "title": "Fonts on every computer",
       "text": "The font list has the GladOffice fonts, which are served from our own site, and the fonts on your device. Templates use only GladOffice fonts, so a design looks the same on every computer.",
       "src": ["docs/spec/editors.md › Design › Fonts", "docs/spec/fonts.md › Exports"]
+    },
+    {
+      "glyph": "file-output",
+      "title": "Folded leaflets",
+      "text": "File › Resize design has a **Fold** list: half fold, roll fold (trifold), Z fold, gate fold, accordion fold and cross fold. The canvas shows the fold lines, a safe area and the name of each panel, and **Folded preview…** in the page menu folds the sheet on screen. For the print shop, a PDF can have **Bleed and crop marks**, with 3 mm of bleed.",
+      "src": ["docs/spec/leaflets.md › Editor, Folded preview, Print PDF"]
+    },
+    {
+      "glyph": "palette",
+      "title": "Your logo and colours",
+      "text": "**Use a logo…** in the Design panel gives a template the colours of your logo and puts the logo where the template shows a brand name. **Import DESIGN.md…** takes colours and fonts from a design file.",
+      "src": ["docs/spec/stylepick.md (Use a logo)", "packages/artboard/src/i18n/en.ts Use a logo…"]
+    },
+    {
+      "glyph": "file-check",
+      "title": "Check design",
+      "text": "**File › Check design** goes through the pages for text that is cut off, too small or hard to read, elements that almost line up, stretched pictures and placeholder text that was left in. It runs on your device and needs no AI.",
+      "src": ["docs/spec/editors/design-editing.md › Check design (Slides, Design)"]
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI assistant and generated pictures",
+      "text": "Once you connect your own AI provider, the assistant can build and change a design, and **Translate document…** makes a copy in another language. **Generate a picture…** draws a picture from your description with OpenAI, Google Gemini or OpenRouter, or changes the picture in the selected frame, which is then sent too. The dialog names who receives it and says that the provider charges for it.",
+      "src": [
+        "docs/spec/translate-document.md › What the user does",
+        "docs/spec/generated-pictures.md › What the user does"
+      ]
+    },
+    {
+      "glyph": "camera",
+      "title": "Living Photo",
+      "text": "Select a photo and choose **Living Photo** to make it move in a loop: water waves, clouds drift, the sun glows and the main subject stays still. Paint where the water and the sky are, or let **Detect** look for them on your device. The motion plays in a show and in an exported video; a PNG, JPG or PDF has the still photo.",
+      "src": ["docs/spec/living-photo.md › 4. (entry points, panel)"]
     }
   ],
   "sections": [

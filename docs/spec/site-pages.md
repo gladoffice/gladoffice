@@ -180,9 +180,12 @@ The app's own routes are hash routes, so they never reach it.
   external resources; what stays in the browser: settings, including the name given for
   comments, recent files and recovery copies; the settings export and import, optionally with
   the browser's documents, never with AI provider keys, shell.md › Settings › Back up); documents (the offline cache holds the app and
-  the files of our own sites, never documents); AI (the user's own provider, and the tools
-  that run on the device with files downloaded from our own origin on first use: text
-  recognition, background removal, AI fill, text to speech); external content in documents
+  the files of our own sites, never documents; a file another website sent goes back to it on a
+  save, [open-api.md](open-api.md); the desktop app's Phone remote sends slides and notes over the
+  local network without encryption, [phone-remote.md](phone-remote.md)); AI (the user's own provider,
+  on Send or an AI command, with a short test on Test connection and Use these settings; and the tools
+  that run on the device with files downloaded from our own origin on first use: text and speech
+  recognition, background removal, AI fill, Smart Upscale & Enhance, Smart Denoise, text to speech); external content in documents
   (linked images are not loaded, embeds the user added load after Preview
   ([design-objects.md](editors/design-objects.md#embeds-design-website--app-slides-owner-decision-2026-11-03)),
   a PDF timestamp sends only the signature's hash to the server the user names); server logs (the

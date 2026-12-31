@@ -75,10 +75,11 @@
           ]
         },
         {
-          "text": "**PDF** lays the book out on A5 pages for printing. Chinese, Japanese, Korean, Arabic, Thai and other scripts stay real text you can search.",
+          "text": "**PDF** lays the book out on A5 pages for printing. The contents become bookmarks, and links between chapters and to the web can be clicked. Chinese, Japanese, Korean, Arabic, Thai and other scripts stay real text you can search.",
           "src": [
             "docs/spec/viewers.md › E-book, Save As PDF",
-            "e2e/web/ebook.spec.ts Save As PDF keeps CJK text and the words around an emoji as real text"
+            "e2e/web/ebook.spec.ts Save As PDF keeps CJK text and the words around an emoji as real text",
+            "docs/spec/viewers.md › E-book › Save As › PDF"
           ]
         },
         {

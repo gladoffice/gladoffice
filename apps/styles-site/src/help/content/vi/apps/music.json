@@ -96,12 +96,6 @@
       ]
     }
   ],
-  "comingConversions": [
-    {
-      "text": "Sắp có tính năng mở tệp MuseScore `.mscz`.",
-      "coming": true
-    }
-  ],
   "faq": [
     {
       "q": "Tôi có thể mở MIDI và xem thành bản nhạc không?",

@@ -52,6 +52,10 @@
         "apps/docs/src/web/save-as.ts plainText (TextEncoder)",
         "docs/spec/docs-format-entry.md"
       ]
+    },
+    {
+      "text": "The text of footnotes and endnotes, after the document, with `[1]` at their marks.",
+      "src": ["docs/spec/docs-export-lifecycle.md › What an export leaves out"]
     }
   ],
   "changes": [

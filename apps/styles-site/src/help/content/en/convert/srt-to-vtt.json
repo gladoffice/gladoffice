@@ -3,7 +3,7 @@
   "description": "Turn SubRip .srt subtitles into WebVTT .vtt for HTML5 video players. Free, in your browser, no upload. Times, italics and line breaks are kept.",
   "h1": "Convert SRT to VTT",
   "lead": "Turn SubRip subtitles into WebVTT, the subtitle format web browsers play with the HTML `<track>` element. The timing and the text stay the same.",
-  "app": "text",
+  "app": "subtitles",
   "why": {
     "h2": "Why convert SRT to VTT",
     "text": "SRT is the most common subtitle file, but browsers do not play it in a web page. The HTML `<track>` element reads WebVTT, so a video on a website needs its subtitles as `.vtt`.",
@@ -12,17 +12,19 @@
   "steps": [
     {
       "title": "Open your SRT file",
-      "text": "Press **Open Code & Text** on this page, then choose File › Open… and pick the `.srt` file, or drop it on the window.",
+      "text": "Press **Open Subtitles** on this page, then choose File › Open… and pick the `.srt` file, or drop it on the window.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/shell-registry.ts kindRegistry code srt",
-        "docs/spec/viewers.md › More formats in the existing editors"
+        "apps/web/src/shell-registry.ts kindRegistry subtitles srt"
       ]
     },
     {
       "title": "Save as VTT",
-      "text": "Choose File › Save As…, then **WebVTT Subtitles (.vtt)** in the Save as type list.",
-      "src": ["apps/code/src/save-formats.ts targets srt", "apps/web/src/i18n/en.ts saveFormat_vtt"]
+      "text": "Choose File › Save As…, then **WebVTT Subtitles (.vtt)**. When the new format cannot hold something, the app names it first.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_vtt",
+        "docs/spec/subtitles.md › 9. The editor (Save)"
+      ]
     },
     {
       "title": "Pick where to save",
@@ -112,12 +114,13 @@
     {
       "h2": "Old SRT files in other encodings",
       "paragraphs": [
-        "Many SRT files were saved in an older encoding such as Windows-1252, GB18030 or Big5. The Code & Text app detects the encoding when it opens the file, and the status bar shows it. If the letters look wrong, use the encoding picker in the status bar to reopen the file in the right encoding before you convert. The VTT file is always UTF-8, which browsers expect."
+        "Many SRT files were saved in an older encoding such as Windows-1252, GB18030 or Big5. The Subtitles app shows the encoding it used in the status line. If the letters look wrong, pick the right one there before you edit or convert. The VTT file is always UTF-8, which browsers expect."
       ],
       "src": [
         "docs/spec/conversions.md › 1 Text encodings and line endings",
         "apps/code/src/strings.ts reopenWithEncoding",
-        "general: WebVTT files are UTF-8, W3C WebVTT specification"
+        "general: WebVTT files are UTF-8, W3C WebVTT specification",
+        "docs/spec/subtitles.md › 5. Encodings"
       ]
     }
   ],
@@ -129,8 +132,12 @@
     },
     {
       "q": "What if my SRT file has a broken cue?",
-      "a": "A block without a valid time line, or whose end time is not after its start, is skipped. The other cues are converted.",
-      "src": ["packages/subtitles-core/src/document.ts readDocument, convertText"]
+      "a": "A cue whose time cannot be read is left out, and the app says so before it saves. A cue that ends before it starts is marked in the table; correct it before you convert, because it is written as it is.",
+      "src": [
+        "packages/subtitles-core/src/document.ts readDocument, convertText",
+        "packages/subtitles-core/src/document.ts convertDocument",
+        "docs/spec/subtitles.md › 7. Checks (times)"
+      ]
     }
   ],
   "related": [
@@ -139,6 +146,6 @@
     "formats/vtt",
     "formats/mp4",
     "apps/video",
-    "apps/text"
+    "apps/subtitles"
   ]
 }

@@ -161,7 +161,7 @@ warns when the in-app model cannot read pictures`). Nothing is blocked: the text
     guesses what they show) (`a model that cannot read pictures gets a line instead of
 them`).
   - Help texts avoid protocol jargon; the saved line says that nothing is sent until
-    Send or Test connection.
+    Send, Test connection or an AI command the user starts.
   - The key stays in memory unless the user ticks "remember". In that case it is stored
     unencrypted in IndexedDB, and the UI says so; in the desktop app it goes to the
     system keychain instead ([Desktop](#desktop)), in the mobile app to the device's
@@ -1051,8 +1051,10 @@ choice`).
     seconds for, and every caller falls back to its rules on an error, so a slow model
     never ends the run (`a decision never thinks and gives up after its own deadline`).
 - **Network.** The only outgoing requests are the user's own AI provider, and only after
-  they configure it and press Use these settings, Test connection or Send (owner decision,
-  2026-12-06). The CLI
+  they configure it and press a button that sends (Use these settings, Test connection, Send,
+  Translate, Generate) (owner decision, 2026-12-06; decision 2026-12-31), the PDF timestamp server
+  the user names, when they sign, and embedded content the user added themselves, only after they
+  press Preview in the editor. The CLI
   calls no AI or decision service. Tests use a mocked provider;
   real CORS against each provider is a manual release check
   (`e2e/web/ai-live-deepseek.spec.ts` drives every editor against DeepSeek; it runs only

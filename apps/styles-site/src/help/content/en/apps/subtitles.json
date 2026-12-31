@@ -1,0 +1,143 @@
+{
+  "title": "Free subtitle editor for SRT, VTT, ASS and more | GladOffice",
+  "description": "Edit, time, check and convert subtitles in your browser. Open SRT, WebVTT, ASS, SBV, TTML and LRC files, link the video and fix the timing. No upload, no account.",
+  "h1": "Edit and time subtitles beside their video",
+  "lead": "Correct the text, shift or stretch the times, find cues that are too fast or overlap, and save the file in another subtitle format.",
+  "fan": ["vtt", "ass", "srt", "lrc"],
+  "glance": [
+    {
+      "label": "New file",
+      "text": "`Untitled.srt`, empty",
+      "src": ["docs/spec/subtitles.md › 9. The editor"]
+    },
+    {
+      "label": "Waveform",
+      "text": "For a linked video or sound of up to 6 hours; a longer one plays without it",
+      "src": ["docs/spec/subtitles.md › 9. The editor (Media)"]
+    },
+    {
+      "label": "Reading speed",
+      "text": "A cue is marked above 20 characters a second, or 11 in Chinese, Japanese and Korean",
+      "src": ["docs/spec/subtitles.md › 7. Checks"]
+    }
+  ],
+  "features": [
+    {
+      "glyph": "table",
+      "title": "All cues in one table",
+      "text": "Each row has the start, the end, the text, the characters a second and any problem. Edit the selected cue under the table; add, split, merge or delete cues, and sort them by time. A split falls at the cursor in the text.",
+      "src": [
+        "docs/spec/subtitles.md › 9. The editor (Cues, Edit)",
+        "docs/spec/subtitles.md › 6. Edits"
+      ]
+    },
+    {
+      "glyph": "timer",
+      "title": "Shift, stretch and sync the times",
+      "text": "The **Timing** menu has **Shift times…**, **Change speed…** for subtitles made for another frame rate, and **Sync at two cues…**, where you say when two cues have to start and the rest follow. Apply it to all cues, the selected ones, or the selected one and all after it.",
+      "src": [
+        "docs/spec/subtitles.md › 9. The editor (Edit)",
+        "apps/subtitles/src/locales/en.ts shift, changeSpeed, sync, scopeFrom"
+      ]
+    },
+    {
+      "glyph": "play",
+      "title": "Time by the video",
+      "text": "Timing › **Link video or sound…** plays your file beside the cues, with the present cue on the picture and a waveform on which you drag its ends. The keys `[` and `]` start and end the cue at the playhead. The link lasts until you close the tab, and the subtitle file does not name the video.",
+      "src": ["docs/spec/subtitles.md › 9. The editor (Media)"]
+    },
+    {
+      "glyph": "file-check",
+      "title": "Find problems",
+      "text": "Cues that overlap, have no text, stand in the wrong order, leave only a flash between them, run too fast or have a line that is too long are marked. **Next problem** goes from one to the next.",
+      "src": [
+        "docs/spec/subtitles.md › 7. Checks",
+        "docs/spec/subtitles.md › 9. The editor (Problems)"
+      ]
+    },
+    {
+      "glyph": "replace",
+      "title": "Find and replace",
+      "text": "Replace a word in every cue, with match case and regular expressions. Tags for italics, colours and positions are left alone.",
+      "src": [
+        "docs/spec/subtitles.md › 6. Edits (Replace looks outside markup only)",
+        "apps/subtitles/src/locales/en.ts findReplace, regex"
+      ]
+    },
+    {
+      "glyph": "arrow-left-right",
+      "title": "Convert between subtitle formats",
+      "text": "File › Save As writes SRT, WebVTT, ASS, SSA, SBV, TTML or LRC. Before you pick a place for the file, the app names what the new format cannot hold, such as styles, positions or speaker names.",
+      "src": [
+        "docs/spec/subtitles.md › 4. What a format cannot hold",
+        "docs/spec/subtitles.md › 9. The editor (Save)"
+      ]
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI assistant",
+      "text": "With your own AI provider connected, the assistant can correct the text, retime cues and go through the problems. Each of its edits is one undo step, and deleting more than half of the cues asks you first.",
+      "src": ["docs/spec/subtitles.md › 9. The editor (AI)"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Opening subtitle files",
+      "paragraphs": [
+        "Files that break the rules a little still open: SRT without numbers or blank lines, points where commas belong, short times. A line whose time cannot be read stays in the file, and the app says how many there are.",
+        "Old subtitles are often not in UTF-8. The status line then shows the encoding, and you can choose another one as long as you have not edited anything. Cyrillic, Greek, Turkish, Arabic, Hebrew, Thai and Central European encodings are not detected, so choose those yourself when the letters look wrong."
+      ],
+      "src": [
+        "docs/spec/subtitles.md › 2. Nothing is lost on Save",
+        "docs/spec/subtitles.md › 5. Encodings",
+        "docs/spec/subtitles.md › 9. The editor (Opening)"
+      ]
+    },
+    {
+      "h2": "Saving and exporting",
+      "paragraphs": [
+        "Save changes only the cues you edited. Styles, notes, cue settings and embedded fonts stay in the file as they were, in its own encoding, and a file you did not edit is written back byte for byte.",
+        "When a Save would lose something, it says what and goes on through Save As, so the file you opened is not replaced by surprise. A file in another format is written in UTF-8."
+      ],
+      "src": [
+        "docs/spec/subtitles.md › 2. Nothing is lost on Save",
+        "docs/spec/subtitles.md › 9. The editor (Save)"
+      ]
+    },
+    {
+      "h2": "With other apps",
+      "paragraphs": [
+        "To draw subtitles into the picture of a video, so that they show in every player, save the file as SRT or WebVTT first. Then open the [Video editor](apps/movie), import that file on its Captions row and export the video. Its **Transcribe speech…** writes captions from what is said, which you can export and correct here. To see a subtitle file as plain text, choose File › Open with and pick [Code & Text](apps/text)."
+      ],
+      "src": ["docs/spec/video.md › 10. Captions", "docs/spec/stt.md › 4. Video: Transcribe speech"]
+    },
+    {
+      "h2": "Limits",
+      "list": [
+        {
+          "text": "The app does not write subtitles from speech and has no translation command of its own.",
+          "src": ["docs/spec/subtitles.md › 9. The editor (Not in it)"]
+        },
+        {
+          "text": "Styles and positions of ASS files are kept and shown as codes in the text; the picture beside the cues shows the words only.",
+          "src": ["docs/spec/subtitles.md › 1. The document"]
+        },
+        {
+          "text": "Changing the speed does not stretch the timing inside a line, such as karaoke in ASS.",
+          "src": ["docs/spec/subtitles.md › 6. Edits"]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "My subtitles come two seconds too late. How do I fix that?",
+      "a": "Choose Timing › **Shift times…**, enter -2 seconds and apply it to all cues. If they drift further away as the film goes on, use **Sync at two cues…** with one cue near the start and one near the end.",
+      "src": [
+        "docs/spec/subtitles.md › 6. Edits",
+        "apps/subtitles/src/locales/en.ts shiftNote, syncNote"
+      ]
+    }
+  ],
+  "related": ["apps/movie", "apps/text", "apps/video"]
+}

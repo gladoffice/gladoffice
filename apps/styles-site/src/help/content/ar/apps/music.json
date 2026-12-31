@@ -96,12 +96,6 @@
       ]
     }
   ],
-  "comingConversions": [
-    {
-      "text": "دعم فتح ملفات MuseScore بصيغة `.mscz` قادم قريبًا.",
-      "coming": true
-    }
-  ],
   "faq": [
     {
       "q": "هل يمكنني فتح MIDI وعرضه كنوتة موسيقية؟",

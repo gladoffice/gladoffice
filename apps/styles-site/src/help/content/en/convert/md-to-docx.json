@@ -50,6 +50,10 @@
     {
       "text": "Mermaid and WaveDrom diagrams as images, drawn as in the preview.",
       "src": ["docs/spec/editors/code-text.md › Export as Word"]
+    },
+    {
+      "text": "Footnotes written as `[^1]`, as real Word footnotes.",
+      "src": ["docs/spec/docs-export-lifecycle.md › What an export leaves out"]
     }
   ],
   "changes": [

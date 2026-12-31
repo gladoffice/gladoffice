@@ -669,7 +669,9 @@ test("a keyboard page shows each row's Windows and Linux and Mac keys and fits 3
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   // lib/shortcuts.ts, SHORTCUT_APPS
-  const apps = 'doc sheet slides pdf design site movie image svg text music audio'.split(' ')
+  const apps = 'doc sheet slides pdf design site movie image svg text music audio subtitles'.split(
+    ' ',
+  )
   for (const path of apps.map((app) => `/help/shortcuts/${app}`)) {
     expect((await page.goto(path))?.status(), path).toBe(200)
     const tables = page.locator('main table.keys')

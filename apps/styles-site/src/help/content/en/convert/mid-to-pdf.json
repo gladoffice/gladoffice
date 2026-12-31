@@ -53,10 +53,11 @@
       "src": ["docs/spec/music.md › MIDI", "docs/spec/music.md › Editor"]
     },
     {
-      "text": "Kick, snare and hi-hat, printed together on one percussion staff.",
+      "text": "The drums, printed together on one percussion staff.",
       "src": [
         "docs/spec/music.md › One score",
-        "packages/music-core/src/interchange/midi.ts importMidi"
+        "packages/music-core/src/interchange/midi.ts importMidi",
+        "docs/spec/music/interchange.md › Percussion"
       ]
     }
   ],
@@ -65,10 +66,7 @@
       "text": "Rhythms are quantised to 16th notes or 16th-note triplets per beat, so fast or loose playing is written in simpler values.",
       "src": ["docs/spec/music.md › MIDI"]
     },
-    {
-      "text": "Clefs are chosen from each staff's notes.",
-      "src": ["docs/spec/music.md › Editor"]
-    },
+    { "text": "Clefs are chosen from each staff's notes.", "src": ["docs/spec/music.md › Editor"] },
     {
       "text": "MIDI files have no slurs, articulations or chord symbols, so the score has none until you add them.",
       "src": ["docs/spec/music.md › MIDI", "general: Standard MIDI Files specification"]

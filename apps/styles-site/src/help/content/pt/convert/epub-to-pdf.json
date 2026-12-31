@@ -48,9 +48,6 @@
     },
     {
       "text": "Cada página é armazenada como imagem (cerca de 192 dpi, JPEG) com o texto sobreposto, então o PDF é maior que o EPUB."
-    },
-    {
-      "text": "O sumário não vira marcadores de PDF, e os links não são clicáveis no PDF."
     }
   ],
   "faq": [

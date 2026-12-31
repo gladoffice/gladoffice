@@ -48,9 +48,6 @@
     },
     {
       "text": "Cada página se guarda como imagen (unos 192 ppp, JPEG) con el texto encima, por lo que el PDF es mayor que el EPUB."
-    },
-    {
-      "text": "El índice no se convierte en marcadores PDF y no se puede hacer clic en los enlaces del PDF."
     }
   ],
   "faq": [

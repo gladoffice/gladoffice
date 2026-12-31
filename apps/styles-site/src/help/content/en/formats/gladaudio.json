@@ -1,0 +1,54 @@
+{
+  "title": "GLADAUDIO file: the GladOffice sound project format | GladOffice",
+  "description": "A .gladaudio file is a sound project with its tracks, clips, labels and original recordings. See what is inside, open it in your browser and save the mix as WAV or MP3.",
+  "h1": "GLADAUDIO",
+  "name": "GladOffice audio project",
+  "lead": "GLADAUDIO keeps a sound project so that you can go on with it: the tracks, the clips on them, the labels, and every sound the clips play.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.gladaudio`, a ZIP file or a folder with the same files",
+      "src": ["docs/format/gladaudio.md"]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/vnd.gladoffice.audio+zip`",
+      "src": ["docs/format/gladaudio.md"]
+    },
+    { "label": "Made by", "value": "GladOffice", "src": ["docs/format/gladaudio.md"] },
+    {
+      "label": "Kind of file",
+      "value": "One JSON file with the project and a `media` folder with the sounds",
+      "src": ["docs/format/gladaudio.md"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What is inside",
+      "paragraphs": [
+        "A clip is a piece of a sound: which file, from where, how long and where it stands on the timeline. Cutting, moving and fading change these numbers, so a recording is never encoded again and stays the file you imported.",
+        "A project can also hold songs as `.gladmusic` and synthesized sounds as `.gladsound`, which are rendered when it opens, and curves for the volume and pan of a track."
+      ],
+      "src": [
+        "docs/format/gladaudio.md",
+        "docs/spec/audio.md › Score tracks (2026-12-30)",
+        "docs/spec/audio.md › Curves (2026-12-30)"
+      ]
+    },
+    {
+      "h2": "What to know before you share it",
+      "paragraphs": [
+        "The project has each of its sounds in full, also the parts you cut out. To hand over only what is heard, save the mix as WAV, FLAC, MP3, M4A or Ogg Opus."
+      ],
+      "src": ["docs/spec/audio.md › Project file", "docs/format/gladaudio.md"]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Opens and saves the project as a file or a folder, and writes the mix in the usual sound formats.",
+      "src": ["docs/spec/audio.md › Project file (Save and Save As)"]
+    }
+  ],
+  "related": ["formats/wav", "formats/flac", "formats/gladmusic", "formats/gladsound"]
+}

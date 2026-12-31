@@ -201,7 +201,7 @@ hover and keyboard focus and stops for reduced motion`.
   `convert`; only the address differs. Test: `conversion pages live under /help/conversions
 and nothing links to /convert`.
 - **App slugs** are the app's new-link slugs: `doc`, `sheet`, `slides`, `pdf`, `design`,
-  `site`, `movie`, `text`, `music`, `image`, `svg`, `audio`; viewers by kind id: `ebook`,
+  `site`, `movie`, `text`, `music`, `image`, `svg`, `audio`, `subtitles`; viewers by kind id: `ebook`,
   `archive`, `font`, `email`, `calendar`, `notebook`, `video`, `model`, `paged`, `cad`. The
   map to `EditorKind` is one table in `src/help/lib/apps.ts` (`doc` → `docs`, `sheet` →
   `sheets`, `text` → `code`, `site` → `design` on a website canvas,
@@ -480,7 +480,7 @@ take the daily palette.
   why; numbered steps; kept and changes side by side; free sections; questions (when there are any); related conversions; links to both format pages and
   the app page (generated);
   end call.
-- **Index pages.** `/apps`: the editors (twelve with 3D off), then the ten viewers, each tile with its name
+- **Index pages.** `/apps`: the editors (thirteen with 3D off), then the ten viewers, each tile with its name
   and one line (the page's `description` shortened by the template to the `lead`'s first
   sentence). `/formats`: formats by category, each an icon and its name, and above the
   lists a filter (owner, 2026-11-16): one search field ("Find a format", `type="search"`, with
@@ -920,7 +920,7 @@ the page script is one cached file`.
 
 ## Page list
 
-Apps: the 22 slugs above. The apps merged from Beta on 2026-11-14 (the SVG editor, the
+Apps: the 23 slugs above (`subtitles` since 2026-12-31). The apps merged from Beta on 2026-11-14 (the SVG editor, the
 Video editor, the DjVu & XPS and the CAD drawing viewers) have English pages written from
 their specs (`svg`, `movie`, `paged`, `cad`), waiting for the owner's review before they are
 translated; the 3D editor (off in Alpha) has none. No app carries a "Preview" label (owner
@@ -931,7 +931,8 @@ Formats (one page each): `docx doc docm dotx odt rtf gladdoc` · `xlsx xls xlsm 
 `svg glad` · `mp3 wav m4a flac ogg aac opus` · `musicxml mxl mid abc gladmusic` ·
 `mp4 webm mov m4v` · `epub mobi azw3 fb2 cbz` · `zip 7z tar gz` · `ttf otf woff woff2` ·
 `eml msg` · `ics vcf` · `ipynb` · `glb gltf obj stl` ·
-`md txt html css js ts json xml yaml toml py sql srt vtt tex ini log sh`.
+`md txt html css js ts json xml yaml toml py sql srt vtt tex ini log sh` · and since 2026-12-31
+`ass lrc` · `mscz` · `gladimage gladaudio gladsound`.
 
 Owner decision, 2026-11-25: the candidate pages TGA (`formats/tga`), camera RAW (one page,
 `formats/dng`, for DNG and the makers' RAW extensions the Image app opens; a page id is an

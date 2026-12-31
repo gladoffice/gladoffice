@@ -96,12 +96,6 @@
       ]
     }
   ],
-  "comingConversions": [
-    {
-      "text": "MuseScoreの`.mscz`ファイルの読み込みは近日対応予定です。",
-      "coming": true
-    }
-  ],
   "faq": [
     {
       "q": "MIDIを開いて楽譜として見られますか？",

@@ -15,11 +15,12 @@
     },
     {
       "q": "A file does not open. What can I do?",
-      "a": "If an app has not started after 15 seconds, or fails, its tab shows **Could not open** with **Try again**, and **Report on GitHub** to tell us. When the heading says **This browser can’t open** the file, your browser lacks what that format needs, such as a decoder for HEIC photos, and the message says what to use instead.",
+      "a": "If an app has not started after 15 seconds, or fails, or a file is still opening after three minutes, its tab shows **Could not open** with **Try again**, and **Report on GitHub** to tell us. A very large file may still open after that, and the message then goes away. When the heading says **This browser can’t open** the file, your browser lacks what that format needs, such as a decoder for HEIC photos, and the message says what to use instead.",
       "src": [
         "docs/spec/shell.md › Files (Opening: 15 s, Try again, Report on GitHub; A known browser limit is not a fault)",
         "apps/web/src/i18n/en.ts couldNotOpenTitle, browserCannotOpenTitle, tryAgain, copyErrorDetails",
-        "apps/web/tests (a known browser limit shows the plain heading and no Try again or bug report)"
+        "apps/web/tests (a known browser limit shows the plain heading and no Try again or bug report)",
+        "docs/spec/quality.md (watchOpening)"
       ]
     },
     {

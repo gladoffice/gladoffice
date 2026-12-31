@@ -48,9 +48,6 @@
     },
     {
       "text": "Setiap halaman disimpan sebagai gambar (sekitar 192 dpi, JPEG) dengan teks di atasnya, sehingga PDF lebih besar daripada EPUB."
-    },
-    {
-      "text": "Daftar isi tidak menjadi markah PDF, dan tautan tidak bisa diklik dalam PDF."
     }
   ],
   "faq": [

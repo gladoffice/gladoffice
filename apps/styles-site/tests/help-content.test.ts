@@ -56,7 +56,38 @@ function structureDiffs(
 // Pages whose English gained items that every translation owes to Dot: the items each array is
 // short by, and nothing else. The list only shrinks: a translation that catches up fails the test
 // until its entry goes.
-const ENGLISH_AHEAD: Record<string, Record<string, number>> = {}
+const ENGLISH_AHEAD: Record<string, Record<string, number>> = {
+  'apps/audio': { features: 2 },
+  'apps/design': { features: 5 },
+  'apps/doc': { features: 3, 'sections[3].paragraphs': 1 },
+  'apps/image': { features: 2 },
+  'apps/movie': { features: 2 },
+  'apps/music': { features: 3 },
+  'apps/pdf': { features: 3, 'sections[3].list': 1 },
+  'apps/sheet': { features: 2, 'sections[1].list': 2 },
+  'apps/site': { features: 1 },
+  'apps/slides': { features: 4, 'sections[1].paragraphs': 2 },
+  'apps/svg': { features: 2 },
+  'apps/text': { features: 1 },
+  'convert/azw3-to-pdf': { kept: 1 },
+  'convert/docx-to-epub': { kept: 2 },
+  'convert/docx-to-html': { kept: 1 },
+  'convert/docx-to-md': { kept: 1 },
+  'convert/docx-to-pdf': { kept: 1 },
+  'convert/docx-to-txt': { kept: 1 },
+  'convert/epub-to-pdf': { kept: 2 },
+  'convert/fb2-to-pdf': { kept: 1 },
+  'convert/md-to-docx': { kept: 1 },
+  'convert/mobi-to-pdf': { kept: 1 },
+  'formats/pdf': { 'sections[1].list': 1 },
+  'formats/srt': { apps: 1, related: 1 },
+  'formats/vtt': { apps: 1 },
+  'guides/ai': { 'sections[2].list': 2, 'sections[6].list': 2 },
+  'guides/desktop': { 'sections[1].list': 3 },
+  'guides/getting-started': { 'sections[0].list': 1 },
+  'guides/office-files': { 'sections[0].list': 1 },
+  'guides/privacy': { 'sections[0].list': 3 },
+}
 
 describe('help content', () => {
   it("a translated page has the English page's number of sections, list items, steps and questions", () => {

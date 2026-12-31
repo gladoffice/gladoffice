@@ -63,11 +63,13 @@
     {
       "glyph": "layers",
       "title": "Effects, markers and clipping",
-      "text": "Under **Effects** a shape gets a blend mode, a blur or a drop shadow. A line or path can end in an arrow, triangle, circle, square or bar, set as its **Start marker** and **End marker**. Fills can be a linear or radial gradient, and Edit › Make Clipping Mask shows one shape only inside another.",
+      "text": "Under **Effects** a shape gets a blend mode, a blur or a drop shadow. A line or path can end in an arrow, triangle, circle, square or bar, set as its **Start marker** and **End marker**. Fills can be a linear or radial gradient, which you turn and stretch with handles on the shape. Edit › Make Clipping Mask shows one shape only inside another, and **Make Opacity Mask** fades it by the light and dark of the shape above.",
       "src": [
         "docs/spec/svg-effects.md › Filters, Blend modes, Markers, Clipping",
         "docs/spec/svg-editor.md › Radial gradients",
-        "apps/svg/src/i18n/en.ts props.effects props.blend props.blur props.shadow props.markerStart props.markerEnd color.radial menu.edit.makeClip"
+        "apps/svg/src/i18n/en.ts props.effects props.blend props.blur props.shadow props.markerStart props.markerEnd color.radial menu.edit.makeClip",
+        "docs/spec/svg-editor.md › Gradient handles",
+        "apps/svg/src/i18n/en.ts menu.edit.makeMask"
       ]
     },
     {
@@ -82,10 +84,11 @@
     {
       "glyph": "bone",
       "title": "Bones for characters",
-      "text": "Build a skeleton with the **Bone** tool, attach the parts of a character to its bones, and pose an arm or a leg by dragging its IK target.",
+      "text": "Build a skeleton with the **Bone** tool, attach the parts of a character to its bones, and pose an arm or a leg by dragging its IK target. **Bends with** makes one path bend over several bones. When the layers are named head, chest, upper-arm-l and so on, **Rig by layer names** builds the whole skeleton. A DragonBones file comes in through File › Import Lottie….",
       "src": [
         "docs/spec/svg-bones.md",
-        "apps/svg/src/i18n/en.ts bones.tool, bones.addIk, bones.ikHint"
+        "apps/svg/src/i18n/en.ts bones.tool, bones.addIk, bones.ikHint",
+        "docs/spec/svg-bones.md › Rig by layer names, Mesh skinning, DragonBones import"
       ]
     },
     {
@@ -165,6 +168,21 @@
         "docs/spec/svg-editor.md › Editing and animation (Place image)",
         "apps/svg/src/i18n/en.ts menu.file.placeImage"
       ]
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Many icons in one file",
+      "text": "Select the icons and choose **Make artboards** in the layer menu: each gets an artboard with its own name. In Export, **Area** offers the whole drawing, the selection, or all artboards as a ZIP with one file each.",
+      "src": ["docs/spec/svg-editor.md › Artboards", "docs/spec/svg-editor.md › Export of a part"]
+    },
+    {
+      "glyph": "file-output",
+      "title": "Illustrator and PDF files",
+      "text": "File › **Import Illustrator or PDF…** turns a page into paths, text, pictures and gradients you can edit, and an `.ai` file opens straight from Home. Export writes the drawing as one vector PDF page.",
+      "src": [
+        "docs/spec/svg-editor.md › Import of .ai and PDF",
+        "docs/spec/svg-editor.md (one vector PDF page)"
+      ]
     }
   ],
   "sections": [
@@ -198,13 +216,17 @@
       "h2": "Limits",
       "list": [
         {
-          "text": "One artboard per file; several artboards and exporting only the selection are planned.",
-          "src": ["docs/spec/svg-editor.md › Owner decisions from the usability review (Later)"]
+          "text": "A selection or an artboard exports as a still picture: SVG, PNG or PDF. Lottie, video and GIF always show the whole drawing.",
+          "src": [
+            "docs/spec/svg-editor.md › Owner decisions from the usability review (Later)",
+            "docs/spec/svg-editor.md › Export of a part"
+          ]
         },
         {
-          "text": "Gradients are set with an angle field; gradient handles on the canvas are planned.",
+          "text": "An `.ai` file opens only when Illustrator saved it with **Create PDF Compatible File**. Its layers off in Illustrator, mesh gradients and some effects are left out, and a notice lists them.",
           "src": [
-            "docs/spec/svg-editor.md › Editing and animation (Gradient direction), Owner decisions from the usability review (Later)"
+            "docs/spec/svg-editor.md › Editing and animation (Gradient direction), Owner decisions from the usability review (Later)",
+            "docs/spec/svg-editor.md › Import of .ai and PDF"
           ]
         }
       ]

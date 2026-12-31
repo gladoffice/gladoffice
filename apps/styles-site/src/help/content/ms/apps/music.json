@@ -96,12 +96,6 @@
       ]
     }
   ],
-  "comingConversions": [
-    {
-      "text": "Sokongan membuka fail MuseScore `.mscz` akan datang.",
-      "coming": true
-    }
-  ],
   "faq": [
     {
       "q": "Bolehkah saya membuka fail MIDI dan melihatnya sebagai skor muzik?",
