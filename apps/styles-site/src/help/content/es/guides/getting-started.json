@@ -24,7 +24,7 @@
           "text": "**Conversión por lotes**, la última tarjeta de la página de inicio, convierte varios archivos a la vez, a un formato común o a un formato distinto por cada tipo de archivo. **Usar una receta** aplica en su lugar su propia lista de pasos: reconocer texto, comprimir, poner marcas de agua o limpiar PDF; cambiar el tamaño, poner marcas de agua, comprimir o limpiar imágenes; o reemplazar texto, comprimir imágenes y quitar datos personales en archivos de Word, Excel y PowerPoint, y poner marcas de agua en archivos de Word. Cada receta admite uno de estos tipos de archivo."
         },
         {
-          "text": "La marca de agua de una receta es un texto o su logotipo. En PDF e imágenes se coloca en una de nueve posiciones o se repite por toda la página, con el tamaño, el ángulo y la opacidad que indique. En un archivo de Word sustituye a la marca de agua que hubiera. Los archivos de Excel y PowerPoint no pueden llevarla."
+          "text": "La marca de agua de una receta es un texto o su logotipo. En PDF e imágenes se coloca en una de nueve posiciones o se repite por toda la página, con el tamaño, el ángulo y la opacidad que indiquen. En un archivo de Word sustituye a la marca de agua que hubiera. Los archivos de Excel y PowerPoint no pueden llevarla."
         },
         {
           "text": "En archivos de Word, Excel y PowerPoint, el paso **Buscar y reemplazar texto** de una receta no toca fórmulas, números, campos ni direcciones de enlaces, y una nota indica en cuántos sitios sigue estando el texto antiguo. **Comprimir las imágenes del archivo** cambia un JPEG o PNG solo cuando así ocupa menos. **Quitar propiedades y datos personales** elimina las propiedades, los nombres de los autores y los metadatos de las imágenes. Cualquier cambio invalida una firma digital, lo que se indica en una nota, y se rechaza un archivo que necesita contraseña para abrirse."
@@ -39,7 +39,7 @@
           "text": "Sin términos de búsqueda, la biblioteca de imágenes, la de recursos SVG y la de efectos de sonido muestran todos los elementos por categorías. Dentro de cada categoría aparecen primero los que se usan en más plantillas y después los más recientes. Una búsqueda muestra primero los resultados más relevantes."
         },
         {
-          "text": "Otro sitio web puede entregar un archivo a GladOffice. Una página en `gladoffice.com/open` indica entonces el sitio y el archivo, y no se abre nada hasta que pulse **Abrir**. Guardar envía el archivo editado de vuelta a ese sitio; mantenga abierta esa primera pestaña hasta que termine. Guardar como conserva el archivo en su dispositivo."
+          "text": "Otro sitio web puede entregar un archivo a GladOffice. Una página en `gladoffice.com/open` indica entonces el sitio y el archivo, y no se abre nada hasta que pulsen **Abrir**. Guardar envía el archivo editado de vuelta a ese sitio; mantengan abierta esa primera pestaña hasta que terminen. Guardar como conserva el archivo en su dispositivo."
         }
       ]
     },

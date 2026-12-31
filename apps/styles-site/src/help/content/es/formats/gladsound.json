@@ -3,7 +3,7 @@
   "description": "Un .gladsound describe un efecto de sonido como capas de tonos y ruido, no como grabación. Mira qué contiene, cámbialo en el navegador y guárdalo en WAV o MP3.",
   "h1": "GLADSOUND",
   "name": "Sonido de GladOffice",
-  "lead": "GLADSOUND describe cómo se hace un clic, un silbido de barrido o una campana. Es un archivo de texto corto, y GladOffice reproduce el sonido a partir de él.",
+  "lead": "GLADSOUND describe cómo se hace un clic, un silbido o una campana. Es un archivo de texto corto, y GladOffice reproduce el sonido a partir de él.",
   "facts": [
     {
       "label": "Extensión",

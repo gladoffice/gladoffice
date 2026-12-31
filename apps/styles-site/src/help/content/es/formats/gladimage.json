@@ -42,7 +42,7 @@
       ]
     },
     {
-      "h2": "Gestionar el libro con git",
+      "h2": "Gestionar la imagen con git",
       "paragraphs": [
         "Guardar como ofrece **Carpeta de imagen de GladOffice con capas (.gladimage)** cuando el navegador puede escribir carpetas: Chrome, Edge y la aplicación de escritorio. Al guardar solo se escriben las capas que han cambiado, y una comparación en git indica qué capa se editó."
       ]
