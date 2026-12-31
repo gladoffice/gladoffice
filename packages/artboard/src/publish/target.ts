@@ -35,6 +35,8 @@ export interface PublishTarget {
   readonly ready: boolean
   /** a token is kept, which Forget token removes */
   readonly kept: boolean
+  /** the address of the page that edits the published website's articles */
+  readonly articles?: string | undefined
   /** what is wrong with the fields, before anything is exported */
   problem(): string | null
   /** sends the export, a zip; nothing leaves the computer before this call */

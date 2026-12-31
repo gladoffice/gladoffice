@@ -49,6 +49,9 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
   /** articles changed in the repository, which this publish left alone */
   keptArticles = $state(0)
 
+  /** where the articles of the published website are edited (docs/spec/site-content.md, 1) */
+  articles = $state<string>()
+
   constructor(
     site: GithubSite | undefined,
     private readonly document: string,
@@ -67,6 +70,12 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
     this.folder = site.folder ?? ''
     this.astro = !!site.astro
     this.workflow = this.actions = !!site.actions
+    const { repository, branch } = site
+    const query = new URLSearchParams({ repository, ...(branch ? { branch } : {}) })
+    // the window's own address: only its hash changes, and the document stays open
+    this.articles = site.astro
+      ? `${parent.location.href.split('#')[0]}#/content?${query}`
+      : undefined
   }
 
   private asked(): GithubSite {

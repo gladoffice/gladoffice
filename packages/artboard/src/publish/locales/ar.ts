@@ -82,4 +82,5 @@ export default {
   'Root directory': 'الدليل الجذر (Root directory)',
   'Articles changed in the repository, left as they are: {count}':
     'مقالات تغيّرت في المستودع وتُركت كما هي: {count}',
+  'Edit articles…': 'Edit articles…',
 } satisfies Record<keyof typeof en, string>

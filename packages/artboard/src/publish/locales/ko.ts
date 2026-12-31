@@ -84,4 +84,5 @@ export default {
   'Root directory': '루트 디렉터리',
   'Articles changed in the repository, left as they are: {count}':
     '리포지토리에서 변경되어 그대로 둔 글: {count}',
+  'Edit articles…': 'Edit articles…',
 } satisfies Record<keyof typeof en, string>

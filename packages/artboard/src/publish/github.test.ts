@@ -151,6 +151,10 @@ it('a failure opens the option it asks for', async () => {
     /^\s*Project name\s*bakery-web\s*$/,
   )
   expect(Object.keys(github.files())).toContain('web/src/pages/index.astro')
+  // the window's own page, for the repository and the branch it went to
+  const articles = part<HTMLAnchorElement>('articles')!
+  expect(articles.hash).toBe('#/content?repository=ada%2Fbakery&branch=main')
+  expect(articles.target).toBe('_top')
   expect(editor.doc.site?.publish?.github).toEqual({
     repository: 'ada/bakery',
     branch: 'main',

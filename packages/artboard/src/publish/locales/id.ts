@@ -83,4 +83,5 @@ export default {
   'Root directory': 'Direktori root (Root directory)',
   'Articles changed in the repository, left as they are: {count}':
     'Artikel yang diubah di repositori dan dibiarkan apa adanya: {count}',
+  'Edit articles…': 'Edit articles…',
 } satisfies Record<keyof typeof en, string>

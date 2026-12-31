@@ -83,4 +83,5 @@ export const en = {
   'Root directory': 'Root directory',
   'Articles changed in the repository, left as they are: {count}':
     'Articles changed in the repository, left as they are: {count}',
+  'Edit articles…': 'Edit articles…',
 }

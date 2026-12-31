@@ -152,6 +152,11 @@
         </p>
       {/if}
     {/if}
+    {#if target?.articles && !working}
+      <p class="note">
+        <a href={target.articles} target="_top" data-publish-articles>{t('Edit articles…')}</a>
+      </p>
+    {/if}
     {#if failure}
       <p class="failure" role="alert" data-publish-failure>{failure}</p>
     {/if}

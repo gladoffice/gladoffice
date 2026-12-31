@@ -87,4 +87,5 @@ export default {
   'Root directory': 'Répertoire racine',
   'Articles changed in the repository, left as they are: {count}':
     'Articles modifiés dans le dépôt, laissés tels quels : {count}',
+  'Edit articles…': 'Edit articles…',
 } satisfies Record<keyof typeof en, string>
