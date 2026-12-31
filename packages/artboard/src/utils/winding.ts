@@ -24,6 +24,23 @@ function reversed(piece: PathCommand[]): PathCommand[] {
   return out
 }
 
+/**
+ * The path with every piece followed by itself drawn backwards: a nonzero fill leaves it empty,
+ * so a line that is only drawn can stand in one path with an area that is filled.
+ */
+export function thereAndBack(d: string): string {
+  return commandsPath(piecesOf(d).flatMap((piece) => [...piece, ...reversed(piece)]))
+}
+
+function piecesOf(d: string): PathCommand[][] {
+  const pieces: PathCommand[][] = []
+  for (const c of absoluteCommands(d)) {
+    if (c.op === 'M' || !pieces.length) pieces.push([])
+    pieces[pieces.length - 1]!.push(c)
+  }
+  return pieces
+}
+
 const segmentsCross = (a: Pt, b: Pt, c: Pt, d: Pt) => {
   const side = (p: Pt, q: Pt, r: Pt) =>
     Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]))
@@ -47,11 +64,7 @@ function overlap(a: Pt[], b: Pt[]): boolean {
  */
 export function unitedWinding(d: string, fillRule?: 'evenodd'): string {
   if (fillRule === 'evenodd') return d
-  const pieces: PathCommand[][] = []
-  for (const c of absoluteCommands(d)) {
-    if (c.op === 'M' || !pieces.length) pieces.push([])
-    pieces[pieces.length - 1]!.push(c)
-  }
+  const pieces = piecesOf(d)
   if (pieces.length < 2) return d
   const outlines = pieces.map((p): Pt[] => {
     const poly = flatten(commandsPath(p))[0]

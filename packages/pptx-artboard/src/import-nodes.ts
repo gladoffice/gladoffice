@@ -10,6 +10,7 @@ import {
   shapeForPreset,
   shapeTextBox,
   textInShape,
+  thereAndBack,
   connectionSites,
   connectorBox,
   connectorEnds,
@@ -137,7 +138,11 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
   const shapeId = pill ? 'pill' : (library ?? 'rect')
   const path = exact ? undefined : outline(node, w, h)
   if (!exact && !path) note(ctx, 'shape.preset', 'approx')
-  if (!exact && node.fill.kind !== 'none' && (node.fillPathData || node.strokePathData))
+  if (
+    !exact &&
+    node.fill.kind !== 'none' &&
+    (node.fillPathData || (node.strokePathData && !node.pathData))
+  )
     note(ctx, 'shape.open-path', 'approx')
   // a picture or texture fill (docs/spec/editors.md, Picture and texture fill)
   const filled = node.fill.kind === 'image' ? pictureFill(node.fill, ctx, 'fill') : undefined
@@ -240,10 +245,12 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
 /** a shape's outline from the render tree, as a path in the 0 0 100 100 viewBox */
 function outline(node: ShapeRenderNode, w: number, h: number): string | undefined {
   if (w <= 0 || h <= 0) return undefined
-  const d =
-    node.fill.kind === 'none'
-      ? [node.pathData, node.fillPathData, node.strokePathData].filter(Boolean).join(' ')
-      : (node.pathData ?? node.fillPathData ?? node.strokePathData)
+  const areas = [node.pathData, node.fillPathData].filter(Boolean).join(' ')
+  const lines = node.strokePathData ?? ''
+  // PowerPoint never fills these lines, whatever fill the shape has or is given; dashes would
+  // fall between each other on the way back, so a dashed shape without a fill has them once
+  const once = !areas || !lines || (node.fill.kind === 'none' && node.stroke?.dash)
+  const d = `${areas} ${once ? lines : thereAndBack(lines)}`.trim()
   if (d) return viewBoxPath(d, w, h)
   if (node.polygonPoints?.length) return polygonPath(node.polygonPoints, w, h)
   if (node.cornerRadiusPx) return roundRectPath(node.cornerRadiusPx, w, h)

@@ -289,13 +289,15 @@ node has `line { points, bezier, headEnd, tailEnd }` (R/render-tree.ts:296), and
 The Office fixture `03-shapes-fills-lines.pptx` keeps its EMU line widths and
 compound outlines. Import retains each preset's dash lengths and arrow-end type and
 size; SVG drawing and PPTX saving use those values. Axis-aligned connectors use a
-nonzero SVG viewport without moving their endpoints. A transparent freeform retains
-all stroked subpaths. What a shape's own `a:ln` does not say (its colour, width, dash, corners)
+nonzero SVG viewport without moving their endpoints. A freeform keeps
+all its paths; one that PowerPoint only draws (`fill="none"`) stands in the shape's one path there
+and back (`thereAndBack`), so a fill, the file's or one given here, leaves it empty. What a shape's own `a:ln` does not say (its colour, width, dash, corners)
 it takes from the line its style refers to, as in PowerPoint. Acceptance:
 
 - `an outline with only a width, a dash or a colour takes the rest from the style`
 - `PowerPoint line fixture keeps widths, dash presets and sized arrowheads`
 - `PowerPoint freeform keeps both wave paths`
+- `a freeform keeps the path it never fills when it is given a fill`
 - `axis-aligned connectors have a nonzero SVG viewport`
 - `PowerPoint line details reach the exported SVG and canvas`
 
