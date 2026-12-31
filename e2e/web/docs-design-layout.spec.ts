@@ -126,6 +126,25 @@ test('a page orientation change is undone and redone in order with typing', asyn
   expect(await orientation('step2.docx')).toBe('portrait')
 })
 
+test('a flowchart takes a new theme at once and goes back with its undo', async ({ page }) => {
+  const { frame, content } = await openDocument(page)
+  await content.getByText('First section', { exact: true }).click()
+  await openRibbonTab(frame, 'insert')
+  await frame.locator('[data-command="insert.smartart"]').click()
+  await frame.locator('[data-smartart="flowchart-down"]').click()
+  const facet = content.locator('.doc-diagram-shape[style*="rgb(144, 194, 38)"]')
+  await expect(content.locator('.doc-diagram-shape').first()).toBeVisible()
+  await expect(facet).toHaveCount(0)
+
+  await openRibbonTab(frame, 'design')
+  await frame.getByRole('button', { name: 'Themes', exact: true }).click()
+  await frame.getByRole('button', { name: 'Facet', exact: true }).click()
+  await expect(facet).not.toHaveCount(0)
+  await frame.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect(facet).toHaveCount(0)
+  await expect(content.locator('.doc-diagram-shape').first()).toBeVisible()
+})
+
 test('theme, watermark and page border changes are each one undo step', async ({
   page,
 }, testInfo) => {

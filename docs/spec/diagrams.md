@@ -238,4 +238,5 @@ packages/docs-core/tests/smartart-docs.test.ts: `a flowchart in Docs is drawn, e
 Word SmartArt`, `a flowchart in Docs takes the document’s theme colours, on the page and in the saved
 file`; packages/diagram-core/tests/drawing.test.ts: `a mind map and a flowchart take the theme’s
 colours, the other layouts Office’s`. E2E (e2e/web/mind-map.spec.ts, Chromium): `a mind map grows by Tab and Enter and
-undoes step by step`, `a flowchart is edited as an outline`, `a branch is dragged onto another node`.
+undoes step by step`, `a flowchart is edited as an outline`, `a branch is dragged onto another node`;
+e2e/web/docs-design-layout.spec.ts: `a flowchart takes a new theme at once and goes back with its undo`.
