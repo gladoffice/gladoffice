@@ -7,6 +7,7 @@ import { blocksToPmDoc, pmDocOptions } from '@gladoffice/docs-core/editor/conver
 import {
   deleteRow,
   insertRowsOrColumns,
+  setCellProps,
   splitTableAtSelection,
 } from '@gladoffice/docs-core/editor/table-ops'
 import {
@@ -26,10 +27,12 @@ import { after, editAndSave, run, saved } from './helpers/checked-save'
 
 const part = (type: string, fill: string, rest = '', borders = '') =>
   `<w:tblStylePr w:type="${type}">${rest}<w:tcPr>${borders}<w:shd w:val="clear" w:fill="${fill}"/></w:tcPr></w:tblStylePr>`
+const margin = (side: string, twips: number) =>
+  `<w:tcMar><w:${side} w:w="${twips}" w:type="dxa"/></w:tcMar>`
 const styleOf = (id: string, first: string) =>
   `<w:style w:type="table" w:styleId="${id}"><w:name w:val="${id}"/>` +
   part('band1Horz', 'DDDDDD') +
-  part('band2Horz', 'EEEEEE') +
+  part('band2Horz', 'EEEEEE', '', margin('left', 300)) +
   part('firstCol', '00AA00') +
   part(
     'lastCol',
@@ -42,6 +45,7 @@ const styleOf = (id: string, first: string) =>
     'firstRow',
     first,
     '<w:pPr><w:jc w:val="center"/></w:pPr><w:rPr><w:b/><w:color w:val="FFFFFF"/></w:rPr>',
+    margin('top', 200),
   ) +
   '</w:style>'
 const LINES =
@@ -69,6 +73,10 @@ const TABLES: Record<string, string> = {
   plain: table(PLAIN),
   'with cnfStyle in the file': table([plainRow(0, CNF), ...PLAIN.slice(1)]),
   'right to left': table(PLAIN, '<w:bidiVisual/>'),
+  'with margins of its own': table([
+    row(cell('r0c0', margin('top', 50)) + cell('r0c1', margin('left', 60)) + cell('r0c2')),
+    ...PLAIN.slice(1),
+  ]),
   'two rows a band': table(PLAIN, '<w:tblStyleRowBandSize w:val="2"/>'),
   'with merged cells': table([
     row(cell('r0c0', '<w:gridSpan w:val="2"/>') + cell('r0c2')),
@@ -89,7 +97,16 @@ const TABLES: Record<string, string> = {
   ]),
 }
 
-const LOOKS = ['styleFill', 'styleBorders', 'styleAlign', 'bold', 'color', 'collapsedBw']
+const LOOKS = [
+  'cellMar',
+  'styleCellMar',
+  'styleFill',
+  'styleBorders',
+  'styleAlign',
+  'bold',
+  'color',
+  'collapsedBw',
+]
 /** per table, row by row, the style's look of each cell */
 const looksIn = (doc: PmNode) =>
   doc.children
@@ -153,6 +170,33 @@ for (const [kind, bodyXml] of Object.entries(TABLES))
       expect(xml).toBe((await edited(bodyXml, edit, false)).xml)
     },
   )
+
+it('a new row beside the header saves no margin of the style, and the cells their own', async () => {
+  const above = EDITS['a row at the top']!
+  expect((await edited(TABLES.plain!, above)).xml).not.toContain('w:tcMar')
+  const { doc, xml } = await edited(TABLES['with margins of its own']!, above)
+  const margins = doc.firstChild!.children.slice(0, 2).map((r) => r.firstChild!.attrs.cellMar)
+  expect(margins).toEqual([{ top: 50 }, { top: 50 }])
+  // the new row takes them over from the row beside it, as Word does
+  expect(xml.match(/<w:tcMar>/g)).toHaveLength(4)
+})
+
+it('margins set by hand stay when the style gives none any more, also where they equal its own', async () => {
+  const own = { top: 200, left: 60, right: 0, bottom: 0 }
+  const { doc } = await edited(TABLES.plain!, (editor) => {
+    const header = () => editor.state.doc.firstChild!.firstChild!.firstChild!.attrs
+    own.top = header().cellMar.top
+    expect(own.top).toBeGreaterThan(0)
+    at('r0c0', setCellProps({ cellMar: own }))(editor)
+    EDITS['the header row switched off']!(editor)
+  })
+  expect(doc.firstChild!.firstChild!.firstChild!.attrs.cellMar).toEqual(own)
+})
+
+it('both tables of a split table keep their own rows per band', async () => {
+  const { xml } = await edited(TABLES['two rows a band']!, EDITS['the table split']!)
+  expect(xml.match(/<w:tblStyleRowBandSize w:val="2"\/>/g)).toHaveLength(2)
+})
 
 /** `act` in an editor over the plain table, as the app has it */
 const inEditor = (act: (editor: Editor, steps: () => number) => void, bodyXml = TABLES.plain!) =>

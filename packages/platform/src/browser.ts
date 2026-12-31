@@ -40,6 +40,7 @@ const mimeTypes: Record<string, string> = {
   svg: 'image/svg+xml',
   webp: 'image/webp',
   gladmusic: 'application/vnd.gladoffice.music+json',
+  gladsound: 'application/vnd.gladoffice.sound+json',
   wav: 'audio/wav',
   musicxml: 'application/vnd.recordare.musicxml+xml',
   mxl: 'application/vnd.recordare.musicxml',

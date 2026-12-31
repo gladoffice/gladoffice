@@ -6,6 +6,7 @@
  */
 import type { Random } from '../synth/prng'
 import { noise, partials, svf, tone, type Signal } from './dsp'
+import { synthSeconds } from './synth-seconds'
 import type { SynthRecipe } from './synth-spec'
 
 /** a recipe's parameters, checked, defaults filled in; derived ones only when given */
@@ -56,8 +57,6 @@ function wobble(env: Float64Array, rate: number, hz: number, depth: number) {
 }
 
 const n = (p: Resolved, key: string) => p[key] as number
-/** the length in seconds: given, else derived */
-const lengthOf = (p: Resolved, derived: number) => (p.length as number | undefined) ?? derived
 const frames = (seconds: number, rate: number) => Math.max(1, Math.round(seconds * rate))
 
 /** `x` times `env`, in place */
@@ -79,7 +78,7 @@ const table = (count: number, rate: number, f: (t: number) => number) =>
 
 function renderTone(p: Resolved, rate: number): Signal {
   const decay = n(p, 'decay')
-  const total = lengthOf(p, decay > 0 ? n(p, 'attack') + 5 * decay : 1)
+  const total = synthSeconds('tone', p)
   const count = frames(total, rate)
   const freq = n(p, 'freq')
   const to = (p.toFreq as number | undefined) ?? freq
@@ -102,7 +101,7 @@ function renderTone(p: Resolved, rate: number): Signal {
 
 function renderNoise(p: Resolved, rate: number, rng: Random): Signal {
   const decay = n(p, 'decay')
-  const total = lengthOf(p, decay > 0 ? n(p, 'attack') + 5 * decay : 1)
+  const total = synthSeconds('noise', p)
   const count = frames(total, rate)
   const freq = n(p, 'freq')
   const to = (p.toFreq as number | undefined) ?? freq
@@ -117,19 +116,18 @@ function renderNoise(p: Resolved, rate: number, rng: Random): Signal {
 }
 
 function renderPartials(
+  recipe: SynthRecipe,
   p: Resolved,
   rate: number,
   list: [number, number, number][],
-  longest: number,
 ): Signal {
-  const count = frames(lengthOf(p, n(p, 'attack') + 5 * longest), rate)
+  const count = frames(synthSeconds(recipe, p), rate)
   const x = partials(count / rate, rate, n(p, 'freq'), list)
   return times(x, envelope(count, rate, n(p, 'attack'), 0, n(p, 'release')))
 }
 
 function renderPluck(p: Resolved, rate: number): Signal {
-  const list = p.partials as [number, number, number][]
-  return renderPartials(p, rate, list, Math.max(...list.map((x) => x[2])))
+  return renderPartials('pluck', p, rate, p.partials as [number, number, number][])
 }
 
 function renderBell(p: Resolved, rate: number): Signal {
@@ -140,7 +138,7 @@ function renderBell(p: Resolved, rate: number): Signal {
     amps[k] ?? 0,
     Math.max(0.001, decay / (1 + 0.35 * k)),
   ])
-  return renderPartials(p, rate, list, decay)
+  return renderPartials('bell', p, rate, list)
 }
 
 /** a sine and a noise band, each with its own decay, summed (impact, tick) */
@@ -175,16 +173,14 @@ function renderImpact(p: Resolved, rate: number, rng: Random): Signal {
   const from = n(p, 'freq')
   const to = n(p, 'toFreq')
   const tau = n(p, 'pitchDecay')
-  const noiseDecay = n(p, 'noiseDecay')
-  const total = lengthOf(p, n(p, 'attack') + 5 * Math.max(n(p, 'decay'), noiseDecay))
+  const total = synthSeconds('impact', p)
   const pitch = table(frames(total, rate), rate, (t) => to + (from - to) * Math.exp(-t / tau))
-  return sineAndNoise(p, rate, rng, pitch, total, noiseDecay)
+  return sineAndNoise(p, rate, rng, pitch, total, n(p, 'noiseDecay'))
 }
 
 function renderTick(p: Resolved, rate: number, rng: Random): Signal {
-  const decay = n(p, 'decay')
-  const noiseDecay = (p.noiseDecay as number | undefined) ?? decay
-  const total = lengthOf(p, Math.max(0.02, n(p, 'attack') + 8 * Math.max(decay, noiseDecay)))
+  const noiseDecay = (p.noiseDecay as number | undefined) ?? n(p, 'decay')
+  const total = synthSeconds('tick', p)
   const freq = n(p, 'freq')
   return sineAndNoise(p, rate, rng, () => freq, total, noiseDecay)
 }

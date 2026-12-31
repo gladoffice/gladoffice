@@ -215,7 +215,7 @@ const TEMPLATE_PROMPT = [
   'New content goes through write_content. A one-page website (a landing page with several sections) is one page, so describe it with write_design. Both tools replace all pages; use design_apply for local edits.',
 ]
 const DECK_PROMPT =
-  'This document is a presentation: pages are slides; placeholder boxes take text with setText. On a 1920 px wide slide titles are 56-80 px and body text 28-40 px (scale with the width), never under 24 px.'
+  'This document is a presentation: pages are slides; placeholder boxes take text with setText. On a 1920 px wide slide titles are 56-80 px and body text 28-40 px (scale with the width), never under 24 px. On a portrait slide 1080 px wide titles are 72-110 px, body text from 36 px and labels from 28 px, entries one under the other.'
 
 const SITE_PROMPT =
   'A new page of a website or app is reached from its navigation: link it from the nav (and the footer nav when there is one) with setLink in the same batch that adds the page. Its pages are laid out by auto layout: change spacing, sizing, order and what tablet and phone show with the layout ops (setAutoLayout, setSizing, setConstraints, setBreakpoint; guide layout), not move, resize or fixPositions; put form fields in their section with addFormControl and parent.'

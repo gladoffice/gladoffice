@@ -3,8 +3,10 @@
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { t } from '../../i18n'
   import { editor } from '../../store/editorStore.svelte'
-  import { CAMERA_LOOK, setCameraHidden, setCameraLook } from '../../talk/camera'
+  import { CAMERA_LOOK, placeOf, setCameraHidden, setCameraLook } from '../../talk/camera'
   import type { TalkCamera, TalkCameraLook } from '../../types-show'
+  import { pageHeight } from '../../utils/pages'
+  import GestureSlider from '../ui/GestureSlider.svelte'
   import Segmented from '../ui/Segmented.svelte'
   import Switch from '../ui/Switch.svelte'
 
@@ -14,8 +16,11 @@
 
   const look = (change: TalkCameraLook) =>
     editor.mapDocument((d) => setCameraLook(d.recording!.camera!, change))
+  // the lists read it once more while a removed picture's controls go
+  const shown = $derived<TalkCameraLook & Pick<TalkCamera, 'hidden'>>({ ...CAMERA_LOOK, ...camera })
   const page = $derived(editor.page.id)
-  const hidden = $derived(!!camera.hidden?.includes(page))
+  const slide = $derived({ width: editor.doc.width, height: pageHeight(editor.doc, editor.page) })
+  const hidden = $derived(!!shown.hidden?.includes(page))
   const hide = (on: boolean) =>
     editor.mapDocument((d) => {
       const others = (d.recording!.camera!.hidden ?? []).filter((id) => id !== page)
@@ -30,20 +35,52 @@
     <Select
       label={t('Position')}
       data-talk-corner
-      value={camera.corner ?? CAMERA_LOOK.corner}
+      value={shown.place ? 'place' : shown.corner}
       options={[
         { value: 'top-left', label: t('Top left') },
         { value: 'top-right', label: t('Top right') },
         { value: 'bottom-left', label: t('Bottom left') },
         { value: 'bottom-right', label: t('Bottom right') },
+        { value: 'place', label: t('Custom') },
       ]}
-      onchange={(e) => look({ corner: e.currentTarget.value as TalkCameraLook['corner'] })}
+      onchange={(e) => {
+        const value = e.currentTarget.value
+        if (value === 'place') look({ place: shown.place ?? placeOf(shown, slide) })
+        else look({ corner: value as TalkCameraLook['corner'] })
+      }}
     />
   </div>
+  {#if shown.place}
+    {@const [x, y] = shown.place}
+    <div class="row">
+      <span>{t('Horizontal')}</span>
+      <GestureSlider
+        label={t('Horizontal')}
+        class="talk-place"
+        min={0}
+        max={1}
+        step={0.01}
+        value={x}
+        onChange={(now) => look({ place: [now, y] })}
+      />
+    </div>
+    <div class="row">
+      <span>{t('Vertical')}</span>
+      <GestureSlider
+        label={t('Vertical')}
+        class="talk-place"
+        min={0}
+        max={1}
+        step={0.01}
+        value={y}
+        onChange={(now) => look({ place: [x, now] })}
+      />
+    </div>
+  {/if}
   <div class="row" role="group" aria-label={t('Size')}>
     <span>{t('Size')}</span>
     <Segmented
-      value={camera.size ?? CAMERA_LOOK.size}
+      value={shown.size!}
       options={[
         { value: 'small', label: t('Small|camera picture') },
         { value: 'medium', label: t('Medium|camera picture') },
@@ -52,15 +89,19 @@
       onChange={(size) => look({ size })}
     />
   </div>
-  <div class="row" role="group" aria-label={t('Shape')}>
+  <div class="row">
     <span>{t('Shape')}</span>
-    <Segmented
-      value={camera.shape ?? CAMERA_LOOK.shape}
+    <Select
+      label={t('Shape')}
+      data-talk-shape
+      value={shown.shape}
       options={[
         { value: 'rectangle', label: t('Rectangle') },
         { value: 'round', label: t('Round') },
+        { value: 'hexagon', label: t('Hexagon') },
+        { value: 'heart', label: t('Heart') },
       ]}
-      onChange={(shape) => look({ shape })}
+      onchange={(e) => look({ shape: e.currentTarget.value as TalkCameraLook['shape'] })}
     />
   </div>
   <div class="row">
@@ -99,6 +140,10 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
+  }
+
+  .row :global(.talk-place) {
+    width: 10rem;
   }
 
   button[data-talk-remove-camera] {

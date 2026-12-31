@@ -43,6 +43,7 @@ async function apply(f: Fixture, ...ops: WorkbookOperation[]) {
     openFieldPicker() {},
     setMessage: (message) => f.messages.push(message),
     setPendingEdits() {},
+    refreshLazyVisuals: () => {},
   })
   const result = await applyChangePlan(planFromOps(ops, f.workbook, 'Object edit'), ctx, {
     userFacing: true,

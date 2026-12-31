@@ -722,6 +722,7 @@ export default {
   saveFormat_gladsheet_folder: 'Složka sešitu GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Složka designu GladOffice (.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'Zvukový projekt GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Složka zvukového projektu GladOffice (.gladaudio)',
   saveFormat_gladimage: 'Vrstvený obrázek GladOffice (.gladimage)',

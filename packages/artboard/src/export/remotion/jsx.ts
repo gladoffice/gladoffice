@@ -11,7 +11,10 @@ interface JsxOptions {
   prepare?: (root: DocumentFragment) => void
   /** the files the project carries in `public/` (`media/…`, `fonts/…`) */
   files: ReadonlySet<string>
-  /** the animated style of an element (`id`) or one of its paragraphs (`id#n`): JS expressions */
+  /**
+   * the animated style of an element (`id`), one of its paragraphs (`id#n`) or a letter
+   * (`data-letter`): JS expressions
+   */
   styleOf?: (key: string) => Record<string, string> | undefined
   /** an element's own time: its JSX wrapped in a `<Sequence>` */
   sequenceOf?: (id: string) => { from: number; durationInFrames: number } | undefined
@@ -199,7 +202,8 @@ export function markupJsx(markup: string, opts: JsxOptions, indent = 0): string 
       return
     }
     const para = el.getAttribute('data-para-index')
-    const key = id ?? (para !== null && owner ? `${owner}#${para}` : undefined)
+    const letter = el.getAttribute('data-letter')
+    const key = id ?? letter ?? (para !== null && owner ? `${owner}#${para}` : undefined)
     const animated = key ? opts.styleOf?.(key) : undefined
     const seq = id ? opts.sequenceOf?.(id) : undefined
     let d = depth

@@ -75,6 +75,21 @@ describe('content first', () => {
     expect(deck.pages[3]!.notes).toBe('Pause for questions')
   })
 
+  it('without a template a portrait deck has larger text, its entries one under the other', () => {
+    const people = ['Ada', 'Grace', 'Joan'].map((name) => ({ name, title: 'Engineer' }))
+    const page = contentDeck([{ title: 'Team', body: 'Who we are', people }], ['content'], {
+      width: 1080,
+      height: 1920,
+    }).pages[0]!
+    expect(page.elements.find((el) => el.role === 'body')).toMatchObject({ fontSize: 36 })
+    const cards = page.elements.filter((el) => el.role === 'item')
+    expect(cards).toHaveLength(3)
+    expect(new Set(cards.map((el) => el.x)).size).toBe(1)
+    cards.slice(1).forEach((el, n) => {
+      expect(el.y).toBeGreaterThanOrEqual(cards[n]!.y + cards[n]!.height)
+    })
+  })
+
   it('a deck generated from a topic is content applied to a template', () => {
     const template = rolesTemplate('sunrise', 'Sunrise', '#ff7a00')
     const parsed = parseContent({ pages: slides })

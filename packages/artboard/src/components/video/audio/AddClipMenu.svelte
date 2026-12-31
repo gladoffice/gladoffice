@@ -6,6 +6,7 @@
   import { t } from '../../../i18n'
   import { locale } from '../../../i18n/locale.svelte'
   import { mediaAccept } from '../../../media/media'
+  import { GLADSOUND_ACCEPT, renderedSound } from '../../../media/gladsound'
   import { mediaTypeOf } from '../../../media/import'
   import { previewSound } from '../../../sound/player'
   import type { SfxId } from '@gladoffice/music-core/sfx-ids'
@@ -125,9 +126,11 @@
   // ── Upload (Sound effects and Voice)
   let fileInput = $state<HTMLInputElement>()
   let busy = $state(false)
-  async function upload(file: File | undefined) {
-    if (!file) return
+  async function upload(chosen: File | undefined) {
+    if (!chosen) return
     error = ''
+    const file = await renderedSound(chosen).catch(() => undefined)
+    if (!file) return void (error = t(CLIP_REFUSALS['not-audio']))
     const type = mediaTypeOf(file)
     if (type?.kind !== 'audio') return void (error = t(CLIP_REFUSALS['not-audio']))
     if (file.size > CLIP_MAX_BYTES) return void (error = t(CLIP_REFUSALS['too-big']))
@@ -502,7 +505,7 @@
         bind:this={fileInput}
         type="file"
         class="file-input"
-        accept={mediaAccept('audio')}
+        accept={`${mediaAccept('audio')},${GLADSOUND_ACCEPT}`}
         data-add-clip-file
         onchange={(e) => {
           const input = e.currentTarget

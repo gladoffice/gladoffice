@@ -1,27 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The Audio controller's own shapes, constants and helpers (controller.svelte.ts). */
-import {
-  isSilent,
-  mixSteps,
-  remap,
-  type AudioDoc,
-  type Channels,
-  type Track,
-} from '@gladoffice/audio-core'
-import { isScore } from '@gladoffice/audio-core/score-bytes'
-
-/** The track plays as recorded: from 0, whole or cut into clips that adjoin, nothing set on it. */
-export function asRecorded(track: Track): boolean {
-  if (track.mute || track.volume !== 1 || track.pan || track.ducking || track.curves) return false
-  let end = 0
-  return [...track.clips]
-    .sort((a, b) => a.at - b.at)
-    .every((clip) => {
-      const adjoins = clip.at === end
-      end += clip.length
-      return adjoins && (clip.volume ?? 1) === 1 && !clip.fadeIn && !clip.fadeOut
-    })
-}
+import { isSilent, mixSteps, remap, type AudioDoc, type Channels } from '@gladoffice/audio-core'
+import { asRecorded } from '@gladoffice/audio-core/recorded'
+import { isGladsound, isScore } from '@gladoffice/audio-core/score-bytes'
 
 /**
  * A single mono or stereo track at volume 1 with one clip from 0: its own samples play as
@@ -79,11 +60,19 @@ export interface Selection {
   end: number
 }
 
-/** the score whose clip is at the cursor, the upper one where clips overlap */
-export const scoreAt = (doc: AudioDoc, { track, start }: Selection): Channels | undefined =>
+/** the source at the cursor that `is` such a sound, the upper one where clips overlap */
+const sourceAt = (doc: AudioDoc, { track, start }: Selection, is: (source: Channels) => boolean) =>
   [...(doc.tracks.find((t) => t.id === track)?.clips ?? [])]
     .reverse()
-    .find((c) => c.at <= start && start < c.at + c.length && isScore(c.source))?.source
+    .find((c) => c.at <= start && start < c.at + c.length && is(c.source))?.source
+
+/** the score whose clip is at the cursor */
+export const scoreAt = (doc: AudioDoc, at: Selection): Channels | undefined =>
+  sourceAt(doc, at, isScore)
+
+/** the `.gladsound` whose clip is at the cursor */
+export const gladsoundAt = (doc: AudioDoc, at: Selection): Channels | undefined =>
+  sourceAt(doc, at, isGladsound)
 
 /** seconds of a preview */
 export const PREVIEW = 10

@@ -376,7 +376,7 @@ describe('Home categories', () => {
       movie: '.glad',
       music: '.musicxml .gladmusic .mid .mxl .mscz .abc .xml',
       svg: '.svg .ai .lottie .json',
-      audio: '.mp3 .wav .m4a .flac .ogg .aac .opus .gladaudio .mp4 .webm .mov .m4v',
+      audio: '.mp3 .wav .m4a .flac .ogg .aac .opus .gladaudio .gladsound .mp4 .webm .mov .m4v',
       subtitles: '.srt .vtt .ass .ssa .sbv .ttml .lrc',
       scene3d: '.glb .gltf .obj .stl',
     })
@@ -399,7 +399,7 @@ describe('Home categories', () => {
       music: '.gladmusic',
       image: '.png .jpg .webp .gif .avif .tif .psd .gladimage .bmp .tga',
       svg: '.svg',
-      audio: '.mp3 .wav .m4a .flac .ogg .opus .gladaudio',
+      audio: '.mp3 .wav .m4a .flac .ogg .opus .gladaudio .gladsound',
       subtitles: '.srt .vtt .ass .ssa .sbv .ttml .lrc',
       scene3d: '.glb',
     })

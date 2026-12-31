@@ -130,6 +130,22 @@ describe('gladoffice design: video', () => {
     expect(page.elements[0]!.animation).toMatchObject({ effect: 'float', trigger: 'loop' })
   })
 
+  it('addAudioClip takes a gladsound, rendered to a WAV', async () => {
+    const dir = tempDir()
+    const { file } = await newVideo(dir)
+    const sound = join(dir, 'blip.gladsound')
+    const layers = [{ recipe: 'tick' }]
+    writeFileSync(sound, JSON.stringify({ format: 'gladsound', schema: 1, seconds: 0.5, layers }))
+    const r = await apply(file, [{ op: 'addAudioClip', file: sound }])
+    expect(r.code, r.stdout).toBe(0)
+    const [clip] = ((await readGladFile(file)) as ArtboardDocument).audio!
+    expect(clip).toMatchObject({ name: 'blip', duration: 500 })
+    expect(clip!.src).toMatch(/^data:audio\/(x-)?wav;base64,/)
+    writeFileSync(sound, JSON.stringify({ format: 'gladsound', schema: 1, layers: [] }))
+    const bad = await apply(file, [{ op: 'addAudioClip', file: sound }])
+    expect(bad.json().message).toContain('layers')
+  })
+
   it('an op with an unknown sound id is rejected with the list', async () => {
     const { file } = await newVideo(tempDir())
     const r = await apply(file, [{ op: 'addAudioClip', sound: 'chimes' }])

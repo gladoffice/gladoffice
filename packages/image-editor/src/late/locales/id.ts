@@ -287,6 +287,8 @@ export default {
   lossFrames: 'animasi',
   lossLayers: 'lapisan Photoshop',
   lossBits: 'lebih dari 8 bit per saluran',
+  lossDeep:
+    'This image has 16 bits per channel. A PNG or TIFF keeps them while the only changes are Brightness/Contrast, Levels, Curves, Invert colors, and Temperature and tint, which are added as adjustment layers. After any other edit, saving writes 8 bits.',
   lossCmyk: 'warna CMYK',
   lossMetadata: 'metadata EXIF atau XMP',
   lossSmartObjects: 'objek pintar',

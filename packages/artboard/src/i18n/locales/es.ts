@@ -1004,6 +1004,7 @@ export default {
   Sound: 'Sonido',
   'Play sound': 'Reproducir sonido',
   '{name} (from the file)': '{name} (del archivo)',
+  'From a .gladsound file…': 'From a .gladsound file…',
   'Mute sounds': 'Silenciar sonidos',
   'By {author}': 'Por {author}',
   'Applause|sound': 'Aplausos',

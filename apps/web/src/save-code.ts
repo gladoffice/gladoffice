@@ -247,7 +247,7 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
     never: { encoding: 'always written in UTF-8' },
   },
   audio: {
-    formats: ['wav', 'flac', 'mp3', 'ogg', 'opus', 'gladaudio', 'recovery'],
+    formats: ['wav', 'flac', 'mp3', 'ogg', 'opus', 'gladaudio', 'gladsound', 'recovery'],
     starts: [
       'apps/audio/src/project.ts',
       'apps/audio/src/sound-info.ts',

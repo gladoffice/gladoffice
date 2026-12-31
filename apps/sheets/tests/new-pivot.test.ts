@@ -63,6 +63,7 @@ beforeEach(async () => {
     openFieldPicker: (_kind, picker) => void pickers.push(picker),
     setMessage: (message) => void messages.push(message),
     setPendingEdits: () => {},
+    refreshLazyVisuals: () => {},
   }
   f.worksheet.getRange('A1:C5').setValues([
     ['Region', 'Rep', 'Sales'],

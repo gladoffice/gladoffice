@@ -985,6 +985,7 @@ export default {
   Sound: '声音',
   'Play sound': '播放声音',
   '{name} (from the file)': '{name}（来自文件）',
+  'From a .gladsound file…': 'From a .gladsound file…',
   'Mute sounds': '静音',
   'By {author}': '作者：{author}',
   'Applause|sound': '掌声',

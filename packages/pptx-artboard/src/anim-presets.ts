@@ -3,6 +3,7 @@
 // Animation presets): a module of its own, so a save does not load the import, and without
 // the engine's root, which the show's player (preset-player.ts) must not load.
 import { effectOf } from '@gladoffice/artboard/animation/effects/index'
+import { pathPoints } from '@gladoffice/artboard/animation/effects/path'
 import type { AnimationEffect, ElementAnimation } from '@gladoffice/artboard/model'
 import type { SlideAnimation } from '@gladoffice/pptx-engine'
 import {
@@ -11,6 +12,7 @@ import {
   animPresetOf,
   animVariantsById,
   motionPathPresetOf,
+  shiftMotionPath,
 } from '@gladoffice/pptx-engine/anim-presets'
 import { round } from './import-context'
 
@@ -214,6 +216,15 @@ export function pagePath(path: string, size: Size): string {
       String(round(Number(n) * (i++ % 2 === 0 ? size.width : size.height))),
     )
 }
+
+export type Point = { x: number; y: number }
+
+/** where a path (page px) ends */
+export const pathEnd = (path: string): Point => pathPoints(path).at(-1)!
+
+/** a path (page px) moved. PowerPoint counts each path from the shape's place on the slide, the page
+ * from where the paths before left it. */
+export const movedPath = (path: string, { x, y }: Point): string => shiftMotionPath(path, x, y)
 
 /** where an effect of a build plays, beside its options */
 const STEP = new Set(['paragraph', 'chartStep', 'series', 'category'])

@@ -40,6 +40,15 @@ export interface CellsMovedParams {
   readonly undo?: boolean
 }
 
+// Univer spreads formula mutation parameters when it merges a paste.
+const follower = Symbol()
+/** Marks what is no edit, as the journal has the move itself. */
+export const follows = <Params extends object>(params: Params): Params =>
+  Object.assign(params, { [follower]: true })
+/** A silent one is the note plugin's second pass over notes that have moved. */
+export const onlyFollows = (params: unknown): boolean =>
+  follower in (params as object) || (params as { silent?: boolean }).silent === true
+
 /** What Univer makes of a command (getReferenceMoveParams) and writes the formulas by. */
 interface ReferenceMove {
   readonly unitId: string
@@ -55,7 +64,7 @@ interface FormulaItem {
   readonly x?: number
   readonly y?: number
 }
-type SheetFormulas = Record<number, Record<number, FormulaItem>>
+export type SheetFormulas = Record<number, Record<number, FormulaItem>>
 type FormulaData = Record<string, Record<string, SheetFormulas | undefined> | undefined>
 interface Mutations {
   readonly undos: IMutationInfo[]
@@ -118,11 +127,10 @@ function movedFormulas(
 const mark = (params: CellsMovedParams): IMutationInfo => ({ id: CELLS_MOVED_MUTATION, params })
 
 /** Instance overrides, as Univer has no seam for either rewriter. `current` is the command they
- *  are asked about; `follows` marks what is no edit, as the journal has the move itself. */
+ *  are asked about. */
 export function installFormulaMoves(
   runtime: UniverRuntime,
   current: () => (GridMove & { session: ReturnType<typeof sessionColumns> }) | undefined,
-  follows: (params: object) => void,
 ): void {
   const injector = runtime.univer.__getInjector()
   if (!injector.has(UpdateFormulaController)) return

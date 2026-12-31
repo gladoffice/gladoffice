@@ -100,23 +100,18 @@ export function artboardPlayer(
   }
   function nodes(s: { id: string; paragraph?: number }): HTMLElement[] {
     // compared, not put in a selector: an id from a file may hold any character
-    const own: HTMLElement[] = Array.prototype.filter.call(
-      root.querySelectorAll('[data-el-id]'),
-      (n: HTMLElement) => n.getAttribute('data-el-id') === s.id,
-    )
+    const having = (n: HTMLElement, name: string, value: string) =>
+      [...n.querySelectorAll<HTMLElement>('[' + name + ']')].filter(
+        (c) => c.getAttribute(name) === value,
+      )
+    const own = having(root, 'data-el-id', s.id)
     if (s.paragraph == null) return own
-    const at = String(s.paragraph)
-    const out: HTMLElement[] = []
-    for (const n of own)
-      Array.prototype.forEach.call(n.querySelectorAll('[data-para-index]'), (p: HTMLElement) => {
-        if (p.getAttribute('data-para-index') === at) out.push(p)
-      })
-    return out
+    return own.flatMap((n) => having(n, 'data-para-index', String(s.paragraph)))
   }
   /** a part of a target: its SVG geometry (`stroke`, `fill`) or what the renderer marked */
   function partNodes(el: HTMLElement, part: string): HTMLElement[] {
     const geometry = part === 'stroke' || part === 'fill'
-    let found = el.querySelectorAll(
+    let found = el.querySelectorAll<HTMLElement>(
       geometry
         ? 'path,line,polyline,polygon,rect,circle,ellipse'
         : part === 'outline'
@@ -126,10 +121,8 @@ export function artboardPlayer(
     // a text's hover fill drawn by the button it lies on (docs/spec/motion.md, 9.33)
     if (part === 'hover-fill' && !found.length)
       found = root.querySelectorAll('[data-for="' + el.getAttribute('data-el-id') + '"]')
-    return Array.prototype.filter.call(
-      found,
-      (n: HTMLElement) =>
-        !geometry || !n.closest('mask,defs,clipPath,marker,pattern,filter,[data-motion-part]'),
+    return [...found].filter(
+      (n) => !geometry || !n.closest('mask,defs,clipPath,marker,pattern,filter,[data-motion-part]'),
     )
   }
   /**
@@ -294,10 +287,19 @@ export function artboardPlayer(
     }
     if (f.mark !== undefined) out.backgroundSize = r(f.mark * 100) + '% 100%'
     if (f.fill !== undefined) out.fillOpacity = String(r(f.fill))
+    if (f.fs !== undefined) out.fontSize = r(f.fs) + 'em'
+    if (f.fw !== undefined) out.fontWeight = f.fw ? (f.fw > 0 ? '700' : '400') : 'inherit'
+    if (f.ul !== undefined) out.textDecorationLine = f.ul ? 'underline' : 'none'
     return out
   }
+  /** a colour of a frame field, from its number `i` on */
+  const rgba = (c: number[], i: number) =>
+    'rgba(' + [0, 1, 2].map((k) => Math.round(c[i + k]!)) + ',' + c[i + 3] + ')'
   const P = (pieces || (typeof motionPieces === 'function' ? motionPieces : null))?.({
-    css: (f, ease) => css(f, { ease } as Step),
+    css: (f, ease) => ({
+      ...css(f, { ease } as Step),
+      ...(f.fc && { color: rgba(f.fc, 0) }),
+    }),
     paused: () => pausedAt !== null,
   })
   /** how long a step runs: a loop until the page leaves, or its periods (`reps`) */
@@ -346,13 +348,9 @@ export function artboardPlayer(
         n.classList.remove(HIDDEN)
         // a copy to look at: no links to follow or focus, no second video or sound
         n.setAttribute('inert', '')
-        Array.prototype.forEach.call(
-          n.querySelectorAll('[data-el-id],video,audio'),
-          (c: HTMLElement) =>
-            c.localName === 'video' || c.localName === 'audio'
-              ? c.remove()
-              : c.removeAttribute('data-el-id'),
-        )
+        for (const c of n.querySelectorAll('[data-el-id],video,audio'))
+          if (c.localName === 'video' || c.localName === 'audio') c.remove()
+          else c.removeAttribute('data-el-id')
       } else {
         n = document.createElement('i')
         n.style.background = p.color || 'currentColor'
@@ -446,7 +444,7 @@ export function artboardPlayer(
     }
     const fill = p.fill ? norm(p.fill) : ''
     const stroke = p.stroke ? norm(p.stroke) : ''
-    const all: Element[] = [el].concat(Array.prototype.slice.call(el.querySelectorAll('*')))
+    const all: Element[] = [el, ...el.querySelectorAll('*')]
     for (const n of all) {
       // a run with a colour of its own keeps it; masks, clips and fills' tiles are not paint
       if (n.hasAttribute('data-run') || n.closest('mask,clipPath,marker,pattern,filter')) continue
@@ -462,13 +460,10 @@ export function artboardPlayer(
       const shape = el.querySelector('[data-shape-d]')
       const m = /url\(#([^)]+)\)/.exec((shape && shape.getAttribute('fill')) || '')
       const grad = m
-        ? Array.prototype.find.call(
-            el.querySelectorAll('linearGradient,radialGradient'),
-            (g: Element) => g.id === m[1],
-          )
+        ? [...el.querySelectorAll('linearGradient,radialGradient')].find((g) => g.id === m[1])
         : null
       if (grad)
-        Array.prototype.forEach.call(grad.querySelectorAll('stop'), (n: Element, i: number) => {
+        grad.querySelectorAll('stop').forEach((n, i) => {
           if (i < (p.stops || 0)) out.push([n, 'stopColor', 'gc', i * 4])
         })
     }
@@ -486,16 +481,7 @@ export function artboardPlayer(
           frames.push({
             offset: f.o,
             easing: s.ease || 'linear',
-            [prop]:
-              'rgba(' +
-              Math.round(c[i]!) +
-              ',' +
-              Math.round(c[i + 1]!) +
-              ',' +
-              Math.round(c[i + 2]!) +
-              ',' +
-              c[i + 3] +
-              ')',
+            [prop]: rgba(c, i),
           })
       }
       if (!frames.length) continue
@@ -533,6 +519,15 @@ export function artboardPlayer(
     const left = (r: Run) => r !== run && r.s.kind === 'exit' && !!r.s.seg
     if (runs.some((r) => left(r) && (r.anims[r.nodes.indexOf(el)] || []).length)) return
     if (P) P.restore(el)
+    relay(el)
+  }
+  /** the letters whose look has changed (`seg.i`), again in a text that was put back or split anew */
+  function relay(el: HTMLElement) {
+    for (const r of runs)
+      r.nodes.forEach((n, i) => {
+        if (n === el && P && r.s.seg?.i && r.anims[i]?.length)
+          r.anims[i] = P.mount(el, r.s, time() - r.at)
+      })
   }
   /** an entrance starts on a node: an exit it was still playing would take it away again */
   function show(run: Run, el: HTMLElement) {
@@ -572,7 +567,7 @@ export function artboardPlayer(
       return
     }
     // segments wrap the text anew: an exit's wait for its start, not to undo the entrance's (9.39)
-    if (s.seg && s.kind === 'exit' && local < 0) {
+    if (s.seg && (s.kind === 'exit' || s.fwd) && local < 0) {
       if (pausedAt === null) timers.push(setTimeout(() => mount(run), -local))
       return
     }
@@ -590,8 +585,10 @@ export function artboardPlayer(
       // segments, masks, overlays, a shader's canvas, a drifting lens and a living picture's
       // live canvas (docs/spec/living-photo.md, 3.2) first: the element's own animation steps
       // the mask
-      if (moving && P && (s.seg || s.mask || s.ov || s.sty || s.gl || s.lens || s.lp))
+      if (moving && P && (s.seg || s.mask || s.ov || s.sty || s.gl || s.lens || s.lp)) {
         list.push(...P.mount(el, s, local))
+        if (!s.seg?.i) relay(el)
+      }
       const a = moving ? animate(el, s, local) : null
       if (a) list.push(a)
       if (moving && s.paint) list.push(...paint(el, s, local))

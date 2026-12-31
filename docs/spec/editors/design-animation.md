@@ -403,8 +403,10 @@ are used as they are, and load when such a slide is first shown.
   under the slide's notes, the one playing (or waiting at its end) highlighted and in view.
 - **HTML and PowerPoint** get the slide as `toClicks` makes it: a click for each
   pause point, an element that comes or goes during the slide fading in at once or
-  disappearing. What they cannot do is named: an effect or a clip still running at a pause
-  point runs on there, a pause point nothing starts after is none, and PowerPoint has no segment
+  disappearing. In PowerPoint a clip playing over a pause point is
+  paused there and goes on after the click, and a motion path is two, up to the pause point and
+  from there. What they cannot do is named: any other effect still running at a pause
+  point runs on there, in HTML a clip and a motion path too, a pause point nothing starts after is none, and PowerPoint has no segment
   notes, which join the slide's notes (`PowerPoint leaves out: Timeline`).
   The exported HTML page (`export/html/shells.ts`, `data-pauses`) goes to and fro as the show
   does: forward (a click, a key, a swipe) while something still comes in shows it at once and

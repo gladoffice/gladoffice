@@ -715,6 +715,7 @@ export default {
   saveFormat_gladsheet_folder: 'GladOffice स्प्रेडशीट फ़ोल्डर (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice डिज़ाइन फ़ोल्डर (.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'GladOffice ऑडियो प्रोजेक्ट (.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice ऑडियो प्रोजेक्ट फ़ोल्डर (.gladaudio)',
   saveFormat_gladimage: 'GladOffice लेयर वाली इमेज (.gladimage)',

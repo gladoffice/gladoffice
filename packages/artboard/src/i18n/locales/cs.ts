@@ -996,6 +996,7 @@ export default {
   Sound: 'Zvuk',
   'Play sound': 'Přehrát zvuk',
   '{name} (from the file)': '{name} (ze souboru)',
+  'From a .gladsound file…': 'From a .gladsound file…',
   'Mute sounds': 'Ztlumit zvuky',
   'By {author}': 'Autor: {author}',
   'Applause|sound': 'Potlesk',

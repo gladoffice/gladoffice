@@ -724,6 +724,7 @@ export default {
   saveFormat_gladsheet_folder: 'GladOfficeブックフォルダー(.gladsheet)',
   saveFormat_glad_folder: 'GladOfficeデザインフォルダー(.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'GladOfficeオーディオプロジェクト(.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOfficeオーディオプロジェクトフォルダー(.gladaudio)',
   saveFormat_gladimage: 'GladOfficeレイヤー付き画像(.gladimage)',

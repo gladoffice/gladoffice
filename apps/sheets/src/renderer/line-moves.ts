@@ -94,20 +94,13 @@ import { inverseOf } from './edit-journal-moves'
 import { KeepFilteredRows, keepFilteredRows } from './filter-moves'
 import { movedFormat, splitFormatId } from './format-rules'
 import { sheetFilterOn } from './univer-sync/grid-filters'
-import { installFormulaMoves } from './formula-moves'
+import { follows, installFormulaMoves } from './formula-moves'
 import { gridMoveOf, type GridMove } from './grid-moves'
 import { t, type StringKey } from './i18n/locale'
 import { movedRule, type RuleStep } from './moved-file-state'
 import { tablesOn } from './table-references'
 import { restripe, restripeMutation, restripeRows } from './table-stripes'
 import { nameFilter, type LazyWorkbookState, type UniverRuntime } from './univer-state'
-
-// Univer spreads formula mutation parameters when it merges a paste.
-const follower = Symbol()
-const follows = (params: object) => Object.assign(params, { [follower]: true })
-/** A silent one is the note plugin's second pass over notes that have moved. */
-export const onlyFollows = (params: unknown): boolean =>
-  follower in (params as object) || (params as { silent?: boolean }).silent === true
 
 type Mutations = { redos: IMutationInfo[]; undos: IMutationInfo[] }
 
@@ -547,7 +540,7 @@ export function installLineMoves(
   const own = interceptors.onCommandExecute.bind(interceptors)
   /** the command the plugins are asked about */
   let current: (GridMove & { session: ReturnType<typeof sessionColumns> }) | undefined
-  installFormulaMoves(runtime, () => current, follows)
+  installFormulaMoves(runtime, () => current)
   let grow: (() => void) | undefined
   const after = injector.get(ICommandService).onCommandExecuted(({ id }) => {
     if (id === SetRangeValuesCommand.id) grow?.()

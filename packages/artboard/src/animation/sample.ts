@@ -174,6 +174,8 @@ export function sampleTimeline(
   runs.sort((a, b) => rank(a) - rank(b))
 
   const frames = new Map<string, { frame: MotionFrame; add?: boolean }[]>()
+  /** the letters whose look has changed so far (`seg.i`), under a later effect's (player.ts relay) */
+  const looks = new Map<string, MotionFrame[]>()
   const push = (s: Step, frame: MotionFrame, key = keyOf(s)) => {
     const list = frames.get(key) ?? []
     list.push({ frame, add: s.add })
@@ -207,9 +209,16 @@ export function sampleTimeline(
       parts(s, local)
     }
     // an exit's segments take over from the entrance's when it starts (9.39)
-    if (s.seg?.n && !(s.kind === 'exit' && local < 0)) {
-      if (done && !s.hold) delete st.segments
-      else st.segments = segmentFrames(s, local)
+    if (s.seg?.n && !((s.kind === 'exit' || s.fwd) && local < 0)) {
+      const under = looks.get(keyOf(s))
+      if (!done || s.hold)
+        st.segments = segmentFrames(s, local).map((f, i) => {
+          const look = under?.[i]
+          return look ? { ...look, ...f, ...(look.fs && f.fs && { fs: look.fs * f.fs }) } : f
+        })
+      else if (under) st.segments = under
+      else delete st.segments
+      if (s.seg.i && s.hold) looks.set(keyOf(s), st.segments!)
     }
     if (s.pieces && !done && local >= 0) {
       const q = !(s.duration > 0)

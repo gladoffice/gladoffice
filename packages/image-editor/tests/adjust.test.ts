@@ -8,8 +8,9 @@ import {
   curveTable,
   desaturate,
   hueSaturation,
-  invertColors,
   mapTables,
+  tableOf,
+  tables,
 } from '../src/adjust/maths'
 import { Session } from '../src/adjust/session.svelte'
 import { PictureDoc } from '../src/doc'
@@ -28,6 +29,8 @@ import {
   stubBrowser,
 } from './harness'
 
+const invertColors = tables(tableOf((v) => 255 - v))
+
 beforeEach(stubBrowser)
 afterEach(() => {
   document.body.innerHTML = ''
@@ -43,19 +46,19 @@ const run = (f: (src: Pixels, dst: Pixels) => void, rgba: number[]) => {
 
 describe('adjustment maths', () => {
   it('brightness and contrast map the channels through one table', () => {
-    expect([...brightnessContrast(0, 0)]).toEqual([...Array(256).keys()])
-    const brighter = brightnessContrast(50, 0)
+    expect([...tableOf(brightnessContrast(0, 0))]).toEqual([...Array(256).keys()])
+    const brighter = tableOf(brightnessContrast(50, 0))
     expect(brighter[100]).toBeGreaterThan(100)
     expect(brighter[255]).toBe(255)
-    const darker = brightnessContrast(-50, 0)
+    const darker = tableOf(brightnessContrast(-50, 0))
     expect(darker[100]).toBeLessThan(100)
-    const contrast = brightnessContrast(0, 60)
+    const contrast = tableOf(brightnessContrast(0, 60))
     expect(contrast[64]).toBeLessThan(64)
     expect(contrast[192]).toBeGreaterThan(192)
-    const flat = brightnessContrast(0, -100)
+    const flat = tableOf(brightnessContrast(0, -100))
     expect(Math.abs(flat[0]! - flat[255]!)).toBeLessThan(3)
     // one table for every channel
-    const table = brightnessContrast(30, 20)
+    const table = tableOf(brightnessContrast(30, 20))
     const out = run((s, d) => mapTables(s, d, table, table, table), [10, 100, 200, 77])
     expect(out).toEqual([table[10], table[100], table[200], 77])
   })

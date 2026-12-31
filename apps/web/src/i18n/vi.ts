@@ -717,6 +717,7 @@ export default {
   saveFormat_gladsheet_folder: 'Thư mục bảng tính GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Thư mục thiết kế GladOffice (.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'Dự án âm thanh GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Thư mục dự án âm thanh GladOffice (.gladaudio)',
   saveFormat_gladimage: 'Ảnh có lớp của GladOffice (.gladimage)',

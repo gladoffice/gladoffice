@@ -329,6 +329,7 @@ const CHECKS = {
       ['schema/gladdoc.json', /^application\/schema\+json/],
       ['schema/gladsheet.json', /^application\/schema\+json/],
       ['schema/gladaudio.json', /^application\/schema\+json/],
+      ['schema/gladsound.json', /^application\/schema\+json/],
       ['manifest.webmanifest', /manifest\+json|json/],
       ['robots.txt', /^text\/plain/],
       ['sitemap.xml', /xml/],

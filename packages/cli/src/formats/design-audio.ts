@@ -2,12 +2,13 @@
 /**
  * The audio a video's addAudioClip ops name (docs/spec/video.md, 6), read before the batch
  * runs: a local audio file (its length measured for WAV; other formats take the op's
- * duration), or a music library piece rendered to MP3 by the CLI's synthesizer
+ * duration), a `.gladsound` rendered to WAV, or a music library piece rendered to MP3 by the CLI's synthesizer
  * (`music render`), with its score (video.md, 1, Score snapshot). Built-in sounds need nothing.
  */
 import { readFileSync, statSync } from 'node:fs'
 import { basename, extname, isAbsolute, resolve } from 'node:path'
 import { isWav, readWav } from '@gladoffice/audio-core/wav'
+import { soundFileWav } from '@gladoffice/music-core/sound-file'
 import { audioRequests } from '@gladoffice/artboard/agent/video-ops'
 import type { ResolvedAudio } from '@gladoffice/artboard/agent/op-common'
 import type { ArtboardDocument, AudioClip } from '@gladoffice/artboard/types'
@@ -29,6 +30,7 @@ const MIME: Record<string, string> = {
   oga: 'audio/ogg',
   flac: 'audio/flac',
   webm: 'audio/webm',
+  gladsound: 'audio/wav',
 }
 
 /** an addAudioClip op whose source could not be read: the batch is refused naming it */
@@ -54,7 +56,8 @@ function readFile(path: string, ctx: PathContext): ResolvedAudio {
     throw new Error(`no audio file "${path}"`)
   }
   if (size > CLIP_MAX_BYTES) throw new Error(`"${path}" is over 50 MB`)
-  const bytes = new Uint8Array(readFileSync(local))
+  const file = new Uint8Array(readFileSync(local))
+  const bytes = ext === 'gladsound' ? soundFileWav(file) : file
   let duration: number | undefined
   if (isWav(bytes)) {
     const wav = readWav(bytes)

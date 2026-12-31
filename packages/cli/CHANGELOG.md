@@ -67,6 +67,7 @@
 ### Added
 
 - `convert film.glad --to deck` (MCP `convert`) makes a presentation of a video, `film-deck.glad`: each scene is a slide on its own clock, for pause points to be added. The warning `video_parts_dropped` names the audio tracks, captions and film look it leaves out.
+- `.gladsound`, a sound effect as synthesizer layers (docs/format/gladsound.md): `audio read`, `apply`, `check`, `render` and `info` take one; `insertSound` and `replaceSound` take `document`, the layers as an object, in place of `sound` or `file`; `audio apply new.gladsound` with `insertSound` first makes the file; `audio read` gives it as `clips[].gladsound`; a video's `addAudioClip {file}` takes one, rendered to WAV. A `.gladaudio` that holds one is minor 4.
 - `svg export` and `convert` of an SVG to PNG, WebP, PDF or a plain SVG (MCP `convert`) take `--ids a,b`, which writes only those layers, cropped to what they draw, and `--artboards`, which writes every artboard as a file named after it, in a folder (`svg export`) or a `.zip`.
 - `pdf apply` (MCP `pdf_apply`) takes `pdf_accessibility_set`: the Tab order of form fields (`tabOrder` `auto`, `structure` or `rows`), and for the figures of a tagged PDF alternative text (`alt`) or the mark `decorative`. `pdf read --with accessibility` also lists `pages_without_text` and `figures_without_alt`.
 - `image apply` (MCP `image_apply`): `flare` and `rainbow`, light at a place of the picture (`placeX`, `placeY` in % of its width and height). `applyLook {asLayer: true}` adds the look as a group of adjustment layers over everything below instead of changing pixels, for the 12 looks made of adjustments alone.
@@ -78,6 +79,7 @@
 - `convert <files> --recipe <file> --out <folder>` (MCP `recipe`): runs a recipe saved in the app's Batch convert, a list of steps such as OCR, compress, watermark and an export format, on every file. Without files it checks the recipe and prints its steps.
 - `pdf apply --region <XX>` (MCP `pdf_apply` `region`) writes the `{date}` and `{time}` of headers, footers and page numbers as that region does; without it they follow the computer’s region.
 - `pdf apply` `pdf_ocr`: the warning `pages_not_read` names the pages whose text could not be recognized.
+- `setShowSettings` puts a recorded talk's camera picture anywhere: `camera.place` (`[x, y]`, 0 to 1, in place of `corner`), and `camera.shape` takes `hexagon` and `heart` too.
 - `convert talk.glad --to mp4 --recording` (`webm` too; MCP `recording`) writes the talk recorded while presenting as a video: its voice, the camera picture, the slides and the builds when they were clicked. `design read` shows `recording: {duration, slides, camera?}`, the op `removeRecording` deletes it (`only: "camera"`: its camera picture), and `setShowSettings` `camera: {corner, size, shape, hidden}` changes how that picture is shown.
 - `svg apply` (MCP `svg_apply`): `autoRig` gives a drawn person whose layers are named for the standard rig its bones, IK and motions; `svg read` hints at it when the names fit.
 - `svg apply` (MCP `svg_apply`): `setKeys` keys a bone's `scaleX`, its stretch along its own axis; `svg read --time` lists it.
@@ -397,6 +399,7 @@
 
 ### Changed
 
+- `sheet apply` (MCP `sheet_apply`): `addTableRow` at the end of a table lengthens the references to a whole column of its data (`SUM(B2:B10)`, names, charts, rules), as Excel does. A running total (`B$2:B10`) stays.
 - OCR of a scanned PDF (`pdf apply` with `pdf_ocr`, `convert`, a recipe's OCR step; MCP `pdf_apply`, `convert`) reads up to four pages at once when cores and free memory allow it (it was two): eight pages in 10 s instead of 15 s.
 - `render` (MCP `render`) of a design or presentation with 24 pages or more draws them in two browsers when cores and free memory allow it, about 1.6 times as fast; the files are the same.
 - `convert` of an `.svg` to PDF writes vectors only where they look as the drawing does. A drawing with an effect, a mask, a see-through group of several layers or a font the export does not carry goes in as a picture, with a `pdf_export` warning; without a local browser the vectors stay, with a warning for each thing they leave out. `--page-size a4|letter` fits the drawing on that paper. `svg export --format pdf` always writes vectors.

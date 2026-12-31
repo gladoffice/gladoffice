@@ -13,6 +13,8 @@ import type {
   Page,
   Template,
 } from '../types'
+import { cleanClipShape } from '../animation/clip-shape'
+import { cameraBox, placeOf, setCameraLook } from './camera'
 import type { TalkCamera, TalkRecording } from '../types-show'
 import { createDocument, createShape, createText } from '../utils/factory'
 import { planVideo } from '../export/video/plan'
@@ -237,6 +239,28 @@ describe('a recorded talk as a video', () => {
     expect(round[0]).toMatchObject([
       { x: 38, y: 38, width: 432, height: 432, clipShape: { circle: [50, 50, 50] } },
     ])
+    // anywhere on the slide, whole at each edge
+    const placed = (look: Partial<TalkCamera>) => pictures(look)[0]![0]!
+    expect(placed({ place: [0.5, 0], shape: 'hexagon' })).toMatchObject({
+      ...{ x: 802, y: 0, width: 317, height: 275 },
+      clipShape: { polygon: [25, 0, 75, 0, 100, 50, 75, 100, 25, 100, 0, 50] },
+    })
+    const heart = placed({ place: [1, 1], shape: 'heart' })
+    expect([heart.x + heart.width, heart.y + heart.height]).toEqual([1920, 1080])
+    expect(cleanClipShape(heart.clipShape)).toEqual(heart.clipShape)
+  })
+
+  it('a camera picture in a corner is moved from where it is, and a corner takes it back', () => {
+    const slide = { width: 1920, height: 1080 }
+    const camera: TalkCamera = { clips: [] }
+    setCameraLook(camera, { place: placeOf(camera, slide) })
+    expect(camera.place).toEqual([0.97, 0.95])
+    const [free, corner] = [camera, {}].map((look) => cameraBox(look, slide))
+    expect(Math.abs(free!.x - corner!.x) + Math.abs(free!.y - corner!.y)).toBeLessThan(15)
+    setCameraLook(camera, { size: 'large' })
+    expect(camera.place).toBeDefined()
+    setCameraLook(camera, { corner: 'bottom-right' })
+    expect(camera).toEqual({ clips: [], size: 'large' })
   })
 
   it('a camera clip runs on over a split of its slide', () => {

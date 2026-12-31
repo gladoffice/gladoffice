@@ -19,6 +19,7 @@ import { exportPptx, importPptx, savePptxOnto } from '../src/index'
 
 const SLIDE = 'ppt/slides/slide1.xml'
 const RED = '<a:solidFill><a:srgbClr val="FF0000"/></a:solidFill>'
+const UNSEEN = '<a:noFill/>'
 /** 200 × 100 on a slide 1280 wide, 300 × 150 px here */
 const [CX, CY] = [1905000, 952500]
 
@@ -112,8 +113,9 @@ describe('text in a preset shape', () => {
     expect(await box(wrap)).toEqual([-19, 0, 300, 150])
     expect(await box({ ...wrap, align: 'r' })).toEqual([-37, 0, 300, 150])
     expect(await box({ ...wrap, align: 'l' })).toEqual([0, 0, 263, 150])
-    // text alone keeps the whole box: its size is the shape's
-    expect(await box({ prst: 'chevron', look: '<a:noFill/>' })).toEqual([300, 150, 300, 150])
+    // an unseen shape keeps that part too; one without such a part is its text alone
+    expect(await box({ prst: 'chevron', look: UNSEEN })).toEqual([75, 0, 150, 150])
+    expect(await box({ prst: 'pie', look: UNSEEN })).toEqual([300, 150, 300, 150])
   })
 
   const EVERY = Object.keys(OOXML_SHAPES).map((prst) => ({ prst }))
@@ -192,16 +194,52 @@ describe('text in a preset shape', () => {
     expect(placed(back)).toEqual([])
   })
 
+  it.each([
+    ['resized', resize],
+    ['moved', EDITS[1]![2]],
+    ['filled', (_g, s) => void (s.fill = '#ff0000')],
+    ['whose text is moved by hand', EDITS[8]![2]],
+  ] as [string, Edit][])(
+    'the text of an unseen shape stays in its part of it: one %s',
+    async (_, edit) => {
+      const unseen = SOME.filter((made) => made.prst !== 'rect').map((m) => ({
+        ...m,
+        look: UNSEEN,
+      }))
+      const { now, back } = await through(unseen, edit)
+      expect(placed(back)).toEqual(placed(now))
+    },
+  )
+
   it('a text alone in a preset shape is resized with it', async () => {
-    const alone = [{ prst: 'chevron', look: '<a:noFill/>' }]
+    const alone = [{ prst: 'pie', look: UNSEEN }]
     const { now, back } = await through(alone, (el) => void (el.width *= 1.5))
     expect(placed(back)).toEqual(placed(now))
+  })
+
+  it('the text of an unseen shape with effects by paragraph is alone', async () => {
+    const zip = unzipSync(deck([{ prst: 'chevron', look: UNSEEN }]))
+    const timing =
+      '<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst>' +
+      '<p:set><p:cBhvr><p:cTn id="2" dur="1"/><p:tgtEl><p:spTgt spid="10"><p:txEl><p:pRg st="0" end="0"/></p:txEl></p:spTgt></p:tgtEl></p:cBhvr></p:set>' +
+      '</p:childTnLst></p:cTn></p:par></p:tnLst></p:timing>'
+    zip[SLIDE] = strToU8(strFromU8(zip[SLIDE]!).replace('</p:sld>', `${timing}</p:sld>`))
+    const { doc } = await importPptx(zipSync(zip))
+    expect(doc.pages[0]!.elements.map((el) => el.type)).toEqual(['text'])
+  })
+
+  it("an unseen shape's shadow falls on its text", async () => {
+    const shadow =
+      '<a:effectLst><a:outerShdw blurRad="38100" dist="38100" dir="2700000"><a:srgbClr val="000000"/></a:outerShdw></a:effectLst>'
+    const { back } = await through([{ prst: 'chevron', look: UNSEEN + shadow }], resize)
+    const [shape, text] = (back[0] as GroupElement).children as [ShapeElement, TextElement]
+    expect([!!shape.shadow, !!text.shadow]).toEqual([false, true])
   })
 
   it('a save without an edit changes nothing, a move only the place', async () => {
     const still = await through(EVERY)
     expect(slideOf(still.out.bytes)).toBe(slideOf(still.bytes))
-    const alone = [{ prst: 'chevron', look: '<a:noFill/>' }]
+    const alone = [{ prst: 'chevron', look: UNSEEN }]
     expect(slideOf((await through(alone)).out.bytes)).toBe(slideOf(deck(alone)))
     const { bytes, out } = await through([{ prst: 'chevron' }], (g) => void (g.x += 40))
     const plain = (xml: string) => xml.slice(xml.indexOf('<p:spPr>')).replace(/<a:off [^>]*>/g, '')

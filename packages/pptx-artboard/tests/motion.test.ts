@@ -10,10 +10,12 @@ import {
   createChart,
   createDocument,
   createImage,
+  createMedia,
   createPage,
   createShape,
   createText,
   effectsOf,
+  type Page,
   type TextElement,
 } from '@gladoffice/artboard/model'
 import {
@@ -52,6 +54,122 @@ it('automatic effects that play in another order than their objects are painted 
     [1, 500],
     [2, 1500],
     [0, 3000],
+  ])
+})
+
+it("a text's exit by word is the whole text's in PowerPoint, and the notice names it", async () => {
+  const doc = createDocument({ width: 1000, height: 500 })
+  const word = { params: { split: 'word' } }
+  doc.pages[0]!.elements = [
+    createText({ text: 'Two words', animation: fx('fly-out-up', word) }),
+    createText({
+      text: 'Two words',
+      y: 200,
+      animation: fx('zoom-out', { params: { split: 'none' } }),
+    }),
+    // a shape leaves as one, as here
+    createShape({ x: 600, animation: fx('fade-out', word) }),
+  ]
+  const result = await exportPptx(doc)
+  expect(getSlideAnimations((await openPptx(result.bytes)).deck.slides[0]!)).toHaveLength(3)
+  expect(result.notice).toEqual([{ page: 0, kind: 'animation-effect', element: 'fly-out-up' }])
+})
+
+/** what each click plays: the place of its object on the page, and its start from the click */
+const clickStarts = (page: Page) =>
+  buildTimeline(page).clicks.map((click) => {
+    let clock = 0
+    return click.map((s) => [page.elements.findIndex((el) => el.id === s.id), (clock += s.delay)])
+  })
+
+it('effects of one click that play in another order than their objects are painted keep their starts', async () => {
+  const doc = createDocument({ width: 1000, height: 500 })
+  const click = (delay: number, order = 1) => ({
+    animation: fx('fade', { trigger: 'click', order, delay }),
+  })
+  doc.pages[0]!.elements = [
+    createShape(click(3000)),
+    createShape({ x: 300, ...click(-2500) }),
+    createShape({ x: 600, ...click(1000) }),
+    createShape({ x: 800, ...click(0, 2) }),
+  ]
+  const starts = [
+    [
+      [0, 3000],
+      [1, 500],
+      [2, 1500],
+    ],
+    [[3, 0]],
+  ]
+  const once = await importPptx((await exportPptx(doc)).bytes)
+  expect(clickStarts(once.doc.pages[0]!)).toEqual(starts)
+  const twice = await importPptx((await exportPptx(once.doc)).bytes)
+  expect(clickStarts(twice.doc.pages[0]!)).toEqual(starts)
+})
+
+it.each([
+  ['column', 'click'],
+  ['pie', 'click'],
+  ['column', 'auto'],
+] as const)(
+  'what plays after a %s chart that grows on the same %s keeps its start',
+  async (type, trigger) => {
+    const doc = createDocument({ width: 1000, height: 500 })
+    const chart = createChart({ type })
+    const click = trigger === 'click'
+    chart.animation = fx('chart-grow', { trigger, order: click ? 1 : -1, duration: 1000 })
+    doc.pages[0]!.elements = [
+      chart,
+      createShape({ animation: fx('fade', { trigger, order: click ? 1 : 0, delay: 900 }) }),
+    ]
+    const shape = (page: Page) => {
+      if (click) return clickStarts(page)[0]!.find(([i]) => i === 1)![1]
+      let clock = 0
+      const starts = buildTimeline(page).auto.map((s) => [s.id, (clock += s.delay)] as const)
+      return starts.find(([id]) => id === page.elements[1]!.id)![1]
+    }
+    const once = (await importPptx((await exportPptx(doc)).bytes)).doc
+    const twice = (await importPptx((await exportPptx(once)).bytes)).doc
+    expect(shape(once.pages[0]!)).toBe(shape(doc.pages[0]!))
+    expect(shape(twice.pages[0]!)).toBe(shape(doc.pages[0]!))
+  },
+)
+
+it("an effect after another one keeps its own delay in PowerPoint's own timing", async () => {
+  const doc = createDocument({ width: 1000, height: 500 })
+  doc.pages[0]!.elements = [0, 300, 600].map((x) =>
+    createShape({ x, animation: fx('fade', { trigger: 'click', order: 1 }) }),
+  )
+  const files = unzipSync((await exportPptx(doc)).bytes)
+  const name = 'ppt/slides/slide1.xml'
+  const xml = strFromU8(files[name]!)
+  // PowerPoint's nodes: what comes after an effect is in a node that starts at its end
+  const effects = [
+    ...xml.matchAll(/<p:par><p:cTn\b[^>]*presetClass=(?:(?!<p:par>).)*?<\/p:cTn><\/p:par>/gs),
+  ]
+  expect(effects).toHaveLength(3)
+  const own = (i: number, type: string, delay: number) =>
+    effects[i]![0].replace(/nodeType="\w+"/, `nodeType="${type}"`).replace(
+      /delay="\d+"/,
+      `delay="${delay}"`,
+    )
+  const after =
+    '</p:childTnLst></p:cTn></p:par><p:par><p:cTn id="99" fill="hold"><p:stCondLst>' +
+    '<p:cond delay="500"/></p:stCondLst><p:childTnLst>'
+  files[name] = strToU8(
+    xml.replace(
+      effects.map((e) => e[0]).join(''),
+      () =>
+        own(0, 'clickEffect', 0) + after + own(1, 'afterEffect', 200) + own(2, 'withEffect', 100),
+    ),
+  )
+  const { doc: back } = await importPptx(zipSync(files))
+  expect(clickStarts(back.pages[0]!)).toEqual([
+    [
+      [0, 0],
+      [1, 700],
+      [2, 600],
+    ],
   ])
 })
 
@@ -851,6 +969,93 @@ describe('effects only PowerPoint has (docs/spec/pptx-mapping.md, Animations)', 
       duration: 750,
     })
   })
+})
+
+it("a second motion path starts where the first ends, counted from the shape's place in the file", async () => {
+  const doc = createDocument({ width: 1000, height: 500 })
+  const paths = ['M 0 0 L 200 100', 'M 0 0 L 0 -50', 'M 0 0 L 100 0']
+  const [animation, ...animations] = paths.map((path, order) => fx('path', { path, order }))
+  doc.pages[0]!.elements = [{ ...createShape(), animation, animations }]
+  const { bytes } = await exportPptx(doc)
+  const inFile = async (file: Uint8Array) =>
+    getSlideAnimations((await openPptx(file)).deck.slides[0]!).map((a) => a.motionPath)
+  const absolute = ['M 0 0 L 0.2 0.2', 'M 0.2 0.2 L 0.2 0.1', 'M 0.2 0.1 L 0.3 0.1']
+  expect(await inFile(bytes)).toEqual(absolute)
+  const { doc: back, source } = await importPptx(bytes)
+  const el = back.pages[0]!.elements[0]!
+  expect(effectsOf(el).map((a) => a.path)).toEqual(paths)
+  // the last one follows when the one before goes
+  const now = structuredClone(back)
+  now.pages[0]!.elements[0]!.animations!.shift()
+  const saved = await savePptxOnto(now, { bytes, source, snapshot: back })
+  expect(await inFile(saved.bytes)).toEqual([absolute[0], 'M 0.2 0.2 L 0.3 0.2'])
+})
+
+it('what plays over a pause point stops there and goes on after the click', async () => {
+  const doc = createDocument({ width: 1000, height: 500 })
+  doc.kind = 'deck'
+  const clip = {
+    ...createMedia({
+      kind: 'audio',
+      src: 'data:audio/mpeg;base64,SUQzAwAAAAAAAA==',
+      mimeType: 'audio/mpeg',
+    }),
+    duration: 60000,
+  }
+  const page = doc.pages[0]!
+  page.elements = [
+    { ...createShape(), animation: fx('path', { path: 'M 0 0 L 200 0', at: 500, duration: 1000 }) },
+    clip,
+  ]
+  page.timeline = { length: 3000, segments: [{ start: 0 }, { start: 1000 }] }
+  const { bytes } = await exportPptx(doc)
+  const anims = getSlideAnimations((await openPptx(bytes)).deck.slides[0]!)
+  const click = anims.findIndex((a) => a.trigger === 'onClick')
+  const plays = (list: typeof anims) => list.map((a) => [a.effect, a.durationMs, a.motionPath])
+  expect(plays(anims.slice(0, click))).toEqual([
+    ['mediaPlay', 0, undefined],
+    ['motionPath', 500, 'M 0 0 L 0.1 0'],
+    ['mediaPause', 0, undefined],
+  ])
+  // the click that lets the clip go on does not end it
+  const { bodySuffix } = (await openPptx(bytes)).deck.slides[0]!
+  expect(/<p:audio\b[\s\S]*?<\/p:audio>/.exec(bodySuffix)![0]).not.toContain('onNext')
+  // PowerPoint's Pause lets a paused clip go on
+  expect(plays(anims.slice(click)).sort()).toEqual([
+    ['mediaPause', 0, undefined],
+    ['motionPath', 500, 'M 0.1 0 L 0.2 0'],
+  ])
+  const { doc: back } = await importPptx(bytes)
+  const sound = back.pages[0]!.elements.find((el) => el.type === 'media')!
+  expect(effectsOf(sound).map((a) => [a.effect, a.trigger])).toEqual([
+    ['play', 'auto'],
+    ['pause', 'auto'],
+    ['play', 'click'],
+  ])
+})
+
+it("one object's automatic effects listed out of turn keep their starts", async () => {
+  const doc = createDocument({ width: 1000, height: 500 })
+  doc.pages[0]!.elements = [
+    createShape({ animations: [fx('fade', { delay: 1500 }), fx('spin', { delay: -1000 })] }),
+  ]
+  const files = unzipSync((await exportPptx(doc)).bytes)
+  const name = 'ppt/slides/slide1.xml'
+  const xml = strFromU8(files[name]!)
+  const effects = [
+    ...xml.matchAll(/<p:par><p:cTn\b[^>]*presetClass=(?:(?!<p:par>).)*?<\/p:cTn><\/p:par>/gs),
+  ].map((e) => e[0])
+  expect(effects).toHaveLength(2)
+  const typed = (effect: string, as: string) =>
+    effect.replace(/nodeType="\w+"/, /nodeType="\w+"/.exec(as)![0])
+  const [spin, fade] = effects as [string, string]
+  const swapped = xml.replace(spin + fade, () => typed(fade, spin) + typed(spin, fade))
+  expect(swapped).not.toBe(xml)
+  files[name] = strToU8(swapped)
+  const { doc: back } = await importPptx(zipSync(files))
+  let clock = 0
+  const starts = buildTimeline(back.pages[0]!).auto.map((s) => [s.effect, (clock += s.delay)])
+  expect(Object.fromEntries(starts)).toEqual({ fade: 1500, spin: 500 })
 })
 
 it('a motion path keeps its length on the page when the deck is resized', async () => {

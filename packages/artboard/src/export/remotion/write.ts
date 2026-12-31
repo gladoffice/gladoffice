@@ -21,6 +21,7 @@ import type { Lossy } from '../hyperframes/motion'
 import type { LineMeasurer } from '../../keep/fit'
 import { embedCards } from '../embed-cards'
 import { cssExpr, markupJsx } from './jsx'
+import { letteredTexts, letterStyles, splitLetters } from './letters'
 import { CLAMP, FPS, frames, sceneStyles } from './motion'
 import { enterOf, noneEnter, overlapOf, type Enter } from './transitions'
 import { moveOverlap, planeStyles, revealStyles, sceneDrives, worldStyles } from './fly-through'
@@ -166,8 +167,10 @@ function sceneFile(
     const w = timeWindow(times[id]!, clipMs)
     return { from: frames(w.start), to: frames(w.start + w.duration) }
   }
+  const lettered = letteredTexts(p.timeline)
   const motion = sceneStyles(p.timeline, {
     length,
+    lettered,
     clicks: p.clicks,
     texts: pageTexts(page),
     windowOf: (id) => {
@@ -175,6 +178,8 @@ function sceneFile(
       return owner ? windowFrames(owner) : undefined
     },
   })
+  const letters = letterStyles(motion.letters)
+  for (const key of lettered.keys()) if (!motion.letters.has(key)) lettered.delete(key)
   const names = namesOf(page)
   for (const [id, what] of motion.lossy) leftOut.push({ id, name: names.get(id) ?? id, what })
   const els = new Map<string, CanvasElement>()
@@ -189,9 +194,12 @@ function sceneFile(
     markup,
     {
       files,
-      prepare: (root) => embedCards(root, els),
+      prepare: (root) => {
+        embedCards(root, els)
+        splitLetters(root, lettered)
+      },
       styleOf: (key) => {
-        const own = motion.styles.get(key)
+        const own = motion.styles.get(key) ?? letters.get(key)
         const share = reveal?.get(key)
         if (!share) return own
         // of the element's own opacity, as the video export draws it (`revealPage`)

@@ -970,6 +970,11 @@ lane of Music's piano roll (music/editor.md, Curves). Enter adds a point at the 
 `packages/audio-core/tests/track-curves.test.ts`, `the curve button shows the lane` in
 `apps/audio/tests/editor-commands.test.ts` and `e2e/web/track-curves.spec.ts`.
 
+### Synthesized sounds (2026-12-31)
+
+A `.gladsound` is a clip's source in the same way as a score (next section), with a panel for its
+layers and a Save of its own: sound-effects.md, `.gladsound` documents.
+
 ### Score tracks (2026-12-30)
 
 A song among the recorded tracks (decision 2026-12-08): a clip whose source is a `.gladmusic`.

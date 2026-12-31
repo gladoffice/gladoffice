@@ -78,7 +78,17 @@ The first released version (Alpha): `workbook.json` with its `info` (the common 
 the `.gst` sheet files, styles, names, the layout marks and the declared normalisations, as
 [gladsheet.md](gladsheet.md) describes them.
 
+## .gladsound
+
+### 1.0
+
+New (2026-12-31): a sound effect as layers of synthesizer recipes ([gladsound.md](gladsound.md)).
+
 ## .gladaudio
+
+### 1.4
+
+- A `.gladsound` among the sounds: `media/….gladsound` ([gladaudio.md](gladaudio.md), Media).
 
 ### 1.3
 

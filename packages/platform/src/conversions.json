@@ -1029,7 +1029,7 @@
     {
       "kind": "audio",
       "category": "audio",
-      "opens": ["mp3", "wav", "m4a", "flac", "ogg", "aac", "opus", "gladaudio"],
+      "opens": ["mp3", "wav", "m4a", "flac", "ogg", "aac", "opus", "gladaudio", "gladsound"],
       "targets": [
         {
           "id": "wav",

@@ -262,6 +262,13 @@
       "rank": "Owner"
     },
     {
+      "ext": ["gladsound"],
+      "name": "GladOffice sound",
+      "mimeType": "application/vnd.gladoffice.sound+json",
+      "role": "Editor",
+      "rank": "Owner"
+    },
+    {
       "ext": ["musicxml"],
       "name": "MusicXML score (GladOffice)",
       "mimeType": "application/vnd.recordare.musicxml+xml",
