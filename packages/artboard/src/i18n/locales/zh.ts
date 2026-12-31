@@ -3423,8 +3423,8 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     '此文本保持为文本：其字体或格式无法转换为轮廓。',
   'Record the screen': '录制屏幕',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    '你共享的屏幕、窗口或标签页会成为此视频中的一个场景，最长10分钟。任何内容都不会离开此设备。',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
   Microphone: '麦克风',
   'Zoom in where things happen': '在操作处放大',
   'This browser could not record the screen.': '此浏览器无法录制屏幕。',

@@ -3543,8 +3543,8 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'このテキストはテキストのままです。フォントまたは書式をアウトラインに変換できません。',
   'Record the screen': '画面を録画',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    '共有する画面、ウィンドウ、またはタブが、この動画のシーンになります（最長10分）。データが端末の外に出ることはありません。',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
   Microphone: 'マイク',
   'Zoom in where things happen': '操作した箇所をズーム',
   'This browser could not record the screen.': 'このブラウザーでは画面を録画できませんでした。',

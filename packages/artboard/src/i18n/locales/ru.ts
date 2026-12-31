@@ -3570,8 +3570,8 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'Этот текст останется текстом: его шрифт или форматирование нельзя преобразовать в кривые.',
   'Record the screen': 'Запись экрана',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'Экран, окно или вкладка, которыми вы поделитесь, станут сценой этого видео длиной не более 10 минут. Ничего не покидает устройство.',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
   Microphone: 'Микрофон',
   'Zoom in where things happen': 'Приближать места действий',
   'This browser could not record the screen.': 'Этому браузеру не удалось записать экран.',

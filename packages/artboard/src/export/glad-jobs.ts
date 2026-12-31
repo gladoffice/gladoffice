@@ -7,6 +7,7 @@ import type { GladReadNotes } from './glad-files'
 import {
   gladDocumentForWorker,
   gladDocumentFromWorker,
+  mediaOnce,
   type GladWireDocument,
 } from './glad-unknown'
 
@@ -68,6 +69,6 @@ export function createGladJob(): ServeHandle<GladJob, GladReply> {
     }
     const notes = request.notes
     const doc = await readGlad(request.bytes, notes)
-    return { doc: gladDocumentForWorker(doc), notes }
+    return { doc: mediaOnce(gladDocumentForWorker(doc)), notes }
   }
 }

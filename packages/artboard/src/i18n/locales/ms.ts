@@ -3595,8 +3595,8 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     'Teks ini kekal sebagai teks: fon atau pemformatannya tidak dapat ditukar kepada garis luar.',
   'Record the screen': 'Rakam skrin',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'Skrin, tetingkap atau tab yang anda kongsi menjadi babak video ini, paling lama 10 minit. Tiada apa-apa meninggalkan peranti ini.',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
   Microphone: 'Mikrofon',
   'Zoom in where things happen': 'Zum masuk pada tempat sesuatu berlaku',
   'This browser could not record the screen.': 'Pelayar ini tidak dapat merakam skrin.',

@@ -12,7 +12,7 @@ import {
   type GladReply,
   type GladWriteReply,
 } from './glad-jobs'
-import { gladDocumentForWorker, gladDocumentFromWorker } from './glad-unknown'
+import { gladDocumentForWorker, gladDocumentFromWorker, mediaOnce } from './glad-unknown'
 import { canUseGladWorker, createGladWorker } from './glad-worker'
 
 export {
@@ -79,7 +79,7 @@ export async function writeGlad(
   notes?: GladReadNotes,
 ): Promise<Uint8Array> {
   if (!canUseGladWorker()) return writeInline(doc, cache, notes)
-  const wire = gladDocumentForWorker(doc)
+  const wire = mediaOnce(gladDocumentForWorker(doc))
   const job = { op: 'write', doc: wire, cacheId: cache && idOf(cache) } as const
   const { bytes, resets } = await run<GladWriteReply>(job, async () => {
     const resets: string[] = []

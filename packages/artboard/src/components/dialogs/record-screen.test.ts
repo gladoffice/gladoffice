@@ -5,11 +5,13 @@
 import { flushSync } from 'svelte'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import type { OfficeFile } from '@gladoffice/platform'
+import { lastToast } from '../../../dev/src/toasts'
 import { effectsOf } from '../../animation/effects'
 import { createMedia } from '../../media/media'
 import { editor } from '../../store/editorStore.svelte'
 import { FakeRecorder, fakeRecorder, fakeStream } from '../../talk/fake-recorder'
 import { Takes } from '../../talk/takes'
+import { createShape } from '../../utils/factory'
 import type { ActionMark } from '../../video/action-zooms'
 import { closeEditor, openEditor, stubBrowser } from '../test-editor'
 import { ui } from '../uiState.svelte'
@@ -146,6 +148,44 @@ it('the recording lands in one undo step and its zooms in another', async () => 
   editor.undo()
   expect(elements()).toHaveLength(0)
   expect(editor.doc.audio ?? []).toHaveLength(0)
+})
+
+it('a recording of 25 minutes is three scenes, taken back by one undo after its zooms', async () => {
+  await openEditor([], { kind: 'video', width: 1920, height: 1080 })
+  // typing over the first cut
+  clip.marks = Array.from({ length: 20 }, (_, i) => ({
+    at: 595_000 + i * 500,
+    box: [0.2, 0.2, 0.25, 0.22],
+  }))
+  await record({ voice: true, camera: true })
+  await stopAt(25 * 60_000)
+  const zooms = () => editor.doc.pages.map(({ elements }) => effectsOf(elements[0]!).length)
+  await vi.waitFor(() => expect(zooms()).toEqual([1, 1, 0]))
+  expect(editor.doc.pages.map((page) => page.advanceAfter)).toEqual([600_000, 600_000, 300_000])
+  expect(editor.pageIndex).toBe(0)
+  expect(elements()).toHaveLength(6)
+  expect(editor.doc.audio).toHaveLength(1)
+  editor.undo()
+  expect(zooms()).toEqual([0, 0, 0])
+  editor.undo()
+  expect(editor.doc.pages).toHaveLength(1)
+  expect(elements()).toHaveLength(0)
+  expect(editor.doc.audio ?? []).toHaveLength(0)
+})
+
+it('a recording past the 30 minutes of the video is offered as a file', async () => {
+  const exportFile = vi.fn(async (_: OfficeFile) => true)
+  await openEditor([createShape({})], {
+    kind: 'video',
+    width: 1920,
+    height: 1080,
+    context: { exportFile } as never,
+  })
+  await record()
+  await stopAt(29 * 60_000 + 58_000)
+  await vi.waitFor(() => expect(exportFile).toHaveBeenCalledOnce())
+  expect(lastToast()?.text).toBe('A video is at most 30 minutes long.')
+  expect(editor.doc.pages).toHaveLength(1)
 })
 
 it('on the desktop the zooms follow the pointer', async () => {

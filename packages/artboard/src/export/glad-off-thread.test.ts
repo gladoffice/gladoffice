@@ -9,6 +9,7 @@ import {
   type WorkerLike,
   type WorkerScope,
 } from '@gladoffice/platform/timed-worker'
+import { createMedia } from '../media/media'
 import type { CanvasElement } from '../types'
 import { createDocument, createImage } from '../utils/factory'
 import { GLADOFFICE_MIME } from './formats'
@@ -172,6 +173,28 @@ it('writeGlad in a worker writes the bytes the page wrote', async () => {
   expect(cache.size).toBe(0)
   expect(await writeGlad(proxied, new Map())).toEqual(expected)
   expect(digest).toHaveBeenCalledTimes(1)
+})
+
+it('a clip several scenes play goes to the .glad worker and back once', async () => {
+  const { readGlad, writeGlad } = await import('./glad-package')
+  const doc = createDocument({ name: 'Recording', width: 100, height: 100 })
+  const src = `data:video/webm;base64,${Buffer.alloc(twoMiB, 7).toString('base64')}`
+  const clip = () => createMedia({ kind: 'video', src, mimeType: 'video/webm' })
+  doc.pages[0]!.elements = [clip(), clip(), clip()]
+  const job = await gladJob()
+  /** how often the clip's data is in each message, both ways */
+  const times: number[] = []
+  const count = (message: unknown) => times.push(JSON.stringify(message).split(src).length - 1)
+  page(async (request, call) => {
+    count(request)
+    const reply = await job(request, call)
+    count(reply)
+    return reply
+  })
+
+  const { pages } = await readGlad(await writeGlad(doc))
+  expect(pages[0]!.elements).toMatchObject([{ src }, { src }, { src }])
+  expect(times).toEqual([1, 0, 0, 1])
 })
 
 it('readGlad in a worker keeps unknown elements and the notes', async () => {

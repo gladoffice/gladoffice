@@ -16,6 +16,30 @@ export const isOpaque = (value: object): value is OpaqueJson => opaqueElement in
 export interface GladWireDocument {
   doc: ArtboardDocument
   opaque: { element: Json; payload: OpaquePayload }[]
+  /** long strings taken out of the tree, and where each belongs (`mediaOnce`) */
+  media?: { text: string; places: [holder: Json, key: string][] }[]
+}
+
+/** characters: shorter strings may be copied */
+const LONG_TEXT = 1024 * 1024
+
+/**
+ * `wire` with each embedded file once: structured clone copies a string as often as it meets it,
+ * and the scenes of a long recording share one of hundreds of megabytes.
+ */
+export function mediaOnce(wire: GladWireDocument): GladWireDocument {
+  const media = new Map<string, [Json, string][]>()
+  const visit = (holder: Json) => {
+    for (const [key, item] of Object.entries(holder)) {
+      if (item && typeof item === 'object') visit(item as Json)
+      if (typeof item !== 'string' || item.length < LONG_TEXT) continue
+      media.set(item, [...(media.get(item) ?? []), [holder, key]])
+      holder[key] = ''
+    }
+  }
+  visit(wire.doc as unknown as Json)
+  for (const { payload } of wire.opaque) visit(payload)
+  return { ...wire, media: [...media].map(([text, places]) => ({ text, places })) }
 }
 
 /**
@@ -38,7 +62,12 @@ export function gladDocumentForWorker(doc: ArtboardDocument): GladWireDocument {
 }
 
 /** Structured clone keeps each entry's reference to its element in the copied tree. */
-export function gladDocumentFromWorker({ doc, opaque }: GladWireDocument): ArtboardDocument {
+export function gladDocumentFromWorker({
+  doc,
+  opaque,
+  media = [],
+}: GladWireDocument): ArtboardDocument {
+  for (const { text, places } of media) for (const [holder, key] of places) holder[key] = text
   for (const { element, payload } of opaque) Object.assign(element, { [opaqueElement]: payload })
   return doc
 }

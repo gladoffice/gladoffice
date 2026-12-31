@@ -26,6 +26,8 @@ interface RecordingOptions {
   videoBitsPerSecond?: number
   /** ms after which it ends by itself */
   limit?: number
+  /** bytes after which it ends by itself */
+  maxBytes?: number
   onstart?: () => void
 }
 
@@ -42,7 +44,7 @@ export function recordScreen(stream: MediaStream, options: RecordingOptions = {}
 
 function record(
   stream: MediaStream,
-  { limit = Infinity, onstart, videoBitsPerSecond }: RecordingOptions,
+  { limit = Infinity, maxBytes = Infinity, onstart, videoBitsPerSecond }: RecordingOptions,
 ): ScreenRecording {
   const type = ['video/webm;codecs=vp9,opus', 'video/webm', 'video/mp4'].find((t) =>
     MediaRecorder.isTypeSupported(t),
@@ -53,14 +55,16 @@ function record(
   })
   const chunks: Blob[] = []
   let since = 0
+  let bytes = 0
   recorder.onstart = () => {
     since = performance.now()
     onstart?.()
   }
   recorder.ondataavailable = (e) => {
     if (e.data.size) chunks.push(e.data)
+    bytes += e.data.size
     // a timer would hardly run: the page is in the background while another window is recorded
-    if (since && performance.now() - since >= limit) stop()
+    if ((since && performance.now() - since >= limit) || bytes >= maxBytes) stop()
   }
   const done = new Promise<File | null>((resolve) => {
     recorder.onstop = () => {

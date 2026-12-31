@@ -3537,8 +3537,8 @@ export default {
   'This text stays text: its font or its formatting cannot be converted to outlines.':
     '이 텍스트는 텍스트로 유지됩니다. 글꼴 또는 서식을 윤곽선으로 변환할 수 없습니다.',
   'Record the screen': '화면 녹화',
-  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    '공유하는 화면, 창 또는 탭이 이 동영상의 장면이 됩니다(최대 10분). 어떤 것도 기기 밖으로 나가지 않습니다.',
+  'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.':
+    'The screen, window or tab you share becomes a scene of this video; after 10 minutes it goes on in the next one. Nothing leaves this device.',
   Microphone: '마이크',
   'Zoom in where things happen': '작업이 있는 곳 확대',
   'This browser could not record the screen.': '이 브라우저에서 화면을 녹화할 수 없습니다.',

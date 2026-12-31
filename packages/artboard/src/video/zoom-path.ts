@@ -22,13 +22,31 @@ const STOPS_A_STEP = (MAX_KEYFRAMES - 2) / 2
 
 const EASE = 'ease-in-out'
 
+/** no time to come back to rest between them */
+const near = (before: ZoomStop, stop: ZoomStop) => stop.at - before.until < 2 * ZOOM_MOVE
+
+/**
+ * The stops of a longer recording in its scene from `from` to `to` (ms), on the scene's clock. A
+ * cut never falls on the camera's way: it stays for the cut and leaves after it.
+ */
+export function stopsBetween(stops: readonly ZoomStop[], from: number, to: number): ZoomStop[] {
+  return stops.flatMap((stop, i) => {
+    const next = stops[i + 1]
+    const gone = next && near(stop, next) ? next.at : stop.until + ZOOM_MOVE
+    const leavesAt = (cut: number) => stop.until <= cut && cut < gone
+    const until = leavesAt(from) ? from + 1 : leavesAt(to) ? to : Math.min(stop.until, to)
+    if (until <= from || stop.at >= to) return []
+    const at = stop.at > from ? Math.max(stop.at - from, ZOOM_PAN + 1) : 0
+    return [{ ...stop, at, until: until - from }]
+  })
+}
+
 /** the places the camera goes to without coming back to rest between them */
 function trips(stops: readonly ZoomStop[]): ZoomStop[][] {
   const out: ZoomStop[][] = []
   for (const stop of stops) {
     const trip = out.at(-1)
-    const near = trip && stop.at - trip.at(-1)!.until < 2 * ZOOM_MOVE
-    if (!near) out.push([stop])
+    if (!trip || !near(trip.at(-1)!, stop)) out.push([stop])
     else if (trip.length < STOPS_A_STEP) trip.push(stop)
     // no time to come back to rest before it: the next one with time begins the next step
   }
