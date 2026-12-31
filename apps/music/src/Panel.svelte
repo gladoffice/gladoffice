@@ -350,6 +350,7 @@
         <button
           type="button"
           class="music-disclosure"
+          data-command="music.drumGrid"
           aria-expanded={drums}
           onclick={() => (drums = !drums)}>{t('drumGrid')}</button
         >
@@ -931,6 +932,7 @@
             <button
               type="button"
               class="music-tool"
+              data-command={`music.${add}`}
               title={t('generateHint')}
               disabled={!doc.sections.some((s) => s.bars.some((bar) => bar.chords?.length))}
               onclick={() => apply([{ op: 'addSection', name: t(name), generate }])}
