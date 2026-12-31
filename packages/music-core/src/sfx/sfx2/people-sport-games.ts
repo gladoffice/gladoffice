@@ -162,7 +162,7 @@ export const sport: Sfx1Module[] = [
       // the boot slaps the leather
       mix(out, burst(sr, rng, 1500, 0.9, 0.001, 0.011), sr, 0.003, 1.2)
       mix(out, sweep(sr, rng, 0.3, glide(1100, 500, 0.3), 1.2, swell(0.3, 0.5)), sr, 0.03, 0.07)
-      return room(out, sr, 0.7, 0.15)
+      return room(soft(out, 2.5), sr, 0.7, 0.15)
     },
   ),
 
