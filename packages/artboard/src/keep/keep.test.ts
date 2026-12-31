@@ -682,6 +682,39 @@ describe('keeping content', () => {
         ],
       ],
       [
+        'buenos-aires-running-review, page 5',
+        [
+          [100, 425, 420, 300],
+          [1390, 425, 420, 300],
+          [620, 860, 1150, 145],
+        ],
+      ],
+      [
+        'lane-into-story, page 6',
+        [
+          [0, 0, 458, 200],
+          [1222, 0, 478, 200],
+          [590, 492, 1100, 258],
+        ],
+      ],
+      [
+        'harvest-reading-room, page 4',
+        [
+          [10, 205, 430, 280],
+          [1240, 205, 430, 280],
+          [605, 10, 470, 165],
+        ],
+      ],
+      [
+        'measure-and-mend, page 6',
+        [
+          [0, 271, 390, 369],
+          [445, 0, 390, 271],
+          [890, 271, 390, 369],
+          [1335, 0, 390, 271],
+        ],
+      ],
+      [
         'a row whose first is wider',
         [
           [0, 0, 180, 100],
@@ -691,7 +724,7 @@ describe('keeping content', () => {
       ],
     ]
     for (const [name, boxes] of grids)
-      for (const n of [4, 5, 7]) {
+      for (const n of [4, 5, 6, 7]) {
         const items = boxes.map(([x, y, width, height]) => ({ x, y, width, height }))
         const { places, scale } = gridPlaces(items, n, { width: 1300, height: 700 })
         // a hair smaller, so that touching sides do not count

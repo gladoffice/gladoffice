@@ -12,7 +12,7 @@ import type {
   TextElement,
   TextParagraph,
 } from '../types'
-import { elementAabb } from '../utils/geometry'
+import { elementAabb, rectsIntersect } from '../utils/geometry'
 import { remapCtaBar, remapSync } from '../utils/pages'
 import { clonePageWithNewIds, scaleInternals } from '../utils/resize'
 import { sampleId } from '../utils/sample'
@@ -508,39 +508,38 @@ export function gridPlaces(
   const first = items.filter((b) => b.y < (tops[1] ?? Infinity)).sort((p, q) => p.x - q.x)
   const right = Math.max(...first.map((b) => b.x + b.width))
   const gap = first.length > 1 ? Math.max(0, first[1]!.x - first[0]!.x - first[0]!.width) : w * 0.1
-  const tall = Math.max(...first.map((b) => b.y + b.height)) - tops[0]!
-  const between = tops.length > 1 ? Math.max(0, tops[1]! - tops[0]! - tall) : gap
-  const under = Math.max(...items.map((b) => b.y + b.height)) + between
+  const between =
+    tops.length > 1 ? Math.max(0, tops[1]! - Math.max(...first.map((b) => b.y + b.height))) : gap
   // copies of the first item stand under the first row's, or in columns of their own width
   // where a narrower item leaves no room for one
   const fits = first.every((b, i) => !i || b.x - first[i - 1]!.x >= w)
-  const count = Math.max(1, Math.floor((right - first[0]!.x + gap) / (w + gap)))
-  const columns = fits
-    ? first
-    : Array.from({ length: count }, (_, i) => ({ x: first[0]!.x + i * (w + gap), y: tops[0]! }))
-  const cols = columns.length
-  // the last row of a regular grid is filled first
+  const cols = fits
+    ? first.length
+    : Math.max(1, Math.floor((right - first[0]!.x + gap) / (w + gap)))
+  const step = Math.max(...first.map((b) => b.y)) - tops[0]! + h + between
+  const under = Math.max(tops.at(-1)! + step, ...items.map((b) => b.y + b.height + between))
+  const at = (k: number): Box => {
+    const row = Math.floor(k / cols)
+    const { x, y } = fits
+      ? first[k % cols]!
+      : { x: first[0]!.x + (k % cols) * (w + gap), y: tops[0]! }
+    const top = tops[row] ?? under + (row - tops.length) * step
+    return { x, y: y - tops[0]! + top, width: w, height: h }
+  }
+  // the last row's free cells come first, unless one of them meets an item
   const cells = cols * tops.length
-  const regular =
-    fits && items.every((b, i) => Math.abs(b.x - columns[i % cols]!.x) <= gap && b.width <= w + gap)
-  const from = regular && items.length > cells - cols ? Math.min(items.length, cells) : cells
-  const layout = (place: (k: number) => { x: number; y: number }) => {
+  const free = Array.from({ length: cells }, (_, k) => at(k)).slice(items.length)
+  const taken = free.some((c) => items.some((b) => rectsIntersect(b, c)))
+  const from = taken ? cells : Math.min(items.length, cells)
+  const layout = (place: (k: number) => Box) => {
     const places = Array.from({ length: n }, (_, i) => items[i] ?? place(i - items.length))
-    const size = (i: number) => items[i] ?? items[0]!
-    const width = Math.max(...places.map((p, i) => p.x + size(i).width))
-    const height = Math.max(...places.map((p, i) => p.y + size(i).height))
+    const width = Math.max(...places.map((p) => p.x + p.width))
+    const height = Math.max(...places.map((p) => p.y + p.height))
     return { places, scale: Math.min(1, room.width / width, room.height / height) }
   }
-  const grid = layout((k) => {
-    const row = Math.floor((from + k) / cols)
-    const { x, y } = columns[(from + k) % cols]!
-    const top = tops[row] ?? under + (row - tops.length) * (tall + between)
-    return { x, y: y - tops[0]! + top }
-  })
+  const grid = layout((k) => at(from + k))
   const row =
-    tops.length === 1
-      ? layout((k) => ({ x: right + gap + k * (w + gap), y: columns[k % cols]!.y }))
-      : grid
+    tops.length === 1 ? layout((k) => ({ ...at(k % cols), x: right + gap + k * (w + gap) })) : grid
   const { places, scale } = row.scale >= grid.scale ? row : grid
   return { places: places.map(({ x, y }) => ({ x: x * scale, y: y * scale })), scale }
 }
