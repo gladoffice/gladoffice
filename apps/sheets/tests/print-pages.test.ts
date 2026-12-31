@@ -297,6 +297,59 @@ describe('buildPrintPages', () => {
     expect(printed[1]!.querySelector<HTMLElement>('.sheet-page-window')!.style.width).toBe('200px')
   })
 
+  it('title columns inside the print area stay in their place and repeat on the pages after them', () => {
+    // six 100px columns fit on a page; B and C are the titles
+    const layOut = (columns: number, over: Partial<EffectivePageSetup> = {}) => {
+      const request = buildSheetPrintPayload(
+        worksheet(1, [], columns),
+        setup({ titleColumns: { start: 1, end: 2 }, ...over }),
+        'Book',
+        'S',
+      )
+      const doc = new DOMParser().parseFromString(request.html, 'text/html')
+      const cells = Array.from(doc.querySelectorAll('tbody td'), (cell) => cell.textContent)
+      const printed = pages(buildPrintPages(doc, request, measure)).map((page) =>
+        Array.from(page.querySelectorAll<HTMLElement>('.sheet-page-window'), (window) => [
+          window.style.left,
+          window.style.width,
+          window.querySelector<HTMLElement>('.sheet-page-shift')?.style.marginLeft ?? '',
+        ]),
+      )
+      return { request, cells, printed }
+    }
+    const { cells, printed } = layOut(12)
+    expect(cells.slice(0, 4)).toEqual(['R1C1', 'R1C2', 'R1C3', 'R1C4'])
+    expect(printed).toEqual([
+      [['0px', '600px', '']],
+      [
+        ['0px', '200px', '-100px'],
+        ['200px', '400px', '-600px'],
+      ],
+      [
+        ['0px', '200px', '-100px'],
+        ['200px', '200px', '-1000px'],
+      ],
+    ])
+    // a page that starts among the titles, or before them, repeats none
+    expect(layOut(4, { colBreaks: [2] }).printed).toEqual([
+      [['0px', '200px', '']],
+      [['0px', '200px', '-200px']],
+    ])
+    // an area that ends before them has none, one after them has them on every page
+    expect(layOut(8, { printAreas: ['A1:A1', 'E1:F1'] }).cells).toEqual([
+      'R1C1',
+      'R1C2',
+      'R1C3',
+      'R1C5',
+      'R1C6',
+    ])
+    // the titles take no room on the first of the pages they are fitted to
+    const fit = { fitToPage: true, fitToWidth: 2, fitToHeight: 0 }
+    const fitted = layOut(12, fit)
+    expect(fitted.request.scale).toBeCloseTo(659.52 / 700, 2)
+    expect(fitted.printed).toHaveLength(2)
+  })
+
   it('columns that do not fit across the page print on further pages, down then over', () => {
     // ten 100px columns; A4 portrait between 0.7in margins is 659px wide: columns 1-6,
     // then 7-10. 60 rows of 20px are two pages down.

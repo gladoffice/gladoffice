@@ -223,18 +223,19 @@ export function buildSheetPrintPayload(
   const gridlines = setup.printGridlines
   const rowHeaderPt = headings ? 24 : 0
 
-  // Titles inside an area would change its order of columns on the first page.
-  const left = setup.titleColumns
-  const title = left && areas.every((a) => left.start <= a.startColumn) ? left : null
-  const titleColumns = title ? linesBetween(title.start, title.end, lines.column) : []
-  const isTitleColumn = (c: number) => title && c >= title.start && c <= title.end
+  const leftTitles = setup.titleColumns
+  // the title columns that stand to the left of an area's own on all of its pages
+  const headColumns = (area: PrintArea) =>
+    leftTitles && leftTitles.start <= area.startColumn
+      ? linesBetween(leftTitles.start, leftTitles.end, lines.column)
+      : []
   const widths: PrintAreaHeights[] = []
   let totalCells = 0
   for (const area of areas) {
     const rows = area.endRow - area.startRow + 1
     const columns = area.endColumn - area.startColumn + 1
     if (rows < 1 || columns < 1) throw new PrintError(t('appPrintNothing'))
-    const extra = titleColumns.filter((c) => c < area.startColumn || c > area.endColumn)
+    const extra = headColumns(area).filter((c) => c < area.startColumn || c > area.endColumn)
     totalCells += printedCells(area, lines, extra.length)
   }
   // the layout builds one HTML string and the PDF export a picture per page: a memory limit
@@ -262,6 +263,18 @@ export function buildSheetPrintPayload(
   }
   for (const range of areas) {
     const areaRows = linesBetween(range.startRow, range.endRow, lines.row)
+    const titleColumns = headColumns(range)
+    const isTitleColumn = (c: number) =>
+      leftTitles &&
+      leftTitles.start <= range.startColumn &&
+      c >= leftTitles.start &&
+      c <= leftTitles.end
+    // Excel leaves the others in their place and repeats them on the pages after it, as title rows
+    const staysTitle = (c: number) =>
+      leftTitles &&
+      leftTitles.start > range.startColumn &&
+      c >= leftTitles.start &&
+      c <= leftTitles.end
     const body = linesBetween(range.startColumn, range.endColumn, (c) => !isTitleColumn(c))
     const bodyColumns = body.filter(lines.column)
     const areaColumns = [...titleColumns, ...bodyColumns]
@@ -290,10 +303,15 @@ export function buildSheetPrintPayload(
         : 0,
     )
     const widthOf = (c: number) => columnWidthsPt[c - area.startColumn]!
-    if (titleColumns.length)
+    const repeated = [...titleColumns, ...bodyColumns.filter(staysTitle)]
+    if (repeated.length)
       widths.push({
-        repeatedHeightPt: rowHeaderPt + titleColumns.reduce((sum, c) => sum + widthOf(c), 0),
+        repeatedHeightPt: rowHeaderPt + repeated.reduce((sum, c) => sum + widthOf(c), 0),
         rowHeightsPt: bodyColumns.map(widthOf),
+        titlesInBody: {
+          from: bodyColumns.findLastIndex(staysTitle) + 1,
+          headPt: rowHeaderPt,
+        },
       })
     maxContentWidthPt = Math.max(
       maxContentWidthPt,
@@ -472,7 +490,7 @@ export function buildSheetPrintPayload(
     const colgroup = `<colgroup>${headings ? `<col class="hd" style="width:${rowHeaderPt}pt">` : ''}${areaColumns
       .map(
         (c) =>
-          `<col${isTitleColumn(c) ? ' class="hd"' : ''}${breakMark(breakColumns.has(c))} style="width:${round(columnWidthsPt[c - area.startColumn]!)}pt">`,
+          `<col${isTitleColumn(c) ? ' class="hd"' : staysTitle(c) ? ' data-title-column' : ''}${breakMark(breakColumns.has(c))} style="width:${round(columnWidthsPt[c - area.startColumn]!)}pt">`,
       )
       .join('')}</colgroup>`
     // As wide as its columns: a fixed table never widens a column for its text.

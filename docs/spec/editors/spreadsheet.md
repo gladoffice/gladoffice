@@ -1956,8 +1956,10 @@ start where the file says, and tell the even pages` (`print-pages.test.ts`).
       page 1 has rows 1, 2, 3, 4 and page 2 starts with row 3. Pages before them have none, and
       neither has a print area that ends above them; title rows above the print area repeat on all
       its pages. The page count and the fit-to-page scale count each page's own head. Title columns
-      that stand inside a print area do not repeat yet. Acceptance (unit,
-      `print-pages.test.ts`): `title rows below the first row stay in their place and repeat on the
+      follow the same rule across: those to the right of an area's first column stay in their place
+      and repeat only on the pages after them. Acceptance (unit,
+      `print-pages.test.ts`): `title columns inside the print area stay in their place and repeat on
+the pages after them`, `title rows below the first row stay in their place and repeat on the
 pages after them`, `pages before the title rows and an area that ends above them have none`,
       `fit to page counts title rows below the first row once on the first page`.
     - File › Export PDF writes the same pages with real text (`packages/pdf-text`,
