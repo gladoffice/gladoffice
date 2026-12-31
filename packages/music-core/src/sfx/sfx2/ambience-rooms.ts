@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Rooms, rides and public halls (docs/spec/sound-effects.md). */
-import { hit, swell } from '../dsp'
+import { hit, shape, swell } from '../dsp'
 import type { Sfx1Module } from '../sfx1/types'
 import { burst, hold, line, ramp, struck, sweep, thump } from './kit'
 import { homeAnimals } from './animals-home'
@@ -42,7 +42,7 @@ export const rooms: Sfx1Module[] = [
           [430, 1, 0.8],
         ]),
       )
-      c.near(dull(c, car, 420), 0.6, 0.2)
+      c.near(shape(dull(c, car, 420), c.sr, hold(5, 1.5, 1.8)), 0.6, 0.2)
       // the alarm clock beside the bed, two ticks a second
       for (let k = 0; k < 18; k++)
         c.near(knock(c, k % 2 ? 2900 : 3300, 0.004, STONE, 0.5), 0.2 + k / 2, k % 2 ? 0.24 : 0.32)
@@ -143,7 +143,7 @@ export const rooms: Sfx1Module[] = [
           at,
           gain,
         )
-        c.near(burst(c.sr, c.ev, 900, 0.8, 0.001, 0.014), at, 0.7 * gain)
+        c.near(burst(c.sr, c.ev, 900, 0.8, 0.001, 0.014), at, 1.2 * gain)
       }
       for (let k = 0; k < 6; k++) {
         const at = 0.35 + (k * 8) / 6
@@ -266,14 +266,14 @@ export const rooms: Sfx1Module[] = [
     'subway, underground, train, city, tunnel',
     1.3,
     (c) => {
-      c.bed(75, 0.8, 0.03)
-      c.bed(300, 0.6, 0.02)
+      c.bed(75, 0.8, 0.06)
+      c.bed(300, 0.6, 0.04)
       // the rails sing before the train is there, the air it pushes comes next, then the wheels
       const sing = (t: number) => ramp(t, 0, 2.6) * (1 - ramp(t, 2.7, 4))
       for (const [hz, g] of [
-        [2870, 0.05],
-        [3390, 0.04],
-        [4480, 0.03],
+        [2870, 0.1],
+        [3390, 0.08],
+        [4480, 0.06],
       ] as const)
         c.far(
           note(
@@ -286,7 +286,7 @@ export const rooms: Sfx1Module[] = [
           0.4,
           g,
         )
-      const train = c.part(6.6).pass(15, 6, 3.3, (p) => {
+      const train = c.part(6.6).pass(15, 14, 3.3, (p) => {
         const x = p.peaks(p.hiss('low', 2600), [
           [90, 1.2, 2.4],
           [330, 1, 1.4],
@@ -310,7 +310,7 @@ export const rooms: Sfx1Module[] = [
             )
         return x
       })
-      c.far(train, 1.9, 1.1)
+      c.far(shape(train, c.sr, hold(6.6, 1.4, 1.6)), 1.9, 0.8)
       for (const [at, hz] of [
         [8.35, 780],
         [9.2, 990],
@@ -372,7 +372,7 @@ export const rooms: Sfx1Module[] = [
     for (let k = 0; k < 26; k++) {
       const at = 0.1 + (k * 9.6) / 26
       c.far(thump(c.sr, 130, 72, 0.004, 0.035), at, k % 2 ? 0.42 : 0.5)
-      c.far(burst(c.sr, c.ev, 750, 0.9, 0.002, 0.016), at, 0.2)
+      c.far(burst(c.sr, c.ev, 750, 0.9, 0.002, 0.016), at, 0.35)
     }
     // a stack of plates is lifted and let down, then a bar is racked
     const plate = [1, 1.47, 2.09, 2.56, 3.9]
@@ -394,8 +394,8 @@ export const rooms: Sfx1Module[] = [
       [0.11, 0.6],
       [0.2, 0.3],
     ] as const) {
-      c.far(knock(c, 385, 0.2, STEEL, 0.9), 7.1 + late, 0.8 * g)
-      c.far(thump(c.sr, 110, 55, 0.003, 0.06), 7.1 + late, 0.8 * g)
+      c.far(knock(c, 385, 0.2, STEEL, 0.9), 7.1 + late, 0.45 * g)
+      c.far(thump(c.sr, 110, 55, 0.003, 0.06), 7.1 + late, 0.45 * g)
     }
     return [1.1, 0.4, 0.4]
   }),
@@ -494,7 +494,7 @@ export const rooms: Sfx1Module[] = [
         count: 7,
         pace: 0.86,
         hz: 185,
-        gain: 0.6,
+        gain: 0.9,
         click: 0.6,
         near: passing(7),
       })
@@ -504,8 +504,8 @@ export const rooms: Sfx1Module[] = [
         [4, 420],
         [6, 310],
       ] as const)
-        c.far(creak(c, 0.4, line([0, 50], [0.4, 30]), base), 0.58 + 0.86 * k, 0.3)
-      c.under(dull(c, murmur(c, 2, 0.4), 1500), 0.028, undefined, true)
+        c.far(creak(c, 0.4, line([0, 50], [0.4, 30]), base), 0.58 + 0.86 * k, 0.5)
+      c.under(dull(c, murmur(c, 2, 0.4), 1500), 0.012, undefined, true)
       for (const [late, hz] of [
         [0, 1568],
         [0.16, 2093],

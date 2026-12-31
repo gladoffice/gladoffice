@@ -138,7 +138,7 @@ export const outdoors: Sfx1Module[] = [
         ),
         0.04,
       )
-      c.far(dull(c, borrow(c, birds, 'seagulls'), 3000), 4.2, 0.3)
+      c.far(dull(c, borrow(c, birds, 'seagulls'), 3000), 4.2, 0.2)
       return FIELD
     },
   ),
@@ -201,7 +201,7 @@ export const outdoors: Sfx1Module[] = [
       }
       for (let k = 0; k < 8; k++) chirp(3650, 0.3 + 1.25 * k + 0.06 * c.ev.next(), 0.26)
       for (let k = 0; k < 7; k++) chirp(3910, 0.9 + (10 / 7) * k + 0.05 * c.ev.next(), 0.09)
-      c.far(dull(c, borrow(c, wildAnimals, 'wolf-howl'), 1500), 3.1, 0.34)
+      c.far(dull(c, borrow(c, wildAnimals, 'wolf-howl'), 1500), 3.1, 0.16)
       c.far(dull(c, borrow(c, wildAnimals, 'wolf-howl'), 800), 6.4, 0.13)
       // a little sand runs down
       c.near(
@@ -230,8 +230,8 @@ export const outdoors: Sfx1Module[] = [
       )
       // snow slides off a branch, falls and lands soft; the branch springs back
       for (const [at, g] of [
-        [2.2, 0.55],
-        [7.4, 0.35],
+        [2.2, 0.35],
+        [7.4, 0.25],
       ] as const) {
         c.near(
           sweep(c.sr, c.ev, 0.5, line([0, 2600], [0.5, 1500]), 0.7, swell(0.5, 1.6)),
@@ -331,15 +331,15 @@ export const outdoors: Sfx1Module[] = [
       }
       // the chimes stir twice
       const scale = [1046.5, 1174.7, 1396.9, 1568, 1760]
-      for (const [at, count] of [
-        [1.6, 5],
-        [6.3, 7],
+      for (const [at, count, g] of [
+        [1.6, 5, 0.67],
+        [6.3, 7, 0.67],
       ] as const)
         for (let k = 0; k < count; k++)
           c.far(
             tube(c, scale[Math.floor(c.ev.next() * 5)]!),
             at + 0.27 * k + 0.2 * c.ev.next(),
-            c.some(0.12, 0.34),
+            g * c.some(0.12, 0.34),
           )
       return [1, 0.2, 0.6]
     },
@@ -387,7 +387,7 @@ export const outdoors: Sfx1Module[] = [
     1.1,
     (c) => {
       const flow = c.drift(8)
-      c.bed(120, 0.6, 0.07, (t) => 0.8 + 0.4 * flow(t))
+      c.bed(120, 0.6, 0.045, (t) => 0.8 + 0.4 * flow(t))
       c.bed(420, 0.6, 0.03, (t) => 0.8 + 0.4 * flow(t))
       wind(c, 620, 0.03, 9)
       // horns down in the streets, and the houses' echoes
@@ -397,9 +397,9 @@ export const outdoors: Sfx1Module[] = [
         c.put(x, note(c, length, hz * 1.26, amps, hold(length, 0.015, 0.03)), 0)
         c.far(dull(c, x, 1100), at, gain)
       }
-      horn(392, 1.3, 0.16, 0.24)
-      horn(392, 1.56, 0.4, 0.26)
-      horn(330, 7.9, 0.55, 0.15)
+      horn(392, 1.3, 0.16, 0.45)
+      horn(392, 1.56, 0.4, 0.48)
+      horn(330, 7.9, 0.55, 0.3)
       c.near(borrow(c, birds, 'pigeon'), 3.1, 0.34)
       c.near(borrow(c, birds, 'wings'), 5.5, 0.45)
       // the ventilation on the roof
@@ -500,7 +500,7 @@ export const outdoors: Sfx1Module[] = [
         ),
       )
       // it is not there at once
-      c.near(c.part(3).shape(bee, hold(3, 0.9, 0.9)), 5.6, 0.18)
+      c.near(c.part(3).shape(bee, hold(3, 0.9, 0.9)), 5.6, 0.12)
       return FIELD
     },
   ),
