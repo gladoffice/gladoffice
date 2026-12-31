@@ -10,7 +10,7 @@ export type DiagramGroup = GroupElement & { diagram: Diagram }
 export function nodeOfChild(group: DiagramGroup, childId: string): string | undefined {
   const parts = group.diagramParts ?? {}
   const part = Object.hasOwn(parts, childId) ? parts[childId] : undefined
-  return part?.replace(/^(?:label|link):([^>]+).*$/, '$1')
+  return part?.replace(/^(?:label|link|more):([^>]+).*$/, '$1')
 }
 
 const linesOf = (text: string) =>
@@ -62,6 +62,11 @@ export function diagramOf(
   }
   return null
 }
+
+/** whether a child says how many nodes a collapsed branch hides: it opens it, and is no text to
+ * type in */
+export const isHiddenCount = (group: GroupElement | undefined, id: string): boolean =>
+  !!group?.diagramParts?.[id]?.startsWith('more:')
 
 /** the mind map or flowchart that a selected child is of, and the child's node (diagrams.md) */
 export function graphNodeOf(elements: readonly CanvasElement[], id: string) {

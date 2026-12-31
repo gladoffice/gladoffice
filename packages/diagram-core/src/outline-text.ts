@@ -128,6 +128,7 @@ export function diagramFromText(layout: DiagramLayout, text: string, previous?: 
       level,
       ...node,
       ...(was?.picture ? { picture: was.picture } : {}),
+      ...(was?.collapsed ? { collapsed: true as const } : {}),
     })
   })
   for (const { from, targets } of named) {

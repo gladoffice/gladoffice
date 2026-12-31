@@ -224,6 +224,37 @@ describe('diagram ops', () => {
   })
 })
 
+it('a branch collapses, and opens for what goes into it', () => {
+  let d = diagramFromText('mind-map', 'Root\n  A\n    a1\n  B')
+  const run = (op: unknown) => (d = applyDiagramOp(d, checkDiagramOp(op)).diagram)
+  const collapsed = () => d.nodes.flatMap((n) => (n.collapsed ? [n.id] : []))
+  run({ op: 'collapse', id: 'n2' })
+  expect(collapsed()).toEqual(['n2'])
+  expect(normalizeDiagram(JSON.parse(JSON.stringify(d)))).toEqual(d)
+  // the outline's text has all nodes, and an edit of it leaves the branch as it is
+  run({ op: 'setOutline', text: outlineText(d).replace('a1', 'a2') })
+  expect(collapsed()).toEqual(['n2'])
+  for (const op of [
+    { op: 'add', after: 'n2', child: true },
+    { op: 'demote', id: 'n4' },
+    { op: 'move', id: 'n4', to: 'n2' },
+    { op: 'expand', id: 'n2' },
+    // B goes under A, now a node of its own
+    { op: 'promote', id: 'n2' },
+  ]) {
+    const { diagram } = applyDiagramOp(d, checkDiagramOp(op))
+    expect(diagram.nodes.some((n) => n.collapsed)).toBe(false)
+  }
+  for (const op of [
+    { op: 'collapse', id: 'n2' },
+    { op: 'collapse', id: 'n4' },
+    { op: 'expand', id: 'n1' },
+  ])
+    expect(() => run(op)).toThrow(DiagramOpError)
+  const list = createDiagram('org-chart', ['A', 'B'], [0, 1])
+  expect(() => applyDiagramOp(list, { op: 'collapse', id: 'n1' })).toThrow(DiagramOpError)
+})
+
 describe('checkDiagramOp', () => {
   it('an op from outside is checked field by field with a sentence that says what is wrong', () => {
     const bad = (op: unknown) => {

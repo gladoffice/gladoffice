@@ -7195,6 +7195,9 @@
                       "additionalProperties": false
                     },
                     "maxItems": 20
+                  },
+                  "collapsed": {
+                    "const": true
                   }
                 },
                 "additionalProperties": false

@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // The flowchart: runs of steps in a column, a decision's branches side by side
 // (docs/spec/diagrams.md, Layouts). "Along" is the way the flow runs, "across" the other.
-import { childIndexes, type DiagramNode } from './model'
+import { childIndexes, type DiagramNode, type ShownLink } from './model'
 import {
   BOTTOM,
   boxFor,
+  hiddenLabel,
+  LABEL_FONT,
   largestEm,
   LEFT,
   RIGHT,
@@ -12,6 +14,7 @@ import {
   TOP,
   type Graph,
   type GraphBox,
+  type GraphLabel,
   type Point,
   type Side,
 } from './graph'
@@ -22,7 +25,6 @@ import { textSize } from './text-size'
 const STEP = 2.2
 const APART = 1.6
 const PASS = 1.2
-const LABEL_FONT = 0.85
 /** px: a flow whose text comes out smaller is turned into columns, if that helps this much */
 const READABLE = 14
 const WORTH = 1.3
@@ -52,6 +54,7 @@ export function flowchart(
   right: boolean,
   width: number,
   height: number,
+  hides: ReadonlyMap<string, number>,
 ): Graph {
   const boxes = nodes.map((node) => {
     const decision = node.kind === 'decision'
@@ -212,7 +215,12 @@ export function flowchart(
     const [a, c] = [along[i]!, across[i]! - broad(i) / 2]
     ;[b.x, b.y] = right ? [a, c] : [c, a]
   })
-  return drawLinks(nodes, boxes, flows, turns, at, right, labelSize)
+  // before the links: their labels keep off them
+  const counts = boxes.flatMap((b) => {
+    const count = hides.get(b.node.id)
+    return count ? [hiddenLabel(b, count, 'over')] : []
+  })
+  return drawLinks(nodes, boxes, flows, turns, at, right, labelSize, counts)
 }
 
 function drawLinks(
@@ -223,8 +231,9 @@ function drawLinks(
   at: ReadonlyMap<string, number>,
   right: boolean,
   labelSize: (text: string) => { width: number; height: number },
+  labels: GraphLabel[],
 ): Graph {
-  const graph: Graph = { boxes, links: [], labels: [] }
+  const graph: Graph = { boxes, links: [], labels }
   const drawn: (Drawn & { label?: { id: string; text: string }; order: number[] })[] = []
   const add = (
     from: number,
@@ -284,7 +293,9 @@ function drawLinks(
     for (const l of node.links ?? []) {
       const to = at.get(l.to)
       if (to === undefined || to === i) continue
-      const text = l.label ? { id: `link:${node.id}>${l.to}`, text: l.label } : undefined
+      const text = l.label
+        ? { id: `link:${node.id}>${(l as ShownLink).of ?? l.to}`, text: l.label }
+        : undefined
       add(i, to, route(boxes[i]!, boxes[to]!, boxes, drawn), text, [0, 1, 2])
     }
   const lines = drawn.flatMap((d) => segmentsOf(d.points))

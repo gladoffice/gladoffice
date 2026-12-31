@@ -6,7 +6,7 @@ import { graphLook } from './graph'
 import { smartArtAction } from './edit'
 import { editDiagram, nodeTextIds, syncDiagramText } from './element'
 import { carry, carryKey, dragBranch } from './branch-move'
-import { diagramNode, graphNodeOf } from './find'
+import { diagramNode, graphNodeOf, isHiddenCount } from './find'
 
 /** one action on the diagram element `id` is or is in; returns what to select next */
 function act(id: string, action: DiagramAction): string | undefined {
@@ -35,6 +35,12 @@ diagramNode.key = (id, e, typing = false) => {
   const hit = graphNodeOf(editor.page.elements, id)
   if (!hit || hit.group.locked || e.ctrlKey || e.metaKey || e.shiftKey) return false
   const { group, nodeId } = hit
+  if (isHiddenCount(group, id)) {
+    if (e.key === 'Enter' || e.key === 'F2') editSmartArt(id, 'expand')
+    // the others would type over the number or delete it
+    else if (e.key.length > 1 && e.key !== 'Delete' && e.key !== 'Backspace') return false
+    return true
+  }
   const label = group.diagramParts?.[id] !== nodeId
   const textId = label ? id : nodeTextIds(group)[nodeId]
   if (!typing && !label) {
@@ -44,6 +50,14 @@ diagramNode.key = (id, e, typing = false) => {
       if (carried !== true) editSmartArt(id, carried)
       return true
     }
+  }
+  // by its place: on a Mac the key types another sign with Alt
+  if (e.altKey && e.code === 'Period' && !typing && !label) {
+    const { diagram } = group
+    const node = diagram.nodes.find((n) => n.id === nodeId)
+    const action = node?.collapsed ? 'expand' : 'collapse'
+    if (canApplyAction(diagram, nodeId, action)) editSmartArt(id, action)
+    return true
   }
   if (e.altKey) {
     const move = Object.hasOwn(MOVES, e.key) ? MOVES[e.key as keyof typeof MOVES] : undefined

@@ -11,7 +11,7 @@ import { branchTarget, showBranchTarget } from '../components/canvas/flowMove.sv
 import { editor } from '../store/editorStore.svelte'
 import { startDrag } from '../utils/drag'
 import { deltaToLocal } from '../utils/transform'
-import { graphNodeOf, type DiagramGroup } from './find'
+import { graphNodeOf, isHiddenCount, type DiagramGroup } from './find'
 
 /** the shown nodes that can take the branch `nodeId`, in outline order, each with its shape's id */
 export function takers(group: DiagramGroup, nodeId: string): { node: string; id: string }[] {
@@ -71,7 +71,8 @@ function drawnBy(group: DiagramGroup, nodes: readonly DiagramNode[], i: number):
 
 /**
  * Starts a drag of the branch of the node that `id` draws; false when the press is not on a node
- * that can move, or asks for a copy. `root` holds the drawn page.
+ * that can move, or asks for a copy. `root` holds the drawn page. A click on the number of hidden
+ * nodes opens their branch.
  */
 export function dragBranch(
   e: PointerEvent,
@@ -81,8 +82,16 @@ export function dragBranch(
 ): boolean {
   if (e.altKey || e.ctrlKey || e.metaKey || editor.selection.length > 1) return false
   const hit = graphNodeOf(editor.page.elements, id)
-  if (!hit || hit.group.locked || hit.group.diagramParts?.[id] !== hit.nodeId) return false
+  if (!hit || hit.group.locked) return false
   const { group, nodeId } = hit
+  if (isHiddenCount(group, id)) {
+    startDrag(e, {
+      onMove: () => {},
+      onEnd: (moved, ev) => !moved && ev.type === 'pointerup' && run('expand'),
+    })
+    return true
+  }
+  if (group.diagramParts?.[id] !== nodeId) return false
   const to = takers(group, nodeId)
   if (!to.length) return false
   const parts = group.diagramParts!

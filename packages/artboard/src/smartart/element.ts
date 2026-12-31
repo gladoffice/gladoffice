@@ -103,6 +103,37 @@ const LAYOUT_LOOK = new Set([
 ])
 
 /**
+ * What a mind map or a flowchart draws; and after it, hidden, what its collapsed branches will
+ * draw, so that their own look is there when they open.
+ */
+function graphParts(
+  diagram: Diagram,
+  width: number,
+  height: number,
+  look: GraphLook,
+  idOf: (part: string, type: CanvasElement['type']) => string | undefined,
+): { el: CanvasElement; part: string }[] {
+  const drawn = graphChildren(diagram, width, height, look, idOf)
+  if (!diagram.nodes.some((n) => n.collapsed)) return drawn
+  const nodes = diagram.nodes.map(({ collapsed: _was, ...n }) => n)
+  const shown = new Map(drawn.map(({ el, part }) => [`${el.type} ${part}`, el.id]))
+  const parts = new Set(drawn.map(({ part }) => part))
+  const all = graphChildren(
+    { ...diagram, nodes },
+    width,
+    height,
+    look,
+    (part, type) => shown.get(`${type} ${part}`) ?? idOf(part, type),
+  )
+  return [
+    ...drawn,
+    ...all
+      .filter(({ part }) => part && !parts.has(part))
+      .map(({ el, part }) => ({ el: { ...el, hidden: true }, part })),
+  ]
+}
+
+/**
  * A mind map's or a flowchart's children (docs/spec/diagrams.md, Look): what the user changed
  * of a child, seen by drawing `was` (the diagram before the op) again, stays; without `was` the
  * layout is new and gives its look to all.
@@ -121,10 +152,10 @@ function drawGraph(
   }
   const idOf = (part: string, type: string) => partOf(part, type)?.id
   const given = new Map(
-    was ? graphChildren(was, width, height, look, idOf).map(({ el }) => [el.id, el] as const) : [],
+    was ? graphParts(was, width, height, look, idOf).map(({ el }) => [el.id, el] as const) : [],
   )
   const parts: Record<string, string> = {}
-  const children = graphChildren(diagram, width, height, look, idOf).map(({ el, part }) => {
+  const children = graphParts(diagram, width, height, look, idOf).map(({ el, part }) => {
     parts[el.id] = part
     const old = partOf(part, el.type)
     if (!old) return el

@@ -136,6 +136,8 @@ export const ACTION_OP_SCHEMAS = {
         'moveUp',
         'moveDown',
         'move',
+        'collapse',
+        'expand',
         'setLayout',
         'setText',
         'setPicture',
@@ -172,7 +174,7 @@ export const ACTION_OP_SCHEMAS = {
         .describe('setPicture: the node’s picture as a data:image URL; null removes it'),
     })
     .describe(
-      'One SmartArt node op: add, remove (with its subtree), promote, demote, moveUp, moveDown, move (with its subtree, last under `to`), setLayout, setText, setPicture, setKind, setLabel (the link into the node), link, unlink, setOutline; the diagram is laid out again in its box. Returns the node ids after the op',
+      'One SmartArt node op: add, remove (with its subtree), promote, demote, moveUp, moveDown, move (with its subtree, last under `to`), collapse, expand (what is below a node of a mind map or flowchart), setLayout, setText, setPicture, setKind, setLabel (the link into the node), link, unlink, setOutline; the diagram is laid out again in its box. Returns the node ids after the op',
     ),
   recolorDesign: z
     .object({

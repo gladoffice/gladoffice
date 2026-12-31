@@ -39,6 +39,8 @@ const KEYS = new Map<string, StringKey>([
   ['Start', 'ribbonSmartArtStart'],
   ['Decision', 'ribbonSmartArtDecision'],
   ['End', 'ribbonSmartArtEnd'],
+  ['Collapse branch', 'ribbonSmartArtCollapse'],
+  ['Open branch', 'ribbonSmartArtExpand'],
   ['Outline…', 'ribbonSmartArtOutline'],
 ])
 

@@ -17,7 +17,7 @@ import type {
   TextElement,
 } from '../types'
 import { connectionSites, connectorEnds, connectorPath, routeConnectors } from '../utils/connectors'
-import { firstChild, moveTargets } from '../utils/deep-select'
+import { doubleClick, firstChild, moveTargets } from '../utils/deep-select'
 import { createDocument } from '../utils/factory'
 import { OFFICE_THEME } from '../utils/theme'
 import { branchTarget } from '../components/canvas/flowMove.svelte'
@@ -265,6 +265,41 @@ describe('mind maps and flowcharts on a page', () => {
     expect(key('ArrowDown')).toBe(false)
     editor.undo()
     expect(outline()).toBe('Root\n  A\n    a1\n  B\n  C')
+  })
+
+  it('a collapsed branch keeps its own look and text', () => {
+    add('mind-map', 'Root\n  A\n    a1\n  B')
+    editor.updateElements([shape('n3').id], { fill: '#ffee00' })
+    const ids = [shape('n3').id, text('n3').id]
+    editor.select([text('n2').id])
+    const key = (init: Partial<KeyboardEvent>) =>
+      diagramNode.key!(editor.selection[0]!, init as KeyboardEvent)
+    expect(key({ key: '.', code: 'Period', altKey: true })).toBe(true)
+    expect(text('more:n2').text).toBe('+1')
+    expect([shape('n3').hidden, text('n3').hidden]).toEqual([true, true])
+    const visible = () => group().children.filter((c) => !c.hidden)
+    // three nodes, two links and the number
+    expect(visible()).toHaveLength(9)
+    act('add', 'n4')
+    expect(shape('n3')).toMatchObject({ hidden: true, fill: '#ffee00' })
+    // the number opens the branch and takes no text
+    const count = text('more:n2').id
+    expect(doubleClick(editor.page, count, null, [group().id])).toEqual({
+      kind: 'select',
+      id: count,
+    })
+    editor.select([count])
+    expect(key({ key: 'x' })).toBe(true)
+    expect(key({ key: 'Enter' })).toBe(true)
+    expect([shape('n3').id, text('n3').id]).toEqual(ids)
+    expect(shape('n3').fill).toBe('#ffee00')
+    expect(visible()).toHaveLength(group().children.length)
+    expect(of<TextElement>('text').some((t) => t.text === '+1')).toBe(false)
+    // a branch that was never opened survives a file
+    act('collapse', 'n2')
+    const g = parseGladOfficeFile(serializeDoc(editor.doc)).pages[0]!.elements[0] as GroupElement
+    expect(g.diagram).toEqual(plain(group().diagram))
+    expect(g.children.filter((c) => c.hidden)).toHaveLength(3)
   })
 
   it('only nodes outside a branch can take it', () => {

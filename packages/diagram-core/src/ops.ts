@@ -3,6 +3,7 @@
 import {
   DIAGRAM_LAYOUTS,
   DiagramOpError,
+  isGraphLayout,
   MAX_DIAGRAM_LEVEL,
   MAX_DIAGRAM_NODES,
   MAX_NODE_LINKS,
@@ -27,6 +28,8 @@ export type DiagramOp =
   | { op: 'moveUp'; id: string }
   | { op: 'moveDown'; id: string }
   | { op: 'move'; id: string; to: string }
+  | { op: 'collapse'; id: string }
+  | { op: 'expand'; id: string }
   | { op: 'setLayout'; layout: DiagramLayout }
   | { op: 'setText'; id: string; text: string }
   | { op: 'setPicture'; id: string; picture: string | null }
@@ -57,6 +60,12 @@ const shift = (nodes: DiagramNode[], from: number, to: number, by: number) => {
   for (let j = from; j < to; j++) nodes[j] = { ...nodes[j]!, level: nodes[j]!.level + by }
 }
 
+/** shows what is below nodes[i]: a node that goes there must not vanish */
+const open = (nodes: DiagramNode[], i: number) => {
+  const { collapsed: _was, ...rest } = nodes[i]!
+  nodes[i] = rest
+}
+
 /** swaps the adjacent ranges [a, b) and [b, c) */
 const swap = (nodes: DiagramNode[], a: number, b: number, c: number) =>
   nodes.splice(a, c - a, ...nodes.slice(b, c), ...nodes.slice(a, b))
@@ -80,6 +89,7 @@ export function applyDiagramOp(
       const i = indexOf(nodes, op.after)
       node.level = nodes[i]!.level + (op.child ? 1 : 0)
       if (node.level > MAX_DIAGRAM_LEVEL) throw new DiagramOpError(DEEPEST)
+      if (op.child) open(nodes, i)
       nodes.splice(subtreeEnd(nodes, i), 0, node)
       return done(node.id)
     }
@@ -94,17 +104,22 @@ export function applyDiagramOp(
     case 'promote': {
       const i = indexOf(nodes, op.id)
       if (nodes[i]!.level === 0) throw new DiagramOpError('a top-level node cannot be promoted')
-      shift(nodes, i, subtreeEnd(nodes, i), -1)
+      const end = subtreeEnd(nodes, i)
+      // the nodes after it under its old parent go under it
+      if (nodes[end]?.level === nodes[i]!.level) open(nodes, i)
+      shift(nodes, i, end, -1)
       return done(op.id)
     }
     case 'demote': {
       const i = indexOf(nodes, op.id)
-      if (previousSibling(nodes, i) < 0)
+      const under = previousSibling(nodes, i)
+      if (under < 0)
         throw new DiagramOpError('a first child cannot be demoted: it has no node to go under')
       const end = subtreeEnd(nodes, i)
       if (nodes.slice(i, end).some((n) => n.level >= MAX_DIAGRAM_LEVEL))
         throw new DiagramOpError(DEEPEST)
       shift(nodes, i, subtreeEnd(nodes, i), 1)
+      open(nodes, under)
       return done(op.id)
     }
     case 'moveUp': {
@@ -133,9 +148,23 @@ export function applyDiagramOp(
       if (nodes.slice(i, end).some((n) => n.level > MAX_DIAGRAM_LEVEL))
         throw new DiagramOpError(DEEPEST)
       const branch = nodes.splice(i, end - i)
-      const into = subtreeEnd(nodes, indexOf(nodes, op.to))
+      const under = indexOf(nodes, op.to)
+      const into = subtreeEnd(nodes, under)
       if (into === i && !by) throw new DiagramOpError('it is the last node there already')
       nodes.splice(into, 0, ...branch)
+      open(nodes, under)
+      return done(op.id)
+    }
+    case 'collapse':
+    case 'expand': {
+      const i = indexOf(nodes, op.id)
+      const collapse = op.op === 'collapse'
+      if (!isGraphLayout(diagram.layout))
+        throw new DiagramOpError('only a mind map or a flowchart has branches to collapse')
+      if (subtreeEnd(nodes, i) === i + 1 || collapse === !!nodes[i]!.collapsed)
+        throw new DiagramOpError(`node "${op.id}" has nothing to ${op.op}`)
+      open(nodes, i)
+      if (collapse) nodes[i] = { ...nodes[i]!, collapsed: true }
       return done(op.id)
     }
     case 'setLayout':
@@ -215,6 +244,8 @@ const OP_FIELDS: Record<DiagramOp['op'], Record<string, [FieldKind, boolean?]>> 
   moveUp: { id: ['id'] },
   moveDown: { id: ['id'] },
   move: { id: ['id'], to: ['id'] },
+  collapse: { id: ['id'] },
+  expand: { id: ['id'] },
   setLayout: { layout: ['layout'] },
   setText: { id: ['id'], text: ['text'] },
   setPicture: { id: ['id'], picture: ['picture'] },
@@ -249,6 +280,8 @@ export type DiagramAction =
   | 'demote'
   | 'moveUp'
   | 'moveDown'
+  | 'collapse'
+  | 'expand'
   | { layout: DiagramLayout }
   | { picture: string | null }
   | { kind: NodeKind }

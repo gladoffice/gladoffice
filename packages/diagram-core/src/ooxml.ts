@@ -45,19 +45,21 @@ const LAYOUTS: Record<string, DiagramLayout> = {
  * the data part; nodes by their point's modelId */
 interface GraphData {
   layout: DiagramLayout
-  nodes: Record<string, Pick<DiagramNode, 'kind' | 'label' | 'links'>>
+  nodes: Record<string, Pick<DiagramNode, 'kind' | 'label' | 'links' | 'collapsed'>>
 }
 const GRAPH_EXT = 'https://gladoffice.com/diagram'
 
 function graphExtXml({ layout, nodes }: Diagram, idOf: (index: number) => string): string {
-  if (!isGraphLayout(layout) && !nodes.some((n) => n.kind || n.label || n.links)) return ''
+  if (!isGraphLayout(layout) && !nodes.some((n) => n.kind || n.label || n.links || n.collapsed))
+    return ''
   const point = new Map(nodes.map((n, i) => [n.id, idOf(i)]))
   const data: GraphData = { layout, nodes: {} }
-  for (const { id, kind, label, links } of nodes)
-    if (kind || label || links)
+  for (const { id, kind, label, links, collapsed } of nodes)
+    if (kind || label || links || collapsed)
       data.nodes[point.get(id)!] = {
         kind,
         label,
+        collapsed,
         links: links?.map((l) => ({ ...l, to: point.get(l.to)! })),
       }
   return `<a:ext uri="${GRAPH_EXT}"><glad:diagram xmlns:glad="${GRAPH_EXT}">${escapeText(JSON.stringify(data))}</glad:diagram></a:ext>`
@@ -206,6 +208,7 @@ export function diagramFromData(
       Object.assign(node.get(id)!, {
         kind: more.kind,
         label: more.label,
+        collapsed: more.collapsed,
         links: links?.map((l) => ({ ...l, to: seen.get(String(l?.to)) })),
       })
     }

@@ -289,6 +289,8 @@ export const ar = {
   ribbonSmartArtFlowchart: 'Flowchart',
   ribbonSmartArtFlowchartRight: 'Flowchart, left to right',
   ribbonSmartArtKind: 'Kind of step',
+  ribbonSmartArtCollapse: 'Collapse branch',
+  ribbonSmartArtExpand: 'Open branch',
   ribbonSmartArtStep: 'Step',
   ribbonSmartArtStart: 'Start',
   ribbonSmartArtDecision: 'Decision',

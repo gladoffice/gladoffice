@@ -60,6 +60,8 @@ it('the node panel enables what diagram-core can apply and sends the action', ()
   flushSync()
   const by = (a: string) => document.querySelector<HTMLButtonElement>(`[data-a="${a}"]`)!
   expect(by('promote').disabled).toBe(true)
+  // only a mind map and a flowchart have branches to collapse
+  expect(by('collapse')).toBeNull()
   expect(document.querySelector('[data-a="picture"]')).toBeNull()
   by('addChild').click()
   expect(sent).toEqual(['addChild'])

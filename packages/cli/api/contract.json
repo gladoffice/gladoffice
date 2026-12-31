@@ -6011,6 +6011,8 @@
               "moveUp",
               "moveDown",
               "move",
+              "collapse",
+              "expand",
               "setLayout",
               "setText",
               "setPicture",
