@@ -14,6 +14,7 @@ function mediaFrame(el: MediaElement): Pick<LayerMeta, 'frame'> {
 }
 import type { MotionFrame } from '../../animation/frame'
 import { groupEnd, type Step, type Timeline } from '../../animation/timeline'
+import { paintOn } from '../../animation/effects/keyframes-colour'
 import { TRANSITIONS } from '../../animation/effects/transitions'
 import type { VideoPlan } from './plan'
 import { movingModel } from './model3d'
@@ -322,13 +323,13 @@ export function splitLayers(
   }
   if (glyphs) findLetters(page.elements)
   const lettered: Framed = (id) => letters.has(id)
-  // the plain shapes whose drawing strokes the compositor strokes itself, outside a group
-  // drawn at a scale of its own
+  // the plain shapes the compositor strokes or paints itself, outside a group drawn at a scale
+  // of its own or with an opacity no frame sets (the captured pictures have it in them)
   const plainShapes = new Map<string, VectorElement>()
   const findShapes = (els: CanvasElement[]) => {
     for (const el of els)
       if (el.type === 'group') {
-        if (!el.drawScale) findShapes(el.children)
+        if (!el.drawScale && (el.opacity === 1 || moved.has(el.id))) findShapes(el.children)
       } else if (vectorShape(el, els)) plainShapes.set(el.id, el)
   }
   if (strokes) findShapes(page.elements)
@@ -561,7 +562,7 @@ export function splitLayers(
       for (const layer of layers)
         if (layer.chain.at(-1) === key && !layer.vector) layer.vector = vectorOf(shape, s)
     // or its colour keyframes: painted in the colour of the moment (tint.ts)
-    if (shape && recolours(s))
+    if (shape && s.paint && recolours(paintOn(timeline, s.id)!))
       for (const layer of layers) if (layer.chain.at(-1) === key) layer.recolour ??= vectorOf(shape)
     const drawn = !sampled && lettered(s.id) && glyphStep(s, glyphs === true)
     const boil = [

@@ -235,13 +235,25 @@ describe('motion blur', () => {
     expect(one[0]!.ops[0]!.trail!.moves.length).toBeGreaterThan(
       many[0]!.ops[0]!.trail!.moves.length,
     )
-    // where even two copies each do not fit, the slowest are drawn sharp
+    // a small one keeps its samples beside a big one, which pays
+    const side = (k: number) => (k ? 150 : 1000)
+    const pair = spin(2)(500)
+    blurScene(pair, 500, opts, spin(2), sized(side))
+    expect(pair[0]!.ops[1]!.trail!.moves.length).toBe(one[0]!.ops[0]!.trail!.moves.length)
+    expect(pair[0]!.ops[0]!.trail!.moves.length).toBeLessThan(8)
+    expect(cost(pair, side)).toBeLessThanOrEqual(budget)
+    // where even two copies each do not fit, none is left sharp beside the blurred ones
     const big = spin(8)(500)
-    const wide = () => 900
-    expect(blurScene(big, 500, opts, spin(8), sized(wide))).toBeLessThan(8)
-    expect(cost(big, wide)).toBeLessThanOrEqual(budget)
-    expect(big[0]!.ops[0]!.trail).toBeUndefined()
-    expect(big[0]!.ops[7]!.trail!.moves.length).toBeGreaterThanOrEqual(2)
+    expect(
+      blurScene(
+        big,
+        500,
+        opts,
+        spin(8),
+        sized(() => 900),
+      ),
+    ).toBe(8)
+    expect(big[0]!.ops.map((op) => op.trail!.moves.length)).toEqual(Array(8).fill(2))
   })
 
   it('an op not drawn at an end of the shutter stays where the frame has it there', () => {
@@ -376,6 +388,23 @@ describe('drawing a motion-blurred run', () => {
     expect(boxOf([['saturate', 2]])).toEqual([18, 18, 54, 54])
     expect(boxOf([['blur', 4]])).toEqual([6, 6, 78, 78])
     expect(boxOf([['drop-shadow', 0, 5, 3, '#000']])).toEqual([4, 4, 82, 82])
+  })
+
+  it('a run drawn from its glyphs covers where they are, not where the text rests', () => {
+    const log: string[] = []
+    const p = page(1)
+    const rest = p.layers[0]!.picture!
+    p.samples = new Map([[0, { ...rest, rect: { x: 0, y: 0, w: 70, h: 50 } }]])
+    const op: DrawOp = {
+      layer: 0,
+      alpha: 1,
+      matrix: IDENTITY,
+      clips: [],
+      glyphs: 100,
+      trail: { count: 1, moves: [IDENTITY, IDENTITY] },
+    }
+    drawFrame(recorder('frame', log), [{ page: 0, ops: [op] }], () => p, canvases(log))
+    expect(log.at(-1)).toContain(' 0,0,72,52,0,0,72,52')
   })
 
   it('a small run is blurred on small canvases, its smear clipped to its box', () => {

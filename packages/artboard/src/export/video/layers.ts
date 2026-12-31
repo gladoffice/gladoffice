@@ -582,9 +582,8 @@ export async function openPage(
     const boxes: Box[][] = units.map(() => [])
     // a node's box leaves its stroke out
     const reachOf = (n: Element) => {
-      const own = n instanceof SVGGeometryElement ? strokeReach(getComputedStyle(n)) : 0
-      const m = own ? (n as SVGGeometryElement).getScreenCTM() : null
-      return m ? own * Math.max(1, stretch([m.a, m.b, m.c, m.d, 0, 0])) * px : own
+      const m = n instanceof SVGGeometryElement ? n.getScreenCTM() : null
+      return m ? strokeReach(getComputedStyle(n), stretch([m.a, m.b, m.c, m.d, 0, 0]) * px) : 0
     }
     const measure = (i: number, node: Element) => {
       for (const n of [node, ...node.querySelectorAll('*')]) {

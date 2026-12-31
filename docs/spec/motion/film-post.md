@@ -76,9 +76,9 @@ Owner rule: blur by on-screen speed, only for moving layers.
   samples lie 2 px apart or more), which costs next to nothing.
 - **What is drawn less finely in a crowded frame.** While the budget holds every run's own
   number, nothing changes. Past it each run keeps two copies and the rest is shared in
-  proportion, so the fast ones take fewer, further apart, and the smear below covers the
-  wider gaps. Where even two copies each do not fit, the room goes to the runs that travel
-  farthest, and a slower run that finds none is drawn sharp in that frame.
+  equal parts: a small run (a wheel) mostly keeps all its copies, a big one (a hill, a
+  whole map) takes fewer, further apart, and the smear below covers the wider gaps. Every run keeps two copies even where they pass the budget (several big
+  runs at once): a header left sharp beside a list blurred by the same camera move shows.
 - **Averaging.** The run is drawn once, as the frame has it (its ops' opacity, clips,
   filters, masks and pieces), on a frame-sized scratch canvas (`run`); that picture is
   copied `n` times onto a second one (`blur`), each copy moved by its sample's move, with

@@ -162,11 +162,15 @@ describe('planCapture', () => {
       strokeLinejoin: 'round',
       strokeMiterlimit: '4',
       strokeLinecap: 'butt',
+      vectorEffect: 'none',
     }
     expect(strokeReach(style)).toBe(850)
     expect(strokeReach({ ...style, stroke: 'none' })).toBe(0)
     expect(strokeReach({ ...style, strokeLinejoin: 'miter' })).toBe(3400)
     expect(strokeReach({ ...style, strokeLinecap: 'square' })).toBeCloseTo(850 * Math.SQRT2)
+    // ShapeBody's strokes keep their width in a stretched viewBox
+    expect(strokeReach(style, 24.8)).toBe(850 * 24.8)
+    expect(strokeReach({ ...style, vectorEffect: 'non-scaling-stroke' }, 24.8)).toBe(850)
     // a ring round a dial: its box starts 90 px into the page, its stroke covers the edge
     const ring = { x: 90, y: -685, w: 2480, h: 2480 }
     const extent = capturedOf([{ ...ring, reach: strokeReach(style) }])!

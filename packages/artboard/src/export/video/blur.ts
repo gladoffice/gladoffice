@@ -107,24 +107,19 @@ interface Run {
 }
 
 /**
- * Shares COPY_BUDGET among a frame's turning and scaling runs: two copies each, the fastest
- * first (one with no room for them is drawn sharp), and what is left in proportion to the
- * copies each would take
+ * Shares COPY_BUDGET among a frame's turning and scaling runs: two copies each, whatever they
+ * cost (a part left sharp beside one blurred by the same camera shows), and what is left in
+ * equal parts, so that the small ones keep all their copies and the big ones pay
  */
 function share(runs: Run[]): void {
-  let left = COPY_BUDGET
-  let more = 0
-  const turning = runs.filter((r) => r.area > 0).sort((a, b) => b.travel - a.travel)
+  const extra = (r: Run) => (r.copies - 2) * r.area
+  const turning = runs.filter((r) => r.area > 0).sort((a, b) => extra(a) - extra(b))
+  let left = COPY_BUDGET - turning.reduce((sum, r) => sum + 2 * r.area, 0)
   turning.forEach((r, i) => {
-    // the fastest is blurred whatever its size (a frame larger than 1080p)
-    if (i && 2 * r.area > left) r.copies = 0
-    else {
-      left -= 2 * r.area
-      more += (r.copies - 2) * r.area
-    }
+    const part = Math.max(0, left) / (turning.length - i)
+    r.copies = Math.min(r.copies, 2 + Math.floor(part / r.area))
+    left -= extra(r)
   })
-  const part = more > 0 ? Math.min(1, Math.max(0, left) / more) : 1
-  for (const r of turning) if (r.copies) r.copies = 2 + Math.floor((r.copies - 2) * part + 1e-9)
 }
 
 /**
@@ -217,8 +212,7 @@ export function blurScene(
     }
   }
   share(runs)
-  const blurred = runs.filter((r) => r.copies)
-  for (const { op, count, move, travel, copies } of blurred) {
+  for (const { op, count, move, travel, copies } of runs) {
     // straight from the open to the frame's moment, then on to the close
     const moves = Array.from({ length: copies }, (_, k) => {
       const s = (k + 0.5) / copies
@@ -227,5 +221,5 @@ export function blurScene(
     const gap = travel / copies
     op.trail = { count, moves, ...(gap > SMEAR_GAP ? { smear: gap / 2 } : {}) }
   }
-  return blurred.length
+  return runs.length
 }

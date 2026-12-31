@@ -23,7 +23,7 @@ it("a film's timelines are compiled once for all the moments drawn of it", async
   const first = await planOf(doc, 5000)
   const shown = timelineOf(doc, doc.pages[1]!)
   const compiled = built.pages
-  expect(compiled).toBeGreaterThan(0)
+  expect(compiled).toBe(2)
   for (let k = 0; k < 3; k++) {
     expect(await planOf(doc, 5000)).toBe(first)
     expect(timelineOf(doc, doc.pages[1]!)).toBe(shown)

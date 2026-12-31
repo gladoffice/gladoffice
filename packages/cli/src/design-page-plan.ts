@@ -15,7 +15,10 @@ export async function planOf(doc: ArtboardDocument, perPage: number): Promise<Vi
   // a plan made without the player of PowerPoint's effects would be kept without them
   await loadPresetPlayer(doc.pages)
   let plan = plans.get(doc)
-  if (!plan) plans.set(doc, (plan = planVideo(doc, { perPage, holds: true })))
+  if (!plan) {
+    plans.set(doc, (plan = planVideo(doc, { perPage, holds: true })))
+    for (const p of plan.pages) timelines.set(doc.pages[p.index]!, p.timeline)
+  }
   return plan
 }
 

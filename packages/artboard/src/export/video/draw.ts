@@ -436,7 +436,9 @@ function runBox(
   let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity]
   const ends = [IDENTITY, trail.moves[0]!, trail.moves.at(-1)!]
   for (const op of ops) {
-    const r = page.meta.layers[op.layer]?.rect
+    // letters fly out of the box their text rests in
+    const taken = op.sample !== undefined || op.glyphs !== undefined
+    const r = (taken ? page.samples?.get(op.layer) : page.meta.layers[op.layer])?.rect
     if (!r || op.pieces?.length) return [0, 0, width, height]
     const reach = filterReach(op.filters) * page.placement.scale * scaleOf(op.matrix)
     const b = boxOf(

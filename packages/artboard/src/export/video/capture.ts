@@ -100,19 +100,27 @@ export function extentOf(boxes: Box[]): Rect | null {
 }
 
 /**
- * The most an SVG node's stroke is drawn past its box, in its own px, from its computed
- * style: half its width, more at a mitred corner or a square cap; 0 without a stroke
+ * The most an SVG node's stroke is drawn past its box, page px, from its computed style: half
+ * its width, more at a mitred corner or a square cap; 0 without a stroke. `stretch`: page px
+ * per px of its own, which a non-scaling stroke leaves out.
  */
 export function strokeReach(
   s: Pick<
     CSSStyleDeclaration,
-    'stroke' | 'strokeWidth' | 'strokeLinejoin' | 'strokeMiterlimit' | 'strokeLinecap'
+    | 'stroke'
+    | 'strokeWidth'
+    | 'strokeLinejoin'
+    | 'strokeMiterlimit'
+    | 'strokeLinecap'
+    | 'vectorEffect'
   >,
+  stretch = 1,
 ): number {
   if (!s.stroke || s.stroke === 'none') return 0
   const corner = s.strokeLinejoin === 'miter' ? parseFloat(s.strokeMiterlimit) || 4 : 1
   const cap = s.strokeLinecap === 'square' ? Math.SQRT2 : 1
-  return ((parseFloat(s.strokeWidth) || 0) / 2) * Math.max(1, corner, cap)
+  const k = s.vectorEffect === 'non-scaling-stroke' ? 1 : stretch
+  return ((parseFloat(s.strokeWidth) || 0) / 2) * Math.max(1, corner, cap) * k
 }
 
 /** the bounds of `r` mapped through `m` */

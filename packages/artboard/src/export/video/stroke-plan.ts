@@ -105,8 +105,8 @@ export function vectorParts(s: Step): StepPart[] {
 /** whether a colour can be seen: a shape without one has no picture to be painted over */
 const seen = (c: string | undefined) => c === undefined || (parseColor(c)?.a ?? 1) > 0
 
-/** whether the compositor can paint plain shape or line's colour step `s` (tint.ts) */
-export const recolours = (s: Step) => !!s.paint && seen(s.paint.fill) && seen(s.paint.stroke)
+/** whether the compositor can paint a plain shape or line, of these colours at rest (tint.ts) */
+export const recolours = (p: NonNullable<Step['paint']>) => seen(p.fill) && seen(p.stroke)
 
 /**
  * what the compositor strokes of plain shape or line `el` (vectorShape) for drawing step

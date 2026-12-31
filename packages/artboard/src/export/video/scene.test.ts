@@ -432,6 +432,11 @@ describe('colour keyframes in the video export (custom-motion-extras.md 12.9)', 
         ],
       }) as CanvasElement
     const box = { x: 100, y: 100, width: 80, height: 80, fill: '#000000', strokeWidth: 0 }
+    // its fill is not to be seen at rest, though another step colours its stroke
+    const clear = createShape({ ...box, fill: '#00000000', stroke: '#000000', strokeWidth: 5 })
+    const outlined = slow('outlined', clear, '#000000', '#ffffff', 'fillColor')
+    const stroked = slow('outlined', clear, '#000000', '#ffffff', 'strokeColor')
+    outlined.animations = [...stroked.animations!, ...outlined.animations!]
     const elements = [
       slow('sky', createShape(box), '#000000', '#ffffff', 'fillColor'),
       slow('rule', createLine({ stroke: '#000000' }), '#000000', '#ffffff', 'strokeColor'),
@@ -444,6 +449,15 @@ describe('colour keyframes in the video export (custom-motion-extras.md 12.9)', 
         'fillColor',
       ),
       slow('ghost', createShape({ ...box, fill: '#00000000' }), '#000000', '#ffffff', 'fillColor'),
+      outlined,
+      // the picture has its still group's opacity in it
+      {
+        ...createShape(box),
+        type: 'group',
+        id: 'faint',
+        opacity: 0.5,
+        children: [slow('dimmed', createShape(box), '#000000', '#ffffff', 'fillColor')],
+      } as unknown as CanvasElement,
     ]
     const page: Page = { ...createPage(), elements }
     const t = buildTimeline(page, { width: 960, height: 540, seed: 's' })
@@ -465,7 +479,7 @@ describe('colour keyframes in the video export (custom-motion-extras.md 12.9)', 
       expect(layer.tints, id).toBeUndefined()
       expect(layer.recolour!.id).toBe(id)
     }
-    for (const id of ['lifted', 'ghost']) {
+    for (const id of ['lifted', 'ghost', 'outlined', 'dimmed']) {
       const layer = meta.layers[layerOf(id)]!
       expect(layer.recolour, id).toBeUndefined()
       expect(layer.sampled!.length, id).toBeGreaterThan(0)
