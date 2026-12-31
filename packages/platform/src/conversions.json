@@ -624,7 +624,7 @@
     {
       "kind": "music",
       "category": "music",
-      "opens": ["musicxml", "gladmusic", "mid", "midi", "mxl", "abc"],
+      "opens": ["musicxml", "gladmusic", "mid", "midi", "mxl", "mscz", "mscx", "abc"],
       "targets": [
         {
           "id": "gladmusic",
