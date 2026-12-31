@@ -152,8 +152,7 @@ export const device = (
   id: string,
   category: Sfx1Category,
   label: string,
-  file: string,
   seconds: number,
   tags: string,
   make: (d: Desk) => Signal,
-): Sfx1Module => sound(id, category, label, file, seconds, tags, (c) => make(new Desk(c)))
+): Sfx1Module => sound(id, category, label, seconds, tags, (c) => make(new Desk(c)))

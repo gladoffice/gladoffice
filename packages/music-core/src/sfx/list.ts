@@ -2,9 +2,10 @@
 /**
  * The sound effects' list (docs/spec/sound-effects.md, Sounds), without any signal code: each
  * id, its English name, the file name written into PowerPoint files (PowerPoint's own for its
- * built-ins), its length in seconds, its author (whoever wrote its recipe), and its category
- * and English search words for the sound library (docs/spec/libraries.md, 4). It loads with
- * what shows or searches the sounds, never at an editor's first open (`ids.ts`).
+ * built-ins, `<id>.wav` for the later sounds), its length in seconds, its author (whoever
+ * wrote its recipe), and its category and English search words for the sound library
+ * (docs/spec/libraries.md, 4). It loads with what shows or searches the sounds, never at an
+ * editor's first open (`ids.ts`).
  */
 import { FIRST } from './first'
 import type { SfxId } from './ids'
@@ -51,13 +52,13 @@ export interface SfxInfo {
 
 /** one line of `sfx2/list.ts`, whose fields `scripts/sfx-list.ts` writes in this order */
 function fromRow(row: string): SfxInfo {
-  const [id, category, label, file, seconds, loop, author, tags] = row.split('|') as string[]
+  const [id, category, label, seconds, loop, author, tags] = row.split('|') as string[]
   return {
     id: id as SfxId,
     category: category as SfxCategory,
     tags: tags!.split(','),
     label: label!,
-    file: file!,
+    file: `${id}.wav`,
     seconds: Number(seconds),
     loop: loop === 'loop',
     author: author!,

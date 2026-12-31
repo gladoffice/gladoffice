@@ -74,33 +74,24 @@ const tube = (c: Place, hz: number) =>
 const FIELD = [0.9, 0.12, 0.7] as [number, number, number]
 
 export const outdoors: Sfx1Module[] = [
-  place(
-    'farmyard-loop',
-    'Farmyard',
-    'farmyard',
-    10,
-    'farm, hens, cow, rooster, countryside',
-    9.6,
-    (c) => {
-      wind(c, 420, 0.035, 7, 0.4)
-      c.far(borrow(c, homeAnimals, 'hen-cluck'), 0.5, 0.45)
-      c.far(borrow(c, homeAnimals, 'hen-cluck'), 2.1, 0.3)
-      c.far(borrow(c, homeAnimals, 'hen-cluck'), 5.6, 0.4)
-      c.far(dull(c, borrow(c, homeAnimals, 'cow-moo'), 1300), 3.2, 0.26)
-      c.far(dull(c, borrow(c, homeAnimals, 'rooster'), 2600), 6.6, 0.28)
-      c.far(dull(c, borrow(c, homeAnimals, 'sheep'), 1600), 1.9, 0.16)
-      // straw underfoot, then a bucket is set down and its handle falls
-      for (const at of [4.4, 5]) c.near(sweep(c.sr, c.ev, 0.3, 3800, 0.7, swell(0.3)), at, 0.1)
-      c.far(knock(c, 430, 0.09, STEEL, 0.8), 5.35, 0.4)
-      c.far(knock(c, 1220, 0.05, STEEL, 0.8), 5.52, 0.25)
-      return FIELD
-    },
-  ),
+  place('farmyard-loop', 'Farmyard', 10, 'farm, hens, cow, rooster, countryside', 9.6, (c) => {
+    wind(c, 420, 0.035, 7, 0.4)
+    c.far(borrow(c, homeAnimals, 'hen-cluck'), 0.5, 0.45)
+    c.far(borrow(c, homeAnimals, 'hen-cluck'), 2.1, 0.3)
+    c.far(borrow(c, homeAnimals, 'hen-cluck'), 5.6, 0.4)
+    c.far(dull(c, borrow(c, homeAnimals, 'cow-moo'), 1300), 3.2, 0.26)
+    c.far(dull(c, borrow(c, homeAnimals, 'rooster'), 2600), 6.6, 0.28)
+    c.far(dull(c, borrow(c, homeAnimals, 'sheep'), 1600), 1.9, 0.16)
+    // straw underfoot, then a bucket is set down and its handle falls
+    for (const at of [4.4, 5]) c.near(sweep(c.sr, c.ev, 0.3, 3800, 0.7, swell(0.3)), at, 0.1)
+    c.far(knock(c, 430, 0.09, STEEL, 0.8), 5.35, 0.4)
+    c.far(knock(c, 1220, 0.05, STEEL, 0.8), 5.52, 0.25)
+    return FIELD
+  }),
 
   place(
     'tractor-field-loop',
     'Tractor in the field',
-    'tractor',
     8,
     'farm, field, harvest, engine, countryside',
     2.25,
@@ -146,7 +137,6 @@ export const outdoors: Sfx1Module[] = [
   place(
     'far-beach-loop',
     'Beach from the dunes',
-    'farbeach',
     10,
     'sea, surf, gulls, holiday, coast',
     0.55,
@@ -184,7 +174,6 @@ export const outdoors: Sfx1Module[] = [
   place(
     'desert-night-loop',
     'Desert night',
-    'desnight',
     10,
     'desert, night, crickets, wolf, stars',
     9.85,
@@ -213,52 +202,43 @@ export const outdoors: Sfx1Module[] = [
     },
   ),
 
-  place(
-    'snow-silence-loop',
-    'Snowy forest',
-    'snowfor',
-    10,
-    'winter, snow, silence, wind, cold',
-    1.75,
-    (c) => {
-      const gust = wind(c, 520, 0.05, 6, 0.12)
-      // a narrow whistle at the strongest moment
-      c.under(
-        c.hiss('band', (t) => 900 + 260 * gust(t), 14),
-        0.018,
-        (t) => gust(t) ** 3,
+  place('snow-silence-loop', 'Snowy forest', 10, 'winter, snow, silence, wind, cold', 1.75, (c) => {
+    const gust = wind(c, 520, 0.05, 6, 0.12)
+    // a narrow whistle at the strongest moment
+    c.under(
+      c.hiss('band', (t) => 900 + 260 * gust(t), 14),
+      0.018,
+      (t) => gust(t) ** 3,
+    )
+    // snow slides off a branch, falls and lands soft; the branch springs back
+    for (const [at, g] of [
+      [2.2, 0.35],
+      [7.4, 0.25],
+    ] as const) {
+      c.near(
+        sweep(c.sr, c.ev, 0.5, line([0, 2600], [0.5, 1500]), 0.7, swell(0.5, 1.6)),
+        at - 0.45,
+        0.22 * g,
       )
-      // snow slides off a branch, falls and lands soft; the branch springs back
-      for (const [at, g] of [
-        [2.2, 0.35],
-        [7.4, 0.25],
-      ] as const) {
-        c.near(
-          sweep(c.sr, c.ev, 0.5, line([0, 2600], [0.5, 1500]), 0.7, swell(0.5, 1.6)),
-          at - 0.45,
-          0.22 * g,
-        )
-        c.near(dull(c, sweep(c.sr, c.ev, 0.5, 240, 0.6, hit(0.012, 0.07)), 500), at, g)
-        c.near(burst(c.sr, c.ev, 1800, 0.6, 0.01, 0.05), at + 0.02, 0.16 * g)
-      }
-      // frost cracks in the trunks
-      for (const [at, hz] of [
-        [0.9, 1250],
-        [4.7, 860],
-        [5.1, 1420],
-        [9, 1080],
-      ] as const)
-        c.far(knock(c, hz, 0.018, WOOD, 1), at, 0.4)
-      c.far(creak(c, 0.8, line([0, 26], [0.8, 40]), 460), 3.6, 0.2)
-      c.far(dull(c, borrow(c, birds, 'crow'), 1500), 5.6, 0.2)
-      return [1.4, 0.25, 0.8]
-    },
-  ),
+      c.near(dull(c, sweep(c.sr, c.ev, 0.5, 240, 0.6, hit(0.012, 0.07)), 500), at, g)
+      c.near(burst(c.sr, c.ev, 1800, 0.6, 0.01, 0.05), at + 0.02, 0.16 * g)
+    }
+    // frost cracks in the trunks
+    for (const [at, hz] of [
+      [0.9, 1250],
+      [4.7, 860],
+      [5.1, 1420],
+      [9, 1080],
+    ] as const)
+      c.far(knock(c, hz, 0.018, WOOD, 1), at, 0.4)
+    c.far(creak(c, 0.8, line([0, 26], [0.8, 40]), 460), 3.6, 0.2)
+    c.far(dull(c, borrow(c, birds, 'crow'), 1500), 5.6, 0.2)
+    return [1.4, 0.25, 0.8]
+  }),
 
   place(
     'alpine-pasture-loop',
     'Alpine pasture',
-    'alpine',
     9,
     'mountain, cowbells, stream, meadow, hiking',
     1.65,
@@ -314,7 +294,6 @@ export const outdoors: Sfx1Module[] = [
   place(
     'porch-rain-loop',
     'Rain on the porch',
-    'porchrn',
     10,
     'rain, wind chimes, roof, relaxing, summer',
     5.9,
@@ -348,7 +327,6 @@ export const outdoors: Sfx1Module[] = [
   place(
     'autumn-park-loop',
     'Park in autumn',
-    'autumnp',
     9.6,
     'autumn, leaves, park, walk, jogger',
     0.75,
@@ -381,7 +359,6 @@ export const outdoors: Sfx1Module[] = [
   place(
     'city-rooftop-loop',
     'City from a rooftop',
-    'rooftop',
     10,
     'city, skyline, traffic, pigeons, horns',
     1.1,
@@ -418,7 +395,6 @@ export const outdoors: Sfx1Module[] = [
   place(
     'night-street-loop',
     'Side street at night',
-    'nightst',
     10,
     'night, city, footsteps, street lamp, lonely',
     6.95,
@@ -453,7 +429,6 @@ export const outdoors: Sfx1Module[] = [
   place(
     'summer-meadow-loop',
     'Summer meadow',
-    'meadow',
     9,
     'summer, grasshopper, skylark, bee, flowers',
     0.3,
@@ -508,7 +483,6 @@ export const outdoors: Sfx1Module[] = [
   place(
     'frozen-lake-loop',
     'Frozen lake',
-    'frozlake',
     10,
     'ice, winter, cracking, cold, skating',
     7.25,
@@ -556,7 +530,6 @@ export const outdoors: Sfx1Module[] = [
   place(
     'windy-bridge-loop',
     'Windy bridge',
-    'windbrid',
     9,
     'bridge, wind, cables, traffic, river',
     1.6,
@@ -606,7 +579,6 @@ export const outdoors: Sfx1Module[] = [
   place(
     'greenhouse-loop',
     'Greenhouse',
-    'greenhs',
     9,
     'plants, garden, misting, dripping, tropical',
     8,
@@ -639,7 +611,6 @@ export const outdoors: Sfx1Module[] = [
   place(
     'japanese-garden-loop',
     'Garden with bamboo',
-    'bamboo',
     10,
     'japan, bamboo, water, zen, calm',
     6.2,
@@ -709,7 +680,6 @@ export const outdoors: Sfx1Module[] = [
   place(
     'marina-night-loop',
     'Boats at their moorings',
-    'moorings',
     9,
     'marina, masts, mooring, water, evening',
     2.7,

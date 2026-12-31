@@ -40,7 +40,6 @@ const emergencies: Sfx2Sound[] = [
     'car-alarm-loop',
     'vehicles',
     'Car alarm',
-    'caralarm',
     8,
     'thief, vehicle, parking, siren, street',
     (c) => {
@@ -61,7 +60,6 @@ const emergencies: Sfx2Sound[] = [
     'air-raid-siren-loop',
     'machines',
     'Civil defence siren',
-    'airraid',
     10,
     'war, disaster, wail, warning, air raid',
     (c) => {
@@ -92,7 +90,6 @@ const emergencies: Sfx2Sound[] = [
     'fire-engine-loop',
     'vehicles',
     'Fire engine',
-    'fireengn',
     6,
     'emergency, siren, horn, rescue, truck',
     (c) => {
@@ -121,7 +118,6 @@ const emergencies: Sfx2Sound[] = [
     'foghorn',
     'vehicles',
     'Foghorn',
-    'foghorn',
     3.5,
     'lighthouse, sea, coast, mist, ship warning',
     (c) => {
@@ -150,7 +146,6 @@ const emergencies: Sfx2Sound[] = [
     'evacuation-tone-loop',
     'machines',
     'Evacuation tone',
-    'evacuate',
     8,
     'fire drill, building, leave, warning, alarm',
     (c) => {
@@ -184,7 +179,6 @@ const chimes: Sfx2Sound[] = [
     'station-chime-rising',
     'music',
     'Rising station chime',
-    'statrise',
     3.4,
     'announcement, train, platform, attention, railway',
     (c) => {
@@ -200,7 +194,6 @@ const chimes: Sfx2Sound[] = [
     'station-chime-bells',
     'music',
     'Station chime with bells',
-    'statbell',
     3.5,
     'announcement, train, platform, attention, tubular bells',
     (c) => {
@@ -214,7 +207,6 @@ const chimes: Sfx2Sound[] = [
     'station-chime-chords',
     'music',
     'Two-chord station chime',
-    'statchrd',
     3.1,
     'announcement, train, platform, attention, electronic',
     (c) => {
@@ -230,9 +222,8 @@ const chimes: Sfx2Sound[] = [
     'airport-chime',
     'music',
     'Airport chime',
-    'airchime',
     3.5,
-    'announcement, terminal, gate, flight, attention',
+    'announcement, terminal, gate, flight, attention, airplane, plane',
     (c) => {
       const out = c.silence()
       // soft electronic tones from many ceiling loudspeakers, some of them further away
@@ -254,9 +245,8 @@ const chimes: Sfx2Sound[] = [
     'cabin-chime',
     'vehicles',
     'Cabin sign chime',
-    'cabchime',
     2.6,
-    'aeroplane, seat belt, flight, crew, ding',
+    'aeroplane, seat belt, flight, crew, ding, airplane, plane',
     (c) => {
       const out = c.silence()
       play(c, out, ding(c, 587, 2, 0.4, [1, 0.3, 0.16, 0.05]), 0.12, 0.7)
@@ -269,7 +259,6 @@ const chimes: Sfx2Sound[] = [
     'theatre-chime',
     'music',
     'Theatre interval chime',
-    'theachim',
     3.5,
     'break, foyer, audience, seats, begin again',
     (c) => {
@@ -300,7 +289,6 @@ const chimes: Sfx2Sound[] = [
     'queue-number',
     'machines',
     'Queue number called',
-    'queuenum',
     2,
     'waiting room, ticket, next, counter, display',
     (c) => {
@@ -336,7 +324,6 @@ const streets: Sfx2Sound[] = [
     'parking-sensor-slow',
     'vehicles',
     'Parking sensor',
-    'parkslow',
     2.9,
     'car, reversing, distance, beep, obstacle',
     (c) => {
@@ -349,7 +336,6 @@ const streets: Sfx2Sound[] = [
     'parking-sensor-near',
     'vehicles',
     'Parking sensor, close',
-    'parknear',
     3.1,
     'car, reversing, distance, warning, obstacle',
     (c) => {
@@ -368,7 +354,6 @@ const streets: Sfx2Sound[] = [
     'crossing-wait',
     'vehicles',
     'Crossing signal, wait',
-    'crosswai',
     3.3,
     'pedestrian, traffic light, street, blind, tick',
     (c) => {
@@ -387,7 +372,6 @@ const streets: Sfx2Sound[] = [
     'crossing-go',
     'vehicles',
     'Crossing signal, go',
-    'crossgo',
     3,
     'pedestrian, traffic light, walk, street, blind',
     (c) => {
@@ -409,7 +393,6 @@ const streets: Sfx2Sound[] = [
     'metal-detector',
     'machines',
     'Metal detector',
-    'metaldet',
     3.4,
     'treasure, search, beach, security, find',
     (c) => {
@@ -434,7 +417,6 @@ const streets: Sfx2Sound[] = [
     'geiger-counter',
     'machines',
     'Geiger counter',
-    'geiger',
     3.4,
     'radiation, nuclear, radioactive, clicks, danger',
     (c) => {
@@ -460,7 +442,6 @@ const streets: Sfx2Sound[] = [
     'sonar-closing-in',
     'machines',
     'Sonar closing in',
-    'sonar',
     3.5,
     'submarine, underwater, ping, echo, navy',
     (c) => {
@@ -487,7 +468,6 @@ const streets: Sfx2Sound[] = [
     'lottery-drum-loop',
     'games',
     'Lottery drum',
-    'lottery',
     5,
     'balls, draw, numbers, bingo, luck',
     (c) => {
@@ -518,7 +498,6 @@ const streets: Sfx2Sound[] = [
     'last-lap-bell',
     'sport',
     'Last lap bell',
-    'lastlap',
     3.3,
     'race, athletics, cycling, final round, hand bell',
     (c) => {
@@ -550,26 +529,17 @@ const streets: Sfx2Sound[] = [
       return punch(c.shape(c.room(out, 1, 0.18), dying(3.3, 0.3)), 2)
     },
   ),
-  sound(
-    'time-is-up',
-    'games',
-    'Time is up',
-    'timeisup',
-    2.9,
-    'exam, test, end, school, stop writing',
-    (c) => {
-      const out = c.silence()
-      const amps = Array.from({ length: 14 }, (_, k) => (k % 2 ? 0.25 : 1) / (k + 1) ** 0.9)
-      const lengths = [0.42, 0.42, 1]
-      lengths.forEach((s, k) => play(c, out, beep(c, 466, s, amps, 0.008), 0.005 + k * 0.6, 0.7))
-      return c.room(c.peaks(out, SPEAKER, 0.5), 1.4, 0.4)
-    },
-  ),
+  sound('time-is-up', 'games', 'Time is up', 2.9, 'exam, test, end, school, stop writing', (c) => {
+    const out = c.silence()
+    const amps = Array.from({ length: 14 }, (_, k) => (k % 2 ? 0.25 : 1) / (k + 1) ** 0.9)
+    const lengths = [0.42, 0.42, 1]
+    lengths.forEach((s, k) => play(c, out, beep(c, 466, s, amps, 0.008), 0.005 + k * 0.6, 0.7))
+    return c.room(c.peaks(out, SPEAKER, 0.5), 1.4, 0.4)
+  }),
   sound(
     'buzzer-team-one',
     'games',
     "First team's buzzer",
-    'teamone',
     1.1,
     'quiz, game show, answer, button, contestant, first',
     (c) => {
@@ -584,7 +554,6 @@ const streets: Sfx2Sound[] = [
     'buzzer-team-two',
     'games',
     "Second team's buzzer",
-    'teamtwo',
     1.2,
     'quiz, game show, answer, button, contestant, second',
     (c) => {
@@ -609,7 +578,6 @@ const streets: Sfx2Sound[] = [
     'lift-doors-closing',
     'machines',
     'Lift doors closing',
-    'liftdoor',
     2.8,
     'elevator, warning, chime, shut, floor',
     (c) => {
@@ -633,7 +601,6 @@ const streets: Sfx2Sound[] = [
     'ferry-leaving',
     'vehicles',
     'Ferry leaving',
-    'ferry',
     3.5,
     'boat, departure, horn, harbour, port',
     (c) => {

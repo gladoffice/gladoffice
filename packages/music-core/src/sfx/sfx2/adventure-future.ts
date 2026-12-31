@@ -15,7 +15,7 @@ export const future: Sfx1Module[] = [
     'meteor',
     'Meteor strike',
     3.5,
-    'meteor, asteroid, impact, space, fireball, disaster',
+    'meteor, asteroid, impact, space, fireball, disaster, explosion, explode',
     2.2,
     (s) => {
       const flame = s.flutter(13, 0.35)

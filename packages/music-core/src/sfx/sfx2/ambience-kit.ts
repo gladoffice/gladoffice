@@ -193,7 +193,6 @@ export const note = (
 export const place = (
   id: string,
   label: string,
-  file: string,
   seconds: number,
   tags: string,
   from: number,
@@ -204,10 +203,9 @@ export const place = (
     id,
     category,
     label,
-    file: `${file}.wav`,
     seconds,
     loop: true,
-    tags: [...tags.split(', '), 'loop'],
+    tags: [...tags.split(', '), 'loop', ...(category === 'ambience' ? ['ambient'] : [])],
     author: 'Claude Opus 5.6 medium',
   },
   recipe: (sr, rng, length) => {

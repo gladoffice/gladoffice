@@ -257,7 +257,6 @@ function sound(
   id: string,
   category: Sfx1Category,
   label: string,
-  file: string,
   seconds: number,
   tags: string,
   draw: (s: Stage) => void,
@@ -270,7 +269,6 @@ function sound(
       id,
       category,
       label,
-      file: `${file}.wav`,
       seconds,
       loop,
       tags: tags.split(', '),
@@ -290,7 +288,6 @@ const combo = (step: number, name: string, key: number) =>
     `combo-${name}`,
     'games',
     `Combo ${step + 1}`,
-    `combo${name}`,
     (11 + 4 * step) / 20,
     `combo, match, chain, puzzle, game, bonus, ${name}`,
     (s) => {
@@ -312,7 +309,6 @@ const star = (index: number, name: string, seconds: number, chord: number[]) =>
     `star-${name}`,
     'games',
     `Star ${index + 1}`,
-    `star${name}`,
     seconds,
     `star, rating, result, score, level, game, ${name}`,
     (s) => {
@@ -329,29 +325,29 @@ const star = (index: number, name: string, seconds: number, chord: number[]) =>
 // a row of the table is a sound's name, length and tags; its body is the recipe
 // prettier-ignore
 export const gameKit: Sfx1Module[] = [
-  sound('jump-small', 'games', 'Small jump', 'jumpsml', 0.17, 'jump, hop, retro, arcade, game', (s) => {
+  sound('jump-small', 'games', 'Small jump', 0.17, 'jump, hop, retro, arcade, game', (s) => {
     s.chip(0.001, 0.15, (t) => 392 + 2700 * t, fall(0.19))
   }),
 
-  sound('double-jump', 'games', 'Double jump', 'jumpdbl', 0.42, 'jump, leap, retro, platform, game', (s) => {
+  sound('double-jump', 'games', 'Double jump', 0.42, 'jump, leap, retro, platform, game', (s) => {
     s.chip(0.001, 0.13, (t) => 262 * (1 + 7 * t), fall(0.2), QUARTER, 0.8)
     // the second leap pushes off from nothing: a kick of air, then higher and quicker
     s.grit(0.135, 0.09, glide(3500, 11000, 0.08), fall(0.09), 0.3)
     s.chip(0.135, 0.25, (t) => 494 * (1 + 3.2 * Math.sqrt(t / 0.25)), fall(0.26, 0.8), QUARTER)
   }),
 
-  sound('landing', 'games', 'Retro landing', 'landing', 0.17, 'land, fall, jump, retro, game', (s) => {
+  sound('landing', 'games', 'Retro landing', 0.17, 'land, fall, jump, retro, game', (s) => {
     s.chip(0.001, 0.14, glide(210, 58, 0.07), fall(0.14), TRIANGLE, 1.2)
     s.grit(0.001, 0.1, glide(5200, 900, 0.06), fall(0.09, 1.5), 0.32)
   }),
 
-  sound('dash', 'games', 'Dash', 'dash', 0.36, 'dash, sprint, speed, retro, game, dodge', (s) => {
+  sound('dash', 'games', 'Dash', 0.36, 'dash, sprint, speed, retro, game, dodge', (s) => {
     const push: Curve = (t) => Math.min(1, t / 0.035) * fall(0.33, 1.6)(t)
     s.grit(0.001, 0.33, glide(2200, 15000, 0.13), push, 0.5)
     s.chip(0.001, 0.2, glide(880, 165, 0.17), fall(0.2), EIGHTH, 0.7)
   }),
 
-  sound('climb-loop', 'games', 'Climbing a ladder', 'climb', 4, 'climb, ladder, retro, arcade, game, loop', (s) => {
+  sound('climb-loop', 'games', 'Climbing a ladder', 4, 'climb, ladder, retro, arcade, game, loop', (s) => {
     for (let k = 0; k < 20; k++) {
       const at = k * 0.2 + 0.004
       const hz = k % 2 ? 392 : 330
@@ -363,12 +359,12 @@ export const gameKit: Sfx1Module[] = [
     }
   }, { echo: [0.1, 0.5, 0.45] }),
 
-  sound('gem', 'games', 'Collect gem', 'gem', 0.8, 'gem, jewel, collect, pickup, crystal, game', (s) => {
+  sound('gem', 'games', 'Collect gem', 0.8, 'gem, jewel, collect, pickup, crystal, game', (s) => {
     for (const [k, note] of [88, 95, 100].entries())
       s.fm(0.002 + k * 0.05, 0.6, midi(note), 3.5, (t) => 1.3 * Math.exp(-t / 0.05), hit(0.002, 0.07 + 0.04 * k), 0.6 + 0.2 * k)
   }, { echo: [0.11, 0.4, 0.35] }),
 
-  sound('collect-key', 'games', 'Collect key', 'getkey', 0.95, 'key, collect, pickup, unlock, item, game', (s) => {
+  sound('collect-key', 'games', 'Collect key', 0.95, 'key, collect, pickup, unlock, item, game', (s) => {
     // the bow and the bit touch three times, then five notes in fourths
     for (const [at, pitch] of [[0.002, 1], [0.05, 1.19], [0.085, 1.07]] as const)
       s.strike(at, MODES.iron, 0.5, 1.35 * pitch, 1.6)
@@ -376,14 +372,14 @@ export const gameKit: Sfx1Module[] = [
     s.tune(0.09, 0.075, notes, EIGHTH, 1.1, 0.85)
   }, { echo: [0.12, 0.35, 0.3] }),
 
-  sound('locked-door', 'games', 'Locked door', 'nodoor', 0.33, 'locked, door, denied, retro, game', (s) => {
+  sound('locked-door', 'games', 'Locked door', 0.33, 'locked, door, denied, retro, game', (s) => {
     for (const [at, level] of [[0.001, 0.85], [0.15, 1]] as const) {
       s.chip(at, 0.12, (t) => (t < 0.02 ? 156 : 98), fall(0.15), HALF, level)
       s.grit(at, 0.07, () => 14000, fall(0.06), 0.35 * level, true)
     }
   }),
 
-  sound('lever', 'games', 'Lever', 'lever', 0.75, 'lever, pull, mechanism, puzzle, game, switch', (s) => {
+  sound('lever', 'games', 'Lever', 0.75, 'lever, pull, mechanism, puzzle, game, switch', (s) => {
     // the pawl passes six teeth, faster as the arm falls, then the arm meets its stop
     for (let k = 0; k < 6; k++) {
       const at = 0.004 + 0.36 * (1 - (1 - k / 6) ** 1.6)
@@ -397,7 +393,7 @@ export const gameKit: Sfx1Module[] = [
     s.strike(0.462, MODES.iron, 0.16, 0.55)
   }, { room: [0.7, 0.18], soft: 2.2 }),
 
-  sound('floor-switch', 'games', 'Floor switch', 'floorsw', 0.8, 'switch, pressure plate, stone, puzzle, game', (s) => {
+  sound('floor-switch', 'games', 'Floor switch', 0.8, 'switch, pressure plate, stone, puzzle, game', (s) => {
     // a stone plate sinks under a foot, seats, and somewhere a latch answers
     const rough = s.wander(90)
     s.air(0.002, 0.2, glide(520, 330, 0.2), 1.1, (t) => gate(0.2, 0.02)(t) * rough(t) ** 2, 0.5)
@@ -408,7 +404,7 @@ export const gameKit: Sfx1Module[] = [
     s.chip(0.46, 0.26, 659, fall(0.26), QUARTER, 0.4)
   }, { room: [0.8, 0.2] }),
 
-  sound('block-break', 'games', 'Block break', 'blockbrk', 0.36, 'break, brick, smash, retro, game', (s) => {
+  sound('block-break', 'games', 'Block break', 0.36, 'break, brick, smash, retro, game', (s) => {
     s.chip(0.001, 0.12, glide(330, 70, 0.1), fall(0.12), HALF, 0.6)
     // four shards leave one after another, each lower than the last
     for (let k = 0; k < 4; k++) {
@@ -417,7 +413,7 @@ export const gameKit: Sfx1Module[] = [
     }
   }),
 
-  sound('block-push-loop', 'games', 'Pushing a block', 'blockpsh', 4, 'push, stone, block, drag, puzzle, loop', (s) => {
+  sound('block-push-loop', 'games', 'Pushing a block', 4, 'push, stone, block, drag, puzzle, loop', (s) => {
     // stone on stone: slips, 45 to 75 a second, ring the block; grit crackles under it
     let at = 0
     while (at < s.seconds) {
@@ -429,7 +425,7 @@ export const gameKit: Sfx1Module[] = [
     s.bed(520, 0.7, 0.12)
   }, { room: [0.6, 0.15] }),
 
-  sound('bounce-pad', 'games', 'Bounce pad', 'bouncepd', 0.7, 'bounce, spring, trampoline, jump, game', (s) => {
+  sound('bounce-pad', 'games', 'Bounce pad', 0.7, 'bounce, spring, trampoline, jump, game', (s) => {
     // pressed down for three frames, then flung up; the plate goes on shaking
     const hz: Curve = (t) =>
       t < 0.05
@@ -439,7 +435,7 @@ export const gameKit: Sfx1Module[] = [
     s.puff(0.002, 480, 0.8, 0.001, 0.01, 0.5)
   }, { echo: [0.09, 0.3, 0.25] }),
 
-  sound('water-jump', 'games', 'Jump into water', 'waterjmp', 0.98, 'splash, water, dive, plunge, jump, game', (s) => {
+  sound('water-jump', 'games', 'Jump into water', 0.98, 'splash, water, dive, plunge, jump, game', (s) => {
     // the slap of the surface, the cavity closing behind the body, drops falling back
     s.puff(0.002, 1500, 0.5, 0.002, 0.03, 0.8)
     s.air(0.01, 0.5, glide(2600, 4200, 0.4), 0.6, hit(0.035, 0.09), 0.5)
@@ -451,7 +447,7 @@ export const gameKit: Sfx1Module[] = [
     }
   }, { room: [0.5, 0.15] }),
 
-  sound('swim-loop', 'games', 'Underwater swim', 'uwswim', 4.8, 'swim, underwater, dive, bubbles, game, loop', (s) => {
+  sound('swim-loop', 'games', 'Underwater swim', 4.8, 'swim, underwater, dive, bubbles, game, loop', (s) => {
     for (let k = 0; k < 4; k++) {
       const at = k * 1.2 + 0.06
       // a stroke is water pushed aside, heard through water: hardly anything above 1 kHz
@@ -464,18 +460,18 @@ export const gameKit: Sfx1Module[] = [
     s.bed(170, 0.6, 0.2)
   }, { room: [1, 0.25] }),
 
-  sound('enemy-hit', 'games', 'Enemy hit', 'enemyhit', 0.2, 'hit, enemy, damage, retro, attack', (s) => {
+  sound('enemy-hit', 'games', 'Enemy hit', 0.2, 'hit, enemy, damage, retro, attack', (s) => {
     s.grit(0.001, 0.12, glide(30000, 9000, 0.1), fall(0.12), 0.6, true)
     s.chip(0.001, 0.16, (t) => (t < 0.034 ? 740 : 330 - 1400 * (t - 0.034)), fall(0.16), HALF, 0.7)
   }),
 
-  sound('enemy-gone', 'games', 'Enemy gone', 'enemygon', 0.55, 'enemy, defeat, poof, retro, vanish', (s) => {
+  sound('enemy-gone', 'games', 'Enemy gone', 0.55, 'enemy, defeat, poof, retro, vanish', (s) => {
     const hz: Curve = (t) => glide(1250, 130, 0.22)(t) * (Math.round(t * 60) % 4 < 2 ? 1 : 1.19)
     s.chip(0.001, 0.23, hz, fall(0.32), QUARTER, 0.8)
     s.grit(0.2, 0.32, glide(1700, 9000, 0.28), fall(0.31, 1.7), 0.6)
   }),
 
-  sound('boss-down', 'games', 'Boss defeated', 'bossdown', 3.25, 'boss, explosion, defeat, victory, retro, game', (s) => {
+  sound('boss-down', 'games', 'Boss defeated', 3.25, 'boss, explosion, defeat, victory, retro, game, explode', (s) => {
     // blasts run together, the last one takes everything with it
     let at = 0.002
     for (let k = 0; k < 9; k++) {
@@ -489,7 +485,7 @@ export const gameKit: Sfx1Module[] = [
     s.chip(at, 1, glide(1400, 60, 0.95), fall(1), HALF, 0.22)
   }, { echo: [0.13, 0.35, 0.25] }),
 
-  sound('checkpoint', 'games', 'Checkpoint', 'checkpnt', 1.5, 'checkpoint, save, flag, progress, game', (s) => {
+  sound('checkpoint', 'games', 'Checkpoint', 1.5, 'checkpoint, save, flag, progress, game', (s) => {
     // the flag runs up its pole, then bells a fifth apart
     const flap = s.wander(34)
     s.air(0.002, 0.26, glide(900, 2300, 0.24), 1.2, (t) => swell(0.26, 1.2)(t) * flap(t), 0.45)
@@ -497,7 +493,7 @@ export const gameKit: Sfx1Module[] = [
       s.fm(at, 1.1, midi(note), 2, (t) => 1.6 * Math.exp(-t / 0.09), hit(0.003, tau), 0.6)
   }, { echo: [0.17, 0.35, 0.3] }),
 
-  sound('level-start', 'games', 'Level start', 'lvlstart', 1.9, 'level, start, begin, retro, fanfare', (s) => {
+  sound('level-start', 'games', 'Level start', 1.9, 'level, start, begin, retro, fanfare', (s) => {
     const lead: Note[] = [[0, 1, 74], [2, 0.8, 74], [3, 0.8, 69], [4, 1.8, 74], [6, 1.8, 78], [8, 7.5, 81]]
     const second = lead.map(([at, long, note]): Note => [at, long, note - (note === 81 ? 7 : 5)])
     const bass: Note[] = [[0, 1.8, 50], [2, 1.8, 50], [4, 1.8, 47], [6, 1.8, 45], [8, 7, 38]]
@@ -508,7 +504,7 @@ export const gameKit: Sfx1Module[] = [
       s.grit(0.002 + step * 0.115, 0.1, () => 7000, fall(step < 8 ? 0.05 : 0.1, 1.5), 0.3)
   }),
 
-  sound('level-clear', 'games', 'Level clear', 'lvlclear', 3.3, 'level, clear, complete, win, retro', (s) => {
+  sound('level-clear', 'games', 'Level clear', 3.3, 'level, clear, complete, win, retro', (s) => {
     const lead: Note[] = [
       [0, 0.9, 67], [1, 0.9, 71], [2, 0.9, 74], [3, 0.9, 79], [4, 1.8, 83], [6, 0.9, 81], [7, 0.9, 83],
       [8, 0.9, 72], [9, 0.9, 76], [10, 0.9, 79], [11, 0.9, 84], [12, 1.8, 88], [14, 0.9, 86], [15, 0.9, 84],
@@ -523,7 +519,7 @@ export const gameKit: Sfx1Module[] = [
     for (let k = 0; k <= 20; k += 2) s.grit(0.002 + k * 0.102, 0.05, () => 9500, fall(0.05), 0.16)
   }),
 
-  sound('bonus-loop', 'games', 'Bonus round', 'bonusrnd', 7.68, 'bonus, music, chiptune, retro, happy, loop', (s) => {
+  sound('bonus-loop', 'games', 'Bonus round', 7.68, 'bonus, music, chiptune, retro, happy, loop', (s) => {
     const beat = 0.48
     const lead: Note[] = [
       [0, 0.7, 81], [0.75, 0.2, 79], [1, 0.6, 77], [1.75, 0.2, 72], [2, 0.7, 74], [3, 0.45, 77], [3.5, 0.45, 79],
@@ -546,7 +542,7 @@ export const gameKit: Sfx1Module[] = [
     s.grit(15.75 * beat, 0.12, () => 13000, fall(0.24), 0.14)
   }, { echo: [0.18, 0.3, 0.2] }),
 
-  sound('hurry-loop', 'games', 'Time running out', 'hurry', 4.8, 'hurry, countdown, time, tension, retro, loop', (s) => {
+  sound('hurry-loop', 'games', 'Time running out', 4.8, 'hurry, countdown, time, tension, retro, loop', (s) => {
     const step = 0.15
     const cell = [40, 40, 52, 40, 41, 40, 53, 47]
     for (let k = 0; k < 32; k++) {
@@ -560,14 +556,14 @@ export const gameKit: Sfx1Module[] = [
     }
   }, { echo: [0.075, 0.3, 0.2] }),
 
-  sound('score-loop', 'games', 'Score counting up', 'scorecnt', 4, 'score, count, points, tally, retro, loop', (s) => {
+  sound('score-loop', 'games', 'Score counting up', 4, 'score, count, points, tally, retro, loop', (s) => {
     for (let k = 0; k < 80; k++) {
       const hz = midi([84, 91, 88, 91][k % 4]!)
       s.chip(k * 0.05, 0.05, hz, (t) => 1 - 12 * t, k % 2 ? QUARTER : HALF, k % 4 ? 0.7 : 1)
     }
   }),
 
-  sound('tile-swap', 'games', 'Tile swap', 'tileswap', 0.28, 'swap, tile, move, puzzle, game', (s) => {
+  sound('tile-swap', 'games', 'Tile swap', 0.28, 'swap, tile, move, puzzle, game', (s) => {
     // two tiles pass each other: one voice up, one down, a tap where each lands
     s.play(0.002, 0.13, glide(420, 760, 0.11), swell(0.13, 0.8), SOFT, 0.45)
     s.play(0.002, 0.13, glide(760, 420, 0.11), swell(0.13, 0.8), SOFT, 0.35)
@@ -578,13 +574,13 @@ export const gameKit: Sfx1Module[] = [
     }
   }),
 
-  sound('match-three', 'games', 'Match three', 'matchtri', 0.8, 'match, puzzle, casual, tiles, game, clear', (s) => {
+  sound('match-three', 'games', 'Match three', 0.8, 'match, puzzle, casual, tiles, game, clear', (s) => {
     s.play(0.002, 0.12, glide(300, 900, 0.04), hit(0.002, 0.016), SOFT, 0.8)
     s.run(0.03, 0.065, [79, 83, 86], MODES.mallet, 0.13, 0.7)
     s.glitter(0.18, 0.2, 6, 3000, 6000, 0.1)
   }, { room: [0.6, 0.2] }),
 
-  sound('match-four', 'games', 'Match four', 'matchfor', 1.4, 'match, puzzle, casual, special, game, bonus', (s) => {
+  sound('match-four', 'games', 'Match four', 1.4, 'match, puzzle, casual, special, game, bonus', (s) => {
     s.play(0.002, 0.4, glide(170, 70, 0.09), hit(0.003, 0.07), SOFT, 0.8)
     s.run(0.01, 0.06, [74, 79, 83, 86], MODES.mallet, 0.16, 0.6)
     // the four melt into one special piece: a shimmer that closes on a held pair
@@ -599,7 +595,7 @@ export const gameKit: Sfx1Module[] = [
   combo(2, 'three', 76),
   combo(3, 'four', 79),
 
-  sound('row-cleared', 'games', 'Row cleared', 'rowclear', 1, 'row, line, clear, puzzle, blocks, game', (s) => {
+  sound('row-cleared', 'games', 'Row cleared', 1, 'row, line, clear, puzzle, blocks, game', (s) => {
     // ten blocks go from left to right, each a tap and a note of the scale
     for (const [k, note] of [60, 62, 64, 67, 69, 72, 74, 76, 79, 81].entries()) {
       const at = 0.003 + k * 0.034
@@ -610,7 +606,7 @@ export const gameKit: Sfx1Module[] = [
     for (const note of [72, 79, 84]) s.strike(0.36, MODES.mallet, 0.45, midi(note), 0.17)
   }, { room: [0.7, 0.2] }),
 
-  sound('bubble-chain', 'games', 'Bubble chain', 'bubchain', 1.05, 'bubble, pop, chain, puzzle, shooter, game', (s) => {
+  sound('bubble-chain', 'games', 'Bubble chain', 1.05, 'bubble, pop, chain, puzzle, shooter, game', (s) => {
     let at = 0.003
     for (let k = 0; k < 9; k++) {
       // the skin bursts with a tick, the air inside rings upwards
@@ -620,7 +616,7 @@ export const gameKit: Sfx1Module[] = [
     }
   }, { room: [0.35, 0.14] }),
 
-  sound('wrong-move', 'games', 'Wrong move', 'wrongmov', 0.42, 'wrong, invalid, denied, puzzle, game', (s) => {
+  sound('wrong-move', 'games', 'Wrong move', 0.42, 'wrong, invalid, denied, puzzle, game', (s) => {
     // a dull knock left and right, as the piece shakes its head
     for (const [at, hz] of [[0.003, 233], [0.12, 196]] as const) {
       s.strike(at, MODES.mallet, 0.9, hz, 0.045)
@@ -629,7 +625,7 @@ export const gameKit: Sfx1Module[] = [
     }
   }),
 
-  sound('tile-shuffle', 'games', 'Shuffling tiles', 'tileshuf', 1.35, 'shuffle, tiles, mix, puzzle, board game', (s) => {
+  sound('tile-shuffle', 'games', 'Shuffling tiles', 1.35, 'shuffle, tiles, mix, puzzle, board game', (s) => {
     for (let k = 0; k < 46; k++) {
       const u = (k + s.rng.next()) / 46
       const force = Math.sin(Math.PI * u ** 0.8) * s.pick(0.25, 1)
@@ -650,7 +646,7 @@ export const gameKit: Sfx1Module[] = [
   star(1, 'two', 1.2, [83, 86]),
   star(2, 'three', 1.9, [79, 86, 91, 95]),
 
-  sound('fire-spell', 'horror-and-magic', 'Fire spell', 'firespel', 1.7, 'fire, spell, magic, flame, fireball, fantasy', (s) => {
+  sound('fire-spell', 'horror-and-magic', 'Fire spell', 1.7, 'fire, spell, magic, flame, fireball, fantasy', (s) => {
     // it catches with a soft low blow, roars unevenly, and is gone past the ear
     s.play(0.002, 0.4, glide(140, 48, 0.12), hit(0.012, 0.08), SOFT)
     const lick = s.wander(17)
@@ -664,7 +660,7 @@ export const gameKit: Sfx1Module[] = [
     }
   }, { room: [0.9, 0.18] }),
 
-  sound('ice-spell', 'horror-and-magic', 'Ice spell', 'icespell', 1.8, 'ice, frost, freeze, spell, magic, crystal', (s) => {
+  sound('ice-spell', 'horror-and-magic', 'Ice spell', 1.8, 'ice, frost, freeze, spell, magic, crystal', (s) => {
     // needles of ice shoot out, closer and closer together, until the sheet cracks
     for (let k = 0; k < 44; k++) {
       const u = (k / 44) ** 0.62
@@ -678,7 +674,7 @@ export const gameKit: Sfx1Module[] = [
     s.glitter(0.82, 0.7, 16, 3500, 8000, 0.13)
   }, { room: [1.4, 0.3] }),
 
-  sound('lightning-spell', 'horror-and-magic', 'Lightning spell', 'boltspel', 1.6, 'lightning, electric, shock, spell, magic, zap', (s) => {
+  sound('lightning-spell', 'horror-and-magic', 'Lightning spell', 1.6, 'lightning, electric, shock, spell, magic, zap', (s) => {
     // five arcs, each a new path through the air, with dark between them
     const buzz = SAW.map((_, k) => 1 / (k + 1) ** 0.6)
     let at = 0.002
@@ -697,7 +693,7 @@ export const gameKit: Sfx1Module[] = [
     s.air(at - 0.07, 1.6 - at, glide(420, 130, 0.8), 0.7, (t) => hit(0.05, 0.22)(t) * (0.4 + roll(t)), 0.55, 450)
   }, { room: [1.1, 0.12] }),
 
-  sound('healing-wave', 'horror-and-magic', 'Healing wave', 'healwave', 2.7, 'heal, wave, health, restore, magic, party', (s) => {
+  sound('healing-wave', 'horror-and-magic', 'Healing wave', 2.7, 'heal, wave, health, restore, magic, party', (s) => {
     // one broad wave over everybody: a chord opens like a mouth, foam runs over it and out
     const sea = swell(2.4, 0.72)
     const choir = buffer(2.5, s.sr)
@@ -715,7 +711,7 @@ export const gameKit: Sfx1Module[] = [
       s.strike(0.55 + k * 0.12, MODES.glass, 0.1, midi([79, 82, 87, 89, 94][(k * 3) % 5]!), 0.12)
   }, { room: [1.8, 0.35] }),
 
-  sound('poison', 'horror-and-magic', 'Poison', 'poison', 1.7, 'poison, toxic, venom, spell, bubbling, status', (s) => {
+  sound('poison', 'horror-and-magic', 'Poison', 1.7, 'poison, toxic, venom, spell, bubbling, status', (s) => {
     // thick bubbles, slow and low, under two sour voices that sink out of tune
     for (let k = 0; k < 15; k++) {
       const u = (k + 0.6 * s.rng.next()) / 15
@@ -730,7 +726,7 @@ export const gameKit: Sfx1Module[] = [
     s.air(0.004, 1.5, glide(5200, 2600, 1.4), 1.2, (t) => amp(t) * swell(1.5, 0.6)(t), 0.2)
   }, { room: [0.8, 0.2] }),
 
-  sound('summon', 'horror-and-magic', 'Summon', 'summon', 3.2, 'summon, magic, ritual, portal, creature, fantasy', (s) => {
+  sound('summon', 'horror-and-magic', 'Summon', 3.2, 'summon, magic, ritual, portal, creature, fantasy', (s) => {
     // everything is drawn in towards one moment, and then it stands there
     const here = 1.55
     const drawn: Curve = (t) => (0.04 + 0.96 * (t / here) ** 2.4) * gate(here, 0.02)(t)
@@ -745,7 +741,7 @@ export const gameKit: Sfx1Module[] = [
       s.fm(here, 1.6, hz, 1.5, (t) => 2.4 * Math.exp(-t / 0.3), hit(0.012, tau), 0.32)
   }, { room: [2, 0.32] }),
 
-  sound('potion', 'horror-and-magic', 'Potion', 'flask', 2, 'potion, drink, magic, bottle, elixir, fantasy', (s) => {
+  sound('potion', 'horror-and-magic', 'Potion', 2, 'potion, drink, magic, bottle, elixir, fantasy', (s) => {
     // the cork leaves the neck, four swallows empty the flask, the draught takes hold
     s.puff(0.003, 1500, 0.8, 0.0006, 0.004, 0.9)
     s.play(0.003, 0.12, glide(420, 640, 0.02), hit(0.001, 0.016), SOFT, 1.2)
@@ -761,7 +757,7 @@ export const gameKit: Sfx1Module[] = [
     s.glitter(1.2, 0.5, 12, 3000, 7000, 0.09)
   }, { room: [0.9, 0.22] }),
 
-  sound('rune-lights', 'horror-and-magic', 'Glowing runes', 'runes', 2.8, 'rune, magic, glow, ancient, stone, puzzle', (s) => {
+  sound('rune-lights', 'horror-and-magic', 'Glowing runes', 2.8, 'rune, magic, glow, ancient, stone, puzzle', (s) => {
     // five signs in the stone light up in turn, each a bowed bowl with its own beat
     const bowl = [[1, 0.5], [1.006, 0.35], [2.71, 0.22], [2.726, 0.16], [5.15, 0.07]] as const
     const amp: Curve = (t) => Math.min(1, t / 0.07) ** 2 * Math.exp(-Math.max(0, t - 0.07) / 0.42)
@@ -772,7 +768,7 @@ export const gameKit: Sfx1Module[] = [
     }
   }, { room: [2, 0.35] }),
 
-  sound('locked-chest', 'games', 'Locked chest', 'nochest', 0.7, 'chest, locked, rattle, treasure, denied, wood', (s) => {
+  sound('locked-chest', 'games', 'Locked chest', 0.7, 'chest, locked, rattle, treasure, denied, wood', (s) => {
     // the lid gives as far as the hasp allows and drops back, twice
     for (const [at, level] of [[0.004, 0.8], [0.25, 1]] as const) {
       s.strike(at, MODES.iron, 0.5 * level, s.pick(0.94, 1.06))
@@ -784,7 +780,7 @@ export const gameKit: Sfx1Module[] = [
     }
   }, { room: [0.45, 0.16] }),
 
-  sound('item-forged', 'games', 'Item forged', 'forged', 2.6, 'craft, forge, anvil, blacksmith, item, game', (s) => {
+  sound('item-forged', 'games', 'Item forged', 2.6, 'craft, forge, anvil, blacksmith, item, game', (s) => {
     // two quick blows on hot iron, dull, each with the hammer's rebound; the third rings free and
     // the finished piece gleams
     for (const [at, level, ring] of [[0.003, 0.55, 0.3], [0.33, 0.6, 0.35], [0.66, 0.9, 0.8]] as const) {
@@ -797,7 +793,7 @@ export const gameKit: Sfx1Module[] = [
     s.glitter(1.3, 0.5, 10, 3500, 7500, 0.1)
   }, { room: [1, 0.2] }),
 
-  sound('quest-scroll', 'games', 'Quest scroll', 'quest', 2.1, 'quest, scroll, parchment, mission, page, fantasy', (s) => {
+  sound('quest-scroll', 'games', 'Quest scroll', 2.1, 'quest, scroll, parchment, mission, page, fantasy', (s) => {
     // stiff parchment unrolls in three pulls, crackling, and four low strings say it matters
     const pull: Curve = (t) =>
       swell(0.3, 0.8)(t) + 0.8 * swell(0.3, 0.8)(t - 0.24) + 0.9 * swell(0.36, 0.7)(t - 0.5)
@@ -810,7 +806,7 @@ export const gameKit: Sfx1Module[] = [
     s.run(0.86, 0.08, [50, 57, 65, 69], MODES.string, 0.34, 0.42)
   }, { room: [1.2, 0.24] }),
 
-  sound('board-piece', 'games', 'Wooden game piece', 'piece', 0.2, 'board game, piece, place, wood, pawn, move', (s) => {
+  sound('board-piece', 'games', 'Wooden game piece', 0.2, 'board game, piece, place, wood, pawn, move', (s) => {
     // a small beech figure on thick cardboard, an edge first: the board damps it at once
     s.strike(0.003, MODES.beech, 0.45, 1.05)
     s.puff(0.003, 2500, 0.8, 0.0006, 0.002, 0.2)
@@ -819,7 +815,7 @@ export const gameKit: Sfx1Module[] = [
     s.puff(0.044, 1100, 0.7, 0.0008, 0.005, 0.38)
   }, { soft: 2.4 }),
 
-  sound('card-dealt', 'games', 'Card dealt', 'carddeal', 0.33, 'card, deal, poker, casino, table, game', (s) => {
+  sound('card-dealt', 'games', 'Card dealt', 0.33, 'card, deal, poker, casino, table, game', (s) => {
     // off the deck with a snap of the thumb, through the air, and a short slide on felt
     s.air(0.002, 0.07, glide(2600, 4800, 0.06), 0.8, (t) => (t / 0.07) ** 1.5 * gate(0.07)(t), 0.4)
     s.puff(0.066, 3100, 0.7, 0.0004, 0.003, 1)
@@ -830,7 +826,7 @@ export const gameKit: Sfx1Module[] = [
     s.air(0.172, 0.13, glide(2900, 1700, 0.12), 0.7, fall(0.13, 1.8), 0.24)
   }),
 
-  sound('card-turned', 'games', 'Card turned', 'cardturn', 0.36, 'card, flip, turn, reveal, memory game, table', (s) => {
+  sound('card-turned', 'games', 'Card turned', 0.36, 'card, flip, turn, reveal, memory game, table', (s) => {
     // a nail lifts the edge, the card bends over its back and slaps down on its cushion of air
     s.puff(0.003, 4200, 1.1, 0.0005, 0.002, 0.45)
     s.air(0.015, 0.2, glide(850, 2700, 0.18), 1.1, swell(0.2, 1.4), 0.17)
@@ -842,7 +838,7 @@ export const gameKit: Sfx1Module[] = [
     s.puff(0.292, 2100, 0.7, 0.0005, 0.004, 0.18)
   }, { soft: 2.6 }),
 
-  sound('token-stack', 'games', 'Stacking tokens', 'tokens', 0.95, 'tokens, chips, stack, poker, casino, bet', (s) => {
+  sound('token-stack', 'games', 'Stacking tokens', 0.95, 'tokens, chips, stack, poker, casino, bet', (s) => {
     // five clay discs, each landing flat after a short rattle; the pile gets stiffer
     for (const [k, start] of [0.004, 0.17, 0.32, 0.45, 0.565].entries()) {
       let at = start
@@ -856,7 +852,7 @@ export const gameKit: Sfx1Module[] = [
     for (const at of [0.74, 0.772, 0.79]) s.strike(at, MODES.clay, 0.22, s.pick(1.05, 1.25), 0.7)
   }, { room: [0.25, 0.08] }),
 
-  sound('sand-timer', 'games', 'Sand timer turned', 'sandtime', 2.4, 'sand timer, hourglass, turn, time, board game', (s) => {
+  sound('sand-timer', 'games', 'Sand timer turned', 2.4, 'sand timer, hourglass, turn, time, board game', (s) => {
     // lifted, turned in the air, set down on its wooden foot; then the sand runs through the neck
     s.strike(0.003, MODES.foot, 0.3, 1.2)
     s.air(0.03, 0.3, glide(700, 1500, 0.15), 1, swell(0.3), 0.06)

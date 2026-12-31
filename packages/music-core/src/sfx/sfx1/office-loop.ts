@@ -12,7 +12,7 @@ export const info: Sfx1Info = {
   file: 'officeloop.wav',
   seconds: 8.0,
   loop: true,
-  tags: ['work', 'keyboard', 'hum', 'loop'],
+  tags: ['work', 'keyboard', 'hum', 'loop', 'ambient'],
   author: SFX1_AUTHOR,
 }
 
@@ -27,7 +27,12 @@ export function recipe(sr: number, rng: Random, seconds: number): Signal {
     let at = groupStarts[k]! * seconds
     for (let j = 0; j < counts[k]!; j++) {
       if (at > seconds - LOOP_FADE - 0.15) break
-      keys.push({ at, hz: 770 + 370 * rng.next(), textureHz: 1980 + 540 * rng.next(), gain: 0.17 + 0.061 * rng.next() })
+      keys.push({
+        at,
+        hz: 770 + 370 * rng.next(),
+        textureHz: 1980 + 540 * rng.next(),
+        gain: 0.17 + 0.061 * rng.next(),
+      })
       at += 0.115 + 0.21 * rng.next()
     }
   }
@@ -35,8 +40,13 @@ export function recipe(sr: number, rng: Random, seconds: number): Signal {
   const duct = lowpass(lowpass(svf(hiss, sr, 'band', 315, 0.69), sr, 990), sr, 1030)
   mix(duct, lowpass(lowpass(noise(n, rng), sr, 705), sr, 850), sr, 0, 0.38)
   const blade = Math.round(147 * seconds) / seconds
-  const fan = tone(n, sr, () => blade,
-    (t) => 0.037 * (1 + 0.11 * Math.cos(4 * Math.PI * t / seconds)), [1, 0.24, 0.10])
+  const fan = tone(
+    n,
+    sr,
+    () => blade,
+    (t) => 0.037 * (1 + 0.11 * Math.cos((4 * Math.PI * t) / seconds)),
+    [1, 0.24, 0.1],
+  )
   mix(duct, fan, sr)
   for (const key of keys) {
     const count = Math.round(0.095 * sr)

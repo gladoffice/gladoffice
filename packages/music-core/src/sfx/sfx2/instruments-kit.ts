@@ -423,11 +423,10 @@ export function echo(c: Band, x: Signal, time: number, level: number): Signal {
 export const piece = (
   id: string,
   label: string,
-  file: string,
   seconds: number,
   tags: string,
   make: (c: Band, seconds: number) => Signal,
 ): Sfx1Module =>
-  sound(id, label, file, seconds, tags, (c, s) =>
+  sound(id, label, seconds, tags, (c, s) =>
     make({ ...c, events: mulberry32(hash32(`notes:${id}`)) }, s),
   )

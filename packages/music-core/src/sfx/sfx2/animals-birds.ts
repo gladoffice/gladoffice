@@ -218,40 +218,18 @@ const wings: Sfx1Recipe = (sr, rng, seconds) => {
 }
 
 export const birds: Sfx2Sound[] = [
-  animal('crow', 'Crow', 'crow', 1.7, ['caw', 'raven', 'bird', 'spooky'], crow),
-  animal('owl', 'Owl', 'owl', 3.1, ['hoot', 'night', 'bird', 'forest', 'spooky'], owl),
-  animal('cuckoo', 'Cuckoo', 'cuckoo', 2.2, ['bird', 'spring', 'forest', 'clock'], cuckoo),
-  animal(
-    'seagulls',
-    'Seagulls',
-    'gulls',
-    3.1,
-    ['gull', 'sea', 'beach', 'bird', 'harbour'],
-    seagulls,
-  ),
-  animal(
-    'woodpecker',
-    'Woodpecker',
-    'pecker',
-    2.1,
-    ['drum', 'tree', 'bird', 'forest', 'knock'],
-    woodpecker,
-  ),
-  animal('pigeon', 'Pigeon', 'pigeon', 2.2, ['coo', 'dove', 'bird', 'city'], pigeon),
+  animal('crow', 'Crow', 1.7, ['caw', 'raven', 'bird', 'spooky'], crow),
+  animal('owl', 'Owl', 3.1, ['hoot', 'night', 'bird', 'forest', 'spooky'], owl),
+  animal('cuckoo', 'Cuckoo', 2.2, ['bird', 'spring', 'forest', 'clock'], cuckoo),
+  animal('seagulls', 'Seagulls', 3.1, ['gull', 'sea', 'beach', 'bird', 'harbour'], seagulls),
+  animal('woodpecker', 'Woodpecker', 2.1, ['drum', 'tree', 'bird', 'forest', 'knock'], woodpecker),
+  animal('pigeon', 'Pigeon', 2.2, ['coo', 'dove', 'bird', 'city'], pigeon),
   animal(
     'dawn-chorus-loop',
     'Songbirds at dawn',
-    'dawnloop',
     9.5,
     ['birds', 'morning', 'forest', 'spring', 'loop'],
     dawnBirds,
   ),
-  animal(
-    'wings',
-    'Wings flapping',
-    'wings',
-    1.9,
-    ['bird', 'flap', 'fly', 'feathers', 'pigeon'],
-    wings,
-  ),
+  animal('wings', 'Wings flapping', 1.9, ['bird', 'flap', 'fly', 'feathers', 'pigeon'], wings),
 ]

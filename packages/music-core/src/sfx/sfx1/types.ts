@@ -19,8 +19,8 @@ export interface Sfx1Info {
   category: Sfx1Category
   /** the English name */
   label: string
-  /** letters only, then .wav: the name written into PowerPoint files */
-  file: string
+  /** the name written into PowerPoint files; a later sound has none here: its is `<id>.wav` */
+  file?: string
   /** the length in seconds */
   seconds: number
   /** a seamless loop (rendered with `seamless` and finished with `finishLoop`) */

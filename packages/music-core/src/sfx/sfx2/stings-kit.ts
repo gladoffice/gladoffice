@@ -328,7 +328,6 @@ export class Kit {
 export function sound(
   id: string,
   label: string,
-  file: string,
   category: Sfx1Category,
   seconds: number,
   tags: string,
@@ -339,7 +338,6 @@ export function sound(
       id,
       category,
       label,
-      file: `${file}.wav`,
       seconds,
       loop: id.endsWith('-loop'),
       tags: tags.split(', '),

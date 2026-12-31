@@ -72,7 +72,6 @@ function row({ info }: Sfx1Module): string {
     info.id,
     info.category,
     info.label,
-    info.file,
     String(info.seconds),
     info.loop ? 'loop' : '',
     info.author,
@@ -104,7 +103,7 @@ ${[...ids].map(([g, of]) => `  ${key(g)}: [\n${of.map((id) => `    '${id}',\n`).
     [
       'sfx2/list.ts',
       `${HEAD}
-/** id | category | English name | file | seconds | loop | author | tags, the groups in order */
+/** id | category | English name | seconds | loop | author | tags, the groups in order */
 export const SFX2_ROWS: readonly string[] = [${rows.length ? `\n${rows.join('')}` : ''}]
 `,
     ],

@@ -134,7 +134,7 @@ export const quest: Sfx1Module[] = [
     'cannon',
     'Cannon',
     3.05,
-    'cannon, gun, battle, history, pirate, shot',
+    'cannon, gun, battle, history, pirate, shot, gunshot, bomb',
     3,
     (s) => {
       blast(s, 0.02, 1)
@@ -151,7 +151,7 @@ export const quest: Sfx1Module[] = [
     'cannon-far',
     'Cannon far away',
     3.2,
-    'cannon, distant, battle, war, history, boom',
+    'cannon, distant, battle, war, history, boom, bomb, explosion',
     1.6,
     (s) => {
       s.thump(0.03, 1.2, 96, 58, 0.14, 0.02)

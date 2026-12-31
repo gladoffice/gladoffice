@@ -61,7 +61,6 @@ export const stage: Sfx1Module[] = [
   place(
     'orchestra-tuning-loop',
     'Orchestra tuning',
-    'tuning',
     10,
     'concert, strings, oboe, hall, performance',
     1.1,
@@ -111,7 +110,6 @@ export const stage: Sfx1Module[] = [
   place(
     'tense-strings-loop',
     'Tense strings',
-    'tenstr',
     8,
     'suspense, thriller, tremolo, danger, film',
     1.4,
@@ -148,38 +146,29 @@ export const stage: Sfx1Module[] = [
 ]
 
 export const space: Sfx1Module[] = [
-  place(
-    'submarine-loop',
-    'Submarine',
-    'submarine',
-    9,
-    'sonar, underwater, deep sea, hull, navy',
-    6.05,
-    (c) => {
-      c.under(
-        c.tone(48, [1, 0.7, 0.5, 0.25, 0.15, 0.1]),
-        0.06,
-        (t) => 1 + 0.2 * Math.sin((2 * Math.PI * t * 7) / 9),
-      )
-      c.bed(210, 0.7, 0.035)
-      // the sonar calls; its echo comes back from far off, lower and dull
-      for (const at of [0.4, 4.9]) {
-        c.far(note(c, 1.5, line([0, 1130], [1.5, 1105]), [1, 0.06], hit(0.006, 0.28)), at, 0.5)
-        c.far(dull(c, note(c, 1.3, 1096, [1], hit(0.09, 0.26)), 1300), at + 1.75, 0.13)
-      }
-      // the hull takes the pressure
-      c.far(creak(c, 1.3, line([0, 19], [0.6, 34], [1.3, 16]), 165), 2.9, 0.5)
-      c.far(knock(c, 118, 0.13, STEEL, 0.4), 4.15, 0.55)
-      c.far(creak(c, 0.8, line([0, 30], [0.8, 20]), 230), 7.4, 0.3)
-      for (const at of [1.6, 3.9, 6.3, 8.5]) c.far(drip(c, c.some(720, 900), 0.02), at, 0.2)
-      return [1.6, 0.5, 0.45]
-    },
-  ),
+  place('submarine-loop', 'Submarine', 9, 'sonar, underwater, deep sea, hull, navy', 6.05, (c) => {
+    c.under(
+      c.tone(48, [1, 0.7, 0.5, 0.25, 0.15, 0.1]),
+      0.06,
+      (t) => 1 + 0.2 * Math.sin((2 * Math.PI * t * 7) / 9),
+    )
+    c.bed(210, 0.7, 0.035)
+    // the sonar calls; its echo comes back from far off, lower and dull
+    for (const at of [0.4, 4.9]) {
+      c.far(note(c, 1.5, line([0, 1130], [1.5, 1105]), [1, 0.06], hit(0.006, 0.28)), at, 0.5)
+      c.far(dull(c, note(c, 1.3, 1096, [1], hit(0.09, 0.26)), 1300), at + 1.75, 0.13)
+    }
+    // the hull takes the pressure
+    c.far(creak(c, 1.3, line([0, 19], [0.6, 34], [1.3, 16]), 165), 2.9, 0.5)
+    c.far(knock(c, 118, 0.13, STEEL, 0.4), 4.15, 0.55)
+    c.far(creak(c, 0.8, line([0, 30], [0.8, 20]), 230), 7.4, 0.3)
+    for (const at of [1.6, 3.9, 6.3, 8.5]) c.far(drip(c, c.some(720, 900), 0.02), at, 0.2)
+    return [1.6, 0.5, 0.45]
+  }),
 
   place(
     'space-station-loop',
     'Space station',
-    'spacestn',
     9,
     'space, astronaut, orbit, radio, sci-fi',
     6.1,
@@ -223,7 +212,6 @@ export const space: Sfx1Module[] = [
   place(
     'alien-planet-loop',
     'Alien planet',
-    'alienpla',
     10,
     'space, creatures, sci-fi, strange, fantasy',
     3.05,
@@ -291,7 +279,6 @@ export const space: Sfx1Module[] = [
   place(
     'future-city-loop',
     'City of the future',
-    'futcity',
     10,
     'sci-fi, hover car, neon, traffic, cyber',
     0.5,
@@ -354,7 +341,6 @@ export const tales: Sfx1Module[] = [
   place(
     'haunted-house-loop',
     'Haunted house',
-    'haunted',
     10,
     'ghost, horror, creaking, halloween, scary',
     0.65,
@@ -402,58 +388,49 @@ export const tales: Sfx1Module[] = [
     },
   ),
 
-  place(
-    'dungeon-loop',
-    'Dungeon',
-    'dungeon',
-    9,
-    'prison, chains, dripping, castle, torch',
-    6.85,
-    (c) => {
-      c.bed(95, 0.7, 0.04)
-      // drops into a puddle on stone
-      for (const [at, hz] of [
-        [0.5, 840],
-        [2.75, 960],
-        [5.0, 870],
-        [7.25, 1010],
-      ] as const) {
-        c.far(drip(c, hz, 0.026), at, 0.6)
-        c.far(drip(c, hz * 1.6, 0.01), at + 0.1, 0.2)
-      }
-      // a torch on the wall flutters
-      const flare = c.drift(40)
-      c.bed(260, 0.7, 0.035, (t) => 0.2 + flare(t))
-      c.under(
-        scatter(
-          c,
-          takes(5, () => burst(c.sr, c.ev, c.some(1500, 4200), 1.2, 0.0003, 0.003)),
-          8,
-          3,
-        ),
-        0.018,
+  place('dungeon-loop', 'Dungeon', 9, 'prison, chains, dripping, castle, torch', 6.85, (c) => {
+    c.bed(95, 0.7, 0.04)
+    // drops into a puddle on stone
+    for (const [at, hz] of [
+      [0.5, 840],
+      [2.75, 960],
+      [5.0, 870],
+      [7.25, 1010],
+    ] as const) {
+      c.far(drip(c, hz, 0.026), at, 0.6)
+      c.far(drip(c, hz * 1.6, 0.01), at + 0.1, 0.2)
+    }
+    // a torch on the wall flutters
+    const flare = c.drift(40)
+    c.bed(260, 0.7, 0.035, (t) => 0.2 + flare(t))
+    c.under(
+      scatter(
+        c,
+        takes(5, () => burst(c.sr, c.ev, c.some(1500, 4200), 1.2, 0.0003, 0.003)),
+        8,
+        3,
+      ),
+      0.018,
+    )
+    // chains, and an iron door somewhere below
+    c.far(borrow(c, materials, 'chain-rattle'), 1.1, 0.4)
+    c.far(borrow(c, materials, 'chain-rattle'), 7.5, 0.2)
+    c.far(creak(c, 0.9, line([0, 40], [0.9, 72]), 520), 3.4, 0.24)
+    c.far(knock(c, 88, 0.3, STEEL, 0.8), 4.35, 0.75)
+    c.far(knock(c, 610, 0.06, STEEL, 0.9), 4.62, 0.25)
+    // a rat
+    for (const at of [6, 6.16, 6.41])
+      c.far(
+        note(c, 0.07, line([0, 3300], [0.03, 4100], [0.07, 3500]), [1, 0.3], swell(0.07)),
+        at,
+        0.11,
       )
-      // chains, and an iron door somewhere below
-      c.far(borrow(c, materials, 'chain-rattle'), 1.1, 0.4)
-      c.far(borrow(c, materials, 'chain-rattle'), 7.5, 0.2)
-      c.far(creak(c, 0.9, line([0, 40], [0.9, 72]), 520), 3.4, 0.24)
-      c.far(knock(c, 88, 0.3, STEEL, 0.8), 4.35, 0.75)
-      c.far(knock(c, 610, 0.06, STEEL, 0.9), 4.62, 0.25)
-      // a rat
-      for (const at of [6, 6.16, 6.41])
-        c.far(
-          note(c, 0.07, line([0, 3300], [0.03, 4100], [0.07, 3500]), [1, 0.3], swell(0.07)),
-          at,
-          0.11,
-        )
-      return [2.8, 0.6, 0.35]
-    },
-  ),
+    return [2.8, 0.6, 0.35]
+  }),
 
   place(
     'medieval-tavern-loop',
     'Medieval tavern',
-    'tavern',
     10,
     'inn, lute, mugs, fantasy, middle ages',
     9.85,
@@ -495,7 +472,6 @@ export const tales: Sfx1Module[] = [
   place(
     'enchanted-forest-loop',
     'Enchanted forest',
-    'encforst',
     10,
     'fairy tale, magic, elves, fantasy, glitter',
     9.5,
@@ -559,7 +535,6 @@ export const tales: Sfx1Module[] = [
   place(
     'pirate-ship-loop',
     'Deck of an old ship',
-    'pirate',
     10,
     'pirate, sailing ship, sea, wood, adventure',
     0.2,
@@ -619,7 +594,6 @@ export const beds: Sfx1Module[] = [
   place(
     'dream-loop',
     'Dream',
-    'dream',
     10,
     'sleep, floating, soft, fantasy, memory',
     4.6,
@@ -662,7 +636,6 @@ export const beds: Sfx1Module[] = [
   place(
     'calm-focus-loop',
     'Calm focus',
-    'calmfoc',
     9.6,
     'concentration, study, meditation, relax, work',
     1.2,
@@ -695,41 +668,17 @@ export const beds: Sfx1Module[] = [
     'music',
   ),
 
-  place(
-    'white-noise-loop',
-    'White noise',
-    'whitenoi',
-    8,
-    'noise, static, sleep, masking, focus',
-    0.35,
-    (c) => {
-      // three together: peaks as nature spreads them, which one even noise lacks
-      for (let k = 0; k < 3; k++) c.under(c.hiss('high', 20), 1)
-      return undefined
-    },
-  ),
-  place(
-    'pink-noise-loop',
-    'Pink noise',
-    'pinknoi',
-    8,
-    'noise, sleep, soft, masking, focus',
-    1.1,
-    (c) => {
-      c.under(pink(c), 1)
-      return undefined
-    },
-  ),
-  place(
-    'brown-noise-loop',
-    'Brown noise',
-    'brownnoi',
-    8,
-    'noise, sleep, deep, rumble, focus',
-    1.95,
-    (c) => {
-      c.under(lowpass(c.hiss('high', 30), c.sr, 60), 1)
-      return undefined
-    },
-  ),
+  place('white-noise-loop', 'White noise', 8, 'noise, static, sleep, masking, focus', 0.35, (c) => {
+    // three together: peaks as nature spreads them, which one even noise lacks
+    for (let k = 0; k < 3; k++) c.under(c.hiss('high', 20), 1)
+    return undefined
+  }),
+  place('pink-noise-loop', 'Pink noise', 8, 'noise, sleep, soft, masking, focus', 1.1, (c) => {
+    c.under(pink(c), 1)
+    return undefined
+  }),
+  place('brown-noise-loop', 'Brown noise', 8, 'noise, sleep, deep, rumble, focus', 1.95, (c) => {
+    c.under(lowpass(c.hiss('high', 30), c.sr, 60), 1)
+    return undefined
+  }),
 ]

@@ -42,7 +42,6 @@ export const guitars: Sfx1Module[] = [
   piece(
     'guitar-major',
     'Guitar strum, major',
-    'gtrmajor',
     3.2,
     'guitar, acoustic, chord, happy, warm',
     (c, s) => {
@@ -53,7 +52,6 @@ export const guitars: Sfx1Module[] = [
   piece(
     'guitar-minor',
     'Guitar strum, minor',
-    'gtrminor',
     3.4,
     'guitar, acoustic, chord, sad, thoughtful',
     (c, s) => {
@@ -65,7 +63,6 @@ export const guitars: Sfx1Module[] = [
   piece(
     'guitar-harmonics',
     'Guitar harmonics',
-    'gtrharm',
     3.4,
     'guitar, harmonics, bell, delicate, calm',
     (c, s) => {
@@ -85,7 +82,6 @@ export const guitars: Sfx1Module[] = [
   piece(
     'guitar-picking',
     'Fingerpicked guitar',
-    'gtrpick',
     3.4,
     'guitar, acoustic, folk, gentle, travel',
     (c, s) => {
@@ -108,7 +104,6 @@ export const guitars: Sfx1Module[] = [
   piece(
     'electric-guitar',
     'Electric guitar, clean',
-    'elgtr',
     3.3,
     'guitar, electric, tremolo, dreamy, chord',
     (c, s) => {
@@ -121,7 +116,6 @@ export const guitars: Sfx1Module[] = [
   piece(
     'heavy-guitar',
     'Electric guitar, heavy',
-    'heavygtr',
     2.6,
     'guitar, rock, metal, distortion, power',
     (c, s) => {
@@ -138,32 +132,25 @@ export const guitars: Sfx1Module[] = [
       return room(c, overdriven(c, s, notes, 16), 0.5, 0.1)
     },
   ),
-  piece(
-    'slide-guitar',
-    'Slide guitar',
-    'slidegtr',
-    3.4,
-    'guitar, slide, blues, desert, country',
-    (c, s) => {
-      const out = buffer(s, c.sr)
-      const shake = (t: number, from: number) =>
-        0.22 * ease(t, from, from + 0.3) * Math.sin(2 * Math.PI * 5.4 * t)
-      const slides: [number, number, number, (t: number) => number][] = [
-        [0, 57, 0.62, (t) => -3 + 3 * ease(t, 0.06, 0.22)],
-        [0.64, 60, 0.5, (t) => 2 * ease(t, 0.12, 0.3)],
-        [1.16, 64, 9, (t) => -2 + 2 * ease(t, 0.03, 0.16) + shake(t, 0.3) - 7 * ease(t, 1.35, 2.1)],
-      ]
-      for (const [at, note, stop, bend] of slides) {
-        mix(out, pluck(c, 'guitar', note, s - at, { hard: 3, stop, bend }), c.sr, at)
-        // the bar on the wound string
-        const rub = (t: number) => Math.min(1, 40 * Math.abs(bend(t + 0.005) - bend(t)))
-        mix(out, shape(hiss(c, 1, [2300, 1.4, 0.03, 0.01, 0.6]), c.sr, rub), c.sr, at)
-      }
-      mix(out, pluck(c, 'guitar', 45, s - 1.16), c.sr, 1.16, 0.6)
-      return room(c, soften(out, 1.6), 1, 0.16)
-    },
-  ),
-  piece('slap-bass', 'Slap bass', 'slapbass', 2.2, 'bass, funk, groove, slap, cool', (c, s) => {
+  piece('slide-guitar', 'Slide guitar', 3.4, 'guitar, slide, blues, desert, country', (c, s) => {
+    const out = buffer(s, c.sr)
+    const shake = (t: number, from: number) =>
+      0.22 * ease(t, from, from + 0.3) * Math.sin(2 * Math.PI * 5.4 * t)
+    const slides: [number, number, number, (t: number) => number][] = [
+      [0, 57, 0.62, (t) => -3 + 3 * ease(t, 0.06, 0.22)],
+      [0.64, 60, 0.5, (t) => 2 * ease(t, 0.12, 0.3)],
+      [1.16, 64, 9, (t) => -2 + 2 * ease(t, 0.03, 0.16) + shake(t, 0.3) - 7 * ease(t, 1.35, 2.1)],
+    ]
+    for (const [at, note, stop, bend] of slides) {
+      mix(out, pluck(c, 'guitar', note, s - at, { hard: 3, stop, bend }), c.sr, at)
+      // the bar on the wound string
+      const rub = (t: number) => Math.min(1, 40 * Math.abs(bend(t + 0.005) - bend(t)))
+      mix(out, shape(hiss(c, 1, [2300, 1.4, 0.03, 0.01, 0.6]), c.sr, rub), c.sr, at)
+    }
+    mix(out, pluck(c, 'guitar', 45, s - 1.16), c.sr, 1.16, 0.6)
+    return room(c, soften(out, 1.6), 1, 0.16)
+  }),
+  piece('slap-bass', 'Slap bass', 2.2, 'bass, funk, groove, slap, cool', (c, s) => {
     const thumb: Pick[] = [
       [0, 28, 1, 0.19],
       [0.24, 28, 0.7, 0.07],
@@ -186,48 +173,33 @@ export const guitars: Sfx1Module[] = [
     for (const [at] of pull) mix(out, hiss(c, 0.05, [3200, 0.7, 0.3, 0.0003, 0.005]), c.sr, at)
     return soften(out, 1.8)
   }),
-  piece(
-    'walking-bass',
-    'Walking double bass',
-    'walkbass',
-    3.3,
-    'bass, jazz, walk, detective, cool',
-    (c, s) => {
-      const notes = [41, 45, 48, 51, 50, 46, 43, 41].map((note, i): Pick => [
-        i * 0.34,
-        note,
-        i % 2 ? 0.95 : 0.85,
-        i < 7 ? 0.32 : 2,
-      ])
-      // a skipped note leads into the third beat
-      notes.push([5 * 0.34 + 0.225, 38, 0.45, 0.06])
-      const x = picks(c, s, 'dbpizz', notes, { hard: 14 })
-      // the growl of a close microphone, which small loudspeakers need to show the notes
-      mix(x, svf(x, c.sr, 'band', 650, 0.6), c.sr, 0, 2.2)
-      return room(c, soften(x, 2), 0.4, 0.09)
-    },
-  ),
-  piece(
-    'banjo-roll',
-    'Banjo roll',
-    'banjo',
-    2.6,
-    'banjo, country, bluegrass, farm, cheerful',
-    (c, s) => {
-      const roll = [55, 59, 67, 62, 59, 67, 55, 62, 57, 60, 67, 62, 54, 60, 62, 67]
-      const notes = roll.map((note, i): Pick => [
-        i * 0.108,
-        note,
-        i % 8 === 0 || i % 8 === 3 ? 1 : 0.78,
-      ])
-      notes.push(...strum(16 * 0.108, [55, 59, 62, 67], 1, 0.014))
-      return room(c, soften(picks(c, s, 'banjo', notes), 1.8), 0.4, 0.1)
-    },
-  ),
+  piece('walking-bass', 'Walking double bass', 3.3, 'bass, jazz, walk, detective, cool', (c, s) => {
+    const notes = [41, 45, 48, 51, 50, 46, 43, 41].map((note, i): Pick => [
+      i * 0.34,
+      note,
+      i % 2 ? 0.95 : 0.85,
+      i < 7 ? 0.32 : 2,
+    ])
+    // a skipped note leads into the third beat
+    notes.push([5 * 0.34 + 0.225, 38, 0.45, 0.06])
+    const x = picks(c, s, 'dbpizz', notes, { hard: 14 })
+    // the growl of a close microphone, which small loudspeakers need to show the notes
+    mix(x, svf(x, c.sr, 'band', 650, 0.6), c.sr, 0, 2.2)
+    return room(c, soften(x, 2), 0.4, 0.09)
+  }),
+  piece('banjo-roll', 'Banjo roll', 2.6, 'banjo, country, bluegrass, farm, cheerful', (c, s) => {
+    const roll = [55, 59, 67, 62, 59, 67, 55, 62, 57, 60, 67, 62, 54, 60, 62, 67]
+    const notes = roll.map((note, i): Pick => [
+      i * 0.108,
+      note,
+      i % 8 === 0 || i % 8 === 3 ? 1 : 0.78,
+    ])
+    notes.push(...strum(16 * 0.108, [55, 59, 62, 67], 1, 0.014))
+    return room(c, soften(picks(c, s, 'banjo', notes), 1.8), 0.4, 0.1)
+  }),
   piece(
     'ukulele-strum',
     'Ukulele strum',
-    'ukulele',
     2.5,
     'ukulele, beach, sunny, cheerful, holiday',
     (c, s) => {
@@ -249,7 +221,6 @@ export const guitars: Sfx1Module[] = [
   piece(
     'mandolin-tremolo',
     'Mandolin tremolo',
-    'mandolin',
     3,
     'mandolin, italy, romantic, tremolo, dinner',
     (c, s) => {
@@ -318,7 +289,6 @@ export const keys: Sfx1Module[] = [
   piece(
     'piano-bright',
     'Piano chord, bright',
-    'pnobrite',
     3.4,
     'piano, chord, positive, open, logo',
     (c, s) => {
@@ -330,49 +300,34 @@ export const keys: Sfx1Module[] = [
       return room(c, soften(picks(c, s, 'piano', notes, { hard: 3 }), 1.5), 1.6, 0.2)
     },
   ),
-  piece(
-    'piano-sad',
-    'Piano chord, sad',
-    'pnosad',
-    3.5,
-    'piano, sad, slow, minor, memory',
-    (c, s) => {
-      const notes: Pick[] = [
-        [0, 45, 0.8],
-        [0.03, 52, 0.55],
-        [0.36, 60, 0.6],
-        [0.72, 64, 0.62],
-        [1.08, 71, 0.85],
-        [1.8, 69, 0.75],
-      ]
-      return room(c, soften(picks(c, s, 'piano', notes, { hard: -2 }), 1.4), 2, 0.26, 0.6)
-    },
-  ),
-  piece(
-    'piano-low',
-    'Low piano hit',
-    'pnolow',
-    3.5,
-    'piano, dark, dramatic, deep, suspense',
-    (c, s) => {
-      const x = picks(
-        c,
-        s,
-        'piano',
-        [
-          [0, 26, 1],
-          [0.002, 33, 0.7],
-          [0.004, 38, 0.8],
-        ],
-        { hard: 3 },
-      )
-      return room(c, soften(x, 1.8), 2.4, 0.24, 0.5)
-    },
-  ),
+  piece('piano-sad', 'Piano chord, sad', 3.5, 'piano, sad, slow, minor, memory', (c, s) => {
+    const notes: Pick[] = [
+      [0, 45, 0.8],
+      [0.03, 52, 0.55],
+      [0.36, 60, 0.6],
+      [0.72, 64, 0.62],
+      [1.08, 71, 0.85],
+      [1.8, 69, 0.75],
+    ]
+    return room(c, soften(picks(c, s, 'piano', notes, { hard: -2 }), 1.4), 2, 0.26, 0.6)
+  }),
+  piece('piano-low', 'Low piano hit', 3.5, 'piano, dark, dramatic, deep, suspense', (c, s) => {
+    const x = picks(
+      c,
+      s,
+      'piano',
+      [
+        [0, 26, 1],
+        [0.002, 33, 0.7],
+        [0.004, 38, 0.8],
+      ],
+      { hard: 3 },
+    )
+    return room(c, soften(x, 1.8), 2.4, 0.24, 0.5)
+  }),
   piece(
     'electric-piano',
     'Electric piano chord',
-    'elpiano',
     3.4,
     'electric piano, soul, smooth, warm, chord',
     (c, s) => {
@@ -386,7 +341,6 @@ export const keys: Sfx1Module[] = [
   piece(
     'harpsichord-flourish',
     'Harpsichord flourish',
-    'harpsi',
     2.9,
     'harpsichord, baroque, palace, old, elegant',
     (c, s) => {
@@ -400,7 +354,6 @@ export const keys: Sfx1Module[] = [
   piece(
     'accordion-waltz',
     'Accordion waltz',
-    'accordio',
     3,
     'accordion, paris, cafe, waltz, street',
     (c, s) => {
@@ -446,7 +399,7 @@ export const keys: Sfx1Module[] = [
 // ── from around the world ─────────────────────────────────────────────
 
 export const world: Sfx1Module[] = [
-  piece('sitar', 'Sitar', 'sitar', 3.5, 'sitar, india, raga, meditation, drone', (c, s) => {
+  piece('sitar', 'Sitar', 3.5, 'sitar, india, raga, meditation, drone', (c, s) => {
     const out = buffer(s, c.sr)
     const notes: [number, number, number, number, ((t: number) => number)?][] = [
       [0, 60, 0.9, 0.5],
@@ -480,7 +433,7 @@ export const world: Sfx1Module[] = [
     )
     return room(c, soften(blend(c, s, [unit(out), 1], [under, 0.5]), 1.5), 0.9, 0.12)
   }),
-  piece('oud', 'Oud', 'oud', 2.9, 'oud, arabic, desert, bazaar, middle east', (c, s) => {
+  piece('oud', 'Oud', 2.9, 'oud, arabic, desert, bazaar, middle east', (c, s) => {
     // the third step lies between major and minor
     const notes: Pick[] = [
       [0, 55, 0.9],
@@ -497,7 +450,7 @@ export const world: Sfx1Module[] = [
     ]
     return room(c, soften(picks(c, s, 'oud', notes, { hard: 4 }), 1.6), 0.7, 0.13)
   }),
-  piece('koto-run', 'Koto run', 'koto', 2.7, 'koto, japan, run, garden, temple', (c, s) => {
+  piece('koto-run', 'Koto run', 2.7, 'koto, japan, run, garden, temple', (c, s) => {
     const run = [81, 77, 76, 72, 71, 69, 65, 64, 60, 59]
     const notes = run.map((note, i): Pick => [i * 0.062, note, 0.6 + 0.02 * i])
     const out = picks(c, s, 'koto', notes)
@@ -515,54 +468,40 @@ export const world: Sfx1Module[] = [
     )
     return room(c, soften(out, 1.6), 1, 0.17)
   }),
-  piece(
-    'guzheng-run',
-    'Guzheng run',
-    'guzheng',
-    3.4,
-    'guzheng, china, zither, river, elegant',
-    (c, s) => {
-      const scale = [50, 52, 54, 57, 59, 62, 64, 66, 69, 71, 74, 76, 78]
-      let t = 0
-      const notes = scale.map((note, i): Pick => {
-        const at = t
-        t += 0.075 - 0.003 * i
-        return [at, note, 0.55 + 0.025 * i]
-      })
-      const out = picks(c, s, 'guzheng', notes)
-      const sway = (u: number) => 0.45 * ease(u, 0.15, 0.4) * Math.sin(2 * Math.PI * 5 * u)
-      mix(out, pluck(c, 'guzheng', 81, s - t - 0.05, { hard: 2, bend: sway }), c.sr, t + 0.05)
-      mix(
-        out,
-        picks(c, s, 'guzheng', [
-          [t + 0.05, 50, 0.7],
-          [t + 0.75, 78, 0.8],
-          [t + 0.95, 74, 0.85],
-          [t + 0.96, 57, 0.6],
-        ]),
-        c.sr,
-      )
-      return room(c, soften(out, 1.6), 1.3, 0.2)
-    },
-  ),
-  piece(
-    'shamisen',
-    'Shamisen',
-    'shamisen',
-    2.6,
-    'shamisen, japan, theatre, samurai, sharp',
-    (c, s) => {
-      // slow strokes that run together, as the theatre does before an entrance
-      const notes: Pick[] = [0, 0.4, 0.7, 0.93, 1.1, 1.23, 1.33, 1.41].map((at, i) => [
-        at,
-        57,
-        0.75 + 0.03 * i,
-      ])
-      notes.push([1.56, 62, 1, 0.16], [1.74, 63, 0.95, 0.2], [1.96, 57, 1], [1.965, 50, 0.9])
-      return room(c, soften(picks(c, s, 'shamisen', notes, { hard: 2 }), 1.8), 0.5, 0.11)
-    },
-  ),
-  piece('pipa-tremolo', 'Pipa tremolo', 'pipa', 3, 'pipa, china, tremolo, lute, story', (c, s) => {
+  piece('guzheng-run', 'Guzheng run', 3.4, 'guzheng, china, zither, river, elegant', (c, s) => {
+    const scale = [50, 52, 54, 57, 59, 62, 64, 66, 69, 71, 74, 76, 78]
+    let t = 0
+    const notes = scale.map((note, i): Pick => {
+      const at = t
+      t += 0.075 - 0.003 * i
+      return [at, note, 0.55 + 0.025 * i]
+    })
+    const out = picks(c, s, 'guzheng', notes)
+    const sway = (u: number) => 0.45 * ease(u, 0.15, 0.4) * Math.sin(2 * Math.PI * 5 * u)
+    mix(out, pluck(c, 'guzheng', 81, s - t - 0.05, { hard: 2, bend: sway }), c.sr, t + 0.05)
+    mix(
+      out,
+      picks(c, s, 'guzheng', [
+        [t + 0.05, 50, 0.7],
+        [t + 0.75, 78, 0.8],
+        [t + 0.95, 74, 0.85],
+        [t + 0.96, 57, 0.6],
+      ]),
+      c.sr,
+    )
+    return room(c, soften(out, 1.6), 1.3, 0.2)
+  }),
+  piece('shamisen', 'Shamisen', 2.6, 'shamisen, japan, theatre, samurai, sharp', (c, s) => {
+    // slow strokes that run together, as the theatre does before an entrance
+    const notes: Pick[] = [0, 0.4, 0.7, 0.93, 1.1, 1.23, 1.33, 1.41].map((at, i) => [
+      at,
+      57,
+      0.75 + 0.03 * i,
+    ])
+    notes.push([1.56, 62, 1, 0.16], [1.74, 63, 0.95, 0.2], [1.96, 57, 1], [1.965, 50, 0.9])
+    return room(c, soften(picks(c, s, 'shamisen', notes, { hard: 2 }), 1.8), 0.5, 0.11)
+  }),
+  piece('pipa-tremolo', 'Pipa tremolo', 3, 'pipa, china, tremolo, lute, story', (c, s) => {
     return room(
       c,
       soften(
@@ -585,7 +524,7 @@ export const world: Sfx1Module[] = [
       0.14,
     )
   }),
-  piece('erhu-glide', 'Erhu glide', 'erhu', 3.5, 'erhu, china, sad, fiddle, longing', (c, s) => {
+  piece('erhu-glide', 'Erhu glide', 3.5, 'erhu, china, sad, fiddle, longing', (c, s) => {
     const notes: Blown[] = [
       [0, 69, 0.55, 0.8, -1.2],
       [0.55, 76, 0.7, 1, 0, 0.16],
@@ -604,7 +543,7 @@ export const world: Sfx1Module[] = [
     })
     return room(c, unit(x), 1.5, 0.2)
   }),
-  piece('kora-run', 'Kora run', 'kora', 3, 'kora, africa, harp, sunrise, gentle', (c, s) => {
+  piece('kora-run', 'Kora run', 3, 'kora, africa, harp, sunrise, gentle', (c, s) => {
     const run = [77, 74, 76, 72, 74, 70, 72, 69, 70, 67, 69, 65, 67, 65]
     const notes = run.map((note, i): Pick => [i * 0.098, note, i % 2 ? 0.75 : 0.95])
     notes.push(

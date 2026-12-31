@@ -175,7 +175,6 @@ function sound(
   id: string,
   category: Sfx1Category,
   label: string,
-  file: string,
   seconds: number,
   tags: string,
   make: (s: Scene) => void,
@@ -186,7 +185,6 @@ function sound(
       id,
       category,
       label,
-      file: `${file}.wav`,
       seconds,
       loop,
       tags: tags.split(', '),
@@ -211,7 +209,7 @@ const bar = (f: number, tau: number): Mode[] => [
 // one line per layer of a sound; the formatter would give every number triple its own
 // prettier-ignore
 const kitchen: Sfx1Module[] = [
-  sound('frying-loop', 'kitchen', 'Frying', 'frying', 6, 'sizzle, pan, cooking, kitchen, oil', (s) => {
+  sound('frying-loop', 'kitchen', 'Frying', 6, 'sizzle, pan, cooking, kitchen, oil', (s) => {
     s.rub(0, 6.25, 0.32, [[5200, 0.6, 1], [2300, 0.8, 0.35]], (t) => 1 + 0.12 * Math.sin(5.1 * t))
     // water flashing to steam under the food: very many small bursts, few large ones
     s.scatter(0, 6.2, () => 420, (t) => {
@@ -221,7 +219,7 @@ const kitchen: Sfx1Module[] = [
     s.scatter(0, 6.2, () => 5, (t) => s.snap(t, 1.7, s.pick(900, 1700), 1.6, 0.006))
     s.soften(1.8)
   }),
-  sound('boiling-loop', 'kitchen', 'Boiling water', 'boiling', 6, 'boil, pot, bubbling, cooking, kitchen', (s) => {
+  sound('boiling-loop', 'kitchen', 'Boiling water', 6, 'boil, pot, bubbling, cooking, kitchen', (s) => {
     s.rub(0, 6.25, 0.2, [[170, 0.9, 1], [420, 0.8, 0.5]], (t) => 1 + 0.2 * Math.sin(7.3 * t))
     s.rub(0, 6.25, 0.035, [[3400, 0.6, 1]], () => 1)
     s.scatter(0, 6.2, (t) => 75 + 30 * Math.sin(4.4 * t), (t) => {
@@ -229,7 +227,7 @@ const kitchen: Sfx1Module[] = [
       s.bubble(t, s.pick(0.15, 1) * (260 / f) ** 0.5, f, s.pick(0.05, 0.25))
     })
   }),
-  sound('kettle-whistle', 'kitchen', 'Kettle whistle', 'kettle', 3.4, 'kettle, tea, steam, whistle, kitchen', (s) => {
+  sound('kettle-whistle', 'kitchen', 'Kettle whistle', 3.4, 'kettle, tea, steam, whistle, kitchen', (s) => {
     const n = s.out.length
     const pressure = (t: number) => 1 - Math.exp(-t / 0.55)
     const pitch = (t: number) => 1650 + 640 * pressure(t) + 9 * Math.sin(TAU * 6.3 * t)
@@ -242,7 +240,7 @@ const kitchen: Sfx1Module[] = [
     s.rub(0, 3.4, 0.16, [[3100, 0.7, 1], [6200, 0.8, 0.6]], (t) => 0.35 + 0.65 * pressure(t))
     s.fade(0.35)
   }),
-  sound('knife-chopping', 'kitchen', 'Chopping', 'chopping', 1.6, 'knife, cutting board, vegetables, cooking, kitchen', (s) => {
+  sound('knife-chopping', 'kitchen', 'Chopping', 1.6, 'knife, cutting board, vegetables, cooking, kitchen', (s) => {
     for (let k = 0; k < 7; k++) {
       const at = 0.02 + k * 0.212 + s.pick(-0.012, 0.012)
       const force = s.pick(0.75, 1)
@@ -256,7 +254,7 @@ const kitchen: Sfx1Module[] = [
     s.room(0.35, 0.3)
     s.soften(1.6)
   }),
-  sound('whisk', 'kitchen', 'Whisking', 'whisk', 2.4, 'whisk, bowl, eggs, baking, kitchen', (s) => {
+  sound('whisk', 'kitchen', 'Whisking', 2.4, 'whisk, bowl, eggs, baking, kitchen', (s) => {
     for (let k = 0; k < 11; k++) {
       const at = 0.02 + k * 0.205 + s.pick(-0.01, 0.01)
       const f = k % 2 ? 1 : 1.035
@@ -272,7 +270,7 @@ const kitchen: Sfx1Module[] = [
     }
     s.fade(0.12)
   }),
-  sound('pour-drink', 'kitchen', 'Pouring a drink', 'pour', 3.3, 'pour, drink, glass, water, filling', (s) => {
+  sound('pour-drink', 'kitchen', 'Pouring a drink', 3.3, 'pour, drink, glass, water, filling', (s) => {
     // the air above the drink is a closed pipe that shortens as the glass fills
     const depth = (t: number) => 0.155 - 0.118 * Math.min(1, t / 2.9)
     const pipe = (t: number) => 343 / (4 * depth(t))
@@ -287,7 +285,7 @@ const kitchen: Sfx1Module[] = [
     s.bubble(2.98, 0.9, 1080, 0.25)
     s.bubble(3.13, 0.55, 1420, 0.25)
   }),
-  sound('ice-glass', 'kitchen', 'Ice cubes', 'icecubes', 1.6, 'ice, glass, drink, cocktail, clink', (s) => {
+  sound('ice-glass', 'kitchen', 'Ice cubes', 1.6, 'ice, glass, drink, cocktail, clink', (s) => {
     const glass: Mode[] = [[2050, 1, 0.1], [2093, 0.6, 0.12], [4480, 0.6, 0.055], [7350, 0.3, 0.03]]
     const at = [0.01, 0.1, 0.17, 0.36, 0.43, 0.66, 0.72, 0.98, 1.15]
     at.forEach((t, k) => {
@@ -300,7 +298,7 @@ const kitchen: Sfx1Module[] = [
     s.scatter(0.1, 1.3, () => 7, (t) => s.bubble(t, 0.14, s.pick(500, 1100), 0.1))
     s.soften(1.3)
   }),
-  sound('can-open', 'kitchen', 'Can opening', 'canopen', 1.7, 'soda, beer, can, fizz, drink', (s) => {
+  sound('can-open', 'kitchen', 'Can opening', 1.7, 'soda, beer, can, fizz, drink', (s) => {
     const can: Mode[] = [[690, 0.7, 0.025], [1480, 1, 0.022], [2630, 0.8, 0.014], [4300, 0.5, 0.009]]
     s.ring(0.01, 0.7, can)
     s.snap(0.01, 0.8, 3600, 0.9, 0.003)
@@ -314,7 +312,7 @@ const kitchen: Sfx1Module[] = [
     s.soften(1.4)
     s.fade(0.3)
   }),
-  sound('microwave-beep', 'kitchen', 'Microwave beep', 'microwav', 1.75, 'beep, microwave, ready, timer, kitchen', (s) => {
+  sound('microwave-beep', 'kitchen', 'Microwave beep', 1.75, 'beep, microwave, ready, timer, kitchen', (s) => {
     // a piezo disc driven by a square wave: odd harmonics, no bass
     for (let k = 0; k < 3; k++) {
       const n = Math.round(0.3 * s.sr)
@@ -322,7 +320,7 @@ const kitchen: Sfx1Module[] = [
     }
     s.room(0.25, 0.35)
   }),
-  sound('toaster-pop', 'kitchen', 'Toaster pop', 'toaster', 0.7, 'toast, bread, breakfast, spring, kitchen', (s) => {
+  sound('toaster-pop', 'kitchen', 'Toaster pop', 0.7, 'toast, bread, breakfast, spring, kitchen', (s) => {
     s.snap(0.008, 0.8, 2900, 1, 0.0025)
     s.ring(0.008, 0.5, [[1750, 1, 0.012], [3900, 0.6, 0.008]])
     // the carriage flies up on its spring and strikes the stop
@@ -338,7 +336,7 @@ const kitchen: Sfx1Module[] = [
     }
     s.soften(1.7)
   }),
-  sound('plate-down', 'kitchen', 'Plate set down', 'plate', 0.7, 'plate, dish, table, dinner, kitchen', (s) => {
+  sound('plate-down', 'kitchen', 'Plate set down', 0.7, 'plate, dish, table, dinner, kitchen', (s) => {
     const china: Mode[] = [[840, 0.8, 0.075], [1910, 1, 0.06], [3280, 0.7, 0.042], [4870, 0.4, 0.026], [6900, 0.2, 0.015]]
     for (const [t, g, p] of [[0.01, 1, 1], [0.082, 0.5, 1.012], [0.127, 0.3, 0.993], [0.153, 0.16, 1.01]] as const) {
       s.ring(t, g, china, 0.0005, p)
@@ -348,7 +346,7 @@ const kitchen: Sfx1Module[] = [
     s.room(0.35, 0.35)
     s.soften(1.6)
   }),
-  sound('cutlery', 'kitchen', 'Cutlery', 'cutlery', 1.5, 'fork, knife, spoon, silverware, dinner', (s) => {
+  sound('cutlery', 'kitchen', 'Cutlery', 1.5, 'fork, knife, spoon, silverware, dinner', (s) => {
     const clink = (t: number) => {
       const g = s.pick(0.25, 1)
       // two pieces touch, and both ring
@@ -361,7 +359,7 @@ const kitchen: Sfx1Module[] = [
     s.room(0.3, 0.35)
     s.soften(1.4)
   }),
-  sound('blender', 'kitchen', 'Blender', 'blender', 3.3, 'mixer, smoothie, motor, kitchen, appliance', (s) => {
+  sound('blender', 'kitchen', 'Blender', 3.3, 'mixer, smoothie, motor, kitchen, appliance', (s) => {
     const n = s.out.length
     const power = (t: number) => (t < 2.6 ? 1 - Math.exp(-t / 0.16) : Math.exp(-(t - 2.6) / 0.2))
     const load = (t: number) => 1 + 0.035 * Math.sin(TAU * 2.3 * t) + 0.02 * Math.sin(TAU * 5.9 * t)
@@ -374,7 +372,7 @@ const kitchen: Sfx1Module[] = [
     s.scatter(0.2, 2.7, () => 26, (t) => s.snap(t, s.pick(0.3, 1.1), s.pick(400, 1500), 1.2, 0.009))
     s.fade(0.25)
   }),
-  sound('coffee-machine', 'kitchen', 'Coffee machine', 'coffee', 3.5, 'espresso, coffee, pump, cafe, kitchen', (s) => {
+  sound('coffee-machine', 'kitchen', 'Coffee machine', 3.5, 'espresso, coffee, pump, cafe, kitchen', (s) => {
     const n = s.out.length
     const run = arc(2.45, 0.05, 0.08)
     s.snap(0.006, 1.3, 1800, 0.8, 0.006)
@@ -389,7 +387,7 @@ const kitchen: Sfx1Module[] = [
     s.soften(3)
     s.fade(0.2)
   }),
-  sound('egg-crack', 'kitchen', 'Egg crack', 'eggcrack', 1, 'egg, shell, baking, cooking, kitchen', (s) => {
+  sound('egg-crack', 'kitchen', 'Egg crack', 1, 'egg, shell, baking, cooking, kitchen', (s) => {
     const shell = (at: number, count: number, spread: number, gain: number) => {
       for (let j = 0; j < count; j++)
         s.snap(at + spread * s.pick(0, 1) ** 1.6, gain * s.pick(0.3, 1), s.pick(2000, 6500), 1.8, s.pick(0.001, 0.004), 0.0003)
@@ -404,7 +402,7 @@ const kitchen: Sfx1Module[] = [
     s.bubble(0.665, 0.1, 430, 0.03)
     s.soften(1.8)
   }),
-  sound('crunchy-bite', 'kitchen', 'Crunchy bite', 'crunch', 1.15, 'crunch, chips, eating, apple, snack', (s) => {
+  sound('crunchy-bite', 'kitchen', 'Crunchy bite', 1.15, 'crunch, chips, eating, apple, snack', (s) => {
     const bite = (at: number, seconds: number, gain: number, top: number) => {
       // brittle cells break in an avalanche: dense at first, sizes far apart
       s.scatter(at, at + seconds, (t) => 420 * Math.exp((-2.2 * (t - at)) / seconds), (t) => {
@@ -419,7 +417,7 @@ const kitchen: Sfx1Module[] = [
     bite(0.88, 0.14, 0.4, 2100)
     s.soften(1.5)
   }),
-  sound('peeling', 'kitchen', 'Peeling', 'peeling', 2.2, 'peeler, potato, carrot, vegetable, kitchen', (s) => {
+  sound('peeling', 'kitchen', 'Peeling', 2.2, 'peeler, potato, carrot, vegetable, kitchen', (s) => {
     for (let k = 0; k < 4; k++) {
       const at = 0.01 + k * 0.54
       const length = s.pick(0.3, 0.36)
@@ -434,7 +432,7 @@ const kitchen: Sfx1Module[] = [
     }
     s.soften(2)
   }),
-  sound('oven-timer', 'kitchen', 'Oven timer', 'oventime', 3, 'timer, bell, ding, ready, kitchen', (s) => {
+  sound('oven-timer', 'kitchen', 'Oven timer', 3, 'timer, bell, ding, ready, kitchen', (s) => {
     for (let k = 0; k < 8; k++) {
       s.snap(0.01 + k * 0.1, k % 2 ? 0.5 : 0.7, 3400, 1.6, 0.0022)
       s.ring(0.01 + k * 0.1, 0.25, [[1180, 1, 0.008], [2600, 1, 0.006]])
@@ -451,7 +449,7 @@ const kitchen: Sfx1Module[] = [
 
 // prettier-ignore
 const household: Sfx1Module[] = [
-  sound('key-lock', 'home', 'Key in a lock', 'keylock', 1.2, 'key, lock, unlock, door, open', (s) => {
+  sound('key-lock', 'home', 'Key in a lock', 1.2, 'key, lock, unlock, door, open', (s) => {
     const brass: Mode[] = [[2350, 1, 0.014], [4120, 0.7, 0.01], [6480, 0.4, 0.007]]
     s.rub(0.005, 0.24, 0.12, [[4200, 0.9, 1]], arc(0.24, 0.03, 0.04))
     // the teeth lift five pins, then the shoulder stops the key
@@ -471,7 +469,7 @@ const household: Sfx1Module[] = [
     s.room(0.4, 0.4)
     s.soften(1.8)
   }),
-  sound('door-creak', 'home', 'Door creak', 'creak', 2.4, 'creaky, squeak, hinge, haunted, horror', (s) => {
+  sound('door-creak', 'home', 'Door creak', 2.4, 'creaky, squeak, hinge, haunted, horror', (s) => {
     const speed = (t: number) => 34 + 95 * Math.sin((Math.PI * t) / 2.35) ** 1.5 + 34 * Math.sin(5.2 * t + 0.6)
     const panel: Band[] = [[430, 7, 0.7], [890, 9, 1], [1560, 10, 0.8], [2480, 9, 0.5], [3900, 6, 0.25]]
     const hinge = s.slip(2.35, (t) => Math.max(18, speed(t)), 0.16, panel)
@@ -481,7 +479,7 @@ const household: Sfx1Module[] = [
     s.soften(2)
     s.fade(0.1)
   }),
-  sound('door-open', 'home', 'Door open', 'dooropen', 1.3, 'door, handle, enter, latch, room', (s) => {
+  sound('door-open', 'home', 'Door open', 1.3, 'door, handle, enter, latch, room', (s) => {
     const latch: Mode[] = [[640, 0.8, 0.018], [1530, 1, 0.015], [2870, 0.7, 0.01]]
     s.rub(0.005, 0.1, 0.16, [[1800, 1, 1]], arc(0.1, 0.03, 0.04))
     s.ring(0.085, 0.9, latch)
@@ -496,7 +494,7 @@ const household: Sfx1Module[] = [
     s.room(0.4, 0.45)
     s.soften(1.5)
   }),
-  sound('light-switch', 'home', 'Light switch', 'lightsw', 0.18, 'switch, lamp, click, on, off', (s) => {
+  sound('light-switch', 'home', 'Light switch', 0.18, 'switch, lamp, click, on, off', (s) => {
     const plate: Mode[] = [[330, 0.9, 0.016], [1120, 1, 0.009], [2340, 0.9, 0.007], [4100, 0.5, 0.004]]
     s.ring(0.004, 0.35, plate, 0.0004, 1.2)
     s.snap(0.004, 0.3, 3200, 1, 0.0015)
@@ -507,7 +505,7 @@ const household: Sfx1Module[] = [
     s.room(0.35, 0.12)
     s.soften(3)
   }),
-  sound('drawer', 'home', 'Drawer closing', 'drawer', 1.2, 'drawer, desk, cabinet, slide, furniture', (s) => {
+  sound('drawer', 'home', 'Drawer closing', 1.2, 'drawer, desk, cabinet, slide, furniture', (s) => {
     const slide = arc(0.72, 0.1, 0.08)
     s.rub(0.005, 0.72, 0.42, [[210, 1.1, 1], [520, 1.2, 0.8], [1350, 1, 0.45]], slide)
     // the rollers on their rail
@@ -521,13 +519,13 @@ const household: Sfx1Module[] = [
     s.room(0.35, 0.35)
     s.soften(1.6)
   }),
-  sound('tap-loop', 'home', 'Running tap', 'tap', 6, 'faucet, water, sink, running water, kitchen', (s) => {
+  sound('tap-loop', 'home', 'Running tap', 6, 'faucet, water, sink, running water, kitchen', (s) => {
     const wave = (t: number) => 1 + 0.07 * Math.sin(3.7 * t) + 0.05 * Math.sin(11.3 * t + 1)
     // the jet drums on the steel sink and breaks into splash
     s.rub(0, 6.25, 0.5, [[285, 9, 3.5], [640, 8, 2], [4300, 1, 0.5]], wave)
     s.scatter(0, 6.2, () => 35, (t) => s.bubble(t, s.pick(0.15, 0.8), 480 + 1500 * s.pick(0, 1) ** 1.5, 0.08))
   }),
-  sound('shower-loop', 'home', 'Shower', 'shower', 7, 'water, bathroom, bath, washing, spray', (s) => {
+  sound('shower-loop', 'home', 'Shower', 7, 'water, bathroom, bath, washing, spray', (s) => {
     s.rub(0, 7.25, 0.55, [[1500, 0.6, 0.3], [4300, 0.6, 1], [7600, 0.8, 0.6]], (t) => 1 + 0.04 * Math.sin(2.9 * t))
     s.rub(0, 7.25, 0.12, [[240, 1.2, 1]], () => 1)
     // single drops on the tiles, each a slap, some with a ringing hollow
@@ -535,7 +533,7 @@ const household: Sfx1Module[] = [
     s.scatter(0, 7.2, () => 16, (t) => s.bubble(t, s.pick(0.3, 0.9), s.pick(420, 1000), 0.1))
     s.room(0.5, 0.7)
   }),
-  sound('toilet-flush', 'home', 'Toilet flush', 'flush', 3.5, 'toilet, bathroom, wc, water, restroom', (s) => {
+  sound('toilet-flush', 'home', 'Toilet flush', 3.5, 'toilet, bathroom, wc, water, restroom', (s) => {
     s.ring(0.008, 1, [[410, 1, 0.022], [980, 0.9, 0.016], [2100, 0.5, 0.01]])
     s.snap(0.008, 0.7, 1700, 0.8, 0.005)
     // the cistern empties; then the siphon draws and gulps air
@@ -547,7 +545,7 @@ const household: Sfx1Module[] = [
     s.room(0.4, 0.6)
     s.fade(0.5)
   }),
-  sound('washing-loop', 'home', 'Washing machine', 'washing', 6, 'laundry, washer, drum, clothes, appliance', (s) => {
+  sound('washing-loop', 'home', 'Washing machine', 6, 'laundry, washer, drum, clothes, appliance', (s) => {
     s.hum(0.34, 100, [1, 0.7, 0.35, 0.4, 0.15, 0.2, 0.1, 0.1], 0.004, 5)
     s.hum(0.07, 417, [1, 0.4, 0.3], 0.01, 5)
     // five turns of the drum: the clothes climb, fall and slap in the water
@@ -561,19 +559,19 @@ const household: Sfx1Module[] = [
       for (let j = 0; j < 9; j++) s.bubble(at + s.pick(0.02, 0.4), s.pick(0.15, 0.5), s.pick(280, 800), 0.12)
     }
   }),
-  sound('vacuum-loop', 'home', 'Vacuum cleaner', 'vacuum', 6, 'vacuuming, cleaning, motor, carpet, appliance', (s) => {
+  sound('vacuum-loop', 'home', 'Vacuum cleaner', 6, 'vacuuming, cleaning, motor, carpet, appliance', (s) => {
     s.rub(0, 6.25, 0.6, [[260, 0.8, 0.8], [760, 0.7, 1], [2100, 0.7, 0.6], [4800, 0.8, 0.3]], () => 1)
     s.hum(0.42, 318, [1, 0.75, 0.3, 0.35, 0.2, 0.15, 0.3, 0.1], 0.004, 2)
     // the fan's nine blades
     s.hum(0.16, 318 * 9, [1, 0.25], 0.004, 2)
     s.hum(0.12, 100, [1, 0.6, 0.3])
   }),
-  sound('hair-dryer-loop', 'home', 'Hair dryer', 'hairdry', 6, 'blow dryer, hair, salon, bathroom, appliance', (s) => {
+  sound('hair-dryer-loop', 'home', 'Hair dryer', 6, 'blow dryer, hair, salon, bathroom, appliance', (s) => {
     s.rub(0, 6.25, 0.7, [[1250, 0.7, 0.6], [2700, 0.7, 1], [5400, 0.7, 0.35]], () => 1)
     s.hum(0.24, 205, [0.6, 1, 0.5, 0.4, 0.3, 0.2], 0.003, 3)
     s.hum(0.22, 205 * 7, [1, 0.35, 0.15], 0.003, 3)
   }),
-  sound('alarm-clock', 'home', 'Alarm clock', 'alarmclk', 3, 'alarm, wake up, morning, ringing, bell', (s) => {
+  sound('alarm-clock', 'home', 'Alarm clock', 3, 'alarm, wake up, morning, ringing, bell', (s) => {
     const cup = (f: number): Mode[] => [
       [f, 1, 0.16], [f * 1.006, 0.6, 0.15], [f * 2.31, 0.8, 0.1], [f * 3.94, 0.45, 0.06], [f * 5.8, 0.2, 0.03],
     ]
@@ -588,7 +586,7 @@ const household: Sfx1Module[] = [
     s.soften(1.2)
     s.fade(0.15)
   }),
-  sound('cuckoo-clock', 'home', 'Cuckoo clock', 'cuckooclock', 2.9, 'cuckoo, clock, hour, bird, time', (s) => {
+  sound('cuckoo-clock', 'home', 'Cuckoo clock', 2.9, 'cuckoo, clock, hour, bird, time', (s) => {
     const pipe = (at: number, seconds: number, f: number) => {
       const n = Math.round(seconds * s.sr)
       // a stopped wooden pipe on a small bellows: odd harmonics, a breath before the tone
@@ -608,7 +606,7 @@ const household: Sfx1Module[] = [
     s.room(0.4, 0.5)
     s.fade(0.3)
   }),
-  sound('clock-chime', 'home', 'Clock chime', 'clockchm', 3.5, 'grandfather clock, hour, strike, bell, time', (s) => {
+  sound('clock-chime', 'home', 'Clock chime', 3.5, 'grandfather clock, hour, strike, bell, time', (s) => {
     // a clamped rod: 1, 6.27, 17.5, 34.4; its lowest mode is hardly heard, each other one beats
     const rod: Mode[] = [
       [67, 0.25, 1], [420, 1, 1.1], [421.3, 0.7, 1], [1176, 0.75, 0.6], [1179, 0.5, 0.55], [2304, 0.4, 0.28], [3790, 0.2, 0.12], [210, 0.35, 0.9],
@@ -621,7 +619,7 @@ const household: Sfx1Module[] = [
     s.room(0.35, 0.8)
     s.fade(1)
   }),
-  sound('broom', 'home', 'Broom', 'broom', 2.3, 'sweep, sweeping, cleaning, floor, brush', (s) => {
+  sound('broom', 'home', 'Broom', 2.3, 'sweep, sweeping, cleaning, floor, brush', (s) => {
     for (let k = 0; k < 3; k++) {
       const at = 0.01 + k * 0.76
       const length = 0.56
@@ -633,7 +631,7 @@ const household: Sfx1Module[] = [
       s.snap(at + 0.02, 0.35, 420, 0.9, 0.014, 0.004)
     }
   }),
-  sound('curtain', 'home', 'Curtain', 'curtain', 1.2, 'curtains, drapes, window, rail, fabric', (s) => {
+  sound('curtain', 'home', 'Curtain', 1.2, 'curtains, drapes, window, rail, fabric', (s) => {
     const pull = arc(0.95, 0.12, 0.3)
     s.sweep(0, 1.1, 0.12, (t) => 900 + 1500 * Math.sin((Math.PI * t) / 1.1), 0.6, arc(1.1, 0.15, 0.5))
     const rings = s.slip(0.95, (t) => 14 + 30 * pull(t), 0.7, [[2700, 3, 1], [4600, 3.5, 0.8], [7300, 3, 0.4]])
@@ -646,7 +644,7 @@ const household: Sfx1Module[] = [
     s.soften(3.5)
     s.fade(0.2)
   }),
-  sound('bed-creak', 'home', 'Bed creak', 'bedcreak', 1.6, 'bed, mattress, springs, squeak, bedroom', (s) => {
+  sound('bed-creak', 'home', 'Bed creak', 1.6, 'bed, mattress, springs, squeak, bedroom', (s) => {
     // the weight goes down, and the springs answer: short squeaks gliding up, then down
     s.ring(0.01, 1.2, [[84, 1, 0.07], [163, 0.7, 0.05]], 0.008)
     s.rub(0.01, 0.5, 0.17, [[600, 0.7, 1], [1700, 0.8, 0.3]], arc(0.5, 0.08, 0.35))
@@ -664,7 +662,7 @@ const household: Sfx1Module[] = [
     s.room(0.35, 0.3)
     s.fade(0.12)
   }),
-  sound('hook-and-loop-tape', 'objects', 'Hook-and-loop tape', 'hookloop', 0.85, 'rip, strap, fastener, open, tear', (s) => {
+  sound('hook-and-loop-tape', 'objects', 'Hook-and-loop tape', 0.85, 'rip, strap, fastener, open, tear', (s) => {
     // hundreds of hooks let go one after another, faster and faster
     const pull = (t: number) => 0.45 + 0.55 * (t / 0.75) ** 1.5
     s.scatter(0.004, 0.76, (t) => 1500 * pull(t), (t) => {
@@ -674,7 +672,7 @@ const household: Sfx1Module[] = [
     s.sweep(0, 0.77, 0.3, (t) => 1500 + 2300 * pull(t), 0.7, (t) => pull(t) * arc(0.77, 0.02, 0.02)(t))
     s.snap(0.762, 1.5, 1500, 0.7, 0.008)
   }),
-  sound('scissors', 'objects', 'Scissors', 'scissors', 1.05, 'cut, snip, hair, paper, craft', (s) => {
+  sound('scissors', 'objects', 'Scissors', 1.05, 'cut, snip, hair, paper, craft', (s) => {
     for (const [at, g] of [[0.005, 0.9], [0.52, 1]] as const) {
       // open: a light rub; shut: the edges slide past each other, then the grips meet
       s.sweep(at, 0.13, 0.13 * g, (t) => 5200 - 9000 * t, 1.6, arc(0.13, 0.04, 0.05))
@@ -685,7 +683,7 @@ const household: Sfx1Module[] = [
     }
     s.soften(1.6)
   }),
-  sound('tape-pull', 'objects', 'Packing tape', 'tapepull', 1.3, 'tape, parcel, box, moving, sticky tape', (s) => {
+  sound('tape-pull', 'objects', 'Packing tape', 1.3, 'tape, parcel, box, moving, sticky tape', (s) => {
     // the glue lets go in jerks; the free band of tape sounds with them
     const speed = (t: number) => 210 + 330 * Math.sin((Math.PI * t) / 1.5) + 70 * Math.sin(23 * t)
     const jerks = s.slip(1.02, speed, 0.45, [[1050, 1.5, 0.7], [2350, 1.6, 1], [4100, 1.3, 0.9], [7000, 1.2, 0.5]])
@@ -695,7 +693,7 @@ const household: Sfx1Module[] = [
     for (let j = 0; j < 14; j++) s.snap(1.09 + j * 0.0045, 1.2, s.pick(2500, 6500), 1.2, 0.0025)
     s.snap(1.155, 1, 1300, 0.8, 0.009)
   }),
-  sound('spray-can', 'objects', 'Spray can', 'spraycan', 2.4, 'spray, paint, aerosol, graffiti, hiss', (s) => {
+  sound('spray-can', 'objects', 'Spray can', 2.4, 'spray, paint, aerosol, graffiti, hiss', (s) => {
     // the mixing ball in the shaken can
     const can: Mode[] = [[1260, 0.8, 0.03], [2480, 1, 0.026], [3950, 0.8, 0.018], [6100, 0.4, 0.01]]
     for (let k = 0; k < 7; k++) {
@@ -708,7 +706,7 @@ const household: Sfx1Module[] = [
     s.rub(1.1, 1.25, 0.62, [[3600, 0.7, 0.6], [6800, 0.6, 1]], (t) => arc(1.25, 0.012, 0.05)(t) * (0.85 + 0.3 * Math.exp(-t / 0.08)))
     s.fade(0.05)
   }),
-  sound('match-strike', 'objects', 'Match strike', 'match', 1.7, 'match, fire, light, flame, ignite', (s) => {
+  sound('match-strike', 'objects', 'Match strike', 1.7, 'match, fire, light, flame, ignite', (s) => {
     const rough = s.slip(0.17, (t) => 700 + 2500 * t, 0.8, [[2300, 1.2, 0.8], [4600, 1, 1]])
     s.add(shape(rough, s.sr, arc(0.17, 0.02, 0.03)), 0.004, 0.75)
     // the head flares: a rush of gas that sinks to a small flame
@@ -717,7 +715,7 @@ const household: Sfx1Module[] = [
     s.scatter(0.16, 1.5, (t) => 12 + 190 * Math.exp(-(t - 0.16) / 0.14), (t) => s.snap(t, s.pick(0.2, 0.8) * (0.3 + Math.exp(-t / 0.4)), s.pick(1800, 6000), 1.3, 0.002))
     s.fade(0.45)
   }),
-  sound('glass-break', 'objects', 'Glass break', 'glassbrk', 1.9, 'shatter, smash, window, crash, broken', (s) => {
+  sound('glass-break', 'objects', 'Glass break', 1.9, 'shatter, smash, window, crash, broken', (s) => {
     s.ring(0.006, 1.6, [[190, 1, 0.03], [420, 0.9, 0.028], [960, 0.7, 0.02]])
     s.snap(0.006, 2.2, 2600, 0.5, 0.012)
     s.rub(0.006, 0.6, 1, [[3800, 0.6, 1], [7000, 0.7, 0.8]], hit(0.002, 0.07))

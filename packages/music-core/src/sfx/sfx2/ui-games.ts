@@ -190,7 +190,6 @@ const countdownBeep = sound(
       gate(0.72, 0.006)(t) * (0.8 * Math.exp(-t / 0.3) + 0.4 * Math.exp(-t / 0.05))
     return play(out, sr, 0.004 + 3 * 0.55, 0.72, 1046.5, go, amps)
   },
-  'countdown',
 )
 
 const timerDone = sound(
@@ -249,7 +248,6 @@ const incomingCall = sound(
       play(out, sr, 0.09 + step * 0.25, 1.5, midi(note), hit(0.012, 0.3), [1, 0.5, 0.2, 0.08], 0.5)
     return wrap(room(out, sr, 0.7, 0.18), sr, seconds)
   },
-  'callloop',
 )
 
 /** a hollow, one-gesture blip: odd harmonics, as a stopped pipe */
@@ -268,7 +266,6 @@ const micOn = sound(
     strike(out, sr, 0.002, [[170, 0.6, 0.014]])
     return blip(out, sr, 0.02, 440, 740, 0.034)
   },
-  'micon',
 )
 
 const micOff = sound(
@@ -282,7 +279,6 @@ const micOff = sound(
     puff(out, sr, rng, 0.085, 700, 0.8, 0.001, 0.006, 0.45)
     return strike(out, sr, 0.085, [[140, 0.8, 0.018]])
   },
-  'micoff',
 )
 
 const screenshot = sound(
@@ -379,7 +375,6 @@ const dropIn = sound(
     puff(out, sr, rng, 0.128, 2100, 0.8, 0.0008, 0.003, 0.16)
     return soften(out, 2.5)
   },
-  'dropin',
 )
 
 const undo = sound(
@@ -422,7 +417,6 @@ const mailArrives = sound(
     mallet(out, sr, 0.375, midi(88), 0.17, 0.8, 1.3)
     return room(out, sr, 0.7, 0.2)
   },
-  'mail',
 )
 
 const lowBattery = sound(
@@ -439,7 +433,6 @@ const lowBattery = sound(
     const sag: Curve = (t) => midi(60) * 2 ** (-0.22 * Math.min(1, t / 0.6) ** 1.6)
     return play(out, sr, 0.46, 0.68, sag, hit(0.01, 0.16), [1, 0.3, 0.1, 0.02])
   },
-  'lowbatt',
 )
 
 const focusBeep = sound(
@@ -454,7 +447,6 @@ const focusBeep = sound(
     // the lens motor comes to rest just before
     return puff(out, sr, rng, 0.001, 2300, 2, 0.003, 0.004, 0.18)
   },
-  'focus',
 )
 
 const loading = sound(
@@ -483,7 +475,6 @@ const loading = sound(
     )
     return mix(wrap(room(out, sr, 0.8, 0.22), sr, seconds), bed, sr)
   },
-  'loading',
 )
 
 const achievement = sound(
@@ -513,7 +504,6 @@ const achievement = sound(
     }
     return room(out, sr, 1.3, 0.26)
   },
-  'achieve',
 )
 
 export const uiGames: Sfx1Module[] = [

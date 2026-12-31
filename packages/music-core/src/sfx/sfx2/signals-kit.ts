@@ -4,7 +4,7 @@
  * notes, beeps and beds over the takes of machines-kit.ts.
  */
 import { hit, mix, partials, type Signal } from '../dsp'
-import { type Curve, type Mode } from './kit'
+import { midi as hz, type Curve, type Mode } from './kit'
 import { between, unit, type Peak, type Take } from './machines-kit'
 
 /** loops are cut here: the lead is over, so tails and room of the last round are in the start */
@@ -20,8 +20,7 @@ export const heard =
 export const play = (c: Take, out: Signal, x: Signal, t: number, gain = 1): Signal =>
   c.put(out, x, c.loop ? (t + CUT) % c.seconds : t, gain)
 
-/** the frequency of a MIDI note */
-export const hz = (note: number): number => 440 * 2 ** ((note - 69) / 12)
+export { hz }
 
 /**
  * A tuned struck part: its modes exactly at pitch (`Take.strike` spreads them, which a tune does

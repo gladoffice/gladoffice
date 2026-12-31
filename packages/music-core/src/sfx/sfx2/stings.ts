@@ -25,10 +25,9 @@ const musical: Sfx1Module[] = [
   sound(
     'news-ident',
     'News ident',
-    'newsid',
     'music',
     3.4,
-    'news, broadcast, headline, bulletin, opener',
+    'news, broadcast, headline, bulletin, opener, tv, television',
     (k) => {
       const out = k.buf()
       const step = 0.113
@@ -61,7 +60,6 @@ const musical: Sfx1Module[] = [
   sound(
     'podcast-opener',
     'Podcast opener',
-    'podcast',
     'music',
     3.4,
     'podcast, intro, show, warm, jingle',
@@ -102,7 +100,6 @@ const musical: Sfx1Module[] = [
   sound(
     'logo-mallet',
     'Mallet logo',
-    'logomall',
     'music',
     1.8,
     'logo, brand, marimba, ident, friendly',
@@ -122,77 +119,60 @@ const musical: Sfx1Module[] = [
       return k.room(out, 0.22, 0.9)
     },
   ),
-  sound(
-    'logo-piano',
-    'Piano logo',
-    'logopno',
-    'music',
-    3.2,
-    'logo, brand, piano, ident, elegant',
-    (k) => {
-      const out = k.buf()
-      for (const [at, note, g] of [
-        [0, 56, 0.6],
-        [0.17, 63, 0.6],
-        [0.34, 70, 0.7],
-        [0.51, 67, 0.6],
-        [0.85, 44, 0.6],
-        [0.86, 60, 0.45],
-        [0.87, 75, 0.9],
-      ] as const)
-        k.add(out, k.piano(k.s - at, midi(note)), at, g)
-      return k.room(out, 0.3, 1.8, 3200)
-    },
-  ),
+  sound('logo-piano', 'Piano logo', 'music', 3.2, 'logo, brand, piano, ident, elegant', (k) => {
+    const out = k.buf()
+    for (const [at, note, g] of [
+      [0, 56, 0.6],
+      [0.17, 63, 0.6],
+      [0.34, 70, 0.7],
+      [0.51, 67, 0.6],
+      [0.85, 44, 0.6],
+      [0.86, 60, 0.45],
+      [0.87, 75, 0.9],
+    ] as const)
+      k.add(out, k.piano(k.s - at, midi(note)), at, g)
+    return k.room(out, 0.3, 1.8, 3200)
+  }),
   // detuned saws behind a filter that opens and closes
-  sound(
-    'logo-synth',
-    'Synth logo',
-    'logosyn',
-    'music',
-    2.8,
-    'logo, brand, synth, tech, ident',
-    (k) => {
-      const out = k.buf()
-      for (const note of [48, 55, 62, 64])
-        k.add(
-          out,
-          k.saws(
-            k.s,
-            midi(note),
-            (t) => Math.min(1, t / 0.5) ** 2 * Math.exp(-Math.max(0, t - 0.9) / 0.6),
-            4,
-            0.006,
-            30,
-          ),
-          0,
-          0.3,
-        )
-      const pad = svf(out, k.sr, 'low', (t) => 250 + 4600 * swell(2.3, 0.75)(t), 1.3)
+  sound('logo-synth', 'Synth logo', 'music', 2.8, 'logo, brand, synth, tech, ident', (k) => {
+    const out = k.buf()
+    for (const note of [48, 55, 62, 64])
       k.add(
-        pad,
-        k.tone(
+        out,
+        k.saws(
           k.s,
-          midi(36),
-          (t) => Math.min(1, t / 0.4) * Math.exp(-Math.max(0, t - 0.9) / 0.5),
-          [1, 0.4],
+          midi(note),
+          (t) => Math.min(1, t / 0.5) ** 2 * Math.exp(-Math.max(0, t - 0.9) / 0.6),
+          4,
+          0.006,
+          30,
         ),
         0,
         0.3,
       )
-      for (const [at, note] of [
-        [0.7, 79],
-        [0.92, 86],
-      ] as const)
-        k.add(pad, k.tone(k.s - at, midi(note), hit(0.004, 0.4), [1, 0.25, 0.12]), at, 0.55)
-      return k.room(pad, 0.35, 1.6, 5000)
-    },
-  ),
+    const pad = svf(out, k.sr, 'low', (t) => 250 + 4600 * swell(2.3, 0.75)(t), 1.3)
+    k.add(
+      pad,
+      k.tone(
+        k.s,
+        midi(36),
+        (t) => Math.min(1, t / 0.4) * Math.exp(-Math.max(0, t - 0.9) / 0.5),
+        [1, 0.4],
+      ),
+      0,
+      0.3,
+    )
+    for (const [at, note] of [
+      [0.7, 79],
+      [0.92, 86],
+    ] as const)
+      k.add(pad, k.tone(k.s - at, midi(note), hit(0.004, 0.4), [1, 0.25, 0.12]), at, 0.55)
+    return k.room(pad, 0.35, 1.6, 5000)
+  }),
   // a diminished climb that stops on its open tritone
   sound(
     'question-sting',
     'Question sting',
-    'question',
     'games',
     1.7,
     'question, curious, puzzle, wonder, quiz',
@@ -220,7 +200,6 @@ const musical: Sfx1Module[] = [
   sound(
     'correct-answer',
     'Correct answer',
-    'correct',
     'games',
     1.3,
     'correct, right, quiz, bell, yes',
@@ -242,7 +221,6 @@ const musical: Sfx1Module[] = [
   sound(
     'wrong-buzzer',
     'Wrong answer buzzer',
-    'wrongbuz',
     'games',
     0.9,
     'wrong, buzzer, quiz, incorrect, no',
@@ -262,7 +240,6 @@ const musical: Sfx1Module[] = [
   sound(
     'quiz-clock-loop',
     'Quiz clock',
-    'quizclk',
     'games',
     8,
     'quiz, countdown, thinking, timer, suspense',
@@ -294,7 +271,6 @@ const musical: Sfx1Module[] = [
   sound(
     'fanfare-short',
     'Short fanfare',
-    'fanfare',
     'music',
     2.7,
     'fanfare, trumpets, royal, announce, winner',
@@ -321,7 +297,6 @@ const musical: Sfx1Module[] = [
   sound(
     'cymbal-swell',
     'Cymbal swell',
-    'cymswell',
     'music',
     3.4,
     'cymbal, swell, crescendo, build, roll',
@@ -351,78 +326,53 @@ const musical: Sfx1Module[] = [
     },
   ),
   // a brass tube's bending modes: the 4th, 5th and 6th are near 2 : 3 : 4, the pitch we hear
-  sound(
-    'tubular-bell',
-    'Tubular bell',
-    'tubebell',
-    'music',
-    3.5,
-    'bell, chime, church, hour, solemn',
-    (k) => {
-      const f = 392
-      const list: Mode[] = [
-        [0.22, 0.12, 2],
-        [0.62, 0.3, 2.4],
-        [1.21, 0.4, 2],
-        [2, 0.9, 1.7],
-        [2.002, 0.4, 1.9],
-        [2.99, 0.8, 1.1],
-        [4.17, 0.6, 0.7],
-        [5.56, 0.35, 0.4],
-        [7.1, 0.2, 0.22],
-        [8.9, 0.12, 0.12],
-      ]
-      const out = k.modes(k.s, f, list)
-      k.add(out, k.hiss(0.05, 'band', 3000, 1, hit(0.0006, 0.007)), 0, 0.7)
-      return k.room(out, 0.2, 2.2, 3500)
-    },
-  ),
+  sound('tubular-bell', 'Tubular bell', 'music', 3.5, 'bell, chime, church, hour, solemn', (k) => {
+    const f = 392
+    const list: Mode[] = [
+      [0.22, 0.12, 2],
+      [0.62, 0.3, 2.4],
+      [1.21, 0.4, 2],
+      [2, 0.9, 1.7],
+      [2.002, 0.4, 1.9],
+      [2.99, 0.8, 1.1],
+      [4.17, 0.6, 0.7],
+      [5.56, 0.35, 0.4],
+      [7.1, 0.2, 0.22],
+      [8.9, 0.12, 0.12],
+    ]
+    const out = k.modes(k.s, f, list)
+    k.add(out, k.hiss(0.05, 'band', 3000, 1, hit(0.0006, 0.007)), 0, 0.7)
+    return k.room(out, 0.2, 2.2, 3500)
+  }),
   // every mode of a hand-beaten bowl is a pair a hertz or two apart, so each one beats slowly
-  sound(
-    'singing-bowl',
-    'Singing bowl',
-    'singbowl',
-    'music',
-    3.5,
-    'bowl, meditation, calm, yoga, zen',
-    (k) => {
-      const list: Mode[] = []
-      for (const [ratio, amp, tau, split] of [
-        [1, 1, 5, 1.1],
-        [2.71, 0.6, 3, 2.3],
-        [5.02, 0.3, 1.6, 3.1],
-        [7.95, 0.1, 0.7, 4],
-      ] as const)
-        list.push([ratio, amp, tau], [ratio + split / 233, amp * 0.65, tau])
-      const out = shape(k.modes(k.s, 233, list), k.sr, (t) => 1 - Math.exp(-t / 0.012))
-      k.add(out, k.hiss(0.08, 'low', 500, 0.8, hit(0.004, 0.015)), 0, 0.6)
-      return shape(k.room(out, 0.15, 1.8, 3000), k.sr, (t) => Math.min(1, (k.s - t) / 0.7))
-    },
-  ),
-  sound(
-    'wind-chimes',
-    'Wind chimes',
-    'windchim',
-    'music',
-    3.5,
-    'chimes, garden, breeze, relax, metal',
-    (k) => {
-      const out = k.buf()
-      const tubes = [81, 83, 86, 88, 90, 93]
-      let at = 0
-      while (at < 2.4) {
-        const f = midi(tubes[Math.floor(k.rng.next() * tubes.length)]!)
-        k.add(out, k.bell(k.s - at, f, 1.7), at, k.between(0.25, 1) * (1 - at / 4))
-        at += k.rng.next() < 0.45 ? k.between(0.03, 0.08) : k.between(0.14, 0.42)
-      }
-      return k.room(out, 0.12, 1.2, 6000)
-    },
-  ),
+  sound('singing-bowl', 'Singing bowl', 'music', 3.5, 'bowl, meditation, calm, yoga, zen', (k) => {
+    const list: Mode[] = []
+    for (const [ratio, amp, tau, split] of [
+      [1, 1, 5, 1.1],
+      [2.71, 0.6, 3, 2.3],
+      [5.02, 0.3, 1.6, 3.1],
+      [7.95, 0.1, 0.7, 4],
+    ] as const)
+      list.push([ratio, amp, tau], [ratio + split / 233, amp * 0.65, tau])
+    const out = shape(k.modes(k.s, 233, list), k.sr, (t) => 1 - Math.exp(-t / 0.012))
+    k.add(out, k.hiss(0.08, 'low', 500, 0.8, hit(0.004, 0.015)), 0, 0.6)
+    return shape(k.room(out, 0.15, 1.8, 3000), k.sr, (t) => Math.min(1, (k.s - t) / 0.7))
+  }),
+  sound('wind-chimes', 'Wind chimes', 'music', 3.5, 'chimes, garden, breeze, relax, metal', (k) => {
+    const out = k.buf()
+    const tubes = [81, 83, 86, 88, 90, 93]
+    let at = 0
+    while (at < 2.4) {
+      const f = midi(tubes[Math.floor(k.rng.next() * tubes.length)]!)
+      k.add(out, k.bell(k.s - at, f, 1.7), at, k.between(0.25, 1) * (1 - at / 4))
+      at += k.rng.next() < 0.45 ? k.between(0.03, 0.08) : k.between(0.14, 0.42)
+    }
+    return k.room(out, 0.12, 1.2, 6000)
+  }),
   // a bent steel rod: so many inharmonic modes that no pitch wins
   sound(
     'triangle-ting',
     'Triangle',
-    'triangle',
     'music',
     2.4,
     'triangle, ting, percussion, bright, orchestra',
@@ -451,7 +401,6 @@ const musical: Sfx1Module[] = [
   sound(
     'kalimba-run',
     'Kalimba run',
-    'kalimba',
     'music',
     2,
     'kalimba, thumb piano, gentle, africa, run',
@@ -477,7 +426,6 @@ const musical: Sfx1Module[] = [
   sound(
     'harp-down',
     'Harp run down',
-    'harpdown',
     'music',
     2.4,
     'harp, dream, descend, flashback, sleep',
@@ -500,7 +448,6 @@ const musical: Sfx1Module[] = [
   sound(
     'orchestra-hit',
     'Orchestra hit',
-    'orchhit',
     'music',
     1.3,
     'orchestra, stab, dramatic, accent, hit',
@@ -526,7 +473,6 @@ const musical: Sfx1Module[] = [
   sound(
     'vinyl-crackle-loop',
     'Vinyl crackle',
-    'vinyl',
     'machines',
     5.4,
     'vinyl, record, crackle, retro, lo-fi',
@@ -576,7 +522,6 @@ const musical: Sfx1Module[] = [
   sound(
     'vibraslap',
     'Vibraslap',
-    'vibslap',
     'music',
     1.7,
     'rattle, percussion, latin, western, comedy',
@@ -613,7 +558,6 @@ const musical: Sfx1Module[] = [
   sound(
     'cowbell-hit',
     'Cowbell',
-    'cowbell',
     'music',
     0.5,
     'cowbell, percussion, metal, latin, accent',
@@ -634,7 +578,6 @@ const musical: Sfx1Module[] = [
   sound(
     'tambourine-shake',
     'Tambourine shake',
-    'tambour',
     'music',
     1.3,
     'tambourine, shake, jingle, percussion, folk',
@@ -665,7 +608,6 @@ const musical: Sfx1Module[] = [
   sound(
     'sleigh-bells-loop',
     'Sleigh bells',
-    'sleigh',
     'music',
     4.8,
     'sleigh, christmas, winter, bells, santa',
@@ -691,7 +633,6 @@ const musical: Sfx1Module[] = [
   sound(
     'organ-chord',
     'Church organ chord',
-    'organ',
     'music',
     3.5,
     'organ, church, wedding, solemn, chord',

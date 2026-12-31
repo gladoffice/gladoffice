@@ -49,7 +49,7 @@ export const FIRST = [
   },
   {
     id: 'cash-register',
-    category: 'objects',
+    category: 'machines',
     tags: ['till', 'money', 'sale', 'shop', 'purchase'],
     label: 'Cash register',
     file: 'cashreg.wav',
@@ -105,7 +105,7 @@ export const FIRST = [
   },
   {
     id: 'laser',
-    category: 'cartoon',
+    category: 'science-fiction',
     tags: ['zap', 'sci-fi', 'space', 'beam', 'shot'],
     label: 'Laser',
     file: 'laser.wav',

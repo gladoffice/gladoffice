@@ -28,7 +28,8 @@ const loaded = new Map<string, { info: SfxInfo; recipe: Sfx1Recipe }>(
   FIRST.map((info) => [info.id, { info, recipe: RECIPES[info.id] }]),
 )
 const add = (sounds: readonly { info: Sfx1Info; recipe: Sfx1Recipe }[]) => {
-  for (const { info, recipe } of sounds) loaded.set(info.id, { info: info as SfxInfo, recipe })
+  for (const { info, recipe } of sounds)
+    loaded.set(info.id, { info: { file: `${info.id}.wav`, ...info } as SfxInfo, recipe })
 }
 add(Object.values(SFX1_MODULES))
 

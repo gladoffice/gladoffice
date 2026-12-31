@@ -6,29 +6,20 @@ import { midi, TAU, type Mode } from './kit'
 import { glide, harmonics, held, sound } from './stings-kit'
 
 export const cartoon: Sfx1Module[] = [
-  sound(
-    'tiptoe',
-    'Tiptoe',
-    'tiptoe',
-    'cartoon',
-    2.1,
-    'sneak, tiptoe, pizzicato, quiet, mischief',
-    (k) => {
-      const out = k.buf()
-      for (const [i, note] of [45, 52, 46, 53, 47, 54, 51].entries()) {
-        const at = i * 0.25 + (i % 2 ? 0.015 : 0)
-        k.add(out, k.pluck(0.5, midi(note), 0.09, 0.3, 1), at, i % 2 ? 0.75 : 1)
-        k.add(out, k.hiss(0.06, 'band', 330, 1.5, hit(0.001, 0.012)), at, 0.3)
-      }
-      k.add(out, k.pluck(0.3, midi(75), 0.06, 0.4), 1.75, 0.8)
-      return k.room(out, 0.14, 0.5)
-    },
-  ),
+  sound('tiptoe', 'Tiptoe', 'cartoon', 2.1, 'sneak, tiptoe, pizzicato, quiet, mischief', (k) => {
+    const out = k.buf()
+    for (const [i, note] of [45, 52, 46, 53, 47, 54, 51].entries()) {
+      const at = i * 0.25 + (i % 2 ? 0.015 : 0)
+      k.add(out, k.pluck(0.5, midi(note), 0.09, 0.3, 1), at, i % 2 ? 0.75 : 1)
+      k.add(out, k.hiss(0.06, 'band', 330, 1.5, hit(0.001, 0.012)), at, 0.3)
+    }
+    k.add(out, k.pluck(0.3, midi(75), 0.06, 0.4), 1.75, 0.8)
+    return k.room(out, 0.14, 0.5)
+  }),
   // hand drums stand for the legs going round before the runner shoots off
   sound(
     'running-feet',
     'Running feet blur',
-    'runfeet',
     'cartoon',
     1.6,
     'run, bongos, chase, scramble, fast',
@@ -48,7 +39,6 @@ export const cartoon: Sfx1Module[] = [
   sound(
     'cartoon-fall',
     'Cartoon fall',
-    'carfall',
     'cartoon',
     2.7,
     'fall, whistle, cliff, crash, thump',
@@ -79,116 +69,84 @@ export const cartoon: Sfx1Module[] = [
       return k.room(out, 0.1, 0.5)
     },
   ),
-  sound(
-    'eye-blink',
-    'Eyes blink',
-    'eyeblink',
-    'cartoon',
-    0.5,
-    'blink, eyes, plink, cute, xylophone',
-    (k) => {
-      const out = k.buf()
-      // a xylophone bar is tuned 1 : 3
-      for (const [at, f, g] of [
-        [0, 1568, 0.8],
-        [0.105, 2349, 1],
-      ] as const) {
-        k.add(
-          out,
-          k.modes(0.35, f, [
-            [1, 1, 0.05],
-            [3, 0.35, 0.018],
-            [6.1, 0.12, 0.008],
-          ]),
-          at,
-          g,
-        )
-        k.add(out, k.hiss(0.02, 'band', 3800, 1, hit(0.0004, 0.003)), at, 0.3)
-      }
-      return out
-    },
-  ),
-  // loose cheeks: a rubbery tone thrown side to side, slapping at each end of the swing
-  sound(
-    'head-shake',
-    'Head shake',
-    'headshak',
-    'cartoon',
-    1.2,
-    'shake, head, dizzy, confused, wake',
-    (k) => {
-      const out = k.buf()
-      const rate = (t: number) => 15.5 - 6 * t
-      const f = (t: number) =>
-        330 * 2 ** (0.62 * Math.sin(TAU * (15.5 * t - 3 * t * t)) * (1 - 0.4 * t))
-      k.add(out, k.tone(k.s, f, held(1.1, 0.01, 0.45), [1, 0.45, 0.2, 0.1]), 0, 0.5)
-      let side = 0
-      for (let at = 0.012; at < 1; at += 0.5 / rate(at)) {
-        const slap = k.hiss(0.05, 'band', side++ % 2 ? 720 : 1150, 1.6, hit(0.002, 0.012))
-        k.add(out, slap, at, 1.3 * (1 - 0.65 * at))
-      }
-      return k.room(out, 0.08, 0.3)
-    },
-  ),
-  // a small reed in soft plastic: a hard squeeze, then the weaker breath back in
-  sound(
-    'squeaky-toy',
-    'Squeaky toy',
-    'squeaker',
-    'objects',
-    0.75,
-    'squeak, toy, dog, squeeze, funny',
-    (k) => {
-      const out = k.buf()
-      const press = (t: number) => 1150 + 900 * swell(0.3, 0.6)(t)
-      const reed = [1, 0.75, 0.6, 0.35, 0.3, 0.15, 0.1]
-      k.add(out, k.tone(0.26, press, held(0.26, 0.012, 0.05), reed), 0, 0.6)
+  sound('eye-blink', 'Eyes blink', 'cartoon', 0.5, 'blink, eyes, plink, cute, xylophone', (k) => {
+    const out = k.buf()
+    // a xylophone bar is tuned 1 : 3
+    for (const [at, f, g] of [
+      [0, 1568, 0.8],
+      [0.105, 2349, 1],
+    ] as const) {
       k.add(
         out,
-        k.tone(0.3, glide(1500, 980, 0.3), held(0.3, 0.05, 0.16), [1, 0.4, 0.3, 0.1]),
-        0.36,
-        0.28,
+        k.modes(0.35, f, [
+          [1, 1, 0.05],
+          [3, 0.35, 0.018],
+          [6.1, 0.12, 0.008],
+        ]),
+        at,
+        g,
       )
-      const air = (t: number) =>
-        t < 0.31 ? held(0.28, 0.01, 0.06)(t) : 0.5 * held(0.38, 0.05, 0.2)(t - 0.31)
-      k.add(out, k.hiss(0.7, 'band', 3600, 1.2, air), 0, 0.22)
-      return k.room(out, 0.06, 0.25)
-    },
-  ),
+      k.add(out, k.hiss(0.02, 'band', 3800, 1, hit(0.0004, 0.003)), at, 0.3)
+    }
+    return out
+  }),
+  // loose cheeks: a rubbery tone thrown side to side, slapping at each end of the swing
+  sound('head-shake', 'Head shake', 'cartoon', 1.2, 'shake, head, dizzy, confused, wake', (k) => {
+    const out = k.buf()
+    const rate = (t: number) => 15.5 - 6 * t
+    const f = (t: number) =>
+      330 * 2 ** (0.62 * Math.sin(TAU * (15.5 * t - 3 * t * t)) * (1 - 0.4 * t))
+    k.add(out, k.tone(k.s, f, held(1.1, 0.01, 0.45), [1, 0.45, 0.2, 0.1]), 0, 0.5)
+    let side = 0
+    for (let at = 0.012; at < 1; at += 0.5 / rate(at)) {
+      const slap = k.hiss(0.05, 'band', side++ % 2 ? 720 : 1150, 1.6, hit(0.002, 0.012))
+      k.add(out, slap, at, 1.3 * (1 - 0.65 * at))
+    }
+    return k.room(out, 0.08, 0.3)
+  }),
+  // a small reed in soft plastic: a hard squeeze, then the weaker breath back in
+  sound('squeaky-toy', 'Squeaky toy', 'objects', 0.75, 'squeak, toy, dog, squeeze, funny', (k) => {
+    const out = k.buf()
+    const press = (t: number) => 1150 + 900 * swell(0.3, 0.6)(t)
+    const reed = [1, 0.75, 0.6, 0.35, 0.3, 0.15, 0.1]
+    k.add(out, k.tone(0.26, press, held(0.26, 0.012, 0.05), reed), 0, 0.6)
+    k.add(
+      out,
+      k.tone(0.3, glide(1500, 980, 0.3), held(0.3, 0.05, 0.16), [1, 0.4, 0.3, 0.1]),
+      0.36,
+      0.28,
+    )
+    const air = (t: number) =>
+      t < 0.31 ? held(0.28, 0.01, 0.06)(t) : 0.5 * held(0.38, 0.05, 0.2)(t - 0.31)
+    k.add(out, k.hiss(0.7, 'band', 3600, 1.2, air), 0, 0.22)
+    return k.room(out, 0.06, 0.25)
+  }),
   // a lower, broader reed than the squeaky toy's, in a hollow body that shapes a "quack"
-  sound(
-    'rubber-duck',
-    'Rubber duck',
-    'rubduck',
-    'objects',
-    1,
-    'duck, bath, toy, quack, squeak',
-    (k) => {
-      const out = k.buf()
-      for (const [at, length, top] of [
-        [0, 0.24, 760],
-        [0.4, 0.34, 700],
-      ] as const) {
-        const flutter = k.wander(30, 60)
-        const f = (t: number) =>
-          (430 + (top - 430) * swell(length * 1.15, 0.55)(t)) * (1 + 0.02 * flutter(t))
-        const x = k.tone(length, f, held(length, 0.014, 0.07), harmonics(16, 0.35))
-        k.add(
-          out,
-          k.resonate(x, [
-            [1150, 4, 1],
-            [2350, 6, 0.9],
-            [3900, 5, 0.35],
-          ]),
-          at,
-        )
-        k.add(out, k.hiss(0.16, 'band', 1700, 2, held(0.16, 0.05, 0.1)), at + length, 0.12)
-      }
-      return k.room(out, 0.08, 0.3)
-    },
-  ),
+  sound('rubber-duck', 'Rubber duck', 'objects', 1, 'duck, bath, toy, quack, squeak', (k) => {
+    const out = k.buf()
+    for (const [at, length, top] of [
+      [0, 0.24, 760],
+      [0.4, 0.34, 700],
+    ] as const) {
+      const flutter = k.wander(30, 60)
+      const f = (t: number) =>
+        (430 + (top - 430) * swell(length * 1.15, 0.55)(t)) * (1 + 0.02 * flutter(t))
+      const x = k.tone(length, f, held(length, 0.014, 0.07), harmonics(16, 0.35))
+      k.add(
+        out,
+        k.resonate(x, [
+          [1150, 4, 1],
+          [2350, 6, 0.9],
+          [3900, 5, 0.35],
+        ]),
+        at,
+      )
+      k.add(out, k.hiss(0.16, 'band', 1700, 2, held(0.16, 0.05, 0.1)), at + length, 0.12)
+    }
+    return k.room(out, 0.08, 0.3)
+  }),
   // something soft and wet: air pressed out through liquid, many small bubbles close together
-  sound('squish', 'Squish', 'squish', 'cartoon', 0.7, 'squish, slime, wet, step, gross', (k) => {
+  sound('squish', 'Squish', 'cartoon', 0.7, 'squish, slime, wet, step, gross', (k) => {
     const press = (t: number) => 380 + 1300 * swell(0.5, 0.7)(t)
     const wet = k.grains(k.s, (t) => 500 + 1400 * swell(0.5, 0.6)(t), 0.0018)
     const out = shape(svf(wet, k.sr, 'band', press, 2.2), k.sr, held(0.55, 0.03, 0.2))
@@ -207,7 +165,6 @@ export const cartoon: Sfx1Module[] = [
   sound(
     'springy-bounces',
     'Springy bounces',
-    'springy',
     'cartoon',
     2.35,
     'bounce, spring, hop, jump, boing',
@@ -241,37 +198,28 @@ export const cartoon: Sfx1Module[] = [
     },
   ),
   // tread blocks stick and slip near 1 kHz; the pitch sags as the car slows down
-  sound(
-    'brake-skid',
-    'Brakes skid',
-    'skid',
-    'cartoon',
-    1.8,
-    'car, brakes, tyres, screech, stop',
-    (k) => {
-      const drift = k.wander(3, 9)
-      const grit = k.wander(40, 90)
-      const sag = glide(1180, 790, 1.45, 1.6)
-      const f = (t: number) => sag(t) * (1 + 0.035 * drift(t) + 0.02 * grit(t))
-      const on = (t: number) => held(1.5, 0.05, 0.16)(t) * (0.8 + 0.2 * drift(t))
-      const out = k.tone(k.s, f, on, harmonics(9, 0.9))
-      k.add(
-        out,
-        k.tone(k.s, (t) => f(t) * 1.37, on, [1, 0.4, 0.2]),
-        0,
-        0.45,
-      )
-      k.add(out, k.hiss(k.s, 'band', f, 5, on), 0, 1.1)
-      k.add(out, k.hiss(k.s, 'low', 480, 0.7, on), 0, 0.5)
-      k.add(out, k.drum(88, 0.06, 0.3), 1.5, 0.6)
-      return k.room(out, 0.12, 0.6)
-    },
-  ),
+  sound('brake-skid', 'Brakes skid', 'cartoon', 1.8, 'car, brakes, tyres, screech, stop', (k) => {
+    const drift = k.wander(3, 9)
+    const grit = k.wander(40, 90)
+    const sag = glide(1180, 790, 1.45, 1.6)
+    const f = (t: number) => sag(t) * (1 + 0.035 * drift(t) + 0.02 * grit(t))
+    const on = (t: number) => held(1.5, 0.05, 0.16)(t) * (0.8 + 0.2 * drift(t))
+    const out = k.tone(k.s, f, on, harmonics(9, 0.9))
+    k.add(
+      out,
+      k.tone(k.s, (t) => f(t) * 1.37, on, [1, 0.4, 0.2]),
+      0,
+      0.45,
+    )
+    k.add(out, k.hiss(k.s, 'band', f, 5, on), 0, 1.1)
+    k.add(out, k.hiss(k.s, 'low', 480, 0.7, on), 0, 0.5)
+    k.add(out, k.drum(88, 0.06, 0.3), 1.5, 0.6)
+    return k.room(out, 0.12, 0.6)
+  }),
   // a pull switch and the bright idea
   sound(
     'idea-bulb',
     'Light bulb idea',
-    'ideabulb',
     'cartoon',
     1.5,
     'idea, light bulb, eureka, solution, ding',
@@ -313,7 +261,6 @@ export const cartoon: Sfx1Module[] = [
   sound(
     'sad-trombone',
     'Sad trombone',
-    'sadbone',
     'cartoon',
     3.3,
     'sad, trombone, lose, wah, disappointed',
@@ -340,7 +287,7 @@ export const cartoon: Sfx1Module[] = [
     },
   ),
   // a hummed tune with a paper membrane buzzing on it: the voice's pitch, the membrane's edge
-  sound('kazoo-tune', 'Kazoo', 'kazoo', 'music', 2, 'kazoo, silly, hum, party, tune', (k) => {
+  sound('kazoo-tune', 'Kazoo', 'music', 2, 'kazoo, silly, hum, party, tune', (k) => {
     const notes = [67, 71, 69, 66, 74, 71]
     const step = 0.2
     const wobble = k.wander(6, 14)
@@ -368,7 +315,6 @@ export const cartoon: Sfx1Module[] = [
   sound(
     'balloon-inflate',
     'Balloon inflate',
-    'inflate',
     'objects',
     2.9,
     'balloon, blow, inflate, air, grow',
@@ -404,7 +350,6 @@ export const cartoon: Sfx1Module[] = [
   sound(
     'balloon-burst',
     'Balloon burst',
-    'ballburs',
     'objects',
     0.7,
     'balloon, pop, bang, burst, party',
@@ -424,7 +369,6 @@ export const cartoon: Sfx1Module[] = [
   sound(
     'balloon-deflate',
     'Balloon deflate',
-    'deflate',
     'objects',
     2.4,
     'balloon, deflate, raspberry, fly, whoopee',
@@ -453,10 +397,9 @@ export const festive: Sfx1Module[] = [
   sound(
     'firework',
     'Firework',
-    'firework',
     'objects',
     3.5,
-    'firework, new year, burst, celebrate, crackle',
+    'firework, new year, burst, celebrate, crackle, fireworks, explosion',
     (k) => {
       const out = k.buf()
       k.add(out, k.hiss(0.3, 'low', 380, 0.8, hit(0.003, 0.06)), 0, 0.9)
@@ -480,10 +423,9 @@ export const festive: Sfx1Module[] = [
   sound(
     'firecrackers',
     'Firecrackers',
-    'crackers',
     'objects',
     2.8,
-    'firecrackers, chinese new year, bang, festival, celebrate',
+    'firecrackers, chinese new year, bang, festival, celebrate, fireworks, explosion',
     (k) => {
       const fuse = held(2.3, 0.02, 0.3)
       const powder = k.apart()
@@ -508,7 +450,6 @@ export const festive: Sfx1Module[] = [
   sound(
     'champagne',
     'Champagne',
-    'champagn',
     'kitchen',
     2.8,
     'champagne, toast, fizz, new year, party',
@@ -534,7 +475,6 @@ export const festive: Sfx1Module[] = [
   sound(
     'party-horn',
     'Party horn',
-    'partyhrn',
     'objects',
     1.2,
     'party, horn, birthday, blowout, celebrate',
@@ -557,7 +497,6 @@ export const festive: Sfx1Module[] = [
   sound(
     'confetti-popper',
     'Confetti popper',
-    'confetti',
     'objects',
     1.8,
     'confetti, popper, party, surprise, celebrate',
@@ -581,7 +520,6 @@ export const festive: Sfx1Module[] = [
   sound(
     'gift-unwrap',
     'Gift unwrap',
-    'unwrap',
     'objects',
     2.7,
     'gift, present, paper, tear, birthday',
@@ -620,7 +558,6 @@ export const festive: Sfx1Module[] = [
   sound(
     'candle-blow',
     'Candle blown out',
-    'candle',
     'objects',
     1.2,
     'candle, blow, birthday, wish, breath',
@@ -649,7 +586,6 @@ export const festive: Sfx1Module[] = [
   sound(
     'lion-dance-loop',
     'Lion dance drums',
-    'liondanc',
     'music',
     6.4,
     'lion dance, chinese new year, drums, festival, parade',

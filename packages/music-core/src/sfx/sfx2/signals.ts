@@ -69,7 +69,6 @@ const phones: Sfx2Sound[] = [
     'ringtone-marimba-loop',
     'interface',
     'Wooden ringtone',
-    'ringmari',
     4.8,
     'phone, call, wooden, ring, cheerful',
     (c) => {
@@ -100,7 +99,6 @@ const phones: Sfx2Sound[] = [
     'ringtone-bells-loop',
     'interface',
     'Soft bells ringtone',
-    'ringbell',
     6,
     'phone, call, calm, gentle, ring',
     (c) => {
@@ -119,7 +117,6 @@ const phones: Sfx2Sound[] = [
     'ringtone-plucked-loop',
     'interface',
     'Plucked ringtone',
-    'ringpluk',
     4.48,
     'phone, call, strings, guitar, ring',
     (c) => {
@@ -142,7 +139,6 @@ const phones: Sfx2Sound[] = [
     'ringtone-synth-loop',
     'interface',
     'Bright synth ringtone',
-    'ringsyn',
     4,
     'phone, call, electronic, dance, ring',
     (c) => {
@@ -167,7 +163,6 @@ const phones: Sfx2Sound[] = [
     'ringtone-digital-loop',
     'interface',
     'Digital ringtone',
-    'ringdigi',
     4.16,
     'phone, call, beeps, retro mobile, ring',
     (c) => {
@@ -194,7 +189,6 @@ const phones: Sfx2Sound[] = [
     'call-waiting',
     'interface',
     'Call waiting',
-    'callwait',
     2,
     'phone, second call, beep, line, hold',
     (c) => {
@@ -211,7 +205,6 @@ const alarms: Sfx2Sound[] = [
     'gentle-wake-up',
     'interface',
     'Gentle wake-up',
-    'wakeup',
     3.5,
     'alarm, morning, calm, sunrise, soft',
     (c) => {
@@ -236,7 +229,6 @@ const alarms: Sfx2Sound[] = [
     'morning-alarm-loop',
     'interface',
     'Morning alarm',
-    'mornalrm',
     4,
     'wake up, phone alarm, ring, get up, clock',
     (c) => {
@@ -263,7 +255,6 @@ const alarms: Sfx2Sound[] = [
     'meditation-begins',
     'music',
     'Meditation begins',
-    'medbegin',
     3.5,
     'yoga, calm, gong, breath, mindfulness',
     (c) => {
@@ -278,7 +269,6 @@ const alarms: Sfx2Sound[] = [
     'meditation-ends',
     'music',
     'Meditation ends',
-    'medends',
     3.5,
     'yoga, calm, bell, finish, mindfulness',
     (c) => {
@@ -293,7 +283,6 @@ const alarms: Sfx2Sound[] = [
     'interval-work',
     'interface',
     'Workout timer, start',
-    'intwork',
     1.6,
     'workout, training, fitness, start, go',
     (c) => {
@@ -310,7 +299,6 @@ const alarms: Sfx2Sound[] = [
     'interval-rest',
     'interface',
     'Workout timer, rest',
-    'intrest',
     2.1,
     'workout, training, fitness, pause, break',
     (c) => {
@@ -325,29 +313,20 @@ const alarms: Sfx2Sound[] = [
 ]
 
 const homes: Sfx2Sound[] = [
-  sound(
-    'smoke-alarm',
-    'home',
-    'Smoke alarm',
-    'smokealm',
-    2.9,
-    'fire, detector, danger, beep, home',
-    (c) => {
-      const out = c.silence()
-      // the pattern of three; the disc starts a little flat
-      const pitch = (t: number) => 3150 * (1 - 0.012 * Math.exp(-t / 0.02))
-      const cry = beep(c, pitch, 0.5, [1, 0.16, 0.22, 0.05, 0.06], 0.004)
-      // it bites, then holds
-      c.part(0.5).shape(cry, (t) => 0.5 + 0.7 * Math.exp(-t / 0.05))
-      for (let k = 0; k < 3; k++) play(c, out, cry, 0.005 + k)
-      return c.room(out, 0.9, 0.3, 6000)
-    },
-  ),
+  sound('smoke-alarm', 'home', 'Smoke alarm', 2.9, 'fire, detector, danger, beep, home', (c) => {
+    const out = c.silence()
+    // the pattern of three; the disc starts a little flat
+    const pitch = (t: number) => 3150 * (1 - 0.012 * Math.exp(-t / 0.02))
+    const cry = beep(c, pitch, 0.5, [1, 0.16, 0.22, 0.05, 0.06], 0.004)
+    // it bites, then holds
+    c.part(0.5).shape(cry, (t) => 0.5 + 0.7 * Math.exp(-t / 0.05))
+    for (let k = 0; k < 3; k++) play(c, out, cry, 0.005 + k)
+    return c.room(out, 0.9, 0.3, 6000)
+  }),
   sound(
     'burglar-alarm-loop',
     'home',
     'Burglar alarm',
-    'burglar',
     4,
     'thief, break-in, siren, security, house',
     (c) => {
@@ -367,7 +346,6 @@ const homes: Sfx2Sound[] = [
     'shop-door-bell',
     'objects',
     'Shop door bell',
-    'shopdoor',
     2.6,
     'customer, enter, store, jingle, visitor',
     (c) => {
@@ -399,7 +377,6 @@ const homes: Sfx2Sound[] = [
     'intercom',
     'home',
     'Intercom call',
-    'doortalk',
     2.4,
     'door, speaker, entrance, talk, building',
     (c) => {
@@ -426,7 +403,6 @@ const homes: Sfx2Sound[] = [
     'washing-finished',
     'home',
     'Washing finished',
-    'washdone',
     2.8,
     'laundry, machine, done, beep, home',
     (c) => {
@@ -457,7 +433,6 @@ const homes: Sfx2Sound[] = [
     'fridge-open',
     'kitchen',
     'Fridge left open',
-    'fridge',
     3.2,
     'warning, beep, kitchen, refrigerator, forgotten',
     (c) => {

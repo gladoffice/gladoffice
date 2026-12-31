@@ -295,21 +295,21 @@ The built-in sounds (sound-effects.md: 22, the 79 of SFX1, then the later groups
   | `people`           | applause; the body, voices without words, crowds             |
   | `home`             | doors, bathroom, cleaning, tools of the house                |
   | `kitchen`          | cooking, dishes, appliances                                  |
-  | `objects`          | camera, cash-register, typewriter, hammer; paper, materials  |
+  | `objects`          | camera, typewriter, hammer; paper, materials                 |
   | `vehicles`         | cars, trains, boats, planes                                  |
-  | `machines`         | motors, factory, office and digital machines                 |
+  | `machines`         | cash-register; motors, factory, office and digital machines  |
   | `sport`            | balls, rackets, whistles, gym                                |
   | `games`            | jumps, power-ups, menus, board and card games                |
   | `music`            | chime, drum-roll; percussion, stings                         |
-  | `cartoon`          | boing, record-scratch, thud, laser                           |
-  | `science-fiction`  | lasers, robots, computers, space                             |
+  | `cartoon`          | boing, record-scratch, thud                                  |
+  | `science-fiction`  | laser; robots, computers, space                              |
   | `horror-and-magic` | tension, ghosts, spells, sparkles                            |
   | `ambience`         | places: room tone, café, office, city traffic, forest, beach |
 
   The named ones are of the first 22. A category without a sound is not in the rail.
 
-  A sound's category is the first line that fits; the first 101 keep theirs, but for eleven
-  moved to `animals`, `home`, `people`, `machines` and `kitchen`. What makes the sound counts, not
+  A sound's category is the first line that fits; the first 101 keep theirs, but for
+  thirteen moved to `animals`, `home`, `people`, `machines`, `kitchen` and `science-fiction`. What makes the sound counts, not
   its use, except in 4, 12, 15 and 16:
 
   1. `ambience`: a place one is in, several kinds of source together

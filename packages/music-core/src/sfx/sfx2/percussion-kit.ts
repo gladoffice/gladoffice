@@ -202,7 +202,6 @@ export function roll(
 export function sound(
   id: string,
   label: string,
-  file: string,
   seconds: number,
   tags: string,
   make: (c: Room, seconds: number) => Signal,
@@ -213,7 +212,6 @@ export function sound(
       id,
       category: 'music',
       label,
-      file: `${file}.wav`,
       seconds,
       loop,
       tags: tags.split(', '),

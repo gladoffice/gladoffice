@@ -5,10 +5,9 @@
  * console's sound chip: pulses of 12.5, 25 and 50 %, a stepped triangle, held noise.
  */
 import { type Random } from '../../synth/prng'
-import { reverbPlan, reverberate } from '../../synth/reverb'
 import { hit, lowpass, mix, noise, partials, shape, svf, tone, type Signal } from '../dsp'
 import type { Sfx1Category, Sfx1Info, Sfx1Module, Sfx1Recipe } from '../sfx1/types'
-import { type Curve } from './kit'
+import { echo, type Curve } from './kit'
 
 /** full level with raised-cosine edges, as a gated oscillator behind a small speaker */
 export const gate =
@@ -116,13 +115,8 @@ export function mallet(
 
 /** `x` with a room of `decay` seconds behind it */
 export function room(x: Signal, sr: number, decay: number, wet: number, damping = 0.4): Signal {
-  const plan = reverbPlan({ decay, preDelayMs: 8, damping, wet }, sr)
-  const left = new Float64Array(x.length)
-  const right = new Float64Array(x.length)
-  reverberate(plan, x, x, left, right, 0, wet)
-  const out = Float64Array.from(x)
-  for (let i = 0; i < out.length; i++) out[i] = out[i]! + (left[i]! + right[i]!) / 2
-  return out
+  const back = echo(x, sr, decay, 8, damping, wet)
+  return x.map((v, i) => v + back[i]!)
 }
 
 /** rounds the highest peaks, which a short knock needs to be as loud as its neighbours */
@@ -147,13 +141,11 @@ export function sound(
   seconds: number,
   tags: string[],
   recipe: Sfx1Recipe,
-  file = id.replaceAll('-', ''),
 ): Sfx1Module {
   const info: Sfx1Info = {
     id,
     category,
     label,
-    file: `${file}.wav`,
     seconds,
     loop: id.endsWith('-loop'),
     tags,

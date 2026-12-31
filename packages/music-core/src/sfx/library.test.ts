@@ -54,10 +54,12 @@ describe('the sound effects library', () => {
     expect(of('interface')).toEqual(['click', 'coin', 'pop', 'sparkle', 'success'])
     expect(of('transitions')).toEqual(['arrow', 'page-turn', 'push', 'whoosh'])
     expect(of('nature')).toEqual(['breeze', 'wind'])
-    expect(of('objects')).toEqual(['camera', 'cash-register', 'hammer', 'typewriter'])
+    expect(of('objects')).toEqual(['camera', 'hammer', 'typewriter'])
+    expect(of('machines')).toEqual(['cash-register'])
     expect(of('people')).toEqual(['applause'])
     expect(of('music')).toEqual(['chime', 'drum-roll'])
-    expect(of('cartoon')).toEqual(['boing', 'laser', 'record-scratch', 'thud'])
+    expect(of('cartoon')).toEqual(['boing', 'record-scratch', 'thud'])
+    expect(of('science-fiction')).toEqual(['laser'])
     expect(of('ambience')).toEqual([])
     expect(of('ambience', OLD)).toEqual([
       'cafe-loop',

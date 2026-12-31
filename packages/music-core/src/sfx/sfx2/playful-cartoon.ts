@@ -8,7 +8,7 @@ import { BOARD, ROD, SHELL, body, harmonics, line, sound } from './playful-kit'
 // prettier-ignore
 export const cartoonMoments: Sfx1Module[] = [
   // a steel tongue between the teeth: the pitch stays low, the mouth sings the "oi-oi-oing"
-  sound('cartoon', 'boing-long', 'Long boing', 'longboin', 2.3, 'boing, spring, bounce, wobble, jaw harp', (b) => {
+  sound('cartoon', 'boing-long', 'Long boing', 2.3, 'boing, spring, bounce, wobble, jaw harp', (b) => {
     const wave = (t: number) => Math.sin(TAU * (6.2 * t + 0.9 * t * t))
     const f = (t: number) => 98 * (1 + 0.5 * Math.exp(-t / 0.05)) * (1 + 0.07 * Math.exp(-t / 0.8) * wave(t))
     b.sing(0, 1, 2.25, f, (t) => hit(0.003, 0.62)(t) * hold(2.25, 0.001, 0.3)(t), harmonics(34, 0.35))
@@ -17,7 +17,7 @@ export const cartoonMoments: Sfx1Module[] = [
     return b.end(0.4, 0.12, 1.8)
   }),
   // a ruler over the edge of a desk, pulled in while it swings: shorter, faster, higher
-  sound('cartoon', 'ruler-twang', 'Ruler twang', 'ruler', 1.6, 'ruler, twang, desk, school, vibrate', (b) => {
+  sound('cartoon', 'ruler-twang', 'Ruler twang', 1.6, 'ruler, twang, desk, school, vibrate', (b) => {
     const f = (t: number) => 48 * (1 + 3.6 * Math.min(1, t / 1.25) ** 1.7)
     const amp = (t: number) => Math.exp(-t / 0.62) * hold(1.45, 0.001, 0.25)(t)
     b.sing(0, 0.55, 1.5, f, amp, harmonics(16, 0.7))
@@ -27,7 +27,7 @@ export const cartoonMoments: Sfx1Module[] = [
     return b.end(0.35, 0.12, 1.8)
   }),
   // the sole squeaks away, the legs fly up, then the whole person sits down
-  sound('cartoon', 'banana-slip', 'Banana slip', 'banana', 1.5, 'banana, slip, slide, fall, clumsy', (b) => {
+  sound('cartoon', 'banana-slip', 'Banana slip', 1.5, 'banana, slip, slide, fall, clumsy', (b) => {
     const skid = line([0, 720], [0.1, 1050], [0.2, 1750])
     b.drive(0.005, 0.8, b.slips(0.2, skid, 0.03, hold(0.2, 0.01, 0.03)), [[1500, 1, 0.0012], [2900, 0.7, 0.0008]])
     b.air(0.005, 0.7, 0.2, 1500, 1, hold(0.2, 0.01, 0.05))
@@ -42,7 +42,7 @@ export const cartoonMoments: Sfx1Module[] = [
     return b.end(0.45, 0.15, 1.8)
   }),
   // cream hits, slides, and the tin plate drops off
-  sound('cartoon', 'pie-splat', 'Pie in the face', 'piesplat', 1.7, 'pie, cream, splat, slapstick, clown', (b) => {
+  sound('cartoon', 'pie-splat', 'Pie in the face', 1.7, 'pie, cream, splat, slapstick, clown', (b) => {
     b.puff(0.004, 2.4, 700, 0.5, 0.028, 0.002)
     b.puff(0.004, 1.1, 2400, 0.6, 0.014)
     b.thump(0.004, 1, 170, 85, 0.035)
@@ -57,7 +57,7 @@ export const cartoonMoments: Sfx1Module[] = [
     })
     return b.end(0.4, 0.14, 1.9)
   }),
-  sound('objects', 'bubble-wrap', 'Bubble wrap pops', 'bubwrap', 2.1, 'bubble wrap, pop, plastic, packing, satisfying', (b) => {
+  sound('objects', 'bubble-wrap', 'Bubble wrap pops', 2.1, 'bubble wrap, pop, plastic, packing, satisfying', (b) => {
     b.drive(0, 0.05, b.grit(2, () => 130), [[3400, 1, 0.0008], [6100, 1, 0.0005]])
     for (const at of [0.02, 0.33, 0.52, 0.86, 1.02, 1.33, 1.42, 1.5, 1.6, 1.67, 1.79]) {
       const v = b.between(0.65, 1)
@@ -70,7 +70,7 @@ export const cartoonMoments: Sfx1Module[] = [
     return b.end(0.25, 0.12, 2.6)
   }),
   // five turns of small bells and birds, louder where they pass in front
-  sound('cartoon', 'dizzy-stars-loop', 'Seeing stars', 'seestars', 5, 'dizzy, stars, knocked out, birds, daze', (b) => {
+  sound('cartoon', 'dizzy-stars-loop', 'Seeing stars', 5, 'dizzy, stars, knocked out, birds, daze', (b) => {
     const notes = [84, 91, 88, 95, 86, 93, 90, 96]
     for (let i = 0; i < 40; i++) {
       const near = 0.55 - 0.45 * Math.cos((TAU * i) / 8)
@@ -84,7 +84,7 @@ export const cartoonMoments: Sfx1Module[] = [
     return b.end(0.7, 0.2, 1.2)
   }),
   // rubber creaks tighter and tighter, then slaps back
-  sound('cartoon', 'elastic-snap', 'Elastic snap', 'elastic', 1.75, 'elastic, stretch, snap, rubber, sling', (b) => {
+  sound('cartoon', 'elastic-snap', 'Elastic snap', 1.75, 'elastic, stretch, snap, rubber, sling', (b) => {
     const pull = line([0, 70], [0.5, 150], [0.75, 190], [1.15, 460])
     const strain = (t: number) => hold(1.18, 0.05, 0.02)(t) * (0.35 + 0.55 * t) * (0.75 + 0.25 * Math.sin(TAU * 7 * t))
     b.drive(0, 0.75, b.slips(1.18, pull, 0.1, strain), [[520, 1, 0.004], [1150, 0.9, 0.0025], [2300, 0.6, 0.0014]])
@@ -96,7 +96,7 @@ export const cartoonMoments: Sfx1Module[] = [
     return b.end(0.35, 0.14, 1.9)
   }),
   // the throat closes on a big mouthful, which drops out of hearing and lands
-  sound('cartoon', 'cartoon-gulp', 'Cartoon gulp', 'cargulp', 0.95, 'gulp, swallow, nervous, throat, scared', (b) => {
+  sound('cartoon', 'cartoon-gulp', 'Cartoon gulp', 0.95, 'gulp, swallow, nervous, throat, scared', (b) => {
     const f = line([0, 175], [0.12, 240], [0.3, 95], [0.42, 80], [0.6, 260], [0.64, 300])
     const amp = line([0, 0], [0.05, 0.9], [0.3, 0.8], [0.4, 0.25], [0.52, 1], [0.6, 0.9], [0.66, 0])
     b.sing(0, 1, 0.68, f, amp, harmonics(16, 0.8))
@@ -106,7 +106,7 @@ export const cartoonMoments: Sfx1Module[] = [
     return b.end(0.35, 0.12, 1.5)
   }),
   // a run-up backwards, the shot, and dust that drifts down where someone stood
-  sound('cartoon', 'zoom-off', 'Zoom off in dust', 'zoomoff', 1.9, 'zoom, run away, dust, escape, fast', (b) => {
+  sound('cartoon', 'zoom-off', 'Zoom off in dust', 1.9, 'zoom, run away, dust, escape, fast', (b) => {
     b.sing(0, 0.4, 0.36, glide(170, 520, 0.36), hold(0.36, 0.03, 0.03), harmonics(8, 0.9))
     b.puff(0.38, 2, 900, 0.5, 0.016)
     b.sing(0.38, 0.5, 0.5, (t) => 380 + 2100 * Math.exp(-t / 0.13), (t) => hit(0.004, 0.13)(t) * hold(0.5, 0.001, 0.1)(t), [1, 0.25, 0.12])
@@ -116,7 +116,7 @@ export const cartoonMoments: Sfx1Module[] = [
     return b.end(0.4, 0.12, 1.8)
   }),
   // breath behind a thin wet skin, a flat pop, then the gum is gathered up again
-  sound('cartoon', 'gum-bubble', 'Bubble gum pop', 'gumpop', 1.85, 'bubble gum, pop, chew, blow, candy', (b) => {
+  sound('cartoon', 'gum-bubble', 'Bubble gum pop', 1.85, 'bubble gum, pop, chew, blow, candy', (b) => {
     const blow = hold(0.95, 0.15, 0.03)
     b.air(0, 0.42, 0.95, glide(1250, 620, 0.95), 3, blow)
     b.drive(0, 0.6, b.slips(0.95, line([0, 60], [0.95, 210]), 0.25, blow), [[700, 1, 0.004], [1650, 0.6, 0.002]])
@@ -132,7 +132,7 @@ export const cartoonMoments: Sfx1Module[] = [
     return b.end(0.25, 0.1, 2)
   }),
   // a rubber neck flaps under a sitting guest; it sputters out
-  sound('cartoon', 'whoopee-cushion', 'Whoopee cushion', 'whoopee', 1.5, 'whoopee cushion, fart, prank, rude, joke', (b) => {
+  sound('cartoon', 'whoopee-cushion', 'Whoopee cushion', 1.5, 'whoopee cushion, fart, prank, rude, joke', (b) => {
     const rate = line([0, 105], [0.12, 150], [0.4, 118], [0.75, 142], [1.05, 78], [1.4, 34])
     const press = line([0, 0], [0.03, 1], [0.5, 0.8], [0.8, 0.95], [1.1, 0.5], [1.38, 0.25], [1.42, 0])
     b.drive(0, 1, b.slips(1.42, rate, 0.06, press), [[235, 1, 0.006], [510, 1, 0.004], [1080, 0.7, 0.0022], [2300, 0.35, 0.001]])
@@ -141,7 +141,7 @@ export const cartoonMoments: Sfx1Module[] = [
     return b.end(0.3, 0.1, 1.5)
   }),
   // a toy bow, a short flight, and a rubber cup that sticks while the shaft still trembles
-  sound('cartoon', 'toy-arrow', 'Suction cup arrow', 'toyarrow', 1.3, 'arrow, suction cup, toy, stick, target', (b) => {
+  sound('cartoon', 'toy-arrow', 'Suction cup arrow', 1.3, 'arrow, suction cup, toy, stick, target', (b) => {
     b.sing(0, 0.6, 0.25, (t) => 210 + 60 * Math.exp(-t / 0.02), hit(0.001, 0.045), harmonics(8, 0.8))
     b.puff(0, 0.7, 1300, 0.8, 0.006)
     b.air(0.03, 0.55, 0.26, glide(1200, 2600, 0.26), 1.5, swell(0.26, 1.3))

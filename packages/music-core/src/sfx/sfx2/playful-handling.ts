@@ -16,7 +16,7 @@ const snap = (b: Stage, at: number, v: number, f: number) => {
 // prettier-ignore
 export const handling: Sfx1Module[] = [
   // cloth and books land together, bottle and pens a moment later, the straps last
-  sound('objects', 'backpack-down', 'Backpack put down', 'backpack', 1, 'backpack, bag, drop, school, travel', (b) => {
+  sound('objects', 'backpack-down', 'Backpack put down', 1, 'backpack, bag, drop, school, travel', (b) => {
     b.air(0, 0.4, 0.12, 900, 0.8, swell(0.12))
     b.thump(0.1, 1.4, 120, 66, 0.045, 0.004)
     b.strike(0.1, 0.9, BOARD, 0.002)
@@ -28,7 +28,7 @@ export const handling: Sfx1Module[] = [
     return b.end(0.35, 0.12, 2.6)
   }),
   // catch, runner up the shaft, and the canopy goes tight like a drum
-  sound('objects', 'umbrella-open', 'Umbrella opened', 'umbropen', 0.75, 'umbrella, open, rain, automatic, whoosh', (b) => {
+  sound('objects', 'umbrella-open', 'Umbrella opened', 0.75, 'umbrella, open, rain, automatic, whoosh', (b) => {
     snap(b, 0.005, 0.7, 1900)
     b.drive(0.03, 0.4, b.slips(0.2, glide(130, 420, 0.2), 0.1, hold(0.2, 0.02, 0.02)), [[1250, 1, 0.003], [2700, 0.8, 0.002]])
     b.air(0.03, 1.5, 0.24, glide(420, 1500, 0.24), 0.8, swell(0.24, 1.7))
@@ -42,7 +42,7 @@ export const handling: Sfx1Module[] = [
     return b.end(0.35, 0.12, 1.9)
   }),
   // three jerks throw the water off the cloth
-  sound('objects', 'umbrella-shake', 'Umbrella shaken dry', 'umbshake', 1.55, 'umbrella, shake, drops, wet, rain', (b) => {
+  sound('objects', 'umbrella-shake', 'Umbrella shaken dry', 1.55, 'umbrella, shake, drops, wet, rain', (b) => {
     for (const at of [0.005, 0.4, 0.76]) {
       b.puff(at, 1.6, 420, 0.7, 0.028, 0.012)
       b.puff(at + 0.07, 2.1, 620, 0.6, 0.024, 0.005)
@@ -57,7 +57,7 @@ export const handling: Sfx1Module[] = [
     return b.end(0.3, 0.1, 1.7)
   }),
   // leather through the frame, the pin in its hole, the frame let down
-  sound('objects', 'belt-buckle', 'Belt buckle', 'buckle', 1.25, 'belt, buckle, leather, dress, metal', (b) => {
+  sound('objects', 'belt-buckle', 'Belt buckle', 1.25, 'belt, buckle, leather, dress, metal', (b) => {
     for (const [at, v] of [[0.005, 0.7], [0.06, 0.45], [0.13, 0.3]] as const) b.strike(at, v, fitting(1420, 0.03), 0.0002, b.between(0.98, 1.03))
     const pull = hold(0.42, 0.08, 0.1)
     b.air(0.2, 0.8, 0.42, glide(800, 1300, 0.42), 1.2, pull)
@@ -70,7 +70,7 @@ export const handling: Sfx1Module[] = [
     return b.end(0.25, 0.1, 2)
   }),
   // stud and ring: two clicks a few thousandths apart, through cloth
-  sound('objects', 'press-studs', 'Snap fasteners', 'presstud', 1.25, 'snap, fastener, button, jacket, press stud', (b) => {
+  sound('objects', 'press-studs', 'Snap fasteners', 1.25, 'snap, fastener, button, jacket, press stud', (b) => {
     for (const at of [0.03, 0.36, 0.68, 0.98]) {
       const p = b.between(0.95, 1.06)
       b.puff(at - 0.025, 0.5, 620, 0.9, 0.012, 0.008)
@@ -82,7 +82,7 @@ export const handling: Sfx1Module[] = [
     return b.end(0.2, 0.08, 2.8)
   }),
   // the hook meets the rail, slides, and the wood swings against its neighbour
-  sound('objects', 'coat-hanger', 'Coat hanger', 'hanger', 1.6, 'coat hanger, wardrobe, closet, clothes, rail', (b) => {
+  sound('objects', 'coat-hanger', 'Coat hanger', 1.6, 'coat hanger, wardrobe, closet, clothes, rail', (b) => {
     const rail = body(385, [1, 2.76, 5.4, 8.9], 0.11, 0.55, 0.2)
     b.strike(0.005, 0.7, rail, 0.0002)
     snap(b, 0.005, 0.5, 2500)
@@ -94,7 +94,7 @@ export const handling: Sfx1Module[] = [
     return b.end(0.3, 0.1, 2)
   }),
   // hard little wheels under a hollow shell; every joint of the paving knocks twice
-  sound('objects', 'suitcase-wheels-loop', 'Rolling suitcase', 'suitcase', 4.8, 'suitcase, wheels, travel, airport, pavement', (b) => {
+  sound('objects', 'suitcase-wheels-loop', 'Rolling suitcase', 4.8, 'suitcase, wheels, travel, airport, pavement', (b) => {
     const even = (t: number) => 1 + 0.12 * Math.sin((TAU * t) / 1.6)
     b.bed(0.26, 330, 0.8, even)
     b.bed(0.07, 1500, 0.7, even)
@@ -109,7 +109,7 @@ export const handling: Sfx1Module[] = [
     return b.end(0.35, 0.08, 1.8)
   }),
   // thumb on the button: the hasp flies up on its spring and beats the lid
-  sound('objects', 'suitcase-latches', 'Suitcase latches', 'latches', 1.4, 'suitcase, latch, briefcase, open, click', (b) => {
+  sound('objects', 'suitcase-latches', 'Suitcase latches', 1.4, 'suitcase, latch, briefcase, open, click', (b) => {
     const lid = body(172, SHELL, 0.03, 0.5, 0.3)
     for (const [at, p] of [[0.005, 1], [0.44, 1.06]] as const) {
       snap(b, at, 0.45, 2300 * p)
@@ -123,7 +123,7 @@ export const handling: Sfx1Module[] = [
     return b.end(0.3, 0.12, 2.1)
   }),
   // a bunch on a wooden table: all at once, then they slide over each other
-  sound('objects', 'keys-table', 'Keys on a table', 'keystabl', 0.9, 'keys, table, drop, home, jingle', (b) => {
+  sound('objects', 'keys-table', 'Keys on a table', 0.9, 'keys, table, drop, home, jingle', (b) => {
     b.strike(0.005, 1.1, body(150, [1, 1.8, 2.7, 4.3], 0.022), 0.0006)
     b.puff(0.005, 0.9, 2300, 0.6, 0.004)
     for (let i = 0; i < 26; i++) {
@@ -134,7 +134,7 @@ export const handling: Sfx1Module[] = [
     return b.end(0.3, 0.12, 2)
   }),
   // two crossed metal beads: they part with a tick and close with a clap of the whole frame
-  sound('objects', 'handbag-clasp', 'Handbag clasp', 'clasp', 0.85, 'handbag, purse, clasp, snap, close', (b) => {
+  sound('objects', 'handbag-clasp', 'Handbag clasp', 0.85, 'handbag, purse, clasp, snap, close', (b) => {
     snap(b, 0.005, 0.5, 1650)
     b.air(0.03, 0.14, 0.4, 1000, 0.8, swell(0.4))
     const at = 0.5
@@ -146,7 +146,7 @@ export const handling: Sfx1Module[] = [
     return b.end(0.3, 0.13, 2.4)
   }),
   // the sprung hinge resists, tips over, and the padded shell claps shut
-  sound('objects', 'glasses-case', 'Glasses case closed', 'glascase', 0.65, 'glasses, spectacles, case, shut, snap', (b) => {
+  sound('objects', 'glasses-case', 'Glasses case closed', 0.65, 'glasses, spectacles, case, shut, snap', (b) => {
     b.drive(0, 0.5, b.slips(0.24, line([0, 150], [0.24, 60]), 0.2, hold(0.24, 0.04, 0.02)), [[1450, 1, 0.005], [2850, 0.7, 0.003]])
     b.thump(0.26, 1.3, 330, 205, 0.022, 0.001)
     b.strike(0.26, 1, body(415, SHELL, 0.017, 0.6, 0.4), 0.0005)

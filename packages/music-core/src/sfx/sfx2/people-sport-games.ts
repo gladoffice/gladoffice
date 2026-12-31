@@ -638,7 +638,7 @@ export const sport: Sfx1Module[] = [
     'starting-pistol',
     'Starting pistol',
     1.2,
-    ['start', 'race', 'shot', 'sport', 'athletics'],
+    ['start', 'race', 'shot', 'sport', 'athletics', 'gun', 'gunshot'],
     (sr, rng, seconds) => {
       const shot = buffer(seconds, sr)
       mix(shot, burst(sr, rng, 1500, 0.4, 0.0005, 0.008), sr, 0.002, 1.2)

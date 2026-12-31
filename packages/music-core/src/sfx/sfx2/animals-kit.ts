@@ -242,7 +242,6 @@ export const times =
 export const animal = (
   id: string,
   label: string,
-  file: string,
   seconds: number,
   tags: string[],
   recipe: Sfx1Recipe,
@@ -251,7 +250,6 @@ export const animal = (
     id,
     category: 'animals',
     label,
-    file: `${file}.wav`,
     seconds,
     loop: id.endsWith('-loop'),
     tags,

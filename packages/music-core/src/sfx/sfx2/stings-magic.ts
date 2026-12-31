@@ -11,7 +11,6 @@ export const magic: Sfx1Module[] = [
   sound(
     'ghost-moan',
     'Ghost moan',
-    'ghost',
     'horror-and-magic',
     3.4,
     'ghost, spooky, halloween, haunted, moan',
@@ -49,7 +48,6 @@ export const magic: Sfx1Module[] = [
   sound(
     'cave-wind-loop',
     'Cave wind',
-    'cavewind',
     'horror-and-magic',
     9,
     'cave, wind, dark, spooky, dungeon',
@@ -87,7 +85,6 @@ export const magic: Sfx1Module[] = [
   sound(
     'broken-music-box',
     'Broken music box',
-    'musicbox',
     'horror-and-magic',
     3.5,
     'music box, creepy, broken, childhood, toy',
@@ -124,7 +121,6 @@ export const magic: Sfx1Module[] = [
   sound(
     'spell-cast',
     'Spell cast',
-    'spell',
     'horror-and-magic',
     2.5,
     'spell, magic, wizard, cast, game',
@@ -164,7 +160,6 @@ export const magic: Sfx1Module[] = [
   sound(
     'magic-wand',
     'Magic wand',
-    'wand',
     'horror-and-magic',
     1.7,
     'wand, fairy, magic, transform, sparkle',
@@ -199,7 +194,6 @@ export const magic: Sfx1Module[] = [
   sound(
     'potion-bubbling-loop',
     'Potion bubbling',
-    'potion',
     'horror-and-magic',
     6,
     'potion, cauldron, bubbling, witch, brew',
@@ -238,7 +232,6 @@ export const magic: Sfx1Module[] = [
   sound(
     'portal-loop',
     'Portal',
-    'portal',
     'horror-and-magic',
     8,
     'portal, gateway, magic, energy, teleport',
@@ -284,7 +277,6 @@ export const magic: Sfx1Module[] = [
   sound(
     'fairy-dust',
     'Fairy dust',
-    'fairydst',
     'horror-and-magic',
     2.8,
     'fairy, dust, glitter, twinkle, pixie',
@@ -314,7 +306,6 @@ export const magic: Sfx1Module[] = [
   sound(
     'dragon-breath',
     'Dragon breath',
-    'dragon',
     'horror-and-magic',
     3.4,
     'dragon, fire, flame, roar, fantasy',
@@ -350,7 +341,6 @@ export const magic: Sfx1Module[] = [
   sound(
     'sword-drawn',
     'Sword drawn',
-    'sworddrw',
     'objects',
     1.5,
     'sword, unsheathe, blade, knight, battle',
@@ -392,41 +382,32 @@ export const magic: Sfx1Module[] = [
     },
   ),
   // two blades meet, chatter and slide apart
-  sound(
-    'sword-clash',
-    'Sword clash',
-    'swordcla',
-    'objects',
-    1.6,
-    'sword, clash, fight, metal, duel',
-    (k) => {
-      const out = k.buf()
-      for (const [at, g] of [
-        [0, 1],
-        [0.021, 0.5],
-        [0.05, 0.35],
-      ] as const) {
-        k.add(out, k.metal(1.4, 780, 11_500, 20, 0.42), at, g)
-        k.add(out, k.metal(1.2, 1050, 9000, 14, 0.3), at, g * 0.7)
-        k.add(out, k.hiss(0.05, 'high', 2200, 0.7, hit(0.0003, 0.005)), at, g * 0.9)
-      }
-      const slide = k.resonate(
-        k.grains(0.3, () => 5000, 0.0004),
-        [
-          [3400, 30, 0.7],
-          [5200, 35, 1],
-          [8100, 35, 0.8],
-        ],
-      )
-      k.add(out, shape(slide, k.sr, held(0.3, 0.08, 0.15)), 0.07, 0.5)
-      return k.room(k.drive(out, 1.5), 0.2, 0.9, 6000)
-    },
-  ),
+  sound('sword-clash', 'Sword clash', 'objects', 1.6, 'sword, clash, fight, metal, duel', (k) => {
+    const out = k.buf()
+    for (const [at, g] of [
+      [0, 1],
+      [0.021, 0.5],
+      [0.05, 0.35],
+    ] as const) {
+      k.add(out, k.metal(1.4, 780, 11_500, 20, 0.42), at, g)
+      k.add(out, k.metal(1.2, 1050, 9000, 14, 0.3), at, g * 0.7)
+      k.add(out, k.hiss(0.05, 'high', 2200, 0.7, hit(0.0003, 0.005)), at, g * 0.9)
+    }
+    const slide = k.resonate(
+      k.grains(0.3, () => 5000, 0.0004),
+      [
+        [3400, 30, 0.7],
+        [5200, 35, 1],
+        [8100, 35, 0.8],
+      ],
+    )
+    k.add(out, shape(slide, k.sr, held(0.3, 0.08, 0.15)), 0.07, 0.5)
+    return k.room(k.drive(out, 1.5), 0.2, 0.9, 6000)
+  }),
   // the string slaps straight, the limbs thump, the arrow's feathers hiss away
   sound(
     'bow-release',
     'Bow release',
-    'bow',
     'objects',
     0.8,
     'bow, arrow, archer, shoot, medieval',
@@ -454,39 +435,30 @@ export const magic: Sfx1Module[] = [
     },
   ),
   // coins knocking together inside leather, dropped into a palm
-  sound(
-    'coin-purse',
-    'Coin purse',
-    'purse',
-    'objects',
-    1,
-    'coins, purse, money, gold, loot',
-    (k) => {
-      const out = k.buf()
-      const drop = (at: number, count: number, length: number, g: number) => {
-        for (let i = 0; i < count; i++) {
-          const x = k.modes(0.15, k.between(2300, 4300), [
-            [1, 1, 0.022],
-            [1.72, 0.7, 0.016],
-            [2.6, 0.4, 0.01],
-          ])
-          k.add(out, x, at + length * k.rng.next() ** 1.5, g * k.between(0.2, 1))
-        }
-        k.add(out, k.hiss(0.15, 'low', 520, 0.8, hit(0.004, 0.03)), at, g * 1.4)
-        k.add(out, k.tone(0.15, glide(170, 110, 0.08), hit(0.003, 0.03)), at, g)
+  sound('coin-purse', 'Coin purse', 'objects', 1, 'coins, purse, money, gold, loot', (k) => {
+    const out = k.buf()
+    const drop = (at: number, count: number, length: number, g: number) => {
+      for (let i = 0; i < count; i++) {
+        const x = k.modes(0.15, k.between(2300, 4300), [
+          [1, 1, 0.022],
+          [1.72, 0.7, 0.016],
+          [2.6, 0.4, 0.01],
+        ])
+        k.add(out, x, at + length * k.rng.next() ** 1.5, g * k.between(0.2, 1))
       }
-      drop(0.01, 20, 0.2, 0.7)
-      drop(0.36, 34, 0.32, 1)
-      const hold = held(0.9, 0.05, 0.3)
-      k.add(out, k.hiss(k.s, 'band', 1400, 0.7, hold), 0, 0.1)
-      return k.room(svf(out, k.sr, 'low', 7000), 0.06, 0.3)
-    },
-  ),
+      k.add(out, k.hiss(0.15, 'low', 520, 0.8, hit(0.004, 0.03)), at, g * 1.4)
+      k.add(out, k.tone(0.15, glide(170, 110, 0.08), hit(0.003, 0.03)), at, g)
+    }
+    drop(0.01, 20, 0.2, 0.7)
+    drop(0.36, 34, 0.32, 1)
+    const hold = held(0.9, 0.05, 0.3)
+    k.add(out, k.hiss(k.s, 'band', 1400, 0.7, hold), 0, 0.1)
+    return k.room(svf(out, k.sr, 'low', 7000), 0.06, 0.3)
+  }),
   // stiff parchment: a lower, slower crackle than paper, a rustle for each turn of the roll
   sound(
     'scroll-opened',
     'Scroll opened',
-    'scroll',
     'objects',
     1.8,
     'scroll, parchment, map, letter, quest',

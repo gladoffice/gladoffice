@@ -81,7 +81,7 @@ export const school: Sfx1Module[] = [
   ),
 
   sound(
-    'objects',
+    'music',
     'school-bell',
     'School bell',
     3,

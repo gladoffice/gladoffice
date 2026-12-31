@@ -127,16 +127,28 @@ const FIRST_ECHOES = [
   [0.0342, 0.14],
 ] as const
 
-/** adds a room of `decay` seconds, `gain` times as strong as what sounds in it */
-export function room(x: Signal, sr: number, decay: number, gain: number, damping = 0.5): Signal {
+/** what a room of `decay` seconds gives back of `x`, without `x` itself */
+export function echo(
+  x: Signal,
+  sr: number,
+  decay: number,
+  preDelayMs: number,
+  damping: number,
+  gain: number,
+): Signal {
   const left = new Float64Array(x.length)
   const right = new Float64Array(x.length)
-  const plan = reverbPlan({ decay, preDelayMs: 4, damping, wet: 1 }, sr)
-  reverberate(plan, x, x, left, right, 0, gain * 0.7)
+  reverberate(reverbPlan({ decay, preDelayMs, damping, wet: 1 }, sr), x, x, left, right, 0, gain)
+  return left.map((v, i) => (v + right[i]!) / 2)
+}
+
+/** adds a room of `decay` seconds, `gain` times as strong as what sounds in it */
+export function room(x: Signal, sr: number, decay: number, gain: number, damping = 0.5): Signal {
+  const back = echo(x, sr, decay, 4, damping, gain * 0.7)
   // the walls' first echoes: the network's own come only after some 25 ms
   const near = svf(x, sr, 'low', 4500)
   for (const [late, g] of FIRST_ECHOES) mix(x, near, sr, late, g * gain)
-  for (let i = 0; i < x.length; i++) x[i] = x[i]! + (left[i]! + right[i]!) / 2
+  for (let i = 0; i < x.length; i++) x[i] = x[i]! + back[i]!
   return x
 }
 
@@ -234,7 +246,6 @@ export const sound = (
     id,
     category,
     label,
-    file: `${id.replaceAll('-', '')}.wav`,
     seconds,
     loop: id.endsWith('-loop'),
     tags,

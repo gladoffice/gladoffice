@@ -116,7 +116,6 @@ const indoors: Sfx1Module[] = [
     'restaurant-loop',
     'ambience',
     'Restaurant',
-    'dining',
     10,
     ['dinner', 'dining', 'cutlery', 'chatter', 'loop'],
     (sr, rng, s) =>
@@ -137,7 +136,6 @@ const indoors: Sfx1Module[] = [
     'library-loop',
     'ambience',
     'Library',
-    'library',
     10,
     ['quiet', 'reading', 'study', 'pages', 'loop'],
     (sr, rng, s) => {
@@ -178,7 +176,6 @@ const indoors: Sfx1Module[] = [
     'classroom-loop',
     'ambience',
     'Classroom',
-    'class',
     10,
     ['school', 'children', 'pupils', 'lesson', 'loop'],
     (sr, rng, s) => {
@@ -215,7 +212,6 @@ const indoors: Sfx1Module[] = [
     'station-loop',
     'ambience',
     'Station hall',
-    'station',
     10,
     ['train', 'railway', 'travel', 'crowd', 'loop'],
     (sr, rng, s) => {
@@ -261,9 +257,8 @@ const indoors: Sfx1Module[] = [
     'airport-loop',
     'ambience',
     'Airport hall',
-    'airport',
     10,
-    ['travel', 'terminal', 'departure', 'suitcase', 'loop'],
+    ['travel', 'terminal', 'departure', 'suitcase', 'loop', 'airplane', 'plane'],
     (sr, rng, s) => {
       const call = buffer(s, sr)
       for (const [k, hz] of [659.25, 493.88].entries())
@@ -301,7 +296,6 @@ const indoors: Sfx1Module[] = [
     'server-room-loop',
     'ambience',
     'Server room',
-    'servers',
     8,
     ['computers', 'fans', 'data centre', 'hum', 'loop'],
     (sr, rng, s) => {
@@ -357,7 +351,6 @@ const indoors: Sfx1Module[] = [
     'hospital-loop',
     'ambience',
     'Hospital monitor',
-    'monitor',
     8,
     ['hospital', 'heart', 'beep', 'medical', 'loop'],
     (sr, rng, s) => {
@@ -399,7 +392,6 @@ const indoors: Sfx1Module[] = [
     'pool-hall-loop',
     'ambience',
     'Swimming pool',
-    'poolhall',
     10,
     ['swimming', 'pool', 'splash', 'children', 'loop'],
     (sr, rng, s) => {
@@ -439,7 +431,6 @@ const indoors: Sfx1Module[] = [
     'factory-loop',
     'ambience',
     'Factory',
-    'factory',
     8,
     ['machines', 'industry', 'press', 'conveyor', 'loop'],
     (sr, rng, s) => {
@@ -483,7 +474,6 @@ const outdoors: Sfx1Module[] = [
     'market-loop',
     'ambience',
     'Market',
-    'market',
     10,
     ['bazaar', 'street', 'crowd', 'shopping', 'loop'],
     (sr, rng, s) => {
@@ -523,7 +513,6 @@ const outdoors: Sfx1Module[] = [
     'playground-loop',
     'ambience',
     'Playground',
-    'playgrnd',
     10,
     ['children', 'kids', 'school', 'playing', 'loop'],
     (sr, rng, s) => {
@@ -555,7 +544,6 @@ const outdoors: Sfx1Module[] = [
     'harbour-loop',
     'ambience',
     'Harbour',
-    'harbour',
     10,
     ['port', 'boats', 'sea', 'gulls', 'loop'],
     (sr, rng, s) => {
@@ -613,7 +601,6 @@ const outdoors: Sfx1Module[] = [
     'construction-loop',
     'ambience',
     'Construction site',
-    'building',
     10,
     ['building', 'jackhammer', 'work', 'tools', 'loop'],
     (sr, rng, s) => {
@@ -648,7 +635,6 @@ const outdoors: Sfx1Module[] = [
     'stadium-loop',
     'ambience',
     'Stadium',
-    'stadium',
     10,
     ['crowd', 'sport', 'football', 'fans', 'loop'],
     (sr, rng, s) => {
@@ -694,7 +680,6 @@ const outdoors: Sfx1Module[] = [
     'church-bells',
     'music',
     'Church bells ringing',
-    'bells',
     3.5,
     ['church', 'bell', 'wedding', 'tower', 'ringing'],
     (sr, rng, s) => {

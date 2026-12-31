@@ -7,7 +7,6 @@
  * each material makes them its own way.
  */
 import { type Random } from '../../synth/prng'
-import { reverbPlan, reverberate } from '../../synth/reverb'
 import {
   buffer,
   hit,
@@ -23,7 +22,7 @@ import {
   type Signal,
 } from '../dsp'
 import type { Sfx1Module, Sfx1Recipe } from '../sfx1/types'
-import { fork } from './kit'
+import { echo, fork, midi as note } from './kit'
 
 type Mode = [ratio: number, level: number, tau: number]
 type Action = 'tap' | 'confirm' | 'cancel' | 'error' | 'notify' | 'open' | 'close'
@@ -41,18 +40,16 @@ interface Pen {
 }
 type Draw = (pen: Pen) => void
 
-/** each action's file ending (with the set's four letters: at most eight) and search words */
-const ACTIONS: Record<Action, [file: string, tags: string[]]> = {
-  tap: ['tap', ['click', 'button', 'press']],
-  confirm: ['conf', ['ok', 'yes', 'success']],
-  cancel: ['canc', ['no', 'back', 'dismiss']],
-  error: ['err', ['wrong', 'denied', 'fail']],
-  notify: ['note', ['notification', 'message', 'alert']],
-  open: ['open', ['expand', 'menu', 'start']],
-  close: ['clos', ['collapse', 'menu', 'end']],
+/** each action's search words */
+const ACTIONS: Record<Action, string[]> = {
+  tap: ['click', 'button', 'press'],
+  confirm: ['ok', 'yes', 'success'],
+  cancel: ['no', 'back', 'dismiss'],
+  error: ['wrong', 'denied', 'fail'],
+  notify: ['notification', 'message', 'alert'],
+  open: ['expand', 'menu', 'start'],
+  close: ['collapse', 'menu', 'end'],
 }
-
-const note = (midi: number) => 440 * 2 ** ((midi - 69) / 12)
 
 /** struck modes of `hz`; `attack` is how long the striker stays in contact */
 function strike(
@@ -77,23 +74,18 @@ function touch({ out, sr, hiss }: Pen, at: number, hz: number, tau: number, gain
 
 /** a room of `decay` seconds behind what has been drawn */
 function room({ out, sr }: Pen, decay: number, wet: number) {
-  const plan = reverbPlan({ decay, preDelayMs: 12, damping: 0.35, wet }, sr)
-  const left = new Float64Array(out.length)
-  const right = new Float64Array(out.length)
-  reverberate(plan, out, out, left, right, 0, wet)
-  for (let i = 0; i < out.length; i++) out[i] = out[i]! + (left[i]! + right[i]!) / 2
+  const back = echo(out, sr, decay, 12, 0.35, wet)
+  for (let i = 0; i < out.length; i++) out[i] = out[i]! + back[i]!
 }
 
 function set(
   name: string,
   label: string,
-  code: string,
   tags: string[],
   draws: Record<Action, [seconds: number, draw: Draw]>,
 ): Sfx1Module[] {
   return (Object.keys(ACTIONS) as Action[]).map((action) => {
     const [seconds, draw] = draws[action]
-    const [file, words] = ACTIONS[action]
     const recipe: Sfx1Recipe = (sr, rng, length) => {
       const out = buffer(length, sr)
       draw({ out, sr, rng, hiss: fork(rng) })
@@ -104,10 +96,9 @@ function set(
         id: `ui-${name}-${action}`,
         category: 'interface',
         label: `${action[0]!.toUpperCase()}${action.slice(1)} (${label})`,
-        file: `${code}${file}.wav`,
         seconds,
         loop: false,
-        tags: [...words, ...tags],
+        tags: [...ACTIONS[action], ...tags],
         author: 'Claude Opus 5.6 medium',
       },
       recipe,
@@ -151,7 +142,7 @@ function runner({ out, sr, rng }: Pen, at: number, length: number, from: number,
   mix(out, x, sr, at, 6)
 }
 
-const wood = set('wood', 'wood', 'wood', ['wood', 'knock'], {
+const wood = set('wood', 'wood', ['wood', 'knock'], {
   tap: [
     0.16,
     (p) => {
@@ -235,7 +226,7 @@ function goblet(pen: Pen, at: number, hz: number, gain = 1, ring = 0.2) {
   touch(pen, at, 7200, 0.0012, 0.25 * gain)
 }
 
-const glass = set('glass', 'glass', 'glas', ['glass', 'clink'], {
+const glass = set('glass', 'glass', ['glass', 'clink'], {
   tap: [0.28, (p) => goblet(p, 0.002, 2140, 1, 0.042)],
   confirm: [
     0.85,
@@ -329,7 +320,7 @@ function brush({ out, sr, hiss }: Pen, length: number, from: number, to: number,
   mix(out, shape(lowpass(band, sr, 2600), sr, swell(length, 0.8)), sr, 0, gain)
 }
 
-const soft = set('felt', 'felt', 'felt', ['soft', 'gentle', 'piano'], {
+const soft = set('felt', 'felt', ['soft', 'gentle', 'piano'], {
   tap: [
     0.26,
     (p) => {
@@ -419,7 +410,7 @@ function relay(pen: Pen, at: number, hz: number, gain = 1) {
   }
 }
 
-const retro = set('retro', 'retro computer', 'retr', ['retro', 'computer', 'beep'], {
+const retro = set('retro', 'retro computer', ['retro', 'computer', 'beep'], {
   tap: [
     0.09,
     (p) => {
@@ -508,7 +499,7 @@ function slosh({ out, sr, hiss }: Pen, length: number, from: number, to: number,
   mix(out, shape(band, sr, swell(length, 0.7)), sr, 0, gain)
 }
 
-const water = set('water', 'water', 'watr', ['water', 'drop', 'bubble'], {
+const water = set('water', 'water', ['water', 'drop', 'bubble'], {
   tap: [0.2, (p) => drop(p, 0.002, 820)],
   confirm: [
     0.36,
@@ -589,7 +580,7 @@ function bar(pen: Pen, at: number, midi: number, gain = 1, damp = 1) {
   touch(pen, at, 950, 0.004, 0.3 * gain)
 }
 
-const marimba = set('marimba', 'marimba', 'mari', ['marimba', 'mallet', 'music'], {
+const marimba = set('marimba', 'marimba', ['marimba', 'mallet', 'music'], {
   tap: [0.5, (p) => bar(p, 0.002, 76, 1, 0.5)],
   confirm: [
     0.9,

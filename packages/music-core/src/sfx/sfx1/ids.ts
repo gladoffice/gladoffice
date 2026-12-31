@@ -332,7 +332,7 @@ export const SFX1 = [
   {
     id: 'ta-da',
     category: 'music',
-    tags: ['reveal', 'fanfare', 'surprise', 'announce'],
+    tags: ['reveal', 'fanfare', 'surprise', 'announce', 'tada'],
     label: 'Ta-da',
     file: 'tada.wav',
     seconds: 1.8,
@@ -752,7 +752,7 @@ export const SFX1 = [
   {
     id: 'room-tone-loop',
     category: 'ambience',
-    tags: ['room', 'quiet', 'background', 'loop'],
+    tags: ['room', 'quiet', 'background', 'loop', 'ambient'],
     label: 'Room tone',
     file: 'roomtoneloop.wav',
     seconds: 6,
@@ -762,7 +762,7 @@ export const SFX1 = [
   {
     id: 'crowd-loop',
     category: 'ambience',
-    tags: ['crowd', 'people', 'chatter', 'loop'],
+    tags: ['crowd', 'people', 'chatter', 'loop', 'ambient'],
     label: 'Crowd murmur',
     file: 'crowdloop.wav',
     seconds: 8,
@@ -772,7 +772,7 @@ export const SFX1 = [
   {
     id: 'cafe-loop',
     category: 'ambience',
-    tags: ['coffee', 'restaurant', 'chatter', 'loop'],
+    tags: ['coffee', 'restaurant', 'chatter', 'loop', 'ambient'],
     label: 'Café',
     file: 'cafeloop.wav',
     seconds: 8,
@@ -782,7 +782,7 @@ export const SFX1 = [
   {
     id: 'office-loop',
     category: 'ambience',
-    tags: ['work', 'keyboard', 'hum', 'loop'],
+    tags: ['work', 'keyboard', 'hum', 'loop', 'ambient'],
     label: 'Office',
     file: 'officeloop.wav',
     seconds: 8,
@@ -792,7 +792,7 @@ export const SFX1 = [
   {
     id: 'city-loop',
     category: 'ambience',
-    tags: ['street', 'traffic', 'urban', 'loop'],
+    tags: ['street', 'traffic', 'urban', 'loop', 'ambient'],
     label: 'City traffic',
     file: 'cityloop.wav',
     seconds: 8,

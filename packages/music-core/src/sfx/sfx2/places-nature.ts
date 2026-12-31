@@ -109,7 +109,6 @@ const rain: Sfx1Module[] = [
     'rain-heavy-loop',
     'nature',
     'Heavy rain',
-    'hvyrain',
     8,
     ['rain', 'downpour', 'weather', 'pouring', 'loop'],
     (sr, rng, s) => {
@@ -122,7 +121,6 @@ const rain: Sfx1Module[] = [
     'rain-window-loop',
     'nature',
     'Rain on a window',
-    'winrain',
     8,
     ['rain', 'window', 'glass', 'cosy', 'loop'],
     (sr, rng, s) => {
@@ -149,7 +147,6 @@ const rain: Sfx1Module[] = [
     'rain-tent-loop',
     'nature',
     'Rain on a tent',
-    'tentrain',
     8,
     ['rain', 'tent', 'camping', 'canvas', 'loop'],
     (sr, rng, s) => {
@@ -182,7 +179,6 @@ const rain: Sfx1Module[] = [
     'rain-umbrella-loop',
     'nature',
     'Rain on an umbrella',
-    'umbrella',
     8,
     ['rain', 'umbrella', 'walk', 'drops', 'loop'],
     (sr, rng, s) =>
@@ -217,7 +213,6 @@ const rain: Sfx1Module[] = [
     'storm-loop',
     'nature',
     'Storm',
-    'storm',
     10,
     ['thunderstorm', 'thunder', 'rain', 'wind', 'loop'],
     (sr, rng, s) => {
@@ -238,7 +233,6 @@ const rain: Sfx1Module[] = [
     'hail',
     'nature',
     'Hail',
-    'hail',
     3.2,
     ['hailstones', 'ice', 'storm', 'roof', 'weather'],
     (sr, rng, s) => {
@@ -274,7 +268,6 @@ const water: Sfx1Module[] = [
     'water-drop',
     'nature',
     'Water drop',
-    'drip',
     0.7,
     ['drip', 'water', 'droplet', 'plop'],
     (sr, rng, s) => {
@@ -295,7 +288,6 @@ const water: Sfx1Module[] = [
     'cave-drip-loop',
     'nature',
     'Dripping cave',
-    'cavedrip',
     9,
     ['cave', 'drip', 'water', 'echo', 'loop'],
     (sr, rng, s) => {
@@ -337,7 +329,6 @@ const water: Sfx1Module[] = [
     'waterfall-loop',
     'nature',
     'Waterfall',
-    'waterfal',
     8,
     ['water', 'falls', 'cascade', 'river', 'loop'],
     (sr, rng, s) => {
@@ -359,7 +350,6 @@ const water: Sfx1Module[] = [
     'lake-shore-loop',
     'ambience',
     'Lake shore',
-    'lakeshor',
     9,
     ['lake', 'water', 'lapping', 'calm', 'loop'],
     (sr, rng, s) => {
@@ -390,7 +380,6 @@ const water: Sfx1Module[] = [
     'underwater-loop',
     'ambience',
     'Underwater',
-    'undrwatr',
     8,
     ['sea', 'diving', 'bubbles', 'deep', 'loop'],
     (sr, rng, s) => {
@@ -419,7 +408,6 @@ const water: Sfx1Module[] = [
     'splash-small',
     'nature',
     'Small splash',
-    'splashsm',
     0.75,
     ['splash', 'water', 'plop', 'drop'],
     (sr, rng, s) => {
@@ -442,7 +430,6 @@ const water: Sfx1Module[] = [
     'splash-big',
     'nature',
     'Big splash',
-    'splashbg',
     2.6,
     ['splash', 'water', 'jump', 'dive', 'pool'],
     (sr, rng, s) => {
@@ -475,7 +462,6 @@ const ground: Sfx1Module[] = [
     'snow-steps',
     'people',
     'Steps in snow',
-    'snowstep',
     3.2,
     ['snow', 'walk', 'footsteps', 'winter', 'crunch'],
     (sr, rng, s) => {
@@ -499,7 +485,6 @@ const ground: Sfx1Module[] = [
     'leaves-steps',
     'people',
     'Steps in leaves',
-    'leafwalk',
     3.2,
     ['leaves', 'walk', 'autumn', 'footsteps', 'forest'],
     (sr, rng, s) => {
@@ -532,7 +517,6 @@ const ground: Sfx1Module[] = [
     'gravel-steps',
     'people',
     'Steps on gravel',
-    'gravel',
     3.2,
     ['gravel', 'walk', 'footsteps', 'stones', 'path'],
     (sr, rng, s) => {
@@ -563,7 +547,6 @@ const ground: Sfx1Module[] = [
     'branch-snap',
     'nature',
     'Branch snap',
-    'twigsnap',
     0.6,
     ['branch', 'twig', 'stick', 'wood', 'break'],
     (sr, rng, s) => {
@@ -589,7 +572,6 @@ const ground: Sfx1Module[] = [
     'ice-crack',
     'nature',
     'Ice crack',
-    'icecrack',
     1.9,
     ['ice', 'frozen', 'lake', 'break', 'winter'],
     (sr, rng, s) => {
@@ -620,7 +602,6 @@ const ground: Sfx1Module[] = [
     'rock-fall',
     'nature',
     'Rock fall',
-    'rockfall',
     3.4,
     ['rocks', 'stones', 'landslide', 'avalanche', 'mountain'],
     (sr, rng, s) => {
@@ -654,7 +635,6 @@ const ground: Sfx1Module[] = [
     'earthquake',
     'nature',
     'Earthquake',
-    'quake',
     3.5,
     ['quake', 'rumble', 'tremor', 'shake', 'disaster'],
     (sr, rng, s) => {
@@ -687,7 +667,6 @@ const ground: Sfx1Module[] = [
     'volcano-loop',
     'nature',
     'Volcano',
-    'volcano',
     9,
     ['eruption', 'lava', 'rumble', 'disaster', 'loop'],
     (sr, rng, s) => {
@@ -734,7 +713,6 @@ const air: Sfx1Module[] = [
     'leaves-loop',
     'nature',
     'Rustling leaves',
-    'leaves',
     8,
     ['leaves', 'tree', 'wind', 'rustle', 'loop'],
     (sr, rng, s) => {
@@ -766,7 +744,6 @@ const air: Sfx1Module[] = [
     'campfire-loop',
     'nature',
     'Campfire in the wind',
-    'campfire',
     9,
     ['fire', 'camping', 'crackle', 'wind', 'loop'],
     (sr, rng, s) => {
@@ -805,7 +782,6 @@ const air: Sfx1Module[] = [
     'desert-wind-loop',
     'nature',
     'Desert wind',
-    'desert',
     10,
     ['wind', 'desert', 'sand', 'lonely', 'loop'],
     (sr, rng, s) => {
@@ -839,7 +815,6 @@ const air: Sfx1Module[] = [
     'jungle-loop',
     'ambience',
     'Jungle',
-    'jungle',
     10,
     ['rainforest', 'tropical', 'insects', 'birds', 'loop'],
     (sr, rng, s) => {
@@ -891,7 +866,6 @@ const air: Sfx1Module[] = [
     'forest-loop',
     'ambience',
     'Forest morning',
-    'forest',
     10,
     ['forest', 'birds', 'morning', 'woods', 'loop'],
     (sr, rng, s) => {
@@ -952,7 +926,6 @@ const air: Sfx1Module[] = [
     'night-garden-loop',
     'ambience',
     'Night garden',
-    'nightgdn',
     10,
     ['night', 'crickets', 'owl', 'summer', 'loop'],
     (sr, rng, s) => {

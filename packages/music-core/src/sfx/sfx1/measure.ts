@@ -5,7 +5,7 @@
  * `checkSound` renders a recipe and returns its measurements, errors and warnings.
  */
 import { CEILING, TARGET_LUFS, laptopLoudness, loudness } from '../dsp'
-import { renderRaw, renderSfx1 } from './render'
+import { finished, renderRaw } from './render'
 import { SFX_CATEGORIES } from '../list'
 import type { Sfx1Module } from './types'
 
@@ -187,7 +187,7 @@ export function checkSound(sound: Sfx1Module, sr = 44_100): SoundCheck & { x: Fl
   const { info } = sound
   const started = performance.now()
   const raw = renderRaw(sound, sr)
-  const x = renderSfx1(sound, sr)
+  const x = finished(sound, raw.slice(), sr)
   const renderMs = performance.now() - started
   const want = Math.round(info.seconds * sr)
 
@@ -196,7 +196,8 @@ export function checkSound(sound: Sfx1Module, sr = 44_100): SoundCheck & { x: Fl
     errors.push(`id ${info.id}: lower-case words joined by hyphens`)
   if (!(SFX_CATEGORIES as readonly string[]).includes(info.category))
     errors.push(`category ${info.category} is not one of ${SFX_CATEGORIES.join(', ')}`)
-  if (!/^[a-z]+\.wav$/.test(info.file)) errors.push(`file ${info.file}: letters only, then .wav`)
+  if (info.file && !/^[a-z]+\.wav$/.test(info.file))
+    errors.push(`file ${info.file}: letters only, then .wav`)
   if (!info.label || info.label.length > 24) errors.push('label: 1-24 characters')
   if (info.tags.length < 3 || info.tags.length > 8) errors.push('tags: 3-8 words')
   for (const t of info.tags)

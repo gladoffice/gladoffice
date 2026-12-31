@@ -19,7 +19,7 @@ import {
   type Signal,
 } from '../dsp'
 import type { Sfx1Category, Sfx1Module, Sfx1Recipe } from '../sfx1/types'
-import { between, TAU, type Curve } from './kit'
+import { between, rms, TAU, type Curve } from './kit'
 
 type Mode = [hz: number, q: number, gain: number]
 
@@ -27,7 +27,6 @@ export function sound(
   id: string,
   category: Sfx1Category,
   label: string,
-  file: string,
   seconds: number,
   tags: string[],
   recipe: Sfx1Recipe,
@@ -37,20 +36,17 @@ export function sound(
     id,
     category,
     label,
-    file: `${file}.wav`,
     seconds,
-    tags,
+    tags: category === 'ambience' ? [...tags, 'ambient'] : tags,
     loop,
     author: 'Claude Opus 5.6 medium',
   }
   return { info, recipe: loop ? (sr, rng, s) => turned(tame(recipe(sr, rng, s), 17), sr) : recipe }
 }
 
-const rmsOf = (x: Signal) => Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length)
-
 /** peaks rounded off `db` over the RMS, so that a few hard drops do not hold the whole sound down */
 export function tame(x: Signal, db: number): Signal {
-  const top = rmsOf(x) * 10 ** (db / 20)
+  const top = rms(x) * 10 ** (db / 20)
   return x.map((v) => top * Math.tanh(v / top))
 }
 
@@ -66,10 +62,10 @@ function turned(x: Signal, sr: number): Signal {
   const bright = new Float64Array(count)
   for (let k = 0; k < count; k++) {
     const part = x.subarray(k * w, (k + 1) * w)
-    level[k] = 20 * Math.log10(rmsOf(part) + 1e-9)
-    bright[k] = 20 * Math.log10(rmsOf(part.map((v, i) => v - (part[i - 1] ?? v))) + 1e-9)
+    level[k] = 20 * Math.log10(rms(part) + 1e-9)
+    bright[k] = 20 * Math.log10(rms(part.map((v, i) => v - (part[i - 1] ?? v))) + 1e-9)
   }
-  const floor = 20 * Math.log10(rmsOf(x) + 1e-9) - 10
+  const floor = 20 * Math.log10(rms(x) + 1e-9) - 10
   let best = 1
   let least = Infinity
   for (let k = 1; k < count; k++) {
@@ -129,7 +125,7 @@ export function drift(rng: Random, seconds: number, parts = 4): Curve {
 /** the layers summed, each brought to its level in dB of RMS */
 export function blend(...layers: [x: Signal, db: number][]): Signal {
   const out = new Float64Array(layers[0]![0].length)
-  for (const [x, db] of layers) mix(out, x, 1, 0, 10 ** (db / 20) / (rmsOf(x) || 1))
+  for (const [x, db] of layers) mix(out, x, 1, 0, 10 ** (db / 20) / (rms(x) || 1))
   return out
 }
 

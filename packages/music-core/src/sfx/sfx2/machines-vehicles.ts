@@ -21,57 +21,34 @@ import {
 } from './machines-kit'
 
 export const vehicles: Sfx2Sound[] = [
-  sound(
-    'car-start',
-    'vehicles',
-    'Car start',
-    'carstart',
-    3.2,
-    'engine, ignition, starter, vehicle',
-    (c) => {
-      // the starter drags at every compression, then the engine catches, races and settles
-      const crank = (t: number) => 8.2 + 1.2 * t
-      const drag = c.tone(crank)
-      const gear = c.tone((t) => 520 + 60 * t + 45 * Math.sin(2 * Math.PI * 8.8 * t), [1, 0.5, 0.4])
-      const starter = mix(unit(gear), c.hiss('band', 1300, 0.7), c.sr, 0, 0.7)
-      const out = c.shape(
-        times(
-          starter,
-          drag.map((v) => 0.6 + 0.4 * v),
-        ),
-        (t) => 0.4 * between(0.05, 1.02)(t),
-      )
-      const run = engine(c, line([0.9, 9], [1.05, 26], [1.4, 62], [1.75, 50], [2.5, 31]), CAR)
-      mix(out, c.shape(run, line([0.93, 0], [1.05, 0.9], [1.4, 1.1], [2.4, 0.62])), c.sr)
-      return c.put(out, clack(c, 380, 0.02), 0.01, 0.5)
-    },
+  sound('car-start', 'vehicles', 'Car start', 3.2, 'engine, ignition, starter, vehicle', (c) => {
+    // the starter drags at every compression, then the engine catches, races and settles
+    const crank = (t: number) => 8.2 + 1.2 * t
+    const drag = c.tone(crank)
+    const gear = c.tone((t) => 520 + 60 * t + 45 * Math.sin(2 * Math.PI * 8.8 * t), [1, 0.5, 0.4])
+    const starter = mix(unit(gear), c.hiss('band', 1300, 0.7), c.sr, 0, 0.7)
+    const out = c.shape(
+      times(
+        starter,
+        drag.map((v) => 0.6 + 0.4 * v),
+      ),
+      (t) => 0.4 * between(0.05, 1.02)(t),
+    )
+    const run = engine(c, line([0.9, 9], [1.05, 26], [1.4, 62], [1.75, 50], [2.5, 31]), CAR)
+    mix(out, c.shape(run, line([0.93, 0], [1.05, 0.9], [1.4, 1.1], [2.4, 0.62])), c.sr)
+    return c.put(out, clack(c, 380, 0.02), 0.01, 0.5)
+  }),
+  sound('car-idle-loop', 'vehicles', 'Car idling', 5, 'engine, motor, vehicle, waiting', (c) => {
+    const out = engine(c, 27, { ...CAR, rough: 0.14, soft: 210 })
+    return mix(out, c.hiss('band', 700, 0.5), c.sr, 0, 0.07)
+  }),
+  sound('car-pass', 'vehicles', 'Car passing', 3.4, 'drive by, road, traffic, vehicle', (c) =>
+    c.pass(19, 5, 1.6, (s) => {
+      const tyres = mix(s.hiss('band', 900, 0.7), s.hiss('low', 260), s.sr, 0, 0.5)
+      return mix(tyres, engine(s, 82, CAR), s.sr, 0, 0.55)
+    }),
   ),
-  sound(
-    'car-idle-loop',
-    'vehicles',
-    'Car idling',
-    'caridle',
-    5,
-    'engine, motor, vehicle, waiting',
-    (c) => {
-      const out = engine(c, 27, { ...CAR, rough: 0.14, soft: 210 })
-      return mix(out, c.hiss('band', 700, 0.5), c.sr, 0, 0.07)
-    },
-  ),
-  sound(
-    'car-pass',
-    'vehicles',
-    'Car passing',
-    'carpass',
-    3.4,
-    'drive by, road, traffic, vehicle',
-    (c) =>
-      c.pass(19, 5, 1.6, (s) => {
-        const tyres = mix(s.hiss('band', 900, 0.7), s.hiss('low', 260), s.sr, 0, 0.5)
-        return mix(tyres, engine(s, 82, CAR), s.sr, 0, 0.55)
-      }),
-  ),
-  sound('car-horn', 'vehicles', 'Car horn', 'carhorn', 0.9, 'honk, beep, traffic, warning', (c) => {
+  sound('car-horn', 'vehicles', 'Car horn', 0.9, 'honk, beep, traffic, warning', (c) => {
     const body: Peak[] = [
       [1250, 3, 1],
       [2500, 3, 1.3],
@@ -88,32 +65,24 @@ export const vehicles: Sfx2Sound[] = [
     )
     return c.room(c.shape(out, line([0, 0], [0.018, 1], [0.6, 0.95], [0.64, 0])), 0.5, 0.25)
   }),
-  sound(
-    'car-brake-squeal',
-    'vehicles',
-    'Brake squeal',
-    'carbrake',
-    1.9,
-    'tyres, skid, stop, screech',
-    (c) => {
-      // rubber slipping: a wavering pitch with near neighbours, over the scrubbing of the tread
-      const sway = c.hiss('low', 9)
-      const slip = (ratio: number, amps: number[]) =>
-        c.tone(
-          (t) =>
-            ratio *
-            (line([0, 930], [0.2, 1120], [1.1, 1020], [1.5, 760])(t) +
-              22 * sway[Math.min(sway.length - 1, Math.round(t * c.sr))]!),
-          amps,
-        )
-      const out = mix(slip(1, [1, 0.55, 0.4, 0.2]), slip(1.13, [0.6, 0.3, 0.15]), c.sr)
-      const rough = c.hiss('low', 70).map((v) => 1 + 0.35 * v)
-      const x = mix(unit(times(out, rough)), c.hiss('band', 1500, 0.6), c.sr, 0, 0.55)
-      const end = c.shape(x, line([0, 0], [0.12, 0.8], [1, 1], [1.45, 0.8], [1.52, 0]))
-      return c.room(end, 0.7, 0.4)
-    },
-  ),
-  sound('car-door', 'vehicles', 'Car door', 'cardoor', 0.7, 'close, slam, shut, vehicle', (c) => {
+  sound('car-brake-squeal', 'vehicles', 'Brake squeal', 1.9, 'tyres, skid, stop, screech', (c) => {
+    // rubber slipping: a wavering pitch with near neighbours, over the scrubbing of the tread
+    const sway = c.hiss('low', 9)
+    const slip = (ratio: number, amps: number[]) =>
+      c.tone(
+        (t) =>
+          ratio *
+          (line([0, 930], [0.2, 1120], [1.1, 1020], [1.5, 760])(t) +
+            22 * sway[Math.min(sway.length - 1, Math.round(t * c.sr))]!),
+        amps,
+      )
+    const out = mix(slip(1, [1, 0.55, 0.4, 0.2]), slip(1.13, [0.6, 0.3, 0.15]), c.sr)
+    const rough = c.hiss('low', 70).map((v) => 1 + 0.35 * v)
+    const x = mix(unit(times(out, rough)), c.hiss('band', 1500, 0.6), c.sr, 0, 0.55)
+    const end = c.shape(x, line([0, 0], [0.12, 0.8], [1, 1], [1.45, 0.8], [1.52, 0]))
+    return c.room(end, 0.7, 0.4)
+  }),
+  sound('car-door', 'vehicles', 'Car door', 0.7, 'close, slam, shut, vehicle', (c) => {
     const out = c.silence()
     c.put(out, clack(c, 1150, 0.008), 0.01, 0.35)
     const panel: Mode[] = [
@@ -132,7 +101,6 @@ export const vehicles: Sfx2Sound[] = [
     'car-indicator-loop',
     'vehicles',
     'Car indicator',
-    'indicatr',
     4,
     'turn signal, blinker, ticking, relay',
     (c) => {
@@ -145,50 +113,41 @@ export const vehicles: Sfx2Sound[] = [
       return punch(out)
     },
   ),
-  sound(
-    'electric-car-loop',
-    'vehicles',
-    'Electric car',
-    'ecar',
-    6,
-    'hum, motor, whine, quiet',
-    (c) => {
-      const drift = (t: number) => 1 + 0.006 * Math.sin((2 * Math.PI * t) / 6)
-      const out = c.tone((t) => 172 * drift(t), [1, 0.5, 0.25, 0.1])
-      mix(
-        out,
-        c.tone((t) => 516 * drift(t), [1, 0.2]),
-        c.sr,
-        0,
-        0.45,
-      )
-      mix(
-        out,
-        c.tone(
-          (t) => 1376 * drift(t),
-          [1, 0.3],
-          (t) => 0.8 + 0.2 * Math.sin(t * Math.PI),
-        ),
-        c.sr,
-        0,
-        0.22,
-      )
-      mix(
-        out,
-        c.tone((t) => 1390 * drift(t)),
-        c.sr,
-        0,
-        0.12,
-      )
-      mix(out, c.hiss('band', 620, 0.5), c.sr, 0, 0.21)
-      return mix(out, c.hiss('low', 140), c.sr, 0, 0.2)
-    },
-  ),
+  sound('electric-car-loop', 'vehicles', 'Electric car', 6, 'hum, motor, whine, quiet', (c) => {
+    const drift = (t: number) => 1 + 0.006 * Math.sin((2 * Math.PI * t) / 6)
+    const out = c.tone((t) => 172 * drift(t), [1, 0.5, 0.25, 0.1])
+    mix(
+      out,
+      c.tone((t) => 516 * drift(t), [1, 0.2]),
+      c.sr,
+      0,
+      0.45,
+    )
+    mix(
+      out,
+      c.tone(
+        (t) => 1376 * drift(t),
+        [1, 0.3],
+        (t) => 0.8 + 0.2 * Math.sin(t * Math.PI),
+      ),
+      c.sr,
+      0,
+      0.22,
+    )
+    mix(
+      out,
+      c.tone((t) => 1390 * drift(t)),
+      c.sr,
+      0,
+      0.12,
+    )
+    mix(out, c.hiss('band', 620, 0.5), c.sr, 0, 0.21)
+    return mix(out, c.hiss('low', 140), c.sr, 0, 0.2)
+  }),
   sound(
     'motorbike-pass',
     'vehicles',
     'Motorbike passing',
-    'motobike',
     3.2,
     'drive by, engine, speed, motorcycle',
     (c) =>
@@ -212,42 +171,33 @@ export const vehicles: Sfx2Sound[] = [
         return mix(x, s.hiss('band', 1100, 0.6), s.sr, 0, 0.12)
       }),
   ),
-  sound(
-    'bus-door',
-    'vehicles',
-    'Bus door',
-    'busdoor',
-    2.2,
-    'pneumatic, hiss, open, air brake',
-    (c) => {
-      const air = mix(c.hiss('high', 3200), c.hiss('band', 1500, 0.8), c.sr, 0, 0.5)
-      const out = c.shape(
-        air,
-        (t) =>
-          0.8 * hit(0.012, 0.16)(Math.max(0, t - 0.02)) * between(0.02, 1.2, 0.004)(t) +
-          0.35 * between(0.3, 1.25, 0.15)(t) +
-          0.5 * hit(0.01, 0.13)(Math.max(0, t - 1.45)) * between(1.45, 2.2, 0.004)(t),
-      )
-      const slide = c.peaks(c.train(line([0.3, 20], [0.8, 46], [1.3, 24]), [1, 0.6], 0.5, 0.4), [
-        [160, 4, 1],
-        [520, 5, 0.6],
-      ])
-      mix(out, c.shape(unit(slide), between(0.3, 1.3, 0.12)), c.sr, 0, 0.35)
-      const leaf: Mode[] = [
-        [92, 1.2, 0.06],
-        [171, 0.8, 0.05],
-        [390, 0.4, 0.03],
-      ]
-      c.put(out, c.strike(leaf, 700, 0.8, 0.012), 1.3, 1.5)
-      c.put(out, c.strike(leaf, 900, 0.8, 0.01), 1.36, 0.9)
-      return c.room(out, 0.4, 0.2)
-    },
-  ),
+  sound('bus-door', 'vehicles', 'Bus door', 2.2, 'pneumatic, hiss, open, air brake', (c) => {
+    const air = mix(c.hiss('high', 3200), c.hiss('band', 1500, 0.8), c.sr, 0, 0.5)
+    const out = c.shape(
+      air,
+      (t) =>
+        0.8 * hit(0.012, 0.16)(Math.max(0, t - 0.02)) * between(0.02, 1.2, 0.004)(t) +
+        0.35 * between(0.3, 1.25, 0.15)(t) +
+        0.5 * hit(0.01, 0.13)(Math.max(0, t - 1.45)) * between(1.45, 2.2, 0.004)(t),
+    )
+    const slide = c.peaks(c.train(line([0.3, 20], [0.8, 46], [1.3, 24]), [1, 0.6], 0.5, 0.4), [
+      [160, 4, 1],
+      [520, 5, 0.6],
+    ])
+    mix(out, c.shape(unit(slide), between(0.3, 1.3, 0.12)), c.sr, 0, 0.35)
+    const leaf: Mode[] = [
+      [92, 1.2, 0.06],
+      [171, 0.8, 0.05],
+      [390, 0.4, 0.03],
+    ]
+    c.put(out, c.strike(leaf, 700, 0.8, 0.012), 1.3, 1.5)
+    c.put(out, c.strike(leaf, 900, 0.8, 0.01), 1.36, 0.9)
+    return c.room(out, 0.4, 0.2)
+  }),
   sound(
     'truck-reverse-loop',
     'vehicles',
     'Truck reversing',
-    'truckrev',
     4,
     'beep, backing up, warning, lorry',
     (c) => {
@@ -262,41 +212,32 @@ export const vehicles: Sfx2Sound[] = [
     },
     1.33,
   ),
-  sound(
-    'bicycle-bell',
-    'vehicles',
-    'Bicycle bell',
-    'bikebell',
-    1.9,
-    'ring, bike, cycle, ding',
-    (c) => {
-      // the thumb lever spins the clappers: a run of strokes on one small dome, twice
-      const out = c.silence()
-      for (const [from, count] of [
-        [0.01, 9],
-        [0.5, 11],
-      ] as const) {
-        let at = from
-        for (let k = 0; k < count; k++) {
-          const dome: Mode[] = [
-            [2240, 1, 0.3],
-            [2252, 0.7, 0.34],
-            [5210, 0.5, 0.12],
-            [5236, 0.3, 0.14],
-            [8900, 0.2, 0.05],
-          ]
-          c.put(out, c.strike(dome, 7000, 0.35, 0.002), at, c.rand(0.6, 1) * (1 - k * 0.03))
-          at += c.rand(0.03, 0.036) + k * 0.0012
-        }
+  sound('bicycle-bell', 'vehicles', 'Bicycle bell', 1.9, 'ring, bike, cycle, ding', (c) => {
+    // the thumb lever spins the clappers: a run of strokes on one small dome, twice
+    const out = c.silence()
+    for (const [from, count] of [
+      [0.01, 9],
+      [0.5, 11],
+    ] as const) {
+      let at = from
+      for (let k = 0; k < count; k++) {
+        const dome: Mode[] = [
+          [2240, 1, 0.3],
+          [2252, 0.7, 0.34],
+          [5210, 0.5, 0.12],
+          [5236, 0.3, 0.14],
+          [8900, 0.2, 0.05],
+        ]
+        c.put(out, c.strike(dome, 7000, 0.35, 0.002), at, c.rand(0.6, 1) * (1 - k * 0.03))
+        at += c.rand(0.03, 0.036) + k * 0.0012
       }
-      return out
-    },
-  ),
+    }
+    return out
+  }),
   sound(
     'bicycle-freewheel-loop',
     'vehicles',
     'Bicycle freewheel',
-    'freewhl',
     4,
     'coasting, clicking, bike, ratchet',
     (c) => {
@@ -320,7 +261,6 @@ export const vehicles: Sfx2Sound[] = [
     'train-pass',
     'vehicles',
     'Train passing',
-    'trainpas',
     3.5,
     'railway, carriage, tracks, rumble',
     (c) => {
@@ -350,7 +290,6 @@ export const vehicles: Sfx2Sound[] = [
     'steam-train-loop',
     'vehicles',
     'Steam train',
-    'steamtrn',
     4,
     'locomotive, chuff, railway, engine',
     (c) => {
@@ -371,34 +310,25 @@ export const vehicles: Sfx2Sound[] = [
     },
     1.05,
   ),
-  sound(
-    'train-horn',
-    'vehicles',
-    'Train horn',
-    'trainhrn',
-    2.9,
-    'locomotive, railway, blast, warning',
-    (c) => {
-      const out = c.silence()
-      for (const [k, f] of [277, 349, 440, 523].entries()) {
-        const start = (t: number) =>
-          f * (1 - 0.05 * Math.exp(-t / 0.05) - 0.04 * Math.max(0, t - 1.75))
-        const bell: Peak[] = [
-          [700, 2, 1],
-          [1300, 2.5, 0.9],
-          [2300, 3, 0.4],
-        ]
-        mix(out, c.shape(blare(c, start, 1500, bell), between(k * 0.012, 1.95, 0.07)), c.sr)
-      }
-      mix(out, c.shape(c.hiss('band', 1800, 0.6), between(0, 1.95, 0.05)), c.sr, 0, 0.18)
-      return c.room(out, 1.7, 0.6, 2200)
-    },
-  ),
+  sound('train-horn', 'vehicles', 'Train horn', 2.9, 'locomotive, railway, blast, warning', (c) => {
+    const out = c.silence()
+    for (const [k, f] of [277, 349, 440, 523].entries()) {
+      const start = (t: number) =>
+        f * (1 - 0.05 * Math.exp(-t / 0.05) - 0.04 * Math.max(0, t - 1.75))
+      const bell: Peak[] = [
+        [700, 2, 1],
+        [1300, 2.5, 0.9],
+        [2300, 3, 0.4],
+      ]
+      mix(out, c.shape(blare(c, start, 1500, bell), between(k * 0.012, 1.95, 0.07)), c.sr)
+    }
+    mix(out, c.shape(c.hiss('band', 1800, 0.6), between(0, 1.95, 0.05)), c.sr, 0, 0.18)
+    return c.room(out, 1.7, 0.6, 2200)
+  }),
   sound(
     'level-crossing-loop',
     'vehicles',
     'Level crossing',
-    'crossing',
     4,
     'railway, bell, barrier, warning',
     (c) => {
@@ -422,7 +352,6 @@ export const vehicles: Sfx2Sound[] = [
     'metro-door-chime',
     'vehicles',
     'Metro door chime',
-    'metrodor',
     2.6,
     'subway, underground, doors closing, station',
     (c) => {
@@ -443,39 +372,30 @@ export const vehicles: Sfx2Sound[] = [
       return c.room(out, 0.8, 0.35)
     },
   ),
-  sound(
-    'tram-bell',
-    'vehicles',
-    'Tram bell',
-    'trambell',
-    2.2,
-    'streetcar, gong, ding ding, warning',
-    (c) => {
-      const out = c.silence()
-      for (const [at, g] of [
-        [0.01, 1],
-        [0.27, 0.85],
-      ] as const) {
-        const gong: Mode[] = [
-          [586, 0.9, 0.5],
-          [590, 0.5, 0.56],
-          [1172, 0.8, 0.33],
-          [1790, 0.7, 0.22],
-          [2630, 0.45, 0.13],
-          [3720, 0.3, 0.07],
-        ]
-        c.put(out, c.strike(gong, 2400, 0.9, 0.004), at, g)
-      }
-      return c.room(out, 0.7, 0.2)
-    },
-  ),
+  sound('tram-bell', 'vehicles', 'Tram bell', 2.2, 'streetcar, gong, ding ding, warning', (c) => {
+    const out = c.silence()
+    for (const [at, g] of [
+      [0.01, 1],
+      [0.27, 0.85],
+    ] as const) {
+      const gong: Mode[] = [
+        [586, 0.9, 0.5],
+        [590, 0.5, 0.56],
+        [1172, 0.8, 0.33],
+        [1790, 0.7, 0.22],
+        [2630, 0.45, 0.13],
+        [3720, 0.3, 0.07],
+      ]
+      c.put(out, c.strike(gong, 2400, 0.9, 0.004), at, g)
+    }
+    return c.room(out, 0.7, 0.2)
+  }),
   sound(
     'aeroplane-pass',
     'vehicles',
     'Aeroplane passing',
-    'planepas',
     3.5,
-    'airplane, jet, flyover, aircraft',
+    'airplane, jet, flyover, aircraft, plane',
     (c) => {
       // the jet's noise arrives twice, straight and off the ground: a comb
       // that slides down as it nears and up again, heard 1.6 m above the ground
@@ -499,9 +419,8 @@ export const vehicles: Sfx2Sound[] = [
     'aeroplane-cabin-loop',
     'ambience',
     'Aeroplane cabin',
-    'cabin',
     8,
-    'airplane, flight, inside, drone',
+    'airplane, flight, inside, drone, plane',
     (c) => {
       const out = mix(c.hiss('low', 230), c.hiss('band', 520, 0.5), c.sr, 0, 0.35)
       mix(out, c.hiss('band', 3000, 0.5), c.sr, 0, 0.12)
@@ -514,7 +433,6 @@ export const vehicles: Sfx2Sound[] = [
     'helicopter-loop',
     'vehicles',
     'Helicopter',
-    'helicopt',
     4,
     'chopper, rotor, blades, aircraft',
     (c) => {
@@ -534,59 +452,42 @@ export const vehicles: Sfx2Sound[] = [
     },
     1.104,
   ),
-  sound(
-    'drone-loop',
-    'vehicles',
-    'Drone flying',
-    'drone',
-    6,
-    'quadcopter, propeller, buzz, flying',
-    (c) => {
-      // four propellers held at slightly different speeds by the flight control
-      const out = c.silence()
-      for (const [k, f] of [198, 205, 213, 222].entries()) {
-        const hunt = (t: number) =>
-          f *
-          (1 +
-            0.012 * Math.sin((2 * Math.PI * (k + 2) * t) / 6 + k) +
-            0.006 * Math.sin((2 * Math.PI * (11 + 3 * k) * t) / 6))
-        mix(out, c.tone(hunt, [0.6, 1, 0.55, 0.7, 0.4, 0.45, 0.3, 0.3, 0.2, 0.2, 0.15, 0.12]), c.sr)
-      }
-      const air = unit(times(unit(out), c.hiss('band', 3200, 0.5)))
-      return mix(unit(out), air, c.sr, 0, 0.3)
-    },
-  ),
-  sound(
-    'ship-horn',
-    'vehicles',
-    'Ship horn',
-    'shiphorn',
-    3.5,
-    'foghorn, boat, harbour, blast',
-    (c) => {
-      const body: Peak[] = [
-        [220, 2, 1],
-        [450, 2, 0.8],
-        [900, 2, 0.35],
-      ]
-      const press2 = (t: number) => 1 - 0.06 * Math.exp(-t / 0.09)
-      const out = blare(c, (t) => 104 * press2(t), 520, body)
-      mix(
-        out,
-        blare(c, (t) => 131.5 * press2(t), 520, body),
-        c.sr,
-        0,
-        0.6,
-      )
-      mix(out, c.hiss('band', 700, 0.5), c.sr, 0, 0.07)
-      return c.room(c.shape(out, line([0, 0], [0.16, 1], [2.35, 1], [2.55, 0])), 2.6, 0.6, 1200)
-    },
-  ),
+  sound('drone-loop', 'vehicles', 'Drone flying', 6, 'quadcopter, propeller, buzz, flying', (c) => {
+    // four propellers held at slightly different speeds by the flight control
+    const out = c.silence()
+    for (const [k, f] of [198, 205, 213, 222].entries()) {
+      const hunt = (t: number) =>
+        f *
+        (1 +
+          0.012 * Math.sin((2 * Math.PI * (k + 2) * t) / 6 + k) +
+          0.006 * Math.sin((2 * Math.PI * (11 + 3 * k) * t) / 6))
+      mix(out, c.tone(hunt, [0.6, 1, 0.55, 0.7, 0.4, 0.45, 0.3, 0.3, 0.2, 0.2, 0.15, 0.12]), c.sr)
+    }
+    const air = unit(times(unit(out), c.hiss('band', 3200, 0.5)))
+    return mix(unit(out), air, c.sr, 0, 0.3)
+  }),
+  sound('ship-horn', 'vehicles', 'Ship horn', 3.5, 'foghorn, boat, harbour, blast', (c) => {
+    const body: Peak[] = [
+      [220, 2, 1],
+      [450, 2, 0.8],
+      [900, 2, 0.35],
+    ]
+    const press2 = (t: number) => 1 - 0.06 * Math.exp(-t / 0.09)
+    const out = blare(c, (t) => 104 * press2(t), 520, body)
+    mix(
+      out,
+      blare(c, (t) => 131.5 * press2(t), 520, body),
+      c.sr,
+      0,
+      0.6,
+    )
+    mix(out, c.hiss('band', 700, 0.5), c.sr, 0, 0.07)
+    return c.room(c.shape(out, line([0, 0], [0.16, 1], [2.35, 1], [2.55, 0])), 2.6, 0.6, 1200)
+  }),
   sound(
     'sailing-boat-loop',
     'vehicles',
     'Sailing boat',
-    'sailboat',
     8,
     'creak, wood, water, sea, rope',
     (c) => {
@@ -629,7 +530,7 @@ export const vehicles: Sfx2Sound[] = [
     },
     0.44,
   ),
-  sound('rowing', 'vehicles', 'Rowing', 'rowing', 3, 'oar, boat, paddle, water, splash', (c) => {
+  sound('rowing', 'vehicles', 'Rowing', 3, 'oar, boat, paddle, water, splash', (c) => {
     // the oar turns in its lock, bites, pulls a gurgling hole along and drips on the way back
     const out = c.silence()
     c.put(out, clack(c, 310, 0.025, 0.5), 0.02, 0.5)
@@ -662,7 +563,6 @@ export const vehicles: Sfx2Sound[] = [
     'rocket-launch',
     'vehicles',
     'Rocket launch',
-    'rocket',
     3.5,
     'space, liftoff, roar, blast off',
     (c) => {
@@ -686,7 +586,6 @@ export const vehicles: Sfx2Sound[] = [
     'police-siren-loop',
     'vehicles',
     'Police siren',
-    'police',
     5,
     'emergency, wail, alarm, chase',
     (c) => {
@@ -712,7 +611,6 @@ export const vehicles: Sfx2Sound[] = [
     'ambulance-siren-loop',
     'vehicles',
     'Ambulance siren',
-    'ambulanc',
     4.8,
     'emergency, two tone, alarm, rescue',
     (c) => {

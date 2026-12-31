@@ -363,7 +363,6 @@ const chestOpens = sound(
       )
     return room(out, sr, 1.1, 0.24)
   },
-  'chest',
 )
 
 const heal = sound(
@@ -437,7 +436,6 @@ const bossWarning = sound(
     for (let i = 0; i < throat.length; i++) throat[i] = Math.tanh(1.6 * throat[i]!)
     return room(mix(out, throat, sr, 0, 0.65), sr, 1.4, 0.3)
   },
-  'boss',
 )
 
 const retroSteps = sound(
@@ -479,7 +477,6 @@ const retroSteps = sound(
     const air = heldNoise(Math.round(seconds * sr), sr, () => 1100, rng)
     return mix(wrap(out, sr, seconds), lowpass(lowpass(air, sr, 420), sr, 420), sr, 0, 0.11)
   },
-  'steploop',
 )
 
 export const games: Sfx1Module[] = [

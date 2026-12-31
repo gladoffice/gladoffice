@@ -26,7 +26,7 @@ const woodKnock = (b: Stage, at: number, v: number, f: number) => {
 // prettier-ignore
 export const toys: Sfx1Module[] = [
   // a motor of a few watts, and two axles of each car over every joint of the track
-  sound('objects', 'toy-train-loop', 'Toy train', 'toytrain', 4.8, 'toy train, railway, track, model, clickety', (b) => {
+  sound('objects', 'toy-train-loop', 'Toy train', 4.8, 'toy train, railway, track, model, clickety', (b) => {
     b.sing(0, 0.1, 4.8, () => 185, (t) => 0.8 + 0.2 * Math.sin((TAU * t) / 1.2), harmonics(14, 0.6))
     b.drive(0, 0.22, b.slips(4.8, () => 62, 0.05), plastic(1350, 0.004))
     b.bed(0.1, 900, 0.8)
@@ -38,7 +38,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.35, 0.12, 1.8)
   }),
   // five twists of the key: the pawl clicks, the spring groans tighter each time
-  sound('objects', 'wind-up-key', 'Winding up a toy', 'windup', 2.2, 'wind up, key, toy, clockwork, spring', (b) => {
+  sound('objects', 'wind-up-key', 'Winding up a toy', 2.2, 'wind up, key, toy, clockwork, spring', (b) => {
     for (let turn = 0; turn < 5; turn++) {
       const at = 0.005 + turn * 0.43
       for (let i = 0; i < 8; i++) {
@@ -52,7 +52,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.25, 0.12, 2.2)
   }),
   // a tin toy walks: the escapement chatters, two flat feet land in turn
-  sound('objects', 'wind-up-toy-loop', 'Wind-up toy walking', 'winduwlk', 4, 'wind up, clockwork, toy, walk, tin', (b) => {
+  sound('objects', 'wind-up-toy-loop', 'Wind-up toy walking', 4, 'wind up, clockwork, toy, walk, tin', (b) => {
     b.drive(0, 0.42, b.slips(4, () => 30, 0.03), body(1900, SHELL, 0.005, 0.4, 0.1))
     b.drive(0, 0.14, b.slips(4, () => 210, 0.05, (t) => 0.6 + 0.4 * Math.sin(TAU * 2.5 * t)), [[830, 1, 0.003], [2650, 1, 0.0015]])
     for (let i = 0; i < 20; i++) {
@@ -64,7 +64,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.3, 0.12, 1.9)
   }),
   // four stiff steps of a plastic robot and its answer
-  sound('objects', 'toy-robot', 'Toy robot', 'toyrobot', 2.9, 'robot, toy, walk, beep, motor', (b) => {
+  sound('objects', 'toy-robot', 'Toy robot', 2.9, 'robot, toy, walk, beep, motor', (b) => {
     for (let i = 0; i < 4; i++) {
       const at = 0.01 + i * 0.5
       const whirr = line([0, 190], [0.06, 270], [0.26, i % 2 ? 250 : 300], [0.32, 210])
@@ -79,7 +79,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.3, 0.14, 1.7)
   }),
   // a child's uneven little phrase and the two-note end
-  sound('music', 'toy-piano', 'Toy piano', 'toypiano', 2.9, 'toy piano, child, plink, tune, cute', (b) => {
+  sound('music', 'toy-piano', 'Toy piano', 2.9, 'toy piano, child, plink, tune, cute', (b) => {
     for (const [at, note] of [[0, 76], [0.24, 79], [0.5, 74], [0.73, 81], [0.99, 77], [1.35, 83], [1.58, 72], [1.62, 84]] as const) {
       b.strike(at + 0.004, b.between(0.55, 0.8), rod(note), 0.0004)
       b.strike(at + 0.004, 0.5, plastic(880, 0.007), 0.0004)
@@ -88,7 +88,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.45, 0.16, 1.3)
   }),
   // the crank plays a slowing waltz of its own, the lid flies open
-  sound('cartoon', 'jack-in-the-box', 'Jack-in-the-box', 'jackbox', 3.5, 'jack in the box, surprise, pop, toy, spring', (b) => {
+  sound('cartoon', 'jack-in-the-box', 'Jack-in-the-box', 3.5, 'jack in the box, surprise, pop, toy, spring', (b) => {
     let at = 0.004
     let gap = 0.175
     for (const [i, note] of [72, 76, 79, 74, 77, 81, 79, 71, 74].entries()) {
@@ -108,7 +108,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.4, 0.14, 1.7)
   }),
   // a tin humming top: pumped three times, it sings a chord, sways, and falls on its side
-  sound('objects', 'spinning-top', 'Spinning top', 'spintop', 3.5, 'spinning top, hum, tin toy, whirl, spin', (b) => {
+  sound('objects', 'spinning-top', 'Spinning top', 3.5, 'spinning top, hum, tin toy, whirl, spin', (b) => {
     for (const at of [0.005, 0.26, 0.5]) {
       b.drive(at, 0.5, b.slips(0.19, glide(90, 230, 0.19), 0.05, swell(0.19)), body(1300, SHELL, 0.006, 0.4, 0.1))
       b.strike(at + 0.2, 0.3, plastic(700), 0.0005)
@@ -129,7 +129,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.4, 0.14, 1.4)
   }),
   // glass balls on a wooden floor: bright clicks where they meet, a low roll after
-  sound('objects', 'marbles', 'Marbles', 'marbles', 2.3, 'marbles, glass, roll, click, game', (b) => {
+  sound('objects', 'marbles', 'Marbles', 2.3, 'marbles, glass, roll, click, game', (b) => {
     const click = (at: number, v: number) =>
       b.strike(at, v, [[3900, 1, 0.006], [6300, 0.8, 0.004], [8900, 0.5, 0.003]], 0.0001, b.between(0.85, 1.2))
     for (const at of [0.004, 0.09, 0.21])
@@ -146,7 +146,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.4, 0.14, 2)
   }),
   // six blocks, each set down with a small push; a higher tower answers lower
-  sound('objects', 'blocks-stack', 'Stacking wooden blocks', 'blocks', 2.9, 'wooden blocks, stack, build, toy, tower', (b) => {
+  sound('objects', 'blocks-stack', 'Stacking wooden blocks', 2.9, 'wooden blocks, stack, build, toy, tower', (b) => {
     for (let i = 0; i < 6; i++) {
       const at = 0.006 + i * 0.47 + (i ? b.between(-0.02, 0.03) : 0)
       const f = 890 - 52 * i + b.between(-30, 30)
@@ -158,7 +158,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.35, 0.13, 3.2)
   }),
   // the tower goes: one lean, then all of them at once, the last ones roll over
-  sound('objects', 'blocks-fall', 'Wooden blocks falling', 'blocfall', 1.9, 'wooden blocks, fall, tumble, crash, toy', (b) => {
+  sound('objects', 'blocks-fall', 'Wooden blocks falling', 1.9, 'wooden blocks, fall, tumble, crash, toy', (b) => {
     woodKnock(b, 0.005, 0.3, 700)
     for (let i = 0; i < 34; i++) {
       const u = b.between(0, 1) ** 1.7
@@ -171,7 +171,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.4, 0.15, 2.2)
   }),
   // the pivot groans up, the seat meets the ground; and back
-  sound('objects', 'seesaw', 'Seesaw', 'seesaw', 2.8, 'seesaw, playground, creak, up and down, child', (b) => {
+  sound('objects', 'seesaw', 'Seesaw', 2.8, 'seesaw, playground, creak, up and down, child', (b) => {
     for (const [at, from, to, pitch] of [[0, 62, 128, 1], [1.35, 118, 58, 0.84]] as const) {
       const rub = line([0, from], [0.5, (from + to) / 1.7], [1, to])
       const load = (t: number) => swell(1, 0.8)(t) * (0.75 + 0.25 * Math.sin(TAU * 4 * t))
@@ -185,7 +185,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.35, 0.08, 1.7)
   }),
   // chains on their hooks: one squeal as the swing goes out, a lower one as it returns
-  sound('objects', 'swing-loop', 'Playground swing', 'swing', 5, 'swing, playground, squeak, chain, child', (b) => {
+  sound('objects', 'swing-loop', 'Playground swing', 5, 'swing, playground, squeak, chain, child', (b) => {
     for (const start of [0, 2.5])
       for (const [late, from, to, v] of [[0.35, 390, 560, 1], [1.6, 480, 330, 0.8]] as const) {
         const at = start + late
@@ -198,7 +198,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.4, 0.08, 1.4)
   }),
   // trousers on sheet steel, faster to the end, then two feet in the sand
-  sound('objects', 'playground-slide', 'Playground slide', 'slide', 2.25, 'slide, playground, swish, child, sand', (b) => {
+  sound('objects', 'playground-slide', 'Playground slide', 2.25, 'slide, playground, swish, child, sand', (b) => {
     const go = line([0, 0.15], [0.4, 0.5], [1.45, 1], [1.6, 1])
     const on = (t: number) => hold(1.62, 0.12, 0.08)(t) * go(t)
     b.air(0, 0.6, 1.62, (t) => 380 + 800 * go(t), 1.1, on)
@@ -214,7 +214,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.3, 0.08, 1.7)
   }),
   // a squeaky trigger, a thin jet, drops on the ground
-  sound('objects', 'water-pistol', 'Water pistol', 'squirt', 1.9, 'water pistol, squirt, summer, spray, toy', (b) => {
+  sound('objects', 'water-pistol', 'Water pistol', 1.9, 'water pistol, squirt, summer, spray, toy', (b) => {
     for (const [i, at] of [0.01, 0.5, 0.94].entries()) {
       b.strike(at, 0.55, plastic(1250, 0.006), 0.0004)
       b.drive(at, 0.18, b.slips(0.07, glide(500, 800, 0.07), 0.05, swell(0.07)), [[1700, 1, 0.002]])
@@ -230,7 +230,7 @@ export const toys: Sfx1Module[] = [
     }
     return b.end(0.2, 0.06, 1.8)
   }),
-  sound('objects', 'pillow-hit', 'Pillow hit', 'pillow', 0.8, 'pillow, fight, soft, feathers, bed', (b) => {
+  sound('objects', 'pillow-hit', 'Pillow hit', 0.8, 'pillow, fight, soft, feathers, bed', (b) => {
     b.air(0, 0.7, 0.13, glide(350, 900, 0.13), 1, swell(0.13, 1.6))
     b.thump(0.115, 0.8, 150, 78, 0.045, 0.006)
     b.puff(0.115, 3.9, 450, 0.6, 0.045, 0.005)
@@ -240,7 +240,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.25, 0.08, 1.6)
   }),
   // a dry finger over tight rubber: it grips and slips hundreds of times a second
-  sound('objects', 'balloon-rub', 'Balloon rubbed', 'balrub', 2, 'balloon, squeak, rub, rubber, party', (b) => {
+  sound('objects', 'balloon-rub', 'Balloon rubbed', 2, 'balloon, squeak, rub, rubber, party', (b) => {
     for (const [at, s, from, mid, to] of [[0.005, 0.38, 310, 520, 430], [0.47, 0.24, 560, 700, 480], [0.8, 0.5, 280, 390, 760], [1.42, 0.45, 690, 520, 240]] as const) {
       const rub = line([0, from], [s * 0.5, mid], [s, to])
       const press = (t: number) => hold(s, 0.03, 0.05)(t) * (0.8 + 0.2 * Math.sin(TAU * 17 * t))
@@ -250,7 +250,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.3, 0.12, 1.5)
   }),
   // a taut sail in gusts: the cloth cracks in uneven runs, the line hums a little
-  sound('objects', 'kite-loop', 'Kite in the wind', 'kite', 6, 'kite, wind, flutter, beach, flapping', (b) => {
+  sound('objects', 'kite-loop', 'Kite in the wind', 6, 'kite, wind, flutter, beach, flapping', (b) => {
     const gust = (t: number) => 0.62 + 0.25 * Math.sin((TAU * t) / 6) + 0.13 * Math.sin((TAU * t) / 2 + 1)
     b.bed(0.14, 420, 0.7, gust)
     for (let t = 0.1; t < 5.88; t += b.between(0.08, 0.19) / (0.6 + 0.6 * gust(t))) {
@@ -262,7 +262,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.3, 0.05, 1.6)
   }),
   // the last of the glue: a wet splutter, then the bottle draws its breath
-  sound('objects', 'squeeze-bottle', 'Squeeze bottle', 'squeeze', 1.6, 'squeeze, bottle, glue, ketchup, splutter', (b) => {
+  sound('objects', 'squeeze-bottle', 'Squeeze bottle', 1.6, 'squeeze, bottle, glue, ketchup, splutter', (b) => {
     const press = line([0, 0], [0.04, 0.8], [0.25, 0.5], [0.32, 1], [0.6, 0.8], [0.72, 0])
     b.drive(0, 0.7, b.slips(0.72, line([0, 38], [0.3, 62], [0.7, 27]), 0.45, press), [[380, 0.9, 0.007], [820, 1, 0.005], [1750, 0.7, 0.002]])
     b.air(0, 0.5, 0.72, 2300, 0.8, press)
@@ -275,7 +275,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.25, 0.08, 1.7)
   }),
   // beads in a plastic ball
-  sound('objects', 'baby-rattle', 'Baby rattle', 'rattle', 1.7, 'rattle, baby, toy, shake, beads', (b) => {
+  sound('objects', 'baby-rattle', 'Baby rattle', 1.7, 'rattle, baby, toy, shake, beads', (b) => {
     for (let i = 0; i < 7; i++)
       for (const [late, n] of [[0, 9], [0.1, 5]] as const)
         for (let k = 0; k < n; k++)
@@ -283,7 +283,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.25, 0.1, 2)
   }),
   // a tin drum with a snare of two wires, played by a small and serious person
-  sound('music', 'toy-drum', 'Toy drum', 'toydrum', 1.95, 'toy drum, tin drum, child, march, parade', (b) => {
+  sound('music', 'toy-drum', 'Toy drum', 1.95, 'toy drum, tin drum, child, march, parade', (b) => {
     for (const [at, v] of [[0, 1], [0.24, 0.6], [0.36, 0.7], [0.48, 1], [0.72, 0.9], [0.96, 0.6], [1.08, 0.7], [1.2, 0.75], [1.32, 0.8], [1.46, 1]] as const) {
       const t = at + 0.005 + b.between(0, 0.014)
       b.sing(t, 0.8 * v, 0.2, (s) => 285 * (1 + 0.2 * Math.exp(-s / 0.012)), hit(0.001, 0.035), [1, 0.2])
@@ -295,7 +295,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.4, 0.14, 1.9)
   }),
   // the reed speaks, the paper tongue races out, then it curls up again
-  sound('objects', 'party-blower', 'Party blower', 'blower', 1.5, 'party blower, birthday, noisemaker, unroll, fun', (b) => {
+  sound('objects', 'party-blower', 'Party blower', 1.5, 'party blower, birthday, noisemaker, unroll, fun', (b) => {
     const blow = line([0, 0], [0.05, 1], [0.72, 0.9], [0.8, 0])
     const f = (t: number) => (372 + 70 * Math.min(1, t / 0.12) - 60 * Math.max(0, t - 0.6)) * (1 + 0.018 * Math.sin(TAU * 27 * t))
     b.sing(0, 0.34, 0.82, f, blow, harmonics(22, 0.15))
@@ -308,7 +308,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.35, 0.12, 1.6)
   }),
   // a dimple of spring steel in a tin frog: in with a click, out with a duller clack
-  sound('objects', 'tin-frog', 'Tin frog clicker', 'tinfrog', 1.5, 'clicker, frog, tin toy, click clack, snap', (b) => {
+  sound('objects', 'tin-frog', 'Tin frog clicker', 1.5, 'clicker, frog, tin toy, click clack, snap', (b) => {
     for (const [at, held] of [[0.005, 0.13], [0.36, 0.13], [0.71, 0.09], [0.93, 0.09], [1.15, 0.09]] as const)
       for (const [late, f, v] of [[0, 2350, 1], [held, 1720, 0.75]] as const) {
         b.strike(at + late, v, body(f, SHELL, 0.011, 0.35, 0.1), 0.0001, b.between(0.99, 1.01))
@@ -318,7 +318,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.3, 0.13, 2.6)
   }),
   // drawn back click by click, let go, and gone over the floorboards
-  sound('objects', 'pull-back-car', 'Pull-back toy car', 'toycar', 2.7, 'toy car, pull back, race, wheels, child', (b) => {
+  sound('objects', 'pull-back-car', 'Pull-back toy car', 2.7, 'toy car, pull back, race, wheels, child', (b) => {
     for (let i = 0; i < 13; i++) {
       const at = 0.005 + 0.62 * (i / 13)
       b.strike(at, 0.5, plastic(1500 + 25 * i, 0.005), 0.0002)
@@ -333,7 +333,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.35, 0.12, 1.7)
   }),
   // four plastic bricks pressed home: a scrape of the studs, then the fit
-  sound('objects', 'bricks-click', 'Toy bricks clicking', 'brickclk', 1.9, 'toy bricks, plastic, click, build, snap', (b) => {
+  sound('objects', 'bricks-click', 'Toy bricks clicking', 1.9, 'toy bricks, plastic, click, build, snap', (b) => {
     for (const [i, at] of [0.005, 0.5, 0.95, 1.38].entries()) {
       b.strike(at, 0.35, plastic(1900 + 130 * i, 0.007), 0.0002)
       b.drive(at + 0.05, 0.25, b.slips(0.06, glide(260, 700, 0.06), 0.15, swell(0.06, 1.4)), [[2100, 1, 0.0018], [3700, 0.7, 0.001]])
@@ -344,7 +344,7 @@ export const toys: Sfx1Module[] = [
     return b.end(0.25, 0.12, 3.4)
   }),
   // two hands in a full box
-  sound('objects', 'bricks-box', 'Rummaging toy bricks', 'brickbox', 2.7, 'toy bricks, rummage, search, plastic, box', (b) => {
+  sound('objects', 'bricks-box', 'Rummaging toy bricks', 2.7, 'toy bricks, rummage, search, plastic, box', (b) => {
     const dig = (t: number) =>
       0.12 + swell(0.95)(t) + 0.85 * swell(0.8)(t - 0.85) + swell(0.95)(t - 1.6)
     for (let t = 0.004; t < 2.5; t += b.between(0.4, 1.6) / (24 + 75 * dig(t))) {

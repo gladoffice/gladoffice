@@ -41,7 +41,7 @@ const cogs = (
 // one line per layer of a sound; the formatter would give every number triple its own
 // prettier-ignore
 export const screens: Sfx1Module[] = [
-  device('film-camera', 'objects', 'Film camera', 'filmcam', 1.7, 'photo, shutter, wind on, analog, picture', (d) => {
+  device('film-camera', 'objects', 'Film camera', 1.7, 'photo, shutter, wind on, analog, picture', (d) => {
     // mirror up, first curtain, second curtain, mirror down
     d.knock(0.01, 0.9, steel(760, 0.012), 2300, 0.8, 0.003)
     d.ring(0.01, 0.8, board(210, 0.02))
@@ -60,7 +60,7 @@ export const screens: Sfx1Module[] = [
     d.knock(1.425, 0.8, plastic(760, 0.016), 2700, 0.8, 0.003)
     return d.done(3, 0.2, 0.25, 0.2)
   }),
-  device('instant-camera', 'objects', 'Instant camera', 'instcam', 2.6, 'photo, picture, print, eject, retro', (d) => {
+  device('instant-camera', 'objects', 'Instant camera', 2.6, 'photo, picture, print, eject, retro', (d) => {
     d.knock(0.01, 1.1, plastic(640, 0.016), 2600, 0.9, 0.003)
     d.knock(0.05, 0.9, steel(1300, 0.009), 3600, 0.8)
     // the motor starts, is slowed while the rollers press the picture through, and runs free
@@ -73,7 +73,7 @@ export const screens: Sfx1Module[] = [
     d.knock(2.3, 1, plastic(560, 0.018), 2200, 0.8, 0.003)
     return d.done(2, 0.18, 0.25, 0.3)
   }),
-  device('slide-projector', 'machines', 'Slide projector', 'slidepro', 1.9, 'slide, change, presentation, retro, picture', (d) => {
+  device('slide-projector', 'machines', 'Slide projector', 1.9, 'slide, change, presentation, retro, picture', (d) => {
     d.under(d.hiss('band', 420, 0.5), 0.035)
     d.under(d.tone(118, [1, 0.5, 0.3]), 0.02)
     // solenoid; the old slide is lifted out; the tray turns one place; the next one drops in
@@ -90,7 +90,7 @@ export const screens: Sfx1Module[] = [
     d.knock(1.04, 1.1, steel(560, 0.02), 1900, 0.7, 0.004)
     return d.done(2.8, 0.25, 0.4, 0.45)
   }),
-  device('cassette-in', 'machines', 'Cassette put in', 'cassin', 1.7, 'tape, music, player, retro, play', (d) => {
+  device('cassette-in', 'machines', 'Cassette put in', 1.7, 'tape, music, player, retro, play', (d) => {
     // the shell taps the slot and slides down, the door shuts, the key goes in
     const shell = plastic(1150, 0.009)
     d.knock(0.01, 0.7, shell, 3300, 0.8)
@@ -107,7 +107,7 @@ export const screens: Sfx1Module[] = [
     d.run(1.1, 0.55, 0.05, line([0, 20], [0.2, 40]), [9, 0.5, 0.6], arc(0.55, 0.1, 0.3))
     return d.done(5, 0.2, 0.25, 0.25)
   }),
-  device('cassette-out', 'machines', 'Cassette taken out', 'cassout', 1.5, 'tape, eject, player, retro, music', (d) => {
+  device('cassette-out', 'machines', 'Cassette taken out', 1.5, 'tape, eject, player, retro, music', (d) => {
     d.knock(0.01, 1.2, steel(520, 0.02), 1900, 0.8, 0.004)
     d.ring(0.01, 0.8, board(190, 0.026))
     // the door turns against a small toothed damper, slower and slower
@@ -120,7 +120,7 @@ export const screens: Sfx1Module[] = [
       d.knock(at, g, plastic(d.rand(1350, 1900), 0.008), 4000, 0.8, 0.0015)
     return d.done(3, 0.2, 0.25, 0.2)
   }),
-  device('floppy-drive', 'machines', 'Floppy disk drive', 'floppy', 3, 'computer, disk, retro, load, read', (d) => {
+  device('floppy-drive', 'machines', 'Floppy disk drive', 3, 'computer, disk, retro, load, read', (d) => {
     d.rub(0.01, 0.13, 0.16, [[2400, 1, 1], [4800, 1, 0.5]], arc(0.13, 0.03, 0.01))
     d.knock(0.145, 1.2, plastic(410, 0.022), 2000, 0.8, 0.004)
     d.knock(0.17, 0.8, steel(900, 0.014), 2800, 0.8)
@@ -139,7 +139,7 @@ export const screens: Sfx1Module[] = [
     for (const at of [2.05, 2.25, 2.45]) steps(at, 2, 0.011, 1.1)
     return d.done(2.2, 0.16, 0.2, 0.2)
   }),
-  device('hard-disk-loop', 'machines', 'Hard disk working', 'harddisk', 6, 'computer, drive, read, seek, storage', (d) => {
+  device('hard-disk-loop', 'machines', 'Hard disk working', 6, 'computer, drive, read, seek, storage', (d) => {
     d.under(unit(d.tone(120, [1, 0.5, 0.3, 0.12, 0.2, 0.1])), 0.03)
     d.under(d.tone(1920, [1, 0.3]), 0.012)
     d.under(d.hiss('band', 900, 0.5), 0.04)
@@ -161,7 +161,7 @@ export const screens: Sfx1Module[] = [
     }
     return d.done(2.6, 0.12, 0.2)
   }),
-  device('fan-start', 'machines', 'Computer fan starting', 'fanstart', 3.4, 'computer, cooling, air, power on, spin', (d) => {
+  device('fan-start', 'machines', 'Computer fan starting', 3.4, 'computer, cooling, air, power on, spin', (d) => {
     const speed: Curve = (t) => 1 - Math.exp(-(t ** 1.4) / 0.85)
     const blades: Curve = (t) => 8 + 285 * speed(t)
     const end = line([0, 1], [2.8, 1], [3.4, 0])
@@ -173,7 +173,7 @@ export const screens: Sfx1Module[] = [
     for (let t = 0.05; t < 0.9; t += 7 / blades(t)) d.knock(t, 0.16 * (1 - t), plastic(620, 0.008), 1800, 0.6)
     return d.done(1.2, 0.12, 0.3, 0.1)
   }),
-  device('tube-tv-off', 'home', 'Old television off', 'tvoff', 1.4, 'television, switch off, retro, static, screen', (d) => {
+  device('tube-tv-off', 'home', 'Old television off', 1.4, 'television, switch off, retro, static, screen, tv', (d) => {
     // the push switch in a hollow cabinet; the scan runs down; the charged glass crackles
     d.knock(0.01, 1, plastic(520, 0.02), 2300, 0.8, 0.004)
     d.ring(0.01, 1.1, board(135, 0.05))
@@ -185,7 +185,7 @@ export const screens: Sfx1Module[] = [
       d.snap(t, d.rand(0.15, 0.75) * Math.exp(-t / 1.3), d.rand(2800, 7000), 1.6, d.rand(0.0006, 0.002), 0.0002))
     return d.done(2.4, 0.18, 0.3, 0.2)
   }),
-  device('usb-plug', 'objects', 'USB plug pushed in', 'usbplug', 0.5, 'computer, cable, connect, stick, port', (d) => {
+  device('usb-plug', 'objects', 'USB plug pushed in', 0.5, 'computer, cable, connect, stick, port', (d) => {
     // tin shell on tin shell, the contacts' springs, the stop
     d.knock(0.01, 0.55, steel(2100, 0.008), 4800, 0.8, 0.0015)
     d.knock(0.055, 0.35, steel(2350, 0.007), 5200, 0.8, 0.0015)
@@ -195,7 +195,7 @@ export const screens: Sfx1Module[] = [
     d.ring(0.255, 0.6, board(220, 0.02))
     return d.done(4, 0.16, 0.2, 0.15)
   }),
-  device('mains-plug', 'objects', 'Mains plug pushed in', 'mainplug', 0.7, 'electric, socket, power, wall, plug', (d) => {
+  device('mains-plug', 'objects', 'Mains plug pushed in', 0.7, 'electric, socket, power, wall, plug', (d) => {
     d.knock(0.01, 0.7, plastic(560, 0.016), 2200, 0.8, 0.003)
     d.knock(0.1, 0.45, plastic(640, 0.014), 2500, 0.7)
     // two thick pins part the sprung contacts, one a little before the other
@@ -206,7 +206,7 @@ export const screens: Sfx1Module[] = [
     d.ring(0.35, 1.4, board(128, 0.045))
     return d.done(3.6, 0.22, 0.3, 0.2)
   }),
-  device('laptop-close', 'objects', 'Laptop closed', 'lapclose', 0.55, 'computer, lid, shut, done, office', (d) => {
+  device('laptop-close', 'objects', 'Laptop closed', 0.55, 'computer, lid, shut, done, office', (d) => {
     // the air under the lid is pressed out, magnets take over, the lid lands on its rubber feet
     d.sweep(0, 0.13, 0.14, line([0, 500], [0.13, 1100]), 0.9, line([0, 0], [0.11, 1], [0.13, 0]))
     d.knock(0.125, 1.2, plastic(330, 0.024), 1500, 0.7, 0.004)
@@ -217,7 +217,7 @@ export const screens: Sfx1Module[] = [
     d.knock(0.205, 0.28, plastic(390, 0.018), 1600, 0.6)
     return d.done(3.6, 0.2, 0.3, 0.25)
   }),
-  device('disc-tray', 'machines', 'Disc tray opening', 'disctray', 1.6, 'computer, player, disc, eject, open', (d) => {
+  device('disc-tray', 'machines', 'Disc tray opening', 1.6, 'computer, player, disc, eject, open', (d) => {
     d.knock(0.01, 0.6, plastic(1050, 0.01), 3000, 0.8)
     d.knock(0.15, 0.9, plastic(520, 0.018), 2000, 0.8, 0.003)
     const turn = line([0, 50], [0.1, 150], [0.85, 165], [1.05, 90])
@@ -229,7 +229,7 @@ export const screens: Sfx1Module[] = [
     d.knock(1.31, 0.22, plastic(640, 0.015), 2200, 0.7)
     return d.done(2.5, 0.2, 0.3, 0.35)
   }),
-  device('calculator', 'machines', 'Desk calculator', 'calculat', 1.6, 'numbers, keys, office, sum, accounts', (d) => {
+  device('calculator', 'machines', 'Desk calculator', 1.6, 'numbers, keys, office, sum, accounts', (d) => {
     // wide keys on springs over a thin case: a dull bottom, a lighter return; 0 is a pause
     let at = 0.01
     for (const force of [0.8, 0.7, 0.85, 0.75, 0, 0.9, 0.7, 0.8, 0, 1.15]) {
