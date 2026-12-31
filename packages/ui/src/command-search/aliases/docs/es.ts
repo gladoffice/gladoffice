@@ -38,6 +38,7 @@ export default {
   'home.shading': 'fondo de párrafo, sombreado de párrafo, relleno de párrafo',
   'home.borders': 'borde de párrafo, marco de párrafo, líneas de párrafo',
   'home.styles-pane': 'lista de estilos, estilos de encabezado, panel de estilos, aplicar estilo',
+  'home.dictate': 'escritura por voz, voz a texto, micrófono',
   'home.find': 'buscar texto, encontrar palabra, localizar texto',
   'home.replace': 'buscar y reemplazar, sustituir texto, cambiar coincidencias',
   'home.select-all': 'seleccionar todo, seleccionar documento completo, marcar todo',

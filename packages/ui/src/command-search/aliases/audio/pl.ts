@@ -12,6 +12,7 @@ export default {
   'toolbar.silence': 'wycisz zaznaczenie, wstaw ciszę, wyzeruj dźwięk',
   'toolbar.addLabel': 'dodaj znacznik, ustaw punkt, zakładka, oznacz zakres',
   'toolbar.exportLabels': 'eksportuj znaczniki, zapisz listę znaczników, lista punktów',
+  'edit.transcribe': 'mowa na tekst, transkrypcja, napisy',
   'insert.speech': 'synteza mowy, tekst na mowę, wstaw mowę syntetyczną, czytaj na głos, TTS',
   'toolbar.record': 'nagraj dźwięk, nagraj głos, mikrofon, rejestracja dźwięku',
   'toolbar.addTrack': 'nowa ścieżka, dodaj ścieżkę audio, ścieżki dźwiękowe',

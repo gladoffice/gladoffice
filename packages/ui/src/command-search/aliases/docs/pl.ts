@@ -40,6 +40,7 @@ export default {
   'home.shading': 'cieniowanie akapitu, kolor tła akapitu, wypełnienie akapitu',
   'home.borders': 'ramka akapitu, obramowanie akapitu, otocz akapit ramką',
   'home.styles-pane': 'okienko stylów, style nagłówków, lista stylów',
+  'home.dictate': 'pisanie głosowe, mowa na tekst, mikrofon',
   'home.find': 'szukaj, znajdź tekst, wyszukaj tekst',
   'home.replace': 'znajdź i zamień, wyszukaj i zamień, zamień tekst, zamień wszystko',
   'home.select-all': 'zaznacz wszystko, zaznacz całą zawartość',
