@@ -41,6 +41,8 @@ was typed stays as a draft.
 "Open a website" · "Each save is published with the next build of the website." · fields "Repository" (hint "owner/name"), "GitHub token" with the link "Create a token"
 and "Give it only this repository, with the permission Contents, Read and write." · checkbox "Remember
 the token in this browser, unencrypted" (not in the desktop app) · button "Open". The token field is the Publish dialog's component.
+In the desktop app "Sign in with GitHub" stands in its place, and then the repository is chosen from a list
+([publish-sign-in.md](publish-sign-in.md), 2).
 
 **B. The list.** Left the content: groups with their collections and single files by label, below them
 the media libraries. Right the chosen collection: its name, "Search" field, button "New entry", and a
@@ -308,7 +310,7 @@ Drafts are of this device; the `draft` field of an article is the site's own mar
 ## 10. The command line
 
 `gladoffice content` (`packages/cli/src/commands/content-run.ts`), over the same core, with the token of
-`GITHUB_TOKEN` as `publish --github` has it, and `--branch`:
+`GITHUB_TOKEN` or the sign-in as `publish --github` has it, and `--branch`:
 
 - `list <owner/name>`: the collections and files with their fields; with `--collection <name>` its
   entries, in the order the configuration gives, and with `--search` only those that have the words.

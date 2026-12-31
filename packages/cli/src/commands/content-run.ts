@@ -32,7 +32,7 @@ import { flagBool, flagString, type ParsedArgs } from '../args'
 import { readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult, type ErrorReason } from '../result'
-import { githubRefusal, githubToken, usage } from './publish-refusal'
+import { githubAccess, githubRefusal, usage } from './publish-refusal'
 
 export const CONTENT_WARNING_CODES = ['truncated', 'invalid_config'] as const
 
@@ -286,7 +286,8 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     throw usage(`${given} is not a repository`, { suggestion: 'write it as owner/name' })
   if (branch !== undefined && !isBranchName(branch))
     throw usage(`--branch ${branch} is not a branch name`)
-  const token = githubToken(ctx.env)
+  const access = await githubAccess(ctx.env)
+  const { token, fetch } = access
   try {
     const site = await openContent({ repository, branch, token, fetch })
     const config = await site.config()
@@ -306,8 +307,9 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     if (error instanceof ContentConflict) throw changed(error.path)
     if (error instanceof DataError)
       throw new CliError(EXIT.file, error.message, undefined, { reason: 'invalid_file' })
-    throw error instanceof PublishError
-      ? githubRefusal(error, { repository, branch, permission: 'Contents, Read and write,' })
-      : error
+    const said = await access.ended(error)
+    throw said instanceof PublishError
+      ? githubRefusal(said, { repository, branch, permission: 'Contents, Read and write,', access })
+      : said
   }
 }

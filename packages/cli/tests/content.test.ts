@@ -36,7 +36,13 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
-const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off', GITHUB_TOKEN }
+const env = {
+  ...process.env,
+  GLADOFFICE_AUDIT_LOG: 'off',
+  // no sign-in of the person who runs the tests
+  GLADOFFICE_CONFIG_DIR: tempDir(),
+  GITHUB_TOKEN,
+}
 const content = (what: string, ...more: string[]) =>
   run(['content', what, 'ada/bakery', ...more], { env })
 function values(data: unknown): string {
