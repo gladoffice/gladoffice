@@ -1255,6 +1255,8 @@ workbooks`, `xlsm opens and keeps its macros on save`.
     changes neither the cell's value nor its type: a bold text `007` stays text. A write of a plain
     value removes the rich text the cell had. Both hold in one place, Univer's `set-range-values`
     mutation, which every write, undo and redo ends in (`cell-write-rule.ts`); a caller adds nothing.
+    A cell pasted without a number format takes the covered cell's format away in the file too (`a cell
+pasted without a number format takes the format of the cell it covers away`, `edit-journal.test.ts`).
     A style edit also preserves the file's `quotePrefix` (`restyling quoted text keeps its apostrophe`).
     Undo of the first edit leaves the file's own style in place. Saving the grid's resolved
     colours would detach them from the theme (`undo-steps.test.ts`, `Undo of a value keeps the

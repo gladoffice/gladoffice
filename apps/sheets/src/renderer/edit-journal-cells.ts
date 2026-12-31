@@ -252,7 +252,7 @@ function mergeIntoJournal(
           ...(!untouched && previous?.reset && { reset: previous.reset }),
         }
       : previous?.reset
-  const merged = mergeCellIntoEntry(previous, row, column, cell)
+  const merged = mergeCellIntoEntry(previous, row, column, cell, !!undone && !undone.length)
   if (!merged) {
     if (previous && isHeld(cell)) sheetEntries!.delete(`${row}:${column}`)
     return isHeld(cell) ? (previous ?? null) : null
@@ -275,6 +275,8 @@ function mergeCellIntoEntry(
   row: number,
   column: number,
   cell: unknown,
+  /** done by the person, not taken back */
+  isDone = false,
 ): JournalEntry | null {
   // A null cell is a full delete: content cleared, style reset to default.
   if (cell === null || cell === undefined) {
@@ -296,8 +298,10 @@ function mergeCellIntoEntry(
     // a formula that stays would take a format over again (taken-format.ts)
     style = previous?.formula && !('f' in data) ? { numberFormat: 'General' } : undefined
   }
-  // Univer's undo of a format the cell lacked: the file's own format applies again
-  if ((data.s as { n?: unknown } | undefined)?.n === null) style = withoutNumberFormat(style)
+  // a paste of a cell without a format takes the one that was there away; in Univer's undo of a
+  // format the cell lacked, the file's own applies again
+  if ((data.s as { n?: unknown } | undefined)?.n === null)
+    style = isDone ? { ...style, numberFormat: 'General' } : withoutNumberFormat(style)
 
   let hasValue = previous?.hasValue ?? false
   let value: JournalEntry['value'] = previous?.value ?? null
