@@ -134,14 +134,14 @@ it('mergeCells keeps the first value, clears the others and names them', async (
   expect(one.warnings).not.toContain('mergeCells')
 })
 
-// The engine leaves calculated arrays in AGGREGATE to Excel.
+// The engine leaves a calculated array in AGGREGATE's functions 1 to 13 to Excel.
 it('an op that decides by a formula the engine cannot compute is refused and names the cells', async () => {
   const file = await book(tempDir(), [
     ['k', 'n', 't'],
     ...['a', 'b', 'c'].map((k, i) => [
       k,
       3 - i,
-      `=IFERROR(AGGREGATE(14,0,B${i + 2}:B${i + 2}*1,1),0)`,
+      `=IFERROR(AGGREGATE(9,0,B${i + 2}:B${i + 2}*1),0)`,
     ]),
   ])
   // as Excel saves it: each formula with its result
@@ -182,7 +182,7 @@ it('an op that decides by a formula the engine cannot compute is refused and nam
 it('an op that decides by a formula that reads one the engine cannot compute is refused and names the cells', async () => {
   const rows = ['a', 'b', 'c'].map((k, i) => {
     const row = i + 2
-    const total = `=IFERROR(AGGREGATE(14,0,B${row}:B${row}*1,1),0)`
+    const total = `=IFERROR(AGGREGATE(9,0,B${row}:B${row}*1),0)`
     return [k, 3 - i, total, `=C${row}*2`, `=IFERROR(D${row}+1,0)`, `=B${row}*2`]
   })
   const file = await book(tempDir(), [['k', 'n', 't', 'twice', 'next', 'own'], ...rows])

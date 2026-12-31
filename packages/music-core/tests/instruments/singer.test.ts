@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
 import { loadSinging } from '../../src/sing/on-use'
-import { herPhoneOf, phoneOf, type PhoneName, type VowelName } from '../../src/sing/phones'
+import {
+  herPhoneOf,
+  phoneOf,
+  phoneSeconds,
+  type PhoneName,
+  type VowelName,
+} from '../../src/sing/phones'
 import type { PhraseNote } from '../../src/sing/phrases'
 import { SINGERS } from '../../src/synth/instruments/singer'
 import { biquad, mtof, type Voice } from '../../src/synth/instruments/voice'
@@ -104,6 +110,26 @@ it('an s is noise above 4 kHz and a t is a silence', () => {
   expect(band(s, 7000, 0.42, 0.48)).toBeGreaterThan(5 * band(s, 7000, 0.2, 0.3))
   const t = between('T')
   expect(rms(t.subarray(0.425 * SR, 0.44 * SR))).toBeLessThan(0.1 * rmsAt(t, 0.2, 0.3))
+})
+
+it('k bursts higher before "ee" than before "oh"', () => {
+  // the burst's share of high sound; the breath and the vowel come after it
+  const high = (held: VowelName) => {
+    const x = phrase([
+      { at: 0, end: 0.5, midi: 50, vel: 1, syllable: { on: [], held: 'A', off: [] } },
+      { at: 0.5, end: 1, midi: 50, vel: 1, syllable: { on: ['K'], held, off: [] } },
+    ])
+    const breath = phoneOf('K').d / 2
+    const [from, to] = [0.5 - breath - 0.012, 0.5 - breath]
+    return band(x, 2900, from, to) / band(x, 1500, from, to)
+  }
+  expect(high('IY')).toBeGreaterThan(3 * high('O'))
+})
+
+it('a Chinese ch hisses about twice as long as zh', () => {
+  const [, ch] = phoneSeconds(['T', 'SH'])
+  const [, zh] = phoneSeconds(['D', 'SH'])
+  expect(ch! / zh!).toBeGreaterThan(1.7)
 })
 
 it('vowels are equally loud from low to high', () => {

@@ -5,6 +5,8 @@
 import { fireEvent } from '@testing-library/dom'
 import { LANGS } from '@gladoffice/i18n'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { en as aiEn } from '../src/locales/en'
+import aiFr from '../src/locales/fr'
 import { askPicture } from '../src/picture-dialog'
 import { en } from '../src/picture-locales/en'
 import { forgetConfiguration, setConfiguration } from '../src/settings'
@@ -31,6 +33,7 @@ afterEach(async () => {
   localStorage.clear()
   await forgetConfiguration()
   document.body.replaceChildren()
+  document.documentElement.lang = ''
 })
 
 const $ = <T extends HTMLElement = HTMLElement>(name: string) =>
@@ -40,7 +43,7 @@ const press = (name: string) => fireEvent.click($(name)!)
 /** a promise in an object, so that awaiting this does not await the picture */
 const opened = async (name: Name, ask: Parameters<typeof askPicture>[0] = {}) => {
   await setConfiguration(configurationOf(name) as AiConfiguration)
-  const picture = askPicture({ lang: 'en', ...ask })
+  const picture = askPicture(ask)
   await vi.waitFor(() => expect($('dialog')).not.toBeNull())
   return { picture }
 }
@@ -82,6 +85,20 @@ it('a failure keeps the description, and the next try can succeed', async () => 
   fetched.mockResolvedValueOnce(answerOf('openai'))
   await press('generate')
   expect(await picture).not.toBeNull()
+})
+
+it('a language switch reaches the open dialog and what it says went wrong', async () => {
+  const { picture } = await opened('openai')
+  await type('prompt', 'something')
+  fetched.mockResolvedValueOnce(json({ error: { message: 'slow down' } }, 429))
+  await press('generate')
+  await vi.waitFor(() => expect($('failure')!.textContent).toBe(aiEn.problem_rateLimit))
+  document.documentElement.lang = 'fr'
+  await vi.waitFor(() => expect($('dialog')!.textContent).toContain('Générer une image'))
+  await vi.waitFor(() => expect($('failure')!.textContent).toBe(aiFr.problem_rateLimit))
+  expect($<HTMLTextAreaElement>('prompt')!.value).toBe('something')
+  await press('cancel')
+  expect(await picture).toBeNull()
 })
 
 it('Cancel stops the request and answers nothing', async () => {
@@ -137,7 +154,7 @@ it('one picture is the default, and several come to choose from', async () => {
   let made = 0
   urls.createObjectURL.mockImplementation(() => `blob:${++made}`)
   Object.assign(URL, urls)
-  const PNG = (tail: string) => ({ b64_json: btoa(`\x89PNG${tail}`) })
+  const PNG = (tail: string) => ({ b64_json: btoa(`\x89PNG\r\n\x1a\n${tail}`) })
   const { picture } = await opened('openai')
   expect(document.querySelector<HTMLInputElement>('[data-picture-count="1"]')!.checked).toBe(true)
   expect($('each')!.textContent).toBe('OpenAI charges you for each picture.')
@@ -168,7 +185,7 @@ it('one picture is the default, and several come to choose from', async () => {
   expect($('choice')).not.toBeNull()
   await fireEvent.click(offered[1]!)
   expect(await picture).toMatchObject({ prompt: 'a red kite', changed: false })
-  expect((await picture)!.blob.size).toBe(6)
+  expect((await picture)!.blob.size).toBe(10)
   expect(urls.revokeObjectURL.mock.calls.flat()).toEqual(['blob:1', 'blob:2', 'blob:3'])
   expect(fetched).toHaveBeenCalledTimes(1)
 })

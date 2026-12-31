@@ -42,6 +42,9 @@
           "text": "Il **Telecomando** di una presentazione, nell’app desktop, invia al telefono le diapositive e le tue note sulla tua rete, senza crittografia, finché non chiudi il suo pannello o termini la presentazione. Usalo solo su una rete di cui ti fidi."
         },
         {
+          "text": "La pubblicazione di un sito web invia i suoi file e il tuo token di accesso a Cloudflare o GitHub quando premi **Pubblica**, come descritto in [Pubblicare un sito web](guides/publish-website)."
+        },
+        {
           "text": "La videocamera, il microfono e lo schermo vengono letti solo mentre registri o detti, dopo che il browser o il sistema ti ha chiesto il permesso. Una registrazione va nel tuo documento e da nessun’altra parte. Di ciò che detti entrano solo le parole; l’audio non viene conservato."
         }
       ]

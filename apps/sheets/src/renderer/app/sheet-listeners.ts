@@ -272,7 +272,10 @@ export function installJournalListener(deps: JournalListenerDeps) {
       | undefined
     if (params?.unitId !== `file-${state.file.sha256}`) return
     const undone = isUndo(params) ? topStep()!.redoMutations : []
+    // the whole step stays while its first mutation does: a later one has a greater number
+    const oldest = history._getUndoStack(params.unitId)?.[0]?.redoMutations[0]?.params
     state.editJournal.step = {
+      ...(oldest && { oldest: mutationNumber(oldest) }),
       mutation: mutationNumber(params),
       undone: undone.map((one) => mutationNumber(one.params!)),
     }

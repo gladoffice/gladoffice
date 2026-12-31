@@ -3,7 +3,8 @@
 import * as engine from '../index'
 import { dropUnusedAuthors } from './comment-authors'
 import { beginParseMemo, endParseMemo, withParseMemo } from './parse-memo'
-import { fitBundle } from './paste-fit'
+import { type CopiedSlide, fitBundle } from './paste-fit'
+import { defaultStyleXml } from './presentation-order'
 import { removeLinksToSlide, slideRef } from './slide-links'
 
 export * from '../index'
@@ -30,6 +31,7 @@ export {
   type NewChartOptions,
   setChartData,
 } from './chart-text'
+export { coverCrop } from './cover-crop'
 export { footerBoxName, footerBoxOf, requestedFooter } from './footer-boxes'
 export { liesOnItsSide } from './lying'
 export { withParseMemo } from './parse-memo'
@@ -64,11 +66,22 @@ export const deleteSlide: typeof engine.deleteSlide = (opened, index) => {
   return true
 }
 
+export const copySlide = (...args: Parameters<typeof engine.copySlide>): CopiedSlide | null => {
+  const bundle = engine.copySlide(...args)
+  const textDefaults = defaultStyleXml(args[0].archive.readText('ppt/presentation.xml') ?? '')
+  return bundle && { ...bundle, textDefaults }
+}
+
 export const pasteSlide: typeof engine.pasteSlide = (opened, afterIndex, bundle, opts) =>
   engine.pasteSlide(
     opened,
     afterIndex,
-    fitBundle(bundle, opened.deck.size, opened.archive.readText('ppt/presentation.xml') ?? ''),
+    fitBundle(
+      bundle,
+      opened.deck.size,
+      opened.archive.readText('ppt/presentation.xml') ?? '',
+      opts?.keepSourceFormatting,
+    ),
     opts,
   )
 

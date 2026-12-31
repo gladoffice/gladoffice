@@ -22,6 +22,8 @@ import {
   PREDEFINED_HOOK_NAME_PASTE,
   type ISheetDiscreteRangeLocation,
 } from '@univerjs/sheets-ui'
+import { escapeMarkup } from '@gladoffice/platform/escape'
+import { copiedRows } from '@gladoffice/platform/table-records'
 import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 import { regionValue } from '@gladoffice/sheets-core/region-input'
 import { numberCell, regionTypedCell, sameEverywhere } from './region-typing'
@@ -138,6 +140,18 @@ function readCell(cell: ICellData, own: string | undefined, date1904: boolean): 
   if (read?.t === CellValueType.NUMBER) return read
   if (!textFormat) return { v: text, t: read?.t, p: null }
   return { v: text, t: read?.t, p, s: { n: { pattern: textFormat } } }
+}
+
+/**
+ * Copied rows with a quoted cell as the HTML Univer reads: its own reader of plain text knows
+ * no quotes, so a line break inside them began another row. Undefined for other text. Excel takes
+ * the quotes off one quoted cell alone too, `"Hello"` from a text editor.
+ */
+export function quotedTable(text: string): string | undefined {
+  if (!/(^|[\t\r\n])"/.test(text) || !/[\t\r\n]|^"(?:[^"]|"")+"$/.test(text)) return undefined
+  const cell = (value: string) => `<td>${escapeMarkup(value).replaceAll('\n', '<br>')}</td>`
+  const rows = copiedRows(text).map((row) => `<tr>${row.map(cell).join('')}</tr>`)
+  return `<table>${rows.join('')}</table>`
 }
 
 export function installRegionPaste(runtime: UniverRuntime, date1904: () => boolean): void {

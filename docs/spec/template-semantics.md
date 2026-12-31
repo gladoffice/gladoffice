@@ -844,7 +844,9 @@ conversion did not look at the size of a `video` template):
   opens as a square slide and is refused. A website's and an app's pages scroll, so their
   heights are any (AUTHORING.md, Websites and Mobile apps). A category the table does not
   name has no check (an own-property lookup: `constructor` is no category). `SIZE_PENDING`
-  lists the templates already in the library that break it and wait for the owner; the corpus
+  lists the templates already in the library that break it and wait for the owner, each with the
+  size it has, and any other wrong size is refused there too (`a pending template may keep the
+size it has, and get no other wrong one`); the corpus
   pass of `templates.test.ts` fails unless the templates that break the rule are exactly the
   pending ones, so a fixed, moved or renamed one must leave the list.
 - **Portrait decks** (2026-12-30): a Presentation may be 1080×1920, a deck made to be read or

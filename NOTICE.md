@@ -629,7 +629,9 @@ the Chinese speakers' data was licensed to its authors by LongMaoData
 (https://www.longmaosoft.com/). The pronunciation data is built from the CMU Pronouncing
 Dictionary (https://github.com/cmusphinx/cmudict, BSD-style licence, Copyright (c) Carnegie
 Mellon University), the jieba dictionary (https://github.com/fxsjy/jieba, MIT) and pypinyin's
-phrase and character readings (https://github.com/mozillazg/python-pinyin, MIT). The music
+phrase and character readings (https://github.com/mozillazg/python-pinyin, MIT); Traditional
+Chinese is looked up with a character table from OpenCC (https://github.com/BYVoid/OpenCC,
+Apache License 2.0). The music
 editor's robot singer reads words with parts of the CMU Pronouncing Dictionary and of
 pypinyin's readings (`packages/music-core/src/sing/lexicon-en.json`, `models/sing-zh.txt`).
 

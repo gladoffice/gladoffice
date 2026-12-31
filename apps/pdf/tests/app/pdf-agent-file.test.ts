@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
+import { randomBytes } from 'node:crypto';
 import { afterEach, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
+import { FakePdfiumWorker, stubPdfiumWorker } from './helpers/pdfium-worker';
 import type { PdfAgentSurface } from '@/app/ai/agent-surface';
 import { bookmarkActions } from '@/app/navigation/bookmark-actions';
 import { protectActions } from '@/app/protect/protectActions';
@@ -221,6 +223,30 @@ it('a PDF save step the user cancels does not read as done, and an attach step n
     'Attached the file “data.csv”',
     'Attached the file “b.csv”',
   ]);
+});
+
+it('PDF agent attaches a file to a large PDF in the worker, with its description', async () => {
+  stubPdfiumWorker();
+  const fixture = await PdfDocument.open(await textPdf());
+  addAttachment(fixture, 'data.bin', new Uint8Array(randomBytes(600_000)));
+  const large = fixture.save();
+  fixture.dispose();
+  agent = await openAgent(large, {
+    readAttachment: async () => ({
+      ok: true,
+      value: { name: 'data.csv', bytes: new TextEncoder().encode('a,b\n') },
+    }),
+  });
+  const input = { attachment: 0, description: 'Sales' };
+  const [added] = await send(agent, 'attach', [call('pdf_attachment_add', input)], {
+    attachmentIds: ['a1'],
+  });
+  expect(added).toMatchObject({ ok: true, value: { mutated: true } });
+  expect(FakePdfiumWorker.did).toEqual(['edit']);
+  expect(await saved(listAttachments)).toContainEqual(
+    expect.objectContaining({ name: 'data.csv', description: 'Sales' }),
+  );
+  vi.unstubAllGlobals();
 });
 
 it('PDF agent removes metadata and compresses through the Protect and Compress commands', async () => {
