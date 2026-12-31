@@ -51,6 +51,32 @@ export function staffAt(bar: DrawnBar, y: number): DrawnStaff {
       best = staff
   return best
 }
+
+/**
+ * The written note under a point, in any voice of the staff: a notehead (`pitch` its place in
+ * the ascending pitches) or, with `stem`, its stem (the whole chord). The nearest one wins; of
+ * two at one place, as in a unison, the edited voice's.
+ */
+export function noteAt(staff: DrawnStaff, x: number, y: number, voice: VoiceNo) {
+  const reach = halfSpace(staff) * 1.4
+  const found = staff.events.flatMap((e) => {
+    if (e.rest || !e.ticks || !e.heads.length) return []
+    const head = e.heads.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a))
+    const hit = { drawn: e, head, pitch: e.heads.indexOf(head) }
+    const beside = Math.max(0, e.box.x - x, x - e.box.x - e.box.w)
+    const { stem } = e
+    if (beside <= 4 && Math.abs(head - y) <= reach)
+      return [{ ...hit, stem: false, away: beside + Math.abs(head - y) }]
+    // a stem: a few pixels either side of it, between its ends
+    return stem && Math.abs(x - stem.x) <= 4 && y >= stem.top - 2 && y <= stem.bottom + 2
+      ? [{ ...hit, stem: true, away: Math.abs(x - stem.x) }]
+      : []
+  })
+  const own = (hit: (typeof found)[number]) => Number(hit.drawn.voice === voice)
+  return found.sort(
+    (a, b) => Number(a.stem) - Number(b.stem) || a.away - b.away || own(b) - own(a),
+  )[0]
+}
 export const first = (bar: DrawnBar) => bar.staves[0]!
 
 export function tickAt(bar: DrawnBar, x: number): number {

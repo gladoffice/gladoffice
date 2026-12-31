@@ -1298,7 +1298,8 @@
       "surface": "palette",
       "defined": "apps/music/src/NotePalette.svelte",
       "tests": [
-        "apps/music/tests/commands.test.ts › Voice 2 and V write the next letter into voice 2"
+        "apps/music/tests/commands.test.ts › Voice 2 and V write the next letter into voice 2",
+        "apps/music/tests/commands.test.ts › voices 3 and 4 take notes, moves and deletes from the palette and the keys, one undo step each"
       ],
       "status": "covered",
       "manual": true
@@ -1384,7 +1385,8 @@
       "surface": "shortcut",
       "defined": "apps/music/src/entry.ts",
       "tests": [
-        "apps/music/tests/commands.test.ts › Voice 2 and V write the next letter into voice 2"
+        "apps/music/tests/commands.test.ts › Voice 2 and V write the next letter into voice 2",
+        "apps/music/tests/commands.test.ts › voices 3 and 4 take notes, moves and deletes from the palette and the keys, one undo step each"
       ],
       "status": "covered"
     },

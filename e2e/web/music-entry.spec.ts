@@ -174,6 +174,63 @@ test('writes a melody by clicking, drags a note, adds a chord note, deletes and 
   await expect(status).toContainText('bar 1, note 1: E5, Quarter note')
 })
 
+test('voice 3 is written, moved and taken out of a bar with the mouse, voice 1 kept', async ({
+  page,
+}, testInfo) => {
+  const path = testInfo.outputPath('voices.gladmusic')
+  const doc = newScore('Voices')
+  doc.sections[0]!.bars = doc.sections[0]!.bars.slice(0, 2)
+  doc.sections[0]!.bars[0]!.notes.melody = [{ pitch: 60, dur: { base: 1 } }]
+  await writeFile(path, serializeText(doc))
+  await openFile(page, path)
+  const music = await editor(page, 'music')
+  await expect(music.locator('.music-system svg').first()).toBeVisible({ timeout: 60_000 })
+  const status = music.locator('.music-status')
+  const notes = (voice: number) =>
+    music
+      .locator('.music-system-svg')
+      .first()
+      .locator(`[data-track="melody"] [data-voice="${voice}"] .vf-stavenote`)
+  // the first bar's only event; bar 2's rest is voice 1's too
+  await expect(notes(1)).toHaveCount(2)
+
+  await music.getByRole('button', { name: 'Voice 3', exact: true }).click()
+  // the first click picks the voice's whole rest, not drawn yet; the second writes
+  await clickAt(page, music, 0, 'E5')
+  await expect(status).toContainText('A, bar 1, note 1: Rest, Whole note')
+  await clickAt(page, music, 0, 'E5')
+  await expect(status).toContainText('bar 1, note 2: Rest, Quarter note')
+  await expect(notes(3)).toHaveCount(4)
+  await expect(notes(1)).toHaveCount(2)
+
+  // drag it up two steps: G5
+  const { top, half } = await staff(music)
+  const box = await measure(notes(3).first().locator('.vf-notehead').first())
+  const from = { x: box.x + box.width / 2, y: top + STEP.E5 * half }
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  await page.mouse.move(from.x, from.y - 2 * half, { steps: 4 })
+  await expect(music.locator('.music-ghost text')).toHaveText('G5')
+  await page.mouse.up()
+  await expect(status).toContainText('bar 1, note 1: G5, Quarter note')
+
+  // the note becomes a rest, then the voice of rests leaves the bar; one undo each
+  await page.keyboard.press('Delete')
+  await expect(status).toContainText('bar 1, note 1: Rest, Quarter note')
+  await page.keyboard.press('Delete')
+  await expect(status).toContainText('bar 1, note 1: Rest, Whole note')
+  await expect(notes(3)).toHaveCount(0)
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(notes(3)).toHaveCount(4)
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(status).toContainText('bar 1, note 1: G5, Quarter note')
+  await page.keyboard.press('Shift+V')
+  await expect(music.getByRole('button', { name: 'Voice 2', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+})
+
 test("a click on a chord's head selects that note, the stem the chord; an empty click clears; the loop band stays", async ({
   page,
 }, testInfo) => {
