@@ -360,7 +360,9 @@ const settle = (page: Page, ms = 3000) => page.waitForTimeout(ms)
 /** the text of an exported file, the parts of a zip and the streams of a PDF unpacked */
 function exportedText(file: Buffer): string {
   if (file.subarray(0, 2).toString() === 'PK')
-    return Object.values(unzipSync(file)).map(strFromU8).join(' ')
+    return Object.values(unzipSync(file))
+      .map((part) => strFromU8(part))
+      .join(' ')
   const text = file.toString('latin1')
   if (!text.startsWith('%PDF-')) return text
   const streams = [...text.matchAll(/stream\r?\n/g)].map((match) => {
