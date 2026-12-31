@@ -229,14 +229,13 @@ describe('video prompts', () => {
     expect(Object.keys(craft).sort()).toEqual(families.sort())
     for (const [family, line] of Object.entries(craft))
       expect(line.length, family).toBeLessThanOrEqual(360)
-    const ai = (id: string, lang = 'en') =>
-      stylePrompt({ [id]: promptData(id, lang) }, id, { lang, purpose: 'ai', kind: 'video' })
-    expect(await ai('photo-golden-hour')).toContain(`\n- ${craft.photo}\n`)
-    expect(await ai('risograph')).toContain(`\n- ${craft.print}\n`)
-    expect(await ai('ukiyo-e')).toContain(`\n- ${craft['east-asian']}\n`)
-    const memphis = await ai('memphis')
-    for (const [family, line] of Object.entries(craft))
-      expect(memphis.includes(line), family).toBe(family === 'design')
+    const ai = (id: string) =>
+      stylePrompt({ [id]: promptData(id, 'en') }, id, { lang: 'en', purpose: 'ai', kind: 'video' })
+    for (const family of families) {
+      const text = await ai(FAMILY_STYLES[family]!.split(' ')[0]!)
+      for (const [other, line] of Object.entries(craft))
+        expect(text.includes(`\n- ${line}\n`), `${family}: ${other}`).toBe(other === family)
+    }
   })
 
   it('a language without craft lines keeps its own video words and leaves the line out', async () => {

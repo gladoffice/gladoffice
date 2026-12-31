@@ -337,13 +337,13 @@ export const PROMPT_EN: PromptStrings = {
       'east-asian':
         'Let the empty part of the picture act: the camera travels along it as a hand unrolls a scroll, and mist, water or bare ground joins two places. Ornament from edge to edge leaves the eye nowhere to go: keep one thing moving in the open part and let it settle before the cut. Sound: one plucked string or wooden knock with silence around it, water, paper.',
       painting:
-        'Let paint make the change: a stroke lays in a form, a wash spreads, one colour creeps under its neighbour; the camera drifts close enough to see the weave and the ridges. Texture that crawls over a moving shape looks like a filter: fix the grain to the ground and the strokes to their object. Sound: bristles, water, a cloth on the surface.',
+        'Let paint make the change: a stroke lays in a form, a wash spreads, one colour creeps under its neighbour; the camera drifts close to the surface, be it weave, ridge or gloss. Texture that crawls over a moving shape looks like a filter: fix the grain to the ground and the strokes to their object. Sound: bristles, water, a cloth on the surface.',
       drawing:
-        "Draw as a hand does: contour first, then detail, then shade, each stroke starting near where the last one ended, the camera close to the tip. Outlines that all trace at once look machine-made: let one line lead. A living thing's line may tremble from drawing to drawing; the sheet stays still. Sound: the nib, pencil or chalk on its ground.",
+        "Let the marks arrive as the hand makes them, line, dot, rub or blot, the main form before its details, the camera close to where they land. A drawing that traces everywhere at once looks machine-made: let one place lead. A living thing's line may tremble from drawing to drawing; the sheet stays still. Sound: the tool on its ground.",
       craft:
-        'Move pieces as fingers would: slide, fold, hinge, set down, with a short rest where the hand lets go; the camera stays low and near, as at a tabletop. A piece that glides without weight looks pasted on: give it a contact shadow under one fixed lamp, and let paper crease, thread pull tight, clay dent. Sound: the material touched, folded, tapped.',
+        'Move pieces as fingers would: slide, fold, hinge, set down, with a short rest where the hand lets go; the camera stays low and near. A piece that glides without weight looks pasted on: keep one fixed lamp, before or behind it, that answers each move, and let paper crease, thread pull tight, clay dent. Sound: the material touched, folded, tapped.',
       digital:
-        'Move by the rule that builds the picture: pixels jump whole cells, characters change in place, outlines bend by their points, solids turn under one fixed light. A grid that turns or scales smoothly breaks its own cells: redraw it on the grid at each step, and pan the camera by whole cells too. Sound: short clean tones, key clicks, a low hum.',
+        'Move by the rule that builds the picture: pixels jump whole cells, characters change in place, outlines bend by their points, solids turn under one fixed light. Pixels or characters that turn or scale smoothly break their grid: redraw them at each step and pan by whole cells; elsewhere the camera may glide. Sound: short clean tones, key clicks, a low hum.',
       'art-movement':
         "Set the movement's own idea in motion: planes shift past each other, dots gather into a form, a modelled figure turns in one raking light. A known canvas under a slow zoom is a museum slide: build a new scene from its kind of shapes and let them act one after another. Sound: the tool on its ground, and one instrument or noise of the period.",
       'world-folk':
@@ -351,7 +351,7 @@ export const PROMPT_EN: PromptStrings = {
       design:
         "Move by construction: parts slide along the layout's own axes, lock, divide, turn about a real pivot; the camera runs straight along an edge or up a wall. When every part moves, the order is lost: move one, let the others answer it, and end the shot on a frame that would stand as a poster. Sound: dry clicks, a latch, wood, glass or steel.",
       animation:
-        'Move from pose to pose: a small wind-up, a quick change, then a held drawing where only eyes, hair or cloth still move, while the background slides at its own pace. A figure eased evenly all over seems to float: hold each drawing for a few frames, and let the weight lead and the loose parts trail. Sound: steps, cloth, one exact hit per contact.',
+        'Move from pose to pose: a small wind-up, a quick change, then a rest where only eyes, hair or cloth still move, while the background slides at its own pace. A figure eased evenly all over seems to float: let the weight lead and the loose parts trail. With no figure, marks jump and change from frame to frame. Sound: steps, cloth, one exact hit per contact.',
       genre:
         'Let light set the mood before any object does: it sweeps, glints, flickers or fails, and the subject answers it; the camera finds things from behind an edge or along a trail. Every prop of the genre at once is a costume shop: give each shot one clue and leave the rest out of frame. Sound: the room or the weather, then one noise not yet explained.',
       literature:
