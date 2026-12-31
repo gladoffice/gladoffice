@@ -38,7 +38,7 @@ it('rows, columns and blocks of a worksheet over the part limit are refused at t
   const commands: [string, object][] = [
     ['insert-row-by-range', { range: { ...row, rangeType: 1 }, direction: 0 }],
     ['remove-row-by-range', { range: { ...row, rangeType: 1 } }],
-    ['insert-col-by-range', { range: { ...column, rangeType: 2 }, direction: 2 }],
+    ['insert-col-by-range', { range: { ...column, rangeType: 2 }, direction: 3 }],
     ['remove-col-by-range', { range: { ...column, rangeType: 2 } }],
     ['move-rows', { fromRange: row, toRange: area(25, 25, 0, 25), range: row }],
     ['move-range', { fromRange: area(20, 20, 0, 0), toRange: area(22, 22, 0, 0) }],
