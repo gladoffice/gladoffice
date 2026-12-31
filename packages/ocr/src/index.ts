@@ -276,7 +276,7 @@ export interface OcrPass extends OcrRaster {
   /** how well it read: the mean confidence of real words, scaled down below five of them */
   score: number
   /** read by the large model, which leaves out what it is unsure of */
-  large?: boolean
+  large?: boolean | undefined
 }
 
 /** a pass's score from its words; `large`: a column's words are one character each */
