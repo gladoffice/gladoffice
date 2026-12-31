@@ -7,6 +7,7 @@
  */
 import type { ZhData } from './data'
 import { lazyPinyin } from './pinyin'
+import { ownReadings } from './polyphones'
 import { modifiedTone, preMerge, type Seg } from './sandhi'
 import { posCut } from './segment'
 
@@ -105,8 +106,13 @@ interface ZhToken {
   whitespace: string
 }
 
-function initialsFinals(word: string, data: ZhData): { initials: string[]; finals: string[] } {
-  const { initials, finals } = lazyPinyin(word, data)
+function initialsFinals(
+  word: string,
+  data: ZhData,
+  own: ReadonlyMap<number, string>,
+  start: number,
+): { initials: string[]; finals: string[] } {
+  const { initials, finals } = lazyPinyin(word, data, own, start)
   ;[...word].forEach((c, i) => {
     if (c === '嗯') finals[i] = 'n2'
   })
@@ -172,10 +178,9 @@ const isHanWord = (word: string): boolean => [...word].every((c) => c >= '一' &
 
 /** misaki's ZHFrontend.__call__, with each token's span in `text` */
 export function zhFrontend(text: string, data: ZhData): ZhToken[] {
-  const seg: Seg[] = preMerge(
-    posCut(text, data).map((t): Seg => [t.word, t.tag]),
-    data,
-  )
+  const cut = posCut(text, data).map((t): Seg => [t.word, t.tag])
+  const own = ownReadings(cut, data)
+  const seg = preMerge(cut, data, own)
   const tokens: ZhToken[] = []
   let at = 0
   for (const [word, tag] of seg) {
@@ -194,7 +199,7 @@ export function zhFrontend(text: string, data: ZhData): ZhToken[] {
       continue
     }
     if (last && !X_ENG.has(last.tag) && !last.whitespace) last.whitespace = '/'
-    const { initials, finals } = initialsFinals(word, data)
+    const { initials, finals } = initialsFinals(word, data, own, start)
     const toned = modifiedTone(
       word,
       pos,
