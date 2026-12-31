@@ -97,6 +97,7 @@ describe("the editors' shared helpers", () => {
             '@gladoffice/i18n/lazy-strings',
             // in the svelte chunk, which every opening loads
             '@gladoffice/platform/local-pref',
+            './letter-key',
           ].includes(name),
         ),
       ).toBe(true)
