@@ -31,7 +31,7 @@ export const en = {
   // About
   aboutTitle: 'About {brand}',
   aboutDescription:
-    'What GladOffice is and what it does, which version is online, where its source code and licences are, and how to contact us.',
+    'What this app is and what it does, which version is online, where its source code and licences are, and how to contact us.',
   aboutIntro: '{brand} is a free, open-source office suite for your browser and desktop.',
   aboutApps:
     'It has documents, spreadsheets, presentations, PDF, design, web and app mockups, video, images, vector drawings, music, audio, and code and text.',

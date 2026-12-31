@@ -221,8 +221,8 @@ describe('site pages', () => {
           lang: 'en',
           languages: siteLangs().map((code) => ({
             code,
-            href: `${page === '404' ? '/' : ''}${code === 'en' ? '' : `${code}/`}${page}.html`,
-            fileHref: page === '404' ? `${code === 'en' ? '' : `${code}/`}${page}.html` : undefined,
+            href: `${page === '404' ? '/' : ''}${code === 'en' ? '' : `${code}/`}${page}${page === '404' ? '.html' : ''}`,
+            fileHref: `${code === 'en' ? '' : `${code}/`}${page}.html`,
           })),
           staticPage: true,
           siteLinks: [
