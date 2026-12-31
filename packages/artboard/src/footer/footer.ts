@@ -6,6 +6,7 @@ import { layoutsOf } from '../layouts/layouts'
 import { sameTree } from '../store/same-tree'
 import { contrastRatio, luminance, mixColors, parseColor } from '../utils/color'
 import { createText } from '../utils/factory'
+import { slideScale } from '../utils/pages'
 import { backdropOf, placedElements } from '../utils/scheme'
 import { themeOf } from '../utils/theme'
 
@@ -68,7 +69,7 @@ function footerColor(doc: ArtboardDocument, page: Page, box: TextElement): strin
 
 /** A box in PowerPoint's footer row: on the left, in the middle or on the right. */
 function footerBox(doc: ArtboardDocument, page: Page, place: TextElement['align'], text: string) {
-  const k = doc.width / 1920
+  const k = slideScale(doc)
   const fontSize = Math.round(24 * k)
   const width = Math.round(doc.width * 0.3)
   const x =

@@ -22,6 +22,8 @@
     editor.setPageIndex(i)
     ui.sorter = false
   }
+  /** a slide's width here, px: about as many portrait slides fit as wide ones */
+  const cell = $derived(doc.height > doc.width ? 120 : 220)
 </script>
 
 <div class="slide-sorter" data-slide-sorter>
@@ -29,7 +31,7 @@
     role="group"
     aria-label={t('Slides')}
     class="sorter-grid"
-    style:grid-template-columns="repeat(auto-fill, minmax(220px, 1fr))"
+    style:grid-template-columns="repeat(auto-fill, minmax({cell}px, 1fr))"
     ondragover={(e) => drag.over(e, e.currentTarget)}
     ondragleave={(e) => drag.leave(e, e.currentTarget)}
     ondrop={(e) => drag.finish(e)}
@@ -78,7 +80,7 @@
             {page}
             width={doc.width}
             height={Math.min(pageHeight(doc, page), doc.height)}
-            targetWidth={220}
+            targetWidth={cell}
             number={i + 1}
             flyThrough={pageShot(doc, page, 'still', true)}
           />

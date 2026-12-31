@@ -705,6 +705,7 @@
     tabindex="-1"
     class="toolbar"
     class:chrome
+    class:beside={ph > doc.width}
     onclick={(e) => e.stopPropagation()}
     onkeydown={(e) => e.stopPropagation()}
   >
@@ -886,6 +887,14 @@
 
   .chrome {
     opacity: 100%;
+  }
+
+  /* a portrait slide shown whole leaves room at its side, so the toolbar covers none of it */
+  @media (min-aspect-ratio: 3/2) {
+    .beside {
+      left: 1.25rem;
+      translate: none;
+    }
   }
 
   /* the toolbar's round buttons; ShowToolButtons gets the same classes */

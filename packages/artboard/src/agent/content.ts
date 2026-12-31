@@ -25,7 +25,7 @@ import type {
 } from '../types'
 import { createPage, createText } from '../utils/factory'
 import { uid } from '../utils/id'
-import { pageHeightTo } from '../utils/pages'
+import { pageHeightTo, slideScale } from '../utils/pages'
 import { fitScriptFonts } from './script-fonts'
 
 type DeckPageRole = (typeof DECK_PAGE_ROLES)[number]
@@ -543,7 +543,9 @@ export function contentDeck(
   /** text larger than a page made for a template to take its content from */
   scale = 1,
 ): Pages {
-  const k = Math.min(1, Math.max(0.4, size.width / 1920)) * scale
+  /** a portrait slide: larger text, the entries one under the other */
+  const tall = kind === 'deck' && size.height > size.width
+  const k = (tall ? slideScale(size) : Math.min(1, Math.max(0.4, size.width / 1920))) * scale
   const margin = Math.round(size.width * 0.06)
   const width = size.width - margin * 2
   const gap = Math.round(24 * k)
@@ -580,7 +582,8 @@ export function contentDeck(
     /** one row per role, entries side by side, each entry one item group (a card); or, for a template page with a collection, one item each */
     const rows = (entries: Record<string, string>[], fields: [string, ElementRole][]) => {
       const space = Math.round(32 * k)
-      const w = (width - space * (entries.length - 1)) / entries.length
+      const across = tall && !collections.has(i) ? 1 : entries.length
+      const w = (width - space * (across - 1)) / across
       if (collections.has(i)) {
         const items = entries.map((entry, n): GroupElement => {
           let iy = 0
@@ -615,21 +618,21 @@ export function contentDeck(
         return
       }
       // rows of one role each, every entry's texts then grouped as one item (a card)
-      const top = y
       const columns: TextElement[][] = entries.map(() => [])
-      for (const [field, role] of fields) {
-        const row = entries.flatMap((entry, n) => {
-          if (!entry[field]) return []
-          const el = box(role, entry[field]!, margin + n * (w + space), w)
-          columns[n]!.push(el)
-          return [el]
-        })
-        if (!row.length) continue
-        y += Math.max(...row.map((el) => el.height)) + gap
-      }
+      for (let first = 0; first < entries.length; first += across)
+        for (const [field, role] of fields) {
+          const row = entries.slice(first, first + across).flatMap((entry, n) => {
+            if (!entry[field]) return []
+            const el = box(role, entry[field]!, margin + n * (w + space), w)
+            columns[first + n]!.push(el)
+            return [el]
+          })
+          if (!row.length) continue
+          y += Math.max(...row.map((el) => el.height)) + gap
+        }
       columns.forEach((children, n) => {
         if (!children.length) return
-        const x = margin + n * (w + space)
+        const { x, y: top } = children[0]!
         const bottom = Math.max(...children.map((el) => el.y + el.height))
         els.push({
           ...groupBase(`entry-${i}-${n}`),

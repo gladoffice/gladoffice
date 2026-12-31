@@ -22,6 +22,11 @@ describe('built-in layouts scale to the page', () => {
     // a 4:3 deck keeps the proportions
     expect(builtinLayouts(1024, 768)[1]!.placeholders[0]!.width).toBe(883)
   })
+
+  it('a portrait slide has text to read on a phone', () => {
+    const [title, body] = builtinLayouts(1080, 1920)[1]!.placeholders
+    expect([title!.fontSize, body!.fontSize]).toEqual([106, 67])
+  })
 })
 
 it('a built-in content placeholder is a bulleted list that shrinks on overflow', () => {

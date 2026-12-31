@@ -80,6 +80,7 @@ import {
 import { filledPicture, fill, ownBackground, pictureFill } from './import-fill'
 import { forEachImage, glueConnectors, nodeElement } from './import-nodes'
 import { importAnimations, transition } from './import-motion'
+import { slideScale } from '@gladoffice/artboard/utils/pages'
 import { applyRaster, type ImportPicture } from './import-pictures'
 import { placeholderRoles } from './placeholder-roles'
 
@@ -103,7 +104,7 @@ function themePalette(archive: PackageArchive): string[] | undefined {
 
 /** the deck's own layouts as artboard layouts (placeholder boxes in px) */
 function deckLayouts(infos: SlideLayoutInfo[], width: number, height: number): SlideLayout[] {
-  const k = width / 1920
+  const k = slideScale({ width, height })
   const size: Record<PlaceholderRole, number> = {
     title: 88,
     subtitle: 48,
