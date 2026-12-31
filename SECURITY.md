@@ -49,6 +49,9 @@ report. Remove personal data and keys.
 
 - The shell and the editors are trusted code on one origin. The frames some editors run in keep
   styles and state apart. They are not a security boundary.
+- Another website can hand the app a file only through the page `/open`, which names the site and
+  asks the person first. The site gets back only that file, each time the person saves it
+  ([Open in GladOffice](docs/developers/open-in-gladoffice.md)).
 - Content from outside never runs on the app's origin. It is drawn from GladOffice's own model,
   or sanitised and shown in a sandboxed frame without scripts, or, where its own scripts must
   run (a website shown with Present, an embed), in a sandboxed frame on
@@ -61,8 +64,9 @@ report. Remove personal data and keys.
 ## AI and keys
 
 - A request goes straight from the browser or the desktop app to the provider the person
-  configured, and only after they press Use these settings, Test connection or Send. It can hold
-  the document's text, pictures and the results of tools.
+  configured, and only after they press a button for it: Use these settings, Test connection, Send,
+  or a command that uses AI, such as Translate document or Generate a picture. It can hold the
+  document's text, pictures and the results of tools.
 - A key stays in memory unless the person chooses to remember it. A browser then stores it
   **without encryption**. The desktop app stores it in the system's keychain.
 - Forget removes the stored key. It does not revoke the key at the provider.
@@ -76,8 +80,21 @@ report. Remove personal data and keys.
 - A local agent (ACP) runs as a program on the computer. It starts only when the person turned
   local agents on and chose it, outside the page.
 
-One more feature reaches a server: a PDF signature's **timestamp**. It sends a hash of the
-signature, never the document, to the timestamp server the person chose.
+## Other connections
+
+- GladOffice's own sites deliver the app, fonts, templates, pictures, music, and the models and
+  language data of features that run on the device. They get no document.
+- A PDF signature's **timestamp** sends a hash of the signature, never the document, to the
+  timestamp server the person chose.
+- An **embed** in a design loads from its site after the person presses Preview. In an exported
+  website it loads as the page opens.
+- The desktop app looks for **updates** on GitHub, as the person's setting allows. The first start
+  asks for that setting before any check.
+- The desktop app's **phone remote** for a slide show listens on the local network, only while
+  the person has it on. The first phone with the code becomes the remote. The connection is not
+  encrypted: anyone who can watch the network can see the slides and read the notes.
+- The command line downloads a picture whose address stands in what it is asked to do, and OCR data,
+  templates and music from GladOffice's sites ([Command line](packages/cli/README.md), Network).
 
 ## The desktop app
 
