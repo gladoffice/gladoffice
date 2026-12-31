@@ -150,13 +150,22 @@ async function infoIntoSource(bytes: Uint8Array, path: string): Promise<void> {
 function newSound(file: string | undefined, ctx: CommandContext): { path: string } & OpenedAudio {
   const path = resolveOutput(file, ctx, { fresh: 'required' })
   const format = extname(path).slice(1).toLowerCase()
+  if (format === 'gladsound') return { path, doc: new AudioDoc(48000, 1), format, bits: 16 }
   if (!['wav', 'flac', 'mp3'].includes(format))
-    throw new CliError(EXIT.usage, 'a new sound is a .wav, .flac or .mp3 file', undefined, {
-      reason: 'invalid_argument',
-      suggestion: 'name it .wav, .flac or .mp3; --out x.gladaudio makes a project of it',
-    })
+    throw new CliError(
+      EXIT.usage,
+      'a new sound is a .wav, .flac, .mp3 or .gladsound file',
+      undefined,
+      {
+        reason: 'invalid_argument',
+        suggestion:
+          'name it .wav, .flac or .mp3 (a .gladsound starts with insertSound); --out x.gladaudio makes a project of it',
+      },
+    )
   return { path, doc: new AudioDoc(48000, 2, [AudioDoc.newTrack('Track 1')]), format, bits: 16 }
 }
+
+const soundFileName = (file: string) => extname(file).toLowerCase() === '.gladsound'
 
 function bitsFlag(args: ParsedArgs): 16 | 24 | undefined {
   const raw = flagString(args, 'bits')
@@ -242,7 +251,9 @@ async function apply(
   const out = flagString(args, 'out')
   // a file that does not exist yet starts as the app's New audio when the batch's first op,
   // setLength, gives it its length (docs/spec/agent-editors.md, New files)
-  const creating = createsFile(file, ctx, ops, 'setLength')
+  // a .gladsound has its sound's length, so insertSound starts it
+  const starts = file && soundFileName(file) ? 'insertSound' : 'setLength'
+  const creating = createsFile(file, ctx, ops, starts)
   // an --out naming the source (any path or link to the same file) gets the early refusal
   // that no --out gets, as resolveSoundOutput later decides the same
   const intoSource = (bytes: Uint8Array, source: string) =>
@@ -260,7 +271,8 @@ async function apply(
       )
   const tracks = doc.tracks.map((t) => t.id)
   // the Info as opened: unchanged, a kept file's bytes are written as they were
-  const openedInfo = JSON.stringify(doc.meta)
+  const openedMeta = doc.meta
+  const openedInfo = JSON.stringify(openedMeta)
   const openedLabels = doc.labels
   const quiet = flagBool(args, 'quiet')
   // the ops of the run that applied, for the counts by name
@@ -423,6 +435,29 @@ async function apply(
   }
   // in place, the source's own format when the CLI writes it (an M4A or Ogg needs --out)
   const asked = out === undefined ? format : ext
+  if (asked === 'gladsound') {
+    const { wholeGladsound } = await import('@gladoffice/audio-core/gladsound')
+    const whole = wholeGladsound(doc, openedMeta)
+    if (!whole)
+      throw new CliError(
+        EXIT.conversion,
+        `${basename(output)}: a .gladsound holds one synthesized sound from its start to its end and nothing else`,
+        undefined,
+        {
+          reason: 'unsupported',
+          suggestion:
+            'change the sound with replaceSound and its document, or give --out x.wav or x.gladaudio',
+        },
+      )
+    if (whole.dropped.length) warnings.push(infoDroppedWarning(asked, whole.dropped))
+    await writeChecked(dest.path, whole.bytes)
+    return done({
+      summary: `applied ${applied} op(s) to ${basename(output)}${summaryTail}`,
+      outputPath: output,
+      detail: { ...detail, hint: 'run `gladoffice audio read` to confirm' },
+      ...(warnings.length ? { warnings } : {}),
+    })
+  }
   // One save rule (docs/format/gladaudio.md; docs/spec/audio.md, CLI and MCP; planSave):
   // with no sound-changing op, no Info change and no --bits into the source's own encoding,
   // the source's bytes; an Info change of any file but a WAV or a FLAC refused, never

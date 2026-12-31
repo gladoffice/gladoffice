@@ -125,7 +125,7 @@
         "quiet": "switch",
         "target": "value"
       },
-      "usage": "audio read <file.wav|flac|mp3|m4a|ogg|gladaudio> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--folder] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3|m4a] [--bits 16|24] [--bitrate kbps] [--labels] [--force] | audio pack <folder> <file.gladaudio>|--out <file.gladaudio> [--force] | audio unpack <file.gladaudio> <folder>"
+      "usage": "audio read <file.wav|flac|mp3|m4a|ogg|gladaudio|gladsound> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--folder] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3|m4a] [--bits 16|24] [--bitrate kbps] [--labels] [--force] | audio pack <folder> <file.gladaudio>|--out <file.gladaudio> [--force] | audio unpack <file.gladaudio> <folder>"
     },
     "bridge-host": {
       "options": {},
@@ -1867,6 +1867,9 @@
             "type": "number",
             "unit": "seconds"
           },
+          "document": {
+            "type": "object"
+          },
           "gainDb": {
             "maximum": 12,
             "minimum": -60,
@@ -2002,7 +2005,6 @@
               "office-loop",
               "city-loop"
             ],
-            "required": true,
             "type": "string"
           },
           "track": {
@@ -2505,8 +2507,10 @@
             "type": "number",
             "unit": "seconds"
           },
+          "document": {
+            "type": "object"
+          },
           "file": {
-            "required": true,
             "type": "string"
           },
           "track": {

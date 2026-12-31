@@ -488,7 +488,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'A sound file (WAV, FLAC, MP3, M4A, Ogg…) or .gladaudio project: rate, channels, length, labels, and per track its id, clips, pan, colour, loudness (LUFS), peak, quiet stretches and sections (runs of similar level: from, to, rmsDb, peakDb, clicks). Never the samples.',
+      'A sound file (WAV, FLAC, MP3, M4A, Ogg…, .gladsound) or .gladaudio project: rate, channels, length, labels, and per track its id, clips, pan, colour, LUFS, peak, quiet stretches and sections (runs of similar level: from, to, rmsDb, peakDb, clicks). Never the samples.',
     positionals: [{ key: 'file', description: 'path' }],
   },
   {
@@ -516,7 +516,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
       },
       {
         key: 'out',
-        description: '.wav, .flac, .mp3 (the mix) or .gladaudio (default: in place)',
+        description: '.wav, .flac, .mp3 (the mix), .gladaudio, .gladsound (default: in place)',
       },
       { key: 'folder', kind: 'boolean', description: 'as a folder' },
       { key: 'bits', kind: 'integer', description: '16 or 24 (default: the source)' },

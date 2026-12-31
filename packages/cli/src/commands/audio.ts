@@ -6,9 +6,9 @@ import { FAIL_ON_OPTION } from '../check'
 export const audioCommand: CommandDef = {
   name: 'audio',
   summary:
-    "Read, edit, check and render sound files (WAV and FLAC; MP3, M4A, Ogg and Opus decoded in a local Chrome, Chromium or Edge) and Audio projects (.gladaudio, a file or a folder) with the Audio editor's ops: tracks, loudness and quiet stretches, cut, trim, fades, normalize, loudness, noise reduction, tempo, pitch, EQ, tracks, pan and ducking; the mix as WAV, FLAC or MP3; pack a project folder into a file and unpack a file into a folder.",
+    "Read, edit, check and render sound files (WAV and FLAC; MP3, M4A, Ogg and Opus decoded in a local Chrome, Chromium or Edge) Audio projects (.gladaudio, a file or a folder) and synthesized sounds (.gladsound) with the Audio editor's ops: tracks, loudness and quiet stretches, cut, trim, fades, normalize, loudness, noise reduction, tempo, pitch, EQ, tracks, pan and ducking; the mix as WAV, FLAC or MP3; pack a project folder into a file and unpack a file into a folder.",
   usage:
-    'audio read <file.wav|flac|mp3|m4a|ogg|gladaudio> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--folder] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3|m4a] [--bits 16|24] [--bitrate kbps] [--labels] [--force] | audio pack <folder> <file.gladaudio>|--out <file.gladaudio> [--force] | audio unpack <file.gladaudio> <folder>',
+    'audio read <file.wav|flac|mp3|m4a|ogg|gladaudio|gladsound> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--folder] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3|m4a] [--bits 16|24] [--bitrate kbps] [--labels] [--force] | audio pack <folder> <file.gladaudio>|--out <file.gladaudio> [--force] | audio unpack <file.gladaudio> <folder>',
   options: [
     FAIL_ON_OPTION,
     { name: 'ops', value: 'file', description: 'apply: JSON ops file, or "-" for stdin' },
@@ -23,7 +23,7 @@ export const audioCommand: CommandDef = {
       name: 'out',
       value: 'path',
       description:
-        'apply: write here (.wav, .flac or .mp3, the mix; .gladaudio, the project) instead of in place (needed for M4A, Ogg, Opus); render: the sound file (required)',
+        'apply: write here (.wav, .flac or .mp3, the mix; .gladaudio, the project; .gladsound, one synthesized sound) instead of in place (needed for M4A, Ogg, Opus); render: the sound file (required)',
     },
     {
       name: 'folder',
