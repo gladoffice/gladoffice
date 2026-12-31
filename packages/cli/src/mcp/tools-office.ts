@@ -402,15 +402,16 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Cells of one worksheet of an .xlsx (or .gladsheet) as raw values (0.25, date serials) with formulas by A1 address, plus sheet features (panes, filter, charts, tables). Defaults to the active sheet and up to 500x100 cells (the result says when truncated). stats: counts and the sheet list; formats: styling, column widths, row heights; where: only cells of one kind.',
+      'Cells of one worksheet of an .xlsx (or .gladsheet) as raw values (0.25, date serials) with formulas by A1 address, plus sheet features (panes, filter, charts, tables). Defaults to the active sheet and up to 500x100 cells (the result says when truncated). stats: counts and the sheet list; formats: styling, column widths, row heights.',
     positionals: [{ key: 'file', description: 'path of the .xlsx' }],
     options: [
       'sheet',
       'range',
-      { key: 'cols', kind: 'string', description: 'only these columns of the range, e.g. A,C,E:G' },
+      { key: 'cols', kind: 'string', description: 'only these columns, e.g. A,C,E:G' },
       'max-rows',
       'where',
       'stats',
+      'texts',
       'formats',
       'delimiter',
       'decimal',

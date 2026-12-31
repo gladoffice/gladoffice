@@ -22,6 +22,8 @@ export default {
   done: 'Texts translated: {count}.',
   nothing: 'There is no text to translate.',
   kept: 'Not translated; the original text stays:',
+  compared: 'Not translated, because formulas, filters, lists or PivotTables compare with them:',
+  thread: 'Not translated, because these comments are signed by their authors:',
   overflow: 'The text no longer fits in these boxes:',
   controls: 'Some content controls are not translated.',
   failed: 'The document could not be translated. Nothing was changed.',
@@ -39,4 +41,7 @@ export default {
   chart: 'Chart',
   diagram: 'SmartArt',
   notes: 'Notes',
+  cell: 'Cell',
+  sheetName: 'Sheet name',
+  comment: 'Comment',
 } satisfies TranslateDocumentStrings

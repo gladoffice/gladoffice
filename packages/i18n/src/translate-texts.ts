@@ -24,12 +24,17 @@ export type TextPlace =
   | 'chart'
   | 'diagram'
   | 'notes'
+  | 'cell'
+  | 'sheetName'
+  | 'comment'
 
 export interface TranslatableText {
   id: string
   place: TextPlace
   /** the slide or page it is on, from 1 */
   page?: number
+  /** where in a workbook: a sheet, or `Sheet!A1` */
+  at?: string
   /** the paragraph with its marks */
   text: string
   runs: readonly TextRun[]
@@ -116,10 +121,11 @@ export function translatedParts(
 
 /** What an outside agent reads: the texts without their runs, pages from 0 as its other reads. */
 export const listedTexts = (texts: readonly TranslatableText[]) =>
-  texts.map(({ id, place, page, text }) => ({
+  texts.map(({ id, place, page, at, text }) => ({
     id,
     place,
     ...(page ? { page: page - 1 } : {}),
+    ...(at ? { at } : {}),
     text,
   }))
 

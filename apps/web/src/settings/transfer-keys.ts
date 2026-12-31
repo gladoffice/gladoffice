@@ -86,6 +86,8 @@ export const LOCAL_KEYS: Record<Exclude<Category, 'ai' | 'updates'>, readonly Ke
     'gladoffice.ebook.readerState',
     // Generate a picture: the model id chosen for each provider
     /^gladoffice\.ai\.pictureModel:[a-z]+$/,
+    // Translate document: the terms
+    'gladoffice.translate.terms',
   ],
   offline: ['gladoffice.shell.offlineMode', /^gladoffice\.shell\.openWith:[a-z0-9]+$/],
 }

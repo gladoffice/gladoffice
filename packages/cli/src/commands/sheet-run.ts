@@ -12,6 +12,7 @@ import {
   writeWorkbook,
   type CellInput,
 } from '../formats/xlsx'
+import { readWorkbookTexts, workbookTextsOutcome } from '../formats/office-texts'
 import { workbookPackage, type WorkbookPackage } from '../formats/xlsx-package'
 import { checkWorkbook, SHEET_CHECKS } from '../formats/xlsx-check'
 import { csvChoiceFlags } from '../formats/csv'
@@ -143,6 +144,14 @@ async function read(
 ): Promise<CommandResult> {
   const password = flagString(args, 'password')
   const path = resolveInput(file, ctx, 'xlsx')
+  if (flagBool(args, 'texts')) {
+    const detail = await withSheetFile(
+      path,
+      (xlsx) => readWorkbookTexts(workbookPackage(workbookBuffer(xlsx)), flagString(args, 'sheet')),
+      { password },
+    )
+    return { summary: `${basename(path)}: ${detail.texts.length} texts`, detail }
+  }
   const where = readWhere(flagString(args, 'where'))
   const stats = flagBool(args, 'stats')
   const options = {
@@ -474,13 +483,10 @@ async function runBatch(
   for (;;) {
     let outcome: DslOutcome
     try {
-      outcome = await runWorkbookDsl(
-        source,
-        pending.map((p) => p.op),
-        flagString(args, 'sheet'),
-        ctx,
-        { sourcePath },
-      )
+      const list = pending.map((p) => p.op)
+      outcome =
+        (await workbookTextsOutcome(source, list)) ??
+        (await runWorkbookDsl(source, list, flagString(args, 'sheet'), ctx, { sourcePath }))
     } catch (err) {
       const f = pinnedFailure(err)
       if (!f || !pending[f.index] || !(err instanceof CliError)) {

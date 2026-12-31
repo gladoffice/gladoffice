@@ -15,6 +15,7 @@ import {
 } from '../op-catalog'
 import { REFUSED_DSL_OPS } from './xlsx-gateway-ops'
 import { DOC_INFO_OP, docInfoEntry } from './doc-info'
+import { TEXTS_OP, writeTextsEntry } from './office-texts'
 
 /** Presentation order of the guide; a test asserts every supported op sits in exactly one group. */
 export const SHEET_OP_GROUPS: Record<string, readonly string[]> = {
@@ -328,9 +329,10 @@ export function sheetCatalog(): OpCatalog {
       reason: REFUSED_DSL_OPS[op]!,
     })
   }
-  // the file's Info, written by sheet apply itself (docs/spec/document-info.md, CLI and MCP)
-  ops.push(docInfoEntry('data'))
-  groups.find((g) => g.name === 'data')!.ops.push(DOC_INFO_OP)
+  // written by sheet apply itself: the file's Info (docs/spec/document-info.md, CLI and MCP) and a
+  // translation of its texts (docs/spec/translate-document.md, Outside agents)
+  ops.push(docInfoEntry('data'), writeTextsEntry('data'))
+  groups.find((g) => g.name === 'data')!.ops.push(DOC_INFO_OP, TEXTS_OP)
   groups.push({ name: 'editor-only', summary: GROUP_SUMMARIES['editor-only'], ops: refused })
   cached = withFingerprint({ domain: 'sheets', groups, ops })
   return cached

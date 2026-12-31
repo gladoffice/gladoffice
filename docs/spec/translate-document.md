@@ -54,6 +54,32 @@ cover page or a table of contents, is translated. The dialog names those that st
 
 A text without a letter (numbers, dashes) is not sent.
 
+## Workbooks
+
+Translated: the texts of cells, the names of the sheets with every reference that uses them, the
+titles of charts and of their main axes, comments, and the header and footer. Never: formulas,
+numbers, dates, error values, and what an array formula or a PivotTable fills.
+
+- **A text that something compares with stays, and is named**, for a translation would change what
+  the comparison finds: with a comparison or a function in a formula (`A2="Open"`, `VLOOKUP`,
+  `COUNTIF`, `MATCH`, any function not known to be harmless), a filter's criteria, a drop-down
+  list and its source, a rule of conditional formatting, a PivotTable's source. What a formula in
+  such a cell takes its text from stays too, through any number of cells. A comparison with an empty
+  text or a number (`A2=""`) keeps nothing. Names, tables, shared formulas and the cells of a rule are
+  read as Excel reads them; a comparison with a place that only a calculation knows
+  (`INDIRECT`, `OFFSET`) keeps every text of the cells.
+- **Sheet names** become legal and unique ones. They stay when a formula has the name as text, uses
+  `INDIRECT` or `CELL`, or the workbook has macros.
+- **A table's headers** are translated with every formula that names its columns.
+- **Comments with a thread** are signed by their authors, so they stay and are named.
+- A line break in a cell and a field code in a header (`&P`) are marks. A text Excel has no room for
+  stays: 32,767 characters in a cell, 255 in a chart title, a header or a footer.
+- To Arabic or Hebrew the sheets become right-to-left, from them left-to-right.
+- Results of formulas are left to be calculated when the file is next opened, as after any edit.
+
+Not covered: text in shapes, SmartArt and pictures, secondary axes, series names typed into a chart,
+the headers of first and even pages, the names of tables and of ranges.
+
 ## Keeping the formatting
 
 Each paragraph is one text. Its differently formatted runs are marked `<1>…</1><2>…</2>`, and
@@ -95,8 +121,9 @@ The same rule and the same code hold for a provider's reply and for an outside a
 
 ## Nothing stored
 
-The document holds only the translated text. The dialog's choices are not remembered, and no
-translation memory is kept. The result opens in any release that opens the original.
+The document holds only the translated text. The terms of the last translation stay in this browser
+(`localStorage['gladoffice.translate.terms']`) and are filled in the next time, until they are cleared;
+the other choices are not remembered, and no translation memory is kept. The result opens in any release that opens the original.
 
 ## Outside agents
 
@@ -107,11 +134,13 @@ An outside agent is the translator itself, so it gets the texts, not a provider 
   the marks above. In `docs` and `slides`, `notCovered` names chart
   categories and series names (a file keeps them twice, in the chart and in its workbook) and
   content controls that stay.
-- the op `writeTexts { texts: {id: text}, lang }` in `docs apply`, `slides apply` and `design
-apply`: writes them back under the rule above, with the direction of `lang`. An id that is not
+- `sheet read --texts` / `sheet_read { texts: true }`: the same for a workbook, `at` in place of the
+  page (`Costs`, `Costs!A1`), `--sheet` for one sheet, and `kept`: the texts that stay, each with why.
+- the op `writeTexts { texts: {id: text}, lang }` in `docs apply`, `slides apply`, `sheet apply` and
+  `design apply`: writes them back under the rule above, with the direction of `lang`. An id that is not
   there or a text whose marks are wrong refuses the whole op and names them, so nothing is
-  half-written. Texts left out stay. In `docs` and `slides apply` it goes alone in its batch and is
-  never tracked; in `design apply` it is an op like any other and names the boxes that overflow.
+  half-written. Texts left out stay. In `docs`, `slides` and `sheet apply` it goes alone in its
+  batch and is never tracked; in `design apply` it is an op like any other and names the boxes that overflow.
 - ids are positions: they are those of the file as it was read, and an edit between makes them
   stale. The op takes them from the document as it is when the op runs.
 
@@ -131,6 +160,9 @@ first to keep the original.
   (`providerTranslator`).
 - `packages/docs-core/src/office-texts.ts`: reading and writing the texts of a .docx or .pptx, on the
   package itself, so that whatever is not text stays byte for byte.
+- `packages/sheets-core/src/workbook-texts.ts`: the texts of a workbook, and a translation as the
+  edits the save already knows, so that a copy, Replace and the CLI write the same;
+  `workbook-compares.ts`: the cells that are compared.
 - `packages/artboard/src/translate/`: the same for the document model of Slides and Design.
 - `packages/ai-web/src/TranslateDocumentDialog.svelte`: the one dialog; `ask-provider.ts` the one
   request to the provider.
@@ -178,6 +210,20 @@ editor's first open grows but for the menu item.
 - `a file written back with its own texts keeps every part's content`
 - `wrong marks and unknown ids are refused, and nothing is written`
 
+`packages/sheets-core/tests/workbook-texts.test.ts`:
+
+- `texts of cells are offered, not formulas, numbers and errors`
+- `formats and line breaks in a cell are marks and come back`
+- `a text that a formula or a lookup compares with stays and is named`
+- `what a compared formula shows stays where it comes from, through names and tables too`
+- `shared formulas and rules count for all their cells`
+- `lists, filters and PivotTables keep their texts`
+- `another workbook keeps nothing, and a place made of texts keeps these and the sheet names`
+- `sheet names are legal and unique, and the plan names the sheets anew`
+- `chart titles, comments, headers and footers are offered; a signed comment is named`
+- `Arabic turns the sheets right-to-left, and English turns them back`
+- `wrong marks and unknown ids are refused`
+
 `packages/artboard/src/translate/translate.test.ts`:
 
 - `a deck's texts: boxes, groups, table cells, notes, alt text, charts and SmartArt`
@@ -198,6 +244,8 @@ editor's first open grows but for the menu item.
 `packages/ai-web/tests/translate-document-dialog.test.ts`:
 
 - `the copy is the default, and Translate runs with the language and terms`
+- `the terms are there the next time, and none are after they were cleared`
+- `a workbook lists by cell what stays because something compares with it`
 - `cancel stops the run and closes`
 - `the result lists what stayed and what overflows`
 - `a provider's problem is told, and the form stays for another try`
@@ -209,6 +257,8 @@ editor's first open grows but for the menu item.
 - `read --texts lists every text, and writeTexts writes a translation of them`
 - `one slide or page of the texts, counted from 0`
 - `a wrong id, wrong marks, other ops beside it and --track are refused, and the file stays`
+- `a workbook is translated with its sheet names, notes, header and chart, and its results stay`
+- `a workbook refuses a wrong id, wrong marks, a compared text and other ops, and stays`
 - `setDocumentInfo joins a translation, for the translated title`
 
 E2E (`e2e/web/translate-document.spec.ts`, a scripted provider):

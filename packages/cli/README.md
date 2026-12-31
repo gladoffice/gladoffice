@@ -128,7 +128,7 @@ gladoffice design create --data '{"file":"stays.xlsx","range":"A1:F9","kind":"ra
 gladoffice design create --template mobile-app-marigold-harbor-kitchen-g13102 --out app.glad   # a library id or a template .json
 gladoffice design create --blank 1920x1080 --kind deck --design-md DESIGN.md --out deck.glad   # a project's DESIGN.md as the theme (also create --type pptx|docx)
 gladoffice design read launch.glad [--page 0] --json         # pages, elements with ids, geometry, text, fills, {{fields}}
-gladoffice docs read report.docx --texts --json             # every text with its id, to translate; write back with the op writeTexts (slides and design too)
+gladoffice docs read report.docx --texts --json             # every text with its id, to translate; write back with the op writeTexts (sheet, slides and design too)
 gladoffice design read deck.glad --masters [--page 0] --json  # a deck's slide master (page 0) and layouts, placeholders and slides on each
 gladoffice design apply launch.glad --ops ops.json [--dry-run] [--out copy.glad]
 gladoffice design check launch.glad --json                   # the template validator CI runs, and layout findings

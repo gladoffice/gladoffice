@@ -2,6 +2,7 @@
 // What the Translate document dialog and its editors say to each other
 // (docs/spec/translate-document.md). DOM-free.
 import { languageName } from '@gladoffice/i18n/translate-languages'
+import { readLocalPref, removeLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import { TRANSLATE_RULE, termsRule, type TextPlace } from '@gladoffice/i18n/translate-texts'
 
 export interface TranslateChoice {
@@ -14,6 +15,8 @@ interface PlacedText {
   place: TextPlace
   /** from 1 */
   page?: number | undefined
+  /** in a workbook: a sheet, or `Sheet!A1` */
+  at?: string | undefined
   text: string
 }
 
@@ -22,6 +25,8 @@ export interface TranslateResult {
   count: number
   /** the texts that stayed in their language */
   failed: readonly PlacedText[]
+  /** the texts of a workbook that were not asked for */
+  kept?: readonly (PlacedText & { why: 'compared' | 'thread' })[]
   /** the boxes whose text no longer fits */
   overflow?: readonly PlacedText[]
   /** the document has content controls, which stay */
@@ -29,6 +34,12 @@ export interface TranslateResult {
   /** opens the copy; absent when the text was replaced */
   open?: () => unknown
 }
+
+const TERMS = 'gladoffice.translate.terms'
+/** The terms of the last translation in this browser, for every document. */
+export const lastTerms = () => readLocalPref(TERMS) ?? ''
+export const rememberTerms = (terms: string) =>
+  terms.trim() ? writeLocalPref(TERMS, terms) : removeLocalPref(TERMS)
 
 /** An editor's side of the dialog. */
 export interface TranslateHost {

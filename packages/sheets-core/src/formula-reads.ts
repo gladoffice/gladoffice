@@ -1,14 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
-// The cells a formula reads, to find what rests on a cell the local engine cannot compute
-// (docs/spec/ai.md, sheet check).
-import { extractFunctionNames } from '@gladoffice/sheets-core/formula-functions'
+// The cells a formula reads: what rests on a cell the local engine cannot compute (docs/spec/ai.md,
+// sheet check), and the texts formulas compare with (docs/spec/translate-document.md, Workbooks).
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { areasOf, type Area } from '@gladoffice/xlsx-gateway/glad/move-references'
 import {
   formatSheetQualifier,
   scanSheetRanges,
 } from '@gladoffice/xlsx-gateway/glad/sheet-references'
-import type { OpenedWorkbook } from './xlsx'
+import { extractFunctionNames } from './formula-functions'
+
+/** What a workbook's formulas can name. */
+export interface NamedCells {
+  sheets: readonly {
+    name: string
+    tables?: readonly {
+      range: Area
+      name?: string
+      headerRowCount: number
+      columns?: readonly string[]
+    }[]
+  }[]
+  definedNames?: readonly { name: string; formula: string }[]
+}
 
 /** An area of a sheet (its name in lower case), or any cell of the workbook. */
 export type Read = { sheet: string; area: Area } | 'any'
@@ -28,7 +41,7 @@ const NAMED_AREA = /^(?:\$[A-Z]+\$\d+(?::\$[A-Z]+\$\d+)?|\$[A-Z]+:\$[A-Z]+|\$\d+
  * What the formulas of `wb` read; undefined for one that holds what the engine cannot read: a
  * reference into another workbook or over several sheets, a name or a table it does not know.
  */
-export function formulaReads(wb: Pick<OpenedWorkbook, 'sheets' | 'definedNames'>) {
+export function formulaReads(wb: NamedCells) {
   const tables = new Map(
     wb.sheets.flatMap(({ name: sheet, tables = [] }) =>
       tables.map((table) => [table.name?.toLowerCase(), { ...table, sheet }] as const),
@@ -54,7 +67,9 @@ export function formulaReads(wb: Pick<OpenedWorkbook, 'sheets' | 'definedNames'>
       found.length && !found.includes(-1)
         ? [startColumn + Math.min(...found), startColumn + Math.max(...found)]
         : [startColumn, endColumn]
-    const area = `$${columnLabel(first)}$${startRow + 1}:$${columnLabel(last)}$${endRow + 1}`
+    // a table's name alone is its cells below the headers
+    const top = /#(?:All|Headers)\b/i.test(asked) ? 0 : table.headerRowCount
+    const area = `$${columnLabel(first)}$${startRow + top + 1}:$${columnLabel(last)}$${endRow + 1}`
     return `${formatSheetQualifier(table.sheet)}!${area}`
   }
 
