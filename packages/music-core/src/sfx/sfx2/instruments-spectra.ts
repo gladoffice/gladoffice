@@ -3,6 +3,9 @@
  * What the instrument sounds know of real instruments, as a few rows of numbers: the music
  * library's voices need data files loaded beforehand, which a sound effect cannot wait for, so
  * their harmonics were measured at a few pitches and rounded. A pitch in between is blended.
+ * Not measured but estimated from how they are built: the shamisen, the muted trumpet, the pan
+ * pipe, the ocarina and the bagpipes' drone. The erhu's harmonics 4 to 9 are lifted 7 dB
+ * from 69 up: as measured they lay so low that its spectrum was close to a flute's.
  */
 
 /**
@@ -183,8 +186,8 @@ export const WINDS = {
   drone: [[45, '0 -3 -4 -8 -6 -11 -10 -14 -13 -17 -18 -20 -22 -24 -26 -28 -30 -32']],
   erhu: [
     [62, '-14 0 -19 -8 -5 -26 -37 -34 -21 -26 -39 -36 -36 -33 -43'],
-    [69, '0 -6 -8 -16 -30 -34 -35 -35 -29 -37 -28 -35 -38'],
-    [76, '0 -13 -13 -28 -28 -39 -26 -39 -43 -34 -34'],
+    [69, '0 -6 -8 -9 -23 -27 -27 -27 -22 -34 -28 -35 -38'],
+    [76, '0 -13 -13 -21 -21 -31 -19 -31 -36 -34 -34'],
   ],
   violin: [
     [60, '0 -3 0 -7 -11 -10 -9 -13 -11 -11 -17 -16 -14 -15 -22 -30 -19 -28 -38'],

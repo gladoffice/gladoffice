@@ -44,13 +44,18 @@ interface Touch {
   split?: number
   /** a stiff string's partials lie higher: k √(1 + stiff k²) */
   stiff?: number
+  /** the string clanks on the frets: harmonics above the measured ones up to 3 kHz, dB, dB a second */
+  clank?: [level: number, fall: number]
 }
 const TOUCH: Record<StringName, Touch> = {
   guitar: {
     knock: [105, 4, 0.09, 0.002, 0.05, 210, 4, 0.06, 0.001, 0.03, 3200, 0.7, 0.05, 0.0005, 0.005],
   },
   clean: { knock: [2600, 0.8, 0.03, 0.0005, 0.004] },
-  slap: { knock: [900, 0.8, 0.22, 0.0005, 0.008, 3400, 0.7, 0.2, 0.0004, 0.005] },
+  slap: {
+    knock: [900, 0.8, 0.22, 0.0005, 0.008, 3400, 0.7, 0.5, 0.0004, 0.005],
+    clank: [-35, 90],
+  },
   finger: { knock: [700, 0.8, 0.05, 0.001, 0.008] },
   banjo: { knock: [330, 2, 0.16, 0.001, 0.02, 3000, 0.7, 0.08, 0.0004, 0.004] },
   ukulele: { knock: [220, 3, 0.12, 0.001, 0.03, 2200, 0.7, 0.05, 0.0006, 0.006] },
@@ -68,7 +73,7 @@ const TOUCH: Record<StringName, Touch> = {
   },
   harpsi: { knock: [2600, 0.7, 0.07, 0.0004, 0.005], split: 0.0003 },
   pizz: { knock: [450, 1.5, 0.1, 0.001, 0.014, 2000, 0.7, 0.04, 0.0006, 0.005] },
-  dbpizz: { knock: [110, 1.5, 0.14, 0.002, 0.03, 1100, 0.7, 0.05, 0.001, 0.008] },
+  dbpizz: { knock: [110, 1.5, 0.14, 0.002, 0.03, 1100, 0.7, 0.15, 0.001, 0.008] },
   sitar: { knock: [2800, 0.8, 0.06, 0.0005, 0.005] },
 }
 
@@ -109,6 +114,12 @@ export function pluck(
     modes.push(ratio, gain(db) * rest, 8.686 / slow)
     if (rest < 1) modes.push(ratio, gain(db) * (1 - rest), 8.686 / fast)
   }
+  if (touch.clank)
+    for (let k = Math.max(a.length, b.length) + 1; k * hz < 3000; k++) {
+      // no two neighbours alike, as where the string touches a fret leaves gaps
+      const db = touch.clank[0] - 3 * ((k * 3) % 4)
+      modes.push(k, gain(db), 8.686 / touch.clank[1])
+    }
   const out = strike(c, length, hz, modes, bend)
   if (touch.split) mix(out, strike(c, length, hz * (1 + touch.split), modes, bend), c.sr, 0, 0.6)
   unit(shape(out, c.sr, (t) => Math.min(1, t / 0.0012)))
@@ -199,8 +210,9 @@ export interface Breath {
   vibrato?: [depth: number, rate: number, delay: number]
   /** the noise of the air or the bow: Hz, Q, level */
   air?: [number, number, number]
-  /** strokes a second of a bow that goes to and fro */
+  /** strokes a second of a bow that goes to and fro, and whether it keeps to the others' */
   tremble?: number
+  together?: boolean
   cents?: number
 }
 
@@ -221,6 +233,7 @@ export function line(
     vibrato = [0, 5.4, 0.2],
     air,
     tremble = 0,
+    together = false,
     cents = 0,
   }: Breath = {},
 ): Signal {
@@ -232,7 +245,7 @@ export function line(
   const toward = (tau: number) => 1 - Math.exp(-1 / (tau * FRAME))
   let [first, second, light, drift, now] = [0, 0, 0, 0, 0]
   let wave = c.events.next()
-  let bow = c.events.next()
+  let bow = c.events.next() * (together ? 0.15 : 1)
   for (let i = 0; i < frames; i++) {
     const t = i / FRAME
     while (now + 1 < notes.length && t >= notes[now + 1]![0]) now++
@@ -251,7 +264,7 @@ export function line(
       scoop * Math.exp(-into / 0.045) +
       (cents + drift + deep * Math.sin(2 * Math.PI * wave)) / 100
     const on = t >= at && into < length
-    const stroke = tremble ? 0.35 + 0.65 * Math.abs(Math.sin(Math.PI * bow)) : 1
+    const stroke = tremble ? 0.15 + 0.85 * Math.abs(Math.sin(Math.PI * bow)) : 1
     const k = toward((on ? rise : tail) / 2.5)
     first += k * ((on ? strength * stroke : 0) - first)
     second += k * (first - second)
@@ -340,7 +353,13 @@ export function section(
     const late = i ? Math.abs(stray(c, 0.016)) : 0
     const mine = notes.map(([at, ...rest]): Blown => [at + late, ...rest])
     const cents = stray(c, spread) + (breath.cents ?? 0)
-    mix(out, line(c, seconds, name, mine, { ...breath, cents }), c.sr, 0, players ** -0.7)
+    mix(
+      out,
+      line(c, seconds, name, mine, { ...breath, cents, together: i % 2 === 0 }),
+      c.sr,
+      0,
+      players ** -0.7,
+    )
   }
   return out
 }

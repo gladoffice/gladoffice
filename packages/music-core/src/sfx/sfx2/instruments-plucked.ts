@@ -201,7 +201,10 @@ export const guitars: Sfx1Module[] = [
       ])
       // a skipped note leads into the third beat
       notes.push([5 * 0.34 + 0.225, 38, 0.45, 0.06])
-      return room(c, soften(picks(c, s, 'dbpizz', notes, { hard: 8 }), 2), 0.4, 0.09)
+      const x = picks(c, s, 'dbpizz', notes, { hard: 14 })
+      // the growl of a close microphone, which small loudspeakers need to show the notes
+      mix(x, svf(x, c.sr, 'band', 650, 0.6), c.sr, 0, 2.2)
+      return room(c, soften(x, 2), 0.4, 0.09)
     },
   ),
   piece(
@@ -585,11 +588,11 @@ export const world: Sfx1Module[] = [
   piece('erhu-glide', 'Erhu glide', 'erhu', 3.5, 'erhu, china, sad, fiddle, longing', (c, s) => {
     const notes: Blown[] = [
       [0, 69, 0.55, 0.8, -1.2],
-      [0.55, 72, 0.4, 0.9, 0, 0.1],
-      [0.95, 74, 0.8, 1, 0, 0.12],
-      [1.75, 72, 0.14, 0.85, 0, 0.04],
-      [1.89, 69, 0.26, 0.8, 0, 0.06],
-      [2.15, 67, 0.95, 0.85, 0, 0.12],
+      [0.55, 76, 0.7, 1, 0, 0.16],
+      [1.25, 74, 0.16, 0.85, 0, 0.05],
+      [1.41, 69, 0.34, 0.85, 0, 0.1],
+      [1.75, 71, 0.3, 0.8, 0, 0.08],
+      [2.05, 64, 1.05, 0.85, 0, 0.16],
     ]
     const x = line(c, s, 'erhu', notes, {
       rise: 0.08,
