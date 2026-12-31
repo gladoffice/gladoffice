@@ -4069,9 +4069,9 @@ Recognize text…`.
     background job's words: `upscaleWorking`, `upscaleProgress`, `upscaleCloseStops`), the
     worker and the model load on first use. The first open carries only the Crop flyout's
     arrow, the editor's yielding of its keys to another package's modal (`aria-modal`), the
-    background job's Escape rule and the tab's `onBusy` hand-over. The command, the step, the dialog, its client and the tile maths
-    are one chunk, `upscale` (`apps/web/config/shared-helpers.ts`, `upscaleParts`; the AI's
-    `upscale` op loads it too), and the page side it shares with Remove background (the
+    background job's Escape rule and the tab's `onBusy` hand-over. The command, the dialog, its client and the tile maths
+    are one chunk, `upscale` (`apps/web/config/shared-helpers.ts`, `upscaleParts`); the step, which
+    the AI's `upscale` op takes without the command, is in `image-size`; and the page side it shares with Remove background (the
     cut-out's client and the channel to the worker) is one chunk, `cutout-client`. Acceptance
     (`apps/web/tests/shared-helpers.test.ts`): `its command, dialog, client and tile maths are
 one chunk on use; the worker side stays out`.
@@ -4757,7 +4757,9 @@ another` (`apps/web/tests/shared-helpers.test.ts`).
   Rollup could no longer count on the editor being there and cut its first open in two. They are a
   chunk of their own now (`image-outside`), which `long-actions` imports, so it is still fetched
   while idle and kept offline. A module that loads without the editor joins no editor chunk and
-  imports no `src/late/words.ts`. Moved out besides, all of it used by later parts alone: a new
+  imports no `src/late/words.ts`. The image ops that a batch recipe runs did the same again
+  (2026-12-31): the stroke engine and the mask helpers they take are `image-paint`, and Smart
+  Upscale's step is with `image-size`. Moved out besides, all of it used by later parts alone: a new
   size, a start again and several steps as one (`src/doc-steps.ts`, in the same chunk), the Layers column's icons and
   helpers, Colorize's call, and the English of command, filter, adjustment and history step names:
   the menus, the History panel, the shortcuts list, the command search and the assistant, which
