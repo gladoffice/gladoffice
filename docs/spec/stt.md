@@ -192,7 +192,8 @@ inside one`, `Chinese follows the UI script`.
 - `client.test.ts`: `the first use reports what is still to download until every piece is
 stored`, `in the apps the models download from our site and the runtime is there`, `a build
 that lists no model says so, and a list that cannot be fetched rejects`, `a worker whose runtime
-failed is replaced for the next request`.
+failed is replaced for the next request`, `a worker whose runtime failed is replaced once a Cancel
+ends its last request`.
 - `protocol.test.ts`: `a cancelled first download answers AbortError and the next request opens
 again`, `a model that failed to open is opened again for the next request`, `a runtime that
 failed is opened again for the next request, not after a Cancel`, `the desktop app’s runtime is
@@ -210,7 +211,8 @@ the hash, folders included`.
 transcribed asks before its captions go in`, `Transcribe speech offers Retry when the models
 cannot be checked`; `speech-sound.test.ts` `takes one clip alone, at its place in the video, and
 says where it plays`, `tells a moved or replaced clip from an unrelated change`, `refuses more than an hour of files
-before it decodes one`; browser
+before it decodes one`, `counts a recording played at two speeds once`, `a Cancel while the lengths
+are read is a Cancel, however long the files are`; browser
   (`e2e/web/video-transcribe.spec.ts`) `Transcribe speech runs behind the editor, and Cancel
 stops it`, `Transcribe speech replaces the captions with the words of a narration` (skipped
   while the build has no `stt` pack).
