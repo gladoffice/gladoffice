@@ -72,7 +72,14 @@ field is an empty line, not a chip`
 ## 3. Watermarks
 
 Word's text watermark is a VML WordArt shape (`v:shape` with a `v:textpath string`, shapetype
-136 "plain text", `fitshape`): the string's glyphs are stretched to fill the shape box.
+136 "plain text", `fitshape`): the string is stretched to the shape box.
+
+- **Size.** For a string without small letters (DRAFT), the font size is the height of the box, the font's descent stands at its foot, and
+  the advance width of the string is the width of the box, so capitals fill about two thirds of
+  the height (measured in Word's PDFs of eight watermarks in Calibri, Arial and SimSun). With
+  `trim="t"`, as the WordArt gallery writes it, the ink of the letters fills the box. A
+  string with small letters is drawn that way too: Word sets it by a rule not known yet (`Airplane`
+  smaller than its box, `xxxx` larger than its font size: `textWatermark`, `tdf138739`).
 
 - **Paint.** The shape's paint follows VML's defaults, in any header and in the body:
   - fill: `filled="f"` paints no fill; otherwise `fillcolor`, else the `v:fill color`, else VML's
@@ -102,6 +109,7 @@ Tests:
   - `a body watermark in a Watermarks sdt floats centred on the margin box, rotated and behind the text`
 - `packages/docs-core/tests/textbox-wordart.test.ts`:
   - `a WordArt textbox renders the stretched SVG string instead of its paragraphs`
+  - `a trimmed WordArt and one with small letters fill the box with their ink`
   - `the WordArt SVG carries the outline and fill opacity`
 
 ## 4. Page, column and section breaks

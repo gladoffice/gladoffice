@@ -143,10 +143,10 @@ const svgHex = (hex: string | undefined, fallback: string): string =>
   /^[0-9a-fA-F]{6}$/.test(hex ?? '') ? `#${hex}` : fallback
 
 /**
- * WordArt string stretched onto a w x h box: the string's glyph ink box
- * (canvas measureText) is scaled to the box, which is how Word's textpath
- * fitshape draws it (tall narrow "DRAFT" across a wide box). Attributes of
- * the <svg> and its <text>; null when the environment cannot measure text.
+ * WordArt string stretched onto a w x h box as Word draws a watermark: the font size is the
+ * box's height with the descent at its foot, the advance width its width. With textpath
+ * trim, or small letters (Word's rule for those is not known), the glyph ink box is scaled
+ * to the box instead. Attributes of the <svg> and its <text>; null when the environment cannot measure text.
  */
 export function wordArtSvgParts(
   wa: WordArtPaint,
@@ -161,16 +161,17 @@ export function wordArtSvgParts(
   const styleKw = wa.italic ? 'italic' : 'normal'
   inkCtx.font = `${styleKw} ${weight} 100px ${family}`
   const m = inkCtx.measureText(wa.text)
-  const left = m.actualBoundingBoxLeft ?? 0
-  const inkW = left + (m.actualBoundingBoxRight ?? m.width)
-  const ascent = m.actualBoundingBoxAscent ?? 0
-  const inkH = ascent + (m.actualBoundingBoxDescent ?? 0)
-  if (!(inkW > 0) || !(inkH > 0)) return null
+  const ink = wa.trim || wa.text !== wa.text.toUpperCase()
+  const left = ink ? (m.actualBoundingBoxLeft ?? 0) : 0
+  const textW = ink ? left + (m.actualBoundingBoxRight ?? m.width) : m.width
+  const ascent = ink ? (m.actualBoundingBoxAscent ?? 0) : 100 - (m.fontBoundingBoxDescent ?? 25)
+  const textH = ink ? ascent + (m.actualBoundingBoxDescent ?? 0) : 100
+  if (!(textW > 0) || !(textH > 0)) return null
   const r = (v: number) => Math.round(v * 1000) / 1000
   return {
     svg: { width: String(w), height: String(h), viewBox: `0 0 ${w} ${h}` },
     text: {
-      transform: `scale(${r(w / inkW)} ${r(h / inkH)}) translate(${r(left)} ${r(ascent)})`,
+      transform: `scale(${r(w / textW)} ${r(h / textH)}) translate(${r(left)} ${r(ascent)})`,
       'font-family': family,
       'font-size': '100',
       'font-weight': weight,

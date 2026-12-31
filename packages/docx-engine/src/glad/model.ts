@@ -47,6 +47,8 @@ export interface WordArtPaint {
   strokeHex?: string
   /** outline width in CSS px */
   strokeWidthPx?: number
+  /** textpath trim: the ink of the letters fills the box, not their line */
+  trim?: true
 }
 
 /** Where an anchored SmartArt or chart sits relative to its anchor paragraph */
