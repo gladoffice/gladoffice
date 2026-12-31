@@ -10,7 +10,7 @@ export type SmartArtLayout = DiagramLayout
 
 /**
  * A diagram group in a `width` × `height` box at 0, 0 (the caller places it): `diagram`,
- * or the layout's sample outline with `label` in every node.
+ * in its own layout, or the layout's sample outline with `label` in every node.
  */
 export function smartArt(
   layout: SmartArtLayout,
@@ -20,5 +20,5 @@ export function smartArt(
   diagram: Diagram = sampleDiagram(layout, label),
   look?: GraphLook,
 ): GroupElement {
-  return diagramGroup({ ...diagram, layout }, width, height, look)
+  return diagramGroup(diagram, width, height, look)
 }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { Diagram } from '@gladoffice/diagram-core'
+import { isGraphLayout, mermaidText, type Diagram } from '@gladoffice/diagram-core'
 import { effectsOf } from '../animation/effects'
 import { isNumberInput, isResult } from '../calc/model'
 import { autofitOf } from '../components/canvas/textResize'
@@ -119,7 +119,8 @@ export interface ElementSummary {
   calc?: TextCalc
   /** websites and apps (auto-layout.md): a group's auto layout, a child's sizing, the breakpoints */
   autoLayout?: AutoLayout
-  diagram?: Diagram
+  /** `mermaid`: a mind map or a flowchart as Mermaid text */
+  diagram?: Diagram & { mermaid?: string }
   layout?: LayoutChild
   responsive?: Responsive
   children?: ElementSummary[]
@@ -169,6 +170,9 @@ export function summarize(el: CanvasElement): ElementSummary {
             nodes: syncDiagramText(el).nodes.map((n) =>
               n.picture ? { ...n, picture: srcSummary(n.picture) } : n,
             ),
+            ...(isGraphLayout(el.diagram.layout)
+              ? { mermaid: mermaidText(syncDiagramText(el)) }
+              : {}),
           },
         }
       : {}),

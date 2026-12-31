@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // A diagram's outline as text and back (docs/spec/diagrams.md, Outline text).
+import { readMermaid, type MermaidText } from './mermaid'
 import {
   DiagramOpError,
   isFlowchart,
@@ -14,7 +15,7 @@ import {
 
 /** the text's rules, for the agents' tool texts */
 export const OUTLINE_SYNTAX =
-  'one line a node, two spaces a level; in a flowchart (Start) and (End), {Decision} or a line ending in ?, whose children are its branches, [Yes] before the text labels the link into it, " -> Text" after it links to the node with that text, also back'
+  'one line a node, two spaces a level; in a flowchart (Start) and (End), {Decision} or a line ending in ?, whose children are its branches, [Yes] before the text labels the link into it, " -> Text" after it links to the node with that text, also back; or Mermaid flowchart or mindmap text, which sets the layout too'
 
 /** a list's mark, which an outline copied from elsewhere may have; alone it is an empty node */
 const BULLET = /^[-*•](?:\s+|$)/
@@ -86,9 +87,11 @@ function parseLine(line: string, first: boolean) {
 /**
  * The diagram `text` says. Lines are matched with `previous` in order, so an unchanged line keeps
  * its node whole and a changed one its id and picture (the look on the page goes by the id).
- * More lines than a diagram holds are refused, never cut off.
+ * More lines than a diagram holds are refused, never cut off. Mermaid text brings its own layout.
  */
 export function diagramFromText(layout: DiagramLayout, text: string, previous?: Diagram): Diagram {
+  const mermaid = readMermaid(text)
+  if (mermaid) return fromMermaid(mermaid, previous?.nodes ?? [])
   const flow = isFlowchart(layout)
   const rows = text
     .split(/\r?\n/)
@@ -139,6 +142,44 @@ export function diagramFromText(layout: DiagramLayout, text: string, previous?: 
       else node.text += ` -> ${lines(t.raw)}`
     }
   }
+  tidyLinks(nodes)
+  return { layout, nodes }
+}
+
+/** what Mermaid text says that a diagram does not hold; none for an outline of ours */
+export const notUnderstood = (text: string): string[] => [
+  ...new Set(readMermaid(text)?.skipped ?? []),
+]
+
+/** the nodes keep the id and picture of the old one with their id, else with their text */
+function fromMermaid({ layout, nodes: read }: MermaidText, old: readonly DiagramNode[]): Diagram {
+  if (!read.length) throw new DiagramOpError('the Mermaid text has no node')
+  if (read.length > MAX_DIAGRAM_NODES)
+    throw new DiagramOpError(`a diagram holds at most ${MAX_DIAGRAM_NODES} nodes`)
+  const was = new Map<DiagramNode, DiagramNode>()
+  const left = new Set(old)
+  for (const key of ['id', 'text'] as const)
+    for (const n of read) {
+      const same = was.has(n) ? undefined : [...left].find((o) => o[key] === n[key])
+      if (!same) continue
+      was.set(n, same)
+      left.delete(same)
+    }
+  let next = Number(nextNodeId(old).slice(1))
+  // a mindmap may name two nodes alike
+  const fresh = read.map((n) => was.get(n)?.id ?? `n${next++}`)
+  const ids = new Map(read.map((n, i) => [n.id, fresh[i]!]))
+  const nodes = read.map((n, i): DiagramNode => {
+    const { picture, collapsed } = was.get(n) ?? {}
+    return {
+      ...n,
+      id: fresh[i]!,
+      level: Math.min(n.level, MAX_DIAGRAM_LEVEL),
+      ...(picture ? { picture } : {}),
+      ...(collapsed ? { collapsed } : {}),
+      ...(n.links ? { links: n.links.map((l) => ({ ...l, to: ids.get(l.to)! })) } : {}),
+    }
+  })
   tidyLinks(nodes)
   return { layout, nodes }
 }

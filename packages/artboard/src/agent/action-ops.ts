@@ -18,6 +18,7 @@ import {
   DiagramOpError,
   MAX_DIAGRAM_LEVEL,
   MAX_DIAGRAM_NODES,
+  notUnderstood,
   NODE_KINDS,
   OUTLINE_SYNTAX,
   type DiagramOp,
@@ -232,6 +233,12 @@ function smartArtOp(op: Extract<ActionOp, { op: 'editSmartArt' }>): DiagramOp {
   return checkDiagramOp({ op: action, id: node, kind: op.kind, to: op.to, text: op.text })
 }
 
+/** what a Mermaid outline says that the diagram does not have */
+const leftOut = (outline = '') => {
+  const left = notUnderstood(outline)
+  return left.length ? { leftOut: left } : {}
+}
+
 /** a diagram group's node ids and the text box of each drawn node */
 const diagramIds = (group: GroupElement) => ({
   nodes: group.diagram?.nodes.map((n) => n.id) ?? [],
@@ -308,7 +315,13 @@ export function applyActionOp(doc: ArtboardDocument, op: ActionOp): OpRecord {
       fitScriptFonts([{ elements: [group] }])
       const list = doc.pages[at]!.elements
       list.splice(op.index ?? list.length, 0, group)
-      return { op: op.op, page: doc.pages[at]!.id, created: group.id, ...diagramIds(group) }
+      return {
+        op: op.op,
+        page: doc.pages[at]!.id,
+        created: group.id,
+        ...diagramIds(group),
+        ...leftOut(outline),
+      }
     }
     case 'editSmartArt': {
       const { el, page } = element(doc, op.id)
@@ -316,7 +329,13 @@ export function applyActionOp(doc: ArtboardDocument, op: ActionOp): OpRecord {
       const look = graphLook(doc, doc.pages.indexOf(page))
       const r = refusing(() => editDiagram(el, smartArtOp(op), look))
       fitScriptFonts([{ elements: [el] }])
-      return { op: op.op, id: el.id, ...(r.nodeId ? { node: r.nodeId } : {}), ...diagramIds(el) }
+      return {
+        op: op.op,
+        id: el.id,
+        ...(r.nodeId ? { node: r.nodeId } : {}),
+        ...diagramIds(el),
+        ...leftOut(op.action === 'setOutline' ? op.text : undefined),
+      }
     }
     case 'recolorDesign': {
       if (op.font && !fontFamilies().includes(op.font))

@@ -404,8 +404,9 @@ export function editDiagram(group: DiagramGroup, op: DiagramOp, look: GraphLook 
   const previous = partsOf(group)
   const was = syncDiagramText(group)
   const { diagram, nodeId } = applyDiagramOp(was, op)
-  const restyle = op.op === 'setLayout'
-  if (restyle) group.name = nameOf(op.layout)
+  // an outline in Mermaid's text brings its layout
+  const restyle = op.op === 'setLayout' || diagram.layout !== was.layout
+  if (restyle) group.name = nameOf(diagram.layout)
   const { width, height } = group
   const { children, parts } = isGraphLayout(diagram.layout)
     ? drawGraph(diagram, width, height, look, previous, restyle ? undefined : was)

@@ -8,6 +8,7 @@ import {
 } from '@gladoffice/diagram-core'
 import { editor } from '../store/editorStore.svelte'
 import { applyDesignOps } from '../agent/design-ops'
+import { summarize } from '../agent/element-summary'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import type {
   ArtboardDocument,
@@ -336,6 +337,26 @@ describe('mind maps and flowcharts on a page', () => {
     // another layout gives all its look
     act({ layout: 'mind-map' }, 'n2')
     expect(of<LineElement>('line').some((l) => l.endCap === 'triangle')).toBe(false)
+  })
+
+  it('Mermaid text sets the layout and what is left out is named', () => {
+    const doc = createDocument({ width: 1000, height: 800 })
+    const page = doc.pages[0]!.id
+    const text = 'flowchart LR\nA([Go]) --> B{Good?}\nB -->|Yes| C\nB -->|No| A\nstyle A fill:#f00'
+    const made = applyDesignOps(doc, [
+      { op: 'addSmartArt', page, layout: 'mind-map', outline: text },
+    ])
+    if ('failure' in made) throw new Error(JSON.stringify(made.failure))
+    expect(made.records[0]).toMatchObject({ leftOut: ['style A fill:#f00'] })
+    const g = made.doc.pages[0]!.elements[0] as GroupElement
+    expect(g.diagram!.layout).toBe('flowchart-right')
+    expect(g.name).toBe('Flowchart, left to right')
+    expect(summarize(g).diagram!.mermaid).toContain('-->|"No"| n1')
+    const map = run(made.doc, [
+      { op: 'editSmartArt', id: g.id, action: 'setOutline', text: 'mindmap\n  Root\n    Good?' },
+    ]).pages[0]!.elements[0] as GroupElement
+    expect(map.diagram!.layout).toBe('mind-map')
+    expect(map.children.some((c) => c.type === 'line' && c.endCap === 'triangle')).toBe(false)
   })
 
   it('only nodes outside a branch can take it', () => {

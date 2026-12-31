@@ -2,9 +2,10 @@
 // @vitest-environment jsdom
 // The SmartArt layout gallery and node panel Slides and Docs share (docs/spec/smartart.md).
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { DIAGRAM_LAYOUTS, type DiagramAction } from '@gladoffice/diagram-core'
 import DiagramLayoutGallery from '../src/svelte/DiagramLayoutGallery.svelte'
+import DiagramMermaid from '../src/svelte/DiagramMermaid.svelte'
 import DiagramNodePanel from '../src/svelte/DiagramNodePanel.svelte'
 
 let host: ReturnType<typeof mount> | undefined
@@ -65,6 +66,32 @@ it('the node panel enables what diagram-core can apply and sends the action', ()
   expect(document.querySelector('[data-a="picture"]')).toBeNull()
   by('addChild').click()
   expect(sent).toEqual(['addChild'])
+})
+
+it('the outline is copied as Mermaid text, and what a pasted one loses is listed', async () => {
+  const write = vi.fn(async () => {})
+  vi.stubGlobal('navigator', { clipboard: { writeText: write } })
+  const props = (text: string) => ({
+    layout: 'mind-map' as const,
+    text,
+    valid: true,
+    label: (s: string) => s,
+  })
+  host = mount(DiagramMermaid, { target: document.body, props: props('Root\n  A') })
+  flushSync()
+  expect(document.querySelector('[data-mermaid-left]')).toBeNull()
+  const button = document.querySelector<HTMLButtonElement>('[data-command="diagram.copyMermaid"]')!
+  button.click()
+  await vi.waitFor(() => expect(button.textContent).toBe('Copied'))
+  expect(write).toHaveBeenCalledWith('mindmap\n  n1["Root"]\n    n2["A"]')
+  await unmount(host)
+  host = mount(DiagramMermaid, {
+    target: document.body,
+    props: props('flowchart TD\nA --> B\nclick A call()'),
+  })
+  flushSync()
+  expect(document.querySelector('[data-mermaid-left]')!.textContent).toBe('click A call()')
+  vi.unstubAllGlobals()
 })
 
 it('a flowchart step has a kind and its outline a button', async () => {

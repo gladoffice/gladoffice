@@ -64,6 +64,35 @@ moved, and the nth changed line between two unchanged ones takes the nth node th
 text says nothing of kinds, labels and links, so an edit keeps them. A link whose target is not
 found stays as text. More than 500 lines are refused.
 
+### Mermaid text
+
+`diagramFromText` also takes Mermaid text, known by its first line: `flowchart` or `graph` with a
+direction (or with a link below it), or `mindmap` with one node under it. It sets the layout: `LR`
+and `RL` the flowchart from left to right, any other direction the one downwards. A node keeps the
+id and picture of the old one with its id, else with its text. Our own code reads this subset:
+
+- **`flowchart`:** nodes `id`, `id[text]` and all other brackets. `{text}` is a decision; `(text)`
+  with two or three brackets and `([text])` a start when no link reaches it and an end when none
+  leaves it; every other shape is a step. A text may be quoted, with `<br>` and `#quot;` or `#35;`.
+  Links `-->`, `---`, `-.->`, `==>`, `--x`, `--o`, longer ones and `<-->` (two links), each drawn as
+  one plain arrow; `-->|text|` and `-- text -->`; chains, `a & b`, several statements with `;`.
+- **`mindmap`:** a tree by its indents, any shape.
+- Comments, front matter and a Markdown fence are passed over.
+
+What else it says is left out and named: `subgraph`, styles, classes and clicks, `direction`, icons,
+`BT` and `RL`, invisible links, a link from a node to itself, a second one between the same two
+nodes, more than 20 links from a node, and any statement not understood. The nodes in a `subgraph`
+are read. The dialog lists it as the text is typed, an op returns it (`leftOut`).
+
+A flowchart there is a graph. The outline is made by walking it from its starts: a decision's ways
+are its branches up to where they come together again. Then the links that this order draws
+(`flowsOf`) are compared with the text's, and a node where they differ gets `links`; so every link of the
+text is drawn, and no other. A step where the way stops is an end when another node comes after it,
+and a decision with one way out that is not to the node after it is a step.
+
+`mermaidText(diagram)` writes the same subset, collapsed branches open: **Copy as Mermaid** in the
+Outline dialog, and `diagram.mermaid` in `design read`.
+
 ## Layouts
 
 Sizes are worked out in ems from an estimate of the text's width (no DOM), then the whole drawing
@@ -112,7 +141,7 @@ box's height or a fourteenth of its width; it has no smallest size: a large diag
   the mind map's root or on a link, with Alt, Ctrl or ⌘ (a copy) or Shift, and by the arrow keys; a
   node has no place and no resize handles of its own. A link's label is typed in place; emptied, it is gone.
 - **Node panel:** the buttons SmartArt has, a flowchart's node kind (Step, Start, Decision, End)
-  and **Outline…**, a dialog with the outline text. Its button is one undo step.
+  and **Outline…**, a dialog with the outline text, which takes Mermaid text too. Its button is one undo step.
 - Everything above is a diagram-core op through the same undoable path as SmartArt's.
 
 ### Collapsing a branch
@@ -163,7 +192,7 @@ list show kinds, labels and links.
 ## Not in this version
 
 Notes and icons on nodes, swimlanes, free
-places, Mermaid text, an outline kept in `.pptx`, a node's text inside its PowerPoint shape, theme
+places, an outline kept in `.pptx`, a node's text inside its PowerPoint shape, theme
 colours for a diagram in Docs.
 
 ## Acceptance
@@ -183,7 +212,13 @@ text`; tests/ops.test.ts: `kinds, labels and links are ops, and remove drops lin
 into it`;
 tests/ooxml.test.ts: `a flowchart comes back from its Word data part`.
 
-packages/artboard/src/smartart/graph.test.ts: `links are connectors glued to their nodes`, `the look
+packages/diagram-core/tests/mermaid.test.ts: `a flowchart comes in as an outline that draws its
+links`, `every link of a graph is drawn, and no other`, `shapes, quotes, entities, line breaks and
+all kinds of links are read`, `what is not understood is named and the rest is read`, `a mindmap comes
+in by its indents`, `a diagram comes back from its Mermaid text`.
+
+packages/artboard/src/smartart/graph.test.ts: `Mermaid text sets the layout and what is left out is
+named`, `links are connectors glued to their nodes`, `the look
 is the theme's and the user's own look stays`, `a changed kind takes its shape and colour`, `a label
 typed on the page is kept`, `a node picture is an image in its box`, `an edit that typed nothing is no
 step`, `a changed text keeps the runs beside what changed`, `a flowchart that was a pyramid for a

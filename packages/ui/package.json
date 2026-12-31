@@ -81,6 +81,7 @@
     "./svelte/CanvasScrollbars.svelte": "./src/svelte/CanvasScrollbars.svelte",
     "./svelte/ColorDropdown.svelte": "./src/svelte/ColorDropdown.svelte",
     "./svelte/DiagramLayoutGallery.svelte": "./src/svelte/DiagramLayoutGallery.svelte",
+    "./svelte/DiagramMermaid.svelte": "./src/svelte/DiagramMermaid.svelte",
     "./svelte/DiagramNodePanel.svelte": "./src/svelte/DiagramNodePanel.svelte",
     "./svelte/ColorPicker.svelte": "./src/svelte/ColorPicker.svelte",
     "./svelte/CurveLane.svelte": "./src/svelte/CurveLane.svelte",

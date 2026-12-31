@@ -49,13 +49,12 @@ interface Run {
 
 const SQUARE = { width: 6, height: 2.4 }
 
-export function flowchart(
-  nodes: readonly DiagramNode[],
-  right: boolean,
-  width: number,
-  height: number,
-  hides: ReadonlyMap<string, number>,
-): Graph {
+/** the links the outline's order draws */
+export const flowsOf = (nodes: readonly DiagramNode[]): readonly Flow[] =>
+  runsOf(nodes, false).flows
+
+/** the nodes in one column, and the links their order draws */
+function runsOf(nodes: readonly DiagramNode[], right: boolean) {
   const boxes = nodes.map((node) => {
     const decision = node.kind === 'decision'
     const round = node.kind === 'start' || node.kind === 'end'
@@ -71,7 +70,6 @@ export function flowchart(
       decision ? { width: 7, height: 4 } : SQUARE,
     )
   })
-  const at = new Map(nodes.map((n, i) => [n.id, i]))
   const long = (i: number) => (right ? boxes[i]!.width : boxes[i]!.height)
   const broad = (i: number) => (right ? boxes[i]!.height : boxes[i]!.width)
   const labelSize = (text: string) => {
@@ -150,7 +148,20 @@ export function flowchart(
 
   const top = childIndexes(nodes, -1)
   const whole = place(top, 0, [], false)
-  const turns = columns(top)
+  return { boxes, long, broad, labelSize, along, across, flows, top, whole }
+}
+
+export function flowchart(
+  nodes: readonly DiagramNode[],
+  right: boolean,
+  width: number,
+  height: number,
+  hides: ReadonlyMap<string, number>,
+): Graph {
+  const runs = runsOf(nodes, right)
+  const { boxes, long, broad, labelSize, along, across, flows, whole } = runs
+  const at = new Map(nodes.map((n, i) => [n.id, i]))
+  const turns = columns(runs.top)
 
   /** where the top run turns into a new column, and how each part moves */
   function columns(items: readonly number[]): Set<number> {

@@ -297,6 +297,10 @@ export const pl = {
   ribbonSmartArtDecision: 'Decision',
   ribbonSmartArtEnd: 'End',
   ribbonSmartArtOutline: 'Outline…',
+  ribbonSmartArtMermaid: 'Mermaid flowchart or mindmap text works here too.',
+  ribbonSmartArtMermaidLeft: 'Left out of the Mermaid text:',
+  ribbonSmartArtMermaidCopy: 'Copy as Mermaid',
+  ribbonSmartArtMermaidCopied: 'Copied',
   ribbonSmartArtOutlineMap:
     'One text a line. Two spaces before a line put it below the line above.',
   ribbonSmartArtOutlineFlow:

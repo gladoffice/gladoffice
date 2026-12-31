@@ -1181,6 +1181,11 @@ export default {
   'Open branch': 'Open branch',
   Decision: 'Decision',
   'Outline…': 'Outline…',
+  'Mermaid flowchart or mindmap text works here too.':
+    'Mermaid flowchart or mindmap text works here too.',
+  'Left out of the Mermaid text:': 'Left out of the Mermaid text:',
+  'Copy as Mermaid': 'Copy as Mermaid',
+  Copied: 'Copied',
   'One text a line. Two spaces before a line put it below the line above.':
     'One text a line. Two spaces before a line put it below the line above.',
   'One step a line; two spaces before a line make it an answer of the decision above. (Text) is a start or an end, a line that ends in ? is a decision, [Yes] before a text labels the arrow to it, and -> Text after it draws an arrow to that step.':
