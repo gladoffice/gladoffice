@@ -3522,6 +3522,10 @@ function tableModelXml(
   if (model.cellMarTwips !== undefined) {
     tblPr = setTblPrChild(tblPr, 'w:tblCellMar', cellMar || null)
   }
+  if (!originalTblPr && model.rowBandSize) {
+    const bandSize = `<w:tblStyleRowBandSize w:val="${model.rowBandSize}"/>`
+    tblPr = setTblPrChild(tblPr, 'w:tblStyleRowBandSize', bandSize)
+  }
   if (model.tableLook) {
     tblPr = setTblPrChild(tblPr, 'w:tblLook', tableLookXml(model.tableLook))
   } else if (model.tblStyleId && !/<w:tblLook[\s/>]/.test(tblPr)) {

@@ -315,6 +315,7 @@ const COPIED_CELL_ATTRS = [
   'borders',
   'vAlign',
   'cellMar',
+  'styleCellMar',
   'textDirection',
   'noWrap',
   'align',

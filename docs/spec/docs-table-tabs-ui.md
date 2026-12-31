@@ -52,8 +52,12 @@ Tests (`apps/docs/tests/table-style-place.test.ts`): `a table %s looks after %s 
 `typing in a styled table, and a new row in a plain one, change no look`,
 `with Track Changes on, the looks are no change of their own`,
 `with Track Changes on, Reject All puts a split table back whole`.
-Three things of a style stay as they were until the file is opened again: the cell margins of one of
-its parts, the paragraph spacing of one, and the height of a row with a height of its own whose
+The cell margins of a style's part go by the place too: they are the style's (`styleCellMar`), never
+saved as a cell's own (`a new row beside the header saves no margin of the style, and the cells their
+own`). A new table made from one with its own number of rows per band saves that number (`both tables of
+a split table keep their own rows per band`).
+Two things of a style stay as they were until the file is opened again: the paragraph spacing of one
+of its parts, and the height of a row with a height of its own whose
 lines change.
 
 The move handle at a table's top-left corner selects the whole table as a node

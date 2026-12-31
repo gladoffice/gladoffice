@@ -2018,6 +2018,8 @@ export interface TableCell {
   richParas?: TableParagraph[]
   /** this cell's margin overrides (w:tcMar) */
   cellMarTwips?: CellMargins
+  /** those of them that a part of the table style gives; never saved */
+  styleMarTwips?: CellMargins
   /** nested tables inside this cell (shown as read-only sub-tables; bytes kept faithful by the outer table) */
   nestedTables?: TableModel[]
   /** anchored shapes/textboxes inside cell paragraphs (display-only; Word grows the row to hold them) */

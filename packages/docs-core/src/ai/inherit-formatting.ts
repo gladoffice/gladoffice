@@ -292,6 +292,7 @@ const CELL_STYLE_ATTRS = [
   'vAlign',
   'borders',
   'cellMar',
+  'styleCellMar',
   'textDirection',
 ] as const
 
