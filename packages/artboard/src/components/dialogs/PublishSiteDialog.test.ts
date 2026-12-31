@@ -145,7 +145,14 @@ it('a failure is said and the fields stay', async () => {
 }, 60_000)
 
 // docs/spec/publish-sign-in.md, 2
-it('a sign-in takes the token’s place, and several accounts are one choice', async () => {
+const OFFERED = 'dialog[open] [data-sign-in="offered"]'
+const offered = () =>
+  vi.waitFor(() => expect(document.querySelector(OFFERED)).toBeTruthy(), LONG).then(() => {})
+const pressSign = (name: string) =>
+  flushSync(() => document.querySelector<HTMLElement>(`dialog[open] [data-sign-${name}]`)!.click())
+
+/** a main process where a person can sign in, to two accounts */
+function withSignIn() {
   const main = desktop()
   const answer = main.fake.answer
   const accounts = [
@@ -153,7 +160,9 @@ it('a sign-in takes the token’s place, and several accounts are one choice', a
     { id: 'b'.repeat(32), name: 'Work' },
   ]
   let as: string | undefined
-  main.fake.answer = (command, args, body) => {
+  const seen = { lists: 0, end: undefined as Promise<object> | undefined }
+  main.fake.answer = async (command, args, body) => {
+    if (command === 'publish_forget_token') as = undefined
     if (command === 'publish_status')
       return {
         token: as !== undefined,
@@ -162,26 +171,69 @@ it('a sign-in takes the token’s place, and several accounts are one choice', a
         ...(as !== undefined && { as }),
       }
     if (command === 'sign_in_start') return { address: 'https://dash.cloudflare.com/oauth2/auth' }
-    if (command === 'sign_in_end') return { as: (as = '') }
-    if (command === 'sign_in_choices') return accounts
+    if (command === 'sign_in_end') return (await seen.end) ?? { as: (as = '') }
+    if (command === 'sign_in_choices') return (seen.lists++, accounts)
     return answer(command, args, body)
   }
+  return Object.assign(main, { seen })
+}
+
+it('a sign-in takes the token’s place, and several accounts are one choice', async () => {
+  const main = withSignIn()
   await openEditor([createText({ id: 'h', text: 'Bakery' })], { kind: 'site' })
   const other = { account: 'b'.repeat(32), name: 'bakery' }
   editor.outside((doc) => void (doc.site = { publish: { cloudflare: other } }))
   ui.dialog = 'publish-site'
-  const offered = 'dialog[open] [data-sign-in="offered"]'
-  await vi.waitFor(() => expect(document.querySelector(offered)).toBeTruthy(), LONG)
+  await offered()
   expect(part('token')).toBeNull()
   expect(part<HTMLButtonElement>('go')!.disabled).toBe(true)
-  document.querySelector<HTMLButtonElement>(offered)!.click()
+  pressSign('in="offered"')
   await shown('account')
+  expect(main.seen.lists).toBe(1)
   // the one the document was published to
   expect(part('account')!.textContent).toContain('Work')
   expect(part('forget')).toBeNull()
   press('go')
   await shown('address')
   expect(main.asked[0]!.args).toEqual({ name: 'bakery', published: other, account: other.account })
+}, 60_000)
+
+it('Sign out takes the accounts along, and a token out of sight is not used', async () => {
+  const main = withSignIn()
+  await openEditor([createText({ id: 'h', text: 'Bakery' })], { kind: 'site' })
+  ui.dialog = 'publish-site'
+  await offered()
+  const go = () => part<HTMLButtonElement>('go')!
+  pressSign('in-token')
+  await type('token', 'cf-token')
+  expect(go().disabled).toBe(false)
+  // the browser is open: the field is out of sight
+  let end = (_: object) => {}
+  main.seen.end = new Promise((resolve) => (end = resolve))
+  pressSign('in="offered"')
+  await vi.waitFor(() =>
+    expect(document.querySelector('dialog[open] [data-sign-in="waiting"]')).toBeTruthy(),
+  )
+  expect(go().disabled).toBe(true)
+  end({ failed: 'cancelled' })
+  await offered()
+  expect(part('token')).toBeNull()
+  expect(go().disabled).toBe(true)
+
+  main.seen.end = undefined
+  pressSign('in="offered"')
+  await shown('account')
+  // none of the two is chosen
+  expect(go().disabled).toBe(true)
+  pressSign('out')
+  await offered()
+  expect(part('account')).toBeNull()
+  pressSign('in-token')
+  await type('token', 'cf-token')
+  await type('name', 'bakery')
+  press('go')
+  await shown('address')
+  expect(main.asked[0]!.args).toEqual({ name: 'bakery', token: 'cf-token' })
 }, 60_000)
 
 it('only a website has the row', async () => {

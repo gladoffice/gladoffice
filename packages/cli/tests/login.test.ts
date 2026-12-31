@@ -2,10 +2,10 @@
 // docs/spec/publish-sign-in.md, 5. GitHub and Cloudflare are the core's own fakes.
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { SIGN_IN_CLIENTS } from '@gladoffice/cloud-storage/sign-in-clients'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { GITHUB_TOKEN } from '../../cloud-storage/tests/fake-github'
 import { fakeSignIn } from '../../cloud-storage/tests/fake-sign-in'
-import { SIGN_IN_CLIENTS } from '../../cloud-storage/src/sign-in-clients'
 import { runCli } from '../src/cli'
 import { signIns } from '../src/sign-ins'
 import { run, tempDir } from './helpers'
@@ -36,10 +36,14 @@ afterEach(() => {
 })
 
 const file = () => join(env.GLADOFFICE_CONFIG_DIR!, 'sign-in.json')
-/** the CLI's clock is the computer's: the sign-in was made hours ago */
-function later(hours: number) {
-  fake.state.now += hours * HOUR
-  vi.spyOn(Date, 'now').mockReturnValue(fake.state.now)
+/** signs in hours ago: the clock of now is the computer's, as the lock file's is */
+async function signedInAgo(hours: number) {
+  const now = Date.now()
+  fake.state.now = now - hours * HOUR
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(fake.state.now)
+  await run(['login', 'github'], { env })
+  clock.mockRestore()
+  fake.state.now = now
 }
 
 it('login github prints the code and keeps the sign-in for the user alone', async () => {
@@ -102,8 +106,7 @@ it('an environment variable wins over the sign-in', async () => {
 })
 
 it('two commands at once renew the token once', async () => {
-  await run(['login', 'github'], { env })
-  later(9)
+  await signedInAgo(9)
   // each has its own memory, as two processes have
   const tokens = await Promise.all([1, 2, 3].map(() => signIns(env).token('github')))
   expect(new Set(tokens)).toEqual(new Set(['github-access-2']))

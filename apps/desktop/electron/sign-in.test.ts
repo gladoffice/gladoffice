@@ -123,6 +123,57 @@ it('a new sign-in ends the one before, and Cancel ends the wait', async () => {
   expect(open).toHaveBeenCalledTimes(3)
 })
 
+/** answers to addresses that end so wait until `open` */
+function gate(state: ReturnType<typeof fakeSignIn>['state'], end: string) {
+  let open = () => {}
+  const opened = new Promise<void>((resolve) => (open = resolve))
+  const reached = vi.fn()
+  state.before = (address) => {
+    if (!address.endsWith(end)) return
+    reached()
+    return opened
+  }
+  return { open, reached: () => vi.waitFor(() => expect(reached).toHaveBeenCalled()) }
+}
+
+it('a sign-in cancelled while its name is asked for is not kept', async () => {
+  const { state, entries, call } = setup()
+  const name = gate(state, '/user')
+  await call('sign_in_start', { service: 'github', done: '' })
+  const end = call('sign_in_end')
+  await name.reached()
+  await call('sign_in_cancel')
+  name.open()
+  expect(await end).toEqual({ failed: 'cancelled' })
+  expect([...entries]).toEqual([])
+})
+
+it('the app closes once a renewal is kept, and does not wait for ever', async () => {
+  const { state, entries, call, signIn, publisher } = setup()
+  await signIn('github')
+  expect(publisher.signIns.writing()).toBeUndefined()
+  state.now += 9 * HOUR
+  const first = gate(state, '/access_token')
+  const list = call('sign_in_choices', { service: 'github' })
+  await first.reached()
+  const written = publisher.signIns.writing()
+  expect(written).toBeDefined()
+  first.open()
+  await written
+  expect(entries.get('github-token')).toContain('github-access-2')
+  await list
+  expect(publisher.signIns.writing()).toBeUndefined()
+
+  state.now += 9 * HOUR
+  const second = gate(state, '/access_token')
+  const late = call('sign_in_choices', { service: 'github' })
+  await second.reached()
+  await publisher.signIns.writing(5)
+  expect(entries.get('github-token')).toContain('github-access-2')
+  second.open()
+  await late
+})
+
 it('Work fully offline signs nobody in', async () => {
   const { app, log, open, call, signIn } = setup()
   app.noNetwork = true
@@ -179,7 +230,7 @@ it('a publish and an open website use the sign-in, after the native question', a
   expect(opened).toMatchObject({ repository: 'ada/bakery' })
   state.now += 9 * HOUR
   expect(await call('content_files', { id: opened.id })).toContainEqual([
-    'index.html',
+    'public/index.html',
     expect.any(String),
   ])
   expect(blocked).toEqual([])

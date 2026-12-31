@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { repositoryIn } from '@gladoffice/platform/github-place'
-  import { githubTokenPage } from '@gladoffice/platform/sign-in'
+  import { githubTokenPage, tokenShown } from '@gladoffice/platform/sign-in'
   import RepositoryChoice from '@gladoffice/ui/svelte/RepositoryChoice.svelte'
   import { signInText } from '@gladoffice/ui/svelte/sign-in-strings'
   import { locale } from '../i18n'
@@ -28,7 +28,7 @@
     {disabled}
     onend={() => target.accepted()}
   />
-{:else if target.status && (!target.status.signIn || target.byToken || target.kept)}
+{:else if target.inPage || tokenShown(target.status, target.byToken) || target.kept}
   <label class="field">
     <span class="label">{t('Repository')}</span>
     <input

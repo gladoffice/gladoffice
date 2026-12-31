@@ -48,9 +48,9 @@
   let status = $state.raw<PublishStatus>()
   let byToken = $state(false)
   const signedIn = $derived(status?.as !== undefined)
-  /** the steps with a token, not those with a sign-in */
-  const tokens = $derived(!status?.signIn || (!signedIn && (byToken || !!found)))
-  const step = $derived(tokens ? (found ? 3 : token ? 2 : 1) : signedIn ? 2 : 1)
+  /** a sign-in is one step, a token two */
+  const last = $derived(status?.signIn ? 2 : 3)
+  const step = $derived(signedIn || found ? last : token && last === 3 ? 2 : 1)
 
   const day = (at: number) =>
     new Intl.DateTimeFormat(currentLang(), { dateStyle: 'medium' }).format(at)
@@ -80,9 +80,9 @@
       if (status!.token && !signedIn && !failure?.token) void connect()
     })
   })
-  async function onSignedIn() {
-    wrong = undefined
-    byToken = false
+  /** somebody signed in or out: what failed or was found before was another's */
+  async function changed() {
+    wrong = found = undefined
     await readStatus()
     if (signedIn && view.repository) onconnect()
   }
@@ -130,99 +130,74 @@
   {#if wrong}<p class="failure" role="alert" data-content-failure>{wrong.text}</p>{/if}
 {/snippet}
 
-{#snippet signIn()}
-  <SignIn
-    service="github"
-    {status}
-    lang={currentLang()}
-    asks={!found}
-    bind:byToken
-    disabled={working}
-    onchange={onSignedIn}
-    onsignout={() => githubFromTheDesktop.forget().finally(readStatus)}
+<!-- how the person gets a token; where they can sign in instead, this and the field are the other way -->
+{#snippet tokenPage()}
+  <p>{t('tokenAbout')}</p>
+  <a
+    class="button primary"
+    href="{githubTokenPage(view.repository)}&expires_in=366"
+    target="_blank"
+    rel="noopener noreferrer">{t('openGithub')}<Icon icon={ExternalLink} size={16} /></a
   >
-    <!-- the token has steps of its own -->
-    {#snippet children()}{/snippet}
-  </SignIn>
+  <p>{t('onThatPage')}</p>
+  <ul class="there">
+    {@render sentence('tokenChoose')}
+    {@render sentence('tokenMake')}
+    <li>{t('tokenCopy')}</li>
+  </ul>
 {/snippet}
-
-<!-- how the person gets a token; where they can sign in instead, this is the other way -->
-{#snippet tokenSteps()}
-  <li aria-current={step === 1 ? 'step' : undefined}>
-    {@render head(1, t('stepToken'))}
-    {#if !found}
-      <div class="body">
-        <p>{t('tokenAbout')}</p>
-        <a
-          class="button primary"
-          href="{githubTokenPage(view.repository)}&expires_in=366"
-          target="_blank"
-          rel="noopener noreferrer">{t('openGithub')}<Icon icon={ExternalLink} size={16} /></a
-        >
-        <p>{t('onThatPage')}</p>
-        <ul class="there">
-          {@render sentence('tokenChoose')}
-          {@render sentence('tokenMake')}
-          <li>{t('tokenCopy')}</li>
-        </ul>
-      </div>
+{#snippet tokenField()}
+  <form
+    class="token"
+    novalidate
+    onsubmit={(event) => {
+      event.preventDefault()
+      if (token.trim()) void connect(token.trim())
+    }}
+  >
+    <input
+      type="password"
+      autocomplete="off"
+      aria-label={t('token')}
+      placeholder="github_pat_…"
+      bind:value={token}
+      onpaste={(event) => {
+        const text = event.clipboardData?.getData('text').trim()
+        if (!text || token) return
+        event.preventDefault()
+        token = text
+        void connect(text)
+      }}
+      disabled={working}
+      data-publish-token
+    />
+    {#if !electron()}
+      <label class="keep">
+        <input type="checkbox" bind:checked={remember} disabled={working} />
+        <span>{t('rememberIt')} <span class="note">{t('rememberNote')}</span></span>
+      </label>
     {/if}
-  </li>
-  <li aria-current={step === 2 ? 'step' : undefined}>
-    {@render head(2, t('stepPaste'))}
-    {#if found}
-      <p class="note body">
-        {t('tokenTaken')}
-        <button
-          type="button"
-          class="link"
-          onclick={() => {
-            found = undefined
-            byToken = true
-          }}>{t('anotherToken')}</button
-        >
-      </p>
-    {:else}
-      <form
-        class="body"
-        novalidate
-        onsubmit={(event) => {
-          event.preventDefault()
-          if (token.trim()) void connect(token.trim())
-        }}
-      >
-        <input
-          type="password"
-          autocomplete="off"
-          aria-label={t('token')}
-          placeholder="github_pat_…"
-          bind:value={token}
-          onpaste={(event) => {
-            const text = event.clipboardData?.getData('text').trim()
-            if (!text || token) return
-            event.preventDefault()
-            token = text
-            void connect(text)
-          }}
-          disabled={working}
-          data-publish-token
-        />
-        {#if !electron()}
-          <label class="keep">
-            <input type="checkbox" bind:checked={remember} disabled={working} />
-            <span>{t('rememberIt')} <span class="note">{t('rememberNote')}</span></span>
-          </label>
-        {/if}
-        {@render problem()}
-        <button
-          class="button"
-          class:primary={token}
-          disabled={working || !token.trim()}
-          data-content-connect>{t(working ? 'opening' : 'continue')}</button
-        >
-      </form>
-    {/if}
-  </li>
+    {@render problem()}
+    <button
+      class="button"
+      class:primary={token}
+      disabled={working || !token.trim()}
+      data-content-connect>{t(working ? 'opening' : 'continue')}</button
+    >
+  </form>
+{/snippet}
+{#snippet taken()}
+  <p class="note">
+    {t('tokenTaken')}
+    <button
+      type="button"
+      class="link"
+      onclick={() => {
+        found = undefined
+        byToken = true
+      }}>{t('anotherToken')}</button
+    >
+  </p>
 {/snippet}
 
 <div class="start" data-content-open>
@@ -252,20 +227,47 @@
     {/if}
   {/if}
 
-  {#if adding && status && !tokens}
+  {#if adding && status}
     <ol>
-      <li aria-current={signedIn ? undefined : 'step'}>
-        {@render head(1, t('stepSignIn'))}
-        <div class="body">
-          {#if !signedIn}
-            <p>{t('signInAbout')}</p>
-            {@render problem()}
-          {/if}
-          {@render signIn()}
-        </div>
-      </li>
-      <li aria-current={signedIn ? 'step' : undefined} class:later={!signedIn}>
-        {@render head(2, t('stepChoose'))}
+      {#if status.signIn}
+        <li aria-current={step === 1 ? 'step' : undefined}>
+          {@render head(1, t('stepSignIn'))}
+          <div class="body">
+            {#if found}
+              {@render taken()}
+            {:else if !signedIn && !byToken}
+              <p>{t('signInAbout')}</p>
+              {@render problem()}
+            {/if}
+            <SignIn
+              service="github"
+              {status}
+              lang={currentLang()}
+              asks={!found}
+              bind:byToken
+              disabled={working}
+              onchange={changed}
+              onsignout={() => githubFromTheDesktop.forget().finally(changed)}
+            >
+              {@render tokenPage()}
+              {@render tokenField()}
+            </SignIn>
+          </div>
+        </li>
+      {:else}
+        <li aria-current={step === 1 ? 'step' : undefined}>
+          {@render head(1, t('stepToken'))}
+          {#if !found}<div class="body">{@render tokenPage()}</div>{/if}
+        </li>
+        <li aria-current={step === 2 ? 'step' : undefined}>
+          {@render head(2, t('stepPaste'))}
+          <div class="body">
+            {#if found}{@render taken()}{:else}{@render tokenField()}{/if}
+          </div>
+        </li>
+      {/if}
+      <li aria-current={step === last ? 'step' : undefined} class:later={step !== last}>
+        {@render head(last, t('stepChoose'))}
         {#if signedIn}
           <form class="body" novalidate onsubmit={openTyped}>
             {@render problem()}
@@ -279,16 +281,7 @@
               >{t('open')}</button
             >
           </form>
-        {/if}
-      </li>
-    </ol>
-  {:else if adding && status}
-    {#if status.signIn && !found}{@render signIn()}{/if}
-    <ol>
-      {@render tokenSteps()}
-      <li aria-current={step === 3 ? 'step' : undefined} class:later={!found}>
-        {@render head(3, t('stepChoose'))}
-        {#if found}
+        {:else if found}
           <div class="body">
             {@render problem()}
             <ul class="sites" data-content-found>
@@ -442,15 +435,17 @@
     margin-top: var(--space-3);
     min-width: 0;
   }
-  p.body {
-    flex-flow: row wrap;
-    gap: 0 var(--space-3);
-    margin-top: 2px;
+  .token {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-5);
   }
   .body p {
     margin: 0;
   }
-  .body > :is(.sites, input, details) {
+  .body > :is(.sites, .token, details),
+  .token > input {
     width: 100%;
   }
   .there {

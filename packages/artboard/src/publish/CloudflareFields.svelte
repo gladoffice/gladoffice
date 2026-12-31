@@ -2,6 +2,7 @@
 <script lang="ts">
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { signInText } from '@gladoffice/ui/svelte/sign-in-strings'
+  import { untrack } from 'svelte'
   import { locale } from '../i18n'
   import { t } from './strings'
   import { permissionsNote, type CloudflareTarget } from './cloudflare.svelte'
@@ -12,7 +13,8 @@
 
   const uid = $props.id()
   $effect(() => {
-    if (target.signedIn) void target.readAccounts()
+    // with each status that is read, as the accounts are its own
+    if (target.status?.as !== undefined) untrack(() => void target.readAccounts())
   })
 
   const TOKEN_PAGE = `https://dash.cloudflare.com/profile/api-tokens?${new URLSearchParams({

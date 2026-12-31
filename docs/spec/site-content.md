@@ -64,8 +64,8 @@ three numbered steps; on a new device they are there at once under "Edit your we
 
 A kept token skips to 3. An address with a repository and no token shows 1 and 2 and then opens it.
 
-In the desktop app the first step is one button, "Sign in with GitHub" ([publish-sign-in.md](publish-sign-in.md)),
-and 1 and 2 stand behind "Use an access token instead". Somebody who signed in chooses among the repositories
+In the desktop app there are two steps. The first, "Connect to GitHub", is one button, "Sign in with GitHub"
+([publish-sign-in.md](publish-sign-in.md)), and what 1 and 2 have stands behind "Use an access token instead". Somebody who signed in chooses among the repositories
 GladOffice may use, in place of the list of 3.
 
 **B. The list.** At the side the website: its name, its address, its collections and single files by label, its

@@ -784,7 +784,14 @@ if (!app.requestSingleInstanceLock() || asksToClose(process.argv)) {
   app.on('quit', (_, exitCode) => {
     if (exitCode === 0) updates?.quitting()
   })
-  app.on('will-quit', () => {
+  let waited = false
+  app.on('will-quit', (event) => {
+    const written = waited ? undefined : publisher?.signIns.writing()
+    if (written) {
+      waited = true
+      event.preventDefault()
+      return void written.then(() => app.quit())
+    }
     phone.stop()
     quickbar?.stop()
     compute.stop()

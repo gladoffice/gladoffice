@@ -162,7 +162,7 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
       {
         site: this.asked(),
         document: this.document,
-        token: this.given(),
+        token: this.given,
         remember: this.remember,
       },
       onSent,

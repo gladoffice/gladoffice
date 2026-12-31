@@ -34,17 +34,19 @@
   let asks = $state(false)
   let page = $state<HTMLElement>()
 
+  /** `anew`: the person asks for it again, so a site that was turned down is opened once more */
   async function open(anew = false) {
     const { repository, branch } = view
     const known = anew ? undefined : siteAt(view)
-    failure = known?.refused === undefined ? undefined : { text: known.refused, token: true }
+    const refused = known?.refused
+    failure = refused?.said ? { text: refused.said, token: true } : undefined
     site = failure ? undefined : known
     const has = await hasToken().catch(() => false)
     asks = !site && (!repository || !!failure || !has)
     // a new entry that was saved has its own address since, which no event told
     if (failure && location.hash.startsWith('#/content?')) query = location.hash.split('?')[1]!
-    // forgotten, not turned down
-    if (failure && !has) failure = undefined
+    // forgotten, not turned down; a sign-in that ended is gone too, and is said
+    if (failure && !refused?.signedOut && !has) failure = undefined
     if (site || asks) return
     try {
       const found = await openSite({ repository, branch })

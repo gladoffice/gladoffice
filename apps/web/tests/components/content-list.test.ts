@@ -88,12 +88,10 @@ it('in the desktop app a person signs in and chooses a website, or gives a token
   })
   try {
     site = harness()
-    const signingIn = await find('[data-sign-in="offered"]')
+    await find('[data-sign-in="offered"]')
     expect(document.querySelector('[data-publish-token]')).toBeNull()
     ;(await find('[data-sign-in-token]')).click()
     await find('[data-publish-token]')
-    await find('[data-sign-in="offered"]')
-    expect(signingIn.isConnected).toBe(false)
     ;(await find('[data-sign-in="offered"]')).click()
     expect((await find('[data-sign-in-name]')).textContent).toContain('ada')
     expect(document.querySelector('[data-publish-token]')).toBeNull()

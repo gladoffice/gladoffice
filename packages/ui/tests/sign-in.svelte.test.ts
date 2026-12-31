@@ -104,7 +104,13 @@ it('a failure is said and the button is there again', async () => {
 })
 
 it('a repository made meanwhile is chosen when the window gets the focus', async () => {
-  const props = $state({ repository: '', name: 'my site', lang: 'en', onend: vi.fn() })
+  const props = $state({
+    repository: '',
+    name: 'my site',
+    lang: 'en',
+    disabled: false,
+    onend: vi.fn(),
+  })
   const repositories = (...names: string[]) => names.map((name) => ({ id: name, name }))
   let answer: unknown = repositories()
   fakeElectron(() => answer)
@@ -119,6 +125,9 @@ it('a repository made meanwhile is chosen when the window gets the focus', async
       },
       name: props.name,
       lang: props.lang,
+      get disabled() {
+        return props.disabled
+      },
       onend: props.onend,
     },
   })
@@ -138,9 +147,24 @@ it('a repository made meanwhile is chosen when the window gets the focus', async
   answer = repositories('ada/new', 'ada/one')
   back()
   await vi.waitFor(() => expect(props.repository).toBe('ada/new'))
+  // a publish runs: its place stays, also when the list was asked for just before
+  let give = (_: unknown) => {}
+  answer = new Promise((resolve) => (give = resolve))
+  back()
+  props.disabled = true
+  flushSync()
+  give(repositories('ada/late', 'ada/new', 'ada/one'))
+  answer = repositories('ada/late', 'ada/new', 'ada/one')
+  await new Promise((resolve) => setTimeout(resolve))
+  back()
+  await new Promise((resolve) => setTimeout(resolve))
+  expect(props.repository).toBe('ada/new')
+  props.disabled = false
+  flushSync()
+  await vi.waitFor(() => expect(props.repository).toBe('ada/late'))
   answer = { failed: 'signed-out' }
   back()
   await shown('repository-failure')
   expect(props.onend).toHaveBeenCalledOnce()
-  expect(props.repository).toBe('ada/new')
+  expect(props.repository).toBe('ada/late')
 })

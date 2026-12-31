@@ -5,7 +5,7 @@
     newRepositoryPage,
     signInChoices,
   } from '@gladoffice/platform/sign-in'
-  import { onMount } from 'svelte'
+  import { untrack } from 'svelte'
   import Select from './Select.svelte'
   import { signInFailure, signInText, type SignInText } from './sign-in-strings.svelte'
 
@@ -37,8 +37,9 @@
   let reading = false
 
   async function read() {
-    if (reading) return
+    if (reading || disabled) return
     reading = true
+    const before = repository
     const answer = await signInChoices('github').catch((error: unknown) => ({
       failed: 'refused' as const,
       detail: String(error),
@@ -50,13 +51,19 @@
       return
     }
     failure = undefined
+    // a publish has begun: what is new waits for the next time
+    if (disabled) return
     const found = answer.map(({ name }) => name)
     const added = names && found.filter((each) => !names!.includes(each))
+    names = found
+    // the person chose one meanwhile
+    if (repository !== before) return
     if (added?.length === 1) repository = added[0]!
     else if (!repository.trim() && found.length === 1) repository = found[0]!
-    names = found
   }
-  onMount(() => void read())
+  $effect(() => {
+    if (!disabled) untrack(() => void read())
+  })
 
   const options = $derived([
     { value: '', label: text(names || failure ? 'chooseRepository' : 'loading'), disabled: true },

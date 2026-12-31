@@ -6,6 +6,7 @@
     cancelSignIn,
     signInEnd,
     startSignIn,
+    tokenShown,
     type SignInService,
     type SignInStep,
   } from '@gladoffice/platform/sign-in'
@@ -58,6 +59,7 @@
   async function signIn() {
     failure = undefined
     copied = false
+    byToken = false
     busy = true
     try {
       const begun = await startSignIn(service, text('goBack'))
@@ -128,7 +130,7 @@
       </div>
     </div>
   {:else}
-    {#if !status.signIn || byToken}{@render children()}{/if}
+    {#if tokenShown(status, byToken)}{@render children()}{/if}
     {#if status.signIn}
       <div class="row">
         <button
