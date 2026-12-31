@@ -1,10 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { Check } from 'lucide'
   import { untrack } from 'svelte'
   import { FEATURE_VIDEO } from '@gladoffice/platform/features'
-  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
-  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { locale, t } from '../../i18n'
   import { editor } from '../../store/editorStore.svelte'
   import { CameraChoice } from '../../talk/camera-choice.svelte'
@@ -16,8 +13,10 @@
   import { getEditorConfig } from '../config'
   import { toast } from '../overlays.svelte'
   import { clock } from '../show/clock'
+  import Choice from '../ui/Choice.svelte'
   import Modal from '../ui/Modal.svelte'
   import { ui } from '../uiState.svelte'
+  import CameraPicture from './CameraPicture.svelte'
   import TalkCameraLook from './TalkCameraLook.svelte'
   import {
     canRecordVoice,
@@ -160,20 +159,6 @@
   const tooLong = $derived((recording?.duration ?? 0) > VIDEO_MAX)
 </script>
 
-{#snippet box(checked: boolean, label: string, change: (on: boolean) => void, name: string)}
-  <input
-    type="checkbox"
-    class="sr-only"
-    {checked}
-    onchange={(e) => change(e.currentTarget.checked)}
-    {...{ [`data-talk-${name}`]: '' }}
-  />
-  <span aria-hidden="true" class="artboard-checkbox" class:on={checked}>
-    <Icon icon={Check} size={12} strokeWidth={3} />
-  </span>
-  {label}
-{/snippet}
-
 <Modal {open} onClose={close} title={t('Record the presentation')} width={440}>
   <div class="record-talk" data-record-talk>
     {#if recording}
@@ -225,53 +210,20 @@
       )}
       {#if recording}{t('Recording again replaces the recording.')}{/if}
     </p>
-    <label class="choice with-presenter">
-      {@render box(presenter, t('Presenter view'), (on) => (presenter = on), 'presenter')}
-    </label>
-    <label class="choice">
-      {@render box(
-        !!camera.stream || camera.asking,
-        t('Camera'),
-        (on) => void camera.turn(on),
-        'camera',
-      )}
-    </label>
-    {#if camera.stream}
-      <div class="camera">
-        <video
-          data-talk-preview
-          autoplay
-          playsinline
-          muted
-          aria-label={t('Camera picture')}
-          {@attach (node) => {
-            node.srcObject = camera.stream
-          }}
-        ></video>
-        <div class="camera-side">
-          {#if camera.devices.length > 1}
-            <Select
-              label={t('Camera')}
-              data-talk-device
-              value={camera.device}
-              options={camera.devices.map((d) => ({ value: d.deviceId, label: d.label }))}
-              onchange={(e) => void camera.turn(true, e.currentTarget.value)}
-            />
-          {/if}
-          <p class="hint">
-            {t('Your picture is kept in this presentation too, about {size} a minute.', {
-              size: megabytes(CAMERA_MB_A_MINUTE),
-            })}
-          </p>
-        </div>
-      </div>
-    {:else if camera.error}
-      <p role="alert" class="error">
-        {camera.error === 'denied'
-          ? t('Camera access was denied. Allow it in the browser to use it.')
-          : t('The camera could not be used.')}
-      </p>
-    {/if}
+    <div class="with-presenter">
+      <Choice
+        checked={presenter}
+        label={t('Presenter view')}
+        change={(on) => (presenter = on)}
+        data-talk-presenter
+      />
+    </div>
+    <CameraPicture
+      {camera}
+      hint={t('Your picture is kept in this presentation too, about {size} a minute.', {
+        size: megabytes(CAMERA_MB_A_MINUTE),
+      })}
+    />
     {#if error}<p role="alert" class="error">{error}</p>{/if}
     <div class="gladoffice-dialog-actions">
       <button type="button" onclick={close}>{t('Cancel')}</button>
@@ -332,43 +284,10 @@
     color: var(--color-danger);
   }
 
-  .choice {
-    display: flex;
-    cursor: pointer;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
   /* a second window: not on a phone (quality.md) */
   @media (width < 40rem) {
     .with-presenter {
       display: none;
     }
-  }
-
-  .camera {
-    display: flex;
-    gap: 0.75rem;
-  }
-
-  .camera video {
-    width: 10rem;
-    aspect-ratio: 16 / 9;
-    flex-shrink: 0;
-    border-radius: 0.5rem;
-    background-color: var(--color-show);
-    object-fit: cover;
-  }
-
-  .camera-side {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .sr-only:focus-visible + .artboard-checkbox {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
   }
 </style>

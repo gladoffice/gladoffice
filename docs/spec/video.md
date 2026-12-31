@@ -3442,3 +3442,79 @@ is a layer of its own with its clock`; (`agent/video-lightfield.test.ts`) `addLi
 a light field filling the scene`, `keyLightField refuses an unknown path and clamps values`;
 (`e2e/web/video-lightfield.spec.ts`) `a light field plays in a video and the exported MP4's
 frames change`.
+
+## 15. Screen recording and zooms
+
+Decision 2026-12-31. In a video, Elements › Video and audio › Screen recording records the
+screen as a scene, with the person's voice and camera when they ask for them, and zooms in where
+things happen. In the other kinds the button records at once and inserts a video, as before
+(editors/design-objects.md, Screen Recording). Size budget of the first version: 850 source
+lines with the desktop part, tests not counted; all of it loads on use.
+
+- **The dialog** ("Record the screen"): Microphone, Camera (its picture and the choice of camera
+  are those of Record a talk, `CameraPicture.svelte`) and "Zoom in where things happen", which is
+  on; Cancel and Record. The microphone and the camera are off until they are chosen. It says that
+  a recording is at most 10 minutes long (a scene's limit) and stays on this device.
+- **Record.** The browser asks first what to share, as its question needs the press; then the
+  microphone is opened. If that is refused the sharing ends and the dialog says why. The bar with
+  the time and Stop recording is the one the other kinds have; the browser's own Stop sharing ends
+  it too, and it ends by itself after 10 minutes. The limit is counted by the recorder's own
+  pieces, one a second: the page is in the background then, where timers hardly run.
+- **What lands**, in one undo step: the scene the recording was started on when it is empty, else
+  a new scene after it, as long as the recording, with
+  - the recording as a video element, as large as the scene takes it, centred;
+  - the camera's picture over it, muted, in the corner and shape a recorded talk begins with
+    (`talk/camera.ts`);
+  - the voice as a clip on the Voice lane.
+
+  All three are ordinary clips. A recording the video cannot take (it cannot be read, or the
+  video is 30 minutes long already) is offered as files, the voice and the camera too.
+
+- **Zooms** follow as an undo step of their own, so that undoing them keeps the recording: they
+  are looked for once the recording is safe in the document, and a long one takes a while. Each is
+  a Custom motion step on the recording's element (`params.zoomPath`), which the timeline's
+  keyframe lane and the Animate panel move, change and delete as any other. A toast says that they
+  came, or that there was nothing to zoom in on. A recording that was trimmed, split or deleted
+  meanwhile gets none.
+- **Where things happen.** What can be known depends on where GladOffice runs:
+  - A browser tells a page nothing of the pointer outside it. So the recording itself is watched:
+    two frames a second, 320 × 180, each compared with the one before. A change of a few pixels
+    (a caret, a clock) is nothing; one of more than a fifth of the picture (a page turned, a
+    window opened, scrolling) is a change of view; else its place is where most of it is.
+  - The desktop app reads the pointer (Electron's `screen`) ten times a second while a whole
+    screen is recorded, and uses that. It knows no window's place, and no pointer over other
+    programs on Wayland or behind macOS's own picker: there the recording is watched as in a
+    browser. The pointer's clicks are not known; nothing is installed to hear them.
+  - From these marks (`video/action-zooms.ts`): marks that stay within 45 % of the picture's width
+    and height, less than 2.5 s apart, for a second or more are one place. The camera is on it from
+    its first mark to 1.5 s after its last, or until the view changes. It zooms to 2×, less
+    where the place is wide.
+- **The camera's way** (`video/zoom-path.ts`): 0.8 s in, 0.8 s out, and straight from one place to
+  the next when there is no time for both. The scaled element always covers its own box, so a
+  place at the edge is shown at the edge. At most 31 places a step (a step holds 64 keyframes).
+- **Agents, CLI and MCP.** The video op `zoomPath {id, stops: [{at, until, x, y, scale?}]}` writes
+  the same steps on any element: the times are ms on the scene's clock (`at`: the camera is there),
+  `x` and `y` the place in % of the element, `scale` 1.1 to 6 (default 2). Called again it replaces
+  what it wrote. An agent says where the places are; it cannot record a screen.
+- **Not in this step:** the marks of a clip that was recorded elsewhere, the pointer drawn larger
+  or smoothed, clicks shown, a part of the screen, recordings longer than a scene, a countdown.
+
+Acceptance: (`video/zoom-path.test.ts`) `the camera is on each place at its time and back at rest
+after it`, `the zoomed element covers its own box, also for a place at the edge`, `it goes straight
+from place to place when there is no time to zoom out`, `a zoom at the scene's end stays until
+the cut`, `more places than a step holds go on in the next one`;
+(`video/action-zooms.test.ts`) `typing in one place is one zoom, from its first change to a moment
+after the last`, `a pointer that only passes gives no zoom`, `a change of view ends the zoom`,
+`two places far apart are two stops the camera has time to reach`, `a caret and a clock are nothing,
+a turned page is a change of view`, `the place of a change is where most of it is`;
+(`media/screenRecording.test.ts`) `a recording ends by itself at its limit`;
+(`video/screen-scene.test.ts`) `a recording fills an empty scene, with the camera over it and the
+voice on its lane`, `a scene that holds something stays, and the recording is the next one`;
+(`components/dialogs/record-screen.test.ts`) `Record asks for the screen first, then the
+microphone, and only for what was chosen`, `a microphone refused ends the sharing and says so`,
+`the recording lands in one undo step and its zooms in another`, `a recording the video cannot take
+is offered as files`, `on the desktop the zooms follow the pointer`, `closing the editor lets every device go`;
+(`agent/video-zoom.test.ts`) `zoomPath zooms in on each place and replaces what it wrote before`,
+`zoomPath refuses places that overlap or leave the scene`; E2E (`e2e/web/record-screen.spec.ts`, a
+drawn canvas for the screen): `a recorded screen is a scene that zooms in on what changed`.
+Desktop: desktop-electron.md, Sharing the screen.

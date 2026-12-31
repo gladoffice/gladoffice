@@ -5,7 +5,6 @@
 import { t } from '../i18n'
 import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '../types'
 import type { TalkRecording } from '../types-show'
-import { createMedia } from '../media/media'
 import { createShape } from '../utils/factory'
 import { uid } from '../utils/id'
 import { pageHeight } from '../utils/pages'
@@ -14,7 +13,8 @@ import { MAX_KEYFRAMES } from '../animation/effects/keyframes'
 import { LASER, LASER_OPACITY, laserRadius, showPen } from '../components/show/ink-look'
 import { talkScenes } from './scenes'
 import { SCENE_MIN } from '../video/model'
-import { cameraBox, cameraClips } from './camera'
+import { cameraClips } from './camera'
+import { cameraPicture } from './camera-picture'
 
 /** the black and white screens of `start` to `end`, over everything on the page */
 function screens(
@@ -156,8 +156,7 @@ function pictures(
 ) {
   const { camera } = talk
   if (!camera || camera.hidden?.includes(id)) return []
-  const { shape } = camera
-  const box = cameraBox(camera, { width: doc.width, height: pageHeight(doc, page) })
+  const slide = { width: doc.width, height: pageHeight(doc, page) }
   const clips = cameraClips(talk)
   return clips.flatMap(({ src, at, duration, offset, cut }, k) => {
     // its last picture stands until the next clip's first: no flicker between them
@@ -166,29 +165,13 @@ function pictures(
     const joined = !cut && next - (at + duration) < SCENE_MIN
     const until = joined ? next : at + duration
     if (at >= end || until <= start) return []
-    const el = createMedia({
-      kind: 'video',
-      src,
-      mimeType: src.slice('data:'.length, src.indexOf(';')),
-      name: t('Camera picture'),
-      ...box,
-    })
     const time = {
       ...(at > start ? { start: Math.round(at - start) } : {}),
       ...(until < end ? { end: Math.round(until - start) } : {}),
     }
     return [
       {
-        ...el,
-        duration,
-        fit: 'cover' as const,
-        clipShape:
-          shape === 'round'
-            ? { circle: [50, 50, 50] as [number, number, number] }
-            : {
-                inset: [0, 0, 0, 0] as [number, number, number, number],
-                round: Math.round(box.height * 0.08),
-              },
+        ...cameraPicture(src, duration, camera, slide),
         clip: {
           muted: true as const,
           still: true as const,

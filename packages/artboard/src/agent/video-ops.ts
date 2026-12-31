@@ -93,6 +93,7 @@ import {
   isCursorOp,
   type CursorOp,
 } from './video-cursor'
+import { ZOOM_NOTES, ZOOM_SCHEMAS, applyZoomOp, isZoomOp, type ZoomOp } from './video-zoom'
 
 const ms = (what: string) => z.number().describe(`${what}, ms ≥ 0`)
 const lane = z.enum(AUDIO_TRACKS).describe('music, sfx (sound effects) or voice')
@@ -234,11 +235,13 @@ const SCHEMAS = {
   ...TRANSCRIBE_SCHEMAS,
   // a pointer moved like a hand (docs/spec/video.md, 6, Cursor path)
   ...CURSOR_SCHEMAS,
+  // the camera over a screen recording (docs/spec/video.md, 15)
+  ...ZOOM_SCHEMAS,
 }
 
 type VideoOp = Exclude<
   { [K in keyof typeof SCHEMAS]: z.infer<(typeof SCHEMAS)[K]> }[keyof typeof SCHEMAS],
-  CaptionOp | ClipOp | FilmOp | LightFieldOp | SpeechOp | TranscribeOp | CursorOp
+  CaptionOp | ClipOp | FilmOp | LightFieldOp | SpeechOp | TranscribeOp | CursorOp | ZoomOp
 >
 
 /** a value outside its range: the op is refused naming the range */
@@ -410,12 +413,22 @@ function clipOf(doc: ArtboardDocument, id: string): AudioClip {
 
 function applyVideoOp(
   doc: ArtboardDocument,
-  op: VideoOp | CaptionOp | ClipOp | FilmOp | LightFieldOp | SpeechOp | TranscribeOp | CursorOp,
+  op:
+    | VideoOp
+    | CaptionOp
+    | ClipOp
+    | FilmOp
+    | LightFieldOp
+    | SpeechOp
+    | TranscribeOp
+    | CursorOp
+    | ZoomOp,
   context: OpContext,
 ): OpRecord {
   if (isSpeechOp(op)) return applySpeechOp(doc, op, context)
   if (isTranscribeOp(op)) return applyTranscribeOp(doc, op, context)
   if (isCursorOp(op)) return applyCursorOp(doc, op)
+  if (isZoomOp(op)) return applyZoomOp(doc, op)
   if (isCaptionOp(op)) return applyCaptionOp(doc, op)
   if (isFilmOp(op)) return applyFilmOp(doc, op)
   if (isLightFieldOp(op)) return applyLightFieldOp(doc, op)
@@ -634,6 +647,7 @@ const NOTES = [
   ...FILM_NOTES,
   ...LIGHTFIELD_NOTES,
   ...CURSOR_NOTES,
+  ...ZOOM_NOTES,
 ]
 
 const PROMPT =
@@ -651,7 +665,15 @@ const VIDEO_OPS: DesignOpGroup = {
     applyVideoOp(
       doc,
       op as
-        VideoOp | CaptionOp | ClipOp | FilmOp | LightFieldOp | SpeechOp | TranscribeOp | CursorOp,
+        | VideoOp
+        | CaptionOp
+        | ClipOp
+        | FilmOp
+        | LightFieldOp
+        | SpeechOp
+        | TranscribeOp
+        | CursorOp
+        | ZoomOp,
       context,
     ),
   describe: describeVideo,
