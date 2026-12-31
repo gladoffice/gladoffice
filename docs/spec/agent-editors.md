@@ -1005,6 +1005,25 @@ say which lines changed, in the interface language`).
 
 - Edits are refused in Slide Master view; the agent edits masters from the slides with the
   master ops (Slide masters and layouts, below).
+- **The veil** (decision 2026-12-31). While one batch of the AI's edits runs (one edit call, of
+  the panel's assistant or an outside AI) for longer than half a second, a veil lies over the
+  canvas with "AI is editing…" and **Stop**; a shorter one shows nothing, so nothing flickers. It
+  goes with the batch, not with the run: an outside AI pauses inside a run to look and think. It
+  covers the canvas only: the page list, the wheel, a finger or the middle button still turn,
+  scroll and zoom the page; a press, a drop and a menu on the canvas do nothing. It never takes
+  the focus, and typing goes on; an edit the user makes meanwhile makes the batch refuse itself,
+  as always ([agent-rpc.md](agent-rpc.md)). A screen reader hears it once for each batch that
+  shows it. Stop takes the veil away at once; the batch then changes nothing (what one had
+  already put in place stays), the panel's run ends as with its own Stop, and an outside AI is
+  told that the user pressed Stop, for every call until it ends its run (`tab_end_run`).
+  Work that holds the page itself, with no wait in it, cannot show the veil. Code:
+  `agent/changes.ts`, `components/canvas/AgentVeil.svelte`; `batch` of the shared surface.
+  Acceptance (`packages/artboard/src/components/canvas/AgentVeil.test.ts`): `a batch over half a
+second shows the veil, which goes with the batch`; `a batch under half a second shows nothing,
+then or later`; `Stop takes the veil away, changes nothing and ends the run`; `the veil is
+announced once and leaves the focus where it is`; `the canvas under the veil still scrolls, and
+takes no press`; `packages/ai-web/tests/agent-session-transcript.test.ts`: `the editor's own Stop
+ends the run as the panel's does`.
 - Context: name, kind, size, page count, current page and the selected elements. The
   document context names the selection in a line of its own (page, ids and text) and
   says that "this", "it" or "the selected …" in the request mean those elements, so an
