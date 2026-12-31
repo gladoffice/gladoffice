@@ -69,7 +69,7 @@ The resonances move smoothly from phone to phone. The vowels' come from publishe
 the note's own frequency, as singers do. The level is computed from the resonances at every step, so a
 high "ee" is as loud as a low "ah".
 
-Size budget: 900 source lines without the data. No first open loads the words' part: it is in the
+Size budget: 1,200 source lines without the data, a quarter of them the letter tables. No first open loads the words' part: it is in the
 render Worker.
 
 ## Limits, left open
@@ -87,8 +87,9 @@ need are loaded`.
 
 `packages/music-core/tests/sing-phrases.test.ts`: `a syllable is held over the notes without words`,
 `the second time a bar is played it sings the second verse`, `a chord sings the same words in
-lines of their own`, `a rest ends a phrase and a long phrase ends before a word`, `consonants sound before
-the beat and the vowel on it`, `a track without words sings la`, `another instrument's events carry
+lines of their own`, `a rest ends a phrase and a long phrase ends before a word`, `a phrase ends where a
+section with its own mix or a cut tail starts`, `consonants sound before the beat and the vowel on
+it`, `a grace note takes the syllable of its main note`, `a track without words sings la`, `another instrument's events carry
 no words`.
 
 `packages/music-core/tests/instruments/singer.test.ts`: the family checks, `the singer's vowels have
