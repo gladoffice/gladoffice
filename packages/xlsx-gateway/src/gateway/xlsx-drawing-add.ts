@@ -104,7 +104,7 @@ export async function resolveChartPivotSource(
   chart: ChartAdd,
 ): Promise<ChartAdd> {
   const path = chart.pivotTablePath
-  if (path === undefined || !/^xl\/pivotTables\/[^/]+\.xml$/.test(path)) return chart
+  if (path === undefined || (!GLAD && !/^xl\/pivotTables\/[^/]+\.xml$/.test(path))) return chart
   if (!(await pkg.has(path))) return chart
   const name =
     /<pivotTableDefinition\b[^>]*\bname="([^"]+)"/.exec(await pkg.readText(path))?.[1] ?? undefined

@@ -26,6 +26,7 @@ import {
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { columnsOf } from '@gladoffice/xlsx-gateway/glad/filter-parts'
+import { partsNamedBy } from '@gladoffice/xlsx-gateway/glad/save-parts'
 import { pivotBlock } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import {
   pivotCacheReadsFromTable,
@@ -70,9 +71,9 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
   const states = new Map<string, SheetFileState>()
   const tables: FileTable[] = []
   const caches = await Promise.all(
-    (await entries.paths())
-      .filter((path) => /\/pivotCacheDefinition[^/]*\.xml$/i.test(path))
-      .map((path) => entries.readText(path)),
+    [...(await partsNamedBy(entries, 'pivotCacheDefinition'))].map((path) =>
+      entries.readText(path),
+    ),
   )
   for (const sheet of sheets) {
     if (!sheet.path) continue

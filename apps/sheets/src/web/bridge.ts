@@ -283,7 +283,7 @@ export async function createSheetsBridge(
     } else {
       // the archive crosses once; the hash is the opened file's, taken from the worker's copy
       const digest = client.run<string>('digest', [client.hold(file.bytes)])
-      // part names the relationships spell in other letter case (part-case.ts)
+      // part names the relationships spell in other letter case (part-case-task.ts)
       const renamed = await client.run<Uint8Array | null>(
         'partCase',
         [client.hold(file.bytes), saved],

@@ -127,7 +127,8 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
       { op: 'setDataValidation', range: 'A5', validation: { kind: 'checkbox' } },
     ])
     expect(r.code, r.stdout).toBe(0)
-    const saved = (await parts(out)).get('xl/worksheets/Sheet1.xml')!
+    // under the name its relationship gives it (spreadsheet.md, Part names in any letter case)
+    const saved = (await parts(out)).get('xl/worksheets/sheet1.xml')!
     expect(saved).toMatch(/sqref="B2"/)
     expect(saved).toMatch(/sqref="A5"/)
   })

@@ -696,6 +696,9 @@ const pivotRefreshLayoutSchema = z
   })
   .strict()
 
+/// A pivot part's path; some producers store it at the package root.
+const pivotPartSchema = z.string().regex(/^[A-Za-z0-9._/-]+\.xml$/)
+
 /// Holds the shapes and Excel's own limits, no counts: it is the app's own data for its own
 /// worker, and a count refused here would leave the person unable to save (spreadsheet.md, Limits).
 export const workbookSaveRequestSchema = z
@@ -734,7 +737,7 @@ export const workbookSaveRequestSchema = z
     pageSetupStates: z.array(workbookPageSetupStateSchema),
     noteStates: z.array(workbookNoteStateSchema),
     /// pivotCacheDefinition paths to flag refreshOnLoad (recomputed pivots).
-    pivotCacheRefreshPaths: z.array(z.string().regex(/^xl\/[A-Za-z0-9._/-]+\.xml$/)),
+    pivotCacheRefreshPaths: z.array(pivotPartSchema),
     /// Pivot output-area expansion after layout growth: on save, the
     /// pivotTableDefinition's location ref is widened to newOutputRef (conflict
     /// checks fail closed in the gateway). When relayout (an A3 layout edit) is
@@ -745,8 +748,8 @@ export const workbookSaveRequestSchema = z
     pivotRefreshUpdates: z.array(
       z
         .object({
-          path: z.string().regex(/^xl\/[A-Za-z0-9._/-]+\.xml$/),
-          cachePath: z.string().regex(/^xl\/[A-Za-z0-9._/-]+\.xml$/),
+          path: pivotPartSchema,
+          cachePath: pivotPartSchema,
           sheetId: z.string().min(1),
           newOutputRef: z.string().min(3).max(64),
           layout: pivotRefreshLayoutSchema.optional(),
