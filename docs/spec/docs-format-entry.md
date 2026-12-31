@@ -23,6 +23,11 @@ offers nothing to save: a save or capture answers "not ready"
 (`EditorNotReadyError`, which the shell words in the user's language), and nothing
 marks the tab dirty. A body that cannot be read (or a document too large to open) is
 an open failure, with the message `appDocsInvalidPackage` (or `appDocTooLargeBlocks`).
+Code that did not arrive while the file opens is not the file's fault: the failure keeps
+the browser's own message, which the shell turns into its connection text (quality.md)
+(`code that does not arrive while a file opens fails the open with the browser's own
+message, before the mount returns` and `… after the mount returns`,
+`apps/docs/tests/open-code-missing.test.ts`).
 A failure before the mount returns rejects the mount; a later one releases the editor
 and reports the message through `EditorContext.onOpenFailed`. Either way the shell
 shows the tab's failure panel (shell.md, Opening). The editor never falls back to a

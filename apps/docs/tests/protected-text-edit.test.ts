@@ -110,7 +110,7 @@ describe('protected field and formula editing', () => {
     '<wps:txbx><w:txbxContent><w:p><w:r><w:t>In the box</w:t></w:r></w:p></w:txbxContent></wps:txbx>' +
     '</wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></mc:Choice><mc:Fallback/></mc:AlternateContent></w:r></w:p>'
   const AFTER = '<w:p><w:r><w:t>After</w:t></w:r></w:p>'
-  async function onPage(bodyXml: string, act: (editor: Editor) => void) {
+  async function onPage(bodyXml: string, act: (editor: Editor) => void | Promise<void>) {
     const { blocks } = await parseDocx(await buildDocx({ bodyXml }))
     const element = document.body.appendChild(document.createElement('div'))
     const editor = new Editor({
@@ -119,7 +119,7 @@ describe('protected field and formula editing', () => {
       content: blocksToPmDoc(blocks) as never,
     })
     try {
-      act(editor)
+      await act(editor)
     } finally {
       editor.destroy()
       element.remove()
@@ -178,6 +178,120 @@ describe('protected field and formula editing', () => {
           expect(editor.state.doc.child(1).textContent).toBe(type === 'keypress' ? 'n' : '')
           expect(editor.state.selection.$from.index(0)).toBe(1)
         })
+  })
+
+  describe('a composition over a selected caption', () => {
+    const compose = (editor: Editor, type: 'compositionstart' | 'compositionend') =>
+      editor.view.dom.dispatchEvent(new CompositionEvent(type, { bubbles: true }))
+    /** typed later than the time in which the history joins what follows */
+    const put = ({ view }: Editor, text: string) => {
+      const { compositionID } = (view as unknown as { input: { compositionID: number } }).input
+      const later = view.state.tr.setTime(Date.now() + 5000).setMeta('composition', compositionID)
+      view.dispatch(later.insertText(text))
+    }
+    /** the editor has read the end of the composition and what followed from it */
+    const settled = () => new Promise((resolve) => setTimeout(resolve, 100))
+    const start = (editor: Editor, isTracked = false) => {
+      editor.view.dispatch(editor.state.tr.insertText('!', editor.state.doc.content.size - 1))
+      const before = editor.state.doc
+      if (isTracked) editor.storage.trackChanges.enabled = true
+      editor.commands.setNodeSelection(0)
+      compose(editor, 'compositionstart')
+      expect(kinds(editor)).toHaveLength(before.childCount + 1)
+      return before
+    }
+
+    it.each([false, true])(
+      'cancelled leaves no line, for Redo neither (Track Changes: %s)',
+      (isTracked) =>
+        onPage(CAPTION + AFTER, async (editor) => {
+          const before = start(editor, isTracked)
+          compose(editor, 'compositionend')
+          await settled()
+          const isBefore = () => {
+            expect(editor.state.doc.eq(before)).toBe(true)
+            expect(editor.state.selection.toJSON()).toEqual({ type: 'node', anchor: 0 })
+          }
+          isBefore()
+          expect(editor.commands.redo()).toBe(false)
+          isBefore()
+          // the edit before it is the next that Undo takes, and Redo brings back
+          editor.commands.undo()
+          expect(editor.state.doc.textContent).toBe('After')
+          editor.commands.redo()
+          expect(editor.state.doc.eq(before)).toBe(true)
+        }),
+    )
+
+    it.each([false, true])(
+      'finished is one step of Undo and Redo with its line (Track Changes: %s)',
+      (isTracked) =>
+        onPage(CAPTION + AFTER, async (editor) => {
+          const before = start(editor, isTracked)
+          put(editor, '日本')
+          compose(editor, 'compositionend')
+          await settled()
+          const typed = editor.state.doc
+          expect(typed.child(1).textContent).toBe('日本')
+          expect(!!typed.child(1).attrs.paraMarkIns).toBe(isTracked)
+          const file = await parseDocx(await buildDocx({ bodyXml: CAPTION + AFTER }))
+          const plan = pmDocToSavePlan(editor.getJSON() as PmNode, file.blocks)
+          const { blocks } = await parseDocx(await saveDocx(file, plan.saveBlocks))
+          const texts = blocks.map((block) => block.fieldDisplay?.left ?? block.runs?.[0]?.text)
+          expect(texts.filter(Boolean)).toEqual(['Table 2. Budget', '日本', 'After!'])
+          editor.commands.undo()
+          expect(editor.state.doc.eq(before)).toBe(true)
+          editor.commands.redo()
+          expect(editor.state.doc.eq(typed)).toBe(true)
+        }),
+    )
+
+    it('ended by a click in an empty line keeps its text, and that line', () =>
+      onPage(CAPTION + '<w:p/>' + AFTER, async (editor) => {
+        start(editor)
+        put(editor, '日本')
+        compose(editor, 'compositionend')
+        editor.commands.setTextSelection(editor.state.doc.content.size - 9)
+        expect(editor.state.selection.$from.parent.content.size).toBe(0)
+        await settled()
+        expect(editor.state.doc.children.map((node) => node.textContent)).toEqual([
+          '',
+          '日本',
+          '',
+          'After!',
+        ])
+      }))
+
+    it('cancelled by a click elsewhere takes its line away and leaves the caret there', () =>
+      onPage(CAPTION + '<w:p/>' + AFTER, async (editor) => {
+        const before = start(editor)
+        compose(editor, 'compositionend')
+        editor.commands.setTextSelection(editor.state.doc.content.size - 3)
+        await settled()
+        expect(editor.state.doc.eq(before)).toBe(true)
+        expect(editor.state.selection.from).toBe(before.content.size - 3)
+      }))
+
+    it('cancelled after another edit takes only its own line away', () =>
+      onPage(CAPTION + AFTER, async (editor) => {
+        start(editor)
+        editor.view.dispatch(editor.state.tr.insertText('?', editor.state.doc.content.size - 1))
+        compose(editor, 'compositionend')
+        await settled()
+        expect(editor.state.doc.children.map((node) => node.textContent)).toEqual(['', 'After!?'])
+      }))
+
+    it('cancelled and begun again in its line keeps the text of the second', () =>
+      onPage(CAPTION + AFTER, async (editor) => {
+        start(editor)
+        compose(editor, 'compositionend')
+        compose(editor, 'compositionstart')
+        await settled()
+        put(editor, '日本')
+        compose(editor, 'compositionend')
+        await settled()
+        expect(editor.state.doc.child(1).textContent).toBe('日本')
+      }))
   })
 
   it('saving commits a field only after input and releases its old key handler', async () => {

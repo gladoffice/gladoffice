@@ -362,7 +362,7 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
     numbering: savedNumbering(doc, pmJson),
     titlePg: side.titlePgDirty ? side.titlePg : undefined,
     evenAndOddHeaders: side.evenOddHfDirty ? side.evenOddHf : undefined,
-    comments: side.commentsDirty ? side.comments : undefined,
+    comments: plan.comments ?? (side.commentsDirty ? side.comments : undefined),
     styleUpserts: side.styleUpserts.size > 0 ? [...side.styleUpserts.values()] : undefined,
     watermark: side.watermark,
     ...(side.themeFonts ? { themeFonts: side.themeFonts } : {}),
