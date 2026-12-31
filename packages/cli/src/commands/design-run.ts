@@ -194,7 +194,11 @@ async function read(
         info: cleanDocInfo(doc.info ?? {}),
       },
     }
-  return { summary: [head, ...outline(summary.pages), ...videoOutline(summary)].join('\n') }
+  const { used } = summary
+  const uses = used ? ['  what the pages use:', ...used.pages.map((line) => `    ${line}`)] : []
+  return {
+    summary: [head, ...outline(summary.pages), ...videoOutline(summary), ...uses].join('\n'),
+  }
 }
 
 /** `read --masters`: a deck's master and layout pages (docs/spec/agent-editors.md, Slide masters and layouts) */

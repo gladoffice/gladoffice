@@ -1031,6 +1031,23 @@ ends the run as the panel's does`.
   edit changes only them unless the user asks for more (`the context names the selected
 elements and scopes "this" to them`; "make this shorter" with the title selected
   rewrote every text of the flyer, t03, 2026-11-05).
+  **What the pages use** (2026-12-31; TODO, huashu-design ideas, the appearance ledger). A read
+  of a whole presentation, design or video of two pages or more carries `used` before its
+  pages: `pages`, one line a page for the last 20 (`3: title top left, picture right | dark blue,
+Anton | fade`: where the largest text stands, the pictures, charts and tables of 8 % of the
+  page or more, three or more like boxes as a row, column or grid, or else the largest other
+  text; the ground's tone and hue, or `picture` or `gradient ground`, and the largest text's
+  font; the transition and the elements' effects, or `still`), `repeats`, the runs of neighbours
+  with one layout (`4-5`), and one sentence that says to give the next page another layout inside
+  the same look. It is computed from the pages, never stored. `deck_page` returns the same over
+  the page files written so far, so a deck built a page a call sees it before the next page.
+  Websites and apps have none: their pages share a layout on purpose. One module,
+  `packages/artboard/src/agent/page-ledger.ts` (budget 220 lines), for the app, the CLI
+  (`design read`, in its text too) and MCP. Acceptance (`page-ledger.test.ts` beside it):
+  `design_read names the layout, the look and the motion of each page`, `neighbours with one
+layout are named`, `a shape or picture over the whole page is its ground`, `a website, an app,
+one page and a read of one page have none`; the staged deck's in
+  `packages/cli/tests/mcp-deck-roots.test.ts`.
   `design_read {page?}` returns `describeDesign` (bounded at 48,000 characters). A
   document too large to read whole, read without a page, gives the page in view in full
   plus `pageIndex` (each page's index, name, role and element count) and a note to read
