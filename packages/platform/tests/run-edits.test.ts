@@ -129,12 +129,17 @@ describe('run edits', () => {
     expect(doc.now).toBe('')
   })
 
-  it('Keep on Before stays open while Redo is refused', () => {
+  it('a refused side or Keep says so, and the choice stays', () => {
     const doc = history()
     doc.run('r1', ['A'])
+    doc.lock(true)
+    expect(() => doc.edits.listen({ show: 'before' })).toThrow('refused Undo')
+    expect(doc.edits.listen({})).toEqual({ runId: 'r1', shown: 'after' })
+    doc.lock(false)
     doc.edits.listen({ show: 'before' })
     doc.lock(true)
-    expect(doc.edits.listen({ keep: true })).toEqual({ runId: 'r1', shown: 'before' })
+    expect(() => doc.edits.listen({ keep: true })).toThrow('refused Redo')
+    expect(doc.edits.listen({})).toEqual({ runId: 'r1', shown: 'before' })
     doc.lock(false)
     expect(doc.edits.listen({ keep: true })).toBeNull()
     expect(doc.now).toBe('A')

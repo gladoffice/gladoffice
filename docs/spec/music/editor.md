@@ -338,8 +338,9 @@ whole piece before the first sample played. Now:
   join sample for sample). A finished render plays from one buffer. A new render takes
   over from the old audio at the same place once it covers the playhead; until then the
   old audio plays on. The place is the same second after an edit, and the same bar and beat
-  when the dock switches between Before and After a run (ai.md, Hear an AI edit before it is
-  kept).
+  after Undo and Redo, the person's own as well as the dock's Before and After (ai.md, Hear an
+  AI edit before it is kept). Test (`apps/music/tests/mount.test.ts`): `the person's own Undo
+and Redo keep the bar, as Before and After do`.
 - **Feedback.** While Play is on and there is no audio at the play position yet (the
   first render, an instrument change, a seek far ahead, a render that falls behind),
   the Play button shows a busy state: a spinner in place of its icon, in the same square

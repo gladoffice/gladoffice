@@ -628,7 +628,8 @@ takes both back`). When only the later part can be undone (the earlier is no lon
     found it, and forward again. So the score or the tracks on screen, what plays, what Save
     writes and what the recovery copy holds are always one and the same state, and the document
     before the run costs nothing: the history already holds it, by reference (no second copy
-    of a sound). The row follows the history: on Before the person's own Redo shows After.
+    of a sound). The runs name the history's steps by an id and hold no document, so a sound
+    that neither Undo nor Redo can bring back is freed. The row follows the history: on Before the person's own Redo shows After.
   - **A run is one edit.** When the run ends, its batches become one undo step
     (`packages/platform/src/run-edits.ts`). A Continue joins the run it continues, kept or not, so Before is always the state Discard and Undo run go back to. A
     run whose batches are not the latest steps in a row (the person edited while it worked) is
@@ -645,7 +646,8 @@ takes both back`). When only the later part can be undone (the earlier is no lon
   - **Keep** shows After, if Before was shown, and closes the row: one undo step is left. **Discard** is
     that run's Undo run: the document is exactly the one before, the run reads "Undone", and
     Redo still brings the edit back. An editor that refuses the step (the file is open in
-    another window) keeps the edit and the row, and the dock says the action failed. Once the row is
+    another window) keeps the edit and the row, and the dock says the action failed; Before,
+    After and Keep are answered the same way. Once the row is
     gone, the message field takes the focus.
   - **The person does something else first.** Nothing asks, and nothing of theirs is lost:
     an _edit_ goes on from what they see, so on After it keeps the run, and on
@@ -668,14 +670,15 @@ takes both back`). When only the later part can be undone (the earlier is no lon
   - Acceptance (`packages/platform/tests/run-edits.test.ts`): `a run of several batches is one
 step`, `Before and After are the run's undo and redo`, `the person's own Undo
 of the run closes the choice and is never taken back`, `a refused Undo run says so, and the edit
-and the choice stay`, `an edit on either side closes the
+and the choice stay`, `a refused side or Keep says so, and the choice stays`, `an edit on either side closes the
 choice`, `Keep on Before brings the edit back and closes the choice`, `Undo run on Before
 only closes the choice`, `a Continue joins the run it continues, kept or not`, `an edit
 inside the run leaves its steps and offers nothing`, `an outside run keeps its steps and
 offers nothing`; (`apps/audio/tests/agent-listen.test.ts`)
     `Audio plays on at the same second when the side changes`, `there and back before the
 other side is made plays on from the same second`, `a second past the end of the
-shorter side ends playback`, `Save writes the side shown`, `Discard gives back the very same
+shorter side ends playback`, `Save writes the side shown`, `the sound of a run that Undo and Redo no longer
+hold is let go`, `Discard gives back the very same
 tracks`; (`apps/music/tests/agent-listen.test.ts`)
     `Music switches between the score before and after a run`, `nothing is kept or
 discarded while the file is open in another window`,
@@ -684,7 +687,7 @@ one before it`; (`apps/music/tests/player-progressive.test.ts`) `the other side 
 at the same bar`; (`packages/ai-web/tests/agent-session-transcript.test.ts`) `every message shows
 After first, and a Continue names the run it continues`; (`apps/web/tests/components/agent-dock.test.ts`)
     `the row shows only while the editor offers a choice`, `Keep closes the row and gives the
-message field the focus`, `Discard is the run's Undo run`, `the row waits while a run works`; (`e2e/web/ai-listen.spec.ts`) `Audio: an AI edit is heard
+message field the focus`, `a refused Keep says so and leaves the row`, `Discard is the run's Undo run`, `the row waits while a run works`; (`e2e/web/ai-listen.spec.ts`) `Audio: an AI edit is heard
 before and after, then discarded`, `Music: an AI edit is heard before and after, then
 kept`.
 - **Where is X?** (owner design, 2026-12-05) The assistant answers "where is …" and "how do

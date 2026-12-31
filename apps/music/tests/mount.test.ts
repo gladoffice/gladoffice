@@ -431,6 +431,35 @@ describe('music editor', () => {
     }
   })
 
+  it("the person's own Undo and Redo keep the bar, as Before and After do", async () => {
+    const handle = await mountEditor(
+      document.body.appendChild(document.createElement('div')),
+      context(),
+    )
+    const seek = vi.spyOn(Player.prototype, 'seek')
+    try {
+      const tempo = document.querySelector<HTMLInputElement>('input[aria-label="Tempo"]')!
+      const { value } = tempo
+      tempo.value = String(Number(value) * 2)
+      tempo.dispatchEvent(new Event('change', { bubbles: true }))
+      flushSync()
+      handle.playback!({ action: 'seek', position: 0 })
+      const player = seek.mock.contexts[0] as Player
+      // jsdom renders no sound: the length is set by hand
+      player.duration = 100
+      handle.playback!({ action: 'seek', position: 2 })
+      handle.undo!()
+      flushSync()
+      expect(tempo.value).toBe(value)
+      expect(player.at).toBeCloseTo(4, 6)
+      handle.redo!()
+      expect(player.at).toBeCloseTo(2, 6)
+    } finally {
+      seek.mockRestore()
+      handle.dispose()
+    }
+  })
+
   it('music rests behind: the score cursor stops while the song keeps sounding', async () => {
     // animation frames are run by hand (docs/spec/shell.md, Background tabs rest)
     const frames = new Map<number, FrameRequestCallback>()

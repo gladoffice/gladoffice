@@ -852,6 +852,11 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
         emit({ notice: 'actionFailed' })
       }
     },
+    /** a control beside the panel was refused by the editor (true), or did its work */
+    refused(refused: boolean) {
+      if (refused || state.notice === 'actionFailed')
+        emit({ notice: refused ? 'actionFailed' : null })
+    },
     async undo(runId: string) {
       if (
         state.disposed ||

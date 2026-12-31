@@ -34,4 +34,12 @@ it('the render Worker renders one stem with its progress', async () => {
   expect(post.mock.calls[0]![0]).toEqual({ progress: expect.any(Number) })
   // past the last stem there is none
   expect(await ask(1)).toBeNull()
+  // the progress is of all the stems from the first one on
+  const [melody] = doc.tracks
+  doc.tracks.push({ ...melody!, id: 'second' })
+  doc.sections[0]!.bars[0]!.notes.second = doc.sections[0]!.bars[0]!.notes.melody!
+  await ask(0)
+  expect(post.mock.calls.at(-2)![0]).toEqual({ progress: 0.5 })
+  await ask(1)
+  expect(post.mock.calls.at(-2)![0]).toEqual({ progress: 1 })
 }, 60_000)
