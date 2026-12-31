@@ -55,10 +55,11 @@
       "src": ["packages/image-editor/src/formats/tiff.ts decodeTiff"]
     },
     {
-      "text": "A 16-bit TIFF becomes a 16-bit PNG as long as you only add adjustment layers such as Levels or Curves. Painting, cropping or any other edit, and an image opened scaled down, give 8 bits per channel.",
+      "text": "A 16-bit TIFF becomes a 16-bit PNG as long as you only add adjustment layers such as Levels or Curves. Painting, cropping or any other edit, Batch convert, and some files, such as a turned TIFF or one opened scaled down, give 8 bits per channel.",
       "src": [
         "packages/image-editor/src/formats/tiff.ts decodeTiff (UTIF.toRGBA8)",
-        "docs/spec/image-editor.md › 16 bits a channel (first step, 2026-12-31)"
+        "docs/spec/image-editor.md › 16 bits a channel (first step, 2026-12-31)",
+        "docs/spec/image-editor.md › 16 bits a channel (Files that keep 8 bits; Not in it)"
       ]
     },
     {

@@ -119,7 +119,7 @@
     {
       "glyph": "shield-check",
       "title": "Protect, redact and sign digitally",
-      "text": "Set or remove a password, permanently remove sensitive text or areas, and clear metadata before you share. **Remove hidden data** lists comments, attachments, form data, scripts and everything else that is not drawn on the pages, and rewrites the file without it; form fields and notes that show on a page become plain page content. Sign or certify with a digital ID from a `.p12` file or a new one you create, and validate the signatures already in a file.",
+      "text": "Set or remove a password, permanently remove sensitive text or areas, and clear metadata before you share. **Remove hidden data** lists comments, attachments, form data, scripts and everything else that is not drawn on the pages, and rewrites the file without it; form fields become plain page content, while comments go with everything they draw, such as text boxes, stamps and ink. Sign or certify with a digital ID from a `.p12` file or a new one you create, and validate the signatures already in a file.",
       "src": [
         "apps/pdf/src/locales/en.json ribbon.protect, dialogs.sign",
         "docs/spec/editors/pdf.md › Acceptance (redaction removes content, digital signatures)",

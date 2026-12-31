@@ -204,7 +204,7 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Colour adjustments and filters",
-      "text": "The Image menu has Brightness/Contrast, Hue/Saturation, Curves, Levels, Color balance, Black and white, Photo filter, Channel mixer, Selective color, Temperature and tint, HSL by color, Threshold, Gradient map, Invert colors and Desaturate, with a live preview. Most also work as adjustment layers you can change later. The Filter menu adds blurs, Unsharp mask, noise, Pixelate, and effects such as Light leak, Halation, Halftone, Glitch, Pencil sketch and Comic. **Looks…** has about twenty film and colour presets with an **Amount** slider, and keeps your own chains as My looks. Every slider with a number, in the options bar and in the adjustment, filter and Layer Style dialogs, is a number field with its unit inside: type a value, or use the slider that shows under the field while it has the focus.",
+      "text": "The Image menu has Brightness/Contrast, Hue/Saturation, Curves, Levels, Color balance, Black and white, Photo filter, Channel mixer, Selective color, Temperature and tint, HSL by color, Threshold, Gradient map, Invert colors and Desaturate, with a live preview. Most also work as adjustment layers you can change later. The Filter menu adds blurs, Unsharp mask, noise, Pixelate, and effects such as Light leak, Halation, Halftone, Glitch, Pencil sketch and Comic. **Looks…** has about twenty film and colour presets with an **Amount** slider, and **Save as my look…** keeps a preset with the Amount you set, under My looks. Every slider with a number, in the options bar and in the adjustment, filter and Layer Style dialogs, is a number field with its unit inside: type a value, or use the slider that shows under the field while it has the focus.",
       "src": [
         "packages/image-editor/src/packs/adjust.ts commands",
         "packages/image-editor/src/adjust/registry.ts",
@@ -217,7 +217,8 @@
         "docs/spec/shell.md › Slider field",
         "docs/spec/image-editor.md › Tools (Options bar: slider field, unit inside, slider while focused)",
         "docs/spec/image-editor.md › Looks, My looks",
-        "docs/spec/image-editor.md (light and style effects)"
+        "docs/spec/image-editor.md (light and style effects)",
+        "docs/spec/image-editor.md › My looks"
       ]
     },
     {
@@ -259,7 +260,7 @@
     {
       "glyph": "scaling",
       "title": "Enlarge and clean up photos on your device",
-      "text": "**Smart Upscale & Enhance…** enlarges an image with sharp edges, and **Smart Denoise…** in the Filter menu takes the noise out of a dark photo. Both use models that run on your device, downloaded once from GladOffice's own site: about 2.4 MB for upscaling, about 54 MB for denoising.",
+      "text": "**Smart Upscale & Enhance…** in the Image menu enlarges an image with sharp edges, and **Smart Denoise…** in the Filter menu takes the noise out of a dark photo. Both use models that run on your device, downloaded once from GladOffice's own site: about 2.4 MB for upscaling, about 54 MB for denoising.",
       "src": [
         "docs/spec/image-editor.md › Smart Upscale & Enhance",
         "docs/spec/image-editor.md › Smart Denoise",

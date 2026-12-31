@@ -84,7 +84,7 @@
           ]
         },
         {
-          "text": "The camera, the microphone and the screen are read only while you record or dictate, after your browser or system has asked you. The recordings go into your document and nowhere else.",
+          "text": "The camera, the microphone and the screen are read only while you record or dictate, after your browser or system has asked you. A recording goes into your document and nowhere else. Of what you dictate, only the words go in; the sound is not kept.",
           "src": [
             "docs/spec/stt.md › 9. Docs: Dictate",
             "docs/spec/video.md › 15. Screen recording and zooms"

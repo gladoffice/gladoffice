@@ -44,7 +44,7 @@
       ],
       "list": [
         {
-          "text": "More Linux packages, an `.rpm` and a Flatpak, are coming in the Beta release. Until then the AppImage runs on Fedora and other systems.",
+          "text": "More Linux packages, an `.rpm` and a Flatpak, are coming. Until then the AppImage runs on Fedora and other systems.",
           "coming": true,
           "src": [
             "docs/spec/desktop.md › Packages (.rpm, Flatpak: Beta)",

@@ -161,8 +161,11 @@
     {
       "glyph": "rows-3",
       "title": "Piano roll and curves",
-      "text": "**Piano roll** shows the same notes on a time grid: double-click to write one, drag it to move it, drag its end to change its length. The lane under it draws the volume and the pan of any track over time.",
-      "src": ["docs/spec/music/editor.md › Piano roll, Curves"]
+      "text": "**Piano roll** shows the same notes on a time grid: double-click to write one, drag it to move it, drag its end to change its length. The **Volume and pan over time** button under its keys opens a lane that draws both for any track.",
+      "src": [
+        "docs/spec/music/editor.md › Piano roll, Curves",
+        "apps/music/src/strings.ts trackCurves"
+      ]
     },
     {
       "glyph": "file-archive",
@@ -176,7 +179,7 @@
     {
       "glyph": "rows-3",
       "title": "Guitar tablature",
-      "text": "Put tablature under a staff for guitar, bass, ukulele or mandolin. The app works out the frets from the notes; set a capo, or choose the string for a note yourself. It is printed with the score and kept in MusicXML.",
+      "text": "**Tablature** in a track's settings, on the **Tracks** tab, puts it under the staff for guitar, bass, ukulele or mandolin. The app works out the frets from the notes; set a capo there, or choose the **String** of the selected note on the **Marks** tab. It is printed with the score and kept in MusicXML.",
       "src": [
         "docs/spec/music/editor.md › Tablature",
         "docs/spec/music/format-ops.md › Tracks › Tablature"

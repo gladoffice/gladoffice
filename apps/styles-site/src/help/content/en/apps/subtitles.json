@@ -107,7 +107,7 @@
     {
       "h2": "With other apps",
       "paragraphs": [
-        "To put subtitles into a picture, open the [Video editor](apps/movie), import the file on its Captions row and export the video. Its **Transcribe speech…** writes captions from what is said, which you can export and correct here. To see a subtitle file as plain text, choose File › Open with and pick [Code & Text](apps/text)."
+        "To draw subtitles into the picture of a video, so that they show in every player, save the file as SRT or WebVTT first. Then open the [Video editor](apps/movie), import that file on its Captions row and export the video. Its **Transcribe speech…** writes captions from what is said, which you can export and correct here. To see a subtitle file as plain text, choose File › Open with and pick [Code & Text](apps/text)."
       ],
       "src": ["docs/spec/video.md › 10. Captions", "docs/spec/stt.md › 4. Video: Transcribe speech"]
     },

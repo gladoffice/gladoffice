@@ -56,10 +56,11 @@
       ]
     },
     {
-      "text": "A 16-bit PNG gives a 16-bit TIFF if you change nothing, or only add adjustment layers such as Levels or Curves. After any other edit the TIFF has 8 bits per channel.",
+      "text": "A 16-bit PNG gives a 16-bit TIFF if you change nothing, or only add adjustment layers such as Levels or Curves. After any other edit, in Batch convert, and from some files, such as an interlaced PNG or one with another colour profile than sRGB, the TIFF has 8 bits per channel.",
       "src": [
         "packages/image-editor/src/codec.ts decode (getImageData)",
-        "docs/spec/image-editor.md › 16 bits a channel (first step, 2026-12-31)"
+        "docs/spec/image-editor.md › 16 bits a channel (first step, 2026-12-31)",
+        "docs/spec/image-editor.md › 16 bits a channel (Files that keep 8 bits; Not in it)"
       ]
     },
     {

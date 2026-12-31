@@ -5,11 +5,7 @@
   "name": "Compressed MusicXML",
   "lead": "MXL is MusicXML in a ZIP archive. It holds the same sheet music as a `.musicxml` file in a much smaller file.",
   "facts": [
-    {
-      "label": "Extension",
-      "value": "`.mxl`",
-      "src": ["apps/web/src/file-kind.ts music"]
-    },
+    { "label": "Extension", "value": "`.mxl`", "src": ["apps/web/src/file-kind.ts music"] },
     {
       "label": "Media type",
       "value": "`application/vnd.recordare.musicxml`",
@@ -64,18 +60,9 @@
   "compare": {
     "columns": ["Format", "Contents", "Size", "GladOffice"],
     "rows": [
-      {
-        "label": "MXL",
-        "cells": ["MusicXML in a ZIP archive", "Small", "Opens"]
-      },
-      {
-        "label": "MusicXML",
-        "cells": ["Plain XML text", "Large", "Opens and exports"]
-      },
-      {
-        "label": "MSCZ",
-        "cells": ["MuseScore's own ZIP format", "Small", "Coming"]
-      }
+      { "label": "MXL", "cells": ["MusicXML in a ZIP archive", "Small", "Opens"] },
+      { "label": "MusicXML", "cells": ["Plain XML text", "Large", "Opens and exports"] },
+      { "label": "MSCZ", "cells": ["MuseScore's own ZIP format", "Small", "Opens"] }
     ],
     "src": [
       "general: MusicXML 4.0 specification",
