@@ -422,7 +422,9 @@ it.each<[string, (chart: Chart) => void]>([
   ['no series but another', (chart) => (chart.series = [{ name: 'New', values: [1] }])],
 ])('after %s, a save and Undo, a chart has the workbook of the file again', async (_what, edit) => {
   const { zip, book } = await formulaDeck()
-  let { doc, base } = await open(zipSync(zip))
+  const opened = await open(zipSync(zip))
+  const { doc } = opened
+  let { base } = opened
   const el = () => chartsIn(doc.pages[1]!.elements)[0]!
   const save = async () => {
     const saved = await savePptxOnto(structuredClone(doc), base)
@@ -520,7 +522,9 @@ it('a workbook that new data replaced is back when they are undone, and is said 
   // what a real .xlsb has, which no reader here takes for cells
   const [name] = Object.keys(zip).filter((n) => n.endsWith('.xlsb'))
   zip[name!] = strToU8('not a workbook of XML')
-  let { doc, base } = await open(zipSync(zip))
+  const opened = await open(zipSync(zip))
+  const { doc } = opened
+  let { base } = opened
   const changed: string[] = []
   const save = async () => {
     const saved = await savePptxOnto(structuredClone(doc), base)

@@ -44,6 +44,8 @@ import type { CustomShow, ShowSettings, SlideTimeline, TalkRecording } from './t
 import type { TemplateMeta } from './types-template'
 export type * from './types-template'
 import type { MapGroup } from './types-map'
+import type { PageComment } from './utils/comments'
+export type { PageComment } from './utils/comments'
 export type * from './types-map'
 export type * from './types-show'
 
@@ -975,25 +977,6 @@ export interface SlideLayout {
     align?: TextAlign
     verticalAlign?: 'top' | 'middle' | 'bottom'
   }[]
-}
-
-/** a review comment on a page (docs/spec/editors.md, Comments) */
-export interface PageComment {
-  id: string
-  author: string
-  text: string
-  /** ISO time */
-  at: string
-  /** where its badge sits, page px */
-  x: number
-  y: number
-  /** a reply: the id of its thread's first comment (it sits at that comment's place) */
-  parent?: string
-  /** a thread's first comment: the thread is resolved */
-  resolved?: true
-  /** of a PowerPoint 365 thread, which the .pptx keeps in a part of its own that a save leaves as
-   * it is; not in a `.glad`, where the comment is an ordinary one */
-  readOnly?: true
 }
 
 /** a section of a deck (PowerPoint's Sections) */
