@@ -135,7 +135,7 @@ it('an EPUB has the accepted text and its notes, without deletions, headers and 
     {
       el: editor.view.dom.children[2] as HTMLElement,
       metrics: { marginTop: 96, marginBottom: 96, marginLeft: 90, marginRight: 90 },
-      notes: () => strip('page-gap-notes', '1 PAGENOTE'),
+      notes: () => [strip('page-gap-notes', '1 PAGENOTE')],
       hfEls: [() => strip('page-hf page-hf-header page-gap-hf', 'HEADERTEXT')],
     },
   ] as unknown as Parameters<typeof setPageGaps>[1])
