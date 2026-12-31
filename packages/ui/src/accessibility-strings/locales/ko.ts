@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: '접근성',
+  none: '발견된 문제가 없습니다.',
+  missing_alt_text: '대체 텍스트 없음',
+  empty_heading: '텍스트가 없는 제목',
+  heading_skip: '건너뛴 제목 수준',
+  fake_heading: '제목처럼 보이는 본문 텍스트',
+  no_slide_title: 'Slide without a title',
+  duplicate_title: 'Title of an earlier slide',
+  table_header: '머리글 행이 없는 표',
+  sheet_name: 'Sheet without a name of its own',
+  merged_header: 'Merged cells in a header row',
+  low_contrast: '배경과 대비가 낮아 읽기 어려운 텍스트',
+  red_negatives: 'Negative numbers marked by red alone',
+  link_text: '이동할 곳을 알 수 없는 링크',
+  reading_order: 'Read in another order than it stands',
+  no_language: '문서 언어 미설정',
+  no_title: '문서 제목 없음',
+  picture: '이미지',
+  altText: '이미지에 보이는 내용',
+  save: '저장',
+  decorative: '장식으로 표시',
+  makeParagraph: '본문 단락으로 변경',
+  makeHeading: '제목 {level} 적용',
+  repeatRow: '모든 페이지에 첫 행 반복',
+  setLanguage: '{language}(으)로 설정',
+  setTitle: '“{title}” 사용',
+} satisfies Record<keyof typeof en, string>

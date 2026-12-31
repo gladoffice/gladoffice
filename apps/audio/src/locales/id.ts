@@ -40,7 +40,7 @@ export default {
   mute: 'Bisukan',
   solo: 'Solo',
   ducking: 'Ducking',
-  trackCurves: 'Volume and pan over time',
+  trackCurves: 'Perubahan volume dan pan',
   editScore: 'Edit di editor musik',
   soundLayers: 'Sound layers',
   layerStart: 'Start',

@@ -107,7 +107,7 @@ export default {
   convertTo: 'Convertir a',
   convertOneForAll: 'Un formato para todos',
   convertPerType: 'Un formato por tipo',
-  convertUseRecipe: 'Use a recipe',
+  convertUseRecipe: 'Usar una receta',
   convertPictures: 'Imágenes',
   convertQuality: 'Calidad',
   convertResize: 'Cambiar tamaño',
@@ -283,7 +283,7 @@ export default {
   downloadingEditor: 'Descargando el editor de {name}…',
   editorFrameTitle: 'Editor de {kind}: {name}',
   editorOpensSlowly:
-    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
+    'El archivo lleva más de 3 minutos intentando abrirse. Puede estar dañado o ser muy grande. Si se abre, aparecerá aquí.',
   editorLoadFailed:
     'No se pudo cargar el editor. Revisa tu conexión e inténtalo de nuevo. Un editor debe cargarse una vez con conexión antes de poder abrirse sin conexión.',
   couldNotOpenTitle: 'No se pudo abrir {name}',
@@ -342,12 +342,12 @@ export default {
   convertReasonNotOffered: '{format} no está disponible para este archivo',
   convertReasonTooLong: 'La conversión tardó demasiado',
   convertSvgAsPicture:
-    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
+    'El PDF guarda el dibujo como imagen porque contiene un efecto, una máscara o una fuente que se vería de otra forma en formato vectorial.',
   convertReasonNoVideo: 'Este navegador no puede exportar vídeo',
   storageUnavailable: 'El almacenamiento del navegador no está disponible: {error}',
   errorDiskFull:
     'El disco está lleno. Libera espacio e inténtalo de nuevo, o guarda un documento abierto en otro lugar con «Guardar como».',
-  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
+  errorFileTooLarge: 'El tamaño del archivo supera el límite de {limit} MB para abrirlo aquí.',
   languageSaveFailed: 'Este navegador no permite guardar la elección de idioma.',
   recoveryAvailable: 'Hay una copia de recuperación local de «{name}».',
   recoveryAvailableMany: 'Trabajo sin guardar de una sesión anterior: {n} documentos.',
@@ -438,7 +438,8 @@ export default {
   fontNoticeSimilarFont: 'una fuente similar',
   fontsReplacedAsk: 'Estas fuentes no están disponibles aquí y se sustituirán: {fonts}',
   fontsReplacedContinue: 'Continuar',
-  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
+  missingFontsShown:
+    'Las fuentes no disponibles en este dispositivo se muestran con fuentes similares: {fonts}',
   editorChoiceLabel: 'Editor de este archivo',
   openWithEditor: 'Abrir con {editor}',
   markdownAsSource: 'Editando el código fuente de Markdown.',
@@ -834,8 +835,8 @@ export default {
   versionHistory: 'Historial de versiones',
   versionHistoryMenu: 'Historial de versiones…',
   openFolderMenu: 'Abrir carpeta…',
-  openFromCloudMenu: 'Open from Google Drive…',
-  saveToCloudMenu: 'Save to Google Drive…',
+  openFromCloudMenu: 'Abrir desde Google Drive…',
+  saveToCloudMenu: 'Guardar en Google Drive…',
   versionsNone:
     'Aún no hay versiones. Cada vez que se guarda este documento, se conserva una versión en este dispositivo.',
   versionPreview: 'Vista previa',
@@ -852,9 +853,10 @@ export default {
     '«{name}» contiene un archivo grande ({size}). El historial guarda una copia completa con cada cambio, así que la carpeta crece en esa misma medida cada vez.',
   gitIgnoresDocument:
     'Git ignora «{path}», así que las versiones de «{name}» se conservan en este dispositivo y no en el historial de la carpeta.',
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitFolderNowFolder:
+    '{name} ahora es una carpeta. Su historial muestra los cambios que se hicieron dentro.',
   gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+    'Esta versión de {name} se guardó en este dispositivo porque no se pudo añadir al historial de la carpeta: {error}',
   saveWithNoteMenu: 'Guardar con nota…',
   saveWithNote: 'Guardar con nota',
   saveNote: 'Nota',
@@ -896,7 +898,7 @@ export default {
   hiddenDataRemoved:
     'Se quitaron los datos ocultos. Se volvió a abrir el documento y se reinició el historial de Deshacer.',
   hiddenDataPivots:
-    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
+    'Estas tablas dinámicas pueden conservar valores de las filas y columnas eliminadas: {names}. Revísalas antes de compartir el archivo.',
   hiddenDataFailed: 'No se pudo inspeccionar el documento: {error}',
   hiddenDataChanged:
     'El documento cambió mientras se quitaban los datos ocultos, así que no se quitó nada. Inténtalo de nuevo.',

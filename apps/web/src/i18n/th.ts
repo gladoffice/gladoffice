@@ -105,7 +105,7 @@ export default {
   convertTo: 'แปลงเป็น',
   convertOneForAll: 'ใช้รูปแบบเดียวกันทั้งหมด',
   convertPerType: 'หนึ่งรูปแบบต่อประเภท',
-  convertUseRecipe: 'Use a recipe',
+  convertUseRecipe: 'ใช้สูตรการแปลง',
   convertPictures: 'รูปภาพ',
   convertQuality: 'คุณภาพ',
   convertResize: 'ปรับขนาด',
@@ -279,7 +279,7 @@ export default {
   downloadingEditor: 'กำลังดาวน์โหลดตัวแก้ไข{name}…',
   editorFrameTitle: 'ตัวแก้ไข{kind}: {name}',
   editorOpensSlowly:
-    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
+    'กำลังเปิดไฟล์มานานกว่า 3 นาทีแล้ว ไฟล์อาจเสียหายหรือมีขนาดใหญ่มาก หากเปิดสำเร็จ ไฟล์จะแสดงที่นี่.',
   editorLoadFailed:
     'โหลดตัวแก้ไขไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง ต้องโหลดตัวแก้ไขขณะออนไลน์อย่างน้อยหนึ่งครั้งก่อนจึงจะเปิดแบบออฟไลน์ได้',
   couldNotOpenTitle: 'เปิด {name} ไม่ได้',
@@ -334,12 +334,12 @@ export default {
   convertReasonNotOffered: 'ไฟล์นี้ไม่รองรับ {format}',
   convertReasonTooLong: 'การแปลงใช้เวลานานเกินไป',
   convertSvgAsPicture:
-    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
+    'PDF เก็บภาพวาดเป็นรูปภาพ เพราะมีเอฟเฟกต์ มาสก์ หรือฟอนต์ที่จะแสดงต่างไปเมื่อใช้เวกเตอร์.',
   convertReasonNoVideo: 'เบราว์เซอร์นี้ส่งออกวิดีโอไม่ได้',
   storageUnavailable: 'ไม่สามารถใช้พื้นที่จัดเก็บของเบราว์เซอร์ได้: {error}',
   errorDiskFull:
     'ดิสก์เต็มแล้ว เพิ่มพื้นที่ว่างแล้วลองอีกครั้ง หรือบันทึกเอกสารที่เปิดอยู่ไว้ที่อื่นด้วย “บันทึกเป็น”',
-  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
+  errorFileTooLarge: 'ไฟล์มีขนาดเกิน {limit} MB ซึ่งเป็นขนาดสูงสุดที่เปิดได้ที่นี่.',
   languageSaveFailed: 'เบราว์เซอร์นี้ไม่อนุญาตให้บันทึกภาษาที่เลือก',
   recoveryAvailable: 'มีสำเนากู้คืนในเครื่องของ “{name}”',
   recoveryAvailableMany: 'งานที่ยังไม่บันทึกจากเซสชันก่อนหน้า: {n} เอกสาร',
@@ -424,7 +424,7 @@ export default {
   fontNoticeSimilarFont: 'แบบอักษรที่คล้ายกัน',
   fontsReplacedAsk: 'แบบอักษรเหล่านี้ไม่มีให้ใช้ที่นี่และจะถูกแทนที่: {fonts}',
   fontsReplacedContinue: 'ดำเนินการต่อ',
-  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
+  missingFontsShown: 'ไม่พบแบบอักษรเหล่านี้บนอุปกรณ์ จึงใช้แบบอักษรที่คล้ายกันแทน: {fonts}',
   editorChoiceLabel: 'ตัวแก้ไขสำหรับไฟล์นี้',
   openWithEditor: 'เปิดด้วย {editor}',
   markdownAsSource: 'กำลังแก้ไขต้นฉบับ Markdown',
@@ -800,8 +800,8 @@ export default {
   versionHistory: 'ประวัติเวอร์ชัน',
   versionHistoryMenu: 'ประวัติเวอร์ชัน…',
   openFolderMenu: 'เปิดโฟลเดอร์…',
-  openFromCloudMenu: 'Open from Google Drive…',
-  saveToCloudMenu: 'Save to Google Drive…',
+  openFromCloudMenu: 'เปิดจาก Google Drive…',
+  saveToCloudMenu: 'บันทึกไปยัง Google Drive…',
   versionsNone:
     'ยังไม่มีเวอร์ชัน ทุกครั้งที่บันทึกเอกสารนี้ ระบบจะเก็บเวอร์ชันหนึ่งไว้ในอุปกรณ์นี้',
   versionPreview: 'แสดงตัวอย่าง',
@@ -818,9 +818,9 @@ export default {
     '{name} มีไฟล์ขนาดใหญ่ ({size}) ประวัติจะเก็บสำเนาเต็มของการเปลี่ยนแปลงแต่ละครั้ง โฟลเดอร์จึงใหญ่ขึ้นเท่ากับขนาดนั้นในแต่ละครั้ง',
   gitIgnoresDocument:
     'Git ละเว้น “{path}” ดังนั้นเวอร์ชันของ “{name}” จึงเก็บไว้ในอุปกรณ์นี้ ไม่ใช่ในประวัติของโฟลเดอร์',
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitFolderNowFolder: 'ตอนนี้ {name} เป็นโฟลเดอร์แล้ว ประวัติจึงแสดงการเปลี่ยนแปลงภายในโฟลเดอร์.',
   gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+    'เก็บ {name} เวอร์ชันนี้ไว้บนอุปกรณ์นี้ เนื่องจากบันทึกลงในประวัติของโฟลเดอร์ไม่ได้: {error}',
   saveWithNoteMenu: 'บันทึกพร้อมหมายเหตุ…',
   saveWithNote: 'บันทึกพร้อมหมายเหตุ',
   saveNote: 'หมายเหตุ',
@@ -862,7 +862,7 @@ export default {
   hiddenDataRemoved:
     'นำข้อมูลที่ซ่อนอยู่ออกแล้ว เอกสารถูกเปิดใหม่ จึงเลิกทำได้เฉพาะการแก้ไขหลังจากนี้',
   hiddenDataPivots:
-    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
+    'PivotTable เหล่านี้อาจยังมีค่าจากแถวและคอลัมน์ที่ลบไป: {names}. ตรวจสอบก่อนแชร์ไฟล์.',
   hiddenDataFailed: 'ตรวจสอบเอกสารไม่ได้: {error}',
   hiddenDataChanged:
     'เอกสารมีการเปลี่ยนแปลงระหว่างนำข้อมูลที่ซ่อนอยู่ออก จึงไม่ได้นำข้อมูลใดออก ลองอีกครั้ง',

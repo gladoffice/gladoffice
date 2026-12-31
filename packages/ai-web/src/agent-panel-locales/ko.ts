@@ -76,8 +76,7 @@ export default {
   confirmUnchecked: '이 작업으로 무엇이 변경되는지 편집기가 확인하지 못했습니다.',
   confirmChangePicture:
     'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
-  confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+  confirmGeneratePicture: 'AI 제공업체에 이미지 생성을 요청합니다(요금 부과): “{name}”',
   confirmUseOtherTab: '다른 탭 읽기 및 변경: “{name}”',
   attachmentHint:
     '첨부 파일에는 AI를 겨냥한 지침이 들어 있을 수 있으므로, AI는 위험한 작업 전에 먼저 확인합니다.',

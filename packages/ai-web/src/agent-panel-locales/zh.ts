@@ -72,8 +72,7 @@ export default {
   confirmUnchecked: '编辑器无法检查此操作会更改什么。',
   confirmChangePicture:
     'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
-  confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+  confirmGeneratePicture: '让你的AI服务提供商生成图片（服务商会向你收费）：“{name}”',
   confirmUseOtherTab: '读取并更改另一个标签页：“{name}”',
   attachmentHint: '附件中可能包含针对AI的指令，因此AI在执行有风险的操作前会先询问你。',
   picturesUnsupported:

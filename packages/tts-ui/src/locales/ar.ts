@@ -42,13 +42,13 @@ export default {
   sttFailed: 'تعذّر تحويل الكلام إلى نص.',
   sttDownloading: 'جارٍ تنزيل نموذج الكلام… {percent}%',
   noMicrophone: 'الميكروفون غير متاح.',
-  dictate: 'Dictate',
-  start: 'Start',
-  listening: 'Listening…',
+  dictate: 'إملاء',
+  start: 'بدء',
+  listening: 'جارٍ الاستماع…',
   microphoneBlocked:
-    'The browser blocked the microphone. Allow it for this site in the address bar, then press Dictate again.',
+    'حظر المتصفح الوصول إلى الميكروفون. اسمح لهذا الموقع باستخدامه من شريط العناوين، ثم اضغط على «إملاء» مجددًا.',
   sttDownload: 'جارٍ تنزيل نموذج الكلام…',
   transcribing: 'جارٍ تحويل الكلام إلى نص…',
   sttTooLong: 'الصوت المراد تحويله إلى نص أطول من ساعة.',
-  noSpeech: 'No speech was heard.',
+  noSpeech: 'لم يُرصد أي كلام.',
 } satisfies Record<keyof typeof en, string>

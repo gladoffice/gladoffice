@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const hi = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'चार्ट वीडियो',
+  appChartVideoNeedsTable: 'पहले शीर्षकों और संख्याओं वाली तालिका चुनें.',
   appRemoveBackground: 'बैकग्राउंड हटाएँ',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'सेल में रखें',
+  appPlaceOverCells: 'सेलों के ऊपर रखें',
   appEditPicture: 'इमेज संपादित करें',
   appDelimitedSaveTitle: '{format} के रूप में सहेजें?',
   appDelimitedSaveBody:
@@ -302,10 +302,10 @@ export const hi = {
   appPivotSheetNoStructural:
     'इस शीट की पिवट टेबल अपने सेल के साथ नहीं खिसकेगी — यहाँ पंक्तियाँ और स्तंभ सम्मिलित या हटाए नहीं जा सकते, और सेल मर्ज भी नहीं किए जा सकते। बदलाव बिना पिवट टेबल वाली शीट पर करें, जैसे डेटा की किसी प्रति में।',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'एक PivotTable इस शीट से डेटा लेती है. शीर्षलेख की पंक्ति और डेटा की कम से कम एक पंक्ति और एक स्तंभ रखने होंगे. सेल या उप-योग सम्मिलित नहीं किए जा सकते. पूरी पंक्तियाँ या पूरे स्तंभ सम्मिलित करें या हटाएँ, या दूसरी शीट पर प्रतिलिपि बनाकर काम करें.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot} में {fields} का उपयोग होता है. स्तंभ हटाने के बाद PivotTable में मौजूदा मान बने रहेंगे. उसे रीफ़्रेश करने के लिए पहले उसे संपादित करके यह फ़ील्ड हटाएँ.',
+  appPivotFieldGoes: 'स्तंभ हटाएँ',
   appSaveErrPivotSourceShift:
     'पिवट टेबल अपना डेटा ऐसी शीट से पढ़ती है जिसमें पंक्तियाँ या स्तंभ सम्मिलित किए या हटाए गए हैं — इसे सहेजा नहीं जा सकता। उन बदलावों को पूर्ववत करें, फिर सहेजें।',
   appSaveSerializeFailed:

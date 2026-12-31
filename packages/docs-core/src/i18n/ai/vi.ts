@@ -82,7 +82,7 @@ export const vi = {
   aiSumSetPageSetup: 'Đã cập nhật thiết lập trang',
   aiSumInsertSectionBreak: 'Đã chèn dấu ngắt phần',
   aiSumApplyCommands: 'Áp dụng các lệnh định dạng',
-  aiSumCheckAccessibility: 'Check accessibility',
+  aiSumCheckAccessibility: 'Kiểm tra trợ năng',
   aiSumFindText: 'Đã tìm trong tài liệu',
   // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
   aiSumPictureSearch: 'Đã tìm “{query}” trong thư viện ảnh',

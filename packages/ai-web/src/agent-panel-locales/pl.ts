@@ -77,8 +77,7 @@ export default {
   confirmUnchecked: 'Edytor nie mógł sprawdzić, co zmieni ta czynność.',
   confirmChangePicture:
     'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
-  confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+  confirmGeneratePicture: 'Zlecić dostawcy AI płatne wygenerowanie obrazu według opisu „{name}”',
   confirmUseOtherTab: 'Odczytaj i zmień inną kartę: „{name}”',
   attachmentHint:
     'Załączone pliki mogą zawierać polecenia skierowane do AI, dlatego AI pyta cię o zgodę przed ryzykownymi czynnościami.',

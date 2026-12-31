@@ -40,7 +40,7 @@ export default {
   mute: 'Dempen',
   solo: 'Solo',
   ducking: 'Ducking',
-  trackCurves: 'Volume and pan over time',
+  trackCurves: 'Volume en pan in de tijd',
   editScore: 'Bewerken in de muziekeditor',
   soundLayers: 'Sound layers',
   layerStart: 'Start',

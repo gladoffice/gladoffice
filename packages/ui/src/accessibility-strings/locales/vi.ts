@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'Trợ năng',
+  none: 'Không tìm thấy gì.',
+  missing_alt_text: 'Thiếu văn bản thay thế',
+  empty_heading: 'Tiêu đề trống',
+  heading_skip: 'Nhảy cấp tiêu đề',
+  fake_heading: 'Văn bản chỉ trông giống tiêu đề',
+  no_slide_title: 'Slide without a title',
+  duplicate_title: 'Title of an earlier slide',
+  table_header: 'Bảng thiếu hàng tiêu đề',
+  sheet_name: 'Sheet without a name of its own',
+  merged_header: 'Merged cells in a header row',
+  low_contrast: 'Văn bản khó đọc trên nền hiện tại',
+  red_negatives: 'Negative numbers marked by red alone',
+  link_text: 'Liên kết không nêu rõ đích đến',
+  reading_order: 'Read in another order than it stands',
+  no_language: 'Tài liệu chưa đặt ngôn ngữ',
+  no_title: 'Tài liệu chưa có tiêu đề',
+  picture: 'Hình ảnh',
+  altText: 'Nội dung ảnh',
+  save: 'Lưu',
+  decorative: 'Trang trí',
+  makeParagraph: 'Chuyển thành đoạn văn',
+  makeHeading: 'Đổi thành Tiêu đề {level}',
+  repeatRow: 'Lặp hàng đầu trên mỗi trang',
+  setLanguage: 'Đặt thành {language}',
+  setTitle: 'Dùng “{title}”',
+} satisfies Record<keyof typeof en, string>

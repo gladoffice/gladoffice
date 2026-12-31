@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const es = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'Gráfico en vídeo',
+  appChartVideoNeedsTable: 'Selecciona primero una tabla con encabezados y números.',
   appRemoveBackground: 'Quitar fondo',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'Colocar en celda',
+  appPlaceOverCells: 'Colocar sobre celdas',
   appEditPicture: 'Editar imagen',
   appDelimitedSaveTitle: '¿Guardar como {format}?',
   appDelimitedSaveBody:
@@ -317,10 +317,10 @@ export const es = {
   appPivotSheetNoStructural:
     'Una tabla dinámica de esta hoja no se movería con sus celdas — aquí no se pueden insertar ni eliminar filas y columnas, ni combinar celdas. Haz el cambio en una hoja sin tabla dinámica, por ejemplo en una copia de los datos.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'Una tabla dinámica toma sus datos de esta hoja. Debes conservar la fila de encabezado, una fila de datos y una columna de datos. No puedes insertar celdas ni subtotales. Inserta o elimina filas y columnas completas, o trabaja con una copia en otra hoja.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot} usa {fields}. Al eliminar la columna, la tabla dinámica conservará sus valores, pero no podrás actualizarla hasta que quites ese campo de la tabla.',
+  appPivotFieldGoes: 'Eliminar columna',
   appSaveErrPivotSourceShift:
     'Una tabla dinámica lee sus datos de una hoja en la que se insertaron o eliminaron filas o columnas — esto no se puede guardar. Deshaz esos cambios y luego guarda.',
   appSaveSerializeFailed: 'No se pudo guardar el libro; tus cambios siguen en el documento abierto',

@@ -82,7 +82,7 @@ export const pl = {
   aiSumSetPageSetup: 'Zaktualizowano ustawienia strony',
   aiSumInsertSectionBreak: 'Wstawiono podział sekcji',
   aiSumApplyCommands: 'Zastosuj polecenia formatowania',
-  aiSumCheckAccessibility: 'Check accessibility',
+  aiSumCheckAccessibility: 'Sprawdź ułatwienia dostępu',
   aiSumFindText: 'Przeszukano dokument',
   // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
   aiSumPictureSearch: 'Wyszukano „{query}” w bibliotece obrazów',

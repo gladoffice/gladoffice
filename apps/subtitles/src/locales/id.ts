@@ -82,7 +82,7 @@ export default {
   noWaveform: 'Tidak ada bentuk gelombang untuk file ini',
   mediaFailed: 'Browser tidak dapat memutar {name}.',
   cannotOpen: '{name} tidak dapat dibaca sebagai subtitel.',
-  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
+  cannotOpenLine: '{name} tidak dapat dibaca sebagai subtitel: XML di baris {line} tidak valid.',
   badTimes:
     '{count, plural, other {# baris memiliki waktu yang tidak dapat dibaca. Baris tersebut tetap ada di file.}}',
   encoding: 'Buka ulang dengan pengodean',
@@ -102,7 +102,7 @@ export default {
   loss_metadata: 'detail file',
   loss_markup: 'miring, tebal, dan garis bawah',
   loss_characters: 'kurung kurawal dan garis miring terbalik dalam teks',
-  loss_emptyCues: 'cues without text',
+  loss_emptyCues: 'segmen takarir tanpa teks',
   loss_lineBreaks: 'jeda baris di dalam subtitel',
   loss_overlaps: 'akhir subtitel yang tumpang tindih',
   loss_precision: 'milidetik',

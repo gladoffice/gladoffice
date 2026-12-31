@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const ru = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'Видеодиаграмма',
+  appChartVideoNeedsTable: 'Сначала выделите таблицу с заголовками и числами.',
   appRemoveBackground: 'Удалить фон',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'Поместить в ячейку',
+  appPlaceOverCells: 'Поместить поверх ячеек',
   appEditPicture: 'Редактировать изображение',
   appDelimitedSaveTitle: 'Сохранить как {format}?',
   appDelimitedSaveBody:
@@ -306,10 +306,10 @@ export const ru = {
   appPivotSheetNoStructural:
     'Сводная таблица на этом листе не переместилась бы вместе со своими ячейками — здесь нельзя вставлять и удалять строки и столбцы, а также объединять ячейки. Внесите изменение на листе без сводной таблицы, например в копии данных.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'Сводная таблица использует данные с этого листа. Сохраните строку заголовков, хотя бы одну строку и один столбец данных. Ячейки и промежуточные итоги вставлять нельзя. Вставляйте или удаляйте строки и столбцы целиком либо работайте с копией на другом листе.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    'Поля {fields} используются в сводных таблицах ({pivot}). После удаления столбца значения сохранятся. Чтобы снова обновлять сводную таблицу, уберите из неё это поле.',
+  appPivotFieldGoes: 'Удалить столбец',
   appSaveErrPivotSourceShift:
     'Сводная таблица берёт данные с листа, где строки или столбцы были вставлены или удалены — сохранить это нельзя. Отмените эти изменения, затем сохраните.',
   appSaveSerializeFailed:

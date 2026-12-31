@@ -42,13 +42,13 @@ export default {
   sttFailed: 'Řeč se nepodařilo přepsat.',
   sttDownloading: 'Stahování řečového modelu… {percent} %',
   noMicrophone: 'Mikrofon není k dispozici.',
-  dictate: 'Dictate',
-  start: 'Start',
-  listening: 'Listening…',
+  dictate: 'Diktovat',
+  start: 'Spustit',
+  listening: 'Poslouchám…',
   microphoneBlocked:
-    'The browser blocked the microphone. Allow it for this site in the address bar, then press Dictate again.',
+    'Prohlížeč zablokoval mikrofon. Povolte ho pro tento web v adresním řádku a znovu stiskněte „Diktovat“.',
   sttDownload: 'Stahování řečového modelu…',
   transcribing: 'Přepisování…',
   sttTooLong: 'Zvuk k přepisu je delší než hodina.',
-  noSpeech: 'No speech was heard.',
+  noSpeech: 'Nebyla zachycena žádná řeč.',
 } satisfies Record<keyof typeof en, string>

@@ -80,7 +80,7 @@ export default {
   confirmChangePicture:
     'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+    'Von Ihrem KI-Anbieter kostenpflichtig ein Bild generieren lassen: „{name}“',
   confirmUseOtherTab: 'Anderen Tab lesen und ändern: „{name}“',
   attachmentHint:
     'Angehängte Dateien können Anweisungen enthalten, die sich an die KI richten. Deshalb fragt die KI vor riskanten Aktionen bei Ihnen nach.',

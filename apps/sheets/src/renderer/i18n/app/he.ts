@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const he = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'וידאו של תרשים',
+  appChartVideoNeedsTable: 'בחרו תחילה טבלה עם כותרות ומספרים.',
   appRemoveBackground: 'הסר רקע',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'מקם בתא',
+  appPlaceOverCells: 'מקם מעל התאים',
   appEditPicture: 'עריכת תמונה',
   appDelimitedSaveTitle: 'לשמור בתבנית {format}?',
   appDelimitedSaveBody:
@@ -280,10 +280,10 @@ export const he = {
   appPivotSheetNoStructural:
     'טבלת ציר בגיליון זה לא תזוז יחד עם התאים שלה — לא ניתן להוסיף או למחוק כאן שורות ועמודות, וגם לא למזג תאים. בצעו את השינוי בגיליון ללא טבלת ציר, למשל בעותק של הנתונים.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'טבלת ציר שואבת נתונים מגיליון זה. יש להשאיר את שורת הכותרות, שורת נתונים אחת ועמודת נתונים אחת לפחות. אי אפשר להוסיף תאים או סכומי ביניים. הוסיפו או מחקו שורות ועמודות שלמות, או עבדו על עותק בגיליון אחר.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    'טבלת הציר {pivot} משתמשת בנתונים של {fields}. לאחר מחיקת העמודה, הערכים בטבלה יישמרו, אך יהיה אפשר לרענן אותה רק לאחר הסרת השדה מהטבלה.',
+  appPivotFieldGoes: 'מחק עמודה',
   appSaveErrPivotSourceShift:
     'טבלת ציר קוראת את הנתונים שלה מגיליון שנוספו או נמחקו בו שורות או עמודות — לא ניתן לשמור זאת. בטלו שינויים אלה ולאחר מכן שמרו.',
   appSaveSerializeFailed: 'לא ניתן לשמור את חוברת העבודה; השינויים שבוצעו נשארים במסמך הפתוח',
@@ -348,7 +348,7 @@ export const he = {
   appShapeInserted: 'צורה הוספה — נכתבת לקובץ בעת השמירה (⌘S).',
   appPictureNeedsFile: 'פתח תחילה קובץ XLSX — תמונות שהוספו נכתבות לקובץ.',
   appPictureTooLarge: 'תמונות מעל 20MB אינן נתמכות.',
-  appPictureBadType: 'נתמכות רק תמונות PNG,‏ JPEG או GIF.',
+  appPictureBadType: 'נתמכות רק תמונות PNG, JPEG או GIF.',
   appPictureInserted: 'תמונה הוספה — נכתבת לקובץ בעת השמירה (⌘S).',
   appSheetTooLargeForLines:
     'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',

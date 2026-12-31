@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'Přístupnost',
+  none: 'Nic se nenašlo.',
+  missing_alt_text: 'Chybí alternativní text',
+  empty_heading: 'Nadpis bez textu',
+  heading_skip: 'Přeskočená úroveň nadpisu',
+  fake_heading: 'Text jen vypadá jako nadpis',
+  no_slide_title: 'Slide without a title',
+  duplicate_title: 'Title of an earlier slide',
+  table_header: 'Tabulka bez řádku záhlaví',
+  sheet_name: 'Sheet without a name of its own',
+  merged_header: 'Merged cells in a header row',
+  low_contrast: 'Text je na pozadí špatně čitelný',
+  red_negatives: 'Negative numbers marked by red alone',
+  link_text: 'Z textu odkazu není jasné, kam vede',
+  reading_order: 'Read in another order than it stands',
+  no_language: 'Dokument nemá nastavený jazyk',
+  no_title: 'Dokument nemá název',
+  picture: 'Obrázek',
+  altText: 'Co je na obrázku',
+  save: 'Uložit',
+  decorative: 'Dekorativní',
+  makeParagraph: 'Změnit na odstavec',
+  makeHeading: 'Použít styl Nadpis {level}',
+  repeatRow: 'Opakovat první řádek na každé stránce',
+  setLanguage: 'Nastavit jazyk: {language}',
+  setTitle: 'Použít „{title}“',
+} satisfies Record<keyof typeof en, string>

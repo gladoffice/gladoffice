@@ -40,7 +40,7 @@ export default {
   mute: 'Redam',
   solo: 'Solo',
   ducking: 'Ducking',
-  trackCurves: 'Volume and pan over time',
+  trackCurves: 'Kelantangan dan pan mengikut masa',
   editScore: 'Sunting dalam editor muzik',
   soundLayers: 'Sound layers',
   layerStart: 'Start',

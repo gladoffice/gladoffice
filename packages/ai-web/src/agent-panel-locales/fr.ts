@@ -80,7 +80,7 @@ export default {
   confirmChangePicture:
     'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+    'Confier à votre fournisseur d’IA la création de cette image, qu’il vous facturera : « {name} »',
   confirmUseOtherTab: 'Lire et modifier un autre onglet : « {name} »',
   attachmentHint:
     'Les pièces jointes peuvent contenir des instructions destinées à l’IA ; elle vous demande donc confirmation avant toute action risquée.',

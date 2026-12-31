@@ -76,8 +76,7 @@ export default {
   confirmUnchecked: 'Trình chỉnh sửa không thể kiểm tra hành động này sẽ thay đổi những gì.',
   confirmChangePicture:
     'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
-  confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+  confirmGeneratePicture: 'Yêu cầu nhà cung cấp AI tạo ảnh có tính phí theo mô tả: “{name}”',
   confirmUseOtherTab: 'Đọc và thay đổi thẻ khác: “{name}”',
   attachmentHint:
     'Các tệp đính kèm có thể chứa chỉ dẫn nhắm đến AI, nên AI sẽ hỏi bạn trước khi thực hiện các hành động rủi ro.',

@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const ja = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'グラフ動画',
+  appChartVideoNeedsTable: '先に、見出しと数値を含む表を選択してください。',
   appRemoveBackground: '背景の削除',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'セル内に配置',
+  appPlaceOverCells: 'セルの上に配置',
   appEditPicture: '画像を編集',
   appDelimitedSaveTitle: '{format}形式で保存しますか？',
   appDelimitedSaveBody:
@@ -314,10 +314,10 @@ export const ja = {
   appPivotSheetNoStructural:
     'このシートのピボットテーブルはセルと一緒に移動しません — ここでは行や列の挿入と削除、セルの結合はできません。ピボットテーブルのないシート（データのコピーなど）で変更してください。',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'このシートはピボットテーブルのデータソースです。見出し行に加え、データを少なくとも1行・1列残す必要があります。セルや小計は挿入できません。行や列を丸ごと挿入・削除するか、別のシートにコピーして編集してください。',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot}は{fields}を使用しています。列を削除してもピボットテーブルの値は残りますが、このフィールドをピボットテーブルから外すまで更新できません。',
+  appPivotFieldGoes: '列を削除',
   appSaveErrPivotSourceShift:
     'ピボットテーブルは、行または列が挿入または削除されたシートからデータを読み込んでいます — このままでは保存できません。これらの変更を元に戻してから保存してください。',
   appSaveSerializeFailed: 'ブックを保存できませんでした。編集内容は開いたままです',

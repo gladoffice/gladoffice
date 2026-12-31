@@ -42,13 +42,13 @@ export default {
   sttFailed: '음성을 받아쓰지 못했습니다.',
   sttDownloading: '음성 모델 다운로드 중… {percent}%',
   noMicrophone: '마이크를 사용할 수 없습니다.',
-  dictate: 'Dictate',
-  start: 'Start',
-  listening: 'Listening…',
+  dictate: '받아쓰기',
+  start: '시작',
+  listening: '듣는 중…',
   microphoneBlocked:
-    'The browser blocked the microphone. Allow it for this site in the address bar, then press Dictate again.',
+    '브라우저가 마이크 접근을 차단했습니다. 주소 표시줄에서 이 사이트의 마이크 접근을 허용한 다음 받아쓰기를 다시 누르세요.',
   sttDownload: '음성 모델 다운로드 중…',
   transcribing: '받아쓰는 중…',
   sttTooLong: '받아쓸 소리가 1시간보다 깁니다.',
-  noSpeech: 'No speech was heard.',
+  noSpeech: '음성이 감지되지 않았습니다.',
 } satisfies Record<keyof typeof en, string>

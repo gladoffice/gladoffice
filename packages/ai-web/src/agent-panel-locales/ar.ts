@@ -77,7 +77,7 @@ export default {
   confirmChangePicture:
     'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+    'هل تريد أن ينشئ مزوّد الذكاء الاصطناعي الذي تستخدمه صورة بالوصف «{name}» مقابل رسوم يتقاضاها منك؟',
   confirmUseOtherTab: 'قراءة علامة تبويب أخرى وتغييرها: «{name}»',
   attachmentHint:
     'قد تتضمّن الملفات المرفقة تعليمات موجّهة إلى الذكاء الاصطناعي، لذا يسألك الذكاء الاصطناعي قبل تنفيذ الإجراءات الخطرة.',

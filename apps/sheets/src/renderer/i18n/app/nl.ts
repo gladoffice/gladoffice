@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const nl = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'Grafiekvideo',
+  appChartVideoNeedsTable: 'Selecteer eerst een tabel met koppen en getallen.',
   appRemoveBackground: 'Achtergrond verwijderen',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'In cel plaatsen',
+  appPlaceOverCells: 'Over cellen plaatsen',
   appEditPicture: 'Afbeelding bewerken',
   appDelimitedSaveTitle: 'Opslaan als {format}?',
   appDelimitedSaveBody:
@@ -313,10 +313,10 @@ export const nl = {
   appPivotSheetNoStructural:
     'Een draaitabel op dit werkblad zou niet met zijn cellen meeschuiven — rijen en kolommen kunnen hier niet worden ingevoegd of verwijderd en cellen niet worden samengevoegd. Breng de wijziging aan op een werkblad zonder draaitabel, bijvoorbeeld in een kopie van de gegevens.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'Een draaitabel gebruikt dit blad als bron. De koprij en ten minste één rij en één kolom met gegevens moeten blijven staan. Je kunt geen cellen of subtotalen invoegen. Voeg hele rijen of kolommen in of verwijder ze, of werk met een kopie op een ander blad.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot} gebruikt {fields}. Na het verwijderen van de kolom behoudt de draaitabel zijn waarden. Je kunt de draaitabel pas weer vernieuwen als je dit veld eruit hebt gehaald.',
+  appPivotFieldGoes: 'Kolom verwijderen',
   appSaveErrPivotSourceShift:
     'Een draaitabel haalt zijn gegevens uit een werkblad waarin rijen of kolommen zijn ingevoegd of verwijderd — dit kan niet worden opgeslagen. Maak die wijzigingen ongedaan en sla daarna op.',
   appSaveSerializeFailed:

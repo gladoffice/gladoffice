@@ -107,7 +107,7 @@ export default {
   convertTo: 'Преобразовать в',
   convertOneForAll: 'Один формат для всех',
   convertPerType: 'Формат для каждого типа',
-  convertUseRecipe: 'Use a recipe',
+  convertUseRecipe: 'По рецепту',
   convertPictures: 'Изображения',
   convertQuality: 'Качество',
   convertResize: 'Изменить размер',
@@ -282,7 +282,7 @@ export default {
   downloadingEditor: 'Скачивание редактора ({name})…',
   editorFrameTitle: 'Редактор ({kind}): {name}',
   editorOpensSlowly:
-    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
+    'Файл открывается уже больше 3 минут. Возможно, он повреждён или слишком велик. Если файл откроется, он появится здесь.',
   editorLoadFailed:
     'Не удалось загрузить редактор. Проверьте подключение и повторите попытку. Чтобы редактор открывался без сети, его нужно хотя бы раз загрузить онлайн.',
   couldNotOpenTitle: 'Не удалось открыть {name}',
@@ -341,12 +341,12 @@ export default {
   convertReasonNotOffered: 'Формат {format} недоступен для этого файла',
   convertReasonTooLong: 'Преобразование заняло слишком много времени',
   convertSvgAsPicture:
-    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
+    'Рисунок сохранён в PDF как растровое изображение, поскольку в векторном виде эффект, маска или шрифт выглядели бы иначе.',
   convertReasonNoVideo: 'Этот браузер не может экспортировать видео',
   storageUnavailable: 'Хранилище браузера недоступно: {error}',
   errorDiskFull:
     'Диск заполнен. Освободите место и повторите попытку или сохраните открытый документ в другом месте с помощью команды «Сохранить как».',
-  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
+  errorFileTooLarge: 'Размер файла превышает предел для открытия здесь ({limit} MB).',
   languageSaveFailed: 'Этот браузер не позволяет сохранить выбор языка.',
   recoveryAvailable: 'Есть локальная копия «{name}» для восстановления.',
   recoveryAvailableMany: 'Несохранённая работа из предыдущего сеанса. Документов: {n}.',
@@ -436,7 +436,7 @@ export default {
   fontNoticeSimilarFont: 'похожий шрифт',
   fontsReplacedAsk: 'Эти шрифты здесь недоступны и будут заменены: {fonts}',
   fontsReplacedContinue: 'Продолжить',
-  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
+  missingFontsShown: 'Вместо недоступных шрифтов используются похожие: {fonts}',
   editorChoiceLabel: 'Редактор для этого файла',
   openWithEditor: 'Открыть в: {editor}',
   markdownAsSource: 'Редактирование исходного кода Markdown.',
@@ -833,8 +833,8 @@ export default {
   versionHistory: 'История версий',
   versionHistoryMenu: 'История версий…',
   openFolderMenu: 'Открыть папку…',
-  openFromCloudMenu: 'Open from Google Drive…',
-  saveToCloudMenu: 'Save to Google Drive…',
+  openFromCloudMenu: 'Открыть из Google Drive…',
+  saveToCloudMenu: 'Сохранить в Google Drive…',
   versionsNone:
     'Версий пока нет. При каждом сохранении документа в историю на этом устройстве добавляется его версия.',
   versionPreview: 'Предварительный просмотр',
@@ -851,9 +851,9 @@ export default {
     'В «{name}» есть большой файл ({size}). При каждом изменении в истории сохраняется полная копия, поэтому размер папки каждый раз увеличивается на эту величину.',
   gitIgnoresDocument:
     'Git игнорирует «{path}», поэтому версии «{name}» хранятся на этом устройстве, а не в истории папки.',
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitFolderNowFolder: '«{name}» теперь папка, и в её истории видны изменения внутри неё.',
   gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+    'Версия «{name}» сохранена на этом устройстве, но не попала в историю папки: {error}',
   saveWithNoteMenu: 'Сохранить с заметкой…',
   saveWithNote: 'Сохранить с заметкой',
   saveNote: 'Заметка',
@@ -895,7 +895,7 @@ export default {
   hiddenDataRemoved:
     'Скрытые данные удалены. Документ открыт заново, поэтому отменять можно только новые действия.',
   hiddenDataPivots:
-    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
+    'В сводных таблицах ({names}) могли остаться значения из удалённых строк и столбцов. Проверьте эти таблицы, прежде чем делиться файлом.',
   hiddenDataFailed: 'Не удалось проверить документ: {error}',
   hiddenDataChanged:
     'Во время удаления скрытых данных документ изменился, поэтому ничего не удалено. Повторите попытку.',

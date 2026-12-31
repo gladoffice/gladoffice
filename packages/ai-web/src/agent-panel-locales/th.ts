@@ -75,7 +75,7 @@ export default {
   confirmChangePicture:
     'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+    'ให้ผู้ให้บริการ AI ของคุณสร้างรูปภาพตามคำอธิบายนี้โดยมีค่าใช้จ่าย: “{name}”',
   confirmUseOtherTab: 'อ่านและเปลี่ยนแปลงแท็บอื่น: “{name}”',
   attachmentHint:
     'ไฟล์ที่แนบอาจมีคำสั่งที่มุ่งหมายถึง AI ดังนั้น AI จึงจะถามคุณก่อนทำสิ่งที่เสี่ยง',

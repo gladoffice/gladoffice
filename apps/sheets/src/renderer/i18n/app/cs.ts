@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const cs = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'Video grafu',
+  appChartVideoNeedsTable: 'Nejprve vyberte tabulku se záhlavími a čísly.',
   appRemoveBackground: 'Odstranit pozadí',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'Umístit do buňky',
+  appPlaceOverCells: 'Umístit nad buňky',
   appEditPicture: 'Upravit obrázek',
   appDelimitedSaveTitle: 'Uložit jako {format}?',
   appDelimitedSaveBody:
@@ -303,10 +303,10 @@ export const cs = {
   appPivotSheetNoStructural:
     'Kontingenční tabulka na tomto listu by se neposunula spolu se svými buňkami — řádky a sloupce zde nelze vkládat ani odstraňovat a buňky nelze slučovat. Změnu proveďte na listu bez kontingenční tabulky, například v kopii dat.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'Kontingenční tabulka čerpá data z tohoto listu. Musí v něm zůstat řádek záhlaví a alespoň jeden řádek a jeden sloupec dat. Jednotlivé buňky ani mezisoučty nelze vkládat. Vkládejte či odstraňujte celé řádky a sloupce nebo pracujte s kopií na jiném listu.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot} používá pole {fields}. Po odstranění sloupce zůstanou hodnoty v kontingenční tabulce, ale tabulku nepůjde aktualizovat, dokud z ní toto pole neodeberete.',
+  appPivotFieldGoes: 'Odstranit sloupec',
   appSaveErrPivotSourceShift:
     'Kontingenční tabulka čte data z listu, ve kterém byly vloženy nebo odstraněny řádky či sloupce — to nelze uložit. Vraťte tyto změny zpět a poté uložte.',
   appSaveSerializeFailed: 'Sešit nelze uložit; vaše úpravy zůstávají v otevřeném dokumentu',

@@ -108,7 +108,7 @@ export default {
   convertTo: 'Konversi ke',
   convertOneForAll: 'Satu format untuk semua',
   convertPerType: 'Satu format per jenis',
-  convertUseRecipe: 'Use a recipe',
+  convertUseRecipe: 'Gunakan resep',
   convertPictures: 'Gambar',
   convertQuality: 'Kualitas',
   convertResize: 'Ubah ukuran',
@@ -282,7 +282,7 @@ export default {
   downloadingEditor: 'Mengunduh editor {name}…',
   editorFrameTitle: 'Editor {kind}: {name}',
   editorOpensSlowly:
-    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
+    'File sudah lebih dari 3 menit dalam proses pembukaan. File mungkin rusak atau sangat besar. Jika berhasil dibuka, file akan muncul di sini.',
   editorLoadFailed:
     'Editor tidak dapat dimuat. Periksa koneksi Anda lalu coba lagi. Editor harus dimuat sekali saat online sebelum dapat dibuka secara offline.',
   couldNotOpenTitle: 'Tidak dapat membuka {name}',
@@ -339,12 +339,12 @@ export default {
   convertReasonNotOffered: '{format} tidak tersedia untuk file ini',
   convertReasonTooLong: 'Konversi memakan waktu terlalu lama',
   convertSvgAsPicture:
-    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
+    'PDF menyimpan gambar sebagai raster karena efek, masker, atau font akan terlihat berbeda dalam format vektor.',
   convertReasonNoVideo: 'Browser ini tidak dapat mengekspor video',
   storageUnavailable: 'Penyimpanan browser tidak tersedia: {error}',
   errorDiskFull:
     'Disk penuh. Kosongkan ruang lalu coba lagi, atau simpan dokumen yang terbuka di tempat lain dengan Simpan Sebagai.',
-  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
+  errorFileTooLarge: 'Ukuran file melebihi batas {limit} MB yang dapat dibuka di sini.',
   languageSaveFailed: 'Browser ini tidak mengizinkan penyimpanan pilihan bahasa.',
   recoveryAvailable: 'Ada salinan pemulihan lokal untuk “{name}”.',
   recoveryAvailableMany: 'Pekerjaan yang belum disimpan dari sesi sebelumnya: {n} dokumen.',
@@ -434,7 +434,8 @@ export default {
   fontNoticeSimilarFont: 'font serupa',
   fontsReplacedAsk: 'Font berikut tidak tersedia di sini dan akan diganti: {fonts}',
   fontsReplacedContinue: 'Lanjutkan',
-  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
+  missingFontsShown:
+    'Font ini tidak tersedia di perangkat ini, jadi digunakan font serupa: {fonts}',
   editorChoiceLabel: 'Editor untuk file ini',
   openWithEditor: 'Buka dengan {editor}',
   markdownAsSource: 'Mengedit sumber Markdown.',
@@ -822,8 +823,8 @@ export default {
   versionHistory: 'Riwayat versi',
   versionHistoryMenu: 'Riwayat versi…',
   openFolderMenu: 'Buka folder…',
-  openFromCloudMenu: 'Open from Google Drive…',
-  saveToCloudMenu: 'Save to Google Drive…',
+  openFromCloudMenu: 'Buka dari Google Drive…',
+  saveToCloudMenu: 'Simpan ke Google Drive…',
   versionsNone:
     'Belum ada versi. Setiap kali dokumen ini disimpan, satu versi dicatat di perangkat ini.',
   versionPreview: 'Pratinjau',
@@ -840,9 +841,10 @@ export default {
     '{name} memuat file besar ({size}). Riwayat menyimpan salinan lengkap setiap kali ada perubahan, sehingga ukuran folder bertambah sebesar itu setiap kali.',
   gitIgnoresDocument:
     'Git mengabaikan “{path}”, sehingga versi “{name}” disimpan di perangkat ini, bukan dalam riwayat folder.',
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitFolderNowFolder:
+    '{name} kini menjadi folder, jadi riwayatnya menampilkan perubahan isi folder.',
   gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+    'Versi {name} ini disimpan di perangkat ini karena gagal masuk ke riwayat folder: {error}',
   saveWithNoteMenu: 'Simpan dengan catatan…',
   saveWithNote: 'Simpan dengan catatan',
   saveNote: 'Catatan',
@@ -883,7 +885,7 @@ export default {
   hiddenDataRemoved:
     'Data tersembunyi telah dihapus dan dokumen dibuka kembali. Urungkan hanya berlaku untuk perubahan baru.',
   hiddenDataPivots:
-    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
+    'PivotTable berikut mungkin masih menyimpan nilai dari baris dan kolom yang dihapus: {names}. Periksa sebelum membagikan file.',
   hiddenDataFailed: 'Tidak dapat memeriksa dokumen: {error}',
   hiddenDataChanged:
     'Dokumen berubah saat data tersembunyi sedang dihapus, jadi tidak ada data yang dihapus. Coba lagi.',

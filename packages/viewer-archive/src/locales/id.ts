@@ -13,7 +13,7 @@ export default {
   empty: 'Arsip ini kosong.',
   noMatch: 'Tidak ada entri yang cocok.',
   tooLarge: 'Terlalu besar untuk diekstrak',
-  unpacking: 'Unpacking {name}…',
+  unpacking: 'Mengekstrak {name}…',
   extracting: 'Mengekstrak {done} dari {total}…',
   extracted: '{count, plural, other {# file diekstrak.}}',
   encrypted: 'Arsip ini terenkripsi dan tidak dapat dibuka.',

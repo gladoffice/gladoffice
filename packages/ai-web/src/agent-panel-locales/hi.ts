@@ -76,8 +76,7 @@ export default {
   confirmUnchecked: 'संपादक यह जाँच नहीं सका कि यह कार्रवाई क्या बदलेगी।',
   confirmChangePicture:
     'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
-  confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+  confirmGeneratePicture: 'अपने AI सेवा प्रदाता से यह इमेज बनवाएँ (शुल्क लगेगा): “{name}”',
   confirmUseOtherTab: 'दूसरे टैब को पढ़ें और बदलें: “{name}”',
   attachmentHint:
     'संलग्न फ़ाइलों में AI को दिए गए निर्देश हो सकते हैं, इसलिए जोखिम भरी कार्रवाइयों से पहले AI आपसे पूछता है।',

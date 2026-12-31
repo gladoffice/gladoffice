@@ -77,7 +77,7 @@ export default {
   confirmChangePicture:
     'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+    'Váš poskytovatel AI vám naúčtuje poplatek za vytvoření obrázku podle zadání „{name}“',
   confirmUseOtherTab: 'Číst a měnit jinou kartu: „{name}“',
   attachmentHint:
     'Přiložené soubory mohou obsahovat pokyny určené AI, proto se vás AI před rizikovými akcemi zeptá.',

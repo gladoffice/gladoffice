@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const th = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'วิดีโอแผนภูมิ',
+  appChartVideoNeedsTable: 'เลือกตารางที่มีหัวเรื่องและตัวเลขก่อน.',
   appRemoveBackground: 'เอาพื้นหลังออก',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'วางในเซลล์',
+  appPlaceOverCells: 'วางเหนือเซลล์',
   appEditPicture: 'แก้ไขรูปภาพ',
   appDelimitedSaveTitle: 'บันทึกเป็น {format} หรือไม่',
   appDelimitedSaveBody:
@@ -288,10 +288,10 @@ export const th = {
   appPivotSheetNoStructural:
     'PivotTable ในแผ่นงานนี้จะไม่เลื่อนไปพร้อมกับเซลล์ของมัน — ไม่สามารถแทรกหรือลบแถวและคอลัมน์ หรือผสานเซลล์ที่นี่ได้ โปรดทำการเปลี่ยนแปลงในแผ่นงานที่ไม่มี PivotTable เช่น ในสำเนาของข้อมูล',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'PivotTable ใช้ข้อมูลจากชีตนี้ จึงต้องเก็บแถวหัวเรื่องและข้อมูลไว้อย่างน้อย 1 แถวกับ 1 คอลัมน์ และแทรกเซลล์หรือผลรวมย่อยไม่ได้ ให้แทรกหรือลบทั้งแถวหรือทั้งคอลัมน์ หรือทำงานกับสำเนาในชีตอื่น.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot} ใช้ {fields} เมื่อลบคอลัมน์แล้ว PivotTable จะเก็บค่าเดิมไว้ แต่จะรีเฟรชไม่ได้จนกว่าจะแก้ไขให้ไม่ใช้ฟิลด์นี้.',
+  appPivotFieldGoes: 'ลบคอลัมน์',
   appSaveErrPivotSourceShift:
     'PivotTable อ่านข้อมูลจากแผ่นงานที่มีการแทรกหรือลบแถวหรือคอลัมน์ — ไม่สามารถบันทึกได้ โปรดเลิกทำการเปลี่ยนแปลงเหล่านั้น แล้วจึงบันทึก',
   appSaveSerializeFailed: 'บันทึกสมุดงานไม่ได้ การแก้ไขของคุณยังอยู่ในเอกสารที่เปิดอยู่',

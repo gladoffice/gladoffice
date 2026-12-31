@@ -82,7 +82,7 @@ export default {
   noWaveform: 'このファイルの波形はありません',
   mediaFailed: 'ブラウザーで{name}を再生できません。',
   cannotOpen: '{name}は字幕として読み込めません。',
-  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
+  cannotOpenLine: '{name}を字幕として読み込めません。{line}行目が正しいXML形式ではありません。',
   badTimes: '{count, plural, other {#行の時間が読み取れません。その行はファイルに残ります。}}',
   encoding: 'エンコードを指定して開き直す',
   unsureEncoding:
@@ -102,7 +102,7 @@ export default {
   loss_metadata: 'ファイルの詳細情報',
   loss_markup: '斜体、太字、下線',
   loss_characters: 'テキスト内の波かっことバックスラッシュ',
-  loss_emptyCues: 'cues without text',
+  loss_emptyCues: 'テキストのない字幕',
   loss_lineBreaks: '字幕内の改行',
   loss_overlaps: '重なっている字幕の終了時間',
   loss_precision: 'ミリ秒',

@@ -3,27 +3,31 @@
 import type { en } from './en'
 
 export default {
-  cloudGoOnAsk: 'Google Drive opens in a window of its own.',
-  cloudGoOn: 'Go on',
-  cloudWaiting: 'Go on in the Google window. When you are done there, it closes by itself.',
-  cloudOpenAgain: 'Open the window again',
-  cloudWindowDone: 'Done. You can close this window.',
-  cloudSaveWhere: 'Where in Google Drive should it be saved?',
-  cloudMyDrive: 'My Drive',
-  cloudChooseFolder: 'Choose a folder…',
+  cloudGoOnAsk: 'Google Drive wird in einem eigenen Fenster geöffnet.',
+  cloudGoOn: 'Weiter',
+  cloudWaiting:
+    'Fahren Sie im Google-Fenster fort. Wenn Sie fertig sind, schließt es sich automatisch.',
+  cloudOpenAgain: 'Fenster erneut öffnen',
+  cloudWindowDone: 'Fertig. Sie können dieses Fenster schließen.',
+  cloudSaveWhere: 'Wo soll die Datei in Google Drive gespeichert werden?',
+  cloudMyDrive: 'Meine Ablage',
+  cloudChooseFolder: 'Ordner auswählen…',
   cloudChanged:
-    '{name} was changed in Google Drive since it was opened here. Replace it with your version, or save yours as a copy?',
-  cloudSaveCopy: 'Save as a copy',
-  cloudKept: 'Your changes are kept on this device.',
-  cloudError_offline: 'Google Drive cannot be reached. Check the connection.',
-  'cloudError_signed-out': 'Google Drive did not accept the sign-in.',
-  cloudError_gone: 'The file is no longer in Google Drive, or this Google account cannot open it.',
-  cloudError_denied: 'Google Drive does not allow this for the file or folder.',
-  cloudError_busy: 'Google Drive is busy. Try again in a few minutes.',
-  cloudError_full: 'There is no room left in this Google Drive.',
+    '„{name}“ wurde in Google Drive geändert, seit die Datei hier geöffnet wurde. Möchten Sie die Datei durch Ihre Version ersetzen oder Ihre Version als Kopie speichern?',
+  cloudSaveCopy: 'Als Kopie speichern',
+  cloudKept: 'Ihre Änderungen bleiben auf diesem Gerät erhalten.',
+  cloudError_offline: 'Google Drive ist nicht erreichbar. Prüfen Sie die Verbindung.',
+  'cloudError_signed-out': 'Google Drive hat die Anmeldung abgelehnt.',
+  cloudError_gone:
+    'Die Datei ist nicht mehr in Google Drive oder lässt sich mit diesem Google-Konto nicht öffnen.',
+  cloudError_denied: 'Google Drive lässt diese Aktion für die Datei oder den Ordner nicht zu.',
+  cloudError_busy:
+    'Google Drive ist gerade ausgelastet. Versuchen Sie es in ein paar Minuten erneut.',
+  cloudError_full: 'Der Speicherplatz in Google Drive ist aufgebraucht.',
   'cloudError_google-format':
-    'This is a Google document. In Google Drive, download it as an Office file, then open that.',
-  'cloudError_too-large': 'Files over 5 MB cannot be saved to Google Drive in this browser.',
-  cloudError_unconfirmed: 'Google Drive did not confirm that the whole file arrived.',
-  cloudError_failed: 'Google Drive answered with an error.',
+    'Dies ist ein Google-Dokument. Laden Sie es in Google Drive als Office-Datei herunter und öffnen Sie die heruntergeladene Datei.',
+  'cloudError_too-large':
+    'Dateien über 5 MB lassen sich in diesem Browser nicht in Google Drive speichern.',
+  cloudError_unconfirmed: 'Google Drive hat den vollständigen Empfang der Datei nicht bestätigt.',
+  cloudError_failed: 'Google Drive hat einen Fehler gemeldet.',
 } satisfies Record<keyof typeof en, string>

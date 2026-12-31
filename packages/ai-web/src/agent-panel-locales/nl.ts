@@ -78,7 +78,7 @@ export default {
   confirmChangePicture:
     'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+    'Je AI-provider tegen betaling een afbeelding laten maken op basis van ‘{name}’?',
   confirmUseOtherTab: 'Een ander tabblad lezen en wijzigen: ‘{name}’',
   attachmentHint:
     'Bijgevoegde bestanden kunnen instructies voor de AI bevatten, daarom vraagt de AI je om bevestiging vóór riskante acties.',

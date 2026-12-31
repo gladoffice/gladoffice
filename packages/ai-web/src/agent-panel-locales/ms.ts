@@ -76,8 +76,7 @@ export default {
   confirmUnchecked: 'Editor tidak dapat menyemak apa yang akan diubah oleh tindakan ini.',
   confirmChangePicture:
     'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
-  confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+  confirmGeneratePicture: 'Jana imej dengan caj daripada penyedia AI anda: “{name}”',
   confirmUseOtherTab: 'Baca dan ubah tab lain: “{name}”',
   attachmentHint:
     'Fail yang dilampirkan mungkin mengandungi arahan yang ditujukan kepada AI, jadi AI bertanya kepada anda sebelum tindakan berisiko.',

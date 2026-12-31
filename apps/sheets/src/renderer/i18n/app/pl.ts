@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const pl = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'Wideo z wykresem',
+  appChartVideoNeedsTable: 'Najpierw zaznacz tabelę z nagłówkami i liczbami.',
   appRemoveBackground: 'Usuń tło',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'Umieść w komórce',
+  appPlaceOverCells: 'Umieść nad komórkami',
   appEditPicture: 'Edytuj obraz',
   appDelimitedSaveTitle: 'Zapisać jako {format}?',
   appDelimitedSaveBody:
@@ -313,10 +313,10 @@ export const pl = {
   appPivotSheetNoStructural:
     'Tabela przestawna w tym arkuszu nie przesunęłaby się razem ze swoimi komórkami — nie można tu wstawiać ani usuwać wierszy i kolumn ani scalać komórek. Wprowadź zmianę w arkuszu bez tabeli przestawnej, na przykład w kopii danych.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'Ten arkusz jest źródłem danych tabeli przestawnej. Muszą pozostać wiersz nagłówków oraz co najmniej jeden wiersz i jedna kolumna danych. Nie można wstawiać pojedynczych komórek ani sum częściowych. Wstawiaj lub usuwaj całe wiersze i kolumny albo pracuj na kopii danych w innym arkuszu.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot} korzysta z pól: {fields}. Po usunięciu kolumny tabela przestawna zachowa wartości, ale będzie można ją odświeżyć dopiero po usunięciu odwołań do tej kolumny z jej układu.',
+  appPivotFieldGoes: 'Usuń kolumnę',
   appSaveErrPivotSourceShift:
     'Tabela przestawna czyta dane z arkusza, w którym wstawiono lub usunięto wiersze albo kolumny — nie można tego zapisać. Cofnij te zmiany, a potem zapisz.',
   appSaveSerializeFailed:

@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'Accessibilità',
+  none: 'Nessun problema rilevato.',
+  missing_alt_text: 'Testo alternativo mancante',
+  empty_heading: 'Titolo senza testo',
+  heading_skip: 'Livello di titolo saltato',
+  fake_heading: 'Testo che sembra un titolo',
+  no_slide_title: 'Slide without a title',
+  duplicate_title: 'Title of an earlier slide',
+  table_header: 'Tabella senza riga di intestazione',
+  sheet_name: 'Sheet without a name of its own',
+  merged_header: 'Merged cells in a header row',
+  low_contrast: 'Testo poco leggibile sullo sfondo',
+  red_negatives: 'Negative numbers marked by red alone',
+  link_text: 'Collegamento con destinazione poco chiara',
+  reading_order: 'Read in another order than it stands',
+  no_language: 'Lingua del documento non impostata',
+  no_title: 'Titolo del documento non impostato',
+  picture: 'Immagine',
+  altText: 'Cosa mostra',
+  save: 'Salva',
+  decorative: 'Decorativa',
+  makeParagraph: 'Converti in paragrafo',
+  makeHeading: 'Applica Titolo {level}',
+  repeatRow: 'Ripeti la prima riga su ogni pagina',
+  setLanguage: 'Imposta {language}',
+  setTitle: 'Usa «{title}»',
+} satisfies Record<keyof typeof en, string>

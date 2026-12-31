@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const pt = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'Vídeo do gráfico',
+  appChartVideoNeedsTable: 'Selecione primeiro uma tabela com cabeçalhos e números.',
   appRemoveBackground: 'Remover plano de fundo',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'Colocar na célula',
+  appPlaceOverCells: 'Colocar sobre células',
   appEditPicture: 'Editar imagem',
   appDelimitedSaveTitle: 'Salvar como {format}?',
   appDelimitedSaveBody:
@@ -319,10 +319,10 @@ export const pt = {
   appPivotSheetNoStructural:
     'Uma Tabela Dinâmica desta planilha não se moveria junto com suas células — não é possível inserir nem excluir linhas e colunas aqui, nem mesclar células. Faça a alteração em uma planilha sem Tabela Dinâmica, por exemplo em uma cópia dos dados.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'Uma tabela dinâmica usa os dados desta planilha. Mantenha a linha de cabeçalho e pelo menos uma linha e uma coluna de dados. Não é possível inserir células ou subtotais. Insira ou exclua linhas ou colunas inteiras, ou trabalhe em uma cópia em outra planilha.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    'Em {pivot}, há referências a {fields}. Ao excluir a coluna, a tabela dinâmica mantém os valores, mas só poderá ser atualizada depois que você retirar esse campo da tabela.',
+  appPivotFieldGoes: 'Excluir coluna',
   appSaveErrPivotSourceShift:
     'Uma Tabela Dinâmica lê seus dados de uma planilha em que linhas ou colunas foram inseridas ou excluídas — isso não pode ser salvo. Desfaça essas alterações e depois salve.',
   appSaveSerializeFailed:

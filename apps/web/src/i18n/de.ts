@@ -107,7 +107,7 @@ export default {
   convertTo: 'Konvertieren in',
   convertOneForAll: 'Ein Format für alle',
   convertPerType: 'Ein Format pro Typ',
-  convertUseRecipe: 'Use a recipe',
+  convertUseRecipe: 'Rezept verwenden',
   convertPictures: 'Bilder',
   convertQuality: 'Qualität',
   convertResize: 'Größe ändern',
@@ -283,7 +283,7 @@ export default {
   downloadingEditor: 'Editor ({name}) wird heruntergeladen…',
   editorFrameTitle: '{kind}-Editor: {name}',
   editorOpensSlowly:
-    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
+    'Das Öffnen der Datei dauert bereits länger als 3 Minuten. Die Datei ist möglicherweise beschädigt oder sehr groß. Falls sie sich doch öffnen lässt, erscheint sie hier.',
   editorLoadFailed:
     'Der Editor konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut. Ein Editor muss einmal online geladen worden sein, bevor er offline geöffnet werden kann.',
   couldNotOpenTitle: '{name} konnte nicht geöffnet werden',
@@ -342,12 +342,13 @@ export default {
   convertReasonNotOffered: '{format} wird für diese Datei nicht angeboten',
   convertReasonTooLong: 'Die Konvertierung hat zu lange gedauert',
   convertSvgAsPicture:
-    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
+    'Das PDF enthält die Zeichnung als Bild, da sich ein Effekt, eine Maske oder eine Schriftart mit Vektoren nicht originalgetreu darstellen lässt.',
   convertReasonNoVideo: 'Dieser Browser kann keine Videos exportieren',
   storageUnavailable: 'Der Browserspeicher ist nicht verfügbar: {error}',
   errorDiskFull:
     'Der Datenträger ist voll. Geben Sie Speicherplatz frei und versuchen Sie es erneut, oder speichern Sie ein geöffnetes Dokument mit „Speichern unter“ an einem anderen Ort.',
-  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
+  errorFileTooLarge:
+    'Die Datei überschreitet die maximale Größe von {limit} MB und kann hier nicht geöffnet werden.',
   languageSaveFailed: 'Dieser Browser erlaubt nicht, die Sprachauswahl zu speichern.',
   recoveryAvailable: 'Eine lokale Wiederherstellungskopie von „{name}“ ist verfügbar.',
   recoveryAvailableMany: 'Ungespeicherte Arbeit aus einer früheren Sitzung: {n} Dokumente.',
@@ -439,7 +440,7 @@ export default {
   fontNoticeSimilarFont: 'eine ähnliche Schriftart',
   fontsReplacedAsk: 'Diese Schriftarten sind hier nicht verfügbar und werden ersetzt: {fonts}',
   fontsReplacedContinue: 'Weiter',
-  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
+  missingFontsShown: 'Anzeige mit ähnlichen Schriftarten, da die Originale hier fehlen: {fonts}',
   editorChoiceLabel: 'Editor für diese Datei',
   openWithEditor: 'Öffnen mit {editor}',
   markdownAsSource: 'Markdown-Quelltext wird bearbeitet.',
@@ -843,8 +844,8 @@ export default {
   versionHistory: 'Versionsverlauf',
   versionHistoryMenu: 'Versionsverlauf…',
   openFolderMenu: 'Ordner öffnen…',
-  openFromCloudMenu: 'Open from Google Drive…',
-  saveToCloudMenu: 'Save to Google Drive…',
+  openFromCloudMenu: 'Aus Google Drive öffnen…',
+  saveToCloudMenu: 'In Google Drive speichern…',
   versionsNone:
     'Noch keine Versionen. Bei jedem Speichern dieses Dokuments wird eine Version auf diesem Gerät abgelegt.',
   versionPreview: 'Vorschau',
@@ -863,9 +864,9 @@ export default {
     '„{name}“ enthält eine große Datei ({size}). Im Verlauf wird bei jeder Änderung eine vollständige Kopie gespeichert. Der Ordner wächst jedes Mal um diese Größe.',
   gitIgnoresDocument:
     'Git ignoriert „{path}“, daher werden Versionen von „{name}“ auf diesem Gerät abgelegt und nicht im Verlauf des Ordners.',
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitFolderNowFolder: '{name} ist jetzt ein Ordner. Der Verlauf zeigt die Änderungen darin.',
   gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+    'Diese Version von {name} wurde auf diesem Gerät gespeichert. Speichern im Versionsverlauf des Ordners fehlgeschlagen: {error}',
   saveWithNoteMenu: 'Mit Notiz speichern…',
   saveWithNote: 'Mit Notiz speichern',
   saveNote: 'Notiz',
@@ -908,7 +909,7 @@ export default {
   hiddenDataRemoved:
     'Ausgeblendete Daten entfernt. Beim erneuten Öffnen wurde der Verlauf für „Rückgängig“ zurückgesetzt.',
   hiddenDataPivots:
-    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
+    'Diese PivotTables können noch Werte aus den entfernten Zeilen und Spalten enthalten: {names}. Prüfen Sie die PivotTables, bevor Sie die Datei teilen.',
   hiddenDataFailed: 'Das Dokument konnte nicht geprüft werden: {error}',
   hiddenDataChanged:
     'Beim Entfernen der ausgeblendeten Daten hat sich das Dokument geändert. Deshalb wurde nichts entfernt. Versuchen Sie es erneut.',

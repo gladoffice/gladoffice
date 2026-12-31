@@ -106,7 +106,7 @@ export default {
   convertTo: 'تحويل إلى',
   convertOneForAll: 'تنسيق واحد للجميع',
   convertPerType: 'تنسيق لكل نوع',
-  convertUseRecipe: 'Use a recipe',
+  convertUseRecipe: 'استخدام وصفة',
   convertPictures: 'صور',
   convertQuality: 'الجودة',
   convertResize: 'تغيير الحجم',
@@ -279,7 +279,7 @@ export default {
   downloadingEditor: 'جارٍ تنزيل المحرر ({name})…',
   editorFrameTitle: 'محرر {kind}: {name}',
   editorOpensSlowly:
-    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
+    'مرّت أكثر من 3 دقائق على بدء فتح الملف. قد يكون تالفًا أو كبيرًا جدًا. إذا فُتح، فسيظهر هنا.',
   editorLoadFailed:
     'تعذّر تحميل المحرر. تحقق من اتصالك وحاول مرة أخرى. يجب تحميل المحرر مرة واحدة أثناء الاتصال قبل أن يمكن فتحه دون اتصال.',
   couldNotOpenTitle: 'تعذّر فتح {name}',
@@ -332,12 +332,13 @@ export default {
   convertReasonNotOffered: 'التنسيق {format} غير متاح لهذا الملف',
   convertReasonTooLong: 'استغرق التحويل وقتًا طويلًا',
   convertSvgAsPicture:
-    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
+    'حُفظ الرسم في ملف PDF كصورة لأنه يتضمن تأثيرًا أو قناعًا أو خطًا لن يظهر بالشكل نفسه في الرسم المتجه.',
   convertReasonNoVideo: 'لا يدعم هذا المتصفح تصدير الفيديو',
   storageUnavailable: 'تخزين المتصفح غير متاح: {error}',
   errorDiskFull:
     'القرص ممتلئ. حرّر مساحة وأعد المحاولة، أو احفظ مستندًا مفتوحًا في مكان آخر باستخدام «حفظ باسم».',
-  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
+  errorFileTooLarge:
+    'حجم الملف يتجاوز {limit} MB، وهو الحد الأقصى لحجم الملفات التي يمكن فتحها هنا.',
   languageSaveFailed: 'لا يسمح هذا المتصفح بحفظ اختيار اللغة.',
   recoveryAvailable: 'تتوفر نسخة استرداد محلية من «{name}».',
   recoveryAvailableMany: 'أعمال غير محفوظة من جلسة سابقة. عدد المستندات: {n}.',
@@ -423,7 +424,7 @@ export default {
   fontNoticeSimilarFont: 'خط مشابه',
   fontsReplacedAsk: 'هذه الخطوط غير متاحة هنا وسيتم استبدالها: {fonts}',
   fontsReplacedContinue: 'متابعة',
-  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
+  missingFontsShown: 'تُعرض الخطوط غير المتاحة على هذا الجهاز بخطوط مشابهة: {fonts}',
   editorChoiceLabel: 'محرر هذا الملف',
   openWithEditor: 'فتح باستخدام {editor}',
   markdownAsSource: 'تحرير مصدر Markdown.',
@@ -803,8 +804,8 @@ export default {
   versionHistory: 'محفوظات الإصدارات',
   versionHistoryMenu: 'محفوظات الإصدارات…',
   openFolderMenu: 'فتح مجلد…',
-  openFromCloudMenu: 'Open from Google Drive…',
-  saveToCloudMenu: 'Save to Google Drive…',
+  openFromCloudMenu: 'فتح من Google Drive…',
+  saveToCloudMenu: 'حفظ في Google Drive…',
   versionsNone:
     'لا توجد إصدارات بعد. في كل مرة تحفظ فيها هذا المستند، يُحتفظ بإصدار منه على هذا الجهاز.',
   versionPreview: 'معاينة',
@@ -821,9 +822,9 @@ export default {
     'يحتوي «{name}» على ملف كبير ({size}). تحتفظ المحفوظات بنسخة كاملة عند كل تغيير، فيزداد حجم المجلد بهذا القدر كل مرة.',
   gitIgnoresDocument:
     'يتجاهل Git الملف «{path}»، لذا يُحتفظ بإصدارات «{name}» على هذا الجهاز وليس في محفوظات المجلد.',
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitFolderNowFolder: 'أصبح {name} مجلدًا، لذا يعرض سجله التغييرات التي طرأت على محتوياته.',
   gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+    'تعذّر حفظ هذا الإصدار من {name} في محفوظات المجلد، فحُفظ على هذا الجهاز: {error}',
   saveWithNoteMenu: 'حفظ مع ملاحظة…',
   saveWithNote: 'حفظ مع ملاحظة',
   saveNote: 'ملاحظة',
@@ -864,7 +865,7 @@ export default {
   hiddenDataRemoved:
     'أُزيلت البيانات المخفية. أُعيد فتح المستند، ويمكن التراجع عن التغييرات الجديدة فقط.',
   hiddenDataPivots:
-    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
+    'قد تظل هذه الجداول المحورية تحتوي على قيم من الصفوف والأعمدة المُزالة: {names}. راجعها قبل مشاركة الملف.',
   hiddenDataFailed: 'تعذّر فحص المستند: {error}',
   hiddenDataChanged: 'تغيّر المستند أثناء إزالة البيانات المخفية، فلم يُزَل أي شيء. حاول مرة أخرى.',
   hiddenDataProperties: 'خصائص المستند',

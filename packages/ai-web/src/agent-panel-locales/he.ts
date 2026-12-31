@@ -74,8 +74,7 @@ export default {
   confirmUnchecked: 'העורך לא הצליח לבדוק מה הפעולה הזו תשנה.',
   confirmChangePicture:
     'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
-  confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+  confirmGeneratePicture: 'לבקש מספק ה-AI שלך ליצור תמונה בתשלום לפי התיאור ״{name}״',
   confirmUseOtherTab: 'קריאה ושינוי של כרטיסייה אחרת: “{name}”',
   attachmentHint:
     'קבצים מצורפים עשויים להכיל הוראות שמכוונות ל-AI, ולכן ה-AI שואל אותך לפני פעולות מסוכנות.',

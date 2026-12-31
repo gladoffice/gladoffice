@@ -107,7 +107,7 @@ export default {
   convertTo: 'इसमें बदलें',
   convertOneForAll: 'सभी के लिए एक फ़ॉर्मैट',
   convertPerType: 'हर प्रकार के लिए एक फ़ॉर्मैट',
-  convertUseRecipe: 'Use a recipe',
+  convertUseRecipe: 'रेसिपी अपनाएँ',
   convertPictures: 'इमेज',
   convertQuality: 'गुणवत्ता',
   convertResize: 'आकार बदलें',
@@ -280,7 +280,7 @@ export default {
   downloadingEditor: '{name} एडिटर डाउनलोड हो रहा है…',
   editorFrameTitle: '{kind} एडिटर: {name}',
   editorOpensSlowly:
-    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
+    'फ़ाइल खुलने में 3 मिनट से ज़्यादा लग चुके हैं. फ़ाइल खराब हो सकती है या उसका आकार बहुत बड़ा हो सकता है. अगर फ़ाइल खुलती है, तो वह यहाँ दिखेगी.',
   editorLoadFailed:
     'एडिटर लोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर कोशिश करें। ऑफ़लाइन खोलने से पहले एडिटर को एक बार ऑनलाइन लोड करना ज़रूरी है।',
   couldNotOpenTitle: '{name} नहीं खुल सका',
@@ -336,12 +336,13 @@ export default {
   convertReasonNotOffered: 'इस फ़ाइल के लिए {format} उपलब्ध नहीं है',
   convertReasonTooLong: 'रूपांतरण में बहुत ज़्यादा समय लगा',
   convertSvgAsPicture:
-    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
+    'PDF में ड्रॉइंग को इमेज के रूप में रखा गया है, क्योंकि उसका कोई प्रभाव, मास्क या फ़ॉन्ट वेक्टर में उसी तरह नहीं दिखेगा.',
   convertReasonNoVideo: 'यह ब्राउज़र वीडियो निर्यात नहीं कर सकता',
   storageUnavailable: 'ब्राउज़र स्टोरेज उपलब्ध नहीं है: {error}',
   errorDiskFull:
     'डिस्क भर गई है। जगह खाली करके फिर से कोशिश करें, या “इस रूप में सहेजें” से किसी खुले दस्तावेज़ को कहीं और सहेजें।',
-  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
+  errorFileTooLarge:
+    'फ़ाइल {limit} MB से बड़ी है, जो यहाँ खोली जा सकने वाली फ़ाइल का अधिकतम आकार है।',
   languageSaveFailed: 'यह ब्राउज़र भाषा का चुनाव सहेजने की अनुमति नहीं देता।',
   recoveryAvailable: '“{name}” की एक लोकल रिकवरी कॉपी उपलब्ध है।',
   recoveryAvailableMany: 'पिछले सत्र का बिना सहेजा काम: {n} दस्तावेज़।',
@@ -430,7 +431,7 @@ export default {
   fontNoticeSimilarFont: 'मिलता-जुलता फ़ॉन्ट',
   fontsReplacedAsk: 'ये फ़ॉन्ट यहाँ उपलब्ध नहीं हैं, इसलिए इन्हें बदला जाएगा: {fonts}',
   fontsReplacedContinue: 'जारी रखें',
-  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
+  missingFontsShown: 'फ़ॉन्ट यहाँ उपलब्ध नहीं हैं, इसलिए मिलते-जुलते फ़ॉन्ट दिखाए गए हैं: {fonts}',
   editorChoiceLabel: 'इस फ़ाइल का संपादक',
   openWithEditor: '{editor} के साथ खोलें',
   markdownAsSource: 'Markdown स्रोत संपादित किया जा रहा है।',
@@ -817,8 +818,8 @@ export default {
   versionHistory: 'वर्शन इतिहास',
   versionHistoryMenu: 'वर्शन इतिहास…',
   openFolderMenu: 'फ़ोल्डर खोलें…',
-  openFromCloudMenu: 'Open from Google Drive…',
-  saveToCloudMenu: 'Save to Google Drive…',
+  openFromCloudMenu: 'Google Drive से खोलें…',
+  saveToCloudMenu: 'Google Drive में सहेजें…',
   versionsNone:
     'अभी कोई वर्शन नहीं है। इस दस्तावेज़ को हर बार सहेजने पर इसका एक वर्शन इस डिवाइस पर रखा जाता है।',
   versionPreview: 'झलक देखें',
@@ -835,9 +836,10 @@ export default {
     '“{name}” में एक बड़ी फ़ाइल ({size}) है। इतिहास हर बदलाव की पूरी कॉपी रखता है, इसलिए फ़ोल्डर का आकार हर बार उतना ही बढ़ जाता है।',
   gitIgnoresDocument:
     'Git “{path}” को अनदेखा करता है, इसलिए “{name}” के वर्शन फ़ोल्डर के इतिहास में नहीं, बल्कि इस डिवाइस पर रखे जाते हैं।',
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitFolderNowFolder:
+    '{name} अब एक फ़ोल्डर है. इसके इतिहास में फ़ोल्डर के अंदर हुए बदलाव दिखते हैं.',
   gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+    '{name} का यह वर्शन इस डिवाइस पर रखा गया है। फ़ोल्डर के इतिहास में सहेजने में त्रुटि: {error}',
   saveWithNoteMenu: 'नोट के साथ सहेजें…',
   saveWithNote: 'नोट के साथ सहेजें',
   saveNote: 'नोट',
@@ -879,7 +881,7 @@ export default {
   hiddenDataRemoved:
     'छिपा हुआ डेटा हटा दिया गया। दस्तावेज़ फिर से खोला गया है। अब केवल नए बदलाव पूर्ववत किए जा सकते हैं।',
   hiddenDataPivots:
-    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
+    'इन PivotTables में हटाई गई पंक्तियों और स्तंभों के मान अब भी हो सकते हैं: {names}. फ़ाइल साझा करने से पहले इन्हें जाँचें.',
   hiddenDataFailed: 'दस्तावेज़ की जाँच नहीं हो सकी: {error}',
   hiddenDataChanged:
     'छिपा हुआ डेटा हटाते समय दस्तावेज़ बदल गया, इसलिए कुछ भी नहीं हटाया गया। फिर कोशिश करें।',

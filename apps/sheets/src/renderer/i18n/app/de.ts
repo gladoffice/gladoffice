@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const de = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'Diagrammvideo',
+  appChartVideoNeedsTable: 'Wählen Sie zuerst eine Tabelle mit Überschriften und Zahlen aus.',
   appRemoveBackground: 'Hintergrund entfernen',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'In Zelle platzieren',
+  appPlaceOverCells: 'Über Zellen platzieren',
   appEditPicture: 'Bild bearbeiten',
   appDelimitedSaveTitle: 'Als {format} speichern?',
   appDelimitedSaveBody:
@@ -318,10 +318,10 @@ export const de = {
   appPivotSheetNoStructural:
     'Eine PivotTable auf diesem Blatt würde nicht mit ihren Zellen mitwandern — hier können keine Zeilen und Spalten eingefügt oder gelöscht und keine Zellen verbunden werden. Nehmen Sie die Änderung auf einem Blatt ohne PivotTable vor, zum Beispiel in einer Kopie der Daten.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'Dieses Blatt dient als Datenquelle für eine PivotTable. Die Kopfzeile sowie mindestens eine Datenzeile und eine Datenspalte müssen erhalten bleiben. Einzelne Zellen und Teilergebnisse lassen sich nicht einfügen. Fügen Sie ganze Zeilen oder Spalten ein, löschen Sie diese oder arbeiten Sie mit einer Kopie auf einem anderen Blatt.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot} verwendet {fields}. Nach dem Löschen der Spalte behält die PivotTable ihre Werte. Sie lässt sich erst wieder aktualisieren, wenn Sie das Feld aus der PivotTable entfernen.',
+  appPivotFieldGoes: 'Spalte löschen',
   appSaveErrPivotSourceShift:
     'Eine PivotTable liest ihre Daten aus einem Blatt, in dem Zeilen oder Spalten eingefügt oder gelöscht wurden — das lässt sich nicht speichern. Machen Sie diese Änderungen rückgängig und speichern Sie dann.',
   appSaveSerializeFailed:

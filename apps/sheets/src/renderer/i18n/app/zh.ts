@@ -2,11 +2,11 @@
 // Modified by GladOffice.
 /** app strings, zh: defines the key set every other locale shard must match. */
 export const zh = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: '图表视频',
+  appChartVideoNeedsTable: '请先选择包含表头和数值的表格。',
   appRemoveBackground: '去背景（抠图）',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: '置于单元格中',
+  appPlaceOverCells: '置于单元格上方',
   appEditPicture: '编辑图片',
   appDelimitedSaveTitle: '保存为{format}？',
   appDelimitedSaveBody:
@@ -271,10 +271,10 @@ export const zh = {
   appPivotSheetNoStructural:
     '该工作表上的数据透视表不会随其单元格一起移动——这里不能插入或删除行和列，也不能合并单元格。请在没有数据透视表的工作表上进行更改，例如在数据的副本上。',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    '此工作表是数据透视表的数据源。必须保留标题行和至少一行、一列数据，且不能插入单元格或分类汇总。请插入或删除整行或整列，或在另一张工作表中编辑副本。',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot}使用了{fields}。删除该列后，数据透视表会保留现有值，但要从表中移除该字段后才能刷新。',
+  appPivotFieldGoes: '删除列',
   appSaveErrPivotSourceShift:
     '数据透视表的数据来自一个行或列被插入或删除过的工作表——这样无法保存。请先撤销这些改动，再保存。',
   appSaveSerializeFailed: '无法保存工作簿；你的改动仍保留在打开的文档中',
