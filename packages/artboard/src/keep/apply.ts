@@ -93,8 +93,9 @@ function score(
   if (at.index === 0 && cand.index === 0) s += 2
   if (at.count > 1 && at.index === at.count - 1 && cand.index === at.templates - 1) s += 1
   const again = 0.5 * at.uses + (at.previous ? 0.5 : 0)
-  // the page made for as many entries stays the better one however often it was taken
-  return at.even ? s + 2 - Math.min(1.5, again) : s - again
+  // the page made for as many entries stays the better one however often it was taken; the
+  // small term lets several such pages go on taking turns
+  return at.even ? s + 2 - Math.min(1.5, again) - 0.01 * at.uses : s - again
 }
 
 /** text off the page is worse than a picture or an object off it */

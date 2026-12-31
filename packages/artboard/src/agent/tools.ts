@@ -262,7 +262,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'template_search',
-        'Search the GladOffice template catalogue (any language): ids with name, category, size, page count, description and tags, page roles of the first hits, and the recommended hit. category or kind narrows it; the video categories belong to kind video alone.',
+        'Search the GladOffice template catalogue (any language): ids with name, category, size, page count, description and tags, page roles of the first hits and how many entries each page is made for (pageEntries), and the recommended hit. category or kind narrows it; the video categories belong to kind video alone.',
         TEMPLATE_SEARCH_INPUT,
       ),
       effect: 'read',

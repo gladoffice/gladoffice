@@ -1647,10 +1647,12 @@ content"`) and the `--content` help
     page without a list; the command line prints `content(3 items)`), so an outside AI can write
     as many entries as a page holds, or name the page (`--template-page`). New from template
     brings all of them, so each has sample content of its own that belongs to the deck
-    (AUTHORING.md, Several layouts for one role).
+    (AUTHORING.md, Several layouts for one role). A `label` that is only a number (a step
+    number in its disc) stays in a card that got an entry, and goes with an unused card.
     Tests (`packages/artboard/src/agent/content-count.test.ts`): `write_content takes the page
 made for as many entries`, `the page made for as many entries is taken again and again`,
-    `two pages made for as many entries take turns`, `entries over the largest page are split
+    `two pages made for as many entries take turns`, `a filled card keeps its step number, and
+an unused card goes with its number`, `entries over the largest page are split
 evenly over the pages made for them`, `template_search says how many entries each page is
 made for`.
   - **Collections first.** A page whose entries found no slot as loose texts is laid

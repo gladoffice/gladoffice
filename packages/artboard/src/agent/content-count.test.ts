@@ -83,6 +83,31 @@ it('two pages made for as many entries take turns', () => {
   expect(write(pages, template).chosen).toEqual([0, 2, 3])
 })
 
+it('a filled card keeps its step number, and an unused card goes with its number', () => {
+  const template = rolesTemplate('steps', 'Steps', '#ff7a00')
+  const page = cardsPage(4)
+  let n = 0
+  for (const el of page.elements)
+    if (el.type === 'group')
+      el.children.push(
+        createText({
+          id: `step-${++n}`,
+          text: `0${n}`,
+          role: 'label',
+          x: 0,
+          y: -60,
+          width: 60,
+          height: 40,
+          fontSize: 28,
+        }),
+      )
+  template.pages.splice(1, 2, page)
+  const result = write([cover, slide(3)], template)
+  expect(result.chosen).toEqual([0, 1])
+  const texts = textsOf(result.pages[1]!).map((t) => t.text)
+  expect(texts.filter((t) => /^\d+$/.test(t)).sort()).toEqual(['01', '02', '03'])
+})
+
 it('entries over the largest page are split evenly over the pages made for them', () => {
   const result = write([cover, slide(6), slide(7)], threeLayouts())
   expect(result.chosen).toEqual([0, 2, 2, 1, 2])
