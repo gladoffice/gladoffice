@@ -7,7 +7,9 @@ import {
   ACCENT_DYNAMICS,
   VOICE_NUMBERS,
   barEvents,
+  eventPitches,
   sectionContexts,
+  stringsFor,
   timeVoice,
   voiceEvents,
   type Dynamic,
@@ -102,6 +104,40 @@ const pitched = (target: MarkTarget) =>
     const e = eventAt(target.doc, target.track, a)
     return !!e && e.pitch !== null && !e.grace
   })
+
+/**
+ * The one selected note (`pitch`: of a chord) on its track's tablature: null without one, or
+ * without tablature.
+ */
+export function tabString(target: MarkTarget | null, pitch?: number) {
+  const track = target?.doc.tracks.find((t) => t.id === target.track)
+  const at = target?.selected.length === 1 ? target.selected[0] : undefined
+  if (!target || !track?.tab || !at) return null
+  const event = eventAt(target.doc, track.id, at)
+  const pitches = event ? eventPitches(event) : []
+  const index = pitch === undefined ? 0 : pitches.indexOf(pitch)
+  if (!event || index < 0 || (pitches.length !== 1 && pitch === undefined)) return null
+  const { strings, capo = 0 } = track.tab
+  return {
+    /** 0: chosen by the rule */
+    chosen: event.strings?.[index] ?? 0,
+    choices: stringsFor(track.tab, pitches[index]!).map((string) => ({
+      string,
+      fret: pitches[index]! - strings[string - 1]! - capo,
+    })),
+    set: (string: number): Op[] => [
+      {
+        op: 'setNote',
+        section: at.section,
+        bar: at.bar,
+        note: at.note,
+        ...(at.voice ? { voice: at.voice } : {}),
+        track: track.id,
+        strings: pitches.map((_, i) => (i === index ? string : (event.strings?.[i] ?? 0))),
+      },
+    ],
+  }
+}
 
 /** Slurs of the track as start and end events, numbers paired in written order. */
 export function slurSpans(doc: MusicDoc, track: string) {

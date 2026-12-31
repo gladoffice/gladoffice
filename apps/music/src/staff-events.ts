@@ -19,9 +19,13 @@ export interface StaffEvent extends Omit<NoteEvent, 'pitch' | 'chord' | 'vel'> {
   pitches: number[] | null
   /** percussion: VexFlow keys of the strokes ("f/4", "g/5/x2") */
   perc?: string[]
+  /** tablature: the string and fret of each struck pitch, `pitch` its place in `pitches` */
+  frets?: { string: number; fret: number; pitch: number }[]
   /** each verse's syllable as drawn, settled over its voice's whole verse by the layout */
   lyricShown?: Record<number, DrawnSyllable>
 }
+/** px between two lines of a tablature: wider than a staff's, for the numbers */
+export const TAB_LINE = 12
 export type Clef = 'treble' | 'bass' | 'alto' | 'tenor' | 'percussion'
 
 /**

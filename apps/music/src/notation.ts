@@ -39,6 +39,7 @@ import {
 } from './staff-events'
 import { lyricRoom, lyricWidth, shownSyllables } from './lyric-text'
 import { drawSlurs } from './notation-slurs'
+import { drawTab } from './notation-tab'
 import type { SystemSpec, DrawnBar, Rect } from './notation-types'
 import {
   LIGHT_INK,
@@ -381,6 +382,18 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
       context.closeGroup()
       if (light) context.restore()
     })
+    const tabs = spec.staves.map((staff, s) => {
+      const down = spec.tabs?.[s]
+      if (!staff.tab || down === undefined) return undefined
+      return drawTab(
+        context,
+        bar,
+        staves[s]!.getYForLine(4),
+        staves[s]!.getYForLine(0) + down,
+        staff.tab,
+        parts[s]!.voices.flatMap((v) => v.placed),
+      )
+    })
     drawn.push({
       section: bar.section,
       bar: bar.bar,
@@ -399,6 +412,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
           transpose: staff.transpose,
           top: staves[s]!.getYForLine(0),
           bottom: staves[s]!.getYForLine(4),
+          ...(tabs[s] ? { tab: tabs[s].lines } : {}),
           events: part.voices.flatMap((v) =>
             v.placed.map((p) => {
               const box = p.note.getBoundingBox()
@@ -412,6 +426,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
                 box: { x: box.getX(), y: box.getY(), w: box.getW(), h: box.getH() },
                 rest: isRest(p.event),
                 heads: p.note.getYs(),
+                ...(tabs[s]?.frets.has(p) ? { frets: tabs[s].frets.get(p) } : {}),
                 ...(!isRest(p.event) && p.note.hasStem() ? { stem: stemOf(p.note) } : {}),
               }
             }),

@@ -605,6 +605,9 @@
                       ])}
                   />
                 </div>
+                {#if late.TrackTab.need(lateFailed)}
+                  <late.TrackTab.component {track} {strings} {apply} />
+                {/if}
               {/if}
               <label class="music-field">
                 <span>{t('reverbSend')}</span>
@@ -667,6 +670,7 @@
       <late.MarksPanel.component
         {strings}
         target={markTarget}
+        pitch={controller.pitch}
         run={runMarks}
         {onLyrics}
         {doc}

@@ -17,7 +17,9 @@ import {
   type ChordSlot,
   type KeyInfo,
   type MusicDoc,
+  type NoteEvent,
   type Section,
+  type TabNote,
   type TimeSig,
 } from '@gladoffice/music-core'
 import type { BarSpec, DrawnBar, StaffSpec, SystemSpec } from './notation'
@@ -39,6 +41,7 @@ import {
   timeOrder,
   timeStaff,
   trillOut,
+  TAB_LINE,
   type Clef,
   type StaffEvent,
 } from './staff-events'
@@ -276,11 +279,30 @@ function sungBeats(bar: FlowBar): number {
 }
 
 /** A notes track's staff events in one bar; a drum voice's notes become kit strokes. */
-export function trackBarEvents(doc: MusicDoc, bar: Bar, track: string, ticks: number, key: string) {
+export function trackBarEvents(
+  doc: MusicDoc,
+  bar: Bar,
+  track: string,
+  ticks: number,
+  key: string,
+  /** its tablature (`trackTab`) */
+  tab?: Map<NoteEvent, TabNote[]>,
+) {
   const transpose = trackTranspose(doc, track)
   const info = parseKey(key) ?? parseKey('C major')!
   const events = barEvents(doc, bar, track, ticks).map((note) => {
     const event = fromNote(writtenEvent(note, info, transpose))
+    const on = tab?.get(note)
+    if (on) {
+      const pitches = on.map((n) => n.pitch).sort((a, b) => a - b)
+      const struck = on.filter((n) => n.string && !n.tied)
+      if (struck.length)
+        event.frets = struck.map(({ string, fret, pitch }) => ({
+          string,
+          fret,
+          pitch: pitches.indexOf(pitch),
+        }))
+    }
     // the score shows the default lyric version alone (format-ops.md, Lyric versions)
     if (!event.lyric) return event
     const { lyric: _, ...rest } = event
@@ -621,12 +643,19 @@ function staffRoom(spec: SystemSpec, s: number) {
 export function staffSpacing(
   spec: SystemSpec,
   chords = false,
-): { staffTops: number[]; height: number } {
+): { staffTops: number[]; height: number; tabs?: (number | undefined)[] } {
   const named = spec.staves.length > 1
   const rooms = spec.staves.map((staff, s) => {
     const room = staffRoom(spec, s)
     if (named && staff.label !== false) room.above = Math.max(room.above, NAME)
     return room
+  })
+  // the tablature under everything that stands below its staff
+  const tabs = spec.staves.map((staff, s) => {
+    if (!staff.tab) return undefined
+    const down = STAFF + Math.max(36, rooms[s]!.below + CLEAR)
+    rooms[s]!.below = down - STAFF + (staff.tab - 1) * TAB_LINE + TAB_LINE / 2
+    return down
   })
   const first = rooms[0]
   if (!first) return { staffTops: [], height: HEADER }
@@ -649,7 +678,11 @@ export function staffSpacing(
     if (s > 0) line += STAFF + Math.max(36, rooms[s - 1]!.below + room.above + CLEAR)
     staffTops.push(line - STAVE_HEAD)
   })
-  return { staffTops, height: Math.ceil(line + STAFF + rooms.at(-1)!.below + FOOT) }
+  return {
+    staffTops,
+    height: Math.ceil(line + STAFF + rooms.at(-1)!.below + FOOT),
+    ...(tabs.some(Boolean) ? { tabs } : {}),
+  }
 }
 
 /**

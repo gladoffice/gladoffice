@@ -826,6 +826,21 @@ takes it back`, `the drum grid is one Tab stop with arrow keys`.
   (`setTrackTranspose`; format-ops.md, Tracks › Written key): **As it sounds**, the usual
   transposing instruments by the note their written C sounds and the semitones, as "B♭ (−2)",
   and an imported part's own. The staff's key signature and notes move at once; nothing else does.
+- **Tablature** (decision 2026-12-31; format-ops.md, Tracks › Tablature): under Written for, a
+  select puts tablature under the staff: **None**, guitar, guitar in drop D and DADGAD, bass, bass
+  with 5 strings, ukulele, mandolin (`setTrackTab`); a file's own tuning shows as its strings.
+  **Capo (fret)** stands under it while it is on. Its lines stand under the staff's words, pedals
+  and dynamics, 12 px apart, with TAB at each line's start and the fret numbers under their notes;
+  a held note has none. Rhythm is read from the staff. PDF, PNG, SVG and the score video draw the
+  same. A click on a number selects that note (of a chord: that note alone), as a click on its head
+  does; it is not dragged, and a click beside the numbers selects the bar, for no pitch can be read
+  there. The Marks tab has **String** for the one selected note: Automatic (the rule's) or a string
+  that plays it, with its fret (`setNote` `strings`). It loads with the panel's late parts.
+  Tests (`apps/music/tests/tab.test.ts`, `music tablature on the score`): `numbers stand under
+their notes on their strings, a held note has none`, `the tablature is below the lyrics and moves
+the next staff down`, `a click on a number is its note, beside it the bar`, `Tablature, Capo and
+String are one undo step each`; `apps/music/tests/score-export.test.ts`: `the PDF shows the
+tablature's numbers`.
 - **Clef** (owner decision #5, 2026-11-14): a notes track's settings have a **Clef**
   choice under its Name: Automatic (chosen from the notes or the instrument,
   Tracks › Clef), Treble, Bass, Alto and Tenor (`setTrackClef`, one undo step). A

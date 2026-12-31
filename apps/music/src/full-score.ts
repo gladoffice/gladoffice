@@ -13,6 +13,7 @@ import {
   heldClefs,
   notesTracks,
   TICKS_PER_QUARTER,
+  trackTab,
   trackTranspose,
   type ArrangedEvent,
   type MusicDoc,
@@ -287,6 +288,9 @@ export function layoutScore(
     ),
   )
   const held = hasClefs(doc) && heldClefs(doc)
+  const trackOf = (staff: FullStaff) =>
+    staff.kind === 'notes' ? doc.tracks.find((t) => t.id === staff.track) : undefined
+  const tabs = staves.map((staff) => trackTab(doc, trackOf(staff)))
   let index = 0
   const flow: FlowBar[] = doc.sections.flatMap((section) => {
     const contexts = sectionNotation(doc, section, tempo)
@@ -302,9 +306,9 @@ export function layoutScore(
         sectionName: section.name,
         sectionStart: i === 0,
         bar: i + 1,
-        events: staves.map((staff) => {
+        events: staves.map((staff, k) => {
           if (staff.kind === 'notes')
-            return trackBarEvents(doc, bar, staff.track, ticks, contexts[i]!.key)
+            return trackBarEvents(doc, bar, staff.track, ticks, contexts[i]!.key, tabs[k])
           if (pass < 0) return restBar(ticks)
           const events = staff.bars[pass]!
           const last = events.at(-1)
@@ -325,15 +329,14 @@ export function layoutScore(
       }
     })
   })
-  const parts = grandStaffParts(
-    staves.map((s) => (s.kind === 'notes' ? doc.tracks.find((t) => t.id === s.track) : undefined)),
-  )
+  const parts = grandStaffParts(staves.map(trackOf))
   const specs: StaffSpec[] = staves.map((s, k) => ({
     track: s.track,
     clef: s.clef,
     ...(s.kind === 'notes' && trackTranspose(doc, s.track)
       ? { transpose: trackTranspose(doc, s.track) }
       : {}),
+    ...(trackOf(s)?.tab ? { tab: trackOf(s)!.tab!.strings.length } : {}),
     tieIn: false,
     ...(s.id !== s.track || s.kind === 'drums' ? { staff: s.id } : {}),
     ...(s.label === null ? { label: false } : {}),

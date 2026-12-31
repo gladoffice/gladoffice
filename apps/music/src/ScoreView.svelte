@@ -32,7 +32,19 @@
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
   import { ZOOM_MAX, ZOOM_MIN, fitWidthZoom, layoutWidth, zoomStep, zoomTo } from './zoom'
   import { followCursor } from './cursor-follow'
-  import { cursorAt, first, glides, halfSpace, slots, staffAt, stepAt, tickAt } from './score-hit'
+  import {
+    cursorAt,
+    first,
+    glides,
+    halfSpace,
+    noteAt,
+    onTab,
+    slots,
+    staffAt,
+    staffBottom,
+    stepAt,
+    tickAt,
+  } from './score-hit'
   import type { Slot } from './score-hit'
   import GhostNote from './GhostNote.svelte'
 
@@ -494,52 +506,24 @@
     return found
   }
 
-  /**
-   * A written note under the point, in any voice of the staff: a notehead (`one` is that
-   * head's pitch, for a chord's single note) or, with `stem`, its stem (the whole chord).
-   */
+  /** The written note under the point (`noteAt`); `one` is the pitch of the head that was hit. */
   function headAt(bar: DrawnBar, staff: DrawnStaff, x: number, y: number) {
-    const reach = halfSpace(staff) * 1.4
-    const found = (e: DrawnEvent, head: number, stem: boolean) => {
-      const address: Address = {
-        section: bar.section,
-        bar: bar.bar,
-        note: e.note,
-        ...(e.voice !== 1 ? { voice: e.voice } : {}),
-      }
-      const event = voiceView(controller.doc, staff.track, bar.section, bar.bar, e.voice)?.events[
-        e.note - 1
-      ]
-      if (!event || event.pitch === null) return undefined
-      // the heads come in the order of the ascending pitches (DrawnEvent.heads)
-      const pitches = [event.pitch, ...(event.chord ?? [])].sort((a, b) => a - b)
-      const chord = pitches.length > 1 && staff.clef !== 'percussion'
-      const one = chord ? (pitches[e.heads.indexOf(head)] ?? event.pitch) : event.pitch
-      return { address, drawn: e, event, one, chord, stem, head }
+    const hit = noteAt(staff, x, y)
+    if (!hit) return undefined
+    const { voice, note } = hit.drawn
+    const address: Address = {
+      section: bar.section,
+      bar: bar.bar,
+      note,
+      ...(voice !== 1 ? { voice } : {}),
     }
-    for (const e of staff.events) {
-      if (e.rest || !e.ticks || x < e.box.x - 4 || x > e.box.x + e.box.w + 4) continue
-      // the nearest head: a second's heads are a half space apart
-      const head = e.heads.reduce<number | undefined>(
-        (best, h) =>
-          Math.abs(h - y) <= reach && (best === undefined || Math.abs(h - y) < Math.abs(best - y))
-            ? h
-            : best,
-        undefined,
-      )
-      const hit = head !== undefined && found(e, head, false)
-      if (hit) return hit
-    }
-    // a stem: a few pixels either side of it, between its ends
-    for (const e of staff.events) {
-      const stem = e.stem
-      if (e.rest || !e.ticks || !stem || !e.heads.length) continue
-      if (Math.abs(x - stem.x) > 4 || y < stem.top - 2 || y > stem.bottom + 2) continue
-      const head = e.heads.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a))
-      const hit = found(e, head, true)
-      if (hit) return hit
-    }
-    return undefined
+    const event = voiceView(controller.doc, staff.track, bar.section, bar.bar, voice)?.events[
+      note - 1
+    ]
+    if (!event || event.pitch === null) return undefined
+    const pitches = [event.pitch, ...(event.chord ?? [])].sort((a, b) => a - b)
+    const chord = pitches.length > 1 && staff.clef !== 'percussion'
+    return { ...hit, address, event, chord, one: (chord && pitches[hit.pitch]) || event.pitch }
   }
 
   const point = (event: MouseEvent) => ({ x: event.clientX, y: event.clientY })
@@ -634,13 +618,15 @@
     if (
       !isNotes(staff.track) ||
       staff.clef === 'percussion' ||
-      Math.abs(y - (staff.top + staff.bottom) / 2) > 90
+      y < staff.top - 70 ||
+      y > staffBottom(staff) + 70
     )
       return
     if (headAt(bar, staff, x, y)) {
       hoverHead = true
       return
     }
+    if (onTab(staff, y)) return
     const slot = slotAt(bar, staff, x)
     if (!slot) return
     const focus = controller.selection?.focus
@@ -700,9 +686,10 @@
       return
     }
     // away from every staff (between or below them): the bar itself
-    const reach = (s: DrawnStaff) =>
-      Math.abs(y - (s.top + s.bottom) / 2) <= (s.bottom - s.top) / 2 + 30
-    if (!bar.staves.some(reach)) {
+    const reach = (s: DrawnStaff) => y >= s.top - 30 && y <= staffBottom(s) + 30
+    const head = headAt(bar, staff, x, y)
+    // or beside the numbers of a tablature: no pitch is written there
+    if (!bar.staves.some(reach) || (onTab(staff, y) && !head)) {
       onBar(place, event.shiftKey)
       host.focus()
       return
@@ -714,7 +701,6 @@
       onAccompaniment(staff.track)
       return
     }
-    const head = headAt(bar, staff, x, y)
     press = {
       index,
       bar,
@@ -766,7 +752,7 @@
     const { x, y } = local(event, target)
     const dx = x - p.x0
     const dy = y - p.y0
-    if (p.head && (p.mode === 'drag' || Math.abs(dy) > 4)) {
+    if (p.head && !p.head.fret && (p.mode === 'drag' || Math.abs(dy) > 4)) {
       p.mode = 'drag'
       clearTimeout(p.timer)
       const half = halfSpace(p.staff)
@@ -1160,7 +1146,7 @@
                   style:left="{bar.x}px"
                   style:top="{first(bar).top - 6}px"
                   style:width="{bar.width}px"
-                  style:height="{bar.staves.at(-1)!.bottom - first(bar).top + 12}px"
+                  style:height="{staffBottom(bar.staves.at(-1)!) - first(bar).top + 12}px"
                   title={issuesByBar
                     .get(`${bar.section}:${bar.bar}`)!
                     .map((i) => formatIssue(i, controller.doc, strings))
@@ -1201,7 +1187,7 @@
                   style:left="{bar.x}px"
                   style:top="{first(bar).top - 6}px"
                   style:width="{bar.width}px"
-                  style:height="{bar.staves.at(-1)!.bottom - first(bar).top + 12}px"
+                  style:height="{staffBottom(bar.staves.at(-1)!) - first(bar).top + 12}px"
                 ></span>
               {/if}
               <button
@@ -1254,7 +1240,7 @@
                     style:left="{e.box.x - 3}px"
                     style:top="{Math.min(e.box.y, staff.top) - 3}px"
                     style:width="{e.box.w + 6}px"
-                    style:height="{Math.max(e.box.y + e.box.h, staff.bottom) -
+                    style:height="{Math.max(e.box.y + e.box.h, staffBottom(staff)) -
                       Math.min(e.box.y, staff.top) +
                       6}px"
                   ></span>

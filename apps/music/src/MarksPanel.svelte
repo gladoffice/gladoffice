@@ -19,6 +19,7 @@
     setRehearsal,
     setTechnique,
     setTremolo,
+    tabString,
     type MarkOp,
     type MarkTarget,
   } from './marks'
@@ -27,6 +28,7 @@
   let {
     strings,
     target,
+    pitch,
     run,
     onLyrics,
     doc,
@@ -42,6 +44,8 @@
     apply: (ops: unknown[]) => boolean
     /** the shown track and the selected events; null without a selection */
     target: MarkTarget | null
+    /** the one selected note of a chord */
+    pitch?: number
     /** apply the ops as one undoable step, or explain why there are none */
     run: (ops: MarkOp[] | null, refused: MusicKey) => void
     /** open the lyrics field (docs/spec/music.md, Lyrics entry) */
@@ -51,6 +55,10 @@
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
   const current = $derived(target ? currentMarks(target) : null)
   const off = $derived(!target)
+  const tabbed = $derived(
+    !!target && !!target.doc.tracks.find((track) => track.id === target.track)?.tab,
+  )
+  const onString = $derived(tabString(target, pitch))
   let word = $state('')
   let rehearsal = $state('')
   const nextMark = $derived(target ? nextRehearsal(target.doc, target.track) : 'A')
@@ -195,6 +203,26 @@
       aria-label={t('ottava')}
     />
   </div>
+  {#if tabbed}
+    <!-- the string of one note on the tablature (docs/spec/music/editor.md, Tablature) -->
+    <div class="music-field">
+      <span>{t('tabString')}</span>
+      <LazySelect
+        disabled={!onString?.choices.length}
+        value={String(onString?.chosen ?? 0)}
+        options={[
+          { value: '0', label: t('clefAuto') },
+          ...(onString?.choices ?? []).map((c) => ({
+            value: String(c.string),
+            label: t('tabStringFret', c),
+          })),
+        ]}
+        onchange={(event) => onString && run(onString.set(Number(value(event))), 'editRefused')}
+        data-command="music.tabString"
+        aria-label={t('tabString')}
+      />
+    </div>
+  {/if}
 
   <h2>{t('marksAtPosition')}</h2>
   <div class="music-marks-row">

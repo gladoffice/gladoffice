@@ -21,7 +21,7 @@ export function cursorAt(
     const bar = bars?.find((b) => b.section === at.section.id && b.bar === at.bar)
     if (!bar) continue
     const top = first(bar).top
-    const bottom = bar.staves.at(-1)!.bottom
+    const bottom = staffBottom(bar.staves.at(-1)!)
     const x = cursorX(bar, position.tick, bar.ticks)
     return { system, x, top: top - 14, height: bottom - top + 28 }
   }
@@ -43,13 +43,50 @@ export const glides = (from: Cursor, to: Cursor, moved: number, ms: number) =>
   moved >= 0 &&
   moved <= (3 * ms) / 1000
 
-/** The staff a y falls on: the nearest one. */
+/** The bottom line of a staff, or of the tablature under it. */
+export const staffBottom = (staff: DrawnStaff) => staff.tab?.bottom ?? staff.bottom
+/** Whether a y is on a staff's tablature: no pitch is written there. */
+export const onTab = (staff: DrawnStaff, y: number) =>
+  !!staff.tab && y > (staff.bottom + staff.tab.top) / 2
+
+/** The staff a y falls on, with its tablature: the nearest one. */
 export function staffAt(bar: DrawnBar, y: number): DrawnStaff {
-  let best = bar.staves[0]!
-  for (const staff of bar.staves)
-    if (Math.abs(y - (staff.top + staff.bottom) / 2) < Math.abs(y - (best.top + best.bottom) / 2))
-      best = staff
-  return best
+  const away = (staff: DrawnStaff) => Math.max(staff.top - y, y - staffBottom(staff))
+  return bar.staves.reduce((best, staff) => (away(staff) < away(best) ? staff : best))
+}
+
+/**
+ * The written note under a point, in any voice of the staff: a notehead or its fret number
+ * (`pitch` its place in the ascending pitches) or, with `stem`, its stem (the whole chord).
+ */
+export function noteAt(staff: DrawnStaff, x: number, y: number) {
+  const played = staff.events.filter((e) => !e.rest && e.ticks)
+  if (onTab(staff, y)) {
+    for (const e of played)
+      for (const f of e.frets ?? [])
+        if (Math.abs(y - f.y) <= 7 && x >= f.x - 5 && x <= f.x + f.w + 5)
+          return { drawn: e, pitch: f.pitch, head: e.heads[f.pitch]!, stem: false, fret: true }
+    return undefined
+  }
+  const reach = halfSpace(staff) * 1.4
+  const away = (h: number) => Math.abs(h - y)
+  const nearest = (e: DrawnEvent) => e.heads.reduce((a, b) => (away(b) < away(a) ? b : a))
+  // the nearest head: a second's heads are a half space apart
+  for (const e of played) {
+    if (!e.heads.length || x < e.box.x - 4 || x > e.box.x + e.box.w + 4) continue
+    const head = nearest(e)
+    if (away(head) <= reach)
+      return { drawn: e, pitch: e.heads.indexOf(head), head, stem: false, fret: false }
+  }
+  // a stem: a few pixels either side of it, between its ends
+  for (const e of played) {
+    const { stem } = e
+    if (!stem || !e.heads.length || Math.abs(x - stem.x) > 4) continue
+    if (y < stem.top - 2 || y > stem.bottom + 2) continue
+    const head = nearest(e)
+    return { drawn: e, pitch: e.heads.indexOf(head), head, stem: true, fret: false }
+  }
+  return undefined
 }
 export const first = (bar: DrawnBar) => bar.staves[0]!
 

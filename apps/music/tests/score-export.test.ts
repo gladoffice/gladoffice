@@ -219,6 +219,20 @@ it('music score export reports the share of systems drawn and stops when cancell
   expect(heard).toHaveLength(1)
 })
 
+it("the PDF shows the tablature's numbers", async () => {
+  const score = doc()
+  score.sections = [{ ...score.sections[0]!, bars: score.sections[0]!.bars.slice(0, 1) }]
+  score.form = [score.sections[0]!.id]
+  score.tracks = score.tracks.filter((t) => t.id === 'melody')
+  score.sections[0]!.bars[0]!.notes = {
+    melody: [{ pitch: 76, dur: { base: 1 }, strings: [2] }],
+  }
+  const text = async () => pdfToText(await exportScore(score, 'pdf', options()))
+  expect(await text()).not.toMatch(/\b17\b/)
+  score.tracks[0]!.tab = { strings: [64, 59, 55, 50, 45, 40] }
+  expect(await text()).toMatch(/\b17\b/)
+})
+
 it('music score exports lay the score out as written, with or without accompaniment', () => {
   const score = doc()
   const written = score.sections.reduce((n, section) => n + section.bars.length, 0)
