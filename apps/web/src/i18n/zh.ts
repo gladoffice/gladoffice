@@ -764,6 +764,8 @@ export default {
   versionHistory: '版本历史记录',
   versionHistoryMenu: '版本历史记录…',
   openFolderMenu: '打开文件夹…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone: '尚无版本。每次保存此文档时，都会在此设备上保留一个版本。',
   versionPreview: '预览',
   versionCompare: '与当前版本比较',

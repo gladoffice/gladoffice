@@ -39,7 +39,7 @@ import { t } from '../../i18n/runtime.svelte'
  */
 async function findOpenTab(file: OfficeFile): Promise<Tab | undefined> {
   const byId = workspace.tabs.find((tab) => tab.file?.id === file.id)
-  if (byId || platform.files.diskReader?.(file.id)) return byId
+  if (byId || (await platform.files.recall?.(file.id))) return byId
   const alike = workspace.tabs.filter(
     (tab) =>
       tab.openedAs?.name === file.name &&

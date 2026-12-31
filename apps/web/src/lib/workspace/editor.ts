@@ -41,6 +41,7 @@ import {
   saveTab,
   unsavedEdit,
 } from './save'
+import { openFromCloud, saveToCloud } from '../../cloud/commands'
 import { fontEmbeddingAnswer } from './fonts'
 import {
   beginRename,
@@ -304,6 +305,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     else if (data.command === 'open') void openFiles()
     else if (data.command === 'open-here') void openFiles(undefined, tab)
     else if (data.command === 'open-folder') void openFolder()
+    else if (data.command === 'open-from-cloud') void openFromCloud()
+    else if (data.command === 'save-to-cloud') void saveToCloud(tab)
     else if (data.command === 'palette') ui.paletteOpen = true
     // the music editor's File › Music library (docs/spec/music-library.md, Shell)
     else if (data.command === 'music-library') openMusicLibrary({ from: tab.id })

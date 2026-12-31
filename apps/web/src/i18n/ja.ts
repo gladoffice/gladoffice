@@ -820,6 +820,8 @@ export default {
   versionHistory: 'バージョン履歴',
   versionHistoryMenu: 'バージョン履歴…',
   openFolderMenu: 'フォルダーを開く…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'バージョンはまだありません。この文書を保存するたびに、このデバイスにバージョンが1つ保存されます。',
   versionPreview: 'プレビュー',

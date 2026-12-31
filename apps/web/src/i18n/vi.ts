@@ -810,6 +810,8 @@ export default {
   versionHistory: 'Lịch sử phiên bản',
   versionHistoryMenu: 'Lịch sử phiên bản…',
   openFolderMenu: 'Mở thư mục…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'Chưa có phiên bản nào. Mỗi lần lưu tài liệu này, một phiên bản sẽ được giữ lại trên thiết bị này.',
   versionPreview: 'Xem trước',

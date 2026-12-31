@@ -815,6 +815,8 @@ export default {
   versionHistory: 'Riwayat versi',
   versionHistoryMenu: 'Riwayat versi…',
   openFolderMenu: 'Buka folder…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'Belum ada versi. Setiap kali dokumen ini disimpan, satu versi dicatat di perangkat ini.',
   versionPreview: 'Pratinjau',

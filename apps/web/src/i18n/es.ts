@@ -827,6 +827,8 @@ export default {
   versionHistory: 'Historial de versiones',
   versionHistoryMenu: 'Historial de versiones…',
   openFolderMenu: 'Abrir carpeta…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'Aún no hay versiones. Cada vez que se guarda este documento, se conserva una versión en este dispositivo.',
   versionPreview: 'Vista previa',

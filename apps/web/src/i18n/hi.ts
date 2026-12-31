@@ -810,6 +810,8 @@ export default {
   versionHistory: 'वर्शन इतिहास',
   versionHistoryMenu: 'वर्शन इतिहास…',
   openFolderMenu: 'फ़ोल्डर खोलें…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'अभी कोई वर्शन नहीं है। इस दस्तावेज़ को हर बार सहेजने पर इसका एक वर्शन इस डिवाइस पर रखा जाता है।',
   versionPreview: 'झलक देखें',
