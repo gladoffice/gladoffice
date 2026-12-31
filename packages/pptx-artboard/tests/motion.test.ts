@@ -173,6 +173,19 @@ it("an effect after another one keeps its own delay in PowerPoint's own timing",
   ])
 })
 
+it('a Custom motion step is left out of the PowerPoint file and listed', async () => {
+  const doc = createDocument({ width: 1000, height: 500 })
+  const kf = JSON.stringify([{ offset: 0 }, { offset: 1, rotate: 40 }])
+  doc.pages[0]!.elements = [
+    createShape({ animation: fx('keyframes', { params: { kf } }) }),
+    createShape({ x: 300, animation: fx('fade') }),
+  ]
+  const result = await exportPptx(doc)
+  const anims = getSlideAnimations((await openPptx(result.bytes)).deck.slides[0]!)
+  expect(anims.map((a) => a.effect)).toEqual(['fade'])
+  expect(result.notice).toEqual([{ page: 0, kind: 'animation-effect', element: 'keyframes' }])
+})
+
 describe('the page camera in PowerPoint', () => {
   it('drift writes one motion path per depth layer, with the slide; edges and text stay', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Camera' })

@@ -2215,8 +2215,8 @@ another language`, `svg assets without the library answers unavailable`). The sa
     them, the in-app search too (video trial, 2026-12-11, where a precise query of several
     words found nothing; `svg assets finds assets by words in another language`).
     `svg insert-asset <file> --asset <id> [--id <image-id>] [--page n] [--width px] [--x px]
-[--y px] [--lang code] [--dry-run] [--out path] [--force]` and MCP `svg_asset_insert {file,
-asset, id?, page?, width?, x?, y?, lang?, dry_run?, out?, force?}` put an asset into a file and write it in
+[--y px] [--motion <id>] [--lang code] [--dry-run] [--out path] [--force]` and MCP `svg_asset_insert {file,
+asset, id?, page?, width?, x?, y?, motion?, lang?, dry_run?, out?, force?}` put an asset into a file and write it in
     place or to `--out`, as the apply commands write: an `.svg` drawing gets the asset as
     one group of editable shapes with fresh ids, centred on the artboard and at most 80 % of
     it, as the SVG editor's Assets button inserts it (`withAsset`, `@gladoffice/svg/insert-asset`;
@@ -2230,6 +2230,12 @@ asset, id?, page?, width?, x?, y?, lang?, dry_run?, out?, force?}` put an asset 
     the asset and the new group or the element (`svg insert-asset puts an asset into a
 drawing as one group`, `svg insert-asset puts an asset into a design as a picture`,
     `svg insert-asset refuses an unknown asset and another kind of file`).
+    `--motion <id>` (MCP and in-app `motion`; decision 2026-12-31), `.glad` only: the asset goes
+    in as native parts with that ready motion playing (svg-asset-library.md, 10), not as a
+    picture, so not into an image element (`--id` with it is refused). A hit's `motions` lists
+    the ids an asset has; an unknown one is refused with that list. `detail.travel` is the
+    speed in px/s of a motion that walks in place (`svg insert-asset --motion puts an asset
+into a design with its parts moving`; `svg_asset_insert with a motion inserts moving parts`).
   - **Template pictures** (`asset:<file>`; bug found 2026-11-28 by the 3D space lead). A
     template names its pictures `asset:<file>` ([libraries.md](libraries.md); the validator
     reports one in a document, [agent-editors.md](agent-editors.md)), and a design the CLI

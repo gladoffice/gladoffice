@@ -54,12 +54,7 @@ import {
   type WriteResult,
 } from './content'
 import { OpError, readGuide } from '@gladoffice/platform/op-catalog'
-import {
-  fillWithSvgPicture,
-  findSvgAsset,
-  svgAssetHits,
-  svgPictureElement,
-} from './svg-asset-tools'
+import { fillWithSvgPicture, findSvgAsset, svgAssetHits, svgAssetMaker } from './svg-asset-tools'
 import {
   applyDesignOpsInPlace,
   describeDesign,
@@ -793,7 +788,7 @@ export function createArtboardAgentSurface(
           return edited({ applied: true, id: drawn.id }, t('Generated a picture'))
         }
         case 'svg_asset_search': {
-          const found = await svgAssetHits(await svgSamples(), input, locale.current)
+          const found = await svgAssetHits(await svgSamples(), input, locale.current, true)
           if (!found) return refuse('give query')
           return {
             output: json(found),
@@ -806,10 +801,13 @@ export function createArtboardAgentSurface(
           const frameId = input.id === undefined ? undefined : String(input.id)
           const target = frameId === undefined ? undefined : imageTarget(store.documentNow, frameId)
           if (typeof target === 'string') return refuse(target)
+          if (target && input.motion !== undefined) return refuse('motion: leave id out')
           let picture: { src: string; aspect: number }
+          let make: Awaited<ReturnType<typeof svgAssetMaker>>
           try {
             const { svgAssetPicture } = await import('../media/svgAssets')
             picture = await svgAssetPicture(asset)
+            make = await svgAssetMaker(input.motion, asset.pack)
           } catch (error) {
             if (run.signal.aborted) return stopped()
             return rejected(
@@ -826,21 +824,21 @@ export function createArtboardAgentSurface(
               if (el?.type === 'image') fillWithSvgPicture(el, picture)
             })
             edit(run.id, () => install(next))
-            return edited(
-              { applied: true, id: frameId, asset: asset.id },
-              t('Inserted an SVG asset'),
-            )
+            const done = { applied: true, id: frameId, asset: asset.id }
+            return edited(done, t('Inserted an SVG asset'))
           }
           const doc = store.documentNow
           const pageIndex = Math.min(store.pageIndex, doc.pages.length - 1)
           const page = doc.pages[pageIndex]!
-          const element = svgPictureElement(doc, page, picture, asset.name, input)
+          const made = make(doc, page, picture, asset.name, input)
+          if ('error' in made) return refuse(made.error)
+          const { element, travel } = made
           const next = produce(store.doc, (draft) => {
             draft.pages[pageIndex]!.elements.push(element as never)
           })
           edit(run.id, () => install(next))
           return edited(
-            { applied: true, id: element.id, asset: asset.id },
+            { applied: true, id: element.id, asset: asset.id, travel },
             t('Inserted an SVG asset'),
           )
         }

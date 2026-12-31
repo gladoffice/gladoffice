@@ -453,7 +453,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'assets',
     readOnly: true,
     description:
-      'Find GladOffice SVG assets (icons, illustrations, characters) by words in any language, of one style or category if given. Hits: id, name, tags, style, category, aspect, and path (.svg) or bundle (JSON, SVG at assets[id]). Then svg_asset_insert. People: humaaans, open-peeps, kenney-toon, kenney-shape first.',
+      'Find GladOffice SVG assets (icons, illustrations, characters) by words in any language, of one style or category if given. Hits: id, name, tags, style, category, aspect, and path (.svg) or bundle (JSON, SVG at assets[id]), motions. People: humaaans, open-peeps, kenney-toon, kenney-shape first.',
     positionals: [{ key: 'query', description: 'any language' }],
     options: [
       'lang',
@@ -467,15 +467,16 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'svg',
     verb: 'insert-asset',
     description:
-      'Insert an SVG asset into an .svg (one group of shapes, centred; detail.id for svg_apply) or a .glad (an SVG picture into image element id, else on page, width px, top left x, y or centred).',
+      'Insert an SVG asset into an .svg (one group of shapes, centred; detail.id for svg_apply) or a .glad (a picture in image element id, else on page, centred or at x, y).',
     positionals: [{ key: 'file', description: '.svg or .glad' }],
     options: [
       { key: 'asset', description: 'from svg_asset_search', required: true },
-      { key: 'id', description: '.glad image element' },
-      { key: 'page', kind: 'integer', description: '.glad, 0-based' },
-      { key: 'width', kind: 'number', description: '.glad, px' },
-      { key: 'x', kind: 'number', description: '.glad, px' },
-      { key: 'y', kind: 'number', description: '.glad, px' },
+      { key: 'id', description: 'image element' },
+      { key: 'motion', description: 'a motion of the hit, not with id' },
+      { key: 'page', kind: 'integer', description: '0-based' },
+      { key: 'width', kind: 'number', description: 'px' },
+      { key: 'x', kind: 'number', description: 'px' },
+      { key: 'y', kind: 'number', description: 'px' },
       'lang',
       'dry-run',
       { key: 'out', description: 'write here instead of in place' },
