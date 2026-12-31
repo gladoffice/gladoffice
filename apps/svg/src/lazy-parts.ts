@@ -17,6 +17,14 @@ export const handleKit = lazyPart(() =>
   import('./hooks/handles-kit').then((kit) => ({ default: kit })),
 )
 
+/** Runs `use` with the handles' parts: at once when they are there, else when they arrive. */
+export function withHandles(use: (kit: typeof import('./hooks/handles-kit')) => void): void {
+  const kit = handleKit.need()
+  if (kit) use(kit)
+  // `need` has told of a failure
+  else void handleKit.load().then(use, () => {})
+}
+
 /**
  * The Basic shapes flyout's thumbnails and a gallery shape's yellow handles, in the shape
  * gallery's chunk (`shapes/shape-path.ts`): both wait for the gallery anyway (svg-editor.md,

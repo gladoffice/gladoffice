@@ -20,13 +20,8 @@ import {
   type SnapTargets,
 } from '../model/snap'
 import type { NodeId, PathNode, Project, TextNode, Vec2 } from '../model/types'
-import { boneTip } from '../bones/edit'
-import {
-  addBoneByDrag,
-  BONE_TIP_SNAP_PX,
-  moveBonePivot,
-  rotateBoneToward,
-} from '../store/bone-actions'
+import { BONE_TIP_SNAP_PX, boneTip } from '../bones/build'
+import { handleKit, withHandles } from '../lazy-parts'
 import { byNode, forAll, SetNodePropsCommand, type NodePropsPatch } from '../store/commands'
 import { duplicateSelection } from '../store/editor-actions'
 import { movePatches, transformSnapshots } from '../store/move'
@@ -478,6 +473,7 @@ export class CanvasInteraction {
       event.preventDefault()
       event.currentTarget.setPointerCapture(event.pointerId)
       const from = this.#boneStart(start)
+      handleKit.need()
       this.#gesture = { kind: 'bone-draw', pointerId: event.pointerId, start: from, current: from }
       this.boneDraft = { start: from, end: from }
       return
@@ -665,9 +661,12 @@ export class CanvasInteraction {
     if (current.kind === 'bone-rotate' || current.kind === 'bone-move') {
       // Alt in Design mode moves the bone alone; Shift turns in steps of 15°.
       const options = { carry: !event.altKey, mergeKey: current.mergeKey }
-      if (current.kind === 'bone-move') moveBonePivot(this.#editor, current.boneId, point, options)
+      // the overlay whose bone was pressed came with these
+      const kit = handleKit.component
+      if (current.kind === 'bone-move')
+        kit?.moveBonePivot(this.#editor, current.boneId, point, options)
       else
-        rotateBoneToward(this.#editor, current.boneId, point, {
+        kit?.rotateBoneToward(this.#editor, current.boneId, point, {
           ...options,
           snapDegrees: event.shiftKey ? 15 : undefined,
         })
@@ -894,7 +893,8 @@ export class CanvasInteraction {
       this.penPointer = null
     } else if (current.kind === 'bone-draw') {
       const dragged = distance(current.start, current.current) >= 2 / this.#editor.viewport.zoom
-      addBoneByDrag(this.#editor, current.start, dragged ? current.current : current.start)
+      const end = dragged ? current.current : current.start
+      withHandles((kit) => kit.addBoneByDrag(this.#editor, current.start, end))
       this.#editor.view.setShowBones(true)
       this.boneDraft = null
     }

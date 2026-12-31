@@ -2,16 +2,16 @@
 // Editor-level bone edits for the Bone tool, the canvas overlay and the panels
 // (docs/spec/svg-bones.md, Editing): Design mode edits the setup pose, Animate mode keys
 // (or previews) values at the playhead.
-import { boneTip } from '../bones/edit'
+import { BONE_TIP_SNAP_PX, boneTip } from '../bones/build'
 import type { BoneView } from '../bones/edit'
 import {
   boneWorldMatrices,
   IDENTITY,
   ikKeyBoneId,
   ikSettingsAt,
+  ikTargetOf,
   setupPose,
   stretchedMatrices,
-  validIk,
 } from '../bones/pose'
 import type { BoneLocal, Pose } from '../bones/types'
 import { applyMatrix, invertMatrix } from '../model/geometry'
@@ -31,9 +31,6 @@ import {
 } from './bone-commands'
 import type { Editor } from './editor.svelte'
 import { isTrackOf, SetKeyframeCommand } from './track-commands'
-
-/** A Bone-tool drag that starts this close (screen pixels) to the selected bone's tip starts at the tip. */
-export const BONE_TIP_SNAP_PX = 8
 
 export interface BoneEditOptions {
   /** Design mode: carry parts and child bones (false while Alt is held). Default true. */
@@ -67,13 +64,6 @@ function parentWorld(project: Project, pose: Pose, boneId: BoneId): Matrix {
   const parentId = project.bones?.[boneId]?.parentId
   const worlds = stretchedMatrices(boneWorldMatrices(project, pose), pose)
   return (parentId && worlds.get(parentId)) || IDENTITY
-}
-
-/** The IK target that moves when `boneId` (a bone of that constraint's chain) is dragged. */
-export function ikTargetOf(project: Project, boneId: BoneId): BoneId | null {
-  return (
-    validIk(project).find((constraint) => constraint.boneIds.includes(boneId))?.targetId ?? null
-  )
 }
 
 /**

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { on } from 'svelte/events'
-import { deleteBone } from '../store/bone-actions'
+import { withHandles } from '../lazy-parts'
 import type { Editor } from '../store/editor.svelte'
 import {
   arrangeSelection,
@@ -194,7 +194,7 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
     event.preventDefault()
     if (event.key === 'Backspace' && editor.tool.removeDraftPoint()) return
     const boneId = editor.selection.selectedBoneId
-    if (boneId) deleteBone(editor, boneId)
+    if (boneId) withHandles((kit) => kit.deleteBone(editor, boneId))
     else deleteSelection(editor)
     return
   }
