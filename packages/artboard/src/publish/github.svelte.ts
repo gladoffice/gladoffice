@@ -18,7 +18,7 @@ import GithubFields from './GithubFields.svelte'
 import type { Outcome, PublishTarget, Sent } from './target'
 import { TokenTarget } from './token.svelte'
 
-export const permissionsNote = (actions: boolean) =>
+const permissionsNote = (actions: boolean) =>
   actions
     ? t(
         'Give it only this repository, with the permissions Contents and Workflows, Read and write.',
