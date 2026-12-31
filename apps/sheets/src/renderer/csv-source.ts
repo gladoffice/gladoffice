@@ -7,9 +7,10 @@ import { csvField, regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
 import { valueText } from '@gladoffice/sheets-core/display-text'
 import { regionCsvFormats, regionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { WorkbookFile } from '../shared/desktop-api'
-import type { DelimitedFormat } from './csv-export'
+import { cellField, type DelimitedFormat } from './csv-export'
 import type { CellMove } from './edit-journal'
 import { regionCsvCell } from './region-typing'
+import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 import { constantCell } from './univer-sync/cell-text'
 import { positionBefore } from './view-transform'
 
@@ -168,5 +169,46 @@ export function csvForm(
     const all = text.slice(0, text.length - body.length) + lines
     return closed ? all : all.slice(0, -end.length)
   }
-  return { decimal, untouched, field, line, whole }
+  /** The fields of the file's rows, as a save writes those that nobody changed. */
+  const asOpened = () =>
+    own ? rows : rows.map((row) => row.map((raw) => csvField(value(raw), delimiter)))
+  return { decimal, untouched, field, line, whole, asOpened }
+}
+
+/**
+ * The text of a file the grid never loads whole: its own lines, with the cells edited since.
+ * Undefined after what the edited cells alone do not tell: moved lines, whole filled areas and
+ * formulas, whose results need the rest of the sheet.
+ */
+export function editedCsv(
+  runtime: UniverRuntime,
+  { file, editJournal }: LazyWorkbookState,
+  text: string,
+  format: DelimitedFormat,
+): string | undefined {
+  const workbook = runtime.univerAPI.getActiveWorkbook()
+  const sheet = workbook?.getActiveSheet()
+  const id = sheet?.getSheetId() ?? ''
+  const edits = [...(editJournal.cells.get(id)?.values() ?? [])]
+  if (
+    !sheet ||
+    id !== file.sheets[0]?.id ||
+    editJournal.cellMoves.get(id)?.length ||
+    editJournal.structuralOps.get(id)?.length ||
+    editJournal.bulkConstantFills.get(id)?.length ||
+    edits.some(({ formula }) => formula)
+  )
+    return undefined
+  const form = csvForm(text, file, format, () => [])
+  const rows = form.asOpened()
+  const styles = workbook!.getWorkbook().getStyles()
+  for (const { row, column, value } of edits) {
+    while (rows.length <= row) rows.push([])
+    const fields = rows[row]!
+    while (fields.length < column) fields.push('')
+    const cell = sheet.getSheet().getCellRaw(row, column) ?? { v: value }
+    const shown = () => sheet.getRange(row, column).getDisplayValue()
+    fields[column] = cellField(cell, [row, column], styles, shown, false, form)
+  }
+  return form.whole(rows.map((fields, row) => form.line(row, fields)).join(''), rows.length)
 }
