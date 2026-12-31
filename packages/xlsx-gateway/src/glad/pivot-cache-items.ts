@@ -95,6 +95,17 @@ export function kindAttributes(
   }
 }
 
+const sharedItemsTag = (attributes: Record<string, string | undefined>) =>
+  `<sharedItems${Object.entries(attributes)
+    .flatMap(([name, value]) => (value === undefined ? [] : [` ${name}="${value}"`]))
+    .join('')}`
+
+/** Of a field whose values are in the records alone: Excel's caches say there too of which kinds. */
+export const unlistedItemsXml = (values: readonly PivotSharedItem[]): string =>
+  values.length === 0
+    ? '<sharedItems/>'
+    : `${sharedItemsTag({ ...kindAttributes([...new Set(values)], { dates: false, date1904: false }), count: undefined })}/>`
+
 export function sharedItemsXml(
   items: readonly PivotSharedItem[],
   dates: boolean,
@@ -102,8 +113,5 @@ export function sharedItemsXml(
 ): string {
   if (items.length === 0) return '<sharedItems/>'
   const kind = { dates: writesDates(items, dates, date1904), date1904 }
-  const attributes = Object.entries(kindAttributes(items, kind))
-    .flatMap(([name, value]) => (value === undefined ? [] : [` ${name}="${value}"`]))
-    .join('')
-  return `<sharedItems${attributes}>${items.map((item) => cacheItem(item, kind)).join('')}</sharedItems>`
+  return `${sharedItemsTag(kindAttributes(items, kind))}>${items.map((item) => cacheItem(item, kind)).join('')}</sharedItems>`
 }

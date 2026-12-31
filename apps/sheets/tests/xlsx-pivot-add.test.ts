@@ -81,7 +81,11 @@ describe('pivot additions', () => {
       '<cacheField name="Region" numFmtId="0">' +
         '<sharedItems count="3"><s v="East"/><s v="South"/><s v="North"/></sharedItems>',
     )
-    expect(cache).toContain('<cacheField name="Amount" numFmtId="0"><sharedItems/></cacheField>')
+    // the fixture's cells of Amount are blank
+    expect(cache).toContain(
+      '<cacheField name="Amount" numFmtId="0">' +
+        '<sharedItems containsNonDate="0" containsString="0" containsBlank="1"/></cacheField>',
+    )
 
     const cacheRels = plan.added.get('xl/pivotCache/_rels/pivotCacheDefinition1.xml.rels')
     expect(cacheRels).toContain('pivotCacheRecords')

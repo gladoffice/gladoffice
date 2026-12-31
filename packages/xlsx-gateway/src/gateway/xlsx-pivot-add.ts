@@ -25,7 +25,7 @@ import {
   type MutablePackage,
 } from './xlsx-drawing-add'
 import { parseSheetElements } from './xlsx-sheets'
-import { sharedItemsXml } from '../glad/pivot-cache-items'
+import { sharedItemsXml, unlistedItemsXml } from '../glad/pivot-cache-items'
 import { isDateFormat, PivotMembers } from '../glad/pivot-members'
 import * as ours from '../glad/pivot-parts'
 import { pivotNumberFormats } from '../glad/pivot-parts'
@@ -286,6 +286,7 @@ export async function applyPivotAdditions(
         recordCount,
         numberFormats.customNumFmtId,
         workbookDate1904(workbookXml),
+        sourceRows,
       ),
     )
     touchedEntries.add(cachePath)
@@ -449,6 +450,13 @@ function extractCellValue(
 
 // ─── Cache records XML builder ───────────────────────────────────────────────
 
+/// What the records have of a field that is not laid out.
+function recordValue(value: SourceValue): string | number | null {
+  if (value === null || value === '') return null
+  const n = Number(value)
+  return Number.isFinite(n) ? n : String(value)
+}
+
 /// Build the pivotCacheRecords XML from raw source rows.
 /// Each <r> element has one child per cacheField:
 ///   - dimension fields (rowFieldIndices, columnFieldIndex): <x v="N"/> (sharedItems index)
@@ -514,11 +522,10 @@ function buildCacheRecordsXml(
           }
           return `<x v="${idx}"/>`
         }
-        if (value === null || value === '') return '<m/>'
-        if (typeof value === 'number') return `<n v="${value}"/>`
-        const n = Number(value)
-        if (Number.isFinite(n)) return `<n v="${n}"/>`
-        return `<s v="${escapeAttribute(encodeXlsxEscapes(String(value)))}"/>`
+        const recorded = recordValue(value)
+        if (recorded === null) return '<m/>'
+        if (typeof recorded === 'number') return `<n v="${recorded}"/>`
+        return `<s v="${escapeAttribute(encodeXlsxEscapes(recorded))}"/>`
       })
       return `<r>${cells.join('')}</r>`
     })
@@ -725,6 +732,15 @@ export function addWorkbookPivotCache(workbookXml: string, cacheId: number, relI
   return workbookXml.slice(0, closeAt) + element + workbookXml.slice(closeAt)
 }
 
+function fieldNumFmtId(
+  addition: PivotAddition,
+  field: number,
+  customNumFmtId: (pattern: string) => number,
+): number {
+  const format = addition.fieldFormats?.[field]
+  return format ? (builtinNumFmtId(format) ?? customNumFmtId(format.trim())) : 0
+}
+
 /// Exported for pivot layout edits (A3): the cacheDefinition is regenerated
 /// with the edited dimension fields' sharedItems, keeping the records rel id.
 export function buildCacheDefinitionXml(
@@ -733,6 +749,7 @@ export function buildCacheDefinitionXml(
   recordCount: number,
   customNumFmtId: (pattern: string) => number = () => 0,
   date1904 = false,
+  sourceRows: readonly SourceValue[][] = [],
 ): string {
   // All dimension fields (row levels + column levels + page) get sharedItems lists.
   const colFieldIndices = colFieldIndicesOf(addition)
@@ -757,7 +774,8 @@ export function buildCacheDefinitionXml(
   const fields = addition.fieldNames
     .map((name, index) => {
       if (!dimensionFieldSet.has(index)) {
-        return `<cacheField name="${escapeAttribute(name)}" numFmtId="0"><sharedItems/></cacheField>`
+        const values = unlistedItemsXml(sourceRows.map((row) => recordValue(row[index] ?? null)))
+        return `<cacheField name="${escapeAttribute(name)}" numFmtId="0">${values}</cacheField>`
       }
       const format = addition.fieldFormats?.[index] ?? undefined
       const sharedItems = sharedItemsXml(
@@ -765,7 +783,7 @@ export function buildCacheDefinitionXml(
         isDateFormat(format),
         date1904,
       )
-      const numFmtId = format ? (builtinNumFmtId(format) ?? customNumFmtId(format.trim())) : 0
+      const numFmtId = fieldNumFmtId(addition, index, customNumFmtId)
       return `<cacheField name="${escapeAttribute(name)}" numFmtId="${numFmtId}">${sharedItems}</cacheField>`
     })
     .join('')
@@ -821,9 +839,11 @@ export function buildPivotTableXml(
   const pivotFields = addition.fieldNames
     .map((_, index) => {
       const level = levelByField.get(index)
+      const numFmtId = fieldNumFmtId(addition, index, customNumFmtId)
       if (level !== undefined) {
         return axisPivotField(
           'axisRow',
+          numFmtId,
           (rowLevelItems[level] ?? []).length,
           tabular,
           new Set(addition.rowHiddenItems?.[level] ?? []),
@@ -833,6 +853,7 @@ export function buildPivotTableXml(
       if (colLevel !== undefined) {
         return axisPivotField(
           'axisCol',
+          numFmtId,
           (colLevelItems[colLevel] ?? []).length,
           tabular,
           new Set(addition.colHiddenItems?.[colLevel] ?? []),
@@ -842,7 +863,8 @@ export function buildPivotTableXml(
         return `<pivotField dataField="1" showAll="0"${tabular ? ' compact="0" outline="0"' : ''}/>`
       }
       if (pageFieldSet.has(index)) {
-        return axisPivotField('axisPage', (pageItemsByField.get(index) ?? []).length, tabular)
+        const count = (pageItemsByField.get(index) ?? []).length
+        return axisPivotField('axisPage', numFmtId, count, tabular)
       }
       return `<pivotField showAll="0"${tabular ? ' compact="0" outline="0"' : ''}/>`
     })
@@ -1088,6 +1110,7 @@ export function builtinNumFmtId(numFmt: string): number | undefined {
 
 function axisPivotField(
   axis: 'axisRow' | 'axisCol' | 'axisPage',
+  numFmtId: number,
   itemCount: number,
   tabular = false,
   hidden?: ReadonlySet<number>,
@@ -1099,7 +1122,7 @@ function axisPivotField(
     (_, index) => `<item x="${index}"${hidden?.has(index) ? ' h="1"' : ''}/>`,
   ).join('')
   return (
-    `<pivotField axis="${axis}" showAll="0"${tabular ? ' compact="0" outline="0"' : ''}>` +
+    `<pivotField axis="${axis}"${numFmtId ? ` numFmtId="${numFmtId}"` : ''} showAll="0"${tabular ? ' compact="0" outline="0"' : ''}>` +
     `<items count="${itemCount + 1}">${items}<item t="default"/></items>` +
     '</pivotField>'
   )

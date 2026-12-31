@@ -360,8 +360,8 @@ interface ScannedTag {
   readonly raw: string
 }
 
-/// What `sharedItems` says of the items it lists. Excel says it also of a field it lists none of,
-/// which the builder cannot.
+/// What `sharedItems` says of its field's values. The builder leaves it out of a field it lists none
+/// of, as it writes no records and Excel reads the source again.
 const ITEM_KINDS =
   'containsSemiMixedTypes containsNonDate containsDate containsString containsBlank ' +
   'containsMixedTypes containsNumber containsInteger minValue maxValue minDate maxDate'
@@ -387,7 +387,7 @@ const MODELLED_ELEMENTS: Readonly<Record<string, { attrs: string; children: stri
     children: '',
   },
   pivotFields: { attrs: 'count', children: 'pivotField' },
-  pivotField: { attrs: 'axis showAll compact outline dataField', children: 'items' },
+  pivotField: { attrs: 'axis numFmtId showAll compact outline dataField', children: 'items' },
   items: { attrs: 'count', children: 'item' },
   item: { attrs: 'x h t', children: '' },
   rowFields: { attrs: 'count', children: 'field' },
@@ -514,12 +514,6 @@ function assertOnlyModelledContent(
         throw unmodelled(`an unmodelled <${tag.name} ${attribute}="…"> attribute`)
       }
     }
-    if (
-      tag.name === 'sharedItems' &&
-      !tag.attributes.includes('count') &&
-      tag.attributes.length > 0
-    )
-      throw unmodelled('a field with its items not listed')
     // Attributes the builders write with a fixed value: a different original
     // value is user content the model does not carry.
     if (tag.name === 'pivotTableStyleInfo') {

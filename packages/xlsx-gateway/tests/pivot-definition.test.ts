@@ -105,7 +105,9 @@ it('a field of dates keeps its number format and its days', () => {
   const cache = buildCacheDefinitionXml('rId1', addition, 4, () => 201)
   expect(cache).toContain('<cacheField name="Day" numFmtId="201"><sharedItems')
   expect(cache).toContain('<d v="2025-12-09T00:00:00"/>')
-  const file = parsePivotDefinition(buildPivotTableXml(1, addition), cache, () => 'd mmm yyyy')
+  const table = buildPivotTableXml(1, addition, () => 201)
+  expect(table).toContain('<pivotField axis="axisRow" numFmtId="201" showAll="0">')
+  const file = parsePivotDefinition(table, cache, () => 'd mmm yyyy')
   expect(file).toEqual(newPivotDefinition(made, 'Data'))
   expect(file.fields[4]).toMatchObject({
     numFmt: 'd mmm yyyy',

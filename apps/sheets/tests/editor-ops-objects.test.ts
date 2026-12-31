@@ -5,6 +5,7 @@ import { UniverSheetsFilterPlugin } from '@univerjs/sheets-filter'
 import '@univerjs/sheets-filter/facade'
 import { UniverSheetsTablePlugin } from '@univerjs/sheets-table'
 import '@univerjs/sheets-table/facade'
+import { UniverSheetsConditionalFormattingPlugin } from '@univerjs/preset-sheets-conditional-formatting'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { WorkbookPivotDefinition } from '../src/shared/desktop-api'
 import { applyChangePlan, planFromOps } from '../src/renderer/op-executor'
@@ -26,6 +27,7 @@ function fixture() {
   const f = ribbonOpsFixture(true, (univer) => {
     univer.registerPlugin(UniverSheetsFilterPlugin)
     univer.registerPlugin(UniverSheetsTablePlugin)
+    univer.registerPlugin(UniverSheetsConditionalFormattingPlugin)
   })
   fixtures.push(f)
   return f

@@ -9,7 +9,12 @@ import {
 } from '../src/domain/pivot-engine'
 import { buildPivotLayout, type PivotLayoutSpec } from '../src/domain/pivot-layout'
 import { newPivotDefinition } from '../src/glad/pivot-definition'
-import { cacheDate, cacheDateSerial, sharedItemsXml } from '../src/glad/pivot-cache-items'
+import {
+  cacheDate,
+  cacheDateSerial,
+  sharedItemsXml,
+  unlistedItemsXml,
+} from '../src/glad/pivot-cache-items'
 import { onSource, PivotMembers } from '../src/glad/pivot-members'
 
 type Cell = string | number | boolean | null
@@ -72,14 +77,7 @@ describe('PivotTable members', () => {
       [10, 1],
       [9, 1],
     ])
-    expect(shown.slice(0, -1).map(([label]) => label)).toEqual([
-      9,
-      10,
-      'east',
-      'West',
-      'TRUE',
-      null,
-    ])
+    expect(shown.slice(0, -1).map(([label]) => label)).toEqual([9, 10, 'east', 'West', 'TRUE', ''])
   })
 
   it('a logical value and its name are two members', () => {
@@ -176,6 +174,19 @@ describe('PivotTable members', () => {
     expect(sharedItemsXml([-1, 45292], true, false)).toContain('<n v="-1"/><n v="45292"/>')
     expect(sharedItemsXml([true, 'a'], false, false)).toBe(
       '<sharedItems containsMixedTypes="1" count="2"><b v="1"/><s v="a"/></sharedItems>',
+    )
+  })
+
+  it('a field with its values in the records alone says of which kinds they are', () => {
+    expect(unlistedItemsXml([1, 2.5])).toBe(
+      '<sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" minValue="1" maxValue="2.5"/>',
+    )
+    expect(unlistedItemsXml(['a', 'b'])).toBe('<sharedItems/>')
+    expect(unlistedItemsXml([null, 2, null, 2])).toBe(
+      '<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="2" maxValue="2"/>',
+    )
+    expect(unlistedItemsXml(['a', 3, null])).toBe(
+      '<sharedItems containsBlank="1" containsMixedTypes="1" containsNumber="1" containsInteger="1" minValue="3" maxValue="3"/>',
     )
   })
 

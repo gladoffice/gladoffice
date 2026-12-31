@@ -7,7 +7,7 @@
  * helpers applied against the live Univer runtime. Extracted from App.tsx;
  * every function receives its runtime and state explicitly.
  */
-import { isDefaultFormat } from '@univerjs/core'
+import { isDefaultFormat, type Nullable } from '@univerjs/core'
 import { TableManager } from '@univerjs/preset-sheets-table'
 import { constantCell } from './univer-sync/cell-text'
 import type {
@@ -304,7 +304,7 @@ const pivotRow = (row: readonly (string | number | null)[]) =>
 /// as #### broke timeline binding and slicer recompute).
 export function readPivotSourceGrid(range: {
   getRawValues(): unknown[][]
-  getCellDatas(): ({ t?: unknown } | null | undefined)[][]
+  getCellDatas(): Nullable<{ t?: unknown }>[][]
 }): PivotScalar[][] {
   const cells = range.getCellDatas()
   return (range.getRawValues() as PivotScalar[][]).map((row, r) =>

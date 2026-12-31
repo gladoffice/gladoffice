@@ -324,6 +324,8 @@ PivotTable are in order`.
     PivotTable hold the number itself, with the field's format, and TRUE or FALSE as a text.
   - A field with a date or time format is saved with `<d>` members, to the second as Excel does, when
     all its numbers are days Excel knows; other numbers are `<n>`, logical values `<b>`, blanks `<m/>`.
+    `sharedItems` says of which kinds the values of every field are, one not laid out too, whose values
+    the records have.
     In a workbook that counts from 1904 `<d>` is converted, and date groups and timelines count from
     there too.
   - What Excel wrote stays as it is: a Refresh or a slicer adds members, never changes one. A field
