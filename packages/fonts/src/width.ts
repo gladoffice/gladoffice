@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { HOSTED } from './hosted'
+import { HOSTED, hostedWidth } from './hosted'
 
 /**
  * Hosted narrower siblings of hosted families, with their width in percent of the
@@ -21,12 +21,10 @@ const SIBLINGS: Record<string, [family: string, width: number][]> = {
   ],
 }
 
-/**
- * The family that draws `family` at `stretch` percent without a width axis: the hosted
- * sibling nearest to it when that is nearer than the family's own normal width, else
- * the family itself.
- */
-export function widthFamily(family: string, stretch = 100): string {
+/** a difference in width that shows, in percent of the normal width: Archivo Narrow for Archivo at 75 % does not */
+const SHOWS = 8
+
+function nearest(family: string, stretch: number): [family: string, distance: number] {
   let best = family
   let distance = Math.abs(stretch - 100)
   for (const [sibling, width] of SIBLINGS[family] ?? []) {
@@ -34,5 +32,16 @@ export function widthFamily(family: string, stretch = 100): string {
     const d = Math.abs(stretch - width)
     if (d < distance) [best, distance] = [sibling, d]
   }
-  return best
+  return [best, distance]
 }
+
+/**
+ * The family that draws `family` at `stretch` percent without a width axis: the hosted
+ * sibling nearest to it when that is nearer than the family's own normal width, else
+ * the family itself.
+ */
+export const widthFamily = (family: string, stretch = 100): string => nearest(family, stretch)[0]
+
+/** Whether the text looks wider or narrower in `widthFamily` than `family` draws it here. */
+export const widthLost = (family: string, stretch?: number): boolean =>
+  nearest(family, hostedWidth(family, stretch))[1] > SHOWS

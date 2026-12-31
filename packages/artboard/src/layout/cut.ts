@@ -2,6 +2,7 @@
 // Responsive websites (docs/spec/responsive-web.md): the converter from a page's absolute
 // layout to a flow of sections, rows, columns, boxes and canvases. Pure: it reads the page
 // model only, so the catalogue report can run it without a browser.
+import { hostedWidth } from '@gladoffice/fonts/hosted'
 import type { CanvasElement, Page } from '../types'
 
 export interface RBox {
@@ -140,8 +141,9 @@ function boxOf(el: CanvasElement, dx: number, dy: number): RBox {
 
 /** a text's lines at a width and size, estimated (average glyph widths, CJK square) */
 function lineWidths(el: Extract<CanvasElement, { type: 'text' }>, size: number): number[] {
+  const half = (0.5 * size * hostedWidth(el.fontFamily, el.fontStretch)) / 100
   const advance = (ch: string) =>
-    /[\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(ch) ? size : 0.5 * size
+    /[\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(ch) ? size : half
   return el.text.split('\n').map((par) => {
     let w = 0
     for (const ch of par) w += advance(ch) + (el.letterSpacing || 0)

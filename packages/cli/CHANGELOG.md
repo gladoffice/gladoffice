@@ -101,7 +101,8 @@
 - `sheet apply` `editChart` takes `switchRowColumn: true`: the series and the categories of the chart change places, as Switch Row/Column in the editor.
 - `render` (MCP `render`) of a Word or Excel file gives the warning `editor_notice` for what the editor said while it laid the pages out, such as a chart that is missing, as `convert` to PDF does; it said nothing.
 - Warning `text_in_picture` also for a workbook to PDF: it names the words, such as a chart's, that search and copy do not find.
-- `convert` of a design to pptx names a lock, a font weight other than regular and bold and an embed, which PowerPoint does not have, in the warning `settings_left_out`.
+- `convert` of a design to pptx names a lock, a font weight other than regular and bold, a font width or other font axis no family it can name comes near, and an embed, which PowerPoint does not have, in the warning `settings_left_out`.
+- `design check`, `design read` and the template commands measure text at its font width (`fontStretch`), with the font files or without.
 - `docs`, `sheet`, `slides`, `pdf` and `design read` (MCP `*_read`) answer `detail.fingerprint`, which names the version of the file that was read; `apply --fingerprint <id>` (MCP `fingerprint`) refuses a file that has changed since (`stale`, exit 2). A package folder has none.
 - `docs read --fields` (MCP `docs_read.fields`) also lists a field over several blocks, such as a table of contents, once with `lastBlockIndex`, and in `detail.headerFooterFields` the fields of the headers and footers by their `part`.
 - `create --type xlsx` from JSON (MCP `create_xlsx`): the cell `{ "date": "2026-01-15" }`, with an optional time, is a date. A date written as text stays text, as before; any other object in a cell is refused with its address.

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Text heights for the layout engine in the editor (docs/spec/auto-layout.md, MeasureText).
 // The canvas measures every text box it draws; these are the answers before it has.
+import { hostedWidth } from '@gladoffice/fonts/hosted'
 import type { TextElement } from '../../types'
 import type { MeasureText } from '../../layout/resolve'
 
@@ -15,9 +16,10 @@ function textWidth(s: string, el: TextElement, fontSize: number): number {
       ctx = null
     }
   }
-  if (!ctx) return s.length * fontSize * 0.55
+  const stretch = hostedWidth(el.fontFamily, el.fontStretch) / 100
+  if (!ctx) return s.length * fontSize * 0.55 * stretch
   ctx.font = `${el.fontWeight ?? 400} ${fontSize}px "${el.fontFamily}", sans-serif`
-  return ctx.measureText(s).width + Math.max(0, s.length - 1) * (el.letterSpacing ?? 0)
+  return ctx.measureText(s).width * stretch + Math.max(0, s.length - 1) * (el.letterSpacing ?? 0)
 }
 
 /** a text box's height at a width: its words wrapped greedily, line by line */

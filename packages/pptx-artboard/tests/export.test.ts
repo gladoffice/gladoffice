@@ -105,7 +105,11 @@ describe('PPTX export', () => {
     const odd = createText({ text: 'axes', fontFamily: 'Recursive', fontVariation: { MONO: 1 } })
     doc.pages[0]!.elements.push(text, odd)
     const { bytes, notice } = await exportPptx(doc)
-    expect(notice).toEqual([])
+    // Archivo Narrow is close to 80 %; nothing is to 125 %, and no family is Recursive's MONO
+    expect(exportLosses(notice)).toMatchObject({ lost: [], leftOut: ['Width', 'Axes'] })
+    text.fontStretch = 100
+    doc.pages[0]!.elements.pop()
+    expect((await exportPptx(doc)).notice).toEqual([])
     const opened = await openPptx(bytes)
     const [box, other] = opened.deck.slides[0]!.elements as PptxText[]
     const runs = box!.text!.paragraphs[0]!.runs
