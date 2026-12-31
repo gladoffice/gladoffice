@@ -58,6 +58,30 @@ the first section's width in about one open in three).
 
 - `Docs pagination measures the whole document as soon as a streamed open settles`
 
+Long documents. The streamed open lays out the first pages at once and the rest behind them, but each
+pass still reads the whole mounted document. What a pass writes is kept to the pages that changed: the
+headers, footers, floating header pictures and notes between two pages (`PageGapSpec.hfEls`, `notes`)
+are functions, called only where the gap is drawn anew; a gap whose key stayed the same keeps its
+elements. Page breaks do not depend on it.
+
+- `a pass makes no header, footer or notes again for the pages that stay as they were`
+  (`apps/docs/tests/pagination-controller.test.ts`)
+
+Not built: reading the document in idle slices, and leaving the pages out of view undrawn. Measured
+2026-12-31, before the change above, on 636 pages with 1,080 footnotes: a whole pass took 1.7 to 2.2 s
+at best, of which reading blocks about 0.2 s, reading lines and slicing 0.5 to 0.7 s (the slicer alone
+is a few milliseconds) and writing the blocks' changes 5 ms; about 1 s was not accounted for. So
+measure first what is left of that second. Limits for a design, at most 250 lines:
+
+- Slices may only read. Gaps, bands and strips are written in one go at the end, and an edit or a font
+  that arrives in between throws the slices away; otherwise two halves come from different layouts.
+- Blocks are read in their natural layout (`.measuring-natural`), which must never be painted, so each
+  slice sets and clears it, at the cost of two layouts of the document.
+- `content-visibility: auto` is no way to leave pages undrawn: its containment changes margins, floats
+  and clipping, and a skipped block reports a remembered height, so page breaks could differ.
+- Save, print, PDF, page numbers and the table of contents go on waiting for the whole layout
+  (`data-layout-pending`, `waitForFullContent`).
+
 Behind another tab or Home the document has no size (shell.md, Background tabs rest). Its zoom
 is left alone there, and a pagination pass that falls due (a font that arrived, the rest of a
 file, an edit by an agent) waits for the tab, which then lays the pages out once. So the tab
