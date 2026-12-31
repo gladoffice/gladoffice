@@ -9,6 +9,7 @@ import { type EnglishG2P, type PhonemeWord } from '../types'
 import type { ZhData } from './data'
 import { UNK, zhFrontend } from './frontend'
 import { normalize } from './normalize'
+import { simplify } from './traditional'
 
 export { loadZhData } from './data'
 
@@ -16,7 +17,8 @@ export { loadZhData } from './data'
 const RUNS = /([A-Za-z '-]*[A-Za-z][A-Za-z '-]*)|([^A-Za-z]+)/g
 
 export function zhG2P(text: string, data: ZhData, en: EnglishG2P): PhonemeWord[] {
-  const norm = normalize(text)
+  const simple = simplify(text, data)
+  const norm = normalize(simple.text)
   // a span of the normalised text back to the input
   const span = (start: number, end: number) => {
     const from = norm.from[start] ?? 0
@@ -32,7 +34,8 @@ export function zhG2P(text: string, data: ZhData, en: EnglishG2P): PhonemeWord[]
     if (m[1] !== undefined) {
       for (const w of en(content)) words.push({ ...w, ...span(base + w.start, base + w.end) })
     } else {
-      for (const tk of zhFrontend(content, data)) {
+      const settled = (at: number) => simple.readings.get(norm.from[base + at] ?? -1)
+      for (const tk of zhFrontend(content, data, settled)) {
         const ws = tk.whitespace
         words.push({
           text: '',
