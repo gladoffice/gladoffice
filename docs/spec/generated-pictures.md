@@ -156,7 +156,8 @@ and the assistant's fill. No first-open budget rises: all of it loads on first u
   run is refused.
 - In the artboard editors, an edit of the user's while the provider draws refuses the call as
   every other edit tool's (`stale`); the picture is kept in memory, and the next call for the
-  same one places it without a second request.
+  same one places it without a second request. On an auto-generated page of a website, which takes
+  no edit, the call is refused before anything is drawn.
 - The CLI and MCP call no AI provider and hold no key, so they have no such command; the
   parity lists carry that reason. An outside agent makes a picture with its own tools and
   puts it in with `addElement`.
@@ -187,6 +188,7 @@ fills to choose from; changing a whole picture in the Image editor.
 
 - `nothing is sent before Generate, and the dialog names the provider and the cost`
 - `a failure keeps the description, and the next try can succeed`
+- `a language switch reaches the open dialog and what it says went wrong`
 - `Cancel stops the request and answers nothing`
 - `the model id is remembered for its provider`
 - `one picture is the default, and several come to choose from`
@@ -204,6 +206,8 @@ fills to choose from; changing a whole picture in the Image editor.
 - `a WebP scaled down on the way in`: `stays a WebP`, else `is a JPEG without transparency` or
   `is a PNG with transparency where the browser writes no WebP` (`export/images.test.ts`)
 - `a picture the user paid for is used by the next call when an edit refused the first`
+- `on an auto-generated page the assistant is refused before anything is drawn`
+- `another picture in place of a generated one drops the mark of the AI` (`agent/attachments.test.ts`)
 - `the control asks for the class that hides it without a picture provider`
 - `the assistant has the tool only with a picture provider, asks first, and refuses an outside run`
 - `the assistant changes a picture that is there, and asks with its own question`

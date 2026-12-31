@@ -3,7 +3,8 @@
      the user does): nothing leaves before Generate; a failure keeps the description. -->
 <script lang="ts">
   import { onDestroy } from 'svelte'
-  import type { Lang, Params } from '@gladoffice/i18n'
+  import { normalizeLang, type Lang, type Params } from '@gladoffice/i18n'
+  import type { lazyStrings } from '@gladoffice/i18n/lazy-strings'
   import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
   import { dialogFrameStyles } from '@gladoffice/ui/dialog-frame-styles'
   import { modal } from '@gladoffice/ui/modal'
@@ -23,9 +24,9 @@
   let {
     ask,
     maker,
-    lang,
-    words,
-    text,
+    lang: firstLang,
+    words: firstWords,
+    strings,
     make,
     done,
   }: {
@@ -33,14 +34,28 @@
     maker: PictureMaker
     lang: Lang
     words: PictureStrings
-    text: (words: PictureStrings, lang: Lang, key: keyof PictureStrings, params?: Params) => string
+    strings: ReturnType<typeof lazyStrings<PictureStrings>>
     make: typeof makePictures
     done: (made: MadePicture | null) => void
   } = $props()
 
   const id = $props.id()
+  // svelte-ignore state_referenced_locally
+  let said = $state.raw({ lang: firstLang, words: firstWords })
+  const lang = $derived(said.lang)
   const t = (key: keyof PictureStrings, params: Params = {}) =>
-    text(words, lang, key, { provider: maker.name, ...params })
+    strings.text(said.words, said.lang, key, { provider: maker.name, ...params })
+  // the shell writes a language switch on the page, whichever editor asked
+  $effect(() => {
+    const page = document.documentElement
+    const observer = new MutationObserver(async () => {
+      const next = normalizeLang(page.lang)
+      const words = await strings.stringsFor(next)
+      if (next === normalizeLang(page.lang)) said = { lang: next, words }
+    })
+    observer.observe(page, { attributes: true, attributeFilter: ['lang'] })
+    return () => observer.disconnect()
+  })
   const SHAPES = [
     ['landscape', 3 / 2],
     ['square', 1],
@@ -57,7 +72,14 @@
   let choice = $state.raw<{ url: string; made: MadePicture }[]>([])
   let seconds = $state(0)
   let running = $state<AbortController | null>(null)
+  let problem = $state<PictureProblem | 'unreadable' | null>(null)
   let failure = $state('')
+  $effect(() => {
+    let current = true
+    if (!problem) failure = ''
+    else void failureText(problem).then((text) => current && (failure = text))
+    return () => (current = false)
+  })
   const ready = $derived(!!prompt.trim() && !!model.trim() && !running)
 
   let dialog: HTMLDialogElement
@@ -76,8 +98,9 @@
     for (const { url } of choice) URL.revokeObjectURL(url)
   })
 
-  async function failureText(problem: PictureProblem): Promise<string> {
-    if (problem === 'refused' || problem === 'changed') return t(problem)
+  async function failureText(problem: PictureProblem | 'unreadable'): Promise<string> {
+    if (problem === 'refused' || problem === 'changed' || problem === 'unreadable')
+      return t(problem)
     if (problem === 'no-picture') return t('noPicture')
     return providerProblemText(problem, lang, isDesktopAi())
   }
@@ -86,7 +109,7 @@
     event.preventDefault()
     if (!ready) return
     const run = (running = new AbortController())
-    failure = ''
+    problem = null
     seconds = 0
     const clock = setInterval(() => seconds++, 1000)
     const asked = { prompt: prompt.trim(), model: model.trim() }
@@ -106,7 +129,7 @@
     } catch (error) {
       if (run.signal.aborted) return
       // anything else went wrong with the picture to send, before the request
-      failure = error instanceof PictureError ? await failureText(error.problem) : t('unreadable')
+      problem = error instanceof PictureError ? error.problem : 'unreadable'
     } finally {
       clearInterval(clock)
       running = null

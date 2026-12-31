@@ -503,11 +503,15 @@ async function readCompletion(
   let data: unknown
   try {
     data = await readProviderJson(response, signal)
-  } catch {
-    if (signal?.aborted) throw new Error('Request canceled.')
+  } catch (error) {
+    if (signal?.aborted) throw new Error('Request canceled.', { cause: error })
+    // the settings are right when the answer only broke off
+    if (error instanceof ProviderError && error.problem === 'connection-lost') throw error
     throw new ProviderError(
       'endpoint',
       'The provider returned an invalid JSON response. Check the endpoint and model settings.',
+      undefined,
+      { cause: error },
     )
   }
   const completion = normalizeResponse(config, data)

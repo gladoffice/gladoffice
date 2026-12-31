@@ -228,7 +228,7 @@ export function invertMatrix(matrix: Matrix): Matrix | null {
   }
 }
 
-export function findParentId(project: Project, id: NodeId): NodeId | null {
+export function findParentId(project: Pick<Project, 'nodes'>, id: NodeId): NodeId | null {
   for (const node of Object.values(project.nodes)) {
     if (node.type === 'group' && node.children.includes(id)) return node.id
   }
@@ -273,7 +273,7 @@ export function parentIndex(project: Project): Map<NodeId, NodeId> {
 
 /** `parents`: the document's `parentIndex`, when many nodes are looked up */
 export function getNodeParentWorldMatrix(
-  project: Project,
+  project: Pick<Project, 'nodes'>,
   id: NodeId,
   parents?: ReadonlyMap<NodeId, NodeId>,
 ): Matrix {
@@ -650,7 +650,7 @@ interface BoxOptions {
 }
 
 function bboxWithParent(
-  project: Project,
+  project: Pick<Project, 'nodes'>,
   id: NodeId,
   parentMatrix: Matrix,
   visited: Set<NodeId>,
@@ -722,7 +722,7 @@ export function getNodeOwnBBox(project: Project, id: NodeId, options: BoxOptions
 
 /** `parents`: the document's `parentIndex`, when many boxes are looked up */
 export function getNodeWorldBBox(
-  project: Project,
+  project: Pick<Project, 'nodes'>,
   id: NodeId,
   parents?: ReadonlyMap<NodeId, NodeId>,
 ): BBox {
