@@ -96,7 +96,7 @@ function instrumentSound(preset: InstrumentPreset): Float64Array {
 }
 
 /** every instrument (`instrument:<preset>`) and sound effect (`sfx:<id>`) fingerprint */
-export function soundFingerprints(): Record<string, Fingerprint> {
+export async function soundFingerprints(): Promise<Record<string, Fingerprint>> {
   loadDataFromDisk()
   const out: Record<string, Fingerprint> = {}
   for (const preset of PRESET_NAMES)
@@ -150,7 +150,7 @@ if (import.meta.main) {
   } catch {
     // no baseline yet: every id is new
   }
-  const now = soundFingerprints()
+  const now = await soundFingerprints()
   const changed = soundChanges(released, now)
   if (changed.length) {
     console.error(`${changed.length} released sound(s) changed:\n${changed.join('\n')}\n${RULE}`)

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The built-in sounds an agent finds by words (docs/spec/sound-effects.md, What the agent
- * sees): the app's `sound_search`, the CLI's and MCP's `guide audio sounds`. Loaded with the
+ * The built-in sounds an agent finds by words (docs/spec/sound-effects.md, Agents):
+ * the app's `sound_search`, the CLI's and MCP's `guide audio sounds`. Loaded with the
  * list and the measured lengths, peaks and bands on the first search.
  */
 import { queryPositions } from '@gladoffice/platform/search-lexicon'

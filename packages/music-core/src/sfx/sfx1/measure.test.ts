@@ -31,7 +31,7 @@ const beat = (t: number) =>
 
 it('a beat loop whose first stroke falls on the join is seamless', () => {
   expect(seamErrors(beat)).toEqual([])
-  // strokes all alike: the join is as loud a jump as every other
+  // strokes all alike: the join rises as much as every other
   expect(seamErrors((t) => tone(t) * Math.exp(-(t % 0.5) / 0.25))).toEqual([])
 })
 
@@ -40,6 +40,21 @@ it('a level that jumps only at the join is refused', () => {
   expect(seamErrors((t) => tone(t) * 10 ** ((t / SECONDS - 1) / 2))).toEqual(
     expect.arrayContaining([expect.stringContaining('the level jumps')]),
   )
+})
+
+/** a single loud knock in the middle of the loop */
+const knock = (t: number) => (t < 2 ? 0 : 3 * tone(t) * Math.exp(-(t - 2) / 0.03))
+const levelJumps = expect.arrayContaining([expect.stringContaining('the level jumps')])
+
+it('a single knock inside a loop excuses no jump at the join', () => {
+  // a bed that swells by 10 dB, and one that fades by as much
+  expect(seamErrors((t) => tone(t) * 10 ** ((t / SECONDS - 1) / 2) + knock(t))).toEqual(levelJumps)
+  expect(seamErrors((t) => tone(t) * 10 ** (-t / SECONDS / 2) + knock(t))).toEqual(levelJumps)
+})
+
+it('a stroke cut off by the join is refused in a beat loop', () => {
+  // it starts 50 ms before the end, on a zero of the tone: no click, only the cut
+  expect(seamErrors((t) => beat(t) + (t < 3.95 ? 0 : 2 * tone(t)))).toEqual(levelJumps)
 })
 
 it('a step in the waveform at the join is refused in a beat loop too', () => {

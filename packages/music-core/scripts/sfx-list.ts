@@ -24,25 +24,46 @@ const quote = (s: string) => (s.includes("'") ? JSON.stringify(s) : `'${s}'`)
 const key = (s: string) => (/^[a-z][a-zA-Z0-9]*$/.test(s) ? s : `'${s}'`)
 const camel = (s: string) => s.replace(/-(\w)/g, (_, c: string) => c.toUpperCase())
 
+type Exports = Record<string, unknown>
+
+const isSound = (v: unknown): v is Sfx1Module =>
+  typeof (v as Partial<Sfx1Module> | undefined)?.recipe === 'function'
+
 /**
- * The groups of `sfx2/`: a file `<group>.ts` that exports its sounds as an array of its own
- * name (`people-sport.ts`, `peopleSport`), unless another file of the folder imports it as a part
+ * The groups among the files' exports: a file that exports its sounds as an array of its own
+ * name (`people-sport`, `peopleSport`), except one whose sounds are all in a larger group. Its
+ * other files are parts and helpers; a sound of theirs that no group has is an error.
  */
-export async function sfx2Groups(): Promise<Map<string, readonly Sfx1Module[]>> {
+export function groupsOf(files: ReadonlyMap<string, Exports>): Map<string, readonly Sfx1Module[]> {
+  const own = [...files].flatMap(([file, module]) => {
+    const sounds = module[camel(file)]
+    return Array.isArray(sounds) && sounds.every(isSound) ? [[file, sounds] as const] : []
+  })
+  const taken = new Set<Sfx1Module>()
+  const groups = new Set<string>()
+  for (const [file, sounds] of [...own].sort((a, b) => b[1].length - a[1].length)) {
+    if (sounds.every((s) => taken.has(s))) continue
+    const twice = sounds.find((s) => taken.has(s))
+    if (twice) throw new Error(`${file}: ${twice.info.id} is in another group too`)
+    sounds.forEach((s) => taken.add(s))
+    groups.add(file)
+  }
+  for (const [file, module] of files)
+    for (const sound of Object.values(module).flat())
+      if (isSound(sound) && !taken.has(sound))
+        throw new Error(`${file}: ${sound.info.id} is in no group`)
+  return new Map(own.filter(([file]) => groups.has(file)))
+}
+
+/** the groups of `sfx2/`, by file name */
+async function sfx2Groups(): Promise<Map<string, readonly Sfx1Module[]>> {
   const dir = join(SRC, 'sfx2')
-  const files = readdirSync(dir)
+  const names = readdirSync(dir)
     .filter((f) => f.endsWith('.ts') && !/^(?:list|load)\.ts$|\.test\.ts$/.test(f))
     .sort()
-  const texts = files.map((f) => readFileSync(join(dir, f), 'utf8'))
-  const out = new Map<string, readonly Sfx1Module[]>()
-  for (const file of files) {
-    const group = basename(file, '.ts')
-    if (texts.some((text) => text.includes(`from './${group}'`))) continue
-    const module = (await import(join(dir, file))) as Record<string, readonly Sfx1Module[]>
-    const sounds = module[camel(group)]
-    if (Array.isArray(sounds)) out.set(group, sounds)
-  }
-  return out
+  const files = new Map<string, Exports>()
+  for (const f of names) files.set(basename(f, '.ts'), (await import(join(dir, f))) as Exports)
+  return groupsOf(files)
 }
 
 /** one line of `sfx2/list.ts` (`fromRow`, list.ts) */

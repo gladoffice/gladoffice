@@ -5,9 +5,9 @@ import { describe, expect, it } from 'vitest'
 import { RULE, readBaseline, soundChanges, soundFingerprints } from '../tools/sound-fingerprint'
 
 describe('frozen sounds', () => {
-  it('instrument and sound-effect fingerprints match the released baseline', () => {
+  it('instrument and sound-effect fingerprints match the released baseline', async () => {
     const released = readBaseline()
-    const now = soundFingerprints()
+    const now = await soundFingerprints()
     const changed = soundChanges(released, now)
     expect(changed, `${changed.join('\n')}\n${RULE}`).toEqual([])
     const unreleased = Object.keys(now).filter((id) => !(id in released))

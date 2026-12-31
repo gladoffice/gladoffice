@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { claudeNameProblem } from '../../../../../tools/author-names.mjs'
-import { sfxListFiles } from '../../../scripts/sfx-list'
+import { groupsOf, sfxListFiles } from '../../../scripts/sfx-list'
 import { SFX_META } from '../meta'
 import { SFX } from '../list'
 import { checkSound } from '../sfx1/measure'
@@ -19,6 +19,23 @@ describe('the later sounds', { timeout: 120_000 }, () => {
     for (const [path, text] of await sfxListFiles())
       expect(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'), path).toBe(text)
     expect(Object.keys(SFX_META).sort()).toEqual(SFX.map((sound) => sound.id).sort())
+  })
+
+  it('a group stays one when another file borrows from it, and no sound is left out', () => {
+    const [a, b, c] = ['a', 'b', 'c'].map((id) => ({ info: { id }, recipe: () => [] }))
+    const files = new Map<string, Record<string, unknown>>([
+      ['home', { home: [a] }],
+      // a part of ui-games, whatever its own name
+      ['games', { games: [b] }],
+      ['ui-games', { uiGames: [b, c] }],
+      ['ui-kit', { TAU: 6.28, STEEL: [1, 2], beep: () => 0 }],
+    ])
+    expect([...groupsOf(files)]).toEqual([
+      ['home', [a]],
+      ['ui-games', [b, c]],
+    ])
+    files.set('misnamed', { other: [{ info: { id: 'lost' }, recipe: () => [] }] })
+    expect(() => groupsOf(files)).toThrow('misnamed: lost is in no group')
   })
 
   it('ids, labels and file names are unique across the library', () => {

@@ -221,8 +221,9 @@ response or wavetable is used); author "GPT 6.2 Astra xhigh".
   no fades, then the same −16 LUFS target and −1 dBFS ceiling, measured on the loop played
   twice. The seam check (`measure.ts` `loopSeam`): the step from the last sample to the first
   under 1.5 × the loop's own 99th-percentile step, the 50 ms either side of the join within
-  6 dB in level and brightness, or no further apart than the loop's own neighbouring 50 ms (a
-  beat's first stroke falls on the join, as loud a jump as its other strokes), and neither end more than 12 dB under the loop.
+  6 dB in level and brightness, and neither end more than 12 dB under the loop. A beat's first
+  stroke may fall on the join: a rise over 6 dB passes when the loop rises as much in at least
+  three other places. A fall never passes.
 - **Where a loop loops:** a loop sound added to a video's sound lane is a looped clip
   (`loop: true`): lengthened, it repeats (video.md, Audio tracks); the AI's `addAudioClip`
   makes it a loop too unless the op says `loop: false`, so it fills the video (video.md, AI). Elsewhere it plays once,
@@ -366,7 +367,8 @@ The Animate panel's Sound menu, the video's Add a sound effect menu and the Audi
 Sound effects popover list the 22 `COMMON_SFX` sorted by name in the UI language, in the first two
 with the built-in sounds the document already uses, and end with **Sound library…**, which has them
 all. In the Animate panel a sound chosen in the library becomes the sound of the row that
-opened it (libraries.md, 5, `into=effect`).
+opened it (libraries.md, 5, `into=effect`). A click in the video's menu waits for the sounds'
+list; when it cannot load, the menu says so and the next click tries again.
 
 ### Agents
 
@@ -375,12 +377,14 @@ the nearest one (`did_you_mean`). Ids come from a search (`findSounds`,
 `@gladoffice/music-core/sfx-find`), whose lines give id, name, category, length, peak offset (or
 "a seamless loop") and band: in the app the tool `sound_search { query, limit? }` (decks, videos,
 the Audio editor); outside it `gladoffice guide audio sounds --query "door"` and MCP `guide`
-with `topic: "sounds"` and `query`. Without a query it gives the categories with their counts.
+with `topic: "sounds"` and `query`, which gives 40 at most and says how many more there are. Without a query it gives the categories with their counts.
 The MCP server's list of tools does not grow.
 
 ### Adding sounds
 
-1. The group's file in `sfx2/`, each sound's category one of `SFX_CATEGORIES` (libraries.md, 4).
+1. The group's file in `sfx2/`, which exports its sounds as an array of the file's own name
+   (`people-sport.ts`, `peopleSport`). Parts and helpers may lie beside it, and another group
+   may borrow from it; the script stops at a sound that no group has. Each sound's category one of `SFX_CATEGORIES` (libraries.md, 4).
 2. `bun packages/music-core/scripts/sfx-list.ts` writes `groups.ts`, `sfx2/list.ts` and
    `sfx2/load.ts`, and adds the English names to every language's names file (a gone sound's
    name goes; a translated one stays).
