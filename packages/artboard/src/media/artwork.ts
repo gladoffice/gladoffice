@@ -3,12 +3,12 @@
 // which SVG pictures move, their stills for still media, the fonts of their text for
 // pictures, and Lottie files. String tests only, no DOM parse: the canvas and the exports
 // load this before anything heavier; the font code loads only for a picture with text.
-import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
+import { toBase64 } from '@gladoffice/platform/base64'
 import type { ArtboardDocument, CanvasElement, Page } from '../types'
+import { isLibraryAsset, svgText } from './svg-markup'
 
 /** the namespace of the SVG editor's metadata in its saved files */
 const EDITOR_NS = 'https://gladoffice.com/ns/svg/1'
-const SVG_DATA_URL = /^data:image\/svg\+xml((?:;[^,;]*)*?)(;base64)?,/i
 /** CSS keyframes, or a SMIL element (`<animate…`, `<set`), with or without a prefix */
 const ANIMATION = /@keyframes|<(?:[\w-]+:)?(?:animate\w*|set)[\s/>]/i
 /** a SMIL element, empty or with content */
@@ -18,9 +18,6 @@ const STOP = '<style>*{animation:none!important}</style>'
 /** an SVG file as given: its type or, without one, its name */
 export const isSvgFile = (file: { type: string; name?: string }): boolean =>
   file.type === 'image/svg+xml' || (!file.type && /\.svg$/i.test(file.name ?? ''))
-
-/** an SVG library asset's markup: it carries `<gladoffice:asset>` metadata (svg-asset-library.md, 1) */
-export const isLibraryAsset = (svg: string): boolean => /<gladoffice:asset[\s>]/.test(svg)
 
 /** a dropped or uploaded file's markup when it is an SVG library asset, else null */
 export async function libraryAssetText(file: Blob & { name?: string }): Promise<string | null> {
@@ -48,20 +45,6 @@ export function isLottie(value: unknown): value is {
     ['fr', 'ip', 'op', 'w', 'h'].every((key) => typeof v[key] === 'number') &&
     Array.isArray(v.layers)
   )
-}
-
-/** the markup an SVG data URL carries; null for anything else */
-export function svgText(src: string): string | null {
-  const m = SVG_DATA_URL.exec(src)
-  if (!m) return null
-  const body = src.slice(m[0].length)
-  try {
-    return m[2]
-      ? new TextDecoder().decode(fromBase64(body.replace(/\s+/g, '')))
-      : decodeURIComponent(body)
-  } catch {
-    return m[2] ? null : body
-  }
 }
 
 /** markup as an SVG data URL, UTF-8 in base64 */

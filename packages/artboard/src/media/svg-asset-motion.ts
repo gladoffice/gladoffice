@@ -18,7 +18,7 @@ import {
 } from '../rig/pose'
 import type { ArtboardDocument, GroupElement, Page } from '../types'
 import { pageHeight } from '../utils/pages'
-import { isLibraryAsset, svgText } from './artwork'
+import { isLibraryAsset, svgText } from './svg-markup'
 import { assetElements, type AssetMeta, type NativeAsset } from './svg-asset-native'
 
 /** a cycle's samples: with the last one, under the 64 keyframes a step may have */

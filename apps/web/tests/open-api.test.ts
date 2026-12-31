@@ -56,7 +56,7 @@ async function start() {
     platform: f.platform,
   }))
   const { createPlatform } = await import('@gladoffice/platform/platform')
-  const { setSiteSend, siteRecords } = await import('../../../packages/platform/src/site-handle')
+  const { setSiteSend, siteRecords } = await import('@gladoffice/platform/site-handle')
   const platform = createPlatform({
     storage: siteRecords(storage),
     pickers: () => ({ showSaveFilePicker: async () => Promise.reject(new Error('unused')) }),

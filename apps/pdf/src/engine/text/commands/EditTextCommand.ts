@@ -486,7 +486,6 @@ export class EditTextCommand implements Command {
         originalFontPtr === 0 ? fallbackFontIdFor(fallbackFamily) : run.fontId,
       ).map((slot, i) => ({ ...slot, tag: before[i]?.tag }));
     } else {
-      // Single-line emit.
       run.paragraphLineSlots = [];
     }
     // Don't reset paragraphLeafPtrs here - we just set them above to the

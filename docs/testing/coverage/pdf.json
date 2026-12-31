@@ -2002,6 +2002,17 @@
       "status": "covered"
     },
     {
+      "id": "dialog.translate",
+      "label": "Translate document",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "apps/pdf/tests/app/translate-document.test.ts › a copy opens translated, and the PDF stays",
+        "apps/pdf/tests/app/translate-document.test.ts › Replace is one undo step"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "dialog.properties",
       "label": "Document properties",
       "surface": "dialog",

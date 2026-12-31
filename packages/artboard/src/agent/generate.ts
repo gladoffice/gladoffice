@@ -32,8 +32,8 @@ export const GENERATED_DESIGN_SCHEMA = {
   type: 'object',
   properties: {
     name: { type: 'string' },
-    width: { type: 'number', description: 'page width in px (ignored for a presentation)' },
-    height: { type: 'number', description: 'page height in px (ignored for a presentation)' },
+    width: { type: 'number', description: 'px (a presentation keeps its own)' },
+    height: { type: 'number', description: 'px (a presentation keeps its own)' },
     pages: {
       type: 'array',
       items: {

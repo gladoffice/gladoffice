@@ -121,7 +121,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'write_design',
-        `Replace all pages with a free-form design (guide elements, addElement); never for local edits. ${WEBSITE_SEMANTICS} Validator errors reject it. One undo step.`,
+        `Replace all pages with a free-form design (guide elements, addElement); never for local edits. ${WEBSITE_SEMANTICS} Validator errors reject it.`,
         {
           type: 'object',
           properties: { document: GENERATED_DESIGN_SCHEMA },
@@ -133,7 +133,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'restyle_design',
-        'Use items for document-wide colours/fonts/lines/shapes, one requested item at a time (item to option id; design_read shows recorded items; unknown options return choices). Also accepts palette (whole: backgrounds and text too, kept readable; accents: accent colors) and a self-hosted font family for all text. One undo step.',
+        'Use items for document-wide colours/fonts/lines/shapes, one requested item at a time (item to option id; design_read shows recorded items; unknown options return choices). Also accepts palette (whole: backgrounds and text too, kept readable; accents: accent colors) and a self-hosted font family for all text.',
         {
           type: 'object',
           properties: {
@@ -222,7 +222,7 @@ export function artboardTools(): ArtboardTools {
   const svgAssets: AgentToolCapability[] = [
     SVG_ASSET_SEARCH_TOOL,
     svgAssetInsertTool(
-      "Insert an SVG asset (id from svg_asset_search): into the image element id (cropped to its frame), else as a new picture on the current page: width px (default 40 % of the page), top left at x, y (default centred). motion: one of the asset's motions, inserts its parts as native groups that play it (not with id); travel in the answer is the px/s to move a walker by. One undo step.",
+      'Insert an SVG asset (id from svg_asset_search): into the image element id (cropped to its frame), else as a new picture on the current page: width px (default 40 % of the page), top left at x, y (default centred). motion (not with id): its parts as native groups that play it; travel: px/s to move a walker by.',
       {
         id: { type: 'string' },
         motion: { type: 'string' },
@@ -236,7 +236,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'add_slide',
-        'Add a slide made from a layout (its empty placeholders) after a slide. One undo step.',
+        'Add a slide made from a layout (its empty placeholders) after a slide.',
         {
           type: 'object',
           properties: {
@@ -248,15 +248,11 @@ export function artboardTools(): ArtboardTools {
       effect: 'edit',
     },
     {
-      tool: tool(
-        'set_slide_notes',
-        'Replace the speaker notes of a slide ("" removes them). One undo step.',
-        {
-          type: 'object',
-          properties: { page: { type: 'integer' }, text: { type: 'string' } },
-          required: ['page', 'text'],
-        },
-      ),
+      tool: tool('set_slide_notes', 'Replace the speaker notes of a slide ("" removes them).', {
+        type: 'object',
+        properties: { page: { type: 'integer' }, text: { type: 'string' } },
+        required: ['page', 'text'],
+      }),
       effect: 'edit',
     },
   ]
@@ -264,7 +260,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'template_search',
-        'Search the GladOffice template catalogue (any language): ids with name, category, size, page count, description and tags, page roles of the first hits and how many entries each page is made for (pageEntries), and the recommended hit. category or kind narrows it; the video categories belong to kind video alone.',
+        'Search the GladOffice template catalogue (any language): ids with name, category, size, page count, description and tags, page roles of the first hits and the entries each page is made for (pageEntries), and the recommended hit. category or kind narrows it.',
         TEMPLATE_SEARCH_INPUT,
       ),
       effect: 'read',
@@ -272,7 +268,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'apply_template',
-        'Apply a template from template_search. sampleContent: true, an empty document or a video takes it whole with its sample text; a document with content is refused (restyle_design changes its colours and fonts, write_content with a template lays its content out again). templatePage (from 1): adds it after page (default: current; replaces an empty page), or with layout lays page out with it. One undo step.',
+        'Apply a template from template_search. sampleContent: true, an empty document or a video takes it whole with its sample text; a document with content is refused (use restyle_design, or write_content with a template). templatePage (from 1): adds it after page (default: current; replaces an empty page), or with layout lays page out with it.',
         {
           type: 'object',
           properties: {
@@ -290,7 +286,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'write_content',
-        'Write new content or restart; never for local edits. Outline only the requested sections/modules, then write one entry per page with its role and real text, never layout or filler. Uses template (a same-kind id from template_search), else the open design, else one picked for topic. Replaces every page; one undo step.',
+        'Write new content or restart; never for local edits. Outline only the requested sections/modules, then write one entry per page with its role and real text, never layout or filler. Uses template (a same-kind id from template_search), else the open design, else one picked for topic. Replaces every page.',
         WRITE_CONTENT_INPUT,
       ),
       effect: 'edit',

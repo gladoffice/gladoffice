@@ -29,8 +29,7 @@ export const DESIGN_RULES = [
  * a prompt the user copies from the styles site has its style, so the site leaves this out.
  */
 export const DIRECTIONS = [
-  'Directions first: when the request is open (a topic without an outline or content, and no style, brand, template or look) for a new deck of 6 slides or more, a whole website or a film, offer three short directions in the same message as your question about the brief, and wait once.',
-  'Each direction is three lines: its name and the world it comes from; its ground, colours and typefaces; its signature move and what the first page shows.',
-  'The three differ in world, colour strategy and type, none is the usual look for the kind, and one is bolder than the user expects.',
-  'For any other request, when told to just do it, and in a scripted run where nobody can answer, choose one yourself, name it in your answer and build. The chosen direction is settled: every page follows it.',
+  'Directions first: when the request is open (a topic alone: no content, style, brand or template) for a deck of 6 slides or more, a whole website or a film, offer three short directions in the same message as your question, and wait once.',
+  'Each has its world, colours and type, and signature move; one is bolder than expected.',
+  'Else, or when told to just do it or in a scripted run, choose one yourself, name it and build.',
 ].join(' ')

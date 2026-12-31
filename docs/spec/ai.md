@@ -1255,9 +1255,8 @@ read it on demand.
 **Directions first** (2026-12-31; TODO, huashu-design ideas). When the request for a deck of
 6 slides or more, a whole website or a film is open (a topic without an outline or content, and no
 style, brand, template or look), an agent offers three short directions in the same message as its
-question about the brief, waits once and builds the chosen one: `DIRECTIONS` (`design-rules.ts`, under 1 KB). Each is three lines (its world; ground, colours
-and type; the signature move and the first page); the three differ in world, colour strategy and
-type, none is the usual look, one is bolder than expected. For any other request, when told to
+question about the brief, waits once and builds the chosen one: `DIRECTIONS` (`design-rules.ts`, under 1 KB). Each has its world,
+colours and type, and signature move; one is bolder than expected. For any other request, when told to
 just do it, and in a scripted run, the agent chooses one, names it and builds. It is text alone: no control, no
 thumbnails, no request of its own. The in-app agent has it in its system prompt and outside
 agents in the MCP instructions, before `DESIGN_RULES`, and the design skill in its first step;

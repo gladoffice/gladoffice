@@ -10,6 +10,7 @@
     "./ai-mode": "./src/ai-mode.ts",
     "./browser": "./src/browser.ts",
     "./features": "./src/features.ts",
+    "./site-handle": "./src/site-handle.ts",
     "./cloud-build": "./src/cloud-build.ts",
     "./cloud-file": "./src/cloud-file.ts",
     "./cloud-handle": "./src/cloud-handle.ts",

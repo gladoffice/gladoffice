@@ -159,7 +159,7 @@ export const TEMPLATE_SEARCH_INPUT = {
     },
     category: {
       type: 'string',
-      description: 'a catalogue category such as presentation, website, mobile-app, poster',
+      description: 'such as presentation, website, mobile-app, poster',
     },
     kind: { enum: [...KINDS] },
     limit: { type: 'integer', description: `hits (default ${DEFAULT_HITS}, at most ${MAX_HITS})` },
