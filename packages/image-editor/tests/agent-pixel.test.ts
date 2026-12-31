@@ -168,7 +168,7 @@ describe('pixel art ops', () => {
     doc.layer.pixels.data.set([9, 9, 9, 255], (1024 * 1024 - 1) * 4)
     await ok(doc, [{ op: 'bucket', x: 0, y: 0, color: '#ff0000', tolerance: 0, contiguous: false }])
     expect(at(doc.layer.pixels, 1023, 1023)).toEqual([255, 0, 0, 255])
-    expect(doc.history.steps[0]!.bytes).toBeLessThan(4 * 64 * 64 * 4 * 2)
+    expect(doc.history.steps[0]!.bytes).toBeLessThan(4 * 64 * 64 * 4)
   })
 
   it('setting a pixel to the colour it has records no step and keeps Redo', async () => {

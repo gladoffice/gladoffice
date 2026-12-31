@@ -169,7 +169,9 @@ down as the app does`; test depth, 2026-11-19).
   without its IEND chunk or a JPEG without its end marker opens as far as it decodes and
   the notice says once that the file is damaged.
 - **Undo and Redo** keep changes as 64 × 64 px tiles: an edit stores only the tiles it
-  changed, before and after (`tests/core.test.ts`: `an edit of the whole layer keeps only the tiles it changed`). Layer changes (add, delete, move, merge, opacity, visibility)
+  changed, and of each only the side the layer does not show: undo and redo exchange the two
+  (`tests/core.test.ts`: `an edit of the whole layer keeps only the tiles it changed`, `a step keeps
+  one side of its tiles and goes back and forth exactly`). Layer changes (add, delete, move, merge, opacity, visibility)
   are their own steps. The history keeps the last 100 steps and drops the oldest past
   256 MB, a buffer that several steps hold counted once (replacing the last step included, never
   evicting that step itself; `tests/core.test.ts`:
@@ -6043,8 +6045,8 @@ Strings live in the package's own dictionaries (21 languages, English source,
 
 ## Beyond 8 bits and 50 megapixels (design, 2026-12-30; the first steps of both are built)
 
-What each costs, from `../tmp/image-size-limit/RESULT.md` and the code. The editor holds about six
-buffers the size of the picture: the layer, the composite canvas, a preview, the two sides of a
+What each costs, from `../tmp/image-size-limit/RESULT.md` and the code, before the steps below. The
+editor held about six buffers the size of the picture: the layer, the composite canvas, a preview, the two sides of a
 whole-layer step in the history (capped at 256 MB) and a working copy.
 
 | Picture           | 8 bits (now)      | 16 bits | 32-bit float |
@@ -6120,22 +6122,24 @@ channel under adjustment layers, in place and as TIFF`.
   the print then has to follow the geometry), and strokes or text (real 16-bit layers, the
   table above).
 
-### Tiled canvas (the first two steps are built)
+### Tiled canvas (built without a tile store)
 
 The limit is memory and canvas size, not speed: Chromium painted 48 MP at 17 ms a
 frame, its largest canvas is 268 MP (16384²), and WebKit was 23 times slower a brush step at 11 MP.
 
-- Pixels become sparse 256 × 256 tiles a layer (256 KB each; an empty tile is absent, one colour is
-  four bytes), so a layer costs what it covers. The history already keeps tiles (64 × 64); it then
-  holds them by reference, and a step costs one side instead of two.
-- Every pixel loop reads or writes the whole buffer (about 55 modules). They move in three steps, each of use
-  alone: the composite canvas for the view only (built, below); layers cut
-  to their content's box while nobody works on them (built,
-  Layers at rest); then tiles behind a row reader, tool by tool, a tool not moved yet taking a
-  whole copy as now.
+- **Built:** the composite canvas for the view only, and layers cut to their content's box while
+  nobody works on them (both below); and a history step that costs one side of its tiles instead of
+  two (`src/history.ts`, about 10 lines; Undo and Redo, above).
+- **Not built: layers as sparse 256 × 256 tiles** behind a row reader (2026-12-31). A photo fills
+  every tile, so the large picture this is for would save nothing; layers with little on them are
+  small at rest already. What is left to gain is a mostly empty layer while it is worked on, for
+  about 55 modules that read or write the whole buffer, well over 1,000 lines.
 - AI fill, Smart Upscale and Select subject already work on a part or a reduced copy.
-- The limit rises only with the third step, first in Chromium: 100 MP would need about 1.2 GB with
-  one full layer, what 48 MP needs now. WebKit keeps 4096 px until it is measured with tiles.
+- **The limit is still 50 MP** in Chromium. By calculation 100 MP with one full layer now holds
+  about 1.25 GB after two edits of the whole layer (the layer 400 MB, the two newest steps 400 MB
+  each, the view about 50 MB), what 48 MP held before; a filter needs two more copies, 800 MB, while
+  it runs. It rises only after a measurement of open, filter, undo and save at 100 MP. WebKit keeps
+  4096 px.
 
 ### The composite of the view (step one, 2026-12-31)
 

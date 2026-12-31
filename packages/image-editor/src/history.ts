@@ -255,24 +255,30 @@ export class TileEdit {
     this.before = new Map()
     const p = this.pixels()
     const cols = Math.ceil(p.width / TILE)
-    const tiles = [...touched].flatMap(([key, before]) => {
+    // the side the layer does not show: before while the step is done, after while it is undone
+    const tiles = [...touched].flatMap(([key, other]) => {
       const tx = key % cols
       const ty = Math.floor(key / cols)
-      return sameTile(p, tx, ty, before) ? [] : [{ tx, ty, before, after: readTile(p, tx, ty) }]
+      return sameTile(p, tx, ty, other) ? [] : [{ tx, ty, other }]
     })
     const get = this.pixels
     const changed = this.onChange
+    let done = true
+    const turn = (to: boolean) => {
+      if (done !== to)
+        for (const t of tiles) {
+          const shown = readTile(get(), t.tx, t.ty)
+          writeTile(get(), t.tx, t.ty, t.other)
+          t.other = shown
+        }
+      done = to
+      changed()
+    }
     return {
       label: this.label,
-      bytes: tiles.reduce((sum, t) => sum + t.before.byteLength * 2, 0),
-      undo() {
-        for (const t of tiles) writeTile(get(), t.tx, t.ty, t.before)
-        changed()
-      },
-      redo() {
-        for (const t of tiles) writeTile(get(), t.tx, t.ty, t.after)
-        changed()
-      },
+      bytes: tiles.reduce((sum, t) => sum + t.other.byteLength, 0),
+      undo: () => turn(false),
+      redo: () => turn(true),
     }
   }
 }
