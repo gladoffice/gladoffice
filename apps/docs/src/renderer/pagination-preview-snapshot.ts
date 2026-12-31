@@ -129,6 +129,8 @@ export function snapshotPreview(props: PreviewProps) {
     )
   const wasMeasuring = pm.classList.contains('measuring-columns')
   if (measureNeutralize) pm.classList.add('measuring-columns')
+  // the state the canvas is measured in, and the clones are laid out in
+  pm.classList.add('measuring-natural')
   try {
     pm.dispatchEvent(new Event(PRINT_LINES_EVENT))
     const origin = pm.getBoundingClientRect().top + canvasTop * factor
@@ -472,6 +474,7 @@ export function snapshotPreview(props: PreviewProps) {
     }
   } finally {
     if (measureNeutralize) pm.classList.toggle('measuring-columns', wasMeasuring)
+    pm.classList.remove('measuring-natural')
     if (zoomHost) zoomHost.style.zoom = savedZoom
   }
   return state
