@@ -72,7 +72,7 @@
     {
       "glyph": "sparkles",
       "title": "Effets sonores intégrés",
-      "text": "Le bouton **Effets sonores** affiche 101 sons intégrés avec leur durée. Écoutez un son ou sélectionnez-le pour l’insérer comme extrait au curseur\u00a0; cette insertion s’annule en une fois. **Bibliothèque de sons…** ouvre la bibliothèque complète, classée en huit catégories, avec un champ de recherche. Un fichier `.gladsound` contient un son sous forme de recette\u00a0; son panneau **Couches sonores** modifie la tonalité, le bruit et la hauteur de chaque couche."
+      "text": "Le bouton **Effets sonores** affiche 22 sons intégrés courants avec leur durée. Écoutez un son ou sélectionnez-le pour l’insérer comme extrait au curseur\u00a0; cette insertion s’annule en une fois. **Bibliothèque de sons…** ouvre la bibliothèque complète, classée par catégories, avec un champ de recherche. Un fichier `.gladsound` contient un son sous forme de recette\u00a0; son panneau **Couches sonores** modifie la tonalité, le bruit et la hauteur de chaque couche."
     },
     {
       "glyph": "arrow-right-left",

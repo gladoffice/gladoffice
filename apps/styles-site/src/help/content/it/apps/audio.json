@@ -72,7 +72,7 @@
     {
       "glyph": "sparkles",
       "title": "Effetti sonori integrati",
-      "text": "Il pulsante **Effetti sonori** elenca 101 suoni integrati con la relativa durata. Riproduci un suono per ascoltarlo oppure selezionalo per inserirlo come clip al cursore: l’inserimento si annulla in un passaggio. **Libreria di suoni…** apre la libreria completa, divisa in otto categorie e con una funzione di ricerca. Un file `.gladsound` contiene un suono sotto forma di ricetta; il pannello **Livelli sonori** modifica tono, rumore e altezza di ogni livello."
+      "text": "Il pulsante **Effetti sonori** elenca 22 suoni integrati di uso comune con la relativa durata. Riproduci un suono per ascoltarlo oppure selezionalo per inserirlo come clip al cursore: l’inserimento si annulla in un passaggio. **Libreria di suoni…** apre la libreria completa, divisa in categorie e con una funzione di ricerca. Un file `.gladsound` contiene un suono sotto forma di ricetta; il pannello **Livelli sonori** modifica tono, rumore e altezza di ogni livello."
     },
     {
       "glyph": "arrow-right-left",

@@ -72,7 +72,7 @@
     {
       "glyph": "sparkles",
       "title": "Efeitos sonoros integrados",
-      "text": "O botão **Efeitos sonoros** lista os 101 sons incluídos e suas durações. Reproduza um para ouvir ou selecione-o para inseri-lo no cursor como um clipe; a inserção pode ser desfeita de uma só vez. **Biblioteca de sons…** abre a coleção completa, com busca e oito categorias. Um arquivo `.gladsound` guarda um som como receita; o painel **Camadas de som** altera o tom, o ruído e a altura de cada camada."
+      "text": "O botão **Efeitos sonoros** lista 22 sons comuns incluídos e suas durações. Reproduza um para ouvir ou selecione-o para inseri-lo no cursor como um clipe; a inserção pode ser desfeita de uma só vez. **Biblioteca de sons…** abre a coleção completa, organizada em categorias e com busca. Um arquivo `.gladsound` guarda um som como receita; o painel **Camadas de som** altera o tom, o ruído e a altura de cada camada."
     },
     {
       "glyph": "arrow-right-left",

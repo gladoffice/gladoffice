@@ -72,7 +72,7 @@
     {
       "glyph": "sparkles",
       "title": "Efek suara bawaan",
-      "text": "Tombol **Efek suara** menampilkan 101 suara bawaan beserta durasinya. Putar untuk mendengarnya, atau pilih untuk memasukkannya sebagai klip pada kursor, dalam satu langkah urungkan. **Pustaka suara…** membuka seluruh pustaka, terbagi dalam delapan kategori, dengan pencarian. Berkas `.gladsound` menyimpan suara sebagai resep; panel **Lapisan suara** mengubah nada, derau, dan tinggi nada tiap lapisan."
+      "text": "Tombol **Efek suara** menampilkan 22 suara bawaan yang umum beserta durasinya. Putar untuk mendengarnya, atau pilih untuk memasukkannya sebagai klip pada kursor, dalam satu langkah urungkan. **Pustaka suara…** membuka seluruh pustaka, terbagi dalam kategori, dengan pencarian. Berkas `.gladsound` menyimpan suara sebagai resep; panel **Lapisan suara** mengubah nada, derau, dan tinggi nada tiap lapisan."
     },
     {
       "glyph": "arrow-right-left",

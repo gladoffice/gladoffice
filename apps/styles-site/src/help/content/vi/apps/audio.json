@@ -72,7 +72,7 @@
     {
       "glyph": "sparkles",
       "title": "Hiệu ứng âm thanh tích hợp",
-      "text": "Nút **Hiệu ứng âm thanh** liệt kê 101 âm thanh tích hợp cùng thời lượng. Phát để nghe, hoặc chọn để chèn thành một đoạn tại con trỏ, hoàn tác được trong một bước. **Thư viện âm thanh…** mở toàn bộ thư viện, chia tám danh mục, có tìm kiếm. Tệp `.gladsound` lưu một âm thanh dưới dạng công thức; bảng **Lớp âm thanh** của nó đổi âm, tiếng ồn và cao độ của từng lớp."
+      "text": "Nút **Hiệu ứng âm thanh** liệt kê 22 âm thanh tích hợp thông dụng cùng thời lượng. Phát để nghe, hoặc chọn để chèn thành một đoạn tại con trỏ, hoàn tác được trong một bước. **Thư viện âm thanh…** mở toàn bộ thư viện, chia theo danh mục, có tìm kiếm. Tệp `.gladsound` lưu một âm thanh dưới dạng công thức; bảng **Lớp âm thanh** của nó đổi âm, tiếng ồn và cao độ của từng lớp."
     },
     {
       "glyph": "arrow-right-left",
