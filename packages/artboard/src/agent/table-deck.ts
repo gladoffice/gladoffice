@@ -139,8 +139,8 @@ function chartOf(columns: Column[], labels: string[], time: boolean) {
 }
 
 /** a column's name with the currency its values are of, which the chart's numbers do not show */
-const named = ({ name, unit }: Column) =>
-  !unit || unit === '%' || name.includes(unit) ? name : `${name} (${unit})`
+const named = ({ name, unit, mixed }: Column) =>
+  !unit || mixed || unit === '%' || name.includes(unit) ? name : `${name} (${unit})`
 
 const text = (role: 'title' | 'subtitle', value: string, y: number, fontSize: number) =>
   createText({
@@ -177,9 +177,10 @@ export function tableCharts(rows: string[][]) {
     body.pop()
     all = columns(body)
   }
+  const differ = (c: Column) => new Set(c.cells).size === c.cells.length
   const label =
     all.find((c, i) => i === 0 && isTime(c.cells)) ??
-    all.find((c) => !c.numeric && c.cells[0] && !ROW_KEY.test(c.name)) ??
+    all.find((c) => !c.numeric && c.cells[0] && !ROW_KEY.test(c.name) && differ(c)) ??
     all.find((c) => !c.numeric && c.cells[0])
   const numbers = all.filter((c) => c.numeric && c !== label)
   if (!numbers.length) return null
@@ -191,11 +192,13 @@ export function tableCharts(rows: string[][]) {
     delete chart.chart.title
     const values = data.series.flatMap((s) => s.values)
     const digits = Math.max(0, ...values.map((v) => `${v}`.split('.')[1]?.length ?? 0))
-    const percent = `0${digits ? `.${'0'.repeat(Math.min(digits, 4))}` : ''}"%"`
-    const format = group[0]!.unit === '%' ? percent : digits ? '' : '#,##0'
+    const format = (most: number) => {
+      if (group[0]!.unit !== '%') return digits ? '' : '#,##0'
+      return `0${digits ? `.${'0'.repeat(Math.min(digits, most))}` : ''}"%"`
+    }
     Object.assign(chart.chart, data, {
       legend: group.length > 1 || type === 'doughnut' ? 'bottom' : 'none',
-      ...(format ? { dataLabelFmt: format, valAxisFmt: format } : {}),
+      ...(format(1) ? { dataLabelFmt: format(4), valAxisFmt: format(1) } : {}),
       dataLabels: data.categories.length * group.length <= MAX_COLUMNS,
     })
     return {

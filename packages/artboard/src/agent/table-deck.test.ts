@@ -64,6 +64,24 @@ describe('a table as chart slides', () => {
     ])
   })
 
+  it('a column of several currencies names none of them', () => {
+    const csv = 'Item,Price\nTea,"€1,200"\nInk,$900'
+    expect(titles(csv)[1]).toEqual(['Price'])
+    expect(charts(csv)[0]!.series[0]!.name).toBe('Price')
+  })
+
+  it('row keys label the rows when the words beside them repeat', () => {
+    const csv = 'Order ID,Amount,Status\nA-1,10,Paid\nA-2,20,Paid\nA-3,15,Open'
+    expect(charts(csv)[0]!.categories).toEqual(['A-1', 'A-2', 'A-3'])
+  })
+
+  it('percent labels keep the decimals of the data, the axis one at most', () => {
+    expect(charts('Town,Growth\nLyon,33.3333%\nNice,5%')[0]).toMatchObject({
+      dataLabelFmt: '0.0000"%"',
+      valAxisFmt: '0.0"%"',
+    })
+  })
+
   it('a row of totals is not a category', () => {
     const towns = 'Town,People,Area\nLyon,5,2\nNice,3,1\nPau,2,1'
     expect(charts(`${towns}\nAll,10,4`)[0]!.categories).toEqual(['Lyon', 'Nice', 'Pau'])
