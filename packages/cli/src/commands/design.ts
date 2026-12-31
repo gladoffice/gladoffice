@@ -130,8 +130,7 @@ export const designCommand: CommandDef = {
     {
       name: 'data',
       value: 'json|file',
-      description:
-        'create: a chart film (video) from a table {file: .xlsx|.csv, range?, kind?: race|columns|line|ring}; all fields: guide design',
+      description: 'create: a chart film {file, range?, kind?}; guide design',
     },
     { name: 'name', value: 'name', description: 'create: the document name' },
     {

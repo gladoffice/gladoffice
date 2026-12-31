@@ -8,8 +8,14 @@ import { afterEach, expect, it, vi } from 'vitest'
 import ChartVideoDialog from '../src/chrome/dialogs/ChartVideoDialog.svelte'
 import { agentFilm, type FilmGrid } from '../src/renderer/chart-video'
 import { linkHost } from '../src/renderer/link-host'
+import { readSheetRangeMapped } from '../src/renderer/univer-sync/sidecar-read'
 import { click, mountChromePart } from './chrome-harness'
 import { parityWorkbook } from './parity-workbook'
+
+vi.mock('../src/renderer/univer-sync/sidecar-read', async (original) => ({
+  ...(await original<object>()),
+  readSheetRangeMapped: vi.fn(),
+}))
 
 const values = [
   ['City', '2021', '2022', '2023'],
@@ -94,4 +100,29 @@ it('the assistant makes a film', async () => {
   expect(await make({})).toContain('range is required')
   expect(await make({ range: 'A1:A5' })).toContain('no table')
   expect(await make({ range: 'A1:D5', kind: 'pie' })).toContain('race, columns, line, ring')
+})
+
+it('cells still to be loaded keep their number format', async () => {
+  const book = parityWorkbook({}, true)
+  const sheetId = book.sheet.getSheetId()
+  const cells = [
+    ['Team', 'Share'],
+    ['A', 0.25],
+    ['B', 0.5],
+  ].flatMap((row, r) =>
+    row.map((value, column) => ({ row: r, column, value, styleIndex: r && column })),
+  )
+  vi.mocked(readSheetRangeMapped).mockResolvedValue({
+    raw: { indexingComplete: true },
+    indexedThroughScreen: 99,
+    screen: { cells },
+  } as unknown as Awaited<ReturnType<typeof readSheetRangeMapped>>)
+  Object.assign(book.state, { formulaMode: false })
+  Object.assign(book.state.file, {
+    sheets: [{ id: sheetId, name: 'Sheet1', rowCount: 100, columnCount: 10 }],
+    styles: [{}, { numberFormat: '0%' }],
+  })
+  const made = await agentFilm(book.state, book.runtime, sheetId, { range: 'A1:B3', kind: 'race' })
+  if (typeof made === 'string') throw new Error(made)
+  expect(JSON.stringify(await readGlad(made.file.bytes))).toContain('50%')
 })

@@ -57,6 +57,20 @@ describe('the table of a chart film (docs/spec/data-film.md)', () => {
       [2023, 3, 6],
     ]
     expect(filmTable(years)).toMatchObject({ names: ['A', 'B'], along: 'rows' })
+    // as many columns as rows: the years are still no amounts
+    const few = [
+      ['Year', 'Sales', 'Cost'],
+      [2024, 5, 4],
+      [2025, 9, 6],
+    ]
+    expect(filmTable(few)).toMatchObject({
+      names: ['Sales', 'Cost'],
+      periods: ['2024', '2025'],
+      values: [
+        [5, 9],
+        [4, 6],
+      ],
+    })
   })
 
   it('dates read as the cell shows them', () => {

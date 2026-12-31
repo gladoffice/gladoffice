@@ -65,7 +65,7 @@ const PROMPT = `${basePrompt.trim()}
 const OUTPUT_TOOL: AgentToolDef = {
   name: 'create_document',
   description:
-    "Create a NEW unsaved document in a background tab; the workbook is unchanged and the user decides whether to save it. Type 'csv' (default): ONE worksheet's displayed values, no formulas or formatting. Type 'video': an animated chart film of a range that holds a table with headings (names, points in time, numbers).",
+    "Create a NEW unsaved document in a background tab; the workbook is unchanged and the user decides about saving it. Type 'csv' (default): ONE worksheet's displayed values, no formulas or formatting. Type 'video': an animated chart film of a range that holds a table with headings (names, points in time, numbers).",
   inputSchema: {
     type: 'object',
     properties: {
@@ -77,7 +77,7 @@ const OUTPUT_TOOL: AgentToolDef = {
       periods: {
         type: 'string',
         enum: ['columns', 'rows'],
-        description: 'time runs across or down',
+        description: 'time runs along',
       },
       seconds: { type: 'number' },
       portrait: { type: 'boolean' },

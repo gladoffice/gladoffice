@@ -156,9 +156,39 @@ describe('data film', () => {
     expect(page.elements.some((el) => el.name === 'Period')).toBe(false)
   })
 
+  it('a column stands only where its name has values', () => {
+    const table = {
+      names: ['A', 'B'],
+      periods: ['1', '2'],
+      values: [
+        [10, null],
+        [null, 20],
+      ],
+    }
+    const page = chart(table, { kind: 'columns' })
+    const said = page.elements.filter((el) => el.name === 'Value') as TextElement[]
+    const listOf = (el: TextElement) =>
+      JSON.parse(String(steps(el).find((s) => s.effect === 'count-up')!.params!.kf)) as string[]
+    expect(said.map((el) => el.text)).toEqual(['–', '20'])
+    expect(said.map((el) => listOf(el)[0])).toEqual(['10', '–'])
+  })
+
+  it('every period and its value show, however short', () => {
+    const periods = Array.from({ length: 60 }, (_, i) => String(1960 + i))
+    const values = [periods.map((_, i) => (i === 30 ? 100 : 0)), periods.map(() => 10)]
+    const page = chart({ names: ['A', 'B'], periods, values }, { kind: 'race', seconds: 10 })
+    const listOf = (el: CanvasElement) =>
+      JSON.parse(String(steps(el).find((s) => s.effect === 'count-up')!.params!.kf)) as string[]
+    expect(listOf(part(group(page, 'A'), 'Value')[0]!)).toContain('100')
+    const shown = listOf(page.elements.find((el) => el.name === 'Period')!)
+    expect(new Set(shown).size).toBeGreaterThanOrEqual(59)
+  })
+
   it('a line needs two periods', () => {
     const one = { names: ['A'], periods: ['2020'], values: [[3]] }
     expect(filmPlan(one, { kind: 'line' }).problem).toBe('no-periods')
+    const two = { names: ['A', 'B'], periods: ['2020'], values: [[3], [4]] }
+    expect(filmPlan(two, { kind: 'line' }).problem).toBe('no-periods')
     expect(filmPlan(one, { kind: 'race' }).problem).toBe('no-names')
     // one column of values: the line goes along its labels
     const column = { names: ['A', 'B'], periods: [''], values: [[3], [4]] }
@@ -222,6 +252,8 @@ describe('data film', () => {
     expect(write([1_234_567], 'zh-CN')).toBe('123万')
     expect(write([1234.5], 'de-DE', { suffix: ' €', decimals: 2 })).toBe('1.234,50 €')
     expect(write([-0.25], 'en-US', { percent: true, decimals: 0 })).toBe('−25%')
+    expect(write([0.0004, -0.0002], 'en-US', { decimals: 4 })).toBe('0.0004')
+    expect(write([0.0004, -0.0002], 'en-US')).toBe('0.0004')
     // small values beside large ones still say something
     expect(write([40_000, 3e9], 'en-US')).toBe('40.0K')
     expect(filmNumber([3e6], {}, 'en-US')(2e6, true)).toBe('2M')

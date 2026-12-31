@@ -41,8 +41,8 @@ function timeLike(labels: readonly string[]): boolean {
 const isYear = (v: ChartGridValue): boolean =>
   isNumber(v) && Number.isInteger(Number(v)) && Number(v) >= 1900 && Number(v) <= 2199
 
-/// Rising whole years over other numbers: a heading row the chart code takes for data when its
-/// corner is named.
+/// Rising whole years beside other numbers, in the first of `cells` (rows or columns): headings
+/// the chart code takes for data when their corner is named.
 function yearHeading(cells: readonly (readonly ChartGridValue[])[]): boolean {
   const [first, ...body] = cells
   const years = first!.slice(1)
@@ -89,8 +89,10 @@ export function filmTable(
   if (hasNumericYearAxis(parsed))
     parsed = chartDataFromValues(cells, { numericCategoryColumn: true }) ?? parsed
   const { byRow, hasHeaderRow, hasCategoryColumn } = parsed
-  const top = (byRow ? hasCategoryColumn : hasHeaderRow) || yearHeading(cells)
-  const side = byRow ? hasHeaderRow : hasCategoryColumn
+  const turned = cells[0]!.map((_, c) => cells.map((row) => row[c] ?? null))
+  const yearColumn = yearHeading(turned)
+  const top = (byRow ? hasCategoryColumn : hasHeaderRow) || yearColumn || yearHeading(cells)
+  const side = (byRow ? hasHeaderRow : hasCategoryColumn) || yearColumn
   const [r0, c0] = [top ? 1 : 0, side ? 1 : 0]
   const text = (r: number, c: number) => {
     const v = cells[r]?.[c]

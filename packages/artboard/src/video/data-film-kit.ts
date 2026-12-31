@@ -197,10 +197,15 @@ export function moves(keys: readonly Key[], origin?: string): ElementAnimation[]
 
 /**
  * the texts `write` gives at even moments (0–1) of a run, ten a second; the element's own text
- * ends it (count-up's list)
+ * ends it (count-up's list). With `spans`, that many even parts of the run, each starts one.
  */
-export function texts(at: number, run: number, write: (q: number) => string): ElementAnimation {
-  const n = Math.max(2, Math.round(run / 100))
+export function texts(
+  at: number,
+  run: number,
+  write: (q: number) => string,
+  spans = 1,
+): ElementAnimation {
+  const n = Math.max(2, spans * Math.max(1, Math.round(run / 100 / spans)))
   const list = Array.from({ length: n }, (_, i) => write(i / n))
   return step('count-up', at, run, { params: { kf: JSON.stringify(list) } })
 }

@@ -113,7 +113,7 @@ export function barRace({ table, frame, area, clock, write }: ChartInput): Canva
   const barTop = portrait ? size * 1.3 : (pitch - barHeight) / 2
   const out: CanvasElement[] = racers.map((i) => {
     const row = values[i]!
-    const grow = growAt(Math.max(0, ranks[0]![i]!), shown, clock.grown)
+    const grow = growAt(Math.min(shown - 1, Math.max(0, ranks[0]![i]!)), shown, clock.grown)
     const lengths = at.map((m, k) => ({ at: m.at, length: px(heldAt(row, m.period), k) }))
     const rank = (k: number) => ranks[Math.min(ticks, Math.max(0, k))]![i]!
     const y = inside(rank(ticks)) ? top + rank(ticks) * pitch : frame.height + 40
@@ -166,7 +166,7 @@ export function barRace({ table, frame, area, clock, write }: ChartInput): Canva
           { fontWeight: 700, name: 'Value' },
         ),
         last > 0
-          ? texts(clock.grown, clock.run, (q) => write(heldAt(row, q * last)))
+          ? texts(clock.grown, clock.run, (q) => write(heldAt(row, q * last)), last)
           : countIn(grow, heldAt(row, 0), write),
         ...moves(path.map(({ length, ...k }): Key => ({ ...k, x: Math.max(0, length) - end }))),
       ),
@@ -194,6 +194,8 @@ export function barRace({ table, frame, area, clock, write }: ChartInput): Canva
 
 /** columns of every name through the periods; with one name, a column a period */
 export function columns({ table, frame, area, clock, write }: ChartInput): CanvasElement[] {
+  // no column before a name's first value and after its last
+  const said = (v: number | null) => (v === null ? '–' : write(v))
   const last = table.periods.length - 1
   const alone = table.names.length === 1 && last > 0
   const labels = alone ? table.periods : table.names
@@ -229,7 +231,7 @@ export function columns({ table, frame, area, clock, write }: ChartInput): Canva
     if (row.every((v) => v === null)) continue
     const path = alone
       ? [{ at: clock.grown + clock.run + GROW, length: row[0]! * scale }]
-      : at.map((m) => ({ at: m.at, length: heldAt(row, m.period) * scale }))
+      : at.map((m) => ({ at: m.at, length: (valueAt(row, m.period) ?? 0) * scale }))
     const lengths = [
       { at: 0, length: 0 },
       { at: start, length: 0, ease: EASE },
@@ -247,17 +249,17 @@ export function columns({ table, frame, area, clock, write }: ChartInput): Canva
     )
     if (over) {
       const end = Math.max(0, path.at(-1)!.length)
-      const value = heldAt(row, alone ? 0 : last)
+      const value = valueAt(row, alone ? 0 : last)
       out.push(
         play(
           label(
-            write(value),
+            said(value),
             { x: x - 20, y: zero - end - figure * 1.25, width: pitch + 40, size: figure },
             { fontWeight: 700, align: 'center', name: 'Value' },
           ),
           alone || last === 0
-            ? countIn(start, value, write)
-            : texts(clock.grown, clock.run, (q) => write(heldAt(row, q * last))),
+            ? countIn(start, value!, write)
+            : texts(clock.grown, clock.run, (q) => said(valueAt(row, q * last)), last),
           ...moves(
             lengths.map(({ length, ...k }): Key => ({ ...k, y: end - Math.max(0, length) })),
           ),
@@ -292,7 +294,12 @@ export function columns({ table, frame, area, clock, write }: ChartInput): Canva
           { x: area.x, y: area.y - 10, width: area.width, size: 64 },
           { fontWeight: 700, align: frame.portrait ? 'left' : 'right', name: 'Value' },
         ),
-        texts(clock.grown, clock.run, (q) => write(heldAt(table.values[0]!, Math.round(q * last)))),
+        texts(
+          clock.grown,
+          clock.run,
+          (q) => write(heldAt(table.values[0]!, Math.round(q * last))),
+          last,
+        ),
       ),
     )
   return out
@@ -478,7 +485,7 @@ export function lines({ table, frame, area, clock, write }: ChartInput): CanvasE
         { x: 0, y: alone ? 0 : size * 1.15, width: wide, size: alone ? 56 : 38 },
         { fontWeight: 700, color: colour, name: 'Value' },
       ),
-      texts(clock.grown, clock.run, (q) => write(heldAt(row, clamp(q * last)))),
+      texts(clock.grown, clock.run, (q) => write(heldAt(row, clamp(q * last))), last),
     )
     out.push(
       play(

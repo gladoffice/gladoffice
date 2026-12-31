@@ -57,13 +57,14 @@ and Jost, drawn for charts that are read at a glance), so nothing in it needs a 
   film that reaches a million (`1.23M`, `1,23 Mio.`).
 - Ties keep the table's order. Between two periods a value moves evenly; a gap between two
   values is bridged, before the first and after the last value a name is not shown (a line
-  ends there).
+  ends there, a column's value is `–`).
 - More than 60 periods: every n-th is shown, the last always. More names than a kind takes:
   the largest of the last period (a race: the first ten of each moment).
 - A long name is cut with an ellipsis; the layer keeps the whole name.
 - Length 10 to 180 s; without one, 8 s and 0.6 s a period, at least 14 s and at most 45 s.
 - As drawn, before anything plays, every element is at its place at the end, so the canvas,
-  a thumbnail and a static export show the finished chart. A race's bars that are out of the
+  a thumbnail and a static export show the finished chart (a bar whose last value is 0 as a
+  thin one: it is drawn at 1/90 of the longest, since a bar is scaled up from what is drawn). A race's bars that are out of the
   ten at the end wait below the page.
 
 Every element is an ordinary one: its text, colour, place and motion can be edited. The bars and
@@ -89,7 +90,8 @@ names in Other), `last` (a ring shows one period). Problems, which make no film:
 Written with a budget of 700 lines of core, 250 of UI and 150 of CLI; the core came to about
 1,500 formatted lines (four charts and three scenes, each placed for two shapes), the rest kept
 to it. The table and film modules load with the
-dialog, on its first use. Sheets reads at most 2,000 cells, as for a chart.
+dialog, on its first use. Sheets reads at most 2,000 cells, as for a chart; the
+CLI refuses a sheet it cannot read whole until `range` names the table.
 
 ## Acceptance
 
@@ -103,7 +105,8 @@ unchanged`, `a race ranks by the value of the moment`, `ties keep the table's or
 `the running value ends on the element's text`, `negative bars grow left of the zero line`,
 `a gap is bridged and said`, `60 periods at most, the last kept`, `one period grows and
 holds`, `a line needs two periods`, `a ring refuses negative values`, `the scenes last what was
-asked`, `values follow the locale`, `a race of many periods stays within a step and its places
+asked`, `values follow the locale`, `a column stands only where its name has values`, `every period and
+its value show, however short`, `a race of many periods stays within a step and its places
 settle`, `a race starts with every name on a place of its own`, `a ring closes on names of its own,
 with their shares when that is what it has`.
 

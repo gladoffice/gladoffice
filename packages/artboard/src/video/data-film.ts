@@ -121,9 +121,9 @@ export function filmPlan(
 ): { table: FilmTable; notices: FilmNotice[]; problem?: FilmProblem; seconds: number } {
   const notices: FilmNotice[] = []
   const room = ROOM[kind][portrait ? 1 : 0]
-  // one column of values: a line goes along its labels; one row: a ring shares it out
+  // values of no named period: a line goes along their labels; one row: a ring shares it out
   let table =
-    (kind === 'line' && source.periods.length === 1) ||
+    (kind === 'line' && source.periods.length === 1 && !source.periods[0]) ||
     (kind === 'ring' && source.names.length === 1)
       ? across(source)
       : source
@@ -288,10 +288,16 @@ function heading(title: string, periods: readonly string[], f: Frame, clock: Clo
       last > 0
         ? play(
             period,
-            texts(0, total, (q) => {
-              const run = Math.max(0, (q * total - clock.grown) / Math.max(1, clock.run))
-              return shown(periods[Math.round(run * last)]!)
-            }),
+            // short enough a part for every period to show
+            texts(
+              0,
+              total,
+              (q) => {
+                const run = Math.max(0, (q * total - clock.grown) / Math.max(1, clock.run))
+                return shown(periods[Math.round(run * last)]!)
+              },
+              Math.ceil((total / clock.run) * last),
+            ),
           )
         : period,
     )

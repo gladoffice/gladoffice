@@ -104,6 +104,9 @@ export async function filmFromData(
           return read(copy)
         })
       : await withSheetFile(path, read, { computed: true })
+    // the last periods or names would be missing unsaid
+    if (sheet.truncated)
+      throw bad(`${sheet.sheet} is too large to read whole: name the table in range`)
     for (const warning of sheet.warnings ?? []) ctx.warn(warning)
     const { startRow, startColumn } = parseRange(sheet.range)
     const formats = sheet.rows.map((row, r) =>
