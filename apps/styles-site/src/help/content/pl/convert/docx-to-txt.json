@@ -34,6 +34,9 @@
     },
     {
       "text": "Każdy system pisma i język, zakodowane w UTF-8."
+    },
+    {
+      "text": "Treść przypisów dolnych i końcowych, po dokumencie, z `[1]` w miejscu odnośników."
     }
   ],
   "changes": [

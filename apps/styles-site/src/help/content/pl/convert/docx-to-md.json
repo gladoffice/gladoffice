@@ -37,6 +37,9 @@
     },
     {
       "text": "Równania blokowe jako LaTeX między znakami `$$`."
+    },
+    {
+      "text": "Przypisy dolne i końcowe, zapisane jako `[^1]`, z treścią na końcu."
     }
   ],
   "changes": [
