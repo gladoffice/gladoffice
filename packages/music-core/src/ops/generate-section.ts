@@ -4,7 +4,9 @@
  * (docs/spec/music/editor.md, Accompaniment styles › Intro and ending). Only the band plays them.
  */
 import { chordSpans, sectionTempo, timeline, type TimelineBar } from '../arrange'
+import { tempoMap } from '../arrange-tempo'
 import {
+  barBeats,
   BPM_RANGE,
   clone,
   type AutoPattern,
@@ -27,7 +29,8 @@ function chordBars(doc: MusicDoc, all: TimelineBar[], from: number, to: number, 
   const spans = chordSpans(doc, all)
   let { key, timeSig } = doc.global
   return all.slice(from, to).map((t, i): Bar => {
-    const chords = clone(t.section.bars[t.bar - 1]!.chords ?? [])
+    const { chords: written = [], partial } = t.section.bars[t.bar - 1]!
+    const chords = clone(written)
     // the first bar may go on with a chord that began before it
     const held = spans.find((s) => s.start <= t.start && t.start < s.end)?.chord
     if (!i && held && !chords.some((c) => c.beat === 1))
@@ -35,6 +38,7 @@ function chordBars(doc: MusicDoc, all: TimelineBar[], from: number, to: number, 
     const bar: Bar = { notes: {}, ...(chords.length ? { chords } : {}) }
     if (t.key !== key) bar.key = key = t.key
     if (`${t.timeSig}` !== `${timeSig}`) bar.timeSig = timeSig = [...t.timeSig]
+    if (partial !== undefined) bar.partial = partial
     if (!i && bpm !== doc.global.bpm) bar.tempo = bpm
     return bar
   })
@@ -55,7 +59,7 @@ function lastStroke(doc: MusicDoc, own: PatternOverrides | undefined, beats: num
       last = { ...pattern, rate: 4, velocities: [1, ...Array<number>(Math.ceil(beats)).fill(0)] }
     else if (pattern.role === 'drums' && ['kick', 'hat'].includes(track.instrument.preset))
       last = { ...pattern, steps: pattern.steps.map((_, i) => (i ? 0 : 1)) }
-    patterns[track.id] = last
+    patterns[track.id] = clone(last)
   }
   return patterns
 }
@@ -72,8 +76,12 @@ export function generatedSection(
   let end = intro ? all.findIndex((t) => t.section !== source.section || t.pass > 0) : all.length
   if (end < 0) end = all.length
   const from = Math.max(0, end - (intro ? INTRO_BARS : TAG_BARS))
-  const tempo = sectionTempo(doc, source.section)
-  const bpm = Math.round(intro ? tempo[0]![0]!.from : tempo[source.bar - 1]!.at(-1)!.to)
+  // the ending's is the one played last: a tempo in another volta is not heard there
+  const bpm = Math.round(
+    intro
+      ? sectionTempo(doc, source.section)[0]![0]!.from
+      : 60 / tempoMap(doc, all, Infinity, []).at(-1)!.spb,
+  )
   const bars = chordBars(doc, all, from, end, bpm)
   if (!bars.some((bar) => bar.chords)) return null
   // a style of that section alone is the new one's too, a band silent there plays
@@ -81,7 +89,7 @@ export function generatedSection(
   const patterns = own && Object.values(own).some(Boolean) ? clone(own) : undefined
   if (!intro) {
     const key = parseKey(source.key)
-    const heard = bars.at(-1)!.chords?.at(-1)?.symbol
+    const heard = chordSpans(doc, all).at(-1)?.chord?.symbol
     const tonic = key ? `${key.tonic}${key.mode === 'minor' ? 'm' : ''}` : heard!
     // the song's own colour of the home chord when it ends on it
     const home = heard && parseChord(heard)?.root === parseChord(tonic)?.root ? heard : tonic
@@ -89,7 +97,7 @@ export function generatedSection(
     bars.push({
       notes: {},
       chords: [{ beat: 1, symbol: home }],
-      patterns: lastStroke(doc, patterns, (source.timeSig[0] * 4) / source.timeSig[1]),
+      patterns: lastStroke(doc, patterns, barBeats(source.timeSig)),
     })
   }
   return { bars, ...(patterns ? { patterns } : {}) }

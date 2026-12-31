@@ -899,13 +899,14 @@ undoable step. `ACCOMPANIMENT_STYLES` and `accompanimentStyleOps(doc, style)` li
   song with an auto kick, snare or hi-hat; it runs `setGlobal {fills}` and is kept in the song
   (`global.fills`, 2.2), off unless chosen. The fill is played, not written: `drumRow`
   (`packages/music-core/src/drum-fill.ts`) ends the row of each of the three in a section's
-  last bar, every time the form plays it, so it follows a new style, an edited row and bars added
+  last bar, every time the form plays it, and in the bar a Fine or a coda ends it with, so it
+  follows a new style, an edited row and bars added
   later. It takes the bar's last eight 16ths, six in a compound meter, four in a bar under
   four quarters: the snare grows to the loudest hit of its own row, the kick marks its start, the
   hi-hat rests. The song's last bar has none, as nothing follows. A bar's own pattern plays as
   written, a silent row stays silent, and other drum voices play on. A drum track cannot be
-  frozen (`freezeTrack`) while the song's last section also plays earlier, as its last bar then
-  differs by pass; the refusal names the bar. Without `fills` every song plays as before.
+  frozen (`freezeTrack`) while the song's last section also plays earlier or a section ends at a
+  Fine, as a bar then differs by pass; the refusal names the bar. Without `fills` every song plays as before.
 - **Intro and ending** (2026-12-31): two buttons under the Song tab's sections, **Add intro**
   (`addIntro`) and **Add ending** (`addEnding`), for a song with an auto track; without a chord
   symbol they are disabled. Each is one undo step, `addSection {name, generate: 'intro' |
@@ -916,7 +917,8 @@ undoable step. `ACCOMPANIMENT_STYLES` and `accompanimentStyleOps(doc, style)` li
   home chord (the last chord when its root is the key's, else the key's own triad), on which the
   pads and one bass note are held, the kick and hi-hat strike once and the rest is silent. A
   chord held into the first bar is written there, and so are a key, a meter and a tempo other
-  than the song's. A style of the source section alone is copied. Refused with a reason: no auto
+  than the song's. The ending's tempo is the one played last, and a short bar stays short. A
+  style of the source section alone is copied. Refused with a reason: no auto
   track, no chord in those bars. Code: `packages/music-core/src/ops/generate-section.ts`.
 - **Tracks tab**: an **Accompaniment style** select (`accompanimentStyle`) above Mix for,
   its first option "Choose a style…" (`chooseStyle`), then No accompaniment (`style_none`)
@@ -933,7 +935,8 @@ refuses one that does not fit`, `setAccompanimentStyle none deletes every auto t
 keeps the notes and chords`, `a style for one section writes that section's overrides and
 none silences it`, `drum fills end every section but the last in what the kit plays, and
 change nothing else`, `a drum fill takes a beat of a short or compound bar and stays in the
-bar`, `drum fills are saved in the song and need version 2.2`, `an intro is the band on the first section's last
+bar`, `a drum fill comes where a jump ends the section`, `drum fills are saved in the song and
+need version 2.2`, `an ending takes what is played last: the tempo, a held chord, a short bar`, `an intro is the band on the first section's last
 four bars, before it`, `an ending repeats the last two bars, slows and holds the home chord`,
   `an ending in a minor key goes home to its minor chord, and to the song's own colour of it`,
   `an intro or ending needs a band and chords, and places itself`; (`apps/music/tests/ui2.test.ts`):

@@ -2,7 +2,13 @@
 // An AI edit heard before it is kept (docs/spec/ai.md, Hear an AI edit before it is kept).
 import { describe, expect, it, vi } from 'vitest'
 import type { ListenRequest, Reply } from '@gladoffice/platform'
-import { applyMusicOps, arrange, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
+import {
+  applyMusicOps,
+  arrange,
+  newScore,
+  parseMusicFile,
+  type MusicDoc,
+} from '@gladoffice/music-core'
 import { createMusicAgentSurface } from '../src/agent/surface'
 import { MusicController } from '../src/controller.svelte'
 import { playbackAt, samePlace } from '../src/loop'
@@ -95,6 +101,17 @@ describe('Music: an AI edit heard before it is kept', () => {
     await listen({ show: 'before' })
     expect(controller.trackSerial('pad')).toBeDefined()
     expect(controller.trackSerial('pad')).not.toBe(serial)
+  })
+
+  it('the same place in a bar that D.C. plays again is that time round', () => {
+    const song = edited(newScore('Song'), [
+      { op: 'setBar', section: 'a', bar: 2, fine: true },
+      { op: 'setBar', section: 'a', bar: 4, jump: 'dc' },
+    ])
+    const slower = edited(song, [{ op: 'setGlobal', bpm: song.global.bpm / 2 }])
+    // the first bar after the jump
+    const at = (4 * 4 + 1) * (60 / song.global.bpm)
+    expect(samePlace(song, slower)(at)).toBeCloseTo(2 * at, 6)
   })
 
   it('the same place is the same bar and beat', () => {

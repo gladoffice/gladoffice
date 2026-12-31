@@ -92,7 +92,7 @@ it('with a section in Mix for the grid edits that section alone, and ↺ takes i
 })
 
 it('the drum grid is one Tab stop with arrow keys', () => {
-  const { step } = open()
+  const { controller, step } = open()
   const stops = () => [...document.querySelectorAll('.music-step[tabindex="0"]')]
   expect(stops()).toEqual([step('Kick', 1)])
   step('Kick', 1).focus()
@@ -110,4 +110,12 @@ it('the drum grid is one Tab stop with arrow keys', () => {
   expect(stops()).toEqual([step('Snare', 16)])
   key('ArrowRight')
   expect(document.activeElement).toBe(step('Snare', 16))
+  // a row a file keeps shorter
+  const shorter = structuredClone(controller.doc)
+  ;(shorter.tracks.find((t) => t.id === 'kick')!.pattern as DrumPattern).steps.length = 12
+  controller.doc = shorter
+  flushSync()
+  key('ArrowUp')
+  expect(document.activeElement).toBe(step('Kick', 12))
+  expect(stops()).toEqual([step('Kick', 12)])
 })

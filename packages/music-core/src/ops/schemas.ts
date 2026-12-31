@@ -482,7 +482,7 @@ export const OP_SCHEMAS = {
       generate: z
         .enum(['intro', 'ending'])
         .optional()
-        .describe("bars for the band from the song's chords, first or last in the form"),
+        .describe("played by the band on the song's chords, first or last in the form"),
     })
     .describe('Add a section: empty bars, or an intro or ending (name and id alone)'),
   renameSection: z

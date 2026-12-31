@@ -69,7 +69,10 @@ export function createRunEdits<S extends string | number>(history: RunHistory<S>
       if (open && now && wanted && wanted !== now) {
         if (wanted === 'before') open.shown = wanted
         // refused, as while the file is open in another window: nothing is shown or kept
-        if (!history.step(wanted === 'before' ? 'undo' : 'redo')) throw refused(wanted)
+        if (!history.step(wanted === 'before' ? 'undo' : 'redo')) {
+          open.shown = now
+          throw refused(wanted)
+        }
       }
       const side = shown()
       if (keep) open = null

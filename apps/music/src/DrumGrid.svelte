@@ -37,10 +37,12 @@
   )
   /** the one Tab stop; the arrow keys move it */
   let at = $state({ row: 0, step: 0 })
-  const stop = $derived({
-    row: Math.min(at.row, rows.length - 1),
-    step: Math.min(at.step, (rows[0]?.pattern.steps.length ?? 1) - 1),
-  })
+  const stop = $derived(within(at.row, at.step))
+  /** a file's rows can differ in length */
+  function within(row: number, step: number) {
+    row = Math.max(0, Math.min(rows.length - 1, row))
+    return { row, step: Math.max(0, Math.min((rows[row]?.pattern.steps.length ?? 1) - 1, step)) }
+  }
   let grid: HTMLElement
 
   const level = (velocity: number): MusicKey =>
@@ -57,20 +59,20 @@
   }
   function onkeydown(event: KeyboardEvent): void {
     if (isComposing(event) || event.altKey || event.ctrlKey || event.metaKey) return
-    const last = rows[0]!.pattern.steps.length - 1
     const { row, step } = stop
-    const to = {
-      ArrowLeft: { row, step: Math.max(0, step - 1) },
-      ArrowRight: { row, step: Math.min(last, step + 1) },
-      ArrowUp: { row: Math.max(0, row - 1), step },
-      ArrowDown: { row: Math.min(rows.length - 1, row + 1), step },
-      Home: { row, step: 0 },
-      End: { row, step: last },
+    const move = {
+      ArrowLeft: [row, step - 1],
+      ArrowRight: [row, step + 1],
+      ArrowUp: [row - 1, step],
+      ArrowDown: [row + 1, step],
+      Home: [row, 0],
+      End: [row, Infinity],
     }[event.key]
-    if (!to || !(event.target as Element).matches('.music-step')) return
+    if (!move || !(event.target as Element).matches('.music-step')) return
     event.preventDefault()
     // the arrows are the score's too
     event.stopPropagation()
+    const to = within(move[0]!, move[1]!)
     at = to
     grid
       .querySelectorAll<HTMLElement>('.music-steps')

@@ -17,7 +17,8 @@ function fillSteps([count, unit]: TimelineBar['timeSig'], steps: number): number
 }
 
 /**
- * A drum row as it plays in the bar: its pattern, ended by the fill in a section's last bar.
+ * A drum row as it plays in the bar: its pattern, ended by the fill in a section's last bar
+ * and, after a jump to a Fine or a coda, in the bar the section really ends with.
  * The song's last bar leads nowhere, and a bar's own pattern plays as written.
  */
 export function drumRow(
@@ -27,8 +28,10 @@ export function drumRow(
   bars: TimelineBar[],
   index: number,
 ): number[] {
-  const { section, bar, beats, timeSig } = bars[index]!
-  const last = bar === section.bars.length && index < bars.length - 1
+  const { section, bar, beats, timeSig, pass } = bars[index]!
+  const next = bars[index + 1]
+  const last =
+    next && (bar === section.bars.length || next.section !== section || next.pass !== pass)
   if (!doc.global.fills || !last || section.bars[bar - 1]!.patterns?.[track.id]) return steps
   const length = Math.floor(beats / STEP_BEATS)
   const fill = fillSteps(timeSig, length)

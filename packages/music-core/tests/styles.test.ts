@@ -291,6 +291,23 @@ describe('accompaniment styles', () => {
     }
   })
 
+  it('a drum fill comes where a jump ends the section', () => {
+    const doc = applied(newScore('Song'), [
+      { op: 'setGlobal', fills: true },
+      { op: 'setBar', section: 'a', bar: 2, fine: true },
+      { op: 'setBar', section: 'a', bar: 4, jump: 'dc' },
+      { op: 'addSection', name: 'B' },
+    ])
+    const { bars, tracks } = arrange(doc)
+    const end = bars.findIndex((b) => b.section.id !== 'a') - 1
+    expect(bars[end]!.bar).toBe(2)
+    const hits = (bar: number) =>
+      tracks.find((t) => t.track.id === 'snare')!.events.filter((e) => e.bar === bar).length
+    expect(hits(end)).toBeGreaterThan(4)
+    // the first time through the bar leads on inside the section
+    expect(hits(1)).toBe(2)
+  })
+
   it('drum fills are saved in the song and need version 2.2', () => {
     const doc = applied(newScore('Song'), [{ op: 'setGlobal', fills: true }])
     const text = serializeText(doc)
@@ -366,6 +383,27 @@ describe('accompaniment styles', () => {
     expect(
       end(applied(minor, [{ op: 'setChord', section: 'a', bar: last, symbol: 'Am7' }])),
     ).toEqual(['Am7'])
+  })
+
+  it('an ending takes what is played last: the tempo, a held chord, a short bar', () => {
+    const generate = { op: 'addSection', name: 'End', id: 'end', generate: 'ending' }
+    const bars = (doc: MusicDoc) =>
+      applied(doc, [generate]).sections.find((s) => s.id === 'end')!.bars
+    const volta = applied(newScore('Song'), [{ op: 'setGlobal', bpm: 100 }])
+    const written = volta.sections[0]!.bars
+    const n = written.length
+    written[0]!.repeatStart = true
+    Object.assign(written[n - 2]!, { ending: [1], repeatEnd: 2, tempo: 60 })
+    written[n - 1]!.ending = [2]
+    expect(bars(volta)[0]!.tempo).toBeUndefined()
+    expect(bars(volta).at(-2)!.ramp!.bpm).toBe(80)
+
+    const held = applied(newScore('Song'), [{ op: 'setGlobal', key: 'C major' }])
+    for (const bar of held.sections[0]!.bars) delete bar.chords
+    held.sections[0]!.bars[n - 2]!.chords = [{ beat: 1, symbol: 'Cmaj7' }]
+    held.sections[0]!.bars[n - 1]!.partial = 48
+    expect(bars(held).at(-1)!.chords).toEqual([{ beat: 1, symbol: 'Cmaj7' }])
+    expect(bars(held).map((bar) => bar.partial)).toEqual([undefined, 48, undefined])
   })
 
   it('an intro or ending needs a band and chords, and places itself', () => {
