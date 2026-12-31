@@ -220,9 +220,11 @@ function mergeIntoJournal(
   let sheetEntries = journal.cells.get(sheetId)
   let previous = sheetEntries?.get(`${row}:${column}`)
   const resets = (cell as { s?: unknown } | null | undefined)?.s === null
-  // Undo writes the grid's resolved colours even for a value edit. Before the first
-  // range write the file still has the theme references that those colours would replace.
   const untouched = !previous?.hasValue && !previous?.style && !previous?.styleReset
+  // Undo writes the grid's resolved colours even for a value edit, over the file's theme
+  // references: each edit keeps the style from before it. A new result of a formula is no edit.
+  const data = (cell ?? {}) as object
+  const recalculated = previous?.formula !== undefined && !('f' in data) && !('s' in data)
   let first: JournalEntry['reset']
   for (let one = undone?.length ? previous?.reset : undefined; one; one = one.reset)
     if (undone?.includes(one.by)) first = one
@@ -241,7 +243,7 @@ function mergeIntoJournal(
     if (Object.keys(content).length === 0) return previous
   }
   const reset =
-    (resets || (rangeWrite && untouched)) &&
+    (resets || (rangeWrite && !recalculated)) &&
     mutation &&
     !undone?.length &&
     previous?.reset?.by !== mutation

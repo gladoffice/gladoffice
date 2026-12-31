@@ -73,6 +73,33 @@ async function results(
   }
 }
 
+it('an array inside a function may be larger than the grid', async () => {
+  const cases = {
+    '=SUM(SEQUENCE(1000))': 500_500,
+    '=SUM(INDEX(SEQUENCE(1000,3),0,2))': 1_499_500 + 1000,
+    '=SUM(CHOOSECOLS(SEQUENCE(1000,3),1,-1))': 3_001_000,
+    '=SUM(SEQUENCE(1,1000))': 500_500,
+    '=SUM(RANDARRAY(1000,30,1,1))': 30_000,
+    // Excel's sheet has 1,048,576 rows
+    '=SUM(SEQUENCE(1048577))': '#REF!',
+    '=SEQUENCE(1000)': '#SPILL!',
+  }
+  expect(await results(Object.keys(cases))).toEqual(Object.values(cases))
+})
+
+it('CHOOSECOLS and CHOOSEROWS take a list of positions', async () => {
+  const cells = { A1: 1, B1: 2, C1: 3, A2: 40, B2: 50, C2: 60 }
+  const cases = {
+    '=SUM(CHOOSECOLS(A1:C2,{1,3}))': 104,
+    '=SUM(CHOOSECOLS(A1:C2,SEQUENCE(2),-1))': 156,
+    '=SUM(CHOOSEROWS(A1:C2,{2;2}))': 300,
+    '=INDEX(CHOOSECOLS(A1:C2,{3,1}),2,1)': 60,
+    '=SUM(CHOOSECOLS(A1:C2,{1,4}))': '#VALUE!',
+    '=SUM(CHOOSECOLS(A1:C2,A1:B1))': 93,
+  }
+  expect(await results(Object.keys(cases), cells)).toEqual(Object.values(cases))
+})
+
 it('whole columns, unequal areas and numbers in brackets count as in Excel', async () => {
   const cells = { A1: 1, A2: 2, A3: 3, B1: 4, B2: 5, B3: 6, C1: '(1,234.5)' }
   const cases = {

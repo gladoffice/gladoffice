@@ -92,7 +92,7 @@ export interface JournalEntry {
   readonly styleReset?: boolean
   /// The mutations up to the one that gave the file's cell another value (mutationNumber).
   readonly by?: readonly number[]
-  /// The style before the first range write or a style reset, for its Undo.
+  /// The style before the last edit or style reset, and before the earlier ones, for their Undo.
   readonly reset?: Pick<JournalEntry, 'style' | 'styleReset' | 'reset'> & { readonly by: number }
 }
 
