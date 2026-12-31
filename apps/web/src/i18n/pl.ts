@@ -876,6 +876,8 @@ export default {
   hiddenDataRemove: 'Usuń',
   hiddenDataRemoved:
     'Ukryte dane zostały usunięte. Dokument został ponownie otwarty. Polecenie „Cofnij” obejmuje teraz tylko nowe zmiany.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Nie udało się sprawdzić dokumentu: {error}',
   hiddenDataChanged:
     'Podczas usuwania ukrytych danych dokument się zmienił, więc nic nie usunięto. Spróbuj ponownie.',

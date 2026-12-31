@@ -241,7 +241,9 @@ answer "not available headless … use the GladOffice app".
   batch no longer counts (`A batch can move the cells of a table it deleted`).
 - **Paste Special** is `copyRange` with `paste` (`all` by default, `values`, `formulas`,
   `formats`) and `transpose`. In CLI and MCP, Paste All replaces the destination link with the
-  source link or clears it when absent (`copyRange Paste All replaces and clears links`). Values paste computed results, formulas paste formulas and
+  source link or clears it when absent (`copyRange Paste All replaces and clears links`). An error
+  typed as a value stays one where it lands, and a text that reads like it a text (`an error typed
+as a value stays an error where it is copied, moved or filled to, a text stays a text`). Values paste computed results, formulas paste formulas and
   constants, both keep the target's formats; formats reset the target's formats and lay the
   source's, keeping its contents: a formula stays, in the grid and in the saved file, and
   the selection and merges are left alone. Paste All also replaces the whole cell format,
@@ -297,6 +299,7 @@ answer "not available headless … use the GladOffice app".
   or where the batch has moved rows, columns or sheets; it never reads an empty value. A filter
   takes an error as a value like any other. `sortRange` keys, pivots, charts and
   `convertToValues` leave out the same formulas (`computedValues`). Acceptance (`packages/cli/tests/xlsx-op-values.test.ts`):
+  `an error and a text with its letters, copied in the batch, are what a formula reads`,
   `removeDuplicates compares and moves the results of formulas`, `a formula's value counts the
 batch's earlier edits`, `a filtered copy, a subtotal and a filter read the results of
 formulas`, `an op that cannot have a value of a formula is refused and writes nothing`, `an op that

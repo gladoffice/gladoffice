@@ -39,6 +39,7 @@ import {
   DOCS_NORMAL_EDITOR_UNIT_ID_KEY,
   DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY,
   IUndoRedoService,
+  RANGE_TYPE,
   type IUndoRedoItem,
   type IRange,
   type IWorksheetData,
@@ -515,6 +516,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
       const isGrowth =
         structuralOp.kind === 'insert-rows' &&
         !isUndo(params) &&
+        // a person's insert is of whole rows, a paste's of the columns pasted
+        params.range?.rangeType !== RANGE_TYPE.ROW &&
         end ===
           runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(structuralSheetId)?.getMaxRows()
       const hidden = isGrowth ? dressNewLines(runtime, state, structuralSheetId, 'row') : []

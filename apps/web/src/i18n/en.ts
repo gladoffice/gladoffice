@@ -888,6 +888,8 @@ export const en = {
   hiddenDataRemove: 'Remove',
   hiddenDataRemoved:
     'Hidden data removed. The document was reopened, so Undo starts again from here.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Could not inspect the document: {error}',
   hiddenDataChanged:
     'The document changed while hidden data was being removed, so nothing was removed. Try again.',

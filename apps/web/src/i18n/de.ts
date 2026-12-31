@@ -897,6 +897,8 @@ export default {
   hiddenDataRemove: 'Entfernen',
   hiddenDataRemoved:
     'Ausgeblendete Daten entfernt. Beim erneuten Öffnen wurde der Verlauf für „Rückgängig“ zurückgesetzt.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Das Dokument konnte nicht geprüft werden: {error}',
   hiddenDataChanged:
     'Beim Entfernen der ausgeblendeten Daten hat sich das Dokument geändert. Deshalb wurde nichts entfernt. Versuchen Sie es erneut.',

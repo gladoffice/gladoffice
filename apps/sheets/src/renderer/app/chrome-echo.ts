@@ -86,8 +86,20 @@ export function activePageLayoutEcho(deps: ActivePageLayoutEchoDeps) {
   }
 }
 
+type ChartDialog = { kind: ChartDialogKind; editKey: string } | null
+
+/** The open chart panel once `visual` is selected: the format pane goes to the chart pressed. */
+export function dialogOfSelection(
+  open: ChartDialog,
+  visual: Pick<WorkbookVisualObject, 'id' | 'kind' | 'chartPath'> | null,
+): ChartDialog {
+  if (!open || !visual) return null
+  if (open.kind !== 'format') return open
+  return visual.kind === 'chart' ? { ...open, editKey: visual.chartPath ?? visual.id } : null
+}
+
 interface ChartDialogTargetEchoDeps {
-  readonly chartDialog: { kind: ChartDialogKind; editKey: string } | null
+  readonly chartDialog: ChartDialog
   readonly lazyWorkbookRef: RefObject<LazyWorkbookState | null>
   readonly adapterRef: RefObject<InMemoryWorkbookAdapter>
 }

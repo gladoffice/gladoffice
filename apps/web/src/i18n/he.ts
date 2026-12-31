@@ -840,6 +840,8 @@ export default {
   hiddenDataDeletesContent: 'הסרה זו תמחק תוכן מהמסמך.',
   hiddenDataRemove: 'הסרה',
   hiddenDataRemoved: 'הנתונים המוסתרים הוסרו. המסמך נפתח מחדש, ומעכשיו אפשר לבטל רק שינויים חדשים.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'לא ניתן לבדוק את המסמך: {error}',
   hiddenDataChanged: 'המסמך השתנה במהלך הסרת הנתונים המוסתרים, ולכן דבר לא הוסר. יש לנסות שוב.',
   hiddenDataProperties: 'מאפייני המסמך',
