@@ -141,7 +141,9 @@ Docs' Replace reads the translated file as the document's new source in one step
 
 ## Size budget
 
-1,300 lines of source without tests, dictionaries and this page. All of it loads on first use: no
+1,300 lines of source without tests, dictionaries and this page were planned; about 2,000 were
+needed, a quarter of them for Word's and PowerPoint's runs, fields and copies (`texts.ts` in
+ooxml-repair) and the rest spread over three editors, the CLI and MCP. All of it loads on first use: no
 editor's first open grows but for the menu item.
 
 ## Acceptance (test names)
