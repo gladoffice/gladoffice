@@ -14,7 +14,7 @@ import { elementAabb } from './geometry'
 import { styleRange } from '../text/runs'
 import { createChart } from '../chart/data'
 import { createTable } from './table'
-import type { GroupElement, TableElement } from '../types'
+import type { GroupElement, ShapeElement, TableElement } from '../types'
 
 const square = { width: 1080, height: 1080 }
 const story = { width: 1080, height: 1920 }
@@ -99,6 +99,39 @@ describe('layout-aware resize', () => {
       [600, 100, 200, 100],
     ])
     expect(doc.guides[0]!.pos).toBe(600)
+  })
+
+  it('motion, tiles and pen strokes stay with the drawing', () => {
+    const doc = createDocument({ width: 1000, height: 500 })
+    doc.kind = 'video'
+    const step = { duration: 1000, delay: 0, trigger: 'auto' as const, order: 0 }
+    const tile = { src: 'data:,', mode: 'tile' as const, tile: { width: 20, height: 10 } }
+    doc.pages[0].backgroundImage = tile
+    const kf = JSON.stringify([{ offset: 0 }, { offset: 1, x: 600, scale: 2, blur: 10 }])
+    doc.pages[0].elements.push(
+      createShape({
+        shapeId: 'rect',
+        width: 200,
+        height: 100,
+        fillImage: tile,
+        animations: [
+          { ...step, effect: 'path', path: 'M0 0 L600 0' },
+          { ...step, effect: 'keyframes', params: { kf } },
+        ],
+      }),
+      // a pen stroke from corner to corner is no background
+      createShape({ shapeId: 'rect', path: 'M0 0L100 100', x: 0, y: 0, width: 1000, height: 500 }),
+    )
+    resizeDocument(doc, 500, 500, 'whole')
+    const [box, stroke] = doc.pages[0].elements as [ShapeElement, ShapeElement]
+    expect(box.animations![0]!.path).toBe('M0 0L300 0')
+    expect(JSON.parse(box.animations![1]!.params!.kf as string)).toEqual([
+      { offset: 0 },
+      { offset: 1, x: 300, scale: 2, blur: 5 },
+    ])
+    expect(box.fillImage!.tile).toEqual({ width: 10, height: 5 })
+    expect(doc.pages[0].backgroundImage!.tile).toEqual({ width: 10, height: 5 })
+    expect([stroke.x, stroke.y, stroke.width, stroke.height]).toEqual([0, 125, 500, 250])
   })
 
   it("a deck's masters, layouts and guides move with its slides", () => {

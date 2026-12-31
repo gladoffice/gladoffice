@@ -40,7 +40,9 @@ Part of [editors.md](../editors.md).
   `a design never offers a video size`).
   "Scale the content to fit" is on: each page is one drawing, as PowerPoint's Ensure Fit (a
   deck since 2026-12-26, a design and a video by decision 2026-12-31): scaled by one factor to
-  fit and centred, and only a full-page background picture or box fills the new page. In a
+  fit and centred, and only a full-page background picture or box fills the new page; motion
+  paths, keyframes and picture tiles scale with it, however the page is resized (`motion, tiles and
+pen strokes stay with the drawing`). In a
   design or video, "Re-lay-out elements to fit", off, lays the page out again instead: each
   object keeps its edge or the middle (`Resize scales the page as one drawing, and lays it out
 again only when asked`). Switched off, scaling leaves the content where it is. Resized copies of a
