@@ -50,6 +50,8 @@
   const doc = $derived(editor.doc)
   const kind = $derived(resolveKind(doc))
   const website = $derived(kind === 'site')
+  /** a deck's pages are slides, and a video keeps their words */
+  const slides = $derived(kind === 'deck' || kind === 'video')
   let postDetailsIndex = $state<number>()
 
   // sections: where each starts, how many slides it holds, which slides are folded away
@@ -217,7 +219,13 @@
       },
       { label: t('Change background image…'), onClick: onSlide(pickBackgroundPicture) },
       {
-        label: page?.hidden ? t('Show slide') : t('Hide slide'),
+        label: page?.hidden
+          ? slides
+            ? t('Show slide')
+            : t('Show page')
+          : slides
+            ? t('Hide slide')
+            : t('Hide page'),
         onClick: () => editor.setPagesHidden(!page?.hidden, chosen),
       },
       'divider',
@@ -386,7 +394,7 @@
             title={editor.masterView
               ? shownName(page.name ?? '')
               : page.hidden
-                ? `${label('item', i + 1)} · ${t('Hidden slide')}`
+                ? `${label('item', i + 1)} · ${slides ? t('Hidden slide') : t('Hidden page')}`
                 : label('item', i + 1)}
             draggable={!editor.masterView && !generated}
             ondragstart={generated ? undefined : (e) => drag.start(e, i)}
