@@ -75,6 +75,7 @@ export { smartArt, SMARTART_LAYOUTS } from './smartart/smartart'
 export { editDiagram, syncDiagramText } from './smartart/element'
 export { isDiagram, type DiagramGroup } from './smartart/find'
 export { absoluteCommands, scalePath } from './utils/pathCommands'
+export { thereAndBack } from './utils/winding'
 export {
   drawnGeometry,
   drawnToneColor,

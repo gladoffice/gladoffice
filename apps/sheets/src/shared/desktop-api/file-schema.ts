@@ -907,6 +907,8 @@ export const workbookFileSchema = z
       .optional(),
     /// workbookPr/@date1904: serial dates count from 1904-01-01.
     date1904: z.boolean().optional(),
+    /// calcPr/@iterate: Excel calculates its circular formulas over and over.
+    iterate: z.boolean().optional(),
     /// System short-date pattern the sidecar applied to builtin numFmtIds 14/22.
     shortDateFormat: z.string().optional(),
     /// A CSV with data past Excel's last row: how many rows were not opened.

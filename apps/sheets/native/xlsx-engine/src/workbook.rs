@@ -14,6 +14,7 @@ pub(crate) fn read_sheet_declarations(
         Option<WorkbookProtectionInfo>,
         usize,
         bool,
+        bool,
     ),
     SidecarError,
 > {
@@ -23,6 +24,7 @@ pub(crate) fn read_sheet_declarations(
     let mut protection = None;
     let mut active_tab = 0usize;
     let mut date_1904 = false;
+    let mut iterate = false;
     loop {
         match reader.read_event()? {
             // x15:workbookPr in extension data has no date system.
@@ -33,6 +35,12 @@ pub(crate) fn read_sheet_declarations(
                 if element.local_name().as_ref() == "workbookPr" =>
             {
                 date_1904 = attribute_value(&reader, &element, "date1904")?
+                    .is_some_and(|value| value == "1" || value == "true");
+            }
+            Event::Start(element) | Event::Empty(element)
+                if element.local_name().as_ref() == "calcPr" =>
+            {
+                iterate = attribute_value(&reader, &element, "iterate")?
                     .is_some_and(|value| value == "1" || value == "true");
             }
             Event::Start(element) | Event::Empty(element)
@@ -81,7 +89,7 @@ pub(crate) fn read_sheet_declarations(
             _ => {}
         }
     }
-    Ok((sheets, protection, active_tab, date_1904))
+    Ok((sheets, protection, active_tab, date_1904, iterate))
 }
 
 pub(crate) fn read_workbook_relationships(

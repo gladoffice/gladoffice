@@ -296,7 +296,10 @@ relative reference as the active cell reads it`).
     bar reads (`indexedFormulaText`); Univer answered `#N/A`.
   - A reference past the sheet's grid (Univer sizes a sheet to its data, at least A1:Z1000)
     reads an empty cell, as anywhere in Excel's 1,048,576 × 16,384 cells: `=AB1+1` on a
-    26-column sheet is 1 (Univer answered `#NAME?`).
+    26-column sheet is 1 (Univer answered `#NAME?`). The reference of a filled formula pasted so
+    near the first row or column that it leaves the sheet is `#REF!`, as its text says and as when
+    the file is opened again (`apps/sheets/tests/shared-formula-live.test.ts`:
+    `a filled formula pasted where its reference leaves the sheet is #REF!`).
   - a 3D reference used as a function argument, `SUM(Sheet1:Sheet4!C1)` or
     `SUM('Jan:Mar'!A1:B2)`, reads that cell or range on every sheet from the first named
     to the last in tab order (Univer read only the first sheet). The formula text, the
@@ -399,9 +402,8 @@ relative reference as the active cell reads it`).
     (`=A42#+ H5#` reads `=A42#+H5#`).
   - Circular references (2026-11-27 run, 12 cells): Excel without iteration leaves a cycle's
     dependents at the value they had (circular.xlsx caches 0 for `=B2+1` over the cycle
-    `B2=B2`), and with iteration stops after its own count and change limits
-    (57535.xlsx, `=G2+1` of 00D4EE78301DA16F3BF92631CA9B68E6.xlsx); Univer iterates to its
-    own end. Neither is a rule a recalculation can follow.
+    `B2=B2`; here it is 1, Circular formulas below), and with iteration stops after its own
+    count and change limits (57535.xlsx, `=G2+1` of 00D4EE78301DA16F3BF92631CA9B68E6.xlsx).
   - `CELL("width")` (47804.xlsx, 9 cells): Univer answers the column width in pixels as a
     two-value array that spills; Excel's legacy formula shows the width in characters of the
     Normal font. The cells keep the file's value through the cached-value fallback.
@@ -2502,9 +2504,10 @@ whose target names no part refuses`.
     the values a PDF export shows), in memory before the one write. `fullCalcOnLoad` stays set.
     What the engine cannot compute stays without a value, never with a wrong one, and so does all
     that rests on it, directly or through others (`countedResults`): a function it lacks (also inside
-    `IFERROR`; `CELL` and `INFO` count as lacking, as it computes them for some arguments only), a circle, a formula
+    `IFERROR`; `CELL` and `INFO` count as lacking, as it computes them for some arguments only), a formula
     with an `_xHHHH_` escape, an error only the engine has (Excel's own errors are stored), and
-    every formula of a workbook with array formulas or with such an escape in a text. `NOW`, `RAND` and the like keep
+    every formula of a workbook with array formulas or with such an escape in a text. A circle is 0
+    (Circular formulas): `a new workbook has 0 for a circle, and no value beside a text with an escape`. `NOW`, `RAND` and the like keep
     the value of that moment until the file is recalculated. The report counts both:
     `engine_values` and `formulas_without_value`. An existing workbook gets none. Tests:
     `a new workbook leaves what the engine cannot compute without a value`, `a formula that hides
@@ -4344,6 +4347,28 @@ its function comes`.
     `ask for parts and columns`,
     `get the name of the table they stand in, and another workbook does not`,
     `are stored without the @ a person writes`.
+- **Circular formulas (2026-12-31).** A formula whose result needs its own value, itself or through
+  others, is 0, as in Excel without iterative calculation, and what reads it is calculated from
+  that 0: the same after an edit, Undo, Redo and opening again, in the grid
+  (`circular-formulas.ts`) and in the headless engine (`Model::evaluate_cell`). What counts is
+  what the result needs, not what the formula names: `=IF(A1=1,0,D1)` breaks the circle while A1
+  is 1, and `=ROWS(A1:A5)` in A1 is 5. The grid tries each formula of a circle with its unknown
+  cells empty, an error and a number (72519, as `IFERROR(A1,0)` makes 0 of the others); one that
+  always gives the same has that result. A workbook that Excel
+  calculates iteratively (`calcPr/@iterate`) is not covered: the grid runs each formula once, as
+  before, and the headless engine leaves the file's values. Known limits: a formula of a seeming circle that
+  uses `RAND` differs at each try and so is 0; a formula that reads its own spill
+  (`=SEQUENCE(2)+A2` in A1) is not found; the headless engine calls circular only what it met on
+  the way, so where an error ends `SUM` early, a cell after it may count from the 0. Nothing says that a formula is
+  circular: Error Checking lists error values, which 0 is not. Acceptance
+  (`apps/sheets/tests/circular-formulas.test.ts`):
+  `a circular formula is 0 and what reads it is calculated from 0, whatever is edited, undone or redone`,
+  `a formula that only seems circular has its result`,
+  `a sheet without a circle is never searched for one` (Univer's walk that orders the formulas notes
+  one that it meets again on the way from itself: the patch of `@univerjs/engine-formula`),
+  `a workbook that Excel iterates is calculated as before`; (`packages/cli/tests/xlsx-engine-gaps.test.ts`)
+  `a circular formula is 0 and what reads it counts from 0`; (`test_circular_references.rs`)
+  `every_cell_of_a_cycle_is_0_and_its_readers_count_from_0`.
 - **Own row (2026-12-24).** Excel stores a formula it computes as an array with an array range or a
   mark (`cm`); any other formula of a file has one result, and Excel takes of a column the cell in
   the formula's row, of a row the cell in its column (`=Price*2` with `Price` for a column), and

@@ -3,7 +3,7 @@
 // of two pieces as a hole only where the pieces are meant as one.
 import { describe, expect, it } from 'vitest'
 import { flatten, signedArea } from './drawnPath'
-import { unitedWinding } from './winding'
+import { thereAndBack, unitedWinding } from './winding'
 
 /** the nonzero winding number of a point under a path (its pieces as polylines) */
 function winding(d: string, x: number, y: number): number {
@@ -33,6 +33,15 @@ const square = (x: number, y: number, s: number) =>
 // counter-clockwise on screen, as the converter writes a circle (sweep 0)
 const circle = (cx: number, cy: number, r: number) =>
   `M${cx - r} ${cy}A${r} ${r} 0 1 0 ${cx + r} ${cy}A${r} ${r} 0 1 0 ${cx - r} ${cy}Z`
+
+it('a line there and back has no area, alone or over one', () => {
+  const line = 'M10 50C10 10 90 10 90 50'
+  expect(thereAndBack(line)).toBe(`${line}M90 50C90 10 10 10 10 50`)
+  expect(filled(line, 50, 40)).toBe(true)
+  expect(filled(thereAndBack(line), 50, 40)).toBe(false)
+  // run against the area, the line alone would leave a hole
+  expect(filled(`${circle(50, 50, 50)}${thereAndBack(line)}`, 50, 40)).toBe(true)
+})
 
 describe('unitedWinding', () => {
   it('two overlapping pieces that run opposite ways fill their overlap', () => {

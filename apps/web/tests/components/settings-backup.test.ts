@@ -54,7 +54,7 @@ vi.mock('../../src/settings/transfer-app', () => ({
             bytes: new Uint8Array(1500),
           },
     recovery: async () => [],
-    addFile: async () => void f.restored++,
+    addFile: async () => `restored-${++f.restored}`,
     putRecovery: async () => void f.restored++,
     hasDocument: async () => false,
     newId: () => 'new',

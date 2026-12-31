@@ -53,8 +53,8 @@ export interface TransferHost {
   /** a recent file with its bytes; undefined once it is removed, or when its read must ask */
   readFile(id: string): Promise<OfficeFile | undefined>
   recovery(): Promise<OfficeFile[]>
-  /** adds a document to the recent files (under a new id) */
-  addFile(file: OfficeFile): Promise<unknown>
+  /** adds a document to the recent files; the id it got there */
+  addFile(file: OfficeFile): Promise<string>
   /** stores a recovery copy under its id */
   putRecovery(file: OfficeFile): Promise<unknown>
   /** whether a document with this id is stored (a recent file or a recovery copy) */
@@ -262,15 +262,25 @@ export function restoredName(name: string): string {
 
 /**
  * Adds a backup's documents to the recent files and the recovery copies; one whose id is
- * already stored is kept beside it, under a new id and a " (restored)" name.
+ * already stored is kept beside it, under a new id and a " (restored)" name. The recovery copy of
+ * a restored file takes that file's id, by which opening the file finds it.
  */
 export async function restoreDocuments(host: TransferHost, documents: Documents): Promise<number> {
   const beside = async (file: OfficeFile) =>
     (await host.hasDocument(file.id))
       ? { ...file, id: host.newId(), name: restoredName(file.name) }
       : file
-  for (const file of documents.files) await host.addFile(await beside(file))
-  for (const file of documents.recovery) await host.putRecovery(await beside(file))
+  const restored = new Map<string, { id: string; renamed: boolean }>()
+  for (const file of documents.files) {
+    const own = await beside(file)
+    restored.set(file.id, { id: await host.addFile(own), renamed: own !== file })
+  }
+  for (const file of documents.recovery) {
+    const of = restored.get(file.id)
+    // its own extension stays: the copy of a text file may be a Word document
+    const name = of?.renamed ? restoredName(file.name) : file.name
+    await host.putRecovery(of ? { ...file, id: of.id, name } : await beside(file))
+  }
   return documents.files.length + documents.recovery.length
 }
 

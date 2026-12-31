@@ -182,8 +182,12 @@ async function record(
       if (e.data.size) chunks.push(e.data)
     }
     const stopped = new Promise<void>((resolve) => (rec.onstop = () => resolve()))
+    const failed = new Promise<never>((_, reject) => {
+      video.onerror = () => reject(new Error('This video cannot be read to the end of the part'))
+      rec.onerror = () => reject(new Error('This browser stopped recording the video'))
+    })
     const total = range.end - range.start
-    await new Promise<void>((resolve, reject) => {
+    const played = new Promise<void>((resolve, reject) => {
       const tick = () => {
         onProgress?.(Math.round(Math.min(1, (video.currentTime - range.start) / total) * 100), 100)
         if (video.currentTime >= range.end || video.ended) resolve()
@@ -194,10 +198,11 @@ async function record(
       rec.start()
       video.play().catch(reject)
     })
+    await Promise.race([played, failed])
     video.pause()
     rec.stop()
     for (const track of stream.getTracks()) track.stop()
-    await stopped
+    await Promise.race([stopped, failed])
     return { bytes: new Uint8Array(await new Blob(chunks).arrayBuffer()), sound }
   } catch (error) {
     // stopped (the viewer closed) or failed: nothing keeps playing or recording

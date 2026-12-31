@@ -295,7 +295,7 @@ impl WorkbookSessions {
         visuals::read_indexed_palette(&mut archive, &mut color_context)?;
         let theme_colors = color_context.palette_hex();
         let theme_fonts = visuals::read_theme_fonts(&mut archive)?;
-        let (declarations, workbook_protection, active_tab, date_1904) =
+        let (declarations, workbook_protection, active_tab, date_1904, iterate) =
             read_sheet_declarations(&mut archive)?;
         let relationships = read_workbook_relationships(&mut archive)?;
         let chart_sheets = glad::chart_sheets::relationship_ids(&mut archive)?;
@@ -678,6 +678,7 @@ impl WorkbookSessions {
             normal_font_name,
             workbook_protection,
             date1904: date_1904,
+            iterate,
             short_date_format: short_date_format.map(ToOwned::to_owned),
         })
     }

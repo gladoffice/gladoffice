@@ -14,7 +14,7 @@ import {
   type TextElement,
 } from '@gladoffice/artboard/model'
 import { strFromU8, unzipSync } from 'fflate'
-import { exportPptx, importPptx } from '../src/index'
+import { exportPptx, importPptx, savePptxOnto } from '../src/index'
 
 describe('dash styles', () => {
   it('dash-dot outlines and lines round-trip as PowerPoint dashDot', async () => {
@@ -418,14 +418,13 @@ describe('drawn lines', () => {
   })
 })
 
-const officeLines = () =>
-  importPptx(
-    new Uint8Array(
-      readFileSync(
-        resolve(import.meta.dirname, '../../../fixtures/slides/03-shapes-fills-lines.pptx'),
-      ),
+const LINES = () =>
+  new Uint8Array(
+    readFileSync(
+      resolve(import.meta.dirname, '../../../fixtures/slides/03-shapes-fills-lines.pptx'),
     ),
   )
+const officeLines = () => importPptx(LINES())
 
 describe('PowerPoint reference lines', () => {
   it('PowerPoint line fixture keeps widths, dash presets and sized arrowheads', async () => {
@@ -466,13 +465,24 @@ describe('PowerPoint reference lines', () => {
     ).toEqual(lines.map((e) => [e.strokeDash, e.startCap, e.endCap, e.startCapSize, e.endCapSize]))
   })
 
+  it('a freeform keeps the path it never fills when it is given a fill', async () => {
+    const { doc, source } = await officeLines()
+    const wave = (of: typeof doc) =>
+      of.pages[4]!.elements.find((e) => e.name === 'Bezier wave') as ShapeElement
+    const snapshot = structuredClone(doc)
+    const { path } = wave(doc)
+    wave(doc).fill = '#00aa55'
+    const { bytes } = await savePptxOnto(doc, { bytes: LINES(), source, snapshot })
+    expect(wave((await importPptx(bytes)).doc)).toMatchObject({ path, fill: '#00aa55' })
+  })
+
   it('PowerPoint freeform keeps both wave paths', async () => {
     const { doc } = await officeLines()
     const wave = doc.pages[4]!.elements.find((e) => e.name === 'Bezier wave') as ShapeElement
-    // Office draws the cubic wave plus a half-ellipse ending at (100, 100).
-    expect(wave.path?.match(/M/g)).toHaveLength(2)
-    expect(wave.path?.match(/C/g)).toHaveLength(4)
-    expect(wave.path).toMatch(/100 100$/)
+    // Office draws the cubic wave plus a half-ellipse, which it never fills: there and back
+    expect(wave.path?.match(/M/g)).toHaveLength(3)
+    expect(wave.path?.match(/C/g)).toHaveLength(6)
+    expect(wave.path).toMatch(/100 100M100 100C.*[A-Z ]0 100$/)
     const lines = doc.pages[4]!.elements.filter((e): e is LineElement => e.type === 'line')
     expect(lines).toHaveLength(4)
     expect(lines.map((e) => e.connector?.kind)).toEqual(['straight', 'elbow', 'curved', 'elbow'])

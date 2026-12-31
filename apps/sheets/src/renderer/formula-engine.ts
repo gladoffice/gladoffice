@@ -3,6 +3,7 @@
 import { installBulkReferenceRemoval } from './bulk-reference-removal'
 import { isManualCalculation } from './calc-options'
 import { installCellFilenameFunction } from './cell-function'
+import { installCircularFormulas } from './circular-formulas'
 import { installCriteriaCompareCacheFix } from './criteria-compare-cache'
 import { installSheetRangeReferences } from './formula-3d-reference'
 import { installFormulaExcelFixes } from './formula-excel-fixes'
@@ -61,6 +62,7 @@ export function installFormulaEngine(
   ]
   installTableReferences(runtime, stateRef)
   installHeldRelease(runtime, stateRef)
+  installCircularFormulas(runtime, stateRef)
   installFixedArrays(runtime, stateRef)
   installFormulaResults(runtime, stateRef)
   installPastGrid(

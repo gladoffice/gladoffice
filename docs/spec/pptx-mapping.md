@@ -289,13 +289,15 @@ node has `line { points, bezier, headEnd, tailEnd }` (R/render-tree.ts:296), and
 The Office fixture `03-shapes-fills-lines.pptx` keeps its EMU line widths and
 compound outlines. Import retains each preset's dash lengths and arrow-end type and
 size; SVG drawing and PPTX saving use those values. Axis-aligned connectors use a
-nonzero SVG viewport without moving their endpoints. A transparent freeform retains
-all stroked subpaths. What a shape's own `a:ln` does not say (its colour, width, dash, corners)
+nonzero SVG viewport without moving their endpoints. A freeform keeps
+all its paths; one that PowerPoint only draws (`fill="none"`) stands in the shape's one path there
+and back (`thereAndBack`), so a fill, the file's or one given here, leaves it empty. What a shape's own `a:ln` does not say (its colour, width, dash, corners)
 it takes from the line its style refers to, as in PowerPoint. Acceptance:
 
 - `an outline with only a width, a dash or a colour takes the rest from the style`
 - `PowerPoint line fixture keeps widths, dash presets and sized arrowheads`
 - `PowerPoint freeform keeps both wave paths`
+- `a freeform keeps the path it never fills when it is given a fill`
 - `axis-aligned connectors have a nonzero SVG viewport`
 - `PowerPoint line details reach the exported SVG and canvas`
 
@@ -958,7 +960,9 @@ a layout cannot keep, or whose change it cannot take, is in the notice`.
   Import and save then see each with an id of its own (`shape-ids.ts`): the first in document
   order keeps it, since animations, connectors and comments name that one; each other gets a
   free id, children of groups too, and so on masters and layouts. The two branches of a
-  markup-compatibility block are one shape. On an edited slide the first shape with a given
+  markup-compatibility block are one shape. A shape of a damaged deck without its `p:cNvPr` gets
+  one, with a free id (`a shape without its id, alone or in a group, is changed and deleted as
+itself`). On an edited slide the first shape with a given
   `a16:creationId` keeps it and each other shape with it gets a fresh GUID
   (`a group and its child keep separate creation ids after an edit`, `save-in-place.test.ts`).
   The save writes the new ids only on a slide that

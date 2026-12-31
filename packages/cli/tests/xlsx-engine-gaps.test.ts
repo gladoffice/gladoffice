@@ -66,6 +66,18 @@ it('a result counts unless its formula reads a cell the engine cannot compute', 
   expect(await counted(whole, formulas)).toEqual(formulas)
 })
 
+it('a circular formula is 0 and what reads it counts from 0', async () => {
+  const file = await book(tempDir(), [[1, '=SUM(A1:C1)', '=B1+5', '=IF(A1=1,3,E1)', '=D1*2']])
+  const cells = [1, 2, 3, 4].map((column) => ({ row: 0, column }))
+  const found = (await computeFormulaCells(file, new Map([['table', cells]]))).get('table')
+  expect(cells.map(({ column }) => found?.get(`0|${column}`)?.formatted)).toEqual([
+    '0',
+    '0',
+    '3',
+    '6',
+  ])
+})
+
 it('a formula the engine cannot parse and a name it does not know are cells it cannot compute', async () => {
   for (const gap of ['=SUM((A1:A2,A3:A3))', '=SUM(A1:A3 A2:A2)', '=SUM(Table9[x])', '=NOSUCHNAME'])
     for (const hidden of [gap, `=IFERROR(${gap.slice(1)},0)`]) {

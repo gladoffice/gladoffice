@@ -419,6 +419,7 @@ impl<'a> Model<'a> {
             name: name.to_string(),
             settings: WorkbookSettings {
                 date1904: false,
+                iterate: false,
                 tz: timezone.to_string(),
                 locale: locale_id.to_string(),
             },
@@ -446,6 +447,7 @@ impl<'a> Model<'a> {
             parsed_defined_names: HashMap::new(),
             parser,
             cells,
+            path: Vec::new(),
             locale,
             language,
             tz,

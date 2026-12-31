@@ -2451,12 +2451,12 @@ fn builtin_palette_matches_calibration() {
 }
 
 #[test]
-fn parses_workbook_pr_date1904() {
+fn parses_workbook_pr_date1904_and_calc_pr_iterate() {
     let sheet_xml = r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData/></worksheet>"#;
     let (_dir, path) = open_fixture(&[
         (
             "xl/workbook.xml",
-            r#"<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><workbookPr date1904="1"/><sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
+            r#"<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><workbookPr date1904="1"/><sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets><calcPr iterate="1"/></workbook>"#,
         ),
         (
             "xl/_rels/workbook.xml.rels",
@@ -2467,6 +2467,7 @@ fn parses_workbook_pr_date1904() {
     let mut sessions = WorkbookSessions::new();
     let metadata = sessions.open(&path).unwrap();
     assert!(metadata.date1904);
+    assert!(metadata.iterate);
 }
 
 #[test]

@@ -46,6 +46,7 @@
   import { getEditorConfig } from '../config'
   import { activates, drag } from './drag'
   import { clock, rulerLabel, timeline, TIMELINE, timelineRoom } from './state.svelte'
+  import { forgetThumbs } from './thumbs'
 
   /**
    * The timeline under the canvas of a video document (docs/spec/video.md, 3): the
@@ -136,6 +137,7 @@
   })
   $effect(() => () => {
     timeline.grid = null
+    forgetThumbs()
   })
   /** the ruler's beat and bar marks, those closer than 6 px left out */
   const marks = $derived(grid && timeline.beats ? rulerMarks(grid, 0, reach, timeline.zoom) : [])

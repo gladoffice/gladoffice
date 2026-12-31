@@ -57,7 +57,7 @@ const doc = (id: string, name: string, text: string): OfficeFile => ({
   bytes: strToU8(text),
 })
 
-function host(options: { desktop?: boolean } = {}) {
+function host(options: { desktop?: boolean; ownIds?: boolean } = {}) {
   const local = new MemoryStorage()
   const stored = new Map<string, unknown>()
   const files: OfficeFile[] = []
@@ -77,7 +77,11 @@ function host(options: { desktop?: boolean } = {}) {
     recentFiles: async () => files.map(({ id, bytes }) => ({ id, size: bytes.byteLength })),
     readFile: async (id) => files.find((file) => file.id === id),
     recovery: async () => [...recovery],
-    addFile: async (file) => void files.push(file),
+    addFile: async (file) => {
+      const id = options.ownIds ? `own-${++next}` : file.id
+      files.push({ ...file, id })
+      return id
+    },
     putRecovery: async (file) => void recovery.push(file),
     hasDocument: async (id) => [...files, ...recovery].some((file) => file.id === id),
     newId: () => `new-${++next}`,
@@ -440,6 +444,36 @@ describe('settings transfer', () => {
     ])
     expect(to.recovery[0]).toMatchObject(said)
     expect(restoredName('notes')).toBe('notes (restored)')
+  })
+
+  it('a restored recovery copy belongs to its restored file, whatever id that one got', async () => {
+    const report = doc('report', 'report.docx', 'saved')
+    const edited = { ...report, bytes: strToU8('edited') }
+    const documents = { files: [report], recovery: [edited, doc('draft', 'draft.txt', 'new')] }
+    // the platform gives each file an id of its own
+    const to = host({ ownIds: true })
+    await restoreDocuments(to.host, documents)
+    expect(to.files.map((file) => file.id)).toEqual(['own-1'])
+    expect(to.recovery.map((file) => [file.id, file.name])).toEqual([
+      ['own-1', 'report.docx'],
+      ['draft', 'draft.txt'],
+    ])
+    // beside a file of the same id, both under the new name
+    const beside = host({ ownIds: true })
+    beside.files.push(doc('report', 'report.docx', 'mine'))
+    await restoreDocuments(beside.host, documents)
+    const [, file] = beside.files
+    expect(file!.name).toBe('report (restored).docx')
+    expect(beside.recovery[0]).toMatchObject({ id: file!.id, name: file!.name })
+    // a text file whose next save is Word: the copy's bytes are Word's
+    const word = { ...edited, name: 'report.docx' }
+    const text = { files: [{ ...report, name: 'report.md' }], recovery: [word] }
+    const third = host({ ownIds: true })
+    await restoreDocuments(third.host, text)
+    expect(third.recovery[0]).toMatchObject({ id: 'own-1', name: 'report.docx' })
+    third.files.push(doc('report', 'report.md', 'mine'))
+    await restoreDocuments(third.host, text)
+    expect(third.recovery[1]!.name).toBe('report (restored).docx')
   })
 
   it('a backup reads the recent files one at a time and skips one removed meanwhile', async () => {

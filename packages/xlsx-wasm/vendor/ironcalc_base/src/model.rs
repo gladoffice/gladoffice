@@ -24,7 +24,7 @@ use crate::{
         format::{format_number, parse_formatted_number},
         lexer::is_likely_date_number_format,
     },
-    functions::gladoffice::{text_too_long, text_units, TextBudget, MAX_TEXT},
+    functions::gladoffice::{is_not_computed, text_too_long, text_units, TextBudget, MAX_TEXT},
     functions::util::compare_values,
     implicit_intersection::implicit_intersection,
     language::{get_default_language, get_language, Language},
@@ -71,9 +71,13 @@ pub fn get_milliseconds_since_epoch() -> i64 {
 pub(crate) enum CellState {
     /// The cell has already been evaluated
     Evaluated,
-    /// The cell is being evaluated
-    Evaluating,
+    /// The cell is being evaluated, at this place of `Model::path`
+    Evaluating(usize),
+    /// The cell is evaluated and reads this one, which is not or was not when it was read
+    Circular(CellKey),
 }
+
+type CellKey = (u32, i32, i32);
 
 /// A parsed formula for a defined name
 #[derive(Clone)]
@@ -130,7 +134,9 @@ pub struct Model<'a> {
     /// An instance of the parser
     pub(crate) parser: Parser<'a>,
     /// The list of cells with formulas that are evaluated or being evaluated
-    pub(crate) cells: HashMap<(u32, i32, i32), CellState>,
+    pub(crate) cells: HashMap<CellKey, CellState>,
+    /// The cells being evaluated, each read by the one before, with the first place its formula leads back to
+    pub(crate) path: Vec<(CellKey, usize)>,
     /// The locale of the model
     pub(crate) locale: &'a Locale,
     /// The language used
@@ -836,6 +842,17 @@ impl<'a> Model<'a> {
         self.workbook.worksheet(sheet)?.is_empty_cell(row, column)
     }
 
+    /// The place in `path` of the cell being evaluated that this one reads, itself or through others.
+    fn place_led_back_to(&self, mut key: CellKey) -> Option<usize> {
+        loop {
+            match self.cells.get(&key)? {
+                CellState::Evaluated => return None,
+                CellState::Evaluating(place) => return Some(*place),
+                CellState::Circular(first) => key = *first,
+            }
+        }
+    }
+
     pub(crate) fn evaluate_cell(&mut self, cell_reference: CellReferenceIndex) -> CalcResult {
         let row_data = match self.workbook.worksheets[cell_reference.sheet as usize]
             .sheet_data
@@ -859,28 +876,52 @@ impl<'a> Model<'a> {
                     cell_reference.column,
                 );
                 match self.cells.get(&key) {
-                    Some(CellState::Evaluating) => {
-                        return CalcResult::new_error(
-                            Error::CIRC,
-                            cell_reference,
-                            "Circular reference detected".to_string(),
-                        );
-                    }
-                    Some(CellState::Evaluated) => {
+                    Some(state) => {
+                        let place = match state {
+                            CellState::Evaluated => None,
+                            _ => self.place_led_back_to(key),
+                        };
+                        if let Some(place) = place {
+                            if self.workbook.settings.iterate {
+                                return CalcResult::new_error(
+                                    Error::CIRC,
+                                    cell_reference,
+                                    "Circular reference detected".to_string(),
+                                );
+                            }
+                            if let Some((_, first)) = self.path.last_mut() {
+                                *first = place.min(*first);
+                            }
+                            return CalcResult::Number(0.0);
+                        }
                         let value = self.get_cell_value(cell, cell_reference);
                         self.note_evaluated(&value);
                         return value;
                     }
-                    _ => {
+                    None => {
                         // mark cell as being evaluated
-                        self.cells.insert(key, CellState::Evaluating);
+                        self.cells
+                            .insert(key, CellState::Evaluating(self.path.len()));
+                        self.path.push((key, usize::MAX));
                     }
                 }
                 let node = &self.parsed_formulas[cell_reference.sheet as usize][f as usize].clone();
-                let result = self.evaluate_formula(node, cell_reference);
+                let mut result = self.evaluate_formula(node, cell_reference);
+                let first = self.path.pop().map_or(usize::MAX, |(_, first)| first);
+                if first <= self.path.len() && !is_not_computed(&result) {
+                    // as in Excel without iterative calculation
+                    result = CalcResult::Number(0.0);
+                }
                 self.set_cell_value(cell_reference, &result);
                 // mark cell as evaluated
-                self.cells.insert(key, CellState::Evaluated);
+                let mut state = CellState::Evaluated;
+                if first < self.path.len() {
+                    state = CellState::Circular(self.path[first].0);
+                    if let Some((_, before)) = self.path.last_mut() {
+                        *before = first.min(*before);
+                    }
+                }
+                self.cells.insert(key, state);
                 result
             }
             None => self.get_cell_value(cell, cell_reference),
@@ -991,6 +1032,7 @@ impl<'a> Model<'a> {
             parsed_defined_names: HashMap::new(),
             parser,
             cells,
+            path: Vec::new(),
             language,
             locale,
             tz,
@@ -1955,6 +1997,7 @@ impl<'a> Model<'a> {
     pub fn evaluate(&mut self) {
         // clear all computation artifacts
         self.cells.clear();
+        self.path.clear();
         self.begin_evaluation();
 
         let cells = self.get_all_cells();

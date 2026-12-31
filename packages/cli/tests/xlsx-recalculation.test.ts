@@ -1080,7 +1080,7 @@ it('a new workbook leaves what the engine cannot compute without a value', async
   expect(read.json().detail.formulas).toEqual({ B4: '="_x0041_"' })
 })
 
-it('a new workbook has no value from a circle, nor any beside a text with an escape', async () => {
+it('a new workbook has 0 for a circle, and no value beside a text with an escape', async () => {
   const dir = tempDir()
   const make = async (name: string, rows: unknown[][]) => {
     const input = join(dir, `${name}.json`)
@@ -1090,7 +1090,7 @@ it('a new workbook has no value from a circle, nor any beside a text with an esc
     return made.json().detail
   }
   const circle = await make('circle', [['=A1+1', '=IFERROR(A1,99)', '=1+1']])
-  expect(circle).toMatchObject({ engine_values: 1, formulas_without_value: 2 })
+  expect(circle).toMatchObject({ engine_values: 3, formulas_without_value: 0 })
   const text = await make('text', [['_x0041_', '=LEN(A1)']])
   expect(text).toMatchObject({ engine_values: 0, formulas_without_value: 1 })
 })

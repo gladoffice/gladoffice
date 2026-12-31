@@ -4310,12 +4310,16 @@ nothing` (`apps/web/tests/components/settings-backup.test.ts`). The zip is writt
     included). Theme, language, Home, your name and Motion apply at once; an editor's
     preferences when it next opens. Documents are added to the recent files and to the
     recovery copies (offered when GladOffice next opens); a document whose id is already
-    stored is kept beside it, the new one under a new id with " (restored)" after its name.
+    stored is kept beside it, the new one under a new id with " (restored)" after its name. The
+    recovery copy of a restored file takes that file's id, so opening the file from
+    Recent offers the copy. An imported theme is the choice from then on, no longer the system's.
     Acceptance (`apps/web/tests/settings-transfer.test.ts`): `every stored settings key is
 exported or excluded`, `settings export and import round trip by category`, `keys never
 exported are neither written nor read back`, `invalid files are refused with nothing
 changed`, `a backup zip carries settings and documents and restores them beside existing
-ones`; (`apps/web/tests/components/settings-backup.test.ts`) `exporting shows the size and
+ones`, `a restored recovery copy belongs to its restored file, whatever id that one got`;
+    (`apps/web/tests/components/theme-toggle.test.ts`) `an imported theme is the choice at once, also
+when it is the one the system shows`; (`apps/web/tests/components/settings-backup.test.ts`) `exporting shows the size and
 importing lists the categories with the warning`; (`e2e/web/settings.spec.ts`) `settings
 export and import round trip in the browser`.
 
