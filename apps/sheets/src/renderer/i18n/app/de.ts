@@ -1212,6 +1212,7 @@ export const de = {
   appTranslate: 'Übersetzen',
   appGroupLanguage: 'Sprache',
   appTranslateTitle: 'Auswahl mit KI übersetzen',
+  appTranslateDocument: 'Translate document…',
   appNewCommentDetail: 'Hinzufügen oder bearbeiten',
   appDeleteLabel: 'Löschen',
   appNoteAtSelection: 'Notiz an der Auswahl',

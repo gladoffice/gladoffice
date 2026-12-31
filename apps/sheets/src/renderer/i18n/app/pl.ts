@@ -1191,6 +1191,7 @@ export const pl = {
   appTranslate: 'Przetłumacz',
   appGroupLanguage: 'Język',
   appTranslateTitle: 'Przetłumacz zaznaczenie z AI',
+  appTranslateDocument: 'Translate document…',
   appNewCommentDetail: 'Dodaj lub edytuj',
   appDeleteLabel: 'Usuń',
   appNoteAtSelection: 'Notatka w miejscu zaznaczenia',

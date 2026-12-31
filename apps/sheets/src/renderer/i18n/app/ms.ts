@@ -1164,6 +1164,7 @@ export const ms = {
   appTranslate: 'Terjemah',
   appGroupLanguage: 'Bahasa',
   appTranslateTitle: 'Terjemah pilihan dengan AI',
+  appTranslateDocument: 'Translate document…',
   appNewCommentDetail: 'Tambah atau edit',
   appDeleteLabel: 'Padam',
   appNoteAtSelection: 'Nota pada pilihan',

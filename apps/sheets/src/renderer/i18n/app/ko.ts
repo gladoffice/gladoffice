@@ -1182,6 +1182,7 @@ export const ko = {
   appTranslate: '번역',
   appGroupLanguage: '언어',
   appTranslateTitle: 'AI로 선택 영역 번역',
+  appTranslateDocument: 'Translate document…',
   appNewCommentDetail: '추가 또는 편집',
   appDeleteLabel: '삭제',
   appNoteAtSelection: '선택 위치의 노트',

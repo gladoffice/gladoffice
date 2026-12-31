@@ -1206,6 +1206,7 @@ export const ja = {
   appTranslate: '翻訳',
   appGroupLanguage: '言語',
   appTranslateTitle: 'AIで選択範囲を翻訳',
+  appTranslateDocument: 'Translate document…',
   appNewCommentDetail: '追加または編集',
   appDeleteLabel: '削除',
   appNoteAtSelection: '選択位置のメモ',

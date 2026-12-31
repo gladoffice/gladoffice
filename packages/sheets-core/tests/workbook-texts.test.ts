@@ -278,7 +278,9 @@ it('chart titles, comments, headers and footers are offered; a signed comment is
     expect(done.tooLong.map(({ id }) => id)).toEqual(['s1/chart1/value'])
     return done
   })
-  expect(edits.charts).toEqual([{ chartPath: 'xl/charts/chart1.xml', title: 'Verkauf' }])
+  expect(edits.charts).toMatchObject([
+    { chartPath: 'xl/charts/chart1.xml', title: 'Verkauf', texts: [{ id: 's1/chart1/title' }] },
+  ])
   expect(edits.notes[0]!.notes.map(({ text }) => text)).toEqual(['Ann:\nPrüfen', 'mirror'])
   expect(edits.pages).toEqual([{ sheet: '1', header: { center: 'F&&E-Plan, Seite &P' } }])
 })

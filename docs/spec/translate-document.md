@@ -13,7 +13,7 @@ Related: [ai.md](ai.md), [ai-copy-prompt.md](ai-copy-prompt.md),
 
 - **Where.** Docs: Review › Translate › **Translate document…**. Slides: AI review › **Translate
   document…**. Design: the same button beside the page controls, which there holds only this
-  item. Hidden like every AI control until a provider is set, and with a local agent (ACP), which
+  item. Sheets: Review › Translate › **Translate document…**. Hidden like every AI control until a provider is set, and with a local agent (ACP), which
   has no endpoint to ask.
 - **The dialog.** The language (the 21 interface languages, each in its own name); **New copy**
   (the default: the open document is not touched) or **Replace the text**; and an optional list of
@@ -22,14 +22,16 @@ Related: [ai.md](ai.md), [ai-copy-prompt.md](ai-copy-prompt.md),
   written.
 - **The result.** A copy opens as a new unsaved document in its own tab, named after the document
   and the language (`Report-fr.docx`). A deck's or design's copy is a GladOffice document
-  (`.glad`), as every other copy those editors make. Replace is one undo step. The dialog then
+  (`.glad`), as every other copy those editors make; a workbook's is an .xlsx, or an .xlsm when it
+  has macros. Replace is one undo step. The dialog then
   says how many texts were translated and lists what stayed in its language, by place and first
   words; Slides and Design also list the text boxes whose text no longer fits. A copy with nothing
   to list opens at once; with a list, **Open the copy** in the dialog opens it.
 - **A change meanwhile.** Nothing is replaced when the document was changed while its texts were
   translated (another window's assistant can do that); the dialog says so.
 - **Replace is off**, with the reason in the dialog, while Track Changes is on (it would record
-  every paragraph as deleted and typed again) and where the document cannot be edited. A copy can
+  every paragraph as deleted and typed again), where the document cannot be edited, and in a workbook
+  with a protected sheet or a protected structure. A copy can
   always be made.
 
 ## What is translated
@@ -74,7 +76,10 @@ numbers, dates, error values, and what an array formula or a PivotTable fills.
 - **Comments with a thread** are signed by their authors, so they stay and are named.
 - A line break in a cell and a field code in a header (`&P`) are marks. A text Excel has no room for
   stays: 32,767 characters in a cell, 255 in a chart title, a header or a footer.
-- To Arabic or Hebrew the sheets become right-to-left, from them left-to-right.
+- To Arabic or Hebrew the sheets become right-to-left, from them left-to-right; Replace leaves their
+  direction, which the grid cannot change.
+- **Replace** first loads the whole workbook, for its one undo step puts back what the grid held. The
+  titles of a chart made since the workbook was opened stay and are listed.
 - Results of formulas are left to be calculated when the file is next opened, as after any edit.
 
 Not covered: text in shapes, SmartArt and pictures, secondary axes, series names typed into a chart,
@@ -146,7 +151,8 @@ An outside agent is the translator itself, so it gets the texts, not a provider 
 
 The in-app assistant has the same reading and the same op: `design_read { texts: true }` and
 `design_apply`; in Docs `get_document_context { texts: n }` (from text _n_ on, as much as one answer
-holds, `next` the number to go on from) and `apply_ops`, refused with Track Changes on.
+holds, `next` the number to go on from) and `apply_ops`, refused with Track Changes on; in Sheets
+`get_workbook_context { texts: n }` and `propose_operations`, refused in a protected workbook.
 
 **Copy prompt** ([ai-copy-prompt.md](ai-copy-prompt.md), 5): the dialog asks for the
 language and the terms and closes; Translate hands the dock a prompt for the tools above. The
@@ -166,10 +172,12 @@ first to keep the original.
 - `packages/artboard/src/translate/`: the same for the document model of Slides and Design.
 - `packages/ai-web/src/TranslateDocumentDialog.svelte`: the one dialog; `ask-provider.ts` the one
   request to the provider.
-- `packages/artboard/src/translate/run.ts` and `apps/docs/src/renderer/translate-document.ts`: what
-  the dialog runs in each editor.
-- `packages/cli/src/formats/office-texts.ts`: `--texts` and `writeTexts` of Word and PowerPoint
-  files.
+- `packages/artboard/src/translate/run.ts` and `translate-document.ts` in `apps/docs/src/renderer/`
+  and `apps/sheets/src/renderer/`: what the dialog runs in each editor.
+- `apps/sheets/src/web/workbook-texts.ts`: the open workbook captured as a file, whose texts the
+  engine worker reads and writes (`engine-tasks.ts`).
+- `packages/i18n/src/texts-op.ts`: `writeTexts` of the in-app assistant in Docs and Sheets.
+- `packages/cli/src/formats/office-texts.ts`: `--texts` and `writeTexts` of Office files.
 
 Docs' Replace reads the translated file as the document's new source in one step
 (`apps/docs/src/renderer/settle-elsewhere.ts`, the sources).
@@ -180,6 +188,9 @@ Docs' Replace reads the translated file as the document's new source in one step
 needed, a quarter of them for Word's and PowerPoint's runs, fields and copies
 (`office-texts.ts` in docs-core) and the rest spread over three editors, the CLI and MCP. All of it loads on first use: no
 editor's first open grows but for the menu item.
+
+Workbooks: 500 lines were planned, about 1,300 were needed, two thirds of them to read a workbook's
+texts and to find what is compared.
 
 ## Acceptance (test names)
 
@@ -241,6 +252,15 @@ editor's first open grows but for the menu item.
 - `replace writes nothing when the document changed meanwhile`
 - `the assistant reads every text and writes its translation, one undo with the run`
 
+`apps/sheets/tests/translate-document.test.ts`:
+
+- `a CSV is translated into a new .xlsx, and the tab stays`
+- `Replace is one undo step, with the sheet names in the formulas`
+- `formats within a cell are written as rich text`
+- `a workbook that changed meanwhile, or is protected, is not replaced`
+- `a chart made in this session keeps its title and is named`
+- `the assistant reads the texts and writes them alone, and Undo run takes them back`
+
 `packages/ai-web/tests/translate-document-dialog.test.ts`:
 
 - `the copy is the default, and Translate runs with the language and terms`
@@ -265,8 +285,9 @@ E2E (`e2e/web/translate-document.spec.ts`, a scripted provider):
 
 - `Docs: a document is translated into a copy with its formatting`
 - `Slides: a deck is translated in place, and one Undo takes it back`
+- `Sheets: a workbook is translated in place, what is compared stays, and one Undo takes it back`
 
 ## Not in the first version
 
-Open in `TODO.md`: Sheets and PDF; chart labels, comments and content controls in Docs; keeping a
-.pptx deck's copy a .pptx; remembering terms.
+Open in `TODO.md`: PDF; chart labels, comments and content controls in Docs; keeping a .pptx deck's
+copy a .pptx.

@@ -1095,6 +1095,7 @@ export const zh = {
   appTranslate: '翻译',
   appGroupLanguage: '语言',
   appTranslateTitle: '用AI翻译选区文本',
+  appTranslateDocument: 'Translate document…',
   appNewCommentDetail: '添加或编辑',
   appDeleteLabel: '删除',
   appNoteAtSelection: '所选位置的注释',

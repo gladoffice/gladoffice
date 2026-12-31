@@ -88,7 +88,8 @@ export interface WorkbookTextEdits {
   sheets: string[]
   cells: { sheet: string; row: number; column: number; value: string; rich?: WorkbookRichRun[] }[]
   names: { sheet: string; name: string }[]
-  charts: WorkbookChartEdit[]
+  /** `texts` are the titles as they were */
+  charts: (WorkbookChartEdit & { texts: TranslatableText[] })[]
   notes: { sheet: string; notes: SheetNote[]; changed: SheetNote[] }[]
   pages: ({ sheet: string } & Pick<SheetPageSetupState, 'header' | 'footer' | 'rightToLeft'>)[]
 }
@@ -573,7 +574,7 @@ export async function workbookTextEdits(
   const tooLong: Found[] = []
   const taken = new Set(sheets.map(({ name }) => name))
   const notes = new Map<SheetNote, SheetNote>()
-  const charts = new Map<string, WorkbookChartEdit>()
+  const charts = new Map<string, WorkbookTextEdits['charts'][number]>()
   const pages = new Map(sheets.map((sheet) => [sheet.name, structuredClone(sheet)]))
   const longPages = new Set<string>()
 
@@ -599,9 +600,10 @@ export async function workbookTextEdits(
       // the engine's own limit for a chart's titles
       if (value.length > 255) tooLong.push(text)
       else {
-        const { title, axisTitles } = charts.get(text.chart) ?? {}
+        const { title, axisTitles, texts = [] } = charts.get(text.chart) ?? {}
         charts.set(text.chart, {
           chartPath: text.chart,
+          texts: [...texts, text],
           ...(text.part === 'title' ? { title: value } : title !== undefined && { title }),
           ...(text.part !== 'title'
             ? { axisTitles: { ...axisTitles, [text.part]: value } }
@@ -681,7 +683,7 @@ export function workbookTextPlan({
           order: sheets.map(named),
         }
       : undefined,
-    chartEdits: charts,
+    chartEdits: charts.map(({ texts: _, ...edit }) => edit),
     noteStates: notes.map(({ sheet, notes }) => ({ sheetName: named(sheet), notes })),
     pageSetupStates: pages.map(({ sheet, ...page }) => ({ sheetName: named(sheet), ...page })),
   }

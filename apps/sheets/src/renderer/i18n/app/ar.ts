@@ -1125,6 +1125,7 @@ export const ar = {
   appTranslate: 'ترجمة',
   appGroupLanguage: 'اللغة',
   appTranslateTitle: 'ترجمة التحديد بالذكاء الاصطناعي',
+  appTranslateDocument: 'Translate document…',
   appNewCommentDetail: 'إضافة أو تحرير',
   appDeleteLabel: 'حذف',
   appNoteAtSelection: 'ملاحظة عند التحديد',

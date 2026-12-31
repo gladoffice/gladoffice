@@ -27,6 +27,7 @@ import type {
   SubtotalConfig,
 } from '../renderer/dialog-models'
 import type { HeaderFooterPair } from '../renderer/print-settings'
+import type { TranslateContext } from '../renderer/translate-document'
 import type { GoalSeekResult } from '../renderer/goal-seek'
 import type { CellsChoice, CellsMode } from '../renderer/insert-delete-cells'
 import type {
@@ -245,6 +246,8 @@ export interface ChromeActions {
   // A partly loaded workbook loads in full (started when none runs); resolves once that
   // ends. An AI's or a batch's export or Save As waits for it (spreadsheet.md, Formats and output).
   fullLoad(): Promise<void>
+  /// Review › Translate › Translate document… (docs/spec/translate-document.md)
+  translateContext(): TranslateContext | null
   focusGrid(): void
   // ---- Find and Replace ----
   findWorkbook(): Workbook | null
@@ -302,6 +305,7 @@ export type ChromeDialog =
   | { kind: 'consolidate' }
   | { kind: 'goto' }
   | { kind: 'zoom' }
+  | { kind: 'translate' }
   /// File › Document properties: the Info section (docs/spec/document-info.md)
   | { kind: 'document-properties' }
   | { kind: 'header-footer' }

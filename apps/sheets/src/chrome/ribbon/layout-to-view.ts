@@ -443,9 +443,15 @@ export const REVIEW: RibbonTab = {
           'appTranslate',
           '文',
           'appTranslateTitle',
-          () =>
-            SHEETS_TRANSLATE_LANGUAGES.map((language) => ({ value: language, label: language })),
-          { ai: true, values: true, pick: (language) => `ai-run:${language}` },
+          ({ t }) => [
+            ...SHEETS_TRANSLATE_LANGUAGES.map((language) => ({ value: language, label: language })),
+            { value: 'document', label: t('appTranslateDocument') },
+          ],
+          {
+            ai: true,
+            values: true,
+            pick: (value) => (value === 'document' ? 'translate-document-open' : `ai-run:${value}`),
+          },
         ),
       ],
     },

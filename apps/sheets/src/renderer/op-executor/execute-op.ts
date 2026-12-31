@@ -59,6 +59,7 @@ import { bringFilter, filtersOn, tableAround } from '../univer-sync/grid-filters
 import { refuseTakenDefinedName } from '../workbook-names'
 import { aiBulkUndoGate, holdsVisuals } from '../univer-state'
 import { inOneStep } from '../undo-batch'
+import { setNote } from '../set-note'
 import { lazyGateFailure, editPivotTarget } from '../plan-operations'
 import { commandLines } from '../line-moves'
 import { tableLinesFailure } from '../sheet-gates'
@@ -682,29 +683,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     )
     if (removed === 0) return
   } else if (op.op === 'set_note') {
-    const target = sheetById(op.sheetId)
-    const noteRange = target.getRange(op.address)
-    // The note facade writes mutations without history: take one undo step (sheets-agent.md, Undo).
-    const before = noteRange.getNote()
-    const cell = parseAddress(op.address)
-    const after =
-      op.text === null
-        ? null
-        : {
-            // the save tells an edited note of the file from a new one by its id
-            id: before?.id ?? crypto.randomUUID(),
-            row: cell.row,
-            col: cell.column,
-            width: 220,
-            height: 90,
-            note: op.text,
-          }
-    const showNote = (note: typeof before) => () => {
-      if (note) noteRange.createOrUpdateNote(note)
-      else if (noteRange.getNote()) noteRange.deleteNote()
-    }
-    showNote(after)()
-    pushVisualUndo(runtime, { undo: showNote(before && { ...before }), redo: showNote(after) })
+    const { row, column } = parseAddress(op.address)
+    setNote(runtime, sheetById(op.sheetId), row, column, op.text)
   } else {
     const edit = await buildAiChartEdit(ctx.visualContext(), state, workbook, op)
     run.write(() => ctx.chartEditRef.current(op.chartPath, edit))

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Review › Translate › Translate document… (docs/spec/translate-document.md): the document as it
 // is now, translated as a file, opened as a copy or read back in place as one undo step.
-import type { DocumentTexts } from './ai/texts-tool'
 import { askProvider } from '@gladoffice/ai-web/ask-provider'
 import {
   DocumentChangedError,
@@ -14,7 +13,12 @@ import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
 import { officeTexts, writeOfficeTexts } from '@gladoffice/docs-core/office-texts'
 import { readSections } from '@gladoffice/docx-engine'
 import type { Lang } from '@gladoffice/i18n'
-import { providerTranslator, translateTexts } from '@gladoffice/i18n/translate-texts'
+import type { TextsToWrite } from '@gladoffice/i18n/texts-op'
+import {
+  providerTranslator,
+  translateTexts,
+  type TranslatableText,
+} from '@gladoffice/i18n/translate-texts'
 import { aiGenerationNow } from '@gladoffice/platform/ai-mode'
 import type { Transaction } from '@tiptap/pm/state'
 import { docsMimeType } from '../web/docs-formats'
@@ -67,6 +71,12 @@ export async function translateOpenDocument(
   if (!vm.editor.isEditable) throw new DocumentChangedError()
   vm.editor.view.dispatch(tr)
   return result
+}
+
+export interface DocumentTexts {
+  read(): Promise<readonly TranslatableText[]>
+  /** the edit, or why there is none */
+  write(given: TextsToWrite): Promise<Transaction | string>
 }
 
 /** The assistant's side: it reads the texts and writes its translation. */

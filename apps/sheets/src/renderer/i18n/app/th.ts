@@ -1123,6 +1123,7 @@ export const th = {
   appTranslate: 'แปล',
   appGroupLanguage: 'ภาษา',
   appTranslateTitle: 'แปลส่วนที่เลือกด้วย AI',
+  appTranslateDocument: 'Translate document…',
   appNewCommentDetail: 'เพิ่มหรือแก้ไข',
   appDeleteLabel: 'ลบ',
   appNoteAtSelection: 'บันทึกย่อที่ตำแหน่งที่เลือก',

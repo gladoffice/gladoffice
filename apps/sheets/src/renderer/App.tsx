@@ -449,6 +449,7 @@ export function App({
         opExecutorContext,
         handleAiCitationRef,
         docInfo: () => chrome.docInfo,
+        captureTexts: () => chrome.captureTexts,
       }),
     // The controller's mutable workbook/selection state lives in refs. Remounting
     // on every React render would lose a run's frozen selection and receipts.
@@ -901,6 +902,8 @@ export function App({
     toggleStatusBarStat,
     isCellEditing,
     runAiPreset,
+    askAi,
+    opExecutorContext,
     sortColumnOptions,
     definedNameRows,
     handleDefinedNameAction,
