@@ -111,7 +111,9 @@ test('a video exported at 60 fps has 60 frames a second, with its sound', async 
   await expect(dialog.locator('[data-video-summary]')).toContainText(`${frames} frames`)
   const got = await readBack(page, await exportFile(page, dialog, testInfo))
   expect(got.frames).toBe(frames)
-  expect(Math.abs(got.duration - plan.duration / 1000)).toBeLessThan(1 / 60 + 0.05)
+  // the picture's length is its frames; the sound ends in whole AAC packets of 21 ms after the
+  // encoder's own delay, 97 packets for 2 s on a Mac (69 ms over)
+  expect(Math.abs(got.duration - plan.duration / 1000)).toBeLessThan(0.1)
   expect(got.audio).toBe(true)
 })
 
