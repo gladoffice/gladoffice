@@ -454,6 +454,8 @@ Tests:
   `a bare equation left alone in a list item stays inline, beside its marker`,
   `a bare equation alone in a table cell is a display equation`,
   `a display equation in a paragraph has the font of a display equation block`
+- `packages/docx-engine/tests/mathtype-roundtrip.test.ts`: `gives a standalone MathType equation the
+spacing of its paragraph`
 - `apps/docs/tests/svelte-insert.test.ts`: `re-editing a display equation beside text keeps its
 m:oMathPara`
 - `apps/docs/tests/ai-formula.test.ts`: `an AI rewrite of the text beside a display equation keeps

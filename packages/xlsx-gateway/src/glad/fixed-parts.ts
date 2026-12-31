@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The package parts Sheets' reader and save planner open by a fixed name rather than
 // through a relationship (docs/spec/editors/spreadsheet.md, Part names in any letter case).
-// Shared by the cheap check before an open (engine-tasks.ts) and the renames (part-case.ts).
+// Shared by the cheap check before an open (part-case-check.ts) and the renames (part-case.ts).
 
 /**
  * Fixed name → the relationship type (its last path segment) that names the part, or

@@ -9,6 +9,8 @@
   import { dropdownOf } from '@gladoffice/ui/menu-position'
   import { plainClick } from '@gladoffice/ui/plain-click'
   import { dismissPopover } from '@gladoffice/ui/popover-dismiss'
+  import { openFromCloud } from '../cloud/commands'
+  import { cloudHere } from '../cloud/here'
   import { fileTile } from '../icons'
   import { homeCategories } from '../file-kind'
   import { newCardRoute } from '../new-links'
@@ -164,6 +166,18 @@
         openFiles()
       }}><span>{t('openFile')}</span><span class="new-tab-shortcut">{shortcut}</span></button
     >
+    {#if cloudHere}
+      <button
+        class="new-tab-open"
+        type="button"
+        role="menuitem"
+        data-opens-document
+        onclick={() => {
+          close(false)
+          void openFromCloud()
+        }}><span>{t('openFromCloudMenu')}</span></button
+      >
+    {/if}
   </div>
 {/if}
 

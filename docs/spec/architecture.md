@@ -1581,8 +1581,8 @@ listed pages, each with its own headers` and `a page may be framed by the app on
 submit no form` (`apps/desktop/scripts/app-web.test.mjs`); Chromium and Firefox
         `e2e/web/outside-content.spec.ts`.
     - An embed's iframe of the app's own pages is refused (editors/design-objects.md,
-      Embeds). An SVG opened in the SVG Vector editor passes an allowlist and loads
-      nothing from another site (svg-editor.md, Import safety). An e-book page's frames,
+      Embeds). An SVG opened in the SVG Vector editor passes an allowlist, is drawn from its
+      parsed elements and loads nothing from another site (svg-editor.md, Import safety). An e-book page's frames,
       objects and embeds are renamed and the page carries `frame-src 'none'; child-src
 'none'; object-src 'none'` (viewers.md, E-book; `packages/ebook/tests/frames.test.ts`).
     - A HyperFrames composition (video.md, 5, Import) is cleaned of everything active and
@@ -1596,7 +1596,9 @@ submit no form` (`apps/desktop/scripts/app-web.test.mjs`); Chromium and Firefox
     - Trusted Types do not stop this class: our `svelte-html` policy funnels the sinks and
       passes its input through (the XML and whole-document parses also go through it, so
       it cannot sanitise them all). Enforcement (below) refuses the sinks that go round it.
-  - **Connections narrowed at startup** (owner decision, 2026-11-13; security review).
+  - **Connections narrowed at startup** (owner decision, 2026-11-13; security review; a build
+    with Google Drive has one more file that connects, a worker with a policy of its own:
+    [cloud-storage.md](cloud-storage.md), 3).
     `_headers` keeps a broad `connect-src` (`'self' blob: https:` and local http): a static
     file cannot know the hosts a user adds. Every page of the app on the web (the shell
     and each editor frame; not the content origin's pages, which
@@ -3070,7 +3072,7 @@ The code shared by the web app, the desktop app, the npm packages and the CLI li
 **core packages**. They run in Node without a browser and without a UI framework:
 
 - `agent-core`, `audio-core`, `bridge-protocol`, `diagram-core`, `docs-core`, `gladdoc`, `gladformat`, `gladsheet`, `i18n`, `markdown-docx`,
-  `geo`, `model-library`, `music-core`, `ooxml-repair`, `pipelines`, `scene3d-core`, `sheets-core`, `subtitles-core`;
+  `geo`, `model-library`, `music-core`, `ooxml-repair`, `pipelines`, `scene3d-core`, `sheets-core`, `subtitles-core`, `cloud-storage`;
 - the engines: `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`,
   `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`.
 

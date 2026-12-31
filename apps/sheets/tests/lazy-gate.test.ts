@@ -9,6 +9,7 @@ import {
   proposeOperations,
   type PlanContext,
 } from '../src/renderer/plan-operations'
+import { rewriteAfterWriteError } from '../src/renderer/plan-operations/gates'
 import type { LazyWorkbookState } from '../src/renderer/univer-state'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 
@@ -90,16 +91,21 @@ describe('lazyGateError', () => {
   )
 
   it.each([
-    { op: 'delete_rows', row: 20, count: 12 },
-    { op: 'delete_cols', column: 'B', count: 1 },
-    { op: 'insert_cols', column: 'B', count: 1 },
+    { op: 'insert_cells', range: 'A2:A3', shift: 'down' },
+    { op: 'subtotal', range: 'A1:C5', groupBy: 'A', columns: ['C'], function: 'sum' },
   ] as const)('blocks $op on the source sheet of a PivotTable, which the save refuses', (op) => {
     const state = lazyState({
       pivotDefinitions: new Map([['xl/pivotTables/pivotTable1.xml', { sourceSheet: 'data' }]]),
     })
+    for (const lines of [
+      { op: 'delete_rows', row: 20, count: 12 },
+      { op: 'delete_cols', column: 'B', count: 1 },
+      { op: 'insert_cols', column: 'B', count: 1 },
+    ] as const)
+      expect(lazyGateFailure(state, { ...lines, sheetId: 'sh1' })).toBeNull()
     const gate = lazyGateFailure(state, { ...op, sheetId: 'sh1' } as WorkbookOperation)
     expect(gate?.reason).toContain('PivotTable reads its source data from "Data"')
-    expect(gate?.messageKey).toBe('appPivotSourceNoStructural')
+    expect(gate?.messageKey).toBe('appPivotSourceStays')
     // without loaded definitions, or on another sheet, nothing is blocked
     expect(lazyGateFailure(lazyState(), { ...op, sheetId: 'sh1' } as WorkbookOperation)).toBeNull()
   })
@@ -484,6 +490,79 @@ describe('proposeOperations: gate rejection (lazy workbook)', () => {
       'test',
     )
     expect(disjoint.ok).toBe(true)
+  })
+
+  const rewrites = {
+    replace: { op: 'find_replace', sheetId: 'sh1', range: 'A1:B9', find: 'Old', replace: 'New' },
+    sort: { op: 'sort_range', sheetId: 'sh1', range: 'A1:B9', byColumn: 'A', order: 'asc' },
+    dedupe: { op: 'remove_duplicates', sheetId: 'sh1', range: 'A1:B9' },
+  } as const
+  it.each<[string, WorkbookOperation, WorkbookOperation]>([
+    ['fill', { op: 'fill_range', sheetId: 'sh1', source: 'D1', target: 'A1:A5' }, rewrites.replace],
+    ['copy', { op: 'copy_range', sheetId: 'sh1', source: 'D1:D5', target: 'B2' }, rewrites.replace],
+    ['clear', { op: 'clear_range', sheetId: 'sh1', range: 'B3:C4' }, rewrites.replace],
+    ['clear', { op: 'clear_range', sheetId: 'sh1', range: 'B3:C4' }, rewrites.sort],
+    ['fill', { op: 'fill_range', sheetId: 'sh1', source: 'D1', target: 'A1:A5' }, rewrites.sort],
+    ['write', { op: 'set_cell', sheetId: 'sh1', address: 'A2', value: 'x' }, rewrites.sort],
+    ['write', { op: 'set_cell', sheetId: 'sh1', address: 'A2', value: 'x' }, rewrites.dedupe],
+  ])('refuses to rewrite cells that an earlier %s of the batch changes', (_name, first, then) => {
+    const both = proposeOperations(lazyContext(lazyState()), [first, then], 'test')
+    expect(both).toMatchObject({ ok: false, error: expect.stringMatching(/separate batch/) })
+    const apart = { ...then, range: 'D1:E9', ...('byColumn' in then && { byColumn: 'D' }) }
+    const elsewhere = proposeOperations(
+      lazyContext(lazyState()),
+      [first, apart as WorkbookOperation],
+      'test',
+    )
+    expect(elsewhere).toMatchObject({ ok: true })
+  })
+
+  it('refuses a find_replace where a move puts cells that the batch filled before', () => {
+    const fill: WorkbookOperation = {
+      op: 'fill_range',
+      sheetId: 'sh1',
+      source: 'E1',
+      target: 'D1:D2',
+    }
+    const move: WorkbookOperation = {
+      op: 'move_range',
+      sheetId: 'sh1',
+      source: 'D1:D2',
+      target: 'A1',
+    }
+    expect(rewriteAfterWriteError([fill, move, rewrites.replace])).toMatch(/earlier fill_range/)
+    expect(rewriteAfterWriteError([move, rewrites.replace])).toBeNull()
+  })
+
+  it('lets two bulk steps over the same cells run in order', () => {
+    const range = 'A1:A5000'
+    expect(
+      rewriteAfterWriteError([
+        { op: 'fill_range', sheetId: 'sh1', source: 'D1', target: range },
+        { ...rewrites.replace, range },
+      ]),
+    ).toBeNull()
+    expect(
+      rewriteAfterWriteError([
+        { op: 'set_cell', sheetId: 'sh1', address: 'A2', value: 'x' },
+        { ...rewrites.sort, range },
+      ]),
+    ).toMatch(/separate batch/)
+  })
+
+  it('refuses a picture placed in a cell whose content the same batch writes', () => {
+    const picture = {
+      op: 'add_image',
+      sheetId: 'sh1',
+      path: 'a.png',
+      anchorCell: 'B2',
+      placement: 'inCell',
+    } as const
+    const replace = { ...rewrites.replace, range: 'B2:B4' }
+    expect(rewriteAfterWriteError([picture, replace])).toMatch(/separate batch/)
+    const cell = { op: 'set_cell', sheetId: 'sh1', address: 'B2', value: 9 } as const
+    expect(rewriteAfterWriteError([cell, picture])).toMatch(/separate batch/)
+    expect(rewriteAfterWriteError([cell, { ...picture, placement: undefined }])).toBeNull()
   })
 
   it('still proposes the same ops on non-gated sheets', () => {

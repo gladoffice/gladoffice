@@ -428,6 +428,12 @@ export function recordChanges(
     return [olds, is]
   }
 
+  /** The paragraph keeps its bookmarks, as its text is not joined with other text. */
+  function takeAnchors(item: Item, from: PmNode) {
+    const { type, attrs, content } = item.node
+    item.node = type.create({ ...attrs, ...joinedAnchors(from, type.create(attrs)) }, content)
+  }
+
   /** The anchors of an own mark that is gone pass to the next mark, as in a join. */
   function keepAnchors(was: Item[], is: Item[]) {
     const left = new Set(is.map(({ match, own }) => match ?? own))
@@ -435,10 +441,7 @@ export function recordChanges(
     for (const item of was) {
       if (item.kind === 'block') gone = null
       if (item.kind !== 'mark') continue
-      if (gone) {
-        const attrs = { ...item.node.attrs, ...joinedAnchors(gone, item.node) }
-        item.node = item.node.type.create(attrs, item.node.content)
-      }
+      if (gone) takeAnchors(item, gone)
       gone = isOwn(item) && !left.has(item) ? item.node : null
     }
   }
@@ -549,8 +552,7 @@ export function recordChanges(
         ...(now?.match ? [now.match] : now?.kind === 'block' ? [now] : []),
       ])
       if (!was || nextOf(behind) === was) return
-      const attrs = { ...was.node.attrs, ...joinedAnchors(own.node, was.node) }
-      was.node = was.node.type.create(attrs, was.node.content)
+      takeAnchors(was, own.node)
       item.bare = true
     })
   }

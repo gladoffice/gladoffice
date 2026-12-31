@@ -3,6 +3,7 @@
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
 import { barMisfit, MAX_BARS, MAX_TEMPO_AT } from '../file'
 import {
+  DRUM_PRESETS,
   TICKS_PER_WHOLE,
   VOICE_NUMBERS,
   barEvents,
@@ -28,6 +29,7 @@ import {
   type Track,
   type VoiceNo,
 } from '../model'
+import { setBarClef } from '../clefs'
 import { mapBarCurves } from '../curves'
 import { units, cutToBar, overwrite, takeTicks, startOf } from '../voice-edit'
 import type { BarsClip, NotesClip } from '../clipboard'
@@ -495,6 +497,8 @@ export function paste(doc: MusicDoc, op: Extract<MusicOp, { op: 'paste' }>): str
       const empty = filled.every((e) => e.pitch === null && Object.keys(e).length === 2)
       if (empty) delete bar.notes[t.id]
       else bar.notes[t.id] = filled
+      const clef = source.clefs?.[i]
+      if (clef && !DRUM_PRESETS.includes(t.instrument.preset)) setBarClef(bar, t.id, clef)
     })
     if (source.chords) {
       const chords = source.chords.filter((c) => c.beat <= context.timeSig[0])

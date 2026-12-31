@@ -138,6 +138,7 @@
     {disabled}
     label={t(label)}
     onCommit={(value) => setChars(key, value ?? 0)}
+    onRetyped={() => touched.add(key)}
     onEnter={apply}
   />
 {/snippet}
@@ -259,7 +260,7 @@
       <div class="font-dialog-row">
         {#each indents as [key, label]}
           <label
-            >{t(label)}<span class="para-num" oninput={() => touched.add(key)}
+            >{t(label)}<span class="para-num"
               >{#if draft.chars[key] !== undefined}{@render charsField(key, label, (twips) => {
                   draft[key] = twips
                 })}{:else}<LengthInput
@@ -268,7 +269,7 @@
                   max={pageWidth}
                   {disabled}
                   ariaLabel={t(label)}
-                  live
+                  onRetyped={() => touched.add(key)}
                   onCommit={(value) => {
                     draft[key] = value ?? 0
                     touched.add(key)
@@ -294,7 +295,7 @@
           /></label
         >
         <label
-          >{t('appParaBy')}<span class="para-num" oninput={() => touched.add('special')}
+          >{t('appParaBy')}<span class="para-num"
             >{#if draft.chars.special !== undefined && draft.special.special !== 'none'}{@render charsField(
                 'special',
                 'appParaBy',
@@ -307,7 +308,7 @@
                 max={pageWidth}
                 disabled={disabled || draft.special.special === 'none'}
                 ariaLabel={t('appParaBy')}
-                live
+                onRetyped={() => touched.add('special')}
                 onCommit={(value) => {
                   draft.special.by = value ?? 0
                   touched.add('special')

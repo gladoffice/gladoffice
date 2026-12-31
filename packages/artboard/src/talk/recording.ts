@@ -2,7 +2,10 @@
 // A deck's show settings and recorded talk as a file holds them (docs/format/glad.md, A
 // recorded talk).
 
-const VOICE = /^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/]+={0,2}$/
+import { TALK_CORNERS, TALK_SHAPES, TALK_SIZES } from '../types-show'
+
+export const VOICE = /^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/]+={0,2}$/
+export const PICTURE = /^data:video\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/]+={0,2}$/
 /** what the show's pen writes (InkLayer.svelte) */
 const STROKE = /^M-?\d+ -?\d+( L-?\d+ -?\d+)*$/
 /** ms no talk is longer than: a damaged length would make millions of scenes */
@@ -11,13 +14,43 @@ const ms = (v: unknown): v is number => typeof v === 'number' && Number.isFinite
 const list = (v: unknown, ok: (o: Record<string, unknown>) => boolean) =>
   Array.isArray(v) && v.every((o) => typeof o === 'object' && o !== null && ok(o))
 
+/** clips in order of time, each within the recording */
+const clips = (v: unknown, src: RegExp, duration: number) =>
+  list(
+    v,
+    (c) =>
+      typeof c.src === 'string' &&
+      src.test(c.src) &&
+      ms(c.at) &&
+      ms(c.duration) &&
+      c.at + c.duration <= duration,
+  ) && (v as { at: number }[]).every((c, k, all) => !k || c.at >= all[k - 1]!.at)
+
+const absentOr = (v: unknown, names: readonly string[]) =>
+  v === undefined || names.includes(v as string)
+
+const validCamera = (v: unknown, duration: number) => {
+  const c = v as Record<string, unknown> | null
+  return (
+    typeof c === 'object' &&
+    c !== null &&
+    clips(c.clips, PICTURE, duration) &&
+    absentOr(c.corner, TALK_CORNERS) &&
+    absentOr(c.size, TALK_SIZES) &&
+    absentOr(c.shape, TALK_SHAPES) &&
+    (c.hidden === undefined ||
+      (Array.isArray(c.hidden) && c.hidden.every((id) => typeof id === 'string')))
+  )
+}
+
 /** a well-formed recording: times in order, on its own clock */
 function validRecording(v: unknown): boolean {
   const r = v as Record<string, unknown> | null
   if (typeof r !== 'object' || r === null || !ms(r.duration) || r.duration > DAY) return false
   const { duration } = r
   return (
-    (r.voice === undefined || (typeof r.voice === 'string' && VOICE.test(r.voice))) &&
+    (r.voice === undefined || clips(r.voice, VOICE, duration)) &&
+    (r.camera === undefined || validCamera(r.camera, duration)) &&
     list(
       r.slides,
       (s) =>

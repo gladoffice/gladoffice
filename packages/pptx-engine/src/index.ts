@@ -12,7 +12,8 @@ import { commonEnds } from './glad/text-ends'
 export { commonEnds } from './glad/text-ends'
 import { withMasterFrames } from './glad/layout-frames'
 import { checkParts, typesUntouched } from './glad/save-check'
-import { inSection, withRelationshipPrefix } from './glad/new-parts'
+import { inSection } from './glad/new-parts'
+import { withRelationshipPrefix } from './glad/quotes'
 import { slideInOrder } from './glad/slide-order'
 import { scaleTableGrid } from './glad/table-scale'
 import { liesOnItsSide } from './glad/lying'
@@ -521,6 +522,7 @@ export {
 } from './notes'
 import { unescapeXml } from './notes'
 export { isPresetShapeType } from './preset-shape-types'
+export { getCommentThreads, threadsPart, type CommentThread } from './glad/threaded-comments'
 export {
   getSlideComments,
   addSlideComment,

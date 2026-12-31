@@ -4,6 +4,7 @@
  * into a notes track that plays exactly what the arranger made of it.
  */
 import { arrange, barIndexAt } from './arrange'
+import { heldClefs } from './clefs'
 import { IMPORT_REVERB_SEND } from './interchange/import-mix'
 import {
   DRUM_PRESETS,
@@ -257,7 +258,7 @@ export function trackTranspose(doc: MusicDoc, trackId: string): number {
 /**
  * The clef a notes track's staff shows (docs/spec/music.md, Tracks › Clef): its own, else
  * bass when most of its notes, as the staff writes them, lie below middle C, else treble; with no note yet, the clef
- * its instrument's range sits in. A drum voice has the percussion staff.
+ * its instrument's range sits in. Notes read in a clef change do not count: they are not on it. A drum voice has the percussion staff.
  */
 export function trackClef(
   doc: MusicDoc,
@@ -271,8 +272,8 @@ export function trackClef(
   const middle = 60 + transpose
   let low = 0
   let all = 0
-  for (const section of doc.sections)
-    for (const bar of section.bars)
+  for (const [bar, { held }] of heldClefs(doc))
+    if (!held[trackId])
       for (const event of bar.notes[trackId] ?? [])
         if (event.pitch !== null) {
           all++

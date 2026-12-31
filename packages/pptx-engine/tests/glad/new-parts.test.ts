@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import {
   addElement,
   addPicture,
   copySlide,
   createBlankPptx,
+  deleteSlide,
   duplicateSlide,
   getSections,
   groupElements,
@@ -13,6 +14,7 @@ import {
   openPptx,
   pasteSlide,
   savePptx,
+  ensurePageMaster,
   setSections,
 } from '../../src/glad'
 import { ensureBuiltinLayout } from '../../src/builtin-layouts'
@@ -86,10 +88,77 @@ it('a master that differs only in its picture comes along with the slide', async
     pasteSlide(target!, 0, slide, { keepSourceFormatting: true })
   const masters = () =>
     [...target!.archive.entries.keys()].filter((p) => /slideMasters\/[^/]*\.xml$/.test(p))
-  paste()
+  // a browser has no global Buffer
+  vi.stubGlobal('Buffer', undefined)
+  try {
+    paste()
+  } finally {
+    vi.unstubAllGlobals()
+  }
   expect(masters()).toHaveLength(2)
   paste()
   expect(masters()).toHaveLength(2)
+})
+
+it('a master that differs only in the address of a linked picture comes along with the slide', async () => {
+  const [target, source] = await Promise.all(
+    ['one', 'two'].map(async (logo) => {
+      const deck = await openPptx(await createBlankPptx())
+      const rels = 'ppt/slideMasters/_rels/slideMaster1.xml.rels'
+      const image = `<Relationship Id="rId99" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="https://example.com/?logo=${logo}&amp;size=2" TargetMode="External"/></Relationships>`
+      const linked = deck.archive.readText(rels)!.replace('</Relationships>', image)
+      deck.archive.entries.set(rels, Buffer.from(linked))
+      return deck
+    }),
+  )
+  const masters = () =>
+    [...target!.archive.entries.keys()].filter((p) => /slideMasters\/[^/]*\.xml$/.test(p))
+  for (let i = 0; i < 2; i++) {
+    pasteSlide(target!, 0, copySlide(source!, 0)!, { keepSourceFormatting: true })
+    expect(masters()).toHaveLength(2)
+  }
+})
+
+it('a master that declares the prefix on its layouts only comes once, a save between too', async () => {
+  const source = await openPptx(await createBlankPptx())
+  const text = source.archive.readText(MASTER)!.replace('<p:cSld', '<p:cSld name="Other"')
+  const declared = / xmlns:r="[^"]*"/.exec(text)![0]
+  const local = text.replace(declared, '').replace(/<p:sldLayoutId /g, `<p:sldLayoutId${declared} `)
+  source.archive.entries.set(MASTER, Buffer.from(local))
+  let target = await openPptx(await createBlankPptx())
+  for (let i = 0; i < 2; i++) {
+    pasteSlide(target, 0, copySlide(source, 0)!, { keepSourceFormatting: true })
+    target = await openPptx(await savePptx(target))
+    const masters = [...target.archive.entries.keys()].filter((p) =>
+      /slideMasters\/[^/]*\.xml$/.test(p),
+    )
+    expect(masters).toHaveLength(2)
+  }
+})
+
+it('a presentation that declares the relationship prefix on its entries is saved with it on the root', async () => {
+  const PRES = 'ppt/presentation.xml'
+  const other = await openPptx(await createBlankPptx())
+  const master = other.archive.readText(MASTER)!.replace('<p:cSld', '<p:cSld name="Other"')
+  other.archive.entries.set(MASTER, Buffer.from(master))
+  const edits: ((deck: Awaited<ReturnType<typeof openPptx>>) => unknown)[] = [
+    (deck) => insertSlideWithLayout(deck, 0, listLayouts(deck.archive)[0]!.path),
+    (deck) => duplicateSlide(deck, 0),
+    (deck) => pasteSlide(deck, 0, copySlide(other, 0)!, { keepSourceFormatting: true }),
+    (deck) => ensurePageMaster(deck.archive, 'handout'),
+  ]
+  for (const edit of edits) {
+    const deck = await openPptx(await createBlankPptx())
+    const text = deck.archive.readText(PRES)!
+    const declared = / xmlns:r="[^"]*"/.exec(text)![0]
+    const local = text
+      .replace(declared, '')
+      .replace(/<p:sld(?:Master)?Id /g, (tag) => tag.trimEnd() + declared + ' ')
+    deck.archive.entries.set(PRES, Buffer.from(local))
+    expect(edit(deck)).toBeTruthy()
+    const saved = await openPptx(await savePptx(deck))
+    expect(/<p:presentation [^>]*>/.exec(saved.archive.readText(PRES)!)![0]).toContain(declared)
+  }
 })
 
 it('a slide added with a layout is in the section of the slide before it', async () => {
@@ -101,6 +170,28 @@ it('a slide added with a layout is in the section of the slide before it', async
   const saved = await openPptx(await savePptx(opened))
   expect(getSections(saved)[0]!.slideIndices).toEqual([0, 1])
   expect(saved.archive.readText('ppt/presentation.xml')!.match(/<p14:sldId /g)).toHaveLength(2)
+})
+
+it('slide entries written with an end tag take a new slide in their place, and go with their slide', async () => {
+  const PRES = 'ppt/presentation.xml'
+  const opened = await openPptx(await createBlankPptx())
+  duplicateSlide(opened, 0)
+  setSections(opened, [
+    { id: '{11111111-2222-3333-4444-555555555555}', name: 'One', slideIndices: [0] },
+    { id: '{11111111-2222-3333-4444-666666666666}', name: 'Two', slideIndices: [1] },
+  ])
+  const long = opened.archive
+    .readText(PRES)!
+    .replace(/<(p(?:14)?:sldId)( [^>]*)\/>/g, '<$1$2></$1>')
+  opened.archive.entries.set(PRES, Buffer.from(long))
+  const deck = await openPptx(await savePptx(opened))
+  insertSlideWithLayout(deck, 0, listLayouts(deck.archive)[0]!.path)
+  const sections = async () =>
+    getSections(await openPptx(await savePptx(deck))).map((s) => s.slideIndices)
+  expect(await sections()).toEqual([[0, 1], [2]])
+  expect(deleteSlide(deck, 0)).toBe(true)
+  expect(await sections()).toEqual([[0], [1]])
+  expect(deck.archive.readText(PRES)!.match(/<p14:sldId /g)).toHaveLength(2)
 })
 
 it('a duplicate without its text has none in its groups either', async () => {

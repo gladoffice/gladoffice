@@ -56,30 +56,48 @@ export function heldBook(opened: OpenedPptx, { el, frame, slide }: Framed): Held
 }
 
 /** The workbooks of the charts in `base`, read before the save changes anything in `opened`, and
- * those that charts brought from another deck */
+ * those that charts brought from another deck. `firsts` gets the charts whose data the save changes
+ * (`PptxSource.firstCharts`). */
 export function chartBooks(
   opened: OpenedPptx,
   base?: PptxBase,
   cachedCharts?: Set<string>,
+  firsts = new Map<string, ChartBook>(),
 ): ChartBooks {
-  const byId = new Map<string, HeldBook>()
-  const byMark = new Map<unknown, HeldBook[]>()
+  type Known = HeldBook & { id?: string }
+  const byId = new Map<string, Known>()
+  const byMark = new Map<unknown, Known[]>()
+  const first = (el: ChartElement, now: ChartBook, from?: string) => {
+    const book = firsts.get(el.id) ?? firsts.get(from ?? '') ?? now
+    firsts.set(el.id, book)
+    return book
+  }
+  /** a chart that went in an earlier save, after its data had changed */
+  const gone = (el: ChartElement): Known | undefined => {
+    const book = firsts.get(el.id)
+    return book?.rel && { book, data: '' }
+  }
   for (const framed of base ? framesIn(opened, base) : []) {
-    const held = heldBook(opened, framed)
-    if (!held) continue
+    const book = heldBook(opened, framed)
+    if (!book) continue
+    const held = { ...book, id: framed.el.id }
     if (held.book.rel) cachedCharts?.delete(framed.el.id)
     else cachedCharts?.add(framed.el.id)
     byId.set(framed.el.id, held)
     const mark = chartMark(framed.el)
     byMark.set(mark, [...(byMark.get(mark) ?? []), held])
   }
-  return (el, chart) => {
+  const put = (el: ChartElement, chart: string) => {
     const data = dataOf(el)
     const mark = chartMark(el)
     // a copy the file has not got yet starts from the one it equals: another may have been edited
     const alike = mark === undefined ? [] : (byMark.get(mark) ?? [])
-    const held =
-      byId.get(el.id) ?? alike.find((h) => h.data === data) ?? alike[0] ?? broughtBook(el)
+    const held: Known | undefined =
+      byId.get(el.id) ??
+      gone(el) ??
+      alike.find((h) => h.data === data) ??
+      alike[0] ??
+      broughtBook(el)
     // Undo can bring back a chart after its slide and part have left the package.
     if (!held && cachedCharts?.has(el.id)) {
       const made = chartBook(opened.archive, chart)
@@ -88,8 +106,15 @@ export function chartBooks(
       opened.archive.entries.set(chart, new TextEncoder().encode(xml))
       return { kept: true }
     }
-    return held
-      ? { kept: putChartBook(opened, chart, held.book, held.data === data), descr: held.descr }
-      : noChartBooks(el, chart)
+    if (!held) return noChartBooks(el, chart)
+    const sameData = held.data === data
+    const from = sameData ? held.book : first(el, held.book, held.id)
+    return {
+      kept: putChartBook(opened, chart, held.book, sameData, false, from),
+      descr: held.descr,
+    }
   }
+  return Object.assign(put, {
+    first: (el: ChartElement, part: string) => first(el, chartBook(opened.archive, part)),
+  })
 }

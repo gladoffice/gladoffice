@@ -20,7 +20,7 @@
   import { getRenderBridge, glowLayers, hasRenderBridge, textCss, type TextToggle } from './bridge'
   import { isList, LIST_INDENT, listMarker, markerCss, paragraphMarkers } from '../../text/list'
   import { fitted, nextShrinkStep } from '../../text/autofit'
-  import { cased, warpGlyphs, warpLength, warpPath } from '../../text/warp'
+  import { cased, glyphRuns, warpGlyphs, warpLength, warpPath } from '../../text/warp'
   import { effectsOf } from '../../animation/effects'
   import { SHEEN_COPY, textMark } from '../../animation/parts'
   import { navRunCss } from '../../text/nav-state'
@@ -45,16 +45,6 @@
   const warp = $derived(!editing && el.warp ? warpPath(view) : null)
   /** an envelope warp: each glyph stretched between the preset's lines */
   const glyphs = $derived(!editing && el.warp && !warp ? warpGlyphs(view) : null)
-  /** the glyphs of each run: a linked run is one link, not one a letter */
-  const glyphRuns = $derived.by(() => {
-    const out: NonNullable<typeof glyphs>[] = []
-    for (const g of glyphs ?? []) {
-      const last = out.at(-1)
-      if (last?.[0]!.style === g.style) last.push(g)
-      else out.push([g])
-    }
-    return out
-  })
   const uid = $props.id()
   const warpId = `artboard-warp-${uid}`
   /** a highlight or an underline the runs carry (docs/spec/motion.md, 9.7) */
@@ -508,11 +498,15 @@
     style:overflow="visible"
     style:filter={svgFilter}
   >
-    {#each glyphRuns as run, r (r)}{@const link = runLinkAttrs(view, run[0]!.style)}<g
+    {#each glyphRuns(glyphs) as run, i (i)}
+      {@const link = runLinkAttrs(view, run[0]!.style)}
+      <g
         data-link-page={own(link.page)}
         data-link-url={own(link.url)}
         data-link-show={own(link.show)}
-        >{#each run as g, i (i)}<text
+      >
+        {#each run as g, j (j)}
+          <text
             transform="matrix({g.matrix.join(' ')})"
             font-family={fontStack(g.style.fontFamily)}
             font-size={g.style.fontSize}
@@ -526,8 +520,10 @@
             stroke={view.strokeWidth && view.strokeColor ? view.strokeColor : undefined}
             stroke-width={view.strokeWidth && view.strokeColor ? view.strokeWidth : undefined}
             paint-order="stroke">{g.char}</text
-          >{/each}</g
-      >{/each}
+          >
+        {/each}
+      </g>
+    {/each}
   </svg>
 {:else if list}
   <div bind:this={node} style={boxCss}>

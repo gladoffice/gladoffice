@@ -96,9 +96,6 @@ function textHolder(node: HTMLElement): Element | null {
   return null
 }
 
-const SVG_NS = 'http://www.w3.org/2000/svg'
-const XHTML_NS = 'http://www.w3.org/1999/xhtml'
-
 /**
  * Static markup of one page (the same renderer as the canvas). Elements with a link become
  * `<a>`: page links get `hrefFor(pageId, via)` (null = the page is gone: no link; `via`:
@@ -308,23 +305,17 @@ export function renderPageMarkup(
       el.style.cursor = 'pointer'
       continue
     }
-    // curved words are SVG text, where only SVG's own `a` shows; it goes around them
-    const drawn = el.namespaceURI === SVG_NS
-    const a = document.createElementNS(drawn ? SVG_NS : XHTML_NS, 'a') as HTMLElement
-    if (drawn) a.setAttribute('data-run', '')
-    else for (const attr of Array.from(el.attributes)) a.setAttribute(attr.name, attr.value)
+    // curved words are SVG, which does not draw an HTML anchor
+    const svg = el.namespaceURI === 'http://www.w3.org/2000/svg'
+    const a = document.createElementNS(el.namespaceURI, 'a') as HTMLElement
+    for (const attr of Array.from(el.attributes)) a.setAttribute(attr.name, attr.value)
     a.setAttribute('href', href)
     if (url) {
       a.setAttribute('target', '_blank')
       a.setAttribute('rel', 'noopener noreferrer')
     }
-    if (drawn) {
-      el.replaceWith(a)
-      a.append(el)
-      continue
-    }
     // a run's anchor stays in its line; an element's is the element's box
-    a.style.display = el.hasAttribute('data-run') ? 'inline' : 'block'
+    a.style.display = svg || el.hasAttribute('data-run') ? 'inline' : 'block'
     a.style.color = 'inherit'
     a.style.textDecoration = 'none'
     while (el.firstChild) a.appendChild(el.firstChild)

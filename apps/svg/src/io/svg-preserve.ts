@@ -3,8 +3,8 @@
  * Preservation helpers for the SVG importer: everything the editor cannot model
  * is kept as verbatim markup (spec §6.2) so an import/export cycle is lossless.
  *
- * Markup that ends up on the canvas — foreign nodes and `preserved.defs` — is
- * rendered through `{@html}`, so it is sanitised here first, with an allowlist
+ * Markup that ends up on the canvas — foreign nodes and `preserved.defs` — is sanitised here
+ * first and drawn from its parsed elements (`drawnMarkup`), both with one allowlist
  * (docs/spec/svg-editor.md, Import safety; docs/spec/architecture.md, Outside content):
  * only known SVG elements, inert HTML inside a `<foreignObject>` and prefixed metadata
  * elements stay; no event handler, no link that runs or loads anything, no frame.
@@ -265,7 +265,7 @@ export function strippedKey(name: string, value: string): StrippedKey {
 }
 
 /**
- * SMIL added through `innerHTML` does run, so an animation that rewrites a link, an event
+ * SMIL drawn on the canvas does run, so an animation that rewrites a link, an event
  * handler or a style, or writes a `javascript:` value or a remote `url(…)`, is as dangerous
  * as an event handler. Every other animation stays.
  */
@@ -348,7 +348,7 @@ function keepsAttribute(element: Element, attribute: Attr): boolean {
 }
 
 /**
- * Kept markup is parsed again as HTML, which reads `<!-->` as a whole comment where XML
+ * A page that holds a saved drawing inline parses it as HTML, which reads `<!-->` as a whole comment where XML
  * opened one: whatever followed would become elements the allowlist never saw. So kept
  * markup carries no comment or processing instruction, and a CDATA section becomes its text.
  */
@@ -395,43 +395,45 @@ function sanitizeElementTree(
 }
 
 /**
- * Kept markup as the canvas draws it: without its `<style>` elements. The importer
- * consumes every stylesheet but those inside a `<foreignObject>`, which the file keeps;
- * in the live page such a sheet would style the editor's own controls.
+ * `source`, from an inert parse, built in the page one element at a time: only what the
+ * allowlist allows, so no HTML parser reads a file's markup again. A `<style>` is left out, as it
+ * would style the editor's own controls. The canvas also leaves out what only the app's own
+ * stylesheet and scripts would read (`class`, `data-*`); a copy made for measuring leaves out
+ * SMIL, and `copies` finds each source element's copy.
  */
-export function canvasMarkup(markup: string): string {
-  if (!/<style[\s>/]/i.test(markup) || typeof document === 'undefined') return markup
-  const holder = document.createElementNS(SVG_NAMESPACE, 'g')
-  holder.innerHTML = trustedHtml(markup)
-  for (const style of Array.from(holder.getElementsByTagName('style'))) style.remove()
-  return holder.innerHTML
+export function drawnElement(
+  source: Element,
+  copies?: WeakMap<Element, Element>,
+  inForeignObject = false,
+): Element {
+  const element = document.createElementNS(source.namespaceURI, source.localName)
+  copies?.set(source, element)
+  for (const attribute of Array.from(source.attributes)) {
+    if (attribute.namespaceURI === XMLNS_NAMESPACE || !keepsAttribute(source, attribute)) continue
+    if (!copies && /^(class$|data-)/i.test(attribute.name)) continue
+    element.setAttributeNS(attribute.namespaceURI, attribute.name, attribute.value)
+  }
+  const inside = inForeignObject || isSvgElement(source, 'foreignObject')
+  for (const child of Array.from(source.childNodes)) {
+    if (child.nodeType === 3 || child.nodeType === 4) element.append(child.nodeValue ?? '')
+    else if (child.nodeType === 1 && isDrawn(child as Element, inside, !copies))
+      element.append(drawnElement(child as Element, copies, inside))
+  }
+  return element
 }
 
-/** An element measuring needs: drawn SVG (no `<metadata>`, no SMIL) or a foreign label's HTML. */
-const isDrawn = (element: Element) =>
-  element.namespaceURI === XHTML_NAMESPACE ||
-  (element.namespaceURI === SVG_NAMESPACE &&
-    element.localName !== 'metadata' &&
-    !ANIMATION_ELEMENTS.has(element.localName))
+/** Whether the page gets the element: no `<style>`, `<metadata>` or other program's own element. */
+const isDrawn = (element: Element, inForeignObject: boolean, animated: boolean) =>
+  isAllowedElement(element, inForeignObject) &&
+  (element.namespaceURI === XHTML_NAMESPACE || element.namespaceURI === SVG_NAMESPACE) &&
+  element.localName !== 'style' &&
+  element.localName !== 'metadata' &&
+  (animated || !ANIMATION_ELEMENTS.has(element.localName))
 
-/**
- * A copy of the source document safe to mount in the live page for measuring
- * (`utils/svg-measure.ts`): every element the allowlist refuses, every `<metadata>`,
- * SMIL animation and other namespace's element (kept RDF, another program's own) becomes an empty
- * `<g>`, so child indices keep matching the source, and every refused attribute goes.
- */
-export function neutralizeForMount(element: Element, inForeignObject = false): void {
-  dropMarkupNodes(element)
-  for (const attribute of Array.from(element.attributes))
-    if (!keepsAttribute(element, attribute)) element.removeAttributeNode(attribute)
-  // a sheet inside a <foreignObject> would style the page it is mounted in (canvasMarkup)
-  if (element.localName === 'style')
-    element.textContent = inForeignObject ? '' : sanitizeCss(element.textContent ?? '').css
-  const inside = inForeignObject || isSvgElement(element, 'foreignObject')
-  for (const child of Array.from(element.children)) {
-    if (isAllowedElement(child, inside) && isDrawn(child)) neutralizeForMount(child, inside)
-    else child.replaceWith(child.ownerDocument.createElementNS(SVG_NAMESPACE, 'g'))
-  }
+/** The elements of kept markup, as `drawnElement` builds them. */
+export function drawnMarkup(markup: string, copies?: WeakMap<Element, Element>): Node[] {
+  const root = markup ? parseMarkup(markup) : null
+  return root ? Array.from(drawnElement(root, copies).childNodes) : []
 }
 
 /** Prefixes a preserved fragment may use without declaring them itself. */

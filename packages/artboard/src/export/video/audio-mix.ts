@@ -23,7 +23,7 @@ export interface AudioJob {
   sources: [string, Source][]
   /** frames at `RATE`: the video's length */
   frames: number
-  /** the limiter's ceiling (absent: full scale); a loudness-normalised mix's (audio-master.ts) */
+  /** the limiter's ceiling (absent: full scale; Infinity: none); set by audio-master.ts */
   ceiling?: number
   /** a loudness-normalised mix's gain for each `ENVELOPE_BLOCK` frames (audio-master.ts) */
   envelope?: Float32Array

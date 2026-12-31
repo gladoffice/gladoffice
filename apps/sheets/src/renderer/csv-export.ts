@@ -105,6 +105,24 @@ function csvCellText(
   return /^#+$/.test(text) ? displayText(value, pattern, date1904) : text
 }
 
+/// The field of a cell in the text: as its file has it while nobody changed it (`form`).
+export function cellField(
+  cell: ICellData | null | undefined | void,
+  [row, column]: readonly [number, number],
+  styles: ReturnType<ReturnType<CsvWorksheet['getWorkbook']>['getStyles']>,
+  shown: () => string,
+  date1904: boolean,
+  form?: CsvForm,
+): string {
+  if (!cell) return form ? form.field(row, column, '') : ''
+  const own = styles.getStyleByCell(cell)?.n?.pattern ?? ''
+  const pattern = /^general$/i.test(own) ? '' : own
+  const untouched = form?.untouched(row, column, cell, pattern)
+  if (untouched !== undefined) return untouched
+  const text = csvCellText(cell, pattern, shown, date1904, form?.decimal)
+  return form ? form.field(row, column, text, cell.v, pattern) : text
+}
+
 /// Runs `read` in slices, so a long sheet leaves the page free, once the edits before it have
 /// their results. A change to the workbook meanwhile starts it again, then in one go and again
 /// with the results: the text never holds half an edit. Fails with `late` without them. `settling`:
@@ -173,15 +191,9 @@ function* csvSteps(
         // slow to read, and an untouched row needs none
         let display: string[] | undefined
         return cells.map((cell, column) => {
-          if (!cell) return form ? form.field(row, column, '') : ''
-          const own = styles.getStyleByCell(cell)?.n?.pattern ?? ''
-          const pattern = /^general$/i.test(own) ? '' : own
           const shown = () =>
             (display ??= sheet.getRange(row, 0, 1, columnCount).getDisplayValues()[0]!)[column]!
-          const untouched = form?.untouched(row, column, cell, pattern)
-          if (untouched !== undefined) return untouched
-          const text = csvCellText(cell, pattern, shown, date1904, form?.decimal)
-          return form ? form.field(row, column, text, cell.v, pattern) : text
+          return cellField(cell, [row, column], styles, shown, date1904, form)
         })
       })
       if (!form) return csvFromDisplayRows(rows, delimiter)

@@ -257,7 +257,8 @@ function mergeIntoJournal(
     if (previous && isHeld(cell)) sheetEntries!.delete(`${row}:${column}`)
     return isHeld(cell) ? (previous ?? null) : null
   }
-  const { text: _text, formula: _formula, rich: _rich, ...file } = merged
+  const { text: _text, formula: _formula, rich: _rich, picture: _picture, ...file } = merged
+  if (merged.picture) journal.placedInCell = true
   const by = previous?.hasValue || !mutation ? previous?.by : [...(previous?.by ?? []), mutation]
   const back = by?.some((one) => undone?.includes(one))
   if (!sheetEntries) {
@@ -310,6 +311,7 @@ function mergeCellIntoEntry(
         : `=${data.f}`
       : undefined
   let rich = previous?.rich
+  let picture = previous?.picture
   const richText = extractRichText(data.p)
   if (isHeld(data)) {
     // an undo brought the file's own cell back: of the content nothing is the user's
@@ -356,6 +358,8 @@ function mergeCellIntoEntry(
       rich = undefined
     }
   }
+  if ('v' in data || formulaText || richText || isHeld(data))
+    picture = (data.custom as { picture?: string } | null | undefined)?.picture
   if (formula !== undefined || rich !== undefined || value === null) text = undefined
 
   if (!hasValue && !style && !styleReset) return null
@@ -368,6 +372,7 @@ function mergeCellIntoEntry(
     ...(formula === undefined ? {} : { formula }),
     ...(style === undefined ? {} : { style }),
     ...(rich === undefined ? {} : { rich }),
+    ...(picture === undefined ? {} : { picture }),
     ...(styleReset ? { styleReset: true } : {}),
   }
 }
@@ -566,6 +571,7 @@ export function toSaveEdits(journal: EditJournal): WorkbookCellEdit[] {
         ...(entry.formula === undefined ? {} : { formula: entry.formula }),
         ...(entry.style === undefined ? {} : { style: entry.style }),
         ...(entry.rich === undefined ? {} : { rich: [...entry.rich] }),
+        ...(entry.picture === undefined ? {} : { picture: entry.picture }),
         ...(entry.styleReset ? { styleReset: true } : {}),
       })
     }

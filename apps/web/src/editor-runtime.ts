@@ -395,6 +395,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         ...(data.versionHistory ? { versionHistory: data.versionHistory } : {}),
         ...(data.saveWithNote ? { saveWithNote: data.saveWithNote } : {}),
         ...(data.openFolder ? { openFolder: data.openFolder } : {}),
+        ...(data.cloud ? { cloud: data.cloud } : {}),
         ...(data.saveTypes ? { saveTypes: data.saveTypes } : {}),
         ...(data.inspectDocument ? { inspectDocument: data.inspectDocument } : {}),
       }
@@ -660,6 +661,9 @@ window.addEventListener('gladoffice-save-with-note-request', () =>
 window.addEventListener('gladoffice-open-folder-request', () =>
   send({ type: 'command', command: 'open-folder' }),
 )
+// File › Open from and Save to Google Drive: the shell's (docs/spec/cloud-storage.md)
+for (const command of ['open-from-cloud', 'save-to-cloud'] as const)
+  window.addEventListener(`gladoffice-${command}-request`, () => send({ type: 'command', command }))
 // File › Inspect document…: the shell's dialog (docs/spec/office-hidden-data.md, Editors)
 window.addEventListener('gladoffice-inspect-document-request', () =>
   send({ type: 'command', command: 'inspect-document' }),

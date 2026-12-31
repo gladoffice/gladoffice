@@ -24,6 +24,7 @@
     "./hosted/manifest.json": "./hosted/manifest.json",
     "./face-rule": "./src/face-rule.ts",
     "./hosted": "./src/hosted.ts",
+    "./drawn-width": "./src/drawn-width.mjs",
     "./scripts": "./src/scripts.mjs",
     "./sites": "./src/sites.mjs"
   },

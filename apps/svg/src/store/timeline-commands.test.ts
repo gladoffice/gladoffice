@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createDefaultProject } from '../model/factories'
 import { SetProjectTimingCommand } from './project-commands'
+import { bone, makeProject } from '../bones/testing'
 import { PasteKeyframesCommand } from './timeline-commands'
 import { Editor } from './editor.svelte'
 
@@ -33,6 +34,32 @@ describe('timeline commands', () => {
     ])
     editor.document.undo()
     expect(editor.document.project.tracks).toEqual([])
+  })
+
+  it('IK keys are pasted only while their constraint is there', () => {
+    const rig = makeProject({
+      bones: [
+        bone('thigh', null, 0, 0, 0, 80),
+        bone('shin', 'thigh', 80, 0, 0, 80),
+        bone('foot', null, 100, 0),
+      ],
+      ik: [{ id: 'leg', name: 'Leg', boneIds: ['thigh', 'shin'], targetId: 'foot', bend: 1 }],
+    })
+    const command = PasteKeyframesCommand(
+      (['ikMix', 'ikBend', 'rotation'] as const).map((property) => ({
+        nodeId: '',
+        boneId: 'shin',
+        property,
+        time: 0,
+        value: 1,
+        easing: { kind: 'linear' },
+      })),
+      0,
+    )
+    const pasted = (project: typeof rig) =>
+      command.apply(project).tracks.map((track) => track.property)
+    expect(pasted(rig)).toEqual(['ikMix', 'ikBend', 'rotation'])
+    expect(pasted({ ...rig, ik: [] })).toEqual(['rotation'])
   })
 
   it('updates frame rate and duration through undoable commands', () => {

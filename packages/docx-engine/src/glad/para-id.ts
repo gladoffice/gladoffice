@@ -11,6 +11,8 @@ const W14_URI = 'http://schemas.microsoft.com/office/word/2010/wordml'
 const MC_URI = 'http://schemas.openxmlformats.org/markup-compatibility/2006'
 const MARKUP = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<w:p(?=[\s>/])[^>]*>/g
 
+const TABLE_TAG = /<\/?w:tbl(?=[\s>])[^>]*>/g
+
 /** the w14:paraId of the first paragraph of an element's XML (inside an sdt or a table, too) */
 export function paraIdOf(xml: string): string | undefined {
   const at = xml.search(/<w:p[\s>/]/)
@@ -46,6 +48,20 @@ export function paraIdKeeper(
     used.add(id)
     return `${xml.slice(0, at)}<w:p w14:paraId="${id}"${xml.slice(at + 4)}`
   }
+}
+
+/** Where the paragraph at `at` ends, or the outermost table that opens right before it. */
+function endOfBlock(xml: string, at: number): number {
+  const before = xml.slice(xml.lastIndexOf('</w:p>', at) + 1, at)
+  let depth = 0
+  for (const [tag] of before.matchAll(TABLE_TAG))
+    depth = tag.startsWith('</') ? Math.max(depth - 1, 0) : depth + 1
+  if (!depth) return xml.indexOf('</w:p>', at)
+  const tables = new RegExp(TABLE_TAG)
+  tables.lastIndex = at
+  let tag: RegExpExecArray | null
+  while (depth && (tag = tables.exec(xml))) depth += tag[0].startsWith('</') ? -1 : 1
+  return tables.lastIndex || xml.length
 }
 
 /** the w14 and mc namespaces on the part's root, with w14 in mc:Ignorable (Word 2007 skips it) */
@@ -120,9 +136,7 @@ export async function assignParaIds(
     if (own) tag = tag.replace(own[0], '')
     else missing++
     // a table is known by its first paragraph, so all its words count there
-    const before = documentXml.slice(documentXml.lastIndexOf('</w:p>', at) + 1, at)
-    const end = before.includes('<w:tbl>') ? '</w:tbl>' : '</w:p>'
-    let seed = `${n}|${tag}|${documentXml.slice(at, documentXml.indexOf(end, at))}`
+    let seed = `${n}|${tag}|${documentXml.slice(at, endOfBlock(documentXml, at))}`
     let id: string
     do {
       seed = sha256Hex(new TextEncoder().encode(seed))

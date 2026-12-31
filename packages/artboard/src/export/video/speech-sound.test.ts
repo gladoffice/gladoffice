@@ -14,10 +14,21 @@ vi.mock('./audio-mix', async (original) => {
   return { ...real, mixWindow: vi.fn(real.mixWindow) }
 })
 
-const probe = vi.hoisted(() => ({ ms: 2000, late: 0 }))
+const probe = vi.hoisted(() => ({ ms: 2000, late: 0, read: () => {} }))
 vi.mock('../../media/probe', () => ({
-  probeMedia: async () => ({ audio: true, duration: probe.ms }),
+  probeMedia: async () => {
+    probe.read()
+    return { audio: true, duration: probe.ms }
+  },
   probeSoundStart: async () => probe.late,
+}))
+
+const limit = vi.hoisted(() => ({ ms: 3_600_000 }))
+vi.mock('@gladoffice/stt', async (original) => ({
+  ...(await original<typeof import('@gladoffice/stt')>()),
+  get MAX_SOUND() {
+    return limit.ms
+  },
 }))
 
 const VOICE = 'data:audio/wav;base64,dm9pY2U='
@@ -157,6 +168,32 @@ describe('speechSound', () => {
       await expect(speechSound(plan, refuse)).rejects.toThrow(SpeechTooLong)
     } finally {
       probe.ms = 2000
+    }
+  })
+
+  it('counts a recording played at two speeds once', async () => {
+    const plan = speechPlan(video([clip('voice', VOICE, 0), clip('voice', VOICE, 1500)]))!
+    const sounds = plan.sounds.map((s, i) => ({ ...s, rate: i + 1 }))
+    limit.ms = 2500
+    try {
+      expect(await speechSound({ ...plan, sounds }, decode)).not.toBeNull()
+    } finally {
+      limit.ms = 3_600_000
+    }
+  })
+
+  it('a Cancel while the lengths are read is a Cancel, however long the files are', async () => {
+    const stop = new AbortController()
+    probe.ms = 3_600_001
+    probe.read = () => stop.abort()
+    try {
+      const plan = speechPlan(video([clip('voice', VOICE, 0)]))!
+      await expect(speechSound(plan, decode, stop.signal)).rejects.toMatchObject({
+        name: 'AbortError',
+      })
+    } finally {
+      probe.ms = 2000
+      probe.read = () => {}
     }
   })
 

@@ -17,6 +17,7 @@ import type {
   SheetSparklineAddition,
   SheetStructuralOps,
   SheetTableAddition,
+  SheetCellImageAddition,
   SheetVisualAddition,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
@@ -95,6 +96,19 @@ export function refusedOpVariant(
 export type FileFilter = SheetFilter & { columns: { colId: number; file: string }[] }
 
 /** Existing per-sheet state the payloads must carry over (the gateway rewrites whole sections). */
+export interface PivotOnSheet {
+  name: string
+  range: RangeBounds
+  /** what it reads in this workbook: its cells or its table, its fields and those it uses */
+  source?: {
+    sheet: string
+    ref: string
+    table?: string | undefined
+    fields: string[]
+    used: Set<number>
+  }
+}
+
 export interface SheetFileState {
   conditionalFormats: number
   validated: boolean
@@ -116,7 +130,7 @@ export interface SheetFileState {
   richCells: RangeBounds[]
   /** array formulas and data tables; `spills`: a copy of the first cell is one again */
   arrays: { range: RangeBounds; spills: boolean }[]
-  pivots: { name: string; range: RangeBounds }[]
+  pivots: PivotOnSheet[]
   /** a pivot of the workbook reads its data here */
   feedsPivot: boolean
 }
@@ -171,6 +185,8 @@ export interface GatewayPayloads {
   dvStates: SheetDvState[]
   definedNamesState: DefinedNamesState | null
   visualAdditions: SheetVisualAddition[]
+  /** pictures placed in cells */
+  cellImageAdditions: SheetCellImageAddition[]
   sheetProtections: SheetProtectionState[]
   /** Review › Protect Workbook: the structure lock to write, or null to leave it */
   workbookProtectionState: { lockStructure: boolean } | null
@@ -197,6 +213,7 @@ export const EMPTY_PAYLOADS: GatewayPayloads = {
   dvStates: [],
   definedNamesState: null,
   visualAdditions: [],
+  cellImageAdditions: [],
   sheetProtections: [],
   workbookProtectionState: null,
   tableAdditions: [],
@@ -220,6 +237,7 @@ export function hasGatewayPayloads(p: GatewayPayloads): boolean {
       p.cfStates.length +
       p.dvStates.length +
       p.visualAdditions.length +
+      p.cellImageAdditions.length +
       p.sheetProtections.length +
       p.tableAdditions.length +
       p.tableEdits.length +

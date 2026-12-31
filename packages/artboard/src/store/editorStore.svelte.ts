@@ -1179,7 +1179,7 @@ class EditorStore extends Steps {
 
   /** Hide background graphics: the shapes a PowerPoint master or layout drew */
   setBackgroundGraphicsHidden(hidden: boolean) {
-    this.#mutate((d) => hideBackgroundGraphics(d.pages[this.pageIndex]!, hidden))
+    this.#mutate((d) => hideBackgroundGraphics(d, d.pages[this.pageIndex]!, hidden))
   }
 
   /** The page's background music, replacing any it had, as one undo step (Background music) */
@@ -1193,14 +1193,14 @@ class EditorStore extends Steps {
 
   /** Reset background: white, no picture, background graphics shown */
   resetPageBackground() {
-    this.#mutate((d) => resetBackground(d.pages[this.pageIndex]!))
+    this.#mutate((d) => resetBackground(d, d.pages[this.pageIndex]!))
   }
 
   /** Apply to all: every page gets this page's background, picture and graphics setting */
   applyBackgroundToAll() {
     this.#mutate((d) => {
       const from = d.pages[this.pageIndex]!
-      for (const page of d.pages) copyBackground(from, page)
+      for (const page of d.pages) copyBackground(d, from, page)
     })
   }
 

@@ -81,6 +81,8 @@ class UiState {
   showInk: Record<string, ShowStroke[]> = {}
   /** the talk the show records (design-slide-tools.md, Record a talk) */
   talk = $state.raw<TalkRecorder | null>(null)
+  /** the recorded talk, as a video, that the show plays in place of the deck (Play in its dialog) */
+  playDoc = $state.raw<ArtboardDocument | null>(null)
   /** Insert › Screen Recording under way: how to stop it */
   recording = $state.raw<{ stop(): void } | null>(null)
   /** presenter view: notes and the next slide here, the slides in an audience window */
@@ -197,6 +199,7 @@ class UiState {
     this.dialog = null
     this.templateLibrary = null
     this.presenting = false
+    this.playDoc = null
     this.rehearse = false
     this.customShow = null
     this.showInk = {}

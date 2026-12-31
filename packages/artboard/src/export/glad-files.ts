@@ -121,6 +121,7 @@ const pageUsesMinor1 = (page: unknown): boolean =>
   isObject(page) &&
   (page.fold !== undefined ||
     page.timeline !== undefined ||
+    page.hidesGraphics !== undefined ||
     (Array.isArray(page.elements) && page.elements.some((el) => usesMinor1(el))) ||
     flyThroughUsesMinor1(page.flyThrough))
 

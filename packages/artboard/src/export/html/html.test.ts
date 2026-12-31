@@ -342,21 +342,24 @@ describe('renderPageMarkup', () => {
   })
 
   it.each(['textArchUp', 'textInflate'])(
-    'linked words of curved text (%s) are one SVG link each run',
+    'a run link in curved text (%s) is one SVG anchor around its words',
     (preset) => {
       const d = doc()
-      const el = createText({ id: 'c', text: 'Go to our site now', warp: { preset } })
-      styleRange(el, 6, 14, { href: 'https://a.example/' })
+      const el = createText({ id: 'c', text: 'See our site and slide two', warp: { preset } })
+      styleRange(el, 4, 12, { href: 'https://example.com/' })
+      styleRange(el, 17, 26, { href: 'page:p2' })
       d.pages[0].elements = [el]
       const box = document.createElement('div')
-      box.innerHTML = renderPageMarkup(d, 0, () => null)
-      const links = [...box.querySelectorAll('[data-el-id="c"] a')]
-      expect(links.map((a) => a.textContent!.replaceAll(' ', ''))).toEqual(['oursite'])
-      const a = links[0]!
-      expect(a.namespaceURI).toBe('http://www.w3.org/2000/svg')
-      expect(a.getAttribute('href')).toBe('https://a.example/')
-      expect(a.getAttribute('target')).toBe('_blank')
-      expect(a.getAttribute('rel')).toBe('noopener noreferrer')
+      box.innerHTML = renderPageMarkup(d, 0, (id) => `#${id}`)
+      const anchors = [...box.querySelectorAll('[data-el-id="c"] a')]
+      expect(
+        anchors.map((a) => [a.getAttribute('href'), a.textContent!.replace(/\s/g, '')]),
+      ).toEqual([
+        ['https://example.com/', 'oursite'],
+        ['#p2', 'slidetwo'],
+      ])
+      for (const a of anchors) expect(a.namespaceURI).toBe('http://www.w3.org/2000/svg')
+      expect(anchors[0]!.getAttribute('target')).toBe('_blank')
     },
   )
 

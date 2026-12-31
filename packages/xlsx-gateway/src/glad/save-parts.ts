@@ -146,7 +146,8 @@ const parsedRelationships = new WeakMap<
   Map<string, { readonly text: string; readonly rels: OpcRelationship[] }>
 >()
 
-/// The parts of Office's `kinds` a worksheet's relationships name (all without one), as stored.
+/// The parts of Office's `kinds` that the relationships of a worksheet, or of another part, name
+/// (all without one), as stored.
 export async function partsOfSheet(
   pkg: WorkbookReader,
   worksheetPath: string | undefined,
@@ -166,9 +167,9 @@ export async function partsOfSheet(
 }
 
 export const holdsPivotSources = (ops: readonly StructuralOp[]) =>
-  ops.some((op) => isLineMove(op) && op.kind !== 'insert-rows')
+  ops.some((op) => isLineMove(op) && op.kind.startsWith('move-'))
 
-/** Moves the areas that `caches` read on a sheet with the rows inserted there. Returns the caches
+/** Moves the areas that `caches` read on a sheet with the rows and columns put in or taken out. Returns the caches
  *  still to be checked: all of them where no source may follow. One in `placed` is written by this
  *  save, with its final area. */
 export async function movePivotSources(
@@ -313,7 +314,7 @@ export const FORMULA_PARTS = ['chart', CHART_EX, 'table', 'drawing', 'ctrlProp',
 /// Every part a relationship of Office's `kinds` (or of a full type) names from any
 /// relationships part, as stored.
 export async function partsNamedBy(
-  pkg: SavePackage,
+  pkg: WorkbookReader,
   ...kinds: readonly string[]
 ): Promise<Set<string>> {
   const paths = await pkg.paths()

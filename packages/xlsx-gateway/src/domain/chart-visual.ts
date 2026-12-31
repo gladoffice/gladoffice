@@ -2,7 +2,13 @@
 // Modified by GladOffice.
 import * as numfmt from 'numfmt'
 
-import { blanksOf, canTranspose, seriesPlot } from '../glad/chart-values'
+import {
+  blanksOf,
+  canTranspose,
+  type NumberFormatAt,
+  seriesPlot,
+  withCategoryFormat,
+} from '../glad/chart-values'
 import { columnLabel, parseAddress, parseRange, type RangeBounds } from './cell-address'
 
 /// Chart visual built from a data range. Structurally a subset of the shared
@@ -358,6 +364,7 @@ export interface ChartStateEdit {
         categories?: string[] | undefined
         valuesRef?: string | undefined
         categoriesRef?: string | undefined
+        categoryFormat?: string | undefined
         color?: string | undefined
         /// Combo Select Data: plot group the series joins. A fully-tagged
         /// set re-derives the chart's plot groups (a single family collapses
@@ -853,6 +860,7 @@ export interface BuildChartVisualInput {
   /// each named column is one series. Unset keeps the detected layout.
   readonly columns?: readonly string[] | undefined
   readonly values: readonly (readonly ChartGridValue[])[]
+  readonly numberFormatAt?: NumberFormatAt | undefined
   /** the sheet's column widths (0-based column), so the chart keeps one width over any */
   readonly columnWidthPx?: ((column: number) => number) | undefined
 }
@@ -920,7 +928,7 @@ export function buildChartVisual(input: BuildChartVisualInput): SheetVisual {
   // by-row orientation: series names come from the first column, categories
   // from the first row
   const dataStartColumn = bounds.startColumn + (parsed.hasHeaderRow && parsed.byRow ? 1 : 0)
-  return {
+  const visual: SheetVisual = {
     id: input.id,
     sheetId: input.sheetId,
     kind: 'chart',
@@ -983,4 +991,11 @@ export function buildChartVisual(input: BuildChartVisualInput): SheetVisual {
       })),
     },
   }
+  visual.chart.series = withCategoryFormat(
+    visual.chart.series,
+    input.dataRange,
+    input.values,
+    input.numberFormatAt,
+  )
+  return visual
 }

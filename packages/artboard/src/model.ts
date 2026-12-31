@@ -50,6 +50,7 @@ export { connectionSites, connectorBox, connectorEnds, routeConnectors } from '.
 export { ADJUSTABLE, adjustmentsOf, ROUNDED_RECT_ADJ, roundedRectRadius } from './data/adjust'
 export {
   graphics,
+  hidesGraphics,
   inheritedBackground,
   isFooterBox,
   layoutGraphics,

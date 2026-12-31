@@ -18,12 +18,12 @@ The commit above is the clone. The engine packages have moved on since; each has
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
 | pdf2docx     | `6f20ab6380`    | 357           |
-| pptx-engine  | `6f20ab6380`    | 1373          |
+| pptx-engine  | `6f20ab6380`    | 1381          |
 | pptx-ops     | `6f20ab6380`    | 106           |
 | pptx-render  | `6f20ab6380`    | 91            |
-| xlsx-gateway | `6f20ab6380`    | 3156          |
+| xlsx-gateway | `6f20ab6380`    | 3159          |
 | xlsx-engine  | `6f20ab6380`    | 7505          |
-| docx-engine  | `6f20ab6380`    | 4271          |
+| docx-engine  | `6f20ab6380`    | 4282          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -244,8 +244,8 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
   `tests/glad/outline-on-style.test.ts`.
 - `src/builtin-layouts.ts`, `src/slide-transfer.ts`, `src/layout.ts`, `src/index.ts`: a new master
   or layout gets a number of its own, a part that uses the prefix `r` declares it, a new slide joins
-  its neighbour's section, and a pasted master is the deck's own only with the same pictures
-  (`src/glad/new-parts.ts`). Test: `tests/glad/new-parts.test.ts`.
+  its neighbour's section, and a pasted master is the deck's own only with the same pictures and
+  outside addresses (`src/glad/new-parts.ts`, `src/glad/quotes.ts`). Test: `tests/glad/new-parts.test.ts`.
 - `src/index.ts`: `openPptx` can give the main thread back between two slides; a slide that hides
   the master's graphics hides its footers too (`packages/pptx-artboard/tests/background.test.ts`);
   a layout's placeholder without a frame takes its master's, as in `src/layout.ts`
@@ -408,7 +408,8 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/domain/pivot-layout.ts`, `src/gateway/xlsx-pivot.ts`, `src/gateway/xlsx-pivot-add.ts`,
   `src/gateway/xlsx-pivot-expand.ts`: the caption row, header texts and number formats as Excel
   writes them; XML reader; a source read in one pass; a refresh names its pivot, as two can share
-  a cache; a source that is a table's name is kept (`sourceName`). The source's part, the list of caches and the number formats are ours
+  a cache; a source that is a table's name is kept (`sourceName`). The source's part, the list of caches, the number formats and the PivotTable of a cache, found by
+  relationship wherever it is stored, are ours
   (`src/glad/pivot-parts.ts`). Tests: `tests/pivot-layout-excel.test.ts`, `tests/pivot-relayout-roundtrip.test.ts`,
   apps/sheets/tests/xlsx-pivot-add.test.ts and xlsx-pivot-expand.test.ts.
 - `src/gateway/xlsx-gateway.ts`, `src/gateway/xlsx-pivot-add.ts`: shared and inline strings are read by

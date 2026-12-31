@@ -25,6 +25,7 @@ import {
   EditableShapeVisual,
   WorkbookVisual,
 } from './editable-frame'
+import type { CellImageNow } from './cell-images-now'
 import { useWorkbookMediaUrl } from './shape-image'
 import { isComposing } from '@gladoffice/ui/composing'
 
@@ -42,6 +43,7 @@ interface Disposable {
 export interface VisualHost {
   readonly sessionId: WorkbookFile['sessionId']
   readonly visuals: readonly WorkbookVisualObject[]
+  readonly date1904?: boolean | undefined
 }
 
 /// Chart edits key on the chart part path for file charts and on the visual
@@ -63,6 +65,8 @@ export interface ShapeEditChanges {
   readonly text?: string
   readonly imageDataUrl?: string
   readonly remove?: true
+  /** the picture goes into this cell */
+  readonly intoCell?: { sheetId: string; row: number; column: number; url: string }
 }
 
 interface ShapeEditing {
@@ -475,19 +479,13 @@ export function installSparklines(
   return disposables
 }
 
-interface CellImageState {
-  readonly id: string
-  readonly row: number
-  readonly column: number
-}
-
 /// In-cell rich-value pictures ("place picture in cell"): one pass-through
 /// float DOM per host cell, bytes fetched through the same media IPC as
 /// floating images.
 export function installCellImages(
   runtime: UniverRuntime,
   sessionId: string,
-  images: readonly CellImageState[],
+  images: readonly CellImageNow[],
   sheetId: string,
 ): Disposable[] {
   const workbook = runtime.univerAPI.getActiveWorkbook()
@@ -499,7 +497,7 @@ export function installCellImages(
     const componentKey = `cell-image-${sessionId}-${sheetId}-${image.id}`
     disposables.push(
       runtime.univerAPI.registerComponent(componentKey, () => (
-        <CellImage sessionId={sessionId} imageId={image.id} />
+        <CellImage sessionId={sessionId} image={image} />
       )),
     )
     const range =
@@ -520,12 +518,13 @@ export function installCellImages(
 /// while the bytes load the cell just stays blank.
 function CellImage({
   sessionId,
-  imageId,
+  image,
 }: {
   readonly sessionId: string
-  readonly imageId: string
+  readonly image: CellImageNow
 }): React.JSX.Element | null {
-  const { url, unavailable } = useWorkbookMediaUrl(sessionId, imageId)
+  const read = useWorkbookMediaUrl(image.url ? undefined : sessionId, image.id)
+  const { url, unavailable } = image.url ? { ...read, url: image.url } : read
   if (unavailable || !url) return null
   return (
     <div className="xlsx-cell-image">

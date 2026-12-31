@@ -7,6 +7,7 @@ import { ensureRelationshipNamespace } from '../gateway/xlsx-namespace'
 import { builtinNumFmtId, PivotAddError, type PivotValueSpec } from '../gateway/xlsx-pivot-add'
 import { parseSheetElements } from '../gateway/xlsx-sheets'
 import { StylesheetEditor } from '../gateway/xlsx-styles'
+import { partsNamedBy, partsOfSheet, type WorkbookReader } from './save-parts'
 import { PartNames } from './xlsx-part-names'
 import { appendToWorkbookChild, workbookElements } from './xlsx-workbook-xml'
 
@@ -32,6 +33,13 @@ export async function resolveSourcePath(pkg: MutablePackage, sheetName: string):
     new PartNames(await pkg.paths()).target('xl/workbook.xml', relTarget) ??
     resolveRelTarget('xl/workbook.xml', relTarget)
   )
+}
+
+/// The first PivotTable part whose relationships name the cache, wherever both are stored.
+export async function pivotOnCache(pkg: WorkbookReader, cachePath: string): Promise<string | null> {
+  for (const path of await partsNamedBy(pkg, 'pivotTable'))
+    if ((await partsOfSheet(pkg, path, 'pivotCacheDefinition')).has(cachePath)) return path
+  return null
 }
 
 export function maxCacheId(workbookXml: string): number {

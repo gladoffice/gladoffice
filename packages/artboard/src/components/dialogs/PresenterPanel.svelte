@@ -12,6 +12,7 @@
   import LazyPart from '../LazyPart.svelte'
   import { lazyParts } from '../lazy-parts'
   import InkLayer from '../show/InkLayer.svelte'
+  import TalkCamera from '../show/TalkCamera.svelte'
   import TalkMark from '../show/TalkMark.svelte'
   import { clock, timeOfDay } from '../show/clock'
   import { ui } from '../uiState.svelte'
@@ -173,6 +174,7 @@
               interactive
             />
           </ShowSlide>
+          {#if ui.talk}<TalkCamera talk={ui.talk} />{/if}
           {#if tools.screen !== 'none'}
             <div
               data-show-screen={tools.screen}

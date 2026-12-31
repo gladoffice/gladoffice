@@ -43,13 +43,28 @@ export function loadWorkbookVisuals(): Promise<WorkbookVisuals> {
   return loading
 }
 
+/** Whether cells may show pictures: the file's, or ones placed in this session. */
+export const mayHaveCellPictures = ({ file, editJournal }: LazyWorkbookState): boolean =>
+  !!editJournal.placedInCell || file.sheets.some(({ cellImages }) => cellImages.length > 0)
+
+/** The picture a cell shows, once the visuals' code is in. */
+export const cellPictureIn = (
+  state: LazyWorkbookState,
+  sheetId: string,
+  row: number,
+  column: number,
+) =>
+  mayHaveCellPictures(state)
+    ? loaded?.cellImagesNow(state, sheetId).find((at) => at.row === row && at.column === column)
+    : undefined
+
 /** Whether cells of the area show pictures, which go along only when the cells themselves move. */
 export const holdsCellPictures = (
   state: LazyWorkbookState,
   sheetId: string,
   { startRow, endRow, startColumn, endColumn }: RangeBounds,
 ): boolean =>
-  state.file.sheets.some(({ cellImages }) => cellImages.length > 0) &&
+  mayHaveCellPictures(state) &&
   (!loaded ||
     loaded
       .cellImagesNow(state, sheetId)

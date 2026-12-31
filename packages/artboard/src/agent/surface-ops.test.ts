@@ -21,7 +21,7 @@ import type {
 import { createDocument, createImage, createPage, createShape, createText } from '../utils/factory'
 import { elementAabb } from '../utils/geometry'
 import { createTable } from '../utils/table'
-import { applyDesignOps, designOpCatalogBody } from './design-ops'
+import { applyDesignOps, describeDesign, designOpCatalogBody } from './design-ops'
 import { showOrder } from '../utils/pages'
 import { fakeDesignService } from '../restyle/test-engine'
 import { createArtboardAgentSurface } from './surface'
@@ -103,7 +103,12 @@ function deck(): ArtboardDocument {
     { id: 's1', name: 'One', start: doc.pages[0]!.id },
     { id: 's2', name: 'Two', start: 'p2' },
   ]
-  doc.recording = { duration: 1000, slides: [{ page: 'p2', at: 0 }] }
+  const picture = { src: 'data:video/webm;base64,AAAA', at: 0, duration: 1000 }
+  doc.recording = {
+    duration: 1000,
+    slides: [{ page: 'p2', at: 0 }],
+    camera: { clips: [picture], corner: 'top-left' },
+  }
   return doc
 }
 
@@ -779,6 +784,32 @@ const CASES: [string, unknown[], () => void][] = [
     'removeRecording',
     [{ op: 'removeRecording' }],
     () => expect(doc()).not.toHaveProperty('recording'),
+  ],
+  [
+    'removeRecording takes only the camera picture',
+    [{ op: 'removeRecording', only: 'camera' }],
+    () => {
+      expect(doc().recording).toMatchObject({ duration: 1000 })
+      expect(doc().recording).not.toHaveProperty('camera')
+    },
+  ],
+  [
+    "setShowSettings places a recorded talk's camera picture",
+    [
+      {
+        op: 'setShowSettings',
+        camera: { corner: 'bottom-right', shape: 'round', hidden: [2] },
+      },
+    ],
+    () => {
+      const { clips: _, ...look } = doc().recording!.camera!
+      expect(look).toEqual({ shape: 'round', hidden: ['p2'] })
+      expect(describeDesign(doc())).toMatchObject({
+        recording: {
+          camera: { corner: 'bottom-right', size: 'medium', shape: 'round', hidden: [2] },
+        },
+      })
+    },
   ],
   [
     'arrange places elements in a row, a column and a grid inside a box',

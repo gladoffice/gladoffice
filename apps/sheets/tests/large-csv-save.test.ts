@@ -37,6 +37,45 @@ it('an edited file over 50,000 cells is saved with every row', async () => {
   expect(saved).toMatchObject({ content: lines.join('\n') })
 }, 120_000)
 
+it('an edited file too large to load in full is saved from its own lines', async () => {
+  const lines = Array.from({ length: 60_000 }, (_, at) => `${at + 1},1.50,"x",,y`)
+  lines[2] = '3,short'
+  const text = lines.join('\n')
+  const { runtime, state, settle } = await liveWorkbook(new TextEncoder().encode(text), 'rows.csv')
+  const sheet = runtime.univerAPI.getActiveWorkbook()!.getActiveSheet()
+  const fullLoad = vi.fn()
+  const save = (format: 'csv' | 'tsv' = 'csv') =>
+    textRequest(
+      { univerRef: { current: runtime }, lazyWorkbookRef: { current: state() }, setMessage },
+      format,
+      text,
+      fullLoad,
+    )
+  expect(await save()).toMatchObject({ content: text })
+  sheet.getRange('B2').setValue(7)
+  sheet.getRange('C2').setValue('a "b", c')
+  sheet.getRange('D3').setValue('new')
+  sheet.getRange('C55001').setValue('far')
+  sheet.getRange('A4').setFontWeight('bold')
+  // the grid has not read this one
+  sheet.getRange('C55003').setFontWeight('bold')
+  sheet.getRange('A5').clearContent()
+  const edited = [...lines]
+  edited[1] = '2,7,"a ""b"", c",,y'
+  edited[2] = '3,short,,new'
+  edited[4] = ',1.50,"x",,y'
+  edited[55_000] = '55001,1.50,"far",,y'
+  expect(await save()).toMatchObject({ fileName: 'rows.csv', content: edited.join('\n') })
+  expect(await save('tsv')).toMatchObject({
+    content: expect.stringMatching(/^1\t1\.50\tx\t\ty\r\n2\t7\t"a ""b"", c"\t\ty\r\n/),
+  })
+  // moved lines need the whole sheet
+  sheet.insertRowBefore(3)
+  await settle()
+  expect(await save()).toBe(t('appCsvExportTooLarge'))
+  expect(fullLoad).not.toHaveBeenCalled()
+}, 120_000)
+
 it('a file too large to load in full says so, and loads nothing', async () => {
   const file = { sheets: [{ rowCount: 60_000, columnCount: 5 }] }
   const current = { file, flags: {} } as unknown as LazyWorkbookState

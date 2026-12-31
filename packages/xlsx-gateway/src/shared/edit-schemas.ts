@@ -252,6 +252,8 @@ export const workbookChartEditSchema = z
             valuesRef: z.string().max(512).optional(),
             categories: z.array(chartCategorySchema).max(1_000).optional(),
             categoriesRef: z.string().max(512).optional(),
+            /// Set when the category cells are numbers: their number format.
+            categoryFormat: z.string().max(255).optional(),
             color: hexColorSchema.optional(),
             /// Combo charts: plot group the series joins. A fully-tagged set
             /// re-derives the plotArea groups (single family = plain chart).

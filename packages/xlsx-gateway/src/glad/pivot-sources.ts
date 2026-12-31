@@ -9,7 +9,8 @@ import {
   xmlElements,
   type XmlElementSpan,
 } from '@gladoffice/ooxml-repair/opc'
-import type { StructuralOp } from '../gateway/xlsx-structure'
+import { StructuralShiftError, type StructuralOp } from '../gateway/xlsx-structure'
+import { sourceArea, takesSource } from './pivot-fields'
 import { pivotSourceAfter } from './sheet-positions'
 
 /// A pivot cache's sources in this workbook, read by namespace and path (any prefix; a
@@ -37,6 +38,19 @@ export function sourcesOnSheet(cacheXml: string, sheetName: string): XmlElementS
   )
 }
 
+/** Whether `ops` delete the header row of a source, all rows of its data or all its columns. */
+function losesSource(ref: string, ops: readonly StructuralOp[]): boolean {
+  let area = ref
+  for (const op of ops) {
+    if (op.kind === 'remove-rows' || op.kind === 'remove-cols') {
+      const axis = op.kind === 'remove-rows' ? 'row' : 'column'
+      if (takesSource(sourceArea(area), axis, op.index, op.count)) return true
+    }
+    area = pivotSourceAfter(area, [op])
+  }
+  return false
+}
+
 /** The areas those sources name, after `ops` on the sheet; a name or a table is no area. */
 export function moveSourceAreas(
   cacheXml: string,
@@ -47,6 +61,11 @@ export function moveSourceAreas(
     cacheXml,
     sourcesOnSheet(cacheXml, sheetName).flatMap(({ start, contentStart: end, attributes }) => {
       const ref = attributes.get('ref')
+      if (ref && losesSource(ref, ops))
+        throw new StructuralShiftError(
+          `A pivot table reads its source data from "${sheetName}" — its header row, ` +
+            'a row and a column of data must stay.',
+        )
       const moved = ref && pivotSourceAfter(ref, ops)
       if (!moved || moved === ref) return []
       return [{ start, end, text: setAttribute(cacheXml.slice(start, end), 'ref', moved) }]

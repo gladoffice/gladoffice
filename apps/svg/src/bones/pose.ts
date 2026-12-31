@@ -147,7 +147,11 @@ export function ikSettingsAt(
     const keyedMix = mixKeys && sampleTrack(mixKeys, timeMs)
     if (typeof keyedMix === 'number' && Number.isFinite(keyedMix)) mix = keyedMix
     const bendKeys = ikTrack(project, constraint, 'ikBend')?.keyframes ?? []
-    const held = bendKeys.filter((key) => key.time <= timeMs).at(-1) ?? bendKeys[0]
+    let held = bendKeys[0]
+    for (const key of bendKeys) {
+      if (key.time > timeMs) break
+      held = key
+    }
     if (typeof held?.value === 'number' && held.value !== 0) bend = held.value < 0 ? -1 : 1
   }
   return {

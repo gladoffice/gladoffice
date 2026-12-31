@@ -13,6 +13,7 @@ interface Rule {
 
 /** not precached: each is stored with its first use */
 const LEFT_OUT: Rule[] = [
+  { module: /\/apps\/web\/src\/cloud\//, why: 'Google Drive: nothing of it works offline' },
   {
     module:
       /\/packages\/ai-web\/src\/|\/apps\/web\/src\/(?:components\/AgentDock\.svelte|agent-|assistant-guide\.ts|page-bridge\.ts|control\.ts|lib\/control-host\.svelte\.ts)/,
@@ -40,6 +41,10 @@ const LEFT_OUT: Rule[] = [
   {
     module: /\/packages\/(?:pdf-text|markdown-docx)\/|\/node_modules\/marked\//,
     why: 'large, and in the lists of the editors that use them',
+  },
+  {
+    module: /\/apps\/web\/src\/chart-film\.ts$/,
+    why: "Sheets' Data to video: the artboard's document model and .glad writer; the film opens in the Video editor, whose own code is stored with its first use too",
   },
   {
     module: /\/packages\/ui\/src\/command-search\//,

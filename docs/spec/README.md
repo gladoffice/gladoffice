@@ -32,6 +32,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [video.md](video.md)                           | The Video kind: scenes, element times, audio tracks, timeline, sound, HyperFrames                                 |
 | [data-film.md](data-film.md)                   | Data to video: a sheet range as an animated chart film (Sheets, CLI, MCP, assistant)                              |
 | [subtitles.md](subtitles.md)                   | Subtitle files and their editor (Beta): seven formats kept as they are, conversion, losses, encodings, timing     |
+| [cloud-storage.md](cloud-storage.md)           | Google Drive (Beta): sign-in, open, save back, conflicts; absent without a client id                              |
 | [fly-through.md](fly-through.md)               | Shared scenes and camera stops for decks, videos and websites, six kinds, editing and exports                     |
 | [tts.md](tts.md)                               | Offline text to speech: Kokoro v1.1-zh, Chinese and English G2P, Voice lane narration, Insert speech, `tts` op    |
 | [stt.md](stt.md)                               | Speech to text on the device: Whisper with Silero VAD, Transcribe speech to captions, `transcribe` CLI and MCP    |

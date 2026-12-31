@@ -7,7 +7,10 @@
  * _xlnm.Print_Area / _xlnm.Print_Titles defined names).
  */
 import { columnIndex, columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { decodeHeaderFooter } from '@gladoffice/xlsx-gateway/glad/header-footer'
+import {
+  decodeHeaderFooter,
+  printedHeaderFooter,
+} from '@gladoffice/xlsx-gateway/glad/header-footer'
 import type { WorkbookPagePrintSettings } from '../shared/desktop-api'
 import type { HeaderFooterParts, PageSetupJournalState, StructuralJournalOp } from './edit-journal'
 import { regionPaperSize } from './paper-sizes'
@@ -38,7 +41,7 @@ export type HeaderFooterPictureSlot = NonNullable<
 /// Concrete values the print layout consumes; every field resolved.
 export interface EffectivePageSetup extends Pick<
   WorkbookPagePrintSettings,
-  'horizontalCentered' | 'verticalCentered' | 'overThenDown'
+  'horizontalCentered' | 'verticalCentered' | 'overThenDown' | 'firstPageNumber'
 > {
   readonly titleColumns?: { start: number; end: number } | null
   readonly orientation: 'portrait' | 'landscape'
@@ -65,6 +68,8 @@ export interface EffectivePageSetup extends Pick<
   /// The odd-page (default) header/footer.
   readonly header: HeaderFooterParts | null
   readonly footer: HeaderFooterParts | null
+  /// The same with the file's formatting codes, as it prints.
+  readonly printed?: HeaderFooterPair
   /// differentFirst: page 1's header/footer (blank halves print nothing),
   /// or null when page 1 uses the default.
   readonly firstPage: HeaderFooterPair | null
@@ -188,8 +193,7 @@ export function resolveEffectivePageSetup(
         : null
   // The session edits the odd header/footer only (like Excel's Page Setup
   // dialog); the file's first/even variants keep applying to their pages.
-  const decodeOptional = (encoded: string | undefined): HeaderFooterParts | null =>
-    encoded === undefined ? null : decodeHeaderFooter(encoded)
+  const decodeOptional = (encoded: string | undefined) => printedHeaderFooter(undefined, encoded)
   const firstPage =
     file?.differentFirst === true
       ? { header: decodeOptional(file.firstHeader), footer: decodeOptional(file.firstFooter) }
@@ -215,11 +219,16 @@ export function resolveEffectivePageSetup(
     horizontalCentered: file?.horizontalCentered,
     verticalCentered: file?.verticalCentered,
     overThenDown: file?.overThenDown,
+    firstPageNumber: file?.firstPageNumber,
     titleColumns: journal.printTitles === null ? null : printTitleColumns(names?.printTitles, ops),
     printAreas: printArea,
     printTitles,
     header,
     footer,
+    printed: {
+      header: printedHeaderFooter(journal.header, file?.oddHeader),
+      footer: printedHeaderFooter(journal.footer, file?.oddFooter),
+    },
     firstPage,
     evenPages,
     headerFooterScaleWithDoc: file?.headerFooterFixedSize !== true,

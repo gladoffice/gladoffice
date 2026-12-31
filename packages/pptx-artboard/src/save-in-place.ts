@@ -48,7 +48,7 @@ import {
 } from '@gladoffice/pptx-engine'
 import { carry, carryAttrs, insertedFirst, parseIn, put } from './carry'
 import { carryText, type LinkXml } from './carry-text'
-import { writtenData } from './chart'
+import { writtenData, type ChartBooks } from './chart'
 import { coverRect, type ExportNotice, type LoadImage } from './export-paint'
 import { connectorFrame, line, pictureCrop, pictureGeometryXml, shape } from './export-shapes'
 import { engineRunLink, text } from './export-text'
@@ -65,6 +65,7 @@ interface OnSlide {
   /** the document's page ids in order, for links to a page */
   pages: string[]
   notice: ExportNotice[]
+  books: ChartBooks
 }
 /** With what was written on the slide only to compare, which names the pictures and links it added. */
 type Writing = OnSlide & { made: string[] }
@@ -296,7 +297,7 @@ function keepChart(on: Writing, frame: El, el: ChartElement, was: ChartElement):
   }
   const part = chartPartOf(archive, deck.slides[on.index]!.path, serialize(frame))
   if (!part || !same(look(el), look(was))) return false
-  const kept = setChartData(on.opened, part, writtenData(el.chart))
+  const kept = setChartData(on.opened, part, writtenData(el.chart), on.books.first?.(el, part))
   if (kept === false)
     on.notice.push({ page: on.index, kind: 'workbook', element: el.name ?? el.id })
   return kept !== undefined

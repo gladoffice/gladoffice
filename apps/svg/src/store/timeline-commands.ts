@@ -8,6 +8,7 @@ import type {
   NodeId,
   Project,
 } from '../model/types'
+import { IK_PROPERTIES, ikKeyBoneId } from '../bones/pose'
 import type { Command } from './commands'
 import { isTrackOf, newTrack } from './track-commands'
 import type { TrackTarget } from './track-commands'
@@ -65,7 +66,11 @@ export function PasteKeyframesCommand(
       for (const record of records) {
         const target = targetOf(record)
         const exists =
-          typeof target === 'string' ? project.nodes[target] : project.bones?.[target.boneId]
+          typeof target === 'string'
+            ? project.nodes[target]
+            : IK_PROPERTIES.has(record.property)
+              ? project.ik?.some((constraint) => ikKeyBoneId(constraint) === target.boneId)
+              : project.bones?.[target.boneId]
         if (!exists) continue
         const index = tracks.findIndex((track) => isTrackOf(track, target, record.property))
         if (index < 0) {

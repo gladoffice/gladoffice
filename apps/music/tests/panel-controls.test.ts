@@ -139,6 +139,49 @@ describe('music panel: track settings', () => {
     })
   })
 
+  it('an emptied or impossible lowest note is put back and writes nothing', async () => {
+    const ui = await open()
+    const before = await ui.saved()
+    const low = ui.field(en.register, ui.row('pad', true))
+    const was = low.value
+    for (const typed of ['', '128', '5']) {
+      ui.change(low, typed)
+      expect(low.value).toBe(was)
+    }
+    expect(await ui.saved()).toEqual(before)
+  })
+
+  it('with a section in Mix for, speed and lowest note are that section’s, and ↺ takes them back', async () => {
+    const ui = await open()
+    const before = await ui.saved()
+    const { id } = before.sections[0]!
+    const arp = ui.row('arp', true)
+    const scope = ui.host.querySelector<HTMLButtonElement>(
+      `[role="combobox"][aria-label="${en.mixFor}"]`,
+    )!
+    const reset = () =>
+      [...arp.querySelectorAll('button')].find((b) => b.textContent!.includes(en.likeWholeSong))
+    ui.change(scope, id)
+    expect(reset()).toBeUndefined()
+    ui.change(ui.field<HTMLButtonElement>(en.arpRate, arp), '16')
+    ui.change(ui.field(en.register, arp), '72')
+    let saved = await ui.saved()
+    expect(saved.tracks).toEqual(before.tracks)
+    const own = { ...before.tracks.find((t) => t.id === 'arp')!.pattern, rate: 16, low: 72 }
+    expect(saved.sections[0]!.patterns).toEqual({ arp: own })
+    // the whole song's own values, untouched
+    ui.change(scope, '')
+    expect(reset()).toBeUndefined()
+    expect(ui.field(en.register, arp).value).not.toBe('72')
+    ui.change(scope, id)
+    expect(ui.field(en.register, arp).value).toBe('72')
+    flushSync(() => reset()!.click())
+    saved = await ui.saved()
+    expect(saved).toEqual(before)
+    await ui.handle.undo!()
+    expect((await ui.saved()).sections[0]!.patterns).toEqual({ arp: own })
+  })
+
   it('the reverb send changes the rendered sound and one undo step takes it back', async () => {
     const ui = await open()
     const before = await ui.saved()

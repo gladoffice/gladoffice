@@ -2,7 +2,12 @@
 // Modified by GladOffice.
 import { fitLabelPlaces, plotsWithOwnLabels } from '../glad/chart-labels'
 import { editSeries, movedLegend, patchChartPart } from '../glad/chart-patch'
-import { numPoints, prefixChart } from '../glad/chart-values'
+import {
+  numericCategoriesXml,
+  numericCategoryPoints,
+  numPoints,
+  prefixChart,
+} from '../glad/chart-values'
 import type { WorkbookChartEdit } from '../shared/edit-schemas'
 
 /// Surgical edits to a chart part (xl/charts/chartN.xml): title text, chart
@@ -653,10 +658,11 @@ function buildSeriesReplacement(
     categories === undefined || categories.length === 0
       ? ''
       : '<c:cat>' +
-        (entry.categoriesRef !== undefined
-          ? `<c:strRef><c:f>${escapeXmlText(entry.categoriesRef)}</c:f>` +
-            `<c:strCache><c:ptCount val="${categories.length}"/>${catPoints}</c:strCache></c:strRef>`
-          : `<c:strLit><c:ptCount val="${categories.length}"/>${catPoints}</c:strLit>`) +
+        (numericCategoriesXml(entry, categories) ??
+          (entry.categoriesRef !== undefined
+            ? `<c:strRef><c:f>${escapeXmlText(entry.categoriesRef)}</c:f>` +
+              `<c:strCache><c:ptCount val="${categories.length}"/>${catPoints}</c:strCache></c:strRef>`
+            : `<c:strLit><c:ptCount val="${categories.length}"/>${catPoints}</c:strLit>`)) +
         '</c:cat>'
   const val = `<c:val>${numDataXml(entry.valuesRef, entry.values, entry.blanks)}</c:val>`
   const name = `<c:v>${escapeXmlText(entry.name)}</c:v>`
@@ -701,7 +707,10 @@ function buildScatterSeriesReplacement(
     categories.length > 0 &&
     numericCategories.every((value) => Number.isFinite(value))
   const xValues = categoriesAreNumeric ? numericCategories : entry.values.map((_, idx) => idx)
-  const xVal = `<c:xVal>${numDataXml(categoriesAreNumeric ? entry.categoriesRef : undefined, xValues)}</c:xVal>`
+  const xData =
+    numericCategoriesXml(entry, categories) ??
+    numDataXml(categoriesAreNumeric ? entry.categoriesRef : undefined, xValues)
+  const xVal = `<c:xVal>${xData}</c:xVal>`
   const yVal = `<c:yVal>${numDataXml(entry.valuesRef, entry.values, entry.blanks)}</c:yVal>`
   return (
     `<c:ser><c:idx val="${index}"/><c:order val="${index}"/>` +
@@ -894,13 +903,10 @@ function setSeriesData(
         const previousCat = catPattern.exec(next)?.[0] ?? ''
         // Numeric categories cached as numRef/numLit (dates) keep that
         // shape and its formatCode; a strRef rewrite drops the format for good.
-        const numeric = entry.categories.map((value) => Number(value))
-        const keepNumeric =
-          /<c:num(?:Ref|Lit)[\s>]/.test(previousCat) &&
-          entry.categories.length > 0 &&
-          entry.categories.every(
-            (value, idx) => value.trim() !== '' && Number.isFinite(numeric[idx]),
-          )
+        const numeric =
+          /<c:num(?:Ref|Lit)[\s>]/.test(previousCat) && entry.categories.length > 0
+            ? numericCategoryPoints(entry.categories)
+            : undefined
         // A ref-less entry must not demote an existing reference to a
         // literal: keep the previous c:f (already escaped) and only refresh
         // the cache.
@@ -909,13 +915,8 @@ function setSeriesData(
             ? escapeXmlText(entry.categoriesRef)
             : /<c:f>([\s\S]*?)<\/c:f>/.exec(previousCat)?.[1]
         let cat: string
-        if (keepNumeric) {
-          const formatCode =
-            /<c:formatCode>([^<]*)<\/c:formatCode>/.exec(previousCat)?.[1] ?? 'General'
-          const data =
-            `<c:formatCode>${formatCode}</c:formatCode>` +
-            `<c:ptCount val="${entry.categories.length}"/>` +
-            numeric.map((value, idx) => `<c:pt idx="${idx}"><c:v>${value}</c:v></c:pt>`).join('')
+        if (numeric !== undefined) {
+          const data = keptFormatCode(previousCat) + numeric
           // c:f is mandatory inside numRef, so ref-less data must be a literal.
           cat =
             catRefXml === undefined
@@ -972,6 +973,12 @@ function setSeriesData(
   })
 }
 
+/// The format of numeric categories. A reference without one stays so: a reader then takes that of
+/// the cells.
+const keptFormatCode = (previous: string): string =>
+  /<c:formatCode>[^<]*<\/c:formatCode>/.exec(previous)?.[0] ??
+  (previous.includes('<c:numRef>') ? '' : '<c:formatCode>General</c:formatCode>')
+
 /// Scatter X data (c:xVal): categories numericized, a non-numeric entry
 /// falls back to its own index.
 function setScatterXValues(
@@ -979,16 +986,18 @@ function setScatterXValues(
   categories: readonly string[],
   categoriesRef: string | undefined,
 ): string {
-  const points =
-    `<c:formatCode>General</c:formatCode><c:ptCount val="${categories.length}"/>` +
-    categories
-      .map((value, idx) => {
-        const numeric = Number(value)
-        const x = value.trim() !== '' && Number.isFinite(numeric) ? numeric : idx
-        return `<c:pt idx="${idx}"><c:v>${x}</c:v></c:pt>`
-      })
-      .join('')
   const xValPattern = /<c:xVal\/>|<c:xVal>[\s\S]*?<\/c:xVal>/
+  const points =
+    keptFormatCode(xValPattern.exec(serXml)?.[0] ?? '') +
+    (numericCategoryPoints(categories) ??
+      `<c:ptCount val="${categories.length}"/>` +
+        categories
+          .map((value, idx) => {
+            const numeric = Number(value)
+            const x = value.trim() !== '' && Number.isFinite(numeric) ? numeric : idx
+            return `<c:pt idx="${idx}"><c:v>${x}</c:v></c:pt>`
+          })
+          .join(''))
   // Same demotion guard as c:cat/c:val: a ref-less rewrite keeps an
   // existing c:f rather than baking the reference into a literal.
   const refXml =

@@ -7,6 +7,7 @@ import {
   type ExportMethod,
   type OfficeFile,
   PlatformCancelledError,
+  PlatformError,
   type SaveFormat,
   type SaveOptions,
   type SaveQuestions,
@@ -49,13 +50,17 @@ import { messageForError, messageForSaveError } from '../error-message'
 import { isInputError } from '@gladoffice/platform/error-report'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { notify } from '../notices.svelte'
+import { cloudHere } from '../../cloud/here'
+import type { CloudPlace } from '../../cloud/shell'
 import { contentDigest } from './editor'
+import { returnFocus } from './focus'
 import { askFontEmbedding, fontsAgreed, missingFontsNotice, tellsMissingFonts } from './fonts'
 import { holdLocalVersions, keepVersion, replacedCopy } from './keep-version'
 import { notifyNotKept, refreshRecent } from './recent'
 import { currentTabFormat, outgrownFor } from './tab-format'
 import { reopenTab } from './tabs'
 import { t } from '../../i18n/runtime.svelte'
+export { returnFocus }
 
 /** A capture fails after 120 s without an answer or a progress report from the editor. */
 export function armCaptureTimeout(requestId: string): void {
@@ -412,7 +417,7 @@ function saveWithUserGesture(
   signal?: AbortSignal,
   kind?: string,
 ): Promise<OfficeFile> {
-  if (!needsFreshSaveGesture(browserPicker(), navigator.userActivation))
+  if (options.target || !needsFreshSaveGesture(browserPicker(), navigator.userActivation))
     return platform.files.save(file, options)
   // the "ready to save" prompt waits for the user, as the picker does
   options.onPick?.()
@@ -569,6 +574,8 @@ export async function saveTab(
     askNote?: boolean
     /** the version's whole message in a git folder (an AI edit's) */
     message?: string
+    /** a Save As into the user's cloud storage (docs/spec/cloud-storage.md) */
+    place?: CloudPlace
     /** why a save failed, for a caller that answers an AI */
     onError?: (error: unknown) => void
   } = {},
@@ -611,7 +618,13 @@ export async function saveTab(
     // read once: the Embed fonts row and the replaced-fonts question share it
     let fontState: Promise<FontEmbedState | undefined> | undefined
     const readFonts = () => (fontState ??= askFontEmbedding(tab))
-    const preselected = tab.saveFormats?.find((entry) => entry.id === options.preselect) ?? current
+    // a cloud storage takes files: a package's folder form is not offered there
+    const offered = tab.saveFormats?.filter((entry) => !(options.place && entry.folder))
+    const preselected =
+      offered?.find((entry) => entry.id === options.preselect) ??
+      (options.place && current?.folder
+        ? offered?.find((entry) => entry.extensions[0] === current.extensions[0])
+        : current)
     const fontsChoice: SaveFontsChoice | undefined =
       !options.agent && tab.saveFormats?.some((entry) => entry.fonts)
         ? { state: readFonts, choose: (setting) => (fonts = setting) }
@@ -630,9 +643,7 @@ export async function saveTab(
       : viewer || needsSaveFormatChoice(saveAs || warns, tab.saveFormats, options.agent)
         ? await askSaveFormat(
             tab.title,
-            ends
-              ? tab.saveFormats!.map((entry) => ({ ...entry, signed: true as const }))
-              : tab.saveFormats!,
+            ends ? offered!.map((entry) => ({ ...entry, signed: true as const })) : offered!,
             preselected,
             tab.kind,
             fontsChoice,
@@ -760,11 +771,14 @@ export async function saveTab(
           : written
     const rev = captureRev(file)
     const obsolete = copy ? [] : obsoleteAt(tab, rev ?? tab.editRev)
+    let { place } = options
     const write = (replace?: true) =>
       saveWithUserGesture(
         toWrite,
         {
           saveAs: asksWhere,
+          ...(place ? { target: place(toWrite) } : {}),
+          ...(cloudHere && options.agent ? { agent: true } : {}),
           ...(base === undefined ? {} : { base }),
           ...(replace ? { replace } : {}),
           ...(obsolete.length ? { obsolete: obsolete.map((old) => old.file) } : {}),
@@ -798,14 +812,21 @@ export async function saveTab(
         // disk); an AI is told
         if (!isChangedOnDisk(error) || options.agent) throw error
         choosing(true)
-        const answer = await askChangedOnDisk(tab.title)
+        const cloud =
+          cloudHere && error.params.cloud ? await import('../../cloud/shell') : undefined
+        const answer = await (cloud?.askChangedInCloud ?? askChangedOnDisk)(tab.title)
         if (!answer) throw new PlatformCancelledError('Save file')
         if (answer === 'save-as') {
+          place = await cloud?.askPlace()
           asksWhere = true
           return write()
         }
         // the version history keeps what is replaced, read before the save writes
-        const onDisk = await platform.files.get(toWrite.id, { disk: true }).catch(() => undefined)
+        const onDisk = await (
+          cloud
+            ? cloud.replacedInCloud(error.params.id!, toWrite)
+            : platform.files.get(toWrite.id, { disk: true })
+        ).catch(() => undefined)
         replaced = Promise.resolve(onDisk)
         tab.firstVersion = { fileId: toWrite.id, replaced }
         return write(true)
@@ -894,15 +915,17 @@ export async function saveTab(
     return true
   } catch (error) {
     options.onError?.(error)
-    if (!isPlatformCancellation(error))
+    const elsewhere = { label: () => t('saveAs'), run: () => void saveTab(tab, true) }
+    const again = { label: () => t('tryAgain'), run: () => void saveTab(tab, saveAs, options) }
+    const cloud = error instanceof PlatformError && error.params.cloud
+    // an AI is told that a file in the cloud is the user's to save
+    if (!isPlatformCancellation(error) && !(cloud && options.agent))
       notify(
         () => t('saveFailed', { name: tab.title, error: messageForSaveError(error) }),
         error,
         // the file stays as it was; a copy elsewhere may still be written (spreadsheet.md,
         // A refused workbook is never saved in place)
-        isSaveRefused(error) && !saveAs
-          ? { label: () => t('saveAs'), run: () => void saveTab(tab, true) }
-          : undefined,
+        cloud ? [again, elsewhere] : isSaveRefused(error) && !saveAs ? elsewhere : undefined,
       )
     return false
   } finally {
@@ -911,31 +934,6 @@ export async function saveTab(
     if (reopen) void reopenTab(tab, tab.kind, undefined, { linkedAsked: true })
     else returnFocus(tab)
   }
-}
-
-/**
- * The shell's dialogs and the file picker can leave the focus on the page's body (Docs and
- * Sheets after Save As), on a control of the closed dialog, or, in Firefox, on the editor's
- * frame with the body of the page inside it focused: it goes back to the saved tab's editor,
- * as a tab switch hands it over (docs/spec/shell.md, Focus). A focus anywhere else stays.
- */
-export function returnFocus(tab: Tab): void {
-  const focused = document.activeElement
-  if (tab.closed || workspace.active !== tab.id) return
-  if (
-    focused &&
-    focused !== document.body &&
-    !focused.closest('dialog:not([open])') &&
-    !(focused === tab.frame && frameFocusOnBody(tab.frame))
-  )
-    return
-  tab.send({ type: 'focus' })
-}
-
-/** Whether the page inside an editor's frame has its focus on nothing but its body. */
-function frameFocusOnBody(frame: HTMLIFrameElement): boolean {
-  const inner = frame.contentDocument
-  return !!inner && (!inner.activeElement || inner.activeElement === inner.body)
 }
 
 /**

@@ -430,7 +430,7 @@ fn xlsb_future_functions_and_stored_values() {
             ((1, 0), "User(unknown,1)".into()),
         ],
     );
-    let sheet = worksheet_xml(&[((1, 0), Data::Int(42))], formulas);
+    let sheet = worksheet_xml(&[((1, 0), Data::Int(42))], formulas, |_| None);
     assert!(
         sheet.contains(&escape_xml(
             r#"_xlfn.CONCAT("User(",_xlfn.CONCAT("A","b"))"#
@@ -452,6 +452,7 @@ fn a_time_and_a_duration_of_an_xlsb_are_no_dates() {
             ((0, 3), at(45351.0, ExcelDateTimeType::DateTime)),
         ],
         HashMap::new(),
+        |_| None,
     );
     for cell in [
         r#"<c r="A1" s="4"><v>0.5</v>"#,
@@ -480,7 +481,7 @@ fn a_formula_keeps_its_text_result_as_a_value() {
         names: Default::default(),
     };
     let formulas = elements.of_cells(0, vec![((0, 1), "A1".into())]);
-    let sheet = worksheet_xml(&[((0, 1), Data::String("Private".into()))], formulas);
+    let sheet = worksheet_xml(&[((0, 1), Data::String("Private".into()))], formulas, |_| None);
     assert!(
         sheet.contains(r#"<c r="B1" t="str"><f>A1</f><v>Private</v></c>"#),
         "{sheet}"

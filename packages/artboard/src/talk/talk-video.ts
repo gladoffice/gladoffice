@@ -5,6 +5,7 @@
 import { t } from '../i18n'
 import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '../types'
 import type { TalkRecording } from '../types-show'
+import { createMedia } from '../media/media'
 import { createShape } from '../utils/factory'
 import { uid } from '../utils/id'
 import { pageHeight } from '../utils/pages'
@@ -12,6 +13,8 @@ import { strokeShape } from '../utils/ink'
 import { MAX_KEYFRAMES } from '../animation/effects/keyframes'
 import { LASER, LASER_OPACITY, laserRadius, showPen } from '../components/show/ink-look'
 import { talkScenes } from './scenes'
+import { SCENE_MIN } from '../video/model'
+import { cameraBox } from './camera'
 
 /** the black and white screens of `start` to `end`, over everything on the page */
 function screens(
@@ -142,6 +145,53 @@ function laserDots(
   return dots
 }
 
+/** the camera's picture on page `id` from `start` to `end`, an element for every clip of it */
+function pictures(
+  doc: ArtboardDocument,
+  page: Page,
+  id: string,
+  { camera }: TalkRecording,
+  start: number,
+  end: number,
+) {
+  if (!camera || camera.hidden?.includes(id)) return []
+  const { shape } = camera
+  const box = cameraBox(camera, { width: doc.width, height: pageHeight(doc, page) })
+  return camera.clips.flatMap(({ src, at, duration }, k) => {
+    // its last picture stands until the next clip's first: no flicker between them
+    const next = camera.clips[k + 1]?.at ?? Infinity
+    const until = next - (at + duration) < SCENE_MIN ? next : at + duration
+    if (at >= end || until <= start) return []
+    const el = createMedia({
+      kind: 'video',
+      src,
+      mimeType: src.slice('data:'.length, src.indexOf(';')),
+      name: t('Camera picture'),
+      ...box,
+    })
+    const time = {
+      ...(at > start ? { start: Math.round(at - start) } : {}),
+      ...(until < end ? { end: Math.round(until - start) } : {}),
+    }
+    return [
+      {
+        ...el,
+        duration,
+        fit: 'cover' as const,
+        clipShape:
+          shape === 'round'
+            ? { circle: [50, 50, 50] as [number, number, number] }
+            : {
+                inset: [0, 0, 0, 0] as [number, number, number, number],
+                round: Math.round(box.height * 0.08),
+              },
+        clip: { muted: true as const, ...(at < start ? { offset: start - at } : {}) },
+        ...(Object.keys(time).length ? { time } : {}),
+      },
+    ]
+  })
+}
+
 /** The document's recorded talk as a video; null without one, or when none of its slides is left. */
 export function talkVideo(source: ArtboardDocument): ArtboardDocument | null {
   const talk = source.recording
@@ -149,18 +199,17 @@ export function talkVideo(source: ArtboardDocument): ArtboardDocument | null {
   const video = talkScenes(source, (page, start, end) => [
     ...strokes(source, page.id, talk, start, end),
     ...laserDots(source, page.id, talk, start, end),
+    ...pictures(source, page, page.id, talk, start, end),
     ...screens(source, page, talk, start, end),
   ])
   if (video && talk.voice)
-    video.audio = [
-      {
-        id: uid(),
-        track: 'voice',
-        src: talk.voice,
-        name: t('Voice recording'),
-        start: 0,
-        duration: talk.duration,
-      },
-    ]
+    video.audio = talk.voice.map(({ src, at, duration }) => ({
+      id: uid(),
+      track: 'voice',
+      src,
+      name: t('Voice recording'),
+      start: at,
+      duration,
+    }))
   return video
 }

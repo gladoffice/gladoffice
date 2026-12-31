@@ -531,6 +531,9 @@ pub struct CellRecord {
     /// `<f t="array" ref>`: the legacy CSE range this master formula fills.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub array_ref: Option<String>,
+    /// The array keeps this area: its cell has no metadata, which marks a dynamic one.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub array_fixed: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub style_index: Option<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -747,6 +750,9 @@ pub struct PagePrintInfo {
     pub vertical_centered: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub over_then_down: bool,
+    /// pageSetup/@firstPageNumber, where useFirstPageNumber turns it on.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub first_page_number: Option<i32>,
     /// Excel-encoded odd header/footer text (&L/&C/&R sections, field codes).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub odd_header: Option<String>,

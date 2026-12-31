@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // A design as a folded leaflet (docs/spec/leaflets.md, Agents): the `setFold` op and what a
 // read lists of a folded page.
-import { current, isDraft } from 'immer'
 import { z } from 'zod'
 import { OpError } from '@gladoffice/platform/op-catalog'
 import { resolveKind } from '../export/html/kind'
@@ -54,8 +53,10 @@ export function foldSummary(doc: ArtboardDocument, page: Page) {
     width: Math.round(b.x + b.width) - Math.round(b.x),
     height: Math.round(b.y + b.height) - Math.round(b.y),
   })
+  const { panels: widths, ...fold } = page.fold!
   return {
-    fold: isDraft(page.fold) ? current(page.fold) : page.fold,
+    // a copy: in an edit the fold, or only its widths, can be a draft, which the answer outlives
+    fold: { ...fold, ...(widths && { panels: [...widths] }) },
     panels: layout.panels.map(({ name, number, safe, turned, ...at }) => ({
       name: number ? `${name} ${number}` : name,
       ...box(at),

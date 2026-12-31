@@ -3,9 +3,9 @@
 // engine: a Save request as the renderer sends it, then the save plan and the archive
 // writer (src/web/save-plan.ts, src/web/archive-source.ts).
 import { unzipSync } from 'fflate'
+import { partCaseFixed } from '@gladoffice/xlsx-gateway/glad/part-case-check'
 import type { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { applyBrowserPlan, browserEntrySource } from '../../src/web/archive-source'
-import { partCaseFixed } from '../../src/web/engine-tasks'
 import { planWorkbookChanges } from '../../src/web/save-plan'
 import { workbookSaveRequestSchema } from '../../src/shared/desktop-api/save-schema'
 import type { WorkbookFile, WorkbookSaveRequest } from '../../src/shared/desktop-api'

@@ -6,6 +6,11 @@ import {
   type MutationPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { ZipSource } from '@gladoffice/platform/file-zip'
+import {
+  misspelledParts,
+  RELS_PART,
+  RELS_SCAN_LIMIT,
+} from '@gladoffice/xlsx-gateway/glad/part-case-check'
 import { utf8Part } from '@gladoffice/xlsx-gateway/glad/utf8-part'
 import type { CentralEntry } from '@gladoffice/zip-gate'
 import { CliError, EXIT } from '../result'
@@ -108,8 +113,56 @@ export function utf16Workbook(input: ZipSource): Uint8Array | null {
   return entry ? utf8Part(readPartBytes(input, entry)) : null
 }
 
+/**
+ * The entries to rename before the workbook is read (spreadsheet.md, Part names in any letter
+ * case); null when each is spelled as its relationship spells it. Everything is read from
+ * `input` before the first await, so an open file may be closed then.
+ */
+export function partRenames(input: ZipSource): Promise<ReadonlyMap<string, string> | null> {
+  const names: string[] = []
+  const texts = new Map<string, string>()
+  for (const entry of readZipDirectory(input, PACKAGE_LIMITS.xlsx)?.entries ?? []) {
+    const name = Buffer.from(entry.rawName).toString()
+    names.push(name)
+    if (
+      (RELS_PART.test(name) || name.toLowerCase() === '[content_types].xml') &&
+      entry.usize <= RELS_SCAN_LIMIT
+    )
+      texts.set(name, readPartBytes(input, entry).toString())
+  }
+  return misspelledParts(names, async () => texts)
+}
+
+/** The workbook as its readers and writers take it: its entries spelled as its relationships
+ * spell them, its workbook part in UTF-8. */
+export async function readableWorkbook(bytes: Uint8Array): Promise<Uint8Array> {
+  const renames = await partRenames(bytes)
+  const spelled = renames
+    ? (await import('@gladoffice/xlsx-gateway/glad/part-case')).renameZipEntries(bytes, renames)
+    : bytes
+  const part = utf16Workbook(spelled)
+  return part ? withWorkbookPart(spelled, part) : spelled
+}
+
+/** `bytes` with its entries renamed, and `parts`, all of its parts already read, renamed with them. */
+export async function respelled(
+  bytes: Uint8Array,
+  parts: Record<string, Buffer>,
+): Promise<Uint8Array> {
+  const renames = await misspelledParts(
+    Object.keys(parts),
+    async (names) => new Map(names.map((name) => [name, parts[name]!.toString()])),
+  )
+  if (!renames) return bytes
+  for (const [stored, name] of renames) {
+    parts[name] = parts[stored]!
+    delete parts[stored]
+  }
+  return (await import('@gladoffice/xlsx-gateway/glad/part-case')).renameZipEntries(bytes, renames)
+}
+
 /** The package with `part` as its workbook part, every other part as it was. */
-export function withWorkbookPart(bytes: Uint8Array, part: Uint8Array): Promise<Uint8Array> {
+function withWorkbookPart(bytes: Uint8Array, part: Uint8Array): Promise<Uint8Array> {
   const buffer = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   const { write } = workbookPackage(buffer).plan({
     replaced: new Map([[WORKBOOK, new TextDecoder().decode(part)]]),

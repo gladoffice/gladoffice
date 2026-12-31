@@ -55,6 +55,8 @@ export const MODEL_ENTRIES = [
   // the loaders the editor fetches while idle, the command's among them
   '/packages/image-editor/src/editor/on-use.ts',
   '/packages/image-editor/src/size/upscale-command.ts',
+  // the same on a picture of Design and Slides
+  '/packages/image-editor/src/size/upscale-picture.ts',
   // Colorize's command runs on Smart Upscale & Enhance's (hidden until Beta, GLADOFFICE_COLORIZE)
   '/packages/image-editor/src/size/colorize-command.ts',
   '/packages/image-editor/src/agent/upscale.ts',

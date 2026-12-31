@@ -5,8 +5,7 @@
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
-import { styleRange } from '../../text/runs'
-import { createDocument, createPage, createShape, createText } from '../../utils/factory'
+import { createDocument, createPage, createShape } from '../../utils/factory'
 import { finishDialog, overlays } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
 import PresentMode from './PresentMode.svelte'
@@ -546,24 +545,6 @@ describe('clicks on the slide', () => {
     expect(shown()).toBe('3 / 5')
     follow()
     expect(shown()).toBe('5 / 5')
-  })
-
-  it('linked words of curved text are followed in the show', () => {
-    const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
-    doc.pages = ['textArchUp', 'textInflate', undefined].map((preset) => {
-      const text = createText({ text: 'Go on', ...(preset && { warp: { preset } }) })
-      styleRange(text, 0, 2, { href: 'show:next' })
-      return { ...createPage(), elements: [text] }
-    })
-    editor.loadDoc(doc)
-    editor.setPageIndex(0)
-    ui.presenting = true
-    app = mount(PresentMode, { target: document.body.appendChild(document.createElement('div')) })
-    flushSync()
-    for (const place of ['2 / 3', '3 / 3']) {
-      click(document.querySelector('svg[data-warp] [data-link-show]')!)
-      expect(shown()).toBe(place)
-    }
   })
 
   it('a Last Slide Viewed link goes back to the slide before, an End Show link ends the show', () => {

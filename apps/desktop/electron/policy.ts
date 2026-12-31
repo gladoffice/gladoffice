@@ -29,7 +29,8 @@ const PERMISSIONS = new Set([
 
 /**
  * Whether the page at `url` (Electron hands over an origin or the frame's full URL) gets
- * `permission`. Media is the microphone only (hum to score, recording), never the camera.
+ * `permission`. Media is the microphone (hum to score, recording) and the camera (a recorded
+ * talk's picture); a request that does not say which is refused.
  */
 export function permissionAllowed(
   permission: string,
@@ -38,7 +39,7 @@ export function permissionAllowed(
 ): boolean {
   if (!isAppUrl(url) || !PERMISSIONS.has(permission)) return false
   if (permission !== 'media') return true
-  return !!mediaTypes?.length && mediaTypes.every((type) => type === 'audio')
+  return !!mediaTypes?.length && mediaTypes.every((type) => type === 'audio' || type === 'video')
 }
 
 /** how long after a click or key press a page may still open a link */

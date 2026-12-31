@@ -638,6 +638,8 @@ export default {
   endingInvalid: 'Hãy viết các lần bằng số, ví dụ 1 hoặc 1, 2.',
   clef: 'Khóa',
   clefAuto: 'Tự động',
+  clefFromHere: 'Clef from here',
+  clefAsBefore: 'As before',
   writtenFor: 'Written for',
   asItSounds: 'As it sounds',
   clef_treble: 'Khóa Sol',

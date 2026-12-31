@@ -390,6 +390,49 @@ describe('renderHeaderFooterHtml', () => {
     )
   })
 
+  it('the font codes style the text after them', () => {
+    const html = renderHeaderFooterHtml(
+      '&"Arial,Bold Italic"&14Big&"-,Regular"&K00FF00&U&P&U&X2&X&K01+000&S old',
+      'Book',
+      'S1',
+      now,
+      undefined,
+      0.5,
+    )
+    const doc = html.replaceAll(",Calibri,'Helvetica Neue',Arial,sans-serif", '')
+    expect(doc).toBe(
+      `<span style="font-family:'Arial';font-weight:700;font-style:italic;font-size:7pt">Big</span>` +
+        '<span style="font-size:7pt;color:#00FF00;text-decoration:underline"><span class="pageNumber"></span></span>' +
+        '<span style="font-size:4.55pt;vertical-align:super;color:#00FF00">2</span>' +
+        '<span style="font-size:7pt;text-decoration:line-through"> old</span>',
+    )
+  })
+
+  it('a font name of the file cannot leave its style attribute', () => {
+    expect(renderHeaderFooterHtml('&"A\'>;x<b>,Bold"T', 'B', 'S', now)).toContain(
+      "font-family:'Axb'",
+    )
+  })
+
+  it('prints the formats of the file in every section whose text is still its own', () => {
+    const file = { oddHeader: '&L&BLeft&C&14Mid', evenHeader: '&C&IEven', differentOddEven: true }
+    expect(resolveEffectivePageSetup({}, file, null).printed).toEqual({
+      header: { left: '&BLeft', center: '&14Mid' },
+      footer: null,
+    })
+    const edited = resolveEffectivePageSetup(
+      { header: { left: 'Left', center: 'New' }, footer: { right: '&P' } },
+      file,
+      null,
+    )
+    expect(edited.printed).toEqual({
+      header: { left: '&BLeft', center: 'New' },
+      footer: { right: '&P' },
+    })
+    expect(edited.evenPages?.header).toEqual({ center: '&IEven' })
+    expect(resolveEffectivePageSetup({ header: null }, file, null).printed?.header).toBeNull()
+  })
+
   it('prints nothing for &G when the slot has no picture', () => {
     expect(renderHeaderFooterHtml('&GTitle', 'Book', 'S1', now)).toBe('Title')
   })

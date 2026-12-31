@@ -35,6 +35,7 @@ import {
 } from './state.svelte'
 import type { SaveTypeChoice } from '@gladoffice/ui/file-menu-host'
 import type { ShellToEditor } from '../../protocol'
+import { cloudHere } from '../../cloud/here'
 import { askClose, askConfirm } from '../dialogs.svelte'
 import {
   autosave,
@@ -347,6 +348,7 @@ export function fileMenuState(
     ...(tab.inGitFolder && savesFile(tab.kind) ? { saveWithNote: t('saveWithNoteMenu') } : {}),
     // a package folder: the desktop app only, never a browser (shell.md, New and Open with)
     ...(platform.app === 'desktop' ? { openFolder: t('openFolderMenu') } : {}),
+    ...(cloudHere ? { cloud: { open: t('openFromCloudMenu'), save: t('saveToCloudMenu') } } : {}),
     // the types Save As lists, as the command search's "Save as <type>" entries
     // (docs/spec/command-search.md, Save as and export types); a viewer has no search
     ...(isViewer(tab.kind) ? {} : saveTypesOffer(tab)),

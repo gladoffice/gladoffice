@@ -274,7 +274,9 @@ drawn, at least 0.01); the setup pose has none, since there the drawing itself i
   Animate mode X, Y and rotation have the keyframe button like a shape's properties.
 - **Timeline:** bone tracks are rows like node tracks, labelled with the bone's name and
   a bone glyph; selecting a bone shows its rows; keys move, copy, delete and ease as any
-  other.
+  other. A bend holds each key, so its segments are drawn held and offer no easing, and a
+  selection with other keys eases only those. A paste of IK keys whose constraint is gone adds
+  nothing (2026-12-31).
 - Deleting or reparenting a bone, and carrying parts in Design mode, keep the world place
   of the setup pose; position tracks of the moved bones and parts are shifted by the same
   change so the animation keeps its shape.
@@ -481,7 +483,11 @@ transform-origin: 0 0`). Bones in an IK chain (at any mix) have their solved rot
   exact at every frame; review 2026-12-04). Every such animated group is then drawn per
   frame too: its own transform is written as the same `matrix()` keyframes, from the same
   sampled document, so the group and its parts' wrappers never ease differently (review
-  2026-12-05). The document is sampled once per frame for all of them, and the wrappers are
+  2026-12-05). Where one of these groups' own tracks changes at once (two keys at one time, or
+  the end of a held key), the document is also sampled at the change and 0.1 ms before it (and after
+  it, for two keys at one time), so the group jumps between two frames and every frame stays as
+  the canvas draws it (2026-12-31).
+  The document is sampled once per frame for all of them, and the wrappers are
   shared: one `P⁻¹` animation per parent group and one `W(setup)⁻¹ · P` per parent group
   and bone, whatever the number of parts. Matrix entries are written with ten significant
   digits, not a fixed count of decimals, so a tiny scale (0.0001) keeps its precision
@@ -745,6 +751,8 @@ components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 - `a malformed IK mix or softness drops the constraint; IK tracks on a node or a bone ending no chain are dropped`
 - `a mixed chain is baked as the sampler poses it`
 - `the IK section edits Mix and Softness, one undo step per edit`
+- `a bend segment is shown held and offers no easing`
+- `IK keys are pasted only while their constraint is there`
 - `in Animate mode Mix and Flip bend key the constraint at the playhead`
 - `addIk and setIk take mix and softness; setKeys keys ikMix and ikBend on the chain's last bone`
 - `the bone tool makes a root bone, a child at the tip and a zero-length bone`
@@ -775,6 +783,7 @@ components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 - `a path of 200,000 line segments has its box (no argument spread)`; `the painted box holds the stroke: half its width, a miter up to its limit` (`model/geometry.test.ts`)
 - `a split position writes a one-key axis as a static value and an axis keyed at one time as a jump (review 2026-12-05)`
 - `animated SVG plays an animated group and its parts from one sampled pose, at exact frame times (review 2026-12-05)`
+- `a jump or a held key of an animated group around a part jumps at once, between two frames`
 - `animated SVG ends on the pose at the duration and keeps tiny matrix entries exact (review 2026-12-06)`
 - `animated SVG samples nothing per frame without groups to draw, and refuses too many frames (review 2026-12-06)`
 - `a save with too many frames to sample says so` (`mount.test.ts`); `an animation with too many frames to sample says so instead of closing the dialog` (`ExportDialog.test.ts`)

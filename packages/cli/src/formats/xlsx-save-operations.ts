@@ -38,6 +38,7 @@ const PAYLOAD_OPERATIONS: {
   dvStates: (g) => some(g.dvStates.length, 'data-validation'),
   definedNamesState: (g) => (g.definedNamesState ? ['defined-names'] : []),
   visualAdditions: (g) => some(g.visualAdditions.length, 'visual'),
+  cellImageAdditions: (g) => some(g.cellImageAdditions.length, 'cell-value'),
   sheetProtections: (g) => some(g.sheetProtections.length, 'sheet-protection'),
   workbookProtectionState: (g) => (g.workbookProtectionState ? ['workbook-protection'] : []),
   tableAdditions: (g) => some(g.tableAdditions.length, 'add-table'),

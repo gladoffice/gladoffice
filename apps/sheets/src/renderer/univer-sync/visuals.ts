@@ -36,7 +36,7 @@ import {
 } from '../visual-state'
 import { fileSparklinesNow } from '../moved-file-state'
 import { cachedFallback } from '../formula-cached-fallback'
-import { loadedWorkbookVisuals, loadWorkbookVisuals } from '../visuals-loader'
+import { loadedWorkbookVisuals, loadWorkbookVisuals, mayHaveCellPictures } from '../visuals-loader'
 import type { UniverRuntime, UniverWorksheet, LazyWorkbookState } from '../univer-state'
 import { lazyRangeEditable } from './lazy-window'
 import { readSheetRangeMapped } from './sidecar-read'
@@ -594,9 +594,10 @@ export function queueVisualInstall(
 }
 
 /** Whether cells hold drawings: sparklines read the grid's values, a picture goes with its cell. */
-export const hasCellVisuals = ({ editJournal, file }: LazyWorkbookState): boolean =>
-  editJournal.sparklineAdds.length > 0 ||
-  file.sheets.some((sheet) => sheet.sparklines.length > 0 || sheet.cellImages.length > 0)
+export const hasCellVisuals = (state: LazyWorkbookState): boolean =>
+  state.editJournal.sparklineAdds.length > 0 ||
+  mayHaveCellPictures(state) ||
+  state.file.sheets.some((sheet) => sheet.sparklines.length > 0)
 
 /// Sparklines install separately from the floating visuals: dragging a
 /// chart re-installs the visual pool, and rebuilding up to 200 sparkline
@@ -624,7 +625,7 @@ export function queueSparklineInstall(
     ]
     // In-cell rich-value pictures share the per-cell float DOM lifecycle.
     sparklineDisposablesRef.current = []
-    const hasPictures = state.file.sheets.some((sheet) => sheet.cellImages.length > 0)
+    const hasPictures = mayHaveCellPictures(state)
     if (sparklines.length === 0 && !hasPictures) return
     // their code loads with the other visuals (editors.md, Sheets chrome, First open)
     const visuals = loadedWorkbookVisuals()

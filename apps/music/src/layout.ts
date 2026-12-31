@@ -49,10 +49,12 @@ const ACCIDENTAL = 11
 /** a notehead and the least space around it */
 const HEAD = 14
 const TIME = 28
+/** a small clef before the bar line, where the next bar changes it */
+const END_CLEF = 24
 const SPACE: Record<number, number> = { 64: 20, 32: 22, 16: 24, 8: 28, 4: 36, 2: 46, 1: 56 }
 export type BarMarks = Omit<
   Bar,
-  'notes' | 'patterns' | 'curves' | 'chords' | 'key' | 'timeSig' | 'partial'
+  'notes' | 'patterns' | 'curves' | 'clefs' | 'chords' | 'key' | 'timeSig' | 'partial'
 >
 export interface RampSpan {
   text: 'rit.' | 'accel.'
@@ -67,6 +69,8 @@ export interface FlowBar {
   sectionStart: boolean
   bar: number
   events: StaffEvent[][]
+  /** each staff's clef here, in a score with clef changes */
+  clefs?: Clef[]
   chords: ChordSlot[]
   key: string
   timeSig: TimeSig
@@ -171,6 +175,7 @@ export function sectionNotation(doc: MusicDoc, section: Section, tempo = false) 
       notes: _notes,
       patterns: _patterns,
       curves: _curves,
+      clefs: _clefs,
       chords: _chords,
       key: _key,
       timeSig: _time,
@@ -336,7 +341,13 @@ export function flowSystems(
     return changed
   })
   const changedTime = (i: number) => timeChanges[i]!
+  const endClefs = bars.map((bar, i) => {
+    const next = bars[i + 1]?.clefs
+    const small = next?.map((clef, k) => (clef === bar.clefs![k] ? undefined : clef))
+    return small?.some(Boolean) ? small : undefined
+  })
   const heading = (b: FlowBar, i: number, first: boolean) =>
+    (endClefs[i] ? END_CLEF : 0) +
     (first ? CLEF_KEY + signs(b) * ACCIDENTAL : 0) +
     (changedKey(i) ? 12 + (signs(b) + signs(bars[i - 1]!)) * ACCIDENTAL : 0) +
     (changedTime(i) ? TIME : 0) +
@@ -382,6 +393,8 @@ export function flowSystems(
         x,
         width: w,
         clefAndKey: i === 0,
+        ...(bar.clefs ? { clefs: bar.clefs } : {}),
+        ...(endClefs[index] ? { endClefs: endClefs[index] } : {}),
         time: changedTime(index),
         key: keyAt(bar),
         previousKey: changedKey(index) ? keyAt(bars[index - 1]!).signature : undefined,
@@ -404,6 +417,7 @@ export function flowSystems(
       timeSig: row[0]!.timeSig,
       staves: staves.map((staff, k) => ({
         ...staff,
+        clef: row[0]!.clefs?.[k] ?? staff.clef,
         tieIn: tieIn[k]!.includes(1),
         tieInVoices: [...tieIn[k]!],
         hairpinIn: hairpinIn[k],
@@ -491,7 +505,6 @@ function headYs(e: StaffEvent, clef: Clef, key: KeyInfo, shift: number): number[
 
 /** The room a staff needs above its top line and below its bottom line. */
 function staffRoom(spec: SystemSpec, s: number) {
-  const clef = spec.staves[s]!.clef
   let top = -LEDGER
   let bottom = STAFF + LEDGER
   let ottava = spec.staves[s]!.ottavaIn
@@ -502,6 +515,7 @@ function staffRoom(spec: SystemSpec, s: number) {
   let notes = 0
   for (const bar of spec.bars) {
     const events = bar.events[s] ?? []
+    const clef = bar.clefs?.[s] ?? spec.staves[s]!.clef
     const key = writtenKey(bar.key ?? spec.key, spec.staves[s]!.transpose)
     const lines = ottavaBar(events, ottava)
     ottava = lines.out

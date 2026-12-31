@@ -14,7 +14,7 @@ import {
 } from '../univer-state'
 import { filterAreaFor, structuralFailure, tableOverlapping } from '../sheet-gates'
 import { bringForCommand, filterModelOf } from '../univer-sync/grid-filters'
-import { changesPivotCells, pivotAreas, pivotMoveRefusal } from '../sheet-pivots'
+import { lostPivotFields, changesPivotCells, pivotAreas, pivotMoveRefusal } from '../sheet-pivots'
 import type { SheetsChrome } from '../../chrome/store.svelte'
 import { CanceledError, LocaleService, type IRange } from '@univerjs/core'
 import { showToast } from '@gladoffice/ui/toast-bus'
@@ -84,6 +84,8 @@ export function installFormulaGates(deps: StructuralListenerDeps) {
 
 export function installStructuralListener(deps: StructuralListenerDeps) {
   const { runtime, lazyWorkbookRef, setMessage, chrome } = deps
+  /** the person agreed that the columns being deleted take fields from a PivotTable */
+  let fieldsMayGo = false
   return runtime.univerAPI.addEvent(runtime.univerAPI.Event.BeforeCommandExecute, (event) => {
     const state = lazyWorkbookRef.current
     if (journalSuppression.active || !state) return
@@ -178,10 +180,31 @@ export function installStructuralListener(deps: StructuralListenerDeps) {
         (event.params as { subUnitId?: string } | undefined)?.subUnitId ??
         runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
       if (subUnitId === undefined) return
-      const refusal = structuralFailure(state, subUnitId, event.id, commandLines(runtime, event))
-      if (!refusal) return
+      const lines = commandLines(runtime, event)
+      const refusal = structuralFailure(state, subUnitId, event.id, lines)
+      if (refusal) {
+        event.cancel = true
+        setMessage(t(refusal.messageKey!))
+        return
+      }
+      const lost =
+        event.id.includes('remove-col') && !fieldsMayGo
+          ? lostPivotFields(runtime, state, subUnitId, lines)
+          : []
+      if (lost.length === 0) return
       event.cancel = true
-      setMessage(t(refusal.messageKey!))
+      const [pivot, fields] = [
+        lost.map((one) => one.pivot).join(', '),
+        [...new Set(lost.flatMap((one) => one.fields))].join(', '),
+      ]
+      void chrome
+        .confirm(t('appPivotFieldGoesAsk', { pivot, fields }), t('appPivotFieldGoes'))
+        .then(async (agreed) => {
+          if (!agreed) return
+          fieldsMayGo = true
+          await runtime.univerAPI.executeCommand(event.id, event.params)
+        })
+        .finally(() => (fieldsMayGo = false))
       return
     }
     if (changesPivotCells(runtime, state, event)) {

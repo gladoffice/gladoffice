@@ -70,7 +70,7 @@ export async function officePackage(
 /**
  * `run` with an encrypted Office file at `abs` read decrypted, in memory; with `keep`, the
  * Office files it writes are encrypted under the same password. `run` hears whether somebody
- * set that password (`asked`). A workbook whose workbook part is UTF-16 is read in UTF-8.
+ * set that password (`asked`). A workbook is read as `readableWorkbook` gives it.
  */
 export async function withOfficePassword<T>(
   abs: string,
@@ -80,28 +80,27 @@ export async function withOfficePassword<T>(
 ): Promise<T> {
   if (!family) return run(false)
   if (!isEncryptedFile(abs)) {
-    if (family !== 'xlsx' || !(await utf16At(abs))) return run(false)
-    return withHeldInput(abs, await utf8Workbook(readInput(abs)), () => run(false))
+    if (family !== 'xlsx' || !(await needsChange(abs))) return run(false)
+    return withHeldInput(abs, await readableWorkbook(readInput(abs)), () => run(false))
   }
   const { plain, encrypt, asked = false } = await officePackage(abs, password, family)
-  const read = family === 'xlsx' ? await utf8Workbook(plain) : plain
+  const read = family === 'xlsx' ? await readableWorkbook(plain) : plain
   return withHeldInput(abs, read, () => run(asked), keep ? encrypt : undefined)
 }
 
-async function utf16At(abs: string): Promise<boolean> {
-  const { utf16Workbook } = await import('./xlsx-package')
+/** Whether `readableWorkbook` changes the file, told without reading all of it. */
+async function needsChange(abs: string): Promise<boolean> {
+  const { partRenames, utf16Workbook } = await import('./xlsx-package')
   try {
-    return !!withOpen(abs, utf16Workbook)
+    return !!(await withOpen(abs, partRenames)) || !!withOpen(abs, utf16Workbook)
   } catch {
     // a damaged or oversized package: the command that reads it says what is wrong
     return false
   }
 }
 
-async function utf8Workbook(bytes: Uint8Array): Promise<Uint8Array> {
-  const { utf16Workbook, withWorkbookPart } = await import('./xlsx-package')
-  const part = utf16Workbook(bytes)
-  return part ? withWorkbookPart(bytes, part) : bytes
+async function readableWorkbook(bytes: Uint8Array): Promise<Uint8Array> {
+  return (await import('./xlsx-package')).readableWorkbook(bytes)
 }
 
 /** withOfficePassword for a command whose first argument is the file. */

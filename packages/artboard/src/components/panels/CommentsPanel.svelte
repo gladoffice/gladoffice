@@ -58,16 +58,18 @@
           {#if c.resolved}
             <span class="done"><Icon icon={Check} size={12} />{t('Done')}</span>
           {/if}
-          <button
-            type="button"
-            class="delete"
-            aria-label={t('Delete comment')}
-            data-command="panel.comments.Delete comment"
-            title={t('Delete comment')}
-            onclick={() => editor.deleteComment(c.id)}
-          >
-            <Icon icon={Trash2} size={12} />
-          </button>
+          {#if !c.readOnly}
+            <button
+              type="button"
+              class="delete"
+              aria-label={t('Delete comment')}
+              data-command="panel.comments.Delete comment"
+              title={t('Delete comment')}
+              onclick={() => editor.deleteComment(c.id)}
+            >
+              <Icon icon={Trash2} size={12} />
+            </button>
+          {/if}
         </div>
         <p class="comment-text">{c.text}</p>
         {#each replies as r (r.id)}

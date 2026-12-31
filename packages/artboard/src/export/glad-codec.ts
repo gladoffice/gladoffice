@@ -146,6 +146,7 @@ function readableObject(doc: ArtboardDocument, notes = newNotes()): Record<strin
       if (el.type === 'text') normalizeText(el)
       else if (el.type === 'shape' && (el.strokeCap as string) === 'butt') delete el.strokeCap
     })
+    for (const page of copy.pages) for (const c of page.comments ?? []) delete c.readOnly
     const object = documentObject(copy)
     const resets: string[] = []
     const picture = 'data:image/png;base64,'

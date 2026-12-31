@@ -636,6 +636,8 @@ export default {
   endingInvalid: 'เขียนรอบเป็นตัวเลข เช่น 1 หรือ 1, 2',
   clef: 'กุญแจ',
   clefAuto: 'อัตโนมัติ',
+  clefFromHere: 'Clef from here',
+  clefAsBefore: 'As before',
   writtenFor: 'Written for',
   asItSounds: 'As it sounds',
   clef_treble: 'กุญแจซอล',

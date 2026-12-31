@@ -51,7 +51,8 @@ import {
   SET_NUMFMT_MUTATION,
   REMOVE_NUMFMT_MUTATION,
 } from '../app-constants'
-import { cellAtClientPoint, handleInsertPicture } from '../visual-actions'
+import { installPlaceOverCells } from '../cell-picture-actions'
+import { cellAtClientPoint, floatPicture, handleInsertPicture } from '../visual-actions'
 import { installCellClipboard } from '../clipboard-tsv'
 import { installPastePrivacy } from '../paste-privacy'
 import { installRemoteImageGuard } from '../remote-image'
@@ -659,6 +660,9 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
       cellAtPoint: (x, y) => cellAtClientPoint(runtime, x, y),
       insert: (file, anchor) => handleInsertPicture(visualContext(), file, anchor),
     })
+  installPlaceOverCells(runtime, lazyWorkbookRef, (cell, url) =>
+    floatPicture(visualContext())(cell, url),
+  )
   const disposeWheelZoom =
     gridHost &&
     installWheelZoomSteps(gridHost, {

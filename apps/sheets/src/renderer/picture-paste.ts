@@ -64,19 +64,6 @@ export function pictureFileProblem(
   return null
 }
 
-/// Frame size in grid cells for a picture of the given natural pixel size:
-/// ~80px per column, ~22px per row, scaled down to a <=480px-wide frame.
-export function fitPictureFrame(
-  naturalWidth: number,
-  naturalHeight: number,
-): { columns: number; rows: number } {
-  const scale = Math.min(1, 480 / Math.max(1, naturalWidth))
-  return {
-    columns: Math.min(16, Math.max(2, Math.round((naturalWidth * scale) / 80))),
-    rows: Math.min(40, Math.max(2, Math.round((naturalHeight * scale) / 22))),
-  }
-}
-
 export function pointInRect(
   x: number,
   y: number,
