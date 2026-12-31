@@ -328,6 +328,59 @@ describe('animated SVG with bones', () => {
     expect(new Set(svg.match(/@keyframes bg-[\w-]+/g)).size).toBe(2)
   })
 
+  it('a jump or a held key of an animated group around a part jumps at once, between two frames', () => {
+    const hold = { kind: 'hold' } as const
+    // 10 fps: frames at 400 and 500 ms, the change at 450
+    for (const keys of [
+      [
+        [0, 10, hold],
+        [450, 60],
+        [1000, 60],
+      ],
+      [
+        [0, 10],
+        [450, 10],
+        [450, 60],
+        [1000, 60],
+      ],
+    ] as Parameters<typeof track>[2][]) {
+      const project = {
+        ...makeProject({
+          bones: [bone('arm', null, 0, 0, 0, 50)],
+          nodes: [group('box', ['child'], {}), rect('child', {}, 'arm')],
+          rootIds: ['box'],
+          tracks: [
+            boneTrack('arm', 'rotation', [
+              [0, 90],
+              [1000, 90],
+            ]),
+            track('box', 'x', keys),
+          ],
+        }),
+        fps: 10,
+        duration: 1000,
+      }
+      const svg = exportAnimatedSvg(project, { loop: true })
+      const css = readBoneCss(svg)
+      const document = new DOMParser().parseFromString(svg, 'image/svg+xml')
+      const child = document.querySelector('rect[data-name="child"]')!
+      const box = document.querySelector('.n-box')!
+      for (const time of [400, 425, 449.8, 450, 475, 500]) {
+        const displayed = displayProjectAt(project, time < 450 ? 400 : 500)
+        const at = time / project.duration
+        for (const [element, id] of [
+          [child, 'child'],
+          [box, 'box'],
+        ] as const) {
+          const actual = svgWorldMatrix(element, css, at)
+          const wanted = getNodeWorldMatrix(displayed, id)
+          expect(actual.e, `${id} at ${time} ms`).toBeCloseTo(wanted.e, 3)
+          expect(actual.f, `${id} at ${time} ms`).toBeCloseTo(wanted.f, 3)
+        }
+      }
+    }
+  })
+
   it('animated SVG ends on the pose at the duration and keeps tiny matrix entries exact (review 2026-12-06)', () => {
     const hold = { kind: 'hold' } as const
     const scene = (tracks: AnimTrack[], fps: number, duration: number, scale = 1) => ({
