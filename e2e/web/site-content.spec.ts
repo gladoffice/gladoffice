@@ -49,6 +49,9 @@ async function open(page: Page) {
   await expect(page.locator('[data-content-list]')).toBeVisible()
   return github.github
 }
+// in WebKit a request of a page with a service worker passes the route and reaches GitHub
+test.use({ serviceWorkers: 'block' })
+
 const state = (page: Page) => page.locator('[data-content-state]')
 
 test('an article is written with a picture and saved as one commit', async ({ page }) => {
