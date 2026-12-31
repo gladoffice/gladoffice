@@ -1,0 +1,332 @@
+// SPDX-License-Identifier: Apache-2.0
+// Publishing a website through a GitHub repository (docs/spec/publish-site.md, 7), against an API
+// of our own.
+import { expect, it } from 'vitest'
+import { publishToGithub, type GithubOptions } from '../src/github-site'
+import type { PublishError } from '../src/site'
+import { fakeGithub, GITHUB_TOKEN } from './fake-github'
+
+const encode = (files: Record<string, string | Uint8Array>) =>
+  new Map(
+    Object.entries(files).map(([path, data]) => [
+      path,
+      typeof data === 'string' ? new TextEncoder().encode(data) : data,
+    ]),
+  )
+const picture = (byte: number) => new Uint8Array([0xff, 0xd8, byte, 0])
+const PAGES = { 'index.html': '<h1>Bakery – ü</h1>', 'css/site.css': 'h1{}' }
+const repository = 'ada/bakery'
+const place = { repository, branch: 'main' }
+
+function setup(start?: Record<string, string>) {
+  const github = fakeGithub(repository, start)
+  const waited: number[] = []
+  const publish = (options: Partial<GithubOptions> = {}) =>
+    publishToGithub({
+      files: encode({ ...PAGES, 'assets/a.jpg': picture(1) }),
+      site: { repository },
+      document: 'doc-1',
+      token: GITHUB_TOKEN,
+      fetch: github.fetch,
+      wait: async (seconds) => void waited.push(seconds),
+      ...options,
+    })
+  const failure = (options?: Partial<GithubOptions>) =>
+    publish(options).then(
+      () => undefined,
+      (error: PublishError) => {
+        expect(error.message).not.toContain(GITHUB_TOKEN)
+        return { reason: error.reason, ...(error.detail ? { detail: error.detail } : {}) }
+      },
+    )
+  const posts = (what: string) => github.log.filter((line) => line === `POST /git/${what}`).length
+  return { github, waited, publish, failure, posts }
+}
+
+it('a site becomes one commit, with the settings Cloudflare builds from', async () => {
+  const { github, publish, posts } = setup({ 'README.md': 'Mine', LICENSE: 'MIT' })
+  const progress: number[][] = []
+  const done = await publish({ onProgress: (...sent) => progress.push(sent) })
+  expect(done).toMatchObject({
+    site: place,
+    address: 'https://github.com/ada/bakery',
+    worker: 'bakery',
+    files: 3,
+    uploaded: 5,
+  })
+  expect(github.commits.size).toBe(2)
+  const files = github.files()
+  expect(Object.keys(files).sort()).toEqual([
+    '.gladoffice.json',
+    'LICENSE',
+    'README.md',
+    'public/assets/a.jpg',
+    'public/css/site.css',
+    'public/index.html',
+    'wrangler.jsonc',
+  ])
+  expect(files['public/index.html']).toBe(PAGES['index.html'])
+  expect(files['README.md']).toBe('Mine')
+  expect(files['wrangler.jsonc']).toContain('"name": "bakery"')
+  expect(files['wrangler.jsonc']).toContain('"directory": "./public"')
+  // only the picture needs a request of its own
+  expect(posts('blobs')).toBe(1)
+  expect(progress).toEqual([
+    [0, 5],
+    [1, 5],
+    [5, 5],
+  ])
+  expect(github.log.join()).not.toContain(GITHUB_TOKEN)
+  expect(Object.values(files).join()).not.toContain(GITHUB_TOKEN)
+})
+
+it('publishing again sends only what changed, and nothing without a change', async () => {
+  const { github, publish, posts } = setup({ 'README.md': 'Mine' })
+  await publish()
+  const again = await publish()
+  expect(again.commit).toBeUndefined()
+  expect(again.uploaded).toBe(0)
+  expect(github.commits.size).toBe(2)
+  const files = encode({ ...PAGES, 'index.html': 'New', 'assets/a.jpg': picture(1) })
+  expect(await publish({ files })).toMatchObject({ uploaded: 1 })
+  expect(github.files()['public/index.html']).toBe('New')
+  expect(posts('blobs')).toBe(1)
+})
+
+it('a file that is gone from the site is removed, one of the user stays', async () => {
+  const { github, publish } = setup({ 'README.md': 'Mine' })
+  await publish()
+  github.push({ 'notes.txt': 'Mine too', 'public/css/site.css': null })
+  await publish({ files: encode({ 'index.html': 'One page' }) })
+  const files = Object.keys(github.files())
+  expect(files).toContain('notes.txt')
+  expect(files.filter((path) => path.startsWith('public/'))).toEqual(['public/index.html'])
+})
+
+it('a repository with other content is left alone, and a folder in it takes the site', async () => {
+  const { github, publish, failure } = setup({ 'package.json': '{}', docs: 'a file' })
+  expect(await failure()).toEqual({ reason: 'content', detail: 'package.json' })
+  expect(await failure({ replace: true })).toMatchObject({ reason: 'content' })
+  expect(await failure({ site: { repository, folder: 'docs/site' } })).toEqual({
+    reason: 'content',
+    detail: 'docs',
+  })
+  expect(github.commits.size).toBe(1)
+  const done = await publish({ site: { repository, folder: 'web/site' } })
+  expect(done.worker).toBe('bakery-web-site')
+  expect(github.files()).toMatchObject({
+    'package.json': '{}',
+    'web/site/public/index.html': PAGES['index.html'],
+    'web/site/.gladoffice.json': expect.any(String),
+  })
+})
+
+it('a file of the user is never written over, also beside a published site', async () => {
+  const { github, publish, failure } = setup({ 'README.md': 'Mine' })
+  await publish()
+  github.push({ 'public/about.html': 'Mine' })
+  expect(await failure({ files: encode({ ...PAGES, 'about.html': 'New' }) })).toEqual({
+    reason: 'content',
+    detail: 'public/about.html',
+  })
+  // a list that cannot be read claims nothing
+  github.push({ '.gladoffice.json': 'broken' })
+  expect(await failure()).toMatchObject({ reason: 'content' })
+})
+
+it('another document’s site is replaced only when asked, a moved copy’s without a word', async () => {
+  const { github, publish, failure } = setup({ 'README.md': '' })
+  await publish()
+  const files = encode({ 'index.html': 'Other' })
+  const other = { document: 'doc-2', files }
+  expect(await failure(other)).toEqual({ reason: 'taken' })
+  expect(await failure({ ...other, published: { repository, branch: 'x' } })).toEqual({
+    reason: 'taken',
+  })
+  await publish({ ...other, published: { ...place, repository: 'Ada/Bakery' } })
+  expect(github.files()['public/index.html']).toBe('Other')
+  await publish({ files, replace: true })
+})
+
+it('a wrangler.jsonc the user changed or brought is kept', async () => {
+  const { github, publish } = setup({ 'README.md': '' })
+  await publish()
+  github.push({ 'wrangler.jsonc': '{ "name": "mine" }' })
+  const files = encode({ 'index.html': 'New' })
+  expect((await publish({ files })).worker).toBeUndefined()
+  expect(github.files()['wrangler.jsonc']).toBe('{ "name": "mine" }')
+  expect((await publish()).worker).toBeUndefined()
+  expect(github.files()['wrangler.jsonc']).toBe('{ "name": "mine" }')
+
+  github.push({ 'wrangler.jsonc': null, 'wrangler.toml': 'name = "mine"' })
+  await publish({ files })
+  expect(Object.keys(github.files())).not.toContain('wrangler.jsonc')
+})
+
+it('an Astro project lies at the root, and changing the form leaves nothing behind', async () => {
+  const { github, publish } = setup({ 'README.md': 'Mine' })
+  await publish()
+  const astro = encode({ 'package.json': '{}', 'src/pages/index.astro': 'x', 'README.md': 'Ours' })
+  await publish({ files: astro, site: { repository, astro: true } })
+  const files = github.files()
+  expect(Object.keys(files).sort()).toEqual([
+    '.gladoffice.json',
+    'README.md',
+    'package.json',
+    'src/pages/index.astro',
+    'wrangler.jsonc',
+  ])
+  expect(files['README.md']).toBe('Mine')
+  expect(files['wrangler.jsonc']).toContain('"directory": "./dist"')
+})
+
+it('the GitHub Actions workflow deploys with the repository’s secrets and pinned actions', async () => {
+  const { github, publish, failure } = setup({ 'README.md': '' })
+  const actions = { repository, actions: true as const }
+  github.state.workflows = false
+  expect(await failure({ site: actions })).toEqual({ reason: 'permission' })
+  github.state.workflows = true
+  await publish({ site: actions })
+  const path = '.github/workflows/gladoffice-website.yml'
+  const html = github.files()[path]!
+  expect(html).toContain("branches: ['main']")
+  expect(html).toContain('${{ secrets.CLOUDFLARE_API_TOKEN }}')
+  expect(html).toContain('${{ secrets.CLOUDFLARE_ACCOUNT_ID }}')
+  expect(html).not.toContain('npm run build')
+  for (const [, used] of html.matchAll(/uses: (.+)/g)) expect(used).toMatch(/@[0-9a-f]{40} # v/)
+
+  const files = encode({ 'package.json': '{}' })
+  await publish({ files, site: { ...actions, astro: true } })
+  expect(github.files()[path]).toContain('npm run build')
+  await publish({ files, site: { repository, astro: true } })
+  expect(github.files()[path]).toBeUndefined()
+
+  await publish({ files, site: { ...actions, astro: true, folder: 'web' } })
+  const inside = github.files()['.github/workflows/gladoffice-website-web.yml']!
+  expect(inside).toContain("paths: ['web/**'")
+  expect(inside).toContain("working-directory: './web'")
+})
+
+it('an empty repository gets its first commit', async () => {
+  const { github, publish, failure } = setup()
+  expect(await failure({ site: { repository, branch: 'other' } })).toEqual({ reason: 'branch' })
+  expect(github.log.some((line) => line.startsWith('PUT'))).toBe(false)
+  await publish()
+  expect(github.files()['public/index.html']).toBe(PAGES['index.html'])
+})
+
+it('a branch that moved is read again once, and never forced', async () => {
+  const { github, waited, publish, failure, posts } = setup({ 'README.md': '' })
+  const real = github.fetch
+  await publish()
+  let moves = 1
+  const moving = (async (input: string, init?: RequestInit) => {
+    if (init?.method === 'PATCH' && moves-- > 0) github.push({ 'notes.txt': `${moves}` })
+    return real(input, init)
+  }) as typeof fetch
+  const files = encode({ ...PAGES, 'assets/a.jpg': picture(2) })
+  await publish({ fetch: moving, files })
+  expect(github.files()['notes.txt']).toBe('0')
+  expect((await publish({ files })).commit).toBeUndefined()
+  expect(posts('blobs')).toBe(2)
+  moves = 2
+  expect(await failure({ fetch: moving, files: encode({ 'index.html': 'x' }) })).toEqual({
+    reason: 'busy',
+  })
+  expect(waited).toEqual([])
+})
+
+it('a renamed repository is found under its new name', async () => {
+  const { github, publish } = setup({ 'README.md': '' })
+  github.state.full_name = 'ada/bread'
+  expect(await publish()).toMatchObject({
+    site: { repository: 'ada/bread', branch: 'main' },
+    address: 'https://github.com/ada/bread',
+  })
+})
+
+it('each refusal has its reason, and nothing is changed', async () => {
+  const { github, failure } = setup({ 'README.md': '' })
+  const refused = (match: RegExp, status: number, message?: string) => {
+    github.fail(match, { status, ...(message ? { message } : {}) })
+    return failure()
+  }
+  expect(await failure({ token: 'wrong' })).toEqual({ reason: 'token' })
+  expect(await failure({ site: { repository: 'ada/none' } })).toEqual({ reason: 'repository' })
+  expect(await failure({ site: { repository, branch: 'none' } })).toEqual({ reason: 'branch' })
+  const denied = 'Resource not accessible by personal access token'
+  expect(await refused(/blobs$/, 403, denied)).toEqual({ reason: 'permission' })
+  expect(await refused(/^PATCH/, 422, 'Repository rule violations found')).toEqual({
+    reason: 'protected',
+  })
+  expect(await refused(/^PATCH/, 403, 'Protected branch update failed')).toEqual({
+    reason: 'protected',
+  })
+  expect(await refused(/trees$/, 422, 'Their words')).toEqual({
+    reason: 'refused',
+    detail: 'Their words',
+  })
+  github.fail(/trees$/, 'cut')
+  expect(await failure()).toEqual({ reason: 'offline' })
+  expect(Object.keys(github.files())).toEqual(['README.md'])
+})
+
+it('what cannot be published is refused before any request', async () => {
+  const { github, failure } = setup({})
+  const large = new Uint8Array((100 << 20) + 1)
+  expect(await failure({ files: new Map([['index.html', large]]) })).toEqual({
+    reason: 'too-large',
+    detail: 'index.html',
+  })
+  expect(await failure({ files: new Map() })).toEqual({ reason: 'empty' })
+  for (const [site, reason] of [
+    [{ repository: 'bakery' }, 'name'],
+    [{ repository: 'ada/../x' }, 'name'],
+    [{ repository, branch: "a'b" }, 'branch'],
+    [{ repository, folder: '../x' }, 'folder'],
+    [{ repository, folder: '.git' }, 'folder'],
+  ] as const)
+    expect(await failure({ site })).toEqual({ reason })
+  expect(github.log).toEqual([])
+})
+
+it('a limit of GitHub is waited for when it is short', async () => {
+  const { github, waited, publish, failure } = setup({ 'README.md': '' })
+  const limit = 'You have exceeded a secondary rate limit.'
+  github.fail(/blobs$/, { status: 403, message: limit, headers: { 'retry-after': '30' } })
+  github.fail(/trees$/, { status: 502 })
+  await publish()
+  expect(waited).toEqual([30, 1])
+
+  const reset = String(Math.round(Date.now() / 1000) + 3000)
+  const spent = { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': reset }
+  github.fail(/^GET $/, { status: 403, message: 'API rate limit exceeded', headers: spent })
+  expect(await failure()).toEqual({ reason: 'busy' })
+  expect(waited).toHaveLength(2)
+})
+
+it('Cancel stops the requests, and what was sent is not sent again', async () => {
+  const { github, publish, failure, posts } = setup({ 'README.md': '' })
+  const sent = new Set<string>()
+  const stop = new AbortController()
+  const files = encode({ ...PAGES, 'a.jpg': picture(1), 'b.jpg': picture(2) })
+  const cut = { sent, files, signal: stop.signal, onProgress: (n: number) => n && stop.abort() }
+  expect(await failure(cut)).toEqual({ reason: 'cancelled' })
+  expect(posts('blobs')).toBe(1)
+  expect(github.commits.size).toBe(1)
+  await publish({ sent, files })
+  expect(posts('blobs')).toBe(2)
+
+  // a pause ends with it too
+  github.fail(/^GET $/, { status: 503 })
+  const later = new AbortController()
+  const never = () => (later.abort(), new Promise<void>(() => {}))
+  expect(await failure({ signal: later.signal, wait: never })).toEqual({ reason: 'cancelled' })
+})
+
+it('many files go slower than GitHub’s limit', async () => {
+  const { waited, publish } = setup({ 'README.md': '' })
+  const many = Array.from({ length: 61 }, (_, at) => [`${at}.jpg`, picture(at)] as const)
+  await publish({ files: encode({ ...PAGES, ...Object.fromEntries(many) }) })
+  expect(waited).toEqual(Array(61).fill(0.8))
+})

@@ -2,10 +2,13 @@
 // Publishing a website from the desktop app (docs/spec/publish-site.md): what the dialog and the
 // main process (apps/desktop/electron/publish.ts) say to each other. The token goes one way only.
 import { electron } from './desktop-window'
+import type { GithubSite } from './github-place'
 import type { SitePlace } from './site-place'
 
 export type PublishReason =
   | 'name'
+  | 'branch'
+  | 'folder'
   | 'empty'
   | 'too-many'
   | 'too-large'
@@ -14,6 +17,9 @@ export type PublishReason =
   | 'accounts'
   | 'no-address'
   | 'taken'
+  | 'repository'
+  | 'content'
+  | 'protected'
   | 'busy'
   | 'offline'
   | 'refused'
@@ -28,7 +34,7 @@ export interface PublishResult extends SitePlace {
 
 export interface PublishFailure {
   failed: PublishReason
-  /** the file, or Cloudflare's own words */
+  /** the file, or the service's own words */
   detail?: string
   /** the Worker is this document's from now on, though the publish did not end */
   placed?: SitePlace
@@ -56,3 +62,54 @@ export const forgetPublishToken = () => electron()!.invoke('publish_forget_token
 
 export const onPublishProgress = (hear: (sent: { done: number; total: number }) => void) =>
   electron()!.on('publish-progress', (sent) => hear(sent as { done: number; total: number }))
+
+export interface GithubRequest {
+  site: GithubSite
+  /** the document's id: its own site it may replace */
+  document: string
+  published?: GithubSite | undefined
+  /** without it the kept one */
+  token?: string | undefined
+  /** keep the token in this browser; the desktop app always keeps it in the keychain */
+  remember?: boolean
+}
+
+export interface GithubPublished {
+  /** the place as the document keeps it, with the repository's own name and branch */
+  site: GithubSite
+  /** the repository's page */
+  address: string
+  /** none when nothing had changed */
+  commit?: string
+  /** the Worker's name in wrangler.jsonc; none when that file is the user's own */
+  worker?: string
+  files: number
+  uploaded: number
+}
+
+/** who sends to GitHub: the desktop app's main process, or in the web app the page itself */
+export interface GithubHost {
+  status(): Promise<PublishStatus>
+  publish(
+    zip: Uint8Array<ArrayBuffer>,
+    request: GithubRequest,
+    onSent: (sent: { done: number; total: number }) => void,
+  ): Promise<GithubPublished | PublishFailure>
+  cancel(): void
+  forget(): Promise<void>
+}
+
+export const githubFromTheDesktop: GithubHost = {
+  status: () => electron()!.invoke('publish_github_status') as Promise<PublishStatus>,
+  async publish(zip, { remember: _, ...request }, onSent) {
+    const stop = onPublishProgress(onSent)
+    try {
+      return (await electron()!.invoke('publish_github', { ...request }, zip)) as
+        GithubPublished | PublishFailure
+    } finally {
+      stop()
+    }
+  },
+  cancel: () => void cancelPublish(),
+  forget: async () => void (await electron()!.invoke('publish_github_forget_token')),
+}

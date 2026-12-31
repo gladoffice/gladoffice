@@ -2,26 +2,28 @@
 
 # Publish a website
 
-Beta. A website design goes on the web with one press, in the user's own Cloudflare account
-(decision 2026-12-31). GladOffice has no server in this: the user's computer talks to Cloudflare,
-and the site is the user's own Worker, at `https://<name>.<account>.workers.dev`. Publishing again
-sends only the files that changed, to the same address.
+Beta. A website design goes on the web with one press (decision 2026-12-31), in one of two ways:
 
-In the **desktop app** and the **CLI**. Cloudflare's API answers no request from a web page, so the
-web and mobile apps say in one sentence that the desktop app can do it.
+- **Cloudflare**, in the desktop app and the CLI: straight to the user's own Cloudflare account. The
+  site is the user's own Worker, at `https://<name>.<account>.workers.dev`.
+- **GitHub** (7), in the web app too: a commit in the user's own repository, which the user connects
+  to Cloudflare once.
 
-**Targets.** Cloudflare is the first place a website can go; another is one more target, not another
-dialog. All share the Export row and the dialog's frame (the export, progress, failure, address), the
+GladOffice has no server in this: the user's computer talks to the service. Publishing again sends
+only the files that changed. Cloudflare's API answers no request from a web page, so the web app's
+dialog says in one sentence that the desktop app can publish there; the mobile app has no Publish.
+
+**Targets.** All share the Export row and the dialog's frame (the export, progress, failure, address), the
 files (`siteFiles`) and `PublishError` (`packages/cloud-storage/src/site.ts`) and the document's
 `site.publish`. A target's own is its fields, texts and token, a `PublishTarget`
 (`packages/artboard/src/publish/target.ts`, listed in `targets.ts`), its core module in
 `packages/cloud-storage`, and its entry in `site.publish`. With more than one the dialog shows a
-choice above the fields. Parts 1 to 3 and 6 below describe Cloudflare.
+choice above the fields. Parts 1 to 3 and 6 below describe Cloudflare, part 7 GitHub.
 
-Not in it: Astro projects, other hosts, own domains, a list of the account's sites, deleting a site,
+Not in it: other hosts, own domains, a list of the account's sites, deleting a site,
 statistics. The user does those in Cloudflare's dashboard.
 
-Size budget of the first version: about 600 lines of product code, the dictionaries aside.
+Size budget: about 600 lines of product code for each target, the dictionaries aside.
 
 ## 1. What the user does
 
@@ -121,6 +123,11 @@ environment, `CLOUDFLARE_API_TOKEN`: an argument would stay in the shell's histo
 left out for a document that was published before. `--replace` writes over a Worker the document did
 not publish. The document's `site.publish` is written back into the file.
 
+`gladoffice publish <file.glad> --github <owner/repository> [--branch] [--folder] [--astro]
+[--actions] [--replace]` makes the commit of part 7 with the token of `GITHUB_TOKEN` and prints the
+repository's address and what connects it to Cloudflare. `--replace` takes the place of another
+document's website there, never of other files.
+
 The MCP server does not offer it: a public act needs a person (parity guard, `notOffered`).
 
 ## 6. Not checked against Cloudflare
@@ -129,6 +136,66 @@ Written from its documentation, with no request to the real service: whether lis
 Account Settings, Read (its reference names no permission), and what the API answers for an account
 without a workers.dev address. The endpoints of steps 4 to 7 are those of the current direct-upload
 guide, although the API reference marks the script endpoints as older ones.
+
+## 7. A GitHub repository
+
+The website becomes one commit in a repository of the user's; Cloudflare's own build (Workers Builds)
+or a GitHub Actions workflow puts each commit on the web. GitHub's API answers web pages, so one
+core, `publishToGithub` (`packages/cloud-storage/src/github-site.ts`), serves the web app, the desktop
+app and the CLI.
+
+**The dialog.** The repository (`owner/name`, or its address pasted); the token, only while none is
+kept, with the link to GitHub's page for a fine-grained token and the permissions; and, folded,
+Options: branch (empty: the default one), folder, Publish as an Astro project, Publish with GitHub
+Actions. GladOffice makes no repository: a token for one repository needs the repository first.
+After publishing the dialog names what is left to do once: for Cloudflare the project name, branch,
+root directory and (Astro) build command with a link to its guide, for Actions the two secrets with a
+link to the repository's page for them.
+
+**The token** needs Contents, Read and write, for that repository, and with the Actions option
+Workflows, Read and write. In the web app the page keeps it: in memory, or with Remember in
+`localStorage` (`gladoffice.publish.githubToken`, unencrypted as the dialog says; never in a settings
+backup). In the desktop app it is `github-token` in the keychain, and everything of part 3 holds: the
+native question each time, the token never back in the page, only `api.github.com` and only the paths
+below. It is in the `Authorization` header and nowhere else.
+
+**In the repository**, at its root or in the chosen folder:
+
+- `public/`: the Website folder export. Or the Astro project's files, whose build goes to `dist/`.
+- `wrangler.jsonc`: the Worker's name (from the repository and folder) and which folder is the site.
+  Cloudflare's build needs it. It is written when there is no Wrangler file, and again only while it
+  is as GladOffice wrote it: one the user changed or brought is the user's.
+- `.gladoffice.json`: the document's id and the list of the files GladOffice wrote.
+- With the Actions option `.github/workflows/gladoffice-website.yml` (with the folder's name for a
+  folder): builds an Astro project and deploys with the secrets `CLOUDFLARE_API_TOKEN` and
+  `CLOUDFLARE_ACCOUNT_ID`, its actions pinned by commit. GladOffice never sees those secrets.
+
+**Nothing of the user's is written over.**
+
+1. Without a readable list, the place must be empty but for what GitHub puts into a new repository
+   (README, LICENSE, `.gitignore`, `.gitattributes`), which stay as they are; else `content`, naming a
+   file, and the user picks a folder or another repository.
+2. With a list, only files on it are replaced, and removed once the site no longer has them. A new
+   file of the site where the user has one is `content` too.
+3. A list of another document is `taken`, unless this document was published to the same repository,
+   branch and folder before (`site.publish.github`).
+4. The branch is never forced. If it moved meanwhile, everything is read again, once.
+
+**Requests**, all below `https://api.github.com/repos/<owner>/<name>`: the repository, `git/ref`,
+`git/commits`, `git/trees` and the list's `git/blobs` to read; then `git/blobs` for each changed file
+that is not text (text goes inside the tree, up to 5 MB in all), `git/trees`, `git/commits` and
+`PATCH git/refs`. Which files changed is known from git's own hashes, so nothing is downloaded. An
+empty repository gets its first commit through `contents`, as the Git data API refuses it.
+
+- Limits: 100 MB a file (GitHub); Cloudflare then takes 25 MB a file. GitHub allows about 80 new
+  objects a minute and 500 an hour: over 60 pictures go one each 0.8 seconds, a pause GitHub asks for
+  is waited for up to two minutes, and after a longer one (`busy`) the next Publish goes on where it
+  stopped, until the page or app closes.
+- Reasons of its own: `repository` (not found, or not the token's), `branch`, `folder`, `protected`,
+  `content`, `taken`. GitHub says "not found" for a write a token may not make: that is `permission`.
+
+Not checked with a real token: the refusals' exact words for a protected branch and a workflow without
+the Workflows permission, the first commit of an empty repository, and Cloudflare's build of the result.
 
 ## Tests
 
@@ -146,6 +213,38 @@ guide, although the API reference marks the script endpoints as older ones.
 - `Cancel stops the requests`
 - `a Worker that may have been made is this document’s after a failure`
 - `the exported folder’s zip becomes the site’s files`
+
+`packages/cloud-storage/tests/github-site.test.ts` (a repository of our own, no network):
+
+- `a site becomes one commit, with the settings Cloudflare builds from`
+- `publishing again sends only what changed, and nothing without a change`
+- `a file that is gone from the site is removed, one of the user stays`
+- `a repository with other content is left alone, and a folder in it takes the site`
+- `a file of the user is never written over, also beside a published site`
+- `another document’s site is replaced only when asked, a moved copy’s without a word`
+- `a wrangler.jsonc the user changed or brought is kept`
+- `an Astro project lies at the root, and changing the form leaves nothing behind`
+- `the GitHub Actions workflow deploys with the repository’s secrets and pinned actions`
+- `an empty repository gets its first commit`
+- `a branch that moved is read again once, and never forced`
+- `a renamed repository is found under its new name`
+- `each refusal has its reason, and nothing is changed`
+- `what cannot be published is refused before any request`
+- `a limit of GitHub is waited for when it is short`
+- `Cancel stops the requests, and what was sent is not sent again`
+- `many files go slower than GitHub’s limit`
+
+`packages/artboard/src/publish/github.test.ts`:
+
+- `the web app commits a website, and the document keeps its place`
+- `the token is remembered only when asked, and forgotten`
+- `a failure opens the option it asks for`
+- `the desktop app sends through its main process`
+
+`apps/desktop/electron/publish.test.ts` also has
+`a commit to GitHub is agreed to in the same dialog, with a token of its own`,
+`packages/cli/tests/publish.test.ts` `publish --github commits the website and says what connects it to
+Cloudflare`, and `e2e/web/publish-github.spec.ts` `the web app publishes a website to a repository`.
 
 `apps/desktop/electron/publish.test.ts`:
 
@@ -165,7 +264,7 @@ guide, although the API reference marks the script endpoints as older ones.
 - `the desktop app publishes a website, and the document keeps its place`
 - `a kept token asks for none, and Forget token brings the field back`
 - `a failure is said and the fields stay`
-- `in the browser the row names the desktop app`
+- `only a website has the row`
 
 `packages/cli/tests/publish.test.ts`:
 

@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "description": "The user's own cloud accounts: the storage contract and Google Drive (docs/spec/cloud-storage.md), a website at Cloudflare (docs/spec/publish-site.md); DOM-free",
+  "description": "The user's own cloud accounts: the storage contract and Google Drive (docs/spec/cloud-storage.md), a website at Cloudflare or in a GitHub repository (docs/spec/publish-site.md); DOM-free",
   "exports": {
     ".": "./src/provider.ts",
     "./google-drive": "./src/google-drive.ts",
+    "./github-site": "./src/github-site.ts",
     "./site": "./src/site.ts",
     "./cloudflare-site": "./src/cloudflare-site.ts"
   },
