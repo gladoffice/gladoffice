@@ -6,7 +6,10 @@ import { installRegionPaste } from '../src/renderer/region-paste'
 import { provideRegionPaste } from '../src/renderer/region-paste-loader'
 import type { UniverRuntime } from '../src/renderer/univer-state'
 
-vi.mock('../src/renderer/region-paste', () => ({ installRegionPaste: vi.fn() }))
+vi.mock('../src/renderer/region-paste', () => ({
+  installRegionPaste: vi.fn(),
+  quotedTable: () => undefined,
+}))
 
 it('a paste whose reader cannot load says so and pastes nothing; the next one tries again', async () => {
   const pasted = vi.fn(async () => true)
