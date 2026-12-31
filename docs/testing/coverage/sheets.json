@@ -1294,6 +1294,15 @@
       "status": "covered"
     },
     {
+      "id": "editor-op.set_alt_text",
+      "surface": "ai-op",
+      "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
+      "tests": [
+        "apps/sheets/tests/editor-ops-objects.test.ts › set_alt_text describes an added shape and a file picture, reaches the save and undoes"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "editor-op.set_calculation_mode",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
@@ -2437,6 +2446,15 @@
       "note": "Refused headless by design (REFUSED_DSL_OPS in packages/cli/src/formats/xlsx-gateway-payloads.ts): sheet_apply answers \"not available headless\"; the effect lives in editor-op.set_allow_edit_ranges."
     },
     {
+      "id": "op.set_alt_text",
+      "surface": "ai-op",
+      "defined": "packages/xlsx-gateway/src/glad/dsl-schemas.ts",
+      "tests": [
+        "packages/cli/tests/sheet-accessibility.test.ts › sheet check lists pictures, charts and sheet names, and setAltText settles them"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.set_calculation_mode",
       "surface": "ai-op",
       "defined": "packages/xlsx-gateway/src/glad/dsl-schemas.ts",
@@ -3246,6 +3264,16 @@
         "apps/sheets/tests/ribbon-chart-design.test.ts › rewrites the plot in the saved chart",
         "apps/sheets/tests/ribbon-chart-design.test.ts › chart-type-column turns a bar chart back into columns",
         "apps/sheets/tests/ribbon-chart-design.test.ts › an unknown chart type and a missing chart selection change nothing"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.check-accessibility",
+      "label": "appCheckAccessibility",
+      "surface": "ribbon",
+      "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
+      "tests": [
+        "apps/sheets/tests/sheets-panels.test.ts › lists what it finds, goes there, describes a picture and follows the workbook"
       ],
       "status": "covered"
     },
@@ -5401,6 +5429,16 @@
       "defined": "apps/sheets/src/chrome/panels/WatchWindow.svelte",
       "tests": [
         "apps/sheets/tests/panel-close.test.ts › the Watch Window close button closes the Watch Window"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "panel.closeAccessibility",
+      "label": "Close",
+      "surface": "panel",
+      "defined": "apps/sheets/src/chrome/panels/AccessibilityWindow.svelte",
+      "tests": [
+        "apps/sheets/tests/sheets-panels.test.ts › lists what it finds, goes there, describes a picture and follows the workbook"
       ],
       "status": "covered"
     },

@@ -21,8 +21,8 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 1457          |
 | pptx-ops     | `6f20ab6380`    | 106           |
 | pptx-render  | `6f20ab6380`    | 91            |
-| xlsx-gateway | `6f20ab6380`    | 3363          |
-| xlsx-engine  | `6f20ab6380`    | 7527          |
+| xlsx-gateway | `6f20ab6380`    | 3373          |
+| xlsx-engine  | `6f20ab6380`    | 7570          |
 | docx-engine  | `6f20ab6380`    | 4333          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
@@ -502,6 +502,8 @@ grows only its table`).
   source (`src/glad/shape-content.ts`); the relationships and content types of every added part are
   written by ours (`src/glad/package-parts.ts`; XML reader). Tests: `tests/xlsx-drawing-shape-edit.test.ts`,
   `tests/picture-replacement.test.ts`, `tests/feature-parts-ours.test.ts`.
+- `src/gateway/xlsx-drawing-add.ts`, `src/gateway/xlsx-drawing-edit.ts`: alternative text and the
+  decorative mark (`@gladoffice/ooxml-repair/alt-text`). Test: `packages/cli/tests/sheet-accessibility.test.ts`.
 - `src/gateway/xlsx-drawing-add.ts` (`resolveRelTarget`): a `..` above the root is dropped, as
   LibreOffice's files need. Test: apps/sheets/tests/xlsx-sheets.test.ts.
 - `src/gateway/xlsx-chart.ts`: calls our chart writers for axis units, secondary axes and trendlines
@@ -837,6 +839,10 @@ are `src/glad/*_tests.rs`; "reader tests" below means `src/glad/reader_tests.rs`
   that its object does not size with the cells (upstream's own `edit_as` is the object's, of a two-cell
   anchor alone). Test: `src/visuals/tests.rs`,
   `an_anchor_says_when_its_object_does_not_size_with_the_cells`.
+- `src/visuals/drawing.rs`: the decorative mark, and a group's text for its parts
+  (`src/glad/visuals.rs`). Test: `src/visuals/tests.rs`.
+- `src/workbook.rs`, `src/types.rs`, `src/lib.rs`: whether the workbook calculates its circular
+  formulas over and over (`calcPr`, `iterate`). Test: `src/tests.rs`.
 - `src/convert.rs`, `src/spreadsheetml.rs`, `src/xlsx_package.rs`: pass the binary workbook's date
   system to the shared writer. Test: `binary_workbooks_keep_the_1904_epoch`.
 - `src/worksheet.rs`, `src/convert.rs`: formula text and the text of a converted cell carry

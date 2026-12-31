@@ -111,7 +111,7 @@ The guard runs in the push tier's checks.
 | Area      | Commands |  Covered | Partial | Missing |  Exempt |
 | --------- | -------: | -------: | ------: | ------: | ------: |
 | ai-design |      265 |      265 |       0 |       0 |       0 |
-| artboard  |      766 |      712 |       3 |       0 |      51 |
+| artboard  |      767 |      713 |       3 |       0 |      51 |
 | audio     |      145 |      145 |       0 |       0 |       0 |
 | cli       |      196 |      183 |       0 |       0 |      13 |
 | code      |       42 |       42 |       0 |       0 |       0 |
@@ -120,12 +120,12 @@ The guard runs in the push tier's checks.
 | music     |      269 |      263 |       0 |       0 |       6 |
 | pdf       |      484 |      433 |       1 |       0 |      50 |
 | scene3d   |      265 |      260 |       0 |       0 |       5 |
-| sheets    |      489 |      467 |       0 |       0 |      22 |
+| sheets    |      493 |      471 |       0 |       0 |      22 |
 | shell     |      305 |      302 |       0 |       0 |       3 |
 | slides    |      494 |      494 |       0 |       0 |       0 |
 | svg       |      307 |      307 |       0 |       0 |       0 |
 | video     |      150 |      150 |       0 |       0 |       0 |
 | viewers   |      171 |      169 |       0 |       0 |       2 |
-| **All**   | **5454** | **5272** |   **5** |   **0** | **177** |
+| **All**   | **5459** | **5277** |   **5** |   **0** | **177** |
 
 <!-- coverage-counts:end -->
