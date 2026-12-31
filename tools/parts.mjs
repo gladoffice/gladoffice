@@ -143,7 +143,7 @@ export function describePart(repo, query, { imports = true } = {}) {
   })
   packages.sort(
     (a, b) =>
-      (a.brings === undefined ? -1 : b.brings === undefined ? 1 : 0) || a.dir.localeCompare(b.dir),
+      Number(b.name === root.name) - Number(a.name === root.name) || a.dir.localeCompare(b.dir),
   )
   const dirs = packages.map((p) => `${p.dir}/`)
   const inside = (path) => dirs.some((dir) => path.startsWith(dir))
