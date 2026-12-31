@@ -142,8 +142,9 @@ describe('a text layer restyled', () => {
           measureText: (text: string) => ({ width: text.length * 4 }),
           fillText: (text: string) => {
             fills.push({ text, color: String(state.fillStyle), font: String(state.font) })
-            // every drawing another colour: a step keeps the tiles that changed
-            data.set([fills.length, 0, 0, 255])
+            // all of the canvas, whose corner lies outside the picture, and another value each time:
+            // a step keeps the tiles that changed
+            data.fill(fills.length)
           },
           getImageData: (_x: number, _y: number, w: number, h: number) => ({
             width: w,
