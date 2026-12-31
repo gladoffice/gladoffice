@@ -341,6 +341,9 @@ CSS px when there is no viewBox` (test depth, 2026-11-19).
   numbers in place of four when the file had none); older versions read past them. The CLI,
   Code mode and SVG exports write the same; frames for PNG and video, and of an
   animated drawing in a Design video (`artwork.test.ts`), have the artboard's px. Acceptance: `io/svg-save-keeps.test.ts`, `a Save keeps the root's own size`.
+- **No namespace:** an SVG whose root has none, as inline SVG copied out of a web page, opens with its
+  shapes and is saved with the namespace. Acceptance (`io/svg-file.test.ts`): `a drawing copied out
+of a web page, without its namespace, opens with its shapes`.
 - **Import safety** (2026-11-23 audit of opened files; owner decisions 2026-11-23 and
   2026-11-24). Everything an opened, pasted or library SVG brings that reaches the canvas
   (markup the editor keeps as it is, `<defs>`, kept attributes, the metadata model's
