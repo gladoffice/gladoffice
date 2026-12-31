@@ -171,9 +171,19 @@ function writeTile(p: Pixels, tx: number, ty: number, tile: Uint8ClampedArray): 
     p.data.set(tile.subarray(y * w * 4, (y + 1) * w * 4), ((y0 + y) * p.width + x0) * 4)
 }
 
+/** whether the tile of `p` still is `tile` */
+function sameTile(p: Pixels, tx: number, ty: number, tile: Uint8ClampedArray): boolean {
+  const { data } = p
+  const row = Math.min(TILE, p.width - tx * TILE) * 4
+  for (let i = 0, at = (ty * p.width + tx) * TILE * 4; i < tile.length; i += row, at += p.width * 4)
+    for (let k = 0; k < row; k++) if (data[at + k] !== tile[i + k]) return false
+  return true
+}
+
 /**
  * One pixel edit on one buffer: `touch` a box before changing it (its tiles are copied
- * once), then `finish` for the step, or null when nothing was touched.
+ * once), then `finish` for the step, or null when nothing was touched. The step keeps the tiles
+ * that changed: a fill in a corner touches the whole layer.
  */
 export class TileEdit {
   private before = new Map<number, Uint8ClampedArray>()
@@ -242,10 +252,10 @@ export class TileEdit {
     if (!this.before.size) return null
     const p = this.pixels()
     const cols = Math.ceil(p.width / TILE)
-    const tiles = [...this.before].map(([key, before]) => {
+    const tiles = [...this.before].flatMap(([key, before]) => {
       const tx = key % cols
       const ty = Math.floor(key / cols)
-      return { tx, ty, before, after: readTile(p, tx, ty) }
+      return sameTile(p, tx, ty, before) ? [] : [{ tx, ty, before, after: readTile(p, tx, ty) }]
     })
     const get = this.pixels
     const changed = this.onChange

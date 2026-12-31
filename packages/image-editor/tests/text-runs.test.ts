@@ -141,8 +141,9 @@ describe('a text layer restyled', () => {
           canvas: this,
           measureText: (text: string) => ({ width: text.length * 4 }),
           fillText: (text: string) => {
-            data[3] = 255
             fills.push({ text, color: String(state.fillStyle), font: String(state.font) })
+            // every drawing another colour: a step keeps the tiles that changed
+            data.set([fills.length, 0, 0, 255])
           },
           getImageData: (_x: number, _y: number, w: number, h: number) => ({
             width: w,

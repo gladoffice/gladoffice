@@ -169,7 +169,7 @@ down as the app does`; test depth, 2026-11-19).
   without its IEND chunk or a JPEG without its end marker opens as far as it decodes and
   the notice says once that the file is damaged.
 - **Undo and Redo** keep changes as 64 × 64 px tiles: an edit stores only the tiles it
-  touched, before and after. Layer changes (add, delete, move, merge, opacity, visibility)
+  changed, before and after (`tests/core.test.ts`: `an edit of the whole layer keeps only the tiles it changed`). Layer changes (add, delete, move, merge, opacity, visibility)
   are their own steps. The history keeps the last 100 steps and drops the oldest past
   256 MB, a buffer that several steps hold counted once (replacing the last step included, never
   evicting that step itself; `tests/core.test.ts`:
@@ -6082,8 +6082,9 @@ frame, its largest canvas is 268 MP (16384²), and WebKit was 23 times slower a 
   holds them by reference, and a step costs one side instead of two.
 - Every pixel loop reads or writes the whole buffer (about 55 modules). They move in three steps, each of use
   alone: the composite canvas for the view only (built, below); layers cut
-  to their content's box while nobody works on them (built, Layers at rest); then tiles behind a row reader, tool by tool, a
-  tool not moved yet taking a whole copy as now.
+  to their content's box while nobody works on them (built,
+  Layers at rest); then tiles behind a row reader, tool by tool, a tool not moved yet taking a
+  whole copy as now.
 - AI fill, Smart Upscale and Select subject already work on a part or a reduced copy.
 - The limit rises only with the third step, first in Chromium: 100 MP would need about 1.2 GB with
   one full layer, what 48 MP needs now. WebKit keeps 4096 px until it is measured with tiles.
