@@ -122,7 +122,6 @@ const HfParagraphNode = TextboxParagraph.extend({
   addAttributes() {
     return {
       ...this.parent?.(),
-      bidi: { default: null as boolean | null },
       tabStops: { default: null as string | null },
       /** index of the source HfParagraph (its unmodeled fields survive the round trip) */
       hfIndex: { default: null as number | null, rendered: false },
@@ -132,7 +131,6 @@ const HfParagraphNode = TextboxParagraph.extend({
     const spec = this.parent?.(props) as [string, Record<string, string>, ...unknown[]]
     const attrs = spec[1]
     if (props.node.attrs.tabStops) attrs['data-tab-stops'] = String(props.node.attrs.tabStops)
-    if (props.node.attrs.bidi) attrs.dir = 'rtl'
     return spec
   },
 })

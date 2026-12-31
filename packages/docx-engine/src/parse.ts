@@ -349,7 +349,7 @@ import {
   vmlFloatingRule,
   vmlFraction,
   vmlGroupScale,
-  vmlPathToNormD,
+  vmlOutline,
   vmlRotationDeg,
   vmlShapeDimPx,
   vmlShapeSvg,
@@ -4460,14 +4460,11 @@ function extractTextboxes(
       const name = nameOf(shape)
       if (name === 'v:roundrect') box.prst = 'roundRect'
       else if (name === 'v:oval') box.prst = 'ellipse'
-      const path = a['path']
-      if (path) {
-        const cs = /^\s*(\d+)[,\s]+(\d+)/.exec(a['coordsize'] ?? '')
-        const d = cs ? vmlPathToNormD(path, parseInt(cs[1]!, 10), parseInt(cs[2]!, 10)) : undefined
-        // an unconvertible path must not degrade to a solid bounding box
-        if (!d) return
-        box.pathData = { path: d }
-      }
+      const d =
+        name === 'v:shape' ? vmlOutline({ ...vmlShapeTypeAttrs(a['type']), ...a }) : undefined
+      // an unconvertible path must not degrade to a solid bounding box
+      if (a['path'] && !d) return
+      if (d) box.pathData = { path: d }
       placeVmlBox(box, style, scale, origin)
       out.push(box)
     }
@@ -5551,7 +5548,7 @@ function extractRuns(
             pushRun(
               {
                 ...resultFormat(),
-                text: layout.kind === 'enclose' ? layout.b : layout.a + layout.b,
+                text: layout.kind === 'combine' ? layout.a + layout.b : layout.b,
                 eqLayout: eqLayoutWithXml(layout, fieldRunNodes.map(serializeXNode).join('')),
               },
               rev,

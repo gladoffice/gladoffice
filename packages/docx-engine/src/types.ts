@@ -158,7 +158,8 @@ export const TEXTBOX_VERTS: readonly TextboxVert[] = [
 export type EncloseStyle = 'none' | 'shrink' | 'enlarge'
 
 export interface EqLayout {
-  kind: 'enclose' | 'combine'
+  /** `ruby` is only read (the older formats' Phonetic Guide): `a` stands over `b` */
+  kind: 'enclose' | 'combine' | 'ruby'
   a: string
   b: string
   /** enclose only; a field read from the file keeps whatever sizes it has */

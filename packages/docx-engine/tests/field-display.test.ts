@@ -361,6 +361,19 @@ describe('field paragraph display model', () => {
     expect(on.blocks[0].fieldDisplay?.bold).toBe(true)
   })
 
+  // tdf149507: an address form nobody filled in showed a grey "Field (FORMTEXT)"
+  it('form fields nobody filled in are an empty line, not a chip', async () => {
+    const field =
+      '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> FORMTEXT </w:instrText></w:r>' +
+      '<w:r></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>\u2002</w:t></w:r>' +
+      '<w:r><w:t>\u2002</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>'
+    const doc = await parseDocx(
+      await buildDocx({ bodyXml: `<w:p>${field}<w:r><w:br/></w:r>${field}</w:p>` }),
+    )
+    const { type, fieldDisplay } = doc.blocks[0]
+    expect(type === 'paragraph' || fieldDisplay?.emptyLine).toBe(true)
+  })
+
   it('a lone field-end paragraph keeps its empty line with its own line rule', async () => {
     const xml =
       '<w:p><w:pPr><w:spacing w:line="360" w:lineRule="auto"/><w:rPr><w:b/></w:rPr></w:pPr>' +

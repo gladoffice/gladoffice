@@ -23,6 +23,7 @@ import {
 import {
   custGeomBackgroundCss,
   connectorCss,
+  isStraightLineKind,
   shapeBackgroundCss,
   shapeTextInsetsPx,
 } from '../shape-svg'
@@ -122,7 +123,13 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
   const boxH = box.heightPx ?? 113
   // Word keeps shape text inside the preset's text rectangle (e.g. the
   // ellipse's inscribed rect); bodyPr insets apply within that rect
-  const geomInset = box.prst ? shapeTextInsetsPx(box.prst, boxW, boxH) : null
+  const inset = box.prst ? shapeTextInsetsPx(box.prst, boxW, boxH) : null
+  // Word turns the text of a shape flipped top to bottom half round and leaves that of one
+  // flipped left to right as it is: a turn of the box, and a mirrored outline under its text
+  const area = !box.picture && !box.connector && !isStraightLineKind(box.prst)
+  const turned = area && !!box.flipV
+  const mirror = area && !!box.flipH !== turned
+  const geomInset = inset && mirror ? { ...inset, l: inset.r, r: inset.l } : inset
   const pad = (v: number, geom: number): number => Math.round((v + geom) * 100) / 100
   const insetTop = pad(box.insetTopPx ?? 4.8, geomInset?.t ?? 0)
   const insetRight = pad(box.insetRightPx ?? 9.6, geomInset?.r ?? 0)
@@ -137,9 +144,11 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
     flipV: box.flipV,
     ...(box.borderWidthPx ? { widthPx: box.borderWidthPx } : {}),
     ...(box.lineDash ? { dash: box.lineDash } : {}),
+    openArrow: box.openArrow,
+    mirror,
   }
   const geomCss = box.pathData
-    ? custGeomBackgroundCss(box.pathData, boxW, boxH, box.fill, box.borderColor)
+    ? custGeomBackgroundCss(box.pathData, boxW, boxH, box.fill, box.borderColor, line)
     : box.connector
       ? connectorCss(box.connector, boxW, boxH, box.borderColor ?? '000000', line)
       : box.prst
@@ -154,7 +163,8 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
         ? 'background-repeat:repeat'
         : 'background-repeat:no-repeat;background-size:100% 100%')
     : ''
-  const transforms = [box.rotDeg ? `rotate(${box.rotDeg}deg)` : '']
+  const turn = ((box.rotDeg ?? 0) + (turned ? 180 : 0)) % 360
+  const transforms = pictureTransformFns(turn, box.picture && box.flipH, box.picture && box.flipV)
   // Word keeps floating drawing objects on the page: a column-relative X that
   // would hang past a paper edge is pulled back on (Word-authored files carry
   // far-negative posOffsets; drawn literally the box leaves the page and cuts
@@ -191,9 +201,7 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
     // Word clips fixed-height (noAutofit) boxes instead of growing them
     box.heightPx ? `height:${box.heightPx}px` : '',
     `padding:${insetTop}px ${insetRight}px ${insetBottom}px ${insetLeft}px`,
-    transforms.filter(Boolean).length > 0
-      ? `transform:${transforms.filter(Boolean).join(' ')}`
-      : '',
+    transforms.length > 0 ? `transform:${transforms.join(' ')}` : '',
     waStyle?.color ? `-webkit-text-fill-color:${waStyle.color}` : '',
     waStyle?.stroke ? `-webkit-text-stroke:${waStyle.stroke}` : '',
     // imported VML WordArt outline (document data, not chrome)
@@ -526,8 +534,8 @@ export function renderTextboxSpec(box: TextboxDisplay, opts?: { inCell?: boolean
       // w:snapToGrid=0 opts the paragraph out of docGrid snapping (Word applies
       // the typed line grid inside textboxes too)
       para.snapToGrid === false ? '--doc-grid-pitch:0.0001px' : '',
-      para.indentLeft != null ? `margin-left:${para.indentLeft / 20}pt` : '',
-      para.indentRight != null ? `margin-right:${para.indentRight / 20}pt` : '',
+      para.indentLeft != null ? `margin-inline-start:${para.indentLeft / 20}pt` : '',
+      para.indentRight != null ? `margin-inline-end:${para.indentRight / 20}pt` : '',
       para.indentFirstLine != null ? `text-indent:${para.indentFirstLine / 20}pt` : '',
       // != null: an explicit 0 twips must still emit (matches the sub-editor)
       para.spaceBeforeAuto
@@ -550,6 +558,7 @@ export function renderTextboxSpec(box: TextboxDisplay, opts?: { inCell?: boolean
       }${para.snapToGrid === false ? ' doc-nosnap' : ''}`,
     }
     if (para.styleId) pAttrs['data-style'] = para.styleId
+    if (para.bidi) pAttrs.dir = 'rtl'
     if (pStyles) pAttrs.style = pStyles
     // empty paragraphs hold a <br> so the caret can land on them while editing
     return spans.length > 0 ? ['div', pAttrs, ...spans] : ['div', pAttrs, ['br', {}]]

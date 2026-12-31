@@ -55,6 +55,12 @@ its line`
 
 - A paragraph whose only field result is empty (a lone SET) is an empty line, not a chip. Text
   beside a SET field is edited like any other; the field stays with the value it sets.
+  So is a paragraph of form fields nobody filled in (`tdf149507`): `form fields nobody filled in are
+an empty line, not a chip` in `packages/docx-engine/tests/field-display.test.ts`.
+- A Phonetic Guide written as an EQ field, as the older formats do (`EQ \* jc0 \* hps16 \o(\s\up
+19(reading),text)`), shows its reading over its text and keeps its field (`tdf138779`): `a phonetic
+guide written as an EQ field is one run that keeps its field` in
+  `packages/docx-engine/tests/eq-layout.test.ts`.
 
 Tests:
 
@@ -533,6 +539,16 @@ their VML twins, as Word draws them.
   is the wider one (WC048, WC049).
 - **Bent and curved connectors** draw their own `a:avLst` bends, which may lie outside the shape's
   box, with their flips and the arrowheads of `a:headEnd` and `a:tailEnd`.
+- **Right-to-left paragraphs of a text box** start at the right, in a box edited in place and in
+  one drawn from its model.
+- **VML shape types.** A `v:shape` whose type's path has formulas (a triangle, a chevron) is drawn
+  as that type at its default adjust values, not as its box, also in a group.
+- **Arrowheads** are filled triangles in the line's colour, as Word's `triangle`, `stealth` and
+  the others nearly are; only `type="arrow"` is two open strokes.
+- **Flips.** A shape flipped left to right has its outline mirrored and its text as it was; one
+  flipped top to bottom has its text turned half round too, so `rot180-flipv`'s text stands
+  upright. A flipped picture in a group is mirrored whole. The outline of a preset shape is as
+  wide as its `a:ln w`.
 
 Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
 
@@ -554,6 +570,14 @@ paragraph's earlier lines`
 - `a connector keeps its bends, its flips and the ends its arrows stand at`, and in
   `apps/docs/tests/shape-svg.test.ts` `a bent connector turns where its adjust values say, also
 outside its box`
+- `packages/docs-core/tests/textbox-wordart.test.ts`: `a right-to-left paragraph of a text box starts
+at the right`
+- `packages/docx-engine/tests/vml-shape-svg.test.ts`: `a shape type's path with formulas is drawn at
+its default adjust values`
+- `apps/docs/tests/shape-svg.test.ts`: `a line's arrowhead is filled in its colour and the line ends
+under it`, `an open arrowhead is two strokes`, `left to right: the outline is mirrored, with the
+text rectangle, and the text is not`, `top to bottom: the text turns half round with the
+shape`, `an outline takes the width of its line`
 - `children of a group with tiny child units keep their mapped size`
 
 ## 8. Charts

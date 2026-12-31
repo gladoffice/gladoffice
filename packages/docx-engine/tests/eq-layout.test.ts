@@ -56,6 +56,30 @@ describe('enclosed and combined characters (EQ \\o fields)', () => {
     expect(eqLayoutOf(' eq \\o\\ac(○,abc)')).toBeNull()
   })
 
+  // tdf138779: the base text of every such field was missing
+  it('a phonetic guide written as an EQ field is one run that keeps its field', async () => {
+    const field =
+      begin +
+      code('EQ \\* jc0 \\* "Font:Kozuka Mincho Pro R" \\* hps16 \\o(\\s\\up 19(') +
+      code('\u306b\u304c\u3064') +
+      code('),\u4e8c\u6708)') +
+      end
+    expect(eqLayoutOf('eq \\* jc2 \\* hps10 \\o\\ad(\\s\\up 9(a b),cd)')).toEqual({
+      kind: 'ruby',
+      a: 'a b',
+      b: 'cd',
+    })
+    const parsed = await parseDocx(
+      await buildDocx({ bodyXml: `<w:p><w:r><w:t>x</w:t></w:r>${field}</w:p>` }),
+    )
+    const kept = parsed.blocks[0].runs![1]
+    expect(kept).toMatchObject({
+      text: '\u4e8c\u6708',
+      eqLayout: { kind: 'ruby', a: '\u306b\u304c\u3064', b: '\u4e8c\u6708' },
+    })
+    expect((await savedRuns([{ text: 'edited ' }, kept])).xml).toContain('hps16')
+  })
+
   it('reads the fields as one run each, with their parts and their own markup', async () => {
     const p = `<w:p><w:r><w:t>a</w:t></w:r>${ENCLOSED}<w:r><w:t>b</w:t></w:r>${COMBINED}</w:p>`
     const runs = (await parseDocx(await buildDocx({ bodyXml: p }))).blocks[0].runs!

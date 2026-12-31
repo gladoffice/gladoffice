@@ -186,6 +186,15 @@ describe('vmlShapeSvg', () => {
 })
 
 describe('readWatermarkShape', () => {
+  // draw-obj-rtl-no-mirror-vml's triangle was a rectangle
+  it("a shape type's path with formulas is drawn at its default adjust values", () => {
+    const triangle = svgOf(
+      '<w:pict><v:shapetype id="_x0000_t5" coordsize="21600,21600" o:spt="5" adj="10800" path="m@0,l,21600r21600,xe"/>' +
+        '<v:shape type="#_x0000_t5" style="width:75pt;height:75pt" stroked="f"/></w:pict>',
+    )
+    expect(triangle).toContain('M 50 0 L 0 100 L 100 100 Z')
+  })
+
   it('keeps a zero fill opacity (fully transparent WordArt) instead of defaulting to opaque', () => {
     const pict =
       '<w:pict><v:shape type="#_x0000_t136" style="position:absolute;width:100pt;height:50pt" fillcolor="red">' +
