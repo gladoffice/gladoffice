@@ -92,7 +92,7 @@ Related: [ai.md](ai.md) (the in-app agent and its settings),
    (`aiPrompt`) when the provider is `prompt`, and the editor frame sets
    `data-gladoffice-ai-direct="prompt"` on its root (`setAiDirect`,
    `apps/web/src/protocol.ts`) instead of `off`, so `.gladoffice-ai-direct` stays shown;
-   the artboard reads it at the click (`copiesPrompt`, `packages/artboard/src/host/ai-mode.ts`)
+   the artboard reads it at the click (`copiesPrompt`, `packages/platform/src/ai-mode.ts`)
    and hands its request to `EditorConfig.askAgent` (`AgentHostPort.requestAgent`,
    `intent: 'send'`, as Annotate for AI). Such a send carries no captured selection, and the
    dock leaves the editor's live selection out of it (`agent-panel-launch.ts`), as for an
@@ -108,6 +108,10 @@ Related: [ai.md](ai.md) (the in-app agent and its settings),
      into that language (its English name and code), with the in-app request's rule
      sentence, keeping each run's styling and the layout; then list the paragraphs changed
      (`reviewPrompt`).
+   - **Translate document…** (Docs, Slides, Design; the language and terms of its dialog): read
+     every text of the open document and write the translations back in place with `writeTexts`,
+     under the in-app request's rule sentence; then list what stayed and what no longer fits
+     (`translatePrompt`, `packages/ai-web/src/translate-document.ts`; translate-document.md).
    - **Generate semantic code** (Website or App, as chosen in the Export dialog): read the
      design through `live_tab_inspect` (and a picture of its first page when the tab's
      tools offer one), rebuild it as one self-contained, responsive HTML file under the
@@ -138,6 +142,7 @@ Every control that asks a provider, and what it does with this provider.
 | Design, Slides, Website & App, Video: the annotate bar's Send (Annotate in the dock's composer)  | `packages/artboard/src/mount.ts:601`                                                                                                                                                               | copy prompt (comment and marks; pictures left out)    |
 | Every other editor with an agent surface (Image, SVG Vector, Audio, Code & Text, viewers)        | the dock button in the shell (`apps/web/src/components/AgentDock.svelte`)                                                                                                                          | copy prompt                                           |
 | Slides: Check spelling, Translate slide                                                          | `packages/artboard/src/components/toolbar/SlideReview.svelte:48` → `island.ts:144` (`askAi`)                                                                                                       | copy prompt (`reviewPrompt`; 5)                       |
+| Docs, Slides, Design: Translate document…                                                        | `packages/ai-web/src/TranslateDocumentDialog.svelte` (`handOver`)                                                                                                                                  | copies a prompt for the whole document                |
 | Website & App export: Generate semantic code                                                     | `packages/artboard/src/components/dialogs/ExportHtmlOptions.svelte:53` → `island.ts:144`                                                                                                           | copy prompt (`semanticCodePrompt`; 5)                 |
 | Editor tools' decisions inside a run (`decide`)                                                  | `packages/artboard/src/agent/surface.ts:117`                                                                                                                                                       | answer nothing, as without a provider (no control)    |
 | Docs AI writer (streamed writing inside a provider run)                                          | `apps/web/src/agent-writer-host.ts:71`                                                                                                                                                             | not created (no control)                              |

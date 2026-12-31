@@ -260,7 +260,11 @@ it('Docs Svelte Review preserves selection and whole-document AI consent', async
   )
   expect(confirm).toHaveBeenCalledTimes(2)
   await ui.click('ribbonTranslate')
-  expect(ui.target.querySelectorAll('[data-rb-panel] button')).toHaveLength(21)
+  // a selection into the 21 languages, and the whole document
+  expect(ui.target.querySelectorAll('[data-rb-panel] [data-value]')).toHaveLength(21)
+  expect(
+    ui.target.querySelectorAll('[data-rb-panel] [data-command="review.translate-document"]'),
+  ).toHaveLength(1)
   ui.target.querySelector<HTMLButtonElement>('[data-rb-panel] button')!.click()
   expect(ui.props.onAiPreset).toHaveBeenLastCalledWith('docs.translate-selection:en')
   expect(await presetPrompt('docs.translate-selection:en')).toBe(

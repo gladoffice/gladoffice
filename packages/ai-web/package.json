@@ -19,6 +19,9 @@
     "./agent-panel-locale": "./src/agent-panel-locale.ts",
     "./agent-panel-queue": "./src/agent-panel-queue.ts",
     "./AgentPanel.svelte": "./src/AgentPanel.svelte",
+    "./ask-provider": "./src/ask-provider.ts",
+    "./translate-document": "./src/translate-document.ts",
+    "./TranslateDocumentDialog.svelte": "./src/TranslateDocumentDialog.svelte",
     "./agent-panel-launch": "./src/agent-panel-launch.ts",
     "./agent-panel-pdf-presets": "./src/agent-panel-pdf-presets.ts",
     "./agent-panel-sheets-presets": "./src/agent-panel-sheets-presets.ts"

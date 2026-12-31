@@ -69,7 +69,7 @@ describe('AI gate', () => {
       'setAiDirect(data.direct !== false, data.prompt === true)',
     )
     // the artboard reads the flag at the click
-    expect(read('packages/artboard/src/host/ai-mode.ts')).toContain(
+    expect(read('packages/platform/src/ai-mode.ts')).toContain(
       "dataset.gladofficeAiDirect === 'prompt'",
     )
   })

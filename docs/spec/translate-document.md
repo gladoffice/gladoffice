@@ -24,7 +24,10 @@ Related: [ai.md](ai.md), [ai-copy-prompt.md](ai-copy-prompt.md),
   and the language (`Report-fr.docx`). A deck's or design's copy is a GladOffice document
   (`.glad`), as every other copy those editors make. Replace is one undo step. The dialog then
   says how many texts were translated and lists what stayed in its language, by place and first
-  words; Slides and Design also list the text boxes whose text no longer fits.
+  words; Slides and Design also list the text boxes whose text no longer fits. A copy with nothing
+  to list opens at once; with a list, **Open the copy** in the dialog opens it.
+- **A change meanwhile.** Nothing is replaced when the document was changed while its texts were
+  translated (another window's assistant can do that); the dialog says so.
 - **Replace is off**, with the reason in the dialog, while Track Changes is on (it would record
   every paragraph as deleted and typed again) and where the document cannot be edited. A copy can
   always be made.
@@ -99,19 +102,24 @@ translation memory is kept. The result opens in any release that opens the origi
 An outside agent is the translator itself, so it gets the texts, not a provider call:
 
 - `docs read --texts` / `docs_read { texts: true }`, and the same for `slides` and `design`: every
-  text of the file as `{id, place, text}`, with the marks above.
+  text of the file as `{id, place, page?, text}` (page or slide from 0, as in the other reads), with
+  the marks above. A file with content controls says so in `notCovered`.
 - the op `writeTexts { texts: {id: text}, lang }` in `docs apply`, `slides apply` and `design
 apply`: writes them back under the rule above, with the direction of `lang`. An id that is not
   there or a text whose marks are wrong refuses the whole op and names them, so nothing is
-  half-written. Texts left out stay.
+  half-written. Texts left out stay. In `docs` and `slides apply` it goes alone in its batch and is
+  never tracked; in `design apply` it is an op like any other and names the boxes that overflow.
 - ids are positions: they are those of the file as it was read, and an edit between makes them
   stale. The op takes them from the document as it is when the op runs.
 
-The in-app assistant has the same reading and the same op.
+The in-app assistant has the same reading and the same op: `design_read { texts: true }` and
+`design_apply`; in Docs `get_document_context { texts: n }` (from text _n_ on, as much as one answer
+holds, `next` the number to go on from) and `apply_ops`, refused with Track Changes on.
 
-**Copy prompt** ([ai-copy-prompt.md](ai-copy-prompt.md), 5): the dialog is the same without
-progress; Translate hands the dock a prompt with the language, the choice of copy or replace, and
-the terms, and closes.
+**Copy prompt** ([ai-copy-prompt.md](ai-copy-prompt.md), 5): the dialog asks for the
+language and the terms and closes; Translate hands the dock a prompt for the tools above. The
+user's tool works on the open document, so the text is replaced, and the dialog says to make a copy
+first to keep the original.
 
 ## Where the code is
 
@@ -121,7 +129,12 @@ the terms, and closes.
 - `packages/ooxml-repair/src/texts.ts`: reading and writing the texts of a .docx or .pptx, on the
   package itself, so that whatever is not text stays byte for byte.
 - `packages/artboard/src/translate/`: the same for the document model of Slides and Design.
-- `packages/ai-web/src/TranslateDocumentDialog.svelte`: the one dialog.
+- `packages/ai-web/src/TranslateDocumentDialog.svelte`: the one dialog; `ask-provider.ts` the one
+  request to the provider.
+- `packages/artboard/src/translate/run.ts` and `apps/docs/src/renderer/translate-document.ts`: what
+  the dialog runs in each editor.
+- `packages/cli/src/formats/office-texts.ts`: `--texts` and `writeTexts` of Word and PowerPoint
+  files.
 
 Docs' Replace reads the translated file as the document's new source in one step
 (`apps/docs/src/renderer/settle-elsewhere.ts`, the sources).
@@ -167,25 +180,31 @@ editor's first open grows but for the menu item.
 - `Arabic sets each paragraph's direction and a font with the script`
 - `boxes that still overflow are listed`
 - `replace is one undo step`
-- `with copy prompt the dialog hands its request to the dock`
+- `a copy leaves the document as it was, and a change meanwhile stops a replacement`
+- `writeTexts is a design op, and refuses wrong marks and ids`
 
 `apps/docs/tests/translate-document.test.ts`:
 
 - `a copy opens translated and leaves the document as it was`
 - `replace is one undo step, headers and notes included, and saves translated`
 - `replace writes nothing when the document changed meanwhile`
+- `the assistant reads every text and writes its translation, one undo with the run`
 
 `packages/ai-web/tests/translate-document-dialog.test.ts`:
 
 - `the copy is the default, and Translate runs with the language and terms`
 - `cancel stops the run and closes`
 - `the result lists what stayed and what overflows`
+- `a provider's problem is told, and the form stays for another try`
 - `replace is off with its reason`
+- `with copy prompt the request goes to the dock, for the open document`
 
 `packages/cli/tests/translate-texts.test.ts`:
 
-- `docs, slides and design read their texts and write them back`
-- `writeTexts names wrong ids and marks and writes nothing`
+- `read --texts lists every text, and writeTexts writes a translation of them`
+- `one slide or page of the texts, counted from 0`
+- `a wrong id, wrong marks, other ops beside it and --track are refused, and the file stays`
+- `setDocumentInfo joins a translation, for the translated title`
 
 E2E (`e2e/web/translate-document.spec.ts`, a scripted provider):
 

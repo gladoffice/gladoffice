@@ -114,6 +114,15 @@ export function translatedParts(
   return [...kept(0, from), ...parts, ...kept(to + 1, runs.length)]
 }
 
+/** What an outside agent reads: the texts without their runs, pages from 0 as its other reads. */
+export const listedTexts = (texts: readonly TranslatableText[]) =>
+  texts.map(({ id, place, page, text }) => ({
+    id,
+    place,
+    ...(page ? { page: page - 1 } : {}),
+    text,
+  }))
+
 /** What `writeTexts` writes: every given text's parts, or an error that names all wrong ones. */
 export function acceptTexts(
   texts: readonly TranslatableText[],

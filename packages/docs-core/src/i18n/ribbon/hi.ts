@@ -709,6 +709,7 @@ export const hi = {
   ribbonEditorSelectionPrompt:
     'चयनित सामग्री को प्रूफ़रीड करें: वर्तनी, विराम चिह्न और व्याकरण की गलतियाँ सुधारें, मूल अर्थ और अनुच्छेद संरचना को अपरिवर्तित रखें।',
   ribbonTranslateTo: '{lang} में अनुवाद करें',
+  ribbonTranslateDocument: 'Translate document…',
   ribbonLangEnglish: 'अंग्रेज़ी',
   ribbonLangSimplifiedChinese: 'सरलीकृत चीनी',
   ribbonLangJapanese: 'जापानी',

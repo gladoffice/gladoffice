@@ -711,6 +711,7 @@ export const ru = {
   ribbonEditorSelectionPrompt:
     'Вычитайте выделенный текст: исправьте опечатки, пунктуацию и грамматические ошибки, сохранив исходный смысл и структуру абзацев.',
   ribbonTranslateTo: 'Перевести на {lang}',
+  ribbonTranslateDocument: 'Translate document…',
   ribbonLangEnglish: 'английский',
   ribbonLangSimplifiedChinese: 'китайский (упрощённый)',
   ribbonLangJapanese: 'японский',

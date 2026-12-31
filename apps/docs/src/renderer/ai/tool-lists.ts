@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: Apache-2.0
+// Which of the Docs tools read, edit the text and edit the document's stores (agent-surface.ts).
+export const READS = new Set([
+  'get_document_context',
+  'read_blocks',
+  'find_text',
+  'check_accessibility',
+  'read_revisions',
+  'read_comments',
+  'read_notes',
+  'list_styles',
+  'list_sources',
+])
+export const WRITES = new Set([
+  'insert_content',
+  'replace_blocks',
+  'replace_selection',
+  'apply_ops',
+  'accept_changes',
+  'reject_changes',
+  'insert_chart',
+  'edit_chart',
+  'insert_smart_art',
+  'edit_smart_art',
+  'insert_text_box',
+  'crop_picture',
+  'insert_break',
+])
+export const STORE_WRITES = new Set([
+  'reply_comment',
+  'resolve_comment',
+  'edit_comment',
+  'add_comment',
+  'delete_comment',
+  'insert_footnote',
+  'insert_endnote',
+  'delete_note',
+  'edit_note',
+  'set_header_footer',
+  'set_page_setup',
+  'insert_section_break',
+  'define_style',
+  'set_watermark',
+  'set_track_changes',
+  'set_design',
+])

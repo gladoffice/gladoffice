@@ -709,6 +709,7 @@ export const en = {
   ribbonEditorSelectionPrompt:
     'Proofread the selected content: fix typos, punctuation and grammar errors while keeping the original meaning and paragraph structure unchanged.',
   ribbonTranslateTo: 'Translate to {lang}',
+  ribbonTranslateDocument: 'Translate document…',
   ribbonLangEnglish: 'English',
   ribbonLangSimplifiedChinese: 'Simplified Chinese',
   ribbonLangJapanese: 'Japanese',

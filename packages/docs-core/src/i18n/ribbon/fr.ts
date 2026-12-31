@@ -717,6 +717,7 @@ export const fr = {
   ribbonEditorSelectionPrompt:
     "Relisez le contenu sélectionné : corrigez les fautes de frappe, la ponctuation et la grammaire en conservant le sens d'origine et la structure des paragraphes.",
   ribbonTranslateTo: 'Traduire en {lang}',
+  ribbonTranslateDocument: 'Translate document…',
   ribbonLangEnglish: 'anglais',
   ribbonLangSimplifiedChinese: 'chinois simplifié',
   ribbonLangJapanese: 'japonais',
