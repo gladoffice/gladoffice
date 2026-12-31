@@ -633,8 +633,14 @@ match`.
   present, video/GIF/APNG/WebP export, stills elsewhere.
 - **Phase 1b (built 2026-12-31):** the live runtime in exported HTML, the looping MP4 in
   PowerPoint, the ops for the assistant, the CLI and the MCP server (section 5).
-- **Phase 2:** depth from layers, without a model (small 2.5D parallax, depth fog), looping
-  ambient sounds, Docs/Sheets "insert as GIF" (not built on 2026-12-31: the panel
+- **Phase 2, built 2026-12-31:** the looping sound (4.5) and the clip in a `.pptx` read back (5).
+- **Phase 2, open:** depth from layers, without a model (small 2.5D parallax, depth fog),
+  Docs/Sheets "insert as GIF" (not built on 2026-12-31: the panel
   works on the artboard's document only, so Docs would need a second panel; until then: Export as
-  video or animation…, GIF, then Insert › Picture), PowerPoint read-back, an HTML embed snippet, one shared GL context with shader-bg.
+  video or animation…, GIF, then Insert › Picture), an HTML embed snippet.
+- **Not built: one GL context shared with the shader background.** All living pictures of a page
+  already share one, and each shader background has its own. Measured 2026-12-31: a page with one
+  shader background and six living pictures makes two contexts, one with four makes five. Chromium 151
+  drops the oldest at the 17th, so only a page with 16 shader backgrounds and a living picture
+  loses one; Firefox 153 lost none with 19. Sharing would save one context of 16.
 - **Not planned:** a "code layer" element (dropped by the owner), ADE20K/SegFormer weights.
