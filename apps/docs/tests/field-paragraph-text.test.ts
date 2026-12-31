@@ -155,6 +155,47 @@ describe('text typed in a paragraph shown by its fields', () => {
     }
   })
 
+  it.each([
+    // was, now, and the text before the number, in its field and behind it
+    ['Table |2|. Headcount', 'New', '||New'],
+    ['Table |2|. Headcount', 'Table of staff', 'Table ||of staff'],
+    ['Table |2|. Headcount', 'Tab. 2. Staff', 'Tab. |2|. Staff'],
+    ['Table |2|. Headcount', '2 offices, Table 2. Staff', '2 offices, Table |2|. Staff'],
+    ['Table |2|. Headcount', 'FY 2026 Table 2. Staff', 'FY 2026 Table |2|. Staff'],
+    ['Figure|3|Market', 'Figure4Supply', 'Figure|4|Supply'],
+    ['图|3|市场规模', '图4供应规模', '图|4|供应规模'],
+    ['Figure |3| 2024 results', 'Figure 4 Costs', 'Figure |4| Costs'],
+    ['Figure |3| 2024 results', 'Figure 4 Revenue', 'Figure |4| Revenue'],
+    ['Figure |3| 2024 results', 'Figure 2024 results', 'Figure ||2024 results'],
+    ['Figure |3| Costs', 'Revenue 2024', '||Revenue 2024'],
+    ['Figure |3| Costs', 'Figure 13 Staff', 'Figure |13| Staff'],
+    ['Figure |2|-|3| Costs', 'Figure 3-1 Staff', 'Figure |3|-|1| Staff'],
+  ])(
+    'a caption typed anew, "%s" to "%s", keeps to the sides of its number',
+    async (was, now, is) => {
+      const parts = (text: string) =>
+        text.split('|').map((part, i) => (i % 2 ? field('SEQ F', part && run(part)) : part))
+      const simple = (text: string) =>
+        text
+          .split('|')
+          .map((part, i) =>
+            i % 2 ? `<w:fldSimple w:instr=" SEQ F ">${run(part)}</w:fldSimple>` : part,
+          )
+      const built = (all: string[]) =>
+        all.map((part, i) => (i % 2 || !part ? part : run(part))).join('')
+      const text = was.replaceAll('|', '')
+      const sides = (xml: string) =>
+        xml
+          .replace(/<w:instrText.*?<\/w:instrText>/g, '')
+          .replace(/<w:fldChar w:fldCharType="(?:separate|end)"\/>|<\/?w:fldSimple\b[^>]*>/g, '|')
+          .replace(/<[^>]*>/g, '')
+      for (const of of [parts, simple]) {
+        const xml = await typed(built(of(was)) + field('DOCPROPERTY x', ''), text, () => now)
+        expect(sides(xml!)).toBe(`${is}||`)
+      }
+    },
+  )
+
   it('in a line of a table of figures keeps the link and its page number field', async () => {
     const line = `<w:pPr><w:pStyle w:val="TOC1"/></w:pPr><w:hyperlink w:anchor="_Toc1">${styled('Table 2. ')}${run('Heads')}<w:r><w:tab/></w:r>${field('PAGEREF _Toc1 \\h', run('12'))}</w:hyperlink>`
     expect(await typed(line, 'Heads', (s) => `My ${s}`)).toBe(line.replace('Table', 'My Table'))

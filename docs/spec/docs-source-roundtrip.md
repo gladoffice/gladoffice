@@ -455,13 +455,21 @@ keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
   shown when it was opened: a letter that stays keeps its run, a typed one goes where the text it
   replaces was, and beside a field it stands outside the field, in a run of its own if need be.
   Another title or another number leaves the number in its field. A page number is compared number
-  by number and goes whole into its field (2026-12-30). A line with new text keeps its place in a
-  field over several paragraphs, as a table of contents is. When the whole text is typed
-  anew, a letter that is alike by chance can leave text on both sides of the field.
+  by number and goes whole into its field (2026-12-30). A number that a field shows is found first,
+  and the text on each side of it is compared on its own (2026-12-31), as a letter or digit alike by
+  chance says nothing: it stands in what both texts have at their start or end; else a number typed
+  after the same words is the field's; else the same number, wherever it is; else the field is left
+  empty, as Word's Update Field can fill it (ours passes over an empty one), and what was typed
+  stands behind it. A caption with a new label,
+  a new number and a new title at once is of the last kind: which number is the field's cannot be
+  told from a year in the title. A line with new text keeps its place in a
+  field over several paragraphs, as a table of contents is.
   A block content control round such a paragraph stays as it is (2026-12-26). One the editor made
   (a table of contents) takes the text the same way (2026-12-30).
   - `a caption typed on after Insert Caption is saved, its number in its field`
   - `a line of an inserted table of contents takes its new title`
+  - `a caption typed anew, "%s" to "%s", keeps to the sides of its number`, and Update Field then
+    writes one number (`apps/docs/tests/caption-numbers.test.ts`)
   - `another page number stays whole in its field`
   - `a contents field goes on after a line that takes another page number`
   - `a caption with more words after its number keeps its SEQ result and bookmark`
