@@ -286,6 +286,8 @@
         "packages/image-editor/src/filters/film-grain.ts",
         "packages/image-editor/src/filters/vignette.ts",
         "packages/image-editor/src/filters/light-leak.ts",
+        "packages/image-editor/src/filters/flare.ts",
+        "packages/image-editor/src/filters/rainbow.ts",
         "packages/image-editor/src/filters/halation.ts",
         "packages/image-editor/src/filters/halftone.ts",
         "packages/image-editor/src/filters/glitch.ts",
@@ -1041,6 +1043,30 @@
       "tests": [
         "packages/image-editor/tests/style-filters.test.ts › the light and style effects are Filter menu rows and image_apply ops",
         "packages/image-editor/tests/style-filters.test.ts › light leak lights the side its angle names, red furthest in, and only ever adds light"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.flare",
+      "label": "flare",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/style-filters.test.ts › the light and style effects are Filter menu rows and image_apply ops",
+        "packages/image-editor/tests/style-filters.test.ts › a flare is brightest at its place, with a streak along its angle, and only adds light",
+        "packages/image-editor/tests/style-filters.test.ts › the handles on the canvas and the fields set the same place, angle and size"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.rainbow",
+      "label": "rainbow",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/style-filters.test.ts › the light and style effects are Filter menu rows and image_apply ops",
+        "packages/image-editor/tests/style-filters.test.ts › a rainbow has its top at its place, red outside and violet inside, and fades at its ends",
+        "packages/image-editor/tests/style-filters.test.ts › the handles on the canvas and the fields set the same place, angle and size"
       ],
       "status": "covered"
     },
@@ -1962,6 +1988,8 @@
         "packages/image-editor/tests/looks-ui.test.ts › the Filter menu starts with Looks… and opens the looks in their groups",
         "packages/image-editor/tests/looks-ui.test.ts › a chosen look previews, OK applies it as one undo step and Cancel leaves the layer",
         "packages/image-editor/tests/looks-ui.test.ts › the arrows move through the looks and preview each, Enter applies and Escape cancels",
+        "packages/image-editor/tests/looks-ui.test.ts › a look saved under a name comes first, brings its Amount and paints the same",
+        "packages/image-editor/tests/looks-ui.test.ts › a look of mine is renamed and deleted, and Undo brings it back",
         "e2e/web/image-editor-looks.spec.ts › looks: thumbnails come, a look previews, Amount 0 is the original, OK is one undo step",
         "e2e/web/image-editor-looks.spec.ts › looks: on a phone the dialog is a bottom sheet with one strip of looks"
       ],
@@ -3502,6 +3530,28 @@
       "status": "covered"
     },
     {
+      "id": "op.flare",
+      "label": "flare",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
+        "packages/image-editor/tests/style-filters.test.ts › a flare is brightest at its place, with a streak along its angle, and only adds light"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.rainbow",
+      "label": "rainbow",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
+        "packages/image-editor/tests/style-filters.test.ts › a rainbow has its top at its place, red outside and violet inside, and fades at its ends"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.halation",
       "label": "halation",
       "surface": "ai-op",
@@ -3586,6 +3636,7 @@
       "tests": [
         "packages/image-editor/tests/looks.test.ts › applyLook applies a look inside the selection as one undo step",
         "packages/image-editor/tests/looks.test.ts › the app runs applyLook in its filter worker",
+        "packages/image-editor/tests/looks.test.ts › applyLook takes one of My looks by its name, with the Amount it was saved with",
         "packages/image-editor/tests/looks.test.ts › applyLook refuses an unknown look and an amount out of range"
       ],
       "status": "covered"

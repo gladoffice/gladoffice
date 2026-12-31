@@ -313,6 +313,8 @@ async function run(
       needPixels: (editing) => needPixels(doc, def, editing),
       whole: (filter, values) => wholeOf(doc, filter, values),
       renderOn: (label, render, whole) => renderOn(doc, label, render, whole),
+      name,
+      late: (key) => env.late?.(key) ?? late[key],
       ...(env.filter ? { filter: env.filter } : {}),
     })
   if (MODEL_OP_NAMES.has(def.op))

@@ -14179,6 +14179,9 @@
             "minimum": 0,
             "type": "number"
           },
+          "asLayer": {
+            "type": "boolean"
+          },
           "layer": {
             "minimum": 0,
             "type": "integer"
@@ -15556,6 +15559,47 @@
         "fields": {},
         "group": "size"
       },
+      "flare": {
+        "fields": {
+          "amount": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "angle": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number",
+            "unit": "degrees"
+          },
+          "hue": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number",
+            "unit": "degrees"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "placeX": {
+            "maximum": 150,
+            "minimum": -50,
+            "type": "number"
+          },
+          "placeY": {
+            "maximum": 150,
+            "minimum": -50,
+            "type": "number"
+          },
+          "size": {
+            "maximum": 100,
+            "minimum": 5,
+            "type": "number"
+          }
+        },
+        "group": "filter"
+      },
       "flattenFrames": {
         "fields": {},
         "group": "frames",
@@ -16577,6 +16621,46 @@
           }
         },
         "group": "select"
+      },
+      "rainbow": {
+        "fields": {
+          "amount": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "angle": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number",
+            "unit": "degrees"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "placeX": {
+            "maximum": 150,
+            "minimum": -50,
+            "type": "number"
+          },
+          "placeY": {
+            "maximum": 150,
+            "minimum": -50,
+            "type": "number"
+          },
+          "size": {
+            "maximum": 200,
+            "minimum": 5,
+            "type": "number"
+          },
+          "width": {
+            "maximum": 50,
+            "minimum": 2,
+            "type": "number"
+          }
+        },
+        "group": "filter"
       },
       "rasterizeLayer": {
         "fields": {

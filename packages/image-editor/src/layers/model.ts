@@ -289,7 +289,7 @@ export function setBlend(doc: PictureDoc, i: number, blend: BlendMode | 'passThr
 }
 
 /** grey pixels from a 0–255 mask (or all white), the picture's size */
-function greyFrom(width: number, height: number, mask: Uint8Array | null): Pixels {
+export function greyFrom(width: number, height: number, mask: Uint8Array | null): Pixels {
   const out = blank(width, height)
   for (let p = 0; p < width * height; p++) {
     const v = mask ? mask[p]! : 255

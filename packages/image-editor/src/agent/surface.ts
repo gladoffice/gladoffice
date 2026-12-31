@@ -43,6 +43,7 @@ import type { Step } from '../history'
 import type { TextSpec } from '../text/commit'
 import { applyImageOps, type ApplyEnv } from './apply'
 import { imageOpCatalogBody } from './catalog'
+import { myLooksNote } from './look'
 import { previewOf, readImage, READ_SECTIONS, type ReadSection } from './read'
 import { libraryPicture, pictureSearchTool, searchLibraryPictures } from './picture-search-tool'
 
@@ -311,8 +312,11 @@ export function createPictureAgentSurface(
       if (call.name === 'image_read') return read(call.input)
       if (call.name === 'image_apply') return apply(call.input.ops, run)
       if (call.name === 'picture_search') return search(call.input)
-      if (call.name === 'guide')
-        return { ...readGuide(topics, call.input), summary: 'Read the guide' }
+      if (call.name === 'guide') {
+        const guide = readGuide(topics, call.input)
+        if (call.input.topic === 'filter') guide.output += myLooksNote()
+        return { ...guide, summary: 'Read the guide' }
+      }
       throw new AgentSurfaceError('unsupported', `Unknown tool ${call.name}.`)
     },
     async undoRun(runId, commit): Promise<UndoStatus> {

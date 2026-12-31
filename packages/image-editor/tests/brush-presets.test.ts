@@ -3,7 +3,6 @@
 // docs/spec/image-editor.md, Brush options UI › The preset picker, Save as my brush…, Without a pen
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
-  MAX_MY_BRUSHES,
   choosePreset,
   deleteMyBrush,
   isModified,
@@ -14,6 +13,7 @@ import {
   saveMyBrush,
   stepPreset,
 } from '../src/brush/choice'
+import { MAX_OWN } from '../src/own-presets'
 import { brushDefaults, type BrushTool } from '../src/brush/fields'
 import { presetById } from '../src/brush/presets'
 import { strokeCoverage } from '../src/brush/preview'
@@ -148,7 +148,7 @@ describe('brush presets', () => {
 
   it('My brushes holds at most 50, and a damaged store reads as none', () => {
     const ed = editor()
-    for (let i = 0; i < MAX_MY_BRUSHES; i++) expect(saveMyBrush(ed, `b${i}`)).not.toBeNull()
+    for (let i = 0; i < MAX_OWN; i++) expect(saveMyBrush(ed, `b${i}`)).not.toBeNull()
     expect(saveMyBrush(ed, 'one more')).toBeNull()
     localStorage.setItem('gladoffice.image.brushes', '{"version":1,"brushes":[{"id":1}]')
     expect(myBrushes()).toEqual([])

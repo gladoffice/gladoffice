@@ -43,12 +43,17 @@ function over(base: Values, given: Values): Values {
   return out
 }
 
+function adjustmentOf(step: LookStep): maps.PixelMap {
+  const def = LOOK_ADJUSTMENTS.get(step.id)
+  if (!def) throw new Error(`a look names an unknown adjustment: ${step.id}`)
+  return def
+}
+/** an adjustment step's values in full */
+export const stepValues = (step: LookStep): Values =>
+  over(adjustmentOf(step).defaults(), step.values)
+
 function stepRender(step: LookStep, scale: number): Render {
-  if (step.kind === 'adjustment') {
-    const def = LOOK_ADJUSTMENTS.get(step.id)
-    if (!def) throw new Error(`a look names an unknown adjustment: ${step.id}`)
-    return maps.renderOf(def, over(def.defaults(), step.values))
-  }
+  if (step.kind === 'adjustment') return maps.renderOf(adjustmentOf(step), stepValues(step))
   const def = LOOK_FILTERS.get(step.id)
   if (!def) throw new Error(`a look names an unknown filter: ${step.id}`)
   const values = { ...def.defaults(), ...step.values } as FilterValues

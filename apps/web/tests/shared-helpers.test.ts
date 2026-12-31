@@ -576,10 +576,14 @@ describe('the image editor on use', () => {
     expect(chunk('warp/liquify.svelte.ts')).toBe('image-select')
     expect(chunk('layers/LayersPanel.svelte')).toBe('image-panels')
     expect(chunk('looks/LooksDialog.svelte')).toBe('image-looks')
+    expect(chunk('filters/PlaceHandles.svelte')).toBe('image-looks')
     for (const alone of [
       'layers/several.ts',
+      'looks/layers.ts',
       'looks/looks.ts',
+      'looks/mine.ts',
       'looks/render.ts',
+      'own-presets.ts',
       'photo/blur-background.ts',
       'tools/paint/drag.ts',
       'tools/pen/path.ts',

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// Light leak, Halation, Halftone, Glitch, Pencil sketch and Comic (docs/spec/image-editor.md,
+// Light leak, Flare, Rainbow, Halation, Halftone, Glitch, Pencil sketch and Comic (docs/spec/image-editor.md,
 // More adjustments and filters → Light and style effects).
+import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyImageOps } from '../src/agent'
 import { FILTERS } from '../src/agent/catalog'
@@ -9,14 +10,16 @@ import { masked } from '../src/adjust/maths'
 import { PictureDoc } from '../src/doc'
 import type { FilterDef, FilterValues } from '../src/filters/def'
 import comic from '../src/filters/comic'
+import flare from '../src/filters/flare'
 import glitch from '../src/filters/glitch'
 import halation from '../src/filters/halation'
 import halftone from '../src/filters/halftone'
 import lightLeak from '../src/filters/light-leak'
 import pencilSketch from '../src/filters/pencil-sketch'
+import rainbow from '../src/filters/rainbow'
 import { filters } from '../src/packs/filters'
 import { blank, type Pixels } from '../src/pixels'
-import { solid, stubBrowser } from './harness'
+import { clickMenu, mountEditor, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
 afterEach(() => {
@@ -24,7 +27,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const EFFECTS = [lightLeak, halation, halftone, glitch, pencilSketch, comic]
+const EFFECTS = [lightLeak, flare, rainbow, halation, halftone, glitch, pencilSketch, comic]
 
 const run = (def: FilterDef, src: Pixels, values: FilterValues = {}): Pixels => {
   const out = blank(src.width, src.height)
@@ -97,6 +100,103 @@ describe('light and style effects', () => {
     expect(Math.min(...right.data)).toBeGreaterThanOrEqual(59)
     expect(run(lightLeak, src, { amount: 0 }).data).toEqual(src.data)
     expect(run(lightLeak, src, { variation: 2 }).data).not.toEqual(run(lightLeak, src).data)
+  })
+
+  it('a flare is brightest at its place, with a streak along its angle, and only adds light', () => {
+    const src = made(120, 80, () => [40, 40, 40])
+    const values = { amount: 100, placeX: 25, placeY: 50 }
+    const out = run(flare, src, values)
+    const light = (p: Pixels, x: number, y: number) => pixel(p, x, y)[1]!
+    expect(light(out, 30, 40)).toBeGreaterThan(250)
+    expect(Math.min(...out.data)).toBeGreaterThanOrEqual(39)
+    // as far from the light, more along the streak than across it; turned, the other way round
+    expect(light(out, 60, 40)).toBeGreaterThan(light(out, 30, 70) + 20)
+    const upright = run(flare, src, { ...values, angle: 90 })
+    expect(light(upright, 30, 70)).toBeGreaterThan(light(out, 30, 70) + 20)
+    // from outside the picture its glow still comes in
+    const outside = run(flare, src, { ...values, placeX: -10 })
+    expect(light(outside, 2, 40)).toBeGreaterThan(light(outside, 60, 20) + 20)
+    expect(run(flare, src, { amount: 0 }).data).toEqual(src.data)
+  })
+
+  it('a rainbow has its top at its place, red outside and violet inside, and fades at its ends', () => {
+    const src = made(200, 200, () => [40, 40, 40])
+    const values = { amount: 100, placeX: 50, placeY: 25, size: 40, width: 30 }
+    const out = run(rainbow, src, values)
+    // the band is 24 px wide round y = 50: red above, green in the middle, blue below
+    const [red, green, blue] = [41, 49, 56].map((y) => pixel(out, 100, y))
+    expect(red![0]).toBeGreaterThan(Math.max(red![1]!, red![2]!) + 40)
+    expect(green![1]).toBeGreaterThan(Math.max(green![0]!, green![2]!) + 20)
+    expect(blue![2]).toBeGreaterThan(Math.max(blue![0]!, blue![1]!) + 40)
+    expect(pixel(out, 100, 20)).toEqual(pixel(src, 100, 20))
+    // its middle is 80 px below: at that height the ends are gone
+    expect(pixel(out, 18, 140)).toEqual(pixel(src, 18, 140))
+    // turned by 90° its middle lies to the right: the band stands upright at its place
+    const turned = run(rainbow, src, { ...values, angle: 90 })
+    const beside = pixel(turned, 91, 50)
+    expect(beside[0]).toBeGreaterThan(Math.max(beside[1]!, beside[2]!) + 40)
+    expect(run(rainbow, src, { amount: 0 }).data).toEqual(src.data)
+  })
+
+  it('flare and rainbow on a reduced copy look like the reduced picture', () => {
+    const at = (k: number) => made(320 * k, 200 * k, () => [70, 90, 120])
+    for (const def of [flare, rainbow]) {
+      const [small, large] = [run(def, at(1)), run(def, at(4))]
+      let worst = 0
+      for (let y = 0; y < 200; y++)
+        for (let x = 0; x < 320; x++)
+          for (let c = 0; c < 3; c++) {
+            let sum = 0
+            for (let v = 0; v < 4; v++)
+              for (let u = 0; u < 4; u++)
+                sum += large.data[((y * 4 + v) * large.width + x * 4 + u) * 4 + c]!
+            worst = Math.max(worst, Math.abs(sum / 16 - small.data[(y * 320 + x) * 4 + c]!))
+          }
+      // the narrow streak and the discs' rims are a pixel or two wide on the copy
+      expect(worst, def.name).toBeLessThan(12)
+    }
+  })
+
+  it('the handles on the canvas and the fields set the same place, angle and size', async () => {
+    const { $, doc } = mountEditor({
+      doc: new PictureDoc(100, 50, solid(100, 50, [40, 40, 40, 255])),
+      packs: [filters],
+    })
+    await clickMenu($, 'filter')
+    await fireEvent.click($('[data-command="image.filter.rainbow"]')!)
+    await waitFor(() => expect($('[data-pe-place]')).not.toBeNull())
+    // over the canvas, not in the dialog
+    expect($('[data-pe-dialog] [data-pe-place]')).toBeNull()
+    const field = (key: string) => $(`[data-pe-filter-field="${key}"]`) as HTMLInputElement
+    const handle = (id: string) => $(`[data-pe-place-handle="${id}"]`) as HTMLElement
+    const at = (id: string) => [handle(id).style.left, handle(id).style.top].map(parseFloat)
+    const drag = async (id: string, dx: number, dy: number) => {
+      const node = handle(id)
+      await fireEvent.pointerDown(node, { button: 0, pointerId: 1, clientX: 5, clientY: 5 })
+      await fireEvent.pointerMove(node, { pointerId: 1, clientX: 5 + dx, clientY: 5 + dy })
+      await fireEvent.pointerUp(node, { pointerId: 1 })
+    }
+    // the second handle hangs below the first, half the bow's radius away
+    const [[x, y], [x2, y2]] = [at('place'), at('reach')]
+    expect(x2).toBeCloseTo(x!, 3)
+    // 60 % of 100 px, half of it: 30 px of a picture whose 50 px are 100 % of its height
+    const zoom = (y2! - y!) / 30
+    await drag('place', 10 * zoom, 5 * zoom)
+    expect([field('placeX').value, field('placeY').value]).toEqual(['60', '30'])
+    expect(at('place')[0]).toBeCloseTo(x! + 10 * zoom, 3)
+    // drawn out to the right, level with the place: turned by 90° and larger
+    await drag('reach', 40 * zoom, -30 * zoom)
+    expect([field('angle').value, field('size').value]).toEqual(['90', '80'])
+    // a field moves the handle; Preview off takes them away, as closing does
+    await fireEvent.input(field('placeX'), { target: { value: '50' } })
+    expect(at('place')[0]).toBeCloseTo(x!, 3)
+    await fireEvent.click($('[data-pe-dialog] input[type="checkbox"]')!)
+    expect($('[data-pe-place]')).toBeNull()
+    await fireEvent.click($('[data-pe-dialog] input[type="checkbox"]')!)
+    expect($('[data-pe-place]')).not.toBeNull()
+    await fireEvent.click($('[data-pe-dialog] [data-pe-dialog-close]')!)
+    expect($('[data-pe-place]')).toBeNull()
+    expect(doc.history.steps).toHaveLength(0)
   })
 
   it('halation glows red round a light and leaves a picture without lights as it is', () => {

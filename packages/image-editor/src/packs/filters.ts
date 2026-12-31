@@ -56,6 +56,8 @@ const commands: CommandDef[] = [
   { id: 'findEdges', name: 'findEdges', menu: 'filter', run: applyAtOnce('find-edges') },
   // Light and style effects (docs/spec/image-editor.md, More adjustments and filters)
   filter('lightLeak'),
+  filter('flare'),
+  filter('rainbow'),
   filter('halation'),
   filter('halftone'),
   filter('glitch'),

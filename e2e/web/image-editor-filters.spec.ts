@@ -3,7 +3,7 @@
 // filters): a Gaussian blur previews on the canvas, OK makes one step, and undo takes it back.
 import { expect, test, type Locator } from '@playwright/test'
 import { expectWellColor } from './color-field'
-import { editor, fallbackFileApis, nextFrame } from './helpers'
+import { editor, fallbackFileApis, JAR_PHOTO, nextFrame, openFile } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -168,6 +168,48 @@ test('a pencil sketch and a glitch apply from the Filter menu', async ({ page })
 })
 
 // Film grain and Vignette (docs/spec/image-editor.md, More adjustments and filters)
+test('rainbow: a drag of its handles on the canvas sets the place, the size and the angle', async ({
+  page,
+}) => {
+  await page.goto('/#/new/image')
+  await editor(page, 'image')
+  await openFile(page, JAR_PHOTO)
+  const root = await editor(page, 'image')
+  await expect(root.locator('.pe-status')).toContainText('512 × 512')
+  await root.locator('[data-pe-filter-menu]').click()
+  await root.locator('[data-pe-command-rainbow]').click()
+  const dialog = root.locator('[data-pe-dialog]')
+  const field = (key: string) => dialog.locator(`[data-pe-filter-field="${key}"]`)
+  const handle = (id: string) => root.locator(`[data-pe-place-handle="${id}"]`)
+  await expect(field('placeX')).toHaveValue('50')
+  /** drags a handle by (dx, dy) screen px */
+  const drag = async (id: string, dx: number, dy: number) => {
+    const box = (await handle(id).boundingBox())!
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + dx, y + dy, { steps: 5 })
+    await page.mouse.up()
+  }
+  await drag('place', -60, 40)
+  await expect(field('placeX')).not.toHaveValue('50')
+  await expect(field('placeY')).not.toHaveValue('20')
+  expect(Number(await field('placeX').inputValue())).toBeLessThan(50)
+  await expect(field('angle')).toHaveValue('0')
+  // the second handle to the left and up: larger is further away, the bow leans
+  await drag('reach', -60, 0)
+  expect(Number(await field('angle').inputValue())).toBeLessThan(0)
+  expect(Number(await field('size').inputValue())).toBeGreaterThan(60)
+
+  // OK: one step, and the handles go with the dialog
+  await dialog.locator('[data-pe-adjust-ok]').click()
+  await expect(root.locator('[data-pe-panel="history"]').getByRole('button')).toHaveText([
+    'Open',
+    'Rainbow',
+  ])
+  await expect(root.locator('[data-pe-place]')).toHaveCount(0)
+})
+
 test('film grain and vignette apply from the Filter menu', async ({ page }) => {
   await page.goto('/#/new/image')
   const root = await editor(page, 'image')

@@ -148,9 +148,10 @@ export async function applySettings(
       const key = host.local.key(i)
       if (key !== null && localCategory(key) === category) current.push(key)
     }
-    for (const key of current) host.local.removeItem(key)
+    // the file's first: a full storage refuses them, and then nothing is lost
     for (const [key, value] of Object.entries(data.local ?? {}))
       if (localCategory(key) === category) host.local.setItem(key, value)
+    for (const key of current) if (data.local?.[key] === undefined) host.local.removeItem(key)
     for (const key of STORED_KEYS[category] ?? [])
       await host.settings.set(key, data.stored?.[key] ?? null)
     if (category === 'updates' && data.updateMode && host.updates)
