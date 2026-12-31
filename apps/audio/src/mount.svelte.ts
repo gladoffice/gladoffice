@@ -12,7 +12,7 @@ import type {
   SaveFormat,
 } from '@gladoffice/platform'
 import { AudioDoc, keepSourceMedia } from '@gladoffice/audio-core'
-import { hasScore } from '@gladoffice/audio-core/score-bytes'
+import { hasScore, isGladsoundBytes, onlyGladsound } from '@gladoffice/audio-core/score-bytes'
 import type { ProjectInfo, ProjectWarning } from '@gladoffice/audio-core/project'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { EncodingId, HowWritten } from '@gladoffice/audio-core/sound-write'
@@ -22,7 +22,7 @@ import { duckingFields } from './Track.svelte'
 import Opening from './Opening.svelte'
 import { createLazyAudioAgentSurface } from './agent/lazy'
 import { AudioController } from './controller.svelte'
-import { asRecorded } from './controller-parts'
+import { asRecorded } from '@gladoffice/audio-core/recorded'
 import {
   ACCEPT,
   availableFormats,
@@ -64,9 +64,14 @@ const holdsLabels = (encoding: EncodingId | undefined) => /^(?:wav|flac)/.test(e
 type TagParts = (typeof import('./sound-info'))['soundInfoParts']
 let tagParts: TagParts | undefined
 /** a document whose mix is all of it, for a recovery copy: every setting counts */
-const onePlainTrack = ([track, ...others]: AudioDoc['tracks']): boolean =>
-  !others.length &&
-  (!track || (asRecorded(track) && !track.solo && !track.colour && !hasScore([track])))
+const onePlainTrack = (doc: AudioDoc): boolean => {
+  const [track, ...others] = doc.tracks
+  return (
+    !others.length &&
+    (!track || (asRecorded(track) && !track.solo && !track.colour && !hasScore([track]))) &&
+    !onlyGladsound(doc)
+  )
+}
 /** a document a sound file holds only the mix of, for a save (docs/spec/shell.md, Save as type) */
 const onlyMixed = (tracks: AudioDoc['tracks']): boolean =>
   tracks.filter((track) => track.clips.length).length > 1 || hasScore(tracks)
@@ -143,6 +148,8 @@ export async function mountEditor(
   let onDisk = false
   // the Info the sound file on disk holds, as read
   let diskMeta: AudioDoc['meta'] = {}
+  // the Info of an opened `.gladsound`: its file's own stays until this changes
+  let soundMeta: AudioDoc['meta'] = {}
   // the labels it holds
   let diskLabels: AudioDoc['labels'] = []
   // the sound file's actual encoding, sniffed from its bytes (soundEncoding): what a plain
@@ -208,6 +215,13 @@ export async function mountEditor(
     // the settings of a track that ducks stand with it when the editor shows; a failed load
     // is said by the track (Track.svelte)
     if (doc.tracks.some((track) => track.ducking)) await duckingFields.load().catch(() => {})
+  } else if (original && isGladsoundBytes(original.bytes)) {
+    // made here, its document behind its samples (docs/spec/sound-effects.md, .gladsound documents)
+    const { bytes, name } = original
+    doc = await opening(original, async () =>
+      (await import('@gladoffice/audio-core/gladsound')).gladsoundDoc(bytes, base(name)),
+    )
+    soundMeta = doc.meta
   } else if (original) {
     const file = original
     // the decoder and the tag reader load together, out of the first open (loadTagParts;
@@ -376,12 +390,22 @@ export async function mountEditor(
   )
   // the shell hears when the sound formats become copies of the mix, and when no longer
   let mixes = false
+  // and a .gladsound is offered only while the document is one
+  let oneSound = false
+  const offered = () => formats.filter((f) => f.id !== 'gladsound' || onlyGladsound(doc))
+  // of a .gladsound a sound file holds only the samples
+  const copies = () => format === 'gladsound' || onlyMixed(doc.tracks)
   const saveFormats = () => {
-    mixes = onlyMixed(doc.tracks)
-    return mixes ? formats.map((f) => (f.project ? f : { ...f, export: true as const })) : formats
+    mixes = copies()
+    oneSound = !!onlyGladsound(doc)
+    const whole = (f: SaveFormat) => f.project || f.id === 'gladsound'
+    return mixes
+      ? offered().map((f) => (whole(f) ? f : { ...f, export: true as const }))
+      : offered()
   }
   const tellFormats = () => {
-    if (onlyMixed(doc.tracks) !== mixes) context.onSaveFormats?.(saveFormats())
+    if (copies() !== mixes || !!onlyGladsound(doc) !== oneSound)
+      context.onSaveFormats?.(saveFormats())
   }
   // the tab's speaker and its playback control (docs/spec/shell.md, Playback control on the tab)
   const sound = playbackReporter(context.onPlaying, () => ({
@@ -543,6 +567,14 @@ export async function mountEditor(
       }
       return quiet ? write() : controller.runTask(() => controller.t('saving'), write)
     }
+    if (id === 'gladsound') {
+      const { state } = doc
+      const { rev } = controller.edits
+      const { wholeGladsound } = await import('@gladoffice/audio-core/gladsound')
+      const whole = wholeGladsound(state, soundMeta)
+      if (!whole) throw new Error('not one .gladsound')
+      return { ...whole, state, rev }
+    }
     // no await once loaded: "Saving…" shows in the same turn as the Save (Long actions)
     const { soundBytes } = tagParts ?? (await loadTagParts())
     return soundBytes(
@@ -675,16 +707,23 @@ export async function mountEditor(
         setTimeout(() => context.request?.('save-as'))
         throw new DOMException('Save a newer project as a copy', 'AbortError')
       }
+      // more than its one sound now: a .gladsound no longer holds the document
+      const outgrown = format === 'gladsound' && !chosen && !onlyGladsound(doc)
+      if (outgrown && !options?.background) {
+        setTimeout(() => context.request?.('save-as'))
+        throw new DOMException('Save more than a .gladsound as another format', 'AbortError')
+      }
       // the editor takes the chosen format and name only in `saved`, which a copy in another
       // format never calls (shell.md, Save as type); a cancelled save changes nothing
       // a plain Save writes the file's own encoding, whatever its name says
       const own = chosen?.id ?? (onDisk && !converted ? sourceTarget()?.id : undefined) ?? format
       // a sound tab's recovery copy is a WAV at the file's depth, whatever the tab saves as:
       // quick and lossless (owner decision, 2026-12-17; docs/spec/audio.md, Recovery)
-      const background = !!options?.background && !isProjectFormat(own)
+      const background =
+        !!options?.background && !isProjectFormat(own) && (own !== 'gladsound' || outgrown)
       // more than a WAV holds is a project, restored as a new one; where storage has no room for
       // that, or it cannot be made, the WAV of the mix, which a restored tab saves elsewhere
-      const layered = background && !onePlainTrack(doc.tracks)
+      const layered = background && (outgrown || !onePlainTrack(doc))
       let asProject = layered && !options?.small
       const mixAs: FormatId = bits === 24 ? 'wav24' : 'wav'
       let writing: FormatId = asProject ? 'gladaudio' : background ? mixAs : own
@@ -790,7 +829,8 @@ export async function mountEditor(
     },
     stopRecoveryCopy: () => recoveryStop?.abort(),
     saveFormats,
-    exportFormats: () => (doc.labels.some((l) => l.end > l.at) ? [...formats, LABELS] : formats),
+    exportFormats: () =>
+      doc.labels.some((l) => l.end > l.at) ? [...offered(), LABELS] : offered(),
     exportAs,
     ...(agent ? { agent } : {}),
     setAi() {
@@ -826,7 +866,7 @@ export async function mountEditor(
         ? false
         : adoptedUnknown || !before || !sameBytes(before.bytes, file.bytes)
       // the sound file now on disk: its state, and whether its Info is edited (Tags)
-      if (isProjectFormat(format) || adoptedUnknown) onDisk = false
+      if (isProjectFormat(format) || format === 'gladsound' || adoptedUnknown) onDisk = false
       else if (mixed) {
         // the file now on disk holds the sound saved; an edit made since is a sound edit
         onDisk = true
@@ -843,7 +883,7 @@ export async function mountEditor(
           doc.infoCheck = held.locked ? undefined : checkInfo
         }
       }
-      if (isProjectFormat(format)) {
+      if (isProjectFormat(format) || format === 'gladsound') {
         doc.infoLocked = undefined
         doc.infoCheck = undefined
       }
