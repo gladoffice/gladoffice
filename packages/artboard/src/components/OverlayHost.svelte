@@ -35,7 +35,11 @@
     copyError={{ label: t('Report on GitHub'), can: canCopyEditorError, copy: copyEditorError }}
   />{/if}
 
-<LazyPart part={lazyParts.choice} when={!!overlays.dialog} onfail={() => finishDialog(null)} />
+<LazyPart
+  part={lazyParts.choice}
+  when={!!overlays.dialog}
+  onfail={() => finishDialog(overlays.dialog?.unasked ?? null)}
+/>
 
 {#if overlays.menu}
   <div

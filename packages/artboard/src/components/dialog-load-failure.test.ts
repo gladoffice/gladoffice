@@ -24,7 +24,9 @@ import { addClipMenu } from './video/addClip'
 import { editor } from '../store/editorStore.svelte'
 import { createText } from '../utils/factory'
 import { closeEditor, elements, openEditor, stubBrowser } from './test-editor'
+import { offerRecording } from './offer-recording'
 import { choiceDialog } from './overlays.svelte'
+import { keepInk } from './show/keep-ink'
 import { ui } from './uiState.svelte'
 import { registerArtboardCapabilities } from '../host/capabilities'
 import { clearToast, lastToast } from '../../dev/src/toasts'
@@ -81,6 +83,24 @@ it('a question whose dialog cannot load is answered as dismissed, and the shortc
   expect(await answer).toBe(null)
   expect(lastToast()?.kind).toBe('error')
   expect(deletes()).toBe(true)
+}, 30_000)
+
+it('the ink of a show is kept when its question cannot be asked, also after another question', async () => {
+  await open()
+  const ink = { [editor.page.id]: [{ d: 'M1 1 L9 9' }] }
+  await choiceDialog({ title: 'Export', choices: [{ id: 'export', label: 'Export' }] }).then(() =>
+    keepInk(ink),
+  )
+  expect(elements()).toHaveLength(2)
+  editor.undo()
+  expect(elements()).toHaveLength(1)
+}, 30_000)
+
+it('a recording whose question cannot be asked is offered as a file once more', async () => {
+  await open()
+  const save = vi.fn(async () => false)
+  await offerRecording(save, new Blob(['take']), 'Voice Recording.webm')
+  expect(save).toHaveBeenCalledTimes(2)
 }, 30_000)
 
 it('a show whose code cannot load ends, and the shortcuts work', async () => {
