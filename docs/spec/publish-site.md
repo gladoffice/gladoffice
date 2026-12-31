@@ -23,7 +23,8 @@ choice above the fields. Parts 1 to 3 and 6 below describe Cloudflare, part 7 Gi
 Not in it: other hosts, own domains, a list of the account's sites, deleting a site,
 statistics. The user does those in Cloudflare's dashboard.
 
-Size budget: about 600 lines of product code for each target, the dictionaries aside.
+Size: about 1,300 lines of product code for Cloudflare and 900 for GitHub, without dictionaries and
+tests, each with a core, the desktop app, the dialog and a command; the budgets were 600.
 
 ## 1. What the user does
 

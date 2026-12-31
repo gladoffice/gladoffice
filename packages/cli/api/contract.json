@@ -550,6 +550,15 @@
       },
       "usage": "pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] [--texts] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>] [--author <name>] [--region <XX>]"
     },
+    "publish": {
+      "options": {
+        "account": "value",
+        "cloudflare": "switch",
+        "name": "value",
+        "replace": "switch"
+      },
+      "usage": "publish <file.glad> --cloudflare --name <name> [--account <id>] [--replace]   (token: CLOUDFLARE_API_TOKEN)"
+    },
     "render": {
       "options": {
         "around": "value",
