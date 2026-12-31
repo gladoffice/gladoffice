@@ -548,6 +548,10 @@ export const audioOnUse: AfterOpenRule[] = [
     module: /\/(?:apps\/audio\/src\/score|packages\/music-library\/src\/preview\.svelte)\.ts$/,
     why: 'a score track (audio.md, Score tracks): its reader and the player whose Worker renders it, so a project with a song opens offline',
   },
+  {
+    module: /\/(?:apps\/audio\/src\/SoundLayers\.svelte|packages\/audio-core\/src\/gladsound\.ts)$/,
+    why: 'a `.gladsound` and the panel of its layers (sound-effects.md), so one opens offline',
+  },
 ]
 
 /** the encode Worker's own lazy parts (`workerPartsOnUse`; audio.md, Budgets) */

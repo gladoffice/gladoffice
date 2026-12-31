@@ -730,6 +730,7 @@ export default {
   saveFormat_gladsheet_folder: 'Папка книги GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Папка дизайна GladOffice (.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'Аудиопроект GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Папка аудиопроекта GladOffice (.gladaudio)',
   saveFormat_gladimage: 'Многослойное изображение GladOffice (.gladimage)',

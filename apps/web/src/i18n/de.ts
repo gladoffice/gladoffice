@@ -738,6 +738,7 @@ export default {
   saveFormat_gladsheet_folder: 'GladOffice-Arbeitsmappenordner (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice-Designordner (.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'GladOffice-Audioprojekt (.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice-Audioprojektordner (.gladaudio)',
   saveFormat_gladimage: 'GladOffice-Bild mit Ebenen (.gladimage)',

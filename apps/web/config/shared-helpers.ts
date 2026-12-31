@@ -778,7 +778,7 @@ export const codeDiff = /\/(?:apps\/code\/src\/DiffView\.svelte|node_modules\/@c
  * reads: 0.6 KB less in one chunk than in five.
  */
 export const audioModelParts =
-  /\/packages\/audio-core\/src\/(?:model|label-moves|peaks|resample|effects|speakers|track-curves|source-media|project-fields|project-meta|mix|score-bytes)\.ts$/
+  /\/packages\/audio-core\/src\/(?:model|label-moves|peaks|resample|effects|speakers|track-curves|source-media|project-fields|project-meta|mix|recorded|score-bytes)\.ts$/
 
 /**
  * A sound file's tag reader and the one writer of Info into sound files (docs/format/

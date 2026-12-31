@@ -334,9 +334,10 @@ export const kindRegistry = {
   },
   // sound files (docs/spec/audio.md, Formats): a new one saves as WAV; AAC is decoded by
   // the browser but not written back, Opus is (the Ogg Opus type); .gladaudio is the
-  // editor's own project, a file or a folder (docs/format/gladaudio.md)
+  // editor's own project, a file or a folder (docs/format/gladaudio.md), .gladsound a
+  // synthesized sound (docs/format/gladsound.md)
   audio: {
-    extensions: ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac', 'opus', 'gladaudio'],
+    extensions: ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac', 'opus', 'gladaudio', 'gladsound'],
     typical: 3,
     saves: 'wav',
     openOnly: ['aac'],
@@ -354,6 +355,7 @@ export const kindRegistry = {
       'audio/ogg',
       'audio/opus',
       'application/vnd.gladoffice.audio+zip',
+      'application/vnd.gladoffice.sound+json',
     ],
   },
   // subtitle files (docs/spec/subtitles.md); Code & Text opens .srt and .vtt too
