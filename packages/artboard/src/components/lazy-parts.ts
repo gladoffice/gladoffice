@@ -30,6 +30,8 @@ export const lazyParts = {
   present: lazyPart(() => import('./dialogs/PresentMode.svelte')),
   webPresent: lazyPart(() => import('./dialogs/WebPresent.svelte')),
   presenter: lazyPart(() => import('./dialogs/PresenterView.svelte')),
+  // the desktop app only (docs/spec/phone-remote.md)
+  phoneRemote: lazyPart(() => import('./show/PhoneRemote.svelte')),
   sorter: lazyPart(() => import('./canvas/SlideSorter.svelte')),
   outline: lazyPart(() => import('./canvas/OutlineView.svelte')),
   chartData: lazyPart(() => import('./toolbar/ChartDataDialog.svelte')),

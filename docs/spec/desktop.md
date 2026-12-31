@@ -172,9 +172,9 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
   `fetch_send` unless its URL is on this computer (a local model; desktop-network.md, Requests
   to this computer), and refuses `agent_start`, as a local agent's own traffic is outside the app. Both
   answer `offline`, and the AI panel says that Work fully offline is on (`problem_offline`,
-  `acpProblem_offline`). Turning the switch on stops the local agents already running. A local
-  AI provider on this computer keeps working, as its requests go through `fetch_send`, not
-  Chromium.
+  `acpProblem_offline`). A phone remote (phone-remote.md) is refused too. Turning the switch on
+  stops the local agents and the phone remote already running. A local AI provider on this
+  computer keeps working, as its requests go through `fetch_send`, not Chromium.
 - **The start.** Only the switch (`settings.json`) is read before the window opens. The pinned
   list (about 80,000 URLs, 11 MB) is read without blocking, and a request for one of our sites
   that comes before it is read waits for it; the stale-file prune runs after the window opened, and
@@ -707,6 +707,8 @@ next one into it. `electron/presenter-window.ts` allows that one pop-up; until 2
   keeps no place of its own, asks nothing on closing, and never keeps the app running. Quitting
   (Cmd+Q) leaves it open until the main window closes, so Cancel in that window's question about
   unsaved changes goes on with the show.
+- **Phone remote**: a button in it lets a phone on the same network drive the show
+  ([phone-remote.md](phone-remote.md)).
 
 Acceptance: `apps/desktop/electron/presenter-window.test.ts` (`only an empty window with the
 presenter’s name may open`, `the name Slides gives its window is one the app opens`, `one at a time, and again once it is closed`, `it has the main

@@ -85,6 +85,11 @@ export class PresenterSession {
   )
   readonly timeline = $derived(showTimeline(this.show.doc, this.page, this.motion))
   readonly height = $derived(pageHeight(this.show.doc, this.page))
+  /** the segments whose notes show (docs/spec/editors/design-animation.md, Animated presentations) */
+  readonly segments = $derived.by(() => {
+    const all = this.page.timeline?.segments ?? []
+    return all.some((s) => s.notes) ? all : []
+  })
 
   /** the sounds play on this page, the audience's; the presenter window stays silent */
   readonly #sounds = createSoundPlayer()
@@ -328,10 +333,12 @@ export class PresenterSession {
    */
   onWheel = (e: WheelEvent, stop: Element) => {
     const step = this.#wheel.step(e, stop)
-    if (!step) return
-    // any key brings a blanked screen back; so does a step
+    if (step) this.step(step)
+  }
+  /** a step of the wheel or of the phone: like any key, it first brings a blanked screen back */
+  step = (move: 'next' | 'previous') => {
     if (this.tools.screen !== 'none') this.tools.screen = 'none'
-    else this.moves[step]()
+    else this.moves[move]()
   }
 
   close() {

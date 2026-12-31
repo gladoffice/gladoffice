@@ -398,6 +398,7 @@ The phase ledger with status and next command is in [`/TODO.md`](../../TODO.md).
 - [Desktop verification gates](desktop-verification.md)
 - [Desktop file access and launch files](desktop-file-access.md)
 - [Desktop network access](desktop-network.md)
+- [Phone remote for a slide show](phone-remote.md) (desktop app)
 - [Native compute](native-compute.md)
 
 ## Provider retirement

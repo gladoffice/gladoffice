@@ -45,17 +45,22 @@ function fakeWindow(opener?: string) {
 
 function show(displays: Display[]) {
   const main = fakeWindow()
-  const presenter = new PresenterWindow(main as unknown as BrowserWindow, {
-    getAllDisplays: () => displays,
-    getDisplayMatching: ({ x }) => displays.find(({ bounds }) => x < bounds.x + bounds.width)!,
-  })
+  const closed = vi.fn()
+  const presenter = new PresenterWindow(
+    main as unknown as BrowserWindow,
+    {
+      getAllDisplays: () => displays,
+      getDisplayMatching: ({ x }) => displays.find(({ bounds }) => x < bounds.x + bounds.width)!,
+    },
+    closed,
+  )
   const open = (opener = EDITOR) => {
     const options = presenter.options(asked)
     const child = fakeWindow(opener)
     main.webContents.emit('did-create-window', child)
     return { options, child }
   }
-  return { main, presenter, open }
+  return { main, presenter, open, closed }
 }
 
 describe('the presenter window (desktop.md)', () => {
@@ -142,6 +147,33 @@ describe('the presenter window (desktop.md)', () => {
     presenter.beforeQuit()
     main.emit('closed')
     expect(child.destroy).toHaveBeenCalledOnce()
+  })
+
+  it('a press in the presenter window counts for five seconds, and its closing is told', () => {
+    vi.useFakeTimers()
+    try {
+      const { presenter, open, closed } = show([laptop])
+      expect(presenter.pressed()).toBe(false)
+      const { child } = open()
+      child.webContents.emit('input-event', {}, { type: 'mouseMove' })
+      child.webContents.emit('input-event', {}, { type: 'rawKeyDown', key: 'ArrowRight' })
+      expect(presenter.pressed()).toBe(false)
+      child.webContents.emit('input-event', {}, { type: 'mouseDown' })
+      vi.advanceTimersByTime(5_000)
+      expect(presenter.pressed()).toBe(true)
+      vi.advanceTimersByTime(1)
+      expect(presenter.pressed()).toBe(false)
+      child.webContents.emit('input-event', {}, { type: 'rawKeyDown', key: 'Enter' })
+      expect(presenter.pressed()).toBe(true)
+      expect(closed).not.toHaveBeenCalled()
+      child.emit('closed')
+      expect(closed).toHaveBeenCalledOnce()
+      expect(presenter.pressed()).toBe(false)
+      open()
+      expect(presenter.pressed(), 'a press in the window before').toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('on one screen nothing moves, and the slides stay in reach beside the presenter window', () => {

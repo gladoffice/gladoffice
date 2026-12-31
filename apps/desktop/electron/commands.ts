@@ -88,6 +88,14 @@ const json =
 
 const path = text(PATH)
 const id = text(128)
+// what the phone reads (phone-remote.ts, PhoneState)
+const phoneState = record({
+  slide: text(200),
+  notes: text(100_000),
+  elapsed: text(40),
+  clock: text(40),
+  black: flag,
+})
 const filters = list(record({ name: text(256), extensions: list(text(64), 256) }), 64)
 
 export interface Command {
@@ -209,6 +217,26 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   quickbar_settings: { electron: true },
   quickbar_set_shortcut: { electron: true, args: { shortcut: optional(text(64)) } },
   quickbar_recent: { electron: true },
+  // a phone that drives the slide show (electron/phone-remote.ts; docs/spec/phone-remote.md)
+  phone_remote_start: {
+    electron: true,
+    args: {
+      words: record({
+        lang: text(35),
+        dir: oneOf('ltr', 'rtl'),
+        ...Object.fromEntries(
+          ['next', 'back', 'black', 'notes', 'lost', 'ended', 'taken'].map((word) => [
+            word,
+            text(500),
+          ]),
+        ),
+      }),
+      state: phoneState,
+      address: optional(text(45)),
+    },
+  },
+  phone_remote_show: { electron: true, args: { state: phoneState } },
+  phone_remote_stop: { electron: true },
 }
 
 /** The addon's arguments for a call, or a refusal. */

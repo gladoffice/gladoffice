@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { ChevronLeft, ChevronRight, Minus, Plus, Volume2, VolumeOff, X } from 'lucide'
+  import { ChevronLeft, ChevronRight, Minus, Plus, Smartphone, Volume2, VolumeOff, X } from 'lucide'
+  import { hasPhoneRemote } from '@gladoffice/platform/phone-remote'
   import { locale, t } from '../../i18n'
   import { pageHeight } from '../../utils/pages'
   import PageRenderer from '../canvas/PageRenderer.svelte'
@@ -8,9 +9,11 @@
   import { pageShot } from '../../fly-through/shot'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { host } from '../host.svelte'
+  import LazyPart from '../LazyPart.svelte'
+  import { lazyParts } from '../lazy-parts'
   import InkLayer from '../show/InkLayer.svelte'
   import TalkMark from '../show/TalkMark.svelte'
-  import { clock } from '../show/clock'
+  import { clock, timeOfDay } from '../show/clock'
   import { ui } from '../uiState.svelte'
   import ShowToolButtons from '../show/ShowToolButtons.svelte'
   import ShowSlide from '../show/ShowSlide.svelte'
@@ -36,18 +39,27 @@
   const fit = (width: number, height: number, w: number, h: number) =>
     Math.max(0.01, Math.min(w / width, h / height))
   const scale = $derived(fit(show.doc.width, session.height, box.w, box.h))
-  /** the notes of a slide's segments (docs/spec/editors/design-animation.md, Animated presentations) */
-  const segments = $derived.by(() => {
-    const all = session.page.timeline?.segments ?? []
-    return all.some((s) => s.notes) ? all : []
-  })
+  const segments = $derived(session.segments)
   const inView = (i: number) => (node: HTMLElement) => {
     if (i === session.segment) node.scrollIntoView?.({ block: 'nearest' })
   }
 
+  /** the phone remote's panel is open, and with it the server (docs/spec/phone-remote.md) */
+  let phone = $state(false)
+  let phoneButton = $state<HTMLElement>()
+  const closePhone = () => {
+    phone = false
+    phoneButton?.focus()
+  }
+
   $effect(() => {
     const measure = () => (box = { w: current.clientWidth, h: current.clientHeight })
-    const onKey = (e: KeyboardEvent) => session.onKey(e)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && (e.target as Element).closest?.('[data-phone-remote]')) {
+        e.preventDefault()
+        closePhone()
+      } else session.onKey(e)
+    }
     const onWheel = (e: WheelEvent) => session.onWheel(e, root)
     measure()
     const Observer = (win as Window & typeof globalThis).ResizeObserver
@@ -94,10 +106,7 @@
       >
       {#if ui.talk}<TalkMark talk={ui.talk} />{/if}
       <span class="clock" aria-label={t('Time')} data-clock
-        >{new Date(session.now).toLocaleTimeString(locale.current, {
-          hour: '2-digit',
-          minute: '2-digit',
-        })}</span
+        >{timeOfDay(session.now, locale.current)}</span
       >
       <div class="toolbar" role="toolbar" aria-label={t('Slide show tools')}>
         <ShowToolButtons {tools} button="tool-btn" pressed="pressed" />
@@ -112,6 +121,19 @@
           class:pressed={session.muted}
           ><Icon icon={session.muted ? VolumeOff : Volume2} size={16} /></button
         >
+        {#if hasPhoneRemote()}
+          <button
+            bind:this={phoneButton}
+            type="button"
+            data-show-phone
+            aria-label={t('Phone remote')}
+            title={t('Phone remote')}
+            aria-expanded={phone}
+            onclick={() => (phone ? closePhone() : (phone = true))}
+            class="tool-btn show-mute"
+            class:pressed={phone}><Icon icon={Smartphone} size={16} /></button
+          >
+        {/if}
       </div>
       <button type="button" onclick={session.end} class="end-show">
         <Icon icon={X} size={14} />
@@ -232,6 +254,9 @@
         </div>
       </div>
     </div>
+    {#if phone}
+      <LazyPart part={lazyParts.phoneRemote} {session} close={closePhone} onfail={closePhone} />
+    {/if}
     <!-- every slide: click one to show it -->
     <div class="artboard-scroll strip" data-filmstrip role="toolbar" aria-label={t('Slides')}>
       {#each show.doc.pages as p, i (p.id)}
