@@ -408,7 +408,7 @@ export function clipSettings(el: Pick<MediaElement, 'clip'>): ClipSettings {
 
 /**
  * A file's media clip, cleaned: offset and fades non-negative ms, the rate 0.25 to 4,
- * `muted` only as true; fields at their defaults and malformed ones left out (undefined
+ * `muted` and `still` only as true; fields at their defaults and malformed ones left out (undefined
  * when nothing is left).
  */
 export function sanitizeMediaClip(v: unknown): MediaClip | undefined {
@@ -424,6 +424,7 @@ export function sanitizeMediaClip(v: unknown): MediaClip | undefined {
   if (c.muted === true) out.muted = true
   ms('fadeIn')
   ms('fadeOut')
+  if (c.still === true) out.still = true
   return Object.keys(out).length ? out : undefined
 }
 

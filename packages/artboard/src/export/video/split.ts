@@ -502,6 +502,7 @@ export function splitLayers(
     // a filled slot's clip covers its box (docs/spec/video.md, 11, Slots)
     ...(g[0]?.media && g[0].el.type === 'media' && g[0].el.fit ? { cover: true as const } : {}),
     ...(g[0]?.media && g[0].el.type === 'media' ? mediaFrame(g[0].el) : {}),
+    ...(g[0]?.el.type === 'media' && g[0].el.clip?.still ? { steady: true as const } : {}),
     ...(g[0]?.clock !== undefined ? { clock: g[0].clock } : {}),
     ...(g[0]?.artwork ? { artwork: true as const } : {}),
     ...(g[0]?.code ? { code: g[0].code } : {}),

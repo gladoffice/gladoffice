@@ -185,7 +185,11 @@ function pictures(
                 inset: [0, 0, 0, 0] as [number, number, number, number],
                 round: Math.round(box.height * 0.08),
               },
-        clip: { muted: true as const, ...(at < start ? { offset: start - at } : {}) },
+        clip: {
+          muted: true as const,
+          still: true as const,
+          ...(at < start ? { offset: start - at } : {}),
+        },
         ...(Object.keys(time).length ? { time } : {}),
       },
     ]

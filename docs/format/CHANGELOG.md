@@ -31,6 +31,8 @@ A reader of 6.0 opens a 6.1 file read-only, everything drawn in place, without t
   `label` and `links`, and a connector's `bend`: where an elbow's middle segment crosses, as a
   share of the way ([glad.md](glad.md), A diagram).
 
+- A media element's `clip.still`: it stands still over its scene's transition
+  ([video.md](../spec/video.md), 11).
 - An `ink` stroke of a `recording` may be the `highlighter`'s (2026-12-30, compatible).
 
 ### 6.0

@@ -204,7 +204,7 @@ describe('a recorded talk as a video', () => {
         width: 422,
         height: 237,
         fit: 'cover',
-        clip: { muted: true },
+        clip: { muted: true, still: true },
         depth: null,
         time: { start: 100 },
       },
@@ -229,7 +229,10 @@ describe('a recorded talk as a video', () => {
       }),
     )!
     const media = video.pages.map((p) => p.elements[0] as MediaElement)
-    expect(media.map((el) => el.clip)).toEqual([{ muted: true }, { muted: true, offset: 600_000 }])
+    expect(media.map((el) => el.clip)).toEqual([
+      { muted: true, still: true },
+      { muted: true, still: true, offset: 600_000 },
+    ])
   })
 
   it('a click plays its build when it was clicked', () => {

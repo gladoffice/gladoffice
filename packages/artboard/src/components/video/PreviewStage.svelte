@@ -162,6 +162,13 @@
     )
     return css.replace(/ both$/, ` ${-Math.round(tr.local)}ms 1 normal both paused`)
   })
+  const stillOf = (page: Page | undefined) =>
+    page?.elements.filter((el) => el.type === 'media' && el.clip?.still) ?? []
+  /** clips that stand still over the transition, as the export has them (video.md, 11) */
+  const still = $derived(
+    animation && shown && stillOf(under?.page).length ? stillOf(shown.page) : [],
+  )
+  const stillPages = new WeakMap<Page, Page>()
   /**
    * the film's look over the scenes, as the export draws it (docs/spec/motion/film-post.md,
    * 10.3): the grade on the scenes, the wash, vignette and grain over them, the captions
@@ -343,8 +350,26 @@
             plane={placed?.shown}
             revealIds={shown.revealIds}
             revealShare={revealShare(shown.planned.stop)}
+            without={still.map((el) => el.id)}
           />
         {/key}
+        {#if still.length}
+          <StageScene
+            page={once(stillPages, shown.page, () => ({
+              ...shown.page,
+              background: 'transparent',
+              backgroundImage: undefined,
+              elements: still,
+            }))}
+            timeline={shown.planned.timeline}
+            width={doc.width}
+            height={shown.height}
+            {scale}
+            local={shown.local}
+            playing={timeline.playing}
+            number={shown.planned.index + 1}
+          />
+        {/if}
       </div>
       {#each look?.layers ?? [] as css, i (i)}
         <div style={css}></div>

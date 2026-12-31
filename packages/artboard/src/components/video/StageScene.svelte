@@ -31,6 +31,7 @@
     plane,
     revealIds,
     revealShare = 1,
+    without,
   }: {
     page: Page
     timeline: Timeline
@@ -47,6 +48,8 @@
     /** the export plan's revealing elements and their share at this camera position */
     revealIds?: readonly string[]
     revealShare?: number
+    /** elements drawn elsewhere for now */
+    without?: readonly string[] | undefined
   } = $props()
 
   provideSlotHints()
@@ -99,6 +102,15 @@
     for (const layer of revealLayers) {
       layer.style.display = whole ? 'contents' : ''
       layer.style.opacity = whole ? '' : String(revealShare)
+    }
+  })
+  $effect(() => {
+    const gone = (without ?? []).flatMap(
+      (id) => node?.querySelector<HTMLElement>(`[data-el-id="${CSS.escape(id)}"]`) ?? [],
+    )
+    for (const el of gone) el.dataset.drawnAbove = ''
+    return () => {
+      for (const el of gone) delete el.dataset.drawnAbove
     }
   })
   // paused: the frame at the playhead; playing: on from where it stands
@@ -163,5 +175,10 @@
     position: absolute;
     top: 0;
     left: 0;
+  }
+
+  /* the player sets an element's own visibility */
+  :global([data-drawn-above]) {
+    visibility: hidden !important;
   }
 </style>

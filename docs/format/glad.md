@@ -961,7 +961,7 @@ rule, the same for all five GladOffice formats, is in
 - A writer writes the lowest minor the file actually uses (README.md, Versions and
   extensions). GladOffice writes `"minor": 1` when the document has a field minor 1 brought
   (a page's `fold` or `hidesGraphics`, a slide's `timeline`, a deck's `recording`, a group's `diagram` or
-  `diagramParts`, an animation's `pptxPreset`, a layout's `copyOf`) and leaves `minor` out
+  `diagramParts`, an animation's `pptxPreset`, a layout's `copyOf`, a media element's `clip.still`) and leaves `minor` out
   otherwise. The JSON Schema does not check this, and the reader opens a file with one of these
   fields and no `minor`.
 - A file of schema 6 and a higher minor opens: the reader drops the fields it does not

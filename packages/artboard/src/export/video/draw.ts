@@ -570,5 +570,6 @@ export function drawFrame(
     drawPage(b.ctx, draw, page, scratch)
     if (draw.plane) drawPlane(ctx, b.canvas, draw.plane, page)
     else drawTransition(ctx, b.canvas, draw.transition!, draw.origin, page)
+    if (draw.over) drawPage(ctx, { ops: draw.over }, page, scratch)
   }
 }

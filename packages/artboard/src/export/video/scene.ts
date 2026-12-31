@@ -100,6 +100,8 @@ export interface LayerMeta {
   cover?: true
   /** a video clip's crop and filters (`media/frame.ts`), when it has any */
   frame?: { scale: number; x: number; y: number; filters?: ImageFilters }
+  /** a clip that stands still over its scene's transition (`MediaClip.still`) */
+  steady?: true
   /** a 3D clip (docs/spec/video.md, 12) or an artwork: ms into the page its clock starts */
   clock?: number
   /** an animated SVG editor picture: its frames are drawn on the page (svg-editor.md) */
@@ -668,6 +670,8 @@ export interface PageDraw {
   /** the plan's page */
   page: number
   ops: DrawOp[]
+  /** the last of them where they stand still over the page's transition */
+  over?: DrawOp[]
   /** the incoming page in a transition: its frame on the whole page, and its origin */
   transition?: MotionFrame
   origin?: string
@@ -759,6 +763,12 @@ export function frameScene(
     )
     const origin = transitionOrigin(at.transition.effect)
     if (origin) current.origin = origin
+    const steady = (draw: PageDraw | undefined, op: DrawOp) =>
+      !!draw && !!input(draw.page).meta.layers[op.layer]?.steady
+    // a black screen over the picture keeps it on the page
+    const first = current.ops.findLastIndex((op) => !steady(current, op)) + 1
+    if (out[0]?.ops.some((op) => steady(out[0], op)) && first < current.ops.length)
+      current.over = current.ops.splice(first)
   }
   out.push(current)
   if (flat && plan.flyThrough) {

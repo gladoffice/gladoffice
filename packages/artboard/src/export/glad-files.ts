@@ -108,6 +108,7 @@ const usesMinor1 = (el: unknown, depth = 0): boolean =>
   (el.diagram !== undefined ||
     el.diagramParts !== undefined ||
     (isObject(el.connector) && el.connector.bend !== undefined) ||
+    (isObject(el.clip) && el.clip.still !== undefined) ||
     [el.animation, ...(Array.isArray(el.animations) ? el.animations : [])].some(
       (animation) => isObject(animation) && animation.pptxPreset !== undefined,
     ) ||

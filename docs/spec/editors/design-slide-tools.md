@@ -441,8 +441,8 @@ the Video editor's work: no second timeline, no talk editor.
     corners when absent, or `round`) and the slides it is `hidden` on. The dialog shows these with a recording
     that has a picture, each change one undo step, and **Remove camera picture**, which leaves the talk.
   - **In the video** it is a video element without sound on each scene, in its corner, at the time it was
-    recorded; over the slide, the ink and the laser, under a black or white screen. It belongs to its scene, so a
-    slide's transition moves it with the slide, and the Video editor can move, crop or delete it scene by scene.
+    recorded; over the slide, the ink and the laser, under a black or white screen. Over a slide transition it
+    stands still (video.md, 11, Still). It belongs to its scene, so the Video editor can move, crop or delete it scene by scene.
 - **Record slide {n} again**, with a recording that shows the slide the editor is on: the show starts on that slide and ends when it is
   left; what was recorded replaces the first time the slide was on show (for half a second or more), and everything after moves by the
   difference (`talk/retake.ts`). The camera is chosen anew: without it the slide has no picture. One undo step.

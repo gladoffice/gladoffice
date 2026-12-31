@@ -2629,7 +2629,7 @@ plays by itself while it is shown, and can be trimmed, slowed, sped up and muted
 Play command is needed (other kinds keep theirs, editors.md, Video and audio).
 
 - **Model.** `MediaElement` gains `clip?: { offset?: number; rate?: number; muted?: true;
-fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (absent
+fadeIn?: number; fadeOut?: number; still?: true }`: ms into the source where playing starts (absent
   0), the playback rate (0.25 to 4, absent 1), no sound, and sound fades in ms. With the
   element's `time` (section 1) this gives the part played: from `offset`, for the
   element's shown time times `rate`; past the source's end a clip with `loop` starts
@@ -2639,6 +2639,13 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
   panel plays from the moment it is shown (`time.start`, else the scene's start) until it
   is hidden or the scene ends. One with media commands (Play, Pause, Stop) keeps them, as
   a deck does.
+- **Still** (2026-12-31): `clip.still`, which a recorded talk's camera picture has. Over a
+  transition between two scenes that both have such a clip, the coming scene's one stands still
+  above the moving slides, in the export and on the stage; where only one of the scenes has it, or
+  something lies over it (a black screen), it moves with its scene. A fly-through, whose camera moves
+  through the slides, carries it along. The Video editor has no control for it. Acceptance
+  (`export/video/still-clip.test.ts`): `the camera's picture stands still over a transition
+between two scenes that have it`, `the picture comes in with its scene when the one before has none`.
 - **Adding.** A video or audio element added to a scene gets `time` from the playhead for
   the source's length (cut at the scene's end; when the scene is shorter than a video
   dropped on an empty scene, the scene takes the video's length, up to the limit). An

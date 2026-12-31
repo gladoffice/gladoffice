@@ -422,6 +422,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
           muted: yes,
           fadeIn: posInt,
           fadeOut: posInt,
+          still: yes,
         },
         [],
         true,
