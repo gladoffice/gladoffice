@@ -2792,6 +2792,30 @@ UTF-16 becomes UTF-8 and says so` (`packages/xlsx-gateway/tests/utf8-part.test.t
 written as UTF-8 before the open, under its standard name` (`apps/sheets/tests/part-case.test.ts`),
     `a workbook whose workbook part is UTF-16 is read, edited in place and read again` and
     `an encrypted one is read with its password` (`packages/cli/tests/xlsx-utf16.test.ts`).
+  - **PivotCharts (2026-12-31):** as in Excel, a chart inserted with a cell of a PivotTable selected
+    (Insert Chart, Recommended Charts, PivotChart) plots the whole PivotTable without its grand
+    totals and is its PivotChart; a scatter chart, which Excel does not make from one, plots the
+    selected cells. In the saved file the chart part names its PivotTable (`c:pivotSource`
+    `[]Sheet!Name`, and `c:pivotFmts` in the order of the schema). The save decides at its end, when
+    every PivotTable, of the file or new, is where it stays (`settlePivotCharts`,
+    `packages/xlsx-gateway/src/glad/pivot-charts.ts`), for the charts it adds: one that carries the
+    name of its PivotTable (`pivotTable`, which a choice of other series takes away) is bound when the
+    file gets that PivotTable, and one without it when its value ranges cover all values of a
+    PivotTable, with or without grand totals, and nothing else. That second rule serves the
+    assistant, the CLI and MCP; a chart of a part of a PivotTable stays an ordinary chart with
+    the cells that were asked for. A PivotTable that is not in the file leaves an ordinary chart. A new
+    PivotTable that is saved after a structural change takes the new charts and pictures into its own
+    second phase. A PivotChart of the file keeps its part byte for byte through an unrelated edit, and
+    renaming its PivotTable's sheet renames it in `c:pivotSource`. A sheet with a PivotTable cannot be
+    deleted, so none of them loses its source. The screen draws a PivotChart as an ordinary chart,
+    whose values follow the cells it names. Acceptance (`apps/sheets/tests/pivot-chart-save.test.ts`):
+    `a chart inserted from a cell of a new PivotTable is saved as its PivotChart`, `a chart from a
+PivotTable of the file is bound too, and an unrelated edit keeps the binding`, `a PivotChart over
+subtotals, which has no cell references, is bound by name`, `part of a PivotTable, and a scatter
+chart, stay ordinary charts`, `a PivotTable moved or refreshed after the chart was made is still its
+source`, `a chart whose PivotTable is not in the saved file is an ordinary chart`; CLI
+    (`packages/cli/tests/xlsx-pivot-chart.test.ts`): `a chart of a whole PivotTable is its PivotChart,
+and follows its sheet’s name`.
   - **Part names in any letter case:** package part names are case-insensitive (Open
     Packaging Conventions), and Excel opens a workbook whose ZIP entries are spelled
     `xl/WorkBook.xml` or `xl/worksheets/Sheet1.xml` while its relationships say

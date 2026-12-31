@@ -362,6 +362,7 @@ export function toSaveVisualAdds(journal: EditJournal): WorkbookVisualAdd[] {
       chart: {
         chartType,
         title: visual.chart.title,
+        ...(visual.chart.pivotTable === undefined ? {} : { pivotTable: visual.chart.pivotTable }),
         series: visual.chart.series.map((series) => ({
           ...seriesPlot(series),
           name: series.name,

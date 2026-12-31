@@ -443,6 +443,8 @@ export const workbookVisualAddSchema = z
           .optional(),
         gapWidthPct: z.number().int().min(0).max(500).optional(),
         holeSizePct: z.number().int().min(10).max(90).optional(),
+        /// the PivotTable of the sheet the chart was made from, by name
+        pivotTable: z.string().optional(),
       })
       .strict()
       .optional(),

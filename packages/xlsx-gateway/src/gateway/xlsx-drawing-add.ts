@@ -10,6 +10,7 @@ import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { nextFreeRelationshipId } from './xlsx-sheets'
 import * as ours from '../glad/chart-values'
 import * as parts from '../glad/package-parts'
+import { namePivotSource } from '../glad/pivot-charts'
 import { GLAD } from '../glad/switch'
 
 export class VisualAddError extends Error {}
@@ -84,6 +85,8 @@ export interface ChartAdd {
   /// package (resolveChartPivotSource); an unresolvable path degrades to a
   /// regular chart rather than failing the save.
   readonly pivotTablePath?: string | undefined
+  /// GladOffice: the PivotTable of the chart's sheet by name, which a new one has before its part
+  readonly pivotTable?: string | undefined
   /// Resolved `<c:pivotSource>/<c:name>` value (`[]Sheet!PivotTable`), set by
   /// resolveChartPivotSource; buildChartXml writes the pivotSource block (and
   /// the matching c:pivotFmts) only when it is present.
@@ -103,6 +106,7 @@ export async function resolveChartPivotSource(
   sheetName: string,
   chart: ChartAdd,
 ): Promise<ChartAdd> {
+  if (GLAD) return namePivotSource(sheetName, chart)
   const path = chart.pivotTablePath
   if (path === undefined || !/^xl\/pivotTables\/[^/]+\.xml$/.test(path)) return chart
   if (!(await pkg.has(path))) return chart
@@ -713,9 +717,8 @@ export function buildChartXml(chart: ChartAdd): string {
   // order (ECMA-376 dml-chart): …roundedCorners, style, clrMapOvr, pivotSource,
   // protection, chart… — we write none of the earlier members, so pivotSource
   // leads. CT_PivotSource requires name + fmtId (there is no fmtType member;
-  // both Excel and EPPlus write fmtId val="0"). pivotFmts is Excel's own first
-  // child of c:chart (ECMA-376 1st edition CT_Chart order; EPPlus prepends it
-  // the same way), with a single empty pivotFmt.
+  // both Excel and EPPlus write fmtId val="0"). pivotFmts, with a single empty
+  // pivotFmt, follows the title and autoTitleDeleted (CT_Chart), as Excel writes it.
   const pivotSource =
     chart.pivotSourceName === undefined
       ? ''
@@ -734,11 +737,11 @@ export function buildChartXml(chart: ChartAdd): string {
     ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
     pivotSource +
     '<c:chart>' +
-    pivotFmts +
     '<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:r>' +
     `<a:t>${escapeXmlText(chart.title)}</a:t>` +
     '</a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title>' +
     '<c:autoTitleDeleted val="0"/>' +
+    pivotFmts +
     `<c:plotArea><c:layout/>${plot}</c:plotArea>` +
     legend +
     '<c:plotVisOnly val="1"/>' +
