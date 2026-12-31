@@ -140,15 +140,16 @@ Tests: `apps/pdf/tests/engine/accessibility-fix.test.ts` (read back with pdf-lib
 `pdfinfo -struct-text`) and `apps/pdf/tests/app/accessibility-report.test.ts`.
 
 **Text that edits write** (`engine/text/pdfium/tagText.ts` and `engine/pdfdoc/text-tags.ts`; budget
-300 lines). In a tagged PDF, new text becomes a paragraph of the structure and an edited one stays
+550 lines with the calls). In a tagged PDF, new text becomes a paragraph of the structure and an edited one stays
 in its element: PDFium draws an edited line anew, word by word and without its marks, so a changed
 heading had left the structure. Nothing in the interface says so; the assistant's edits are the same commands.
 
 - All is done as the document is read for a save, from the texts as they stand then: moves, undo
   and deletions need no bookkeeping. Each new text object gets a marked-content number that
   neither the page nor its structure uses, since a number may name one place only.
-- **Edited text** goes into the element it was read from, in the order of the line. What follows a
-  new word in the same marked content gets a number of its own too, so that the order is that of the line.
+- **Edited text** goes into the element it was read from, in the order of the line. Text that
+  a line keeps on both sides of a new word is one marked content no more: each later part gets a number of its
+  own in the written page, as PDFium cannot number the objects of one marked content apart.
 - **New text** (Add text, a pasted or duplicated one) is a `P`. It is read after the label just left of it
   (within three line heights), else after what stands above it in its column; at the top of a
   column, before what stands below. Positions are those of the page as it is seen. The element stands
@@ -156,7 +157,8 @@ heading had left the structure. Nothing in the interface says so; the assistant'
   `Aside` and `BlockQuote` can hold it, through the RoleMap too. On a page without tagged content it
   is read between the pages around it.
 - The parent tree gets the numbers; a page without `/StructParents` gets one.
-- **Known limits**: text typed over an empty table cell is read after the table. A signed file gets no new
+- **Known limits**: in a protected file, whose pages cannot be read here, a new word is read after the kept
+  text of its marked content. Text typed over an empty table cell is read after the table. A signed file gets no new
   tags: it only grows by PDFium's revision. Text edited in a form (XObject), or that was an artifact,
   gets none. Added pictures, watermarks, headers and footers are in no element.
 

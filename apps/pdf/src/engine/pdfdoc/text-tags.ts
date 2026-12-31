@@ -3,6 +3,9 @@
  * The tags of text typed into a tagged PDF (docs/spec/document-accessibility.md, Part C): PDFium
  * reads the structure of a document and cannot write it.
  */
+import { zlibSync } from 'fflate';
+import { fromLatin1 } from '../text/pdfdoc/bytes';
+import { decodeFormContent } from '../text/pdfdoc/formContent';
 import {
   get,
   pageNumbers,
@@ -12,15 +15,21 @@ import {
   type EditablePdf,
   type Ref,
   type Value,
+  valueText,
 } from './compact';
-import { at, hasRole, numberTree } from './structure';
+import { at, hasRole, markedContents, numberTree } from './structure';
 
 /** Numbered marked contents (MCID) of one page that no element holds yet. */
 export interface TextTags {
   /** its object number */
   page: number;
-  /** Parts of an edited text, in reading order, with the content whose element they belong to. */
-  joined: { id: number; to: number }[];
+  /** the first number that is free on it */
+  next: number;
+  /**
+   * The parts of the text whose element holds the content `to`, in reading order. `to` itself
+   * is named once for each part of it that new text divides.
+   */
+  joined: { to: number; ids: number[] }[];
   /** New texts, each one paragraph, with the content that is read before or after it. */
   added: { ids: number[]; after?: number; before?: number }[];
 }
@@ -47,6 +56,60 @@ export function withTextTags(bytes: Uint8Array, pages: readonly TextTags[]): Uin
   } catch {
     return bytes;
   }
+}
+
+/**
+ * Gives each part of a divided content but the first a number of its own: PDFium keeps one mark
+ * for all objects of a marked content, so they cannot be numbered apart before it writes them.
+ * Returns the numbers of the parts, by content.
+ */
+function numberParts(pdf: EditablePdf, { page, next, joined }: TextTags): Map<number, number[][]> {
+  const parts = new Map<number, number[][]>(joined.map(({ to }) => [to, []]));
+  // a stream of a protected file cannot be read here
+  if (get(pdf.trailer, 'Encrypt')) return parts;
+  const holder = pdf.object(page).value;
+  const origin = new Map(joined.flatMap(({ to, ids }) => ids.map((id) => [id, to] as const)));
+  /** The contents whose last part is still going on. */
+  const open = new Set<number>();
+  const contents = at(pdf, holder, 'Contents');
+  for (const held of contents?.kind === 'array' ? contents.items : [get(holder, 'Contents')]) {
+    if (!isRef(held)) continue;
+    const object = pdf.object(held.num);
+    let source: string;
+    let marks: ReturnType<typeof markedContents>;
+    try {
+      source = decodeFormContent(pdf, object);
+      marks = markedContents(pdf, holder, source);
+    } catch {
+      continue;
+    }
+    let out = '';
+    let from = 0;
+    for (const { id, role, properties, start, end } of marks) {
+      const to = origin.get(id);
+      if (to === undefined) continue;
+      if (id !== to) {
+        open.delete(to);
+        continue;
+      }
+      const own = parts.get(to)!;
+      const number = own.length ? next++ : id;
+      if (open.has(to)) own.at(-1)!.push(number);
+      else own.push([number]);
+      open.add(to);
+      if (number === id) continue;
+      const renumbered = structuredClone(properties);
+      set(renumbered, 'MCID', atom(number));
+      out += `${source.slice(from, start)}${role} ${valueText(renumbered)} BDC`;
+      from = end;
+    }
+    if (!from) continue;
+    object.stream = zlibSync(fromLatin1(out + source.slice(from)));
+    set(object.value, 'Filter', atom('/FlateDecode'));
+    set(object.value, 'DecodeParms', undefined);
+    set(object.value, 'Length', atom(object.stream.length));
+  }
+  return parts;
 }
 
 function addTags(pdf: EditablePdf, pages: readonly TextTags[]): void {
@@ -126,33 +189,46 @@ function addTags(pdf: EditablePdf, pages: readonly TextTags[]): void {
     return false;
   };
 
-  const order = [...pageNumbers(pdf)];
-  for (const { page, joined, added } of pages) {
+  const pageOrder = [...pageNumbers(pdf)];
+  for (const tags of pages) {
+    const { page, joined, added } = tags;
     const ref: Ref = { kind: 'ref', num: page, gen: pdf.object(page).gen };
     const elements = elementsOf(page, true);
     const own = (id: number, element: Ref) => {
       while (elements.length < id) elements.push(atom('null'));
       elements[id] = element;
     };
-    /** By the content that was divided, its last part so far. */
-    const last = new Map<number, number>();
-    for (const { id, to } of joined) {
+    const parts = numberParts(pdf, tags);
+    for (const { to, ids } of joined) {
       const element = elements[to];
       if (!isRef(element)) continue;
       const holder = valueOf(element);
       const kids = kidsOf(holder);
-      const index = kids.findIndex(isContent(last.get(to) ?? to, page, holder));
-      const part: Value = {
-        kind: 'dict',
-        pairs: [
-          { key: '/Type', value: atom('/MCR') },
-          { key: '/Pg', value: ref },
-          { key: '/MCID', value: atom(id) },
-        ],
-      };
-      kids.splice(index < 0 ? kids.length : index + 1, 0, part);
-      last.set(to, id);
-      own(id, element);
+      const found = kids.findIndex(isContent(to, page, holder));
+      const index = found < 0 ? kids.length : found;
+      const written = parts.get(to)!;
+      const last = ids.lastIndexOf(to);
+      const order = ids.flatMap((id, i) => {
+        if (id !== to) return [id];
+        return (i === last ? written.splice(0).flat() : written.shift()) ?? [];
+      });
+      // drawn by no text of the editor
+      if (last < 0) order.unshift(...written.flat());
+      // drawn no more, or not to be read here
+      if (!order.includes(to)) order.splice(Math.max(0, ids.indexOf(to)), 0, to);
+      const marks = order.map((id): Value => {
+        if (id === to && found >= 0) return kids[found]!;
+        if (id !== to) own(id, element);
+        return {
+          kind: 'dict',
+          pairs: [
+            { key: '/Type', value: atom('/MCR') },
+            { key: '/Pg', value: ref },
+            { key: '/MCID', value: atom(id) },
+          ],
+        };
+      });
+      kids.splice(index, found < 0 ? 0 : 1, ...marks);
     }
     for (const { ids, after, before } of added) {
       const paragraph = pdf.add({
@@ -166,7 +242,7 @@ function addTags(pdf: EditablePdf, pages: readonly TextTags[]): void {
       });
       const id = after ?? before;
       const beside = id === undefined ? undefined : elements[id];
-      const place = order.indexOf(page);
+      const place = pageOrder.indexOf(page);
       const tagged = (nums: number[]) => nums.map((num) => elementsOf(num).filter(isRef));
       const isPlaced =
         (isRef(beside) &&
@@ -177,10 +253,10 @@ function addTags(pdf: EditablePdf, pages: readonly TextTags[]): void {
             isContent(id!, page, valueOf(beside)),
           )) ||
         // a page without tagged content is read between those around it
-        tagged(order.slice(0, place).reverse()).some((held) =>
+        tagged(pageOrder.slice(0, place).reverse()).some((held) =>
           putBeside(paragraph, held.at(-1), true),
         ) ||
-        tagged(order.slice(place + 1)).some((held) => putBeside(paragraph, held[0], false)) ||
+        tagged(pageOrder.slice(place + 1)).some((held) => putBeside(paragraph, held[0], false)) ||
         putBeside(paragraph, kidsOf(tree).find(isRef), true) ||
         putBeside(paragraph, top, true);
       if (isPlaced) for (const part of ids) own(part, paragraph);

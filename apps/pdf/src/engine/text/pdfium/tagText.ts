@@ -45,21 +45,19 @@ export function tagPage(doc: EditorDocument, page: Page): TextTags | null {
   const own = (page.textTags ??= { next: 0, belongsTo: new Map() });
   /** The number that the file had for this text, or the first of a new one. */
   const originOf = (id: number) => own.belongsTo.get(id) ?? id;
-  const joined: TextTags['joined'] = [];
+  const joined = new Map<number, number[]>();
   const added = new Map<number, number[]>();
   for (const run of page.runs) {
     const ptrs = inReadingOrder(run).filter((ptr) => objects.has(ptr));
     const first = ptrs.map(idOf).find((id) => id >= 0) ?? run.tag;
     let origin = typeof first === 'number' ? originOf(first) : first;
     if (origin === undefined) continue;
-    /** Those with new text behind them: what they still draw after it needs a number of its own. */
-    const divided = new Set<number>();
     for (const ptr of ptrs) {
       let id = idOf(ptr);
       if (id >= 0) origin = originOf(id);
       // marked without a number: an artifact
       else if (m.FPDFPageObj_CountMarks(ptr) > 0) continue;
-      if (id < 0 || (!own.belongsTo.has(id) && divided.has(id))) {
+      if (id < 0) {
         own.next ||= highestId(doc, page, objects) + 1;
         id = own.next++;
         if (origin === 'new') origin = id;
@@ -67,18 +65,20 @@ export function tagPage(doc: EditorDocument, page: Page): TextTags | null {
         own.belongsTo.set(id, origin);
         page.markNeedsGenerate();
       }
-      if (!own.belongsTo.has(id)) continue;
       const to = origin as number;
-      divided.add(to);
-      if (!own.belongsTo.has(to)) joined.push({ id, to });
-      else if (added.has(to)) added.get(to)!.push(id);
-      else added.set(to, [id]);
+      const texts = own.belongsTo.has(to) ? added : joined;
+      const ids = texts.get(to) ?? [];
+      texts.set(to, ids);
+      // the objects of one marked content follow each other
+      if (ids.at(-1) !== id) ids.push(id);
     }
   }
-  if (!joined.length && !added.size) return null;
+  for (const [to, ids] of joined) if (ids.every((id) => id === to)) joined.delete(to);
+  if (!joined.size && !added.size) return null;
   return {
     page: m.EPDFDoc_GetPageObjectNumberByIndex(doc.docPtr, page.index),
-    joined,
+    next: own.next,
+    joined: [...joined].map(([to, ids]) => ({ to, ids })),
     added: placed(doc, page, objects, [...added.values()]),
   };
 }

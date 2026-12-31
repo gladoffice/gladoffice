@@ -2,11 +2,13 @@
 // docs/spec/document-accessibility.md, Part C: text typed into a tagged PDF is in its structure.
 import './helpers/pdfium';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PDFDocument, PDFName, type PDFObject, type PDFRef } from 'pdf-lib';
 import { expect, it } from 'vitest';
+import { get, pageNumbers, readCanonicalPdf } from '@/engine/pdfdoc/compact';
+import { itemsOf, markedContents } from '@/engine/pdfdoc/structure';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { readUtf16 } from '@/engine/pdfium/memory';
 import { withTextPage } from '@/engine/pdfium/text';
@@ -15,6 +17,7 @@ import { DeleteObjectCommand } from '@/engine/text/commands/DeleteObjectCommand'
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
 import { InsertTextCommand } from '@/engine/text/commands/InsertTextCommand';
 import { MoveTextRunCommand } from '@/engine/text/commands/MoveTextRunCommand';
+import { decodeFormContent } from '@/engine/text/pdfdoc/formContent';
 import { openForEditing, readPage, serialize, type EditSession } from '@/engine/text/session';
 import { encryptFixture } from './helpers/fixtures';
 
@@ -189,6 +192,34 @@ it('an edited text keeps its element, in reading order', async () => {
     return serialize(session.doc);
   });
   expect(await read(out)).toEqual(['H1 New name', 'P The quick brown fox jumps', ...PAGE.slice(2)]);
+});
+
+it('a word typed between the texts of one marked content is read there, and each text once', async () => {
+  const fixture = readFileSync(new URL('../fixtures/libreoffice-hindi.pdf', import.meta.url));
+  const spoken = (lines: string[]) => lines.join('').replace(/\s/g, '');
+  const before = spoken(await read(new Uint8Array(fixture)));
+  await editing(new Uint8Array(fixture), async (session) => {
+    const { runs } = session.doc.page(0);
+    const nextText = runs[0]!.text.replace(' ', ' new ').replace(' और ', ' और two ');
+    session.store.dispatch(new EditTextCommand({ pageIndex: 0, runId: runs[0]!.id, nextText }));
+    for (let save = 0; save < 2; save++) {
+      const out = await serialize(session.doc);
+      const text = spoken(await read(out));
+      expect(text.indexOf('new')).toBeGreaterThan(0);
+      expect(text.indexOf('two')).toBeGreaterThan(text.indexOf('new'));
+      expect(text.replace('new', '').replace('two', '')).toBe(before);
+      const { trailer, numbers, object } = readCanonicalPdf(out);
+      const pdf = { trailer, numbers, object };
+      const page = object([...pageNumbers(pdf)][0]!).value;
+      const ids = itemsOf(get(page, 'Contents')).flatMap((part) =>
+        part.kind === 'ref'
+          ? markedContents(pdf, page, decodeFormContent(pdf, object(part.num))).map(({ id }) => id)
+          : [],
+      );
+      expect(ids.length).toBeGreaterThan(5);
+      expect(new Set(ids).size).toBe(ids.length);
+    }
+  });
 });
 
 it('moved, undone and deleted text leaves no tag behind, in the next save too', async () => {
