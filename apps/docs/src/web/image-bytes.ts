@@ -27,7 +27,6 @@ function percentBytes(value: string): Uint8Array {
   return bytes.subarray(0, length)
 }
 
-/** Embedded images need no connection; other image reads stay on our own origin. */
 /** `picture` as a PNG: browsers take no other bitmap on the clipboard. */
 export async function clipboardPng(picture: Blob): Promise<Blob> {
   if (picture.type === 'image/png') return picture
@@ -42,6 +41,7 @@ export async function clipboardPng(picture: Blob): Promise<Blob> {
   )
 }
 
+/** Embedded images need no connection; other image reads stay on our own origin. */
 export async function readImageBytes(
   src: string,
   signal?: AbortSignal,
