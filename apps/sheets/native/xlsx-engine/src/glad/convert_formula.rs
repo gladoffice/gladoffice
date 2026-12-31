@@ -73,17 +73,42 @@ pub(crate) fn xls_formula(text: &str) -> Option<String> {
     Some(text.to_string())
 }
 
-/// What a name of an .xls stands for, when that is one cell or range of a sheet. calamine
-/// gives the first token of any other formula as if it were all, the sheet without quotes.
-pub(crate) fn xls_name_target(text: &str, length: u16) -> Option<String> {
-    let (sheet, cells) = text.rsplit_once('!')?;
-    // the sizes of PtgRef3d and PtgArea3d
-    let whole = length == if cells.contains(':') { 11 } else { 7 };
-    let references = a1_references(cells).len() == cells.split(':').count();
-    if sheet == "#REF" || !whole || !references {
+/// Functions of Excel 4 macros without a dot in their names. A name can call them in an .xls; an
+/// .xlsx with one is damaged to Excel.
+const MACRO_FUNCTIONS: &str = "ABSREF CALL CALLER DEREF DIRECTORY DOCUMENTS ECHO ERROR EVALUATE \
+    EXEC EXECUTE FILES FOPEN INITIATE INPUT LINKS NAMES NOTE REFTEXT REGISTER RELREF REQUEST \
+    RESULT SELECTION TEXTREF VOLATILE WINDOWS";
+
+/// The text calamine gives for the formula of a name of an .xls, where it is sure to mean the same
+/// in an .xlsx: every reference absolute, as a relative one counts from the cell that uses the
+/// name; no array constant, sheet or name that calamine cannot give, or quote in a text, which it
+/// does not double.
+pub(crate) fn xls_name_formula(text: &str) -> Option<String> {
+    let text = text.replace('\r', " ");
+    let text = text.trim();
+    let unsure = ["Unrecognised formula", "{PtgArray}", "#REF", "[", "\"\""];
+    if text.is_empty()
+        || text.contains(char::is_control)
+        || text.matches('"').count() % 2 == 1
+        || unsure.iter().any(|part| text.contains(part))
+    {
         return None;
     }
-    xls_formula(&format!("'{}'!{cells}", sheet.replace('\'', "''")))
+    // what stands outside of texts, then outside of quoted sheets
+    let code: String = text.split('"').step_by(2).collect::<Vec<_>>().join("0");
+    let code: String = code.split('\'').step_by(2).collect::<Vec<_>>().join("_");
+    let calls_macro = code.split('(').any(|before| {
+        let from = before
+            .rfind(|c: char| !(c.is_alphanumeric() || c == '.' || c == '_'))
+            .map_or(0, |at| at + 1);
+        let name = &before[from..];
+        (name.contains('.') && name.starts_with(char::is_alphabetic) && name != "ERROR.TYPE")
+            || MACRO_FUNCTIONS.split(' ').any(|function| function == name)
+    });
+    if calls_macro || code.matches('$').count() != 2 * a1_references(&code).len() {
+        return None;
+    }
+    xls_formula(text)
 }
 
 /// The A1 references (1-based column, row) in Excel formula text, outside strings and

@@ -20,6 +20,7 @@ use super::converted_names::ConvertedNames;
 use super::csv_import::escape_cell_text;
 use super::memory_files::{self as fs, File};
 use super::xls_arrays::{self, ArrayRange};
+use super::xls_names;
 use super::xlsb_formats::XlsbFormats;
 use crate::SidecarError;
 use crate::convert::{cell_xml, convert_to_xlsx};
@@ -121,19 +122,19 @@ pub(crate) struct FormulaElements {
 
 impl FormulaElements {
     pub(crate) fn of(workbook: &Workbook, source: &Path) -> Self {
-        let (kind, (arrays, name_lengths)) = match workbook {
+        let (kind, (arrays, xls_names)) = match workbook {
             Sheets::Ods(_) => (FormulaSource::Ods, Default::default()),
             Sheets::Xls(_) => (
                 FormulaSource::Xls,
-                fs::read(source).map_or_else(
-                    |_| Default::default(),
-                    |file| {
+                fs::read(source)
+                    .ok()
+                    .and_then(|file| xls_arrays::workbook_stream(&file))
+                    .map_or_else(Default::default, |stream| {
                         (
-                            xls_arrays::array_ranges(&file),
-                            xls_arrays::name_lengths(&file),
+                            xls_arrays::array_ranges(&stream),
+                            xls_names::name_formulas(&stream),
                         )
-                    },
-                ),
+                    }),
             ),
             Sheets::Xlsb(_) => (FormulaSource::Xlsb, Default::default()),
             _ => (FormulaSource::Excel, Default::default()),
@@ -141,7 +142,7 @@ impl FormulaElements {
         Self {
             source: kind,
             arrays,
-            names: ConvertedNames::of(kind, workbook.defined_names(), &name_lengths),
+            names: ConvertedNames::of(kind, workbook.defined_names(), &xls_names),
         }
     }
 
