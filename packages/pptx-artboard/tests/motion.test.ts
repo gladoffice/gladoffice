@@ -827,13 +827,8 @@ describe('effects only PowerPoint has (docs/spec/pptx-mapping.md, Animations)', 
     expect(back.pages[0]!.elements.map((el) => el.animation?.effect)).toEqual(
       Object.values(nearest),
     )
-    // Wave and Blink play PowerPoint's own frames (preset-player.test.ts)
-    expect(report.items).toContainEqual({
-      code: 'animation.effect',
-      severity: 'approx',
-      slide: 0,
-      count: 2,
-    })
+    // the show plays PowerPoint's own frames instead (preset-player.test.ts)
+    expect(report.items.map((i) => i.code)).not.toContain('animation.effect')
   })
 
   it('a transition of its gallery plays as the one it names for older versions', async () => {

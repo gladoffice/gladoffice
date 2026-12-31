@@ -21,6 +21,7 @@ import { documentSeed } from './random'
 import { strokeOf } from './parts'
 import { simulatedScroll } from './scroll'
 import { SCRUBBED } from './scrub'
+import { paintable } from './effects/keyframes-colour'
 import { DEFAULT_CONTEXT, type Step, type Timeline, type TimelineContext } from './timeline-types'
 import {
   chartOf,
@@ -144,7 +145,7 @@ export const shownAt = (time: ElementTime | undefined, t: number, scene = Infini
 
 /** the context a document's page plays in: its size and the document's motion seed */
 export function pageContext(
-  doc: Pick<ArtboardDocument, 'id' | 'template' | 'motion' | 'width' | 'height' | 'kind'>,
+  doc: Pick<ArtboardDocument, 'id' | 'template' | 'motion' | 'width' | 'height' | 'kind' | 'theme'>,
   page: Page | undefined,
 ): TimelineContext {
   const ctx: TimelineContext = {
@@ -153,6 +154,7 @@ export function pageContext(
     seed: documentSeed(doc),
   }
   if (doc.kind === 'video') ctx.video = true
+  if (doc.theme) ctx.scheme = doc.theme.colors
   return ctx
 }
 
@@ -212,7 +214,7 @@ export function previewTimeline(
           ...strokeOf(el),
           ...chartOf(el, s.paragraph),
           ...kidsAt(el),
-          ...(a.pptxPreset ? { place: slidePlaces(page).get(id) } : {}),
+          ...(a.pptxPreset ? { place: slidePlaces(page).get(id), paint: paintable(el) } : {}),
         }),
       ),
     )

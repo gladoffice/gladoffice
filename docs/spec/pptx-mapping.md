@@ -624,10 +624,12 @@ as here, and what each option means there (its side, axis, shape or spokes as th
   is played. These are also what the editor's own effects are written as. An iris off the centre is
   written as a Circle, a wheel with 5 to 7 spokes as a Wheel with one, both in the notice.
 - **As PowerPoint's own frames** (2026-12-31): the 45 presets that only move, scale, turn and fade
-  (Ascend, Swivel, Spiral In, Credits, Curve Up, Transparency, Blink and so on, with their exits) and
-  Zoom with an option. See "The player of PowerPoint's own frames" below.
-- **As the nearest effect:** every other, such as Blinds and Random Bars as `blinds`, Peek In as a
-  `wipe` from its side, Strips as a `diagonal-wipe`, Wedge as a `wheel`; one in
+  (Ascend, Swivel, Spiral In, Credits, Curve Up, Transparency, Blink and so on, with their exits),
+  Zoom with an option, the 19 that uncover their shape (Blinds, Random Bars, Checkerboard, Dissolve,
+  Peek, Strips, Wedge, Shape closing in, and the exits with these filters, Split, Wheel and Bounce),
+  and 12 that change its colours (Fill, Line, Font, Object and Brush Color, Color Pulse, Lighten and so
+  on). See "The player of PowerPoint's own frames" below.
+- **As the nearest effect:** every other, such as Bold Flash as a `pulse`; one in
   no list fades or pulses. The import report says `animation.effect`, approx.
 - **Round trip:** such an effect keeps its preset as `ElementAnimation.pptxPreset`
   (`class:id:subtype`, PowerPoint's own ids, such as `entr:3:5`; a motion path's as `path:1:0`). Export
@@ -635,7 +637,8 @@ as here, and what each option means there (its side, axis, shape or spokes as th
   A changed side or axis is written as the option that names it; another effect, a changed path, a
   setting the preset has no option for, or a length for one that only sets a look (Bold Reveal) drops
   the preset, and the effect is written as itself (`a preset that cannot say what was changed gives
-way to the effect itself`). The percentage of a Transparency is not in its ids and is written as 50.
+way to the effect itself`). The amount of a Transparency other than 50 % is not in PowerPoint's ids
+  and stands for the subtype (`emph:9:75`).
 - By Paragraph takes lines of one preset with the same options only (`paragraphs with other options of
 one preset stay apart`).
 - **Kept as the file has them** (`src/file-effects.ts`): an effect that no preset says whole, one of
@@ -678,7 +681,21 @@ video, HTML, HyperFrames and Remotion exports and the CLI's pages all play the s
   but Transparency keeps its end.
 - A shape stays where its effect leaves it: above the slide after Credits.
   Going back to a slide shows it there too. An emphasis changes nothing before it starts.
-- Transparency always plays, and is saved, as 50 %: the import does not read its amount, and lists it.
+- **Reveal filters** (`pptx-artboard/src/preset-masks.ts`) are one clip polygon (the frame field
+  `polygon`), drawn with the outlines of the effects and page transitions of the same names. An
+  exit hides what the entrance of its filter shows. Under Peek the mask stands still while the shape
+  slides, along its own sides. The file names a filter and nothing else, so what follows is chosen here: 6 blinds, 8 by 6
+  squares, 32 random bars, 16 strips, 20 by 15 speckles in 12 steps, and the filter lying along the
+  sides of a turned shape. A line without height or width has nothing to clip: it plays its nearest
+  effect and is listed.
+- An emphasis or exit shows nothing of itself before it starts, so an entrance before it plays whole.
+- **Colours** (`src/preset-colours.ts`) use the colour keyframes `fc` and `sc`: the fill or text colour
+  and the outline of the element, mixed in RGB towards the deck's own theme colour
+  (`TimelineContext.scheme`), or turned and moved in HSL. A shape with text is a group here, and its
+  shape and text each play the preset. A gradient or picture has no colour to change, and a preset with
+  another colour than the gallery's is kept but not read: both play as their nearest effect and are
+  listed, as is a theme colour in a deck whose theme cannot be read. A paragraph's plays as its nearest
+  too: colour keyframes paint a whole element. Two colour effects on one shape each start from its own colour.
 - A Remotion project leaves an element still that changes its width or height alone (Stretch, Swivel) and
   lists it, as it does every motion beyond opacity, position, scale and turn.
 - Known limits: PowerPoint plays Drop, Flip, Whip, Shimmer and Wave, and any effect set so, letter by
@@ -686,15 +703,27 @@ video, HTML, HyperFrames and Remotion exports and the CLI's pages all play the s
   an effect on a text box, a group or a paragraph, and one set otherwise than the gallery's, stay in the
   import report. The time nodes in the file are the only reference: no recording of PowerPoint was
   compared.
-- Left to their nearest effect: 13 colour changes (they need the theme's colours and the colour of the
-  text in a shape, which no frame field paints), 3 text styles and the 19 that need a reveal mask.
+- Left to their nearest effect: Grow With Color and the text styles (Bold Flash, Bold Reveal,
+  Underline). They change the size, weight or underline of the text, for which there is no frame field
+  and no way to draw it in the exports.
 
 Acceptance (`packages/pptx-artboard/tests/preset-player.test.ts`): `before the player has loaded, and in
 a deck without such a preset, the nearest effect plays`, `every preset that moves, scales, turns and
 fades plays the time nodes of the file (%s ms)`, `Ascend, Grow & Turn, Basic Swivel and Blink are where
 their formulas say`, `a shape stays where its effect leaves it: Credits above the slide, Transparency
 half seen`, `Spiral In starts at the corner of the slide wherever the shape stands, in a group too`, `a
-turned shape stretches along its own sides`, `in a turned group a shape travels along the slide, not
+turned shape stretches along its own sides`, `every preset with a reveal filter uncovers its shape from
+nothing to all, or back`, `what an exit hides is what the entrance of the same filter has shown`,
+`Blinds, Checkerboard, Strips, Shape and Wedge show what their filters name`, `Peek In slides its shape
+up behind the edge of where it stands`, `a direction changed here plays, and is saved, as the option that
+names it`, `Transparency plays and saves the amount of the file`, `a colour preset takes the deck’s own theme
+colour, mixed in RGB, and keeps it`, `Complementary Color and Darken turn and move the shape’s own colours
+in HSL`, `a shape with text and a text box change the colours they have`, `without the colour it changes,
+or with another than the gallery’s, the nearest effect plays`, `ungrouped, every child takes the colour preset, whether the player has
+loaded or not`, `an exit waiting for its turn leaves the entrance before it alone`, `a colour preset on a
+paragraph, and a reveal of a flat line, play as their nearest`, `Peek slides a turned shape along its own
+sides, behind its own edge`, `a square Dissolve has shown stays`, `a theme that cannot be read lists the
+presets that name its colours`, `in a turned group a shape travels along the slide, not
 along the group`, `an emphasis waiting for its turn leaves the effect before it alone`, `an effect changed here, or given an easing or a loop,
 plays as its own`, `less motion makes an entrance a fade, leaves an emphasis out and keeps what stays`,
 `a text box plays whole, and is listed as PowerPoint may play its letters`;

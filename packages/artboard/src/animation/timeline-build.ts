@@ -35,7 +35,7 @@ import {
   textOf,
 } from './timeline-compile'
 import { autoInTurn, fromAt, startAt } from './timeline-starts'
-import { unpainted } from './effects/keyframes-colour'
+import { paintable, unpainted } from './effects/keyframes-colour'
 import { resolveLinks } from './link'
 import { parseLinks } from './effects/keyframes-link'
 import { CAMERA_MOVES } from '../export/glad-transitions'
@@ -237,6 +237,8 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
           text: textOf(el, step.paragraph),
           depth: depthOf(el, size),
           ...(a.pptxPreset ? { place: (places ??= slidePlaces(page)).get(el.id) } : {}),
+          // a colour paints the whole element, never one paragraph
+          ...(a.pptxPreset && step.paragraph === undefined ? { paint: paintable(el) } : {}),
           ...(at ? { at } : {}),
           ...(paras.length
             ? { part: { index: paras.indexOf(step.paragraph!), count: paras.length } }

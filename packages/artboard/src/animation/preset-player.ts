@@ -10,9 +10,16 @@ import { effectsOf } from './effects'
 import { effectOf } from './effects/index'
 import type { MotionEffect } from './registry'
 
-/** the presets that only move, scale, turn and fade, by class and PowerPoint's id */
-const PLAYED =
-  /^(?:(?:entr|exit):(?:15|17|19|23|25|28|30|31|35|37|38|41|42|43|45|47|49|50|52|53|55|56)|emph:(?:9|34|35|36)):/
+/**
+ * the presets it has, by class and PowerPoint's id: those that move, scale, turn and fade, and
+ * those that uncover the shape; and those that change a colour, unless the file has another colour
+ * than the gallery's, which its key (`#…`) does not say
+ */
+const PLAYED = new RegExp(
+  '^(?:(?:entr|exit):(?:15|17|19|23|25|28|30|31|35|37|38|41|42|43|45|47|49|50|52|53|55|56' +
+    '|3|4|5|6|8|9|12|13|14|16|18|20|21|26)|emph:(?:9|34|35|36)):' +
+    '|^emph:(?:1|3|7|16|19|21|22|23|24|25|27|30):\\d+$',
+)
 
 type Preset = { effect: string } & Partial<
   Pick<ElementAnimation, 'pptxPreset' | 'params' | 'duration' | 'easing' | 'trigger'>
@@ -76,7 +83,9 @@ export function slidePlaces(page: Page): Map<string, SlidePlace> {
 }
 
 /** the effect an animation plays as its preset; undefined: as its own effect */
-export function presetEffect(a: Preset): MotionEffect | undefined {
+export function presetEffect(
+  a: Preset,
+): (MotionEffect & ReturnType<PptxPlayerModule['presetMotion']>) | undefined {
   const own = playsPreset(a) ? player?.presetMotion(a) : undefined
   if (!own) return undefined
   const { kind, duration, reduced } = effectOf(a.effect)

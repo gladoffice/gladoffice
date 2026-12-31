@@ -256,6 +256,8 @@ async function importDeck(
   if (layouts.length) doc.layouts = layouts
   const pageIds = deck.slides.map(() => uid())
   const palette = themePalette(archive)
+  // the slide master's theme: colours and heading and body fonts
+  const theme = readTheme(archive)
   const report = new Map<string, ImportReportItem>()
   const pictures: SlideContext['pictures'] = []
   const dataUrls = new Map<string, string | undefined>()
@@ -313,6 +315,7 @@ async function importDeck(
         return bytes ? new TextDecoder().decode(bytes) : null
       },
       palette,
+      ...(theme && { theme }),
     }
     const render = buildRenderSlide(slide, deck.size, {
       fitWidthPx: width,
@@ -439,6 +442,7 @@ async function importDeck(
       links: new Map(),
       frames,
       palette,
+      ...(theme && { theme }),
       size: { width, height },
     }
     const render = buildRenderSlide(partSlide, deck.size, {
@@ -532,8 +536,6 @@ async function importDeck(
     return page ? [{ id: uid(), name: s.name, start: page.id }] : []
   })
   if (sections.length) doc.sections = sections
-  // the slide master's theme: colours and heading and body fonts
-  const theme = readTheme(archive)
   if (theme) doc.theme = theme
   // a section zoom points at the section its link starts
   for (const page of doc.pages)

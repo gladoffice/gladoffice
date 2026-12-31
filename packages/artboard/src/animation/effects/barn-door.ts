@@ -4,7 +4,7 @@
 import type { MotionEffect } from '../registry'
 
 /** what shows at an opening `k` (0–1), x and y pairs in % of a vertical line's split */
-function doors(k: number, inward: boolean): number[] {
+export function doors(k: number, inward: boolean): number[] {
   const a = Math.round(k * 5000) / 100
   // inward: a strip at each edge (one polygon whose bottom edges meet at zero width)
   return inward

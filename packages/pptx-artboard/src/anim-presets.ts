@@ -121,11 +121,13 @@ const STAND_IN: Partial<Record<Kind, number>> = { fade: 10, pulse: 26, fadeOut: 
 const KEPT = new Set<Kind>([...ANIM_PRESET_KINDS, 'zoom', 'zoomOut'])
 const keyOf = (kind: Kind, variant?: string) => {
   const def = animPresetOf(kind, variant)
-  return def && `${def.cls}:${def.id}:${def.sub}`
+  // Transparency's amount, which PowerPoint's ids do not say, stands for its subtype
+  const sub = kind === 'transparency' && variant ? variant : def?.sub
+  return def && `${def.cls}:${def.id}:${sub}`
 }
 
 /** the preset of a `pptxPreset` */
-export function presetOf(key: string): { kind: Kind; variant?: string } | undefined {
+function presetOf(key: string): { kind: Kind; variant?: string } | undefined {
   const [cls, id] = key.split(':')
   const kind = ANIM_PRESET_KINDS.find((k) => keyOf(k) === key)
   return kind
@@ -185,7 +187,7 @@ const variantsOf = (kind: Kind): string[] => {
  */
 function variantOf(
   kind: Kind,
-  a: ElementAnimation,
+  a: { effect: string } & Pick<ElementAnimation, 'params'>,
   kept?: { variant?: string },
 ): { variant?: string } | null {
   const { params, exact } = playOf(kind)
@@ -218,7 +220,7 @@ const STEP = new Set(['paragraph', 'chartStep', 'series', 'category'])
 
 /** whether `preset` can still say all of the animation: a setting it has no option for is as it
  * was read, and so is the length of one that only sets a look */
-export function stillSays(
+function stillSays(
   preset: { kind: Kind; variant?: string },
   a: { effect: string } & Partial<Pick<ElementAnimation, 'params' | 'duration'>>,
 ): boolean {
@@ -237,6 +239,16 @@ type Written = Pick<
   'effect' | 'direction' | 'variant' | 'motionPath' | 'pathPreset'
 > & { lossy?: true }
 
+/** the preset an animation still is, with the options its params now name */
+export function keptPreset(
+  a: Parameters<typeof stillSays>[1] & Pick<ElementAnimation, 'pptxPreset'>,
+): { effect: Kind; variant?: string } | undefined {
+  const key = a.pptxPreset?.split('#')[0]
+  const kept = key && presetOf(key)
+  const variant = kept && stillSays(kept, a) && variantOf(kept.kind, a, kept)
+  return variant ? { effect: kept.kind, ...variant } : undefined
+}
+
 /**
  * An animation as PowerPoint's effect: the preset it came from while it still plays as that,
  * else its effect's own (the effect registry's mapping); null when PowerPoint has none.
@@ -246,12 +258,8 @@ export function writtenAs(a: ElementAnimation, size: Size): Written | null {
   const preset = path && motionPathPresetOf(Number(path[1]))
   if (preset && a.effect === 'path' && a.path === pagePath(preset.path, size))
     return { effect: 'motionPath', motionPath: preset.path, pathPreset: preset.id }
-  const key = a.pptxPreset?.split('#')[0]
-  const kept = key && presetOf(key)
-  if (kept && stillSays(kept, a)) {
-    const variant = variantOf(kept.kind, a, kept)
-    if (variant) return { effect: kept.kind, ...variant }
-  }
+  const kept = keptPreset(a)
+  if (kept) return kept
   const own = effectOf(a.effect).pptx
   if (!own) return null
   const kind = own.effect as Kind

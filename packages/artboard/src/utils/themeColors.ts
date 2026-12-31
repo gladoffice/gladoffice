@@ -51,6 +51,14 @@ function shade(hsl: Hsl, { kind, percent }: ThemeShade): string {
   return toHex({ ...hsl, l })
 }
 
+/** a colour with its HSL hue turned (degrees) and its saturation and lightness moved (−1 to 1) */
+export function shiftedHsl(color: string, [h, s, l]: [number, number, number]): string {
+  const { r, g, b } = parseColor(color)!
+  const hsl = toHsl(r / 255, g / 255, b / 255)
+  const share = (v: number) => Math.min(1, Math.max(0, v))
+  return toHex({ h: (((hsl.h + h / 360) % 1) + 1) % 1, s: share(hsl.s + s), l: share(hsl.l + l) })
+}
+
 /** The colour picker's theme colours: each column's colour and its five variations. */
 export function themeColorGrid(theme: DocTheme): ThemeColorColumn[] {
   return COLUMNS.map((slot) => {

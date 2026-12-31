@@ -80,10 +80,8 @@ function aperture(r: number, turn: number): number[] {
  * Blocks of a 16 × 9 grid shown in `steps` seeded steps: each step's blocks as one even-odd
  * polygon (runs of shown blocks per row, joined to the corner by zero-width bridges).
  */
-function blocks(seed: number, steps: number): number[][] {
+export function blocks(seed: number, steps: number, cols = 16, rows = 9): number[][] {
   const rand = mulberry32(seed)
-  const cols = 16
-  const rows = 9
   const step = Array.from({ length: cols * rows }, () => Math.floor(rand() * steps))
   return Array.from({ length: steps + 1 }, (_, k) => {
     const out = [0, 0]
@@ -266,4 +264,3 @@ export const BATCH2_TRANSITIONS: Record<string, MotionEffect> = {
     'cubic-bezier(0.7,0,0.2,1)',
   ),
 }
-

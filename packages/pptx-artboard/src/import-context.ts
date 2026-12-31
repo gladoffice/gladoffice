@@ -2,6 +2,7 @@
 // PPTX import: the report, the source and options, and the per-slide context (import.ts).
 import type {
   CanvasElement,
+  DocTheme,
   EffectSound,
   LineCap,
   LineElement,
@@ -174,6 +175,7 @@ export interface SlideContext {
         poster: string | undefined,
       ) => CanvasElement)
     | null
+  theme?: DocTheme
   /** the deck's theme accents, for charts drawn here */
   palette?: string[]
   /** Theme and custom definitions for this slide's tables. */

@@ -86,11 +86,11 @@ const own = async (animation: Partial<ElementAnimation> & Pick<ElementAnimation,
   return { ...effect, notice: saved.notice.map((n) => n.element) }
 }
 
-/** each preset with each of its Effect Options; an amount is not in the preset's ids */
+/** each preset with each of its Effect Options */
 const ALL: Effect[] = ANIM_PRESET_KINDS.flatMap((effect) => {
   const { cls, id } = animPresetOf(effect)!
   const ids = effect === 'shapeIn' || effect === 'shapeOut' ? [4, 6, 8, 13] : [id]
-  const variants = effect === 'transparency' ? [] : ids.flatMap((n) => animVariantsById(cls, n))
+  const variants = ids.flatMap((n) => animVariantsById(cls, n))
   return [
     { effect },
     ...variants.flatMap((v) => (v.kind === effect ? [{ effect, variant: v.variant }] : [])),
@@ -154,14 +154,14 @@ describe('PowerPoint animation presets (docs/spec/pptx-mapping.md, Animation pre
     ['peekOut', 'top', 'wipe-out', { to: 'top' }],
     ['strips', 'leftUp', 'diagonal-wipe', { from: 'right' }],
     ['shapeIn', 'diamond', 'iris', { shape: 'diamond' }],
-    // the show's player has it (preset-player.test.ts), so nothing is lost
-    ['zoom', 'out', 'zoom', undefined, 0],
+    ['zoom', 'out', 'zoom', undefined],
   ] as const)(
     '%s %s plays as %s %j, its nearest, and stays itself',
-    async (effect, variant, plays, params, listed: number = 1) => {
+    async (effect, variant, plays, params) => {
       const { doc, approx, animations } = await imported([{ effect, variant }])
       expect(animations[0]).toMatchObject({ effect: plays, ...(params ? { params } : {}) })
-      expect(approx).toBe(listed)
+      // the show's player has them (preset-player.test.ts), so nothing is lost
+      expect(approx).toBe(0)
       const [saved] = await written((await exportPptx(doc)).bytes)
       expect(saved).toMatchObject({ effect, variant })
     },

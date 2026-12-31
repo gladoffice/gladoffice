@@ -17,7 +17,7 @@ import {
   type Ease,
 } from './easing'
 import { filled, frameAt, withEnds, type MotionFrame, type MotionKeyframe } from './frame'
-import type { EffectContext, Kid, Member, RuntimePlan } from './registry'
+import type { EffectContext, Kid, Member, MotionEffect, RuntimePlan } from './registry'
 import { effectOf } from './effects/index'
 import { presetEffect, type SlidePlace } from './preset-player'
 import { seedOf } from './random'
@@ -47,6 +47,7 @@ function effectContext(
     box: { x: el.x, y: el.y, width: el.width, height: el.height, rotation: el.rotation },
     page: { width: ctx.width, height: ctx.height },
     ...(extra.place ? { turned: extra.place.turned } : {}),
+    ...(a.pptxPreset ? { scheme: ctx.scheme, paint: extra.paint } : {}),
     params: { ...effect.params, ...partPivot(a.effect, el), ...a.params },
     seed: seedOf(ctx.seed, el.id, extra.index ?? 0),
     depth: extra.depth !== undefined ? extra.depth : (el.depth ?? 0),
@@ -130,8 +131,8 @@ export function memberSteps(
   a: ElementAnimation,
   step: Step,
   ctx: TimelineContext,
+  effect: MotionEffect = presetEffect(a) ?? effectOf(a.effect),
 ): { step: Step; el: CanvasElement; a: ElementAnimation }[] {
-  const effect = effectOf(a.effect)
   const kids = kidsOf(group)
   if (!effect.members || !kids?.length || group.type !== 'group') return []
   const list: Member[] = effect.members(effectContext(a, group, ctx, { kids }))
@@ -178,7 +179,12 @@ export function memberParts(
   ctx: TimelineContext,
 ): { id: string; a: ElementAnimation; at: number }[] {
   const step: Step = { id: group.id, effect: a.effect, duration: a.duration, delay: 0 }
-  return memberSteps(group, a, step, ctx).map((m) => ({ id: m.el.id, a: m.a, at: m.step.delay }))
+  // the effect of the document: a PowerPoint preset's player may not have loaded
+  return memberSteps(group, a, step, ctx, effectOf(a.effect)).map((m) => ({
+    id: m.el.id,
+    a: m.a,
+    at: m.step.delay,
+  }))
 }
 
 /**
@@ -238,6 +244,8 @@ export function compileEffect(
     band?: EffectContext['band']
     /** where it stands on the slide, for PowerPoint's own frames */
     place?: SlidePlace
+    /** the own colours it can paint, for the same */
+    paint?: Step['paint']
   } = {},
 ): Pick<
   Step,
@@ -260,16 +268,18 @@ export function compileEffect(
   /** a loop whose period follows from the element (MotionEffect.period) */
   duration?: number
 } {
-  const preset = presetEffect(a)
+  const own = presetEffect(a)
+  const onSlide = own && effectContext(a, { ...el, ...extra.place }, ctx, extra)
+  const preset = onSlide && own.plays(onSlide) ? own : undefined
   const effect = preset ?? effectOf(a.effect)
-  const ectx = effectContext(a, preset ? { ...el, ...extra.place } : el, ctx, extra)
+  const ectx = (preset && onSlide) ?? effectContext(a, el, ctx, extra)
   // a period that follows from the element (a marquee's width at its speed)
   const period = effect.period?.(ectx)
   if (period) {
     ectx.duration = period
     a = { ...a, duration: period }
   }
-  const own = typeof effect.easing === 'function' ? effect.easing(ectx) : effect.easing
+  const eased = typeof effect.easing === 'function' ? effect.easing(ectx) : effect.easing
   // an effect stepped by default (`fps`) is smooth when the element names another easing
   // a sampled effect eased `steps(n)` holds its n frames exactly, stepped as on-twos is
   // (motion/principles.md, Easings): sampled smoothly, its frames would cross-fade
@@ -284,16 +294,17 @@ export function compileEffect(
           : (effect.fps ?? 0)
   // flicker's dips depend on the run and the seed (1.4)
   const spec = fps
-    ? own
+    ? eased
     : a.easing === 'flicker'
-      ? flickerSpec(a.duration, ectx.seed, own)
-      : (a.easing ?? own)
+      ? flickerSpec(a.duration, ectx.seed, eased)
+      : (a.easing ?? eased)
   const css = cssEasing(spec)
   const out: ReturnType<typeof compileEffect> = { kind: effect.kind, rm: effect.reduced }
   if (period) out.duration = period
   if (effect.holds === true || (effect.holds && effect.holds(ectx))) out.hold = true
-  // PowerPoint's emphasis shows nothing of itself before it starts: a Blink begins hidden
-  if (preset?.kind === 'emphasis') out.fwd = true
+  // PowerPoint's emphasis or exit shows nothing of itself before it starts: a Blink begins hidden,
+  // and an exit's full mask would undo the entrance's before it
+  if (preset && preset.kind !== 'entrance') out.fwd = true
   if (effect.drag) out.drag = true
   if (effect.adds?.(ectx)) out.add = true
   // a loop that stops after `stop` ms plays the whole periods that fit (docs/spec/motion.md, 9.8)

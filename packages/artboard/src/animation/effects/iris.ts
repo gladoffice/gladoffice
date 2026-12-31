@@ -6,7 +6,7 @@ import type { MotionEffect } from '../registry'
 import { num } from './kit'
 
 /** a diamond or a cross at an opening `k` (0–1), x and y pairs in % of the box */
-function shapePolygon(shape: string, k: number): number[] {
+export function shapePolygon(shape: string, k: number): number[] {
   const r = (v: number) => Math.round(v * 100) / 100
   if (shape === 'diamond') {
     // its corners pass the box's corners at k = 1

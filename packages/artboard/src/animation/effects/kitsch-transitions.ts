@@ -13,7 +13,7 @@ const r = (n: number) => Math.round(n * 1000) / 1000
  * colour fill from their left edge in the first half, the others in the second. The
  * cells are joined by edges of no area along their bottom and the left side.
  */
-function checker(k: number): number[] {
+export function checker(k: number): number[] {
   const w = 100 / COLS
   const h = 100 / ROWS
   const out: number[] = []
