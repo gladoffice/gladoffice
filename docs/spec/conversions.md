@@ -759,6 +759,32 @@ that counts with the pages stays in the text`). Without tags the two look the sa
   - `rows far apart stay text when the pitch is uneven or the columns do not line up`
   - `a short contents list with its pages stays text`
   - `two pieces a row, or two such rows, are not enough`
+- **Lists that look like tables without lines** (`packages/pdf2docx/src/glad/label-lists.ts`,
+  2026-12-31): rows of a label and one text are a list, not a table of two columns. A label is a
+  bullet (one sign, or the letter o), or a number, letter or roman numeral with its closing sign; 1.1
+  counts beside such labels only. Any other label that ends in `.`, `)`, `]` or `|` ("Third.") counts
+  when the next line above or below, at the list's own pitch, has one too with its text close by, which
+  shows that a tab parts them.
+  Each item is a paragraph of its own, in Word a list item where the label is one the converter
+  numbers, else with its label as text; in Excel an item is one cell. Bare numbers with names (10 Ontario),
+  numbers with values, bullets of different signs under one another (a legend), cells that the PDF tags
+  as columns, and rows of more than two pieces stay a table. Measured as above: tables found in text
+  that is none 925 → 204 (498 of the 721 gone are in nine test files of number formats), tables found that are tables
+  627 → 619 (the eight are bulleted lists and check boxes inside a table's cells), in PDFs without
+  tags 232 → 163, all of them lists. Not done: labels on the right (Hebrew, Arabic) and
+  bulleted lists set side by side in columns.
+  - `bullets with their texts are list items, not a table of two columns`
+  - `the letter o is a bullet in a list only`
+  - `labels that are no Word list yet stay one paragraph each`
+  - `a label of any kind makes a list when the next line has one with its text close by`
+  - `numbers, values and rows of more than two pieces stay a table`
+  - `a legend of different signs stays a table`
+  - `a value that is missing, or a caption above, does not make a list of a table`
+  - `a list on a slide stays when a table of labels beside it is taken apart`
+  - `lines far above a list are no items of it`
+  - `labels drawn before their texts and a point lower keep their own texts`
+  - `an item at the top of a page does not join the paragraph before it`
+  - `a bullet between items of the level below stays a list item`
 - **Running text in PDF → Excel**: a paragraph of more lines is one cell with those lines, and a
   column that no table sizes is as wide as its widest such paragraph
   (`a column of running text is as wide as its paragraphs`,

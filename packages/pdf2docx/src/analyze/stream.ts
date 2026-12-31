@@ -11,6 +11,7 @@
  * candidate has to clear every hard gate below AND a confidence threshold.
  * The confidence lands in the Table IR for P4's low-confidence downgrade.
  */
+import { isLabelList, listItems } from '../glad/label-lists'
 import { spacedRows } from '../glad/spaced-rows'
 import { taggedCells } from '../glad/tagged-cells'
 import type { Interval, Rect } from '../geometry'
@@ -733,6 +734,7 @@ function detectPass(
   const rows = clusterUnitRows(units)
   const tables: TableBlock[] = []
   const consumed = new Set<LineUnit>()
+  const items: LineUnit[] = []
 
   const cands: Candidate[] = []
   for (const run of findCandidates(
@@ -781,6 +783,11 @@ function detectPass(
       evidence,
     )
     if (confidence < STREAM_CONF_MIN) continue
+    if (isLabelList(cand.rows, rows)) {
+      items.push(...listItems(cand.rows, rows))
+      for (const row of cand.rows) for (const u of row.units) consumed.add(u)
+      continue
+    }
 
     // side-by-side stanzas (P22 E): the row-clustered cell assignment
     // misfiles lines whose baselines straddle a row boundary (poems' lone
@@ -798,5 +805,5 @@ function detectPass(
   }
 
   tables.sort((a, b) => b.box.y1 - a.box.y1)
-  return { tables, remainingUnits: units.filter((u) => !consumed.has(u)) }
+  return { tables, remainingUnits: [...units.filter((u) => !consumed.has(u)), ...items] }
 }

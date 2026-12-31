@@ -275,6 +275,7 @@ export function stitchCrossPageParagraphs(pages: IrPage[]): void {
     }
     const tailLine = tail.lines[tail.lines.length - 1]!
     const headLine = head.lines[0]!
+    if (headLine.startsItem) continue
     const fontSize = lineFontSizePt(tailLine)
     const sizeRatio = fontSize / lineFontSizePt(headLine)
     if (sizeRatio > STITCH_SIZE_TOL || sizeRatio < 1 / STITCH_SIZE_TOL) continue

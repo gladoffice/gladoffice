@@ -36,6 +36,8 @@ const WEAK_INDENT_MIN_EMS = 1.2
  * OpenSymbol bullets as Word and LibreOffice embed them (symbol-font private-use codes)
  */
 const STRONG_BULLETS = /^([•◦▪▫‣∙·●○■□◆◇\uF0B7\uF0A7\uF0FC])(\s*)/u
+/** Word's second-level bullet; only a line known as a list item may start with it */
+const LETTER_BULLET = /^(o)(\s+)/u
 /** dash-family bullets — also how dialogue lines start, hence "weak" */
 const WEAK_BULLETS = /^([–—−-])(\s+)/u
 /** "1." / "12)" */
@@ -78,14 +80,14 @@ export function parseListMarker(line: Line): ParsedMarker | null {
     return isEastAsianScript(scriptOf(rest.codePointAt(0) ?? 0))
   }
 
-  let m = STRONG_BULLETS.exec(text)
+  let m = STRONG_BULLETS.exec(text) ?? (line.startsItem ? LETTER_BULLET.exec(text) : null)
   if (m) {
     if (!bodyOk(m[0], m[2]!)) return null
     return { kind: 'bullet', weak: false, text: m[0] }
   }
   m = WEAK_BULLETS.exec(text)
   if (m && text.length > m[0].length) {
-    return { kind: 'bullet', weak: true, text: m[0] }
+    return { kind: 'bullet', weak: !line.startsItem, text: m[0] }
   }
   m = ORDERED_MULTI.exec(text)
   if (m) {
@@ -308,7 +310,7 @@ function validateRegion(
     for (const item of bullets) {
       const ok = item.marker.weak
         ? anyHanging || (indentedWeakCount >= 2 && indented(item))
-        : strongCount >= 2 || item.hanging
+        : strongCount >= 2 || item.hanging || item.lines[0]!.startsItem
       if (ok) {
         accepted.set(item, { kind: 'bullet', level, marker: item.marker.text })
       }
