@@ -22,6 +22,7 @@ import {
   type AgentSurfaceRun,
   type HostedAgentSurface,
 } from '@gladoffice/platform/agent-surface';
+import { annotateSlot } from '@/app/annotate/slot.svelte';
 import { pdfEdits } from '@/app/document/edits';
 import { documentStore } from '@/app/stores/documentStore';
 import { readFields } from '@/engine/pdfium/forms';
@@ -335,6 +336,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
         (!op.attachments || options.readAttachment) &&
         (!op.selection || selection?.range),
     ).map(opEntry);
+    const marks = annotateSlot.parts?.sent();
     const entries = selection
       ? [
           SELECTION_READ,
@@ -350,6 +352,8 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
               !['pdf_pages_nup', 'pdf_pages_split_grid'].includes(candidate.tool.name),
           ),
           ...DOCUMENT_ENTRIES,
+          // the user's annotations, while they wait to be read (docs/spec/ai.md, PDF editor)
+          ...(marks ? [entry(marks.tool.tool, marks.tool.effect, 'copy')] : []),
           ...ops,
         ];
     return entries.filter((candidate) => candidate.needs.every((need) => allowed[need]));
@@ -404,6 +408,8 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
         throw new PdfAgentFailure('forbidden', 'The PDF does not allow this operation.');
     };
     assertCurrent();
+    const marks = annotateSlot.parts?.sent();
+    if (listed && marks && call.name === marks.tool.tool.name) return marks.read();
     let committed = 0;
     const guard: DocumentOpGuard & { assertCurrent(): void } = {
       assertCurrent,
@@ -413,6 +419,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
       onCommitted: () => {
         committed++;
         recordEdit(run.id, sourceGeneration);
+        annotateSlot.parts?.state.landed();
       },
     };
     let summary = pdfToolSummary(call.name, labelled(call.name, call.input));
@@ -592,7 +599,9 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
         state.pages.slice(0, CONTEXT_PAGES).map((page) => page.index),
         () => {},
       );
+      const marks = annotateSlot.parts?.sent();
       return JSON.stringify({
+        ...(marks ? { annotations: marks.note } : {}),
         pageCount,
         ...read,
         ...(pageCount > CONTEXT_PAGES

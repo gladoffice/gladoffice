@@ -2,15 +2,15 @@
 /**
  * The agent dock's composer tool buttons for the active tab (docs/spec/shell.md, Agent dock,
  * Composer tool buttons): an editor's own AI entry folded into the assistant (owner design,
- * 2026-12-05). Annotate, on the artboard editors (Design, Website & App, Slides, Video), while
- * the editor offers annotate mode; it toggles the mode and is pressed while it is on.
+ * 2026-12-05). Annotate, on the artboard editors (Design, Website & App, Slides, Video) and the PDF
+ * editor, while the editor offers annotate mode; it toggles the mode and is pressed while it is on.
  */
 import type { AgentPanelAction } from '@gladoffice/ai-web/agent-panel'
 import type { AnnotateReport, EditorKind } from '@gladoffice/platform'
 import type { ShellToEditor } from './protocol'
 
-/** The artboard editors: every document kind of Design and Slides. */
-const ANNOTATE_KINDS: ReadonlySet<EditorKind> = new Set(['design', 'slides'])
+/** The artboard editors (every document kind of Design and Slides) and PDF. */
+const ANNOTATE_KINDS: ReadonlySet<EditorKind> = new Set(['design', 'slides', 'pdf'])
 
 interface DockActionTab {
   readonly kind: EditorKind

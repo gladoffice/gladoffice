@@ -12,9 +12,9 @@ const tab = (kind: EditorKind, annotate?: { offered: boolean; active: boolean })
   send: vi.fn(),
 })
 
-it('annotate is a composer tool only on an artboard tab that offers it', () => {
+it('annotate is a composer tool only on an artboard or PDF tab that offers it', () => {
   expect(agentDockActions(undefined, strings, icon)).toEqual([])
-  for (const kind of ['design', 'slides'] as const) {
+  for (const kind of ['design', 'slides', 'pdf'] as const) {
     expect(agentDockActions(tab(kind), strings, icon)).toEqual([])
     expect(agentDockActions(tab(kind, { offered: false, active: false }), strings, icon)).toEqual(
       [],
@@ -28,7 +28,7 @@ it('annotate is a composer tool only on an artboard tab that offers it', () => {
       pressed: false,
     })
   }
-  for (const kind of ['docs', 'sheets', 'pdf', 'music', 'image', 'svg', 'code'] as const)
+  for (const kind of ['docs', 'sheets', 'music', 'image', 'svg', 'code'] as const)
     expect(agentDockActions(tab(kind, { offered: true, active: false }), strings, icon)).toEqual([])
 })
 

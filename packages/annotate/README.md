@@ -21,7 +21,8 @@ how it looks; the package does the rest. The marks are never part of the documen
 ## Test
 
 - `bun run --filter @gladoffice/annotate typecheck`
-- The tests drive it through its editors: `packages/artboard/src/annotate/*.test.ts`.
+- The tests drive it through its editors: `packages/artboard/src/annotate/*.test.ts` and
+  `apps/pdf/tests/app/annotate.test.ts`.
 
 ## Rules
 
