@@ -90,6 +90,27 @@ describe('motion blur', () => {
     expect(blurScene(blended, 500, opts, sceneAt(5), layers())).toBe(0)
   })
 
+  it("the frame beside a player's window is blurred along its own move", () => {
+    // the player draws the layer until 500 ms, or from then on: its op there has no matrix
+    const beside = (played: (t: number) => boolean) => (t: number) => {
+      const scene = sceneAt(1)(t)
+      if (played(t)) Object.assign(scene[0]!.ops[1]!, { sample: t, matrix: IDENTITY })
+      return scene
+    }
+    const moves = (played: (t: number) => boolean) => {
+      const at = beside(played)
+      const scene = at(500)
+      expect(blurScene(scene, 500, opts, at, layers())).toBe(1)
+      return scene[0]!.ops[1]!.trail!.moves.map(dx)
+    }
+    const after = moves((t) => t < 500)
+    expect(Math.min(...after)).toBeCloseTo(0)
+    expect(Math.max(...after)).toBeLessThan(opts.open / 2)
+    const before = moves((t) => t > 500)
+    expect(Math.max(...before)).toBeCloseTo(0)
+    expect(Math.min(...before)).toBeGreaterThan(-opts.open / 2)
+  })
+
   it('the shutter is centred on the frame time', () => {
     const seen: number[] = []
     const scene = sceneAt(1)(1000)

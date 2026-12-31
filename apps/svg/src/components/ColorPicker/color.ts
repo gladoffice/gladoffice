@@ -35,8 +35,12 @@ export function paintPreview(paint: Paint): string {
   return `linear-gradient(${angle}deg, ${stops})`
 }
 
-export function defaultGradient(color: string): Paint {
-  return {
+/**
+ * A gradient across `box` (the shape's own box), left to right, or top to bottom where the box
+ * has no width; without a box it runs from 0 to 100.
+ */
+export function defaultGradient(color: string, box?: Box): Paint {
+  const gradient: LinearGradient = {
     kind: 'linear-gradient',
     from: { x: 0, y: 0 },
     to: { x: 100, y: 0 },
@@ -45,6 +49,7 @@ export function defaultGradient(color: string): Paint {
       { offset: 1, color: '#a9d0ff', opacity: 1 },
     ],
   }
+  return box ? gradientAtAngle(gradient, box.width > 0 ? 0 : 90, box) : gradient
 }
 
 type Box = { x: number; y: number; width: number; height: number }

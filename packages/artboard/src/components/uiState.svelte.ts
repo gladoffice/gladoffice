@@ -4,6 +4,7 @@ import type { Pen } from '../utils/ink'
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import type { ArtboardDocument, TemplateMeta } from '../types'
 import type { TalkRecorder } from '../talk/recorder.svelte'
+import type { ShowStroke } from './show/tools.svelte'
 import { NOTES, RAIL, shownSize, SIDE_PANEL } from './panels/paneSize'
 import { provideCanvasHost } from './canvas/host'
 /** Which editor dialogs / modes are open. Separate from the document store:
@@ -71,6 +72,8 @@ class UiState {
   rehearse = $state(false)
   /** the custom show the running show plays (null: every slide) */
   customShow = $state<string | null>(null)
+  /** what Present drew, for the presenter view it hands the show to (Alt+F5) */
+  showInk: Record<string, ShowStroke[]> = {}
   /** the talk the show records (design-slide-tools.md, Record a talk) */
   talk = $state.raw<TalkRecorder | null>(null)
   /** Insert › Screen Recording under way: how to stop it */
@@ -191,6 +194,7 @@ class UiState {
     this.presenting = false
     this.rehearse = false
     this.customShow = null
+    this.showInk = {}
     this.presenter = false
     this.sorter = false
     this.outline = false

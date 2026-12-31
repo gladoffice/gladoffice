@@ -909,7 +909,11 @@ output limit goes back to the model to split`). It is never a provider error.
   size), `bad-request` (any other 4xx, and OpenRouter's 404 "No endpoints found that support
   tool use" or "… image input": the address is right, the model takes no tools or pictures),
   `server` (5xx: try again), `unreachable` (no
-  answer at all), `connection-lost` (the stream broke off) and `invalid-response`. The
+  answer at all), `connection-lost` (the stream broke off, or nothing came for 5 minutes in
+  the middle of an answer; one not begun is waited for, as a local model may read a long request
+  that long: `an answer that stops arriving in the middle is a lost connection, one not begun is
+waited for`; a run cut off ends and keeps its edits: `a run that goes offline after an edit
+ends, frees the editor and keeps the edit`) and `invalid-response`. The
   body of a failed response is read (at most 8 KB) only to classify it; its text is
   never shown or passed on. Each problem has one fixed English message (the transport's
   error) and one localized text (`providerProblemText`, the settings dictionaries'
@@ -2307,7 +2311,13 @@ for bytes`).
   (`pptx-file-ops.ts`; `pasteSlide from another deck file: its slide in the destination
 theme, or with mode source its own`). One op per slide; a batch opens each source deck
   once (`pasteSlide opens a source deck once per batch`), and a source or slide it cannot
-  use rejects that op only, so best-effort applies the rest. A `.glad` deck has no op that
+  use rejects that op only, so best-effort applies the rest. A slide from a deck of another
+  page size is fitted to this one, as a slide pasted in the editor is: scaled as one piece,
+  type and lines too, and centred; a full-page picture or box covers the new page, the picture
+  cut and not stretched, and with `mode: "source"` its master and layouts are fitted the same
+  way (`packages/pptx-engine/src/glad/paste-fit.ts`; `a slide pasted into a deck of another
+page size is scaled to fit and centred`). Microsoft's pages do not say what PowerPoint does
+  (searched 2026-12-30), so this is its Ensure Fit. A `.glad` deck has no op that
   takes pages from another file (design ops add, copy and move pages within one document).
 - **Masters and layouts of a .pptx** (CLI parity, 2026-12-09). `slides read --layouts` gives
   each layout's part `path` (`ppt/slideLayouts/slideLayoutN.xml`); an element op with

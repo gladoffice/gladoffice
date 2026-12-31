@@ -46,6 +46,17 @@ export const awayMutations = (mutations: StorageMutation[]): StorageMutation[] =
     return [{ ...entry, value: { ...(entry.value as RecentFile), away: true } }]
   })
 
+/** A file without a stored copy under another name: its record has it alone. */
+export async function renameAway(
+  storage: PlatformStorage,
+  id: string,
+  name: string,
+): Promise<StorageMutation[]> {
+  const key = PREFIX + id
+  const record = await storage.get<RecentFile>('settings', key)
+  return record ? [{ store: 'settings', key, value: { ...record, name } }] : []
+}
+
 /** Drop a file's copy and its record. */
 export const forgetMutations = (id: string): StorageMutation[] => [
   { store: 'files', key: id, delete: true },

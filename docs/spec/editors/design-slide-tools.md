@@ -489,11 +489,20 @@ its order` (E2E).
 ### Slide show tools (Slides P2)
 
 - **Pen:** Ctrl/⌘+P or the show toolbar; drag to draw on the slide; E erases the slide's
-  ink; Ctrl/⌘+A or Esc puts the pen down. Ink stays on its slide for the show and is
-  not saved into the deck (PowerPoint asks to keep it; keeping ink is P3).
+  ink; Ctrl/⌘+A or Esc puts the pen down. Ink stays on its slide for the show,
+  also when Alt+F5 hands the show to the presenter view.
+- **Highlighter:** Ctrl/⌘+I or the toolbar; as the pen, a wide yellow stroke the slide shows
+  through.
+- **Keeping ink:** a show that ends with ink asks "Keep your ink annotations?" (Keep, Don't
+  keep), as PowerPoint does, after the question of a rehearsal. Keep adds the strokes to their
+  slides as the Draw tab's ink, in one undo step (`components/show/keep-ink.ts`). A recorded
+  talk keeps its ink in the recording and does not ask. Tests: `the pen and the highlighter are
+kept on their slides in one undo step`, `ink that is not kept, or was erased, leaves the
+slides alone`, `the pen draws on the audience page too, and the presenter window shows the
+ink`.
 - **Laser pointer:** Ctrl/⌘+L or the toolbar; a red dot follows the pointer.
 - **Black or white screen:** B or `.`, W or `,`; any key or a click brings the slide back.
-- With the pen or the laser a click does not turn the page.
+- With the pen, the highlighter or the laser a click does not turn the page.
 - **Mouse wheel** (owner request, 2026-11-27): in Present, the presenter view and the audience
   window the wheel pages the show as PowerPoint's does: wheel down is Next (the next build, or
   the next slide once the slide has no more), wheel up is Previous. It runs the keys' own

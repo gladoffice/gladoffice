@@ -21,6 +21,15 @@ describe('the gradient angle', () => {
     expect(gradientAngle({ ...base, from: { x: 0, y: 10 }, to: { x: 0, y: 0 } })).toBe(270)
   })
 
+  it("a new gradient runs across the shape's own box", () => {
+    const line = (x: number, y: number, width: number, height: number) =>
+      defaultGradient('#4f8cff', { x, y, width, height })
+    expect(line(10, 20, 300, 100)).toMatchObject({ from: { x: 10, y: 70 }, to: { x: 310, y: 70 } })
+    expect(line(0, 0, 40, 40)).toMatchObject({ from: { x: 0, y: 20 }, to: { x: 40, y: 20 } })
+    // an upright line has no width to cross
+    expect(line(5, 0, 0, 80)).toMatchObject({ from: { x: 5, y: 0 }, to: { x: 5, y: 80 } })
+  })
+
   it("the gradient angle sets from and to across the shape's box", () => {
     const box = { x: 0, y: 0, width: 200, height: 100 }
     expect(gradientAtAngle(base, 0, box)).toMatchObject({

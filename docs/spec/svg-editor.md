@@ -1159,6 +1159,10 @@ opening`).
   elements are joined into the editable line. A span with attributes or child elements,
   a link or a text path keeps the whole text as imported markup, outside in-place editing
   (`io/svg-save-keeps.test.ts` › `adding a rectangle keeps imported text in the saved drawing`).
+- **A new gradient** (Gradient chosen in the picker) runs across the shape's own box from its
+  left side to its right one, at any width and under any transform (from top to bottom where
+  the box has no width, an upright line). Tests: `a new gradient runs across the shape's own
+box`, `Gradient on a turned and scaled shape starts at one side of it and ends at the other`.
 - **Gradient direction:** the gradient editor has an **Angle** field (degrees, 0 runs left
   to right, 90 top to bottom) and presets every 45°, in place of From and To numbers. An
   angle sets the gradient's line (`from`, `to`, the model is unchanged) through the
@@ -2596,6 +2600,16 @@ artboard's first chunk; no new dependency.
   PowerPoint an animated SVG picture is its still PNG only, with no `asvg:svgBlip` (whether
   PowerPoint honours the file's `<style>` rules is unknown); a still SVG keeps both. Live
   thumbnails stay `<img>` as now.
+- **Patterns in placed artwork:** the canvas zooms by a CSS scale on a layer of its own
+  (`will-change`), and WebKit draws the tile of an SVG's `<pattern>` without that scale and the screen's, so
+  its pixels showed when zoomed in. There a picture on the editing canvas with a `<pattern>`
+  is laid out at its size in screen pixels and scaled back about its centre (`ImageBody.svelte`); one
+  with a Blur adjustment is not. Chromium and Firefox draw the tile at the size shown and
+  keep the layout. Exports draw a picture once, at its final size, and need nothing. Not
+  covered: a page's background picture and a shape's own pattern fill. Tests
+  (`ImageBody.test.ts`): `in WebKit a picture with a pattern is laid out at the zoomed size`,
+  `in Chromium a picture with a pattern keeps its layout at every zoom`; E2E
+  (`svg-artwork.spec.ts`): `a pattern in a placed SVG stays sharp when the canvas zooms in`.
 - **Text in placed artwork:** an SVG picture drawn as an image sees none of the page's
   fonts, so where Design, Slides and Video draw one into a picture (`mountRenderedPage`:
   PNG, JPG, PDF and Word page pictures, thumbnails, the video's still layers; the video's

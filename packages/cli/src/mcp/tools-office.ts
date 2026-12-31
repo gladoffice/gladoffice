@@ -384,6 +384,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       },
       'fingerprint',
       'author',
+      { key: 'region', description: 'of {date}, e.g. DE' },
       'password',
       'dry-run',
       'out',

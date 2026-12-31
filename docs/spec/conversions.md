@@ -2230,7 +2230,7 @@ a link to each: `detail.file_urls`) and `skipped` (`{ input, code, message, sugg
 converted, else the exit code of the first refusal's code. One input without `--out` or with a file `--out`
 behaves as before. Output names are unique in the batch (`a.pdf`, `a-2.pdf`), and an input of
 the batch in the out folder counts as taken, so even with `--force` no output replaces an input
-(`convert a.docx a.pdf --to docs=pdf --out .` writes `a-2.pdf`). The MCP `convert` tool takes `files` (an array of paths and globs) in
+(`convert a.docx a.pdf --to docs=pdf --out .` writes `a-2.pdf`; a PDF's page pictures beside an input `a-01.png` are `a-2-01.png`, …). Any other output that would land on an input, by name or through a link, is refused. The MCP `convert` tool takes `files` (an array of paths and globs) in
 place of `file` when there are several, `to` as above and `out` as the folder; its schema
 stays within the MCP budget (`packages/cli/tests/mcp.test.ts`), trimming descriptions where
 needed. `--recipe <file>` (MCP `recipe`) runs a recipe in place of `--to` (section 10.9).
