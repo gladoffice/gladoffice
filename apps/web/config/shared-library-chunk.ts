@@ -60,6 +60,7 @@ import {
   imageOutside,
   imageSize,
   imageText,
+  imageUseChunks,
   versionHistory,
 } from './shared-helpers'
 import { scene3dChunk } from './scene3d-chunks'
@@ -152,6 +153,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (imageAdjust.test(path)) return 'image-adjust'
   if (imageAnimation.test(path)) return 'image-animation'
   if (imageDialogs.test(path)) return 'image-dialogs'
+  // its small tools and panels, in four chunks by what is used together (config/shared-helpers.ts)
+  for (const [name, modules] of imageUseChunks) if (modules.test(path)) return name
   // one chunk per language of the image editor's late strings (config/shared-helpers.ts)
   const lateLocale = imageLateLocale.exec(path)?.[1]
   if (lateLocale) return `image-late-${lateLocale}`

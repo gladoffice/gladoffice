@@ -4766,6 +4766,13 @@ with a permissive licence); load everything on use.
   Warp Text and Layer Style. The readers and writers of animated files are one too
   (`image-animation`). Test: `the adjustment dialogs are one chunk, those only the editor loads
 another` (`apps/web/tests/shared-helpers.test.ts`).
+- **The small tools and panels are four chunks** (2026-12-31): `image-tools` (painting,
+  retouching, shapes, pen), `image-select` (selections, Crop, Liquify, Mesh Warp), `image-panels`
+  (Layers, History, the pop-up menus) and `image-looks` (the filter and look dialogs), each
+  loaded with the first of its parts used: 29 KB Brotli instead of 41 KB in 35 chunks. The whole
+  editor was over its budget by such small chunks, which compress badly apart. What a batch
+  recipe or the agent takes without the editor joins none of them. Test: `the image tools and
+panels are four chunks, without what a batch recipe takes` (`apps/web/tests/shared-helpers.test.ts`).
 - **Room in the first open** (2026-12-30; it was 104,141 B, over the cap of 102,400 B). A layer's
   pixels outside the canvas (`src/outside.ts`) had joined `long-actions`; the codec, the sizes
   and the texts import them too, and Batch convert, PDF and XPS load those without the editor, so
