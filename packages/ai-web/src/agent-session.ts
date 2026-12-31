@@ -83,6 +83,7 @@ const SAFE_ERROR = 'The editor request could not be completed.'
 const COMPACT_MESSAGES = 40
 const MAX_HISTORY_MESSAGES = 80
 const EDITOR_LOST = 'The editor did not respond.'
+const STAYS_BEFORE = 'The editor refused Redo; the document still shows Before.'
 const clone = <T>(value: T): T => structuredClone(value)
 /** Freeze session-owned data in place. A frozen object's children are already frozen. */
 const deepFreeze = <T>(value: T): T => {
@@ -471,8 +472,12 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
           const contextReply = await Promise.race([
             // on Before, the first edit would drop the run this conversation believes is there
             Promise.resolve(options.surface.listen?.({ show: 'after' }))
-              .catch(() => {})
-              .then(() => readContext(frozen.selectionId)),
+              .catch(() => undefined)
+              .then((heard) =>
+                heard?.ok && heard.value?.shown === 'before'
+                  ? { ok: false as const, code: 'forbidden' as const, message: STAYS_BEFORE }
+                  : readContext(frozen.selectionId),
+              ),
             new Promise<null>((resolve) => {
               run.endWait = () => resolve(null)
             }),

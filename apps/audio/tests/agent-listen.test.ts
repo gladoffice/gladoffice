@@ -114,6 +114,22 @@ it('a loop goes on in the same loop', async () => {
   expect(sources[1]).toMatchObject({ loop: true, loopStart: 1, loopEnd: 3, started: [0, 2] })
 })
 
+it('a pause inside a loop goes on from there on the other side', async () => {
+  const { run, listen, clock } = await openSound()
+  await run('r1', [quieter, { op: 'select', track: 't1', from: 1, to: 3 }])
+  click('transport.loop')
+  click('transport.play')
+  await vi.waitFor(() => expect(playing()).toHaveLength(1))
+  clock(1)
+  ui.handle!.playback!({ action: 'pause' })
+  flushSync()
+  await listen({ show: 'before' })
+  expect(playing()).toHaveLength(0)
+  click('transport.play')
+  await vi.waitFor(() => expect(playing()).toHaveLength(1))
+  expect(playing()[0]).toMatchObject({ loop: true, loopStart: 1, loopEnd: 3, started: [0, 2] })
+})
+
 it('a second past the end of the shorter side ends playback', async () => {
   const { run, listen, clock } = await openSound()
   await run('r1', [shorter])

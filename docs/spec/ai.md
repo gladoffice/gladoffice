@@ -659,7 +659,7 @@ takes both back`). When only the later part can be undone (the earlier is no lon
     _Save_ writes the side shown and leaves the row open. _Closing the tab_ asks about unsaved changes as always, about the side shown; the choice is not stored. _A new
     message_ to the dock's assistant shows After first, before it reads the document: the
     conversation holds that edit, and a run on Before would drop it for good at its first
-    edit. The row's buttons wait while a run works, and its first edit closes the old choice;
+    edit. An editor that refuses the step (the file is open in another window) fails the message. The row's buttons wait while a run works, and its first edit closes the old choice;
     a run that only reads leaves it open. An outside agent's run works on the side shown.
   - **Every edit shows the row**, one nobody hears too (a rename, a label): nothing compares
     the sound.
@@ -680,14 +680,14 @@ inside the run leaves its steps and offers nothing`, `an outside run keeps its s
 offers nothing`; (`apps/audio/tests/agent-listen.test.ts`)
     `Audio plays on at the same second when the side changes`, `there and back before the
 other side is made plays on from the same second`, `a second past the end of the
-shorter side ends playback`, `Save writes the side shown`, `Discard gives back the very same
+shorter side ends playback`, `a pause inside a loop goes on from there on the other side`, `Save writes the side shown`, `Discard gives back the very same
 tracks`; (`apps/music/tests/agent-listen.test.ts`)
     `Music switches between the score before and after a run`, `nothing is kept or
 discarded while the file is open in another window`,
     `the same place is the same bar and beat`, `a bar the other side does not have is the nearest
 one before it`; (`apps/music/tests/player-progressive.test.ts`) `the other side of an edit joins
 at the same bar`; (`packages/ai-web/tests/agent-session-transcript.test.ts`) `every message shows
-After first, and a Continue names the run it continues`; (`apps/web/tests/components/agent-dock.test.ts`)
+After first, and a Continue names the run it continues`, `a message sent while the editor stays on Before does not read the document`; (`apps/web/tests/components/agent-dock.test.ts`)
     `the row shows only while the editor offers a choice`, `Keep closes the row and gives the
 message field the focus`, `Discard is the run's Undo run`, `the row waits while a run works`; (`e2e/web/ai-listen.spec.ts`) `Audio: an AI edit is heard
 before and after, then discarded`, `Music: an AI edit is heard before and after, then

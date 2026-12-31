@@ -178,6 +178,21 @@ it('every message shows After first, and a Continue names the run it continues',
   expect(asked).toEqual(Array.from({ length: 4 }, () => ['listen after', 'inspect']).flat())
 })
 
+it('a message sent while the editor stays on Before does not read the document', async () => {
+  await setConfiguration(config)
+  const state = editor()
+  state.surface.listen = vi.fn(async () => ({
+    ok: true as const,
+    value: { runId: 'r1', shown: 'before' as const },
+  }))
+  const fetch = vi.fn<typeof globalThis.fetch>(async () => response('Done'))
+  const { agent } = session(fetch, state)
+  const result = await agent.send({ text: 'What is the tempo?' })
+  expect(result.error).toMatch(/refused Redo/)
+  expect(state.surface.inspect).not.toHaveBeenCalled()
+  expect(fetch).not.toHaveBeenCalled()
+})
+
 it('Undo run says so when only the later part of a continued run could be undone', async () => {
   await setConfiguration(config)
   const state = editor()
