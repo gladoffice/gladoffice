@@ -51,6 +51,22 @@ const ICS = [
   'END:VCALENDAR',
 ].join('\r\n')
 
+test('an all-day event on the first of a month opens at that month, also west of Greenwich', async () => {
+  vi.stubEnv('TZ', 'America/Los_Angeles')
+  try {
+    const day = ['BEGIN:VCALENDAR', 'BEGIN:VEVENT', 'DTSTART;VALUE=DATE:20260201', 'SUMMARY:Fair']
+    const text = [...day, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
+    const root = host()
+    const handle = await mountEditor(root, context(file(text, 'fair.ics')))
+    ;[...root.querySelectorAll('button')].find((b) => b.textContent === 'Month')!.click()
+    flushSync()
+    expect(root.querySelector('.vc-month-title')!.textContent).toBe('February 2026')
+    handle.dispose()
+  } finally {
+    vi.unstubAllEnvs()
+  }
+})
+
 test('a long calendar makes one date formatter for its list, not one for each event', async () => {
   const events = Array.from({ length: 300 }, (_, i) =>
     ICS.split('\r\n')

@@ -152,13 +152,46 @@ it('an opening that never ends gets the failure panel, and one that ends after a
     context.onOpeningProgress?.(false)
     vi.advanceTimersByTime(179_000)
     expect(tab.failure).toBeUndefined()
+    // Save As asked for meanwhile is not carried out minutes later
+    tab.saveOnMount = true
     vi.advanceTimersByTime(1000)
     expect(tab.failure).toBe(true)
+    expect(tab.failureSlow).toBe(true)
+    expect(tab.saveOnMount).toBeUndefined()
+    // a prompt that comes after all can be answered
+    context.onOpeningProgress?.(true)
+    expect(tab.failure).toBeUndefined()
+    context.onOpeningProgress?.(false)
+    vi.advanceTimersByTime(180_000)
     expect(tab.failureSlow).toBe(true)
     finish()
     await mounting
     expect(tab.mounted).toBe(true)
     expect(tab.failure).toBeUndefined()
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('an opening that fails after three minutes no longer says it may open, and Try again keeps the source files', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  try {
+    const tab = workspace.createTab('pdf')
+    tab.sources = [file]
+    let fail!: (error: Error) => void
+    const mounting = workspace.mountInPage(tab, document.createElement('div'), async () => ({
+      mountEditor: () => new Promise<EditorHandle>((_resolve, reject) => (fail = reject)),
+    }))
+    await vi.waitFor(() => expect(fail).toBeTypeOf('function'))
+    vi.advanceTimersByTime(180_000)
+    expect(tab.failureSlow).toBe(true)
+    fail(new TypeError('Failed to fetch dynamically imported module: /x.js'))
+    await mounting
+    expect(tab.failure).toBe(true)
+    expect(tab.failureSlow).toBe(false)
+    workspace.retryTab(tab)
+    await vi.waitFor(() => expect(workspace.workspace.tabs).not.toContain(tab))
+    expect(workspace.workspace.tabs.at(-1)!.sources).toEqual([file])
   } finally {
     vi.useRealTimers()
   }

@@ -60,17 +60,6 @@ export function formatDate(message: Message, lang: string): string {
   )
 }
 
-/** bytes as a string of one char per byte (latin1, exact for every byte) */
-export function binaryString(bytes: Uint8Array): string {
-  // spread, in larger steps and added up, a message with a 40 MB attachment took 4 s
-  const parts: string[] = []
-  for (let i = 0; i < bytes.length; i += 0x2000)
-    parts.push(
-      String.fromCharCode.apply(null, bytes.subarray(i, i + 0x2000) as unknown as number[]),
-    )
-  return parts.join('')
-}
-
 /** the bytes of a one-char-per-byte string */
 export function stringBytes(text: string): Uint8Array {
   const bytes = new Uint8Array(text.length)

@@ -34,8 +34,12 @@
     const now = new Date()
     let first = Infinity
     let last = -Infinity
-    for (const { start, end, rule } of events) {
-      first = Math.min(first, start.getTime())
+    for (const { start, end, rule, allDay } of events) {
+      // an all-day date is midnight UTC, the evening before in America
+      const from = allDay
+        ? new Date(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate())
+        : start
+      first = Math.min(first, from.getTime())
       const endless = rule && !rule.count && !rule.until
       last = Math.max(last, endless ? Infinity : (rule?.until ?? end.getTime()))
     }

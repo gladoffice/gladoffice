@@ -592,7 +592,9 @@ const cases: Case[] = [
           .getByRole('button', { name: 'Edit as a document' })
           .click()
         // Docs refuses Markdown that holds raw HTML (markdown-files.ts): failing safe is the outcome
-        const refused = page.getByRole('heading', { name: 'Could not open Hostile.md' })
+        const refused = page
+          .locator('.editor-error', { hasText: 'Could not open Hostile.md' })
+          .filter({ hasText: 'This document format could not be opened.' })
         const docs = await Promise.race([
           editorFrame(page),
           refused.waitFor({ timeout: 180_000 }).then(() => null),
