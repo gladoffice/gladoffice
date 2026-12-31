@@ -20,6 +20,8 @@ export const isAppDownload = (url: string) => url.startsWith(`blob:${APP_ORIGIN}
 
 const PERMISSIONS = new Set([
   'clipboard-sanitized-write',
+  // what is shared the person chooses each time (screen-share.ts)
+  'display-capture',
   'fullscreen',
   'local-fonts',
   'media',

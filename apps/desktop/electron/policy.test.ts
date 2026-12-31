@@ -73,6 +73,11 @@ describe('permissions', () => {
     expect(permissionAllowed('screen-wake-lock', 'https://example.com/')).toBe(false)
   })
 
+  it('only the app may ask what to share of the screen', () => {
+    expect(permissionAllowed('display-capture', 'app://gladoffice/')).toBe(true)
+    expect(permissionAllowed('display-capture', 'https://example.com/')).toBe(false)
+  })
+
   it('another origin, or a permission not on the list, is refused', () => {
     expect(permissionAllowed('local-fonts', 'gladoffice-content://localhost/show.html')).toBe(false)
     expect(permissionAllowed('local-fonts', 'app://other/')).toBe(false)

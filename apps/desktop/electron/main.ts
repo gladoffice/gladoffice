@@ -48,6 +48,8 @@ import {
 } from './policy'
 import { OFFLINE_SCHEME, OfflineStore, offlineUrl, type Tier } from './offline'
 import { NO_PINS, readPins, type Pins } from './offline-pins'
+import type { ScreenShare } from './screen-share'
+import { shareScreen } from './screen-share-menu'
 import { spellCommands, spellingNetwork, withoutSpelling } from './spell'
 import { Updates, packageKind, releaseWithFeed, type Fetch, type Updater } from './updates'
 import { PageRestarts } from './page-restarts'
@@ -157,6 +159,7 @@ const embeds = new EmbedPreview()
 const menuPaste = new MenuPaste()
 let agents: ReturnType<typeof guardedCommands> | undefined
 let quickbar: ReturnType<typeof startQuickBar> | undefined
+let share: ScreenShare<Electron.DesktopCapturerSource> | undefined
 // a recent file the quick bar opens waits until the page asks for it (quickbar_recent)
 let recent: { waiting: string | null; heard: boolean } = { waiting: null, heard: false }
 const guard = new CloseGuard()
@@ -650,6 +653,8 @@ function serveCommands(
     },
     phone_remote_show: (state: PhoneState) => phone.show(state),
     phone_remote_stop: () => void phone.stop(),
+    screen_pointer_start: () => share?.start() ?? false,
+    screen_pointer_stop: () => share?.stop() ?? [],
   }
   const gate = makeGate({ origin: APP_ORIGIN, addon: native, electron })
   ipcMain.handle('gladoffice:invoke', (event, command: unknown, args: unknown, body: unknown) =>
@@ -741,6 +746,7 @@ if (!app.requestSingleInstanceLock() || asksToClose(process.argv)) {
       await kept.store.switchRead
       spellingNetwork(session.defaultSession, !kept.store.noNetwork)
       protect(kept)
+      share = shareScreen(session.defaultSession, mainWindow)
       // a dictionary that arrives after the tabs asked: their answers were "accepted"
       session.defaultSession.on('spellcheck-dictionary-initialized', () =>
         send('spelling-changed', null),
