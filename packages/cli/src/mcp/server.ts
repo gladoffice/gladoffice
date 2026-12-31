@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { DESIGN_RULES } from '@gladoffice/artboard/agent/design-rules'
+import { DESIGN_RULES, DIRECTIONS } from '@gladoffice/artboard/agent/design-rules'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
@@ -57,6 +57,7 @@ const WORKFLOW = [
 const DESIGN = [
   "A new design or deck in a named style (a style id is its page name on gladoffice.com/styles, such as risograph): read style_prompt for it first (design_create takes style and returns it), write deck_start's style sheet from it, and follow it.",
   'Before a new design, page or deck, read the full design guide: guide("design", "design"); for a video also guide("design", "video-motion").',
+  DIRECTIONS,
   DESIGN_RULES,
 ]
 

@@ -1189,6 +1189,18 @@ unknown id fails with the closest ids before anything is written). A style's pro
 (`style_prompt`, purpose `ai`) carries the style only, no guide (owner decision, 2026-11-08;
 stylepick.md 8.1): the in-app agent has the full guide in its system prompt, and outside agents
 read it on demand.
+**Directions first** (2026-12-31; TODO, huashu-design ideas). Before a deck of 6 slides or more,
+a whole website or a film for which the user gave no style, brand, template or look, and did not
+say to just do it, an agent offers three short directions in one message and builds the chosen
+one: `DIRECTIONS` (`design-rules.ts`, under 1 KB). Each is three lines (its world; ground, colours
+and type; the signature move and the first page); the three differ in world, colour strategy and
+type, none is the usual look, one is bolder than expected. Where nobody can answer, the agent
+takes the one furthest from the usual look and names it. It is text alone: no control, no
+thumbnails, no request of its own. The in-app agent has it in its system prompt and outside
+agents in the MCP instructions, before `DESIGN_RULES`, and the design skill in its first step;
+the styles site's prompts leave it out, as they carry a style already. Acceptance: `the prompt
+offers three directions before a long design` (`surface-prompt.test.ts`), and the MCP
+instructions' test. Not measured with the design bench, whose briefs are answered in one shot.
 **The full design guide** (owner decisions, 2026-11-08). A blind test showed the
 template makers' `packages/templates/TASTE.md` (25 KB) designs a little better than the short
 rules, but it is too large to send every turn. `DESIGN_GUIDE`

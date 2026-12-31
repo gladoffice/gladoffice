@@ -3,7 +3,7 @@ name: gladoffice-design
 description: The GladOffice design guide for making a new visual piece look made for its subject instead of generated: slide decks, posters, flyers, social posts, cards, websites, app screens, documents, résumés and logos, in GladOffice or any other tool (HTML, PowerPoint, SVG, image models). Covers the brief, colour, type, composition, pictures, copy, banned AI tells, each kind of piece, a style prompt from GladOffice Styles, picture sources, and a review loop of render, look, fix and keep the better version. Use when asked to design, lay out or restyle something new; not for small edits to an existing design.
 license: Apache-2.0
 metadata:
-  version: 1.0.4
+  version: 1.0.5
 ---
 
 <!-- SPDX-License-Identifier: Apache-2.0 -->
@@ -15,7 +15,7 @@ The GladOffice design guide, the one the GladOffice app's own AI designs with. I
 
 ## Steps
 
-1. **Read [guide.md](guide.md) in full** before a new design, page, site, document or deck. Below is its short form; the guide decides where they differ. For a small edit to an existing piece, change only what the user named and keep its fonts, colours and layout.
+1. **Read [guide.md](guide.md) in full** before a new design, page, site, document or deck. Below is its short form; the guide decides where they differ. For a small edit to an existing piece, change only what the user named and keep its fonts, colours and layout. Directions first: before a new deck of 6 slides or more, a whole website or a film, when the user has given no style, brand, template or look and has not said to just do it, offer three short directions and wait for the choice; build nothing yet. Each direction is three lines: its name and the world it comes from; its ground, colours and typefaces; its signature move and what the first page shows. The three differ in world, colour strategy and type, none is the usual look for the kind, and one is bolder than the user expects. Where nobody can answer, take the one furthest from the usual look and name it in your answer. The chosen direction is settled: every page follows it.
 2. **Style.** When the user names a GladOffice style (its id is the page name on GladOffice Styles, `https://gladoffice.com/styles/<id>`, such as `risograph`), get its prompt first and follow it for colour, type, detail and pictures: `gladoffice guide style <id> --prompt [--kind deck|poster|site|doc|social|card]` (MCP: `style_prompt`), or the Prompt box on the style's page, which the user can copy (it already ends with this guide). The guide still decides the brief, composition, copy and review.
 3. **Pictures**, in this order:
    - the user's own pictures;

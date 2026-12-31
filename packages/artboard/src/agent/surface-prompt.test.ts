@@ -6,7 +6,7 @@ import { editor } from '../store/editorStore.svelte'
 import type { DocKind } from '../types'
 import { createDocument } from '../utils/factory'
 import { DESIGN_GUIDE, REVIEW_SHEET } from './design-guide'
-import { DESIGN_RULES } from './design-rules'
+import { DESIGN_RULES, DIRECTIONS } from './design-rules'
 import { createArtboardAgentSurface } from './surface'
 import { artboardTools } from './tools'
 
@@ -47,6 +47,12 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
 
   it('the prompt carries the shared design rules for a new design', async () => {
     expect(await prompt()).toContain(DESIGN_RULES)
+  })
+
+  it('the prompt offers three directions before a long design', async () => {
+    expect(await prompt()).toContain(DIRECTIONS)
+    expect(DIRECTIONS).toMatch(/three short directions and wait/)
+    expect(DIRECTIONS.length).toBeLessThan(1000)
   })
 
   it('the prompt carries the full design guide after the rules', async () => {

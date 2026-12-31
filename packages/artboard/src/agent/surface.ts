@@ -70,7 +70,7 @@ import {
 import { readMasters } from './master-ops'
 import { ui, type ExportPreset } from '../components/uiState.svelte'
 import { DESIGN_GUIDE } from './design-guide'
-import { DESIGN_RULES } from './design-rules'
+import { DESIGN_RULES, DIRECTIONS } from './design-rules'
 import { buildDesign, restyle } from './generate'
 import { measureText } from './measure-text'
 import { PICTURE_TYPES } from '@gladoffice/platform/picture-mediums.mjs'
@@ -524,7 +524,7 @@ export function createArtboardAgentSurface(
         ...(site() ? [SITE_PROMPT] : []),
         ...(store.documentNow.kind === 'site' ? [WEBSITE_SEMANTICS] : []),
         ...loadedGroups(store.documentNow).flatMap((g) => (g.prompt ? [g.prompt] : [])),
-        DESIGN_RULES,
+        `${DIRECTIONS}\n${DESIGN_RULES}`,
         `## Full design guide\n\n${DESIGN_GUIDE}`,
         ...(store.stylePicker
           ? [
