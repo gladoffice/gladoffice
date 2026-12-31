@@ -18,7 +18,6 @@
   import { SetArtboardCommand } from '../../store/project-commands'
   import type { Command, NodePropsPatch, NodePropsPatches } from '../../store/commands'
   import { SetKeyframeCommand } from '../../store/track-commands'
-  import { setNodesBone, toggleBendBone } from '../../store/bone-actions'
   import { BOOLEAN_MODES, booleanSelection, booleanShapeIds } from '../../store/boolean-actions'
   import { boneEntries, indentedName } from '../BonesPanel/tree'
   import ColorPicker from '../ColorPicker/ColorPicker.svelte'
@@ -29,7 +28,7 @@
   import KeyframeButton from './KeyframeButton.svelte'
   import NumberInput from '../NumberInput.svelte'
   import NumericProperty from './NumericProperty.svelte'
-  import { boneSection, handleKit } from '../../lazy-parts'
+  import { boneSection, handleKit, withHandles } from '../../lazy-parts'
   import { familyValue, loadTextFonts, textFaces } from '../../utils/text-fonts'
 
   const TEXT_ALIGNMENTS = [
@@ -819,7 +818,9 @@
             ]}
             onchange={(event) => {
               const value = event.currentTarget.value
-              if (value !== MIXED_BONE) setNodesBone(editor, selectedIds, value || null)
+              const ids = selectedIds
+              if (value !== MIXED_BONE)
+                withHandles((kit) => kit.setNodesBone(editor, ids, value || null))
             }}
           />
         </div>
@@ -845,8 +846,11 @@
                     label: `${bendWith.includes(entry.bone.id) ? '✓ ' : ''}${indentedName(entry)}`,
                   })),
               ]}
-              onchange={(event) =>
-                toggleBendBone(editor, selectedIds[0]!, event.currentTarget.value)}
+              onchange={(event) => {
+                const { value } = event.currentTarget
+                const id = selectedIds[0]!
+                withHandles((kit) => kit.toggleBendBone(editor, id, value))
+              }}
             />
           </div>
         {/if}

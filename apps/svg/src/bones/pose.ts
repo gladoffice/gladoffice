@@ -443,3 +443,10 @@ export function drawnMatrix(project: BoneProject, id: NodeId, worlds: BoneWorlds
     IDENTITY,
   )
 }
+
+/** The IK target that moves when `boneId` (a bone of that constraint's chain) is dragged. */
+export function ikTargetOf(project: BoneProject, boneId: BoneId): BoneId | null {
+  return (
+    validIk(project).find((constraint) => constraint.boneIds.includes(boneId))?.targetId ?? null
+  )
+}

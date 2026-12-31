@@ -6,6 +6,7 @@ import { flushSync } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '../App.svelte'
 import { bone, makeProject } from '../bones/testing'
+import { handleKit } from '../lazy-parts'
 import type { Project } from '../model/types'
 import { Editor } from '../store/editor.svelte'
 import { enterMode } from '../store/mode'
@@ -48,10 +49,12 @@ describe('Bone tool and bone shortcuts', { timeout: 30_000 }, () => {
     expect(editor.tool.active).toBe('select')
   })
 
-  it('Delete removes the selected bone', () => {
+  it('Delete removes the selected bone', async () => {
     const { editor, key } = setup(twoBones())
     editor.selection.selectBone('hand')
     key({ key: 'Delete' })
+    // the bone edits load with their first use (lazy-parts.ts, handleKit)
+    await handleKit.load()
     expect(editor.document.project.bones!.hand).toBeUndefined()
     expect(editor.selection.selectedBoneId).toBeNull()
   })
