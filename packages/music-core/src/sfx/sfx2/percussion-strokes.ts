@@ -94,7 +94,7 @@ export const ride = (c: Room, seconds: number, bell: number) =>
 
 // prettier-ignore
 const TOM: Modes = [
-  1.62, 0.36, 0.11, 2.2, 0.28, 0.09, 2.75, 0.26, 0.08, 3.6, 0.2, 0.06, 5.2, 0.14, 0.05,
+  1.62, 0.36, 0.12, 2.2, 0.34, 0.12, 2.75, 0.4, 0.12, 3.6, 0.34, 0.1, 5.2, 0.24, 0.07,
 ]
 export const tom = (c: Room, hz: number, length = 0.8) =>
   unit(
@@ -125,8 +125,8 @@ export function clap(c: Room): Signal {
 // struck a hand's width from the rim: the kettle's air tunes these to 2 : 3 : 4 : 5
 // prettier-ignore
 const KETTLE: Modes = [
-  1, 0.9, 0.85, 1.503, 0.6, 1, 1.985, 0.42, 0.75, 2.44, 0.26, 0.55, 2.94, 0.18, 0.4,
-  4.05, 0.08, 0.2,
+  1, 0.8, 0.85, 1.503, 0.6, 1, 1.985, 0.6, 0.8, 2.44, 0.5, 0.65, 2.94, 0.42, 0.5,
+  3.46, 0.3, 0.38, 4.05, 0.24, 0.3, 5.1, 0.14, 0.2,
 ]
 export const timpani = (c: Room, hz: number, seconds: number) =>
   unit(
@@ -144,15 +144,17 @@ const BARREL: Modes = [
 ]
 // prettier-ignore
 const HIDE = [
-  330, 0.8, 0.22, 0.001, 0.035, 900, 0.9, 0.16, 0.0008, 0.016, 2600, 0.8, 0.09, 0.0005, 0.006,
+  330, 0.8, 0.44, 0.001, 0.035, 900, 0.9, 0.32, 0.0008, 0.016, 2600, 0.8, 0.18, 0.0005, 0.006,
 ]
-/** a barrel drum with thick hide, struck by a heavy wooden stick */
+const RIM: Modes = [640, 0.4, 0.017, 980, 0.36, 0.015, 1460, 0.26, 0.013]
+/** a barrel drum with thick hide: a heavy wooden stick catches the rim with the head */
 export const taiko = (c: Room, hz: number, seconds: number) =>
   unit(
     blend(
       c,
-      [skin(c, seconds, hz, 0.22, 0.05, 0.3, [1, 0.12]), 1],
+      [skin(c, seconds, hz, 0.22, 0.05, 0.2, [1, 0.12]), 1],
       [ring(c, seconds, BARREL, { hz }), 1],
+      [ring(c, 0.25, RIM), 1],
       [hiss(c, 0.25, HIDE), 1],
     ),
   )

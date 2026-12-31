@@ -37,6 +37,13 @@ export function unit(x: Signal): Signal {
   return x
 }
 
+/** rounds the peak of a very short stroke, which otherwise keeps the whole sound quiet */
+export function press(x: Signal, drive: number): Signal {
+  unit(x)
+  for (let i = 0; i < x.length; i++) x[i] = Math.tanh(drive * x[i]!)
+  return x
+}
+
 interface Struck {
   /** what the modes' first numbers are ratios of */
   hz?: number
@@ -172,7 +179,7 @@ export function around(c: Room, x: Signal, seconds: number): Signal {
   const n = Math.round(seconds * c.sr)
   const out = x.slice(0, n)
   for (let i = n; i < x.length; i++) out[i % n] = out[i % n]! + x[i]!
-  for (let i = 0; i < n; i++) out[i] = Math.tanh(1.5 * out[i]!)
+  for (let i = 0; i < n; i++) out[i] = Math.tanh(1.9 * out[i]!)
   return out
 }
 

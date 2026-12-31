@@ -12,6 +12,7 @@ import {
   near,
   pattern,
   place,
+  press,
   ring,
   roll,
   room,
@@ -52,7 +53,7 @@ export const percussion: Sfx1Module[] = [
     room(c, place(c, s, [[0, kick(c), 1]]), 0.3, 0.09),
   ),
   sound('snare-drum', 'Snare drum', 'snare', 0.6, 'drum, beat, crack, hit', (c, s) =>
-    room(c, place(c, s, [[0, snare(c), 1]]), 0.5, 0.16),
+    room(c, place(c, s, [[0, press(snare(c), 2.4), 1]]), 0.5, 0.16),
   ),
   sound(
     'studio-clap',
@@ -60,10 +61,10 @@ export const percussion: Sfx1Module[] = [
     'stuclap',
     0.6,
     'hand clap, beat, drum machine, dance',
-    (c, s) => room(c, place(c, s, [[0, clap(c), 1]]), 0.45, 0.2),
+    (c, s) => room(c, place(c, s, [[0, press(clap(c), 2.4), 1]]), 0.45, 0.2),
   ),
   sound('hi-hat-closed', 'Closed hi-hat', 'hatclose', 0.25, 'cymbal, drum, tick, beat', (c, s) =>
-    hat(c, 0.035, s),
+    press(hat(c, 0.035, s), 2.4),
   ),
   sound('hi-hat-open', 'Open hi-hat', 'hatopen', 0.95, 'cymbal, drum, sizzle, beat', (c, s) =>
     hat(c, 0.26, s),
@@ -128,7 +129,7 @@ export const percussion: Sfx1Module[] = [
     'orchestra, deep, boom, drum',
     (c, s) => room(c, bassDrum(c, s), 2.2, 0.28),
   ),
-  sound('taiko', 'Taiko', 'taiko', 1.8, 'japanese, drum, epic, war, deep', (c, s) =>
+  sound('taiko', 'Taiko', 'taiko', 1.75, 'japanese, drum, epic, war, deep', (c, s) =>
     room(c, taiko(c, 84, s), 1.6, 0.3),
   ),
   sound('djembe', 'Djembe slap', 'djembe', 0.55, 'african, hand drum, slap, west africa', (c, s) =>
@@ -199,7 +200,7 @@ export const percussion: Sfx1Module[] = [
       [svf(knocks, c.sr, 'band', 2900, 4), 1],
       [svf(knocks, c.sr, 'band', 5200, 1.5), 0.6],
     )
-    return room(c, gourd, 0.35, 0.1)
+    return room(c, press(gourd, 2.4), 0.35, 0.1)
   }),
   sound('shaker', 'Shaker', 'shaker', 1.05, 'maraca, seeds, rattle, latin, rhythm', (c, s) => {
     const seeds = hiss(
@@ -224,10 +225,10 @@ export const percussion: Sfx1Module[] = [
     const run = [0, 0.066, 0.13, 0.192, 0.4, 0.466, 0.53, 0.592]
     const hits = run.map((at, i): Hit => [at, high[i % 3]!, 0.5 + 0.06 * (i % 4)])
     hits.push([0.26, low, 1], [0.8, low, 1], [0.8, high[0]!, 0.6])
-    return room(c, place(c, s, hits), 0.5, 0.14)
+    return room(c, press(place(c, s, hits), 2.8), 0.5, 0.14)
   }),
   sound('wood-block', 'Wood block', 'woodblck', 0.4, 'wood, knock, tock, rhythm', (c, s) =>
-    room(c, place(c, s, [[0, block(c, WOOD_BLOCK, 0.06), 1]]), 0.4, 0.09),
+    room(c, place(c, s, [[0, press(block(c, WOOD_BLOCK, 0.06), 2.4), 1]]), 0.4, 0.09),
   ),
   sound(
     'temple-block',
@@ -444,8 +445,8 @@ export const percussion: Sfx1Module[] = [
         unit(
           blend(
             c,
-            [skin(c, 0.9, hz, 0.35, 0.03, 0.12, [1, 0.35, 0.2, 0.08]), 1],
-            [hiss(c, 0.4, [260, 0.7, 0.2, 0.004, 0.03]), 1],
+            [skin(c, 0.9, hz, 0.35, 0.03, 0.12, [1, 0.45, 0.35, 0.3, 0.2, 0.1]), 1],
+            [hiss(c, 0.4, [300, 0.7, 0.4, 0.004, 0.03]), 1],
           ),
         )
       const [lub, dub] = [beat(62), beat(74)]

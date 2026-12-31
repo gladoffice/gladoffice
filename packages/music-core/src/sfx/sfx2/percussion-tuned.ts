@@ -59,7 +59,7 @@ const SHIPS_BELL: Modes = [
 // pairs a hertz or two apart: the slow throb that temple bells are cast for
 // prettier-ignore
 const TEMPLE_BELL: Modes = [
-  128, 1, 3, 129.4, 0.7, 3, 217, 0.5, 1.9, 218.7, 0.35, 1.9, 332, 0.42, 1.2, 334.2, 0.25, 1.2,
+  128, 1, 3, 129.4, 0.4, 3, 217, 0.5, 1.9, 218.7, 0.35, 1.9, 332, 0.42, 1.2, 334.2, 0.25, 1.2,
   471, 0.26, 0.8, 628, 0.2, 0.5, 829, 0.13, 0.3,
 ]
 
