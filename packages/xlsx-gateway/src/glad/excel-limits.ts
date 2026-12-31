@@ -5,6 +5,8 @@ import { splitFormulaForRewrite } from '../domain/formula-shift'
 const SHEET_NAME_MAX = 31
 export const CELL_TEXT_MAX = 32_767
 const FORMULA_MAX = 8_192
+/** The largest range a chart is read from; ours, not Excel's. */
+export const CHART_GRID_CELLS = 2_000
 
 /** Whether Excel takes `formula` as it is written, its long quoted texts in pieces. */
 export const fitsFormula = (formula: string): boolean =>

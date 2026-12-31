@@ -27,8 +27,6 @@ export function recordChartEdit(
       seriesColors: _colors,
       pointColors: _points,
       pointExplosions: _explosions,
-      seriesAxis: _axis,
-      trendlines: _trendlines,
       ...rest
     } = previous
     previous = rest

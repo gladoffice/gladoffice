@@ -2871,7 +2871,9 @@ written as UTF-8 before the open, under its standard name` (`apps/sheets/tests/p
     timeline, Edit PivotTable) builds its charts again in the same undo step, as Insert PivotChart
     would (`pivot-chart-replot.ts`): those made from it in this session, and those of the file that
     name it in `c:pivotSource`, on any sheet. When it still has as many series they keep their look;
-    otherwise a series keeps the colour of the one that had its name. A chart of the file whose
+    otherwise a series keeps the colour of the one that had its name. The one series of a chart of
+    one value is called after the value, and so is the chart's title when it was the same; a series
+    that takes its name from a cell keeps it, as Excel's do ("Total" in Excel's language). A chart of the file whose
     series cannot be replaced (Select Data refuses it too) keeps its cells then, and so does a chart
     the assistant made in this session, which is bound by the save. The screen draws a PivotChart as an ordinary chart,
     whose values follow the cells it names. Acceptance (`apps/sheets/tests/pivot-chart-save.test.ts`):
@@ -2883,7 +2885,9 @@ source`, `a chart whose PivotTable is not in the saved file is an ordinary chart
     (`apps/sheets/tests/pivot-chart-replot.test.ts`) `a new category of a refresh is in the chart, and
 Undo takes it out`, `a slicer leaves the grand total out, and a series that goes leaves the others
 their colour`, `a PivotChart of the file is built again too, one with other cells is not`,
-    `Edit PivotTable gives the chart the new rows`; CLI
+    `Edit PivotTable gives the chart the new rows`, `another value of as many cells names the series and the chart anew`,
+    `a series named by a cell stays Total (and Ergebnis), and so does the title`,
+    `a new set of series drops the settings of the old ones by number, Select Data does not`; CLI
     (`packages/cli/tests/xlsx-pivot-chart.test.ts`): `a chart of a whole PivotTable is its PivotChart,
 and follows its sheet’s name`.
   - **Part names in any letter case:** package part names are case-insensitive (Open
@@ -3964,11 +3968,16 @@ original local names`, `names-like-functions.test.ts`). The save splits validati
   (`packages/xlsx-gateway/tests/grow-references.test.ts`) the cases of `a table that grows`;
   (`apps/sheets/tests/reference-growth.test.ts`)
   `typing under a table takes references to its whole column along, with Undo and in the file`,
+  `lines inserted before and after a growth, and a renamed sheet, leave the file as the grid`,
+  `the Undo of a growth keeps a formula that was as long, also after a rename and its Undo`,
+  `the charts read all rows of the column again, also after an Undo`,
   `a formula written in the session grows, and comes back as it was`,
   `a calculated column that reads its whole column has one formula in all rows`,
   `the assistant’s addTableRow at the end takes them along too`;
   (`packages/cli/tests/xlsx-table-growth.test.ts`)
-  `addTableRow at the end takes references to the whole column along: cells, names and charts`.
+  `addTableRow at the end takes references to the whole column along: cells, names and charts`,
+  `a block moved in from another sheet before the growth is read as part of the column`,
+  `so does a table made in the same batch, and a row put in further up does not twice`.
   The save appends only the remaining difference after moves, using the current headers.
   A duplicate takes each file table's range at the time of copying. Later growth stays on the
   sheet where the entry was made.

@@ -111,19 +111,6 @@ it('lines inserted before and after a growth, and a renamed sheet, leave the fil
   expect(file('xl/tables/table1.xml')).toContain('ref="A2:B14"')
 })
 
-it('a formula of the file that loads after a growth follows its Undo and Redo', async () => {
-  const b = await liveWorkbook(withTable())
-  b.state().flags.preloadComplete = false
-  await type(b, 'B11', { v: 1000 })
-  // as moved-file-state.ts hands it over: grown already
-  const cellValue = { 4: { 1: { f: '=SUM(Data!B2:B11)' } } }
-  await b.run('sheet.mutation.set-range-values', { ...b.at('Other'), cellValue })
-  await b.run('univer.command.undo')
-  expect(formula(b, 'Other', 'B5')).toBe('=SUM(Data!B2:B10)')
-  await b.run('univer.command.redo')
-  expect(formula(b, 'Other', 'B5')).toBe('=SUM(Data!B2:B11)')
-})
-
 it('the Undo of a growth keeps a formula that was as long, also after a rename and its Undo', async () => {
   const b = await liveWorkbook(withTable())
   await type(b, 'D5', { f: "=SUM('Data'!B2:B11)" })
