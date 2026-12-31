@@ -997,6 +997,7 @@ export default {
   Sound: 'Suara',
   'Play sound': 'Putar suara',
   '{name} (from the file)': '{name} (dari file)',
+  'From a .gladsound file…': 'From a .gladsound file…',
   'Mute sounds': 'Bisukan suara',
   'By {author}': 'Oleh {author}',
   'Applause|sound': 'Tepuk tangan',

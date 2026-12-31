@@ -1001,6 +1001,7 @@ export default {
   Sound: 'Geluid',
   'Play sound': 'Geluid afspelen',
   '{name} (from the file)': '{name} (uit het bestand)',
+  'From a .gladsound file…': 'From a .gladsound file…',
   'Mute sounds': 'Geluiden dempen',
   'By {author}': 'Door {author}',
   'Applause|sound': 'Applaus',

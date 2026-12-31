@@ -993,6 +993,7 @@ export default {
   Sound: 'サウンド',
   'Play sound': 'サウンドを再生',
   '{name} (from the file)': '{name}（ファイルから）',
+  'From a .gladsound file…': 'From a .gladsound file…',
   'Mute sounds': 'サウンドをミュート',
   'By {author}': '作者：{author}',
   'Applause|sound': '拍手',

@@ -989,6 +989,7 @@ export default {
   Sound: 'צליל',
   'Play sound': 'השמעת צליל',
   '{name} (from the file)': '{name} (מהקובץ)',
+  'From a .gladsound file…': 'From a .gladsound file…',
   'Mute sounds': 'השתקת צלילים',
   'By {author}': 'מאת {author}',
   'Applause|sound': 'מחיאות כפיים',

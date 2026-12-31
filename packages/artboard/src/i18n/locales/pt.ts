@@ -1002,6 +1002,7 @@ export default {
   Sound: 'Som',
   'Play sound': 'Reproduzir som',
   '{name} (from the file)': '{name} (do arquivo)',
+  'From a .gladsound file…': 'From a .gladsound file…',
   'Mute sounds': 'Desativar sons',
   'By {author}': 'Por {author}',
   'Applause|sound': 'Aplausos',

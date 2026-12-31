@@ -998,6 +998,7 @@ export default {
   Sound: 'Звук',
   'Play sound': 'Воспроизвести звук',
   '{name} (from the file)': '{name} (из файла)',
+  'From a .gladsound file…': 'From a .gladsound file…',
   'Mute sounds': 'Отключить звуки',
   'By {author}': 'Автор: {author}',
   'Applause|sound': 'Аплодисменты',

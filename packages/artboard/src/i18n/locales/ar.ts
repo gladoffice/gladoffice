@@ -991,6 +991,7 @@ export default {
   Sound: 'صوت',
   'Play sound': 'تشغيل الصوت',
   '{name} (from the file)': '{name} (من الملف)',
+  'From a .gladsound file…': 'From a .gladsound file…',
   'Mute sounds': 'كتم الأصوات',
   'By {author}': 'بواسطة {author}',
   'Applause|sound': 'تصفيق',

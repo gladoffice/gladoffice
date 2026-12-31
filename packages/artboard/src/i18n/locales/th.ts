@@ -991,6 +991,7 @@ export default {
   Sound: 'เสียง',
   'Play sound': 'เล่นเสียง',
   '{name} (from the file)': '{name} (จากไฟล์)',
+  'From a .gladsound file…': 'From a .gladsound file…',
   'Mute sounds': 'ปิดเสียง',
   'By {author}': 'โดย {author}',
   'Applause|sound': 'เสียงปรบมือ',

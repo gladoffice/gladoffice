@@ -999,6 +999,7 @@ export default {
   Sound: 'Bunyi',
   'Play sound': 'Mainkan bunyi',
   '{name} (from the file)': '{name} (daripada fail)',
+  'From a .gladsound file…': 'From a .gladsound file…',
   'Mute sounds': 'Bisukan bunyi',
   'By {author}': 'Oleh {author}',
   'Applause|sound': 'Tepukan',

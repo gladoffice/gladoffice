@@ -1000,6 +1000,7 @@ export default {
   Sound: 'Suono',
   'Play sound': 'Riproduci suono',
   '{name} (from the file)': '{name} (dal file)',
+  'From a .gladsound file…': 'From a .gladsound file…',
   'Mute sounds': 'Disattiva suoni',
   'By {author}': 'Di {author}',
   'Applause|sound': 'Applausi',

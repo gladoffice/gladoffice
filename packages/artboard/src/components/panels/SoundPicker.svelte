@@ -1,18 +1,23 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { Play } from 'lucide'
+  import { blobToDataUrl } from '@gladoffice/platform/base64'
+  import { pickFile } from '../../export/images'
   import { t } from '../../i18n'
   import { locale } from '../../i18n/locale.svelte'
+  import { GLADSOUND_ACCEPT, renderedSound } from '../../media/gladsound'
   import { previewSound } from '../../sound/player'
   import { SFX, SOUND_LABELS, isSfxId, sfxInfo } from '../../sound/sounds'
   import type { EffectSound } from '../../types'
+  import { toast } from '../overlays.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
 
   /**
    * The Sound row of the Animate panel (docs/spec/sound-effects.md, UI): None, the built-in
    * sounds sorted by their label in the UI language, and an imported sound when the value is
-   * one; ▶ plays the chosen sound once. Picking never plays anything.
+   * one; ▶ plays the chosen sound once. Picking never plays anything. The last row takes a
+   * `.gladsound` file, kept as its WAV.
    */
   let {
     value,
@@ -27,6 +32,8 @@
 
   /** the option an imported sound shows as */
   const IMPORTED = 'imported'
+  /** the row that asks for a file */
+  const FILE = 'file'
   const options = $derived.by(() => {
     const lang = locale.current
     return SFX.map((s) => ({ id: s.id, label: t(SOUND_LABELS[s.id]) })).sort((a, b) =>
@@ -39,6 +46,18 @@
       ? t('By {author}', { author: sfxInfo(value).author })
       : '',
   )
+
+  async function chooseFile() {
+    const file = await pickFile(GLADSOUND_ACCEPT)
+    if (!file) return
+    try {
+      const wav = await renderedSound(file)
+      onChange({ name: file.name.slice(-200), src: await blobToDataUrl(wav) })
+    } catch {
+      toast(t('Could not import {name}', { name: file.name }))
+    }
+  }
+
   const selected = $derived(value === undefined ? '' : typeof value === 'string' ? value : IMPORTED)
 </script>
 
@@ -59,10 +78,13 @@
             ? [{ value: IMPORTED, label: t('{name} (from the file)', { name: value.name }) }]
             : []),
           ...options.map((o) => ({ value: o.id as string, label: o.label })),
+          { value: FILE, label: t('From a .gladsound file…') },
         ]}
+        action
         onchange={(e) => {
           const v = e.currentTarget.value
-          if (v === IMPORTED) return
+          if (v === selected) return
+          if (v === FILE) return void chooseFile()
           onChange(isSfxId(v) ? v : undefined)
         }}
       />

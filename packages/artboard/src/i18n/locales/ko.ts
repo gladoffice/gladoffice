@@ -993,6 +993,7 @@ export default {
   Sound: '소리',
   'Play sound': '소리 재생',
   '{name} (from the file)': '{name} (파일에서 가져옴)',
+  'From a .gladsound file…': 'From a .gladsound file…',
   'Mute sounds': '소리 끄기',
   'By {author}': '제작: {author}',
   'Applause|sound': '박수',
