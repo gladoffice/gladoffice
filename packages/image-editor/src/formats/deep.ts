@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // 16 bits a channel (docs/spec/image-editor.md, 16 bits a channel): the editor's pixels have 8, so
 // what a save keeps comes from the opened file's own samples (deep-file.ts), as long as the picture
-// is still that file under adjustments of single channels. This is the side that asks: whether an
-// opened file can be read again so, and what the layers above it do. Loaded for such a file only.
+// is still that file under adjustment layers. This is the side that asks: whether an opened file
+// can be read again so, and what the layers above it do. Loaded for such a file only.
 import { pngOrientation } from '@gladoffice/ooxml-repair/png'
 import { readPng16 } from '@gladoffice/platform/png16'
-import { adjustmentDef } from '../adjust/registry'
+import { MIXING } from '../adjust/maps'
+import { adjustmentDef, type AdjustmentDef } from '../adjust/registry'
 import type { PictureDoc } from '../doc'
+import { maskValue } from '../layers/mask-value'
 import { isAdvanced, type Layer, type Pixels } from '../pixels'
+import type { DeepStep } from './deep-file'
 import { tiffLayout16 } from './losses'
 import { showsAsStored } from './png-info'
-
-/** a table a channel: what each 16-bit sample becomes */
-export type Tables16 = [Uint16Array, Uint16Array, Uint16Array]
 
 /** a number that tells two pictures apart: any change of a pixel changes it */
 function printOf({ width, height, data }: Pixels): string {
@@ -40,33 +40,61 @@ export function deepPrint(file: Uint8Array, pixels: Pixels, stored = false): str
   return readable ? printOf(pixels) : undefined
 }
 
+/** whether an adjustment layer keeps 16 bits: not Threshold and Gradient map, whose results have few levels */
+export const keepsDeep = (def: Pick<AdjustmentDef, 'id' | 'tones'>) =>
+  !!def.tones || MIXING.has(def.id)
+
+/** a mask's weight a pixel */
+function weightsOf({ data }: Pixels): Uint8Array<ArrayBuffer> {
+  const out = new Uint8Array(data.length >> 2)
+  for (let p = 0; p < out.length; p++) out[p] = Math.round(maskValue(data, p) * 255)
+  return out
+}
+
+/** the layers as steps; those of single channels without a mask in a row are one */
+function stepsOf(layers: readonly Layer[]): DeepStep[] {
+  const steps: DeepStep[] = []
+  for (const { adjustment, mask, opacity } of layers) {
+    const { id, values } = adjustment!
+    const weights = mask?.visible ? weightsOf(mask.pixels) : undefined
+    const tones = adjustmentDef(id)!.tones?.(values)
+    if (!tones) {
+      steps.push({ id, values, opacity, weights })
+      continue
+    }
+    const last = steps.at(-1)
+    const under = !weights && last && 'tables' in last && !last.weights ? last.tables : undefined
+    if (under) steps.pop()
+    const tables = [0, 1, 2].map((c) =>
+      Float64Array.from({ length: 65536 }, (_, i) => {
+        const v = under ? under[c]![i]! : i / 257
+        const to = tones.reduce((x, step) => Math.min(255, Math.max(0, step[c]!(x))), v)
+        return v + (to - v) * opacity
+      }),
+    )
+    steps.push({ tables, weights })
+  }
+  return steps
+}
+
 /**
- * what the layers above the opened picture make of its samples, or none where a save has 8 bits:
- * its pixels changed, or anything lies above them but adjustments of single channels
+ * what the layers above the opened picture make of its samples, made when called, or none where a
+ * save has 8 bits: its pixels changed, or anything lies above them but adjustments that keep 16
  */
-export function deepTables(
+export function deepSteps(
   doc: Pick<PictureDoc, 'layers' | 'deep' | 'moved'>,
-): Tables16 | undefined {
+): (() => DeepStep[]) | undefined {
   const [base, ...above] = doc.layers as readonly Layer[]
   // turned or flipped, a picture of few levels can have the same 8-bit pixels and not the same samples
   if (doc.moved) return undefined
   if (!doc.deep || !base?.visible || base.opacity < 1 || base.text || base.outside) return undefined
   if (isAdvanced([base])) return undefined
-  const tables = [0, 1, 2].map(() => Float64Array.from({ length: 65536 }, (_, v) => v / 257))
-  for (const layer of above) {
-    if (layer.parent !== undefined || layer.kind === 'group') return undefined
-    if (!layer.visible) continue
-    const { adjustment, mask, blend, opacity } = layer
-    const steps = adjustment && adjustmentDef(adjustment.id)?.tones?.(adjustment.values)
-    if (!steps || mask || (blend && blend !== 'normal')) return undefined
-    tables.forEach((table, c) => {
-      for (let i = 0; i < table.length; i++) {
-        const v = table[i]!
-        const to = steps.reduce((x, step) => Math.min(255, Math.max(0, step[c]!(x))), v)
-        table[i] = v + (to - v) * opacity
-      }
-    })
+  if (above.some((l) => l.parent !== undefined || l.kind === 'group')) return undefined
+  const shown = above.filter((l) => l.visible)
+  for (const { adjustment, blend } of shown) {
+    const def = adjustment && adjustmentDef(adjustment.id)
+    if (!def || !keepsDeep(def) || (blend && blend !== 'normal')) return undefined
   }
   if (printOf(base.pixels) !== doc.deep) return undefined
-  return tables.map((table) => Uint16Array.from(table, (v) => Math.round(v * 257))) as Tables16
+  return () => stepsOf(shown)
 }

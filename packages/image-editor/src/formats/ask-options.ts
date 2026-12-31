@@ -39,7 +39,7 @@ export async function askOptions(
           measure: async (o: SaveOptions) => {
             // a file of 16 bits a channel takes too long to make for its size alone
             const deep = doc.deep && (type === 'image/tiff' || (type === 'image/png' && !o.colors))
-            if (deep && (await import('./deep')).deepTables(doc)) return undefined
+            if (deep && (await import('./deep')).deepSteps(doc)) return undefined
             const { encodeLayers } = await codec()
             return (await encodeLayers(doc.layers, doc.width, doc.height, type, o)).size
           },

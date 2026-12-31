@@ -6,11 +6,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { concat, pngChunk } from '@gladoffice/platform/png'
 import { readPng16, writePng16, type Rows16 } from '@gladoffice/platform/png16'
 import { adjustmentDef } from '../src/adjust/registry'
-import { autoLevels } from '../src/adjust/session.svelte'
+import { autoLevels, openAdjustment } from '../src/adjust/session.svelte'
 import { saveBytes } from '../src/codec'
 import { PictureDoc } from '../src/doc'
 import { resize } from '../src/doc-steps'
-import { deepPrint, deepTables } from '../src/formats/deep'
+import { deepPrint, deepSteps } from '../src/formats/deep'
 import { decodeTiff, readTiff16, writeTiff16 } from '../src/formats/tiff'
 import { addAdjustmentLayer, addMask, install } from '../src/layers/model'
 import type { Pixels } from '../src/pixels'
@@ -178,22 +178,35 @@ describe('a save of a picture opened with 16 bits a channel', () => {
     })
   })
 
-  it('has 8 bits after an edit of the pixels, a mask, another layer or adjustment, and 16 again after undo', () => {
+  it('has 8 bits after an edit of the pixels, another layer or blend mode, a mask of its own, and 16 again after undo', () => {
     const source = written(3, writePng16)
     const edits: ((doc: PictureDoc) => void)[] = [
       (doc) => doc.edit('fill' as never, (p) => (p.data[40]! ^= 1)),
-      (doc) => (layer(doc, 'levels'), addMask(doc, 1)),
+      (doc) => addMask(doc, 0),
       (doc) => doc.addLayer(solid(W, H, [0, 0, 0, 9]), 'a'),
-      (doc) => layer(doc, 'hueSaturation'),
+      (doc) => (layer(doc, 'levels').blend = 'multiply'),
     ]
     for (const edit of edits) {
       const doc = docOf(source)
-      expect(deepTables(doc)).toBeDefined()
+      expect(deepSteps(doc)).toBeDefined()
       edit(doc)
-      expect(deepTables(doc)).toBeUndefined()
+      expect(deepSteps(doc)).toBeUndefined()
       while (doc.history.canUndo) doc.undo()
-      expect(deepTables(doc)).toBeDefined()
+      expect(deepSteps(doc)).toBeDefined()
     }
+  })
+
+  it('single-channel layers in a row are one step, also over a mask', () => {
+    const doc = docOf(written(3, writePng16))
+    layer(doc, 'levels')
+    layer(doc, 'invertColors')
+    expect(deepSteps(doc)!()).toHaveLength(1)
+    layer(doc, 'hueSaturation')
+    layer(doc, 'levels')
+    addMask(doc, 4)
+    layer(doc, 'levels')
+    layer(doc, 'levels')
+    expect(deepSteps(doc)!()).toHaveLength(4)
   })
 
   it('has 8 bits where the browser converts the colours, and where the samples are not those shown', async () => {
@@ -226,9 +239,25 @@ describe('a save of a picture opened with 16 bits a channel', () => {
     )
     const { data } = doc.layers[0]!.pixels
     resize(doc, W, H, (p) => ({ ...p, data: data.slice() }), 'flipH')
-    expect(deepTables(doc)).toBeUndefined()
+    expect(deepSteps(doc)).toBeUndefined()
     doc.undo()
-    expect(deepTables(doc)).toBeDefined()
+    expect(deepSteps(doc)).toBeDefined()
+  })
+
+  it('a menu adjustment goes in as a layer with the selection as its mask, Threshold on the pixels', async () => {
+    const doc = docOf(written(3, writePng16))
+    doc.selection = new Uint8Array(W * H).fill(255, 0, 90)
+    const ctx = { doc, t: (key: string) => key, notice: vi.fn() } as unknown as ToolContext
+    await openAdjustment(ctx, 'desaturate')
+    expect(doc.layers).toHaveLength(2)
+    expect(doc.layers[1]!.mask!.pixels.data[0]).toBe(255)
+    expect(doc.layers[1]!.mask!.pixels.data[90 * 4]).toBe(0)
+    expect(deepSteps(doc)).toBeDefined()
+    doc.active = 0
+    const dialog = vi.fn()
+    await openAdjustment({ ...ctx, dialog } as unknown as ToolContext, 'threshold')
+    expect(dialog).toHaveBeenCalled()
+    expect(doc.layers).toHaveLength(2)
   })
 
   it('Auto Tone goes in as a Levels layer, and on the pixels once they have 8 bits', async () => {
@@ -238,7 +267,7 @@ describe('a save of a picture opened with 16 bits a channel', () => {
     const ctx = { doc, t: (key: string) => key, notice: vi.fn() } as unknown as ToolContext
     await autoLevels(ctx, 'autoTone')
     expect(doc.layers.map((l) => l.kind)).toEqual([undefined, 'adjustment'])
-    expect(deepTables(doc)).toBeDefined()
+    expect(deepSteps(doc)).toBeDefined()
     doc.undo()
     doc.addLayer(solid(W, H, [60, 90, 120, 255]), 'a')
     await autoLevels(ctx, 'autoTone')

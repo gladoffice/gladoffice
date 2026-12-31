@@ -6061,26 +6061,36 @@ whole-layer step in the history (capped at 256 MB) and a working copy.
 24 MP and touches every pixel loop, while the canvas shows 8 bits anyway. So the pixels edited stay
 8-bit, and the depth is kept where it matters: in the file written (next section).
 
-### 16 bits a channel (first step, 2026-12-31)
+### 16 bits a channel (2026-12-31)
 
 - **What stays 16-bit.** A PNG or TIFF of 16 bits a channel opens as before, at 8 bits. A Save, Save
   As, export or conversion to PNG (full colour) or TIFF has 16 bits when the bottom layer still has the pixels
-  that were opened and above it lie only hidden layers and adjustment layers of single channels, at Normal,
-  outside a group and without a mask: Brightness/Contrast, Levels, Curves, Invert colors, Temperature and tint, at any
-  layer opacity. The opened file's own samples are read again and go through those adjustments. Any
+  that were opened and above it lie only hidden layers and adjustment layers at Normal, outside a group, at any
+  layer opacity and with or without a mask: all adjustments but Threshold and Gradient map, whose results have few
+  levels anyway. The opened file's own samples are read again and go through those adjustments. Any
   other edit gives 8 bits; undoing it gives 16 again.
 - **How it is told.** `PictureDoc.deep` is a print (a checksum) of the pixels as opened; a save
   compares it with the bottom layer's. No flag follows the edits, so undo, redo and an
-  assistant's edits need nothing of their own. `deepTables` (`src/formats/deep.ts`) answers what the
-  layers make of a sample: one table of 65,536 values a channel, all layers in one, unrounded between them.
+  assistant's edits need nothing of their own. `deepSteps` (`src/formats/deep.ts`) answers what the
+  layers make of a sample, as a list of steps. Adjustments of single channels (Brightness/Contrast, Levels,
+  Curves, Invert colors, Temperature and tint) without a mask that follow each other are one step: a table of
+  65,536 values a channel, unrounded between them. One that mixes channels (`MIXING`, `src/adjust/maps.ts`)
+  or has a mask is a step of its own.
 - **One sum for both depths.** An adjustment of single channels is defined by its `tones` (0–255 in and out,
-  unrounded); its 8-bit table is made from the same function, so the canvas and the file cannot differ
-  by more than each layer's rounding.
+  unrounded), and its 8-bit table is made from the same function. The `apply` of one that mixes channels
+  takes 8-bit pixels or rows of 32-bit floats, and rounds for the 8-bit ones only. So canvas and
+  file differ by each layer's rounding, and by more only where an adjustment jumps between two
+  neighbouring colours, as HSL by colour does at a grey: its colour ranges fade in over the first
+  8-bit level of colour, or a grey's noise would show at 16 bits; at 8 bits that changes nothing.
+- **Masks** weigh a step a pixel, in 8 bits (`maskValue`), one byte a pixel; everything else is a few rows.
 - **The file.** `deepFile` (`src/formats/deep-file.ts`) runs in the formats worker and on the command
   line. PNG is read and written a row at a time (`@gladoffice/platform/png16`, on fflate), so 24 MP is
   never held whole; a TIFF is unpacked whole by UTIF.js. A noisy 24 MP PNG took 39 s and 165 MB on a
   busy computer (load 50, 2026-12-31), about half of it in fflate; the page stays free meanwhile, and the
-  save reports every 20 s, so the shell keeps waiting. The Save As card shows no size for such a file. The new file is grey where the source is
+  save reports every 20 s, so the shell keeps waiting. With another 24 MP PNG (64 MB, load 30 to 50, Bun) one
+  table took 24 s (32 s before the steps, so no slower), Hue/Saturation 34 s, with a mask 55 s, and
+  Invert, Hue/Saturation with a mask and Selective Color together 72 s; memory grew by 161, 288, 299 and
+  537 MB (169 MB before), of which the file written is 64 to 92 MB. The Save As card shows no size for such a file. The new file is grey where the source is
   and no adjustment tints it, has alpha where the source has, and no colour under transparent pixels. Info, EXIF,
   XMP and a TIFF's profile go with it as in every save.
 - **Files that keep 8 bits** and are told as before (What a file holds beside the picture): an
@@ -6092,8 +6102,8 @@ whole-layer step in the history (capped at 256 MB) and a working copy.
 - **In the tab.** The notice on opening says which edits keep the 16 bits (`lossDeep`), and the
   first Save does not ask where. The edit that ends them makes the next Save ask (`onSaveAsFirst`; not in a linked tab), and so
   does a tab restored from a recovery copy that has not got them. On such a
-  picture, without a selection, those adjustments of the Image menu and Auto Tone and Auto Color
-  go in as an adjustment layer above the active layer, as on the pixels they would end the 16 bits.
+  picture those adjustments of the Image menu and Auto Tone and Auto Color go in as an adjustment
+  layer above the active layer, a selection as its mask, as on the pixels they would end the 16 bits.
 - **CLI and MCP.** `image apply`, `convert` and recipes write 16 bits by the same rule and say `bits: 16` in
   `saved`; the ops keep them with `asLayer: true`. Otherwise `content_not_kept` warns, and
   `image apply` without `--out` refuses and names those ops. `image read` says which edits keep them.
@@ -6102,26 +6112,24 @@ whole-layer step in the history (capped at 256 MB) and a working copy.
 channels reads back sample for sample`, `a TIFF with its low byte first, white at zero or associated alpha is read
 as it looks`, `a PNG cut short is not read to its end`, `without an edit of its pixels keeps every sample, also
 from PNG to TIFF`, `takes adjustment layers at 16 bits, and at 8 bits the layer shows the same`, `has 8 bits
-after an edit of the pixels, a mask, another layer or adjustment, and 16 again after undo`, `has 8 bits where the
+after an edit of the pixels, another layer or blend mode, a mask of its own, and 16 again after undo`,
+  `single-channel layers in a row are one step, also over a mask`, `a menu adjustment goes in as a layer with the
+selection as its mask, Threshold on the pixels`, `has 8 bits where the
 browser converts the colours, and where the samples are not those shown`, `has 8 bits once turned, also
 where no 8-bit pixel changed`, `Auto Tone goes in as a
 Levels layer, and on the pixels once they have 8 bits`, `keeps no colour under transparent pixels`; (`tests/open-notices.test.ts`): `a file of 16 bits a channel keeps them under an adjustment, and
 an edit that ends them asks where`; (`packages/cli/tests/image-losses.test.ts`): `image apply keeps 16 bits a
 channel under adjustment layers, in place and as TIFF`.
 
-**Second step (design, 2026-12-31; not built).** Worth building, but only this much, about 250 lines:
+(`tests/deep-mix.test.ts`): `%s %j gives an 8-bit picture the same bytes as before` (hashes taken
+before 16 bits came in), `%s %j is saved at 16 bits, as the canvas shows it`, `Threshold and Gradient map have 8
+bits`, `a grey picture stays grey under them unless one tints it`, `a grey between two 8-bit levels takes a
+colour range no more than its colour is worth`, `keep the samples where they are black, and mix by their weight
+elsewhere`.
 
-- The adjustments that mix channels: Hue/Saturation, HSL by colour, Desaturate, Black & White, Color
-  Balance, Channel Mixer, Photo Filter and Selective Color, and masks on any of them. They are what a
-  photographer adds after Levels and Curves, and a mask is how a correction is kept to the sky.
-- Their `apply` already reckons in unrounded numbers and rounds only as it writes. It gets rows of 32-bit
-  floats (`Pixels` with a `Float32Array`) and writes unrounded; the 8-bit caller rounds. `deepTables` then gives a list of
-  steps instead of one table: single-channel ones still joined into tables, the others run on a row at a time,
-  each mixed in by its opacity and its mask's 8-bit weight. Memory stays a few rows.
-- Not worth it: Threshold and Gradient Map (their result has few levels), filters (they need
-  neighbours, so strips with margins, and their loops are 8-bit throughout), crop and turn alone (cheap on rows, but
-  the print then has to follow the geometry), and strokes or text (real 16-bit layers, the
-  table above).
+Not worth building: filters (they need neighbours, so strips with margins, and their loops are 8-bit
+throughout), crop and turn alone (cheap on rows, but the print then has to follow the geometry), and
+strokes or text (real 16-bit layers, the table above).
 
 ### Tiled canvas (built without a tile store)
 
@@ -6150,9 +6158,13 @@ own size any more. `src/editor/large-view.ts`, loaded with the first such pictur
 
 - the **whole picture reduced** by halvings to at most 2048 × 2048 px (16 MB), always up to date;
 - the **part in view**, in whole 256 px tiles, at the last halving that still gives every device
-  pixel a pixel of its own: at most about 3700 × 2500 px (37 MB) for a 1600 × 1000 view, and none
-  while the reduced picture is fine enough, as at the fit of a 50 MP picture. A 50 MP picture's
-  composite took 200 MB.
+  pixel a pixel of its own, and none while the reduced picture is fine enough, as at the fit of a
+  50 MP picture at pixel ratio 1. Measured in Chromium with a 50 MP picture in a 1600 × 1000 view
+  (2026-12-31): at most 3584 × 2304 px (33 MB) at pixel ratio 1 and 6656 × 4352 px (116 MB) at
+  pixel ratio 2, just above 25 %, where one device pixel shows almost two of the picture's each way;
+  50 MB at the fit, 33 MB at 50 % and 10 MB at 100 %. A pan past its edge holds the old and the new
+  one until the first is copied. Less would need a halving more, which is softer, or a resampling for
+  each zoom. A 50 MP picture's composite took 200 MB.
 
 A change is composited once, in strips of 1024 rows, and written into both, so a change of the
 whole picture holds no second whole picture. A pan or zoom composites only the tiles that come
