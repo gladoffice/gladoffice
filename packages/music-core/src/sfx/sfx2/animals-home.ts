@@ -5,6 +5,7 @@ import { buffer, hit, mix, noise, partials, shape, swell, tone, type Signal } fr
 import type { Sfx1Recipe } from '../sfx1/types'
 import {
   type Curve,
+  fork,
   type Points,
   TAU,
   line,
@@ -155,8 +156,8 @@ const meow = (
       0,
     ]),
     formants: [
-      [at([0, 480, 0.14, 600, 0.42, 1350, 0.65, 1150, 1, 620]), 170 * size, 1],
-      [at([0, 2000, 0.22, 2700, 0.5, 2100, 1, 1250]), 260 * size, 0.75],
+      [at([0, 480, 0.14, 600, 0.42, 1350, 0.65, 1150, 1, 620]), 170 * size ** 3, 1],
+      [at([0, 2000, 0.22, 2700, 0.5, 2100, 1, 1250]), 260 * size ** 2, 0.75],
       [at([0, 3500, 0.3, 4100, 1, 3400]), 400 * size, 0.3],
       [5600 * size, 600, 0.12],
     ],
@@ -189,7 +190,11 @@ const catPurr: Sfx1Recipe = (sr, rng, seconds) => {
         const u = (k + 0.5) / count
         const pulse = level(
           throat(
-            shape(noise(Math.round(0.075 * sr), rng), sr, hit(0.003, 0.007 + 0.002 * rng.next())),
+            shape(
+              noise(Math.round(0.075 * sr), fork(rng)),
+              sr,
+              hit(0.003, 0.007 + 0.002 * rng.next()),
+            ),
             sr,
             [
               [150, 90, 1.6],
@@ -215,7 +220,7 @@ const catPurr: Sfx1Recipe = (sr, rng, seconds) => {
     const t = i / sr / 2
     hush[i] = hush[i]! * (0.6 + 0.4 * Math.cos(TAU * (t - 0.28)))
   }
-  return joined(mix(out, hush, sr, 0, 0.07), sr)
+  return joined(mix(out, hush, sr, 0, 0.07), sr, 0.76)
 }
 
 const dogPanting: Sfx1Recipe = (sr, rng, seconds) => {
@@ -395,13 +400,15 @@ const horseNeigh: Sfx1Recipe = (sr, rng, seconds) => {
     [3300, 500, 0.4],
     [4500, 700, 0.2],
   ]
-  // the whinny holds two voices: folds near 200 Hz and a whistle in the larynx far above
+  // the whinny holds two voices: a whistle in the larynx, and the folds near 200 Hz, which
+  // stay under it until it gives out
   const f = line([0, 750, 0.14, 1300, 0.45, 1650, 0.9, 1450, 1.4, 1000, 1.8, 640])
   const tremble = line([0, 0, 0.35, 0.15, 0.9, 1])
-  const rate = 10.5
-  const chop: Curve = (t) => 1 - 0.75 * tremble(t) * (0.5 + 0.5 * Math.cos(TAU * rate * t))
+  // the trembling slows from 12 to 7 times a second
+  const turn: Curve = (t) => TAU * (12 * t - 1.25 * t * t)
+  const chop: Curve = (t) => 1 - 0.75 * tremble(t) * (0.5 + 0.5 * Math.cos(turn(t)))
   const high = voice(sr, rng, seconds, {
-    f0: (t) => f(t) * (1 + 0.08 * tremble(t) * Math.sin(TAU * rate * t)),
+    f0: (t) => f(t) * (1 + 0.08 * tremble(t) * Math.sin(turn(t))),
     amp: times(line([0, 0, 0.08, 0.7, 0.45, 1, 1.2, 0.75, 1.85, 0]), chop),
     formants: mouth,
     tilt: 1.1,
@@ -409,14 +416,25 @@ const horseNeigh: Sfx1Recipe = (sr, rng, seconds) => {
     rough: 0.12,
   })
   const low = voice(sr, rng, seconds, {
-    f0: line([0, 170, 0.4, 250, 1.2, 215, seconds, 110]),
-    amp: times(line([0, 0, 0.1, 0.45, 1, 0.6, 1.6, 1, 2, 0.6, seconds, 0]), chop),
+    f0: line([0, 170, 0.4, 250, 1.2, 215, 2, 120]),
+    amp: times(line([0, 0, 0.1, 0.35, 1.3, 0.35, 1.6, 1, 1.85, 0.6, 2, 0]), chop),
     formants: mouth,
     tilt: 0.7,
     breath: 0.4,
     rough: 0.4,
   })
-  return mix(high, low, sr, 0, 0.8)
+  const snort = breathNoise(
+    sr,
+    rng,
+    0.32,
+    [
+      [480, 200, 1],
+      [1300, 400, 0.7],
+      [2700, 900, 0.4],
+    ],
+    times(line([0, 0, 0.05, 1, 0.16, 0.7, 0.32, 0]), pulsing(25, 0.85)),
+  )
+  return mix(mix(high, low, sr, 0, 0.8), snort, sr, 1.87, 0.55)
 }
 
 const horseGallop: Sfx1Recipe = (sr, rng, seconds) => {
@@ -457,7 +475,7 @@ const horseGallop: Sfx1Recipe = (sr, rng, seconds) => {
         gain * (0.88 + 0.12 * rng.next()),
       )
     }
-  return joined(mix(out, air(sr, rng, seconds, 300, 2500), sr, 0, 0.02), sr)
+  return joined(mix(out, air(sr, rng, seconds, 300, 2500), sr, 0, 0.02), sr, 1.64)
 }
 
 const rooster: Sfx1Recipe = (sr, rng, seconds) =>
@@ -550,7 +568,7 @@ const chicks: Sfx1Recipe = (sr, rng, seconds) => {
         gain * (0.7 + 0.3 * rng.next()),
       )
     }
-  return joined(mix(out, air(sr, rng, seconds, 400, 5000), sr, 0, 0.02), sr)
+  return joined(mix(out, air(sr, rng, seconds, 400, 5000), sr, 0, 0.02), sr, 1.02)
 }
 
 const duckQuack: Sfx1Recipe = (sr, rng, seconds) => {

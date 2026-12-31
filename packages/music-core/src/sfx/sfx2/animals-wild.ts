@@ -9,6 +9,7 @@ import {
   TAU,
   line,
   wander,
+  fork,
   overload,
   voice,
   breathNoise,
@@ -100,7 +101,7 @@ const frogsNight: Sfx1Recipe = (sr, rng, seconds) => {
   }
   const wet = outdoors(out, sr, rng, 0.5, 0.5, true)
   mix(wet, air(sr, rng, seconds, 200, 1200), sr, 0, 0.03)
-  return joined(mix(wet, air(sr, rng, seconds, 4200, 5200), sr, 0, 0.035), sr)
+  return joined(mix(wet, air(sr, rng, seconds, 4200, 5200), sr, 0, 0.035), sr, 2.62)
 }
 
 const beeBuzz: Sfx1Recipe = (sr, rng, seconds) => {
@@ -147,17 +148,18 @@ const mosquito: Sfx1Recipe = (sr, rng, seconds) => {
 const cicadas: Sfx1Recipe = (sr, rng, seconds) => {
   const long = seconds + LOOP_FADE
   const out = buffer(long, sr)
-  for (const [centre, clicks, swells, turn, gain] of [
-    [4700, 118, 2, 0, 1],
-    [5600, 143, 3, 0.4, 0.75],
-    [6700, 171, 2, 0.6, 0.5],
+  // all three are at the top of a swell at 0, where the loop joins
+  for (const [centre, clicks, swells, gain] of [
+    [4700, 118, 2, 1],
+    [5600, 143, 3, 0.75],
+    [6700, 171, 1, 0.5],
   ] as const) {
     // each tymbal click rings the hollow abdomen
-    const x = noise(out.length, rng)
+    const x = noise(out.length, fork(rng))
     shape(x, sr, (t) => {
       const u = (clicks * t) % 1
-      const slow = 0.5 + 0.5 * Math.cos(TAU * ((swells * t) / seconds + turn))
-      return Math.exp(-6 * u) * (0.3 + 0.7 * slow) * (0.72 + 0.28 * Math.sin(TAU * 9 * t))
+      const slow = 0.5 + 0.5 * Math.cos((TAU * swells * t) / seconds)
+      return Math.exp(-6 * u) * (0.3 + 0.7 * slow) * (0.72 + 0.28 * Math.cos(TAU * 9 * t))
     })
     mix(out, svf(svf(x, sr, 'band', centre, 5), sr, 'band', centre * 1.04, 3), sr, 0, gain)
   }
@@ -251,10 +253,15 @@ const lionRoar: Sfx1Recipe = (sr, rng, seconds) => {
 
 const elephant: Sfx1Recipe = (sr, rng, seconds) => {
   const sway = wander(rng, 20, seconds)
-  const f = line([0, 300, 0.12, 430, 0.5, 560, 1, 530, seconds, 330])
+  const f = line([0, 330, 0.06, 470, 0.35, 590, 0.75, 540, 1.1, 430, seconds, 290])
+  const torn = line([0.3, 0, 0.5, 1])
   const x = voice(sr, rng, seconds, {
     f0: (t) => f(t) * (1 + 0.03 * sway(t)),
-    amp: line([0, 0, 0.05, 0.6, 0.45, 1, 1.1, 0.8, seconds, 0]),
+    // a hard start; then the air in the trunk flutters
+    amp: times(
+      line([0, 0, 0.02, 0.85, 0.3, 1, 0.8, 0.85, 1.2, 0.35, seconds, 0]),
+      (t) => 1 - 0.65 * torn(t) * (0.5 + 0.5 * Math.cos(TAU * 27 * t)),
+    ),
     // blown through the trunk: brassy, its upper harmonics as strong as the first
     formants: [
       [650, 300, 0.8],
@@ -264,8 +271,8 @@ const elephant: Sfx1Recipe = (sr, rng, seconds) => {
     ],
     tilt: 0.25,
     breath: 0.45,
-    rough: 0.6,
-    sub: 0.25,
+    rough: 1,
+    sub: 0.5,
   })
   return outdoors(x, sr, rng, 0.35, 0.2)
 }
@@ -273,19 +280,21 @@ const elephant: Sfx1Recipe = (sr, rng, seconds) => {
 const monkey: Sfx1Recipe = (sr, rng, seconds) => {
   const out = buffer(seconds, sr)
   const calls = [
-    [0, 0.17, 330, 0],
-    [0.3, 0.17, 360, 0],
-    [0.58, 0.17, 400, 0.15],
-    [0.84, 0.17, 460, 0.4],
-    [1.08, 0.18, 620, 1],
-    [1.31, 0.18, 720, 1],
-    [1.54, 0.18, 760, 1],
-    [1.78, 0.24, 700, 1],
+    [0, 0.2, 330, 0, 0.13],
+    [0.33, 0.18, 365, 0, 0.11],
+    [0.62, 0.17, 405, 0.15, 0.09],
+    [0.88, 0.15, 470, 0.4, 0.07],
+    [1.1, 0.15, 620, 1, 0.05],
+    [1.3, 0.14, 740, 1, 0.04],
+    [1.48, 0.17, 780, 1, 0.05],
+    [1.7, 0.3, 860, 1, 0.1],
   ] as const
-  // from a round "oo" to an open "ah", with the breath drawn in between
-  for (const [at, length, pitch, open] of calls) {
+  // from a round "oo" to an open "ah", faster and faster, with the breath drawn in between
+  for (const [k, [at, length, pitch, open, gap]] of calls.entries()) {
+    // the last two break upwards into a scream
+    const peak = k > 5 ? 1.55 : 1.12
     const call = voice(sr, rng, length, {
-      f0: line([0, pitch * 0.82, length * 0.4, pitch * 1.12, length, pitch * 0.85]),
+      f0: line([0, pitch * 0.82, length * 0.45, pitch * peak, length, pitch * (peak - 0.27)]),
       amp: swell(length, 0.7),
       formants: [
         [430 + 620 * open, 160 + 100 * open, 1],
@@ -301,12 +310,12 @@ const monkey: Sfx1Recipe = (sr, rng, seconds) => {
     const gasp = breathNoise(
       sr,
       rng,
-      0.1,
+      gap,
       [
         [900 + 400 * open, 400, 1],
         [2200, 700, 0.6],
       ],
-      swell(0.1),
+      swell(gap),
     )
     mix(out, gasp, sr, at + length, 0.12 + 0.05 * open)
   }
@@ -425,7 +434,7 @@ export const wildAnimals: Sfx2Sound[] = [
     ['lion', 'roar', 'tiger', 'savanna', 'wild'],
     lionRoar,
   ),
-  animal('elephant', 'Elephant', 'elephant', 1.7, ['trumpet', 'trunk', 'safari', 'wild'], elephant),
+  animal('elephant', 'Elephant', 'elephant', 1.6, ['trumpet', 'trunk', 'safari', 'wild'], elephant),
   animal(
     'monkey',
     'Monkey',

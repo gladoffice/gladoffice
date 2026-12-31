@@ -188,7 +188,7 @@ const dawnBirds: Sfx1Recipe = (sr, rng, seconds) => {
     sing(rng.next() * seconds, [0, f, 0.03, f * 1.35, 0.09, f * 0.9], 0.22, [1, 0.3, 0.12])
   }
   const all = outdoors(out, sr, rng, 0.8, 0.8, true)
-  return joined(mix(all, air(sr, rng, seconds, 300, 2500), sr, 0, 0.03), sr)
+  return joined(mix(all, air(sr, rng, seconds, 300, 2500), sr, 0, 0.03), sr, 0.42)
 }
 
 const wings: Sfx1Recipe = (sr, rng, seconds) => {

@@ -4,7 +4,7 @@
  * vocal folds and breath noise, through formants that move as the mouth opens and closes),
  * whistled notes, the open air and the joins of loops.
  */
-import type { Random } from '../../synth/prng'
+import { mulberry32, type Random } from '../../synth/prng'
 import { buffer, lowpass, mix, noise, shape, svf, swell, tone, type Signal } from '../dsp'
 import { LOOP_FADE, seamless } from '../loop'
 import type { Sfx1Info, Sfx1Recipe } from '../sfx1/types'
@@ -60,6 +60,24 @@ export function wander(rng: Random, count: number, seconds: number): Curve {
   }
 }
 
+/**
+ * Randomness of its own for noise: the sound's generator gives one number whatever the sample
+ * rate, so its events stay the same at every rate.
+ */
+export const fork = (rng: Random): Random => mulberry32(Math.floor(rng.next() * 2 ** 32))
+
+/** `f` asked every 16 samples, with straight lines between: a call's curves are slow */
+function sampled(f: Curve, n: number, sr: number): Signal {
+  const out = new Float64Array(n)
+  let next = f(0)
+  for (let i = 0; i < n; i += 16) {
+    const from = next
+    next = f((i + 16) / sr)
+    for (let j = 0; j < 16 && i + j < n; j++) out[i + j] = from + ((next - from) * j) / 16
+  }
+  return out
+}
+
 /** centre (Hz), bandwidth (Hz), level */
 export type Formant = readonly [number | Curve, number, number]
 
@@ -106,14 +124,20 @@ export function throat(x: Signal, sr: number, formants: readonly Formant[]): Sig
 export function voice(sr: number, rng: Random, seconds: number, v: Voice): Signal {
   const { tilt = 1, breath = 0.1, rough = 0.1, sub = 0 } = v
   const x = buffer(seconds, sr)
-  const top = Math.min(sr * 0.45, 11_000)
+  const air = fork(rng)
+  const cords = fork(rng)
+  const pitch = sampled(v.f0, x.length, sr)
+  const amp = sampled(v.amp, x.length, sr)
+  // harmonics far above the last formant are not heard
+  const last = v.formants.map(([f]) => (typeof f === 'number' ? f : f(seconds / 2)))
+  const top = Math.min(sr * 0.45, 9000, 1.8 * Math.max(...last))
   const gains = Float64Array.from({ length: 400 }, (_, k) => (k + 1) ** -tilt)
   let phase = 0
   let pace = 1
   let loud = 1
   let odd = false
   for (let i = 0; i < x.length; i++) {
-    const f = Math.max(20, v.f0(i / sr)) * pace
+    const f = Math.max(20, pitch[i]!) * pace
     const twoC = 2 * Math.cos(phase)
     let previous = 0
     let current = Math.sin(phase)
@@ -127,19 +151,21 @@ export function voice(sr: number, rng: Random, seconds: number, v: Voice): Signa
       current = next
     }
     const open = 0.35 + 0.65 * (0.5 + 0.5 * Math.cos(phase))
-    x[i] = sum * loud + (rng.next() * 2 - 1) * breath * open * 2
+    x[i] = sum * loud + (air.next() * 2 - 1) * breath * open * 2
     const before = phase
     phase += (TAU * f) / sr
     // between two pulses the source is at rest: the only place where a change makes no click
     if (before < Math.PI && phase >= Math.PI) {
       odd = !odd
-      pace = 1 + 0.07 * rough * Math.max(-2, Math.min(2, rng.gaussian()))
-      loud = (1 - 0.6 * rough * rng.next()) * (odd ? 1 - sub : 1)
+      pace = 1 + 0.07 * rough * Math.max(-2, Math.min(2, cords.gaussian()))
+      loud = (1 - 0.6 * rough * cords.next()) * (odd ? 1 - sub : 1)
     }
     if (phase >= TAU) phase -= TAU
   }
   // a little of the source passes unshaped, or nothing would be left above the last formant
-  return level(shape(mix(throat(x, sr, v.formants), x, sr, 0, 0.025), sr, v.amp))
+  const out = mix(throat(x, sr, v.formants), x, sr, 0, 0.025)
+  for (let i = 0; i < out.length; i++) out[i] = out[i]! * amp[i]!
+  return level(out)
 }
 
 /** noise through resonances under an envelope, its peak at 1: breath, wings, hisses */
@@ -149,7 +175,7 @@ export const breathNoise = (
   seconds: number,
   formants: readonly Formant[],
   amp: Curve,
-): Signal => level(shape(throat(noise(Math.round(seconds * sr), rng), sr, formants), sr, amp))
+): Signal => level(shape(throat(noise(Math.round(seconds * sr), fork(rng)), sr, formants), sr, amp))
 
 /** the points with their times and values multiplied */
 export const scaled = (points: Points, time: number, value: number): Points =>
@@ -168,10 +194,10 @@ export function whistle(
 
 /** mixes into a loop: what passes the end goes on at the start */
 export function around(out: Signal, src: Signal, sr: number, at: number, gain = 1): void {
-  const start = Math.round(at * sr)
+  let j = Math.round(at * sr) % out.length
   for (let i = 0; i < src.length; i++) {
-    const j = (start + i) % out.length
     out[j] = out[j]! + src[i]! * gain
+    if (++j === out.length) j = 0
   }
 }
 
@@ -196,35 +222,18 @@ export function outdoors(
   return out
 }
 
-/**
- * A loop turned so that its join falls inside a sound, never on the edge of one: the place
- * where the quieter of the 50 ms before and after is the loudest.
- */
-export function joined(x: Signal, sr: number): Signal {
-  const hop = Math.round(0.01 * sr)
-  const power = Array.from({ length: Math.floor(x.length / hop) }, (_, k) =>
-    x.subarray(k * hop, (k + 1) * hop).reduce((sum, v) => sum + v * v, 0),
-  )
-  const five = (k: number) => {
-    let sum = 0
-    for (let j = 0; j < 5; j++) sum += power[(k + j + power.length) % power.length]!
-    return sum
-  }
-  let best = 0
-  let most = -1
-  for (let k = 0; k < power.length; k++) {
-    const least = Math.min(five(k - 5), five(k))
-    if (least > most) [best, most] = [k, least]
-  }
+/** a loop turned to start `at` seconds in: a place inside a sound, so that no edge lies on the join */
+export function joined(x: Signal, sr: number, at: number): Signal {
+  const from = Math.round(at * sr)
   const out = new Float64Array(x.length)
-  out.set(x.subarray(best * hop))
-  out.set(x.subarray(0, best * hop), x.length - best * hop)
+  out.set(x.subarray(from))
+  out.set(x.subarray(0, from), x.length - from)
   return out
 }
 
 /** quiet noise between two frequencies under a loop, so that its pauses are air, not silence */
 export function air(sr: number, rng: Random, seconds: number, low: number, high: number): Signal {
-  const x = noise(Math.round((seconds + LOOP_FADE) * sr), rng)
+  const x = noise(Math.round((seconds + LOOP_FADE) * sr), fork(rng))
   return level(seamless(svf(svf(x, sr, 'low', high), sr, 'high', low), sr, seconds))
 }
 
