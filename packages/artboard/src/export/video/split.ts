@@ -594,8 +594,8 @@ export function splitLayers(
       .filter(({ s }) => s.kind !== 'media' && layer.chain.includes(keyOf(s)))
       .map(({ s, at }) => ({ s, from: at, to: at + spanOf(s) }))
     const stays = Math.min(...own.flatMap(({ s, to }) => (s.seg?.i && s.hold ? [to] : [])))
+    if (!Number.isFinite(stays)) continue
     const later = own.filter(({ to }) => to >= stays)
-    if (!later.length) continue
     const ends = later.map(({ to }) => to).sort((a, b) => b - a)
     ;(layer.sampled ??= []).push(
       ...later.map(({ from, to }) => ({ from, to })),

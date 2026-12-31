@@ -81,9 +81,10 @@ function playsWhole(
 
 /** ms the letters of a text wait for one another in a preset the page plays by letters */
 function textWait(el: CanvasElement | undefined, a: SlideAnimation): number {
-  const key = !a.presetXml && el?.type === 'text' && !el.warp && playedAs(a)?.key
-  const program = key && presetProgram(a.effect, a.variant)
-  if (!program) return 0
+  if (a.presetXml || el?.type !== 'text' || el.warp) return 0
+  const key = playedAs(a)?.key
+  const program = presetProgram(a.effect, a.variant)
+  if (!key || !program) return 0
   return lettersWait(letterWait(program, key, a.durationMs), textOf(el, a.paragraph ?? undefined))
 }
 

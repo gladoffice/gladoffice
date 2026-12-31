@@ -269,14 +269,10 @@ export function artboardPieces(
     for (const t of textNodes(el)) {
       const made: HTMLElement[] = []
       for (const g of segment(t.data, 'grapheme')) {
-        const last = made[made.length - 1]
-        if (g.w < 0 && last) last.textContent += g.s
-        else {
-          const span = document.createElement('span')
-          span.textContent = g.s
-          made.push(span)
-          if (g.w >= 0) units.push([span])
-        }
+        let span = made[made.length - 1]
+        if (g.w >= 0 || !span) made.push((span = document.createElement('span')))
+        span.textContent += g.s
+        if (g.w >= 0) units.push([span])
       }
       t.replaceWith(...made)
       undos.push(() => {

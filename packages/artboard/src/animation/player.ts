@@ -537,11 +537,11 @@ export function artboardPlayer(
   }
   /** the letters whose look has changed (`seg.i`), again in a text that was put back or split anew */
   function relay(el: HTMLElement) {
-    for (const r of runs) {
-      const i = r.nodes.indexOf(el)
-      if (P && r.s.seg && r.s.seg.i && (r.anims[i] || []).length)
-        r.anims[i] = P.mount(el, r.s, time() - r.at)
-    }
+    for (const r of runs)
+      r.nodes.forEach((n, i) => {
+        if (n === el && P && r.s.seg?.i && r.anims[i]?.length)
+          r.anims[i] = P.mount(el, r.s, time() - r.at)
+      })
   }
   /** an entrance starts on a node: an exit it was still playing would take it away again */
   function show(run: Run, el: HTMLElement) {
@@ -601,7 +601,7 @@ export function artboardPlayer(
       // the mask
       if (moving && P && (s.seg || s.mask || s.ov || s.sty || s.gl || s.lens || s.lp)) {
         list.push(...P.mount(el, s, local))
-        if (!s.seg || !s.seg.i) relay(el)
+        if (!s.seg?.i) relay(el)
       }
       const a = moving ? animate(el, s, local) : null
       if (a) list.push(a)
