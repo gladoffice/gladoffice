@@ -465,7 +465,13 @@ says so, not that a script went`, `io/svg-save-keeps.test.ts`).
     build (MIT, inlined into that page only, loaded only there; NOTICE.md), expressions
     included: that page's policy alone allows `'unsafe-eval'`, with `connect-src 'none'`
     and pictures only `data:` and `blob:`. The dialog is the shared
-    `@gladoffice/ui/content-preview` (`openContentPreview`), drawn at the end of the page. Acceptance: `apps/svg/src/io/svg-import-safety.test.ts`
+    `@gladoffice/ui/content-preview` (`openContentPreview`), drawn at the end of the page. Its
+    keyboard stops are the close button and the frame: the focus starts on the button, Tab goes
+    into the drawing's own controls and from the last one back to the button, Shift+Tab the
+    other way (`Tab goes from the close button into the preview and on to the button again, both
+ways`, `packages/ui/tests/content-preview-dialog.test.ts`; E2E `the keyboard reaches a
+control of the drawing in Run script preview and leaves it`). A key pressed in the frame,
+    Escape too, belongs to the drawing. Acceptance: `apps/svg/src/io/svg-import-safety.test.ts`
     (`an imported SVG keeps no frame`, `drops every element that loads or runs, in any
 namespace`, `drops SMIL that rewrites a link, an event handler or a style, or writes a
 remote value`, `a stylesheet keeps @keyframes and its rules but loads nothing`, and every

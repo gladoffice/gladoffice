@@ -7,7 +7,8 @@
 import { writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
+import { tabKey } from './helpers/keyboard'
 import {
   contentPages,
   editor,
@@ -200,6 +201,48 @@ test.describe('an SVG opened in the SVG Vector editor', () => {
     const drawing = dialog.frameLocator('iframe').frameLocator('iframe')
     await expect(drawing.locator('#dot')).toHaveAttribute('fill', '#ff0000')
     expect(await page.evaluate(() => '__outsideRan' in window)).toBe(false)
+  })
+
+  test('the keyboard reaches a control of the drawing in Run script preview and leaves it', async ({
+    page,
+  }, testInfo) => {
+    await fallbackFileApis(page)
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">' +
+      '<script>addEventListener("keydown", function (event) {' +
+      ' if (event.key === "Enter") event.target.setAttribute("fill", "#ff0000") })</script>' +
+      '<circle id="dot" tabindex="0" cx="60" cy="60" r="30" fill="#3276cd"/></svg>'
+    await page.goto('/')
+    const path = testInfo.outputPath('keys.svg')
+    await writeFile(path, svg)
+    await openFile(page, path)
+    const root = await editor(page, 'svg')
+    await root.getByRole('button', { name: 'View', exact: true }).click()
+    await root.getByRole('menuitem', { name: 'Run script preview' }).click()
+    const dialog = page.locator('[data-content-preview="svg-run"]')
+    const close = dialog.locator('[data-close]')
+    const frame = dialog.locator('iframe')
+    const dot = dialog.frameLocator('iframe').frameLocator('iframe').locator('#dot')
+    await expect(dot).toBeAttached()
+    await expect(close).toBeFocused()
+    // a browser may also stop on the frame's page itself, before or after its controls
+    const pressUntil = async (key: string, there: () => Promise<boolean>) => {
+      for (let i = 0; i < 6 && !(await there()); i++) await page.keyboard.press(key)
+      expect(await there(), key).toBe(true)
+    }
+    const on = (what: Locator) => () => what.evaluate((e) => e === e.ownerDocument.activeElement)
+    for (const key of [tabKey(page), tabKey(page, true)]) {
+      await page.keyboard.press(key)
+      await expect(frame).toBeFocused()
+      await pressUntil(key, on(dot))
+      await page.keyboard.press('Enter')
+      await expect(dot).toHaveAttribute('fill', '#ff0000')
+      await dot.evaluate((e) => e.setAttribute('fill', '#3276cd'))
+      await page.keyboard.press(key)
+      await pressUntil(key, on(close))
+    }
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
   })
 
   test("a file's own script reaches no other host", async ({ page }, testInfo) => {
