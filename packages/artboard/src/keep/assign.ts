@@ -165,7 +165,7 @@ export function assign(
     const order = card ? cardsFirst : slots
     let best: { slot: Slot; rank: number; cost: number } | null = null
     const related = chainOf(item).length
-    for (const [rank, role] of chainOf(item, keep || !!card).entries()) {
+    for (const [rank, role] of chainOf(item, keep || (!!card && item.role !== 'stat')).entries()) {
       if ((best || only) && rank >= related) break
       // a text looks for room in the first free card only: entries fill cards in order
       let first: Box | undefined
@@ -254,7 +254,9 @@ export function assign(
     }
     // only a description joins: a price or figure never runs into the name
     const first =
-      !keep && (item.role === 'body' || (item.role === 'stat-label' && lead[1].role !== 'stat'))
+      !keep &&
+      (item.role === 'body' ||
+        (item.role === 'stat-label' && !slots.some((s) => s.role === 'stat')))
         ? mates.find(([, s]) => s.el.type === 'text')
         : undefined
     if (!first) return false
