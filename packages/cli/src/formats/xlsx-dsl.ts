@@ -78,6 +78,7 @@ import { expandSubtotal, expandTextToColumns } from './xlsx-dsl-headless'
 import { valuesRead, withFormulaValues } from './xlsx-op-values'
 import {
   readWorkbookMeta,
+  usedByPivots,
   diffCells,
   buildSheetPlan,
   patchToStyleEdit,
@@ -453,6 +454,15 @@ export async function runWorkbookDsl(
               `PivotTable "${pivot.name}" stands at ${areaText(now)}; no row or column goes in or out of it`,
             )
         }
+      }
+      if (op.op === 'deleteCols') {
+        const lost = usedByPivots(meta, ops, op as BatchOp, imported.sheetNamesById)
+        if (lost)
+          rejected(
+            index,
+            normalized.op,
+            `${lost}. Take the field out with editPivot first, or delete the PivotTable`,
+          )
       }
       ops.push(op)
       const position = ops.length - 1

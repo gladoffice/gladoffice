@@ -195,7 +195,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] `£5.50`, `(1,234)` and `25:30` in a CSV come back as text — done, 0e515fc816, 1d7963dd4d
     - [x] Insert rows inside a filter, filter another column, Undo both: two data rows stay hidden on screen and in the file — done, undo-steps.test.ts
     - [x] A row hidden by hand between a filter's old and new place is shown again in the file after the filter is dragged; a dragged filter loses its sort mark and hidden buttons there (by report) — done, filter-kept-criteria.test.ts
-    - [ ] Sheets blocks column changes and row deletions in PivotTable sources. Decide how to handle a deleted header and restore the range on Undo (`sheet-pivots.ts`).
+    - [x] Sheets blocks column changes and row deletions in PivotTable sources — done 2026-12-31: allowed, a used column asks first (spreadsheet-screen.md, A new PivotTable)
     - [x] A table cut and pasted onto another table is refused only by the save, not at once as the drag is (laysTableOnTable) — done, table-paste.test.ts
     - [x] A formula nested or chained about 4,000 deep stops every calculation without a word — done, gone already (6abc6b9e3d)
     - [x] Sheets: only a sheet's first table can be filtered — done, d2fd512ffa
@@ -203,7 +203,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Sheets: Remove Duplicates, Sort and Convert to Values read held values without a warning — done, 457b78e0da
     - [ ] Sheets keeps fixed multi-cell arrays at their saved values after edits. The reader gives them the same `arrayRef` as dynamic spills (`formula-cache.ts`).
     - [x] Sheets panels: a date typed as a limit (`1.5` in German is 1 May, as in a cell) shows as a date, no longer as its serial number 46143, when a filter condition, a conditional format or a decimal rule is opened again over cells of dates (2026-12-26). The alert at a refused cell still writes the number.
-    - [ ] Decide whether Sheets should recalculate a held formula automatically when a missing name, table or function becomes available (`formula-cache.ts`).
+    - [x] Sheets recalculates a held formula when a missing name, table or function becomes available — done 2026-12-31, only those that name it (spreadsheet.md, Held values)
     - [x] Sheets formulas: a formula held after it was computed here shows the last computed value, not the saved file's — done, 557735f3aa
     - [ ] Check rare `TEXT` formats in Excel (docs/spec/editors/spreadsheet.md): negative dates, `*` padding, zero under `##0.0E+0` (`0.0E+0` here, perhaps `000.0E+0`), the spaces of `# #/4` for a whole number, `m` after `[m]` and `[h]` twice, and which codes are #VALUE! (Excel refuses `#,##00000,  ,00 , 0##e+8800######    .  # ,0.00.0,00`, we draw it).
     - [x] One shared tooltip for texts cut with an ellipsis: function descriptions in Sheets, names in the music, sound and motion libraries, PDF tabs (second overflow walk, 2026-12-26). Done, e7f90141a1: native tooltips, no shared code.

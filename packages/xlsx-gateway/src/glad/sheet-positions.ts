@@ -61,10 +61,13 @@ export const isCellMove = (op: { readonly kind: string }): op is CellMoveOp =>
 export const isLineMove = (op: { readonly kind: string }): boolean =>
   /^(insert|remove|move)-(rows|cols)$/.test(op.kind)
 
-/** The area a pivot reads, as its file writes it, after `ops` on its sheet: only inserted rows move it. */
+/** The area a pivot reads, as its file writes it, after `ops` on its sheet: rows and columns put in
+ *  or taken out move it, cells that move by themselves do not. */
 export const pivotSourceAfter = (ref: string, ops: readonly StructuralOp[]): string =>
   ops.reduce(
-    (area, op) => (op.kind === 'insert-rows' && moveRange(area, '', moveOf(op, '')!)) || area,
+    (area, op) =>
+      (/^(insert|remove)-(rows|cols)$/.test(op.kind) && moveRange(area, '', moveOf(op, '')!)) ||
+      area,
     ref,
   )
 

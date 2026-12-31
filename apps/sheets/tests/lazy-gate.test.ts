@@ -91,16 +91,21 @@ describe('lazyGateError', () => {
   )
 
   it.each([
-    { op: 'delete_rows', row: 20, count: 12 },
-    { op: 'delete_cols', column: 'B', count: 1 },
-    { op: 'insert_cols', column: 'B', count: 1 },
+    { op: 'insert_cells', range: 'A2:A3', shift: 'down' },
+    { op: 'subtotal', range: 'A1:C5', groupBy: 'A', columns: ['C'], function: 'sum' },
   ] as const)('blocks $op on the source sheet of a PivotTable, which the save refuses', (op) => {
     const state = lazyState({
       pivotDefinitions: new Map([['xl/pivotTables/pivotTable1.xml', { sourceSheet: 'data' }]]),
     })
+    for (const lines of [
+      { op: 'delete_rows', row: 20, count: 12 },
+      { op: 'delete_cols', column: 'B', count: 1 },
+      { op: 'insert_cols', column: 'B', count: 1 },
+    ] as const)
+      expect(lazyGateFailure(state, { ...lines, sheetId: 'sh1' })).toBeNull()
     const gate = lazyGateFailure(state, { ...op, sheetId: 'sh1' } as WorkbookOperation)
     expect(gate?.reason).toContain('PivotTable reads its source data from "Data"')
-    expect(gate?.messageKey).toBe('appPivotSourceNoStructural')
+    expect(gate?.messageKey).toBe('appPivotSourceStays')
     // without loaded definitions, or on another sheet, nothing is blocked
     expect(lazyGateFailure(lazyState(), { ...op, sheetId: 'sh1' } as WorkbookOperation)).toBeNull()
   })

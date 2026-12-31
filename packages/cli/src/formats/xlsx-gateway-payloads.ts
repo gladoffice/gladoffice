@@ -95,6 +95,18 @@ export function refusedOpVariant(
 export type FileFilter = SheetFilter & { columns: { colId: number; file: string }[] }
 
 /** Existing per-sheet state the payloads must carry over (the gateway rewrites whole sections). */
+export interface PivotOnSheet {
+  name: string
+  range: RangeBounds
+  /** what it reads in this workbook: its cells or its table, and the columns it uses, from the first */
+  source?: {
+    sheet: string
+    ref: string
+    table?: string | undefined
+    used: [column: number, field: string][]
+  }
+}
+
 export interface SheetFileState {
   conditionalFormats: number
   validated: boolean
@@ -114,7 +126,7 @@ export interface SheetFileState {
   richCells: RangeBounds[]
   /** array formulas and data tables; `spills`: a copy of the first cell is one again */
   arrays: { range: RangeBounds; spills: boolean }[]
-  pivots: { name: string; range: RangeBounds }[]
+  pivots: PivotOnSheet[]
   /** a pivot of the workbook reads its data here */
   feedsPivot: boolean
 }

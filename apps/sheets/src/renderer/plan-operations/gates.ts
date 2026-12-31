@@ -93,6 +93,7 @@ export function rewriteAfterWriteError(operations: readonly WorkbookOperation[])
     const writes = contentWritten(op)
     if (!writes || !('sheetId' in op)) continue
     const { sheetId } = op
+    if (!sheetId) continue
     if (REWRITES.has(op.op) && 'range' in op) {
       const range = parseRange(op.range as string)
       const earlier = written.find(
@@ -273,7 +274,14 @@ export function lazyGateFailure(
       messageKey: 'appPivotSheetNoMove',
     }
   }
-  const sourceFailure = pivotSourceFailure(state, sheetId, operation.op)
+  const sourceFailure = pivotSourceFailure(
+    state,
+    sheetId,
+    operation.op,
+    operation.op === 'delete_rows'
+      ? [{ axis: 'row', at: operation.row - 1, count: operation.count }]
+      : [],
+  )
   if (sourceFailure) return sourceFailure
   if (PIVOT_GATED_OPS.has(operation.op)) {
     const lines =

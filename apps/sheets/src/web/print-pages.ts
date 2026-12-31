@@ -214,7 +214,7 @@ function areaPages(
     rowHeightsPt: metrics.rows.map((row) => row.height),
     breaks: new Set(rows.flatMap((row, index) => (row.hasAttribute(PAGE_BREAK) ? [index] : []))),
     titlesInBody: {
-      from: rows.findLastIndex((row) => row.hasAttribute(TITLE_ROW)) + 1,
+      from: rows.map((row) => row.hasAttribute(TITLE_ROW)).lastIndexOf(true) + 1,
       headPt: stripPx,
     },
   }

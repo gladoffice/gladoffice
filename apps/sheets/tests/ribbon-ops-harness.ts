@@ -105,6 +105,10 @@ export function ribbonOpsFixture(
   f.standInJournal.dispose()
   const messages: string[] = []
   const dialogs: ChromeDialog[] = []
+  const chrome = {
+    openDialog: (dialog: ChromeDialog) => dialogs.push(dialog),
+    confirm: async () => false,
+  } as unknown as SheetsChrome
   // The App's own journal and structural listeners (app/sheet-listeners.ts), so the
   // journal the save writes from is the App's, not a test stand-in.
   const api = FUniver.newAPI(f.runtime.univer)
@@ -143,18 +147,20 @@ export function ribbonOpsFixture(
       runtime: f.runtime,
       lazyWorkbookRef: f.refs.lazyWorkbookRef,
       setMessage: (message) => messages.push(String(message)),
-      chrome: {
-        openDialog: (dialog: ChromeDialog) => dialogs.push(dialog),
-      } as unknown as SheetsChrome,
+      chrome,
     }),
   ]
   const applied: (readonly WorkbookOperation[])[] = []
   const setMessage = (message: string) => messages.push(message)
-  const runOps = (ops: readonly WorkbookOperation[], successMessage?: string | null) => {
+  const runOps = (
+    ops: readonly WorkbookOperation[],
+    successMessage?: string | null,
+    userFacing = true,
+  ) => {
     applied.push(ops)
     const context = { ...f.executorContext(), setPendingEdits }
     return applyChangePlan(planFromOps(ops, f.workbook, 'ribbon'), context, {
-      userFacing: true,
+      userFacing,
       ...(successMessage === undefined ? {} : { successMessage }),
     })
   }
@@ -232,6 +238,7 @@ export function ribbonOpsFixture(
     messages,
     pending,
     dialogs,
+    chrome,
     applied,
     runOps,
     sheet,

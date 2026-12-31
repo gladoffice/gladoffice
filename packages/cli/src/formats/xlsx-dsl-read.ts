@@ -26,6 +26,8 @@ import {
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { columnsOf } from '@gladoffice/xlsx-gateway/glad/filter-parts'
+import { sourceArea, usedSourceFields } from '@gladoffice/xlsx-gateway/glad/pivot-fields'
+import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { pivotBlock } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import {
   pivotCacheReadsFromTable,
@@ -41,6 +43,8 @@ import { parseLegacyComments } from '@gladoffice/xlsx-gateway/gateway/xlsx-threa
 import type { WorkbookStyleEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 import { sheetOpDiagnostic } from '@gladoffice/sheets-core/op-catalog'
 import { closestField } from '@gladoffice/platform/op-catalog'
+import { shiftBounds, shiftsAfter, type BatchOp } from './xlsx-batch-order'
+import type { PivotOnSheet } from './xlsx-gateway-payloads'
 import type { FileTable, SheetFileState, SheetTabOps, WorkbookFileState } from './xlsx-gateway-ops'
 
 interface WorkbookMeta extends WorkbookFileState {
@@ -208,23 +212,51 @@ async function readTables(
 
 /** Name and output area of every pivot table anchored on the worksheet. */
 
-async function readPivots(
-  file: PartFile,
-  sheetPath: string,
-): Promise<{ name: string; range: RangeBounds }[]> {
+async function readPivots(file: PartFile, sheetPath: string): Promise<PivotOnSheet[]> {
   const relsPath = sheetPath.replace(/([^/]+)$/, '_rels/$1.rels')
   const rels = await file(relsPath)
   if (!rels) return []
-  const out: { name: string; range: RangeBounds }[] = []
+  const out: PivotOnSheet[] = []
   for (const rel of parseRelationships(rels)) {
     if (!/\/pivotTable$/.test(rel.type) || rel.external) continue
-    const xml = await file(resolveRelTarget(sheetPath, rel.target))
+    const path = resolveRelTarget(sheetPath, rel.target)
+    const xml = await file(path)
     if (!xml) continue
     const name = /<pivotTableDefinition\b[^>]*\bname="([^"]*)"/.exec(xml)?.[1]
     const ref = /<location\b[^>]*\bref="([^"]+)"/.exec(xml)?.[1]
-    if (name && ref) out.push({ name: unescapeXml(name), range: pivotBlock(ref, xml) })
+    if (name && ref)
+      out.push({
+        name: unescapeXml(name),
+        range: pivotBlock(ref, xml),
+        source: await readPivotSource(file, path, xml),
+      })
   }
   return out
+}
+
+async function readPivotSource(
+  file: PartFile,
+  path: string,
+  xml: string,
+): Promise<PivotOnSheet['source']> {
+  const rels = await file(path.replace(/([^/]+)$/, '_rels/$1.rels'))
+  const cache = parseRelationships(rels ?? '').find(({ type }) =>
+    type.endsWith('/pivotCacheDefinition'),
+  )
+  const cacheXml = cache && (await file(resolveRelTarget(path, cache.target)))
+  if (!cacheXml) return undefined
+  try {
+    const definition = parsePivotDefinition(xml, cacheXml)
+    return {
+      sheet: definition.sourceSheet,
+      ref: definition.sourceRef,
+      table: definition.sourceName,
+      used: [...usedSourceFields(definition)].map((at) => [at, definition.fields[at]!.name]),
+    }
+  } catch {
+    // the save says what it cannot do with such a PivotTable
+    return undefined
+  }
 }
 
 async function readAnnotations(file: PartFile, sheetPath: string, xml: string | undefined) {
@@ -479,4 +511,33 @@ export function enumGuess(err: unknown, op: unknown): string | undefined {
     if (typeof value === 'string') return closestField(value, issue.values.map(String))
   }
   return undefined
+}
+
+/** Which PivotTables use a column that `op` deletes, where the batch's earlier ops left it. */
+export function usedByPivots(
+  meta: WorkbookMeta,
+  before: readonly BatchOp[],
+  op: BatchOp,
+  names: Readonly<Record<string, string>>,
+): string | undefined {
+  const name = names[String(op.sheetId)]?.toLowerCase()
+  const { start, delta } = shiftsAfter([op], -1, op.sheetId)[0]!
+  const earlier = shiftsAfter(before, -1, op.sheetId)
+  const lost = [...meta.sheets.values()].flatMap(({ pivots }) =>
+    pivots.flatMap(({ name: pivot, source }) => {
+      if (!source) return []
+      const table = meta.tables.find(
+        (one) => one.name.toLowerCase() === source.table?.toLowerCase(),
+      )
+      if ((table?.sheetName ?? source.sheet).toLowerCase() !== name) return []
+      const area = table?.area ?? sourceArea(source.ref)
+      const fields = source.used.flatMap(([column, field]) => {
+        const at = area.startColumn + column
+        const now = shiftBounds({ ...area, startColumn: at, endColumn: at }, earlier)
+        return now && now.startColumn >= start && now.startColumn < start - delta ? [field] : []
+      })
+      return fields.length > 0 ? [`PivotTable "${pivot}" uses ${fields.join(', ')}`] : []
+    }),
+  )
+  return lost.length > 0 ? lost.join('; ') : undefined
 }

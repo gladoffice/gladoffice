@@ -6,10 +6,16 @@ import { type IRange, Rectangle } from '@univerjs/core'
 import { newPivotDefinition } from '@gladoffice/xlsx-gateway/glad/pivot-definition'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { shiftCellArea } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
-import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { areaText, type Area } from '@gladoffice/xlsx-gateway/glad/move-references'
+import {
+  sourceArea,
+  sourceColumns,
+  usedSourceFields,
+} from '@gladoffice/xlsx-gateway/glad/pivot-fields'
 import { pivotSourceAfter } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import type { WorkbookFile, WorkbookPivotAdd, WorkbookPivotDefinition } from '../shared/desktop-api'
 import type { StructuralJournalOp } from './edit-journal'
+import { movedWith } from './edit-journal-structure'
 import {
   CLEAR_COMMAND_PATTERN,
   MOVE_RANGE_COMMAND,
@@ -17,6 +23,7 @@ import {
   RANGE_SHIFT_COMMAND_PATTERN,
   SORT_COMMAND_PATTERN,
 } from './app-constants'
+import { tablesOn } from './table-references'
 import { type LazyWorkbookState, pivotSourceSheetName, type UniverRuntime } from './univer-state'
 
 type FileSheet = WorkbookFile['sheets'][number]
@@ -74,9 +81,7 @@ export function pivotMoveRefusal(state: LazyWorkbookState, sheetId: string, comm
   const shifts = command === MOVE_ROWS_COMMAND || RANGE_SHIFT_COMMAND_PATTERN.test(command)
   if (!shifts && command !== MOVE_RANGE_COMMAND) return null
   if (pivotAreas(state, sheetId).length > 0) return 'appPivotSheetNoMove'
-  return shifts && pivotSourceSheetName(state, sheetId) !== null
-    ? 'appPivotSourceNoStructural'
-    : null
+  return shifts && pivotSourceSheetName(state, sheetId) !== null ? 'appPivotSourceStays' : null
 }
 
 /// Workbooks whose PivotTable definitions are being read, until all are there.
@@ -143,7 +148,12 @@ export function movePivotSources(
   const { pivotAdds, pivotRefreshUpdates } = state.editJournal
   const shift = (area: WorkbookPivotAdd['location']) => shiftCellArea(area, [op])!
   const moved = (add: WorkbookPivotAdd): WorkbookPivotAdd => {
-    if (add.sourceSheetId === sheetId) add = { ...add, sourceArea: shift(add.sourceArea) }
+    // an Undo gives back an edge column that was deleted
+    if (add.sourceSheetId === sheetId)
+      add = {
+        ...add,
+        sourceArea: movedWith(op, `pivot source ${add.name}`, add.sourceArea, shift),
+      }
     return add.sheetId === sheetId ? { ...add, location: shift(add.location) } : add
   }
   for (const [at, add] of pivotAdds.entries()) pivotAdds[at] = moved(add)
@@ -162,6 +172,61 @@ export function movePivotSources(
     const update = pivotRefreshUpdates.get(pivot.path)
     if (update) pivotRefreshUpdates.set(pivot.path, { ...update, newOutputRef: outputRef })
   }
+}
+
+/** The PivotTables that read a sheet and the areas they read, once their definitions are there. */
+export function pivotsReading(
+  state: LazyWorkbookState,
+  sheetId: string,
+): { definition: WorkbookPivotDefinition; area: Area }[] {
+  const { pivotAdds, pivotRefreshUpdates, sheets } = state.editJournal
+  // one of the file that was edited has its definition in the journal until the save
+  const made = [...pivotRefreshUpdates.values()].flatMap(({ relayout }) => relayout ?? [])
+  const ofFile = state.file.sheets.flatMap(({ pivotTables = [] }) =>
+    pivotTables.flatMap(({ path }) => {
+      if (pivotRefreshUpdates.get(path)?.relayout) return []
+      const definition = pivotDefinition(state, path)
+      const table = tablesOn(state, sheetId).find(
+        ({ name }) => name.toLowerCase() === definition?.sourceName?.toLowerCase(),
+      )
+      if (!definition || (!table && pivotSourceSheetId(state, path) !== sheetId)) return []
+      const area = table ? table.area : sourceArea(definition.sourceRef)
+      return area ? [{ definition, area }] : []
+    }),
+  )
+  return [
+    ...[...pivotAdds, ...made]
+      .filter((add) => add.sourceSheetId === sheetId && !sheets.removed.has(add.sheetId))
+      .map((add) => ({ definition: newPivotDefinition(add, ''), area: add.sourceArea })),
+    ...ofFile,
+  ]
+}
+
+/** What deleting these columns would take from the PivotTables that read them. */
+export function lostPivotFields(
+  runtime: UniverRuntime,
+  state: LazyWorkbookState,
+  sheetId: string,
+  lines: readonly { readonly axis: string; readonly at: number; readonly count: number }[],
+): { pivot: string; fields: string[] }[] {
+  const columns = lines.filter(({ axis }) => axis === 'column')
+  const sheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(sheetId)
+  if (!sheet || columns.length === 0) return []
+  return pivotsReading(state, sheetId).flatMap(({ definition, area }) => {
+    const names = definition.fields.flatMap(({ name, formula }) =>
+      formula === undefined ? [name] : [],
+    )
+    const width = area.endColumn - area.startColumn + 1
+    const header = sheet.getRange(area.startRow, area.startColumn, 1, width).getValues()[0]!
+    const used = usedSourceFields(definition)
+    const fields = sourceColumns(names, header).flatMap((offset, field) => {
+      const column = area.startColumn + (offset ?? NaN)
+      return used.has(field) && columns.some(({ at, count }) => column >= at && column < at + count)
+        ? [names[field]!]
+        : []
+    })
+    return fields.length > 0 ? [{ pivot: definition.name ?? '', fields }] : []
+  })
 }
 
 /** The definitions of a sheet's PivotTables that are loaded, for GETPIVOTDATA. */
