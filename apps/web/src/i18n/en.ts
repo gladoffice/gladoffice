@@ -477,6 +477,7 @@ export const en = {
   saveFormat_hyperframes: 'HyperFrames Composition (.zip)',
   saveFormat_remotion: 'Remotion Project (.zip)',
   saveFormat_astro: 'Astro Project (.zip)',
+  saveFormat_hugo: 'Hugo Project (.zip)',
   linkedCloseAnyway: 'Close anyway',
   // the SVG assets (docs/spec/svg-editor.md, SVG assets)
   assetCount: '{n} assets',

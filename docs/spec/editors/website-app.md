@@ -110,9 +110,9 @@ tab and leaves relative links`); `.gitignore`.
       generated ones too, so no browser asks for a missing `/favicon.ico`: the website's own
       (Website settings: `/favicon.<ext>`, an SVG one as its data URL), else
       `public/favicon.svg`, the site title's first letter on the most colourful of the design's
-      five most used colours (`siteIcon`, `astro.ts`); a page's own icon link gives way to it.
+      five most used colours (`siteIcon`, `site-project.ts`); a page's own icon link gives way to it.
     - `public/`: everything else of the folder at its own path: `assets/` (pictures, media,
-      GLB models, fly-through stills; named after their content, `stableAssets`, so that an article
+      GLB models, fly-through stills; named after their content, `stableAssets`, `site-project.ts`, so that an article
       edited in a repository keeps its pictures: `a picture keeps its name in the Astro project when
 others come before it`), `fonts/` (the embedded WOFF2 fonts, their licences and
       `fonts.css`), `sounds/`, the share picture and favicon, and the scripts in `js/` (the
@@ -124,7 +124,7 @@ others come before it`), `fonts/` (the embedded WOFF2 fonts, their licences and
       (`public/assets/`), and that the content is the user's own; the folder's own README (the
       design's pages, colours and fonts) beside it as `DESIGN.md`.
     - The built pages make no request the website folder does not make (embeds as there).
-    - **Standard pages** (Phase 7 of the semantic websites work; `astro-blog.ts`), when
+    - **Standard pages** (Phase 7 of the semantic websites work; `site-blog.ts`, `astro-blog.ts`), when
       Article & text pages or List pages is on or the website has posts (`postsOf`; drafts and
       the editor's generated previews are left out of the folder first):
       - the posts are a content collection: `src/content.config.ts` (`posts`, a `glob` loader
@@ -143,7 +143,7 @@ others come before it`), `fonts/` (the embedded WOFF2 fonts, their licences and
         file a route takes (`blog`, `category`, `tag`, `404`) is `<name>-page`, as in the HTML export;
       - `src/components/SiteHeader.astro` and `SiteFooter.astro`: the home page's header band
         (`section: 'nav'`) and last footer band, each exported as a page of its own through
-        the same HTML export (`withBands`, `astro-bands.ts`; no second renderer) and written as
+        the same HTML export (`withBands`, `site-bands.ts`; no second renderer) and written as
         a component with its own CSS, its paths (links, pictures, the runtime's `/js/site.js`)
         and the layout's fonts link from the site's root, since the generated pages are in
         folders (2026-12-09); the header keeps its runtime (the menu), the footer runs
@@ -175,8 +175,10 @@ in public and CSS urls point at public`, `assets, fonts and the fly-through runt
 unchanged`, `every page links the site's favicon, else a favicon.svg of its initial and accent
 colour`; E2E (`e2e/web/export-astro.spec.ts`, Chromium): `a fly-through website exports as an
 Astro project`, `a plain website exports as an Astro project`.
+  - **Hugo project (.zip)** (decision 2026-12-31), beside the Astro project and for the same
+    documents, written as `<name>-hugo.zip`: see Hugo project below.
   - **Publish…** (decision 2026-12-31): the website folder on the web in the user's
-    own Cloudflare account (desktop app and CLI) or, or its Astro project, in their GitHub repository
+    own Cloudflare account (desktop app and CLI) or, or its Astro or Hugo project, in their GitHub repository
     ([publish-site.md](../publish-site.md)).
   - **Website and app exports never use JavaScript for layout or scaling** (owner
     decision, 2026-10-22). The page's scale is CSS, right from the first paint, so a page
@@ -1147,7 +1149,51 @@ nothing of the design`, `the labels for the content manager are in the language 
   project may generate real list, category and tag pages from posts in either case. With
   neither, the project has the designed pages, the 404 and the layout ready for posts, but no
   list pages.
+- What is not Astro's own lies in `site-project.ts` (pages, bands, icon, picture names),
+  `site-blog.ts` (posts, texts, article CSS) and `site-bands.ts`, which the Hugo project shares.
 - Acceptance (`packages/artboard/src/export/html/astro-build.test.ts`, a real `astro build` of an
   exported website with a blog, in every unit-test run; `astro` is a dev dependency of the test
   only): `the Astro project builds, with its pages, its blog and its posts`, `the Astro config opens
 the posts' outside links in a new tab and leaves relative links`.
+
+### Hugo project
+
+The same website as a [Hugo](https://gohugo.io) project (decision 2026-12-31;
+`packages/artboard/src/export/html/hugo.ts`, `hugo-blog.ts`), for the documents the Astro project is
+offered for. The website folder, the pages' texts as data, the posts' Markdown, the article CSS, the
+bands, the icon, the pictures' names, the language, right-to-left and what stays out (drafts, hidden
+pages) are the Astro project's; only what follows differs. No theme, no Hugo Module, no Node; the
+standard edition is enough. It is built with Hugo 0.174.0 and with 0.147.7, the oldest it names
+(`module.hugoVersion.min`) and the one on Cloudflare's build image, so it uses no key that either
+calls deprecated. **Size budget:** 700 lines of code without tests, and no more in the shared files
+than left the Astro ones.
+
+- **Addresses** are the Astro project's: `<slug>.html` by front matter `url`, `blog/`, `blog/2/`,
+  `blog/<slug>/`, `category/<slug>/`, `tag/<slug>/`, `rss.xml`, `404.html`. The addresses of the
+  categories and tags come from `assets/blog.json` through a content adapter
+  (`content/_content.gotmpl`); Hugo makes the page of a new one. Two names Hugo takes for one ("Bread",
+  "bread") share a page, and the second address forwards to it. A name that is no path ("wait...",
+  "/b") gets the address Hugo makes of it. One of signs alone ("..") is left out. No sitemap, as the other two have none.
+- **Pages:** `layouts/page-<slug>.html` has a page's markup, `content/<slug>.md` (`_index.md` for the
+  first) its title and, below `text`, its texts, keys in lower case as Hugo reads them. The prefix
+  `page-` matters: a layout named `home` or `index` would serve every page of that kind.
+  `layouts/baseof.html` is what all share. Everything else of the folder is in `static/` unchanged.
+- **Escaping:** the texts are front matter, which Hugo's templates escape. In the exported markup each
+  `{` is `&#123;`, and a script or style is one raw value (`safeHTML`), so no text or script is
+  read as a template. Goldmark's raw HTML stays off; `{{%` in a post is written `{{\%`.
+- **Posts:** `content/blog/<slug>.md`; one with the address `index` is `index-post.md` with `url`, as
+  Hugo takes `index.md` for the whole folder. Posts dated in the future are built. Links to other
+  sites open in a new tab (`layouts/_markup/render-link.html`). A date is written in the site's
+  language from month texts in `blog.json`.
+- **In a folder of a domain** (a GitHub Pages project site): the designed pages use relative
+  addresses, the generated ones `relURL`, so `baseURL` or `hugo --baseURL` is all it takes.
+- `.pages.yml` as in the Astro project, for `content/blog` and `static/assets`; `archetypes/blog.md`
+  starts a post with `hugo new`; `README.md` says how to preview, edit, build and deploy.
+- Acceptance: `hugo.test.ts` (`a website exports as a Hugo project without a theme, a module or
+Node`, `a page's markup is its layout and its texts are its front matter, in lower-case keys`, `the
+posts are those of the Astro project`, `the content manager finds the posts and their pictures where
+Hugo has them`, `drafts stay out, and a post named index is not taken for the whole folder`);
+  `hugo-build.test.ts`, a real build, only where Hugo is (`GLADOFFICE_HUGO` or the `PATH`; CI has
+  none): `Hugo has nothing to warn of`, `a text with braces is shown as it was written`, `each
+category and tag has its page, and the page for a missing address is there`, `the website works in a
+folder of a domain`, and what `astro-build.test.ts` checks (`theBakeryIsBuilt`).

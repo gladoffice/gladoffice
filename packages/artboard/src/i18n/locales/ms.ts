@@ -2185,6 +2185,8 @@ export default {
     'Aplikasi desktop boleh menerbitkan tapak web terus ke Cloudflare.',
   'Astro project (.zip)': 'Projek Astro (.zip)',
   'Website code to build with Astro': 'Kod laman web untuk dibina dengan Astro',
+  'Hugo project (.zip)': 'Hugo project (.zip)',
+  'Website code to build with Hugo': 'Website code to build with Hugo',
   'Exported. Some motion is left out: {elements}':
     'Dieksport. Sesetengah gerakan ditinggalkan: {elements}',
   Resolution: 'Resolusi',

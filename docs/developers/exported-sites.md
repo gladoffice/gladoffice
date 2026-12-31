@@ -11,6 +11,7 @@ In the editor, use Export. From the command line:
 ```bash
 npx -y gladoffice convert site.glad --to html
 npx -y gladoffice convert site.glad --to astro
+npx -y gladoffice convert site.glad --to hugo
 npx -y gladoffice convert deck.glad --to html
 ```
 
@@ -18,6 +19,7 @@ npx -y gladoffice convert deck.glad --to html
 - `convert deck.pptx --to site` makes a one-page website of a presentation, `deck-site.glad`. Export
   that file for a page that scrolls instead of slides.
 - `--to astro` writes a website as an Astro project, with each page's texts in a JSON file.
+- `--to hugo` writes it as a Hugo project, with each page's texts in the front matter of its content file.
 - A presentation or a design exports as one HTML file.
 
 ## The files of a website

@@ -2171,6 +2171,8 @@ export default {
     'Приложение для компьютера может опубликовать сайт прямо в Cloudflare.',
   'Astro project (.zip)': 'Проект Astro (.zip)',
   'Website code to build with Astro': 'Код сайта для сборки с помощью Astro',
+  'Hugo project (.zip)': 'Hugo project (.zip)',
+  'Website code to build with Hugo': 'Website code to build with Hugo',
   'Exported. Some motion is left out: {elements}':
     'Экспортировано. Часть движения пропущена: {elements}',
   Resolution: 'Разрешение',

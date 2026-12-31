@@ -2117,6 +2117,8 @@ export default {
     'אפליקציית שולחן העבודה יכולה לפרסם את האתר ישירות ב-Cloudflare.',
   'Astro project (.zip)': 'פרויקט Astro (.zip)',
   'Website code to build with Astro': 'קוד האתר לבנייה באמצעות Astro',
+  'Hugo project (.zip)': 'Hugo project (.zip)',
+  'Website code to build with Hugo': 'Website code to build with Hugo',
   'Exported. Some motion is left out: {elements}': 'הייצוא הושלם. חלק מהתנועות הושמטו: {elements}',
   Resolution: 'רזולוציה',
   'Page size': 'גודל עמוד',

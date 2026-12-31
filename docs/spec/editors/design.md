@@ -196,7 +196,8 @@ cannot tell` (`html.test.ts`), `a deck exported as HTML declares its text's lang
   (`outline.test.ts`): `deck README links use the shown slide numbers`, `hidden groups leave no text, links or effects in the README`.
   **Credit link**
   (owner, 2026-12-07): every README an export writes (this README, the Astro project's
-  README and its `DESIGN.md`, the Remotion project's README) names GladOffice as a link to
+  and the Hugo project's
+  README and their `DESIGN.md`, the Remotion project's README) names GladOffice as a link to
   `https://gladoffice.com/`: `[GladOffice](https://gladoffice.com/)` in Markdown,
   `GladOffice (https://gladoffice.com/)` in plain text. The exported pages and their CSS
   (which the single file inlines) carry no credit beyond

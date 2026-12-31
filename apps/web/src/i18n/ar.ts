@@ -730,6 +730,7 @@ export default {
   saveFormat_hyperframes: 'تركيبة HyperFrames (.zip)',
   saveFormat_remotion: 'مشروع Remotion (.zip)',
   saveFormat_astro: 'مشروع Astro (.zip)',
+  saveFormat_hugo: 'Hugo Project (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'مرتبط بـ {document}',
   linkedPictureUpdated: 'تم تحديث الصورة من علامة تبويب تحريرها',

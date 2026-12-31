@@ -183,11 +183,15 @@ export async function htmlExport(
   return { blob, file: output === 'folder' ? `${name}-html.zip` : `${name}.html` }
 }
 
+/** the frameworks a website or app is exported as a project of */
+export type Framework = 'astro' | 'hugo'
+
 /**
- * a website or app as an Astro project (editors/website-app.md, Export): the HTML export's
- * folder re-packaged as `<name>-astro.zip`; the packer loads on use
+ * a website or app as an Astro or Hugo project (editors/website-app.md, Export): the HTML
+ * export's folder re-packaged as `<name>-<framework>.zip`; the packer loads on use
  */
-export async function astroExport(
+export async function projectExport(
+  framework: Framework,
   doc: ArtboardDocument,
   name: string,
   kind: DocKind,
@@ -198,18 +202,23 @@ export async function astroExport(
     loadScheme?: () => Promise<ColorScheme | null>
   },
 ): Promise<Written> {
-  const [{ htmlFolder, htmlPageFiles, zipFiles }, { astroProject, stableAssets }] =
-    await Promise.all([import('./html/bundle'), import('./html/astro')])
+  const [{ htmlFolder, htmlPageFiles, zipFiles }, { stableAssets }, project] = await Promise.all([
+    import('./html/bundle'),
+    import('./html/site-project'),
+    framework === 'hugo'
+      ? import('./html/hugo').then((m) => m.hugoProject)
+      : import('./html/astro').then((m) => m.astroProject),
+  ])
   // a website's posts and standard pages are the project's own (Markdown and routes): the
   // folder has the designed pages, the editor's generated previews and drafts left out
   if (kind === 'site') {
     const { publishedSite } = await import('../site/standard')
     doc = publishedSite((await import('../site/post-names')).namedPosts(doc))
     // the generated pages show the home page's header and footer, exported as pages of
-    // their own (astro-bands.ts)
+    // their own (site-bands.ts)
     const on = doc.site?.standardPages
     if (on?.article || on?.lists || (await import('../site/posts')).postsOf(doc).length)
-      doc = (await import('./html/astro-bands')).withBands(doc)
+      doc = (await import('./html/site-bands')).withBands(doc)
   }
   const scheme = opts.loadScheme ? await opts.loadScheme().catch(() => null) : null
   const folder = await stableAssets(
@@ -228,17 +237,17 @@ export async function astroExport(
   )
   let blog
   if (kind === 'site') {
-    const [{ astroBlog }, { standardStrings }] = await Promise.all([
-      import('./html/astro-blog'),
+    const [{ siteBlog }, { standardStrings }] = await Promise.all([
+      import('./html/site-blog'),
       import('../site/standard-strings'),
     ])
     const lang = /<html lang="([^"]+)"/.exec(String(folder.get('index.html')))?.[1] ?? 'en'
-    blog = astroBlog(doc, folder, htmlPageFiles(doc, kind), await standardStrings(lang), lang)
+    blog = siteBlog(doc, folder, htmlPageFiles(doc, kind), await standardStrings(lang), lang)
   }
   const title = doc.site?.title || doc.name || name
   return {
-    blob: await zipFiles(astroProject(folder, name, blog, title)),
-    file: `${name}-astro.zip`,
+    blob: await zipFiles(project(folder, name, blog, title)),
+    file: `${name}-${framework}.zip`,
   }
 }
 

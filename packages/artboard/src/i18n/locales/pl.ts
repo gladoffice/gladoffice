@@ -2181,6 +2181,8 @@ export default {
     'Aplikacja komputerowa może opublikować witrynę bezpośrednio w Cloudflare.',
   'Astro project (.zip)': 'Projekt Astro (.zip)',
   'Website code to build with Astro': 'Kod witryny do zbudowania za pomocą Astro',
+  'Hugo project (.zip)': 'Hugo project (.zip)',
+  'Website code to build with Hugo': 'Website code to build with Hugo',
   'Exported. Some motion is left out: {elements}':
     'Wyeksportowano. Część ruchu pominięto: {elements}',
   Resolution: 'Rozdzielczość',

@@ -2098,6 +2098,8 @@ export default {
     '桌面应用可以将网站直接发布到Cloudflare。',
   'Astro project (.zip)': 'Astro项目(.zip)',
   'Website code to build with Astro': '可用Astro构建的网站代码',
+  'Hugo project (.zip)': 'Hugo project (.zip)',
+  'Website code to build with Hugo': 'Website code to build with Hugo',
   'Exported. Some motion is left out: {elements}': '已导出。部分动效已略过：{elements}',
   Resolution: '分辨率',
   'Page size': '页面尺寸',

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// The `.pages.yml` of the Astro project (docs/spec/editors/website-app.md, Astro project: standard
-// pages): what a content manager such as Pages CMS edits. The fields are those of
-// `src/content.config.ts` and the front matter `blogFiles` writes (astro-blog.ts).
+// The `.pages.yml` of the Astro and the Hugo project (docs/spec/editors/website-app.md, Astro
+// project: standard pages): what a content manager such as Pages CMS edits. The fields are those of
+// `src/content.config.ts` (astro-blog.ts) and the front matter `postFiles` writes (site-blog.ts).
 import type { StandardStrings } from '../../site/standard-strings'
 
 export const PAGES_CMS = '.pages.yml'
@@ -9,7 +9,14 @@ export const PAGES_CMS = '.pages.yml'
 /** JSON's strings are YAML's double-quoted strings */
 const quoted = (text: string) => JSON.stringify(text)
 
-export function pagesCms(strings: StandardStrings): string {
+export interface ContentPlaces {
+  /** the folder of the articles */
+  articles: string
+  /** the folder of their pictures, served at /assets */
+  pictures: string
+}
+
+export function pagesCms(strings: StandardStrings, { articles, pictures }: ContentPlaces): string {
   const fields: [name: string, type: string, label: string, more?: string][] = [
     ['title', 'string', strings['Title|document properties'], 'required: true'],
     ['date', 'date', strings.Date, 'required: true'],
@@ -27,13 +34,13 @@ export function pagesCms(strings: StandardStrings): string {
 # Pages CMS (https://pagescms.org). The design's pages and texts are not here, as GladOffice writes
 # them again each time. GladOffice leaves this file alone once you change it.
 media:
-  input: public/assets
+  input: ${pictures}
   output: /assets
 content:
   - name: posts
     label: ${quoted(strings.Blog)}
     type: collection
-    path: src/content/posts
+    path: ${articles}
     filename: "{primary}.md"
     subfolders: false
     view:
