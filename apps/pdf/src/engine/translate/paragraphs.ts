@@ -231,8 +231,8 @@ function spaced(a: Placed, b: Placed, rtl: boolean): boolean {
 
 function lineOf(letters: Placed[], v: number): Line {
   const text = letters.map((letter) => letter.text).join('');
-  const rtl = 2 * [...text].filter((letter) => RTL.test(letter)).length >
-    (text.match(LETTERS)?.length ?? 0);
+  const rtl =
+    2 * [...text].filter((letter) => RTL.test(letter)).length > (text.match(LETTERS)?.length ?? 0);
   return {
     letters,
     left: Math.min(...letters.map(({ u }) => u)),
@@ -279,7 +279,8 @@ function linesOf(row: Row, { upright }: Rules): Line[] {
     const before = line.rtl ? lines[i + 1] : lines[i - 1];
     const gap = before && (line.rtl ? before.left - line.right : line.left - before.right);
     const label = before && gap! < 4 * line.size ? plain(before) : 'none';
-    line.marked ||= NUMBER.test(plain(line)) || BULLET.test(label) || NUMBER.exec(label)?.[0] === label;
+    line.marked ||=
+      NUMBER.test(plain(line)) || BULLET.test(label) || NUMBER.exec(label)?.[0] === label;
     line.row = lines;
     const next = line.rtl ? lines[i - 1] : lines[i + 1];
     line.limit = next ? (line.rtl ? -next.right : next.left) : Infinity;
@@ -332,7 +333,10 @@ function goesOn(block: Line[], line: Line, across: Rule[], pageEnd: number): boo
     // not a line drawn under the words of the last one
     across.some(
       ({ from, to, at }) =>
-        at > line.v + 0.3 * size && at < last.v - 0.22 * size && from < line.right && to > line.left,
+        at > line.v + 0.3 * size &&
+        at < last.v - 0.22 * size &&
+        from < line.right &&
+        to > line.left,
     )
   )
     return false;
@@ -363,7 +367,8 @@ function alignOf(lines: Line[], rtl: boolean, margin: number, page: [number, num
     const [from, to] = page;
     // a cell of a table may stand in the middle of the page by chance
     const alone = lines[0]!.row.length === 1;
-    if (alone && !rtl && left > margin + 2 * size && near(left + right, from + to, size)) return 'center';
+    if (alone && !rtl && left > margin + 2 * size && near(left + right, from + to, size))
+      return 'center';
     return rtl ? 'right' : 'left';
   }
   const lefts = lines.map((line) => line.left);
@@ -478,7 +483,8 @@ function underline(rows: Row[], drawing: Drawing, angle: number): void {
       if (box.top - box.bottom > 0.15 * size) continue;
       const over = letters.filter((l) => l.u > box.left - 1 && l.right < box.right + 1);
       const wide = over.length && over.at(-1)!.right - over[0]!.u;
-      if (wide && wide > box.right - box.left - size) for (const letter of over) letter.under = object;
+      if (wide && wide > box.right - box.left - size)
+        for (const letter of over) letter.under = object;
     }
 }
 

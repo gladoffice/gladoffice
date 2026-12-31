@@ -18,11 +18,20 @@ export const info: Sfx1Info = {
 export function recipe(sr: number, rng: Random, seconds: number): Signal {
   const out = buffer(seconds, sr)
   const run = seconds * 0.54
-  const swish = svf(noise(Math.round(run * sr), rng), sr, 'band', (t) => 360 + 770 * (t / run) ** 1.4, 0.75)
-  mix(out, shape(swish, sr, swell(run, 1.17)), sr, 0, 0.50)
+  const swish = svf(
+    noise(Math.round(run * sr), rng),
+    sr,
+    'band',
+    (t) => 360 + 770 * (t / run) ** 1.4,
+    0.75,
+  )
+  mix(out, shape(swish, sr, swell(run, 1.17)), sr, 0, 0.5)
   const seat = 0.53 * seconds
   const body = partials(seconds - seat, sr, 102, [
-    [1, 0.70, 0.076], [1.83, 0.68, 0.056], [3.29, 0.48, 0.041], [5.65, 0.22, 0.024],
+    [1, 0.7, 0.076],
+    [1.83, 0.68, 0.056],
+    [3.29, 0.48, 0.041],
+    [5.65, 0.22, 0.024],
   ])
   shape(body, sr, (t) => 1 - Math.exp(-t / 0.0034))
   mix(out, body, sr, seat, 0.89)

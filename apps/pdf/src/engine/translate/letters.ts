@@ -138,9 +138,13 @@ function edgesOf(doc: PdfDocument, segments: number[], toPage: Matrix): Drawing[
 /** The upright box that `edges` draw, if they draw nothing else. */
 function boxIn(edges: Drawing['rules']): Rect | null {
   if (edges.length < 3 || edges.length > 5) return null;
-  const points = edges.flatMap(([x1, y1, x2, y2]) => [{ x: x1, y: y1 }, { x: x2, y: y2 }]);
+  const points = edges.flatMap(([x1, y1, x2, y2]) => [
+    { x: x1, y: y1 },
+    { x: x2, y: y2 },
+  ]);
   const { left, bottom, right, top } = boundsOf(points);
-  const at = (value: number, ...sides: number[]) => sides.some((side) => Math.abs(value - side) < 0.1);
+  const at = (value: number, ...sides: number[]) =>
+    sides.some((side) => Math.abs(value - side) < 0.1);
   return points.every(({ x, y }) => at(x, left, right) && at(y, bottom, top))
     ? { left, bottom, right, top }
     : null;
@@ -149,7 +153,8 @@ function boxIn(edges: Drawing['rules']): Rect | null {
 /** What a filled box or a picture may hide of what was drawn before it; null for all others. */
 function coverOf(doc: PdfDocument, { object, form, toPage }: Drawn, box: Rect | null): Rect | null {
   const m = doc.m;
-  if (!box || [object, form].some((each) => each && m.FPDFPageObj_HasTransparency(each))) return null;
+  if (!box || [object, form].some((each) => each && m.FPDFPageObj_HasTransparency(each)))
+    return null;
   const clip = m.FPDFPageObj_GetClipPath(object);
   let shown = box;
   for (let k = 0, count = clip ? m.FPDFClipPath_CountPaths(clip) : 0; k < count; k++) {
@@ -296,7 +301,8 @@ export function readDrawing(doc: PdfDocument, index: number): Drawing {
         const [a, b, c, d] = [0, 4, 8, 12].map((at) => readF32(m, p + at)) as Matrix;
         m.FPDFText_GetCharOrigin(textPage, i, p, p + 8);
         const [x, y] = [readF64(m, p), readF64(m, p + 8)];
-        const size = m.FPDFText_GetFontSize(textPage, i) * (Math.abs(a * d - b * c) / Math.hypot(a, b));
+        const size =
+          m.FPDFText_GetFontSize(textPage, i) * (Math.abs(a * d - b * c) / Math.hypot(a, b));
         // mirrored, or beside the page
         if (!(size > 0.5) || a * d < b * c) continue;
         if (x < shown.left - size || x > shown.right || y < shown.bottom - size || y > shown.top)

@@ -41,11 +41,5 @@
       "text": "Время отдельных слов, которое есть в некоторых файлах LRC, не переносится."
     }
   ],
-  "related": [
-    "convert/srt-to-vtt",
-    "formats/lrc",
-    "formats/srt",
-    "apps/subtitles",
-    "apps/movie"
-  ]
+  "related": ["convert/srt-to-vtt", "formats/lrc", "formats/srt", "apps/subtitles", "apps/movie"]
 }

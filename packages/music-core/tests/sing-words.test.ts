@@ -69,7 +69,7 @@ describe('sung words', () => {
 
   it('Chinese is read by character, and by word where the reading changes', () => {
     expect(sung('中 国', 'zh')).toEqual(['D SH [UH] NG', 'G W [O]'])
-    // chang alone, zhang in 长大; le alone, liao in 了解
+    // chang (long) alone, zhang in zhang da (grow up); le alone, liao in liao jie (understand)
     expect(sung('长 长 大', 'zh')).toEqual(['T SH [AA] NG', 'D SH [AA] NG', 'D [A]'])
     expect(sung('了 解', 'zh')[0]).toBe('L Y [A] ~UH')
     expect(sung('我 爱 你', 'und')).toEqual(['W [O]', '[A] ~IH', 'N [IY]'])

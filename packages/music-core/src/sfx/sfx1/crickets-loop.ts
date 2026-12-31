@@ -24,7 +24,9 @@ export function recipe(sr: number, rng: Random, seconds: number): Signal {
   const out = buffer(long, sr)
   const tau = 2 * Math.PI
   const voices: [number, number, number, number][] = [
-    [3537, 139, 12, 0.85], [4183, 166, 15, 0.72], [4621, 193, 19, 0.49],
+    [3537, 139, 12, 0.85],
+    [4183, 166, 15, 0.72],
+    [4621, 193, 19, 0.49],
   ]
   for (let j = 0; j < voices.length; j++) {
     const [pitch, pulseCycles, callCycles, gain] = voices[j]!
@@ -35,7 +37,7 @@ export function recipe(sr: number, rng: Random, seconds: number): Signal {
     for (let i = 0; i < out.length; i++) {
       const t = i / sr
       const u = t / seconds
-      const group = 0.10 + 0.90 * (0.5 + 0.5 * Math.cos(tau * (callCycles * u + turn))) ** 1.7
+      const group = 0.1 + 0.9 * (0.5 + 0.5 * Math.cos(tau * (callCycles * u + turn))) ** 1.7
       const rasp = 0.045 + 0.955 * (0.5 + 0.5 * Math.cos(tau * (pulseCycles * u + p))) ** 2
       const phi = tau * f * t + carrierPhase + 0.19 * Math.sin(tau * (pulseCycles * u + p))
       out[i] = out[i]! + gain * group * rasp * (Math.sin(phi) + 0.072 * Math.sin(2 * phi))

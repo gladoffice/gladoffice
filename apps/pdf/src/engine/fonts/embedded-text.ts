@@ -288,9 +288,7 @@ export class EmbeddedText {
           if (font) return [{ text: part, rtl, font }];
           const seen = part.replace(IGNORABLE, '');
           const shown = seen.replace(/[^\s]/gu, '?');
-          return shown
-            ? [{ text: shown, rtl, font: fallbackFontFor(shown), missing: seen }]
-            : [];
+          return shown ? [{ text: shown, rtl, font: fallbackFontFor(shown), missing: seen }] : [];
         });
       });
       return rtl ? parts.reverse() : parts;

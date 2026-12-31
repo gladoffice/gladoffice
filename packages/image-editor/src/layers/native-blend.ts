@@ -24,7 +24,11 @@ export interface NativeCanvas {
 }
 
 /** a canvas of `width` × `height` holding `data` (RGBA); null where there is no OffscreenCanvas */
-export function nativeCanvas(width: number, height: number, data: Uint8ClampedArray): NativeCanvas | null {
+export function nativeCanvas(
+  width: number,
+  height: number,
+  data: Uint8ClampedArray,
+): NativeCanvas | null {
   if (typeof OffscreenCanvas === 'undefined' || !width || !height) return null
   const options = { willReadFrequently: true }
   const ctx = new OffscreenCanvas(width, height).getContext('2d', options)
@@ -36,7 +40,15 @@ export function nativeCanvas(width: number, height: number, data: Uint8ClampedAr
   return {
     draw(src, stride, sx, sy, mode, opacity, [x, y, w, h] = [0, 0, width, height]) {
       // the part of `src` under the picture, put (not blended) onto the layer's canvas
-      layerCtx.putImageData(new ImageData(src as Bytes, stride, src.length / 4 / stride), x - sx, y - sy, sx, sy, w, h)
+      layerCtx.putImageData(
+        new ImageData(src as Bytes, stride, src.length / 4 / stride),
+        x - sx,
+        y - sy,
+        sx,
+        sy,
+        w,
+        h,
+      )
       ctx.globalAlpha = opacity
       // colorDodge → color-dodge; Normal is source-over
       ctx.globalCompositeOperation = (

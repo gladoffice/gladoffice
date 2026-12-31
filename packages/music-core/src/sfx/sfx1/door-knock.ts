@@ -22,7 +22,10 @@ export function recipe(sr: number, rng: Random, seconds: number): Signal {
   for (let k = 0; k < times.length; k++) {
     const base = 151 * (0.965 + 0.075 * rng.next())
     const h = partials(0.33, sr, base, [
-      [1, 0.49, 0.058], [1.66, 0.74, 0.041], [2.69, 0.50, 0.029], [4.36, 0.21, 0.019],
+      [1, 0.49, 0.058],
+      [1.66, 0.74, 0.041],
+      [2.69, 0.5, 0.029],
+      [4.36, 0.21, 0.019],
     ])
     shape(h, sr, (t) => 1 - Math.exp(-t / 0.0022))
     const skin = svf(noise(h.length, rng), sr, 'band', 985 + 125 * rng.next(), 0.82)

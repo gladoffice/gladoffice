@@ -171,7 +171,7 @@ down as the app does`; test depth, 2026-11-19).
 - **Undo and Redo** keep changes as 64 × 64 px tiles: an edit stores only the tiles it
   changed, and of each only the side the layer does not show: undo and redo exchange the two
   (`tests/core.test.ts`: `an edit of the whole layer keeps only the tiles it changed`, `a step keeps
-  one side of its tiles and goes back and forth exactly`). Layer changes (add, delete, move, merge, opacity, visibility)
+one side of its tiles and goes back and forth exactly`). Layer changes (add, delete, move, merge, opacity, visibility)
   are their own steps. The history keeps the last 100 steps and drops the oldest past
   256 MB, a buffer that several steps hold counted once (replacing the last step included, never
   evicting that step itself; `tests/core.test.ts`:
