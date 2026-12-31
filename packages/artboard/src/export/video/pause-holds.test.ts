@@ -6,7 +6,7 @@ import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '..
 import { createMedia } from '../../media/media'
 import { createDocument, createPage, createShape, createText } from '../../utils/factory'
 import { planAudio } from './audio-plan'
-import { pageFrames, planVideo, videoAt } from './plan'
+import { pageFrames, planPart, planVideo, videoAt } from './plan'
 
 const at = (ms: number, extra: Partial<ElementAnimation> = {}): ElementAnimation => ({
   effect: 'fade',
@@ -166,5 +166,35 @@ describe('a video of a slide with pause points', () => {
       [5000, 1000, 2000, 0, 200],
     ])
     expect(sounds.find((s) => s.role === 'effect')!.start).toBe(2500)
+  })
+})
+
+describe('a part of a slide as a video of its own', () => {
+  it('its clock runs already as it starts, and its last picture is the one before the pause point', () => {
+    const page = slide([say(3), say(3, { animation: at(1200) } as Partial<CanvasElement>)])
+    const plan = planPart(planVideo(deck([page]), { perPage: 0 }), { from: 1000, to: 2000 })
+    expect(plan.duration).toBe(1000)
+    const frames = pageFrames(plan, 0, 10)
+    expect(frames).toHaveLength(10)
+    expect(frames[0]).toBe(1000)
+    expect(frames.at(-1)).toBeCloseTo(2000, 1)
+    expect(frames.at(-1)).toBeLessThan(2000)
+  })
+
+  it('a sound goes on where the part before left it, and one that is over is not heard again', () => {
+    const clip = {
+      ...createMedia({ kind: 'audio', src: 'data:audio/mpeg;base64,AA', mimeType: 'audio/mpeg' }),
+      animation: { ...at(500), effect: 'play', duration: 0 },
+    } as CanvasElement
+    const whole = planVideo(deck([slide([clip])]), { perPage: 0 })
+    const doc = deck([slide([clip])])
+    expect(planAudio(doc, planPart(whole, { from: 0, to: 1000 }))).toMatchObject([
+      { start: 500, duration: 500, offset: 0 },
+    ])
+    expect(planAudio(doc, planPart(whole, { from: 1000, to: 2000 }))).toMatchObject([
+      { start: 0, duration: 1000, offset: 500 },
+    ])
+    const first = { ...clip, time: { start: 0, end: 900 } } as CanvasElement
+    expect(planAudio(deck([slide([first])]), planPart(whole, { from: 1000, to: 2000 }))).toEqual([])
   })
 })

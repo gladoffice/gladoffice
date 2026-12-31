@@ -73,10 +73,13 @@ async function exportPictures(
 }
 
 /** The dialog's PowerPoint: one slide size; what the file leaves out and plays otherwise. */
-async function exportPptxFile(doc: ArtboardDocument) {
+async function exportPptxFile(doc: ArtboardDocument, o: { exact?: boolean } = {}) {
   begin()
   exportProgress(0, 1)
-  const deck = pptxDocument(doc)
+  const { clipSlides, withSlideClips } = await import('@gladoffice/artboard/export/pptx-clips')
+  const beyond = clipSlides(doc)
+  const clips = o.exact ? beyond : []
+  const deck = await withSlideClips(pptxDocument(doc), clips, { onProgress: exportProgress })
   const made = await toPptx(deck)
   const { bytes, ...losses } = doc.recording
     ? await (await import('@gladoffice/artboard/talk/narration')).withNarration(made, deck)
@@ -85,6 +88,9 @@ async function exportPptxFile(doc: ArtboardDocument) {
   return {
     bytes: keepExport(bytes),
     slides: doc.pages.length,
+    /** the numbers of the slides written as video clips, and of those only `exact` carries whole */
+    clips: clips.map((i) => i + 1),
+    beyondClicks: o.exact ? [] : beyond.map((i) => i + 1),
     ...losses,
   }
 }

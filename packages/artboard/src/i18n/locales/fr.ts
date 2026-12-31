@@ -854,6 +854,9 @@ export default {
   Letter: 'Lettre US',
   'Black and white': 'Noir et blanc',
   'Print hidden slides': 'Imprimer les diapositives masquées',
+  'As video clips: {list}': 'As video clips: {list}',
+  'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.':
+    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.',
   'Include hidden slides': 'Inclure les diapositives masquées',
   'Frame slides': 'Encadrer les diapositives',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':

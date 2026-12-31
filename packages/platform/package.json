@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./ai-mode": "./src/ai-mode.ts",
+    "./browser": "./src/browser.ts",
     "./features": "./src/features.ts",
     "./cloud-build": "./src/cloud-build.ts",
     "./cloud-file": "./src/cloud-file.ts",

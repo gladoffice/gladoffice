@@ -1386,6 +1386,9 @@ export const en = {
   Letter: 'Letter',
   'Black and white': 'Black and white',
   'Print hidden slides': 'Print hidden slides',
+  'As video clips: {list}': 'As video clips: {list}',
+  'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.':
+    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.',
   'Include hidden slides': 'Include hidden slides',
   'Frame slides': 'Frame slides',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':

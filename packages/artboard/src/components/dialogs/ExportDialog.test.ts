@@ -6,7 +6,13 @@ import { flushSync, tick } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import type { ArtboardDocument } from '../../types'
-import { createDocument, createImage, createPage, createText } from '../../utils/factory'
+import {
+  createDocument,
+  createImage,
+  createPage,
+  createShape,
+  createText,
+} from '../../utils/factory'
 import { ui } from '../uiState.svelte'
 import ExportDialog from './ExportDialog.svelte'
 import { lastToast } from '../../../dev/src/toasts'
@@ -73,6 +79,7 @@ vi.mock('../../export/handouts', () => ({
 /** the video being made: its abort signal, and how to end it */
 const running: { signal?: AbortSignal; finish?: () => void } = {}
 vi.mock('../../export/video', () => ({
+  VideoUnsupportedError: Error,
   exportVideo: (
     _doc: unknown,
     _opts: unknown,
@@ -181,9 +188,51 @@ it('the Export button sits in the dialog fixed footer', async () => {
 
 it('closing the dialog while a video exports does not cancel it', async () => {
   await openOn('video')
+  await cancelsOnlyByCancel()
+})
+
+it('closing the dialog while slides become video clips does not cancel them', async () => {
+  const toPptx = vi.fn()
+  config.toPptx = toPptx
+  const fade = {
+    effect: 'fade',
+    duration: 400,
+    delay: 0,
+    trigger: 'auto',
+    order: 0,
+    at: 300,
+  } as const
+  editor.loadDoc({
+    ...createDocument({ width: 1920, height: 1080 }),
+    kind: 'deck',
+    pages: [
+      {
+        ...createPage('#ffffff'),
+        timeline: { length: 1000, segments: [{ start: 0 }, { start: 500 }] },
+        elements: [{ ...createShape({}), animation: fade }],
+      },
+    ],
+  })
+  render(ExportDialog)
+  ui.dialog = 'export'
+  flushSync()
+  const choice = await vi.waitFor(() => {
+    const box = document.querySelector<HTMLInputElement>('[data-testid="export-slide-clips"]')
+    expect(box).not.toBeNull()
+    return box!
+  })
+  await fireEvent.click(choice)
+  await cancelsOnlyByCancel()
+  expect(toPptx).not.toHaveBeenCalled()
+})
+
+/** export, try to close the dialog, then press the progress row's Cancel */
+async function cancelsOnlyByCancel() {
+  running.signal = undefined
   const exportButton = document.querySelector<HTMLButtonElement>('dialog .modal-footer button')!
   await fireEvent.click(exportButton)
-  await vi.waitFor(() => expect(document.querySelector('[data-video-progress]')).not.toBeNull())
+  await vi.waitFor(() => expect(running.signal).toBeDefined())
+  expect(document.querySelector('[data-video-progress]')).not.toBeNull()
   // Escape (the dialog's cancel), the close button
   document.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }))
   await fireEvent.click(document.querySelector('dialog [data-close]')!)
@@ -198,7 +247,7 @@ it('closing the dialog while a video exports does not cancel it', async () => {
   expect(running.signal?.aborted).toBe(true)
   // and says so
   await vi.waitFor(() => expect(lastToast()?.text).toBe('Export cancelled'))
-})
+}
 
 it('a PDF says which words are in the page picture only', async () => {
   fontsLoaded()

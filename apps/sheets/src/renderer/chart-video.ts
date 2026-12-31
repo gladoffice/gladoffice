@@ -5,19 +5,53 @@
 import {
   FILM_KINDS,
   FILM_SECONDS,
+  FILM_STYLES,
   filmKind,
   filmPlan,
   noticeText,
   PROBLEM_TEXT,
   type FilmKind,
+  type FilmStyle,
 } from '@gladoffice/artboard/video/data-film-plan'
 import type { OfficeFile } from '@gladoffice/platform'
+import type { FilmHidden } from '@gladoffice/sheets-core/film-table'
+import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { t } from './i18n/locale'
 import { readCellFormats } from './cell-formats'
 import { filmFile, gridTable, type FilmGrid } from './chart-film-file'
-import { readChartGridValues } from './univer-sync'
+import { readChartGridValues, readSheetRangeMapped } from './univer-sync'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 import type { VisualActionContext } from './visual-actions'
+
+/** a table of one value a row is long: 6,000 rows of name, date and value */
+const FILM_GRID_CELLS = 18_000
+
+/** the range's rows and columns the sheet hides, counted from its first */
+async function hiddenLines(
+  state: LazyWorkbookState,
+  runtime: UniverRuntime,
+  sheetId: string,
+  range: string,
+): Promise<FilmHidden> {
+  const { startRow, endRow, startColumn, endColumn } = parseRange(range)
+  const sheet = runtime.univerAPI.getActiveWorkbook()!.getSheetBySheetId(sheetId)!.getSheet()
+  const lines = (from: number, to: number, away: (at: number) => boolean) =>
+    Array.from({ length: to - from + 1 }, (_, i) => i).filter((i) => away(from + i))
+  // the grid does not know yet what the file hides in rows still to be loaded
+  const meta = state.formulaMode ? undefined : state.file.sheets.find(({ id }) => id === sheetId)
+  const mapped =
+    meta &&
+    (await readSheetRangeMapped(state, sheetId, { startRow, endRow, startColumn, endColumn }, meta))
+  const later = new Set(
+    mapped?.screen.rows
+      .filter((r) => r.hidden && !state.hiddenFileRows.get(sheetId)?.has(r.row))
+      .map((r) => r.row),
+  )
+  return {
+    rows: lines(startRow, endRow, (row) => later.has(row) || !sheet.getRowVisible(row)),
+    columns: lines(startColumn, endColumn, (column) => !sheet.getColVisible(column)),
+  }
+}
 
 async function readFilmGrid(
   state: LazyWorkbookState,
@@ -25,12 +59,13 @@ async function readFilmGrid(
   sheetId: string,
   range: string,
 ): Promise<FilmGrid> {
-  const values = await readChartGridValues(state, runtime, sheetId, range)
+  const values = await readChartGridValues(state, runtime, sheetId, range, FILM_GRID_CELLS)
   const formats = await readCellFormats(state, runtime, sheetId, range)
   return {
     values,
     formats,
     date1904: state.file.date1904 === true,
+    hidden: await hiddenLines(state, runtime, sheetId, range),
   }
 }
 
@@ -58,11 +93,13 @@ export async function agentFilm(
   sheetId: string,
   input: Record<string, unknown>,
 ): Promise<string | { file: OfficeFile; output: string }> {
-  const { range, periods, seconds, portrait, title } = input
+  const { range, periods, seconds, portrait, title, style } = input
   if (typeof range !== 'string')
     return 'range is required: the table with its headings, such as A1:F9.'
   if (input.kind !== undefined && !FILM_KINDS.includes(input.kind as FilmKind))
     return `kind is one of ${FILM_KINDS.join(', ')}.`
+  if (style !== undefined && !FILM_STYLES.includes(style as FilmStyle))
+    return `style is one of ${FILM_STYLES.join(', ')}.`
   if (periods !== undefined && periods !== 'columns' && periods !== 'rows')
     return 'periods is columns or rows.'
   const [least, most] = FILM_SECONDS
@@ -85,6 +122,7 @@ export async function agentFilm(
   const length = typeof seconds === 'number' ? seconds : plan.seconds
   const file = await filmFile(table, {
     kind,
+    ...(style ? { style: style as FilmStyle } : {}),
     portrait: portrait === true,
     title: (typeof title === 'string' && title.trim()) || table.title || t('appChartVideo'),
     rest: t('dlgFnCatOther'),
@@ -93,6 +131,6 @@ export async function agentFilm(
   const notes = plan.notices.map((n) => ` ${noticeText(n)}.`).join('')
   return {
     file,
-    output: `Created the unsaved video ${file.name} (${kind}, ${length} s) in a new tab: ${table.names.length} names, ${table.periods.length} points in time, time across the ${table.along}.${notes} The workbook is unchanged.`,
+    output: `Created the unsaved video ${file.name} (${kind}, ${length} s, style ${style ?? FILM_STYLES[0]} of ${FILM_STYLES.join(', ')}) in a new tab: ${table.names.length} names, ${table.periods.length} points in time, time across the ${table.along}.${notes} The workbook is unchanged.`,
   }
 }
