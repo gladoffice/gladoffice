@@ -13,16 +13,15 @@ are processed on your own device. The site is static files: there is no GladOffi
 that sees your documents, no account and no analytics.
 
 - Use it: **<https://gladoffice.com>** (also installable as an app, below)
-- Desktop app for Linux and Windows (test builds):
+- Desktop app for Linux, Windows and macOS (test builds):
   [Releases](https://github.com/gladoffice/gladoffice/releases)
 - Command line and MCP server: `npx gladoffice`
   ([npm](https://www.npmjs.com/package/gladoffice))
 - Source: <https://github.com/gladoffice/gladoffice>
 - Style library: <https://gladoffice.com/styles> · Guides to the apps and formats:
   <https://gladoffice.com/help> · For developers and AI agents: <https://gladoffice.com/docs>
-- Status: **pre-alpha** (the `1.0.0-alpha.0.dev` builds; the Alpha will be
-  `1.0.0-alpha.1`). Expect rough edges; keep copies of important files. See
-  [Release status](#release-status).
+- Status: **Alpha** (`1.0.0-alpha.1`). Expect rough edges; keep copies of important files.
+  See [Release status](#release-status).
 
 GladOffice is based on GenOffice by Mainfunc, Inc. (Apache-2.0); see
 [Licence and credits](#licence-and-credits).
@@ -31,20 +30,24 @@ GladOffice is based on GenOffice by Mainfunc, Inc. (Apache-2.0); see
 
 ### Editors
 
-| Editor         | What it does                                                                                                                                          |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Document       | Word-compatible documents (.docx, .docm, .dotx); .doc, .odt and .rtf through the converter; opens Apple Pages                                         |
-| Spreadsheet    | Excel-compatible workbooks with formulas and charts (.xlsx, .xlsm, .xls, .ods, .csv, .tsv); opens .xlsb, Numbers                                      |
-| Presentation   | PowerPoint-compatible decks with animations (.pptx, .ppsx, .ppt, .odp); opens Keynote                                                                 |
-| PDF            | Read, edit, annotate, fill forms, sign, recognise scanned text; convert to .docx, .pptx, .xlsx                                                        |
-| Design         | Social posts, flyers, posters, resumes, invitations, business cards (.glad; PNG, JPG, PDF, SVG); opens Visio and Publisher files                      |
-| Website & App  | Responsive websites, landing pages and app screens, exported as HTML                                                                                  |
-| Video          | Animated and motion-graphics videos with a timeline, music, sound effects and voice (MP4, WebM, GIF)                                                  |
-| Image          | Photo editing with layers, masks, brushes, retouching, text and animation (PNG, JPEG, WebP, AVIF, GIF, PSD, TIFF; opens HEIC, JPEG XL and camera RAW) |
-| SVG Vector     | Vector drawings, icons and animations with bones (SVG; PNG, Lottie, MP4, GIF)                                                                         |
-| Code & Text    | Plain text, Markdown, HTML, data files and source code                                                                                                |
-| Music & Scores | Compose, arrange and auto-accompany scores; MusicXML, MIDI, ABC; export audio or PDF                                                                  |
-| Audio          | Record, cut, clean up and mix sound (MP3, WAV, M4A, FLAC, Ogg, Opus)                                                                                  |
+| Editor         | What it does                                                                                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Document       | Word-compatible documents (.docx, .docm, .dotx) with tracked changes, equations and mail merge; .doc, .odt and .rtf through the converter; opens Apple Pages |
+| Spreadsheet    | Excel-compatible workbooks with formulas, charts and PivotTables (.xlsx, .xlsm, .xls, .ods, .csv, .tsv); opens .xlsb, Numbers                                |
+| Presentation   | PowerPoint-compatible decks with animations, presenter view and talks recorded as video (.pptx, .ppsx, .ppt, .odp); opens Keynote                            |
+| PDF            | Read, edit, annotate, fill forms, sign, check accessibility, recognise scanned text; convert to .docx, .pptx, .xlsx                                          |
+| Design         | Social posts, flyers, folded leaflets, posters, resumes, invitations, business cards (.glad; PNG, JPG, PDF, SVG); opens Visio and Publisher files            |
+| Website & App  | Responsive websites, landing pages and app screens, exported as HTML                                                                                         |
+| Video          | Animated and motion-graphics videos with a timeline, music, sound effects and voice (MP4, WebM, GIF)                                                         |
+| Image          | Photo editing with layers, masks, brushes, retouching, text and animation (PNG, JPEG, WebP, AVIF, GIF, PSD, TIFF; opens HEIC, JPEG XL and camera RAW)        |
+| SVG Vector     | Vector drawings, icons and animations with bones (SVG; PNG, PDF, Lottie, MP4, GIF); opens Illustrator .ai files                                              |
+| Code & Text    | Plain text, Markdown, HTML, data files and source code                                                                                                       |
+| Music & Scores | Compose, arrange and auto-accompany scores; MusicXML, MIDI, ABC; opens MuseScore files; export audio or PDF                                                  |
+| Audio          | Record, cut, clean up and mix sound (MP3, WAV, M4A, FLAC, Ogg, Opus)                                                                                         |
+| Subtitles      | Edit, time, check and convert subtitles beside their video (.srt, .vtt, .ass, .ssa, .sbv, .ttml, .lrc)                                                       |
+
+In Presentation, Design, Website & App and Video, **Living Photo** makes a still photo move in a
+seamless loop: water waves, clouds drift, and the subject stays still.
 
 ### Viewers
 
@@ -57,7 +60,7 @@ DOCX).
 ### In every app
 
 - **Batch convert** converts many files at once, to one format for all or a format per
-  type.
+  type, and can run a saved recipe of steps on each.
 - **Version history**: every save keeps a local copy (the last 20 of each document); File ›
   Version history… previews or restores one, and in Document and PDF compares it with the
   current file.
@@ -69,21 +72,24 @@ DOCX).
 
 ### On-device AI (no account, no key)
 
-These run on your device. Their models and data come from gladoffice.com the first time you
+These run on your device. Their models and data come from our own site the first time you
 use them; what they process stays on your device.
 
 - **Remove background**, Select subject and Blur Background in pictures (U²-Net)
 - **Smart fill**: remove objects and blemishes in the image editor (MI-GAN)
-- **Smart Upscale & Enhance** and **Smart Denoise** in the image editor (Real-ESRGAN,
-  NAFNet)
+- **Smart Upscale & Enhance** (Real-ESRGAN) and, in the image editor, **Smart Denoise**
+  (NAFNet)
 - **Text recognition (OCR)** for scanned PDFs and pictures (Tesseract data for 21 languages)
+- **Speech to text**: transcribe a video or a recording, or dictate in Document (Whisper)
 - **Offline text to speech** in Chinese and English, for the Video editor's voice lane and
   the Audio editor (Kokoro)
 
 ### AI assistant (optional)
 
 Every AI control stays hidden until you choose a provider in AI settings. AI edits are
-ordinary edits that Undo takes back. Four ways:
+ordinary edits that Undo takes back. The assistant works in every editor; with your own key you
+can also translate a whole document with its layout kept, and with some providers generate
+pictures. Four ways to connect:
 
 - **Your own API key**: Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter or any
   OpenAI-compatible endpoint. Requests go straight from your browser to that provider,
@@ -127,15 +133,17 @@ are kept in your browser's storage (IndexedDB) and are never synced. There are n
 accounts, tracking cookies, analytics or ads. Fonts, templates, pictures, music and the
 document converter come only from our own domain (gladoffice.com and its own
 subdomains), never from third parties. The only requests to anyone else are the ones you
-start: the AI assistant goes to the provider you configured, and only after you press Use
-these settings, Test connection or Send (a local agent or your own AI tool talks to its
-own provider, as it always does); embedded content you add yourself (a video or a map)
-loads in the editor only after you press Preview, while a site you export loads its embeds
-as usual. API keys stay in memory unless you choose to remember them on this device.
+start: AI goes to the provider you configured, and only when you press the button that uses
+it, such as Use these settings, Test connection, Send, Translate or Generate (a local agent or
+your own AI tool talks to its own provider, as it always does); embedded content you add
+yourself (a video or a map) loads in the editor only after you press Preview, while a site you
+export loads its embeds as usual; and signing a PDF with a timestamp sends a fingerprint of
+the signature to the timestamp server you name. API keys stay in memory unless you choose to remember them on this device.
 The desktop app checks for and downloads new versions from the project's GitHub releases as
 your update setting allows, and its first run asks for that setting before any check. The
 command line and MCP server download a picture from an http(s) address only when you (or your
-agent) wrote that address in a spec or op. The full text is at
+agent) wrote that address in a spec or op; what a command needs and the package does not hold,
+such as templates or text recognition data, comes from our own sites. The full text is at
 <https://gladoffice.com/privacy>.
 
 ## Install
@@ -148,7 +156,7 @@ the top bar, or your browser's Install button. The light install downloads each 
 first time you use it and keeps it for offline use; the full install downloads everything
 at once, including the converter for older formats, OCR and background removal.
 
-### Desktop app (Linux and Windows, test builds)
+### Desktop app (Linux, Windows and macOS, test builds)
 
 Download it from the [Releases page](https://github.com/gladoffice/gladoffice/releases/latest):
 
@@ -158,7 +166,9 @@ Download it from the [Releases page](https://github.com/gladoffice/gladoffice/re
 - **Windows 10 and 11 (x64)**: `GladOffice-windows-x64-setup.exe`. The installer is **not
   signed yet**, so Windows SmartScreen warns about it: choose **More info**, then **Run
   anyway**. Download it only from the Releases page.
-- **macOS** follows once the app is signed.
+- **macOS 13 and newer (Apple silicon)**: `GladOffice-macos-arm64.dmg`. It is **not signed
+  yet** either: open it once, close the warning, then choose System Settings › Privacy &
+  Security › **Open Anyway**. It tells you about a new version but does not install it itself.
 
 The desktop app adds:
 
@@ -166,6 +176,8 @@ The desktop app adds:
   allow them
 - a **quick bar** on a global shortcut, and a **Convert with GladOffice** entry in the menus of
   the file managers that take one (not GNOME Files)
+- a **phone remote** for slide shows: a phone on the same network shows the notes and turns
+  the slides
 - **git folders**: Version history can keep every save of a document as a commit in a folder
   of yours
 - offline use: opening, editing, converting older formats, text recognition and Remove
@@ -226,7 +238,7 @@ stable with the `wasm32-unknown-unknown` target and `wasm-bindgen-cli` 0.2.114.
 Run `bun install` and `bun run assets:fetch` again after each pull. `packs.json` pins the
 pictures, fonts and model files to packs on the `assets-*` releases of
 [gladoffice/assets](https://github.com/gladoffice/assets), which also holds the sources of the
-templates and the music library; the first fetch downloads about 8.8 GB, and other clones on the same machine reuse it.
+templates and the music library; the first fetch downloads about 8.6 GB, and other clones on the same machine reuse it.
 
     bun run build            # spreadsheet WASM, then the static site in dist/
     bun run build:web        # the static site only
@@ -286,9 +298,10 @@ company. Product names are used only to describe file format compatibility.
 
 ## Release status
 
-GladOffice is in **pre-alpha**: the web app with its PWA install, the command line and MCP
-server, and test builds of the desktop app for Linux and Windows are public. The macOS app
-waits for its signature, and the browser extension is not in the browser stores yet.
+GladOffice is in **Alpha**: the web app with its PWA install, the command line and MCP
+server, and test builds of the desktop app for Linux, Windows and macOS are public. The
+Windows and macOS builds are not signed yet, and the browser extension is not in the browser
+stores yet.
 
 GladOffice has not been used by many people yet, and compatibility with Office files has
 gaps. Keep backups of documents that matter. Known limits include: Save As into another
@@ -300,7 +313,6 @@ Word. Each version's changes and limits are on the
 
 - an Android app
 - the 3D editor (its viewer for glTF, OBJ and STL is already in Alpha)
-- Living Photo (still photos that loop)
 - more templates, styles and library assets, and fixes from Alpha reports
 
 The full list is in [TODO.md](TODO.md).
