@@ -106,6 +106,7 @@ test('Docs context menu shows the focus ring only when opened from the keyboard,
   // the editor opens on the browser's own contextmenu event, which Playwright's Firefox and
   // WebKit never make from Shift+F10 (docs/testing/e2e.md)
   test.skip(browserName !== 'chromium', 'no contextmenu event from Shift+F10 under Playwright')
+  test.skip(process.platform === 'darwin', 'Shift+F10 opens no menu on a Mac')
   const { frame, content } = await openDocument(page)
   const menu = frame.locator('.ctx-menu')
   const ringed = menu.locator('.ctx-item:focus-visible')
