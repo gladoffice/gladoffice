@@ -31,9 +31,9 @@ import {
   comboBarIndices,
   comboCategorySeries,
   legendUsesLineSwatches,
-  formatAxisValue,
   legendSwatchColor,
 } from './chart-parts'
+import { formatAxisValue } from './chart-numbers'
 import { RadarChart, AreaChart, LineChart } from './line-charts'
 import { PieChart, ScatterChart, truncateLabel } from './scatter-pie'
 
@@ -253,7 +253,8 @@ export function ChartVisual({
     (types.includes('lineChart') && !types.includes('barChart')) ||
     (isCombo && comboBars.length === 0)
   const isRadar = types.includes('radarChart') && !types.includes('barChart')
-  const categoryFormat = chartCategoryFormat(chart)
+  // a General series is one of numbers, which take the Region's marks; text has no format
+  const categoryFormat = chartCategoryFormat(chart) ?? chart.series[0]?.categoryFormat
   const canEdit = chartEditing !== undefined
   const selectElement = canEdit
     ? (element: ChartElementRef): void => setChartElementSelection(visualId, element)
