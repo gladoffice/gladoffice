@@ -2,9 +2,15 @@
 <script lang="ts">
   import { electron } from '@gladoffice/platform/desktop-window'
   import { isRepository, repositoryIn } from '@gladoffice/platform/github-place'
+  import { githubFromTheDesktop, type PublishStatus } from '@gladoffice/platform/publish-site'
+  import { githubTokenPage } from '@gladoffice/platform/sign-in'
+  import RepositoryChoice from '@gladoffice/ui/svelte/RepositoryChoice.svelte'
+  import SignIn from '@gladoffice/ui/svelte/SignIn.svelte'
+  import { signInText } from '@gladoffice/ui/svelte/sign-in-strings'
   import TokenField from '@gladoffice/ui/svelte/TokenField.svelte'
   import { untrack } from 'svelte'
-  import { addressOf, hasToken, type View } from './site.svelte'
+  import { currentLang } from '../i18n/runtime.svelte'
+  import { addressOf, githubStatus, type View } from './site.svelte'
   import { t } from './strings'
 
   /** Which website, and the token for it (docs/spec/site-content.md, 1, A) */
@@ -23,13 +29,17 @@
   let remember = $state(false)
   let working = $state(false)
   let wrong = $state(false)
+  let byToken = $state(false)
+  let status = $state.raw<PublishStatus>({ token: false, session: false })
+  const readStatus = async () => void (status = await githubStatus().catch(() => status))
+  // a failure may have ended the sign-in
+  $effect(() => {
+    void failure
+    void readStatus()
+  })
+  const signedIn = $derived(status.as !== undefined)
   /** none is asked for while one is kept and did not fail */
-  let kept = $state(false)
-  void hasToken().then(
-    (has) => (kept = has),
-    () => {},
-  )
-  const asksToken = $derived(!kept || !!failure)
+  const asksToken = $derived(!status.token || (!!failure && !signedIn))
 
   async function submit(event: SubmitEvent) {
     event.preventDefault()
@@ -48,24 +58,46 @@
 
 <form class="open" novalidate onsubmit={submit} data-content-open>
   <header><h1>{t('openTitle')}</h1></header>
-  <label class="field">
-    <span class="label">{t('repository')}</span>
-    <input
-      bind:value={repository}
-      placeholder="owner/name"
-      autocapitalize="none"
-      spellcheck="false"
+  {#if signedIn}
+    <RepositoryChoice
+      bind:repository
+      name="my-site"
+      lang={currentLang()}
       disabled={working}
-      data-content-repository
+      onend={readStatus}
     />
-  </label>
-  {#if asksToken}
+  {:else}
+    <label class="field">
+      <span class="label">{t('repository')}</span>
+      <input
+        bind:value={repository}
+        placeholder="owner/name"
+        autocapitalize="none"
+        spellcheck="false"
+        disabled={working}
+        data-content-repository
+      />
+    </label>
+  {/if}
+  <SignIn
+    service="github"
+    {status}
+    lang={currentLang()}
+    asks={asksToken}
+    bind:byToken
+    disabled={working}
+    onchange={readStatus}
+    onsignout={() => githubFromTheDesktop.forget().finally(readStatus)}
+  >
     <TokenField
       bind:token
       label={t('token')}
-      note={t('tokenNote')}
-      page="https://github.com/settings/personal-access-tokens/new?name=GladOffice&contents=write"
-      create={t('createToken')}
+      steps={[
+        signInText(currentLang(), 'tokenRepository'),
+        signInText(currentLang(), 'tokenPaste'),
+      ]}
+      page={githubTokenPage(repositoryIn(repository))}
+      create={signInText(currentLang(), 'tokenPage')}
       disabled={working}
     >
       {#if !electron()}
@@ -75,7 +107,7 @@
         </label>
       {/if}
     </TokenField>
-  {/if}
+  </SignIn>
   <p class="note">{t('eachSave')}</p>
   {#if wrong || failure}
     <p class="failure" role="alert" data-content-failure>{wrong ? t('failedName') : failure}</p>

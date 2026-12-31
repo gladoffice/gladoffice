@@ -6,6 +6,8 @@ import { IndexedDbStorage } from '@gladoffice/platform'
 import { electron } from '@gladoffice/platform/desktop-window'
 import { repositoryIn } from '@gladoffice/platform/github-place'
 import { githubToken, keepGithubToken } from '@gladoffice/platform/github-token'
+import { githubFromTheDesktop, type PublishStatus } from '@gladoffice/platform/publish-site'
+import { signInText } from '@gladoffice/ui/svelte/sign-in-strings'
 import {
   contentsOf,
   type Collection,
@@ -60,6 +62,8 @@ export function failureText(error: unknown): string | undefined {
   if (error instanceof DataError) return t('failed', { error: error.message })
   if (!(error instanceof PublishError)) return t('failed', { error: String(error) })
   const { reason, detail = '' } = error
+  if (signedIn && /^(?:permission|repository)$/.test(reason))
+    return signInText(currentLang(), 'repositoryRefused')
   switch (reason) {
     case 'cancelled':
       return undefined
@@ -69,6 +73,8 @@ export function failureText(error: unknown): string | undefined {
       return t('failedBranch')
     case 'token':
       return t('failedToken')
+    case 'signed-out':
+      return signInText(currentLang(), 'signedOut')
     case 'permission':
       return `${t('failedPermission')} ${t('tokenNote')}`
     case 'repository':
@@ -256,12 +262,18 @@ export function siteAt({ repository, branch }: Place): Site | undefined {
   return same && (!branch || branch === place.branch) ? opened : undefined
 }
 
-/** whether a token is kept: here, or by the desktop app's main process, which never shows it */
-export async function hasToken(): Promise<boolean> {
-  const desktop = electron()
-  if (!desktop) return !!githubToken()
-  return ((await desktop.invoke('publish_github_status')) as { token: boolean }).token
+/** what is kept for GitHub: here, or by the desktop app's main process, which never shows it */
+export async function githubStatus(): Promise<PublishStatus> {
+  const status = electron()
+    ? await githubFromTheDesktop.status()
+    : { token: !!githubToken(), session: false }
+  signedIn = status.as !== undefined
+  return status
 }
+/** for the words of a failure */
+let signedIn = false
+
+export const hasToken = async (): Promise<boolean> => (await githubStatus()).token
 
 /** none: the repository has no `.pages.yml` */
 export async function openSite(
@@ -295,7 +307,8 @@ export async function openSite(
 export function sayFailure(error: unknown): void {
   const text =
     error instanceof ContentConflict ? t('failed', { error: error.message }) : failureText(error)
-  const token = error instanceof PublishError && /^(?:token|permission)$/.test(error.reason)
+  const token =
+    error instanceof PublishError && /^(?:token|permission|signed-out)$/.test(error.reason)
   if (token && opened) opened.refused = text
   else if (text) notify(text, true)
 }

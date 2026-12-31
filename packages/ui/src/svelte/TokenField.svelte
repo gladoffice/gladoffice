@@ -7,6 +7,7 @@
     token = $bindable(),
     label,
     note,
+    steps,
     page,
     create,
     disabled = false,
@@ -15,7 +16,9 @@
     token: string
     label: string
     /** the permissions it needs */
-    note: string
+    note?: string
+    /** in place of the note: what to do after that page is open */
+    steps?: string[]
     /** where the person makes one, and that link's text */
     page: string
     create: string
@@ -37,9 +40,23 @@
     aria-describedby="{uid}-note"
     data-publish-token
   />
-  <span id="{uid}-note" class="note">
-    {note}
-    <a href={page} target="_blank" rel="noopener noreferrer">{create}</a>
-  </span>
+  {#snippet link()}
+    <a href={page} target="_blank" rel="noopener noreferrer" data-token-page>{create}</a>
+  {/snippet}
+  {#if steps}
+    <ol id="{uid}-note" class="note">
+      <li>{@render link()}</li>
+      {#each steps as step (step)}<li>{step}</li>{/each}
+    </ol>
+  {:else}
+    <span id="{uid}-note" class="note">{note} {@render link()}</span>
+  {/if}
   {@render children?.()}
 </div>
+
+<style>
+  ol {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+  }
+</style>
