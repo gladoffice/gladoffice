@@ -20,6 +20,7 @@ import { checkCraft } from './craft.mjs'
 import { checkSkin } from './skin.mjs'
 import { checkVehicle } from './vehicle.mjs'
 import { checkStart, liftsOff, movesItself } from './parts.mjs'
+import { checkMotions } from './motions.mjs'
 import { checkJointsAndPoses } from './joints.mjs'
 import { checkJointAudit } from './joint-audit.mjs'
 import { checkProportions } from './proportions.mjs'
@@ -76,7 +77,7 @@ const FIELDS = [
   'author',
 ]
 /** Fields an asset may leave out (section 2). */
-const OPTIONAL = ['start', 'schema', 'minor']
+const OPTIONAL = ['start', 'motions', 'schema', 'minor']
 const REQUIRED_POSES = {
   'humanoid-v1': {
     side: ['walk-contact', 'walk-passing'],
@@ -604,6 +605,7 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false, mov
     checkSkin({ m, shapes, colours, warn })
     checkVehicle({ m, shapes, warn, groundLine: !offGround })
     checkStart({ m, shapes, error })
+    checkMotions({ m, error })
   }
   if (meta && rig) {
     checkProportions({ m, shapes, warn })

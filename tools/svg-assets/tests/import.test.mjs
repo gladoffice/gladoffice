@@ -16,6 +16,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join, sep } from 'node:path'
 import { test, after } from 'node:test'
+import { subjects } from '../subjects/draw.mjs'
 import { TARGETS } from '../../model-library/translate.mjs'
 import { MAX_LIBRARY_FILES, importAssets, readApproved } from '../import.mjs'
 
@@ -325,6 +326,13 @@ test('the index holds exactly its fields, sorted', async () => {
     poses: Object.keys(meta.poses),
     batch: 'P2',
   })
+})
+
+test('the index lists the ready motions of a parts asset', async () => {
+  const [id, svg] = [...subjects()].find(([key]) => key.startsWith('vehicles-tugboat'))
+  const out = newOut()
+  await run({ approved: [id], from: [delivery({ [id]: svg })], out })
+  assert.deepEqual(readIndex(out).assets[0].motions, ['sail', 'rock'])
 })
 
 test('the library index declares CC0-1.0', async () => {
