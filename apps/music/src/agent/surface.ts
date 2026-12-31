@@ -336,7 +336,7 @@ function editSummary(before: MusicDoc, after: MusicDoc, strings: MusicStrings): 
 
 export function createMusicAgentSurface(
   controller: MusicController,
-  player: Pick<Player, 'moveTo' | 'measure'>,
+  player: Pick<Player, 'measure'>,
   /** the interface strings, for step summaries in the dock (English by default) */
   strings: () => MusicStrings = () => en,
   readAttachment?: AgentHostPort['readAttachment'],
@@ -346,12 +346,7 @@ export function createMusicAgentSurface(
     latest: (count) => controller.latestSteps(count),
     next: () => controller.nextRedo,
     join: (count) => controller.join(count),
-    step(to) {
-      const before = controller.doc
-      const moved = controller[to]()
-      if (moved) player.moveTo(before, controller.doc)
-      return moved
-    },
+    step: (to) => controller[to](),
   })
   const topics = opGroupTopics(musicOpCatalogBody())
 

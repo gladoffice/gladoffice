@@ -24,6 +24,7 @@ import { FreezeError, dropOverrides, freezeTrack, newTrack } from '../tracks'
 import { CURVES, setBarCurve } from '../curves'
 import { keyName, parseKey } from '../theory'
 import { accompanimentStyleOps, fittingStyles } from '../styles'
+import { generatedSection } from './generate-section'
 import type { MusicOp } from './schemas'
 import { rejected } from './catalog'
 import {
@@ -130,6 +131,25 @@ export function applyStructureOp(
       const taken = doc.sections.map((s) => s.id)
       if (op.id && taken.includes(op.id)) throw rejected(`section id "${op.id}" is taken`, op.op)
       const id = op.id ?? uniqueId(op.name, taken)
+      if (op.generate) {
+        if (op.after !== undefined || op.bars !== undefined || op.inForm !== undefined)
+          throw rejected(
+            `generate sets the place and the bars; leave out after, bars and inForm`,
+            op.op,
+          )
+        if (!doc.tracks.some((t) => t.kind === 'auto'))
+          throw rejected('the song has no auto tracks (addTrack kind "auto" adds one)', op.op)
+        const made = generatedSection(doc, op.generate)
+        if (!made)
+          throw rejected(
+            'no chord symbols to make it from; setChord or harmonize writes them',
+            op.op,
+          )
+        const add = op.generate === 'intro' ? 'unshift' : 'push'
+        doc.sections[add]({ id, name: op.name, ...made })
+        doc.form[add](id)
+        return `${op.generate} "${op.name}" (${id}) added: ${made.bars.length} bars`
+      }
       const index = op.after
         ? doc.sections.indexOf(findSection(doc, op.after)) + 1
         : doc.sections.length
@@ -199,6 +219,11 @@ export function applyStructureOp(
         doc.global.timeSig = [op.timeSig[0], op.timeSig[1]]
         resizeDrums(doc)
         parts.push(`${op.timeSig[0]}/${op.timeSig[1]}`)
+      }
+      if (op.fills !== undefined) {
+        if (op.fills) doc.global.fills = true
+        else delete doc.global.fills
+        parts.push(`drum fills ${op.fills ? 'on' : 'off'}`)
       }
       return parts.join(', ') || 'no change'
     }

@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Stems (docs/spec/music/synthesizer.md, Stems).
-import { describe, expect, it } from 'vitest'
-import { applyMusicOps, renderScore, type MusicDoc, type StereoBuffer } from '../src'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { applyMusicOps, loadLateOps, renderScore, type MusicDoc, type StereoBuffer } from '../src'
 import { writeStems, type StemPart } from '../src/stem-files'
 import { lossyHeadroom } from '../src/synth/lossy-headroom'
 import { applyMaster } from '../src/synth/master'
 import { scoreStems, stemPeak, type StemOptions } from '../src/synth/stems'
 import { sample } from './helpers'
+
+beforeAll(loadLateOps)
 
 const SIDES = ['left', 'right'] as const
 
@@ -120,6 +122,19 @@ describe('music stems', () => {
     expect(scoreStems(result.doc).tracks.map((t) => t.name)).not.toContain('Empty')
   })
 
+  it('a track whose volume curve is silence has no stem', () => {
+    const silent = (points: { bar?: number; value: number }[]) => {
+      const doc = song()
+      const track = 'melody'
+      const op = { op: 'setTrackCurve', track, param: 'volume', section: 'a', bar: 1, toBar: 2 }
+      const result = applyMusicOps(doc, [{ ...op, points }])
+      if ('failure' in result) throw new Error(result.failure.error)
+      return scoreStems(result.doc).tracks.some(({ id }) => id === track)
+    }
+    expect(silent([{ value: -60 }])).toBe(false)
+    expect(silent([{ value: -60 }, { bar: 2, value: -40 }])).toBe(true)
+  })
+
   it('a stem tells the share of it rendered', () => {
     const shares: number[] = []
     scoreStems(plain()).render(0, (share) => shares.push(share))
@@ -134,8 +149,7 @@ describe('music stem files', () => {
     const kept: number[][] = values.map(() => [])
     const run = writeStems({
       lossy,
-      render: (i, progress): StemPart => {
-        progress(1)
+      render: (i): StemPart => {
         const left = new Float32Array(64).fill(values[i]!)
         const stem = { left, right: left.slice(), sampleRate: 44_100 }
         return { ...stem, id: `t${i}`, count: values.length, peak: stemPeak(stem, false) }

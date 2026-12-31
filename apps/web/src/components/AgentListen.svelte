@@ -17,10 +17,12 @@
     strings: AgentPanelLocaleSnapshot['strings']
     /** the run's Undo run */
     discard(runId: string): Promise<void>
+    /** the editor refused the side or Keep (the file is open in another window), or took it */
+    refused(refused: boolean): void
     /** the row is gone with the pressed button: the focus needs a place */
     done(): void
   }
-  const { surface, runs, revision, busy, strings, discard, done }: Props = $props()
+  const { surface, runs, revision, busy, strings, discard, refused, done }: Props = $props()
 
   let listening = $state.raw<AgentListening | null>(null)
   /** the run as the conversation records it: a Continue is a part of the run it joined */
@@ -32,6 +34,7 @@
   async function ask(request: ListenRequest): Promise<void> {
     const reply = await surface.listen?.(request).catch(() => undefined)
     if (reply?.ok) listening = reply.value
+    if (request.show || request.keep) refused(!reply?.ok)
   }
   $effect(() => {
     void revision

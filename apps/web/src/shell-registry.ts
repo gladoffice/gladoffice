@@ -598,7 +598,7 @@ export const kindBuild = {
       },
       {
         module:
-          /\/apps\/music\/src\/(ChordEditor|BarMenu|IssueList|MarksPanel|MasterPanel)\.svelte$/,
+          /\/apps\/music\/src\/(ChordEditor|BarMenu|DrumGrid|IssueList|MarksPanel|MasterPanel)\.svelte$/,
         why: 'the chord editor, the bar menu, the problems list and the Marks and Master tabs (music/editor.md), which the editor loads as soon as it is open',
       },
       lazySelect("the toolbar's Count-in, the panel's Tracks, Song and Marks fields"),

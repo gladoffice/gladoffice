@@ -6,6 +6,7 @@ import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
 export const late = {
   ChordEditor: lazyPart(() => import('./ChordEditor.svelte')),
   BarMenu: lazyPart(() => import('./BarMenu.svelte')),
+  DrumGrid: lazyPart(() => import('./DrumGrid.svelte')),
   IssueList: lazyPart(() => import('./IssueList.svelte')),
   MarksPanel: lazyPart(() => import('./MarksPanel.svelte')),
   MasterPanel: lazyPart(() => import('./MasterPanel.svelte')),
