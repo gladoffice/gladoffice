@@ -185,7 +185,7 @@ creates it; until then skip this). From this repository's checkout, with the tap
 
 ```bash
 version=1.0.0-alpha.1
-gh release download "v$version" -R gladoffice/gladoffice -p 'SHA256SUMS*' --dir ../brew-check
+gh release download "v$version" -R gladoffice/gladoffice -p 'SHA256SUMS*' --dir ../brew-check --clobber
 minisign -Vm ../brew-check/SHA256SUMS -P "$(node apps/desktop/scripts/release-assets.mjs --app-key)"  # its comment names this version
 mkdir -p ../homebrew-tap/Casks
 node apps/desktop/scripts/homebrew-cask.mjs "$version" ../brew-check/SHA256SUMS > ../homebrew-tap/Casks/gladoffice.rb

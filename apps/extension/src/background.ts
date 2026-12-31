@@ -93,6 +93,8 @@ interface OpenCheck {
   /** The pages that have not answered yet. */
   waiting: Set<string>
   open: OpenTab[]
+  /** The incomplete answer is out. */
+  late?: true
   timer: ReturnType<typeof setTimeout>
   answer(open: OpenTab[], incomplete?: true): void
 }
@@ -156,6 +158,8 @@ export function createBackground(api: BackgroundApi) {
     // each tab is named under the pageId of the page that answered
     for (const tab of open) check.open.push({ ...tab, pageId })
     if (!check.waiting.size) finishCheck(key)
+    // another tab may never answer: what this one has open must not be lost with it
+    else if (check.late && open.length) check.answer(check.open, true)
   }
 
   const readyPages = () => [...pages.values()].filter((page) => page.ready)
@@ -480,6 +484,7 @@ export function createBackground(api: BackgroundApi) {
           waiting: new Set(asked.map((page) => page.pageId)),
           open: [],
           timer: setTimeout(() => {
+            check.late = true
             answer(check.open, true)
             check.timer = setTimeout(() => openChecks.delete(key), OPEN_CHECK_LATE_MS)
           }, OPEN_CHECK_MS),

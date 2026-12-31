@@ -6,7 +6,7 @@ import { formatCellValue } from '@gladoffice/sheets-core/number-format'
 import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 
 /** An en-US number text with the Region's decimal and group separators. */
-function withRegionMarks(text: string): string {
+export function withRegionMarks(text: string): string {
   const { decimal, group } = regionFormats()
   return text.replace(/[.,]/g, (mark) => (mark === '.' ? decimal : group))
 }
@@ -29,7 +29,6 @@ export function formatCategory(raw: string, format: string | undefined): string 
 }
 
 export function formatAxisValue(value: number, format: string | undefined): string {
-  if (format?.includes('%')) return `${Math.round(value * 100)}%`
   if (!isGeneral(format)) {
     const text = formatted(format!, value)
     if (text !== '') return text
@@ -45,7 +44,8 @@ export function formatLabelValue(
   seriesFormat: string | undefined,
 ): string {
   if (isGeneral(labelFormat)) return formatAxisValue(value, seriesFormat)
-  return formatted(labelFormat!, value).trim() || formatAxisValue(value, undefined)
+  // empty where the format hides the value
+  return formatted(labelFormat!, value).trim()
 }
 
 /** Excel's showPercent default is `0%` unless the labels carry a percent format of their own. */

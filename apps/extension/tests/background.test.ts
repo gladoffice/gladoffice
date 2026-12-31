@@ -471,12 +471,14 @@ it('extension asks every GladOffice tab and answers with the open ones', () => {
   const two2 = { pageId: '2', tabId: 't2', title: 'a.docx', dirty: false }
   const answer = { type: 'open_status', id: 'o2', session: 's1' } as const
   expect(bg.native.take()).toEqual([msg({ ...answer, open: [two2], incomplete: true })])
-  // the busy tab answers late, the third is closed: the whole answer, without the mark
-  one.receive({ msg: msg({ ...answer, open: [{ ...two2, pageId: '1', tabId: 't1' }] }) })
-  expect(bg.native.take()).toEqual([])
+  // the busy tab answers late: told at once, as the third may never answer
+  const both = [two2, { ...two2, pageId: '1', tabId: 't1' }]
+  one.receive({ msg: msg({ ...answer, open: [both[1]!] }) })
+  expect(bg.native.take()).toEqual([msg({ ...answer, open: both, incomplete: true })])
+  // the third is closed: the whole answer, without the mark
   three.close()
   expect(bg.native.take().filter((m) => m.type === 'open_status')).toEqual([
-    msg({ ...answer, open: [two2, { ...two2, pageId: '1', tabId: 't1' }] }),
+    msg({ ...answer, open: both }),
   ])
 
   // three seconds after the incomplete answer nobody listens any more

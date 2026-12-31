@@ -75,18 +75,20 @@ const scope = new AsyncLocalStorage<OpenScope>()
 /**
  * Run one command with its environment and warnings for the open-file checks. Only an
  * MCP server waits for late answers at the end: it asks a silent endpoint once in five
- * minutes, while every standalone run would pay the wait again.
+ * minutes, while every standalone run would pay the wait again. `silentTabs` is given where one
+ * command has several scopes.
  */
 export function withOpenScope<T>(
   ctx: { env: NodeJS.ProcessEnv; warn: (warning: Warning) => void; mcp?: boolean },
   run: () => Promise<T>,
+  silentTabs = new Set<string>(),
 ): Promise<T> {
   const current: OpenScope = {
     env: ctx.env,
     warn: ctx.warn,
     inputs: new Set(),
     pending: [],
-    silentTabs: new Set(),
+    silentTabs,
   }
   return scope.run(current, async () => {
     const result = await run()
@@ -137,7 +139,9 @@ function askEndpoint(
       if (!result.ok || result.message.type !== 'open_status' || result.message.id !== id) return
       const { open, incomplete } = result.message
       if (!incomplete || !whole) return done(open)
+      const first = !partial
       partial = open
+      if (!first) return
       clearTimeout(timer)
       timer = setTimeout(() => done(undefined), LATE_MS)
     })

@@ -4,7 +4,7 @@ import { Fragment } from 'react'
 import { valueAxisScale } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { t } from '../i18n/locale'
 import { CHAR_EM, type ChartAxisText } from '../chart-text-scale'
-import { formatAxisValue, formatLabelValue } from './chart-numbers'
+import { formatAxisValue, formatLabelValue, withRegionMarks } from './chart-numbers'
 import { type SeriesLike, seriesColor } from './install'
 import type { ChartMetadata, ChartSeries } from './chart-visual'
 import { truncateLabel } from './scatter-pie'
@@ -169,7 +169,7 @@ export function TrendLine({
   const lastX = Math.max(...xs)
   const rSquared =
     numerator ** 2 / (denominator * values.reduce((sum, y) => sum + (y - meanY) ** 2, 0) || 1)
-  const digits = (value: number): string => String(Number(value.toFixed(4)))
+  const digits = (value: number): string => withRegionMarks(String(Number(value.toFixed(4))))
   const span = maximum - minimum || 1
   const yFor = (index: number): number =>
     280 - Math.max(0, Math.min(1, (intercept + slope * index - minimum) / span)) * 240

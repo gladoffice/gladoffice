@@ -43,6 +43,7 @@ it("a chart's axis, labels and categories follow the Region", () => {
   )
   expect(formatAxisValue(1234567.25, undefined)).toBe('1.234.567,25')
   expect(formatLabelValue(1234.5, '#,##0.0 "€"', undefined)).toBe('1.234,5 €')
+  expect(formatLabelValue(0.125, undefined, '0.0%')).toBe('12,5%')
   expect(formatCategory('42438', 'mmmm yyyy')).toBe('März 2016')
   expect(formatCategory('1.5', 'General')).toBe('1,5')
   expect(formatScatterTick(0.25, undefined)).toBe('0,25')
@@ -59,6 +60,8 @@ it('a chart in en-US is as before', () => {
     expect.arrayContaining(['1,234.50', '2,500.00', '3,000.00', '3/9/2016', '3/10/2016']),
   )
   expect(formatCategory('1.5', 'General')).toBe('1.5')
+  // a format that hides the value hides its label
+  expect(formatLabelValue(12, '[<20]"";0', undefined)).toBe('')
 })
 
 it('text categories stay as written', () => {

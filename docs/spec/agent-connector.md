@@ -389,7 +389,8 @@ endpoint again; a silent one is dropped for five minutes`,
 - **A busy tab is not taken for a closed file** (decision 2026-12-31).
   1. After 500 ms with a tab still silent, the extension answers `open_status` with
      `incomplete: true` and the tabs known so far. It keeps the check, and once the last tab has
-     answered or gone it sends `open_status` with the same `id` again, without the mark; after
+     answered or gone it sends `open_status` with the same `id` again, without the mark. A late
+     tab that has the file open is told at once, still marked, as another may never answer. After
      three more seconds it drops the check.
   2. Before a write, the connector waits at most three seconds for that second answer and takes
      every tab of either: one that has the file open refuses the write as always. A read does not
