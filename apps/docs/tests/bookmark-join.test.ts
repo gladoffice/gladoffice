@@ -296,6 +296,53 @@ it('a tracked join and a tracked split: Accept All and Reject All keep each book
     }
 })
 
+it('with Track Changes on, words typed over a paragraph break leave each bookmark its own words', async () => {
+  const track = (e: Editor) => Object.assign(e.storage.trackChanges, { enabled: true })
+  const typeOver = (e: Editor, from: number, to: number, text: string) => {
+    e.commands.setTextSelection({ from, to })
+    e.view.dispatch(e.state.tr.insertText(text))
+  }
+  const whole = { First: 'Alpha', Second: 'Bravo' }
+  const cases: [(e: Editor) => void, Record<string, string>][] = [
+    // the break alone
+    [(e) => typeOver(e, after(e, 'Alpha'), after(e, 'Bravo', 0), ' '), whole],
+    [
+      (e) => typeOver(e, after(e, 'Alpha', 2), after(e, 'Bravo', 2), 'Q'),
+      { First: 'Al', Second: 'avo' },
+    ],
+    // a paragraph of one's own before the second, blank or not, which goes for good
+    ...['', 'own'].map((own): [(e: Editor) => void, Record<string, string>] => [
+      (e) => {
+        e.commands.setTextSelection(after(e, 'Alpha'))
+        press(e, 'Enter')
+        if (own) e.view.dispatch(e.state.tr.insertText(own))
+        const from = e.state.selection.from - (own ? 1 : 0)
+        typeOver(e, from, after(e, 'Bravo'), 'Q')
+      },
+      { First: 'Alpha' },
+    ]),
+  ]
+  for (const tail of ['', p('Tail')])
+    for (const [i, [act, accepted]] of cases.entries())
+      for (const settle of [acceptAllRevisions, rejectAllRevisions]) {
+        const expected = settle === rejectAllRevisions ? whole : accepted
+        const { bytes } = saved(
+          await editAndSave(
+            named(1, 'First', 'Alpha') + named(2, 'Second', 'Bravo') + tail,
+            (e) => {
+              track(e)
+              act(e)
+              settle(e)
+              expect(names(e), `case ${i}, ${settle.name}`).toEqual(expected)
+            },
+          ),
+        )
+        await editAndSave(bytes, (e) => {
+          expect(names(e)).toEqual(expected)
+        })
+      }
+})
+
 it('Undo and Redo of joins, splits, cuts and pastes keep each bookmark on its words', async () => {
   const words = ['ab', 'cd', 'ef', 'gh', 'ij']
   const file = words.map((word, i) => named(i + 1, word, word)).join('') + p('here')
