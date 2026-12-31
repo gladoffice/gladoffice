@@ -5,8 +5,7 @@
  * two-operator FM with an echo for the 16-bit ones, soft mallets for puzzles, and struck, scraped
  * and bubbling parts for fantasy and for the table.
  */
-import { mulberry32, type Random } from '../../synth/prng'
-import { reverbPlan, reverberate } from '../../synth/reverb'
+import type { Random } from '../../synth/prng'
 import {
   buffer,
   hit,
@@ -22,21 +21,26 @@ import {
 } from '../dsp'
 import { LOOP_FADE, seamless } from '../loop'
 import type { Sfx1Category, Sfx1Module } from '../sfx1/types'
+import {
+  EIGHTH,
+  fork,
+  frames,
+  gate,
+  glide,
+  HALF,
+  midi,
+  QUARTER,
+  room as withRoom,
+  TAU,
+  TRIANGLE,
+  wrap,
+  type Curve,
+} from './ui-games-kit'
 
-type Curve = (t: number) => number
 /** a mode of something struck: `[ratio or Hz, level, τ]` */
 type Mode = [number, number, number]
 /** a note of a tune: `[start, length, MIDI note]` in steps */
 type Note = [number, number, number]
-
-const TAU = 2 * Math.PI
-const midi = (note: number) => 440 * 2 ** ((note - 69) / 12)
-
-/** `from` to `to` in equal ratios over `length` seconds, then held */
-const glide =
-  (from: number, to: number, length: number): Curve =>
-  (t) =>
-    from * (to / from) ** Math.min(1, Math.max(0, t / length))
 
 /** 1 falling to 0 at `length` */
 const fall =
@@ -44,27 +48,6 @@ const fall =
   (t) =>
     Math.max(0, 1 - t / length) ** power
 
-/** full level between raised-cosine edges */
-const gate =
-  (length: number, edge = 0.003): Curve =>
-  (t) => {
-    const u = Math.min(1, t / edge, (length - t) / edge)
-    return u <= 0 ? 0 : 0.5 - 0.5 * Math.cos(Math.PI * u)
-  }
-
-/** a curve that a console updates once a video frame */
-const frames =
-  (f: Curve): Curve =>
-  (t) =>
-    f(Math.floor(t * 60 + 1e-6) / 60)
-
-/** harmonics of a pulse wave that is high for `duty` of its period */
-const pulse = (duty: number) =>
-  Array.from({ length: 28 }, (_, k) => Math.sin(Math.PI * duty * (k + 1)) / (k + 1))
-const HALF = pulse(0.5)
-const QUARTER = pulse(0.25)
-const EIGHTH = pulse(0.125)
-const TRIANGLE = Array.from({ length: 15 }, (_, k) => (k % 2 ? 0 : (k % 4 ? -1 : 1) / (k + 1) ** 2))
 const SINE = [1]
 const SOFT = [1, 0.28, 0.1, 0.03]
 const SAW = Array.from({ length: 24 }, (_, k) => 1 / (k + 1))
@@ -162,7 +145,7 @@ class Stage {
 
   /** a chip's noise channel, stepped at `rate(t)` Hz; `metal` is its short, pitched pattern */
   grit(at: number, length: number, rate: Curve, amp: Curve, gain: number, metal = false) {
-    const own = this.fork()
+    const own = fork(this.rng)
     const x = buffer(length, this.sr)
     const pattern = Array.from({ length: metal ? 93 : 32767 }, () => (own.next() < 0.5 ? -1 : 1))
     const f = frames(rate)
@@ -177,14 +160,9 @@ class Stage {
     mix(this.out, lowpass(x, this.sr, 9000), this.sr, at, gain)
   }
 
-  /** a generator of its own for noise, so that events fall alike at every sample rate */
-  private fork(): Random {
-    return mulberry32(Math.floor(this.rng.next() * 2 ** 32))
-  }
-
   /** a band of noise whose RMS is about 1 where its centre is halfway through `length` */
   band(length: number, hz: number | Curve, q: number): Signal {
-    const x = svf(noise(Math.round(length * this.sr), this.fork()), this.sr, 'band', hz, q)
+    const x = svf(noise(Math.round(length * this.sr), fork(this.rng)), this.sr, 'band', hz, q)
     const centre = typeof hz === 'number' ? hz : hz(length / 2)
     const gain = Math.sqrt((3 * this.sr * q) / (Math.PI * centre))
     for (let i = 0; i < x.length; i++) x[i] = x[i]! * gain
@@ -248,7 +226,7 @@ class Stage {
 
   /** a random curve from 0 to 1, `rate` turns a second */
   wander(rate: number): Curve {
-    const own = this.fork()
+    const own = fork(this.rng)
     const count = Math.ceil(this.out.length / this.sr) * rate + 2
     const points = Array.from({ length: count }, () => own.next())
     return (t) => {
@@ -259,7 +237,8 @@ class Stage {
   }
 
   finish({ room, echo }: Finish): Signal {
-    const { out, sr } = this
+    const { sr, seconds } = this
+    let { out } = this
     if (echo) {
       const [apart, feedback, level] = echo
       const d = Math.round(apart * sr)
@@ -272,19 +251,8 @@ class Stage {
       }
       mix(out, back, sr, 0, level)
     }
-    if (room) {
-      const [decay, wet] = room
-      const plan = reverbPlan({ decay, preDelayMs: 8, damping: 0.4, wet }, sr)
-      const left = new Float64Array(out.length)
-      const right = new Float64Array(out.length)
-      reverberate(plan, out, out, left, right, 0, wet)
-      mix(mix(out, left, sr, 0, 0.5), right, sr, 0, 0.5)
-    }
-    const n = this.under.length
-    if (out.length === n) return out
-    // a loop: what rings past the end goes on at the start
-    for (let i = 0; i < out.length; i++) this.under[i % n] = this.under[i % n]! + out[i]!
-    return this.under
+    if (room) out = withRoom(out, sr, ...room)
+    return out.length === this.under.length ? out : mix(wrap(out, sr, seconds), this.under, sr)
   }
 }
 
