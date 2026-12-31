@@ -72,7 +72,7 @@ const config: KnipConfig = {
         'tools/*.mjs',
         'tools/*/*.mjs',
         // the speech G2P data builders (tools/tts/zh, tools/tts/en)
-        'tools/tts/*/build.mjs',
+        'tools/tts/*/{build,traditional}.mjs',
         // the speech model's WebAssembly check, run by hand (tools/tts/model/README.md)
         'tools/tts/model/web/run.mjs',
         'tools/**/tests/*.test.mjs',
@@ -112,9 +112,11 @@ const config: KnipConfig = {
       // tools/sheets-fidelity/univer-editor.mjs bundles apps/sheets's own Univer packages, which
       // resolve through the hoisted node_modules (declaring them at the root moves other hoists);
       // e2e/web/long-session/image.ts makes a PSD with the image editor's own ag-psd, and
-      // tools/font-shapes/measure.ts reads its pictures with the web app's sharp, both hoisted too
+      // tools/font-shapes/measure.ts reads its pictures with the web app's sharp, and
+      // tools/fuzz-smoke opens drawings with the editors' jsdom, all hoisted too
       ignoreDependencies: [
         'jscpd',
+        'jsdom',
         'axe-core',
         'ag-psd',
         'sharp',
