@@ -166,6 +166,41 @@ describe('media command animations', () => {
     expect(xml).toContain('<p:video>')
   })
 
+  it('a clip whose node has attributes, as a narration has, gets no second one', () => {
+    const base = wrap(
+      pptVideoTiming()
+        .replace('<p:video>', '<p:audio isNarration="1">')
+        .replace('</p:video>', '</p:audio>'),
+    )
+    const [play] = readSlideTimingXml(base)
+    const out = patchSlideTimingXml(base, [{ ...play!, mediaKind: 'audio', delayMs: 300 }])
+    expect(out.match(/<p:cMediaNode/g)).toHaveLength(1)
+    expect(out).toContain('<p:audio isNarration="1">')
+  })
+
+  it("a first effect goes after the drawing, whose extension list is not the slide's", () => {
+    const drawing =
+      '<p:extLst><p:ext uri="{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}"/></p:extLst></p:cSld>'
+    const fade: SlideAnimation = {
+      spid: 3,
+      effect: 'fade',
+      trigger: 'onClick',
+      durationMs: 500,
+      delayMs: 0,
+    }
+    const out = patchSlideTimingXml(drawing + wrap(''), [fade])
+    expect(out.startsWith(drawing + '<p:clrMapOvr>')).toBe(true)
+    expect(out).toMatch(/<p:timing>.*<\/p:timing><\/p:sld>$/)
+  })
+
+  it('a repeat by time is kept as the file has it', () => {
+    const base = pptVideoTiming().replace('presetSubtype="0"', 'presetSubtype="0" repeatDur="3000"')
+    const [play] = readSlideTimingXml(wrap(base))
+    expect(patchSlideTimingXml(wrap(base), [{ ...play!, delayMs: 300 }])).toContain(
+      'repeatDur="3000"',
+    )
+  })
+
   it('incremental append of a media effect adds its media node once', () => {
     const base = wrap(
       buildTimingXml([

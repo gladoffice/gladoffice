@@ -38,7 +38,7 @@ interface Visit {
  * The times the slides were shown. One too short for a scene, or of a slide deleted since, is
  * covered by the one before it, so everything after keeps its place under the voice.
  */
-function visits(doc: ArtboardDocument, { slides, duration }: TalkRecording): Visit[] {
+export function visits(doc: ArtboardDocument, { slides, duration }: TalkRecording): Visit[] {
   const found = slides.map((slide, k) => ({
     slide,
     index: doc.pages.findIndex((p) => p.id === slide.page),

@@ -7,6 +7,7 @@ export {
   type ImportReportItem,
   type PptxSource,
 } from './import'
+export { writeNarration } from './narration'
 export { runImportInline } from './import-jobs'
 export { compatReasons, type CompatCode, type CompatReason } from './compat'
 export { savePptxOnto, type PptxBase } from './save'

@@ -173,7 +173,7 @@ export const NESTED_FIELDS: Readonly<Record<string, string>> = {
   'line.startCapSize': 'length width',
   'line.strokeDash': 'preset values',
   'line.strokeParams': 'grain pressure segment taper wobble',
-  'media.clip': 'fadeIn fadeOut muted offset rate',
+  'media.clip': 'fadeIn fadeOut muted offset rate still',
   'media.filters': 'blur brightness contrast grayscale hueRotate saturate sepia',
   'media.music': 'edited name piece score trim',
   'media.music.trim': 'end fadeIn fadeOut length start',

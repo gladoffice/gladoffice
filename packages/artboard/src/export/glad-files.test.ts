@@ -8,6 +8,7 @@ import { GLADOFFICE_MIME } from './formats'
 import { gladJsonEntries, readGlad, writeGlad } from './glad-package'
 import { newNotes, packageJson, pageNames } from './glad-files'
 import { opaqueElement } from './glad-unknown'
+import { createMedia } from '../media/media'
 import { createDocument, createImage, createPage, createShape, createText } from '../utils/factory'
 import type { ArtboardDocument } from '../types'
 import { packageOf } from '../../tests/glad-package-of'
@@ -257,6 +258,18 @@ describe('.glad schema 6 files', () => {
     const back = await readGlad(await writeGlad(doc), notes)
     expect(back.pages[0]!.timeline).toEqual(timeline)
     expect(notes).toEqual(newNotes())
+  })
+
+  it("a clip that stands still over its scene's transition is kept, as minor 1", async () => {
+    const doc = deck(1)
+    const src = 'data:video/webm;base64,GkXfowEAAAAAAAAf'
+    const clip = { muted: true as const, still: true as const }
+    doc.pages[0]!.elements = [
+      { ...createMedia({ kind: 'video', src, mimeType: 'video/webm' }), clip },
+    ]
+    const bytes = await writeGlad(doc)
+    expect(JSON.parse(filesOf(bytes)['document.json']!).minor).toBe(1)
+    expect((await readGlad(bytes)).pages[0]!.elements).toMatchObject([{ clip }])
   })
 
   it('a recorded talk survives a save and a malformed one is dropped', async () => {

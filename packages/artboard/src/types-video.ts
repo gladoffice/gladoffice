@@ -18,6 +18,11 @@ export interface MediaClip {
   /** sound fades, ms */
   fadeIn?: number
   fadeOut?: number
+  /**
+   * it stands still over the transition into its scene when the scene before has such a clip too
+   * (a recorded talk's camera picture)
+   */
+  still?: true
 }
 
 /** a sound on a video's audio lanes, on the video's clock (docs/spec/video.md, Audio tracks) */

@@ -242,7 +242,13 @@ async function pptx({ input, ctx }: ExportCall): Promise<Produced> {
       },
     )
   const { bytes, made, fonts } = await headlessExport<
-    PptxLosses & { bytes: number; slides: number; skipped: number; flyThroughLosses?: string[] }
+    PptxLosses & {
+      bytes: number
+      slides: number
+      skipped: number
+      flyThroughLosses?: string[]
+      recordingLosses?: string[]
+    }
   >(input, ctx, 'gladofficeExportPptx', {})
   warnFonts(ctx, fonts)
   for (const warning of pptxLossWarnings(made)) ctx.warn(warning)
@@ -252,6 +258,12 @@ async function pptx({ input, ctx }: ExportCall): Promise<Produced> {
       code: 'fly_through_not_in_pptx',
       message: `PowerPoint leaves out: ${made.flyThroughLosses.join(', ')}`,
       suggestion: 'export to HTML (--to html) or a video (--to mp4) to keep the fly-through moving',
+    })
+  if (made.recordingLosses?.length)
+    ctx.warn({
+      code: 'recording_not_in_pptx',
+      message: `PowerPoint leaves out of the recorded talk: ${made.recordingLosses.join(', ')}`,
+      suggestion: 'export the talk as a video (--to mp4 --recording) to keep it whole',
     })
   return {
     bytes,
@@ -645,6 +657,7 @@ export const DESIGN_EXPORTS_WARNING_CODES = [
   'pictures_not_converted',
   'smartart_as_shapes',
   'fly_through_not_in_pptx',
+  'recording_not_in_pptx',
   'svg_pages_zip',
   'missing_alt',
   'text_in_picture',

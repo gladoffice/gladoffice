@@ -113,7 +113,8 @@ export function blurScene(
   const before = at(t - opts.open / 2)
   const after = at(t + opts.open / 2)
   let blurred = 0
-  for (const draw of scene) {
+  const parts = scene.flatMap((draw) => (draw.over ? [draw, { ...draw, ops: draw.over }] : [draw]))
+  for (const draw of parts) {
     const scale = layers.scale(draw.page)
     const pageOf = (s: PageDraw[] | null) => s?.find((d) => d.page === draw.page)
     const open = pageOf(before)
@@ -129,7 +130,8 @@ export function blurScene(
       // an op not drawn at an end (an entrance starting), or drawn there by the player, whose
       // op has no matrix, stays where the frame has it
       const end = (p: PageDraw | undefined) => {
-        const o = p?.ops.find((x) => x.layer === op.layer)
+        const same = (x: DrawOp) => x.layer === op.layer
+        const o = p?.ops.find(same) ?? p?.over?.find(same)
         return o && o.sample === undefined ? mul(o.matrix, back) : IDENTITY
       }
       return { open: end(open), close: end(close), pts: corners(rect, m) }

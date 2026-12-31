@@ -352,7 +352,7 @@ export async function runFrames(
       for (const draw of scene) {
         const page = loaded.get(draw.page)!
         page.drawn.clips!.clear()
-        for (const op of draw.ops) {
+        for (const op of draw.over ? [...draw.ops, ...draw.over] : draw.ops) {
           // a sampled or deep layer, or text laid out from its glyphs: once for each moment
           const moment = op.sample ?? op.glyphs ?? op.deep
           if (moment !== undefined && page.sampledAt.get(op.layer) !== moment) {

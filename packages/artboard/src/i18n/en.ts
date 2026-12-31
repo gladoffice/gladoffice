@@ -739,6 +739,8 @@ export const en = {
   'Record slide {n} again': 'Record slide {n} again',
   'Camera picture': 'Camera picture',
   'Remove camera picture': 'Remove camera picture',
+  'Times of the clicks': 'Times of the clicks',
+  'Order of the slides': 'Order of the slides',
   'Hide on slide {n}': 'Hide on slide {n}',
   'Small|camera picture': 'Small|camera picture',
   'Medium|camera picture': 'Medium|camera picture',

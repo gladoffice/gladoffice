@@ -3,6 +3,7 @@
 // recorded from a made microphone and camera, saved, reopened and exported as a video of its slides.
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { unzipSync } from 'fflate'
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { createDocument, createPage, createShape } from '../../packages/artboard/src/utils/factory'
 import { GLAD_MIME, gladBytes, gladDocument } from './glad-file'
@@ -180,7 +181,9 @@ test('a talk is recorded, saved, reopened and exported as a video', async ({ pag
   expect([second!.middle < 60, second!.corner < 60]).toEqual([true, true])
 })
 
-test('a talk with the camera is exported with the picture in its corner', async ({ page }) => {
+test('a talk with the camera is exported with the picture in its corner, and to PowerPoint as its narration', async ({
+  page,
+}) => {
   await dropFile(page, 'Talk.glad', gladBytes(deck()), GLAD_MIME)
   const frame = await editor(page, 'slides')
   await openDialog(frame)
@@ -197,4 +200,19 @@ test('a talk with the camera is exported with the picture in its corner', async 
   const made = await look(page, file, [second!.at - 300, second!.at + 700])
   expect(made.seen.map((at) => grey(at.camera))).toEqual([true, true])
   expect(made.seen.map((at) => grey(at.corner))).toEqual([false, false])
+
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: /^Export / }).click()
+  const dialog = frame.getByRole('dialog', { name: 'Export', exact: true })
+  await dialog.getByTitle('Export as PowerPoint', { exact: true }).click()
+  const pptx = page.waitForEvent('download', { timeout: 120_000 })
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  const files = Object.entries(unzipSync(await readFile((await (await pptx).path())!)))
+  const count = (end: string) => files.filter(([name]) => name.endsWith(end)).length
+  expect(count('.m4a')).toBe(2)
+  const notice = frame.getByText(/PowerPoint leaves out: .*Times of the clicks/)
+  await expect(notice).toBeVisible()
+  // a browser without an H.264 encoder says that the picture is missing
+  const without = (await notice.textContent())!.includes('Camera picture')
+  expect(count('.mp4')).toBe(without ? 0 : 2)
 })

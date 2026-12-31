@@ -153,6 +153,7 @@ function importSequence(
   let through = -1
   /** each chart's build by category (export's chartBuild): its chart-grow and its steps so far */
   const grows = new Map<CanvasElement, { grow: ElementAnimation; part: number; stagger: number }>()
+  const auto: { el: CanvasElement; animation: ElementAnimation }[] = []
   for (const a of items) {
     at += 1
     if (a.triggerSpid != null) continue
@@ -223,6 +224,7 @@ function importSequence(
       if (played?.key) animation.pptxPreset = played.key
       if (a.pathPreset) animation.pptxPreset = `path:${a.pathPreset}:0`
       if (ctx.effects && !charted) remember(ctx.effects, a, animation)
+      if (order === 0) auto.push({ el, animation })
       // a second effect on the same shape is one more of its effects (Add Animation)
       if (el.animation) el.animations = [...(el.animations ?? []), animation]
       else el.animation = animation
@@ -260,6 +262,12 @@ function importSequence(
     }
     prev = { start, end: start + lasts }
   }
+  // effects of one order play as their objects are painted, and each delay counts from the one
+  // before: where the file plays them otherwise (a narration's sound lies on top), orders say how
+  const painted = [...ctx.bySpid.values()]
+  const places = auto.map(({ el }) => painted.indexOf(el))
+  if (places.some((place, k) => k > 0 && place < places[k - 1]!))
+    auto.forEach(({ animation }, k) => (animation.order = k + 1 - auto.length))
   return order
 }
 

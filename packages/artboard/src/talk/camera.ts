@@ -23,6 +23,28 @@ export const CAMERA_LOOK = { corner: 'bottom-right', size: 'medium', shape: 'rec
 const WIDTH = { small: 0.15, medium: 0.22, large: 0.3 }
 const MARGIN = 0.02
 
+/**
+ * Its clips without what was recorded on the slides it is hidden on, `offset` ms into the source:
+ * a slide too short for a scene is part of the one before it, where the picture is shown.
+ */
+export function cameraClips({ camera, slides, duration }: TalkRecording) {
+  const gone = slides.flatMap(({ page, at }, k) =>
+    camera?.hidden?.includes(page) ? [{ from: at, to: slides[k + 1]?.at ?? duration }] : [],
+  )
+  return gone.reduce(
+    (clips, { from, to }) =>
+      clips.flatMap((clip) => {
+        const end = clip.at + clip.duration
+        const at = Math.max(clip.at, to)
+        return [
+          from < end ? { ...clip, duration: from - clip.at, cut: true } : clip,
+          { ...clip, at, offset: clip.offset + at - clip.at, duration: end - at },
+        ].filter((part) => part.duration > 0)
+      }),
+    (camera?.clips ?? []).map((clip) => ({ ...clip, offset: 0, cut: false })),
+  )
+}
+
 /** the picture's box on a slide of this size */
 export function cameraBox(look: TalkCameraLook, slide: { width: number; height: number }) {
   const { corner, size, shape } = { ...CAMERA_LOOK, ...look }
