@@ -4,12 +4,15 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
+import { Plugin } from '@tiptap/pm/state'
+import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import { buildBlankDocx, parseDocx, readSections } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { resolveHf } from '@gladoffice/docs-core/editor/hf-sections'
 import { setColumnLayout } from '@gladoffice/docs-core/editor/column-layout'
 import { editAndSave, saved } from './helpers/checked-save'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { PageGapNavExtension } from '@gladoffice/docs-core/editor/page-gap-nav'
 import {
   GAP_BAND,
   setPageGaps,
@@ -342,6 +345,65 @@ describe('vertical-text pages', () => {
 
   it('ArrowLeft across a vertical page cut never lands inside an emoji', () => {
     expect(crossCut('甲😀乙', [0, 1, 1, 2], false).head).toBe(8)
+  })
+
+  it('on a Mac the arrows in vertical text go along the line and to the next line', () => {
+    const extensions = editorExtensions.map((extension) =>
+      extension === PageGapNavExtension ? PageGapNavExtension.configure({ mac: true }) : extension,
+    )
+    const element = document.body.appendChild(document.createElement('div'))
+    const editor = new Editor({ element, extensions, content: '<p>abcdef</p>' })
+    const { view } = editor
+    const moves: string[][] = []
+    // jsdom has no layout and no `modify`: each move goes to the place before "f"
+    const modify = vi.fn((...move: string[]) => {
+      moves.push(move)
+      const text = view.dom.querySelector('p')!.firstChild!
+      if (move[0] === 'extend') getSelection()!.extend(text, 5)
+      else getSelection()!.collapse(text, 5)
+    })
+    Object.assign(Selection.prototype, { modify })
+    // the gap cursor before it measures the page
+    const named = view.state.plugins as unknown as (Plugin & { key: string })[]
+    let vertical = ''
+    editor.registerPlugin(
+      new Plugin({
+        props: {
+          decorations: ({ doc }) =>
+            DecorationSet.create(doc, [Decoration.node(0, doc.content.size, { class: vertical })]),
+        },
+      }),
+    )
+    const arrows = named.find((p) => p.key.startsWith('pageGapArrowNav'))!
+    const press = (key: string, shiftKey = false) => {
+      editor.commands.setTextSelection(3)
+      const event = new KeyboardEvent('keydown', { key, shiftKey })
+      return arrows.props.handleKeyDown!.call(arrows, view, event)
+    }
+    try {
+      // horizontal text is the browser's
+      expect(press('ArrowRight')).toBe(false)
+      vertical = 'doc-vert-block doc-vert-tbRl'
+      for (const key of ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'])
+        expect(press(key)).toBe(true)
+      expect(editor.state.selection).toMatchObject({ anchor: 6, head: 6 })
+      vertical = 'doc-vert-block doc-vert-btLr'
+      press('ArrowUp')
+      press('ArrowRight', true)
+      expect(editor.state.selection).toMatchObject({ anchor: 3, head: 6 })
+      expect(moves).toEqual([
+        ['move', 'right', 'character'],
+        ['move', 'left', 'character'],
+        ['move', 'forward', 'line'],
+        ['move', 'backward', 'line'],
+        ['move', 'right', 'character'],
+        ['extend', 'forward', 'line'],
+      ])
+    } finally {
+      delete (Selection.prototype as { modify?: unknown }).modify
+      editor.destroy()
+      element.remove()
+    }
   })
 
   it('consecutive page gaps after a vertical paragraph leave the same page breaks as print', () => {
