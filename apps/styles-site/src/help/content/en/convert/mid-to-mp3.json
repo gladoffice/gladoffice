@@ -47,8 +47,12 @@
       ]
     },
     {
-      "text": "Kick, snare and hi-hat hits on the drum channel, with their velocities.",
-      "src": ["docs/spec/music.md › MIDI", "packages/music-core/src/interchange/midi.ts importMidi"]
+      "text": "The hits on the drum channel, with their velocities.",
+      "src": [
+        "docs/spec/music.md › MIDI",
+        "packages/music-core/src/interchange/midi.ts importMidi",
+        "docs/spec/music/interchange.md › Percussion"
+      ]
     }
   ],
   "changes": [

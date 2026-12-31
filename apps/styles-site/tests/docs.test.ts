@@ -101,6 +101,7 @@ describe('developer docs', () => {
       'file-formats/gladdoc',
       'file-formats/gladsheet',
       'file-formats/gladmusic',
+      'file-formats/gladsound',
       'versioning',
       'samples',
       'changelog',
@@ -112,6 +113,7 @@ describe('developer docs', () => {
       'ai-guide/design',
       'ai-guide/check',
       'extension-bridge',
+      'open-in-gladoffice',
       'exported-sites',
       'npm-packages',
       'architecture',
@@ -341,7 +343,7 @@ describe('developer docs', () => {
 
   it('every format has a minimal sample from its page, and the fixtures are there', () => {
     const list = samples(data)
-    for (const id of ['glad', 'gladdoc', 'gladsheet', 'gladmusic'])
+    for (const id of ['glad', 'gladdoc', 'gladsheet', 'gladmusic', 'gladsound'])
       expect(list.find((s) => s.file === `hello.${id}`)?.entries?.length, id).toBeGreaterThan(0)
     expect(list.find((s) => s.file === 'hello.gladdoc')!.entries!.map((e) => e.path)).toEqual([
       'document.json',

@@ -190,6 +190,9 @@ Opus 5.5 high`, and the bard Opus drew from scratch is `Claude Opus 5.5 high`. F
   library's thumbnail, the insert), so it passes every rule as any other asset; only its
   part positions may be blank or nearly blank (section 9, `--part-position`). Without the
   field, a blank part position is a defect, as before.
+- `motions` (optional; decision 2026-12-31): the ready motions of a `parts` asset, by id
+  (section 10, Own motions). An asset on a standard rig has its rig's motions and never this
+  field.
 - No other field. Later formats add fields (section 8) and raise `format` only when an
   old reader would draw an asset wrongly.
 
@@ -1191,6 +1194,64 @@ frame before the motion is written (its tracks sampled, IK solved).
   (the bend holds for the whole document). A pixel asset's clips take no blending
   option.
 
+**Own motions** (pilot, decision 2026-12-31; the drawn subjects). A `parts` asset has bones
+of its own, which no shared motion fits, so it carries two or three ready motions in its
+metadata, `motions`: `{ "<id>": { duration, loop, keys, spin? } }`, in the format above with
+these differences:
+
+```json
+"motions": {
+  "drive": {
+    "duration": 1200,
+    "loop": true,
+    "keys": [
+      { "time": 0, "values": { "body.y": 0 } },
+      { "time": 600, "values": { "body.y": -6 } }
+    ],
+    "spin": { "wheel-front": 1, "wheel-back": 1 }
+  }
+}
+```
+
+- `<bone>` is degrees about the bone's pivot and `<bone>.x`, `<bone>.y` are **viewBox units**
+  (a lamp has no leg to measure by); both are carried down the bone tree.
+- `<bone>.scaleX`, `<bone>.scaleY` (about the pivot) and `<bone>.opacity` belong to the bone's
+  own drawing and are not carried to its children. They rest at 1, everything else at 0: a
+  channel a key does not name is at rest.
+- `spin`: whole turns per cycle at a steady speed (a wheel, a sail, a propeller), added to the
+  bone's own degrees. Only in a loop.
+- An id is lower-case words with single hyphens; `duration` is 200–20,000 ms; keys start at 0 and
+  rise, in a loop before `duration`, in a once motion up to it.
+
+**A motion in Design, Slides, Website & App and Video** (`packages/artboard/src/media/svg-asset-motion.ts`,
+loaded on first use). `movingAsset(svg, motion, size, name)` gives the native asset group of
+section 13 with the motion written into it: a Custom motion step (`keyframes`) on each part that
+moves, `loop` for a loop, else `auto` once. It is the same for an asset's own motions and for its
+rig's, so every rigged figure of the library can walk or wave there, and the result is ordinary
+keyframes that the user can edit and every renderer and export plays, but for PowerPoint, which
+leaves them out and lists them in its notice.
+
+- The motion is sampled with `motionAt` and `boneMatrices` (`rig/pose.ts`), 48 steps a cycle; a
+  part's step holds how far its pivot moved (page px), its turn (the sum down its chain, so whole
+  turns count) and its own scale and opacity. Samples a straight line reproduces within 0.25° or
+  0.4 px are dropped; at most 64 keyframes.
+- A rig motion keeps the lowest planted foot's sole on the ground: the figure goes down or up by
+  what its feet are off the setup's, and between plants (a jump, a run's flight) by the value
+  between them. Full foot locking and IK stay the SVG Vector editor's.
+- A motion that travels plays in place. The insert answers with `travel`, the px/s its planted
+  feet move back, so the caller can move the group (or the ground) at that speed and no foot slides.
+
+Not in the pilot: a Motion menu in the SVG Vector editor or in the design editors' toolbar for an
+asset's own motions (no new control was asked for), and motions for the library's older `parts`
+assets, whose hints are prose.
+
+Size budget: 300 lines of source without tests and drawings.
+
+**The drawn subjects** (pilot of 30, decision 2026-12-31): people, animals, tools, vehicles, food
+and buildings in `flat-cut`, one palette, drawn in code. They are ordinary library assets (CC0-1.0,
+tags, search); their sources come into this repository, and the drawings into the library through
+section 14, only when the pilot is approved.
+
 ## 11. Opening an asset in the SVG Vector editor
 
 - **Recognised:** an SVG with `<gladoffice:asset>` metadata (section 2) and no editor
@@ -1299,7 +1360,7 @@ dragged is an undo step of its own`). An uploaded asset file is kept in
   are the SVG Vector editor's own files (the current samples, without the metadata) are
   still placed as SVG pictures, as today (svg-editor.md, SVG assets); so is the AI's
   `svg_asset_insert`, for now, the CLI's and MCP's into a `.glad` too (ai.md, Outside
-  agents, Library SVG assets).
+  agents, Library SVG assets), unless it is given a `motion`, which needs the parts.
 - **Recolour:** every shape keeps its swatch references (`swatch`: `{ fill, stroke, stops }`,
   each a reference as `data-gladoffice-swatch` writes it, `primary` or `primary.shade`;
   `stops` one per gradient stop), and the asset group keeps the asset's swatches
@@ -1320,8 +1381,8 @@ dragged is an undo step of its own`). An uploaded asset file is kept in
   The asset group keeps the rig (`assetRig`: `{ id, bones }`, each bone's `parent`, `pivot`
   and `end` in % of the asset group's box; `end` is the pivot of the rig's `next` bone,
   else the bone's own `tip`), so the motion library (section 6 and section 10) can
-  later be applied there as keyframes per part, the chain baked by forward kinematics;
-  that step is not part of this branch.
+  be applied there as keyframes per part, the chain baked by forward kinematics (section 10,
+  A motion in Design, Slides, Website & App and Video).
 - **Provenance** (owner, 2026-11-18): the asset group records where it came from, so a
   fixed or redrawn asset can be traced to the documents and templates that use it.
   `assetId` is the library id from the file's metadata (`animals-fox-rounded-cartoon`),
@@ -1577,7 +1638,8 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   The assets are sorted by category, then style, then id (each in code-point order).
   An entry is read from the file's metadata, in this order:
   `id`, `name`, `tags`, `category`, `style`, `view`, `rig`, `author`, `size`, `width`,
-  `height` (the viewBox), `swatches` (their count), `colours`, `poses` (the shipped pose ids) and
+  `height` (the viewBox), `swatches` (their count), `colours`, `poses` (the shipped pose ids),
+  `motions` (a `parts` asset's own ready motions, section 10; only when it has some) and
   `batch` (P1, P2, …). No other field.
   **`colours`** (owner decision, 2026-12-04, for the library's Color filter, gallery-frame.md):
   the drawing's main colours as a number, one bit per colour name in the order of
@@ -2125,6 +2187,16 @@ pixel tile at a whole scale`.
 - `a move between subpaths draws nothing, and Z draws the closing edge`
 - `the joint-recipe references pass with no joint or held-prop problem`
 - `a character-large or character-small humanoid fills the box instead of 2 mm per unit`
+- `a parts asset may carry ready motions, and a wrong one is named` (`tools/svg-assets/tests/motions.test.mjs`)
+- `the index lists the ready motions of a parts asset` (`tools/svg-assets/tests/import.test.mjs`)
+
+`packages/artboard/src/media/svg-asset-motion.test.ts`:
+
+- `a parts asset's own motion becomes a keyframes step on each part that moves`
+- `a moved parent carries its children, its scale and opacity stay its own`
+- `a wheel spins whole turns through its loop`
+- `a figure on a standard rig walks with a planted foot on the ground, and says how fast`
+- `an unknown motion names those the asset has`
 
 `tools/svg-assets/tests/styles.test.mjs` (`node --test`; the isometric and hand-drawn styles,
 section 4, with hand-made fixtures in `tests/fixtures/styles/`):

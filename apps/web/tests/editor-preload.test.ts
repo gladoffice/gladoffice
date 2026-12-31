@@ -734,6 +734,67 @@ it('Docs, Slides and Design keep the embedded-font code of their saves, outside 
     }
 })
 
+// docs/spec/editors/design-slide-tools.md, Record a talk, PowerPoint
+it('an offline .pptx save of Slides finds what writes a recorded talk, which no first edit fetches', async () => {
+  vi.resetModules()
+  const { editorSources } = await import('../config/build-env')
+  const { editorPreload, saveParts } = await import('../config/editor-preload')
+  const { bundle, chunks } = bundleFor(editorSources)
+  const write = 'packages/artboard/src/export/pptx-write.ts'
+  const narration = 'packages/artboard/src/talk/narration.ts'
+  const encode = 'packages/audio-core/src/encoders/encode.ts'
+  const encoders = ['encoders/m4a', 'encoders/mp3', 'flac', 'project-media'].map(
+    (name) => `packages/audio-core/src/${name}.ts`,
+  )
+  const modules: Record<string, string[]> = {}
+  const add = (name: string, ids: string[], imports: string[], dynamicImports: string[]) => {
+    const fileName = `assets/${name}.js`
+    const own = Object.fromEntries(ids.map((id) => [`/repo/${id}`, {}]))
+    const chunk = { type: 'chunk', fileName, modules: own, imports, dynamicImports, code: '' }
+    bundle[fileName] = chunk as unknown as OutputChunk
+    chunks.push(bundle[fileName] as OutputChunk)
+    modules[fileName] = ids
+    return fileName
+  }
+  const lazy = encoders.map((id, at) => add(`encoder-${at}`, [id], [], []))
+  const encoding = add('encode-E', [encode], [], lazy)
+  const talk = add('narration-N', [narration], [encoding], [])
+  const editor = add('editor-A', ['packages/artboard/src/mount.ts', write], [], [talk])
+  for (const island of ['slides', 'design'])
+    (bundle[`assets/${island}.js`] as OutputChunk).dynamicImports.push(editor)
+  const imports = {
+    [write]: { lazy: [narration], still: [] },
+    [narration]: { lazy: [], still: [encode] },
+    [encode]: { lazy: encoders, still: [] },
+  }
+  const fail = (message: string): never => {
+    throw new Error(message)
+  }
+  const { source } = editorPreload(
+    bundle,
+    chunks,
+    [],
+    fail,
+    (kept, opening) => saveParts(imports, modules, {}, kept, opening).files,
+  )
+  const lists = JSON.parse(source) as Record<string, Record<string, string[]>>
+  for (const file of [talk, encoding]) {
+    expect(lists.onUse!.slides).toContain(file)
+    for (const list of ['opening', 'likely', 'save'])
+      expect(lists[list]!.slides, `${list} ${file}`).not.toContain(file)
+  }
+  for (const file of lazy) expect(lists.editors!.slides).not.toContain(file)
+  // the other starts are in no chunk here
+  const loads = (kept: string[]) =>
+    saveParts(imports, modules, {}, { slides: kept }, lists.opening!, ['slides']).missing.filter(
+      (line) => !line.endsWith('is no module of the build'),
+    )
+  expect(loads(lists.editors!.slides!)).toEqual([])
+  expect(loads(lists.editors!.slides!.filter((file) => file !== talk))).toEqual([
+    `slides: ${write} loads ${narration} (${talk})`,
+  ])
+})
+
 // docs/spec/audio.md, Budgets
 it("an Audio opened once online keeps Save's write guard, the label strip and the encode Worker's own parts offline", async () => {
   vi.resetModules()

@@ -502,6 +502,12 @@ export const DOC_VALUES: Record<string, Schema> = {
           corner: oneOf(TALK_CORNERS),
           size: oneOf(TALK_SIZES),
           shape: oneOf(TALK_SHAPES),
+          place: {
+            type: 'array',
+            items: { type: 'number', minimum: 0, maximum: 1 },
+            minItems: 2,
+            maxItems: 2,
+          },
           hidden: list(str),
         },
         ['clips'],

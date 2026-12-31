@@ -96,12 +96,6 @@
       ]
     }
   ],
-  "comingConversions": [
-    {
-      "text": "L'apertura dei file MuseScore `.mscz` è in arrivo.",
-      "coming": true
-    }
-  ],
   "faq": [
     {
       "q": "Posso aprire un MIDI e vederlo come spartito?",

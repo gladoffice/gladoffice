@@ -271,6 +271,7 @@ import {
   tableShdFill,
   onlyOleFields,
   onlyXeFields,
+  RICH_DRAWING_RE,
   paraBorderSidesOf,
   paraBordersOf,
   partXmlSpacePreserve,
@@ -349,7 +350,7 @@ import {
   vmlFloatingRule,
   vmlFraction,
   vmlGroupScale,
-  vmlPathToNormD,
+  vmlOutline,
   vmlRotationDeg,
   vmlShapeDimPx,
   vmlShapeSvg,
@@ -381,6 +382,7 @@ import { chartAlign, textBeforeDrawing, textBeside, textBesideChart } from './gl
 import { hfSourceOf, lockHfParagraphs, numberHfParagraphs } from './glad/hf-paragraphs'
 import { hfPictureLine, hfPictureLineRanges } from './glad/hf-picture-lines'
 import { hfRowBoxes, pushHfRows } from './glad/hf-row-boxes'
+import { addHfStyleRuns } from './glad/hf-style-runs'
 import { passOnOpen, type DocumentPass } from './glad/document-pass'
 import {
   asRead,
@@ -1596,7 +1598,10 @@ async function buildBlockOf(
       detect.includes('<wp:inline') &&
       !RICH_DRAWING_RE.test(detect) &&
       plainText(stripTextboxes(detect.slice(0, drawingAt))).trim() === ''
-    const image = visible === '' || trailingCaption ? await extractImage(detect, ctx) : null
+    const image =
+      visible === '' || (trailingCaption && !onlyXeFields(detect))
+        ? await extractImage(detect, ctx)
+        : null
     if (image) {
       const caption = trailingCaption ? fieldDisplayOf(xml, ctx.styles, ctx.resolver) : undefined
       if (caption?.kind === 'text') {
@@ -3431,6 +3436,7 @@ function collectTxbxParas(
           },
         ),
       )
+      if (!pPr && ctx.docDefaults?.bidi) para.bidiInherited = true
       if (styleId) para.styleId = styleId
       // tracked paragraph-property change: the record summary rides the display
       // model so the review list can show it, and the old formatting (modeled
@@ -4455,18 +4461,18 @@ function extractTextboxes(
         insetLeftPx: 0,
       }
       if (fill) box.fill = fill
-      if (stroke) box.borderColor = stroke
+      if (stroke) {
+        box.borderColor = stroke
+        box.borderWidthPx = vmlStrokeWeightPx(a['strokeweight']) ?? 1
+      }
       const name = nameOf(shape)
       if (name === 'v:roundrect') box.prst = 'roundRect'
       else if (name === 'v:oval') box.prst = 'ellipse'
-      const path = a['path']
-      if (path) {
-        const cs = /^\s*(\d+)[,\s]+(\d+)/.exec(a['coordsize'] ?? '')
-        const d = cs ? vmlPathToNormD(path, parseInt(cs[1]!, 10), parseInt(cs[2]!, 10)) : undefined
-        // an unconvertible path must not degrade to a solid bounding box
-        if (!d) return
-        box.pathData = { path: d }
-      }
+      const d =
+        name === 'v:shape' ? vmlOutline({ ...vmlShapeTypeAttrs(a['type']), ...a }) : undefined
+      // an unconvertible path must not degrade to a solid bounding box
+      if (a['path'] && !d) return
+      if (d) box.pathData = { path: d }
       placeVmlBox(box, style, scale, origin)
       out.push(box)
     }
@@ -5550,7 +5556,7 @@ function extractRuns(
             pushRun(
               {
                 ...resultFormat(),
-                text: layout.kind === 'enclose' ? layout.b : layout.a + layout.b,
+                text: layout.kind === 'combine' ? layout.a + layout.b : layout.b,
                 eqLayout: eqLayoutWithXml(layout, fieldRunNodes.map(serializeXNode).join('')),
               },
               rev,
@@ -7030,7 +7036,10 @@ function applyTableStyleDisplay(
       if (styled.align && !ownSide) cell.styleAlign = styled.align
       // explicit tcMar stays on top
       if (styled.cellMarTwips) {
-        cell.cellMarTwips = { ...styled.cellMarTwips, ...(cell.cellMarTwips ?? {}) }
+        const own = cell.cellMarTwips ?? {}
+        cell.cellMarTwips = { ...styled.cellMarTwips, ...own }
+        const given = Object.entries(styled.cellMarTwips).filter(([side]) => !(side in own))
+        if (given.length) cell.styleMarTwips = Object.fromEntries(given)
       }
     })
   })
@@ -8931,6 +8940,7 @@ function hfParagraphs(
   flushDeferred()
   // empty paragraphs stay, even when the whole part is blank: Word lays them
   // out and their height pushes the body when it exceeds the margin
+  if (styles) addHfStyleRuns(out, styles, resolver?.docDefaults)
   return out
 }
 
@@ -10370,9 +10380,6 @@ async function attachImageVector(block: Block, xml: string, ctx: BuildContext): 
   const part = relPartPath(ctx, /<a:blip\b[^>]*?\br:embed="([^"]+)"/.exec(xml)?.[1])
   if (part && isMetafileMime(await imagePartMime(ctx.zip, part))) block.imageMetafile = true
 }
-
-/** drawing kinds that need a display path of their own rather than a run image */
-const RICH_DRAWING_RE = /<c:chart|<cx:chart|<dgm:|r:dm=|<lc:lockedCanvas|<wps:wsp|<w:txbxContent/
 
 /** true when the paragraph holds a picture whose media resolves (media is cached for extractRuns) */
 async function hasResolvablePicture(xml: string, ctx: BuildContext): Promise<boolean> {

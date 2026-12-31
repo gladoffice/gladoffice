@@ -296,6 +296,10 @@ do not add them by hand.
 2. After each desktop release, upload the release workflow's `gladoffice-apt-repository`
    artifact (docs/spec/desktop.md).
 
+The Flatpak's repository, once it is released, goes the same way: a Pages project
+`gladoffice-flatpak` with the custom domain `flatpak.gladoffice.com`
+([RELEASE.md](RELEASE.md), Flatpak).
+
 ## 10. After launch
 
 - Open https://gladoffice.com/, a new document in each editor, /styles, /zh/styles/, /help,

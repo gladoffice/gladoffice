@@ -239,6 +239,11 @@ function dropCaches(pkg: Pkg): void {
       'dlblRangeCache',
     ))
       removeEl(cache)
+  calcOnLoad(pkg)
+}
+
+/** Excel calculates every formula when it opens the workbook. */
+export function calcOnLoad(pkg: Pkg): void {
   const book = pkg.xml(pkg.main)!
   const calc = named(book, 'calcPr')[0]
   if (calc) setAttr(calc, 'fullCalcOnLoad', '1')

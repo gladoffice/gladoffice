@@ -26,6 +26,7 @@ beforeEach(() => {
 afterEach(async () => {
   for (const component of mounted.splice(0)) await unmount(component)
   document.body.replaceChildren()
+  localStorage.clear()
 })
 
 const DONE: TranslateResult = { count: 3, failed: [] }
@@ -61,6 +62,40 @@ it('the copy is the default, and Translate runs with the language and terms', as
   await vi.waitFor(() => expect(onClose).toHaveBeenCalledTimes(1))
   expect(open).toHaveBeenCalledTimes(1)
   expect(run.mock.calls[0]![0]).toEqual({ lang: 'fr', terms: 'Glad = Glad', replace: false })
+})
+
+it('the terms are there the next time, and none are after they were cleared', async () => {
+  const first = show()
+  await fireEvent.input(first.find('textarea'), { target: { value: 'Glad = Glad' } })
+  await first.start()
+  await unmount(mounted.pop()!)
+  const next = show()
+  expect(next.find<HTMLTextAreaElement>('textarea').value).toBe('Glad = Glad')
+  await fireEvent.input(next.find('textarea'), { target: { value: ' ' } })
+  await next.start()
+  await unmount(mounted.pop()!)
+  expect(show().find<HTMLTextAreaElement>('textarea').value).toBe('')
+})
+
+it('a workbook lists by cell what stays because something compares with it', async () => {
+  const open = vi.fn()
+  const { start } = show({
+    run: async () => ({
+      ...DONE,
+      kept: [
+        { place: 'cell', at: 'Costs!B2', text: 'open', why: 'compared' },
+        { place: 'comment', at: 'Costs!C1', text: 'Agreed', why: 'thread' },
+      ],
+      open,
+    }),
+  })
+  await start()
+  await vi.waitFor(() => expect(document.querySelectorAll('li')).toHaveLength(2))
+  const [cell, comment] = [...document.querySelectorAll('li')].map((li) => li.textContent)
+  expect(cell).toMatch(/Costs!B2.*open/)
+  expect(comment).toMatch(/Costs!C1.*Agreed/)
+  expect(document.querySelectorAll('.report .heading')).toHaveLength(2)
+  expect(open).not.toHaveBeenCalled()
 })
 
 it('cancel stops the run and closes', async () => {
@@ -101,6 +136,14 @@ it('the result lists what stayed and what overflows', async () => {
   expect(open).toHaveBeenCalledTimes(1)
 })
 
+it('the pages of a PDF whose text cannot be read are named', async () => {
+  const open = vi.fn()
+  const { find, start } = show({ run: async () => ({ ...DONE, notRead: [2, 5], open }) })
+  await start()
+  await vi.waitFor(() => expect(find('[data-translate-not-read]').textContent).toMatch(/2, 5/))
+  expect(open).not.toHaveBeenCalled()
+})
+
 it("a provider's problem is told, and the form stays for another try", async () => {
   const { find, start } = show({
     run: async () => {
@@ -110,6 +153,11 @@ it("a provider's problem is told, and the form stays for another try", async () 
   await start()
   await vi.waitFor(() => expect(find('[role=alert]').textContent).toBe('The key is wrong.'))
   expect(find<HTMLButtonElement>('[data-translate-start]').disabled).toBe(false)
+})
+
+it('the copy of a protected PDF is said to be unprotected before Translate', () => {
+  show({ replaceOff: 'locked', unprotected: true })
+  expect(document.querySelector('[data-translate-unprotected]')?.textContent).toMatch(/not protected/)
 })
 
 it('replace is off with its reason', () => {

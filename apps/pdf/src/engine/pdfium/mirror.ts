@@ -14,6 +14,7 @@ import { rasterizeForOcr, type OcrRaster } from '../ocr/raster';
 import type { OperationCall } from '../../app/document/operations';
 import type { CleanCopy } from '../pdfdoc/clean-copy';
 import type { RedactedTexts } from '../pdfdoc/page-tools-redaction';
+import type { PdfTexts, WrittenTexts } from '../translate';
 
 export interface SearchOptions {
   matchCase?: boolean;
@@ -51,7 +52,9 @@ export type MirrorResult =
   | OcrRaster
   | Uint8Array
   | RedactedTexts
-  | CleanCopy;
+  | CleanCopy
+  | PdfTexts
+  | WrittenTexts;
 
 interface MirrorReply {
   value: MirrorResult;
@@ -120,6 +123,7 @@ export function createMirror(progress?: () => void): {
         case 'run': {
           const { operate } = await import('../../app/document/operations');
           const value = await operate(request, progress);
+          if ('notRead' in value) return { value, transfer: [] };
           const { buffer } = value instanceof Uint8Array ? value : value.bytes;
           return { value, transfer: [buffer as ArrayBuffer] };
         }

@@ -6,6 +6,7 @@ import type { ArtboardDocument, CanvasElement } from '../../types'
 import type {} from '../../site/standard'
 import { fromBase64 } from '@gladoffice/platform/base64'
 import { safeFlyThroughSvg } from '../../fly-through/sanitize'
+import { livingMasks } from './living'
 
 const EXT: Record<string, string> = {
   'image/png': 'png',
@@ -93,6 +94,9 @@ export function extractAssets(doc: ArtboardDocument): {
     for (const el of els) {
       if (el.type === 'group') visit(el.children)
       if (el.type === 'image') el.src = file(el.src)
+      // the masks stay in the model as they are; the page's markup names the file (living.ts)
+      const masks = livingMasks(el)
+      if (masks) file(masks)
       if (el.type === 'media') {
         el.src = file(el.src)
         if (el.poster) el.poster = file(el.poster)

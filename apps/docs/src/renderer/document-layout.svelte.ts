@@ -492,26 +492,30 @@ export function createDocumentLayout(
     return (blocks: BlockBox[], slices: PageSlice[]): PageNoteItem[][] => {
       const out: PageNoteItem[][] = slices.map(() => [])
       if (!st.doc || panels.footnotes.length === 0 || !st.section) return out
-      const noOf = new Map(panels.footnotes.map((f, i) => [f.id, noteNo('footnote', f.id, i)]))
+      const numbered = new Map(
+        panels.footnotes.map((fn, i) => [fn.id, { fn, no: noteNo('footnote', fn.id, i) }]),
+      )
       slices.forEach(({ notes = [] }, page) => {
-        for (const { block, mark, fromPx, toPx } of notes) {
+        for (const { block, mark, fromPx, toPx, band } of notes) {
           const b = blocks[block]
           const ids = footnoteIdsOf(b.docxIndex, b.el)
           const sec = sectionSettingsOf(b.el)
           if (!sec) continue
           for (const id of mark === undefined ? ids : [ids[mark]]) {
-            const fn = panels.footnotes.find((f) => f.id === id)
-            if (!fn) continue
-            const info = noteRenderInfoOf(fn, noOf.get(id) ?? 0, sec, 'footnote')
+            const note = numbered.get(id)
+            if (!note) continue
+            const { fn, no } = note
+            const info = noteRenderInfoOf(fn, no, sec, 'footnote')
             const part = mark !== undefined && toPx - fromPx < info.height - 0.5
             out[page].push({
-              no: noOf.get(id) ?? 0,
+              no,
               id,
               text: shownNoteText(fn),
               ...(fn.richParas ? { richParas: fn.richParas } : {}),
               ...(fn.noRefMark ? { noRefMark: true as const } : {}),
               ...info,
               ...(part ? { fromPx, height: toPx - fromPx } : {}),
+              ...(band ? { band } : {}),
             })
           }
         }
@@ -568,8 +572,9 @@ export function createDocumentLayout(
     const flows = new Map<SectionSettings, NoteFlow>()
     if (!hasVertical) return flows
     sectionGeoms(hf.hfSections, hfHeightsOf(hf.hfSections)).forEach((g, i) => {
-      if (g.vertical)
-        flows.set(hf.hfSections[i].settings, { mode: g.vertical, linePx: g.contentWidth! })
+      if (!g.vertical) return
+      const { colWidthPx: linePx, gapPx } = sectionColGeom(hf.hfSections[i], g.contentWidth)
+      flows.set(hf.hfSections[i].settings, { mode: g.vertical, linePx, gapPx })
     })
     return flows
   })

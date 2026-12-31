@@ -27,7 +27,7 @@
     roomNextFrame,
     rowRoom,
   } from './components/panels/paneSize'
-  import { annotate } from './annotate/state.svelte'
+  import { annotate } from '@gladoffice/annotate/state'
   import PanelRail from './components/panels/PanelRail.svelte'
   import PanelSheet from './components/panels/PanelSheet.svelte'
   import PanelTabs from './components/panels/PanelTabs.svelte'
@@ -265,6 +265,7 @@
     {@render dialog(lazyParts.headerFooter, ['footer'])}
     {@render dialog(lazyParts.customShows, ['custom-shows'])}
     {@render dialog(lazyParts.recordTalk, ['record-talk'])}
+    {@render dialog(lazyParts.recordScreen, ['record-screen'])}
     {@render dialog(lazyParts.zoom, ['zoom-slide', 'zoom-section'])}
     {@render dialog(lazyParts.equation, ['equation'])}
     {@render dialog(lazyParts.removeBackground, [

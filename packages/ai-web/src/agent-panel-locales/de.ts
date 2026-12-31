@@ -77,6 +77,8 @@ export default {
     'Nur der spätere Teil dieses Durchlaufs wurde rückgängig gemacht. Den Rest machen Sie mit „Rückgängig“ im Editor rückgängig.',
   partlyUndone: 'Teilweise rückgängig gemacht',
   confirmUnchecked: 'Der Editor konnte nicht prüfen, was diese Aktion ändern würde.',
+  confirmChangePicture:
+    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
     'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'Anderen Tab lesen und ändern: „{name}“',
@@ -142,4 +144,6 @@ export default {
   listenAfter: 'Nachher',
   listenKeep: 'Behalten',
   listenDiscard: 'Verwerfen',
+  phaseWaiting: 'The provider’s rate limit was reached. Trying again after {seconds} s…',
+  rateLimitWait: 'The provider’s rate limit was reached. It takes requests again in {minutes} min.',
 } satisfies AgentPanelStrings

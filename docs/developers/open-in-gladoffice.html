@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- The example of open-in-gladoffice.md: one page that has a file, opens it in GladOffice and
+     takes the edited one back. e2e/web/open-api.spec.ts runs it as it is. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Open in GladOffice</title>
+  </head>
+  <body>
+    <h1>notes.txt</h1>
+    <pre id="content">Bring the samples on Monday.</pre>
+    <button id="edit">Edit in GladOffice</button>
+    <p id="status" role="status"></p>
+    <script type="module">
+      const GLADOFFICE = 'https://gladoffice.com'
+
+      /**
+       * Opens `file` (a Blob or an ArrayBuffer) in GladOffice. Call it in a click, or the browser
+       * blocks the tab. `onSave` gets the edited file at every save; when it throws or rejects,
+       * GladOffice tells the user that the file was not saved.
+       */
+      function openInGladOffice(name, file, onSave, onCancel = () => {}) {
+        const from = encodeURIComponent(location.origin)
+        const tab = window.open(`${GLADOFFICE}/open#from=${from}`, '_blank')
+        window.addEventListener('message', async ({ source, origin, data }) => {
+          if (source !== tab || origin !== GLADOFFICE) return
+          if (data.type === 'ready') tab.postMessage({ type: 'open', name, file }, GLADOFFICE)
+          if (data.type === 'cancelled') onCancel()
+          if (data.type === 'save') {
+            let type = 'saved'
+            try {
+              await onSave(data.file)
+            } catch {
+              type = 'save-failed'
+            }
+            tab.postMessage({ type, id: data.id }, GLADOFFICE)
+          }
+        })
+      }
+
+      const content = document.querySelector('#content')
+      const status = document.querySelector('#status')
+      document.querySelector('#edit').addEventListener('click', () => {
+        openInGladOffice(
+          'notes.txt',
+          new Blob([content.textContent]),
+          async (file) => {
+            // your site would upload it here
+            content.textContent = await file.text()
+            status.textContent = 'Saved'
+          },
+          () => (status.textContent = 'Cancelled'),
+        )
+      })
+    </script>
+  </body>
+</html>

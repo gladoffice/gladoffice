@@ -10,6 +10,7 @@ import type { NupOptions } from '../../engine/pdfdoc/page-tools-layout';
 import { createNup } from '../../engine/pdfdoc/page-tools-nup';
 import type { AccessibilityFix } from '../../engine/pdfdoc/accessibility-fix';
 import type { CleanCopy } from '../../engine/pdfdoc/clean-copy';
+import type { PdfTexts, WrittenTexts } from '../../engine/translate';
 import type { RedactedTexts, RedactionTarget } from '../../engine/pdfdoc/page-tools-redaction';
 import { scalePagesToPaper } from '../../engine/pdfdoc/page-tools-size';
 import { movePages, reorderPages } from '../../engine/pdfdoc/reorder';
@@ -27,6 +28,7 @@ import {
 } from '../../engine/pdfium/pages';
 import { applyRedactions, markAreaRedaction, redactedText } from '../../engine/pdfium/redact';
 import { drawUndrawnText } from '../../engine/pdfium/undrawn-text';
+import { isEncrypted } from '../../engine/pdfium/security';
 import { openToWrite } from '../../engine/text/pdfdoc/prepareForEditing';
 import { encodeJpegInBrowser as encodeJpeg } from '../../engine/text/util/jpegEncoder';
 import { insertPieces } from '../add-files/pieces';
@@ -131,6 +133,49 @@ const accessibility: Operation<[fix: AccessibilityFix]> = async (bytes, password
   }
 };
 
+const readTexts: Operation<[signal?: AbortSignal, progress?: () => void], PdfTexts> = async (
+  bytes,
+  password,
+  _signal,
+  progress,
+) => {
+  const { readPdfTexts } = await import('../../engine/translate');
+  const doc = await openToWrite(bytes, password);
+  try {
+    return readPdfTexts(doc, undefined, progress);
+  } finally {
+    doc.dispose();
+  }
+};
+
+/** `fonts`: the page's address, for a worker, which has no fonts yet; `unlock`: without protection. */
+const writeTexts: Operation<
+  [
+    texts: Record<string, string>,
+    lang: string,
+    fonts: string,
+    unlock: boolean,
+    signal?: AbortSignal,
+    progress?: () => void,
+  ],
+  WrittenTexts
+> = async (bytes, password, texts, lang, fonts, unlock, _signal, progress) => {
+  const { writePdfTexts } = await import('../../engine/translate');
+  if (typeof document === 'undefined')
+    (await import('../../web/fonts')).configureFonts(undefined, fonts);
+  let doc = await openToWrite(bytes, password);
+  try {
+    if (unlock && isEncrypted(doc)) {
+      const open = doc.save({ withoutSecurity: true });
+      doc.dispose();
+      doc = await openToWrite(open);
+    }
+    return await writePdfTexts(doc, texts, lang, progress);
+  } finally {
+    doc.dispose();
+  }
+};
+
 const operations = {
   rotate: onDocument(rotatePages),
   delete: onDocument(deletePages),
@@ -150,7 +195,12 @@ const operations = {
   redact,
   redactTexts,
   clean,
-} satisfies Record<string, Operation<never[], Uint8Array | RedactedTexts | CleanCopy>>;
+  readTexts,
+  writeTexts,
+} satisfies Record<
+  string,
+  Operation<never[], Uint8Array | RedactedTexts | CleanCopy | PdfTexts | WrittenTexts>
+>;
 
 export type OperationName = keyof typeof operations;
 /** Those that can take minutes, whatever the size of the file; they take a signal and `progress`. */
@@ -160,6 +210,8 @@ export const LONG: readonly OperationName[] = [
   'redact',
   'redactTexts',
   'clean',
+  'readTexts',
+  'writeTexts',
 ];
 export type OperationArgs<Name extends OperationName> =
   Parameters<(typeof operations)[Name]> extends [unknown, unknown, ...infer Args] ? Args : never;

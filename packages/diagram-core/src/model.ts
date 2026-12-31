@@ -80,6 +80,8 @@ export interface DiagramNode {
   /** the text on the link that reaches it from the node before it */
   label?: string
   links?: NodeLink[]
+  /** what is below it is not drawn (docs/spec/diagrams.md, Collapsing a branch) */
+  collapsed?: true
 }
 
 export interface Diagram {
@@ -122,6 +124,36 @@ export function tidyLinks(nodes: DiagramNode[]): void {
     const { links: _had, ...rest } = n
     nodes[i] = links.length ? { ...rest, links } : rest
   })
+}
+
+/** a drawn link; `of`: the hidden node it goes to */
+export type ShownLink = NodeLink & { of?: string }
+
+/** the nodes that are drawn, a link to a hidden one going to the node that hides it, and how many
+ * nodes each collapsed one hides */
+export function shownNodes(all: readonly DiagramNode[]) {
+  const nodes: DiagramNode[] = []
+  const hides = new Map<string, number>()
+  const standsIn = new Map<string, string>()
+  for (let i = 0; i < all.length;) {
+    const node = all[i]!
+    nodes.push(node)
+    const end = node.collapsed ? subtreeEnd(all, i) : i + 1
+    if (end > i + 1) hides.set(node.id, end - i - 1)
+    while (++i < end) standsIn.set(all[i]!.id, node.id)
+  }
+  nodes.forEach((n, i) => {
+    if (!n.links?.some((l) => standsIn.has(l.to))) return
+    const reached = new Set([n.id])
+    const links = n.links.flatMap((l): ShownLink[] => {
+      const to = standsIn.get(l.to) ?? l.to
+      if (reached.has(to)) return []
+      reached.add(to)
+      return [{ ...l, to, of: l.to }]
+    })
+    nodes[i] = { ...n, links }
+  })
+  return { nodes, hides }
 }
 
 /** a fresh id: `n` and one more than the largest number among the ids */
@@ -198,6 +230,7 @@ export function normalizeDiagram(value: unknown): Diagram {
     if (r.kind && NODE_KINDS.includes(r.kind) && (r.kind as NodeKind) !== 'step') node.kind = r.kind
     if (typeof r.label === 'string' && r.label) node.label = r.label
     if (Array.isArray(r.links)) node.links = r.links
+    if (r.collapsed === true) node.collapsed = true
     if (node.id) seen.add(node.id)
     nodes.push(node)
   }

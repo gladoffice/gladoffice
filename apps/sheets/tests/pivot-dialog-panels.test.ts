@@ -104,6 +104,7 @@ function pivotFixture(configure?: Parameters<typeof ribbonOpsFixture>[1]) {
     openFieldPicker: () => {},
     setMessage: (message) => void messages.push(message),
     setPendingEdits: () => {},
+    refreshLazyVisuals: () => {},
   }
   const cells = (a1: string) => total.getRange(a1).getValues()
   return { f, ctx, total, meta: pivotTables[0]!, cells, messages, slicers: () => slicers }

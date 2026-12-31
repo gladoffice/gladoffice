@@ -1,0 +1,86 @@
+{
+  "title": "GLADIMAGE file: the layered GladOffice image format | GladOffice",
+  "description": "A .gladimage file is a layered picture from the GladOffice Image app, kept so that git can track it. See what is inside, open it and save it as PSD, PNG or JPEG.",
+  "h1": "GLADIMAGE",
+  "name": "GladOffice layered image",
+  "lead": "GLADIMAGE keeps a picture with everything the GladOffice Image app can edit: layers, groups, masks, adjustments, text, shapes and styles.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.gladimage`, a ZIP file or a folder with the same files",
+      "src": ["docs/spec/gladimage.md › Entries (Folder form)"]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/vnd.gladoffice.image+zip`",
+      "src": ["docs/spec/gladimage.md › Entries"]
+    },
+    { "label": "Made by", "value": "GladOffice", "src": ["docs/spec/gladimage.md"] },
+    {
+      "label": "Kind of file",
+      "value": "A JSON list of the layers and one PNG for each layer and mask",
+      "src": ["docs/spec/gladimage.md › Entries"]
+    },
+    {
+      "label": "Largest picture",
+      "value": "8192 pixels a side and 50 megapixels",
+      "src": ["docs/spec/gladimage.md › Reading"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What is inside",
+      "list": [
+        {
+          "text": "`image.json` with the size and the layers from top to bottom: name, opacity, blend mode, mask, lock, text, shape, style and adjustment values.",
+          "src": ["docs/spec/gladimage.md › Entries"]
+        },
+        {
+          "text": "The `media` folder with the pixels of each layer as PNG, also those outside the canvas. An unchanged layer keeps its file.",
+          "src": ["docs/spec/gladimage.md › Entries (Media by hash)"]
+        },
+        {
+          "text": "The colour profile and the title and authors of the picture. The camera data of an opened photo is not kept.",
+          "src": ["docs/spec/gladimage.md"]
+        }
+      ]
+    },
+    {
+      "h2": "Keeping it in git",
+      "paragraphs": [
+        "Save As offers **GladOffice Layered Image Folder (.gladimage)** where the browser can write folders: Chrome, Edge and the desktop app. A save then writes only the layers that changed, and a comparison in git names the layer that was edited."
+      ],
+      "src": [
+        "docs/spec/gladimage.md › Entries (Folder form, Layer ids)",
+        "apps/web/src/i18n/en.ts saveFormat_gladimage_folder"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Opens and saves `.gladimage` files and folders, and writes the picture as PSD, PNG, JPEG and other image formats.",
+      "src": ["docs/spec/gladimage.md", "apps/web/src/shell-registry.ts kindRegistry image"]
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Layers", "Opens in", "Best for"],
+    "rows": [
+      {
+        "label": "GLADIMAGE",
+        "cells": [
+          "All that the Image app has",
+          "GladOffice",
+          "A picture you go on editing, or keep in git"
+        ]
+      },
+      {
+        "label": "PSD",
+        "cells": ["Yes", "Photoshop and many image editors", "Handing the layers to someone else"]
+      },
+      { "label": "PNG", "cells": ["None", "Everything", "The finished picture"] }
+    ],
+    "src": ["docs/spec/gladimage.md", "docs/spec/image-editor.md › Formats"]
+  },
+  "related": ["formats/psd", "formats/png", "formats/glad"]
+}

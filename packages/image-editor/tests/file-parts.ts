@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Small files built by hand for losses.test.ts, carry.test.ts and open-notices.test.ts: an ICC
 // profile, a TIFF (and so an EXIF block), a JPEG header and the boxes of an AVIF.
-import { concat } from '@gladoffice/platform/png'
+import { zlibSync } from 'fflate'
+import { concat, pngChunk } from '@gladoffice/platform/png'
 
 export const ascii = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0))
 const be32 = (n: number) => [n >>> 24, (n >> 16) & 255, (n >> 8) & 255, n & 255]
@@ -35,6 +36,10 @@ export function icc(primaries: keyof typeof PRIMARIES, space = 'RGB '): Uint8Arr
   })
   return out
 }
+
+/** a PNG's chunk of `profile` */
+export const iccp = (profile: Uint8Array) =>
+  pngChunk('iCCP', concat([ascii('P\0\0'), zlibSync(profile)]))
 
 /** a tag, its field type (2 text, 3 SHORT, 4 LONG, 7 bytes) and its value */
 type Tag = [number, number, number | Uint8Array]

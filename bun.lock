@@ -268,6 +268,8 @@
       "dependencies": {
         "@embedpdf/pdfium": "^2.15.1",
         "@gladoffice/ai-web": "*",
+        "@gladoffice/annotate": "*",
+        "@gladoffice/artboard": "*",
         "@gladoffice/cutout": "*",
         "@gladoffice/fonts": "*",
         "@gladoffice/gladformat": "*",
@@ -427,6 +429,7 @@
         "@gladoffice/platform": "*",
         "@gladoffice/sheets": "*",
         "@gladoffice/stylepick": "*",
+        "@gladoffice/subtitles": "*",
         "@gladoffice/svg": "*",
         "@gladoffice/templates": "*",
         "@gladoffice/ui": "*",
@@ -485,7 +488,6 @@
         "@gladoffice/gladformat": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/ooxml-repair": "*",
-        "@gladoffice/pdf-text": "*",
         "@gladoffice/pdf-vector": "*",
         "@gladoffice/pdf2docx": "*",
         "@gladoffice/platform": "*",
@@ -614,12 +616,29 @@
         "vitest": "^4.1.12",
       },
     },
+    "packages/annotate": {
+      "name": "@gladoffice/annotate",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/i18n": "*",
+        "@gladoffice/platform": "*",
+        "@gladoffice/ui": "*",
+        "lucide": "^1.48.0",
+        "svelte": "^5.61.1",
+      },
+      "devDependencies": {
+        "svelte-check": "^4.7.6",
+        "typescript": "~6.0.3",
+        "vite": "^7.3.7",
+      },
+    },
     "packages/artboard": {
       "name": "@gladoffice/artboard",
       "version": "0.1.0",
       "dependencies": {
         "@chenglou/pretext": "1.0.0",
         "@gladoffice/ai-web": "*",
+        "@gladoffice/annotate": "*",
         "@gladoffice/audio-core": "*",
         "@gladoffice/cutout": "*",
         "@gladoffice/diagram-core": "*",
@@ -861,6 +880,7 @@
         "@gladoffice/pptx-render": "*",
         "@gladoffice/scene3d-core": "*",
         "@gladoffice/ui": "*",
+        "@gladoffice/xlsx-gateway": "*",
         "@gladoffice/zip-gate": "*",
         "@noble/hashes": "^2.0.1",
         "@tiptap/core": "3.31.0",
@@ -1258,7 +1278,6 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/gladformat": "*",
-        "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/zip-gate": "*",
         "fflate": "^0.8.3",
@@ -1450,6 +1469,8 @@
       "name": "@gladoffice/sheets-core",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/i18n": "*",
+        "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/xlsx-gateway": "*",
         "numfmt": "^3.2.6",
@@ -2262,6 +2283,8 @@
     "@gladoffice/agent-core": ["@gladoffice/agent-core@workspace:packages/agent-core"],
 
     "@gladoffice/ai-web": ["@gladoffice/ai-web@workspace:packages/ai-web"],
+
+    "@gladoffice/annotate": ["@gladoffice/annotate@workspace:packages/annotate"],
 
     "@gladoffice/artboard": ["@gladoffice/artboard@workspace:packages/artboard"],
 

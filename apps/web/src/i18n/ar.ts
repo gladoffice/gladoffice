@@ -620,9 +620,10 @@ export default {
   appUpdatesMode_auto: 'التحقق والتثبيت تلقائيًا',
   appUpdatesMode_notify: 'التحقق وإعلامي',
   appUpdatesMode_off: 'عدم التحقق',
-  appUpdatesDebApt: 'مثبّت من حزمة ‎.deb‎: يثبّت مُحدِّث البرامج في نظامك الإصدارات الجديدة.',
-  appUpdatesDebManual:
-    'مثبّت من حزمة ‎.deb‎: يخبرك GladOffice بوجود إصدار جديد ويوفّر رابط تنزيله.',
+  appUpdatesPackageSystem:
+    'مثبّت من حزمة ‎{package}‎: يثبّت مُحدِّث البرامج في نظامك الإصدارات الجديدة.',
+  appUpdatesPackageManual:
+    'مثبّت من حزمة ‎{package}‎: يخبرك GladOffice بوجود إصدار جديد ويوفّر رابط تنزيله.',
   appUpdatesDmgManual: 'مثبّت من ملف ‎.dmg‎: يخبرك GladOffice بوجود إصدار جديد ويوفّر رابط تنزيله.',
   updateSettingTitle: 'كيف تريد تحديث GladOffice؟',
   updateSettingMode_auto: 'التحقق والتثبيت تلقائيًا (موصى به)',
@@ -640,7 +641,7 @@ export default {
     'مسح القوالب والخطوط والصور والموسيقى المخزّنة مؤقتًا (نحو {size})',
   appUninstall_nsis:
     'Windows‎: الإعدادات › التطبيقات › التطبيقات المثبتة، ثم GladOffice › إلغاء التثبيت.',
-  appUninstall_deb: 'Linux (.deb)‎: نفّذ {command} في الطرفية.',
+  appUninstall_command: 'Linux ({package})‎: نفّذ {command} في الطرفية.',
   appUninstall_appimage: 'Linux (AppImage)‎: احذف ملف AppImage.',
   appUninstall_dmg: 'macOS‎: أنهِ GladOffice، ثم انقله من مجلد التطبيقات إلى سلة المهملات.',
   guideTitle_chrome: 'Chrome على الكمبيوتر',
@@ -695,12 +696,14 @@ export default {
   saveFormat_glad: 'تصميم GladOffice (.glad)',
   saveFormat_site: 'Website Design (.glad)',
   saveFormat_video: 'Video Design (.glad)',
+  saveFormat_deck: 'Presentation Design (.glad)',
   saveFormat_gladdoc: 'مستند GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'مجلد مستند GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'جدول بيانات GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'مجلد جدول بيانات GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'مجلد تصميم GladOffice (.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'مشروع صوتي من GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'مجلد مشروع صوتي من GladOffice (.gladaudio)',
   saveFormat_gladimage: 'صورة GladOffice بطبقات (.gladimage)',

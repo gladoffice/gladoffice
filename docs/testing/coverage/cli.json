@@ -271,6 +271,16 @@
       "note": "through mcp.audio_render, which runs this command"
     },
     {
+      "id": "cli.verify-site",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/verify-site.ts",
+      "tests": [
+        "packages/cli/tests/verify-site.test.ts › verify-site compares the app's code with the newest release that has a file list",
+        "packages/cli/tests/verify-site.test.ts › a changed and a missing file exit 2 and are named"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "cli.tts",
       "surface": "command",
       "defined": "packages/cli/src/commands/tts-run.ts",
@@ -1215,6 +1225,7 @@
       "tests": [
         "packages/cli/tests/svg-assets.test.ts › svg insert-asset puts an asset into a drawing as one group",
         "packages/cli/tests/svg-assets.test.ts › svg insert-asset puts an asset into a design as a picture",
+        "packages/cli/tests/svg-assets.test.ts › svg insert-asset --motion puts an asset into a design with its parts moving",
         "packages/cli/tests/svg-assets.test.ts › svg insert-asset refuses an unknown asset and another kind of file"
       ],
       "status": "covered"

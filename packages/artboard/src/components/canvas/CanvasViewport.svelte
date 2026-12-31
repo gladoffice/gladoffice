@@ -59,7 +59,8 @@
   import SelectionLayer from './SelectionLayer.svelte'
   import AnnotateLayer from '../../annotate/AnnotateLayer.svelte'
   import { preview } from '../responsive/preview.svelte'
-  import { beginFlowMove, flowMove, reordersOnDrag } from './flowMove.svelte'
+  import { beginFlowMove, branchTarget, flowMove, reordersOnDrag } from './flowMove.svelte'
+  import { diagramNode } from '../../smartart/find'
   import { inAutoLayout } from '../responsive/ops'
   import { canvasClipboard } from './middlePaste'
   import { GLAD_CLIPBOARD, markCopy, pasteRoute } from '../../slides/paste-route'
@@ -248,8 +249,6 @@
   const shownWidth = $derived(preview.active ? preview.width : editor.doc.width)
   const shownHeight = $derived(preview.layout?.height ?? currentHeight)
   const shownPage = $derived(preview.layout?.page ?? page)
-
-  // ───────────────────────── zoom / pan
 
   // ───────────────────────── selection & movement
 
@@ -642,7 +641,7 @@
         onClick: (ev) => (deep && deep !== id ? editor.select([deep]) : clickPlaceholder(id, ev)),
       })
     // at a preview width any other element's place is the layout's: it is selected, not moved
-    else if (!preview.active)
+    else if (!preview.active && !diagramNode.drag?.(e, id, node!))
       beginMove(e, id, deep && deep !== id ? () => editor.select([deep]) : undefined)
   }
 
@@ -884,7 +883,8 @@
       ? pagePlacement(shownPage, hoverId)
       : null,
   )
-  const dropPlace = $derived(dropTargetId ? pagePlacement(page, dropTargetId) : null)
+  const dropId = $derived(dropTargetId ?? branchTarget())
+  const dropPlace = $derived(dropId ? pagePlacement(page, dropId) : null)
   const scopePlace = $derived(scope && !marquee ? pagePlacement(shownPage, scope) : null)
 </script>
 

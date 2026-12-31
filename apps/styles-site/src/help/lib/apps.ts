@@ -25,6 +25,7 @@ export const APP_TABLE = {
   image: { kind: 'image', card: 'image' },
   svg: { kind: 'svg', card: 'svg' },
   audio: { kind: 'audio', card: 'audio' },
+  subtitles: { kind: 'subtitles', card: 'subtitles' },
   ebook: { kind: 'ebook', card: 'ebook' },
   archive: { kind: 'archive', card: 'archive' },
   font: { kind: 'font', card: 'font' },

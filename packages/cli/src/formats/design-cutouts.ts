@@ -14,19 +14,25 @@ import { loadPicture, pngBytes } from './image-file'
 
 type Cutouts = Map<string, { src: string; transparent: number; from: string } | null>
 
-/** the pixels of an element's picture, a data URL; `name` is what an error calls it */
+/**
+ * the pixels of an element's picture, a data URL; `name` is what an error calls it, `side` the most
+ * px a side of what the browser reads
+ */
 export async function elementPixels(
   src: string,
   name: string,
   browser: PictureBrowser,
   ctx: CommandContext,
+  side?: number,
 ): Promise<Pixels> {
   const bytes = dataUrlBytes(src)
   // the command line's picture reader has no SVG: the browser draws it, as the app's codec does
   if (src.startsWith('data:image/svg+xml')) {
     const { MAX_SIDE } = await import('@gladoffice/image-editor/doc')
-    return browser.decode(bytes, `${name} (SVG)`, { maxSide: MAX_SIDE })
+    return browser.decode(bytes, `${name} (SVG)`, { maxSide: side ?? MAX_SIDE, svg: true })
   }
+  if (side && /^data:image\/(?:jpe?g|webp|bmp|avif)/i.test(src))
+    return browser.decode(bytes, name, { maxSide: side })
   return (await loadPicture(name, browser, ctx, bytes, false)).doc.flatten()
 }
 

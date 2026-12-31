@@ -4,6 +4,7 @@
 // agent share it.
 import type { ChoiceQuestion } from '@gladoffice/ai-web/decide'
 import { isLang, type Lang } from '@gladoffice/i18n'
+import { templateEntries, type EntryCounts } from '../keep/entries'
 import type { DocKind, Template, TemplateMeta } from '../types'
 import { categoryOfKind } from '../utils/pages'
 
@@ -34,6 +35,8 @@ export interface TemplateHit {
   tags: string[]
   /** each page's role (null where it has none), for the first hits */
   pageRoles?: (string | null)[]
+  /** how many entries each page is made for (null where it holds no list), with `pageRoles` */
+  pageEntries?: (EntryCounts | null)[]
 }
 
 const KINDS: readonly DocKind[] = ['deck', 'design', 'site', 'app', 'video']
@@ -78,7 +81,10 @@ export function templateHits(
 }
 
 /** A hit as the tool answers it. */
-export function hitOf(meta: TemplateMeta, template?: Pick<Template, 'pages'>): TemplateHit {
+export function hitOf(
+  meta: TemplateMeta,
+  template?: Pick<Template, 'pages' | 'width' | 'height'>,
+): TemplateHit {
   return {
     id: meta.id,
     name: meta.name,
@@ -88,7 +94,12 @@ export function hitOf(meta: TemplateMeta, template?: Pick<Template, 'pages'>): T
     pages: meta.pageCount ?? template?.pages.length ?? 1,
     ...(meta.description ? { description: meta.description } : {}),
     tags: meta.tags.slice(0, 12),
-    ...(template ? { pageRoles: template.pages.map((p) => p.role ?? null) } : {}),
+    ...(template
+      ? {
+          pageRoles: template.pages.map((p) => p.role ?? null),
+          pageEntries: templateEntries(template),
+        }
+      : {}),
   }
 }
 
@@ -148,7 +159,7 @@ export const TEMPLATE_SEARCH_INPUT = {
     },
     category: {
       type: 'string',
-      description: 'a catalogue category such as presentation, website, mobile-app, poster',
+      description: 'such as presentation, website, mobile-app, poster',
     },
     kind: { enum: [...KINDS] },
     limit: { type: 'integer', description: `hits (default ${DEFAULT_HITS}, at most ${MAX_HITS})` },

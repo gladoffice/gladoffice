@@ -1181,6 +1181,13 @@ describe('copy and paste inside one document', () => {
     expect(tables).toEqual(['c1c2', 'c1c2'])
   })
 
+  it('a copied table keeps its own rows per band after saving', async () => {
+    const banded = TABLE.replace('<w:tblPr>', '<w:tblPr><w:tblStyleRowBandSize w:val="2"/>')
+    const { xml } = await saved(await twice(banded))
+    expect(xml.match(/<w:tbl>/g)).toHaveLength(3)
+    expect(xml.match(/<w:tblStyleRowBandSize w:val="2"\/>/g)).toHaveLength(3)
+  })
+
   it('a copied table keeps the text box beside the cell text after saving', async () => {
     const cell = TEXT_BOX.replace('<w:p>', '<w:p>' + run('c1')).replace(
       'width:200pt',

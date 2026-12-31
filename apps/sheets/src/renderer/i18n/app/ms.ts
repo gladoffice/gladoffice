@@ -377,6 +377,8 @@ export const ms = {
   appPictureTooLarge: 'Imej melebihi 20MB tidak disokong.',
   appPictureBadType: 'Hanya imej PNG, JPEG atau GIF disokong.',
   appPictureInserted: 'Imej disisipkan — ditulis ke dalam fail semasa disimpan (⌘S).',
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: 'Jadual memerlukan baris pengepala serta sekurang-kurangnya satu baris data.',
   appTableTotalsRow: 'Baris jumlah dalam jadual tidak boleh dipadam atau dipindahkan.',
   appTableMoveAcrossSheets:
@@ -526,6 +528,8 @@ export const ms = {
     'Menyimpan sebagai .xls atau .ods memerlukan penukar dokumen, yang tidak tersedia di sini.',
   appOpened: '{name} dibuka — suntingan sel disimpan semula dengan ⌘S.',
   appOpenFailed: 'Tidak dapat membuka buku kerja.',
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut:
     'Hanya sebahagian fail ini dibuka: satu helaian boleh memuatkan maksimum 1,048,576 baris dan 16,384 lajur.',
   appGladsheetInvalid: 'Hamparan GladOffice ini tidak dapat dibaca: {details}',
@@ -1167,6 +1171,7 @@ export const ms = {
   appTranslate: 'Terjemah',
   appGroupLanguage: 'Bahasa',
   appTranslateTitle: 'Terjemah pilihan dengan AI',
+  appTranslateDocument: 'Translate document…',
   appNewCommentDetail: 'Tambah atau edit',
   appDeleteLabel: 'Padam',
   appNoteAtSelection: 'Nota pada pilihan',

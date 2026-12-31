@@ -580,9 +580,9 @@ export async function createSheetsBridge(
         (id) => styles.get(id) ?? ids.builtinNumberFormat(id),
       )
     },
-    readSheetCopyProblems: async (id: string) => {
+    readSaveProblems: async (id: string) => {
       const { file, sheetNames, officeInput } = sessionFor(id)
-      return runApart<Map<string, string>>('copyProblems', [
+      return runApart('saveProblems', [
         client.hold(file.bytes),
         [...sheetNames],
         officeInput === null,
@@ -895,8 +895,7 @@ export async function createSheetsBridge(
         const { writeDocInfo } = await import('@gladoffice/ooxml-repair/doc-info-write')
         repaired = await writeDocInfo(repaired, 'xlsx', chosenInfo, true)
       }
-      // the workbook as written must pass a fresh open, a recovery copy's too: else this
-      // capture is refused with the reason and the previous recovery copy stays
+      // what cannot be opened again is refused with the reason: the last recovery copy stays
       const { assertReopens } = await import('./reopen-check')
       assertReopens(repaired)
       const said = cut.saying && !options?.background && { notices: [t('appCellTextCut')] }
@@ -950,6 +949,7 @@ export async function createSheetsBridge(
       }
     },
     edits,
+    engine: { client, run: runApart },
     // File › Document properties' Info (docs/spec/document-info.md, Editors)
     docInfo: {
       chosen: () => chosenInfo,

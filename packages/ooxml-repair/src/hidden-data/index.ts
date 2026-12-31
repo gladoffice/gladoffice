@@ -35,6 +35,7 @@ export {
   type Kind,
 } from './types'
 export { jpegOrientation, jpegUpright } from './jpeg'
+export { calcOnLoad } from './sheet'
 
 const SHARED = {
   properties,

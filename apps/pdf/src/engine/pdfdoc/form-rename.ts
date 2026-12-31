@@ -12,15 +12,22 @@ import { isText, readText, textValue } from './stringSecurity';
 // an answer, not a field
 const LITERAL = /\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|(["'])((?:\\.|(?!\1)[^\\\r\n])*)\1/g;
 
-/** `names`: every top-level field of the copy with its new name (its own when it kept it). */
+/** `names`: every field or group of the copy with its new name (its own when it kept it). */
 export function renameInActions(
   pdf: CanonicalPdf,
   fields: Iterable<Value>,
   names: ReadonlyMap<string, string>,
 ): void {
-  const root = (name: string) => name.split('.', 1)[0]!;
-  const renamed = (name: string) =>
-    (names.get(root(name)) ?? root(name)) + name.slice(root(name).length);
+  /** `name` itself, or the nearest group above it, where `names` has one. */
+  const known = (name: string): string | undefined => {
+    for (let end = name.length; end > 0; end = name.lastIndexOf('.', end - 1))
+      if (names.has(name.slice(0, end))) return name.slice(0, end);
+    return undefined;
+  };
+  const renamed = (name: string) => {
+    const part = known(name);
+    return part === undefined ? name : names.get(part)! + name.slice(part.length);
+  };
   // a script also lists names in one string ("a, b"); other text stays as it is
   const script = (source: string) =>
     source.replace(LITERAL, (all: string, quote: string | undefined, inner: string, at: number) => {
@@ -31,7 +38,7 @@ export function renameInActions(
       )
         return all;
       const parts = inner.split(/(\s*,\s*)/);
-      return parts.every((part, k) => k % 2 || names.has(root(part)))
+      return parts.every((part, k) => k % 2 || known(part) !== undefined)
         ? quote + parts.map((part, k) => (k % 2 ? part : renamed(part))).join('') + quote
         : all;
     });

@@ -346,6 +346,7 @@ test(
         ['application/vnd.gladoffice.spreadsheet+zip', 'gladsheet', 'application/zip'],
         ['application/vnd.gladoffice.audio+zip', 'gladaudio', 'application/zip'],
         ['application/vnd.gladoffice.music+json', 'gladmusic', 'application/json'],
+        ['application/vnd.gladoffice.sound+json', 'gladsound', 'application/json'],
       ]) {
         assert.ok(globs.split('\n').includes(`50:${type}:*.${ext}`), ext)
         assert.ok(subclasses.split('\n').includes(`${type} ${parent}`), ext)

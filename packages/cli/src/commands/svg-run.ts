@@ -630,7 +630,7 @@ async function assets(query: string, args: ParsedArgs, ctx: CommandContext) {
           `${hits.length} SVG asset(s):`,
           ...hits.map(
             (h) =>
-              `  ${h.id}  "${h.name}"${h.style ? ` ${h.style}` : ''}${h.animated ? ' animated' : ''} aspect ${h.aspect}\n    ${h.path ?? `${h.bundle} (assets["${h.id}"])`}`,
+              `  ${h.id}  "${h.name}"${h.style ? ` ${h.style}` : ''}${h.animated ? ' animated' : ''} aspect ${h.aspect}${h.motions ? ` motions ${h.motions.join(', ')}` : ''}\n    ${h.path ?? `${h.bundle} (assets["${h.id}"])`}`,
           ),
         ].join('\n')
       : 'no SVG asset matched: try other or fewer words',
@@ -662,7 +662,7 @@ async function insertAsset(
       undefined,
       { reason: 'invalid_argument' },
     )
-  const designOnly = ['id', 'page', 'width', 'x', 'y'].find(
+  const designOnly = ['id', 'page', 'width', 'x', 'y', 'motion'].find(
     (name) => args.flags[name] !== undefined,
   )
   if (kind === 'svg' && designOnly)
@@ -681,7 +681,7 @@ async function insertAsset(
     kind === 'svg'
       ? await assetIntoDrawing(file, found, ctx)
       : await assetIntoDesign(path, found, args, ctx)
-  const detail = { asset: found.asset.id, id: placed.id }
+  const detail = { asset: found.asset.id, id: placed.id, travel: placed.travel }
   if (flagBool(args, 'dry-run'))
     return { summary: `dry run: "${found.asset.name}" fits, nothing written`, detail }
   const output = inPlaceOutput(args, ctx, path)
@@ -703,6 +703,8 @@ interface AssetFile {
 /** what an insert made: the new element's id, the output check and the write */
 interface Placed {
   id: string
+  /** the px/s of a motion that walks in place */
+  travel?: number
   check: (output: string) => void
   save: (output: string) => Promise<void>
   hint: string
@@ -738,7 +740,7 @@ async function assetIntoDrawing(
   }
 }
 
-/** a `.glad`: an SVG picture, as the design agent's svg_asset_insert puts it */
+/** a `.glad`: an SVG picture or moving parts, as the design agent's svg_asset_insert puts it */
 async function assetIntoDesign(
   path: string,
   found: AssetFile,
@@ -747,7 +749,7 @@ async function assetIntoDesign(
 ): Promise<Placed> {
   const design = await import('../formats/design')
   const { imageTarget } = await import('@gladoffice/artboard/agent/op-common')
-  const { fillWithSvgPicture, svgPictureElement } =
+  const { fillWithSvgPicture, svgAssetMaker } =
     await import('@gladoffice/artboard/agent/svg-asset-tools')
   const notes = design.newNotes()
   const doc = structuredClone(await design.readDesignFile(path, path, notes))
@@ -758,8 +760,14 @@ async function assetIntoDesign(
     aspect: width / height || 1,
   }
   const frame = flagString(args, 'id')
+  const motion = flagString(args, 'motion')
   let id: string
+  let travel: number | undefined
   if (frame !== undefined) {
+    if (motion !== undefined)
+      throw new CliError(EXIT.usage, '--motion makes a new group: leave --id out', undefined, {
+        reason: 'invalid_argument',
+      })
     const target = imageTarget(doc, frame)
     if (typeof target === 'string')
       throw new CliError(EXIT.usage, target, undefined, {
@@ -777,16 +785,20 @@ async function assetIntoDesign(
         { valid_range: [0, doc.pages.length - 1] },
         { reason: 'out_of_range' },
       )
-    const el = svgPictureElement(doc, doc.pages[page]!, picture, found.asset.name, {
+    const made = (await svgAssetMaker(motion))(doc, doc.pages[page]!, picture, found.asset.name, {
       width: numberFlag(args, 'width', 1),
       x: numberFlag(args, 'x', -Infinity),
       y: numberFlag(args, 'y', -Infinity),
     })
-    doc.pages[page]!.elements.push(el)
-    id = el.id
+    if ('error' in made)
+      throw new CliError(EXIT.usage, made.error, undefined, { reason: 'target_not_found' })
+    doc.pages[page]!.elements.push(made.element)
+    id = made.element.id
+    travel = made.travel
   }
   return {
     id,
+    travel,
     check: (output) => design.assertNotOverNewer(notes, path, output),
     save: (output) =>
       design.saveDesign(output, doc, design.writesFolder(output, isGladFolder(path))),

@@ -14,13 +14,14 @@ import {
   set,
   type Value,
 } from './compact';
-import { withCopiedFields } from './form-copy';
-import { separateCopiedFields } from './form-duplicate';
+import { withCopiedFields, type CopiedObjects } from './form-copy';
+import { separateCopiedFields, type CopiedFields } from './form-duplicate';
 import { removeFields } from './form-remove';
 import { finishOutline } from './outline';
 import { withLabels } from './page-labels';
 import { withoutDeleted, type Scrub } from './scrub';
 import { stringEncryptor } from './stringSecurity';
+import { withTextTags, type TextTags } from './text-tags';
 
 export interface RawSave {
   /** As PDFium wrote it; can be a view of a larger buffer. */
@@ -46,11 +47,13 @@ export interface RawSave {
   outline?: (Value | undefined)[];
   /** The label of every page, once the pages changed in a file that has labels. */
   labels?: string[];
-  copiedFields?: ReadonlyMap<number, string>;
+  copiedFields?: readonly CopiedFields[];
   deletedWidgets?: ReadonlySet<number>;
-  /** The files that pages came from, with each page and its copy. */
-  sources?: { raw: RawSave; pages: [number, number][] }[];
+  /** The files that pages came from, with the copies of their pages and annotations. */
+  sources?: { raw: RawSave; copies: CopiedObjects }[];
   tooltips?: ReadonlyMap<number, string>;
+  /** What edits wrote on the pages of a tagged document. */
+  textTags?: readonly TextTags[];
   passwords?: string[];
 }
 
@@ -84,18 +87,19 @@ export function finishSave(raw: RawSave): Uint8Array {
   if (raw.newForm) bytes = withFields(bytes);
   if (raw.outline) bytes = finishOutline(bytes, raw.outline);
   if (raw.labels) bytes = withLabels(bytes, raw.labels, raw.passwords ?? []);
-  if (copiedFields?.size) bytes = separateCopiedFields(bytes, copiedFields);
+  if (copiedFields?.length) bytes = separateCopiedFields(bytes, copiedFields);
   // before added fields take their names, so a replaced page's names are free
-  const added = sources.flatMap(({ pages }) => pages.map(([, copy]) => copy));
+  const added = sources.flatMap(({ copies }) => copies.pages);
   if (deletedWidgets?.size) bytes = removeFields(bytes, deletedWidgets, added);
   if (sources.length)
     bytes = withCopiedFields(
       bytes,
       sources.map((from) => ({
         source: () => readCanonicalPdf(finishSave(from.raw)),
-        pages: from.pages,
+        annots: from.copies.annots,
       })),
     );
+  if (raw.textTags?.length) bytes = withTextTags(bytes, raw.textTags, scrub.edited);
   if (!raw.copying || removed)
     bytes = withoutDeleted(
       bytes,

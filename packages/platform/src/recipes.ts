@@ -50,10 +50,18 @@ export type OptionRule = { when?: readonly [option: string, value: string] } & (
 )
 type Rules = Record<string, OptionRule>
 
-const COLOR = { type: 'color', start: '#808080' } as const
+/** what a watermark shows */
+const MARK = {
+  mark: { type: 'choice', values: ['text', 'logo'], start: 'text' },
+  text: { type: 'text', max: 200, start: '', when: ['mark', 'text'] },
+  color: { type: 'color', start: '#808080', when: ['mark', 'text'] },
+  logo: { type: 'logo', start: '', when: ['mark', 'logo'] },
+} as const
 const ANGLE = { type: 'number', min: -180, max: 180, unit: '°' } as const
 const SIDE = { type: 'number', min: 1, max: 16384, unit: 'px', when: ['mode', 'fit'] } as const
 const PERCENT = { type: 'number', min: 1, max: 100, unit: '%' } as const
+
+type FileKind = 'pdf' | 'image' | 'office' | 'word' | 'any'
 
 /** the steps in the order the page offers them, each with the kind of file it takes */
 export const RECIPE_STEPS = {
@@ -65,11 +73,12 @@ export const RECIPE_STEPS = {
   'pdf-watermark': {
     kind: 'pdf',
     options: {
-      text: { type: 'text', max: 200, start: '' },
-      size: { type: 'number', min: 4, max: 144, start: 48, unit: 'pt' },
+      ...MARK,
+      size: { type: 'number', min: 4, max: 144, start: 48, unit: 'pt', when: ['mark', 'text'] },
+      scale: { ...PERCENT, start: 30, when: ['mark', 'logo'] },
+      position: { type: 'choice', values: WATERMARK_PLACES, start: 'center' },
       angle: { ...ANGLE, start: 45 },
       opacity: { ...PERCENT, start: 25 },
-      color: COLOR,
     },
   },
   'pdf-clean': { kind: 'pdf', options: {} },
@@ -85,10 +94,7 @@ export const RECIPE_STEPS = {
   'image-watermark': {
     kind: 'image',
     options: {
-      mark: { type: 'choice', values: ['text', 'logo'], start: 'text' },
-      text: { type: 'text', max: 200, start: '', when: ['mark', 'text'] },
-      color: { ...COLOR, when: ['mark', 'text'] },
-      logo: { type: 'logo', start: '', when: ['mark', 'logo'] },
+      ...MARK,
       position: { type: 'choice', values: WATERMARK_PLACES, start: 'bottom-right' },
       size: { ...PERCENT, start: 30 },
       angle: { ...ANGLE, start: 0 },
@@ -97,8 +103,37 @@ export const RECIPE_STEPS = {
   },
   'image-compress': { kind: 'image', options: { quality: { ...PERCENT, start: 80 } } },
   'image-clean': { kind: 'image', options: {} },
+  'office-clean': { kind: 'office', options: {} },
+  'office-replace': {
+    kind: 'office',
+    options: {
+      find: { type: 'text', max: 200, start: '' },
+      replace: { type: 'text', max: 200, start: '' },
+      case: { type: 'choice', values: ['match', 'ignore'], start: 'match' },
+    },
+  },
+  'office-compress': {
+    kind: 'office',
+    options: {
+      size: { type: 'number', min: 1, max: 16384, start: 1920, unit: 'px' },
+      quality: { ...PERCENT, start: 80 },
+    },
+  },
+  'word-watermark': {
+    kind: 'word',
+    options: {
+      ...MARK,
+      layout: {
+        type: 'choice',
+        values: ['diagonal', 'horizontal'],
+        start: 'diagonal',
+        when: ['mark', 'text'],
+      },
+      opacity: { ...PERCENT, start: 50, when: ['mark', 'text'] },
+    },
+  },
   export: { kind: 'any', options: { to: { type: 'target', start: 'pdf' } } },
-} as const satisfies Record<string, { kind: 'pdf' | 'image' | 'any'; options: Rules }>
+} as const satisfies Record<string, { kind: FileKind; options: Rules }>
 
 export const STEP_NAMES = Object.keys(RECIPE_STEPS) as StepName[]
 export const optionRules = (step: StepName): Rules => RECIPE_STEPS[step].options
@@ -188,8 +223,17 @@ export function completeStep(step: StepName, given: Raw = {}, where: string = st
 }
 
 /** the kind of file a recipe takes: its steps' one kind, or any for an export alone */
-export const recipeKind = (steps: readonly Pick<RecipeStep, 'step'>[]): 'pdf' | 'image' | 'any' =>
-  steps.map(({ step }) => RECIPE_STEPS[step].kind).find((kind) => kind !== 'any') ?? 'any'
+export function recipeKind(steps: readonly Pick<RecipeStep, 'step'>[]): FileKind {
+  const kinds = steps.map(({ step }) => RECIPE_STEPS[step].kind)
+  // one step for Word files makes the recipe one for them
+  if (kinds.every((kind) => stepFits('word', kind)) && kinds.includes('word')) return 'word'
+  return kinds.find((kind) => kind !== 'any') ?? 'any'
+}
+/** whether a step for `step` files can stand in a recipe for `recipe` files */
+export const stepFits = (recipe: FileKind, step: FileKind): boolean =>
+  recipe === step ||
+  [recipe, step].includes('any') ||
+  [recipe, step].every((kind) => kind === 'office' || kind === 'word')
 
 /** a recipe from outside data, checked whole; throws a `RecipeError` that says what is wrong */
 export function checkRecipe(raw: unknown): Recipe {
@@ -218,9 +262,11 @@ export function checkRecipe(raw: unknown): Recipe {
     return completeStep(step, options, `${where} (${step})`)
   })
   const kind = recipeKind(checked)
-  const other = checked.findIndex(({ step }) => ![kind, 'any'].includes(RECIPE_STEPS[step].kind))
+  const other = checked.findIndex(({ step }) => !stepFits(kind, RECIPE_STEPS[step].kind))
   if (other >= 0)
-    throw invalid(`step ${other + 1}: PDF steps and picture steps cannot be in one recipe`)
+    throw invalid(
+      `step ${other + 1}: PDF steps, picture steps and Office steps cannot be in one recipe`,
+    )
   return { version: RECIPE_VERSION, name: name.trim(), steps: checked }
 }
 
@@ -262,15 +308,22 @@ export function recipeFromLink(value: string): Recipe {
   return readRecipe(text)
 }
 
-/** the first step (from 0) whose watermark has no text or logo yet; -1 when the recipe can run */
+/** the first step (from 0) with no text or logo yet; -1 when the recipe can run */
 export const incompleteStep = (steps: readonly RecipeStep[]): number =>
-  steps.findIndex(({ options }) =>
-    ['text', 'logo'].some((name) => name in options && !String(options[name]).trim()),
+  steps.findIndex(
+    ({ options }) =>
+      options.find === '' ||
+      ['text', 'logo'].some((name) => name in options && !String(options[name]).trim()),
   )
 
-const PDF = /\.pdf$/i
-const PICTURE =
-  /\.(?:png|jpe?g|webp|gif|avif|tiff?|psd|gladimage|bmp|ico|tga|heic|heif|jxl|dng|cr[23]|nef|arw|orf|rw2|raf)$/i
+/** the files of each kind, by name; Office's as ooxml-repair's `officeKind` takes them */
+const FILES: Record<Exclude<FileKind, 'any'>, RegExp> = {
+  pdf: /\.pdf$/i,
+  image:
+    /\.(?:png|jpe?g|webp|gif|avif|tiff?|psd|gladimage|bmp|ico|tga|heic|heif|jxl|dng|cr[23]|nef|arw|orf|rw2|raf)$/i,
+  office: /\.(?:do[ct][xm]|xl[st][xm]|p[op][ts][xm])$/i,
+  word: /\.do[ct][xm]$/i,
+}
 /** the picture formats a recipe writes itself, layers and metadata included where they have them */
 const WRITTEN = 'png jpg jpeg webp avif tif tiff gif bmp tga psd gladimage'.split(' ')
 const HAS_QUALITY = 'jpg jpeg webp avif'.split(' ')
@@ -286,8 +339,9 @@ export function recipeTarget(steps: readonly RecipeStep[], name: string): Recipe
   const to = last?.step === 'export' ? (last.options.to as string) : undefined
   const own = /\.([^./\\]+)$/.exec(name)?.[1]?.toLowerCase() ?? ''
   if (kind === 'any') return { ext: own, ...(to ? { convertTo: to } : {}) }
-  if (!(kind === 'pdf' ? PDF : PICTURE).test(name)) return { problem: 'kind' }
-  if (kind === 'pdf') return { ext: 'pdf', ...(to && to !== 'pdf' ? { convertTo: to } : {}) }
+  if (!FILES[kind].test(name)) return { problem: 'kind' }
+  // a picture alone is written in another format by its own writer
+  if (kind !== 'image') return { ext: own, ...(to && to !== own ? { convertTo: to } : {}) }
   const compress = steps.some(({ step }) => step === 'image-compress')
   if (to && !WRITTEN.includes(to)) return { ext: compress ? 'jpg' : 'png', convertTo: to }
   const ext = to ?? (WRITTEN.includes(own) ? own : 'png')

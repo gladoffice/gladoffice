@@ -276,6 +276,9 @@ export function formatIssue(issue: Issue, doc: MusicDoc, strings: MusicStrings):
         fallback: presetLabel(issue.value as InstrumentPreset, strings),
       })
       break
+    case 'tab-unplayable':
+      text = t('issueTab', { note: noteName(Number(issue.value)) })
+      break
     case 'voice-unplayable': {
       const fallback = presetLabel(issue.preset!, strings)
       text =

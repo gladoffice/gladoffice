@@ -80,7 +80,7 @@ refused anywhere, except inside an `extensions` object (Versions and extensions,
 | ---------- | ----- |
 | `format`   | always `"gladmusic"` |
 | `schema`   | the major version, `2` |
-| `minor`    | optional; the minor version, a whole number (absent: 0); GladOffice writes `2` when a bar has a curve of a track's volume or pan or a clef change (Bar strings), a track has a `transpose` or the song has `fills`, else `1` when a track keeps its sound (`instrument.voice`) or the song has `lyrics` or a `reference`, and none otherwise |
+| `minor`    | optional; the minor version, a whole number (absent: 0); GladOffice writes `2` when a bar has a curve of a track's volume or pan or a clef change (Bar strings), a track has a `transpose` or `tab`, a note has `strings` or the song has `fills`, else `1` when a track keeps its sound (`instrument.voice`) or the song has `lyrics` or a `reference`, and none otherwise |
 | `synth`    | the synth version the file was made for, a whole number 1 or more; GladOffice writes `1` (absent: 1). A later GladOffice whose instruments sound different raises it and keeps a file of an older `synth` sounding as it did, or says that it plays it differently; a file of a higher `synth` than the reader has plays with the reader's own synth, which may sound different, and is written back with its number |
 | `meta`     | `title` (a string of at most 200 characters; the file's own, never taken from the file name), then, all optional, the common metadata (`description`, `keywords`, `authors`, `license`, `licenseText`, `source`, `language`) and `transcription` (The song's metadata, below) |
 | `global`   | `bpm` (number), `key` (`"D major"`, `"B minor"`), `timeSig` (`[upper, lower]`, upper 1 to 16, lower 2, 4 or 8), and optionally `"fills": true` (2.2): the auto kick, snare and hi-hat end each section but the song's last with a fill |
@@ -125,6 +125,7 @@ its licence `license` `"CC0-1.0"`, or `licenseText` `"Public domain"`.
 | `mix`        | `gainDb`, `pan`, `reverbSend` (numbers), `mute`, `solo` (booleans); all five are written |
 | `clef`       | notes tracks only, optional: `treble`, `bass`, `alto` or `tenor`; absent, the app chooses |
 | `transpose`  | 2.2, notes tracks only, optional: how many semitones the part sounds from where its player reads it (a B♭ clarinet `-2`), a whole number from -36 to 36, not 0. The file's notes, chords and key stay the sounding ones; only the drawn staff moves |
+| `tab`        | 2.2, notes tracks only, optional: the tablature under its staff. `strings`: the open strings' MIDI pitches, string 1 (the top line, the thinnest) first, 3 to 10 whole numbers (a guitar `[64, 59, 55, 50, 45, 40]`); `capo`, optional: the fret it is on, 1 to 12. Frets are not stored: GladOffice chooses them, and a note's `strings` mark chooses its strings |
 | `part`       | optional (2.1): 1 to 64 characters naming the part the track is a staff of; neighbouring tracks with the same `part` are one instrument's grand staff (a MusicXML import writes the part's id on each staff of a part of several staves; a MusicXML export writes each track as a part of its own and leaves `part` out) |
 | `extensions` | optional; data of other programs, kept verbatim and never interpreted |
 
@@ -238,6 +239,7 @@ name-mark   = "hairpin=" ( "cresc" | "dim" | "end" )
             | "rehearsal=" text
             | "arp=" ( "up" | "down" )
             | "chordVel=" number { "," number }
+            | "strings=" integer { "," integer }
             | "pedalAt=" number ":" pedal { "," number ":" pedal }
             | "lyric[" version-id "]" [ verse ] "=" syllable   (* verse 1 has no number *)
             | "xml" [ "[" pitch "]" ] "=" text ;  (* a kept MusicXML element; [pitch]: a chord's other pitch *)
@@ -285,6 +287,7 @@ tremolo, an ending) has no fraction, exponent or leading zero.
 | `rehearsal=TEXT` | a rehearsal mark |
 | `arp=up`, `arp=down` | a rolled chord |
 | `chordVel=0.5,0.62` | one velocity per chord pitch after the first |
+| `strings=2`, `strings=5,4,0` | the tablature string (2.2) chosen for each pitch, the first one's, then its chord's; 1 is the top line, 0: not chosen. A string that cannot play its pitch is passed over |
 | `lyric[en]=Twin-`, `lyric[en]2=-kle_` | a lyric syllable of lyric version `en`, verse 1, 2 … 8; one per version and verse, versions in the order of `lyrics.versions`, verses increasing |
 | `blend` | a chord that takes time, without `chordVel`, plays as one sound |
 | `xml={<technical><up-bow/></technical>}`, `xml[E4]={…}` | a MusicXML element of the note the score keeps but does not model (2.1: Kept MusicXML elements, below); `[E4]` puts it on that pitch of the chord; last, in order |
@@ -616,8 +619,8 @@ version ([docs/spec/git-folder.md](../spec/git-folder.md)).
 
 `schema` is the major version and the optional `minor` the minor one; this version is 2.2.
 Version 2.2 added the curves of a track's volume and pan (the `volume[…]` and `pan[…]` bar
-tokens: Bar strings), clef changes (the `clef[…]` bar tokens), a transposing part's `transpose` (Tracks) and drum fills (`global.fills`); an older reader opens such a
-song read-only, plays its steady levels and its drums without fills, and draws the part as it sounds and in its track's one clef.
+tokens: Bar strings), clef changes (the `clef[…]` bar tokens), a transposing part's `transpose` and a track's tablature (`tab`: Tracks; the notes' `strings`: Marks), and drum fills (`global.fills`); an older reader opens such a
+song read-only, plays its steady levels and its drums without fills, and draws the part as it sounds, in its track's one clef and without tablature.
 Version 2.1 added a track's kept sound (`instrument.engine` and `instrument.voice`: Kept
 instrument sounds), lyric versions (`lyrics` and the `lyric[id]` marks: Lyric versions) and
 the common metadata in `meta` with music's `transcription` (The song's metadata), the
@@ -626,7 +629,7 @@ and bar tokens: Kept MusicXML elements); a 2.0
 reader opens a file with kept sounds or lyrics read-only and plays the presets. Nothing was
 released before 2.1, so 2.0 never had a lyric mark or metadata field of its own: words are
 always in versions, and authors in `authors`. GladOffice writes the lowest version that holds
-the song: `"minor": 2` when a bar has a curve or a clef change, a track a `transpose` or the song `fills`, `"minor": 1` when the song has `lyrics` or a `reference`, a track keeps its sound or a
+the song: `"minor": 2` when a bar has a curve or a clef change, a track a `transpose` or `tab`, a note `strings` or the song `fills`, `"minor": 1` when the song has `lyrics` or a `reference`, a track keeps its sound or a
 note or bar keeps a MusicXML element, and no `minor`
 (2.0) otherwise. Following the rule of [README.md](README.md) (Versions and extensions):
 
@@ -690,7 +693,7 @@ file (`sections[0].bars[3].melody`) and the token. It refuses:
   starts a tuplet, a tie on a rest, an ornament without the auxiliary its type needs, `hairpinText`
   without a starting hairpin, a tremolo on a rest or a grace note, a two-note tremolo with
   no following note in its voice, a tie naming a pitch the event does not have, a chord on
-  a rest, a `chordVel` whose length differs from the chord's, `pedalAt` positions that do
+  a rest, a `chordVel` whose length differs from the chord's, `strings` whose length differs from the event's pitches, `pedalAt` positions that do
   not increase, `tempoAt` positions that do not increase or lie past the bar's end, a lyric on a rest, two lyrics of
   one version and verse on a note, a note's lyrics out of order, a `blend` that is not a chord taking time without `chordVel`, and a
   chord symbol past the bar's beats;

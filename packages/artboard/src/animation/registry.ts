@@ -44,6 +44,9 @@ export interface EffectContext {
   type: string
   /** the element's text (text effects) */
   text?: string
+  /** its font size, page px, and whether the effect is on one paragraph of it (PowerPoint's presets) */
+  em?: number
+  para?: true
   /** a motion path's path data, and where earlier paths left the element (page px) */
   path?: string
   at?: { x: number; y: number }

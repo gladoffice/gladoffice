@@ -22,13 +22,13 @@ const error = (r: ReturnType<typeof run>) => ('failure' in r ? r.failure.error :
 describe('motion catalogue', () => {
   it('the op schemas take every effect and transition of the Animate panel', () => {
     expect(EFFECT_NAMES.length).toBeGreaterThan(150)
-    for (const r of EFFECT_ROWS) if (r.id !== 'living-photo') expect(EFFECT_NAMES).toContain(r.id)
+    for (const r of EFFECT_ROWS) expect(EFFECT_NAMES).toContain(r.id)
     expect(TRANSITION_NAMES).toEqual(['none', ...TRANSITION_ROWS.map((r) => r.id)])
     const text = designGuideTopics()
       .find((t) => t.name === 'effects')!
       .text()
     for (const r of [...EFFECT_ROWS, ...TRANSITION_ROWS, ...CAMERA_ROWS])
-      if (r.id !== 'living-photo') expect(text).toContain(`- ${r.id}: `)
+      expect(text).toContain(`- ${r.id}: `)
   })
 
   it("the video guide's whip-pan transition and loop trigger are accepted", () => {

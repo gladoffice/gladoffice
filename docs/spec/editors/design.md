@@ -349,6 +349,26 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
     asset manifest records: "illustrated" only for illustrations, "photo" only for
     photographs, "with images" for any artwork, and "photo frames" for empty frames
     the user fills. A photograph never makes a template "illustrated".
+  - **A topic in a sentence** (2026-12-31; TODO, Without AI, the rest). A topic as people and
+    agents write it ("a talk about coral reefs for my biology class") holds more words than any
+    one template has, and found nothing: 6 of 9 such sentences on the catalogue of that day.
+    When a query has four words or more besides the function words and the search above finds
+    fewer than 8 templates, the templates near the topic follow them, nearest first; all of
+    them, so that the gallery's filters choose among all. Each word, with the lexicon's
+    synonyms, counts by how few templates have it and by where a template has it (its name
+    before its text). A template is near only when it shares a subject: a word of the lexicon,
+    or a word that stands exactly in its tags or uses, in no more than 5 % of the templates.
+    A typo, a word found only in names or texts (they hold every language's function words), a
+    word of two letters that is not itself a tag ("me" is sesame in the lexicon) and a single
+    Korean syllable are no subject, so an unknown topic finds nothing. A style and a category
+    named stay conditions; of two categories, either will do. It is part of
+    `TemplateSearch.search`, so the gallery, the editor's library, the in-app agent
+    (`template_search`, and `write_content` without a template) and `design search` /
+    `design_templates` give the same list; no control and no text of its own. Budget: 60
+    source lines. Acceptance: `a topic in a sentence finds the templates nearest to it`, `a
+topic no template shares a subject with finds nothing`, `a topic keeps the category it names`,
+    `every near template is given, for the gallery to filter`, `a short query never takes the nearest
+templates` (`packages/artboard/src/search/templateSearch.test.ts`).
   - **Names first** (owner, 2026-11-27: "The Lantern Below" listed 362 templates with that
     template buried among them; review of 2026-12-02: whole words only). The search finds the
     same templates as before, but for the names below; only their order changes. The templates the query names come

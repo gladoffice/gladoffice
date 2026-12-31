@@ -10,7 +10,7 @@ import {
   resample,
   type Channels,
 } from '@gladoffice/audio-core'
-import { isScoreBytes } from '@gladoffice/audio-core/score-bytes'
+import { isGladsoundBytes, isScoreBytes } from '@gladoffice/audio-core/score-bytes'
 import { keepImported } from '@gladoffice/audio-core/source-keep'
 import { isGladaudioPackage } from '@gladoffice/platform/zip-head'
 import { encodeAudio, nativeMp3 } from '@gladoffice/audio-core/encoders/encode'
@@ -95,6 +95,19 @@ export async function decodeAudioFile(
     const { renderScoreSound } = await import('./music')
     return { ...(await renderScoreSound(bytes)), bits: 16, format: 'gladmusic' }
   }
+  if (isGladsoundBytes(bytes) || extname(file).toLowerCase() === '.gladsound') {
+    const { decodeGladsound } = await import('@gladoffice/audio-core/gladsound')
+    try {
+      return { ...decodeGladsound(bytes), bits: 16, format: 'gladsound' }
+    } catch (err) {
+      throw new CliError(
+        EXIT.file,
+        `${basename(file)}: ${err instanceof Error ? err.message : String(err)}`,
+        undefined,
+        { reason: 'unsupported', suggestion: 'docs/format/gladsound.md describes the format' },
+      )
+    }
+  }
   if (isWav(bytes) || isFlac(bytes)) {
     try {
       const decoded = isWav(bytes) ? readWav(bytes) : readFlac(bytes)
@@ -138,8 +151,11 @@ export async function openAudio(
   const labels = isWav(bytes)
     ? readWavLabels(bytes)
     : chapterLabels(info.chapters ?? [], sampleRate, one.length)
-  const doc = new AudioDoc(sampleRate, channels.length, one.tracks, labels, info.meta)
-  if (info.locked) doc.infoLocked = info.locked
+  const gladsound =
+    format === 'gladsound' ? await import('@gladoffice/audio-core/gladsound') : undefined
+  const meta = gladsound ? gladsound.gladsoundInfo(bytes) : info.meta
+  const doc = new AudioDoc(sampleRate, channels.length, one.tracks, labels, meta)
+  if (info.locked && !gladsound) doc.infoLocked = info.locked
   doc.labelsHeld = isWav(bytes) || isFlac(bytes)
   return { doc, format, bits, bytes }
 }
@@ -191,7 +207,7 @@ export function audioOpCatalog(): OpCatalog {
 const AUDIO_GUIDE_INTRO = [
   'Audio ops (`gladoffice audio apply --ops`): a JSON array; every entry has "op". A batch is strict by default (one rejected op changes nothing); best-effort mode applies the ops before the first rejected one and reports it, as later ops act on what the ones before them left.',
   'Times are seconds. track is a track id from `gladoffice audio read` (a sound file opens as one track, t1 or the like; a .gladaudio project with its tracks); an op without track, from and to acts on the whole first track (after addTrack, the new track), or on the range a select op chose earlier in the batch; no other op changes that range, and a record says "(the selection)" or "(the whole track)" when it applied. loudnessMatch without track, from, to and a selected range acts on the mix.',
-  'Files: WAV and FLAC open directly; MP3, M4A, Ogg and Opus are decoded in a local Chrome, Chromium or Edge (none: an unsupported error). join and addTrack take such a path in file, resampled to the document (a .gladaudio as its mix). A sound file saves as the mix of its tracks: in place as WAV, FLAC or MP3, other formats need --out. A .gladaudio project (file or folder; --out x.gladaudio makes one from a sound file, --folder its folder form) keeps every track, clip, label and the imported sounds as they are.',
+  'Files: WAV and FLAC open directly; MP3, M4A, Ogg and Opus are decoded in a local Chrome, Chromium or Edge (none: an unsupported error). join and addTrack take such a path in file, resampled to the document (a .gladaudio as its mix). A .gladsound (a sound effect as synthesizer layers) opens as one track and stays a .gladsound while it is that one sound (document in insertSound and replaceSound); any other result needs --out x.wav. A sound file saves as the mix of its tracks: in place as WAV, FLAC or MP3, other formats need --out. A .gladaudio project (file or folder; --out x.gladaudio makes one from a sound file, --folder its folder form) keeps every track, clip, label and the imported sounds as they are.',
   FIELD_NOTATION,
 ]
 

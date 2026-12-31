@@ -74,6 +74,8 @@ export default {
   undonePartly: 'تم التراجع عن الجزء اللاحق فقط من هذا التنفيذ. استخدم «تراجع» في المحرر للباقي.',
   partlyUndone: 'تم التراجع جزئيًا',
   confirmUnchecked: 'تعذّر على المحرر التحقق مما سيغيّره هذا الإجراء.',
+  confirmChangePicture:
+    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
     'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'قراءة علامة تبويب أخرى وتغييرها: «{name}»',
@@ -137,4 +139,6 @@ export default {
   listenAfter: 'بعد',
   listenKeep: 'احتفاظ',
   listenDiscard: 'تجاهل',
+  phaseWaiting: 'The provider’s rate limit was reached. Trying again after {seconds} s…',
+  rateLimitWait: 'The provider’s rate limit was reached. It takes requests again in {minutes} min.',
 } satisfies AgentPanelStrings

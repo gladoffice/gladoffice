@@ -17,6 +17,7 @@ export const SHORTCUT_APPS = [
   'text',
   'music',
   'audio',
+  'subtitles',
 ] as const
 export type ShortcutApp = (typeof SHORTCUT_APPS)[number]
 /** their pages' ids: `shortcuts/doc` is `/help/shortcuts/doc` (lib/links.ts) */

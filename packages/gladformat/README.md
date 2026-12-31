@@ -5,7 +5,8 @@
 The package plumbing the git-friendly formats share: [`.gladdoc`](../gladdoc/README.md) and
 [`.gladsheet`](../gladsheet/README.md) ([docs/spec/gladsheet.md](../../docs/spec/gladsheet.md),
 Package). Apache-2.0, a core package (no browser globals, no UI). One copy of each helper: a format
-imports it from here and never keeps its own.
+imports it from here and never keeps its own. `.glad`, `.gladimage`, `.gladaudio`, `.gladsound` and
+`.gladmusic` share its version rule and common metadata.
 
 ## API (`@gladoffice/gladformat`)
 
@@ -28,6 +29,8 @@ imports it from here and never keeps its own.
   `mine.format`, which the shell words in the user's language; a higher minor opens with unknown envelope fields ignored and the file read-only,
   an unknown field at the reader's own minor stays an error) and `newerMinorNotice`
   (docs/spec/gladdoc.md, one forward-compatibility rule).
+- Curves (`@gladoffice/gladformat/curve`): a value over time, for a track's volume and pan in Music
+  and Audio.
 - Dublin Core (`@gladoffice/gladformat/metadata-dc`): `dublinCoreMarkup(meta)`, the common
   metadata as the `<metadata>` RDF `cc:Work` an SVG carries (the form Inkscape reads), and
   `readDublinCore(root)`, the same read back from a parsed SVG root as data, with a plain

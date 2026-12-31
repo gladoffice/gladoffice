@@ -327,6 +327,7 @@ export const APPS: Record<
   image: { name: 'Image', color: '#8e24aa', glyph: 'image' },
   svg: { name: 'SVG', color: '#795548', glyph: 'pen-tool' },
   audio: { name: 'Audio', color: '#0097a7', glyph: 'audio-lines' },
+  subtitles: { name: 'Subtitles', color: '#546e7a', glyph: 'captions' },
   ebook: { name: 'E-book', color: '#dbb48f', glyph: 'book-open', viewer: true },
   archive: { name: 'Archive', color: '#c2cad6', glyph: 'file-archive', viewer: true },
   font: { name: 'Font', color: '#9dbfe0', glyph: 'type', viewer: true },

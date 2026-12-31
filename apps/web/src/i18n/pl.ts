@@ -639,10 +639,10 @@ export default {
   appUpdatesMode_auto: 'Sprawdzaj i instaluj automatycznie',
   appUpdatesMode_notify: 'Sprawdzaj i powiadamiaj mnie',
   appUpdatesMode_off: 'Nie sprawdzaj',
-  appUpdatesDebApt:
-    'Zainstalowano z pakietu .deb: nowe wersje instaluje narzędzie do aktualizacji oprogramowania w systemie.',
-  appUpdatesDebManual:
-    'Zainstalowano z pakietu .deb: GladOffice informuje o nowej wersji i podaje link do jej pobrania.',
+  appUpdatesPackageSystem:
+    'Zainstalowano z pakietu {package}: nowe wersje instaluje narzędzie do aktualizacji oprogramowania w systemie.',
+  appUpdatesPackageManual:
+    'Zainstalowano z pakietu {package}: GladOffice informuje o nowej wersji i podaje link do jej pobrania.',
   appUpdatesDmgManual:
     'Zainstalowano z pliku .dmg: GladOffice informuje o nowej wersji i podaje link do jej pobrania.',
   updateSettingTitle: 'Jak aktualizować GladOffice?',
@@ -662,7 +662,7 @@ export default {
     'Wyczyść szablony, czcionki, obrazy i muzykę z pamięci podręcznej (około {size})',
   appUninstall_nsis:
     'Windows: Ustawienia › Aplikacje › Zainstalowane aplikacje, a następnie GladOffice › Odinstaluj.',
-  appUninstall_deb: 'Linux (.deb): uruchom {command} w terminalu.',
+  appUninstall_command: 'Linux ({package}): uruchom {command} w terminalu.',
   appUninstall_appimage: 'Linux (AppImage): usuń plik AppImage.',
   appUninstall_dmg: 'macOS: zakończ GladOffice, a potem przenieś go z folderu Aplikacje do Kosza.',
   guideTitle_chrome: 'Chrome na komputerze',
@@ -718,12 +718,14 @@ export default {
   saveFormat_glad: 'Projekt GladOffice (.glad)',
   saveFormat_site: 'Website Design (.glad)',
   saveFormat_video: 'Video Design (.glad)',
+  saveFormat_deck: 'Presentation Design (.glad)',
   saveFormat_gladdoc: 'Dokument GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Folder dokumentu GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'Skoroszyt GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Folder skoroszytu GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Folder projektu GladOffice (.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'Projekt audio GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Folder projektu audio GladOffice (.gladaudio)',
   saveFormat_gladimage: 'Obraz warstwowy GladOffice (.gladimage)',

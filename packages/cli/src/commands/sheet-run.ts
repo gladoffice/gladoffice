@@ -12,6 +12,7 @@ import {
   writeWorkbook,
   type CellInput,
 } from '../formats/xlsx'
+import { readWorkbookTexts, workbookTextsOutcome } from '../formats/office-texts'
 import { workbookPackage, type WorkbookPackage } from '../formats/xlsx-package'
 import { checkSheetAccessibility } from '../formats/xlsx-accessibility'
 import { checkWorkbook, SHEET_CHECKS } from '../formats/xlsx-check'
@@ -128,10 +129,12 @@ async function check(
     path,
     async (xlsx) => {
       const bytes = readInput(xlsx)
-      const { issues } = await checkWorkbook(bytes, (cells) => computeFormulaCells(xlsx, cells))
+      const { issues, styled } = await checkWorkbook(bytes, (cells) =>
+        computeFormulaCells(xlsx, cells),
+      )
       // a part that cannot be read is the finding; the engine would only refuse the file for it
       if (issues.some((i) => i.code === 'broken_xml')) return issues
-      return [...issues, ...(await checkSheetAccessibility(xlsx, bytes))]
+      return [...issues, ...(await checkSheetAccessibility(xlsx, bytes, styled))]
     },
     { password },
   )
@@ -150,6 +153,14 @@ async function read(
 ): Promise<CommandResult> {
   const password = flagString(args, 'password')
   const path = resolveInput(file, ctx, 'xlsx')
+  if (flagBool(args, 'texts')) {
+    const detail = await withSheetFile(
+      path,
+      (xlsx) => readWorkbookTexts(workbookPackage(workbookBuffer(xlsx)), flagString(args, 'sheet')),
+      { password },
+    )
+    return { summary: `${basename(path)}: ${detail.texts.length} texts`, detail }
+  }
   const where = readWhere(flagString(args, 'where'))
   const stats = flagBool(args, 'stats')
   const options = {
@@ -481,13 +492,10 @@ async function runBatch(
   for (;;) {
     let outcome: DslOutcome
     try {
-      outcome = await runWorkbookDsl(
-        source,
-        pending.map((p) => p.op),
-        flagString(args, 'sheet'),
-        ctx,
-        { sourcePath },
-      )
+      const list = pending.map((p) => p.op)
+      outcome =
+        (await workbookTextsOutcome(source, list)) ??
+        (await runWorkbookDsl(source, list, flagString(args, 'sheet'), ctx, { sourcePath }))
     } catch (err) {
       const f = pinnedFailure(err)
       if (!f || !pending[f.index] || !(err instanceof CliError)) {

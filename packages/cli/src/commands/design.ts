@@ -27,7 +27,7 @@ export const designCommand: CommandDef = {
     },
     {
       name: 'texts',
-      description: 'read: instead every text, with marks for its formatting, for writeTexts',
+      description: 'read: instead every text, for writeTexts',
     },
     {
       name: 'masters',
@@ -90,7 +90,7 @@ export const designCommand: CommandDef = {
     {
       name: 'layout',
       description:
-        "apply-template with a template page: only that page's layout on --page, keeping the page's content",
+        "apply-template: the layout of --template-page (default: the template's page that fits best) on --page, keeping the page's content",
     },
     { name: 'category', value: 'id', description: 'search: only this catalogue category' },
     {

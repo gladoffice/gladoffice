@@ -28,7 +28,7 @@ export const createCommand: CommandDef = {
       name: 'outline',
       value: 'file',
       description:
-        'pptx --spec <dir>: the deck outline the pages were written from (default: outline.json in or beside the directory); every page file is checked against its entry and the build refuses to run until every outline page has its file',
+        'pptx --spec <dir>: the deck outline the pages were written from (default: outline.json in or beside the directory); each page file is checked against its entry, and every outline page needs one',
     },
     {
       name: 'from',

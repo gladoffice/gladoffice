@@ -74,6 +74,8 @@ export default {
     'इस AI कार्रवाई का केवल बाद का हिस्सा पूर्ववत किया गया। बाकी के लिए संपादक के “पूर्ववत करें” का उपयोग करें।',
   partlyUndone: 'आंशिक रूप से पूर्ववत किया गया',
   confirmUnchecked: 'संपादक यह जाँच नहीं सका कि यह कार्रवाई क्या बदलेगी।',
+  confirmChangePicture:
+    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
     'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'दूसरे टैब को पढ़ें और बदलें: “{name}”',
@@ -138,4 +140,6 @@ export default {
   listenAfter: 'बाद में',
   listenKeep: 'रखें',
   listenDiscard: 'छोड़ें',
+  phaseWaiting: 'The provider’s rate limit was reached. Trying again after {seconds} s…',
+  rateLimitWait: 'The provider’s rate limit was reached. It takes requests again in {minutes} min.',
 } satisfies AgentPanelStrings

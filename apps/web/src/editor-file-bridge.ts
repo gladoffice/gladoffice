@@ -15,7 +15,7 @@ export function createEditorFileBridge(options: {
   function request(
     message:
       | { type: 'export'; file: OfficeFile }
-      | { type: 'confirm'; message: string; alone?: boolean; title?: string; button?: string },
+      | Omit<Extract<EditorToShell, { type: 'confirm' }>, 'requestId'>,
   ): Promise<boolean> {
     if (disposed) return Promise.resolve(false)
     if (pending.size >= 128) return Promise.reject(new Error('Too many requests are pending'))
@@ -32,13 +32,20 @@ export function createEditorFileBridge(options: {
   }
   return {
     exportFile: (file: OfficeFile): Promise<boolean> => request({ type: 'export', file }),
-    ask: (message: string, alone?: boolean, title?: string, button?: string): Promise<boolean> =>
+    ask: (
+      message: string,
+      alone?: boolean,
+      title?: string,
+      button?: string,
+      fonts?: string[],
+    ): Promise<boolean> =>
       request({
         type: 'confirm',
         message,
         ...(alone ? { alone } : {}),
         ...(title ? { title } : {}),
         ...(button ? { button } : {}),
+        ...(fonts ? { fonts } : {}),
       }),
     openNew(
       file: OfficeFile,

@@ -12,6 +12,16 @@ import { nodeBookmarks, nodeFormat, nodeShell, inlineToRuns } from './generated-
 import { normalizedFormat } from './signatures'
 import { markRevision } from '../revision-fields'
 
+/** a cell's margins without those its table style gives, unless they were changed since */
+export function ownCellMar(attrs: PmNode['attrs']): Record<string, number> | null {
+  const { cellMar, styleCellMar } = attrs ?? {}
+  const own = Object.entries((cellMar ?? {}) as Record<string, number>).filter(
+    ([side, twips]) => twips !== (styleCellMar as Record<string, number> | null)?.[side],
+  )
+  // one order, as signatures compare them
+  return own.length ? Object.fromEntries(own.sort()) : null
+}
+
 export function tableStructureSignature(table: PmNode): string {
   return JSON.stringify({
     widths: table.attrs?.colWidthsPct ?? null,
@@ -65,7 +75,7 @@ function rowStructure(row: PmNode): unknown[] {
       cell.attrs?.rawTcPr ?? null,
       cell.attrs?.cellRevision ?? null,
       cell.attrs?.textDirection ?? null,
-      cell.attrs?.cellMar ?? null,
+      ownCellMar(cell.attrs),
       cell.attrs?.noWrap ?? null,
       cell.attrs?.tcPrEdited ?? false,
       // a cell turned into grid space (w:gridBefore/w:gridAfter) is a structural change
@@ -417,7 +427,7 @@ export function pmTableToModel(table: PmNode): TableModel {
               tcPrEdited: true,
               textDirection:
                 (cellNode.attrs?.textDirection as TableCell['textDirection']) ?? 'lrTb',
-              cellMarTwips: (cellNode.attrs?.cellMar as TableCell['cellMarTwips']) ?? {},
+              cellMarTwips: ownCellMar(cellNode.attrs) ?? {},
               noWrap: !!cellNode.attrs?.noWrap,
             }
           : {}),
@@ -607,6 +617,10 @@ export function pmTableToModel(table: PmNode): TableModel {
     ...(tablePropsEdited('tblLookEdited') && table.attrs?.tblLook
       ? { tableLook: table.attrs.tblLook as NonNullable<TableModel['tableLook']> }
       : {}),
+    // an opened one keeps it in its w:tblPr
+    ...(isNew && table.attrs?.tblRowBandSize
+      ? { rowBandSize: Number(table.attrs.tblRowBandSize) }
+      : {}),
     // new tables only carry alt text when set; edited ones write '' to drop the element
     ...(table.attrs?.tblAltEdited ||
     (isNew && (table.attrs?.tblCaption || table.attrs?.tblDescription))
@@ -616,4 +630,15 @@ export function pmTableToModel(table: PmNode): TableModel {
         }
       : {}),
   }
+}
+
+/** a table wider than the paper is shown narrower (clampTableColWidths): unless resized, its columns
+ *  are written as wide as the file has them */
+export function withFileWidths(table: PmNode, model: TableModel, file?: TableModel): TableModel {
+  const { colWidthsTwips: read } = file ?? {}
+  const { colWidthsTwips: now } = model
+  const isAsShown = JSON.stringify(now) === JSON.stringify(table.attrs?.colWidthsTwips)
+  if (!read || read.length !== now?.length || file!.widthPct || !isAsShown) return model
+  const total = (widths: number[]) => widths.reduce((sum, width) => sum + width, 0)
+  return total(read) > total(now) ? { ...model, colWidthsTwips: read } : model
 }

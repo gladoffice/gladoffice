@@ -111,12 +111,18 @@ describe('section layout change on the break paragraph', () => {
 
   it('reaches a paragraph restyled in the same session', () => {
     const [from, to] = ['<w:sectPr/>', '<w:sectPr><w:cols w:num="2"/></w:sectPr>']
+    const pPr = (inner: string) => `<w:pPr>${inner}</w:pPr>`
     const blocks = applySectPrRewrites(
-      [{ kind: 'generated', block: { type: 'heading', runs: [], sectPr: from } }],
+      [
+        {
+          kind: 'generated',
+          block: { type: 'heading', runs: [], rawPPr: pPr(from), restyled: true },
+        },
+      ],
       new Map([[4, 0]]),
       new Map([[4, { from, to, originalXml: '' }]]),
     )
-    expect(blocks[0]).toMatchObject({ block: { sectPr: to } })
+    expect(blocks[0]).toMatchObject({ block: { rawPPr: pPr(to) } })
   })
 
   it('reaches the file when the paragraph text was edited in the same session', async () => {

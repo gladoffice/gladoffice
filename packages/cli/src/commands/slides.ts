@@ -27,7 +27,7 @@ export const slidesCommand: CommandDef = {
     },
     {
       name: 'texts',
-      description: 'read: instead every text, with marks for its formatting, for writeTexts',
+      description: 'read: instead every text, for writeTexts',
     },
     {
       name: 'layouts',

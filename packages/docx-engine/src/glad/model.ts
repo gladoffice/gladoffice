@@ -221,6 +221,8 @@ declare module '../types' {
   }
 
   interface TableCell {
+    /** what `rawTcPr` still says as the model does: it keeps its bytes */
+    ownLook?: ('fill' | 'borders' | 'width')[]
     /** display-only (docs-core autofit): a noWrap line wider than its final columns wraps */
     noWrapSpill?: boolean
     /** the text boxes an edited cell still holds of the opened one, by the paragraph that anchors
@@ -282,6 +284,8 @@ declare module '../types' {
     wrapCentered?: true
     /** line/connector shape: its a:prstDash val (lgDash, sysDot…), display-only */
     lineDash?: string
+    /** its arrowheads are open (a:headEnd / a:tailEnd type="arrow"), display-only */
+    openArrow?: boolean
     /** where a shape in a table cell is aligned in it (wp:align) */
     cellAlign?: 'center' | 'right'
     /** bent or curved connector: its preset, a:avLst values and arrowheads, display-only */
@@ -294,8 +298,8 @@ declare module '../types' {
   }
 
   interface GeneratedBlock {
-    /** the section break of a paragraph whose <w:pPr> is rebuilt */
-    sectPr?: string
+    /** `rawPPr` is of the paragraph before it got another style, level or list: those are written anew */
+    restyled?: true
   }
 
   interface TableCondFormat {

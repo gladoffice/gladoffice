@@ -263,8 +263,9 @@ function closingOf(open: string): string {
 export function eqFieldToOmml(instr: string): EqField | null {
   const m = /^\s*EQ\b\s*([\s\S]*?)\s*$/i.exec(instr)
   if (!m) return null
-  // general switches (\* MERGEFORMAT ...) are not part of the layout
-  const p: Parser = { src: m[1].replace(/\\\*\s*[A-Za-z]+/g, '').trim(), i: 0, depth: 0 }
+  // general switches (\* MERGEFORMAT, \* "Font:MS Mincho" ...) are not part of the layout
+  const src = m[1].replace(/\\\*\s*(?:"[^"]*"|[^\s\\]+)/g, '').trim()
+  const p: Parser = { src, i: 0, depth: 0 }
   const seq = parseSeq(p, false)
   if (!seq || p.i < p.src.length) return null
   const body = join(seq)
@@ -329,21 +330,26 @@ export const ENCLOSURES = ['○', '□', '△', '◇'] as const
 const ENCLOSE_RE = /^\s*EQ\s*\\o\s*\\ac\s*\(\s*(\S)\s*,\s*([^,()\\]{1,2})\s*\)\s*$/iu
 const COMBINE_RE =
   /^\s*EQ\s*\\o\s*\(\s*\\s\s*\\up\s*\d+\s*\(([^()\\]*)\)\s*,\s*\\s\s*\\do\s*\d+\s*\(([^()\\]*)\)\s*\)\s*$/iu
+const RUBY_RE =
+  /^\s*EQ\s*(?:\\\*\s*(?:"[^"]*"|[^\s\\]+)\s*)*\\o\s*(?:\\a[dlrc]\s*)?\(\s*\\s\s*\\up\s*\d+\s*\(([^()\\]+)\)\s*,\s*([^(),\\]+)\)\s*$/iu
 
 /**
- * The instruction Word writes for Enclose Characters (`EQ \o\ac(○,A)`) or
- * Combine Characters (`EQ \o(\s\up 5(ab),\s\do 2(cd))`), as its two parts;
- * null for any other EQ field.
+ * The instruction Word writes for Enclose Characters (`EQ \o\ac(○,A)`), for
+ * Combine Characters (`EQ \o(\s\up 5(ab),\s\do 2(cd))`) or, in the older formats, for a
+ * Phonetic Guide (`EQ \* jc0 \* "Font:MS Mincho" \* hps16 \o\ad(\s\up 9(reading),text)`), as
+ * its two parts; null for any other EQ field.
  */
 export function eqLayoutOf(
   instr: string,
-): { kind: 'enclose' | 'combine'; a: string; b: string } | null {
+): { kind: 'enclose' | 'combine' | 'ruby'; a: string; b: string } | null {
   const enclose = ENCLOSE_RE.exec(instr)
   if (enclose && (ENCLOSURES as readonly string[]).includes(enclose[1]))
     return { kind: 'enclose', a: enclose[1], b: enclose[2] }
   const combine = COMBINE_RE.exec(instr)
   if (combine && (combine[1] || combine[2]))
     return { kind: 'combine', a: combine[1], b: combine[2] }
+  const ruby = RUBY_RE.exec(instr)
+  if (ruby) return { kind: 'ruby', a: ruby[1], b: ruby[2] }
   return null
 }
 

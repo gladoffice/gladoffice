@@ -376,6 +376,8 @@ export const vi = {
   appPictureTooLarge: 'Không hỗ trợ hình ảnh vượt quá 20MB.',
   appPictureBadType: 'Chỉ hỗ trợ hình ảnh PNG, JPEG hoặc GIF.',
   appPictureInserted: 'Đã chèn hình ảnh — sẽ ghi vào tệp khi lưu (⌘S).',
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: 'Một bảng cần một hàng tiêu đề cùng ít nhất một hàng dữ liệu.',
   appTableTotalsRow: 'Không thể xóa hoặc di chuyển hàng tổng của bảng.',
   appTableMoveAcrossSheets:
@@ -521,6 +523,8 @@ export const vi = {
     'Lưu dưới dạng .xls hoặc .ods cần trình chuyển đổi tài liệu, nhưng trình này không khả dụng ở đây.',
   appOpened: 'Đã mở {name} — các chỉnh sửa ô được lưu lại bằng ⌘S.',
   appOpenFailed: 'Không thể mở sổ làm việc.',
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut:
     'Chỉ mở được một phần tệp này: mỗi trang tính chứa tối đa 1.048.576 hàng và 16.384 cột.',
   appGladsheetInvalid: 'Không thể đọc bảng tính GladOffice này: {details}',
@@ -1158,6 +1162,7 @@ export const vi = {
   appTranslate: 'Dịch',
   appGroupLanguage: 'Ngôn ngữ',
   appTranslateTitle: 'Dịch vùng chọn bằng AI',
+  appTranslateDocument: 'Translate document…',
   appNewCommentDetail: 'Thêm hoặc sửa',
   appDeleteLabel: 'Xóa',
   appNoteAtSelection: 'Ghi chú tại vùng chọn',

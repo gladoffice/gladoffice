@@ -173,7 +173,7 @@ export function pieces(
     if (event.pitch !== null && (!last || tie === 'out')) e.tie = true
     else if (event.pitch !== null && tie === 'keep' && event.tie) e.tie = event.tie
     if (event.pitch === null)
-      for (const k of ['chord', 'chordVel', 'blend', 'vel'] as const) delete e[k]
+      for (const k of ['chord', 'chordVel', 'strings', 'blend', 'vel'] as const) delete e[k]
     return e
   })
 }

@@ -220,4 +220,6 @@ export default {
   unlockWrong: 'पासफ़्रेज़ गलत है।',
   unlockButton: 'अनलॉक करें',
   unlockCancel: 'रद्द करें',
+  problem_quota:
+    'The account with this provider has no balance or quota left. Check your plan and balance with the provider.',
 } satisfies AiPanelStrings

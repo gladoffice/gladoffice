@@ -843,6 +843,9 @@ export default {
   Letter: 'Letter',
   'Black and white': 'ขาวดำ',
   'Print hidden slides': 'พิมพ์สไลด์ที่ซ่อนอยู่',
+  'As video clips: {list}': 'As video clips: {list}',
+  'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.':
+    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.',
   'Include hidden slides': 'รวมสไลด์ที่ซ่อนอยู่',
   'Frame slides': 'ใส่กรอบสไลด์',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
@@ -991,6 +994,7 @@ export default {
   Sound: 'เสียง',
   'Play sound': 'เล่นเสียง',
   '{name} (from the file)': '{name} (จากไฟล์)',
+  'From a .gladsound file…': 'From a .gladsound file…',
   'Mute sounds': 'ปิดเสียง',
   'By {author}': 'โดย {author}',
   'Applause|sound': 'เสียงปรบมือ',
@@ -1179,8 +1183,15 @@ export default {
   'Flowchart, left to right': 'Flowchart, left to right',
   Diagram: 'Diagram',
   'Kind of step': 'Kind of step',
+  'Collapse branch': 'Collapse branch',
+  'Open branch': 'Open branch',
   Decision: 'Decision',
   'Outline…': 'Outline…',
+  'Mermaid flowchart or mindmap text works here too.':
+    'Mermaid flowchart or mindmap text works here too.',
+  'Left out of the Mermaid text:': 'Left out of the Mermaid text:',
+  'Copy as Mermaid': 'Copy as Mermaid',
+  Copied: 'Copied',
   'One text a line. Two spaces before a line put it below the line above.':
     'One text a line. Two spaces before a line put it below the line above.',
   'One step a line; two spaces before a line make it an answer of the decision above. (Text) is a start or an end, a line that ends in ? is a decision, [Yes] before a text labels the arrow to it, and -> Text after it draws an arrow to that step.':
@@ -2959,6 +2970,7 @@ export default {
   'Brush size': 'ขนาดแปรง',
   'Fill|Living Photo mask tool': 'เติม',
   'Freeze subject': 'ตรึงตัวแบบ',
+  'Select in the image editor…': 'Select in the image editor…',
   'Downloading the subject model… {percent}%': 'กำลังดาวน์โหลดโมเดลตรวจหาตัวแบบ… {percent}%',
   'Horizon and sun': 'เส้นขอบฟ้าและดวงอาทิตย์',
   'Drag the horizon line on the picture; click to place the sun, drag to move it.':
@@ -3533,6 +3545,7 @@ export default {
   'The folded preview could not be made.': 'The folded preview could not be made.',
   // ── phone remote (docs/spec/phone-remote.md)
   'Phone remote': 'Phone remote',
+  'Touch the slide to point at it.': 'Touch the slide to point at it.',
   'Phone connected': 'Phone connected',
   'New code': 'New code',
   Network: 'Network',
@@ -3540,8 +3553,10 @@ export default {
     'The phone is away. It connects again when its page is open.',
   'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
     'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.',
-  'Anyone who can watch this network can read your notes, so use one you trust.':
-    'Anyone who can watch this network can read your notes, so use one you trust.',
+  'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.':
+    'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.',
+  'The audience sees this code too: the first phone that scans it becomes the remote.':
+    'The audience sees this code too: the first phone that scans it becomes the remote.',
   'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
     'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.',
   'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
@@ -3574,4 +3589,18 @@ export default {
   'Whole text': 'Whole text',
   'Line by line': 'Line by line',
   'Word by word': 'Word by word',
+  'Convert to outlines': 'Convert to outlines',
+  'The text is a shape now.': 'The text is a shape now.',
+  'This text stays text: its font or its formatting cannot be converted to outlines.':
+    'This text stays text: its font or its formatting cannot be converted to outlines.',
+  'Record the screen': 'Record the screen',
+  'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
+    'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.',
+  Microphone: 'Microphone',
+  'Zoom in where things happen': 'Zoom in where things happen',
+  'This browser could not record the screen.': 'This browser could not record the screen.',
+  'Nothing to zoom in on was found in the recording.':
+    'Nothing to zoom in on was found in the recording.',
+  'Zooms were added where things happen in the recording.':
+    'Zooms were added where things happen in the recording.',
 } satisfies Record<keyof typeof en, string>

@@ -141,8 +141,10 @@ describe('a text layer restyled', () => {
           canvas: this,
           measureText: (text: string) => ({ width: text.length * 4 }),
           fillText: (text: string) => {
-            data[3] = 255
             fills.push({ text, color: String(state.fillStyle), font: String(state.font) })
+            // all of the canvas, whose corner lies outside the picture, and another value each time:
+            // a step keeps the tiles that changed
+            data.fill(fills.length)
           },
           getImageData: (_x: number, _y: number, w: number, h: number) => ({
             width: w,
@@ -224,8 +226,8 @@ describe('a text layer restyled', () => {
     await restyle(16)
     expect(doc.history.steps.length).toBe(steps + 1)
     expect(doc.history.steps.at(-1)!.label).toBe('textStyle')
-    // one copy of the layer before and after, not one a change
-    expect(doc.history.steps.at(-1)!.bytes).toBe(2 * layer.pixels.data.byteLength)
+    // one copy of the layer, not one a change
+    expect(doc.history.steps.at(-1)!.bytes).toBe(layer.pixels.data.byteLength)
     expect(runsOf(layer.text!.spec).map((r) => r.style.size)).toEqual([16, 16])
     // both runs keep their colours
     expect(fills.at(-1)).toMatchObject({ text: 'two', color: '#ff0000' })

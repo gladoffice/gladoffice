@@ -382,6 +382,8 @@ export const cs = {
   appPictureTooLarge: 'Obrázky větší než 20 MB nejsou podporovány.',
   appPictureBadType: 'Podporovány jsou pouze obrázky PNG, JPEG nebo GIF.',
   appPictureInserted: 'Obrázek vložen — do souboru se zapíše při uložení (⌘S).',
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: 'Tabulka potřebuje řádek záhlaví a alespoň jeden datový řádek.',
   appTableTotalsRow: 'Řádek souhrnů tabulky nelze odstranit ani přesunout.',
   appTableMoveAcrossSheets:
@@ -533,6 +535,8 @@ export const cs = {
     'Uložení ve formátu .xls nebo .ods vyžaduje převodník dokumentů, který zde není k dispozici.',
   appOpened: 'Otevřeno {name} — úpravy buněk se uloží zpět pomocí ⌘S.',
   appOpenFailed: 'Sešit nelze otevřít.',
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut:
     'Otevřena byla pouze část tohoto souboru: list pojme nejvýše 1 048 576 řádků a 16 384 sloupců.',
   appGladsheetInvalid: 'Tento sešit GladOffice nelze přečíst: {details}',
@@ -1171,6 +1175,7 @@ export const cs = {
   appTranslate: 'Přeložit',
   appGroupLanguage: 'Jazyk',
   appTranslateTitle: 'Přeložit výběr pomocí AI',
+  appTranslateDocument: 'Translate document…',
   appNewCommentDetail: 'Přidat nebo upravit',
   appDeleteLabel: 'Odstranit',
   appNoteAtSelection: 'Poznámka u výběru',

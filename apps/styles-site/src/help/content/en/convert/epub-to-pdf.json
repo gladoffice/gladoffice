@@ -53,13 +53,24 @@
       "text": "Headings, paragraphs, lists, tables, bold and italic.",
       "src": ["packages/ebook/src/convert/pdf.ts PAGE_CSS, choose"]
     },
-    {
-      "text": "The book's images.",
-      "src": ["packages/ebook/src/convert/pdf.ts toPdf"]
-    },
+    { "text": "The book's images.", "src": ["packages/ebook/src/convert/pdf.ts toPdf"] },
     {
       "text": "Title, authors and language in the PDF's document properties.",
       "src": ["packages/ebook/src/convert/pdf.ts setTitle, setAuthor, setLanguage"]
+    },
+    {
+      "text": "The table of contents, as nested bookmarks in the PDF's side panel.",
+      "src": [
+        "docs/spec/viewers.md › E-book › Save As › PDF",
+        "packages/ebook/src/convert/pdf.ts toPdf"
+      ]
+    },
+    {
+      "text": "Links between chapters, to web pages and to email addresses, which you can click.",
+      "src": [
+        "docs/spec/viewers.md › E-book › Save As › PDF",
+        "packages/ebook/src/convert/pdf.ts toPdf"
+      ]
     }
   ],
   "changes": [
@@ -80,10 +91,6 @@
         "packages/pdf-text/src/picture.ts pagePicture",
         "docs/spec/viewers.md › E-book › Save As › PDF"
       ]
-    },
-    {
-      "text": "The table of contents does not become PDF bookmarks, and links are not clickable in the PDF.",
-      "src": ["packages/ebook/src/convert/pdf.ts toPdf"]
     }
   ],
   "faq": [

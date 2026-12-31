@@ -75,6 +75,8 @@ export default {
     'この実行の後半部分のみ元に戻しました。残りはエディターの「元に戻す」を使ってください。',
   partlyUndone: '一部を元に戻しました',
   confirmUnchecked: 'この操作で何が変更されるかをエディターで確認できませんでした。',
+  confirmChangePicture:
+    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
     'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: '別のタブの読み取りと変更：「{name}」',
@@ -138,4 +140,6 @@ export default {
   listenAfter: '編集後',
   listenKeep: '保持',
   listenDiscard: '破棄',
+  phaseWaiting: 'The provider’s rate limit was reached. Trying again after {seconds} s…',
+  rateLimitWait: 'The provider’s rate limit was reached. It takes requests again in {minutes} min.',
 } satisfies AgentPanelStrings

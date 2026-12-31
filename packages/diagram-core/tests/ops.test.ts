@@ -5,7 +5,9 @@ import {
   checkDiagramOp,
   createDiagram,
   OFFICE_LAYOUTS,
+  diagramFromText,
   DiagramOpError,
+  outlineText,
   MAX_DIAGRAM_LEVEL,
   MAX_DIAGRAM_NODES,
   normalizeDiagram,
@@ -22,6 +24,32 @@ const outline = (d: Diagram) => d.nodes.map((n) => `${'-'.repeat(n.level)}${n.te
 // B
 const sample = () => createDiagram('basic-list', ['A', 'a1', 'a2', 'x', 'B'], [0, 1, 1, 2, 0])
 const run = (d: Diagram, op: DiagramOp) => applyDiagramOp(d, op)
+
+it('a branch moves under another node with all below it', () => {
+  const d = diagramFromText('mind-map', 'Root\n  A\n    a1\n  B\n    b1\n  C')
+  const move = (id: string, to: string) => {
+    const { diagram, nodeId } = applyDiagramOp(d, checkDiagramOp({ op: 'move', id, to }))
+    expect(nodeId).toBe(id)
+    return outlineText(diagram)
+  }
+  expect(move('n2', 'n5')).toBe('Root\n  B\n    b1\n      A\n        a1\n  C')
+  expect(move('n4', 'n2')).toBe('Root\n  A\n    a1\n    B\n      b1\n  C')
+  expect(move('n3', 'n1')).toBe('Root\n  A\n  B\n    b1\n  C\n  a1')
+  // already there, onto itself, onto a node of its own branch
+  for (const [id, to] of [
+    ['n6', 'n1'],
+    ['n2', 'n2'],
+    ['n2', 'n3'],
+    ['n1', 'n4'],
+    ['n2', 'none'],
+  ])
+    expect(() => move(id!, to!)).toThrow(DiagramOpError)
+  // the first of several top-level nodes leaves the next one first
+  const two = diagramFromText('flowchart-down', 'A\n  a1\nB')
+  expect(outlineText(applyDiagramOp(two, { op: 'move', id: 'n1', to: 'n3' }).diagram)).toBe(
+    'B\n  A\n    a1',
+  )
+})
 
 describe('diagram ops', () => {
   it('add puts a node after the subtree or as a last child', () => {
@@ -194,6 +222,37 @@ describe('diagram ops', () => {
       }
     }
   })
+})
+
+it('a branch collapses, and opens for what goes into it', () => {
+  let d = diagramFromText('mind-map', 'Root\n  A\n    a1\n  B')
+  const run = (op: unknown) => (d = applyDiagramOp(d, checkDiagramOp(op)).diagram)
+  const collapsed = () => d.nodes.flatMap((n) => (n.collapsed ? [n.id] : []))
+  run({ op: 'collapse', id: 'n2' })
+  expect(collapsed()).toEqual(['n2'])
+  expect(normalizeDiagram(JSON.parse(JSON.stringify(d)))).toEqual(d)
+  // the outline's text has all nodes, and an edit of it leaves the branch as it is
+  run({ op: 'setOutline', text: outlineText(d).replace('a1', 'a2') })
+  expect(collapsed()).toEqual(['n2'])
+  for (const op of [
+    { op: 'add', after: 'n2', child: true },
+    { op: 'demote', id: 'n4' },
+    { op: 'move', id: 'n4', to: 'n2' },
+    { op: 'expand', id: 'n2' },
+    // B goes under A, now a node of its own
+    { op: 'promote', id: 'n2' },
+  ]) {
+    const { diagram } = applyDiagramOp(d, checkDiagramOp(op))
+    expect(diagram.nodes.some((n) => n.collapsed)).toBe(false)
+  }
+  for (const op of [
+    { op: 'collapse', id: 'n2' },
+    { op: 'collapse', id: 'n4' },
+    { op: 'expand', id: 'n1' },
+  ])
+    expect(() => run(op)).toThrow(DiagramOpError)
+  const list = createDiagram('org-chart', ['A', 'B'], [0, 1])
+  expect(() => applyDiagramOp(list, { op: 'collapse', id: 'n1' })).toThrow(DiagramOpError)
 })
 
 describe('checkDiagramOp', () => {

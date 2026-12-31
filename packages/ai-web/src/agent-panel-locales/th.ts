@@ -72,6 +72,8 @@ export default {
   undonePartly: 'เลิกทำเฉพาะส่วนหลังของการทำงานครั้งนี้ ส่วนที่เหลือให้ใช้เลิกทำของตัวแก้ไข',
   partlyUndone: 'เลิกทำบางส่วนแล้ว',
   confirmUnchecked: 'ตัวแก้ไขตรวจสอบไม่ได้ว่าการดำเนินการนี้จะเปลี่ยนอะไรบ้าง',
+  confirmChangePicture:
+    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
     'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'อ่านและเปลี่ยนแปลงแท็บอื่น: “{name}”',
@@ -135,4 +137,6 @@ export default {
   listenAfter: 'หลัง',
   listenKeep: 'เก็บไว้',
   listenDiscard: 'ละทิ้ง',
+  phaseWaiting: 'The provider’s rate limit was reached. Trying again after {seconds} s…',
+  rateLimitWait: 'The provider’s rate limit was reached. It takes requests again in {minutes} min.',
 } satisfies AgentPanelStrings

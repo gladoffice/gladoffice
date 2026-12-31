@@ -8,9 +8,10 @@ import {
   stylesNumberFormats,
   unescapeXml,
 } from '@gladoffice/sheets-core/number-format-ids'
-import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { parseRange, type RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { areasOf } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
-import { workbookParts } from '@gladoffice/xlsx-gateway/glad/workbook-parts'
+import { packageRefusal, workbookParts } from '@gladoffice/xlsx-gateway/glad/workbook-parts'
 import { workbookDate1904 } from '@gladoffice/xlsx-gateway/glad/xlsx-workbook-xml'
 import { workbookPackage } from './xlsx-package'
 import {
@@ -33,7 +34,8 @@ export const SHEET_CHECKS = [
   'text_numbers',
   'rules_present',
   'broken_xml',
-  'accessibility (missing_alt_text, sheet_name, table_header, merged_header)',
+  'broken_package',
+  'accessibility (missing_alt_text, sheet_name, table_header, merged_header, low_contrast, red_negatives)',
 ] as const
 
 /** mixed_types: a numeric column has this many cells at least, its stray text this share of them */
@@ -86,9 +88,34 @@ type ComputeCells = (
   cellsBySheet: ReadonlyMap<string, readonly { row: number; column: number }[]>,
 ) => Promise<Map<string, Map<string, { isError: boolean; formatted: string } | undefined>>>
 
+/** What the accessibility check reads of a sheet's cells: those with a content and a style. */
+export interface StyledCells {
+  cells: { row: number; column: number; styleIndex: number; value: unknown }[]
+  /** where conditional formats apply */
+  ruled: RangeBounds[]
+}
+
 interface WorkbookCheck {
   issues: IssueDraft[]
   sheets: string[]
+  styled: Map<string, StyledCells>
+}
+
+function styledCells(xml: string, cells: readonly Cell[]): StyledCells {
+  const rules = xml.matchAll(
+    /<conditionalFormatting\b[^>]*?\bsqref="([^"]*)"|<xm:sqref>([^<]*)<\/xm:sqref>/g,
+  )
+  return {
+    cells: cells
+      .filter((c) => c.styleIndex > 0 && (c.value || c.inline))
+      .map(({ row, column, styleIndex, type, value }) => ({
+        row,
+        column,
+        styleIndex,
+        value: type === undefined || type === 'n' ? Number(value) : value,
+      })),
+    ruled: [...rules].flatMap((rule) => areasOf(rule[1] ?? rule[2]!)),
+  }
 }
 
 export async function checkWorkbook(
@@ -115,6 +142,7 @@ export async function checkWorkbook(
   const shared = sharedStringTexts(await text('xl/sharedStrings.xml'), unescapeXml)
   const date1904 = workbookDate1904(workbook)
   const issues: IssueDraft[] = []
+  const styled = new Map<string, StyledCells>()
 
   // a written workbook stores no formula results (spreadsheet.md, Formula results in the
   // saved file): the engine computes them for the check, every sheet in one opening
@@ -129,6 +157,7 @@ export async function checkWorkbook(
   const computedBySheet = compute && uncached.size ? await compute(uncached) : undefined
   for (const sheet of sheets) {
     const cells = parseCells(sheet.xml)
+    styled.set(sheet.name, styledCells(sheet.xml, cells))
     const computed = computedBySheet?.get(sheet.name)
     checkFormulas(sheet.name, cells, names, issues, computed)
     checkOverflow(sheet, cells, styles, shared, date1904, issues)
@@ -137,6 +166,14 @@ export async function checkWorkbook(
     checkRulesFormulas(sheet, names, issues)
   }
   checkDefinedNames(workbook, names, issues)
+  const refusal = await packageRefusal(entries)
+  if (refusal)
+    issues.push({
+      code: 'broken_package',
+      level: 'warning',
+      path: parts.workbook,
+      message: `no cell value can be changed in this workbook: ${refusal}`,
+    })
   // the small parts only: a worksheet can be very large
   for (const path of await entries.paths()) {
     if (!/^xl\/(?:tables|drawings|charts)\/[^/]+\.xml$/.test(path)) continue
@@ -152,7 +189,7 @@ export async function checkWorkbook(
       })
     else if (/\/chart\d*\.xml$/.test(path)) checkChart(path, xml, sheets, issues)
   }
-  return { issues, sheets: names }
+  return { issues, sheets: names, styled }
 }
 
 /** A UTF-16 part, which Office reads; the package reader decodes every part as UTF-8.

@@ -111,6 +111,34 @@ const slide = async (input: HTMLInputElement, value: number | string) => {
 describe('table', () => {
   const cellTexts = (t: TableElement) => t.rows.map((r) => r.cells.map((c) => c.text).join('|'))
 
+  it('Make an infographic puts the chosen layout in the place of the table, one undo step', async () => {
+    const table = createTable({ rows: 3, cols: 2 })
+    const texts = [
+      ['Region', 'Sales'],
+      ['North', '1200'],
+      ['South', '900'],
+    ]
+    table.rows.forEach((r, i) => r.cells.forEach((c, k) => (c.text = texts[i]![k]!)))
+    const id = show(table)
+    const before = editor.page.elements
+    await press(command('table.Make an infographic'))
+    const figures = await vi.waitFor(() => {
+      const found = document.querySelector<HTMLElement>('[data-infographic="figures"]')
+      expect(found).not.toBeNull()
+      return found!
+    })
+    const offered = [...document.querySelectorAll<HTMLElement>('[data-infographic]')]
+    expect(offered.map((b) => b.dataset.infographic)).toEqual(['chart', 'figures', 'cards'])
+    await press(figures)
+    expect(get(id)).toBeUndefined()
+    expect(editor.page.elements).toHaveLength(1)
+    expect(editor.page.elements[0]!.type).toBe('group')
+    expect(JSON.stringify(editor.page.elements)).toContain('"1200"')
+    expect(editor.selection).toEqual([editor.page.elements[0]!.id])
+    editor.undo()
+    expect(editor.page.elements).toEqual(before)
+  })
+
   it('Insert row above puts a new row above the picked cell', async () => {
     const table = createTable({ rows: 2, cols: 2 })
     table.rows[1]!.cells[0]!.text = 'B'

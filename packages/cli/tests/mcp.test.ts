@@ -22,7 +22,7 @@ import { keyframesGuide } from '@gladoffice/artboard/agent/keyframes-guide'
 import { EFFECTS_TOPIC } from '@gladoffice/artboard/agent/motion-catalog'
 import { FLY_THROUGH_GUIDE } from '@gladoffice/artboard/agent/fly-through-ops'
 import { VIDEO_EXPLAINER_GUIDE } from '@gladoffice/artboard/agent/video-explainer-guide'
-import { DESIGN_RULES } from '@gladoffice/artboard/agent/design-rules'
+import { DESIGN_RULES, DIRECTIONS } from '@gladoffice/artboard/agent/design-rules'
 import {
   buildArgv,
   resolveTool,
@@ -243,6 +243,7 @@ describe('mcp server without the libraries (the npm package)', () => {
     try {
       const instructions = client.getInstructions() ?? ''
       expect(instructions).toContain(DESIGN_RULES)
+      expect(instructions).toContain(DIRECTIONS)
       expect(instructions).toContain('style_prompt')
       // the full design guide is read on demand
       expect(instructions).toContain('guide("design", "design")')

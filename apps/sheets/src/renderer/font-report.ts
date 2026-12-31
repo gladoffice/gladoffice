@@ -75,16 +75,19 @@ export async function cellFontState(families: Iterable<string>): Promise<FontEmb
  */
 export async function confirmReplacedCellFonts(
   families: Iterable<string>,
-  ask: (fonts: string) => Promise<boolean>,
+  ask: (fonts: string, families: string[]) => Promise<boolean>,
   similar: string,
   unreadable = true,
 ): Promise<boolean> {
   let fonts: string
+  let replaced: string[]
   try {
     const { rows } = await cellFontState(families)
-    fonts = replacedFontsList(replacedFonts(rows, { unreadable }), similar)
+    const found = replacedFonts(rows, { unreadable })
+    fonts = replacedFontsList(found, similar)
+    replaced = found.map((font) => font.family)
   } catch {
     return true
   }
-  return !fonts || ask(fonts)
+  return !fonts || ask(fonts, replaced)
 }

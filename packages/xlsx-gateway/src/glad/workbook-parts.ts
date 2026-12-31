@@ -214,6 +214,18 @@ export async function workbookParts(
   }
 }
 
+/** Why no save can change a value in this workbook, for its package alone; undefined when one can. */
+export async function packageRefusal(source: PartReader): Promise<string | undefined> {
+  try {
+    await workbookParts(source)
+    return undefined
+  } catch (error) {
+    if (error instanceof NonCanonicalPart || error instanceof FormulaResultsError)
+      return error.message
+    throw error
+  }
+}
+
 /** A workbook's <sheet> element: its span, its name and its Office relationship id. */
 export interface SheetElementSpan {
   readonly start: number

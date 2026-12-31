@@ -96,12 +96,6 @@
       ]
     }
   ],
-  "comingConversions": [
-    {
-      "text": "Das Öffnen von MuseScore-`.mscz`-Dateien ist in Vorbereitung.",
-      "coming": true
-    }
-  ],
   "faq": [
     {
       "q": "Kann ich eine MIDI-Datei öffnen und als Noten sehen?",

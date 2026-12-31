@@ -8,7 +8,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./ai-mode": "./src/ai-mode.ts",
+    "./browser": "./src/browser.ts",
     "./features": "./src/features.ts",
+    "./site-handle": "./src/site-handle.ts",
     "./cloud-build": "./src/cloud-build.ts",
     "./cloud-file": "./src/cloud-file.ts",
     "./cloud-handle": "./src/cloud-handle.ts",
@@ -108,6 +110,7 @@
     "./agent-rpc": "./src/agent-rpc.ts",
     "./animated-image": "./src/animated-image.ts",
     "./png": "./src/png.ts",
+    "./png16": "./src/png16.ts",
     "./pdfium": "./src/pdfium.ts",
     "./search-lexicon": "./src/search-lexicon.ts",
     "./picture-mediums.mjs": "./src/picture-mediums.mjs",

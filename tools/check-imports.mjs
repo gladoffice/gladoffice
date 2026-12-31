@@ -146,7 +146,6 @@ export const ARTBOARD_LAYERS = {
     'src/components/uiState.svelte.ts',
     'src/components/overlays.svelte.ts',
     'src/components/host.svelte.ts',
-    'src/annotate/state.svelte.ts',
     'src/components/responsive/preview.svelte.ts',
     'src/components/video/state.svelte.ts',
   ],

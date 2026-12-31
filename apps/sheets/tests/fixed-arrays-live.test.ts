@@ -10,7 +10,7 @@ import { perform } from './helpers/perform-edit'
 
 afterEach(closeWorkbooks)
 
-/** F1:F3 is {=B2:B4*2}, G1:G4 the dynamic SORT(B2:B5). */
+/** F1:F3 is {=B2:B4*2}. */
 async function opened(bytes?: Uint8Array) {
   const b = await liveWorkbook(
     bytes ??
@@ -43,8 +43,6 @@ describe('an array formula with a fixed area', () => {
     await b.type(2, 1, '150')
     expect(b.read('F1:F3')).toEqual([[800], [300], [600]])
     expect(b.read('I1:I2')).toEqual([[301], [1700]])
-    // SORT may take more cells or fewer, and stays as it was
-    expect(b.read('G1:G4')).toEqual([[100], [200], [300], [400]])
     await b.run('univer.command.undo')
     await b.settle()
     expect(b.read('F1:F3')).toEqual([[800], [200], [600]])

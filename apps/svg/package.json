@@ -51,7 +51,6 @@
     "@gladoffice/gladformat": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/ooxml-repair": "*",
-    "@gladoffice/pdf-text": "*",
     "@gladoffice/pdf-vector": "*",
     "@gladoffice/pdf2docx": "*",
     "@gladoffice/platform": "*",

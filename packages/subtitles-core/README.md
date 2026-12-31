@@ -3,7 +3,7 @@
 # @gladoffice/subtitles-core
 
 The one reader and writer of subtitle files (docs/spec/subtitles.md): SRT, WebVTT, ASS, SSA, SBV,
-TTML and LRC. Used by the video editor's captions, speech, Code & Text's Save As, the CLI and the MCP server.
+TTML and LRC. Used by the Subtitles editor (`apps/subtitles`), the video editor's captions, speech, Code & Text's Save As, the CLI and the MCP server.
 
 ## Public API
 

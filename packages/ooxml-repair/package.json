@@ -31,7 +31,8 @@
     "./shared-strings": "./src/shared-strings.ts",
     "./main-part": "./src/main-part.ts",
     "./old-content": "./src/old-content.ts",
-    "./texts": "./src/texts.ts"
+    "./pkg": "./src/hidden-data/pkg.ts",
+    "./office-zip": "./src/office-zip.ts"
   },
   "scripts": {
     "generate": "node tools/gen-order.mjs",
@@ -41,7 +42,6 @@
   },
   "dependencies": {
     "@gladoffice/gladformat": "*",
-    "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/zip-gate": "*",
     "fflate": "^0.8.3"

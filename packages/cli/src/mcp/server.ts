@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { DESIGN_RULES } from '@gladoffice/artboard/agent/design-rules'
+import { DESIGN_RULES, DIRECTIONS } from '@gladoffice/artboard/agent/design-rules'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
@@ -47,7 +47,7 @@ const WORKFLOW = [
   'Music (.gladmusic): music_read → guide("music", <group>) → music_apply → music_check → music_render (WAV, MP3 or FLAC; the score as PDF, SVG or PNG). A new song is music_create (a starter with chords and a band, the melody left to write) or music_library_search + music_library_open (a copy of a ready-made piece); music_harmonize suggests chords from a melody; convert turns MusicXML, MIDI and ABC notation into .gladmusic and back; a score from a music model the user runs locally (e.g. YuE2 writes ABC) comes in the same way. A cue for a film: music_conform turns its anchor times into bars (hits on downbeats, a rest bar with cut tails before a lock-up), music_read with timeline gives the start second of every bar, and music_render without end stops at the end of the score.',
   WORKFLOW_3D,
   WORKFLOW_SVG,
-  'Sound (.wav, .flac; .mp3, .m4a, .ogg with a local Chrome): audio_read → guide("audio", <group>) → audio_apply (times in seconds) → audio_check → audio_render (WAV, FLAC or MP3).',
+  'Sound (.wav, .flac; .mp3, .m4a, .ogg with a local Chrome): audio_read → guide("audio", <group>) → audio_apply (times in seconds) → audio_check → audio_render (WAV/FLAC/MP3/M4A).',
   'Subtitles (.srt, .vtt, .ass, .ssa, .sbv, .ttml, .lrc): subtitles_read → guide("subtitles", <group>) → subtitles_apply (times in seconds) → subtitles_check; convert turns one format into another.',
   'Before a .docx, .xlsx or .pptx is shared: inspect lists its hidden data (properties, comments, tracked changes, hidden sheets and slides, notes, picture metadata…); clean removes the categories the user picks. For PDFs, inspect lists what clean with remove "all" drops when rebuilding the drawing. Invisible text stays.',
   'A new presentation: a short deck (up to about 5 slides, or concrete content without a design brief) is one create_pptx call with ops or a spec, then slides_audit. Longer or design-sensitive decks a person will present: deck_start (style sheet + outline), deck_page once per page in order, deck_build, then slides_audit for geometry and slides_read to confirm, deck_replace to fix a page. Edits to an existing deck: slides_read + slides_apply, keeping its design.',
@@ -57,6 +57,7 @@ const WORKFLOW = [
 const DESIGN = [
   "A new design or deck in a named style (a style id is its page name on gladoffice.com/styles, such as risograph): read style_prompt for it first (design_create takes style and returns it), write deck_start's style sheet from it, and follow it.",
   'Before a new design, page or deck, read the full design guide: guide("design", "design"); for a video also guide("design", "video-motion").',
+  DIRECTIONS,
   DESIGN_RULES,
 ]
 

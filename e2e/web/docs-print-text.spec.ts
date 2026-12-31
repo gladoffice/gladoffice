@@ -718,6 +718,11 @@ const VERTICAL: Record<string, Vertical> = {
     notes: Array(12).fill(NOTE),
     section: `<w:type w:val="continuous"/>${twoColumns}`,
   },
+  'two columns with a footnote longer than a page, from the left': {
+    ...afterLongNote,
+    direction: 'btLr',
+    section: twoColumns,
+  },
   'a picture and a text box over the text': {
     pictures: 1,
     body:

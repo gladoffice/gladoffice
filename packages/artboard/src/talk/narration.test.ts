@@ -95,7 +95,7 @@ it("the camera's clips are placed on their slides, and stay off a hidden one", a
   ])
   const [first, hidden, last] = written.map((s) => s.pictures)
   expect(first).toMatchObject([
-    { at: 100, duration: 3900, round: true, crop: { x: 0.21875, y: 0 } },
+    { at: 100, duration: 3900, shape: 'round', crop: { x: 0.21875, y: 0 } },
   ])
   expect(first![0]!.box.x + first![0]!.box.width).toBeCloseTo(0.98)
   expect(hidden).toEqual([])

@@ -155,7 +155,8 @@ function readingQueues<T extends { el: CanvasElement; role: ElementRole; box: Bo
   return slots.map((s) => queues.get(s.role)!.shift()!)
 }
 
-const numberIn = (el: CanvasElement) =>
+/** the number a text consists of (`1`, `02`, `3.`) */
+export const numberIn = (el: CanvasElement) =>
   el.type === 'text' ? /^\s*(\d{1,2})\.?\s*$/.exec(el.text)?.[1] : undefined
 
 /**

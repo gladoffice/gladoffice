@@ -61,10 +61,7 @@ export function withOutside(edit: TileEdit, layer: Layer, after: Outside | undef
         ...step,
         // both: the step that made `before` may be gone from the history (its oldest steps
         // dropped) or never there (a file's own), and this one still holds it
-        holds: [
-          ...(step.holds ?? []),
-          ...[before, after].flatMap((o) => (o ? [o.pixels.data.buffer] : [])),
-        ],
+        holds: [...(step.holds ?? []), ...[before, after].flatMap((o) => (o ? [o.pixels] : []))],
         undo: () => (step.undo(), set(before)),
         redo: () => (step.redo(), set(after)),
       }
@@ -198,6 +195,14 @@ export function moveInEdit(
   return r.moved
 }
 
+const seen = ({ data }: Pixels) => {
+  for (let i = 3; i < data.length; i += 4) if (data[i]) return true
+  return false
+}
+/** whether a layer has a visible pixel, its outside included */
+const holdsAny = ({ pixels, outside }: Holder) =>
+  seen(pixels) || (!!outside && seen(outside.pixels))
+
 /**
  * The Move tool's transform of a layer that reaches past the canvas (it has an outside, or the
  * frame leaves the canvas): the selected pixels (the whole box without a selection) of the
@@ -220,7 +225,7 @@ function transformWhole(
   const before = { pixels: { width, height, data: base }, ...(outside ? { outside } : {}) }
   const landed = (whole: Whole, moved: Uint8Array) => {
     const split = splitWhole(whole, width, height, fill)
-    if (!contentBounds(split) && contentBounds(before)) return null
+    if (!holdsAny(split) && holdsAny(before)) return null
     p.data.set(split.pixels.data)
     return { ...(split.outside ? { outside: split.outside } : {}), moved }
   }
@@ -236,6 +241,21 @@ function transformWhole(
   ) {
     const [x0, y0, x1, y1] = keptBox(to, width, height)
     const { pixels } = wholeLayer(before, fill, [x0 - dx, y0 - dy, x1 - dx, y1 - dy])
+    return landed({ x: x0, y: y0, pixels }, new Uint8Array(width * height))
+  }
+  if (!mask && !fill) {
+    // `box` holds all the layer has: nothing stays behind it, so the box alone is read
+    const lifted = wholeLayer(before, fill, box).pixels
+    const [x0, y0, x1, y1] = keptBox(to, width, height)
+    const pixels = blank(x1 - x0, y1 - y0)
+    placePixels(
+      pixels,
+      lifted,
+      quad.map(([x, y]) => [x - x0, y - y0]) as Quad,
+      undefined,
+      undefined,
+      nearest,
+    )
     return landed({ x: x0, y: y0, pixels }, new Uint8Array(width * height))
   }
   const from = wholeLayer(before, fill)
@@ -255,9 +275,7 @@ function transformWhole(
     [box[0] - from.x, box[1] - from.y, box[2] - from.x, box[3] - from.y],
     copy,
   )
-  // without a selection `box` holds all the layer has, so where it was takes no room
-  const rest = mask || fill ? union(wholeBox(before), to) : to
-  const work = keptBox(rest, width, height)
+  const work = keptBox(union(wholeBox(before), to), width, height)
   const whole: Whole = {
     x: work[0],
     y: work[1],

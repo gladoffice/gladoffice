@@ -72,6 +72,7 @@ export default {
   opsSheets: 'Bảng tính',
   opsSlides: 'Bản trình chiếu',
   opsSvg: 'SVG',
+  opsSubtitles: 'Subtitles',
   opsCodeText: 'Mã và văn bản',
   notFoundTitle: 'Không tìm thấy trang',
   notFoundText: 'Không có nội dung ở địa chỉ này. Có thể liên kết đã cũ hoặc bị nhập sai.',

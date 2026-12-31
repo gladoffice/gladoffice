@@ -51,15 +51,18 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
   font site `font0.gladoffice.com`; `docs/spec/architecture.md` → Fonts site); OCR data
   from our own origin; templates from our own domain (the template site
   `tmpl0.gladoffice.com`, `docs/spec/architecture.md` → Templates). The only outgoing requests are the user's
-  own AI provider, and only after they configure it and press Use these settings, Test
-  connection or Send (owner decision, 2026-12-06), and embedded content
+  own AI provider, and only after they configure it and press a button that sends (Use these
+  settings, Test connection, Send, Translate, Generate) (owner decision, 2026-12-06; decision
+  2026-12-31), the PDF timestamp server the user names, when they sign, and embedded content
   the user added themselves, only after they press Preview in the editor; an exported site
   loads its embeds as usual (owner decision, 2026-11-03), and, in the desktop app only, the
   update check and download from the
   project's GitHub releases, as the user's update setting allows; the first run asks for that
   setting before any check (owner decision, 2026-12-10). The CLI and MCP server run as the
   user's own command: they download a picture's http(s) URL the user wrote in a spec or op
-  (owner decision, 2026-12-16).
+  (owner decision, 2026-12-16). The CLI and MCP server fetch template, music, picture and
+  OCR files from GladOffice's own sites when a command needs them and the installation does not
+  have them.
 - **Outside content never runs on the app's origin.** Never insert outside HTML or SVG
   markup into an app page: parse it into our own model and render from data, or sanitise it
   with an allowlist and show it in a sandboxed frame without `allow-same-origin`; the one

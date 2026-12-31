@@ -644,10 +644,10 @@ export default {
   appUpdatesMode_auto: 'Verificar e instalar automaticamente',
   appUpdatesMode_notify: 'Verificar e me avisar',
   appUpdatesMode_off: 'Não verificar',
-  appUpdatesDebApt:
-    'Instalado a partir do pacote .deb: o atualizador de programas do seu sistema instala as novas versões.',
-  appUpdatesDebManual:
-    'Instalado a partir do pacote .deb: o GladOffice avisa sobre uma nova versão e mostra o link de download.',
+  appUpdatesPackageSystem:
+    'Instalado a partir do pacote {package}: o atualizador de programas do seu sistema instala as novas versões.',
+  appUpdatesPackageManual:
+    'Instalado a partir do pacote {package}: o GladOffice avisa sobre uma nova versão e mostra o link de download.',
   appUpdatesDmgManual:
     'Instalado a partir do arquivo .dmg: o GladOffice avisa sobre uma nova versão e mostra o link de download.',
   updateSettingTitle: 'Como o GladOffice deve ser atualizado?',
@@ -667,7 +667,7 @@ export default {
     'Limpar modelos, fontes, imagens e músicas em cache (cerca de {size})',
   appUninstall_nsis:
     'Windows: Configurações › Aplicativos › Aplicativos instalados e, em seguida, GladOffice › Desinstalar.',
-  appUninstall_deb: 'Linux (.deb): execute {command} em um terminal.',
+  appUninstall_command: 'Linux ({package}): execute {command} em um terminal.',
   appUninstall_appimage: 'Linux (AppImage): exclua o arquivo AppImage.',
   appUninstall_dmg: 'macOS: encerre o GladOffice e mova-o da pasta Aplicativos para o Lixo.',
   guideTitle_chrome: 'Chrome no computador',
@@ -722,12 +722,14 @@ export default {
   saveFormat_glad: 'Design do GladOffice (.glad)',
   saveFormat_site: 'Website Design (.glad)',
   saveFormat_video: 'Video Design (.glad)',
+  saveFormat_deck: 'Presentation Design (.glad)',
   saveFormat_gladdoc: 'Documento do GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Pasta de documento do GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'Planilha do GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Pasta de planilha do GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Pasta de design do GladOffice (.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'Projeto de áudio do GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Pasta de projeto de áudio do GladOffice (.gladaudio)',
   saveFormat_gladimage: 'Imagem em camadas do GladOffice (.gladimage)',

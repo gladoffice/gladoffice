@@ -636,10 +636,10 @@ export default {
   appUpdatesMode_auto: 'Vyhledávat a instalovat automaticky',
   appUpdatesMode_notify: 'Vyhledávat a upozornit',
   appUpdatesMode_off: 'Nevyhledávat',
-  appUpdatesDebApt:
-    'Nainstalováno z balíčku .deb: nové verze instaluje správce aktualizací v systému.',
-  appUpdatesDebManual:
-    'Nainstalováno z balíčku .deb: GladOffice upozorní na novou verzi a odkáže na její stažení.',
+  appUpdatesPackageSystem:
+    'Nainstalováno z balíčku {package}: nové verze instaluje správce aktualizací v systému.',
+  appUpdatesPackageManual:
+    'Nainstalováno z balíčku {package}: GladOffice upozorní na novou verzi a odkáže na její stažení.',
   appUpdatesDmgManual:
     'Nainstalováno ze souboru .dmg: GladOffice upozorní na novou verzi a odkáže na její stažení.',
   updateSettingTitle: 'Jak se má GladOffice aktualizovat?',
@@ -659,7 +659,7 @@ export default {
     'Vymazat šablony, písma, obrázky a hudbu z mezipaměti (asi {size})',
   appUninstall_nsis:
     'Windows: Nastavení › Aplikace › Nainstalované aplikace, poté GladOffice › Odinstalovat.',
-  appUninstall_deb: 'Linux (.deb): spusťte {command} v terminálu.',
+  appUninstall_command: 'Linux ({package}): spusťte {command} v terminálu.',
   appUninstall_appimage: 'Linux (AppImage): odstraňte soubor AppImage.',
   appUninstall_dmg: 'macOS: ukončete GladOffice a pak ho přesuňte ze složky Aplikace do Koše.',
   guideTitle_chrome: 'Chrome na počítači',
@@ -715,12 +715,14 @@ export default {
   saveFormat_glad: 'Design GladOffice (.glad)',
   saveFormat_site: 'Website Design (.glad)',
   saveFormat_video: 'Video Design (.glad)',
+  saveFormat_deck: 'Presentation Design (.glad)',
   saveFormat_gladdoc: 'Dokument GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Složka dokumentu GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'Sešit GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Složka sešitu GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Složka designu GladOffice (.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'Zvukový projekt GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Složka zvukového projektu GladOffice (.gladaudio)',
   saveFormat_gladimage: 'Vrstvený obrázek GladOffice (.gladimage)',

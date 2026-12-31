@@ -637,10 +637,10 @@ export default {
   appUpdatesMode_auto: '自動的に確認してインストール',
   appUpdatesMode_notify: '確認して通知',
   appUpdatesMode_off: '確認しない',
-  appUpdatesDebApt:
-    '.debパッケージからインストール済み：新しいバージョンはシステムのソフトウェア更新ツールがインストールします。',
-  appUpdatesDebManual:
-    '.debパッケージからインストール済み：新しいバージョンがあるとGladOfficeが通知し、ダウンロードへのリンクを表示します。',
+  appUpdatesPackageSystem:
+    '{package}パッケージからインストール済み：新しいバージョンはシステムのソフトウェア更新ツールがインストールします。',
+  appUpdatesPackageManual:
+    '{package}パッケージからインストール済み：新しいバージョンがあるとGladOfficeが通知し、ダウンロードへのリンクを表示します。',
   appUpdatesDmgManual:
     '.dmgからインストール済み：新しいバージョンがあるとGladOfficeが通知し、ダウンロードへのリンクを表示します。',
   updateSettingTitle: 'GladOfficeの更新方法を選んでください',
@@ -659,7 +659,7 @@ export default {
     'キャッシュされたテンプレート、フォント、画像、音楽を消去（約{size}）',
   appUninstall_nsis:
     'Windows：「設定」 › 「アプリ」 › 「インストールされているアプリ」を開き、GladOffice › 「アンインストール」を選びます。',
-  appUninstall_deb: 'Linux (.deb)：ターミナルで{command}を実行します。',
+  appUninstall_command: 'Linux ({package})：ターミナルで{command}を実行します。',
   appUninstall_appimage: 'Linux (AppImage)：AppImageファイルを削除します。',
   appUninstall_dmg:
     'macOS：GladOfficeを終了してから、「アプリケーション」フォルダからゴミ箱に入れます。',
@@ -717,12 +717,14 @@ export default {
   saveFormat_glad: 'GladOfficeデザイン(.glad)',
   saveFormat_site: 'Website Design (.glad)',
   saveFormat_video: 'Video Design (.glad)',
+  saveFormat_deck: 'Presentation Design (.glad)',
   saveFormat_gladdoc: 'GladOffice文書(.gladdoc)',
   saveFormat_gladdoc_folder: 'GladOffice文書フォルダー(.gladdoc)',
   saveFormat_gladsheet: 'GladOfficeブック(.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOfficeブックフォルダー(.gladsheet)',
   saveFormat_glad_folder: 'GladOfficeデザインフォルダー(.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'GladOfficeオーディオプロジェクト(.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOfficeオーディオプロジェクトフォルダー(.gladaudio)',
   saveFormat_gladimage: 'GladOfficeレイヤー付き画像(.gladimage)',

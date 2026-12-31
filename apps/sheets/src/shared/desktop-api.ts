@@ -101,6 +101,13 @@ export type WorkbookDvState = z.infer<typeof workbookDvStateSchema>
 export type WorkbookNoteState = z.infer<typeof workbookNoteStateSchema>
 export type WorkbookSheetOp = z.infer<typeof workbookSheetOpSchema>
 export type WorkbookFilterState = z.infer<typeof workbookFilterStateSchema>
+/** What a save of an opened file will refuse. */
+export interface SaveProblems {
+  /** by sheet id: why it cannot be duplicated */
+  readonly copies: ReadonlyMap<string, string>
+  /** no value can be changed in it (glad/workbook-parts.ts in the gateway, packageRefusal) */
+  readonly refused: boolean
+}
 export type WorkbookSaveRequest = z.infer<typeof workbookSaveRequestSchema>
 export type WorkbookRangeResult = z.infer<typeof workbookRangeResultSchema>
 export type WorkbookCellRecord = z.infer<typeof workbookCellRecordSchema>
@@ -210,7 +217,7 @@ export interface DesktopApi {
   readWorkbookMedia(request: WorkbookMediaRequest): Promise<WorkbookMediaResult>
   readPivotDefinition(request: WorkbookPivotRequest): Promise<WorkbookPivotDefinition>
   /// The sheets a save cannot duplicate, by id, each with the reason the save would give.
-  readSheetCopyProblems?(sessionId: string): Promise<ReadonlyMap<string, string>>
+  readSaveProblems?(sessionId: string): Promise<SaveProblems>
   readLocalImage(request: LocalImageRequest): Promise<LocalImageResult>
   /// null when the source vanished between listing and capture.
   captureScreenSource(request: ScreenCaptureRequest): Promise<ScreenCaptureResult | null>

@@ -127,7 +127,13 @@ export function elementItems(opts: CanvasMenuOptions = {}): MenuItem[] {
   ]
   if (single?.type === 'table' && !locked) items.push(...tableMenuItems(single), 'divider')
   if (single?.type === 'text' && !single.calc && !locked)
-    items.push({ label: t('Edit text'), onClick: () => editor.startTextEdit(single.id) })
+    items.push(
+      { label: t('Edit text'), onClick: () => editor.startTextEdit(single.id) },
+      {
+        label: t('Convert to outlines'),
+        onClick: () => void import('../toolbar/outline-text').then((m) => m.outlineText(single.id)),
+      },
+    )
   if (single?.type === 'shape' && !locked)
     items.push(
       { label: t('Change shape'), onClick: () => clickToolbar('change-shape') },

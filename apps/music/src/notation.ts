@@ -31,6 +31,7 @@ import { parseKey, TICKS_PER_WHOLE, VOICE_NUMBERS, writtenKey } from '@gladoffic
 import {
   hasTrillLine,
   isRest,
+  lyricRows,
   OTTAVA_SHIFT,
   ottavaBar,
   staffVoices,
@@ -39,6 +40,7 @@ import {
 } from './staff-events'
 import { lyricRoom, lyricWidth, shownSyllables } from './lyric-text'
 import { drawSlurs } from './notation-slurs'
+import { drawTab } from './notation-tab'
 import type { SystemSpec, DrawnBar, Rect } from './notation-types'
 import {
   LIGHT_INK,
@@ -381,6 +383,18 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
       context.closeGroup()
       if (light) context.restore()
     })
+    const tabs = spec.staves.map((staff, s) => {
+      const down = spec.tabs?.[s]
+      if (!staff.tab || down === undefined) return undefined
+      return drawTab(
+        context,
+        bar,
+        staves[s]!.getYForLine(4),
+        staves[s]!.getYForLine(0) + down,
+        staff.tab,
+        parts[s]!.voices.flatMap((v) => v.placed),
+      )
+    })
     drawn.push({
       section: bar.section,
       bar: bar.bar,
@@ -399,6 +413,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
           transpose: staff.transpose,
           top: staves[s]!.getYForLine(0),
           bottom: staves[s]!.getYForLine(4),
+          ...(tabs[s] ? { tab: tabs[s].lines } : {}),
           events: part.voices.flatMap((v) =>
             v.placed.map((p) => {
               const box = p.note.getBoundingBox()
@@ -412,6 +427,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
                 box: { x: box.getX(), y: box.getY(), w: box.getW(), h: box.getH() },
                 rest: isRest(p.event),
                 heads: p.note.getYs(),
+                ...(tabs[s]?.frets.has(p) ? { frets: tabs[s].frets.get(p) } : {}),
                 ...(!isRest(p.event) && p.note.hasStem() ? { stem: stemOf(p.note) } : {}),
               }
             }),
@@ -698,7 +714,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
     )
   /**
    * Lyrics under a staff (docs/spec/music.md, Lyrics and blended chords): one line per
-   * verse, below the staff's lowest note and, when the staff has them, below its
+   * verse (one per voice when two sing different words on a beat: `lyricRows`), below the staff's lowest note and, when the staff has them, below its
    * dynamics, hairpins and pedal marks. Each syllable is centred on its notehead; a
    * hyphen joins a word's syllables, and an extended syllable draws its melisma line to
    * the last note before the verse's next syllable. A right-to-left syllable reads right
@@ -719,21 +735,19 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
       base = Math.max(base, bottomLine(s) + LYRIC_BELOW_DYNAMICS)
     if (ordered.some((p) => p.event.pedal || p.event.pedalAt?.length))
       base = Math.max(base, bottomLine(s) + LYRIC_BELOW_PEDAL)
-    const verses = [...new Set(sung.flatMap((p) => p.event.lyric!.map((l) => l.verse ?? 1)))].sort(
-      (a, b) => a - b,
-    )
+    const rows = lyricRows(spec.bars.map((bar) => bar.events[s] ?? []))
     // the lyrics field writes at the line its verse is drawn on (Lyrics entry)
     for (const bar of drawn)
-      if (bar.staves[s]) bar.staves[s].lyrics = { base, line: LYRIC_LINE, size: LYRIC_SIZE, verses }
+      if (bar.staves[s]) bar.staves[s].lyrics = { base, line: LYRIC_LINE, size: LYRIC_SIZE, rows }
     if (!sung.length) return
     const all = ordered.filter((p) => !isRest(p.event) && !p.event.grace)
     const headEnd = (p: Placed) => p.note.getNoteHeadEndX()
     group('music-lyrics', (g) => {
       context.save().setFont('serif', LYRIC_SIZE)
-      verses.forEach((verse, row) => {
+      rows.forEach(({ verse, voice: only }, row) => {
         const y = base + row * LYRIC_LINE
         // a voice's syllables join, hyphenate and extend among themselves
-        for (const voice of new Set(sung.map((p) => p.voice))) {
+        for (const voice of only ? [only] : new Set(sung.map((p) => p.voice))) {
           const notes = all.filter((p) => p.voice === voice)
           const syllables = sung.flatMap((p) =>
             p.voice !== voice

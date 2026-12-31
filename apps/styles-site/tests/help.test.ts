@@ -88,9 +88,8 @@ const SPEC_FORMATS =
   `docx doc docm dotx odt rtf gladdoc xlsx xls xlsm xlsb xltx csv tsv ods gladsheet pptx ppt pptm ppsx potx
 odp key pdf png jpg webp gif avif tiff psd bmp ico heic tga jxl dng svg glad mp3 wav m4a flac ogg aac opus musicxml mxl
 mid abc gladmusic mp4 webm mov m4v epub mobi azw3 fb2 cbz zip 7z tar gz ttf otf woff woff2 eml msg ics vcf
-ipynb glb gltf obj stl md txt html css js ts json xml yaml toml py sql srt vtt tex ini log sh`.split(
-    /\s+/,
-  )
+ipynb glb gltf obj stl md txt html css js ts json xml yaml toml py sql srt vtt tex ini log sh
+ass lrc mscz gladimage gladaudio gladsound`.split(/\s+/)
 
 describe('help site', () => {
   // the page parts read .cache/help.json, which a build writes: gather it from the app

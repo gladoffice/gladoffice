@@ -153,8 +153,12 @@ export interface ToolContext {
    * step of its own, else part of the step under way (a warp's)
    */
   setSelection(mask: Uint8Array | null, label?: Key): void
-  /** redraws the flattened picture in `box` ([x0, y0, x1, y1) in picture pixels; all by default) after a change of pixels */
-  recomposite(box?: Box): void
+  /**
+   * redraws the flattened picture in `box` ([x0, y0, x1, y1) in picture pixels; all by default)
+   * after a change of pixels; `source` gives the picture until the next call, when it is not the
+   * document's (a preview): a large picture's parts are read when they come into view
+   */
+  recomposite(box?: Box, source?: (box: Box) => Pixels): void
   /** asks for a redraw of the canvas (and the active tool's overlay) at the next frame */
   draw(): void
   /** shows a short message over the canvas; '' hides it */

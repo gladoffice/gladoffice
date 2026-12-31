@@ -7,6 +7,7 @@
 // started with debugging switches (electron/main.ts), so Playwright cannot drive it.
 //
 //   node scripts/launch-check.mjs <unpacked app folder | installed app>
+//   node scripts/launch-check.mjs --flatpak <app id>    under dbus-run-session only
 //
 // package.mjs checks electron-builder's unpacked folder; the release workflow checks the
 // installed .deb (/usr/bin/gladoffice), whose sandbox helper the package has set up, and the
@@ -29,8 +30,14 @@ function pageRan(userData) {
     .some((name) => readFileSync(join(folder, name)).includes(MARK))
 }
 
-/** Resolves when the app's page has run; rejects with what the app said when it does not. */
-export function launchCheck(executable, { timeoutMs = 60_000, args = [] } = {}) {
+/**
+ * Resolves when the app's page has run; rejects with what the app said when it does not.
+ * `before`: the executable's own arguments, ahead of the app's.
+ */
+export function launchCheck(
+  executable,
+  { timeoutMs = 60_000, before = [], args = [], ownBus = false } = {},
+) {
   const userData = mkdtempSync(join(tmpdir(), 'gladoffice-launch-'))
   // a locale without a country (C.UTF-8, a CI default) gives no region, so the page would
   // store none
@@ -40,10 +47,10 @@ export function launchCheck(executable, { timeoutMs = 60_000, args = [] } = {}) 
   env.WAYLAND_DISPLAY = 'gladoffice-check-none'
   delete env.XDG_SESSION_TYPE
   // the shortcut portal would ask about the quick bar's shortcut on that desktop
-  env.DBUS_SESSION_BUS_ADDRESS = 'unix:path=/nonexistent'
+  if (!ownBus) env.DBUS_SESSION_BUS_ADDRESS = 'unix:path=/nonexistent'
   const child = spawn(
     executable,
-    ['--ozone-platform=headless', '--use-angle=swiftshader', ...args],
+    [...before, '--ozone-platform=headless', '--use-angle=swiftshader', ...args],
     // its own process group, so the time limit ends the app's own children too, whose
     // inherited pipes would otherwise keep this check waiting
     { env, stdio: ['ignore', 'pipe', 'pipe'], detached: true },
@@ -83,18 +90,25 @@ export function launchCheck(executable, { timeoutMs = 60_000, args = [] } = {}) 
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [target] = process.argv.slice(2)
+  const flatpak = process.argv[2] === '--flatpak'
+  const target = process.argv[flatpak ? 3 : 2]
   if (!target) {
-    console.error('Usage: node scripts/launch-check.mjs <unpacked app folder | installed app>')
+    console.error(
+      'Usage: node scripts/launch-check.mjs <unpacked app folder | installed app> | --flatpak <app id>',
+    )
     process.exit(2)
   }
-  const unpacked = statSync(target).isDirectory()
+  const unpacked = !flatpak && statSync(target).isDirectory()
   // the unpacked folder's chrome-sandbox is not setuid root, as only an installed package's
   // is, and a builder that refuses unprivileged user namespaces would stop Chromium before the
   // app runs: this check is about the layout, the installed package's check about the sandbox
-  await launchCheck(unpacked ? join(target, 'gladoffice') : target, {
-    args: unpacked ? ['--no-sandbox'] : [],
-  }).then(
+  const check = flatpak
+    ? // zypak starts the app's processes through Flatpak's portal on the session bus
+      launchCheck('flatpak', { before: ['run', target], ownBus: true })
+    : launchCheck(unpacked ? join(target, 'gladoffice') : target, {
+        args: unpacked ? ['--no-sandbox'] : [],
+      })
+  await check.then(
     () => console.log(`ok   ${target}: the window's page ran and reached the addon`),
     (error) => {
       console.error(`FAIL ${target}: ${error.message}`)

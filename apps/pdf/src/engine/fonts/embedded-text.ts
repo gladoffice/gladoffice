@@ -7,7 +7,7 @@
  */
 import { postscriptName, table } from '@gladoffice/fonts/sfnt';
 import { scriptRuns } from '@gladoffice/fonts/scripts';
-import type { GlyphCodes } from '@gladoffice/pdf-text/shaping';
+import type { Direction, GlyphCodes } from '@gladoffice/pdf-text/shaping';
 import { sha256Hex } from '@gladoffice/platform/sha256';
 import {
   ensureFamilyFont,
@@ -36,11 +36,24 @@ type Fontkit = Awaited<ReturnType<(typeof import('@gladoffice/pdf-text/faces'))[
 let shaping: Shaping | undefined;
 let fontkit: Fontkit | undefined;
 
+/** Beside the fallback fonts: a family for the scripts of `DRAWN`, and the bold of either. */
+export interface TextFace {
+  family?: string;
+  bold?: boolean;
+}
+
+/** The families to draw with in turn, before the fallback fonts. */
+const familiesOf = (fallback: string | null, { family, bold }: TextFace): string[] => {
+  const own = fallback ?? family;
+  return [...(bold ? [`${own ?? 'Noto Sans'} Bold`] : []), ...(own ? [own] : [])];
+};
+
 /**
  * Prepare the fonts (and for right-to-left and joined scripts the shaper) `text` needs. Throws
- * `FallbackFontError`: `download`, or `coverage` once every other character is ready.
+ * `FallbackFontError`: `download`, or `coverage` once every other character is ready. A `face`
+ * that cannot be had is no fault: the fallback fonts draw the text then.
  */
-export async function prepareText(text: string): Promise<void> {
+export async function prepareText(text: string, face: TextFace = {}): Promise<void> {
   const wanted = new Map([['', ' ?\xa0']]);
   for (const run of scriptRuns(DRAWN, text.normalize().replace(IGNORABLE, ''))) {
     const family = run.fallback ?? '';
@@ -55,7 +68,17 @@ export async function prepareText(text: string): Promise<void> {
   }
   let missing = '';
   for (const [family, chars] of wanted) {
-    if (!family) continue;
+    if (!family) {
+      const own = familiesOf(null, face);
+      for (const name of own) await ensureFamilyFont(name, chars);
+      // one of them draws a stretch of text: what it lacks is for the fallback fonts
+      const uncovered = [...chars].filter(
+        (ch) => ch === '?' || !own.length || own.some((name) => !familyFontFor(name, ch)),
+      );
+      wanted.set('', uncovered.join(''));
+      continue;
+    }
+    if (face.bold) await ensureFamilyFont(familiesOf(family, face)[0]!, chars);
     if (await ensureFamilyFont(family, `${chars}\u200c\u200d`))
       throw new FallbackFontError('download', chars);
     missing += [...new Set(chars)].filter((ch) => !familyFontFor(family, ch)).join('');
@@ -208,9 +231,15 @@ interface TextLine {
   show(size: string): string;
 }
 
-const directionRuns = (text: string, start = 0, end = text.length) =>
-  SHAPED.test(text) && end > start
-    ? shaping!.bidiRuns(text, undefined, start, end)
+/** `base`: the direction of the paragraph, when its first letter does not tell it. */
+export const directionRuns = (
+  text: string,
+  start = 0,
+  end = text.length,
+  base?: Direction,
+): { start: number; end: number; direction: Direction }[] =>
+  (SHAPED.test(text) || base === 'rtl') && end > start
+    ? shaping!.bidiRuns(text, base, start, end)
     : [{ start, end, direction: 'ltr' }];
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
@@ -228,44 +257,85 @@ export class EmbeddedText {
   private used = new Map<FallbackFont, UsedFont>();
   private lines = new Map<string, TextLine>();
 
-  /** `helvetica` draws the parts it can instead of a fallback font (their width counts 0). */
-  constructor(private helvetica?: (text: string, size: string) => string) {}
+  /**
+   * `helvetica` draws the parts it can instead of a fallback font (their width counts 0).
+   * `prefix` starts the fonts' names, for resources that have others.
+   */
+  constructor(
+    private helvetica?: (text: string, size: string) => string,
+    private prefix = 'F',
+  ) {}
 
   private font(font: FallbackFont): UsedFont {
     let used = this.used.get(font);
-    if (!used) this.used.set(font, (used = useFont(`F${this.used.size + 1}`, font)));
+    if (!used) this.used.set(font, (used = useFont(`${this.prefix}${this.used.size + 1}`, font)));
     return used;
   }
 
   /** `text` in drawing order, cut where the direction or the font changes. */
-  private parts(text: string, start: number, end: number) {
-    return directionRuns(text, start, end).flatMap((run) => {
+  private parts(text: string, start: number, end: number, face: TextFace, base?: Direction) {
+    return directionRuns(text, start, end, base).flatMap((run) => {
       const rtl = run.direction === 'rtl';
       const parts = scriptRuns(DRAWN, text.slice(run.start, run.end)).flatMap((piece) => {
-        const family = piece.fallback ?? undefined;
+        const drawing = (text: string) =>
+          familiesOf(piece.fallback, face).find((name) =>
+            [...text].some((ch) => familyFontFor(name, ch)),
+          );
+        // a font may have the space and none of the letters
+        const family = drawing(piece.text.replace(/\s/gu, '')) ?? drawing(piece.text);
         return fallbackSegments(piece.text, family).flatMap((part) => {
           const font = (family && familyFontFor(family, part)) || fallbackFontFor(part);
           if (font) return [{ text: part, rtl, font }];
-          const shown = part.replace(IGNORABLE, '').replace(/[^\s]/gu, '?');
-          return shown ? [{ text: shown, rtl, font: fallbackFontFor(shown) }] : [];
+          const seen = part.replace(IGNORABLE, '');
+          const shown = seen.replace(/[^\s]/gu, '?');
+          return shown
+            ? [{ text: shown, rtl, font: fallbackFontFor(shown), missing: seen }]
+            : [];
         });
       });
       return rtl ? parts.reverse() : parts;
     });
   }
 
+  /** Whether the prepared fonts have every character of `text`. */
+  draws(text: string, face: TextFace): boolean {
+    const missing = this.parts(text, 0, text.length, face).flatMap((part) =>
+      'missing' in part ? [part.missing] : [],
+    );
+    // every font has these: it did not arrive
+    if (missing.some((part) => /[!-~]/.test(part))) throw new FallbackFontError('download', text);
+    return !missing.length;
+  }
+
+  /** Forgets the lines laid out so far; what they drew stays among the fonts. */
+  forgetLines(): void {
+    this.lines.clear();
+  }
+
   /** The characters of `text` from `start` to `end`, in the direction the whole text has. */
-  line(text: string, start = 0, end = text.length): TextLine {
+  line(
+    text: string,
+    start = 0,
+    end = text.length,
+    face: TextFace = {},
+    base?: Direction,
+  ): TextLine {
     // a line is wrapped again for each size tried
-    const key = `${start} ${end} ${text}`;
-    const laid = this.lines.get(key) ?? this.layLine(text, start, end);
+    const key = `${start} ${end} ${face.family} ${face.bold} ${base} ${text}`;
+    const laid = this.lines.get(key) ?? this.layLine(text, start, end, face, base);
     this.lines.set(key, laid);
     return laid;
   }
 
-  private layLine(text: string, start: number, end: number): TextLine {
+  private layLine(
+    text: string,
+    start: number,
+    end: number,
+    face: TextFace,
+    base?: Direction,
+  ): TextLine {
     let width = 0;
-    const shows = this.parts(text.replace(/\p{Cc}/gu, ' '), start, end).map((part) => {
+    const shows = this.parts(text.replace(/\p{Cc}/gu, ' '), start, end, face, base).map((part) => {
       if (this.helvetica && (!part.font || HELVETICA.test(part.text)))
         return (size: string) => this.helvetica!(part.text, size);
       if (!part.font) throw new FallbackFontError('download', part.text);

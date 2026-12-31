@@ -50,6 +50,7 @@ import { markerXml, setMarkRevisions } from './glad/block-revision-xml'
 import {
   cellPPr,
   editedCell,
+  restyledPPr,
   typedParas,
   withoutDrawings,
   withoutEmptied,
@@ -2470,7 +2471,7 @@ export function mergePPrFormat(
   onlyTags?: ReadonlySet<string>,
 ): string {
   format = withKeptUnits(format, original)
-  const open = /^<w:pPr(?: [^>]*)?>/.exec(rawPPr)?.[0]
+  const open = /^<w:pPr(?: [^>]*)?(?<!\/)>/.exec(rawPPr)?.[0]
   const fresh = formatPPrChildren(format)
   // an indent edit on a paragraph laid out with character-unit indents: the
   // twips-only rebuild also cancels the components the edit drops
@@ -2802,7 +2803,7 @@ export function generateParagraphXml(block: GeneratedBlock, ctx: GenerateContext
     own.ends +
     crossEnds +
     marks.ends
-  if (block.rawPPr !== undefined) return `<w:p>${block.rawPPr}${content}</w:p>`
+  if (block.rawPPr !== undefined && !block.restyled) return `<w:p>${block.rawPPr}${content}</w:p>`
 
   const children: PPrChild[] = []
   let styleId: string | undefined
@@ -2826,7 +2827,7 @@ export function generateParagraphXml(block: GeneratedBlock, ctx: GenerateContext
     children.push({ name: 'w:numPr', xml: numPrXml({ ilvl, numId: block.list.numId }) })
   } else if (block.numberingOff) children.push({ name: 'w:numPr', xml: numPrXml() })
   children.push(...formatPPrChildren(block.format))
-  if (block.sectPr) children.push({ name: 'w:sectPr', xml: block.sectPr })
+  if (block.restyled) return `<w:p>${restyledPPr(block, children)}${content}</w:p>`
   if (block.pPrChange) {
     const revision = revisionPPrChangeXml(block.pPrChange)
     if (revision) children.push({ name: 'w:pPrChange', xml: revision })
@@ -3005,13 +3006,15 @@ function tableCellXml(
     : ''
   const rawInner = rawTcPr.replace(/^<w:tcPr(?:\s[^>]*)?>/, '').replace(/<\/w:tcPr>$/, '')
   const children: PPrChild[] = rawTcPr.endsWith('</w:tcPr>') ? splitXmlChildren(rawInner) : []
-  setTcPrChild(
-    children,
-    'w:tcW',
-    cell.widthPct && tableWidth > 0
-      ? `<w:tcW w:w="${Math.round((width / tableWidth) * 5000)}" w:type="pct"/>`
-      : `<w:tcW w:w="${width}" w:type="dxa"/>`,
-  )
+  const isOwn = (part: 'fill' | 'borders' | 'width') => !!rawTcPr && cell.ownLook?.includes(part)
+  if (!isOwn('width'))
+    setTcPrChild(
+      children,
+      'w:tcW',
+      cell.widthPct && tableWidth > 0
+        ? `<w:tcW w:w="${Math.round((width / tableWidth) * 5000)}" w:type="pct"/>`
+        : `<w:tcW w:w="${width}" w:type="dxa"/>`,
+    )
   const span = cellSpan(cell)
   setTcPrChild(children, 'w:hMerge', null)
   setTcPrChild(children, 'w:gridSpan', span > 1 ? `<w:gridSpan w:val="${span}"/>` : null)
@@ -3032,18 +3035,21 @@ function tableCellXml(
   // With borders unmodeled (undefined), leave the raw tcBorders alone; clearing borders
   // uses explicit none. An empty set means the cell has no lines of its own any more
   // (a table style was applied over them): its w:tcBorders goes.
-  if (cell.borders) {
+  if (cell.borders && !isOwn('borders')) {
     setTcPrChild(
       children,
       'w:tcBorders',
       Object.keys(cell.borders).length > 0 ? cellBordersXml(cell.borders) : null,
     )
   }
-  setTcPrChild(
-    children,
-    'w:shd',
-    cell.fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${escapeXmlAttr(cell.fill)}"/>` : null,
-  )
+  if (!isOwn('fill'))
+    setTcPrChild(
+      children,
+      'w:shd',
+      cell.fill
+        ? `<w:shd w:val="clear" w:color="auto" w:fill="${escapeXmlAttr(cell.fill)}"/>`
+        : null,
+    )
   setTcPrChild(
     children,
     'w:vAlign',
@@ -3521,6 +3527,10 @@ function tableModelXml(
   }
   if (model.cellMarTwips !== undefined) {
     tblPr = setTblPrChild(tblPr, 'w:tblCellMar', cellMar || null)
+  }
+  if (!originalTblPr && model.rowBandSize) {
+    const bandSize = `<w:tblStyleRowBandSize w:val="${model.rowBandSize}"/>`
+    tblPr = setTblPrChild(tblPr, 'w:tblStyleRowBandSize', bandSize)
   }
   if (model.tableLook) {
     tblPr = setTblPrChild(tblPr, 'w:tblLook', tableLookXml(model.tableLook))

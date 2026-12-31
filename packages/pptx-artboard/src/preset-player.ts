@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// PowerPoint's own frames of its presets that move, scale, turn, fade, uncover or recolour their shape
+// PowerPoint's own frames of its presets that move, scale, turn, fade, uncover or recolour their
+// shape or change its text
 // (docs/spec/pptx-mapping.md, Animation presets), from the engine's reading of their time
 // nodes. They depend on where the shape stands on the slide, so they are computed when the
 // page's timeline is compiled. A chunk of its own (Artboard capabilities, `pptxPlayer`): it
@@ -16,19 +17,33 @@ import {
 } from '@gladoffice/pptx-engine/anim-behaviors'
 import { keptPreset } from './anim-presets'
 import { tint, tinted, tinting } from './preset-colours'
+import {
+  inLine,
+  letterContext,
+  letterCount,
+  lettersWait,
+  letterWait,
+  styling,
+} from './preset-letters'
 import { maskPolygon, maskSteps, uncovers } from './preset-masks'
 
 /**
- * opacity, x and y (page px), width and height (factors), turn (degrees), four numbers each
- * for the fill or text colour and the outline's, then the points of the clip polygon (%)
+ * opacity, x and y (page px), width and height (factors), turn (degrees), the text's size (a
+ * factor), weight and underline (frame.ts `fs`, `fw`, `ul`), four numbers each for the fill or
+ * text colour and the outline's, then the points of the clip polygon (%)
  */
-type Sample = { o: number; v: number[] }
+type Sample = { o: number; v: number[]; waits?: true }
 
-const REST = [1, 0, 0, 1, 1, 0]
+const REST = [1, 0, 0, 1, 1, 0, 1, 0, 0]
 const TINT = REST.length
 const MASK = TINT + 8
 /** how far a value may be from PowerPoint's */
-const TOLERANCE = [0.004, 0.1, 0.1, 0.001, 0.001, 0.05, ...[1, 1, 1, 0.01], ...[1, 1, 1, 0.01]]
+const TOLERANCE = [
+  ...[0.004, 0.1, 0.1, 0.001, 0.001, 0.05],
+  ...[0.001, 0.5, 0.5],
+  ...[1, 1, 1, 0.01],
+  ...[1, 1, 1, 0.01],
+]
 const MASK_TOLERANCE = 0.15
 /** twice a screen's frames: between two samples of Spiral In a shape has turned a corner */
 const FPS = 120
@@ -111,6 +126,9 @@ function samples(program: AnimEffectProgram, ctx: EffectContext, blinks: boolean
         f.scaleX,
         f.scaleY,
         f.rotationDeg,
+        f.text?.size ?? 1,
+        f.text?.bold === undefined ? 0 : f.text.bold ? 1 : -1,
+        f.text?.underline ? 1 : 0,
         ...(['fc', 'sc'] as const).flatMap((field) => {
           const c = colours.find((t) => t.field === field)
           return c ? tint(program, f, c.target, c.own, ctx.scheme) : [0, 0, 0, 0]
@@ -137,15 +155,34 @@ function samples(program: AnimEffectProgram, ctx: EffectContext, blinks: boolean
   })
 }
 
+/**
+ * the samples of one letter, which waits for its turn: not there yet before its entrance, else
+ * as it was, in whatever colour (a run's own, an earlier effect's)
+ */
+function waiting(list: Sample[], enters: boolean, tints: boolean, duration: number): Sample[] {
+  const [first, ...rest] = list as [Sample, ...Sample[]]
+  const v = enters ? [0, ...first.v.slice(1)] : [...REST, ...first.v.slice(TINT)]
+  if (!tints && far(v, first.v) <= 1) return list
+  // a letter that waits shows the last keyframe at 0, so its turn comes just after
+  const o = Math.min(0.5, 0.1 / Math.max(1, duration))
+  return [
+    { o: 0, v, waits: true },
+    { o, v, waits: true },
+    { o, v: first.v },
+    ...rest.filter((s) => s.o > o),
+  ]
+}
+
 /** the samples as keyframes, with the fields that ever leave their rest */
 function keyframesOf(list: Sample[], colours: ReturnType<typeof tinted>): MotionKeyframe[] {
   const moves = (...fields: number[]) =>
     list.some(({ v }) => fields.some((i) => Math.abs(v[i]! - REST[i]!) > TOLERANCE[i]!))
   const [fades, travels, sizes, turned] = [moves(0), moves(1, 2), moves(3, 4), moves(5)]
+  const looks = (['fs', 'fw', 'ul'] as const).filter((_, i) => moves(6 + i))
   const clips = list[0]!.v.length > MASK
-  if (!fades && !travels && !sizes && !turned && !clips && !colours.length) return []
+  if (![fades, travels, sizes, turned, clips, looks.length, colours.length].some(Boolean)) return []
   const even = list.every(({ v }) => Math.abs(v[3]! - v[4]!) < TOLERANCE[3]!)
-  return list.map(({ o, v }) => {
+  return list.map(({ o, v, waits }) => {
     const [opacity, x, y, w, h, rotate] = v as [number, number, number, number, number, number]
     return {
       o,
@@ -154,8 +191,9 @@ function keyframesOf(list: Sample[], colours: ReturnType<typeof tinted>): Motion
       ...(sizes && (even ? { scale: w } : { wh: [w, h] as [number, number] })),
       ...(turned && { rotate }),
       ...(clips && { polygon: v.slice(MASK) }),
+      ...Object.fromEntries(looks.map((f) => [f, v[['fs', 'fw', 'ul'].indexOf(f) + 6]!])),
       ...Object.fromEntries(
-        colours.map(({ field }) => {
+        (waits ? [] : colours).map(({ field }) => {
           const at = field === 'fc' ? TINT : TINT + 4
           return [field, v.slice(at, at + 4)]
         }),
@@ -169,15 +207,32 @@ export const presetMotion: PptxPlayerModule['presetMotion'] = (a) => {
   const program = preset && presetProgram(preset.effect, preset.variant)
   if (!program) return undefined
   const [cls] = a.pptxPreset!.split(':')
+  const colours = tinting(program)
+  const styled = styling(program)
+  const duration = a.duration ?? 0
+  const wait = letterWait(program, a.pptxPreset!, duration)
+  /** how many letters it plays on, one by one; 0: on the element */
+  const letters = ({ type, text, warped }: EffectContext) =>
+    wait === undefined || type !== 'text' || warped ? 0 : letterCount(text)
   let made: { ctx: EffectContext; list: Sample[] } | undefined
   const of = (ctx: EffectContext) => {
-    if (made?.ctx !== ctx) made = { ctx, list: samples(program, ctx, cls === 'emph') }
+    if (made?.ctx !== ctx) {
+      const list = letters(ctx)
+        ? waiting(
+            samples(program, letterContext(ctx), true),
+            cls === 'entr',
+            colours.length > 0,
+            duration,
+          )
+        : samples(program, ctx, cls === 'emph')
+      made = { ctx, list }
+    }
     return made.list
   }
-  const colours = tinting(program)
   // a shape with text is a group here, and a colour change is of all it holds
   const members = ({ kids = [], duration }: EffectContext) =>
     kids.flatMap(({ type }, index) =>
+      (styled && type === 'text') ||
       colours.some((b) =>
         type === 'text'
           ? b.target === 'text'
@@ -187,16 +242,30 @@ export const presetMotion: PptxPlayerModule['presetMotion'] = (a) => {
         : [],
     )
   return {
-    ...(colours.length && { members }),
+    ...((colours.length || styled) && { members }),
+    lasts: (text) =>
+      letterCount(text) && wait !== undefined
+        ? Math.max(1, duration) + lettersWait(wait, text)
+        : duration,
     plays: (ctx) =>
       // a clip of a line without height or width shows nothing of it
       !(uncovers(program) && !(ctx.box.width && ctx.box.height)) &&
-      (!colours.length ||
-        (ctx.type === 'group'
-          ? members(ctx).length > 0
-          : tinted(program, ctx.paint).length > 0 &&
-            of(ctx).every(({ v }) => !v.some(Number.isNaN)))),
-    keyframes: (ctx) => keyframesOf(of(ctx), tinted(program, ctx.paint)),
+      (ctx.type === 'group'
+        ? !(colours.length || styled) || members(ctx).length > 0
+        : colours.length
+          ? // a paragraph's colour is that of its letters: a whole element's paints all of it
+            (!ctx.para || letters(ctx) > 0) &&
+            tinted(program, ctx.paint).length > 0 &&
+            of(ctx).every(({ v }) => !v.some(Number.isNaN))
+          : !styled || letters(ctx) > 0),
+    keyframes: (ctx) => (letters(ctx) ? [] : keyframesOf(of(ctx), tinted(program, ctx.paint))),
+    runtime: (ctx) => {
+      const n = letters(ctx)
+      if (!n) return {}
+      const kf = keyframesOf(of(ctx), tinted(program, ctx.paint))
+      const i = inLine(program) && { i: true as const }
+      return { seg: { by: 'grapheme', n, kf, st: wait!, d: Math.max(1, duration), ...i } }
+    },
     // PowerPoint leaves a shape where its effect ends: Credits above the slide
     holds: (ctx) =>
       cls !== 'exit' &&

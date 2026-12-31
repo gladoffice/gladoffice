@@ -188,10 +188,10 @@ export class Tab {
    */
   infoDropped: string[] | undefined = undefined
   /**
-   * The fonts that will be replaced the user last let a plain Save write, as one key: the
-   * PDF editor asks again only when that set changes (docs/spec/font-embedding.md, 10).
+   * The families, in lower case, the user agreed to have replaced in a save or export: only
+   * another one asks again (docs/spec/font-embedding.md, 10).
    */
-  fontsAgreed: string | undefined = undefined
+  readonly fontsAgreed = new Set<string>()
   /** the copy the last save wrote while the tab stayed on its own file: a live save names it */
   savedCopy: { name: string; method?: 'file-system' | 'download' } | undefined = undefined
   /**

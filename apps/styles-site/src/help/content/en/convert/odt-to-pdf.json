@@ -68,8 +68,11 @@
       ]
     },
     {
-      "text": "Fonts missing from your device are drawn in a similar font, named in a notice after the export.",
-      "src": ["packages/docs-core/src/i18n/app/en.ts appExportPdfFontsSubstituted"]
+      "text": "Fonts missing from your device are drawn in a similar font, named in a question before the export.",
+      "src": [
+        "packages/docs-core/src/i18n/app/en.ts appExportPdfFontsSubstituted",
+        "docs/spec/font-embedding.md › Fonts that will be replaced (When it asks)"
+      ]
     }
   ],
   "sections": [

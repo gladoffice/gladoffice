@@ -10,6 +10,7 @@ import {
   LYRIC_VERSES,
   durationTicks,
   durationFor,
+  eventPitches,
   fillTicks,
   validDuration,
   timeVoice,
@@ -24,6 +25,7 @@ import { MAX_KEPT_ON_NOTE, MAX_KEPT_XML, MAX_TUPLET } from '../file'
 import { readDynamics } from './musicxml-directions'
 import { UNKNOWN_LYRIC_LANG } from '../lyric-versions'
 import { ornamentNeighbor, parseKey, spelledName } from '../theory'
+import { MAX_STRINGS, setStrings } from '../tab'
 import { moveName } from '../written-key'
 
 export type Report = (kind: 'dropped' | 'approximated' | 'kept', what: string) => void
@@ -101,7 +103,9 @@ const LETTERS = 'CDEFGAB'
 /** The alteration a letter has at this point of the measure: earlier notes, else the key. */
 type AuxAlter = (letter: string, octave: number) => number
 export const close = (a: number, b: number) => Math.abs(a - b) < 1e-6
-const stepPitch: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
+/** The attribute a note's tablature string is in after `readTabs` (musicxml-tab.ts). */
+export const TAB_STRING = 'gladoffice-string'
+export const STEP_PITCH: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 
 /** What a cue note keeps as a rest: its time, voice, staff and tuplet. */
 const CUE_REST = new Set(['duration', 'voice', 'type', 'dot', 'time-modification', 'staff'])
@@ -166,7 +170,7 @@ export function readNote(
   const pitch = child(node, 'pitch')
   let midi: number | null = null
   if (pitch) {
-    const step = stepPitch[value(pitch, 'step')]
+    const step = STEP_PITCH[value(pitch, 'step')]
     if (step === undefined) throw new Error('MusicXML: pitch requires a valid step')
     const raw = (number(pitch, 'octave') + 1) * 12 + step + number(pitch, 'alter') + transpose
     midi = Math.max(0, Math.min(127, Math.round(raw)))
@@ -236,6 +240,10 @@ export function readNote(
     const sounding = octaves ? name : moveName(name, shift, midi!)
     if (sounding) event.spelled = [sounding]
   }
+  if (midi !== null && node.attrs[TAB_STRING])
+    setStrings(event, [
+      Math.min(MAX_STRINGS, Math.max(0, Math.round(Number(node.attrs[TAB_STRING]) || 0))),
+    ])
   if (grace && midi !== null) {
     event.grace = grace.attrs.slash === 'yes' ? 'acciaccatura' : 'appoggiatura'
     if (Object.keys(grace.attrs).some((a) => a !== 'slash'))
@@ -285,7 +293,7 @@ export function readNote(
           const total = at + direction
           const letter = LETTERS[(total + 7) % 7]!
           const o = octave + Math.floor(total / 7)
-          return { letter, natural: (o + 1) * 12 + stepPitch[letter]! + transpose, octave: o }
+          return { letter, natural: (o + 1) * 12 + STEP_PITCH[letter]! + transpose, octave: o }
         }
         const orn: ReadOrnament = { type }
         const written = (placement: 'above' | 'below') =>
@@ -539,7 +547,14 @@ export function appendChord(previous: RawNote | undefined, note: RawNote, report
     report('dropped', 'chord pitches beyond schema limit of 16')
     return false
   }
+  const strings = new Map(
+    [previous.event, note.event].flatMap((e) => eventPitches(e).map((p, i) => [p, e.strings?.[i]])),
+  )
   previous.event.chord = pitches
+  setStrings(
+    previous.event,
+    eventPitches(previous.event).map((p) => strings.get(p)),
+  )
   previous.event.spelled?.push(...(note.event.spelled ?? []))
   // schema 4: a member's own velocity (its `dynamics`) is kept in chordVel
   const vels = (previous.memberVels ??= new Map<number, number>())

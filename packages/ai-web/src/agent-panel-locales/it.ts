@@ -75,6 +75,8 @@ export default {
     'È stata annullata solo la parte più recente di questa esecuzione. Per il resto usa Annulla dell’editor.',
   partlyUndone: 'Annullato in parte',
   confirmUnchecked: 'L’editor non ha potuto verificare cosa cambierebbe questa azione.',
+  confirmChangePicture:
+    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
     'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'Leggi e modifica un’altra scheda: «{name}»',
@@ -140,4 +142,6 @@ export default {
   listenAfter: 'Dopo',
   listenKeep: 'Mantieni',
   listenDiscard: 'Ignora',
+  phaseWaiting: 'The provider’s rate limit was reached. Trying again after {seconds} s…',
+  rateLimitWait: 'The provider’s rate limit was reached. It takes requests again in {minutes} min.',
 } satisfies AgentPanelStrings

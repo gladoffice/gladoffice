@@ -70,6 +70,7 @@ export default {
   opsSheets: 'גיליון אלקטרוני',
   opsSlides: 'מצגת',
   opsSvg: 'SVG',
+  opsSubtitles: 'Subtitles',
   opsCodeText: 'קוד וטקסט',
   notFoundTitle: 'הדף לא נמצא',
   notFoundText: 'אין דף בכתובת הזאת. ייתכן שהקישור מיושן או שנפלה טעות בהקלדה.',

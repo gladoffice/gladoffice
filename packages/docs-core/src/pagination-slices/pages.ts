@@ -130,8 +130,11 @@ export function openPages(
     const px = s.notesPx + more
     return px > 0 ? px + sepPx() : 0
   }
+  /** Each column of vertical text has its notes at its own end, as a page has. */
+  const ownNotes = () => s.colCount > 1 && !!geomOf(lastPage().section).vertical
   /** Columns are filled one after the other, the notes stand below them all. */
-  const reserve = () => (s.colCount > 1 && !blank() ? (reserves[pages.length - 1] ?? 0) : 0)
+  const reserve = () =>
+    s.colCount > 1 && !blank() && !ownNotes() ? (reserves[pages.length - 1] ?? 0) : 0
   const room = (more = 0) => {
     if (more > 0) {
       const foot = footPx(more)
@@ -165,7 +168,8 @@ export function openPages(
         s.wanted = footPx(heightOf(s.waiting))
       }
       if (toPx <= fromPx) return
-      page.notes.push({ block, mark, fromPx, toPx, ...(onward ? { onward } : {}) })
+      const band = ownNotes() && s.colIdx ? { band: s.colIdx } : {}
+      page.notes.push({ block, mark, fromPx, toPx, ...(onward ? { onward } : {}), ...band })
       s.notesPx += toPx - fromPx
       s.waiting = toPx < end ? [{ ...note, fromPx: toPx, height: end - toPx }, ...behind] : behind
       if (toPx < end) return
@@ -252,6 +256,10 @@ export function openPages(
       height: Math.max((isFirst ? firstContentHeight : undefined) ?? contentHeight, 1),
     }
   }
+  const noNotesYet = () => {
+    Object.assign(s, { textEnd: 0, tableEnd: 0, notesPx: 0, wanted: 0 })
+    s.waiting = s.waiting.map((note) => ({ ...note, onward: true as const }))
+  }
   const openPage = (y: number, section: number, headerH = 0, headerTop = 0) => {
     // the next page starts below a box that ran over the end of this one, or the
     // preview's window would cut the box and draw it again
@@ -270,9 +278,8 @@ export function openPages(
       hides: [],
       ...(continued ? { continued: true } : {}),
     })
-    Object.assign(s, { regionTop: 0, textEnd: 0, tableEnd: 0, notesPx: 0, wanted: 0 })
-    Object.assign(s, { boxBottom: 0, pageBandBottom: 0 })
-    s.waiting = s.waiting.map((note) => ({ ...note, onward: true as const }))
+    Object.assign(s, { regionTop: 0, boxBottom: 0, pageBandBottom: 0 })
+    noNotesYet()
     openRegion(y, section, headerH, headerTop)
     pour()
   }
@@ -315,10 +322,30 @@ export function openPages(
     return bi
   }
 
+  const nextColumn = (y: number, headerH = 0, headerTop = 0) => {
+    const own = ownNotes()
+    s.colIdx += 1
+    if (own) noNotesYet()
+    pushColumn(y, headerH, headerTop)
+    if (own) pour()
+  }
+  /** Places the rest of the notes behind the text, which ends at flow Y `y`. */
+  const endNotes = (y: number) => {
+    while (s.waiting.length > 0 && !runaway)
+      if (ownNotes() && s.colIdx + 1 < s.colCount) nextColumn(y)
+      else openPage(y, lastPage().section)
+  }
   const startPage = (y: number, section: number, headerH = 0, headerTop = 0) => {
     // a footnote marked in a later column found the ones before it full to the foot
     const index = pages.length - 1
-    if (index >= 0 && s.colCount > 1 && !again && beforePage && turns < maxTurns / 2) {
+    if (
+      index >= 0 &&
+      s.colCount > 1 &&
+      !ownNotes() &&
+      !again &&
+      beforePage &&
+      turns < maxTurns / 2
+    ) {
       const kept = Math.min(s.wanted, s.contentH / 2)
       if (kept > (reserves[index] ?? 0) + 0.5) {
         reserves[index] = kept
@@ -327,14 +354,12 @@ export function openPages(
     }
     if (!again) beforePage = beforeBlock
     // a section's footnotes end before another one's page
-    while (s.waiting.length > 0 && lastPage() && lastPage().section !== section && !runaway)
-      openPage(y, lastPage().section)
+    if (lastPage() && lastPage().section !== section) endNotes(y)
     openPage(y, section, headerH, headerTop)
   }
   const newColumn = (y: number, section: number, headerH = 0, headerTop = 0) => {
     if (s.colIdx + 1 >= s.colCount) return startPage(y, section, headerH, headerTop)
-    s.colIdx += 1
-    pushColumn(y, headerH, headerTop)
+    nextColumn(y, headerH, headerTop)
   }
   const fresh = (notes = false, y = blocks[s.bi]?.top ?? s.pageStart) => {
     const { height } = pageRoom(y, s.section)
@@ -392,7 +417,7 @@ export function openPages(
     stuck: () =>
       !s.touched &&
       (s.wanted > 0
-        ? blank() && s.tableEnd <= 0.01
+        ? (ownNotes() ? s.notesPx <= 0.01 : blank()) && s.tableEnd <= 0.01
         : blank() || room() >= fresh(false, lastRegion().entries.at(-1)!.y) - 0.01),
     keep: (h: number) => {
       s.kept = s.used + h
@@ -482,7 +507,7 @@ export function openPages(
       // a table an earlier page showed may reach below the last line
       if (s.past.length > 0 && blocks.some(({ floated }) => !floated))
         end = Math.max(s.pageStart, textBottom(blocks.length))
-      while (s.waiting.length > 0 && !runaway) openPage(end, lastPage().section)
+      endNotes(end)
       closePage(end)
       // a table beside one that is cut stands on a later page than in the flow
       pages.forEach(({ portions }, i) => {

@@ -10,4 +10,5 @@ export const linkHost: {
   openLinked?: EditorContext['openLinked']
   openNew?: EditorContext['openNew']
   chartFilm?: EditorContext['chartFilm']
+  readChartFilm?: EditorContext['readChartFilm']
 } = {}

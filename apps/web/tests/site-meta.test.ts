@@ -324,7 +324,7 @@ const runsAgainstText = (files: GladFiles, path: (string | number)[], resets: st
 
 const CAMERA = { azimuth: 0, elevation: 0, distance: 3, fov: 45, target: [0, 0, 0] }
 
-describe('the .gladdoc, .gladsheet and .gladaudio JSON Schemas', () => {
+describe('the .gladdoc, .gladsheet, .gladaudio and .gladsound JSON Schemas', () => {
   it('are published as the current schema and one pinned to its version, each with its own address', () => {
     expect(ENVELOPE_SCHEMA_FILES).toEqual([
       'schema/gladdoc.json',
@@ -332,7 +332,9 @@ describe('the .gladdoc, .gladsheet and .gladaudio JSON Schemas', () => {
       'schema/gladsheet.json',
       'schema/gladsheet-1.0.json',
       'schema/gladaudio.json',
-      'schema/gladaudio-1.3.json',
+      'schema/gladaudio-1.4.json',
+      'schema/gladsound.json',
+      'schema/gladsound-1.0.json',
     ])
     const files = siteMetaFiles(SITE)
     for (const file of ENVELOPE_SCHEMA_FILES) {

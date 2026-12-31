@@ -15,7 +15,7 @@ import { xlsxWasmPath } from '../resources'
 import { XlsxEngineClient } from './xlsx-engine'
 import { workbookPackage } from './xlsx-package'
 import { CliError, EXIT, type Warning } from '../result'
-import { formulaReads, type Read } from './xlsx-formula-reads'
+import { formulaReads, type Read } from '@gladoffice/sheets-core/formula-reads'
 import {
   type Scalar,
   INDEXING_DEADLINE_MS,

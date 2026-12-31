@@ -285,6 +285,8 @@ export default {
   lossFrames: 'एनिमेशन',
   lossLayers: 'Photoshop लेयर',
   lossBits: 'प्रति चैनल 8 से अधिक बिट',
+  lossDeep:
+    'This image has 16 bits per channel. A PNG or TIFF keeps them while the only changes are Brightness/Contrast, Levels, Curves, Invert colors, and Temperature and tint, which are added as adjustment layers. After any other edit, saving writes 8 bits.',
   lossCmyk: 'CMYK रंग',
   lossMetadata: 'EXIF या XMP मेटाडेटा',
   lossSmartObjects: 'स्मार्ट ऑब्जेक्ट',

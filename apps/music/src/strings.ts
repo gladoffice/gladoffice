@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { format, type Params } from '@gladoffice/i18n'
 import { lazyStrings } from '@gladoffice/i18n/lazy-strings'
+import type { TabTuning } from '@gladoffice/music-core'
 
 // English defines the key set; translations live in ./i18n/<lang>.ts and load on demand.
 export const en = {
@@ -680,6 +681,19 @@ export const en = {
   keepSounds: 'Keep the instrument sounds in the file',
   issueVoiceSampled:
     'This file uses sampled instruments, which this version cannot play yet; the track plays as {fallback}.',
+  // decision 2026-12-31 (docs/spec/music/editor.md, Tablature)
+  tablature: 'Tablature',
+  tab_guitar: 'Guitar',
+  tab_guitarDropD: 'Guitar, drop D',
+  tab_guitarDadgad: 'Guitar, DADGAD',
+  tab_bass: 'Bass',
+  tab_bass5: 'Bass, 5 strings',
+  tab_ukulele: 'Ukulele',
+  tab_mandolin: 'Mandolin',
+  capo: 'Capo (fret)',
+  tabString: 'String',
+  tabStringFret: '{string}, fret {fret}',
+  issueTab: 'No free string of the tablature can play {note}.',
   issueVoiceUnplayable:
     'The sound kept for this track needs a newer GladOffice; the track plays as {fallback}.',
   // review r8 (docs/spec/music/interchange.md, Song metadata)
@@ -698,6 +712,12 @@ type PendingKey =
   | 'issueVoiceSampled'
   | 'issueVoiceUnplayable'
   | 'sampledFile'
+  | 'tablature'
+  | `tab_${TabTuning}`
+  | 'capo'
+  | 'tabString'
+  | 'tabStringFret'
+  | 'issueTab'
   | 'infoDropped'
   | 'lyricsVersions'
   | 'lyricsNewVersion'

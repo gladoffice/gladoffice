@@ -16,6 +16,7 @@ import { shortcutList as svgList } from '@gladoffice/svg/shortcut-list'
 import { shortcutList as musicList } from '@gladoffice/music/shortcut-list'
 import { shortcutList as textList } from '@gladoffice/code/shortcut-list'
 import { shortcutList as audioList } from '@gladoffice/audio/shortcut-list'
+import { shortcutList as subtitlesList } from '@gladoffice/subtitles/shortcut-list'
 import { GLYPHS } from '../src/help/lib/format-icon-data'
 import { LANGS, makeContent, pagesOf } from '../src/help/lib/content'
 import { CONTENT } from '../src/help/lib/content-files'
@@ -165,6 +166,7 @@ describe('keyboard pages', () => {
       'apps/music',
       'apps/code',
       'apps/audio',
+      'apps/subtitles',
     ]
     const withButton = roots.filter((root) =>
       readdirSync(join(REPO, root, 'src'), { recursive: true })
@@ -183,6 +185,7 @@ describe('keyboard pages', () => {
         'apps/music',
         'apps/pdf',
         'apps/sheets',
+        'apps/subtitles',
         'apps/svg',
         'packages/artboard',
         'packages/image-editor',
@@ -202,6 +205,7 @@ describe('keyboard pages', () => {
       'text',
       'music',
       'audio',
+      'subtitles',
     ])
   })
 
@@ -212,7 +216,7 @@ describe('keyboard pages', () => {
     expect(rowsOf(await pdfList('en')).length).toBeGreaterThan(20)
     for (const kind of ['deck', 'design', 'site', 'video'])
       expect(rowsOf(await artboardList('en', kind)).length, kind).toBeGreaterThan(40)
-    for (const list of [imageList, svgList, musicList, textList, audioList])
+    for (const list of [imageList, svgList, musicList, textList, audioList, subtitlesList])
       expect(rowsOf(await list('en')).every((r) => r.label && r.keys.length)).toBe(true)
     // one group each, every row of the dialog's two columns (shortcut-rows.ts)
     expect(await textList('en')).toHaveLength(1)

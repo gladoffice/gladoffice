@@ -72,6 +72,7 @@ export default {
   opsSheets: 'Rekenblad',
   opsSlides: 'Presentatie',
   opsSvg: 'SVG',
+  opsSubtitles: 'Subtitles',
   opsCodeText: 'Code en tekst',
   notFoundTitle: 'Pagina niet gevonden',
   notFoundText: 'Op dit adres staat niets. De link is mogelijk verouderd of verkeerd getypt.',

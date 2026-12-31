@@ -9,7 +9,16 @@
 import type { SaveFormat } from '@gladoffice/platform'
 
 export type FormatId =
-  'wav' | 'wav24' | 'flac' | 'flac24' | 'mp3' | 'm4a' | 'ogg' | 'gladaudio' | 'gladaudio_folder'
+  | 'wav'
+  | 'wav24'
+  | 'flac'
+  | 'flac24'
+  | 'mp3'
+  | 'm4a'
+  | 'ogg'
+  | 'gladsound'
+  | 'gladaudio'
+  | 'gladaudio_folder'
 
 /** the editor's own project, a file or a folder (docs/spec/audio.md, Project file) */
 const PROJECT_MIME = 'application/vnd.gladoffice.audio+zip'
@@ -35,6 +44,12 @@ export const FORMATS: (SaveFormat & { id: FormatId })[] = [
   { id: 'mp3', extensions: ['mp3'], mimeType: 'audio/mpeg', notice: 'lossy' },
   { id: 'm4a', extensions: ['m4a'], mimeType: 'audio/mp4', notice: 'lossy' },
   { id: 'ogg', extensions: ['ogg', 'opus'], mimeType: 'audio/ogg', notice: 'lossy' },
+  // only while the document is one such sound (docs/spec/sound-effects.md, .gladsound documents)
+  {
+    id: 'gladsound',
+    extensions: ['gladsound'],
+    mimeType: 'application/vnd.gladoffice.sound+json',
+  },
   // every track, clip, label and sound (docs/spec/audio.md, Project file)
   { id: 'gladaudio', extensions: ['gladaudio'], mimeType: PROJECT_MIME, project: true },
   {
@@ -59,7 +74,7 @@ export const BITRATES: Partial<
 
 /** what the files pickers offer */
 export const ACCEPT =
-  '.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.gladaudio,.gladmusic,.mp4,.webm,audio/*'
+  '.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.gladaudio,.gladmusic,.gladsound,.mp4,.webm,audio/*'
 
 /**
  * The formats this browser writes for a document of this rate, channel count and bit

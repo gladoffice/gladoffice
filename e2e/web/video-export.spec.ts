@@ -8,6 +8,7 @@ import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { crc32, deflateSync } from 'node:zlib'
+import { unzipSync } from 'fflate'
 import {
   createDocument,
   createPage,
@@ -191,7 +192,7 @@ async function exportFile(page: Page, dialog: Dialog, testInfo: TestInfo): Promi
   // the document's name and one extension; Firefox names our .png of type image/apng .apng
   const firefox = page.context().browser()?.browserType().name() === 'firefox'
   expect(download.suggestedFilename()).toMatch(
-    firefox ? /^[^.]+\.(mp4|webm|gif|apng|webp)$/ : /^[^.]+\.(mp4|webm|gif|png|webp)$/,
+    firefox ? /^[^.]+\.(mp4|webm|gif|apng|webp|pptx)$/ : /^[^.]+\.(mp4|webm|gif|png|webp|pptx)$/,
   )
   const path = testInfo.outputPath(download.suggestedFilename())
   await download.saveAs(path)
@@ -376,6 +377,54 @@ test("a slide's pause point holds the picture in the MP4", async ({ page }, test
   expect(got.frames).toBe(90)
   for (const [k, colour] of [WHITE, WHITE, WHITE, BLUE].entries())
     near(got.pixels[k]![0]!, hex(colour))
+})
+
+test('a slide clicks cannot carry goes to PowerPoint as clips', async ({ page }, testInfo) => {
+  test.setTimeout(240_000)
+  const doc = createDocument({ name: 'Clip deck', width: 1920, height: 1080 })
+  doc.kind = 'deck'
+  const box = { x: 1100, y: 140, width: 600, height: 600 }
+  doc.pages = [
+    createPage(WHITE),
+    {
+      ...createPage(WHITE),
+      // the fade runs over the pause point
+      timeline: { length: 1500, segments: [{ start: 0 }, { start: 500 }] },
+      elements: [
+        createShape({
+          id: 'blue',
+          ...box,
+          fill: BLUE,
+          animation: fx('fade', { at: 300, duration: 400 }),
+        }),
+      ],
+    },
+  ]
+  const dialog = await openExport(page, doc)
+  await dialog.getByText('As video clips: Slide 2').click()
+  await expect(dialog.getByTestId('export-slide-clips')).toBeChecked()
+  const zip = unzipSync(new Uint8Array(await exportFile(page, dialog, testInfo)))
+  const clips = Object.keys(zip)
+    .filter((name) => name.endsWith('.mp4'))
+    .sort()
+  expect(clips).toHaveLength(2)
+  const blue: [number, number] = [1400, 440]
+  const [first, second] = [
+    await readBack(page, Buffer.from(zip[clips[0]!]!), [
+      { t: 0, at: [blue] },
+      { t: 480, at: [blue] },
+    ]),
+    await readBack(page, Buffer.from(zip[clips[1]!]!), [
+      { t: 0, at: [blue] },
+      { t: 900, at: [blue] },
+    ]),
+  ]
+  expect([first.frames, second.frames]).toEqual([15, 30])
+  near(first.pixels[0]![0]!, hex(WHITE))
+  near(second.pixels[1]![0]!, hex(BLUE))
+  // the click goes on from the picture the first clip stopped on
+  near(second.pixels[0]![0]!, first.pixels[1]![0]!)
+  expect(first.pixels[1]![0]![0]).toBeLessThan(200)
 })
 
 test('an effect one picture cannot carry is captured as the player shows it', async ({

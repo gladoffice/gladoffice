@@ -625,9 +625,10 @@ export default {
   appUpdatesMode_auto: '자동으로 확인하고 설치',
   appUpdatesMode_notify: '확인 후 알림',
   appUpdatesMode_off: '확인 안 함',
-  appUpdatesDebApt: '.deb 패키지로 설치됨: 새 버전은 시스템의 소프트웨어 업데이터가 설치합니다.',
-  appUpdatesDebManual:
-    '.deb 패키지로 설치됨: 새 버전이 있으면 GladOffice가 알려 주고 다운로드 링크를 안내합니다.',
+  appUpdatesPackageSystem:
+    '{package} 패키지로 설치됨: 새 버전은 시스템의 소프트웨어 업데이터가 설치합니다.',
+  appUpdatesPackageManual:
+    '{package} 패키지로 설치됨: 새 버전이 있으면 GladOffice가 알려 주고 다운로드 링크를 안내합니다.',
   appUpdatesDmgManual:
     '.dmg로 설치됨: 새 버전이 있으면 GladOffice가 알려 주고 다운로드 링크를 안내합니다.',
   updateSettingTitle: 'GladOffice를 어떻게 업데이트할까요?',
@@ -645,7 +646,7 @@ export default {
   appStorageClearCached: '캐시된 템플릿, 글꼴, 이미지, 음악 지우기',
   appStorageClearCachedWithSize: '캐시된 템플릿, 글꼴, 이미지, 음악 지우기(약 {size})',
   appUninstall_nsis: 'Windows: 설정 › 앱 › 설치된 앱에서 GladOffice › 제거를 선택하세요.',
-  appUninstall_deb: 'Linux(.deb): 터미널에서 {command} 명령을 실행하세요.',
+  appUninstall_command: 'Linux({package}): 터미널에서 {command} 명령을 실행하세요.',
   appUninstall_appimage: 'Linux(AppImage): AppImage 파일을 삭제하세요.',
   appUninstall_dmg: 'macOS: GladOffice를 종료한 다음 응용 프로그램에서 휴지통으로 이동하세요.',
   guideTitle_chrome: '컴퓨터의 Chrome',
@@ -700,12 +701,14 @@ export default {
   saveFormat_glad: 'GladOffice 디자인 (.glad)',
   saveFormat_site: 'Website Design (.glad)',
   saveFormat_video: 'Video Design (.glad)',
+  saveFormat_deck: 'Presentation Design (.glad)',
   saveFormat_gladdoc: 'GladOffice 문서 (.gladdoc)',
   saveFormat_gladdoc_folder: 'GladOffice 문서 폴더 (.gladdoc)',
   saveFormat_gladsheet: 'GladOffice 통합 문서 (.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice 통합 문서 폴더 (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice 디자인 폴더 (.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'GladOffice 오디오 프로젝트 (.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice 오디오 프로젝트 폴더 (.gladaudio)',
   saveFormat_gladimage: 'GladOffice 레이어 이미지 (.gladimage)',

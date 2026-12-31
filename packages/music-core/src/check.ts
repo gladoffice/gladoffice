@@ -19,11 +19,14 @@ import {
   eventPitches,
   type InstrumentPreset,
   type MusicDoc,
+  VOICE_NUMBERS,
   type VoiceNo,
   type NoteEvent,
+  type Track,
 } from './model'
 import { keptVoiceProblem, playedTrack } from './played-track'
 import { fallbackPreset, knownPreset } from './preset-compat'
+import { stringName, trackTab } from './tab'
 import { parseChord, parseKey } from './theory'
 
 /**
@@ -59,6 +62,7 @@ export type IssueCode =
   | 'unknown-preset'
   | 'unused-param'
   | 'voice-unplayable'
+  | 'tab-unplayable'
 
 export interface Issue {
   severity: 'error' | 'warning'
@@ -119,6 +123,34 @@ function crossStaffOpen(
     ends.splice(found, 1)
     return false
   })
+}
+
+/** The notes a track's tablature leaves out: no free string reaches them. */
+function tabIssues(doc: MusicDoc, track: Track): Issue[] {
+  const tabs = trackTab(doc, track)
+  return doc.sections.flatMap((s) =>
+    s.bars.flatMap((bar, b) =>
+      VOICE_NUMBERS.flatMap((voice) =>
+        voiceEvents(bar.notes[track.id] ?? [], voice).flatMap((e, i): Issue[] => {
+          const lost = tabs.get(e)?.filter((n) => !n.string) ?? []
+          if (!lost.length) return []
+          return [
+            {
+              severity: 'warning',
+              code: 'tab-unplayable',
+              message: `${s.name} bar ${b + 1} note ${i + 1}: no free string plays ${lost.map((n) => stringName(n.pitch)).join(', ')}`,
+              section: s.id,
+              bar: b + 1,
+              note: i + 1,
+              track: track.id,
+              ...(voice > 1 ? { voice: voice as Exclude<VoiceNo, 1> } : {}),
+              value: lost[0]!.pitch,
+            },
+          ]
+        }),
+      ),
+    ),
+  )
 }
 
 export function checkScore(doc: MusicDoc): Issue[] {
@@ -367,6 +399,7 @@ export function checkScore(doc: MusicDoc): Issue[] {
       parameter: 'reverbSend',
     })
   }
+  for (const track of doc.tracks) if (track.tab) issues.push(...tabIssues(doc, track))
   const { reverb } = doc.master
   for (const [name, r] of Object.entries(REVERB_RANGES))
     range(reverb[name as keyof typeof reverb], r, `reverb ${name}`, {

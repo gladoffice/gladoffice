@@ -22,6 +22,8 @@ interface ShapePaths {
   fillOnly?: string
   /** stroke only (braces, arcs) */
   strokeOnly?: string
+  /** arrowheads, in the stroke's colour */
+  tips?: string
 }
 
 /** Straight line kinds: saved with cy=0 (Word's horizontal line), drawn level. */
@@ -39,6 +41,10 @@ export interface LineRenderOpts {
   widthPx?: number
   /** a:prstDash val (lgDash, sysDot…) */
   dash?: string
+  /** the arrowheads are two strokes (type="arrow") instead of filled */
+  openArrow?: boolean
+  /** a shape with an area is drawn mirrored left to right */
+  mirror?: boolean
 }
 
 /** a:prstDash patterns in line widths (ECMA-376 20.1.10.48) */
@@ -67,6 +73,20 @@ function lineStrokeAttrs(line: LineRenderOpts | undefined, base: number): string
   )
 }
 
+/** Word's medium arrowhead is three line widths long; a thin line's is no smaller than this */
+const arrowLength = (stroke: number) => 4 + 3 * stroke
+
+/** an arrowhead at (x2, y2), and where the line under it ends: a wide stroke going on to the tip
+ *  of a filled one would show beside it */
+function arrowTip(x1: number, y1: number, x2: number, y2: number, stroke: number, open?: boolean) {
+  const len = arrowLength(stroke)
+  const d = arrowHeadD(x1, y1, x2, y2, len)
+  const under = open || stroke < 2 ? 0 : (len * 0.8) / (Math.hypot(x2 - x1, y2 - y1) || 1)
+  const back = Math.min(1, under)
+  const end: [number, number] = [x2 - (x2 - x1) * back, y2 - (y2 - y1) * back]
+  return open ? { strokeOnly: d, end } : { tips: `${d} Z`, end }
+}
+
 /**
  * Straight connector inside its box: level at the vertical center by default;
  * corner-to-corner when the shape has a real vertical extent (flips pick the
@@ -82,11 +102,20 @@ function straightLinePaths(prst: string, w: number, h: number, line?: LineRender
     y1 = line.flipV ? h : 0
     y2 = h - y1
   }
-  const parts = [`M ${round2(x1)} ${round2(y1)} L ${round2(x2)} ${round2(y2)}`]
-  const len = Math.min(16, Math.max(7, Math.hypot(x2 - x1, y2 - y1) * 0.09))
-  if (prst !== 'line') parts.push(arrowHeadD(x1, y1, x2, y2, len))
-  if (prst === 'lineArrowDouble') parts.push(arrowHeadD(x2, y2, x1, y1, len))
-  return { strokeOnly: parts.join(' ') }
+  const stroke = line?.widthPx || 1
+  const tail = prst === 'line' ? null : arrowTip(x1, y1, x2, y2, stroke, line?.openArrow)
+  const head = prst === 'lineArrowDouble' ? arrowTip(x2, y2, x1, y1, stroke, line?.openArrow) : null
+  const [from, to] = [head?.end ?? [x1, y1], tail?.end ?? [x2, y2]]
+  return {
+    strokeOnly: [
+      `M ${from.map(round2).join(' ')} L ${to.map(round2).join(' ')}`,
+      tail?.strokeOnly,
+      head?.strokeOnly,
+    ]
+      .filter(Boolean)
+      .join(' '),
+    tips: [tail?.tips, head?.tips].filter(Boolean).join(' '),
+  }
 }
 
 /** Stroke-only line/connector kinds (gallery preview traces the diagonal). */
@@ -156,7 +185,7 @@ export function shapeBackgroundImage(
     ? straightLinePaths(prst, Math.max(8, w - 2), Math.max(8, h - 2), line)
     : shapePaths(prst, Math.max(8, w - 2), Math.max(8, h - 2))
   if (!paths) return null
-  return pathsBackgroundImage(paths, w, h, fillHex, borderHex, -1, -1, lineStrokeAttrs(line, 2.5))
+  return pathsBackgroundImage(paths, w, h, fillHex, borderHex, -1, -1, line)
 }
 
 function pathsBackgroundImage(
@@ -167,23 +196,28 @@ function pathsBackgroundImage(
   borderHex?: string,
   x = -1,
   y = -1,
-  /** stroke-width / dash attributes replacing the stroke-only default */
-  strokeOnlyAttrs = '',
+  line?: LineRenderOpts,
 ): string {
   const fill = fillHex ? `#${fillHex}` : 'none'
   const stroke = borderHex ? `#${borderHex}` : 'none'
   const parts: string[] = []
   if (paths.main)
-    parts.push(`<path d="${paths.main}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`)
+    parts.push(
+      `<path d="${paths.main}" fill="${fill}" stroke="${stroke}"` +
+        `${lineStrokeAttrs(line, 2) || ' stroke-width="2"'}/>`,
+    )
   if (paths.fillOnly) parts.push(`<path d="${paths.fillOnly}" fill="${fill}" stroke="none"/>`)
   if (paths.strokeOnly)
     parts.push(
       `<path d="${paths.strokeOnly}" fill="none" ` +
-        `stroke="${stroke === 'none' ? fill : stroke}"${strokeOnlyAttrs || ' stroke-width="2.5"'}/>`,
+        `stroke="${stroke === 'none' ? fill : stroke}"` +
+        `${lineStrokeAttrs(line, 2.5) || ' stroke-width="2.5"'}/>`,
     )
+  if (paths.tips) parts.push(`<path d="${paths.tips}" fill="${stroke}" stroke="none"/>`)
+  const drawn = parts.join('')
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}">` +
-    parts.join('') +
+    (line?.mirror ? `<g transform="matrix(-1 0 0 1 ${round2(2 * x + w)} 0)">${drawn}</g>` : drawn) +
     '</svg>'
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
 }
@@ -218,6 +252,7 @@ export function custGeomBackgroundCss(
   h: number,
   fillHex?: string,
   borderHex?: string,
+  line?: LineRenderOpts,
 ): string {
   const sw = Math.max(8, w - 2)
   const sh = Math.max(8, h - 2)
@@ -226,7 +261,7 @@ export function custGeomBackgroundCss(
     fillOnly: geom.fillPath ? scaleNormPathD(geom.fillPath, sw, sh) : undefined,
     strokeOnly: geom.strokePath ? scaleNormPathD(geom.strokePath, sw, sh) : undefined,
   }
-  const image = pathsBackgroundImage(paths, w, h, fillHex, borderHex)
+  const image = pathsBackgroundImage(paths, w, h, fillHex, borderHex, -1, -1, line)
   return `background-image:${image};background-size:100% 100%;background-repeat:no-repeat`
 }
 
@@ -264,13 +299,20 @@ export function connectorCss(
   }
   const d = (...points: [number, number][]) => points.map((q) => q.map(round2).join(' ')).join(' ')
   const last = p.length / 2 - 1
-  const parts = [`M ${d(at(0))}`]
-  if (!prst.startsWith('curved')) for (let i = 1; i <= last; i++) parts.push(`L ${d(at(i))}`)
+  const stroke = line.widthPx || 1
+  const arrow = arrowLength(stroke)
+  const tip = (i: number, j: number) => arrowTip(...at(i), ...at(j), stroke, line.openArrow)
+  const [tailTip, headTip] = [tail && tip(last - 1, last), head && tip(1, 0)]
+  const start = headTip ? headTip.end : at(0)
+  const end = tailTip ? tailTip.end : at(last)
+  const parts = [`M ${d(start)}`]
+  if (!prst.startsWith('curved'))
+    for (let i = 1; i <= last; i++) parts.push(`L ${d(i === last ? end : at(i))}`)
   else {
     // ECMA-376 curvedConnector*: one curve a corner, from the middle of a leg to that of the next
-    let from = at(0)
+    let from = start
     for (let i = 1; i < last; i++) {
-      const to = i === last - 1 ? at(last) : mid(i, i + 1)
+      const to = i === last - 1 ? end : mid(i, i + 1)
       const [cx, cy] = at(i)
       parts.push(
         `C ${d([(from[0] + cx) / 2, (from[1] + cy) / 2], [(cx + to[0]) / 2, (cy + to[1]) / 2], to)}`,
@@ -278,23 +320,21 @@ export function connectorCss(
       from = to
     }
   }
-  const stroke = line.widthPx || 1
-  const arrow = 4 + 3 * stroke
-  if (tail) parts.push(arrowHeadD(...at(last - 1), ...at(last), arrow))
-  if (head) parts.push(arrowHeadD(...at(1), ...at(0), arrow))
+  const tips = [tailTip, headTip].filter((t) => !!t)
+  parts.push(...tips.flatMap((t) => t.strokeOnly ?? []))
   const xs = p.filter((_, i) => i % 2 === 0)
   const ys = p.filter((_, i) => i % 2 === 1)
   const [l, t] = [Math.min(0, ...xs) - arrow, Math.min(0, ...ys) - arrow]
   const [r, b] = [Math.max(w, ...xs) + arrow, Math.max(h, ...ys) + arrow]
   const image = pathsBackgroundImage(
-    { strokeOnly: parts.join(' ') },
+    { strokeOnly: parts.join(' '), tips: tips.flatMap((t) => t.tips ?? []).join(' ') },
     r - l,
     b - t,
     undefined,
     color,
     l,
     t,
-    lineStrokeAttrs({ ...line, widthPx: stroke }, stroke),
+    { ...line, widthPx: stroke },
   )
   return outsetImageCss(image, w, h, l, t, r, b)
 }
@@ -317,8 +357,19 @@ export function shapeBackgroundCss(
     const t = Math.min(0, tipY) - 1
     const r = Math.max(w, tipX) + 1
     const b = Math.max(h, tipY) + 1
-    const image = pathsBackgroundImage({ main: paths.path }, r - l, b - t, fillHex, borderHex, l, t)
-    return outsetImageCss(image, w, h, l, t, r, b)
+    const image = pathsBackgroundImage(
+      { main: paths.path },
+      r - l,
+      b - t,
+      fillHex,
+      borderHex,
+      l,
+      t,
+      line,
+    )
+    return line?.mirror
+      ? outsetImageCss(image, w, h, w - r, t, w - l, b)
+      : outsetImageCss(image, w, h, l, t, r, b)
   }
   const image = shapeBackgroundImage(prst, w, h, fillHex, borderHex, line)
   if (!image) return null

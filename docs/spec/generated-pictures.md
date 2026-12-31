@@ -4,8 +4,8 @@
 
 The user describes a picture, their own AI provider draws it, and it goes into the document
 like any inserted picture (decision 2026-12-31: pictures now, video generation later). Two
-places: **Generate a picture** in Design, Slides, Website & App and Video, and **Generative
-fill** in the Image editor.
+places: **Generate a picture** in Design, Slides, Website & App and Video, which can also
+change the picture that is there, and **Generative fill** in the Image editor.
 
 Related: [ai.md](ai.md) (the provider, its key, Usable configuration, Confirming destructive
 actions), [ai-copy-prompt.md](ai-copy-prompt.md) (Hidden), [image-editor.md](image-editor.md)
@@ -22,6 +22,14 @@ for this work; the tests use a fake provider in the shape of each API.
 | Google Gemini                                                          | `POST …googleapis.com/v1beta/interactions`          | the same, the mask as an `image_metadata` annotation `mask` | `gemini-nano-banana-3`          |
 | OpenRouter (the preset)                                                | `POST https://openrouter.ai/api/v1/images`          | no: its API has no mask                                     | `openai/gpt-image-2.6-sunburst` |
 | Anthropic, DeepSeek, other custom endpoints, local agents, copy prompt | no                                                  | no                                                          |                                 |
+
+What the documented APIs have beside that (read on 2026-12-31):
+
+| Provider      | Several pictures in one request                          | Change a picture by a description                   |
+| ------------- | -------------------------------------------------------- | --------------------------------------------------- |
+| OpenAI        | `n`, 1 to 10                                             | `/v1/images/edits` with `images` and no `mask`      |
+| Google Gemini | no field for it, so not offered                          | an `image` block in `input`, without `aspect_ratio` |
+| OpenRouter    | `n`, 1 to 10, an upper bound; not with every model there | `input_references`: one `image_url` with a data URL |
 
 - Sources: OpenAI [image generation](https://developers.openai.com/api/docs/guides/image-generation)
   and [create image edit](https://developers.openai.com/api/docs/api-reference/images/createEdit);
@@ -43,6 +51,17 @@ for this work; the tests use a fake provider in the shape of each API.
   provider may have refused.
 - **OpenRouter.** `aspect_ratio` from a fixed list; the answer has `data[0].b64_json`. A `url`
   in its place is never fetched (a third party's address).
+- **Several.** Gemini's guide says that the model does not always keep to a number of pictures
+  named in the text, and its request has no field for one. OpenRouter refuses `n` over 1 for a
+  model that makes one picture; that shows as "The provider refused the request", and one
+  picture then works. We always ask for `n` of what the user chose, never by repeated requests.
+- **Kept by the provider.** OpenAI saves an edit sent as JSON for 30 days where the project
+  supports stored edits, so every edit says `store: false`; a generation has no such field.
+- **A fill's picture** is tagged `base_image` for Gemini beside its `mask`, as its guide asks.
+- **Size.** An answer with pictures may have 64 MiB, a chat answer 16: OpenAI can add an edit
+  state to each picture, and an answer over the cap would be paid for and lost.
+- **Change.** OpenAI is asked for WebP, which keeps transparency and is small. Gemini without a
+  ratio answers in the shape of the picture sent.
 - **CORS.** All three hosts are the ones the assistant's requests already go to from the
   page. None of the three documents a CORS policy for its picture endpoint. OpenAI: users
   reported on its forum that `/v1/images/edits` and `/v1/responses` lost their CORS headers on
@@ -67,7 +86,19 @@ for this work; the tests use a fake provider in the shape of each API.
   Square or Portrait), the model id (prefilled, kept per provider in this browser), and a line
   that is always there: the description (for a fill, also the part of the picture round the
   selection) goes to the named provider, which charges the user for it. Nothing leaves before
-  Generate. One picture a request.
+  Generate.
+- **Several to choose from** (OpenAI and OpenRouter; not for a fill): one to four pictures,
+  one unless the user picks more, with the line that the provider charges for each. When more
+  than one comes, the dialog shows them and the one pressed goes into the document; the others
+  are dropped. Only Cancel drops them all, which the line over them says: meanwhile there is
+  no Close button and Escape does nothing. The provider may send fewer than asked for; a
+  single one goes in at once.
+- **Change the picture that is there**: a checkbox, off, in the dialog of a frame that holds a
+  picture. With it on, the description says what to change and the cost line says that the
+  picture is sent. Only what the frame shows is sent: the part inside the crop, 1,536 px at the
+  longest side, without the page, the flips, the filters or the frame's shape, which stay on the
+  element; the cost line says that filters and shape are left out. A picture that cannot be
+  read (a page elsewhere that forbids it) sends nothing and says so.
 - **While it runs** the dialog says so with the seconds gone; Cancel, Escape or closing stops
   the request and changes nothing. The provider may still charge for a stopped request, and
   the line says so.
@@ -79,7 +110,8 @@ for this work; the tests use a fake provider in the shape of each API.
 
 - **Artboard.** The picture goes in as an upload does (`importImageFile`, `setImageSource` or
   a new image element), in one undo step, with `alt` from the description (250 characters at
-  most, at a whole character). If the frame has gone meanwhile it is a new picture. No field
+  most, at a whole character); a changed picture keeps the alt text it had, as its
+  description says only what to change. If the frame has gone meanwhile it is a new picture. No field
   of the format says that a picture was generated, and a new one would close the file to
   released versions, so the mark is GladOffice's own key in the element's `extensions`, which
   every version keeps: `"com.gladoffice.generated": {"by": "OpenAI", "model": "…"}`. Another
@@ -97,29 +129,42 @@ for this work; the tests use a fake provider in the shape of each API.
 `packages/ai-web/src/pictures.ts` (which provider, the requests, reading the answers,
 errors), `picture-dialog.ts` and `PictureDialog.svelte` (the dialog, loaded on first use), each
 request through `withUsableConfiguration` and `keyedFetch`, so the key stays in the shell and a
-settings change stops it. `packages/artboard/src/media/generate-picture.ts` (the assistant's),
+settings change stops it. `picture-agent.ts` there is the assistants' way to one picture, for
+every editor. `packages/artboard/src/media/generate-picture.ts` (the assistant's),
+`media/shown-picture.ts` (what a frame shows, to be changed),
 `components/generate-picture.ts` (the controls') and
-`packages/image-editor/src/generative-fill.ts` place the result. Budget: 1,000 source lines
-without dictionaries.
+`packages/image-editor/src/generative-fill.ts` with `agent/generative-fill.ts` place the result.
+Budget: 1,000 source lines without dictionaries, and 300 more for several pictures, the change
+and the assistant's fill. No first-open budget rises: all of it loads on first use.
 
 ## Assistant, CLI and MCP
 
-- The artboard assistant has `generate_picture {prompt, id?, shape?}`, listed only while the
-  editor's root says a provider makes pictures. Every call waits for the user's Allow once
+- The artboard assistant has `generate_picture {prompt, id?, shape?, change?}`, listed only
+  while the editor's root says a provider makes pictures. Every call waits for the user's Allow once
   (`generate-picture` of Confirming destructive actions), which names the cost and shows the
   description. An outside AI's run is refused: it never uses the user's key (ai.md, One AI at
   a time).
-- An edit of the user's while the provider draws refuses the call as every other edit tool's
-  (`stale`); the picture is kept in memory, and the next call for the same one places it
-  without a second request.
+- With `change` it sends what the element `id` shows and puts the changed picture there. The
+  question is then another one (`change-picture`), which says that the picture is sent.
+- The assistant always gets one picture: there is nobody to choose for it.
+- The Image editor's assistant has `generative_fill {prompt}`, listed only while the root says
+  `fill`. It fills the selection there is, the user's or one it made with `image_apply`, as the
+  menu row does: the same part is sent, and the same layer comes on top as one undo step, which
+  Undo run takes back. Every call waits for the user's Allow once (`change-picture`); without a
+  selection it is refused unasked. The editor takes no edit of the user's while the provider
+  draws, as with a long `image_apply`; Stop ends the request and adds nothing. An outside AI's
+  run is refused.
+- In the artboard editors, an edit of the user's while the provider draws refuses the call as
+  every other edit tool's (`stale`); the picture is kept in memory, and the next call for the
+  same one places it without a second request.
 - The CLI and MCP call no AI provider and hold no key, so they have no such command; the
   parity lists carry that reason. An outside agent makes a picture with its own tools and
   puts it in with `addElement`.
 
 ## Not in this version
 
-Video generation; several pictures to choose from; changing an existing picture by a
-description; reference pictures; fill through OpenRouter; fill by the assistant.
+Video generation; reference pictures beside the one changed; fill through OpenRouter; several
+fills to choose from; changing a whole picture in the Image editor.
 
 ## Acceptance (test names)
 
@@ -129,6 +174,9 @@ description; reference pictures; fill through OpenRouter; fill by the assistant.
 - `each provider gets its own endpoint, one picture and the frame's shape`
 - `an OpenAI size keeps the documented limits at any shape`
 - `a fill sends the picture and the mask as each provider reads it`
+- `a change sends the picture and no mask, and Gemini keeps its shape`
+- `several pictures are asked for in one request, and those that can be read are kept`
+- `one large picture with its edit state is not lost to the cap of a chat answer`
 - `a refusal, a missing picture and each HTTP error have their own message`
 - `neither the key nor the provider's text is in an error`
 - `a picture given as an address is not fetched`
@@ -141,16 +189,24 @@ description; reference pictures; fill through OpenRouter; fill by the assistant.
 - `a failure keeps the description, and the next try can succeed`
 - `Cancel stops the request and answers nothing`
 - `the model id is remembered for its provider`
+- `one picture is the default, and several come to choose from`
+- `a provider without a number of pictures, and a fill, offer one only`
+- `the picture there is read and sent only when the user asks to change it`
 
 `packages/artboard/src/media/generate-picture.test.ts`:
 
 - `a generated picture fills its frame in one undo step, with alt text and the mark`
+- `a changed picture keeps the alt text, in one undo step`
+- `only what the frame shows of its picture is sent`
 - `without a frame it is a new picture`
 - `another picture in its place drops the mark`
 - `the Elements panel offers a new one`
+- `a WebP scaled down on the way in`: `stays a WebP`, else `is a JPEG without transparency` or
+  `is a PNG with transparency where the browser writes no WebP` (`export/images.test.ts`)
 - `a picture the user paid for is used by the next call when an edit refused the first`
 - `the control asks for the class that hides it without a picture provider`
 - `the assistant has the tool only with a picture provider, asks first, and refuses an outside run`
+- `the assistant changes a picture that is there, and asks with its own question`
 
 `packages/image-editor/tests/generative-fill.test.ts`:
 
@@ -158,5 +214,12 @@ description; reference pictures; fill through OpenRouter; fill by the assistant.
 - `the part sent is the selection with half its longer side round it, never squared`
 - `a cancelled fill leaves the picture as it was`
 - `the menu row shows only with a provider that fills`
+
+`packages/image-editor/tests/agent-generative-fill.test.ts`:
+
+- `generative_fill is there only with a provider that fills, and the prompt says so`
+- `the assistant fills the selection after the question, as one step Undo run takes back`
+- `without a selection nothing is asked or sent, and a failure changes nothing`
+- `a stopped fill adds nothing, and an outside run never reaches the provider`
 
 `apps/web/tests/ai-gate.test.ts`: `picture controls stay hidden until a provider makes pictures`.

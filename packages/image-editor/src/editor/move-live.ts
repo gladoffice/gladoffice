@@ -14,7 +14,7 @@ import {
   type Quad,
 } from '../transform'
 import { fillOf, reachesOut, wholeLayer } from '../outside'
-import { draw, recomposite } from './canvas'
+import { draw, putPicture, recomposite } from './canvas'
 import type { EditorState } from './state.svelte'
 import { landing, partsOf } from './transform'
 import { union } from '../whole'
@@ -237,12 +237,7 @@ function start(ed: EditorState, grab: Grab, moving: Moving): NonNullable<EditorS
     const view = Object.assign(Object.create(doc) as PictureDoc, {
       layers: doc.layers.slice(0, first + 1),
     })
-    const under = view.flattenBox([0, 0, doc.width, doc.height])
-    ed.compositeCtx.putImageData(
-      new ImageData(under.data as Uint8ClampedArray<ArrayBuffer>, doc.width, doc.height),
-      0,
-      0,
-    )
+    putPicture(ed, [0, 0, doc.width, doc.height], (box) => view.flattenBox(box))
     let run: Layer[] = []
     const between = () => {
       const top = run.length ? flattenBox(run, doc.width, [0, 0, doc.width, doc.height]) : null

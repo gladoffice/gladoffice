@@ -329,9 +329,9 @@ export interface EditJournal {
 /// carries Excel field codes verbatim (&P page, &N pages, &D date, &T time,
 /// &F file name, &A sheet name, && literal ampersand).
 export interface HeaderFooterParts {
-  readonly left?: string
-  readonly center?: string
-  readonly right?: string
+  readonly left?: string | undefined
+  readonly center?: string | undefined
+  readonly right?: string | undefined
 }
 
 export interface PageSetupJournalState {

@@ -488,6 +488,13 @@
           "docKind": ["deck"]
         },
         {
+          "id": "deck",
+          "ext": "deck",
+          "file": "glad",
+          "via": "deck-turn",
+          "docKind": ["video"]
+        },
+        {
           "id": "pdf",
           "ext": "pdf",
           "via": "export"
@@ -1022,7 +1029,7 @@
     {
       "kind": "audio",
       "category": "audio",
-      "opens": ["mp3", "wav", "m4a", "flac", "ogg", "aac", "opus", "gladaudio"],
+      "opens": ["mp3", "wav", "m4a", "flac", "ogg", "aac", "opus", "gladaudio", "gladsound"],
       "targets": [
         {
           "id": "wav",

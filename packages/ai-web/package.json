@@ -12,6 +12,7 @@
     "./decide": "./src/decide.ts",
     "./pictures": "./src/pictures.ts",
     "./picture-dialog": "./src/picture-dialog.ts",
+    "./picture-agent": "./src/picture-agent.ts",
     "./agent-session": "./src/agent-session.ts",
     "./agent-attachments": "./src/agent-attachments.ts",
     "./agent-attachments-strings": "./src/agent-attachments-strings.ts",

@@ -73,7 +73,7 @@ function fontFor(doc: PdfDocument, text: string, base14: Base14): { font: number
   return { font, owned: false };
 }
 
-interface Bounds {
+export interface Bounds {
   left: number;
   bottom: number;
   right: number;

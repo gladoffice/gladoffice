@@ -87,9 +87,10 @@ and the HyperFrames writer. The Remotion writer lists what it lists today (13).
   It is the frame's own `pz`, so every renderer that draws a turn already reads it: the
   player and the HTML export write `perspective(<pz>px)` before the turn, as for the built-in
   3-D effects (card flip, turntable, unfold); the video export draws the turn flattened, so
-  `perspective` changes nothing there; PowerPoint gets the step as a motion path, flat, as
-  every Custom motion step (`pptx: lossy`). It names nothing without `rx` or `ry` and is not
-  additive (an additive step drops it). Only the numbers change: there is no new effect,
+  `perspective` changes nothing there; PowerPoint gets no Custom motion step (`pptx: null`):
+  the element stands as it is and the export notice lists the step (decision 2026-12-31; a
+  motion path with no path of its own plays there as a slide to the right). `perspective`
+  names nothing without `rx` or `ry` and is not additive (an additive step drops it). Only the numbers change: there is no new effect,
   element or script, and the element stays an ordinary text, picture or shape.
 - A depth parallax is the page camera's (`depth-parallax`, motion.md 9.7) on the elements'
   depths; a tilted entrance, a title turning in and a card flip are Custom motion steps
@@ -177,9 +178,13 @@ over a card); before this they were faked with stacked copies cross-faded by opa
 - Renderers, all from the sampler's numbers:
   - the player and the HTML export animate CSS `fill`, `stroke`, `color` and `stop-color`
     on those nodes, on the step's clock;
-  - the MP4/WebM export draws the layer from a picture captured once per colour it shows
-    (8-bit, as the boil captures once per frame); more than 64 colours in a layer: the
-    layer is drawn as the player shows it while it has them;
+  - the MP4/WebM export paints a plain shape or line (the ones whose drawing strokes it
+    strokes itself: editors/design-animation.md, Strokes drawn on natively) in its colour of
+    the moment, whatever the number of colours (`LayerMeta.recolour`, 2026-12-31: a slow sky
+    passed 64 colours and cost over 1 s a frame). Any other layer, a shape whose own
+    colour is fully see-through and one in a see-through group is drawn from a picture captured once per colour it shows
+    (8-bit, as the boil captures once per frame); more than 64 colours in such a layer: it
+    is drawn as the player shows it while it has them;
   - the HyperFrames writer carries `fill`, `stroke` and the text colour as CSS keyframes
     on the same nodes; gradient stops are left out (the notice names the element);
   - the Remotion writer leaves colour out and its notice names the element;
@@ -221,7 +226,8 @@ a moment`, `the static state draws the element's own colours`.
 - `animation/player.test.ts`: `colour keyframes animate fill, stroke, text colour and stops
 on the element's own nodes`.
 - `export/video/scene.test.ts`: `a colour step's layer is drawn from the picture of its
-colour at that frame`, `past 64 colours the layer is drawn as the player shows it`.
+colour at that frame`, `past 64 colours the layer is drawn as the player shows it`, `a plain
+shape or line is painted in its colour by the compositor, however many it shows`.
 - `export/hyperframes/write.test.ts`: `colour keyframes become CSS fill and color tracks`,
   `gradient stop colours are listed as left out`.
 - `export/remotion/write.test.ts`: `colour keyframes are listed as left out`.

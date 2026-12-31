@@ -52,6 +52,33 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+it('a host that asks for it gets the selection, and whether the picture changed', async () => {
+  const { openImageEditor } = await import('../src/index')
+  const options = { src: new Blob(), lang: () => 'en', selection: true }
+  const plain = openImageEditor(options)
+  await opened()
+  await fireEvent.click(document.querySelector('[data-pe-apply]')!)
+  expect(await plain).toMatchObject({ selection: null, same: true })
+  const all = openImageEditor(options)
+  await opened()
+  await fireEvent.keyDown(document.body, { key: 'a', ctrlKey: true })
+  await waitFor(() =>
+    expect(document.querySelector('[data-pe-undo]:not([disabled])')).not.toBeNull(),
+  )
+  await fireEvent.click(document.querySelector('[data-pe-apply]')!)
+  const selected = await all
+  expect([...selected!.selection!]).toEqual(Array(16).fill(255))
+  expect(selected!.same).toBe(true)
+  const cleared = openImageEditor(options)
+  await opened()
+  await fireEvent.keyDown(document.body, { key: 'Delete' })
+  await waitFor(() =>
+    expect(document.querySelector('[data-pe-undo]:not([disabled])')).not.toBeNull(),
+  )
+  await fireEvent.click(document.querySelector('[data-pe-apply]')!)
+  expect((await cleared)!.same).toBe(false)
+})
+
 it('the modal hands back the edited picture on Apply and nothing on Cancel', async () => {
   const { openImageEditor } = await import('../src/index')
   // Cancel gives nothing

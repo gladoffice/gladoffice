@@ -10,11 +10,7 @@
       "value": "`.tif`, `.tiff`",
       "src": ["apps/web/src/file-kind.ts picture"]
     },
-    {
-      "label": "Media type",
-      "value": "`image/tiff`",
-      "src": ["general: RFC 3302, image/tiff"]
-    },
+    { "label": "Media type", "value": "`image/tiff`", "src": ["general: RFC 3302, image/tiff"] },
     {
       "label": "Made by",
       "value": "Aldus, now Adobe",
@@ -68,7 +64,7 @@
     {
       "h2": "What the Image app does with TIFF",
       "paragraphs": [
-        "The Image app reads TIFF with its own reader, loaded from GladOffice's site the first time you open one, so TIFF opens in every browser, compressed or not. A file with several pages opens as its largest page; the other pages are not opened. The editor works at 8 bits a channel.",
+        "The Image app reads TIFF with its own reader, loaded from GladOffice's site the first time you open one, so TIFF opens in every browser, compressed or not. A file with several pages opens as its largest page; the other pages are not opened. On screen and for painting it uses 8 bits a channel.",
         "Saving as TIFF writes one RGBA image with transparency, uncompressed unless you pick LZW or Deflate under **Compression** in Save As. Uncompressed keeps every pixel but makes large files: a 4000 × 3000 px image is about 48 MB. LZW and Deflate are lossless too and much smaller."
       ],
       "src": [
@@ -97,18 +93,9 @@
   "compare": {
     "columns": ["Format", "Pages", "Compression", "Opens in browsers"],
     "rows": [
-      {
-        "label": "TIFF",
-        "cells": ["One or more", "None or lossless, or JPEG", "Safari only"]
-      },
-      {
-        "label": "PNG",
-        "cells": ["One", "Lossless", "All"]
-      },
-      {
-        "label": "PDF",
-        "cells": ["Many", "Varies", "All, in the PDF viewer"]
-      }
+      { "label": "TIFF", "cells": ["One or more", "None or lossless, or JPEG", "Safari only"] },
+      { "label": "PNG", "cells": ["One", "Lossless", "All"] },
+      { "label": "PDF", "cells": ["Many", "Varies", "All, in the PDF viewer"] }
     ],
     "src": [
       "general: TIFF, PNG and PDF feature comparison, format specifications",
@@ -127,10 +114,11 @@
     },
     {
       "q": "Does the Image app keep 16-bit or CMYK TIFFs?",
-      "a": "No. It works in RGB at 8 bits a channel, so a 16-bit or CMYK TIFF is converted when it opens and saved as 8-bit RGB.",
+      "a": "A 16-bit TIFF is saved at 16 bits when your only changes are adjustment layers for Brightness/Contrast, Levels, Curves, Invert colors or Temperature and tint. Any other edit gives 8 bits. A CMYK TIFF is converted to RGB when it opens.",
       "src": [
         "packages/image-editor/src/formats/tiff.ts decodeTiff toRGBA8",
-        "packages/image-editor/src/pixels.ts Pixels"
+        "packages/image-editor/src/pixels.ts Pixels",
+        "docs/spec/image-editor.md › 16 bits a channel (first step, 2026-12-31)"
       ]
     },
     {

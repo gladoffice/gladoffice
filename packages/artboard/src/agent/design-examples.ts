@@ -57,6 +57,8 @@ export const DESIGN_OP_EXAMPLES: Partial<Record<string, string[]>> = {
   setBreakpoint: [JSON.stringify(STRUCTURE_EXAMPLES.holyGrail)],
   // fly-through
   setFlyThrough: ['{"op":"setFlyThrough","kind":"road","theme":"neon"}'],
+  // text
+  textToOutlines: ['{"op":"textToOutlines","id":"title"}'],
   // maps
   addMap: ['{"op":"addMap","page":0,"id":"trip","region":"France"}'],
   // video
@@ -66,6 +68,7 @@ export const DESIGN_OP_EXAMPLES: Partial<Record<string, string[]>> = {
   cursorPath: [
     '{"op":"cursorPath","id":"box","stops":[{"x":1100,"y":650,"at":500},{"x":640,"y":360,"click":true},{"x":300,"y":200,"hold":800}]}',
   ],
+  zoomPath: ['{"op":"zoomPath","id":"box","stops":[{"at":1000,"until":3000,"x":30,"y":40}]}'],
 }
 
 /**

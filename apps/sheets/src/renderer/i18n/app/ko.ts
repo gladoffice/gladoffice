@@ -382,6 +382,8 @@ export const ko = {
   appPictureBadType: 'PNG, JPEG, GIF 이미지만 지원됩니다.',
   appPictureInserted: '이미지를 삽입했습니다 — 저장할 때 파일에 기록됩니다(⌘S).',
   // Tables
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: '표에는 머리글 행과 데이터 행이 하나 이상 필요합니다.',
   appTableTotalsRow: '표의 요약 행은 삭제하거나 이동할 수 없습니다.',
   appTableMoveAcrossSheets:
@@ -531,6 +533,8 @@ export const ko = {
     '.xls 또는 .ods로 저장하려면 문서 변환기가 필요하지만 여기서는 사용할 수 없습니다.',
   appOpened: '{name}을(를) 열었습니다 — 셀 편집은 ⌘S로 파일에 저장합니다.',
   appOpenFailed: '통합 문서를 열 수 없습니다.',
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut: '파일의 일부만 열었습니다. 시트에는 최대 1,048,576행과 16,384열을 담을 수 있습니다.',
   appGladsheetInvalid: '이 GladOffice 통합 문서를 읽을 수 없습니다: {details}',
   appGladsheetNewer:
@@ -1185,6 +1189,7 @@ export const ko = {
   appTranslate: '번역',
   appGroupLanguage: '언어',
   appTranslateTitle: 'AI로 선택 영역 번역',
+  appTranslateDocument: 'Translate document…',
   appNewCommentDetail: '추가 또는 편집',
   appDeleteLabel: '삭제',
   appNoteAtSelection: '선택 위치의 노트',

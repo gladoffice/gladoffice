@@ -286,6 +286,8 @@ export default {
   lossFrames: 'анимация',
   lossLayers: 'слои Photoshop',
   lossBits: 'глубина цвета свыше 8 бит на канал',
+  lossDeep:
+    'This image has 16 bits per channel. A PNG or TIFF keeps them while the only changes are Brightness/Contrast, Levels, Curves, Invert colors, and Temperature and tint, which are added as adjustment layers. After any other edit, saving writes 8 bits.',
   lossCmyk: 'цвета CMYK',
   lossMetadata: 'метаданные EXIF или XMP',
   lossSmartObjects: 'смарт-объекты',

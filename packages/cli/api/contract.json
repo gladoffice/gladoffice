@@ -125,7 +125,7 @@
         "quiet": "switch",
         "target": "value"
       },
-      "usage": "audio read <file.wav|flac|mp3|m4a|ogg|gladaudio> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--folder] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3|m4a] [--bits 16|24] [--bitrate kbps] [--labels] [--force] | audio pack <folder> <file.gladaudio>|--out <file.gladaudio> [--force] | audio unpack <file.gladaudio> <folder>"
+      "usage": "audio read <file.wav|flac|mp3|m4a|ogg|gladaudio|gladsound> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--folder] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3|m4a] [--bits 16|24] [--bitrate kbps] [--labels] [--force] | audio pack <folder> <file.gladaudio>|--out <file.gladaudio> [--force] | audio unpack <file.gladaudio> <folder>"
     },
     "bridge-host": {
       "options": {},
@@ -545,9 +545,10 @@
         "password": "value",
         "range": "value",
         "region": "value",
+        "texts": "switch",
         "with": "value"
       },
-      "usage": "pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>] [--author <name>] [--region <XX>]"
+      "usage": "pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] [--texts] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>] [--author <name>] [--region <XX>]"
     },
     "render": {
       "options": {
@@ -597,6 +598,7 @@
         "range": "value",
         "sheet": "value",
         "stats": "switch",
+        "texts": "switch",
         "where": "value"
       },
       "usage": "sheet <read|apply|check> <file.xlsx> (--cells <file|-> | --ops <file|->) [options]"
@@ -713,6 +715,13 @@
         "voice": "value"
       },
       "usage": "tts --text <text> --out <file.wav> [--voice id] [--speed 0.5-2] [--lang zh|en] [--captions <file.srt|vtt|ass>] [--force]"
+    },
+    "verify-site": {
+      "options": {
+        "all": "switch",
+        "manifest": "value"
+      },
+      "usage": "verify-site <url> [--all] [--manifest <file>]"
     }
   },
   "errors": {
@@ -1356,6 +1365,7 @@
     "schema",
     "silent",
     "slur-open",
+    "tab-unplayable",
     "table_header",
     "text_numbers",
     "toc_stale",
@@ -1867,6 +1877,9 @@
             "type": "number",
             "unit": "seconds"
           },
+          "document": {
+            "type": "object"
+          },
           "gainDb": {
             "maximum": 12,
             "minimum": -60,
@@ -2002,7 +2015,6 @@
               "office-loop",
               "city-loop"
             ],
-            "required": true,
             "type": "string"
           },
           "track": {
@@ -2505,8 +2517,10 @@
             "type": "number",
             "unit": "seconds"
           },
+          "document": {
+            "type": "object"
+          },
           "file": {
-            "required": true,
             "type": "string"
           },
           "track": {
@@ -5246,6 +5260,43 @@
         },
         "group": "pages"
       },
+      "addPhotos": {
+        "fields": {
+          "beats": {
+            "maximum": 64,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "file": {
+            "type": "string"
+          },
+          "photos": {
+            "items": {
+              "properties": {
+                "alt": {
+                  "type": "string"
+                },
+                "src": {
+                  "required": true,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          },
+          "piece": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "group": "pictures"
+      },
       "addQrCode": {
         "fields": {
           "background": {
@@ -6009,6 +6060,9 @@
               "demote",
               "moveUp",
               "moveDown",
+              "move",
+              "collapse",
+              "expand",
               "setLayout",
               "setText",
               "setPicture",
@@ -11118,10 +11172,22 @@
                 },
                 "type": "array"
               },
+              "place": {
+                "items": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
               "shape": {
                 "enum": [
                   "rectangle",
-                  "round"
+                  "round",
+                  "hexagon",
+                  "heart"
                 ],
                 "type": "string"
               },
@@ -12215,6 +12281,33 @@
         },
         "group": "tables"
       },
+      "tableToInfographic": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "layout": {
+            "enum": [
+              "chart",
+              "figures",
+              "timeline",
+              "cards"
+            ],
+            "type": "string"
+          }
+        },
+        "group": "tables"
+      },
+      "textToOutlines": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "text"
+      },
       "transcribeCaptions": {
         "fields": {
           "from": {
@@ -12300,6 +12393,53 @@
           }
         },
         "group": "text"
+      },
+      "zoomPath": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "stops": {
+            "items": {
+              "properties": {
+                "at": {
+                  "minimum": 0,
+                  "required": true,
+                  "type": "number"
+                },
+                "scale": {
+                  "maximum": 6,
+                  "minimum": 1.1,
+                  "type": "number"
+                },
+                "until": {
+                  "minimum": 0,
+                  "required": true,
+                  "type": "number"
+                },
+                "x": {
+                  "maximum": 100,
+                  "minimum": 0,
+                  "required": true,
+                  "type": "number"
+                },
+                "y": {
+                  "maximum": 100,
+                  "minimum": 0,
+                  "required": true,
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 31,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          }
+        },
+        "group": "video"
       }
     },
     "docs": {
@@ -19791,6 +19931,16 @@
                           "minItems": 1,
                           "type": "array"
                         },
+                        "strings": {
+                          "items": {
+                            "maximum": 10,
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          "maxItems": 16,
+                          "minItems": 1,
+                          "type": "array"
+                        },
                         "tech": {
                           "enum": [
                             "pizz",
@@ -20378,6 +20528,16 @@
                                 "spelled": {
                                   "items": {
                                     "type": "string"
+                                  },
+                                  "maxItems": 16,
+                                  "minItems": 1,
+                                  "type": "array"
+                                },
+                                "strings": {
+                                  "items": {
+                                    "maximum": 10,
+                                    "minimum": 0,
+                                    "type": "integer"
                                   },
                                   "maxItems": 16,
                                   "minItems": 1,
@@ -22155,6 +22315,23 @@
             "required": true,
             "type": "string"
           },
+          "strings": {
+            "anyOf": [
+              {
+                "items": {
+                  "maximum": 10,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "maxItems": 16,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "tie": {
             "type": "boolean"
           },
@@ -22703,6 +22880,58 @@
           }
         },
         "group": "sound"
+      },
+      "setTrackTab": {
+        "aliases": [
+          "set_track_tab"
+        ],
+        "fields": {
+          "capo": {
+            "maximum": 12,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "strings": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "guitar",
+                      "guitarDropD",
+                      "guitarDadgad",
+                      "bass",
+                      "bass5",
+                      "ukulele",
+                      "mandolin"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "maximum": 127,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "maxItems": 10,
+                    "minItems": 3,
+                    "type": "array"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "required": true,
+            "unit": "MIDI"
+          },
+          "track": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "tracks"
       },
       "setTrackTranspose": {
         "aliases": [
@@ -24556,6 +24785,19 @@
         },
         "group": "markup"
       },
+      "pdf_texts_write": {
+        "fields": {
+          "lang": {
+            "required": true,
+            "type": "string"
+          },
+          "texts": {
+            "required": true,
+            "type": "object"
+          }
+        },
+        "group": "document"
+      },
       "pdf_watermark_add": {
         "aliases": [
           "pdf_pages_add_watermark"
@@ -24565,6 +24807,9 @@
         },
         "fields": {
           "color": {
+            "type": "string"
+          },
+          "file": {
             "type": "string"
           },
           "opacity": {
@@ -24582,10 +24827,31 @@
             "minItems": 1,
             "type": "array"
           },
+          "position": {
+            "enum": [
+              "top-left",
+              "top-center",
+              "top-right",
+              "bottom-left",
+              "bottom-center",
+              "bottom-right",
+              "middle-left",
+              "middle-right",
+              "center",
+              "tile"
+            ],
+            "type": "string"
+          },
           "rotation": {
             "maximum": 360,
             "minimum": -360,
             "type": "number"
+          },
+          "scale": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "number",
+            "unit": "%"
           },
           "size": {
             "maximum": 144,
@@ -24593,7 +24859,6 @@
             "type": "number"
           },
           "text": {
-            "required": true,
             "type": "string"
           }
         },
@@ -28414,6 +28679,19 @@
           }
         },
         "group": "layout"
+      },
+      "writeTexts": {
+        "fields": {
+          "lang": {
+            "required": true,
+            "type": "string"
+          },
+          "texts": {
+            "required": true,
+            "type": "object"
+          }
+        },
+        "group": "data"
       }
     },
     "slides": {
@@ -36982,6 +37260,9 @@
         "range": {
           "type": "string"
         },
+        "texts": {
+          "type": "boolean"
+        },
         "with": {
           "type": "string"
         }
@@ -37208,6 +37489,9 @@
           "type": "string"
         },
         "stats": {
+          "type": "boolean"
+        },
+        "texts": {
           "type": "boolean"
         },
         "where": {
@@ -38005,6 +38289,7 @@
     "signature_removed",
     "silent_render",
     "slide_timeline_as_clicks",
+    "slides_beyond_clicks",
     "smartart_as_shapes",
     "sound_skipped",
     "stale_kept_value",
@@ -38019,6 +38304,8 @@
     "svg_pages_zip",
     "temporary_install",
     "text_in_picture",
+    "text_kept",
+    "text_overflow",
     "theme_colors_flattened",
     "track_changes_on",
     "unknown_entry",

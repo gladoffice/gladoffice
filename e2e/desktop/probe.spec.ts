@@ -3,6 +3,7 @@
 // loads code as the web host does, the page is isolated and holds no Node, and what Chromium
 // in Electron decodes and encodes. Measurements that decide later steps (the H.264 encoder on
 // Linux, WebGPU, local fonts) are recorded, not asserted, in GLADOFFICE_PROBE_OUT.
+import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -134,7 +135,7 @@ test('the page has no ipcRenderer, require or process', async () => {
   ).rejects.toThrow(/Unknown command/)
 })
 
-test('the page knows it is the desktop app: no service worker, its own window buttons, a command and an event through the platform', async () => {
+test('the page knows it is the desktop app: no service worker, its window buttons, a command and an event through the platform', async () => {
   const { page } = launched
   expect(
     await page.evaluate(
@@ -142,7 +143,7 @@ test('the page knows it is the desktop app: no service worker, its own window bu
     ),
   ).toBeUndefined()
   const buttons = page.locator('.window-controls .window-control')
-  await expect(buttons).toHaveCount(process.platform === 'darwin' ? 0 : 3)
+  await expect(buttons).toHaveCount(process.platform === 'linux' ? 3 : 0)
   test.skip(process.platform === 'darwin', 'macOS keeps the system’s traffic lights')
   // the event as the main process sends it, heard through the preload
   await page.evaluate(() => {
@@ -151,16 +152,66 @@ test('the page knows it is the desktop app: no service worker, its own window bu
     const heard: unknown[] = ((window as { probeMaximized?: unknown[] }).probeMaximized = [])
     desktop.on('window-maximized', (maximized) => heard.push(maximized))
   })
+  const heard = () => page.evaluate(() => (window as { probeMaximized?: unknown[] }).probeMaximized)
+  if (process.platform === 'win32') {
+    // the system's own button, which the page cannot press
+    await launched.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.maximize())
+    await expect.poll(heard).toContain(true)
+    await launched.app.evaluate(({ BrowserWindow }) =>
+      BrowserWindow.getAllWindows()[0]!.unmaximize(),
+    )
+    await expect.poll(heard).toContain(false)
+    return
+  }
   // Maximize: the platform's `window_toggle_maximize`, then its `window_is_maximized` round trip
   await page.getByRole('button', { name: 'Maximize' }).click()
   await expect(page.getByRole('button', { name: 'Restore' })).toBeVisible()
-  expect(
-    await page.evaluate(() => (window as { probeMaximized?: unknown[] }).probeMaximized),
-  ).toContain(true)
+  expect(await heard()).toContain(true)
   // headless, a maximised window's buttons fall outside the page's viewport: restore it from
   // the main process for the tests that follow
   await launched.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.unmaximize())
   await expect(page.getByRole('button', { name: 'Maximize' })).toBeVisible()
+})
+
+test('on Windows the system draws the window buttons, and Maximize answers as one, which snap layouts need', async () => {
+  test.skip(process.platform !== 'win32', 'the page draws them on Linux, macOS has its own')
+  const { app, page } = launched
+  await expect(page.locator('html')).toHaveAttribute('data-title-bar-overlay', '')
+  const bar = await page.evaluate(() => {
+    const overlay = (
+      navigator as unknown as {
+        windowControlsOverlay: { visible: boolean; getTitlebarAreaRect(): DOMRect }
+      }
+    ).windowControlsOverlay
+    const { x, width, height } = overlay.getTitlebarAreaRect()
+    const tools = document.querySelector('.shell-tools')!.getBoundingClientRect()
+    return { visible: overlay.visible, end: x + width, height, tools: tools.right, all: innerWidth }
+  })
+  expect(bar.visible).toBe(true)
+  expect(bar.height).toBe(44)
+  expect(bar.tools).toBeLessThanOrEqual(bar.end)
+  // the middle of the second of the three buttons, asked as Windows asks: WM_NCHITTEST
+  const { handle, x, y } = await app.evaluate(
+    ({ BrowserWindow, screen }, middle) => {
+      const window = BrowserWindow.getAllWindows()[0]!
+      const inside = window.getContentBounds()
+      const point = screen.dipToScreenPoint({ x: Math.round(inside.x + middle), y: inside.y + 22 })
+      return { handle: String(window.getNativeWindowHandle().readBigUInt64LE()), ...point }
+    },
+    (bar.end + bar.all) / 2,
+  )
+  const place = ((y & 0xffff) << 16) | (x & 0xffff)
+  const answer = execFileSync(
+    'powershell',
+    [
+      '-NoProfile',
+      '-Command',
+      `Add-Type -Namespace Win -Name Api -MemberDefinition '[DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr window, uint message, IntPtr w, IntPtr l);'; [Win.Api]::SendMessage([IntPtr]${handle}, 0x84, [IntPtr]0, [IntPtr]${place}).ToInt64()`,
+    ],
+    { encoding: 'utf8' },
+  )
+  const HTMAXBUTTON = '9'
+  expect(answer.trim()).toBe(HTMAXBUTTON)
 })
 
 test('a content page loads in a frame of the content origin and says it is ready', async () => {

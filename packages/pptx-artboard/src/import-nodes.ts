@@ -28,6 +28,7 @@ import {
   type ImageZoom,
   type LineElement,
 } from '@gladoffice/artboard/model'
+import { textRectOf } from '@gladoffice/artboard/data/shape-preset'
 import {
   decodeNumericCharRefs,
   elementSpid,
@@ -82,7 +83,7 @@ import {
   strokeLook,
   strokeStyle,
 } from './import-fill'
-import { runStyle, textElement } from './import-text'
+import { runStyle, textElement, hasWords } from './import-text'
 import { diagramFromData } from '@gladoffice/diagram-core/ooxml'
 
 function inTextRect(shape: ShapeElement, text: TextElement) {
@@ -108,20 +109,30 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
   if (node.fillOverlay) note(ctx, 'fill.overlay', 'approx')
   const body = src?.text
   const local = { x: 0, y: 0, w, h }
-  if (node.fill.kind === 'none' && !(node.stroke && node.stroke.widthPx > 0)) {
-    // text only; a no-fill box's shadow falls on the glyphs
-    const linked = ctx.links.has(node.sourceId)
+  const unseen = node.fill.kind === 'none' && !(node.stroke && node.stroke.widthPx > 0)
+  const linked = ctx.links.has(node.sourceId)
+  // the box's glow falls on its glyphs (design-styles.md, Text glow)
+  if (unseen && (body || linked)) effects({ ...node, glow: undefined }, ctx)
+  // a no-fill box's shadow and glow fall on the glyphs
+  const onGlyphs = (text: TextElement) => {
+    const sh = shadow(node.shadow)
+    if (sh) text.shadow = sh
+    const glow = fxOf(node).glow
+    if (glow && !text.glow) text.glow = glow
+  }
+  const prst = src?.presetGeometry ?? (src?.customGeometry ? undefined : 'rect')
+  // the text of an unseen shape is alone, unless its preset has a place for it in the shape; a
+  // pair has no effects by paragraph
+  const parts = !!src && !!ctx.byParagraph?.has(elementSpid(src) ?? -1)
+  const ruled =
+    !!body && hasWords(body) && !node.placeholder && !parts && !!prst && !!textRectOf(prst, w, h)
+  if (unseen && !ruled) {
     if (!body && !linked) return null
-    // the box's glow falls on its glyphs too (design-styles.md, Text glow)
-    effects({ ...node, glow: undefined }, ctx)
     // an empty placeholder comes as an empty box; one without a role goes (markPlaceholders)
     const text =
       body && textElement(body, node.text, { x, y, w, h }, ctx, name, !!node.placeholder, linked)
     if (text) {
-      const sh = shadow(node.shadow)
-      if (sh) text.shadow = sh
-      const glow = fxOf(node).glow
-      if (glow && !text.glow) text.glow = glow
+      onGlyphs(text)
       if (node.placeholder && text.text) note(ctx, 'placeholder.flattened', 'info')
       return placed(text, node)
     }
@@ -129,7 +140,6 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
     if (!linked) return null
   }
 
-  const prst = src?.presetGeometry ?? (src?.customGeometry ? undefined : 'rect')
   const pill = prst === 'roundRect' && (node.cornerRadiusPx ?? 0) >= Math.min(w, h) / 2 - 0.5
   // a preset the library draws (all of PowerPoint's) keeps its adjustments and draws from
   // them; a freeform comes as its path
@@ -204,8 +214,10 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
     })
   }
   const sh = shadow(node.shadow)
-  if (sh) shape.shadow = sh
-  Object.assign(shape, fxOf(node))
+  if (!unseen || !ruled) {
+    if (sh) shape.shadow = sh
+    Object.assign(shape, fxOf(node))
+  }
   // ink drawn here (or PowerPoint's ink converted to shapes): a freeform with no fill named
   // as ink is ink again, which the eraser removes
   if (
@@ -227,6 +239,7 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
   // a shape with text is the shape and its text, grouped (Decisions 6)
   shape.x = 0
   shape.y = 0
+  if (unseen) onGlyphs(text)
   inTextRect(shape, text)
   const group: GroupElement = {
     id: uid(),

@@ -12,12 +12,18 @@ import {
 import { join, resolve } from 'node:path'
 import { PNG } from 'pngjs'
 import { describe, expect, it } from 'vitest'
+import { decryptDocx } from '@gladoffice/docs-core/docx-crypto'
+import { parseDocx } from '@gladoffice/docx-engine'
 import { readGladImage, unpackGladImage } from '@gladoffice/image-editor/formats/gladimage'
 import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import { findBrowser } from '../src/formats/diagrams'
 import { run, tempDir } from './helpers'
 
 const FIXTURES = resolve(__dirname, '../../../e2e/fixtures/conversion-matrix')
+const REPO = resolve(__dirname, '../../..')
+const ENCRYPTED = join(REPO, 'packages/docs-core/tests/fixtures/encrypted/agile.docx')
+// the fixture's password, set before the product became GladOffice
+const PASSWORD = 'GladOffice pässwörd 1'
 const SCAN = resolve(__dirname, 'fixtures/ocr/scan.pdf')
 
 function png(width: number, height: number, [r, g, b] = [255, 255, 255]): Buffer {
@@ -135,6 +141,47 @@ describe('convert --recipe', () => {
     expect((await convert(dir, ['scan.pdf'], text)).code).toBe(0)
     expect(readFileSync(join(dir, 'out/scan.txt'), 'utf8').toLowerCase()).toContain('invoice')
   }, 180_000)
+
+  it('a logo is put on every page of a PDF', async () => {
+    const dir = tempDir()
+    copyFileSync(SCAN, join(dir, 'scan.pdf'))
+    const logo = { mark: 'logo', logo: LOGO, position: 'top-right', angle: 0 }
+    const r = await convert(dir, ['scan.pdf'], recipe(dir, ['pdf-watermark', logo]))
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const pictures = async (path: string) => {
+      const read = await run(['pdf', 'read', path, '--with', 'images', '--json'])
+      return JSON.stringify(read.json().detail).match(/"width"/g)?.length ?? 0
+    }
+    expect(await pictures(join(dir, 'out/scan.pdf'))).toBeGreaterThan(
+      await pictures(join(dir, 'scan.pdf')),
+    )
+  }, 60_000)
+
+  it('Office files are cleaned, replaced in and marked, and keep their type and password', async () => {
+    const dir = tempDir()
+    for (const name of ['word.docx', 'locked.docx']) copyFileSync(ENCRYPTED, join(dir, name))
+    copyFileSync(join(REPO, 'fixtures/sheets/19-charts-column-bar.xlsx'), join(dir, 'a.xlsx'))
+    const steps = recipe(
+      dir,
+      ['office-clean'],
+      ['office-replace', { find: 'e', replace: 'E' }],
+      ['word-watermark', { text: 'DRAFT' }],
+    )
+    const args = ['convert', 'word.docx', 'a.xlsx', '--recipe', steps, '--out', 'out', '--json']
+    const r = await run([...args, '--password', PASSWORD], { cwd: dir })
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    expect(r.json().detail.skipped).toMatchObject([{ message: 'the recipe takes Word files' }])
+    const made = new Uint8Array(readFileSync(join(dir, 'out/word.docx')))
+    const { plain } = await decryptDocx(made, PASSWORD)
+    expect((await parseDocx(plain)).watermarkText).toBe('DRAFT')
+
+    const clean = await convert(dir, ['a.xlsx'], recipe(dir, ['office-clean']))
+    expect(clean.code, clean.stdout + clean.stderr).toBe(0)
+    expect(readdirSync(join(dir, 'out')).sort()).toEqual(['a.xlsx', 'word.docx'])
+    const locked = await convert(dir, ['locked.docx'], recipe(dir, ['office-clean']))
+    expect(locked.stdout + locked.stderr).toContain('the .docx is encrypted')
+    expect(existsSync(join(dir, 'out/locked.docx'))).toBe(false)
+  }, 60_000)
 
   it('--force writes over neither the recipe nor an input behind a link', async () => {
     const dir = tempDir()

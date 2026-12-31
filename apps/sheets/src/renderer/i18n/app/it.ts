@@ -404,6 +404,8 @@ export const it = {
   appPictureTooLarge: 'Le immagini oltre 20MB non sono supportate.',
   appPictureBadType: 'Sono supportate solo immagini PNG, JPEG o GIF.',
   appPictureInserted: 'Immagine inserita — scritta nel file al salvataggio (⌘S).',
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: 'Una tabella richiede una riga di intestazione più almeno una riga di dati.',
   appTableTotalsRow: 'La riga dei totali di una tabella non può essere eliminata né spostata.',
   appTableMoveAcrossSheets:
@@ -557,6 +559,8 @@ export const it = {
     'Per salvare come .xls o .ods serve il convertitore di documenti, che qui non è disponibile.',
   appOpened: '{name} aperto — le modifiche alle celle si salvano nel file con ⌘S.',
   appOpenFailed: 'Impossibile aprire la cartella di lavoro.',
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut:
     'È stata aperta solo una parte di questo file: un foglio può contenere al massimo 1.048.576 righe e 16.384 colonne.',
   appGladsheetInvalid: 'Impossibile leggere questo foglio di calcolo GladOffice: {details}',
@@ -1207,6 +1211,7 @@ export const it = {
   appTranslate: 'Traduci',
   appGroupLanguage: 'Lingua',
   appTranslateTitle: "Traduci la selezione con l'AI",
+  appTranslateDocument: 'Translate document…',
   appNewCommentDetail: 'Aggiungi o modifica',
   appDeleteLabel: 'Elimina',
   appNoteAtSelection: 'Nota in corrispondenza della selezione',

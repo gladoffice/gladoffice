@@ -145,6 +145,10 @@ describe('music lyric tatweels', () => {
   it('music lyrics: letters that join only backwards get no tatweel after them, rarer ones too', () => {
     expect(texts('\u{8AC}- ب')).toEqual(['\u{8AC}', 'ب'])
     expect(texts('\u{870}- ب')).toEqual(['\u{870}', 'ب'])
+    expect(texts('\u{88E}- ب')).toEqual(['\u{88E}', 'ب'])
+    // Unicode's table: a high hamza alef joins neither side, nor does a presentation form
+    expect(texts('ب- \u{8AD}')).toEqual(['ب', '\u{8AD}'])
+    expect(texts('\u{FEE6}- ب')).toEqual(['\u{FEE6}', 'ب'])
   })
 })
 

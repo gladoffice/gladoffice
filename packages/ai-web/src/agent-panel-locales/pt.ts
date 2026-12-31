@@ -75,6 +75,8 @@ export default {
     'Somente a parte posterior desta execução foi desfeita. Use Desfazer do editor para o restante.',
   partlyUndone: 'Parcialmente desfeito',
   confirmUnchecked: 'O editor não conseguiu verificar o que esta ação alteraria.',
+  confirmChangePicture:
+    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
     'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'Ler e alterar outra aba: “{name}”',
@@ -138,4 +140,6 @@ export default {
   listenAfter: 'Depois',
   listenKeep: 'Manter',
   listenDiscard: 'Descartar',
+  phaseWaiting: 'The provider’s rate limit was reached. Trying again after {seconds} s…',
+  rateLimitWait: 'The provider’s rate limit was reached. It takes requests again in {minutes} min.',
 } satisfies AgentPanelStrings

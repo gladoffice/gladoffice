@@ -60,6 +60,7 @@ const DOMAIN_KEYS: Record<string, DocsKey> = {
   pdf: 'opsPdf',
   sheets: 'opsSheets',
   slides: 'opsSlides',
+  subtitles: 'opsSubtitles',
   svg: 'opsSvg',
   text: 'opsCodeText',
 }

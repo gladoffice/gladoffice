@@ -715,16 +715,18 @@ export function verticalPageCss(
         rules.push(`${content} > ${idxSel(el)}{visibility:visible;top:${carrier.dy.toFixed(2)}px;}`)
   }
   slices.forEach((slice, i) => {
-    if (slice.regions && geoms[slice.section].vertical) {
-      slice.regions[0].columns.forEach((col, c) =>
-        draw({ ...col, section: slice.section }, i, false, ` .pv-col:nth-child(${c + 1})`),
-      )
-      return
+    const { section } = slice
+    const vertical = !!geoms[section].vertical
+    const window = (part: PageSlice, band?: string) => {
+      const h = part.repeatHeader
+      if (h && vertical) draw({ start: h.top, end: h.top + h.height, section }, i, true, band)
+      draw(part, i, false, band)
     }
-    const h = slice.repeatHeader
-    if (h && geoms[slice.section].vertical)
-      draw({ start: h.top, end: h.top + h.height, section: slice.section }, i, true)
-    draw(slice, i, false)
+    if (slice.regions && vertical)
+      slice.regions[0].columns.forEach((col, c) =>
+        window({ ...col, section }, ` .pv-col:nth-child(${c + 1})`),
+      )
+    else window(slice)
   })
   return rules.join('\n')
 }

@@ -140,6 +140,14 @@ export function editorControlChunk(path: string): string | undefined {
     )
   )
     return 'AnnotateBar'
+  // Annotate for AI (@gladoffice/annotate; ai.md, One Annotate), which the artboard and the PDF
+  // editor share: the state, the layer and the payload the artboard opens with as one chunk of
+  // about 3 KB, and the bar with the drawing of the pictures as another, on use. Exceptions to
+  // joining an existing chunk (AGENTS.md, pitfall 9): the artboard's own chunk of its bar (above)
+  // would bring the artboard's store into the PDF editor.
+  if (/\/packages\/annotate\/src\/(?:AnnotateBar\.svelte(?:\?|$)|draw\.ts$)/.test(path))
+    return 'annotate-bar'
+  if (/\/packages\/annotate\/src\//.test(path)) return 'annotate'
   // The Present button's menu (ShowMenu.svelte) and a selected chart's or diagram's controls
   // (ChartControls, SmartArtControls) are lazy parts with chunks of their own, an exception to joining
   // an existing chunk: both import lazy-parts.ts, and a named chunk that does makes Rollup
@@ -417,6 +425,14 @@ export const lightfieldEdit =
   /\/packages\/artboard\/src\/lightfield\/(?:LightFieldControls\.svelte|presets\.ts|insert\.ts)(?:\?|$)/
 
 /**
+ * Photos to pages (docs/spec/photo-film.md): what the Uploads panel and the assistant read of
+ * photos and music, with the panel's action, as ONE lazy chunk, `photo-film`, on first use; in
+ * no first open. The rest of `photos/` stays out: the assistant's ops hold it.
+ */
+export const photoFilm =
+  /\/packages\/artboard\/src\/(?:agent\/photo-host|components\/photos-to-pages|video\/heard-beat)\.ts$/
+
+/**
  * The code layer's leaf modules (docs/spec/code-layer.md, 9): the runner, the protocol, the
  * trust record, the script helpers and the canvas's code clock, as ONE lazy chunk,
  * `code-layer`, beside the components that load it on use (`CodeLive.svelte` when a code
@@ -594,7 +610,7 @@ export const upscaleCommands =
  * (`key-sections.ts`: the list, the command search), and the parts the Move tool's Align, the
  * shape tools' Rasterize and Smart Upscale share with the AI's layer tools (`align-offset.ts`,
  * `shape/drop-source.ts`), and the busy editor's inert walk (`editor/inert-except.ts`; out of
- * the first open) and the standalone modal's turn (`editor/modal-answer.ts`, which only on-use
+ * the first open), what draws a very large picture and lets its idle layers rest (`editor/large-view.ts`, `editor/rest-layers.ts`) and the standalone modal's turn (`editor/modal-answer.ts`, which only on-use
  * parts call), and what only the long actions import, on use: the paste (`paste.ts`), Remove
  * Background's merge (`cutout.ts`) and the PDF page picker (`formats/PdfPage.svelte`), and the
  * Brush settings panel with its dial and previews (`brush/BrushSettings.svelte`,
@@ -615,7 +631,7 @@ export const upscaleCommands =
  * joined a 287 KB Brotli chunk with three.js and Audio's encoders (2026-12-12).
  */
 export const imageOnUse =
-  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer|on-use)|packs\/on-use|frame-reach|key-sections|layer-rows|paste|cutout|brush\/(?:preview|choice|begin))\.ts$|(?:editor\/LayersColumn|LayerName|formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
+  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|large-view|rest-layers|inert-except|modal-answer|on-use)|packs\/on-use|frame-reach|key-sections|layer-rows|paste|cutout|brush\/(?:preview|choice|begin))\.ts$|(?:editor\/LayersColumn|LayerName|formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
 
 /**
  * The stroke engine and the small mask and shape helpers that the image ops of a batch recipe and
@@ -628,13 +644,13 @@ export const imagePaint =
   /\/packages\/image-editor\/src\/(?:selection-shapes|align-offset|shape\/drop-source|stroke|brush\/(?:media|presets|fields|bristles|grain|ink|random|wet))\.ts$/
 
 /**
- * A layer's pixels outside the canvas, and the document's steps that later parts take
+ * A layer's pixels outside the canvas, a layer at rest (`rest.ts`), and the document's steps that later parts take
  * (`doc-steps.ts`): a chunk of their own beside `long-actions`, which imports it:
  * the codec, the sizes and the texts import it too, and Batch convert, PDF and XPS reach those
  * without the editor. In `long-actions` it made that chunk theirs, so Rollup cut the editor's
  * first open in two (2 KB Brotli).
  */
-export const imageOutside = /\/packages\/image-editor\/src\/(?:outside|doc-steps|whole)\.ts$/
+export const imageOutside = /\/packages\/image-editor\/src\/(?:outside|doc-steps|rest|whole)\.ts$/
 
 /**
  * The picture document as the editor's first open and a batch recipe on the Convert page both
@@ -778,7 +794,7 @@ export const codeDiff = /\/(?:apps\/code\/src\/DiffView\.svelte|node_modules\/@c
  * reads: 0.6 KB less in one chunk than in five.
  */
 export const audioModelParts =
-  /\/packages\/audio-core\/src\/(?:model|label-moves|peaks|resample|effects|speakers|track-curves|source-media|project-fields|project-meta|mix|score-bytes)\.ts$/
+  /\/packages\/audio-core\/src\/(?:model|label-moves|peaks|resample|effects|speakers|track-curves|source-media|project-fields|project-meta|mix|recorded|score-bytes)\.ts$/
 
 /**
  * A sound file's tag reader and the one writer of Info into sound files (docs/format/

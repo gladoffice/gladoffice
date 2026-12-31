@@ -27,6 +27,8 @@ export {
 export type { PlatformOptions } from './platform'
 export { cloudHandle, setCloudHost } from './cloud-handle'
 export type { CloudHost } from './cloud-handle'
+export { setSiteSend, siteHandle } from './site-handle'
+export type { SiteSend } from './site-handle'
 export {
   PlatformError,
   PlatformCancelledError,
@@ -58,6 +60,7 @@ export type { AppCommand, WindowCommand } from './desktop'
 export type { DesktopBridgeChannel } from './desktop-network'
 import { cloudRecords } from './cloud-handle'
 import { CLOUD_STORAGE } from './cloud-build'
+import { siteRecords } from './site-handle'
 import { keepWhenStored, persistentStorageRequest } from './mobile'
 import { createPlatform } from './platform'
 import { IndexedDbStorage } from './storage'
@@ -67,6 +70,11 @@ import {
   isDesktopApp,
   isDesktopFrame,
 } from './desktop'
+/** the browser's own; the sites' records are nearest to it, as `cloudRecords` reads a handle in each */
+const browserStorage = () => {
+  const own = siteRecords(new IndexedDbStorage())
+  return CLOUD_STORAGE ? cloudRecords(own) : own
+}
 // the web asks to keep its data the first time it stores the user's (mobile.md, Keep local copies)
 export const platform = createPlatform(
   isDesktopApp()
@@ -74,10 +82,7 @@ export const platform = createPlatform(
     : isDesktopFrame()
       ? desktopFrameOptions()
       : {
-          storage: keepWhenStored(
-            CLOUD_STORAGE ? cloudRecords(new IndexedDbStorage()) : new IndexedDbStorage(),
-            persistentStorageRequest(),
-          ),
+          storage: keepWhenStored(browserStorage(), persistentStorageRequest()),
         },
 )
 export {

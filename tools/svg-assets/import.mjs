@@ -87,6 +87,7 @@ function indexEntry({ meta, width, height, text }, batch) {
     swatches: meta.swatches.length,
     colours: assetColours(text),
     poses: Object.keys(meta.poses ?? {}),
+    ...(meta.motions ? { motions: Object.keys(meta.motions) } : {}),
     batch,
   }
 }

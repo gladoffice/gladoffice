@@ -186,8 +186,8 @@ export const artboardOnUse: AfterOpenRule[] = [
     why: 'the .glad worker every .glad and .pptx save goes through, and the one slide size of every export to PowerPoint',
   },
   {
-    module: /\/packages\/artboard\/src\/export\/picture-metadata\.ts$/,
-    why: "what cuts the camera data of a photo's PowerPoint save and export, which fail without it",
+    module: /\/packages\/artboard\/src\/export\/(?:living-pptx|picture-metadata)\.ts$/,
+    why: 'what every PowerPoint save and export loads, which fail without it: it cuts the camera data of photos and makes a Living Photo a clip',
   },
   {
     module: /\/packages\/pptx-artboard\/src\/preset-player\.ts$/,
@@ -197,6 +197,12 @@ export const artboardOnUse: AfterOpenRule[] = [
   fontEmbedding,
   colorField,
 ]
+
+/** Slides' recorded talk in a .pptx (`onUseAfterOpen`; editors/design-slide-tools.md, PowerPoint) */
+export const talkOnUse: AfterOpenRule = {
+  module: /\/packages\/artboard\/src\/talk\/narration\.ts$/,
+  why: "what writes a deck's recorded talk as PowerPoint's narration, without which its .pptx save fails",
+}
 
 // Design's website parts (`onUseAfterOpen`): the idle on-use fetch and the offline copy
 export const websiteOnUse: AfterOpenRule = {
@@ -242,8 +248,8 @@ export const imageOnUse: AfterOpenRule[] = [
   },
   {
     module:
-      /\/packages\/image-editor\/src\/(?:(?:layer-keys|size\/fit-editor|text\/commit|layers\/(?:psd|composite)|formats\/(?:loss-text|save-options|ask-options|avif-native|bmp|ico))\.ts|formats\/Notice\.svelte)$/,
-    why: "the BMP and ICO writers, the layer ids of a .gladimage, a layered picture's fit to the editor's size, its text layers' fonts, a PSD's adjustment layers and their flattening (codec.ts, layered), the notice of what it or a flat save does not keep, Save As' options card and AVIF's page side (the desktop's native encoder or the formats Worker's), so a PSD opens and a JPEG, WebP or AVIF saves for the first time offline",
+      /\/packages\/image-editor\/src\/(?:(?:layer-keys|size\/fit-editor|text\/commit|layers\/(?:psd|composite)|formats\/(?:loss-text|deep|save-options|ask-options|avif-native|bmp|ico))\.ts|formats\/Notice\.svelte)$/,
+    why: "the BMP and ICO writers, the layer ids of a .gladimage, a layered picture's fit to the editor's size, its text layers' fonts, a PSD's adjustment layers and their flattening (codec.ts, layered), the notice of what it or a flat save does not keep, what tells whether a save keeps 16 bits a channel, Save As' options card and AVIF's page side (the desktop's native encoder or the formats Worker's), so a PSD opens and a JPEG, WebP or AVIF saves for the first time offline",
   },
   colorField,
 ]
@@ -256,8 +262,8 @@ export const imageOnUse: AfterOpenRule[] = [
 export const imageWorkerParts: AfterOpenRule[] = [
   {
     module:
-      /\/packages\/image-editor\/src\/(?:formats\/(?:gif-frames|gif|psd|gladimage|tga|tiff|png-info|finish|carry|losses|png-indexed|webp-lossless|avif-encode)|animation\/gif-out|size\/fit-editor)\.ts$/,
-    why: "the formats Worker's GIF, PSD, .gladimage, TGA and TIFF readers and writers, a PNG's Info and profile, the EXIF, XMP and profile a save of an opened file carries, its indexed PNG, lossless WebP and AVIF encoders and the fit of a decoded picture to the editor's size, so these open and save offline",
+      /\/packages\/image-editor\/src\/(?:formats\/(?:gif-frames|gif|psd|gladimage|tga|tiff|png-info|finish|carry|losses|deep-file|png-indexed|webp-lossless|avif-encode)|animation\/gif-out|size\/fit-editor)\.ts$/,
+    why: "the formats Worker's GIF, PSD, .gladimage, TGA and TIFF readers and writers, a PNG's Info and profile, the EXIF, XMP and profile a save of an opened file carries, its writer of 16 bits a channel, its indexed PNG, lossless WebP and AVIF encoders and the fit of a decoded picture to the editor's size, so these open and save offline",
   },
 ]
 
@@ -547,6 +553,10 @@ export const audioOnUse: AfterOpenRule[] = [
   {
     module: /\/(?:apps\/audio\/src\/score|packages\/music-library\/src\/preview\.svelte)\.ts$/,
     why: 'a score track (audio.md, Score tracks): its reader and the player whose Worker renders it, so a project with a song opens offline',
+  },
+  {
+    module: /\/(?:apps\/audio\/src\/SoundLayers\.svelte|packages\/audio-core\/src\/gladsound\.ts)$/,
+    why: 'a `.gladsound` and the panel of its layers (sound-effects.md), so one opens offline',
   },
 ]
 

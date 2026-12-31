@@ -3,7 +3,7 @@
 // outer glow, stroke and colour overlay, drawn from its alpha (times its mask) each time it is
 // composited, only for the box asked for, grown by the effects' reach.
 import { blurValues } from '../filters/blur'
-import type { Layer, LayerStyle } from '../pixels'
+import { partIn, type Layer, type LayerStyle } from '../pixels'
 
 type Box = [number, number, number, number]
 export type EffectName = keyof LayerStyle
@@ -105,14 +105,21 @@ export function styledBox(layer: Layer, width: number, height: number, box: Box)
   const w = ex1 - ex0
   const h = ey1 - ey0
   const n = w * h
-  const src = layer.pixels.data
+  const held = partIn(layer.pixels, [ex0, ey0, ex1, ey1])
+  // nothing in reach draws nothing
+  if (!held) return new Uint8ClampedArray((box[2] - box[0]) * (box[3] - box[1]) * 4)
+  const { data: src, width: stride } = held.from
+  // the source's pixel at (x, y) of the reach, inside its part
+  const [left, top] = [held.at[0] - ex0, held.at[1] - ey0]
+  const [right, bottom] = [held.at[2] - ex0, held.at[3] - ey0]
+  const at = (x: number, y: number) => ((held.y + y - top) * stride + held.x + x - left) * 4
   const mask = layer.mask?.visible ? layer.mask.pixels.data : null
   // the shape: alpha × mask, 0–1
   const shape = new Float32Array(n)
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
+  for (let y = top; y < bottom; y++)
+    for (let x = left; x < right; x++) {
       const p = (ey0 + y) * width + ex0 + x
-      let a = src[p * 4 + 3]! / 255
+      let a = src[at(x, y) + 3]! / 255
       if (mask && a > 0)
         a *= ((0.299 * mask[p * 4]! + 0.587 * mask[p * 4 + 1]! + 0.114 * mask[p * 4 + 2]!) / 255) * (mask[p * 4 + 3]! / 255)
       shape[y * w + x] = a
@@ -174,7 +181,7 @@ export function styledBox(layer: Layer, width: number, height: number, box: Box)
       const q = y * w + x
       const a = shape[q]!
       if (!a) continue
-      const p = ((ey0 + y) * width + ex0 + x) * 4
+      const p = at(x, y)
       const i = q * 4
       for (let j = 0; j < 3; j++) {
         const c = src[p + j]! / 255

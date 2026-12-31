@@ -15,3 +15,7 @@ export function contrastRatio(a: Channels, b: Channels): number {
   const [one, two] = [relativeLuminance(a), relativeLuminance(b)]
   return (Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05)
 }
+
+/** What a text needs to be read easily: 3:1 is enough from 18 pt, or 14 pt bold; 4.5:1 below. */
+export const contrastNeeded = (points: number, bold: boolean): number =>
+  points >= 18 || (bold && points >= 14) ? 3 : 4.5

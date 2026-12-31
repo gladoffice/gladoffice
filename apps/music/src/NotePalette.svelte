@@ -19,7 +19,7 @@
 
 <script lang="ts">
   import type { VoiceNo } from '@gladoffice/music-core'
-  import { toggleTie, toggleTriplet, type EditResult } from './entry'
+  import { INPUT_VOICES, toggleTie, toggleTriplet, type EditResult } from './entry'
   import type { Address, MusicController } from './controller.svelte'
   import type { Params } from '@gladoffice/i18n'
 
@@ -82,7 +82,7 @@
 
 <div class="music-palette" role="toolbar" aria-label={t('notePalette')}>
   <div class="music-group" role="group" aria-label={t('voice')}>
-    {#each [1, 2] as const as v (v)}
+    {#each INPUT_VOICES as v (v)}
       <button
         type="button"
         class="music-tool music-voice"

@@ -529,6 +529,7 @@ function tableNode(
               colwidth: widthPx ? widthPx.slice(start, start + colspan) : null,
               gridGap: cell.gridGap ?? false,
               cellMar: cell.cellMarTwips ?? null,
+              styleCellMar: cell.styleMarTwips ?? null,
               textDirection: cell.textDirection ?? null,
               noWrap: cell.noWrap ?? null,
               noWrapSpill: cell.noWrapSpill ?? false,

@@ -174,6 +174,7 @@ export const CONFIRM_KEYS: Record<DestructiveKind, AgentPanelKey> = {
   'overwrite-file': 'confirmOverwriteFile',
   'use-other-tab': 'confirmUseOtherTab',
   'generate-picture': 'confirmGeneratePicture',
+  'change-picture': 'confirmChangePicture',
 }
 /** The wording of a `delete-content` notice that says what it counts. */
 export const CONFIRM_UNIT_KEYS: Record<DestructiveUnit, AgentPanelKey> = {
@@ -273,6 +274,12 @@ const PROVIDER_ERROR_KEYS: Record<ProviderErrorKind, AgentPanelKey> = {
   network: 'providerUnreachable',
   endpoint: 'providerError',
 }
+/** What the status line says while the model shows no text yet. */
+export const PHASE_TEXT = {
+  thinking: 'phaseThinking',
+  'tool-input': 'phaseWritingStep',
+  waiting: 'phaseWaiting',
+} as const satisfies Record<string, AgentPanelKey>
 export function agentPanelBusy(status: AgentSessionSnapshot['status']): boolean {
   return ['preparing', 'running', 'stopping'].includes(status)
 }

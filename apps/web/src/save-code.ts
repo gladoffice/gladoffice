@@ -13,9 +13,10 @@ type Named = Record<string, string>
 /**
  * `formats`: those written by code from `starts`, modules on the page and in every worker that
  * saves. What a save loads it loads from one of them or from what they load: the walk follows no
- * other module of the opening. `leaves`: modules they load that no save runs. `idle`: modules only its `formats` need, which
- * come after ten idle seconds and which a metered line's first edit does not fetch. `online`:
- * formats whose writer is not kept, so that a save is refused. `never`: formats only opened.
+ * other module of the opening. `leaves`: modules they load that no save runs, or that one does
+ * without. `idle`: modules only its `formats` or few documents need, which come after ten idle
+ * seconds and which a metered line's first edit does not fetch. `online`: formats whose writer
+ * is not kept, so that a save is refused. `never`: formats only opened.
  */
 export interface KindSaves {
   formats: readonly string[]
@@ -42,6 +43,8 @@ export function savedFormats(kind: string): string[] {
 
 const converter = 'the office converter, a large download of its own'
 const aac = 'M4A, whose AAC encoder only the installed app keeps (docs/spec/audio.md, Budgets)'
+const talkIsM4a = "a recorded talk's voice is M4A"
+const livingClip = 'the video export: without it a save keeps a Living Photo as its photo'
 const notText = { encoding: 'no text file' }
 const newScore = 'opens as a new score'
 const soundOnly = 'its sound opens as a new file'
@@ -156,6 +159,24 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
       'packages/pptx-artboard/src/save-elements.ts',
       'packages/pptx-artboard/src/pptxSave.worker.ts',
     ],
+    leaves: {
+      ...glad.leaves,
+      'packages/artboard/src/export/video/index.ts': livingClip,
+      'packages/artboard/src/export/video/encoder.ts': livingClip,
+      'packages/artboard/src/export/video/living-picture.ts': livingClip,
+      // without it the save goes on and names the Voice recording as left out
+      'packages/audio-core/src/encoders/m4a.ts': aac,
+      'packages/audio-core/src/encoders/mp3.ts': talkIsM4a,
+      'packages/audio-core/src/flac.ts': talkIsM4a,
+      'packages/audio-core/src/project-media.ts': talkIsM4a,
+    },
+    idle: {
+      formats: [],
+      modules: {
+        'packages/artboard/src/talk/narration.ts':
+          "a recorded talk as PowerPoint's narration, with Mediabunny: few decks have one",
+      },
+    },
     online: { ppt: converter, odp: converter },
   },
   design: glad,
@@ -245,7 +266,7 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
     never: { encoding: 'always written in UTF-8' },
   },
   audio: {
-    formats: ['wav', 'flac', 'mp3', 'ogg', 'opus', 'gladaudio', 'recovery'],
+    formats: ['wav', 'flac', 'mp3', 'ogg', 'opus', 'gladaudio', 'gladsound', 'recovery'],
     starts: [
       'apps/audio/src/project.ts',
       'apps/audio/src/sound-info.ts',

@@ -87,7 +87,8 @@ import { GUIDE_TOOL } from '@gladoffice/platform/op-catalog'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { DOCS_RENDER, type DocsPagePreview } from './render-tool'
 import { READS, STORE_WRITES, WRITES } from './tool-lists'
-import { hasTextsOp, textsPage, textsToWrite, type DocumentTexts } from './texts-tool'
+import { hasTextsOp, textsPage, textsToWrite } from '@gladoffice/i18n/texts-op'
+import type { DocumentTexts } from '../translate-document'
 import {
   REFERENCE_TOOLS,
   executeReferenceTool,
@@ -607,7 +608,12 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     }
     if (call.name === 'apply_ops' && hasTextsOp(call.input.ops) && options.texts) {
       const summary = t('ribbonTranslate')
-      const texts = textsToWrite(call.input, !!edits.ranges || !!options.getTrack?.())
+      const texts =
+        call.input.dryRun === true
+          ? 'writeTexts has no dry run.'
+          : edits.ranges || options.getTrack?.()
+            ? 'writeTexts writes the whole document, and not with Track Changes on.'
+            : textsToWrite(call.input.ops, 'apply_ops')
       const written = typeof texts === 'string' ? texts : await options.texts.write(texts)
       gate()
       if (typeof written === 'string')

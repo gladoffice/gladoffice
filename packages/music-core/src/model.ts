@@ -12,6 +12,8 @@ import type { VoiceData } from './synth/voice-data'
 import type { LyricVersions } from './lyric-versions'
 import type { MusicReference } from './reference'
 import type { TrackCurves } from './curves'
+import type { TrackTab } from './tab'
+import { MONOPHONIC } from './monophonic'
 import type { Metadata } from '@gladoffice/gladformat/metadata'
 
 export const MUSIC_MIME = 'application/vnd.gladoffice.music+json'
@@ -188,6 +190,8 @@ export interface NoteEvent {
   arp?: Arpeggio
   /** the velocity of each `chord` pitch, in its order */
   chordVel?: number[]
+  /** 2.2: the tab string chosen for each pitch, 0 where the rule chooses (tab.ts) */
+  strings?: number[]
   /** sustain pedal marks inside the event */
   pedalAt?: PedalAt[]
   /** sung syllables, one per verse, in verse order */
@@ -349,6 +353,8 @@ export interface Track {
   clef?: TrackClef
   /** 2.2, notes tracks: semitones it sounds from where it is written (format-ops.md, Tracks › Written key) */
   transpose?: number
+  /** 2.2, notes tracks: the tablature under its staff (tab.ts) */
+  tab?: TrackTab
   /** 2.1: the part this track is a staff of; neighbours sharing it are a grand staff (docs/format/gladmusic.md, Tracks) */
   part?: string
   extensions?: Extensions
@@ -631,105 +637,15 @@ const CORE_PRESETS = {
   stringPad: { range: [28, 96], params: CORE_VOICES.stringPad.params },
 } satisfies Record<string, { range: [number, number]; params: Record<string, ParamSpec> }>
 
-/** Single-line playing constraint, separate from the synthesizer's ability to sum pitches. */
-const MONOPHONIC = {
-  epiano: false,
-  pluck: false,
-  pad: false,
-  bass: false,
-  kick: false,
-  snare: false,
-  hat: false,
-  organ: false,
-  bell: false,
-  squareLead: false,
-  stringPad: false,
-  harpsichord: false,
-  celesta: false,
-  musicBox: false,
-  vibraphone: false,
-  marimba: false,
-  xylophone: false,
-  glockenspiel: false,
-  nylonGuitar: false,
-  steelGuitar: false,
-  cleanGuitar: false,
-  distortionGuitar: false,
-  fingerBass: false,
-  slapBass: false,
-  harp: false,
-  banjo: false,
-  mandolin: false,
-  ukulele: false,
-  oud: false,
-  kora: false,
-  charango: false,
-  sitar: false,
-  koto: false,
-  guzheng: false,
-  pipa: false,
-  violin: true,
-  cello: true,
-  erhu: true,
-  fiddle: true,
-  flute: true,
-  dizi: true,
-  shakuhachi: true,
-  quena: true,
-  ney: true,
-  clarinet: true,
-  saxophone: true,
-  harmonica: false,
-  trumpet: true,
-  brassSection: false,
-  frenchHorn: true,
-  trombone: true,
-  tuba: true,
-  accordion: false,
-  bandoneon: false,
-  bagpipe: true,
-  sawLead: false,
-  supersaw: false,
-  sub808: false,
-  fmBass: false,
-  choir: false,
-  singer: true,
-  singerHigh: true,
-  clap: false,
-  shaker: false,
-  tambourine: false,
-  toms: false,
-  kickDrum: false,
-  snareDrum: false,
-  crash: false,
-  ride: false,
-  hiHat: false,
-  cowbell: false,
-  woodblock: false,
-  triangle: false,
-  congas: false,
-  bongos: false,
-  djembe: false,
-  cajon: false,
-  tabla: false,
-  taiko: false,
-  timpani: false,
-  gong: false,
-  steelpan: false,
-  piano: false,
-  viola: true,
-  doubleBass: true,
-  stringSection: false,
-} satisfies Record<keyof typeof CORE_PRESETS | keyof typeof VOICES, boolean>
-
 const registry = { ...CORE_PRESETS, ...VOICES }
+const monophonic: Record<keyof typeof registry, boolean> = MONOPHONIC
 export const PRESETS = Object.fromEntries(
   Object.entries(registry).map(([name, preset]) => [
     name,
     {
       range: preset.range,
       params: preset.params,
-      monophonic: MONOPHONIC[name as keyof typeof registry],
+      monophonic: monophonic[name as keyof typeof registry],
     },
   ]),
 ) as Record<

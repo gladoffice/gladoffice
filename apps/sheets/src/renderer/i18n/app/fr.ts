@@ -415,6 +415,8 @@ export const fr = {
   appPictureTooLarge: 'Les images de plus de 20 Mo ne sont pas prises en charge.',
   appPictureBadType: 'Seules les images PNG, JPEG ou GIF sont prises en charge.',
   appPictureInserted: "Image insérée — écrite dans le fichier à l'enregistrement (⌘S).",
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: "Un tableau nécessite une ligne d'en-tête plus au moins une ligne de données.",
   appTableTotalsRow: 'La ligne des totaux d’un tableau ne peut être ni supprimée ni déplacée.',
   appTableMoveAcrossSheets:
@@ -579,6 +581,8 @@ export const fr = {
     'L’enregistrement au format .xls ou .ods nécessite le convertisseur de documents, qui n’est pas disponible ici.',
   appOpened: '{name} ouvert — les modifications de cellules se réenregistrent avec ⌘S.',
   appOpenFailed: "Impossible d'ouvrir le classeur.",
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut:
     'Seule une partie de ce fichier a été ouverte : une feuille peut contenir au maximum 1 048 576 lignes et 16 384 colonnes.',
   appGladsheetInvalid: 'Impossible de lire ce classeur GladOffice : {details}',
@@ -1228,6 +1232,7 @@ export const fr = {
   appTranslate: 'Traduire',
   appGroupLanguage: 'Langue',
   appTranslateTitle: "Traduire la sélection avec l'IA",
+  appTranslateDocument: 'Translate document…',
   appNewCommentDetail: 'Ajouter ou modifier',
   appDeleteLabel: 'Supprimer',
   appNoteAtSelection: 'Note à la sélection',

@@ -96,12 +96,6 @@
       ]
     }
   ],
-  "comingConversions": [
-    {
-      "text": "פתיחת קובצי MuseScore מסוג `.mscz` תתווסף בקרוב.",
-      "coming": true
-    }
-  ],
   "faq": [
     {
       "q": "האם אפשר לפתוח קובץ MIDI ולראות אותו כתווים?",

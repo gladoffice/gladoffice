@@ -63,30 +63,34 @@
     {
       "glyph": "pen-tool",
       "title": "Pen, laser and blank screen",
-      "text": "During the show, draw on a slide with the pen, point with the laser pointer, or blank the screen with B or W. You can also rehearse timings and build custom slide shows.",
+      "text": "During the show, draw on a slide with the pen or the highlighter, point with the laser pointer, or blank the screen with B or W. At the end the app asks whether to keep your ink on the slides. You can also rehearse timings and build custom slide shows.",
       "src": [
         "docs/spec/editors.md › Slide show tools",
-        "packages/artboard/src/i18n/en.ts 'Rehearse timings' 'Custom slide show…'"
+        "packages/artboard/src/i18n/en.ts 'Rehearse timings' 'Custom slide show…'",
+        "docs/spec/editors/design-slide-tools.md › Highlighter, Keeping ink"
       ]
     },
     {
       "glyph": "sparkles",
       "title": "Animations, transitions and Morph",
-      "text": "Add entrance, emphasis, exit and motion path animations, page transitions, and Morph, which moves matching objects from one slide to the next.",
+      "text": "Add entrance, emphasis, exit and motion path animations, page transitions, and Morph, which moves matching objects from one slide to the next. Switch on **Timeline** in the Animate panel to time a slide on a clock instead: the show plays to each pause point and waits there for your click.",
       "src": [
         "docs/spec/editors.md › Emphasis and exit animations",
         "docs/spec/editors.md › Motion paths",
-        "docs/spec/editors.md › Morph"
+        "docs/spec/editors.md › Morph",
+        "docs/spec/editors/design-animation.md › Animated presentations"
       ]
     },
     {
       "glyph": "table",
       "title": "Tables, charts, SmartArt and equations",
-      "text": "Insert tables and charts, SmartArt diagrams such as Basic Process and Organization Chart, and equations typed in LaTeX.",
+      "text": "Insert tables and charts, SmartArt diagrams such as Basic Process and Organization Chart, mind maps, flowcharts, and equations typed in LaTeX.",
       "src": [
         "docs/spec/editors.md › Tables",
         "docs/spec/editors.md › Charts",
-        "packages/artboard/src/i18n/en.ts SmartArt 'Organization Chart' Equation LaTeX"
+        "packages/artboard/src/i18n/en.ts SmartArt 'Organization Chart' Equation LaTeX",
+        "docs/spec/diagrams.md",
+        "packages/artboard/src/i18n/en.ts Mind map, Flowchart"
       ]
     },
     {
@@ -156,6 +160,40 @@
       "src": [
         "docs/spec/editors/presentation.md › Opening PowerPoint files (an opened presentation requests nothing from another origin)"
       ]
+    },
+    {
+      "glyph": "mic",
+      "title": "Record your talk",
+      "text": "Present › **Record…** records your voice while you present, and your camera picture if you tick **Camera**. The recording is kept in the presentation: play it, record one slide again, export it as a video, or open it as a video to edit it. Saved as `.pptx`, it becomes PowerPoint's own narration with the slide timings.",
+      "src": ["docs/spec/editors/design-slide-tools.md › Record a talk (Slides, Beta)"]
+    },
+    {
+      "glyph": "monitor-smartphone",
+      "title": "Phone remote",
+      "text": "In the desktop app, **Phone remote** in presenter view shows a QR code. A phone on the same network then turns the slides, shows the slide and your notes, and points with your finger as the laser. The connection is not encrypted: anyone who can watch the network can see the slides and notes, so use one you trust.",
+      "src": [
+        "docs/spec/phone-remote.md › What the user does",
+        "docs/spec/phone-remote.md › Security"
+      ]
+    },
+    {
+      "glyph": "file-check",
+      "title": "Check the design and accessibility",
+      "text": "**File › Check design** lists text that does not fit, weak contrast, uneven gaps and empty picture frames; many findings have a **Fix** button. **File › Check accessibility** looks for slides without a title, pictures without alternative text and text read in the wrong order. Press a finding to go to it.",
+      "src": [
+        "docs/spec/editors/design-editing.md › Check design (Slides, Design)",
+        "docs/spec/document-accessibility.md › Part D: presentations"
+      ]
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI assistant and translation",
+      "text": "With your own AI provider connected, the assistant drafts and edits slides, and **Translate document…** makes a copy of the deck in another language, with its layout, notes and charts. **Generate a picture…** in the Elements panel asks OpenAI, Google Gemini or OpenRouter for a picture; that provider receives your description and charges you for it.",
+      "src": [
+        "docs/spec/translate-document.md › What the user does",
+        "docs/spec/generated-pictures.md › Providers",
+        "docs/spec/generated-pictures.md › What the user does"
+      ]
     }
   ],
   "sections": [
@@ -175,13 +213,17 @@
       "paragraphs": [
         "A new presentation saves as `.glad`, the GladOffice format that keeps everything the editor can do. A presentation you opened from PowerPoint saves as PowerPoint. You can always export the other one: PowerPoint from File › Export design, or **Project file** for `.glad`.",
         "Some things exist only in `.glad`: for example font weights other than regular and bold, and the typewriter animation, which becomes a wipe in PowerPoint. The export tells you how many elements it could not write.",
-        "An MP4 export gets AAC sound, also in browsers without an AAC encoder of their own, such as Firefox."
+        "An MP4 export gets AAC sound, also in browsers without an AAC encoder of their own, such as Firefox.",
+        "When you save a copy or export a deck whose fonts this computer does not have, a notice names them and the similar fonts they are shown in. The file keeps the original font names.",
+        "Some animations cannot be run by clicks in PowerPoint, for example one that goes on over a pause point. The export names those slides and offers them **As video clips**: they look right, but nothing on them can be edited in PowerPoint."
       ],
       "src": [
         "docs/spec/editors/presentation.md › Opening PowerPoint files",
         "docs/spec/pptx-mapping.md › Lossy on export",
         "packages/artboard/src/i18n/en.ts '{count} elements could not be exported to PowerPoint'",
-        "docs/spec/video.md › 4. Sound in the preview and in the export (MP4 sound is AAC)"
+        "docs/spec/video.md › 4. Sound in the preview and in the export (MP4 sound is AAC)",
+        "docs/spec/fonts.md (When the file is written)",
+        "docs/spec/editors/design-animation.md › PowerPoint, a clip for each segment"
       ]
     }
   ],

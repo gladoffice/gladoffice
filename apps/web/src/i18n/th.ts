@@ -620,10 +620,10 @@ export default {
   appUpdatesMode_auto: 'ตรวจหาและติดตั้งอัตโนมัติ',
   appUpdatesMode_notify: 'ตรวจหาแล้วแจ้งให้ฉันทราบ',
   appUpdatesMode_off: 'ไม่ตรวจหา',
-  appUpdatesDebApt:
-    'ติดตั้งจากแพ็กเกจ .deb แล้ว: ตัวปรับปรุงซอฟต์แวร์ของระบบจะติดตั้งเวอร์ชันใหม่ให้',
-  appUpdatesDebManual:
-    'ติดตั้งจากแพ็กเกจ .deb แล้ว: GladOffice จะแจ้งเมื่อมีเวอร์ชันใหม่พร้อมลิงก์ดาวน์โหลด',
+  appUpdatesPackageSystem:
+    'ติดตั้งจากแพ็กเกจ {package} แล้ว: ตัวปรับปรุงซอฟต์แวร์ของระบบจะติดตั้งเวอร์ชันใหม่ให้',
+  appUpdatesPackageManual:
+    'ติดตั้งจากแพ็กเกจ {package} แล้ว: GladOffice จะแจ้งเมื่อมีเวอร์ชันใหม่พร้อมลิงก์ดาวน์โหลด',
   appUpdatesDmgManual:
     'ติดตั้งจาก .dmg แล้ว: GladOffice จะแจ้งเมื่อมีเวอร์ชันใหม่พร้อมลิงก์ดาวน์โหลด',
   updateSettingTitle: 'ต้องการให้ GladOffice อัปเดตอย่างไร',
@@ -641,7 +641,7 @@ export default {
   appStorageClearCachedWithSize: 'ล้างเทมเพลต ฟอนต์ รูปภาพ และเพลงที่แคชไว้ (ประมาณ {size})',
   appUninstall_nsis:
     'Windows: การตั้งค่า › แอป › แอปที่ติดตั้ง แล้วเลือก GladOffice › ถอนการติดตั้ง',
-  appUninstall_deb: 'Linux (.deb): เรียกใช้ {command} ในเทอร์มินัล',
+  appUninstall_command: 'Linux ({package}): เรียกใช้ {command} ในเทอร์มินัล',
   appUninstall_appimage: 'Linux (AppImage): ลบไฟล์ AppImage',
   appUninstall_dmg: 'macOS: ออกจาก GladOffice แล้วย้ายจากโฟลเดอร์แอปพลิเคชันไปที่ถังขยะ',
   guideTitle_chrome: 'Chrome บนคอมพิวเตอร์',
@@ -695,12 +695,14 @@ export default {
   saveFormat_glad: 'ดีไซน์ GladOffice (.glad)',
   saveFormat_site: 'Website Design (.glad)',
   saveFormat_video: 'Video Design (.glad)',
+  saveFormat_deck: 'Presentation Design (.glad)',
   saveFormat_gladdoc: 'เอกสาร GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'โฟลเดอร์เอกสาร GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'สเปรดชีต GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'โฟลเดอร์สเปรดชีต GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'โฟลเดอร์ดีไซน์ GladOffice (.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'โปรเจกต์เสียง GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'โฟลเดอร์โปรเจกต์เสียง GladOffice (.gladaudio)',
   saveFormat_gladimage: 'รูปภาพแบบมีเลเยอร์ของ GladOffice (.gladimage)',

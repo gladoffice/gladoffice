@@ -74,6 +74,8 @@ export default {
     'Hanya bahagian terkemudian pelaksanaan ini yang dibuat asal. Gunakan Buat Asal pada editor untuk selebihnya.',
   partlyUndone: 'Sebahagian dibuat asal',
   confirmUnchecked: 'Editor tidak dapat menyemak apa yang akan diubah oleh tindakan ini.',
+  confirmChangePicture:
+    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
     'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'Baca dan ubah tab lain: “{name}”',
@@ -138,4 +140,6 @@ export default {
   listenAfter: 'Selepas',
   listenKeep: 'Kekalkan',
   listenDiscard: 'Buang',
+  phaseWaiting: 'The provider’s rate limit was reached. Trying again after {seconds} s…',
+  rateLimitWait: 'The provider’s rate limit was reached. It takes requests again in {minutes} min.',
 } satisfies AgentPanelStrings

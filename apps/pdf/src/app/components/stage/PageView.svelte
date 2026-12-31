@@ -16,6 +16,7 @@
   import { documentStore } from '@/app/stores/documentStore';
   import { cancelRender, enqueueRender, RenderCancelled } from '@/app/render/renderQueue';
   import { renderPageBitmap } from '@/app/render/pageMirror';
+  import { annotateSlot } from '@/app/annotate/slot.svelte';
   import EditOverlay from '@/app/editor/components/EditOverlay.svelte';
   import LinkLayer from './LinkLayer.svelte';
   import TextLayer from './TextLayer.svelte';
@@ -211,6 +212,10 @@
       cssScale={cssWidth / info.width}
       paintedRevision={paintCount}
     />
+  {/if}
+  {#if active && annotateSlot.parts}
+    {@const { Layer } = annotateSlot.parts}
+    <Layer pageIndex={info.index} zoom={cssWidth / info.width} {revision} />
   {/if}
 </div>
 

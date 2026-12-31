@@ -2,8 +2,20 @@
 // What moving a large layer costs (docs/spec/image-editor.md, Tools › Move): a move by whole
 // pixels copies its pixels, and nothing is sampled for a selection that is not there.
 import { expect, it, vi } from 'vitest'
+import { PictureDoc } from '../src/doc'
+import { movedOut } from '../src/outside'
 import { blank, sample } from '../src/pixels'
-import { boxQuad, flipH, scale, transformPixels, type Box, type Quad } from '../src/transform'
+import {
+  boxQuad,
+  flipH,
+  rotate,
+  scale,
+  transformPixels,
+  type Box,
+  type Point,
+  type Quad,
+} from '../src/transform'
+import { contentBounds, copyOver, splitWhole, wholeLayer, type Outside } from '../src/whole'
 
 vi.mock('../src/pixels', async (actual) => {
   const real = await actual<typeof import('../src/pixels')>()
@@ -33,7 +45,8 @@ it.each([
   expect(sample).not.toHaveBeenCalled()
   // a billionth of a pixel off takes the sampled way
   const reference = transformPixels(sampled, selected, box, by(dx + 1e-9, dy))
-  expect(sample).toHaveBeenCalled()
+  // (the pixels are sampled in place, a selection by `sample`)
+  if (selected) expect(sample).toHaveBeenCalled()
   // by alpha: a pixel that does not show may hold any colour
   const shown = ({ data }: typeof copied) =>
     [...data].map((v, i) => (i % 4 === 3 ? v : (v * data[i | 3]!) / 255))
@@ -59,4 +72,36 @@ it('a scaled layer without a selection samples each pixel once', () => {
   vi.mocked(sample).mockClear()
   transformPixels(picture(), null, box, scale(boxQuad(box), 0.5, 0.5, [2, 1]))
   expect(vi.mocked(sample).mock.calls.length).toBeLessThanOrEqual(5 * 4)
+})
+
+it('the free transform of a cropped layer gives what the uncropped picture gives', () => {
+  // the picture at (8, 7) of a canvas that holds all of it, and cropped to 6 × 5 at (4, 3) of it
+  const room = blank(40, 36)
+  copyOver(room, 0, 0, picture(), 8, 7)
+  const cut = splitWhole({ x: -4, y: -3, pixels: picture() }, 6, 5)
+  const doc = new PictureDoc(6, 5, cut.pixels)
+  const layer = Object.assign(doc.layers[0]!, { outside: cut.outside })
+  const at = contentBounds(layer)!
+  const quad = rotate(boxQuad(at), 30)
+  const moving = { layer, base: cut.pixels.data.slice(), mask: null, box: at, copy: false }
+  movedOut(doc, moving, quad, false)
+  const made = wholeLayer({
+    pixels: layer.pixels,
+    outside: (moving as { outside?: Outside }).outside,
+  })
+
+  const by = ([x, y]: Point): Point => [x + 12, y + 10]
+  const [[x0, y0], , [x1, y1]] = boxQuad(at).map(by) as Quad
+  transformPixels(room, null, [x0, y0, x1, y1], quad.map(by) as Quad)
+  const shown = (p: typeof room, dx: number, dy: number) => {
+    const out: string[] = []
+    for (let y = 0; y < p.height; y++)
+      for (let x = 0; x < p.width; x++) {
+        const px = p.data.subarray((y * p.width + x) * 4, (y * p.width + x) * 4 + 4)
+        if (px[3]) out.push(`${x + dx},${y + dy}: ${px.join()}`)
+      }
+    return out
+  }
+  expect(shown(made.pixels, made.x, made.y)).toEqual(shown(room, -12, -10))
+  expect(made.pixels.width).toBeGreaterThan(6)
 })

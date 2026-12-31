@@ -75,6 +75,8 @@ export default {
     'Cofnięto tylko późniejszą część tego zadania. Resztę cofnij poleceniem Cofnij w edytorze.',
   partlyUndone: 'Cofnięto częściowo',
   confirmUnchecked: 'Edytor nie mógł sprawdzić, co zmieni ta czynność.',
+  confirmChangePicture:
+    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
     'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'Odczytaj i zmień inną kartę: „{name}”',
@@ -139,4 +141,6 @@ export default {
   listenAfter: 'Po',
   listenKeep: 'Zachowaj',
   listenDiscard: 'Odrzuć',
+  phaseWaiting: 'The provider’s rate limit was reached. Trying again after {seconds} s…',
+  rateLimitWait: 'The provider’s rate limit was reached. It takes requests again in {minutes} min.',
 } satisfies AgentPanelStrings

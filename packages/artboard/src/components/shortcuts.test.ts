@@ -7,7 +7,7 @@ import { builtinLayouts } from '../layouts/layouts'
 import { createDocument, createText } from '../utils/factory'
 import { bindShortcuts } from './shortcuts'
 import { ui } from './uiState.svelte'
-import { annotate } from '../annotate/state.svelte'
+import { annotate } from '@gladoffice/annotate/state'
 import { preview } from './responsive/preview.svelte'
 
 let unbind: (() => void) | undefined

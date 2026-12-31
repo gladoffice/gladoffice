@@ -16,6 +16,7 @@ export const lazyParts = {
   headerFooter: lazyPart(() => import('./dialogs/HeaderFooterDialog.svelte')),
   customShows: lazyPart(() => import('./dialogs/CustomShowsDialog.svelte')),
   recordTalk: lazyPart(() => import('./dialogs/RecordTalkDialog.svelte')),
+  recordScreen: lazyPart(() => import('./dialogs/RecordScreenDialog.svelte')),
   zoom: lazyPart(() => import('./dialogs/ZoomDialog.svelte')),
   equation: lazyPart(() => import('./dialogs/EquationDialog.svelte')),
   removeBackground: lazyPart(() => import('./dialogs/RemoveBackgroundDialog.svelte')),
@@ -34,6 +35,7 @@ export const lazyParts = {
   presenter: lazyPart(() => import('./dialogs/PresenterView.svelte')),
   // the desktop app only (docs/spec/phone-remote.md)
   phoneRemote: lazyPart(() => import('./show/PhoneRemote.svelte')),
+  presentPhone: lazyPart(() => import('./show/PresentPhonePanel.svelte')),
   sorter: lazyPart(() => import('./canvas/SlideSorter.svelte')),
   outline: lazyPart(() => import('./canvas/OutlineView.svelte')),
   chartData: lazyPart(() => import('./toolbar/ChartDataDialog.svelte')),
@@ -42,6 +44,10 @@ export const lazyParts = {
   lineControls: lazyPart(() => import('./toolbar/LineControls.svelte')),
   // a selected SmartArt diagram's node panel (docs/spec/smartart.md, Node panel)
   smartArtControls: lazyPart(() => import('./toolbar/SmartArtControls.svelte')),
+  // the infographics a selected table can become (design-objects.md, A table as an infographic),
+  // and the Layout menu's suggestions (design-editing.md, Suggested layouts)
+  infographics: lazyPart(() => import('./pickers/TableInfographics.svelte')),
+  suggestedLayouts: lazyPart(() => import('./pickers/SuggestedLayouts.svelte')),
   // a selected map's panel and the map code and data it loads (docs/spec/map-element.md, 4)
   mapControls: lazyPart(() => import('../map/MapControls.svelte')),
   showMenu: lazyPart(() => import('./toolbar/ShowMenu.svelte')),
@@ -84,14 +90,14 @@ export const lazyParts = {
   // since only a test folded in this module drops the import() before Vite loads the panel and
   // emits its Detect worker (an imported FEATURE_LIVING folds too late for workers).
   living:
-    typeof __GLADOFFICE_FEATURE_LIVING__ !== 'undefined' &&
-    __GLADOFFICE_FEATURE_LIVING__ === 'on' &&
+    (typeof __GLADOFFICE_FEATURE_LIVING__ === 'undefined' ||
+      __GLADOFFICE_FEATURE_LIVING__ !== 'off') &&
     FEATURE_LIVING
       ? lazyPart(() => import('./panels/living/LivingPanel.svelte'))
       : null,
   livingOverlay:
-    typeof __GLADOFFICE_FEATURE_LIVING__ !== 'undefined' &&
-    __GLADOFFICE_FEATURE_LIVING__ === 'on' &&
+    (typeof __GLADOFFICE_FEATURE_LIVING__ === 'undefined' ||
+      __GLADOFFICE_FEATURE_LIVING__ !== 'off') &&
     FEATURE_LIVING
       ? lazyPart(() => import('./panels/living/LivingOverlay.svelte'))
       : null,

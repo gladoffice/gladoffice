@@ -12,6 +12,7 @@ import {
   setMarkRevisions,
   setPPrChange,
   stripPPrChange,
+  withPPrChild,
   symbolGlyph,
   symbolPuaChar,
   type Block,
@@ -31,7 +32,7 @@ import { parseTextOutlineAttr } from '../text-outline'
 import { parseGlowAttr, parseTextEffectAttr } from '../text-effects'
 import type { PmMark, PmNode } from '../convert'
 import { FLAG_MARKS } from '../revision-fields'
-import { WRAPPER_MARKS } from './to-pm-inline'
+import { runMarks, WRAPPER_MARKS } from './to-pm-inline'
 import { keptKey, keptLink, keptRun } from './run-kept'
 import { indentSame, normalizedFormat } from './signatures'
 import { unitsFormat } from '../para-units'
@@ -51,8 +52,8 @@ function withOldUnits(change: string, { format, rawPPr }: Block): string {
 /**
  * High-fidelity pPr passthrough for in-place paragraph edits: text-only edits
  * reuse the original <w:pPr> bytes verbatim; format edits merge the six
- * format-model children into it (everything else keeps its bytes). Structure
- * changes (type / style / list) fall back to a full rebuild around the section break.
+ * format-model children into it (everything else keeps its bytes). On a structure
+ * change (type / style / list) the writer replaces what names the structure.
  */
 export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
   // the reader gives a list item no level
@@ -83,19 +84,23 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
     return
   }
   const formatSame = sameFormat(original.format, generated.format)
-  if (!structureSame) {
-    const sectPr = firstElement(original.rawPPr, 'w:sectPr')
-    if (sectPr) generated.sectPr = sectPr
-    generated.format = withKeptUnits(generated.format, ownUnits(original.format, original.rawPPr))
-    return
-  }
-  let rawPPr = formatSame
-    ? original.rawPPr
-    : mergePPrFormat(
-        original.rawPPr,
-        { ...unmodelledFormat(original.format, generated.format), ...generated.format },
-        original.format,
-      )
+  // the old style's direction, characters and lines do not come along
+  const was = structureSame
+    ? original.format
+    : { ...ownUnits(original.format, original.rawPPr), bidiInherited: undefined }
+  let rawPPr =
+    formatSame && (structureSame || !original.format?.bidiInherited)
+      ? original.rawPPr
+      : mergePPrFormat(
+          original.rawPPr,
+          { ...unmodelledFormat(was, generated.format), ...generated.format },
+          was,
+        )
+  const now = generated.format
+  if (!now?.tabStops && was?.tabStops?.some(({ rel, inherited }) => !rel && !inherited))
+    rawPPr = withPPrChild(rawPPr, 'w:tabs', null)
+  if (was?.dropCap && !now?.dropCap && !now?.frame) rawPPr = withPPrChild(rawPPr, 'w:framePr', null)
+  if (!structureSame) generated.restyled = true
   // Strip pPrChange when the user accepted/rejected it (pPrChange: null in generated block)
   if (generated.pPrChange === null && original.pPrChangeInfo !== undefined) {
     rawPPr = stripPPrChange(rawPPr)
@@ -107,6 +112,17 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
     rawPPr = setPPrChange(rawPPr, withOldUnits(generated.pPrChange, original))
   }
   generated.rawPPr = withMarks(rawPPr, generated)
+}
+
+/** a split twin has the settings and the mark's look of its source, but pPrChange and the section's
+ *  end belong to the anchored original alone, and body text begun after a heading has a plain mark */
+export function applyTwinPPr(generated: GeneratedBlock, original: Block): void {
+  delete generated.pPrChange
+  let rawPPr = stripPPrChange(original.rawPPr ?? '')
+  const isBody = original.type === 'heading' && generated.type === 'paragraph'
+  for (const tag of ['w:sectPr', ...(isBody ? ['w:rPr'] : [])])
+    rawPPr = rawPPr.replace(firstElement(rawPPr, tag), '')
+  if (rawPPr) applyRawPPr(generated, { ...original, rawPPr })
 }
 
 const sameFormat = (a: ParaFormat | undefined, b: ParaFormat | undefined): boolean =>
@@ -380,6 +396,34 @@ const wrappersOf = (node: PmNode): Run =>
     (node.marks ?? []).filter((m) => WRAPPER_MARKS.has(m.type)),
   )
 
+const RUN_OPENING =
+  /(<w:r(?:\s[^>]*)?>)(\s*<w:rPr\/>|\s*<w:rPr>[^]*?<\/w:rPr>(?!\s*<\/w:rPrChange>))?/g
+
+/** The code of a field without a result in the format its node has been given: its runs that looked
+ *  like its first one, whose format Word gives to the result. */
+function reformattedCode({ attrs, marks = [] }: PmNode): Pick<Run, 'fldXml'> {
+  const { fldXml, fldFormat } = keptRun(attrs)
+  if (!fldXml || !fldFormat) return {}
+  const rPrOf = (format: PmMark[]) => {
+    const run = runFromMarks(
+      '',
+      format.filter(({ type }) => !WRAPPER_MARKS.has(type)),
+    )
+    return mergeRPrModel(run.rawRPr ?? '', run, false)
+  }
+  const now = rPrOf(marks)
+  if (now === rPrOf(runMarks({ text: '', ...fldFormat }))) return {}
+  let first: string | undefined
+  return {
+    fldXml: fldXml.replace(RUN_OPENING, (all, open: string, rPr = '') => {
+      // each record of a tracked change has an id of its own
+      const look = (rPr as string).replace(/(<w:rPrChange\b)[^>]*/g, '$1')
+      first ??= look
+      return look === first ? open + now : all
+    }),
+  }
+}
+
 export function inlineToRuns(content: PmNode[]): Run[] {
   const runs: Run[] = []
   let active: string[] = []
@@ -450,6 +494,7 @@ export function inlineToRuns(content: PmNode[]): Run[] {
         xeTerm: String(term ?? ''),
         ...xeSwitches,
         ...keptRun(node.attrs),
+        ...reformattedCode(node),
       })
       continue
     }

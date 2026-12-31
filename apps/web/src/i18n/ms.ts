@@ -637,10 +637,10 @@ export default {
   appUpdatesMode_auto: 'Semak dan pasang secara automatik',
   appUpdatesMode_notify: 'Semak dan beritahu saya',
   appUpdatesMode_off: 'Jangan semak',
-  appUpdatesDebApt:
-    'Dipasang daripada pakej .deb: pengemas kini perisian sistem anda memasang versi baharu.',
-  appUpdatesDebManual:
-    'Dipasang daripada pakej .deb: GladOffice memberitahu anda tentang versi baharu dan memautkan muat turunnya.',
+  appUpdatesPackageSystem:
+    'Dipasang daripada pakej {package}: pengemas kini perisian sistem anda memasang versi baharu.',
+  appUpdatesPackageManual:
+    'Dipasang daripada pakej {package}: GladOffice memberitahu anda tentang versi baharu dan memautkan muat turunnya.',
   appUpdatesDmgManual:
     'Dipasang daripada .dmg: GladOffice memberitahu anda tentang versi baharu dan memautkan muat turunnya.',
   updateSettingTitle: 'Bagaimanakah GladOffice patut dikemas kini?',
@@ -660,7 +660,7 @@ export default {
     'Kosongkan templat, fon, imej dan muzik dalam cache (kira-kira {size})',
   appUninstall_nsis:
     'Windows: Tetapan › Apl › Apl yang dipasang, kemudian GladOffice › Nyahpasang.',
-  appUninstall_deb: 'Linux (.deb): jalankan {command} dalam terminal.',
+  appUninstall_command: 'Linux ({package}): jalankan {command} dalam terminal.',
   appUninstall_appimage: 'Linux (AppImage): padamkan fail AppImage.',
   appUninstall_dmg:
     'macOS: keluar daripada GladOffice, kemudian alihkannya daripada folder Aplikasi ke Sampah.',
@@ -715,12 +715,14 @@ export default {
   saveFormat_glad: 'Reka bentuk GladOffice (.glad)',
   saveFormat_site: 'Website Design (.glad)',
   saveFormat_video: 'Video Design (.glad)',
+  saveFormat_deck: 'Presentation Design (.glad)',
   saveFormat_gladdoc: 'Dokumen GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Folder dokumen GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'Hamparan GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Folder hamparan GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Folder reka bentuk GladOffice (.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'Projek audio GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Folder projek audio GladOffice (.gladaudio)',
   saveFormat_gladimage: 'Imej Berlapis GladOffice (.gladimage)',

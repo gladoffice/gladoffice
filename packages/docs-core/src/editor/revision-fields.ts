@@ -3,6 +3,7 @@
 // (revisions.ts re-exports what other modules import).
 import type { RevisionInfo } from '@gladoffice/docx-engine'
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import { keptRun } from './convert/run-kept'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import { TableMap } from '@tiptap/pm/tables'
@@ -115,8 +116,9 @@ export const FLAG_MARKS = ['bold', 'italic', 'underline', 'strike'] as const
 export const withoutFormatRecord = (rPr: string | undefined) =>
   rPr?.replace(/<w:rPrChange\b(?:[^>]*\/>|[^>]*>[\s\S]*?<\/w:rPrChange>)/, '')
 
-/** text, or a line break, which has a run's format too */
-export const takesFormat = (node: PmNode): boolean => node.isText || node.type.name === 'hardBreak'
+/** text, or what has a run's format too: a line break, a field without a result */
+export const takesFormat = (node: PmNode): boolean =>
+  node.isText || node.type.name === 'hardBreak' || !!keptRun(node.attrs).fldXml
 
 export const PARAGRAPH_NODE_TYPES = new Set(['docParagraph', 'docHeading', 'docListItem'])
 export const isParagraph = (node: PmNode): boolean => PARAGRAPH_NODE_TYPES.has(node.type.name)

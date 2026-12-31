@@ -22,6 +22,7 @@ import { applyImportMix, type MixUnit } from './import-mix'
 import {
   lostClefs,
   lostCurves,
+  lostTabs,
   type ImportOptions,
   type ImportResult,
   type InterchangeNote,
@@ -561,7 +562,7 @@ export function exportMidi(doc: MusicDoc): { bytes: Uint8Array; report: Intercha
     kind: 'dropped',
     what: 'master effects, output gain and render seed are not represented in MIDI',
   })
-  report.push(...lostCurves(doc), ...lostClefs(doc))
+  report.push(...lostCurves(doc), ...lostClefs(doc), ...lostTabs(doc))
   // the title only (interchange.md, Song metadata)
   if (Object.keys(doc.meta).some((field) => field !== 'title'))
     report.push({

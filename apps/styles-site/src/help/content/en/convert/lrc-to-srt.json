@@ -1,0 +1,57 @@
+{
+  "title": "Convert LRC lyrics to SRT subtitles free | GladOffice",
+  "description": "Turn synced .lrc lyrics into .srt subtitles for a music video or karaoke clip. Free, in your browser, no upload. See how the end of each line is found.",
+  "h1": "Convert LRC to SRT",
+  "lead": "Turn the synced lyrics of a song into subtitles, so that a video player or a video editor can show them.",
+  "app": "subtitles",
+  "why": {
+    "h2": "Why convert LRC to SRT",
+    "text": "LRC is made for music players. Video players and video editors read subtitles, most of them SRT.",
+    "src": ["general: LRC and SubRip support of players and editors"]
+  },
+  "steps": [
+    {
+      "title": "Open the lyrics",
+      "text": "Press **Open Subtitles** on this page, then choose File › Open… and pick the `.lrc` file.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/shell-registry.ts kindRegistry subtitles"
+      ]
+    },
+    {
+      "title": "Check the ends",
+      "text": "LRC has no end times, so a line lasts until the next one starts. Shorten the lines before an instrumental part, and set the end of the last one, which gets five seconds.",
+      "src": ["docs/spec/subtitles.md › 2. Nothing is lost on Save (LRC)"]
+    },
+    {
+      "title": "Save as SRT",
+      "text": "Choose File › Save As…, then **SubRip Subtitles (.srt)**.",
+      "src": ["apps/web/src/i18n/en.ts saveFormat_srt"]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every line at its time. The `[offset:]` of the file is counted in.",
+      "src": ["docs/spec/subtitles.md › 2. Nothing is lost on Save (LRC)"]
+    },
+    {
+      "text": "A line with several times, such as a chorus, becomes one subtitle for each time.",
+      "src": ["docs/spec/subtitles.md › 2. Nothing is lost on Save (LRC)"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Each line gets an end time.",
+      "src": ["docs/spec/subtitles.md › 2. Nothing is lost on Save (LRC)"]
+    },
+    {
+      "text": "The tags for title, artist and album are left out.",
+      "src": ["docs/spec/subtitles.md › 4. What a format cannot hold (metadata)"]
+    },
+    {
+      "text": "Times of single words, which some LRC files have, are left out.",
+      "src": ["docs/spec/subtitles.md › 4. What a format cannot hold (wordTimes)"]
+    }
+  ],
+  "related": ["convert/srt-to-vtt", "formats/lrc", "formats/srt", "apps/subtitles", "apps/movie"]
+}

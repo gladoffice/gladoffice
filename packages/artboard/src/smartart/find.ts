@@ -6,11 +6,12 @@ import type { CanvasElement, GroupElement } from '../types'
 
 export type DiagramGroup = GroupElement & { diagram: Diagram }
 
-/** the node a child of a diagram group draws (a label: whose link it is on), if any */
+/** the node a child of a diagram group draws (a label: whose link it is on), if any: a link's line
+ * draws none */
 export function nodeOfChild(group: DiagramGroup, childId: string): string | undefined {
   const parts = group.diagramParts ?? {}
   const part = Object.hasOwn(parts, childId) ? parts[childId] : undefined
-  return part?.replace(/^(?:label|link):([^>]+).*$/, '$1')
+  return part?.replace(/^(?:label|link|more):([^>]+).*$|^line:.*$/, '$1')
 }
 
 const linesOf = (text: string) =>
@@ -63,6 +64,11 @@ export function diagramOf(
   return null
 }
 
+/** whether a child says how many nodes a collapsed branch hides: it opens it, and is no text to
+ * type in */
+export const isHiddenCount = (group: GroupElement | undefined, id: string): boolean =>
+  !!group?.diagramParts?.[id]?.startsWith('more:')
+
 /** the mind map or flowchart that a selected child is of, and the child's node (diagrams.md) */
 export function graphNodeOf(elements: readonly CanvasElement[], id: string) {
   const hit = diagramOf(elements, id)
@@ -76,6 +82,8 @@ export function graphNodeOf(elements: readonly CanvasElement[], id: string) {
 export const diagramNode: {
   /** a key on a node or (`typing`) in its text; true when it was the diagram's */
   key?: (id: string, e: KeyboardEvent, typing?: boolean) => boolean
+  /** a press on `id`, drawn in `root`: true when a drag of it moves its branch, not the diagram */
+  drag?: (e: PointerEvent, id: string, root: HTMLElement) => boolean
   /** the text edit of `id` ends; true when it is a node's, which stays though empty */
   leftText?: (id: string) => boolean
 } = {}

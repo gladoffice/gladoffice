@@ -631,10 +631,10 @@ export default {
   appUpdatesMode_auto: 'Tự động kiểm tra và cài đặt',
   appUpdatesMode_notify: 'Kiểm tra và thông báo cho tôi',
   appUpdatesMode_off: 'Không kiểm tra',
-  appUpdatesDebApt:
-    'Đã cài đặt từ gói .deb: trình cập nhật phần mềm của hệ thống sẽ cài đặt các phiên bản mới.',
-  appUpdatesDebManual:
-    'Đã cài đặt từ gói .deb: GladOffice sẽ báo cho bạn khi có phiên bản mới và cung cấp liên kết tải xuống.',
+  appUpdatesPackageSystem:
+    'Đã cài đặt từ gói {package}: trình cập nhật phần mềm của hệ thống sẽ cài đặt các phiên bản mới.',
+  appUpdatesPackageManual:
+    'Đã cài đặt từ gói {package}: GladOffice sẽ báo cho bạn khi có phiên bản mới và cung cấp liên kết tải xuống.',
   appUpdatesDmgManual:
     'Đã cài đặt từ tệp .dmg: GladOffice sẽ báo cho bạn khi có phiên bản mới và cung cấp liên kết tải xuống.',
   updateSettingTitle: 'Bạn muốn cập nhật GladOffice theo cách nào?',
@@ -654,7 +654,7 @@ export default {
     'Xóa mẫu, phông chữ, hình ảnh và nhạc đã lưu trong bộ nhớ đệm (khoảng {size})',
   appUninstall_nsis:
     'Windows: Cài đặt › Ứng dụng › Ứng dụng đã cài đặt, rồi chọn GladOffice › Gỡ cài đặt.',
-  appUninstall_deb: 'Linux (.deb): chạy {command} trong terminal.',
+  appUninstall_command: 'Linux ({package}): chạy {command} trong terminal.',
   appUninstall_appimage: 'Linux (AppImage): xóa tệp AppImage.',
   appUninstall_dmg:
     'macOS: thoát GladOffice, rồi chuyển ứng dụng từ thư mục Ứng dụng vào Thùng rác.',
@@ -710,12 +710,14 @@ export default {
   saveFormat_glad: 'Thiết kế GladOffice (.glad)',
   saveFormat_site: 'Website Design (.glad)',
   saveFormat_video: 'Video Design (.glad)',
+  saveFormat_deck: 'Presentation Design (.glad)',
   saveFormat_gladdoc: 'Tài liệu GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Thư mục tài liệu GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'Bảng tính GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Thư mục bảng tính GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Thư mục thiết kế GladOffice (.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'GladOffice Sound (.gladsound)',
   saveFormat_gladaudio: 'Dự án âm thanh GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Thư mục dự án âm thanh GladOffice (.gladaudio)',
   saveFormat_gladimage: 'Ảnh có lớp của GladOffice (.gladimage)',

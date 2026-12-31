@@ -6,6 +6,7 @@
  * `writeMusicText` writes a score in the file's fixed order and layout.
  */
 import { readVersion } from '@gladoffice/gladformat/version'
+import { BarObject, num, pretty, Verbatim } from './file-layout'
 import { FILE_MINOR, FILE_SCHEMA } from './file-version'
 import { lowestMinor } from './file-minor'
 import { readClef, writeClefs } from './clefs'
@@ -55,11 +56,6 @@ export class MusicFileError extends Error {
 }
 
 // ── values ────────────────────────────────────────────────────────────
-
-/** A number as JSON writes it, with float noise rounded off. */
-export function num(value: number): string {
-  return JSON.stringify(Math.round(value * 1e6) / 1e6)
-}
 
 const BARE = /^[^\s{}\\;,=@]+$/
 
@@ -190,6 +186,7 @@ function writeEvent(e: NoteEvent, names: string[]): string {
   if (e.rehearsal !== undefined) marks.push(`rehearsal=${text(e.rehearsal)}`)
   if (e.arp) marks.push(`arp=${e.arp}`)
   if (e.chordVel) marks.push(`chordVel=${e.chordVel.map(num).join(',')}`)
+  if (e.strings) marks.push(`strings=${e.strings.join(',')}`)
   if (e.pedalAt) marks.push(`pedalAt=${e.pedalAt.map((p) => `${num(p.at)}:${p.pedal}`).join(',')}`)
   if (e.soundLevel !== undefined) marks.push(`soundLevel=${num(e.soundLevel)}`)
   for (const lyric of e.lyric ?? []) marks.push(lyricText(lyric))
@@ -364,6 +361,9 @@ function readMark(e: NoteEvent, mark: string): void {
       return
     case 'chordVel':
       e.chordVel = numbers(value)
+      return
+    case 'strings':
+      e.strings = value.split(',').map(readInt)
       return
     case 'pedalAt':
       e.pedalAt = value.split(',').map((item) => {
@@ -614,15 +614,6 @@ export function readPattern(line: string): AutoPattern | null {
 
 // ── the envelope ──────────────────────────────────────────────────────
 
-/** A bar object: always opened, one key per line, each string on its line. */
-class BarObject {
-  constructor(readonly entries: [string, string][]) {}
-}
-
-/** An `extensions` object or a kept voice: written as it is, its numbers as JSON writes them. */
-class Verbatim {
-  constructor(readonly value: object) {}
-}
 const verbatim = (extensions: Extensions | undefined) =>
   extensions ? { extensions: new Verbatim(extensions) } : {}
 
@@ -714,6 +705,7 @@ function trackValue(t: Track): Record<string, unknown> {
     },
     ...(t.clef ? { clef: t.clef } : {}),
     ...(t.transpose ? { transpose: t.transpose } : {}),
+    ...(t.tab ? { tab: t.tab } : {}),
     ...(t.part ? { part: t.part } : {}),
     ...verbatim(t.extensions),
   }
@@ -780,61 +772,6 @@ function envelope(doc: MusicDoc): Record<string, unknown> {
 }
 
 // ── printing ──────────────────────────────────────────────────────────
-
-const WIDTH = 96
-
-/** One line; `exact` writes numbers as JSON writes them (an `extensions` object). */
-function inline(value: unknown, exact = false): string {
-  if (typeof value === 'number' && !exact) return num(value)
-  if (value instanceof Verbatim) return inline(value.value, true)
-  if (Array.isArray(value)) return `[${value.map((v) => inline(v, exact)).join(', ')}]`
-  if (value && typeof value === 'object')
-    return `{${Object.entries(value)
-      .filter(([, v]) => v !== undefined)
-      .map(([k, v]) => `${JSON.stringify(k)}: ${inline(v, exact)}`)
-      .join(', ')}}`
-  return JSON.stringify(value)
-}
-
-/** Whether the value holds bar objects, which always open up. */
-const holdsBars = (value: unknown): boolean =>
-  value instanceof BarObject ||
-  (Array.isArray(value) && value.some(holdsBars)) ||
-  (!!value &&
-    typeof value === 'object' &&
-    !(value instanceof Verbatim) &&
-    Object.values(value).some(holdsBars))
-
-/**
- * Objects that fit in 96 characters on one line; an array's elements each on a line of
- * its own; a bar object one key per line, and what holds one opened up.
- */
-function pretty(value: unknown, indent: string, prefix: number, exact = false): string {
-  if (value instanceof Verbatim) return pretty(value.value, indent, prefix, true)
-  if (!value || typeof value !== 'object') return inline(value, exact)
-  const inner = `${indent}  `
-  if (value instanceof BarObject)
-    return `{\n${value.entries.map(([k, v]) => `${inner}${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n')}\n${indent}}`
-  const bars = holdsBars(value)
-  if (!bars) {
-    const flat = inline(value, exact)
-    if (flat.length + indent.length + prefix <= WIDTH) return flat
-  }
-  if (Array.isArray(value)) {
-    if (!value.length) return '[]'
-    const rows = value.map(
-      (v) => inner + (holdsBars(v) ? pretty(v, inner, 0, exact) : inline(v, exact)),
-    )
-    return `[\n${rows.join(',\n')}\n${indent}]`
-  }
-  const rows = Object.entries(value)
-    .filter(([, v]) => v !== undefined)
-    .map(([k, v]) => {
-      const key = `${JSON.stringify(k)}: `
-      return inner + key + pretty(v, inner, key.length, exact)
-    })
-  return rows.length ? `{\n${rows.join(',\n')}\n${indent}}` : '{}'
-}
 
 /** The file's text: the envelope in its fixed order, a bar object per bar, a final newline. */
 export function writeMusicText(doc: MusicDoc): string {

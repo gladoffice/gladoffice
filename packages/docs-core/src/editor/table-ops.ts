@@ -644,7 +644,9 @@ export function setCellTextDirection(dir: CellTextDirection, range?: Rect): Comm
 }
 
 /** cell-level tcPr edits (direction / margins / noWrap / vAlign) on every selected cell */
-export function setCellProps(patch: Record<string, unknown>, range?: Rect): Command {
+export function setCellProps(props: Record<string, unknown>, range?: Rect): Command {
+  // margins set by hand are the cell's own, also where they equal its table style's
+  const patch = 'cellMar' in props ? { ...props, styleCellMar: null } : props
   return (state, dispatch) => {
     if (!isInTable(state)) return false
     let tr = state.tr

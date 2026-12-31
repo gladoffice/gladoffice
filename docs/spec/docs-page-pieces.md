@@ -127,9 +127,16 @@ uses the height without it (`domHeight`).
 - Sometimes Word leaves a line on its page although not one line of its footnote has room, and prints
   the whole note on the next page (corpus 06 of apps/docs/tests/pagination-corpus, which has no
   compatibility mode, and one file seen in mode 15). In other files it moves such a line, as is done
-  here. What decides is not known, so corpus 06 begins its second page one paragraph early.
+  here. What decides is not known, so corpus 06 begins its second page one paragraph early. Looked at in
+  Word's PDFs of the office corpus, 2026-12-31: the file in mode 15 (bug65649) marks its note in a
+  paragraph that is kept whole and with the next, and the note goes over although three more paragraphs
+  follow on the page. A missing compatibility mode does not decide it alone: another file without one
+  moves the last line of a page for its note (BackgroundReport, page 45 to 46), but that page had no
+  note yet, while corpus 06 has twelve. No file of a mode below 15 was found that has notes on the page
+  and room for the line alone. A probe in Word would settle it: corpus 06 with modes 12, 14 and 15,
+  each with and without earlier notes on the page.
 - "Keep lines together" of the style Footnote Text is not read: such a note is cut as well.
-- The mark of a page turn inside a row of several cells has no place for notes on the canvas; print,
+- The mark of a page turn inside a table within a cell has no place for notes on the canvas; print,
   preview and PDF show them.
 
 ## The property

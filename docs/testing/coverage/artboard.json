@@ -613,7 +613,7 @@
         "packages/artboard/src/components/library/LibraryPreview.svelte",
         "packages/artboard/src/components/pickers/TemplatePages.svelte"
       ],
-      "pattern": "\\bdata-(template-(?:choice|page-add|page-layout|preview|page))(?=[=\\s>])",
+      "pattern": "\\bdata-(template-(?:choice|page-add|page-layout|preview|page))(?=['=\\s>])",
       "prefix": "library.",
       "min": 5
     },
@@ -667,6 +667,13 @@
         "packages/artboard/src/components/panels/UploadsPanel.svelte"
       ],
       "pattern": "\\{t\\('([^']+)'\\)\\}\\s*<\\/button",
+      "prefix": "panel.uploads.",
+      "min": 1
+    },
+    {
+      "id": "panel.uploads:commands",
+      "files": ["packages/artboard/src/components/panels/UploadsPanel.svelte"],
+      "pattern": "\\bdata-command=\"panel\\.uploads\\.(photos)\"",
       "prefix": "panel.uploads.",
       "min": 1
     },
@@ -916,7 +923,7 @@
     {
       "id": "annotate",
       "files": [
-        "packages/artboard/src/annotate/AnnotateBar.svelte"
+        "packages/annotate/src/AnnotateBar.svelte"
       ],
       "pattern": "(?<=(?:\\b(?:title|label|aria-label)=\\{|\\blabel: )[^}\\n]*)\\bt\\('([^']+)'\\)",
       "prefix": "annotate.",
@@ -925,7 +932,7 @@
     {
       "id": "annotate:buttons",
       "files": [
-        "packages/artboard/src/annotate/AnnotateBar.svelte"
+        "packages/annotate/src/AnnotateBar.svelte"
       ],
       "pattern": "\\{t\\('([^']+)'\\)\\}\\s*<\\/button",
       "prefix": "annotate.",
@@ -1222,6 +1229,14 @@
       "min": 3
     },
     {
+      "id": "living.select",
+      "files": ["packages/artboard/src/components/panels/living/LivingPanel.svelte"],
+      "pattern": "^\\s*\\.(selectInEditor)\\(",
+      "flags": "m",
+      "prefix": "living.",
+      "min": 1
+    },
+    {
       "id": "living.layers",
       "files": ["packages/artboard/src/components/panels/living/LivingLayers.svelte"],
       "pattern": "\\bon(?:click|change|input|pointerdown|keydown)=\\{(?:\\([\\w, ]*\\) =>\\s*)?(?:void )?(?:\\w+\\??\\.)*(?!stopPropagation\\b|click\\b|preventDefault\\b|close\\b|onClose\\b)(\\w+)(?=[(}])",
@@ -1256,7 +1271,7 @@
     },
     {
       "id": "annotate.pins",
-      "files": ["packages/artboard/src/annotate/AnnotateBar.svelte"],
+      "files": ["packages/annotate/src/AnnotateBar.svelte"],
       "pattern": "\\bannotate\\.(removePin)\\(",
       "prefix": "annotate."
     },
@@ -1858,6 +1873,17 @@
       "status": "covered"
     },
     {
+      "id": "context.Convert to outlines",
+      "label": "Convert to outlines",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
+      "tests": [
+        "e2e/web/text-outlines.spec.ts › outlined text covers what the text covered",
+        "packages/artboard/src/text/text-shapes.test.ts › a text becomes one shape where its letters were"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "context.Cut",
       "label": "Cut",
       "surface": "context-menu",
@@ -2135,8 +2161,7 @@
       "tests": [
         "packages/artboard/src/components/panels/living/LivingPanel.test.ts › the three entry points open the panel on the picture"
       ],
-      "status": "covered",
-      "note": "behind FEATURE_LIVING (off in Alpha)"
+      "status": "covered"
     },
     {
       "id": "context.Edit image in a new tab",
@@ -3720,8 +3745,7 @@
       "tests": [
         "packages/artboard/src/components/panels/living/LivingPanel.test.ts › the three entry points open the panel on the picture"
       ],
-      "status": "covered",
-      "note": "behind FEATURE_LIVING (off in Alpha)"
+      "status": "covered"
     },
     {
       "id": "toolbar.image.Edit equation",
@@ -4209,6 +4233,16 @@
       ],
       "status": "covered",
       "note": "via deleteColumn"
+    },
+    {
+      "id": "toolbar.table.Make an infographic",
+      "label": "Make an infographic",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/TableControls.svelte",
+      "tests": [
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › Make an infographic puts the chosen layout in the place of the table, one undo step"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.table.Merge with the cell to the right",
@@ -6006,6 +6040,17 @@
       "status": "covered"
     },
     {
+      "id": "panel.uploads.photos",
+      "label": "Photos to pages",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/UploadsPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/UploadsPanel-photos.test.ts › the chosen photos become pages in one undo step",
+        "packages/artboard/src/components/panels/UploadsPanel-photos.test.ts › a video asks for music and is cut to it"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "panel.uploads.Import HyperFrames composition",
       "label": "Import HyperFrames composition",
       "surface": "panel",
@@ -7085,7 +7130,7 @@
       "id": "annotate.Marker",
       "label": "Marker",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [
         "e2e/web/annotate.spec.ts › annotating a slide sends the marks and pictures to the dock"
       ],
@@ -7095,7 +7140,7 @@
       "id": "annotate.Rectangle",
       "label": "Rectangle",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [
         "packages/artboard/src/annotate/AnnotateBar.test.ts › the annotate bar arms tools, places pins with notes"
       ],
@@ -7105,7 +7150,7 @@
       "id": "annotate.Ellipse",
       "label": "Ellipse",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [
         "e2e/web/annotate.spec.ts › annotating a slide sends the marks and pictures to the dock"
       ],
@@ -7115,7 +7160,7 @@
       "id": "annotate.Pin",
       "label": "Pin",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [
         "packages/artboard/src/annotate/AnnotateBar.test.ts › the annotate bar arms tools, places pins with notes",
         "packages/artboard/src/annotate/AnnotateBar.test.ts › a keyboard pin lands at the centre",
@@ -7127,7 +7172,7 @@
       "id": "annotate.Red",
       "label": "Red",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [
         "packages/artboard/src/annotate/bar-controls.test.ts › Red, Blue and Green colour the next marks"
       ],
@@ -7137,7 +7182,7 @@
       "id": "annotate.Blue",
       "label": "Blue",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [
         "e2e/web/annotate.spec.ts › annotating a slide sends the marks"
       ],
@@ -7147,7 +7192,7 @@
       "id": "annotate.Green",
       "label": "Green",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [
         "packages/artboard/src/annotate/bar-controls.test.ts › Red, Blue and Green colour the next marks"
       ],
@@ -7157,7 +7202,7 @@
       "id": "annotate.Annotate for AI",
       "label": "Annotate for AI",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [],
       "status": "exempt",
       "note": "the bar toolbar name; the opening button (TopBar data-annotate-open) is tested in AnnotateBar.test.ts"
@@ -7166,7 +7211,7 @@
       "id": "annotate.Markup colour",
       "label": "Markup colour",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [],
       "status": "exempt",
       "note": "radiogroup label; see annotate.Red/Blue/Green"
@@ -7175,7 +7220,7 @@
       "id": "annotate.Comment for the AI",
       "label": "Comment for the AI",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [
         "packages/artboard/src/annotate/AnnotateBar.test.ts › the annotate bar arms tools, places pins with notes",
         "e2e/web/annotate.spec.ts › annotating a slide sends the marks"
@@ -7186,7 +7231,7 @@
       "id": "annotate.Clear",
       "label": "Clear",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [
         "packages/artboard/src/annotate/bar-controls.test.ts › Clear removes the marks being drawn",
         "packages/artboard/src/annotate/bar-controls.test.ts › Clear after Send removes the sent marks"
@@ -7197,7 +7242,7 @@
       "id": "annotate.Done",
       "label": "Done",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [
         "packages/artboard/src/annotate/AnnotateBar.test.ts › Done leaves annotate mode as Esc does",
         "packages/artboard/src/annotate/AnnotateBar.test.ts › the annotate bar arms tools, places pins with notes"
@@ -7208,7 +7253,7 @@
       "id": "annotate.Send",
       "label": "Send to AI",
       "surface": "annotate",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "manual": true,
       "tests": [
         "packages/artboard/src/annotate/AnnotateBar.test.ts › the annotate bar arms tools, places pins with notes and leaves with Esc"
@@ -8055,6 +8100,17 @@
       "manual": true,
       "tests": [
         "packages/artboard/src/components/dialogs/export-dialog-effects.test.ts › Exact layout asks the HTML writer for the fixed layout"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.export.slide-clips",
+      "label": "Export: As video clips",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/ExportDialog.svelte",
+      "manual": true,
+      "tests": [
+        "e2e/web/video-export.spec.ts › a slide clicks cannot carry goes to PowerPoint as clips"
       ],
       "status": "covered"
     },
@@ -9032,6 +9088,16 @@
       "status": "covered"
     },
     {
+      "id": "living.selectInEditor",
+      "label": "Select in the image editor…",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/living/LivingPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/living/LivingPanel.test.ts › the image editor's selection becomes the chosen mask, one undo step"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "living.setPeriod",
       "label": "Loop length",
       "surface": "panel",
@@ -9181,7 +9247,7 @@
       "id": "annotate.removePin",
       "label": "Remove pin {n}",
       "surface": "toolbar",
-      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "defined": "packages/annotate/src/AnnotateBar.svelte",
       "tests": [
         "packages/artboard/src/annotate/AnnotateBar.test.ts › the annotate bar arms tools, places pins with notes and leaves with Esc"
       ],

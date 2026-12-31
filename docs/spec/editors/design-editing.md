@@ -175,6 +175,20 @@ its layout names no colour` (`packages/artboard/src/store/slides.test.ts`).
   not load. The layouts follow below it. Acceptance: `the New slide menu's From this
 template adds a page of the deck's template`
   (`packages/artboard/src/components/library/TemplateLibrary.test.ts`).
+- **Suggested layouts** (2026-12-31): the page toolbar's Layout menu starts with a group
+  "Suggested" (`components/pickers/SuggestedLayouts.svelte`, `data-suggested-layouts`): up to four
+  pages of the template the deck was made from that hold everything on the slide, best first,
+  drawn with the slide's own content. The order is Filling's page choice (`rankLayouts`,
+  `keep/apply.ts`: the page role, the room, as many entries); a page counts when each part of
+  the content has a slot there and nothing goes to a page after it; the eight best of them are laid
+  out to find four. A click is Use this layout on the current page
+  (template-semantics.md, One template page), one undo step. Hidden where the deck has no
+  template, the slide no content, or no page holds it. Agent, CLI and MCP: `layout` without a
+  template page (agent-editors.md, One template page). Acceptance: `the Layout menu suggests the
+pages of the deck's template that hold the slide's content`
+  (`packages/artboard/src/components/library/TemplateLibrary.test.ts`), `layout without
+templatePage takes the page that holds the content best`
+  (`packages/artboard/src/keep/template-page.test.ts`).
 - **The content placeholder** (Slides only; 2026-11-27): the body placeholder of a
   built-in layout (Title and Content, Two Content, Comparison) is a bulleted list
   (`listStyle: 'bullet'`) that shrinks its text on overflow (`autofit: 'shrink'`, a fixed

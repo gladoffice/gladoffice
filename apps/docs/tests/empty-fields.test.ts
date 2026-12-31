@@ -16,6 +16,11 @@ import {
 import { instrFieldRanges } from '@gladoffice/docs-core/editor/layout-field-decos'
 import { applyHfText, hfEditText } from '@gladoffice/docs-core/editor/hf-text'
 import { collectHeadings } from '@gladoffice/docs-core/editor/headings'
+import {
+  acceptAllRevisions,
+  collectRevisions,
+  rejectAllRevisions,
+} from '@gladoffice/docs-core/editor/revisions'
 import { renderTextboxSpec } from '@gladoffice/docs-core/editor/protected-render'
 import { exportContent } from '@gladoffice/docs-core/export-content'
 import { documentTextForWordCount } from '@gladoffice/docs-core/word-count'
@@ -231,6 +236,58 @@ describe('a result put into a field without one', () => {
     const result = resultOf(xml.slice(xml.indexOf('See ')))
     expect(result).toContain('<w:b/>')
     expect(result).toContain('<w:strike/>')
+  })
+
+  const strike = (e: Editor) => void e.chain().selectAll().setMark('strike').run()
+  const codeOf = (xml: string) => xml.slice(xml.indexOf('See '), xml.indexOf('>.<'))
+  const NEW_LOOK = '<w:rPr><w:b/><w:strike/><w:color w:val="C00000"/><w:sz w:val="40"/>'
+
+  it('its code takes the format too, which Word gives to a result it puts in', async () => {
+    const body = p(italic + styled + field('MERGEFIELD Name') + run('.'))
+    const { xml } = saved(await editAndSave(body, strike))
+    const code = codeOf(xml)
+    expect(code.split(`<w:r>${NEW_LOOK}</w:rPr><w:`)).toHaveLength(5)
+    // the four runs of the merge field, and the full stop
+    expect(code.split('<w:r><w:rPr><w:strike/></w:rPr><w:')).toHaveLength(6)
+    expect(codesOf(xml)).toEqual(['REF Total', 'MERGEFIELD Name'])
+    // Clear Formatting takes it from the code as from the text
+    const plain = saved(
+      await editAndSave(body, (e) => void e.chain().selectAll().unsetAllMarks().run()),
+    )
+    expect(plain.xml).not.toMatch(/<w:(?:b|sz)\b/)
+  })
+
+  it('a run of the code that looked otherwise keeps its own format', async () => {
+    const grey = '<w:rPr><w:color w:val="808080"/></w:rPr>'
+    const mixed = styled.replace(`${look}<w:instrText`, `${grey}<w:instrText`)
+    const { xml } = saved(await editAndSave(p(italic + mixed + run('.')), strike))
+    expect(xml).toContain(`${grey}<w:instrText`)
+    expect(codeOf(xml).split(NEW_LOOK)).toHaveLength(4)
+  })
+
+  it('with Track Changes the format of its code is recorded, and rejected or accepted', async () => {
+    const body = p(italic + styled + run('.'))
+    const tracked = (e: Editor) => {
+      e.storage.trackChanges.enabled = true
+      strike(e)
+    }
+    const { xml, bytes } = saved(await editAndSave(body, tracked))
+    expect(codeOf(xml).split(`${NEW_LOOK}<w:rPrChange `)).toHaveLength(5)
+    for (const settle of ['here', 'reopened']) {
+      const settled = async (mode: 'accept' | 'reject') =>
+        saved(
+          await editAndSave(settle === 'here' ? body : bytes, (e) => {
+            if (settle === 'here') tracked(e)
+            e.storage.trackChanges.enabled = false
+            expect(collectRevisions(e.state.doc).length).toBeGreaterThan(0)
+            ;(mode === 'accept' ? acceptAllRevisions : rejectAllRevisions)(e)
+          }),
+        ).xml
+      expect(await settled('reject'), settle).toContain(styled)
+      const accepted = await settled('accept')
+      expect(accepted, settle).not.toContain('rPrChange')
+      expect(codeOf(accepted).split(`${NEW_LOOK}</w:rPr>`), settle).toHaveLength(5)
+    }
   })
 
   it('the code and its paragraph stay as they were read until then', async () => {

@@ -39,18 +39,22 @@ export function markDecorationObject(
   if (!doc.m.FPDFPageObj_AddMark(object, `${PREFIX}${group.kind}-${group.id}`))
     throw new PdfError('INTERNAL', 'Cannot mark decoration identity');
 }
-export function decorationObjectIdentity(
-  doc: PdfDocument,
-  object: number,
-): DecorationIdentity | null {
-  const { m } = doc;
-  for (let index = 0; index < m.FPDFPageObj_CountMarks(object); index++) {
+/** The names of the marked contents a page object is in. */
+export const markNames = ({ m }: PdfDocument, object: number): string[] =>
+  Array.from({ length: Math.max(0, m.FPDFPageObj_CountMarks(object)) }, (_, index) => {
     const mark = m.FPDFPageObj_GetMark(object, index);
-    const name = withAlloc(m, 4, (length) =>
+    return withAlloc(m, 4, (length) =>
       readUtf16(m, (buffer, size) =>
         m.FPDFPageObjMark_GetName(mark, buffer, size, length) ? readU32(m, length) : 0,
       ),
     );
+  });
+
+export function decorationObjectIdentity(
+  doc: PdfDocument,
+  object: number,
+): DecorationIdentity | null {
+  for (const name of markNames(doc, object)) {
     const match = MARK.exec(name);
     if (match) return { id: match[2]!, kind: match[1] as DecorationKind };
   }

@@ -16,7 +16,7 @@ import { errorToast, toast } from '../overlays.svelte'
 import { timeline } from './state.svelte'
 
 /** a library piece's clip with the piece's tempo (the clip itself when it has one or none is known) */
-async function withTempo(clip: AudioClip): Promise<AudioClip> {
+export async function withTempo(clip: AudioClip): Promise<AudioClip> {
   if (!clip.piece || clip.bpm !== undefined) return clip
   const tempo = (await loadPieceTempos([clip.piece])).get(clip.piece)
   return tempo ? { ...clip, ...tempo } : clip

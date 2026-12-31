@@ -771,3 +771,13 @@ describe("PDF's idle part", () => {
     expect(main).toMatch(/void onWindowCloseRequested\(/)
   })
 })
+
+it("Annotate's shared chunks bring no editor into the other", () => {
+  const at = (path: string) => sharedLibraryChunk(`/repo/packages/${path}`)
+  for (const part of ['state.svelte.ts', 'payload.ts', 'tool.ts', 'AnnotateLayer.svelte'])
+    expect(at(`annotate/src/${part}`)).toBe('annotate')
+  expect(at('annotate/src/AnnotateBar.svelte')).toBe('annotate-bar')
+  expect(at('annotate/src/draw.ts')).toBe('annotate-bar')
+  // the artboard's own bar reads its store: a chunk apart from the shared one
+  expect(at('artboard/src/annotate/AnnotateBar.svelte')).toBe('AnnotateBar')
+})

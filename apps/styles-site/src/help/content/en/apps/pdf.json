@@ -119,10 +119,12 @@
     {
       "glyph": "shield-check",
       "title": "Protect, redact and sign digitally",
-      "text": "Set or remove a password, permanently remove sensitive text or areas, and clear hidden metadata before you share. Sign or certify with a digital ID from a `.p12` file or a new one you create, and validate the signatures already in a file.",
+      "text": "Set or remove a password, permanently remove sensitive text or areas, and clear metadata before you share. **Remove hidden data** lists comments, attachments, form data, scripts and everything else that is not drawn on the pages, and rewrites the file without it; form fields become plain page content, while comments go with everything they draw, such as text boxes, stamps and ink. Sign or certify with a digital ID from a `.p12` file or a new one you create, and validate the signatures already in a file.",
       "src": [
         "apps/pdf/src/locales/en.json ribbon.protect, dialogs.sign",
-        "docs/spec/editors/pdf.md › Acceptance (redaction removes content, digital signatures)"
+        "docs/spec/editors/pdf.md › Acceptance (redaction removes content, digital signatures)",
+        "docs/spec/editors/pdf.md › Remove hidden data",
+        "docs/spec/pdf-agent.md › Hidden data"
       ]
     },
     {
@@ -149,6 +151,27 @@
         "apps/pdf/src/locales/en.json ribbon.convert, dialogs.extractImages, view.copyImage, view.saveImageAs",
         "docs/spec/editors/pdf.md › Extract images, Select picks images too"
       ]
+    },
+    {
+      "glyph": "eye",
+      "title": "Make a PDF accessible",
+      "text": "**Document Properties** shows what a screen reader would miss: no title or language, no tags, scanned pages without text, form fields without a tooltip or a Tab order, and pictures without alternative text. Write the alternative text beside each picture, mark it as decorative, or set the Tab order there. It is not a check against the PDF/UA standard.",
+      "src": ["docs/spec/document-accessibility.md › Part C: PDF editor"]
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI assistant",
+      "text": "With your own AI provider connected, the assistant can answer questions about the open PDF, fill its forms and edit its pages. **Annotate for AI** lets you draw marks and write notes on a page to show what you mean. A PDF that forbids copying gives the assistant none of its text.",
+      "src": ["docs/spec/pdf-agent.md", "docs/spec/ai.md › Annotate for AI, PDF editor"]
+    },
+    {
+      "glyph": "languages",
+      "title": "Translate a whole PDF",
+      "text": "With your own AI provider connected, Review › **Translate document…** writes the text in another language into the same places, in a new copy or in the open file. The dialog lists what it had to leave as it was. The text goes to your provider.",
+      "src": [
+        "docs/spec/translate-document.md › PDFs",
+        "apps/pdf/src/locales/en.ts ribbon.review.translateDocument"
+      ]
     }
   ],
   "sections": [
@@ -167,7 +190,7 @@
     {
       "h2": "Saving and exporting",
       "paragraphs": [
-        "**To Word** and **To PowerPoint** first run text recognition on a temporary copy of each page with a picture but no text, in the interface language and English at 300 dpi. The recognized words replace the pictures and drawings on that page in the new file; your PDF does not change. **To Excel** keeps scanned pages as they are.",
+        "**To Word** and **To PowerPoint** first run text recognition on a temporary copy of each page with a picture but no text, in the interface language and English at 300 dpi. A page that is only a photo stays a picture. The recognized words replace the pictures and drawings on that page in the new file; your PDF does not change. **To Excel** keeps scanned pages as they are.",
         "The conversion cannot read the fonts installed on your device, so the new file names the common Windows and Mac fonts and its lines can break in other places."
       ],
       "src": [
@@ -209,6 +232,13 @@
         {
           "text": "An HTML file larger than 5 MB cannot be turned into a PDF.",
           "src": ["apps/pdf/src/locales/en.json html.tooLarge"]
+        },
+        {
+          "text": "**Remove hidden data** refuses a signed PDF and one with redactions you have not applied, and is off for a protected one. Text hidden under a picture, cropped parts of pictures and text from recognition stay in the file.",
+          "src": [
+            "docs/spec/editors/pdf.md › Remove hidden data",
+            "docs/spec/pdf-agent.md › Hidden data"
+          ]
         }
       ]
     }

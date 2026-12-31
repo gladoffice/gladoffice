@@ -168,7 +168,11 @@ describe('Docs font embedding', () => {
     expect(confirm).toHaveBeenCalledExactlyOnceWith(
       'appFontsReplacedAsk: Nowhere Sans → appFontsSimilar, Gone Serif → Noto Serif, Locked Sans → appFontsSimilar',
       // the shell's dialog with Continue and Cancel, as Save As shows it
-      { title: 'appExport', confirm: 'appFontsReplacedContinue' },
+      {
+        title: 'appExport',
+        confirm: 'appFontsReplacedContinue',
+        fonts: ['Nowhere Sans', 'Gone Serif', 'Locked Sans'],
+      },
     )
     // an HTML export names the font and the browser draws it: not replaced
     confirm.mockClear()

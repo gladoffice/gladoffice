@@ -7,7 +7,7 @@ import { stepOption, type RecipeStep } from '@gladoffice/platform/recipes'
 import { decode, QUALITY_START, saveBytes, typeFor } from '../codec'
 import { docFrom } from '../doc'
 import { lossText } from '../formats/loss-text'
-import { losslessWebp } from '../formats/losses'
+import { losslessWebp, lossesOf } from '../formats/losses'
 import { install } from '../layers/model'
 import { commitText } from '../text/commit'
 import { isAnimated, pictureReasons, type BatchFile } from './batch'
@@ -49,7 +49,10 @@ export async function runPictureSteps(
   const made = await saveBytes(doc, type, options, clean ? undefined : bytes)
   // compressing never makes a file larger
   if (kept && kept.length <= made.length) return { bytes: kept, mimeType: type }
-  const left = loses.filter((loss) => !(clean && loss === 'metadata'))
+  const written = lossesOf(made)
+  const left = loses.filter(
+    (loss) => !(clean && loss === 'metadata') && !(loss === 'bits' && written.includes(loss)),
+  )
   const note = await lossText(
     left,
     type === 'image/vnd.adobe.photoshop' ? [] : undrawn,

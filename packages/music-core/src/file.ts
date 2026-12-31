@@ -21,6 +21,7 @@ import {
 } from './file-text'
 import { CURVE_MINOR, FILE_MINOR, FILE_SCHEMA, VOICE_MINOR } from './file-version'
 import { clefsProblem } from './clefs'
+import { stringsSchema, tabSchema } from './tab-schema'
 import { curvesProblem } from './curves'
 import { barCurvesSchema } from './curves-schema'
 import { keepsXml, needsCurveMinor } from './file-minor'
@@ -201,6 +202,7 @@ export const noteEventSchema = z.strictObject({
   rehearsal: rehearsalSchema.optional(),
   arp: arpSchema.optional(),
   chordVel: z.array(vel).min(1).max(15).optional(),
+  strings: stringsSchema.optional(),
   pedalAt: z
     .array(
       z.strictObject({
@@ -377,6 +379,7 @@ const trackSchema = z.strictObject({
     .max(MAX_TRANSPOSE)
     .refine((n) => n !== 0, 'absent means as it sounds')
     .optional(),
+  tab: tabSchema.optional(),
   part: z.string().min(1).max(64).optional(),
   extensions: extensionsSchema,
 })
@@ -530,7 +533,7 @@ export function readMusicFile(input: Uint8Array | string): {
         )
       if (minor < CURVE_MINOR && needsCurveMinor(doc))
         throw new MusicFileError(
-          `a volume or pan curve, a clef change, drum fills, or a track's transpose, needs "minor": ${CURVE_MINOR} (version 2.${CURVE_MINOR})`,
+          `a volume or pan curve, a clef change, drum fills, tablature, or a track's transpose, needs "minor": ${CURVE_MINOR} (version 2.${CURVE_MINOR})`,
           '',
         )
       if (keepsVoices(doc)) {
@@ -634,6 +637,8 @@ export function validateBarEvents(
     const here = `${at}[${e}]`
     if (event.chordVel && event.chordVel.length !== (event.chord?.length ?? 0))
       throw new MusicFileError('chordVel has one velocity per chord pitch', `${here}.chordVel`)
+    if (event.strings && event.strings.length !== eventPitches(event).length)
+      throw new MusicFileError('strings has one number per pitch', `${here}.strings`)
     event.pedalAt?.forEach((mark, i) => {
       if (i > 0 && mark.at <= event.pedalAt![i - 1]!.at)
         throw new MusicFileError(
@@ -723,6 +728,8 @@ export function validateReferences(doc: MusicDoc): void {
       throw new MusicFileError('only a notes track has a clef', `${at}.clef`)
     if (track.kind === 'auto' && track.transpose)
       throw new MusicFileError('only a notes track has a written key', `${at}.transpose`)
+    if (track.kind === 'auto' && track.tab)
+      throw new MusicFileError('only a notes track has tablature', `${at}.tab`)
     if (track.kind === 'auto') {
       if (!track.role || !track.pattern)
         throw new MusicFileError('an auto track needs a role and a pattern', at)

@@ -63,6 +63,7 @@ export const DESIGN_OP_GROUPS = [
       'tableStructure',
       'tableMerge',
       'setTableStyle',
+      'tableToInfographic',
       'addChart',
       'setChartData',
       ...MORE_TABLE_OPS,

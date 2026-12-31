@@ -1074,6 +1074,16 @@
       "note": "opens dialog.compare; its result is tracked there"
     },
     {
+      "id": "ribbon.review.translateDocument",
+      "label": "Translate document…",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/",
+      "tests": [
+        "apps/pdf/tests/app/translate-document.test.ts › the button opens the dialog, and a protected PDF is only copied"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "ribbon.review.comments",
       "label": "All comments",
       "surface": "ribbon",
@@ -1988,6 +1998,17 @@
       "defined": "apps/pdf/src/app/stores/uiStore.ts",
       "tests": [
         "apps/pdf/tests/app/svelte-dialogs.test.ts › PDF link dialog validates its URL and writes the chosen link rectangle"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.translate",
+      "label": "Translate document",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "apps/pdf/tests/app/translate-document.test.ts › a copy opens translated, and the PDF stays",
+        "apps/pdf/tests/app/translate-document.test.ts › Replace is one undo step"
       ],
       "status": "covered"
     },
@@ -3282,6 +3303,24 @@
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-file.test.ts › PDF agent reads links, attachments and security as pdf read does"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_texts_read",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/translate-document.test.ts › the assistant reads every text and writes its translation"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_texts_write",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/translate-document.test.ts › the assistant reads every text and writes its translation"
       ],
       "status": "covered"
     },
@@ -4820,7 +4859,8 @@
       "defined": "apps/pdf/src/headless/edit-ops.ts",
       "tests": [
         "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply adds and removes decorations with the in-app ops",
-        "packages/cli/tests/pdf-apply.test.ts › pdf_apply adds a Unicode text watermark to all pages"
+        "packages/cli/tests/pdf-apply.test.ts › pdf_apply adds a Unicode text watermark to all pages",
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply puts a picture watermark on the pages, and takes a text or a picture"
       ],
       "status": "covered"
     },
@@ -5252,6 +5292,15 @@
       "defined": "apps/pdf/src/headless/redact.ts",
       "tests": [
         "apps/pdf/tests/app/pdf-headless-redact.test.ts › pdf apply removes the metadata as Remove metadata does"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_texts_write",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/apply.ts",
+      "tests": [
+        "packages/cli/tests/translate-texts.test.ts › a PDF is translated in place, and a page of its texts is counted from 1"
       ],
       "status": "covered"
     },

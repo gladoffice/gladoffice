@@ -5,38 +5,46 @@
 // `<name>.adjustment.ts` takes its defaults and map from here.
 import type { AdjustmentDef, Values } from './registry'
 import {
-  brightnessContrast as brightnessContrastTable,
+  brightnessContrast as brightnessContrastTone,
   clamp,
-  curveTable,
+  curveTone,
   hexRgb,
   hslShift,
   hueSaturation as hueSaturationMap,
+  tableOf,
   tables,
-  temperatureTintTables,
+  temperatureTintGains,
   type Point,
   type Render,
+  type Tone,
 } from './maths'
 
 /** an adjustment's values and pixel map, without its dialog */
 export type PixelMap<V extends Values = Values> = Pick<
   AdjustmentDef<V>,
-  'id' | 'defaults' | 'table' | 'apply'
+  'id' | 'defaults' | 'tones' | 'apply'
 >
 
 /** the adjustment as a pixel map */
-export function renderOf(def: Pick<AdjustmentDef, 'table' | 'apply'>, values: Values): Render {
-  if (def.table) {
-    const t = def.table(values)
-    return t instanceof Uint8Array ? tables(t) : tables(t[0], t[1], t[2])
+export function renderOf(def: Pick<AdjustmentDef, 'tones' | 'apply'>, values: Values): Render {
+  if (def.tones) {
+    const steps = def.tones(values).map((step) => step.map(tableOf))
+    const [r, g, b] = [0, 1, 2].map((c) =>
+      steps.map((step) => step[c]!).reduce((first, then) => first.map((v) => then[v]!)),
+    )
+    return tables(r!, g!, b!)
   }
   return (src, dst) => def.apply!(values, src, dst)
 }
+
+/** the same tone for red, green and blue */
+export const everyChannel = (tone: Tone): [Tone, Tone, Tone] => [tone, tone, tone]
 
 export type BrightnessContrast = { brightness: number; contrast: number }
 export const brightnessContrast: PixelMap<BrightnessContrast> = {
   id: 'brightnessContrast',
   defaults: () => ({ brightness: 0, contrast: 0 }),
-  table: (v) => brightnessContrastTable(v.brightness, v.contrast),
+  tones: (v) => [everyChannel(brightnessContrastTone(v.brightness, v.contrast))],
 }
 
 export type HueSaturation = { hue: number; saturation: number; lightness: number }
@@ -50,7 +58,13 @@ export type TemperatureTint = { temperature: number; tint: number }
 export const temperatureTint: PixelMap<TemperatureTint> = {
   id: 'temperatureTint',
   defaults: () => ({ temperature: 0, tint: 0 }),
-  table: (v) => temperatureTintTables(v.temperature, v.tint),
+  tones: (v) => [
+    temperatureTintGains(v.temperature, v.tint).map((k) => (x: number) => x * k) as [
+      Tone,
+      Tone,
+      Tone,
+    ],
+  ],
 }
 
 export const straight = (): Point[] => [
@@ -61,10 +75,9 @@ export type Curves = { curves: Point[][] }
 export const curves: PixelMap<Curves> = {
   id: 'curves',
   defaults: () => ({ curves: [straight(), straight(), straight(), straight()] }),
-  table: ({ curves }) => {
-    const [all, ...each] = curves.map((points) => curveTable(points))
-    const [r, g, b] = each.map((table) => table.map((v) => all![v]!))
-    return [r!, g!, b!]
+  tones: ({ curves }) => {
+    const [all, r, g, b] = curves.map(curveTone)
+    return [[r!, g!, b!], everyChannel(all!)]
   },
 }
 

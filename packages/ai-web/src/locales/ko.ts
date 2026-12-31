@@ -221,4 +221,6 @@ export default {
   unlockWrong: '암호 문구가 올바르지 않습니다.',
   unlockButton: '잠금 해제',
   unlockCancel: '취소',
+  problem_quota:
+    'The account with this provider has no balance or quota left. Check your plan and balance with the provider.',
 } satisfies AiPanelStrings

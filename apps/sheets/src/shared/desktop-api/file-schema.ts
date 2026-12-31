@@ -691,6 +691,8 @@ export const visualObjectSchema = z
         holeSizePct: z.number().optional(),
         /// of a new chart alone: the PivotTable it was made from, by name
         pivotTable: z.string().optional(),
+        /// of a chart in the file: its PivotTable, Sheet!Name
+        pivotSource: z.string().optional(),
         /// Per-side axes (b/t → x, l/r → y): titles, explicit scale, numFmt.
         xAxis: chartAxisInfoSchema.optional(),
         yAxis: chartAxisInfoSchema.optional(),

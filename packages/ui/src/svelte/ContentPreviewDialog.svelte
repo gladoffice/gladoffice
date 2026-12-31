@@ -23,6 +23,25 @@
     message: Record<string, unknown>
     onClose: () => void
   } = $props()
+
+  let close = $state<HTMLButtonElement>()
+  let frame = $state<HTMLIFrameElement>()
+  /**
+   * Not left to the browser: a frame of another process can take the focus after the dialog has
+   * looked where it went (`wrapTab`), which would bring it back to the button.
+   */
+  const intoFrame = (event: KeyboardEvent) => {
+    if (event.key !== 'Tab' || event.shiftKey) return
+    event.preventDefault()
+    frame?.focus()
+  }
+  /**
+   * The dialog's last Tab stop, which holds the focus for no longer than this: Tab out of the
+   * frame arrives here and goes on to the close button; Shift+Tab from that button, which
+   * `wrapTab` sends to the last stop, goes on into the frame. The page around a frame of
+   * another origin sees no key pressed in it.
+   */
+  const passOn = (event: FocusEvent) => (event.relatedTarget === close ? frame : close)?.focus()
 </script>
 
 <dialog
@@ -43,11 +62,21 @@
       type="button"
       class="gladoffice-dialog-close"
       data-close
+      data-autofocus
+      bind:this={close}
       aria-label={closeLabel}
       onclick={onClose}
+      onkeydown={intoFrame}
     ></button>
   </div>
-  <iframe class="content-preview-frame" {title} {@attach contentFrame(page, message)}></iframe>
+  <iframe
+    class="content-preview-frame"
+    {title}
+    bind:this={frame}
+    {@attach contentFrame(page, message)}
+  ></iframe>
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+  <span tabindex="0" aria-hidden="true" onfocus={passOn}></span>
 </dialog>
 
 <style>
@@ -60,5 +89,9 @@
     height: min(70vh, 640px);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
+  }
+  .content-preview-frame:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 </style>

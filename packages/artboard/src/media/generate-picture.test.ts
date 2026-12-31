@@ -6,6 +6,7 @@ import type { Reply } from '@gladoffice/platform'
 import { setAiMakes } from '@gladoffice/platform/ai-makes'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import GeneratePictureButton from '../components/toolbar/GeneratePictureButton.svelte'
+import { destructiveDesignCall } from '../agent/destructive'
 import { createArtboardAgentSurface } from '../agent/surface'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { editor, findElement } from '../store/editorStore.svelte'
@@ -14,13 +15,14 @@ import { createDocument, createImage } from '../utils/factory'
 import { fillWithSvgPicture } from '../agent/svg-asset-tools'
 import { generatePicture } from '../components/generate-picture'
 import { drawForAgent } from './generate-picture'
+import { shownPicture } from './shown-picture'
 
 const SRC = 'data:image/png;base64,iVBORw0KGgo='
 const ai = vi.hoisted(() => ({ ask: vi.fn(), make: vi.fn() }))
 vi.mock('@gladoffice/ai-web/picture-dialog', () => ({ askPicture: ai.ask }))
 vi.mock('@gladoffice/ai-web/pictures', async (original) => ({
   ...(await original<typeof import('@gladoffice/ai-web/pictures')>()),
-  makePicture: ai.make,
+  makePictures: ai.make,
   pictureMaker: async () => ({ id: 'openai', name: 'OpenAI', model: 'm-1', generation: 1 }),
 }))
 vi.mock('../components/config', async (original) => ({
@@ -34,7 +36,35 @@ vi.mock('../export/images', async (original) => ({
 
 const MARK = { 'com.gladoffice.generated': { by: 'OpenAI', model: 'm-1' } }
 const blob = new Blob(['x'], { type: 'image/png' })
-const made = (prompt: string) => ({ blob, prompt, by: 'OpenAI', model: 'm-1' })
+const made = (prompt: string, changed = false) => ({
+  blob,
+  prompt,
+  changed,
+  by: 'OpenAI',
+  model: 'm-1',
+})
+/** a browser's picture of `width` × `height` px and canvas; returns what is drawn */
+function drawing(width: number, height: number) {
+  const drawn: { size: number[]; at: number[] }[] = []
+  vi.stubGlobal(
+    'Image',
+    class {
+      naturalWidth = width
+      naturalHeight = height
+      decode = async () => {}
+    },
+  )
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
+    this: HTMLCanvasElement,
+  ) {
+    const drawImage = (_: unknown, ...at: number[]) =>
+      // + 0: no minus zero
+      drawn.push({ size: [this.width, this.height], at: at.map((v) => Math.round(v) + 0) })
+    return { drawImage } as never
+  })
+  vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/png;base64,SHOWN')
+  return drawn
+}
 const frame = () => findElement(editor.page, 'frame') as ImageElement
 
 beforeEach(() => {
@@ -50,6 +80,8 @@ afterEach(() => {
   setAiMakes('none')
   ai.ask.mockReset()
   ai.make.mockReset()
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
   document.body.replaceChildren()
 })
 
@@ -73,6 +105,37 @@ it('a generated picture fills its frame in one undo step, with alt text and the 
   expect(frame().alt).toBeUndefined()
   expect(frame().extensions).toEqual({ 'com.example.planner': 1 })
   expect(editor.canUndo).toBe(false)
+})
+
+it('a changed picture keeps the alt text, in one undo step', async () => {
+  ai.ask.mockResolvedValueOnce(made('unused'))
+  await generatePicture('frame')
+  // an empty frame has nothing to change
+  expect(ai.ask.mock.calls[0]![0]).not.toHaveProperty('image')
+  editor.updateElements(['frame'], (el) => {
+    if (el.type === 'image') el.alt = 'a kite over the sea'
+  })
+  const before = frame()
+  ai.ask.mockResolvedValueOnce(made('make it night', true))
+  await generatePicture('frame')
+  expect(ai.ask.mock.calls[1]![0]).toHaveProperty('image')
+  expect(frame()).toMatchObject({ src: SRC, alt: 'a kite over the sea', extensions: MARK })
+  editor.undo()
+  expect(frame()).toEqual(before)
+})
+
+it('only what the frame shows of its picture is sent', async () => {
+  const drawn = drawing(4000, 1000)
+  // the middle half of a 4:1 picture shows in the 2:1 frame
+  const el = createImage({ src: SRC, width: 400, height: 200, naturalAspect: 4 })
+  expect(await shownPicture(el)).toBe('data:image/png;base64,SHOWN')
+  expect(drawn[0]).toEqual({ size: [1536, 768], at: [-768, 0, 3072, 768] })
+  // a small picture is not enlarged; a drawing has any size
+  const small = drawing(200, 100)
+  await shownPicture({ ...el, naturalAspect: 2 })
+  expect(small[0]!.size).toEqual([200, 100])
+  await shownPicture({ ...el, naturalAspect: 2, src: 'data:image/svg+xml,x' })
+  expect(small[1]!.size).toEqual([1536, 768])
 })
 
 it('alt text is cut at a whole character', async () => {
@@ -150,7 +213,7 @@ it('the assistant has the tool only with a picture provider, asks first, and ref
   expect(await names()).not.toContain('generate_picture')
   setAiMakes('fill')
 
-  ai.make.mockResolvedValue(blob)
+  ai.make.mockResolvedValue([blob])
   let op = 0
   const run = async (runId: string, input: object, outside = false) => {
     value(await agent.inspect({ outside }))
@@ -193,7 +256,7 @@ it('a picture the user paid for is used by the next call when an edit refused th
   vi.useFakeTimers()
   try {
     ai.make.mockImplementationOnce(
-      () => new Promise((resolve) => setTimeout(() => resolve(blob), 60_000)),
+      () => new Promise((resolve) => setTimeout(() => resolve([blob]), 60_000)),
     )
     const run = { signal: new AbortController().signal, progress }
     const input = { prompt: 'a boat', id: 'frame' }
@@ -209,10 +272,44 @@ it('a picture the user paid for is used by the next call when an edit refused th
     editor.mapDocument((doc) => second.put(doc))
     expect(frame()).toMatchObject({ src: SRC, alt: 'a boat' })
     // placed: the same description draws a new one
-    ai.make.mockResolvedValueOnce(blob)
+    ai.make.mockResolvedValueOnce([blob])
     await drawForAgent(editor, input, run)
     expect(ai.make).toHaveBeenCalledTimes(2)
   } finally {
     vi.useRealTimers()
   }
+})
+
+it('the assistant changes a picture that is there, and asks with its own question', async () => {
+  drawing(400, 200)
+  const run = { signal: new AbortController().signal, progress: vi.fn() }
+  const input = { prompt: 'make it night', id: 'frame', change: true }
+  expect(destructiveDesignCall('generate_picture', input, editor.doc)).toEqual({
+    kind: 'change-picture',
+    name: 'make it night',
+  })
+  // an empty frame, and no frame
+  expect(await drawForAgent(editor, input, run)).toHaveProperty('error')
+  expect(await drawForAgent(editor, { ...input, id: undefined }, run)).toHaveProperty('error')
+  expect(ai.make).not.toHaveBeenCalled()
+  editor.updateElements(['frame'], (el) => {
+    if (el.type === 'image') Object.assign(el, { src: SRC, naturalAspect: 2, alt: 'a kite' })
+  })
+  ai.make.mockResolvedValueOnce([blob])
+  const drawn = await drawForAgent(editor, input, run)
+  if ('error' in drawn) throw new Error(drawn.error)
+  expect(ai.make.mock.calls[0]![1]).toMatchObject({
+    prompt: 'make it night',
+    image: 'data:image/png;base64,SHOWN',
+  })
+  // not placed, and cropped otherwise since: another part is sent, so another picture is made
+  editor.updateElements(['frame'], (el) => {
+    if (el.type === 'image') el.cropScale = 2
+  })
+  ai.make.mockResolvedValueOnce([blob])
+  const again = await drawForAgent(editor, input, run)
+  if ('error' in again) throw new Error(again.error)
+  expect(ai.make).toHaveBeenCalledTimes(2)
+  editor.mapDocument((doc) => again.put(doc))
+  expect(frame()).toMatchObject({ alt: 'a kite', extensions: MARK })
 })

@@ -96,12 +96,6 @@
       ]
     }
   ],
-  "comingConversions": [
-    {
-      "text": "Ondersteuning voor het openen van MuseScore-`.mscz`-bestanden komt binnenkort.",
-      "coming": true
-    }
-  ],
   "faq": [
     {
       "q": "Kan ik een MIDI-bestand openen en als bladmuziek zien?",

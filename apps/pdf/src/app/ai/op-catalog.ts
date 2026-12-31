@@ -10,6 +10,7 @@ import { PDF_OBJECT_OPS } from './object-executor';
 import { PDF_REDACTION_OPS } from './redaction-executor';
 import { PDF_PAGE_FILE_OPS } from './page-file-executor';
 import { PDF_SIGNATURE_OPS } from './signature-executor';
+import { PDF_TRANSLATE_OPS } from './translate-executor';
 import type { PdfOpDefinition } from './ops';
 
 /**
@@ -65,8 +66,8 @@ export const PDF_OP_TOPICS: readonly {
   },
   {
     name: 'file',
-    summary: 'bookmarks, links, attachments, security, metadata, compress, OCR',
-    ops: PDF_FILE_OPS,
+    summary: 'bookmarks, links, attachments, security, metadata, translation, compress, OCR',
+    ops: [...PDF_FILE_OPS, ...PDF_TRANSLATE_OPS],
   },
 ];
 
