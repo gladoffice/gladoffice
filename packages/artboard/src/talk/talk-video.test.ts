@@ -5,8 +5,14 @@ import { effectsOf } from '../animation/effects'
 import { sampleTimeline } from '../animation/sample'
 import { buildTimeline, pageContext } from '../animation/timeline'
 import { createMedia } from '../media/media'
-import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '../types'
-import type { TalkRecording } from '../types-show'
+import type {
+  ArtboardDocument,
+  CanvasElement,
+  ElementAnimation,
+  MediaElement,
+  Page,
+} from '../types'
+import type { TalkCamera, TalkRecording } from '../types-show'
 import { createDocument, createShape, createText } from '../utils/factory'
 import { planVideo } from '../export/video/plan'
 import { talkVideo } from './talk-video'
@@ -140,7 +146,10 @@ describe('a recorded talk as a video', () => {
     const video = talkVideo(
       deck([page('a'), page('b', [], { hidden: true })], {
         duration: 9000,
-        voice: 'data:audio/webm;base64,AAAA',
+        voice: [
+          { src: 'data:audio/webm;base64,AAAA', at: 10, duration: 3990 },
+          { src: 'data:audio/webm;base64,AAAB', at: 4000, duration: 5000 },
+        ],
         slides: [
           { page: 'a', at: 0 },
           { page: 'b', at: 4000 },
@@ -156,7 +165,69 @@ describe('a recorded talk as a video', () => {
       [2000, undefined],
     ])
     expect(new Set(video.pages.map((p) => p.id)).size).toBe(3)
-    expect(video.audio).toMatchObject([{ track: 'voice', start: 0, duration: 9000 }])
+    expect(video.audio).toMatchObject([
+      { track: 'voice', src: 'data:audio/webm;base64,AAAA', start: 10, duration: 3990 },
+      { track: 'voice', src: 'data:audio/webm;base64,AAAB', start: 4000, duration: 5000 },
+    ])
+  })
+
+  it("the camera's clips stand in their corner at their times, and not on a hidden slide", () => {
+    const src = 'data:video/webm;base64,AAAA'
+    const slides = [
+      { page: 'a', at: 0 },
+      { page: 'b', at: 4000 },
+      { page: 'c', at: 7000 },
+    ]
+    const clips = [
+      { src, at: 100, duration: 3900 },
+      { src, at: 4030, duration: 2980 },
+      { src, at: 7040, duration: 1960 },
+    ]
+    const pictures = (camera: Partial<TalkCamera>) =>
+      talkVideo(
+        deck([page('a'), page('b'), page('c')], {
+          duration: 9000,
+          slides,
+          screens: [{ at: 1000, end: 2000, color: 'black' }],
+          camera: { clips, ...camera },
+        }),
+      )!.pages.map((p) => p.elements.filter((el) => el.type === 'media'))
+    const [first, second, third] = pictures({})
+    expect(first).toMatchObject([
+      {
+        kind: 'video',
+        mimeType: 'video/webm',
+        x: 1460,
+        y: 805,
+        width: 422,
+        height: 237,
+        fit: 'cover',
+        clip: { muted: true },
+        depth: null,
+        time: { start: 100 },
+      },
+    ])
+    // the clip before stands on its last picture until the next one begins
+    expect(second!.map((el) => el.time)).toEqual([{ end: 30 }, { start: 30 }])
+    expect(second![0]).toMatchObject({ clip: { offset: 3900 }, duration: 3900 })
+    expect(third).toHaveLength(2)
+    const round = pictures({ shape: 'round', corner: 'top-left', size: 'large', hidden: ['b'] })
+    expect(round.map((els) => els.length)).toEqual([1, 0, 2])
+    expect(round[0]).toMatchObject([
+      { x: 38, y: 38, width: 432, height: 432, clipShape: { circle: [50, 50, 50] } },
+    ])
+  })
+
+  it('a camera clip runs on over a split of its slide', () => {
+    const video = talkVideo(
+      deck([page('a')], {
+        duration: 700_000,
+        slides: [{ page: 'a', at: 0 }],
+        camera: { clips: [{ src: 'data:video/mp4;base64,AAAA', at: 0, duration: 700_000 }] },
+      }),
+    )!
+    const media = video.pages.map((p) => p.elements[0] as MediaElement)
+    expect(media.map((el) => el.clip)).toEqual([{ muted: true }, { muted: true, offset: 600_000 }])
   })
 
   it('a click plays its build when it was clicked', () => {

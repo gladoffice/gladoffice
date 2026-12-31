@@ -335,7 +335,11 @@ check` names each (`value_reset`), a key that is not one of the fields above inc
 A deck presented once and kept (minor 1; [docs/spec/editors/design-slide-tools.md](../spec/editors/design-slide-tools.md),
 Record a talk). Every time in `recording` is ms on the recording's own clock, from 0 to `duration`:
 
-- `voice`: the speaker, a `media/<16 hex>.weba` (or other audio) entry; absent when none was kept.
+- `voice`: the speaker, a list of clips in order of time, `{src, at, duration}`: `src` a `media/<16 hex>.weba` (or
+  other audio) entry played from its start at `at` for `duration`; absent when none was kept.
+- `camera`: the speaker's picture: `clips` as the voice's, their `src` a `.webm` or `.mp4` entry; `corner`:
+  `top-left`, `top-right`, `bottom-left` or `bottom-right` (absent); `size`: `small`, `medium` (absent) or
+  `large`; `shape`: `rectangle` (absent) or `round`; `hidden`: the ids of the pages shown without it.
 - `slides`: each slide as it came on show, in order of time, a slide as often as it was shown:
   `{page, at, back?, zoom?, clicks?, on?}`. `page` is the page id (one no longer in the file is skipped by
   a reader, the slide before it staying); `back: true` shows it finished,
@@ -353,7 +357,14 @@ Record a talk). Every time in `recording` is ms on the recording's own clock, fr
 ```json
 "recording": {
   "duration": 9200,
-  "voice": "media/5f0c1f4f3a0d9b21.weba",
+  "voice": [
+    { "src": "media/5f0c1f4f3a0d9b21.weba", "at": 0, "duration": 6300 },
+    { "src": "media/c21b7e90aa4d5f13.weba", "at": 6300, "duration": 2900 }
+  ],
+  "camera": {
+    "clips": [{ "src": "media/9e07d1b2c8f3a645.webm", "at": 30, "duration": 6270 }],
+    "shape": "round"
+  },
   "slides": [
     { "page": "p1", "at": 0, "clicks": [2100, 4000] },
     { "page": "p2", "at": 6300 }

@@ -264,7 +264,14 @@ describe('.glad schema 6 files', () => {
     const [a, b] = doc.pages.map((page) => page.id)
     doc.recording = {
       duration: 9200,
-      voice: 'data:audio/webm;base64,GkXfowEAAAAAAAAf',
+      voice: [{ src: 'data:audio/webm;base64,GkXfowEAAAAAAAAf', at: 0, duration: 9200 }],
+      camera: {
+        clips: [{ src: 'data:video/webm;base64,GkXfowEAAAAAAAAf', at: 20, duration: 9180 }],
+        corner: 'top-left',
+        size: 'large',
+        shape: 'round',
+        hidden: [b!],
+      },
       slides: [
         { page: a!, at: 0, clicks: [2100], on: [{ at: 3000, id: 'x' }] },
         { page: b!, at: 6300 },
@@ -281,8 +288,9 @@ describe('.glad schema 6 files', () => {
     }
     const bytes = await writeGlad(doc)
     const document = JSON.parse(filesOf(bytes)['document.json']!)
-    // the voice is a file of its own, and the file says it needs the version that knows a talk
-    expect(document.recording.voice).toMatch(/^media\/[0-9a-f]{16}\.weba$/)
+    // the clips are files of their own, and the file says it needs the version that knows a talk
+    expect(document.recording.voice[0].src).toMatch(/^media\/[0-9a-f]{16}\.weba$/)
+    expect(document.recording.camera.clips[0].src).toMatch(/^media\/[0-9a-f]{16}\.webm$/)
     expect(document.minor).toBe(1)
     const notes = newNotes()
     expect((await readGlad(bytes, notes)).recording).toEqual(doc.recording)

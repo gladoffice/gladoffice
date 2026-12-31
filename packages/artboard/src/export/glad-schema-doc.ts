@@ -9,6 +9,8 @@ import { DESIGN_ITEMS, SCHEME_ROLES } from '../types'
 import { DECOR_ITEMS } from '../types-style'
 import { PANEL_COUNTS } from '../fold/check'
 import { FOLD_TYPES } from '../types-fold'
+import { TALK_CORNERS, TALK_SHAPES, TALK_SIZES } from '../types-show'
+import { PICTURE, VOICE } from '../talk/recording'
 import { PAGE_ROLES } from '../roles'
 import { THEME_SLOTS } from '../utils/theme'
 import { CLIPS_GUARD, MUSIC_SCORE_URL, SCENE_MAX, SCENE_MIN } from '../video/model'
@@ -54,6 +56,9 @@ import {
 } from './glad-schema-values'
 
 const at = (limit: number) => range(-limit, limit)
+
+const talkClip = (src: RegExp) =>
+  obj({ src: dataOr(src), at: atLeast0, duration: atLeast0 }, ['src', 'at', 'duration'])
 
 /** one hover or press look (utils/states.ts; stylepick.md 5.8.8) */
 const stateLook = obj(
@@ -489,7 +494,17 @@ export const DOC_VALUES: Record<string, Schema> = {
   recording: obj(
     {
       duration: atLeast0,
-      voice: dataOr(/^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/]+={0,2}$/),
+      voice: list(talkClip(VOICE)),
+      camera: obj(
+        {
+          clips: list(talkClip(PICTURE)),
+          corner: oneOf(TALK_CORNERS),
+          size: oneOf(TALK_SIZES),
+          shape: oneOf(TALK_SHAPES),
+          hidden: list(str),
+        },
+        ['clips'],
+      ),
       slides: list(
         obj(
           {

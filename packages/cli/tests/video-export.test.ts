@@ -191,16 +191,31 @@ describe.skipIf(!findBrowser() || !hasFfmpeg)('convert --to mp4', () => {
       expect.stringContaining('leave --pages out'),
     ])
 
-    const voice = `data:audio/wav;base64,${readFileSync(join(dir, 'tone.wav')).toString('base64')}`
+    const tone = `data:audio/wav;base64,${readFileSync(join(dir, 'tone.wav')).toString('base64')}`
+    const voice = [{ src: tone, at: 0, duration: 2000 }]
     const slides = [
       { page: first.id, at: 0 },
       { page: 'two', at: 1200 },
     ]
-    await writeGladFile(deck, { ...doc, recording: { duration: 2000, voice, slides } })
+    // as a browser records it: written as it goes, so it names no length
+    const picture = join(dir, 'camera.webm')
+    const green = ['-f', 'lavfi', '-i', 'color=c=lime:s=320x180:r=24:d=2', '-c:v', 'libvpx']
+    spawnSync('ffmpeg', ['-v', 'error', ...green, '-f', 'webm', '-live', '1', picture])
+    const src = `data:video/webm;base64,${readFileSync(picture).toString('base64')}`
+    const camera = { clips: [{ src, at: 0, duration: 2000 }], hidden: ['two'] }
+    await writeGladFile(deck, { ...doc, recording: { duration: 2000, voice, camera, slides } })
     const r = await run(args, { cwd: dir })
     expect(r.code, r.stdout).toBe(0)
     // the talk's two seconds, not five for each slide
     expect(r.json().detail).toMatchObject({ duration_ms: 2000, frames: 30, audio_codec: 'aac' })
+    // the camera's picture in its corner, and not on the slide it is hidden on
+    const greenAt = (seconds: string) => {
+      const pixel = ['-vf', 'crop=2:2:580:310,scale=1:1', '-frames:v', '1', '-pix_fmt', 'rgb24']
+      const args = ['-v', 'error', '-ss', seconds, '-i', out, ...pixel, '-f', 'rawvideo', '-']
+      const [red, , blue] = spawnSync('ffmpeg', args).stdout
+      return red! < 100 && blue! < 100
+    }
+    expect([greenAt('0.6'), greenAt('1.7')]).toEqual([true, false])
   }, 300_000)
 
   it('--no-sound writes a silent MP4', async () => {

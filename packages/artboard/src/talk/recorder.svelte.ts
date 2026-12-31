@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // A talk being recorded (docs/spec/editors/design-slide-tools.md, Record a talk): the voice and
 // what the show does, on one clock. The show tells it; the dialog that began it keeps it.
-import { releaseMicrophone, recordVoice, type VoiceTake } from '../components/video/audio/record'
+import { VOICE_TYPES, voiceMeter } from '../components/video/audio/record'
 import type { ShowStroke } from '../components/show/tools.svelte'
-import type { TalkRecording, TalkSlide, TalkStroke } from '../types-show'
-import { CLIP_MAX_BYTES } from '../video/model'
-import { audioDataUrl } from '../video/clips'
+import type { TalkCameraLook, TalkRecording, TalkSlide, TalkStroke } from '../types-show'
+import { CAMERA_BITS, CAMERA_MAX_BYTES } from './camera'
+import { Takes } from './takes'
 
-/** a finished recording; `file`: the voice, when it is too large to keep in the document */
-export interface KeptTalk {
-  recording: TalkRecording
-  file?: Blob
+export interface TalkOptions {
+  camera?: { stream: MediaStream; look: TalkCameraLook }
+  /** one slide is recorded again: the talk is over when it is left */
+  retake?: boolean
 }
 
 /** ms between two points of the laser: a dot moved evenly between them looks as it moved */
@@ -21,7 +21,15 @@ export class TalkRecorder {
   elapsed = $state(0)
   level = $state(0)
   lost = $state(false)
-  readonly #stream: MediaStream
+  /** the camera went away or recorded all a talk keeps */
+  cameraLost = $state(false)
+  /** a slide recorded again was left: the show ends */
+  over = $state(false)
+  readonly retake: boolean
+  readonly camera: TalkOptions['camera']
+  readonly #voice: Takes
+  readonly #picture: Takes | undefined
+  readonly #meter: ReturnType<typeof voiceMeter>
   readonly #slides: TalkSlide[] = []
   readonly #screens: NonNullable<TalkRecording['screens']> = []
   readonly #ink: TalkStroke[] = []
@@ -29,52 +37,80 @@ export class TalkRecorder {
   /** whether the laser's last trail goes on, and when the pen came down */
   #pointing = false
   #pen: number | undefined
-  #take: VoiceTake | null = null
-  #since = 0
+  #since: number | undefined
   /** ms on the clock when it ended; null while it runs */
   #end: number | null = null
   #dark: { at: number; color: 'black' | 'white' } | null = null
-  #meter: ReturnType<typeof setInterval> | undefined
+  #timer: ReturnType<typeof setInterval> | undefined
 
-  constructor(stream: MediaStream) {
-    this.#stream = stream
+  constructor(voice: MediaStream, { camera, retake = false }: TalkOptions = {}) {
+    this.camera = camera
+    this.retake = retake
+    this.#meter = voiceMeter(voice)
+    const clock = () => Math.round(performance.now() - this.#since!)
+    this.#voice = new Takes(voice, { types: VOICE_TYPES }, clock, () => {
+      this.lost = true
+      this.#stop()
+    })
+    this.#picture =
+      camera &&
+      new Takes(
+        camera.stream,
+        {
+          types: ['video/webm;codecs=vp9', 'video/webm', 'video/mp4'],
+          videoBitsPerSecond: CAMERA_BITS,
+        },
+        clock,
+        () => (this.cameraLost = true),
+      )
   }
 
   /** the time on the recording's clock; undefined before the first slide and after the end */
   get #now(): number | undefined {
-    return this.#take && this.#end === null
+    return this.#since !== undefined && this.#end === null
       ? Math.round(performance.now() - this.#since)
       : undefined
   }
 
   /** a slide comes on show; the first one starts the recording */
   slide(page: string, how: { back?: boolean; zoom?: boolean } = {}) {
-    if (!this.#take && this.#end === null) {
-      let take: VoiceTake
-      try {
-        take = recordVoice(this.#stream)
-      } catch {
-        // the browser refused the microphone it had given: the show goes on
-        this.lost = true
-        return this.#stop()
-      }
-      this.#take = take
+    if (this.#end !== null) return
+    if (this.retake && this.#slides.length) {
+      this.over = true
+      return this.#stop()
+    }
+    if (this.#since === undefined) {
       this.#since = performance.now()
-      this.#meter = setInterval(() => {
-        this.elapsed = this.#now ?? this.elapsed
-        this.level = take.level()
-      }, 100)
-      void take.done.then(() => {
-        if (this.#end !== null) return
-        this.lost = true
-        this.#stop()
-      })
+      this.#timer = setInterval(() => this.#tick(), 100)
+    }
+    try {
+      this.#voice.next()
+    } catch {
+      // the browser refused the microphone it had given: the show goes on
+      this.lost = true
+      return this.#stop()
+    }
+    try {
+      this.#picture?.next()
+    } catch {
+      this.#endPicture()
     }
     const at = this.#now
     if (at !== undefined) {
       const { back, zoom } = how
       this.#slides.push({ page, at, ...(back ? { back } : {}), ...(zoom ? { zoom } : {}) })
     }
+  }
+  #tick() {
+    this.elapsed = this.#now ?? this.elapsed
+    this.level = this.#meter.level()
+    this.#voice.tick()
+    this.#picture?.tick()
+    if (this.#picture && this.#picture.bytes >= CAMERA_MAX_BYTES) this.#endPicture()
+  }
+  #endPicture() {
+    this.cameraLost = true
+    this.#picture?.stop()
   }
   /** a click played a build of the slide; on a slide with a timeline, the next stop or start of its clock */
   click() {
@@ -128,28 +164,27 @@ export class TalkRecorder {
     this.laser(null)
     this.screen('none')
     this.#end = this.#now ?? 0
-    clearInterval(this.#meter)
-    if (this.#take) this.#take.stop()
-    else releaseMicrophone(this.#stream)
+    clearInterval(this.#timer)
+    this.#meter.close()
+    this.#voice.stop()
+    this.#picture?.stop()
   }
 
   /** The show is over: what was recorded, or null when no slide came on show. */
-  async finish(): Promise<KeptTalk | null> {
+  async finish(): Promise<TalkRecording | null> {
     if (this.#end === null) this.#stop()
-    const voice = await this.#take?.done
-    if (!this.#end || !this.#slides.length) return null
-    const recording: TalkRecording = {
-      duration: this.#end,
+    const end = this.#end ?? 0
+    const voice = await this.#voice.clips(end)
+    const clips = (await this.#picture?.clips(end)) ?? []
+    if (!end || !this.#slides.length) return null
+    return {
+      duration: end,
+      ...(voice.length ? { voice } : {}),
+      ...(clips.length ? { camera: { ...this.camera!.look, clips } } : {}),
       slides: this.#slides,
       ...(this.#screens.length ? { screens: this.#screens } : {}),
       ...(this.#ink.length ? { ink: this.#ink } : {}),
       ...(this.#laser.length ? { laser: this.#laser } : {}),
     }
-    if (!voice) return { recording }
-    if (voice.size > CLIP_MAX_BYTES) return { recording, file: voice }
-    // without the codec's name, so that a file keeps the voice as a medium of its own
-    const type = voice.type.split(';')[0]!
-    recording.voice = audioDataUrl(new Uint8Array(await voice.arrayBuffer()), type)
-    return { recording }
   }
 }

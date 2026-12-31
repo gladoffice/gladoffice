@@ -45,6 +45,8 @@ import type {
 } from '../types'
 import { movePage } from '../utils/arrange'
 import { setShowLoop } from '../utils/pages'
+import { setCameraHidden, setCameraLook } from '../talk/camera'
+import { TALK_CORNERS, TALK_SHAPES, TALK_SIZES } from '../types-show'
 import { resolveKind } from '../export/html/kind'
 import { LIMITS } from '../export/glad-limits'
 import {
@@ -396,10 +398,22 @@ export const SLIDE_OP_SCHEMAS = {
         .boolean()
         .optional()
         .describe('Loop until Esc: after the last slide the show starts again at the first'),
+      camera: z
+        .object({
+          corner: z.enum(TALK_CORNERS).optional(),
+          size: z.enum(TALK_SIZES).optional(),
+          shape: z.enum(TALK_SHAPES).optional(),
+          hidden: z.array(z.number().int()).optional().describe('indexes of slides without it'),
+        })
+        .optional()
+        .describe('the camera picture of the recorded talk'),
     })
     .describe("A deck's Set Up Slide Show settings; unset fields keep the setting"),
   removeRecording: z
-    .object({ op: z.literal('removeRecording') })
+    .object({
+      op: z.literal('removeRecording'),
+      only: z.literal('camera').optional().describe('its camera picture, not the talk'),
+    })
     .describe('Delete the recorded talk of a deck'),
 } as const
 
@@ -760,13 +774,28 @@ export function applySlideOp(
       // a deck as the editor sees it (several landscape pages without a kind too)
       if (resolveKind(doc) !== 'deck')
         throw new OpError('slide show settings are for a presentation')
+      if (op.camera) {
+        const camera = doc.recording?.camera
+        if (!camera)
+          throw new OpError('the presentation has no recorded talk with a camera picture')
+        const { hidden, ...look } = op.camera
+        setCameraLook(camera, look)
+        if (hidden)
+          setCameraHidden(
+            doc,
+            hidden.map((page) => doc.pages[pageIndex(doc, page)]!.id),
+          )
+      }
       if (op.loop !== undefined) setShowLoop(doc, op.loop)
       // design_read shows the settings (`show`)
       return { op: op.op }
     }
     case 'removeRecording': {
       if (!doc.recording) throw new OpError('the presentation has no recorded talk')
-      delete doc.recording
+      if (op.only === 'camera') {
+        if (!doc.recording.camera) throw new OpError('the recorded talk has no camera picture')
+        delete doc.recording.camera
+      } else delete doc.recording
       return { op: op.op }
     }
   }
