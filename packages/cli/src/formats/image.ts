@@ -26,7 +26,7 @@ const SUBJECT_OPS = new Set(['selectSubject', 'removeBackground', 'blurBackgroun
 // Colorize is named only when the build ships it (docs/spec/image-editor.md, Colorize)
 const pictureGuide = (colorize: boolean) =>
   '`removeBackground` and `blurBackground` run the cut-out model here, on this machine, and `smartDenoise` the denoise model when it is installed (slow: minutes for a photo). ' +
-  '`recognizeText` (OCR) runs here too, and alone leaves the file as it is (with `replace` its text becomes text layers in the nearest GladOffice fonts); `gladoffice image read <file> --ocr` gives the words with pixel boxes. ' +
+  '`recognizeText` (OCR) runs here too, and alone leaves the file as it is (with `replace` its text becomes text layers in the nearest GladOffice fonts: for clean graphics such as posters, screenshots and exports, not for photographs); `gladoffice image read <file> --ocr` gives the words with pixel boxes. ' +
   (colorize ? '`upscale` and `colorize` run' : '`upscale` runs') +
   ' in the app: with the picture open in a GladOffice Image tab, connect with `live_connect` and use `live_tab_execute` with `image_apply`.'
 

@@ -2130,7 +2130,12 @@ right, bottom], "block" }` in picture pixels, and the picture is unchanged. `add
   selection is "Read the picture". `identifyFonts: true` adds to each line `"fonts"`, up to five
   as `"Lato 700"` or `"Lora 400 italic"`, and `"color"`; `replace: true` does that and what
   Replace with editable text does, with the best font, for every line, over one repaired ground.
-  A line without a font, or on a transparent ground, keeps its ink, and the summary says how many
+  It is for clean graphics (posters, screenshots,
+  exports), not for photographs, whose text is often misread. A line read unsurely (its words'
+  confidence, by their length, under 74 of 100) or taller than 80 % of the picture is left as it is,
+  and the summary says how many and which: "left 4 of 15 line(s) that were read unsurely: […]". The
+  dialog has no such rule: there a person picks the line. A line without a font, or on a
+  transparent ground, keeps its ink, and the summary says how many
   were replaced; none, or no text at all, is a refusal, so the file is not written. At most 30 lines at once, the same memory bound, and not together with `addLayers`.
 - **One core.** Reading a picture (`readPicture`, `src/ocr/read.ts`: the best orientation, each
   turn encoded as PNG) is shared: the Image tab encodes with the browser's codec and takes its
@@ -2158,7 +2163,8 @@ ground and lays each line over it in its font, as one step`, `a turned line keep
 through a reading turned a quarter too`, `a line that cannot be placed keeps its ink, and
 nothing placed is refused`, `refuses replace with addLayers, and more lines than fonts are found
 for at once`, `replace in a picture without text, or on a transparent ground, is refused and
-writes nothing`, `a line read in the default language is compared in it`, `Replace in a picture
+writes nothing`, `a line read in the default language is compared in it`, `replace leaves the lines read
+unsurely, and one as tall as the picture, and says which`, `Replace in a picture
 changed since it was read asks to recognize again`, `Cancel while a text is drawn leaves the
 picture as it was`, `Identify font lists the closest fonts of the tallest line with a sample of its
 word`, `Replace with editable text puts the chosen font over the repaired ground, one undo

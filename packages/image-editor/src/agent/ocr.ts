@@ -20,7 +20,7 @@ export const RECOGNIZE_TEXT_OP_DEF: OpDef = {
   op: 'recognizeText',
   group: 'picture',
   name: 'text',
-  note: "Recognize text (OCR, 识别文字): reads the text of the picture as it is shown, in the selection's box when there is a selection, and returns it in the result (a line each, a blank line between blocks; then each line with its box [left, top, right, bottom] in pixels); addLayers also adds each line as a text layer at its place; identifyFonts names the GladOffice fonts nearest to each line's (some seconds a line); replace makes the text real: the ground under it repaired, and over it each line as a text layer in its font, size, place, turn and colour. Takes a few seconds",
+  note: "Recognize text (OCR, 识别文字): reads the text of the picture as it is shown, in the selection's box when there is a selection, and returns it in the result (a line each, a blank line between blocks; then each line with its box [left, top, right, bottom] in pixels); addLayers also adds each line as a text layer at its place; identifyFonts names the GladOffice fonts nearest to each line's (some seconds a line); replace makes the text real: the ground under it repaired, and over it each line as a text layer in its font, size, place, turn and colour, but for lines read unsurely; for clean graphics (posters, screenshots, exports), not photographs. Takes a few seconds",
   fields: {
     language: {
       type: 'enum',
@@ -49,6 +49,13 @@ export const RECOGNIZE_TEXT_OP_DEF: OpDef = {
 
 /** each line's fonts take some seconds: more lines are asked for in parts */
 const FONT_LINES = 30
+/**
+ * `replace` leaves a line read less surely than this (0–100): of 116 lines read right in Latin,
+ * Chinese and Japanese none is under it, of a photograph's misread ones most are
+ */
+const SURE = 74
+/** and one that takes more than this share of the picture's height: a shape read as letters */
+const TALLEST = 0.8
 
 /** reads `pixels` in `language` (and English), or in the default language without one */
 export type OcrRead = (pixels: Pixels, language?: string) => Promise<OcrPass>
@@ -106,8 +113,14 @@ export async function recognizeText(
   }))
   const read = `${lines.length} line(s) read in ${where}: ${JSON.stringify(textOf(lines))}; lines: ${JSON.stringify(boxes)}`
   if (raw.replace) {
+    const height = pass.rotation % 2 ? doc.width : doc.height
+    const left = lines.filter((l) => l.confidence < SURE || l.thickness > TALLEST * height)
+    const unsure = left.length
+      ? `left ${left.length} of ${lines.length} line(s) that were read unsurely: ${JSON.stringify(left.map((l) => l.text))}`
+      : ''
+    if (left.length === lines.length) throw fail(`nothing was replaced: ${unsure}`)
     const known = lines.flatMap((line, n): Replacement[] => {
-      const found = fonts[n]
+      const found = left.includes(line) ? null : fonts[n]
       return found?.matches[0] ? [{ line, found, face: found.matches[0] }] : []
     })
     const replaced = await replaceLines(doc, reading, known, {
@@ -120,7 +133,7 @@ export async function recognizeText(
       throw fail(
         'nothing was replaced: no font was found for the text, or it lies on a transparent ground',
       )
-    return `${read}; replaced ${replaced} of ${lines.length} line(s) with text layers, the top layers now`
+    return `${read}; replaced ${replaced} of ${lines.length} line(s) with text layers, the top layers now${unsure && `; ${unsure}`}`
   }
   if (!raw.addLayers) return read
   const color = env.colors?.foreground ?? '#000000'

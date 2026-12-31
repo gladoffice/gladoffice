@@ -209,6 +209,32 @@ describe('recognizeText with fonts', () => {
     expect(clear.layers).toHaveLength(1)
   })
 
+  it('replace leaves the lines read unsurely, and one as tall as the picture, and says which', async () => {
+    const doc = picture()
+    const words = [...twoLines().words, { ...word('Tata', 10, 2), confidence: 40 }]
+    const result = await run(doc, { replace: true }, { ocr: async () => pass(words) })
+    expect('summary' in result && result.summary[0]).toMatch(
+      /replaced 2 of 3 line\(s\).*; left 1 of 3 line\(s\) that were read unsurely: \["Tata"\]/,
+    )
+    expect(committed.map((c) => c.spec.value)).toEqual(['Garden Party', 'Noon'])
+    // a long word read surely outweighs a short one that was not
+    const mixed = [word('Midsummer', 10, 0), { ...word('at', 60, 0), confidence: 30 }]
+    expect(await run(picture(), { replace: true }, { ocr: async () => pass(mixed) })).toMatchObject(
+      {
+        changed: true,
+      },
+    )
+    const other = picture()
+    const tall = { ocr: async () => pass([word('ae', 10, 0, 70)]) }
+    expect(await run(other, { replace: true }, tall)).toMatchObject({
+      failure: { error: /nothing was replaced: left 1 of 1/ },
+    })
+    expect(other.layers).toHaveLength(1)
+    // read turned a quarter, a line's height is across the picture
+    const upright = { ocr: async () => pass([word('up', 10, 0, 70)], 1) }
+    expect(await run(picture(), { replace: true }, upright)).toMatchObject({ changed: true })
+  })
+
   it('a line read in the default language is compared in it', async () => {
     await run(picture(), { identifyFonts: true }, { ocrLanguage: 'jpn' })
     expect(finder.languages).toEqual(['jpn', 'jpn'])

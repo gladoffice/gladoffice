@@ -13,6 +13,8 @@ export interface OcrLine {
   box: Box
   /** the line's height as it was read (across the text, whatever the turn) */
   thickness: number
+  /** how sure the reading is, 0–100: its words' by their length */
+  confidence: number
 }
 
 /**
@@ -75,6 +77,9 @@ export function linesOf(
       block: line[0]!.block,
       box: [x0 + offset[0], y0 + offset[1], x1 + offset[0], y1 + offset[1]],
       thickness: read[3] - read[1],
+      confidence:
+        line.reduce((sum, w) => sum + w.confidence * w.text.length, 0) /
+        line.reduce((sum, w) => sum + w.text.length, 0),
     }
   })
 }
