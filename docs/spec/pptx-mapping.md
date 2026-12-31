@@ -1446,9 +1446,12 @@ way keeps its bytes until it is edited`.
   and compared with the deck as it was loaded, never onto an earlier save. So whatever Undo brings
   back, a slide, an object, a master's shape, a theme colour, is equal to the deck as loaded and has
   its own XML and parts, also what Slides does not hold (`%s, saved and undone, is in the file as
-it was opened`, `tests/save-undo.test.ts`). The price is that each save writes all changes since the
-  deck was opened. A save of the document last saved, as after a recovery copy, returns that file
-  again (`the same document again is the file of the last save, and asks for no picture`). Such a
+it was opened`, `%s, saved, undone and redone, is as in a first save`, `tests/save-undo.test.ts`). The
+  price is that each save writes all changes since the deck was opened. An added picture that had to
+  be drawn, as PNG or upright, is kept for the next saves, as long as the deck is open (`the saves of a
+deck draw a WebP picture once, and again only after it could not be drawn`,
+  `artboard/src/export/pptx-picture.test.ts`). A save of the document last saved, as after a recovery
+  copy, returns that file again (`the same document again is the file of the last save, and asks for no picture`). Such a
   save finds every loss since the opening, and names each only once, by kind and element, since
   slides move (`a loss is named once, also after its slide moved`); the page keeps those of a
   recovery copy for the next save the user sees. Groups in

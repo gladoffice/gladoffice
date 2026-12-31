@@ -137,6 +137,22 @@ export async function loadPicture(src: string): Promise<Picture> {
   }
 }
 
+/** The pictures of one open deck's saves: each save asks for every picture added since the opening
+ * (docs/spec/pptx-mapping.md, One base), so one that had to be drawn is kept. `isOwn`: the opened
+ * file's own, which stays as it is. */
+export function deckPictures(isOwn: (src: string) => boolean) {
+  const drawn = new Map<string, Picture>()
+  return async (src: string): Promise<Picture> => {
+    const kept = drawn.get(src)
+    if (kept) return kept
+    const loaded = await loadPicture(src)
+    const picture = isOwn(src) ? loaded : await (await import('./picture-metadata')).upright(loaded)
+    if (picture && (picture !== loaded || /^data:image\/(?:webp|svg)/.test(src)))
+      drawn.set(src, picture)
+    return picture
+  }
+}
+
 /** An SVG picture's PNG fallback for PowerPoint, at twice its size, its text in its fonts. */
 async function rasterizeSvg(src: string) {
   const [{ canvasAtTwice }, { artworkFonts }] = await Promise.all([
