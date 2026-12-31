@@ -4,12 +4,11 @@ import type { Random } from '../../synth/prng'
 import { buffer, hit, mix, noise, shape, svf, swell, tone, type Signal } from '../dsp'
 import { LOOP_FADE, seamless } from '../loop'
 import type { Sfx1Recipe } from '../sfx1/types'
+import { fork, TAU } from './kit'
 import {
   type Points,
-  TAU,
   line,
   wander,
-  fork,
   overload,
   voice,
   breathNoise,

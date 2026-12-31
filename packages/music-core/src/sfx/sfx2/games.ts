@@ -5,10 +5,8 @@
  */
 import { buffer, hit, lowpass, mix, noise, shape, svf, swell, tone, type Signal } from '../dsp'
 import type { Sfx1Module } from '../sfx1/types'
+import { fork, glide, midi, TAU, type Curve } from './kit'
 import {
-  TAU,
-  midi,
-  glide,
   gate,
   pulse,
   HALF,
@@ -23,9 +21,7 @@ import {
   mallet,
   room,
   wrap,
-  fork,
   sound,
-  type Curve,
 } from './ui-games-kit'
 
 const retroJump = sound(

@@ -2,10 +2,10 @@
 /** Gongs, small cymbals, tuned percussion and bells (docs/spec/sound-effects.md). */
 import { buffer, hit, mix, shape, tone, type Signal } from '../dsp'
 import type { Sfx1Module } from '../sfx1/types'
+import { midi } from './kit'
 import {
   blend,
   hiss,
-  midi,
   near,
   place,
   plate,

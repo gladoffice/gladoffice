@@ -2,8 +2,8 @@
 /** Playful sounds: small everyday handling of bags, clothes and pocket things. */
 import { swell } from '../dsp'
 import type { Sfx1Module } from '../sfx1/types'
-import { glide, hold } from './people-sport-kit'
-import { BLOCK, BOARD, SHELL, TAU, body, line, sound, type Stage } from './playful-kit'
+import { glide, hold, TAU } from './kit'
+import { BLOCK, BOARD, SHELL, body, line, sound, type Stage } from './playful-kit'
 
 /** a small steel or brass fitting */
 const fitting = (f: number, tau = 0.014) => body(f, SHELL, tau, 0.35, 0.1)

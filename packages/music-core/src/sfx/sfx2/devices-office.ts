@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The office and the shop counter: paper tools, furniture, machines, the till. */
 import type { Sfx1Module } from '../sfx1/types'
+import { line, type Curve, type Mode } from './kit'
 import { arc, board, device, plastic, steel, type Desk } from './devices-kit'
-import { line, unit, type Curve, type Mode } from './machines-kit'
+import { unit } from './machines-kit'
 
 /** a coin on others: high, close pairs, damped by its neighbours */
 const COIN: Mode[] = [

@@ -7,9 +7,7 @@
  */
 import type { Random } from '../../synth/prng'
 import { hit, lowpass, mix, noise, partials, shape, svf, tone, type Signal } from '../dsp'
-
-export const TAU = 2 * Math.PI
-export type Curve = (t: number) => number
+import { TAU, type Curve } from './kit'
 
 export const SAW = Array.from({ length: 70 }, (_, k) => 1 / (k + 1))
 /** a dull, hollow wave: a saw already low-passed near its fourth harmonic */
@@ -21,7 +19,6 @@ export const ramp = (t: number, from: number, to: number) => {
   const u = clamp01((t - from) / (to - from))
   return u * u * (3 - 2 * u)
 }
-export const between = (rng: Random, low: number, high: number) => low + (high - low) * rng.next()
 
 export function drive(x: Signal, gain: number): Signal {
   for (let i = 0; i < x.length; i++) x[i] = Math.tanh(gain * x[i]!)

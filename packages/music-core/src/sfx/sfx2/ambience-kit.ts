@@ -7,9 +7,9 @@
 import type { Random } from '../../synth/prng'
 import { lowpass, mix, shape, type Signal } from '../dsp'
 import type { Sfx1Category, Sfx1Module } from '../sfx1/types'
+import { between, burst, fork, pick, room, type Curve, type Mode } from './kit'
 import { level, wander } from './animals-kit'
-import { Take, unit, type Curve, type Mode } from './machines-kit'
-import { between, burst, fork, pick, room } from './people-sport-kit'
+import { Take, unit } from './machines-kit'
 import { STONE, adults, talker } from './places-kit'
 
 /** where the filters of a Take have settled (seconds) */

@@ -10,8 +10,9 @@ import type { Voice } from '../../synth/instruments/voice'
 import { hash32, mulberry32, type Random } from '../../synth/prng'
 import { buffer, hit, mix, noise, partials, shape, svf, tone, type Signal } from '../dsp'
 import type { Sfx1Module } from '../sfx1/types'
+import { midi, type Curve } from './kit'
 import { STRINGS, WINDS, type Row } from './instruments-spectra'
-import { hiss, midi, sound, unit, type Bands, type Modes, type Room } from './percussion-kit'
+import { hiss, sound, unit, type Bands, type Modes, type Room } from './percussion-kit'
 
 export interface Band extends Room {
   /** timing, tuning and vibrato: apart from the noise, whose length depends on the rate */
@@ -19,7 +20,6 @@ export interface Band extends Room {
 }
 export type StringName = keyof typeof STRINGS
 export type WindName = keyof typeof WINDS
-type Curve = (t: number) => number
 
 /** a random share of ± `spread` */
 export const stray = (c: Band, spread: number) => spread * (2 * c.events.next() - 1)

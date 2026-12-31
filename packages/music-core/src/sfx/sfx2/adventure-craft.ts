@@ -2,22 +2,8 @@
 /** Old crafts and the tools of a camp: each sound is led by the tool's own contact. */
 import { hit } from '../dsp'
 import type { Sfx1Module } from '../sfx1/types'
-import {
-  BAR,
-  IRON,
-  LUMP,
-  PLATE,
-  STEEL,
-  STONE,
-  WOOD,
-  body,
-  line,
-  push,
-  scene,
-} from './adventure-kit'
-import { ramp, struck, type Mode } from './people-sport-kit'
-
-const TAU = 2 * Math.PI
+import { BAR, body, push, line, ramp, struck, TAU, type Mode } from './kit'
+import { IRON, LUMP, PLATE, STEEL, STONE, WOOD, scene } from './adventure-kit'
 
 /** the shaft and nib of a feather: light, short, no low end */
 const QUILL: Mode[] = [

@@ -4,22 +4,11 @@
  * tones, struck parts, soft mallets, puffs of noise, a room, and the voices of an 8-bit
  * console's sound chip: pulses of 12.5, 25 and 50 %, a stepped triangle, held noise.
  */
-import { mulberry32, type Random } from '../../synth/prng'
+import { type Random } from '../../synth/prng'
 import { reverbPlan, reverberate } from '../../synth/reverb'
 import { hit, lowpass, mix, noise, partials, shape, svf, tone, type Signal } from '../dsp'
 import type { Sfx1Category, Sfx1Info, Sfx1Module, Sfx1Recipe } from '../sfx1/types'
-
-export type Curve = (t: number) => number
-
-export const TAU = 2 * Math.PI
-
-export const midi = (note: number) => 440 * 2 ** ((note - 69) / 12)
-
-/** `from` to `to` in equal ratios over `length` seconds, then held */
-export const glide =
-  (from: number, to: number, length: number): Curve =>
-  (t) =>
-    from * (to / from) ** Math.min(1, Math.max(0, t / length))
+import { type Curve } from './kit'
 
 /** full level with raised-cosine edges, as a gated oscillator behind a small speaker */
 export const gate =
@@ -135,12 +124,6 @@ export function room(x: Signal, sr: number, decay: number, wet: number, damping 
   for (let i = 0; i < out.length; i++) out[i] = out[i]! + (left[i]! + right[i]!) / 2
   return out
 }
-
-/**
- * A generator of its own for pitches and times: noise draws one number a sample, so what is
- * drawn after it would differ between the sample rates.
- */
-export const fork = (rng: Random) => mulberry32(Math.floor(rng.next() * 2 ** 32))
 
 /** rounds the highest peaks, which a short knock needs to be as loud as its neighbours */
 export function soften(x: Signal, drive: number): Signal {

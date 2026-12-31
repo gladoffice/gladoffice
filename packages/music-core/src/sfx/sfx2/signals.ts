@@ -7,16 +7,9 @@
 import { mulberry32 } from '../../synth/prng'
 import { mix, swell, type Signal } from '../dsp'
 import type { Sfx1Module as Sfx2Sound } from '../sfx1/types'
-import {
-  between,
-  clack,
-  line as curve,
-  punch,
-  sound,
-  type Mode,
-  type Peak,
-  type Take,
-} from './machines-kit'
+import { type Mode } from './kit'
+import { between, clack, punch, sound, type Peak, type Take } from './machines-kit'
+import { line as curve } from './kit'
 import {
   CUT,
   PIEZO,

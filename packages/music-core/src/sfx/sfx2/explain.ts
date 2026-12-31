@@ -4,8 +4,8 @@
  * hands do on paper and with things; explain-screen.ts has charts, maps, reactions and titles.
  */
 import type { Sfx1Module } from '../sfx1/types'
+import { BAR, bounces, cycle, hold, midi, struck, sweep, type Mode } from './kit'
 import {
-  BAR,
   CARD,
   CHINA,
   DISC,
@@ -14,14 +14,12 @@ import {
   STEEL,
   WOOD,
   body,
-  midi,
   path,
   scene,
   span,
   type Scene,
 } from './explain-kit'
 import { explainScreen } from './explain-screen'
-import { bounces, cycle, hold, struck, sweep, type Mode } from './people-sport-kit'
 
 const TABLE = body(165, LUMP, WOOD, 0.9)
 const COIN = body(3900, DISC, STEEL, 0.4)

@@ -2,20 +2,8 @@
 /** Playful sounds: toys, the nursery and the playground. */
 import { hit, swell } from '../dsp'
 import type { Sfx1Module } from '../sfx1/types'
-import { glide, hold, type Mode } from './people-sport-kit'
-import {
-  BAR,
-  BLOCK,
-  BOARD,
-  SHELL,
-  TAU,
-  body,
-  harmonics,
-  line,
-  midi,
-  sound,
-  type Stage,
-} from './playful-kit'
+import { BAR, glide, hold, midi, TAU, type Mode } from './kit'
+import { BLOCK, BOARD, SHELL, body, harmonics, line, sound, type Stage } from './playful-kit'
 
 /** a hard plastic toy brick or shell */
 const plastic = (f: number, tau = 0.009) => body(f, SHELL, tau, 0.5, 0.15)

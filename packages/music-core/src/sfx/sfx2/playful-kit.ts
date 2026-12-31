@@ -18,13 +18,11 @@ import {
   soft,
   struck,
   sweep,
+  TAU,
   thump,
   type Curve,
   type Mode,
-} from './people-sport-kit'
-
-export const TAU = 2 * Math.PI
-export const midi = (note: number) => 440 * 2 ** ((note - 69) / 12)
+} from './kit'
 
 /** straight lines through the points [time, value] */
 export const line =
@@ -40,9 +38,6 @@ export const line =
 /** modes on `ratios` of `f`: the higher ones weaker and dying sooner */
 export const body = (f: number, ratios: number[], tau: number, fall = 0.6, tilt = 0.5): Mode[] =>
   ratios.map((r) => [f * r, r ** -tilt, tau * r ** -fall])
-
-/** a free bar */
-export const BAR = [1, 2.756, 5.404, 8.933]
 /** a rod held at one end */
 export const ROD = [1, 6.267, 17.55]
 /** a chunky wooden block */

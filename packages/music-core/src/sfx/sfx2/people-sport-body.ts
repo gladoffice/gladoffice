@@ -4,20 +4,20 @@ import { buffer, mix, svf, swell, tone } from '../dsp'
 import type { Sfx1Module } from '../sfx1/types'
 import {
   between,
-  ramp,
-  glide,
-  sweep,
   burst,
-  struck,
-  thump,
+  cycle,
+  glide,
+  ramp,
   room,
   soft,
-  cycle,
-  voice,
-  waver,
   sound,
+  struck,
+  sweep,
+  thump,
+  waver,
   type Curve,
-} from './people-sport-kit'
+} from './kit'
+import { voice } from './people-sport-kit'
 
 export const body: Sfx1Module[] = [
   sound(

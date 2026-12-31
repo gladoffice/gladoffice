@@ -4,20 +4,8 @@
  * the titles between chapters. One soft tuned bar carries the pitches; height is pitch.
  */
 import type { Sfx1Module } from '../sfx1/types'
-import {
-  BAR,
-  CARD,
-  LUMP,
-  PLASTIC,
-  WOOD,
-  body,
-  midi,
-  path,
-  scene,
-  span,
-  type Scene,
-} from './explain-kit'
-import { glide, hold, type Curve, type Mode } from './people-sport-kit'
+import { BAR, glide, hold, midi, type Curve, type Mode } from './kit'
+import { CARD, LUMP, PLASTIC, WOOD, body, path, scene, span, type Scene } from './explain-kit'
 
 const KNOCK = body(240, LUMP, WOOD, 0.8)
 const TILE = body(980, LUMP, PLASTIC, 0.5)

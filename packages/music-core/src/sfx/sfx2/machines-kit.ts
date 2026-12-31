@@ -20,29 +20,16 @@ import {
   type Signal,
 } from '../dsp'
 import type { Sfx1Category, Sfx1Module } from '../sfx1/types'
+import { line, type Curve, type Mode } from './kit'
 
-export type Curve = (t: number) => number
 type Value = number | Curve
 /** a resonance: Hz, Q, gain */
 export type Peak = [number, number, number]
-/** a struck mode: Hz, gain, decay time constant */
-export type Mode = [number, number, number]
 
 const curve = (v: Value): Curve => (typeof v === 'number' ? () => v : v)
 
 /** `v` times `k`; a plain number stays one, which is much cheaper than a curve */
 const scaled = (v: Value, k: number): Value => (typeof v === 'number' ? v * k : (t) => k * v(t))
-
-/** straight lines through `[time, value]` points */
-export const line =
-  (...points: [number, number][]): Curve =>
-  (t) => {
-    let k = 0
-    while (k < points.length && t >= points[k]![0]) k++
-    const a = points[Math.max(0, k - 1)]!
-    const b = points[Math.min(points.length - 1, k)]!
-    return b[0] > a[0] ? a[1] + ((b[1] - a[1]) * (t - a[0])) / (b[0] - a[0]) : b[1]
-  }
 
 /** `x` at an RMS of `level` */
 export function unit(x: Signal, level = 1): Signal {

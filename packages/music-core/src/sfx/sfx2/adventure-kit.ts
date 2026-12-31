@@ -14,55 +14,26 @@ import {
   burst,
   fork,
   level,
+  pulse,
   room,
   soft,
   sound,
   struck,
   sweep,
+  TAU,
   thump,
   type Curve,
+  type Material,
   type Mode,
-} from './people-sport-kit'
+} from './kit'
 
-const TAU = 2 * Math.PI
-
-/** decay rate (1/s) = support + π f × loss factor */
-type Material = readonly [support: number, loss: number]
 export const WOOD: Material = [16, 0.016]
 export const STEEL: Material = [5, 0.0009]
 /** iron that is held, laid on or leant against something */
 export const IRON: Material = [24, 0.002]
 export const STONE: Material = [45, 0.009]
-
-export const BAR = [1, 2.756, 5.404, 8.933]
 export const LUMP = [1, 1.37, 1.72, 2.18, 2.61, 3.3, 4.1, 5.2]
 export const PLATE = [1, 1.59, 2.14, 2.65, 3.3, 4.1, 5.2, 6.7]
-
-export const body = (
-  f: number,
-  ratios: readonly number[],
-  [support, loss]: Material,
-  tilt = 0.5,
-): Mode[] => ratios.map((r) => [f * r, r ** -tilt, 1 / (support + Math.PI * f * r * loss)])
-
-/** straight lines through `[time, value]` points */
-export const line =
-  (...points: [number, number][]): Curve =>
-  (t) => {
-    let [t0, v0] = points[0]!
-    for (const [t1, v1] of points) {
-      if (t < t1) return t1 > t0 ? v0 + ((v1 - v0) * Math.max(0, t - t0)) / (t1 - t0) : v1
-      t0 = t1
-      v0 = v1
-    }
-    return v0
-  }
-
-/** one push: 0 → 1 → 0 over `long` seconds, flatter as `power` gets smaller */
-export const push =
-  (long: number, power = 0.6): Curve =>
-  (t) =>
-    Math.sin(Math.PI * Math.min(1, Math.max(0, t / long))) ** power
 
 export class Stage {
   out: Signal
@@ -175,11 +146,7 @@ export class Stage {
     const x = buffer(long, sr)
     let t = 0.002
     while (t < long - 0.001) {
-      const i = Math.floor(t * sr)
-      const part = t * sr - i
-      const a = load(t) * this.rand(1 - uneven, 1)
-      x[i] = x[i]! + a * (1 - part)
-      if (i + 1 < x.length) x[i + 1] = x[i + 1]! + a * part
+      pulse(x, t * sr, load(t) * this.rand(1 - uneven, 1))
       t += (1 + uneven * this.rand(-0.6, 0.6)) / rate(t)
     }
     const sum = buffer(long, sr)

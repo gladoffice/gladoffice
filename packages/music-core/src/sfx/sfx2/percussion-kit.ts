@@ -19,8 +19,6 @@ export type Modes = number[]
 /** noise bands in a row: Hz, Q, level (RMS), rise (s), time constant (s), and so on */
 export type Bands = number[]
 export type Hit = [at: number, stroke: Signal, gain: number]
-
-export const midi = (note: number) => 440 * 2 ** ((note - 69) / 12)
 export const near = (c: Room, spread: number) => 1 + spread * (2 * c.rng.next() - 1)
 
 function rows(list: number[], width: number): number[][] {

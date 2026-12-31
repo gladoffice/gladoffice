@@ -3,18 +3,16 @@
 import { mulberry32 } from '../../synth/prng'
 import { hit, lowpass, mix, type Signal } from '../dsp'
 import type { Sfx1Module as Sfx2Sound } from '../sfx1/types'
+import { line, type Curve, type Mode } from './kit'
 import {
   CAR,
   between,
   blare,
   clack,
   engine,
-  line,
   punch,
   sound,
   unit,
-  type Curve,
-  type Mode,
   type Peak,
   type Take,
 } from './machines-kit'

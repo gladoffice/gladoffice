@@ -5,8 +5,9 @@
  */
 import { hit, mix, shape, svf, tone, type Signal } from '../dsp'
 import type { Sfx1Module } from '../sfx1/types'
+import { line, type Curve, type Mode } from './kit'
 import { arc, board, device, plastic, steel, type Desk } from './devices-kit'
-import { between, line, unit, type Curve, type Mode } from './machines-kit'
+import { between, unit } from './machines-kit'
 
 /** what a telephone line lets through */
 function phoneLine(x: Signal, sr: number): Signal {

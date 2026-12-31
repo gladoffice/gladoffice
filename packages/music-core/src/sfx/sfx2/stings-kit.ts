@@ -4,16 +4,10 @@
  * a small room, all from one render's rate, length and seeded randomness.
  */
 import type { Random } from '../../synth/prng'
-import { buffer, hit, mix, noise, partials, shape, svf, swell, tone, type Signal } from '../dsp'
+import { buffer, hit, mix, noise, partials, shape, svf, tone, type Signal } from '../dsp'
 import type { Sfx1Category, Sfx1Module } from '../sfx1/types'
-import { fork } from './ui-games-kit'
+import { fork, TAU, type Curve, type Mode } from './kit'
 
-export type Curve = (t: number) => number
-/** ratio, level, decay (seconds) */
-export type Mode = [number, number, number]
-
-export const TAU = 2 * Math.PI
-export const midi = (note: number) => 440 * 2 ** ((note - 69) / 12)
 /** a glide from a to b over `length` seconds, equal steps in pitch */
 export const glide =
   (a: number, b: number, length: number, bend = 1): Curve =>

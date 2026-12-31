@@ -5,18 +5,18 @@ import { buffer, hit, mix, svf, swell } from '../dsp'
 import type { Sfx1Module } from '../sfx1/types'
 import {
   between,
-  ramp,
-  glide,
-  sweep,
+  bounces,
   burst,
-  struck,
-  thump,
+  glide,
+  ramp,
   room,
   soft,
-  bounces,
   sound,
+  struck,
+  sweep,
+  thump,
   type Mode,
-} from './people-sport-kit'
+} from './kit'
 
 /** the hiss of a stick drawn over a rough surface: grains under a stroke's speed */
 function stroke(sr: number, rng: Random, long: number, f: number, grains: number, skew = 0.9) {

@@ -4,20 +4,11 @@
  * (machines-kit.ts) that collects its events in `out` and draws their pitches and times from a
  * generator of their own, so that they are the same at every sample rate.
  */
-import { mulberry32, type Random } from '../../synth/prng'
+import { type Random } from '../../synth/prng'
 import { hit, mix, noise, partials, shape, svf, type Signal } from '../dsp'
 import type { Sfx1Category, Sfx1Module } from '../sfx1/types'
-import {
-  Take,
-  line,
-  motor,
-  punch,
-  sound,
-  unit,
-  type Curve,
-  type Mode,
-  type Peak,
-} from './machines-kit'
+import { fork, line, pulse, type Curve, type Mode } from './kit'
+import { Take, motor, punch, sound, unit, type Peak } from './machines-kit'
 import { room } from './percussion-kit'
 
 /** 0 → 1 in `up` seconds, 1 → 0 in the last `down` of `length` */
@@ -50,7 +41,7 @@ export class Desk extends Take {
 
   constructor(c: Take) {
     super(c.sr, c.rng, c.seconds, c.loop, c.n / c.sr - c.seconds)
-    this.events = mulberry32(Math.floor(c.rng.next() * 2 ** 32))
+    this.events = fork(c.rng)
     this.out = this.silence()
   }
 
@@ -121,14 +112,7 @@ export class Desk extends Take {
   ) {
     const x = this.part(seconds).silence()
     for (let t = 0.001; t < seconds;) {
-      // a pulse between two samples is shared by them, or an even rate would whistle
-      const place = t * this.sr
-      const i = Math.floor(place)
-      const force = this.rand(1 - uneven, 1)
-      if (i + 1 < x.length) {
-        x[i] = x[i]! + force * (1 - (place - i))
-        x[i + 1] = x[i + 1]! + force * (place - i)
-      }
+      pulse(x, t * this.sr, this.rand(1 - uneven, 1))
       t += (1 + uneven * this.rand(-0.5, 0.5)) / rate(t)
     }
     this.add(shape(unit(this.peaks(x, bands)), this.sr, envelope), at, gain)

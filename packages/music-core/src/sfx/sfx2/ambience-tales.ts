@@ -2,6 +2,7 @@
 /** Tales, space and beds for reading and work (docs/spec/sound-effects.md). */
 import { hit, lowpass, mix, svf, swell, type Signal } from '../dsp'
 import type { Sfx1Module } from '../sfx1/types'
+import { burst, hold, line, midi, struck, sweep, thump, waver, type Curve } from './kit'
 import { birds } from './animals-birds'
 import {
   borrow,
@@ -14,12 +15,11 @@ import {
   takes,
   type Place,
 } from './ambience-kit'
-import { creak, drip, line, times, type Curve } from './machines-kit'
+import { creak, drip, times } from './machines-kit'
 import { materials } from './materials'
-import { burst, hold, struck, sweep, thump, waver } from './people-sport-kit'
 import { peopleSport } from './people-sport'
 import { STEEL, WOOD } from './places-kit'
-import { harmonics, midi } from './stings-kit'
+import { harmonics } from './stings-kit'
 
 /** a string plucked at `pos` of its length: high harmonics fade first */
 function pluck(c: Place, hz: number, tau: number, pos = 0.22): Signal {

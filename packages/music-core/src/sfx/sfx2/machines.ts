@@ -2,12 +2,12 @@
 /** Tools and machines, after the vehicles of machines-vehicles.ts (docs/spec/sound-effects.md). */
 import { hit, lowpass, swell, mix, type Signal } from '../dsp'
 import type { Sfx1Module as Sfx2Sound } from '../sfx1/types'
+import { line, type Mode } from './kit'
 import {
   between,
   clack,
   creak,
   engine,
-  line,
   motor,
   press,
   punch,
@@ -15,7 +15,6 @@ import {
   times,
   unit,
   type Engine,
-  type Mode,
 } from './machines-kit'
 import { vehicles } from './machines-vehicles'
 

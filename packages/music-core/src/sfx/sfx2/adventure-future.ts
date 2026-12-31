@@ -2,10 +2,8 @@
 /** Forces of the earth and machines that do not exist yet. */
 import { hit } from '../dsp'
 import type { Sfx1Module } from '../sfx1/types'
-import { BAR, IRON, LUMP, PLATE, WOOD, body, line, push, scene } from './adventure-kit'
-import { glide, hold, ramp } from './people-sport-kit'
-
-const TAU = 2 * Math.PI
+import { BAR, body, push, glide, hold, line, ramp, TAU } from './kit'
+import { IRON, LUMP, PLATE, WOOD, scene } from './adventure-kit'
 
 /** harmonics of a buzzing wave, the upper ones weaker by `roll` */
 const buzz = (count: number, roll: number) =>

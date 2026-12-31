@@ -4,27 +4,16 @@
  * (metal, glass, wood, china), fractures and bursts of noise, stick and slip, the bubbles of a
  * liquid, and the hum and air of a motor (docs/spec/sound-effects.md, How they are made).
  */
-import { mulberry32, type Random } from '../../synth/prng'
+import { type Random } from '../../synth/prng'
 import { buffer, hit, mix, noise, partials, shape, svf, tone, type Signal } from '../dsp'
 import { LOOP_FADE, seamless } from '../loop'
 import type { Sfx1Category, Sfx1Module } from '../sfx1/types'
+import { fork, level, TAU, type Curve } from './kit'
 
-type Curve = (t: number) => number
 /** a resonance: frequency (Hz), amplitude, decay time constant (s) */
 type Mode = [f: number, amp: number, tau: number]
 /** a noise band: centre (Hz), Q, gain */
 type Band = [f: number, q: number, gain: number]
-
-const TAU = 2 * Math.PI
-
-/** scaled to an RMS of 1, so that the gains of a recipe compare */
-function level(x: Signal): Signal {
-  let sum = 0
-  for (const v of x) sum += v * v
-  const k = 1 / (Math.sqrt(sum / x.length) || 1)
-  for (let i = 0; i < x.length; i++) x[i] = x[i]! * k
-  return x
-}
 
 /** 0 → 1 in `up` seconds, 1 → 0 in the last `down` of `length`, both rounded */
 const arc =
@@ -48,7 +37,7 @@ class Scene {
     readonly seconds: number,
     loop: boolean,
   ) {
-    this.events = mulberry32(Math.floor(rng.next() * 2 ** 32))
+    this.events = fork(rng)
     this.out = buffer(seconds + (loop ? LOOP_FADE : 0), sr)
     this.steady = loop ? buffer(seconds, sr) : this.out
   }

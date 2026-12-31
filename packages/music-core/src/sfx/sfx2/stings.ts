@@ -8,9 +8,10 @@
 import { hit, shape, svf, swell } from '../dsp'
 import { LOOP_FADE, seamless } from '../loop'
 import type { Sfx1Module } from '../sfx1/types'
+import { midi, TAU, type Mode } from './kit'
 import { tame } from './places-kit'
 import { cartoon, festive } from './stings-fun'
-import { TAU, harmonics, held, midi, sound, type Mode } from './stings-kit'
+import { harmonics, held, sound } from './stings-kit'
 import { magic } from './stings-magic'
 
 const MARIMBA: Mode[] = [

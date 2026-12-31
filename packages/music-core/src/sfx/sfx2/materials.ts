@@ -6,17 +6,15 @@
  * and the time of contact decides how many of them a blow reaches. Scrapes and rolls drive
  * the same modes with roughness or with stick and slip; loose stuff is a cloud of grains.
  */
-import { mulberry32, type Random } from '../../synth/prng'
+import type { Random } from '../../synth/prng'
 import { buffer, hit, lowpass, mix, noise, shape, svf, tone, type Signal } from '../dsp'
 import type { Sfx1Category, Sfx1Module } from '../sfx1/types'
+import { body, fork, level, line, push, type Curve, type Material } from './kit'
 
-type Curve = (t: number) => number
 /** Hz, amplitude, decay time constant (s) */
 type Mode = readonly [f: number, amp: number, tau: number]
 /** a noise band: centre (Hz), Q, gain */
 type Band = readonly [f: number, q: number, gain: number]
-/** decay rate (1/s) = support + π f × loss factor */
-type Material = readonly [support: number, loss: number]
 
 const WOOD: Material = [14, 0.016]
 const STEEL: Material = [2, 0.0007]
@@ -39,43 +37,9 @@ const LUMP = [1, 1.37, 1.72, 2.18, 2.61, 3.3, 4.1, 5.2]
 /** a plate held at its edges, sides 1 : 0.7 */
 const PLATE = [1, 1.99, 2.63, 3.63, 3.66, 5.34, 5.65, 6.32, 7.99, 8.03, 9.4, 11.3]
 
-const body = (
-  f: number,
-  ratios: readonly number[],
-  [support, loss]: Material,
-  tilt = 0.5,
-): Mode[] => ratios.map((r) => [f * r, r ** -tilt, 1 / (support + Math.PI * f * r * loss)])
-
 /** the same modes held or touching something: every decay × `k` */
 const damped = (modes: readonly Mode[], k: number): Mode[] =>
   modes.map(([f, amp, tau]) => [f, amp, tau * k])
-
-/** straight lines through `[time, value]` points */
-const line =
-  (...points: (readonly [number, number])[]): Curve =>
-  (t) => {
-    let [t0, v0] = points[0]!
-    for (const [t1, v1] of points) {
-      if (t < t1) return t1 > t0 ? v0 + ((v1 - v0) * Math.max(0, t - t0)) / (t1 - t0) : v1
-      t0 = t1
-      v0 = v1
-    }
-    return v0
-  }
-
-/** one push: 0 → 1 → 0 over `long` seconds, flatter as `power` gets smaller */
-const push =
-  (long: number, power: number): Curve =>
-  (t) =>
-    Math.sin(Math.PI * Math.min(1, Math.max(0, t / long))) ** power
-
-/** scaled to an RMS of 1, so that the gains of a sound's layers compare */
-function level(x: Signal): Signal {
-  let sum = 0
-  for (const v of x) sum += v * v
-  const gain = 1 / (Math.sqrt(sum / x.length) || 1)
-  return x.map((v) => v * gain)
-}
 
 class Bench {
   readonly out: Signal
@@ -87,7 +51,7 @@ class Bench {
     private readonly rng: Random,
     readonly seconds: number,
   ) {
-    this.events = mulberry32(Math.floor(rng.next() * 2 ** 32))
+    this.events = fork(rng)
     this.out = buffer(seconds, sr)
   }
 

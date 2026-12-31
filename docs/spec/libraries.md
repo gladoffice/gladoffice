@@ -315,19 +315,20 @@ The built-in sounds (sound-effects.md: 22, the 79 of SFX1, then the later groups
   2. `animals`: animals and nothing else, one or many
   3. `science-fiction`: a machine or a force that does not exist
   4. `horror-and-magic`: by its effect: made to frighten, or a spell
-  5. `games`: an event of a video game, or a board, card or dice game
+  5. `games`: an event of a video game or a quiz show, or a board, card or dice game
   6. `sport`: a sport's ball, tool, signal or crowd
   7. `vehicles`: what drives, sails or flies, with its doors, horn, siren and warnings
   8. `kitchen`: food, drink, dishes and kitchen appliances
   9. `home`: other fixtures, appliances and alarms of a house, its doors and floors
-  10. `machines`: other motors and powered devices, of a workshop, factory, office or shop
-  11. `people`: a body or a voice
+  10. `machines`: other motors, mechanisms and powered devices, of a mill, workshop, factory, office or
+      shop, and telephones
+  11. `people`: a body or a voice, footsteps on any ground too
   12. `cartoon`: a comic exaggeration
   13. `music`: an instrument, a beat or a sting of notes
   14. `nature`: weather, water, fire, ground and plants
   15. `interface`: a tone with no real source that answers an action
   16. `transitions`: a whoosh, riser, hit or glitch with no real source
-  17. `objects`: any other thing that is handled, dropped or broken
+  17. `objects`: any other thing that is handled, dropped or broken, cameras and toys too
 
   A test keeps every sound in exactly one known category, with at least one tag.
 

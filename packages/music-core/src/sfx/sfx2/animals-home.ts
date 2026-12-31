@@ -3,11 +3,9 @@
 import type { Random } from '../../synth/prng'
 import { buffer, hit, mix, noise, partials, shape, swell, tone, type Signal } from '../dsp'
 import type { Sfx1Recipe } from '../sfx1/types'
+import { fork, TAU, type Curve } from './kit'
 import {
-  type Curve,
-  fork,
   type Points,
-  TAU,
   line,
   wander,
   type Formant,

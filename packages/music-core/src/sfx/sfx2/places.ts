@@ -3,16 +3,15 @@
 import type { Random } from '../../synth/prng'
 import { buffer, mix, noise, partials, shape, svf, swell, tone, type Signal } from '../dsp'
 import type { Sfx1Module } from '../sfx1/types'
+import { between, TAU, type Curve } from './kit'
 import {
   CHINA,
   STEEL,
-  TAU,
   WOOD,
   adults,
   around,
   babble,
   bed,
-  between,
   blend,
   bubbles,
   children,
@@ -29,7 +28,6 @@ import {
   talker,
   through,
   whistle,
-  type Curve,
   type Voice,
 } from './places-kit'
 import { nature } from './places-nature'

@@ -2,23 +2,8 @@
 /** Ships, castles and ruins: heavy bodies, chains and ropes, in their yards, halls and caves. */
 import { hit } from '../dsp'
 import type { Sfx1Module } from '../sfx1/types'
-import {
-  BAR,
-  IRON,
-  LUMP,
-  PLATE,
-  STEEL,
-  STONE,
-  WOOD,
-  body,
-  line,
-  push,
-  scene,
-  type Stage,
-} from './adventure-kit'
-import { glide, hold, ramp } from './people-sport-kit'
-
-const TAU = 2 * Math.PI
+import { BAR, body, push, glide, hold, line, ramp, TAU } from './kit'
+import { IRON, LUMP, PLATE, STONE, WOOD, scene, type Stage } from './adventure-kit'
 
 /** one link of a chain falls on the next */
 const link = (s: Stage, at: number, gain: number, f: number) =>

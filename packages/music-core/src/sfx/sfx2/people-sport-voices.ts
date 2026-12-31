@@ -5,20 +5,25 @@ import { CLAP_TYPES } from '../claps'
 import { buffer, hit, mix, noise, shape, svf, swell, tone } from '../dsp'
 import type { Sfx1Module } from '../sfx1/types'
 import {
-  fork,
   between,
+  burst,
+  cycle,
+  fork,
+  glide,
+  hold,
+  level,
   pick,
   ramp,
-  hold,
-  glide,
-  sweep,
-  burst,
-  struck,
-  thump,
   room,
-  level,
   soft,
-  cycle,
+  sound,
+  struck,
+  sweep,
+  thump,
+  waver,
+  type Curve,
+} from './kit'
+import {
   AH,
   OH,
   OO,
@@ -27,12 +32,9 @@ import {
   tract,
   breath,
   voice,
-  waver,
   clapField,
   crowd,
   whistle,
-  sound,
-  type Curve,
 } from './people-sport-kit'
 
 export const voices: Sfx1Module[] = [

@@ -18,13 +18,12 @@ import {
   type Signal,
 } from '../dsp'
 import type { Sfx1Category, Sfx1Module, Sfx1Recipe } from '../sfx1/types'
+import { between, TAU, type Curve } from './kit'
 import {
   DULL,
   SAW,
-  TAU,
   air,
   around,
-  between,
   boom,
   burst,
   clamp01,
@@ -39,7 +38,6 @@ import {
   room,
   settled,
   slow,
-  type Curve,
 } from './cinema-kit'
 
 // ── transitions ────────────────────────────────────────────────────────

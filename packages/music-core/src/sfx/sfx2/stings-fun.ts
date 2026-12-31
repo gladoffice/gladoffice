@@ -2,7 +2,8 @@
 /** Stings: cartoon and party sounds. */
 import { hit, shape, svf, swell } from '../dsp'
 import type { Sfx1Module } from '../sfx1/types'
-import { TAU, glide, harmonics, held, midi, sound, type Mode } from './stings-kit'
+import { midi, TAU, type Mode } from './kit'
+import { glide, harmonics, held, sound } from './stings-kit'
 
 export const cartoon: Sfx1Module[] = [
   sound(

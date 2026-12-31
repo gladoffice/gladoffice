@@ -5,27 +5,24 @@ import { LOOP_FADE, seamless } from '../loop'
 import type { Sfx1Module } from '../sfx1/types'
 import {
   between,
-  ramp,
-  hold,
-  glide,
-  sweep,
+  bounces,
+  bubble,
   burst,
-  struck,
-  thump,
+  cycle,
+  glide,
+  hold,
+  ramp,
   room,
   soft,
-  cycle,
-  AH,
-  OH,
-  crowd,
-  waver,
-  bubble,
-  bounces,
   sound,
+  struck,
+  sweep,
+  thump,
+  waver,
   type Curve,
   type Mode,
-  ballAir,
-} from './people-sport-kit'
+} from './kit'
+import { AH, OH, crowd, ballAir } from './people-sport-kit'
 
 const wood = (sr: number, f: number, tau: number): Signal =>
   struck(

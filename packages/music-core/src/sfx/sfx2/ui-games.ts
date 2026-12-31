@@ -6,24 +6,9 @@
 import type { Random } from '../../synth/prng'
 import { buffer, hit, lowpass, mix, noise, shape, svf, swell, tone, type Signal } from '../dsp'
 import type { Sfx1Module } from '../sfx1/types'
+import { fork, glide, midi, TAU, type Curve } from './kit'
 import { games } from './games'
-import {
-  TAU,
-  midi,
-  glide,
-  gate,
-  PIEZO,
-  play,
-  puff,
-  strike,
-  mallet,
-  room,
-  wrap,
-  fork,
-  soften,
-  sound,
-  type Curve,
-} from './ui-games-kit'
+import { gate, PIEZO, play, puff, strike, mallet, room, wrap, soften, sound } from './ui-games-kit'
 
 /** a small steel bolt meeting its stop */
 const BOLT: [number, number, number][] = [

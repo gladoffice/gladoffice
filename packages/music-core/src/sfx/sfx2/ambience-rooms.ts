@@ -2,6 +2,7 @@
 /** Rooms, rides and public halls (docs/spec/sound-effects.md). */
 import { hit, swell } from '../dsp'
 import type { Sfx1Module } from '../sfx1/types'
+import { burst, hold, line, ramp, struck, sweep, thump } from './kit'
 import { homeAnimals } from './animals-home'
 import {
   GLASS,
@@ -17,10 +18,9 @@ import {
   takes,
 } from './ambience-kit'
 import { home } from './home'
-import { CAR, creak, drip, engine, line } from './machines-kit'
+import { CAR, creak, drip, engine } from './machines-kit'
 import { machines } from './machines'
 import { materials } from './materials'
-import { burst, hold, ramp, struck, sweep, thump } from './people-sport-kit'
 import { peopleSport } from './people-sport'
 import { STEEL, STONE, WOOD } from './places-kit'
 

@@ -3,7 +3,8 @@
 import { hit, shape, svf, swell } from '../dsp'
 import { LOOP_FADE, seamless } from '../loop'
 import type { Sfx1Module } from '../sfx1/types'
-import { TAU, glide, harmonics, held, midi, sound, type Mode } from './stings-kit'
+import { midi, TAU, type Mode } from './kit'
+import { glide, harmonics, held, sound } from './stings-kit'
 
 export const magic: Sfx1Module[] = [
   // a sung "oo" with no breath to stop for: two formants, much air and a long stone room

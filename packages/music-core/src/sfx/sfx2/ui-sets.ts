@@ -6,7 +6,7 @@
  * gestures mean the same in every set (up is yes, down is no, a low stumble is an error), but
  * each material makes them its own way.
  */
-import { mulberry32, type Random } from '../../synth/prng'
+import { type Random } from '../../synth/prng'
 import { reverbPlan, reverberate } from '../../synth/reverb'
 import {
   buffer,
@@ -23,6 +23,7 @@ import {
   type Signal,
 } from '../dsp'
 import type { Sfx1Module, Sfx1Recipe } from '../sfx1/types'
+import { fork } from './kit'
 
 type Mode = [ratio: number, level: number, tau: number]
 type Action = 'tap' | 'confirm' | 'cancel' | 'error' | 'notify' | 'open' | 'close'
@@ -95,7 +96,7 @@ function set(
     const [file, words] = ACTIONS[action]
     const recipe: Sfx1Recipe = (sr, rng, length) => {
       const out = buffer(length, sr)
-      draw({ out, sr, rng, hiss: mulberry32(Math.floor(rng.next() * 2 ** 32)) })
+      draw({ out, sr, rng, hiss: fork(rng) })
       return out
     }
     return {

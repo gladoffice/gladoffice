@@ -21,13 +21,12 @@ import {
   type Signal,
 } from '../dsp'
 import type { Sfx1Category, Sfx1Module, Sfx1Recipe } from '../sfx1/types'
+import { between, fork, TAU, type Curve } from './kit'
 import {
   DULL,
   SAW,
-  TAU,
   air,
   around,
-  between,
   boom,
   burst,
   clamp01,
@@ -37,9 +36,7 @@ import {
   ramp,
   release,
   room,
-  type Curve,
 } from './cinema-kit'
-import { fork } from './ui-games-kit'
 
 /** on between `from` and `to`, with edges of `edge` seconds */
 const gate = (t: number, from: number, to: number, edge: number) =>

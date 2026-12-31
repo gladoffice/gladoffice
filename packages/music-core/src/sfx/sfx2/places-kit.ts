@@ -19,11 +19,9 @@ import {
   type Signal,
 } from '../dsp'
 import type { Sfx1Category, Sfx1Module, Sfx1Recipe } from '../sfx1/types'
+import { between, TAU, type Curve } from './kit'
 
-export type Curve = (t: number) => number
 type Mode = [hz: number, q: number, gain: number]
-
-export const TAU = 2 * Math.PI
 
 export function sound(
   id: string,
@@ -89,8 +87,6 @@ function turned(x: Signal, sr: number): Signal {
 /** the end of a one-shot let down over its last `length` seconds */
 export const letDown = (x: Signal, sr: number, length: number): Signal =>
   shape(x, sr, (t) => Math.min(1, (x.length / sr - t) / length))
-
-export const between = (rng: Random, a: number, b: number) => a + (b - a) * rng.next()
 
 /**
  * `f` over the period `x` with its last `lead` samples played before it, so that it starts as

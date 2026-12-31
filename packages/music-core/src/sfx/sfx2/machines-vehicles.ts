@@ -2,6 +2,7 @@
 /** Vehicles on the road, on rails, on water and in the air. Horns and sirens are generic: no official signal. */
 import { hit, lowpass, svf, swell, mix } from '../dsp'
 import type { Sfx1Module as Sfx2Sound } from '../sfx1/types'
+import { line, type Mode } from './kit'
 import {
   CAR,
   between,
@@ -10,14 +11,12 @@ import {
   creak,
   drip,
   engine,
-  line,
   press,
   punch,
   sound,
   times,
   unit,
   type Engine,
-  type Mode,
   type Peak,
 } from './machines-kit'
 

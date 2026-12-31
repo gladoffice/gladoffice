@@ -13,6 +13,8 @@ import {
   between,
   burst,
   level,
+  pulse,
+  midi,
   ramp,
   room,
   soft,
@@ -21,31 +23,27 @@ import {
   sweep,
   thump,
   type Curve,
+  type Material,
   type Mode,
-} from './people-sport-kit'
+} from './kit'
 
-/** decay rate (1/s) = support + π f × loss factor */
-type Material = readonly [support: number, loss: number]
 export const WOOD: Material = [30, 0.018]
 export const CARD: Material = [60, 0.05]
 export const PLASTIC: Material = [50, 0.022]
 export const STEEL: Material = [9, 0.0012]
 export const CHINA: Material = [22, 0.0035]
-
-export const BAR = [1, 2.756, 5.404, 8.933]
 /** a flat piece, free at its edges */
 export const DISC = [1, 1.73, 2.33, 3.91, 4.11, 6.3, 6.71]
 /** a solid piece: close, uneven modes */
 export const LUMP = [1, 1.37, 1.86, 2.61, 3.3, 4.6, 6.1]
 
+/** as the shared `body`, half as strong */
 export const body = (
   f: number,
   ratios: readonly number[],
   [support, loss]: Material,
   tilt = 0.5,
 ): Mode[] => ratios.map((r) => [f * r, r ** -tilt / 2, 1 / (support + Math.PI * f * r * loss)])
-
-export const midi = (note: number) => 440 * 2 ** ((note - 69) / 12)
 
 /** `[time, value]` points joined by cosine arcs */
 export const path =
@@ -138,12 +136,8 @@ export class Scene {
     const loose = uneven > 0.5
     let t = 0.001
     while (t < seconds - 0.001) {
-      const i = Math.floor(t * sr)
-      const part = t * sr - i
       const sign = loose && this.pick(0, 1) < 0.5 ? -1 : 1
-      const force = sign * this.pick(1 - uneven, 1) ** 2
-      x[i] = x[i]! + force * (1 - part)
-      x[i + 1] = x[i + 1]! + force * part
+      pulse(x, t * sr, sign * this.pick(1 - uneven, 1) ** 2)
       const gap = loose ? -Math.log(1 - this.pick(0, 0.999)) : 1 + uneven * this.pick(-1, 1)
       t += gap / rate(t)
     }

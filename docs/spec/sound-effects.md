@@ -384,7 +384,8 @@ The MCP server's list of tools does not grow.
 
 1. The group's file in `sfx2/`, which exports its sounds as an array of the file's own name
    (`people-sport.ts`, `peopleSport`). Parts and helpers may lie beside it, and another group
-   may borrow from it; the script stops at a sound that no group has. Each sound's category one of `SFX_CATEGORIES` (libraries.md, 4).
+   may borrow from it; the script stops at a sound that no group has. What several groups
+   share is in `sfx2/kit.ts`. Each sound's category one of `SFX_CATEGORIES` (libraries.md, 4).
 2. `bun packages/music-core/scripts/sfx-list.ts` writes `groups.ts`, `sfx2/list.ts` and
    `sfx2/load.ts`, and adds the English names to every language's names file (a gone sound's
    name goes; a translated one stays).

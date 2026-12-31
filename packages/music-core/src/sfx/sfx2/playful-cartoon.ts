@@ -2,8 +2,8 @@
 /** Playful sounds: cartoon moments. */
 import { hit, swell } from '../dsp'
 import type { Sfx1Module } from '../sfx1/types'
-import { glide, hold } from './people-sport-kit'
-import { BAR, BOARD, ROD, SHELL, TAU, body, harmonics, line, midi, sound } from './playful-kit'
+import { BAR, glide, hold, midi, TAU } from './kit'
+import { BOARD, ROD, SHELL, body, harmonics, line, sound } from './playful-kit'
 
 // prettier-ignore
 export const cartoonMoments: Sfx1Module[] = [

@@ -3,12 +3,11 @@
 import type { Random } from '../../synth/prng'
 import { buffer, hit, lowpass, mix, noise, shape, svf, swell, tone, type Signal } from '../dsp'
 import type { Sfx1Module } from '../sfx1/types'
+import { between, TAU, type Curve } from './kit'
 import {
   STONE,
-  TAU,
   WOOD,
   bed,
-  between,
   blend,
   bubble,
   bubbles,
@@ -26,7 +25,6 @@ import {
   tame,
   through,
   whistle,
-  type Curve,
 } from './places-kit'
 
 const rainfall = (sr: number, rng: Random, seconds: number): Signal =>

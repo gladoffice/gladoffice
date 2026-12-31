@@ -21,25 +21,18 @@ import {
 } from '../dsp'
 import { LOOP_FADE, seamless } from '../loop'
 import type { Sfx1Category, Sfx1Module } from '../sfx1/types'
+import { fork, glide, midi, TAU, type Curve, type Mode } from './kit'
 import {
   EIGHTH,
-  fork,
   frames,
   gate,
-  glide,
   HALF,
-  midi,
   QUARTER,
   room as withRoom,
   soften,
-  TAU,
   TRIANGLE,
   wrap,
-  type Curve,
 } from './ui-games-kit'
-
-/** a mode of something struck: `[ratio or Hz, level, τ]` */
-type Mode = [number, number, number]
 /** a note of a tune: `[start, length, MIDI note]` in steps */
 type Note = [number, number, number]
 

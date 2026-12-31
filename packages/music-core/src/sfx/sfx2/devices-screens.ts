@@ -2,8 +2,9 @@
 /** Cameras, tape and disc machines, computers and what is plugged into them. */
 import { hit, tone } from '../dsp'
 import type { Sfx1Module } from '../sfx1/types'
+import { line, type Curve, type Mode } from './kit'
 import { arc, board, device, plastic, steel, type Desk } from './devices-kit'
-import { line, unit, type Curve, type Mode } from './machines-kit'
+import { unit } from './machines-kit'
 
 /** the head's stepping motor: one step shakes the drive's frame */
 const STEP: Mode[] = [

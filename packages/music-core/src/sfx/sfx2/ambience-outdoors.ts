@@ -2,6 +2,7 @@
 /** Country, coast, park and street (docs/spec/sound-effects.md). */
 import { hit, svf, swell } from '../dsp'
 import type { Sfx1Module } from '../sfx1/types'
+import { burst, hold, line, ramp, struck, sweep, thump, type Curve } from './kit'
 import { birds } from './animals-birds'
 import { homeAnimals } from './animals-home'
 import { wildAnimals } from './animals-wild'
@@ -18,9 +19,8 @@ import {
   takes,
   type Place,
 } from './ambience-kit'
-import { CAR, creak, drip, engine, line, type Curve } from './machines-kit'
+import { CAR, creak, drip, engine } from './machines-kit'
 import { machines } from './machines'
-import { burst, hold, ramp, struck, sweep, thump } from './people-sport-kit'
 import { STEEL, WOOD } from './places-kit'
 
 /** wind: a wide band whose pitch and strength rise together */

@@ -4,21 +4,18 @@
  * vocal folds and breath noise, through formants that move as the mouth opens and closes),
  * whistled notes, the open air and the joins of loops.
  */
-import { mulberry32, type Random } from '../../synth/prng'
+import { type Random } from '../../synth/prng'
 import { buffer, lowpass, mix, noise, shape, svf, swell, tone, type Signal } from '../dsp'
 import { LOOP_FADE, seamless } from '../loop'
 import type { Sfx1Info, Sfx1Recipe } from '../sfx1/types'
+import { fork, TAU, type Curve } from './kit'
 
 export interface Sfx2Sound {
   info: Sfx1Info
   recipe: Sfx1Recipe
 }
-
-export type Curve = (t: number) => number
 /** seconds, value, seconds, value… */
 export type Points = readonly number[]
-
-export const TAU = 2 * Math.PI
 
 /** a smooth line through the points, level before the first and after the last */
 export function line(list: Points): Curve {
@@ -59,12 +56,6 @@ export function wander(rng: Random, count: number, seconds: number): Curve {
     return a + (v[(i + 1) % count]! - a) * u * u * (3 - 2 * u)
   }
 }
-
-/**
- * Randomness of its own for noise: the sound's generator gives one number whatever the sample
- * rate, so its events stay the same at every rate.
- */
-export const fork = (rng: Random): Random => mulberry32(Math.floor(rng.next() * 2 ** 32))
 
 /** `f` asked every 16 samples, with straight lines between: a call's curves are slow */
 function sampled(f: Curve, n: number, sr: number): Signal {

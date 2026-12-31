@@ -4,7 +4,8 @@
  * notes, beeps and beds over the takes of machines-kit.ts.
  */
 import { hit, mix, partials, type Signal } from '../dsp'
-import { between, unit, type Curve, type Mode, type Peak, type Take } from './machines-kit'
+import { type Curve, type Mode } from './kit'
+import { between, unit, type Peak, type Take } from './machines-kit'
 
 /** loops are cut here: the lead is over, so tails and room of the last round are in the start */
 export const CUT = 2
