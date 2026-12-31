@@ -96,8 +96,11 @@ function makeCase(kind, n) {
   return { kind, n, seed, file }
 }
 
+/** @typedef {import('node:child_process').ChildProcessWithoutNullStreams & { answer?: ((result: any) => void) | null }} Child */
+
 /** A process that opens one file after another; a new one after a fault or many files. */
 class Opener {
+  /** @type {Child | null} */
   #child = null
   #opened = 0
   async run(job, fresh = false) {
@@ -125,6 +128,7 @@ class Opener {
     return { ...answer, ms: Date.now() - started }
   }
   #start() {
+    /** @type {Child} */
     const child = spawn(process.execPath, ['--max-old-space-size=3072', harness, 'serve'], {
       env: { ...process.env, FUZZ_REPO: REPO },
       stdio: ['pipe', 'pipe', 'pipe'],

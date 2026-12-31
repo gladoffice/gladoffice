@@ -293,6 +293,7 @@ export function measureBlocks(
       height,
       domHeight: height,
       ...(floated ? { floated: true } : {}),
+      ...(floated && appliedDy ? { dyAppliedPx: appliedDy } : {}),
       ...(floatTable ? { floatTable: true } : {}),
       ...(floatFlowed ? { floatFlowed: true } : {}),
       ...(liftPx > 0 ? { liftPx } : {}),
@@ -438,6 +439,9 @@ export function pageTextEnds(blocks: BlockBox[], slices: PageSlice[]): number[] 
       end = Math.max(end, Math.min(bottom, s.end))
     }
     if (flowEnd > s.start && flowEnd <= s.end + 0.5) end = Math.max(end, flowEnd + trailing)
+    // a floating table that stands apart from the text may reach further down the page
+    for (const { from, to, y } of s.tables ?? [])
+      end = Math.max(end, s.start + y + to - from - (s.repeatHeader?.height ?? 0))
     return end
   })
 }
@@ -490,7 +494,8 @@ export function appendEndnotesBlock(
   separatorH: number,
 ): { totalHeight: number; top: number } | null {
   if (items.length === 0) return null
-  const top = totalHeight + trailingSpaceAfterPx(blocks)
+  const gapPx = trailingSpaceAfterPx(blocks)
+  const top = totalHeight + gapPx
   const lineBoxes: Array<{ offsetInBlock: number; height: number }> = []
   let off = 0
   for (let i = 0; i < items.length; i++) {
@@ -504,8 +509,9 @@ export function appendEndnotesBlock(
     }
   }
   blocks.push({
-    top,
-    height: off,
+    top: totalHeight,
+    height: gapPx + off,
+    ...(gapPx ? { spaceBeforePx: gapPx } : {}),
     lineBoxes,
     widowControl: false,
     isEndnotes: true,
@@ -629,8 +635,12 @@ export function offsetsInBlock(el: HTMLElement, tops: number[], zoomFactor: numb
 /** In-block virtual offsets of the block's footnote markers (document order) */
 export function noteRefOffsets(el: HTMLElement, zoomFactor: number): number[] {
   const turn = linesDown(el)
-  const tops = footnoteMarks(el).map((mark) => turn(mark.getBoundingClientRect()).top)
-  return offsetsInBlock(el, tops, zoomFactor)
+  // a raised mark may begin beside the line above
+  const middles = footnoteMarks(el).map((mark) => {
+    const { top, height } = turn(mark.getBoundingClientRect())
+    return top + height / 2
+  })
+  return offsetsInBlock(el, middles, zoomFactor)
 }
 
 function textAfter(el: HTMLElement, b: Element): boolean {
@@ -694,14 +704,13 @@ export function applyBlockMeta(
       // marker offsets pair with the per-ref heights (both in document order):
       // a count mismatch keeps the block-level fallback (whole reservation on
       // the paragraph's last line; a table's notes all on its first page)
-      const linePx = Math.max(0, ...(meta.footnoteBands ?? []).map((band) => band.linePx ?? 0))
-      if (linePx) b.noteLinePx = linePx
       if (meta.footnoteBands && b.el) {
         const offsets = noteRefOffsets(b.el, zoomFactor)
         if (offsets.length === meta.footnoteBands.length) {
           b.noteBands = meta.footnoteBands.map((band, i) => ({
             offset: offsets[i],
             height: band.heightPx,
+            lineEndsPx: band.lineEndsPx,
           }))
         }
       }

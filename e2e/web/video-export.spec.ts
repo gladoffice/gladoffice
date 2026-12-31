@@ -340,6 +340,44 @@ for (const container of ['MP4', 'WebM'] as const) {
   })
 }
 
+test("a slide's pause point holds the picture in the MP4", async ({ page }, testInfo) => {
+  test.setTimeout(240_000)
+  const doc = createDocument({ name: 'Pause deck', width: 1920, height: 1080 })
+  doc.kind = 'deck'
+  const box = { x: 160, y: 140, width: 600, height: 600 }
+  doc.pages = [
+    {
+      ...createPage(WHITE),
+      timeline: { length: 1500, segments: [{ start: 0 }, { start: 500 }] },
+      elements: [
+        createShape({ id: 'red', ...box, fill: RED }),
+        createShape({
+          id: 'blue',
+          ...box,
+          x: 1100,
+          fill: BLUE,
+          animation: fx('fade', { at: 500, duration: 200 }),
+        }),
+      ],
+    },
+  ]
+  const dialog = await openExport(page, doc)
+  await dialog.getByTitle('Export as Video').click()
+  await choose(dialog, ['MP4', '720p', '30 fps'])
+  // its 1.5 s and a look at the red box, 1.5 s
+  await expect(dialog.locator('[data-video-summary]')).toContainText('90 frames')
+  const bytes = await exportFile(page, dialog, testInfo)
+  const blue: [number, number] = [(1400 * 2) / 3, (440 * 2) / 3]
+  const got = await readBack(
+    page,
+    bytes,
+    [400, 1000, 1900, 2500].map((t) => ({ t, at: [blue] })),
+  )
+  expect(got.frames).toBe(90)
+  for (const [k, colour] of [WHITE, WHITE, WHITE, BLUE].entries())
+    near(got.pixels[k]![0]!, hex(colour))
+})
+
 test('an effect one picture cannot carry is captured as the player shows it', async ({
   page,
 }, testInfo) => {

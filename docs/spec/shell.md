@@ -4957,7 +4957,7 @@ typed for one target is dropped when another takes its place without a press`; i
   value (a row `1` replaced by `"1"` is no pick), and the focused row keeps the focus while
   rows or groups before it come and go (rows are keyed by their group and their value with its
   type), or, when it goes or becomes disabled, passes it to the nearest row that stays and is
-  enabled, by the old order (next, then previous), else the trigger. `isEditableTarget` counts the trigger (`[role="combobox"]`) as a select. Options or `disabled` changed while the list
+  enabled, by the old order (next, then previous), else the trigger. `isEditableTarget` counts the trigger (`[role="combobox"]`) as a select; in Design, Slides, Video and Website Undo and Redo act there all the same, as the focus stays on it after a pick (`Ctrl+Z and Ctrl+Y act with the focus on a Select, whose other keys stay its own`). Options or `disabled` changed while the list
   is open are honoured: the list follows, a removed or disabled row is no pick, and a disabled
   select closes its list. The one difference: when the chosen option is removed, a native
   select falls back to its first enabled option on screen and in the form while its binding

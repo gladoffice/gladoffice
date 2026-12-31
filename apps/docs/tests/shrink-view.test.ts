@@ -194,7 +194,7 @@ it('the printed lines do not depend on when the fonts came', () => {
       canvasTop: 0,
       sections: [],
       sectionEnds: () => new Set(),
-      parsed: { styles: new Map() },
+      parsed: { styles: new Map(), blocks: [] },
       hfParts: {},
       colMode: 'none',
       hf: {

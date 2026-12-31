@@ -3,6 +3,7 @@
 import type { CommentInfo, SectionInfo } from '@gladoffice/docx-engine'
 import { decodeEntities } from '@gladoffice/docx-engine'
 import {
+  anchorShiftPx,
   outerTableRows,
   sectionVertical,
   verticalBlockShift,
@@ -13,6 +14,7 @@ import {
   type BlockBox,
   type FloatBox,
   type PageSlice,
+  type PageTablePiece,
   type SectionGeom,
 } from '@gladoffice/docs-core/pagination'
 import { flowRects } from '@gladoffice/docs-core/upright-rects'
@@ -448,6 +450,46 @@ export interface CloneChild {
   /** zero-height marker (hidden bookmarks etc.): always kept, never worth pruning */
   zero: boolean
   vertical?: boolean
+  /** the blocks after it start where they would without it */
+  float?: boolean
+}
+
+/** The canvas's blocks as clones, `origin` being where its flow begins on the screen. */
+export function cloneChildren(pm: HTMLElement, origin: number, factor: number): CloneChild[] {
+  const kids: CloneChild[] = []
+  let gapAccum = 0
+  const read = flowRects(pm)
+  for (const [index, el] of (Array.from(pm.children) as HTMLElement[]).entries()) {
+    const rect = read(el.getBoundingClientRect())
+    if (el.classList.contains('page-gap') || el.classList.contains('page-float-host')) {
+      gapAccum += rect.height
+      continue
+    }
+    let innerGap = 0
+    for (const g of el.querySelectorAll('.page-gap-inline'))
+      innerGap += g.getBoundingClientRect().height
+    const cs = window.getComputedStyle(el)
+    const vTop = (rect.top - anchorShiftPx(el) * factor - origin - gapAccum) / factor
+    const h = (rect.height - innerGap) / factor
+    // a CSS float's in-table gaps grow only the float's own box (measureBlocks)
+    const float =
+      (el.classList.contains('doc-table-float-left') ||
+        el.classList.contains('doc-table-float-right')) &&
+      !el.classList.contains('doc-table-float-flow')
+    if (!float) gapAccum += innerGap
+    kids.push({
+      html: cloneBlockHtml(el, index),
+      vTop,
+      vBottom: vTop + h,
+      mt: el.matches('.doc-vert-block:not(.doc-vert-lead)') ? 0 : parseFloat(cs.marginTop) || 0,
+      mb: parseFloat(cs.marginBottom) || 0,
+      zero: rect.height <= 0,
+      vertical: el.classList.contains('doc-vert-block'),
+      ...(float ? { float } : {}),
+    })
+  }
+  extendVerticalClones(kids)
+  return kids
 }
 
 /** On a sheet a vertical block reaches as far as its room (verticalPageCss), whatever its margins. */
@@ -512,9 +554,10 @@ export function prunedCloneHtml(kids: CloneChild[], from: number, to: number): s
   const lo = from - CLONE_PRUNE_PAD
   const hi = to + CLONE_PRUNE_PAD
   const parts: string[] = []
-  let lastKept: CloneChild | null = null
+  // how far down the flow the kept blocks and the spacers reach
+  let flowY = 0
   let pruned = false
-  for (const c of kids) {
+  for (const [i, c] of kids.entries()) {
     if (!c.zero && (c.vBottom <= lo || c.vTop >= hi)) {
       pruned = true
       continue
@@ -523,8 +566,10 @@ export function prunedCloneHtml(kids: CloneChild[], from: number, to: number): s
       // spacer replaces the pruned run; its height re-derives the next block's
       // border-box top from the previous kept block's margin edge (spacers
       // suppress margin collapse, so both adjacent margins apply in full)
-      const base = lastKept ? lastKept.vBottom + lastKept.mb : 0
-      const h = Math.max(0, c.vTop - c.mt - base)
+      const next = c.float ? kids.find((kid, k) => k > i && !kid.float) : undefined
+      const top = Math.min(c.vTop - c.mt, next ? next.vTop - next.mt : Infinity)
+      const h = Math.max(0, top - flowY)
+      flowY += h
       parts.push(
         `<div class="pv-prune-spacer" style="margin:0;border:0;padding:0;height:${h}px"></div>`,
       )
@@ -534,7 +579,7 @@ export function prunedCloneHtml(kids: CloneChild[], from: number, to: number): s
     // zero-height markers anchor positions too: skipping them here made every
     // following marker's spacer re-span the full distance from the last real
     // block, inflating the clone flow (blank pages past the drift)
-    lastKept = c
+    if (!c.float) flowY = c.vBottom + c.mb
   }
   return parts.join('')
 }
@@ -696,6 +741,41 @@ export function verticalPageCss(
  */
 export const EDGE_LEAK_PX = 12
 
+/** The windows of a floating table shown apart: its repeated header, then its rows. */
+export const tableWindows = ({ from, to, y, repeatHeader: header }: PageTablePiece) => [
+  ...(header
+    ? [{ from: header.top, to: header.top + header.height, top: y - header.height, isHeader: true }]
+    : []),
+  // the outer half of its last border
+  { from, to: to + 1, top: y, isHeader: false },
+]
+
+/**
+ * Floating tables that a page shows apart from the text beside them (PageSlice.tables): each in
+ * windows of its own, where nothing else shows, and hidden in the text's.
+ */
+export function tablesApartCss(blocks: BlockBox[], slices: PageSlice[]): string {
+  const rules: string[] = []
+  const root = blocks[0]?.el?.parentElement
+  for (const el of root?.querySelectorAll('[data-pv-apart]') ?? [])
+    el.removeAttribute('data-pv-apart')
+  const apart = new Set(slices.flatMap(({ hides = [] }) => hides))
+  for (const block of apart) {
+    const el = blocks[block].el
+    if (!el) continue
+    el.dataset.pvApart = String(block)
+    rules.push(`.pv-content.pv-table-${block} > [data-pv-apart="${block}"]{visibility:visible;}`)
+  }
+  if (rules.length > 0) rules.unshift('.pv-content.pv-table > *{visibility:hidden;}')
+  slices.forEach(({ hides = [] }, i) => {
+    for (const block of hides)
+      rules.push(
+        `.pv-page[data-pv-page="${i}"] .pv-content:not(.pv-table) > [data-pv-apart="${block}"]{visibility:hidden;}`,
+      )
+  })
+  return rules.join('\n')
+}
+
 export function leadLeakCss(blocks: BlockBox[], slices: PageSlice[]): string {
   const rules: string[] = []
   const pinCarrier = '[data-pin-page],[data-pv-hoist]'
@@ -719,9 +799,10 @@ export function leadLeakCss(blocks: BlockBox[], slices: PageSlice[]): string {
     // a table cut at a row seam: the seam allowance keeps the collapsed border
     // whole and with it the next row's glyph tops; hide that row's cell
     // contents (its borders and fills stay for the seam)
-    for (const b of blocks) {
+    for (const [bi, b] of blocks.entries()) {
       if (!b.tableRows || !b.el || b.top >= slice.end - 0.5 || b.top + b.height <= slice.end + 0.5)
         continue
+      if (slice.hides?.includes(bi)) continue
       // slice.end came from these same row heights: the nearest row top matches
       // exactly or the cut is mid-row
       let y = b.top

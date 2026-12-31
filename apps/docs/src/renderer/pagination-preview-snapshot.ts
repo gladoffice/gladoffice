@@ -10,6 +10,7 @@ import {
   effectiveHfRefs,
   effectiveTopPx,
   measureBlocks,
+  markPagesBefore,
   markTableSeamSlices,
   paperWidthPx,
   pinnedFloatPage,
@@ -30,7 +31,6 @@ import {
   type SliceOutputs,
 } from '@gladoffice/docs-core/pagination'
 import { PRINT_LINES_EVENT } from '@gladoffice/docs-core/editor/shrink-view'
-import { flowRects } from '@gladoffice/docs-core/upright-rects'
 
 import {
   hfHeaderGeom,
@@ -48,12 +48,13 @@ import {
   type CloneChild,
   shouldPruneClones,
   cloneBlockHtml,
+  cloneChildren,
   hoistWindow,
   hoistPaperClamp,
   hoistSlotOf,
-  extendVerticalClones,
   verticalPageCss,
   leadLeakCss,
+  tablesApartCss,
 } from './pagination-preview-model'
 import type { PreviewProps } from './pagination-preview-props'
 import type { LayoutFields } from '@gladoffice/docs-core/layout-fields'
@@ -129,6 +130,8 @@ export function snapshotPreview(props: PreviewProps) {
     )
   const wasMeasuring = pm.classList.contains('measuring-columns')
   if (measureNeutralize) pm.classList.add('measuring-columns')
+  // the state the canvas is measured in, and the clones are laid out in
+  pm.classList.add('measuring-natural')
   try {
     pm.dispatchEvent(new Event(PRINT_LINES_EVENT))
     const origin = pm.getBoundingClientRect().top + canvasTop * factor
@@ -233,6 +236,12 @@ export function snapshotPreview(props: PreviewProps) {
       })
       const geoms = sectionGeoms(sections, hfHs)
       for (const g of geoms) g.noteSepPx = noteSepPx
+      if (props.parsed.splitPgBreakAndParaMark)
+        markPagesBefore(
+          geoms,
+          sections,
+          (i) => props.parsed.blocks.find((b) => b.docxIndex === i)?.originalXml ?? undefined,
+        )
       liveGeoms = geoms
       liveHfHs = hfHs
       // when the canvas column layout is inactive, measure as full-width single flow; the geometry drops column flow to match
@@ -442,7 +451,7 @@ export function snapshotPreview(props: PreviewProps) {
     state.vertCss = liveGeoms.some((g) => g.vertical)
       ? verticalPageCss(blocks, computed, sections, liveGeoms, floats)
       : ''
-    state.leakCss = leadLeakCss(blocks, computed)
+    state.leakCss = [leadLeakCss(blocks, computed), tablesApartCss(blocks, computed)].join('\n')
     state.slices = computed
     state.fields = domLayoutFields(blocks, computed, props.parsed.styles, hfParts)
     state.pageNotes = pageFootnotesOf ? pageFootnotesOf(blocks, computed) : []
@@ -463,49 +472,16 @@ export function snapshotPreview(props: PreviewProps) {
     // Per-page full clones explode on large documents (pages × doc DOM →
     // renderer OOM / "Promise was collected" during printToPDF). Past the
     // budget, snapshot per-block geometry and render pruned windows instead.
-    const kidEls = Array.from(pm.children) as HTMLElement[]
     if (shouldPruneClones(computed.length, pm.getElementsByTagName('*').length)) {
-      const metas: CloneChild[] = []
-      let gapAccum = 0
-      const read = flowRects(pm)
-      for (const [index, el] of kidEls.entries()) {
-        const rect = read(el.getBoundingClientRect())
-        if (el.classList.contains('page-gap') || el.classList.contains('page-float-host')) {
-          gapAccum += rect.height
-          continue
-        }
-        if (el.classList.contains('page-float-carry')) continue
-        let innerGap = 0
-        for (const g of el.querySelectorAll('.page-gap-inline'))
-          innerGap += g.getBoundingClientRect().height
-        const cs = window.getComputedStyle(el)
-        const vTop = (rect.top - anchorShiftPx(el) * factor - origin - gapAccum) / factor
-        const h = (rect.height - innerGap) / factor
-        // a CSS float's in-table gaps grow only the float's own box (measureBlocks)
-        const cssFloat =
-          (el.classList.contains('doc-table-float-left') ||
-            el.classList.contains('doc-table-float-right')) &&
-          !el.classList.contains('doc-table-float-flow')
-        if (!cssFloat) gapAccum += innerGap
-        metas.push({
-          html: cloneBlockHtml(el, index),
-          vTop,
-          vBottom: vTop + h,
-          mt: el.matches('.doc-vert-block:not(.doc-vert-lead)') ? 0 : parseFloat(cs.marginTop) || 0,
-          mb: parseFloat(cs.marginBottom) || 0,
-          zero: rect.height <= 0,
-          vertical: el.classList.contains('doc-vert-block'),
-        })
-      }
-      extendVerticalClones(metas)
-      state.cloneKids = metas
+      state.cloneKids = cloneChildren(pm, origin, factor)
       state.html = ''
     } else {
       state.cloneKids = null
-      state.html = kidEls.map(cloneBlockHtml).join('')
+      state.html = (Array.from(pm.children) as HTMLElement[]).map(cloneBlockHtml).join('')
     }
   } finally {
     if (measureNeutralize) pm.classList.toggle('measuring-columns', wasMeasuring)
+    pm.classList.remove('measuring-natural')
     if (zoomHost) zoomHost.style.zoom = savedZoom
   }
   return state

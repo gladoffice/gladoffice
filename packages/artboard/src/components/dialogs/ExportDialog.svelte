@@ -183,7 +183,12 @@
   /** what plays, as the options stand */
   const plan = $derived(
     animated
-      ? planVideo(doc, { pages: chosenPages, perPage: Number(perPage) * 1000, longest })
+      ? planVideo(doc, {
+          pages: chosenPages,
+          perPage: Number(perPage) * 1000,
+          longest,
+          holds: true,
+        })
       : null,
   )
   /** the sound planner, loaded with Video or GIF (never in an editor's first open: video.md, 2) */

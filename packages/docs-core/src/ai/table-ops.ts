@@ -24,7 +24,7 @@ import type { Op, OpDef, OpResult, RunEnv, Target, TopBlock } from './ops'
 import { runCellCommand, setCellText } from './table-cells'
 export { describeTable, type TableSummary } from './table-cells'
 import { isEmptyCell, nameMerged } from '../editor/merged-cells'
-import { setTableAutoFit } from '../editor/table-properties'
+import { DEFAULT_TABLE_LOOK, setTableAutoFit } from '../editor/table-properties'
 import { distributeSelectedColumns } from '../editor/table-sizing'
 import {
   setCellProps,
@@ -318,8 +318,6 @@ const COPIED_CELL_ATTRS = [
   'textDirection',
   'noWrap',
   'align',
-  'bold',
-  'color',
 ] as const
 
 /** new rows/columns take the visual attrs of the neighbouring cell, like Word */
@@ -733,14 +731,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
       }
     }
     if (op.look !== undefined) {
-      const current = (table.attrs.tblLook as TableLook | null) ?? {
-        firstRow: true,
-        lastRow: false,
-        firstColumn: true,
-        lastColumn: false,
-        bandedRows: true,
-        bandedColumns: false,
-      }
+      const current = (table.attrs.tblLook as TableLook | null) ?? DEFAULT_TABLE_LOOK
       patch.tblLook = { ...current, ...(op.look as Partial<TableLook>) }
       patch.tblLookEdited = true
     }

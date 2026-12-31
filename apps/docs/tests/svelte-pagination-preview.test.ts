@@ -84,7 +84,7 @@ async function setup(extra: Partial<PreviewProps> = {}) {
     section: { ...LETTER },
     canvasTop: 0,
     sections: [],
-    parsed: { styles: new Map() },
+    parsed: { styles: new Map(), blocks: [] },
     sectionEnds: () => new Set(),
     hfParts: {},
     colMode: 'none' as const,

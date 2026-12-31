@@ -87,6 +87,14 @@ describe('Insert tab dialogs', () => {
     r.run('insert-equation')
     expect(r.dialogs).toEqual([{ kind: 'equation' }])
   })
+
+  it('Insert › Chart video (insert-chart-video) runs with no chart selected', () => {
+    const r = ribbonOverWorkbook()
+    const open = vi.fn()
+    r.book.ribbon.openChartVideo = open
+    r.run('insert-chart-video')
+    expect(open).toHaveBeenCalledOnce()
+  })
 })
 
 describe('Home and Data tab dialogs', () => {

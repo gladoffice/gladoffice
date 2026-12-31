@@ -2230,7 +2230,7 @@ Slides editor opens, 2026-11-18, parity audit; through the Slides editor's impor
 as the diagram renderer is (`packages/cli/src/formats/design-render.ts`, the page script
 `src/design-page.ts`, bundled with its Svelte components and stylesheet by
 `design-page.mjs`), and captured with the browser's screenshot: one PNG per page at
-`--scale` device px a page px (default 1; a deck's page px are the Slides import's, so a 16:9
+`--scale` device px a page px (24 pages or more in two browsers: native-compute.md, Which batches run in parallel; default 1; a deck's page px are the Slides import's, so a 16:9
 slide is 1920 px wide), rulers in page px. The page fetches nothing (the network
 goes to a dead proxy): pictures are the document's data URLs. The page is mounted with
 the web exports' own `mountRenderedPage` (`@gladoffice/artboard/export/rasterize`; parity,
@@ -2539,7 +2539,7 @@ a line through a picture that can have see-through parts`). A turned shape cover
     colour on one ground; `small-text`: one size) is one finding naming them all.
   - `small-text`: below the kind's minimum, scaled by the page (warn; under 75 % of
     it error): slides 24 px at 1920 wide (12 pt; 20 px for captions, footers, dates
-    and page numbers), web 14 px (12 px for captions, labels, nav and footers), phone
+    and page numbers), a portrait slide 36 px at 1080 wide (28 px), as it is read on a phone, web 14 px (12 px for captions, labels, nav and footers), phone
     12 px (11 px), a design 12 px × the design scale (the short side / 1080).
   - `orphan`: a paragraph of two or more lines whose last line is one word or one
     CJK character with its punctuation (warn for titles, headings, subtitles and text
@@ -2603,7 +2603,7 @@ a line through a picture that can have see-through parts`). A turned shape cover
     2026-11-18: the rainbow's seven bands were reported as too many colours).
   - `stretched`: a picture drawn more than 5 % out of its aspect (warn; 15 % error).
     `upscaled`: a picture drawn larger than its source by more than 1.5× (warn; 3×
-    error), at 1920 px wide for slides and 1× elsewhere. The source size is read from
+    error), with the long side at 1920 px for slides and 1× elsewhere. The source size is read from
     the picture's header (PNG, JPEG, WebP, GIF); vector and generated pictures are
     skipped.
   - `empty-frame`: a picture element with no picture (warn; ai.md, Design review, No empty

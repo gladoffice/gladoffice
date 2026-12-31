@@ -315,6 +315,14 @@ document through its editor, which puts the selection back with it`
   part of the paragraph when the block at a page end is looked up. Acceptance:
   `does not take the room kept for the footnotes of a block for the block`.
   Vertical text: docs-vertical-text.md, Footnotes.
+- **A note that goes on.** A line stays when the first line of its last note fits below it (and its
+  other notes whole). The rest of the note opens the notes of the next page of the section, below a
+  separator as wide as the text area, Word's continuation separator, and takes pages of its own while
+  it needs them. In sections of several columns the notes stand below all of them.
+  How the pages are counted: docs-page-pieces.md.
+- **Notes of tables.** A page of a table keeps room for the notes marked in its own rows and, in a
+  row cut over two pages, in its own lines; the separator only stands on pages with a note. Text
+  beside a floating table leaves the room of that table's notes.
 - **Which notes.** A page carries the footnotes whose marks stand on it now, with the numbers
   the marks show: a note inserted, moved or deleted since the file was read counts at once, on
   the canvas, in Print Preview and in the PDF. A mark in a nested table reserves room on the
@@ -576,6 +584,9 @@ data to edit, and edit_chart says why`
 
 ## 9. Multi-column sections, floating tables and table rows
 
+- **Text beside the last part of a floating table.** Where a floating table goes on over pages and
+  repeats its header, its last part stands below the header and the text beside it begins at the top
+  of the page, also in Print Preview, print and PDF (docs-page-pieces.md).
 - **A floating table shown in flow keeps its X.** A `w:tblpPr` table that the editor renders in
   the text flow (no room for text beside it, or taller than a page) still starts at its numeric
   `w:tblpX`: from the paper edge for `w:horzAnchor="page"`, else from the text column. It may

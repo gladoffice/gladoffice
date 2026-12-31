@@ -168,8 +168,8 @@ export function authorProblem(author) {
  * none checked.
  */
 export const CATEGORY_SIZES = {
-  // a deck is 16:9 (editors/design.md, Templates: the Slides size filter)
-  presentation: ['1920x1080', '1600x900', '1280x720'],
+  // a deck is 16:9, or 9:16 when it is made to be read on a phone
+  presentation: ['1920x1080', '1600x900', '1280x720', '1080x1920'],
   video: ['1920x1080'],
   'mobile-video': ['1080x1920'],
   'social-story': ['1080x1920'],

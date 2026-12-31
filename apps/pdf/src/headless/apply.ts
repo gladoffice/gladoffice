@@ -95,6 +95,8 @@ export interface PdfApplyEnv {
   author?: string;
   /** `pdf_ocr`'s recognizer files for `langs`, fetched on first use; absent, the op is refused. */
   ocrAssets?(langs: string[]): Promise<OcrAssets>;
+  /** At most this many OCR workers; the OCR's own rule when absent. */
+  ocrWorkers?: number | undefined;
   /** Stops the batch before its next op, and `pdf_ocr` at once. */
   signal?: AbortSignal;
 }
@@ -301,8 +303,14 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
     // the caller may load the recognizer its own way first (the command line under jsdom)
     const assets = await env.ocrAssets(langs);
     const { ocrPages } = await import('../engine/ocr');
-    const { signal } = env;
-    const r = await ocrPages(state.doc, todo, { assets, langs, skipPagesWithText: false, signal });
+    const { signal, ocrWorkers: workers } = env;
+    const r = await ocrPages(state.doc, todo, {
+      assets,
+      langs,
+      skipPagesWithText: false,
+      signal,
+      workers,
+    });
     if (r.pagesFailed)
       out.warnings.push({
         code: 'pages_not_read',

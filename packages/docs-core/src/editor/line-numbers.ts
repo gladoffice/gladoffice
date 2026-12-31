@@ -293,7 +293,8 @@ export function syncPreviewLineNumbers(
       const col = colEl?.parentElement ? Array.from(colEl.parentElement.children).indexOf(colEl) : 0
       const clipRect = clip.getBoundingClientRect()
       const content = clip.querySelector<HTMLElement>('.pv-content')
-      if (!content) continue
+      // the window of a floating table hides the paragraphs beside it
+      if (!content || content.matches('.pv-table')) continue
       for (const el of Array.from(content.children) as HTMLElement[]) {
         if (skipBlock(el)) continue
         const idx = Number(el.getAttribute('data-idx'))

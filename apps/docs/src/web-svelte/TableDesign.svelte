@@ -12,6 +12,7 @@
     type TableBorderMode,
   } from '@gladoffice/docs-core/editor/table-borders'
   import {
+    DEFAULT_TABLE_LOOK,
     applyTablePreset,
     updateSelectedTableAttrs,
     setTableLookOption,
@@ -21,7 +22,6 @@
   import {
     TABLE_PRESETS,
     TABLE_LOOK_OPTIONS,
-    DEFAULT_TABLE_LOOK,
     TABLE_BORDER_ITEMS,
     BORDER_STYLE_OPTIONS,
     tablePen,

@@ -21,7 +21,14 @@ import {
   type PDFPage,
 } from 'pdf-lib'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
-import { closeActive, dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
+import {
+  closeActive,
+  continueReplacedFonts,
+  dropFile,
+  editor,
+  fallbackFileApis,
+  repoRoot,
+} from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
 
 test.slow()
@@ -210,6 +217,7 @@ test.describe('with downloads', () => {
     await expect(page.locator('#theme-button')).toHaveAccessibleName('Theme: dark')
     const next = page.waitForEvent('download', { timeout: 150_000 })
     await fileMenu(frame, 'Export PDF')
+    await continueReplacedFonts(page, 'SimSun')
     const download = await next
     expect(download.suggestedFilename()).toBe('Sections.pdf')
     const path = testInfo.outputPath('Sections.pdf')
@@ -390,6 +398,7 @@ test.describe('with downloads', () => {
     const frame = await openSections(page)
     const next = page.waitForEvent('download', { timeout: 150_000 })
     await fileMenu(frame, 'Export Pages as Images…')
+    await continueReplacedFonts(page, 'SimSun')
     // a failed export reports itself in the status bar and writes nothing: stop
     // waiting for the download then, with the reason
     const failed = frame.locator('.status-msg', { hasText: 'Image export failed' })
@@ -442,6 +451,7 @@ test.describe('with downloads', () => {
       let downloads = 0
       page.on('download', () => (downloads += 1))
       await fileMenu(frame, 'Export PDF')
+      await continueReplacedFonts(page, 'SimSun')
       await expect.poll(() => held, { timeout: 150_000 }).toBe(true)
       await closeActive(page)
       // closing would stop the export, so the shell asks first (shell.md, Long actions)
@@ -480,6 +490,7 @@ test('Docs File › Export PDF cancelled at the destination writes nothing', asy
   const pickers = () =>
     page.evaluate(() => (window as Window & { __pickers?: number }).__pickers ?? 0)
   await fileMenu(frame, 'Export PDF')
+  await continueReplacedFonts(page, 'SimSun')
   // the shell asks for a fresh click when rendering outlasted the user's gesture
   const continueSave = page.locator('#continue-save')
   await expect

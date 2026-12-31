@@ -14,6 +14,7 @@ import { TESSDATA_FOLDER, TESSDATA_SHA256 } from '@gladoffice/ocr/tessdata'
 import type { ImageInput } from '@gladoffice/pdf/headless'
 import { encodePng } from '@gladoffice/platform/png'
 import { flagString, type ParsedArgs } from '../args'
+import { ocrWorkers } from '../commands/convert-pool'
 import { gladofficeCacheDir } from '../config-dir'
 import { readInput } from '../fs'
 import type { CommandContext } from '../registry'
@@ -246,6 +247,7 @@ export async function ocrForConversion(
   return prepareOfficePdf(bytes, {
     assets,
     langs,
+    workers: ocrWorkers(),
     ...(password !== undefined ? { password } : {}),
     onProgress: (page, total) => ctx.log(`OCR page ${page}/${total}`),
   })

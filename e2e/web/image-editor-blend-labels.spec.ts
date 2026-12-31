@@ -12,7 +12,10 @@ async function editorStrings(htmlLang: string): Promise<Record<string, string>> 
     default?: Record<string, string>
     en?: Record<string, string>
   }
-  return (module.default ?? module.en)!
+  if (module.default) return module.default
+  // English is in two parts: the rest comes with the parts used later (late/on-use.ts)
+  const { onUse } = await import('../../packages/image-editor/src/late/on-use')
+  return { ...module.en, ...onUse }
 }
 
 /** a blend option's key: normal → blendNormal, passThrough → blendPassThrough */

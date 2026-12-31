@@ -1,0 +1,11 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+@media screen {
+  /* the room to scroll past the last page: as padding it would set a least height, and a short
+     phone's viewport would draw over the status bar (docs-status-responsive-ui.md) */
+  .editor-scroll:not(.start-screen-host)::after {
+    content: '';
+    display: block;
+    padding-bottom: min(140px, 25%);
+  }
+}

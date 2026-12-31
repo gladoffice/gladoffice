@@ -97,8 +97,8 @@
   const count = $derived(doc.pages.length)
   const page = $derived(doc.pages[Math.min(index, count - 1)])
   const ph = $derived(pageHeight(doc, page))
-  // long web pages fit the width and scroll; everything else fits the screen
-  const long = $derived(ph / doc.width > (size.h / size.w) * 1.6)
+  // a long design fits the width and scrolls; everything else, a portrait slide too, fits the screen
+  const long = $derived(resolveKind(doc) !== 'deck' && ph / doc.width > (size.h / size.w) * 1.6)
   const scale = $derived(long ? size.w / doc.width : Math.min(size.w / doc.width, size.h / ph))
   const hasBuilds = $derived(!!page.timeline || buildTimeline(page).clicks.length > 0)
   /**

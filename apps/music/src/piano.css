@@ -53,3 +53,9 @@
     height: 128px;
   }
 }
+/* a short phone: the open panel keeps a line below its tabs, above the keys */
+@media (max-width: 760px) and (max-height: 760px) {
+  .music-piano-keys {
+    height: 96px;
+  }
+}

@@ -25,6 +25,7 @@
     verticalNotesBox,
     type PageNoteItem,
     type PageSlice,
+    type PageTablePiece,
   } from '@gladoffice/docs-core/pagination'
   import { pageMargins } from '@gladoffice/docs-core/page-margins'
   import { hfHeaderGeom, FOOTNOTE_SEPARATOR_H } from '@gladoffice/docs-core/line-metrics'
@@ -34,7 +35,7 @@
     pageBorderArtStripStyle,
     pageBorderStyleOf,
   } from '@gladoffice/docs-core/editor/pagination-gaps'
-  import { endnoteRows } from '../renderer/last-page-footnotes'
+  import { endnoteColumns } from '../renderer/last-page-footnotes'
   import { appendPageNote, noteFlowStyle } from '../renderer/note-dom'
   import {
     hfFloatPagePos,
@@ -67,6 +68,7 @@
     prunedCloneHtml,
     bodyWindowHeight,
     pinnedCloneCss,
+    tableWindows,
   } from '../renderer/pagination-preview-model'
   import { previewStyle, scopePreviewCss } from '../renderer/preview-style'
   import PreviewFloatImage from './PreviewFloatImage.svelte'
@@ -266,6 +268,26 @@
     if (e.ctrlKey || e.metaKey) onOpenLink?.(a.getAttribute('href') ?? '')
   }
 </script>
+
+{#snippet tablePieces(
+  tables: PageTablePiece[] | undefined,
+  place: { top: number; left: number; right: number; paddingLeft?: number; paddingRight?: number },
+  wrapW: number | undefined,
+)}{#each tables ?? [] as table}{#each tableWindows(table) as win}<div
+        class={win.isHeader ? 'pv-clip pv-repeated-rows' : 'pv-clip'}
+        style={previewStyle({
+          position: 'absolute',
+          ...place,
+          top: place.top + win.top,
+          height: win.to - win.from,
+        })}
+      >
+        <div class="pv-offset" style={previewStyle({ marginTop: -win.from, width: wrapW })}>
+          <div class={`doc-page pv-content pv-table pv-table-${table.block}`}>
+            {@html trustedHtml(cloneKids ? prunedCloneHtml(cloneKids, win.from, win.to) : html)}
+          </div>
+        </div>
+      </div>{/each}{/each}{/snippet}
 
 {#snippet noteEntry(
   n: PageNoteItem,
@@ -616,6 +638,20 @@
                           </div>
                         </div>
                       </div>
+                      {@render tablePieces(
+                        col.tables,
+                        // it may reach over the column's edges
+                        multi
+                          ? {
+                              top: 0,
+                              left: -pageW,
+                              right: -pageW,
+                              paddingLeft: pageW,
+                              paddingRight: pageW,
+                            }
+                          : { top: 0, left: 0, right: 0 },
+                        wrapWOf(region.section),
+                      )}
                     </div>
                   {/each}
                 </div>
@@ -665,7 +701,11 @@
                   )}
                 </div>
               </div>
-            </div>{/if}{#if notes.length > 0}<div
+            </div>{/if}{@render tablePieces(
+            slice.tables,
+            { top: mTop + vOffset, left: mL, right: mR },
+            wrapWOf(slice.section),
+          )}{#if notes.length > 0}<div
               class="pv-footnotes"
               class:doc-vert-notes={!!flow}
               class:doc-notes-go-on={!!notes[0].fromPx}
@@ -693,8 +733,7 @@
               {#each notes as n}{@render noteEntry(n, 'footnote', n.height, false)}
               {/each}
             </div>{/if}{#if endnotesTop !== null}
-            {@const rows = endnoteRows(endnoteItems ?? [], endnotesTop, slice)}
-            {#if !(rows.length === 0)}<div
+            {#each endnoteColumns(endnoteItems ?? [], endnotesTop, slice, secs) as { rows, top, left, width }}<div
                 class={`pv-endnotes${rows[0].withSeparator ? ' with-separator' : ''}${rows[0].item.flow ? ' doc-vert-notes' : ''}`}
                 style={previewStyle(
                   rows[0].item.flow
@@ -703,19 +742,14 @@
                         ...verticalNotesBox(
                           rows[0].item.flow,
                           { left: mL, top: mTop, fill },
-                          headerH + rows[0].top - slice.start + noteArea.endnoteShift,
+                          top + noteArea.endnoteShift,
                           rows.reduce((sum, row) => sum + row.height, 0),
                         ),
                       }
                     : {
-                        left: mL,
-                        width: pageW - mL - mR,
-                        top:
-                          mTop +
-                          (slice.regions ? 0 : vOffset) +
-                          headerH +
-                          (rows[0].top - slice.start) +
-                          noteArea.endnoteShift,
+                        left: mL + left,
+                        width: width ?? pageW - mL - mR,
+                        top: mTop + (slice.regions ? 0 : vOffset) + top + noteArea.endnoteShift,
                       },
                 )}
               >
@@ -726,7 +760,7 @@
                     withSeparator,
                   )}
                 {/each}
-              </div>{/if}
+              </div>{/each}
           {/if}{#if parts.footer || parts.footerImages?.some((img) => !img.floating)}<PreviewHeaderFooter
               kind="footer"
               value={parts.footer ?? { text: '' }}

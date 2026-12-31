@@ -42,8 +42,12 @@ describe('audit rules', () => {
   it('font-weight: flags weights the font neither ships nor covers with a variable axis', () => {
     expect(rules(tpl([text({ fontWeight: 900 })]))).toContain('font-weight')
     expect(rules(tpl([text({ fontWeight: 700 })]))).not.toContain('font-weight')
-    expect(rules(tpl([text({ fontFamily: 'Archivo', fontWeight: 180 })]))).not.toContain('font-weight')
-    expect(rules(tpl([text({ fontFamily: 'Archivo', fontWeight: 900 })]))).not.toContain('font-weight')
+    expect(rules(tpl([text({ fontFamily: 'Archivo', fontWeight: 180 })]))).not.toContain(
+      'font-weight',
+    )
+    expect(rules(tpl([text({ fontFamily: 'Archivo', fontWeight: 900 })]))).not.toContain(
+      'font-weight',
+    )
     expect(rules(tpl([text({ fontFamily: 'Archivo', fontWeight: 950 })]))).toContain('font-weight')
   })
   it('vietnamese: flags VN text in a font without the subset, not French accents', () => {
@@ -117,10 +121,14 @@ describe('audit rules', () => {
     )
     expect(rules(tpl([text({ text: '© 2026' })]))).not.toContain('dingbats')
   })
-  it('deck-pages: presentations need 4–8 pages', () => {
+  it('deck-pages: presentations need 4–8 pages, a deck for the phone up to 10', () => {
     const pages = (n: number) =>
       Array.from({ length: n }, (_, i) => ({ id: `p${i}`, elements: [image('asset:x.webp')] }))
     expect(rules(tpl([], { category: 'presentation', pages: pages(3) }))).toContain('deck-pages')
+    expect(rules(tpl([], { category: 'presentation', pages: pages(9) }))).toContain('deck-pages')
+    const phone = { category: 'presentation', width: 1080, height: 1920 }
+    expect(rules(tpl([], { ...phone, pages: pages(10) }))).not.toContain('deck-pages')
+    expect(rules(tpl([], { ...phone, pages: pages(11) }))).toContain('deck-pages')
     expect(rules(tpl([], { category: 'presentation', pages: pages(6) }))).not.toContain(
       'deck-pages',
     )

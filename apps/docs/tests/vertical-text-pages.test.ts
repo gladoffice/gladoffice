@@ -26,7 +26,6 @@ import {
   isResumePage,
   lineStartAnchor,
   measureBlocks,
-  runOnNotes,
   sectionGeoms,
   sliceWithLineSplit,
   vAlignShiftSpecs,
@@ -34,7 +33,6 @@ import {
   verticalTextSpecs,
   type BlockBox,
   type FloatBox,
-  type PageNoteItem,
   type PageSlice,
 } from '@gladoffice/docs-core/pagination'
 import { flowRects } from '@gladoffice/docs-core/upright-rects'
@@ -576,6 +574,12 @@ describe('footnotes of vertical text', () => {
     { contentHeight: PAGE, forceBreak: false, vertical: 'tbRl' as const, contentWidth: 900 },
     { contentHeight: PAGE, forceBreak: true },
   ]
+  /** a note of lines of 20 px, marked \`offset\` px down its block */
+  const note = (offset: number, height: number) => ({
+    offset,
+    height,
+    lineEndsPx: Array.from({ length: height / 20 - 1 }, (_, i) => (i + 1) * 20),
+  })
   /** paragraphs of \`lines\` lines, each with the thickness of the note at its end */
   const flow = (...paras: Array<[lines: number, notePx: number, section?: number]>) => {
     let top = 0
@@ -589,8 +593,7 @@ describe('footnotes of vertical text', () => {
           offsetInBlock: i * LINE_PX,
           height: LINE_PX,
         })),
-        ...(notePx ? { footnoteExtraPx: notePx } : {}),
-        ...(notePx && section === 0 ? { noteLinePx: 20 } : {}),
+        ...(notePx ? { footnoteExtraPx: notePx, noteBands: [note(textPx - 1, notePx)] } : {}),
       }
       top += textPx
       return b
@@ -604,41 +607,27 @@ describe('footnotes of vertical text', () => {
       last.top + last.height - (last.footnoteExtraPx ?? 0),
     )
   }
-  const note = (id: string, height: number): PageNoteItem => ({
-    id,
-    no: Number(id),
-    text: id,
-    height,
-    lineEndsPx: Array.from({ length: height / 20 - 1 }, (_, i) => (i + 1) * 20),
-  })
-  /** what each page shows of its notes, and the room it has for them */
-  const shown = (slices: PageSlice[], notes: PageNoteItem[][]) => {
-    const pages = runOnNotes(
-      slices.map((_, i) => notes[i] ?? []),
-      slices,
-    )
-    pages.forEach((items, i) => {
-      const notesPx = items.reduce((sum, n) => sum + n.height, 0)
-      const { start, end, repeatHeader } = slices[i]
+  /** where the parts of the one note begin and end on each page, which has room for them */
+  const shown = (slices: PageSlice[]) =>
+    slices.map(({ start, end, repeatHeader, notes = [] }) => {
+      const notesPx = notes.reduce((sum, n) => sum + n.toPx - n.fromPx, 0)
       const used = end - start + (repeatHeader?.height ?? 0)
       if (notesPx) expect(used + notesPx + FOOTNOTE_SEPARATOR_H).toBeLessThan(PAGE + 1)
+      return notes.map((n) => [n.fromPx, n.toPx])
     })
-    return pages.map((items) => items.map((n) => [n.id, n.fromPx ?? 0, n.height]))
-  }
-  /** the parts of a note follow one another and make the whole */
-  const whole = (pages: ReturnType<typeof shown>, id: string) => {
+  /** the parts of the note follow one another and make the whole */
+  const whole = (slices: PageSlice[]) => {
     let end = 0
-    for (const [, from, height] of pages.flat().filter((part) => part[0] === id)) {
+    for (const [from, to] of shown(slices).flat()) {
       expect(from).toBe(end)
-      end = Number(from) + Number(height)
+      end = to
     }
     return end
   }
 
   it('a note longer than its page goes on on the next pages, and its end takes room from the text', () => {
     const slices = slicesOf(flow([1, 1500], [30, 0]))
-    const pages = shown(slices, [[note('1', 1500)]])
-    expect(whole(pages, '1')).toBe(1500)
+    expect(whole(slices)).toBe(1500)
     // 554 px of the note beside its line, 584 less a line on a page of its own, 402 at most left
     expect(slices.map((s) => s.end - s.start)).toEqual([30, 0, 180, 600, 120])
   })
@@ -649,12 +638,11 @@ describe('footnotes of vertical text', () => {
         top: 0,
         height: 1200,
         footnoteExtraPx: 1020,
-        noteLinePx: 20,
-        tableRows: [{ height: 60, isHeader: true }, { height: 60, notesPx: 1020 }, { height: 60 }],
+        noteBands: [note(70, 1020)],
+        tableRows: [{ height: 60, isHeader: true }, { height: 60 }, { height: 60 }],
       },
     ])
-    const pages = shown(slices, [[], [note('1', 1020)]])
-    expect(whole(pages, '1')).toBe(1020)
+    expect(whole(slices)).toBe(1020)
     expect(slices.at(-1)!.repeatHeader).toEqual({ top: 0, height: 60 })
   })
 
@@ -662,22 +650,19 @@ describe('footnotes of vertical text', () => {
     for (const blocks of [flow([1, 700]), flow([1, 700], [3, 0, 1])]) {
       const slices = slicesOf(blocks)
       expect(slices[1]).toMatchObject({ start: 30, end: 30, section: 0 })
-      expect(whole(shown(slices, [[note('1', 700)]]), '1')).toBe(700)
+      expect(whole(slices)).toBe(700)
     }
   })
 
   it('a footnote starts beside its mark when only part of it fits', () => {
     const slices = slicesOf(flow([15, 0], [1, 400], [1, 0]))
     expect(slices.map((s) => s.end)).toEqual([480, 510])
-    expect(shown(slices, [[note('1', 400)]])).toEqual([[['1', 0, 100]], [['1', 100, 300]]])
+    expect(shown(slices)).toEqual([[[0, 100]], [[100, 400]]])
   })
 
   it('a line with two marks moves until both notes can begin beside it', () => {
     const blocks = flow([17, 0], [1, 200])
-    blocks[1].noteBands = [
-      { offset: 0, height: 100 },
-      { offset: 0, height: 100 },
-    ]
+    blocks[1].noteBands = [note(0, 100), note(0, 100)]
     expect(slicesOf(blocks).map((s) => s.end)).toEqual([510, 540])
   })
 
@@ -700,15 +685,15 @@ describe('footnotes of vertical text', () => {
     expect(slices.map((s) => s.start)).toEqual([0, 40])
   })
 
-  it('a horizontal page never divides a note', () => {
-    const [b] = flow([1, 1500, 1])
-    expect(slicesOf([b]).some((s) => s.noteOverPx)).toBe(false)
-  })
-
   it('no pass resumes on the page that shows the rest of a note', () => {
     const slices: PageSlice[] = [
-      { start: 0, end: 30, section: 0, noteOverPx: 50 },
-      { start: 30, end: 400, section: 0 },
+      { start: 0, end: 30, section: 0 },
+      {
+        start: 30,
+        end: 400,
+        section: 0,
+        notes: [{ block: 0, mark: 0, fromPx: 50, toPx: 100, onward: true }],
+      },
       { start: 400, end: 900, section: 0 },
     ]
     expect([1, 2].map((page) => isResumePage(slices, page))).toEqual([false, true])

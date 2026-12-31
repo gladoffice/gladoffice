@@ -74,7 +74,8 @@ source is the comparison with Word's own pages in jade-core's pull request
 ["Match Word footnote placement in vertical sections"](https://github.com/jade-rs/jade-core/pull/1856)
 (separators within half a point of Word's), read on 2026-12-25. It was not checked in Word here.
 
-What GladOffice does, alike on the canvas, on the sheets and in the PDF:
+What GladOffice does, alike on the canvas, on the sheets and in the PDF (the counting is that of
+text across, docs-page-pieces.md):
 
 - A note is measured as it is drawn: vertical, with lines as long as the body's. Its thickness is the
   room it takes from the body, with the separator's.
@@ -138,7 +139,6 @@ Unit (`apps/docs/tests/vertical-text-pages.test.ts`):
 - `a line with two marks moves until both notes can begin beside it`
 - `orphan control reads only the first two lines before placing an overlong paragraph`
 - `the space below a paragraph whose note goes on does not open the next page`
-- `a horizontal page never divides a note`
 - `no pass resumes on the page that shows the rest of a note`
 - `the notes stand at the end of the text area, as high as the lines are long`
 - `the last paragraph keeps its room without the room of its notes`

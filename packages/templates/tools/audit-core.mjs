@@ -191,8 +191,10 @@ export function auditTemplate(t, { fonts, names }) {
       )
   }
 
-  if (t.category === 'presentation' && (t.pages.length < 4 || t.pages.length > 8))
-    warn('deck-pages', 'pages', `${t.pages.length} pages — decks should have 4–8`)
+  // a page of a deck for the phone holds one idea, so it may take more of them
+  const most = t.height > t.width ? 10 : 8
+  if (t.category === 'presentation' && (t.pages.length < 4 || t.pages.length > most))
+    warn('deck-pages', 'pages', `${t.pages.length} pages — decks should have 4–${most}`)
 
   const multi = t.pages.length > 1
   if (t.category === 'website') {

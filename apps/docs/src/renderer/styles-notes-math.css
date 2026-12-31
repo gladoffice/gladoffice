@@ -177,3 +177,8 @@
   vertical-align: middle;
   white-space: nowrap;
 }
+
+/* the line above a note that began on an earlier page runs the whole width (Word) */
+.doc-notes-go-on:is(.page-gap-notes, .pv-footnotes, .page-notes)::before {
+  width: 100%;
+}

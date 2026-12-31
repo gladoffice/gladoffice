@@ -28,13 +28,15 @@ async function fitsWidth(frame: FrameLocator) {
   await group(frame).getByRole('button', { name: 'Fit width', exact: true }).click()
   await expect
     .poll(async () => {
+      // place and width together: Slide Master view's bar can come between two reads
       const { view, sheet } = await boxes(frame)
-      return Math.round(Math.abs(sheet.width - (view.width - MARGIN * 2)))
+      return Math.max(
+        Math.abs(sheet.width - (view.width - MARGIN * 2)),
+        Math.abs(sheet.y - (view.y + MARGIN)),
+        Math.abs(sheet.x - (view.x + MARGIN)),
+      )
     })
     .toBeLessThanOrEqual(2)
-  const { view, sheet } = await boxes(frame)
-  expect(Math.abs(sheet.y - (view.y + MARGIN))).toBeLessThanOrEqual(2)
-  expect(Math.abs(sheet.x - (view.x + MARGIN))).toBeLessThanOrEqual(2)
 }
 
 async function fitsPage(frame: FrameLocator) {

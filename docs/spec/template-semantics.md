@@ -826,14 +826,14 @@ checks only the categories whose size the specs state (2026-12-05; before the ch
 1:1, 4:5 and 9:16 designs sat in Presentation, a deck's 16:9 category, because the video
 conversion did not look at the size of a `video` template):
 
-| Category                                        | Sizes (px)                    | Stated in                                                       |
-| ----------------------------------------------- | ----------------------------- | --------------------------------------------------------------- |
-| `presentation`                                  | 1920×1080, 1600×900, 1280×720 | editors/design.md, Templates (the Slides size filter)           |
-| `video`                                         | 1920×1080                     | video.md, Sizes (a 16:9 video)                                  |
-| `mobile-video`, `social-story`, `vertical-post` | 1080×1920                     | shell.md, blank formats; the conversion's Where they go (above) |
-| `youtube-thumbnail`                             | 1280×720                      | the conversion's Where they go (above)                          |
-| `mobile-app`                                    | 390×844                       | AUTHORING.md, Mobile apps                                       |
-| `website`                                       | 1440×900 (the first screen)   | AUTHORING.md, Websites                                          |
+| Category                                        | Sizes (px)                                           | Stated in                                                                     |
+| ----------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `presentation`                                  | 1920×1080, 1600×900, 1280×720; 1080×1920 for a phone | editors/design.md, Templates (the Slides size filter); Portrait decks (below) |
+| `video`                                         | 1920×1080                                            | video.md, Sizes (a 16:9 video)                                                |
+| `mobile-video`, `social-story`, `vertical-post` | 1080×1920                                            | shell.md, blank formats; the conversion's Where they go (above)               |
+| `youtube-thumbnail`                             | 1280×720                                             | the conversion's Where they go (above)                                        |
+| `mobile-app`                                    | 390×844                                              | AUTHORING.md, Mobile apps                                                     |
+| `website`                                       | 1440×900 (the first screen)                          | AUTHORING.md, Websites                                                        |
 
 - **The check** (`categorySizeProblem` in `scripts/validate-core.mjs`, part of
   `validateTemplate`, so the CLI, the delivery import and the catalogue tests run it): an
@@ -846,6 +846,13 @@ conversion did not look at the size of a `video` template):
   lists the templates already in the library that break it and wait for the owner; the corpus
   pass of `templates.test.ts` fails unless the templates that break the rule are exactly the
   pending ones, so a fixed, moved or renamed one must leave the list.
+- **Portrait decks** (2026-12-30): a Presentation may be 1080×1920, a deck made to be read or
+  shown on a phone. Every page keeps that size, and the deck is laid out for a tall screen (one
+  idea a page, 4 to 10 pages, body text from 36 px, labels from 28), never a 16:9 deck turned on
+  its side. Present, the presenter view and the exported HTML show every slide whole, on a landscape
+  screen between black sides (editors/presentation.md, Presenter view). A 9:16 design with no
+  slides to go through is still a Story or a Vertical Post; a 16:9 video still becomes a 16:9
+  Presentation.
 - **A website's top-level height** is its first screen, 900 (decision 2026-12-30); the pages
   carry their own. Five older sites with another top-level height are in `SIZE_PENDING` until
   the template repository changes that one number (TODO.md).
@@ -857,7 +864,7 @@ conversion did not look at the size of a `video` template):
   category (the conversion adds neither there).
 
 Acceptance (`packages/templates/src/category-sizes.test.ts`): `a Presentation is one of the
-three 16:9 sizes`, `every category the specs give a size refuses another size`, `a category's
+three 16:9 sizes or 9:16 for a phone`, `every category the specs give a size refuses another size`, `a category's
 own size in the category list is one it allows`, `a category the specs give no size has none
 checked`, `a page of a fixed-size category keeps the size too`, `a category named like an Object
 method is no category with a size`, `the validator refuses a template whose size its

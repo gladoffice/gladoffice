@@ -611,7 +611,13 @@ back in sight`.
   the audience page (the editor's page, full screen) shows the ink, the laser and the blank
   screen, and its own keys work as in the show (B, W, the pen and laser keys, Esc ends). Both windows play the builds together, and the
   sounds play once (Presentation › presenter view). The timer pauses, resumes and restarts; the
-  time of day shows next to it; a filmstrip of every slide jumps to one.
+  time of day shows next to it; a filmstrip of every slide jumps to one. A slide is always shown
+  whole, a portrait one too, here, in Present and in the exported HTML; only a design's long page
+  fits the width and scrolls. The next slide (at most 260 × 200 px) and the filmstrip's slides (at
+  most 96 px a side) stay small in a portrait deck, so the notes keep their room. Acceptance:
+  `a portrait slide is shown whole on a landscape screen` (`PresentMode.test.ts`,
+  `export/html/runtime.test.ts`), `a portrait deck keeps its next slide and filmstrip small, so the
+notes have room` (`PresenterView.test.ts`).
 - **Acceptance:** `slide show keys pick the pen, the laser and a blank screen`,
   `the pen draws in the show and B blanks the screen` (E2E), `the show and presenter
 view move with the same keys`; the wheel (`components/show/wheel.test.ts`): `a wheel

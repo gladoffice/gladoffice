@@ -32,9 +32,11 @@ test('Clef from here changes the staff that was right-clicked, from that bar on'
   await music.getByRole('menuitem', { name: 'Clef from here · Cello' }).click()
   await music.getByRole('menuitemradio', { name: 'Tenor clef' }).click()
   await expect(system.locator('.vf-clef')).toHaveCount(3)
-  // the B stands on the middle line in the treble clef and above the staff in the tenor clef
+  // the B stands on the middle line in the treble clef and eight steps, a staff's height, higher
+  // in the tenor clef; a note head's own box is the music font's, four staves tall; within half a step
   const [first, moved, after] = [await place(0), await place(1), await place(2)]
-  expect(moved.y).toBeLessThan(first.y - moved.height * 2)
+  const staff = (await system.locator('.vf-stave').first().boundingBox())!
+  expect(Math.abs(first.y - moved.y - staff.height)).toBeLessThan(staff.height / 16)
   expect(after.y).toBeCloseTo(moved.y, 0)
   // the small clef stands between the first bar's note and the second's
   const boxes = await Promise.all(

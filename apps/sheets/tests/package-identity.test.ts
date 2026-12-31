@@ -594,7 +594,7 @@ describe('pivot sources in every local form', () => {
     )
   })
 
-  it('a column change inside a table a pivot reads is refused', async () => {
+  it("the only column of a pivot's table does not go", async () => {
     const source = await withCache(
       '<cacheSource type="worksheet"><worksheetSource name="DecoTable"/></cacheSource>',
       () => buildSatelliteSheetFixture(),
@@ -605,7 +605,7 @@ describe('pivot sources in every local form', () => {
         [],
         [{ sheetName: 'Deco', ops: [{ kind: 'remove-cols', index: 0, count: 1 }] }],
       ),
-    ).rejects.toThrow(/source data from "Deco"/)
+    ).rejects.toThrow(/all columns of table "DecoTable"/)
   })
 
   it('a table stored in other capitals still guards its pivot', async () => {

@@ -41,7 +41,8 @@ test('Save As of a docx naming a missing font asks first and Cancel keeps the fi
   page,
 }, testInfo) => {
   await docxNaming(page, MISSING)
-  const downloads = await saveAsAsking(page, 'pdf')
+  // Docs' PDF is an Export; of its Save As formats, HTML draws the text
+  const downloads = await saveAsAsking(page, 'html')
   const question = page.locator('#confirm-dialog')
   await expect(question).toBeVisible()
   await expect(question).toContainText('These fonts aren’t available here and will be replaced:')
@@ -49,13 +50,13 @@ test('Save As of a docx naming a missing font asks first and Cancel keeps the fi
   await question.getByRole('button', { name: 'Cancel', exact: true }).click()
   await expect(question).toBeHidden()
   expect(downloads).toHaveLength(0)
-  // Continue writes the PDF
+  // Continue writes the page
   const next = page.waitForEvent('download')
-  await saveAsAsking(page, 'pdf')
+  await saveAsAsking(page, 'html')
   await question.getByRole('button', { name: 'Continue', exact: true }).click()
   const download = await next
-  expect(download.suggestedFilename()).toBe('Replaced.pdf')
-  await download.saveAs(testInfo.outputPath('Replaced.pdf'))
+  expect(download.suggestedFilename()).toBe('Replaced.html')
+  await download.saveAs(testInfo.outputPath('Replaced.html'))
 })
 
 test('Save As to a format that keeps font names asks nothing', async ({ page }, testInfo) => {
@@ -67,7 +68,7 @@ test('Save As to a format that keeps font names asks nothing', async ({ page }, 
 
 test("Docs' own Export PDF asks with Continue in the shell's dialog", async ({ page }) => {
   await docxNaming(page, MISSING)
-  await fileMenuItem(page, /^Export/, /PDF/)
+  await fileMenuItem(page, /^Export PDF/)
   const question = page.locator('#confirm-dialog')
   await expect(question).toContainText(`${MISSING} →`)
   await expect(question.getByRole('button', { name: 'Continue', exact: true })).toBeVisible()
@@ -90,7 +91,7 @@ test("a design's PDF export naming a missing font asks first", async ({ page }) 
   const downloads: unknown[] = []
   page.on('download', (download) => downloads.push(download))
   await dialog.getByRole('button', { name: 'Export', exact: true }).click()
-  const question = frame.getByRole('dialog').filter({ hasText: 'will be replaced' })
+  const question = frame.getByRole('alertdialog').filter({ hasText: 'will be replaced' })
   await expect(question).toContainText(`${MISSING} → a similar font`)
   await question.getByRole('button', { name: 'Cancel', exact: true }).click()
   await expect(question).toBeHidden()
