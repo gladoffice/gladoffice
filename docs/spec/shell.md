@@ -3749,7 +3749,9 @@ original opens it in a tab of its own` (also after a Save that asks where).
     saved file (a new document, or a converted copy of an opened CSV or XLSB file, or
     of an XLS or ODS where the office converter cannot write it back). Tests: `closing an untouched new document leaves no recovery copy`,
     `closing a clean tab removes its recovery copy, so an older copy is never offered
-as newer`.
+as newer`. A first copy still being written is removed once it is, and the tab closes at once: `closing an untouched new
+document while its first recovery copy is written leaves none`
+    (`apps/web/tests/workspace-recovery.test.ts`).
   - Unsaved work is in a recovery copy until another holds it (2026-12-24). A tab that stays open
     after its copy was removed (a Restore given up, an edit made meanwhile) takes one again at once.
     A tab that reopens with its unsaved work (Inspect document › Remove) puts that work in the

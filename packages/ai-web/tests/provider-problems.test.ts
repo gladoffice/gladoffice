@@ -153,10 +153,10 @@ describe('provider failures are classified by status and body', () => {
       ).catch(ended)
       await vi.advanceTimersByTimeAsync(20 * 60_000)
       send('data: {"choices":[{"index":0,"delta":{"content":"Hi"}}]}\n\n')
-      await vi.advanceTimersByTimeAsync(4 * 60_000)
+      await vi.advanceTimersByTimeAsync(14 * 60_000)
       // a comment keeps the connection alive
       send(': still working\n\n')
-      await vi.advanceTimersByTimeAsync(4 * 60_000)
+      await vi.advanceTimersByTimeAsync(14 * 60_000)
       expect(texts).toEqual(['Hi'])
       expect(ended).not.toHaveBeenCalled()
       await vi.advanceTimersByTimeAsync(60_000)

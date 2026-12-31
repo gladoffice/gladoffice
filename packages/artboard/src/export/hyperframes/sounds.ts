@@ -30,6 +30,9 @@ interface CompositionSound {
   volume?: number
   fadeIn?: number
   fadeOut?: number
+  /** one part of a paused sound: ms of it played before and after (`PlannedSound`) */
+  before?: number
+  after?: number
   loop?: boolean
   /** a video's clip played faster or slower (docs/spec/video.md, 11) */
   rate?: number
@@ -97,6 +100,8 @@ export function compositionSounds(doc: ArtboardDocument, plan: VideoPlan): Compo
       ...(s.volume !== 1 ? { volume: s.volume } : {}),
       ...(s.fadeIn ? { fadeIn: s.fadeIn } : {}),
       ...(s.fadeOut ? { fadeOut: s.fadeOut } : {}),
+      ...(s.before ? { before: s.before } : {}),
+      ...(s.after ? { after: s.after } : {}),
       ...(s.loop ? { loop: true } : {}),
       ...(s.rate && s.rate !== 1 ? { rate: s.rate } : {}),
       ...(s.duck ? { duck: s.duck } : {}),
