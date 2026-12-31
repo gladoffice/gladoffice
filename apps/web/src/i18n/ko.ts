@@ -333,6 +333,8 @@ export default {
   convertReasonOpenFailed: '이 파일을 열 수 없습니다',
   convertReasonNotOffered: '이 파일은 {format} 형식을 지원하지 않습니다',
   convertReasonTooLong: '변환하는 데 너무 오래 걸렸습니다',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: '이 브라우저에서는 동영상을 내보낼 수 없습니다',
   storageUnavailable: '브라우저 저장소를 사용할 수 없습니다: {error}',
   errorDiskFull:
@@ -816,6 +818,7 @@ export default {
     '“{name}”에는 큰 파일({size})이 있습니다. 기록은 변경할 때마다 파일 전체의 사본을 보관하므로 폴더가 그만큼 커집니다.',
   gitIgnoresDocument:
     'Git이 “{path}” 파일을 무시하므로 “{name}”의 버전은 폴더의 기록이 아닌 이 기기에 보관됩니다.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: '메모를 남기고 저장…',
@@ -858,6 +861,8 @@ export default {
   hiddenDataRemove: '제거',
   hiddenDataRemoved:
     '숨겨진 데이터를 제거했습니다. 문서를 다시 열었으므로 실행 취소 기록이 초기화되었습니다.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: '문서를 검사할 수 없습니다: {error}',
   hiddenDataChanged:
     '숨겨진 데이터를 제거하는 중에 문서가 변경되어 아무것도 제거하지 않았습니다. 다시 시도하세요.',

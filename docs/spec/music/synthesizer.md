@@ -427,6 +427,12 @@ weaker than the same note at velocity 1`). Up to velocity 1 nothing changes.
   slurred notes like the other winds (up to 18 dB too soft before); a separate `cello` note from
   C4 to F5 no longer starts with a noise tick (`music synth starts a separate cello note from C4
 to F5 without a noise tick`).
+- **Correction of 2026-12-30, one fingerprint written again:** at 22,050 Hz many notes of
+  `celesta`, `glockenspiel`, `musicBox`, `vibraphone` and `marimba` were not finite numbers, as
+  their top noise band begins above half that rate. At 44,100 Hz, the rate of playback and
+  export, not a bit changes. The `glockenspiel` fingerprint, taken at 22,050 Hz, had recorded the
+  fault as silence. Test: `no preset renders a non-finite sample at 22,050 or 44,100 Hz`
+  (`tests/presets.test.ts`).
 - Shared parts of the chain (mixing, reverb, master) follow the same rule: a change that
   would alter how an existing score sounds is a new option or a new default for new
   scores, never a change of an existing one.
@@ -465,7 +471,7 @@ and `render(index, progress?)`, which renders one of them; the caller holds one 
   the last tail of any track, muted ones included, and the reverb's decay. Tempo changes and
   repeats come from the one arrangement of the whole score.
 - **Tracks.** A track that makes no sound in the mix has no stem: muted, silenced by another
-  track's solo, or without notes. `muted` lifts mute and solo from every track; a section's
+  track's solo, without notes, or with a volume curve at silence wherever it plays. `muted` lifts mute and solo from every track; a section's
   own mute stays, as it is part of the piece. A drum kit on one track is one stem.
 - **Files** (`writeStems`, `packages/music-core/src/stem-files.ts`, the one loop of the editor and
   the CLI). Each stem is rendered, handed to the encoder and let go before the next. Without a
@@ -477,7 +483,7 @@ and `render(index, progress?)`, which renders one of them; the caller holds one 
 limiter the stems add up to the mix`, `the stems added up and put through the master are the
 finished mix`, `every stem lasts as long as the mix, tail included, or up to the time asked
 for`, `muted tracks and those another solo silences are left out unless asked for`, `a track
-that plays nothing has no stem`, `a stem tells the share of it rendered`,
+that plays nothing has no stem`, `a track whose volume curve is silence has no stem`, `a stem tells the share of it rendered`,
   `stems that fit are written once, as they are`, `a stem too loud for its file lowers every stem
 alike`, `a stem for a lossy file keeps its samples through the encoder headroom`, `a song without
 a sounding track has no stems`.

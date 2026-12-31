@@ -339,6 +339,8 @@ export default {
   convertReasonOpenFailed: 'Diese Datei konnte nicht geöffnet werden',
   convertReasonNotOffered: '{format} wird für diese Datei nicht angeboten',
   convertReasonTooLong: 'Die Konvertierung hat zu lange gedauert',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'Dieser Browser kann keine Videos exportieren',
   storageUnavailable: 'Der Browserspeicher ist nicht verfügbar: {error}',
   errorDiskFull:
@@ -854,6 +856,7 @@ export default {
     '„{name}“ enthält eine große Datei ({size}). Im Verlauf wird bei jeder Änderung eine vollständige Kopie gespeichert. Der Ordner wächst jedes Mal um diese Größe.',
   gitIgnoresDocument:
     'Git ignoriert „{path}“, daher werden Versionen von „{name}“ auf diesem Gerät abgelegt und nicht im Verlauf des Ordners.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Mit Notiz speichern…',
@@ -897,6 +900,8 @@ export default {
   hiddenDataRemove: 'Entfernen',
   hiddenDataRemoved:
     'Ausgeblendete Daten entfernt. Beim erneuten Öffnen wurde der Verlauf für „Rückgängig“ zurückgesetzt.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Das Dokument konnte nicht geprüft werden: {error}',
   hiddenDataChanged:
     'Beim Entfernen der ausgeblendeten Daten hat sich das Dokument geändert. Deshalb wurde nichts entfernt. Versuchen Sie es erneut.',

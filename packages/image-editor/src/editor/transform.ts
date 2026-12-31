@@ -147,17 +147,22 @@ export function renderTransform(ed: EditorState) {
   }
   recomposite(ed)
 }
+/** says that a move was refused, as it would leave nothing of a layer (Pixels outside the canvas) */
+export function sayTooFar(ed: EditorState) {
+  void import('../late/strings.svelte').then(
+    (late) => (ed.notice = late.lateText(ed.code, 'tooFar')),
+  )
+}
 export function commitTransform(ed: EditorState) {
   if (!ed.moving) return
   // a commit during a drag (Enter, Apply, a step) applies the frame where it is now
   if (ed.grab) renderTransform(ed)
   const { moving } = ed
   const { edit, quad, box, join } = moving
-  // every adjustment stepped back, or a frame no pixel can be kept at: nothing to apply
-  if (
-    partsOf(moving).some((part) => part.stays) ||
-    quad.every(([x, y], i) => x === boxQuad(box)[i]![0] && y === boxQuad(box)[i]![1])
-  )
+  const refused = partsOf(moving).some((part) => part.stays)
+  if (refused) sayTooFar(ed)
+  // or every adjustment stepped back: nothing to apply
+  if (refused || quad.every(([x, y], i) => x === boxQuad(box)[i]![0] && y === boxQuad(box)[i]![1]))
     return cancelTransform(ed)
   ed.moving = null
   ed.grab = null

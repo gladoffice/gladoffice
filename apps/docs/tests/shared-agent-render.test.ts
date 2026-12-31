@@ -30,10 +30,19 @@ vi.mock('../src/renderer/ai/blank-picture', () => ({
     blank.has(new TextDecoder().decode(bytes).replace('page ', '')),
 }))
 
+const ruled = vi.hoisted(() => [] as unknown[][])
+vi.mock('@gladoffice/platform/agent-render', async (original) => ({
+  ...(await original<object>()),
+  ruledCanvas: (_canvas: unknown, ...rest: unknown[]) => void ruled.push(rest),
+  canvasImage: async () => ({ base64: btoa('ruled!'), mime: 'image/png' }),
+}))
+
 const disposers: Array<() => void> = []
 afterEach(() => {
   disposers.splice(0).forEach((dispose) => dispose())
   drawn.length = 0
+  ruled.length = 0
+  vi.unstubAllGlobals()
   blank.clear()
   document.body.replaceChildren()
 })
@@ -116,6 +125,16 @@ describe('Docs render', () => {
     ])
     expect(result.output).toBe('Rendered pages 2, 3 of 3.')
     expect(pages.state).toEqual({ shown: false, opened: 1 })
+  })
+
+  it('Docs render draws rulers in points on request', async () => {
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 8, height: 8, close() {} }))
+    const { render } = await setup()
+    const result = value(await render({ pages: [1], rulers: true }))
+    // a Letter page: 612 x 792 pt, drawn smaller by the ruler bands
+    expect(ruled).toEqual([[612, 792, { grid: false }]])
+    expect(drawn[0]!.ratio).toBeLessThan(1568 / 1056)
+    expect(result.images).toEqual([{ base64: btoa('ruled!'), mime: 'image/png' }])
   })
 
   it('Docs render leaves an open preview open and refuses pages it does not have', async () => {

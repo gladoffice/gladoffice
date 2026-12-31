@@ -266,7 +266,7 @@ fn convert_by_cell(source: &Path, target: &Path) -> Result<(), SidecarError> {
         &elements.names.xml,
         &sheet_xmls,
         &[],
-        STYLES_XML,
+        &styles_with_times(),
         date1904,
     )
 }
@@ -340,12 +340,32 @@ fn sheet_cells(workbook: &mut Workbook, name: &str) -> Result<SheetCells, String
     }
 }
 
+/// calamine tells a date from a duration, but not a time of day from either: a serial below one
+/// is one, as Excel has no date there.
+fn time_style(value: &Data) -> Option<u16> {
+    match value {
+        Data::DateTime(time) if time.is_duration() => Some(3),
+        Data::DateTime(time) if (0.0..1.0).contains(&time.as_f64()) => Some(4),
+        _ => None,
+    }
+}
+
+/// STYLES_XML with `h:mm:ss` as xf 4.
+fn styles_with_times() -> String {
+    STYLES_XML.replacen(r#"<cellXfs count="4">"#, r#"<cellXfs count="5">"#, 1).replacen(
+        "</cellXfs>",
+        r#"<xf numFmtId="21" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>"#,
+        1,
+    )
+}
+
 fn worksheet_xml(cells: &[(Position, Data)], mut formulas: HashMap<Position, String>) -> String {
     let mut written: Vec<(Position, String)> = Vec::with_capacity(cells.len());
     for (position, value) in cells {
         let formula = formulas.remove(position);
         written.extend(
-            cell_xml(*position, value, formula.as_deref(), None).map(|cell| (*position, cell)),
+            cell_xml(*position, value, formula.as_deref(), time_style(value))
+                .map(|cell| (*position, cell)),
         );
     }
     // what is left stands in cells without a value

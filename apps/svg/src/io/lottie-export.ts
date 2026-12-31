@@ -6,6 +6,7 @@ import { hasEffects } from '../model/effects'
 import { drawnMarkers } from '../model/markers'
 import { boneAnimation, boneStretch, unbindMatrix } from '../bones/bake'
 import { orderedBoneIds } from '../bones/pose'
+import { withBakedBends } from '../bones/skin-bake'
 import { pathDataToCubicPaths, type CubicPath } from '../engine/path'
 import type { Matrix } from '../model/geometry'
 import type { TranslationMessage } from '../i18n'
@@ -824,13 +825,14 @@ function emitNode(
 }
 
 /** Export the editor scene graph to the supported Lottie/bodymovin 5.7 subset. */
-export function exportLottie(project: Project): {
+export function exportLottie(source: Project): {
   lottie: Record<string, unknown>
   warnings: string[]
   warningMessages: TranslationMessage[]
 } {
   const warnings: string[] = []
   const warningMessages: TranslationMessage[] = []
+  const project = withBakedBends(source)
   const tracks = new Map<string, Map<AnimatableProperty, AnimTrack>>()
   for (const sourceTrack of project.tracks) {
     // Bone tracks (`nodeId` '') are written on the bone layers.

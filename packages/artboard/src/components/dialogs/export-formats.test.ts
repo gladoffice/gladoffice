@@ -4,7 +4,18 @@ import { describe, expect, it } from 'vitest'
 import { hasMovingField } from '../../export/video/split'
 import { createLightField } from '../../lightfield/insert'
 import { createPage } from '../../utils/factory'
-import { videoNotice } from './export-formats'
+import { hyperFramesNotice, videoNotice } from './export-formats'
+
+it('a HyperFrames export names the music that no longer ducks apart from the motion', () => {
+  const duck = { id: 'm', name: 'Song', what: 'duck' as const }
+  const still = { id: 'e', name: 'Title', what: 'lightfield' as const }
+  const motion = 'Exported. Some motion stays at its end state: Title'
+  const sound = 'The music does not get quieter under the voice: Song'
+  expect(hyperFramesNotice([])).toBe('')
+  expect(hyperFramesNotice([still, still])).toBe(motion)
+  expect(hyperFramesNotice([duck])).toBe(`Exported. ${sound}`)
+  expect(hyperFramesNotice([duck, still])).toBe(`${motion}\n${sound}`)
+})
 
 describe('videoNotice', () => {
   it('the browser says when MP4 falls back to WebM', () => {

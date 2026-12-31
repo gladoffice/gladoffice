@@ -197,6 +197,8 @@ export function keyHandlers(ed: EditorState) {
       target?.closest('[data-pe-brush-panel]')
     )
       return
+    // a paragraph frame's handle sizes the frame with its arrows (../text/TextBox.svelte)
+    if (!e.ctrlKey && !e.metaKey && target?.closest('[data-pe-text-handle]')) return
     // the Layers list the keyboard brought the focus to (../layer-rows.ts)
     if (/^Arrow(Up|Down)$/.test(e.key) && target?.closest('[data-pe-keys]')) return
     // the status bar's zoom menu keeps its keys, and ArrowDown on a rail group with more tools

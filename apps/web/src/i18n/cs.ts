@@ -336,6 +336,8 @@ export default {
   convertReasonOpenFailed: 'Tento soubor se nepodařilo otevřít',
   convertReasonNotOffered: 'Formát {format} není pro tento soubor k dispozici',
   convertReasonTooLong: 'Převod trval příliš dlouho',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'Tento prohlížeč nedokáže exportovat video',
   storageUnavailable: 'Úložiště prohlížeče není k dispozici: {error}',
   errorDiskFull:
@@ -832,6 +834,7 @@ export default {
     '„{name}“ obsahuje velký soubor ({size}). Historie uchovává úplnou kopii při každé změně, takže se složka pokaždé o tolik zvětší.',
   gitIgnoresDocument:
     'Git ignoruje „{path}“, takže verze dokumentu „{name}“ se uchovávají na tomto zařízení, ne v historii složky.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Uložit s poznámkou…',
@@ -874,6 +877,8 @@ export default {
   hiddenDataRemove: 'Odebrat',
   hiddenDataRemoved:
     'Skrytá data byla odebrána. Dokument se znovu otevřel. Příkazem „Zpět“ teď můžete vrátit jen nové úpravy.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Dokument se nepodařilo zkontrolovat: {error}',
   hiddenDataChanged:
     'Během odebírání skrytých dat se dokument změnil, takže se nic neodebralo. Zkuste to znovu.',

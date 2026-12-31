@@ -6,8 +6,8 @@ Owner decision, 2026-11-11: characters made of parts (head, torso, arms, legs) o
 hierarchy with pivots, keyframed rotations and two-bone IK for limbs; exports animated
 SVG, Lottie, video and a frame sequence. Part of the SVG editor
 ([svg-editor.md](svg-editor.md)): it was built on the `beta` branch, which was merged into
-`next` and retired on 2026-11-14, and ships with the editor in Alpha behind `FEATURE_SVG`. Mesh deformation (weights, a part
-bending over several bones) comes later and is not in this file.
+`next` and retired on 2026-11-14, and ships with the editor in Alpha behind `FEATURE_SVG`. Mesh deformation (a path
+bending over several bones) is a Beta addition (Mesh skinning).
 
 ## What we take from other tools
 
@@ -21,7 +21,7 @@ The workflow follows what Spine, DragonBones, Rive and Synfig share, in our own 
   in the Layers panel; bones have their own tree (Spine: bones and slots; Rive: bones and
   hierarchy; Synfig: a skeleton layer linked to layers).
 - **Rigid binding first.** A part belongs to one bone and moves rigidly with it (Spine
-  region attachments, DragonBones slots). Weighted meshes come later.
+  region attachments, DragonBones slots). A path may bend over more bones (Mesh skinning).
 - **IK is a constraint with a target** (Spine, DragonBones, Rive): the animator moves a
   target and the two bones of a limb follow, with a bend direction. The target is keyed;
   the bones' rotations are solved.
@@ -29,8 +29,7 @@ The workflow follows what Spine, DragonBones, Rive and Synfig share, in our own 
   (already how the SVG editor keys shapes).
 
 No runtime or code from those tools is used. Spine's runtimes need a Spine licence and are
-never used; no importer for other skeleton formats in this version (DragonBones JSON and
-Rive are candidates later, by licence).
+never used. DragonBones JSON is imported (below); Rive is a candidate later, by licence.
 
 ## Model
 
@@ -639,56 +638,91 @@ sessions per rig, `GLADOFFICE_BONES_FUZZ=long` many long ones.
 
 ## Limits of this version
 
-No mesh deformation or weights, no bone scale across the bone or in the setup pose, no shear, no IK stretch, no keyed IK
+No weights set by hand, no bone scale across the bone or in the setup pose, no shear, no IK stretch, no keyed IK
 softness, no IK chains longer than two bones, no constraints other than IK, no skins, no events, no importer for
 other skeleton formats.
 
-## Mesh skinning (a design, not built)
+## Mesh skinning (Beta)
 
-A part that bends over several bones: a sleeve over an elbow, a tail, hair. Size budget: 900
-lines with tests, in the order below; each step is of use alone.
+A path that bends over several bones: a sleeve over an elbow, a tail, hair. No triangle mesh is
+laid over it: its own points move. Pictures, text and groups do not bend; another shape is turned
+into a path first (Convert to path).
 
-- **What bends:** a path, by its own points; no triangle mesh is laid over it, and pictures,
-  text and groups do not bend. A shape is turned into a path first (Convert to path). A long
-  line needs points to bend at: attaching adds none, the brush offers **Add points** (each
-  segment halved, the drawing unchanged).
-- **Model:** `PathNode.skin?: { bones: BoneId[]; weights: number[][] }`, one row per anchor in
-  the order of `d`, one share per bone, at most four above 0, a sum of 1. A path has a skin or
-  a `boneId`, never both. An additive field: an older version drops it and shows the path at
-  rest. A row count that does not fit `d` drops the skin on reading.
-- **Drawing:** an anchor's place is `Σ wᵢ · Dᵢ · p`, `Dᵢ` the matrix of `stretchedMatrices` and
-  `partMatrix` for that bone, in the path's own space. Its handles use the anchor's weights, so
-  a smooth point stays smooth. Linear blending thins a joint turned past about 100°; no dual
-  quaternions, a joint is drawn overlapping instead.
-- **With a `pathD` track:** the track gives `p`, the skin moves it. An edit of points in Animate
-  mode writes `pathD` through the inverse of the anchor's blended matrix (where that has none, as
-  between two bones turned half a turn apart, the point does not move); adding or deleting a
-  point splits or drops its row, in `engine/path-edit.ts` with the point itself.
-- **Automatic weights:** attaching a path to two or more bones (Properties › Bone takes
-  several) weighs each anchor by `1 / d⁴`, `d` its distance from the bone's segment (at least 1), the four
-  nearest kept, below 0.02 dropped. Only the chosen bones take part, so an arm by the body does
-  not take the body along.
-- **Brush:** a tool in the Bones panel, Design mode, for one bone at a time: points coloured by
-  its share, painting raises it (Alt lowers), the other shares scale to keep the sum. The size
-  is in screen pixels. One stroke is one undo step. A selected point's shares are number fields
-  too, which is also the way without a pointer.
-- **Exports, no runtime:** the deformed path is baked per frame as path keys, thinned while
-  every anchor and handle stays within the part error (0.2 px), and written as a `pathD`
-  track is today: an `<animate>` of `d` in the animated SVG, `ks` keys in Lottie. The part is
-  not inside a bone's wrapper. 200 points over 300 frames are about 1 MB before thinning: past
-  5 MB of path keys the export warns.
-- **Agents:** `setSkin {id, bones}` (automatic weights) and `setSkinWeights {id, points,
-bone, weight}`; `svg_read` names the bones, the weights only for one layer asked for by id.
-- **Order:** model, drawing and automatic weights; exports; ops; the brush last.
-- **To be settled when it starts:** whether the rig of a library asset may carry skins
-  (svg-asset-library.md, 6), and the DragonBones meshes, which are triangles over a picture and
-  do not fit this model.
+- **Model:** `PathNode.bendBoneIds?: BoneId[]`, further bones beside the path's own `boneId`. A
+  path with none is a rigid part as before. No weights are stored. A file with such a path is
+  model minor 4, so an older version opens it read-only; every other file keeps its bytes.
+  Unknown bones are left out on reading; deleting a bone leaves the path on its others.
+- **Shares:** each point weighs its bones by `1 / d⁴`, `d` its distance from the bone's line in the
+  setup pose (at least 1), the sum 1. Only the chosen
+  bones take part, so an arm by the body does not take the body along.
+- **Points to bend at:** the drawing cuts each segment into pieces of at most a quarter of the
+  shortest bone (16 at most), the outline unchanged; the document keeps its own points.
+- **Drawing** (`bones/skin.ts`): a point takes its mix of the bones' `D` (Model,
+  Binding), in the path's own space, and its handles turn and stretch as the drawing around it
+  does (the change of the shares counts), so a smooth outline stays smooth. Linear blending thins a joint turned past about
+  100°; there a joint is drawn overlapping, as two parts. In the setup pose the path is as drawn.
+- **With a `pathD` track** the track gives the points and the bones move them. Keys of another
+  shape than the path's own are weighed by themselves and keep their points uncut.
+- **Editing:** Properties › **Bends with**, below Bone, for one selected path on a bone, in Design
+  mode: choosing a bone adds it (✓) or takes it away. The Node tool edits the path where it is
+  not bent (Design mode in the setup pose); bent, its points on screen are not the document's
+  and it has no handles. Turning or moving one of its bones in Design mode fits that bone to
+  the path, which stays; when all its bones move, it is carried. Detaching keeps the outline
+  shown, `pathD` keys too.
+- **Exports, no runtime** (`bones/skin-bake.ts`): the bent outline is written as the keys of a
+  `pathD` track: `<animate>` of `d` in the animated SVG (CSS has no path keys that every browser
+  plays) and `ks` keys in Lottie. Frames are dropped while every point and handle stays within
+  the part error (0.2 px). The path is then inside no bone wrapper. Keys whose shape changes on
+  the way are written frame by frame, each held; a held key, or one whose commands do not fit the
+  next, jumps at the next frame, and stays a jump when the path is detached. Static SVG, PNG, PDF and video draw it bent.
+- **Agents:** `attach {ids, bone, bendWith?}` (an empty list: rigid again); `svg_read` shows
+  `bendWith`.
+- **Not done:** shares set by hand (a weight brush), and dragging a bent path in Animate mode
+  moves it at rest, so it follows the pointer only where its bones are not turned.
+
+## DragonBones import (Beta)
+
+File › Import Lottie… and the op `importLottie` (the app's AI, the CLI, MCP) also take a
+DragonBones skeleton, JSON of format 5.5, 5.6 or 6.0: the `_ske.json` alone, which gives the
+bones and their motion, or a `.zip` with it, its `_tex.json` and its PNG (a texture atlas or a file
+for each picture). An attachment of the app's AI is the `.json` alone. It opens as a new drawing
+(`io/dragonbones-import.ts`, our own code from the published format notes, loaded on use).
+
+| DragonBones                                                 | Here                                                                   |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------- |
+| the first `armature`, its bones with place, turn and length | the skeleton; the artboard is laid round the setup pose with a margin  |
+| a slot, in drawing order                                    | a group attached to the slot's bone                                    |
+| its image displays                                          | a picture each, cut from the atlas (8-bit PNG); the shown one opaque   |
+| `displayFrame` (display switching)                          | held opacity keys on the slot's pictures                               |
+| `color.aM`, `colorFrame`                                    | the group's opacity                                                    |
+| `ik`: `chain`, `bendPositive`, `weight` and its frames      | an IK constraint of one or two bones, keyed mix and bend               |
+| `translateFrame`, `rotateFrame` (turns by `clockwise`)      | the bone's x, y and rotation tracks                                    |
+| `scaleFrame` x                                              | the bone's stretch                                                     |
+| `tweenEasing`, `curve`                                      | linear, held or cubic keys; a curve through more points, a key at each |
+| `defaultActions`' animation, else the first; `playTimes`    | the timeline; 0 loops, any other plays once                            |
+
+**Left out**, said in the notice: other animations, meshes, nested skeletons, colour changes other
+than the alpha, drawing order changes, deformations, a bone's scale in the setup pose, across the
+bone or passed on to its children, skewing, and pictures that are not found (JPEG and WebP
+pictures and atlas parts packed on their side count as such). Not said: other skins than the default
+one, events, bounding boxes, and 6.0's physics and transform constraints. A file older than 5.5
+is refused with that reason. Only the atlas parts in use are cut, and a file in the `.zip` that is
+not JSON (macOS's hidden `._` files) is passed over.
 
 ## Acceptance
+
+- DragonBones import (`io/dragonbones-import.test.ts`, on a skeleton made there): `its bones, slots
+and pictures lie as the skeleton says, on the artboard`, `its animation moves the bones and swaps the
+displays`, `a limb with IK reaches its target, and a keyed weight lets it go`, `says what it leaves
+out`, `a picture goes where its bone goes`, `turns onward by clockwise from where the last turn
+ended`, `a bone listed before its parent keeps it, and its limb both bones`, `a bend flips at its own
+frame, and a hidden slot fades in`, `a zip made on macOS opens, its hidden files passed over`, `the importLottie op takes one too, for the AI, the CLI and MCP`, `is saved as an SVG that opens
+as it was`.
 
 Unit tests in `apps/svg/src/bones/*.test.ts` and beside the commands, exporters and
 components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 
+- `bones/skin.test.ts`: `a path that bends over several bones` (drawing, exports, files, edits); `an error toast says when the bones could not be loaded` (`BoneOverlay-load.test.ts`); `attach bends a path over more bones, and says how a shape becomes one`; `Bends with adds and takes away further bones of a path, in Design mode`
 - `a child bone's world matrix is its parents' chain`
 - `a stretched bone stretches its own parts along its axis; a child moves with the tip, unstretched`
 - `IK solves a limb with its stretched lengths`

@@ -15,7 +15,7 @@ export default {
   silence: 'صمت',
   effects: 'المؤثرات',
   insertSpeech: 'إدراج كلام…',
-  transcribeSpeech: 'نسخ الكلام إلى نص…',
+  transcribeSpeech: 'تحويل الكلام إلى نص…',
   speechTrack: 'كلام',
   record: 'تسجيل',
   stopRecording: 'إيقاف التسجيل',

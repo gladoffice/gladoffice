@@ -188,7 +188,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'picture_replace',
-        'Put a library picture (a name from picture_search) into an image element, cropped to its frame. One undo step.',
+        'Put a library picture (name from picture_search) into an image element, cropped to its frame. One undo step.',
         {
           type: 'object',
           properties: { id: { type: 'string' }, name: { type: 'string' } },
@@ -201,7 +201,7 @@ export function artboardTools(): ArtboardTools {
   const svgAssets: AgentToolCapability[] = [
     SVG_ASSET_SEARCH_TOOL,
     svgAssetInsertTool(
-      'Insert an SVG asset (an id from svg_asset_search) as an SVG picture: into the image element id (cropped to its frame), else as a new picture on the current page: width px (default 40 % of the page), top left at x, y (default centred). One undo step.',
+      'Insert an SVG asset (id from svg_asset_search): into the image element id (cropped to its frame), else as a new picture on the current page: width px (default 40 % of the page), top left at x, y (default centred). One undo step.',
       {
         id: { type: 'string' },
         width: { type: 'number' },
@@ -218,7 +218,7 @@ export function artboardTools(): ArtboardTools {
         {
           type: 'object',
           properties: {
-            layout: { type: 'string', description: 'layout id or name (see design_read layouts)' },
+            layout: { type: 'string', description: 'layout id or name (design_read)' },
             after: { type: 'integer', description: '0-based slide index (default: the last)' },
           },
         },

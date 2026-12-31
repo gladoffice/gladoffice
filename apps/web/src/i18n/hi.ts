@@ -333,6 +333,8 @@ export default {
   convertReasonOpenFailed: 'यह फ़ाइल खोली नहीं जा सकी',
   convertReasonNotOffered: 'इस फ़ाइल के लिए {format} उपलब्ध नहीं है',
   convertReasonTooLong: 'रूपांतरण में बहुत ज़्यादा समय लगा',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'यह ब्राउज़र वीडियो निर्यात नहीं कर सकता',
   storageUnavailable: 'ब्राउज़र स्टोरेज उपलब्ध नहीं है: {error}',
   errorDiskFull:
@@ -826,6 +828,7 @@ export default {
     '“{name}” में एक बड़ी फ़ाइल ({size}) है। इतिहास हर बदलाव की पूरी कॉपी रखता है, इसलिए फ़ोल्डर का आकार हर बार उतना ही बढ़ जाता है।',
   gitIgnoresDocument:
     'Git “{path}” को अनदेखा करता है, इसलिए “{name}” के वर्शन फ़ोल्डर के इतिहास में नहीं, बल्कि इस डिवाइस पर रखे जाते हैं।',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'नोट के साथ सहेजें…',
@@ -868,6 +871,8 @@ export default {
   hiddenDataRemove: 'हटाएँ',
   hiddenDataRemoved:
     'छिपा हुआ डेटा हटा दिया गया। दस्तावेज़ फिर से खोला गया है। अब केवल नए बदलाव पूर्ववत किए जा सकते हैं।',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'दस्तावेज़ की जाँच नहीं हो सकी: {error}',
   hiddenDataChanged:
     'छिपा हुआ डेटा हटाते समय दस्तावेज़ बदल गया, इसलिए कुछ भी नहीं हटाया गया। फिर कोशिश करें।',

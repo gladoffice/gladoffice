@@ -237,5 +237,6 @@ export const DESIGN_EXPORT_WARNING_CODES = [
   'code_not_run',
   'no_captions',
   'sound_skipped',
+  'subtitle_file_beside',
   'video_fallback',
 ] as const

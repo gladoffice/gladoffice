@@ -173,6 +173,8 @@ export interface PolygonNode extends BaseNode {
 export interface PathNode extends BaseNode {
   type: 'path'
   d: string
+  /** More bones, beside `boneId`, that it bends over (docs/spec/svg-bones.md, Mesh skinning). */
+  bendBoneIds?: BoneId[]
 }
 /**
  * A shape of the Design editor's gallery, kept parametric (docs/spec/svg-editor.md, Basic

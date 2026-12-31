@@ -1,11 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
-  import {
-    addBookmark as setBookmark,
-    bookmarkRanges,
-    deleteBookmark,
-  } from '@gladoffice/docs-core/editor/bookmarks'
+  import { bookmarkRanges, deleteBookmark } from '@gladoffice/docs-core/editor/bookmarks'
+  import { newBookmark } from '@gladoffice/docs-core/editor/new-bookmark'
   import { untrack } from 'svelte'
   import { getMarkRange } from '@tiptap/core'
   import type { ChartDisplay, NewChart } from '@gladoffice/docx-engine'
@@ -134,7 +131,7 @@
       return
     }
     const { tr } = target.state
-    setBookmark(tr, selection.from, selection.to, trimmed)
+    newBookmark(tr, selection.from, selection.to, trimmed)
     target.view.dispatch(tr)
     session.acceptOwnChange()
     bookmarks = collect()

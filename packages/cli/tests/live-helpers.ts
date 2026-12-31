@@ -171,6 +171,8 @@ export interface FakeApp {
   openTabs: (path: string) => OpenTab[] | undefined
   /** How long `open_check` waits before it answers (a slow app), ms. */
   openDelay: number
+  /** The first answer, marked incomplete, of a browser with a busy tab; `openTabs` is then the whole one. */
+  openPartly: OpenTab[] | undefined
   /** Sends bye to every connected client (the tab was closed). */
   closeTab(): void
   close(): Promise<void>
@@ -256,6 +258,7 @@ export async function startFakeApp(home = shortHome()): Promise<FakeApp> {
     answer: defaultAnswer,
     loading: 0,
     openChecks: [],
+    openPartly: undefined,
     pageTitle: 'GladOffice',
     openTabs: () => [],
     openDelay: 0,
@@ -323,6 +326,10 @@ export async function startFakeApp(home = shortHome()): Promise<FakeApp> {
         case 'open_check': {
           app.openChecks.push(msg.path)
           const open = app.openTabs(msg.path)
+          if (app.openPartly)
+            send(
+              message({ type: 'open_status', id: msg.id, open: app.openPartly, incomplete: true }),
+            )
           const reply = () => {
             if (!socket.destroyed) send(message({ type: 'open_status', id: msg.id, open: open! }))
           }

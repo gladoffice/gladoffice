@@ -5,10 +5,20 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { strToU8, zipSync } from 'fflate'
 import { PDFDocument } from 'pdf-lib'
-import { describe, expect, it } from 'vitest'
+import { PNG } from 'pngjs'
+import { describe, expect, it, vi } from 'vitest'
 import { findBrowser } from '../src/formats/diagrams'
 import { writeFrames } from '../src/formats/svg-media'
 import { run, tempDir } from './helpers'
+
+const away = vi.hoisted(() => ({ browser: false }))
+vi.mock('../src/browser-path', async (original) => {
+  const real = await original<typeof import('../src/browser-path')>()
+  return {
+    ...real,
+    findBrowser: (from?: NodeJS.ProcessEnv) => (away.browser ? null : real.findBrowser(from)),
+  }
+})
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
 const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env })
@@ -96,6 +106,72 @@ describe('svg export: PDF and media', () => {
       expect.arrayContaining(['pdf', 'png', 'gif', 'mp4', 'webm', 'zip', 'lottie']),
     )
   })
+
+  it('convert svg→pdf fits the vectors on paper', async () => {
+    const dir = tempDir()
+    const res = await cli(['convert', await drawing(dir), '--to', 'pdf', '--page-size', 'a4'], dir)
+    expect(res.code, res.stderr).toBe(0)
+    const { width, height } = (await PDFDocument.load(readFileSync(join(dir, 'ball.pdf'))))
+      .getPage(0)
+      .getSize()
+    expect([width, height]).toEqual([841.89, 595.28])
+    const bad = await cli(
+      ['convert', join(dir, 'ball.svg'), '--to', 'pdf', '--page-size', 'b5', '--force'],
+      dir,
+    )
+    expect(bad.stderr + bad.stdout).toContain('--page-size b5')
+  })
+
+  it.skipIf(!browser)(
+    'convert svg→pdf holds a picture where vectors would look different, and says so',
+    async () => {
+      const dir = tempDir()
+      const path = join(dir, 'soft.svg')
+      writeFileSync(
+        path,
+        '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="48"><rect width="40" height="40" style="mix-blend-mode:multiply"/></svg>',
+      )
+      const res = await cli(['convert', path, '--to', 'pdf'], dir)
+      expect(res.code, res.stderr).toBe(0)
+      expect(res.json().warnings).toEqual([
+        { code: 'pdf_export', message: expect.stringContaining('as a picture') },
+      ])
+      const pdf = readFileSync(join(dir, 'soft.pdf'))
+      expect(pdf.toString('latin1')).toMatch(/\/Subtype\s*\/Image/)
+      expect((await PDFDocument.load(pdf)).getPage(0).getSize()).toEqual({ width: 72, height: 36 })
+      // without a browser the vectors stay, with what they leave out
+      const withoutBrowser = async (file: string) => {
+        away.browser = true
+        try {
+          return await cli(['convert', file, '--to', 'pdf', '--force'], dir)
+        } finally {
+          away.browser = false
+        }
+      }
+      const bare = await withoutBrowser(path)
+      expect(bare.code, bare.stderr).toBe(0)
+      expect(readFileSync(join(dir, 'soft.pdf')).toString('latin1')).not.toMatch(
+        /\/Subtype\s*\/Image/,
+      )
+      expect(bare.json().warnings[0].message).toContain('left out')
+
+      // what the import does not read shows in the picture, and is said without one
+      const moved = join(dir, 'moved.svg')
+      writeFileSync(
+        moved,
+        '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="48"><rect width="9" height="9" style="transform:translateX(80px)"/></svg>',
+      )
+      const own = await cli(['convert', moved, '--to', 'pdf'], dir)
+      expect(own.code, own.stderr).toBe(0)
+      const png = await cli(['convert', 'moved.pdf', '--to', 'png'], dir)
+      expect(png.code, png.stderr).toBe(0)
+      const { width, data } = PNG.sync.read(readFileSync(png.json().output_path))
+      const at = (x: number) => data[(4 * width + Math.round((x * width) / 96)) * 4]
+      expect([at(4), at(84)]).toEqual([255, 0])
+      const said = await withoutBrowser(moved)
+      expect(said.json().warnings[0].message).toContain('reads differently')
+    },
+  )
 
   it.skipIf(!browser)(
     "svg export --format gif|mp4 runs the editor's exporter in the browser",

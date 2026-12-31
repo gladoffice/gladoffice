@@ -95,14 +95,17 @@ const clampW = (w: number, l: LayoutChild) =>
  * min-clamped) and share what is left among the rest, until no clamp moves a box. One pass
  * left a fill at grow 1 beside a capped grow of 470 a pixel wide (auto-layout.md, step 5).
  */
-function shareFill(fills: LayoutChild[], free: number): number[] {
+function shareFill(fills: LayoutChild[], free: number, base?: number[]): number[] {
   const size: (number | undefined)[] = fills.map(() => undefined)
   for (;;) {
     const open = fills.flatMap((_, i) => (size[i] === undefined ? [i] : []))
     if (!open.length) break
-    const left = Math.max(0, free - size.reduce<number>((a, w) => a + (w ?? 0), 0))
-    const grow = open.reduce((a, i) => a + (fills[i].grow ?? 1), 0)
-    const want = open.map((i) => (grow ? (left * (fills[i].grow ?? 1)) / grow : 0))
+    const from = (i: number) => base?.[i] ?? 0
+    const left = Math.max(0, free - size.reduce<number>((a, w, i) => a + (w ?? from(i)), 0))
+    const sum = open.reduce((a, i) => a + (fills[i].grow ?? 1), 0)
+    // CSS: shares that add up to less than 1 leave the rest free
+    const grow = base ? Math.max(1, sum) : sum
+    const want = open.map((i) => from(i) + (grow ? (left * (fills[i].grow ?? 1)) / grow : 0))
     const got = open.map((i, k) => clampW(want[k], fills[i]))
     const moved = got.reduce((a, w, k) => a + w - want[k], 0)
     const keep = (k: number) =>
@@ -274,11 +277,36 @@ export function heightOf(el: CanvasElement, width: number, measure: MeasureText)
   })
 }
 
+/** its own content holds a filling element open: a text, or a group with content in flow */
+export const heldOpen = (el: CanvasElement, bp: Width): boolean =>
+  el.type === 'text' || (el.type === 'group' && !!el.autoLayout && !contentless(el, bp))
+
+/** a group whose height is not its content's alone: its filling children share what is left */
+export const hasRoom = (g: GroupElement): boolean =>
+  sizing(g).height !== 'hug' || (sizing(g).minHeight ?? 0) > 0
+
+/**
+ * What a column's filling child takes before it grows: its content (its own filling children at
+ * their least: they have room), else its minimum, else nothing; its stored height in a column
+ * that only hugs, where it would vanish.
+ */
+function fillBasis(c: CanvasElement, w: number, room: boolean, k: number, ctx: Ctx): number {
+  const { minHeight } = sizing(c)
+  if (heldOpen(c, ctx.bp)) {
+    const collapsed = ctx.bp !== 'desktop' && overrideAt(c.responsive, ctx.bp).collapse
+    if (c.type === 'group' && !collapsed) return layoutGroup(c, 0, 0, w, undefined, ctx, false)
+    const layout = { ...c.layout, height: 'hug', minHeight: 0 }
+    return heightAt({ ...c, layout } as CanvasElement, w, ctx)
+  }
+  return minHeight ? minHeight * k : room ? 0 : c.height
+}
+
 /**
  * Lays out an auto-layout container's children inside (x, y, w, h); `h` absent: it hugs.
  * Returns its height. With `record` false it only measures. `whole`: a hugging height is
  * whole pixels, as a page stores it, so the absolute children it stretches are placed in
- * the box the page keeps (else each relayout would move them by the rounding).
+ * the box the page keeps (else each relayout would move them by the rounding). `room`: a
+ * group's `hasRoom`.
  */
 function layoutAuto(
   al: AutoLayout,
@@ -290,6 +318,7 @@ function layoutAuto(
   design: { w: number; h: number },
   ctx: Ctx,
   record: boolean,
+  room: boolean,
   whole = false,
 ): number {
   // desktop spacing shrinks with the viewport below the design width, to 70 % (docs/spec/auto-layout.md)
@@ -335,13 +364,28 @@ function layoutAuto(
         s.width === 'fill' || (al.align === 'stretch' && s.width !== 'fixed')
           ? avail
           : Math.min(clampW(naturalWidth(c, ctx), s), avail)
-      return { c, w: clampW(wide, s), h: heightAt(c, clampW(wide, s), ctx), mm }
+      const width = clampW(wide, s)
+      const grow = s.height === 'fill' ? (s.grow ?? 1) : 0
+      const base = grow ? fillBasis(c, width, room, k, ctx) : heightAt(c, width, ctx)
+      const min = grow ? (s.minHeight ?? 0) * k : 0
+      return { c, w: width, h: Math.max(base, min), base, min, mm, grow }
     })
     const content =
       items.reduce((a, it) => a + it.h + it.mm.t + it.mm.b, 0) +
       Math.max(0, items.length - 1) * al.gap
     height = h ?? content + pad.t + pad.b
-    const free = Math.max(0, height - pad.t - pad.b - content)
+    let free = Math.max(0, height - pad.t - pad.b - content)
+    const fills = items.filter((it) => it.grow)
+    if (fills.length && free) {
+      const share = fills.reduce((a, it) => a + it.h, free)
+      const got = shareFill(
+        fills.map((it) => ({ grow: it.grow, minWidth: it.min })),
+        share,
+        fills.map((it) => it.base),
+      )
+      for (const [i, it] of fills.entries()) it.h = got[i]!
+      free = Math.max(0, share - got.reduce((a, h) => a + h, 0))
+    }
     let cy = y + pad.t
     let between = al.gap
     // a bottom bar takes the free space above it (CSS margin-top: auto)
@@ -564,6 +608,7 @@ function layoutGroup(
         stored,
         ctx,
         record,
+        hasRoom(own),
       )
     } finally {
       closedIds = was
@@ -645,10 +690,23 @@ export function resolveLayout(
         design,
         { ...ctx, boxes: new Map() },
         false,
+        true,
       )
       h = Math.max(content, opts.viewportHeight)
     }
-    const height = layoutAuto(p.autoLayout, page.elements, x0, 0, w, h, design, ctx, true, true)
+    const height = layoutAuto(
+      p.autoLayout,
+      page.elements,
+      x0,
+      0,
+      w,
+      h,
+      design,
+      ctx,
+      true,
+      app,
+      true,
+    )
     return { boxes: ctx.boxes, height }
   }
   const height = page.height ?? opts.designHeight ?? 0

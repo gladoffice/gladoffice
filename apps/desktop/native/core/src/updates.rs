@@ -79,6 +79,8 @@ pub enum Package {
     Appimage,
     Nsis,
     Deb,
+    /// Its files are rpm's, and no dnf repository updates it yet.
+    Rpm,
     /// The Microsoft Store's MSIX, which carries the NSIS build's binary.
     Store,
     /// The macOS app: unsigned, so it cannot update itself.
@@ -150,7 +152,7 @@ pub fn asset(package: Package) -> Option<&'static str> {
     match package {
         Package::Appimage => Some("GladOffice-linux-x86_64.AppImage"),
         Package::Nsis => Some("GladOffice-windows-x64-setup.exe"),
-        Package::Deb | Package::Store | Package::Dmg | Package::Other => None,
+        Package::Deb | Package::Rpm | Package::Store | Package::Dmg | Package::Other => None,
     }
 }
 
@@ -217,7 +219,7 @@ pub fn action(package: Package, mode: Mode, apt_source: bool) -> Action {
         Package::Appimage | Package::Nsis => Action::Offer,
         Package::Deb if apt_source => Action::SystemUpdater,
         Package::Store => Action::SystemUpdater,
-        Package::Deb | Package::Dmg | Package::Other => Action::Download,
+        Package::Deb | Package::Rpm | Package::Dmg | Package::Other => Action::Download,
     }
 }
 
@@ -432,6 +434,16 @@ mod tests {
             assert_eq!(action(Package::Deb, mode, false), Action::Download);
         }
         assert_eq!(action(Package::Other, Mode::Auto, false), Action::Download);
+    }
+
+    #[test]
+    fn an_rpm_install_checks_by_itself_but_only_leads_to_the_release_page() {
+        for mode in [Mode::Auto, Mode::Notify] {
+            assert_eq!(action(Package::Rpm, mode, false), Action::Download);
+        }
+        assert!(checks_by_itself(Package::Rpm, false));
+        assert_eq!(asset(Package::Rpm), None);
+        assert_eq!(serde_json::to_value(Package::Rpm).unwrap(), "rpm", "the shell's name for it");
     }
 
     #[test]

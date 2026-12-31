@@ -77,7 +77,8 @@ export async function scaledFallback(
     const latin = drawn.find((s) => covers(s.ranges, 0x61))
     if (!latin) continue
     const font = opentype.parse(
-      Uint8Array.from(await decompress(latin.read())).buffer,
+      // copied, as the decoder takes a Buffer for no bytes under jsdom (languages.test.ts)
+      Uint8Array.from(await decompress(Uint8Array.from(latin.read()))).buffer,
     ) as VariableFont
     const advance = (text: string) => {
       let sum = 0

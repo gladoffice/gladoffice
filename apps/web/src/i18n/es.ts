@@ -73,7 +73,7 @@ export default {
   untitled_audio: 'Audio sin título',
   label_subtitles: 'Subtítulos',
   action_subtitles: 'Nuevos subtítulos',
-  description_subtitles: 'Editar, sincronizar, revisar y convertir subtítulos junto a su video',
+  description_subtitles: 'Editar, sincronizar, revisar y convertir subtítulos junto a su vídeo',
   untitled_subtitles: 'Subtítulos sin título',
   label_scene3d: '3D',
   action_scene3d: 'Nueva escena 3D',
@@ -339,6 +339,8 @@ export default {
   convertReasonOpenFailed: 'No se pudo abrir este archivo',
   convertReasonNotOffered: '{format} no está disponible para este archivo',
   convertReasonTooLong: 'La conversión tardó demasiado',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'Este navegador no puede exportar vídeo',
   storageUnavailable: 'El almacenamiento del navegador no está disponible: {error}',
   errorDiskFull:
@@ -843,6 +845,7 @@ export default {
     '«{name}» contiene un archivo grande ({size}). El historial guarda una copia completa con cada cambio, así que la carpeta crece en esa misma medida cada vez.',
   gitIgnoresDocument:
     'Git ignora «{path}», así que las versiones de «{name}» se conservan en este dispositivo y no en el historial de la carpeta.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Guardar con nota…',
@@ -885,6 +888,8 @@ export default {
   hiddenDataRemove: 'Quitar',
   hiddenDataRemoved:
     'Se quitaron los datos ocultos. Se volvió a abrir el documento y se reinició el historial de Deshacer.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'No se pudo inspeccionar el documento: {error}',
   hiddenDataChanged:
     'El documento cambió mientras se quitaban los datos ocultos, así que no se quitó nada. Inténtalo de nuevo.',

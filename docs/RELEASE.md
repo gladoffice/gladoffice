@@ -178,6 +178,38 @@ build's dist>` must say every model piece is on gladoffice.com (the apps downloa
      --source-ref refs/tags/<tag>                                                              # built by desktop-release.yml from the tag
    ```
 
+### Homebrew
+
+After each desktop release with Linux, once `gladoffice/homebrew-tap` exists (GladTerm's release
+creates it; until then skip this). From this repository's checkout, with the tap cloned beside it:
+
+```bash
+version=1.0.0-alpha.1
+gh release download "v$version" -R gladoffice/gladoffice -p 'SHA256SUMS*' --dir ../brew-check --clobber
+minisign -Vm ../brew-check/SHA256SUMS -P "$(node apps/desktop/scripts/release-assets.mjs --app-key)"  # its comment names this version
+mkdir -p ../homebrew-tap/Casks
+node apps/desktop/scripts/homebrew-cask.mjs "$version" ../brew-check/SHA256SUMS > ../homebrew-tap/Casks/gladoffice.rb
+git -C ../homebrew-tap status --short        # Casks/gladoffice.rb (or Casks/) and nothing else
+git -C ../homebrew-tap add Casks/gladoffice.rb
+git -C ../homebrew-tap commit -m "GladOffice $version"
+```
+
+Before the push, on a Linux computer with Homebrew (the first time all of it, later the first
+two commands and the last):
+
+```bash
+brew tap gladoffice/tap "$(realpath ../homebrew-tap)"      # the local clone, with the commit above
+brew style gladoffice/tap/gladoffice && brew audit --cask gladoffice/tap/gladoffice
+brew install --cask gladoffice/tap/gladoffice              # start it from the menu, open a .docx with it
+brew uninstall --cask gladoffice/tap/gladoffice            # the app and its menu entry go, ~/.config/GladOffice stays
+brew untap gladoffice/tap
+```
+
+Then `git -C ../homebrew-tap push`, and `brew install --cask gladoffice/tap/gladoffice` works for
+everyone. A fault that `brew style` or `brew audit` names is mended in
+`apps/desktop/homebrew/gladoffice.rb`, never in the tap alone
+([spec/desktop.md](spec/desktop.md), Homebrew).
+
 ## The web build's manifest and provenance
 
 Owner decisions, 2026-11-28. Every release says what gladoffice.com should serve and where
@@ -599,9 +631,9 @@ release's notes. Trigger the suite afterwards anyway.
   final production build, on an idle machine, Lighthouse with the mobile and desktop presets,
   three runs each, on Home and each editor's first open (`/#/new/<type>`, 13 pages: 78 runs,
   about 30-45 min, an estimate until the first real run). **Target: the median mobile LCP is at
-  most 3.0 s on every page for Alpha** (owner decision, 2026-12-14, replacing 2.5 s; Beta goes
-  back to 2.5 s with the scripts starting after the first paint, as Lighthouse's simulated LCP
-  counts the initial scripts before the first paint, [perf.md](perf.md) › Heading in the HTML);
+  most 3.0 s on every page for Alpha** (owner decision, 2026-12-14, replacing 2.5 s:
+  Lighthouse's simulated LCP counts the initial scripts before the first paint, and starting them
+  after it is not wanted, 2026-12-31; [perf.md](perf.md) › Heading in the HTML);
   a page over it is listed with its cause. The Alpha RC measurement is in
   [perf.md](perf.md) › Lighthouse LCP check, Alpha RC (2026-12-14). One command does it, and
   refuses to start on a busy machine:
@@ -643,6 +675,25 @@ release's notes. Trigger the suite afterwards anyway.
   window, DevTools › Lighthouse, Mode "Navigation", Device "Mobile", only Performance, then
   "Desktop"; open each page of `PAGES` in `tools/lighthouse-pages.mjs` three times (clear site
   data between runs), read LCP, TBT and CLS from the Metrics, take the median of three.
+
+- **HyperFrames lint** (decision 2026-12-31; before a release that changed the HyperFrames export,
+  by hand, never in code or CI): HyperFrames' own linter on what the fidelity harness exports. The
+  CLI is the version `tools/hyperframes-fidelity/package.json` names, installed only there; no other
+  download. The harness builds its page, so not beside another build:
+
+  ```bash
+  (cd tools/hyperframes-fidelity && npm ci --no-audit --no-fund --ignore-scripts)    # once
+  TMPDIR=~/.cache/gladoffice-e2e-tmp node tools/hyperframes-fidelity/run.mjs ../tmp/video-hf
+  export HYPERFRAMES_NO_TELEMETRY=1 HF_CLI_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1 HYPERFRAMES_NO_UPDATE_CHECK=1
+  for dir in ../tmp/video-hf/*/hf; do
+    echo "== $dir"; node tools/hyperframes-fidelity/node_modules/hyperframes/bin/hyperframes.mjs lint "$dir"
+  done
+  ```
+
+  No sample has a video inside an element's time: save one from the Video editor (Save As,
+  HyperFrames Composition), unzip it into `../tmp/video-hf/video/hf` before the loop, and watch it once with the
+  CLI's `render`. Write the version, the errors and the warnings into
+  [spec/video.md](spec/video.md) (5, Contract); an error becomes a TODO line.
 
 - **Screen-reader spot checks** (owner, before every formal release, while the full suite
   runs): the five checks in [spec/quality.md](spec/quality.md) › Release checks › Screen

@@ -233,6 +233,7 @@ export default {
     'اختر تنسيقًا واحدًا أو أكثر. يحصل كل تنسيق على نسخته الخاصة بتخطيط معاد ترتيبه ليناسب الحجم — ويبقى هذا التصميم كما هو.',
   W: 'ع',
   H: 'ا',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'إعادة ترتيب العناصر لتناسب الحجم (دون تمديد)',
   Resize: 'تغيير الحجم',
   'Create copies ({count})': 'إنشاء نسخ ({count})',
@@ -801,6 +802,9 @@ export default {
   'More rows and columns…': 'المزيد من الصفوف والأعمدة…',
   'Number of columns': 'عدد الأعمدة',
   'Number of rows': 'عدد الصفوف',
+  'Hide page': 'Hide page',
+  'Show page': 'Show page',
+  'Hidden page': 'Hidden page',
   'Hide slide': 'إخفاء الشريحة',
   'Show slide': 'إظهار الشريحة',
   'Hidden slide': 'شريحة مخفية',
@@ -1160,6 +1164,7 @@ export default {
   'Screen recording': 'تسجيل الشاشة',
   Recording: 'جارٍ التسجيل',
   'Stop recording': 'إيقاف التسجيل',
+  'Smart Upscale': 'التكبير الذكي',
   'Remove background': 'إزالة الخلفية',
   'Edit image': 'تحرير الصورة',
   SmartArt: 'SmartArt',
@@ -2165,6 +2170,8 @@ export default {
   'Loops anywhere, no sound': 'يتكرر في كل مكان، بلا صوت',
   'HyperFrames (HTML)': 'تصدير HyperFrames (HTML)',
   'A composition to render as video': 'تركيبة تُعرض كفيديو',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'تم التصدير. تبقى بعض الحركات في حالتها النهائية: {elements}',
   'Remotion project (.zip)': 'مشروع Remotion (.zip)',
@@ -3402,23 +3409,24 @@ export default {
   'No city or country called {name} in the map data':
     'لا توجد في بيانات الخريطة مدينة أو دولة باسم {name}',
   // ── speech to text (docs/spec/stt.md, 4)
-  'Transcribe speech…': 'نسخ الكلام إلى نص…',
-  'Transcribe speech': 'نسخ الكلام إلى نص',
+  'Transcribe speech…': 'تحويل الكلام إلى نص…',
+  'Transcribe speech': 'تحويل الكلام إلى نص',
   'All speech': 'كل الكلام',
-  'Closing this tab stops the transcription.': 'يؤدي إغلاق علامة التبويب هذه إلى إيقاف النسخ.',
+  'Closing this tab stops the transcription.':
+    'يؤدي إغلاق علامة التبويب هذه إلى إيقاف تحويل الكلام إلى نص.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
-    'تغيّر الفيديو أثناء نسخ الكلام. هل تريد استبدال الترجمات على أي حال؟',
+    'تغيّر الفيديو أثناء تحويل الكلام إلى نص. هل تريد استبدال الترجمات على أي حال؟',
   'Replace the captions under this clip with the transcript?':
-    'هل تريد استبدال الترجمات الموجودة تحت هذا المقطع بالنص المنسوخ؟',
-  'The sound to transcribe is longer than an hour.': 'الصوت المراد نسخه أطول من ساعة.',
+    'هل تريد استبدال الترجمات الموجودة تحت هذا المقطع بالنص المستخرج من الكلام؟',
+  'The sound to transcribe is longer than an hour.': 'الصوت المراد تحويله إلى نص أطول من ساعة.',
   'Downloading the speech model… {percent}%': 'جارٍ تنزيل نموذج الكلام… {percent}%',
-  'Transcribing… {percent}%': 'جارٍ النسخ… {percent}%',
-  'The speech could not be transcribed.': 'تعذّر نسخ الكلام.',
+  'Transcribing… {percent}%': 'جارٍ تحويل الكلام إلى نص… {percent}%',
+  'The speech could not be transcribed.': 'تعذّر تحويل الكلام إلى نص.',
   'No speech was heard in this video.': 'لم يُسمع أي كلام في هذا الفيديو.',
   'Replace the captions of this video with the transcript?':
-    'هل تريد استبدال ترجمات هذا الفيديو بالنص المنسوخ؟',
+    'هل تريد استبدال ترجمات هذا الفيديو بالنص المستخرج من الكلام؟',
   '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
-    '{count, plural, zero {لم تُنسخ أي ترجمة (#)} one {تم نسخ ترجمة واحدة (#)} two {تم نسخ ترجمتين (#)} few {تم نسخ # ترجمات} many {تم نسخ # ترجمة} other {تم نسخ # ترجمة}}',
+    '{count, plural, zero {لم تُنشأ أي ترجمة من الكلام (#)} one {أُنشئت ترجمة واحدة (#) من الكلام} two {أُنشئت ترجمتان (#) من الكلام} few {أُنشئت # ترجمات من الكلام} many {أُنشئت # ترجمة من الكلام} other {أُنشئت # ترجمة من الكلام}}',
   'These fonts aren’t available here and will be replaced: {fonts}':
     'هذه الخطوط غير متاحة هنا وسيتم استبدالها: {fonts}',
   'a similar font': 'خط مشابه',
@@ -3476,4 +3484,10 @@ export default {
   'The picture is stretched': 'The picture is stretched',
   'The picture is enlarged too much': 'The picture is enlarged too much',
   'A picture frame is empty': 'A picture frame is empty',
+  'AI is editing…': 'AI is editing…',
+  'Folded preview': 'Folded preview',
+  'Folded preview…': 'Folded preview…',
+  'Flat|leaflet': 'Flat',
+  'Closed|leaflet': 'Closed',
+  'The folded preview could not be made.': 'The folded preview could not be made.',
 } satisfies Record<keyof typeof en, string>

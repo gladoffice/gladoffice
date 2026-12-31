@@ -22,7 +22,6 @@
 - Map ops (`design apply`, MCP `design_apply`) take only what a saved map keeps and `design apply` accepts: `addMapRoute` and `setMapRoute` `delay` at most 10,000 ms (was 20,000); `addMapCameraMove` `at` and `duration` at most 20,000 ms (were 600,000 and 60,000), a move that would end after 20,000 ms refused, and no `on-twos` or `on-threes` easing; `setMapCamera` and `addMapCameraMove` `zoom` at most 100 (was 1,000); `setMapValues` numbers between −10¹⁵ and 10¹⁵.
 - API version 2. Ops refuse input whose result a file cannot hold:
   - `addChart` and `setChartData` (`design apply`, MCP `design_apply`): more than 1,000 `categories`, more than 255 `series`, or a `title` or other name of more than 500 characters. Such a chart was saved, but the rest of its data or text was gone when the file was opened.
-  - `addSmartArt`: an empty `labels` list or more than 500 labels.
   - `setEffects`: a `glow` size or `softEdge` over 500 px, or a `reflection` distance over 2,000 px. The effect was gone when the file was opened.
   - Also in `design apply`: `insets` or `columnGap` over 2,000 px, `numberStart` over 32,767, a `bulletChar` of more than one character and a section name of more than 500 characters, which were gone when the file was opened; a font name of more than 100 characters or with a `:`, which was replaced by another font, and a `setLink` address without a host (`https:///a`), which was gone; and QR code text over 2,331 bytes, which failed without a reason.
   - `setBar` (`music apply`, MCP `music_apply`): a `partial` of 1 or 2 ticks; the least is 3, a 64th. The op was accepted, but the score could not be saved.
@@ -67,6 +66,8 @@
 
 ### Added
 
+- The npm package has the template and music libraries: `design search`, a library id in `--template`, `music search` and `music open` (MCP `design_templates`, `music_library_search`, `music_library_open`, now listed) download what they need from GladOffice's own sites and keep it for offline use. `GLADOFFICE_LIBRARY_SITE=off` allows no download.
+- `design apply` (MCP `design_apply`): `resizeDocument` takes `scaleContent: "whole"`, which scales each page as one drawing, centred; `true`, the default, still lays the content out again.
 - `convert <files> --recipe <file> --out <folder>` (MCP `recipe`): runs a recipe saved in the app's Batch convert, a list of steps such as OCR, compress, watermark and an export format, on every file. Without files it checks the recipe and prints its steps.
 - `pdf apply --region <XX>` (MCP `pdf_apply` `region`) writes the `{date}` and `{time}` of headers, footers and page numbers as that region does; without it they follow the computer’s region.
 - `pdf apply` `pdf_ocr`: the warning `pages_not_read` names the pages whose text could not be recognized.
@@ -81,6 +82,8 @@
 - `create --type xlsx` and `convert` to .xlsx from another format store the engine's result for each formula it can compute (`detail.engine_values`; `detail.formulas_without_value` counts the others), so openpyxl and pandas read values from a new workbook. Excel still recalculates on open.
 - `docs check` (MCP `docs_check`) also reports what keeps a document from readers who hear it or see little, as Check Accessibility in the Docs editor does: `missing_alt_text`, `table_header`, `low_contrast`, `link_text`, `no_language` and `no_title`, beside `empty_heading`, `heading_skip` and `fake_heading`, all marked `accessibility: true` and with the op that settles them in `suggest`. `docs apply` has `setAltText` (a text, or `decorative`), and `docs read` gives a picture's `decorative` mark beside its `alt`.
 - `music apply` (MCP `music_apply`) `setAccompanimentStyle` takes six more styles: `latin`, `funk`, `reggae` and `country` for 4/4 and 2/4, `ballad68` for 6/8, 3/8 and 12/8, and `fiveFour` for 5/4, meters that had none.
+- `music apply` (MCP `music_apply`) `setGlobal {fills: true}`: the auto drums end each section with a fill; `false` takes them away. `music read` says when a song has them.
+- `music apply` (MCP `music_apply`) `addSection {name, generate: "intro" | "ending"}` adds an intro or an ending for the auto tracks, made from the song's chords, first or last in the form.
 - `convert` (MCP `convert`) and `importScore` read MuseScore files (`.mscz`, `.mscx`; MuseScore 3 and 4) into `.gladmusic`.
 - `music apply` (MCP `music_apply`) `respellNotes {section?, bar?, toBar?, track?, voice?, byKey?}` names the notes outside the key from the notes and the chord symbol around them and changes no pitch. A MIDI import and a transcribed melody are named so; they had the key's side of every such note.
 - `music apply` (MCP `music_apply`) `setTrackTranspose {track, semitones}` shows a part in the key its player reads (B♭ clarinet -2, F horn -7): the drawn staff and MusicXML's key, notes, chord symbols and `<transpose>` move, the song's pitches and sound do not. A MusicXML import keeps a transposing part's own. A song with one is a `.gladmusic` 2.2 file.
@@ -386,6 +389,7 @@
 
 ### Changed
 
+- `convert` of an `.svg` to PDF writes vectors only where they look as the drawing does. A drawing with an effect, a mask, a see-through group of several layers or a font the export does not carry goes in as a picture, with a `pdf_export` warning; without a local browser the vectors stay, with a warning for each thing they leave out. `--page-size a4|letter` fits the drawing on that paper. `svg export --format pdf` always writes vectors.
 - The formula engine gives Excel's results for `WORKDAY` and `WORKDAY.INTL` with a range of holidays, `LOOKUP` over blank or unsorted keys, defined names with a relative reference, small normal and chi-square probabilities, and the function names from before Excel 2010 (`STDEV`, `VAR`, `PERCENTILE`…), which keep their spelling on save.
 - `SUMIF` and `AVERAGEIF` take the size of their criteria range, `SUMIFS` and its kind refuse ranges of different size (`#VALUE!`), `ROUND` rounds decimal halves as Excel does (`ROUND(1.005,2)` is 1.01), `TRIM` leaves one space between words, and `CHAR`, `CODE` and `UNICHAR` are computed.
 - `docs apply`: deleting a section break keeps the headers and footers the next section took from it, deleting a blank paragraph beside a table of contents keeps the field whole, and a replaced list item keeps its level.

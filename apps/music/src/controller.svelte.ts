@@ -79,6 +79,8 @@ export class MusicController {
   canUndo = $state(false)
   canRedo = $state(false)
   onChange: (doc: MusicDoc) => void = () => {}
+  /** Undo or Redo went from one score to the other */
+  onStep: (from: MusicDoc, to: MusicDoc) => void = () => {}
   /** The song's changes; the mount gives the ones it tells the shell. */
   edits = documentEdits({ onDirty() {} })
   /**
@@ -210,7 +212,7 @@ export class MusicController {
     this.redoStack.push(step)
     // the track Undo brings back is not the one that held its id since
     this.retire(step)
-    this.set(step.before)
+    this.go(step.before)
     return true
   }
 
@@ -225,8 +227,14 @@ export class MusicController {
     if (!step) return false
     this.undoStack.push(step)
     this.retire(step)
-    this.set(step.after)
+    this.go(step.after)
     return true
+  }
+
+  private go(to: MusicDoc): void {
+    const from = this.doc
+    this.set(to)
+    this.onStep(from, to)
   }
 
   /** Replace the whole score (opening the example), clearing the history. */

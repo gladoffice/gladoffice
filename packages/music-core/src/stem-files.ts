@@ -25,15 +25,10 @@ export interface StemPart extends StereoBuffer {
 export async function writeStems(options: {
   lossy: boolean
   /** null when no track sounds */
-  render: (
-    index: number,
-    progress: (share: number) => void,
-  ) => Promise<StemPart | null> | StemPart | null
+  render: (index: number) => Promise<StemPart | null> | StemPart | null
   keep: (stem: StemPart, index: number) => Promise<void>
-  /** hears the share of the stems done; it starts again when they are written a second time */
-  progress?: (share: number) => void
 }): Promise<{ count: number; gainDb: number }> {
-  const { lossy, render, keep, progress } = options
+  const { lossy, render, keep } = options
   // a lossy export leaves samples under its knee as they are (`lossyHeadroom`)
   const ceiling = lossy ? LOSSY_KNEE : 1
   let count = 1
@@ -41,7 +36,7 @@ export async function writeStems(options: {
   for (;;) {
     let allowed = gain
     for (let i = 0; i < count; i++) {
-      const stem = await render(i, (share) => progress?.((i + share) / count))
+      const stem = await render(i)
       if (!stem) return { count: 0, gainDb: 0 }
       count = stem.count
       if (gain === 1) allowed = Math.min(allowed, ceiling / stem.peak)

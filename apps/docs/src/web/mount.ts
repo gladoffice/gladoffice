@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-import { readImageBytes } from './image-bytes'
 import { infoToSave } from '../renderer/doc-state'
 import { COMPARE_EXTENSIONS, comparisonSource } from './compare-version'
 import { flushSync, mount, unmount, untrack } from 'svelte'
@@ -37,7 +36,7 @@ import {
   commonApi,
   createSession,
   digestOnce,
-  exactBuffer,
+  copyImageToClipboard,
   isByteBuffer,
   applyBrowserPreferences,
   requestShellSave,
@@ -526,18 +525,7 @@ export async function mountEditor(
       pickComparisonFile: comparison.pick,
       pickImage: common.pickImageData,
       saveImageAs: common.saveImageAs,
-      async copyImageToClipboard(src: string) {
-        try {
-          if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined')
-            throw new Error('Image clipboard unavailable')
-          const { bytes, mime } = await readImageBytes(src)
-          const blob = new Blob([exactBuffer(bytes)], { type: mime })
-          await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })])
-          return true
-        } catch {
-          return false
-        }
-      },
+      copyImageToClipboard,
       // AI tool services docs-core reads from a bound editor
       fetchImage: common.fetchImage,
     }

@@ -41,7 +41,7 @@ function deck() {
       width: 300,
       height: 200,
       fill: '#000000',
-      animation: { effect: 'appear', trigger: 'click', duration: 0, delay: 0, order: 0 },
+      animation: { effect: 'fade', trigger: 'click', duration: 0, delay: 0, order: 0 },
     }),
   ]
   doc.pages.push(createPage('#000000'))

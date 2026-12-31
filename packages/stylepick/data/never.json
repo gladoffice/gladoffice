@@ -159,6 +159,10 @@
   "magic-circle": {"shapes": ["neon-frame"], "lines": ["neon", "hand-light", "hand-bold", "sketchy", "marker", "crayon", "chalk", "pencil"]},
   "kinetic-type": {"shapes": ["glass", "neon-frame"], "lines": ["hand-light", "hand-bold", "sketchy", "marker", "brush-thin", "brush-bold", "ink-wash", "chalk", "crayon", "pencil"], "texture": ["kraft", "canvas", "linen", "denim", "felt", "cork", "wood", "marble", "watercolour-wash"], "motion": ["none"], "flags": ["gradient"]},
   "academic-paper": {"shapes": ["card-shadow", "float", "glass", "neon-frame", "blob", "organic", "cloud", "leaf", "flower", "heart", "star", "droplet", "bubble"], "lines": ["hand-light", "hand-bold", "sketchy", "marker", "brush-thin", "brush-bold", "chalk", "crayon", "neon", "pixel", "tape"], "texture": ["kraft", "denim", "felt", "cork", "wood", "marble", "stars", "confetti", "scanlines"], "flags": ["gradient", "shadow", "glow"]},
-  "cutaway-diorama": {"lines": ["pixel"], "photos": ["noir", "low-key"]}
+  "cutaway-diorama": {"lines": ["pixel"], "photos": ["noir", "low-key"]},
+  "silent-film": {"lines": ["neon", "pixel"], "shapes": ["glass", "neon-frame", "bubble", "heart"], "photos": ["vivid", "duotone-accent", "risograph", "pastel", "xerox"], "texture": ["confetti", "scanlines"], "flags": ["glow"]},
+  "embroidered-frieze": {"lines": ["neon", "pixel"], "shapes": ["glass", "neon-frame", "bubble"], "texture": ["scanlines", "confetti"], "photos": ["vivid"], "flags": ["gradient", "glow"]},
+  "knolling": {"lines": ["sketchy", "neon", "yarn-chunky", "crayon"], "shapes": ["blob", "organic", "cloud", "heart", "star", "leaf", "flower", "bubble", "droplet", "hexagon"], "layout": ["free-collage", "asymmetric"], "flags": ["glow", "gradient"]},
+  "gyotaku": {"lines": ["neon", "pixel"], "shapes": ["glass", "neon-frame", "bubble", "heart"], "texture": ["scanlines", "confetti", "halftone-bold"], "photos": ["vivid", "duotone-accent"], "flags": ["gradient", "glow"]}
  }
 }

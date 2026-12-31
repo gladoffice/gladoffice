@@ -17244,6 +17244,159 @@
         "tenun manik kisi rapat"
       ],
       "extra": []
+    },
+    "silent-film": {
+      "tr": [
+        "kartu judul berhias",
+        "bingkai bernuansa sepia",
+        "rona biru malam",
+        "shot iris",
+        "vinyet hitam melingkar",
+        "goresan vertikal pada film",
+        "debu dan kedipan cahaya",
+        "gradasi abu-abu ortokromatik",
+        "sinema 1910-an",
+        "sinema 1920-an",
+        "huruf putih pada kartu hitam",
+        "sudut bingkai membulat",
+        "kamera statis menghadap panggung",
+        "film yang diputar dengan engkol",
+        "gedung bioskop megah"
+      ],
+      "extra": []
+    },
+    "inflatable-3d": {
+      "tr": [
+        "vinil berisi udara",
+        "sambungan las",
+        "lipatan terjepit",
+        "katup udara",
+        "huruf tiup",
+        "tampilan mainan kolam renang",
+        "huruf berbentuk bantalan foil",
+        "pantulan pada plastik mengilap",
+        "bentuk menggembung",
+        "benda yang dipompa",
+        "kata berhuruf tebal membulat",
+        "lapisan plastik tegang",
+        "bayangan kontak lembut",
+        "3D menggelembung"
+      ],
+      "extra": []
+    },
+    "embroidered-frieze": {
+      "tr": [
+        "pita linen panjang",
+        "garis tepi bersulam wol",
+        "benang bentang bertusuk tambat",
+        "figur datar tampak samping",
+        "pinggiran motif hewan berpasangan",
+        "pinggiran motif garis miring",
+        "sulaman keterangan berhuruf kapital",
+        "wol dengan pewarna tumbuhan",
+        "sulaman abad ke-11",
+        "cerita dari kiri ke kanan",
+        "latar linen polos",
+        "pita gambar abad pertengahan",
+        "stilisasi motif pohon berjalin",
+        "kronik bersulam"
+      ],
+      "extra": []
+    },
+    "pencil-test": {
+      "tr": [
+        "kertas animasi berlubang",
+        "lubang pasak registrasi",
+        "nomor frame dilingkari",
+        "garis konstruksi biru",
+        "koreksi pensil merah",
+        "bayangan gambar onion skin",
+        "garis pensil penjajakan bentuk",
+        "animasi gambar tangan",
+        "gambar antara",
+        "lembar gambar di meja cahaya",
+        "guratan penanda timing",
+        "garis tepi goyah",
+        "gambar garis belum selesai",
+        "meja kerja animator"
+      ],
+      "extra": []
+    },
+    "knolling": {
+      "tr": [
+        "benda tersusun siku-siku",
+        "susunan sejajar",
+        "jarak antarobjek seragam",
+        "tampak tegak lurus dari atas",
+        "komponen dijajarkan",
+        "perkakas tersusun dalam kisi",
+        "isi set perlengkapan",
+        "foto daftar barang bawaan",
+        "cahaya rata tanpa bayangan",
+        "benda tertata rapi",
+        "bahan masakan dijajarkan",
+        "komponen hasil bongkaran",
+        "foto produk dari atas",
+        "permukaan dof satu warna"
+      ],
+      "extra": []
+    },
+    "gyotaku": {
+      "tr": [
+        "jejak tinta dari ikan asli",
+        "tekstur sisik",
+        "jari-jari sirip",
+        "mata dilukis dengan kuas",
+        "kertas washi tipis",
+        "digosok dengan tangan",
+        "cap merah kecil",
+        "tulisan dengan kuas",
+        "tinta abu-abu dan hitam",
+        "tekstur tinta terputus-putus",
+        "catatan hasil pancingan",
+        "lembar nyaris kosong",
+        "cetak alam Jepang",
+        "cetakan untuk restoran hidangan laut"
+      ],
+      "extra": []
+    },
+    "microscopy": {
+      "tr": [
+        "medan pandang bulat",
+        "pewarna fluoresen",
+        "sel berpendar di latar hitam",
+        "irisan jaringan yang diwarnai",
+        "pewarnaan merah muda dan ungu",
+        "dinding dan inti sel",
+        "diatom",
+        "kristal dalam cahaya terpolarisasi",
+        "batang skala",
+        "garis penunjuk tipis",
+        "irisan optis tipis",
+        "bagian di luar fokus tampak lembut",
+        "biologi sel",
+        "foto preparat laboratorium"
+      ],
+      "extra": []
+    },
+    "ink-in-water": {
+      "tr": [
+        "awan tinta yang mengembang",
+        "kepulan selembut sutra",
+        "tirai tipis berlipat tembus cahaya",
+        "untaian halus yang menjuntai",
+        "tinta warna di dalam akuarium",
+        "gerak lambat yang dibekukan",
+        "latar putih murni",
+        "latar hitam pekat",
+        "nila dan magenta",
+        "warna seolah tanpa bobot",
+        "ujung kepulan menggulung",
+        "foto gerak fluida",
+        "bentuk cairan abstrak",
+        "inti pekat selembut beludru"
+      ],
+      "extra": []
     }
   }
 }

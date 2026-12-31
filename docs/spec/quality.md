@@ -144,6 +144,12 @@ an editor's mount error or `onOpenFailed` becomes the tab's failure screen. Docs
 PDF, Design and Slides run in same-origin `editor.html` iframes, Code & Text and Music in
 the shell page, so a parse on any of their page threads freezes the whole window.
 
+A Word file whose list part (`word/numbering.xml`) ends in the middle opens with its text and the
+lists that are whole, and a notice; a save writes that part whole again and keeps the rest
+(`packages/docx-engine/src/glad/cut-lists.ts`; `opens with its text and the lists that are whole, and
+says so`, `a save writes a whole list part and keeps everything else`). A main part without a body
+stays refused.
+
 A small zip read whole goes through `@gladoffice/platform/unzip-capped`: the whole central
 directory is checked against its caps (each entry, the total, the count) before any entry
 is expanded, and each entry must expand to exactly the size it declares, never cut short
@@ -2626,8 +2632,7 @@ list stays manual ([`docs/RELEASE.md`](../RELEASE.md) › Release checks still d
   on an idle machine; the procedure is in [`docs/RELEASE.md`](../RELEASE.md) › Release checks
   still done by hand): **target, the median mobile LCP of every page is at most 3.0 s in Alpha**
   (owner decision, 2026-12-14, was 2.5 s: Lighthouse's simulated LCP counts the initial scripts
-  before the first paint, docs/perf.md › Heading in the HTML; Beta starts the scripts after the
-  first paint and goes back to 2.5 s), on
+  before the first paint, docs/perf.md › Heading in the HTML), on
   Home and each editor's first open, both presets, three runs each. `node
 tools/lighthouse-pages.mjs <url> --runs 3 --lcp` adds docs/perf.md's table (per page the
   median mobile LCP in seconds, TBT, CLS and score, and the desktop LCP and score; a mobile LCP
@@ -2860,6 +2865,9 @@ without an intermediate welcome screen` (`apps/pdf/tests/app/mount.test.ts`).
 - Native File System Access save in place in Chrome or Edge.
 - Install as a PWA, then open a `.docx` from the OS.
 - Desktop bundles install and open files on Windows, macOS and Linux (deb).
+- The system's own dialogs start where the app says (desktop.md, Dialog start folder), on each
+  system: open a file in folder A; go to folder B in the open dialog and cancel; the next one
+  shows A; after Clear all data it shows Documents.
 - In Cloudflare, every optional statistics feature (Web Analytics, browser performance
   insights) is off for gladoffice.com and its template and font sites, as the Privacy
   page says ([site-pages.md](site-pages.md)).

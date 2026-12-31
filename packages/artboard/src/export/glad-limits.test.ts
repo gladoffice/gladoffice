@@ -81,7 +81,10 @@ describe('an op takes no value the file does not keep', () => {
         { op: 'setCaptions', cues: [{ start: 0, end: 500, text: 'x' }] },
         { op: 'addAnimation', id: 'other', effect: 'fade' },
       ]),
+      design('design'),
     ]
+    const deck = docs[1]!
+    deck.recording = { duration: 1000, slides: [{ page: deck.pages[0]!.id, at: 0 }] }
   })
   // what an op needs beside its required fields
   const more: Record<string, Op> = {

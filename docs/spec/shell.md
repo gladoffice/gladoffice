@@ -3284,8 +3284,8 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       is dropped by its `captureId`; it never replaces kept bytes or answers a later `saved`.
       Sheets starts a capture only after the renderer's run before it has ended, also one whose
       capture timed out, so that run's older workbook never answers with the newer revision (`a
-      save after one that timed out waits for the old run and never takes its bytes`, `a converted
-      workbook still losing its values after its save timed out never answers the next save`).
+save after one that timed out waits for the old run and never takes its bytes`, `a converted
+workbook still losing its values after its save timed out never answers the next save`).
     - **The tab's file.** `own`: the tab's file (id, handle, name, format, form) or none. A
       recovery copy is a separate record (`copy`, with its revision) and is never assigned to
       `own`; Open with, rename, Save As and Discard read `own` only. Open with goes on with the
@@ -5049,7 +5049,11 @@ a month's grid has every day once in any time zone`.
   palette's More Colors opens our own colour square and hex field in the panel; a field with a
   live preview picks as the colour moves, one without (`live={false}`) shows it in the well and
   picks once when the palette closes, one undo step, as the native input's `change` did; the
-  palette's strings are its own, every language in `packages/ui/src/strings-color-picker.ts`.
+  palette's strings are its own, every language in `packages/ui/src/strings-color-picker.ts`, the
+  Office swatches' names (tooltip and accessible name) too, in the words of Docs' ribbon palette
+  (`the swatches are named in the page's language`, `packages/ui/tests/color-dropdown.test.ts`;
+  `the shared palette names its swatches as the ribbon does, in every language`,
+  `apps/docs/tests/ribbon-color-names.test.ts`).
   A palette that closes on every pick (Docs' ribbon palette) gets an Apply button under the
   square, and the colour waits for it. Escape closes the palette before a popover around the
   field (`Escape closes the palette before a popover around the field`), and the keyboard
@@ -5596,7 +5600,9 @@ programmatically refocuses its own input. In Sheets, a selection the grid sets o
 (Univer's start-up sync, which can land after the menu opened or closed) leaves the focus on
 the File menu or its trigger while the user's last press was there, on a ribbon button whose
 menu that press opened (the Number format list flashed and was gone, 2026-12-23; `Sheets cell
-focus leaves an open ribbon menu the focus until a row is picked`), and on any control of the
+focus leaves an open ribbon menu the focus until a row is picked`), on a row of that list while keys
+go through it (`Sheets cell focus leaves an open ribbon list the focus while keys go through its
+rows`), and on any control of the
 ribbon or status bar that Tab, F6, an arrow key or the shell's hand-over gave it; a press anywhere else, a
 cell or a menu's row included, and a Ctrl/⌘ chord on File (handed to the grid, editors.md, Sheets chrome) give
 the grid its focus back (`apps/sheets/src/web/editor-focus-guard.ts`; editor-focus-guard.test.ts).

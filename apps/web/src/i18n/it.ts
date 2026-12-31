@@ -337,6 +337,8 @@ export default {
   convertReasonOpenFailed: 'Impossibile aprire questo file',
   convertReasonNotOffered: '{format} non è disponibile per questo file',
   convertReasonTooLong: 'La conversione ha richiesto troppo tempo',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'Questo browser non può esportare video',
   storageUnavailable: 'L’archiviazione del browser non è disponibile: {error}',
   errorDiskFull:
@@ -844,6 +846,7 @@ export default {
     '{name} contiene un file di grandi dimensioni ({size}). La cronologia conserva una copia completa a ogni modifica, quindi ogni volta la cartella aumenta di quelle dimensioni.',
   gitIgnoresDocument:
     'Git ignora «{path}», quindi le versioni di «{name}» vengono conservate su questo dispositivo, non nella cronologia della cartella.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Salva con nota…',
@@ -886,6 +889,8 @@ export default {
   hiddenDataRemove: 'Rimuovi',
   hiddenDataRemoved:
     'Dati nascosti rimossi. La riapertura del documento ha azzerato la cronologia del comando Annulla.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Impossibile controllare il documento: {error}',
   hiddenDataChanged:
     'Il documento è cambiato durante la rimozione dei dati nascosti, quindi non è stato rimosso nulla. Riprova.',

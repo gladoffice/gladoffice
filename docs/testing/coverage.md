@@ -111,7 +111,7 @@ The guard runs in the push tier's checks.
 | Area      | Commands |  Covered | Partial | Missing |  Exempt |
 | --------- | -------: | -------: | ------: | ------: | ------: |
 | ai-design |      262 |      262 |       0 |       0 |       0 |
-| artboard  |      760 |      706 |       3 |       0 |      51 |
+| artboard  |      763 |      709 |       3 |       0 |      51 |
 | audio     |      145 |      145 |       0 |       0 |       0 |
 | cli       |      196 |      183 |       0 |       0 |      13 |
 | code      |       42 |       42 |       0 |       0 |       0 |
@@ -122,10 +122,10 @@ The guard runs in the push tier's checks.
 | scene3d   |      265 |      260 |       0 |       0 |       5 |
 | sheets    |      486 |      464 |       0 |       0 |      22 |
 | shell     |      299 |      296 |       0 |       0 |       3 |
-| slides    |      486 |      486 |       0 |       0 |       0 |
+| slides    |      487 |      487 |       0 |       0 |       0 |
 | svg       |      307 |      307 |       0 |       0 |       0 |
 | video     |      150 |      150 |       0 |       0 |       0 |
-| viewers   |      169 |      167 |       0 |       0 |       2 |
-| **All**   | **5418** | **5236** |   **5** |   **0** | **177** |
+| viewers   |      171 |      169 |       0 |       0 |       2 |
+| **All**   | **5424** | **5242** |   **5** |   **0** | **177** |
 
 <!-- coverage-counts:end -->

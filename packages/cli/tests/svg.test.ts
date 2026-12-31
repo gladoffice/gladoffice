@@ -243,11 +243,11 @@ describe('svg command', () => {
     writeFileSync(ops, JSON.stringify([{ op: 'setArtboard', width: 200, height: 200 }]))
     for (const [what, text] of [
       // a newer minor read from its model, and one whose model this version cannot read
-      ['model', fresh.replace('"schema": 1,', '"schema": 1,\n  "minor": 3,')],
+      ['model', fresh.replace('"schema": 1,', '"schema": 1,\n  "minor": 9,')],
       [
         'markup',
         fresh
-          .replace('"schema": 1,', '"schema": 1,\n  "minor": 3,')
+          .replace('"schema": 1,', '"schema": 1,\n  "minor": 9,')
           .replace('"nodes": {', '"nodes": "in a later layout",\n  "laterNodes": {'),
       ],
       // a newer major is not read at all

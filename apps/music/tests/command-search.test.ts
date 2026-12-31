@@ -59,6 +59,7 @@ const DIRECT = [
   'music.barMenu.pasteAsNewBars',
   'music.barMenu.respellNotes',
   'music.dot',
+  'music.drumGrid',
   'music.duplicateBar',
   'music.dur16th',
   'music.dur32nd',

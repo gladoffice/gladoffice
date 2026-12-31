@@ -548,6 +548,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                     error = EDITOR_LOST
                     cancelActive()
                   },
+                  onStopped: cancelActive,
                   onProgress: progressed,
                   confirm,
                 })

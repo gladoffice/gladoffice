@@ -336,6 +336,8 @@ export default {
   convertReasonOpenFailed: 'File ini tidak dapat dibuka',
   convertReasonNotOffered: '{format} tidak tersedia untuk file ini',
   convertReasonTooLong: 'Konversi memakan waktu terlalu lama',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'Browser ini tidak dapat mengekspor video',
   storageUnavailable: 'Penyimpanan browser tidak tersedia: {error}',
   errorDiskFull:
@@ -831,6 +833,7 @@ export default {
     '{name} memuat file besar ({size}). Riwayat menyimpan salinan lengkap setiap kali ada perubahan, sehingga ukuran folder bertambah sebesar itu setiap kali.',
   gitIgnoresDocument:
     'Git mengabaikan “{path}”, sehingga versi “{name}” disimpan di perangkat ini, bukan dalam riwayat folder.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Simpan dengan catatan…',
@@ -872,6 +875,8 @@ export default {
   hiddenDataRemove: 'Hapus',
   hiddenDataRemoved:
     'Data tersembunyi telah dihapus dan dokumen dibuka kembali. Urungkan hanya berlaku untuk perubahan baru.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Tidak dapat memeriksa dokumen: {error}',
   hiddenDataChanged:
     'Dokumen berubah saat data tersembunyi sedang dihapus, jadi tidak ada data yang dihapus. Coba lagi.',

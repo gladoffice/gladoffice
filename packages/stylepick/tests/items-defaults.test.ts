@@ -25,9 +25,7 @@ describe('style defaults', () => {
     for (const s of styles)
       for (const item of present) {
         const n = defaults[s.id]?.[item]?.length ?? 0
-        // a style whose never list rules out every hue has only its own palette (4.5)
-        const min = item === 'colour' && NEUTRAL.has(s.id) ? 1 : 3
-        if (n < min || n > 6) bad.push(`${s.id} ${item}: ${n}`)
+        if (n < 3 || n > 6) bad.push(`${s.id} ${item}: ${n}`)
       }
     expect(bad).toEqual([])
   })
@@ -113,15 +111,22 @@ describe('style defaults', () => {
   })
 
   // another style's palette would make design_check read the document as that style (4.5)
-  test("no style offers another style's own palette; a style that never uses a hue keeps its own only", () => {
+  test("no style offers another style's own palette; a style that never uses a hue offers the greys", () => {
     const borrowed = Object.entries(defaults).flatMap(([id, d]) =>
       (d.colour ?? [])
         .filter((c) => c.startsWith('from-style:') && c !== `from-style:${id}`)
         .map((c) => `${id} ${c}`),
     )
     expect(borrowed).toEqual([])
-    expect(defaults['e-ink']?.colour).toEqual(['from-style:e-ink'])
-    expect(defaults['monochrome-ui']?.colour).toEqual(['from-style:monochrome-ui'])
+    const greys = ['neutral-graphite', 'neutral-silver', 'neutral-stone']
+    const offered = Object.keys(defaults).filter((id) =>
+      defaults[id]!.colour!.some((c) => greys.includes(c)),
+    )
+    expect(offered.sort()).toEqual([...NEUTRAL].sort())
+    for (const id of offered) {
+      expect(defaults[id]!.colour![0]).toBe(`from-style:${id}`)
+      expect(defaults[id]!.colour!.slice(1).sort()).toEqual(greys)
+    }
   })
 
   // the obvious choices an art director expects (stylepick defaults review, 2026-10-21)

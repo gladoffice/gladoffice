@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { onMount, untrack } from 'svelte'
 import type { Editor } from '@tiptap/core'
-import type { DocDefaults, DocGrid, StyleInfo } from '@gladoffice/docx-engine'
+import type { Block, DocDefaults, DocGrid, StyleInfo } from '@gladoffice/docx-engine'
 import {
   getActiveSubEditor,
   subscribeSubEditorState,
@@ -15,6 +15,7 @@ export interface FormatDialogProps {
 }
 export interface ParagraphDialogProps extends FormatDialogProps {
   styles?: Map<string, StyleInfo>
+  blocks?: Block[]
   docDefaults?: DocDefaults
   pageWidth?: number
   docGrid?: DocGrid

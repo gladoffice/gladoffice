@@ -13,6 +13,8 @@ type EditorDialog =
   | 'export'
   | 'print'
   | 'resize'
+  /** a folded page's menu › Folded preview… (docs/spec/leaflets.md, Folded preview) */
+  | 'fold-preview'
   | 'shortcuts'
   | 'bulk'
   | 'footer'
@@ -23,6 +25,7 @@ type EditorDialog =
   | 'zoom-section'
   | 'equation'
   | 'remove-background'
+  | 'upscale-picture'
   | 'background-music'
   | 'edit-picture'
   | 'site-settings'

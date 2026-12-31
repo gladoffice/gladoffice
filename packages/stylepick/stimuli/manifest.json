@@ -182760,5 +182760,1335 @@
     "review": "w1: Firefox 144.0.2; full size and square crop; Firefox full, guided and square panels show a coherent winding stone path to the small roofed house, one large complete tree beside it, fence sections, open blue sky with clouds, and a receding hill ridge. The complete miniature cutaway section shows roots, layered earth, stone and a connected blue pipe. All required forms sit with room in x300–1099. The left title area is open blue apart from soft, undistracting cast shadow near the base. Readable in the exact thumbnail; no text, logos or discernible defects.; PASS",
     "license": "CC0-1.0",
     "site": 2
+  },
+  {
+    "id": "silent-film--still",
+    "style": "silent-film",
+    "theme": "still",
+    "batch": 8,
+    "method": "image",
+    "generator": "Dot: OpenAI built-in image_gen; model not reported; prompted by GPT-6.2 Astra max",
+    "prompt": "Frame from a 1920s silent film print of the subject described below: black-and-white photograph with a long scale of soft orthochromatic greys, fixed eye-level camera, even theatrical light, fine grain, a few thin vertical scratches and dust specks, slightly uneven exposure at the edges, rounded frame corners. No title card, no sprocket holes, no logos. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, the whole picture tinted one warm sepia, and a circular iris with a soft black edge closing around the still life: the circle is centred at 63% of the width and its diameter is about 86% of the height, everything outside it is black. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (the black outside the iris, with only a little faint dust) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Pull the camera further back: arrange the pot, both cups, halved citrus, short vase with flowers and closed book as a compact group centred at 64% width, entirely between 43% and 82% width, with generous clear space all around the group. Reduce the iris circle so both its top and bottom have a visible soft black surround; keep the book well clear of the right-hand crop.",
+    "attempts": 2,
+    "createdAt": "2026-12-30T21:18:59Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 46756,
+    "thumbBytes": 9708,
+    "sha256": "85591920617b0f664823fe48b54745a3e405c4bfe042f0e8c0ec93697b76d2bc",
+    "palette": [
+      {
+        "hex": "#0A0805",
+        "oklch": [
+          0.135,
+          0.008,
+          81
+        ],
+        "area": 0.677
+      },
+      {
+        "hex": "#675543",
+        "oklch": [
+          0.463,
+          0.036,
+          66
+        ],
+        "area": 0.163
+      },
+      {
+        "hex": "#4B3D2F",
+        "oklch": [
+          0.37,
+          0.03,
+          66
+        ],
+        "area": 0.073
+      },
+      {
+        "hex": "#231C15",
+        "oklch": [
+          0.233,
+          0.017,
+          70
+        ],
+        "area": 0.048
+      },
+      {
+        "hex": "#96816B",
+        "oklch": [
+          0.616,
+          0.041,
+          67
+        ],
+        "area": 0.039
+      }
+    ],
+    "meanL": 0.229,
+    "meanC": 0.016,
+    "leftZoneL": 0.137,
+    "status": "accepted",
+    "review": "w3: The soft round black iris fully encloses the round teapot, exactly two cups, segmented fruit half, small flower vase and closed unmarked book, all comfortably within the exact page crop. Gentle one-colour sepia, restrained vertical scratches and dust, rounded film frame, soft shadows and a nearly black left copy field establish the vintage silent-film look rather than the harsh slatted-shadow noir reference; no lettering or sprocket holes visible at full size, cropped view or thumbnail. PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "silent-film--scene",
+    "style": "silent-film",
+    "theme": "scene",
+    "batch": 8,
+    "method": "image",
+    "generator": "Dot: OpenAI built-in image_gen; model not reported; prompted by GPT-6.2 Astra max",
+    "prompt": "Frame from a 1920s silent film print of the subject described below: black-and-white photograph with a long scale of soft orthochromatic greys, fixed eye-level camera, even theatrical light, fine grain, a few thin vertical scratches and dust specks, slightly uneven exposure at the edges, rounded frame corners. No title card, no sprocket holes, no logos. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, the whole picture tinted one even deep blue, as for evening, the edges of the frame falling softly into darkness; a plain country place of the 1910s, without vehicles or wires. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (open, softly graded evening sky and plain dark meadow) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Show this in one distant wide shot: a little farm track visibly starts at a clearing in the middle of the meadow, turns twice beside a short wooden rail fence that follows its curve, and ends at the small cottage. Across the entire bottom fifth of the frame show only uninterrupted empty meadow, and leave meadow on both sides of the house and tree; gather the clearing, path, fence, tree crown and whole house between 45% and 84% frame width, well away from every edge.",
+    "attempts": 4,
+    "createdAt": "2026-12-30T21:22:50Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 67186,
+    "thumbBytes": 16284,
+    "sha256": "714d0d83727d868fd92cb4d0ad28f1b810ed106126d1edb075fe109dbf8b2a85",
+    "palette": [
+      {
+        "hex": "#233046",
+        "oklch": [
+          0.307,
+          0.044,
+          262
+        ],
+        "area": 0.275
+      },
+      {
+        "hex": "#2D3C57",
+        "oklch": [
+          0.355,
+          0.051,
+          261
+        ],
+        "area": 0.236
+      },
+      {
+        "hex": "#394B6B",
+        "oklch": [
+          0.413,
+          0.058,
+          262
+        ],
+        "area": 0.191
+      },
+      {
+        "hex": "#1A2334",
+        "oklch": [
+          0.257,
+          0.035,
+          262
+        ],
+        "area": 0.161
+      },
+      {
+        "hex": "#4A5E83",
+        "oklch": [
+          0.483,
+          0.064,
+          262
+        ],
+        "area": 0.138
+      }
+    ],
+    "meanL": 0.355,
+    "meanC": 0.05,
+    "leftZoneL": 0.343,
+    "status": "accepted",
+    "review": "w2: I followed the sinuous path past the short fence to the cottage; the tall tree, low hills and several clouds remain readable in the square and thumbnail. The single evening-blue tint, soft tonal range and fine vertical print scratches distinguish it from hard noir shadows; no modern fixtures, marks or people. PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "silent-film--person",
+    "style": "silent-film",
+    "theme": "person",
+    "batch": 8,
+    "method": "image",
+    "generator": "Dot: OpenAI built-in image_gen; model not reported; prompted by GPT-6.2 Astra max",
+    "prompt": "Frame from a 1920s silent film print of the subject described below: black-and-white photograph with a long scale of soft orthochromatic greys, fixed eye-level camera, even theatrical light, fine grain, a few thin vertical scratches and dust specks, slightly uneven exposure at the edges, rounded frame corners. No title card, no sprocket holes, no logos. Subject: one adult person, about thirty years old, short dark hair, a plain light sweater and dark trousers, sits in an armchair beside a tall window, reading an open book held in both hands; a small side table with a cup stands next to the chair; the whole picture tinted one light amber, in a simple furnished room of the 1920s with daylight at the window, and a wide soft-edged iris just beginning to close at the corners of the frame. Seen from the side in three-quarter view, the figure visible from head to knees, calm expression, eyes on the book. Landscape 3:2 composition. Place the person and the chair in the right 60% of the frame and keep the left 40% calm and low in detail (a plain papered wall in soft shadow) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): the person, book, chair and window must sit completely inside that square with some margin. Every listed element must be present and recognizable. Exactly one person: an ordinary adult who resembles no real or famous person, in modest everyday clothing. No text, letters or numbers anywhere, including the book; no signatures, seals, watermarks, logos or brand marks. Not in the style of any specific living artist, and not a copy of any existing artwork. Show this as an uncropped wide establishing shot across the room, including a band of plain wall ABOVE the complete window frame and a band of floor BELOW all table legs, chair feet and the reader’s shoes. Group this entire relatively small reading corner, including the complete side table to the left of the chair, between 47% and 84% of frame width and 12% and 85% of frame height; strip away all other furniture and wall pictures.",
+    "attempts": 2,
+    "createdAt": "2026-12-30T21:21:34Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 85372,
+    "thumbBytes": 18790,
+    "sha256": "af4dff8a42d5bff689befbd808afc9c211df42d5d7dbfb506dde93e3cbffa79e",
+    "palette": [
+      {
+        "hex": "#7A6249",
+        "oklch": [
+          0.514,
+          0.048,
+          67
+        ],
+        "area": 0.412
+      },
+      {
+        "hex": "#644F38",
+        "oklch": [
+          0.442,
+          0.045,
+          68
+        ],
+        "area": 0.404
+      },
+      {
+        "hex": "#413120",
+        "oklch": [
+          0.325,
+          0.036,
+          67
+        ],
+        "area": 0.095
+      },
+      {
+        "hex": "#A48B6F",
+        "oklch": [
+          0.652,
+          0.05,
+          69
+        ],
+        "area": 0.051
+      },
+      {
+        "hex": "#CCB498",
+        "oklch": [
+          0.784,
+          0.047,
+          71
+        ],
+        "area": 0.038
+      }
+    ],
+    "meanL": 0.484,
+    "meanC": 0.046,
+    "leftZoneL": 0.456,
+    "status": "accepted",
+    "review": "w2: The square preserves the entire window, one cup on its side table, chair and lone short-haired reader looking at an open blank book held in both hands; clothing and hands read naturally. The light amber print, rounded vignette and small unobtrusive film scratches leave the left wall calm, unlike the contrasty slatted-blind noir reference. PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "inflatable-3d--still",
+    "style": "inflatable-3d",
+    "theme": "still",
+    "batch": 8,
+    "method": "image",
+    "generator": "Dot: OpenAI built-in image_gen; model not reported; prompted by GPT-6.2 Astra max",
+    "prompt": "3D render of the subject described below, every object remade as an inflatable made of thin vinyl sheets welded together at the edges and filled with air: tight swollen cushion forms, a flat welded seam around every outline, short pinched folds radiating from the seams and corners, one small capped air valve in plain sight on each larger object, glossy vinyl with broad softbox highlights broken by the folds, saturated orange-red, cobalt blue and lime with a little white, soft contact shadows. No balloon animals, no logos. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, each object keeps its own recognizable shape as a separate inflatable; the citrus half shows its segments as small welded cushions, the flowers have puffy petals on thin air-filled stems, and the book is a flat inflatable block with a seam along the cover. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (plain pale lilac seamless ground and wall) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Pull back so the entire group, from leftmost cup to rightmost flower petal and book corner, is small and centered on the two-thirds point of the canvas, fitting between 47% and 84% of its width. Leave wide uninterrupted lilac breathing room on all sides of the cluster, including the right side, so a square crop leaves every single object intact.",
+    "attempts": 2,
+    "createdAt": "2026-12-30T21:20:08Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 37612,
+    "thumbBytes": 13472,
+    "sha256": "33c8e056a1e72ddd90b68f6edc7d11d2575978d3395ad8108a5b39f2ad358573",
+    "palette": [
+      {
+        "hex": "#E1C5FA",
+        "oklch": [
+          0.864,
+          0.078,
+          309
+        ],
+        "area": 0.884
+      },
+      {
+        "hex": "#E4462A",
+        "oklch": [
+          0.618,
+          0.199,
+          32
+        ],
+        "area": 0.057
+      },
+      {
+        "hex": "#3248B8",
+        "oklch": [
+          0.456,
+          0.178,
+          269
+        ],
+        "area": 0.028
+      },
+      {
+        "hex": "#B78FC5",
+        "oklch": [
+          0.707,
+          0.088,
+          318
+        ],
+        "area": 0.02
+      },
+      {
+        "hex": "#9EA935",
+        "oklch": [
+          0.705,
+          0.138,
+          115
+        ],
+        "area": 0.012
+      }
+    ],
+    "meanL": 0.834,
+    "meanC": 0.089,
+    "leftZoneL": 0.862,
+    "status": "accepted",
+    "review": "w6: In all three views I can distinguish two cups, segmented half-citrus, a rounded kettle, three flowers in a short vase and a blank closed book. Flattened welds, puckers and clear capped air valves on the kettle, vase and book distinguish these from balloon twists or seamless clay; the copy area is quiet and nothing is clipped or lettered. PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "inflatable-3d--scene",
+    "style": "inflatable-3d",
+    "theme": "scene",
+    "batch": 8,
+    "method": "image",
+    "generator": "Dot: OpenAI built-in image_gen; model not reported; prompted by GPT-6.2 Astra max",
+    "prompt": "3D render of the subject described below, every object remade as an inflatable made of thin vinyl sheets welded together at the edges and filled with air: tight swollen cushion forms, a flat welded seam around every outline, short pinched folds radiating from the seams and corners, one small capped air valve in plain sight on each larger object, glossy vinyl with broad softbox highlights broken by the folds, saturated orange-red, cobalt blue and lime with a little white, soft contact shadows. No balloon animals, no logos. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, the whole place built from inflatables on a plain ground: the path a winding row of flat air cushions, the house a small inflatable house with a puffy roof, the tree a fat trunk with cushion foliage, the fence a low row of short upright air tubes, the hills long soft air cushions and the clouds small puffy forms with seams. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (plain pale lilac sky without objects) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Make a compact distant catalogue shot of the complete miniature inflatable landscape between 42% and 85% of the canvas width in the same bright vinyl colors and pale lilac, with all hills and clouds finite freestanding props and visible empty right margin. An unmistakable continuous S-shaped blue cushion path curves first LEFT then RIGHT from front edge to the cottage, and a short orange welded fence closely follows the path like a matching S along its left edge (do not run a fence horizontally behind the path).",
+    "attempts": 4,
+    "createdAt": "2026-12-30T21:30:20Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 43408,
+    "thumbBytes": 15562,
+    "sha256": "703663075b4825ccf5d132b9ec7dae2ca410971f9ff8a463a54a0f754d28739d",
+    "palette": [
+      {
+        "hex": "#E6CFFB",
+        "oklch": [
+          0.888,
+          0.064,
+          308
+        ],
+        "area": 0.83
+      },
+      {
+        "hex": "#94C32B",
+        "oklch": [
+          0.756,
+          0.178,
+          126
+        ],
+        "area": 0.058
+      },
+      {
+        "hex": "#DD4D2B",
+        "oklch": [
+          0.614,
+          0.186,
+          34
+        ],
+        "area": 0.057
+      },
+      {
+        "hex": "#4371E2",
+        "oklch": [
+          0.578,
+          0.179,
+          265
+        ],
+        "area": 0.035
+      },
+      {
+        "hex": "#2146BB",
+        "oklch": [
+          0.448,
+          0.19,
+          266
+        ],
+        "area": 0.021
+      }
+    ],
+    "meanL": 0.845,
+    "meanC": 0.085,
+    "leftZoneL": 0.886,
+    "status": "accepted",
+    "review": "w6: In the revised full, square and thumbnail views, the blue cushions bend twice on their way to the small house, and the orange post fence follows both bends. The entire tree, three clouds and low hills stay inside the crop; the visible capped valves, puckered welds, lilac ground and saturated vinyl match the still, with no text or figures. PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "embroidered-frieze--still",
+    "style": "embroidered-frieze",
+    "theme": "still",
+    "batch": 8,
+    "method": "image",
+    "generator": "Dot: OpenAI built-in image_gen; model not reported; prompted by GPT-6.2 Astra max",
+    "prompt": "Part of a long embroidered linen frieze in the manner of eleventh-century northern European wool embroidery, showing the subject described below: flat shapes seen from the side, outlined in dark wool stem stitch and filled with laid and couched work (long parallel wool threads held down by thin cross threads), about eight dull plant-dyed colours of madder red, two blues, olive, sage and ochre, bare unbleached linen between the shapes, visible linen weave and the slight relief of the wool. One narrow embroidered border runs along the top edge and one along the bottom edge over the full width, with small paired birds and beasts between slanting bars. No lettering, no coats of arms, no religious symbols. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, the objects stand side by side on one long table drawn as a flat band with simple legs, none hiding another. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (bare linen between the two narrow borders) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. The still life is a tiny vignette in a long roll of linen, not a close photograph of teaware: show the whole distant little table in the middle-right, objects much smaller than before. Leave the left HALF of the open field completely empty, and leave the right QUARTER of the open field completely empty too, so both blue cups, citrus, teapot, vase and book always fit the page crop.",
+    "attempts": 9,
+    "createdAt": "2026-12-30T21:27:59.330Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 196724,
+    "thumbBytes": 49584,
+    "sha256": "8cbce00a65d3dcf84e120d0075722144ba7e02bd5f85155b3468b59fb63328c4",
+    "palette": [
+      {
+        "hex": "#D6BD9F",
+        "oklch": [
+          0.812,
+          0.05,
+          72
+        ],
+        "area": 0.541
+      },
+      {
+        "hex": "#CBB092",
+        "oklch": [
+          0.774,
+          0.051,
+          71
+        ],
+        "area": 0.251
+      },
+      {
+        "hex": "#653F2E",
+        "oklch": [
+          0.408,
+          0.061,
+          44
+        ],
+        "area": 0.086
+      },
+      {
+        "hex": "#83593E",
+        "oklch": [
+          0.503,
+          0.068,
+          54
+        ],
+        "area": 0.066
+      },
+      {
+        "hex": "#A7805A",
+        "oklch": [
+          0.628,
+          0.071,
+          65
+        ],
+        "area": 0.057
+      }
+    ],
+    "meanL": 0.737,
+    "meanC": 0.054,
+    "leftZoneL": 0.754,
+    "status": "accepted",
+    "review": "w6: The revised still keeps the complete teapot, two blue cups, halved citrus, low flower vase and blank closed book in the central square, with bare linen in the left copy field. In the full, square and thumbnail views I see distinct dark stem outlines, wool fills caught by cross threads, and narrow animal-and-bird borders with slanting bars; no lettering or cast shadows. PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "embroidered-frieze--scene",
+    "style": "embroidered-frieze",
+    "theme": "scene",
+    "batch": 8,
+    "method": "image",
+    "generator": "Dot: OpenAI built-in image_gen; model not reported; prompted by GPT-6.2 Astra max",
+    "prompt": "Part of a long embroidered linen frieze in the manner of eleventh-century northern European wool embroidery, showing the subject described below: flat shapes seen from the side, outlined in dark wool stem stitch and filled with laid and couched work (long parallel wool threads held down by thin cross threads), about eight dull plant-dyed colours of madder red, two blues, olive, sage and ochre, bare unbleached linen between the shapes, visible linen weave and the slight relief of the wool. One narrow embroidered border runs along the top edge and one along the bottom edge over the full width, with small paired birds and beasts between slanting bars. No lettering, no coats of arms, no religious symbols. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, the house, the tree and the wall stand side by side in flat space without perspective, the path a winding embroidered band, the hills overlapping wavy bands in different colours, the clouds small curled outlines. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (bare linen between the two narrow borders) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. In the centre field, make the whole landscape a small self-contained embroidered vignette with all its clouds, hills, tree, house, fence and S-shaped path fitting between 43% and 85% of the width and well clear of both borders; each form ends cleanly in bare linen, no rectangular field of filled grass or embroidery spread to the edge of the frame. Show the real wool fill as long straight parallel laid strands visibly fastened by sparse perpendicular couching stitches, with dark stem stitch outlines, and use very narrow, finely stitched animal-pair borders, not large pictorial strips.",
+    "attempts": 2,
+    "createdAt": "2026-12-30T21:26:22Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 198914,
+    "thumbBytes": 49650,
+    "sha256": "cbf0e5a49afb2f8189517dba742a328e37d5422f1fccc09c24b7a7ed6e7358c2",
+    "palette": [
+      {
+        "hex": "#D6BCA1",
+        "oklch": [
+          0.81,
+          0.048,
+          68
+        ],
+        "area": 0.714
+      },
+      {
+        "hex": "#785641",
+        "oklch": [
+          0.483,
+          0.056,
+          53
+        ],
+        "area": 0.088
+      },
+      {
+        "hex": "#91785C",
+        "oklch": [
+          0.589,
+          0.051,
+          69
+        ],
+        "area": 0.075
+      },
+      {
+        "hex": "#B19677",
+        "oklch": [
+          0.689,
+          0.054,
+          71
+        ],
+        "area": 0.067
+      },
+      {
+        "hex": "#583B28",
+        "oklch": [
+          0.38,
+          0.051,
+          53
+        ],
+        "area": 0.055
+      }
+    ],
+    "meanL": 0.733,
+    "meanC": 0.05,
+    "leftZoneL": 0.775,
+    "status": "accepted",
+    "review": "w1: In the full frame, square and thumbnail the complete cottage and its one tree sit beside a winding stitched path, a low wall, three curls of cloud and rolling ribbon hills; the far roof edge clears the square. Parallel laid wool secured by small cross threads, stem outlines, bare linen and narrow borders of paired beasts and birds distinguish it from a woven tapestry; no writing, people or heraldic marks. PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "embroidered-frieze--person",
+    "style": "embroidered-frieze",
+    "theme": "person",
+    "batch": 8,
+    "method": "image",
+    "generator": "Dot: OpenAI built-in image_gen; model not reported; prompted by GPT-6.2 Astra max",
+    "prompt": "Part of a long embroidered linen frieze in the manner of eleventh-century northern European wool embroidery, showing the subject described below: flat shapes seen from the side, outlined in dark wool stem stitch and filled with laid and couched work (long parallel wool threads held down by thin cross threads), about eight dull plant-dyed colours of madder red, two blues, olive, sage and ochre, bare unbleached linen between the shapes, visible linen weave and the slight relief of the wool. One narrow embroidered border runs along the top edge and one along the bottom edge over the full width, with small paired birds and beasts between slanting bars. No lettering, no coats of arms, no religious symbols. Subject: one adult person, about thirty years old, short dark hair, a plain light sweater and dark trousers, sits in an armchair beside a tall window, reading an open book held in both hands; a small side table with a cup stands next to the chair; drawn flat like the rest of the frieze, the sweater and trousers filled with laid stitch, the face and hands bare linen with a simple outline in thread, the tall window a flat arched frame beside the chair. Seen from the side in three-quarter view, the figure visible from head to knees, calm expression, eyes on the book. Landscape 3:2 composition. Place the person and the chair in the right 60% of the frame and keep the left 40% calm and low in detail (bare linen between the two narrow borders) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): the person, book, chair and window must sit completely inside that square with some margin. Every listed element must be present and recognizable. Exactly one person: an ordinary adult who resembles no real or famous person, in modest everyday clothing. No text, letters or numbers anywhere, including the book; no signatures, seals, watermarks, logos or brand marks. Not in the style of any specific living artist, and not a copy of any existing artwork. Make the complete motif moderately small, from x44% to x86% and y24% to y77%, with thin decorative top and bottom border bands only 9% each in height. Every large shape, especially the sweater, trousers, chair and window, shows authentic laid-and-couched embroidery: straight parallel long wool threads running horizontally in the shape with fine short crossing anchoring stitches visible repeatedly, not dense satin stitch; preserve the relief and bare natural linen.",
+    "attempts": 3,
+    "createdAt": "2026-12-30T21:29:11Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 197362,
+    "thumbBytes": 48754,
+    "sha256": "a30aa5775969b253a7192d2a28444b0dbee33208244ace6fe615e5decf994b65",
+    "palette": [
+      {
+        "hex": "#D8BB9E",
+        "oklch": [
+          0.809,
+          0.051,
+          67
+        ],
+        "area": 0.451
+      },
+      {
+        "hex": "#CBAD90",
+        "oklch": [
+          0.767,
+          0.053,
+          66
+        ],
+        "area": 0.242
+      },
+      {
+        "hex": "#7F4D3D",
+        "oklch": [
+          0.475,
+          0.073,
+          39
+        ],
+        "area": 0.131
+      },
+      {
+        "hex": "#A07A5C",
+        "oklch": [
+          0.61,
+          0.065,
+          59
+        ],
+        "area": 0.091
+      },
+      {
+        "hex": "#52372E",
+        "oklch": [
+          0.367,
+          0.042,
+          41
+        ],
+        "area": 0.085
+      }
+    ],
+    "meanL": 0.7,
+    "meanC": 0.056,
+    "leftZoneL": 0.759,
+    "status": "accepted",
+    "review": "w4: The full raster, x300–1104 crop and thumbnail show a single adult in side view looking at and holding an open unlettered book in two hands; the arched high window, armchair, side table and lone cup all have crop margins. Left linen is clear, and the muted raised wool, stem-stitch contours, horizontal laid fills with small perpendicular tacking stitches, paired-bird and animal borders, plain linen face and hands match the other frieze pictures without perspective, lettering, heraldic or religious motifs. PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "pencil-test--still",
+    "style": "pencil-test",
+    "theme": "still",
+    "batch": 8,
+    "method": "image",
+    "generator": "Dot: OpenAI built-in image_gen; model not reported; prompted by GPT-6.2 Astra max",
+    "prompt": "Rough animation pencil drawing of the subject described below on one sheet of thin, slightly yellow punched animation paper lying on a softly glowing light table and seen straight from above: one lively, searching graphite contour line, light blue pencil construction circles, boxes and centre lines under it, a few short red pencil correction strokes, open forms without shading or colour fills, faint smudges and erased lines. Exactly one or two very pale grey ghosts of the neighbouring drawings show through, each the same outline shifted a little to one side. Along the bottom edge of the sheet, below the drawing, one round peg hole between two narrow horizontal slots. The paper fills the whole picture. No written notes, no numbers, no known characters. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, drawn in one simple three-quarter view, the ghosts showing the lid of the teapot and the flowers a little higher and lower, as if they were shaking. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (empty paper) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Make the still life a little smaller and more compact, centred together at two thirds of the paper width, with the entire flower heads and the whole right edge of the book before the last sixth of the paper. Leave a clearly empty strip of paper to their right and generous paper at the top so nothing is clipped in the square crop.",
+    "attempts": 2,
+    "createdAt": "2026-12-30T21:19:36Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 48554,
+    "thumbBytes": 13358,
+    "sha256": "e3c0a6b1977150027a42e06f0e94f55c955ac465c49bd29a0b8aac8fc7c26d0f",
+    "palette": [
+      {
+        "hex": "#FDE8B8",
+        "oklch": [
+          0.937,
+          0.066,
+          88
+        ],
+        "area": 0.865
+      },
+      {
+        "hex": "#F1DEB8",
+        "oklch": [
+          0.905,
+          0.053,
+          84
+        ],
+        "area": 0.081
+      },
+      {
+        "hex": "#D9C8A8",
+        "oklch": [
+          0.839,
+          0.046,
+          82
+        ],
+        "area": 0.032
+      },
+      {
+        "hex": "#C1B297",
+        "oklch": [
+          0.768,
+          0.04,
+          81
+        ],
+        "area": 0.021
+      },
+      {
+        "hex": "#FCF4D9",
+        "oklch": [
+          0.967,
+          0.037,
+          93
+        ],
+        "area": 0.002
+      }
+    ],
+    "meanL": 0.928,
+    "meanC": 0.064,
+    "leftZoneL": 0.935,
+    "status": "accepted",
+    "review": "w2: Pale displaced flower heads and teapot lid, blue construction ellipses, red pencil corrections and a single slot–hole–slot registration row distinguish this unshaded sheet from graphite art and a storyboard. The two cups, citrus, teapot, vase and closed book are distinct and safely inside the square; full view, crop and thumbnail are clean. PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "pencil-test--scene",
+    "style": "pencil-test",
+    "theme": "scene",
+    "batch": 8,
+    "method": "image",
+    "generator": "Dot: OpenAI built-in image_gen; model not reported; prompted by GPT-6.2 Astra max",
+    "prompt": "Rough animation pencil drawing of the subject described below on one sheet of thin, slightly yellow punched animation paper lying on a softly glowing light table and seen straight from above: one lively, searching graphite contour line, light blue pencil construction circles, boxes and centre lines under it, a few short red pencil correction strokes, open forms without shading or colour fills, faint smudges and erased lines. Exactly one or two very pale grey ghosts of the neighbouring drawings show through, each the same outline shifted a little to one side. Along the bottom edge of the sheet, below the drawing, one round peg hole between two narrow horizontal slots. The paper fills the whole picture. No written notes, no numbers, no known characters. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, drawn in simple open contours, the ghosts showing the crown of the tree and the clouds a little to the side, as if the wind were moving them. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (empty paper) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Scale the whole landscape down into a small self-contained vignette centred two thirds across the paper, leaving one sixth of the page entirely blank on the right, with both ends of every cloud, hill, roof, wall and path well inside. Keep the left two fifths of the sheet nearly blank; make the faint shifted outlines of the foliage and clouds visibly lighter than their lively principal pencil contours.",
+    "attempts": 2,
+    "createdAt": "2026-12-30T21:21:15Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 44748,
+    "thumbBytes": 11038,
+    "sha256": "e112c1b8394beb970e95c6b8d3229dfebb0b4f585e27de6de45d426e6fc400bc",
+    "palette": [
+      {
+        "hex": "#FAE7CA",
+        "oklch": [
+          0.936,
+          0.044,
+          79
+        ],
+        "area": 0.726
+      },
+      {
+        "hex": "#FAE4BD",
+        "oklch": [
+          0.927,
+          0.057,
+          82
+        ],
+        "area": 0.17
+      },
+      {
+        "hex": "#F0E0C8",
+        "oklch": [
+          0.914,
+          0.036,
+          79
+        ],
+        "area": 0.066
+      },
+      {
+        "hex": "#DECFBA",
+        "oklch": [
+          0.862,
+          0.034,
+          78
+        ],
+        "area": 0.028
+      },
+      {
+        "hex": "#C9BBA8",
+        "oklch": [
+          0.799,
+          0.03,
+          75
+        ],
+        "area": 0.01
+      }
+    ],
+    "meanL": 0.929,
+    "meanC": 0.045,
+    "leftZoneL": 0.934,
+    "status": "accepted",
+    "review": "w2: The winding path, low wall, cottage, tree, clouds and distant hills all sit inside the crop; the faint windswept duplicate contours and blue construction underdrawing read without obscuring the main graphite lines. Open paper, a single three-hole registration row and restrained red corrections match the still; the thumbnail remains legible. PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "pencil-test--person",
+    "style": "pencil-test",
+    "theme": "person",
+    "batch": 8,
+    "method": "image",
+    "generator": "Dot: OpenAI built-in image_gen; model not reported; prompted by GPT-6.2 Astra max",
+    "prompt": "Rough animation pencil drawing of the subject described below on one sheet of thin, slightly yellow punched animation paper lying on a softly glowing light table and seen straight from above: one lively, searching graphite contour line, light blue pencil construction circles, boxes and centre lines under it, a few short red pencil correction strokes, open forms without shading or colour fills, faint smudges and erased lines. Exactly one or two very pale grey ghosts of the neighbouring drawings show through, each the same outline shifted a little to one side. Along the bottom edge of the sheet, below the drawing, one round peg hole between two narrow horizontal slots. The paper fills the whole picture. No written notes, no numbers, no known characters. Subject: one adult person, about thirty years old, short dark hair, a plain light sweater and dark trousers, sits in an armchair beside a tall window, reading an open book held in both hands; a small side table with a cup stands next to the chair; the ghosts are only very pale offset outlines of the same head, hands and book, as if the page were being turned, and never read as a second person. Seen from the side in three-quarter view, the figure visible from head to knees, calm expression, eyes on the book. Landscape 3:2 composition. Place the person and the chair in the right 60% of the frame and keep the left 40% calm and low in detail (empty paper) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): the person, book, chair and window must sit completely inside that square with some margin. Every listed element must be present and recognizable. Exactly one person: an ordinary adult who resembles no real or famous person, in modest everyday clothing. No text, letters or numbers anywhere, including the book; no signatures, seals, watermarks, logos or brand marks. Not in the style of any specific living artist, and not a copy of any existing artwork. Pull far back to show a compact, self-contained drawing: the entire freestanding tall window frame from lintel to sill, reader, full armchair legs, table and cup all fit between 44% and 85% of the paper width, surrounded on every side by generous untouched paper. Keep the two natural hands on the book and just one very pale onion-skin echo of the adult reader’s head and turning page; no second face, heavy shading or cropping.",
+    "attempts": 2,
+    "createdAt": "2026-12-30T21:22:52Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 51442,
+    "thumbBytes": 13092,
+    "sha256": "9e33e9117ca19e063a7a02b91368614a24898d01d8c0fe6b801a6d5b9376cbe5",
+    "palette": [
+      {
+        "hex": "#FBE9C6",
+        "oklch": [
+          0.94,
+          0.05,
+          84
+        ],
+        "area": 0.736
+      },
+      {
+        "hex": "#F4E2C2",
+        "oklch": [
+          0.92,
+          0.047,
+          82
+        ],
+        "area": 0.131
+      },
+      {
+        "hex": "#E7D7BB",
+        "oklch": [
+          0.885,
+          0.041,
+          81
+        ],
+        "area": 0.074
+      },
+      {
+        "hex": "#D7C8AF",
+        "oklch": [
+          0.838,
+          0.037,
+          79
+        ],
+        "area": 0.039
+      },
+      {
+        "hex": "#C0B29C",
+        "oklch": [
+          0.769,
+          0.034,
+          78
+        ],
+        "area": 0.02
+      }
+    ],
+    "meanL": 0.926,
+    "meanC": 0.048,
+    "leftZoneL": 0.939,
+    "status": "accepted",
+    "review": "w2: One short-haired reader holds an unmarked book in both hands and looks down; only the hair and turning pages have pale offset echoes, not a second face. Chair, window and one cup on its side table stay whole in the square, with a quiet left, blue guides, red corrections and the same three-hole sheet as the other two. PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "knolling--still",
+    "style": "knolling",
+    "theme": "still",
+    "batch": 8,
+    "method": "image",
+    "generator": "Dot: OpenAI built-in image_gen; model not reported; prompted by GPT-6.2 Astra max",
+    "prompt": "Knolling photograph of the subject described below: the camera points straight down without any perspective, all objects lie separately on one plain matte warm grey-beige surface, exactly parallel and at right angles to each other and to the picture edges, with equal gaps and aligned edges, soft even light from all sides with only thin contact shadows, nothing overlapping, nothing cut by the frame. No hands, no logos. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, here every one of them is a separate object seen from straight above in one neat rectangular layout: the teapot with its spout pointing straight to one side, the two cups in one column, the citrus half cut side up, the short vase lying on its side with the few flower stems laid parallel beside it, and the closed book square to the frame. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (the same plain surface, completely empty) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork.",
+    "attempts": 1,
+    "createdAt": "2026-12-30T21:20:09Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 51562,
+    "thumbBytes": 12070,
+    "sha256": "734d1be2033edcc32cd3d4bd269c903e689c73076b0860a092622230d42c939d",
+    "palette": [
+      {
+        "hex": "#C5B6AA",
+        "oklch": [
+          0.786,
+          0.024,
+          63
+        ],
+        "area": 0.731
+      },
+      {
+        "hex": "#A19371",
+        "oklch": [
+          0.666,
+          0.05,
+          88
+        ],
+        "area": 0.148
+      },
+      {
+        "hex": "#E2C797",
+        "oklch": [
+          0.84,
+          0.069,
+          81
+        ],
+        "area": 0.065
+      },
+      {
+        "hex": "#927850",
+        "oklch": [
+          0.587,
+          0.065,
+          77
+        ],
+        "area": 0.041
+      },
+      {
+        "hex": "#6F5B48",
+        "oklch": [
+          0.485,
+          0.038,
+          65
+        ],
+        "area": 0.015
+      }
+    ],
+    "meanL": 0.759,
+    "meanC": 0.033,
+    "leftZoneL": 0.794,
+    "status": "accepted",
+    "review": "w6: In the full, square and thumbnail views, the two tea cups run down a column, the book edges, spout and detached flower stems are perpendicular or parallel, and the halved orange and short vase remain separate with air on all sides. The matte beige surface is empty at left, light is soft and overhead, and there is no text or cut-off. PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "knolling--scene",
+    "style": "knolling",
+    "theme": "scene",
+    "batch": 8,
+    "method": "image",
+    "generator": "Dot: OpenAI built-in image_gen; model not reported; prompted by GPT-6.2 Astra max",
+    "prompt": "Knolling photograph of the subject described below: the camera points straight down without any perspective, all objects lie separately on one plain matte warm grey-beige surface, exactly parallel and at right angles to each other and to the picture edges, with equal gaps and aligned edges, soft even light from all sides with only thin contact shadows, nothing overlapping, nothing cut by the frame. No hands, no logos. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, here the scene is taken apart into small, simple, hand-painted wooden model pieces that lie flat in one neat rectangular layout: the winding path as one flat S-shaped piece, the house, the tree on its side, a row of short fence pieces, two or three flat clouds on a piece of pale blue sky, and long flat pieces of hills in two greens, each piece square to the frame. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (the same plain surface, completely empty) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Zoom far enough out to show a compact kit, centered 64% across, with all four outer edges of the entire grid well inside x=42–83% and y=12–88%; leave a generous unbroken matte beige outer margin, especially to the right of the clouds, hills and last fence panel. Lay the freestanding tree cutout on its side with its trunk pointing exactly horizontally, not tilted; keep the two-tone hill strips and all four fence panels squared and spaced apart.",
+    "attempts": 2,
+    "createdAt": "2026-12-30T21:24:04Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 35896,
+    "thumbBytes": 8656,
+    "sha256": "89e203faa1d70c2227a753d4c66063d2c7132450c0d883751e7d739796308d4d",
+    "palette": [
+      {
+        "hex": "#CFC7BF",
+        "oklch": [
+          0.833,
+          0.014,
+          67
+        ],
+        "area": 0.845
+      },
+      {
+        "hex": "#96603D",
+        "oklch": [
+          0.54,
+          0.086,
+          53
+        ],
+        "area": 0.041
+      },
+      {
+        "hex": "#9DA174",
+        "oklch": [
+          0.695,
+          0.064,
+          113
+        ],
+        "area": 0.04
+      },
+      {
+        "hex": "#557839",
+        "oklch": [
+          0.531,
+          0.099,
+          133
+        ],
+        "area": 0.039
+      },
+      {
+        "hex": "#EDDBC2",
+        "oklch": [
+          0.9,
+          0.038,
+          77
+        ],
+        "area": 0.035
+      }
+    ],
+    "meanL": 0.806,
+    "meanC": 0.03,
+    "leftZoneL": 0.84,
+    "status": "accepted",
+    "review": "w4: Full/crop/thumbnail show separate top-down wooden pieces: an S-path, roofed house, sideways tree, four fence sections, two hill bands and two clouds on a blue sky panel. They sit square with regular gaps and thin contact shadows; every part stays well inside the page crop, the left two fifths are empty, and there is no writing or distracting extra prop. PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "gyotaku--still",
+    "style": "gyotaku",
+    "theme": "still",
+    "batch": 8,
+    "method": "image",
+    "generator": "Dot: OpenAI built-in image_gen; model not reported; prompted by GPT-6.2 Astra max",
+    "prompt": "Gyotaku, a Japanese fish print, showing the subject described below: direct ink impressions rubbed by hand onto thin off-white washi, grey to black sumi ink that is dense in places and broken where the paper did not touch, forms made by the printed texture itself and never by a drawn outline, visible paper fibres and soft creases, one thin tint of blue-grey, a mostly empty sheet. No seal, no writing, no logos. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, all of them printed by the same rubbing, and in front of them one whole fish, printed with clear scales, fin rays and tail and a small brushed eye. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (empty washi) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Pull the view well back: the entire compact arrangement, including the book, flowers and whole foreground fish from nose to tail, fits inside an imaginary box from 45% to 84% of frame width and 18% to 84% of frame height, surrounded on all sides by generous untouched paper. Keep the two cups side by side and the book close to the round pot, with absolutely no object near the right border.",
+    "attempts": 2,
+    "createdAt": "2026-12-30T21:19:58Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 129422,
+    "thumbBytes": 28064,
+    "sha256": "da3977d183ccea97b19adfe5aaa8e0afcc40568196c6f52307fba230c0175ee3",
+    "palette": [
+      {
+        "hex": "#EFE6D9",
+        "oklch": [
+          0.93,
+          0.02,
+          78
+        ],
+        "area": 0.852
+      },
+      {
+        "hex": "#AEA89E",
+        "oklch": [
+          0.733,
+          0.016,
+          79
+        ],
+        "area": 0.044
+      },
+      {
+        "hex": "#CEC6BA",
+        "oklch": [
+          0.83,
+          0.019,
+          77
+        ],
+        "area": 0.041
+      },
+      {
+        "hex": "#908B83",
+        "oklch": [
+          0.639,
+          0.013,
+          80
+        ],
+        "area": 0.039
+      },
+      {
+        "hex": "#6F6A64",
+        "oklch": [
+          0.527,
+          0.012,
+          80
+        ],
+        "area": 0.025
+      }
+    ],
+    "meanL": 0.895,
+    "meanC": 0.019,
+    "leftZoneL": 0.929,
+    "status": "accepted",
+    "review": "w3: The exact page crop and thumbnail retain the segmented citrus, two distinct cups, flower vase, lidded round pot, closed book and a whole foreground fish from brushed eye to forked tail. Broken mineral-grey ink, scale relief and separate fin-ray impressions on unmarked, mostly bare washi distinguish this from a leaf print or drawn outline; corners and book carry no marks. PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "gyotaku--scene",
+    "style": "gyotaku",
+    "theme": "scene",
+    "batch": 8,
+    "method": "image",
+    "generator": "Dot: OpenAI built-in image_gen; model not reported; prompted by GPT-6.2 Astra max",
+    "prompt": "Gyotaku, a Japanese fish print, showing the subject described below: direct ink impressions rubbed by hand onto thin off-white washi, grey to black sumi ink that is dense in places and broken where the paper did not touch, forms made by the printed texture itself and never by a drawn outline, visible paper fibres and soft creases, one thin tint of blue-grey, a mostly empty sheet. No seal, no writing, no logos. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, the whole scene composed from fish impressions: the hills and the path from bands of printed scales, the crown of the tree from fanned fin rays, the roof and the wall from rows of larger scales, the clouds from pale, broken impressions, and one whole small fish with a brushed eye printed along the foot of the scene. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (empty washi) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Keep a small, almost square, postage-stamp-sized landscape vignette surrounded by three unmistakable bands of bare washi: almost half a sheet of bare paper on its left, at least one sixth on its right, and generous empty paper above and below. Stack all the details closely together, especially the tree, path, both wall ends and the pale horizon, keeping even the faint clouds well inside that small square rather than trailing toward either side.",
+    "attempts": 6,
+    "createdAt": "2026-12-30T21:28:04Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 132434,
+    "thumbBytes": 31606,
+    "sha256": "c8e576e680b2545b4f90fa32fdc67d46a74d6099fc7f370fc61ab54de239d500",
+    "palette": [
+      {
+        "hex": "#F1E7DA",
+        "oklch": [
+          0.932,
+          0.02,
+          76
+        ],
+        "area": 0.831
+      },
+      {
+        "hex": "#D4CBC0",
+        "oklch": [
+          0.847,
+          0.018,
+          76
+        ],
+        "area": 0.063
+      },
+      {
+        "hex": "#B7AFA5",
+        "oklch": [
+          0.757,
+          0.017,
+          75
+        ],
+        "area": 0.052
+      },
+      {
+        "hex": "#978F86",
+        "oklch": [
+          0.654,
+          0.016,
+          73
+        ],
+        "area": 0.035
+      },
+      {
+        "hex": "#726C64",
+        "oklch": [
+          0.535,
+          0.014,
+          73
+        ],
+        "area": 0.019
+      }
+    ],
+    "meanL": 0.9,
+    "meanC": 0.02,
+    "leftZoneL": 0.935,
+    "status": "accepted",
+    "review": "w3: At full size, in the square crop and thumbnail, the path winds between two scale-textured walls to the pitched-roof house; fanned fin rays form the large tree above it, and broken pale marks make the clouds and distant ridges. A separately recognizable whole fish with a dotted eye and forked tail anchors the scene; the quiet unmarked washi and irregular ink transfer match the still. PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "microscopy--still",
+    "style": "microscopy",
+    "theme": "still",
+    "batch": 8,
+    "method": "image",
+    "generator": "Dot: OpenAI built-in image_gen; model not reported; prompted by GPT-6.2 Astra max",
+    "prompt": "Light micrograph in which the subject described below appears as shapes of plausible plant tissue in one thin optical slice: packed cells of similar size with clear walls and one nucleus each, a few vessels and fibres, one sharp focal plane and a soft glow from the layers above and below. No scale bar, no labels, no logos. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, fluorescence on a black field, blue nuclei, green cell walls and magenta vessels, each object recognizable by its outline and filled with its own tissue, the citrus half shown as a real cross-section with segments and juice cells; the picture is the round field of the eyepiece, a circle centred at 63% of the width with a diameter of about 86% of the height, and everything outside it is black. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (plain black outside the round field) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Show the black surround on all four sides as prominently as a wide photographic mat: a modest single circular specimen field, only just over half the total frame width, floats on the right, with a generous jet-black band beyond its right rim. Except for a wisp of dark tissue under the objects, group the entire upright pot, two cups, fruit, flower vase and blank book in the central two-thirds of that small disc, well clear of the rim, as an actual optical section with uneven fluorescence and softly stained nuclei.",
+    "attempts": 6,
+    "createdAt": "2026-12-30T21:23:40Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 72862,
+    "thumbBytes": 25120,
+    "sha256": "666effb70c2da6fa9e87866de5b160a1282f39295e59f3d5ad7d0c7a421d847e",
+    "palette": [
+      {
+        "hex": "#000000",
+        "oklch": [
+          0.001,
+          0,
+          156
+        ],
+        "area": 0.589
+      },
+      {
+        "hex": "#010C02",
+        "oklch": [
+          0.138,
+          0.035,
+          147
+        ],
+        "area": 0.221
+      },
+      {
+        "hex": "#113710",
+        "oklch": [
+          0.298,
+          0.078,
+          143
+        ],
+        "area": 0.098
+      },
+      {
+        "hex": "#337032",
+        "oklch": [
+          0.49,
+          0.113,
+          143
+        ],
+        "area": 0.071
+      },
+      {
+        "hex": "#484C51",
+        "oklch": [
+          0.416,
+          0.009,
+          248
+        ],
+        "area": 0.022
+      }
+    ],
+    "meanL": 0.104,
+    "meanC": 0.025,
+    "leftZoneL": 0.005,
+    "status": "accepted",
+    "review": "w4: Round black-field fluorescence view contains one round unmarked teapot, two cups, segmented citrus cross-section, vase with three flowers and a blank closed book, all inside the crop (the book has a narrow but intact right margin). The densely packed green cell walls, blue nuclei and sparse magenta vessels distinguish optical tissue fluorescence from the monochrome SEM reference; left field is nearly black, and thumbnail/full view show no people, bars, writing, or colour-block artifacts. PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "microscopy--scene",
+    "style": "microscopy",
+    "theme": "scene",
+    "batch": 8,
+    "method": "image",
+    "generator": "Dot: OpenAI built-in image_gen; model not reported; prompted by GPT-6.2 Astra max",
+    "prompt": "Light micrograph in which the subject described below appears as shapes of plausible plant tissue in one thin optical slice: packed cells of similar size with clear walls and one nucleus each, a few vessels and fibres, one sharp focal plane and a soft glow from the layers above and below. No scale bar, no labels, no logos. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, bright field on white light, a thin section stained pink, violet and blue-green that fills the frame without a circle: the hills are wavy layers of tissue, the path a pale vessel, the wall a row of block-shaped cells, the house and its roof two differently stained tissues, the tree a branching vein with a crown of round cells, the clouds a few loose pale cells. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (clear white light with only two or three very faint cell outlines) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Show this delicate histological landscape at one-half the previous apparent scale, a miniature motif no wider than a postage stamp held against a broad light box: the tree and its crown are small enough to fit between the middle of the frame and the house; put the tree left of the house and give the footpath and block-cell wall a visible ending inside the specimen. Leave an uninterrupted, paper-white left HALF and a continuous band of empty light at far right, with a large white gap above the tiny clouds and below the specimen; balance realistic granular stain and softly falling focus rather than making painted or outlined icons.",
+    "attempts": 5,
+    "createdAt": "2026-12-30T21:27:42Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 31912,
+    "thumbBytes": 12568,
+    "sha256": "11b975ce8cc7f0b5bef42a79bb94b179871b27225e792c8aa305d9ac7401a135",
+    "palette": [
+      {
+        "hex": "#FEFEFE",
+        "oklch": [
+          0.996,
+          0,
+          5
+        ],
+        "area": 0.869
+      },
+      {
+        "hex": "#D6C5D3",
+        "oklch": [
+          0.842,
+          0.026,
+          332
+        ],
+        "area": 0.047
+      },
+      {
+        "hex": "#C7AAC1",
+        "oklch": [
+          0.77,
+          0.046,
+          334
+        ],
+        "area": 0.036
+      },
+      {
+        "hex": "#ECE2E8",
+        "oklch": [
+          0.923,
+          0.013,
+          343
+        ],
+        "area": 0.033
+      },
+      {
+        "hex": "#BA84AC",
+        "oklch": [
+          0.679,
+          0.086,
+          336
+        ],
+        "area": 0.015
+      }
+    ],
+    "meanL": 0.974,
+    "meanC": 0.005,
+    "leftZoneL": 0.995,
+    "status": "accepted",
+    "review": "w5: Checked the decoded full WebP, x=300–1104 crop and 600×400 thumbnail: a winding pale vessel leads to the gabled cottage beside the vein-trunk tree, with a continuous block-cell wall, layered hills and three faint cloud groups fully in frame. Pink, violet and blue-green stain, single purple nuclei and the softly receding focal plane read as bright-field tissue rather than SEM relief; generous white at left, no eyepiece circle, text, figure or scale bar. PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "ink-in-water--still",
+    "style": "ink-in-water",
+    "theme": "still",
+    "batch": 8,
+    "method": "image",
+    "generator": "Dot: OpenAI built-in image_gen; model not reported; prompted by GPT-6.2 Astra max",
+    "prompt": "High-resolution studio photograph of the subject described below, formed by clouds of coloured ink unfolding in clear, still water: silky plumes with rolled heads, translucent folded veils, fine trailing threads, dense velvety cores and transparent edges, real depth, indigo and magenta with a little saffron that barely mix, sharp frozen motion. Each object is recognizable by its silhouette while its edges curl away into the water. No bubbles, no paper texture, no logos. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, all hanging close together in the clear water, on a pure white background. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (pure white clear water with nothing in it) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Pull the camera back for a small, compact suspended arrangement centered at 64% across: everything including flower tips, the whole book and curling ink should stay strictly between 43% and 85% of the total canvas width and between 18% and 82% of its height, with a wide continuous pure white margin. Do not have steam rising from the spout; make short diffuse inky folds drift sideways through and around the actual objects.",
+    "attempts": 2,
+    "createdAt": "2026-12-30T21:19:52Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 51668,
+    "thumbBytes": 17716,
+    "sha256": "152d2615b6f52ab9cc2659fb4f8de8113a83e7f2c2a897f37b7ccfcc8ee91a8b",
+    "palette": [
+      {
+        "hex": "#FEFEFE",
+        "oklch": [
+          0.996,
+          0,
+          345
+        ],
+        "area": 0.84
+      },
+      {
+        "hex": "#903685",
+        "oklch": [
+          0.489,
+          0.155,
+          333
+        ],
+        "area": 0.044
+      },
+      {
+        "hex": "#382A7D",
+        "oklch": [
+          0.354,
+          0.135,
+          285
+        ],
+        "area": 0.041
+      },
+      {
+        "hex": "#CC63A1",
+        "oklch": [
+          0.644,
+          0.151,
+          346
+        ],
+        "area": 0.039
+      },
+      {
+        "hex": "#E9B8D2",
+        "oklch": [
+          0.834,
+          0.065,
+          345
+        ],
+        "area": 0.037
+      }
+    ],
+    "meanL": 0.928,
+    "meanC": 0.023,
+    "leftZoneL": 0.994,
+    "status": "accepted",
+    "review": "w4: Full image, x300–1104 crop and thumbnail show a round lidded teapot, exactly two cups, cut citrus, flower vase and closed blank book against quiet white, with margins. Indigo, magenta and saffron form deep rolled cores and curling transparent veils, not drying rings on paper; no visible marks, lettering or bubbles. PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "ink-in-water--scene",
+    "style": "ink-in-water",
+    "theme": "scene",
+    "batch": 8,
+    "method": "image",
+    "generator": "Dot: OpenAI built-in image_gen; model not reported; prompted by GPT-6.2 Astra max",
+    "prompt": "High-resolution studio photograph of the subject described below, formed by clouds of coloured ink unfolding in clear, still water: silky plumes with rolled heads, translucent folded veils, fine trailing threads, dense velvety cores and transparent edges, real depth, indigo and magenta with a little saffron that barely mix, sharp frozen motion. Each object is recognizable by its silhouette while its edges curl away into the water. No bubbles, no paper texture, no logos. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, the path a long winding stream of saffron ink, the house a compact dense form, the crown of the tree a large unfolding plume, the fence a row of short threads, the clouds pale veils and the hills wide low veils, all on a deep black background. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (deep black clear water with nothing in it) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Wide studio shot, much farther away: the whole landscape is a SMALL palm-sized island of ink occupying only one-third of the photograph's width and half its height, with the island centered a little right of center and comfortably framed by a broad collar of pure black water on all four sides. Keep the tapering end of the saffron path, entire rolled magenta canopy, several fine fence posts, cloud tips and hill ends well inside this compact subject, without any squared-off edge.",
+    "attempts": 4,
+    "createdAt": "2026-12-30T21:22:36Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 31974,
+    "thumbBytes": 11182,
+    "sha256": "015efc075455592b7360c1354caa41f1d8a90bd40e6d85dea34e4b1ab74aae5d",
+    "palette": [
+      {
+        "hex": "#000000",
+        "oklch": [
+          0.002,
+          0,
+          322
+        ],
+        "area": 0.85
+      },
+      {
+        "hex": "#160A1F",
+        "oklch": [
+          0.176,
+          0.045,
+          309
+        ],
+        "area": 0.058
+      },
+      {
+        "hex": "#411F52",
+        "oklch": [
+          0.313,
+          0.094,
+          313
+        ],
+        "area": 0.05
+      },
+      {
+        "hex": "#903571",
+        "oklch": [
+          0.477,
+          0.141,
+          343
+        ],
+        "area": 0.029
+      },
+      {
+        "hex": "#B96119",
+        "oklch": [
+          0.586,
+          0.138,
+          53
+        ],
+        "area": 0.011
+      }
+    ],
+    "meanL": 0.048,
+    "meanC": 0.015,
+    "leftZoneL": 0.001,
+    "status": "accepted",
+    "review": "w4: The saffron winding stream leads to a small indigo roofed house; the large magenta tree, fence, hills and folded pale clouds remain distinct and complete at full size, cropped and at thumbnail size. Black stays quiet to the left, while layered rolls, thin suspended veils and dense cores match the clear-water still; no paper grain, writing or tank edge. PASS",
+    "license": "CC0-1.0",
+    "site": 2
   }
 ]

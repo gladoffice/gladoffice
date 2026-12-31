@@ -131,9 +131,10 @@ export function runsToInline(runs: Run[]): PmNode[] {
       })
     }
     if (run.xeTerm !== undefined) {
+      const code = run.fldXml ? runMarks({ text: '', ...run.fldFormat }) : []
       nodes.push({
         type: 'docXeMark',
-        ...around,
+        ...(code.length ? { marks: [...code, ...wrappers] } : around),
         attrs: {
           term: run.xeTerm,
           ...(run.xeSwitches ? { switches: run.xeSwitches } : {}),

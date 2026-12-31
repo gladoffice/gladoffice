@@ -72,8 +72,10 @@ const RETRY_MIN_MS = 1000
 const RETRY_MAX_MS = 30_000
 /** A connection that lasted this long resets the backoff. */
 const STABLE_MS = 10_000
-/** How long the tabs have to answer `open_check` before the open ones are reported. */
+/** How long the tabs have to answer `open_check` before the open ones are reported as incomplete. */
 const OPEN_CHECK_MS = 500
+/** How much longer the whole answer is waited for, as long as the connector listens. */
+const OPEN_CHECK_LATE_MS = 3000
 /** Focus and popup retries for a missing host are at most this frequent. */
 const EVENT_RETRY_MS = 1000
 
@@ -91,8 +93,10 @@ interface OpenCheck {
   /** The pages that have not answered yet. */
   waiting: Set<string>
   open: OpenTab[]
+  /** The incomplete answer is out. */
+  late?: true
   timer: ReturnType<typeof setTimeout>
-  answer(open: OpenTab[]): void
+  answer(open: OpenTab[], incomplete?: true): void
 }
 interface Session {
   pageId: string
@@ -154,6 +158,8 @@ export function createBackground(api: BackgroundApi) {
     // each tab is named under the pageId of the page that answered
     for (const tab of open) check.open.push({ ...tab, pageId })
     if (!check.waiting.size) finishCheck(key)
+    // another tab may never answer: what this one has open must not be lost with it
+    else if (check.late && open.length) check.answer(check.open, true)
   }
 
   const readyPages = () => [...pages.values()].filter((page) => page.ready)
@@ -464,16 +470,27 @@ export function createBackground(api: BackgroundApi) {
         const asked = readyPages().filter(
           (page) => msg.pageId === undefined || page.pageId === msg.pageId,
         )
-        const answer = (open: OpenTab[]) => reply(msg, { type: 'open_status', id: msg.id, open })
+        const answer = (open: OpenTab[], incomplete?: true) =>
+          reply(msg, {
+            type: 'open_status',
+            id: msg.id,
+            open,
+            ...(incomplete ? { incomplete } : {}),
+          })
         if (!asked.length) return answer([])
         const key = checkKey(msg.session, msg.id)
         finishCheck(key)
-        openChecks.set(key, {
+        const check: OpenCheck = {
           waiting: new Set(asked.map((page) => page.pageId)),
           open: [],
-          timer: setTimeout(() => finishCheck(key), OPEN_CHECK_MS),
+          timer: setTimeout(() => {
+            check.late = true
+            answer(check.open, true)
+            check.timer = setTimeout(() => openChecks.delete(key), OPEN_CHECK_LATE_MS)
+          }, OPEN_CHECK_MS),
           answer,
-        })
+        }
+        openChecks.set(key, check)
         for (const page of asked) forward(page)
         return
       }

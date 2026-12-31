@@ -234,6 +234,7 @@ export default {
     'Elige uno o más formatos. Cada uno recibe su propia copia, con los elementos reorganizados para encajar — este diseño no cambia.',
   W: 'An.',
   H: 'Al.',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)':
     'Reorganizar elementos para ajustarlos (sin deformar)',
   Resize: 'Cambiar tamaño',
@@ -812,6 +813,9 @@ export default {
   'More rows and columns…': 'Más filas y columnas…',
   'Number of columns': 'Número de columnas',
   'Number of rows': 'Número de filas',
+  'Hide page': 'Hide page',
+  'Show page': 'Show page',
+  'Hidden page': 'Hidden page',
   'Hide slide': 'Ocultar diapositiva',
   'Show slide': 'Mostrar diapositiva',
   'Hidden slide': 'Diapositiva oculta',
@@ -1173,6 +1177,7 @@ export default {
   'Screen recording': 'Grabación de pantalla',
   Recording: 'Grabando',
   'Stop recording': 'Detener grabación',
+  'Smart Upscale': 'Ampliación inteligente',
   'Remove background': 'Quitar fondo',
   'Edit image': 'Editar imagen',
   SmartArt: 'SmartArt',
@@ -2227,6 +2232,8 @@ export default {
   'Loops anywhere, no sound': 'Se repite en cualquier sitio, sin sonido',
   'HyperFrames (HTML)': 'HyperFrames (HTML)',
   'A composition to render as video': 'Una composición para renderizar como vídeo',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'Exportado. Algunos movimientos se quedan en su estado final: {elements}',
   'Remotion project (.zip)': 'Proyecto de Remotion (.zip)',
@@ -3015,7 +3022,7 @@ export default {
     'Arrastra la línea del horizonte sobre la imagen. Haz clic para colocar el sol y arrástralo para moverlo.',
   'Loop length': 'Duración del bucle',
   Seed: 'Semilla',
-  'Export as video or animation…': 'Exportar como video o animación…',
+  'Export as video or animation…': 'Exportar como vídeo o animación…',
   'Remove Living Photo': 'Quitar el efecto Foto animada',
   Horizon: 'Horizonte',
   'Sun|Living Photo': 'Sol',
@@ -3518,7 +3525,7 @@ export default {
   'Closing this tab stops the transcription.':
     'Si cierras esta pestaña, se detendrá la transcripción.',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
-    'El video cambió mientras se transcribía su voz. ¿Reemplazar los subtítulos de todos modos?',
+    'El vídeo cambió mientras se transcribía su voz. ¿Reemplazar los subtítulos de todos modos?',
   'Replace the captions under this clip with the transcript?':
     '¿Reemplazar los subtítulos bajo este clip por la transcripción?',
   'The sound to transcribe is longer than an hour.':
@@ -3528,7 +3535,7 @@ export default {
   'The speech could not be transcribed.': 'No se pudo transcribir la voz.',
   'No speech was heard in this video.': 'No se detectó voz en este video.',
   'Replace the captions of this video with the transcript?':
-    '¿Reemplazar los subtítulos de este video por la transcripción?',
+    '¿Reemplazar los subtítulos de este vídeo por la transcripción?',
   '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
     '{count, plural, one {# subtítulo transcrito} many {# de subtítulos transcritos} other {# subtítulos transcritos}}',
   'These fonts aren’t available here and will be replaced: {fonts}':
@@ -3588,4 +3595,10 @@ export default {
   'The picture is stretched': 'The picture is stretched',
   'The picture is enlarged too much': 'The picture is enlarged too much',
   'A picture frame is empty': 'A picture frame is empty',
+  'AI is editing…': 'AI is editing…',
+  'Folded preview': 'Folded preview',
+  'Folded preview…': 'Folded preview…',
+  'Flat|leaflet': 'Flat',
+  'Closed|leaflet': 'Closed',
+  'The folded preview could not be made.': 'The folded preview could not be made.',
 } satisfies Record<keyof typeof en, string>

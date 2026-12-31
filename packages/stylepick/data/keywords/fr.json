@@ -17231,6 +17231,159 @@
         "tissage de perles en grille serrée"
       ],
       "extra": []
+    },
+    "silent-film": {
+      "tr": [
+        "Intertitre ornementé",
+        "Photogramme teinté sépia",
+        "Teinte bleue pour la nuit",
+        "Plan à l’iris",
+        "Vignettage noir circulaire",
+        "Rayures verticales de pellicule",
+        "Poussières et scintillement",
+        "Gris orthochromatiques",
+        "Cinéma des années 1910",
+        "Cinéma des années 1920",
+        "Lettres blanches sur carton noir",
+        "Coins du cadre arrondis",
+        "Caméra fixe face à la scène",
+        "Film tourné à la manivelle",
+        "Palais du cinéma"
+      ],
+      "extra": []
+    },
+    "inflatable-3d": {
+      "tr": [
+        "Vinyle gonflé à l’air",
+        "Bords thermosoudés",
+        "Plis pincés",
+        "Valve de gonflage",
+        "Lettrage gonflable",
+        "Aspect jouet de piscine",
+        "Lettres coussins métallisées",
+        "Reflets brillants sur le plastique",
+        "Formes bombées",
+        "Objets gonflés",
+        "Mot aux lettres épaisses et rondes",
+        "Enveloppe plastique tendue",
+        "Ombre de contact douce",
+        "Volumes 3D gonflés"
+      ],
+      "extra": []
+    },
+    "embroidered-frieze": {
+      "tr": [
+        "Longue bande de lin",
+        "Contours en laine au point de tige",
+        "Point de couchage",
+        "Figures plates de profil",
+        "Bordure d’animaux par paires",
+        "Bordure à barres obliques",
+        "Légendes brodées en capitales",
+        "Laine teinte aux plantes",
+        "Broderie du XIᵉ siècle",
+        "Récit de gauche à droite",
+        "Fond de lin nu",
+        "Bande illustrée médiévale",
+        "Arbres stylisés entrelacés",
+        "Chronique brodée"
+      ],
+      "extra": []
+    },
+    "pencil-test": {
+      "tr": [
+        "Papier d’animation perforé",
+        "Perforations pour réglette à tenons",
+        "Numéros d’image entourés",
+        "Traits de construction bleus",
+        "Corrections au crayon rouge",
+        "Tracés en pelure d’oignon",
+        "Trait de crayon hésitant",
+        "Animation dessinée à la main",
+        "Dessins d’intervalle",
+        "Feuilles sur table lumineuse",
+        "Repères de timing",
+        "Contour qui tremble",
+        "Dessin au trait inachevé",
+        "Table de l’animateur"
+      ],
+      "extra": []
+    },
+    "knolling": {
+      "tr": [
+        "Objets à angle droit",
+        "Disposition en parallèle",
+        "Espacements réguliers",
+        "Vue à la verticale",
+        "Pièces disposées à plat",
+        "Outils rangés en grille",
+        "Contenu d’un kit",
+        "Liste de matériel en photo",
+        "Lumière uniforme sans ombres",
+        "Objets bien rangés",
+        "Ingrédients disposés à plat",
+        "Pièces d’un objet démonté",
+        "Photo de produit vue de dessus",
+        "Surface mate et unie"
+      ],
+      "extra": []
+    },
+    "gyotaku": {
+      "tr": [
+        "Empreinte de poisson à l’encre",
+        "Texture des écailles",
+        "Rayons des nageoires",
+        "Œil peint au pinceau",
+        "Papier washi fin",
+        "Empreinte par frottage manuel",
+        "Petit sceau rouge",
+        "Lettrage au pinceau",
+        "Encre grise et noire",
+        "Traces d’encre discontinues",
+        "Relevé de prises de pêche",
+        "Feuille en grande partie vierge",
+        "Impression naturelle japonaise",
+        "Estampe pour restaurant de poissons"
+      ],
+      "extra": []
+    },
+    "microscopy": {
+      "tr": [
+        "Champ circulaire",
+        "Colorants fluorescents",
+        "Cellules lumineuses sur fond noir",
+        "Coupe de tissu colorée",
+        "Coloration rose et violette",
+        "Parois et noyaux cellulaires",
+        "Diatomées",
+        "Cristaux en lumière polarisée",
+        "Barre d’échelle",
+        "Traits de rappel fins",
+        "Coupe optique fine",
+        "Flou hors du plan focal",
+        "Biologie cellulaire",
+        "Photo de lame de laboratoire"
+      ],
+      "extra": []
+    },
+    "ink-in-water": {
+      "tr": [
+        "Nuage d’encre qui se déploie",
+        "Panaches soyeux",
+        "Voiles translucides plissés",
+        "Fins filaments dans le sillage",
+        "Encre colorée en cuve",
+        "Mouvement au ralenti figé",
+        "Fond blanc pur",
+        "Fond noir profond",
+        "Indigo et magenta",
+        "Couleur en apesanteur",
+        "Têtes de panaches enroulées",
+        "Photo de fluides en mouvement",
+        "Formes liquides abstraites",
+        "Cœur dense et velouté"
+      ],
+      "extra": []
     }
   }
 }

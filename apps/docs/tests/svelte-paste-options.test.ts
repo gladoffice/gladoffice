@@ -251,3 +251,26 @@ it('Docs Svelte paste options dispose editor and window listeners', async () => 
     expect(remove.mock.calls.some(([event]) => event === name)).toBe(true)
   expect(() => ui.editor.commands.insertContent(' after disposal')).not.toThrow()
 })
+
+it('the Paste Options menu opens with an arrow key and the arrows reach its check box', async () => {
+  const ui = setup()
+  await ui.paste()
+  const press = async (key: string) => {
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+    )
+    await tick()
+    await tick()
+  }
+  ui.trigger().focus()
+  await press('ArrowDown')
+  expect(document.activeElement).toBe(ui.items()[0])
+  await press('ArrowUp')
+  expect(document.activeElement).toBe(ui.remember())
+  await press('ArrowDown')
+  expect(document.activeElement).toBe(ui.items()[0])
+  await press('Escape')
+  expect(ui.items()).toHaveLength(0)
+  expect(ui.chip()).not.toBeNull()
+  expect(document.activeElement).toBe(ui.trigger())
+})

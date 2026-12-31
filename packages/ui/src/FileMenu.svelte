@@ -62,8 +62,9 @@
     /**
      * A viewer's menu (docs/spec/viewers.md, The viewer frame): it never edits its file, so
      * New, Save, Rename and Version history are left out; Open, Open with and Save As stay.
+     * `saves`: the one that does (the hex viewer) has no New alone.
      */
-    viewer?: boolean
+    viewer?: boolean | 'saves'
     extraItems?: FileMenuItem[]
     background?: string
     backgroundHover?: string
@@ -158,7 +159,7 @@
           },
         ]
       : []),
-    ...(viewer
+    ...(viewer === true
       ? []
       : [
           {
@@ -177,7 +178,7 @@
       onSelect: onSaveAs,
     },
     // a document in a git folder: the shell saves and asks for a note (git-folder.md)
-    ...(offer.saveWithNote && !viewer
+    ...(offer.saveWithNote && viewer !== true
       ? [
           {
             label: offer.saveWithNote,
@@ -188,7 +189,7 @@
         ]
       : []),
     // the tab's name is the document's: the shell renames it (docs/spec/shell.md, Tabs › Names)
-    ...(viewer
+    ...(viewer === true
       ? []
       : [
           {

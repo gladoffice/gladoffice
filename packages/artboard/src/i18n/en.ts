@@ -441,6 +441,7 @@ export const en = {
     'Pick one or more formats. Each gets its own copy, re-laid-out to fit — this design stays as it is.',
   W: 'W',
   H: 'H',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'Re-lay-out elements to fit (no stretching)',
   Resize: 'Resize',
   'Create copies ({count})': 'Create copies ({count})',
@@ -676,6 +677,7 @@ export const en = {
   'Screen recording': 'Screen recording',
   Recording: 'Recording',
   'Stop recording': 'Stop recording',
+  'Smart Upscale': 'Smart Upscale',
   'Remove background': 'Remove background',
   'Edit image': 'Edit image',
   SmartArt: 'SmartArt',
@@ -1301,6 +1303,9 @@ export const en = {
   'More rows and columns…': 'More rows and columns…',
   'Number of columns': 'Number of columns',
   'Number of rows': 'Number of rows',
+  'Hide page': 'Hide page',
+  'Show page': 'Show page',
+  'Hidden page': 'Hidden page',
   'Hide slide': 'Hide slide',
   'Show slide': 'Show slide',
   'Hidden slide': 'Hidden slide',
@@ -2280,6 +2285,8 @@ export const en = {
   'Loops anywhere, no sound': 'Loops anywhere, no sound',
   'HyperFrames (HTML)': 'HyperFrames (HTML)',
   'A composition to render as video': 'A composition to render as video',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'Exported. Some motion stays at its end state: {elements}',
   'Remotion project (.zip)': 'Remotion project (.zip)',
@@ -3569,6 +3576,12 @@ export const en = {
   'The picture is stretched': 'The picture is stretched',
   'The picture is enlarged too much': 'The picture is enlarged too much',
   'A picture frame is empty': 'A picture frame is empty',
+  'AI is editing…': 'AI is editing…',
+  'Folded preview': 'Folded preview',
+  'Folded preview…': 'Folded preview…',
+  'Flat|leaflet': 'Flat|leaflet',
+  'Closed|leaflet': 'Closed|leaflet',
+  'The folded preview could not be made.': 'The folded preview could not be made.',
 }
 
 export type MessageKey = keyof typeof en

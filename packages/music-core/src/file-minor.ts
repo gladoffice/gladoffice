@@ -9,9 +9,13 @@ export const keepsXml = (doc: MusicDoc) =>
     s.bars.some((b) => b.extra || Object.values(b.notes).some((es) => es.some((e) => e.extra))),
   )
 
+/** Whether the song uses what 2.2 added. */
+export const needsCurveMinor = (doc: MusicDoc) =>
+  hasCurves(doc) || !!doc.global.fills || doc.tracks.some((t) => t.transpose)
+
 /** The lowest version that holds the song, as the file writes it (format-ops.md, Versions). */
 export function lowestMinor(doc: MusicDoc): { minor?: number } {
-  if (hasCurves(doc) || doc.tracks.some((t) => t.transpose)) return { minor: CURVE_MINOR }
+  if (needsCurveMinor(doc)) return { minor: CURVE_MINOR }
   const kept = doc.lyrics || doc.reference || doc.tracks.some((t) => t.instrument.voice || t.part)
   return kept || keepsXml(doc) ? { minor: VOICE_MINOR } : {}
 }

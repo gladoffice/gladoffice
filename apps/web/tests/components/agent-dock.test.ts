@@ -432,6 +432,21 @@ describe('AgentDock', () => {
       await vi.waitFor(() => expect(document.activeElement).toBe(composer()))
     })
 
+    it('a refused Keep says so and leaves the row', async () => {
+      const { editor, ran } = song()
+      editor.choice = { runId: 'r1', shown: 'before' }
+      ran()
+      await vi.waitFor(() => expect(row()).not.toBeNull())
+      editor.listen.mockResolvedValueOnce({ ok: false, value: null })
+      press('Keep')
+      const failed = () => within(dock()).queryByText('The action could not be completed.')
+      await vi.waitFor(() => expect(failed()).not.toBeNull())
+      expect(side()).toBe('Before')
+      press('Keep')
+      await vi.waitFor(() => expect(row()).toBeNull())
+      expect(failed()).toBeNull()
+    })
+
     it("Discard is the run's Undo run", async () => {
       const { editor, fake, ran } = song()
       editor.choice = { runId: 'r2', shown: 'before' }

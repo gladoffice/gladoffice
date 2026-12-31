@@ -316,17 +316,17 @@ reopen?}` with `reopen: true` its Reopen, through the host's comments store
   Acceptance in Docs and the CLI (`packages/cli/tests/docx-dialog-ops.test.ts`):
   `insertBookmark with text bookmarks those words`. Without text, REF returns
   the whole paragraph, or for a caption (a paragraph with a SEQ
-  field) its label and number, as Word's own caption bookmarks do. The editor's REF result
-  takes the same text. Until 2026-12-11 the bookmark was written empty, before the
+  field) its label and number, as Word's own caption bookmarks do: the bookmark is made on those
+  words, by Insert > Bookmark at a caret too (`newBookmark`). A bookmark the file has around a
+  whole caption stays around it, and its REF shows all of it (2026-12-31). Until 2026-12-11 the bookmark was written empty, before the
   paragraph's text, and a cross-reference went blank when Word updated its fields. `docs
 check` finds a bookmark in a caption kept as a passthrough block by its original XML
   (it reported `broken_ref` for it). A HYPERLINK to a place on a web site refers to no bookmark of the file, and
   an EMF or WMF picture that cannot be drawn is not a missing one. Acceptance
-  (`packages/docx-engine/tests/glad/caption-bookmarks.test.ts`): `a bookmark encloses its
-paragraph's runs`, `a caption's bookmark encloses its label and number`, `Word's _Toc
-bookmark encloses the whole caption`, `a hidden SEQ does not end a bookmark`, `a caption's
-bookmark ends inside its tracked move, which stays whole`, `a caption's bookmark ends inside
-its nested content controls, which stay whole`;
+  (`packages/docx-engine/tests/glad/caption-bookmarks.test.ts`): `%s on the
+paragraph encloses its runs`; (`apps/docs/tests/bookmark-ranges.test.ts`, a bookmark on a caption):
+  `of the file, words included, stays round all of it, and a reference shows all of it`, `made here
+by %s is round its label and number, and stays there`;
   (`packages/cli/tests/docx-dialog-ops.test.ts`): `insertBookmark on a caption saves a
 bookmark around its label and number, and check finds it`.
 - Inserting a SEQ follows earlier restarts and repeats of that sequence. Update Fields

@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { tick } from 'svelte'
   import type { Editor } from '@tiptap/core'
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
@@ -12,6 +13,7 @@
   import { sayPasteKeys } from './paste-keys'
   import Icon from './ClipboardIcon.svelte'
   import { isComposing } from '@gladoffice/ui/composing'
+  import { menuRowsKey } from '@gladoffice/ui/svelte/menu'
 
   let {
     editor,
@@ -44,6 +46,7 @@
     ['text', 'appPasteTextOnly'],
   ]
   let trigger = $state<HTMLButtonElement>()
+  let menu = $state<HTMLElement>()
   let live = $state(false)
   let writable = $state(false)
   let special = $state(false)
@@ -80,6 +83,23 @@
     window.addEventListener('keydown', escape, true)
     return () => window.removeEventListener('keydown', escape, true)
   })
+  /** The shared menu keys, on the button too: its first arrow opens the menu and goes in. */
+  async function menuKey(event: KeyboardEvent) {
+    if (isComposing(event)) return
+    if (event.target === trigger) {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+      event.preventDefault()
+      if (!open) onOpen(true)
+      await tick()
+    }
+    if (!menu || (event.target !== trigger && !menu.contains(event.target as Node))) return
+    const close = (refocus: boolean) => {
+      onOpen(false)
+      if (refocus) trigger?.focus({ preventScroll: true })
+    }
+    menuRowsKey(event, close, [...menu.querySelectorAll('button')])
+  }
+
   function paste(mode?: PasteMode) {
     onOpen(false)
     if (editable)
@@ -116,7 +136,8 @@
   onpointerdown={(event) => keepDocumentFocus(editor, event)}
   onmousedown={(event) => keepDocumentFocus(editor, event)}
 >
-  <div class="rb-split-wrap rb-big-split">
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div class="rb-split-wrap rb-big-split" onkeydown={menuKey}>
     <button
       class="rb-big"
       disabled={!editable}
@@ -140,7 +161,7 @@
       <span class="rb-caret-inline"><Icon kind="caret" size={10} /></span>
     </button>
     {#if open}
-      <div data-rb-panel="" class="spacing-menu paste-menu" role="menu">
+      <div data-rb-panel="" class="spacing-menu paste-menu" role="menu" bind:this={menu}>
         {#each modes as [mode, key] (mode)}
           <button role="menuitem" data-command={`home.paste-${mode}`} onclick={() => paste(mode)}
             ><Icon kind={mode} size={16} />{translate(lang, key)}</button

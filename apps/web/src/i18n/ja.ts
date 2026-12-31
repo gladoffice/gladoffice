@@ -336,6 +336,8 @@ export default {
   convertReasonOpenFailed: 'このファイルを開けませんでした',
   convertReasonNotOffered: 'このファイルでは{format}を選択できません',
   convertReasonTooLong: '変換に時間がかかりすぎました',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'このブラウザーではビデオをエクスポートできません',
   storageUnavailable: 'ブラウザーのストレージを利用できません: {error}',
   errorDiskFull:
@@ -836,6 +838,7 @@ export default {
     '「{name}」には大きなファイル（{size}）が含まれています。変更ごとにファイル全体のコピーが履歴に残るため、そのたびにフォルダーの容量が同じ分だけ増えます。',
   gitIgnoresDocument:
     'Gitが「{path}」を無視するため、「{name}」のバージョンはフォルダーの履歴ではなく、このデバイスに保存されます。',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'メモを付けて保存…',
@@ -878,6 +881,8 @@ export default {
   hiddenDataRemove: '削除',
   hiddenDataRemoved:
     '非表示のデータを削除しました。ドキュメントを開き直したため、「元に戻す」の履歴がリセットされました。',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'ドキュメントを検査できませんでした：{error}',
   hiddenDataChanged:
     '非表示のデータを削除している間にドキュメントが変更されたため、何も削除されませんでした。もう一度お試しください。',

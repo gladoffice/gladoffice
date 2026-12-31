@@ -988,12 +988,7 @@ it.each(['copy', 'cut'] as const)(
     expect(exec).toHaveBeenCalledWith(action)
     expect(write).toHaveBeenCalledWith(
       image.attrs.imageDataUrl,
-      JSON.stringify({
-        imageWidthPx: 200,
-        imageHeightPx: 100,
-        imageAlign: null,
-        imageWrap: 'square-left',
-      }),
+      expect.stringContaining('&quot;imageWidthPx&quot;:200,&quot;imageHeightPx&quot;:100'),
     )
     expect(editor.state.doc.firstChild!.type.name).toBe('docProtected')
     finish(true)

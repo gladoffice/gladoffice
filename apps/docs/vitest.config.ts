@@ -108,6 +108,7 @@ export default defineConfig({
         '@gladoffice/ui/svelte/latex-error': local(
           '../../packages/ui/src/svelte/latex-error.svelte.ts',
         ),
+        '@gladoffice/ui/svelte/menu': local('../../packages/ui/src/svelte/menu.ts'),
         '@gladoffice/ui': local('../../packages/ui/src/index.ts'),
       }).map(([find, replacement]) => ({ find, replacement })),
     ],
