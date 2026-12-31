@@ -13,7 +13,7 @@ import { NO_ERROR_REPORTS } from './static-headers'
 const PAGES = resolve(dirname(fileURLToPath(import.meta.url)), '../src/cloud/pages')
 const RETURN_PAGE = 'cloud-return.html'
 
-export interface CloudStorageSetup {
+interface CloudStorageSetup {
   /** what the app knows (`CLOUD_STORAGE`) */
   app: CloudStorageBuild
   helper: HelperConfig
@@ -49,13 +49,13 @@ export function cloudStorageSetup(
 }
 
 /** the worker's own policy: with the site's, it lets that file alone connect to Drive */
-export const workerHeaders = ({ app }: CloudStorageSetup): string => `
+const workerHeaders = ({ app }: CloudStorageSetup): string => `
 # The one file that connects to Google Drive (docs/spec/cloud-storage.md, 3)
 /assets/drive.worker-*
   Content-Security-Policy: connect-src ${new URL(app.api).origin}
 `
 
-export function helperHeaders({ helper }: CloudStorageSetup): string {
+function helperHeaders({ helper }: CloudStorageSetup): string {
   const policy = [
     "default-src 'none'",
     `script-src 'self' ${new URL(helper.picker).origin}`,

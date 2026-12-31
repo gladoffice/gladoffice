@@ -9,3 +9,11 @@ export async function openFromCloud(): Promise<void> {
 export async function saveToCloud(tab: Tab): Promise<void> {
   if (cloudHere) await (await import('./shell')).saveToCloud(tab)
 }
+
+/** What a save asks and reads when its file changed in Drive; named here for the dead-code check. */
+export const changedInCloud = () =>
+  import('./shell').then(({ askChangedInCloud, askPlace, replacedInCloud }) => ({
+    askChangedInCloud,
+    askPlace,
+    replacedInCloud,
+  }))

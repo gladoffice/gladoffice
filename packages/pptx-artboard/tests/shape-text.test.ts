@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// @vitest-environment jsdom
 // The text of a preset shape in the preset's own text rectangle, from opening through an edit, a
 // save onto the original and opening again (docs/spec/pptx-mapping.md, Decisions 6).
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'

@@ -51,6 +51,7 @@ import { isInputError } from '@gladoffice/platform/error-report'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { notify } from '../notices.svelte'
 import { cloudHere } from '../../cloud/here'
+import { changedInCloud } from '../../cloud/commands'
 import type { CloudPlace } from '../../cloud/shell'
 import { contentDigest } from './editor'
 import { returnFocus } from './focus'
@@ -819,8 +820,7 @@ export async function saveTab(
         // disk); an AI is told
         if (!isChangedOnDisk(error) || options.agent) throw error
         choosing(true)
-        const cloud =
-          cloudHere && error.params.cloud ? await import('../../cloud/shell') : undefined
+        const cloud = cloudHere && error.params.cloud ? await changedInCloud() : undefined
         const answer = await (cloud?.askChangedInCloud ?? askChangedOnDisk)(tab.title)
         if (!answer) throw new PlatformCancelledError('Save file')
         if (answer === 'save-as') {

@@ -7,7 +7,7 @@ import type { AddressInfo } from 'node:net'
 
 export const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex')
 
-export interface DriveEntry {
+interface DriveEntry {
   name: string
   mimeType: string
   bytes: Uint8Array

@@ -128,6 +128,9 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
       'apps/sheets/src/web/gladsheet-format.ts',
       'apps/sheets/src/web/engine-tasks.ts',
       'apps/sheets/src/web/engine.worker.ts',
+      // the shell's own Save As asks it whether the format draws text (lib/workspace/fonts.ts);
+      // the other kinds that keep it have it in their opening or their font embedding
+      'packages/fonts/src/substitution.ts',
     ],
     leaves: {
       'packages/platform/src/native-sheets.ts': desktop,
@@ -138,6 +141,8 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
       'packages/ooxml-repair/src/doc-info.ts': opening,
       'apps/sheets/src/web/print-pages.ts': 'printing',
       'apps/sheets/src/renderer/font-report.ts': 'the missing-fonts notice',
+      'packages/fonts/src/hosted.ts': 'the missing-fonts notice',
+      'packages/fonts/src/device.ts': 'the missing-fonts notice',
     },
     online: { xls: converter, ods: converter },
   },

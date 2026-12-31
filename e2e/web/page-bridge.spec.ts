@@ -177,9 +177,9 @@ test('the page bridge ignores another origin and another frame', async ({ page }
       const frame = document.createElement('iframe')
       // a sandbox without allow-same-origin gives the frame an opaque origin
       if (sandbox) frame.setAttribute('sandbox', 'allow-scripts')
-      frame.srcdoc = '<p>frame</p>'
+      // an empty frame: the page's Trusted Types policy refuses srcdoc
       document.body.append(frame)
-      return new Promise<HTMLIFrameElement>((resolve) => (frame.onload = () => resolve(frame)))
+      return frame
     }, sandbox)
     frames.push((await handle.asElement()!.contentFrame())!)
   }
