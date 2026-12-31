@@ -171,8 +171,9 @@ export async function renderDesignToPngs(
               : `gladofficeRenderPage(globalThis.gladofficeDoc, ${index})`,
         ),
         // code that stops answers by its watchdogs (code/runner.ts: 15 s to start, 5 s a
-        // frame), for the page and the one under it in a transition, before the picture is taken
-        runCode ? 90_000 : undefined,
+        // frame), for the page and the one under it in a transition, before the picture is taken;
+        // a long recording has no index, and is read up to the frame's place
+        runCode || isVideo(doc) ? 90_000 : undefined,
       )) as { width: number; height: number; idle?: boolean }
       idle ||= !!size.idle
       const png = await browser.screenshot(size.width, size.height, opts.scale)
