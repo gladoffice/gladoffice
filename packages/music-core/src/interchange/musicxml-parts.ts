@@ -5,8 +5,13 @@ import { presetForProgram } from './gm'
 import { VOICE, plainName } from './import-mix'
 import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
 
-/** our presets longest first, so a name finds the most specific one */
-const PRESET_NAMES = Object.keys(PRESETS).sort((a, b) => b.length - a.length)
+/**
+ * our presets longest first, so a name finds the most specific one; a part called "Singer" is
+ * a person's, not the robot singer's
+ */
+const PRESET_NAMES = Object.keys(PRESETS)
+  .filter((preset) => preset !== 'singer')
+  .sort((a, b) => b.length - a.length)
 /**
  * voice names the mix's pattern leaves out: without words they name instruments too (Bass,
  * Bassi), or they are Renaissance part names, plurals and spellings a choir score uses
