@@ -64,7 +64,7 @@ const TIME = [
   /^\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}$/,
   /^(\d{4}[- ]?)?Q[1-4]([- ]?\d{4})?$/i,
 ]
-const isTime = (cells: string[]) => TIME.some((re) => cells.every((c) => re.test(c)))
+export const isTime = (cells: string[]) => TIME.some((re) => cells.every((c) => re.test(c)))
 
 const peak = (c: Column) =>
   c.values.reduce<number>((most, v) => Math.max(most, Math.abs(v ?? 0)), 0)
@@ -144,10 +144,11 @@ const text = (role: 'title' | 'subtitle', value: string, y: number, fontSize: nu
   })
 
 /**
- * The table's numbers as slides: its name, then a chart for each group of columns. The first
- * row names the columns. Null without a column of numbers.
+ * A chart for each group of the table's number columns, not yet placed, with the names of its
+ * columns and how many of the rows it shows; `left`: the columns no chart shows, row numbers
+ * aside. The first row names the columns. Null without a column of numbers.
  */
-export function tableDeck(rows: string[][], name: string): ArtboardDocument | null {
+export function tableCharts(rows: string[][]) {
   const [head, ...body] = rows.map((r) => r.map((c) => c.trim())).filter((r) => r.some(Boolean))
   if (!head || !body.length) return null
   const columns = (rows: string[][]) =>
@@ -170,38 +171,45 @@ export function tableDeck(rows: string[][], name: string): ArtboardDocument | nu
   if (!numbers.length) return null
   const labels = label?.cells ?? body.map((_, i) => String(i + 1))
   const time = !!label && isTime(labels)
+  const charts = groups(numbers).map((group) => {
+    const { type, shown, ...data } = chartOf(group, labels, time)
+    const chart = createChart({ type })
+    delete chart.chart.title
+    const whole = data.series.every((s) => s.values.every(Number.isInteger))
+    const format = group[0]!.unit === '%' ? (whole ? '0"%"' : '0.0"%"') : whole ? '#,##0' : ''
+    Object.assign(chart.chart, data, {
+      legend: group.length > 1 || type === 'doughnut' ? 'bottom' : 'none',
+      ...(format ? { dataLabelFmt: format, valAxisFmt: format } : {}),
+      dataLabels: data.categories.length * group.length <= MAX_COLUMNS,
+    })
+    return {
+      chart,
+      name: group.map((c) => c.name).join(', '),
+      shown,
+      of: group[0]!.values.filter((v) => v !== null).length,
+    }
+  })
+  const left = all.filter((c) => c !== label && !numbers.includes(c) && !ROW_KEY.test(c.name))
+  return { charts, rows: body.length, left: left.length }
+}
 
+/** The table's numbers as slides: its name, then its charts. Null without a column of numbers. */
+export function tableDeck(rows: string[][], name: string): ArtboardDocument | null {
+  const table = tableCharts(rows)
+  if (!table) return null
   const page = (role: Page['role'], ...elements: Page['elements']): Page => ({
     ...createPage('#ffffff'),
     role,
     elements,
   })
   const pages = [page('title', text('title', name, SIZE.height / 2 - 72, 115))]
-  for (const group of groups(numbers)) {
-    const { type, shown, ...data } = chartOf(group, labels, time)
-    const chart = createChart({
-      x: MARGIN,
-      y: 260,
-      width: SIZE.width - MARGIN * 2,
-      height: SIZE.height - 260 - 80,
-      type,
-    })
-    delete chart.chart.title
-    const whole = data.series.every((s) => s.values.every(Number.isInteger))
-    const format = group[0]!.unit === '%' ? (whole ? '0"%"' : '0.0"%"') : whole ? '#,##0' : ''
-    Object.assign(chart.chart, data, {
-      fontSize: 28,
-      legend: group.length > 1 || type === 'doughnut' ? 'bottom' : 'none',
-      ...(format ? { dataLabelFmt: format, valAxisFmt: format } : {}),
-      dataLabels: data.categories.length * group.length <= MAX_COLUMNS,
-    })
-    const title = group.map((c) => c.name).join(', ')
+  for (const { chart, name, shown, of } of table.charts) {
+    const height = SIZE.height - 260 - 80
+    Object.assign(chart, { x: MARGIN, y: 260, width: SIZE.width - MARGIN * 2, height })
+    chart.chart.fontSize = 28
     // a slide with some of the rows says so
-    const of =
-      shown < group[0]!.values.filter((v) => v !== null).length
-        ? [text('subtitle', `${shown} / ${body.length}`, 175, 36)]
-        : []
-    pages.push(page('content', text('title', title, 80, 72), ...of, chart))
+    const some = shown < of ? [text('subtitle', `${shown} / ${table.rows}`, 175, 36)] : []
+    pages.push(page('content', text('title', name, 80, 72), ...some, chart))
   }
   fitScriptFonts(pages)
   return { ...createDocument({ name, ...SIZE }), kind: 'deck', pages }

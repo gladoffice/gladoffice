@@ -53,6 +53,41 @@ and bands under the cells own fills`, `a styled right-to-left table saves its lo
 fills`, `a cell set back to top vertical alignment loses its old one`, `a table inside a
 group scales its columns and rows with its box`.
 
+#### A table as an infographic
+
+Without AI (2026-12-31). A selected table, so also cells pasted from a sheet, becomes one of a
+few layouts of native, editable elements, by rules (`agent/table-infographic.ts`).
+
+- **Layouts**, in the order offered; the first that suits is the default:
+  - `chart`: columns of numbers with a column of labels, as native charts (`tableCharts`, the
+    rules of an outline's table slides); columns of other units get a chart each, side by side,
+    three at most. A total row is no category.
+  - `figures`: one column of figures as large numbers with their labels, or one row of figures
+    under their column names; eight at most.
+  - `timeline`: rows by a date or time, two to six, as the SmartArt process.
+  - `cards`: two to eight rows, the first column of words as each card's name and the other
+    cells as its lines, five at most.
+- **Nothing is lost:** a layout is offered only when it holds the text of every cell; the name of
+  the label column and a total beside a chart are the two exceptions. No layout: the menu says so.
+- **The first row** is a header when the table's options say so, or when a column below it holds
+  figures or times and it does not.
+- **Look:** the page's accent and a text colour that can be read on the page (`readable`), the
+  table's font. It stands in the table's place, grows where the table is small, stays on the
+  page, and keeps the table's rotation, animation, layout and time.
+- **UI:** one button in the table's toolbar, Make an infographic, with the layouts drawn from the
+  table itself. A pick is one undo step and selects the new element. Its code loads at the first
+  opening of the menu.
+- **Agent, CLI and MCP:** the op `tableToInfographic {id, layout?}`; a layout that would lose text
+  is refused, naming those that suit.
+- **Size budget:** 400 source lines for the rules and the op, 120 for the menu.
+- **Acceptance** (`agent/table-infographic.test.ts`): `numbers with labels suit a chart, figures
+and cards`, `columns of other units get a chart each, side by side`, `rows by date or time suit a
+timeline`, `a table of words has cards for all its rows, the first too`, `no layout leaves a cell
+out: a large table suits none`, `takes a colour of the page that can be read there, and stays on
+the page`, `a layout that would lose text is refused, naming those that suit`;
+  (`components/toolbar/element-controls.test.ts`) `Make an infographic puts the chosen layout in the
+place of the table, one undo step`.
+
 ### Icons (stylepick step 2)
 
 A library icon is a picture the editor draws (`ImageElement.generated`, `kind: 'icon'`):

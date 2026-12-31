@@ -4211,6 +4211,16 @@
       "note": "via deleteColumn"
     },
     {
+      "id": "toolbar.table.Make an infographic",
+      "label": "Make an infographic",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/TableControls.svelte",
+      "tests": [
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › Make an infographic puts the chosen layout in the place of the table, one undo step"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "toolbar.table.Merge with the cell to the right",
       "label": "Merge with the cell to the right",
       "surface": "toolbar",

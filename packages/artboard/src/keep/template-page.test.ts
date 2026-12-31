@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument, CanvasElement, Page, TextElement } from '../types'
 import { createShape, createText } from '../utils/factory'
 import { isEmptyDeck, isEmptyPage } from '../utils/empty-page'
+import { rankLayouts } from './apply'
 import {
   addTemplatePage,
   fittedTemplatePageStep,
@@ -401,18 +402,37 @@ describe('one template page', () => {
     expect(link('Top')).toEqual({ page: added.id })
   })
 
-  it('page or layout without templatePage is refused, never a whole-template apply', async () => {
+  it('layout without templatePage takes the page that holds the content best', () => {
+    const body = createText({ text: 'First point\nSecond point', role: 'body', x: 100, y: 400 })
+    const d = doc(
+      [page('a', [placeholder('title', 'Intro')]), page('b', [placeholder('title', 'Mine'), body])],
+      'deck',
+    )
+    expect(rankLayouts(d, template, 1)[0]).toBe(1)
+    const step = templatePageStep(d, template, { page: 1, layout: true }, 0)
+    expect(step).toMatchObject({ report: { layout: true, templatePage: 2, page: 1, added: 0 } })
+  })
+
+  it('page without templatePage is refused, never a whole-template apply', async () => {
     const d = doc([page('a', [placeholder('title', 'Mine')])], 'deck')
-    for (const input of [{ page: 0 }, { layout: true }, { page: 0, layout: true }])
-      expect(
-        await fittedTemplatePageStep(
-          () => d,
-          template,
-          input,
-          0,
-          async (run) => run(),
-        ),
-      ).toEqual({ error: 'page and layout need templatePage' })
+    expect(
+      await fittedTemplatePageStep(
+        () => d,
+        template,
+        { page: 0 },
+        0,
+        async (run) => run(),
+      ),
+    ).toEqual({ error: 'page needs templatePage or layout' })
+    expect(
+      await fittedTemplatePageStep(
+        () => d,
+        template,
+        { page: 7, layout: true },
+        0,
+        async (run) => run(),
+      ),
+    ).toEqual({ error: 'page out of range (0-0)' })
     expect(
       await fittedTemplatePageStep(
         () => d,

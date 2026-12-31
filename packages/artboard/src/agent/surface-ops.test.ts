@@ -387,6 +387,18 @@ const CASES: [string, unknown[], () => void][] = [
     },
   ],
   [
+    'tableToInfographic',
+    [
+      { op: 'setTableCell', id: 'tbl', row: 0, col: 0, text: 'Plan' },
+      { op: 'setTableCell', id: 'tbl', row: 1, col: 0, text: 'Build' },
+      { op: 'tableToInfographic', id: 'tbl' },
+    ],
+    () => {
+      expect(el('tbl')).toBeUndefined()
+      expect(JSON.stringify(editor.doc.pages[0]!.elements)).toContain('basic-list')
+    },
+  ],
+  [
     'tableMerge',
     [{ op: 'tableMerge', id: 'tbl', kind: 'merge-right', row: 0, col: 0 }],
     () => expect(el<TableElement>('tbl').rows[0]!.cells[0]!.colSpan).toBe(2),

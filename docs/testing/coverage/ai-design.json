@@ -936,6 +936,17 @@
       "note": "the CASES row setTableStyle of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
     },
     {
+      "id": "op.tableToInfographic",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/table-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it",
+        "packages/artboard/src/agent/table-infographic.test.ts › a layout that would lose text is refused, naming those that suit"
+      ],
+      "status": "covered",
+      "note": "the CASES row tableToInfographic of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
       "id": "op.addComment",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/comment-ops.ts",

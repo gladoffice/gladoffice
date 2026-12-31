@@ -13,7 +13,7 @@ import { sampleId } from '../utils/sample'
 import { putKept } from '../utils/take-template'
 import { inlineTemplatePage } from '../utils/inlineImages'
 import { isGenerated } from '../site/standard'
-import { keepContent, type KeepResult } from './apply'
+import { keepContent, rankLayouts, type KeepResult } from './apply'
 import type { LineMeasurer } from './fit'
 
 type Pages = Pick<ArtboardDocument, 'width' | 'height' | 'pages'>
@@ -73,6 +73,20 @@ function linkToDocument(page: Page, template: Pages, doc: ArtboardDocument): voi
   })
 }
 
+interface PageCall {
+  templatePage?: unknown
+  page?: unknown
+  layout?: unknown
+}
+
+/** the call with its template page: for `layout` without one, the one that holds the content best */
+function withPage(doc: ArtboardDocument, template: Pages, input: PageCall, current: number) {
+  const at = Number(input.page ?? current)
+  return input.templatePage === undefined && input.layout === true && doc.pages[at]
+    ? { ...input, templatePage: rankLayouts(doc, template, at)[0]! + 1 }
+    : input
+}
+
 /** what the agent's and the CLI's one-page call does, before it is committed */
 export interface TemplatePageStep {
   /** the page shown afterwards */
@@ -92,21 +106,22 @@ export interface TemplatePageStep {
  * --template-page` (docs/spec/agent-editors.md, One template page): page `templatePage`
  * (from 1) of the template added after page `page` (an index; `current` when not given;
  * an empty page is replaced), or with `layout` that page's layout on page `page`, keeping
- * its content. An error message instead when the call cannot be done.
+ * its content; `layout` without `templatePage` takes the page that holds the content best. An
+ * error message instead when the call cannot be done.
  */
 export function templatePageStep(
   doc: ArtboardDocument,
   template: Pages & { category?: string },
-  input: { templatePage?: unknown; page?: unknown; layout?: unknown },
+  input: PageCall,
   current: number,
   measurer?: LineMeasurer,
 ): TemplatePageStep | { error: string } {
-  const n = Number(input.templatePage) - 1
-  const pageError = templatePageError(template, n)
-  if (pageError) return { error: `templatePage: ${pageError}` }
   const at = input.page === undefined ? current : Number(input.page)
   if (!Number.isInteger(at) || !doc.pages[at])
     return { error: `page out of range (0-${doc.pages.length - 1})` }
+  const n = Number(withPage(doc, template, input, current).templatePage) - 1
+  const pageError = templatePageError(template, n)
+  if (pageError) return { error: `templatePage: ${pageError}` }
   if (input.layout !== true) {
     const answer = (replaced: boolean) => ({
       index: replaced ? at : at + 1,
@@ -140,6 +155,7 @@ export function templatePageStep(
     report: {
       applied: true,
       layout: true,
+      templatePage: n + 1,
       page: at,
       moved: kept.moved,
       added: kept.added,
@@ -155,20 +171,19 @@ export function templatePageStep(
  * `templatePageStep` with the text measured as `fit` measures it (the editor's fonts, or the
  * CLI's estimate): `fit` runs the step twice at most, as `keepFitted` does. Null when `fit`
  * gives up (Slide Master view opened meanwhile); undefined when the call names no
- * `templatePage` (the whole template is applied), an error when it names `page` or `layout`
- * without one (never a silent whole-template apply).
+ * `templatePage` (the whole template is applied), an error when it names `page` alone (never a
+ * silent whole-template apply).
  */
 export async function fittedTemplatePageStep(
   doc: () => ArtboardDocument,
   template: Pages & { category?: string },
-  input: { templatePage?: unknown; page?: unknown; layout?: unknown },
+  input: PageCall,
   current: number,
   fit: (run: (measurer?: LineMeasurer) => KeepResult | null) => Promise<KeepResult | null>,
 ): Promise<TemplatePageStep | { error: string } | null | undefined> {
-  if (input.templatePage === undefined) {
-    const partial = input.page !== undefined || input.layout !== undefined
-    return partial ? { error: 'page and layout need templatePage' } : undefined
-  }
+  if (input.templatePage === undefined && input.layout !== true)
+    return input.page !== undefined ? { error: 'page needs templatePage or layout' } : undefined
+  input = withPage(doc(), template, input, current)
   // the page's pictures inlined, as the editor's Add this page inlines them: the document
   // keeps them as data, which a saved file keeps; one that did not load is named in the
   // answer (a saved file would lose it), never a silent success

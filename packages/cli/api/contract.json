@@ -12216,6 +12216,24 @@
         },
         "group": "tables"
       },
+      "tableToInfographic": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "layout": {
+            "enum": [
+              "chart",
+              "figures",
+              "timeline",
+              "cards"
+            ],
+            "type": "string"
+          }
+        },
+        "group": "tables"
+      },
       "transcribeCaptions": {
         "fields": {
           "from": {

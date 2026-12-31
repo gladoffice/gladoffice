@@ -46,8 +46,10 @@ import {
   pageRef,
   paragraphs,
   fontName,
+  relayIn,
   type OpRecord,
 } from './op-common'
+import { INFOGRAPHIC_LAYOUTS, infographicsOf, tableToInfographic } from './table-infographic'
 
 /**
  * Table and chart ops of the design catalog (design-ops.ts): Insert › Table and Chart,
@@ -195,6 +197,18 @@ export const TABLE_OP_SCHEMAS = {
       banded: z.boolean().optional().describe('body rows alternate'),
     })
     .describe('A table style and its header row and banded rows options'),
+  tableToInfographic: z
+    .object({
+      op: z.literal('tableToInfographic'),
+      id: elementId,
+      layout: z
+        .enum(INFOGRAPHIC_LAYOUTS)
+        .optional()
+        .describe('default: the first that holds all the table says'),
+    })
+    .describe(
+      'Replace a table with an infographic of native elements in the colours of the page: charts of its numbers, large figures with labels, a timeline (rows by date or time) or cards. Refused, naming the layouts that suit, when text would be lost. Returns the new id',
+    ),
   addChart: z
     .object({
       op: z.literal('addChart'),
@@ -391,6 +405,21 @@ export function applyTableOp(doc: ArtboardDocument, op: TableOp): OpRecord {
       if (op.banded !== undefined) look.banded = op.banded
       if (op.header !== undefined || op.banded !== undefined) t.look = look
       return { op: op.op, id: t.id }
+    }
+    case 'tableToInfographic': {
+      const t = table(doc, op.id)
+      const { page } = element(doc, op.id)
+      const made = tableToInfographic(doc, page, t.id, op.layout)
+      if (!made) {
+        const suits = infographicsOf(doc, page, t.id).map((i) => i.layout)
+        throw new OpError(
+          suits.length
+            ? `"${op.layout}" does not suit this table: use ${suits.join(', ')}`
+            : 'no infographic suits this table: it needs 2 to 8 rows with labels, or columns of numbers',
+        )
+      }
+      relayIn(doc, page)
+      return { op: op.op, id: t.id, created: made.element.id, layout: made.layout }
     }
     case 'addChart': {
       const at = pageIndex(doc, op.page)

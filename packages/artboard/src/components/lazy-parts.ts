@@ -43,6 +43,10 @@ export const lazyParts = {
   lineControls: lazyPart(() => import('./toolbar/LineControls.svelte')),
   // a selected SmartArt diagram's node panel (docs/spec/smartart.md, Node panel)
   smartArtControls: lazyPart(() => import('./toolbar/SmartArtControls.svelte')),
+  // the infographics a selected table can become (design-objects.md, A table as an infographic),
+  // and the Layout menu's suggestions (design-editing.md, Suggested layouts)
+  infographics: lazyPart(() => import('./pickers/TableInfographics.svelte')),
+  suggestedLayouts: lazyPart(() => import('./pickers/SuggestedLayouts.svelte')),
   // a selected map's panel and the map code and data it loads (docs/spec/map-element.md, 4)
   mapControls: lazyPart(() => import('../map/MapControls.svelte')),
   showMenu: lazyPart(() => import('./toolbar/ShowMenu.svelte')),
