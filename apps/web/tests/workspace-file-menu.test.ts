@@ -451,6 +451,11 @@ it('an item taken just as the tab’s close was decided still opens apart', asyn
   vi.doUnmock('../src/lib/library-fallback')
 })
 
+it('without a client id the File menu offers no cloud storage', () => {
+  // docs/spec/cloud-storage.md, 1
+  expect(workspace.fileMenuState(workspace.createTab('code', csv))).not.toHaveProperty('cloud')
+})
+
 it('the File menu offers Open folder… only in the desktop app', async () => {
   // docs/spec/shell.md, New and Open with › Open folder…; gladdoc.md, Folder form
   const tab = workspace.createTab('code', csv)

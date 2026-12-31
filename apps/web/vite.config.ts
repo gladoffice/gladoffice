@@ -37,6 +37,7 @@ import { relativeHeadHash } from './config/svelte-head-hash'
 import { staticOutput } from './config/static-output'
 import { DESKTOP_APP_ORIGINS, contentSite, productionAppOrigins } from './config/usercontent'
 import { devContentPages, usercontentSite } from './config/usercontent-site'
+import { cloudStorage, cloudStorageSetup } from './config/cloud-storage'
 import {
   appRoot,
   feature3d,
@@ -79,6 +80,8 @@ const preloads = trimPreloads()
 // the production site, whose origin the content site's pages accept (config/usercontent.ts)
 const siteUrl = templateSiteBase(process.env.GLADOFFICE_SITE_URL ?? DEFAULT_SITE_URL)
 
+const cloud = cloudStorageSetup(process.env, siteUrl)
+
 export default defineConfig(({ command }) => ({
   root: appRoot,
   base: './',
@@ -117,6 +120,8 @@ export default defineConfig(({ command }) => ({
     }),
     // the content origin's pages: dist-usercontent/, and a local server on the port + 10
     usercontentSite(resolve(repoRoot, 'dist-usercontent'), siteUrl),
+    // before staticOutput, which lists what is in dist
+    cloudStorage(outDir, resolve(repoRoot, 'dist-drive'), cloud),
     // JSON-LD, sitemap.xml and the .glad JSON Schema (docs/spec/architecture.md, Site metadata)
     siteMeta({
       siteUrl: templateSiteBase(process.env.GLADOFFICE_SITE_URL ?? DEFAULT_SITE_URL),
@@ -180,6 +185,8 @@ export default defineConfig(({ command }) => ({
       process.env.GLADOFFICE_FEATURE_BETA_FORMATS === 'on' ? 'on' : 'off',
     ),
     __GLADOFFICE_FEATURE_LIVING__: JSON.stringify(featureLiving ? 'on' : 'off'),
+    // Google Drive, null without a client id (docs/spec/cloud-storage.md, 1)
+    __GLADOFFICE_CLOUD_STORAGE__: JSON.stringify(cloud?.app ?? null),
     'import.meta.env.GLADOFFICE_VERSION': JSON.stringify(buildVersion(repoRoot)),
     // the OCR language files' content-named folder: its pinned name, not one computed from the
     // files, since `vite preview` in the browser jobs loads this config without the pdf pack

@@ -818,6 +818,8 @@ export default {
   versionHistory: 'Historie verzí',
   versionHistoryMenu: 'Historie verzí…',
   openFolderMenu: 'Otevřít složku…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'Zatím žádné verze. Při každém uložení tohoto dokumentu se na tomto zařízení uchová jedna verze.',
   versionPreview: 'Náhled',

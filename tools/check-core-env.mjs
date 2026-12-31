@@ -61,6 +61,7 @@ const CORE = [
   'scene3d-core',
   'sheets-core',
   'subtitles-core',
+  'cloud-storage',
   ...ENGINES,
 ]
 

@@ -854,6 +854,8 @@ export const en = {
   versionHistory: 'Version history',
   versionHistoryMenu: 'Version history…',
   openFolderMenu: 'Open folder…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone: 'No versions yet. Each save of this document keeps one here, on this device.',
   versionPreview: 'Preview',
   versionCompare: 'Compare with current',

@@ -42,6 +42,7 @@ export const SOURCES = [
   'apps/styles-site/src/i18n/zh.ts',
   'apps/web/site/zh.ts',
   'apps/web/src/i18n/zh.ts',
+  'apps/web/src/cloud/locales/zh.ts',
   'packages/ai-web/src/agent-attachments-locales/zh.ts',
   'packages/ai-web/src/agent-panel-locales/zh.ts',
   'packages/ai-web/src/agent-panel-pdf-preset-locales/zh.ts',

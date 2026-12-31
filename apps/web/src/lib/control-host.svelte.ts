@@ -4,6 +4,7 @@
 import {
   isChangedOnDisk,
   mimeTypeForName,
+  PlatformError,
   platform,
   type DesignBlank,
   type EditorKind,
@@ -176,7 +177,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       return named(createTab(category.kind, undefined, undefined, activate, undefined, blank))
     },
     async open(recentId, show, editor) {
-      const file = await platform.files.get(recentId, { ask: true })
+      const file = await platform.files.get(recentId, { ask: true, agent: true })
       if (!file) return undefined
       const kind = openWith(file.name, editor)
       // the file's tab is reused whatever the kind; switching it reopens the tab, which the
@@ -330,6 +331,9 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       })
       // the person decides about another program's changes (shell.md, A file changed on disk)
       if (isChangedOnDisk(failure)) throw new ControlError('stale', failure.message)
+      // nor does an AI send to the user's cloud storage (cloud-storage.md, 2)
+      if (failure instanceof PlatformError && failure.params.cloud)
+        throw new ControlError('invalid', failure.message)
       // the Info fields the sound file could not hold, named (One save rule)
       const dropped = tab.infoDropped?.length ? { infoDropped: tab.infoDropped } : {}
       // a copy is named itself; the tab stays on its own file

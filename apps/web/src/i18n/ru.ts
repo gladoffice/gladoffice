@@ -829,6 +829,8 @@ export default {
   versionHistory: 'История версий',
   versionHistoryMenu: 'История версий…',
   openFolderMenu: 'Открыть папку…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'Версий пока нет. При каждом сохранении документа в историю на этом устройстве добавляется его версия.',
   versionPreview: 'Предварительный просмотр',

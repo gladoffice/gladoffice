@@ -834,6 +834,8 @@ export default {
   versionHistory: 'Versiegeschiedenis',
   versionHistoryMenu: 'Versiegeschiedenis…',
   openFolderMenu: 'Map openen…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'Er zijn nog geen versies. Telkens wanneer je dit document opslaat, wordt er een versie op dit apparaat bewaard.',
   versionPreview: 'Voorbeeld',
