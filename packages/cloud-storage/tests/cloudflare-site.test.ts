@@ -102,6 +102,23 @@ it('a Worker this document did not publish is not written over without a word', 
   expect(cloud.visit('my-bakery', '/index.html')!.text).toBe('other')
 })
 
+it('a document’s word alone does not write over a Worker GladOffice did not make', async () => {
+  for (const tags of [null, ['shop']]) {
+    cloud.scripts.set('my-bakery', { files: {}, config: {}, on: true, tags })
+    const error = await failure(publish({ published: own }))
+    expect([error?.reason, error?.placed]).toEqual(['taken', undefined])
+    expect(cloud.log.filter((line) => !line.startsWith('GET '))).toEqual([])
+  }
+  expect((await publish({ published: own, replace: true })).uploaded).toBe(4)
+  expect((await publish({ published: own })).uploaded).toBe(0)
+})
+
+it('the export’s notes for developers stay off the web', async () => {
+  const done = await publish({ files: site({ 'README.md': '# Bakery, draft 3 for the bank' }) })
+  expect(done).toMatchObject({ files: 4, uploaded: 4 })
+  expect(cloud.visit('my-bakery', '/README.md')).toBeUndefined()
+})
+
 it('the account is the one named, the document’s, or the only one', async () => {
   const other = 'b'.repeat(32)
   cloud.accounts.push(other)
