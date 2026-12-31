@@ -440,7 +440,6 @@ export default {
   importAnimations: 'الرسوم المتحركة',
   importSlides: 'الانتقالات وإعدادات الشرائح',
   importObjects: 'المخططات (أصبحت الآن صورًا) والكائنات غير المدعومة',
-  importComments: 'سلاسل التعليقات (تبقى في الملف ولا تُعرض)',
   agentDock: 'مساعد الذكاء الاصطناعي',
   agentDockOpen: 'فتح مساعد الذكاء الاصطناعي',
   agentDockClose: 'إغلاق مساعد الذكاء الاصطناعي',

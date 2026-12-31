@@ -717,10 +717,19 @@ schema`.
 ### Threaded comments
 
 PowerPoint 365 keeps its comments in a part of its own (relationship `…/office/2018/10/relationships/comments`).
-They are not shown yet: the import report counts a slide's comments and replies
-(`comment.threaded`, lost), the strip says "Threaded comments (kept in the file, not shown)", and
-a save keeps the part. Acceptance: `the import report counts a slide's threaded comments of
-PowerPoint 365, and a save keeps them` (`packages/pptx-artboard/tests/comments.test.ts`).
+They open as comments marked `readOnly` (decision 2026-12-31): author (`ppt/authors.xml`), time as
+written (the file names no time zone), text, replies, and `resolved` for the statuses `resolved`
+and `closed`. A thread's place is `p188:pos`, from the corner of the shape it is on or of the slide;
+without one, the pane's own place. The Comments pane shows them without Delete, the comment ops
+refuse to answer, resolve or delete them, and `slides read --full`, `design read` and their MCP tools
+list them with `readOnly: true`. Likes, tasks and formats are not shown.
+
+A save leaves the part as it is, and it goes only with its slide. A page that comes without the part (a
+new file, or a deleted slide brought back after a save) has them written as classic comments, as
+replies are. In a `.glad` they are ordinary comments. Acceptance: `threads of PowerPoint 365 open
+read-only, and a save keeps their part` (`packages/pptx-artboard/tests/comments.test.ts`), `a thread of
+PowerPoint 365 has no Delete` (`CommentsPanel.test.ts`), `slides read --full lists the threads of
+PowerPoint 365 as read-only` (`packages/cli/tests/pptx.test.ts`).
 
 A person whose last comment goes, with it or with its slide, leaves the deck's author tables
 too, account included (`an author goes with the last comment of theirs, and the others stay`,

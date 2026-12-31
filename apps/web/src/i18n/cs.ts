@@ -451,7 +451,6 @@ export default {
   importAnimations: 'Animace',
   importSlides: 'Přechody a nastavení snímků',
   importObjects: 'Grafy (nyní obrázky) a nepodporované objekty',
-  importComments: 'Komentáře ve vláknech (zůstávají v souboru, nezobrazují se)',
   agentDock: 'Asistent AI',
   agentDockOpen: 'Otevřít asistenta AI',
   agentDockClose: 'Zavřít asistenta AI',

@@ -67,13 +67,14 @@ export function applyMoreOp(
 export function commentsOf(page: Page): { comments?: Record<string, unknown>[] } {
   if (!page.comments?.length) return {}
   return {
-    comments: page.comments.map(({ id, author, text, at, parent, resolved }) => ({
+    comments: page.comments.map(({ id, author, text, at, parent, resolved, readOnly }) => ({
       id,
       author,
       text,
       at,
       ...(parent ? { parent } : {}),
       ...(resolved ? { resolved } : {}),
+      ...(readOnly ? { readOnly } : {}),
     })),
   }
 }

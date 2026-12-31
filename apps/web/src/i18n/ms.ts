@@ -451,7 +451,6 @@ export default {
   importAnimations: 'Animasi',
   importSlides: 'Peralihan dan tetapan slaid',
   importObjects: 'Carta (kini imej) dan objek yang tidak disokong',
-  importComments: 'Komen berbenang (disimpan dalam fail, tidak dipaparkan)',
   agentDock: 'Pembantu AI',
   agentDockOpen: 'Buka pembantu AI',
   agentDockClose: 'Tutup pembantu AI',

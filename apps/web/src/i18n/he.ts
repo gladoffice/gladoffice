@@ -438,7 +438,6 @@ export default {
   importAnimations: 'הנפשות',
   importSlides: 'מעברים והגדרות שקופית',
   importObjects: 'תרשימים (כעת תמונות) ואובייקטים שאינם נתמכים',
-  importComments: 'שרשורי הערות (נשמרים בקובץ, לא מוצגים)',
   agentDock: 'עוזר AI',
   agentDockOpen: 'פתיחת עוזר ה-AI',
   agentDockClose: 'סגירת עוזר ה-AI',

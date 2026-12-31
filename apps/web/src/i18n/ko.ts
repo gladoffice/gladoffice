@@ -445,7 +445,6 @@ export default {
   importAnimations: '애니메이션',
   importSlides: '화면 전환 및 슬라이드 설정',
   importObjects: '차트(이제 이미지) 및 지원되지 않는 개체',
-  importComments: '스레드 메모(파일에 그대로 남으며 표시되지 않음)',
   agentDock: 'AI 도우미',
   agentDockOpen: 'AI 도우미 열기',
   agentDockClose: 'AI 도우미 닫기',

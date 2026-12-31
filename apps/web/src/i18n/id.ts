@@ -451,7 +451,6 @@ export default {
   importAnimations: 'Animasi',
   importSlides: 'Transisi dan pengaturan slide',
   importObjects: 'Bagan (sekarang berupa gambar) dan objek yang tidak didukung',
-  importComments: 'Utas komentar (tetap ada di file, tidak ditampilkan)',
   agentDock: 'Asisten AI',
   agentDockOpen: 'Buka asisten AI',
   agentDockClose: 'Tutup asisten AI',

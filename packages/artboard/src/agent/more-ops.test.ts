@@ -118,6 +118,15 @@ describe('comment ops', () => {
     expect(thread[0]!.resolved).toBeUndefined()
     const gone = ok(applyDesignOps(nested.doc, [{ op: 'deleteComment', comment: 'c1' }]))
     expect(gone.doc.pages[0]!.comments).toBeUndefined()
+    doc.pages[0]!.comments![0]!.readOnly = true
+    for (const op of [
+      { op: 'replyComment', comment: 'r1', text: 'No' },
+      { op: 'resolveComment', comment: 'c1' },
+      { op: 'deleteComment', comment: 'c1' },
+    ]) {
+      doc.pages[0]!.comments![1]!.readOnly = true
+      expect(failure(applyDesignOps(doc, [op as never]))).toMatch(/can only be read/)
+    }
     expect(failure(applyDesignOps(doc, [{ op: 'deleteComment', comment: 'nope' }]))).toMatch(
       /no comment "nope"/,
     )

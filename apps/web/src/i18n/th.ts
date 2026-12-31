@@ -441,7 +441,6 @@ export default {
   importAnimations: 'ภาพเคลื่อนไหว',
   importSlides: 'การเปลี่ยนสไลด์และการตั้งค่าสไลด์',
   importObjects: 'แผนภูมิ (ตอนนี้เป็นรูปภาพ) และวัตถุที่ไม่รองรับ',
-  importComments: 'ข้อคิดเห็นแบบเธรด (เก็บไว้ในไฟล์ แต่ไม่แสดง)',
   agentDock: 'ผู้ช่วย AI',
   agentDockOpen: 'เปิดผู้ช่วย AI',
   agentDockClose: 'ปิดผู้ช่วย AI',

@@ -46,6 +46,7 @@ export function sanitizeComments(p: Record<string, unknown>): void {
   for (const c of kept) {
     if (c.parent !== undefined && typeof c.parent !== 'string') delete c.parent
     if (c.resolved !== undefined && c.resolved !== true) delete c.resolved
+    delete c.readOnly
   }
   if (kept.length) p.comments = kept
   else delete p.comments

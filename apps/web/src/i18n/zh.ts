@@ -428,7 +428,6 @@ export default {
   importAnimations: '动画',
   importSlides: '切换效果和幻灯片设置',
   importObjects: '图表（现为图片）和不支持的对象',
-  importComments: '对话式批注（保留在文件中，不显示）',
   agentDock: 'AI助手',
   agentDockOpen: '打开AI助手',
   agentDockClose: '关闭AI助手',

@@ -457,7 +457,6 @@ export default {
   importAnimations: 'Animaties',
   importSlides: 'Overgangen en diainstellingen',
   importObjects: 'Grafieken (nu afbeeldingen) en niet-ondersteunde objecten',
-  importComments: 'Opmerkingenthreads (blijven in het bestand, worden niet weergegeven)',
   agentDock: 'AI-assistent',
   agentDockOpen: 'AI-assistent openen',
   agentDockClose: 'AI-assistent sluiten',

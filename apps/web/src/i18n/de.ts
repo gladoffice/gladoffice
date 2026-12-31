@@ -456,7 +456,6 @@ export default {
   importAnimations: 'Animationen',
   importSlides: 'Übergänge und Folieneinstellungen',
   importObjects: 'Diagramme (jetzt Bilder) und nicht unterstützte Objekte',
-  importComments: 'Kommentarthreads (bleiben in der Datei, werden nicht angezeigt)',
   agentDock: 'KI-Assistent',
   agentDockOpen: 'KI-Assistenten öffnen',
   agentDockClose: 'KI-Assistenten schließen',

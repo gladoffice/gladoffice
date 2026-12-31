@@ -521,6 +521,7 @@ export {
 } from './notes'
 import { unescapeXml } from './notes'
 export { isPresetShapeType } from './preset-shape-types'
+export { getCommentThreads, threadsPart, type CommentThread } from './glad/threaded-comments'
 export {
   getSlideComments,
   addSlideComment,

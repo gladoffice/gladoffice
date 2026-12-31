@@ -453,7 +453,6 @@ export default {
   importAnimations: 'Анимации',
   importSlides: 'Переходы и параметры слайдов',
   importObjects: 'Диаграммы (теперь изображения) и неподдерживаемые объекты',
-  importComments: 'Цепочки комментариев (остаются в файле, не отображаются)',
   agentDock: 'ИИ-помощник',
   agentDockOpen: 'Открыть ИИ-помощника',
   agentDockClose: 'Закрыть ИИ-помощника',

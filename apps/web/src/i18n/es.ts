@@ -455,7 +455,6 @@ export default {
   importAnimations: 'Animaciones',
   importSlides: 'Transiciones y ajustes de las diapositivas',
   importObjects: 'Gráficos (ahora imágenes) y objetos no compatibles',
-  importComments: 'Comentarios en hilos (se conservan en el archivo, no se muestran)',
   agentDock: 'Asistente de IA',
   agentDockOpen: 'Abrir el asistente de IA',
   agentDockClose: 'Cerrar el asistente de IA',

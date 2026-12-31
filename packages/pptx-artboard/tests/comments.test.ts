@@ -2,9 +2,10 @@
 // Comments (docs/spec/editors.md, Comments).
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { createDocument, createPage } from '@gladoffice/artboard/model'
+import { createDocument, createPage, createShape } from '@gladoffice/artboard/model'
 import { getSlideComments, openPptx } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
+import { readGlad, writeGlad } from '@gladoffice/artboard/export/glad-package'
 import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 
 const comment = (id: string, author: string, text: string, x: number, y: number) => ({
@@ -17,16 +18,26 @@ const comment = (id: string, author: string, text: string, x: number, y: number)
 })
 
 describe('comments', () => {
-  it("the import report counts a slide's threaded comments of PowerPoint 365, and a save keeps them", async () => {
+  it('threads of PowerPoint 365 open read-only, and a save keeps their part', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Threads' })
     doc.pages = [createPage(), createPage()]
+    doc.pages[1]!.elements = [createShape({ x: 400, y: 200, width: 300, height: 100 })]
     const zip = unzipSync((await exportPptx(doc)).bytes)
     const part = 'ppt/comments/modernComment_100_0.xml'
-    const cm = (id: string, replies: string) =>
-      `<p188:cm id="{${id}}" authorId="{A}" created="2026-12-01T09:00:00.000">${replies}<p188:txBody><a:bodyPr/><a:p><a:r><a:t>Why?</a:t></a:r></a:p></p188:txBody></p188:cm>`
-    const reply = '<p188:reply id="{R}" authorId="{A}" created="2026-12-01T10:00:00.000"/>'
+    const spid = /<p:sp>[\s\S]*?<p:cNvPr id="(\d+)"/.exec(
+      strFromU8(zip['ppt/slides/slide2.xml']!),
+    )![1]
+    const body = (...lines: string[]) =>
+      `<p188:txBody><a:bodyPr/>${lines.map((l) => `<a:p><a:r><a:t>${l}</a:t></a:r></a:p>`).join('')}</p188:txBody>`
+    const cm = (id: string, status: string, inner: string) =>
+      `<p188:cm id="{${id}}" authorId="{A}"${status} created="2026-12-01T09:00:00.000">${inner}</p188:cm>`
+    const reply = `<p188:reply id="{R}" authorId="{b}" created="2026-12-01T10:00:00.000">${body('Because')}</p188:reply>`
+    const onShape = `<ac:deMkLst><pc:sldMk cId="1" sldId="257"/><ac:spMk id="${spid}" creationId="{0}"/></ac:deMkLst><p188:pos x="63500" y="31750"/>`
+    zip['ppt/authors.xml'] = strToU8(
+      '<p188:authorLst><p188:author id="{A}" name="Ada &amp; Co" userId="a"/><p188:author id="{B}" name="Bo" userId="b"/></p188:authorLst>',
+    )
     zip[part] = strToU8(
-      `<p188:cmLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:p188="http://schemas.microsoft.com/office/powerpoint/2018/8/main">${cm('1', `<p188:replyLst>${reply}</p188:replyLst>`)}${cm('2', '')}</p188:cmLst>`,
+      `<p188:cmLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:p188="http://schemas.microsoft.com/office/powerpoint/2018/8/main">${cm('1', ' status="resolved"', `${onShape}<p188:replyLst>${reply}</p188:replyLst>${body('Why?', 'a &lt; b')}`)}${cm('2', '', body('Two'))}</p188:cmLst>`,
     )
     const rels = 'ppt/slides/_rels/slide2.xml.rels'
     zip[rels] = strToU8(
@@ -37,19 +48,49 @@ describe('comments', () => {
     )
     const bytes = zipSync(zip)
     const { doc: opened, report, source } = await importPptx(bytes)
-    expect(report.items).toContainEqual({
-      code: 'comment.threaded',
-      severity: 'lost',
-      slide: 1,
-      count: 3,
+    expect(report.items.filter((i) => i.code.startsWith('comment'))).toEqual([])
+    expect(opened.pages[0]!.comments).toBeUndefined()
+    const threads = opened.pages[1]!.comments!
+    const [root, answer, two] = threads
+    const at = '2026-12-01T09:00:00.000'
+    expect(threads).toHaveLength(3)
+    // 63,500 and 31,750 EMU from the shape's corner
+    expect(root).toMatchObject({ author: 'Ada & Co', text: 'Why?\na < b', at, x: 410, y: 205 })
+    expect(root).toMatchObject({ resolved: true, readOnly: true })
+    expect(answer).toMatchObject({
+      author: 'Bo',
+      text: 'Because',
+      parent: root!.id,
+      readOnly: true,
     })
-    expect(report.items.filter((i) => i.slide === 0 && i.code.startsWith('comment'))).toEqual([])
+    expect(two).toMatchObject({ text: 'Two', readOnly: true })
+    expect(two!.resolved).toBeUndefined()
+
     const base: PptxBase = { bytes, source, snapshot: structuredClone(opened) }
-    opened.pages[1]!.comments = [comment('c', 'Grace', 'a new one', 300, 300)]
+    opened.pages[1]!.comments = [...threads, comment('c', 'Grace', 'a new one', 300, 300)]
     const saved = (await savePptxOnto(opened, base)).bytes
     expect(strFromU8(unzipSync(saved)[part]!)).toBe(strFromU8(zip[part]!))
-    // the new comment is at its own place, not looked for in the threaded part
-    expect((await importPptx(saved)).doc.pages[1]!.comments![0]).toMatchObject({ x: 300, y: 300 })
+    // the new comment is at its own place, and no thread is written a second time
+    const again = (await importPptx(saved)).doc.pages[1]!.comments!
+    expect(again).toHaveLength(4)
+    expect(again[0]).toMatchObject({ text: 'a new one', x: 300, y: 300 })
+
+    // the slide deleted, its part goes; brought back after that save, its words are written again
+    const without = { ...opened, pages: [opened.pages[0]!] }
+    const gone = await savePptxOnto(without, base)
+    expect(unzipSync(gone.bytes)[part]).toBeUndefined()
+    const back = await savePptxOnto(opened, {
+      bytes: gone.bytes,
+      source: gone.source,
+      snapshot: structuredClone(without),
+    })
+    const words = (await importPptx(back.bytes)).doc.pages[1]!.comments!.map((c) => c.text)
+    expect(words).toEqual(['Why?\na < b', 'Because', 'Two', 'a new one'])
+
+    // a .glad has no part of PowerPoint's: there they are ordinary comments
+    const glad = await readGlad(await writeGlad(opened))
+    expect(glad.pages[1]!.comments).toHaveLength(4)
+    expect(glad.pages[1]!.comments!.some((c) => 'readOnly' in c)).toBe(false)
   })
 
   it('comments round-trip through PowerPoint', async () => {

@@ -991,6 +991,9 @@ export interface PageComment {
   parent?: string
   /** a thread's first comment: the thread is resolved */
   resolved?: true
+  /** of a PowerPoint 365 thread, which the .pptx keeps in a part of its own that a save leaves as
+   * it is; not in a `.glad`, where the comment is an ordinary one */
+  readOnly?: true
 }
 
 /** a section of a deck (PowerPoint's Sections) */

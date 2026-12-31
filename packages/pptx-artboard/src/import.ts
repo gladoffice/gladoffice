@@ -53,7 +53,7 @@ import { readCustomShows } from './custom-shows'
 import { readShowAnimation, readShowLoop } from './show-props'
 import { EMU_PER_PX } from './units'
 import { partPath } from '@gladoffice/platform/part-path'
-import { readComments, threadedComments } from './comments'
+import { readComments, readThreads } from './comments'
 import {
   readEmbeddedFontFiles,
   readEmbeddedFonts,
@@ -393,12 +393,14 @@ async function importDeck(
     const notes = readNotes(archive, slide.path)
     if (notes) page.notes = notes
     const { comments, refs } = readComments(archive, slide.path, uid)
-    if (comments.length) {
-      page.comments = comments
-      from.comments = refs
-    }
-    for (let n = threadedComments(archive, slide.path); n > 0; n--)
-      note(ctx, 'comment.threaded', 'lost')
+    if (comments.length) from.comments = refs
+    const threads = readThreads(archive, slide.path, uid, (spid) =>
+      elements.find((e) => {
+        const ids = from.elements[e.id]
+        return Array.isArray(ids) && ids.includes(spid)
+      }),
+    )
+    if (comments.length || threads.length) page.comments = [...comments, ...threads]
     // what the deck brings was set by hand in PowerPoint: a style leaves it
     markImported(page)
     return page

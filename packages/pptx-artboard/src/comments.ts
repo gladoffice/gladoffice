@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * PowerPoint's classic comments ⇄ Page.comments (docs/spec/editors.md, Comments).
+ * PowerPoint's classic comments ⇄ Page.comments (docs/spec/editors.md, Comments), and the threads
+ * of PowerPoint 365, which are only read (docs/spec/pptx-mapping.md, Threaded comments).
  * A comment's p:pos is in 1/576 inch; the engine reads author, time and text, and the
  * position is read here from the same part.
  */
-import type { PageComment } from '@gladoffice/artboard/model'
+import type { CanvasElement, PageComment } from '@gladoffice/artboard/model'
 import {
   addSlideComment,
   deleteSlideComment,
+  getCommentThreads,
   getSlideComments,
+  threadsPart,
   type OpenedPptx,
   type PackageArchive,
 } from '@gladoffice/pptx-engine'
@@ -23,20 +26,44 @@ export interface CommentRef {
 
 const EMU_PER_POS = 914400 / 576
 const COMMENTS_REL = /\/officeDocument\/(?:2006\/)?relationships\/comments$/
-const THREADED_REL = /\/office\/2018\/10\/relationships\/comments$/
 
-function commentsPart(archive: PackageArchive, slidePath: string, type = COMMENTS_REL) {
+function commentsPart(archive: PackageArchive, slidePath: string) {
   for (const rel of archive.readRels(slidePath).values()) {
-    if (type.test(rel.type)) return partPath(slidePath, rel.target)
+    if (COMMENTS_REL.test(rel.type)) return partPath(slidePath, rel.target)
   }
   return null
 }
 
-/** how many comments and replies of PowerPoint 365 the slide has: they stay in the file, unseen */
-export function threadedComments(archive: PackageArchive, slidePath: string): number {
-  const part = commentsPart(archive, slidePath, THREADED_REL)
-  const xml = (part && archive.readText(part)) || ''
-  return xml.match(/<\w+:(?:cm|reply)\b/g)?.length ?? 0
+/** the slide's threads of PowerPoint 365, read-only; `shapeOf` finds the element of a shape id */
+export function readThreads(
+  archive: PackageArchive,
+  slidePath: string,
+  newId: () => string,
+  shapeOf: (spid: number) => CanvasElement | undefined,
+): PageComment[] {
+  return getCommentThreads(archive, slidePath).flatMap((thread, n) => {
+    const { shape, pos, replies, resolved } = thread
+    const el = shape === undefined ? undefined : shapeOf(shape)
+    // without a place, the pane's own: an element's top-right corner, else a staggered spot
+    const spot = pos
+      ? {
+          x: (el?.x ?? 0) + Math.round(pos.x / EMU_PER_PX),
+          y: (el?.y ?? 0) + Math.round(pos.y / EMU_PER_PX),
+        }
+      : el
+        ? { x: el.x + el.width, y: el.y }
+        : { x: 20 + (n % 8) * 24, y: 20 + (n % 8) * 24 }
+    const comment = ({ author, text, at }: { author: string; text: string; at: string }) => ({
+      id: newId(),
+      author,
+      text,
+      at,
+      ...spot,
+      readOnly: true as const,
+    })
+    const root: PageComment = { ...comment(thread), ...(resolved ? { resolved } : {}) }
+    return [root, ...replies.map((r) => ({ ...comment(r), parent: root.id }))]
+  })
 }
 
 const key = (r: CommentRef) => `${r.authorId}:${r.idx}`
@@ -107,10 +134,13 @@ export function writeComments(
   before: Record<string, CommentRef> = {},
 ): Record<string, CommentRef> {
   const refs: Record<string, CommentRef> = {}
+  // a thread is in its own part, which stays; where a page came without it, it is written here
+  const threaded = threadsPart(opened.archive, opened.deck.slides[index]!.path) !== null
   const keep = new Set((comments ?? []).map((c) => c.id))
   for (const [id, ref] of Object.entries(before))
     if (!keep.has(id)) deleteSlideComment(opened, index, ref)
   for (const c of comments ?? []) {
+    if (c.readOnly && threaded) continue
     const ref = before[c.id] ?? addComment(opened, index, c)
     if (ref) refs[c.id] = ref
   }
