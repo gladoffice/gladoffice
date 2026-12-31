@@ -83,5 +83,5 @@ export default {
   'Build command': 'Команда сборки',
   'Root directory': 'Корневой каталог',
   'Articles changed in the repository, left as they are: {count}':
-    'Articles changed in the repository, left as they are: {count}',
+    'Статьи, изменённые в репозитории и оставленные как есть: {count}',
 } satisfies Record<keyof typeof en, string>

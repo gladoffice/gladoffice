@@ -179,13 +179,13 @@ export default {
   externalHeading: 'Nội dung bên ngoài trong tài liệu',
   externalText:
     'GladOffice không tải ảnh mà tài liệu liên kết từ các trang khác. Ứng dụng hiển thị một khung giữ chỗ hoặc liên kết, nên khi mở tài liệu, ứng dụng không kết nối tới trang nào khác. Nội dung bạn tự nhúng trong Design, Website & App và Slides, ví dụ video hoặc bản đồ, chỉ được tải từ trang nguồn khi bạn bấm Xem trước. Trang web đã xuất sẽ tải nội dung này như thường lệ. Khi bạn ký tài liệu có dấu thời gian, chỉ dấu vân tay của chữ ký được gửi đến máy chủ cấp dấu thời gian do bạn chỉ định.',
-  publishHeading: 'Publishing a website',
+  publishHeading: 'Xuất bản trang web',
   publishText:
-    'When you press Publish, GladOffice sends the website’s files and your access token straight from your device to the service you chose, Cloudflare or GitHub, and to no one else. Nothing is sent before that. Anyone can open the published site, and everyone can see the files of a public repository.',
+    'Khi bạn nhấn Xuất bản, GladOffice gửi các tệp của trang web và token truy cập của bạn thẳng từ thiết bị của bạn tới dịch vụ bạn đã chọn, Cloudflare hoặc GitHub, và không gửi cho ai khác. Trước đó không có gì được gửi đi. Ai cũng mở được trang đã xuất bản, và mọi người đều xem được các tệp của một kho lưu trữ công khai.',
   publishToken:
-    'The token is never part of a document or a settings backup. In the desktop app it is kept in your system’s keychain or, when there is none, only until you close the app. In the web app, which publishes only to GitHub, it is kept in memory until you close or reload the page or, if you choose to remember it, unencrypted in this browser until you clear the site’s data. Forget token removes it at any time.',
+    'Token không bao giờ nằm trong tài liệu hay bản sao lưu cài đặt. Trong ứng dụng máy tính, token được giữ trong chuỗi khóa của hệ thống hoặc, khi không có chuỗi khóa, chỉ đến khi bạn đóng ứng dụng. Trong ứng dụng web, vốn chỉ xuất bản lên GitHub, token được giữ trong bộ nhớ đến khi bạn đóng hoặc tải lại trang hoặc, nếu bạn chọn ghi nhớ, được lưu không mã hóa trong trình duyệt này đến khi bạn xóa dữ liệu của trang. “Quên token” xóa token bất cứ lúc nào.',
   publishKept:
-    'The document remembers where the website is: for Cloudflare the account, name and address, for GitHub the repository, branch and folder. The repository also holds the document’s internal id and a list of the website’s files.',
+    'Tài liệu ghi nhớ trang web nằm ở đâu: với Cloudflare là tài khoản, tên và địa chỉ, với GitHub là kho lưu trữ, nhánh và thư mục. Kho lưu trữ cũng chứa ID nội bộ của tài liệu và danh sách các tệp của trang web.',
   logsHeading: 'Nhật ký máy chủ',
   logsText:
     'Trang web gồm các trang tĩnh được lưu trữ trên Cloudflare; chúng tôi không vận hành máy chủ riêng nào và không lưu nhật ký truy cập. Để cung cấp các trang và ngăn chặn tấn công, Cloudflare xử lý thông tin kỹ thuật của mỗi lượt truy cập (như địa chỉ IP và thông tin trình duyệt, cùng cookie bảo mật khi cần) theo {cloudflarePolicy}, không nằm dưới sự kiểm soát của chúng tôi. Chúng tôi đã tắt mọi tính năng thống kê tùy chọn của Cloudflare (như Web Analytics và thông tin chuyên sâu về hiệu suất trình duyệt), và các trang của chúng tôi không chứa bất kỳ tập lệnh phân tích nào; bảng điều khiển chỉ hiển thị các số liệu tổng cộng tích hợp sẵn của nền tảng, không bao giờ hiển thị từng khách truy cập.',

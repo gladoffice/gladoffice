@@ -175,13 +175,13 @@ export default {
   externalHeading: 'เนื้อหาภายนอกในเอกสาร',
   externalText:
     'แอปจะไม่โหลดรูปภาพที่เอกสารอ้างถึงจากไซต์อื่น GladOffice จะแสดงตัวยึดตำแหน่งหรือลิงก์แทน การเปิดเอกสารจึงไม่ติดต่อไซต์อื่น เนื้อหาที่คุณฝังเองใน Design, Website & App และ Slides เช่น วิดีโอหรือแผนที่ จะโหลดจากไซต์ต้นทางหลังจากกด “แสดงตัวอย่าง” เท่านั้น เว็บไซต์ที่คุณส่งออกจะโหลดเนื้อหาดังกล่าวตามปกติ เมื่อเซ็นเอกสารพร้อมประทับเวลา ระบบจะส่งเฉพาะค่าลายนิ้วมือดิจิทัลของลายเซ็นไปยังเซิร์ฟเวอร์ประทับเวลาที่คุณระบุ',
-  publishHeading: 'Publishing a website',
+  publishHeading: 'การเผยแพร่เว็บไซต์',
   publishText:
-    'When you press Publish, GladOffice sends the website’s files and your access token straight from your device to the service you chose, Cloudflare or GitHub, and to no one else. Nothing is sent before that. Anyone can open the published site, and everyone can see the files of a public repository.',
+    'เมื่อคุณกด “เผยแพร่” GladOffice จะส่งไฟล์ของเว็บไซต์และโทเค็นการเข้าถึงของคุณจากอุปกรณ์ของคุณตรงไปยังบริการที่คุณเลือก คือ Cloudflare หรือ GitHub และไม่ส่งให้ใครอื่น ก่อนหน้านั้นจะไม่มีการส่งสิ่งใด ใครก็เปิดเว็บไซต์ที่เผยแพร่แล้วได้ และทุกคนเห็นไฟล์ของรีโพซิทอรีสาธารณะได้',
   publishToken:
-    'The token is never part of a document or a settings backup. In the desktop app it is kept in your system’s keychain or, when there is none, only until you close the app. In the web app, which publishes only to GitHub, it is kept in memory until you close or reload the page or, if you choose to remember it, unencrypted in this browser until you clear the site’s data. Forget token removes it at any time.',
+    'โทเค็นจะไม่เป็นส่วนหนึ่งของเอกสารหรือข้อมูลสำรองการตั้งค่า ในแอปเดสก์ท็อป โทเค็นจะเก็บไว้ในพวงกุญแจของระบบ หรือถ้าไม่มี จะเก็บไว้จนกว่าคุณจะปิดแอปเท่านั้น ในเว็บแอปซึ่งเผยแพร่ไปยัง GitHub เท่านั้น โทเค็นจะอยู่ในหน่วยความจำจนกว่าคุณจะปิดหรือโหลดหน้าใหม่ หรือถ้าคุณเลือกให้จำไว้ จะเก็บไว้ในเบราว์เซอร์นี้โดยไม่เข้ารหัสจนกว่าคุณจะล้างข้อมูลของเว็บไซต์ “ลืมโทเค็น” ลบโทเค็นได้ทุกเมื่อ',
   publishKept:
-    'The document remembers where the website is: for Cloudflare the account, name and address, for GitHub the repository, branch and folder. The repository also holds the document’s internal id and a list of the website’s files.',
+    'เอกสารจะจำว่าเว็บไซต์อยู่ที่ใด สำหรับ Cloudflare คือบัญชี ชื่อ และที่อยู่ สำหรับ GitHub คือรีโพซิทอรี บรานช์ และโฟลเดอร์ รีโพซิทอรียังเก็บ ID ภายในของเอกสารและรายการไฟล์ของเว็บไซต์ด้วย',
   logsHeading: 'บันทึกเซิร์ฟเวอร์',
   logsText:
     'เว็บไซต์ประกอบด้วยหน้าสแตติกที่โฮสต์บน Cloudflare เราไม่ได้รันเซิร์ฟเวอร์ของตนเองและไม่เก็บบันทึกการเข้าถึง เพื่อส่งหน้าเว็บและสกัดกั้นการโจมตี Cloudflare ประมวลผลรายละเอียดทางเทคนิคของการเข้าชมแต่ละครั้ง (เช่น ที่อยู่ IP และรายละเอียดเบราว์เซอร์ รวมถึงคุกกี้ความปลอดภัยเมื่อจำเป็น) ภายใต้{cloudflarePolicy} โดยการประมวลผลนี้ไม่อยู่ภายใต้การควบคุมของเรา เราปิดฟีเจอร์สถิติที่เลือกใช้ได้ทั้งหมดของ Cloudflare แล้ว (เช่น Web Analytics และข้อมูลเชิงลึกด้านประสิทธิภาพเบราว์เซอร์) และหน้าเว็บของเราไม่มีสคริปต์วิเคราะห์ข้อมูลใด ๆ แดชบอร์ดแสดงเฉพาะยอดรวมที่แพลตฟอร์มมีให้ในตัว ไม่แสดงผู้เข้าชมเป็นรายบุคคลเลย',

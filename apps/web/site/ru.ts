@@ -175,13 +175,13 @@ export default {
   externalHeading: 'Внешнее содержимое в документах',
   externalText:
     'Изображения с других сайтов, на которые ссылается документ, не загружаются. GladOffice показывает вместо них заглушку или ссылку, поэтому открытие документа не вызывает обращений к другим сайтам. Контент, который вы сами встраиваете в Design, Website & App и Slides, например карту или видео, приложение загружает с исходного сайта только после нажатия кнопки «Предварительный просмотр». Экспортированный сайт загружает такой контент как обычно. При подписании документа с меткой времени на указанный вами сервер меток времени отправляется только цифровой отпечаток подписи.',
-  publishHeading: 'Publishing a website',
+  publishHeading: 'Публикация сайта',
   publishText:
-    'When you press Publish, GladOffice sends the website’s files and your access token straight from your device to the service you chose, Cloudflare or GitHub, and to no one else. Nothing is sent before that. Anyone can open the published site, and everyone can see the files of a public repository.',
+    'Когда вы нажимаете «Опубликовать», GladOffice отправляет файлы сайта и ваш токен доступа прямо с вашего устройства в выбранную вами службу, Cloudflare или GitHub, и больше никому. До этого ничего не отправляется. Опубликованный сайт может открыть любой, а файлы открытого репозитория видны всем.',
   publishToken:
-    'The token is never part of a document or a settings backup. In the desktop app it is kept in your system’s keychain or, when there is none, only until you close the app. In the web app, which publishes only to GitHub, it is kept in memory until you close or reload the page or, if you choose to remember it, unencrypted in this browser until you clear the site’s data. Forget token removes it at any time.',
+    'Токен никогда не входит в документ или резервную копию настроек. В настольном приложении он хранится в связке ключей вашей системы, а если её нет — только до закрытия приложения. В веб-приложении, которое публикует только в GitHub, он хранится в памяти, пока вы не закроете или не перезагрузите страницу, либо, если вы решите его запомнить, без шифрования в этом браузере, пока вы не очистите данные сайта. Кнопка «Забыть токен» удаляет его в любой момент.',
   publishKept:
-    'The document remembers where the website is: for Cloudflare the account, name and address, for GitHub the repository, branch and folder. The repository also holds the document’s internal id and a list of the website’s files.',
+    'Документ запоминает, где находится сайт: для Cloudflare — учётную запись, имя и адрес, для GitHub — репозиторий, ветку и папку. В репозитории также хранятся внутренний идентификатор документа и список файлов сайта.',
   logsHeading: 'Журналы сервера',
   logsText:
     'Сайт состоит из статических страниц, размещённых на Cloudflare; у нас нет собственного сервера, и мы не ведём журналы доступа. Для доставки страниц и блокирования атак Cloudflare обрабатывает технические сведения о каждом посещении (например, IP-адрес и сведения о браузере, а при необходимости — файл куки для обеспечения безопасности) в соответствии с {cloudflarePolicy}, вне нашего контроля. Мы отключили все необязательные функции статистики Cloudflare (например, Web Analytics и анализ производительности браузера), и на наших страницах нет никаких скриптов аналитики; панель управления показывает только встроенные сводные показатели платформы, но никогда — отдельных посетителей.',

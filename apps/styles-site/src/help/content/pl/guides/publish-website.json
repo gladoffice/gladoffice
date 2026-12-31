@@ -1,0 +1,64 @@
+{
+  "title": "Opublikuj witrynę w Cloudflare lub GitHub | GladOffice",
+  "description": "Umieść w sieci witrynę zaprojektowaną w GladOffice: bezpośrednio na własnym koncie Cloudflare albo przez własne repozytorium w GitHub.",
+  "h1": "Publikowanie witryny",
+  "lead": "Witryna zaprojektowana w aplikacji [Witryna i aplikacja](apps/site) trafia na Twoje konto Cloudflare lub do Twojego repozytorium GitHub. Może ją otworzyć każdy w internecie.",
+  "glyph": "globe",
+  "sections": [
+    {
+      "h2": "Publikowanie witryny w Cloudflare (aplikacja komputerowa)",
+      "steps": [
+        {
+          "title": "Otwórz publikowanie",
+          "text": "Wybierz Plik › Eksportuj projekt › **Opublikuj…**, a potem **Cloudflare**."
+        },
+        {
+          "title": "Dodaj token",
+          "text": "Za pierwszym razem wybierz **Utwórz token**, utwórz go na stronie Cloudflare i wklej. Potrzebuje uprawnień Workers Scripts, Edit, oraz Account Settings, Read."
+        },
+        {
+          "title": "Wybierz nazwę witryny",
+          "text": "Stanie się pierwszą częścią adresu."
+        },
+        {
+          "title": "Opublikuj",
+          "text": "Kliknij **Opublikuj** i wyraź zgodę w następnym oknie. Witryna otworzy się pod adresem `https://name.account.workers.dev`; nowy adres może zacząć działać dopiero po minucie."
+        }
+      ],
+      "paragraphs": [
+        "Po zmianie opublikuj ponownie, a zostaną wysłane tylko zmienione pliki.",
+        "Aby wyłączyć witrynę, usuń jej Worker w panelu Cloudflare."
+      ]
+    },
+    {
+      "h2": "Publikowanie witryny przez GitHub",
+      "steps": [
+        {
+          "title": "Utwórz repozytorium",
+          "text": "Utwórz repozytorium w GitHub albo wybierz nowy folder w tym, które już masz."
+        },
+        {
+          "title": "Otwórz publikowanie",
+          "text": "Wybierz Plik › Eksportuj projekt › **Opublikuj…**, a w aplikacji komputerowej także **GitHub**."
+        },
+        {
+          "title": "Podaj repozytorium i dodaj token",
+          "text": "Wpisz repozytorium w postaci `owner/name`. Za pierwszym razem wybierz **Utwórz token**, zaznacz tylko to repozytorium i uprawnienie Contents, Read and write, a następnie wklej token."
+        },
+        {
+          "title": "Opublikuj",
+          "text": "Kliknij **Opublikuj**. Aplikacja komputerowa poprosi o zgodę w następnym oknie."
+        },
+        {
+          "title": "Połącz Cloudflare, tylko raz",
+          "text": "W Cloudflare otwórz Workers & Pages, wybierz Create application, potem GitHub i wskaż repozytorium. Użyj nazwy projektu, gałęzi, katalogu głównego i polecenia kompilacji pokazanych w oknie dialogowym."
+        }
+      ],
+      "paragraphs": [
+        "Od tej pory każde publikowanie aktualizuje witrynę.",
+        "Zamiast kroku 5 możesz włączyć Opcje › **Opublikuj za pomocą GitHub Actions** i dodać do repozytorium sekrety `CLOUDFLARE_API_TOKEN` oraz `CLOUDFLARE_ACCOUNT_ID`. Token potrzebuje wtedy także uprawnienia Workflows, Read and write."
+      ]
+    }
+  ],
+  "related": ["guides/desktop", "guides/privacy"]
+}

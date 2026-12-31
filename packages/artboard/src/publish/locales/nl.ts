@@ -85,5 +85,5 @@ export default {
   'Build command': 'Build-opdracht',
   'Root directory': 'Hoofdmap',
   'Articles changed in the repository, left as they are: {count}':
-    'Articles changed in the repository, left as they are: {count}',
+    'Artikelen die in de repository zijn gewijzigd en zo zijn gelaten: {count}',
 } satisfies Record<keyof typeof en, string>

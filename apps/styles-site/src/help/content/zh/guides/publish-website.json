@@ -1,0 +1,64 @@
+{
+  "title": "将网站发布到Cloudflare或GitHub | GladOffice",
+  "description": "把你在GladOffice中设计的网站发布到网上：直接发布到你自己的Cloudflare账户，或通过你自己的GitHub仓库发布。",
+  "h1": "发布网站",
+  "lead": "在[网站与应用](apps/site)中设计的网站会发布到你自己的Cloudflare账户或GitHub仓库。互联网上的任何人都能打开它。",
+  "glyph": "globe",
+  "sections": [
+    {
+      "h2": "将网站发布到Cloudflare（桌面应用）",
+      "steps": [
+        {
+          "title": "打开发布窗口",
+          "text": "选择“文件 › 导出设计 › **发布…**”，然后选择**Cloudflare**。"
+        },
+        {
+          "title": "添加令牌",
+          "text": "第一次使用时，选择**创建令牌**，在Cloudflare的页面上创建令牌并粘贴进来。令牌需要Workers Scripts, Edit和Account Settings, Read权限。"
+        },
+        {
+          "title": "选择站点名称",
+          "text": "它会成为网址的第一部分。"
+        },
+        {
+          "title": "发布",
+          "text": "按下**发布**，并在下一个窗口中同意。网站将在`https://name.account.workers.dev`打开；新网址可能需要一分钟才能生效。"
+        }
+      ],
+      "paragraphs": [
+        "修改后再次发布，只会发送有变化的文件。",
+        "要让网站下线，请在Cloudflare的控制台中删除它的Worker。"
+      ]
+    },
+    {
+      "h2": "通过GitHub发布网站",
+      "steps": [
+        {
+          "title": "创建仓库",
+          "text": "在GitHub上创建一个仓库，或在已有仓库中选一个新文件夹。"
+        },
+        {
+          "title": "打开发布窗口",
+          "text": "选择“文件 › 导出设计 › **发布…**”；在桌面应用中再选择**GitHub**。"
+        },
+        {
+          "title": "填写仓库并添加令牌",
+          "text": "按`owner/name`的格式填写仓库。第一次使用时，选择**创建令牌**，只选中这个仓库和Contents, Read and write权限，然后粘贴令牌。"
+        },
+        {
+          "title": "发布",
+          "text": "按下**发布**。桌面应用会请你在下一个窗口中同意。"
+        },
+        {
+          "title": "连接Cloudflare（只需一次）",
+          "text": "在Cloudflare中打开Workers & Pages，选择Create application，再选择GitHub，然后选中该仓库。项目名称、分支、根目录和构建命令请按对话框中显示的填写。"
+        }
+      ],
+      "paragraphs": [
+        "此后每次发布都会更新网站。",
+        "也可以不做第5步，而是开启“选项 › **使用GitHub Actions发布**”，并在仓库中添加机密`CLOUDFLARE_API_TOKEN`和`CLOUDFLARE_ACCOUNT_ID`。这样令牌还需要Workflows, Read and write权限。"
+      ]
+    }
+  ],
+  "related": ["guides/desktop", "guides/privacy"]
+}
