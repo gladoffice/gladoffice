@@ -78,7 +78,8 @@ direction when it is done`, `a direction set by hand stays, in an empty box too`
   graphics setting, as one undo step.
 - **PowerPoint:** a picture background is `<p:bg><p:bgPr><a:blipFill>` with `a:stretch`
   or `a:tile`, read back as a picture background (no longer a locked picture).
-  Hidden background graphics save as `showMasterSp="0"`.
+  Hidden background graphics save as `showMasterSp="0"`, and a slide that opens with it says so in
+  the panel: switched off, it shows its layout's graphics.
 - **Acceptance:** `a picture background round-trips through PowerPoint, stretched and
 tiled`, `Fill, Stretch and Tile in that order, Fill for a new picture`, `a filled
 background picture covers the page in the SVG export`, `a filled background covers the

@@ -378,6 +378,7 @@ async function importDeck(
     if (slide.layoutPath && layouts.some((l) => l.id === slide.layoutPath))
       page.layout = slide.layoutPath
     if (getSlideHidden(slide)) page.hidden = true
+    if (slide.masterSpHidden) page.hidesGraphics = true
     const t = transition(slide)
     if (t) page.transition = t
     const sound = readTransitionSound(opened, slide)

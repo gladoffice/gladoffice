@@ -391,6 +391,7 @@ A page file holds one page:
 | `notes`        | no | a slide's speaker notes (plain text) |
 | `hidden`       | no | a slide skipped when presenting |
 | `layout`       | no | the id of the slide layout it was made from |
+| `hidesGraphics` | no | minor 1: `true`: the slide hides its master's and layout's graphics, also when it has no hidden `master` copies of them |
 | `transition`   | no | how the page enters in a show or a video: `{effect, duration, params?}` |
 | `transitionSound` | no | the sound the page plays when it appears |
 | `advanceAfter` | no | milliseconds before the show moves on by itself; a video scene's exact length |
@@ -942,7 +943,7 @@ rule, the same for all five GladOffice formats, is in
   not 6"); nothing was released before schema 6.
 - A writer writes the lowest minor the file actually uses (README.md, Versions and
   extensions). GladOffice writes `"minor": 1` when the document has a field minor 1 brought
-  (a page's `fold`, a slide's `timeline`, a deck's `recording`, a group's `diagram` or
+  (a page's `fold` or `hidesGraphics`, a slide's `timeline`, a deck's `recording`, a group's `diagram` or
   `diagramParts`, an animation's `pptxPreset`, a layout's `copyOf`) and leaves `minor` out
   otherwise. The JSON Schema does not check this, and the reader opens a file with one of these
   fields and no `minor`.

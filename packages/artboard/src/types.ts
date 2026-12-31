@@ -1485,6 +1485,8 @@ export interface Page extends Grainy, Extensible, FlyThroughHolder, PageDecor {
   hidden?: boolean
   /** the layout it was made from (`ArtboardDocument.layouts`, or a built-in one) */
   layout?: string
+  /** Hide background graphics: also said where the master has none to hide now */
+  hidesGraphics?: boolean
   /** the page as a container of its sections (websites; docs/spec/auto-layout.md) */
   autoLayout?: AutoLayout
   responsive?: Responsive

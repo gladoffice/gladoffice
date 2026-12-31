@@ -389,7 +389,8 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     const hides = opened.deck.slides[index]!.masterSpHidden
     const graphics = page.elements.filter((e) => e.master)
     // a slide that hides them stays so: its hidden copies are the layout's too
-    const staysHidden = hides && graphics.length > 0 && graphics.every((e) => e.hidden)
+    const hidden = graphics.length ? graphics.every((e) => e.hidden) : !!page.hidesGraphics
+    const staysHidden = hides && hidden
     const drawn = staysHidden
       ? { ...page, elements: graphics.map(({ hidden: _, ...e }) => e as CanvasElement) }
       : page
@@ -426,8 +427,10 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     }
     // the master's shapes no longer fit: hide them (whatever the slide said before) and
     // write the slide's own copies
-    if (decorationsChanged || (fits && hides && graphics.length))
-      setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, !fits || !!staysHidden)
+    if (decorationsChanged || hidden) {
+      if (!hides) setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, true)
+    } else if (hides && (graphics.length ? fits : old.hidesGraphics))
+      setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, false)
     // A new stacking order moves unchanged elements too; otherwise they keep their
     // place among the shapes the import skipped.
     const keptOrder = (ids: string[]) => ids.filter((id) => oldById.has(id) && onPage.has(id))

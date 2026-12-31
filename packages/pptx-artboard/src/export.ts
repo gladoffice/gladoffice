@@ -18,6 +18,7 @@ import {
   embedAsTextBox,
   deriveTheme,
   findElement,
+  hidesGraphics,
   mastersForExport,
 } from '@gladoffice/artboard/model'
 import { forEachElement } from '@gladoffice/artboard/utils/pages'
@@ -592,7 +593,8 @@ async function exportDeck(
     const part = parts?.layouts.get(page.layout ?? '')
     const copies = page.elements.filter((el) => el.master)
     const fits = !!part && drawnKey(copies) === part.drawn
-    if (parts && !fits) setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, true)
+    if (hidesGraphics(page) || (parts && !fits))
+      setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, true)
     const written = await writeElements(
       opened,
       index,

@@ -14,6 +14,7 @@ import {
   type TextElement,
 } from '@gladoffice/artboard/model'
 import { groupElements } from '@gladoffice/artboard/utils/arrange'
+import { hideBackgroundGraphics } from '@gladoffice/artboard/utils/background'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { importPptx, savePptxOnto, type PptxBase } from '../src/index'
 import { twoMasters } from './helpers/two-masters'
@@ -155,6 +156,53 @@ describe('a Slide Master edit saved, then edited again', () => {
     for (const e of s.doc.pages[1]!.elements) if (e.master) delete e.hidden
     expect(xs((await s.reopened()).doc.pages[1]!.elements)).toEqual([360])
   })
+
+  it.each([true, false])(
+    'a slide that hides its background graphics hides one its master gets after it had none (in the file: %s)',
+    async (inTheFile) => {
+      const hiding = {
+        [SLIDE2]: (xml: string) => xml.replace('<p:sld ', '<p:sld showMasterSp="0" '),
+      }
+      let s = await Session.open(twoMasters(inTheFile ? hiding : {}))
+      const slide = () => s.doc.pages[1]!
+      if (!inTheFile) hideBackgroundGraphics(s.doc, slide(), true)
+      s.inMasterView(() => {
+        for (const m of s.doc.masters!)
+          m.page.elements = m.page.elements.filter((e) => e.type === 'text' && !!e.placeholder)
+      })
+      expect(slide().elements.some((e) => e.master)).toBe(false)
+      // in the same session and after a reopen
+      for (const reopen of [false, true]) {
+        if (reopen) s = await s.reopened()
+        else await s.save()
+        expect(s.part(SLIDE2)).toContain('showMasterSp="0"')
+        const before = structuredClone(s.doc)
+        s.inMasterView(() =>
+          s
+            .master(M2)
+            .page.elements.push(
+              createShape({ shapeId: 'rect', x: 5, y: 5, width: 100, height: 33 }),
+            ),
+        )
+        expect(xs(slide().elements)).toEqual([])
+        s.doc = before
+      }
+      s.inMasterView(() =>
+        s
+          .master(M2)
+          .page.elements.push(createShape({ shapeId: 'rect', x: 5, y: 5, width: 100, height: 33 })),
+      )
+      s = await s.reopened()
+      expect(s.part(SLIDE2)).toContain('showMasterSp="0"')
+      hideBackgroundGraphics(s.doc, slide(), false)
+      expect(xs(slide().elements)).toEqual([5])
+      s = await s.reopened()
+      expect(s.part(SLIDE2)).not.toContain('showMasterSp')
+      expect(slide().hidesGraphics).toBeUndefined()
+      expect(xs(slide().elements)).toEqual([5])
+    },
+    90_000,
+  )
 
   it('a slide number the master shows stays on its slides', async () => {
     const s = await Session.open(

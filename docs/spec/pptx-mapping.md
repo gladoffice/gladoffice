@@ -1545,8 +1545,10 @@ next edit, after a reopen or an undo, starts from the same state.
   stays `showMasterSp="0"`, without copies. Where a shape cannot be written (a picture that does not
   load, or that was never shown), the part keeps the old one, at the page's place for it, and the save
   says so for the first slide that shows it. A date, footer or number box the master shows on a slide
-  (`<p:hf>`) is no graphic of the slide: it follows its box in the master or layout. A slide whose
-  layout has no graphics left cannot say that it hides them: ones added later show on it.
+  (`<p:hf>`) is no graphic of the slide: it follows its box in the master or layout. A slide
+  that hides them has the page mark `hidesGraphics` (`showMasterSp="0"`), so it goes on hiding when its
+  layout has lost its last graphic and gets another. Its hidden copies, where it has some, go before
+  the mark: a file made before the mark has no other sign.
 - **Backgrounds.** A layout's background is written only when it is its own (`ownBackground`), and
   leaves the part when it stops being so. A slide with no `<p:bg>` gets one only when its page's
   background is not the one it inherits.
@@ -1565,7 +1567,9 @@ layout got and lost leaves no picture in the file`, `a picture that cannot be sh
 leaves the master’s own where the page has it`, `a placeholder comes back when a shape has its number
 by then`, `a new shape keeps its link, and a connector its shapes`, `a layout added to a deck whose
 second master changed shows its own master’s logo`, `a logo moved away and back between saves stays the
-master’s on its slides`, `a footer the master shows stays when its logo moves, and moves with its box`.
+master’s on its slides`, `a footer the master shows stays when its logo moves, and moves with its box`,
+`a slide that hides its background graphics hides one its master gets after it had none`; and
+`packages/artboard/src/utils/background.test.ts`.
 
 ### Slide master and layouts on export
 

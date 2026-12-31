@@ -887,7 +887,8 @@ function sanitizeExtras(doc: ArtboardDocument) {
     if (!validFill(p.background)) p.background = '#ffffff'
     if (outside(p.height, 50, LIMITS.pageHeight)) delete p.height
     for (const key of ['name', 'notes', 'layout']) if (typeof p[key] !== 'string') delete p[key]
-    if (p.hidden !== undefined && typeof p.hidden !== 'boolean') delete p.hidden
+    for (const key of ['hidden', 'hidesGraphics'])
+      if (p[key] !== undefined && typeof p[key] !== 'boolean') delete p[key]
     if (p.role !== undefined && !isCatalogName(p.role)) delete p.role
     if (p.fold !== undefined && foldProblem(p.fold)) delete p.fold
     sanitizeCustom(p)

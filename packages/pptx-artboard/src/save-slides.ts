@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Saving onto the original: slide order, layouts, placeholders, connectors, size and new pages (save.ts).
 import {
+  hidesGraphics,
   onLayoutBackground,
   routeConnectors,
   type ArtboardDocument,
@@ -565,7 +566,8 @@ export async function writeNewPage(
   // master graphics that are this layout's stay the master's: the new slide shows them;
   // others (docs/spec/pptx-mapping.md) are written as the slide's own, the master's hidden
   const fits = mastersFit(opened, index, doc, page, base, redrawn)
-  if (!fits) setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, true)
+  if (!fits || hidesGraphics(page))
+    setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, true)
   const own = fits ? page.elements.filter((el) => !el.master) : page.elements
   // on its own layout, its placeholders are that layout's
   const slots =
