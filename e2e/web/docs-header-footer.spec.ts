@@ -6,17 +6,20 @@ import { TINY_PNG_BASE64, buildDocx } from '../../packages/docx-engine/tests/hel
 import { openRibbonTab } from './docs-ribbon-helpers'
 import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 
-async function openDocument(page: Page, withNote = false) {
+async function openDocument(page: Page, withNote = false, body?: string) {
   await fallbackFileApis(page)
   await page.goto('/')
   const bytes = await buildDocx({
-    bodyXml: `<w:p><w:r><w:t>Body remains intact</w:t></w:r>${withNote ? '<w:r><w:footnoteReference w:id="1"/></w:r>' : ''}</w:p>`,
+    bodyXml:
+      body ??
+      `<w:p><w:r><w:t>Body remains intact</w:t></w:r>${withNote ? '<w:r><w:footnoteReference w:id="1"/></w:r>' : ''}</w:p>`,
     extraRels:
       '<Relationship Id="rIdHeader" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>' +
       (withNote
         ? '<Relationship Id="rIdNotes" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/>'
         : ''),
-    sectPrExtra: '<w:headerReference w:type="default" r:id="rIdHeader"/>',
+    // a body of its own names the header itself, so its last section takes the previous one's
+    sectPrExtra: body ? '' : '<w:headerReference w:type="default" r:id="rIdHeader"/>',
     extraParts: [
       {
         path: 'word/header1.xml',
@@ -157,6 +160,54 @@ test('distance boxes hand focus on: Tab reaches the next box and a body click le
   const settings = readSectionSettings(await parseDocx(saved.bytes))
   expect(settings.headerDist).toBe(1080)
   expect(settings.footerDist).toBe(360)
+})
+
+// Page 2's header stands in a gap between pages, which the page layout draws again after each switch
+test('a header between pages stays open for typing when a switch gives it another text', async ({
+  page,
+}, testInfo) => {
+  const pages =
+    '<w:p><w:r><w:t>Body remains intact</w:t></w:r></w:p>' +
+    '<w:p><w:pPr><w:sectPr><w:headerReference w:type="default" r:id="rIdHeader"/><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:pPr></w:p>' +
+    '<w:p><w:r><w:t>Page two</w:t></w:r></w:p>' +
+    '<w:p><w:pPr><w:pageBreakBefore/></w:pPr><w:r><w:t>Page three</w:t></w:r></w:p>'
+  const { frame, tools } = await openDocument(page, false, pages)
+  const strip = frame.locator('.page-gap-hf.page-hf-header[data-hf-page-idx="1"]')
+  const stripEditor = strip.locator('.page-hf-editor')
+  await expect(strip).toHaveText('Original header')
+  await strip.dblclick()
+  await expect(stripEditor).toBeFocused()
+  const press = (name: string) => tools.getByRole('button', { name, exact: true }).click()
+
+  await press('Link to Previous')
+  await expect(
+    tools.getByRole('button', { name: 'Link to Previous', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'false')
+  await expect(stripEditor).toBeFocused()
+  await page.keyboard.type(' own')
+  await press('Different Odd & Even Pages')
+  await expect(stripEditor).toBeFocused()
+  await expect(stripEditor).toHaveText('')
+  await page.keyboard.type('Even')
+  await press('Different First Page')
+  await expect(stripEditor).toBeFocused()
+  await expect(stripEditor).toHaveText('')
+  await page.keyboard.type('First')
+  await press('Different First Page')
+  await expect(stripEditor).toBeFocused()
+  await expect(stripEditor).toHaveText('Even')
+  await page.keyboard.type(' again')
+  await press('Close Header and Footer')
+  await expect(strip).toHaveText('Even again')
+
+  const saved = await saveDownload(page, testInfo, 'header-between-pages.docx')
+  const zip = await JSZip.loadAsync(saved.bytes)
+  const headers = await Promise.all(
+    zip.file(/^word\/header\d+\.xml$/).map(async (file) => file.async('string')),
+  )
+  const texts = headers.map((xml) => xml.replace(/<[^>]*>/g, '').trim())
+  for (const text of ['Original header', 'Original header own', 'Even again', 'First'])
+    expect(texts).toContain(text)
 })
 
 test('edits and deletes footnotes through the Svelte note list', async ({ page }, testInfo) => {

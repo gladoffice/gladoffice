@@ -307,12 +307,12 @@ export function createDocumentEvents(
     }
   })
 
-  const startGapHfEdit = (el: HTMLElement) => {
+  const startGapHfEdit = (el: HTMLElement, shown?: HfView) => {
     if (st.readMode || file.isProtected || hfEditorRef.current) return
     const kind = el.dataset.hfKind as 'header' | 'footer' | undefined
     if (!kind) return
     const si = Number(el.dataset.hfSection ?? 0)
-    const variant = (el.dataset.hfVariant as HfView | undefined) ?? 'default'
+    const variant = shown ?? (el.dataset.hfVariant as HfView | undefined) ?? 'default'
     const pageIdx = Number(el.dataset.hfPageIdx ?? 0)
     const page = el.dataset.hfPage ?? '1'
     const resolved = hf.hfResolveAt(si, kind, variant)
@@ -392,7 +392,7 @@ export function createDocumentEvents(
   const isEdgeHf = (kind: 'header' | 'footer', pageIdx: number) =>
     pageIdx === (kind === 'header' ? 0 : lastPageIdx)
 
-  const openHfEditor = (kind: 'header' | 'footer', pageIdx?: number) => {
+  const openHfEditor = (kind: 'header' | 'footer', pageIdx?: number, variant?: HfView) => {
     hfEditorRef.current?.exit()
     const el =
       pageIdx === undefined || isEdgeHf(kind, pageIdx)
@@ -402,7 +402,7 @@ export function createDocumentEvents(
             ?.querySelector<HTMLElement>(
               `.page-gap-hf.page-hf-${kind}[data-hf-page-idx="${pageIdx}"]`,
             )
-    if (el) startGapHfEdit(el)
+    if (el) startGapHfEdit(el, variant)
     else setHfAreaEditRequest({ kind, nonce: Date.now() })
   }
 
@@ -436,11 +436,13 @@ export function createDocumentEvents(
     const refocus = () => {
       if (hfEditorRef.current) sub?.commands.focus()
     }
-    // the switch gives the strip another text: its editor closes, and opens again on that one
+    // the switch gives the strip another text: its editor closes, and opens again on that one.
+    // A strip between pages has its old text until the pages are laid out again, so the variant
+    // is worked out here, and the open editor moves into the strip drawn then (startGapHfEdit)
     const reopen = () => {
-      if (!cur || !isEdgeHf(cur.kind, cur.pageIdx)) return
+      if (!cur) return
       flushSync()
-      openHfEditor(cur.kind, cur.pageIdx)
+      openHfEditor(cur.kind, cur.pageIdx, layout.pageHfVariant(cur.pageIdx))
     }
     // from the open strip, else for the page of the caret
     const { section, variant, pageIdx } = cur ?? layout.caretHf()

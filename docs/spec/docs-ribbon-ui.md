@@ -56,7 +56,10 @@ box and a body click leaves the header`, `e2e/web/docs-header-footer.spec.ts`). 
 Page and Different Odd & Even Pages give the first page's header and the last page's footer
 another text: the open strip shows that one and keeps the caret (`Different First Page and
 Different Odd & Even keep the strip of the first page open for typing`,
-`apps/docs/tests/coverage-b-header-footer.test.ts`).
+`apps/docs/tests/coverage-b-header-footer.test.ts`). A strip between two pages does the same, and
+stays open when Link to Previous is switched off: its editor opens at once on the text the page has after the switch, and moves
+into the strip the page layout draws next, so nothing typed is lost (`a header between pages stays
+open for typing when a switch gives it another text`, `e2e/web/docs-header-footer.spec.ts`).
 
 The alignment buttons show the paragraph's own alignment, else that of its style (`Docs Paragraph
 shows the alignment of the style where the paragraph names none`,
