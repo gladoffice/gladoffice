@@ -15,9 +15,10 @@ use keyring::{Entry, Error};
 /// Every entry belongs to this service, the app's identifier.
 #[cfg(not(target_os = "android"))]
 pub const SERVICE: &str = "com.gladoffice.app";
-/// The entries the webview may use: the remembered AI configuration (provider, model and
-/// both keys) as one JSON text, so it is replaced or forgotten as a whole.
-pub const ENTRIES: [&str; 1] = ["ai-configuration"];
+/// The remembered AI configuration (provider, model and both keys) as one JSON text, so it is
+/// replaced or forgotten as a whole: the only entry the webview may use; and the desktop app's
+/// main process's own, the Cloudflare token (docs/spec/publish-site.md, 3).
+pub const ENTRIES: [&str; 2] = ["ai-configuration", "cloudflare-token"];
 /// UTF-16 units: more than any configuration needs, and within Windows' 2,560-byte
 /// credential blob.
 pub const MAX_SECRET_UNITS: usize = 1200;

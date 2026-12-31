@@ -13,5 +13,9 @@
   "projectFolder": "GladOfficeではホームフォルダー、その上位のフォルダー、隠しフォルダーは使用できません。代わりにプロジェクトフォルダーを選んでください。",
   "pageStopped": "GladOfficeが何度も動作を停止しました。もう一度開いてみますか？",
   "tryAgain": "再試行",
-  "close": "閉じる"
+  "close": "閉じる",
+  "publishTitle": "Publish this website?",
+  "publishLead": "GladOffice will put this website on the internet, in your Cloudflare account, where anyone can open it. Its name there:",
+  "publishReplaces": "It takes the place of the website you published under this name before.",
+  "publishAllow": "Publish"
 }

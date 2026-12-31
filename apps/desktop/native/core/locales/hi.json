@@ -13,5 +13,9 @@
   "projectFolder": "GladOffice आपके होम फ़ोल्डर, उसके ऊपर के किसी फ़ोल्डर या किसी छिपे फ़ोल्डर का उपयोग नहीं करता। इसके बजाय किसी प्रोजेक्ट का फ़ोल्डर चुनें।",
   "pageStopped": "GladOffice कई बार काम करना बंद कर चुका है। क्या इसे फिर से खोलने की कोशिश करें?",
   "tryAgain": "फिर कोशिश करें",
-  "close": "बंद करें"
+  "close": "बंद करें",
+  "publishTitle": "Publish this website?",
+  "publishLead": "GladOffice will put this website on the internet, in your Cloudflare account, where anyone can open it. Its name there:",
+  "publishReplaces": "It takes the place of the website you published under this name before.",
+  "publishAllow": "Publish"
 }

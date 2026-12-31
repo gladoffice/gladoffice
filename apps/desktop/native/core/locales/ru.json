@@ -13,5 +13,9 @@
   "projectFolder": "GladOffice не использует вашу домашнюю папку, папки выше неё или скрытые папки. Выберите папку проекта.",
   "pageStopped": "GladOffice несколько раз переставал работать. Попробовать открыть его снова?",
   "tryAgain": "Повторить",
-  "close": "Закрыть"
+  "close": "Закрыть",
+  "publishTitle": "Publish this website?",
+  "publishLead": "GladOffice will put this website on the internet, in your Cloudflare account, where anyone can open it. Its name there:",
+  "publishReplaces": "It takes the place of the website you published under this name before.",
+  "publishAllow": "Publish"
 }

@@ -13,5 +13,9 @@
   "projectFolder": "GladOffice gebruikt je persoonlijke map niet, en ook geen mappen daarboven of verborgen mappen. Kies in plaats daarvan een projectmap.",
   "pageStopped": "GladOffice is meerdere keren vastgelopen. Wil je proberen de app opnieuw te openen?",
   "tryAgain": "Opnieuw proberen",
-  "close": "Sluiten"
+  "close": "Sluiten",
+  "publishTitle": "Publish this website?",
+  "publishLead": "GladOffice will put this website on the internet, in your Cloudflare account, where anyone can open it. Its name there:",
+  "publishReplaces": "It takes the place of the website you published under this name before.",
+  "publishAllow": "Publish"
 }

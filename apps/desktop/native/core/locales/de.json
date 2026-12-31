@@ -13,5 +13,9 @@
   "projectFolder": "GladOffice verwendet weder Ihren persönlichen Ordner noch einen übergeordneten oder versteckten Ordner. Wählen Sie stattdessen einen Projektordner.",
   "pageStopped": "GladOffice ist mehrmals abgestürzt. Möchten Sie versuchen, es erneut zu öffnen?",
   "tryAgain": "Erneut versuchen",
-  "close": "Schließen"
+  "close": "Schließen",
+  "publishTitle": "Publish this website?",
+  "publishLead": "GladOffice will put this website on the internet, in your Cloudflare account, where anyone can open it. Its name there:",
+  "publishReplaces": "It takes the place of the website you published under this name before.",
+  "publishAllow": "Publish"
 }

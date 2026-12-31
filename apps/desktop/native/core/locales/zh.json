@@ -13,5 +13,9 @@
   "projectFolder": "GladOffice不使用你的主文件夹、其任何上级文件夹或隐藏文件夹。请选择项目文件夹。",
   "pageStopped": "GladOffice多次停止运行。要尝试重新打开吗？",
   "tryAgain": "重试",
-  "close": "关闭"
+  "close": "关闭",
+  "publishTitle": "Publish this website?",
+  "publishLead": "GladOffice will put this website on the internet, in your Cloudflare account, where anyone can open it. Its name there:",
+  "publishReplaces": "It takes the place of the website you published under this name before.",
+  "publishAllow": "Publish"
 }

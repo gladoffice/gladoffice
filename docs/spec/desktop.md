@@ -172,7 +172,8 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
   `fetch_send` unless its URL is on this computer (a local model; desktop-network.md, Requests
   to this computer), and refuses `agent_start`, as a local agent's own traffic is outside the app. Both
   answer `offline`, and the AI panel says that Work fully offline is on (`problem_offline`,
-  `acpProblem_offline`). A phone remote (phone-remote.md) is refused too. Turning the switch on
+  `acpProblem_offline`). A phone remote (phone-remote.md) and publishing a website
+  (publish-site.md) are refused too. Turning the switch on
   stops the local agents and the phone remote already running. A local AI provider on this
   computer keeps working, as its requests go through `fetch_send`, not Chromium.
 - **The start.** Only the switch (`settings.json`) is read before the window opens. The pinned
@@ -769,7 +770,7 @@ comparison table:
   **Clear all data…** asks the same confirmation, then the page clears its storage and the
   app deletes an update waiting to install with the updater's cache folder,
   turns local agents off and stops them (their settings back to the defaults,
-  docs/spec/ai-acp.md), deletes the keychain's AI entry, the update setting and any downloaded installer,
+  docs/spec/ai-acp.md), deletes the keychain's AI entry and Cloudflare token, the update setting and any downloaded installer,
   the granted paths, the dialogs' last folder ([Dialog start folder](#dialog-start-folder)),
   the spelling languages and added words (desktop-electron.md, Spelling in the documents editor)
   and every bit of Chromium's web data (`clear_app_data`, with `clearStorageData()`), and Home

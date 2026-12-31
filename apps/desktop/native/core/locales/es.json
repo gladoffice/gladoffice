@@ -13,5 +13,9 @@
   "projectFolder": "GladOffice no usa tu carpeta personal, ninguna carpeta que la contenga ni carpetas ocultas. Elige una carpeta de proyecto.",
   "pageStopped": "GladOffice ha dejado de funcionar varias veces. ¿Quieres intentar abrirlo de nuevo?",
   "tryAgain": "Reintentar",
-  "close": "Cerrar"
+  "close": "Cerrar",
+  "publishTitle": "Publish this website?",
+  "publishLead": "GladOffice will put this website on the internet, in your Cloudflare account, where anyone can open it. Its name there:",
+  "publishReplaces": "It takes the place of the website you published under this name before.",
+  "publishAllow": "Publish"
 }

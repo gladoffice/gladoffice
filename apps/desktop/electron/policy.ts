@@ -160,6 +160,22 @@ export function mayLeave(
   return request.resourceType === 'subFrame' && url.origin === site
 }
 
+const CLOUDFLARE_PATHS =
+  /^\/client\/v4\/accounts(?:\/[0-9a-f]{32}\/workers\/(?:subdomain|assets\/upload|scripts(?:\/[a-z0-9-]{1,63}(?:\/(?:assets-upload-session|subdomain))?)?))?$/
+
+/**
+ * Whether the publishing session may send a request (docs/spec/publish-site.md, 3): only while a
+ * publish the person agreed to runs, and only what `publishSite` asks of Cloudflare.
+ */
+export function publishMayReach(url: string, publisher: { readonly requesting: boolean }): boolean {
+  const asked = URL.parse(url)
+  return (
+    publisher.requesting &&
+    asked?.origin === 'https://api.cloudflare.com' &&
+    CLOUDFLARE_PATHS.test(asked.pathname)
+  )
+}
+
 /** GitHub's release pages and the host its downloads redirect to (checked 2026-12-11). */
 const RELEASE_ORIGINS = new Set([
   'https://github.com',

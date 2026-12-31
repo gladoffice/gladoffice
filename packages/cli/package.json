@@ -52,6 +52,7 @@
     "@gladoffice/tts": "*",
     "@gladoffice/stt": "*",
     "@gladoffice/bridge-protocol": "*",
+    "@gladoffice/cloud-storage": "*",
     "@gladoffice/code": "*",
     "@gladoffice/cutout": "*",
     "@gladoffice/djvu": "*",

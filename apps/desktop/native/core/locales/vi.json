@@ -13,5 +13,9 @@
   "projectFolder": "GladOffice không dùng thư mục chính của bạn, bất kỳ thư mục nào chứa thư mục đó hay thư mục ẩn. Hãy chọn một thư mục dự án.",
   "pageStopped": "GladOffice đã nhiều lần ngừng hoạt động. Bạn muốn thử mở lại không?",
   "tryAgain": "Thử lại",
-  "close": "Đóng"
+  "close": "Đóng",
+  "publishTitle": "Publish this website?",
+  "publishLead": "GladOffice will put this website on the internet, in your Cloudflare account, where anyone can open it. Its name there:",
+  "publishReplaces": "It takes the place of the website you published under this name before.",
+  "publishAllow": "Publish"
 }

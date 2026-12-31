@@ -13,5 +13,9 @@
   "projectFolder": "GladOffice tidak menggunakan folder utama anda, folder pada aras di atasnya atau folder tersembunyi. Pilih folder projek.",
   "pageStopped": "GladOffice telah berhenti berfungsi beberapa kali. Cuba buka semula?",
   "tryAgain": "Cuba lagi",
-  "close": "Tutup"
+  "close": "Tutup",
+  "publishTitle": "Publish this website?",
+  "publishLead": "GladOffice will put this website on the internet, in your Cloudflare account, where anyone can open it. Its name there:",
+  "publishReplaces": "It takes the place of the website you published under this name before.",
+  "publishAllow": "Publish"
 }

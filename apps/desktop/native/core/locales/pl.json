@@ -13,5 +13,9 @@
   "projectFolder": "GladOffice nie używa folderu domowego, żadnego z jego folderów nadrzędnych ani folderów ukrytych. Wybierz folder projektu.",
   "pageStopped": "GladOffice kilka razy przestał działać. Spróbować otworzyć go ponownie?",
   "tryAgain": "Spróbuj ponownie",
-  "close": "Zamknij"
+  "close": "Zamknij",
+  "publishTitle": "Publish this website?",
+  "publishLead": "GladOffice will put this website on the internet, in your Cloudflare account, where anyone can open it. Its name there:",
+  "publishReplaces": "It takes the place of the website you published under this name before.",
+  "publishAllow": "Publish"
 }

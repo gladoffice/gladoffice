@@ -158,10 +158,10 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   window_toggle_maximize: { electron: true },
   window_close: { electron: true },
   window_is_maximized: { electron: true },
-  // keychain (the core keeps only its own entry names and bounds the secret again)
-  keychain_get: { args: { name: text(128) } },
-  keychain_set: { args: { name: text(128), secret: text(4096) } },
-  keychain_delete: { args: { name: text(128) } },
+  // keychain: the AI entry alone, never the main process's own (publish.ts)
+  keychain_get: { args: { name: oneOf('ai-configuration') } },
+  keychain_set: { args: { name: oneOf('ai-configuration'), secret: text(4096) } },
+  keychain_delete: { args: { name: oneOf('ai-configuration') } },
   // fetch (the core checks the URL's scheme and every header again; the main process holds
   // it while offline and asks the user before this computer is reached, agent-guard.ts)
   fetch_send: {
@@ -254,6 +254,19 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   phone_remote_show: { electron: true, args: { state: phoneState } },
   phone_remote_picture: { electron: true, args: { slide: whole(9_999) }, body: true },
   phone_remote_stop: { electron: true },
+  // a website to the user's own Cloudflare account (electron/publish.ts; docs/spec/publish-site.md)
+  publish_status: { electron: true },
+  publish_site: {
+    electron: true,
+    args: {
+      name: text(63),
+      token: optional(text(1_024)),
+      published: optional(record({ account: text(32), name: text(63) })),
+    },
+    body: true,
+  },
+  publish_cancel: { electron: true },
+  publish_forget_token: { electron: true },
 }
 
 /** The addon's arguments for a call, or a refusal. */

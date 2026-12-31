@@ -13,5 +13,9 @@
   "projectFolder": "GladOffice ไม่ใช้โฟลเดอร์บ้านของคุณ โฟลเดอร์ที่อยู่เหนือโฟลเดอร์บ้าน หรือโฟลเดอร์ที่ซ่อนอยู่ โปรดเลือกโฟลเดอร์โปรเจกต์แทน",
   "pageStopped": "GladOffice หยุดทำงานหลายครั้ง ต้องการลองเปิดอีกครั้งหรือไม่?",
   "tryAgain": "ลองอีกครั้ง",
-  "close": "ปิด"
+  "close": "ปิด",
+  "publishTitle": "Publish this website?",
+  "publishLead": "GladOffice will put this website on the internet, in your Cloudflare account, where anyone can open it. Its name there:",
+  "publishReplaces": "It takes the place of the website you published under this name before.",
+  "publishAllow": "Publish"
 }

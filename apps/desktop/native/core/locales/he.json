@@ -13,5 +13,9 @@
   "projectFolder": "GladOffice לא משתמש בתיקיית הבית, בתיקייה שמעליה בהיררכיה או בתיקייה מוסתרת. יש לבחור תיקיית פרויקט במקום זאת.",
   "pageStopped": "GladOffice הפסיק לפעול כמה פעמים. לנסות לפתוח אותו שוב?",
   "tryAgain": "ניסיון חוזר",
-  "close": "סגור"
+  "close": "סגור",
+  "publishTitle": "Publish this website?",
+  "publishLead": "GladOffice will put this website on the internet, in your Cloudflare account, where anyone can open it. Its name there:",
+  "publishReplaces": "It takes the place of the website you published under this name before.",
+  "publishAllow": "Publish"
 }

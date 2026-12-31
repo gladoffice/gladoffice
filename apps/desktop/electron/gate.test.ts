@@ -53,6 +53,13 @@ describe('the IPC gate', () => {
     ])
   })
 
+  it("the page's keychain commands take the AI entry alone", async () => {
+    const calls = { keychain_get: {}, keychain_set: { secret: 's' }, keychain_delete: {} }
+    for (const [command, more] of Object.entries(calls))
+      for (const name of ['cloudflare-token', 'other', ''])
+        await expect(call(app, command, { name, ...more })).rejects.toThrow(/Refused/)
+  })
+
   it('hands the addon its arguments in order and serves Electron commands itself', async () => {
     await expect(
       call(app, 'read_file_range', { length: 10, offset: 4, path: '/a' }),
@@ -110,6 +117,8 @@ describe('the IPC gate', () => {
       ['git_read', { path: '/a', version: 'v', entries: [1] }],
       ['git_set_note', { path: '/a', version: 'v', note: 'n'.repeat(65_537) }],
       ['keychain_set', { name: 'ai-configuration', secret: 's'.repeat(4097) }],
+      ['publish_site', { name: 'n'.repeat(64) }],
+      ['publish_site', { name: 'n', published: { account: 'a' } }],
       ['updates_set_mode', { mode: 'always' }],
       ['updates_skip', { version: 'v'.repeat(129) }],
       ['updates_skip', {}],
@@ -140,7 +149,7 @@ describe('the IPC gate', () => {
       ['bridge_receive', { take: 1 }],
     ] as const
     for (const [command, args] of refused) {
-      const body = command === 'fetch_send' ? new Uint8Array() : undefined
+      const body = ['fetch_send', 'publish_site'].includes(command) ? new Uint8Array() : undefined
       await expect(
         call(app, command, args, body),
         `${command} ${JSON.stringify(args)}`,

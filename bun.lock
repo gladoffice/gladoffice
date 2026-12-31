@@ -149,6 +149,7 @@
       "version": "1.0.0-alpha.0.dev.9",
       "dependencies": {
         "@gladoffice/bridge-protocol": "*",
+        "@gladoffice/cloud-storage": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/web": "*",
         "electron-updater": "6.8.11",
@@ -738,6 +739,7 @@
         "@gladoffice/audio": "*",
         "@gladoffice/audio-core": "*",
         "@gladoffice/bridge-protocol": "*",
+        "@gladoffice/cloud-storage": "*",
         "@gladoffice/code": "*",
         "@gladoffice/cutout": "*",
         "@gladoffice/djvu": "*",
@@ -818,6 +820,7 @@
       },
       "devDependencies": {
         "@types/node": "^24.10.1",
+        "fflate": "^0.8.3",
         "typescript": "~6.0.3",
         "vitest": "^4.1.12",
       },

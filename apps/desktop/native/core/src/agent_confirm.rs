@@ -133,6 +133,10 @@ mod tests {
                 "permissionLead",
                 "permissionTitle",
                 "projectFolder",
+                "publishAllow",
+                "publishLead",
+                "publishReplaces",
+                "publishTitle",
                 "title",
                 "tryAgain",
                 "warning"
