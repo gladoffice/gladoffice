@@ -75,6 +75,7 @@ it('in the desktop app a person signs in and chooses a website, or gives a token
   let status: object = { token: false, session: false, signIn: true }
   const answers: Record<string, unknown> = {
     sign_in_start: { address: 'https://github.com/login/device', code: 'WDJB-MJHT' },
+    sign_in_end: { as: 'ada' },
     sign_in_choices: [{ id: 'ada/bakery', name: 'ada/bakery' }],
     content_open: { failed: 'repository' },
   }

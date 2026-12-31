@@ -40,7 +40,8 @@ export class EntryForm {
   /** a name the person writes for a new entry */
   name = $state('')
   saving = $state(false)
-  draftAt = $state<number>()
+  /** what the draft on this device has */
+  private kept: Pick<Draft, 'values' | 'files' | 'at'> | undefined
   /** own versions a person left for the one on GitHub, the oldest first */
   asides = $state.raw<Draft[]>([])
   conflict = $state.raw<ContentConflict>()
@@ -131,7 +132,7 @@ export class EntryForm {
     this.begin()
     if (!draft) return
     this.missing = this.gone = false
-    this.draftAt = draft.at
+    this.kept = draft
     if (isOutdated(draft, this.file?.sha)) {
       this.conflict = new ContentConflict(path, this.file?.text, this.file?.sha)
       this.file = draft.base ? { sha: draft.base, text: draft.text ?? '' } : undefined
@@ -194,18 +195,21 @@ export class EntryForm {
 
   /** what is typed goes to this device, and leaves it once it is as in the file */
   keepDraft(): void {
-    const { site, draftKey: entry, file, dirty } = this
+    const { site, draftKey: entry, file, files, dirty } = this
     if (!dirty) {
-      if (this.draftAt !== undefined || site.drafted.has(entry)) this.dropDraft()
+      if (this.kept || site.drafted.has(entry)) this.dropDraft()
       return
     }
     const values = this.text ?? this.values
+    // one that was only looked at keeps its time, and so its place in the list
+    if (this.kept?.values !== values || this.kept.files !== files)
+      this.kept = { values, files, at: Date.now() }
     const base = file && { base: file.sha, text: file.text }
     site.drafted.add(entry)
-    site.drafts.keep({ entry, ...base, values, files: this.files, at: Date.now() }, notKept)
+    site.drafts.keep({ entry, ...base, ...this.kept }, notKept)
   }
   private dropDraft(): void {
-    this.draftAt = undefined
+    this.kept = undefined
     this.site.forget(this.draftKey)
   }
   /** back to the file of now: the one the draft began from may be an older one */
@@ -301,7 +305,6 @@ export class EntryForm {
       if (!this.path) this.dropDraft()
       this.path = path
       this.keepDraft()
-      this.draftAt = undefined
       return path
     } catch (error) {
       const its = error instanceof ContentConflict && this.files.every((f) => f.path !== error.path)

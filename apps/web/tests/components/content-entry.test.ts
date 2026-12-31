@@ -817,6 +817,7 @@ it('a picture that is dropped into the text goes with the next save, and Undo ta
   const file = new File([new Uint8Array([137, 80])], 'oven.png', { type: 'image/png' })
   // jsdom has no places
   editor.view.posAtCoords = () => ({ pos: 0, inside: -1 })
+  editor.view.coordsAtPos = () => ({ left: 0, right: 0, top: 0, bottom: 0 })
   const drop = new Event('drop', { bubbles: true, cancelable: true })
   Object.assign(drop, { dataTransfer: { files: [file], getData: () => '', types: ['Files'] } })
   editor.view.dom.dispatchEvent(drop)
