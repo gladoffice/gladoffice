@@ -30,6 +30,7 @@ interface ReadOptions {
   hasSound?(src: string): Promise<boolean>
   /** s a file's sound starts after its picture: `decode` leaves that time out */
   soundStart?(src: string): Promise<number>
+  signal?: AbortSignal | undefined
 }
 
 /**
@@ -56,6 +57,7 @@ export async function readSources(
     return h
   }
   for (const s of sounds) {
+    options.signal?.throwIfAborted()
     const key = sourceKey(s)
     if (!sources.has(key) && !failed.has(key)) {
       try {

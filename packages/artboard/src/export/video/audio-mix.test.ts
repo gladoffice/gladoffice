@@ -119,6 +119,22 @@ describe('readSources', () => {
     expect(skipped).toEqual(['Broken'])
   })
 
+  it('a cancelled export decodes no further sound', async () => {
+    const cancel = new AbortController()
+    let decoded = 0
+    const read = readSources([sound({ src: 'data:a' }), sound({ src: 'data:b' })], {
+      signal: cancel.signal,
+      decode: async () => {
+        decoded++
+        cancel.abort()
+        return { sampleRate: RATE, channels: [flat(10)] }
+      },
+      sfx: () => new Float32Array(0),
+    })
+    await expect(read).rejects.toMatchObject({ name: 'AbortError' })
+    expect(decoded).toBe(1)
+  })
+
   it('a clip whose sound starts after its picture keeps that time, also when played faster', async () => {
     const options = {
       decode: async () => ({ sampleRate: RATE, channels: [flat(1000)] }),
