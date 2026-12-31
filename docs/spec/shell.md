@@ -839,7 +839,10 @@ named as the file, and a later rename in the editor reaches it`
       (`rename_file`, [desktop-file-access.md](desktop-file-access.md)) for a path the user
       granted, and never over a file that has the name. Where it cannot (the name is taken or
       not allowed there, a read-only folder, a file system that cannot promise not to replace,
-      a link, a document folder), the file is left and it goes as in a browser, next;
+      a link, a document folder), the file is left and it goes as in a browser, next. A tab that
+      still has the new path, its own file gone from there, asks where on its next save (`a file
+renamed to the path of a document whose file is gone is that path’s only document`,
+      `packages/platform/tests/desktop.test.ts`);
     - in a browser a file with a handle is never renamed in place. `FileSystemFileHandle.move()` replaces a
       file that already has the name (Chromium 151 with its web platform experiments on, and
       in the private file system of Chromium and Firefox), a handle cannot tell whether there

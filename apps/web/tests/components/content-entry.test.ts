@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The content of a website: one entry (docs/spec/site-content.md, 1, C).
 import type { Editor } from '@tiptap/core'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { MemoryStorage } from '../../../../packages/platform/tests/memory-storage'
 import { contentOf } from '@gladoffice/ui/content-frame'
 import { dialogs } from '../../src/lib/dialogs.svelte'
@@ -15,6 +15,11 @@ vi.mock('@gladoffice/platform', async (original) => ({
     return storage.value
   },
 }))
+// on a busy computer the editor's first load takes longer than the first test waits
+beforeAll(async () => {
+  await import('../../src/content/RichText.svelte')
+  await (await import('@gladoffice/markdown-docx/editor')).modules(false)
+}, 60_000)
 beforeEach(() => {
   storage.value = new MemoryStorage()
 })
@@ -524,6 +529,148 @@ it('an entry whose draft another tab removed opens after it was renamed', async 
   go(at('posts/uno.md'))
   await vi.waitFor(async () => expect((await input('title')).value).toBe('One'))
   expect(await drafts()).toEqual([])
+})
+
+it('Discard of a draft whose file changed shows the file of now', async () => {
+  const { go, github } = await open(ONE)
+  /** the draft of an entry that `change` changed on GitHub is discarded */
+  const discard = async (change: string | null) => {
+    type(await input('title'), 'Mine')
+    github.push({ [ONE]: change })
+    // the list reads the files again
+    go(LIST)
+    await vi.waitFor(() =>
+      expect(document.querySelector('tbody')?.textContent).toMatch(
+        change ? /Theirs/ : /^(?!.*Theirs)/,
+      ),
+    )
+    await settled()
+    go(at(ONE))
+    await press('[data-content-conflict] [data-autofocus]')
+    expect((await input('title')).value).toBe('Mine')
+    await press('[data-content-draft] button')
+  }
+  await discard(POSTS[ONE]!.replace('One', 'Theirs'))
+  await vi.waitFor(async () => expect((await input('title')).value).toBe('Theirs'))
+  expect(state()).toBe('Saved')
+  await vi.waitFor(async () => expect(await drafts()).toEqual([]))
+  await discard(null)
+  await vi.waitFor(() => expect(document.body.textContent).toContain('not in the repository'))
+  await vi.waitFor(async () => expect(await drafts()).toEqual([]))
+})
+
+it('a new entry in another tab has a draft of its own, and is found again once that tab is closed', async () => {
+  const memory = storage.value as MemoryStorage
+  const OTHER = 'new:posts\n'
+  const kept = { entry: OTHER, values: { title: 'Of the other tab' }, files: [], at: 1 }
+  await memory.write([
+    { store: 'settings', key: `ada/bakery\nmain\n${OTHER}`, value: kept },
+  ] as never)
+  let taken = true
+  const locks = {
+    request: async (name: string, _: unknown, run: (lock: object | null) => unknown) =>
+      run(taken && name.endsWith(OTHER) ? null : { name }),
+  }
+  Object.defineProperty(navigator, 'locks', { value: locks, configurable: true })
+  try {
+    const { go } = await open('')
+    expect((await input('title')).value).toBe('')
+    type(await input('title'), 'Of this tab')
+    go(LIST)
+    await vi.waitFor(async () => expect(await drafts()).toHaveLength(2))
+    expect(await memory.all('settings')).toContainEqual(kept)
+    go(at(''))
+    await vi.waitFor(async () => expect((await input('title')).value).toBe('Of this tab'))
+    await press('[data-content-save]')
+    await vi.waitFor(() => expect(state()).toBe('Saved'))
+    taken = false
+    go(LIST)
+    await find('[data-content-list]')
+    go(at(''))
+    await vi.waitFor(async () => expect((await input('title')).value).toBe('Of the other tab'))
+  } finally {
+    Reflect.deleteProperty(navigator, 'locks')
+  }
+})
+
+it('a new entry that was saved is still open after another token was given', async () => {
+  const { github } = await open('')
+  type(await input('title'), 'Fresh')
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(location.hash).toContain('fresh.md'))
+  type(await input('title'), 'Fresher')
+  github.fail(/./, { status: 401 })
+  await press('[data-content-save]')
+  await signIn()
+  await find('[data-content-draft]')
+  expect((await input('title')).value).toBe('Fresher')
+})
+
+it('the drafts of a language without a file and of a duplicate go along with a rename', async () => {
+  const languages = `i18n: { locales: [{ code: en, label: English }, { code: fr, label: French }], default: en }
+content:
+  - { name: posts, type: collection, path: posts, i18n: { scheme: files, path: { type: filename, position: suffix, separator: ., default: omit } }, fields: [{ name: title, type: string }] }
+`
+  const files = {
+    '.pages.yml': languages,
+    'posts/a.md': '---\ntitle: Bread\n---\n',
+    'posts/b.md': '---\ntitle: Two\n---\n',
+  }
+  const { go, github } = await open('', '&at=posts&from=posts/a.md', files)
+  type(await input('title'), 'A copy')
+  go(at('posts/a.fr.md'))
+  await press('[data-content-create]')
+  type(await input('title'), 'Pain')
+  go(LIST)
+  await vi.waitFor(async () => expect(await drafts()).toHaveLength(2))
+  await renameToUno(github)
+  await vi.waitFor(async () =>
+    expect((await drafts()).sort()).toEqual(['new:posts\nposts/uno.md', 'posts/uno.fr.md']),
+  )
+  go(at('posts/uno.fr.md'))
+  await vi.waitFor(async () => expect((await input('title')).value).toBe('Pain'))
+  go(at('', '&at=posts&from=posts/uno.md'))
+  await vi.waitFor(async () => expect((await input('title')).value).toBe('A copy'))
+})
+
+it('a number box with something else in it is not saved as empty', async () => {
+  const { github } = await open('posts/a.md', undefined, {
+    '.pages.yml':
+      'content: [{ name: posts, type: collection, path: posts, fields: [{ name: title, type: string }, { name: price, type: number }] }]\n',
+    'posts/a.md': '---\ntitle: Bread\nprice: 4\n---\n',
+  })
+  const price = await input('price')
+  // what a browser has for "4-", which jsdom does not know
+  Object.defineProperty(price, 'validity', { value: { badInput: true } })
+  type(price, '')
+  await vi.waitFor(() => expect(state()).toBe('Unsaved changes'))
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(state()).toBe('1 field needs attention.'))
+  expect(document.querySelector('[data-at="price"]')!.textContent).toContain('not a number')
+  expect(github.files()['posts/a.md']).toContain('price: 4')
+})
+
+it('a problem is tied to its date and to its rich text', async () => {
+  await open('posts/a.md', undefined, {
+    '.pages.yml':
+      'content: [{ name: posts, type: collection, path: posts, fields: [{ name: day, type: date, required: true }, { name: body, type: rich-text, required: true }] }]\n',
+    'posts/a.md': '---\nday: 2026-01-01\n---\nText.\n',
+  })
+  const day = await input('day')
+  expect(document.querySelector<HTMLLabelElement>('[data-at="day"] label')!.control).toBe(day)
+  type(day, '')
+  day.dispatchEvent(new Event('change', { bubbles: true }))
+  ;(await editorOf()).commands.clearContent(true)
+  await vi.waitFor(() => expect(state()).toBe('Unsaved changes'))
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(state()).toBe('2 fields need attention.'))
+  for (const box of [day, await find('[data-at="body"] .ProseMirror')])
+    await vi.waitFor(() =>
+      expect(document.getElementById(box.getAttribute('aria-describedby')!)?.textContent).toBe(
+        'Fill in this field.',
+      ),
+    )
+  expect(day.getAttribute('aria-invalid')).toBe('true')
 })
 
 it('a duplicate opened by its address has the text of its entry', async () => {
