@@ -190,7 +190,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [ ] Sheets, rare: Undo and Redo of a paste past the grid's end leave as many extra empty cells below it in the save (`sheet-listeners.ts`; 2026-12-26).
     - [x] The data validation panel accepts a list over 255 characters, a prompt of 300 or a title of 40, which the assistant refuses — done, 31f48b1e25
     - [x] Every note of a sheet is written anew, as plain text in default boxes, when one note is new or edited (spec'd, spreadsheet.md) — done, xlsx-notes.test.ts
-    - [ ] The assistant's set_cell texts are read as en-US in other regions: decide whether they count as typed
+    - [x] The assistant's set_cell texts are read as en-US in other regions: they stay so in every region (decision 2026-12-31) — done, spreadsheet.md
     - [x] Typing and paste outside en-US keep a pasted Excel cell such as `1,5 kg` as text, as its number format is dropped — done, region-paste.test.ts
     - [x] `£5.50`, `(1,234)` and `25:30` in a CSV come back as text — done, 0e515fc816, 1d7963dd4d
     - [x] Insert rows inside a filter, filter another column, Undo both: two data rows stay hidden on screen and in the file — done, undo-steps.test.ts

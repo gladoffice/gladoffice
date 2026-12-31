@@ -969,6 +969,11 @@ keeps the computer's order after a conversion's region and after a DOM`;
   - a text the agent's `find_replace` leaves, in a small range and a large one. These
     three also read what only Univer reads of typing (`1,234` and `12%` in en-US, `12:30`), by `typedText` (`text-to-columns.ts`).
 
+  The texts of the assistant's `set_cell` and `set_range` are no typing: they are read as en-US in every
+  Region, so that one batch gives one workbook everywhere: `1.5` is a number and `1,5` a text also in
+  Germany (decision 2026-12-31). Acceptance: `the assistant's texts are read alike in every region`
+  (`apps/sheets/tests/agent-texts-region.test.ts`).
+
   Acceptance: `plain text keeps empty edge cells with Paste and the keyboard`,
   `plain text reopens with the values used by SUM`,
   `a column pasted in Germany is read as Germany writes it`, `cells copied inside
