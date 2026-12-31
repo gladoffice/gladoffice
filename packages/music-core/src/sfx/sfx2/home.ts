@@ -324,7 +324,7 @@ const kitchen: Sfx1Module[] = [
     s.soften(1.4)
     s.fade(0.3)
   }),
-  sound('microwave-beep', 'Microwave', 'microwav', 1.75, 'beep, microwave, ready, timer, kitchen', (s) => {
+  sound('microwave-beep', 'Microwave beep', 'microwav', 1.75, 'beep, microwave, ready, timer, kitchen', (s) => {
     // a piezo disc driven by a square wave: odd harmonics, no bass
     for (let k = 0; k < 3; k++) {
       const n = Math.round(0.3 * s.sr)
@@ -332,7 +332,7 @@ const kitchen: Sfx1Module[] = [
     }
     s.room(0.25, 0.35)
   }),
-  sound('toaster-pop', 'Toaster', 'toaster', 0.95, 'toast, bread, breakfast, spring, kitchen', (s) => {
+  sound('toaster-pop', 'Toaster pop', 'toaster', 0.7, 'toast, bread, breakfast, spring, kitchen', (s) => {
     s.snap(0.008, 0.8, 2900, 1, 0.0025)
     s.ring(0.008, 0.5, [[1750, 1, 0.012], [3900, 0.6, 0.008]])
     // the carriage flies up on its spring and strikes the stop
@@ -341,14 +341,14 @@ const kitchen: Sfx1Module[] = [
     s.ring(0.062, 1.5, cage)
     s.snap(0.062, 1.1, 1900, 0.7, 0.006)
     const twang = (t: number) => 148 * (1 + 0.05 * Math.sin(TAU * 11 * t) * Math.exp(-t / 0.2))
-    s.add(tone(Math.round(0.85 * s.sr), s.sr, twang, hit(0.002, 0.15), [0.5, 0.8, 1, 0.7, 0.8, 0.4, 0.5, 0.3]), 0.064, 0.32)
+    s.add(tone(Math.round(0.6 * s.sr), s.sr, twang, hit(0.002, 0.07), [0.5, 0.8, 1, 0.7, 0.8, 0.4, 0.5, 0.3]), 0.064, 0.15)
     for (const [t, g] of [[0.135, 0.5], [0.185, 0.27], [0.222, 0.14]] as const) {
       s.ring(t, g, cage, 0.0006, 1.04)
       s.snap(t, 0.5 * g, 2400, 0.9, 0.004)
     }
     s.soften(1.7)
   }),
-  sound('plate-down', 'Plate', 'plate', 0.7, 'plate, dish, table, dinner, kitchen', (s) => {
+  sound('plate-down', 'Plate set down', 'plate', 0.7, 'plate, dish, table, dinner, kitchen', (s) => {
     const china: Mode[] = [[840, 0.8, 0.075], [1910, 1, 0.06], [3280, 0.7, 0.042], [4870, 0.4, 0.026], [6900, 0.2, 0.015]]
     for (const [t, g, p] of [[0.01, 1, 1], [0.082, 0.5, 1.012], [0.127, 0.3, 0.993], [0.153, 0.16, 1.01]] as const) {
       s.ring(t, g, china, 0.0005, p)
@@ -406,12 +406,12 @@ const kitchen: Sfx1Module[] = [
     }
     // on the rim of the bowl, then the halves pulled apart, then the egg falls in
     s.ring(0.008, 1.3, [[610, 1, 0.012], [1320, 0.9, 0.012], [2850, 0.5, 0.008]])
-    shell(0.008, 12, 0.035, 1)
-    shell(0.27, 26, 0.16, 0.75)
+    shell(0.008, 12, 0.035, 1.4)
+    shell(0.27, 26, 0.16, 1.1)
     s.rub(0.27, 0.2, 0.12, [[1300, 0.8, 1]], arc(0.2, 0.08, 0.1))
     s.snap(0.61, 0.9, 520, 0.9, 0.018, 0.003)
-    s.bubble(0.615, 1.1, 265, 0.12)
-    s.bubble(0.665, 0.5, 430, 0.2)
+    s.bubble(0.615, 0.2, 265, 0.03)
+    s.bubble(0.665, 0.1, 430, 0.03)
     s.soften(1.8)
   }),
   sound('crunchy-bite', 'Crunchy bite', 'crunch', 1.15, 'crunch, chips, eating, apple, snack', (s) => {
@@ -451,7 +451,7 @@ const kitchen: Sfx1Module[] = [
     }
     // one stroke on a small cup bell; each mode is a close pair, which beats
     const bell: Mode[] = [
-      [2210, 1, 0.62], [2217, 0.7, 0.6], [5080, 0.5, 0.3], [5103, 0.35, 0.28], [8650, 0.2, 0.13], [1105, 0.12, 0.3],
+      [2210, 1, 0.62], [2211.5, 0.7, 0.6], [5080, 0.5, 0.3], [5084, 0.35, 0.28], [8650, 0.2, 0.13], [1105, 0.12, 0.3],
     ]
     s.snap(0.84, 0.5, 4500, 0.9, 0.0025)
     s.ring(0.84, 0.8, bell, 0.0004)
@@ -499,9 +499,9 @@ const household: Sfx1Module[] = [
     // the leaf comes off its seal, and the air follows it
     s.ring(0.2, 1.1, [[94, 1, 0.05], [187, 0.9, 0.04], [340, 0.6, 0.026]], 0.003)
     s.snap(0.2, 0.55, 700, 0.8, 0.012, 0.002)
-    s.sweep(0.2, 0.95, 0.24, (t) => 320 + 480 * Math.sin((Math.PI * t) / 0.95), 0.8, arc(0.95, 0.25, 0.6))
+    s.sweep(0.2, 0.95, 0.08, (t) => 320 + 480 * Math.sin((Math.PI * t) / 0.95), 0.8, arc(0.95, 0.25, 0.6))
     const groan = s.slip(0.5, (t) => 88 + 60 * t, 0.2, [[620, 6, 1], [1310, 8, 0.7], [2250, 7, 0.3]])
-    s.add(shape(groan, s.sr, arc(0.5, 0.15, 0.25)), 0.42, 0.1)
+    s.add(shape(groan, s.sr, arc(0.5, 0.15, 0.25)), 0.42, 0.2)
     s.ring(0.36, 0.45, latch, 0.0006, 1.1)
     s.room(0.4, 0.45)
     s.soften(1.5)
@@ -517,7 +517,7 @@ const household: Sfx1Module[] = [
     s.room(0.35, 0.12)
     s.soften(3)
   }),
-  sound('drawer', 'Drawer', 'drawer', 1.2, 'drawer, desk, cabinet, slide, furniture', (s) => {
+  sound('drawer', 'Drawer closing', 'drawer', 1.2, 'drawer, desk, cabinet, slide, furniture', (s) => {
     const slide = arc(0.72, 0.1, 0.08)
     s.rub(0.005, 0.72, 0.42, [[210, 1.1, 1], [520, 1.2, 0.8], [1350, 1, 0.45]], slide)
     // the rollers on their rail
@@ -534,15 +534,15 @@ const household: Sfx1Module[] = [
   sound('tap-loop', 'Running tap', 'tap', 6, 'faucet, water, sink, running water, kitchen', (s) => {
     const wave = (t: number) => 1 + 0.07 * Math.sin(3.7 * t) + 0.05 * Math.sin(11.3 * t + 1)
     // the jet drums on the steel sink and breaks into splash
-    s.rub(0, 6.25, 0.4, [[265, 3.5, 0.6], [610, 3, 0.7], [1180, 2, 0.8], [2400, 0.8, 0.7], [5200, 0.8, 0.16]], wave)
-    s.scatter(0, 6.2, () => 110, (t) => s.bubble(t, s.pick(0.15, 1), 480 + 1500 * s.pick(0, 1) ** 1.5, 0.08))
+    s.rub(0, 6.25, 0.5, [[285, 9, 6], [640, 8, 3.2], [4300, 1, 0.5]], wave)
+    s.scatter(0, 6.2, () => 35, (t) => s.bubble(t, s.pick(0.15, 0.8), 480 + 1500 * s.pick(0, 1) ** 1.5, 0.08))
   }),
   sound('shower-loop', 'Shower', 'shower', 7, 'water, bathroom, bath, washing, spray', (s) => {
     s.rub(0, 7.25, 0.55, [[1500, 0.6, 0.3], [4300, 0.6, 1], [7600, 0.8, 0.6]], (t) => 1 + 0.04 * Math.sin(2.9 * t))
-    s.rub(0, 7.25, 0.09, [[240, 1.2, 1]], () => 1)
+    s.rub(0, 7.25, 0.12, [[240, 1.2, 1]], () => 1)
     // single drops on the tiles, each a slap, some with a ringing hollow
     s.scatter(0, 7.2, () => 170, (t) => s.snap(t, s.pick(0.2, 1.3), s.pick(1500, 5200), 1.2, 0.0025, 0.0004))
-    s.scatter(0, 7.2, () => 14, (t) => s.bubble(t, s.pick(0.2, 0.6), s.pick(700, 1500), 0.1))
+    s.scatter(0, 7.2, () => 16, (t) => s.bubble(t, s.pick(0.3, 0.9), s.pick(420, 1000), 0.1))
     s.room(0.5, 0.7)
   }),
   sound('toilet-flush', 'Toilet flush', 'flush', 3.5, 'toilet, bathroom, wc, water, restroom', (s) => {
@@ -571,7 +571,7 @@ const household: Sfx1Module[] = [
       for (let j = 0; j < 9; j++) s.bubble(at + s.pick(0.02, 0.4), s.pick(0.15, 0.5), s.pick(280, 800), 0.12)
     }
   }),
-  sound('vacuum-loop', 'Vacuum cleaner', 'vacuum', 6, 'hoover, cleaning, motor, carpet, appliance', (s) => {
+  sound('vacuum-loop', 'Vacuum cleaner', 'vacuum', 6, 'vacuuming, cleaning, motor, carpet, appliance', (s) => {
     s.rub(0, 6.25, 0.6, [[260, 0.8, 0.8], [760, 0.7, 1], [2100, 0.7, 0.6], [4800, 0.8, 0.3]], () => 1)
     s.hum(0.42, 318, [1, 0.75, 0.3, 0.35, 0.2, 0.15, 0.3, 0.1], 0.004, 2)
     // the fan's nine blades
@@ -598,7 +598,7 @@ const household: Sfx1Module[] = [
     s.soften(1.2)
     s.fade(0.15)
   }),
-  sound('cuckoo-clock', 'Cuckoo clock', 'cuckoo', 2.9, 'cuckoo, clock, hour, bird, time', (s) => {
+  sound('cuckoo-clock', 'Cuckoo clock', 'cuckooclock', 2.9, 'cuckoo, clock, hour, bird, time', (s) => {
     const pipe = (at: number, seconds: number, f: number) => {
       const n = Math.round(seconds * s.sr)
       // a stopped wooden pipe on a small bellows: odd harmonics, a breath before the tone
@@ -645,15 +645,15 @@ const household: Sfx1Module[] = [
   }),
   sound('curtain', 'Curtain', 'curtain', 1.2, 'curtains, drapes, window, rail, fabric', (s) => {
     const pull = arc(0.95, 0.12, 0.3)
-    s.sweep(0, 1.1, 0.42, (t) => 900 + 1500 * Math.sin((Math.PI * t) / 1.1), 0.6, arc(1.1, 0.15, 0.5))
-    const rings = s.slip(0.95, (t) => 40 + 90 * pull(t), 0.7, [[2700, 3, 1], [4600, 3.5, 0.8], [7300, 3, 0.4]])
+    s.sweep(0, 1.1, 0.12, (t) => 900 + 1500 * Math.sin((Math.PI * t) / 1.1), 0.6, arc(1.1, 0.15, 0.5))
+    const rings = s.slip(0.95, (t) => 14 + 30 * pull(t), 0.7, [[2700, 3, 1], [4600, 3.5, 0.8], [7300, 3, 0.4]])
     s.add(shape(rings, s.sr, pull), 0.01, 0.35)
     // the rings meet at the end of the rail
     for (let j = 0; j < 9; j++) {
-      const t = 0.62 + 0.035 * j + s.pick(0, 0.015)
-      s.ring(t, s.pick(0.2, 0.5) * (1 - j * 0.07), [[2640, 1, 0.03], [4710, 0.8, 0.022], [7250, 0.4, 0.013]], 0.0003, s.pick(0.94, 1.07))
+      const t = 0.72 + 0.032 * j + s.pick(0, 0.015)
+      s.ring(t, s.pick(0.6, 1.3) * (1 - j * 0.07), [[2640, 1, 0.03], [4710, 0.8, 0.022], [7250, 0.4, 0.013]], 0.0003, s.pick(0.94, 1.07))
     }
-    s.soften(2)
+    s.soften(3.5)
     s.fade(0.2)
   }),
   sound('bed-creak', 'Bed creak', 'bedcreak', 1.6, 'bed, mattress, springs, squeak, bedroom', (s) => {
@@ -674,7 +674,7 @@ const household: Sfx1Module[] = [
     s.room(0.35, 0.3)
     s.fade(0.12)
   }),
-  sound('velcro', 'Velcro', 'velcro', 0.85, 'rip, hook and loop, strap, open, tear', (s) => {
+  sound('hook-and-loop-tape', 'Hook-and-loop tape', 'hookloop', 0.85, 'rip, strap, fastener, open, tear', (s) => {
     // hundreds of hooks let go one after another, faster and faster
     const pull = (t: number) => 0.45 + 0.55 * (t / 0.75) ** 1.5
     s.scatter(0.004, 0.76, (t) => 1500 * pull(t), (t) => {
