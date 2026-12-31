@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Co aplikacja Napisy robi z SRT",
+      "h2": "Co Edytor napisów robi z SRT",
       "list": [
         {
           "text": "Pokazuje napisy w tabeli, aby poprawiać tekst, dzielić i scalać wiersze oraz przesuwać, rozciągać i synchronizować czasy obok połączonego wideo."
@@ -100,7 +100,7 @@
     },
     {
       "q": "Czy mogę przesunąć wszystkie czasy napisów naraz?",
-      "a": "Tak. W aplikacji Napisy polecenie Synchronizacja › **Przesuń czasy…** przesuwa wszystkie napisy albo zaznaczony i wszystkie po nim. **Zmień szybkość…** rozciąga je pod inną liczbę klatek na sekundę."
+      "a": "Tak. W Edytorze napisów polecenie Synchronizacja › **Przesuń czasy…** przesuwa wszystkie napisy albo zaznaczony i wszystkie po nim. **Zmień szybkość…** rozciąga je pod inną liczbę klatek na sekundę."
     }
   ],
   "related": ["formats/vtt", "formats/ass", "formats/mp4", "formats/txt"]

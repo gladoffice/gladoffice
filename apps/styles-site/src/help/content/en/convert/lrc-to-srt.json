@@ -12,7 +12,7 @@
   "steps": [
     {
       "title": "Open the lyrics",
-      "text": "Press **Open Subtitles** on this page, then choose File › Open… and pick the `.lrc` file.",
+      "text": "Press **Open Subtitle editor** on this page, then choose File › Open… and pick the `.lrc` file.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/shell-registry.ts kindRegistry subtitles"

@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Ce que fait l’application Sous-titres avec le LRC",
+      "h2": "Ce que fait l’Éditeur de sous-titres avec le LRC",
       "list": [
         {
           "text": "Affiche chaque ligne comme un sous-titre avec un début et une fin. La dernière ligne reçoit cinq secondes tant que vous n’avez pas fixé sa fin."

@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Perkara yang dilakukan oleh aplikasi Sari kata dengan ASS",
+      "h2": "Perkara yang dilakukan oleh Editor sari kata dengan ASS",
       "list": [
         {
           "text": "Menyunting teks dan masa. Kod kekal kelihatan dalam teks."
@@ -74,7 +74,7 @@
   "faq": [
     {
       "q": "Bolehkah GladOffice memaparkan fon dan warna fail ASS?",
-      "a": "Tidak. Aplikasi Sari kata memaparkan kod dalam teks dan perkataan biasa pada gambar. Pemain seperti VLC atau mpv melukis gayanya, dan GladOffice mengekalkannya untuk pemain itu apabila anda menyimpan."
+      "a": "Tidak. Editor sari kata memaparkan kod dalam teks dan perkataan biasa pada gambar. Pemain seperti VLC atau mpv melukis gayanya, dan GladOffice mengekalkannya untuk pemain itu apabila anda menyimpan."
     }
   ],
   "related": ["formats/srt", "formats/vtt", "formats/lrc", "formats/mp4"]

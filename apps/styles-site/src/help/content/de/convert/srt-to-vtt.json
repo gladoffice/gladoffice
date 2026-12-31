@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Ihre SRT-Datei öffnen",
-      "text": "Drücken Sie auf dieser Seite **Untertitel öffnen**, wählen Sie Datei › Öffnen… und die `.srt`-Datei, oder ziehen Sie sie in das Fenster."
+      "text": "Drücken Sie auf dieser Seite **Untertitel-Editor öffnen**, wählen Sie Datei › Öffnen… und die `.srt`-Datei, oder ziehen Sie sie in das Fenster."
     },
     {
       "title": "Als VTT speichern",
@@ -63,7 +63,7 @@
     {
       "h2": "Alte SRT-Dateien in anderen Codierungen",
       "paragraphs": [
-        "Viele SRT-Dateien wurden in einer älteren Codierung wie Windows-1252, GB18030 oder Big5 gespeichert. Die App Untertitel zeigt in der Statuszeile die verwendete Codierung an. Sehen die Zeichen falsch aus, wählen Sie dort die richtige, bevor Sie bearbeiten oder umwandeln. Die VTT-Datei ist immer UTF-8, wie Browser es erwarten."
+        "Viele SRT-Dateien wurden in einer älteren Codierung wie Windows-1252, GB18030 oder Big5 gespeichert. Der Untertitel-Editor zeigt in der Statuszeile die verwendete Codierung an. Sehen die Zeichen falsch aus, wählen Sie dort die richtige, bevor Sie bearbeiten oder umwandeln. Die VTT-Datei ist immer UTF-8, wie Browser es erwarten."
       ]
     }
   ],

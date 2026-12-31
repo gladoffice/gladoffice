@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "字幕应用如何处理ASS",
+      "h2": "字幕编辑器如何处理ASS",
       "list": [
         {
           "text": "编辑文字和时间。代码保留在文字中可见。"
@@ -74,7 +74,7 @@
   "faq": [
     {
       "q": "GladOffice能显示ASS文件的字体和颜色吗？",
-      "a": "不能。字幕应用在文字中显示代码，在画面上显示纯文字。VLC或mpv等播放器会绘出样式，你保存时GladOffice会为它们保留这些样式。"
+      "a": "不能。字幕编辑器在文字中显示代码，在画面上显示纯文字。VLC或mpv等播放器会绘出样式，你保存时GladOffice会为它们保留这些样式。"
     }
   ],
   "related": ["formats/srt", "formats/vtt", "formats/lrc", "formats/mp4"]

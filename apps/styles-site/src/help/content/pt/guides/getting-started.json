@@ -30,7 +30,7 @@
           "text": "Em arquivos do Word, Excel e PowerPoint, a etapa **Localizar e substituir texto** de uma receita não altera fórmulas, números, campos nem endereços de links, e uma nota informa em quantos lugares o texto antigo ainda aparece. **Compactar imagens no arquivo** altera um JPEG ou PNG apenas quando isso o deixa menor. **Remover propriedades e dados pessoais** retira as propriedades, os nomes dos autores e os metadados das imagens. Qualquer alteração invalida uma assinatura digital, o que uma nota informa, e um arquivo que exige senha para abrir é recusado."
         },
         {
-          "text": "**Outros visualizadores**, no Início, lista os dez visualizadores e o **Hex**, que exibe os bytes de qualquer arquivo, seja qual for o tipo, e permite digitar sobre eles (**Abrir um arquivo em hexadecimal**)."
+          "text": "**Outros visualizadores/editores**, no Início, reúne o **Editor de legendas**, os dez visualizadores e o **Editor hexadecimal**, que exibe os bytes de qualquer arquivo, seja qual for o tipo, e permite digitar sobre eles (**Abrir um arquivo em hexadecimal**)."
         },
         {
           "text": "A biblioteca de modelos mostra primeiro os modelos que provavelmente interessam à maioria das pessoas. Os modelos de uma ocasião sobem na lista conforme a data se aproxima: seis semanas antes para as datas de maior destaque, como Natal, Ano-Novo Chinês, Black Friday ou Diwali; duas semanas antes para a maioria das outras datas; e uma semana antes para dias internacionais e de conscientização. As datas comemoradas só em algumas regiões ganham menos destaque nas outras, conforme o idioma do navegador. A ordem é calculada no navegador. Nada é enviado."

@@ -30,7 +30,7 @@
           "text": "En archivos de Word, Excel y PowerPoint, el paso **Buscar y reemplazar texto** de una receta no toca fórmulas, números, campos ni direcciones de enlaces, y una nota indica en cuántos sitios sigue estando el texto antiguo. **Comprimir las imágenes del archivo** cambia un JPEG o PNG solo cuando así ocupa menos. **Quitar propiedades y datos personales** elimina las propiedades, los nombres de los autores y los metadatos de las imágenes. Cualquier cambio invalida una firma digital, lo que se indica en una nota, y se rechaza un archivo que necesita contraseña para abrirse."
         },
         {
-          "text": "En la página de inicio, **Otros visores** enumera los diez visores y **Hex**, que muestra los bytes de cualquier archivo, sea cual sea su tipo, y permite escribir sobre ellos (**Abrir un archivo en hexadecimal**)."
+          "text": "En la página de inicio, **Otros visores/editores** reúne el **Editor de subtítulos**, los diez visores y el **Editor hexadecimal**, que muestra los bytes de cualquier archivo, sea cual sea su tipo, y permite escribir sobre ellos (**Abrir un archivo en hexadecimal**)."
         },
         {
           "text": "La biblioteca de plantillas muestra primero las que pueden servir a más personas. Las plantillas para una ocasión suben en la lista a medida que se acerca su fecha: desde seis semanas antes para fechas destacadas como Navidad, el Año Nuevo chino, Black Friday o Diwali, desde dos semanas antes para la mayoría de las demás y desde una semana antes para días internacionales y de concienciación. Una fecha que solo se celebra en algunas regiones sube menos en las demás. El navegador usa su idioma para calcular el orden, sin enviar nada."

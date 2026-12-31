@@ -303,7 +303,7 @@ A file no editor or viewer claims is never just refused.
   name, in no other format. Not in it: inserting and deleting, typing in the ASCII column,
   search, and an edit by the AI or the CLI (a program changes bytes with its own tools).
   No Home card of its own and no New link (a blank hex file cannot be made). Since 2026-11-15 (owner decision) it is on the
-  Other viewers page like the other viewers, last, as **Hex** with "Open a file as hex" where
+  Other viewers/editors page like the other viewers, last, as **Hex editor** with "Open a file as hex" where
   the others list their extensions: choosing it asks for any file (no type filter) and opens
   each file picked in the hex viewer whatever its type, never routed elsewhere; Home's Other
   viewers card names it too (viewers.md, Shell). It is an `EditorKind` so tabs, recent files and

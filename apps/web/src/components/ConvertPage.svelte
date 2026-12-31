@@ -203,7 +203,11 @@
   const formatOptions = (menu: readonly string[], listed?: readonly Listed[]) =>
     menu.map((ext) => ({ value: ext, label: targetLabel(ext, listed) }))
   const categoryName = (category: ConversionCategory) =>
-    category === 'images' ? t('convertPictures') : t(`label_${category}`)
+    category === 'images'
+      ? t('convertPictures')
+      : category === 'subtitles'
+        ? t('convertSubtitles')
+        : t(`label_${category}`)
 
   /** what a listed file is written as, or why it is not */
   function fileTarget(listed: Listed): string {
@@ -751,7 +755,7 @@
 </div>
 
 <style>
-  /* the Other viewers page's look (ViewersPage.svelte) and the picture batch dialog's fields */
+  /* the Other viewers/editors page's look (ViewersPage.svelte) and the picture batch dialog's fields */
   .convert-panel {
     /* Batch convert's solid kind colour, the logo blue (shell.md, Kind colours and UI consistency) */
     --accent: var(--kind-convert-accent);

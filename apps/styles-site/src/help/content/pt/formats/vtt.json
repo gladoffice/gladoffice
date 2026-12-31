@@ -35,7 +35,7 @@
       ]
     },
     {
-      "h2": "O que o app Legendas faz com WebVTT",
+      "h2": "O que o Editor de legendas faz com WebVTT",
       "list": [
         {
           "text": "Mostra as legendas em uma tabela para corrigir palavras e tempos ao lado do vídeo vinculado. Identificadores, configurações de legenda, notas e estilos continuam no arquivo quando você salva."

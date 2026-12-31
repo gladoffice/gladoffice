@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Ouvrez votre fichier ASS",
-      "text": "Appuyez sur **Ouvrir Sous-titres** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.ass`."
+      "text": "Appuyez sur **Ouvrir Éditeur de sous-titres** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.ass`."
     },
     {
       "title": "Retirez ce qui n’est pas de la parole",

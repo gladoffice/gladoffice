@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "Chuyển đổi dữ liệu và phụ đề",
-      "text": "Tệp › Lưu dưới dạng… chuyển đổi qua lại JSON, YAML, TOML và XML (XML chỉ sang JSON hoặc YAML), ghi CSV từ JSON hay YAML, đọc CSV và TSV thành JSON, YAML hoặc XML, và chuyển phụ đề SRT sang WebVTT và ngược lại. Tệp phụ đề mở trước trong [ứng dụng Phụ đề](apps/subtitles), ứng dụng này ghi được nhiều định dạng hơn. Tệp không phân tích được thì không được ghi, và dòng trạng thái nêu lý do. Xem [CSV sang JSON](convert/csv-to-json) và [XML sang YAML](convert/xml-to-yaml)."
+      "text": "Tệp › Lưu dưới dạng… chuyển đổi qua lại JSON, YAML, TOML và XML (XML chỉ sang JSON hoặc YAML), ghi CSV từ JSON hay YAML, đọc CSV và TSV thành JSON, YAML hoặc XML, và chuyển phụ đề SRT sang WebVTT và ngược lại. Tệp phụ đề mở trước trong [Trình chỉnh sửa phụ đề](apps/subtitles), trình này ghi được nhiều định dạng hơn. Tệp không phân tích được thì không được ghi, và dòng trạng thái nêu lý do. Xem [CSV sang JSON](convert/csv-to-json) và [XML sang YAML](convert/xml-to-yaml)."
     },
     {
       "glyph": "languages",

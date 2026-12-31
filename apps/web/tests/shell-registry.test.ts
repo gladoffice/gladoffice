@@ -71,7 +71,14 @@ it('every document kind is one registry entry read by the routes, Home and the b
   expect(listHomeCategories(false, false, false).map(({ id }) => id)).toEqual(
     homeCardRegistry.filter((card) => !('feature' in card)).map(({ id }) => id),
   )
-  expect(listHomeCards(true, true, true)).toEqual([...ids, 'viewers', 'convert'])
+  // an entry with a `page` is on that page, not a card (docs/spec/viewers.md, Shell)
+  const onPage = homeCardRegistry.flatMap((card) => ('page' in card ? [[card.id, card.page]] : []))
+  expect(onPage).toEqual([['subtitles', 'viewers']])
+  expect(listHomeCards(true, true, true)).toEqual([
+    ...ids.filter((id) => id !== 'subtitles'),
+    'viewers',
+    'convert',
+  ])
   const words = en as Record<string, string>
   for (const card of homeCardRegistry) {
     expect(kinds).toContain(card.kind)
@@ -84,7 +91,11 @@ it('every document kind is one registry entry read by the routes, Home and the b
       })
     if ('feature' in card)
       expect(newRoute(`new/${card.newTypes[0]![0]}`, false, false, false)).toEqual({})
-    for (const key of [`label_${card.id}`, `action_${card.id}`, `description_${card.id}`])
+    for (const key of [
+      `label_${card.id}`,
+      `action_${card.id}`,
+      ...('page' in card ? [] : [`description_${card.id}`]),
+    ])
       expect(words[key], key).toBeTruthy()
     expect(fileTile(card.id)).not.toContain('undefined')
   }
@@ -99,7 +110,7 @@ it('every document kind is one registry entry read by the routes, Home and the b
 })
 
 it('the page cards are registry entries', async () => {
-  // docs/spec/shell.md, Batch convert page: Other viewers, then Batch convert
+  // docs/spec/shell.md, Batch convert page: Other viewers/editors, then Batch convert
   expect(homePageCards.map(({ id, route, icon }) => [id, route, icon])).toEqual([
     ['viewers', '#/viewers', 'eye'],
     ['convert', '#/convert', 'convert'],

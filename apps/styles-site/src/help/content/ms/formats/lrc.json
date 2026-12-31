@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Perkara yang dilakukan oleh aplikasi Sari kata dengan LRC",
+      "h2": "Perkara yang dilakukan oleh Editor sari kata dengan LRC",
       "list": [
         {
           "text": "Memaparkan setiap baris sebagai sari kata dengan masa mula dan tamat. Baris terakhir mendapat lima saat sehingga anda menetapkan masa tamatnya."

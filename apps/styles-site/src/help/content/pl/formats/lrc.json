@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Co aplikacja Napisy robi z LRC",
+      "h2": "Co Edytor napisów robi z LRC",
       "list": [
         {
           "text": "Pokazuje każdy wiersz jako napis z początkiem i końcem. Ostatni wiersz dostaje pięć sekund, dopóki nie ustawisz jego końca."

@@ -31,7 +31,7 @@
       ]
     },
     {
-      "h2": "Was die App Untertitel mit SRT macht",
+      "h2": "Was der Untertitel-Editor mit SRT macht",
       "list": [
         {
           "text": "Zeigt die Untertitel in einer Tabelle, in der Sie neben dem verknüpften Video den Text korrigieren, Zeilen teilen und zusammenführen sowie Zeiten verschieben, strecken oder synchronisieren."
@@ -100,7 +100,7 @@
     },
     {
       "q": "Kann ich alle Untertitelzeiten zugleich verschieben?",
-      "a": "Ja. In der App Untertitel verschiebt Timing › **Zeiten verschieben…** alle Untertitel oder den ausgewählten und alle folgenden. **Geschwindigkeit ändern…** streckt sie für eine andere Bildrate."
+      "a": "Ja. Im Untertitel-Editor verschiebt Timing › **Zeiten verschieben…** alle Untertitel oder den ausgewählten und alle folgenden. **Geschwindigkeit ändern…** streckt sie für eine andere Bildrate."
     }
   ],
   "related": ["formats/vtt", "formats/ass", "formats/mp4", "formats/txt"]

@@ -70,7 +70,7 @@
     {
       "h2": "Abrir arquivos de notebook",
       "paragraphs": [
-        "Arraste o arquivo `.ipynb` para a janela do GladOffice ou escolha Arquivo › Abrir…. O arquivo vai direto para o app Notebook. Você também pode escolher **Outros visualizadores** no Início e depois **Notebook**."
+        "Arraste o arquivo `.ipynb` para a janela do GladOffice ou escolha Arquivo › Abrir…. O arquivo vai direto para o app Notebook. Você também pode escolher **Outros visualizadores/editores** no Início e depois **Notebook**."
       ]
     },
     {

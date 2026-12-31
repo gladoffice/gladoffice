@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otwórz plik ASS",
-      "text": "Naciśnij **Otwórz Napisy** na tej stronie, a następnie wybierz Plik › Otwórz… i wskaż plik `.ass`."
+      "text": "Naciśnij **Otwórz Edytor napisów** na tej stronie, a następnie wybierz Plik › Otwórz… i wskaż plik `.ass`."
     },
     {
       "title": "Usuń to, co nie jest mową",

@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "Konwersja danych i napisów",
-      "text": "Plik › Zapisz jako… konwertuje JSON, YAML, TOML i XML między sobą (XML tylko do JSON lub YAML), zapisuje CSV z JSON lub YAML, odczytuje CSV i TSV do JSON, YAML lub XML oraz zamienia napisy SRT na WebVTT i odwrotnie. Pliki napisów otwierają się najpierw w [aplikacji Napisy](apps/subtitles), która zapisuje więcej formatów. Plik z błędną składnią nie jest zapisywany, a wiersz stanu wyjaśnia powód. Zobacz [CSV na JSON](convert/csv-to-json) i [XML na YAML](convert/xml-to-yaml)."
+      "text": "Plik › Zapisz jako… konwertuje JSON, YAML, TOML i XML między sobą (XML tylko do JSON lub YAML), zapisuje CSV z JSON lub YAML, odczytuje CSV i TSV do JSON, YAML lub XML oraz zamienia napisy SRT na WebVTT i odwrotnie. Pliki napisów otwierają się najpierw w [Edytorze napisów](apps/subtitles), który zapisuje więcej formatów. Plik z błędną składnią nie jest zapisywany, a wiersz stanu wyjaśnia powód. Zobacz [CSV na JSON](convert/csv-to-json) i [XML na YAML](convert/xml-to-yaml)."
     },
     {
       "glyph": "languages",

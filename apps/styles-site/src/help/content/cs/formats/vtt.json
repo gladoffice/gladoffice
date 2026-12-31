@@ -35,7 +35,7 @@
       ]
     },
     {
-      "h2": "Co dělá aplikace Titulky s WebVTT",
+      "h2": "Co dělá Editor titulků s WebVTT",
       "list": [
         {
           "text": "Zobrazí titulky v tabulce, kde můžete opravit slova a časy vedle propojeného videa. Identifikátory, nastavení titulků, poznámky a styly zůstanou při uložení v souboru."

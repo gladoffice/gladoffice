@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "データと字幕を変換",
-      "text": "ファイル › 名前を付けて保存…でJSON、YAML、TOML、XMLを相互変換（XMLからはJSONかYAMLのみ）し、JSONやYAMLからCSVを書き出し、CSVやTSVをJSON、YAML、XMLにし、SRTとWebVTT字幕を相互変換できます。字幕ファイルはまず[字幕アプリ](apps/subtitles)で開き、こちらではより多くの形式で書き出せます。解析できないファイルは書き出さず、ステータス行に理由を表示します。[CSVからJSON](convert/csv-to-json)と[XMLからYAML](convert/xml-to-yaml)を参照してください。"
+      "text": "ファイル › 名前を付けて保存…でJSON、YAML、TOML、XMLを相互変換（XMLからはJSONかYAMLのみ）し、JSONやYAMLからCSVを書き出し、CSVやTSVをJSON、YAML、XMLにし、SRTとWebVTT字幕を相互変換できます。字幕ファイルはまず[字幕エディター](apps/subtitles)で開き、こちらではより多くの形式で書き出せます。解析できないファイルは書き出さず、ステータス行に理由を表示します。[CSVからJSON](convert/csv-to-json)と[XMLからYAML](convert/xml-to-yaml)を参照してください。"
     },
     {
       "glyph": "languages",

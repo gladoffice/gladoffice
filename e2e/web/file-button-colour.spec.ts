@@ -169,7 +169,7 @@ const cases: Case[] = [
     name: 'hex',
     kind: 'hex',
     token: 'hex',
-    // no new link: the Other viewers page opens any file in it
+    // no new link: the Other viewers/editors page opens any file in it
     open: async (page) => {
       await page.goto('about:blank')
       await page.goto('/#/viewers')
