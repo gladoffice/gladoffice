@@ -153,7 +153,7 @@
           text-anchor="middle"
           dominant-baseline="central"
           pointer-events="none"
-          class="pin-number">{i + 1}</text
+          style:font="700 12px/1 var(--font-sans)">{i + 1}</text
         >
       </g>
     {/each}
@@ -179,9 +179,5 @@
 
   .layer[data-faded] {
     opacity: 0.45;
-  }
-
-  .pin-number {
-    font: 700 12px/1 var(--font-sans);
   }
 </style>
