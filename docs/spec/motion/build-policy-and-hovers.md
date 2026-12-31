@@ -675,12 +675,13 @@ warped text and with an unknown value, the element leaves as one. A stop-motion 
   end the text is hidden as after any exit. The video export draws the segments from the text's
   pictures, as an entrance's.
 - Reduced motion: the text fades as one. PowerPoint: the exit of the whole text, without the
-  segments; its export does not list this yet.
+  segments; the export notice names the effect, as it does a split entrance's.
 - The Animate panel shows Split and Stagger for these exits when only text boxes are selected.
   `addAnimation` and `setAnimation` take both in `params` (`guide effects`).
 
 Acceptance (`animation/effects/exit-split.test.ts`): `an exit split by word moves each word as
-the whole text leaves, in turn`, `an exit without a split, or on a shape, leaves as one`,
+the whole text leaves, in turn`, `a text's exit by word is the whole text's in PowerPoint,
+and the notice names it` (`pptx-artboard/tests/motion.test.ts`), `an exit without a split, or on a shape, leaves as one`,
 `reduced: a split exit fades as one`, `a split exit on warped text leaves as one: its
 letters are the picture's`, `an entrance that ends during a split exit leaves the exit's words`, `a split exit leaves the entrance's segments alone until it
 starts (sampler)`, `mounts when it starts, not over the entrance's segments, and hides the text at

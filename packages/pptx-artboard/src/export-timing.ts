@@ -13,6 +13,7 @@ import {
   type ElementAnimation,
   type Page,
 } from '@gladoffice/artboard/model'
+import { effectOf } from '@gladoffice/artboard/animation/effects/index'
 import {
   cleanupSupersededSlideResources,
   elementSpid,
@@ -55,9 +56,17 @@ type Animated = {
   paragraphs?: number[]
   /** a chart: its type and number of categories (chart builds, docs/spec/motion.md, 9.7) */
   chart?: { type: string; categories: number }
+  /** a text's exit by line, word or letter, which PowerPoint gets as the whole text's */
+  segments?: true
   /** its box on the slide (a block slams from its nearest edge) */
   box?: { x: number; y: number; width: number; height: number }
 }
+
+const splitExit = (el: CanvasElement, { effect, params }: ElementAnimation) =>
+  el.type === 'text' &&
+  !el.warp &&
+  effectOf(effect).kind === 'exit' &&
+  ['line', 'word', 'grapheme'].includes(String(params?.split))
 
 export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
   effectsOf(el).map((animation) => {
@@ -69,6 +78,7 @@ export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
       box: { x: el.x, y: el.y, width: el.width, height: el.height },
       ...(el.type === 'media' ? { media: el.kind } : {}),
       ...(paragraphs.length ? { paragraphs } : {}),
+      ...(splitExit(el, animation) ? { segments: true } : {}),
       ...(el.type === 'chart'
         ? { chart: { type: el.chart.type, categories: el.chart.categories.length } }
         : {}),
@@ -267,7 +277,18 @@ function timing(
   let last: ElementAnimation | null = null
   /** where each object's effects begin in `out` */
   const begins: { spid: number; at: number }[] = []
-  for (const { spid, of = '', animation, media, paragraphs, chart, box, on, delay } of sorted) {
+  for (const {
+    spid,
+    of = '',
+    animation,
+    media,
+    paragraphs,
+    segments,
+    chart,
+    box,
+    on,
+    delay,
+  } of sorted) {
     const key = animation.trigger === 'click' ? `click ${on ?? ''} ${animation.order}` : 'auto'
     const first = key !== group
     if (first) out.push(...pending.splice(0))
@@ -297,6 +318,7 @@ function timing(
     if (
       preset.lossy ||
       less ||
+      segments ||
       (again && (preset.effect === 'wipe' || preset.effect === 'wipeOut'))
     )
       note(animation.effect)

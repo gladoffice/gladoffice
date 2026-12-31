@@ -55,6 +55,24 @@ it('automatic effects that play in another order than their objects are painted 
   ])
 })
 
+it("a text's exit by word is the whole text's in PowerPoint, and the notice names it", async () => {
+  const doc = createDocument({ width: 1000, height: 500 })
+  const word = { params: { split: 'word' } }
+  doc.pages[0]!.elements = [
+    createText({ text: 'Two words', animation: fx('fly-out-up', word) }),
+    createText({
+      text: 'Two words',
+      y: 200,
+      animation: fx('zoom-out', { params: { split: 'none' } }),
+    }),
+    // a shape leaves as one, as here
+    createShape({ x: 600, animation: fx('fade-out', word) }),
+  ]
+  const result = await exportPptx(doc)
+  expect(getSlideAnimations((await openPptx(result.bytes)).deck.slides[0]!)).toHaveLength(3)
+  expect(result.notice).toEqual([{ page: 0, kind: 'animation-effect', element: 'fly-out-up' }])
+})
+
 describe('the page camera in PowerPoint', () => {
   it('drift writes one motion path per depth layer, with the slide; edges and text stay', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Camera' })
