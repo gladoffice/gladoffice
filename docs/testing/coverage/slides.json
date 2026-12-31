@@ -86,9 +86,10 @@
     {
       "id": "motion-sounds",
       "files": [
-        "packages/artboard/src/sound/labels.ts"
+        "packages/music-core/src/sfx/first.ts",
+        "packages/music-core/src/sfx/sfx1/ids.ts"
       ],
-      "pattern": "^\\s*'?([\\w-]+)'?: '[^'|]+\\|sound'",
+      "pattern": "^\\s*id: '([\\w-]+)'",
       "flags": "m",
       "prefix": "sound.",
       "min": 20

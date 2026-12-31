@@ -7,7 +7,8 @@
  * category, then tag; ties in the order of the names in the interface language. No query
  * lists every sound in the browse order. No DOM.
  */
-import { SFX, SFX_CATEGORIES, type SfxCategory, type SfxId } from './ids'
+import type { SfxId } from './ids'
+import { SFX, SFX_CATEGORIES, type SfxCategory } from './list'
 import usage from './usage.json'
 
 /** how many templates use each sound (`usage.json`, the template build's; libraries.md, 8) */

@@ -92,6 +92,8 @@ export const SETS = [
   { en: 'apps/web/site/en.ts', dir: 'apps/web/site' },
   { en: 'packages/tts-ui/src/locales/en.ts', dir: 'packages/tts-ui/src/locales' },
   { en: 'packages/artboard/src/i18n/en.ts', dir: 'packages/artboard/src/i18n/locales' },
+  // the built-in sounds' names, by id (sound-effects.md, Names)
+  { en: 'packages/artboard/src/sound/locales/en.ts', dir: 'packages/artboard/src/sound/locales' },
   {
     en: 'apps/code/src/strings.ts',
     dir: 'apps/code/src/i18n',

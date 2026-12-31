@@ -765,8 +765,8 @@ video, with a short fade out`, `music that ended with the video follows it when 
 video gets longer or shorter`, `other clips keep their times when the video's length
 changes`; (`components/video/Timeline.test.ts`) `the tracks after the last scene are
 dimmed`.
-  - Sound effects: a popover of the built-in sounds by the Animate panel's names, sorted in
-    the UI language, a ▶ per row (`previewSound`); a click adds the sound's clip as long as
+  - Sound effects: a popover of the common built-in sounds and the document's own
+    (sound-effects.md, Menus), sorted in the UI language, then Sound library…, a ▶ per row (`previewSound`); a click adds the sound's clip as long as
     the sound; a loop sound (sound-effects.md, SFX1) is a looped clip, so lengthening it
     repeats it. Upload audio adds the file as it is (any lane, as the file's audio type).
   - Voice: Record asks for the microphone (only then), counts 3, 2, 1, then records with

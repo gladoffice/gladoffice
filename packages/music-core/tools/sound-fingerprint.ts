@@ -20,7 +20,7 @@ import { renderVoice } from '../src/synth/voice-render'
 import { mulberry32 } from '../src/synth/prng'
 import { fft } from '../src/synth/spectral/noise'
 import { loadDataFromDisk } from '../src/synth/data-disk'
-import { SFX_IDS, renderSfx } from '../src/sfx'
+import { SFX_IDS, loadSfx, renderSfx } from '../src/sfx'
 
 /** the rate every fingerprint renders at: half the synthesizer's, twice as fast */
 const SR = 22_050
@@ -101,6 +101,7 @@ export function soundFingerprints(): Record<string, Fingerprint> {
   const out: Record<string, Fingerprint> = {}
   for (const preset of PRESET_NAMES)
     out[`instrument:${preset}`] = fingerprint(instrumentSound(preset))
+  await loadSfx(SFX_IDS)
   for (const id of SFX_IDS) out[`sfx:${id}`] = fingerprint(renderSfx(id, SR, { cache: false }))
   return out
 }

@@ -21,7 +21,8 @@ import { pathToFileURL } from 'node:url'
 
 const { planVideo } = await import('@gladoffice/artboard/export/video/plan')
 const { planAudio } = await import('@gladoffice/artboard/export/video/audio-plan')
-const { isSfxId, renderSfx } = await import('@gladoffice/music-core/sfx')
+const { SFX_IDS, isSfxId, loadSfx, renderSfx } = await import('@gladoffice/music-core/sfx')
+await loadSfx(SFX_IDS)
 const { fft } = await import('@gladoffice/audio-core/fft')
 const { probeMedia } = await import('@gladoffice/artboard/media/probe')
 const { readGlad } = await import('@gladoffice/artboard/export/glad-package')

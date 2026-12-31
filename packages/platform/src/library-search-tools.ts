@@ -2,7 +2,8 @@
 /**
  * The definitions alone of the library searches the editor agents share
  * (docs/spec/agent-editors.md, Library pictures; Library pictures and SVG assets in Docs and
- * PDF): `picture_search` of the image library and `svg_asset_search` of the SVG assets. Data
+ * PDF): `picture_search` of the image library, `svg_asset_search` of the SVG assets and
+ * `sound_search` of the built-in sounds. Data
  * only, so an editor's catalog can list them in its first open (the PDF editor's does) and
  * load the searches (`@gladoffice/image-editor/picture-search-tool`,
  * `@gladoffice/svg/asset-tools`) on the first call.
@@ -40,6 +41,24 @@ export function pictureSearchTool(then: string): AgentToolCapability {
     },
     effect: 'read',
   }
+}
+
+/** `sound_search` (docs/spec/sound-effects.md, Agents): run by music-core's `sfx-find` */
+export const SOUND_SEARCH_TOOL: AgentToolCapability = {
+  tool: {
+    name: 'sound_search',
+    description:
+      "Find built-in sounds by words in any language or by category. Each hit: id (an op's sound), name, category, length, where its peak is (or a seamless loop), band.",
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string' },
+        limit: { type: 'integer', minimum: 1, maximum: 40, description: 'default 12' },
+      },
+      required: ['query'],
+    },
+  },
+  effect: 'read',
 }
 
 /**

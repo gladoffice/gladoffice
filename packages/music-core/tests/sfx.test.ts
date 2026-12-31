@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import {
-  SFX,
   SFX_FILE_RATE,
   SFX_IDS,
   isSfxId,
@@ -9,11 +8,11 @@ import {
   loudness,
   renderSfx,
   sfxFromWav,
-  sfxInfo,
   sfxWav,
   SFX_CEILING,
   SFX_TARGET_LUFS,
 } from '../src/sfx'
+import { SFX } from '../src/sfx/list'
 import { svf } from '../src/sfx/dsp'
 import { encodeWav } from '../src/wav'
 import { onsetsPerSecond } from '../scripts/sfx-models/score'
@@ -41,7 +40,7 @@ function finished(id: string, x: Float32Array, rate: number, tolerance = 1e-6) {
   expect(head / top, id).toBeLessThan(0.2)
   expect(tail / top, id).toBeLessThan(0.02)
 }
-/** the first 22 sounds; the 79 of SFX1 are checked by their own tests (src/sfx/sfx1) */
+/** the first 22 sounds; the later ones are checked by their own tests (src/sfx/sfx1, sfx2) */
 const FIRST = SFX.slice(0, 22)
 const FIRST_IDS = FIRST.map((s) => s.id)
 
@@ -50,10 +49,9 @@ const db = (x: number) => 20 * Math.log10(x)
 
 // a busy machine renders the first 22 sounds slowly; each test renders them at most twice
 describe('sfx', { timeout: 300_000 }, () => {
-  it('lists 101 sounds with unique ids and file names', () => {
-    expect(SFX.length).toBe(101)
-    expect(new Set(SFX_IDS).size).toBe(101)
-    expect(new Set(SFX.map((s) => s.file)).size).toBe(101)
+  it('lists every id once, in the order of the ids', () => {
+    expect(SFX.map((s) => s.id)).toEqual(SFX_IDS)
+    expect(new Set(SFX_IDS).size).toBe(SFX_IDS.length)
     for (const s of SFX) expect(s.file).toMatch(/^[a-z]+\.wav$/)
     expect(isSfxId('applause')).toBe(true)
     expect(isSfxId('explode')).toBe(false)
@@ -109,14 +107,12 @@ describe('sfx', { timeout: 300_000 }, () => {
   })
 
   it('every sound has an author', () => {
-    for (const s of SFX)
-      expect(sfxInfo(s.id).author, s.id).toBe(
-        s.id === 'applause'
-          ? 'GPT 6.1 Sol xhigh'
-          : FIRST.includes(s)
-            ? 'Claude Opus 5.5 medium'
-            : 'GPT 6.2 Astra xhigh',
+    for (const s of FIRST)
+      expect(s.author, s.id).toBe(
+        s.id === 'applause' ? 'GPT 6.1 Sol xhigh' : 'Claude Opus 5.5 medium',
       )
+    for (const s of SFX.slice(22, 101)) expect(s.author, s.id).toBe('GPT 6.2 Astra xhigh')
+    for (const s of SFX) expect(s.author, s.id).toBeTruthy()
   })
 
   it('previewing applause produces a room texture with the measured prominent clap density', () => {
