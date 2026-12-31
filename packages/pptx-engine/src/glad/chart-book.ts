@@ -90,7 +90,8 @@ function putBack(
   if (!made.rel || !made.bytes) return true
   // a part that is not in the package has nothing to keep
   if (old.rel!.targetMode !== 'External' && !old.bytes) return true
-  let from = first
+  // a chart that came without a workbook has only the one an earlier save gave it
+  let from = first.rel ? first : old
   let next = rebind(from, made, sameData)
   if (!next && from !== old) next = rebind((from = old), made, sameData)
   removeRelationshipAndCollectOwnedTarget(archive, chart, made.rel.id)
