@@ -3271,6 +3271,10 @@ file changed on disk answers Replace, Save As or nothing`
       document in no file stays unsaved. Reload must also forget the discarded edits
       (`reverting to the saved file clears the discarded recovery copy`). Acceptance: `an editor's revert to the tab's file
 marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.test.ts`).
+      A save asks what the tab knows as it starts. A rename in the middle of it can leave the tab
+      a file whose next save asks where (`saveAsFirst`): if its type also loses something, the
+      running save gives up its capture and starts over, so the question says so (`a rename while
+a save runs that makes it ask where still says what an .odt loses`, `save-model.test.ts`).
     - **Captures.** A capture answers `{ bytes, rev, captureId }`. The editor reads the
       committed document and its `rev` in one synchronous step before any await (never a live
       preview, an open dialog's or tool's state, or a mesh in edit), then encodes from that

@@ -114,6 +114,12 @@ export function saveEnded(tab: Tab): void {
   if (tab.dirty && !tab.closed && !copied) void autosave(tab)
 }
 
+/** No `saved` will name this capture: its host lets the bytes go now. */
+function dropCapture(tab: Tab, file: OfficeFile): void {
+  const kept = captures.get(file.bytes)
+  if (kept) tab.send({ type: 'capture-dropped', requestId: kept.id })
+}
+
 /**
  * The tab's file is `saved` from now on, written from the capture `captured`: the only place that
  * says so, for the app's saves, a linked tab's and an outside tool's.
@@ -703,6 +709,13 @@ export async function saveTab(
       decided,
       !!own,
     )) as EditorCapture
+    // a rename since the start can leave the tab a file whose next save asks where: it asks as
+    // one that knew so does, with what its type loses (shell.md, Save state)
+    if (tab.asks?.saveAsFirst && loses && !format && !warns && !options.agent) {
+      dropCapture(tab, file)
+      // once this save has ended (`finally`)
+      return Promise.resolve().then(() => saveTab(tab, saveAs, options))
+    }
     // the Info fields this save left out, for a live caller (control-host.svelte.ts)
     tab.infoDropped = infoDropped
     // A loss warning inside the editor can choose another advertised format, as a type choice.
@@ -842,9 +855,7 @@ export async function saveTab(
       // format's, such as an icon too small to hold the picture: docs/spec/image-editor.md, ICO
       // out; another format's while the tab has a file)
       tab.savedCopy = { name: saved.name, ...(result?.method ? { method: result.method } : {}) }
-      // no `saved` will name this capture, so its host lets the bytes go now
-      const kept = captures.get(file.bytes)
-      if (kept) tab.send({ type: 'capture-dropped', requestId: kept.id })
+      dropCapture(tab, file)
       // it records no version, so this save's read of the tab's file is not kept
       tab.firstVersion = firstVersion
       void refreshRecent()
