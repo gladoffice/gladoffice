@@ -107,12 +107,15 @@ lies in the part PowerPoint keeps for it`).
      or over the whole box as Slides puts typed text, stays (`a text put elsewhere, or over the whole
 box, stays there`).
    - Saved onto the original, such a pair stays one shape; a text moved out of the rectangle, or a
-     shape left with neither fill nor outline, is written as two, so that opened again nothing has
+     placeholder left with neither fill nor outline, is written as two, so that opened again nothing has
      moved (`a text is where it was once saved and opened again: %s`, `a resized, adjusted or
 realigned shape stays one shape with its text`, `a group of such shapes, flipped or not, scales with
 their texts`, `a save without an edit changes nothing, a move only the place`).
-   - A preset with neither fill nor outline opens as its text alone, in the shape's whole box, as the
-     text's size is the shape's then (`a text alone in a preset shape is resized with it`).
+   - A preset with neither fill nor outline and a text rectangle opens as such a pair too, its shape
+     unseen, with the box's shadow and glow on the text (2026-12-31; `the text of an unseen shape stays
+in its part of it: one %s`, `an unseen shape's shadow falls on its text`). A placeholder, which is one
+     text box, and a preset whose text has the whole box open as the text alone, whose size is the
+     shape's then (`a text alone in a preset shape is resized with it`).
 
 ## Units
 

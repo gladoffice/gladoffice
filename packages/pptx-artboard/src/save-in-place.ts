@@ -210,8 +210,8 @@ const partsOf = (el: CanvasElement): CanvasElement[] =>
     : [el]
   ).map((p) => (p.type === 'text' ? marksAsRuns(p) : p))
 
-/** Whether a shape draws something: with neither fill nor outline it opens as its text alone, which
- * has the shape's whole box. */
+/** Whether a shape draws something: a placeholder with neither fill nor outline opens as its text
+ * alone, which has the shape's whole box. */
 const seen = (s: ShapeElement) =>
   (!!s.stroke && s.strokeWidth > 0) ||
   !!s.fillImage ||
@@ -219,7 +219,7 @@ const seen = (s: ShapeElement) =>
   !/^(none|transparent)$/.test(String(s.fill))
 
 /** whether a shape and its text still are where the box of both puts them */
-function sameLayout(el: CanvasElement, was: CanvasElement): boolean {
+function sameLayout(el: CanvasElement, was: CanvasElement, placeholder: boolean): boolean {
   if (el.type !== 'group' || was.type !== 'group') return true
   const [sx, sy] = [el.width / was.width, el.height / was.height]
   const near = (a: number, b: number) => Math.abs(a - b) < 0.5
@@ -230,7 +230,7 @@ function sameLayout(el: CanvasElement, was: CanvasElement): boolean {
   // a text in its shape's text rectangle is one there again: opened, it lies nowhere else
   const [now, old] = [el, was].map((g) => g.children[0] as ShapeElement)
   const ruled = textInShape(was) && (hasTextRect(now!) || hasTextRect(old!))
-  if (ruled && !(textInShape(el) && seen(now!))) return false
+  if (ruled && !(textInShape(el) && (!placeholder || seen(now!)))) return false
   return el.children.every((c, i) => {
     if (ruled && i === 1) return true
     const o = was.children[i]!
@@ -427,7 +427,7 @@ async function keep(
   } else if (el.type === 'chart' && changed) {
     if (!keepChart(on, own, el, was as ChartElement)) return null
   } else if (own.name === 'p:sp' || own.name === 'p:cxnSp') {
-    if (!sameLayout(el, was) || !sameWay(own, el, was)) return null
+    if (!sameLayout(el, was, /<p:ph\b/.test(xml)) || !sameWay(own, el, was)) return null
     if (changed && hasEquation(xml) && !now.some((p) => p.type === 'text')) return null
     for (const [i, part] of now.entries()) {
       const body = child(own, 'p:txBody')
