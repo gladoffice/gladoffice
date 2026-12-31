@@ -77,6 +77,8 @@ beforeEach(() => {
   events.length = 0
   hosts.length = 0
   vi.clearAllMocks()
+  // the outline's words, a rune module, load with the first deck made
+  vi.stubGlobal('$state', (value: unknown) => value)
   behaviour = { saveFormats: [], exportFormats: [format('pdf')] }
   nextPaint.mockImplementation(async () => void events.push('paint'))
   openHidden.mockImplementation(
