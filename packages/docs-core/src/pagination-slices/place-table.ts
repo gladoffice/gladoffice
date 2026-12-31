@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import type { BlockBox, RowCellBox, RowSplitRule, TableRowBox } from '../pagination-types'
 import { heightOf, leastOf, ownHeight, rowNotes, type Note, type RowNote } from './notes'
-import type { Column } from './pages'
+import type { Column, RowState } from './pages'
 
 /**
  * Word-style split of a multi-cell row: each cell breaks at its own line
@@ -69,13 +69,15 @@ export function planRowSplit(
   /** how far down the page the fragment from `y` may reach with the notes its lines mark */
   const reach = (y: number): number => {
     let px = 0
-    const marks = waiting.map((n) => ({ n, at: extentOf(n) })).sort((a, b) => a.at[1] - b.at[1])
-    for (const { n, at } of marks) {
-      const bottom = at[1] - y + padB
+    const ends = waiting.map((n) => extentOf(n)[1])
+    for (const end of [...ends].sort((a, b) => a - b)) {
+      const bottom = end - y + padB
       if (bottom > room(px) + 0.5) break
+      // the notes of all cells down to this line, in the order they stand in
+      const own = waiting.filter((_, i) => ends[i] <= end + 0.5)
       // up to all but the line that marks it
-      if (bottom > room(px + leastOf([n])) + 0.5) return Math.min(room(px), Math.max(bottom - 1, 0))
-      px += n.height
+      if (bottom > room(leastOf(own)) + 0.5) return Math.min(room(px), Math.max(bottom - 1, 0))
+      px = heightOf(own)
       // its note goes on on the next page: the line is the page's last
       if (bottom > room(px) + 0.5) return bottom
     }
@@ -286,6 +288,8 @@ export function placeTable(
   save: () => () => void,
   onRowFill?: (row: number, targetPx: number, extraPx?: number) => void,
   onRowSplit?: (row: number, rules: RowSplitRule[]) => void,
+  /** the row to go on with */
+  within?: RowState,
 ): void {
   const { room, fits, place, stuck } = col
   // decided from the rows' own heights: what an earlier pass answered would change this one's
@@ -325,7 +329,13 @@ export function placeTable(
   // that doesn't fit the remaining space starts the table on a fresh page —
   // even when the block exceeds a full page (probe 2026-08-16, tdf88496 F30/F31;
   // legacy mode instead splits the header block in place)
-  while (block.modernTableHeaders && leadHeaderRows > 0 && !stuck() && headerBlockH > remain())
+  while (
+    !within &&
+    block.modernTableHeaders &&
+    leadHeaderRows > 0 &&
+    !stuck() &&
+    headerBlockH > remain()
+  )
     col.turn(block.top)
 
   let placedHeader = false
@@ -337,7 +347,7 @@ export function placeTable(
   let firstBodyRow = leadHeaderRows
   while (firstBodyRow < rows.length && rows[firstBodyRow].vMergeContinue) firstBodyRow++
   // everything placed before the first body row turns the page stands on the opening page
-  const dropHeader = save()
+  let dropHeader = save()
   let chainUntil = -1
   let retractable =
     block.modernTableHeaders && leadHeaderRows > 0 && headerBlockH <= contentH() && !stuck()
@@ -362,7 +372,7 @@ export function placeTable(
   }
   /** Turns before row `ri`, for the loop to ask of the new page what it asked of this one: gives
    *  the row before the one to go on with. */
-  const rowAfterTurn = (ri: number, repeatH: number): number => {
+  const rowAfterTurn = (ri: number, repeatH: number, need = headOf(rows[ri])): number => {
     if (retractable && ri === firstBodyRow) {
       retractable = false
       dropHeader()
@@ -372,11 +382,18 @@ export function placeTable(
       col.turn(block.top)
       return -1
     }
-    turnTo(rowCursor, repeatH, headOf(rows[ri]), leastOf(marks[ri]))
+    turnTo(rowCursor, repeatH, need, leastOf(marks[ri]))
     return ri - 1
   }
 
-  for (let ri = 0; ri < rows.length; ri++) {
+  for (let ri = within?.ri ?? 0; ri < rows.length; ri++) {
+    if (col.beforeRow) {
+      const now = { ri, rowCursor, placedHeader, chainUntil, retractable, dropHeader }
+      const at = col.beforeRow(within ?? now, heightOf(marks[ri]))
+      if (!at) return
+      within = undefined
+      ;({ ri, rowCursor, placedHeader, chainUntil, retractable, dropHeader } = at)
+    }
     const row = rows[ri]
 
     if (row.vMergeContinue) {
@@ -443,8 +460,10 @@ export function placeTable(
         keepWhole ||
         (!vertical && (row.minHPx ?? 0) > remain() + 0.01) ||
         (!higher && !cuts.length && !splits)
-      if (pushes && !stuck()) {
-        ri = rowAfterTurn(ri, repeatH)
+      // an empty first page too low for it stays empty
+      const fitsNext = !fits(row.height) && row.height <= freshH(leastOf(notes)) + 0.01
+      if (pushes && (!stuck() || fitsNext)) {
+        ri = rowAfterTurn(ri, repeatH, fitsNext ? row.height : undefined)
         continue
       }
       // Vertical notes follow the mark's measured offset, so their cells break together where the

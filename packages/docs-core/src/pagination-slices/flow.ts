@@ -162,9 +162,57 @@ export function computeSectionedSlicesF2(
     return pageRel ? alignY - topPx : alignY
   }
 
+  // overflow advancement for a block: a non-reflowable block (table/textbox)
+  // never advances into a column narrower than itself — Word turns the page
+  // instead (explicit column breaks are honored regardless)
+  const columnFor = (block: BlockBox): Column => ({
+    room,
+    fits,
+    place,
+    stuck,
+    fresh,
+    keep: flow.keep,
+    beforeRow: flow.beforeRow,
+    turn: (y, headerH, headerTop) => {
+      const next = geomOf(s.section).colWidths?.[s.colIdx + 1] ?? Infinity
+      if (s.colIdx + 1 < s.colCount && next < (block.fixedWidthPx ?? 0) - 0.5)
+        flow.startPage(y, s.section, headerH, headerTop)
+      else newColumn(y, headerH, headerTop)
+    },
+  })
+
+  /** Tables: row-level page breaking. */
+  const placeRows = (block: BlockBox, bi: number) => {
+    placeTable(
+      columnFor(block),
+      block,
+      bi,
+      block.tableRows!,
+      !!geomOf(s.section).vertical,
+      flow.save,
+      out?.rowFills &&
+        ((row, targetPx, extraPx) =>
+          out.rowFills!.push({
+            blockTop: block.top,
+            row,
+            targetPx,
+            ...(extraPx ? { extraPx } : {}),
+          })),
+      out?.rowSplits && ((row, rules) => out.rowSplits!.push({ blockTop: block.top, row, rules })),
+      flow.within(),
+    )
+    // space after the table (may overflow into the bottom margin)
+    if (block.spaceAfterPx) place(block.spaceAfterPx, undefined, block.spaceAfterPx)
+    breaksAfter(block)
+  }
+
   // ── Main loop ───────────────────────────────────────────────────────────────
   for (let bi = flow.nextBlock(0); bi < blocks.length; bi = flow.nextBlock(bi + 1)) {
     const block = blocks[bi]
+    if (flow.within()) {
+      placeRows(block, bi)
+      continue
+    }
     const notes = blockNotes(block, bi)
     /** the block without its footnotes */
     const blockH = block.height - heightOf(notes)
@@ -275,16 +323,8 @@ export function computeSectionedSlicesF2(
     }
     s.pendingColBreak = false
 
-    // overflow advancement for this block: a non-reflowable block (table/textbox)
-    // never advances into a column narrower than itself — Word turns the page
-    // instead (explicit column breaks above are honored regardless)
-    const turn: Column['turn'] = (y, headerH, headerTop) => {
-      const next = geomOf(s.section).colWidths?.[s.colIdx + 1] ?? Infinity
-      if (s.colIdx + 1 < s.colCount && next < (block.fixedWidthPx ?? 0) - 0.5)
-        flow.startPage(y, s.section, headerH, headerTop)
-      else newColumn(y, headerH, headerTop)
-    }
-    const col: Column = { room, fits, place, stuck, fresh, turn, keep: flow.keep }
+    const col = columnFor(block)
+    const { turn } = col
     const vertical = !!geomOf(s.section).vertical
 
     // page-relative top-and-bottom drawing: the float inside the anchor
@@ -391,29 +431,8 @@ export function computeSectionedSlicesF2(
       }
     }
 
-    // ── Tables: row-level page breaking ────────────────────────────────────
-    if (block.tableRows && block.tableRows.length > 0) {
-      placeTable(
-        col,
-        block,
-        bi,
-        block.tableRows,
-        vertical,
-        flow.save,
-        out?.rowFills &&
-          ((row, targetPx, extraPx) =>
-            out.rowFills!.push({
-              blockTop: block.top,
-              row,
-              targetPx,
-              ...(extraPx ? { extraPx } : {}),
-            })),
-        out?.rowSplits &&
-          ((row, rules) => out.rowSplits!.push({ blockTop: block.top, row, rules })),
-      )
-      // space after the table (may overflow into the bottom margin)
-      if (block.spaceAfterPx) place(block.spaceAfterPx, undefined, block.spaceAfterPx)
-      breaksAfter(block)
+    if (block.tableRows?.length) {
+      placeRows(block, bi)
       continue
     }
 

@@ -126,6 +126,8 @@ export function createDocumentLayout(
 
   const noteRenderInfoOf = $derived.by(() => {
     void [st.doc, panels.footnotes, panels.endnotes, noteStyleOf, noteFlows]
+    // a font that arrives late may break the lines elsewhere
+    void panels.hfMeasureEpoch
     return (() => {
       const cache = new Map<
         string,

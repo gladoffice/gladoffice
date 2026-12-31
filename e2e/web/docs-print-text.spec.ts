@@ -1088,6 +1088,11 @@ for (const [name, body, notes] of [
       lines('Beside', 60),
     3,
   ],
+  [
+    'behind another one at the same paragraph',
+    lines('Before', 5) + headed('Row', 50) + headed('Next', 50) + lines('Beside', 60),
+    0,
+  ],
 ] as const)
   test(`Docs prints every word once beside a floating table ${name}`, async ({ page }) => {
     await fallbackFileApis(page)
@@ -1125,6 +1130,12 @@ const markedLines = (body: string, at: number[]) =>
   )
 for (const [name, body, notes, endnotes] of [
   ['above footnotes', markedLines(lines('Column', 200), [3, 60, 110]), 3, 0],
+  [
+    'that a table row is cut over',
+    table('Row', 1, 4000, '').replace(/<w:p>/, lines('Cell', 60) + '<w:p>') + lines('After', 60),
+    0,
+    0,
+  ],
   [
     'beside a floating table',
     lines('Before', 20) + headed('Row', 50, 2000, inColumn) + lines('Beside', 90),

@@ -116,7 +116,14 @@ export function placeFloat(
     col.turn(y > top + 0.5 ? y : textY, headerH, headerTop)
     cuts.push(y)
   }
-  placeTable({ ...col, turn }, { ...block, top }, bi, rows, vertical, flow.save)
+  placeTable(
+    { ...col, turn, beforeRow: undefined },
+    { ...block, top },
+    bi,
+    rows,
+    vertical,
+    flow.save,
+  )
   const entry = flow.lastRegion().entries.at(-1)!
   const headerPx = cuts.length > 0 && pieces ? (entry.repeatHeader?.height ?? 0) : 0
   stands(from, bottom)

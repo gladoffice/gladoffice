@@ -8,6 +8,8 @@ import { applyTocPageDisplays } from '@gladoffice/docs-core/editor/toc-refresh'
 import {
   applyBlockMeta,
   computeSectionedSlicesF2,
+  measureBlocks,
+  sectionGeoms,
   type BlockBox,
 } from '@gladoffice/docs-core/pagination'
 import { buildDocx, NESTED_TABLE_XML } from '../../../packages/docx-engine/tests/helpers/build-docx'
@@ -185,6 +187,71 @@ it('Print Preview leaves room for the lines and picture of a footnote separator'
   expect(preview.pageNotes.map((page) => page.map((n) => n.text))).toEqual([[], ['note 1']])
   expect(noteSeparatorPx(parsed, section.docGrid)).toBeCloseTo(20 + 20 + 50 + 160 / 15)
   expect((await serialize()).bytes).toEqual(bytes)
+})
+
+it('Print Preview gives the paragraph mark behind a page break the page the canvas gives it', async () => {
+  const bytes = await buildDocx({
+    bodyXml:
+      '<w:p><w:r><w:t>First</w:t></w:r></w:p>' +
+      '<w:p><w:pPr><w:sectPr><w:type w:val="nextPage"/></w:sectPr></w:pPr><w:r><w:br w:type="page"/></w:r></w:p>' +
+      '<w:p><w:r><w:t>Last</w:t></w:r></w:p>',
+  })
+  const { controller: vm } = await openWithFootnotes('Break.docx', bytes)
+  const parsed = Object.assign(vm.doc!.parsed, { splitPgBreakAndParaMark: true })
+  const source = vm.editor.view.dom
+  Array.from(source.children).forEach((el, i) => {
+    el.getBoundingClientRect = () => new DOMRect(0, i * 30, 500, 30)
+  })
+  const { getClientRects } = Range.prototype
+  disposals.push(() => {
+    Range.prototype.getClientRects = getClientRects
+  })
+  Range.prototype.getClientRects = () => [] as unknown as DOMRectList
+  const context = vm.paginationContext
+  const { slices } = snapshotPreview({
+    ...context,
+    source,
+    parsed,
+    section: vm.section!,
+    hf: { header: null, footer: null, ...vm.hfVariants, titlePg: false, evenOddHf: false },
+    hfParts: {},
+    canvasTop: 0,
+    lang: 'en',
+    watermark: null,
+    onClose: vi.fn(),
+    onExportPdf: vi.fn(),
+  })
+  const { sections } = context
+  const { blocks, totalHeight } = measureBlocks(source, 0, 1, context.sectionEnds(sections.length))
+  const geoms = context.colGeomsFor(sectionGeoms(sections), sections)
+  applyBlockMeta(blocks, vm.blockMetaOf)
+  expect(slices).toHaveLength(3)
+  expect(computeSectionedSlicesF2(blocks, geoms, totalHeight)).toHaveLength(3)
+})
+
+it('footnotes are measured again when their font arrives late', async () => {
+  const bytes = await buildDocx({
+    ...notesPart('footnote', [1]),
+    bodyXml: '<w:p><w:r><w:t>Text</w:t></w:r><w:r><w:footnoteReference w:id="1"/></w:r></w:p>',
+  })
+  let height = 40
+  const { getBoundingClientRect } = HTMLElement.prototype
+  disposals.push(() => {
+    HTMLElement.prototype.getBoundingClientRect = getBoundingClientRect
+  })
+  HTMLElement.prototype.getBoundingClientRect = function () {
+    const inHost = this.parentElement?.style.left === '-99999px'
+    return inHost ? new DOMRect(0, 0, 500, height) : getBoundingClientRect.call(this)
+  }
+  const { controller: vm } = await openWithFootnotes('Late.docx', bytes)
+  const el = vm.editor.view.dom.firstElementChild as HTMLElement
+  const heights = () =>
+    vm.blockMetaOf(Number(el.dataset.idx), el)?.footnoteBands?.map((band) => band.heightPx)
+  expect(heights()).toEqual([40])
+  height = 60
+  vm.paginationContext.setHfMeasureEpoch((epoch) => epoch + 1)
+  flushSync()
+  expect(heights()).toEqual([60])
 })
 
 it.each([false, true])(

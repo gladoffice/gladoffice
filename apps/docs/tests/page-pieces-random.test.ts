@@ -86,6 +86,57 @@ describe('every line, row and note on one page, whole and in its room', () => {
       'a footnote of a cut row that nearly fills the next page',
       doc([text(15), table([cellRow(10)], [{ ...note(555), cell: 0, cellLine: 4 }], false)]),
     ],
+    [
+      'a table in columns over hundreds of pages, a footnote at every twelfth row',
+      doc(
+        [
+          table(
+            Array.from({ length: 3600 }, () => ({ height: 100, cantSplit: true })),
+            Array.from({ length: 300 }, (_, i) => note(15, i * 12 + 5)),
+            false,
+          ),
+        ],
+        { cols: 2 },
+      ),
+    ],
+    ['a row cut over two columns', doc([table([cellRow(30)], [], false)], { cols: 2 })],
+    [
+      'two floating tables behind each other at one paragraph, both cut',
+      doc([
+        table(Array.from({ length: 6 }, () => ({ height: 100 }))),
+        table(Array.from({ length: 6 }, () => ({ height: 100 }))),
+        text(3),
+      ]),
+    ],
+    [
+      'an edit that makes room for a kept run on the page before',
+      doc([
+        text(25),
+        text(2),
+        ...[8, 9, 10].map((count) => text(count, [], { keepNext: true })),
+        text(11),
+      ]),
+    ],
+    [
+      'two cells that mark footnotes in lines beside each other',
+      doc([
+        text(18),
+        table(
+          [{ height: 120, cells: [...cellRow(6).cells!, ...cellRow(6).cells!] }],
+          [
+            { ...note(105), cell: 0, cellLine: 2 },
+            { ...note(15), cell: 1, cellLine: 2 },
+          ],
+          false,
+        ),
+      ]),
+    ],
+    [
+      'an unbreakable row higher than the first page alone',
+      doc([table([{ height: 400, cantSplit: true }], [], false), text(3)], {
+        firstContentHeight: 300,
+      }),
+    ],
   ]
   it.each(cases)('%s', (_, own) => {
     expect(pageFaults(own)).toEqual([])

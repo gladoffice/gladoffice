@@ -25,6 +25,22 @@ export interface Column {
   turn: (y: number, headerH?: number, headerTop?: number) => void
   /** The next `h` px were found to have room together. */
   keep: (h: number) => void
+  /** Before a row of a table: the row to go on with, an earlier one where a page is laid out again,
+   *  or none of this table. A table without this is laid out again from its first row. */
+  beforeRow?: (row: RowState, notesPx: number) => RowState | undefined
+}
+
+/** A table before its row `ri`. */
+export interface RowState {
+  ri: number
+  /** flow Y of the row */
+  rowCursor: number
+  placedHeader: boolean
+  /** the last row of a kept run that was asked for together */
+  chainUntil: number
+  /** whether the header may still leave the page with the first row below it, by `dropHeader` */
+  retractable: boolean
+  dropHeader: () => void
 }
 
 export type Pages = ReturnType<typeof openPages>
@@ -53,7 +69,7 @@ export function openPages(
     section: first,
     /** index of the block being placed */
     bi: 0,
-    /** the height of all its footnotes */
+    /** the height of all its footnotes, or its row's */
     blockNotesPx: 0,
     pageStart: 0,
     contentH: 1,
@@ -284,16 +300,25 @@ export function openPages(
       patches.forEach((list, i) => (list.length = lengths[i]))
     }
   }
-  /** as the state was before the block that turned to the open page */
-  type Before = { restore: () => void; bi: number; page?: Before }
+  /** as the state was before the block, or the row, that turned to the open page */
+  type Before = { restore: () => void; bi: number; row?: RowState; page?: Before }
   let beforePage: Before | undefined
   let beforeBlock: Before | undefined
   let again: Before | undefined
+  /** the row a table goes on with */
+  let within: RowState | undefined
+  const goBack = ({ restore, bi, row, page }: Before) => {
+    restore()
+    beforePage = page
+    again = undefined
+    within = row
+    return bi
+  }
 
   const startPage = (y: number, section: number, headerH = 0, headerTop = 0) => {
     // a footnote marked in a later column found the ones before it full to the foot
     const index = pages.length - 1
-    if (index >= 0 && s.colCount > 1 && !again && beforePage) {
+    if (index >= 0 && s.colCount > 1 && !again && beforePage && turns < maxTurns / 2) {
       const kept = Math.min(s.wanted, s.contentH / 2)
       if (kept > (reserves[index] ?? 0) + 0.5) {
         reserves[index] = kept
@@ -417,12 +442,8 @@ export function openPages(
     /** Before block `bi`: the block to go on with, an earlier one where a page is laid out again
      *  with more room at its foot. */
     nextBlock: (bi: number) => {
-      if (again) {
-        bi = again.bi
-        again.restore()
-        beforePage = again.page
-        again = undefined
-      }
+      within = undefined
+      if (again) bi = goBack(again)
       s.bi = bi
       if (bi < blocks.length) {
         const block = blocks[bi]
@@ -432,6 +453,18 @@ export function openPages(
         beforePage ??= beforeBlock
       }
       return bi
+    },
+    /** set where the block is a table that goes on in the middle */
+    within: () => within,
+    beforeRow: (row: RowState, notesPx: number) => {
+      if (again) {
+        if (again.bi !== s.bi || !again.row) return undefined
+        goBack(again)
+        row = within!
+      }
+      s.blockNotesPx = notesPx
+      if (s.colCount > 1) beforeBlock = { restore: save(), bi: s.bi, row, page: beforePage }
+      return row
     },
     /** The pages, the last one closed at flow Y `end`. */
     finish: (end: number): PageSlice[] => {

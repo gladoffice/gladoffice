@@ -10,6 +10,7 @@ import {
   effectiveHfRefs,
   effectiveTopPx,
   measureBlocks,
+  markPagesBefore,
   markTableSeamSlices,
   paperWidthPx,
   pinnedFloatPage,
@@ -235,6 +236,12 @@ export function snapshotPreview(props: PreviewProps) {
       })
       const geoms = sectionGeoms(sections, hfHs)
       for (const g of geoms) g.noteSepPx = noteSepPx
+      if (props.parsed.splitPgBreakAndParaMark)
+        markPagesBefore(
+          geoms,
+          sections,
+          (i) => props.parsed.blocks.find((b) => b.docxIndex === i)?.originalXml ?? undefined,
+        )
       liveGeoms = geoms
       liveHfHs = hfHs
       // when the canvas column layout is inactive, measure as full-width single flow; the geometry drops column flow to match

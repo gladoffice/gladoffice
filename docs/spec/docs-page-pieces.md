@@ -59,6 +59,16 @@ states that lost lines and notes:
    nothing again; the preview leaves out pages it does not show, but never the space
    (`.page-float-carry`) that puts the text behind a cut table.
 
+Two things follow from the second rule:
+
+- **What a pass may keep** of the one before (`resumeAt`) is a page whose beginning does not depend on
+  the first changed block. It depends on the blocks before it, on its first one, and on what those
+  look ahead to: a run of kept paragraphs with the block behind it, however many pages before the
+  change it begins; what follows an empty paragraph or a floating table. A page in columns that was
+  laid out again for a footnote also depends on all it could have held.
+- **An empty page is not always the best there is.** A row that must not be cut and is higher than the
+  first page of its section, but not than the next one, leaves the first page empty.
+
 The room for `more` px of notes beside those the page has:
 
     foot(more) = notes on the page + more, and the separator if that is over 0
@@ -78,11 +88,12 @@ floating table.
 - The next page of the section begins with what waits in its `notes`; a rest longer than a page takes
   pages of its own, without text. A block that has no room above a rest goes one page further.
 - A row cut cell by cell ends each part where its lines, and the notes marked in those lines, have
-  room. A mark belongs to a line of a cell (`NoteBand.at`), not to a flow Y. In a vertical merged
+  room: those of all its cells down to there, as they wait in one queue. A mark belongs to a line of a cell (`NoteBand.at`), not to a flow Y. In a vertical merged
   cell the note counts with the row its mark stands beside.
 - Notes stand below all columns of the page, over its whole width. A note marked in a later column
-  finds the earlier ones already full to the foot: the page is then laid out again from its start
-  with that room kept free, at most half the page; what is longer goes on on the next page.
+  finds the earlier ones already full to the foot: the page is then laid out again from its start,
+  in a table from the row that opened it, with that room kept free, at most half the page; what is
+  longer goes on on the next page.
 - Endnotes follow the text as lines of the last section: also from column to column, and cut between
   two lines at the end of a page. They begin below the text and the floating tables of their column;
   the slicer says where (`endnotesY`), as a table that moved or was cut stands elsewhere than in the
@@ -94,6 +105,9 @@ uses the height without it (`domHeight`).
 
 ## Known limits
 
+- A floating table in columns is laid out again from its first row, not from the row that opened the
+  page. After half of the turns a document may take, no page is laid out again, and a footnote of a
+  later column then begins on the next page.
 - In a section of columns a floating table that is placed from the margin or the page, not from the
   text, stands as far from the edge of its column: a part in the second column may lie beside the paper.
 - Endnotes in columns of different widths are measured in the narrowest; on the canvas itself they
@@ -114,9 +128,10 @@ uses the height without it (`domHeight`).
 Over any document: every line, row, line of a cut cell, footnote and endnote is on exactly one page, in
 order and whole; nothing stands below the room of its page; a note begins on the page of its mark or
 goes on from there; kept rows and forced breaks hold; no page is blank without a reason; the layout
-settles; and a pass that goes on in the middle makes the pages of a whole one. It is checked on what
-the drawing reads (windows, `tables`, `hides`, `notes`, `rowSplits`), not on drawn pixels: the print
-tests below do that.
+settles; and after an edit a pass that goes on in the middle makes the pages of a whole one. It is
+checked on what the drawing reads (windows, `tables`, `hides`, `notes`, `rowSplits` by the windows
+their style rules name, the way the canvas moves the text behind split tables), not on drawn pixels:
+the print tests below do that.
 
 `apps/docs/tests/page-pieces-random.test.ts` holds it over 3,000 documents of fixed seeds and over the
 smallest documents that once broke it. The documents (`tests/helpers/random-pages.ts`) mix
@@ -128,6 +143,11 @@ smallest document that still fails. After a change of the slicer run many more:
 ## Acceptance
 
 `apps/docs/tests/page-pieces-random.test.ts`: `every line, row and note on one page, whole and in its room`
+
+`apps/docs/tests/document-runtime.test.ts`:
+
+- `Print Preview gives the paragraph mark behind a page break the page the canvas gives it`
+- `footnotes are measured again when their font arrives late`
 
 `apps/docs/tests/pagination-preview-prune.test.ts`:
 
@@ -156,8 +176,8 @@ smallest document that still fails. After a change of the slicer run many more:
 `e2e/web/docs-print-text.spec.ts`, on the printed sheets:
 
 - `Docs prints every word once beside a floating table that repeats its header`, the same over
-  three pages and with footnotes in its rows
-- `Docs prints every word once in two columns above footnotes`, and beside a floating table, and
-  before endnotes
+  three pages, with footnotes in its rows and behind another one at the same paragraph
+- `Docs prints every word once in two columns above footnotes`, and that a table row is cut over, and
+  beside a floating table, and before endnotes
 - `Docs prints every word once where sections of every two directions meet at footnotes that go on on
 the next page`

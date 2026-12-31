@@ -5,9 +5,10 @@ import { FOOTNOTE_SEPARATOR_H } from '@gladoffice/docs-core/line-metrics'
 import {
   appendEndnotesBlock,
   computeSectionedSlicesF2,
-  isResumePage,
+  resumeAt,
   sectionFirstPages,
   sliceWithLineSplit,
+  windowSelector,
   type BlockBox,
   type PageNoteItem,
   type PageSlice,
@@ -17,6 +18,7 @@ import {
   type TableRowBox,
 } from '@gladoffice/docs-core/pagination'
 import { endnoteColumns } from '../../src/renderer/last-page-footnotes'
+import { splitCarries } from '../../src/renderer/pagination-block-patches'
 import { bodyWindowHeight, tableWindows } from '../../src/renderer/pagination-preview-model'
 
 const NOTE_LINE = 15
@@ -81,7 +83,7 @@ const newOutputs = (): SliceOutputs => ({
 })
 
 /** The flow as the canvas has it: text wraps beside a floating table, a later table stands below
- *  an earlier one, and the text after a split one starts beside its last part. Rows grow and text
+ *  an earlier one, and the text after split ones moves down as far as the canvas moves it. Rows grow and text
  *  moves with what the slicer answers, until nothing changes. */
 function layOut(
   doc: Doc,
@@ -97,8 +99,6 @@ function layOut(
     let flow = 0
     let floats = 0
     let total = 0
-    /** how far the parts of a split table move the next text */
-    let carried = 0
     const blocks = doc.parts.map((part, i): BlockBox => {
       const { spaceBeforePx = 0, spaceAfterPx = 0 } = part.flags
       const rows = part.rows?.map((row, r) => {
@@ -112,16 +112,11 @@ function layOut(
       const units = part.lines ?? rows!.map(({ height }) => height)
       const own = sum(units) + spaceBeforePx + spaceAfterPx
       const float = part.float && !state[i].flows
+      if (!float) flow += state[i].carry
       const top = float ? Math.max(flow, floats) : flow
-      if (float) {
-        floats = top + state[i].dy + own
-        if (state[i].carry) {
-          carried += top + state[i].carry - flow
-          flow = top + state[i].carry
-        }
-      } else flow += own
-      const carryAppliedPx = float ? 0 : carried
-      if (!float) carried = 0
+      if (float) floats = top + state[i].dy + own
+      else flow += own
+      const carryAppliedPx = float ? 0 : state[i].carry
       total = Math.max(total, flow, floats)
       const notes = sum(part.marks.map(({ height }) => height))
       const lineTop = (line: number) => sum(units.slice(0, line))
@@ -171,13 +166,15 @@ function layOut(
       if (Math.abs(state[i][key] - px) > 0.5) settled = false
       state[i][key] = px
     }
+    const tableAt = (top: number) => blocks.findIndex((b) => b.floatTable && b.top === top)
+    const carries = splitCarries(blocks, out.floatSplits ?? [], tableAt)
     doc.parts.forEach((part, i) => {
+      answer(i, 'carry', carries.get(i) ?? 0)
       const mine = <T extends { blockTop: number }>(patches: T[] = []) =>
         patches.filter(({ blockTop }) => blockTop === blocks[i].top)
       const flows = mine(out.floatFlows).length > 0
       if (flows !== state[i].flows) settled = false
       if (part.float && !state[i].flows) {
-        answer(i, 'carry', mine(out.floatSplits)[0]?.carryPx ?? 0)
         answer(i, 'dy', mine(out.floatVShifts)[0]?.dyPx ?? 0)
       } else if (part.rows) {
         const before = state[i].fills
@@ -272,7 +269,7 @@ interface Unit {
   pages?: number[]
 }
 
-function unitsOf({ doc, blocks, out }: Layout, pageOf: (y: number) => number): Unit[] {
+function unitsOf({ doc, blocks, slices, out }: Layout, pageOf: (y: number) => number): Unit[] {
   return doc.parts.flatMap((part, block): Unit[] => {
     const { spaceBeforePx = 0, emptyPara } = part.flags
     if (emptyPara) return []
@@ -303,13 +300,17 @@ function unitsOf({ doc, blocks, out }: Layout, pageOf: (y: number) => number): U
             if (!rules) return [{ block, name, top: top + from, bottom: top + to }]
             const [first, last] = [cell.lines[0][0], cell.lines.at(-1)![1]]
             return [...new Set(rules.map((rule) => rule.from))].flatMap((at) => {
-              const own = rules.filter((r) => r.from === at && r.cell === c && r.child === 0)
-              const shown = own.every(
-                ({ hide, clipTop = 0, clipBottom = 0 }) =>
-                  !hide && from >= first + clipTop - 1 && to <= last - clipBottom + 1,
-              )
-              if (!shown) return []
-              const move = sum(own.map((r) => r.dy ?? 0))
+              // as a style sheet has it: all rules of the window, the last of a kind
+              const window = windowSelector(slices, at)
+              const own = rules
+                .filter((r) => r.cell === c && r.child === 0)
+                .filter((r) => windowSelector(slices, r.from) === window)
+                .reverse()
+              const clip = own.find((r) => r.clipTop !== undefined || r.clipBottom !== undefined)
+              const { clipTop = 0, clipBottom = 0 } = clip ?? {}
+              if (own.some(({ hide }) => hide)) return []
+              if (from < first + clipTop - 1 || to > last - clipBottom + 1) return []
+              const move = own.find(({ dy }) => dy !== undefined)?.dy ?? 0
               return [
                 {
                   block,
@@ -365,7 +366,8 @@ function faultsOf(layout: Layout): string[] {
         faults.push(`${names(unit)}: ${Math.round(bottom - rooms[page])} px below page ${page}`)
       filled[page] = Math.max(filled[page], bottom)
     }
-    if (parts.length > 1 && height <= caps[parts[0].page]) faults.push(`${names(unit)}: cut in two`)
+    if (parts.length > 1 && parts.some(({ page }) => height <= caps[page]))
+      faults.push(`${names(unit)}: cut in two`)
     return parts
   })
   // reading order, the floating tables apart
@@ -388,7 +390,19 @@ function faultsOf(layout: Layout): string[] {
     const trailing = page === slices.length - 1 && doc.parts.at(-1)!.flags.breakAfter
     const empty = !doc.parts.some((part) => part.section === slice.section && !part.flags.emptyPara)
     const marks = blocks.some((b) => b.emptyPara && b.top >= slice.start - 0.5 && b.top < slice.end)
-    if (!drawn && !end && !trailing && !empty && !marks) faults.push(`page ${page}: blank`)
+    // or it is too low for the row that begins the next one
+    const waits = doc.parts.some(({ rows = [] }, block) =>
+      rows.some(
+        ({ height }, r) =>
+          height + 30 > caps[page] &&
+          units.some(
+            (u, i) =>
+              u.block === block && u.name.startsWith(`row ${r}`) && placed[i][0]?.page === page + 1,
+          ),
+      ),
+    )
+    if (!drawn && !end && !trailing && !empty && !marks && !waits)
+      faults.push(`page ${page}: blank`)
   })
   faults.push(...noteFaults(layout, units, placed, rooms, filled), ...endnoteFaults(layout, rooms))
   faults.push(...keptFaults(layout, units, placed))
@@ -434,8 +448,26 @@ function noteFaults(
         // a cut row is filled up to the foot of its column
         const cut = cell === undefined ? 0 : (slices[own].physHeight ?? 0)
         const free = rooms[own] - Math.max(filled[own], cut)
+        // the notes that its line, or its row down to that line, brings along
+        const lineEnd = ({ cell: c = 0, cellLine = 0 }: Mark) =>
+          part.rows?.[line].cells?.[c].lines[cellLine][1] ?? 0
+        const mates = part.marks
+          .filter((m) => m.line === line && lineEnd(m) <= lineEnd({ line, height, cell, cellLine }))
+          .map((m) => m.height)
+        const { contentHeight, firstContentHeight = contentHeight } = doc.geoms[part.section]
+        const headers = sum(part.rows?.filter((r) => r.isHeader).map((r) => r.height) ?? [])
+        const unitH = units[at].bottom - units[at].top + (cell === undefined ? 0 : 14)
+        const need =
+          unitH +
+          (part.flags.spaceBeforePx ?? 0) +
+          headers +
+          sum(mates.slice(0, -1)) +
+          Math.min(NOTE_LINE, mates.at(-1)!)
+        const room = Math.min(contentHeight, firstContentHeight) - FOOTNOTE_SEPARATOR_H
         if (first.page < own || !first.onward)
           faults.push(`${name}: on page ${first.page}, not ${own}`)
+        else if (need <= room)
+          faults.push(`${name}: begins behind its mark, which had room with it on another page`)
         else if (free >= Math.min(NOTE_LINE, height) + FOOTNOTE_SEPARATOR_H + 6)
           faults.push(`${name}: page ${own} had ${Math.round(free)} px for it`)
       }
@@ -520,24 +552,53 @@ function keptFaults({ doc, blocks }: Layout, units: Unit[], placed: Drawn[][]): 
   return faults
 }
 
-/** A pass that goes on at a page gives the pages of the whole pass. */
-function resumeFaults({ blocks, slices, doc, total }: Layout): string[] {
-  for (let page = slices.length - 1; page > 0; page--) {
-    if (!isResumePage(slices, page)) continue
-    const block = blocks.findIndex(({ top }) => Math.abs(top - slices[page].start) < 0.5)
-    if (block < 0 || blocks[block].floated) continue
-    const resume = { prevSlices: slices, page, block }
-    const again = sliceWithLineSplit(blocks, doc.geoms, total, 1, undefined, newOutputs(), resume)
-    if (JSON.stringify(again) !== JSON.stringify(slices))
-      return [
-        `a pass that goes on at page ${page} makes other pages: ` +
-          again
-            .flatMap((s, i) =>
-              JSON.stringify(s) === JSON.stringify(slices[i]) ? [] : [`${i} ${JSON.stringify(s)}`],
-            )
-            .slice(0, 1),
-      ]
-    if (page < slices.length - 3) break
+/** The block with `count` lines or rows, as the canvas measures it after an edit. */
+function edited(block: BlockBox, count: number): BlockBox {
+  const units = block.lineBoxes ?? block.tableRows!
+  const textH = (list: { height: number }[]) => sum(list.map(({ height }) => height))
+  const own = Array.from({ length: count }, (_, i) => units[Math.min(i, units.length - 1)])
+  const noteBands = block.noteBands?.filter(({ offset }) => offset < textH(own))
+  const footnoteExtraPx = textH(noteBands ?? [])
+  let y = 0
+  return {
+    ...block,
+    height:
+      block.height - (block.footnoteExtraPx ?? 0) + textH(own) - textH(units) + footnoteExtraPx,
+    footnoteExtraPx,
+    noteBands,
+    ...(block.lineBoxes
+      ? { lineBoxes: own.map(({ height }) => ({ height, offsetInBlock: (y += height) - height })) }
+      : { tableRows: own as TableRowBox[] }),
+  }
+}
+
+/** A pass that goes on behind the pages an edit leaves alone gives the pages of a whole one. */
+function resumeFaults({ blocks, slices, doc, out, total }: Layout): string[] {
+  for (let changed = blocks.length - 1; changed > 0; changed -= 1 + (blocks.length >> 3)) {
+    const { floated, lineBoxes, tableRows } = blocks[changed]
+    const at = resumeAt(slices, blocks, changed)
+    if (!at || floated || !(lineBoxes ?? tableRows)) continue
+    for (const count of [1, (lineBoxes ?? tableRows)!.length + 3]) {
+      const own = edited(blocks[changed], count)
+      const textH = (b: BlockBox) => b.height - (b.footnoteExtraPx ?? 0)
+      const by = textH(own) - textH(blocks[changed])
+      const now = blocks.map((b, i) =>
+        i < changed ? b : i > changed ? { ...b, top: b.top + by } : own,
+      )
+      const pass = (resume?: Parameters<typeof sliceWithLineSplit>[6]) => {
+        const outs = newOutputs()
+        const pages = sliceWithLineSplit(now, doc.geoms, total + by, 1, undefined, outs, resume)
+        const { rowSplits, floatSplits } = outs
+        return [...pages, { rowSplits, floatSplits }].map((page) => JSON.stringify(page))
+      }
+      const whole = pass()
+      const again = pass({ prevSlices: slices, prevOut: out, ...at })
+      const page = again.findIndex((own, i) => own !== whole[i])
+      if (page >= 0 || again.length !== whole.length)
+        return [
+          `block ${changed} with ${count} lines: a pass from page ${at.page} makes another page ${page}: ${again[page]}, not ${whole[page]}`,
+        ]
+    }
   }
   return []
 }

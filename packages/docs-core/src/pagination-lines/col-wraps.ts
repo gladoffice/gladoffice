@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { blockInlineExtraPx } from '../pagination-sections'
-import { columnLineSplits, type SliceResume } from '../pagination-slices'
+import { columnLineSplits, pageAt, type SliceResume } from '../pagination-slices'
 import type {
   BlockBox,
   ColWrapRequest,
@@ -98,6 +98,32 @@ export function isResumePage(prev: PageSlice[], page: number): boolean {
   if (prev[page - 1].start >= p.start - 0.5) return false
   if (p.notes?.[0]?.onward || p.hides) return false
   return !p.repeatHeader && !p.liftTop
+}
+
+/**
+ * Where a pass may go on when block `changed` is the first that is not as it was: the page and the
+ * block it begins with. Where a page begins depends on the blocks before it, on its first one, and
+ * on what those look ahead to: a paragraph kept with the next one goes where the whole run and the
+ * block behind it have room, an empty one and a floating table by what follows them. A page in
+ * columns that was laid out again for a footnote may have lost its mark to the page after it.
+ */
+export function resumeAt(prev: PageSlice[], blocks: BlockBox[], changed: number) {
+  const { top } = blocks[Math.min(changed, blocks.length - 1)]
+  const dirtyPage = pageAt(prev, top + 0.5) - 1
+  for (let page = dirtyPage - 1; page > 0; page--) {
+    if (!isResumePage(prev, page)) continue
+    const block = blocks.findIndex(({ top }) => Math.abs(top - prev[page].start) < 0.5)
+    if (block < 0 || blocks[block].floated) continue
+    const { start, regions = [] } = prev[page - 1]
+    if (top < regions.reduce((y, { height, columns }) => y + height * columns.length, start))
+      continue
+    let ahead = block
+    const looksAhead = ({ keepNext, emptyPara, floated }: BlockBox) =>
+      keepNext || emptyPara || floated
+    while (ahead < changed && looksAhead(blocks[ahead])) ahead++
+    if (ahead < changed) return { page, block }
+  }
+  return null
 }
 
 export function resumeSeed(prev: PageSlice[], page: number): SliceResume {
