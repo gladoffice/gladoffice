@@ -12,6 +12,7 @@
   import { listedPairs, tablePairs } from '../convert-map'
   import { extensionOf, type Listed } from '../convert-plan'
   import { t } from '../i18n/runtime.svelte'
+  import '../i18n/en-late'
   import type { ShellKey } from '../i18n/en'
 
   let {

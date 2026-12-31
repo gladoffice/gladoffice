@@ -19,6 +19,7 @@
   import { isProtectedPackage } from '@gladoffice/platform/protected-package'
   import { openErrorText } from '@gladoffice/ui/open-errors'
   import { currentLang, t } from '../i18n/runtime.svelte'
+  import '../i18n/en-late'
   import type { ShellKey } from '../i18n/en'
   import { readableList } from '../import-report'
   import { messageForError } from '../lib/error-message'

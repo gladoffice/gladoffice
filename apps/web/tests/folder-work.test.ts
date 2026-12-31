@@ -6,13 +6,13 @@ import { strToU8 } from 'fflate'
 import { afterEach, expect, it, vi } from 'vitest'
 import { packPackage, unpackPackage, type PackageFiles } from '@gladoffice/platform/package-folder'
 import { listingOf, PackageOverLimits } from '@gladoffice/platform/package-entries'
-import { packageFormat } from '@gladoffice/platform/package-formats'
 import { serveTimedWorker, type WorkerScope } from '@gladoffice/platform/timed-worker'
 import { GLAD_MIMETYPE, GLADDOC_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { fsaHandle } from '../../../packages/platform/tests/fsa-memory'
 import { MemoryStorage } from '../../../packages/platform/tests/memory-storage'
 import { gladFile, page } from './glad-file'
 import { runFolderJob } from '../src/folder-job'
+import { PACKAGE_FORMATS } from '../src/package-formats'
 
 const posted: string[] = []
 class FolderWorker {
@@ -59,7 +59,7 @@ afterEach(() => {
 it('a folder is listed, packed and compared in the worker with the answers of the page', async () => {
   const work = await load(FolderWorker)
   const listing = listingOf(design())
-  const own = await (await packageFormat(GLAD_MIMETYPE))!.listedEntries(listing)
+  const own = await (await PACKAGE_FORMATS[GLAD_MIMETYPE]!()).listedEntries(listing)
   expect(await work.format(GLAD_MIMETYPE)!.listedEntries(listing)).toEqual(own)
   expect(await work.pack(design())).toEqual(packPackage(design()))
   expect(await work.same(packPackage(design()), packPackage(design()))).toBe(true)
@@ -113,7 +113,7 @@ it('a folder whose manifest cannot be read once is listed whole', async () => {
   const work = await load(FolderWorker)
   const source = new URL('../../../fixtures/docs/01-styles-headings.docx', import.meta.url)
   const listing = listingOf(new Map(docxToGladdoc(new Uint8Array(readFileSync(source)))))
-  const own = await (await packageFormat(GLADDOC_MIMETYPE))!.listedEntries(listing)
+  const own = await (await PACKAGE_FORMATS[GLADDOC_MIMETYPE]!()).listedEntries(listing)
   let late = true
   const read = async (path: string) => {
     if (path !== 'document.json' || !late) return listing.read(path)
@@ -128,7 +128,7 @@ it('a folder whose manifest cannot be read once is listed whole', async () => {
 
 it('a folder is listed on the page when the worker cannot load, and its entries are asked for again', async () => {
   const work = await load(UnreachableWorker)
-  const own = await (await packageFormat(GLAD_MIMETYPE))!.listedEntries(listingOf(design()))
+  const own = await (await PACKAGE_FORMATS[GLAD_MIMETYPE]!()).listedEntries(listingOf(design()))
   await expect(work.pack(design())).rejects.toThrow('stopped')
   expect(await work.format(GLAD_MIMETYPE)!.listedEntries(listingOf(design()))).toEqual(own)
   expect(await work.pack(design())).toEqual(packPackage(design()))
@@ -227,6 +227,6 @@ it('a check in the worker that cannot read a file gives the reason the page give
   const work = await load(FolderWorker)
   const read = () => Promise.reject(new DOMException('gone', 'NotFoundError'))
   const listing = { ...listingOf(design()), read }
-  expect(await (await packageFormat(GLAD_MIMETYPE))!.refuses(listing)).toBe('gone')
+  expect(await (await PACKAGE_FORMATS[GLAD_MIMETYPE]!()).refuses(listing)).toBe('gone')
   expect(await work.format(GLAD_MIMETYPE)!.refuses(listing)).toBe('gone')
 })

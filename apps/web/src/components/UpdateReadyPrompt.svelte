@@ -5,6 +5,7 @@
   import { keepFocus } from '@gladoffice/ui/keep-focus'
   import { showModalWhen } from '@gladoffice/ui/show-modal'
   import { t } from '../i18n/runtime.svelte'
+  import '../i18n/en-late'
   import { runUpdateCommand, setUpdateMode, skipUpdate } from '../lib/desktop-updates'
   import { updatePrompts } from '../lib/update-prompts.svelte'
 

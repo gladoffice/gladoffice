@@ -7,6 +7,7 @@
 <script lang="ts">
   import { dropdownOf } from '@gladoffice/ui/menu-position'
   import { t } from '../i18n/runtime.svelte'
+  import '../i18n/en-late'
   import { clock } from '../lib/tab-playback'
   import { controlPlayback, type Tab } from '../lib/workspace.svelte'
 

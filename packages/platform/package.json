@@ -113,6 +113,7 @@
     "./picture-mediums.mjs": "./src/picture-mediums.mjs",
     "./picture-colours.mjs": "./src/picture-colours.mjs",
     "./desktop-agent-host": "./src/desktop-agent-host.ts",
+    "./desktop-network": "./src/desktop-network.ts",
     "./desktop-window": "./src/desktop-window.ts",
     "./phone-remote": "./src/phone-remote.ts"
   },

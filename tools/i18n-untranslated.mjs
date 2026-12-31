@@ -84,7 +84,11 @@ export const NAMES = {
 /** Dictionary sets: the English source and the folder of `<lang>.ts|json` files. */
 /** @type {{ en: string, dir: string, newFile?: { head: string, tail: string }, [field: string]: unknown }[]} */
 export const SETS = [
-  { en: 'apps/web/src/i18n/en.ts', dir: 'apps/web/src/i18n' },
+  {
+    en: 'apps/web/src/i18n/en.ts',
+    moreEn: ['apps/web/src/i18n/en-late.ts'],
+    dir: 'apps/web/src/i18n',
+  },
   { en: 'apps/web/site/en.ts', dir: 'apps/web/site' },
   { en: 'packages/tts-ui/src/locales/en.ts', dir: 'packages/tts-ui/src/locales' },
   { en: 'packages/artboard/src/i18n/en.ts', dir: 'packages/artboard/src/i18n/locales' },

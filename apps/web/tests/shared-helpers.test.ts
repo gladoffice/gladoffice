@@ -152,6 +152,8 @@ describe("the editors' shared helpers", () => {
       expect(sharedLibraryChunk(`/repo/apps/web/src/components/${file}.svelte`)).toBe(
         'command-palette',
       )
+    // the package folders' table, in memory before a first save asks it (gladdoc.md, Ownership)
+    expect(sharedLibraryChunk('/repo/apps/web/src/package-formats.ts')).toBe('command-palette')
     // the strip of what an import found joins the lock code every session's first file loads
     for (const file of [
       'components/ImportStrip.svelte',

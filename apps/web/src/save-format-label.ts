@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { SaveFormat } from '@gladoffice/platform'
 import type { SaveTypeChoice } from '@gladoffice/ui/file-menu-host'
-import { en, type ShellKey } from './i18n/en'
+import { en } from './i18n/en'
 import { t } from './i18n/runtime.svelte'
 
 /** The dictionary key of a type's name: a kind's own first, then the type's; none for an unnamed one. */
-function labelKey(kind: string | undefined, id: string): ShellKey | undefined {
+function labelKey(kind: string | undefined, id: string): keyof typeof en | undefined {
   const own = `saveFormat_${kind}_${id}`
-  if (own in en) return own as ShellKey
-  return `saveFormat_${id}` in en ? (`saveFormat_${id}` as ShellKey) : undefined
+  if (own in en) return own as keyof typeof en
+  return `saveFormat_${id}` in en ? (`saveFormat_${id}` as keyof typeof en) : undefined
 }
 
 /**

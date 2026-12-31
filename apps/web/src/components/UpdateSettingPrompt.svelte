@@ -4,6 +4,7 @@
   // answers it: any other close leaves it for the next start.
   import { showModalWhen } from '@gladoffice/ui/show-modal'
   import { t } from '../i18n/runtime.svelte'
+  import '../i18n/en-late'
   import {
     asksFirstRun,
     setUpdateMode,

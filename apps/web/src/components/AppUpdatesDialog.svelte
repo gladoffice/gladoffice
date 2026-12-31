@@ -8,6 +8,7 @@
   import { showModalWhen } from '@gladoffice/ui/show-modal'
   import { htmlLang } from '@gladoffice/i18n'
   import { currentLang, t } from '../i18n/runtime.svelte'
+  import '../i18n/en-late'
   import { install, installClosed } from '../lib/install.svelte'
   import {
     checkForUpdates,

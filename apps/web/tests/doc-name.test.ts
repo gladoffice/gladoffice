@@ -10,7 +10,7 @@ import {
   renamedTitle,
   tabTooltip,
 } from '../src/doc-name'
-import { en } from '../src/i18n/en'
+import { en, type ShellStrings } from '../src/i18n/en'
 import zh from '../src/i18n/zh'
 
 it("a renamed name keeps the file's extension and ignores a blank one", () => {
@@ -52,7 +52,7 @@ it('the page title and the tooltip name the kind in English and Chinese', () => 
     ['code', undefined],
     ['music', undefined],
   ] as const
-  expect(kinds.map(([kind, doc]) => en[kindKey(kind, doc)])).toEqual([
+  expect(kinds.map(([kind, doc]) => (en as ShellStrings)[kindKey(kind, doc)])).toEqual([
     'Document',
     'Spreadsheet',
     'Presentation',
@@ -65,13 +65,13 @@ it('the page title and the tooltip name the kind in English and Chinese', () => 
     'Code',
     'Music',
   ])
-  expect(pageTitle('report.docx', false, en[kindKey('docs')])).toBe(
+  expect(pageTitle('report.docx', false, (en as ShellStrings)[kindKey('docs')])).toBe(
     'report.docx · GladOffice Document',
   )
   expect(pageTitle('report.docx', true, zh[kindKey('docs')])).toBe(
     `• report.docx · GladOffice ${zh.label_docs}`,
   )
-  expect(tabTooltip('a.xlsx', en.statusSaved, en[kindKey('sheets')])).toBe(
+  expect(tabTooltip('a.xlsx', en.statusSaved, (en as ShellStrings)[kindKey('sheets')])).toBe(
     `a.xlsx — ${en.statusSaved} — Spreadsheet`,
   )
   expect(tabTooltip('a.xlsx', zh.statusSaved, zh[kindKey('sheets')])).toBe(

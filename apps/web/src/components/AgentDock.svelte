@@ -31,6 +31,7 @@
   import { icon, lucideIcon } from '../icons'
   import { Bot, KeyRound } from '../vendor/lucide/icons'
   import { currentLang, t } from '../i18n/runtime.svelte'
+  import '../i18n/en-late'
   import { theme } from '../lib/theme.svelte'
   import { notify } from '../lib/notices.svelte'
   import { messageForError } from '../lib/error-message'

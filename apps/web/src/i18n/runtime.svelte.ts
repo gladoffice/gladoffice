@@ -3,14 +3,17 @@ import { format, type Lang, type Params } from '@gladoffice/i18n'
 import { applyDocumentLanguage } from '../language'
 import { en, type ShellKey, type ShellStrings } from './en'
 
-// One lazy chunk per language; the English strings are already in the bundle.
+// One lazy chunk per language; the English strings are already in the bundle, but for those of
+// late parts, which en-late.ts adds to the same object before a part that says them runs.
 const shards = import.meta.glob<{ default: ShellStrings }>([
   './*.ts',
-  '!./en.ts',
+  '!./en*.ts',
   '!./runtime.svelte.ts',
 ])
 
-let state = $state.raw<{ lang: Lang; strings: ShellStrings }>({ lang: 'en', strings: en })
+const english = en as ShellStrings
+
+let state = $state.raw<{ lang: Lang; strings: ShellStrings }>({ lang: 'en', strings: english })
 
 /** The language the shell currently shows; reading it inside a component tracks changes. */
 export function currentLang(): Lang {
@@ -24,7 +27,7 @@ export function currentLang(): Lang {
  */
 export async function setLanguage(lang: Lang, wanted = () => true): Promise<Lang> {
   if (lang === state.lang) return lang
-  let strings: ShellStrings = en
+  let strings = english
   if (lang !== 'en') {
     const load = shards[`./${lang}.ts`]
     if (!load) return state.lang
@@ -46,5 +49,5 @@ export const shownStrings = (): ShellStrings => state.strings
 
 /** Translate; inside markup this re-renders when the language changes. */
 export function t(key: ShellKey, params?: Params): string {
-  return format(state.strings[key] ?? en[key], params, state.lang)
+  return format(state.strings[key] ?? english[key], params, state.lang)
 }

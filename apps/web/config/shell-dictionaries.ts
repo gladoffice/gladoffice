@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Lang } from '../../../packages/i18n/src/index'
-import { en as shellEn } from '../src/i18n/en'
+import type { ShellStrings } from '../src/i18n/en'
+import { enWhole as shellEn } from '../src/i18n/en-late'
 import shellZh from '../src/i18n/zh'
 import shellZhTW from '../src/i18n/zh-TW'
 import shellFr from '../src/i18n/fr'
@@ -22,7 +23,7 @@ import shellCs from '../src/i18n/cs'
 import shellMs from '../src/i18n/ms'
 import shellHe from '../src/i18n/he'
 
-const SHELL_DICTIONARIES: Partial<Record<Lang, typeof shellEn>> = {
+const SHELL_DICTIONARIES: Partial<Record<Lang, ShellStrings>> = {
   en: shellEn,
   fr: shellFr,
   zh: shellZh,

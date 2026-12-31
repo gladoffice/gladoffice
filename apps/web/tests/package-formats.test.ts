@@ -15,8 +15,11 @@ import {
   type PackageDirectory,
   type PackageFiles,
 } from '@gladoffice/platform/package-folder'
+import { setPackageFormats } from '@gladoffice/platform/package-formats'
 import { PACKAGE_FORMATS } from '../src/package-formats'
 import { gladFile, page } from './glad-file'
+
+setPackageFormats(PACKAGE_FORMATS)
 
 /** A folder in memory, as a browser's directory handle gives one. */
 class Folder implements PackageDirectory {

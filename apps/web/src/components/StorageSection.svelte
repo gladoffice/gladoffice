@@ -33,6 +33,7 @@
 <script lang="ts">
   import { htmlLang } from '@gladoffice/i18n'
   import { currentLang, t } from '../i18n/runtime.svelte'
+  import '../i18n/en-late'
   import { roundedMegabytes } from '../install-offer'
   import { hasUnsavedWork } from '../lib/workspace.svelte'
 

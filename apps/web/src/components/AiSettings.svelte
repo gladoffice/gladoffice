@@ -6,6 +6,7 @@
   import type { AiPanelHandle } from '@gladoffice/ai-web'
   import { messageForError } from '../file-kind'
   import { currentLang, t } from '../i18n/runtime.svelte'
+  import '../i18n/en-late'
   import { activeTab } from '../lib/workspace.svelte'
 
   let {

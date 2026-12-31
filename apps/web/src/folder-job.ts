@@ -4,9 +4,8 @@
 import { sameEntries } from '@gladoffice/platform/folder-changes'
 import type { PackageFormat } from '@gladoffice/platform/package-entries'
 import { packPackage, unpackPackage, type PackageFiles } from '@gladoffice/platform/package-folder'
-import { packageFormat } from '@gladoffice/platform/package-formats'
 import type { CallContext } from '@gladoffice/platform/timed-worker'
-import './package-formats'
+import { PACKAGE_FORMATS } from './package-formats'
 
 export type FolderJob =
   | { op: 'pack'; files: PackageFiles }
@@ -34,6 +33,6 @@ export async function runFolderJob(job: FolderJob, call: CallContext) {
         'failed' in data ? reject(new Error(data.failed)) : resolve(data.answer as never)
       drive.postMessage({ what, path })
     })
-  const format = (await packageFormat(mimetype))!
+  const format = await PACKAGE_FORMATS[mimetype]!()
   return format[job.op]({ names, read: ask('read'), size: ask('size') })
 }

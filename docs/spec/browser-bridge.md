@@ -604,7 +604,7 @@ The desktop app (`apps/desktop`, wave 3) is an endpoint itself: no relay, no ext
   the waiting mail, and loads the bridge on the first mail (`loadDesktopBridge`,
   queueing mail while it loads). `createDesktopTransport` (`page-bridge.ts`) decodes the
   mail with `createLineDecoder` and sends `encodeLine` text. The channel itself
-  (`desktopBridgeChannel`, `@gladoffice/platform`) only moves bytes. Approval, sessions,
+  (`desktopBridgeChannel`, `@gladoffice/platform/desktop-network`) only moves bytes. Approval, sessions,
   the indicator and Disconnect are the page bridge's, as in a browser.
 - **Scoped to the main window.** The main process's IPC gate
   (`apps/desktop/electron/gate.ts`, `commands.ts`;

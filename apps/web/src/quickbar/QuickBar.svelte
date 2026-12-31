@@ -6,6 +6,7 @@
   import { platform } from '@gladoffice/platform'
   import { isComposing } from '@gladoffice/ui/composing'
   import { currentLang, t } from '../i18n/runtime.svelte'
+  import '../i18n/en-late'
   import { loadConvertEngine, type ConvertEngine } from '../convert-engine'
   import { choiceFor, listFile, targetName, type Listed } from '../convert-plan'
   import { gladExportKind } from '../glad-export-kind'

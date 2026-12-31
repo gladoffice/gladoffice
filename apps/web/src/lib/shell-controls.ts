@@ -5,7 +5,8 @@
 // search's code loads on the first call, in its own chunk.
 import type { FoundControl, ShownControl } from '@gladoffice/platform'
 import { format } from '@gladoffice/i18n'
-import { en, type ShellKey, type ShellStrings } from '../i18n/en'
+import type { ShellKey, ShellStrings } from '../i18n/en'
+import { enWhole as en } from '../i18n/en-late'
 import { currentLang, shownStrings } from '../i18n/runtime.svelte'
 
 /** The header's controls: each one's stable `id` is its command id. */

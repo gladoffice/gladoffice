@@ -17,6 +17,7 @@
   import { FEATURE_SVG } from '@gladoffice/platform/features'
   import { libraryAddress, SWITCH_LIBRARIES, switchedView, type OverlayLibrary } from '../libraries'
   import { currentLang, t } from '../i18n/runtime.svelte'
+  import '../i18n/en-late'
   import { chooseLibraryItem, pictureInsert, type LibraryChoice } from '../lib/library-choose'
   import {
     libraries,

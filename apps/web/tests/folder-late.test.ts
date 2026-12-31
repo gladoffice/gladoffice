@@ -12,9 +12,12 @@ import {
   unpackPackage,
   writePackageFolder,
 } from '@gladoffice/platform/package-folder'
-import '../src/package-formats'
+import { setPackageFormats } from '@gladoffice/platform/package-formats'
+import { PACKAGE_FORMATS } from '../src/package-formats'
 import { fsaHandle } from '../../../packages/platform/tests/fsa-memory'
 import { MemoryStorage } from '../../../packages/platform/tests/memory-storage'
+
+setPackageFormats(PACKAGE_FORMATS)
 
 const source = new URL('../../../fixtures/docs/01-styles-headings.docx', import.meta.url)
 const files = docxToGladdoc(new Uint8Array(readFileSync(source)))
