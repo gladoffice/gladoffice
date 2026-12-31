@@ -5274,6 +5274,32 @@ is dark with readable text in dark mode`).
 cancel answer`, `an open dialog is left alone`, `a dialog no longer wanted closes only
 with close`.
 
+## Interface motion
+
+What the interface's own motion does today (2026-12-31). Motion in documents (docs/spec/motion.md)
+is not part of it, and Icon hover motion (Header) has its own rules.
+
+- **One token.** `--transition-fast` (`packages/ui/src/tokens.css`) is 150 ms on
+  `cubic-bezier(0.4, 0, 0.2, 1)`: hover, pressed and selected states. The artboard's
+  components write the same time and curve out. New code uses the token.
+- **Short.** A change of state takes at most 300 ms: menus 100 to 200 ms, a card's lift
+  200 ms. Only a decoration on Home, a call for attention (a flash, a shake, the spotlight), the
+  audience window's hints and a template card's scroll take longer; the test lists them. A
+  spinner turns once in about a second and a pulse takes 2 s, for as long as the wait lasts.
+- **Curves.** The token's, a CSS keyword, or one of the seven the test lists.
+- **Reduced motion** (`prefers-reduced-motion: reduce`). In the shell's page one rule stops every
+  transition and slows every animation to 2 s (`apps/web/src/panels.css`), and Home's decorations
+  are off. An editor's frame does not load that rule: menus and the spotlight stop by rules of
+  their own, while its carets, its loading and recording marks, four one-time animations and its
+  small transitions still play. The test lists those animations, so no new one joins unseen. The
+  app's own Motion setting governs the icons' hover motion and documents, not the rest of the
+  interface.
+- Acceptance (`packages/ui/tests/interface-motion.test.ts`, over every stylesheet and component of
+  `apps/` and `packages/`): `a change of state takes at most 300 ms, but for the listed ones`,
+  `a motion uses the token curve, a keyword or a listed curve`, `an animation stops with reduced
+motion, but for the listed ones`. Motion started from script (the theme's reveal, Home's card moves,
+  smooth scrolling) is not read.
+
 ## Stored settings keys
 
 Owner decision, 2026-11-27. Persisted formats and names are finalized before Alpha.
