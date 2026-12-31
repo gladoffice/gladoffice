@@ -5,11 +5,10 @@
  * pages, a 404 and an RSS feed. Their markup is that of the Astro project's (astro-blog.ts), so
  * that one article CSS serves both.
  */
+import { articlePath } from '@gladoffice/platform/github-place'
 import { PAGES_CMS } from './pages-cms'
 import { PER_PAGE, postFiles, type SiteBlog } from './site-blog'
 import type { Files } from './site-project'
-
-const POSTS = 'content/blog'
 
 /**
  * A date as the site's language writes it, for each month: "20 de {month} …" with `{day}` and
@@ -219,7 +218,7 @@ export function hugoBlogFiles(blog: SiteBlog): Files {
   const texts = { ...text, ...dateTexts(text.lang), terms: blog.lists ? terms(slugs) : [] }
   out.set('assets/blog.json', `${JSON.stringify(texts, null, 2)}\n`)
   out.set('static/css/article.css', blog.css)
-  out.set(PAGES_CMS, blog.cms({ articles: POSTS, pictures: 'static/assets' }))
+  out.set(PAGES_CMS, blog.cms('hugo', 'static/assets'))
   out.set('archetypes/blog.md', ARCHETYPE)
   for (const [name, layout] of Object.entries(PARTIALS))
     out.set(`layouts/_partials/${name}`, layout)
@@ -240,11 +239,11 @@ export function hugoBlogFiles(blog: SiteBlog): Files {
     }
   })
   for (const [slug, front, markdown] of postFiles({ ...blog, posts })) {
-    // a folder with an index.md is one page to Hugo
-    const [file, more] = slug === 'index' ? ['index-post', '\nurl: /blog/index/'] : [slug, '']
+    // its file has another name (`articlePath`)
+    const more = slug === 'index' ? '\nurl: /blog/index/' : ''
     // the one brace in Markdown that Hugo reads: a shortcode's (`<` is escaped already)
     const body = markdown.replace(/\{\{%/g, '{{\\%')
-    out.set(`${POSTS}/${file}.md`, `---\n${front}${more}\n---\n\n${body}`)
+    out.set(articlePath('hugo', `${slug}.md`), `---\n${front}${more}\n---\n\n${body}`)
   }
   if (blog.lists) {
     out.set('content/_content.gotmpl', CONTENT)

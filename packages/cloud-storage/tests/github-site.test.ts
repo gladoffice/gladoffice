@@ -317,6 +317,8 @@ it('the articles go along when the website becomes a Hugo project, and back', as
     'content/blog/cake.md',
     'hugo.toml',
     'layouts/page-index.html',
+    'public/assets/mine.jpg',
+    'src/content/posts/2026/new.md',
     'static/assets/home.jpg',
     'static/assets/mine.jpg',
     'static/assets/oven.jpg',
@@ -328,8 +330,35 @@ it('the articles go along when the website becomes a Hugo project, and back', as
   expect(now['wrangler.jsonc']).toContain('"directory": "./public"')
   expect((await publish({ files: made, site: hugo })).commit).toBeUndefined()
 
+  // what the user added was copied, so it is still where they put it, and so are the copies
   await publish({ files, site: astro })
-  expect(github.files()).toEqual({ ...before, '.gladoffice.json': expect.any(String) })
+  expect(github.files()).toEqual({
+    ...before,
+    '.gladoffice.json': expect.any(String),
+    'content/blog/2026/new.md': 'New',
+    'static/assets/mine.jpg': 'my picture',
+  })
+})
+
+it('a publish in the same form moves nothing, whatever lies in the other form’s folders', async () => {
+  const { github, publish } = setup()
+  await publish({ files: project({ bread: 'Bread' }), site: astro })
+  const mine = { 'static/assets/print.pdf': 'mine', 'content/blog/notes.md': 'mine too' }
+  github.push(mine)
+  await publish({ files: project({ bread: 'New bread' }), site: astro })
+  const files = github.files()
+  expect(files).toMatchObject(mine)
+  expect(files).not.toHaveProperty(['public/assets/print.pdf'])
+  expect(files).not.toHaveProperty([`${POST}/notes.md`])
+})
+
+it('an article named index that was removed in the repository stays away in the other form', async () => {
+  const { github, publish } = setup()
+  await publish({ files: project({ index: 'Index' }), site: astro })
+  github.push({ [`${POST}/index.md`]: null })
+  const made = encode({ 'hugo.toml': '', 'content/blog/index_.md': 'Index' })
+  await publish({ files: made, site: { repository, hugo: true } })
+  expect(github.files()).not.toHaveProperty(['content/blog/index_.md'])
 })
 
 it('the workflow builds Hugo from its own release, whose checksum it knows', async () => {

@@ -8,9 +8,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { unzipSync } from 'fflate'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { createText } from '../../utils/factory'
+import { createPage, createText } from '../../utils/factory'
 import { projectExport } from '../dialog-exports'
-import { bakery, theBakeryIsBuilt, writeProject } from './build-testing'
+import { bakery, theBakeryIsBuilt, writeProject, TITLES } from './build-testing'
 
 const hugo = process.env.GLADOFFICE_HUGO || 'hugo'
 const here = spawnSync(hugo, ['version']).status === 0
@@ -36,6 +36,16 @@ describe.skipIf(!here)('with Hugo', () => {
   beforeAll(async () => {
     const doc = await bakery()
     doc.pages[0]!.elements.push(createText({ text: BRACES }))
+    doc.pages[3]!.post!.slug = 'index'
+    doc.pages.push(
+      { ...createPage(), name: 'Article' },
+      {
+        ...createPage(),
+        name: 'Lost',
+        role: 'not-found',
+        elements: [createText({ text: 'Lost' })],
+      },
+    )
     doc.site!.standardPages = { article: true, lists: true }
     const { blob } = await projectExport('hugo', doc, 'Bakery', 'site', { uiLang: 'en' })
     const files = unzipSync(new Uint8Array(await blob.arrayBuffer()))
@@ -93,7 +103,17 @@ describe.skipIf(!here)('with Hugo', () => {
       expect(existsSync(join(dir, 'more', path)), path).toBe(true)
   })
 
+  it('an article with the address index is one of the blog, beside the others', () => {
+    expect(page('blog/index/index.html').querySelector('h1')!.textContent).toBe(TITLES[1])
+    expect(page('blog/index.html').querySelectorAll('.post-card').length).toBeGreaterThan(5)
+  })
+
   it('the website works in a folder of a domain', () => {
+    const lost = page('404.html', 'folder')
+    expect(lost.body.textContent).toContain('Lost')
+    expect(lost.querySelector('script[src$="js/site.js"]')!.getAttribute('src')).toBe(
+      '/shop/js/site.js',
+    )
     for (const path of ['index.html', 'blog/index.html', 'blog/braces/index.html', '404.html'])
       for (const el of page(path, 'folder').querySelectorAll('[href^="/"], [src^="/"]'))
         expect(el.getAttribute('href') ?? el.getAttribute('src'), path).toMatch(/^\/shop\//)

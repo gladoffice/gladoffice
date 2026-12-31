@@ -5,11 +5,10 @@
  * paginated post list, category and tag pages, a 404 and an RSS feed, all written by hand for
  * `astro` alone.
  */
+import { articlePath } from '@gladoffice/platform/github-place'
 import { PAGES_CMS } from './pages-cms'
 import { PER_PAGE, postFiles, type SiteBlog } from './site-blog'
 import type { Files } from './site-project'
-
-const POSTS = 'src/content/posts'
 
 const CONTENT_CONFIG = `// The posts: one Markdown file per post in src/content/posts.
 import { defineCollection } from 'astro:content'
@@ -296,7 +295,7 @@ export function blogFiles(blog: SiteBlog): Files {
   out.set('src/lib/blog.ts', LIB)
   out.set('src/content/blog.json', `${JSON.stringify(blog.text, null, 2)}\n`)
   out.set('src/styles/article.css', blog.css)
-  out.set(PAGES_CMS, blog.cms({ articles: POSTS, pictures: 'public/assets' }))
+  out.set(PAGES_CMS, blog.cms('astro', 'public/assets'))
   // the site's own header and footer where the home page has them, else a small header
   out.set(
     'src/layouts/Article.astro',
@@ -316,7 +315,7 @@ export function blogFiles(blog: SiteBlog): Files {
   // a rest parameter: someone may put an article into a folder in the repository
   out.set('src/pages/blog/[...slug]/index.astro', POST_PAGE)
   for (const [slug, front, markdown] of postFiles(blog))
-    out.set(`${POSTS}/${slug}.md`, `---\n${front}\n---\n\n${markdown}`)
+    out.set(articlePath('astro', `${slug}.md`), `---\n${front}\n---\n\n${markdown}`)
   if (blog.lists) {
     out.set('src/components/PostList.astro', POST_LIST)
     out.set('src/pages/blog/index.astro', BLOG_INDEX)

@@ -437,7 +437,7 @@ it('a site with a blog describes its articles for a content manager, and nothing
 })
 
 it('the labels for the content manager are in the language of the site', async () => {
-  const cms = pagesCms(await standardStrings('de'), { articles: 'posts', pictures: 'assets' })
+  const cms = pagesCms(await standardStrings('de'), 'astro', 'assets')
   expect(cms).toContain('{ name: title, type: string, label: "Titel", required: true }')
 })
 

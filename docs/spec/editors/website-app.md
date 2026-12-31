@@ -1181,8 +1181,9 @@ than left the Astro ones.
 - **Escaping:** the texts are front matter, which Hugo's templates escape. In the exported markup each
   `{` is `&#123;`, and a script or style is one raw value (`safeHTML`), so no text or script is
   read as a template. Goldmark's raw HTML stays off; `{{%` in a post is written `{{\%`.
-- **Posts:** `content/blog/<slug>.md`; one with the address `index` is `index-post.md` with `url`, as
-  Hugo takes `index.md` for the whole folder. Posts dated in the future are built. Links to other
+- **Posts:** `content/blog/<slug>.md`; one with the address `index` is `index_.md` with `url`, as
+  Hugo takes `index.md` for the whole folder (no address has an underscore). For the same reason a new
+  article of the content manager is `post-<title>.md`. Posts dated in the future are built. Links to other
   sites open in a new tab (`layouts/_markup/render-link.html`). A date is written in the site's
   language from month texts in `blog.json`.
 - **In a folder of a domain** (a GitHub Pages project site): the designed pages use relative
@@ -1192,8 +1193,12 @@ than left the Astro ones.
 - Acceptance: `hugo.test.ts` (`a website exports as a Hugo project without a theme, a module or
 Node`, `a page's markup is its layout and its texts are its front matter, in lower-case keys`, `the
 posts are those of the Astro project`, `the content manager finds the posts and their pictures where
-Hugo has them`, `drafts stay out, and a post named index is not taken for the whole folder`);
+Hugo has them`, `drafts stay out, and a post named index is not taken for the whole folder`), and for
+  both projects `pages named like a shared stylesheet keep their own`, `a website whose first page to go
+out is a post has it as its home page` (that post is not in the blog then), `a designed page not found
+names everything from the root`;
   `hugo-build.test.ts`, a real build, only where Hugo is (`GLADOFFICE_HUGO` or the `PATH`; CI has
   none): `Hugo has nothing to warn of`, `a text with braces is shown as it was written`, `each
-category and tag has its page, and the page for a missing address is there`, `the website works in a
+category and tag has its page, and the page for a missing address is there`, `an article with the address index is one of the blog, beside
+the others`, `the website works in a
 folder of a domain`, and what `astro-build.test.ts` checks (`theBakeryIsBuilt`).

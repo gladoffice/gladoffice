@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // How a published website lies in its repository, for Cloudflare's own build or a GitHub Actions
 // workflow to deploy it (docs/spec/publish-site.md, 7).
-import { frameworkOf, type GithubSite } from '@gladoffice/platform/github-place'
+import { frameworkOf, type Framework, type GithubSite } from '@gladoffice/platform/github-place'
 
 /** the site's list of its own files, beside the site and not on the web */
 export const LIST = '.gladoffice.json'
@@ -17,7 +17,6 @@ const HUGO_SHA256 = 'c3367adda12042c316a01adcb5da05ad2bc1780bc8d0edb75ee825123e6
 interface Project {
   /** a file every such project has */
   mark: string
-  articles: string
   /** the folder whose files are served as they are */
   served: string
   /** what the build writes */
@@ -25,17 +24,15 @@ interface Project {
   /** the workflow's steps that build it */
   steps: string
 }
-export const PROJECTS: Record<'astro' | 'hugo', Project> = {
+export const PROJECTS: Record<Framework, Project> = {
   astro: {
     mark: 'package.json',
-    articles: 'src/content/posts/',
     served: 'public/',
     output: './dist',
     steps: '      - run: npm install\n      - run: npm run build\n',
   },
   hugo: {
     mark: 'hugo.toml',
-    articles: 'content/blog/',
     served: 'static/',
     output: './public',
     steps: `      - name: Install Hugo

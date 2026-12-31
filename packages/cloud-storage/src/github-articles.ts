@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Articles belong to the repository (docs/spec/publish-site.md, 7): which files of a site's
 // project a publish leaves as they are there, and where they go when it becomes the other project.
-import { frameworkOf, type GithubSite } from '@gladoffice/platform/github-place'
+import {
+  ARTICLES,
+  articleName,
+  articlePath,
+  type Framework,
+} from '@gladoffice/platform/github-place'
 import { PROJECTS } from './github-project'
 import { textOf, type RepositoryFile } from './github-repo'
 
@@ -25,7 +30,7 @@ interface Place {
 }
 
 export const isArticle = (base: string, path: string) =>
-  FORMS.some(({ articles }) => path.startsWith(base + articles))
+  Object.values(ARTICLES).some((folder) => path.startsWith(`${base}${folder}/`))
 
 /** a picture's address on the site, such as `assets/bread.webp` */
 const addressOf = (base: string, path: string): string | undefined => {
@@ -33,25 +38,30 @@ const addressOf = (base: string, path: string): string | undefined => {
   return form && path.slice((base + form.served).length)
 }
 
+/** the project whose files these are, GladOffice's own; none for HTML files */
+export const projectOf = (base: string, listed: readonly string[]) =>
+  (Object.keys(PROJECTS) as Framework[]).find((name) => listed.includes(base + PROJECTS[name].mark))
+
 /**
- * Where a file of the repository belongs in `site`: an article or a picture of the other project
- * takes its place in this one, unless a file is there; every other file stays.
+ * Where a file of the repository belongs once the project `from` is the project `to`: an article
+ * or a picture takes its place there, unless a file is there; every other file stays.
  */
-export function placeIn(site: GithubSite, base: string, there: ReadonlyMap<string, string>) {
-  const framework = frameworkOf(site)
-  const to = framework && PROJECTS[framework]
+export function placeIn(
+  from: Framework | undefined,
+  to: Framework | undefined,
+  base: string,
+  there: ReadonlyMap<string, string>,
+) {
   return (path: string): string => {
-    for (const from of FORMS) {
-      if (!to || from === to) continue
-      for (const [old, now] of [
-        [from.articles, to.articles],
-        [from.served + PICTURES, to.served + PICTURES],
-      ] as const) {
-        const moved = base + now + path.slice((base + old).length)
-        if (path.startsWith(base + old) && !there.has(moved)) return moved
-      }
-    }
-    return path
+    if (!from || !to || from === to || !path.startsWith(base)) return path
+    const file = path.slice(base.length)
+    const article = articleName(from, file)
+    const { served } = PROJECTS[from]
+    const moved =
+      article !== undefined
+        ? articlePath(to, article)
+        : file.startsWith(served + PICTURES) && PROJECTS[to].served + file.slice(served.length)
+    return moved && !there.has(base + moved) ? base + moved : path
   }
 }
 

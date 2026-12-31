@@ -11,7 +11,7 @@ import { createDocument, createText } from '../../utils/factory'
 import { forEachElement } from '../../utils/pages'
 
 /** one of each way letters are put together: marks, joined syllables, capitals, a ligature */
-const TITLES = [
+export const TITLES = [
   '面包与蛋糕',
   'नमस्ते दुनिया',
   'สวัสดี',

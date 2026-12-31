@@ -20,6 +20,35 @@ export interface GithubSite {
 export const frameworkOf = ({ astro, hugo }: Pick<GithubSite, 'astro' | 'hugo'>) =>
   astro ? 'astro' : hugo ? 'hugo' : undefined
 
+export type Framework = NonNullable<ReturnType<typeof frameworkOf>>
+
+/** the folder of a project's articles */
+export const ARTICLES: Record<Framework, string> = {
+  astro: 'src/content/posts',
+  hugo: 'content/blog',
+}
+
+/** how a content manager names a new article: Hugo takes `index.md` for the whole folder */
+export const NEW_ARTICLE: Record<Framework, string> = {
+  astro: '{primary}.md',
+  hugo: 'post-{primary}.md',
+}
+
+/** stands for `index.md` in a Hugo project; no article's address has an underscore */
+const HUGO_INDEX = 'index_.md'
+
+/** the file of the article `name` (`bread.md`) in a project */
+export const articlePath = (framework: Framework, name: string): string =>
+  `${ARTICLES[framework]}/${framework === 'hugo' && name === 'index.md' ? HUGO_INDEX : name}`
+
+/** the name `articlePath` made `path` of; none for another file */
+export function articleName(framework: Framework, path: string): string | undefined {
+  const root = `${ARTICLES[framework]}/`
+  if (!path.startsWith(root)) return undefined
+  const name = path.slice(root.length)
+  return framework === 'hugo' && name === HUGO_INDEX ? 'index.md' : name
+}
+
 /** what Cloudflare runs before it publishes; nothing for HTML files */
 export const buildCommand = (site: GithubSite): string | undefined =>
   site.astro ? 'npm run build' : site.hugo ? 'hugo' : undefined

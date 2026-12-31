@@ -5,6 +5,7 @@
  * Markdown with front matter, the generated pages' texts and the article's CSS, which comes from
  * `articleLayout(roleStyles(doc))`, the one description the editor's generated pages read too.
  */
+import type { Framework } from '@gladoffice/platform/github-place'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { ArtboardDocument, CanvasElement, Page, TextElement, TextRun } from '../../types'
 import type { PagePost } from '../../site/settings'
@@ -18,7 +19,7 @@ import { BREAKPOINTS } from '../../layout/breakpoints'
 import { isRtlDocument } from '../../layout/direction'
 import { isPlainColor } from '../../text/runs'
 import { BAND_PAGES, otherSchemeCss } from './site-bands'
-import { pagesCms, type ContentPlaces } from './pages-cms'
+import { pagesCms } from './pages-cms'
 import type { Files } from './site-project'
 
 /** posts per list page (the HTML export's too) */
@@ -51,7 +52,7 @@ export interface SiteBlog {
   /** the article layout's */
   css: string
   /** `.pages.yml` for where a project keeps its articles and pictures */
-  cms: (places: ContentPlaces) => string
+  cms: (framework: Framework, pictures: string) => string
   /** the site's address (Website settings), for the feed's links */
   site?: string
   /** the folder's page files of the home page's header and footer bands (`withBands`) */
@@ -163,13 +164,16 @@ export function siteBlog(
     doc = { ...doc, pages: doc.pages.filter((p) => !bands.has(p.id)) }
   }
   const switches = doc.site?.standardPages
-  const posts = postsOf(doc)
-  if (!switches?.article && !switches?.lists && !posts.length) return undefined
   const files = new Map(doc.pages.map((p, i) => [p.id, pageFiles[i]!]))
-  // each post's address is the HTML export's (pageSlugs): blog/<slug>/
-  const slugs = new Map(
-    posts.map((page) => [page.id, /^blog\/([^/]+)\/index\.html$/.exec(files.get(page.id)!)![1]!]),
-  )
+  // each post's address is the HTML export's (pageSlugs): blog/<slug>/, but the site's first page,
+  // which a post is when the pages before it are hidden, is the home page and no post
+  const slugs = new Map<string, string>()
+  for (const [id, file] of files) {
+    const slug = /^blog\/([^/]+)\/index\.html$/.exec(file)?.[1]
+    if (slug) slugs.set(id, slug)
+  }
+  const posts = postsOf(doc).filter((page) => slugs.has(page.id))
+  if (!switches?.article && !switches?.lists && !posts.length) return undefined
   const url = (href: string) => {
     if (!href.startsWith('page:')) return /^(https?:|mailto:|tel:|#)/i.test(href) ? href : null
     const id = href.slice('page:'.length)
@@ -245,7 +249,7 @@ export function siteBlog(
         articleLayout(styles, doc.width),
         isPlainColor(styles.background) ? styles.background : undefined,
       ) + otherSchemeCss(doc, articleCss),
-    cms: (places) => pagesCms(strings, places),
+    cms: (framework, pictures) => pagesCms(strings, framework, pictures),
     ...(doc.site?.url ? { site: doc.site.url } : {}),
     ...(bands.has(BAND_PAGES.header) ? { header: bands.get(BAND_PAGES.header)! } : {}),
     ...(bands.has(BAND_PAGES.footer) ? { footer: bands.get(BAND_PAGES.footer)! } : {}),

@@ -10,7 +10,7 @@ import {
   type GithubSite,
 } from '@gladoffice/platform/github-place'
 import type { GithubPublished } from '@gladoffice/platform/publish-site'
-import { isArticle, leftAlone, placeIn } from './github-articles'
+import { isArticle, leftAlone, placeIn, projectOf } from './github-articles'
 import { LIST, PAGES_CMS, projectFiles, PROJECTS, WRANGLER } from './github-project'
 import {
   blobName,
@@ -108,7 +108,7 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
     const project = projectFiles(options.files, site, worker)
     // when the form changes, the other project's articles come along: they are looked at as if
     // they lay in their new place already
-    const place = placeIn(site, base, there)
+    const place = placeIn(projectOf(base, list?.files ?? []), framework, base, there)
     const present = new Map([...there].map(([path, sha]) => [place(path), sha]))
     const listed = new Set(list?.files.map(place))
     // a file of the user's where the site needs a folder
@@ -165,7 +165,8 @@ export async function publishToGithub(options: GithubOptions): Promise<GithubPub
     for (const [from, sha] of there) {
       const path = place(from)
       if (path === from) continue
-      gone.push(from)
+      // what the user put there stays, and the site has a copy
+      if (list?.files.includes(from)) gone.push(from)
       if (left.has(path) || !listed.has(path) || wanted.get(path)?.sha === sha)
         wanted.set(path, { sha })
     }

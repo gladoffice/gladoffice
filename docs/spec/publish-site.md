@@ -224,9 +224,13 @@ it (`src/content/<page>.json`, `blog.json`) and its pages are written over as be
    (`stableAssets`): numbered names would put another picture into an article left alone. An address on
    another website stays as it is (`an address on another website keeps its picture name, the site’s own
 follows`); a text that spells out `assets/1.png` is still changed.
-4. When an Astro project becomes a Hugo project, or the other way, the articles and pictures there
+4. When an Astro project becomes a Hugo project, or the other way (the list has the other's
+   `package.json` or `hugo.toml`), the articles and pictures on the list
    move to the other's folders in the same commit (`placeIn`), then the rules above hold: a changed
-   article stays changed, a removed one removed. Their Markdown and front matter are the same in both. As
+   article stays changed, a removed one removed. Those the user added are copied there and stay where
+   they are too. In the same form nothing moves. Their Markdown and front matter are the same in both;
+   `articlePath` (`packages/platform/src/github-place.ts`) names an article's file for the exports,
+   for this move and, with `NEW_ARTICLE`, for `.pages.yml`. As
    HTML files the site shows no articles of the repository; those that are the user's stay where they are.
 5. The dialog and the CLI say how many articles were left alone.
 
@@ -281,6 +285,8 @@ the Workflows permission, the first commit of an empty repository, and Cloudflar
 - `a list without hashes takes every article that differs as the user’s`
 - `a picture an article of the repository uses stays as it is there`
 - `the articles go along when the website becomes a Hugo project, and back`
+- `a publish in the same form moves nothing, whatever lies in the other form’s folders`
+- `an article named index that was removed in the repository stays away in the other form`
 - `the workflow builds Hugo from its own release, whose checksum it knows`
 - `.pages.yml lies at the root of the repository with the paths of the site’s folder`
 - `a .pages.yml the user changed, removed or brought is kept`

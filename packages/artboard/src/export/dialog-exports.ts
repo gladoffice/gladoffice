@@ -5,6 +5,7 @@
  * both call these, so a batch export writes what the dialog writes. The heavy writers load
  * on use.
  */
+import type { Framework } from '@gladoffice/platform/github-place'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import { pageShot } from '../fly-through/shot'
 import {
@@ -184,7 +185,7 @@ export async function htmlExport(
 }
 
 /** the frameworks a website or app is exported as a project of */
-export type Framework = 'astro' | 'hugo'
+export type { Framework }
 
 /**
  * a website or app as an Astro or Hugo project (editors/website-app.md, Export): the HTML

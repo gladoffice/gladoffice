@@ -80,24 +80,30 @@ interface HugoPage {
 function hugoPage(
   source: string,
   slug: string,
-  css: boolean,
+  css: string | undefined,
   moved: Map<string, string>,
   site: { lang: string; rtl: boolean } | undefined,
 ): HugoPage {
+  const lost = slug === '404'
   // Hugo reads front matter keys in lower case
-  const page = designedPage(source, moved, (key) => key.toLowerCase())
+  const page = designedPage(source, moved, (key) => key.toLowerCase(), lost ? ROOT : undefined)
   const { title: _, ...text } = page.text
   const { lang, rtl } = page
-  const head = page.head.map((el) => markup(el, true))
-  const body = page.withTexts(markup(page.body, false), (key) => `{{ index $text "${key}" }}`)
+  const written = (html: string) => (lost ? rootScripts(html, '{{ $root }}') : html)
+  const root = lost ? '\n{{- $root := "" | relURL -}}' : ''
+  const head = page.head.map((el) => written(markup(el, true)))
+  const body = page.withTexts(
+    written(markup(page.body, false)),
+    (key) => `{{ index $text "${key}" }}`,
+  )
   const layout = `{{- /* ${slug}.html of the website. Its texts are in content/${contentFile(slug)}. */ -}}
 {{ define "title" }}{{ .Title }}{{ end }}
-{{ define "head" }}
+{{ define "head" }}${root}
 ${head.join('\n')}
 {{ end }}
-{{ define "styles" }}${css ? `<link rel="stylesheet" href="{{ "css/${slug}.css" | relURL }}">` : ''}{{ end }}
+{{ define "styles" }}${css ? `<link rel="stylesheet" href="{{ "css/${css}" | relURL }}">` : ''}{{ end }}
 {{ define "page" }}
-{{- $text := .Params.text -}}
+{{- $text := .Params.text -}}${root}
 ${body.trim()}
 {{ end }}
 `
@@ -128,7 +134,13 @@ const contentFile = (slug: string) => (slug === 'index' ? '_index.md' : `${slug}
  * The layout every page shares. A designed page brings its own title, head, styles and page; a
  * generated one its `main`, inside the article layout here.
  */
-function baseLayout(folder: Files, icon: string, blog: SiteBlog | undefined): string {
+function baseLayout(
+  folder: Files,
+  icon: string,
+  blog: SiteBlog | undefined,
+  /** the header's and the footer's own stylesheets */
+  bands: string[],
+): string {
   const css = (path: string) => `<link rel="stylesheet" href="{{ $root }}${path}">`
   const href = icon.startsWith('/')
     ? `{{ $root }}${icon.slice(1)}`
@@ -136,16 +148,11 @@ function baseLayout(folder: Files, icon: string, blog: SiteBlog | undefined): st
   const shared = ['fonts/fonts.css', 'tokens.css', 'css/site.css'].filter((path) =>
     folder.has(path),
   )
-  const band = (name: 'header' | 'footer') => {
-    const page = blog?.[name]
-    const own = page && `css/${page.slice(0, -'.html'.length)}.css`
-    return own && folder.has(own) ? [css(own)] : []
-  }
   const generated = blog
     ? {
         title: '{{ partial "heading.html" . }} · {{ $text.site }}',
         head: '{{ if $text.lists }}<link rel="alternate" type="application/rss+xml" title="{{ $text.site }}" href="{{ $root }}rss.xml">{{ end }}',
-        styles: [css('css/article.css'), ...band('header'), ...band('footer')].join('\n'),
+        styles: ['article.css', ...bands].map((name) => css(`css/${name}`)).join('\n'),
         page: `<div class="standard-page">
 ${
   blog.header
@@ -338,9 +345,12 @@ export function hugoProject(
   let linked: string | undefined
   // the designed pages are all at the root, so a relative address works in a folder too
   const moved = movedPages(blog, '')
+  const bands: string[] = []
   placeFiles(folder, blog, {
-    band: (name, source) =>
-      out.set(`layouts/_partials/site-${name}.html`, bandPartial(source, name, moved)),
+    band(name, source, css) {
+      out.set(`layouts/_partials/site-${name}.html`, bandPartial(source, name, moved))
+      if (css) bands.push(css)
+    },
     page(slug, source, css) {
       const page = hugoPage(source, slug, css, moved, first)
       first ??= page
@@ -348,13 +358,13 @@ export function hugoProject(
       out.set(`layouts/${layoutName(slug)}.html`, page.layout)
       out.set(`content/${contentFile(slug)}`, page.content)
     },
-    style: (path, css) => out.set(`static/${path}`, css),
+    style: (name, css) => out.set(`static/${name === 'tokens.css' ? '' : 'css/'}${name}`, css),
     notes: (text) => out.set('DESIGN.md', text),
     file: (path, data) => out.set(`static/${path}`, data),
   })
   const icon = siteIcon(folder, linked, title)
   if (icon.svg) out.set('static/favicon.svg', icon.svg)
-  out.set('layouts/baseof.html', baseLayout(folder, icon.href, blog))
+  out.set('layouts/baseof.html', baseLayout(folder, icon.href, blog, bands))
   out.set('hugo.toml', config(title, first?.lang ?? 'en', !!first?.rtl, blog))
   if (blog) for (const [path, data] of hugoBlogFiles(blog)) out.set(path, data)
   out.set('.gitignore', '/public/\n/resources/\n.hugo_build.lock\n')

@@ -7,6 +7,7 @@
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { contentDigest } from '@gladoffice/platform/content-digest'
 import { chroma, contrastRatio } from '../../utils/color'
+import { uniqueSlug } from './assets'
 import type { SiteBlog } from './site-blog'
 
 export type Files = Map<string, string | Uint8Array>
@@ -36,6 +37,18 @@ function parsed(source: string, moved: Map<string, string>): Document {
   return doc
 }
 
+/** the page's own paths from the site's `root`, but for a script's src (`rootScripts`) */
+function fromRoot(doc: Document, root: string) {
+  const attrs = ['src', 'href', 'poster', 'data-src', 'data-href', 'data-model3d-src']
+  for (const el of doc.querySelectorAll('*:not(script)'))
+    for (const attr of attrs) {
+      const value = el.getAttribute(attr)
+      if (value && !ABSOLUTE.test(value)) el.setAttribute(attr, root + value)
+    }
+  for (const el of doc.querySelectorAll('[style*="url("]'))
+    el.setAttribute('style', rootUrls(el.getAttribute('style')!, '', root))
+}
+
 /** the header's menu opens over the article: its band does not clip it */
 export const HEADER_CSS =
   '.site-header{position:relative;z-index:10}.site-header :is(.artboard-frame,.artboard-scale,[data-artboard-page]){overflow-y:visible!important}'
@@ -61,14 +74,7 @@ export function bandPage(
   if (name === 'header') doc.querySelector('.gc-scheme-row')?.remove()
   else for (const el of doc.querySelectorAll('.gl-skip')) el.remove()
   for (const el of doc.querySelectorAll('main.gl-main')) el.replaceWith(...el.childNodes)
-  const attrs = ['src', 'href', 'poster', 'data-src', 'data-href', 'data-model3d-src']
-  for (const el of doc.querySelectorAll('body *:not(script)'))
-    for (const attr of attrs) {
-      const value = el.getAttribute(attr)
-      if (value && !ABSOLUTE.test(value)) el.setAttribute(attr, root + value)
-    }
-  for (const el of doc.querySelectorAll('[style*="url("]'))
-    el.setAttribute('style', rootUrls(el.getAttribute('style')!, '', root))
+  fromRoot(doc, root)
   return { head: scripts ? head : [], body: doc.body }
 }
 
@@ -102,6 +108,8 @@ export function designedPage(
   moved: Map<string, string>,
   /** a framework that does not tell some keys apart gives them one spelling */
   keyOf = (key: string) => key,
+  /** for the page not found, which a server shows at any address: its paths start here */
+  root?: string,
 ): DesignedPage {
   const doc = parsed(source, moved)
   let viewport: string | undefined
@@ -127,6 +135,7 @@ export function designedPage(
     }
     head.push(el)
   }
+  if (root) fromRoot(doc, root)
   const { body } = doc
   const mark = `glad-text-${crypto.randomUUID()}-`
   const walker = doc.createTreeWalker(body, NodeFilter.SHOW_TEXT)
@@ -205,9 +214,10 @@ export function siteIcon(
 interface Places {
   /** the home page's header and footer bands (`withBands`): parts, not pages */
   band(name: 'header' | 'footer', source: string, css: string | undefined): void
-  page(slug: string, source: string, hasCss: boolean): void
+  /** `css`: the name of its own stylesheet, as `style` gets it */
+  page(slug: string, source: string, css: string | undefined): void
   /** `shared`: the layout of every page links it */
-  style(path: string, css: string, shared: boolean): void
+  style(name: string, css: string, shared: boolean): void
   /** the folder's own README */
   notes(text: string | Uint8Array): void
   /** served as it is */
@@ -221,20 +231,32 @@ export const movedPages = (blog: SiteBlog | undefined, root = '/') =>
 /** Gives each file of the folder its place; a post's page and its CSS have none (`postFiles`). */
 export function placeFiles(folder: Files, blog: SiteBlog | undefined, places: Places) {
   const posts = new Set(blog?.posts.map((p) => p.file))
+  const own = (html: string) =>
+    [...html.matchAll(/<link\b[^>]*\shref="css\/([^"/]+)\.css"/g)]
+      .map(([, name]) => name!)
+      .find((name) => name !== 'site')
+  const ofPosts = new Set([...posts].map((file) => own(String(folder.get(file)))))
+  // one table of all stylesheets: a page's does not take the name of a shared one
+  const taken = new Set(['site', 'tokens', ...(blog ? ['article'] : [])])
+  const names = new Map([['site', 'site.css']])
+  for (const path of folder.keys()) {
+    const name = /^css\/(.+)\.css$/.exec(path)?.[1]
+    if (name && name !== 'site' && !ofPosts.has(name))
+      names.set(name, `${uniqueSlug(name, taken)}.css`)
+  }
+  const cssOf = (html: string) => names.get(own(html) ?? '')
   for (const [path, data] of folder) {
     const css = /^css\/(.+)\.css$/.exec(path)
     const band = path === blog?.header ? 'header' : path === blog?.footer ? 'footer' : undefined
     if (band && typeof data === 'string') {
-      const own = `${path.slice(0, -'.html'.length)}.css`
-      places.band(band, data, folder.has(`css/${own}`) ? own : undefined)
+      places.band(band, data, cssOf(data))
     } else if (path.endsWith('.html') && typeof data === 'string') {
       if (posts.has(path)) continue
-      const slug = path.slice(0, -'.html'.length)
-      places.page(slug, data, folder.has(`css/${slug}.css`))
+      places.page(path.slice(0, -'.html'.length), data, cssOf(data))
     } else if (path === 'README.md') places.notes(data)
     else if ((css || path === 'tokens.css') && typeof data === 'string') {
-      if (css && posts.has(`${css[1]}.html`)) continue
-      places.style(path, data, path === 'tokens.css' || path === 'css/site.css')
+      const name = css ? names.get(css[1]!) : path
+      if (name) places.style(name, data, path === 'tokens.css' || path === 'css/site.css')
     } else places.file(path, data)
   }
 }

@@ -2,6 +2,7 @@
 // The `.pages.yml` of the Astro and the Hugo project (docs/spec/editors/website-app.md, Astro
 // project: standard pages): what a content manager such as Pages CMS edits. The fields are those of
 // `src/content.config.ts` (astro-blog.ts) and the front matter `postFiles` writes (site-blog.ts).
+import { ARTICLES, NEW_ARTICLE, type Framework } from '@gladoffice/platform/github-place'
 import type { StandardStrings } from '../../site/standard-strings'
 
 export const PAGES_CMS = '.pages.yml'
@@ -9,14 +10,12 @@ export const PAGES_CMS = '.pages.yml'
 /** JSON's strings are YAML's double-quoted strings */
 const quoted = (text: string) => JSON.stringify(text)
 
-export interface ContentPlaces {
-  /** the folder of the articles */
-  articles: string
-  /** the folder of their pictures, served at /assets */
-  pictures: string
-}
-
-export function pagesCms(strings: StandardStrings, { articles, pictures }: ContentPlaces): string {
+export function pagesCms(
+  strings: StandardStrings,
+  framework: Framework,
+  /** the folder of the articles' pictures, served at /assets */
+  pictures: string,
+): string {
   const fields: [name: string, type: string, label: string, more?: string][] = [
     ['title', 'string', strings['Title|document properties'], 'required: true'],
     ['date', 'date', strings.Date, 'required: true'],
@@ -40,8 +39,8 @@ content:
   - name: posts
     label: ${quoted(strings.Blog)}
     type: collection
-    path: ${articles}
-    filename: "{primary}.md"
+    path: ${ARTICLES[framework]}
+    filename: "${NEW_ARTICLE[framework]}"
     subfolders: false
     view:
       fields: [title, date, category]

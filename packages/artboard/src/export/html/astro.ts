@@ -81,19 +81,24 @@ ${markup}
 function astroPage(
   source: string,
   slug: string,
-  css: boolean,
+  css: string | undefined,
   moved: Map<string, string>,
 ): { astro: string; json: string; icon?: string } {
-  const page = designedPage(source, moved)
+  const lost = slug === '404'
+  const page = designedPage(source, moved, undefined, lost ? '/' : undefined)
   for (const el of [...page.head, page.body]) inline(el)
-  const head = page.head.map((el) => html(el, true))
-  const markup = page.withTexts(html(page.body, false), (key) => `{text[${JSON.stringify(key)}]}`)
+  const written = (markup: string) => (lost ? rootScripts(markup) : markup)
+  const head = page.head.map((el) => written(html(el, true)))
+  const markup = page.withTexts(
+    written(html(page.body, false)),
+    (key) => `{text[${JSON.stringify(key)}]}`,
+  )
   const dir = page.rtl ? ' dir="rtl"' : ''
   const view = page.viewport ? ` viewport="${page.viewport}"` : ''
   const astro = `---
 // ${slug}.html of the website. Its texts are in src/content/${slug}.json.
 import Base from '../layouts/Base.astro'
-${css ? `import '../styles/${slug}.css'\n` : ''}import text from '../content/${slug}.json'
+${css ? `import '../styles/${css}'\n` : ''}import text from '../content/${slug}.json'
 ---
 
 <Base title={text.title} lang="${page.lang}"${dir}${view}>
@@ -277,9 +282,8 @@ export function astroProject(
       out.set(`src/content/${slug}.json`, page.json)
       linked ??= page.icon
     },
-    style(path, css, shared) {
-      const name = path.replace(/^css\//, '')
-      out.set(`src/styles/${name}`, rootUrls(css, name === path ? '' : 'css/'))
+    style(name, css, shared) {
+      out.set(`src/styles/${name}`, rootUrls(css, name === 'tokens.css' ? '' : 'css/'))
       if (shared) styles.push(name)
     },
     notes: (text) => out.set('DESIGN.md', text),
