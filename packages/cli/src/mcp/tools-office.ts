@@ -75,7 +75,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       {
         key: 'exact',
         kind: 'boolean',
-        description: '.glad→html: auto layout fixed; →pptx: timelines as video',
+        description: '→html: fixed layout; →pptx: clips',
       },
       { key: 'pages', description: '.glad/.pptx: range 1-3,5; .ai/.pdf→svg: one page' },
       { key: 'transparent', kind: 'boolean', description: '.glad/.pptx→png' },

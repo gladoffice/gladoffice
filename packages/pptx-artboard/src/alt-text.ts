@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
-// The alternative text of pictures, charts and groups (docs/spec/document-accessibility.md, Part D).
+// The alternative text of pictures, charts, groups and clips (docs/spec/document-accessibility.md, Part D).
 import type { CanvasElement } from '@gladoffice/artboard/model'
 import { withShapeAlt } from '@gladoffice/pptx-engine'
 
 /** What of `el.alt` its shape's label takes: an equation has its LaTeX there, and a frame without a
  * picture its mark. */
 export const altOf = (el: CanvasElement): string | undefined =>
-  (el.type === 'image' && !el.equation && el.src) || el.type === 'chart' || el.type === 'group'
+  (el.type === 'image' && !el.equation && el.src) ||
+  el.type === 'chart' ||
+  el.type === 'group' ||
+  el.type === 'media'
     ? el.alt
     : undefined
 

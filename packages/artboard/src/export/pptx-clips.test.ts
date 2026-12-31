@@ -2,10 +2,11 @@
 // Slides as video clips in a PowerPoint file (docs/spec/editors/design-animation.md, Animated
 // presentations, PowerPoint).
 import { beforeEach, expect, it, vi } from 'vitest'
+import { strFromU8, unzipSync } from 'fflate'
 import { importPptx } from '@gladoffice/pptx-artboard'
 import type { ArtboardDocument, ElementAnimation, MediaElement, Page } from '../types'
 import { effectsOf } from '../animation/effects'
-import { createDocument, createPage, createShape, createText } from '../utils/factory'
+import { createDocument, createImage, createPage, createText } from '../utils/factory'
 import { clipSlides, withSlideClips } from './pptx-clips'
 import { toPptx } from './pptx-file'
 
@@ -59,8 +60,8 @@ it('a slide becomes a clip for each part, and a click shows and starts the next'
     notes: 'Hello',
     timeline: { length: 3000, segments: [{ start: 0 }, { start: 1000, notes: 'Now' }] },
   })
-  page.elements.push({ ...createShape({}), alt: 'A rising line' })
-  page.elements.push({ ...createShape({}), alt: 'Not shown', hidden: true })
+  page.elements.push({ ...createImage({}), alt: 'A rising line' })
+  page.elements.push({ ...createImage({}), alt: 'Not shown', hidden: true })
   const progress: number[][] = []
   const doc = await withSlideClips(deck([createPage(), page]), [1], {
     onProgress: (...at) => progress.push(at),
@@ -94,6 +95,8 @@ it('a slide becomes a clip for each part, and a click shows and starts the next'
 it('PowerPoint gets the clips with their clicks', async () => {
   const made = await toPptx(await withSlideClips(deck([slide(fade(900))]), [0]))
   expect(made).toMatchObject({ lost: [], effects: [], settings: [] })
+  const slide1 = strFromU8(unzipSync(made.bytes)['ppt/slides/slide1.xml']!)
+  expect(slide1.match(/descr="Sales grew"/g)).toHaveLength(1)
   const { doc } = await importPptx(made.bytes)
   const clips = doc.pages[0]!.elements as MediaElement[]
   expect(clips.map((el) => el.kind)).toEqual(['video', 'video', 'video'])

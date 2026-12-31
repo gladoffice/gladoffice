@@ -180,13 +180,14 @@ describe('the table of a chart film (docs/spec/data-film.md)', () => {
       ['Mar', 'A', 3],
       ['Jan', 'B', 4],
       ['Jan', 'A', 1],
+      ['Feb', 'B', 5],
     ]
     expect(filmTable(months)).toMatchObject({
       names: ['A', 'B'],
       periods: ['Jan', 'Feb', 'Mar'],
       values: [
         [1, 2, 3],
-        [4, null, null],
+        [4, 5, null],
       ],
     })
   })
