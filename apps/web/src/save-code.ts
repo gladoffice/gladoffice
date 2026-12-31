@@ -222,6 +222,7 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
       ...adjustmentPanels,
       'packages/platform/src/desktop-folder.ts': desktop,
       'packages/platform/src/desktop-git.ts': desktop,
+      'packages/platform/src/desktop-network.ts': desktop,
     },
     idle: {
       formats: ['avif'],
@@ -255,6 +256,7 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
       'packages/audio-core/src/encoders/aac-choice.ts': aac,
       'packages/platform/src/desktop-folder.ts': desktop,
       'packages/platform/src/desktop-git.ts': desktop,
+      'packages/platform/src/desktop-network.ts': desktop,
     },
     online: { m4a: aac },
     never: { mp4: soundOnly, webm: soundOnly, mov: soundOnly, m4v: soundOnly, ...notText },
