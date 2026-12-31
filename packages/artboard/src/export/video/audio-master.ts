@@ -8,7 +8,7 @@
 // mix only reads the volumes, the envelope and the ceiling.
 import { loudnessMeter } from '@gladoffice/audio-core'
 import { limiterGains } from '@gladoffice/audio-core/dynamics'
-import { truePeak } from '@gladoffice/audio-core/true-peak'
+import { TRUE_PEAK_CONTEXT, truePeak } from '@gladoffice/audio-core/true-peak'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import type { ArtboardDocument } from '../../types'
 import { LOUDNESS_MAX, LOUDNESS_MIN } from '../../video/duck'
@@ -34,8 +34,8 @@ export function loudnessTarget(doc: Pick<ArtboardDocument, 'kind' | 'film'>): nu
   return typeof v === 'number' && v >= LOUDNESS_MIN && v <= LOUDNESS_MAX ? v : null
 }
 
-/** frames of context a true-peak reading needs on each side: the filter's 12 taps */
-const CONTEXT = 12
+/** the true peak an export's mix may reach: -1 dBTP; one that stays under it is left alone */
+const TRUE_PEAK_MAX = 10 ** (-1 / 20)
 
 /** seconds of sound measured between giving the page back */
 const SECONDS_PER_SLICE = 4
@@ -54,8 +54,8 @@ async function measure(
   peaks?: Float32Array,
 ): Promise<number> {
   const meter = loudnessMeter(RATE, 2)
-  // the frames before each block, so the peaks between two blocks are measured (in the later)
-  let before: Float32Array[] = [new Float32Array(0), new Float32Array(0)]
+  // the frames before each window, so a peak between two blocks is measured (in the later)
+  let before = [new Float32Array(TRUE_PEAK_CONTEXT), new Float32Array(TRUE_PEAK_CONTEXT)]
   for (let from = 0, second = 0; from < job.frames; from += RATE, second++) {
     if (second % SECONDS_PER_SLICE === 0) {
       await yieldToMain()
@@ -66,18 +66,22 @@ async function measure(
     const window = mixWindow(job.sounds, sources, from, n, job.frames, ceiling, limit, job.envelope)
     // RATE is a whole number of blocks, so a window's blocks are whole
     if (peaks) {
+      // the film's end is a real cut to silence: its last points are read too
+      const tail = from + n === job.frames ? TRUE_PEAK_CONTEXT : 0
+      const joined = window.map((c, k) => {
+        const all = new Float32Array(TRUE_PEAK_CONTEXT + n + tail)
+        all.set(before[k]!)
+        all.set(c, TRUE_PEAK_CONTEXT)
+        return all
+      })
       for (let i = 0; i < n; i += ENVELOPE_BLOCK) {
-        const block = window.map((c, k) => {
-          const own = c.subarray(Math.max(0, i - CONTEXT), i + ENVELOPE_BLOCK)
-          if (i >= CONTEXT) return own
-          const joined = new Float32Array(before[k]!.length + own.length)
-          joined.set(before[k]!)
-          joined.set(own, before[k]!.length)
-          return joined
-        })
-        peaks[(from + i) / ENVELOPE_BLOCK] = truePeak(block)
+        const end = i + ENVELOPE_BLOCK < n ? i + ENVELOPE_BLOCK + TRUE_PEAK_CONTEXT : undefined
+        peaks[(from + i) / ENVELOPE_BLOCK] = truePeak(
+          joined.map((c) => c.subarray(i, end)),
+          true,
+        )
       }
-      before = window.map((c) => c.slice(Math.max(0, n - CONTEXT)))
+      before = joined.map((c) => c.slice(n, n + TRUE_PEAK_CONTEXT))
     }
     meter.add(window)
   }
@@ -103,7 +107,8 @@ function leveled(job: AudioJob, peaks: Float32Array, db: number): AudioJob {
 /**
  * `job` with its true peak at most -1 dBTP (the envelope, and with a target the ceiling at -1.5 dBFS) and,
  * with a `target`, normalised to that many LUFS by one gain on its sounds' volumes; every
- * export's mix goes through it (docs/spec/video.md, 4). A silent mix is left as it is.
+ * export's mix goes through it (docs/spec/video.md, 4). A silent mix is left as it is, and so
+ * is one without a target that never passes -1 dBTP.
  */
 export async function masterMix(
   job: AudioJob,
@@ -117,7 +122,10 @@ export async function masterMix(
   if (!Number.isFinite(raw)) return job
   // without a loudness target only the envelope limits: the ceiling's soft knee would turn down
   // a mix that never overshoots
-  if (target === null) return { ...leveled(job, peaks, 0), ceiling: job.ceiling }
+  if (target === null)
+    return peaks.every((p) => p <= TRUE_PEAK_MAX)
+      ? job
+      : { ...leveled(job, peaks, 0), ceiling: job.ceiling }
   let db = target - raw
   let out = leveled(job, peaks, db)
   // the limiting took some of it: corrections, measured as the encoder will mix it

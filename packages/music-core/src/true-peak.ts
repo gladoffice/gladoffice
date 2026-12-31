@@ -32,8 +32,16 @@ const PHASES = [
 ].map((taps) => Float64Array.from(taps))
 const TAPS = 12
 
-/** the largest true-peak magnitude over the channels (linear; 1 is 0 dBTP) */
-export function truePeak(channels: Channels): number {
+/** the samples before a piece that its first point needs */
+export const TRUE_PEAK_CONTEXT = TAPS - 1
+
+/**
+ * the largest true-peak magnitude over the channels (linear; 1 is 0 dBTP). `piece`: the
+ * channels are cut out of a longer signal and start with `TRUE_PEAK_CONTEXT` samples of what
+ * comes before, so only the points that lie whole inside are read: silence put at a cut
+ * would invent peaks.
+ */
+export function truePeak(channels: Channels, piece = false): number {
   const [h0, h1, h2, h3] = PHASES as [Float64Array, Float64Array, Float64Array, Float64Array]
   let max = 0
   // the last 12 input samples as a ring written twice, so recent[at + k] is x[j - k] with no
@@ -45,9 +53,10 @@ export function truePeak(channels: Channels): number {
     recent.fill(0)
     let at = 0
     // output point j (each phase p) sums x[j - k] * h_p[k], k = 0..11
-    for (let j = 0; j < n + TAPS - 1; j++) {
+    for (let j = 0; j < (piece ? n : n + TAPS - 1); j++) {
       at = at === 0 ? TAPS - 1 : at - 1
       recent[at] = recent[at + TAPS] = j < n ? x[j]! : 0
+      if (piece && j < TAPS - 1) continue
       let s0 = 0
       let s1 = 0
       let s2 = 0
