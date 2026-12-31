@@ -736,8 +736,11 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
   count otherwise (numbering from 5, or i, ii, iii), the PAGE field gets that start and format when
   the same numbering holds on every page that has one, in one place, those are at least 80 % of the
   pages, and no other page number is in the header or footer (2026-12-30; test: `page numbers from another number,
-or i, ii, iii, become a PAGE field that counts as they do`). Otherwise, as when i, ii is followed by
-  1, 2, 3, the line is removed from Word's text; Excel keeps it in its cells (2026-12-22). In a tagged PDF such a line stays when the page's
+or i, ii, iii, become a PAGE field that counts as they do`). Numbers that start anew, as 1, 2, 3 after
+  i, ii, get a new section there with a start of its own (2026-12-31): each part has two numbered pages
+  or more and the same text around the number, and pages without a number before a part's first one
+  belong to it while its count allows. Otherwise the line is removed from Word's text; Excel keeps it
+  in its cells (2026-12-22). In a tagged PDF such a line stays when the page's
   structure tree holds it: Word and others tag what belongs to the text, such as a table's years
   2022, 2023, 2024, and mark a page number as an artifact (2026-12-30; test: `a tagged number
 that counts with the pages stays in the text`). Without tags the two look the same, and
@@ -764,18 +767,24 @@ that counts with the pages stays in the text`). Without tags the two look the sa
   bullet (one sign, or the letter o), or a number, letter or roman numeral with its closing sign; 1.1
   counts beside such labels only. Any other label that ends in `.`, `)`, `]` or `|` ("Third.") counts
   when the next line above or below, at the list's own pitch, has one too with its text close by, which
-  shows that a tab parts them.
+  shows that a tab parts them. In Hebrew and Arabic text the labels stand on the right and only the
+  first kind counts there.
   Each item is a paragraph of its own, in Word a list item where the label is one the converter
   numbers, else with its label as text; in Excel an item is one cell. Bare numbers with names (10 Ontario),
   numbers with values, bullets of different signs under one another (a legend), cells that the PDF tags
   as columns, and rows of more than two pieces stay a table. Measured as above: tables found in text
   that is none 925 → 204 (498 of the 721 gone are in nine test files of number formats), tables found that are tables
   627 → 619 (the eight are bulleted lists and check boxes inside a table's cells), in PDFs without
-  tags 232 → 163, all of them lists. Not done: labels on the right (Hebrew, Arabic) and
-  bulleted lists set side by side in columns.
+  tags 232 → 163, all of them lists; with labels on the right 204 → 202 and no other change. Not
+  done: bulleted lists set side by side in columns, and text in columns so narrow that no other
+  check knows it for prose. A rule for the latter (every column reads on from line to line) found 11
+  wrong tables and no right one, but the text came out worse: beside a picture the lines run across
+  both pieces, which the table keeps in order and two columns do not, and three columns under two
+  wider ones ran into each other.
   - `bullets with their texts are list items, not a table of two columns`
   - `the letter o is a bullet in a list only`
   - `labels that are no Word list yet stay one paragraph each`
+  - `labels on the right of Hebrew or Arabic text make a list`
   - `a label of any kind makes a list when the next line has one with its text close by`
   - `numbers, values and rows of more than two pieces stay a table`
   - `a legend of different signs stays a table`
