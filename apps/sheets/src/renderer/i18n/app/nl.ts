@@ -1202,6 +1202,7 @@ export const nl = {
   appTranslate: 'Vertalen',
   appGroupLanguage: 'Taal',
   appTranslateTitle: 'Selectie vertalen met AI',
+  appTranslateDocument: 'Translate document…',
   appNewCommentDetail: 'Toevoegen of bewerken',
   appDeleteLabel: 'Verwijderen',
   appNoteAtSelection: 'Notitie bij de selectie',

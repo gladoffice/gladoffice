@@ -1179,6 +1179,7 @@ export const en = {
   appTranslate: 'Translate',
   appGroupLanguage: 'Language',
   appTranslateTitle: 'Translate the selection with AI',
+  appTranslateDocument: 'Translate document…',
   appNewCommentDetail: 'Add or edit',
   appDeleteLabel: 'Delete',
   appNoteAtSelection: 'Note at selection',

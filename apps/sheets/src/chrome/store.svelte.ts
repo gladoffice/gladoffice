@@ -2,6 +2,7 @@
 import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
 import type { Lang } from '@gladoffice/i18n'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
+import type { CapturedTexts } from '../web/workbook-texts'
 import { runChromeCommand, type RibbonContext } from './commands'
 import { translator, type Translate } from './i18n'
 import { EMPTY_SNAPSHOT, type ChromeActions, type ChromeDialog, type ChromeSnapshot } from './types'
@@ -46,6 +47,8 @@ export class SheetsChrome {
   confirm: (message: string, goOn: string) => Promise<boolean> = async () => false
   /** a GladOffice app hosts Sheets, not a browser tab (its keys differ: keyboard.ts) */
   readonly inApp: boolean
+  /** the workbook as it is now, for a translation of its texts (web/workbook-texts.ts) */
+  captureTexts?: () => Promise<CapturedTexts>
   /** the workbook's Document properties › Info, the bridge's (docs/spec/document-info.md) */
   docInfo?: {
     /** the Info chosen in this session, else the workbook's as opened */

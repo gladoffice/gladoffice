@@ -15,8 +15,8 @@ const askLoudly = async ({ text }: { text: string }) => {
   return JSON.stringify(texts.map((each) => ({ ...each, text: each.text.toUpperCase() })))
 }
 
-/** a body with bold in it, a header and a footnote, each saying "Text" */
-async function open() {
+/** a body with bold in it, a header and a footnote, each saying "Text"; `more`: parts to add */
+async function open(body = '', more?: (typeof PLACES)[string]) {
   const plain = (xml?: string) =>
     (xml ?? '').replace(/<w:ins\b.*?<\/w:ins>|<w:del\b.*?<\/w:del>/g, '')
   const note = PLACES.footnote!
@@ -25,8 +25,13 @@ async function open() {
       ...note,
       bodyXml:
         '<w:p><w:r><w:t xml:space="preserve">Read </w:t></w:r><w:r><w:rPr><w:b/></w:rPr><w:t>this</w:t></w:r></w:p>' +
+        body +
         plain(note.bodyXml),
-      extraParts: note.extraParts!.map((part) => ({ ...part, xml: plain(part.xml) })),
+      extraParts: [
+        ...note.extraParts!.map((part) => ({ ...part, xml: plain(part.xml) })),
+        ...(more?.extraParts ?? []).map((part) => ({ ...part, xml: plain(part.xml) })),
+      ],
+      extraRels: (note.extraRels ?? '') + (more?.extraRels ?? ''),
       headerXml: plain(PLACES.header!.headerXml),
     }),
   )
@@ -37,9 +42,11 @@ async function open() {
     },
   })
   const { controller } = file
-  const parts = async (bytes?: Uint8Array) => {
+  const partsOf = async (bytes?: Uint8Array) => {
     const zip = await JSZip.loadAsync(bytes ?? (await file.serialize()).bytes)
-    const names = Object.keys(zip.files).filter((name) => /^word\/(doc|head|foot).*xml$/.test(name))
+    const names = Object.keys(zip.files).filter((name) =>
+      /^word\/(doc|head|foot|comments\.).*xml$/.test(name),
+    )
     return Object.fromEntries(
       await Promise.all(names.map(async (name) => [name, await zip.file(name)!.async('string')])),
     ) as Record<string, string>
@@ -56,7 +63,7 @@ async function open() {
     flushSync()
     return result
   }
-  return { ...file, parts, translate }
+  return { ...file, parts: partsOf, translate }
 }
 const words = (xml: string) => [...xml.matchAll(/<w:t\b[^>]*>([^<]*)/g)].map(([, text]) => text)
 const all = (parts: Record<string, string>) => Object.values(parts).flatMap(words).join('|')
@@ -95,6 +102,25 @@ it('replace is one undo step, headers and notes included, and saves translated',
   expect(controller.editor.commands.redo()).toBe(true)
   flushSync()
   expect(all(await parts())).toBe(all(after))
+})
+
+it('a comment and a content control in a line are replaced with the text, one undo', async () => {
+  const { controller, parts, translate } = await open(
+    PLACES.comment!.bodyXml +
+      '<w:p><w:r><w:t xml:space="preserve">Dear </w:t></w:r><w:sdt><w:sdtPr><w:id w:val="42"/><w:text/></w:sdtPr><w:sdtContent><w:r><w:t>guest</w:t></w:r></w:sdtContent></w:sdt></w:p>',
+    PLACES.comment,
+  )
+  const before = await parts()
+  expect(await translate(true)).toMatchObject({ failed: [], controls: false })
+  const after = await parts()
+  expect(words(after['word/comments.xml']!)).toEqual(['KEPT'])
+  expect(after['word/comments.xml']).toContain('w:author="Ann"')
+  expect(after['word/document.xml']).toMatch(
+    /<w:id w:val="42"\/>.*<w:sdtContent>.*GUEST.*<\/w:sdt>/,
+  )
+  expect(controller.editor.commands.undo()).toBe(true)
+  flushSync()
+  expect(await parts()).toEqual(before)
 })
 
 it('replace writes nothing when the document changed meanwhile', async () => {
