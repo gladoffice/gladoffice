@@ -29,6 +29,7 @@ import { dismiss, notify } from '../notices.svelte'
 import { askConfirmAnswer } from '../dialogs.svelte'
 import { notifyNotKept, refreshRecent } from './recent'
 import { routeFile } from '../../route-file'
+import { cloudHere } from '../../cloud/here'
 import { t } from '../../i18n/runtime.svelte'
 
 /**
@@ -39,7 +40,8 @@ import { t } from '../../i18n/runtime.svelte'
  */
 async function findOpenTab(file: OfficeFile): Promise<Tab | undefined> {
   const byId = workspace.tabs.find((tab) => tab.file?.id === file.id)
-  if (byId || (await platform.files.recall?.(file.id))) return byId
+  if (byId || platform.files.diskReader?.(file.id)) return byId
+  if (cloudHere && (await platform.files.recall?.(file.id))) return undefined
   const alike = workspace.tabs.filter(
     (tab) =>
       tab.openedAs?.name === file.name &&

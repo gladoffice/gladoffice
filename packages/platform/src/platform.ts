@@ -705,13 +705,13 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     const stored = savedElsewhere.has(id)
       ? live && { id, handle: live }
       : await storage.get<StoredHandle>('handles', id)
-    if (!stored) return undefined
+    if (!stored?.handle) return undefined // or a cloud file's record, in a build without the cloud
     const plain = isDirectoryHandle(stored.handle) ? undefined : stored.handle
     const cloud = ask && !agent && plain?.newer
     if (plain?.writeOnly && !cloud) return undefined
     const leave = (await stored.handle.queryPermission?.({ mode: 'read' })) ?? 'granted'
     if (leave !== 'granted' && !cloud) return undefined
-    // moved, deleted or emptied since (a save picker empties its file): the copy is what there is
+    // moved, deleted or emptied since (a save picker empties its file): the copy is all there is
     const read: ReturnType<typeof readHandle> = cloud
       ? cloud(copy.bytes, signal).then((file) => (file ? readInput(file, id) : copy))
       : ask

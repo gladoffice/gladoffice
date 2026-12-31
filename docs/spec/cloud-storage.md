@@ -57,7 +57,7 @@ refused ("ask the user to save it"), and an AI's opening of a recent file gives 
 - `apps/web/src/cloud/`: the shell's side, loaded on first use: the sign-in (`session.ts`), the
   worker that talks to Google (`drive.worker.ts`, one per call, ended when it is cancelled), the
   commands and questions (`shell.ts`).
-- `apps/web/cloud-pages/`: the helper site's page and the return page, bundled by the build
+- `apps/web/src/cloud/pages/`: the helper site's page and the return page, bundled by the build
   (`dist-drive/`, `dist/cloud-return.html`).
 
 **Why a helper site.** The app is cross-origin isolated (COOP `same-origin`, COEP
@@ -154,6 +154,7 @@ lets that file connect to Google's API and nothing else.
 - `a cloud file is stored without functions and comes back whole`
 - `a new file has its id only once it is made`
 - `nothing in the background reads a cloud file`
+- `a build that no longer has the cloud opens the kept copy`
 - `a local file still opens beside a cloud file`
 
 `apps/web/tests/cloud-storage.test.ts` (the shell, the platform, the helper and the core as they

@@ -89,6 +89,12 @@ it('nothing in the background reads a cloud file', async () => {
   expect(files.isUnreadCopy!(kept!)).toBe(true)
 })
 
+it('a build that no longer has the cloud opens the kept copy', async () => {
+  const [file] = await platform().files.openHandles([cloudHandle(report)])
+  const without = createPlatform({ storage: raw })
+  expect(text(await without.files.get(file!.id, { ask: true }))).toBe('monday')
+})
+
 it('a local file still opens beside a cloud file', async () => {
   const { files } = platform()
   await files.openHandles([cloudHandle(report)])

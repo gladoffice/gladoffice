@@ -60,6 +60,7 @@ import { notifyNotKept, refreshRecent } from './recent'
 import { currentTabFormat, outgrownFor } from './tab-format'
 import { reopenTab } from './tabs'
 import { t } from '../../i18n/runtime.svelte'
+export { returnFocus }
 
 /** A capture fails after 120 s without an answer or a progress report from the editor. */
 export function armCaptureTimeout(requestId: string): void {
@@ -561,8 +562,6 @@ export function requestSave(tab: Tab, saveAs = false, options?: { preselect?: st
  * dialog on that type, as a command search entry "Save as <type>" asks (docs/spec/shell.md,
  * Save as type); an id the tab does not offer leaves the dialog on the file's own type.
  */
-export { returnFocus }
-
 export async function saveTab(
   tab: Tab,
   saveAs = false,
