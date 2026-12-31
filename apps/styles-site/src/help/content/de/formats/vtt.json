@@ -35,10 +35,10 @@
       ]
     },
     {
-      "h2": "Was Code & Text mit WebVTT macht",
+      "h2": "Was die App Untertitel mit WebVTT macht",
       "list": [
         {
-          "text": "Öffnet die Datei als reinen Text zum Korrigieren von Text und Zeiten, mit Suchen und Ersetzen sowie regulären Ausdrücken."
+          "text": "Zeigt die Untertitel in einer Tabelle, in der Sie neben dem verknüpften Video Wörter und Zeiten korrigieren. Kennungen, Untertiteleinstellungen, Anmerkungen und Stile bleiben beim Speichern in der Datei."
         },
         {
           "text": "Datei › Speichern unter… › SubRip-Untertitel (.srt) wandelt die Datei um. Untertitel werden nummeriert, Zeitangaben erhalten ein `,` vor den Millisekunden und enthalten immer Stunden; `&amp;`, `&lt;`, `&gt;` und `&nbsp;` werden zu Zeichen."
@@ -57,8 +57,12 @@
   ],
   "apps": [
     {
+      "app": "subtitles",
+      "text": "Bearbeitet die Untertitel und ihre Zeiten und speichert sie als WebVTT, SRT oder in einem anderen Untertitelformat."
+    },
+    {
       "app": "text",
-      "text": "Öffnet und speichert als Text und wandelt über Datei › Speichern unter… in SRT um."
+      "text": "Öffnet die Datei über Datei › Öffnen mit als reinen Text, um Kopf, Anmerkungen und Stile von Hand zu bearbeiten."
     }
   ],
   "compare": {

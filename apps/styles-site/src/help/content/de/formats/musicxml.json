@@ -52,7 +52,7 @@
       "h2": "Wie GladOffice sie liest",
       "paragraphs": [
         "Die App Musik & Noten liest MusicXML 3.x und 4.0 ohne Netzwerkanfrage und wandelt es in ihre eigene Partitur um. Noten, Stimmen, Haltebögen, N-tolen, Vorschläge, Wiederholungen und Volten, Dynamik, Bindebögen, Verzierungen, Pedalzeichen und Liedtext werden übernommen.",
-        "Seitenlayout, Systemumbrüche, Halsrichtungen, Balken, Schriften und Farben entfallen: Die App setzt die Partitur für Bildschirm und PDF neu. Fingersätze und Glissando bleiben für den MusicXML-Export erhalten."
+        "Seitenlayout, Systemumbrüche, Halsrichtungen, Balken, Schriften und Farben entfallen: Die App setzt die Partitur für Bildschirm und PDF neu. Fingersätze und Glissando bleiben für den MusicXML-Export erhalten. Gitarrentabulatur wird zur Tabulatur unter ihrem Notensystem."
       ]
     }
   ],
@@ -102,7 +102,7 @@
     },
     {
       "q": "Kann ich eine MuseScore-Datei öffnen?",
-      "a": "Noch nicht; das Öffnen von `.mscz`-Dateien ist geplant. Exportieren Sie bis dahin MusicXML aus MuseScore und öffnen Sie dieses."
+      "a": "Ja, eine Datei aus MuseScore 3 oder 4: siehe [MSCZ](formats/mscz). GladOffice schreibt keine MuseScore-Dateien; der Weg zurück führt über MusicXML."
     }
   ],
   "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]
