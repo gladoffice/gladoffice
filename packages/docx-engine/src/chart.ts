@@ -7,6 +7,7 @@ import type {
   ChartAxis,
   ChartDisplay,
   ChartexLayout,
+  ChartFont,
   ChartSeries,
   NewChart,
   ThemeColors,
@@ -112,16 +113,26 @@ export function parseChartPartXml(
   const holePct =
     nameOf(plot) === 'c:doughnutChart' ? (Number.isFinite(holeParsed) ? holeParsed : 50) : 0
   const legendPos = legendPosOf(chart)
-  const legendFontPt = textProps(findChild(findChild(chart, 'c:legend') ?? {}, 'c:txPr')).fontPt
-  const dataLabels = dataLabelsOf(plot, theme)
+  // the chart's own text properties stand under those of every text in it
+  const base = textProps(findChild(space, 'c:txPr'), theme)
+  const legendProps = {
+    ...base,
+    ...textProps(findChild(findChild(chart, 'c:legend') ?? {}, 'c:txPr'), theme),
+  }
+  const barNumber = (tag: string) =>
+    kind === 'bar' ? parseInt(attrsOf(findChild(plot, tag) ?? {})['val'] ?? '', 10) : NaN
+  const gapWidth = barNumber('c:gapWidth')
+  const overlap = barNumber('c:overlap')
+  const dataLabels = dataLabelsOf(plot, theme, base)
   const frameLine = lineHex(findChild(space, 'c:spPr'), theme, DEFAULT_FRAME_LINE)
   // chart-area fill (CU008: a dark theme fill under light text)
   const frameFill = solidFillHex(findChild(space, 'c:spPr'), theme)
-  const axes = axesOf(plotArea, theme)
+  const axes = axesOf(plotArea, theme, base)
   const dTable = findChild(plotArea, 'c:dTable')
   const tableLine = dTable
     ? lineHex(findChild(dTable, 'c:spPr'), theme, autoLineHex(theme))
     : undefined
+  const tableFont = { ...base, ...textProps(findChild(dTable ?? {}, 'c:txPr'), theme) }
   const dataTable = dTable
     ? {
         keys: boolFlag(dTable, 'c:showKeys'),
@@ -129,6 +140,7 @@ export function parseChartPartXml(
         vert: boolFlag(dTable, 'c:showVertBorder'),
         outline: boolFlag(dTable, 'c:showOutline'),
         ...(tableLine ? { line: tableLine } : {}),
+        ...(Object.keys(tableFont).length ? { font: tableFont } : {}),
       }
     : undefined
   let explosionPct: number | undefined
@@ -186,7 +198,12 @@ export function parseChartPartXml(
   if (series.length === 0) return null
 
   const palette = chartPalette(chartStyleVal(space), theme)
-  const titleProps = textProps(findChild(chart, 'c:title'), theme)
+  const titleProps = {
+    ...base,
+    // a title without a size is a fifth larger than the chart's text
+    ...(base.fontPt !== undefined ? { fontPt: base.fontPt * 1.2 } : {}),
+    ...textProps(findChild(chart, 'c:title'), theme),
+  }
   const titleFontPt = titleProps.fontPt
   let title = chartTitle(chart)
   // Office names a single-series chart's auto title after the series
@@ -202,7 +219,10 @@ export function parseChartPartXml(
     ...(explosionPct ? { explosionPct } : {}),
     ...(dataLabels ? { dataLabels } : {}),
     ...(legendPos ? { legendPos } : { noLegend: true }),
-    ...(legendFontPt !== undefined ? { legendFontPt } : {}),
+    ...(legendProps.fontPt !== undefined ? { legendFontPt: legendProps.fontPt } : {}),
+    ...(legendProps.color ? { legendColor: legendProps.color } : {}),
+    ...(Number.isFinite(gapWidth) ? { gapWidth } : {}),
+    ...(Number.isFinite(overlap) ? { overlap } : {}),
     ...(frameLine ? { frameLine } : {}),
     ...(frameFill ? { frameFill } : {}),
     ...axes,
@@ -210,6 +230,7 @@ export function parseChartPartXml(
     ...(title !== undefined ? { title } : {}),
     ...(titleFontPt !== undefined ? { titleFontPt } : {}),
     ...(titleProps.color ? { titleColor: titleProps.color } : {}),
+    ...(titleProps.bold === false ? { titleRegular: true as const } : {}),
     categories,
     series,
     ...(palette ? { palette } : {}),
@@ -224,11 +245,8 @@ function boolFlag(parent: XNode, tag: string): boolean {
   return val === undefined || val === '1' || val === 'true'
 }
 
-/** size (pt) and solid color of the first a:defRPr / a:rPr under a text-properties node */
-function textProps(
-  node: XNode | undefined,
-  theme?: ThemeColors | null,
-): { fontPt?: number; color?: string } {
+/** size (pt), weight and solid color of the first a:defRPr / a:rPr under a text-properties node */
+function textProps(node: XNode | undefined, theme?: ThemeColors | null): ChartFont {
   if (!node) return {}
   let rPr: XNode | undefined
   const walk = (n: XNode) => {
@@ -243,7 +261,12 @@ function textProps(
   if (!rPr) return {}
   const sz = parseInt(attrsOf(rPr)['sz'] ?? '', 10)
   const color = solidFillHex(rPr, theme)
-  return { ...(sz > 0 ? { fontPt: sz / 100 } : {}), ...(color ? { color } : {}) }
+  const b = attrsOf(rPr)['b']
+  return {
+    ...(sz > 0 ? { fontPt: sz / 100 } : {}),
+    ...(b !== undefined ? { bold: b === '1' || b === 'true' } : {}),
+    ...(color ? { color } : {}),
+  }
 }
 
 /**
@@ -251,7 +274,11 @@ function textProps(
  * Per-point c:dLbl blocks override the series flags for their points, so when
  * every cached point carries one Word shows only what those blocks enable.
  */
-function dataLabelsOf(plot: XNode, theme?: ThemeColors | null): ChartDisplay['dataLabels'] {
+function dataLabelsOf(
+  plot: XNode,
+  theme?: ThemeColors | null,
+  base: ChartFont = {},
+): ChartDisplay['dataLabels'] {
   const ser = findChild(plot, 'c:ser')
   const dLbls = (ser ? findChild(ser, 'c:dLbls') : undefined) ?? findChild(plot, 'c:dLbls')
   if (!dLbls || boolFlag(dLbls, 'c:delete')) return undefined
@@ -282,7 +309,8 @@ function dataLabelsOf(plot: XNode, theme?: ThemeColors | null): ChartDisplay['da
     'val'
   ]
   if (position === 'outEnd') out.position = position
-  const text = textProps(findChild(source, 'c:txPr') ?? findChild(dLbls, 'c:txPr'), theme)
+  const own = textProps(findChild(source, 'c:txPr') ?? findChild(dLbls, 'c:txPr'), theme)
+  const text = { ...base, ...own }
   if (text.fontPt !== undefined) out.fontPt = text.fontPt
   if (text.color) out.color = text.color
   const numFmt = attrsOf(findChild(source, 'c:numFmt') ?? findChild(dLbls, 'c:numFmt') ?? {})[
@@ -300,6 +328,7 @@ function dataLabelsOf(plot: XNode, theme?: ThemeColors | null): ChartDisplay['da
 function axesOf(
   plotArea: XNode,
   theme?: ThemeColors | null,
+  base: ChartFont = {},
 ): Pick<ChartDisplay, 'xAxis' | 'yAxis'> {
   const out: Pick<ChartDisplay, 'xAxis' | 'yAxis'> = {}
   const autoLine = autoLineHex(theme)
@@ -313,11 +342,15 @@ function axesOf(
     if (!slot || out[slot]) continue
     const axis: ChartAxis = {}
     const title = findChild(ax, 'c:title')
-    if (title) axis.title = richText(title) || 'Axis Title'
+    if (title) {
+      axis.title = richText(title) || 'Axis Title'
+      const font = { ...base, ...textProps(title, theme) }
+      if (Object.keys(font).length) axis.titleFont = font
+    }
     const line = lineHex(findChild(ax, 'c:spPr'), theme, autoLine)
     if (line) axis.line = line
     if (boolFlag(ax, 'c:delete')) axis.deleted = true
-    const text = textProps(findChild(ax, 'c:txPr'), theme)
+    const text = { ...base, ...textProps(findChild(ax, 'c:txPr'), theme) }
     if (text.fontPt !== undefined) axis.fontPt = text.fontPt
     if (text.color) axis.color = text.color
     const gridlines = findChild(ax, 'c:majorGridlines')

@@ -463,6 +463,27 @@ describe('parseChartPartXml text sizes and label overrides', () => {
     expect(chart.yAxis).toMatchObject({ fontPt: 12, gridLine: '888888' })
   })
 
+  it('reads the bar gap and overlap, the title weight and the text the chart sets for all', () => {
+    const xml = chartSpace(
+      `<c:barChart><c:barDir val="col"/>${barSer(0, [1, 2])}<c:gapWidth val="219"/><c:overlap val="-27"/><c:axId val="1"/></c:barChart>` +
+        '<c:catAx><c:axId val="1"/><c:axPos val="b"/><c:title><c:tx><c:rich><a:p><a:pPr><a:defRPr sz="900" b="0"/></a:pPr>' +
+        '<a:r><a:t>Year</a:t></a:r></a:p></c:rich></c:tx></c:title><c:crossAx val="2"/></c:catAx>',
+      '',
+      title.replace('<a:defRPr sz="1800"/>', '<a:defRPr sz="1400" b="0"/>') + '<c:legend/>',
+    )
+    const chart = parseChartPartXml(xml, 'p', THEME)!
+    expect(chart).toMatchObject({ gapWidth: 219, overlap: -27, titleRegular: true })
+    expect(chart.xAxis?.titleFont).toEqual({ fontPt: 9, bold: false })
+    const all = parseChartPartXml(
+      xml.replace('</c:chart>', `</c:chart>${txPr(1200, '000000')}`),
+      'p',
+      THEME,
+    )!
+    expect(all).toMatchObject({ legendFontPt: 12, legendColor: '000000' })
+    expect(all.xAxis).toMatchObject({ fontPt: 12, color: '000000' })
+    expect(all.titleFontPt).toBe(14)
+  })
+
   it('gives an automatic major gridline the Office tint and none without c:majorGridlines', () => {
     const axes = (grid: string) =>
       `<c:barChart><c:barDir val="col"/>${barSer(0, [1, 2])}<c:axId val="1"/><c:axId val="2"/></c:barChart>` +
@@ -483,6 +504,17 @@ describe('parseChartPartXml text sizes and label overrides', () => {
       THEME,
     )!
     expect(chart.dataLabels).toEqual({ val: true, fontPt: 12, color: '000000', numFmt: '#,##0' })
+  })
+
+  it("value labels without text properties take the chart's own", () => {
+    const labels = `<c:dLbls>${flags(1, 0, 0)}</c:dLbls>`
+    const xml = chartSpace(`<c:barChart>${barSer(0, [3, 7], labels)}</c:barChart>`).replace(
+      '</c:chartSpace>',
+      '<c:txPr><a:p><a:pPr><a:defRPr sz="1200"><a:solidFill><a:srgbClr val="FFFFFF"/>' +
+        '</a:solidFill></a:defRPr></a:pPr></a:p></c:txPr></c:chartSpace>',
+    )
+    const { dataLabels } = parseChartPartXml(xml, 'p', THEME)!
+    expect(dataLabels).toEqual({ val: true, fontPt: 12, color: 'FFFFFF' })
   })
 
   it('lets per-point c:dLbl blocks covering every point override the series flags', () => {

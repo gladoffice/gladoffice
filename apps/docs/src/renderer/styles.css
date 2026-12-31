@@ -2425,7 +2425,7 @@ th.cell-rev-del {
   font-size: 3em;
 }
 
-[data-drop-cap*='"type":"margin"']::first-letter {
+[data-drop-cap*='"type":"margin"']:not(.drop-cap-frame)::first-letter {
   margin-left: -0.6em;
 }
 
