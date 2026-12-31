@@ -115,6 +115,54 @@ describe('detectFurniture: what leaves the page', () => {
     expect((await convert(['i', 'ii', '- 1 -', '- 2 -'])).numbering).toEqual([])
   })
 
+  it('page numbers start anew on a page that is blank, holds only its number or ends a paragraph', async () => {
+    const prose = Array.from(
+      { length: 46 },
+      (_, i) => `a full line of prose ${'abcdefghij'[i % 10]} that goes on`,
+    )
+    const convert = async (pages: [number: string, lines: string[]][]) => {
+      const doc = await PDFDocument.create()
+      for (const [number, lines] of pages) {
+        const page = doc.addPage([612, 792])
+        for (const [i, text] of lines.entries())
+          page.drawText(text, { x: 72, y: 690 - 13 * i, size: 11 })
+        if (number) page.drawText(number, { x: 300, y: 40, size: 11 })
+      }
+      const { docx } = await convertPdfToDocx(await doc.save(), { pdfium: await loadPdfium() })
+      const zip = await JSZip.loadAsync(docx)
+      const xml = await zip.file('word/document.xml')!.async('string')
+      const second = xml.slice(xml.indexOf('</w:sectPr>'))
+      return {
+        numbering: xml.match(/<w:pgNumType[^>]*>/g),
+        // what stands before the page break to the part's second page
+        firstPage: second.slice(second.indexOf('</w:p>') + 6, second.indexOf('<w:pageBreakBefore')),
+      }
+    }
+    const numbering = [
+      '<w:pgNumType w:fmt="lowerRoman" w:start="1"/>',
+      '<w:pgNumType w:start="1"/>',
+    ]
+    const roman: [string, string[]][] = ['i', 'ii', 'iii', 'iv'].map((n) => [n, [`Body ${n}`]])
+    const rest: [string, string[]][] = ['2', '3', '4'].map((n) => [n, [`Text ${n}`]])
+    const firstPages: [string, string[]][] = [
+      ['', []],
+      ['1', []],
+    ]
+    for (const first of firstPages) {
+      const result = await convert([...roman, first, ...rest])
+      expect(result.numbering).toEqual(numbering)
+      expect(result.firstPage).toContain('</w:p>')
+    }
+    const tail = await convert([
+      ['i', ['Preface']],
+      ['ii', prose],
+      ['1', prose.slice(0, 3)],
+      ...rest,
+    ])
+    expect(tail.numbering).toEqual(numbering)
+    expect(tail.firstPage).toContain('</w:p>')
+  })
+
   it('a numbering of its own never runs on over pages numbered in another way, nor onto a cover', () => {
     const low = (text: string) => mkText(text, 280, { y: 60 }).chars
     const numbered = (pages: PdfChar[][]) =>

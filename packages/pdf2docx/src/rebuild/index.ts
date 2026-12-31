@@ -1892,8 +1892,9 @@ export function pagesToSaveBlocks(
   for (const page of pages) {
     // a stitched cross-page paragraph flows naturally — no explicit break (P32)
     nextNumbering = ownNumbers?.laterParts?.find((part) => part.page === page.index)
-    if (nextNumbering) forceClose = true
-    needBreak = page.index > 0 && (page.flowsFromPrev !== true || nextNumbering !== undefined)
+    const startsPart = nextNumbering !== undefined
+    if (startsPart) forceClose = true
+    needBreak = page.index > 0 && (page.flowsFromPrev !== true || startsPart)
     const pageStartBlockCount = blocks.length
     const prevRange = curRange()
     if (prevRange) prevRange.end = blocks.length
@@ -2431,7 +2432,10 @@ export function pagesToSaveBlocks(
       pageConsumedPt += sectionTallestPt
     }
     // an entirely empty page still occupies one page in the docx
-    if (needBreak) {
+    if (startsPart && blocks.length === curRange()!.start) {
+      if (nextNumbering) openSection(singleColumnSig(page), true)
+      blocks.push(emptyParagraph())
+    } else if (needBreak) {
       blocks.push(pageBreakParagraph())
       lastWasTable = false
     } else if (blocks.length === pageStartBlockCount) {

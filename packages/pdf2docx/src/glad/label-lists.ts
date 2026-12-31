@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { isSpaceCode } from '../analyze/lines'
 import type { LineUnit, UnitRow } from '../analyze/units'
 import { rectUnion } from '../geometry'
 import type { PdfChar } from '../ir'
@@ -73,25 +74,27 @@ export function listItems(rows: UnitRow[], page: UnitRow[]): LineUnit[] {
   for (const { units } of [...rows, ...others]) units.at(rtl ? -1 : 0)!.chars[0]!.startsItem = true
   return rows.map(({ units: [left, right] }) => ({
     ...(rtl ? left! : right!),
-    chars: [...left!.chars, ...(rtl ? [gapAfter(left!, right!.box.x0)] : []), ...right!.chars],
+    chars: [...left!.chars, ...(rtl ? [gapBetween(left!, right!)] : []), ...right!.chars],
     box: rectUnion(left!.box, right!.box),
     wordCount: left!.wordCount + right!.wordCount,
   }))
 }
 
 // A line that has spaces gets none for its gaps when its signs are put in reading order (rtl.ts),
-// and a label is only one before a space.
-function gapAfter({ box, chars }: LineUnit, x1: number): PdfChar {
-  const last = chars.at(-1)!
-  const x = { x0: box.x1, x1 }
+// and a label is only one before a space. A real space there would drop the generated ones.
+function gapBetween(left: LineUnit, right: LineUnit): PdfChar {
+  const last = left.chars.at(-1)!
+  const x = { x0: left.box.x1, x1: right.box.x0 }
   return {
     ...last,
     code: 32,
     text: ' ',
     box: { ...last.box, ...x },
     looseBox: { ...last.looseBox, ...x },
-    originX: box.x1,
-    isGenerated: false,
+    originX: x.x0,
+    isGenerated: ![...left.chars, ...right.chars].some(
+      (ch) => isSpaceCode(ch.code) && !ch.isGenerated,
+    ),
     isHyphen: false,
     script: 'common',
   }
