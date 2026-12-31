@@ -260,13 +260,16 @@ function framePairs(own: readonly Frame[], was: readonly Frame[]): { own?: Frame
 const sortOf = (item: Item) => /^(?:char|code)/.exec(item.key)?.[0]
 const runOf = (item: Item) => item.path.find((frame) => frame.name === 'w:r')
 
-/** whether text and the parts of a field stand in runs, and no run in a run */
+/** whether text and the parts of a field stand in runs, no run in a run and no element in a text */
 const isInRuns = (items: readonly Item[]) =>
   items.every(
     ({ xml, key, path }) =>
       !xml ||
       !/^(?:char|code|w:fldChar)/.test(key) ||
-      /^(?:w:(?!r )\w+ )*w:r (?:w:(?:t|\w+Text) )?$/.test(path.map((f) => `${f.name} `).join('')),
+      (!(xml.startsWith('<') && TEXT.test(path.at(-1)?.name ?? '')) &&
+        /^(?:w:(?!r )\w+ )*w:r (?:w:(?:t|\w+Text) )?$/.test(
+          path.map((f) => `${f.name} `).join(''),
+        )),
   )
 
 /** the fields `items` begin and do not end */
@@ -595,7 +598,10 @@ export function mergeParagraph(
         if (frame) path.push(...extra.splice(0), frame)
       } else break
     }
-    extra = extra.filter((frame) => other?.path.includes(frame))
+    // a tab that stands in the file as a character has a text round it that the writer's has not
+    extra = extra.filter(
+      (frame) => other?.path.includes(frame) && !(typed && TEXT.test(frame.name)),
+    )
     return { shared, path: [...path, ...extra, ...item.path.slice(shared)] }
   }
 

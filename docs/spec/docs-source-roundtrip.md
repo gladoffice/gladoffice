@@ -388,9 +388,12 @@ keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
   joins a run of the same look that holds nothing but text, tabs and breaks, and letters of a
   field's code one that holds nothing but code. Everything else, and
   text beside anything else (a field's part, a picture, a note's mark, a reading over a word),
-  stands in a run of its own, in what holds runs there.
+  stands in a run of its own, in what holds runs there. A tab or a break typed beside a tab that the
+  file has as a character of its text stands beside that text, never in it, where Word refuses the
+  file: `%s typed beside it stands beside the text, not in it`
+  (`packages/docx-engine/tests/paragraph-merge.test.ts`).
 - **A last check of every paragraph written:** text and the parts of a field stand in runs, no
-  run in a run, fields begin and end as often as asked for, and the text and objects are the ones
+  run in a run and no element in a text, fields begin and end as often as asked for, and the text and objects are the ones
   asked for. A merge that fails it is written as a whole.
 - **A check box or list form field** without a separate, as Word writes it, is read as one whose
   result is empty, or the list's chosen entry, so its paragraph is merged as any other. That separate only pairs the two and is never

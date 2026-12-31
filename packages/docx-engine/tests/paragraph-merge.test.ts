@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/docs-source-roundtrip.md, An edited paragraph
 import { describe, expect, it } from 'vitest'
-import { mergeParagraph, overParagraph } from '../src/glad/paragraph-merge'
+import { editedParagraph, mergeParagraph, overParagraph } from '../src/glad/paragraph-merge'
 
 const p = (inner: string, pPr = '') => `<w:p>${pPr}${inner}</w:p>`
 const r = (text: string, rPr = '') =>
@@ -41,6 +41,32 @@ describe('an edited paragraph keeps its original XML', () => {
     )
     const out = mergeParagraph(own, p(a + r('onetwo') + z), p(a + r('onetwo', '<w:b/>') + z))
     expect(out).toBe(p(`${r('one', '<w:b/>')}${a}${PROOF}${r('two', '<w:b/>')}${z}`))
+  })
+
+  describe('a tab the file has as a character of its text, which the writer writes as an element', () => {
+    const text = (inner: string) => `<w:t xml:space="preserve">${inner}</w:t>`
+    const own = p(r('one\ttwo'))
+    const was = p(`<w:r>${text('one')}<w:tab/>${text('two')}</w:r>`)
+
+    it.each([
+      ['a tab', '<w:tab/>'],
+      ['a line break', '<w:br/>'],
+    ])('%s typed beside it stands beside the text, not in it', (_name, typed) => {
+      const now = was.replace('<w:tab/>', `<w:tab/>${typed}`)
+      expect(mergeParagraph(own, was, now)).toBe(
+        p(`<w:r>${text('one\t')}${typed}${text('two')}</w:r>`),
+      )
+    })
+
+    it('a letter typed beside it is text', () => {
+      const now = was.replace('>two<', '>a two<')
+      expect(mergeParagraph(own, was, now)).toBe(p(r('one\ta two')))
+    })
+
+    it('stays a tab when it is made bold', () => {
+      const now = p(`<w:r><w:rPr><w:b/></w:rPr>${text('one')}<w:tab/>${text('two')}</w:r>`)
+      expect(editedParagraph(own, was, now)).toBe(now)
+    })
   })
 
   it('a change of case is text in place of text', () => {
