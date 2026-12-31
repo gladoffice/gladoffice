@@ -144,7 +144,12 @@ const address = (path: string, lang: string) => (lang === 'en' ? path : `/${lang
 async function visit(page: Page, path: string, width: number, scheme: 'light' | 'dark') {
   await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
   await page.setViewportSize({ width, height: 900 })
-  await page.goto(path)
+  const answer = await page.goto(path)
+  // the not-found page is as accessible as the page it stands for
+  if (!path.includes('404')) expect(answer?.status(), path).toBe(200)
+  // Astro takes `ssr` off an island once it runs; a prompt box waits until it is scrolled to
+  await expect(page.locator('astro-island[ssr]:not([client="visible"])')).toHaveCount(0)
+  if (path.endsWith('/calendar')) await expect(page.locator('.calendar-layout')).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
 }
 

@@ -65,6 +65,25 @@ it("small text is never in or on a style's own colour, which is only sure of 3:1
   expect(LARGE.filter((s) => !selectors.includes(s))).toEqual([])
 })
 
+it('a result and a filled button keep their ground under the pointer', () => {
+  // a mix of the text into the ground takes contrast from the small text on it
+  const css = ['site.css', 'bar.css']
+    .map((name) => readFileSync(new URL(`../src/styles/${name}`, import.meta.url), 'utf8'))
+    .join('')
+  const filled = [...css.matchAll(/([^{}]*)\{[^{}]*background[^{}]*\}/g)].flatMap(([, s]) =>
+    s!.split(',').map((one) => one.replace(/\/\*[\s\S]*\*\//, '').trim()),
+  )
+  for (const selector of [
+    '.search-results a.active',
+    '.search-results a:hover',
+    '.search input:hover',
+    '.prompt-copy:hover',
+    '.occasion-button:hover',
+    '.occasion-button.primary:hover',
+  ])
+    expect(filled).not.toContain(selector)
+})
+
 it("the notebook's name, on the surface, meets 3:1 in every style and both schemes", () => {
   for (const { id } of readStyles()) {
     const d = promptData(id, 'en')

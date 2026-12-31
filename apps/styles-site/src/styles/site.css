@@ -2410,9 +2410,6 @@ code {
   background: transparent;
   color: var(--t);
 }
-.prompt-copy:hover {
-  background: color-mix(in srgb, var(--t) 85%, var(--g));
-}
 .prompt-restore:hover,
 .prompt-download:hover {
   background: var(--p);
@@ -2731,15 +2728,12 @@ code {
   text-decoration: none;
   cursor: pointer;
 }
-.occasion-button:hover {
+.occasion-button:not(.primary):hover {
   background: var(--p);
 }
 .occasion-button.primary {
   background: var(--t);
   color: var(--g);
-}
-.occasion-button.primary:hover {
-  background: color-mix(in srgb, var(--t) 85%, var(--g));
 }
 .occasion-button:focus-visible {
   outline: 2px solid var(--a2);

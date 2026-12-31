@@ -357,8 +357,13 @@ and dark. What a page of any of them does:
 - small text on a style page takes `--s-text` or `--s-muted`, 4.5:1 on the style's ground and
   surface; the style's own primary and accent colours are sure of 3:1 only and serve large text,
   lines and shapes. `tests/contrast.test.ts` computes this for every style in both schemes;
-- a search is a combobox whose options are the links; its count and "no results" are announced,
-  and paging the style browser moves the focus to the new page's first style;
+- a search is a combobox whose options are the links; what it shows and what it announces come
+  from one value: nothing before its index is here, then the count or "no results". The arrow
+  keys keep the chosen result in view;
+- paging a filtered style list, which changes in place, moves the focus to the new page's first
+  style (the unfiltered list's pager loads a new page, which starts at its top);
+- a result or a filled button keeps its ground under the pointer: a mix of the text's colour
+  into the ground takes contrast from the small text on it;
 - a table or code block that scrolls sideways is a Tab stop, so that the arrow keys scroll it;
 - a link to another site says that it opens in a new tab (site-pages.md).
 

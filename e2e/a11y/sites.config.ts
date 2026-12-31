@@ -9,10 +9,15 @@ import { installCpuThrottle } from '../web/cpu-throttle'
 installCpuThrottle()
 
 const SITES = {
-  styles: { port: 4263, url: process.env.GLADOFFICE_STYLES_TEST_URL, dir: 'dist-styles' },
-  help: { port: 4900, url: process.env.GLADOFFICE_HELP_TEST_URL, dir: 'dist-help' },
-  docs: { port: 4910, url: process.env.GLADOFFICE_DOCS_TEST_URL, dir: 'dist-docs' },
-  small: { port: 4174, url: process.env.GLADOFFICE_TEST_URL, dir: 'dist' },
+  styles: {
+    port: 4263,
+    url: process.env.GLADOFFICE_STYLES_TEST_URL,
+    dir: 'dist-styles',
+    home: 'styles/',
+  },
+  help: { port: 4900, url: process.env.GLADOFFICE_HELP_TEST_URL, dir: 'dist-help', home: 'help' },
+  docs: { port: 4910, url: process.env.GLADOFFICE_DOCS_TEST_URL, dir: 'dist-docs', home: 'docs' },
+  small: { port: 4174, url: process.env.GLADOFFICE_TEST_URL, dir: 'dist', home: 'about' },
 }
 type Site = keyof typeof SITES
 /** only the chosen projects' folders are served: a job may have built only some */
@@ -44,7 +49,7 @@ export default defineConfig({
     .filter((site) => !SITES[site].url)
     .map((site) => ({
       command: `node ../../tools/serve-static.mjs ../../${SITES[site].dir} ${SITES[site].port} --pages`,
-      url: `http://127.0.0.1:${SITES[site].port}/404.html`,
+      url: `http://127.0.0.1:${SITES[site].port}/${SITES[site].home}`,
       reuseExistingServer: !process.env.CI,
       timeout: 30_000,
     })),

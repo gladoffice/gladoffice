@@ -17,10 +17,10 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-async function search(words: string) {
+async function search(words: string, index: Promise<unknown> = Promise.resolve(entries)) {
   vi.stubGlobal('fetch', async (url: string) => ({
     ok: true,
-    json: async () => (url === 'index' ? entries : {}),
+    json: () => (url === 'index' ? index : Promise.resolve({})),
   }))
   render(Search, {
     lang: 'en',
@@ -58,9 +58,35 @@ it('the search says which result the arrow keys are on, and Tab leaves it for th
   }
 })
 
+it('while the index is on its way the search says nothing, and the arrow keys wait for it', async () => {
+  let arrive = (_: unknown) => {}
+  const box = await search('ba', new Promise((resolve) => (arrive = resolve)))
+  await fireEvent.keyDown(box, { key: 'ArrowDown' })
+  expect(document.querySelector('.search-none')).toBeNull()
+  expect(document.querySelector('[aria-live]')!.textContent).toBe('')
+  arrive(entries)
+  const options = await screen.findAllByRole('option')
+  expect(box.getAttribute('aria-activedescendant')).toBe(options[0]!.id)
+})
+
+it('the arrow keys keep the chosen result in view', async () => {
+  const seen: string[] = []
+  Element.prototype.scrollIntoView = function () {
+    seen.push(this.id)
+  }
+  const box = await search('ba')
+  const options = await screen.findAllByRole('option')
+  await fireEvent.keyDown(box, { key: 'ArrowDown' })
+  await waitFor(() => expect(seen.at(-1)).toBe(options[1]!.id))
+})
+
 it('a search without results is a sentence, not an empty list', async () => {
   const box = await search('zzz')
   await waitFor(() => expect(document.querySelector('.search-none')).not.toBeNull())
+  // a screen reader hears what the page shows
+  expect(document.querySelector('[aria-live]')!.textContent).toBe(
+    document.querySelector('.search-none')!.textContent,
+  )
   expect(screen.queryByRole('listbox')).toBeNull()
   expect(box.hasAttribute('aria-controls')).toBe(false)
   expect(box.hasAttribute('aria-activedescendant')).toBe(false)
