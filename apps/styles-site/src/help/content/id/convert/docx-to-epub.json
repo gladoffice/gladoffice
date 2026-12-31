@@ -34,18 +34,24 @@
       "text": "Daftar isi yang mencantumkan Judul 1 dan Judul 2."
     },
     {
-      "text": "Gambar pertama sebagai sampul, jika letaknya sebelum teks apa pun."
+      "text": "Gambar pertama sebagai sampul, jika letaknya sebelum teks apa pun. Halaman sampul dari Sisipkan › Halaman Sampul menjadi halaman tersendiri."
     },
     {
       "text": "Paragraf, daftar, tabel, penekanan, gambar, dan tautan web."
     },
     {
-      "text": "Bahasa buku, dideteksi dari teks; judulnya adalah nama berkas."
+      "text": "Judul, penulis, dan bahasa dari properti dokumen. Tanpa judul, buku memakai nama berkas, dan tanpa bahasa, aplikasi mendeteksinya dari teks."
+    },
+    {
+      "text": "Catatan kaki dan catatan akhir, ditautkan ke tandanya. Banyak pembaca buku elektronik menampilkannya di tempat."
+    },
+    {
+      "text": "Perubahan yang dilacak, seakan-akan Anda sudah menerimanya."
     }
   ],
   "changes": [
     {
-      "text": "Halaman, header, footer, dan nomor halaman tidak ada dalam buku yang mengalir ulang; pembaca yang menata halamannya."
+      "text": "Halaman, header, footer, dan nomor halaman tidak ada dalam buku yang mengalir ulang; pembaca yang menata halamannya. Komentar dan teks tersembunyi juga tidak disertakan, dan pemberitahuan setelah ekspor menyebutkan apa saja yang ditinggalkan."
     },
     {
       "text": "Tautan ke berkas lain di komputer Anda dihapus; hanya tautan web, surel, dan internal buku yang tetap ada."
@@ -65,14 +71,14 @@
     {
       "h2": "EPUB di Konversi massal",
       "paragraphs": [
-        "Konversi massal membuat buku dengan cara yang sama dari banyak berkas Word, dengan satu perbedaan: judul buku diambil dari judul pertama dalam dokumen. Nama berkas hanya digunakan jika tidak ada judul. Di Pengaturan › EPUB, hapus centang **Daftar isi** jika Anda hanya ingin mencantumkan bab."
+        "Konversi massal membuat buku yang sama dari banyak berkas Word, dengan satu perbedaan: dokumen tanpa judul di propertinya diberi nama menurut judul (heading) pertamanya, dan menurut nama berkas hanya jika tidak ada heading. Di Pengaturan › EPUB, hapus centang **Daftar isi** jika Anda ingin daftar isi buku hanya memuat bab."
       ]
     }
   ],
   "faq": [
     {
       "q": "Apakah EPUB akan lolos pemeriksaan toko?",
-      "a": "Penulis mengikuti aturan struktur EPUB: entri `mimetype`, wadah, metadata paket, manifes dan spine yang selaras, serta navigasi. Toko bisa meminta tambahan, seperti nama penulis."
+      "a": "Penulis mengikuti aturan struktur EPUB: entri `mimetype`, wadah, metadata paket, manifes dan spine yang selaras, serta navigasi. Toko bisa meminta lebih, misalnya nama penulis: isikan di File › Properti dokumen sebelum mengekspor."
     }
   ],
   "related": [

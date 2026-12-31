@@ -33,6 +33,9 @@
     },
     {
       "text": "Diagramy Mermaid i WaveDrom jako obrazy rysowane jak w podglądzie."
+    },
+    {
+      "text": "Przypisy zapisane jako `[^1]`, jako prawdziwe przypisy dolne programu Word."
     }
   ],
   "changes": [

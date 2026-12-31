@@ -65,12 +65,12 @@
     {
       "glyph": "scan-text",
       "title": "Riconosci testo (OCR)",
-      "text": "**Immagine › Riconosci testo (OCR)…** legge il testo nella selezione o nell’intera immagine. Puoi scegliere una delle 21 lingue disponibili. Il testo in inglese viene comunque riconosciuto. Copia il risultato con un clic oppure scegli **Aggiungi come livelli di testo** per ottenere un livello di testo modificabile per riga, sovrapposto all’originale. La lingua scelta viene memorizzata e proposta anche dall’OCR dell’app PDF."
+      "text": "**Immagine › Riconosci il testo (OCR)…** legge il testo nella selezione o nell’intera immagine. Puoi scegliere una delle 21 lingue disponibili. Il testo in inglese viene comunque riconosciuto. Copia il risultato con un clic oppure scegli **Aggiungi come livelli di testo** per ottenere un livello di testo modificabile per riga, sovrapposto all’originale. **Identifica carattere** indica i font di GladOffice più simili a una riga, e **Sostituisci con testo modificabile** cancella la riga stampata e la ricompone come testo vero. La lingua scelta viene memorizzata e proposta anche dall’OCR dell’app PDF."
     },
     {
       "glyph": "move",
       "title": "Spostare e allineare i livelli",
-      "text": "Con lo strumento Sposta, premi per selezionare il livello più in alto che abbia un pixel visibile sotto il puntatore. Trascina senza rilasciare per spostarlo. Tieni premuto Ctrl (⌘ su Mac) per spostare invece il livello attivo. Se c’è una selezione, trascini i pixel selezionati. Un contorno tenue indica il livello che selezioneresti con un clic. Il contenuto del livello attivo ha un contorno con maniglie: trascina un lato o un angolo per ridimensionarlo, oppure trascina appena fuori da un angolo per ruotarlo. Shift vincola il movimento in orizzontale, in verticale o a 45°. Trascina tenendo premuto Alt (Option su Mac) per spostare una copia. Fai doppio clic su un testo per modificarlo. I sei pulsanti **Allinea** allineano il livello alla selezione o, se non hai selezionato nulla, all’area di lavoro."
+      "text": "Con lo strumento Sposta, premi per selezionare il livello più in alto che abbia un pixel visibile sotto il puntatore. Trascina senza rilasciare per spostarlo. Tieni premuto Ctrl (⌘ su Mac) per spostare invece il livello attivo. Se c’è una selezione, trascini i pixel selezionati. Un contorno tenue indica il livello che selezioneresti con un clic. Il contenuto del livello attivo ha un contorno con maniglie: trascina un lato o un angolo per ridimensionarlo, oppure trascina appena fuori da un angolo per ruotarlo. Shift vincola il movimento in orizzontale, in verticale o a 45°. Trascina tenendo premuto Alt (Option su Mac) per spostare una copia. Fai doppio clic su un testo per modificarlo. I sei pulsanti **Allinea** allineano il livello alla selezione o, se non hai selezionato nulla, all’area di lavoro. Ctrl+clic o Shift+clic nel pannello Livelli per scegliere più livelli e spostarli, allinearli o distribuirli insieme. Le parti spostate fuori dall’area di lavoro vengono conservate, e **Immagine › Mostra tutto** le fa riapparire."
     },
     {
       "glyph": "clipboard-paste",
@@ -85,7 +85,7 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Regolazioni del colore e filtri",
-      "text": "Nel menu Immagine trovi Luminosità/Contrasto, Tonalità/Saturazione, Curve, Valori tonali, Bilanciamento colore, Bianco e nero, Filtro fotografico, Miscelatore canale, Correzione colore selettiva, Temperatura e tinta, HSL per colore, Soglia, Mappa sfumatura, Inverti colori e Desatura, con anteprima in tempo reale. Quasi tutte queste regolazioni funzionano anche come livelli di regolazione modificabili in seguito. Il menu Filtro offre sfocature, Maschera di contrasto, Accentua passaggio, Disturbo, Intermedio, Effetto pixel, Effetto rilievo e Trova bordi. Nella barra delle opzioni e nelle finestre di regolazione, dei filtri e dello stile livello, ogni cursore numerico ha un campo che mostra anche l’unità di misura: digita un valore o usa il cursore che compare sotto il campo quando è attivo."
+      "text": "Nel menu Immagine trovi Luminosità/Contrasto, Tonalità/Saturazione, Curve, Valori tonali, Bilanciamento colore, Bianco e nero, Filtro fotografico, Miscelatore canale, Correzione colore selettiva, Temperatura e tinta, HSL per colore, Soglia, Mappa sfumatura, Inverti colori e Desatura, con anteprima in tempo reale. Quasi tutte queste regolazioni funzionano anche come livelli di regolazione modificabili in seguito. Il menu Filtro aggiunge sfocature, Maschera di contrasto, disturbo, Effetto pixel ed effetti come infiltrazione di luce, alone, retino, glitch, schizzo a matita e fumetto. **Stili fotografici…** offre circa venti preimpostazioni di pellicola e colore con un cursore **Intensità**, e **Salva tra i miei look…** conserva una preimpostazione, con l’intensità che hai impostato, sotto I miei look. Nella barra delle opzioni e nelle finestre di regolazione, dei filtri e dello stile livello, ogni cursore numerico ha un campo che mostra anche l’unità di misura: digita un valore o usa il cursore che compare sotto il campo quando è attivo."
     },
     {
       "glyph": "type",
@@ -101,6 +101,16 @@
       "glyph": "images",
       "title": "Libreria immagini",
       "text": "Con File › Nuovo dalla libreria di immagini… puoi cercare per soggetto, stile o colore nella libreria di immagini di GladOffice, oppure sfogliare le categorie tematiche e aprire l’immagine scelta in una nuova scheda. Il pulsante **Libreria immagini** e il comando Immagine › Inserisci dalla libreria di immagini aggiungono un’immagine su un nuovo livello."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Ingrandisci e ripulisci le foto sul tuo dispositivo",
+      "text": "**Ingrandimento e miglioramento intelligenti…** nel menu Immagine ingrandisce un’immagine con bordi nitidi, e **Riduzione rumore intelligente…** nel menu Filtro toglie il rumore da una foto scura. Entrambi usano modelli che funzionano sul tuo dispositivo, scaricati una sola volta dal sito di GladOffice: circa 2,4 MB per l’ingrandimento, circa 54 MB per la riduzione del rumore."
+    },
+    {
+      "glyph": "lasso",
+      "title": "Riempimento generativo con il tuo fornitore di AI",
+      "text": "Con OpenAI o Google Gemini collegato, seleziona un’area e scegli **Modifica › Riempimento generativo…**, poi descrivi che cosa dovrebbe esserci. La descrizione e la parte di immagine attorno alla selezione vengono inviate a quel fornitore, che ti addebita il servizio. Il risultato è un nuovo livello, quindi l’immagine sottostante resta com’era."
     }
   ],
   "sections": [
@@ -137,7 +147,7 @@
           "text": "AVIF e WebP senza perdita si salvano con codificatori integrati in tutti i browser; WebP con perdita usa quello del browser."
         },
         {
-          "text": "Il formato [PSD](formats/psd) salva di nuovo tutti questi elementi, il testo come livelli di testo di Photoshop e le forme come livelli forma vettoriali, con una copia a livelli uniti per gli altri programmi. L’ombra del testo viene salvata solo nei pixel, quindi un testo riaperto non l’ha più come impostazione. GIF, PNG e WebP possono conservare un’animazione. Gli altri formati uniscono i livelli dell’immagine."
+          "text": "Il formato [PSD](formats/psd) salva di nuovo tutti questi elementi, il testo come livelli di testo di Photoshop e le forme come livelli forma vettoriali, con una copia a livelli uniti per gli altri programmi. Quando apri qui il file, l’ombra di un testo torna come impostazione; in Photoshop fa parte dei pixel del testo. GIF, PNG e WebP possono conservare un’animazione. Gli altri formati uniscono i livelli dell’immagine."
         },
         {
           "text": "[GIF](formats/gif) mantiene la durata dei fotogrammi e il numero di ripetizioni di un’animazione, con 16–256 colori per fotogramma e dithering facoltativo. Il salvataggio di una GIF fissa ne unisce i livelli, a meno che non imposti una durata del fotogramma. File › Esporta livelli come immagini… salva ogni livello immagine come PNG in un unico ZIP."
@@ -179,7 +189,7 @@
       "h2": "Limiti",
       "list": [
         {
-          "text": "L'editor lavora con 8 bit per canale colore. Un PNG, TIFF o PSD a 16 bit si apre a 8 bit."
+          "text": "L’editor mostra e disegna con 8 bit per canale colore. Un PNG o TIFF a 16 bit viene comunque salvato a 16 bit quando le uniche modifiche sono livelli di regolazione per Luminosità/Contrasto, Valori tonali, Curve, Inverti colori o Temperatura e tinta; qualsiasi altra modifica dà 8 bit, e un avviso lo segnala all’apertura del file. Un PSD a 16 bit si apre a 8 bit."
         },
         {
           "text": "Un JPEG, PNG, WebP o PSD modificato conserva i dati della fotocamera e la posizione, anche se lo salvi in un altro di questi formati. Per creare copie senza questi dati, usa File › Conversione batch…. I colori vengono convertiti in sRGB; solo i file PSD e TIFF mantengono il profilo colore. Un'immagine non modificata viene salvata come il file originale."

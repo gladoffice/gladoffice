@@ -1,0 +1,47 @@
+{
+  "title": "Archivo GLADAUDIO: proyecto de sonido de GladOffice | GladOffice",
+  "description": "Un .gladaudio es un proyecto de sonido con pistas, clips, etiquetas y grabaciones originales. Mira qué contiene, ábrelo en el navegador y guarda en WAV o MP3.",
+  "h1": "GLADAUDIO",
+  "name": "Proyecto de audio de GladOffice",
+  "lead": "GLADAUDIO guarda un proyecto de sonido para que puedas seguir trabajando en él: las pistas, sus clips, las etiquetas y todos los sonidos que los clips reproducen.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.gladaudio`, un archivo ZIP o una carpeta con los mismos archivos"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`application/vnd.gladoffice.audio+zip`"
+    },
+    {
+      "label": "Creado por",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Un archivo JSON con el proyecto y una carpeta `media` con los sonidos"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué contiene",
+      "paragraphs": [
+        "Un clip es un trozo de un sonido: de qué archivo, desde dónde, cuánto dura y en qué punto de la línea de tiempo está. Cortar, mover y fundir cambian estos números, así que una grabación nunca se vuelve a codificar y sigue siendo el archivo que importaste.",
+        "Un proyecto también puede contener canciones como `.gladmusic` y sonidos sintetizados como `.gladsound`, que se generan al abrirlo, y curvas de volumen y panorámica de una pista."
+      ]
+    },
+    {
+      "h2": "Qué debes saber antes de compartirlo",
+      "paragraphs": [
+        "El proyecto contiene cada uno de sus sonidos completo, incluidas las partes que has cortado. Para entregar solo lo que se oye, guarda la mezcla como WAV, FLAC, MP3, M4A u Ogg Opus."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Abre y guarda el proyecto como archivo o carpeta, y escribe la mezcla en los formatos de sonido habituales."
+    }
+  ],
+  "related": ["formats/wav", "formats/flac", "formats/gladmusic", "formats/gladsound"]
+}

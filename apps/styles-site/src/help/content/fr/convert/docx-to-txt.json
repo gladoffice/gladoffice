@@ -34,6 +34,9 @@
     },
     {
       "text": "Toutes les écritures et langues, encodées en UTF-8."
+    },
+    {
+      "text": "Le texte des notes de bas de page et de fin, après le document, avec `[1]` à leurs appels."
     }
   ],
   "changes": [

@@ -24,7 +24,7 @@
     {
       "glyph": "download",
       "title": "Ekspor PDF, gambar, halaman web, dan buku elektronik",
-      "text": "File › Ekspor PDF membuat PDF yang berisi teks yang dapat dipilih dan penanda untuk setiap judul. Ekspor Halaman sebagai Gambar… membuat satu PNG per halaman. File › Ekspor membuat halaman HTML, folder situs web, atau buku EPUB."
+      "text": "File › Ekspor PDF menulis PDF dengan teks asli yang bisa dipilih, markah untuk setiap judul, serta tag, bahasa, dan teks alternatif yang dibutuhkan pembaca layar. Ekspor halaman sebagai gambar… menulis satu PNG per halaman, dan File › Ekspor membuat halaman HTML, folder situs web, atau buku EPUB beserta catatannya. Perubahan yang dilacak ditulis seakan-akan Anda sudah menerimanya; komentar tidak disertakan dalam halaman web dan buku."
     },
     {
       "glyph": "message-square-text",
@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Tabel, gambar, bentuk, dan persamaan",
-      "text": "Tab **Sisipkan** menambahkan tabel, gambar, bagan, bentuk, WordArt, kotak teks, huruf awal besar, halaman sampul, simbol, tautan, penanda, referensi silang, serta gambar atau ikon dari pustaka **Aset SVG**. Persamaan diketik dalam LaTeX dan ditampilkan dengan Cambria Math jika font itu tersedia di perangkat Anda. Jika tidak, GladOffice menggunakan STIX Two Math, font matematika yang disediakannya sendiri."
+      "text": "Tab **Sisipkan** menambahkan tabel, gambar, bagan, diagram SmartArt, mindmap, flowchart, bentuk, WordArt, kotak teks, huruf awal besar, halaman sampul, simbol, tautan, markah, referensi silang, serta gambar atau ikon dari pustaka **Aset SVG**. Persamaan diketik dalam LaTeX dan digambar dengan Cambria Math jika perangkat Anda memilikinya, jika tidak dengan STIX Two Math, font matematika yang disediakan GladOffice sendiri. **Kerangka…** pada mindmap atau flowchart menerima teks Mermaid, dan **Salin sebagai Mermaid** di sana memberi Anda diagram dalam bentuk tersebut."
     },
     {
       "glyph": "image-minus",
@@ -74,7 +74,22 @@
     {
       "glyph": "sparkles",
       "title": "Asisten AI",
-      "text": "Setelah Anda menambahkan kunci penyedia AI sendiri, asisten muncul dan dapat menulis, menerjemahkan, menyelesaikan komentar, dan meringkas revisi. Editannya dapat diurungkan seperti editan Anda. Agen yang Anda jalankan, seperti Claude Code atau Codex, juga dapat mengerjakan dokumen terbuka melalui MCP atau baris perintah. Hapus latar belakang tidak memerlukan keduanya karena modelnya merupakan bagian dari aplikasi."
+      "text": "Setelah Anda menambahkan kunci penyedia AI sendiri, asisten muncul dan bisa menulis, menerjemahkan, menyelesaikan komentar, dan meringkas revisi; editannya bisa diurungkan seperti editan Anda. Tinjau › Terjemahkan › **Terjemahkan dokumen…** menerjemahkan seluruh dokumen ke salinan baru atau di tempat, dengan tata letak dan format dipertahankan serta daftar istilah Anda sendiri. Agen yang Anda jalankan, seperti Claude Code atau Codex, juga bisa mengerjakan dokumen terbuka lewat MCP atau baris perintah. Hapus latar belakang tidak memerlukan keduanya: modelnya bagian dari aplikasi."
+    },
+    {
+      "glyph": "contact",
+      "title": "Gabungan surat",
+      "text": "Tulis bidang seperti `{{name}}` dalam surat, atau buka surat dengan bidang gabungan bawaan Word, lalu pilih **File › Gabungan surat…**. Tempel baris dari spreadsheet atau buka tabel `.xlsx`, `.csv`, atau `.tsv`, telusuri rekamannya satu per satu, lalu buat satu dokumen berisi semua salinan atau berkas terpisah dalam ZIP. **Label** mengisi selembar label alamat dari sel pertama tabel."
+    },
+    {
+      "glyph": "mic",
+      "title": "Mengetik dengan suara",
+      "text": "Beranda › Suara › **Dikte** menuliskan ucapan Anda setelah kursor, frasa demi frasa, dan berhenti setelah dua menit hening. Model ucapan berjalan di perangkat Anda: diunduh sekali dari situs GladOffice sendiri, dan suara Anda tidak dikirim atau disimpan."
+    },
+    {
+      "glyph": "eye",
+      "title": "Periksa aksesibilitas",
+      "text": "Tinjau › **Periksa aksesibilitas** mencantumkan hal yang menghambat pembaca yang memakai pembaca layar atau berpenglihatan lemah: gambar tanpa teks alternatif, tingkat judul yang terlompati, tabel tanpa baris header, kontras lemah, serta judul atau bahasa yang belum diisi. Pilih satu baris untuk menuju tempatnya; jika hanya ada satu jawaban yang benar, sebuah tombol melakukan perubahannya."
     }
   ],
   "sections": [
@@ -103,7 +118,8 @@
     {
       "h2": "Batasan",
       "paragraphs": [
-        "Dokumen sangat besar dibuka dalam Mode Baca; tekan Esc untuk mengedit. Dalam dokumen besar, ejaan tidak diperiksa saat mengetik sampai Anda mengaktifkannya di Tinjau › Ejaan."
+        "Dokumen sangat besar dibuka dalam Mode Baca; tekan Esc untuk mengedit. Dalam dokumen besar, ejaan tidak diperiksa saat mengetik sampai Anda mengaktifkannya di Tinjau › Ejaan.",
+        "Gabungan surat tidak mengirim surel dan tidak mengenal kondisi. Dalam terjemahan, persamaan, kode, kontrol konten yang terkunci, dan teks di dalam gambar tetap dalam bahasa aslinya."
       ]
     }
   ],

@@ -62,12 +62,12 @@
     {
       "glyph": "shield-check",
       "title": "Ochrona, trwałe usuwanie treści i podpis cyfrowy",
-      "text": "Ustaw lub usuń hasło, trwale usuń poufny tekst lub obszary i wyczyść ukryte metadane przed udostępnieniem. Podpisz lub certyfikuj dokument przy użyciu identyfikatora cyfrowego z pliku `.p12` lub nowo utworzonego identyfikatora. Możesz też zweryfikować podpisy obecne w pliku."
+      "text": "Ustaw lub usuń hasło, trwale usuń poufny tekst lub obszary i wyczyść metadane przed udostępnieniem. **Usuń ukryte dane** wymienia komentarze, załączniki, dane formularzy, skrypty i wszystko inne, co nie jest narysowane na stronach, i zapisuje plik od nowa bez nich; pola formularzy stają się zwykłą zawartością strony, a komentarze znikają razem ze wszystkim, co rysują, np. polami tekstowymi, pieczęciami i odręcznymi kreskami. Podpisz lub certyfikuj dokument przy użyciu identyfikatora cyfrowego z pliku `.p12` lub nowo utworzonego identyfikatora. Możesz też zweryfikować podpisy obecne w pliku."
     },
     {
       "glyph": "minimize-2",
       "title": "Kompresja i przetwarzanie wsadowe",
-      "text": "**Kompresuj** zmniejsza rozdzielczość obrazów do 300, 150 lub 96 dpi. Może też usunąć metadane lub spłaszczyć formularze. **Przetwarzanie wsadowe** obraca, dodaje znaki wodne lub numerację Batesa, spłaszcza albo kompresuje wiele PDF-ów w jednej operacji i zapisuje ZIP z raportem. Oryginały pozostają bez zmian."
+      "text": "**Kompresuj** zmniejsza rozdzielczość obrazów do 300, 150 lub 96 dpi. Może też usunąć metadane lub spłaszczyć formularze. **Przetwarzanie wsadowe** obraca, dodaje znaki wodne lub numerację Batesa, spłaszcza albo kompresuje wiele PDF-ów w jednej operacji i zapisuje ZIP z raportem. Oryginały pozostają bez zmian. Aby umieścić logo na wielu plikach PDF albo połączyć rozpoznawanie tekstu z innymi krokami, użyj schematu w konwersji zbiorczej ([Pierwsze kroki](guides/getting-started))."
     },
     {
       "glyph": "bookmark",
@@ -78,6 +78,21 @@
       "glyph": "image-down",
       "title": "Konwertowanie i wyodrębnianie",
       "text": "Karta **Konwertuj** zapisuje PDF w formacie Word, Excel, PowerPoint, jako obrazy lub zwykły tekst. **Wyodrębnij obrazy** zapisuje wszystkie obrazy poza drobnymi ikonami i duplikatami. **Wyodrębnij tekst** kopiuje lub zapisuje cały tekst. Narzędziem Zaznacz kliknij obraz prawym przyciskiem, aby go skopiować lub zapisać osobno."
+    },
+    {
+      "glyph": "eye",
+      "title": "Dostępność pliku PDF",
+      "text": "Okno **Właściwości dokumentu** pokazuje, co umknęłoby czytnikowi ekranu: brak tytułu lub języka, brak znaczników, zeskanowane strony bez tekstu, pola formularzy bez etykietki lub kolejności tabulacji i obrazy bez tekstu alternatywnego. Wpisz tam tekst alternatywny obok każdego obrazu, oznacz go jako dekoracyjny lub ustaw kolejność tabulacji. Nie jest to sprawdzenie zgodności ze standardem PDF/UA."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Asystent AI",
+      "text": "Po podłączeniu własnego dostawcy AI asystent może odpowiadać na pytania o otwarty PDF, wypełniać jego formularze i edytować strony. **Dodaj adnotacje dla AI** pozwala rysować oznaczenia i pisać uwagi na stronie, aby pokazać, o co ci chodzi. PDF, który zabrania kopiowania, nie udostępnia asystentowi swojego tekstu."
+    },
+    {
+      "glyph": "languages",
+      "title": "Tłumaczenie całego pliku PDF",
+      "text": "Po podłączeniu własnego dostawcy AI polecenie Recenzja › **Przetłumacz dokument…** wpisuje tekst w innym języku w te same miejsca, w nowej kopii lub w otwartym pliku. Okno dialogowe wymienia, co trzeba było zostawić bez zmian. Tekst trafia do twojego dostawcy."
     }
   ],
   "sections": [
@@ -91,7 +106,7 @@
     {
       "h2": "Zapisywanie i eksportowanie",
       "paragraphs": [
-        "**Do Worda** i **Do PowerPointa** najpierw rozpoznają tekst na tymczasowej kopii każdej strony, która ma obraz, ale nie ma tekstu, w języku interfejsu i po angielsku, w 300 dpi. W nowym pliku rozpoznane słowa zastępują obrazy i rysunki z tej strony. Oryginalny PDF nie zmienia się. **Do Excela** zachowuje zeskanowane strony bez zmian.",
+        "**Do Word** i **Do PowerPoint** najpierw rozpoznają tekst na tymczasowej kopii każdej strony, która ma obraz, ale nie ma tekstu, w języku interfejsu i po angielsku, w 300 dpi. Strona, która jest tylko zdjęciem, pozostaje obrazem. W nowym pliku rozpoznane słowa zastępują obrazy i rysunki z tej strony. Oryginalny PDF nie zmienia się. **Do Excel** zachowuje zeskanowane strony bez zmian.",
         "Konwerter nie ma dostępu do czcionek zainstalowanych na urządzeniu. W nowym pliku wpisuje nazwy popularnych czcionek Windows i Mac, więc wiersze mogą się łamać w innych miejscach."
       ]
     },
@@ -116,6 +131,9 @@
         },
         {
           "text": "Pliku HTML większego niż 5 MB nie można przekształcić w PDF."
+        },
+        {
+          "text": "**Usuń ukryte dane** odmawia działania na podpisanym pliku PDF i na pliku z niezastosowanymi redakcjami, a dla chronionego jest wyłączone. Tekst ukryty pod obrazem, przycięte części obrazów i tekst z rozpoznawania pozostają w pliku."
         }
       ]
     }

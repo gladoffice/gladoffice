@@ -34,6 +34,9 @@
     },
     {
       "text": "Título, autores e idioma en las propiedades del documento PDF."
+    },
+    {
+      "text": "Marcadores a partir del índice, y enlaces en los que puedes hacer clic."
     }
   ],
   "changes": [

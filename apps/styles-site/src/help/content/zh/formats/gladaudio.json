@@ -1,0 +1,47 @@
+{
+  "title": "GLADAUDIO文件：GladOffice声音项目格式 | GladOffice",
+  "description": ".gladaudio文件是包含音轨、片段、标记和原始录音的声音项目。了解其内容，在浏览器中打开，并把混音存为WAV或MP3。",
+  "h1": "GLADAUDIO",
+  "name": "GladOffice音频项目",
+  "lead": "GLADAUDIO保存声音项目，方便继续制作：音轨、音轨上的片段、标记，以及片段播放的所有声音。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.gladaudio`，ZIP文件或含相同文件的文件夹"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`application/vnd.gladoffice.audio+zip`"
+    },
+    {
+      "label": "开发者",
+      "value": "GladOffice"
+    },
+    {
+      "label": "文件类型",
+      "value": "一个描述项目的JSON文件和一个存放声音的`media`文件夹"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "文件内部有什么",
+      "paragraphs": [
+        "片段是声音的一段：哪个文件、从哪里开始、多长、在时间轴上的位置。剪切、移动和淡入淡出只改变这些数字，因此录音不会重新编码，仍是你导入的那个文件。",
+        "项目还可以包含`.gladmusic`歌曲和`.gladsound`合成声音（打开项目时渲染），以及音轨的音量和声像曲线。"
+      ]
+    },
+    {
+      "h2": "分享前须知",
+      "paragraphs": [
+        "项目中保存着每段声音的完整内容，包括你剪掉的部分。如果只想交出听得到的内容，请把混音存为WAV、FLAC、MP3、M4A或Ogg Opus。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "以文件或文件夹形式打开和保存项目，并以常用声音格式写出混音。"
+    }
+  ],
+  "related": ["formats/wav", "formats/flac", "formats/gladmusic", "formats/gladsound"]
+}

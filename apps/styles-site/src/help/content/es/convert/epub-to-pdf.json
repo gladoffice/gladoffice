@@ -37,6 +37,12 @@
     },
     {
       "text": "Título, autores e idioma en las propiedades del documento PDF."
+    },
+    {
+      "text": "El índice, como marcadores anidados en el panel lateral del PDF."
+    },
+    {
+      "text": "Enlaces entre capítulos, a páginas web y a direcciones de correo, en los que puedes hacer clic."
     }
   ],
   "changes": [

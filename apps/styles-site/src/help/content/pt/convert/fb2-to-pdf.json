@@ -37,6 +37,9 @@
     },
     {
       "text": "Título, autores e idioma nas propriedades do PDF."
+    },
+    {
+      "text": "Referências que levam à respectiva nota e um indicador para cada seção do sumário."
     }
   ],
   "changes": [

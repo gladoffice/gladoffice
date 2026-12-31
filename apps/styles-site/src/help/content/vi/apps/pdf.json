@@ -62,12 +62,12 @@
     {
       "glyph": "shield-check",
       "title": "Bảo vệ, xóa nội dung nhạy cảm và ký số",
-      "text": "Đặt hoặc gỡ mật khẩu, xóa vĩnh viễn văn bản hay vùng nhạy cảm và dọn siêu dữ liệu ẩn trước khi chia sẻ. Dùng chứng thư số từ tệp `.p12` hoặc tạo chứng thư mới để ký hoặc chứng nhận. Bạn cũng có thể xác thực chữ ký trong tệp."
+      "text": "Đặt hoặc gỡ mật khẩu, xóa vĩnh viễn văn bản hay vùng nhạy cảm và xóa siêu dữ liệu trước khi chia sẻ. **Xóa dữ liệu ẩn** liệt kê nhận xét, tệp đính kèm, dữ liệu biểu mẫu, tập lệnh và mọi thứ khác không được vẽ trên trang, rồi ghi lại tệp không có chúng; trường biểu mẫu trở thành nội dung thường của trang, còn nhận xét bị xóa cùng mọi thứ chúng vẽ, như hộp văn bản, con dấu và nét mực. Ký hoặc chứng nhận bằng ID số từ tệp `.p12` hoặc ID mới do bạn tạo, và xác thực các chữ ký đã có trong tệp."
     },
     {
       "glyph": "minimize-2",
       "title": "Nén và xử lý hàng loạt",
-      "text": "**Nén** giảm độ phân giải ảnh xuống 300, 150 hoặc 96 dpi, có thể xóa siêu dữ liệu hoặc làm phẳng biểu mẫu. **Xử lý hàng loạt** có thể xoay, thêm hình mờ, đánh số Bates, làm phẳng hoặc nén nhiều PDF trong một lượt. Kết quả là ZIP kèm báo cáo; tệp gốc không đổi."
+      "text": "**Nén** giảm ảnh xuống 300, 150 hoặc 96 dpi và có thể xóa siêu dữ liệu hoặc làm phẳng biểu mẫu. **Hàng loạt** xoay, thêm hình mờ, đánh số Bates, làm phẳng hoặc nén nhiều PDF trong một lượt và trả về một ZIP kèm báo cáo; tệp gốc giữ nguyên. Để đặt logo lên nhiều PDF, hoặc kết hợp nhận dạng văn bản với các bước khác, hãy dùng công thức trong Chuyển đổi hàng loạt ([Bắt đầu](guides/getting-started))."
     },
     {
       "glyph": "bookmark",
@@ -78,6 +78,21 @@
       "glyph": "image-down",
       "title": "Chuyển đổi và trích xuất",
       "text": "Thẻ **Chuyển đổi** lưu PDF thành Word, Excel, PowerPoint, ảnh hoặc văn bản thuần. **Trích xuất ảnh** lưu từng ảnh, bỏ qua biểu tượng quá nhỏ và ảnh trùng. **Trích xuất văn bản** sao chép hoặc lưu toàn bộ chữ. Với công cụ Chọn, bấm chuột phải vào ảnh để sao chép hoặc lưu riêng."
+    },
+    {
+      "glyph": "eye",
+      "title": "Làm cho PDF dễ tiếp cận",
+      "text": "**Thuộc tính tài liệu** cho thấy những gì trình đọc màn hình sẽ bỏ lỡ: thiếu tiêu đề hoặc ngôn ngữ, không có thẻ, trang quét không có văn bản, trường biểu mẫu không có chú giải công cụ hoặc thứ tự Tab, và ảnh thiếu văn bản thay thế. Tại đó, viết văn bản thay thế cạnh từng ảnh, đánh dấu ảnh là trang trí, hoặc đặt thứ tự Tab. Đây không phải là kiểm tra theo chuẩn PDF/UA."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Trợ lý AI",
+      "text": "Khi đã kết nối nhà cung cấp AI của riêng bạn, trợ lý có thể trả lời câu hỏi về PDF đang mở, điền biểu mẫu và chỉnh sửa các trang. **Chú thích cho AI** cho bạn vẽ dấu và viết ghi chú lên trang để chỉ ra ý mình muốn. PDF cấm sao chép không đưa cho trợ lý chút văn bản nào."
+    },
+    {
+      "glyph": "languages",
+      "title": "Dịch cả tệp PDF",
+      "text": "Khi đã kết nối nhà cung cấp AI của riêng bạn, Xem lại › **Dịch tài liệu…** viết văn bản bằng ngôn ngữ khác vào đúng các vị trí cũ, trong bản sao mới hoặc trong tệp đang mở. Hộp thoại liệt kê những gì phải giữ nguyên. Văn bản được gửi đến nhà cung cấp của bạn."
     }
   ],
   "sections": [
@@ -91,7 +106,7 @@
     {
       "h2": "Lưu và xuất",
       "paragraphs": [
-        "**Sang Word** và **Sang PowerPoint** nhận dạng văn bản trước trên bản sao tạm của từng trang có hình nhưng không có chữ, ở 300 dpi, theo ngôn ngữ giao diện và tiếng Anh. Trong tệp mới, văn bản nhận dạng sẽ thay cho hình ảnh và hình vẽ trên trang đó; PDF gốc không đổi. **Sang Excel** giữ nguyên các trang quét.",
+        "**Sang Word** và **Sang PowerPoint** trước tiên nhận dạng văn bản trên bản sao tạm của từng trang có hình nhưng không có chữ, ở 300 dpi, theo ngôn ngữ giao diện và tiếng Anh. Trang chỉ là một bức ảnh vẫn là ảnh. Trong tệp mới, các từ nhận dạng được thay cho ảnh và hình vẽ trên trang đó; PDF của bạn không đổi. **Sang Excel** giữ nguyên các trang quét.",
         "Bộ chuyển đổi không đọc được phông đã cài trên thiết bị. Do đó tệp mới dùng tên các phông phổ biến trên Windows và Mac, nên dòng có thể ngắt ở vị trí khác."
       ]
     },
@@ -116,6 +131,9 @@
         },
         {
           "text": "Tệp HTML lớn hơn 5 MB không thể chuyển thành PDF."
+        },
+        {
+          "text": "**Xóa dữ liệu ẩn** từ chối PDF đã ký và PDF có vùng biên tập chưa áp dụng, và bị tắt với PDF được bảo vệ. Văn bản ẩn dưới ảnh, phần ảnh bị cắt và văn bản từ nhận dạng vẫn nằm trong tệp."
         }
       ]
     }

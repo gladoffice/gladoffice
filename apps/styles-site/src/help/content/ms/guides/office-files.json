@@ -17,6 +17,9 @@
         },
         {
           "text": "Senarai fon memaparkan fon lazim pada peranti tanpa meminta kebenaran. Dalam Chrome dan Edge, butang **Tunjukkan semua fon pada peranti ini** meminta kebenaran sekali untuk mengakses semua fon yang telah dipasang."
+        },
+        {
+          "text": "Apabila anda mengeksport fail sedemikian sebagai PDF, gambar atau halaman web, GladOffice menamakan fon yang akan digantikan dan bertanya sebelum meneruskan. Ia bertanya sekali bagi setiap dokumen terbuka. Fail Word, Excel dan PowerPoint mengekalkan nama fon, jadi menyimpannya tidak menimbulkan sebarang soalan."
         }
       ]
     },

@@ -34,6 +34,9 @@
     },
     {
       "text": "Setiap tulisan dan bahasa, dikodkan sebagai UTF-8."
+    },
+    {
+      "text": "Teks nota kaki dan nota hujung, selepas dokumen, dengan `[1]` pada tandanya."
     }
   ],
   "changes": [

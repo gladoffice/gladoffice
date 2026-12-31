@@ -47,7 +47,7 @@
     {
       "glyph": "captions",
       "title": "Titulky",
-      "text": "Přidejte titulky na vlastní stopu nebo importujte soubor `.srt` či `.vtt`. Export podporuje oba formáty. **Styl titulků…** nastavuje písmo, velikost a barvy. Volby **Vyslovená slova** a **Následující slova** určují zvýrazňování po slovech. Titulky se napevno vloží do exportovaného videa. **Soubor titulků (.srt)** vedle něj uloží i samostatný soubor `.srt`."
+      "text": "Přidejte titulky na vlastní stopu nebo importujte soubor `.srt` či `.vtt`. Export podporuje oba formáty. **Přepsat řeč…** v nabídce stopy je napíše z toho, co ve videu zazní, až do délky jedné hodiny, pomocí modelu rozpoznávání řeči, který běží na vašem zařízení a stáhne se jednou. **Styl titulků…** nastavuje písmo, velikost a barvy. Volby **Již vyslovená slova** a **Dosud nevyslovená slova** slouží k titulkům, které se rozsvěcují po slovech. Titulky se napevno vloží do exportovaného videa a **Soubor titulků (.srt)** vedle něj uloží i samostatný soubor `.srt`, pojmenovaný tak, aby přehrávač nezobrazoval titulky dvakrát."
     },
     {
       "glyph": "scissors",
@@ -62,12 +62,27 @@
     {
       "glyph": "layout-template",
       "title": "Šablony se zvukem",
-      "text": "Začněte šablonou videa na šířku, mobilního videa nebo příběhu. Hudba, zvukové efekty i titulky se přenesou s ní."
+      "text": "Začněte šablonou videa na šířku, mobilního videa nebo příběhu. Hudba, zvukové efekty i titulky se přenesou s ní. Funguje i šablona prezentace: z každého snímku se stane scéna s načasovanými animacemi."
+    },
+    {
+      "glyph": "music",
+      "title": "Fotky střižené na hudbu",
+      "text": "**Fotky a hudba do videa…** v panelu Nahrané soubory vytvoří scény až z 200 fotek a střídá je v rytmu hudby. Vyberte skladbu z knihovny nebo vlastní soubor; video, které už hudbu má, se sestříhá na ni. Každá scéna dostane pomalý pohyb kamery a vše lze upravovat. U vlastního souboru se rytmus najde na vašem zařízení bez AI. Pokud v prvních 45 sekundách žádný nezazní, fotky se střídají v pravidelných intervalech a zpráva to oznámí."
     },
     {
       "glyph": "file-code",
       "title": "Kompozice HTML pro vývojáře",
       "text": "Exportujte kompozici HyperFrames (HTML) nebo projekt Remotion připravený ke spuštění a pokračujte v práci na videu jako na kódu."
+    },
+    {
+      "glyph": "monitor-down",
+      "title": "Nahrávání obrazovky",
+      "text": "Prvky › Video a zvuk › **Nahrát obrazovku** nahraje obrazovku, okno nebo kartu po dobu až 10 minut jako samostatnou scénu, s mikrofonem a kamerou, pokud je zvolíte. **Přibližovat tam, kde se něco děje** přidá přiblížení na rušná místa, která můžete na časové ose přesunout nebo odstranit."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Grafová videa z tabulky",
+      "text": "Závod sloupců, rostoucí sloupce, kreslená čára nebo prstenec vzniknou z [aplikace Tabulka](apps/sheet): vyberte tam tabulku a zvolte Vložení › Grafy › **Video grafu**. Film se otevře zde s úvodním titulkem a závěrečným snímkem a vše lze upravovat."
     }
   ],
   "sections": [

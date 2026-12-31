@@ -1,0 +1,42 @@
+{
+  "title": "Tukar MSCZ kepada skor PDF percuma, tanpa muat naik | GladOffice",
+  "description": "Cetak skor MuseScore .mscz atau simpan sebagai PDF tanpa MuseScore. Percuma, dalam pelayar, tanpa muat naik. Halaman A4 atau Letter dengan not tajam dan bernombor.",
+  "h1": "Tukar MSCZ kepada PDF",
+  "lead": "Tukar skor MuseScore kepada halaman yang boleh dicetak atau dibaca pada tablet, pada komputer tanpa MuseScore.",
+  "app": "music",
+  "why": {
+    "h2": "Sebab menukar MSCZ kepada PDF",
+    "text": "Pemuzik yang hanya mahu bermain daripada skor tidak memerlukan program notasi: PDF boleh dibuka di mana-mana dan dicetak seperti yang dilihat."
+  },
+  "steps": [
+    {
+      "title": "Buka fail MuseScore",
+      "text": "Tekan **Buka Muzik & skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.mscz`. **Laporan penukaran** menyenaraikan apa yang tidak dapat diambil alih oleh aplikasi."
+    },
+    {
+      "title": "Semak tajuk",
+      "text": "Semak tajuk dan penggubah dalam **Tetapan lagu**. Dalam Fail › Eksport, tandakan atau nyahtandakan **Eksport skor termasuk iringan**."
+    },
+    {
+      "title": "Eksport PDF",
+      "text": "Pilih Fail › Eksport › Skor PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Not, tanda, simbol kord dan lirik, dilukis sebagai garis dan huruf yang kekal tajam apabila anda mengezum masuk."
+    },
+    {
+      "text": "Tajuk dan penggubah di bahagian atas halaman pertama."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Skor disusun semula, jadi sistem dan halaman terputus di tempat yang berbeza daripada MuseScore."
+    },
+    {
+      "text": "Gambar, teks dalam bingkai dan fon yang dipilih dalam MuseScore tidak dibawa."
+    }
+  ],
+  "related": ["convert/mscz-to-musicxml", "convert/mid-to-pdf", "formats/mscz", "apps/music"]
+}

@@ -31,7 +31,7 @@
       "text": "Když je **Komprese** nastavena na Žádná, TIFF zabere 4 bajty na pixel. Obrázek 3000 × 2000 pak zabere asi 24 MB. LZW a Deflate velikost zmenší beze ztráty."
     },
     {
-      "text": "Soubor se zapisuje s 8 bity na kanál; 16bitové PNG se omezí na 8."
+      "text": "Ze 16bitového PNG vznikne 16bitový TIFF, pokud nic nezměníte nebo jen přidáte vrstvy úprav, například Úrovně nebo Křivky. Po jakékoli jiné úpravě, v Hromadném převodu a u některých souborů, například prokládaného PNG nebo PNG s jiným barevným profilem než sRGB, má TIFF 8 bitů na kanál."
     },
     {
       "text": "Vrstvy se sloučí do jednoho obrázku. Pro jejich zachování použijte PSD."

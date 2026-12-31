@@ -17,6 +17,9 @@
         },
         {
           "text": "De lettertypelijsten tonen de gebruikelijke lettertypen van je apparaat zonder je iets te vragen. In Chrome en Edge vraagt **Alle lettertypen op dit apparaat weergeven** één keer om toegang tot alle geïnstalleerde lettertypen."
+        },
+        {
+          "text": "Als je zo’n bestand als PDF, afbeelding of webpagina exporteert, noemt GladOffice de lettertypen die het gaat vervangen en vraagt het voordat het doorgaat. Dat vraagt het één keer per geopend document. Word-, Excel- en PowerPoint-bestanden behouden de lettertypenamen, dus bij het opslaan wordt niets gevraagd."
         }
       ]
     },

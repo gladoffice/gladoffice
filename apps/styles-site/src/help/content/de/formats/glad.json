@@ -35,7 +35,7 @@
       "h2": "Was ist eine GLAD-Datei?",
       "paragraphs": [
         "Das verlustfreie Format der GladOffice-Apps mit Zeichenfläche ist die `.glad`-Datei. Sie bewahrt alles, was der Editor unterstützt: sämtliche Seiten, Elemente, Textstile, Animationen, Übergänge, Vortragsnotizen und Einstellungen. PowerPoint, PNG oder HTML sind Exportformate. Für die weitere Bearbeitung behalten Sie die `.glad`-Datei.",
-        "Das Feld `kind` bestimmt den Dokumenttyp und damit die App, in der die Datei geöffnet wird: `deck` gehört zur [App Präsentation](apps/slides); `design`, `site` und `app` gehören zur [App Design](apps/design). Dort finden Sie Websites und App-Bildschirme unter [Website & App](apps/site)."
+        "Das Feld `kind` bestimmt den Dokumenttyp und damit die App, in der die Datei geöffnet wird: `deck` gehört zur [App Präsentation](apps/slides), `design` zur [App Design](apps/design), `site` und `app` zu [Website & App](apps/site) und `video` zur [Video-App](apps/movie)."
       ]
     },
     {

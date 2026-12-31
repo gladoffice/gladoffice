@@ -34,18 +34,24 @@
       "text": "Une table des matières répertoriant les niveaux Titre 1 et Titre 2."
     },
     {
-      "text": "La première image comme couverture, si elle précède tout texte."
+      "text": "La première image comme couverture, si elle précède tout texte. Une page de garde insérée par Insertion › Page de garde devient une page à part."
     },
     {
       "text": "Les paragraphes, listes, tableaux, emphases, images et liens web."
     },
     {
-      "text": "La langue du livre, détectée dans le texte ; le titre correspond au nom du fichier."
+      "text": "Le titre, les auteurs et la langue tirés des propriétés du document. Sans titre, le livre prend le nom du fichier, et sans langue, l’application la détecte dans le texte."
+    },
+    {
+      "text": "Les notes de bas de page et de fin, liées à leurs appels. Beaucoup de liseuses les affichent sur place."
+    },
+    {
+      "text": "Les modifications suivies, comme si vous les aviez acceptées."
     }
   ],
   "changes": [
     {
-      "text": "Les pages, en-têtes, pieds de page et numéros de page n’existent pas dans un livre à texte redistribuable : le lecteur crée les pages."
+      "text": "Les pages, en-têtes, pieds de page et numéros de page n’existent pas dans un livre à texte redistribuable\u00a0: le lecteur crée les pages. Les commentaires et le texte masqué sont aussi exclus, et un avis après l’export nomme ce qui a été laissé de côté."
     },
     {
       "text": "Les liens vers d’autres fichiers de votre ordinateur sont supprimés ; seuls les liens web, e-mail et internes au livre restent."
@@ -65,14 +71,14 @@
     {
       "h2": "EPUB en conversion par lots",
       "paragraphs": [
-        "La conversion par lots produit le même type de livre à partir de plusieurs fichiers Word, à une différence près : le titre reprend le premier titre du document ou, à défaut, le nom du fichier. Sous Paramètres › EPUB, décochez **Table des matières** pour que le sommaire ne liste que les chapitres."
+        "La conversion par lot produit le même livre à partir de plusieurs fichiers Word, à une différence près\u00a0: un document sans titre dans ses propriétés prend le nom de son premier titre, et celui du fichier seulement s’il n’y a aucun titre. Sous Paramètres › EPUB, décochez **Table des matières** pour un livre dont le sommaire ne liste que les chapitres."
       ]
     }
   ],
   "faq": [
     {
       "q": "L’EPUB passera-t-il les contrôles des librairies ?",
-      "a": "L’exportateur respecte la structure EPUB : entrée `mimetype`, conteneur, métadonnées du paquet, manifeste et ordre de lecture cohérents, navigation. Les librairies peuvent demander davantage, par exemple un auteur."
+      "a": "L’exportateur respecte les règles de structure EPUB\u00a0: entrée `mimetype`, conteneur, métadonnées du paquet, manifeste et ordre de lecture cohérents, navigation. Les librairies peuvent demander davantage, par exemple un auteur\u00a0: renseignez-le dans Fichier › Propriétés du document avant d’exporter."
     }
   ],
   "related": [

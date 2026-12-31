@@ -62,12 +62,12 @@
     {
       "glyph": "shield-check",
       "title": "Proteggi, oscura e firma digitalmente",
-      "text": "Imposta o rimuovi una password, rimuovi definitivamente testo o aree sensibili ed elimina i metadati nascosti prima di condividere il file. Firma o certifica con un ID digitale da un file `.p12` o creane uno nuovo. Puoi anche convalidare le firme già presenti."
+      "text": "Imposta o rimuovi una password, rimuovi definitivamente testo o aree sensibili ed elimina i metadati prima di condividere il file. **Rimuovi dati nascosti** elenca commenti, allegati, dati dei moduli, script e tutto ciò che non è disegnato sulle pagine, e riscrive il file senza; i campi modulo diventano normale contenuto della pagina, mentre i commenti spariscono con tutto ciò che disegnano, come caselle di testo, timbri e tratti a penna. Firma o certifica con un ID digitale da un file `.p12` o creane uno nuovo, e convalida le firme già presenti."
     },
     {
       "glyph": "minimize-2",
       "title": "Compressione ed elaborazione in batch",
-      "text": "**Comprimi** riduce la risoluzione delle immagini a 300, 150 o 96 dpi e può rimuovere i metadati o appiattire i moduli. **In batch** ruota, appiattisce o comprime più PDF in una volta oppure aggiunge filigrane o numeri Bates. Restituisce uno ZIP con un rapporto; gli originali restano invariati."
+      "text": "**Comprimi** riduce la risoluzione delle immagini a 300, 150 o 96 dpi e può rimuovere i metadati o appiattire i moduli. **In batch** ruota, appiattisce o comprime più PDF in una volta oppure aggiunge filigrane o numeri Bates. Restituisce uno ZIP con un rapporto; gli originali restano invariati. Per mettere il tuo logo su molti PDF, o per combinare il riconoscimento del testo con altri passaggi, usa una ricetta nella conversione batch ([Per iniziare](guides/getting-started))."
     },
     {
       "glyph": "bookmark",
@@ -78,6 +78,21 @@
       "glyph": "image-down",
       "title": "Converti ed estrai",
       "text": "La scheda **Converti** salva il PDF in Word, Excel, PowerPoint, come immagini o come testo semplice. **Estrai immagini** salva ogni immagine, tranne icone minuscole e duplicati. **Estrai testo** copia o salva tutto il testo. Con lo strumento Seleziona, fai clic destro su un’immagine per copiarla o salvarla separatamente."
+    },
+    {
+      "glyph": "eye",
+      "title": "Rendi un PDF accessibile",
+      "text": "**Proprietà del documento** mostra ciò che un’utilità di lettura dello schermo perderebbe: titolo o lingua mancanti, nessun tag, pagine scansionate senza testo, campi modulo senza descrizione comando o ordine di tabulazione, immagini senza testo alternativo. Lì puoi scrivere il testo alternativo accanto a ogni immagine, contrassegnarla come decorativa o impostare l’ordine di tabulazione. Non è una verifica di conformità allo standard PDF/UA."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Assistente AI",
+      "text": "Con il tuo fornitore di AI collegato, l’assistente può rispondere a domande sul PDF aperto, compilarne i moduli e modificarne le pagine. **Annota per l’AI** ti permette di disegnare segni e scrivere note su una pagina per mostrare che cosa intendi. Un PDF che vieta la copia non fornisce all’assistente nessun suo testo."
+    },
+    {
+      "glyph": "languages",
+      "title": "Traduci un intero PDF",
+      "text": "Con il tuo fornitore di AI collegato, Revisione › **Traduci documento…** scrive il testo in un’altra lingua negli stessi punti, in una nuova copia o nel file aperto. La finestra di dialogo elenca ciò che ha dovuto lasciare com’era. Il testo viene inviato al tuo fornitore."
     }
   ],
   "sections": [
@@ -91,7 +106,7 @@
     {
       "h2": "Salvataggio ed esportazione",
       "paragraphs": [
-        "**In Word** e **In PowerPoint** eseguono prima il riconoscimento del testo su una copia temporanea di ogni pagina con un’immagine ma senza testo, nella lingua dell’interfaccia e in inglese, a 300 dpi. Nel nuovo file le parole riconosciute sostituiscono le immagini e i disegni della pagina; il tuo PDF non cambia. **In Excel** mantiene le pagine acquisite così come sono.",
+        "**In Word** e **In PowerPoint** eseguono prima il riconoscimento del testo su una copia temporanea di ogni pagina con un’immagine ma senza testo, nella lingua dell’interfaccia e in inglese, a 300 dpi. Una pagina composta solo da una foto resta un’immagine. Nel nuovo file le parole riconosciute sostituiscono le immagini e i disegni della pagina; il tuo PDF non cambia. **In Excel** mantiene le pagine acquisite così come sono.",
         "La conversione non può leggere i caratteri installati sul dispositivo. Il nuovo file indica quindi i caratteri comuni di Windows e Mac e le righe possono andare a capo in punti diversi."
       ]
     },
@@ -116,6 +131,9 @@
         },
         {
           "text": "Non puoi convertire in PDF un file HTML di oltre 5 MB."
+        },
+        {
+          "text": "**Rimuovi dati nascosti** rifiuta un PDF firmato e uno con oscuramenti non ancora applicati, ed è disattivato per un PDF protetto. Il testo nascosto sotto un’immagine, le parti ritagliate delle immagini e il testo del riconoscimento restano nel file."
         }
       ]
     }

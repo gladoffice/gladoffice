@@ -1,0 +1,58 @@
+{
+  "title": "Archivo LRC: letras sincronizadas y cómo editarlas | GladOffice",
+  "description": "Un .lrc contiene la letra de una canción con el momento de cada línea. Mira qué hay dentro, corrige líneas y tiempos en el navegador y convierte a SRT o VTT.",
+  "h1": "LRC",
+  "name": "Letra sincronizada LRC",
+  "lead": "Un archivo LRC es un archivo de texto con la letra de una canción y el momento en que se canta cada línea. Los reproductores de música muestran las líneas mientras suena.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.lrc`"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Texto sin formato, con un tiempo entre corchetes antes de cada línea"
+    },
+    {
+      "label": "Unidad de tiempo",
+      "value": "Una centésima de segundo"
+    },
+    {
+      "label": "Estándar",
+      "value": "Ninguno; los reproductores siguen la misma convención"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué contiene",
+      "paragraphs": [
+        "Una línea tiene esta forma: `[01:23.45]Words of the song`. Varios tiempos delante de una línea la repiten, como en un estribillo. Etiquetas como `[ti:]`, `[ar:]` y `[al:]` indican el título, el artista y el álbum, y `[offset:]` desplaza todos los tiempos a la vez.",
+        "LRC tiene un inicio para cada línea y ningún fin: una línea permanece hasta que empieza la siguiente, o hasta un tiempo sin palabras."
+      ]
+    },
+    {
+      "h2": "Qué hace la aplicación Subtítulos con LRC",
+      "list": [
+        {
+          "text": "Muestra cada línea como un subtítulo con inicio y fin. La última recibe cinco segundos hasta que fijes su fin."
+        },
+        {
+          "text": "Mantiene una línea con varios tiempos como una sola línea en el archivo mientras no edites ninguno de sus subtítulos."
+        },
+        {
+          "text": "Vincula la canción, para que puedas fijar el inicio de cada línea con la tecla `[` mientras suena."
+        },
+        {
+          "text": "Avisa cuando algo que has añadido no cabe en LRC, como un salto de línea dentro de un subtítulo o dos líneas superpuestas."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "subtitles",
+      "text": "Edita las líneas y sus tiempos, y los guarda como LRC o como subtítulos para un vídeo."
+    }
+  ],
+  "related": ["formats/srt", "formats/ass", "formats/mp3"]
+}

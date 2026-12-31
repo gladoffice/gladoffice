@@ -27,7 +27,7 @@
       ],
       "list": [
         {
-          "text": "Pakej Linux lain, `.rpm` dan Flatpak, akan hadir dalam keluaran Beta. Sehingga itu, AppImage berjalan pada Fedora dan sistem lain.",
+          "text": "Pakej Linux lain, `.rpm` dan Flatpak, akan hadir. Sehingga itu, AppImage berjalan pada Fedora dan sistem lain.",
           "coming": true
         }
       ]
@@ -39,7 +39,7 @@
           "text": "Semua yang diperlukan untuk membuka, menukar dan menyimpan dokumen ada di dalam apl: penukar dokumen, pengecaman teks dalam kesemua 21 bahasa dan **Alih keluar latar belakang**. Tiada satu pun dimuat turun semasa penggunaan pertama."
         },
         {
-          "text": "Namun, **Pengurangan hingar pintar** dalam editor imej memuat turun modelnya dari tapak GladOffice semasa penggunaan pertama."
+          "text": "**Pengurangan hingar pintar** dalam editor imej dan pengecaman pertuturan (**Transkripsikan pertuturan…**, **Imlak**) memuat turun modelnya daripada laman GladOffice, kali pertama anda menggunakannya."
         },
         {
           "text": "Templat, imej pustaka dan fon GladOffice masih diambil dari tapak GladOffice semasa penggunaan pertama, lalu kekal dalam cache apl. Dokumen yang hanya menggunakan fon sistem anda dan tiada imej pustaka berfungsi sepenuhnya tanpa sambungan."
@@ -60,7 +60,16 @@
           "text": "Memulakan GladOffice ketika ia sudah berjalan akan menyerahkan fail kepada tetingkap yang terbuka."
         },
         {
-          "text": "Baris tab ialah bar tajuk tetingkap, dengan butang minimumkan, maksimumkan dan tutup tersendiri."
+          "text": "Baris tab ialah bar tajuk tetingkap dan memegang butang minimumkan, maksimumkan serta tutup. Pada Windows 11, halakan penuding pada butang maksimumkan untuk memilih tataletak snap."
+        },
+        {
+          "text": "**Bar pantas** menukar dan membuka fail daripada mana-mana program: tekan Ctrl+Alt+Space (⌃⌥⌘Space pada Mac) semasa GladOffice berjalan, kemudian taip apa yang anda mahu atau lepaskan fail. Fail baharu ditulis di sebelah fail lama. Tetapan › **Bar pantas** menukar pintasan atau mematikannya."
+        },
+        {
+          "text": "**Tukar dengan GladOffice…** ada dalam menu klik kanan fail pada Windows (pada Windows 11 di bawah **Tunjukkan lebih banyak pilihan**) dan, dengan `.deb`, dalam pengurus fail KDE dan Cinnamon."
+        },
+        {
+          "text": "Dalam tayangan slaid, **Kawalan jauh telefon** menjadikan telefon pada rangkaian yang sama sebagai alat kawalan jauh dengan nota anda dan penuding laser ([Persembahan](apps/slides))."
         }
       ]
     },

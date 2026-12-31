@@ -1,0 +1,63 @@
+{
+  "title": "MSCZファイル：MuseScoreなしでMuseScoreの楽譜を開く | GladOffice",
+  "description": ".msczファイルはMuseScoreで保存した楽譜です。中身を確認し、ブラウザーで開いて音符を再生・編集し、MusicXML、MIDI、PDF、MP3に変換できます。",
+  "h1": "MSCZ",
+  "name": "MuseScoreの楽譜",
+  "lead": "MSCZは楽譜作成ソフトMuseScoreのファイル形式です。書かれた楽譜とそのレイアウトを、圧縮して1つのファイルにまとめます。",
+  "facts": [
+    {
+      "label": "拡張子",
+      "value": "`.mscz`（中の非圧縮の楽譜は`.mscx`）"
+    },
+    {
+      "label": "開発者",
+      "value": "MuseScore"
+    },
+    {
+      "label": "ファイルの種類",
+      "value": "楽譜をXMLで持つZIPアーカイブ"
+    },
+    {
+      "label": "GladOfficeが読める種類",
+      "value": "MuseScore 3と4のファイル"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "ファイルの中身",
+      "paragraphs": [
+        "アーカイブには、XMLの`.mscx`ファイルとしての楽譜、ページのスタイル、多くの場合は小さなプレビュー画像が入っています。楽譜にはパート、譜表、小節と、各小節の声部ごとの音符が並びます。"
+      ]
+    },
+    {
+      "h2": "GladOfficeでの読み込み",
+      "list": [
+        {
+          "text": "音符、声部、連符、タイ、スラー、装飾音符、装飾記号、強弱記号、ペダル線とオクターブ線、テンポ記号、コード記号、歌詞、反復記号、括弧、ジャンプ記号が取り込まれます。"
+        },
+        {
+          "text": "ページレイアウトは取り込まず、アプリが楽譜を配置し直します。グリッサンド線と、タイトルと作者以外のフレーム内テキストは省かれ、**変換レポート**に表示されます。"
+        },
+        {
+          "text": "ページ上で非表示のものは省かれますが、非表示のテンポや強弱は演奏に反映されます。"
+        },
+        {
+          "text": "MuseScore 3より古いファイルは開けません。新しいMuseScoreで開いて保存し直してください。"
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "楽譜を再生・編集できる新しい曲として開き、MusicXML、MIDI、ABC、音声、PDF楽譜を書き出します。"
+    }
+  ],
+  "faq": [
+    {
+      "q": "楽譜をMSCZで保存できますか？",
+      "a": "できません。GladOfficeはMuseScoreファイルの読み込みだけに対応しています。MusicXMLを書き出して、MuseScoreで開いてください。"
+    }
+  ],
+  "related": ["formats/musicxml", "formats/mxl", "formats/gladmusic", "formats/mid"]
+}

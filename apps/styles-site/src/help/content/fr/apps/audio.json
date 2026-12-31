@@ -62,7 +62,7 @@
     {
       "glyph": "layers",
       "title": "Pistes et atténuation automatique",
-      "text": "Ajoutez des pistes, importez du son et réglez le volume, la sourdine et le solo de chacune. L’atténuation automatique baisse les autres pistes pendant la voix, avec réglage de l’intensité, de l’attaque et du relâchement."
+      "text": "Ajoutez des pistes, importez du son dans une piste et réglez le volume, la sourdine et le solo de chacune. L’atténuation automatique baisse les autres pistes pendant la voix, avec réglage de l’intensité, de l’attaque et du relâchement. **Volume et panoramique dans le temps** ouvre sous une piste une bande où vous tracez les deux sous forme de courbes."
     },
     {
       "glyph": "bookmark",
@@ -72,12 +72,22 @@
     {
       "glyph": "sparkles",
       "title": "Effets sonores intégrés",
-      "text": "Le bouton **Effets sonores** affiche 101 sons intégrés avec leur durée. Écoutez un son ou sélectionnez-le pour insérer un extrait au curseur ; cette insertion s’annule en une fois. **Bibliothèque d’effets sonores…** ouvre la bibliothèque complète, avec huit catégories et un champ de recherche."
+      "text": "Le bouton **Effets sonores** affiche 101 sons intégrés avec leur durée. Écoutez un son ou sélectionnez-le pour l’insérer comme extrait au curseur\u00a0; cette insertion s’annule en une fois. **Bibliothèque de sons…** ouvre la bibliothèque complète, classée en huit catégories, avec un champ de recherche. Un fichier `.gladsound` contient un son sous forme de recette\u00a0; son panneau **Couches sonores** modifie la tonalité, le bruit et la hauteur de chaque couche."
     },
     {
       "glyph": "arrow-right-left",
       "title": "Conversion entre formats",
       "text": "Ouvrez un fichier et choisissez Fichier › Enregistrer sous pour l’enregistrer en WAV, FLAC, MP3, M4A ou Ogg Opus. Cette commande crée une copie : l’onglet conserve son fichier et son format. La prochaine utilisation d’Enregistrer n’écrasera donc pas votre original sans perte."
+    },
+    {
+      "glyph": "captions",
+      "title": "Transcrivez la parole en marqueurs",
+      "text": "**Édition › Transcrire la parole…** écrit ce qui est dit dans la sélection, ou dans le son entier jusqu’à une heure, sous forme de marqueurs placés à leur moment, en une seule étape d’annulation. Le modèle vocal s’exécute sur votre appareil et n’est téléchargé qu’une fois\u00a0; Standard est plus petit, Meilleur comprend mieux."
+    },
+    {
+      "glyph": "music",
+      "title": "Un morceau comme piste",
+      "text": "Importez un morceau `.gladmusic`\u00a0: il se lit à côté de vos enregistrements. Double-cliquez dessus pour modifier les notes dans l’[application Musique](apps/music)\u00a0; quand vous y enregistrez, le morceau est de nouveau rendu ici. Un projet `.gladaudio` conserve le morceau, les enregistrements et toutes les pistes."
     }
   ],
   "sections": [
@@ -91,7 +101,7 @@
           "text": "**FLAC** : sans perte, 16 ou 24 bits. Enregistrer conserve la profondeur de l’original ; Enregistrer sous la propose en premier."
         },
         {
-          "text": "**MP3** : stéréo à 32, 44,1 ou 48 kHz. Enregistrer sous vous laisse choisir le débit entre 96 et 320 kbit/s et propose 192 par défaut. Enregistrer sur un MP3 ouvert conserve sa fréquence d’échantillonnage et garde en mono un son mono."
+          "text": "**MP3**\u00a0: stéréo à 32, 44,1 ou 48 kHz. Enregistrer sous vous laisse choisir le débit entre 96 et 320 kbit/s et propose 192 par défaut. Enregistrer sur un MP3 ouvert conserve sa fréquence d’échantillonnage et garde en mono un son mono."
         },
         {
           "text": "**M4A** : AAC-LC à 192 kbit/s, mono ou stéréo, à 44.1 ou 48 kHz."
@@ -103,7 +113,7 @@
           "text": "**Ogg Opus** : stéréo à 48 kHz. Enregistrer sous vous laisse choisir le débit entre 64 et 256 kbit/s et propose 160 par défaut."
         },
         {
-          "text": "WAV, FLAC, MP3 et Ogg Opus reçoivent le titre, l’artiste, l’album et les autres métadonnées textuelles du fichier ouvert ; M4A n’en reçoit aucune. Une pochette n’est conservée que de FLAC vers FLAC ou de MP3 vers MP3, et un avis indique ce qui est laissé de côté. Un fichier ouvert puis enregistré sans modification est réécrit à l’identique, avec ses métadonnées."
+          "text": "WAV, FLAC, MP3 et Ogg Opus reçoivent le titre, l’artiste, l’album et les autres métadonnées textuelles du fichier ouvert\u00a0; M4A n’en reçoit aucune. Une pochette n’est conservée que de FLAC vers FLAC ou de MP3 vers MP3, et un avis indique ce qui est laissé de côté. Un fichier ouvert puis enregistré sans modification est réécrit à l’identique, avec ses métadonnées."
         },
         {
           "text": "Le fichier enregistré correspond au mixage que vous entendez. Les pistes muettes sont exclues ; en mode solo, seules les pistes en solo sont conservées. L’application indique le nombre de pistes exclues."
@@ -114,7 +124,7 @@
       "h2": "Prise en charge des navigateurs",
       "paragraphs": [
         "L’application Audio ouvre les fichiers avec le décodeur du navigateur, sauf les WAV qu’elle lit elle-même. Si le navigateur ne peut pas décoder un fichier, le message « Ce navigateur ne peut pas décoder » apparaît avec son nom.",
-        "Tous les navigateurs actuels peuvent enregistrer en WAV, FLAC, MP3 et M4A : si le navigateur n’a pas d’encodeur AAC, comme Firefox, l’application utilise celui qui est fourni avec GladOffice. Ogg Opus exige l’encodeur audio WebCodecs du navigateur ; s’il manque, Ogg Opus ne figure pas dans Enregistrer sous.",
+        "Tous les navigateurs actuels peuvent enregistrer en WAV, FLAC, MP3 et M4A\u00a0: si le navigateur n’a pas d’encodeur AAC, comme Firefox, l’application utilise celui qui est fourni avec GladOffice. Ogg Opus exige l’encodeur audio WebCodecs du navigateur\u00a0; s’il manque, Ogg Opus ne figure pas dans Enregistrer sous.",
         "Insérer une voix utilise WebAssembly et fonctionne dans tous les navigateurs actuels. À la première utilisation, la boîte de dialogue indique la taille du téléchargement : le modèle vocal (42 Mo), ses données de prononciation chinoise et anglaise et une voix proviennent du site de GladOffice. Chaque voix supplémentaire, d’environ 0,5 Mo, se télécharge à sa première sélection. Le navigateur conserve ensuite les fichiers pour une utilisation hors ligne."
       ]
     }
@@ -129,8 +139,8 @@
       "a": "Non. Le modèle vocal fait partie de GladOffice et s’exécute sur votre appareil. Insérer une voix n’envoie jamais votre texte ailleurs. Cet outil est indépendant de l’assistant IA, qui nécessite votre propre clé de fournisseur et reste masqué tant que vous n’en avez pas configuré."
     },
     {
-      "q": "Un projet audio GladOffice contient-il encore les passages que j’ai coupés ?",
-      "a": "Oui. Un projet .gladaudio conserve en entier chaque son dont il lit encore un passage : les passages coupés s’y trouvent donc aussi, et toute personne à qui vous donnez le projet pourrait les récupérer. Pour ne partager que ce qu’on entend, choisissez **Fichier › Enregistrer sous** puis WAV ou MP3 : ce fichier contient le mixage final, sans ces passages."
+      "q": "Un projet audio GladOffice contient-il encore les passages que j’ai coupés\u00a0?",
+      "a": "Oui. Un projet .gladaudio conserve en entier chaque son dont il lit encore un passage\u00a0: les passages coupés s’y trouvent donc aussi, et toute personne à qui vous donnez le projet pourrait les récupérer. Pour ne partager que ce qu’on entend, choisissez **Fichier › Enregistrer sous** puis WAV ou MP3\u00a0: ce fichier contient le mixage final, sans ces passages."
     }
   ],
   "related": ["apps/music", "apps/video", "apps/movie"]

@@ -34,6 +34,9 @@
     },
     {
       "text": "Tytuł, autorzy i język we właściwościach dokumentu PDF."
+    },
+    {
+      "text": "Zakładki ze spisu treści i klikalne linki."
     }
   ],
   "changes": [

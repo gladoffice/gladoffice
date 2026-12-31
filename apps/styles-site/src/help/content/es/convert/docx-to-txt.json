@@ -34,6 +34,9 @@
     },
     {
       "text": "Todos los sistemas de escritura e idiomas, codificados como UTF-8."
+    },
+    {
+      "text": "El texto de las notas al pie y al final, después del documento, con `[1]` en sus marcas."
     }
   ],
   "changes": [

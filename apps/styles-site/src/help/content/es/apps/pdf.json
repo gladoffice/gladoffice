@@ -62,12 +62,12 @@
     {
       "glyph": "shield-check",
       "title": "Proteger, censurar y firmar digitalmente",
-      "text": "Establece o quita una contraseña, elimina de forma permanente texto o zonas sensibles y borra los metadatos ocultos antes de compartir el archivo. Firma o certifica con un ID digital de un archivo `.p12` o crea uno nuevo. También puedes validar las firmas que ya contiene un archivo."
+      "text": "Establece o quita una contraseña, elimina de forma permanente texto o zonas sensibles y borra los metadatos antes de compartir el archivo. **Quitar datos ocultos** enumera los comentarios, los adjuntos, los datos de formularios, los scripts y todo lo demás que no esté dibujado en las páginas, y vuelve a escribir el archivo sin ello; los campos de formulario pasan a ser contenido normal de la página, mientras que los comentarios desaparecen con todo lo que dibujan, como cuadros de texto, sellos y trazos a mano. Firma o certifica con un ID digital de un archivo `.p12` o crea uno nuevo, y valida las firmas que ya contiene un archivo."
     },
     {
       "glyph": "minimize-2",
       "title": "Comprimir y procesar por lotes",
-      "text": "**Comprimir** reduce la resolución de las imágenes a 300, 150 o 96 dpi y permite eliminar metadatos o acoplar formularios. **Por lotes** gira, añade marcas de agua o numeración Bates, acopla o comprime varios PDF de una vez. Obtendrás un ZIP con un informe; los originales no cambian."
+      "text": "**Comprimir** reduce la resolución de las imágenes a 300, 150 o 96 dpi y permite eliminar metadatos o acoplar formularios. **Por lotes** gira, añade marcas de agua o numeración Bates, acopla o comprime varios PDF de una vez y te entrega un ZIP con un informe; los originales no cambian. Para poner tu logotipo en muchos PDF, o para combinar el reconocimiento de texto con otros pasos, usa una receta en la conversión por lotes ([Primeros pasos](guides/getting-started))."
     },
     {
       "glyph": "bookmark",
@@ -78,6 +78,21 @@
       "glyph": "image-down",
       "title": "Convertir y extraer",
       "text": "La pestaña **Convertir** guarda el PDF como Word, Excel, PowerPoint, imágenes o texto sin formato. **Extraer imágenes** guarda cada imagen, excepto iconos diminutos y duplicados. **Extraer texto** copia o guarda todo el texto. Con la herramienta Seleccionar, haz clic derecho en una imagen para copiarla o guardarla por separado."
+    },
+    {
+      "glyph": "eye",
+      "title": "Haz accesible un PDF",
+      "text": "**Propiedades del documento** muestra lo que un lector de pantalla se perdería: falta de título o de idioma, falta de etiquetas, páginas escaneadas sin texto, campos de formulario sin descripción emergente o sin orden de tabulación e imágenes sin texto alternativo. Escribe el texto alternativo junto a cada imagen, márcala como decorativa o fija allí el orden de tabulación. No es una comprobación según la norma PDF/UA."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Asistente de IA",
+      "text": "Con tu propio proveedor de IA conectado, el asistente puede responder preguntas sobre el PDF abierto, rellenar sus formularios y editar sus páginas. **Anotar para la IA** te permite dibujar marcas y escribir notas en una página para mostrar lo que quieres decir. Un PDF que prohíbe copiar no entrega nada de su texto al asistente."
+    },
+    {
+      "glyph": "languages",
+      "title": "Traduce un PDF entero",
+      "text": "Con tu propio proveedor de IA conectado, Revisar › **Traducir documento…** escribe el texto en otro idioma en los mismos lugares, en una copia nueva o en el archivo abierto. El cuadro de diálogo enumera lo que ha tenido que dejar como estaba. El texto se envía a tu proveedor."
     }
   ],
   "sections": [
@@ -91,7 +106,7 @@
     {
       "h2": "Guardar y exportar",
       "paragraphs": [
-        "**A Word** y **A PowerPoint** reconocen primero el texto en una copia temporal de cada página que tenga una imagen pero no texto, en el idioma de la interfaz y en inglés a 300 dpi. En el nuevo archivo, las palabras reconocidas sustituyen a las imágenes y los dibujos de esa página; tu PDF no cambia. **A Excel** conserva las páginas escaneadas tal como están.",
+        "**A Word** y **A PowerPoint** reconocen primero el texto en una copia temporal de cada página que tenga una imagen pero no texto, en el idioma de la interfaz y en inglés a 300 dpi. Una página que solo es una foto sigue siendo una imagen. En el nuevo archivo, las palabras reconocidas sustituyen a las imágenes y los dibujos de esa página; tu PDF no cambia. **A Excel** conserva las páginas escaneadas tal como están.",
         "El conversor no puede leer las fuentes instaladas en tu dispositivo. Por eso el nuevo archivo especifica fuentes habituales de Windows y Mac y los saltos de línea pueden quedar en posiciones distintas."
       ]
     },
@@ -116,6 +131,9 @@
         },
         {
           "text": "No se puede convertir a PDF un archivo HTML de más de 5 MB."
+        },
+        {
+          "text": "**Quitar datos ocultos** rechaza un PDF firmado y uno con censuras que aún no has aplicado, y está desactivado para uno protegido. El texto oculto bajo una imagen, las partes recortadas de las imágenes y el texto procedente del reconocimiento permanecen en el archivo."
         }
       ]
     }

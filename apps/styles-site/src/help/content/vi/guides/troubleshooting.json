@@ -11,7 +11,7 @@
     },
     {
       "q": "Không mở được tệp. Tôi có thể làm gì?",
-      "a": "Nếu sau 15 giây ứng dụng vẫn chưa khởi động hoặc đã gặp lỗi, thẻ sẽ hiển thị **Không mở được**, cùng **Thử lại** và **Báo cáo trên GitHub** để thông báo cho chúng tôi. Tiêu đề **Trình duyệt này không mở được** cho biết trình duyệt thiếu chức năng mà định dạng yêu cầu, chẳng hạn bộ giải mã ảnh HEIC. Thông báo sẽ cho bạn biết nên dùng gì thay thế."
+      "a": "Nếu sau 15 giây ứng dụng vẫn chưa khởi động, hoặc bị lỗi, hoặc sau ba phút tệp vẫn đang mở, thẻ sẽ hiển thị **Không mở được** cùng **Thử lại**, và **Báo lỗi trên GitHub** để báo cho chúng tôi. Tệp rất lớn vẫn có thể mở được sau đó, và khi ấy thông báo biến mất. Khi tiêu đề ghi **Trình duyệt này không mở được** tệp, trình duyệt của bạn thiếu thứ mà định dạng đó cần, chẳng hạn bộ giải mã ảnh HEIC, và thông báo cho biết nên dùng gì thay thế."
     },
     {
       "q": "Tại sao thanh tải xuống xuất hiện khi mở ứng dụng?",

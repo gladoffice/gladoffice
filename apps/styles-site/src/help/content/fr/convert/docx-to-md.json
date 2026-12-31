@@ -37,6 +37,9 @@
     },
     {
       "text": "Les équations hors texte sous forme de LaTeX entre des marques `$$`."
+    },
+    {
+      "text": "Les notes de bas de page et de fin, écrites `[^1]`, avec leur texte à la fin."
     }
   ],
   "changes": [

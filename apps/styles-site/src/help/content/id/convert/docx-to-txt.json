@@ -34,6 +34,9 @@
     },
     {
       "text": "Setiap aksara dan bahasa, dienkode sebagai UTF-8."
+    },
+    {
+      "text": "Teks catatan kaki dan catatan akhir, setelah dokumen, dengan `[1]` di tempat tandanya."
     }
   ],
   "changes": [

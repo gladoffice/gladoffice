@@ -17,6 +17,9 @@
         },
         {
           "text": "Die Schriftlisten zeigen die gängigen Schriften Ihres Geräts ohne Rückfrage. In Chrome und Edge bittet **Alle Schriften auf diesem Gerät anzeigen** einmalig um Zugriff auf alle installierten Schriften."
+        },
+        {
+          "text": "Wenn Sie eine solche Datei als PDF, Bild oder Webseite exportieren, nennt GladOffice die Schriften, die es ersetzt, und fragt vor dem Fortfahren nach. Es fragt je geöffnetem Dokument einmal. Word-, Excel- und PowerPoint-Dateien behalten die Schriftnamen, sodass beim Speichern nichts gefragt wird."
         }
       ]
     },

@@ -62,7 +62,7 @@
     {
       "glyph": "layers",
       "title": "Spuren und Ducking",
-      "text": "Fügen Sie Spuren hinzu, importieren Sie Audio in eine Spur und stellen Sie Lautstärke, Stumm und Solo je Spur ein. Ducking senkt die anderen Spuren ab, während eine Sprachspur klingt, mit Einstellungen für Stärke, Attack und Release."
+      "text": "Fügen Sie Spuren hinzu, importieren Sie Audio in eine Spur und stellen Sie Lautstärke, Stumm und Solo je Spur ein. Ducking senkt die anderen Spuren ab, während eine Sprachspur klingt, mit Einstellungen für Stärke, Attack und Release. **Lautstärke und Pan im Zeitverlauf** öffnet unter einer Spur eine Bahn, in der Sie beides als Kurven zeichnen."
     },
     {
       "glyph": "bookmark",
@@ -72,12 +72,22 @@
     {
       "glyph": "sparkles",
       "title": "Integrierte Soundeffekte",
-      "text": "Unter **Soundeffekte** finden Sie 101 integrierte Klänge samt Dauer. Spielen Sie einen zur Probe ab oder wählen Sie ihn aus, um ihn als Clip am Cursor einzufügen. Das lässt sich in einem Schritt rückgängig machen. **Soundeffektbibliothek…** öffnet die durchsuchbare Bibliothek mit acht Kategorien."
+      "text": "Unter **Soundeffekte** finden Sie 101 integrierte Klänge samt Dauer. Spielen Sie einen zur Probe ab oder wählen Sie ihn aus, um ihn als Clip am Cursor einzufügen. Das lässt sich in einem Schritt rückgängig machen. **Soundbibliothek…** öffnet die durchsuchbare Bibliothek mit acht Kategorien. Eine `.gladsound`-Datei enthält einen Klang als Rezept; im Bereich **Klangschichten** ändern Sie Ton, Rauschen und Tonhöhe jeder Schicht."
     },
     {
       "glyph": "arrow-right-left",
       "title": "Zwischen Formaten konvertieren",
       "text": "Öffnen Sie eine Datei und wählen Sie Datei › Speichern unter, um sie als WAV, FLAC, MP3, M4A oder Ogg Opus zu speichern. „Speichern unter“ erstellt eine Kopie. Der Tab behält seine Datei und sein Format, damit das nächste Speichern Ihr verlustfreies Original nicht überschreibt."
+    },
+    {
+      "glyph": "captions",
+      "title": "Sprache in Marken umschreiben",
+      "text": "**Bearbeiten › Sprache transkribieren…** schreibt das Gesagte in der Auswahl oder im ganzen Klang bis zu einer Stunde als Marken an ihren Zeitpunkten auf, in einem rückgängig machbaren Schritt. Das Sprachmodell läuft auf Ihrem Gerät und wird einmal heruntergeladen; „Standard“ ist kleiner, „Besser“ erkennt mehr."
+    },
+    {
+      "glyph": "music",
+      "title": "Ein Lied als Spur",
+      "text": "Importieren Sie ein `.gladmusic`-Lied, und es spielt neben Ihren Aufnahmen. Doppelklicken Sie darauf, um die Noten in der [Musik-App](apps/music) zu ändern; beim Speichern dort wird das Lied hier neu gerendert. Ein `.gladaudio`-Projekt behält das Lied, die Aufnahmen und jede Spur."
     }
   ],
   "sections": [

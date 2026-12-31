@@ -35,13 +35,16 @@
       "text": "**Phương trình**, vẽ bằng phông toán đầy đủ."
     },
     {
-      "text": "**Văn bản thật**, chọn và tìm kiếm được, dùng phông tài liệu hoặc phông gần tương đương (nêu trong thông báo xuất)."
+      "text": "**Văn bản thật**, chọn và tìm kiếm được, dùng phông của tài liệu hoặc phông gần tương đương (được nêu tên trước khi xuất)."
     },
     {
       "text": "**Liên kết web và email** vẫn bấm được."
     },
     {
       "text": "**Dấu trang** cho Tiêu đề 1 đến Tiêu đề 6, lồng theo cấp và trỏ đến tiêu đề tương ứng. PDF mở với bảng dấu trang hiển thị sẵn."
+    },
+    {
+      "text": "**Thẻ cho trình đọc màn hình**: tiêu đề, danh sách, bảng, liên kết và văn bản thay thế của ảnh, theo thứ tự đọc."
     }
   ],
   "changes": [
@@ -52,7 +55,7 @@
       "text": "**Phân trang** có thể khác Word: ứng dụng Tài liệu tự dàn nên tài liệu dài có bố trí đặc biệt có thể ngắt dòng hoặc trang ở vị trí khác."
     },
     {
-      "text": "Tiêu đề bên trong bảng, hộp văn bản, đầu trang hoặc chân trang không tạo dấu trang. Đoạn văn chỉ là tiêu đề do kiểu danh sách đánh số cũng không có dấu trang."
+      "text": "Tiêu đề bên trong bảng, hộp văn bản, đầu trang hoặc chân trang không tạo dấu trang."
     }
   ],
   "sections": [
@@ -76,7 +79,7 @@
     },
     {
       "q": "Phông chữ có hiển thị đúng không?",
-      "a": "Với phông Microsoft phổ biến, GladOffice dùng phông miễn phí có cùng độ rộng chữ (ví dụ Carlito thay Calibri), nên dòng và trang ngắt cùng chỗ. Phông không có bản tương ứng được thay bằng phông giống, được nêu khi xuất. Trong Chrome và Edge, bạn có thể cho GladOffice dùng phông đã cài trên máy."
+      "a": "Với phông Microsoft phổ biến, GladOffice dùng phông miễn phí có cùng độ rộng chữ (ví dụ Carlito thay Calibri), nên dòng và trang ngắt cùng chỗ. Phông không có bản tương ứng được thay bằng phông tương tự; ứng dụng nêu tên và hỏi bạn trước khi ghi PDF. Trong Chrome và Edge, bạn có thể cho GladOffice dùng phông đã cài trên máy."
     }
   ],
   "related": [

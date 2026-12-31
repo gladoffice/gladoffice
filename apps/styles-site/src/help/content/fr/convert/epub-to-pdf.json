@@ -37,6 +37,12 @@
     },
     {
       "text": "Le titre, les auteurs et la langue dans les propriétés du PDF."
+    },
+    {
+      "text": "La table des matières, sous forme de signets imbriqués dans le volet latéral du PDF."
+    },
+    {
+      "text": "Les liens cliquables entre chapitres, vers des pages web et vers des adresses e-mail."
     }
   ],
   "changes": [

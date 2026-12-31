@@ -47,7 +47,7 @@
     {
       "glyph": "captions",
       "title": "Subtítulos",
-      "text": "Añade líneas de subtítulos en su propia fila o importa un archivo `.srt` o `.vtt`; puedes exportarlas a cualquiera de los dos formatos. **Estilo de subtítulos…** define la fuente, el tamaño y los colores, con **Palabras pronunciadas** y **Palabras pendientes** para que se resalten palabra por palabra. Los subtítulos quedan incrustados en la imagen del vídeo exportado. **Archivo de subtítulos (.srt)** guarda además un `.srt` junto al vídeo."
+      "text": "Añade líneas de subtítulos en su propia fila o importa un archivo `.srt` o `.vtt`; puedes exportarlas a cualquiera de los dos formatos. **Transcribir voz…**, en el menú de la fila, las escribe a partir de lo que se dice en el vídeo, hasta una hora, con un modelo de voz que se ejecuta en tu dispositivo y se descarga una sola vez. **Estilo de subtítulos…** define la fuente, el tamaño y los colores, con **Palabras ya pronunciadas** y **Palabras por pronunciar** para que se resalten palabra por palabra. Los subtítulos quedan incrustados en el vídeo exportado, y **Archivo de subtítulos (.srt)** guarda además un `.srt` junto a él, con un nombre que evita que el reproductor muestre los subtítulos dos veces."
     },
     {
       "glyph": "scissors",
@@ -62,12 +62,27 @@
     {
       "glyph": "layout-template",
       "title": "Plantillas con sonido",
-      "text": "Empieza con una plantilla de vídeo horizontal, para móvil o de historia. Incluye su música, efectos de sonido y subtítulos."
+      "text": "Empieza con una plantilla de vídeo horizontal, para móvil o de historia. Incluye su música, efectos de sonido y subtítulos. También sirve una plantilla de presentación: cada diapositiva se convierte en una escena, con sus animaciones temporizadas."
+    },
+    {
+      "glyph": "music",
+      "title": "Fotos al ritmo de la música",
+      "text": "**Vídeo a partir de fotos y música…**, en el panel Subidas, crea escenas con hasta 200 fotos y las cambia al compás de la música. Elige una pieza de la biblioteca o un archivo tuyo; un vídeo que ya tiene música se corta según ella. Cada escena lleva un movimiento de cámara lento, y todo se puede editar. En tu propio archivo, el compás se detecta en tu dispositivo, sin IA. Si no se detecta ninguno en los primeros 45 segundos, las fotos cambian a intervalos regulares y un mensaje lo indica."
     },
     {
       "glyph": "file-code",
       "title": "Composiciones HTML para desarrolladores",
       "text": "Exporta una composición HyperFrames (HTML) o un proyecto Remotion listo para ejecutar para seguir trabajando en el vídeo como código."
+    },
+    {
+      "glyph": "monitor-down",
+      "title": "Graba la pantalla",
+      "text": "Elementos › Vídeo y audio › **Grabación de pantalla** graba una pantalla, una ventana o una pestaña durante un máximo de 10 minutos como una escena aparte, con tu micrófono y tu cámara si los eliges. **Acercar donde ocurre algo** añade ampliaciones en los momentos con actividad, que puedes mover o eliminar en la línea de tiempo."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Vídeos de gráficos a partir de una tabla",
+      "text": "Una carrera de barras, columnas que crecen, una línea que se dibuja o un anillo salen de la [aplicación Hoja de cálculo](apps/sheet): selecciona allí la tabla y elige Insertar › Gráficos › **Gráfico en vídeo**. El vídeo se abre aquí con un título inicial y un fotograma de cierre, todo editable."
     }
   ],
   "sections": [

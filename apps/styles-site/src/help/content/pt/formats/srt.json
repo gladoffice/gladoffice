@@ -31,16 +31,16 @@
       ]
     },
     {
-      "h2": "O que Código e texto faz com SRT",
+      "h2": "O que o app Legendas faz com SRT",
       "list": [
         {
-          "text": "Abre como texto simples para corrigir erros, mudar tempos ou dividir linhas. Localizar e substituir com expressões regulares ajuda com muitos blocos de uma vez."
+          "text": "Mostra as legendas em uma tabela para corrigir o texto, dividir e unir linhas e deslocar, esticar ou sincronizar os tempos ao lado do vídeo vinculado."
         },
         {
-          "text": "Lê UTF-8, UTF-16 e codificações antigas como GBK, Big5 ou Windows-1252, comuns em legendas antigas, e salva como UTF-8 por padrão."
+          "text": "Lê arquivos em UTF-8, UTF-16 e codificações antigas como GBK, Big5 ou Windows-1252, comuns em legendas antigas, e salva um arquivo editado na codificação que ele tinha."
         },
         {
-          "text": "Arquivo › Salvar Como… › Legendas WebVTT (.vtt) converte o arquivo. Os tempos recebem `.` antes dos milissegundos, os números dos blocos são removidos e `<i>`, `<b>` e `<u>` são mantidos; outras tags como `<font>` são descartadas."
+          "text": "Arquivo › Salvar Como… › Legendas WebVTT (.vtt) converte o arquivo, e ASS, SBV, TTML e LRC estão na mesma lista. Os tempos recebem `.` antes dos milissegundos, os números das legendas são removidos e `<i>`, `<b>` e `<u>` são mantidos; outras tags como `<font>` são descartadas."
         }
       ]
     },
@@ -54,7 +54,7 @@
       "h2": "Limites",
       "list": [
         {
-          "text": "Não há linha do tempo nem prévia de vídeo: você edita tempos como texto."
+          "text": "Cores e posições em tags como `<font>` ou `{\\an8}` são mantidas no arquivo, mas não aparecem sobre a imagem."
         },
         {
           "text": "O player do [aplicativo Vídeo](apps/video) não carrega arquivos de legendas que estejam ao lado do vídeo."
@@ -64,8 +64,12 @@
   ],
   "apps": [
     {
+      "app": "subtitles",
+      "text": "Edita, sincroniza e verifica as legendas ao lado do vídeo e as salva em sete formatos de legenda."
+    },
+    {
       "app": "text",
-      "text": "Abre e salva como texto e converte em WebVTT por Arquivo › Salvar Como…."
+      "text": "Mostra o arquivo como texto simples por Arquivo › Abrir com, para ver as legendas brutas."
     }
   ],
   "compare": {
@@ -92,12 +96,12 @@
   "faq": [
     {
       "q": "Por que minhas legendas mostram caracteres estranhos?",
-      "a": "O arquivo provavelmente foi salvo em uma codificação regional antiga. Clique na codificação na barra de status, escolha Reabrir com codificação, selecione a correta e salve; o arquivo é gravado como UTF-8."
+      "a": "O arquivo provavelmente foi salvo em uma codificação regional antiga. Antes de editar qualquer coisa, clique na codificação na linha de status e escolha a correta."
     },
     {
       "q": "Posso deslocar todos os tempos das legendas de uma vez?",
-      "a": "Não há comando para deslocar ou esticar os tempos. Você pode alterá-los um a um ou com Localizar e substituir."
+      "a": "Sim. No app Legendas, Temporização › **Deslocar tempos…** move todas as legendas, ou a selecionada e todas as seguintes. **Alterar velocidade…** as estica para outra taxa de quadros."
     }
   ],
-  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
+  "related": ["formats/vtt", "formats/ass", "formats/mp4", "formats/txt"]
 }
