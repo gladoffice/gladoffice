@@ -1,0 +1,48 @@
+{
+  "title": "Archivo GLADSOUND: un efecto de sonido como receta | GladOffice",
+  "description": "Un .gladsound describe un efecto de sonido como capas de tonos y ruido, no como grabación. Mira qué contiene, cámbialo en el navegador y guárdalo en WAV o MP3.",
+  "h1": "GLADSOUND",
+  "name": "Sonido de GladOffice",
+  "lead": "GLADSOUND describe cómo se hace un clic, un silbido de barrido o una campana. Es un archivo de texto corto, y GladOffice reproduce el sonido a partir de él.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.gladsound`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`application/vnd.gladoffice.sound+json`"
+    },
+    {
+      "label": "Creado por",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Texto JSON, una lista de capas"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué contiene",
+      "paragraphs": [
+        "Cada capa indica una receta, como un tono, ruido, una cuerda pulsada, una campana o un impacto, con su altura, su nivel y lo rápido que se apaga. Una capa puede empezar más tarde o repetirse, cada vez más suave. El archivo puede indicar su título, sus autores y su licencia.",
+        "No contiene ninguna grabación, script ni dirección, así que al abrirlo no se ejecuta ni se carga nada."
+      ]
+    },
+    {
+      "h2": "Cómo cambiarlo y usarlo",
+      "paragraphs": [
+        "La aplicación Audio muestra las capas en su panel **Capas de sonido**, donde cambias un valor y escuchas el resultado. Cuando añades otro clip, una etiqueta o un fundido, el archivo ya no puede contenerlo, y Guardar como ofrece un proyecto o un archivo de sonido.",
+        "En una presentación, **De un archivo .gladsound…**, al final del menú Sonido, da ese sonido a una diapositiva o a una animación."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Abre el sonido con sus capas, lo guarda como `.gladsound` y lo escribe como WAV, FLAC, MP3, M4A u Ogg Opus."
+    }
+  ],
+  "related": ["formats/gladaudio", "formats/wav", "formats/gladmusic"]
+}

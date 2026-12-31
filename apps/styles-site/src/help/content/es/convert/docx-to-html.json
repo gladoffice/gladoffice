@@ -37,6 +37,9 @@
     },
     {
       "text": "El idioma del texto en `<html lang>` y la dirección de derecha a izquierda para árabe o hebreo."
+    },
+    {
+      "text": "Notas al pie y al final como una lista después del texto, enlazadas en ambos sentidos."
     }
   ],
   "changes": [
@@ -44,7 +47,7 @@
       "text": "La página es una columna larga sin saltos de página y se omiten encabezados y pies."
     },
     {
-      "text": "Se omiten las eliminaciones con control de cambios y no se muestran comentarios."
+      "text": "Los cambios con control de cambios se escriben como si los hubieras aceptado. Se omiten los comentarios y el texto oculto."
     },
     {
       "text": "Las fuentes incrustadas hacen que el archivo sea mayor que el texto solo."

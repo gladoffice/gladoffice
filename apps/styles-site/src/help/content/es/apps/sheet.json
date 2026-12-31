@@ -32,7 +32,7 @@
     {
       "glyph": "table",
       "title": "Tablas y tablas dinámicas",
-      "text": "Da formato de tabla Excel a un rango, crea una tabla o gráfico dinámico a partir de la selección y fíltralo con segmentaciones y escalas de tiempo."
+      "text": "Da formato de tabla Excel a un rango, crea una tabla o gráfico dinámico a partir de la selección y fíltralo con segmentaciones y escalas de tiempo. Actualizar incorpora las filas y los elementos nuevos y vuelve a dibujar los gráficos dinámicos; antes de eliminar una columna que usa una tabla dinámica, la aplicación pregunta."
     },
     {
       "glyph": "paintbrush",
@@ -72,17 +72,27 @@
     {
       "glyph": "image-minus",
       "title": "Imágenes y eliminación del fondo",
-      "text": "Inserta imágenes, iconos, casillas, cuadros de texto, enlaces, ecuaciones y símbolos. Haz clic derecho en una imagen y elige **Quitar fondo**: **Quitar con un clic** detecta el sujeto con U²-Net, un modelo de IA que se ejecuta en tu dispositivo; **Por color** borra el color que elijas. Descarga una sola vez unos 5 o 7 MB del sitio de GladOffice y después funciona sin conexión. **Editar imagen** abre la imagen en la [aplicación Imagen](apps/image)."
+      "text": "Inserta imágenes, iconos, casillas, cuadros de texto, enlaces, ecuaciones y símbolos. **Colocar en celda** pone la imagen dentro de la propia celda y **Colocar sobre celdas** la deja sobre la hoja. Haz clic derecho en una imagen y elige **Quitar fondo**: **Quitar con un clic** detecta el sujeto con U²-Net, un modelo de IA que se ejecuta en tu dispositivo; **Por color** borra el color que elijas. Descarga una sola vez unos 5 o 7 MB del sitio de GladOffice y después funciona sin conexión. **Editar imagen** abre la imagen en la [aplicación Imagen](apps/image)."
     },
     {
       "glyph": "sparkles",
       "title": "Asistente de IA",
-      "text": "Tras añadir la clave de su proveedor de IA, el botón IA de la barra superior abre el asistente, que ofrece Comprobar con IA y Analizar con IA. Traducir aparece en la pestaña Revisar. El asistente, o un agente que conecten mediante MCP o la línea de comandos, también puede ajustar el intervalo de un eje de gráfico, mover una serie a un eje secundario o añadir una línea de tendencia lineal."
+      "text": "Tras añadir la clave de su proveedor de IA, el botón IA de la barra superior abre el asistente, que ofrece Comprobar con IA y Analizar con IA. Traducir aparece en la pestaña Revisar, para la selección o, con **Traducir documento…**, para todo el libro. Los textos con los que compara una fórmula, un filtro o una lista desplegable se quedan como están y se indican. El asistente, o un agente que conecten mediante MCP o la línea de comandos, también puede ajustar el intervalo de un eje de gráfico, mover una serie a un eje secundario o añadir una línea de tendencia lineal."
     },
     {
       "glyph": "image-off",
       "title": "Imágenes de otros sitios",
       "text": "Una fórmula `IMAGE()` que apunta a otro sitio web muestra un marcador de posición. Un libro nunca hace que la aplicación cargue contenido de otro sitio."
+    },
+    {
+      "glyph": "clapperboard",
+      "title": "Convierte una tabla en un vídeo de gráfico",
+      "text": "Selecciona una tabla con sus encabezados y elige Insertar › Gráficos › **Gráfico en vídeo**: una carrera de barras, columnas que crecen, una línea que se dibuja o un anillo. Ajusta el estilo, el título, la duración y el formato horizontal o vertical, y el vídeo se abre en la [aplicación Vídeo](apps/movie), donde puedes editarlo. No queda vinculado al libro: cuando cambien los números, **Actualizar un vídeo de gráfico anterior…** lo dibuja de nuevo y conserva lo que le hayas añadido."
+    },
+    {
+      "glyph": "eye",
+      "title": "Comprobar accesibilidad",
+      "text": "Revisar › **Comprobar accesibilidad** encuentra imágenes y gráficos sin texto alternativo, hojas que aún se llaman Sheet1, tablas sin fila de encabezado y celdas combinadas en un encabezado. Puedes escribir el texto alternativo en el mismo panel."
     }
   ],
   "sections": [
@@ -98,13 +108,19 @@
       "h2": "Límites",
       "list": [
         {
-          "text": "Un `.xlsb` se abre como copia `.xlsx` nueva solo con valores, fórmulas y formatos de fecha. No se traslada el resto del formato."
+          "text": "Un `.xlsb` se abre como copia `.xlsx` nueva con sus valores, fórmulas, formatos de número, nombres y hojas ocultas. Las fuentes, los rellenos, los bordes y los gráficos no se trasladan."
         },
         {
-          "text": "Si no se puede ejecutar el conversor de documentos, un archivo `.xls` u `.ods` se abre como una copia nueva en `.xlsx` con sus valores y formatos de fecha. Un `.ods` conserva sus fórmulas; la mayoría de las fórmulas de un `.xls` se importan como valores."
+          "text": "Si no se puede ejecutar el conversor de documentos, un archivo `.xls` u `.ods` se abre como una copia nueva en `.xlsx` con sus valores, formatos de fecha, nombres y hojas ocultas. Un `.ods` conserva sus fórmulas; la mayoría de las fórmulas de un `.xls` se importan como valores."
         },
         {
           "text": "Imprimir y Exportar PDF procesan hasta 50,000 celdas a la vez; define un Área de impresión para hojas mayores."
+        },
+        {
+          "text": "Un archivo de texto de más de 250,000 celdas guarda los valores que hayas escrito y las filas y columnas insertadas o eliminadas. Después de una fórmula, un rango rellenado o celdas movidas, guárdalo como `.xlsx`."
+        },
+        {
+          "text": "No se puede guardar la inserción, eliminación u ordenación de filas en una hoja cuyos datos ocupen más de 64 MiB descomprimidos. La aplicación lo indica y deja el archivo como estaba."
         }
       ]
     }

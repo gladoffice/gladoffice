@@ -1,0 +1,83 @@
+{
+  "title": "Archivo GLADIMAGE: imagen con capas de GladOffice | GladOffice",
+  "description": "Un .gladimage es una imagen con capas de la aplicación Imagen, pensada para seguirla con git. Mira qué contiene, ábrela y guárdala como PSD, PNG o JPEG.",
+  "h1": "GLADIMAGE",
+  "name": "Imagen con capas de GladOffice",
+  "lead": "GLADIMAGE conserva una imagen con todo lo que puede editar la aplicación Imagen de GladOffice: capas, grupos, máscaras, ajustes, texto, formas y estilos.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.gladimage`, un archivo ZIP o una carpeta con los mismos archivos"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`application/vnd.gladoffice.image+zip`"
+    },
+    {
+      "label": "Creado por",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Una lista JSON de las capas y un PNG por cada capa y máscara"
+    },
+    {
+      "label": "Imagen más grande",
+      "value": "8192 píxeles por lado y 50 megapíxeles"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué contiene",
+      "list": [
+        {
+          "text": "`image.json` con el tamaño y las capas de arriba abajo: nombre, opacidad, modo de fusión, máscara, bloqueo y valores de texto, forma, estilo y ajuste."
+        },
+        {
+          "text": "La carpeta `media` con los píxeles de cada capa en PNG, incluidos los que quedan fuera del lienzo. Una capa sin cambios conserva su archivo."
+        },
+        {
+          "text": "El perfil de color y el título y los autores de la imagen. No se conservan los datos de cámara de una foto abierta."
+        }
+      ]
+    },
+    {
+      "h2": "Gestionar el libro con git",
+      "paragraphs": [
+        "Guardar como ofrece **Carpeta de imagen de GladOffice con capas (.gladimage)** cuando el navegador puede escribir carpetas: Chrome, Edge y la aplicación de escritorio. Al guardar solo se escriben las capas que han cambiado, y una comparación en git indica qué capa se editó."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Abre y guarda archivos y carpetas `.gladimage`, y escribe la imagen como PSD, PNG, JPEG y otros formatos de imagen."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Capas", "Se abre en", "Ideal para"],
+    "rows": [
+      {
+        "label": "GLADIMAGE",
+        "cells": [
+          "Todo lo que tiene la aplicación Imagen",
+          "GladOffice",
+          "Una imagen que sigues editando o que guardas en git"
+        ]
+      },
+      {
+        "label": "PSD",
+        "cells": [
+          "Sí",
+          "Photoshop y muchos editores de imagen",
+          "Entregar las capas a otra persona"
+        ]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Ninguna", "En todas partes", "La imagen terminada"]
+      }
+    ]
+  },
+  "related": ["formats/psd", "formats/png", "formats/glad"]
+}

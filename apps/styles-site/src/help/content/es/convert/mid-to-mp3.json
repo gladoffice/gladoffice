@@ -33,7 +33,7 @@
       "text": "El primer instrumento de cada pista, asignado desde su programa General MIDI a uno de los 85 sonidos de la aplicación. Los programas de piano usan el sonido de piano de cola."
     },
     {
-      "text": "Los golpes de bombo, caja y charles del canal de percusión, con sus velocidades de pulsación."
+      "text": "Los golpes del canal de percusión, con sus velocidades de pulsación."
     }
   ],
   "changes": [

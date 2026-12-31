@@ -27,7 +27,7 @@
       ],
       "list": [
         {
-          "text": "Más paquetes para Linux, un `.rpm` y un Flatpak, llegarán con la versión Beta. Hasta entonces, la AppImage funciona en Fedora y en otros sistemas.",
+          "text": "Más paquetes para Linux, un `.rpm` y un Flatpak, llegarán más adelante. Hasta entonces, la AppImage funciona en Fedora y en otros sistemas.",
           "coming": true
         }
       ]
@@ -39,7 +39,7 @@
           "text": "Todo lo que un documento necesita para abrirse, convertirse y guardarse está dentro de la aplicación: el conversor de documentos, el reconocimiento de texto en los 21 idiomas y **Eliminar fondo**. Nada de ello se descarga al usarlo por primera vez."
         },
         {
-          "text": "En el editor de imágenes, **Reducción de ruido inteligente** sí descarga su modelo del sitio de GladOffice la primera vez que se usa."
+          "text": "La **Reducción de ruido inteligente** del editor de imágenes y el reconocimiento de voz (**Transcribir voz…**, **Dictar**) sí descargan su modelo del sitio de GladOffice la primera vez que se usan."
         },
         {
           "text": "Las plantillas, las imágenes de la biblioteca y las fuentes de GladOffice siguen llegando de los sitios de GladOffice la primera vez que se usan, y quedan en la caché de la aplicación. Un documento que solo usa las fuentes de su sistema y ninguna imagen de la biblioteca funciona por completo sin conexión."
@@ -60,7 +60,16 @@
           "text": "Si inician GladOffice cuando ya está abierto, los archivos pasan a la ventana abierta."
         },
         {
-          "text": "La fila de pestañas es la barra de título de la ventana, con sus propios botones para minimizar, maximizar y cerrar."
+          "text": "La fila de pestañas es la barra de título de la ventana y contiene los botones para minimizar, maximizar y cerrar. En Windows 11, apunte al botón de maximizar para elegir un diseño de acoplamiento."
+        },
+        {
+          "text": "La **barra rápida** convierte y abre archivos desde cualquier programa: pulse Ctrl+Alt+Space (⌃⌥⌘Space en Mac) mientras GladOffice está en marcha y escriba lo que quiera o suelte un archivo. El archivo nuevo se escribe junto al anterior. Configuración › **Barra rápida** cambia el atajo o la desactiva."
+        },
+        {
+          "text": "**Convertir con GladOffice…** está en el menú del botón derecho de los archivos en Windows (en Windows 11, dentro de **Mostrar más opciones**) y, con el `.deb`, en los gestores de archivos de KDE y Cinnamon."
+        },
+        {
+          "text": "En una presentación, **Mando con el móvil** convierte un teléfono de la misma red en un mando a distancia con sus notas y un puntero láser ([Presentación](apps/slides))."
         }
       ]
     },
