@@ -23,6 +23,9 @@ export interface GraphBox extends Rect {
 }
 
 export interface GraphLink {
+  /** `line:<node>`, or `line:<node>><target>` for one that is not the link into its node; `''` for
+   * a second one between the same two (docs/spec/diagrams.md, Files) */
+  id: string
   from: string
   to: string
   fromSide: Side

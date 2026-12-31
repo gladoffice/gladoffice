@@ -15,7 +15,14 @@ import {
   type DiagramOp,
   type NodeGeometry,
 } from '@gladoffice/diagram-core'
-import type { CanvasElement, GroupElement, ImageElement, ShapeElement, TextElement } from '../types'
+import type {
+  CanvasElement,
+  GroupElement,
+  ImageElement,
+  LineElement,
+  ShapeElement,
+  TextElement,
+} from '../types'
 import { uid } from '../utils/id'
 import { createImage, createLine, createShape, createText } from '../utils/factory'
 import { replaceRange } from '../text/runs'
@@ -57,7 +64,12 @@ const SHAPE_IDS: Record<NodeGeometry, string> = {
   polygon: 'rect',
 }
 
-type Parts = { shape?: ShapeElement; text?: TextElement; picture?: ImageElement }
+type Parts = {
+  shape?: ShapeElement
+  text?: TextElement
+  picture?: ImageElement
+  line?: LineElement
+}
 
 /** each node's children, found by id through `diagramParts` (so z-order does not matter) */
 function partsOf(group: DiagramGroup): Map<string, Parts> {
@@ -70,6 +82,7 @@ function partsOf(group: DiagramGroup): Map<string, Parts> {
     if (c.type === 'shape') p.shape = c
     else if (c.type === 'text') p.text = c
     else if (c.type === 'image') p.picture = c
+    else if (c.type === 'line') p.line = c
     out.set(node, p)
   }
   return out
@@ -88,7 +101,18 @@ function retext(el: TextElement, text: string): void {
 }
 
 /** what a node's place and kind say of its children; the rest of an element is its look */
-const PLACED = new Set(['id', 'x', 'y', 'width', 'height', 'rotation', 'text', 'fontSize', 'src'])
+const PLACED = new Set([
+  'id',
+  'x',
+  'y',
+  'width',
+  'height',
+  'rotation',
+  'text',
+  'fontSize',
+  'src',
+  'connector',
+])
 /** what a new layout gives a child again */
 const LAYOUT_LOOK = new Set([
   'shapeId',
@@ -96,6 +120,7 @@ const LAYOUT_LOOK = new Set([
   'fill',
   'stroke',
   'strokeWidth',
+  'endCap',
   'color',
   'align',
   'fontFamily',
@@ -148,17 +173,24 @@ function drawGraph(
 ): { children: CanvasElement[]; parts: Record<string, string> } {
   const partOf = (part: string, type: string) => {
     const p = previous.get(part)
-    return p?.[type === 'image' ? 'picture' : (type as 'shape' | 'text')]
+    return p?.[type === 'image' ? 'picture' : (type as 'shape' | 'text' | 'line')]
   }
   const idOf = (part: string, type: string) => partOf(part, type)?.id
   const given = new Map(
     was ? graphParts(was, width, height, look, idOf).map(({ el }) => [el.id, el] as const) : [],
   )
   const parts: Record<string, string> = {}
+  /** the widths the kept links have, by the layout's own for them */
+  const widths = new Map<number, Set<number>>()
+  const added: LineElement[] = []
   const children = graphParts(diagram, width, height, look, idOf).map(({ el, part }) => {
     parts[el.id] = part
     const old = partOf(part, el.type)
-    if (!old) return el
+    if (!old) {
+      if (el.type === 'line') added.push(el)
+      return el
+    }
+    const usual = el.type === 'line' ? el.strokeWidth : 0
     const first = given.get(old.id) as unknown as Record<string, unknown> | undefined
     const own = Object.entries(old).filter(([key, value]) =>
       PLACED.has(key)
@@ -174,8 +206,15 @@ function drawGraph(
       next.text = old.text
       retext(next, text)
     }
+    if (next.type === 'line')
+      widths.set(usual, (widths.get(usual) ?? new Set()).add(next.strokeWidth))
     return next
   })
+  // a group made larger or smaller keeps its lines' widths: a new link is as wide as the others
+  for (const line of added) {
+    const same = widths.get(line.strokeWidth)
+    if (same?.size === 1) line.strokeWidth = [...same][0]!
+  }
   return { children, parts }
 }
 

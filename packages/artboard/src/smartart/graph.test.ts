@@ -302,6 +302,42 @@ describe('mind maps and flowcharts on a page', () => {
     expect(g.children.filter((c) => c.hidden)).toHaveLength(3)
   })
 
+  it('a link keeps its own colour and width', () => {
+    const line = (part: string) =>
+      of<LineElement>('line').find((l) => group().diagramParts![l.id] === part)!
+    add('mind-map', 'Root\n  A\n    a1\n  B')
+    const was = line('line:n3')
+    editor.updateElements([was.id], { stroke: '#ff0000', strokeWidth: 9 })
+    act('add', 'n4')
+    act({ moveTo: 'n4' }, 'n3')
+    expect(line('line:n3')).toMatchObject({ id: was.id, stroke: '#ff0000', strokeWidth: 9 })
+    expect(line('line:n3').connector!.start!.id).toBe(shape('n4').id)
+    // the links nobody touched keep the layout's look
+    expect(line('line:n5').stroke).not.toBe('#ff0000')
+    // a line is of no node: the panel acts on the root, a drag moves the diagram
+    expect(diagramOf(editor.page.elements, was.id)!.nodeId).toBe('n1')
+    act('collapse', 'n4')
+    act('expand', 'n4')
+    expect(line('line:n3')).toMatchObject({ id: was.id, stroke: '#ff0000', strokeWidth: 9 })
+  })
+
+  it('a link that is not the way into a step keeps its look, and a new one is as wide', () => {
+    const line = (part: string) =>
+      of<LineElement>('line').find((l) => group().diagramParts![l.id] === part)!
+    add('flowchart-down', '(Start)\nPack\nGood? -> [No] Pack\n(End)')
+    editor.updateElements(
+      of<LineElement>('line').map((l) => l.id),
+      { strokeWidth: 7 },
+    )
+    editor.updateElements([line('line:n3>n2').id], { stroke: '#ff0000' })
+    act('add', 'n2')
+    expect(line('line:n3>n2')).toMatchObject({ stroke: '#ff0000', strokeWidth: 7 })
+    expect(of<LineElement>('line').map((l) => l.strokeWidth)).toEqual([7, 7, 7, 7, 7])
+    // another layout gives all its look
+    act({ layout: 'mind-map' }, 'n2')
+    expect(of<LineElement>('line').some((l) => l.endCap === 'triangle')).toBe(false)
+  })
+
   it('only nodes outside a branch can take it', () => {
     add('mind-map', 'Root\n  A\n    a1\n  B')
     expect(takers(group() as DiagramGroup, 'n2').map((t) => t.node)).toEqual(['n1', 'n4'])

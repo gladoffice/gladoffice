@@ -65,6 +65,12 @@ describe('mind maps and flowcharts', () => {
         'n5>n6',
       ])
       expect(out.labels.map((l) => l.text).sort()).toEqual(['+2', 'No'])
+      expect(out.links.map((l) => l.id).sort()).toEqual([
+        'line:n2',
+        'line:n5',
+        'line:n5>n3',
+        'line:n6',
+      ])
     }
   })
 

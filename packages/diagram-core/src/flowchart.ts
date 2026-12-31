@@ -236,6 +236,7 @@ function drawLinks(
   const graph: Graph = { boxes, links: [], labels }
   const drawn: (Drawn & { label?: { id: string; text: string }; order: number[] })[] = []
   const add = (
+    id: string,
     from: number,
     to: number,
     r: { points: Point[]; fromSide: Side; toSide: Side; vertical: boolean },
@@ -252,6 +253,7 @@ function drawLinks(
     const ids = { from: nodes[from]!.id, to: nodes[to]!.id, fromSide: r.fromSide, toSide: r.toSide }
     drawn.push({ ...ids, points, ...(label ? { label } : {}), order })
     graph.links.push({
+      id: graph.links.some((l) => l.id === id) ? '' : id,
       ...ids,
       kind: straight ? 'straight' : 'elbow',
       points,
@@ -273,8 +275,10 @@ function drawLinks(
     const k = vertical ? 1 : 0
     const [start, end] = [sideOf(boxes[f.from]!, fromSide), sideOf(boxes[f.to]!, toSide)]
     const lane = turned ? end[k] - 1.5 : f.branch ? start[k] + STEP / 2 : end[k] - STEP / 2
+    const [from, to] = [nodes[f.from]!.id, nodes[f.to]!.id]
     const label = f.labelled ? nodes[f.to]!.label : undefined
     add(
+      f.labelled ? `line:${to}` : `line:${from}>${to}`,
       f.from,
       f.to,
       {
@@ -285,7 +289,7 @@ function drawLinks(
         toSide,
         vertical,
       },
-      label ? { id: `label:${nodes[f.to]!.id}`, text: label } : undefined,
+      label ? { id: `label:${to}`, text: label } : undefined,
       [2, 0, 1],
     )
   }
@@ -293,10 +297,9 @@ function drawLinks(
     for (const l of node.links ?? []) {
       const to = at.get(l.to)
       if (to === undefined || to === i) continue
-      const text = l.label
-        ? { id: `link:${node.id}>${(l as ShownLink).of ?? l.to}`, text: l.label }
-        : undefined
-      add(i, to, route(boxes[i]!, boxes[to]!, boxes, drawn), text, [0, 1, 2])
+      const ends = `${node.id}>${(l as ShownLink).of ?? l.to}`
+      const text = l.label ? { id: `link:${ends}`, text: l.label } : undefined
+      add(`line:${ends}`, i, to, route(boxes[i]!, boxes[to]!, boxes, drawn), text, [0, 1, 2])
     }
   const lines = drawn.flatMap((d) => segmentsOf(d.points))
   for (const d of drawn) {

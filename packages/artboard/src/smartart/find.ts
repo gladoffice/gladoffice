@@ -6,11 +6,12 @@ import type { CanvasElement, GroupElement } from '../types'
 
 export type DiagramGroup = GroupElement & { diagram: Diagram }
 
-/** the node a child of a diagram group draws (a label: whose link it is on), if any */
+/** the node a child of a diagram group draws (a label: whose link it is on), if any: a link's line
+ * draws none */
 export function nodeOfChild(group: DiagramGroup, childId: string): string | undefined {
   const parts = group.diagramParts ?? {}
   const part = Object.hasOwn(parts, childId) ? parts[childId] : undefined
-  return part?.replace(/^(?:label|link|more):([^>]+).*$/, '$1')
+  return part?.replace(/^(?:label|link|more):([^>]+).*$|^line:.*$/, '$1')
 }
 
 const linesOf = (text: string) =>

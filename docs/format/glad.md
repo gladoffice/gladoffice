@@ -502,7 +502,8 @@ draw it are `hidden`. `kind`, `label` and `links` are a flowchart's: `kind` is `
 `{to, label?}`, links to other nodes by id ([docs/spec/diagrams.md](../spec/diagrams.md)).
 `diagramParts` maps a child's id to the id of the node it draws, to `label:<node>` or
 `link:<node>><target>` for the text on a link, to `more:<node>` for the number of nodes a
-collapsed one hides, or to `""` for a connector; a child it does not
+collapsed one hides, to `line:<node>` for the line into a node or
+`line:<node>><target>` for another one, or to `""` for a line of the other layouts; a child it does not
 name is the user's own. The
 children are ordinary elements, so a reader that only draws may ignore both fields
 ([docs/spec/smartart.md](../spec/smartart.md)).

@@ -85,8 +85,10 @@ box's height or a fourteenth of its width; it has no smallest size: a large diag
   each text has the direction of its own letters; Docs writes them all left to right.
 - **Look:** the document's theme: accents, the page's own light or dark ground, the minor font. A
   main shape is filled with its accent and has white or black text, whichever reads better; the
-  others have a tint of it. The other ten layouts keep Office's colours. A node's look that the
-  user changed stays; a look the layout gave follows the node's new place or kind.
+  others have a tint of it. The other ten layouts keep Office's colours. A node's or a link's look
+  that the user changed stays; a look the layout gave follows the node's new place or kind. A link
+  keeps its look while the node it goes into is there (a flowchart's other links: while both its
+  nodes are). A new link is as wide as the others when these all have one width.
 
 ## Editing
 
@@ -148,7 +150,8 @@ list show kinds, labels and links.
   read-only with every shape in place. A connector may have `bend`: where its middle segment
   crosses, as a share of the way from start to end (absent: 0.5; below 0 or above 1 it runs round
   the outside). Label boxes are named in `diagramParts` as `label:<node>` and
-  `link:<node>><target>`, the number of hidden nodes as `more:<node>`.
+  `link:<node>><target>`, the number of hidden nodes as `more:<node>`, the lines as `line:<node>` (the link into that
+  node) and `line:<node>><target>`.
 - **PowerPoint:** a group of shapes, each with its text box over it as in a SmartArt's drawing,
   and PowerPoint connectors joined to the shapes (`stCxn`, `endCxn`; `bend` is `adj1`). PowerPoint has no such SmartArt, so the outline is not
   in the file, the export says so (`smartart-shapes`), and the file opens here as a group of shapes.
@@ -161,8 +164,7 @@ list show kinds, labels and links.
 
 Notes and icons on nodes, swimlanes, free
 places, Mermaid text, an outline kept in `.pptx`, a node's text inside its PowerPoint shape, theme
-colours for a diagram in Docs. A connector's own colour or width is lost at the next change of the
-diagram, as in SmartArt.
+colours for a diagram in Docs.
 
 ## Acceptance
 
@@ -189,7 +191,7 @@ while has its shapes again`, `right-to-left texts have the direction of their le
 diagram takes a font that draws its script`, `Tab, Enter and Delete add and remove nodes in one step each`, `the arrow
 keys on a node move the diagram`, `a branch is carried to another node by keyboard in one step`,
 `only nodes outside a branch can take it`,
-`a collapsed branch keeps its own look and text`, `the outline dialog's text is one step`, `a flowchart survives a .glad
+`a collapsed branch keeps its own look and text`, `a link keeps its own colour and width`, `the outline dialog's text is one step`, `a flowchart survives a .glad
 save and open`, `the design ops make and edit a flowchart`.
 
 packages/pptx-artboard/tests/graph-diagram.test.ts: `a flowchart is shapes with text and joined

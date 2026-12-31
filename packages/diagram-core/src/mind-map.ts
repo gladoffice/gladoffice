@@ -82,6 +82,7 @@ export function mindMap(nodes: readonly DiagramNode[], hides: ReadonlyMap<string
     const [from, to] = [boxes.get(i)!, boxes.get(k)!]
     const [fromSide, toSide] = dir > 0 ? ([RIGHT, LEFT] as const) : ([LEFT, RIGHT] as const)
     graph.links.push({
+      id: `line:${to.node.id}`,
       from: from.node.id,
       to: to.node.id,
       fromSide,
