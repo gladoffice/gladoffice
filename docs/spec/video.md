@@ -765,8 +765,8 @@ video, with a short fade out`, `music that ended with the video follows it when 
 video gets longer or shorter`, `other clips keep their times when the video's length
 changes`; (`components/video/Timeline.test.ts`) `the tracks after the last scene are
 dimmed`.
-  - Sound effects: a popover of the built-in sounds by the Animate panel's names, sorted in
-    the UI language, a ▶ per row (`previewSound`); a click adds the sound's clip as long as
+  - Sound effects: a popover of the common built-in sounds and the document's own
+    (sound-effects.md, Menus), sorted in the UI language, then Sound library…, a ▶ per row (`previewSound`); a click adds the sound's clip as long as
     the sound; a loop sound (sound-effects.md, SFX1) is a looped clip, so lengthening it
     repeats it. Upload audio adds the file as it is (any lane, as the file's audio type).
   - Voice: Record asks for the microphone (only then), counts 3, 2, 1, then records with
@@ -1979,7 +1979,7 @@ camera or transition variety`).
     and `DISSECTION.md` A 8-9), section 3 in the same four lines:
   - **the rule** (owner's words): library music or a built-in sound only where it fits really
     well; otherwise the AI composes the score on the anchor table with the music tools and
-    builds the effects from the 101 built-in sounds (there is no synthesiser op);
+    builds the effects from the built-in sounds (there is no synthesiser op);
   - **a score of its own in seven steps**: the pulse is the greatest common divisor of the
     anchor times; the gaps between hits become bars of eighths (5/8 as 2+3, 6/8 as 3+3, short
     gaps a second group), so cuts land on downbeats; an off-grid lock-up gets a ritardando bar

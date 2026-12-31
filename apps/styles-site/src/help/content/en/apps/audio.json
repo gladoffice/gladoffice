@@ -140,11 +140,11 @@
     {
       "glyph": "sparkles",
       "title": "Built-in sound effects",
-      "text": "The **Sound effects** button lists 101 built-in sounds with their lengths. Play one to hear it, or choose it to put it in as a clip at the cursor, in one undo step. **Sound library…** opens the whole library, sorted into eight categories, with search. A `.gladsound` file holds a sound as a recipe; its **Sound layers** panel changes the tone, noise and pitch of each layer.",
+      "text": "The **Sound effects** button lists 22 common built-in sounds with their lengths. Play one to hear it, or choose it to put it in as a clip at the cursor, in one undo step. **Sound library…** opens the whole library, sorted into categories, with search. A `.gladsound` file holds a sound as a recipe; its **Sound layers** panel changes the tone, noise and pitch of each layer.",
       "src": [
         "docs/spec/audio.md › Editor › Sound effects",
         "docs/spec/sound-effects.md › Audio editor",
-        "packages/music-core/src/sfx/ids.ts (22 + 79 SFX1)",
+        "packages/music-core/src/sfx/ids.ts (COMMON_SFX)",
         "apps/audio/src/locales/en.ts soundEffects soundLibrary",
         "apps/audio/src/sound-library/locales/en.ts",
         "docs/spec/sound-effects.md › .gladsound documents"

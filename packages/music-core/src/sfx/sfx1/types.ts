@@ -7,20 +7,9 @@
  */
 import type { Random } from '../../synth/prng'
 import type { Signal } from '../dsp'
+import type { SfxCategory } from '../list'
 
-/** the library's categories: the seven of ids.ts plus `ambience` (new with SFX1) */
-export const SFX1_CATEGORIES = [
-  'interface',
-  'transitions',
-  'nature',
-  'objects',
-  'people',
-  'music',
-  'cartoon',
-  'ambience',
-] as const
-
-export type Sfx1Category = (typeof SFX1_CATEGORIES)[number]
+export type Sfx1Category = SfxCategory
 
 /** who writes the SFX1 recipes */
 export const SFX1_AUTHOR = 'GPT 6.2 Astra xhigh'

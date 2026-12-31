@@ -39,13 +39,14 @@ const IN_APP_RESULT: [string, string][] = [
   ['apply_template', 'design_apply_template'],
   ['write_content', 'design_write'],
   ['picture_search', 'design_pictures'],
+  ['sound_search', 'guide("audio", "sounds") with query'],
 ]
 
 /** A tool's name in a sentence, not one in a path: a file may be called read_notes.docx. */
 const inText = (name: string) => new RegExp(`(?<![\\w./\\\\-])${name}(?![\\w/\\\\-]|\\.\\w)`, 'g')
 
 const IN_APP_NAME =
-  /_context|read_(?:blocks|revisions|notes)|check_accessibility|template_search|apply_template|write_content|picture_search/
+  /_context|read_(?:blocks|revisions|notes)|check_accessibility|template_search|apply_template|write_content|picture_search|sound_search/
 
 /** Placeholders for inline JSON and text, written `[…]` and `"…"` (callText). */
 const INLINE_JSON = '\u0000json\u0000'

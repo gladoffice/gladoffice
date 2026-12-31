@@ -6,6 +6,7 @@
 
 ### Breaking
 
+- The schemas and refusals of the `sound` fields (`design apply`, `slides apply`, `audio apply` and their MCP tools) no longer list the built-in sounds' ids: `sound` is a string, and an unknown id is refused with the nearest one. `guide audio sounds --query "door"` (MCP `guide` with topic `sounds` and `query`) finds ids by words or category, with each sound's length, peak and band; `guide audio sound` keeps the synthesizer's recipes only. The ids themselves are unchanged.
 - `convert` never writes over a file it reads, by name or through a link, with `--force` too: a PDF's or design's numbered pages take another name (`a-2-01.png`), any other such output is refused (`invalid_argument`).
 - `convert … --srt` (MCP `srt`) writes `subtitles-<name>.srt` beside a video with burned captions (`detail.srt` names it): VLC and mpv loaded `<name>.srt` by itself and showed the captions twice. With `--no-captions` it is `<name>.srt` as before, for the player to load. A `<name>.srt` left beside a video with burned captions is named by the warning `subtitle_file_beside`.
 - `sheet apply` (MCP `sheet_apply`): `moveRange` now cuts and pastes, including across sheets and onto overlapping cells. References follow the moved cells. Merged cells go with them; a move that would split a merge is refused. Use `copyRange` to shift relative references.

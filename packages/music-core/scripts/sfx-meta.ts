@@ -8,7 +8,7 @@
  */
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { renderSfx, SFX_IDS } from '../src/sfx/index'
+import { loadSfx, renderSfx, SFX_IDS } from '../src/sfx/index'
 import { peakFrame } from '../src/sfx/measure'
 import { fft } from '../src/synth/spectral/noise'
 
@@ -70,6 +70,7 @@ export function soundMeta(x: Float32Array, rate: number): SoundMeta {
 const fixed = (n: number) => Number(n.toFixed(3))
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  await loadSfx(SFX_IDS)
   const lines = SFX_IDS.map((id) => {
     const m = soundMeta(renderSfx(id, META_RATE, { cache: false }), META_RATE)
     const key = /^[a-z][a-zA-Z0-9]*$/.test(id) ? id : `'${id}'`

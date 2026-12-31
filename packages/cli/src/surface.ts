@@ -108,6 +108,14 @@ const IN_APP: [string, Wording][] = [
   ['; use pdf_text_insert to add text to the page content itself', ''],
   // the image editor's library search (its op notes name the app's tool)
   ['picture_search', { cli: '`gladoffice design pictures`', mcp: 'design_pictures' }],
+  // the built-in sounds' search, named by the design and audio ops
+  [
+    'sound_search',
+    {
+      cli: '`gladoffice guide audio sounds --query <words>`',
+      mcp: 'guide("audio", "sounds") with query',
+    },
+  ],
   // the design critic's guide: measuring needs the browser's fonts, which only the app has
   [' (measure_text first)', ''],
   // the design critic's colour advice: the app's restyle_design is no tool outside it

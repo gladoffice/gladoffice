@@ -508,10 +508,12 @@ export interface SaveFormat {
 
 /** The shell's libraries (docs/spec/libraries.md, 1). */
 export type LibraryId = 'templates' | 'pictures' | 'svg-assets' | 'sounds' | 'music'
-/** How a library is opened from an editor: `insert` to insert here, `into` the page's background */
+/** Where a chosen item goes: a picture into the page's background, a sound into the effect that asked */
+export type LibraryInto = 'background' | 'effect'
+/** How a library is opened from an editor: `insert` to insert here, `into` a place of its own */
 export interface LibraryOpenOptions {
   insert?: boolean
-  into?: 'background'
+  into?: LibraryInto
 }
 /** An item a library in insert mode hands its editor (docs/spec/libraries.md, 5). */
 export type LibraryInsertItem =
@@ -530,7 +532,7 @@ export type LibraryInsertItem =
   /** an SVG asset's file and, for a library asset, its pack (svg-asset-library.md, 13 Provenance) */
   | { library: 'svg-assets'; file: OfficeFile; pack?: string }
   /** a built-in sound (an SfxId) and its name in the interface language */
-  | { library: 'sounds'; sound: string; name: string }
+  | { library: 'sounds'; sound: string; name: string; into?: 'effect' }
   /**
    * a template of the tab's own editor and the language its preview chose (a code of its
    * Language list): the editor asks how to use it, as its Templates panel does

@@ -20,7 +20,7 @@ import { renderVoice } from '../src/synth/voice-render'
 import { mulberry32 } from '../src/synth/prng'
 import { fft } from '../src/synth/spectral/noise'
 import { loadDataFromDisk } from '../src/synth/data-disk'
-import { SFX_IDS, renderSfx } from '../src/sfx'
+import { SFX_IDS, loadSfx, renderSfx } from '../src/sfx'
 
 /** the rate every fingerprint renders at: half the synthesizer's, twice as fast */
 const SR = 22_050
@@ -96,11 +96,12 @@ function instrumentSound(preset: InstrumentPreset): Float64Array {
 }
 
 /** every instrument (`instrument:<preset>`) and sound effect (`sfx:<id>`) fingerprint */
-export function soundFingerprints(): Record<string, Fingerprint> {
+export async function soundFingerprints(): Promise<Record<string, Fingerprint>> {
   loadDataFromDisk()
   const out: Record<string, Fingerprint> = {}
   for (const preset of PRESET_NAMES)
     out[`instrument:${preset}`] = fingerprint(instrumentSound(preset))
+  await loadSfx(SFX_IDS)
   for (const id of SFX_IDS) out[`sfx:${id}`] = fingerprint(renderSfx(id, SR, { cache: false }))
   return out
 }
@@ -149,7 +150,7 @@ if (import.meta.main) {
   } catch {
     // no baseline yet: every id is new
   }
-  const now = soundFingerprints()
+  const now = await soundFingerprints()
   const changed = soundChanges(released, now)
   if (changed.length) {
     console.error(`${changed.length} released sound(s) changed:\n${changed.join('\n')}\n${RULE}`)

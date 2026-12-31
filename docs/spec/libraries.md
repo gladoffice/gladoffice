@@ -59,7 +59,9 @@ library view (music-library.md). Nothing is copied (`bun run check:duplicates`).
   into that tab (5), and with `insert`, `into=background` when the picture is for the page's
   background. These come after the library's own parameters, in this order. The former
   `from=<tabId>` is read as `new=<tabId>` and the address rewritten at once (the music
-  library's too). `into=background` belongs to the image library only. A `new` or `insert`
+  library's too). `into=background` belongs to the image library only, and `into=effect` (the
+  sound is for the animation or transition whose Sound row opened the library) to the sound
+  library only. A `new` or `insert`
   naming a tab that is not open (a reloaded page, a shared link) is dropped, and the library
   behaves as opened from Home. The template gallery and the music library take the same
   `new` (they share the code that reads and writes it) but have no mode dropdown.
@@ -279,24 +281,53 @@ gallery filter select (`GalleryFilterSelect`), named "When you choose an item"
 
 ## 4. The sound library
 
-The 101 built-in sounds (sound-effects.md, Sounds; 22, then the 79 of SFX1) are a library.
+The built-in sounds (sound-effects.md: 22, the 79 of SFX1, then the later groups) are a library.
 
-- **Manifest:** each row of `SFX` (`packages/music-core/src/sfx/ids.ts`) has a `category`
+- **Manifest:** each row of `SFX` (`packages/music-core/src/sfx/list.ts`) has a `category`
   and `tags` (English search words). `SFX_CATEGORIES` lists the categories in rail order:
 
-  | id            | Sounds                                    |
-  | ------------- | ----------------------------------------- |
-  | `interface`   | click, pop, coin, success, sparkle        |
-  | `transitions` | whoosh, push, arrow, page-turn            |
-  | `nature`      | breeze, wind                              |
-  | `objects`     | camera, cash-register, typewriter, hammer |
-  | `people`      | applause                                  |
-  | `music`       | chime, drum-roll                          |
-  | `cartoon`     | boing, record-scratch, thud, laser        |
-  | `ambience`    | (SFX1 only)                               |
+  | id                 | Sounds                                                       |
+  | ------------------ | ------------------------------------------------------------ |
+  | `interface`        | click, pop, coin, success, sparkle                           |
+  | `transitions`      | whoosh, push, arrow, page-turn                               |
+  | `nature`           | breeze, wind; weather, water, fire                           |
+  | `animals`          | pets, farm and wild animals, birds, insects                  |
+  | `people`           | applause; the body, voices without words, crowds             |
+  | `home`             | doors, bathroom, cleaning, tools of the house                |
+  | `kitchen`          | cooking, dishes, appliances                                  |
+  | `objects`          | camera, cash-register, typewriter, hammer; paper, materials  |
+  | `vehicles`         | cars, trains, boats, planes                                  |
+  | `machines`         | motors, factory, office and digital machines                 |
+  | `sport`            | balls, rackets, whistles, gym                                |
+  | `games`            | jumps, power-ups, menus, board and card games                |
+  | `music`            | chime, drum-roll; percussion, stings                         |
+  | `cartoon`          | boing, record-scratch, thud, laser                           |
+  | `science-fiction`  | lasers, robots, computers, space                             |
+  | `horror-and-magic` | tension, ghosts, spells, sparkles                            |
+  | `ambience`         | places: room tone, café, office, city traffic, forest, beach |
 
-  The table names the first 22; SFX1 adds sounds to every category and brings `ambience`
-  (sound-effects.md, SFX1, its table).
+  The named ones are of the first 22. A category without a sound is not in the rail.
+
+  A later sound's category is the first line that fits. What makes the sound counts, not
+  its use, except in 4, 12, 15 and 16:
+
+  1. `ambience`: a place one is in, several kinds of source together
+  2. `animals`: animals and nothing else, one or many
+  3. `science-fiction`: a machine or a force that does not exist
+  4. `horror-and-magic`: by its effect: made to frighten, or a spell
+  5. `games`: an event of a video game, or a board, card or dice game
+  6. `sport`: a sport's ball, tool, signal or crowd
+  7. `vehicles`: what drives, sails or flies, with its doors, horn, siren and warnings
+  8. `kitchen`: food, drink, dishes and kitchen appliances
+  9. `home`: other fixtures, appliances and alarms of a house, its doors and floors
+  10. `machines`: other motors and powered devices, of a workshop, factory, office or shop
+  11. `people`: a body or a voice
+  12. `cartoon`: a comic exaggeration
+  13. `music`: an instrument, a beat or a sting of notes
+  14. `nature`: weather, water, fire, ground and plants
+  15. `interface`: a tone with no real source that answers an action
+  16. `transitions`: a whoosh, riser, hit or glitch with no real source
+  17. `objects`: any other thing that is handled, dropped or broken
 
   A test keeps every sound in exactly one known category, with at least one tag.
 
@@ -311,8 +342,9 @@ The 101 built-in sounds (sound-effects.md, Sounds; 22, then the 79 of SFX1) are 
   heading **Sound library**; the rail lists the categories with their counts, All
   first; the search box; the grid's cards show the name, the length and a ▶ button that plays
   the sound once (■ while it plays; one at a time; closing stops it); a click on the card or
-  Enter chooses. Its strings are a dictionary of its own (`src/sound-library/locales/`),
-  loaded with the view; sound names come from `soundLabelsIn` (the artboard's sound labels).
+  Enter chooses. The cards show a page at a time, more as the grid nears its end, as the SVG
+  asset picker's do. Its strings are a dictionary of its own (`src/sound-library/locales/`),
+  loaded with the view; sound names come from `soundLabelsIn` (sound-effects.md, Names).
 - **A sound as a new document** (3, 2): a new Audio tab whose document is the sound rendered
   at 48 kHz (`soundFile(id)`, the same rendering as the Audio editor's Sound effects insert),
   named after the sound.
@@ -356,7 +388,9 @@ The design editors (Design, Slides, Website & App, Video):
   (svg-asset-library.md, 13);
 - a **sound**: in Design, Slides and Website & App an audio element (as Insert audio, the
   sound rendered as a WAV file named after the sound); in Video a clip on the sound effects
-  lane at the playhead (as Add a sound effect).
+  lane at the playhead (as Add a sound effect). With `into: 'effect'` (the Animate panel's
+  Sound menu opened the library) it becomes that row's transition or effect sound instead;
+  refused when the row is gone;
 - a **template** (owner decisions, 2026-11-21 and 2026-12-05): a template of the tab's own
   editor goes to that editor, which opens its own template library on that template's
   preview page (`ui.templateLibrary = { id, lang }`; editors/design.md, Template library in
@@ -374,6 +408,7 @@ The design editors' controls:
 | **Image library**                      | Elements panel, a **Libraries** section at its top                                                                                                    | Pictures, insert             | `panel.elements.Image library`                                              |
 | **SVG asset library** (when SVG is on) | Elements panel, Libraries section                                                                                                                     | SVG assets, insert           | `panel.elements.SVG vector asset library`                                   |
 | **Sound library**                      | Elements panel, Video and audio section (Design, Slides, Website & App); in Video, the sound effects lane's Add a sound effect menu, after the sounds | Sounds, insert               | `panel.elements.Sound effects library`, `video.audio.Sound effects library` |
+| **Sound library…**                     | Animate panel, at the end of a Sound menu (sound-effects.md, Menus)                                                                                   | Sounds, insert, effect       | `animate.Sound effects library`                                             |
 | **Choose from image library**          | Format Background, under Insert image                                                                                                                 | Pictures, insert, background | `format.background.Choose from image library`                               |
 
 - The **Uploads** panel no longer holds the SVG assets (its toggle and compact picker go);
@@ -409,11 +444,11 @@ style-name matches, in the browser and picture_search`
 // @gladoffice/platform
 type LibraryId = 'templates' | 'pictures' | 'svg-assets' | 'sounds' | 'music'
 type LibraryInsertId = 'pictures' | 'svg-assets' | 'sounds'
-interface LibraryOpenOptions { insert?: boolean; into?: 'background' }
+interface LibraryOpenOptions { insert?: boolean; into?: LibraryInto } // 'background' | 'effect'
 type LibraryInsertItem =
   | { library: 'pictures'; file: OfficeFile; name?: string; into?: 'background'; pixelated?: true } // the picture's bytes and title; pixel art
   | { library: 'svg-assets'; file: OfficeFile; pack?: string } // the asset's SVG file and pack
-  | { library: 'sounds'; sound: string; name: string } // an SfxId and its name in the UI language
+  | { library: 'sounds'; sound: string; name: string; into?: 'effect' } // an SfxId and its name in the UI language
   | { library: 'templates'; id: string; lang: string } // a template and its preview's language
 EditorContext.openLibrary?(library: LibraryId, options?: LibraryOpenOptions): void
 type LibraryApply = () => boolean // the synchronous insert; true when it went in
@@ -421,7 +456,7 @@ EditorHandle.insertLibraryItem?(item: LibraryInsertItem): LibraryApply | false |
 // @gladoffice/platform/library-insert: the one write gate
 deliverLibraryItem(handle: EditorHandle, item: LibraryInsertItem, writable: () => boolean): Promise<boolean>
 // apps/web protocol
-EditorToShell: { type: 'open-library'; library: LibraryId; insert?: boolean; into?: 'background' }
+EditorToShell: { type: 'open-library'; library: LibraryId; insert?: boolean; into?: LibraryInto }
 ShellToEditor: { type: 'library-insert'; item: LibraryInsertItem; id: string }
 EditorToShell: { type: 'library-ready'; id: string } // a frame prepared it: may it run?
 ShellToEditor: { type: 'library-commit'; id: string; run: boolean } // the shell's lock now
@@ -440,7 +475,7 @@ library browser; the Image editor has no browser of its own since 2026-12-03),
 `onpick(item)` and `headingAside` (a snippet the gallery frame shows at the right of its
 heading: the mode dropdown, 3); `PictureBrowser` also takes the address's `type` and reports
 it in `onView`. The address's origin is `LibraryOrigin { new?: string; insert?: string;
-into?: 'background' }`.
+into?: LibraryInto }`.
 
 ## 8. Browse order (owner decision, 2026-11-23)
 
@@ -497,7 +532,7 @@ templates and from data each library already has, counted at build time.
   templates, so a new or changed template moves its items on the next build.
 
 **Not here:** the CLI and the MCP server list no library without a query (`design pictures`
-needs a topic, `svg_asset_search` a query; there is no sound listing), and the in-app
+needs a topic, `svg_asset_search` a query; `guide audio sounds` gives the categories), and the in-app
 `picture_search` without a query ranks pictures for a frame; their orders are unchanged.
 
 ## 9. Search in any language (owner decision, 2026-11-30)

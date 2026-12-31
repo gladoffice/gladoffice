@@ -108,6 +108,16 @@ it('unknown parameters and a tab that is not open are dropped', () => {
   })
   expect(parse('#/sound-lib?new=closed-tab')).toEqual({ library: 'sounds' })
   expect(parse('#/sound-lib?insert=closed-tab&into=background')).toEqual({ library: 'sounds' })
+  // each place takes from its own library: an effect a sound, the background a picture
+  expect(parse('#/sound-lib?insert=tab-1&into=effect')).toEqual({
+    library: 'sounds',
+    insert: 'tab-1',
+    into: 'effect',
+  })
+  expect(parse('#/image-lib?insert=tab-1&into=effect')).toEqual({
+    library: 'pictures',
+    insert: 'tab-1',
+  })
   // `into` only goes with `insert`
   expect(parse('#/image-lib?new=tab-1&into=background')).toEqual({
     library: 'pictures',

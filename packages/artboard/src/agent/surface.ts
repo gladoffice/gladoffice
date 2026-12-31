@@ -76,7 +76,7 @@ import { needsPictures } from './picture-ops'
 import { hostData } from './batch-host'
 import { designGate, type CountedDesign } from './changes'
 import { designCheck } from './design-check'
-import { attachedSound, giveLengths, inlineAttachments } from './attachments'
+import { attachedSound, giveLengths, inlineAttachments, searchSounds } from './attachments'
 import { sampleTextOf, wordsOf } from './sample-text'
 import { pageTexts } from './design-review'
 import { hiddenTexts } from './critic'
@@ -794,6 +794,8 @@ export function createArtboardAgentSurface(
             summary: t('Found {count} SVG assets', { count: found.assets.length }),
           }
         }
+        case 'sound_search':
+          return searchSounds(input)
         case 'svg_asset_insert': {
           const asset = await findSvgAsset(await svgSamples(), input.asset, locale.current)
           if ('error' in asset) return rejected(asset, 'Rejected')

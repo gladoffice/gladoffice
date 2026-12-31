@@ -37,9 +37,7 @@ describe('placed and synthesized sounds', () => {
   it('the op schema lists the recipes and their parameters', () => {
     expect(SYNTH_RECIPE_NAMES).toEqual([...SYNTH_RECIPES])
     // the hosts pass the full parameters; the editor's own catalogue keeps a plain object
-    const entry = audioOpCatalogBody([], [], soundGuide(undefined, [])).ops.find(
-      (e) => e.op === 'insertSynth',
-    )!
+    const entry = audioOpCatalogBody([], soundGuide([])).ops.find((e) => e.op === 'insertSynth')!
     expect(Object.keys(entry.schema!.properties!.params!.properties!).sort()).toEqual(
       [...SYNTH_PARAM_NAMES].sort(),
     )
