@@ -148,6 +148,10 @@ export function applyTableValue(
           ? 0
           : Math.max(0, Math.round((sectionContentWidthPx - positionedWidthPx) * 15))
         : signedTwips(value.positionXCm)
+    const was = tableValueOf(tableAttrs)
+    // a side or an edge by keyword stays until the person sets another place
+    const isXKept = value.wrap === was.wrap && value.positionXCm === was.positionXCm
+    const isYKept = value.wrap !== 'none' && value.positionYCm === was.positionYCm
     const keepFloatSuppressed = value.floatSuppressed && value.wrap !== 'none'
     Object.assign(patch, {
       tblFloatWidthPx: value.wrap === 'right' ? positionedWidthPx : null,
@@ -156,6 +160,8 @@ export function applyTableValue(
       tblFloatSuppressed: keepFloatSuppressed,
       tblFloatXTwips: value.wrap === 'none' ? null : floatX,
       tblFloatYTwips: value.wrap === 'none' ? null : signedTwips(value.positionYCm),
+      tblFloatXSpec: isXKept ? tableAttrs.tblFloatXSpec : null,
+      tblFloatYSpec: isYKept ? tableAttrs.tblFloatYSpec : null,
       tblFloatHorzAnchor:
         value.wrap === 'none' ? null : (tableAttrs.tblFloatHorzAnchor ?? 'margin'),
       tblFloatVertAnchor:

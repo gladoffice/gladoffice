@@ -25,7 +25,9 @@ Split Table leaves the lower table the upper one's lines, or none where it has n
 file (`apps/docs/tests/table-ops-wave.test.ts`: `leaves %s on the lower table too`).
 A table that floats at a side or an edge by keyword (`w:tblpXSpec`, `w:tblpYSpec`) keeps that place
 in the file when it is split, copied or pasted (`leaves the lower table floating at the right where
-the upper one does`); a place set by hand replaces it.
+the upper one does`); a place set by hand replaces it,
+and a change of the distance alone leaves it (`a changed distance keeps the place by keyword, a changed
+position replaces it`, `apps/docs/tests/table-properties.test.ts`).
 In Table Properties, Next Row and Next Column move past the selected span
 (`Table Properties moves past a merged selection before splitting at the caret`).
 Whole-table node selections act on all cells. Dialogs keep the exact selection

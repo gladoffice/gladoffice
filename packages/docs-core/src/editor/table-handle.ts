@@ -206,6 +206,8 @@ function tableHandlePlugin(): Plugin {
               tblFloatSuppressed: false,
               tblFloatXTwips: Math.round(initialX + x * 15),
               tblFloatYTwips: Math.round(initialY + y * 15),
+              tblFloatXSpec: null,
+              tblFloatYSpec: null,
               tblFloatEdited: true,
             }),
           )
