@@ -34,6 +34,8 @@ repeated header, these had no right answer:
   section of columns they are pieces of their column.
 - **`hides`**: the blocks whose floating tables the text's window leaves out, because a piece
   shows them: on the page of the piece and on every later one the table still reaches in the flow.
+  Of two floating tables side by side, the second may stand on a later page than in the flow, as the
+  first is cut before it: then the pages it has in the flow leave it out too.
 
 On the canvas the header is repeated inside the table, which so reaches further down beside the
 text. Where that header is not drawn, in the measured flow and the preview's copies, a margin of its

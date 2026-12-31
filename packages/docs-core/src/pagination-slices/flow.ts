@@ -217,7 +217,7 @@ export function computeSectionedSlicesF2(
     /** the block without its footnotes */
     const blockH = block.height - heightOf(notes)
     // a table above may push a floating block down, not the text beside it
-    const top = block.floated ? Math.min(block.top, flow.textTop(bi)) : block.top
+    const top = block.floated ? flow.textTop(bi) : block.top
 
     // section change
     const bSection = block.section ?? s.section

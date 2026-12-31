@@ -460,10 +460,10 @@ export function placeTable(
         keepWhole ||
         (!vertical && (row.minHPx ?? 0) > remain() + 0.01) ||
         (!higher && !cuts.length && !splits)
+      const nextHolds = row.height <= freshH(leastOf(notes)) + 0.01
       // an empty first page too low for it stays empty
-      const fitsNext = !fits(row.height) && row.height <= freshH(leastOf(notes)) + 0.01
-      if (pushes && (!stuck() || fitsNext)) {
-        ri = rowAfterTurn(ri, repeatH, fitsNext ? row.height : undefined)
+      if (pushes && (!stuck() || (nextHolds && !fits(row.height)))) {
+        ri = rowAfterTurn(ri, repeatH, nextHolds ? row.height : undefined)
         continue
       }
       // Vertical notes follow the mark's measured offset, so their cells break together where the

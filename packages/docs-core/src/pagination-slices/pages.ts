@@ -353,14 +353,14 @@ export function openPages(
     const text = blocks[bi]
     return text ? text.top + text.height - (text.footnoteExtraPx ?? 0) : 0
   }
-  /** flow Y of the text that goes on beside or below block `bi`, wherever an earlier pass moved
-   *  it behind the parts of a split table */
+  /** flow Y of block `bi` or, further up, of the text that goes on beside or below it, wherever an
+   *  earlier pass moved it behind the parts of a split table; never above the open column */
   const textTop = (bi: number) => {
     let i = bi + 1
     while (blocks[i]?.floated) i++
     const next = blocks[i]
     const top = next ? next.top - (next.carryAppliedPx ?? 0) : textBottom(bi)
-    return Math.max(top, lastRegion().entries.at(-1)!.y)
+    return Math.max(Math.min(blocks[bi].top, top), lastRegion().entries.at(-1)!.y)
   }
 
   if (resume?.continued) midPageStart.set(resume.section, -Infinity)
@@ -427,7 +427,7 @@ export function openPages(
     stands: (portion: Omit<TablePortion, 'entry'>) => {
       lastPage().portions.push({ ...portion, entry: lastRegion().entries.at(-1)! })
       s.stackTop = portion.y
-      s.stackBottom = portion.y + portion.to - portion.from
+      s.stackBottom = Math.max(s.stackBottom, portion.y + portion.to - portion.from)
       s.tableEnd = Math.max(s.tableEnd, s.stackBottom)
     },
     /** The repeated header of the open column belongs to a floating table: the text beside it
@@ -473,6 +473,13 @@ export function openPages(
         end = Math.max(s.pageStart, textBottom(blocks.length))
       while (s.waiting.length > 0 && !runaway) openPage(end, lastPage().section)
       closePage(end)
+      // a table beside one that is cut stands on a later page than in the flow
+      const startOf = (page: SlicedPage) => page.regions[0].entries[0].y
+      pages.forEach(({ portions }, i) => {
+        for (const { block, from } of portions)
+          for (let j = i; j > 0 && from < startOf(pages[j]) - 0.5; j--)
+            if (!pages[j - 1].hides.includes(block)) pages[j - 1].hides.push(block)
+      })
       return pageOutput(pages, end, resume?.block)
     },
   }

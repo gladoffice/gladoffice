@@ -48,7 +48,7 @@ export function placeFloat(
       : undefined
   // the page that opens for it begins with the text beside it, which a table above may have left
   // further up
-  const textY = Math.min(block.top, flow.textTop(bi))
+  const textY = flow.textTop(bi)
   /** px down the page of the block's flow position */
   let y = flow.floatY(bi)
   /** whether `h` px of it from `dy` px below that have room on the page above `notesPx` more of
@@ -91,10 +91,10 @@ export function placeFloat(
       s.stackBottom = y + dy + blockH
       return
     }
-    const { y: start, repeatHeader } = flow.lastRegion().entries.at(-1)!
+    const { repeatHeader } = flow.lastRegion().entries.at(-1)!
     const later = from > top + 0.5
-    const header = later && repeatHeader && start === from ? { repeatHeader } : {}
-    const at = later ? flow.pageY(from) : y + dy
+    const header = later && repeatHeader ? { repeatHeader } : {}
+    const at = later ? s.regionTop + (repeatHeader?.height ?? 0) : y + dy
     // in columns it may be wider than the column, whose window would cut it
     const wide = !!block.floatTable && s.colCount > 1
     const apart = later || wide || Math.abs(at - flow.pageY(from)) > 0.5
@@ -113,7 +113,9 @@ export function placeFloat(
   const turn: Column['turn'] = (y, headerH, headerTop) => {
     if (y > from + 0.5) stands(from, y)
     from = y
-    col.turn(y > top + 0.5 ? y : textY, headerH, headerTop)
+    // beside a table that is cut it stands further up in the flow than its page begins
+    const start = Math.max(y, flow.lastRegion().entries.at(-1)!.y)
+    col.turn(y > top + 0.5 ? start : textY, headerH, headerTop)
     cuts.push(y)
   }
   placeTable(

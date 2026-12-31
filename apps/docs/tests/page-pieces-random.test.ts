@@ -109,6 +109,15 @@ describe('every line, row and note on one page, whole and in its room', () => {
       ]),
     ],
     [
+      'two floating tables beside each other, both cut',
+      doc([
+        text(5),
+        table(Array.from({ length: 6 }, () => ({ height: 100 }))),
+        { ...table(Array.from({ length: 6 }, () => ({ height: 100 }))), beside: true },
+        text(3),
+      ]),
+    ],
+    [
       'an edit that makes room for a kept run on the page before',
       doc([
         text(25),

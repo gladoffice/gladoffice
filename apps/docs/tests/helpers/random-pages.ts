@@ -53,6 +53,8 @@ export interface Part {
   lines?: number[]
   rows?: Row[]
   float?: boolean
+  /** a floating table with room beside the one before it */
+  beside?: boolean
   marks: Mark[]
   flags: Flags
   section: number
@@ -98,6 +100,7 @@ function layOut(
   for (let round = 0; round < 40; round++) {
     let flow = 0
     let floats = 0
+    let lastFloat = 0
     let total = 0
     const blocks = doc.parts.map((part, i): BlockBox => {
       const { spaceBeforePx = 0, spaceAfterPx = 0 } = part.flags
@@ -113,9 +116,12 @@ function layOut(
       const own = sum(units) + spaceBeforePx + spaceAfterPx
       const float = part.float && !state[i].flows
       if (!float) flow += state[i].carry
-      const top = float ? Math.max(flow, floats) : flow
-      if (float) floats = top + state[i].dy + own
-      else flow += own
+      const beside = part.beside && doc.parts[i - 1]?.float && !state[i - 1].flows
+      const top = !float ? flow : beside ? lastFloat : Math.max(flow, floats)
+      if (float) {
+        lastFloat = top
+        floats = Math.max(floats, top + state[i].dy + own)
+      } else flow += own
       const carryAppliedPx = float ? 0 : state[i].carry
       total = Math.max(total, flow, floats)
       const notes = sum(part.marks.map(({ height }) => height))
@@ -175,7 +181,7 @@ function layOut(
       const flows = mine(out.floatFlows).length > 0
       if (flows !== state[i].flows) settled = false
       if (part.float && !state[i].flows) {
-        answer(i, 'dy', mine(out.floatVShifts)[0]?.dyPx ?? 0)
+        answer(i, 'dy', (part.flags.pageRelVAnchor && mine(out.floatVShifts)[0]?.dyPx) || 0)
       } else if (part.rows) {
         const before = state[i].fills
         const fills = new Map(
@@ -273,7 +279,7 @@ function unitsOf({ doc, blocks, slices, out }: Layout, pageOf: (y: number) => nu
   return doc.parts.flatMap((part, block): Unit[] => {
     const { spaceBeforePx = 0, emptyPara } = part.flags
     if (emptyPara) return []
-    const dy = part.float
+    const dy = part.flags.pageRelVAnchor
       ? (out.floatVShifts!.find(({ blockTop }) => blockTop === blocks[block].top)?.dyPx ?? 0)
       : 0
     let y = blocks[block].top + dy + spaceBeforePx
@@ -452,7 +458,12 @@ function noteFaults(
         const lineEnd = ({ cell: c = 0, cellLine = 0 }: Mark) =>
           part.rows?.[line].cells?.[c].lines[cellLine][1] ?? 0
         const mates = part.marks
-          .filter((m) => m.line === line && lineEnd(m) <= lineEnd({ line, height, cell, cellLine }))
+          .filter((m) => m.line === line)
+          .filter(
+            (m) =>
+              part.rows?.[line].cantSplit ||
+              lineEnd(m) <= lineEnd({ line, height, cell, cellLine }),
+          )
           .map((m) => m.height)
         const { contentHeight, firstContentHeight = contentHeight } = doc.geoms[part.section]
         const headers = sum(part.rows?.filter((r) => r.isHeader).map((r) => r.height) ?? [])
@@ -702,7 +713,8 @@ export function randomDoc(seed: number): Doc {
       ...(float && odds(5) ? { pageRelVyPx: rnd(200), pageRelVAnchor: 'margin' } : {}),
       ...(!float && odds(6) ? { breakBefore: true } : {}),
     }
-    return { rows, float, marks, flags, section }
+    const beside = float && !flags.pageRelVAnchor && odds(2)
+    return { rows, float, ...(beside ? { beside } : {}), marks, flags, section }
   }
   const parts = geoms.flatMap((_, section) =>
     Array.from({ length: 1 + rnd(12) }, () => {
