@@ -112,12 +112,14 @@ describe('office page modules', () => {
 
   it('office pages leave out the image editor, the cut-out dialog and the library searches', () => {
     // opened by a person's click or an agent's call, and the page has neither (office-page.mjs);
+    // nor speech to text (Home › Dictate);
     // folder.ts only names the models' files and which of them the build ships
     expect(
       inputs.filter((p) =>
         /[\\/](image-editor|cutout)[\\/]src[\\/](?!(index|folder)\.ts$)/.test(p),
       ),
     ).toEqual([])
+    expect(inputs.filter((p) => /(^|[\\/])(tts-ui|stt)[\\/]src/.test(p))).toEqual([])
     expect(inputs.filter((p) => /apps[\\/]svg[\\/]|picture-library/.test(p))).toEqual([])
     expect([...files.keys()].filter((name) => /\.webp$|cutout|image-editor/.test(name))).toEqual([])
   })
