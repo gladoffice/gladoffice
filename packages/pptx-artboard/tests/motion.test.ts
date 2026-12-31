@@ -806,11 +806,12 @@ describe('effects only PowerPoint has (docs/spec/pptx-mapping.md, Animations)', 
     expect(back.pages[0]!.elements.map((el) => el.animation?.effect)).toEqual(
       Object.values(nearest),
     )
+    // Wave and Blink play PowerPoint's own frames (preset-player.test.ts)
     expect(report.items).toContainEqual({
       code: 'animation.effect',
       severity: 'approx',
       slide: 0,
-      count: 4,
+      count: 2,
     })
   })
 

@@ -38,10 +38,11 @@ export function frameCss(f: MotionFrame, base = 1, boxed = false): Record<string
   if (turn)
     out.transform = `perspective(${r(f.pz ?? 1600)}px) rotateX(${r(f.rx ?? 0)}deg) rotateY(${r(f.ry ?? 0)}deg)`
   // the gallery effects' and custom motion's shear, after the turn (9.13; video.md, 5)
-  if (f.skew) {
-    const skew = `skew(${r(f.skew[0])}deg,${r(f.skew[1])}deg)`
-    out.transform = turn ? `${out.transform} ${skew}` : skew
-  }
+  const own = [
+    ...(f.wh ? [`scale(${f.wh.map(r)})`] : []),
+    ...(f.skew ? [`skew(${r(f.skew[0])}deg,${r(f.skew[1])}deg)`] : []),
+  ].join(' ')
+  if (own) out.transform = turn ? `${out.transform} ${own}` : own
   const clip = frameClip(f)
   if (clip) out['clip-path'] = clipShapeCss(clip, boxed)
   // one CSS filter from every field that draws through it (the player writes the same)

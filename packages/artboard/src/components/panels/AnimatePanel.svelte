@@ -4,6 +4,7 @@
   import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Play, Plus, Trash2 } from 'lucide'
   import { refocusMoved } from '@gladoffice/ui/keep-focus'
   import { ANIMATION_CSS } from '../../animation/keyframes'
+  import { loadPresetPlayer } from '../../animation/preset-player'
   import { isVideo } from '../../video/model'
   import {
     CATEGORY_TRIGGERS,
@@ -276,7 +277,13 @@
   }
 
   // ── page: its animation list, transition and camera
-  const timeline = $derived(buildTimeline(page, pageContext(editor.doc, page)))
+  /** counts up once the player of PowerPoint's own effects is there: compiled again with it */
+  let players = $state(0)
+  $effect(() => void loadPresetPlayer([page])?.then(() => players++))
+  const timeline = $derived.by(() => {
+    void players
+    return buildTimeline(page, pageContext(editor.doc, page))
+  })
   // a By Paragraph build is listed once, by its first paragraph
   const steps = $derived(listedSteps(page))
 

@@ -14,6 +14,7 @@ import type {
 } from '../types'
 import { pageHeight } from '../utils/pages'
 import { effectsOf } from './effects'
+import { slidePlaces } from './preset-player'
 import { countStepFrames } from './countup'
 import { depthOf } from './depth'
 import { documentSeed } from './random'
@@ -168,6 +169,7 @@ export function previewTimeline(
     path?: string
     params?: ElementAnimation['params']
     easing?: ElementAnimation['easing']
+    pptxPreset?: ElementAnimation['pptxPreset']
   },
   ctx: TimelineContext = DEFAULT_CONTEXT,
 ): Timeline {
@@ -210,6 +212,7 @@ export function previewTimeline(
           ...strokeOf(el),
           ...chartOf(el, s.paragraph),
           ...kidsAt(el),
+          ...(a.pptxPreset ? { place: slidePlaces(page).get(id) } : {}),
         }),
       ),
     )

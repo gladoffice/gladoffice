@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./open": "./src/open.ts",
     "./chart": "./src/chart.ts",
+    "./preset-player": "./src/preset-player.ts",
     "./embedded-fonts": "./src/embedded-fonts.ts",
     "./model3d": "./src/model3d.ts",
     "./model3d-camera": "./src/model3d-camera.ts",

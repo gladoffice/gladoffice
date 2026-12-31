@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Animate panel's previews on the canvas (docs/spec/editors.md, Animate panel): one
 // player per panel; a new preview, or closing the pane (stop), ends the one playing.
+import { playsPreset } from '../../../animation/preset-player'
 import { effectsOf } from '../../../animation/effects'
 import { artboardPlayer } from '../../../animation/player'
 import { livePieces } from '../../../animation/pieces'
@@ -72,7 +73,8 @@ export function canvasPreview() {
 
   const preview = (
     ids: string[],
-    a: Pick<ElementAnimation, 'effect' | 'duration' | 'path' | 'params' | 'easing'>,
+    a: Pick<ElementAnimation, 'effect' | 'duration' | 'path' | 'params' | 'easing' | 'pptxPreset'> &
+      Partial<Pick<ElementAnimation, 'trigger'>>,
   ) =>
     a.effect === 'scroll-theme'
       ? previewColor(ids)
@@ -86,6 +88,7 @@ export function canvasPreview() {
               ...(a.path ? { path: a.path } : {}),
               ...(a.params ? { params: a.params } : {}),
               ...(a.easing ? { easing: a.easing } : {}),
+              ...(playsPreset(a) ? { pptxPreset: a.pptxPreset } : {}),
             },
             pageContext(editor.doc, editor.page),
           ),

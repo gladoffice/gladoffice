@@ -2959,7 +2959,7 @@ release versions and keep their own numbers.
 them**, not even their types. What the design editor needs from them it reaches through
 `packages/artboard/src/host/capabilities.ts` (`@gladoffice/artboard/capabilities`): one
 getter each (`templates()`, `pptx()`, `pptxOpen()`, `pptxEmbeddedFonts()`, `pptxChart()`,
-`svgSamples()`, `svgArtwork()`, `imageEditor()`) returning the loaded
+`pptxPlayer()`, `svgSamples()`, `svgArtwork()`, `imageEditor()`) returning the loaded
 module typed by an interface declared there (the parts artboard uses). The composition
 root of every realm that runs artboard code calls `registerArtboardCapabilities({...})`
 with a literal `import()` per capability before it mounts or renders, so each module

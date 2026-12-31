@@ -19,6 +19,7 @@ import {
 import { filled, frameAt, withEnds, type MotionFrame, type MotionKeyframe } from './frame'
 import type { EffectContext, Kid, Member, RuntimePlan } from './registry'
 import { effectOf } from './effects/index'
+import { presetEffect, type SlidePlace } from './preset-player'
 import { seedOf } from './random'
 import { outlineClip, strokeRoute } from './parts'
 import { livingContext } from './living'
@@ -45,6 +46,7 @@ function effectContext(
   return {
     box: { x: el.x, y: el.y, width: el.width, height: el.height, rotation: el.rotation },
     page: { width: ctx.width, height: ctx.height },
+    ...(extra.place ? { turned: extra.place.turned } : {}),
     params: { ...effect.params, ...partPivot(a.effect, el), ...a.params },
     seed: seedOf(ctx.seed, el.id, extra.index ?? 0),
     depth: extra.depth !== undefined ? extra.depth : (el.depth ?? 0),
@@ -208,7 +210,7 @@ export function placeMembers(steps: Step[], members: Map<Step, Step[]>): Step[] 
  */
 export function compileEffect(
   a: { effect: string; duration: number } & Partial<
-    Pick<ElementAnimation, 'params' | 'easing' | 'path' | 'trigger' | 'split'>
+    Pick<ElementAnimation, 'params' | 'easing' | 'path' | 'trigger' | 'split' | 'pptxPreset'>
   >,
   el: Pick<CanvasElement, 'id' | 'type' | 'x' | 'y' | 'width' | 'height' | 'rotation'> & {
     opacity?: number
@@ -234,6 +236,8 @@ export function compileEffect(
     kids?: Kid[]
     /** a scroll effect's band (EffectContext.band) */
     band?: EffectContext['band']
+    /** where it stands on the slide, for PowerPoint's own frames */
+    place?: SlidePlace
   } = {},
 ): Pick<
   Step,
@@ -243,6 +247,7 @@ export function compileEffect(
   | 'curve'
   | 'base'
   | 'hold'
+  | 'fwd'
   | 'add'
   | 'rm'
   | 'reps'
@@ -255,8 +260,9 @@ export function compileEffect(
   /** a loop whose period follows from the element (MotionEffect.period) */
   duration?: number
 } {
-  const effect = effectOf(a.effect)
-  const ectx = effectContext(a, el, ctx, extra)
+  const preset = presetEffect(a)
+  const effect = preset ?? effectOf(a.effect)
+  const ectx = effectContext(a, preset ? { ...el, ...extra.place } : el, ctx, extra)
   // a period that follows from the element (a marquee's width at its speed)
   const period = effect.period?.(ectx)
   if (period) {
@@ -286,6 +292,8 @@ export function compileEffect(
   const out: ReturnType<typeof compileEffect> = { kind: effect.kind, rm: effect.reduced }
   if (period) out.duration = period
   if (effect.holds === true || (effect.holds && effect.holds(ectx))) out.hold = true
+  // PowerPoint's emphasis shows nothing of itself before it starts: a Blink begins hidden
+  if (preset?.kind === 'emphasis') out.fwd = true
   if (effect.drag) out.drag = true
   if (effect.adds?.(ectx)) out.add = true
   // a loop that stops after `stop` ms plays the whole periods that fit (docs/spec/motion.md, 9.8)

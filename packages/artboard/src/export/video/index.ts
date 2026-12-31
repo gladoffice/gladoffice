@@ -3,6 +3,7 @@
 // plans the video, picks the encoder, and runs the frames in a worker (the page renders
 // each page's layers when the worker asks) or, where a worker cannot, on the page.
 // Loaded only when a video or GIF is exported.
+import { loadPresetPlayer } from '../../animation/preset-player'
 import { pageShot } from '../../fly-through/shot'
 import { flyThroughPicture } from './fly-through-picture'
 import type { ArtboardDocument } from '../../types'
@@ -180,6 +181,7 @@ export async function exportVideo(
   const code = await codeToRun(doc, opts.pages, opts.runCode)
   doc = drawableDocument(doc, t('Needs a newer GladOffice'), t('Code'))
   const { pages, perPage, longest } = opts
+  await loadPresetPlayer(doc.pages)
   const plan = planVideo(doc, { pages, perPage, longest })
   if (!plan.pages.length) throw new Error('There are no pages to export')
   const size = outputSize(doc.width, doc.height, opts.resolution)

@@ -66,6 +66,12 @@ describe('clip shapes as CSS (masks-blend.md 10.3)', () => {
     ).toEqual(['inset(5% 5% 5% 5% round 24px)', 'inset(0% 0% 0% 0%)'])
   })
 
+  it('an own width and height are scaled after the element’s own turn', () => {
+    expect(frameCss({ wh: [0.5, -1], skew: [10, 0] }).transform).toBe(
+      'scale(0.5,-1) skew(10deg,0deg)',
+    )
+  })
+
   it('a later clip of another kind replaces an earlier one', () => {
     const out = combine([
       { frame: { inset: [0, 0, 0, 0], round: 12 } },

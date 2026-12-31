@@ -27,6 +27,8 @@ export interface EffectContext {
   /** the element's box in page px and its own rotation */
   box: { x: number; y: number; width: number; height: number; rotation: number }
   page: { width: number; height: number }
+  /** the turn of the groups it is in, degrees (PowerPoint's presets: preset-player.ts) */
+  turned?: number
   /** the effect's parameters: its defaults with the element's own on top */
   params: Record<string, ParamValue>
   /** the element's seed (random.ts seedOf) */

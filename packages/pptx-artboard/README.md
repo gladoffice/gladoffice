@@ -11,7 +11,7 @@ editor UI is `packages/artboard`; slide ops for AI and the CLI are `@gladoffice/
 
 ## API
 
-Exports `.`, `./open`, `./chart`, `./embedded-fonts`, `./model3d`, `./model3d-camera`:
+Exports `.`, `./open`, `./chart`, `./embedded-fonts`, `./preset-player`, `./model3d`, `./model3d-camera`:
 
 - `importPptx` (`ImportReport`), `exportPptx` (`ExportNotice`), `savePptxOnto`.
 - `importPptxOffThread(bytes, { name, progress, signal })` (`./open`, which is small) opens a
@@ -23,6 +23,7 @@ Exports `.`, `./open`, `./chart`, `./embedded-fonts`, `./model3d`, `./model3d-ca
 - `compatReasons`: what Slides cannot edit yet in a deck (one reason per predicate).
 - `chartModel`, `chartToSvg`, `chartData` (`./chart`): editable charts, laid out by pptx-render.
 - `decodeEmbeddedFont` (`./embedded-fonts`): EOT/MTX fonts embedded in a deck.
+- `presetMotion` (`./preset-player`): the keyframes of a PowerPoint animation preset, for the show and the exports.
 - `./model3d`, `./model3d-camera`: re-exports of `@gladoffice/scene3d-core/am3d`.
 
 ## Layout

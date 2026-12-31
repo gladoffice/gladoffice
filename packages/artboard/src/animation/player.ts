@@ -170,11 +170,12 @@ export function artboardPlayer(
     // batch 2: a turn in perspective, before the element's own rotation (docs/spec/motion.md, 9.10);
     // the gallery effects' shear after it (9.13)
     const turn = f.rx !== undefined || f.ry !== undefined
-    if (turn || f.skew)
+    if (turn || f.skew || f.wh)
       out.transform =
         (turn ? 'perspective(' + r(f.pz || 1600) + 'px) ' : '') +
         (own || '') +
         (turn ? ' rotateX(' + r(f.rx || 0) + 'deg) rotateY(' + r(f.ry || 0) + 'deg)' : '') +
+        (f.wh ? ' scale(' + f.wh.map(r) + ')' : '') +
         (f.skew ? ' skew(' + r(f.skew[0]) + 'deg,' + r(f.skew[1]) + 'deg)' : '')
     if (f.pts) {
       const d: string[] = []
@@ -835,6 +836,11 @@ export function artboardPlayer(
         el.style.translate = x + 'px ' + y + 'px'
         el.style.rotate = turn
       })
+      // what else stays as its effect left it, long over
+      play(
+        main.filter((s) => s.hold && s.kind !== 'path'),
+        -1e9,
+      )
       for (const s of all) {
         if (s.kind === 'media') continue
         for (const el of nodes(s)) {

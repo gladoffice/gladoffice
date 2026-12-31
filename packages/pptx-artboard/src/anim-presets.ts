@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // PowerPoint's animations as GladOffice plays and writes them (docs/spec/pptx-mapping.md,
-// Animation presets): a module of its own, so a save does not load the import.
-import { effectOf, type AnimationEffect, type ElementAnimation } from '@gladoffice/artboard/model'
-import { animClassOf, isMediaEffect, type SlideAnimation } from '@gladoffice/pptx-engine'
+// Animation presets): a module of its own, so a save does not load the import, and without
+// the engine's root, which the show's player (preset-player.ts) must not load.
+import { effectOf } from '@gladoffice/artboard/animation/effects/index'
+import type { AnimationEffect, ElementAnimation } from '@gladoffice/artboard/model'
+import type { SlideAnimation } from '@gladoffice/pptx-engine'
 import {
   ANIM_PRESET_KINDS,
   animOptionPicks,
@@ -100,8 +102,9 @@ for (const [effect, kinds] of Object.entries(NEAREST))
   for (const kind of kinds) PLAYS[kind] = { effect: effect as AnimationEffect }
 
 const byClass = (kind: Kind): AnimationEffect => {
-  const cls = animClassOf(kind)
-  return cls === 'exit' ? 'fade-out' : cls === 'emphasis' ? 'pulse' : 'fade'
+  const cls = animPresetOf(kind)?.cls
+  if (cls === 'exit' || kind === 'fadeOut') return 'fade-out'
+  return cls === 'emph' || kind === 'pulse' ? 'pulse' : 'fade'
 }
 const playOf = (kind: Kind): Play => PLAYS[kind] ?? { effect: byClass(kind) }
 
@@ -122,7 +125,7 @@ const keyOf = (kind: Kind, variant?: string) => {
 }
 
 /** the preset of a `pptxPreset` */
-function presetOf(key: string): { kind: Kind; variant?: string } | undefined {
+export function presetOf(key: string): { kind: Kind; variant?: string } | undefined {
   const [cls, id] = key.split(':')
   const kind = ANIM_PRESET_KINDS.find((k) => keyOf(k) === key)
   return kind
@@ -145,7 +148,7 @@ const same = (effect: string, params: Params | undefined, key: string, value: un
 
 /** What a PowerPoint effect plays as; null for one with an effect of its own here. */
 export function playedAs(a: SlideAnimation): Played | null {
-  if (isMediaEffect(a.effect)) return null
+  if (a.effect.startsWith('media')) return null
   const id = STAND_IN[a.effect]
   if (OURS.has(a.effect) && !a.variant) {
     if (!a.preset || !id || a.preset.id === id) return null
@@ -215,7 +218,10 @@ const STEP = new Set(['paragraph', 'chartStep', 'series', 'category'])
 
 /** whether `preset` can still say all of the animation: a setting it has no option for is as it
  * was read, and so is the length of one that only sets a look */
-function stillSays(preset: { kind: Kind; variant?: string }, a: ElementAnimation): boolean {
+export function stillSays(
+  preset: { kind: Kind; variant?: string },
+  a: { effect: string } & Partial<Pick<ElementAnimation, 'params' | 'duration'>>,
+): boolean {
   const { effect, params } = playOf(preset.kind)
   if (effect !== a.effect) return false
   if (a.duration && animPresetOf(preset.kind, preset.variant)?.dur === 0) return false

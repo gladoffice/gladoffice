@@ -18,6 +18,7 @@ import { fnv1a } from './random'
 import { strokeOf, strokeRoute } from './parts'
 import { pathPoints } from './effects/path'
 import { absoluteBoxes, scrubPlan, SCRUBBED, type ScrubSource } from './scrub'
+import { slidePlaces } from './preset-player'
 import { sequenceSteps } from './sequence'
 import { pressGroups, pressOrigin } from './press'
 import { isEffectSound, soundKey } from '../sound/sounds'
@@ -126,6 +127,7 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
   /** the steps the scroll module plays (docs/spec/motion.md, 9.11) */
   const scrubs: ScrubSource[] = []
   const boxes = absoluteBoxes(page)
+  let places: ReturnType<typeof slidePlaces> | undefined
   /** each step's element and effect, compiled once the play order is known */
   const source = new Map<Step, { el: CanvasElement; a: ElementAnimation }>()
   /** the children's steps of effects on groups (9.13), by the group's step */
@@ -234,6 +236,7 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
           index: step.index ?? 0,
           text: textOf(el, step.paragraph),
           depth: depthOf(el, size),
+          ...(a.pptxPreset ? { place: (places ??= slidePlaces(page)).get(el.id) } : {}),
           ...(at ? { at } : {}),
           ...(paras.length
             ? { part: { index: paras.indexOf(step.paragraph!), count: paras.length } }

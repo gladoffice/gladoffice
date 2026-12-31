@@ -13,6 +13,7 @@ import { registerArtboardCapabilities } from '@gladoffice/artboard/capabilities'
 import type { ArtboardDocument } from '@gladoffice/artboard/types'
 import { pageHeight } from '@gladoffice/artboard/utils/pages'
 import { loadDeviceFamilies, probeDeviceFonts } from '@gladoffice/fonts/device'
+import { loadPresetPlayer } from '@gladoffice/artboard/animation/preset-player'
 import { buildTimeline, pageContext } from '@gladoffice/artboard/animation/timeline'
 import { artboardPlayer, type Player } from '@gladoffice/artboard/animation/player'
 import { livePieces } from '@gladoffice/artboard/animation/pieces'
@@ -77,6 +78,7 @@ registerArtboardCapabilities({
   pptxChart: () => import('@gladoffice/pptx-artboard/chart'),
   pptx: () => import('@gladoffice/pptx-artboard'),
   pptxOpen: () => import('@gladoffice/pptx-artboard/open'),
+  pptxPlayer: () => import('@gladoffice/pptx-artboard/preset-player'),
 })
 
 let shown:
@@ -151,6 +153,7 @@ async function renderFrame(
   t: number,
 ): Promise<{ width: number; height: number; idle?: boolean }> {
   const size = await renderPage(doc, index)
+  await loadPresetPlayer(doc.pages)
   const page = doc.pages[index]!
   const timeline: Timeline = buildTimeline(page, pageContext(doc, page))
   const player = artboardPlayer(shown!.host, timeline, livePieces)
@@ -499,6 +502,7 @@ async function composition(
   fontCss: string,
 ): Promise<{ zip: string; lossy: unknown[] }> {
   if (doc.pages.some((page) => hasChart(page.elements))) await loadChartRenderer()
+  await loadPresetPlayer(doc.pages)
   const c = writeComposition(doc, {
     scene: (i, fileFor) => renderPageMarkup(doc, i, () => null, fileFor),
     fontCss,

@@ -48,6 +48,7 @@ const CARRIED = new Set<string>([
   'lift',
   'plates',
   'skew',
+  'wh',
   // colour keyframes, as custom properties the painted nodes read (custom-motion-extras.md
   // 12.9); a gradient's stops (`gc`) are left out
   'fc',
@@ -210,6 +211,8 @@ export function sceneMotion(
     texts?: Map<string, string>
     /** the elements with an outset: their clips in the margin box (masks-blend.md 10.2) */
     boxed?: ReadonlySet<string>
+    /** the turned elements: a keyframe's `transform` replaces the one that turns them */
+    turns?: ReadonlyMap<string, number>
     sceneWindow: ElementWindow
     windowOf?: (id: string) => ElementWindow | undefined
   },
@@ -262,6 +265,9 @@ export function sceneMotion(
     if (atRest && frames.every((f) => JSON.stringify(f.css) === first)) continue
     if (para === undefined && opts.boxed?.has(id))
       for (const f of frames) f.css['clip-path'] &&= `${f.css['clip-path']} margin-box`
+    const turn = para === undefined && part === undefined && opts.turns?.get(id)
+    if (turn && props.has('transform'))
+      for (const f of frames) f.css.transform = `rotate(${turn}deg) ${f.css.transform}`
     const name = `${opts.name}-${++n}`
     css.push(keyframesRule(name, frames))
     const target =

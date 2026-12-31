@@ -406,6 +406,8 @@ export, and written to PowerPoint as its nearest preset with the loss in the exp
   before.
 - **Frame field `skew`:** a shear `[x, y]` in degrees, drawn after the element's own
   rotation (and after a 3-D turn), in the player's `transform`.
+- **Frame field `wh`:** factors `[width, height]` along the element's own sides, drawn after its own
+  rotation and before `skew`: PowerPoint's presets (pptx-mapping.md, Animation presets).
 - **Piece look `ring`:** a circle outline of `line` px in `color` (the bubble's outline at
   any width).
 - **Drag** (`MotionEffect.drag`, `Step.drag`): on an exported website the viewer drags the

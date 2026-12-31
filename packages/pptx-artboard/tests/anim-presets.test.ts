@@ -154,13 +154,14 @@ describe('PowerPoint animation presets (docs/spec/pptx-mapping.md, Animation pre
     ['peekOut', 'top', 'wipe-out', { to: 'top' }],
     ['strips', 'leftUp', 'diagonal-wipe', { from: 'right' }],
     ['shapeIn', 'diamond', 'iris', { shape: 'diamond' }],
-    ['zoom', 'out', 'zoom', undefined],
+    // the show's player has it (preset-player.test.ts), so nothing is lost
+    ['zoom', 'out', 'zoom', undefined, 0],
   ] as const)(
     '%s %s plays as %s %j, its nearest, and stays itself',
-    async (effect, variant, plays, params) => {
+    async (effect, variant, plays, params, listed: number = 1) => {
       const { doc, approx, animations } = await imported([{ effect, variant }])
       expect(animations[0]).toMatchObject({ effect: plays, ...(params ? { params } : {}) })
-      expect(approx).toBe(1)
+      expect(approx).toBe(listed)
       const [saved] = await written((await exportPptx(doc)).bytes)
       expect(saved).toMatchObject({ effect, variant })
     },

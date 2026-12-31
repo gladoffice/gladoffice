@@ -623,8 +623,11 @@ as here, and what each option means there (its side, axis, shape or spokes as th
   (`iris` with its `shape`), Shrink & Turn (`shrink-turn`) and the preset motion paths, whose path data
   is played. These are also what the editor's own effects are written as. An iris off the centre is
   written as a Circle, a wheel with 5 to 7 spokes as a Wheel with one, both in the notice.
+- **As PowerPoint's own frames** (2026-12-31): the 45 presets that only move, scale, turn and fade
+  (Ascend, Swivel, Spiral In, Credits, Curve Up, Transparency, Blink and so on, with their exits) and
+  Zoom with an option. See "The player of PowerPoint's own frames" below.
 - **As the nearest effect:** every other, such as Blinds and Random Bars as `blinds`, Peek In as a
-  `wipe` from its side, Strips as a `diagonal-wipe`, Wedge as a `wheel`, Swivel as a `card-flip`; one in
+  `wipe` from its side, Strips as a `diagonal-wipe`, Wedge as a `wheel`; one in
   no list fades or pulses. The import report says `animation.effect`, approx.
 - **Round trip:** such an effect keeps its preset as `ElementAnimation.pptxPreset`
   (`class:id:subtype`, PowerPoint's own ids, such as `entr:3:5`; a motion path's as `path:1:0`). Export
@@ -654,6 +657,53 @@ effects that do the same, the one deleted is the one that goes`, `of two effects
 each keeps its own repeat in another order`, `a copied object’s effect is the one it was copied from,
 on another slide too`, `an effect changed or deleted comes back as the file had it when that is undone
 after a save`, `an effect pasted from another deck is named, as its repeat stays behind`.
+
+**The player of PowerPoint's own frames.** An animation with such a preset keeps the nearest effect as
+its `effect` (what the panel names, older versions play and other formats get), and the page's timeline
+is compiled from the preset's own time nodes instead (`presetEffect`,
+`packages/artboard/src/animation/preset-player.ts`), so the show, the presenter view, the previews, the
+video, HTML, HyperFrames and Remotion exports and the CLI's pages all play the same keyframes.
+
+- The frames are the engine's reading of the time nodes (`pptx-engine/src/anim-behaviors.ts`), taken
+  when the timeline is compiled, as many depend on where the shape stands on the slide: Spiral In comes
+  from the slide's corner, in a group and in a turned one too. `pptx-artboard/src/preset-player.ts` samples them 120 times a second of the
+  effect's own length and keeps the keyframes that linear interpolation cannot do without. A width or a
+  height that changes alone is the frame field `wh`, along the shape's own sides
+  ([motion/build-batches.md](motion/build-batches.md)).
+- It loads with the show, the panel or the export, and only for a deck with such a preset (capability
+  `pptxPlayer`, [architecture.md](architecture.md)): the show waits for it. If it cannot load, the
+  nearest effects play.
+- An animation whose effect or parameters were changed, or that was given an easing or a loop, plays as
+  its own effect. With less motion an entrance or exit fades and an emphasis is left out, as others are,
+  but Transparency keeps its end.
+- A shape stays where its effect leaves it: above the slide after Credits.
+  Going back to a slide shows it there too. An emphasis changes nothing before it starts.
+- Transparency always plays, and is saved, as 50 %: the import does not read its amount, and lists it.
+- A Remotion project leaves an element still that changes its width or height alone (Stretch, Swivel) and
+  lists it, as it does every motion beyond opacity, position, scale and turn.
+- Known limits: PowerPoint plays Drop, Flip, Whip, Shimmer and Wave, and any effect set so, letter by
+  letter on text; here the text plays whole, and a paragraph as if it stood where its text box does. So
+  an effect on a text box, a group or a paragraph, and one set otherwise than the gallery's, stay in the
+  import report. The time nodes in the file are the only reference: no recording of PowerPoint was
+  compared.
+- Left to their nearest effect: 13 colour changes (they need the theme's colours and the colour of the
+  text in a shape, which no frame field paints), 3 text styles and the 19 that need a reveal mask.
+
+Acceptance (`packages/pptx-artboard/tests/preset-player.test.ts`): `before the player has loaded, and in
+a deck without such a preset, the nearest effect plays`, `every preset that moves, scales, turns and
+fades plays the time nodes of the file (%s ms)`, `Ascend, Grow & Turn, Basic Swivel and Blink are where
+their formulas say`, `a shape stays where its effect leaves it: Credits above the slide, Transparency
+half seen`, `Spiral In starts at the corner of the slide wherever the shape stands, in a group too`, `a
+turned shape stretches along its own sides`, `in a turned group a shape travels along the slide, not
+along the group`, `an emphasis waiting for its turn leaves the effect before it alone`, `an effect changed here, or given an easing or a loop,
+plays as its own`, `less motion makes an entrance a fade, leaves an emphasis out and keeps what stays`,
+`a text box plays whole, and is listed as PowerPoint may play its letters`;
+`packages/artboard/src/components/dialog-load-failure.test.ts`: `a show with PowerPoint’s own effects
+waits for their player, and starts without one that cannot load`; `show-player.test.ts`: `a second
+show, whose code is loaded, waits for the player too`;
+`packages/artboard/src/animation/before-start-dom.test.ts`: `what an effect leaves changed is still so
+on a page gone back to`; `packages/artboard/src/export/hyperframes/turned.test.ts`: `an own rotation
+stays in every transform the keyframes write`.
 
 Acceptance (`packages/pptx-artboard/tests/anim-presets.test.ts`): `every preset, with its options, plays
 as an effect of its class and is saved as it was`, `every preset path keeps its name while its path is
