@@ -27,6 +27,7 @@ import {
   moveFormula,
   offsetFormula,
 } from '@gladoffice/xlsx-gateway/glad/move-references'
+import type { Growth } from '@gladoffice/xlsx-gateway/glad/grow-references'
 import type { CellMoveOp } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { sortKeyError, sortKeyOffsets, sortKeys } from '@gladoffice/xlsx-gateway/glad/sort-keys'
 
@@ -165,6 +166,30 @@ export function sortPlan(snapshot: WorkbookSnapshot, op: SortedOp): ChangePlan {
     sheetRenames: [],
     // keeps its place among the row and column ops of the save
     structuralChanges: cellChanges.length ? [{ op: op as never, label: '' }] : [],
+    formatChanges: [],
+    warnings: [],
+  }
+}
+
+/** What addTableRow at the end of a table does to the references that read its whole columns. */
+export type GrownOp = { op: string; sheetId: string; __index: number; __grow: Growth }
+export const isGrown = (op: object): op is GrownOp => '__grow' in op
+
+export function growPlan(snapshot: WorkbookSnapshot, op: GrownOp): ChangePlan {
+  const move = moveOf(op.__grow, findSheet(snapshot, op.sheetId).name)!
+  const cellChanges = snapshot.sheets.flatMap((sheet) =>
+    Object.entries(sheet.cells).flatMap(([address, before]): CellChange[] => {
+      const formula = before.formula && moveFormula(before.formula, sheet.name, move)
+      if (!formula || formula === before.formula) return []
+      return [{ sheetId: sheet.id, address, before, after: { ...before, formula } }]
+    }),
+  )
+  return {
+    transactionId: `gladoffice-grow-${snapshot.revision}`,
+    baseRevision: snapshot.revision,
+    cellChanges,
+    sheetRenames: [],
+    structuralChanges: [{ op: op as never, label: '' }],
     formatChanges: [],
     warnings: [],
   }

@@ -4,7 +4,7 @@
 import { z } from 'zod'
 
 import { PATTERN_TYPES } from '../domain/style-color'
-import { cutText } from '../glad/excel-limits'
+import { CHART_GRID_CELLS, cutText } from '../glad/excel-limits'
 
 export const richRunSchema = z
   .object({
@@ -246,11 +246,11 @@ export const workbookChartEditSchema = z
           .object({
             name: captionSchema,
             nameRef: z.string().max(512).optional(),
-            values: z.array(z.number().finite()).max(1_000),
+            values: z.array(z.number().finite()).max(CHART_GRID_CELLS),
             /// The empty cells among `values`, which hold 0 there.
             blanks: z.array(z.number().int().min(0)).optional(),
             valuesRef: z.string().max(512).optional(),
-            categories: z.array(chartCategorySchema).max(1_000).optional(),
+            categories: z.array(chartCategorySchema).max(CHART_GRID_CELLS).optional(),
             categoriesRef: z.string().max(512).optional(),
             /// Set when the category cells are numbers: their number format.
             categoryFormat: z.string().max(255).optional(),
@@ -275,10 +275,10 @@ export const workbookChartEditSchema = z
             index: z.number().int().min(0).max(255),
             name: captionSchema.optional(),
             valuesRef: z.string().max(512).optional(),
-            values: z.array(z.number().finite()).max(1_000).optional(),
+            values: z.array(z.number().finite()).max(CHART_GRID_CELLS).optional(),
             blanks: z.array(z.number().int().min(0)).optional(),
             categoriesRef: z.string().max(512).optional(),
-            categories: z.array(chartCategorySchema).max(1_000).optional(),
+            categories: z.array(chartCategorySchema).max(CHART_GRID_CELLS).optional(),
           })
           .strict()
           .refine(

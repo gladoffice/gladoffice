@@ -742,7 +742,8 @@ on a miss (`visual ids survive separate saves and stay on their sheet`). A group
 
 - **Table rows and columns** are whole sheet rows and columns, as the editor inserts them:
   `addTableRow` inserts before data row `row` (1-based under the header; omitted, after the
-  last data row, above a totals row), `deleteTableRow` deletes data rows and keeps at least
+  last data row, above a totals row; references to a whole column of the data then grow with it,
+  as in the editor: spreadsheet.md, Tables that grow), `deleteTableRow` deletes data rows and keeps at least
   one, `addTableColumn` inserts before table column `column` (omitted, after the last) and
   writes `columnName` into the header (`Name2`, `Name3`… for more than one), and
   `deleteTableColumn` deletes columns and keeps at least one. Later ops in the batch address

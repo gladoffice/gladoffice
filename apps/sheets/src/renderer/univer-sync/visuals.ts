@@ -5,6 +5,7 @@ import { IRenderManagerService } from '@univerjs/engine-render'
 import { SheetSkeletonManagerService } from '@univerjs/sheets-ui'
 import { parseRange, rangeCellCount } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { type CellBounds, splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { CHART_GRID_CELLS } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import { absRangeRef } from '@gladoffice/sheets-core/chart-series'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import type { WorkbookVisualObject, WorkbookChartEdit } from '../../shared/desktop-api'
@@ -248,9 +249,6 @@ export async function readChartGridValues(
 ): Promise<ChartGridValue[][]> {
   return (await readChartGrid(state, runtime, sheetId, rangeText)).values
 }
-
-/// The largest range a chart is read from.
-export const CHART_GRID_CELLS = 2000
 
 export function shownRangeValues(
   state: LazyWorkbookState,

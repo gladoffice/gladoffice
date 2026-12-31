@@ -5,6 +5,7 @@ import type { AddPivotOperation } from '@gladoffice/xlsx-gateway/glad/workbook-d
 import type { OoXmlPivotConfig, PivotField } from './dialog-models'
 import { journalSize } from './edit-journal'
 import { t } from './i18n/locale'
+import { replotPivotCharts } from './pivot-chart-replot'
 import { panelsAfterPivotEdit, pivotFieldOptions, type PivotActionContext } from './pivot-actions'
 import { inOneStep } from './undo-batch'
 import { applyAiPivotAdd } from './workbook-ops'
@@ -161,6 +162,7 @@ export function handleEditPivotApply(
         },
       )
       panelsAfterPivotEdit(ctx, context.pivotPath)
+      replotPivotCharts(ctx, context.targetSheetId, context.pivotPath)
     })
     ctx.setPendingEdits(journalSize(state.editJournal), `${context.targetSheetId} pivot table`)
     ctx.setMessage(t('appPivotLayoutUpdated'))

@@ -73,7 +73,7 @@ import {
   resolveSort,
 } from './xlsx-dsl-expand'
 import { validateCopyRange } from '@gladoffice/xlsx-gateway/glad/copy-range'
-import { isMoved, movePlan, isSorted, sortPlan } from './xlsx-sort'
+import { growPlan, isGrown, isMoved, movePlan, isSorted, sortPlan } from './xlsx-sort'
 import { expandSubtotal, expandTextToColumns } from './xlsx-dsl-headless'
 import { valuesRead, withFormulaValues } from './xlsx-op-values'
 import {
@@ -444,6 +444,13 @@ export async function runWorkbookDsl(
     setSortLocale(regionLocale())
     const labelsBefore = labels.length
     for (const op of expanded) {
+      if (isGrown(op)) {
+        const plan = growPlan(adapter.getSnapshot(), op)
+        adapter.apply(plan)
+        ops.push(op)
+        plans.push(plan)
+        continue
+      }
       // A subtotal can insert rows too. Check each line where the earlier ones left the pivot.
       if (SHIFTING_OPS.has(op.op)) {
         const name = imported.sheetNamesById[String(op.sheetId)]!
@@ -779,11 +786,12 @@ export async function runWorkbookDsl(
   }
   copyFormats(ops.length)
 
-  const structuralOps = new Map<string, StructuralOp[]>()
+  // in the order of the batch: a move to another sheet comes before or after what that one does
+  const structuralOps: { sheetName: string; ops: StructuralOp[] }[] = []
   const push = (sheetName: string, op: StructuralOp) => {
-    const list = structuralOps.get(sheetName)
-    if (list) list.push(op)
-    else structuralOps.set(sheetName, [op])
+    const last = structuralOps.at(-1)
+    if (last?.sheetName === sheetName) last.ops.push(op)
+    else structuralOps.push({ sheetName, ops: [op] })
   }
   for (const { op } of plan.structuralChanges) {
     if ('sheetId' in op && typeof op.sheetId === 'string' && !namesById.has(op.sheetId)) continue
@@ -797,6 +805,10 @@ export async function runWorkbookDsl(
         source,
         source === sheetName ? op.__move : { ...op.__move, toSheet: sheetName, strict: true },
       )
+      continue
+    }
+    if (isGrown(op)) {
+      push(sheetName, op.__grow)
       continue
     }
     if (isSorted(op)) {
@@ -947,7 +959,7 @@ export async function runWorkbookDsl(
   }
   return {
     edits: [...edits.values()],
-    structuralOps: [...structuralOps].map(([sheetName, ops]) => ({ sheetName, ops })),
+    structuralOps,
     ...(sheetPlan ? { sheetPlan } : {}),
     gateway,
     plan: labels,

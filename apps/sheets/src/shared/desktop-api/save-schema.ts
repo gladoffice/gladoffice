@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { ADDABLE_SHAPE_TYPES } from '@gladoffice/xlsx-gateway/shared/shape-types'
 import { PIVOT_AGGREGATIONS } from '@gladoffice/xlsx-gateway/domain/pivot-value-modes'
 import { savedShowDataAs } from '@gladoffice/xlsx-gateway/glad/pivot-show-as'
-import { CELL_TEXT_MAX } from '@gladoffice/xlsx-gateway/glad/excel-limits'
+import { CELL_TEXT_MAX, CHART_GRID_CELLS } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import {
   workbookStyleEditSchema,
   richRunSchema,
@@ -120,6 +120,15 @@ export const workbookStructuralOpSchema = z.union([
     .refine((op) => op.rows.length === op.area.endRow - op.area.startRow + 1, {
       message: 'A sort names the row of each of its rows.',
     }),
+  z
+    .object({
+      sheetId: z.string().min(1),
+      kind: z.literal('grow'),
+      area: cellAreaSchema,
+      headers: z.number().int().nonnegative(),
+      rows: z.array(z.number().int().positive()).min(1).max(1_048_576),
+    })
+    .strict(),
   z
     .object({
       sheetId: z.string().min(1),
@@ -405,8 +414,8 @@ export const workbookVisualAddSchema = z
             z
               .object({
                 name: captionSchema,
-                categories: z.array(chartCategorySchema).max(1_000),
-                values: z.array(z.number().finite()).max(1_000),
+                categories: z.array(chartCategorySchema).max(CHART_GRID_CELLS),
+                values: z.array(z.number().finite()).max(CHART_GRID_CELLS),
                 blanks: z.array(z.number().int().min(0)).optional(),
                 valuesRef: z.string().max(512).optional(),
                 categoriesRef: z.string().max(512).optional(),

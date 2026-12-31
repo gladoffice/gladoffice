@@ -49,6 +49,10 @@ function touched(sheetId: string, op: CellMoveOp): [string, Area][] {
     ]
   if (op.kind === 'sort-rows') return [[sheetId, op.area]]
   if (op.kind === 'copy-rules') return []
+  if (op.kind === 'grow') {
+    // the rows before too: after an Undo a chart reads those alone again
+    return [[sheetId, { ...op.area, endRow: op.area.endRow + op.rows[0]! }]]
+  }
   const end = op.axis === 'row' ? { endRow: Infinity } : { endColumn: Infinity }
   return [[sheetId, { ...op.area, ...end }]]
 }
