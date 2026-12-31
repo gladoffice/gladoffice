@@ -3,13 +3,15 @@
  * A line of lyrics as syllables the robot singer can sing (docs/spec/music/singer.md): the script
  * and the language choose the reader, and the dictionaries it needs are data files loaded on use.
  */
-import { shownLyrics } from '../lyric-versions'
+import { scoreEvents, UNKNOWN_LYRIC_LANG } from '../lyric-versions'
 import type { MusicDoc, Syllabic } from '../model'
 import { sings } from '../played-track'
 import { dataOf, LEXICON } from '../synth/data'
 import { englishSyllables, type Lexicon } from './english'
-import { hangulPhones, kanaPhones, letterPhones, pinyinPhones } from './letters'
+import { hangulPhones, kanaPhones, pinyinPhones } from './letters'
 import { syllableOf, type PhoneName, type Syllable } from './phones'
+import { spelledPhones } from './spelling'
+import { hasKanji, primaryLanguage, sungVersion, withReadings } from './verse'
 
 export interface SungText {
   text: string
@@ -19,36 +21,45 @@ export interface SungText {
 type Reader = 'en' | 'zh' | 'ja' | 'ko' | 'letters'
 const FILES: Partial<Record<Reader, string>> = { en: LEXICON, zh: 'sing-zh.txt' }
 
-const primary = (lang: string) => lang.toLowerCase().split('-')[0]!
+const KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u
 
 /** What reads a syllable, or undefined when nothing can. */
 function readerOf(text: string, lang: string): Reader | undefined {
   if (/\p{Script=Hangul}/u.test(text)) return 'ko'
-  if (/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text)) return 'ja'
-  if (/\p{Script=Han}/u.test(text)) return lang === 'ja' ? undefined : 'zh'
+  const kana = KANA.test(text)
+  // the kana beside a kanji are not its sound: that word is not known
+  if (hasKanji(text)) return lang === 'ja' || kana ? undefined : 'zh'
+  if (kana) return 'ja'
   if (!/\p{Script=Latin}/u.test(text)) return undefined
   // Latin letters among Chinese or Korean words are English ones
   return ['en', 'und', 'zh', 'ko'].includes(lang) ? 'en' : 'letters'
 }
 
-/** The language the score's shown words are in. */
-export const sungLanguage = (doc: Pick<MusicDoc, 'lyrics'>): string =>
-  primary(doc.lyrics?.versions[doc.lyrics.default]?.lang ?? 'und')
+type Words = Partial<Pick<MusicDoc, 'sections' | 'lyrics'>>
+
+/** The language of the sung words. An import often names none: words with kana are Japanese. */
+export function sungLanguage(doc: Words): string {
+  const version = sungVersion(doc)
+  const lang = primaryLanguage(doc.lyrics?.versions[version ?? '']?.lang ?? UNKNOWN_LYRIC_LANG)
+  if (lang !== UNKNOWN_LYRIC_LANG) return lang
+  for (const event of scoreEvents({ sections: doc.sections ?? [] }))
+    if (event.lyric?.some((l) => l.version === version && KANA.test(l.text))) return 'ja'
+  return lang
+}
 
 /** The dictionaries the words of the score's singing tracks need. */
-export function singFiles(
-  doc: Pick<MusicDoc, 'tracks'> & Partial<Pick<MusicDoc, 'sections' | 'lyrics'>>,
-): string[] {
+export function singFiles(doc: Pick<MusicDoc, 'tracks'> & Words): string[] {
   const singers = doc.tracks.filter(sings).map((t) => t.id)
   const files = new Set<string>()
   if (!singers.length || !doc.lyrics) return []
   const lang = sungLanguage(doc)
+  const sung = sungVersion(doc)
   for (const section of doc.sections ?? [])
     for (const bar of section.bars)
       for (const id of singers)
         for (const event of bar.notes[id] ?? [])
-          for (const { text } of shownLyrics(event, doc)) {
-            const file = FILES[readerOf(text, lang) ?? 'letters']
+          for (const { text, version } of event.lyric ?? []) {
+            const file = version === sung && FILES[readerOf(text, lang) ?? 'letters']
             if (file) files.add(file)
           }
   return [...files]
@@ -115,18 +126,20 @@ export function readWords(texts: SungText[], lang: string): (Syllable | undefine
     const reader = readers[from]
     const { text, syllabic } = texts[from]!
     let to = from + 1
+    const spelled = reader === 'en' || reader === 'letters'
     if (reader === 'zh') while (readers[to] === 'zh') to++
-    else if (reader === 'en' && (syllabic === 'begin' || syllabic === 'middle'))
-      for (; readers[to] === 'en' && texts[to - 1]!.syllabic !== 'end'; to++)
+    else if (spelled && (syllabic === 'begin' || syllabic === 'middle'))
+      for (; readers[to] === reader && texts[to - 1]!.syllabic !== 'end'; to++)
         if (texts[to]!.syllabic !== 'middle' && texts[to]!.syllabic !== 'end') break
     const run = texts.slice(from, to).map((t) => t.text)
     if (reader === 'zh') out.push(...chinese(run))
     else if (reader === 'en') out.push(...englishSyllables(run, lexicon()))
-    else if (reader === 'ja') out.push(syllableOf(kanaPhones(text)))
+    else if (reader === 'ja') out.push(syllableOf(kanaPhones(withReadings(text))))
     else if (reader === 'ko') out.push(syllableOf(hangulPhones(text)))
     else if (reader === 'letters') {
       const inner = syllabic === 'middle' || syllabic === 'end'
-      out.push(syllableOf(letterPhones(text, lang, inner)))
+      const notes = spelledPhones(run, lang, inner, texts[to]?.text)
+      out.push(...notes.map((phones) => syllableOf(phones)))
     } else out.push(undefined)
   }
   return out
