@@ -9,7 +9,7 @@ import { createImage, createShape, createText } from '../utils/factory'
 import { sampleId } from '../utils/sample'
 import { keepContent } from './apply'
 import { pageContent, type ContentItem } from './content'
-import { assign } from './fill'
+import { assign } from './assign'
 import type { Slot } from './infer'
 
 const poster = posterTemplate('poster', 'Poster', '#aa3300')

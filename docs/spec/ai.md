@@ -1663,8 +1663,18 @@ leaves unused`).
     figure keeps its own label. An entry's body whose card has no slot for it joins the
     entry's first text as a new paragraph (a menu row with a name and a price takes the
     description under the name) instead of moving to another section; any other text
-    (a price, a figure) never joins another role's text and has no slot
-    (`write_content keeps each figure's label with its figure`, `write_content keeps a
+    (a price, a figure) never joins another role's text and has no slot, but for a
+    figure's label where the template has no figure slot: it joins the figure's text.
+    Order holds the same way (outline trial, decision 2026-12-31): no text of an entry
+    takes a slot read before its heading's, or, outside cards, one that stands as near to
+    another slot of the heading's role; no entry starts in an uncarded slot read before an
+    earlier entry's; two entries share a card only where the second one's first text has a
+    slot of its very role there; an entry whose heading has no slot is left out whole, for the
+    next page. The texts of a collection's item are one entry
+    (`write_content never puts an entry's text above its heading, nor an entry above an
+earlier one`, `write_content gives a card one entry, and each heading the text beside
+it`, `write_content keeps an item's text in a collection whose cards have one text`,
+    `write_content keeps each figure's label with its figure`, `write_content keeps a
 menu item's name, description and price on one row`, `write_content never runs a price
 into a name: with no price slot it has no slot`).
   - **Button links** (website-export review 2026-12-11). A page's `cta` goes where its

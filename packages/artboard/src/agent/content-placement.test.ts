@@ -79,6 +79,105 @@ const figures: ContentSlide = {
 }
 
 describe('written entries on a template page', () => {
+  const places: ContentSlide = {
+    role: 'content',
+    title: 'Places',
+    items: ['North', 'Mill', 'Rope'].map((name) => ({
+      heading: name,
+      body: `What ${name} becomes`,
+    })),
+  }
+  /** where an entry's heading and text are, on whichever page: the text may be a line of the heading */
+  const entry = (pages: Page[], name: string) => {
+    const found = pages.flatMap((page, at) => placed(page).map((t) => ({ ...t, at })))
+    const head = found.find((t) => t.text.split('\n')[0] === name)!
+    return { head, body: found.find((t) => t.text.includes(`What ${name}`))! }
+  }
+  const page = (...elements: CanvasElement[]): Page => ({
+    id: 'p',
+    background: '#ffffff',
+    elements,
+  })
+
+  it("write_content never puts an entry's text above its heading, nor an entry above an earlier one", () => {
+    const { pages } = write(
+      [places],
+      deck(
+        page(
+          text('title', 110, 40, 1700, 180, 62),
+          text('body', 110, 240, 1700, 95),
+          text('heading', 110, 345, 1270, 55, 32),
+          text('heading', 110, 855, 1700, 70),
+          text('caption', 110, 935, 1700, 60, 24),
+        ),
+      ),
+    )
+    let last = 0
+    for (const name of ['North', 'Mill', 'Rope']) {
+      const { head, body } = entry(pages, name)
+      expect(body.at).toBe(head.at)
+      expect(body.y).toBeGreaterThanOrEqual(head.y)
+      expect(head.at * H + head.y).toBeGreaterThan(last)
+      last = head.at * H + head.y
+    }
+  })
+
+  it('write_content gives a card one entry, and each heading the text beside it', () => {
+    const half = (x: number) =>
+      group(
+        x,
+        240,
+        800,
+        600,
+        [
+          text('heading', 40, 40, 700, 60, 40),
+          text('label', 40, 110, 700, 30, 20),
+          text('body', 40, 300, 700, 200),
+        ],
+        'item',
+      )
+    const four = [...places.items!, { heading: 'East', body: 'What East becomes' }]
+    const cards = write(
+      [{ ...places, items: four }],
+      deck(page(text('title', 120, 60, 1600, 100, 64), half(100), half(1000))),
+    )
+    for (const { group: g } of cards.pages.flatMap(placed))
+      if (g?.role === 'item')
+        expect(JSON.stringify(g.children).match(/"text":"What/g) ?? []).toHaveLength(1)
+    const columns = write(
+      [places],
+      deck(
+        page(
+          text('title', 120, 60, 1600, 100, 64),
+          text('heading', 120, 400, 700, 60, 40),
+          text('heading', 1000, 400, 700, 60, 40),
+          text('body', 1000, 480, 700, 100),
+          text('body', 120, 800, 700, 100),
+        ),
+      ),
+    )
+    for (const name of ['North', 'Mill', 'Rope']) {
+      const { head, body } = entry(columns.pages, name)
+      expect([body.at, body.x]).toEqual([head.at, head.x])
+    }
+  })
+
+  it("write_content keeps an item's text in a collection whose cards have one text", () => {
+    const card = (y: number) => group(0, y, 1600, 160, [text('body', 0, 0, 1600, 120)], 'item')
+    const { pages, unplaced } = write(
+      [places],
+      deck(
+        page(
+          text('title', 120, 60, 1600, 100, 64),
+          group(120, 300, 1600, 560, [card(0), card(200), card(400)], 'collection'),
+        ),
+      ),
+    )
+    expect(unplaced).toEqual([])
+    for (const name of ['North', 'Mill', 'Rope'])
+      expect(entry(pages, name).body.text).toContain(name)
+  })
+
   it("write_content keeps each figure's label with its figure", () => {
     // one large figure on the left, two stacked on the right: the labels' own order
     // (right, left, right) is not the figures'
