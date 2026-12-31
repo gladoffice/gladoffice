@@ -115,10 +115,11 @@ describe('an op takes no value the file does not keep', () => {
     setFilm: { vignette: 0.5 },
     addResult: { formula: 'n + 1' },
     editSmartArt: { action: 'add', text: 'x' },
+    zoomPath: { stops: [{ at: 0, until: 500, x: 50, y: 50 }] },
   }
   // these need an app, a library, a file or a document of their own
   const apart =
-    /^(importDesignMd|addPhotos|applyBrand|fixPositions|.*Model3d.*|.*Map.*|highlightCountries|addEquation|setEquation|removeBackground|tts|transcribeCaptions|.*Code|bulkCreate|editMasters|.*Layout|.*FlyThrough.*|arrangeBoards|.*LightField|.*AudioClip|setMediaClip|splitElement|addBlurredBackdrop|setAnimation|reorderAnimation|removeAnimation|.*Section|tableToInfographic|setQrCode|setSizing|ungroupElement)$/
+    /^(importDesignMd|addPhotos|applyBrand|fixPositions|.*Model3d.*|.*Map.*|highlightCountries|addEquation|setEquation|textToOutlines|removeBackground|tts|transcribeCaptions|.*Code|bulkCreate|editMasters|.*Layout|.*FlyThrough.*|arrangeBoards|.*LightField|.*AudioClip|setMediaClip|splitElement|addBlurredBackdrop|setAnimation|reorderAnimation|removeAnimation|.*Section|tableToInfographic|setQrCode|setSizing|ungroupElement)$/
   const ids = (doc: ArtboardDocument) => [
     ...doc.pages[0]!.elements.map((el) => el.id),
     doc.captions?.cues[0]?.id ?? '',
@@ -132,6 +133,8 @@ describe('an op takes no value the file does not keep', () => {
         if (field === 'page') return 0
         if (field === 'id' && text) return /^add/.test(name) ? undefined : id
         if (field === 'ids') return ['text', 'image']
+        // after its `at`, within the scene
+        if (field === 'until') return 500
         if (field === 'comment' && text) return doc.pages[0]!.comments?.[0]?.id
         if (String(node.pattern).includes('a-f')) return '#ff0000'
         return undefined

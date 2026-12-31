@@ -17,6 +17,11 @@ import { pick, rows, shown } from '../../../tests/select'
 
 // sounds never really play here: the preview button's calls are recorded
 vi.mock('../../sound/player', () => ({ previewSound: vi.fn() }))
+// the panel stands alone here: no shell with a sound library
+vi.mock('../config', async (original) => ({
+  ...(await original<typeof import('../config')>()),
+  getEditorConfig: () => ({}),
+}))
 
 // the first render waits for the panel's lazy chunk (the picker and its previews)
 vi.setConfig({ testTimeout: 30_000 })

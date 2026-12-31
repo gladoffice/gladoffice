@@ -24,7 +24,8 @@ clip is used, and listened to when it has no tempo. A website or an app refuses 
 
 `readPhoto` (`read.ts`) takes a photo's shape, its colours (`readLogo`'s, stylepick.md 8.1) and
 how much there is to see in each of 32 columns and rows: what differs from the photo's mean
-colour, fine detail, and skin tones. No model is downloaded, and no face is recognised as one.
+colour, fine detail, and skin tones, which outrank the busiest floor while they are less than a
+quarter of the photo. No model is downloaded, and no face is recognised as one.
 
 `photoPages` (`layout.ts`) keeps the order given:
 
