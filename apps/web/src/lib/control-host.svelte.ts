@@ -21,7 +21,7 @@ import {
   type WorkspaceControlHost,
 } from '../control'
 import { newDocumentTitle } from '../doc-name'
-import { editorChoiceFor, homeCategories, isViewer, recentKind } from '../file-kind'
+import { editorChoiceFor, homeCategories, recentKind, savesFile } from '../file-kind'
 import { hiddenCategory, shownLibrary } from '../template-counts'
 import { routeFile } from '../route-file'
 import { libraryPieceFile } from './music-library.svelte'
@@ -289,7 +289,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
     },
     async versionHistory(tabId, versionId, signal) {
       const tab = tabOf(tabId)
-      if (isViewer(tab.kind))
+      if (!savesFile(tab.kind))
         throw new ControlError('unsupported', 'Version history is available in document editors.')
       const [{ versionStore }, { canRestore, restoreVersion }] = await Promise.all([
         import('../versions/store'),

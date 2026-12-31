@@ -77,6 +77,8 @@ export interface KindEntry {
   imports?: string[]
   /** a viewer (docs/spec/viewers.md): no new document, no Save, Save As converts */
   viewer?: true
+  /** a viewer that changes its file in place, so its tab saves as an editor's does */
+  editsFile?: true
   /**
    * formats a viewer writes outside its Save As, through its own control, listed with its
    * exports (the Video viewer's Save frame as PNG; docs/spec/shell.md, Format bubbles)
@@ -467,7 +469,7 @@ export const kindRegistry = {
   // what nothing else opens (apps/web/src/unknown-file.ts); no extensions of its own: last on
   // the Other viewers page, where it opens any file picked, and no new link (no newTypes:
   // a blank hex file cannot be made; docs/spec/conversions.md, Unknown files)
-  hex: { extensions: [], typical: 0, viewer: true, mimeTypes: [] },
+  hex: { extensions: [], typical: 0, viewer: true, editsFile: true, mimeTypes: [] },
 } satisfies Record<EditorKind, KindEntry>
 
 // the "Open with" table: formats more than one editor opens; with its .ts extension, because

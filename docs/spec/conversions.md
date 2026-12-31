@@ -12,25 +12,25 @@ Every family of the TODO line, checked against the code (re-checked 2026-11-12, 
 sections below were merged). "Have" means it existed before this spec; a section number
 is the gap that section filled.
 
-| Family         | Conversions                                                                                                                                                                                                         | State                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Documents      | Word ↔ ODT, RTF, TXT, Markdown, HTML (Docs Save As); Word → PDF, HTML page, pictures (Docs Export); PDF → Word, Excel, PowerPoint, PNG, text; merge, split PDF                                                      | have                                                          |
-|                | Word and Markdown → EPUB                                                                                                                                                                                            | 9                                                             |
-|                | pictures → PDF: AVIF, TIFF, HEIC, PSD, JPEG orientation; `.txt` → Docs                                                                                                                                              | 8                                                             |
-| Sheets         | xlsx ↔ CSV, TSV, ODS, XLS; → PDF                                                                                                                                                                                    | have                                                          |
-|                | JSON ↔ table, → HTML                                                                                                                                                                                                | 6                                                             |
-| Slides         | pptx → PDF, PNG, MP4 video, ODP, HTML                                                                                                                                                                               | have                                                          |
-|                | all pages as one ZIP, handouts (Word), Design → PowerPoint and Word; paste a table                                                                                                                                  | 7                                                             |
-|                | PDF → PowerPoint                                                                                                                                                                                                    | have (PDF Export)                                             |
-| Pictures       | format to format (Image Save As), SVG → PNG (Open with Image)                                                                                                                                                       | have                                                          |
-|                | Image size, quality, ICO and BMP out, GIF frames                                                                                                                                                                    | 3 (image-editor.md, Formats)                                  |
-|                | batch convert, resize, compress                                                                                                                                                                                     | 4                                                             |
-| Audio, video   | sound: WAV, FLAC, MP3, M4A, Ogg/Opus and the project file `.gladaudio` (Audio Save As; a sound file becomes a project, as `.pptx` → `.glad`); video: WebM, MP4, GIF, a frame as PNG, the sound in Audio (Open with) | have (audio.md, viewers.md)                                   |
-| E-books        | EPUB, MOBI, AZW3, FB2, FBZ, CBZ → EPUB, AZW3, PDF, DOCX (E-book viewer Save As)                                                                                                                                     | have (viewers.md, E-book)                                     |
-| Data           | JSON ↔ YAML ↔ TOML, XML, CSV                                                                                                                                                                                        | 5                                                             |
-| Subtitles      | SRT ↔ WebVTT                                                                                                                                                                                                        | 5                                                             |
-| Text encodings | GBK, Big5, Shift-JIS, EUC-KR, UTF-16 → UTF-8 and back; CRLF ↔ LF                                                                                                                                                    | 1                                                             |
-| Unknown files  | text in Code & Text, else magic bytes with the app, else a read-only hex viewer                                                                                                                                     | 2; an editable hex editor is Beta (TODO.md, Beta, Hex viewer) |
+| Family         | Conversions                                                                                                                                                                                                         | State                        |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| Documents      | Word ↔ ODT, RTF, TXT, Markdown, HTML (Docs Save As); Word → PDF, HTML page, pictures (Docs Export); PDF → Word, Excel, PowerPoint, PNG, text; merge, split PDF                                                      | have                         |
+|                | Word and Markdown → EPUB                                                                                                                                                                                            | 9                            |
+|                | pictures → PDF: AVIF, TIFF, HEIC, PSD, JPEG orientation; `.txt` → Docs                                                                                                                                              | 8                            |
+| Sheets         | xlsx ↔ CSV, TSV, ODS, XLS; → PDF                                                                                                                                                                                    | have                         |
+|                | JSON ↔ table, → HTML                                                                                                                                                                                                | 6                            |
+| Slides         | pptx → PDF, PNG, MP4 video, ODP, HTML                                                                                                                                                                               | have                         |
+|                | all pages as one ZIP, handouts (Word), Design → PowerPoint and Word; paste a table                                                                                                                                  | 7                            |
+|                | PDF → PowerPoint                                                                                                                                                                                                    | have (PDF Export)            |
+| Pictures       | format to format (Image Save As), SVG → PNG (Open with Image)                                                                                                                                                       | have                         |
+|                | Image size, quality, ICO and BMP out, GIF frames                                                                                                                                                                    | 3 (image-editor.md, Formats) |
+|                | batch convert, resize, compress                                                                                                                                                                                     | 4                            |
+| Audio, video   | sound: WAV, FLAC, MP3, M4A, Ogg/Opus and the project file `.gladaudio` (Audio Save As; a sound file becomes a project, as `.pptx` → `.glad`); video: WebM, MP4, GIF, a frame as PNG, the sound in Audio (Open with) | have (audio.md, viewers.md)  |
+| E-books        | EPUB, MOBI, AZW3, FB2, FBZ, CBZ → EPUB, AZW3, PDF, DOCX (E-book viewer Save As)                                                                                                                                     | have (viewers.md, E-book)    |
+| Data           | JSON ↔ YAML ↔ TOML, XML, CSV                                                                                                                                                                                        | 5                            |
+| Subtitles      | SRT ↔ WebVTT                                                                                                                                                                                                        | 5                            |
+| Text encodings | GBK, Big5, Shift-JIS, EUC-KR, UTF-16 → UTF-8 and back; CRLF ↔ LF                                                                                                                                                    | 1                            |
+| Unknown files  | text in Code & Text, else magic bytes with the app, else the hex viewer                                                                                                                                             | 2                            |
 
 ## Rules
 
@@ -283,17 +283,26 @@ A file no editor or viewer claims is never just refused.
      bytes are text);
   4. otherwise the **hex viewer**.
 - **Hex viewer** (kind `hex`, `packages/viewer-hex`, on `@gladoffice/viewer-kit`; Apache-2.0,
-  own code). Read-only. Above the dump one notice line: "This format cannot be opened; shown
+  own code). Above the dump one notice line: "This format cannot be opened; shown
   as hex", the file size and the detected type ("Unknown" when the table has no match).
   When the user chose the hex viewer for the file (Open a file as hex, below) the line holds
   only the size and the type: the shell passes `EditorContext.chosen`, and the old sentence
   stays for the automatic fallback (owner decision, 2026-11-15). Not kept across a reload.
   The dump is the classic three columns (offset, 16 bytes in hex, the bytes as ASCII with
   `.` for the rest), monospace, **virtualised**: only the visible rows are in the DOM, so
-  a 64 MiB file scrolls smoothly. Keyboard: arrow keys, Page Up/Down, Home/End scroll.
-  No Save As formats (the File menu's Save As is disabled and the shell's Save As does
-  nothing), no editing (an editable hex editor is Beta), no Home card of its own and no New
-  link (a blank hex file cannot be made). Since 2026-11-15 (owner decision) it is on the
+  a 64 MiB file scrolls smoothly. Keyboard: the arrow keys, Page Up/Down and Home/End move
+  the cursor, and the dump follows it.
+  **Editing** (2026-12-31) overwrites bytes and never changes the file's length: a click or
+  the keys choose a byte, framed in both columns with its offset and value at the end of the
+  notice line, and two hex digits replace it and go on to the next. ⌘Z and ⇧⌘Z (Ctrl+Y) take
+  one byte at a time. Only the changed bytes are kept beside the opened file
+  (`src/edits.ts`), so typing in a large file copies nothing; a save and a recovery copy
+  build the whole file. The kind has `editsFile` in the shell registry: unlike every other
+  viewer its tab saves in place, keeps recovery copies and versions, takes the edit lock and
+  is blocked while another window edits the file. Save As writes the same bytes under another
+  name, in no other format. Not in it: inserting and deleting, typing in the ASCII column,
+  search, and an edit by the AI or the CLI (a program changes bytes with its own tools).
+  No Home card of its own and no New link (a blank hex file cannot be made). Since 2026-11-15 (owner decision) it is on the
   Other viewers page like the other viewers, last, as **Hex** with "Open a file as hex" where
   the others list their extensions: choosing it asks for any file (no type filter) and opens
   each file picked in the hex viewer whatever its type, never routed elsewhere; Home's Other
@@ -323,9 +332,19 @@ Acceptance (`packages/viewer-hex/tests/hex.test.ts`):
 - `the notice shows the size and the detected type`
 - `the hex viewer offers no Save As formats`
 - `a file the user chose to open as hex shows only its size and type`
+- `an overwritten byte changes no other and leaves the file it opened alone`
+- `undo and redo take one byte at a time, and typing ends the redo`
+- `a character of the hex column names its byte`
+- `the agent reads the edited bytes and the opened file's type`
+- `digits typed overwrite the byte at the cursor, and undo takes them back`
+- `a file open in another window takes no edit`
+
+Shell (`apps/web/tests/workspace-viewers.test.ts`): `the hex viewer saves its edits into the
+file and keeps a recovery copy`.
 
 E2E (`e2e/web/unknown-file.spec.ts`): `a binary file with an unknown extension opens as
-hex with the notice`, `a text file with a binary extension opens in Code & Text`,
+hex with the notice`, `hex digits typed overwrite the byte clicked, undo takes them back and
+Save writes them`, `a text file with a binary extension opens in Code & Text`,
 `a PNG named .dat opens in Image with a notice`.
 
 ## 3. Image: size, quality and more formats

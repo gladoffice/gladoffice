@@ -109,8 +109,10 @@ export async function mountViewer(
     kind,
     lang: context.lang,
     actions: Boolean(viewer.mountActions),
-    // a viewer with no converters (the hex viewer) has nothing to save as
-    saveAs: viewer.converters.length > 0,
+    saves: Boolean(viewer.edits),
+    // a viewer with no converters has nothing to save as
+    saveAs: viewer.converters.length > 0 || Boolean(viewer.edits),
+    onSave: () => context.request?.('save'),
     onOpen: () => context.request?.('open'),
     onSaveAs: () => context.request?.('save-as'),
   })
@@ -156,7 +158,7 @@ export async function mountViewer(
     ...(ai ? { agent: ai.agent } : {}),
     async save(options) {
       const converter = viewer.converters.find((c) => c.id === options?.format)
-      if (!converter) return original
+      if (!converter) return { ...original, ...viewer.edits?.capture() }
       const progress = options?.onProgress
       // not `copy`: the shell writes every viewer Save As as a copy (save.ts, isCopy)
       const ask = !options?.background && !options?.agent
@@ -170,6 +172,13 @@ export async function mountViewer(
         ...(notice ? { notice } : {}),
       })),
     focus: () => viewer.focus?.(),
+    ...(viewer.edits
+      ? {
+          undo: () => viewer.edits!.undo(),
+          redo: () => viewer.edits!.redo(),
+          setReadOnly: (readOnly) => viewer.edits!.setReadOnly(readOnly),
+        }
+      : {}),
     // the tab's playback control (docs/spec/shell.md, Playback control on the tab)
     ...(viewer.playback ? { playback: (command) => viewer.playback?.(command) } : {}),
     // a viewer has no AI controls of its own: the shell's dock is the only one

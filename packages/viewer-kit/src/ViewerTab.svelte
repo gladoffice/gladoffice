@@ -14,8 +14,10 @@
     kind,
     lang,
     actions,
+    saves = false,
     saveAs = true,
     onOpen,
+    onSave,
     onSaveAs,
   }: {
     /** the viewer's kind: its accent colours the File button and the viewer's accents */
@@ -23,9 +25,12 @@
     lang: string
     /** the viewer puts its own buttons in the row */
     actions: boolean
+    /** the viewer changes its file in place */
+    saves?: boolean
     /** Save As has a format to offer */
     saveAs?: boolean
     onOpen: () => void
+    onSave: () => void
     onSaveAs: () => void
   } = $props()
 </script>
@@ -38,8 +43,14 @@
   {@attach (node) => keepFocus(node)}
 >
   <div class="gladoffice-file-row vk-file-row">
-    <!-- a viewer never edits its file: no New, Save or Rename -->
-    <FileMenu {lang} {onOpen} onSave={() => {}} {onSaveAs} canSaveAs={saveAs} viewer />
+    <FileMenu
+      {lang}
+      {onOpen}
+      {onSave}
+      {onSaveAs}
+      canSaveAs={saveAs}
+      viewer={saves ? 'saves' : true}
+    />
     {#if actions}<div class="gladoffice-toolbar" data-viewer-actions></div>{/if}
   </div>
   <div class="vk-content" data-viewer-content></div>

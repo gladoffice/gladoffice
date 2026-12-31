@@ -113,7 +113,8 @@ function mountViewer(
 ```
 
 - The frame draws the File row (`gladoffice-file-row`, the shared `FileMenu` with **Open**
-  and **Save As**; no Save, no Quick access: a viewer never edits its file) and the
+  and **Save As**; no Save, no Quick access: a viewer never edits its file, but for
+  the hex viewer, which has Save, Rename and Version history too: conversions.md, Unknown files) and the
   viewer's content below it, filling the tab.
 - The viewer's own controls follow File in one `.gladoffice-toolbar`: each command with an
   icon is a toolbar button (`.gladoffice-tool-button`, icon only, named and with a tooltip;
@@ -182,7 +183,7 @@ buttons and the toggles say their state` (`packages/viewer-model/tests/actions.t
   "Other viewers", a Back to Home link, and a grid of the eleven viewers in the table's
   order, each a button with its tile, its name and the extensions it opens (lower case,
   as on the format bubbles). Choosing one asks for a file with that viewer's extensions
-  and opens it in that viewer's tab. The last is the read-only hex viewer (conversions.md,
+  and opens it in that viewer's tab. The last is the hex viewer (conversions.md,
   Unknown files; owner decision, 2026-11-15): it has no extensions, so its button reads
   "Open a file as hex" in their place, its picker takes any file, and each file picked
   opens in the hex viewer whatever its type. It has no new link. The page lists every kind

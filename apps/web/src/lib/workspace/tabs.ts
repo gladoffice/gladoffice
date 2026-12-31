@@ -16,6 +16,7 @@ import {
   gladKind,
   hasTemplates,
   isViewer,
+  savesFile,
   rememberEditor,
   tileKind,
 } from '../../file-kind'
@@ -340,9 +341,9 @@ export function fileMenuState(
       ? editors.map((kind) => ({ kind, label: t(`label_${kind}`), current: kind === tab.kind }))
       : [],
     // a viewer never saves its file: no versions (docs/spec/version-history.md)
-    ...(isViewer(tab.kind) ? {} : { versionHistory: t('versionHistoryMenu') }),
+    ...(!savesFile(tab.kind) ? {} : { versionHistory: t('versionHistoryMenu') }),
     // a document in a git folder (docs/spec/git-folder.md, Save with note)
-    ...(tab.inGitFolder && !isViewer(tab.kind) ? { saveWithNote: t('saveWithNoteMenu') } : {}),
+    ...(tab.inGitFolder && savesFile(tab.kind) ? { saveWithNote: t('saveWithNoteMenu') } : {}),
     // a package folder: the desktop app only, never a browser (shell.md, New and Open with)
     ...(platform.app === 'desktop' ? { openFolder: t('openFolderMenu') } : {}),
     // the types Save As lists, as the command search's "Save as <type>" entries
@@ -449,7 +450,7 @@ export async function fileMenuNew(tab: Tab | undefined, fromTemplate: boolean): 
  * loaded on its first open; a viewer never saves its file, so it keeps no versions.
  */
 export function openVersionHistory(tab: Tab): void {
-  if (isViewer(tab.kind)) return
+  if (!savesFile(tab.kind)) return
   if (workspace.active !== tab.id) activate(tab.id)
   ui.versionHistory = tab.id
 }
