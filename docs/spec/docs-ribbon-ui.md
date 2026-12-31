@@ -60,7 +60,12 @@ Different Odd & Even keep the strip of the first page open for typing`,
 
 The alignment buttons show the paragraph's own alignment, else that of its style (`Docs Paragraph
 shows the alignment of the style where the paragraph names none`,
-`apps/docs/tests/svelte-paragraph-group.test.ts`).
+`apps/docs/tests/svelte-paragraph-group.test.ts`), and so do the Paragraph dialog and command
+search. The start side (left, or right in a right-to-left paragraph) is normally saved as no
+alignment. Where the style of the paragraph, the default style or the style of its table names one,
+no alignment would mean the style's, so the side is written: in the buttons, cell alignment, the
+Paragraph dialog and the agent's op, always in the editors of headers, notes and text boxes, and for
+a picture whose paragraph has a style (`apps/docs/tests/align-by-style.test.ts`).
 
 Full, compact and collapsed densities preserve `gladoffice.docs.ribbonCollapsed`, including
 legacy 0/1 values. Active-tab presses and tab double-clicks preserve the existing

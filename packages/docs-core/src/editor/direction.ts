@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Lang } from '@gladoffice/i18n'
-import { runSides } from '@gladoffice/docx-engine'
+import { runSides, type StyleInfo, type TableCondFormat } from '@gladoffice/docx-engine'
 import { firstStrongDir } from '@gladoffice/platform/text-direction'
 import { Extension } from '@tiptap/core'
 import { Fragment, type Mark, type Node as PmNode } from '@tiptap/pm/model'
@@ -10,6 +10,7 @@ import { Plugin, PluginKey, type Transaction } from '@tiptap/pm/state'
 import { Transform } from '@tiptap/pm/transform'
 import { createCarriedRanges, type Range } from './carried-ranges'
 import { TRACK_IGNORE } from './revision-fields'
+import { defaultParagraphStyle } from './text-style-resolve'
 
 /** paragraph-like blocks that carry the bidi attribute */
 const DIR_BLOCKS = new Set(['docParagraph', 'docHeading', 'docListItem'])
@@ -43,19 +44,55 @@ export function activeBidi(editor: Editor): boolean {
   return false
 }
 
+type Align = 'left' | 'center' | 'right' | 'justify'
+type Styles = Map<string, StyleInfo> | undefined
+
+/** the alignment a paragraph without its own takes from its style */
+export function styleAlign(styles: Styles, attrs: Record<string, unknown>): string | undefined {
+  return (
+    styles?.get(String(attrs.styleId ?? ''))?.display?.align ??
+    defaultParagraphStyle(styles)?.display?.align
+  )
+}
+
+/** the alignment a paragraph shows: its own, its style's, else its start side */
+export function shownAlign(styles: Styles, attrs: Record<string, unknown>): string {
+  const own = attrs.align as string | null | undefined
+  return own ?? styleAlign(styles, attrs) ?? (effectiveBidi(attrs) ? 'right' : 'left')
+}
+
 /**
  * The align attr the "align left/right" ribbon buttons, menu items and ⌘L/⌘R
  * should write. align stores the visual value and null means "start", so in an
  * RTL paragraph null already renders right: aligning to the paragraph's start
- * side clears the attr, aligning to the end side sets it explicitly.
+ * side clears the attr, aligning to the end side sets it explicitly. Where a style
+ * names an alignment (`styled`), cleared would mean the style's, so the side is written.
  */
-export function alignAttrFor(
-  align: 'left' | 'center' | 'right' | 'justify',
-  bidi: boolean,
-): string | null {
-  if (align === 'left') return bidi ? 'left' : null
-  if (align === 'right') return bidi ? null : 'right'
-  return align
+export function alignAttrFor(align: Align, bidi: boolean, styled?: string): string | null {
+  const start = bidi ? 'right' : 'left'
+  // a style's own left or right means the other side in an RTL paragraph
+  const cleared = !styled || (styled === align && !bidi)
+  return align === start && cleared ? null : align
+}
+
+/** `alignAttrFor` for the paragraph at `pos`, with its style and that of its table */
+export function alignAttrAt(doc: PmNode, pos: number, align: Align, styles: Styles): string | null {
+  const { attrs } = doc.nodeAt(pos)!
+  let styled = styleAlign(styles, attrs)
+  const $pos = doc.resolve(pos)
+  for (let depth = $pos.depth; !styled && depth > 0; depth--) {
+    const look = styles?.get(String($pos.node(depth).attrs.tblStyleId ?? ''))?.tableDisplay
+    const parts = look && [look, ...(Object.values(look) as TableCondFormat[])]
+    styled = parts?.find((part) => part.paraJc)?.paraJc
+  }
+  return alignAttrFor(align, effectiveBidi(attrs), styled)
+}
+
+/** `alignAttrAt` in the body or in the editor of a header, a note or a text box */
+export function alignAttrIn(editor: Editor, pos: number, align: Align): string | null {
+  const body = editor.storage.listNumbering
+  // the others show a style's alignment as the paragraph's own: cleared, it would come back
+  return body ? alignAttrAt(editor.state.doc, pos, align, body.styles) : align
 }
 
 /**
@@ -80,10 +117,7 @@ export function dirFlipAttrs(
  * selection must not inherit the cursor paragraph's resolution). Selected
  * images keep receiving the visual value via imageAlign, as before.
  */
-export function setSelectionAlign(
-  editor: Editor,
-  align: 'left' | 'center' | 'right' | 'justify',
-): boolean {
+export function setSelectionAlign(editor: Editor, align: Align): boolean {
   return editor
     .chain()
     .focus()
@@ -92,7 +126,7 @@ export function setSelectionAlign(
       let changed = false
       state.doc.nodesBetween(from, to, (node, pos) => {
         if (DIR_BLOCKS.has(node.type.name)) {
-          const value = alignAttrFor(align, effectiveBidi(node.attrs))
+          const value = alignAttrIn(editor, pos, align)
           tr.setNodeMarkup(pos, undefined, { ...node.attrs, align: value })
           changed = true
         } else if (node.type.name === 'docProtected') {

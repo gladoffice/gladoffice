@@ -12,9 +12,10 @@ import {
   isInTable,
   selectedRect,
 } from '@tiptap/pm/tables'
+import type { StyleInfo } from '@gladoffice/docx-engine'
 import { removeRow } from './revision-fields'
 import { mergeCells } from './merged-cells'
-import { alignAttrFor, effectiveBidi } from './direction'
+import { alignAttrAt } from './direction'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { t } from '../i18n/locale'
 import {
@@ -612,7 +613,11 @@ export type CellVAlign = 'top' | 'center' | 'bottom'
 export type CellHAlign = 'left' | 'center' | 'right'
 
 /** Word's 9-way cell alignment: w:vAlign on the cell plus w:jc on its paragraphs */
-export function setCellAlignment(v: CellVAlign, h: CellHAlign): Command {
+export function setCellAlignment(
+  v: CellVAlign,
+  h: CellHAlign,
+  styles: Map<string, StyleInfo> | undefined,
+): Command {
   return (state, dispatch) => {
     if (!isInTable(state)) return false
     let tr = state.tr
@@ -622,7 +627,7 @@ export function setCellAlignment(v: CellVAlign, h: CellHAlign): Command {
         if (child.type.name !== 'docParagraph' && child.type.name !== 'docListItem') return
         tr = tr.setNodeMarkup(pos + 1 + offset, undefined, {
           ...child.attrs,
-          align: alignAttrFor(h, effectiveBidi(child.attrs)),
+          align: alignAttrAt(state.doc, pos + 1 + offset, h, styles),
         })
       })
     }

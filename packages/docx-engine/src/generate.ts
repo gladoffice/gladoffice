@@ -222,7 +222,10 @@ export function patchImageParagraphXml(xml: string, patch: ImagePatch): string {
     if (open) {
       const pPr = rawPPrOf(out.slice(open.index)) ?? ''
       const at = pPr ? out.indexOf(pPr, open.index) : open.index + open[0].length
-      const jc = pPrWithJc(pPr, patch.align === 'left' ? null : patch.align)
+      const own = pPr.split('<w:pPrChange')[0]!
+      // the picture's style may centre it: only a plain paragraph is left without a w:jc
+      const left = own.includes('<w:jc ') && !own.includes('<w:pStyle ') ? null : 'left'
+      const jc = pPrWithJc(pPr, patch.align && patch.align !== 'left' ? patch.align : left)
       out = out.slice(0, at) + jc + out.slice(at + pPr.length)
     }
   }

@@ -6,6 +6,7 @@ import {
   activeBidi,
   setParagraphDirection,
   setSelectionAlign,
+  shownAlign,
 } from '@gladoffice/docs-core/editor/direction'
 import { stepParagraphIndent } from '@gladoffice/docs-core/editor/indent'
 
@@ -83,10 +84,10 @@ export function homeCommandDefinitions(context: HomeCommandContext): DocsCommand
         const name = ['docHeading', 'docListItem', 'docParagraph'].find((node) =>
           editor.isActive(node),
         )
-        const value = name
-          ? editor.getAttributes(name).align
-          : editor.getAttributes('docProtected').imageAlign
-        return (value || (activeBidi(editor) ? 'right' : 'left')) === align
+        const shown = name
+          ? shownAlign(context.editor.storage.listNumbering?.styles, editor.getAttributes(name))
+          : (editor.getAttributes('docProtected').imageAlign ?? 'left')
+        return shown === align
       },
       run: () => setSelectionAlign(target(), align),
     })),
