@@ -26,6 +26,7 @@ import {
   beep,
   chimed,
   ding,
+  dying,
   heard,
   hz,
   play,
@@ -177,7 +178,7 @@ const chimes: Sfx2Sound[] = [
       notes.forEach((note, k) =>
         play(c, out, vibes(c, note, k === 3 ? 0.75 : 0.5), 0.005 + k * 0.33, 0.9),
       )
-      return c.shape(c.room(out, 2.2, 0.45), between(0, 3.4, 0.3))
+      return c.shape(c.room(out, 2.2, 0.45), dying(3.4, 0.3))
     },
     'music',
   ),
@@ -191,7 +192,7 @@ const chimes: Sfx2Sound[] = [
       const out = c.silence()
       const notes = [73, 68, 64, 66]
       notes.forEach((note, k) => play(c, out, tube(c, note, 0.7), 0.005 + k * 0.47, 0.8))
-      return c.shape(c.room(out, 2.4, 0.4), between(0, 3.5, 0.4))
+      return c.shape(c.room(out, 2.4, 0.4), dying(3.5, 0.4))
     },
     'music',
   ),
@@ -207,7 +208,7 @@ const chimes: Sfx2Sound[] = [
       for (const note of [62, 69, 73, 78])
         play(c, out, ding(c, hz(note), 0.62, 0.4, amps), 0.005, 0.35)
       for (const note of [67, 71, 74, 81]) play(c, out, ding(c, hz(note), 2, 0.8, amps), 0.62, 0.35)
-      return c.shape(c.room(out, 2, 0.4), between(0, 3.1, 0.3))
+      return c.shape(c.room(out, 2, 0.4), dying(3.1, 0.3))
     },
     'music',
   ),
@@ -231,7 +232,7 @@ const chimes: Sfx2Sound[] = [
           const x = ding(c, hz(note), last ? 2.2 : 1.2, last ? 0.6 : 0.36, [1, 0.12, 0.05])
           play(c, out, x, 0.005 + k * 0.52 + late, g)
         })
-      return c.shape(c.room(c.filter(out, 'high', 250), 3, 0.7, 2400), between(0, 3.5, 0.4))
+      return c.shape(c.room(c.filter(out, 'high', 250), 3, 0.7, 2400), dying(3.5, 0.4))
     },
     'music',
   ),
@@ -276,7 +277,7 @@ const chimes: Sfx2Sound[] = [
         ]
         play(c, out, chimed(c, bar, 900, 0.05, 0.002), t, note === 77 ? 1 : 0.8)
       }
-      return c.shape(c.room(out, 0.8, 0.25, 1500), between(0, 3.5, 0.4))
+      return c.shape(c.room(out, 0.8, 0.25, 1500), dying(3.5, 0.4))
     },
     'music',
   ),
@@ -347,7 +348,7 @@ const streets: Sfx2Sound[] = [
   ),
   sound(
     'crossing-wait',
-    'Crossing: wait',
+    'Crossing signal, wait',
     'crosswai',
     3.3,
     'pedestrian, traffic light, street, blind, tick',
@@ -365,7 +366,7 @@ const streets: Sfx2Sound[] = [
   ),
   sound(
     'crossing-go',
-    'Crossing: go',
+    'Crossing signal, go',
     'crossgo',
     3,
     'pedestrian, traffic light, walk, street, blind',
@@ -456,7 +457,7 @@ const streets: Sfx2Sound[] = [
         play(c, out, ping(1420, 0.004), t, 0.8)
         play(c, out, echo, t + wait, g)
       }
-      return c.shape(c.room(bed(c, out, 180, 0.03), 3, 0.5, 1500), between(0, 3.5, 0.2))
+      return c.shape(c.room(bed(c, out, 180, 0.03), 3, 0.5, 1500), dying(3.5, 0.2))
     },
   ),
   sound(
@@ -522,7 +523,7 @@ const streets: Sfx2Sound[] = [
         const t = 0.005 + k * 0.165 + 0.014 * draw.next()
         play(c, out, sides[k % 2]!, t, (k % 2 ? 0.7 : 0.95) - 0.15 * draw.next())
       }
-      return punch(c.shape(c.room(out, 1, 0.18), between(0, 3.3, 0.3)), 2)
+      return punch(c.shape(c.room(out, 1, 0.18), dying(3.3, 0.3)), 2)
     },
   ),
   sound(
@@ -541,7 +542,7 @@ const streets: Sfx2Sound[] = [
   ),
   sound(
     'buzzer-team-one',
-    'Buzzer: first team',
+    "First team's buzzer",
     'teamone',
     1.1,
     'quiz, game show, answer, button, contestant',
@@ -555,7 +556,7 @@ const streets: Sfx2Sound[] = [
   ),
   sound(
     'buzzer-team-two',
-    'Buzzer: second team',
+    "Second team's buzzer",
     'teamtwo',
     1.2,
     'quiz, game show, answer, button, contestant',
@@ -623,7 +624,7 @@ const streets: Sfx2Sound[] = [
       const blast = c.shape(horn, level)
       // the quay across the harbour answers
       const out = mix(blast.slice(), lowpass(blast, c.sr, 700), c.sr, 0.58, 0.3)
-      return c.shape(c.room(out, 2.4, 0.4, 1300), between(0, 3.5, 0.25))
+      return c.shape(c.room(out, 2.4, 0.4, 1300), dying(3.5, 0.25))
     },
   ),
 ]

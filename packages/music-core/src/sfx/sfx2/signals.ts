@@ -24,6 +24,7 @@ import {
   beep,
   chimed,
   ding,
+  dying,
   heard,
   hz,
   line,
@@ -73,7 +74,7 @@ function bowl(c: Take, f: number, tau: number, felt: number): Signal {
 const phones: Sfx2Sound[] = [
   sound(
     'ringtone-marimba-loop',
-    'Marimba ringtone',
+    'Wooden ringtone',
     'ringmari',
     4.8,
     'phone, call, wooden, ring, cheerful',
@@ -234,7 +235,7 @@ const alarms: Sfx2Sound[] = [
         [2.38, 76, 0.6],
       ]
       for (const [t, note, g] of tune) play(c, out, softBell(c, note, 0.6), t, g * 0.8)
-      return c.shape(c.room(out, 1.6, 0.35), between(0, 3.5, 0.3))
+      return c.shape(c.room(out, 1.6, 0.35), dying(3.5, 0.3))
     },
     'interface',
   ),
@@ -276,7 +277,7 @@ const alarms: Sfx2Sound[] = [
       // one slow breath in under the gong
       const breath = c.shape(c.hiss('band', curve([0, 420], [2.4, 900]), 0.8), swell(3.4, 1.2))
       mix(out, breath, c.sr, 0, 0.035)
-      return c.shape(c.room(out, 2.4, 0.35), between(0, 3.5, 0.5))
+      return c.shape(c.room(out, 2.4, 0.35), dying(3.5, 0.5))
     },
     'music',
   ),
@@ -291,13 +292,13 @@ const alarms: Sfx2Sound[] = [
       // three light strokes on a small bowl, each a little softer
       const strokes = [0.01, 0.85, 1.75]
       strokes.forEach((t, k) => play(c, out, bowl(c, 523, 0.75, 0.002), t, 1 - 0.16 * k))
-      return c.shape(c.room(out, 2, 0.35), between(0, 3.5, 0.3))
+      return c.shape(c.room(out, 2, 0.35), dying(3.5, 0.3))
     },
     'music',
   ),
   sound(
     'interval-work',
-    'Interval timer: work',
+    'Workout timer, start',
     'intwork',
     1.6,
     'workout, training, fitness, start, go',
@@ -314,7 +315,7 @@ const alarms: Sfx2Sound[] = [
   ),
   sound(
     'interval-rest',
-    'Interval timer: rest',
+    'Workout timer, rest',
     'intrest',
     2.1,
     'workout, training, fitness, pause, break',
@@ -396,7 +397,7 @@ const homes: Sfx2Sound[] = [
           play(c, out, bell, t, level * 0.76 ** k * (k % 2 ? 0.7 : 1))
         }
       play(c, out, clack(c, 150, 0.035, 0.3), 1.22, 0.7)
-      return punch(c.shape(c.room(out, 0.6, 0.25), between(0, 2.6, 0.2)), 1.4)
+      return punch(c.shape(c.room(out, 0.6, 0.25), dying(2.6, 0.2)), 1.4)
     },
   ),
   sound(
@@ -457,7 +458,7 @@ const homes: Sfx2Sound[] = [
   ),
   sound(
     'fridge-open',
-    'Fridge door open',
+    'Fridge left open',
     'fridge',
     3.2,
     'warning, beep, kitchen, refrigerator, forgotten',

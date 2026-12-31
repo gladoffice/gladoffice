@@ -69,6 +69,12 @@ export function pluck(c: Take, note: number, tau = 0.45): Signal {
   return chimed(c, modes, 2600, 0.06)
 }
 
+/** only the end fades, over `soft` seconds: `between` would fade the first stroke as well */
+export const dying =
+  (seconds: number, soft: number): Curve =>
+  (t) =>
+    Math.min(1, (seconds - t) / soft)
+
 /** a steady tone of `seconds` with soft ends */
 export function beep(
   c: Take,
