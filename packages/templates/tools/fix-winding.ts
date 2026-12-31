@@ -11,7 +11,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { unitedWinding } from '@gladoffice/artboard/utils/winding'
 
-const TEMPLATES_DIR = fileURLToPath(new URL('../templates', import.meta.url))
+const TEMPLATES_DIR =
+  process.env.TEMPLATES_DIR ?? fileURLToPath(new URL('../templates', import.meta.url))
 
 export interface WindingFix {
   /** the shape's id, and the library asset it belongs to (the nearest `assetId`) */

@@ -772,7 +772,8 @@ not allow`, `refuses a template with NaN in a path`.
   an override of an `autoLayout` the element has not got, a path with `NaN`. The correction
   writes what the drawing shows. Acceptance (`src/stray-fields-check.test.ts`): `a value the
 format does not have is named with its path`, `library pictures and models are no dropped
-values`.
+values`. The validator hands its own templates folder to every Bun check (`TEMPLATES_DIR`), so a
+  tree whose `tools/` is a link checks its own files (`the tool reads the folder TEMPLATES_DIR names`).
 - **Rows in the desktop range.** Between 1024 px and the design width the padding and gaps
   shrink but fixed sizes do not (auto-layout.md, The desktop range), so a row of fixed-width
   boxes that fills a 1440 design pushes its last box past the window at 1280 (TR26, 2026-11-29).

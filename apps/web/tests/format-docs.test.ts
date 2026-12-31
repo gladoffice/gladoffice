@@ -170,7 +170,7 @@ describe('docs/format/glad.md', () => {
         pages: [{ id: 'p', background: '#ffffff', elements: [] }],
         createdAt: 1,
         updatedAt: 1,
-        extra: url,
+        extensions: { 'com.example': url },
       } as unknown as ArtboardDocument
       const written = entries(await writeGlad(doc)).filter(([name]) => name.startsWith('media/'))
       expect(written, ext).toEqual([
