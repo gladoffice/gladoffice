@@ -72,6 +72,7 @@ export default {
   opsSheets: 'Arkusz kalkulacyjny',
   opsSlides: 'Prezentacja',
   opsSvg: 'SVG',
+  opsSubtitles: 'Subtitles',
   opsCodeText: 'Kod i tekst',
   notFoundTitle: 'Nie znaleziono strony',
   notFoundText:

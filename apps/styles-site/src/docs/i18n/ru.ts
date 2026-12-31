@@ -72,6 +72,7 @@ export default {
   opsSheets: 'Электронная таблица',
   opsSlides: 'Презентация',
   opsSvg: 'SVG',
+  opsSubtitles: 'Subtitles',
   opsCodeText: 'Код и текст',
   notFoundTitle: 'Страница не найдена',
   notFoundText:

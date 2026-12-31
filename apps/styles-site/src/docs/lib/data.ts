@@ -40,6 +40,13 @@ export const FORMAT_SOURCES: {
     major: 'FILE_SCHEMA',
     minor: 'FILE_MINOR',
   },
+  {
+    id: 'gladsound',
+    markdown: 'docs/format/gladsound.md',
+    version: 'packages/music-core/src/sfx/sound-fields.ts',
+    major: 'GLADSOUND_SCHEMA',
+    minor: 'GLADSOUND_MINOR',
+  },
 ]
 
 /** the pages for developers beside the formats, the command line and the AI, in the contents' order */

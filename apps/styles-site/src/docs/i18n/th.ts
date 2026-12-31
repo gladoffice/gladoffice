@@ -71,6 +71,7 @@ export default {
   opsSheets: 'สเปรดชีต',
   opsSlides: 'งานนำเสนอ',
   opsSvg: 'SVG',
+  opsSubtitles: 'Subtitles',
   opsCodeText: 'โค้ดและข้อความ',
   notFoundTitle: 'ไม่พบหน้า',
   notFoundText: 'ไม่พบเนื้อหาที่ที่อยู่นี้ ลิงก์อาจเก่าแล้วหรือพิมพ์ผิด',

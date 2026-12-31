@@ -71,6 +71,7 @@ export default {
   opsSheets: 'Tabulka',
   opsSlides: 'Prezentace',
   opsSvg: 'SVG',
+  opsSubtitles: 'Subtitles',
   opsCodeText: 'Kód a text',
   notFoundTitle: 'Stránka nenalezena',
   notFoundText: 'Na této adrese nic není. Odkaz může být zastaralý nebo chybně zadaný.',

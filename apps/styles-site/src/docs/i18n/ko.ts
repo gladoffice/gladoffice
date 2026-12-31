@@ -70,6 +70,7 @@ export default {
   opsSheets: '스프레드시트',
   opsSlides: '프레젠테이션',
   opsSvg: 'SVG',
+  opsSubtitles: 'Subtitles',
   opsCodeText: '코드 및 텍스트',
   notFoundTitle: '페이지를 찾을 수 없습니다',
   notFoundText:

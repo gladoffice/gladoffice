@@ -70,6 +70,7 @@ export default {
   opsSheets: 'جدول البيانات',
   opsSlides: 'العرض التقديمي',
   opsSvg: 'SVG',
+  opsSubtitles: 'Subtitles',
   opsCodeText: 'الشفرة والنص',
   notFoundTitle: 'الصفحة غير موجودة',
   notFoundText: 'لا يوجد شيء في هذا العنوان. لعلّ الرابط قديم أو كُتب خطأً.',

@@ -67,6 +67,7 @@ export default {
   opsSheets: '电子表格',
   opsSlides: '演示文稿',
   opsSvg: 'SVG',
+  opsSubtitles: 'Subtitles',
   opsCodeText: '代码与文本',
   notFoundTitle: '找不到页面',
   notFoundText: '此地址没有内容。链接可能已失效或输入有误。',

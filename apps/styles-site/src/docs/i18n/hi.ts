@@ -70,6 +70,7 @@ export default {
   opsSheets: 'स्प्रेडशीट',
   opsSlides: 'प्रस्तुति',
   opsSvg: 'SVG',
+  opsSubtitles: 'Subtitles',
   opsCodeText: 'कोड और टेक्स्ट',
   notFoundTitle: 'पृष्ठ नहीं मिला',
   notFoundText:
