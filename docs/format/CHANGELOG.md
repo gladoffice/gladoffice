@@ -19,11 +19,17 @@ A reader of 6.0 opens a 6.1 file read-only, everything drawn in place, without t
   ([glad.md](glad.md), Folded pages).
 - A page's `timeline`: a slide that plays on a clock with pause points, and speaker notes for each
   segment ([glad.md](glad.md), A slide's timeline).
-- A deck's `recording`: a talk that was recorded while presenting ([glad.md](glad.md), A recorded
+- A deck's `recording`: a talk that was recorded while presenting, with the speaker's voice and
+  camera picture ([glad.md](glad.md), A recorded
   talk).
+- A page's `hidesGraphics`: the slide hides its master's and layout's graphics, also when these have
+  none now ([glad.md](glad.md), Pages).
 - Four optional fields ([glad.md](glad.md)): a group's `diagram` and `diagramParts` (a SmartArt
   diagram that can still be edited as one), an animation's `pptxPreset` (the PowerPoint preset it
   came from) and a copied layout's `copyOf`.
+- The diagram layouts `mind-map`, `flowchart-down` and `flowchart-right` with a node's `kind`,
+  `label` and `links`, and a connector's `bend`: where an elbow's middle segment crosses, as a
+  share of the way ([glad.md](glad.md), A diagram).
 
 - An `ink` stroke of a `recording` may be the `highlighter`'s (2026-12-30, compatible).
 
@@ -102,10 +108,11 @@ describes them. The 2026-11-19 JSON draft was never released, and no reader conv
 
 Curves of a track's volume and pan over time, points in the bar strings (`volume[pad]=0:-6,96:0`,
 `pan[pad]=0:-1`; [gladmusic.md](gladmusic.md), Bar strings), a transposing part's `transpose`
-(Tracks), and drum fills at the section ends (`"fills": true` in `global`). A song with none of
+(Tracks), drum fills at the section ends (`"fills": true` in `global`), and clef changes inside a
+piece (the bar token `clef[melody]=bass`; Bar strings). A song with none of
 them is written as before, at 2.1 or 2.0; a reader of 2.1 opens a song
 with one read-only, plays the track's steady level and pan and the drums without fills, and draws
-the part as it sounds.
+the part as it sounds and in its track's one clef.
 
 ### 2.1
 

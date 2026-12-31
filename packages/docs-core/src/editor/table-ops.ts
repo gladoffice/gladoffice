@@ -529,6 +529,7 @@ export function deleteCells(mode: DeleteCellsMode): Command {
               borders: null,
               styleFill: null,
               styleBorders: null,
+              styleAlign: null,
             }),
             top: r,
             left: g.map.width - width + i,

@@ -6,6 +6,8 @@ export const ms = {
   appChartVideo: 'Chart video',
   appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
   appRemoveBackground: 'Alih keluar latar belakang',
+  appPlaceInCell: 'Place in Cell',
+  appPlaceOverCells: 'Place over Cells',
   appEditPicture: 'Sunting imej',
   appDelimitedSaveTitle: 'Simpan sebagai {format}?',
   appDelimitedSaveBody:
@@ -298,8 +300,11 @@ export const ms = {
     'Penggabungan hanya mengekalkan nilai pertama. {count, plural, other {# sel}} dikosongkan. Operasi ini terlalu besar untuk dibuat asal.',
   appPivotSheetNoStructural:
     'Jadual Pangsi pada helaian ini tidak akan bergerak bersama selnya — baris dan lajur tidak boleh disisipkan atau dipadam di sini, dan sel tidak boleh dicantumkan. Buat perubahan pada helaian tanpa Jadual Pangsi, contohnya dalam salinan data.',
-  appPivotSourceNoStructural:
-    'Jadual Pangsi membaca datanya daripada helaian ini — baris boleh disisipkan di sini, tetapi lajur atau sel tidak boleh, dan tiada apa-apa boleh dipadam. Ubah nilai di tempatnya, atau kerjakan salinannya di helaian lain.',
+  appPivotSourceStays:
+    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+  appPivotFieldGoesAsk:
+    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
+  appPivotFieldGoes: 'Delete column',
   appSaveErrPivotSourceShift:
     'Jadual Pangsi membaca datanya daripada helaian yang baris atau lajurnya telah disisipkan atau dipadam — ini tidak boleh disimpan. Buat asal perubahan tersebut, kemudian simpan.',
   appSaveSerializeFailed:

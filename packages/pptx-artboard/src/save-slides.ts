@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Saving onto the original: slide order, layouts, placeholders, connectors, size and new pages (save.ts).
 import {
+  hidesGraphics,
   onLayoutBackground,
   routeConnectors,
   type ArtboardDocument,
@@ -117,6 +118,14 @@ export function seedSlide(opened: OpenedPptx): boolean {
 /** A page as it was, and where its slide has it. */
 type Origin = { from: PptxSource['pages'][string]; old: Page }
 
+/** what a page's PowerPoint 365 threads say: the part with them comes along with a copied slide */
+const threadsOf = (page: Page) =>
+  canonical(
+    (page.comments ?? [])
+      .filter((c) => c.readOnly)
+      .map(({ author, text, at }) => [author, text, at]),
+  )
+
 /**
  * The slide of the original a new page is a copy of (Duplicate, Paste), as if the page came
  * from it: the snapshot's page with the ids of the copy's elements. `copied` says what each
@@ -141,6 +150,7 @@ function copiedFrom(
   for (const was of base.snapshot.pages) {
     const source = base.source.pages[was.id]
     if (!source || (recorded ? was.id !== origin : was.layout !== page.layout)) continue
+    if (!recorded && threadsOf(page) !== threadsOf(was)) continue
     const ids = new Map<string, string>()
     const pair = (a: CanvasElement[], b: CanvasElement[]) => {
       const left = [...b]
@@ -565,7 +575,8 @@ export async function writeNewPage(
   // master graphics that are this layout's stay the master's: the new slide shows them;
   // others (docs/spec/pptx-mapping.md) are written as the slide's own, the master's hidden
   const fits = mastersFit(opened, index, doc, page, base, redrawn)
-  if (!fits) setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, true)
+  if (!fits || hidesGraphics(page))
+    setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, true)
   const own = fits ? page.elements.filter((el) => !el.master) : page.elements
   // on its own layout, its placeholders are that layout's
   const slots =

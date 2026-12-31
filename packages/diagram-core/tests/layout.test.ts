@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   createDiagram,
-  DIAGRAM_LAYOUTS,
+  OFFICE_LAYOUTS,
   sampleDiagram,
   type Diagram,
   type DiagramLayout,
@@ -33,7 +33,7 @@ const OUTLINES: [string[], number[]][] = [
 
 describe('diagram layouts', () => {
   it('every layout fits its box and gives each drawn node one text box', () => {
-    for (const layout of DIAGRAM_LAYOUTS)
+    for (const layout of OFFICE_LAYOUTS)
       for (const [labels, levels] of OUTLINES)
         for (const [W, H] of [
           [800, 450],
@@ -196,14 +196,14 @@ describe('diagram layouts', () => {
 
   it('many nodes still fit with boxes of their own', () => {
     const labels = Array.from({ length: 60 }, (_, k) => `${k}`)
-    for (const layout of DIAGRAM_LAYOUTS) {
+    for (const layout of OFFICE_LAYOUTS) {
       const out = checkLayout(createDiagram(layout, labels), 900, 500)
       for (const n of out.nodes) if (n.shape) expect(n.shape.width, layout).toBeGreaterThan(0)
     }
   })
 
   it('every sample outline lays out', () => {
-    for (const layout of DIAGRAM_LAYOUTS as readonly DiagramLayout[])
+    for (const layout of OFFICE_LAYOUTS as readonly DiagramLayout[])
       expect(
         checkLayout(sampleDiagram(layout, 'Text'), 700, 400).nodes.length,
       ).toBeGreaterThanOrEqual(3)

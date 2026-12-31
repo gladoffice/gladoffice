@@ -457,7 +457,6 @@ export default {
   importAnimations: 'アニメーション',
   importSlides: '画面切り替えとスライドの設定',
   importObjects: 'グラフ（現在は画像）とサポートされていないオブジェクト',
-  importComments: 'スレッド形式のコメント（ファイルには残りますが、表示されません）',
   agentDock: 'AIアシスタント',
   agentDockOpen: 'AIアシスタントを開く',
   agentDockClose: 'AIアシスタントを閉じる',
@@ -826,6 +825,8 @@ export default {
   versionHistory: 'バージョン履歴',
   versionHistoryMenu: 'バージョン履歴…',
   openFolderMenu: 'フォルダーを開く…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'バージョンはまだありません。この文書を保存するたびに、このデバイスにバージョンが1つ保存されます。',
   versionPreview: 'プレビュー',

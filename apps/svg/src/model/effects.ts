@@ -112,10 +112,11 @@ export function filterRegion(project: Project, id: NodeId): BBox {
     3 * (node?.blur ?? 0) +
     (shadow ? 3 * shadow.blur + Math.max(Math.abs(shadow.x), Math.abs(shadow.y)) : 0) +
     (node?.stroke?.width ?? 0)
-  const minX = Math.min(-project.width, own.x - margin)
-  const minY = Math.min(-project.height, own.y - margin)
-  const maxX = Math.max(2 * project.width, own.x + own.width + margin)
-  const maxY = Math.max(2 * project.height, own.y + own.height + margin)
+  const { width, height } = project.whole ?? project
+  const minX = Math.min(-width, own.x - margin)
+  const minY = Math.min(-height, own.y - margin)
+  const maxX = Math.max(2 * width, own.x + own.width + margin)
+  const maxY = Math.max(2 * height, own.y + own.height + margin)
   const { x, y } = node?.origin ?? { x: 0, y: 0 }
   return { x: minX + x, y: minY + y, width: maxX - minX, height: maxY - minY }
 }

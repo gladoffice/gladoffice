@@ -6,6 +6,8 @@ export const nl = {
   appChartVideo: 'Chart video',
   appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
   appRemoveBackground: 'Achtergrond verwijderen',
+  appPlaceInCell: 'Place in Cell',
+  appPlaceOverCells: 'Place over Cells',
   appEditPicture: 'Afbeelding bewerken',
   appDelimitedSaveTitle: 'Opslaan als {format}?',
   appDelimitedSaveBody:
@@ -310,8 +312,11 @@ export const nl = {
     'Bij samenvoegen blijft alleen de eerste waarde behouden. {count, plural, one {# cel} other {# cellen}} gewist. Dit is te groot om ongedaan te maken.',
   appPivotSheetNoStructural:
     'Een draaitabel op dit werkblad zou niet met zijn cellen meeschuiven — rijen en kolommen kunnen hier niet worden ingevoegd of verwijderd en cellen niet worden samengevoegd. Breng de wijziging aan op een werkblad zonder draaitabel, bijvoorbeeld in een kopie van de gegevens.',
-  appPivotSourceNoStructural:
-    'Een draaitabel haalt zijn gegevens uit dit werkblad — hier kunnen wel rijen worden ingevoegd, maar geen kolommen of cellen, en niets kan worden verwijderd. Wijzig waarden ter plekke, of werk met een kopie op een ander werkblad.',
+  appPivotSourceStays:
+    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+  appPivotFieldGoesAsk:
+    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
+  appPivotFieldGoes: 'Delete column',
   appSaveErrPivotSourceShift:
     'Een draaitabel haalt zijn gegevens uit een werkblad waarin rijen of kolommen zijn ingevoegd of verwijderd — dit kan niet worden opgeslagen. Maak die wijzigingen ongedaan en sla daarna op.',
   appSaveSerializeFailed:

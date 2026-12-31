@@ -15,6 +15,7 @@ import {
   type FormatChange,
   formatSnapshot,
   isFromFile,
+  isGoing,
   isParagraph,
   joinedAnchors,
   markRevision,
@@ -23,12 +24,14 @@ import {
   parsed,
   outlivesRow,
   paragraphSnapshot,
+  rangeEndsAt,
   type RevisionRange,
   stripTrackMarker,
   takeRow,
   takesFormat,
   TRACK_IGNORE,
   underAccepted,
+  waitingMark,
 } from './revision-fields'
 
 /** a paragraph mark that is settled; `end`: the end of its text in the document before */
@@ -71,19 +74,6 @@ function settleWithin(
   })
 }
 
-/** the marks of ranges (a bookmark, a move) that a file has between two paragraphs; not those of
- * deleted custom XML, which would come to stand round live text */
-function rangeEndsAt($pos: ResolvedPos): PmNode[] {
-  const { parent } = $pos
-  const marks: PmNode[] = []
-  for (let at = $pos.index(); at < parent.childCount; at++) {
-    const { invisibleMarker, label } = parent.child(at).attrs
-    if (!invisibleMarker || !/^w:(?!customXml).*(?:Start|End|Err)$/.test(label)) break
-    marks.push(parent.child(at))
-  }
-  return marks
-}
-
 function settleMarks(tr: Transaction, marks: SettledMark[], start: number): void {
   // last first: a paragraph joins one that has already taken what follows it
   for (const { end, goes, attr } of [...marks].sort((a, b) => b.end - a.end)) {
@@ -97,7 +87,7 @@ function settleMarks(tr: Transaction, marks: SettledMark[], start: number): void
       continue
     }
     const $after = tr.doc.resolve($end.after())
-    const between = rangeEndsAt($after)
+    const between = rangeEndsAt($after.parent, $after.index())
     const next = $after.parent.maybeChild($after.index() + between.length)
     if (next && isParagraph(next) && (node.content.size || !between.length)) {
       if (between.length) tr.delete($after.pos, $after.pos + Fragment.from(between).size)
@@ -116,8 +106,15 @@ function settleMarks(tr: Transaction, marks: SettledMark[], start: number): void
     // a section break or its container needs it (a cell ends with a paragraph)
     const before = tr.doc.resolve(pos).nodeBefore
     const empty = !node.content.size && !node.attrs.sectionBreak
-    if (empty && (next || (before && isParagraph(before)))) tr.delete(pos, $after.pos)
-    else tr.setNodeMarkup(pos, undefined, { ...node.attrs, paraMarkIns: null, paraMarkDel: null })
+    const kind = attr === 'paraMarkIns' ? 'del' : 'ins'
+    const goesOn = isGoing(next, kind)
+    // an empty line that Enter made of a paragraph whose mark waits is the user's
+    const isLine = waitingMark(node) && goesOn
+    if (empty && !isLine && (next || (before && isParagraph(before)))) tr.delete(pos, $after.pos)
+    else if (goesOn) {
+      const waits = JSON.stringify({ ...markRevision(node, kind), waits: true })
+      tr.setNodeAttribute(pos, kind === 'del' ? 'paraMarkDel' : 'paraMarkIns', waits)
+    } else tr.setNodeMarkup(pos, undefined, { ...node.attrs, paraMarkIns: null, paraMarkDel: null })
   }
 }
 
@@ -252,6 +249,12 @@ export function applyRevisions(
   const moved = () => tr.mapping.slice(start)
   tr.setMeta(TRACK_IGNORE, true)
   let marks: SettledMark[] = []
+  // those that wait for a table join when this takes it away
+  doc.forEach((node, pos) => {
+    const kind = waitingMark(node)
+    const attr = kind === 'del' ? 'paraMarkIns' : 'paraMarkDel'
+    if (kind) marks.push({ end: pos + node.nodeSize - 1, goes: true, attr })
+  })
   const isFormat = ({ kind, from }: RevisionRange) =>
     kind === 'rPrChange' ||
     (kind === 'tablePrChange' &&

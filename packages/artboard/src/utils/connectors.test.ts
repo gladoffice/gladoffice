@@ -126,4 +126,29 @@ describe('plain line caps', () => {
     // a stroke from a file cannot break out of its attribute
     expect(lineCapSvg('circle', 0, 10, -1, 20, 2, '"><script>')).not.toMatch(/[<>]script/)
   })
+
+  it('a bend outside its ends stays outside when one end moves', () => {
+    const a = createShape({ x: 200, y: 0, width: 100, height: 50 })
+    const b = createShape({ x: 200, y: 200, width: 100, height: 50 })
+    const line = createLine({
+      connector: {
+        kind: 'elbow',
+        bend: -40,
+        start: { id: b.id, site: 1 },
+        end: { id: a.id, site: 1 },
+      },
+    })
+    Object.assign(line, { x: 200, y: 25, width: 1, height: 200 })
+    const lane = () => {
+      const { start, end } = connectorEnds(line)
+      return start.x + (end.x - start.x) * line.connector!.bend!
+    }
+    const p = page(a, b, line)
+    routeConnectors(p)
+    const before = lane()
+    a.x -= 100
+    routeConnectors(p)
+    expect(before).toBeLessThan(200)
+    expect(100 - lane()).toBeCloseTo(200 - before, 0)
+  })
 })

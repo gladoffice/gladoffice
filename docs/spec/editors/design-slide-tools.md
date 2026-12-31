@@ -400,14 +400,14 @@ a kind and refuses a design`.
 ### Record a talk (Slides, Beta)
 
 A deck can be presented once and kept as a talk: the voice and what the show did, never a
-capture of the screen. The talk is made into a video of its slides on demand
+capture of the screen. The presenter's camera picture can be recorded with it. The talk is made into a video of its slides on demand
 (`talkVideo`), so the MP4 is drawn by the video export frame by frame, and changing the talk is
 the Video editor's work: no second timeline, no talk editor.
 
 - **Start.** Record… in the Present button's menu, after Presenter view, opens the dialog
   **Record the presentation**: one sentence on what is recorded and where it stays, a
   Presenter view box (left out below 640 px, as the menu's row), and **Record**. Only Record asks for the
-  microphone. The row is off in Slide Master view, which shows no slides. The show then starts at the first slide shown; the recording starts with it.
+  microphone. The row is off in Slide Master view, which shows no slides. The show then starts at the slide the editor is on; the recording starts with the first slide shown.
   Refused, or without a microphone, nothing starts and the dialog says why.
 - **While it runs** a mark shows a dot, the time and the voice's level: over the slides in Present,
   in the presenter window in presenter view, never in the video. However the show ends, the
@@ -416,16 +416,42 @@ the Video editor's work: no second timeline, no talk editor.
   (`onBusy`; shell.md, Long actions).
 - **What is kept:** `ArtboardDocument.recording` (docs/format/glad.md, A recorded talk; minor 1),
   as one undoable edit; recording again replaces it. All times are ms on the recording's clock:
-  the voice (the Video editor's recorder, `components/video/audio/record.ts`), each slide as it came
+  the voice, a clip for each slide shown (`talk/takes.ts`; Sound and picture in clips, below), each slide as it came
   on show and how (forward, back shown finished, through a zoom), the clicks that played its
   builds (on a slide with a timeline, when its clock stopped and when a click played on; a step back
   within the slide is not kept), the clicks on elements that start effects of their own, the times of the black and
   white screen (the black end of the show too), each pen stroke with the time it was drawn and
-  erased, and where the laser pointed (about 20 times a second). A voice over 50 MB (about an hour and a half) is
-  offered as a file instead, and the talk is kept without it.
+  erased, and where the laser pointed (about 20 times a second).
+- **Sound and picture in clips.** The voice and the camera picture are each recorded as clips, one for
+  each slide on show, so that a slide can be recorded again and what it replaces leaves the file. The next clip starts
+  before the one before it stops, and that one is cut where the next begins: no gap. The moment the next clip takes to begin stays in the file
+  of the one before, unseen. A slide that comes
+  within a fifth of a second shares the clip before it; a clip ends after ten minutes or 40 MB and the next goes on, so none
+  comes near the 50 MB a clip may have.
+- **Camera picture** (decision 2026-12-31). A **Camera** box in the dialog, off each time it opens. Checking it
+  asks for the camera, and only that does; a small preview shows the picture, a list chooses the camera when
+  there are several, and a line says what it adds: about 4 MB a minute (640 × 360, 24 pictures a second,
+  500 kbit/s). Refused or missing, the box goes off and the dialog says why. Closing the dialog turns the
+  camera off. While recording, the picture stands in its corner of the presenter's screen: over the show in
+  Present, on the current slide in the presenter window, never on the audience's page there. A camera that goes away, or 200 MB
+  of picture in one go (about 50 minutes), ends the picture only: the mark says so, the talk goes on and what was
+  recorded is kept.
+  - **Kept** in `recording.camera`: its clips, `corner` (bottom right when absent), `size` (medium when absent; a round one
+    is as wide as three quarters of a rectangular one: 15, 22 or 30 % of the slide's width), `shape` (a rectangle with round
+    corners when absent, or `round`) and the slides it is `hidden` on. The dialog shows these with a recording
+    that has a picture, each change one undo step, and **Remove camera picture**, which leaves the talk.
+  - **In the video** it is a video element without sound on each scene, in its corner, at the time it was
+    recorded; over the slide, the ink and the laser, under a black or white screen. It belongs to its scene, so a
+    slide's transition moves it with the slide, and the Video editor can move, crop or delete it scene by scene.
+- **Record slide {n} again**, with a recording that shows the slide the editor is on: the show starts on that slide and ends when it is
+  left; what was recorded replaces the first time the slide was on show (for half a second or more), and everything after moves by the
+  difference (`talk/retake.ts`). The camera is chosen anew: without it the slide has no picture. One undo step.
+  Left within half a second, or without a sound, the slide keeps what it had.
+- **Play** in the dialog plays the talk over the whole window with its voice and picture: the video below on the Video
+  editor's full-screen stage. An ordinary show stays silent: the person presenting speaks.
 - **Playing it back** is `talkVideo(doc)` (`packages/artboard/src/talk/talk-video.ts`, its scenes `talk/scenes.ts`, pure): a
-  document of kind `video` with a scene for each time a slide was shown and the voice on the
-  Voice lane. In a scene every step the talk played has its start as `at`; an element whose
+  document of kind `video` with a scene for each time a slide was shown, the voice's clips on the
+  Voice lane and the camera's on the scenes. In a scene every step the talk played has its start as `at`; an element whose
   entrance was not clicked in is not there; a slide with a timeline (design-animation.md, Animated
   presentations) plays each segment when the talk did, its clips standing still between, and what a
   click jumped over is there at once; a slide come back to stands finished; the black and
@@ -438,17 +464,26 @@ the Video editor's work: no second timeline, no talk editor.
   and the last of the pen and the laser; a clip that plays
   across the ten minutes stops there. In a fly-through a slide's own animations start once the camera
   has arrived, as in the show.
-- **The dialog with a recording** adds its length and three buttons: **Export video** (the
+- **The dialog with a recording** adds its length and its size in the file, and these buttons: **Play** (above), **Export video** (the
   Export dialog on `talkVideo(doc)`), **Open as a video** (a new document in the Video editor, where the talk is
   re-timed, cut, captioned and its voice replaced; not over 30 minutes, the longest video
-  there), and **Delete**. An export has no such limit (`planVideo`, `longest`).
-- **CLI, MCP and the assistant:** `design read` names the recording's length and slides,
+  there), **Record slide {n} again** and **Delete**. An export has no such limit (`planVideo`, `longest`).
+- **CLI, MCP and the assistant:** `design read` names the recording's length, its slides and how its camera picture is shown,
   `convert talk.glad --to mp4 --recording` (`webm` too) writes its video and `removeRecording`
-  deletes it. Starting a recording is a person's act and has no op.
-- **Privacy:** nothing leaves the device. **PowerPoint** has no field for it: an export or a
-  save as .pptx leaves the recording out and says so.
-- **Budget:** 900 lines with tests, no new dependency; the recorder and `talkVideo` load on use.
+  deletes it (`only: "camera"`: its camera picture). `setShowSettings` takes `camera`: `corner`, `size`,
+  `shape` and the slides (`hidden`, page indexes) without the picture. Starting a recording is a person's act and has no op.
+- **Privacy:** nothing leaves the device, the camera picture neither. The camera is allowed on GladOffice's own pages only:
+  `Permissions-Policy: camera=(self)`, of the editor frames only the Slides one (`allow`; the others say `camera 'none'`), in the desktop app only
+  the app's origin (desktop-electron.md, Permissions).
+- **PowerPoint:** an export or a save as .pptx leaves the recording out and says so, and names the camera
+  picture too when there is one. (PowerPoint keeps a narration as media with timings on each slide: TODO.md.)
+- **Budget:** 900 lines with tests, no new dependency; the recorder and `talkVideo` load on use. The camera
+  picture and recording a slide again: 900 more with tests, nothing in the first open.
 - **Acceptance** (`talk/talk-video.test.ts`): `each time a slide was shown is a scene of its length`,
+  `the camera's clips stand in their corner at their times, and not on a hidden slide`,
+  `a camera clip runs on over a split of its slide`, (`talk/retake.test.ts`) `a slide recorded again replaces its
+first time on show and moves what follows`, `nothing of the replaced clips is kept`, (`talk/takes.test.ts`) `each slide is a clip, cut where
+the next begins`, `a device that goes away keeps its clips`,
   `a click plays its build when it was clicked`, (a slide with a timeline) `its segments play when
 they were clicked on, and stand still between`, `a click that jumped to the pause point shows what
 came before it at once`, `come back to, it stands at its end`, (`components/show/slide-clock.test.ts`)
@@ -459,8 +494,9 @@ when it was erased`, `the laser's dot is where it pointed`; (`export/glad-files.
 talk survives a save and a malformed one is dropped`; (`components/show/talk.test.ts`) `the show's
 slides, clicks and black screens are recorded with their times`, `the pen and
 the laser are recorded on their slides`, `a microphone that goes away
-keeps what was recorded`; (E2E `record-talk.spec.ts`) `a talk is recorded, saved, reopened and
-exported as a video`.
+keeps what was recorded`, `the camera is asked for only when its box is checked, and goes off with
+the dialog`, `the camera's picture is shown while recording and kept`, `a slide is recorded again`; (E2E `record-talk.spec.ts`) `a talk is recorded, saved, reopened and
+exported as a video`, `a talk with the camera is exported with the picture in its corner`.
 
 ### Custom slide shows (Slides P3)
 

@@ -1,7 +1,26 @@
 // SPDX-License-Identifier: Apache-2.0
 import { isFiniteNumber } from '../export/glad-strict'
-import type { CanvasElement, Page, PageComment } from '../types'
+import type { CanvasElement, Page } from '../types'
 import { uid } from './id'
+
+/** a review comment on a page (docs/spec/editors.md, Comments) */
+export interface PageComment {
+  id: string
+  author: string
+  text: string
+  /** ISO time */
+  at: string
+  /** where its badge sits, page px */
+  x: number
+  y: number
+  /** a reply: the id of its thread's first comment (it sits at that comment's place) */
+  parent?: string
+  /** a thread's first comment: the thread is resolved */
+  resolved?: true
+  /** of a PowerPoint 365 thread, which the .pptx keeps in a part of its own that a save leaves as
+   * it is; not in a `.glad`, where the comment is an ordinary one */
+  readOnly?: true
+}
 
 /**
  * Comment threads (docs/spec/editors/design-formatting.md, Comments › Threads): a reply names
@@ -46,6 +65,7 @@ export function sanitizeComments(p: Record<string, unknown>): void {
   for (const c of kept) {
     if (c.parent !== undefined && typeof c.parent !== 'string') delete c.parent
     if (c.resolved !== undefined && c.resolved !== true) delete c.resolved
+    delete c.readOnly
   }
   if (kept.length) p.comments = kept
   else delete p.comments

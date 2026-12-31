@@ -42,13 +42,14 @@ describe('shipped static headers', () => {
       expect(headers['Content-Security-Policy']).toContain("base-uri 'none';")
     }
   })
-  it("lets the app's own pages use the microphone, and nothing else the camera or location", () => {
+  it("lets the app's own pages use the microphone and the camera, and nothing the location", () => {
     // Record in the Audio editor and on a video's Voice lane ask for the microphone
-    // (docs/spec/audio.md, docs/spec/video.md, 3); the editor frames are the same origin
+    // (docs/spec/audio.md, docs/spec/video.md, 3), a recorded talk's picture for the camera
+    // (docs/spec/editors/design-slide-tools.md); the editor frames are the same origin
     for (const path of ['/', '/index.html', '/editor.html']) {
       const policy = headersForPath(rules, path)['Permissions-Policy']
       expect(policy).toContain('microphone=(self)')
-      expect(policy).toContain('camera=()')
+      expect(policy).toContain('camera=(self)')
       expect(policy).toContain('geolocation=()')
       expect(policy).toContain('payment=()')
     }
@@ -58,9 +59,14 @@ describe('shipped static headers', () => {
     // the presenter view): every one names the microphone
     const allow = /<iframe[^>]*?\sallow=(\{[^}]*\}|"[^"]*")/s.exec(panel)?.[1] ?? ''
     // the plain string, or each branch of a conditional (not the kind it compares with)
-    const lists = [...allow.matchAll(/(?:^"|[?:]\s*['"])([^'"]*)/g)].map((m) => m[1]!)
+    const lists = [...allow.matchAll(/(?:^|[?:]\s*)(?:'([^']*)'|"([^"]*)")/g)].map(
+      (m) => (m[1] ?? m[2])!,
+    )
     expect(lists.length).toBeGreaterThan(0)
     for (const list of lists) expect(list).toMatch(/\bmicrophone\b/)
+    // only Slides records a talk; an editor on our own origin has the camera unless it is refused
+    for (const list of lists)
+      expect(list).toMatch(list.includes('window-management') ? /\bcamera;/ : /\bcamera 'none';/)
   })
   it('enforces Trusted Types with the named policies on every page', () => {
     // docs/spec/architecture.md, Trusted Types: a new name is a policy to review there

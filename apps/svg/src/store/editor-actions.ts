@@ -217,3 +217,7 @@ export function ungroupSelection(editor: Editor): void {
   editor.document.execute(UngroupCommand(groups))
   editor.selection.select(children.filter((id) => editor.document.project.nodes[id]))
 }
+
+/** Whether Edit › Reverse path direction and Simplify path (path-ops-actions.ts) have a path. */
+export const canEditSelectedPaths = (editor: Editor): boolean =>
+  editor.selection.selectedIds.some((id) => editor.document.project.nodes[id]?.type === 'path')

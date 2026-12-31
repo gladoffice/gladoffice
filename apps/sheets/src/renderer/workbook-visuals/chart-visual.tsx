@@ -696,13 +696,14 @@ export function valueLabelEm(
   displayUnit: number | undefined,
   numberFormat: string | undefined,
   hidden = false,
+  date1904 = false,
 ): number {
   if (hidden) return 0
   let widest = 0
   for (const tick of ticks) {
     widest = Math.max(
       widest,
-      formatAxisValue(displayUnit ? tick / displayUnit : tick, numberFormat).length,
+      formatAxisValue(displayUnit ? tick / displayUnit : tick, numberFormat, date1904).length,
     )
   }
   return widest * CHAR_EM

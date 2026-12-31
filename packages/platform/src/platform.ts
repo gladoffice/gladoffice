@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { downloadFile, inputFiles, mimeTypeForName, pickerTypes } from './browser'
+import { browserId, downloadFile, inputFiles, mimeTypeForName, pickerTypes } from './browser'
 import {
   awayMutations,
   forgetMutations,
@@ -139,10 +139,8 @@ function officeFile(file: OfficeFile, own = (bytes: Uint8Array) => bytes): Offic
   }
 }
 
-/**
- * A save target read for the check before writing over it: by ranges (the desktop app's), or
- * as the browser's File; undefined when it is not there.
- */
+/** A save target read for the check before writing over it: by ranges (the desktop app's), or as
+ * the browser's File; undefined when it is not there. */
 async function openTarget(
   handle: BrowserFileHandle,
   blobReader: (blob: Blob) => RangeReader,
@@ -169,15 +167,6 @@ export async function sameFileContent(disk: OfficeFile, known: OfficeFile): Prom
   if (sameBytes(disk.bytes, known.bytes)) return true
   if (disk.form !== 'folder' || known.form !== 'folder') return false
   return (await import('./folder-changes')).sameFolder(disk.bytes, known.bytes)
-}
-
-function browserId(): string {
-  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID()
-  if (!globalThis.crypto?.getRandomValues)
-    throw new UnsupportedCapabilityError('Secure file identifiers')
-  return Array.from(globalThis.crypto.getRandomValues(new Uint8Array(24)), (byte) =>
-    byte.toString(16).padStart(2, '0'),
-  ).join('')
 }
 
 /** Write permission on a file's or a folder's handle, asked for when not yet granted. */
@@ -435,7 +424,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       let id: string | undefined
       if (handle.isSameEntry) {
         for (const entry of known) {
-          if (await handle.isSameEntry(entry.handle)) {
+          // a browser's own handle refuses one that is not a browser's (a file in the cloud)
+          if (await handle.isSameEntry(entry.handle).catch(() => false)) {
             id = entry.id
             break
           }
@@ -458,9 +448,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
 
   /**
    * The picked target, or `undefined` when the picker failed to open: Chrome on Linux with a
-   * broken file-chooser portal rejects with a closed dialog's AbortError at once, with no
-   * dialog shown (docs/spec/shell.md, Saving). The picker is asked synchronously, inside the
-   * caller's click, before any await.
+   * broken file-chooser portal rejects with a closed dialog's AbortError, none shown (shell.md,
+   * Saving). The picker is asked synchronously, inside the caller's click, before any await.
    */
   async function chooseTarget(
     name: string,
@@ -517,7 +506,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       open: () => openTarget(handle, guard.blobReader, own),
       expected,
     })
-    const writer = await handle.createWritable().catch(fault)
+    const writer = await handle.createWritable(expected && { expected }).catch(fault)
     try {
       await writer.write(bytes as Uint8Array<ArrayBuffer>)
       await writer.close()
@@ -584,7 +573,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     // the user chose where this save goes (Save As, or a Save with no file to write yet)
     let picked = false
     const pick = async () => {
-      const target = await selectTarget()
+      const target = saveOptions.target ?? (await selectTarget())
       pickerFailed = !target
       picked = !!target
       return target
@@ -594,7 +583,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       saveOptions.onPick?.()
       handle = await chooseFolder(input, saveOptions.replaceFolder)
       picked = true
-    } else if (saveOptions.saveAs && picker) {
+    } else if (saveOptions.saveAs && (picker || saveOptions.target)) {
       handle = await pick()
     } else if (!saveOptions.saveAs) {
       const stored = await storage.get<StoredHandle>('handles', input.id).then(
@@ -611,8 +600,14 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       own = !!handle
       if (!handle && picker) handle = await pick()
     }
-    // the target must carry the format's extension, in every editor (a folder is named by
-    // the user or after the file)
+    if (saveOptions.agent && handle && 'newer' in handle)
+      throw new PlatformError(
+        'This file is in the user’s cloud storage: ask the user to save it.',
+        'permission-denied',
+        'Save file',
+        { params: { cloud: 'agent' } },
+      )
+    // the target carries the format's extension (a folder is named by the user or its file)
     if (handle && !isDirectoryHandle(handle)) {
       const required = requiredExtensions(input, saveOptions.extensions)
       await checkExtension(handle, required, 'Save file', picked)
@@ -636,7 +631,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
             : saveOptions.base
         // the bytes to write count too: a save written though it was reported as failed
         expected = [...(base ? [base] : []), file.bytes]
-      }
+      } else if (saveOptions.target && !saveOptions.replace) expected = [] // a new file: nothing yet
       const entries = await writeTarget(handle, file.bytes, own, expected)
       if (entries) saveOptions.onEntries?.(entries)
       handles.set(file.id, handle)
@@ -674,9 +669,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         key: file.id,
         value: { id: file.id, handle } satisfies StoredHandle,
       })
-      // a picked file known under another id (open in another tab): this id writes it now,
-      // and that one asks where on its next save, so one file never has two live ids and
-      // histories (docs/spec/shell.md, Saving)
+      // a picked file known under another id (open in another tab): this id writes it now, and
+      // that one asks where on its next save, so one file has one live id (shell.md, Saving)
       if (picked)
         for (const other of await sameEntryIds(handle, file.id)) {
           handles.set(other, null)
@@ -699,30 +693,33 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     return file
   }
 
-  /**
-   * The file on disk where another program changed it since its copy was stored, and it may be
-   * read without asking: the copy follows it. `unread`: reading was allowed, but failed.
-   */
+  /** The file on disk where another program changed it since its copy was stored, and it may be
+   * read without asking: the copy follows it. `unread`: reading was allowed, but failed. */
   async function changedFile(
     id: string,
     copy: OfficeFile,
-    quick: boolean,
-    ask: boolean,
-    signal?: AbortSignal,
+    { quick, ask, agent, signal }: NonNullable<Parameters<Platform['files']['get']>[1]>,
   ): Promise<OfficeFile | 'unread' | undefined> {
     const live = handles.get(id)
     const stored = savedElsewhere.has(id)
       ? live && { id, handle: live }
       : await storage.get<StoredHandle>('handles', id)
-    if (!stored || (!isDirectoryHandle(stored.handle) && stored.handle.writeOnly)) return undefined
+    if (!stored?.handle) return undefined // or a cloud file's record, in a build without the cloud
+    const plain = isDirectoryHandle(stored.handle) ? undefined : stored.handle
+    const cloud = ask && !agent && plain?.newer
+    if (plain?.writeOnly && !cloud) return undefined
     const leave = (await stored.handle.queryPermission?.({ mode: 'read' })) ?? 'granted'
-    if (leave !== 'granted') return undefined
-    // moved, deleted or emptied since (a save picker empties its file): the copy is what there is
-    const read = ask ? readAnswering(stored.handle, id, signal) : readHandle(stored.handle, id)
+    if (leave !== 'granted' && !cloud) return undefined
+    // moved, deleted or emptied since (a save picker empties its file): the copy is all there is
+    const read: ReturnType<typeof readHandle> = cloud
+      ? cloud(copy.bytes, signal).then((file) => (file ? readInput(file, id) : copy))
+      : ask
+        ? readAnswering(stored.handle, id, signal)
+        : readHandle(stored.handle, id)
     const file = await (quick && !ask ? answered(read) : read).catch(() => undefined)
     if (!file) return 'unread'
-    if (!file.bytes.length || (!file.cutOff && (await sameFileContent(file, copy))))
-      return undefined
+    if (!file.bytes.length && !cloud) return undefined // in the cloud no picker empties a file
+    if (!file.cutOff && (await sameFileContent(file, copy))) return undefined
     if (signal?.aborted || handles.get(id) !== live) return undefined
     await keepOpened([{ file, handle: stored }])
     handles.set(id, stored.handle)
@@ -738,16 +735,19 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     id: string,
     options: Parameters<Platform['files']['get']>[1] = {},
   ): Promise<OfficeFile | undefined> {
-    const { ask = false, disk = ask, quick = ask, signal } = options
+    const { ask = false, disk = ask, quick = ask, agent, signal } = options
     const live = handles.get(id)
     const entry = await storage.get<StoredFile>('files', id)
     if (ask && savedElsewhere.has(id)) {
       const handle = (await storage.get<StoredHandle>('handles', id))?.handle
-      if (handle) return openAway({ id: createId(), handle }, signal)
+      const away = handle && !(agent && 'newer' in handle)
+      if (away) return openAway({ id: createId(), handle }, signal)
       return entry && officeFile({ ...entry.file, id: createId() })
     }
     if (entry) {
-      const changed = disk ? await changedFile(id, entry.file, quick, ask, signal) : undefined
+      const changed = disk
+        ? await changedFile(id, entry.file, { quick, ask, agent, signal })
+        : undefined
       if (changed && changed !== 'unread') return changed
       if (signal?.aborted) return undefined
       // another opening or a save has set the file's handle meanwhile: `entry` may be out of date
@@ -762,7 +762,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     }
     const handle = (await storage.get<StoredHandle>('handles', id))?.handle
     if (!handle) return undefined
-    if (ask) return openAway({ id, handle }, signal)
+    if (ask && !(agent && 'newer' in handle)) return openAway({ id, handle }, signal)
     const leave = (await handle.queryPermission?.({ mode: 'read' })) ?? 'granted'
     if (leave !== 'granted') return undefined
     const read = readHandle(handle, id)

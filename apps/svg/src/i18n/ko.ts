@@ -869,4 +869,14 @@ export default {
   // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': '가져올 수 없는 일부 텍스트를 제외했습니다.',
   'io.vector.simplified': '일부 효과는 정확하게 가져올 수 없어 단순하게 그려집니다.',
+  'export.area': 'Area',
+  'export.area.drawing': 'Whole drawing',
+  'export.area.selection': 'Selection',
+  'export.area.selectionHint': 'Only the selected layers, cropped to what they draw.',
+  'export.area.artboards': 'All artboards',
+  'export.area.artboardsHint': 'One file for each artboard, named after it, in a ZIP ({count}).',
+  'export.area.empty': 'The selected layers draw nothing.',
+  'artboards.make': 'Make artboards',
+  'artboards.artboard': 'Artboard',
+  'artboards.hint': 'A part of the drawing that exports as a file of its own.',
 } satisfies Record<EnglishKey, string>

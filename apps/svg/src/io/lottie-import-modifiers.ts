@@ -26,6 +26,7 @@ import {
   trimRange,
 } from './lottie-import-outline'
 import { bakedTrack, valueAt } from './lottie-import-sample'
+import '../i18n/en-late'
 
 const scalarAt = (
   item: JsonObject,

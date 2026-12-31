@@ -305,7 +305,9 @@ export function renderPageMarkup(
       el.style.cursor = 'pointer'
       continue
     }
-    const a = document.createElement('a')
+    // curved words are SVG, which does not draw an HTML anchor
+    const svg = el.namespaceURI === 'http://www.w3.org/2000/svg'
+    const a = document.createElementNS(el.namespaceURI, 'a') as HTMLElement
     for (const attr of Array.from(el.attributes)) a.setAttribute(attr.name, attr.value)
     a.setAttribute('href', href)
     if (url) {
@@ -313,7 +315,7 @@ export function renderPageMarkup(
       a.setAttribute('rel', 'noopener noreferrer')
     }
     // a run's anchor stays in its line; an element's is the element's box
-    a.style.display = el.hasAttribute('data-run') ? 'inline' : 'block'
+    a.style.display = svg || el.hasAttribute('data-run') ? 'inline' : 'block'
     a.style.color = 'inherit'
     a.style.textDecoration = 'none'
     while (el.firstChild) a.appendChild(el.firstChild)

@@ -16,7 +16,7 @@ import { SHAPES } from '../../data/shapes'
 import { resolveKind } from '../../export/html/kind'
 import { t } from '../../i18n'
 import { offersModel3d } from '../../model3d/host'
-import { SMARTART_LAYOUTS } from '../../smartart/smartart'
+import { DIAGRAM_LAYOUT_NAMES, DIAGRAM_LAYOUTS } from '@gladoffice/diagram-core'
 import { editor } from '../../store/editorStore.svelte'
 import type { PanelId } from '../../store/panel-id'
 import { WORDART } from '../../text/wordArt'
@@ -90,6 +90,12 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
   {
     id: 'panel.design.Import DESIGN.md…',
     label: 'Import DESIGN.md…',
+    panel: 'design',
+    stateful: true,
+  },
+  {
+    id: 'panel.design.Use a logo…',
+    label: 'Use a logo…',
     panel: 'design',
     stateful: true,
   },
@@ -191,9 +197,9 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
     when: () => offersModel3d(editor.doc),
     stateful: true,
   },
-  ...SMARTART_LAYOUTS.map((layout) => ({
-    id: `panel.elements.smartart.${layout.id}`,
-    label: layout.label,
+  ...DIAGRAM_LAYOUTS.map((layout) => ({
+    id: `panel.elements.smartart.${layout}`,
+    label: DIAGRAM_LAYOUT_NAMES[layout],
     panel: 'elements' as const,
   })),
   { id: 'panel.elements.Equation', label: 'Equation', panel: 'elements' },

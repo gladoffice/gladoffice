@@ -726,7 +726,10 @@ export function analyzePage(extracted: ExtractedPage, opts: AnalyzeOptions = {})
         )
       }
       streamTables = streamTables.filter((t) => !weak.includes(t))
-      remainingUnits = unitsAfterZones.filter((u) => kept.has(u) || inWeak(u))
+      remainingUnits = [
+        ...remainingUnits,
+        ...unitsAfterZones.filter((u) => !kept.has(u) && inWeak(u)),
+      ]
     }
   }
   // dotted/dashed decor drawn as image fragments: some forms build a dotted
@@ -868,6 +871,8 @@ export function analyzePage(extracted: ExtractedPage, opts: AnalyzeOptions = {})
     !opts.absoluteLayout &&
     layout.every((s) => s.columns.length === 1) &&
     streamTables.length === 0 &&
+    // the items of a list were put together (glad/label-lists.ts); their chars' own order is not theirs
+    stream.remainingUnits.length === unitsAfterZones.length &&
     zoneTables.length === 0 &&
     formTables.length === 0 &&
     tocRowBlocks.length === 0 &&

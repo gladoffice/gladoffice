@@ -65,6 +65,10 @@ function parse(xml, root) {
       return [h[1] === 'ahXY' ? 'xy' : 'polar', ...keys.map((k) => a[k] ?? '-'), pt(h[3])].join(' ')
     })
     if (ahs.length) def.ah = ahs
+    const r = attrs(/<rect ([^>]*)\/>/.exec(inner)?.[1] ?? '')
+    const rect = [r.l, r.t, r.r, r.b].join(' ')
+    // a pie's text keeps the whole box, as LibreOffice draws it (its tdf#149918), not ECMA's rect
+    if (r.l && rect !== 'l t r b' && name !== 'pie') def.rect = rect
     const paths = /<pathLst[^>]*>([\s\S]*?)<\/pathLst>/.exec(inner)?.[1] ?? ''
     def.path = [...paths.matchAll(/<path\b([^>]*)>([\s\S]*?)<\/path>/g)].map((p) => {
       const a = attrs(p[1])

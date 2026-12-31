@@ -4,8 +4,12 @@
 import type { Editor } from '@tiptap/core'
 import {
   checkDiagramOp,
+  createDiagram,
+  diagramFromText,
   DIAGRAM_LAYOUTS,
   DiagramOpError,
+  sampleDiagram,
+  type Diagram,
   type DiagramLayout,
 } from '@gladoffice/diagram-core'
 import type { AgentToolCall } from '../../shared/ipc'
@@ -37,10 +41,25 @@ export function runSmartArtTool(
           ? cursorIndex
           : Math.min(Math.max(Number(call.input.afterBlockIndex), -1), count - 1)
       if (!Number.isInteger(after)) return fail(t('aiSumSmartArt'), 'invalid afterBlockIndex')
+      const { outline } = call.input
+      let written: Diagram | undefined
+      try {
+        if (typeof outline === 'string') written = diagramFromText(layout, outline)
+      } catch (e) {
+        if (!(e instanceof DiagramOpError)) throw e
+        return fail(t('aiSumSmartArt'), e.message)
+      }
       const attrs = newSmartArtAttrs(
-        layout,
-        items.map((i) => String(i?.text ?? '')),
-        items.map((i) => Math.max(0, Math.floor(Number(i?.level) || 0))),
+        written
+          ? written
+          : items.length
+            ? // createDiagram normalizes: a first level above 0 or a skipped level names no parent
+              createDiagram(
+                layout,
+                items.map((i) => String(i?.text ?? '')),
+                items.map((i) => Math.max(0, Math.floor(Number(i?.level) || 0))),
+              )
+            : sampleDiagram(layout, 'Text'),
       )
       const { to } = blockRangePositions(editor, after, after)
       editor.chain().insertContentAt(to, { type: 'docProtected', attrs }).run()

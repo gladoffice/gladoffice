@@ -69,7 +69,7 @@
     strings: MusicStrings
     /** the chord editor for a bar's beat, opened at a point in the page */
     onChord: (section: string, bar: number, beat: number, at: { x: number; y: number }) => void
-    onBarMenu: (section: string, bar: number, at: { x: number; y: number }) => void
+    onBarMenu: (section: string, bar: number, at: { x: number; y: number }, track?: string) => void
     /** a click at a rest writes a note of the input value at this pitch */
     onWrite: (address: Address, pitch: number) => void
     /** a click above or below the selected note (a long press on touch) adds a chord note */
@@ -542,6 +542,7 @@
     return undefined
   }
 
+  const point = (event: MouseEvent) => ({ x: event.clientX, y: event.clientY })
   function locate(event: MouseEvent, index: number) {
     const bars = drawn[index]
     const target = targets[index]
@@ -945,7 +946,7 @@
     const hit = locate(event, index)
     if (!hit) return
     event.preventDefault()
-    onBarMenu(hit.bar.section, hit.bar.bar, { x: event.clientX, y: event.clientY })
+    onBarMenu(hit.bar.section, hit.bar.bar, point(event), staffAt(hit.bar, hit.y).track)
   }
 
   // The cursor follows the music and stays visible where Play will resume.
@@ -1178,11 +1179,8 @@
                   style:left="{beatX(bar, chord.beat)}px"
                   style:top="{chordTop(bar)}px"
                   title={t('editChord')}
-                  onclick={(event) =>
-                    onChord(bar.section, bar.bar, chord.beat, {
-                      x: event.clientX,
-                      y: event.clientY,
-                    })}>{chord.symbol}</button
+                  onclick={(event) => onChord(bar.section, bar.bar, chord.beat, point(event))}
+                  >{chord.symbol}</button
                 >
               {/each}
               {@const place = offsets[index]! + b}
@@ -1241,7 +1239,7 @@
                 oncontextmenu={(event) => {
                   event.preventDefault()
                   clearTimeout(barPress)
-                  onBarMenu(bar.section, bar.bar, { x: event.clientX, y: event.clientY })
+                  onBarMenu(bar.section, bar.bar, point(event))
                 }}
                 onpointerenter={(event) => {
                   if (dragging && event.buttons & 1) onBar(place, true)

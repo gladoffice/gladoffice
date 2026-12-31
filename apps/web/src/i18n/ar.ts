@@ -445,7 +445,6 @@ export default {
   importAnimations: 'الرسوم المتحركة',
   importSlides: 'الانتقالات وإعدادات الشرائح',
   importObjects: 'المخططات (أصبحت الآن صورًا) والكائنات غير المدعومة',
-  importComments: 'سلاسل التعليقات (تبقى في الملف ولا تُعرض)',
   agentDock: 'مساعد الذكاء الاصطناعي',
   agentDockOpen: 'فتح مساعد الذكاء الاصطناعي',
   agentDockClose: 'إغلاق مساعد الذكاء الاصطناعي',
@@ -801,6 +800,8 @@ export default {
   versionHistory: 'محفوظات الإصدارات',
   versionHistoryMenu: 'محفوظات الإصدارات…',
   openFolderMenu: 'فتح مجلد…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'لا توجد إصدارات بعد. في كل مرة تحفظ فيها هذا المستند، يُحتفظ بإصدار منه على هذا الجهاز.',
   versionPreview: 'معاينة',

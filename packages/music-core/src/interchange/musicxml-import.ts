@@ -26,6 +26,8 @@ import {
   keptAttributes,
   keptBarline,
   keptOther,
+  placeClefs,
+  type ClefChange,
 } from './musicxml-keep'
 import { MAX_BARS, MAX_TRACKS, parseMusicFile, serialize } from '../file'
 import { applyImportMix } from './import-mix'
@@ -284,6 +286,8 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
   const restores: RestoreWord[] = []
   /** mid-bar tempo changes by bar */
   const tempoAt = new Map<number, { at: number; bpm: number; report: Report }[]>()
+  /** each part's clefs after its staves' first */
+  const clefChanges: ClefChange[][] = []
   const setField = (bar: Bar, field: keyof Bar, v: unknown, r: Report) => {
     if (bar[field] !== undefined && JSON.stringify(bar[field]) !== JSON.stringify(v)) {
       r('approximated', `conflicting ${field}; first part's value used`)
@@ -296,8 +300,10 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     (part.tracks.get(part.lanes.get(staff)?.[0] ?? '') ?? [...part.tracks.values()][0]!).id
   for (const [pi, part] of parts.entries()) {
     const measures: MeasureData[] = []
-    /** staves whose first clef the score took (Tracks › Clef); later ones are kept */
+    /** staves whose first clef the score took (Tracks › Clef) */
     const seenClefs = new Set<string>()
+    const laterClefs: ClefChange[] = []
+    clefChanges.push(laterClefs)
     let divisions = 1,
       meter: TimeSig = [4, 4]
     /** semitones the part sounds from where it is written, '' for every staff without its own */
@@ -484,7 +490,13 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           const multiple = descendants(node, 'multiple-rest')[0]
           if (multiple && Number(value(multiple)) > part.measures.length - mi)
             r('dropped', 'multiple-measure rest missing underlying measures')
-          for (const kept of keptAttributes(node, seenClefs))
+          const at = cursor
+          for (const kept of keptAttributes(node, seenClefs, (staff, clef, written) =>
+            // a second clef where the piece starts is the staff's first
+            clef && mi === 0 && at < 1e-6
+              ? part.clefs.set(staff, clef)
+              : laterClefs.push({ staff, measure: mi, at, clef, node: written, report: r }),
+          ))
             keep(kept.staff, cursor, kept.node, kept.what)
         } else if (node.name === 'backup' || node.name === 'forward') {
           const move =
@@ -915,6 +927,14 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       if (track && chosen !== 'percussion' && (clef !== 'treble' || chosen !== clef))
         track.clef = clef
     }
+  parts.forEach((part, pi) =>
+    placeClefs(
+      part,
+      clefChanges[pi]!,
+      bars,
+      contexts.map((c) => c.ticks),
+    ),
+  )
   // the mix only: notes and instruments are already final (Default import mix)
   const mix =
     options.defaultMix === false

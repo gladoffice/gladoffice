@@ -24,6 +24,7 @@ import {
 } from './lottie-import-read'
 import { bakedTrack, mixShapes, valueAt } from './lottie-import-sample'
 import { registerNode } from './lottie-import-shapes'
+import '../i18n/en-late'
 
 const EMPTY_SHAPE: BezierShape = { vertices: [], inTangents: [], outTangents: [], closed: true }
 

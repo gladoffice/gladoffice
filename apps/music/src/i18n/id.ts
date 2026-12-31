@@ -643,6 +643,8 @@ export default {
   endingInvalid: 'Tulis pemutaran sebagai angka, seperti 1 atau 1, 2.',
   clef: 'Kunci',
   clefAuto: 'Otomatis',
+  clefFromHere: 'Clef from here',
+  clefAsBefore: 'As before',
   writtenFor: 'Written for',
   asItSounds: 'As it sounds',
   clef_treble: 'Kunci G (treble)',

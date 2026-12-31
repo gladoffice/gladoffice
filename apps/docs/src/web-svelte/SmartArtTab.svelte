@@ -5,12 +5,18 @@
 <script lang="ts">
   import type { Editor } from '@tiptap/core'
   import type { Lang } from '@gladoffice/i18n'
-  import type { DiagramAction } from '@gladoffice/diagram-core'
+  import {
+    canApplyAction,
+    isFlowchart,
+    outlineText,
+    type DiagramAction,
+  } from '@gladoffice/diagram-core'
   import { translate } from '@gladoffice/docs-core/i18n/locale'
   import { smartArtCommand } from '@gladoffice/docs-core/editor/smartart'
   import DiagramNodePanel from '@gladoffice/ui/svelte/DiagramNodePanel.svelte'
   import LucideIcon from '@gladoffice/ui/svelte/Icon.svelte'
   import type { RibbonFormatState } from '../renderer/components/ribbon-format-state'
+  import PromptModal from './PromptModal.svelte'
   import { smartArtLabel } from './smartart-labels'
 
   let props: {
@@ -23,6 +29,9 @@
 
   const t = (key: Parameters<typeof translate>[1]) => translate(props.lang, key)
   const hit = $derived(props.formatState.smartArt)
+
+  /** the block whose outline is open; the ribbon's selection stays under the dialog */
+  let outline = $state.raw<{ pos: number; text: string; flowchart: boolean } | null>(null)
 
   function run(action: DiagramAction) {
     if (props.canEdit) smartArtCommand(props.mainEditor, action)
@@ -44,6 +53,12 @@
         nodeId={hit.nodeId}
         label={smartArtLabel(t)}
         onaction={run}
+        onoutline={() =>
+          (outline = {
+            pos: hit.pos,
+            text: outlineText(hit.diagram),
+            flowchart: isFlowchart(hit.diagram.layout),
+          })}
         onpicture={props.onpicture ? () => choosePicture(hit) : undefined}
       >
         {#snippet button(b)}
@@ -64,6 +79,21 @@
     </div>
     <div class="ribbon-group-label">{t('ribbonTabSmartArt')}</div>
   </div>
+{/if}
+{#if outline}
+  <PromptModal
+    lang={props.lang}
+    title={t('ribbonSmartArtOutline')}
+    initial={outline.text}
+    inputLabel={t(outline.flowchart ? 'ribbonSmartArtOutlineFlow' : 'ribbonSmartArtOutlineMap')}
+    multiline
+    rows={12}
+    selectOnOpen={false}
+    canSubmit={props.canEdit && hit?.pos === outline.pos}
+    valid={(text) => !!hit && canApplyAction(hit.diagram, hit.nodeId, { outline: text })}
+    onSubmit={(text) => run({ outline: text })}
+    onClose={() => (outline = null)}
+  />
 {/if}
 
 <style>

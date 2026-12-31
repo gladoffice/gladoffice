@@ -2,9 +2,9 @@
 // Modified by GladOffice.
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
+import { pictureFrame } from '@gladoffice/xlsx-gateway/glad/picture-frame'
 
 import {
-  fitPictureFrame,
   installPictureTransfer,
   pickTransferImage,
   pictureFileProblem,
@@ -115,18 +115,18 @@ describe('pictureFileProblem', () => {
   })
 })
 
-describe('fitPictureFrame', () => {
+describe('pictureFrame', () => {
   it('maps natural pixels onto the 80x22 cell grid', () => {
-    expect(fitPictureFrame(400, 220)).toEqual({ columns: 5, rows: 10 })
+    expect(pictureFrame(400, 220)).toEqual({ columns: 5, rows: 10 })
   })
 
   it('scales wide images down to a 480px frame', () => {
-    expect(fitPictureFrame(1920, 1080)).toEqual({ columns: 6, rows: 12 })
+    expect(pictureFrame(1920, 1080)).toEqual({ columns: 6, rows: 12 })
   })
 
   it('clamps tiny and tall images', () => {
-    expect(fitPictureFrame(1, 1)).toEqual({ columns: 2, rows: 2 })
-    expect(fitPictureFrame(100, 5000)).toEqual({ columns: 2, rows: 40 })
+    expect(pictureFrame(1, 1)).toEqual({ columns: 2, rows: 2 })
+    expect(pictureFrame(100, 5000)).toEqual({ columns: 2, rows: 40 })
   })
 })
 

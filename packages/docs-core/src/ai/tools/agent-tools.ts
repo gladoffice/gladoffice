@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { AgentToolDef } from '../../shared/ipc'
-import { DIAGRAM_LAYOUTS } from '@gladoffice/diagram-core'
+import { DIAGRAM_LAYOUTS, OUTLINE_SYNTAX } from '@gladoffice/diagram-core'
 import { opNames } from '../ops'
 import { FIND_TEXT_TOOL } from '../find-tool'
 import { CROP_PICTURE_TOOL, REPLACE_PICTURE_TOOL } from '../picture-tools'
@@ -452,7 +452,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   {
     name: 'insert_smart_art',
     description:
-      'Insert a SmartArt diagram from an outline. Each item is a node, level 0 the top; it is saved as Word SmartArt. ' +
+      'Insert a SmartArt diagram, a mind map or a flowchart from an outline. Each item is a node, level 0 the top; it is saved as Word SmartArt. ' +
       'The diagram is laid out by its layout; the block list shows its node ids for edit_smart_art.',
     inputSchema: {
       type: 'object',
@@ -470,6 +470,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
             required: ['text'],
           },
         },
+        outline: { type: 'string', description: `instead of items: ${OUTLINE_SYNTAX}` },
         afterBlockIndex: {
           type: 'integer',
           minimum: -1,
@@ -485,7 +486,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
     description:
       'Edit a SmartArt diagram by its nodes, whose ids the block list shows. Ops, applied in order: ' +
       '{op:"add", after?, text?, child?}, {op:"remove"|"promote"|"demote"|"moveUp"|"moveDown", id}, ' +
-      '{op:"setText", id, text}, {op:"setLayout", layout}, {op:"setPicture", id, picture} (a PNG, JPEG or GIF data:image URL, or null to remove). A diagram read from Word is saved anew, drawn by our layout.',
+      '{op:"setText", id, text}, {op:"setLayout", layout}, {op:"setPicture", id, picture} (a PNG, JPEG or GIF data:image URL, or null to remove), {op:"setKind", id, kind: "step"|"start"|"decision"|"end"}, {op:"setLabel", id, text} (on the link into the node), {op:"link", id, to, text?}, {op:"unlink", id, to}, {op:"setOutline", text}. A diagram read from Word is saved anew, drawn by our layout.',
     inputSchema: {
       type: 'object',
       properties: {

@@ -1177,6 +1177,16 @@ export default {
   'Basic Chevron Process': '기본 갈매기형 프로세스',
   'Basic Radial': '기본 방사형',
   'Add below': '아래에 추가',
+  'Mind map': 'Mind map',
+  'Flowchart, left to right': 'Flowchart, left to right',
+  Diagram: 'Diagram',
+  'Kind of step': 'Kind of step',
+  Decision: 'Decision',
+  'Outline…': 'Outline…',
+  'One text a line. Two spaces before a line put it below the line above.':
+    'One text a line. Two spaces before a line put it below the line above.',
+  'One step a line; two spaces before a line make it an answer of the decision above. (Text) is a start or an end, a line that ends in ? is a decision, [Yes] before a text labels the arrow to it, and -> Text after it draws an arrow to that step.':
+    'One step a line; two spaces before a line make it an answer of the decision above. (Text) is a start or an end, a line that ends in ? is a decision, [Yes] before a text labels the arrow to it, and -> Text after it draws an arrow to that step.',
   'Remove node': '노드 제거',
   Promote: '수준 올리기',
   Demote: '수준 내리기',
@@ -1209,7 +1219,21 @@ export default {
   'Next placeholder': '다음 자리 표시자',
   'Record…': 'Record…',
   'Record the presentation': 'Record the presentation',
-  'Recorded: {time}': 'Recorded: {time}',
+  'Recorded: {time}, {size} in this presentation': 'Recorded: {time}, {size} in this presentation',
+  'Record slide {n} again': 'Record slide {n} again',
+  'Camera picture': 'Camera picture',
+  'Remove camera picture': 'Remove camera picture',
+  'Hide on slide {n}': 'Hide on slide {n}',
+  'Small|camera picture': 'Small',
+  'Medium|camera picture': 'Medium',
+  'Large|camera picture': 'Large',
+  'Your picture is kept in this presentation too, about {size} a minute.':
+    'Your picture is kept in this presentation too, about {size} a minute.',
+  'Camera access was denied. Allow it in the browser to use it.':
+    'Camera access was denied. Allow it in the browser to use it.',
+  'The camera could not be used.': 'The camera could not be used.',
+  'The camera picture stopped. What was recorded is kept.':
+    'The camera picture stopped. What was recorded is kept.',
   'Open as a video': 'Open as a video',
   'None of the recorded slides is in this presentation any more.':
     'None of the recorded slides is in this presentation any more.',

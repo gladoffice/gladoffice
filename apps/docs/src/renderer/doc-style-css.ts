@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import {
   readSections,
+  styleAlignOf,
   tocLevelOf,
   type ParsedDocFull,
   type StyleDisplay,
@@ -838,15 +839,9 @@ export function docStyleCss(parsed: ParsedDocFull): string {
           rules.push(`${stretches} { line-height:${ps.lineRule === 'exact' ? 'inherit' : psLh} }`)
         }
       }
-      if (t.paraJc && t.paraJc !== 'left' && t.paraJc !== 'start' && normal?.align === undefined) {
-        const align =
-          t.paraJc === 'center'
-            ? 'center'
-            : t.paraJc === 'right' || t.paraJc === 'end'
-              ? 'right'
-              : 'justify'
-        decls.push(`text-align:${align}`)
-      }
+      // on the cell, whose own part of the style (styleAlign, inline) goes before the whole table's
+      const side = normal?.align === undefined ? styleAlignOf(t.paraJc) : null
+      if (side) rules.push(`${sel} td, ${sel} th { text-align:${side} }`)
       if (decls.length > 0) {
         rules.push(
           `${sel} td p, ${sel} th p, ${sel} td .doc-li, ${sel} th .doc-li { ${decls.join(';')} }`,

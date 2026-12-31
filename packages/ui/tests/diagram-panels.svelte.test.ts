@@ -18,7 +18,12 @@ it('the layout gallery draws every layout and picks one', () => {
   const picked: string[] = []
   host = mount(DiagramLayoutGallery, {
     target: document.body,
-    props: { label: (s: string) => s, commandPrefix: 'x', onpick: (l: string) => picked.push(l) },
+    props: {
+      layouts: DIAGRAM_LAYOUTS,
+      label: (s: string) => s,
+      commandPrefix: 'x',
+      onpick: (l: string) => picked.push(l),
+    },
   })
   flushSync()
   const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-smartart]')]
@@ -58,4 +63,29 @@ it('the node panel enables what diagram-core can apply and sends the action', ()
   expect(document.querySelector('[data-a="picture"]')).toBeNull()
   by('addChild').click()
   expect(sent).toEqual(['addChild'])
+})
+
+it('a flowchart step has a kind and its outline a button', async () => {
+  let outlines = 0
+  const button = createRawSnippet((b: () => { action: string; run: () => void }) => ({
+    render: () => `<button data-a="${b().action}"></button>`,
+    setup: (el) => el.addEventListener('click', () => b().run()),
+  }))
+  const props = (layout: 'flowchart-down' | 'org-chart') => ({
+    diagram: { layout, nodes: [{ id: 'n1', text: 'Good?', level: 0, kind: 'decision' as const }] },
+    nodeId: 'n1',
+    label: (s: string) => s,
+    onaction: () => {},
+    onoutline: () => outlines++,
+    button,
+  })
+  host = mount(DiagramNodePanel, { target: document.body, props: props('flowchart-down') })
+  flushSync()
+  expect(document.querySelector('[data-smartart-kind]')!.textContent).toContain('Decision')
+  document.querySelector<HTMLButtonElement>('[data-a="outline"]')!.click()
+  expect(outlines).toBe(1)
+  await unmount(host)
+  host = mount(DiagramNodePanel, { target: document.body, props: props('org-chart') })
+  flushSync()
+  expect(document.querySelector('[data-smartart-kind], [data-a="outline"]')).toBeNull()
 })

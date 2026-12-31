@@ -108,6 +108,17 @@ describe('paste options', () => {
       [false, expect.anything()],
     ])
     expect(themed.elements[0]!.id).not.toBe('ours')
+    // a slide that hides its graphics goes on so, also one from before the page's mark
+    source.pages[0]!.elements[0]!.hidden = true
+    editor.loadDoc(source)
+    editor.copyPage(0)
+    editor.loadDoc(dest)
+    editor.pastePages(0)
+    expect(editor.doc.pages[1]!.elements.map((e) => !!e.hidden)).toEqual([true, false])
+    delete source.pages[0]!.elements[0]!.hidden
+    editor.loadDoc(source)
+    editor.copyPage(0)
+    editor.loadDoc(dest)
     editor.pastePages(0, 'source')
     const kept = editor.doc.pages[1]!
     expect(kept.background).toBe('#ff0000')

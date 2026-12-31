@@ -204,3 +204,16 @@ it('a list of contents takes a heading without its tracked deletions', async () 
     expect(entries?.map(({ text }) => text)).toEqual(['Kept'])
   })
 })
+
+it.each([
+  ['Figure 4 Supply', 'Figure 1 Supply'],
+  ['Figure 4Supply', 'Figure 1Supply'],
+  ['Figure 4 Costs 2025', 'Figure 1 Costs 2025'],
+])('a caption typed anew as "%s" has one number after Update Field', async (typed, updated) => {
+  const outcome = await editAndSave(block('3', '2024 results'), (editor, parsed) => {
+    type(editor, 'Figure 3 2024 results', typed)
+    expect(update(editor, parsed)).toBe(1)
+    expect(shown(editor)).toEqual([updated])
+  })
+  expect(read(saved(outcome).xml)).toEqual({ numbers: ['1'], lines: [updated] })
+})

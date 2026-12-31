@@ -3,9 +3,10 @@
 import { readFileSync } from 'node:fs'
 import { flushSync, mount, unmount } from 'svelte'
 import { parse } from 'svelte/compiler'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import type {} from '../src/file-menu-host'
 import FileMenu from '../src/FileMenu.svelte'
+import { loadFileMenuStrings } from '../src/strings-file-menu'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
@@ -90,6 +91,32 @@ it("every editor's File row uses the shared row geometry", () => {
     '../../../apps/sheets/src/renderer/styles.css',
   ])
     expect(read(path), path).not.toMatch(/ribbon-tabs-(mac|win)/)
+})
+
+it('the File menu follows the language, and stays English when the language cannot be fetched', async () => {
+  vi.doMock('../src/file-menu-locales/de', () => {
+    throw new Error('Failed to fetch dynamically imported module')
+  })
+  // jsdom has no popovers
+  HTMLElement.prototype.hidePopover ??= () => {}
+  const target = document.body.appendChild(document.createElement('div'))
+  const label = async (lang: string) => {
+    const menu = mount(FileMenu, {
+      target,
+      props: { lang, onNew: () => {}, onOpen: () => {}, onSave: () => {}, onSaveAs: () => {} },
+    })
+    flushSync()
+    await loadFileMenuStrings(lang)
+    flushSync()
+    const text = target.querySelector('.gladoffice-file-menu-trigger')!.textContent!.trim()
+    await unmount(menu)
+    return text
+  }
+  expect(await label('en')).toBe('File')
+  expect(await label('fr')).toBe('Fichier')
+  expect(await label('de')).toBe('File')
+  vi.doUnmock('../src/file-menu-locales/de')
+  target.remove()
 })
 
 it('every editor shows quick access right after File', () => {
@@ -502,6 +529,41 @@ it('File lists Open folder… under Open only when the shell offers it', () => {
   expect(desktop.asked).toBe(1)
   // a browser's shell offers none: no row
   expect(rows().list).not.toContain('file-menu.openFolder')
+})
+
+it('File lists Google Drive under Open and Save As only when the shell offers it', () => {
+  // docs/spec/cloud-storage.md, 2
+  Object.assign(HTMLElement.prototype, { showPopover() {}, hidePopover() {}, togglePopover() {} })
+  const asked: string[] = []
+  const hear = (event: Event) => void asked.push(event.type)
+  const requests = ['gladoffice-open-from-cloud-request', 'gladoffice-save-to-cloud-request']
+  for (const request of requests) window.addEventListener(request, hear)
+  const rows = (cloud?: { open: string; save: string }) => {
+    globalThis.gladofficeFileMenu = {
+      app: false,
+      fromTemplate: false,
+      openWith: [],
+      ...(cloud ? { cloud } : {}),
+    }
+    const target = document.body.appendChild(document.createElement('div'))
+    const menu = mount(FileMenu, {
+      target,
+      props: { lang: 'en', onOpen() {}, onSave() {}, onSaveAs() {} },
+    })
+    flushSync()
+    const found = [...target.querySelectorAll<HTMLElement>('[data-command]')]
+    for (const row of found) if (row.dataset.command?.endsWith('Cloud')) row.click()
+    unmount(menu)
+    target.remove()
+    globalThis.gladofficeFileMenu = undefined
+    return found.map((row) => row.dataset.command)
+  }
+  const list = rows({ open: 'Open from', save: 'Save to' })
+  expect(list[list.indexOf('file-menu.open') + 1]).toBe('file-menu.openFromCloud')
+  expect(list[list.indexOf('file-menu.saveAs') + 1]).toBe('file-menu.saveToCloud')
+  expect(asked).toEqual(requests)
+  expect(rows().join()).not.toContain('Cloud')
+  for (const request of requests) window.removeEventListener(request, hear)
 })
 
 it('a File menu row keeps its element when opening the menu adds rows above it', () => {

@@ -55,8 +55,9 @@ describe('op catalogs', () => {
     for (const { name, ops } of groups as { name: string; ops: string[] }[]) {
       const guide = (await run(['guide', 'slides', name])).stdout
       const shown = [...guide.matchAll(/^### (.+)$/gm)].map((m) => m[1]!)
-      // these two are the CLI's own, with no block in the engine's guide
-      const documented = ops.filter((op) => !['importDesignMd', 'setDocumentInfo'].includes(op))
+      // these are the CLI's own, with no block in the engine's guide
+      const own = ['importDesignMd', 'setDocumentInfo', 'writeTexts']
+      const documented = ops.filter((op) => !own.includes(op))
       expect(shown.sort(), name).toEqual(documented.sort())
     }
   })
@@ -151,9 +152,9 @@ describe('op catalogs', () => {
       .filter(([n, d]) => (d.aiCallable !== false || FILE_OPS[n]) && !d.pending)
       .map(([n]) => n)
     // and a DESIGN.md, which the CLI turns into applyTheme (stylepick.md 8.1), and the file's
-    // Info, which slides apply writes (document-info.md)
+    // Info and texts, which slides apply writes (document-info.md, translate-document.md)
     expect(detail.ops.map((e: { op: string }) => e.op).sort()).toEqual(
-      [...callable, 'importDesignMd', 'setDocumentInfo'].sort(),
+      [...callable, 'importDesignMd', 'setDocumentInfo', 'writeTexts'].sort(),
     )
     const one = await run(['guide', 'slides', 'setText'])
     expect(one.code).toBe(0)

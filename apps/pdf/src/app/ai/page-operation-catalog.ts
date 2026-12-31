@@ -162,12 +162,7 @@ export const PDF_PAGE_TOOL_CATALOG: readonly PdfPageToolDefinition[] = freeze([
       },
     },
   ),
-  tool(
-    'pdf_pages_reverse',
-    'Reverse every page in the current document as one undoable source edit.',
-    'source-edit',
-    {},
-  ),
+  tool('pdf_pages_reverse', 'Reverse the order of all pages.', 'source-edit', {}),
   tool(
     'pdf_pages_resize',
     'Fit every page to the given displayed paper dimensions in PDF points, preserving vector content.',

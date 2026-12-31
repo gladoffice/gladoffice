@@ -50,6 +50,7 @@ export { connectionSites, connectorBox, connectorEnds, routeConnectors } from '.
 export { ADJUSTABLE, adjustmentsOf, ROUNDED_RECT_ADJ, roundedRectRadius } from './data/adjust'
 export {
   graphics,
+  hidesGraphics,
   inheritedBackground,
   isFooterBox,
   layoutGraphics,
@@ -71,7 +72,8 @@ export { documentSeed } from './animation/random'
 export { marksAsRuns } from './animation/parts'
 export { cutoutDepths } from './animation/depth'
 export { smartArt, SMARTART_LAYOUTS } from './smartart/smartart'
-export { editDiagram, isDiagram, syncDiagramText, type DiagramGroup } from './smartart/element'
+export { editDiagram, syncDiagramText } from './smartart/element'
+export { isDiagram, type DiagramGroup } from './smartart/find'
 export { absoluteCommands, scalePath } from './utils/pathCommands'
 export {
   drawnGeometry,
@@ -96,6 +98,8 @@ export { recolorFilter, validRecolor } from './utils/recolor-filter'
 export { hrefLink, linkHref, safeLinkUrl } from './utils/links'
 export { uid } from './utils/id'
 export { createEmbed, embedAsTextBox, isEmbedError, parseEmbedCode } from './embed/embed'
+export { hasTextRect, presetFor } from './data/shape-preset'
+export { shapeTextBox, textInShape } from './utils/shape-text'
 export { SHAPES, isShapeId, shapeById, shapeForPreset, shapeGeometry } from './data/shapes'
 export { MASKS, imageMask, maskOutline } from './utils/mask'
 export {

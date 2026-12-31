@@ -881,4 +881,14 @@ export default {
   'io.vector.text': 'कुछ टेक्स्ट आयात नहीं किया जा सका, इसलिए उसे छोड़ दिया गया।',
   'io.vector.simplified':
     'कुछ प्रभाव हूबहू आयात नहीं किए जा सके; उन्हें सरल रूप में दिखाया गया है।',
+  'export.area': 'Area',
+  'export.area.drawing': 'Whole drawing',
+  'export.area.selection': 'Selection',
+  'export.area.selectionHint': 'Only the selected layers, cropped to what they draw.',
+  'export.area.artboards': 'All artboards',
+  'export.area.artboardsHint': 'One file for each artboard, named after it, in a ZIP ({count}).',
+  'export.area.empty': 'The selected layers draw nothing.',
+  'artboards.make': 'Make artboards',
+  'artboards.artboard': 'Artboard',
+  'artboards.hint': 'A part of the drawing that exports as a file of its own.',
 } satisfies Record<EnglishKey, string>

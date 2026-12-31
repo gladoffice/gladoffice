@@ -454,6 +454,8 @@ Tests:
   `a bare equation left alone in a list item stays inline, beside its marker`,
   `a bare equation alone in a table cell is a display equation`,
   `a display equation in a paragraph has the font of a display equation block`
+- `packages/docx-engine/tests/mathtype-roundtrip.test.ts`: `gives a standalone MathType equation the
+spacing of its paragraph`
 - `apps/docs/tests/svelte-insert.test.ts`: `re-editing a display equation beside text keeps its
 m:oMathPara`
 - `apps/docs/tests/ai-formula.test.ts`: `an AI rewrite of the text beside a display equation keeps
@@ -795,6 +797,15 @@ it alone`. A picture deleted is struck too. One's own insertion goes outright, a
     obstacle and stay round the joined paragraph: `a deleted mark joins its paragraph with the next past
 the end of a bookmark between them`.
     A section break in the mark stays. Settled marks leave the saved file.
+    - Before a table or block that is itself still to go the same way, a settled mark waits: it is
+      out of the list and joins its paragraph with the next when Accept or Reject takes the table
+      away, so changes settled one by one, in any order, end as all at once (`accept one by one
+joins a paragraph over a table that goes too, as all at once does`). A file saved meanwhile
+      still has the change, as the format cannot say that it waits. Enter at the paragraph's end makes
+      a line that waits in its place, and stays until then. The wait ends in the same step
+      as its reason, and the paragraph then stays: a row that stays, a table deleted by hand, a
+      paragraph put between (`accept of a paragraph's mark never comes back or joins later when the
+table is deleted by hand`; `apps/docs/tests/tracked-rest.test.ts`).
   - Text alone never takes its paragraph along: rejecting text typed into an empty paragraph leaves
     the empty paragraph.
   - A move (`w:moveFrom`, `w:moveTo`) is a deletion and an insertion of the moved text and mark; live

@@ -3158,15 +3158,31 @@ menu`
 
 #### Light and style effects (Beta, 2026-12-30)
 
-Six more filters, all procedural (no pictures, no models), at the end of the Filter menu's
+Eight more filters, all procedural (no pictures, no models), at the end of the Filter menu's
 filters, each with the shared dialog, an `image_apply` op of the filter group and the filter
 worker. Each gives the same picture on every run: chance comes from a hash of the place, and
 Variation (1–20) picks another set. All but Glitch keep the alpha; light is added in linear
-light (gamma 2.2, `src/filters/light.ts`).
+light (gamma 2.2, `src/filters/light.ts`). Flare and Rainbow are of 2026-12-31.
 
 - **Light leak** `{amount, size, angle, hue, variation}`: three soft patches and two narrow
   streaks of light on the side Angle names (0 right, 90 top), Size deep. Red fills up first,
   then green, then blue, so the colour goes from red over orange to near white; Hue turns it.
+- **Flare** `{amount, placeX, placeY, size, angle, hue}`: a bright light at a place, with a warm
+  glow, six fine rays, a long cold streak along Angle, a faint ring, and six discs on the line
+  from the place through the picture's middle. Size is the glow's reach, Hue turns all but the
+  white.
+- **Rainbow** `{amount, placeX, placeY, size, angle, width}`: a bow whose top is at the place, red
+  outside, violet inside, its ends faded out at the height of its middle, the sky inside a
+  little lighter. Size is its radius, Width the band in % of the radius, Angle leans it (0
+  upright).
+- **Their place and handles.** `placeX` and `placeY` (−50 to 150 %, one decimal) are shares of the
+  picture's width and height, so the light may lie outside it; Size is a share of its longer side.
+  Nothing is in pixels, so the preview on a reduced copy and OK at full size are one picture.
+  While the dialog is open and Preview is on, the canvas shows two handles joined by a line
+  (`FilterDef.place`, `src/filters/PlaceHandles.svelte`, loaded with the filter dialog): the first
+  lies at the place, the second is half of Size away and sets Size and Angle (for Rainbow it
+  hangs from the bow's top towards its middle). They are for the pointer alone, hidden from a
+  screen reader and the Tab key: each value they set is a field of the dialog.
 - **Halation** `{amount, radius, threshold}`: what is lighter than Threshold (in linear light)
   glows round itself, a near and a far blur, in red with 0.3 green and 0.06 blue.
 - **Halftone** `{cellSize, angle, inks}`: dots on turned screens, black at Angle, cyan −30°,
@@ -3188,6 +3204,12 @@ Acceptance (`packages/image-editor/tests/style-filters.test.ts`):
 
 - `each gives the same picture on every run`, `all but Glitch keep the alpha`
 - `light leak lights the side its angle names, red furthest in, and only ever adds light`
+- `a flare is brightest at its place, with a streak along its angle, and only adds light`
+- `a rainbow has its top at its place, red outside and violet inside, and fades at its ends`
+- `flare and rainbow on a reduced copy look like the reduced picture`
+- `the handles on the canvas and the fields set the same place, angle and size`
+- (`e2e/web/image-editor-filters.spec.ts`) `rainbow: a drag of its handles on the canvas sets the
+place, the size and the angle`
 - `halation glows red round a light and leaves a picture without lights as it is`
 - `halftone prints dots whose cover is the tone, white stays plain`
 - `glitch moves whole rows and parts the colours; an even picture stays even`
@@ -3747,8 +3769,8 @@ steps: readonly LookStep[] }`, `LookStep = { kind: 'adjustment'; id; values } | 
   The recipes were tuned on a contact sheet of portraits, landscapes, food and street photos
   from the picture library: each look distinct, no harsh clipping of skin.
 
-- **AI op** `applyLook {look, amount?, layer?}` (filter group): `look` one of the ids above,
-  `amount` 0–100 (100); the same `renderLook` on the active layer inside the selection, one
+- **AI op** `applyLook {look, amount?, asLayer?, layer?}` (filter group): `look` one of the ids above,
+  `amount` 0–100 (100), `asLayer` (As adjustment layers); the same `renderLook` on the active layer inside the selection, one
   step "Looks" (in the app it runs in the filter worker). The guide lists every id with its
   one-line description. CLI and MCP run it as any `image_apply` op.
 
@@ -3828,6 +3850,69 @@ sheet with one strip of looks`, `looks: in a right-to-left language ArrowLeft go
 next look`, `looks: every caption shows its whole name on up to two lines, the rows aligned`
   (in English and German); `packages/ui/tests/listbox-grid.test.ts`: `left and right follow
 the direction: right to left, ArrowLeft goes to the next tile`
+
+##### My looks (Beta, decision 2026-12-31)
+
+- **What is saved:** a built-in look's id and the Amount it is set to (all that the dialog can
+  change), under a name of up to 64 characters. Not its steps: a recipe mended later is mended in
+  My looks too, and ids never go away.
+- **Under the grid:** **Save as my look…** (off while nothing is chosen or Amount is 0) asks for
+  the name in place, as Save as my brush… does: Enter saves, Escape leaves the name, neither
+  reaches the dialog. The look is chosen at once. While one of My looks is chosen, **Rename…** (the
+  same field, holding its name) and **Delete** stand beside it. Delete asks nothing: "Look
+  deleted" with **Undo** takes its place until another look is chosen, and the canvas keeps what
+  it showed, the built-in look at the same Amount.
+- **My looks** is the grid's first group, there only when it holds one, newest first; a tile shows
+  its look at its own Amount. Choosing one sets Amount to what was saved, which can be changed for
+  this use; a built-in look chosen after it starts at 100 again.
+- **Kept** in `localStorage['gladoffice.image.looks']` (`{version: 1, looks: [{id, name, look,
+amount}]}`, at most 50; `src/looks/mine.ts` over `src/own-presets.ts`, which My brushes share).
+  Entries with an unknown look or an Amount outside 1–100 are left out, a damaged store reads as
+  none. **Export settings** carries it under `editors`, with My brushes and Pressure from speed,
+  which it had missed (shell.md, Back up).
+- **The assistant** gives the name as `applyLook`'s `look`; `amount`, left out, is the saved one.
+  A built-in id wins over a look of the same name, and of two with one name the newest is taken.
+  The guide's `filter` topic lists them in the app. The CLI and MCP reach them the same way where they
+  work on a document open in the app; a run on a file alone has no browser, so there it takes
+  `look` with `amount`, which gives the same pixels.
+
+##### As adjustment layers (Beta, decision 2026-12-31)
+
+- **What it does:** **Add as adjustment layers** in the dialog puts the chosen look above the active
+  layer, in its group, as one step "Looks": a group named after the look (or my look), one
+  adjustment layer in it for each step, the group's opacity the Amount, the selection its mask.
+  The group passes through, so the picture shows what the look on the pixels gives (to a level of
+  rounding), each step opens in its own dialog, and the pixels stay. As every adjustment layer it
+  acts on all layers below, not on the active one alone; the button's tooltip says so.
+- **Which looks:** those whose steps are all adjustments (12 of the 21: Faded, Warm, Cool, Fresh,
+  Teal & orange, Vivid, Muted, Food and the four of Black & white). The nine others blur, sharpen,
+  or add grain or a vignette. Those are filters, which read neighbouring pixels or the place in
+  the picture, and no adjustment layer here or in a PSD does. For them the button is off and its
+  tooltip says why; no part of a look is left out silently, and no new kind of layer is made.
+- **PSD:** nothing new to lose. The group, its opacity and mask and Curves, Hue/Saturation, Color
+  Balance and Black & White go in as Photoshop's own; Temperature and tint, as before, as Levels
+  that show the same.
+- **`applyLook {asLayer: true}`** does the same for the assistant, the CLI and MCP, and refuses the
+  nine by name. As New adjustment layer, it goes above any layer, a locked one or a group too; the
+  dialog, which previews on pixels, does not open on those. Core: `src/looks/layers.ts`, `layered` in `looks.ts`.
+
+Acceptance of both parts (`packages/image-editor/tests/looks-ui.test.ts`, `looks.test.ts`):
+
+- `a look saved under a name comes first, brings its Amount and paints the same`
+- `a look of mine is renamed and deleted, and Undo brings it back`
+- `My looks holds at most 50, and a damaged store or an unknown look reads as none`
+- (`e2e/web/image-editor-looks.spec.ts`) `looks: a look saved under a name is there after a reload,
+and is deleted`
+- `My looks: a name typed for one look never goes to another, or to one deleted elsewhere`
+- `My looks: Undo of a delete drops no other look when another tab filled the list`
+- `Add as adjustment layers leaves the pixels and closes; a look with a filter says why not`
+- `a look as layers shows what the look on the pixels gives, at any Amount`
+- `look layers keep to the selection and stay in the group of the layer below`
+- `look layers come back from a PSD as layers that show the same`
+- `applyLook asLayer adds the layers, and refuses a look with a filter step`
+- `applyLook takes one of My looks by its name, with the Amount it was saved with`
+- (`apps/web/tests/settings-transfer.test.ts`) `every stored settings key is exported or excluded`
+  finds a `localStorage` name wherever it is written, not only beside a storage call
 
 ### Formats
 
@@ -4766,6 +4851,13 @@ with a permissive licence); load everything on use.
   Warp Text and Layer Style. The readers and writers of animated files are one too
   (`image-animation`). Test: `the adjustment dialogs are one chunk, those only the editor loads
 another` (`apps/web/tests/shared-helpers.test.ts`).
+- **The small tools and panels are four chunks** (2026-12-31): `image-tools` (painting,
+  retouching, shapes, pen), `image-select` (selections, Crop, Liquify, Mesh Warp), `image-panels`
+  (Layers, History, the pop-up menus) and `image-looks` (the filter and look dialogs), each
+  loaded with the first of its parts used: 29 KB Brotli instead of 41 KB in 35 chunks. The whole
+  editor was over its budget by such small chunks, which compress badly apart. What a batch
+  recipe or the agent takes without the editor joins none of them. Test: `the image tools and
+panels are four chunks, without what a batch recipe takes` (`apps/web/tests/shared-helpers.test.ts`).
 - **Room in the first open** (2026-12-30; it was 104,141 B, over the cap of 102,400 B). A layer's
   pixels outside the canvas (`src/outside.ts`) had joined `long-actions`; the codec, the sizes
   and the texts import them too, and Batch convert, PDF and XPS load those without the editor, so

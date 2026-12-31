@@ -47,7 +47,7 @@
 ## Editing shapes / inserting images
 
 - `{op:"editShape", visualId, text?, fillColor?, anchorCell?}` — edits a shape/text box **added this session** (change text, change fill, move; size is preserved). Get visualId from read_sheet_features; shapes that came with the file cannot be modified.
-- `{op:"addImage", sheetId, path:"attachment:0", anchorCell:"B2"}` — Insert › Pictures: inserts a PNG/JPEG/GIF picture (≤20MB) **the user attached to this message**; `attachment:<index>` is its 0-based place in the attachment list. Local paths and URLs are refused. The frame is sized from the picture's aspect ratio like a picked picture; written into the file on save.
+- `{op:"addImage", sheetId, path:"attachment:0", anchorCell:"B2", placement?}` — Insert › Pictures: inserts a PNG/JPEG/GIF picture (≤20MB) **the user attached to this message**; `attachment:<index>` is its 0-based place in the attachment list. `placement:"inCell"` makes the picture the content of anchorCell, in place of what it held; without it the picture floats over the cells. Local paths and URLs are refused. The frame is sized from the picture's aspect ratio like a picked picture; written into the file on save.
 
 ## Rules
 

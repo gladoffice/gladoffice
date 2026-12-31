@@ -308,6 +308,28 @@ describe('applyPivotLayoutExpansions', () => {
     expect(plan.replaced.has('xl/pivotTables/pivotTable1.xml')).toBe(false)
   })
 
+  it('finds the pivot of a cache by its relationship, both at the package root', async () => {
+    const zip = await JSZip.loadAsync(await buildPivotFixture())
+    const at = (path: string) => zip.file(path)!.async('string')
+    zip.file('pivot.xml', await at('xl/pivotTables/pivotTable1.xml'))
+    zip.file(
+      '_rels/pivot.xml.rels',
+      (await at('xl/pivotTables/_rels/pivotTable1.xml.rels')).replace('../pivotCache/', '/'),
+    )
+    zip.file('pivotCacheDefinition1.xml', await at('xl/pivotCache/pivotCacheDefinition1.xml'))
+    const sheet = 'xl/worksheets/_rels/sheet1.xml.rels'
+    zip.file(sheet, (await at(sheet)).replace('../pivotTables/pivotTable1.xml', '/pivot.xml'))
+    zip.remove('xl/pivotTables')
+    const plan = await planWithRefreshUpdate(await zip.generateAsync({ type: 'nodebuffer' }), [
+      {
+        cachePath: 'pivotCacheDefinition1.xml',
+        worksheetPath: 'xl/worksheets/sheet1.xml',
+        newOutputRef: 'F1:G5',
+      },
+    ])
+    expect(plan.replaced.get('pivot.xml')).toContain('ref="F1:G5"')
+  })
+
   it('expands two extra rows correctly', async () => {
     const buf = await buildPivotFixture()
     const update: PivotRefreshUpdate = {

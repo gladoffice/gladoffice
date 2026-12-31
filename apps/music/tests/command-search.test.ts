@@ -54,6 +54,7 @@ const DIRECT = [
   // the bar menu's rows that act when clicked (not Delete bar): opened by showing one
   'music.barMenu.addBarAfter',
   'music.barMenu.addBarBefore',
+  'music.barMenu.clefFromHere',
   'music.barMenu.duplicateBar',
   'music.barMenu.editChord',
   'music.barMenu.pasteAsNewBars',

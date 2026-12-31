@@ -72,6 +72,8 @@
     before = null
     reapplied = null
     reapplying = false
+    // a paste made while this part was loading: its payload is not the next edit's
+    takePastePayload()
     const refresh = () => {
       editable = !current.isDestroyed && current.isEditable
     }

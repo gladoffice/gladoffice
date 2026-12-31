@@ -128,7 +128,13 @@ export const isOurPart = (measures: Xml[]) =>
 /** A MusicXML clef's sign and line as a track's clef: G2, F4, C3, C4; others none. */
 const CLEFS: Record<string, TrackClef> = { G2: 'treble', F4: 'bass', C3: 'alto', C4: 'tenor' }
 
-/** Each staff's first clef in the part (later clef changes are not read). */
+/** A `<clef>` as a track's clef, when it is one a track can have. */
+export const readClef = (clef: Xml): TrackClef | undefined =>
+  child(clef, 'clef-octave-change')
+    ? undefined
+    : CLEFS[`${value(clef, 'sign')}${value(clef, 'line')}`]
+
+/** Each staff's first clef in the part (later ones: musicxml-keep.ts, `placeClefs`). */
 export function firstClefs(measures: Xml[]): Map<string, TrackClef> {
   const seen = new Set<string>()
   const clefs = new Map<string, TrackClef>()
@@ -137,8 +143,8 @@ export function firstClefs(measures: Xml[]): Map<string, TrackClef> {
       const staff = clef.attrs.number || '1'
       if (seen.has(staff)) continue
       seen.add(staff)
-      const read = CLEFS[`${value(clef, 'sign')}${value(clef, 'line')}`]
-      if (read && !child(clef, 'clef-octave-change')) clefs.set(staff, read)
+      const read = readClef(clef)
+      if (read) clefs.set(staff, read)
     }
   return clefs
 }

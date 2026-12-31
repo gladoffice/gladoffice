@@ -461,7 +461,6 @@ export default {
   importAnimations: 'Animationen',
   importSlides: 'Übergänge und Folieneinstellungen',
   importObjects: 'Diagramme (jetzt Bilder) und nicht unterstützte Objekte',
-  importComments: 'Kommentarthreads (bleiben in der Datei, werden nicht angezeigt)',
   agentDock: 'KI-Assistent',
   agentDockOpen: 'KI-Assistenten öffnen',
   agentDockClose: 'KI-Assistenten schließen',
@@ -842,6 +841,8 @@ export default {
   versionHistory: 'Versionsverlauf',
   versionHistoryMenu: 'Versionsverlauf…',
   openFolderMenu: 'Ordner öffnen…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'Noch keine Versionen. Bei jedem Speichern dieses Dokuments wird eine Version auf diesem Gerät abgelegt.',
   versionPreview: 'Vorschau',

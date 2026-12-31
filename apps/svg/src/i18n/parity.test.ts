@@ -2,7 +2,10 @@
 import { LANGS } from '@gladoffice/i18n'
 import { describe, expect, it } from 'vitest'
 import { DICTIONARIES, getLocaleMap, loadLocale, translate } from '.'
-import { en } from './en'
+import { en as first } from './en'
+import { enLate } from './en-late'
+
+const en = { ...first, ...enLate }
 
 const PLACEHOLDER = /\{([a-zA-Z][\w]*)\}/g
 
@@ -14,6 +17,10 @@ const englishKeys = Object.keys(en).sort()
 const translated = LANGS.filter((lang) => lang !== 'en')
 
 describe('locale parity', () => {
+  it('no English word is in both parts', () => {
+    expect(Object.keys(first).filter((key) => key in enLate)).toEqual([])
+  })
+
   it('has a dictionary for every GladOffice language', () => {
     expect(Object.keys(DICTIONARIES).sort()).toEqual([...translated].sort())
   })
@@ -35,7 +42,7 @@ describe('locale parity', () => {
       expect(await loadLocale(lang)).toBe(lang)
       const map = getLocaleMap(lang)
       expect(map).toBeDefined()
-      expect(map).not.toBe(en)
+      expect(map).not.toBe(getLocaleMap('en'))
       // every key reads from this language's own dictionary, never the English fallback
       expect(englishKeys.filter((key) => translate(lang, key) !== map![key])).toEqual([])
       expect(translate(lang, 'side.properties')).not.toBe(en['side.properties'])

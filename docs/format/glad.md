@@ -335,7 +335,11 @@ check` names each (`value_reset`), a key that is not one of the fields above inc
 A deck presented once and kept (minor 1; [docs/spec/editors/design-slide-tools.md](../spec/editors/design-slide-tools.md),
 Record a talk). Every time in `recording` is ms on the recording's own clock, from 0 to `duration`:
 
-- `voice`: the speaker, a `media/<16 hex>.weba` (or other audio) entry; absent when none was kept.
+- `voice`: the speaker, a list of clips in order of time, `{src, at, duration}`: `src` a `media/<16 hex>.weba` (or
+  other audio) entry played from its start at `at` for `duration`; absent when none was kept.
+- `camera`: the speaker's picture: `clips` as the voice's, their `src` a `.webm` or `.mp4` entry; `corner`:
+  `top-left`, `top-right`, `bottom-left` or `bottom-right` (absent); `size`: `small`, `medium` (absent) or
+  `large`; `shape`: `rectangle` (absent) or `round`; `hidden`: the ids of the pages shown without it.
 - `slides`: each slide as it came on show, in order of time, a slide as often as it was shown:
   `{page, at, back?, zoom?, clicks?, on?}`. `page` is the page id (one no longer in the file is skipped by
   a reader, the slide before it staying); `back: true` shows it finished,
@@ -353,7 +357,14 @@ Record a talk). Every time in `recording` is ms on the recording's own clock, fr
 ```json
 "recording": {
   "duration": 9200,
-  "voice": "media/5f0c1f4f3a0d9b21.weba",
+  "voice": [
+    { "src": "media/5f0c1f4f3a0d9b21.weba", "at": 0, "duration": 6300 },
+    { "src": "media/c21b7e90aa4d5f13.weba", "at": 6300, "duration": 2900 }
+  ],
+  "camera": {
+    "clips": [{ "src": "media/9e07d1b2c8f3a645.webm", "at": 30, "duration": 6270 }],
+    "shape": "round"
+  },
   "slides": [
     { "page": "p1", "at": 0, "clicks": [2100, 4000] },
     { "page": "p2", "at": 6300 }
@@ -392,6 +403,7 @@ A page file holds one page:
 | `hidden`       | no | a slide skipped when presenting |
 | `layout`       | no | the id of the slide layout it was made from |
 | `timeline`     | no | minor 1: the slide plays on a clock: `{length, segments}` (A slide's timeline, below) |
+| `hidesGraphics` | no | minor 1: `true`: the slide hides its master's and layout's graphics, also when it has no hidden `master` copies of them |
 | `transition`   | no | how the page enters in a show or a video: `{effect, duration, params?}` |
 | `transitionSound` | no | the sound the page plays when it appears |
 | `advanceAfter` | no | milliseconds before the show moves on by itself; a video scene's exact length |
@@ -481,10 +493,15 @@ Each type adds its own fields. The required ones decide whether the file opens:
 A diagram: a group with `diagram` (minor 1) is a SmartArt diagram. `diagram` is
 `{layout, nodes}`: `layout` is one of `basic-list`, `vertical-bullet-list`,
 `basic-process`, `chevron-process`, `basic-cycle`, `org-chart`, `basic-pyramid`,
-`basic-matrix`, `basic-venn` and `radial`, and `nodes` is the outline in order, 1 to 500 of
-`{id, text, level, picture?}`. `level` is 0 for a top-level node, at most 32; a node's parent
-is the nearest earlier node one level up. `diagramParts` maps a child's id to the id of the
-node it draws, or to `""` for a connector; a child it does not name is the user's own. The
+`basic-matrix`, `basic-venn`, `radial`, `mind-map`, `flowchart-down` and `flowchart-right`, and
+`nodes` is the outline in order, 1 to 500 of `{id, text, level, picture?, kind?, label?, links?}`.
+`level` is 0 for a top-level node, at most 32; a node's parent is the nearest earlier node one
+level up. The last three fields are a flowchart's: `kind` is `start`, `decision` or `end`
+(absent: a step), `label` the text on the link into the node, `links` at most 20 of
+`{to, label?}`, links to other nodes by id ([docs/spec/diagrams.md](../spec/diagrams.md)).
+`diagramParts` maps a child's id to the id of the node it draws, to `label:<node>` or
+`link:<node>><target>` for the text on a link, or to `""` for a connector; a child it does not
+name is the user's own. The
 children are ordinary elements, so a reader that only draws may ignore both fields
 ([docs/spec/smartart.md](../spec/smartart.md)).
 
@@ -943,7 +960,7 @@ rule, the same for all five GladOffice formats, is in
   not 6"); nothing was released before schema 6.
 - A writer writes the lowest minor the file actually uses (README.md, Versions and
   extensions). GladOffice writes `"minor": 1` when the document has a field minor 1 brought
-  (a page's `fold`, a slide's `timeline`, a deck's `recording`, a group's `diagram` or
+  (a page's `fold` or `hidesGraphics`, a slide's `timeline`, a deck's `recording`, a group's `diagram` or
   `diagramParts`, an animation's `pptxPreset`, a layout's `copyOf`) and leaves `minor` out
   otherwise. The JSON Schema does not check this, and the reader opens a file with one of these
   fields and no `minor`.

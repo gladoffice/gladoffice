@@ -8,14 +8,11 @@ import {
   actionOp,
   applyDiagramOp,
   canApplyAction,
-  createDiagram,
   DiagramOpError,
   pictureBytes,
-  sampleDiagram,
   diagramDrawing,
   type Diagram,
   type DiagramAction,
-  type DiagramLayout,
   type DiagramOp,
 } from '@gladoffice/diagram-core'
 import type { DiagramDisplay } from '@gladoffice/docx-engine'
@@ -30,10 +27,20 @@ const diagramDisplayOf = (diagram: Diagram, w: number, h: number): DiagramDispla
   diagram,
 })
 
-/** the outline as the agent reads it: layout, then each node's id, level and text */
+/** the outline as the agent reads it: layout, then each node's id, level, kind, text and links */
 export const smartArtOutline = (diagram: Diagram): string =>
   `${diagram.layout}; ` +
-  diagram.nodes.map((n) => `${n.id}${n.level ? ` (level ${n.level})` : ''}: ${n.text}`).join('; ')
+  diagram.nodes
+    .map((n) => {
+      const about = [
+        n.level && `level ${n.level}`,
+        n.kind,
+        n.label && `label "${n.label}"`,
+        ...(n.links ?? []).map((l) => `links to ${l.to}${l.label ? ` "${l.label}"` : ''}`),
+      ].filter(Boolean)
+      return `${n.id}${about.length ? ` (${about.join(', ')})` : ''}: ${n.text}`
+    })
+    .join('; ')
 
 /** the attributes that show and save `diagram` in its box */
 const drawnAttrs = (diagram: Diagram, w = SMARTART_BOX.w, h = SMARTART_BOX.h) => ({
@@ -42,17 +49,8 @@ const drawnAttrs = (diagram: Diagram, w = SMARTART_BOX.w, h = SMARTART_BOX.h) =>
   diagramDisplay: diagramDisplayOf(diagram, w, h),
 })
 
-/** a new block's attributes in `layout`, from labels and levels or the layout's sample */
-export function newSmartArtAttrs(
-  layout: DiagramLayout,
-  labels?: readonly string[],
-  levels?: readonly number[],
-  sampleText = 'Text',
-) {
-  // createDiagram normalizes: a first level above 0 or a skipped level would name no parent
-  const diagram = labels?.length
-    ? createDiagram(layout, labels, levels)
-    : sampleDiagram(layout, sampleText)
+/** a new block's attributes */
+export function newSmartArtAttrs(diagram: Diagram) {
   return {
     docxIndex: null,
     blockType: 'passthrough',

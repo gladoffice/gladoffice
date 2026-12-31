@@ -23,6 +23,7 @@ import type { NodeId } from '../model/types'
 import type { Editor } from '../store/editor.svelte'
 import type { HrefTracer } from './svg-ops'
 import { opSchema } from './svg-ops-catalog'
+import '../i18n/en-late'
 
 const { op: _op, ...TRACE_FIELDS } = opSchema('traceImage').properties!
 

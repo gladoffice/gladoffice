@@ -14,6 +14,7 @@ import { Buffer } from 'buffer'
 import type { SlideSize } from './types'
 import { readAuthors } from './comments'
 import { hasPicturesOf, nextMasterNumber, numberLayouts } from './glad/new-parts'
+import { withRelationshipPrefix } from './glad/quotes'
 import { renewCommentIds, slideTargets, type SlideLinks } from './glad/slide-copy'
 import { PackageArchive, relsPathFor, resolveTarget, type Relationship } from './zip'
 import { hasContentTypeOverride, maxRelationshipIdNumber } from './xml-utils'
@@ -444,10 +445,13 @@ function findIdenticalLayout(
   layoutXml: string,
   chain: NonNullable<SlideBundle['chain']>,
 ): string | null {
+  // a save gives a part that came along the prefix it lacks
+  const textOf = (path: string) => withRelationshipPrefix(archive.readText(path) ?? '')
   for (const path of archive.entries.keys()) {
     if (!/^ppt\/slideMasters\/slideMaster\d+\.xml$/.test(path)) continue
     // an imported master has the layout numbers it got here
-    if (numberLayouts(archive.readText(path)!, 0) !== numberLayouts(masterXml, 0)) continue
+    if (numberLayouts(textOf(path), 0) !== numberLayouts(withRelationshipPrefix(masterXml), 0))
+      continue
     if (!hasPicturesOf(archive, path, chain.parts, chain.masterPath)) continue
     const rels = [...archive.readRels(path).values()]
     if (themeXml != null) {
@@ -459,7 +463,7 @@ function findIdenticalLayout(
       if (!rel.type.endsWith(LAYOUT_REL)) continue
       const layoutPath = resolveTarget(path, rel.target)
       if (
-        archive.readText(layoutPath) === layoutXml &&
+        textOf(layoutPath) === withRelationshipPrefix(layoutXml) &&
         hasPicturesOf(archive, layoutPath, chain.parts, chain.layoutPath)
       )
         return layoutPath

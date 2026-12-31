@@ -27,6 +27,7 @@ import './dialog.css'
 import './styles.css'
 import './home.css'
 import './panels.css'
+import '@gladoffice/ui/reduced-motion.css'
 import App from './App.svelte'
 import { musicLibraryParams, readHashRoute, showcaseRoute, templateRoute } from './file-kind'
 import { libraryLinkAddress, newRoute } from './new-links'
@@ -61,9 +62,11 @@ import {
   onDesktopOpen,
   onWindowCloseRequested,
   platform,
+  setCloudHost,
   setDialogHost,
   type BrowserFileHandle,
 } from '@gladoffice/platform'
+import { cloudHere } from './cloud/here'
 import { askConfirm } from './lib/dialogs.svelte'
 import { version } from './brand'
 import {
@@ -219,6 +222,12 @@ else {
         ...(title ? { title } : {}),
       })),
   })
+  // a Drive file's handle reads and writes through the shell alone (docs/spec/cloud-storage.md)
+  if (cloudHere)
+    setCloudHost({
+      read: async (...file) => (await import('./cloud/host')).read(...file),
+      write: async (...file) => (await import('./cloud/host')).write(...file),
+    })
   // the desktop app's endpoint: the bridge loads on the app's first mail
   if (platform.app === 'desktop')
     void listenForDesktopBridge(desktopBridgeChannel(), (channel) =>

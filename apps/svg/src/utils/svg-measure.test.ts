@@ -49,7 +49,6 @@ describe('measureMarkupBBox', async () => {
     const rect = source.querySelector('rect')!
 
     await withStubbedBBox(() => {
-      // The <script> keeps its slot as an empty <g>, so the index path still matches.
       expect(measureMarkupBBox('<rect/>', rect)).toEqual({ x: 1, y: 2, width: 3, height: 4 })
       const host = document.body.querySelector(':scope > svg')!
       expect(host.innerHTML).not.toContain('script')
@@ -62,7 +61,7 @@ describe('measureMarkupBBox', async () => {
     })
   })
 
-  it("a foreign label's stylesheet is never mounted for measuring", async () => {
+  it('no stylesheet of the drawing is mounted for measuring', async () => {
     const label =
       `<foreignObject width="40" height="20"><div xmlns="http://www.w3.org/1999/xhtml">` +
       `<style>button{display:none}</style>Label</div></foreignObject>`
@@ -72,13 +71,12 @@ describe('measureMarkupBBox', async () => {
       'image/svg+xml',
     )
     // read while the copy is mounted: measuring is the moment the page would pick it up
-    const sheetsWhileMounted: string[] = []
+    const sheetsWhileMounted: number[] = []
     const prototype = SVGElement.prototype as unknown as Measurable
     await withStubbedBBox(() => {
       const stub = prototype.getBBox!
       prototype.getBBox = function getBBox(this: Element): DOMRect {
-        for (const style of document.querySelectorAll('style'))
-          sheetsWhileMounted.push(style.textContent ?? '')
+        sheetsWhileMounted.push(document.querySelectorAll('style').length)
         return stub.call(this)
       }
       expect(measureMarkupBBox('<rect/>', source.querySelector('rect')!)).toEqual({
@@ -89,10 +87,8 @@ describe('measureMarkupBBox', async () => {
       })
       expect(measureMarkupBBox(label)).not.toBeNull()
     })
-    expect(sheetsWhileMounted.length).toBeGreaterThan(0)
-    expect(sheetsWhileMounted.join('\n')).not.toContain('display:none')
-    // the drawing's own sheet is measured with it, and the source keeps the label's sheet
-    expect(sheetsWhileMounted).toContain('rect{fill:red}')
+    expect(sheetsWhileMounted).toEqual([0, 0])
+    // the source keeps the label's sheet; the importer has applied the drawing's own
     expect(source.querySelector('foreignObject style')?.textContent).toBe('button{display:none}')
   })
 
@@ -113,7 +109,7 @@ describe('measureMarkupBBox', async () => {
     expect(document.body.querySelector('svg')).toBeNull()
   })
 
-  it('locates the source element in the mounted document by its child-index path', async () => {
+  it('finds the copy of the source element in the mounted document', async () => {
     const source = sourceDocument()
     const circle = source.querySelector('circle')!
     await withStubbedBBox(() => {

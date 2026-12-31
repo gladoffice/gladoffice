@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Inspect and remove hidden data (docs/spec/office-hidden-data.md, Acceptance).
 import { describe, expect, it } from 'vitest'
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import {
   inspectHiddenData as inspectItems,
   itemText,
@@ -321,4 +321,64 @@ it('inspection reports an unreadable workbook as an error', async () => {
   const bytes = hiddenXlsx()
   // The workbook still contains its hidden sheets, but its final directory is incomplete.
   await expect(inspectHiddenData(bytes.subarray(0, -12), 'xlsx')).rejects.toThrow(/zip/i)
+})
+
+it('hidden data in parts stored in other capitals is found and removed', async () => {
+  const stored = zipSync(
+    Object.fromEntries(
+      Object.entries(parts(hiddenDocx())).map(([name, data]) => [
+        name.replace('comments.xml', 'COMMENTS.XML').replace('core.xml', 'Core.xml'),
+        data,
+      ]),
+    ),
+  )
+  expect(await ids(stored, 'docx')).toEqual(await ids(hiddenDocx(), 'docx'))
+  const cleaned = await removeHiddenData(stored, 'docx', ['comments', 'properties'])
+  expect(Object.keys(parts(cleaned)).join()).not.toMatch(/comments/i)
+  expect(await ids(cleaned, 'docx')).not.toContain('properties')
+  expect(await removeHiddenData(stored, 'docx', ['macros'])).toBe(stored)
+})
+
+it('two relationships that spell one part differently both keep it', async () => {
+  const at = 'word/_rels/document.xml.rels'
+  const files = parts(hiddenDocx())
+  const settings = 'word/_rels/settings.xml.rels'
+  files['word/_rels/people.xml.rels'] = files[at]!
+  files[at] = strToU8(strFromU8(files[at]!).replace('media/photo.jpg', 'media/PHOTO.JPG'))
+  delete files[settings]
+  const cleaned = await removeHiddenData(zipSync(files), 'docx', ['personal-info'])
+  expect(parts(cleaned)['word/people.xml']).toBeUndefined()
+  expect(parts(cleaned)['word/media/photo.jpg']).toBeDefined()
+})
+
+it('a comments part named in a relationships part in UTF-16 is found in any letter case', async () => {
+  const at = 'word/_rels/document.xml.rels'
+  const files = parts(hiddenDocx())
+  files['word/COMMENTS.XML'] = files['word/comments.xml']!
+  delete files['word/comments.xml']
+  files[at] = new Uint8Array(Buffer.from('\ufeff' + strFromU8(files[at]!), 'utf16le'))
+  const cleaned = await removeHiddenData(zipSync(files), 'docx', ['comments'])
+  expect(Object.keys(parts(cleaned)).join()).not.toMatch(/comments/i)
+})
+
+it('a workbook whose own parts and relationships are in other capitals loses what is hidden', async () => {
+  const files = Object.fromEntries(
+    Object.entries(parts(hiddenXlsx())).map(([name, data]) => {
+      const text = /\.(rels|xml)$/.test(name) ? strFromU8(data) : undefined
+      const other = (s: string) =>
+        s.replace(/workbook\.xml/g, 'Workbook.xml').replace(/sharedStrings/g, 'SharedStrings')
+      const type = 'relationships/SharedStrings'
+      return [
+        other(name),
+        text === undefined
+          ? data
+          : strToU8(other(text).replaceAll(type, 'relationships/sharedStrings')),
+      ]
+    }),
+  )
+  const stored = zipSync(files)
+  expect(await ids(stored, 'xlsx')).toEqual(await ids(hiddenXlsx(), 'xlsx'))
+  const all = await ids(stored, 'xlsx')
+  const cleaned = await removeHiddenData(stored, 'xlsx', all)
+  expect(await ids(cleaned, 'xlsx')).toEqual([])
 })

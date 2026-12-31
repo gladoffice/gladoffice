@@ -87,7 +87,7 @@ const docsOnUse = new RegExp(
     /apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)\.ts$/,
     /packages\/docs-core\/src\/editor\/(?:nav-outline|protected-render\/chart-(?:svg|axes|plots))\.ts$/,
     /packages\/ui\/src\/shape-(?:clip|library)\.ts$/,
-    /packages\/diagram-core\/src\/(?:layout|ops|ooxml)\.ts$|packages\/docs-core\/src\/editor\/smartart\.ts$/,
+    /packages\/diagram-core\/src\/(?:layout|flowchart|graph|mind-map|route|palette|text-size|outline-text|ops|ooxml)\.ts$|packages\/docs-core\/src\/editor\/smartart\.ts$/,
     /node_modules\/(?:react|marked)\/|packages\/pptx-engine\/src\/generate\.ts$|packages\/(?:templates\/scripts|artboard\/src\/template-rules)\/detect-lang\.mjs$/,
   ]
     .map((pattern) => pattern.source)
@@ -187,7 +187,7 @@ export function shellInEditorErrors(viteManifest) {
 
 /** Docs dictionaries of another language than English (editors.md, Docs, First open). */
 const docsOtherLanguage =
-  /packages\/docs-core\/src\/i18n\/(?:ai|app|ribbon)\/(?!en\.ts$)[\w-]+\.ts$/
+  /packages\/docs-core\/src\/i18n\/(?:ai|app|editor|ribbon|table)\/(?!en\.ts$)[\w-]+\.ts$/
 
 const sheetsDeferred =
   /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|node_modules\/opentype\.js\/|@univerjs\/(?:sheets-)?find-replace\/lib\/(?:es|cjs)\/index\.js$|packages\/ui\/src\/shape-library\.ts$|apps\/sheets\/src\/renderer\/(?:calc-settle|error-checking|find-feature|lazy-find|sparse-find|replace-autosearch|shape-draw|touch-scroll|plan-operations|plan-operations\/[\w-]+|op-executor|op-executor\/[\w-]+|page-break-preview|panel-numbers|print-html|print-scale|print-settings|print-visuals|region-paste|table-export|text-to-columns|validation-limits|WorkbookVisuals|workbook-visuals\/[\w-]+|ai\/(?:app-agent|shared-agent|tools|tools\/[\w-]+|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/

@@ -57,7 +57,8 @@ async function pdf(call: ExportCall): Promise<Produced> {
     const { width: _w, height: _h, scale: _s, resolution: _r, ...flags } = args.flags
     const width = String(Math.max(1, Math.round((detail.pagePt.width * 96) / 72)))
     let page: ExportCall = { ...call, args: { ...args, flags: { ...flags, width, dpi: '96' } } }
-    if (whole || detail.time) await produce({ ...page, to: 'png', output: input })
+    // the file's own picture would show more than the asked layers
+    if (whole || detail.time || args.flags.ids) await produce({ ...page, to: 'png', output: input })
     else {
       // the file's own picture: what the import changed is wrong in the editor's too
       const pixels = await ownPicture(call)
@@ -89,8 +90,10 @@ async function ownPicture({ input, ctx }: ExportCall) {
 }
 
 export async function produce(call: ExportCall): Promise<Produced> {
+  // `--to` is each file's format; together they are a ZIP, named as the one file would be
+  const boards = flagBool(call.args, 'artboards')
   // a picture format the drawing has no export of its own for: its PNG, saved by the image editor
-  if (WRITES[call.to] && !['png', 'webp', 'gif'].includes(call.to))
+  if (!boards && WRITES[call.to] && !['png', 'webp', 'gif'].includes(call.to))
     return withTempDir(async (dir) => {
       const input = join(dir, 'frame.png')
       await produce({ ...call, to: 'png', output: input })
@@ -98,7 +101,7 @@ export async function produce(call: ExportCall): Promise<Produced> {
       const made = await image.produce({ ...call, from: 'png', input })
       return { ...made, detail: { ...made.detail, from: call.from } }
     })
-  if (call.to === 'pdf') return pdf(call)
+  if (call.to === 'pdf' && !boards) return pdf(call)
   const { exportFile } = await import('../commands/svg-run')
   // --resolution, as for a design's MP4: the output height in pixels, or the page's
   const resolution = flagString(call.args, 'resolution')
@@ -113,7 +116,7 @@ export async function produce(call: ExportCall): Promise<Produced> {
   const flags = {
     ...rest,
     format: animated ? 'animated-webp' : (FORMAT[call.to] ?? call.to),
-    out: call.output,
+    out: boards ? call.output.replace(/\.[^./\\]*$/, '.zip') : call.output,
     ...(resolution && resolution !== 'page' ? { height: resolution } : {}),
   }
   const result = await exportFile(call.input, { ...call.args, flags }, call.ctx)

@@ -108,6 +108,13 @@ describe('preview audio', () => {
     expect(ramps).toHaveLength(1)
     expect(ramps[0]![0]).toBe(1)
     expect(ramps[0]![1]).toBeCloseTo(10.1)
+    // one that overlaps a fade out: up to where the two meet, then down
+    ramps.length = 0
+    await audio.start([clip({ src: 'pop', start: 0, duration: 100, fadeIn: 100, fadeOut: 100 })], 0)
+    expect(ramps.map(([g, at]) => [g, +at.toFixed(3)])).toEqual([
+      [0.5, 10.05],
+      [0, 10.1],
+    ])
     audio.close()
   })
 

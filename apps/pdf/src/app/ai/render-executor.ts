@@ -23,7 +23,7 @@ import { PdfAgentFailure } from './page-executor';
 import { pdfToolSummary } from './summaries';
 
 export const PDF_RENDER = renderTool(
-  'Picture of PDF pages as the viewer draws them (annotations and form fields included).',
+  'Picture of PDF pages with their annotations and form fields.',
   {
     pages: {
       type: 'array',
@@ -33,7 +33,7 @@ export const PDF_RENDER = renderTool(
       uniqueItems: true,
       description: 'One-based page numbers (default: the page in view)',
     },
-    ...rulersOnRequest('rulers in the native PDF points rectangles take (y from the bottom)'),
+    ...rulersOnRequest('rulers in the points rectangles take, y up'),
   },
 );
 

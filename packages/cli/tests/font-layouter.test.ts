@@ -25,6 +25,21 @@ describe('the CLI text measure', () => {
     expect(layouter.layout(run('HELLO', 'Nosuch Display Xyz'), 1e6).width).toBeCloseTo(
       estimateLayouter.layout(run('HELLO', 'Nosuch Display Xyz'), 1e6).width,
     )
+    // a font width is the file's own axis: Archivo at 75 % draws about 0.79 of its normal width
+    const archivo = (width: string) =>
+      layouter.layout(
+        [
+          {
+            text: 'Quarterly results',
+            font: `400 ${width}100px ${fontStack('Archivo')}`,
+            letterSpacing: 0,
+          },
+        ],
+        1e6,
+      ).width
+    expect(archivo('condensed ') / archivo('')).toBeGreaterThan(0.76)
+    expect(archivo('condensed ') / archivo('')).toBeLessThan(0.82)
+    expect(archivo('expanded ') / archivo('')).toBeGreaterThan(1.2)
     // lines break at the measured widths
     expect(layouter.layout(run('HELLO WIDE WORLD', 'Anton'), anton - 1).lines).toHaveLength(2)
   })

@@ -652,6 +652,8 @@ export default {
   endingInvalid: 'Scrivi i passaggi come numeri, ad esempio 1 o 1, 2.',
   clef: 'Chiave',
   clefAuto: 'Automatica',
+  clefFromHere: 'Clef from here',
+  clefAsBefore: 'As before',
   writtenFor: 'Written for',
   asItSounds: 'As it sounds',
   clef_treble: 'Chiave di violino',

@@ -29,6 +29,8 @@ export const workbookCellRecordSchema = z
     formula: z.string().optional(),
     /// `<f t="array" ref>`: the legacy CSE range this master formula fills.
     arrayRef: z.string().max(64).optional(),
+    /** the array keeps that area; a dynamic one grows and shrinks */
+    arrayFixed: z.literal(true).optional(),
     styleIndex: z.number().int().nonnegative().optional(),
     rich: z.array(richRunSchema).optional(),
   })
@@ -128,6 +130,8 @@ export const workbookRangeResultSchema = z
         horizontalCentered: z.boolean().optional(),
         verticalCentered: z.boolean().optional(),
         overThenDown: z.boolean().optional(),
+        /// The number of the first page, where the file sets one.
+        firstPageNumber: z.number().int().min(-32_767).max(32_767).optional(),
         /// Excel-encoded odd header/footer (&L/&C/&R sections, field codes).
         oddHeader: z.string().min(1).max(500).optional(),
         oddFooter: z.string().min(1).max(500).optional(),

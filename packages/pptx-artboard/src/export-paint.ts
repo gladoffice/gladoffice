@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // PPTX export: loading pictures, placement, fills and slide backgrounds (export.ts).
-import type {
-  ArtboardDocument,
-  BackgroundImage,
-  CanvasElement,
-  Fill,
+import {
+  resolveStyle,
+  textParagraphs,
+  type ArtboardDocument,
+  type BackgroundImage,
+  type CanvasElement,
+  type Fill,
+  type TextElement,
 } from '@gladoffice/artboard/model'
 import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import {
@@ -17,6 +20,7 @@ import {
   type SlideElement,
 } from '@gladoffice/pptx-engine'
 import { imageDpiFromBytes, imageSizeFromBytes } from '@gladoffice/pptx-render'
+import { widthLost } from '@gladoffice/fonts/width'
 import { withSvgBlip } from './svg-blip'
 import { emu, hexColor, ooxmlAngle } from './units'
 import { EXTENSIONS, type LoadImage } from './load-data-url'
@@ -103,7 +107,7 @@ export function exportLosses(notice: readonly ExportNotice[]): {
 }
 const PICTURED: ExportNotice['kind'][] = ['equation', 'ole']
 
-type LeftOut = 'Lock' | 'Weight' | 'Embed'
+type LeftOut = 'Lock' | 'Weight' | 'Width' | 'Axes' | 'Embed'
 
 /** a font weight PowerPoint, which has regular and bold, does not know */
 const oddWeight = (value: unknown): boolean =>
@@ -113,6 +117,15 @@ const oddWeight = (value: unknown): boolean =>
     key === 'fontWeight' ? typeof v === 'number' && v !== 400 && v !== 700 : oddWeight(v),
   )
 
+/** a font width no family PowerPoint can name comes near (docs/spec/editors.md, Font width and variable axes) */
+const oddWidth = (el: TextElement): boolean =>
+  textParagraphs(el).some((p) =>
+    p.runs.some((run) => {
+      const { fontFamily, fontStretch } = resolveStyle(el, run)
+      return !!run.text.trim() && widthLost(fontFamily, fontStretch)
+    }),
+  )
+
 function leftOutOf(el: CanvasElement): LeftOut[] {
   // a group's children are named by themselves
   const own = el.type === 'group' ? null : el
@@ -120,6 +133,8 @@ function leftOutOf(el: CanvasElement): LeftOut[] {
     // a master's graphics are locked by the import
     ...(el.locked && !el.master ? (['Lock'] as const) : []),
     ...(oddWeight(own) ? (['Weight'] as const) : []),
+    ...(el.type === 'text' && oddWidth(el) ? (['Width'] as const) : []),
+    ...(el.type === 'text' && el.text.trim() && el.fontVariation ? (['Axes'] as const) : []),
     ...(el.type === 'embed' ? (['Embed'] as const) : []),
   ]
 }

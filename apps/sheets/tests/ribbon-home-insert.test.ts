@@ -19,6 +19,7 @@ import { toSaveVisualAdds } from '../src/renderer/edit-journal-visuals'
 import { runCellsChoice } from '../src/renderer/insert-delete-cells'
 import {
   handleInsertChart,
+  insertAiChartVisual,
   handleInsertPivotChart,
   type VisualActionContext,
 } from '../src/renderer/visual-actions'
@@ -171,6 +172,33 @@ describe('Insert › Charts', () => {
         ['Q2', 5, 6],
         ['Q3', 7, 8],
       ])
+
+  it('a chart of dates has the format of its cells before it is saved', async () => {
+    const f = fixture()
+    const day = (v: number) => ({ v, s: { n: { pattern: 'd mmm' } } })
+    f.sheet()
+      .getRange('A1:B4')
+      .setValues([
+        [{ v: '' }, { v: 'Sales' }],
+        [day(45351), { v: 4 }],
+        [day(45352), { v: 5 }],
+        [day(45353), { v: 6 }],
+      ])
+    f.select('A1:B4')
+    const ctx = f.ribbon.visualContext()
+    await handleInsertChart(ctx, 'column')
+    await insertAiChartVisual(ctx, ctx.univerRef.current!, f.state, {
+      op: 'add_chart',
+      sheetId: f.sheet().getSheetId(),
+      chartType: 'line',
+      dataRange: 'A1:B4',
+    })
+    const formats = f.state.editJournal.visualAdds.map(
+      (visual) => visual.chart!.series[0]!.categoryFormat,
+    )
+    expect(formats).toEqual(['d mmm', 'd mmm'])
+    expect(toSaveVisualAdds(f.state.editJournal)[0]!.chart!.series[0]!.categoryFormat).toBe('d mmm')
+  })
 
   it('a chart read that outlives its workbook adds nothing', async () => {
     const f = fixture()

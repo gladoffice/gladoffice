@@ -452,7 +452,6 @@ export default {
   importAnimations: 'एनिमेशन',
   importSlides: 'ट्रांज़िशन और स्लाइड सेटिंग',
   importObjects: 'चार्ट (अब इमेज) और असमर्थित ऑब्जेक्ट',
-  importComments: 'थ्रेड वाली टिप्पणियाँ (फ़ाइल में बनी रहती हैं, दिखाई नहीं जातीं)',
   agentDock: 'AI सहायक',
   agentDockOpen: 'AI सहायक खोलें',
   agentDockClose: 'AI सहायक बंद करें',
@@ -816,6 +815,8 @@ export default {
   versionHistory: 'वर्शन इतिहास',
   versionHistoryMenu: 'वर्शन इतिहास…',
   openFolderMenu: 'फ़ोल्डर खोलें…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'अभी कोई वर्शन नहीं है। इस दस्तावेज़ को हर बार सहेजने पर इसका एक वर्शन इस डिवाइस पर रखा जाता है।',
   versionPreview: 'झलक देखें',

@@ -10,7 +10,7 @@
   import { elementAabb, rectsIntersect, unionRects, clamp, type Rect } from '../../utils/geometry'
   import { collectSnapCandidates, snapRect } from '../../utils/snapping'
   import { pagePlacement, deltaToLocal } from '../../utils/transform'
-  import { clickTarget, doubleClick, enteredGroup } from '../../utils/deep-select'
+  import { clickTarget, doubleClick, enteredGroup, moveTargets } from '../../utils/deep-select'
   import { IS_MAC } from '@gladoffice/i18n'
   import { cancelAllDrags, startDrag } from '../../utils/drag'
   import { isJsonFile } from '../../media/artwork'
@@ -285,7 +285,7 @@
 
   /** `onClick`: a press that never moved (the click's own job, a Shift or Ctrl/⌘ click) */
   const beginMove = (e: PointerEvent, targetId: string, onClick?: () => void) => {
-    let ids = editor.selection.includes(targetId) ? editor.selection : [targetId]
+    let ids = moveTargets(editor.page, editor.selection, targetId)
     const startPositions = new Map<string, { x: number; y: number }>()
     let drop = () => {}
     let snapCandidates: ReturnType<typeof collectSnapCandidates> | null = null

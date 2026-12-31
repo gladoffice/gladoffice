@@ -12,6 +12,8 @@ import { listedName, neededFiles } from './model'
 import type { SttReply, SttRequest } from './protocol'
 
 let worker: Worker | null = null
+/** a WebAssembly runtime that crashed stays broken: the next request starts a new worker */
+let broken = false
 let next = 0
 const listeners = new Map<number, (reply: SttReply) => void>()
 
@@ -33,6 +35,7 @@ function start(): Worker {
 function stop() {
   worker?.terminate()
   worker = null
+  broken = false
 }
 
 const abortError = () => new DOMException('Cancelled', 'AbortError')
@@ -61,6 +64,7 @@ export const transcriber: Transcriber = {
       const done = () => {
         signal?.removeEventListener('abort', onAbort)
         listeners.delete(id)
+        if (broken && !listeners.size) stop()
       }
       const onAbort = () => {
         worker?.postMessage({ type: 'cancel', id } satisfies SttRequest)
@@ -73,11 +77,10 @@ export const transcriber: Transcriber = {
           onProgress?.(reply.progress)
           return
         }
+        if (reply.type === 'error' && reply.message !== 'AbortError') broken = true
         done()
         if (reply.type === 'result') return resolve(reply.transcript)
         if (reply.message === 'AbortError') return reject(abortError())
-        // a WebAssembly runtime that crashed stays broken: the next request starts a new worker
-        if (!listeners.size) stop()
         reject(new Error(reply.message))
       })
       const message: SttRequest = {

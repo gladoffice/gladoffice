@@ -446,7 +446,6 @@ export default {
   importAnimations: 'ภาพเคลื่อนไหว',
   importSlides: 'การเปลี่ยนสไลด์และการตั้งค่าสไลด์',
   importObjects: 'แผนภูมิ (ตอนนี้เป็นรูปภาพ) และวัตถุที่ไม่รองรับ',
-  importComments: 'ข้อคิดเห็นแบบเธรด (เก็บไว้ในไฟล์ แต่ไม่แสดง)',
   agentDock: 'ผู้ช่วย AI',
   agentDockOpen: 'เปิดผู้ช่วย AI',
   agentDockClose: 'ปิดผู้ช่วย AI',
@@ -799,6 +798,8 @@ export default {
   versionHistory: 'ประวัติเวอร์ชัน',
   versionHistoryMenu: 'ประวัติเวอร์ชัน…',
   openFolderMenu: 'เปิดโฟลเดอร์…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'ยังไม่มีเวอร์ชัน ทุกครั้งที่บันทึกเอกสารนี้ ระบบจะเก็บเวอร์ชันหนึ่งไว้ในอุปกรณ์นี้',
   versionPreview: 'แสดงตัวอย่าง',

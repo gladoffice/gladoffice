@@ -136,11 +136,9 @@ export const PDF_DECORATION_EDIT_OPS: readonly DecorationOp[] = [
     },
   },
   {
-    tool: opTool(
-      'pdf_decoration_remove',
-      'Remove one exact saved decoration group through the normal decoration command.',
-      { groupId: { type: 'string', minLength: 1, maxLength: 512 } },
-    ),
+    tool: opTool('pdf_decoration_remove', 'Remove one exact saved decoration group.', {
+      groupId: { type: 'string', minLength: 1, maxLength: 512 },
+    }),
     needs: ['modify'],
     prepare(input, { doc }) {
       const groupId = input.groupId as string;

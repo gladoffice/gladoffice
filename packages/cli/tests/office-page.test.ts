@@ -56,12 +56,12 @@ describe('office page modules', () => {
     // those. The common metadata's field checks (gladformat metadata.ts, metadata-op.ts,
     // metadata-op-check.ts) are no codec: the Docs Info tool reads them (docs/format/README.md,
     // Common metadata). Nor are its ids, which the image editor's layers have, with the hash
-    // they are made from (ids.ts, text.ts)
+    // they are made from (ids.ts, text.ts), nor the volume curve that a score's sound has (curve.ts)
     expect(
       inputs.filter(
         (p) =>
           /(^|[\\/])(gladdoc|gladsheet|gladformat)[\\/]src[\\/]/.test(p) &&
-          !/gladformat[\\/]src[\\/](metadata(-op(-check)?)?|ids|text)\.ts$/.test(p),
+          !/gladformat[\\/]src[\\/](metadata(-op(-check)?)?|ids|text|curve)\.ts$/.test(p),
       ),
     ).toEqual([])
     // pdf.js only as the stand-in that refuses (office-page.mjs)
@@ -111,9 +111,12 @@ describe('office page modules', () => {
   })
 
   it('office pages leave out the image editor, the cut-out dialog and the library searches', () => {
-    // opened by a person's click or an agent's call, and the page has neither (office-page.mjs)
+    // opened by a person's click or an agent's call, and the page has neither (office-page.mjs);
+    // folder.ts only names the models' files and which of them the build ships
     expect(
-      inputs.filter((p) => /[\\/](image-editor|cutout)[\\/]src[\\/](?!index\.ts$)/.test(p)),
+      inputs.filter((p) =>
+        /[\\/](image-editor|cutout)[\\/]src[\\/](?!(index|folder)\.ts$)/.test(p),
+      ),
     ).toEqual([])
     expect(inputs.filter((p) => /apps[\\/]svg[\\/]|picture-library/.test(p))).toEqual([])
     expect([...files.keys()].filter((name) => /\.webp$|cutout|image-editor/.test(name))).toEqual([])

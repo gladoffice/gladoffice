@@ -22,8 +22,8 @@ function takeComments(doc: PmNode, joined: PmNode, last: PmNode) {
 }
 
 /** What Track Changes strikes stays in the document, and so do its bookmarks: on their paragraph, or
- *  on all of its text when that now stands in several or beside new text. False when the first paragraph went for good, as
- *  one's own insertion does. */
+ *  on all of its text when that now stands in several or beside new text. False when the first
+ *  paragraph went for good, as one's own insertion does: only the last one's are placed then. */
 function keepRecordedBookmarks(tr: Transaction, before: PmNode, step: ReplaceStep, later: Mapping) {
   const paragraphs = (doc: PmNode, from: number, to: number) => {
     const found: { pos: number; node: PmNode }[] = []
@@ -45,9 +45,8 @@ function keepRecordedBookmarks(tr: Transaction, before: PmNode, step: ReplaceSte
     first === last
       ? now.length - 1
       : now.findIndex((p) => (paraMarkIns ? p.node.attrs.paraMarkIns === paraMarkIns : isOld(p)))
-  if (end < 0) return false
   const start = now.slice(0, -1).map(isOld).lastIndexOf(true) + 1
-  const own = [{ node: first, parts: now.slice(0, end + 1) }]
+  const own = end < 0 ? [] : [{ node: first, parts: now.slice(0, end + 1) }]
   if (first !== last) own.push({ node: last, parts: now.slice(start) })
   for (const { node: old, parts } of own) {
     const names = bookmarkNames(old)
@@ -59,7 +58,7 @@ function keepRecordedBookmarks(tr: Transaction, before: PmNode, step: ReplaceSte
     }
     const holding = parts.filter(({ node }) => node.children.some((child) => !isNew(child)))
     const whole = holding.length < 2 && !holding[0]?.node.children.some(isNew)
-    if (parts.length > 1 && !whole)
+    if (!whole)
       for (const { pos, node } of holding)
         node.forEach((child, offset) => {
           const at = pos + 1 + offset
@@ -71,7 +70,7 @@ function keepRecordedBookmarks(tr: Transaction, before: PmNode, step: ReplaceSte
       for (const name of names) if (!held.has(name)) addBookmark(tr, at, at, name)
     }
   }
-  return true
+  return end >= 0
 }
 
 function dropAnchors(tr: Transaction, pos: number, names: string[]) {
@@ -126,7 +125,10 @@ function keepBookmarks(
   const first = bookmarkNames(from.parent)
   const last = new Set(same ? first : bookmarkNames(to.parent))
   if (!first.length && !last.size) return
-  if (recorded && keepRecordedBookmarks(tr, before, step, later)) return
+  if (recorded) {
+    if (keepRecordedBookmarks(tr, before, step, later)) return
+    last.clear()
+  }
   const left = tr.doc.resolve(later.map(step.from, -1))
   const right = tr.doc.resolve(later.map(step.from + step.slice.size, 1))
   // A drag can move the second paragraph's opening to the drop.

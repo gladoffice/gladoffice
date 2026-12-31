@@ -7,6 +7,7 @@
 import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
 import { en as late } from '../late/locales/en'
+import type { LateKey } from '../late/strings.svelte'
 import { analyse, autoColor, autoTone, enhanceValues, suggested, type StepId } from '../adjust/auto'
 import { levelTables, tables, type Render } from '../adjust/maths'
 import autoEnhanceFilter from '../filters/auto-enhance'
@@ -66,6 +67,9 @@ export interface RenderHelpers {
   whole(filter?: FilterDef, values?: FilterValues): ReturnType<typeof filterWhole>
   /** `render` on the active layer inside the selection, a step named `label` */
   renderOn(label: Key, render: Render, whole?: ReturnType<typeof filterWhole>): void
+  /** a dictionary string and a late one in the user's language: new layers' names */
+  name(key: Key): string
+  late(key: LateKey): string
   /** `ApplyEnv.filter`: a filter run off the page */
   filter?: ApplyEnv['filter']
 }

@@ -39,7 +39,8 @@ type FieldType =
   | { type: 'number'; min?: number; max?: number; integer?: boolean; values?: readonly number[] }
   | { type: 'boolean' }
   | { type: 'string'; maxLength?: number }
-  | { type: 'enum'; values: readonly string[] }
+  /** `own`: names of the person's own (My looks) it takes too; they are in no schema */
+  | { type: 'enum'; values: readonly string[]; own?: () => string[] }
   /** `#rrggbb`, or with `named` also "foreground" and "background" */
   | { type: 'color'; named?: boolean }
   | { type: 'array'; items: FieldType; minItems?: number; maxItems?: number }
@@ -90,7 +91,7 @@ const COLORIZE_SUMMARY = 'colorize a black and white photo, '
 const GROUP_SUMMARY: Record<Group, string> = {
   adjust: 'apply an adjustment to pixels, add an adjustment layer, or edit its settings',
   filter:
-    'the Filter menu: blur, sharpen, noise, film grain, vignette, pixelate; light leak, halation, halftone, glitch, pencil sketch, comic',
+    'the Filter menu: blur, sharpen, noise, film grain, vignette, pixelate; light leak, flare, rainbow, halation, halftone, glitch, pencil sketch, comic',
   size: 'crop, image size, canvas size, fit canvas to content, flip, rotate',
   select:
     "the selection: all, none, invert, feather, rectangle, ellipse, by colour, subject, by description, lasso and polygon from points, quick selection from seed points, from a layer's pixels",

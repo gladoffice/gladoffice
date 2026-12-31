@@ -9,6 +9,7 @@ import { isTooLargeToLoad } from '../renderer/after-full-load'
 import { settleEdits } from '../renderer/calc-settle'
 import { activeSheetCsvRequest, type CsvExportContext } from '../renderer/csv-export'
 import { t } from '../renderer/i18n/locale'
+import { MAX_CSV_EXPORT_CHARS } from '../shared/ipc-channels'
 import type { WorkbookFile } from '../shared/desktop-api'
 import { csvBytes } from './csv-bytes'
 import type { CsvSource } from './importable'
@@ -42,7 +43,16 @@ export async function textRequest(
 ) {
   const partly = context.lazyWorkbookRef.current
   if (partly && !partly.flags.preloadComplete) {
-    if (!partly.flags.preloadRunning && isTooLargeToLoad(partly)) return t(TOO_LARGE[format])
+    if (!partly.flags.preloadRunning && isTooLargeToLoad(partly)) {
+      const runtime = context.univerRef.current
+      const content =
+        runtime && source !== undefined && format !== 'json' && partly.file.textDelimiter
+          ? (await import('../renderer/csv-source')).editedCsv(runtime, partly, source, format)
+          : undefined
+      if (content === undefined || content.length > MAX_CSV_EXPORT_CHARS)
+        return t(TOO_LARGE[format])
+      return { fileName: `${partly.file.name.replace(/\.[^.]+$/, '')}.${format}`, content }
+    }
     await fullLoad()
   }
   if (format === 'json')

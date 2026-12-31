@@ -48,6 +48,11 @@ export interface FileMenuOffer {
    */
   openFolder?: string
   /**
+   * File › Open from Google Drive…, after Open…, and Save to Google Drive…, after Save As…, in the
+   * interface language: only where the shell has Google Drive (docs/spec/cloud-storage.md)
+   */
+  cloud?: { open: string; save: string }
+  /**
    * The types Save As lists, for command search's "Save as <type>" entries
    * (docs/spec/command-search.md, Save as and export types); only where Save As asks for a type
    * (an editor that writes more than one)

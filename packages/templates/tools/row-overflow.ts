@@ -12,6 +12,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { estimateTextHeight } from '@gladoffice/artboard/layout/cut'
+import { hostedWidth } from '@gladoffice/fonts/hosted'
 import { isRtlDocument } from '@gladoffice/artboard/layout/direction'
 import { resolveLayout, type MeasureText, type Resolved } from '@gladoffice/artboard/layout/resolve'
 import type {
@@ -64,9 +65,9 @@ const outside = (b: Resolved, left: number, right: number) =>
 
 /** the width a text gives way to in a row (the export's `min-width: min-content`): its longest word, estimated */
 function minContent(el: TextElement, size: number): number {
+  const latin = (0.55 * size * hostedWidth(el.fontFamily, el.fontStretch)) / 100
   const advance = (ch: string) =>
-    (/[\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(ch) ? size : 0.55 * size) +
-    (el.letterSpacing || 0)
+    (/[\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(ch) ? size : latin) + (el.letterSpacing || 0)
   let widest = 0
   for (const word of el.text.split(/\s+/)) {
     let w = 0

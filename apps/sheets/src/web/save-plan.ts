@@ -114,6 +114,12 @@ export async function planWorkbookChanges(
     rich: edit.rich,
     styleReset: edit.styleReset,
   }))
+  const cellImageAdditions = request.edits.flatMap(({ sheetId, row, column, picture }) => {
+    const [, type, base64] =
+      /^data:(image\/(?:png|jpeg|gif));base64,(.*)$/s.exec(picture ?? '') ?? []
+    const mediaType = type as 'image/png' | 'image/jpeg' | 'image/gif'
+    return base64 ? [{ sheetName: resolveSheetName(sheetId), row, column, mediaType, base64 }] : []
+  })
   const bulkConstantFills = (request.bulkConstantFills ?? []).map(({ sheetId, ...fill }) => ({
     sheetName: resolveSheetName(sheetId),
     ...fill,
@@ -268,7 +274,7 @@ export async function planWorkbookChanges(
     bulkConstantFills,
     [],
     [],
-    [],
+    cellImageAdditions,
     null,
     null,
     null,

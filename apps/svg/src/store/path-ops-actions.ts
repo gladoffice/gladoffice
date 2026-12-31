@@ -23,8 +23,6 @@ function run(editor: Editor, label: string, edit: (project: Project) => Project)
 const selectedPaths = (editor: Editor) =>
   editor.selection.selectedIds.filter((id) => editor.document.project.nodes[id]?.type === 'path')
 
-export const canEditSelectedPaths = (editor: Editor) => selectedPaths(editor).length > 0
-
 export function reverseSelectedPaths(editor: Editor): void {
   run(editor, 'Reverse path direction', (project) => reversePaths(project, selectedPaths(editor)))
 }
@@ -44,7 +42,7 @@ export async function offsetSelectedPaths(
   distance: number,
   corners: OffsetCorners,
 ): Promise<{ name: string; reason: OffsetRefusalReason } | null> {
-  if (!canEditSelectedPaths(editor) || distance === 0) return null
+  if (selectedPaths(editor).length === 0 || distance === 0) return null
   let engine: typeof import('../agent/path-ops')
   let clip: Clipper
   try {

@@ -114,6 +114,21 @@ describe('templates and text runs', () => {
   }, 120_000) // reads every template in the catalogue: under machine load 30 s is not enough
 })
 
+it('the overflow estimate knows the font width', () => {
+  const box = { fontFamily: 'Archivo', text: 'Incomprehensibilities', fontSize: 100, width: 800 }
+  const layout = (fontStretch: number) =>
+    validateDocument(doc(6, text({ ...box, fontStretch })), cat).warnings.filter(
+      (w) => w.code === 'layout' && w.message.includes('wider than its box'),
+    )
+  // 21 letters: about 1300 px at the normal width
+  expect(layout(100)).toHaveLength(1)
+  expect(layout(75)).toHaveLength(0)
+  // a run's own width as the box's
+  const paragraphs = [{ runs: [{ text: box.text, fontStretch: 75 }] }]
+  const run = validateDocument(doc(6, text({ ...box, paragraphs })), cat).warnings
+  expect(run.filter((w) => w.message.includes('wider than its box'))).toEqual([])
+})
+
 describe('validator: font width and axes', () => {
   const template = (el: Record<string, unknown>) =>
     validatePages(doc(6, el), cat, { minElements: 1 }).errors.join('\n')

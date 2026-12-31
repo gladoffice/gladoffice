@@ -458,7 +458,6 @@ export default {
   importAnimations: 'Анимации',
   importSlides: 'Переходы и параметры слайдов',
   importObjects: 'Диаграммы (теперь изображения) и неподдерживаемые объекты',
-  importComments: 'Цепочки комментариев (остаются в файле, не отображаются)',
   agentDock: 'ИИ-помощник',
   agentDockOpen: 'Открыть ИИ-помощника',
   agentDockClose: 'Закрыть ИИ-помощника',
@@ -832,6 +831,8 @@ export default {
   versionHistory: 'История версий',
   versionHistoryMenu: 'История версий…',
   openFolderMenu: 'Открыть папку…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'Версий пока нет. При каждом сохранении документа в историю на этом устройстве добавляется его версия.',
   versionPreview: 'Предварительный просмотр',

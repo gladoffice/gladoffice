@@ -73,6 +73,32 @@ async function results(
   }
 }
 
+it('whole columns, unequal areas and numbers in brackets count as in Excel', async () => {
+  const cells = { A1: 1, A2: 2, A3: 3, B1: 4, B2: 5, B3: 6, C1: '(1,234.5)' }
+  const cases = {
+    '=ROWS(A:A)': 1_048_576,
+    '=ROWS(A:C)+COLUMNS(A:C)': 1_048_579,
+    '=COLUMNS(2:3)': 16_384,
+    '=ROWS(2:3)': 2,
+    '=ROWS(A2:B3)': 2,
+    '=COLUMNS({1,2,3})': 3,
+    '=ROWS(5)': 1,
+    '=SUMPRODUCT(A1:A3,B1:B3)': 32,
+    '=SUMPRODUCT(A:A,B:B)': 32,
+    '=SUMPRODUCT((A1:A3>1)*1,B1:B3)': 11,
+    '=SUMPRODUCT(A1:A3,B1:B2)': '#VALUE!',
+    '=SUMPRODUCT(A1:B3,A1:A3)': '#VALUE!',
+    '=VALUE("(5)")': -5,
+    '=VALUE(C1)': -1234.5,
+    '=VALUE("(-5)")': '#VALUE!',
+    '=VALUE("5")': 5,
+  }
+  const actual = await results(Object.keys(cases), cells)
+  Object.entries(cases).forEach(([formula, expected], i) =>
+    expect.soft(actual[i], formula).toBe(expected),
+  )
+})
+
 it('bonds_excel', async () => {
   const actual = await results(Object.keys(bonds.cases), bonds.cells)
   Object.entries(bonds.cases).forEach(([formula, expected], i) => {

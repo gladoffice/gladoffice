@@ -5,7 +5,6 @@
 // the menu's Esc (shells.ts).
 import { webStack } from '@gladoffice/fonts/fallback'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
-import { scaleSvgs } from './scaled-svg'
 import type {
   AutoLayout,
   CanvasElement,
@@ -41,6 +40,7 @@ import {
 } from '../../layout/resolve'
 import { physicalSpacing } from '../../layout/direction'
 import { leftPanels } from './flow-panels'
+import { scaleLengths } from './flow-scale'
 
 type Decls = Record<string, string>
 
@@ -59,7 +59,7 @@ img[src=""]{visibility:hidden}
 .al-acc{display:none}
 .al-acc details{border-bottom:1px solid currentColor;padding:14px 0}
 .al-acc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.al-acc summary>*{flex:1 1 auto;min-width:0}
+.al-acc summary>*{flex:1 1 auto!important;min-width:0!important}
 .al-acc summary::-webkit-details-marker{display:none}
 .al-acc summary::after{content:'+';font-size:22px;line-height:1}
 .al-acc details[open] summary::after{content:'\\2212'}
@@ -118,7 +118,6 @@ const px = (n: number) => `${Math.round(n * 100) / 100}px`
 /** spacing: design px times the page's spacing unit `--s` (fluid on desktop) */
 const sp = (n: number) => (n ? `calc(${Math.round(n * 100) / 100} * var(--s, 1px))` : '0px')
 const pct = (a: number, b: number) => `${b ? Math.round((a / b) * 1e6) / 1e4 : 0}%`
-const PX = /(-?\d*\.?\d+)px\b/g
 
 type Outline = NonNullable<ReturnType<typeof maskOutline>>
 /** a picture's shape as a CSS mask: the outline stretched over whatever box it gets (the
@@ -901,12 +900,7 @@ export function flowMarkup(
           const pn = n.querySelector<HTMLElement>(elSel(p.id))
           if (pn) maskPicture(pn, p, [p], '')
         }
-        scaleSvgs(n, (el as GroupElement).children)
-        for (const s of Array.from(n.querySelectorAll<HTMLElement>('[style]')))
-          s.setAttribute(
-            'style',
-            s.getAttribute('style')!.replace(PX, (_, v) => `calc(${v} * var(--u))`),
-          )
+        scaleLengths(n, (el as GroupElement).children)
         continue
       }
       if (scaled) continue

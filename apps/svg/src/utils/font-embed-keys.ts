@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Embed fonts list of the export dialog, kept out of text-fonts.ts (which the canvas
 // loads at the editor's opening) so the SVG editor's first open does not carry it.
+import '../i18n/en-late'
 
 /** The shared font embedding list, fetched when Embed fonts first shows it. */
 export const loadFontEmbedList = () => import('@gladoffice/fonts/FontEmbedList.svelte')

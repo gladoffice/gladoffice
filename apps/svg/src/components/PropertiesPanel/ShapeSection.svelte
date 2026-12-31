@@ -6,11 +6,14 @@
 <script lang="ts">
   import { ARC_TYPES, arcFields, isPartialEllipse } from '../../model/arc'
   import { roundedCorners } from '../../model/handled-shape'
-  import type { ArcType, EllipseNode, RectNode } from '../../model/types'
+  import { isArtboard } from '../../model/artboards'
+  import { DEFAULT_FILL } from '../../model/factories'
+  import { ARTBOARD_ATTR, type ArcType, type EllipseNode, type RectNode } from '../../model/types'
   import { SetNodePropsCommand, type NodePropsPatches } from '../../store/commands'
   import { getEditor } from '../../store/editor.svelte'
   import { eachNode, sharedValue } from './fields'
   import NumericProperty from './NumericProperty.svelte'
+  import '../../i18n/en-late'
 
   let { nodes }: { nodes: RectNode[] | EllipseNode[] } = $props()
 
@@ -85,6 +88,25 @@
     )
   }
 
+  /**
+   * An artboard has no paint, or it would cover what it exports; an artboard that becomes a
+   * plain rectangle again gets the paint of a new one, or it could not be seen.
+   */
+  function setArtboard(on: boolean): void {
+    execute(
+      eachNode(rects, (node) => {
+        const { [ARTBOARD_ATTR]: _mark, ...attrs } = node.attrs ?? {}
+        if (on)
+          return { attrs: { ...attrs, [ARTBOARD_ATTR]: '' }, fill: { kind: 'none' }, stroke: null }
+        return {
+          attrs,
+          ...(node.fill.kind === 'none' && !node.stroke ? { fill: DEFAULT_FILL } : {}),
+        }
+      }),
+      'Set artboard',
+    )
+  }
+
   function setArcType(type: ArcType): void {
     execute(
       eachNode(ellipses, (node) => (isPartialEllipse(node) ? { arcType: type } : undefined)),
@@ -125,6 +147,14 @@
         onCommit={tidyRadii}
       />
     </div>
+    <label class="property-checkbox" title={t('artboards.hint')}>
+      <input
+        type="checkbox"
+        checked={rects.every(isArtboard)}
+        onchange={(event) => setArtboard(event.currentTarget.checked)}
+      />
+      <span>{t('artboards.artboard')}</span>
+    </label>
   </section>
 {:else}
   <section class="property-section shape-property-section">
@@ -186,3 +216,18 @@
     </div>
   </section>
 {/if}
+
+<style>
+  .property-checkbox {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--control-height);
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+  .property-checkbox input {
+    accent-color: var(--svg-accent);
+    cursor: inherit;
+  }
+</style>

@@ -712,6 +712,7 @@ function tableStyleDisplayOf(
       if (borders) fmt.borders = borders
       const tcMar = cellMarginsOf(findChild(tcPr ?? {}, 'w:tcMar'))
       if (tcMar) fmt.cellMarTwips = tcMar
+      Object.assign(fmt, tableParaProps(findChild(cond, 'w:pPr')))
       if (Object.keys(fmt).length > 0) display[type] = fmt
     }
   }

@@ -208,6 +208,29 @@ describe('flow export, mobile patterns (docs/spec/auto-layout.md, Mobile pattern
     expect(block(html, TABLET_ONLY)).not.toContain('al-acc')
   })
 
+  it('a heading of two lines leaves the plus sign its room in the accordion', () => {
+    // the copy keeps the designed text's inline flex, which only an important rule outranks
+    expect(FLOW_CSS).toContain('.al-acc summary>*{flex:1 1 auto!important;min-width:0!important}')
+  })
+
+  it('the strokes in scaled content scale with it', () => {
+    const ring = (id: string) =>
+      createShape({
+        id,
+        shapeId: 'ellipse',
+        strokeWidth: 12,
+        stroke: '#112233',
+        strokeStyle: 'dashed',
+      })
+    const path = (els: CanvasElement[], id: string) =>
+      parse(page(site(els))).querySelector(`[data-el-id="${id}"] [data-shape-d]`)!
+    const art = group('art', [ring('in')], { width: 600, height: 400, scaleContent: true })
+    const style = path([art], 'in').getAttribute('style')
+    expect(style).toContain('stroke-width: calc(12 * var(--u))')
+    expect(style).toContain('stroke-dasharray: calc(8 * var(--u)) calc(6 * var(--u))')
+    expect(path([ring('out')], 'out').getAttribute('style')).toBeNull()
+  })
+
   it("the sticky call to action is a copy of the page's link in the page's last block, shown on a phone only", () => {
     const cta = createText({
       id: 'cta',

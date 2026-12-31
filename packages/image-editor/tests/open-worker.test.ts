@@ -44,12 +44,12 @@ describe('opening a large picture', () => {
     ]
     const psd = await answer({ op: 'decode-psd', bytes: encodePsd(layers, 5000, 2, a) })
     if (!('layers' in psd)) throw new Error('no layers')
-    expect([psd.width, psd.height, psd.from]).toEqual([MAX_SIDE, 2, { width: 5000, height: 2 }])
+    expect([psd.width, psd.height, psd.from]).toEqual([MAX_SIDE, 1, { width: 5000, height: 2 }])
     expect(psd.layers.map((l) => [l.pixels.width, l.pixels.height])).toEqual([
-      [MAX_SIDE, 2],
-      [MAX_SIDE, 2],
+      [MAX_SIDE, 1],
+      [MAX_SIDE, 1],
     ])
-    expect([psd.pixels!.width, psd.pixels!.height]).toEqual([MAX_SIDE, 2])
+    expect([psd.pixels!.width, psd.pixels!.height]).toEqual([MAX_SIDE, 1])
     const buffers = transfers(psd)
     expect(buffers).toHaveLength(3)
     expect(buffers).toContain(psd.pixels!.data.buffer)

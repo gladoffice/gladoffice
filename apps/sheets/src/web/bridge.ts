@@ -91,7 +91,7 @@ export interface SheetsBridgeOptions {
   delimited?: {
     /** Commit the current cell editor and inspect the live model for lost features. */
     prepare(): Promise<boolean>
-    choose(format: TextFormat): Promise<'keep' | 'xlsx' | 'cancel'>
+    choose(format: TextFormat, onProgress?: () => void): Promise<'keep' | 'xlsx' | 'cancel'>
     /**
      * the active sheet as text in `format` (JSON's writer loads on use); `source`, the text
      * the tab opened from: JSON for a JSON save, CSV or TSV for either of those
@@ -283,7 +283,7 @@ export async function createSheetsBridge(
     } else {
       // the archive crosses once; the hash is the opened file's, taken from the worker's copy
       const digest = client.run<string>('digest', [client.hold(file.bytes)])
-      // part names the relationships spell in other letter case (part-case.ts)
+      // part names the relationships spell in other letter case (part-case-task.ts)
       const renamed = await client.run<Uint8Array | null>(
         'partCase',
         [client.hold(file.bytes), saved],
@@ -825,9 +825,9 @@ export async function createSheetsBridge(
             throw new Error(
               `This file holds more than its sheet shows, which a save would drop. Save the sheet to a new file: save as, format "${target}".`,
             )
-          const loss = await delimited.prepare()
           // an AI's or a batch's save asks nothing: the text keeps what it can (agent-rpc.md)
-          const choice = loss && !options?.agent ? await delimited.choose(target) : 'keep'
+          const asks = (await delimited.prepare()) && !options?.agent
+          const choice = asks ? await delimited.choose(target, options?.onProgress) : 'keep'
           if (choice === 'cancel') throw new DOMException('', 'AbortError')
           if (choice === 'xlsx') {
             target = 'xlsx'

@@ -55,6 +55,37 @@ it('a build that lists no model says so, and a list that cannot be fetched rejec
   await expect(offline.availability()).rejects.toThrow('Failed to fetch')
 })
 
+it('a worker whose runtime failed is replaced once a Cancel ends its last request', async () => {
+  const workers: { stopped: boolean; onmessage: (event: unknown) => void }[] = []
+  vi.stubGlobal(
+    'Worker',
+    class {
+      stopped = false
+      onmessage: (event: unknown) => void = () => {}
+      constructor() {
+        workers.push(this)
+      }
+      postMessage() {}
+      terminate() {
+        this.stopped = true
+      }
+    },
+  )
+  const transcriber = await client([])
+  const cancel = new AbortController()
+  const ask = (signal?: AbortSignal) =>
+    transcriber.transcribe({ audio: new Float32Array(1) }, { signal })
+  const [first, second] = [ask(), ask(cancel.signal)]
+  workers[0]!.onmessage({ data: { type: 'error', id: 1, message: 'memory access out of bounds' } })
+  await expect(first).rejects.toThrow('memory access')
+  expect(workers[0]!.stopped).toBe(false)
+  cancel.abort()
+  await expect(second).rejects.toMatchObject({ name: 'AbortError' })
+  expect(workers[0]!.stopped).toBe(true)
+  void ask()
+  expect(workers).toHaveLength(2)
+})
+
 it('a worker whose runtime failed is replaced for the next request', async () => {
   const workers: { sent: { id?: number }[]; stopped: boolean }[] = []
   vi.stubGlobal(

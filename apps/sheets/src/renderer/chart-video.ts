@@ -10,24 +10,14 @@ import {
   noticeText,
   PROBLEM_TEXT,
   type FilmKind,
-  type FilmTable,
 } from '@gladoffice/artboard/video/data-film-plan'
 import type { OfficeFile } from '@gladoffice/platform'
-import { filmTable, type FilmPeriods } from '@gladoffice/sheets-core/film-table'
-import type { ChartGridValue } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { t } from './i18n/locale'
-import { linkHost } from './link-host'
-import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { readChartGridValues, readSheetRangeMapped } from './univer-sync'
+import { readCellFormats } from './cell-formats'
+import { filmFile, gridTable, type FilmGrid } from './chart-film-file'
+import { readChartGridValues } from './univer-sync'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 import type { VisualActionContext } from './visual-actions'
-
-/** a range's values and how its cells write them */
-export interface FilmGrid {
-  readonly values: ChartGridValue[][]
-  readonly formats: string[][]
-  readonly date1904: boolean
-}
 
 async function readFilmGrid(
   state: LazyWorkbookState,
@@ -36,34 +26,13 @@ async function readFilmGrid(
   range: string,
 ): Promise<FilmGrid> {
   const values = await readChartGridValues(state, runtime, sheetId, range)
-  const sheet = runtime.univerAPI.getActiveWorkbook()!.getSheetBySheetId(sheetId)!
-  const formats: string[][] = sheet.getRange(range).getNumberFormats()
-  const meta = state.file.sheets.find(({ id }) => id === sheetId)
-  if (!state.formulaMode && meta) {
-    // the grid has no format for a cell still to be loaded: the file's, unless changed here
-    const bounds = parseRange(range)
-    const edited = state.editJournal.cells.get(sheetId)
-    const mapped = await readSheetRangeMapped(state, sheetId, { ...bounds }, meta)
-    for (const { row, column, styleIndex } of mapped?.screen.cells ?? []) {
-      const edit = edited?.get(`${row}:${column}`)
-      const own = state.file.styles[styleIndex ?? -1]?.numberFormat
-      if (own && !edit?.styleReset && edit?.style?.numberFormat === undefined)
-        formats[row - bounds.startRow]![column - bounds.startColumn] = own
-    }
-  }
+  const formats = await readCellFormats(state, runtime, sheetId, range)
   return {
     values,
     formats,
     date1904: state.file.date1904 === true,
   }
 }
-
-export const gridTable = (grid: FilmGrid, periods?: FilmPeriods) =>
-  filmTable(grid.values, {
-    formats: grid.formats,
-    date1904: grid.date1904,
-    ...(periods ? { periods } : {}),
-  })
 
 /** The selection's cells, or null with the reason in the status bar. */
 export async function selectedFilmGrid(ctx: VisualActionContext): Promise<FilmGrid | null> {
@@ -80,20 +49,6 @@ export async function selectedFilmGrid(ctx: VisualActionContext): Promise<FilmGr
   if (gridTable(grid)) return grid
   ctx.setMessage(t('appChartVideoNeedsTable'))
   return null
-}
-
-/** The film of a table as a new, unsaved video document; the shell draws it. */
-export async function filmFile(
-  table: FilmTable,
-  options: Parameters<NonNullable<typeof linkHost.chartFilm>>[1],
-): Promise<OfficeFile> {
-  return {
-    id: crypto.randomUUID(),
-    name: `${options.title.replace(/[\\/:*?"<>|]/g, '_').slice(0, 200)}.glad`,
-    mimeType: 'application/vnd.gladoffice.design+zip',
-    bytes: await linkHost.chartFilm!(table, options),
-    lastModified: Date.now(),
-  }
 }
 
 /** The assistant's film of a range, or what is wrong with what it asked. */

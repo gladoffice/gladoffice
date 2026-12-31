@@ -55,11 +55,40 @@ export interface TalkStroke {
   highlighter?: true
 }
 
+/** a stretch of sound or picture recorded while a slide was on show */
+export interface TalkClip {
+  /** a data URL */
+  src: string
+  at: number
+  duration: number
+}
+
+export const TALK_CORNERS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'] as const
+export const TALK_SIZES = ['small', 'medium', 'large'] as const
+export const TALK_SHAPES = ['rectangle', 'round'] as const
+
+/** where and how the presenter's camera picture stands over the slides */
+export interface TalkCameraLook {
+  /** absent: bottom right */
+  corner?: (typeof TALK_CORNERS)[number]
+  /** absent: medium */
+  size?: (typeof TALK_SIZES)[number]
+  /** absent: a rectangle */
+  shape?: (typeof TALK_SHAPES)[number]
+}
+
+export interface TalkCamera extends TalkCameraLook {
+  clips: TalkClip[]
+  /** the ids of the pages shown without it */
+  hidden?: string[]
+}
+
 /** a deck presented once and kept (docs/spec/editors/design-slide-tools.md, Record a talk) */
 export interface TalkRecording {
   duration: number
-  /** the voice, an audio data URL; absent when nothing was heard or it was too long to keep */
-  voice?: string
+  /** the voice, in order of time; absent when nothing was heard */
+  voice?: TalkClip[]
+  camera?: TalkCamera
   /** in the order shown, a slide as often as it was */
   slides: TalkSlide[]
   /** when the screen was black or white */

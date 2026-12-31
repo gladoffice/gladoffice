@@ -225,7 +225,7 @@
   }
 
   .address {
-    font-family: ui-monospace, monospace;
+    font-family: var(--font-mono);
     overflow-wrap: anywhere;
     user-select: text;
   }

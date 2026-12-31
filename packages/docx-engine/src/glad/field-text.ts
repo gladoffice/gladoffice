@@ -53,6 +53,52 @@ function numberPairs(was: readonly Item[], is: readonly Item[]) {
   )
 }
 
+/** the numbers that fields show, by the items they stand between: one in another's is part of it */
+function numbersOf(own: readonly Item[]) {
+  let found: { from: number; to: number; text: string }[] = []
+  const open: number[] = []
+  own.forEach(({ key }, i) => {
+    if (key === 'w:fldCharbegin') open.push(i)
+    else if (key === 'w:fldCharseparate' && open.length) open[open.length - 1] = i
+    if (key !== 'w:fldCharend' || !open.length) return
+    const from = open.pop()! + 1
+    const text = textOf(own.slice(from, i).filter(shows))
+    if (/^\p{N}+$/u.test(text))
+      found = [...found.filter((inner) => inner.from < from), { from, to: i, text }]
+  })
+  return found
+}
+
+const unitsOf = (text: string): string[] => text.match(/\p{N}+|\P{N}/gu) ?? []
+
+/**
+ * Where the number at `at` of the units `was` stands in `is`: in what both have at their start or
+ * end; else after the same words, whatever number is typed there; else where the number itself is
+ * again, after the most of its old words. Without a number, at the first unit that differs.
+ */
+function placeOfNumber(was: readonly string[], is: readonly string[], at: number) {
+  const least = Math.min(was.length, is.length)
+  let start = 0
+  while (start < least && was[start] === is[start]) start++
+  let end = 0
+  while (end < least - start && was.at(-1 - end) === is.at(-1 - end)) end++
+  if (at < start) return { to: at, size: 1 }
+  if (at >= was.length - end) return { to: at - was.length + is.length, size: 1 }
+  // a chapter typed before the number: 1.12
+  const joined = is.findIndex((unit, i) => i >= at && !/^[^\p{L}\s]/u.test(unit))
+  const own = is.indexOf(was[at]!, at)
+  if (at === start && own >= 0 && (joined < 0 || own < joined)) return { to: own, size: 1 }
+  if (at === start && at < is.length - end && /^\p{N}/u.test(is[at]!)) return { to: at, size: 1 }
+  const wordsBefore = (i: number) => {
+    let n = 0
+    while (n < Math.min(at, i) && was[at - 1 - n] === is[i - 1 - n]) n++
+    return n
+  }
+  const same = is.flatMap((unit, i) => (unit === was[at] ? [i] : []))
+  if (!same.length) return { to: start, size: 0 }
+  return { to: same.reduce((a, b) => (wordsBefore(b) > wordsBefore(a) ? b : a)), size: 1 }
+}
+
 const RTL_OFF = /<w:rPr\s*\/>|<w:rtl\s[^>]*"(?:0|false|off)"\s*\/>/g
 /** a run for right-to-left letters; one of the file's own right-to-left runs takes the others too */
 function rtlRun(run: Frame): Frame {
@@ -197,6 +243,33 @@ function patchedParagraph(xml: string, patch: FieldTextPatch): string {
     }
   }
 
+  /** a text with the numbers of fields: what is before one, it and what is behind it, each on its
+   *  own, as a letter alike by chance would hold text on the wrong side */
+  const editRoundNumbers = (now: string, opened: string) => {
+    let [was, is] = [unitsOf(opened), unitsOf(now)]
+    const text = textOf(own.filter(shows))
+    const lead = text.length - text.trimStart().length
+    const edits: Parameters<typeof edit>[] = []
+    let [start, done] = [0, 0]
+    for (const number of numbersOf(own)) {
+      const before = textOf(own.slice(0, number.from).filter(shows)).slice(lead + done)
+      const at = unitsOf(before).length
+      // digits of the text at its side: which are its own cannot be told
+      if (was[at] !== number.text) continue
+      const place = placeOfNumber(was, is, at)
+      const end = place.to + place.size
+      edits.push([start, number.from, is.slice(0, place.to).join(''), before])
+      edits.push([number.from, number.to, is.slice(place.to, end).join(''), number.text])
+      ;[was, is] = [was.slice(at + 1), is.slice(end)]
+      start = number.to
+      done += before.length + number.text.length
+    }
+    if (!edits.length) return false
+    for (const part of edits) edit(...part)
+    edit(start, own.length, is.join(''), was.join(''))
+    return true
+  }
+
   // as the reader shows a line of a table of contents: the page number stands after the last tab,
   // and a short text before the first of several is the line's own number
   const tabs = own.flatMap((item, i) => (isTab(item) ? [i] : []))
@@ -204,7 +277,9 @@ function patchedParagraph(xml: string, patch: FieldTextPatch): string {
   const end = isWhole ? own.length : (tabs.at(-1) ?? own.length)
   const hasNumber =
     tabs.length > 1 && /^\S{1,15}$/.test(textOf(own.slice(0, tabs[0]).filter(shows)).trim())
-  if (patch.left !== undefined)
+  const isDone =
+    isWhole && patch.left !== undefined && editRoundNumbers(patch.left, patch.opened!.left!)
+  if (patch.left !== undefined && !isDone)
     edit(hasNumber && !isWhole ? tabs[0]! + 1 : 0, end, patch.left, patch.opened?.left)
   if (patch.right !== undefined && tabs.length)
     edit(tabs.at(-1)! + 1, own.length, patch.right, patch.opened?.right, true)

@@ -25,6 +25,7 @@ import {
   type Track,
 } from '../model'
 import { ornamentNeighbor, parseKey, spell, type KeyInfo } from '../theory'
+import { heldClefs } from '../clefs'
 import { trackClef } from '../tracks'
 import { lengthText, LETTERS } from './abc-keys'
 import { authorNames } from '@gladoffice/gladformat/metadata'
@@ -256,10 +257,12 @@ export function exportAbcText(doc: MusicDoc): { text: string; report: Interchang
   ]
   const body: string[] = []
   const slurs = new Map(tracks.map((t) => [t, slurPlan(t, doc, parts, report)]))
+  const clefs = heldClefs(doc)
   const state = new Map(
     tracks.map((t) => [
       t,
       {
+        clef: trackClef(doc, t.id, 0),
         key: doc.global.key,
         meter: doc.global.timeSig,
         started: false,
@@ -313,6 +316,11 @@ export function exportAbcText(doc: MusicDoc): { text: string; report: Interchang
           if (entry.key !== st.key || entry.key !== lastKey) {
             text += `[K:${keyText(entry.key)}]`
             st.key = lastKey = entry.key
+          }
+          const clef = clefs.get(part.section.bars[b]!)!.held[track.id]
+          if (clef && clef !== st.clef && st.clef !== 'percussion') {
+            text += `[K:clef=${clef}]`
+            st.clef = clef
           }
           if (JSON.stringify(entry.timeSig) !== JSON.stringify(st.meter)) {
             text += `[M:${entry.timeSig[0]}/${entry.timeSig[1]}]`

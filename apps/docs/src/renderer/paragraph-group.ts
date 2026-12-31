@@ -46,7 +46,7 @@ export function paragraphGroupState(editor: Editor, target: Editor) {
   const bidi = effectiveBidi(attrs)
   const styles = editor.storage.listNumbering?.styles
   return {
-    align: shownAlign(styles, attrs),
+    align: shownAlign(styles, attrs, target.isDestroyed ? undefined : target.state.selection.$from),
     bidi,
     selectionBidi: !target.isDestroyed && selectionHasBidi(target),
     listBullet: !editor.isDestroyed && editor.isActive('docListItem', { kind: 'bullet' }),

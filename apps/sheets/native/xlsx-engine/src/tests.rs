@@ -2048,7 +2048,7 @@ fn reads_saved_print_settings_and_print_names() {
 <sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData>
 <printOptions gridLines="1" headings="true" horizontalCentered="1" verticalCentered="true"/>
 <pageMargins left="0.25" right="0.3" top="0.75" bottom="0.8" header="0.3" footer="0.4"/>
-<pageSetup pageOrder="overThenDown" paperSize="9" scale="65" fitToWidth="2" fitToHeight="0" orientation="landscape"/>
+<pageSetup pageOrder="overThenDown" paperSize="9" scale="65" fitToWidth="2" fitToHeight="0" orientation="landscape" firstPageNumber="3" useFirstPageNumber="1"/>
 <headerFooter><oddHeader>&amp;CBudget &amp;A</oddHeader><oddFooter>&amp;CSeite &amp;P von &amp;N</oddFooter></headerFooter>
 </worksheet>"#,
         ),
@@ -2090,6 +2090,7 @@ fn reads_saved_print_settings_and_print_names() {
     assert_eq!(setup.scale, Some(65));
     assert_eq!(setup.fit_to_width, Some(2));
     assert_eq!(setup.fit_to_height, Some(0));
+    assert_eq!(setup.first_page_number, Some(3));
     assert!(setup.fit_to_page);
     assert!(setup.print_gridlines);
     assert!(setup.print_headings);
@@ -4249,6 +4250,7 @@ fn captures_array_formula_refs_on_master_cells() {
 <c r="A1"><f t="array" ref="A1:A2">TRANSPOSE(B1:C1)</f><v>7</v></c>
 <c r="B1"><v>7</v></c>
 <c r="C1" t="str"><f t="array" ref="C1">B1&amp;""</f><v>7</v></c>
+<c r="D1" cm="1"><f t="array" ref="D1:D2">SORT(B1:B2)</f><v>7</v></c>
 </row>
 <row r="2"><c r="A2"><v>8</v></c></row>
 </sheetData>
@@ -4263,7 +4265,7 @@ fn captures_array_formula_refs_on_master_cells() {
         start_row: 0,
         end_row: 1,
         start_column: 0,
-        end_column: 2,
+        end_column: 3,
     };
     let result = loop {
         let result = sessions
@@ -4284,6 +4286,7 @@ fn captures_array_formula_refs_on_master_cells() {
     let master = cell_at(0, 0);
     assert_eq!(master.formula.as_deref(), Some("=TRANSPOSE(B1:C1)"));
     assert_eq!(master.array_ref.as_deref(), Some("A1:A2"));
+    assert!(master.array_fixed && !cell_at(0, 3).array_fixed);
     let single = cell_at(0, 2);
     assert_eq!(single.formula.as_deref(), Some("=B1&\"\""));
     assert_eq!(single.array_ref.as_deref(), Some("C1"));

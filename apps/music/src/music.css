@@ -167,11 +167,6 @@
     transform: rotate(360deg);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .music-spinner {
-    animation: none;
-  }
-}
 .music-clock {
   min-width: 88px;
   padding: 0 var(--space-2);

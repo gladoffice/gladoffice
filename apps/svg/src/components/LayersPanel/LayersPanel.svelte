@@ -37,6 +37,7 @@
   import { getEditor } from '../../store/editor.svelte'
   import { isComposing } from '@gladoffice/ui/composing'
   import { keepFocus } from '@gladoffice/ui/keep-focus'
+  import '../../i18n/en-late'
   const editor = getEditor()
   const { t } = editor
 

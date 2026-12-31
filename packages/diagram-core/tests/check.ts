@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect } from 'vitest'
-import { layoutDiagram, type Diagram, type DiagramLayoutResult, type Rect } from '../src'
+import {
+  layoutDiagram,
+  layoutGraph,
+  type Diagram,
+  type DiagramLayoutResult,
+  type Rect,
+} from '../src'
 
 const EPS = 1e-6
 const inside = (r: Rect, box: Rect, what: string) => {
@@ -8,6 +14,52 @@ const inside = (r: Rect, box: Rect, what: string) => {
   expect(r.y, `${what} top`).toBeGreaterThanOrEqual(box.y - EPS)
   expect(r.x + r.width, `${what} right`).toBeLessThanOrEqual(box.x + box.width + EPS)
   expect(r.y + r.height, `${what} bottom`).toBeLessThanOrEqual(box.y + box.height + EPS)
+}
+
+export const meets = (a: Rect, b: Rect) =>
+  a.x < b.x + b.width - EPS &&
+  b.x < a.x + a.width - EPS &&
+  a.y < b.y + b.height - EPS &&
+  b.y < a.y + a.height - EPS
+
+/** what every mind map and flowchart keeps (docs/spec/diagrams.md, Layouts) */
+export function checkGraph(d: Diagram, W: number, H: number) {
+  const out = layoutGraph(d, W, H)
+  const box = { x: 0, y: 0, width: W, height: H }
+  const where = `${d.layout} of ${d.nodes.length} in ${W} x ${H}`
+  expect(out.boxes.map((b) => b.node.id)).toEqual(d.nodes.map((n) => n.id))
+  const all = [...out.boxes, ...out.labels]
+  all.forEach((a, i) => {
+    inside(a, box, where)
+    for (const b of all.slice(i + 1)) if (meets(a, b)) expect.fail(`${where}: overlap`)
+  })
+  for (const b of out.boxes) {
+    inside({ ...b.text, x: b.x + b.text.x, y: b.y + b.text.y }, b, `${where} text`)
+    expect(b.font, where).toBeGreaterThan(0)
+  }
+  for (const l of out.links) {
+    expect(l.points.length, where).toBeLessThanOrEqual(4)
+    l.points.slice(1).forEach(([x, y], i) => {
+      const [px, py] = l.points[i]!
+      const r = {
+        x: Math.min(x, px),
+        y: Math.min(y, py),
+        width: Math.abs(x - px),
+        height: Math.abs(y - py),
+      }
+      inside(r, box, `${where} link`)
+      if (l.kind === 'curved') return
+      expect(Math.min(r.width, r.height), `${where} slant`).toBeLessThan(EPS)
+      // a line has no area, and may touch the side of the box it joins
+      const thin = { x: r.x, y: r.y, width: r.width + 0.1, height: r.height + 0.1 }
+      for (const b of out.boxes)
+        if (
+          meets(thin, { x: b.x + 0.2, y: b.y + 0.2, width: b.width - 0.4, height: b.height - 0.4 })
+        )
+          expect.fail(`${where}: ${l.from} to ${l.to} through ${b.node.id}`)
+    })
+  }
+  return out
 }
 
 /** the geometry invariants every layout keeps (docs/spec/smartart.md, Layouts) */

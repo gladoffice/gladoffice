@@ -20,6 +20,7 @@ import {
   type LocatedTable,
 } from '../gateway/xlsx-table-edit'
 import { pivotCacheReadsFromTable } from './pivot-sources'
+import { partsNamedBy } from './save-parts'
 import { removePartOverrides } from './xlsx-part-names'
 
 export interface SheetTableGrowth {
@@ -182,10 +183,9 @@ async function assertNotReadByName(pkg: MutablePackage, name: string): Promise<v
     ) {
       throw new TableEditError(`A formula or defined name reads table "${name}" — not removed.`)
     }
-    if (
-      /^xl\/pivotCache\/pivotCacheDefinition[^/]*\.xml$/.test(path) &&
-      pivotCacheReadsFromTable(await pkg.readText(path), new Set([name.toLowerCase()]))
-    ) {
+  }
+  for (const path of await partsNamedBy(pkg, 'pivotCacheDefinition')) {
+    if (pivotCacheReadsFromTable(await pkg.readText(path), new Set([name.toLowerCase()]))) {
       throw new TableEditError(`A pivot table reads table "${name}" — not removed.`)
     }
   }

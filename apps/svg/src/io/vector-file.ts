@@ -5,6 +5,7 @@ import { drawsAsItself } from '@gladoffice/fonts/hosted'
 import { PdfLoadError } from '@gladoffice/pdf2docx'
 import { VectorImportError, vectorFileToSvg, type VectorPdfium } from '@gladoffice/pdf-vector'
 import type { EnglishKey } from '../i18n/en'
+import '../i18n/en-late'
 
 /** a drawing per page opens at once at most; more would bury the tabs */
 export const PAGES_AT_ONCE = 10

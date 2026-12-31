@@ -85,6 +85,8 @@ export interface JournalEntry {
   readonly style?: WorkbookStyleEdit
   /// Per-run styling of a rich-text cell; value holds the concatenated text.
   readonly rich?: readonly WorkbookRichRun[]
+  /// A picture placed in the cell, as a data: URL; the value is null then.
+  readonly picture?: string
   /// Clear Formats / Clear All: the cell returns to the default style before
   /// any remaining `style` delta applies.
   readonly styleReset?: boolean
@@ -260,6 +262,8 @@ export interface EditJournal {
   readonly pivotAdds: WorkbookPivotAdd[]
   /// Sparkline groups created this session (x14 extLst on save).
   readonly sparklineAdds: SparklineAddEntry[]
+  /// Whether a picture was placed in a cell this session.
+  placedInCell?: true
   readonly sheets: SheetJournal
   /// Sheets whose filter changed; the save snapshots their live filter model
   /// instead of replaying mutations.

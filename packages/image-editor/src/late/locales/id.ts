@@ -258,6 +258,16 @@ export default {
   lookSilver: 'Perak',
   lookNight: 'Malam',
   lookDreamy: 'Bak mimpi',
+  lookGroupMine: 'My looks',
+  saveMyLook: 'Save as my look…',
+  myLookName: 'Look name',
+  myLooksFull: 'My looks holds up to 50 looks. Delete one to save another.',
+  renameMyLook: 'Rename…',
+  myLookDeleted: 'Look deleted',
+  lookAsLayers: 'Add as adjustment layers',
+  lookAsLayersTip: 'A group of adjustment layers over everything below, each open to changes',
+  lookNotLayers:
+    'This look also blurs, sharpens or adds grain or a vignette, which adjustment layers cannot do',
   lossNotKept: 'Menyimpan di sini tidak mempertahankan hal berikut dari file: {items}.',
   lossAsks:
     'Penyimpanan pertama akan menanyakan lokasi simpan, sehingga file asli bisa tetap seperti semula.',

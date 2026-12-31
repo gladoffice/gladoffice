@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { Fragment } from 'react'
+import { Fragment, useContext } from 'react'
 import { valueAxisScale } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import {
   type ChartTextBox,
@@ -49,7 +49,7 @@ import {
   CategoryGroupBand,
   DataTable,
 } from './chart-parts'
-import { formatAxisValue, formatCategory, formatLabelValue } from './chart-numbers'
+import { ChartDates1904, formatAxisValue, formatCategory, formatLabelValue } from './chart-numbers'
 import { truncateLabel } from './scatter-pie'
 
 export function BarChart({
@@ -120,9 +120,12 @@ export function BarChart({
   readonly gapWidthPct?: number | undefined
   readonly categoryFormat?: string | undefined
 } & ChartElementProps): React.JSX.Element {
+  const date1904 = useContext(ChartDates1904)
   const primary = categorySeries ?? seriesList[0]
   if (!primary || seriesList.length === 0) return <></>
-  const categories = primary.categories.map((value) => formatCategory(value, categoryFormat))
+  const categories = primary.categories.map((value) =>
+    formatCategory(value, categoryFormat, date1904),
+  )
   // Every series on the shared category axis sizes it, not just the one that
   // carries the labels.
   const pointCount = Math.max(
@@ -293,7 +296,7 @@ export function BarChart({
           {...(inside && !isStacked && dx === 0 && dy === 0 ? { fill: '#fff' } : {})}
           style={labelTextStyle(dataLabelStyle)}
         >
-          {formatLabelValue(value, dataLabelFormat, series.numberFormat)}
+          {formatLabelValue(value, dataLabelFormat, series.numberFormat, date1904)}
         </text>
       )
     }
@@ -321,7 +324,7 @@ export function BarChart({
                 textAnchor="middle"
                 className="axis-label"
               >
-                {formatAxisValue(scaledTick(tick), axisNumberFormat)}
+                {formatAxisValue(scaledTick(tick), axisNumberFormat, date1904)}
               </text>
             )}
           </g>
@@ -506,6 +509,7 @@ export function BarChart({
         valueAxis?.displayUnit,
         axisNumberFormat,
         valueAxis?.hidden === true,
+        date1904,
       ),
       valueAxis?.labelSize ?? AXIS_LABEL_PT,
       axisSideReservePt(
@@ -632,6 +636,7 @@ export function BarChart({
                     series.values[index] ?? 0,
                     dataLabelFormat,
                     series.numberFormat,
+                    date1904,
                   )}
                 </text>
               )
@@ -716,6 +721,7 @@ export function BarChart({
             {formatAxisValue(
               secondaryAxis.displayUnit ? tick / secondaryAxis.displayUnit : tick,
               secondaryAxis.numFmt ?? lineSeriesList[0]?.numberFormat,
+              date1904,
             )}
           </text>
         ))}

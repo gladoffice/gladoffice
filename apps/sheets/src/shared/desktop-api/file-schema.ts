@@ -689,6 +689,8 @@ export const visualObjectSchema = z
         categoryAxisFormat: z.string().optional(),
         gapWidthPct: z.number().optional(),
         holeSizePct: z.number().optional(),
+        /// of a new chart alone: the PivotTable it was made from, by name
+        pivotTable: z.string().optional(),
         /// Per-side axes (b/t → x, l/r → y): titles, explicit scale, numFmt.
         xAxis: chartAxisInfoSchema.optional(),
         yAxis: chartAxisInfoSchema.optional(),

@@ -159,6 +159,7 @@
         "app-builder-lib": "26.18.0",
         "electron": "45.7.0",
         "electron-builder": "26.18.0",
+        "jsdom": "^28.1.0",
         "sharp": "0.35.5",
       },
     },
@@ -520,6 +521,7 @@
         "@gladoffice/artboard": "*",
         "@gladoffice/audio": "*",
         "@gladoffice/bridge-protocol": "*",
+        "@gladoffice/cloud-storage": "*",
         "@gladoffice/code": "*",
         "@gladoffice/docs-core": "*",
         "@gladoffice/ebook": "*",
@@ -789,6 +791,18 @@
         "zod": "^4.6.7",
       },
     },
+    "packages/cloud-storage": {
+      "name": "@gladoffice/cloud-storage",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/platform": "*",
+      },
+      "devDependencies": {
+        "@types/node": "^24.10.1",
+        "typescript": "~6.0.3",
+        "vitest": "^4.1.12",
+      },
+    },
     "packages/cutout": {
       "name": "@gladoffice/cutout",
       "version": "0.1.0",
@@ -814,6 +828,7 @@
       "name": "@gladoffice/diagram-core",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/platform": "*",
         "fast-xml-parser": "^5.3.4",
       },
       "devDependencies": {
@@ -2253,6 +2268,8 @@
     "@gladoffice/audio-core": ["@gladoffice/audio-core@workspace:packages/audio-core"],
 
     "@gladoffice/bridge-protocol": ["@gladoffice/bridge-protocol@workspace:packages/bridge-protocol"],
+
+    "@gladoffice/cloud-storage": ["@gladoffice/cloud-storage@workspace:packages/cloud-storage"],
 
     "@gladoffice/code": ["@gladoffice/code@workspace:apps/code"],
 

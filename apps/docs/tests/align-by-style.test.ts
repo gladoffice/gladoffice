@@ -8,6 +8,7 @@ import { setSelectionAlign } from '@gladoffice/docs-core/editor/direction'
 import { setCellAlignment } from '@gladoffice/docs-core/editor/table-ops'
 import { mountHfEditor } from '@gladoffice/docs-core/editor/hf-editor'
 import { homeCommandDefinitions } from '../src/renderer/home-commands'
+import { paragraphGroupState } from '../src/renderer/paragraph-group'
 import { applyParagraphDraft, paragraphDraft } from '../src/renderer/paragraph-dialog-model'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
@@ -63,6 +64,41 @@ it('a cell takes left over the style of its text and of its table', async () => 
     expect(await savedAfter(table, act)).toContain(LEFT)
   }
   expect(await savedAfter(cellOf(`<w:p>${run('Head')}</w:p>`), act)).not.toContain('w:jc')
+})
+
+it('the controls show the side the table style gives the cell, as the page does', async () => {
+  const sides = async (paragraph: string, style: string) => {
+    let shown: unknown[] = []
+    await savedAfter(
+      cellOf(paragraph, `<w:tblStyle w:val="${style}"/><w:tblLook w:firstRow="1"/>`),
+      (editor, parsed) => {
+        const cell = editor.view.dom.querySelector<HTMLElement>('th, td')!
+        const commands = homeCommandDefinitions({
+          editor,
+          target: () => editor,
+          hasDocument: () => true,
+          stylesVisible: () => false,
+          marksVisible: () => false,
+          showMarks: () => {},
+        })
+        shown = [
+          cell.style.textAlign,
+          paragraphGroupState(editor, editor).align,
+          paragraphDraft(editor, parsed.styles).align,
+          commands.find((c) => c.id.startsWith('align-') && c.checked?.())?.id,
+        ]
+      },
+    )
+    return shown
+  }
+  const plain = `<w:p>${run('Head')}</w:p>`
+  const centred = ['center', 'center', 'center', 'align-center']
+  for (const style of ['Calendar', 'Mixed']) expect(await sides(plain, style)).toEqual(centred)
+  const own = `<w:p><w:pPr><w:jc w:val="right"/></w:pPr>${run('Head')}</w:p>`
+  // the cell keeps the style's side for a paragraph beside it without its own
+  expect(await sides(own, 'Calendar')).toEqual(['center', 'right', 'right', 'align-right'])
+  const rtl = `<w:p><w:pPr><w:bidi/></w:pPr>${run('Head')}</w:p>`
+  expect(await sides(rtl, 'Plain')).toEqual(['', 'right', 'right', 'align-right'])
 })
 
 it('a header line its style centres goes to the left', () => {

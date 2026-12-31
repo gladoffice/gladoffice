@@ -5,6 +5,7 @@
   import Icon from '../Icon.svelte'
   import { formatTimecode } from './helpers'
   import TimingField from './TimingField.svelte'
+  import '../../i18n/en-late'
   const editor = getEditor()
   const { t } = editor
 

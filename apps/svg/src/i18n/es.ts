@@ -895,4 +895,14 @@ export default {
   'io.vector.text': 'Se omitió parte del texto que no se pudo importar.',
   'io.vector.simplified':
     'Algunos efectos no se pudieron importar con exactitud y se muestran simplificados.',
+  'export.area': 'Area',
+  'export.area.drawing': 'Whole drawing',
+  'export.area.selection': 'Selection',
+  'export.area.selectionHint': 'Only the selected layers, cropped to what they draw.',
+  'export.area.artboards': 'All artboards',
+  'export.area.artboardsHint': 'One file for each artboard, named after it, in a ZIP ({count}).',
+  'export.area.empty': 'The selected layers draw nothing.',
+  'artboards.make': 'Make artboards',
+  'artboards.artboard': 'Artboard',
+  'artboards.hint': 'A part of the drawing that exports as a file of its own.',
 } satisfies Record<EnglishKey, string>

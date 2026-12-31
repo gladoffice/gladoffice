@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import manifest from '../hosted/manifest.json'
+import { drawnWidth } from './drawn-width.mjs'
 import { METRIC_FACES, metricCompatible } from './metric-compatible'
 
 /**
@@ -57,6 +58,10 @@ export function drawsAsItself(family: string): boolean {
     metricCompatible(family) !== undefined
   )
 }
+
+/** The width `family` draws at `stretch`, percent (docs/spec/editors.md, Font width and variable axes). */
+export const hostedWidth = (family: string, stretch?: number): number =>
+  drawnWidth(HOSTED[family]?.axes?.wdth, stretch)
 
 /** The hosted math font: equations draw in it where the device has no Cambria Math. */
 export const MATH_FAMILY = 'STIX Two Math'

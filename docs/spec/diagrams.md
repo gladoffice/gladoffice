@@ -1,0 +1,167 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Mind maps and flowcharts (Beta)
+
+Insert › Diagram draws a mind map or a flowchart from an outline. The user types nodes; the
+places always come from the layout, never by hand in this version.
+
+## Decision (2026-12-31): three more layouts of a diagram
+
+A mind map and a flowchart are layouts of the diagram we have ([smartart.md](smartart.md)), not a
+new document kind, editor or element. The outline, its operations, the group with `diagram` and
+`diagramParts`, the node panel, the gallery, the `.glad` fields, the Docs block and the agent
+ops are used as they are; this page says only what is added. A page holds the diagram, so it lies
+on Slides, Design and Whiteboard pages and leaves through every export those have.
+
+- Layout ids: `mind-map`, `flowchart-down`, `flowchart-right` (`GRAPH_LAYOUTS`).
+- The layout engine is our own (diagram-core `mind-map.ts`, `flowchart.ts`, `route.ts`): a tidy
+  tree and a layered column layout with three-segment links. No dependency is added: elkjs is
+  1.4 MB and EPL-2.0, dagre has no elbow links that PowerPoint's connectors can hold.
+- Mermaid text in and out is not built: the only parser here is inside the Mermaid library, which
+  needs a browser and is loaded for Markdown alone.
+- Size budget: 1,000 source lines, of them 600 in diagram-core.
+
+## Model
+
+`DiagramNode` gains three optional fields, which only a flowchart draws and every layout keeps:
+
+| field   | meaning                                                                           |
+| ------- | --------------------------------------------------------------------------------- |
+| `kind`  | `start`, `decision` or `end`; absent: a step                                      |
+| `label` | the text on the link that reaches the node from the node before it in the outline |
+| `links` | `[{to, label?}]`: links to other nodes, forward or back, at most 20 a node        |
+
+`normalizeDiagram` drops a link to a node that is not there, to the node itself, or named twice.
+
+### What an outline means
+
+- **Mind map:** the first node is the root; its children are the main branches. A later top-level
+  node is drawn as a main branch too, so no text is ever hidden.
+- **Flowchart:** nodes on one level follow each other. The children of a decision are its
+  branches, side by side, and each branch runs into the node after the decision. The children of
+  any other node go on from it, so a branch of three steps is a node with two children. An end
+  goes nowhere but where its `links` say. A step with `links` goes there and to its children, not
+  to the next node; a decision's `links` are more of its answers.
+  A decision with fewer than two answers also goes on to the node after it.
+
+### Outline text
+
+`outlineText(diagram)` and `diagramFromText(layout, text, previous?)`: one line a node, two spaces
+(or a tab) a level. In a flowchart `(Text)` is a start (the first node) or an end, `{Text}` a
+decision, as is a line that ends in a question mark; `[Label]` before the text is the link's label,
+and ` -> Text` after it a link to the first node with that text, ` -> [Label] Text` one with a label.
+A line break in a node is written `\n`, an empty node `-`; a list's mark before a text is dropped.
+A line that is unchanged keeps its node with all it has (id, picture, look), also where it was
+moved, and the nth changed line between two unchanged ones takes the nth node there. A mind map's
+text says nothing of kinds, labels and links, so an edit keeps them. A link whose target is not
+found stays as text. More than 500 lines are refused.
+
+## Layouts
+
+Sizes are worked out in ems from an estimate of the text's width (no DOM), then the whole drawing
+is scaled to fit the diagram's box and centred. The font is never larger than 40 px, a tenth of the
+box's height or a fourteenth of its width; it has no smallest size: a large diagram needs a large box.
+
+- **Mind map:** root in the middle, branches in outline order down the right side and then the
+  left, split where the two sides' heights differ least; children stacked beside their parent, the
+  parent level with the middle of them. Curved links, one accent a main branch. A box is as wide as
+  its text up to 14 em, and wider for a very long text.
+- **Flowchart:** one column (row) with a decision's branches side by side. When a run of steps
+  would be too small to read (below 14 px) and turning into several columns makes it at least
+  1.3 times larger, it does. Start and end are terminators, a decision is a diamond, a step a
+  rectangle. Links are straight or have three segments, end in an arrow and go round the boxes:
+  each link of `links` takes, of the lanes beside and between the boxes, the one that crosses the
+  fewest boxes and links and is shortest. A label lies beside its link where it covers least.
+- **Right to left:** when the first letter with a direction in the outline is Hebrew or Arabic,
+  the drawing is mirrored: the first branches go left, a flowchart to the right goes left. On a page
+  each text has the direction of its own letters; Docs writes them all left to right.
+- **Look:** the document's theme: accents, the page's own light or dark ground, the minor font. A
+  main shape is filled with its accent and has white or black text, whichever reads better; the
+  others have a tint of it. The other ten layouts keep Office's colours. A node's look that the
+  user changed stays; a look the layout gave follows the node's new place or kind.
+
+## Editing
+
+- **Insert › Diagram** (Elements panel; Docs: at the top of the SmartArt gallery): Mind map,
+  Flowchart, Flowchart, left to right.
+- **On the canvas**, with a node selected: Tab adds a child, Enter a sibling (of a mind map's
+  root, a child), each ready to type in; F2 or a double-click types in the node; Delete removes the
+  node with what is below it, and with the root the diagram. While typing, Tab and Enter do the
+  same after the text, Shift+Enter breaks the line and Esc ends it. Alt+Up and Alt+Down move a
+  branch among its siblings, Alt+Left and Alt+Right one level up or down. A node left empty right
+  after it was added goes again, in the same undo step; an old one that is emptied keeps its box.
+  With the whole diagram selected, Tab steps to the next element of the page and Enter goes into
+  the diagram, as with any group.
+- **A drag** on a node or an arrow key moves the whole diagram; a node has no place and no resize
+  handles of its own. A link's label is typed in place; emptied, it is gone.
+- **Node panel:** the buttons SmartArt has, a flowchart's node kind (Step, Start, Decision, End)
+  and **Outline…**, a dialog with the outline text. Its button is one undo step.
+- Everything above is a diagram-core op through the same undoable path as SmartArt's.
+
+## Operations
+
+| op           | arguments           | effect                                                       |
+| ------------ | ------------------- | ------------------------------------------------------------ |
+| `setKind`    | `id`, `kind`        | `step`, `start`, `decision` or `end`                         |
+| `setLabel`   | `id`, `text`        | the label of the link into the node; `''` removes it         |
+| `link`       | `id`, `to`, `text?` | a link to another node; one that is there gets the new label |
+| `unlink`     | `id`, `to`          | removes that link                                            |
+| `setOutline` | `text`              | the whole outline from its text                              |
+
+`remove` also drops the links to what it removed. A text in a script the theme's font does not
+draw takes a font that does (`fitScriptFonts`), as a deck the assistant writes. Agents, CLI and MCP reach them as actions of
+`editSmartArt` (design) and ops of `edit_smart_art` (Docs); `addSmartArt` and `insert_smart_art`
+take the three layouts, and `outline` instead of labels and levels. `design read` and the block
+list show kinds, labels and links.
+
+## Files
+
+- **`.glad`:** the fields above are minor 1, as diagrams are; the released version opens such a file
+  read-only with every shape in place. A connector may have `bend`: where its middle segment
+  crosses, as a share of the way from start to end (absent: 0.5; below 0 or above 1 it runs round
+  the outside). Label boxes are named in `diagramParts` as `label:<node>` and
+  `link:<node>><target>`.
+- **PowerPoint:** a group of shapes, each with its text box over it as in a SmartArt's drawing,
+  and PowerPoint connectors joined to the shapes (`stCxn`, `endCxn`; `bend` is `adj1`). PowerPoint has no such SmartArt, so the outline is not
+  in the file, the export says so (`smartart-shapes`), and the file opens here as a group of shapes.
+- **Word:** as every diagram: SmartArt parts with our drawing. The data part names the nearest
+  layout Office has (`hierarchy2`, `process2`, `process1`), which Word uses when it lays the diagram
+  out again, and an extension of ours with the layout, kinds, labels and links by point id, so it
+  comes back here as it was. A diagram without that extension is Word's own.
+
+## Not in this version
+
+Dragging a node onto another, collapsing a branch, notes and icons on nodes, swimlanes, free
+places, Mermaid text, an outline kept in `.pptx`, a node's text inside its PowerPoint shape, theme
+colours for a diagram in Docs. A connector's own colour or width is lost at the next change of the
+diagram, as in SmartArt.
+
+## Acceptance
+
+packages/diagram-core/tests/graph.test.ts: `one node, a hundred nodes, long, deep and lopsided
+outlines fit the box and overlap nothing`, `a mind map has its root in the middle and branches on
+both sides in outline order`, `a mind map draws later top-level nodes as branches`, `a decision's
+branches lie side by side and meet at the next step`, `a label on the step where branches meet is shown once`, `an end and a step with links go nowhere
+else`, `links forward and back go round the boxes`, `crossing links keep apart`, `a long flow turns
+into columns when that is easier to read`, `right-to-left text mirrors the drawing`, `labels lie
+beside their links and on no box`; tests/outline-text.test.ts: `an outline comes back from its own
+text`, `an edited line keeps its node and an unchanged one all it has`, `a moved line keeps its node,
+and an empty or listed text stays`, `an outline edited as a mind map keeps what only a flowchart
+shows`, `links name nodes by their
+text`; tests/ops.test.ts: `kinds, labels and links are ops, and remove drops links to what is gone`;
+tests/ooxml.test.ts: `a flowchart comes back from its Word data part`.
+
+packages/artboard/src/smartart/graph.test.ts: `links are connectors glued to their nodes`, `the look
+is the theme's and the user's own look stays`, `a changed kind takes its shape and colour`, `a label
+typed on the page is kept`, `a node picture is an image in its box`, `an edit that typed nothing is no
+step`, `a changed text keeps the runs beside what changed`, `a flowchart that was a pyramid for a
+while has its shapes again`, `right-to-left texts have the direction of their letters`, `an agent’s
+diagram takes a font that draws its script`, `Tab, Enter and Delete add and remove nodes in one step each`, `a drag
+on a node moves the diagram`, `the outline dialog's text is one step`, `a flowchart survives a .glad
+save and open`, `the design ops make and edit a flowchart`.
+
+packages/pptx-artboard/tests/graph-diagram.test.ts: `a flowchart is shapes with text and joined
+connectors in PowerPoint`, `a bent connector keeps its bend through PowerPoint`.
+packages/docs-core/tests/smartart-docs.test.ts: `a flowchart in Docs is drawn, edited and saved as
+Word SmartArt`. E2E (e2e/web/mind-map.spec.ts, Chromium): `a mind map grows by Tab and Enter and
+undoes step by step`, `a flowchart is edited as an outline`.

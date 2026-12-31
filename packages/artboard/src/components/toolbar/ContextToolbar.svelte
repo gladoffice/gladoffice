@@ -48,7 +48,7 @@
   import FormControls from './FormControls.svelte'
   import TextControls from './TextControls.svelte'
   import ResultControls from './ResultControls.svelte'
-  import { diagramOf } from '../../smartart/edit'
+  import { diagramOf } from '../../smartart/find'
   import { isResult } from '../../calc/model'
   import { assetGroupOf } from '../../utils/assetGroup'
   import { GHOST_BTN } from './shared'

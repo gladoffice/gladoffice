@@ -6,6 +6,7 @@
   import { ApplyMotionCommand, type MotionEntry } from '../../library/motion'
   import { getEditor } from '../../store/editor.svelte'
   import { enterMode } from '../../store/mode'
+  import '../../i18n/en-late'
 
   /**
    * The Bones panel's Motion menu (docs/spec/svg-asset-library.md, 11): the motions of the

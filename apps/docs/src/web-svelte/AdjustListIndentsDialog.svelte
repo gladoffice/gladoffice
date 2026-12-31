@@ -57,7 +57,6 @@
         min={0}
         max={MAX_LIST_TWIPS}
         ariaLabel={t('ribbonNumberPosition')}
-        live
         onCommit={(twips) => {
           touched = true
           markerTwips = twips ?? 0
@@ -71,7 +70,6 @@
         min={0}
         max={MAX_LIST_TWIPS}
         ariaLabel={t('ribbonTextIndent')}
-        live
         onCommit={(twips) => {
           touched = true
           textTwips = twips ?? 0
@@ -107,7 +105,6 @@
           min={0}
           max={MAX_LIST_TWIPS}
           ariaLabel={t('ribbonAddTabStopAt')}
-          live
           onCommit={(twips) => {
             touched = true
             tabTwips = twips ?? 0

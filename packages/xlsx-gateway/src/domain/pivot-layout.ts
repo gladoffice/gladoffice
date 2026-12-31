@@ -3,7 +3,7 @@
 import { allowedByValueFilter, matchesLabelFilter, type PivotFilterDef } from './pivot-filters'
 import { evaluatePivotFormula, parsePivotFormula } from './pivot-formula'
 import { groupValue, type PivotFieldGrouping } from './pivot-grouping'
-import { memberNamed, oneSpelling } from '../glad/pivot-members'
+import { memberNamed, memberOrder, oneSpelling } from '../glad/pivot-members'
 import {
   defaultDataFieldCaption,
   normalizePivotPageFields,
@@ -279,14 +279,9 @@ export function buildPivotLayout(
   ])
   // Page (report filter) members come from every source row; a selected item
   // then narrows the rows the rest of the report sees, as in Excel.
-  const pageLevelItems: string[][] = pageFieldIndices.map((fieldIdx) => {
-    const items: string[] = []
-    for (const row of allDataRows) {
-      const label = String(row[fieldIdx] ?? '')
-      if (!items.includes(label)) items.push(label)
-    }
-    return items
-  })
+  const pageLevelItems: string[][] = pageFieldIndices.map((fieldIdx) =>
+    memberOrder(allDataRows.map((row) => row[fieldIdx])),
+  )
   const pageItems: (number | null)[] = pageSpecs.map((page, index) => {
     if (page.item === undefined) return null
     const at = memberNamed(pageLevelItems[index]!, page.item)
@@ -317,27 +312,29 @@ export function buildPivotLayout(
       }
     })
   }
-  // grouped levels sort by bucket; pass-through values keep first-seen order after them
-  const sortGroupedLevel = (
+  // grouped levels sort by bucket; pass-through values follow in the order of their values
+  const sortLevel = (
     items: string[],
     fieldIdx: number,
     sortKeys: Map<string, number | null>,
   ): void => {
-    if (!groupingByField.has(fieldIdx)) return
+    const order = new Map(
+      memberOrder(allDataRows.map((row) => row[fieldIdx])).map((label, at) => [label, at]),
+    )
     items.sort((a, b) => {
       const sortA = sortKeys.get(a) ?? null
       const sortB = sortKeys.get(b) ?? null
       if (sortA !== null && sortB !== null) return sortA - sortB
       if (sortA !== null) return -1
       if (sortB !== null) return 1
-      return 0
+      return (order.get(a) ?? 0) - (order.get(b) ?? 0)
     })
   }
   rowFieldIndices.forEach((fieldIdx, level) =>
-    sortGroupedLevel(levelItems[level]!, fieldIdx, levelSortKeys[level]!),
+    sortLevel(levelItems[level]!, fieldIdx, levelSortKeys[level]!),
   )
   columnFieldIndices.forEach((fieldIdx, level) =>
-    sortGroupedLevel(colLevelItems[level]!, fieldIdx, colLevelSortKeys[level]!),
+    sortLevel(colLevelItems[level]!, fieldIdx, colLevelSortKeys[level]!),
   )
   const rowItems = levelItems[0] ?? []
   if (levelItems.some((items) => items.length > 10_000)) {

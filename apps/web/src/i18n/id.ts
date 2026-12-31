@@ -456,7 +456,6 @@ export default {
   importAnimations: 'Animasi',
   importSlides: 'Transisi dan pengaturan slide',
   importObjects: 'Bagan (sekarang berupa gambar) dan objek yang tidak didukung',
-  importComments: 'Utas komentar (tetap ada di file, tidak ditampilkan)',
   agentDock: 'Asisten AI',
   agentDockOpen: 'Buka asisten AI',
   agentDockClose: 'Tutup asisten AI',
@@ -821,6 +820,8 @@ export default {
   versionHistory: 'Riwayat versi',
   versionHistoryMenu: 'Riwayat versi…',
   openFolderMenu: 'Buka folder…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'Belum ada versi. Setiap kali dokumen ini disimpan, satu versi dicatat di perangkat ini.',
   versionPreview: 'Pratinjau',

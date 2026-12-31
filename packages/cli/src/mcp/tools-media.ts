@@ -270,7 +270,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'search',
     readOnly: true,
     description:
-      'Search the GladOffice music library (about 1,300 instrumental pieces for videos, slides, podcasts, games…) by words (names, styles, countries, moods, uses, tags such as boss fight, dungeon, wedding or Christmas, instruments) and filters; each filter is a comma-separated list, any value matching. Then music_library_open.',
+      'Search the GladOffice music library (about 1,300 instrumental pieces for videos, slides, podcasts, games…) by words (names, styles, countries, moods, uses, tags, instruments) and filters; each filter is a comma-separated list, any value matching. Then music_library_open.',
     positionals: [{ key: 'query', description: 'words, any language', optional: true }],
     options: [
       { key: 'style', description: 'style ids, groups or regions' },

@@ -151,6 +151,7 @@
     "convert": {
       "options": {
         "animated": "switch",
+        "artboards": "switch",
         "background": "value",
         "bitrate": "value",
         "bits": "value",
@@ -168,6 +169,7 @@
         "fps": "value",
         "height": "value",
         "html-format": "value",
+        "ids": "value",
         "lossless": "switch",
         "marks": "switch",
         "markup": "value",
@@ -199,7 +201,7 @@
         "transparent": "switch",
         "width": "value"
       },
-      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--recipe <file>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--ocr-lang <codes>|none] [--sheet <name>] [--markup all|none] [--template <id>] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--recording] [--srt] [--run-code] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
+      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--recipe <file>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--ocr-lang <codes>|none] [--sheet <name>] [--markup all|none] [--template <id>] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names] [--ids a,b | --artboards] [--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--recording] [--srt] [--run-code] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
     },
     "create": {
       "options": {
@@ -224,6 +226,7 @@
         "brief": "value",
         "category": "value",
         "content": "value",
+        "data": "value",
         "design-md": "value",
         "dry-run": "switch",
         "embed-fonts": "value",
@@ -250,7 +253,7 @@
         "texts": "switch",
         "type": "value"
       },
-      "usage": "design read <file.glad> [--page n] [--masters] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--lang code] [--limit n] | design pictures <query> [--orientation o] [--type t] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content | --template-page n [--page n] [--layout]] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--embed-fonts all|<family>,…] [--dry-run] [--out <path>] [--force] | design pack <folder> <file.glad> [--force] | design unpack <file.glad> <folder>"
+      "usage": "design read <file.glad> [--page n] [--masters] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH> | --data <json|file>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--lang code] [--limit n] | design pictures <query> [--orientation o] [--type t] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content | --template-page n [--page n] [--layout]] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--embed-fonts all|<family>,…] [--dry-run] [--out <path>] [--force] | design pack <folder> <file.glad> [--force] | design unpack <file.glad> <folder>"
     },
     "docs": {
       "options": {
@@ -301,6 +304,7 @@
     "export": {
       "options": {
         "animated": "switch",
+        "artboards": "switch",
         "background": "value",
         "bitrate": "value",
         "bits": "value",
@@ -320,6 +324,7 @@
         "grid": "switch",
         "height": "value",
         "html-format": "value",
+        "ids": "value",
         "lossless": "switch",
         "marks": "switch",
         "markup": "value",
@@ -641,6 +646,7 @@
     },
     "svg": {
       "options": {
+        "artboards": "switch",
         "asset": "value",
         "background": "value",
         "category": "value",
@@ -667,7 +673,7 @@
         "x": "value",
         "y": "value"
       },
-      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|apng|animated-webp|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--text embed|outline|names] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force] | svg assets <query> [--lang code] [--limit n] [--style <style>] [--category <category>] | svg insert-asset <file.svg|file.glad> --asset <id> [--id <image-id>] [--page n] [--width px] [--x px] [--y px] [--lang code] [--dry-run] [--out <path>] [--force]"
+      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|apng|animated-webp|mp4|webm|frames --out <file|folder> [--ids a,b | --artboards] [--svgo <json|file>] [--text embed|outline|names] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force] | svg assets <query> [--lang code] [--limit n] [--style <style>] [--category <category>] | svg insert-asset <file.svg|file.glad> --asset <id> [--id <image-id>] [--page n] [--width px] [--x px] [--y px] [--lang code] [--dry-run] [--out <path>] [--force]"
     },
     "text": {
       "options": {
@@ -944,6 +950,17 @@
     "design_create": {
       "blank": {
         "type": "string"
+      },
+      "data": {
+        "anyOf": [
+          {
+            "items": {},
+            "type": "array"
+          },
+          {
+            "type": "object"
+          }
+        ]
       },
       "design_md": {
         "type": "string"
@@ -5373,6 +5390,9 @@
               "basic-matrix",
               "basic-venn",
               "radial",
+              "mind-map",
+              "flowchart-down",
+              "flowchart-right",
               "vertical-list"
             ],
             "required": true,
@@ -5386,6 +5406,9 @@
             },
             "maxItems": 500,
             "type": "array"
+          },
+          "outline": {
+            "type": "string"
           },
           "page": {
             "anyOf": [
@@ -5980,7 +6003,12 @@
               "moveDown",
               "setLayout",
               "setText",
-              "setPicture"
+              "setPicture",
+              "setKind",
+              "setLabel",
+              "link",
+              "unlink",
+              "setOutline"
             ],
             "required": true,
             "type": "string"
@@ -5990,6 +6018,15 @@
           },
           "id": {
             "required": true,
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "step",
+              "start",
+              "decision",
+              "end"
+            ],
             "type": "string"
           },
           "layout": {
@@ -6003,7 +6040,10 @@
               "basic-pyramid",
               "basic-matrix",
               "basic-venn",
-              "radial"
+              "radial",
+              "mind-map",
+              "flowchart-down",
+              "flowchart-right"
             ],
             "type": "string"
           },
@@ -6021,6 +6061,9 @@
             ]
           },
           "text": {
+            "type": "string"
+          },
+          "to": {
             "type": "string"
           }
         },
@@ -6519,7 +6562,12 @@
         "group": "pages"
       },
       "removeRecording": {
-        "fields": {},
+        "fields": {
+          "only": {
+            "const": "camera",
+            "type": "string"
+          }
+        },
         "group": "document"
       },
       "removeSection": {
@@ -11037,6 +11085,43 @@
       },
       "setShowSettings": {
         "fields": {
+          "camera": {
+            "properties": {
+              "corner": {
+                "enum": [
+                  "top-left",
+                  "top-right",
+                  "bottom-left",
+                  "bottom-right"
+                ],
+                "type": "string"
+              },
+              "hidden": {
+                "items": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "shape": {
+                "enum": [
+                  "rectangle",
+                  "round"
+                ],
+                "type": "string"
+              },
+              "size": {
+                "enum": [
+                  "small",
+                  "medium",
+                  "large"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
           "loop": {
             "type": "boolean"
           }
@@ -13134,9 +13219,15 @@
               "basic-pyramid",
               "basic-matrix",
               "basic-venn",
-              "radial"
+              "radial",
+              "mind-map",
+              "flowchart-down",
+              "flowchart-right"
             ],
             "required": true,
+            "type": "string"
+          },
+          "outline": {
             "type": "string"
           }
         },
@@ -14087,6 +14178,9 @@
             "maximum": 100,
             "minimum": 0,
             "type": "number"
+          },
+          "asLayer": {
+            "type": "boolean"
           },
           "layer": {
             "minimum": 0,
@@ -15465,6 +15559,47 @@
         "fields": {},
         "group": "size"
       },
+      "flare": {
+        "fields": {
+          "amount": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "angle": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number",
+            "unit": "degrees"
+          },
+          "hue": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number",
+            "unit": "degrees"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "placeX": {
+            "maximum": 150,
+            "minimum": -50,
+            "type": "number"
+          },
+          "placeY": {
+            "maximum": 150,
+            "minimum": -50,
+            "type": "number"
+          },
+          "size": {
+            "maximum": 100,
+            "minimum": 5,
+            "type": "number"
+          }
+        },
+        "group": "filter"
+      },
       "flattenFrames": {
         "fields": {},
         "group": "frames",
@@ -16486,6 +16621,46 @@
           }
         },
         "group": "select"
+      },
+      "rainbow": {
+        "fields": {
+          "amount": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "angle": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number",
+            "unit": "degrees"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "placeX": {
+            "maximum": 150,
+            "minimum": -50,
+            "type": "number"
+          },
+          "placeY": {
+            "maximum": 150,
+            "minimum": -50,
+            "type": "number"
+          },
+          "size": {
+            "maximum": 200,
+            "minimum": 5,
+            "type": "number"
+          },
+          "width": {
+            "maximum": 50,
+            "minimum": 2,
+            "type": "number"
+          }
+        },
+        "group": "filter"
       },
       "rasterizeLayer": {
         "fields": {
@@ -19770,6 +19945,25 @@
                           },
                           "type": "array"
                         },
+                        "clefs": {
+                          "items": {
+                            "anyOf": [
+                              {
+                                "enum": [
+                                  "treble",
+                                  "bass",
+                                  "alto",
+                                  "tenor"
+                                ],
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "type": "array"
+                        },
                         "key": {
                           "required": true,
                           "type": "string"
@@ -22052,6 +22246,11 @@
           "set_track_clef"
         ],
         "fields": {
+          "bar": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
           "clef": {
             "anyOf": [
               {
@@ -22068,6 +22267,9 @@
               }
             ],
             "required": true
+          },
+          "section": {
+            "type": "string"
           },
           "track": {
             "required": true,
@@ -24889,6 +25091,13 @@
           },
           "path": {
             "required": true,
+            "type": "string"
+          },
+          "placement": {
+            "enum": [
+              "overCells",
+              "inCell"
+            ],
             "type": "string"
           },
           "sheet": {
@@ -31601,6 +31810,9 @@
       },
       "addRect": {
         "fields": {
+          "artboard": {
+            "type": "boolean"
+          },
           "fill": {
             "anyOf": [
               {
@@ -34890,6 +35102,9 @@
         "animated": {
           "type": "boolean"
         },
+        "artboards": {
+          "type": "boolean"
+        },
         "background": {
           "type": "string"
         },
@@ -34948,6 +35163,9 @@
             "folder",
             "single"
           ],
+          "type": "string"
+        },
+        "ids": {
           "type": "string"
         },
         "marks": {
@@ -35430,6 +35648,17 @@
       "params": {
         "blank": {
           "type": "string"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "object"
+            }
+          ]
         },
         "design_md": {
           "type": "string"

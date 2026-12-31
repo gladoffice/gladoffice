@@ -4,8 +4,9 @@ import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { isComposing } from '@gladoffice/ui/composing'
 import { pastePlainText } from '@gladoffice/ui/pasted-html'
 import { Editor } from '@tiptap/core'
+import { closeHistory } from '@tiptap/pm/history'
 import { DOMSerializer, type Node as PmNode } from '@tiptap/pm/model'
-import { NodeSelection, Plugin, TextSelection, type EditorState } from '@tiptap/pm/state'
+import { NodeSelection, Plugin, PluginKey, TextSelection, type EditorState } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import { t } from '../../i18n/locale'
 import {
@@ -66,11 +67,37 @@ export interface ProtectedContentEditor {
 }
 
 /** a new paragraph after the selected block, with the caret and `text` in it */
-function startLineBelow({ state, dispatch }: EditorView, text = '') {
-  const { tr, schema, selection } = state
+function lineBelow({ tr, schema, selection }: EditorState, text = '') {
   tr.insert(selection.to, schema.nodes.docParagraph!.create())
   tr.setSelection(TextSelection.create(tr.doc, selection.to + 1))
-  dispatch((text ? tr.insertText(text) : tr).scrollIntoView())
+  return (text ? tr.insertText(text) : tr).scrollIntoView()
+}
+
+/** the line made for a composition, until that ends with a text in it, and the state before */
+interface ComposedLine {
+  /** where its text starts: a mark recorded on the line replaces the place before it */
+  start: number
+  before: EditorState
+}
+const composedLine = new PluginKey<ComposedLine | null>('composedLine')
+
+/** Takes the line of a cancelled composition away as if it never was, also for Undo and Redo. */
+function dropEmptyLine(view: EditorView) {
+  if (view.isDestroyed || view.composing) return
+  const { tr, selection } = view.state
+  const line = composedLine.getState(view.state)
+  if (!line) return
+  tr.setMeta(composedLine, null)
+  if (!tr.doc.resolve(line.start).parent.content.size) {
+    const wasInLine = selection.from === line.start
+    tr.delete(line.start - 1, line.start + 1)
+    const { doc, selection: block } = line.before
+    if (tr.doc.eq(doc)) {
+      tr.setMeta('history$', { redo: false, historyState: Reflect.get(line.before, 'history$') })
+      if (wasInLine) tr.setSelection(NodeSelection.create(tr.doc, block.from))
+    } else tr.setMeta('addToHistory', false)
+  }
+  view.dispatch(tr)
 }
 
 /**
@@ -84,15 +111,37 @@ export function typingBesideBlock(): Plugin {
     selection.node.type.name === 'docProtected' &&
     selection.node.attrs.blockType !== 'image'
   return new Plugin({
+    key: composedLine,
+    state: {
+      init: () => null,
+      apply(tr, line: ComposedLine | null) {
+        const set = tr.getMeta(composedLine) as ComposedLine | null | undefined
+        if (set !== undefined || !line) return set ?? null
+        const { pos: start, deletedAcross } = tr.mapping.mapResult(line.start, -1)
+        return deletedAcross ? null : { ...line, start }
+      },
+    },
     props: {
       handleTextInput: (view, _from, _to, text) => {
         if (!isKept(view.state)) return false
-        startLineBelow(view, text)
+        view.dispatch(lineBelow(view.state, text))
         return true
       },
       handleDOMEvents: {
         compositionstart: (view) => {
-          if (isKept(view.state)) startLineBelow(view)
+          const before = view.state
+          if (!isKept(before)) return false
+          // one Undo step of its own with the text composed, however long that takes
+          const { input } = view as unknown as { input: { compositionID: number } }
+          const tr = lineBelow(before).setMeta('composition', input.compositionID)
+          view.dispatch(
+            closeHistory(tr.setMeta(composedLine, { start: tr.selection.from, before })),
+          )
+          return false
+        },
+        compositionend: (view) => {
+          // ProseMirror reads what the composition left on the page within 20 ms
+          if (composedLine.getState(view.state)) setTimeout(() => dropEmptyLine(view), 50)
           return false
         },
       },
@@ -214,7 +263,7 @@ export function wireProtectedInteractionMode(
     selectObject()
     // an arrow key goes on to the document, which moves from the selected block
     view.focus()
-    if (event.key === 'Enter') startLineBelow(view)
+    if (event.key === 'Enter') view.dispatch(lineBelow(view.state))
   }
 
   // a save commits what is typed and leaves it open; a document no longer edited here ends it

@@ -453,7 +453,6 @@ export default {
   importAnimations: 'Hoạt ảnh',
   importSlides: 'Chuyển tiếp và cài đặt trang chiếu',
   importObjects: 'Biểu đồ (nay là hình ảnh) và các đối tượng không được hỗ trợ',
-  importComments: 'Chuỗi nhận xét (được giữ trong tệp, không hiển thị)',
   agentDock: 'Trợ lý AI',
   agentDockOpen: 'Mở trợ lý AI',
   agentDockClose: 'Đóng trợ lý AI',
@@ -816,6 +815,8 @@ export default {
   versionHistory: 'Lịch sử phiên bản',
   versionHistoryMenu: 'Lịch sử phiên bản…',
   openFolderMenu: 'Mở thư mục…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'Chưa có phiên bản nào. Mỗi lần lưu tài liệu này, một phiên bản sẽ được giữ lại trên thiết bị này.',
   versionPreview: 'Xem trước',

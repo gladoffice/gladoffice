@@ -229,6 +229,12 @@ describe('gifWriter', () => {
     expect(delays.reduce((a, b) => a + b)).toBe(40)
   })
 
+  it('a GIF frame held longer than a delay holds is written again', () => {
+    const gif = gifWriter(4, 4, 1)
+    for (let n = 0; n < 700; n++) gif.add(frame(0))
+    expect(readGif(gif.finish()).delays).toEqual([0xffff, 70_000 - 0xffff])
+  })
+
   it('a GIF that plays once has no loop block', () => {
     const gif = gifWriter(4, 4, 15, false)
     for (const r of [0, 255]) gif.add(frame(r))

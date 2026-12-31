@@ -1,2 +1,2 @@
 // SPDX-License-Identifier: Apache-2.0
-export { truePeak } from '@gladoffice/music-core/true-peak'
+export { TRUE_PEAK_CONTEXT, truePeak } from '@gladoffice/music-core/true-peak'

@@ -6,7 +6,7 @@ import { loudness } from '../src/effects'
 import { mix } from '../src/mix'
 import { AudioDoc } from '../src/model'
 import { applyAudioOps } from '../src/ops'
-import { truePeak } from '../src/true-peak'
+import { TRUE_PEAK_CONTEXT, truePeak } from '../src/true-peak'
 import { noise, peak, sine } from './helpers'
 
 const RATE = 44100
@@ -43,6 +43,25 @@ describe('true peak', () => {
     const low = sine(100, 0.2, RATE, 0.5)
     expect(truePeak([low, low])).toBeCloseTo(0.5, 2)
     expect(truePeak([new Float32Array(100)])).toBe(0)
+  })
+
+  it('the pieces of a sound read the same true peak as the whole', () => {
+    // cut at its crests, where silence at the cut reads as a peak
+    const x = Float32Array.from({ length: 4800 }, (_, i) => Math.cos((2 * Math.PI * i) / 48))
+    const framed = new Float32Array(TRUE_PEAK_CONTEXT + x.length + TRUE_PEAK_CONTEXT)
+    framed.set(x, TRUE_PEAK_CONTEXT)
+    const peaks: number[] = []
+    for (let i = 0; i < x.length; i += 240)
+      peaks.push(
+        truePeak(
+          [framed.subarray(i, i + 240 + (i + 240 < x.length ? 1 : 2) * TRUE_PEAK_CONTEXT)],
+          true,
+        ),
+      )
+    expect(Math.max(...peaks)).toBe(truePeak([x]))
+    // inside the sound, away from its own start and end, a cosine of 1 peaks at 1
+    expect(Math.max(...peaks.slice(1, -1))).toBeLessThan(1.01)
+    expect(truePeak([x.subarray(240, 480)])).toBeGreaterThan(1.03)
   })
 
   it('loudnessMatch with a true-peak ceiling lands within 0.3 LU and under the ceiling on a peaky mix', async () => {

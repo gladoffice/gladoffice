@@ -722,6 +722,14 @@ fn index_worksheet_xml<R: std::io::BufRead>(
             {
                 page_print.over_then_down = attribute_value(&reader, &element, "pageOrder")?
                     .is_some_and(|value| value == "overThenDown");
+                page_print.first_page_number =
+                    if is_true(&attribute_value(&reader, &element, "useFirstPageNumber")?) {
+                        attribute_value(&reader, &element, "firstPageNumber")?
+                            .and_then(|value| value.parse::<i32>().ok())
+                            .filter(|value| value.abs() <= 32_767)
+                    } else {
+                        None
+                    };
                 page_print.orientation = attribute_value(&reader, &element, "orientation")?
                     .filter(|value| value == "portrait" || value == "landscape");
                 page_print.paper_size = attribute_value(&reader, &element, "paperSize")?
@@ -1539,6 +1547,7 @@ pub(crate) struct CellBuilder {
     raw_value: String,
     formula: String,
     array_ref: Option<String>,
+    has_metadata: bool,
     /// Formula inherited from a shared-formula master (`<f t="shared" si/>`).
     shared_follower: bool,
     inline_text: String,
@@ -1582,6 +1591,7 @@ impl CellBuilder {
             raw_value: String::new(),
             formula: String::new(),
             array_ref: None,
+            has_metadata: attribute_value(reader, element, "cm")?.is_some(),
             shared_follower: false,
             inline_text: String::new(),
             inline_runs: Vec::new(),
@@ -1666,6 +1676,7 @@ impl CellBuilder {
             row: self.row,
             column: self.column,
             value,
+            array_fixed: formula.is_some() && self.array_ref.is_some() && !self.has_metadata,
             array_ref: if formula.is_some() {
                 self.array_ref
             } else {

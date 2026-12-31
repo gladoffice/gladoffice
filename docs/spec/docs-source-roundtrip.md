@@ -455,13 +455,21 @@ keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
   shown when it was opened: a letter that stays keeps its run, a typed one goes where the text it
   replaces was, and beside a field it stands outside the field, in a run of its own if need be.
   Another title or another number leaves the number in its field. A page number is compared number
-  by number and goes whole into its field (2026-12-30). A line with new text keeps its place in a
-  field over several paragraphs, as a table of contents is. When the whole text is typed
-  anew, a letter that is alike by chance can leave text on both sides of the field.
+  by number and goes whole into its field (2026-12-30). A number that a field shows is found first,
+  and the text on each side of it is compared on its own (2026-12-31), as a letter or digit alike by
+  chance says nothing: it stands in what both texts have at their start or end; else a number typed
+  after the same words is the field's, or the old one when it is joined to that (`1.12`); else the same number, wherever it is; else the field is left
+  empty, as Word's Update Field can fill it (ours passes over an empty one), and what was typed
+  stands behind it. A caption with a new label,
+  a new number and a new title at once is of the last kind: which number is the field's cannot be
+  told from a year in the title. A line with new text keeps its place in a
+  field over several paragraphs, as a table of contents is.
   A block content control round such a paragraph stays as it is (2026-12-26). One the editor made
   (a table of contents) takes the text the same way (2026-12-30).
   - `a caption typed on after Insert Caption is saved, its number in its field`
   - `a line of an inserted table of contents takes its new title`
+  - `a caption typed anew, "%s" to "%s", keeps to the sides of its number`, and Update Field then
+    writes one number (`apps/docs/tests/caption-numbers.test.ts`)
   - `another page number stays whole in its field`
   - `a contents field goes on after a line that takes another page number`
   - `a caption with more words after its number keeps its SEQ result and bookmark`
@@ -723,6 +731,7 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   - `Enter inside a bookmarked paragraph leaves one bookmark over both halves, in the file too, and Go To lists it once`
   - `Backspace at the start of the next line gives the bookmark back as it was`
   - `a tracked join and a tracked split: Accept All and Reject All keep each bookmark once, on its words`
+  - `with Track Changes on, words typed over a paragraph break leave each bookmark its own words`
   - `Undo and Redo of joins, splits, cuts and pastes keep each bookmark on its words`
   - `joining header lines keeps a bookmark around both words`
   - `joining footnote paragraphs closes a bookmark at its surviving start`
@@ -754,7 +763,13 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   result). Comment
   markers between a cell's paragraphs are kept as bookmark markers are. A comment has one
   start (its first), end and reference (its last) in the saved body, so Enter inside its text
-  writes it once, and a range left without its start or end is not written. A comment the user deleted loses its markers at save
+  writes it once, and a range left without its start or end is not written. A block moved under
+  Track Changes (a table, a paragraph; by keys, a drag or an op) stands in the document twice, struck
+  and inserted, and so do its comments. The session goes on with the one comment; the save gives
+  every further place a copy of it with its replies, under ids of their own, as a cut and paste under
+  Track Changes does and as Word does (`separateMovedComments`), so that Accept and Reject of the
+  reopened file each leave a whole comment. A block that holds one end only leaves the range with
+  the struck one. A comment the user deleted loses its markers at save
   (`removeDeletedCommentMarkers`). A link the file wrote as a HYPERLINK field is written back
   with its original instruction while its target and tooltip stay the same. Quoted addresses
   and `\l "bookmark"` (with optional `\o "tip"`) become editable links. Other switches
@@ -783,6 +798,17 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   - `typing into a paragraph keeps a HYPERLINK field as a field`
   - `typing into a paragraph keeps a reference-only comment without a range`
   - `typing into a commented paragraph keeps the comment around its text`
+  - `apps/docs/tests/moved-comments.test.ts`: `<a table with a comment in a cell, …>, moved <down, up> by
+the <Here, Plain> block, keeps it when reopened` (Accept All, Reject All and Undo),
+    `a moved comment takes its replies along, each under an id of its own`,
+    `moved by one and then by another, every place has a whole comment`,
+    `a moved <table, paragraph> with one half settled (…) saves no range over both`,
+    `a table that holds one end of a comment leaves the range with the struck one`,
+    `a comment over text partly struck stays one`,
+    `a moved paragraph typed in once its <ins, del> half is settled (…) saves no range over both`,
+    `a reply without a mark in the text goes along with its moved comment`,
+    `a commented paragraph split in two like halves, the first deleted, keeps one comment`: parts
+    that stand together are one paragraph split, a moved block stands past another
   - `typing into the first paragraph of a comment over two paragraphs leaves it paired`
   - `typing into the last paragraph of a comment over two paragraphs leaves it paired`
   - `typing into a paragraph keeps a comment whose range holds no text`
