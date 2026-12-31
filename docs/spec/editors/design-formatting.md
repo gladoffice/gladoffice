@@ -431,7 +431,8 @@ stroke by stroke, to morph, or to look the same where its font is missing.
 - **Where:** the text's right-click menu, and the op `textToOutlines {id}` for the assistant, the
   CLI and MCP. One undo step; the text is no longer text, so nothing converts by itself.
 - **What it makes:** one shape, or a group of one shape for each text colour, in the text's place,
-  with its id, name, link, turn, opacity, outline, shadow, glow and time on the scene. Its
+  with its id, name, role, link, turn, opacity, outline, shadow, glow, time on the scene and
+  places at other widths. Its
   animations stay, except those that play letter by letter, word by word or by paragraph.
 - **How:** `fonts/glyph-outlines.ts` lays the text out with the suite's fontkit from the font files
   an export carries; the SVG editor's Convert to outlines uses the same module. In the app the
@@ -443,7 +444,7 @@ stroke by stroke, to morph, or to look the same where its font is missing.
   with more than one size.
 - Size budget: 450 source lines, without tests and the module taken from the SVG editor.
 - Acceptance: (`text/text-shapes.test.ts`) `a text becomes one shape where its letters were`, `each
-colour is a shape of its own in a group`, `a turned text keeps its place`, `letter effects go and
+colour is a shape of its own in a group`, `a turned text keeps its place`, `a right-to-left line begins at its right`, `the role and the other widths stay`, `letter effects go and
 the others stay`, `what cannot be outlined says why`; (`agent/outline-ops.test.ts`)
   `textToOutlines replaces the text, and refuses one changed in the same batch`;
   (`packages/cli/tests/design-outlines.test.ts`) `the CLI turns a text into shapes`; E2E

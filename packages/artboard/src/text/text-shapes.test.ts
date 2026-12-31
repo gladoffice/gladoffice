@@ -6,24 +6,25 @@ import { expect, it } from 'vitest'
 import { estimateLayouter } from '../agent/critic-layouter'
 import type { EmbeddedFont } from '../fonts/embed'
 import { fileShapes } from '../fonts/file-shapes'
+import { outliner } from '../fonts/glyph-outlines'
 import type { ElementAnimation, GroupElement, ShapeElement, TextElement } from '../types'
 import { createText } from '../utils/factory'
 import { keepsText } from './keeps-text'
 
 const HOSTED = join(import.meta.dirname, '../../../fonts/hosted')
-const inter = (): EmbeddedFont[] => {
-  const { faces, ranges } = JSON.parse(readFileSync(join(HOSTED, 'inter/faces.json'), 'utf8')) as {
+const facesOf = (slug: string, family: string): EmbeddedFont[] => {
+  const { faces, ranges } = JSON.parse(readFileSync(join(HOSTED, slug, 'faces.json'), 'utf8')) as {
     faces: { file: string; weight: [number, number]; italic?: boolean; r?: number }[]
     ranges: string[]
   }
   return faces.map((f) => ({
-    family: 'Inter',
+    family,
     path: f.file,
     weight: f.weight,
     ...(f.italic ? { italic: true } : {}),
     ...(f.r === undefined ? {} : { range: ranges[f.r] }),
     mime: 'font/woff2' as const,
-    bytes: new Uint8Array(readFileSync(join(HOSTED, 'inter', f.file))),
+    bytes: new Uint8Array(readFileSync(join(HOSTED, slug, f.file))),
   }))
 }
 const text = (over: Partial<TextElement> = {}) =>
@@ -37,7 +38,7 @@ const text = (over: Partial<TextElement> = {}) =>
     text: 'Hill',
     ...over,
   })
-const shapes = (el: TextElement) => fileShapes(inter(), estimateLayouter)(el)
+const shapes = (el: TextElement) => fileShapes(facesOf('inter', 'Inter'), estimateLayouter)(el)
 
 it('a text becomes one shape where its letters were', async () => {
   const made = (await shapes(text({ color: '#ff0000', name: 'Title' }))) as ShapeElement
@@ -79,6 +80,47 @@ it('a turned text keeps its place', async () => {
   expect(turned.rotation).toBe(180)
   expect(turned.x + turned.width / 2).toBeCloseTo(600 - (flat.x + flat.width / 2), 3)
   expect(turned.y + turned.height / 2).toBeCloseTo(200 - (flat.y + flat.height / 2), 3)
+})
+
+it('a right-to-left line begins at its right', async () => {
+  const outline = await outliner(facesOf('heebo', 'Heebo'))
+  const style = { family: 'Heebo', weight: 400, size: 80, spacing: 0 }
+  const both = await outline('אב גד', style)
+  const first = await outline('אב', style)
+  if ('missing' in both || 'missing' in first) throw new Error('no outlines')
+  const xs = (commands: typeof both.commands) =>
+    commands.flatMap(({ args }) => args.filter((_, k) => k % 2 === 0))
+  const move = both.width - first.width
+  const right = xs(both.commands).slice(-xs(first.commands).length)
+  xs(first.commands).forEach((x, i) => expect(right[i]).toBeCloseTo(x + move, 1))
+
+  // the same where the words are runs of their own
+  const made = (await fileShapes(
+    facesOf('heebo', 'Heebo'),
+    estimateLayouter,
+  )(
+    text({
+      text: 'אב גד',
+      fontFamily: 'Heebo',
+      color: '#ff0000',
+      paragraphs: [{ runs: [{ text: 'אב ' }, { text: 'גד', color: '#00ff00' }] }],
+    }),
+  )) as GroupElement
+  const [red, green] = made.children as ShapeElement[]
+  expect([red!.fill, green!.fill].sort()).toEqual(['#00ff00', '#ff0000'])
+  const at = (fill: string) => (red!.fill === fill ? red! : green!).x
+  expect(at('#ff0000')).toBeGreaterThan(at('#00ff00'))
+})
+
+it('the role and the other widths stay', async () => {
+  const made = (await shapes(
+    text({ role: 'title', responsive: { phone: { x: 10, y: 20, fontSize: 40, align: 'left' } } }),
+  )) as ShapeElement
+  expect(made.role).toBe('title')
+  const { phone } = made.responsive!
+  expect(phone!.width).toBeCloseTo(made.width / 2, 3)
+  expect(phone!.x).toBeCloseTo(10 + (made.x - 100) / 2, 3)
+  expect(phone).not.toHaveProperty('align')
 })
 
 it('letter effects go and the others stay', async () => {

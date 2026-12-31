@@ -3482,7 +3482,8 @@ lines with the desktop part, tests not counted; all of it loads on use.
     (a caret, a clock) is nothing; one of more than a fifth of the picture (a page turned, a
     window opened, scrolling) is a change of view; else its place is where most of it is.
   - The desktop app reads the pointer (Electron's `screen`) ten times a second while a whole
-    screen is recorded, and uses that. It knows no window's place, and no pointer over other
+    screen is recorded, and uses that; when the pointer never moved (typing), the recording is
+    watched. It knows no window's place, and no pointer over other
     programs on Wayland or behind macOS's own picker: there the recording is watched as in a
     browser. The pointer's clicks are not known; nothing is installed to hear them.
   - From these marks (`video/action-zooms.ts`): marks that stay within 45 % of the picture's width
@@ -3504,7 +3505,7 @@ after it`, `the zoomed element covers its own box, also for a place at the edge`
 from place to place when there is no time to zoom out`, `a zoom at the scene's end stays until
 the cut`, `more places than a step holds go on in the next one`;
 (`video/action-zooms.test.ts`) `typing in one place is one zoom, from its first change to a moment
-after the last`, `a pointer that only passes gives no zoom`, `a change of view ends the zoom`,
+after the last`, `a pointer that only passes gives no zoom`, `one change by itself gives no zoom`, `a change of view ends the zoom`,
 `two places far apart are two stops the camera has time to reach`, `a caret and a clock are nothing,
 a turned page is a change of view`, `the place of a change is where most of it is`;
 (`media/screenRecording.test.ts`) `a recording ends by itself at its limit`;
@@ -3513,7 +3514,7 @@ voice on its lane`, `a scene that holds something stays, and the recording is th
 (`components/dialogs/record-screen.test.ts`) `Record asks for the screen first, then the
 microphone, and only for what was chosen`, `a microphone refused ends the sharing and says so`,
 `the recording lands in one undo step and its zooms in another`, `a recording the video cannot take
-is offered as files`, `on the desktop the zooms follow the pointer`, `closing the editor lets every device go`;
+is offered as files`, `on the desktop the zooms follow the pointer`, `typing with a still pointer is found in the picture`, `a voice that cannot be read leaves the recording`, `closing the editor lets every device go`;
 (`agent/video-zoom.test.ts`) `zoomPath zooms in on each place and replaces what it wrote before`,
 `zoomPath refuses places that overlap or leave the scene`; E2E (`e2e/web/record-screen.spec.ts`, a
 drawn canvas for the screen): `a recorded screen is a scene that zooms in on what changed`.

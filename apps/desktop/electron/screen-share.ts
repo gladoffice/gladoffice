@@ -44,8 +44,10 @@ export class ScreenShare<S extends ShareSource> {
     this.#chosen = null
     const { host } = this
     const sources = await host.sources()
-    // Wayland's own picker has asked already, and gives what was chosen in it
-    const source = host.wayland ? (sources[0] ?? null) : await host.choose(sources)
+    if (!sources.length) return null
+    // Wayland's own picker has asked already, and gives the one thing chosen in it
+    const asked = host.wayland && sources.length === 1
+    const source = asked ? sources[0]! : await host.choose(sources)
     if (source?.id.startsWith('screen:') && source.display_id && !host.wayland)
       this.#chosen = { display: source.display_id, at: Date.now() }
     return source

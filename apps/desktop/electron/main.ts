@@ -301,6 +301,7 @@ function createWindow(): void {
     recent.heard = false
     guard.pageLoading()
     embeds.end()
+    share?.stop()
     menuPaste.pageLoading()
     addon?.pageLoading()
     agents?.pageLoading()

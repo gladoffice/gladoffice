@@ -26,6 +26,11 @@ it('a pointer that only passes gives no zoom', () => {
   expect(stops[0]!.x).toBeGreaterThan(70)
 })
 
+it('one change by itself gives no zoom', () => {
+  expect(zoomStops([mark(3000, 0.2, 0.2)], 20_000)).toEqual([])
+  expect(zoomStops([mark(3000, 0.2, 0.2), mark(3500, 0.2, 0.2)], 20_000)).toEqual([])
+})
+
 it('a change of view ends the zoom', () => {
   const typing = every(1000, 4000, 500, (ms) => mark(ms, 0.2, 0.2))
   expect(zoomStops([...typing, { at: 4500 }], 20_000)).toMatchObject([{ at: 1000, until: 4500 }])

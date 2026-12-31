@@ -15,10 +15,11 @@ import {
   type PathCommand,
 } from '../fonts/glyph-outlines'
 import { cssFont } from '../keep/fit'
-import type { ElementBase, GroupElement, ShapeElement, TextElement } from '../types'
+import type { ElementBase, GroupElement, Responsive, ShapeElement, TextElement } from '../types'
 import { createGroup, createShape } from '../utils/factory'
 import { rectCenter, rotatePoint, unionRects, type Rect } from '../utils/geometry'
 import { fitted } from './autofit'
+import { runsLeft } from './keeps-text'
 import { cased } from './warp'
 import {
   firstFamily,
@@ -121,6 +122,7 @@ const KEPT = [
   'time',
   'motionBlur',
   'layout',
+  'role',
 ] as const satisfies readonly (keyof ElementBase)[]
 
 /** the text as one shape, or a group of one for each colour; the family without a glyph */
@@ -141,9 +143,12 @@ export async function textShapes(
     }
     const whole = drawn.reduce((w, d) => w + d.made.width, 0)
     const shift = line.anchor === 'middle' ? -whole / 2 : line.anchor === 'end' ? -whole : 0
-    let pen = 0
+    // pieces that follow each other: a right-to-left line ends at its left
+    const flows = drawn.some(({ segment }) => segment.flow)
+    if (flows && runsLeft(line.segments.map((s) => s.text).join(''))) drawn.reverse()
+    let pen = (line.segments[0]?.x ?? 0) + shift
     for (const { made, segment, color } of drawn) {
-      if (!segment.flow) pen = segment.x + shift
+      if (!flows) pen = segment.x + shift
       const into = colours.get(color) ?? []
       colours.set(color, into)
       for (const { command, args } of made.commands)
@@ -190,11 +195,28 @@ export async function textShapes(
   made.id = box.id
   for (const key of KEPT) if (box[key] !== undefined) Object.assign(made, { [key]: box[key] })
   if (made.type === 'shape' && box.blend) made.blend = box.blend
+  if (box.responsive) made.responsive = narrower(box, made)
   setEffects(
     made,
     effectsOf(made).filter((a) => !TEXT_ONLY.has(a.effect) && !a.byParagraph && !a.split),
   )
   return made
+}
+
+/** the text's other widths: where a width moves the box or sets its size, the shape follows */
+function narrower(box: TextElement, made: ShapeElement | GroupElement): Responsive {
+  const out: Responsive = {}
+  for (const [at, own] of Object.entries(box.responsive ?? {})) {
+    const { fontSize, align: _align, lineHeight: _line, width: _w, height: _h, ...kept } = own
+    const k = fontSize && made.type === 'shape' ? fontSize / box.fontSize : 1
+    out[at as keyof Responsive] = {
+      ...kept,
+      ...(own.x === undefined ? {} : { x: own.x + (made.x - box.x) * k }),
+      ...(own.y === undefined ? {} : { y: own.y + (made.y - box.y) * k }),
+      ...(k === 1 ? {} : { width: made.width * k, height: made.height * k }),
+    }
+  }
+  return out
 }
 
 function bounds(commands: PathCommand[]): Rect | null {

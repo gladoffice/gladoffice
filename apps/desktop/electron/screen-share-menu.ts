@@ -42,7 +42,11 @@ export function shareScreen(session: Session, window: () => BrowserWindow) {
     choose: (sources) => choose(window(), sources),
     bounds: (display) => screen.getAllDisplays().find(({ id }) => String(id) === display)?.bounds,
     pointer: () => screen.getCursorScreenPoint(),
-    wayland: process.platform === 'linux' && !!process.env.WAYLAND_DISPLAY,
+    // the display's name alone is also set where the app itself runs on X11
+    wayland:
+      process.platform === 'linux' &&
+      !!process.env.WAYLAND_DISPLAY &&
+      process.env.XDG_SESSION_TYPE === 'wayland',
   })
   session.setDisplayMediaRequestHandler(
     (request, callback) =>
@@ -52,8 +56,11 @@ export function shareScreen(session: Session, window: () => BrowserWindow) {
           callback(
             video && {
               video,
-              // Chromium records the computer's sound on Windows only
-              ...(request.audioRequested && process.platform === 'win32'
+              // Chromium records the computer's sound on Windows only, and all of it: not with a
+              // window, whose sound alone is meant
+              ...(request.audioRequested &&
+              process.platform === 'win32' &&
+              video.id.startsWith('screen:')
                 ? { audio: 'loopback' as const }
                 : {}),
             },

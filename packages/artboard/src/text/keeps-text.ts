@@ -5,6 +5,10 @@ import { resolveStyle, textParagraphs } from './runs'
 const RTL = /[\p{Script=Arabic}\p{Script=Hebrew}]/u
 const LTR = /[\p{L}\p{N}]/gu
 
+/** the text has right-to-left letters and no others, nor figures: its line runs one way */
+export const runsLeft = (text: string) =>
+  RTL.test(text) && (text.match(LTR) ?? []).every((c) => RTL.test(c))
+
 /** why the text box stays text, or null */
 export function keepsText(el: TextElement): string | null {
   if (!el.text.trim()) return 'it is empty'
@@ -19,7 +23,7 @@ export function keepsText(el: TextElement): string | null {
       return 'underlined, struck, highlighted, raised or lowered text has no outlines yet'
   }
   const { text } = el
-  if (RTL.test(text) && (text.match(LTR) ?? []).some((c) => !RTL.test(c)))
+  if (RTL.test(text) && !runsLeft(text))
     return 'text that mixes writing directions has no outlines yet'
   return null
 }

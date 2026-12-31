@@ -16,16 +16,16 @@ export async function watchClip(file: Blob): Promise<ActionMark[]> {
     if (!track || !(await track.canDecode())) return []
     const marks: ActionMark[] = []
     let before: Uint8ClampedArray | undefined
-    let next = 0
-    for await (const { canvas, timestamp } of new CanvasSink(track, {
-      ...WATCH,
-      fit: 'fill',
-      poolSize: 1,
-    }).canvases()) {
-      const at = timestamp * 1000
-      if (at < next) continue
-      next = at + EVERY
-      const context = canvas.getContext('2d') as CanvasRenderingContext2D
+    // a screen at rest has no frames: asked for by time, a change is dated when it came and not
+    // when the rest before it began
+    const end = (await track.computeDuration()) * 1000
+    const times = Array.from({ length: Math.ceil(end / EVERY) }, (_, i) => i * EVERY)
+    const sink = new CanvasSink(track, { ...WATCH, fit: 'fill', poolSize: 1 })
+    let k = 0
+    for await (const frame of sink.canvasesAtTimestamps(times.map((ms) => ms / 1000))) {
+      const at = times[k++]!
+      if (!frame) continue
+      const context = frame.canvas.getContext('2d') as CanvasRenderingContext2D
       const { data } = context.getImageData(0, 0, WATCH.width, WATCH.height)
       const mark = before && changeBetween(before, data, at)
       if (mark) marks.push(mark)

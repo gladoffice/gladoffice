@@ -9,6 +9,7 @@ import { effectsOf } from '../../animation/effects'
 import { createMedia } from '../../media/media'
 import { editor } from '../../store/editorStore.svelte'
 import { FakeRecorder, fakeRecorder, fakeStream } from '../../talk/fake-recorder'
+import { Takes } from '../../talk/takes'
 import type { ActionMark } from '../../video/action-zooms'
 import { closeEditor, openEditor, stubBrowser } from '../test-editor'
 import { ui } from '../uiState.svelte'
@@ -164,6 +165,31 @@ it('on the desktop the zooms follow the pointer', async () => {
     'screen_pointer_start',
     'screen_pointer_stop',
   ])
+})
+
+it('typing with a still pointer is found in the picture', async () => {
+  clip.marks = Array.from({ length: 8 }, (_, i) => ({
+    at: 2000 + i * 500,
+    box: [0.2, 0.2, 0.25, 0.22],
+  }))
+  await openEditor([], { kind: 'video', width: 1920, height: 1080 })
+  vi.stubGlobal('gladofficeDesktop', {
+    invoke: async (command: string) => (command === 'screen_pointer_start' ? true : []),
+    on: () => () => {},
+  })
+  await record()
+  await stopAt(9000)
+  await vi.waitFor(() => expect(effectsOf(elements()[0]!)).toHaveLength(1))
+})
+
+it('a voice that cannot be read leaves the recording', async () => {
+  await openEditor([], { kind: 'video', width: 1920, height: 1080 })
+  vi.spyOn(Takes.prototype, 'clips').mockRejectedValue(new Error('unreadable'))
+  await record({ voice: true })
+  await stopAt(4000)
+  await vi.waitFor(() => expect(elements()).toHaveLength(1))
+  expect(editor.doc.audio ?? []).toHaveLength(0)
+  expect(ui.recording).toBeNull()
 })
 
 it('a recording the video cannot take is offered as files', async () => {

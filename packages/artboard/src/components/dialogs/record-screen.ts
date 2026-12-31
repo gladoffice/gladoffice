@@ -102,12 +102,15 @@ export async function recordScene(
       at,
       box: [x, y, x, y],
     }))
-    const sound = (await voices?.clips(length)) ?? []
-    const picture = (await pictures?.clips(length)) ?? []
     // the editor closed meanwhile (ui.reset): the recording is dropped
     if (ui.recording !== recording) return
     ui.recording = null
     if (!file) return
+    // the screen's recording is kept whatever becomes of the voice and the camera
+    const clips = (takes: Takes | undefined, message: string) =>
+      takes?.clips(length).catch(() => (toast(message), [])) ?? []
+    const sound = await clips(voices, t('The microphone could not be used.'))
+    const picture = await clips(pictures, t('The camera could not be used.'))
     const media = videoFull(editor.doc) ? null : await importMedia(file, editor.doc.width)
     if (!media) return await offerAll(saveExport, file, sound, picture)
     let scene = ''
@@ -121,7 +124,7 @@ export async function recordScene(
   } finally {
     ended?.()
   }
-  if (zoom) await addZooms(landed, marks ?? (await watch(file)), length)
+  if (zoom) await addZooms(landed, marks?.length ? marks : await watch(file), length)
 }
 
 /** a recording that cannot be decoded has no marks */

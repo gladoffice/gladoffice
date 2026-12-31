@@ -9,6 +9,7 @@ import { inRange } from '@gladoffice/fonts'
 import { fallbackRuns } from '@gladoffice/fonts/fallback'
 import { woff2ToSfnt } from '@gladoffice/fonts/woff2'
 import { loadFontkit } from '@gladoffice/pdf-text/faces'
+import { runsLeft } from '../text/keeps-text'
 import type { EmbeddedFont } from './embed'
 
 /** What this module reads of a fontkit font (the shipped typings leave some of it out). */
@@ -136,6 +137,8 @@ export async function outliner(fonts: EmbeddedFont[]): Promise<Outliner> {
         else runs.push({ font, text: char })
       }
     }
+    // fontkit turns the letters of a run round, not the runs
+    if (runsLeft(text)) runs.reverse()
     const { spacing } = style
     const commands: PathCommand[] = []
     let pen = 0

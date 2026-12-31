@@ -55,8 +55,8 @@ export function zoomStops(marks: readonly ActionMark[], length: number): ZoomSto
     }
   }
   const stops: ZoomStop[] = []
-  for (const { from, end, box } of places) {
-    if (end - from < LEAST) continue
+  for (const { from, last, end, box } of places) {
+    if (last - from < LEAST) continue
     const before = stops.at(-1)
     // the one before keeps its least time, then the camera needs its way
     if (before) before.until = Math.min(before.until, Math.max(before.at + LEAST, from - ZOOM_MOVE))
