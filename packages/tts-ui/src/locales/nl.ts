@@ -25,6 +25,8 @@ export default {
   retry: 'Opnieuw proberen',
   missing: 'Spraak is niet beschikbaar in deze versie.',
   download: 'Voor spraak is eenmalig een download van {size} nodig.',
+  robotVoice: 'Robot voice',
+  robotNoDownload: 'Robot voice needs no download.',
   downloading: 'Downloaden… {percent}%',
   generating: 'Spraak genereren…',
   downloadFailed: 'Het downloaden is mislukt. Controleer de verbinding en probeer het opnieuw.',

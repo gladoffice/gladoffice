@@ -25,6 +25,8 @@ export default {
   retry: 'Zkusit znovu',
   missing: 'Řeč není v tomto sestavení k dispozici.',
   download: 'Řeč vyžaduje jednorázové stažení {size}.',
+  robotVoice: 'Robot voice',
+  robotNoDownload: 'Robot voice needs no download.',
   downloading: 'Stahování… {percent}%',
   generating: 'Generování řeči…',
   downloadFailed: 'Stahování se nezdařilo. Zkontrolujte připojení a zkuste to znovu.',

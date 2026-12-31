@@ -25,6 +25,8 @@ export default {
   retry: 'Повторить',
   missing: 'Синтез речи недоступен в этой сборке.',
   download: 'Для синтеза речи нужно один раз загрузить {size}.',
+  robotVoice: 'Robot voice',
+  robotNoDownload: 'Robot voice needs no download.',
   downloading: 'Загрузка… {percent}%',
   generating: 'Синтез речи…',
   downloadFailed: 'Не удалось загрузить. Проверьте подключение и повторите попытку.',

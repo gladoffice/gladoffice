@@ -25,6 +25,8 @@ export default {
   retry: '再試行',
   missing: 'このバージョンでは合成音声を利用できません。',
   download: '合成音声には、初回のみ{size}のダウンロードが必要です。',
+  robotVoice: 'Robot voice',
+  robotNoDownload: 'Robot voice needs no download.',
   downloading: 'ダウンロード中…{percent}%',
   generating: '合成音声を生成中…',
   downloadFailed: 'ダウンロードに失敗しました。接続を確認して、もう一度お試しください。',

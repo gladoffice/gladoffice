@@ -25,6 +25,8 @@ export default {
   retry: '重试',
   missing: '此版本不支持语音。',
   download: '语音功能需要一次性下载{size}。',
+  robotVoice: 'Robot voice',
+  robotNoDownload: 'Robot voice needs no download.',
   downloading: '正在下载…{percent}%',
   generating: '正在生成语音…',
   downloadFailed: '下载失败。请检查网络连接后重试。',

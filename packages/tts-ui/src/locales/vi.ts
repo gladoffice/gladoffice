@@ -25,6 +25,8 @@ export default {
   retry: 'Thử lại',
   missing: 'Giọng nói không khả dụng trong phiên bản này.',
   download: 'Giọng nói cần tải xuống một lần với dung lượng {size}.',
+  robotVoice: 'Robot voice',
+  robotNoDownload: 'Robot voice needs no download.',
   downloading: 'Đang tải xuống… {percent}%',
   generating: 'Đang tạo giọng nói…',
   downloadFailed: 'Tải xuống không thành công. Hãy kiểm tra kết nối rồi thử lại.',

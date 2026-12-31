@@ -25,6 +25,8 @@ export default {
   retry: '다시 시도',
   missing: '이 버전에서는 합성 음성을 사용할 수 없습니다.',
   download: '합성 음성에는 처음 한 번 {size} 다운로드가 필요합니다.',
+  robotVoice: 'Robot voice',
+  robotNoDownload: 'Robot voice needs no download.',
   downloading: '다운로드 중… {percent}%',
   generating: '합성 음성을 생성하는 중…',
   downloadFailed: '다운로드하지 못했습니다. 연결을 확인하고 다시 시도하세요.',

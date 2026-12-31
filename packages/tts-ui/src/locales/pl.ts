@@ -25,6 +25,8 @@ export default {
   retry: 'Spróbuj ponownie',
   missing: 'Mowa nie jest dostępna w tej wersji.',
   download: 'Mowa wymaga jednorazowego pobrania {size}.',
+  robotVoice: 'Robot voice',
+  robotNoDownload: 'Robot voice needs no download.',
   downloading: 'Pobieranie… {percent}%',
   generating: 'Generowanie mowy…',
   downloadFailed: 'Pobieranie nie powiodło się. Sprawdź połączenie i spróbuj ponownie.',

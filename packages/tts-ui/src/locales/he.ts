@@ -25,6 +25,8 @@ export default {
   retry: 'ניסיון חוזר',
   missing: 'הדיבור אינו זמין בגרסה זו.',
   download: 'יצירת דיבור דורשת הורדה חד־פעמית של {size}.',
+  robotVoice: 'Robot voice',
+  robotNoDownload: 'Robot voice needs no download.',
   downloading: 'מתבצעת הורדה… {percent}%',
   generating: 'יוצר דיבור…',
   downloadFailed: 'ההורדה נכשלה. בדוק את החיבור ונסה שוב.',

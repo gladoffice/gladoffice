@@ -25,6 +25,8 @@ export default {
   retry: 'ลองอีกครั้ง',
   missing: 'ใช้เสียงพูดไม่ได้ในเวอร์ชันนี้',
   download: 'เสียงพูดต้องดาวน์โหลดไฟล์ขนาด {size} เพียงครั้งเดียว',
+  robotVoice: 'Robot voice',
+  robotNoDownload: 'Robot voice needs no download.',
   downloading: 'กำลังดาวน์โหลด… {percent}%',
   generating: 'กำลังสร้างเสียงพูด…',
   downloadFailed: 'ดาวน์โหลดไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง',

@@ -25,6 +25,8 @@ export default {
   retry: 'Erneut versuchen',
   missing: 'Die Sprachausgabe ist in dieser Version nicht verfügbar.',
   download: 'Für die Sprachausgabe ist einmalig ein Download von {size} nötig.',
+  robotVoice: 'Robot voice',
+  robotNoDownload: 'Robot voice needs no download.',
   downloading: 'Wird heruntergeladen… {percent}%',
   generating: 'Sprachausgabe wird erzeugt…',
   downloadFailed: 'Der Download ist fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.',

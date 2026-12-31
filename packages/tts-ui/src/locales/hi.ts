@@ -25,6 +25,8 @@ export default {
   retry: 'फिर कोशिश करें',
   missing: 'इस बिल्ड में स्पीच उपलब्ध नहीं है।',
   download: 'स्पीच के लिए एक बार {size} डाउनलोड करना होगा।',
+  robotVoice: 'Robot voice',
+  robotNoDownload: 'Robot voice needs no download.',
   downloading: 'डाउनलोड हो रहा है… {percent}%',
   generating: 'स्पीच बनाई जा रही है…',
   downloadFailed: 'डाउनलोड विफल रहा। कनेक्शन जाँचें और फिर कोशिश करें।',

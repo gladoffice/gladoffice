@@ -25,6 +25,8 @@ export default {
   retry: 'Coba lagi',
   missing: 'Ucapan tidak tersedia di versi ini.',
   download: 'Ucapan memerlukan unduhan satu kali sebesar {size}.',
+  robotVoice: 'Robot voice',
+  robotNoDownload: 'Robot voice needs no download.',
   downloading: 'Mengunduh… {percent}%',
   generating: 'Membuat ucapan…',
   downloadFailed: 'Unduhan gagal. Periksa koneksi, lalu coba lagi.',

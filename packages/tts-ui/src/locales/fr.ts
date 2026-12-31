@@ -25,6 +25,8 @@ export default {
   retry: 'Réessayer',
   missing: 'La synthèse vocale n’est pas disponible dans cette version.',
   download: 'La synthèse vocale nécessite un téléchargement unique de {size}.',
+  robotVoice: 'Robot voice',
+  robotNoDownload: 'Robot voice needs no download.',
   downloading: 'Téléchargement… {percent} %',
   generating: 'Génération de la synthèse vocale…',
   downloadFailed: 'Le téléchargement a échoué. Vérifiez la connexion et réessayez.',
