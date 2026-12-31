@@ -954,6 +954,7 @@ export const hi = {
   ribbonHeightAtLeast: 'कम से कम',
   ribbonHeightExactly: 'ठीक',
   ribbonAllowRowBreak: 'पंक्ति को पृष्ठों में विभाजित होने दें',
+  ribbonTableRightToLeft: 'Columns from right to left',
   ribbonPreviousRow: 'पिछली पंक्ति',
   ribbonNextRow: 'अगली पंक्ति',
   ribbonRowN: 'पंक्ति {n}',

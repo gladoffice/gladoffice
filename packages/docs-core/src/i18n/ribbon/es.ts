@@ -964,6 +964,7 @@ export const es = {
   ribbonHeightAtLeast: 'Mínimo',
   ribbonHeightExactly: 'Exacto',
   ribbonAllowRowBreak: 'Permitir dividir las filas entre páginas',
+  ribbonTableRightToLeft: 'Columns from right to left',
   ribbonPreviousRow: 'Fila anterior',
   ribbonNextRow: 'Fila siguiente',
   ribbonRowN: 'Fila {n}',

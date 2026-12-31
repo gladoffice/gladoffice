@@ -956,6 +956,7 @@ export const pl = {
   ribbonHeightAtLeast: 'Co najmniej',
   ribbonHeightExactly: 'Dokładnie',
   ribbonAllowRowBreak: 'Zezwalaj na dzielenie wiersza między stronami',
+  ribbonTableRightToLeft: 'Columns from right to left',
   ribbonPreviousRow: 'Poprzedni wiersz',
   ribbonNextRow: 'Następny wiersz',
   ribbonRowN: 'Wiersz {n}',

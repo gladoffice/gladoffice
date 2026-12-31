@@ -957,6 +957,7 @@ export const ru = {
   ribbonHeightAtLeast: 'Минимум',
   ribbonHeightExactly: 'Точно',
   ribbonAllowRowBreak: 'Разрешить перенос строки на следующую страницу',
+  ribbonTableRightToLeft: 'Columns from right to left',
   ribbonPreviousRow: 'Предыдущая строка',
   ribbonNextRow: 'Следующая строка',
   ribbonRowN: 'Строка {n}',

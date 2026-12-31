@@ -963,6 +963,7 @@ export const de = {
   ribbonHeightAtLeast: 'Mindestens',
   ribbonHeightExactly: 'Genau',
   ribbonAllowRowBreak: 'Zeilenumbruch über Seiten zulassen',
+  ribbonTableRightToLeft: 'Columns from right to left',
   ribbonPreviousRow: 'Vorherige Zeile',
   ribbonNextRow: 'Nächste Zeile',
   ribbonRowN: 'Zeile {n}',

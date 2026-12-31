@@ -956,6 +956,7 @@ export const ms = {
   ribbonHeightAtLeast: 'Sekurang-kurangnya',
   ribbonHeightExactly: 'Tepat',
   ribbonAllowRowBreak: 'Benarkan baris berpecah merentas halaman',
+  ribbonTableRightToLeft: 'Columns from right to left',
   ribbonPreviousRow: 'Baris Sebelumnya',
   ribbonNextRow: 'Baris Seterusnya',
   ribbonRowN: 'Baris {n}',

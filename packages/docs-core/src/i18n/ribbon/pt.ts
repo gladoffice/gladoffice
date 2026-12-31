@@ -956,6 +956,7 @@ export const pt = {
   ribbonHeightAtLeast: 'No mínimo',
   ribbonHeightExactly: 'Exatamente',
   ribbonAllowRowBreak: 'Permitir quebra de linha entre páginas',
+  ribbonTableRightToLeft: 'Columns from right to left',
   ribbonPreviousRow: 'Linha anterior',
   ribbonNextRow: 'Próxima linha',
   ribbonRowN: 'Linha {n}',

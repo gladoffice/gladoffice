@@ -258,6 +258,18 @@ it('Svelte table properties preserves AutoFit, alignment, float settings and mar
   expect(view.editor.state.doc.toJSON()).toEqual(original)
 })
 
+it('Table Properties reverses the columns, and Undo turns them back', () => {
+  const view = properties()
+  const box = field(view.target, 'ribbonTableRightToLeft')
+  expect(box.checked).toBe(false)
+  click(box)
+  click(button(view.target, 'ribbonOk'))
+  expect(view.editor.getAttributes('docTable').bidiVisual).toBe(true)
+  expect(view.editor.view.dom.querySelector('table')!.dir).toBe('rtl')
+  view.editor.commands.undo()
+  expect(view.editor.getAttributes('docTable').bidiVisual).toBe(false)
+})
+
 it('Svelte table properties commits row and column navigation independently', () => {
   const view = properties('row')
   click(field(view.target, 'ribbonRowSpecifyHeight'))

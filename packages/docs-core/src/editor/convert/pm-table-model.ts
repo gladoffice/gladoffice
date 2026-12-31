@@ -23,6 +23,7 @@ export function tableStructureSignature(table: PmNode): string {
     cellMarEdited: table.attrs?.cellMarEdited ?? false,
     tblStyle: table.attrs?.tblStyleId ?? null,
     tblAlign: table.attrs?.tblAlign ?? null,
+    bidiVisual: table.attrs?.bidiVisual ?? false,
     tblFloat: table.attrs?.tblFloat ?? null,
     tblFloatXTwips: table.attrs?.tblFloatXTwips ?? null,
     tblFloatYTwips: table.attrs?.tblFloatYTwips ?? null,
@@ -584,7 +585,7 @@ export function pmTableToModel(table: PmNode): TableModel {
       : isNew && table.attrs?.borders
         ? { borders: table.attrs.borders as NonNullable<TableModel['borders']> }
         : {}),
-    ...(table.attrs?.bidiVisual ? { bidiVisual: true } : {}),
+    ...(table.attrs?.bidiVisual || !isNew ? { bidiVisual: !!table.attrs?.bidiVisual } : {}),
     // null (cleared) → '' removes explicitly; undefined leaves it alone
     ...(tblStyleAttr !== undefined ? { tblStyleId: tblStyleAttr ?? '' } : {}),
     // explicit only when set ('left' = remove w:jc); null leaves the original

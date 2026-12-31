@@ -80,4 +80,5 @@ the CLI writes after such a paragraph or table, including after saving and reope
 `a table after a right-to-left paragraph begins at the right`
 (`packages/docs-core/tests/run-sides.test.ts`). At the very start of the document the block that
 stood there says: `a table that replaces a right-to-left paragraph at the start begins at the right`.
-A table that is rewritten keeps its own side.
+A table that is rewritten keeps its own side. Table Properties changes the side of an existing
+table (docs-table-tabs-ui.md).

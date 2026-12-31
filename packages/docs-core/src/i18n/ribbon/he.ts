@@ -940,6 +940,7 @@ export const he = {
   ribbonHeightAtLeast: 'לפחות',
   ribbonHeightExactly: 'בדיוק',
   ribbonAllowRowBreak: 'אפשר לשורה להתפצל בין עמודים',
+  ribbonTableRightToLeft: 'Columns from right to left',
   ribbonPreviousRow: 'השורה הקודמת',
   ribbonNextRow: 'השורה הבאה',
   ribbonRowN: 'שורה {n}',

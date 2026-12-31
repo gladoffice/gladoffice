@@ -57,6 +57,8 @@ export interface TableValue {
   align: TableAlign
   wrap: TableWrapMode
   floatSuppressed: boolean
+  /** the first column at the right */
+  rightToLeft: boolean
   positionXCm: number
   positionYCm: number
   distanceCm: number
@@ -82,6 +84,7 @@ export function tableValueOf(attrs: Record<string, unknown>): TableValue {
     autoFit:
       attrs.tblAutoFit === 'contents' || attrs.tblAutoFit === 'window' ? attrs.tblAutoFit : 'fixed',
     align: attrs.tblAlign === 'center' || attrs.tblAlign === 'right' ? attrs.tblAlign : 'left',
+    rightToLeft: attrs.bidiVisual === true,
     wrap,
     floatSuppressed: attrs.tblFloatSuppressed === true,
     positionXCm: cmOf(attrs.tblFloatXTwips),
@@ -94,7 +97,7 @@ export function tableValueOf(attrs: Record<string, unknown>): TableValue {
   }
 }
 
-export type TableGroup = 'autoFit' | 'align' | 'wrap' | 'margins'
+export type TableGroup = 'autoFit' | 'align' | 'rightToLeft' | 'wrap' | 'margins'
 
 /** writes only the touched groups; the width measurement mirrors the ribbon's AutoFit path */
 export function applyTableValue(
@@ -112,6 +115,7 @@ export function applyTableValue(
   if (touched.has('autoFit')) run(setTableAutoFit(value.autoFit, sectionContentWidthPx))
   const patch: Record<string, unknown> = {}
   if (touched.has('align')) patch.tblAlign = value.align
+  if (touched.has('rightToLeft')) patch.bidiVisual = value.rightToLeft
   if (touched.has('margins')) {
     const twips = (cm: number) => Math.max(0, Math.round(cm * TWIPS_PER_CM))
     patch.cellMar = {

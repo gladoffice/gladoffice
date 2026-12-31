@@ -947,6 +947,7 @@ export const ar = {
   ribbonHeightAtLeast: 'على الأقل',
   ribbonHeightExactly: 'بالضبط',
   ribbonAllowRowBreak: 'السماح بتقسيم الصف عبر الصفحات',
+  ribbonTableRightToLeft: 'Columns from right to left',
   ribbonPreviousRow: 'الصف السابق',
   ribbonNextRow: 'الصف التالي',
   ribbonRowN: 'الصف {n}',

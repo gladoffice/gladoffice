@@ -956,6 +956,7 @@ export const id = {
   ribbonHeightAtLeast: 'Minimal',
   ribbonHeightExactly: 'Tepat',
   ribbonAllowRowBreak: 'Izinkan baris terpisah antar halaman',
+  ribbonTableRightToLeft: 'Columns from right to left',
   ribbonPreviousRow: 'Baris Sebelumnya',
   ribbonNextRow: 'Baris Berikutnya',
   ribbonRowN: 'Baris {n}',

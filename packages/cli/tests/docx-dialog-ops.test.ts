@@ -142,6 +142,7 @@ describe('docs apply dialog fields', () => {
           op: 'setTableProperties',
           target: { nodeType: 'table' },
           align: 'center',
+          rightToLeft: true,
           cellMargins: { left: '0.3cm', right: '0.3cm' },
           allowRowBreak: false,
         },
@@ -150,6 +151,7 @@ describe('docs apply dialog fields', () => {
       const xml = documentXml(docx)
       const tblPr = /<w:tblPr>[\s\S]*?<\/w:tblPr>/.exec(xml)![0]
       expect(tblPr).toMatch(/<w:jc w:val="center"\/>/)
+      expect(tblPr).toContain('<w:bidiVisual/>')
       expect(tblPr).toMatch(/<w:tblCellMar>[\s\S]*w:w="170"[\s\S]*<\/w:tblCellMar>/)
       expect(xml.match(/<w:cantSplit\/>/g)?.length).toBe(2)
       const cells = await apply(dir, docx, [
