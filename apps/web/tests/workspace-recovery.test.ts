@@ -378,6 +378,29 @@ it.each([
   expect(notified()).not.toContain('recoveryAvailable')
 })
 
+it('closing an untouched new document while its first recovery copy is written leaves none', async () => {
+  const tab = workspace.createTab('docs')
+  await mount(tab, () => officeFile('new-doc', 'Untitled document.docx', 'blank'))
+  const put = platform.autosave.put.bind(platform.autosave)
+  let write!: () => void
+  const free = new Promise<void>((resolve) => (write = resolve))
+  const writing = vi.spyOn(platform.autosave, 'put').mockImplementation(async (file) => {
+    await free
+    await put(file)
+  })
+  const copy = workspace.autosave(tab)
+  await vi.waitFor(() => expect(writing).toHaveBeenCalled())
+  // the tab goes at once, not when the copy is written
+  await workspace.closeTab(tab)
+  expect(workspace.workspace.tabs).toEqual([])
+  const removed = vi.spyOn(platform.autosave, 'remove')
+  write()
+  await copy
+  await vi.waitFor(() => expect(removed).toHaveBeenCalled())
+  await Promise.all(removed.mock.results.map((result) => result.value))
+  expect(await platform.autosave.get('new-doc')).toBeUndefined()
+})
+
 it('closing a clean tab on a saved file keeps the file and its recent entry', async () => {
   const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
   await mount(tab, () => officeFile('report', 'Report.docx', 'v0'))
