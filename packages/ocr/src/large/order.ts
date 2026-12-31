@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The reading order of a page's text regions (docs/spec/native-compute.md, OCR with the large
-// model): blocks of lines, a line's regions from left to right (right to left in Arabic), the
+// model): blocks of lines, a line's regions from left to right, the
 // columns of vertical text from right to left.
 
 interface Box {
@@ -41,7 +41,7 @@ function widestGap<T>(items: readonly Item<T>[], start: 'x0' | 'y0', end: 'x1' |
 const isProse = <T>(items: readonly Item<T>[], size: number) =>
   items.length > 2 && median(items.map((b) => b.x1 - b.x0)) > 8 * size
 
-function linesOf<T>(items: readonly Item<T>[], rightToLeft: boolean): Item<T>[][] {
+function linesOf<T>(items: readonly Item<T>[]): Item<T>[][] {
   const middle = (b: Box) => (b.y0 + b.y1) / 2
   const lines: Item<T>[][] = []
   for (const item of [...items].sort((a, b) => middle(a) - middle(b))) {
@@ -50,33 +50,29 @@ function linesOf<T>(items: readonly Item<T>[], rightToLeft: boolean): Item<T>[][
       lines.at(-1)!.push(item)
     else lines.push([item])
   }
-  for (const line of lines) line.sort((a, b) => (rightToLeft ? b.x1 - a.x1 : a.x0 - b.x0))
+  for (const line of lines) line.sort((a, b) => a.x0 - b.x0)
   return lines
 }
 
-function blocksOf<T>(items: readonly Item<T>[], rightToLeft: boolean): Item<T>[][][] {
+function blocksOf<T>(items: readonly Item<T>[]): Item<T>[][][] {
   if (!items.length) return []
   const size = median(items.map((item) => item.size))
   const sides = widestGap(items, 'x0', 'x1')
-  if (sides.gap > size && isProse(sides.before, size) && isProse(sides.after, size)) {
-    const columns = [sides.before, sides.after]
-    if (rightToLeft) columns.reverse()
-    return columns.flatMap((column) => blocksOf(column, rightToLeft))
-  }
+  if (sides.gap > size && isProse(sides.before, size) && isProse(sides.after, size))
+    return [sides.before, sides.after].flatMap((column) => blocksOf(column))
   const bands = widestGap(items, 'y0', 'y1')
-  if (bands.gap > size)
-    return [bands.before, bands.after].flatMap((band) => blocksOf(band, rightToLeft))
-  return [linesOf(items, rightToLeft)]
+  if (bands.gap > size) return [bands.before, bands.after].flatMap((band) => blocksOf(band))
+  return [linesOf(items)]
 }
 
 /** `boxes` as blocks of lines, in reading order; vertical text after the level text. */
-export function readingOrder<T extends Placed>(boxes: readonly T[], rightToLeft = false): T[][][] {
+export function readingOrder<T extends Placed>(boxes: readonly T[]): T[][][] {
   const level = boxes.filter((b) => !b.vertical).map((of) => ({ ...of, of }))
   // a page of columns turned a quarter to the left is a page of lines
   const columns = boxes
     .filter((b) => b.vertical)
     .map((of) => ({ x0: of.y0, x1: of.y1, y0: -of.x1, y1: -of.x0, size: of.size, of }))
-  return [...blocksOf(level, rightToLeft), ...blocksOf(columns, false)].map((block) =>
+  return [...blocksOf(level), ...blocksOf(columns)].map((block) =>
     block.map((line) => line.map((item) => item.of)),
   )
 }

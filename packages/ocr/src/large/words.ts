@@ -84,34 +84,6 @@ function clearBetween(columns: readonly boolean[], from: number, to: number): [n
   return best
 }
 
-const ARABIC = /\p{Script=Arabic}/u
-
-/** the recogniser answers Arabic from left to right as it is drawn: letters turn, numbers do not */
-const inReadingOrder = (drawn: string) =>
-  drawn
-    .match(/[a-zA-Z0-9:*./%+-]+|[^a-zA-Z0-9:*./%+-]/gu)!
-    .reverse()
-    .join('')
-    .normalize('NFKC')
-
-/** Words from right to left where the line is Arabic, runs of other words kept. */
-function arabicOrder(words: LineWord[]): LineWord[] {
-  if (!words.some((w) => ARABIC.test(w.text))) return words
-  const out: LineWord[] = []
-  let run: LineWord[] = []
-  for (const word of words) {
-    if (!ARABIC.test(word.text)) {
-      run.push(word)
-      continue
-    }
-    out.unshift(...run)
-    run = []
-    out.unshift({ ...word, text: inReadingOrder(word.text) })
-  }
-  out.unshift(...run)
-  return out
-}
-
 const THAI = /\p{Script=Thai}/u
 
 /** A run of an unspaced script in parts, cut only where `joinOcrWords` puts no space back. */
@@ -168,22 +140,20 @@ export function wordsOfLine(
   const gaps = groups
     .slice(1)
     .map((group, i) => clearBetween(columns, groups[i]!.at(-1)!.x, group[0]!.x))
-  return arabicOrder(
-    groups.map((group, i) => {
-      const left = i ? gaps[i - 1]![1] : Math.min(edge(columns.indexOf(true), 0), group[0]!.x)
-      const right =
-        gaps[i]?.[0] ?? Math.max(edge(columns.lastIndexOf(true), width) + 1, group.at(-1)!.x)
-      const s = [left / width, Math.min(1, right / width)]
-      const xs = s.flatMap((a) => [top, bottom].map((b) => at[0] + a * along[0] + b * down[0]))
-      const ys = s.flatMap((a) => [top, bottom].map((b) => at[1] + a * along[1] + b * down[1]))
-      return {
-        text: group.map((c) => c.text).join(''),
-        x0: Math.max(0, Math.min(...xs)),
-        y0: Math.max(0, Math.min(...ys)),
-        x1: Math.max(...xs),
-        y1: Math.max(...ys),
-        confidence: group.reduce((sum, c) => sum + c.confidence, 0) / group.length,
-      }
-    }),
-  )
+  return groups.map((group, i) => {
+    const left = i ? gaps[i - 1]![1] : Math.min(edge(columns.indexOf(true), 0), group[0]!.x)
+    const right =
+      gaps[i]?.[0] ?? Math.max(edge(columns.lastIndexOf(true), width) + 1, group.at(-1)!.x)
+    const s = [left / width, Math.min(1, right / width)]
+    const xs = s.flatMap((a) => [top, bottom].map((b) => at[0] + a * along[0] + b * down[0]))
+    const ys = s.flatMap((a) => [top, bottom].map((b) => at[1] + a * along[1] + b * down[1]))
+    return {
+      text: group.map((c) => c.text).join(''),
+      x0: Math.max(0, Math.min(...xs)),
+      y0: Math.max(0, Math.min(...ys)),
+      x1: Math.max(...xs),
+      y1: Math.max(...ys),
+      confidence: group.reduce((sum, c) => sum + c.confidence, 0) / group.length,
+    }
+  })
 }

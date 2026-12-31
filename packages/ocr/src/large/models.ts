@@ -9,8 +9,6 @@ export const CHARACTERS = 'ppocr-characters.json'
 const RECOGNISERS = {
   'ppocr-v6-rec.onnx': 'eng chi_sim chi_tra jpn fra deu spa por ita nld pol ces ind msa',
   'ppocr-v5-korean-rec.onnx': 'eng kor',
-  'ppocr-v5-cyrillic-rec.onnx': 'eng rus',
-  'ppocr-v5-arabic-rec.onnx': 'eng ara',
   'ppocr-v5-devanagari-rec.onnx': 'eng hin',
   'ppocr-v5-thai-rec.onnx': 'eng tha',
 }

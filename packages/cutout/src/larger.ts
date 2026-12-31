@@ -47,8 +47,6 @@ export const LARGER_MODELS = {
       'larger/ppocr-v6-det.onnx',
       'larger/ppocr-v6-rec.onnx',
       'larger/ppocr-v5-korean-rec.onnx',
-      'larger/ppocr-v5-cyrillic-rec.onnx',
-      'larger/ppocr-v5-arabic-rec.onnx',
       'larger/ppocr-v5-devanagari-rec.onnx',
       'larger/ppocr-v5-thai-rec.onnx',
     ],

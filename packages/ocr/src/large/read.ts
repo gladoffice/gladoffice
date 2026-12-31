@@ -47,7 +47,6 @@ const MIN_CONFIDENCE = 50
 
 const LETTER = /\p{L}/gu
 const COLUMN_LETTER = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu
-const ARABIC = /\p{Script=Arabic}/u
 const count = (text: string, what: RegExp) => text.match(what)?.length ?? 0
 
 interface Line extends Placed {
@@ -156,10 +155,7 @@ export async function openLargeOcr(
         })
         onProgress?.(Math.min(1, (from + BATCH) / lines.length))
       }
-      const found = [...read.values()]
-      // the Arabic recogniser reads pages in English too
-      const arabic = found.filter(({ words }) => words.some((word) => ARABIC.test(word.text)))
-      const blocks = readingOrder(found, arabic.length * 2 > found.length)
+      const blocks = readingOrder([...read.values()])
       return {
         blocks: blocks.map((block) => ({
           paragraphs: [

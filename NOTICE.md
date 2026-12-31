@@ -615,8 +615,8 @@ Denoising Dataset), which its authors publish under the MIT License.
 
 ### Text recognition's larger models (desktop app)
 
-The desktop app's Recognize text can read with PP-OCRv6 medium (detection and recognition), the
-PP-OCRv5 mobile recognisers for Korean, Cyrillic, Arabic, Devanagari and Thai, and PP-LCNet's page
+The desktop app's Recognize text can read with PP-OCRv6 small (detection and recognition), the
+PP-OCRv5 mobile recognisers for Korean, Devanagari and Thai, and PP-LCNet's page
 orientation model, all by the PaddlePaddle authors (https://github.com/PaddlePaddle/PaddleOCR,
 Apache-2.0, code and weights; the ONNX files of https://huggingface.co/PaddlePaddle). Modified by
 GladOffice: the first and last steps are in the graphs, the weights unchanged. The licence is in

@@ -176,14 +176,6 @@ it("a slanted line's words are no taller than their print and slant", () => {
   for (const word of words) expect(word.y1 - word.y0).toBeLessThan(50)
 })
 
-it('Arabic words are in reading order with numbers kept', () => {
-  const drawn = [...'12 مالس'].map((text, i): [string, number] => [text, 20 + i * 20])
-  const ink = lineOf(200, () => true)
-  const words = wordsOfLine(chars(drawn), ink, region(200), 200)
-  expect(words.map((w) => w.text)).toEqual(['سلام', '12'])
-  expect(words[0]!.x0).toBeGreaterThan(words[1]!.x0)
-})
-
 it('two columns are read one after the other and a table by rows', () => {
   const box = (name: string, x0: number, y0: number, width: number) => ({
     name,
@@ -252,7 +244,7 @@ it('one recogniser reads the languages asked for, or none does', () => {
   expect(recogniserFor(['chi_sim', 'eng'])).toBe('ppocr-v6-rec.onnx')
   expect(recogniserFor(['kor', 'eng'])).toBe('ppocr-v5-korean-rec.onnx')
   expect(recogniserFor(['eng'])).toBe('ppocr-v6-rec.onnx')
-  for (const langs of [['vie', 'eng'], ['heb'], ['kor', 'jpn'], []])
+  for (const langs of [['vie', 'eng'], ['heb'], ['rus', 'eng'], ['ara'], ['kor', 'jpn'], []])
     expect(recogniserFor(langs)).toBeUndefined()
 })
 

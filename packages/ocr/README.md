@@ -27,7 +27,7 @@ The language codes, their names and the remembered OCR language are in
 - `bun run --filter @gladoffice/ocr test` and `bun run --filter @gladoffice/ocr typecheck`
   (stubs only; the real recognition is tested by `apps/pdf/tests/engine/ocr.test.ts`).
 
-In the desktop app `createOcrWorker` reads with PP-OCRv6 medium once its models are downloaded
+In the desktop app `createOcrWorker` reads with PP-OCRv6 small once its models are downloaded
 (`src/large/`; `browserOcrAssets().large` opens it; `./large-models` says which languages it reads,
 `./large-port` hands it to a worker). Else it answers a worker on the app's own Tesseract when its
 caps list every language (`src/native.ts`), with the same `recognize` and `terminate`; a page

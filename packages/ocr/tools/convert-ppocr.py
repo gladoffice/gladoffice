@@ -17,11 +17,9 @@ from onnx import TensorProto, helper, numpy_helper
 # output name: (huggingface.co/PaddlePaddle/<repository>, revision, inference.onnx's SHA-256)
 SOURCES = {
     'ppocr-turn': ('PP-LCNet_x1_0_doc_ori_onnx', '7330ab7039123e46af2dc03154b9969aa412c61d', 'af9a0a4f317ff0709ce752067807f819cb15d883f8ecad89f28df1c6ee2d9c92'),
-    'ppocr-v6-det': ('PP-OCRv6_medium_det_onnx', '61323801669c338b7891481ec7bac61ce31b576a', 'eb13b44b25bb36f89528b68720af8a61d9cf381176107f465db1757b65d086e1'),
-    'ppocr-v6-rec': ('PP-OCRv6_medium_rec_onnx', '50c7eacafc52fa7bcf4194e8cd08e46f8558504b', '9c09abf0957f7968c7586464b7397b84ad2387a0497a351af40e9acc71b673ba'),
+    'ppocr-v6-det': ('PP-OCRv6_small_det_onnx', '28fe5895c24fd108c19eb3e8479f4ab385fbfc62', 'd73e0058b7a8086bbd57f3d10b8bcd4ff95363f67e06e2762b5e814fe9c9410e'),
+    'ppocr-v6-rec': ('PP-OCRv6_small_rec_onnx', 'b8f84f0b80c529de40b4fbb3544b84fa7233a513', '5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634'),
     'ppocr-v5-korean-rec': ('korean_PP-OCRv5_mobile_rec_onnx', '5c6f574b8e2230adf4287b33e736d71b9fabd28e', '92f0b7785e64fc9090106a241cf4c1eb97472824558272751b88a2a4476d3a08'),
-    'ppocr-v5-cyrillic-rec': ('cyrillic_PP-OCRv5_mobile_rec_onnx', '2cef88145434beb8afa9dd82d77d799eb1ad7b29', '5371ee1ddaa7983cc62d0818d99e982b6804638c85e4f960d59a574094e172e5'),
-    'ppocr-v5-arabic-rec': ('arabic_PP-OCRv5_mobile_rec_onnx', '14aaedcd75825982689ecf5cd64ab33ee083215a', '799113ebf267fbe742deb99eb36e8d42c9ddc5291ceacf92add41b4d52a59110'),
     'ppocr-v5-devanagari-rec': ('devanagari_PP-OCRv5_mobile_rec_onnx', '251aec19e36739540d35e2cc943f6aa7503b98e5', 'cb789212ce96c69d3e74728ae4309d179281d68cb3945d0616b67cafab41c986'),
     'ppocr-v5-thai-rec': ('th_PP-OCRv5_mobile_rec_onnx', '1d4adbbafb1034a2fd6618498575b81ea7b69f69', '27618be66018f8598ac0a526a593f9f1cebf794e7eded93428e8fb016e537f5f'),
 }
