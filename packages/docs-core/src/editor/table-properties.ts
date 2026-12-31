@@ -5,6 +5,16 @@ import type { Command, EditorState, Transaction } from '@tiptap/pm/state'
 import { isInTable, selectedRect } from '@tiptap/pm/tables'
 import type { TableAutoFitMode, TableLook } from '@gladoffice/docx-engine'
 
+/** Word's Table Style Options where a table names none */
+export const DEFAULT_TABLE_LOOK: TableLook = {
+  firstRow: true,
+  lastRow: false,
+  firstColumn: true,
+  lastColumn: false,
+  bandedRows: true,
+  bandedColumns: false,
+}
+
 interface SelectedTable {
   node: PmNode
   pos: number
@@ -153,14 +163,7 @@ export function setTableLookOption(key: keyof TableLook, value: boolean): Comman
   return (state, dispatch) => {
     const selected = selectedTable(state)
     if (!selected) return false
-    const current = (selected.node.attrs.tblLook as TableLook | null) ?? {
-      firstRow: true,
-      lastRow: false,
-      firstColumn: true,
-      lastColumn: false,
-      bandedRows: true,
-      bandedColumns: false,
-    }
+    const current = (selected.node.attrs.tblLook as TableLook | null) ?? DEFAULT_TABLE_LOOK
     dispatch?.(
       state.tr.setNodeMarkup(selected.pos, undefined, {
         ...selected.node.attrs,

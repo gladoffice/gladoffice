@@ -33,6 +33,23 @@ Whole-table node selections act on all cells. Dialogs keep the exact selection
 and return focus to a stable launcher. Gridlines and selection are navigation;
 all document changes require current editing permission.
 
+The look a table style gives a cell (its fill, lines, bold, colour and the side of its text) goes by
+the cell's place: header row, first and last column, last row, bands. The reader works it out when a
+file opens, and one transaction hook does so again, with the same function (`styledCell`), after
+every edit that lays a table out anew: rows or columns added, deleted or moved, cells merged or
+split, the table split, another style, a style option, a change accepted or rejected, by hand or by
+the agent (`packages/docs-core/src/editor/extensions/table-look.ts`). It belongs to the edit's own
+Undo step, is no tracked change, and writes nothing: the saved file is the one a save without it
+gives, and shows the same when opened again. Typing only compares the table's rows with those before.
+Tests (`apps/docs/tests/table-style-place.test.ts`): `a table %s looks after %s as it does reopened`
+(also right to left, with merged cells, a nested table, `w:cnfStyle` in the file),
+`one Undo takes back a new row and the looks that moved with it, one Redo brings both again`,
+`typing in a styled table, and a new row in a plain one, change no look`,
+`with Track Changes on, the looks are no change of their own`.
+Three things of a style stay as they were until the file is opened again: the cell margins of one of
+its parts, the paragraph spacing of one, and the height of a row with a height of its own whose
+lines change.
+
 The move handle at a table's top-left corner selects the whole table as a node
 (Select Table does the same). That selection highlights every cell exactly like
 a dragged cell selection, in both themes, and keeps its node behaviour: copy and

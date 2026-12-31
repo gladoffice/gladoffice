@@ -97,6 +97,7 @@ import {
   DocNestedTable,
   NativeTableSupport,
 } from './extensions/tables'
+import { TableStyleLook } from './extensions/table-look'
 import { ImageCopyExtension } from './extensions/pictures'
 import { DocProtected } from './extensions/protected-node'
 import { NoteNumbers } from './extensions/note-numbers'
@@ -285,6 +286,7 @@ export const editorExtensions = withHtmlInertAttributes([
   NativeTableSupport,
   TableHandle,
   TrackChangesExtension,
+  TableStyleLook,
   SectionBreakKeeper,
   NoteNumbers,
   LineFactorExtension,

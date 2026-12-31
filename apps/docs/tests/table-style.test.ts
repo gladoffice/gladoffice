@@ -28,7 +28,8 @@ describe('table styles in the editor', () => {
   it('rejecting a table style restores the cell fill', async () => {
     const change = '<w:tblPrChange w:id="1" w:author="Ann"><w:tblPr/></w:tblPrChange>'
     const bodyXml = TABLE.replace('</w:tblPr>', change + '</w:tblPr>')
-    await editAndSave({ bodyXml, extraStylesXml: STYLE }, (editor) => {
+    await editAndSave({ bodyXml, extraStylesXml: STYLE }, (editor, parsed) => {
+      editor.storage.listNumbering.styles = parsed.styles
       const fill = () => editor.view.dom.querySelector<HTMLElement>('th, td')!.style.backgroundColor
       expect(fill()).toBe('rgb(68, 114, 196)')
       rejectAllRevisions(editor)

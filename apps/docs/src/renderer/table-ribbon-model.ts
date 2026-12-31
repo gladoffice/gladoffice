@@ -113,14 +113,6 @@ export const TABLE_LOOK_OPTIONS: [keyof TableLook, StringKey][] = [
   ['lastColumn', 'ribbonTableLastColumn'],
   ['bandedColumns', 'ribbonTableBandedColumns'],
 ]
-export const DEFAULT_TABLE_LOOK: TableLook = {
-  firstRow: true,
-  lastRow: false,
-  firstColumn: true,
-  lastColumn: false,
-  bandedRows: true,
-  bandedColumns: false,
-}
 interface TablePen {
   color: string
   width: number

@@ -368,19 +368,13 @@ export function applyRevisions(
 
     if (r.kind === 'tablePrChange') {
       const node = tr.doc.nodeAt(r.from)!
-      const { old, cells } = node.attrs.prChange
+      const { old } = node.attrs.prChange
       if (mode === 'reject') {
         if (!hasWayBack(doc, r, ranges)) continue
         if (old.colspan) {
           const at = tr.doc.resolve(r.from)
           tr.delete(to, at.posAtIndex(at.index() + old.colspan))
         }
-        if (cells)
-          node.descendants(({ attrs }, pos) => {
-            const look = cells[attrs.cellPlace]
-            if (look) tr.setNodeMarkup(r.from + 1 + pos, undefined, { ...attrs, ...look })
-            return attrs.cellPlace === undefined
-          })
       }
       const part = RAW_PROPS[node.type.name as keyof typeof RAW_PROPS]
       const raw = part && resolvePropChangeXml(node.attrs[part[0]] ?? '', part[1], mode)
