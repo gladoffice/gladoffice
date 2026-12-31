@@ -12,6 +12,7 @@ import type { SemanticAsk } from './export/semantic'
 import { pptxOpen, templates } from './host/capabilities'
 import { loadPicture, officeRepaired, toPptx, withStills } from './export/pptx-file'
 import type { ArtboardEditorContext, ArtboardEditorHandle, PptxImport } from './mount'
+import type { ArtboardDocument } from './types'
 
 export async function mountEditor(
   container: HTMLElement,
@@ -94,7 +95,7 @@ async function fromPptx(
 ): Promise<PptxImport> {
   const [
     { importPptxOffThread, createPptxSaveWorker },
-    { pptxSaver },
+    { pptxSaver, savePptxCopy },
     { deckFontSubstitutions },
     { registerDeckFonts },
     { fillDeco },
@@ -123,16 +124,21 @@ async function fromPptx(
     return own?.has(src) ? loaded : (await import('./export/picture-metadata')).upright(loaded)
   }
   const saver = pptxSaver({ bytes, source, snapshot: doc }, picture, createPptxSaveWorker)
+  const written = async (current: ArtboardDocument, save: typeof saver.save) => {
+    const { stringsOf, inlineBlobImages } = await import('./export/picture-metadata')
+    const deck = await inlineBlobImages(await withStills(current), (own ??= stringsOf(original)))
+    const saved = await save(deck)
+    return { ...saved, bytes: await officeRepaired(saved.bytes) }
+  }
   return {
     doc,
     loaded: (loaded) => saver.loaded((original = loaded)),
     objects: saver.objects,
-    save: async (current) => {
-      const { stringsOf, inlineBlobImages } = await import('./export/picture-metadata')
-      const deck = await inlineBlobImages(await withStills(current), (own ??= stringsOf(original)))
-      const saved = await saver.save(deck)
-      return { ...saved, bytes: await officeRepaired(saved.bytes) }
-    },
+    save: (current) => written(current, saver.save),
+    saveCopy: (current) =>
+      written(current, (deck) =>
+        savePptxCopy(deck, { bytes, source, snapshot: original }, picture, createPptxSaveWorker),
+      ),
     report: {
       compat: report.compat.map(({ code, slide }) => ({ code, slide })),
       items: report.items.map(({ code, severity, slide, count }) => ({

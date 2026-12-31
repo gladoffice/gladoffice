@@ -1158,6 +1158,7 @@ export const vi = {
   appTranslate: 'Dịch',
   appGroupLanguage: 'Ngôn ngữ',
   appTranslateTitle: 'Dịch vùng chọn bằng AI',
+  appTranslateDocument: 'Translate document…',
   appNewCommentDetail: 'Thêm hoặc sửa',
   appDeleteLabel: 'Xóa',
   appNoteAtSelection: 'Ghi chú tại vùng chọn',

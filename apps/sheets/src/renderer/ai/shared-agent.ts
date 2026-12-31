@@ -54,6 +54,8 @@ import {
   runDocInfoOps,
   type DocInfoAccess,
 } from '@gladoffice/ooxml-repair/doc-info-op'
+import { hasTextsOp, textsPage, textsToWrite } from '@gladoffice/i18n/texts-op'
+import type { CapturedTexts } from '../../web/workbook-texts'
 import basePrompt from './prompts/base.md?raw'
 
 /** The workbook guidance (prompts/base.md) and the dock's own limits. */
@@ -131,6 +133,8 @@ export interface SheetsAgentOptions {
   openNew?: EditorContext['openNew']
   /** File › Document properties' Info, the bridge's (docs/spec/document-info.md, Agents) */
   info?(): DocInfoAccess | undefined
+  /** The workbook's texts for a translation (docs/spec/translate-document.md, Outside agents) */
+  captureTexts?(): (() => Promise<CapturedTexts>) | undefined
 }
 /** One run's native undo batches on one workbook. */
 interface RunEdits {
@@ -299,6 +303,8 @@ export function createSheetsAgentSurface(
         ? { output: done.error, isError: true, mutated: false, summary }
         : { output: done.output, mutated: false, summary }
     }
+    if (call.name === 'propose_operations' && hasTextsOp(call.input.operations))
+      return writeTexts(call.input.operations, run, edits, assertCurrent)
     if (call.name === MERGE_TOOL.name) return merge(call.input, run, edits, assertCurrent)
     const deps: SheetsSkillDeps = {
       ...readers(run.selection, edits.sheetId),
@@ -349,6 +355,16 @@ export function createSheetsAgentSurface(
         )
       },
     }
+    const capture = options.captureTexts?.()
+    if (call.name === 'get_workbook_context' && call.input.texts !== undefined && capture) {
+      const { texts } = await capture()
+      assertCurrent()
+      return {
+        output: textsPage(texts, call.input.texts),
+        mutated: false,
+        summary: t('aiToolWorkbookContext'),
+      }
+    }
     const before = edits.items.length
     const execution = await executeWorkbookTool(call, deps)
     const info = call.name === 'get_workbook_context' ? options.info?.() : undefined
@@ -356,6 +372,49 @@ export function createSheetsAgentSurface(
       ? [execution.output, ...docInfoContextLines(await info.read())].join('\n')
       : execution.output
     return { ...execution, output, mutated: edits.items.length > before }
+  }
+
+  /** A translation of the whole workbook as one undo step (docs/spec/translate-document.md). */
+  async function writeTexts(
+    operations: unknown,
+    run: AgentSurfaceRun<FrozenSelection>,
+    edits: RunEdits,
+    assertCurrent: () => void,
+  ): Promise<ToolExecution> {
+    const summary = t('appTranslate')
+    const refuse = (output: string) => ({ output, isError: true, mutated: false, summary })
+    const given = textsToWrite(operations, 'propose_operations')
+    if (typeof given === 'string') return refuse(given)
+    const capture = options.captureTexts?.()
+    if (!capture) return refuse('writeTexts is not available here.')
+    const { textsLocked, writeTextEdits } = await import('../translate-document')
+    const ctx = context()
+    if (textsLocked(ctx.state)) return refuse('A sheet or the workbook is protected.')
+    if (!ctx.state.flags.preloadComplete)
+      return refuse('The workbook is still loading: write the texts again shortly.')
+    let captured, translation
+    try {
+      captured = await capture()
+      translation = await captured.edits(given.texts, given.lang)
+    } catch (error) {
+      return refuse((error as Error).message)
+    }
+    assertCurrent()
+    if (!captured.unchanged())
+      return refuse('The workbook changed meanwhile: read the texts again. Nothing was written.')
+    const before = undoStack(ctx).at(-1)
+    let missed: readonly { id: string }[] = []
+    run.commit(() => {
+      missed = writeTextEdits(ctx, translation.edits)
+    })
+    const step = undoStack(ctx).at(-1)
+    if (step !== before) landedIn(edits, run)(step ?? null)
+    const left = [...translation.tooLong, ...missed].map(({ id }) => id)
+    return {
+      output: `The texts were written.${left.length ? ` Not written: ${left.join(', ')}.` : ''}`,
+      mutated: step !== before,
+      summary,
+    }
   }
 
   /** Import the run's spreadsheet attachments through the Data > Merge Workbooks core. */

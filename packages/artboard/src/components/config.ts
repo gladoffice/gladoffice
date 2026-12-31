@@ -56,6 +56,8 @@ export interface EditorConfig {
     doc: ArtboardDocument,
     options?: { untitled?: boolean; late?: boolean },
   ) => void | Promise<void>
+  /** the same as a .pptx, for a changed copy of a deck opened from a PowerPoint file */
+  onCreatePptx?: (doc: ArtboardDocument) => Promise<void>
   /**
    * ask the user's AI provider (Website & App "Generate semantic code"); the button is
    * hidden without it, and by the host's AI gate until a provider is configured

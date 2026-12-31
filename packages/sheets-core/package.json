@@ -25,6 +25,9 @@
     "./region-input": "./src/region-input.ts",
     "./numfmt-dbnum": "./src/numfmt-dbnum.ts",
     "./formula-functions": "./src/formula-functions.ts",
+    "./formula-reads": "./src/formula-reads.ts",
+    "./workbook-texts": "./src/workbook-texts.ts",
+    "./workbook-compares": "./src/workbook-compares.ts",
     "./film-table": "./src/film-table.ts",
     "./filter-conditions": "./src/filter-conditions.ts",
     "./sheet-filters": "./src/sheet-filters.ts",
@@ -36,6 +39,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@gladoffice/i18n": "*",
+    "@gladoffice/ooxml-repair": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/xlsx-gateway": "*",
     "numfmt": "^3.2.6"

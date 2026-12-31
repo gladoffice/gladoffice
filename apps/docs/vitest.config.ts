@@ -45,11 +45,17 @@ export default defineConfig({
         replacement: local('../../packages/i18n/src/$1.ts'),
       },
       ...Object.entries({
+        '@gladoffice/docx-engine/chart-workbook': local(
+          '../../packages/docx-engine/src/glad/chart-workbook.ts',
+        ),
         '@gladoffice/docx-engine/lazy-media': local('../../packages/docx-engine/src/lazy-media.ts'),
         '@gladoffice/docx-engine': local('../../packages/docx-engine/src/index.ts'),
         '@gladoffice/i18n': local('../../packages/i18n/src/index.ts'),
         '@gladoffice/ooxml-repair/order.json': local('../../packages/ooxml-repair/src/order.json'),
-        '@gladoffice/ooxml-repair/texts': local('../../packages/ooxml-repair/src/texts.ts'),
+        '@gladoffice/ooxml-repair/pkg': local('../../packages/ooxml-repair/src/hidden-data/pkg.ts'),
+        '@gladoffice/ooxml-repair/office-zip': local(
+          '../../packages/ooxml-repair/src/office-zip.ts',
+        ),
         '@gladoffice/ooxml-repair/has-signature': local(
           '../../packages/ooxml-repair/src/has-signature.ts',
         ),
