@@ -38,5 +38,5 @@
   "packages/templates/tools/infer-roles-core.mjs": 2912,
   "packages/templates/tools/translations.mjs": 1249,
   "packages/templates/tools/website-qa-page.mjs": 1174,
-  "tools/fuzz-smoke.mjs": 1515
+  "tools/fuzz-smoke.mjs": 1389
 }

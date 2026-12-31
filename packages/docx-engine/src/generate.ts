@@ -3489,7 +3489,8 @@ function tableModelXml(
         `${attr('topFromText', distance.top)}${attr('bottomFromText', distance.bottom)}` +
         ` w:vertAnchor="${pos.vertAnchor ?? 'page'}"` +
         ` w:horzAnchor="${pos.horzAnchor ?? 'page'}"` +
-        ` w:tblpX="${Math.round(pos.xTwips)}" w:tblpY="${Math.round(pos.yTwips)}"/>`
+        (pos.xSpec ? ` w:tblpXSpec="${pos.xSpec}"` : ` w:tblpX="${Math.round(pos.xTwips)}"`) +
+        (pos.ySpec ? ` w:tblpYSpec="${pos.ySpec}"/>` : ` w:tblpY="${Math.round(pos.yTwips)}"/>`)
       tblPr = setTblPrChild(tblPr, 'w:tblpPr', tag)
       tblPr = setTblPrChild(tblPr, 'w:tblOverlap', '<w:tblOverlap w:val="overlap"/>')
     }

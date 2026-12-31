@@ -200,6 +200,8 @@ that no test misses. A whole engine takes hours.
   gives those observations workbook rows and keeps linked ends in their runs during replacement.
   Tests in `packages/pptx-ops/tests/glad/ops.test.ts`.
 
+- `src/sections.ts`: `moveSlide` leaves a slide listed without its part where it is. Test:
+  `packages/pptx-artboard/tests/save-new-slides.test.ts`.
 - `src/index.ts` uses member placement for Ungroup (`tests/ungroup-quarter-turn.test.ts`).
   `src/slide-transfer.ts` and `src/comments.ts` carry reviewers to the copied slide,
   `src/resource-cleanup.ts` detaches comments from removed shapes
@@ -579,6 +581,7 @@ grows only its table`).
 - `src/parse.ts`, `src/parse-props.ts`, `src/types.ts`, `src/generate.ts`: carry partial and
   multi-paragraph bookmarks as run boundaries so edits keep their text and original ids.
   Test: apps/docs/tests/bookmark-ranges.test.ts.
+- `src/generate.ts`: a new floating table's place by keyword. Test: `apps/docs/tests/table-ops-wave.test.ts`.
 - `src/generate.ts`, `src/patch.ts`, `src/types.ts`: a new picture's crop, and what its place aligns to. Test:
   `apps/docs/tests/copied-picture.test.ts`. `src/parse.ts`: a field without a result has the format of its
   code. Test: `apps/docs/tests/empty-fields.test.ts`.

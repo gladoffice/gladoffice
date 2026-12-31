@@ -1039,3 +1039,46 @@ describe('saving new slides onto the original', () => {
     expect((await importPptx(zipSync(saved))).doc.pages).toHaveLength(2)
   })
 })
+
+describe('a deck that lists a slide whose part is missing', () => {
+  const damaged = () => {
+    const zip = fixture()
+    delete zip['ppt/slides/slide3.xml']
+    return zipSync(zip)
+  }
+  const shown = (pages: readonly Page[]) =>
+    pages.map((page) => page.elements.flatMap((el) => (el.type === 'text' ? [el.text] : [])))
+
+  it('deleting a slide takes that slide out of the file, and no other', async () => {
+    const { doc, base } = await load(damaged())
+    doc.pages.splice(1, 1)
+    const { bytes } = await savePptxOnto(doc, base)
+    expect(shown((await importPptx(bytes)).doc.pages)).toEqual(shown(doc.pages))
+  })
+
+  it('a moved slide is at its new place, and the listed one keeps its own', async () => {
+    const { doc, base } = await load(damaged())
+    doc.pages.push(doc.pages.shift()!)
+    const { bytes } = await savePptxOnto(doc, base)
+    expect(shown((await importPptx(bytes)).doc.pages)).toEqual(shown(doc.pages))
+    const list = (zip: Record<string, Uint8Array>) =>
+      [...strFromU8(zip['ppt/presentation.xml']!).matchAll(/<p:sldId [^>]*r:id="([^"]*)"/g)].map(
+        (m) => m[1],
+      )
+    expect(list(unzipSync(bytes))[2]).toBe(list(unzipSync(base.bytes))[2])
+  })
+
+  it('a copy in the place of a deleted slide is there, also where the list declares a namespace', async () => {
+    const zip = fixture()
+    edit(zip, 'ppt/presentation.xml', (xml) =>
+      xml.replace(
+        '<p:sldIdLst>',
+        '<p:sldIdLst xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">',
+      ),
+    )
+    const { doc, base } = await load(zipSync(zip))
+    doc.pages.splice(3, 1, clonePageWithNewIds(doc.pages[4]!))
+    const { bytes } = await savePptxOnto(doc, base)
+    expect(shown((await importPptx(bytes)).doc.pages)).toEqual(shown(doc.pages))
+  })
+})

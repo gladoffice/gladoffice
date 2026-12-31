@@ -1275,6 +1275,8 @@ workbooks`, `xlsm opens and keeps its macros on save`.
     changes neither the cell's value nor its type: a bold text `007` stays text. A write of a plain
     value removes the rich text the cell had. Both hold in one place, Univer's `set-range-values`
     mutation, which every write, undo and redo ends in (`cell-write-rule.ts`); a caller adds nothing.
+    A cell pasted without a number format takes the covered cell's format away in the file too (`a cell
+pasted without a number format takes the format of the cell it covers away`, `edit-journal.test.ts`).
     A style edit also preserves the file's `quotePrefix` (`restyling quoted text keeps its apostrophe`).
     Undo of the first edit leaves the file's own style in place. Saving the grid's resolved
     colours would detach them from the theme (`undo-steps.test.ts`, `Undo of a value keeps the
@@ -2544,6 +2546,13 @@ an engine gap, or reads one that does, gets no value`.
     `ref`. A value or formula written over a shared formula's master gives each follower
     its own formula, translated from the master's, so no follower is left pointing at a
     master that is gone.
+  - **Cells of a fill or a paste in the grid** share a formula by an id, and one of them holds
+    its text. When that one is cleared, another takes the text over; after an undo two hold
+    it. A cell that holds the text keeps it whatever happens to the other
+    (`apps/sheets/tests/shared-formula-undo.test.ts`; a patch of `@univerjs/engine-formula`).
+  - **A long session:** each redraw of the grid and each pause of a calculation closes the message
+    channel it made, so nothing is left in memory per edit
+    (`apps/sheets/tests/macro-task-channel.test.ts`; a patch of `@univerjs/core`).
   - **XML edits (Codex reviews 8 and 9):** every attribute edit in worksheet and workbook
     XML (a cell's `r` and `t`, `calcPr`, namespace prefixes) goes through one tag reader,
     `@gladoffice/platform/xml-tag`: attributes in either quote style, character references

@@ -16,9 +16,11 @@
  * unhandled rejection) is reported as "uncaught": in the app it escapes the open path's
  * error handling.
  */
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
+import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import { Worker as ThreadWorker } from 'node:worker_threads'
 
@@ -94,8 +96,7 @@ const OPENERS = {
   async pdf(bytes) {
     const { configurePdfium } = await import('../../apps/pdf/src/engine/pdfium/module')
     const { PdfDocument } = await import('../../apps/pdf/src/engine/pdfium/document')
-    const { renderPage, renderThumbnail, deviceScale } =
-      await import('../../apps/pdf/src/engine/pdfium/render')
+    const { renderPage, deviceScale } = await import('../../apps/pdf/src/engine/pdfium/render')
     const { extractPageText } = await import('../../apps/pdf/src/engine/pdfium/text')
     configurePdfium({
       wasmBinary: readFileSync(
@@ -104,9 +105,8 @@ const OPENERS = {
     })
     const doc = await PdfDocument.open(bytes)
     const infos = doc.allPageInfos()
-    // what the viewer does first: thumbnails, the first pages at screen size, their text
+    // what the viewer does first: the first pages at screen size, their text
     for (let i = 0; i < Math.min(3, infos.length); i++) {
-      renderThumbnail(doc, i, 160)
       renderPage(doc, i, { scale: deviceScale(infos[i], 1, 1) })
       extractPageText(doc, i)
     }
@@ -247,8 +247,8 @@ const OPENERS = {
   // the SVG editor's import: SVG, Lottie JSON, dotLottie
   async svg(bytes) {
     await dom()
-    const { importSvg } = await import('../../apps/svg/src/io/svg-import')
-    const { project } = importSvg(new TextDecoder().decode(bytes))
+    const { readSvgFile } = await import('../../apps/svg/src/io/svg-file')
+    const { project } = readSvgFile(new TextDecoder().decode(bytes), 'drawing.svg')
     return `${project.layers?.length ?? 0} layers`
   },
   async lottie(bytes, name) {
@@ -320,8 +320,123 @@ async function seedMidi(input, out) {
   writeFileSync(out, exportMidi(parseMusicFile(readFileSync(input))).bytes)
 }
 
+/** Where two values first differ as JSON, or nothing. */
+function difference(a, b, at = '') {
+  if (JSON.stringify(a) === JSON.stringify(b)) return
+  if (a && b && typeof a === 'object' && typeof b === 'object') {
+    for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      const found = difference(a[key], b[key], `${at}.${key}`)
+      if (found) return found
+    }
+    return
+  }
+  return `${at}: ${String(JSON.stringify(a)).slice(0, 80)}, saved ${String(JSON.stringify(b)).slice(0, 80)}`
+}
+
+/**
+ * What the campaign asks of a file that opened: saved and opened again it is the same.
+ * Resolves to what differs, or nothing. Word, Excel and PowerPoint files go through
+ * tools/roundtrip instead, which compares them after edits.
+ */
+const AGAIN = {
+  async glad(bytes) {
+    const { readGlad, writeGlad } = await import('../../packages/artboard/src/export/glad-package')
+    const doc = await readGlad(bytes)
+    const back = await readGlad(await writeGlad(doc))
+    return difference(contentOf(doc), contentOf(back))
+  },
+  music: (bytes) => scoreAgain((core) => core.parseMusicFile(bytes)),
+  musicxml: (bytes) => scoreAgain(async (core) => (await core.importMusicXml(bytes)).doc),
+  midi: (bytes) => scoreAgain((core) => core.importMidi(bytes).doc),
+  async pdf(bytes) {
+    const { PdfDocument } = await import('../../apps/pdf/src/engine/pdfium/document')
+    const { extractPageText } = await import('../../apps/pdf/src/engine/pdfium/text')
+    const read = async (file) => {
+      const doc = await PdfDocument.open(file)
+      const pages = doc.allPageInfos()
+      return { doc, pages, text: pages.slice(0, 3).map((_, i) => extractPageText(doc, i)) }
+    }
+    const first = await read(bytes)
+    const back = await read(first.doc.save())
+    return difference([first.pages.length, first.text], [back.pages.length, back.text])
+  },
+  async svg(bytes) {
+    const { readSvgFile, savedArtwork } = await import('../../apps/svg/src/io/svg-file')
+    const { project } = readSvgFile(new TextDecoder().decode(bytes), 'drawing.svg')
+    // the drawing without GladOffice's own data, as another program and the import read it
+    const back = readSvgFile(savedArtwork(project), 'drawing.svg').project
+    const types = (p) =>
+      Object.values(p.nodes)
+        .map((node) => node.type)
+        .sort()
+    return difference(types(project), types(back))
+  },
+  // the CLI's extraction: nothing lands beside the folder it was given
+  async archive(bytes, name) {
+    const { readArchive } = await import('@gladoffice/viewer-archive/archive')
+    const { extractEntries } = await import('../../packages/cli/src/formats/viewer-save')
+    const { entries } = await readArchive(name, bytes)
+    const around = mkdtempSync(join(tmpdir(), 'fuzz-archive-'))
+    try {
+      const ctx = { cwd: around, env: process.env, warn() {} }
+      await extractEntries(entries, join(around, 'a/b/out'), join(around, name), ctx, false)
+      const beside = [around, join(around, 'a'), join(around, 'a/b')].flatMap((dir) =>
+        readdirSync(dir),
+      )
+      if (beside.join() !== 'a,b,out') return { outcome: 'outside', detail: beside.join() }
+    } finally {
+      rmSync(around, { recursive: true, force: true })
+    }
+  },
+}
+
+/** a design without what each save writes anew */
+const contentOf = ({ updatedAt: _, ...doc }) => doc
+
+async function scoreAgain(read) {
+  const core = await import('@gladoffice/music-core')
+  const doc = await read(core)
+  const back = core.parseMusicFile(core.serialize(doc))
+  return difference(core.serializeText(doc).split('\n'), core.serializeText(back).split('\n'))
+}
+
+async function openAndSave({ kind, file }) {
+  uncaught = null
+  const bytes = new Uint8Array(readFileSync(file))
+  let outcome = 'ok'
+  let detail
+  try {
+    detail = await OPENERS[kind](bytes, basename(file))
+  } catch (error) {
+    outcome = refusal(error)
+    detail = describe(error)
+  }
+  if (outcome === 'ok' && AGAIN[kind])
+    try {
+      const differs = await AGAIN[kind](bytes, basename(file))
+      if (differs) ({ outcome, detail } = { outcome: 'differs', detail: differs, ...differs })
+    } catch (error) {
+      outcome = 'differs'
+      detail = `opens, but its save does not: ${describe(error)}`
+    }
+  await new Promise((resolve) => setTimeout(resolve, 5))
+  return uncaught ? { outcome: 'uncaught', detail: uncaught } : { outcome, detail }
+}
+
+/** One answer a line for each case the campaign writes to the input. */
+async function serve() {
+  for await (const line of createInterface({ input: process.stdin }))
+    process.stdout.write(`${JSON.stringify(await openAndSave(JSON.parse(line)))}\n`)
+}
+
+function refusal(error) {
+  if (error instanceof RangeError && /call stack/i.test(error.message)) return 'stack'
+  return error instanceof Error ? 'rejected' : 'non-error'
+}
+
 async function main() {
   const [kind, file, out] = process.argv.slice(2)
+  if (kind === 'serve') return serve()
   if (kind === 'seed-glad') return seedGlad(file)
   if (kind === 'seed-midi') return seedMidi(file, out)
   const open = OPENERS[kind]
@@ -334,8 +449,7 @@ async function main() {
     detail = await open(bytes, basename(file))
     outcome = 'ok'
   } catch (error) {
-    outcome = error instanceof Error ? 'rejected' : 'non-error'
-    if (error instanceof RangeError && /call stack/i.test(error.message)) outcome = 'stack'
+    outcome = refusal(error)
     detail = describe(error)
   }
   // a late timer or rejection from the open still counts against it

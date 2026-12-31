@@ -360,6 +360,21 @@ describe('recordSetRangeValues cell types', () => {
     expect(edit?.style?.numberFormat).toBeUndefined()
   })
 
+  it('a cell pasted without a number format takes the format of the cell it covers away', () => {
+    const journal = createEditJournal()
+    journal.step = { mutation: 1, undone: [] }
+    // Univer's paste of a plain cell: every style it lacks set to null
+    const plain = { v: 3, t: CellValueType.NUMBER, p: null, s: { bg: null, cl: null, n: null } }
+    recordSetRangeValues(journal, 'sheet-1', { 0: { 1: plain } })
+    expect(toSaveEdits(journal)[0]?.style?.numberFormat).toBe('General')
+    // the undo of it: the cell of the file again
+    journal.step = { mutation: 2, undone: [1] }
+    recordSetRangeValues(journal, 'sheet-1', {
+      0: { 1: { v: 0.19, t: CellValueType.NUMBER, s: { n: { pattern: '0.0%' } } } },
+    })
+    expect(toSaveEdits(journal)[0]?.style?.numberFormat).not.toBe('General')
+  })
+
   it('leaves no date format on Save after an undo removes it with remove.numfmt', () => {
     const journal = createEditJournal()
     recordSetRangeValues(journal, 'sheet-2', {

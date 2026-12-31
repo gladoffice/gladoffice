@@ -16,6 +16,7 @@ import { deserializeProject, serializeProject, SVG_VERSION } from './project-fil
 import { exportStaticSvg } from './svg-export'
 import { importSvgSteps } from './svg-import'
 import { takeDublinCore } from './svg-info'
+import { SVG_NAMESPACE } from './svg-preserve'
 import { linkedPictures, withWebAddresses, type SvgText } from './svg-serialization'
 import { prettySvg } from './svg-pretty'
 
@@ -158,7 +159,19 @@ interface OpenedSvg {
 }
 
 function parse(text: string): Document | null {
-  const document = new DOMParser().parseFromString(trustedHtml(text), 'image/svg+xml')
+  const read = (svg: string) => new DOMParser().parseFromString(trustedHtml(svg), 'image/svg+xml')
+  let document = read(text)
+  const root = document.documentElement
+  // HTML needs no namespace on an inline <svg>, so a drawing copied from a page has none, and
+  // none of its elements would be a shape
+  if (root.localName === 'svg' && !root.namespaceURI)
+    document = read(
+      // a comment before the drawing may name the tag too
+      text.replace(
+        /^(?:\s|<!--[^]*?-->|<\?[^]*?\?>|<!DOCTYPE[^>]*>)*<svg(?=[\s/>])/i,
+        `$& xmlns="${SVG_NAMESPACE}"`,
+      ),
+    )
   return document.querySelector('parsererror') ? null : document
 }
 

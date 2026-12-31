@@ -1,0 +1,59 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Long sessions and the campaign
+
+What breaks after an hour of editing, and what a slightly broken file does. Neither is a gate:
+both are started by hand and look for faults that the ordinary suites are too short to meet.
+
+## Long sessions
+
+`e2e/web/long-session.spec.ts` works in one tab of one editor (Docs, Sheets, Slides, PDF,
+Design, Image, Music) in Chromium. A seed picks the edits, by keys and mouse as a person makes
+them: typing, formatting, erasing, copy and paste, moving, drawing, rows. It is skipped unless
+`GLADOFFICE_LONG_SESSION` gives the number of edits.
+
+1. Forty edits (ten in PDF, whose history holds 20 steps), undone to the start:
+   the document is what was opened. Redone: it is what was edited.
+2. More edits, until their number or the minutes are reached. Every 40, up to 15 steps are
+   undone and redone, which changes nothing. Twelve times in a session the document is saved,
+   the file opened in a second tab and compared with the first, and the memory measured after
+   a forced collection.
+3. At the end the recovery copy is opened and compared.
+
+A fault is a difference, an uncaught error or rejection, a crash, or an edit that gets no answer
+in a minute. Each is printed with the seed, the number of edits before it and the last eight
+edits; a file that differs is kept with the report. The run stops after five.
+
+The memory is printed, not judged: undo steps, caches and compiled code grow at first. Read the
+last half of `memory` in the report. Listeners and elements that rise with every edit, or
+megabytes that rise in a straight line after some 200 edits (the history of Slides, Design,
+Sheets and Image holds 100 steps), are a leak.
+
+```bash
+GLADOFFICE_LONG_SESSION=400 GLADOFFICE_LONG_MINUTES=5 GLADOFFICE_LONG_SEED=1 \
+GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwright.config.ts \
+  long-session --project=chromium --workers=1 -g 'sheets:'
+```
+
+An editor's script is one file in `e2e/web/long-session/`: a file to open, its edits with their
+weights, and `shows`, the document as text. `shows` reads what a user would see, and gives the
+same text for the same document: it waits for what is computed later, such as a formula's value.
+
+## Damaged files
+
+`tools/fuzz-campaign.mjs`: [`../spec/quality.md`](../spec/quality.md), Fuzz campaign.
+
+## On GitHub
+
+`.github/workflows/campaign.yml`, started by hand, runs both: a job per editor and a job per
+group of formats, at most 8 at once and 40 minutes each. One campaign runs and one waits. A job
+fails on a fault; other differences after a round trip are in the summary, for a person to read.
+
+```bash
+gh workflow run campaign.yml --ref main -f what=both -f seed=2 -f minutes=20
+gh workflow run campaign.yml --ref main -f what=sessions -f editor=sheets -f seed=2
+gh workflow run campaign.yml --ref main -f what=files -f kinds=docx -f seed=2
+```
+
+GitHub offers it once the file is on `main`. Use a new seed each time: an old one finds the same
+again. The faults are in the run's summary and their files in its artifacts, kept 14 days.

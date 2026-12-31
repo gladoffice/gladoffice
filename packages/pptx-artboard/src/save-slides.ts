@@ -219,6 +219,12 @@ export function linkedTo<T>(value: T, pages: Set<string>): T {
   ) as T
 }
 
+/** Out of order, every page after it would be written on another page's slide. */
+function place(opened: OpenedPptx, from: number, to: number) {
+  if (!moveSlide(opened, from, to))
+    throw new Error('The slides of this file cannot be put in order')
+}
+
 /** Copy the slide a new page is a copy of, with what the page does not hold (SmartArt, click
  * triggers, hover links, a chart's workbook), to the place of page `k`. */
 function insertCopy(opened: OpenedPptx, k: number, slide: string): boolean {
@@ -230,7 +236,7 @@ function insertCopy(opened: OpenedPptx, k: number, slide: string): boolean {
   )
   if (!copy) return false
   const at = deck.slides.indexOf(copy)
-  if (at !== k) moveSlide(opened, at, k)
+  if (at !== k) place(opened, at, k)
   return true
 }
 
@@ -250,7 +256,7 @@ export function arrangeSlides(
     const path = base.source.pages[page.id]?.slide
     const current = path ? opened.deck.slides.findIndex((s) => s.path === path) : -1
     if (current >= 0) {
-      if (current !== k) moveSlide(opened, current, k)
+      if (current !== k) place(opened, current, k)
       return
     }
     const origin = copiedFrom(page, doc, base, copied)
@@ -269,7 +275,7 @@ export function arrangeSlides(
       (prev && layouts.has(prev) ? undefined : [...layouts][0])
     if (layout) insertSlideWithLayout(opened, after, layout)
     else insertBlankSlide(opened, after)
-    if (k === 0) moveSlide(opened, 1, 0)
+    if (k === 0) place(opened, 1, 0)
   })
   for (let i = opened.deck.slides.length - 1; i >= doc.pages.length; i--) deleteSlide(opened, i)
   return copies

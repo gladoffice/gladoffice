@@ -6,6 +6,7 @@ import { parseDocx } from '@gladoffice/docx-engine'
 import { describe, expect, it, vi } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc, pmTableToModel, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { applyTableValue, tableValueOf } from '../src/renderer/table-dialog-values'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   applyTablePreset,
@@ -210,6 +211,29 @@ describe('editable table properties', () => {
     editor.destroy()
   })
 
+  it('a changed distance keeps the place by keyword, a changed position replaces it', async () => {
+    const editor = await openTable()
+    updateSelectedTableAttrs({
+      tblFloat: 'right',
+      tblFloatSource: 'right',
+      tblFloatXTwips: 0,
+      tblFloatYTwips: 0,
+      tblFloatXSpec: 'right',
+      tblFloatYSpec: 'bottom',
+    })(editor.state, editor.view.dispatch)
+    const place = () => {
+      const { xSpec, ySpec } =
+        pmTableToModel(editor.getJSON().content![0] as unknown as PmNode).floatPos ?? {}
+      return [xSpec, ySpec]
+    }
+    const value = tableValueOf(editor.getAttributes('docTable'))
+    applyTableValue(editor, { ...value, distanceCm: 1 }, new Set(['wrap']), 600)
+    expect(place()).toEqual(['right', 'bottom'])
+    applyTableValue(editor, { ...value, positionYCm: 2 }, new Set(['wrap']), 600)
+    expect(place()).toEqual(['right', undefined])
+    editor.destroy()
+  })
+
   it('drags a floating table handle into persisted x/y offsets', async () => {
     const editor = await openTable()
     updateSelectedTableAttrs({
@@ -217,6 +241,7 @@ describe('editable table properties', () => {
       tblFloatSource: 'left',
       tblFloatXTwips: 0,
       tblFloatYTwips: 0,
+      tblFloatYSpec: 'bottom',
       tblFloatEdited: true,
     })(editor.state, editor.view.dispatch)
     let firstCell = -1
@@ -243,6 +268,7 @@ describe('editable table properties', () => {
     expect((editor.getJSON().content![0] as unknown as PmNode).attrs).toMatchObject({
       tblFloatXTwips: 450,
       tblFloatYTwips: 300,
+      tblFloatYSpec: null,
       tblFloatEdited: true,
     })
     editor.destroy()

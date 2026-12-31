@@ -267,6 +267,18 @@ describe('splitTableAtSelection', () => {
     expect(savedTableXml(editor, parsed, 0)).toContain('<w:tblCaption w:val="Totals"/>')
   })
 
+  it('leaves the lower table floating at the right where the upper one does', async () => {
+    const place =
+      '<w:tblpPr w:leftFromText="240" w:horzAnchor="margin" w:vertAnchor="text" w:tblpXSpec="right" w:tblpY="200"/>'
+    const { editor, parsed } = await open(tableXml(2, 1, { tblPr: place }))
+    caretIn(editor, 1, 0)
+    run(editor, splitTableAtSelection())
+    const lower = savedTableXml(editor, parsed, 1).match(/<w:tblpPr[^>]*>/)![0]
+    expect(lower).toContain('w:tblpXSpec="right"')
+    expect(lower).not.toContain('w:tblpX=')
+    expect(lower).toContain('w:tblpY="200"')
+  })
+
   it.each([
     ['its lines', '<w:top w:val="double" w:sz="12" w:space="0" w:color="FF0000"/>'],
     ['no lines', ''],

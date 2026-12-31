@@ -1,0 +1,182 @@
+# SPDX-License-Identifier: Apache-2.0
+# Long editing sessions and damaged files, on GitHub's runners (docs/testing/long-sessions.md):
+# started by hand, never on a push and no gate of a release. The seed is an input, so a fault
+# can be made again. One campaign runs and one waits; a third takes the waiting one's place.
+# At most 8 of the account's 20 Linux jobs at once: 4 sessions and 4 formats.
+name: Campaign
+run-name: 'Campaign: ${{ inputs.what }}, seed ${{ inputs.seed }}, ${{ inputs.minutes }} min on ${{ github.ref_name }}'
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: Long editing sessions, damaged files, or both
+        type: choice
+        default: both
+        options: [both, sessions, files]
+      seed:
+        description: The same seed makes the same edits and the same files
+        type: string
+        default: '1'
+      minutes:
+        description: Minutes of each job's own work
+        type: choice
+        default: '20'
+        options: ['5', '10', '15', '20', '25']
+      editor:
+        description: The editor of the sessions
+        type: choice
+        default: all
+        options: [all, docs, sheets, slides, pdf, design, image, music]
+      kinds:
+        description: Formats of the damaged files, separated by "," (tools/fuzz-campaign.mjs); empty for all
+        type: string
+        default: ''
+      build-run:
+        description: Run id whose build (web-dist-full, kept 2 days) the sessions use; empty builds this branch
+        type: string
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: campaign
+  cancel-in-progress: false
+env:
+  SEED: ${{ inputs.seed }}
+  MINUTES: ${{ inputs.minutes }}
+jobs:
+  build:
+    if: inputs.what != 'files' && inputs.build-run == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup with every pack
+        uses: ./.github/actions/web-setup
+        with:
+          build: 'true'
+          packs: all
+      - name: The build
+        uses: ./.github/actions/web-build
+
+  sessions:
+    needs: build
+    # `build` is skipped when another run's build is taken
+    if: ${{ !cancelled() && inputs.what != 'files' && needs.build.result != 'failure' }}
+    permissions:
+      contents: read
+      # the build of another run
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        editor: ${{ fromJSON(inputs.editor == 'all' && '["docs","sheets","slides","pdf","design","image","music"]' || format('["{0}"]', inputs.editor)) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup with Chromium
+        uses: ./.github/actions/web-setup
+        with:
+          browsers: chromium
+          # specs read templates and songs from disk while Playwright lists them
+          packs: templates,music
+      - name: The build
+        uses: ./.github/actions/web-dist
+        with:
+          run-id: ${{ inputs.build-run }}
+      - name: A long session in ${{ matrix.editor }}
+        shell: bash
+        env:
+          EDITOR_KIND: ${{ matrix.editor }}
+          # the minutes end the session first
+          GLADOFFICE_LONG_SESSION: '20000'
+          GLADOFFICE_LONG_MINUTES: ${{ inputs.minutes }}
+          GLADOFFICE_LONG_SEED: ${{ inputs.seed }}
+          GLADOFFICE_TEST_URL: http://127.0.0.1:4174
+        run: |
+          bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
+          tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
+          set -o pipefail
+          bunx playwright test -c e2e/web/playwright.config.ts long-session --project=chromium \
+            --workers=1 --retries=0 --reporter=list -g "$EDITOR_KIND: a long session" | tee session.log
+      - name: Summary
+        if: always()
+        shell: bash
+        run: |
+          { echo '```'; grep -hE '^(FAULT|[a-z]+: seed|\{"edits")' session.log | cut -c1-2000 || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: The report and the files that differ
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: session-${{ matrix.editor }}
+          path: |
+            session.log
+            test-results/web
+          retention-days: 14
+          if-no-files-found: ignore
+
+  files:
+    if: inputs.what != 'sessions'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        kinds: ${{ fromJSON(inputs.kinds == '' && '["docx","xlsx","pptx","pdf","glad,svg,epub","archive,csv,midi,music,musicxml"]' || format('["{0}"]', inputs.kinds)) }}
+    env:
+      KINDS: ${{ matrix.kinds }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup
+        uses: ./.github/actions/web-setup
+        with:
+          build: 'true'
+          packs: fonts,music
+      - name: The programs of the round trip
+        uses: ./.github/actions/test-tools
+      - name: Damaged files
+        shell: bash
+        run: |
+          set -o pipefail
+          node tools/fuzz-campaign.mjs --kinds "$KINDS" --minutes "$MINUTES" --seed "$SEED" \
+            --jobs 2 --out campaign | tee files.log
+      # what opened, edited at random, saved and opened again
+      - name: Edits on the damaged Office files
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          # the engine out of the cache is older than the checkout, which the harness refuses
+          find packages/xlsx-wasm/generated -type f -exec touch {} +
+          failed=0
+          for kind in docx xlsx pptx; do
+            find "$PWD/campaign/opened" -type f -name "$kind-*" | sort > opened.txt
+            [ -s opened.txt ] || continue
+            node tools/roundtrip/run.mjs --format "$kind" --files opened.txt --random 4 \
+              --keep 1 --out "campaign/roundtrip/$kind" --max-load 200 --min-free-gb 2
+            # the harness reports and never fails; other differences are for a person to read
+            if grep -hE '"status":"(crash|oom|timeout)"|"(does not reopen|malformed|edit missing|cells lost)' \
+              campaign/roundtrip/"$kind"/results.*.jsonl | cut -c1-2000; then failed=1; fi
+          done
+          exit $failed
+      - name: Summary
+        if: always()
+        shell: bash
+        run: |
+          { echo '```'; cat files.log || true; echo '```'; cat campaign/roundtrip/*/summary.md 2> /dev/null || true; } >> "$GITHUB_STEP_SUMMARY"
+      - name: The report and the faults' files
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: files-${{ strategy.job-index }}
+          path: |
+            files.log
+            campaign/report.json
+            campaign/faults
+            campaign/roundtrip
+          retention-days: 14
+          if-no-files-found: ignore

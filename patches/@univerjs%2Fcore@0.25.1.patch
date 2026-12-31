@@ -1,8 +1,18 @@
 diff --git a/lib/es/index.js b/lib/es/index.js
-index a1dde7fd3356a484ec15ebb8fc9d6130a0cce9d6..f396d2aefd96c4d56b44490bbacc67e1630266a3 100644
+index a1dde7fd3356a484ec15ebb8fc9d6130a0cce9d6..3ea3721281023d6b1418e4525403b1d0f2d345d5 100644
 --- a/lib/es/index.js
 +++ b/lib/es/index.js
-@@ -18404,7 +18404,8 @@ var ThemeService = class extends Disposable {
+@@ -887,6 +887,9 @@ function requestImmediateMacroTask(callback) {
+ 	const channel = new MessageChannel();
+ 	let cancelled = false;
+ 	const handler = () => {
++		// Modified by GladOffice: a browser keeps an open channel as long as the page.
++		channel.port1.close();
++		channel.port2.close();
+ 		if (!cancelled) callback();
+ 	};
+ 	channel.port1.onmessage = handler;
+@@ -18404,7 +18407,8 @@ var ThemeService = class extends Disposable {
  //#endregion
  //#region src/services/undoredo/undoredo.service.ts
  const IUndoRedoService = createIdentifier("univer.undo-redo.service");

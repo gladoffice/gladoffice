@@ -1,0 +1,23 @@
+diff --git a/lib/es/index.js b/lib/es/index.js
+index 74cbd12be37f46790162692ff304b20783b9eab2..afd99958cbadc1a78cd72cc68af903a400bcde65 100644
+--- a/lib/es/index.js
++++ b/lib/es/index.js
+@@ -5086,10 +5086,18 @@ let FormulaDataModel = class FormulaDataModel extends Disposable {
+ 						x,
+ 						y
+ 					});
++				} else if (isFormulaString(formulaString) && cell.x === void 0) {
++					// Modified by GladOffice: a cell that holds the formula itself keeps it.
+ 				} else if (typeof deleteFormula === "string") {
+ 					const x = (cell === null || cell === void 0 ? void 0 : cell.x) || 0;
+ 					const y = (cell === null || cell === void 0 ? void 0 : cell.y) || 0;
+ 					const offsetFormula = this._lexerTreeBuilder.moveFormulaRefOffset(deleteFormula, x, y);
++					if (offsetFormula.includes("#REF!") && !deleteFormula.includes("#REF!")) {
++						// Modified by GladOffice: a formula whose reference left the sheet is this cell's alone.
++						sheetFormulaDataMatrix.setValue(r, c, { f: offsetFormula });
++						newSheetFormulaDataMatrix.setValue(r, c, { f: offsetFormula });
++						return;
++					}
+ 					deleteFormulaIdMap.set(formulaId, {
+ 						r,
+ 						c,

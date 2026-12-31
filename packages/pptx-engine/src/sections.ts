@@ -64,7 +64,7 @@ function readSlideEntries(opened: OpenedPptx): SlideEntry[] {
   const { archive, deck } = opened
   const pres = archive.readText(PRES_PATH)
   if (!pres) return []
-  const inner = /<p:sldIdLst>([\s\S]*?)<\/p:sldIdLst>/.exec(pres)?.[1] ?? ''
+  const inner = /<p:sldIdLst\b[^>]*>([\s\S]*?)<\/p:sldIdLst>/.exec(pres)?.[1] ?? ''
   const rels = archive.readRels(PRES_PATH)
   const out: SlideEntry[] = []
   for (const m of inner.matchAll(/<p:sldId\b[^>]*\/>/g)) {
@@ -291,16 +291,23 @@ export function moveSlide(opened: OpenedPptx, fromIndex: number, toIndex: number
   // presentation.xml sldIdLst: move the sldId tag wholesale (id/rId travel with it)
   const pres = archive.readText(PRES_PATH)
   if (!pres) return false
-  const m = /<p:sldIdLst>([\s\S]*?)<\/p:sldIdLst>/.exec(pres)
+  const m = /(<p:sldIdLst\b[^>]*>)([\s\S]*?)<\/p:sldIdLst>/.exec(pres)
   if (!m) return false
-  const tags = [...m[1]!.matchAll(/<p:sldId\b[^>]*\/>/g)].map((t) => t[0])
-  if (tags.length !== total) return false
-  const [tag] = tags.splice(fromIndex, 1)
-  tags.splice(to, 0, tag!)
+  const tags = [...m[2]!.matchAll(/<p:sldId\b[^>]*\/>/g)].map((t) => t[0])
+  // a slide listed without its part is not in the deck: it keeps its place in the list
+  const rIds = new Set(readSlideEntries(opened).flatMap((e) => (e.deckIndex < 0 ? [] : [e.rId])))
+  const isInDeck = (tag: string) => rIds.has(/\br:id="([^"]+)"/.exec(tag)?.[1] ?? '')
+  const own = tags.filter(isInDeck)
+  if (own.length !== total) return false
+  const [tag] = own.splice(fromIndex, 1)
+  own.splice(to, 0, tag!)
   archive.entries.set(
     PRES_PATH,
     Buffer.from(
-      pres.replace(m[0], () => `<p:sldIdLst>${tags.join('')}</p:sldIdLst>`),
+      pres.replace(
+        m[0],
+        () => `${m[1]}${tags.map((t) => (isInDeck(t) ? own.shift()! : t)).join('')}</p:sldIdLst>`,
+      ),
       'utf8',
     ),
   )

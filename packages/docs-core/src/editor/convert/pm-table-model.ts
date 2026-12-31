@@ -541,6 +541,12 @@ export function pmTableToModel(table: PmNode): TableModel {
       ? {
           xTwips: Number(table.attrs?.tblFloatXTwips) || 0,
           yTwips: Number(table.attrs?.tblFloatYTwips) || 0,
+          xSpec: (table.attrs?.tblFloatXSpec ?? undefined) as NonNullable<
+            TableModel['floatPos']
+          >['xSpec'],
+          ySpec: (table.attrs?.tblFloatYSpec ?? undefined) as NonNullable<
+            TableModel['floatPos']
+          >['ySpec'],
           ...(table.attrs?.tblFloatHorzAnchor
             ? {
                 horzAnchor: table.attrs.tblFloatHorzAnchor as NonNullable<
