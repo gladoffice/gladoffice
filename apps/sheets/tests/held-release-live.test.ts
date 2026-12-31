@@ -91,7 +91,7 @@ describe('a held formula', () => {
     b.runtime.univer
       .__getInjector()
       .get(IFunctionService)
-      .registerExecutors(new Came('NOTINUNIVER', 1, 1))
+      .registerExecutors(new Came('NOTINUNIVER'))
     await perform(b, { kind: 'type', sheet: 'Ledger', row: 20, column: 12, text: '7' })
     await b.settle()
     expect(b.values()).toEqual([8, 9, 7, 6, 5, 42, 3, 2])

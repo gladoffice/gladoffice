@@ -1,11 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // Reading workbook metadata, pivots, notes and names, and diffing cells into a sheet plan and style edits (xlsx-dsl.ts).
-import {
-  parseAddress,
-  parseRange,
-  type RangeBounds,
-} from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { parseAddress, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type {
   CellFormatPatch,

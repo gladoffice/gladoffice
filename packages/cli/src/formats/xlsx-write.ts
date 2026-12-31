@@ -26,6 +26,7 @@ import { workbookPackage, type WorkbookPackage } from './xlsx-package'
 import { batchCells, batchChangesValues, removeFormulaValues } from './xlsx-save-operations'
 import { setChartPartPatch } from '@gladoffice/xlsx-gateway/glad/chart-patch'
 import { chartAxesPatch } from '@gladoffice/sheets-core/chart-axes'
+import { withChartResults } from './xlsx-chart-results'
 import { EMPTY_PAYLOADS, type GatewayPayloads } from './xlsx-gateway-ops'
 
 // editChart's major unit, secondary axes and trendlines (docs/spec/sheets-agent.md, Chart axes)
@@ -434,6 +435,16 @@ export async function writeWorkbook(
     if (notes.length) base.notes = notes
   }
   let output = await pending.write()
+  if (
+    !base.cachedValues &&
+    xlsxWasmPath() &&
+    (await pkg.source.paths()).some((path) => /^xl\/charts\/chart/.test(path))
+  )
+    try {
+      output = await withChartResults(async () => pkg.plan().write(), output)
+    } catch {
+      // a workbook the engine cannot load: Excel renews its charts' numbers
+    }
   if (opts.fill) {
     const { bytes, counts } = await fillNewWorkbook(output)
     output = Buffer.from(bytes)

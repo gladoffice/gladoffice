@@ -12,6 +12,7 @@ import {
   type ISetFormulaCalculationResultMutation,
 } from '@univerjs/engine-formula'
 import { parseRange, rangeCellCount } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { awaitsResults } from './calc-options'
 import { chartCategoryVector, seriesOrientation } from './chart-category-vector'
 import {
   applyChartStateEdit,
@@ -112,6 +113,23 @@ export function followCalculation(
     }
     for (const { visualId } of liveCharts(ctx)) queueChartRefResync(ctx, visualId, wrote)
   })
+}
+
+/** The longest a save waits for results its charts would show. */
+const SAVE_WAIT_MS = 2000
+
+/** Before a save: the charts read the edits made so far, their results too. */
+export async function settleCharts(ctx: VisualSyncContext): Promise<void> {
+  const runtime = ctx.univerRef.current
+  const state = ctx.lazyWorkbookRef.current
+  if (!runtime || !state || liveCharts(ctx).length === 0) return
+  for (const end = Date.now() + SAVE_WAIT_MS; awaitsResults(runtime, state) && Date.now() < end;)
+    await new Promise((resolve) => setTimeout(resolve, 20))
+  const sync = ctx.chartSyncRef.current
+  if (!sync.timer) return
+  clearTimeout(sync.timer)
+  sync.timer = null
+  await runChartDataSync(ctx)
 }
 
 /// Every chart with this session's edits.

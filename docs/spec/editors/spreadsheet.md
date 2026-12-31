@@ -3448,9 +3448,21 @@ the sheet scrolls`, `an object left in place by a scroll lies where a new one wo
   on the sheet and in its stored copy (`a chart over a deleted or inserted row has a point less or
 more, also one edited before`).
   Each range read checks the edit journal at most once for changes to formula inputs.
+  A save waits for results still on their way, at most 2 seconds and only with a chart, and lets
+  the charts read them first.
+  The CLI and MCP do the same after a batch that changes values (`xlsx-chart-results.ts`): where a
+  row or column of cells a chart plots holds a formula, the engine calculates it in the file as it
+  was and as it is, and a chart gets the results that are others, or that the save took out. With
+  the same results the chart stays byte for byte; what the engine cannot compute, and a workbook
+  with array formulas, keeps the file's numbers. Each series is judged by its own reference. The
+  file writer (`cell-copies.ts`) knows no results and takes no numbers out for a formula it did not
+  write. Acceptance (`packages/cli/tests/xlsx-chart-formulas.test.ts`): `a batch gives a chart the
+new results of its formulas, and each series its own`, `a chart whose formulas give what they gave
+stays byte for byte`.
   Acceptance (`apps/sheets/tests/chart-formula-results.test.ts`): `a formula error stays the gap the file
 has, in another calculation and its Undo`, `a chart with cached values shows and saves
-the new results, redrawn once`, `a chart without cached values is redrawn once, and nothing is
+the new results, redrawn once`, `a save right after an edit has the new results in its charts`, `a
+chart without cached values is redrawn once, and nothing is
 written into it`, `a chart over other cells is left alone`, `a calculation without an edit, as
 after opening, changes no chart of the file`, `a chart without cached values reads its cells once
 they are loaded`, `a chart reads the file's cached value for a formula the engine cannot compute,
