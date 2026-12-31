@@ -46,8 +46,10 @@ describe('gladoffice pdf read --with', () => {
       tagged: false,
       title: true,
       language: false,
+      pages_without_text: [],
       fields_without_tooltip: [],
       pages_without_tab_order: [],
+      figures_without_alt: [],
     })
     expect(detail.matches).toEqual([expect.objectContaining({ page: 1, count: 3 })])
     expect(detail.notes).toBeUndefined()
