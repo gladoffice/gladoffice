@@ -359,7 +359,7 @@ export function ruleFrom(
   return cut
 }
 
-type RuleDrafts = ReadonlyMap<string, { rules: { rule: object; ranges: RangeBounds[] }[] }>
+type RuleDrafts = ReadonlyMap<string, { rules: { rule: object; ranges: readonly RangeBounds[] }[] }>
 
 /**
  * The save moves and copies the rules of the file, before it writes the batch's: refused where
@@ -382,7 +382,7 @@ export function carryRules(
       .flatMap((draft) => draft.get(sheet)?.rules ?? [])
       .filter(({ ranges }) => ranges.some((range) => areasOverlap(range, area)))
   // a fill down inside the rule's own range needs nothing
-  const fills = ({ ranges }: { ranges: RangeBounds[] }) =>
+  const fills = ({ ranges }: { ranges: readonly RangeBounds[] }) =>
     source === dest && ranges.some((range) => holds(range, from) && holds(range, to))
   if (![...given(source, from), ...given(dest, to)].every(fills))
     reject(
