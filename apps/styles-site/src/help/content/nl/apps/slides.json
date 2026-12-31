@@ -97,7 +97,7 @@
     {
       "glyph": "monitor-smartphone",
       "title": "Telefoonbediening",
-      "text": "In de desktopapp toont **Telefoonbediening** in de presentatorweergave een QR-code. Een telefoon in hetzelfde netwerk bladert dan door de dia's, toont de dia en je notities en wijst met je vinger als laser. De verbinding is niet versleuteld: iedereen die het netwerk kan meekijken, kan de dia's en notities zien, dus gebruik er een dat je vertrouwt."
+      "text": "In de desktopapp toont **Telefoonbediening** in de presentatorweergave een QR-code. Een telefoon in hetzelfde netwerk bladert dan door de dia's, toont de dia en je notities en wijst met je vinger als laser. De verbinding is niet versleuteld: iedereen die op het netwerk kan meekijken, kan de dia's en notities zien, dus gebruik er een dat je vertrouwt."
     },
     {
       "glyph": "file-check",
@@ -126,7 +126,7 @@
         "Een MP4-export krijgt AAC-audio, ook in browsers zonder eigen AAC-encoder, zoals Firefox.",
         "Als je een kopie opslaat of een presentatie exporteert waarvan deze computer de lettertypen niet heeft, noemt een melding ze en de vergelijkbare lettertypen waarin ze worden weergegeven. Het bestand houdt de oorspronkelijke lettertypenamen.",
         "Sommige animaties kunnen in PowerPoint niet met klikken worden uitgevoerd, bijvoorbeeld een die over een pauzepunt doorloopt. De export noemt die dia's en biedt ze aan **Als videoclips**: ze zien er goed uit, maar niets erop kan in PowerPoint worden bewerkt.",
-        "Een afbeelding met **Levende foto** gaat als herhalende video die met zijn dia start in een PowerPoint-export. Het blijft een stilstaande foto als ze gedraaid, doorzichtig, afgerond of gemaskeerd is of effecten heeft, als de browser geen H.264-video kan encoderen en als je opslaat op een PowerPoint-bestand dat je hebt geopend."
+        "Een afbeelding met **Levende foto** gaat als herhalende video die met zijn dia start in een PowerPoint-export. De afbeelding blijft een stilstaande foto als ze gedraaid, doorzichtig, afgerond of gemaskeerd is of effecten heeft, als de browser geen H.264-video kan encoderen en als je opslaat op een PowerPoint-bestand dat je hebt geopend."
       ]
     }
   ],

@@ -1,6 +1,6 @@
 {
   "title": "ASS gratis naar SRT-ondertitels, zonder upload | GladOffice",
-  "description": "Zet opgemaakte .ass-ondertitels om naar gewone .srt voor tv's, telefoons en videosites. Gratis, zonder upload. Zie welke opmaak verloren gaat.",
+  "description": "Zet opgemaakte .ass-ondertitels om naar gewone .srt voor tv's, telefoons en videosites. Gratis, zonder upload. Zie wat blijft en welke opmaak vervalt.",
   "h1": "ASS naar SRT omzetten",
   "lead": "Zet Advanced SubStation Alpha-ondertitels om naar SubRip. De woorden, de tijden en eenvoudige nadruk blijven; lettertypen, kleuren en posities niet.",
   "app": "subtitles",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Weghalen wat geen spraak is",
-      "text": "Borden en karaokeregels worden in SRT gewone ondertitels. Verwijder de regels die je niet wilt."
+      "text": "Opschriften en karaokeregels worden in SRT gewone ondertitels. Verwijder de regels die je niet wilt."
     },
     {
       "title": "Opslaan als SRT",
@@ -32,7 +32,7 @@
   ],
   "changes": [
     {
-      "text": "Lettertypen, kleuren, groottes en posities vervallen, dus een bord bovenaan het beeld verschijnt onderaan."
+      "text": "Lettertypen, kleuren, groottes en posities vervallen, dus een opschrift bovenaan het beeld verschijnt onderaan."
     },
     {
       "text": "Karaoke, vervagingen en bewegingen vervallen; de woorden blijven."

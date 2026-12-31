@@ -72,7 +72,7 @@
     {
       "glyph": "sparkles",
       "title": "Ingebouwde geluidseffecten",
-      "text": "De knop **Geluidseffecten** toont 101 ingebouwde geluiden met hun speelduur. Speel er een af om het te beluisteren of voeg het als clip in bij de cursor. Dit kan in één stap ongedaan worden gemaakt. **Bibliotheek met geluidseffecten…** opent de volledige bibliotheek, met acht categorieën en een zoekfunctie. Een `.gladsound`-bestand bewaart een geluid als recept; in het paneel **Geluidslagen** wijzig je de klank, ruis en toonhoogte van elke laag."
+      "text": "De knop **Geluidseffecten** toont 101 ingebouwde geluiden met hun speelduur. Speel er een af om het te beluisteren of voeg het als clip in bij de cursor. Dit kan in één stap ongedaan worden gemaakt. **Geluidsbibliotheek…** opent de volledige bibliotheek, met acht categorieën en een zoekfunctie. Een `.gladsound`-bestand bewaart een geluid als recept; in het paneel **Geluidslagen** wijzig je de klank, ruis en toonhoogte van elke laag."
     },
     {
       "glyph": "arrow-right-left",

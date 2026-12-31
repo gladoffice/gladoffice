@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Tabellen, afbeeldingen, vormen en vergelijkingen",
-      "text": "Via het tabblad **Invoegen** voeg je tabellen, afbeeldingen, grafieken, SmartArt-diagrammen, mindmaps, stroomdiagrammen, vormen, WordArt, tekstvakken, initiaalletters, voorbladen, symbolen, links, bladwijzers en kruisverwijzingen toe. Uit de bibliotheek **SVG-illustraties** voeg je tekeningen of pictogrammen toe. Vergelijkingen typ je in LaTeX. Ze worden weergegeven in Cambria Math als je apparaat dat lettertype heeft, anders in STIX Two Math, een wiskundelettertype dat GladOffice zelf levert. **Overzicht…** van een mindmap of stroomdiagram accepteert Mermaid-tekst, en **Kopiëren als Mermaid** geeft je daar het diagram in die vorm."
+      "text": "Via het tabblad **Invoegen** voeg je tabellen, afbeeldingen, grafieken, SmartArt-diagrammen, mindmaps, stroomdiagrammen, vormen, WordArt, tekstvakken, initiaalletters, voorbladen, symbolen, links, bladwijzers en kruisverwijzingen toe. Uit de **SVG-materiaalbibliotheek** voeg je tekeningen of pictogrammen toe. Vergelijkingen typ je in LaTeX. Ze worden weergegeven in Cambria Math als je apparaat dat lettertype heeft, anders in STIX Two Math, een wiskundelettertype dat GladOffice zelf levert. **Overzicht…** van een mindmap of stroomdiagram accepteert Mermaid-tekst, en **Kopiëren als Mermaid** geeft je daar het diagram in die vorm."
     },
     {
       "glyph": "image-minus",

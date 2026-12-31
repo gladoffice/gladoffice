@@ -40,7 +40,7 @@
           "text": "Houdt stijlen, opmerkingen en ingesloten lettertypen zoals ze in het bestand staan. Een nieuwe ondertitel krijgt de stijl van de vorige."
         },
         {
-          "text": "Controleert overlappingen alleen binnen één stijl, omdat borden en spraak vaak samen verschijnen."
+          "text": "Controleert overlappingen alleen binnen één stijl, omdat opschriften en spraak vaak samen verschijnen."
         },
         {
           "text": "Slaat op als SRT, WebVTT en de andere formaten met cursief, vet en onderstrepen. Stijlen, posities en effecten worden vóór het opslaan als verloren genoemd."

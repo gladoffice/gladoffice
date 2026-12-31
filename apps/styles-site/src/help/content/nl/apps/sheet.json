@@ -92,7 +92,7 @@
     {
       "glyph": "eye",
       "title": "Toegankelijkheid controleren",
-      "text": "Controleren › **Toegankelijkheid controleren** vindt afbeeldingen en grafieken zonder alternatieve tekst, werkbladen die nog Blad1 heten, tabellen zonder veldnamenrij en samengevoegde cellen in een koptekstrij. Je kunt de alternatieve tekst in hetzelfde paneel schrijven."
+      "text": "Controleren › **Toegankelijkheid controleren** vindt afbeeldingen en grafieken zonder alternatieve tekst, werkbladen die nog Blad1 heten, tabellen zonder veldnamenrij en samengevoegde cellen in een veldnamenrij. Je kunt de alternatieve tekst in hetzelfde paneel schrijven."
     }
   ],
   "sections": [

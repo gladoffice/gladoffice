@@ -27,7 +27,7 @@
     {
       "glyph": "layers",
       "title": "Akkoorden met een begeleidingsband",
-      "text": "Typ akkoordsymbolen zoals Am7 of D/F# boven de maten. Sporen voor aangehouden akkoorden, arpeggio, baslijn en drums spelen op basis van die akkoorden in de gekozen stijl (onder andere Pop, Ballade, Rock, Disco, Bossanova, Wals, Latin, Funk, Reggae en Country), en je kunt elk spoor in noten omzetten om het te bewerken. **Drumfills** leidt van sectie naar sectie, in het **Drumraster** stel je elke slag in, en **Intro toevoegen** en **Slot toevoegen** schrijven die delen op basis van de eigen akkoorden van het stuk."
+      "text": "Typ akkoordsymbolen zoals Am7 of D/F# boven de maten. Sporen voor aangehouden akkoorden, arpeggio, baslijn en drums spelen op basis van die akkoorden in de gekozen stijl (onder andere Pop, Ballade, Rock, Disco, Bossanova, Wals, Latin, Funk, Reggae en Country), en je kunt elk spoor in noten omzetten om het te bewerken. **Drumfills** leiden van sectie naar sectie, in het **Drumraster** stel je elke slag in, en **Intro toevoegen** en **Slot toevoegen** schrijven die delen op basis van de eigen akkoorden van het stuk."
     },
     {
       "glyph": "lightbulb",
@@ -72,7 +72,7 @@
     {
       "glyph": "printer",
       "title": "De partituur afdrukken",
-      "text": "**PDF-partituur…** maakt de muziek op op A4- of Letter-pagina's met titel, componist en paginanummers. Liedteksten worden onder de noten afgedrukt. Je kiest of de begeleidingssporen worden afgedrukt."
+      "text": "**PDF-partituur…** zet de muziek op A4- of Letter-pagina's met titel, componist en paginanummers. Liedteksten worden onder de noten afgedrukt. Je kiest of de begeleidingssporen worden afgedrukt."
     },
     {
       "glyph": "sparkles",
@@ -106,7 +106,7 @@
     {
       "h2": "Beperkingen",
       "paragraphs": [
-        "MP3, WAV en andere geluidsbestanden openen in de [app Audio](apps/audio). Gebruik in Muziek en bladmuziek Referentieopname toevoegen… om mee te spelen, of Melodie opnemen of Melodie uit audiobestand… om een wijsje in noten om te zetten.",
+        "MP3, WAV en andere geluidsbestanden openen in de [app Audio](apps/audio). Gebruik in Muziek en partituren Referentieopname toevoegen… om mee te spelen, of Melodie opnemen of Melodie uit audiobestand… om een wijsje in noten om te zetten.",
         "Liedteksten blijven behouden en worden afgedrukt, maar de stemmen zingen ze niet. Een MuseScore-bestand moet uit MuseScore 3 of 4 komen; open een ouder bestand daar en sla het opnieuw op. GladOffice schrijft geen MuseScore-bestanden, dus exporteer MusicXML om terug te gaan."
       ]
     }

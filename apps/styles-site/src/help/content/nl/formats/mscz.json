@@ -53,7 +53,7 @@
   "faq": [
     {
       "q": "Kan ik een partituur als MSCZ opslaan?",
-      "a": "Nee. GladOffice leest MuseScore-bestanden alleen. Exporteer MusicXML en open dat in MuseScore."
+      "a": "Nee. GladOffice kan MuseScore-bestanden alleen lezen. Exporteer MusicXML en open dat in MuseScore."
     }
   ],
   "related": ["formats/musicxml", "formats/mxl", "formats/gladmusic", "formats/mid"]

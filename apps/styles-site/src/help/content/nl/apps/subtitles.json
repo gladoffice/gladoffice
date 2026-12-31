@@ -73,7 +73,7 @@
     {
       "h2": "Met andere apps",
       "paragraphs": [
-        "Om ondertitels in het beeld van een video te tekenen, zodat ze in elke speler te zien zijn, sla je het bestand eerst op als SRT of WebVTT. Open daarna de [Video-editor](apps/movie), importeer dat bestand op de rij Ondertiteling en exporteer de video. **Spraak transcriberen…** daar schrijft ondertitels uit wat er wordt gezegd, die je kunt exporteren en hier verbeteren. Om een ondertitelbestand als platte tekst te zien, kies je Bestand › Openen met en dan [Code en tekst](apps/text)."
+        "Om ondertitels in het beeld van een video te tekenen, zodat ze in elke speler te zien zijn, sla je het bestand eerst op als SRT of WebVTT. Open daarna de [Video-editor](apps/movie), importeer dat bestand op de rij Ondertitels en exporteer de video. **Spraak transcriberen…** daar schrijft ondertitels uit wat er wordt gezegd, die je kunt exporteren en hier verbeteren. Om een ondertitelbestand als platte tekst te zien, kies je Bestand › Openen met en dan [Code en tekst](apps/text)."
       ]
     },
     {

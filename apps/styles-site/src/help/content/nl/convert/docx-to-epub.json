@@ -78,7 +78,7 @@
   "faq": [
     {
       "q": "Komt de EPUB door winkelcontroles?",
-      "a": "De schrijver volgt de EPUB-structuurregels: het item `mimetype`, de container, pakketmetadata, een overeenkomend manifest en spine en de navigatie. Winkels kunnen meer vereisen, zoals een auteur: vul die in onder Bestand › Documenteigenschappen voordat je exporteert."
+      "a": "De export volgt de EPUB-structuurregels: het item `mimetype`, de container, pakketmetadata, een overeenkomend manifest en spine en de navigatie. Winkels kunnen meer vereisen, zoals een auteur: vul die in onder Bestand › Documenteigenschappen voordat je exporteert."
     }
   ],
   "related": [

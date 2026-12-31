@@ -63,7 +63,7 @@
           "text": "De rij tabbladen is de titelbalk van het venster en bevat de knoppen om te minimaliseren, te maximaliseren en te sluiten. Wijs in Windows 11 de knop Maximaliseren aan om een uitlijnindeling te kiezen."
         },
         {
-          "text": "De **snelbalk** converteert en opent bestanden vanuit elk programma: druk op Ctrl+Alt+Spatiebalk (⌃⌥⌘Spatiebalk op Mac) terwijl GladOffice draait en typ wat je wilt of zet er een bestand op neer. Het nieuwe bestand wordt naast het oude geschreven. Instellingen › **Snelbalk** wijzigt de sneltoets of schakelt hem uit."
+          "text": "De **snelbalk** converteert en opent bestanden vanuit elk programma: druk op Ctrl+Alt+Spatiebalk (⌃⌥⌘Spatiebalk op Mac) terwijl GladOffice draait en typ wat je wilt of sleep er een bestand op. Het nieuwe bestand wordt naast het oude geschreven. Instellingen › **Snelbalk** wijzigt de sneltoets of schakelt hem uit."
         },
         {
           "text": "**Converteren met GladOffice…** staat in het rechtsklikmenu van bestanden in Windows (in Windows 11 onder **Meer opties weergeven**) en, met de `.deb`, in de bestandsbeheerders van KDE en Cinnamon."
