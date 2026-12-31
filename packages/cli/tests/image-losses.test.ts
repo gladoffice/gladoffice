@@ -223,6 +223,14 @@ it('image apply keeps 16 bits a channel under adjustment layers, in place and as
   expect(r.code, r.stdout + r.stderr).toBe(0)
   expect(rows(readPng16(readFileSync(path)))).toEqual(inverted)
   expect(pngProfile(readFileSync(path))).toEqual(profile)
+  // one that mixes channels
+  writeFileSync(ops, JSON.stringify([{ op: 'desaturate', asLayer: true }]))
+  const mixed = await cli(['image', 'apply', path, '--ops', ops, '--out', 'grey.tif'], dir)
+  expect(mixed.code, mixed.stdout + mixed.stderr).toBe(0)
+  const [r0, g0, b0] = inverted as [number, number, number]
+  expect(rows(readTiff16(readFileSync(join(dir, 'grey.tif'))))[0]).toBe(
+    Math.round(0.299 * r0 + 0.587 * g0 + 0.114 * b0),
+  )
   // on the pixels it would end them
   writeFileSync(ops, JSON.stringify([{ op: 'invertColors' }]))
   const refused = await cli(['image', 'apply', path, '--ops', ops], dir)
