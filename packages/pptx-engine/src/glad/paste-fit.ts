@@ -157,7 +157,7 @@ function withDefaultSizes(xml: string, deckStyle: string): string {
       const sz = levelSize(deckStyle, level) ?? 1800
       return paragraph
         .replace(/<a:(?:r|fld\s[^>]*)>(?!\s*<a:rPr\b)/g, '$&<a:rPr/>')
-        .replace(/<a:(?:rPr|endParaRPr)\b(?![^>]*\ssz=)/g, `$& sz="${sz}"`)
+        .replace(/<a:(?:rPr|endParaRPr)\b(?![^>]*\ssz=)/g, (open) => `${open} sz="${sz}"`)
     })
   })
 }
