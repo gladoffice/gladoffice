@@ -1,0 +1,63 @@
+{
+  "title": "Soubor MSCZ: otevřete partitury MuseScore bez MuseScore | GladOffice",
+  "description": "Soubor .mscz je partitura uložená programem MuseScore. Podívejte se, co je uvnitř, otevřete ho v prohlížeči, přehrajte a upravte noty a převeďte ho na MusicXML, MIDI, PDF nebo MP3.",
+  "h1": "MSCZ",
+  "name": "Partitura MuseScore",
+  "lead": "MSCZ je formát souboru notačního programu MuseScore. Obsahuje zapsanou partituru s rozložením, zkomprimovanou do jednoho souboru.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.mscz`; nekomprimovaná partitura uvnitř je `.mscx`"
+    },
+    {
+      "label": "Autor",
+      "value": "MuseScore"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Archiv ZIP s partiturou v XML"
+    },
+    {
+      "label": "GladOffice čte",
+      "value": "Soubory MuseScore 3 a 4"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je uvnitř",
+      "paragraphs": [
+        "Archiv obsahuje partituru jako soubor `.mscx` v XML se stylem stránky a často i malým náhledem. Partitura uvádí party, osnovy a takty a pro každý takt noty každého hlasu."
+      ]
+    },
+    {
+      "h2": "Jak ho GladOffice čte",
+      "list": [
+        {
+          "text": "Noty, hlasy, nepravidelné rytmické skupiny, ligatury, legatové obloučky, přírazy, ozdoby, dynamika, pedálové a oktávové čáry, tempová označení, akordové značky, text písně, repetice, volty a skoky se přenesou."
+        },
+        {
+          "text": "Rozložení stránky se nepřenese: aplikace partituru rozvrhne znovu. Čáry glissanda a texty v rámečcích, kromě názvu a autorů, se vynechají a uvedou se ve **Zprávě o převodu**."
+        },
+        {
+          "text": "Co je na stránce skryté, se vynechá, ale skryté tempo nebo dynamika přesto zní."
+        },
+        {
+          "text": "Soubor starší než MuseScore 3 je odmítnut. Otevřete ho v novějším MuseScore a znovu uložte."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Otevře partituru jako novou skladbu, kterou můžete přehrát a upravit, a exportuje MusicXML, MIDI, ABC, zvuk nebo partituru v PDF."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mohu partituru uložit jako MSCZ?",
+      "a": "Ne. GladOffice soubory MuseScore pouze čte. Exportujte MusicXML a otevřete ho v MuseScore."
+    }
+  ],
+  "related": ["formats/musicxml", "formats/mxl", "formats/gladmusic", "formats/mid"]
+}

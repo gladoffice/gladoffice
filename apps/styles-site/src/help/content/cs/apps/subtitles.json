@@ -1,0 +1,101 @@
+{
+  "title": "Editor titulků SRT, VTT, ASS a dalších zdarma | GladOffice",
+  "description": "Upravujte, časujte, kontrolujte a převádějte titulky v prohlížeči. Otevřete SRT, WebVTT, ASS, SBV, TTML a LRC, propojte video a opravte časování. Bez nahrávání a účtu.",
+  "h1": "Upravujte a časujte titulky vedle jejich videa",
+  "lead": "Opravte text, posuňte nebo roztáhněte časy, najděte titulky, které jsou příliš rychlé nebo se překrývají, a uložte soubor v jiném formátu titulků.",
+  "fan": ["vtt", "ass", "srt", "lrc"],
+  "glance": [
+    {
+      "label": "Nový soubor",
+      "text": "`Untitled.srt`, prázdný"
+    },
+    {
+      "label": "Průběh vlny",
+      "text": "Pro propojené video nebo zvuk do 6 hodin; delší se přehrávají bez něj"
+    },
+    {
+      "label": "Rychlost čtení",
+      "text": "Titulek je označen nad 20 znaků za sekundu, v čínštině, japonštině a korejštině nad 11"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "table",
+      "title": "Všechny titulky v jedné tabulce",
+      "text": "Každý řádek má začátek, konec, text, počet znaků za sekundu a případný problém. Vybraný titulek upravíte pod tabulkou; titulky můžete přidávat, rozdělovat, slučovat, mazat a řadit podle času. Rozdělení proběhne v místě kurzoru v textu."
+    },
+    {
+      "glyph": "timer",
+      "title": "Posun, roztažení a synchronizace časů",
+      "text": "Nabídka **Časování** obsahuje **Posunout časy…**, **Změnit rychlost…** pro titulky vytvořené pro jinou snímkovou frekvenci a **Synchronizovat podle dvou titulků…**, kde určíte, kdy mají začít dva titulky, a ostatní se přizpůsobí. Použijte na všechny titulky, na vybrané, nebo na vybraný a všechny po něm."
+    },
+    {
+      "glyph": "play",
+      "title": "Časování podle videa",
+      "text": "Časování › **Propojit video nebo zvuk…** přehrává váš soubor vedle titulků, s aktuálním titulkem na obraze a průběhem vlny, na kterém tažením upravíte jeho konce. Klávesy `[` a `]` začnou a ukončí titulek na přehrávací hlavě. Propojení trvá, dokud kartu nezavřete, a soubor titulků video neuvádí."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Hledání problémů",
+      "text": "Jsou označeny titulky, které se překrývají, nemají text, jsou ve špatném pořadí, mají mezi sebou jen záblesk, běží příliš rychle nebo mají příliš dlouhý řádek. **Další problém** přechází od jednoho k druhému."
+    },
+    {
+      "glyph": "replace",
+      "title": "Najít a nahradit",
+      "text": "Nahraďte slovo ve všech titulcích, s rozlišením velikosti písmen a regulárními výrazy. Značky kurzívy, barev a poloh zůstanou beze změny."
+    },
+    {
+      "glyph": "arrow-left-right",
+      "title": "Převod mezi formáty titulků",
+      "text": "Soubor › Uložit jako zapisuje SRT, WebVTT, ASS, SSA, SBV, TTML nebo LRC. Než vyberete místo pro soubor, aplikace vyjmenuje, co nový formát neumí uchovat, například styly, polohy nebo jména mluvčích."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Asistent AI",
+      "text": "Po připojení vlastního poskytovatele AI může asistent opravovat text, přečasovat titulky a procházet problémy. Každá jeho úprava je jeden krok zpět a smazání více než poloviny titulků vyžaduje vaše potvrzení."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Otevírání souborů titulků",
+      "paragraphs": [
+        "Soubory, které trochu porušují pravidla, se přesto otevřou: SRT bez čísel nebo prázdných řádků, tečky místo čárek, zkrácené časy. Řádek, jehož čas nelze přečíst, v souboru zůstane a aplikace uvede, kolik takových je.",
+        "Staré titulky často nejsou v UTF-8. Stavový řádek pak zobrazuje kódování a dokud nic neupravíte, můžete zvolit jiné. Cyrilice, řečtina, turečtina, arabština, hebrejština, thajština a středoevropská kódování se nerozpoznávají, takže pokud znaky vypadají chybně, vyberte je sami."
+      ]
+    },
+    {
+      "h2": "Ukládání a export",
+      "paragraphs": [
+        "Uložit změní jen titulky, které jste upravili. Styly, poznámky, nastavení titulků a vložená písma zůstanou v souboru, jak byly, v jeho vlastním kódování, a neupravený soubor se zapíše zpět bajt po bajtu.",
+        "Pokud by se při uložení něco ztratilo, aplikace uvede co a pokračuje přes Uložit jako, takže otevřený soubor se nečekaně nenahradí. Soubor v jiném formátu se zapíše v UTF-8."
+      ]
+    },
+    {
+      "h2": "S dalšími aplikacemi",
+      "paragraphs": [
+        "Chcete-li titulky vykreslit do obrazu videa, aby byly vidět v každém přehrávači, nejprve soubor uložte jako SRT nebo WebVTT. Pak otevřete [editor videa](apps/movie), importujte ho na stopě Titulky a video exportujte. Jeho **Přepsat řeč…** napíše titulky z toho, co zazní, a ty můžete exportovat a opravit tady. Chcete-li soubor titulků vidět jako prostý text, zvolte Soubor › Otevřít v editoru a vyberte [Kód a text](apps/text)."
+      ]
+    },
+    {
+      "h2": "Omezení",
+      "list": [
+        {
+          "text": "Aplikace netvoří titulky z řeči a nemá vlastní příkaz pro překlad."
+        },
+        {
+          "text": "Styly a polohy souborů ASS se zachovají a zobrazují jako kódy v textu; obraz vedle titulků ukazuje jen slova."
+        },
+        {
+          "text": "Změna rychlosti neroztáhne časování uvnitř řádku, například karaoke v ASS."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Titulky mi přicházejí o dvě sekundy pozdě. Jak to opravím?",
+      "a": "Zvolte Časování › **Posunout časy…**, zadejte -2 sekundy a použijte na všechny titulky. Pokud se během filmu rozcházejí čím dál víc, použijte **Synchronizovat podle dvou titulků…** s jedním titulkem u začátku a jedním u konce."
+    }
+  ],
+  "related": ["apps/movie", "apps/text", "apps/video"]
+}
