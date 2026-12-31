@@ -167,8 +167,8 @@
     {
       "glyph": "clapperboard",
       "title": "Turn a table into a chart video",
-      "text": "Select a table with its headings and choose Insert › Charts › **Chart video**: a bar race, growing columns, a drawn line or a ring. Set the title, the length and landscape or portrait, and the film opens in the [Video app](apps/movie), where you can edit it. It keeps no link to the workbook, so make it again when the numbers change.",
-      "src": ["docs/spec/data-film.md › What the user does"]
+      "text": "Select a table with its headings and choose Insert › Charts › **Chart video**: a bar race, growing columns, a drawn line or a ring. Set the style, the title, the length and landscape or portrait, and the film opens in the [Video app](apps/movie), where you can edit it. It keeps no link to the workbook: when the numbers change, **Update an earlier chart video…** draws it anew and keeps what you added to it.",
+      "src": ["docs/spec/data-film.md › What the user does", "docs/spec/data-film.md › Made again"]
     },
     {
       "glyph": "eye",

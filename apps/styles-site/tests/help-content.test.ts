@@ -62,14 +62,20 @@ const ENGLISH_AHEAD: Record<string, Record<string, number>> = {
   'apps/doc': { features: 3, 'sections[3].paragraphs': 1 },
   'apps/image': { features: 2 },
   'apps/movie': { features: 2 },
-  'apps/music': { features: 2 },
-  'apps/pdf': { features: 2, 'sections[3].list': 1 },
+  'apps/music': { features: 3 },
+  'apps/pdf': { features: 3, 'sections[3].list': 1 },
   'apps/sheet': { features: 2, 'sections[1].list': 2 },
-  'apps/slides': { features: 4, 'sections[1].paragraphs': 1 },
+  'apps/site': { features: 1 },
+  'apps/slides': { features: 4, 'sections[1].paragraphs': 2 },
   'apps/svg': { features: 2 },
   'apps/text': { features: 1 },
   'formats/srt': { apps: 1, related: 1 },
   'formats/vtt': { apps: 1 },
+  'guides/ai': { 'sections[2].list': 2, 'sections[6].list': 2 },
+  'guides/desktop': { 'sections[1].list': 3 },
+  'guides/getting-started': { 'sections[0].list': 1 },
+  'guides/office-files': { 'sections[0].list': 1 },
+  'guides/privacy': { 'sections[0].list': 3 },
 }
 
 describe('help content', () => {

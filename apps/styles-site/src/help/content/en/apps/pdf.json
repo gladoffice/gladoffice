@@ -163,6 +163,15 @@
       "title": "AI assistant",
       "text": "With your own AI provider connected, the assistant can answer questions about the open PDF, fill its forms and edit its pages. **Annotate for AI** lets you draw marks and write notes on a page to show what you mean. A PDF that forbids copying gives the assistant none of its text.",
       "src": ["docs/spec/pdf-agent.md", "docs/spec/ai.md › Annotate for AI, PDF editor"]
+    },
+    {
+      "glyph": "languages",
+      "title": "Translate a whole PDF",
+      "text": "With your own AI provider connected, Review › **Translate document…** writes the text in another language into the same places, in a new copy or in the open file. The dialog lists what it had to leave as it was. The text goes to your provider.",
+      "src": [
+        "docs/spec/translate-document.md › PDFs",
+        "apps/pdf/src/locales/en.ts ribbon.review.translateDocument"
+      ]
     }
   ],
   "sections": [

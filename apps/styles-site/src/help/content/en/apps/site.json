@@ -136,6 +136,15 @@
         "docs/spec/editors.md › Embeds",
         "packages/artboard/src/i18n/en.ts 'Embedded content loads from its site only when you press Preview, and in the exported site.'"
       ]
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI assistant",
+      "text": "With your own AI provider connected, the assistant can build and change pages, and **Annotate for AI** lets you draw on a page to show what you mean. **Generate a picture…** asks OpenAI, Google Gemini or OpenRouter for an image, at your cost there.",
+      "src": [
+        "docs/spec/ai.md › Annotate for AI (Design, Website & App, Slides)",
+        "docs/spec/generated-pictures.md › What the user does"
+      ]
     }
   ],
   "sections": [

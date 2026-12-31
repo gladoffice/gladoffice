@@ -38,12 +38,13 @@
     {
       "glyph": "pencil-line",
       "title": "Write notes on the staff",
-      "text": "Click on the staff or type A to G to write a note, and choose its length with the keys 1 to 7. Ties, triplets, dots, chords on one stem and a second voice are supported, and an imported score shows up to eight voices on a staff.",
+      "text": "Click on the staff or type A to G to write a note, and choose its length with the keys 1 to 7. Ties, triplets, dots, chords on one stem and up to four voices on a staff are supported (V goes to the next voice), and an imported score shows up to eight.",
       "src": [
         "apps/music/src/strings.ts keyboardShortcuts",
         "docs/spec/music.md › Editor",
         "docs/spec/music.md › Schema 4: import fidelity and master compression",
-        "docs/spec/music/editor.md › Schema 4 notation; Voices 2 to 4"
+        "docs/spec/music/editor.md › Schema 4 notation; Voices 2 to 4",
+        "docs/spec/music/editor.md › Voices 2 to 4"
       ]
     },
     {
@@ -144,8 +145,12 @@
     {
       "glyph": "printer",
       "title": "Print the score",
-      "text": "**PDF score…** lays the music out on A4 or Letter pages with the title, composer and page numbers. You choose whether the accompaniment tracks are printed.",
-      "src": ["docs/spec/music.md › Score PDF and image", "apps/music/src/strings.ts exportPdf"]
+      "text": "**PDF score…** lays the music out on A4 or Letter pages with the title, composer and page numbers. Lyrics are printed under the notes. You choose whether the accompaniment tracks are printed.",
+      "src": [
+        "docs/spec/music.md › Score PDF and image",
+        "apps/music/src/strings.ts exportPdf",
+        "docs/spec/music/interchange.md › Score PDF and image"
+      ]
     },
     {
       "glyph": "sparkles",
@@ -166,6 +171,15 @@
       "src": [
         "apps/music/src/late/locales/en.ts stemsNote",
         "docs/spec/music/interchange.md › Stems"
+      ]
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Guitar tablature",
+      "text": "Put tablature under a staff for guitar, bass, ukulele or mandolin. The app works out the frets from the notes; set a capo, or choose the string for a note yourself. It is printed with the score and kept in MusicXML.",
+      "src": [
+        "docs/spec/music/editor.md › Tablature",
+        "docs/spec/music/format-ops.md › Tracks › Tablature"
       ]
     }
   ],

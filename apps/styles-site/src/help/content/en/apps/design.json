@@ -159,7 +159,7 @@
     {
       "glyph": "sparkles",
       "title": "AI assistant and generated pictures",
-      "text": "Once you connect your own AI provider, the assistant can build and change a design, and **Translate document…** makes a copy in another language. **Generate a picture…** draws a picture from your description with OpenAI, Google Gemini or OpenRouter; the dialog names who receives the description and says that the provider charges for it.",
+      "text": "Once you connect your own AI provider, the assistant can build and change a design, and **Translate document…** makes a copy in another language. **Generate a picture…** draws a picture from your description with OpenAI, Google Gemini or OpenRouter, or changes the picture in the selected frame, which is then sent too. The dialog names who receives it and says that the provider charges for it.",
       "src": [
         "docs/spec/translate-document.md › What the user does",
         "docs/spec/generated-pictures.md › What the user does"
