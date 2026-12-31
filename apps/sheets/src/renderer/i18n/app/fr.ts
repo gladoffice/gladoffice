@@ -3,11 +3,11 @@
 import type { zh } from './zh'
 
 export const fr = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: 'Graphique en vidéo',
+  appChartVideoNeedsTable: 'Sélectionnez d’abord un tableau avec des en-têtes et des nombres.',
   appRemoveBackground: 'Supprimer l’arrière-plan',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: 'Placer dans la cellule',
+  appPlaceOverCells: 'Placer sur les cellules',
   appEditPicture: 'Modifier l’image',
   appDelimitedSaveTitle: 'Enregistrer en {format} ?',
   appDelimitedSaveBody:
@@ -330,10 +330,10 @@ export const fr = {
   appPivotSheetNoStructural:
     'Un tableau croisé dynamique de cette feuille ne se déplacerait pas avec ses cellules — il est impossible ici d’insérer ou de supprimer des lignes et des colonnes, ou de fusionner des cellules. Effectuez la modification sur une feuille sans tableau croisé dynamique, par exemple sur une copie des données.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'Un tableau croisé dynamique utilise les données de cette feuille : la ligne d’en-tête, une ligne et une colonne de données doivent être conservées, et il est impossible d’insérer des cellules ou des sous-totaux. Insérez ou supprimez des lignes ou des colonnes entières, ou travaillez sur une copie dans une autre feuille.',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot} utilise {fields}. Une fois la colonne supprimée, le tableau croisé dynamique conserve ses valeurs, mais il faudra en retirer ce champ pour pouvoir l’actualiser.',
+  appPivotFieldGoes: 'Supprimer la colonne',
   appSaveErrPivotSourceShift:
     'Un tableau croisé dynamique lit ses données dans une feuille où des lignes ou des colonnes ont été insérées ou supprimées — cela ne peut pas être enregistré. Annulez ces modifications, puis enregistrez.',
   appSaveSerializeFailed:
@@ -415,6 +415,8 @@ export const fr = {
   appPictureTooLarge: 'Les images de plus de 20 Mo ne sont pas prises en charge.',
   appPictureBadType: 'Seules les images PNG, JPEG ou GIF sont prises en charge.',
   appPictureInserted: "Image insérée — écrite dans le fichier à l'enregistrement (⌘S).",
+  appSheetTooLargeForLines:
+    'Cette feuille est trop grande pour être enregistrée après l’insertion, la suppression, le déplacement, le tri ou la fusion de lignes, de colonnes ou de cellules. Les modifications de cellules peuvent être enregistrées. Effectuez ce changement dans Excel ou dans un fichier plus petit.',
   appTableNeedsRows: "Un tableau nécessite une ligne d'en-tête plus au moins une ligne de données.",
   appTableTotalsRow: 'La ligne des totaux d’un tableau ne peut être ni supprimée ni déplacée.',
   appTableMoveAcrossSheets:
@@ -579,6 +581,8 @@ export const fr = {
     'L’enregistrement au format .xls ou .ods nécessite le convertisseur de documents, qui n’est pas disponible ici.',
   appOpened: '{name} ouvert — les modifications de cellules se réenregistrent avec ⌘S.',
   appOpenFailed: "Impossible d'ouvrir le classeur.",
+  appOpenedUnsavable:
+    'GladOffice ne peut pas enregistrer les cellules modifiées dans ce classeur, car son fichier est endommagé ou construit de façon inhabituelle. Ouvrez-le dans Excel, enregistrez-le en tant que nouvelle copie et travaillez dans cette copie.',
   appCsvCut:
     'Seule une partie de ce fichier a été ouverte : une feuille peut contenir au maximum 1 048 576 lignes et 16 384 colonnes.',
   appGladsheetInvalid: 'Impossible de lire ce classeur GladOffice : {details}',
@@ -1222,12 +1226,13 @@ export const fr = {
   appGroupProofing: 'Vérification',
   appWorkbookStatsLabel: 'Statistiques du classeur',
   appSheetsCellsFormulas: 'Feuilles, cellules, formules',
-  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibility: 'Vérifier l’accessibilité',
   appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+    'Trouver ce qui gêne les lecteurs qui écoutent le classeur ou le voient mal',
   appTranslate: 'Traduire',
   appGroupLanguage: 'Langue',
   appTranslateTitle: "Traduire la sélection avec l'IA",
+  appTranslateDocument: 'Traduire le document…',
   appNewCommentDetail: 'Ajouter ou modifier',
   appDeleteLabel: 'Supprimer',
   appNoteAtSelection: 'Note à la sélection',

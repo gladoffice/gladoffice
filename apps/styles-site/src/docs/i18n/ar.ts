@@ -14,7 +14,8 @@ export default {
   homeLead:
     'كيف تُبنى ملفات GladOffice، وكيف تقرؤها البرامج ووكلاء الذكاء الاصطناعي وتكتبها وتعدّلها.',
   fileFormats: 'صيغ الملفات',
-  fileFormatsText: 'تفاصيل صيغ .glad و.gladdoc و.gladsheet و.gladmusic حقلًا بحقل.',
+  fileFormatsText:
+    'تفاصيل صيغ ‎.glad و‎.gladdoc و‎.gladsheet و‎.gladmusic و‎.gladsound حقلًا بحقل.',
   versioning: 'الإصدارات والتوافق',
   versioningText:
     'كيف تعمل الإصدارات، وكيف يتعامل تطبيق أقدم مع ملف أحدث، وأي إصدار يستخدمه البرنامج عند كتابة ملف.',
@@ -70,6 +71,7 @@ export default {
   opsSheets: 'جدول البيانات',
   opsSlides: 'العرض التقديمي',
   opsSvg: 'SVG',
+  opsSubtitles: 'ترجمات',
   opsCodeText: 'الشفرة والنص',
   notFoundTitle: 'الصفحة غير موجودة',
   notFoundText: 'لا يوجد شيء في هذا العنوان. لعلّ الرابط قديم أو كُتب خطأً.',

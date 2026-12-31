@@ -26,7 +26,7 @@ every copy, changed or not.
   index.
 - **Pictures** are the template picture library, the SVG library artwork and the pixel
   assets; per-picture credits are in `packages/templates/assets/manifest.json`. Data that
-  `packs.json` pins, that file and the music library among it once pinned, comes from the
+  `packs.json` pins, that file and the music library among it, comes from the
   releases of `gladoffice/assets` (`bun run assets:fetch`) under the same licences.
 - **Website-only text** is the prose that appears only on GladOffice's websites: the style
   descriptions on the Styles site and the articles on the Help site.
@@ -145,7 +145,7 @@ dependency and is not shipped.
 The music library ships note data (`.gladmusic`), not recordings. The original library
 pieces and classical score files are CC0 1.0 Universal; the dedication and full legal text
 are in `packages/music-library/library/LICENSE-CONTENT`. The library code, browser
-synthesizer, instrument parameter files and the 22 slide sound-effect recipes are GladOffice
+synthesizer, instrument parameter files and the sound-effect recipes are GladOffice
 software under the Apache License 2.0. No recordings ship. Five sound-effect recipes were
 analysed from reference recordings kept outside the repository; ASSET-MODIFICATIONS.md,
 "Sound effects analysed from recordings", credits those sources.
@@ -435,9 +435,10 @@ MIT) and ProseMirror (https://prosemirror.net, MIT).
 ### Mediabunny
 
 The video export of Slides and Design (`packages/artboard`) and the Video viewer
-(`packages/viewer-video`) write MP4 and WebM files, and Music (`apps/music`) writes M4A files,
+(`packages/viewer-video`) write MP4 and WebM files, Music (`apps/music`) and the audio core
+(`packages/audio-core`) write M4A files, and Subtitles (`apps/subtitles`) reads a video's sound,
 with Mediabunny 1.61.6 (https://github.com/Vanilagy/mediabunny), Copyright (c) 2026-present
-Vanilagy and contributors, under the Mozilla Public License 2.0 (MPL-2.0). All three use the
+Vanilagy and contributors, under the Mozilla Public License 2.0 (MPL-2.0). All use the
 same copy, unmodified; its Source Code Form is available at that address and from the npm
 package mediabunny@1.61.6. Its separately licensed encoder packages (LGPL MP3 and AAC) are
 not used. Animated GIFs are written with gifenc 1.0.3 (https://github.com/mattdesl/gifenc,
@@ -580,7 +581,7 @@ GladOffice to fp16 weights. Both licences are in `packages/cutout/assets`.
 
 ### Smart Upscale & Enhance model
 
-The image editor's Smart Upscale & Enhance (`packages/cutout`) runs Real-ESRGAN's small
+Smart Upscale & Enhance (`packages/cutout`) runs Real-ESRGAN's small
 general model (realesr-general-x4v3). The weights are from Real-ESRGAN by Xintao Wang
 (https://github.com/xinntao/Real-ESRGAN, BSD 3-Clause License, Copyright (c) 2021, Xintao
 Wang), converted by GladOffice to ONNX with fp16 weights. The licence is in
@@ -625,7 +626,9 @@ the Chinese speakers' data was licensed to its authors by LongMaoData
 (https://www.longmaosoft.com/). The pronunciation data is built from the CMU Pronouncing
 Dictionary (https://github.com/cmusphinx/cmudict, BSD-style licence, Copyright (c) Carnegie
 Mellon University), the jieba dictionary (https://github.com/fxsjy/jieba, MIT) and pypinyin's
-phrase and character readings (https://github.com/mozillazg/python-pinyin, MIT).
+phrase and character readings (https://github.com/mozillazg/python-pinyin, MIT). The music
+editor's robot singer reads words with parts of the CMU Pronouncing Dictionary and of
+pypinyin's readings (`packages/music-core/src/sing/lexicon-en.json`, `models/sing-zh.txt`).
 
 ### Offline speech to text models
 

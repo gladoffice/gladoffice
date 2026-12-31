@@ -38,6 +38,7 @@ export default {
   'home.shading': 'sombreamento, fundo do parágrafo, cor do parágrafo',
   'home.borders': 'borda de parágrafo, contorno do parágrafo, linhas do parágrafo',
   'home.styles-pane': 'painel de estilos, estilos de título, lista de estilos de texto',
+  'home.dictate': 'digitação por voz, voz para texto, microfone',
   'home.find': 'buscar, localizar texto, pesquisar texto',
   'home.replace': 'buscar e substituir, localizar e substituir, trocar texto',
   'home.select-all': 'selecionar tudo, marcar tudo',

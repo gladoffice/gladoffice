@@ -381,6 +381,7 @@ fn a_long_text_many_cells_share_crosses_once() {
         value: Some(CellValue::String(Arc::clone(&text))),
         formula: None,
         array_ref: None,
+        array_fixed: false,
         style_index: None,
         rich: None,
     };

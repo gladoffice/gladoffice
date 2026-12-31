@@ -11,6 +11,7 @@ import {
   importMidi,
   voiceEvents,
   type MusicDoc,
+  type VoiceNo,
 } from '@gladoffice/music-core'
 import { Player } from '../src/player.svelte'
 import { en } from '../src/strings'
@@ -39,7 +40,7 @@ const band = (doc: MusicDoc, track: string, bar: number) =>
   )
 const lowest = (doc: MusicDoc, track: string, bar: number) =>
   Math.min(...eventsIn(doc, track, bar).flatMap((e) => e.pitches))
-const melody = (doc: MusicDoc, bar = 1, voice: 1 | 2 = 1) =>
+const melody = (doc: MusicDoc, bar = 1, voice: VoiceNo = 1) =>
   voiceEvents(barEvents(doc, bars(doc)[bar - 1]!, 'melody'), voice)
 
 /** the editor with the first note of bar `bar` selected */
@@ -292,6 +293,51 @@ describe('music palette buttons', () => {
       expect(melody(await ui.saved()).map((e) => e.pitch)).toEqual([60, 62, 64, 65])
       document.body.replaceChildren()
     }
+  })
+})
+
+describe('music voices 2 to 4', () => {
+  it('voices 3 and 4 take notes, moves and deletes from the palette and the keys, one undo step each', async () => {
+    for (const voice of [3, 4] as const) {
+      const ui = await withNote()
+      ui.click(en.voiceN.replace('{n}', String(voice)))
+      ui.key('g')
+      const pitches = async () =>
+        melody(await ui.saved(), 1, voice)
+          .map((e) => e.pitch)
+          .filter((p) => p !== null)
+      const [written] = await pitches()
+      expect(written! % 12).toBe(7)
+      ui.key('ArrowLeft')
+      ui.key('ArrowUp')
+      expect(await pitches()).toEqual([written! + 2])
+      ui.key('Delete')
+      expect(await pitches()).toEqual([])
+      // voice 1 is as it was
+      expect(melody(await ui.saved()).map((e) => e.pitch)).toEqual([60, 62, 64, 65])
+      await ui.handle.undo!()
+      expect(await pitches()).toEqual([written! + 2])
+      await ui.handle.undo!()
+      expect(await pitches()).toEqual([written])
+      await ui.handle.undo!()
+      expect(await pitches()).toEqual([])
+      document.body.replaceChildren()
+    }
+  })
+
+  it('Delete on the rests of an emptied voice takes it out of the bar, and undo brings it back', async () => {
+    const ui = await withNote()
+    ui.key('V', { shiftKey: true })
+    ui.key('g')
+    ui.key('ArrowLeft')
+    ui.key('Delete')
+    const has = async () =>
+      bars(await ui.saved())[0]!.notes.melody!.some((event) => event.voice === 4)
+    expect(await has()).toBe(true)
+    ui.key('Delete')
+    expect(await has()).toBe(false)
+    await ui.handle.undo!()
+    expect(await has()).toBe(true)
   })
 })
 

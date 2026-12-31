@@ -162,6 +162,8 @@ test("a hidden tab's editor runs almost no animation frames", async ({ page, bro
   await music.getByRole('button', { name: 'Pause', exact: true }).first().click()
   await goTo(page, workbook)
   // typed in the cell editor, as a person does, once the engine has parked and come back
+  // the grid gets its size back a moment after its tab does
+  await expect.poll(async () => (await grid.boundingBox())?.height).toBeGreaterThan(200)
   const box = (await grid.boundingBox())!
   const unselected = await pixels()
   await grid.click({ position: { x: box.width / 2, y: box.height / 2 } })

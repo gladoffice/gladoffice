@@ -38,6 +38,8 @@ const validCamera = (v: unknown, duration: number) => {
     absentOr(c.corner, TALK_CORNERS) &&
     absentOr(c.size, TALK_SIZES) &&
     absentOr(c.shape, TALK_SHAPES) &&
+    (c.place === undefined ||
+      (Array.isArray(c.place) && c.place.length === 2 && c.place.every((n) => ms(n) && n <= 1))) &&
     (c.hidden === undefined ||
       (Array.isArray(c.hidden) && c.hidden.every((id) => typeof id === 'string')))
   )

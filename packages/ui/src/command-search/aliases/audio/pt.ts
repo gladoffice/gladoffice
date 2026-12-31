@@ -12,6 +12,7 @@ export default {
   'toolbar.silence': 'silenciar seleção, inserir silêncio, zerar áudio',
   'toolbar.addLabel': 'adicionar marcador, ponto de referência, marca de áudio, marcar região',
   'toolbar.exportLabels': 'exportar marcadores, lista de marcadores, arquivo CUE, exportar regiões',
+  'edit.transcribe': 'voz para texto, transcrição, legendas',
   'insert.speech': 'síntese de voz, texto para fala, ler em voz alta, narração, TTS',
   'toolbar.record': 'gravar áudio, microfone, gravação de voz',
   'toolbar.addTrack': 'nova faixa de áudio, adicionar faixa, várias faixas',

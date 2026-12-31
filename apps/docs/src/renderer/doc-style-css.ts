@@ -46,6 +46,7 @@ import {
   darkPageColor,
 } from '@gladoffice/docs-core/editor/dark-page'
 import { fillInk } from '@gladoffice/docs-core/editor/shading-ink'
+import { blankFontFaceSrc } from './blank-font-face'
 import { chainReachesDefault, spacedAs, styleRunDecls } from './doc-style-run-css'
 import { textOutlineDecl } from '@gladoffice/docs-core/editor/text-outline'
 import { textAlignDecl } from '@gladoffice/docs-core/editor/text-effects'
@@ -248,69 +249,6 @@ export function docAutospaceOff(parsed: ParsedDocFull): boolean {
     (dd?.eastAsiaFont && !dd.eaSlotEmpty && !dd.eaFromLang ? dd.eastAsiaFont : undefined)
   if (!declared || !NOTO_HAN_SUPERFAMILY_RE.test(declared.toLowerCase())) return false
   return isBundledFont(declared) || !isFontAvailable(declared)
-}
-
-/**
- * src of the bundled blank PUA face (fonts.css, build-hashed URL), read from the
- * loaded stylesheet so dev and packaged builds resolve the same file. The
- * typed-grid strut alias reuses this glyphless font under metric overrides.
- * Null (and re-probed) until the sheet is present (tests/jsdom stay null).
- */
-let blankSrcCache: string | null = null
-function blankFontFaceSrc(): string | null {
-  if (blankSrcCache != null) return blankSrcCache
-  try {
-    for (const sheet of Array.from(document.styleSheets)) {
-      let cssRules: CSSRuleList
-      try {
-        cssRules = sheet.cssRules
-      } catch {
-        continue // cross-origin sheet
-      }
-      for (const rule of Array.from(cssRules)) {
-        const ff = rule as CSSFontFaceRule
-        if (
-          rule.type === CSSRule.FONT_FACE_RULE &&
-          ff.style.getPropertyValue('font-family').includes('GladOffice PUA Blank')
-        ) {
-          const src = ff.style.getPropertyValue('src')
-          blankSrcCache = src ? absoluteCssUrls(src, sheet.href ?? document.baseURI) : null
-        }
-      }
-    }
-  } catch {
-    blankSrcCache = null
-  }
-  if (blankSrcCache == null) {
-    // jsdom drops @font-face rules from the CSSOM: scan raw <style> text
-    try {
-      for (const el of Array.from(document.querySelectorAll('style'))) {
-        const m = /@font-face\s*{[^}]*GladOffice PUA Blank[^}]*?src:\s*([^;}]+)/.exec(
-          el.textContent ?? '',
-        )
-        if (m) blankSrcCache = absoluteCssUrls(m[1].trim(), document.baseURI)
-      }
-    } catch {
-      blankSrcCache = null
-    }
-  }
-  return blankSrcCache
-}
-
-/**
- * `src` with each `url()` resolved against `base`, the stylesheet it was read from: a
- * built fonts.css links its files relative to `assets/`, and the strut rules are written
- * into an inline stylesheet that would resolve them against the page instead
- * (docs/spec/docs-layout-fields.md, East Asian line boxes).
- */
-function absoluteCssUrls(src: string, base: string): string {
-  return src.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g, (whole, _quote, url: string) => {
-    try {
-      return `url(${JSON.stringify(new URL(url, base).href)})`
-    } catch {
-      return whole
-    }
-  })
 }
 
 /** the w:default="1" paragraph style's display (Word's baseline for un-styled paragraphs) */
@@ -534,6 +472,11 @@ export function docStyleCss(parsed: ParsedDocFull): string {
         ? cssDualFontFamily(baseAscii, baseEa)
         : cssFontFamily(baseEa ?? baseAscii ?? 'Calibri')
     decls.push(`font-family:${baseFamily}`)
+    // the first header, the last footer and the notes below the last page are .doc-page siblings
+    const edge = [`font-family:${baseFamily}`]
+    if (normal?.bold ?? dd?.bold) edge.push('font-weight:600')
+    if (normal?.italic ?? dd?.italic) edge.push('font-style:italic')
+    rules.push(`.page-wrap > :is(.page-hf, .page-notes) { ${edge.join(';')} }`)
     if (baseEa) decls.push(`--doc-east-asian-font:${cssFontFamily(baseEa)}`)
     // Mixed declared/inherited-font paragraphs under a typed grid (blockAttrs
     // .doc-grid-strut): Chromium's line box unions the strut's and every inline
@@ -1057,7 +1000,9 @@ export function docStyleCss(parsed: ParsedDocFull): string {
     // a real style definition without w:i means upright
     if (info.headingLevel && info.headingLevel >= 4 && !d.italic) decls.push('font-style:normal')
     if (decls.length > 0) {
-      rules.push(`.doc-page [data-style="${CSS.escape(info.styleId)}"] { ${decls.join(';')} }`)
+      const s = `[data-style="${CSS.escape(info.styleId)}"]`
+      // the first header and the last footer, being edited, stand beside .doc-page
+      rules.push(`.page-hf-editor ${s}, .doc-page ${s} { ${decls.join(';')} }`)
     }
     darkTwin(`.doc-page [data-style="${CSS.escape(info.styleId)}"]`, darkDecls)
     // Word merges indents per property (direct ind > numbering level ind > style ind), never

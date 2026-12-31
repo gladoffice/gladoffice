@@ -83,6 +83,7 @@ const SIMPLE_DIALOGS: Record<string, ChromeDialog> = {
   'consolidate-open': { kind: 'consolidate' },
   'goto-open': { kind: 'goto' },
   'zoom-open': { kind: 'zoom' },
+  'translate-document-open': { kind: 'translate' },
   'header-footer-open': { kind: 'header-footer' },
   'allow-edit-ranges-open': { kind: 'allow-edit-ranges' },
 }

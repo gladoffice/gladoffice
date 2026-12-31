@@ -1,0 +1,73 @@
+{
+  "title": "MSCZ file: open MuseScore scores without MuseScore | GladOffice",
+  "description": "An .mscz file is a score saved by MuseScore. See what is inside, open it in your browser, play and edit the notes, and convert it to MusicXML, MIDI, PDF or MP3.",
+  "h1": "MSCZ",
+  "name": "MuseScore score",
+  "lead": "MSCZ is the file format of the notation program MuseScore. It holds the written score with its layout, compressed into one file.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.mscz`; the uncompressed score inside is `.mscx`",
+      "src": ["docs/spec/music/interchange.md › MuseScore"]
+    },
+    { "label": "Made by", "value": "MuseScore", "src": ["general: MuseScore file formats"] },
+    {
+      "label": "Kind of file",
+      "value": "A ZIP archive with the score as XML",
+      "src": ["general: MuseScore file formats"]
+    },
+    {
+      "label": "GladOffice reads",
+      "value": "Files of MuseScore 3 and 4",
+      "src": ["docs/spec/music/interchange.md › MuseScore (Versions)"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What is inside",
+      "paragraphs": [
+        "The archive holds the score as an `.mscx` file in XML, with the style of the page, and often a small preview picture. The score lists the parts, staves and measures, and for each measure the notes of each voice."
+      ],
+      "src": ["general: MuseScore file formats", "docs/spec/music/interchange.md › MuseScore"]
+    },
+    {
+      "h2": "How GladOffice reads it",
+      "list": [
+        {
+          "text": "Notes, voices, tuplets, ties, slurs, grace notes, ornaments, dynamics, pedal and octave lines, tempo marks, chord symbols, lyrics, repeats, endings and jumps come across.",
+          "src": ["docs/spec/music/interchange.md › MuseScore (Kept)"]
+        },
+        {
+          "text": "The page layout does not: the app lays the score out again. Glissando lines and texts in frames, other than the title and the authors, are left out and named in the **Conversion report**.",
+          "src": ["docs/spec/music/interchange.md › MuseScore (Not read, reported)"]
+        },
+        {
+          "text": "What is hidden on the page is left out, but a hidden tempo or dynamic still sounds.",
+          "src": ["docs/spec/music/interchange.md › MuseScore (What the page hides)"]
+        },
+        {
+          "text": "A file older than MuseScore 3 is refused. Open it in a newer MuseScore and save it again.",
+          "src": ["docs/spec/music/interchange.md › MuseScore (Versions)"]
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Opens the score as a new song you can play and edit, and exports MusicXML, MIDI, ABC, audio or a PDF score.",
+      "src": [
+        "docs/spec/music/interchange.md › MuseScore",
+        "apps/web/src/shell-registry.ts kindRegistry music"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I save a score as MSCZ?",
+      "a": "No. GladOffice only reads MuseScore files. Export MusicXML and open that in MuseScore.",
+      "src": ["docs/spec/music/interchange.md › MuseScore"]
+    }
+  ],
+  "related": ["formats/musicxml", "formats/mxl", "formats/gladmusic", "formats/mid"]
+}

@@ -27,7 +27,7 @@ const diagramDisplayOf = (diagram: Diagram, w: number, h: number): DiagramDispla
   diagram,
 })
 
-/** the outline as the agent reads it: layout, then each node's id, level, kind, text and links */
+/** the outline as the agent reads it: layout, then each node's id, level, kind, text, links and state */
 export const smartArtOutline = (diagram: Diagram): string =>
   `${diagram.layout}; ` +
   diagram.nodes
@@ -35,6 +35,7 @@ export const smartArtOutline = (diagram: Diagram): string =>
       const about = [
         n.level && `level ${n.level}`,
         n.kind,
+        n.collapsed && 'collapsed',
         n.label && `label "${n.label}"`,
         ...(n.links ?? []).map((l) => `links to ${l.to}${l.label ? ` "${l.label}"` : ''}`),
       ].filter(Boolean)

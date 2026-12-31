@@ -6,6 +6,7 @@
  * comes only from the event's `rng`.
  */
 import type { ParamSpec, PresetGroup } from '../../model'
+import type { PhraseNote } from '../../sing/phrases'
 import type { Random } from '../prng'
 
 export type Params = Record<string, number>
@@ -17,6 +18,8 @@ export interface VoiceContext {
   previousMidi?: number
   /** Played pizzicato (docs/spec/music.md, Schema 3): voices with `pizzicato` pluck. */
   pizz?: boolean
+  /** A voice that `sings`: the notes and syllables of the phrase the event stands for. */
+  phrase?: PhraseNote[]
 }
 
 export interface VoiceInput extends VoiceContext {
@@ -52,6 +55,8 @@ export interface Voice {
   drum?: true
   /** Request explicit previous-pitch context for connected monophonic notes. */
   legato?: true
+  /** Renders whole phrases with their words (docs/spec/music/singer.md). */
+  sings?: true
   /** A string's pizzicato: plucked instead of bowed. */
   pizzicato?: Pick<Voice, 'seconds' | 'render'>
   /** How long the event sounds, in seconds, for a note held `hold` seconds. */

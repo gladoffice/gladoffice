@@ -303,6 +303,8 @@ export default {
   instrument_sub808: 'Subbas 808',
   instrument_fmBass: 'Bas FM',
   instrument_choir: 'Chór',
+  instrument_singer: 'Śpiew robotyczny',
+  instrument_singerHigh: 'Śpiew robotyczny, wysoki',
   instrument_timpani: 'Kotły',
   instrument_steelpan: 'Steelpan',
   instrument_piano: 'Fortepian',

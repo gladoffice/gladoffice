@@ -43,6 +43,7 @@ async function open(bytes: Uint8Array, more = {}) {
     openFieldPicker: () => {},
     setMessage: () => {},
     setPendingEdits: () => {},
+    refreshLazyVisuals: () => {},
   }
 }
 

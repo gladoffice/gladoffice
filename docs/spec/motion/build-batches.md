@@ -408,6 +408,9 @@ export, and written to PowerPoint as its nearest preset with the loss in the exp
   rotation (and after a 3-D turn), in the player's `transform`.
 - **Frame field `wh`:** factors `[width, height]` along the element's own sides, drawn after its own
   rotation and before `skew`: PowerPoint's presets (pptx-mapping.md, Animation presets).
+- **Frame fields `fs`, `fw` and `ul`:** a text segment's size as a factor, its weight (1 bold, −1
+  regular, 0 its own) and its underline (1), of segments that stay inline (`SegmentPlan.i`): PowerPoint's
+  presets again (pptx-mapping.md, Text styles).
 - **Piece look `ring`:** a circle outline of `line` px in `color` (the bubble's outline at
   any width).
 - **Drag** (`MotionEffect.drag`, `Step.drag`): on an exported website the viewer drags the

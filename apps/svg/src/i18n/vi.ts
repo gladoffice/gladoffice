@@ -346,7 +346,7 @@ export default {
   'export.saved': 'Đã lưu thành {name}.',
   'export.saveFailed': 'Không thể lưu tệp.',
   'export.tooManyFrames':
-    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
+    'Hoạt ảnh có quá nhiều khung hình để ghi từng khung. Hãy rút ngắn hoạt ảnh hoặc giảm tốc độ khung hình.',
   'export.untitledSvg': 'SVG chưa đặt tên',
   'export.animationNeeded': 'Thêm hoạt ảnh để xuất video hoặc GIF.',
   'export.preparing': 'Đang chuẩn bị…',
@@ -577,15 +577,14 @@ export default {
   'io.svg.scriptPreserved':
     'Một phần tử <script> ở cấp gốc đã được giữ trong phần đầu tài liệu; nó không chạy trong trình chỉnh sửa.',
   'io.svg.scriptSaved': 'Script riêng của tệp được lưu cùng với tệp.',
-  'io.dragonbones.imported': 'DragonBones skeleton imported.',
+  'io.dragonbones.imported': 'Đã nhập bộ xương DragonBones.',
   'io.dragonbones.pictures':
-    'Pictures that were not found were left out: choose a .zip with the skeleton, its texture file and its pictures.',
+    'Đã bỏ qua ảnh không tìm thấy. Hãy chọn tệp .zip chứa bộ xương, tệp kết cấu và các ảnh đi kèm.',
   'io.dragonbones.scale':
-    'Bone scales across a bone, scales passed on to other bones and skewing were left out.',
+    'Đã bỏ qua co giãn theo chiều ngang của xương, co giãn truyền sang xương khác và biến đổi xiên.',
   'io.dragonbones.other':
-    'Meshes, nested skeletons, colour changes, drawing order changes and deformations were left out.',
-  'io.dragonbones.animations':
-    'The animation “{name}” was imported; {count} other animation(s) were left out.',
+    'Đã bỏ qua lưới, bộ xương lồng nhau, thay đổi màu, thay đổi thứ tự vẽ và biến dạng.',
+  'io.dragonbones.animations': 'Đã nhập hoạt ảnh “{name}” và bỏ qua {count} hoạt ảnh khác.',
   'io.lottie.imported': 'Đã nhập hoạt ảnh Lottie.',
   'io.lottie.previewOriginal': 'Xem trước hoạt ảnh gốc',
 
@@ -679,10 +678,10 @@ export default {
   'bones.treeLabel': 'Cây xương',
   'bones.empty':
     'Chưa có xương nào. Ở chế độ Thiết kế, hãy chọn công cụ Xương (B) rồi kéo từ khớp đến đầu mút.',
-  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRig': 'Tạo khung xương theo tên lớp',
   'bones.autoRigHint':
-    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
-  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
+    'Tạo xương và IK cho nhân vật có các lớp tên head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l và các lớp tương ứng có đuôi -r',
+  'bones.autoRigMissing': 'Thiếu các lớp để tạo khung xương: {names}',
   'bones.kind': 'Xương',
   'bones.section': 'Xương',
   'bones.name': 'Tên xương',
@@ -710,9 +709,9 @@ export default {
   'timeline.property.ikBend': 'Chiều gập IK',
   'bones.attachField': 'Xương',
   'bones.none': 'Không có',
-  'bones.bendWith': 'Bends with',
+  'bones.bendWith': 'Uốn theo',
   'bones.bendWithHint':
-    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
+    'Đường dẫn cũng uốn theo các xương này. Mỗi điểm di chuyển theo các xương gần nó nhất. Chọn một xương để thêm hoặc bỏ xương đó (chế độ Thiết kế)',
   'bones.attachTo': 'Gắn vào xương',
   'bones.detach': 'Tách khỏi xương',
   'bones.attachedTo': 'Đã gắn vào {name}',
@@ -882,14 +881,15 @@ export default {
   // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': 'Đã bỏ qua một số văn bản không nhập được.',
   'io.vector.simplified': 'Một số hiệu ứng không nhập được chính xác nên được vẽ đơn giản hơn.',
-  'export.area': 'Area',
-  'export.area.drawing': 'Whole drawing',
-  'export.area.selection': 'Selection',
-  'export.area.selectionHint': 'Only the selected layers, cropped to what they draw.',
-  'export.area.artboards': 'All artboards',
-  'export.area.artboardsHint': 'One file for each artboard, named after it, in a ZIP ({count}).',
-  'export.area.empty': 'The selected layers draw nothing.',
-  'artboards.make': 'Make artboards',
-  'artboards.artboard': 'Artboard',
-  'artboards.hint': 'A part of the drawing that exports as a file of its own.',
+  'export.area': 'Vùng xuất',
+  'export.area.drawing': 'Toàn bộ bản vẽ',
+  'export.area.selection': 'Vùng chọn',
+  'export.area.selectionHint': 'Chỉ xuất các lớp đã chọn, cắt sát phần hình vẽ của các lớp đó.',
+  'export.area.artboards': 'Tất cả bảng vẽ',
+  'export.area.artboardsHint':
+    'Mỗi bảng vẽ được xuất thành một tệp cùng tên, gói trong tệp ZIP ({count}).',
+  'export.area.empty': 'Các lớp đã chọn không có nội dung hiển thị.',
+  'artboards.make': 'Tạo bảng vẽ',
+  'artboards.artboard': 'Bảng vẽ',
+  'artboards.hint': 'Một phần của bản vẽ có thể xuất thành tệp riêng.',
 } satisfies Record<EnglishKey, string>

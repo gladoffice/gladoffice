@@ -1,0 +1,42 @@
+{
+  "title": "Převod MSCZ na noty v PDF zdarma, bez nahrávání | GladOffice",
+  "description": "Vytiskněte partituru MuseScore .mscz nebo ji uložte jako PDF bez MuseScore. Zdarma v prohlížeči, bez nahrávání. Stránky A4 nebo Letter s ostrými notami a čísly stránek.",
+  "h1": "Převod MSCZ na PDF",
+  "lead": "Udělejte z partitury MuseScore stránky, které můžete vytisknout nebo číst na tabletu, v počítači bez MuseScore.",
+  "app": "music",
+  "why": {
+    "h2": "Proč převádět MSCZ na PDF",
+    "text": "Hudebník, který chce z partitury jen hrát, notační program nepotřebuje: PDF se otevře všude a vytiskne se tak, jak vypadá."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor MuseScore",
+      "text": "Na této stránce stiskněte **Otevřít Hudbu a noty**, zvolte Soubor › Otevřít… a vyberte soubor `.mscz`. **Zpráva o převodu** vyjmenuje, co aplikace nemohla převzít."
+    },
+    {
+      "title": "Zkontrolujte název",
+      "text": "V **Nastavení skladby** zkontrolujte název a skladatele. V nabídce Soubor › Exportovat zaškrtněte nebo zrušte **Export partitury zahrnuje doprovod**."
+    },
+    {
+      "title": "Exportujte PDF",
+      "text": "Zvolte Soubor › Exportovat › Partitura ve formátu PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Noty, značky, akordové značky a text písně, vykreslené jako čáry a písmena, které zůstanou ostré i po přiblížení."
+    },
+    {
+      "text": "Název a skladatel nahoře na první stránce."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Partitura se rozvrhne znovu, takže systémy a stránky se lámou jinde než v MuseScore."
+    },
+    {
+      "text": "Obrázky, texty v rámečcích a písma zvolená v MuseScore se nepřenesou."
+    }
+  ],
+  "related": ["convert/mscz-to-musicxml", "convert/mid-to-pdf", "formats/mscz", "apps/music"]
+}

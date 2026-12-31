@@ -36,7 +36,7 @@ const lineEnds = (height: number) =>
 const sum = (heights: number[]) => heights.reduce((all, height) => all + height, 0)
 
 /** The faults of one layout of up to eight blocks: lines, one whole box, or rows of a table. */
-function faultsOf(seed: number): string[] {
+function faultsOf(seed: number, geoms = GEOMS): string[] {
   const rnd = random(seed)
   const count = 1 + rnd(8)
   const [second, third] = [rnd(count + 1), rnd(count + 1)].sort((a, b) => a - b)
@@ -84,23 +84,31 @@ function faultsOf(seed: number): string[] {
     return block
   })
 
-  const slices = computeSectionedSlicesF2(blocks, GEOMS, top)
+  const slices = computeSectionedSlicesF2(blocks, geoms, top)
   const faults: string[] = []
   const shown = notes.map(() => 0)
-  slices.forEach(({ notes: items = [] }, i) => {
+  // each column of a page has its own notes at its own end
+  const bands = slices.flatMap(({ start, end, section, regions, notes: all = [] }) =>
+    (regions?.[0].columns ?? [{ start, end }]).map((column, c) => ({
+      start: column.start,
+      end: column.end,
+      section,
+      items: all.filter(({ band = 0 }) => band === c),
+    })),
+  )
+  bands.forEach(({ start, end, section, items }, i) => {
     for (const { block, mark, fromPx, toPx, onward } of items) {
       const no = notes.findIndex((note) => note.block === block && note.mark === mark)
       if (fromPx !== shown[no]) faults.push(`note ${no} goes on at ${fromPx}, not at ${shown[no]}`)
-      if (!onward && pageAt(slices, notes[no].y + 0.5) - 1 !== i)
+      if (!onward && pageAt(bands, notes[no].y + 0.5) - 1 !== i)
         faults.push(`page ${i}: note ${no} is not on the page of its mark`)
       shown[no] = toPx
     }
-    const { start, end, section } = slices[i]
     if (section === 2 && items.length)
       faults.push(`page ${i}: a note of vertical text on a horizontal page`)
     const notesPx = sum(items.map(({ fromPx, toPx }) => toPx - fromPx))
     const used = end - start + (notesPx ? notesPx + FOOTNOTE_SEPARATOR_H : 0)
-    const over = used - GEOMS[section].contentHeight
+    const over = used - geoms[section].contentHeight
     if (over > AFTER + 1) faults.push(`page ${i}: ${Math.round(over)} px too full`)
   })
   notes.forEach(({ height }, no) => {
@@ -120,7 +128,15 @@ function faultsOf(seed: number): string[] {
 it('random vertical text and its footnotes stand once, each page within its room', () => {
   // the last three begin a paragraph on a page that the rest of a note already fills
   const faults = [...Array(3000).keys(), 3476, 16242, 20822]
-    .flatMap(faultsOf)
+    .flatMap((seed) => faultsOf(seed))
+    .sort((a, b) => a.length - b.length)
+  expect({ count: faults.length, first: faults.slice(0, 12) }).toEqual({ count: 0, first: [] })
+})
+
+it('random vertical text in columns: each band has its notes at its own end, within its room', () => {
+  const inColumns = GEOMS.map((geom, i) => (geom.vertical ? { ...geom, cols: 2 + i } : geom))
+  const faults = [...Array(3000).keys()]
+    .flatMap((seed) => faultsOf(seed, inColumns))
     .sort((a, b) => a.length - b.length)
   expect({ count: faults.length, first: faults.slice(0, 12) }).toEqual({ count: 0, first: [] })
 })

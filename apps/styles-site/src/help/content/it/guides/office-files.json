@@ -17,6 +17,9 @@
         },
         {
           "text": "Gli elenchi dei caratteri mostrano quelli comuni sul dispositivo senza chiedere il permesso. In Chrome e Edge, la voce **Mostra tutti i caratteri su questo dispositivo** chiede l’accesso a tutti i caratteri installati una sola volta."
+        },
+        {
+          "text": "Quando esporti un file del genere in PDF, immagine o pagina web, GladOffice nomina i font che sostituirà e chiede conferma prima di continuare. Lo chiede una volta per ogni documento aperto. I file Word, Excel e PowerPoint conservano i nomi dei font, quindi salvarli non richiede nulla."
         }
       ]
     },

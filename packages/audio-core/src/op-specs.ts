@@ -9,7 +9,7 @@ import { CURVE_OPS } from './ops-curves'
 import { LABEL_OPS } from './ops-labels'
 import { LAZY_EFFECTS, type LazyEffectSpec } from './ops-effects'
 import { COLOURS, LIMITS } from './project-fields'
-import { SOUND_OPS } from './ops-sound'
+import { DOCUMENT, SOUND_OPS } from './ops-sound'
 import { META_OPS } from './ops-meta'
 
 const num = (description: string, minimum?: number, maximum?: number): JsonSchema => ({
@@ -81,8 +81,12 @@ const BASE_OPS = {
   },
   replaceSound: {
     group: 'edit',
-    fields: { track, at: num('a time inside a clip that plays the sound, seconds', 0), file },
-    required: ['file'],
+    fields: {
+      track,
+      at: num('a time inside a clip that plays the sound, seconds', 0),
+      file,
+      document: DOCUMENT,
+    },
   },
   tts: {
     group: 'edit',

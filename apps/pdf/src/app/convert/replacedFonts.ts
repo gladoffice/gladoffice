@@ -40,15 +40,18 @@ export function pdfFontState(
  */
 export async function confirmReplacedPdfFonts(
   pages: readonly { runs: readonly { fontId: string }[] }[],
-  ask: (fonts: string) => Promise<boolean>,
+  ask: (fonts: string, families: string[]) => Promise<boolean>,
   similar: string,
 ): Promise<boolean> {
   let fonts: string;
+  let families: string[];
   try {
     const { replacedFonts, replacedFontsList } = await import('@gladoffice/fonts/substitution');
-    fonts = replacedFontsList(replacedFonts(pdfFontState(pages).rows), similar);
+    const replaced = replacedFonts(pdfFontState(pages).rows);
+    fonts = replacedFontsList(replaced, similar);
+    families = replaced.map((font) => font.family);
   } catch {
     return true;
   }
-  return !fonts || ask(fonts);
+  return !fonts || ask(fonts, families);
 }

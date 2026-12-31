@@ -52,7 +52,7 @@
       "h2": "Como o GladOffice lê",
       "paragraphs": [
         "O app Música e partituras lê MusicXML 3.x e 4.0 sem solicitações de rede e converte para sua própria partitura. Notas, vozes, ligaduras de prolongamento, quiálteras, notas de ornamento, repetições e casas, dinâmicas, ligaduras de expressão, ornamentos, marcas de pedal e letras são transferidos.",
-        "Layout de página, quebras de sistema, direções de hastes, barras de união, fontes e cores são omitidos: o app organiza a partitura novamente para tela e PDF. Dedilhados e glissandos são mantidos para a exportação em MusicXML."
+        "Layout de página, quebras de sistema, direções de hastes, barras de união, fontes e cores são omitidos: o app organiza a partitura novamente para tela e PDF. Dedilhados e glissandos são mantidos para a exportação em MusicXML. A tablatura para cordas dedilhadas vira tablatura sob a sua pauta."
       ]
     }
   ],
@@ -98,7 +98,7 @@
     },
     {
       "q": "Posso abrir um arquivo MuseScore?",
-      "a": "Ainda não: a abertura de `.mscz` está prevista para breve. Até lá, exporte MusicXML pelo MuseScore e abra o resultado."
+      "a": "Sim, um arquivo do MuseScore 3 ou 4: veja [MSCZ](formats/mscz). O GladOffice não grava arquivos MuseScore; o caminho de volta é o MusicXML."
     }
   ],
   "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]

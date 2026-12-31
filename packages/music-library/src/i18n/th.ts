@@ -303,6 +303,8 @@ export default {
   instrument_sub808: 'ซับเบส 808',
   instrument_fmBass: 'เบส FM',
   instrument_choir: 'เสียงร้องประสาน',
+  instrument_singer: 'เสียงร้องหุ่นยนต์',
+  instrument_singerHigh: 'เสียงร้องหุ่นยนต์ (เสียงสูง)',
   instrument_timpani: 'ทิมปานี',
   instrument_steelpan: 'สตีลแพน',
   instrument_piano: 'แกรนด์เปียโน',

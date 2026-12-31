@@ -13,5 +13,10 @@
   "projectFolder": "GladOffice nepoužívá domovskou složku, žádnou z jejích nadřazených složek ani skryté složky. Vyberte složku projektu.",
   "pageStopped": "GladOffice několikrát přestal fungovat. Chcete ho zkusit otevřít znovu?",
   "tryAgain": "Zkusit znovu",
-  "close": "Zavřít"
+  "close": "Zavřít",
+  "publishTitle": "Publikovat tento web?",
+  "publishLead": "GladOffice umístí tento web na internet do vašeho účtu Cloudflare, kde si ho bude moci otevřít kdokoli. Jeho název tam:",
+  "publishGithubLead": "GladOffice umístí tento web do vašeho repozitáře na GitHubu, odkud se může dostat na internet, kde si ho může otevřít kdokoli. Soubory webu, který tam byl publikován dříve, se nahradí. Repozitář:",
+  "publishReplaces": "Nahradí web, který jste pod tímto názvem publikovali dříve.",
+  "publishAllow": "Publikovat"
 }

@@ -21,7 +21,7 @@ export function cursorAt(
     const bar = bars?.find((b) => b.section === at.section.id && b.bar === at.bar)
     if (!bar) continue
     const top = first(bar).top
-    const bottom = bar.staves.at(-1)!.bottom
+    const bottom = staffBottom(bar.staves.at(-1)!)
     const x = cursorX(bar, position.tick, bar.ticks)
     return { system, x, top: top - 14, height: bottom - top + 28 }
   }
@@ -43,13 +43,57 @@ export const glides = (from: Cursor, to: Cursor, moved: number, ms: number) =>
   moved >= 0 &&
   moved <= (3 * ms) / 1000
 
-/** The staff a y falls on: the nearest one. */
+/** The bottom line of a staff, or of the tablature under it. */
+export const staffBottom = (staff: DrawnStaff) => staff.tab?.bottom ?? staff.bottom
+/** Whether a y is on a staff's tablature: no pitch is written there. */
+export const onTab = (staff: DrawnStaff, y: number) =>
+  !!staff.tab && y > (staff.bottom + staff.tab.top) / 2
+
+/** The staff a y falls on, with its tablature: the nearest one. */
 export function staffAt(bar: DrawnBar, y: number): DrawnStaff {
-  let best = bar.staves[0]!
-  for (const staff of bar.staves)
-    if (Math.abs(y - (staff.top + staff.bottom) / 2) < Math.abs(y - (best.top + best.bottom) / 2))
-      best = staff
-  return best
+  const away = (staff: DrawnStaff) => Math.max(staff.top - y, y - staffBottom(staff))
+  return bar.staves.reduce((best, staff) => (away(staff) < away(best) ? staff : best))
+}
+
+/**
+ * The written note under a point, in any voice of the staff: a notehead or its fret number
+ * (`pitch` its place in the ascending pitches) or, with `stem`, its stem (the whole chord). The nearest one wins; of
+ * two at one place, as in a unison, the edited voice's.
+ */
+export function noteAt(staff: DrawnStaff, x: number, y: number, voice: VoiceNo) {
+  if (onTab(staff, y)) {
+    const frets = staff.events.flatMap((e) =>
+      (e.frets ?? [])
+        .filter((f) => Math.abs(y - f.y) <= 7 && x >= f.x - 5 && x <= f.x + f.w + 5)
+        .map((f) => ({
+          drawn: e,
+          head: e.heads[f.pitch]!,
+          pitch: f.pitch,
+          stem: false,
+          away: 0,
+          fret: true,
+        })),
+    )
+    return frets.find((f) => f.drawn.voice === voice) ?? frets[0]
+  }
+  const reach = halfSpace(staff) * 1.4
+  const found = staff.events.flatMap((e) => {
+    if (e.rest || !e.ticks || !e.heads.length) return []
+    const head = e.heads.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a))
+    const hit = { drawn: e, head, pitch: e.heads.indexOf(head), fret: false }
+    const beside = Math.max(0, e.box.x - x, x - e.box.x - e.box.w)
+    const { stem } = e
+    if (beside <= 4 && Math.abs(head - y) <= reach)
+      return [{ ...hit, stem: false, away: beside + Math.abs(head - y) }]
+    // a stem: a few pixels either side of it, between its ends
+    return stem && Math.abs(x - stem.x) <= 4 && y >= stem.top - 2 && y <= stem.bottom + 2
+      ? [{ ...hit, stem: true, away: Math.abs(x - stem.x) }]
+      : []
+  })
+  const own = (hit: (typeof found)[number]) => Number(hit.drawn.voice === voice)
+  return found.sort(
+    (a, b) => Number(a.stem) - Number(b.stem) || a.away - b.away || own(b) - own(a),
+  )[0]
 }
 export const first = (bar: DrawnBar) => bar.staves[0]!
 

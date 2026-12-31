@@ -148,6 +148,7 @@ export default {
   'ribbon.protect.removeSecurity': 'PDF entschlüsseln, kennwort entfernen, PDF entsperren',
   'ribbon.protect.removeMetadata':
     'metadaten entfernen, dateieigenschaften bereinigen, persönliche daten löschen',
+  'ribbon.protect.hiddenData': 'dokument prüfen, bereinigen, datenschutz, saubere kopie',
   'ribbon.protect.certify':
     'PDF zertifizieren, digital unterschreiben, zertifizierungssignatur, zertifikat',
   'ribbon.protect.validate': 'unterschrift prüfen, signatur überprüfen, signatur validieren',

@@ -10,6 +10,7 @@ import {
   validateConfiguration,
 } from './settings'
 import {
+  anthropicStop,
   assertNoKeyInAnswer,
   assertCompletedTools,
   cutOff,
@@ -27,7 +28,14 @@ import {
   type Json,
   type StreamProgress,
 } from './provider-stream'
-import { classifyStatus, PROBLEM_KIND, PROVIDER_PROBLEMS, readErrorBody } from './provider-problems'
+import {
+  classifyStatus,
+  outputLimitIn,
+  PROBLEM_KIND,
+  PROVIDER_PROBLEMS,
+  readErrorBody,
+  waitSeconds,
+} from './provider-problems'
 import type { AiConfiguration, Completion, CompletionRequest, Message, ToolCall } from './types'
 
 export { ProviderError, type ProviderErrorKind, type ProviderProblem } from './provider-stream'
@@ -222,6 +230,9 @@ function geminiMessages(messages: Message[]): Json[] {
 const DEFAULT_OUTPUT_LIMIT = 32000
 /** DeepSeek's own maximum: its thinking alone can pass 32,000 tokens (docs/spec/ai.md) */
 const DEEPSEEK_OUTPUT_LIMIT = 393216
+/** Output limits providers named in a refusal, for this page's later requests to the model. */
+const learnedLimits = new Map<string, number>()
+const modelKey = (config: AiConfiguration) => `${config.baseUrl ?? config.provider} ${config.model}`
 export function buildRequest(
   input: AiConfiguration,
   request: CompletionRequest,
@@ -236,7 +247,10 @@ export function buildRequest(
   const cap = deepseekLimit ? DEEPSEEK_OUTPUT_LIMIT : 65536
   const explicit =
     request.maxTokens === undefined ? undefined : Math.min(cap, Math.max(1, request.maxTokens))
-  const limit = explicit ?? (deepseekLimit ? DEEPSEEK_OUTPUT_LIMIT : DEFAULT_OUTPUT_LIMIT)
+  const limit = Math.min(
+    explicit ?? (deepseekLimit ? DEEPSEEK_OUTPUT_LIMIT : DEFAULT_OUTPUT_LIMIT),
+    learnedLimits.get(modelKey(config)) ?? cap,
+  )
   if (config.provider === 'anthropic')
     return {
       url: 'https://api.anthropic.com/v1/messages',
@@ -346,14 +360,14 @@ function normalizeResponse(config: AiConfiguration, data: unknown): Completion {
         .map((b) => string(b.text))
         .join(''),
       toolCalls:
-        json.stop_reason === 'max_tokens'
+        anthropicStop(json.stop_reason) === 'max_tokens'
           ? blocks
               .filter((b) => b.type === 'tool_use')
               .map((b) => cutOff({ id: string(b.id), name: string(b.name) }))
           : blocks
               .filter((b) => b.type === 'tool_use')
               .map((b) => ({ id: string(b.id), name: string(b.name), input: toolInput(b.input) })),
-      stopReason: string(json.stop_reason),
+      stopReason: anthropicStop(json.stop_reason),
     })
   }
   if (config.provider === 'gemini') {
@@ -413,12 +427,16 @@ interface RequestOptions {
   signal?: AbortSignal
   fetch?: typeof fetch
 }
-/** One explicit user request. No retries, proxy fallback, background network, or key-bearing URL. */
+/**
+ * One explicit user request, sent again only when the provider refused its output limit and
+ * named its own: twice at most, as vLLM names its context first and then what is left of it. No proxy fallback, background network, or key-bearing URL.
+ */
 async function fetchCompletion(
   config: AiConfiguration,
   request: CompletionRequest,
   options: RequestOptions,
   stream: boolean,
+  refits = 0,
 ): Promise<Response> {
   const built = buildRequest(config, request, stream)
   let response: Response
@@ -455,15 +473,23 @@ async function fetchCompletion(
   if (!response.ok) {
     // The body is read only to classify the failure, never reflected: it may echo keys,
     // prompts, or untrusted markup (docs/spec/ai.md, Provider problems).
-    const problem = classifyStatus(
-      response.status,
-      await readErrorBody(response),
-      config.provider !== 'custom',
-    )
+    const body = await readErrorBody(response)
+    const sent = Number(built.body.max_tokens)
+    const named =
+      response.status === 400 && sent && refits < 2 ? outputLimitIn(body, sent) : undefined
+    if (named && !options.signal?.aborted) {
+      // what the context has left depends on the conversation: only the model's own is kept
+      if (!/context length/i.test(body)) learnedLimits.set(modelKey(config), named)
+      const smaller = { ...request, maxTokens: named }
+      return fetchCompletion(config, smaller, options, stream, refits + 1)
+    }
+    const fixed = config.provider !== 'custom'
+    const problem = classifyStatus(response.status, body, fixed, response.headers)
     throw new ProviderError(
       PROBLEM_KIND[problem],
       `Provider returned HTTP ${response.status}. ${PROVIDER_PROBLEMS[problem]}`,
       problem,
+      { wait: problem === 'rate-limit' ? waitSeconds(response.headers, body) : undefined },
     )
   }
   return response

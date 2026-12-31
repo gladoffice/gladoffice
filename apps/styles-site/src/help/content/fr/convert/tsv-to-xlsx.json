@@ -38,7 +38,7 @@
   ],
   "changes": [
     {
-      "text": "Les dates ne deviennent des dates que si elles sont écrites comme le fait votre Région des Paramètres ; avec États-Unis, elles restent du texte."
+      "text": "Les dates ne deviennent des dates que si elles sont écrites comme le fait votre Région des Paramètres\u00a0; avec États-Unis, elles restent du texte."
     },
     {
       "text": "Les nombres à virgule décimale, comme `3,14`, restent du texte sauf si votre Région les écrit ainsi."

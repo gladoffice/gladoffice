@@ -1,18 +1,26 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { onDestroy } from 'svelte'
   import { Play } from 'lucide'
+  import { isSfxId, type SfxId } from '@gladoffice/music-core/sfx-ids'
+  import { blobToDataUrl } from '@gladoffice/platform/base64'
+  import { pickFile } from '../../export/images'
   import { t } from '../../i18n'
-  import { locale } from '../../i18n/locale.svelte'
+  import { GLADSOUND_ACCEPT, renderedSound } from '../../media/gladsound'
+  import { dropSoundTarget, setSoundTarget } from '../../sound/library-target'
+  import { soundMenu } from '../../sound/menu.svelte'
   import { previewSound } from '../../sound/player'
-  import { SFX, SOUND_LABELS, isSfxId, sfxInfo } from '../../sound/sounds'
   import type { EffectSound } from '../../types'
+  import { getEditorConfig } from '../config'
+  import { toast } from '../overlays.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
 
   /**
-   * The Sound row of the Animate panel (docs/spec/sound-effects.md, UI): None, the built-in
-   * sounds sorted by their label in the UI language, and an imported sound when the value is
-   * one; ▶ plays the chosen sound once. Picking never plays anything.
+   * The Sound row of the Animate panel (docs/spec/sound-effects.md, UI): None, the common
+   * built-in sounds and the document's own by their name in the UI language, and an imported
+   * sound when the value is one; ▶ plays the chosen sound once. Picking never plays anything.
+   * The last rows take a `.gladsound` file, kept as its WAV, and any sound of the library.
    */
   let {
     value,
@@ -27,18 +35,31 @@
 
   /** the option an imported sound shows as */
   const IMPORTED = 'imported'
-  const options = $derived.by(() => {
-    const lang = locale.current
-    return SFX.map((s) => ({ id: s.id, label: t(SOUND_LABELS[s.id]) })).sort((a, b) =>
-      a.label.localeCompare(b.label, lang),
-    )
-  })
+  /** the row that asks for a file */
+  const FILE = 'file'
+  /** the row that opens the sound library */
+  const LIBRARY = 'library'
+  const { openLibrary } = getEditorConfig()
+  const menu = soundMenu()
+  const take = (sound: SfxId) => onChange(sound)
+  onDestroy(() => dropSoundTarget(take))
   /** who made the chosen sound (docs/spec/sound-effects.md) */
-  const credit = $derived(
-    typeof value === 'string' && isSfxId(value)
-      ? t('By {author}', { author: sfxInfo(value).author })
-      : '',
-  )
+  const credit = $derived.by(() => {
+    const author = isSfxId(value) && menu.info(value)?.author
+    return author ? t('By {author}', { author }) : ''
+  })
+
+  async function chooseFile() {
+    const file = await pickFile(GLADSOUND_ACCEPT)
+    if (!file) return
+    try {
+      const wav = await renderedSound(file)
+      onChange({ name: file.name.slice(-200), src: await blobToDataUrl(wav) })
+    } catch {
+      toast(t('Could not import {name}', { name: file.name }))
+    }
+  }
+
   const selected = $derived(value === undefined ? '' : typeof value === 'string' ? value : IMPORTED)
 </script>
 
@@ -58,11 +79,19 @@
           ...(value !== undefined && typeof value !== 'string'
             ? [{ value: IMPORTED, label: t('{name} (from the file)', { name: value.name }) }]
             : []),
-          ...options.map((o) => ({ value: o.id as string, label: o.label })),
+          ...menu.sounds.map((o) => ({ value: o.id as string, label: o.label })),
+          { value: FILE, label: t('From a .gladsound file…') },
+          ...(openLibrary ? [{ value: LIBRARY, label: t('Sound library') }] : []),
         ]}
+        action
         onchange={(e) => {
           const v = e.currentTarget.value
-          if (v === IMPORTED) return
+          if (v === selected) return
+          if (v === FILE) return void chooseFile()
+          if (v === LIBRARY) {
+            setSoundTarget(take)
+            return openLibrary?.('sounds', { insert: true, into: 'effect' })
+          }
           onChange(isSfxId(v) ? v : undefined)
         }}
       />

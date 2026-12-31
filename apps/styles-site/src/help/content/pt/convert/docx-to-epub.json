@@ -34,21 +34,24 @@
       "text": "Um sumário que lista Título 1 e Título 2."
     },
     {
-      "text": "A primeira imagem como capa, quando aparece antes de qualquer texto."
+      "text": "A primeira imagem como capa, quando aparece antes de qualquer texto. Uma capa de Inserir › Folha de Rosto vira uma página própria."
     },
     {
       "text": "Parágrafos, listas, tabelas, ênfase, imagens e links da web."
     },
     {
-      "text": "O idioma do livro, detectado no texto; o título é o nome do arquivo."
+      "text": "O título, os autores e o idioma das propriedades do documento. Sem título, o livro recebe o nome do arquivo; sem idioma, o app o detecta pelo texto."
+    },
+    {
+      "text": "Notas de rodapé e notas de fim, ligadas às suas marcas. Muitos leitores de e-books as mostram no próprio local."
+    },
+    {
+      "text": "Alterações controladas como se você as tivesse aceitado."
     }
   ],
   "changes": [
     {
-      "text": "Páginas, cabeçalhos, rodapés e números de página não existem em um livro de texto fluido; o leitor define as páginas."
-    },
-    {
-      "text": "O autor não é preenchido; adicione-o em um editor de e-books se a loja exigir."
+      "text": "Páginas, cabeçalhos, rodapés e números de página não existem em um livro de texto fluido; o leitor define as páginas. Comentários e texto oculto também ficam de fora, e um aviso após a exportação informa o que foi deixado."
     },
     {
       "text": "Links para outros arquivos no computador são removidos; só ficam os links da web, de e-mail e internos do livro."
@@ -68,14 +71,14 @@
     {
       "h2": "EPUB na conversão em lote",
       "paragraphs": [
-        "A conversão em lote aplica a mesma exportação a vários arquivos do Word, com uma diferença: usa o texto do primeiro título como nome do livro e só usa o nome do arquivo se não houver título. Em Configurações › EPUB, desmarque **Sumário** para listar apenas os capítulos."
+        "A Conversão em lote gera o mesmo livro a partir de vários arquivos do Word, com uma diferença: um documento sem título nas propriedades recebe o nome do primeiro título do texto, e o do arquivo somente quando não há título. Em Configurações › EPUB, desmarque **Sumário** para um livro cujo sumário liste apenas os capítulos."
       ]
     }
   ],
   "faq": [
     {
       "q": "O EPUB passará nas verificações das lojas?",
-      "a": "O gravador segue as regras estruturais do EPUB: a entrada `mimetype`, o contêiner, metadados do pacote, um manifesto e uma ordem de leitura coerentes, e a navegação. As lojas podem pedir mais, como um autor."
+      "a": "O gravador segue as regras estruturais do EPUB: a entrada `mimetype`, o contêiner, metadados do pacote, um manifesto e uma ordem de leitura coerentes, e a navegação. As lojas podem pedir mais, como um autor: preencha-o em Arquivo › Propriedades do documento antes de exportar."
     }
   ],
   "related": [

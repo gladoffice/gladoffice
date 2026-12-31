@@ -14,6 +14,7 @@
     checkForUpdates,
     runUpdateCommand,
     setUpdateMode,
+    systemManaged,
     UPDATE_MODES,
     updateInfo,
     updateLine,
@@ -91,23 +92,26 @@
       size ? t('appStorageClearCachedWithSize', { size }) : t('appStorageClearCached'),
   }
 
-  /** the kinds with uninstall steps of their own; the others show every one */
-  type Uninstalled = Exclude<UpdatePackage, 'rpm' | 'other'>
-  const UNINSTALL: Record<Uninstalled, string> = {
+  const PACKAGE = { deb: '.deb', rpm: '.rpm', flatpak: 'Flatpak' } as const
+  const REMOVE = {
+    deb: 'sudo apt remove gladoffice',
+    rpm: 'sudo dnf remove gladoffice',
+    flatpak: 'flatpak uninstall com.gladoffice.GladOffice',
+  } as const
+  /** the kinds with uninstall steps of their own; a build of unknown kind shows the released ones */
+  type Uninstalled = Exclude<UpdatePackage, 'other'>
+  const UNINSTALL: Record<Exclude<Uninstalled, keyof typeof REMOVE>, string> = {
     nsis: 'appUninstall_nsis',
     // the Store's package uninstalls where the installer's does
     store: 'appUninstall_nsis',
-    deb: 'appUninstall_deb',
     appimage: 'appUninstall_appimage',
     dmg: 'appUninstall_dmg',
   }
   const uninstallSteps = (pkg: UpdatePackage) =>
-    pkg === 'other' || pkg === 'rpm'
-      ? (['nsis', 'deb', 'appimage', 'dmg'] as const)
-      : ([pkg] as const)
-  const DEB_REMOVE = 'sudo apt remove gladoffice'
+    pkg === 'other' ? (['nsis', 'deb', 'appimage', 'dmg'] as const) : ([pkg] as const)
   /** the text around the command, which is shown as code */
-  const around = (key: 'appUninstall_deb') => t(key, { command: '\u0000' }).split('\u0000')
+  const around = (pkg: keyof typeof REMOVE) =>
+    t('appUninstall_command', { package: PACKAGE[pkg], command: '\u0000' }).split('\u0000')
 </script>
 
 <dialog
@@ -157,6 +161,10 @@
       {#if info.package === 'store'}
         <!-- the Microsoft Store updates its package (docs/spec/desktop.md) -->
         <p class="app-updates-note" id="app-updates-store">{t('appUpdatesStore')}</p>
+      {:else if info.package === 'flatpak'}
+        <p class="app-updates-note" id="app-updates-flatpak">
+          {t('appUpdatesPackageSystem', { package: PACKAGE.flatpak })}
+        </p>
       {:else}
         <fieldset class="app-updates-mode" id="app-updates-mode">
           <legend>{t('appUpdatesSetting')}</legend>
@@ -172,9 +180,11 @@
               {t(`appUpdatesMode_${mode}`)}
             </label>
           {/each}
-          {#if info.package === 'deb'}
-            <p class="app-updates-note" id="app-updates-deb">
-              {t(info.aptSource ? 'appUpdatesDebApt' : 'appUpdatesDebManual')}
+          {#if info.package === 'deb' || info.package === 'rpm'}
+            <p class="app-updates-note" id="app-updates-{info.package}">
+              {t(systemManaged(info) ? 'appUpdatesPackageSystem' : 'appUpdatesPackageManual', {
+                package: PACKAGE[info.package],
+              })}
             </p>
           {:else if info.package === 'dmg'}
             <p class="app-updates-note" id="app-updates-dmg">{t('appUpdatesDmgManual')}</p>
@@ -187,10 +197,8 @@
           <ul>
             {#each uninstallSteps(info.package) as step (step)}
               <li data-step={step}>
-                {#if step === 'deb'}
-                  {around('appUninstall_deb')[0]}<code>{DEB_REMOVE}</code>{around(
-                    'appUninstall_deb',
-                  )[1]}
+                {#if step === 'deb' || step === 'rpm' || step === 'flatpak'}
+                  {around(step)[0]}<code>{REMOVE[step]}</code>{around(step)[1]}
                 {:else}
                   {t(UNINSTALL[step] as 'appUninstall_nsis')}
                 {/if}

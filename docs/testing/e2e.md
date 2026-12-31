@@ -77,8 +77,8 @@ to run a tier locally, is in [`ci.md`](ci.md).
 - `bun run assets:fetch` hard-links the pictures, fonts and model files of a worktree to one
   read-only store in the machine's pack cache (`~/.cache/gladoffice/packs/extracted/`), so a
   worktree costs no disk; the files are shared, so never edit them in place (`--copy` copies
-  instead; `tools/packs/README.md`). The same holds for the template data and the music library
-  once packs.json pins them: `bun run assets:edit <group>` makes writable copies.
+  instead; `tools/packs/README.md`). The same holds for the template data and the music library:
+  `bun run assets:edit <group>` makes writable copies.
 
 - A sparse worktree (template pictures under `packages/templates/assets/img/` and `src/`
   not checked out) builds with `GLADOFFICE_SPARSE_BUILD=1 bun run build:web`; the build is
@@ -89,8 +89,8 @@ to run a tier locally, is in [`ci.md`](ci.md).
 
 - CI runs E2E sharded ([`ci.md`](ci.md)): Chromium in sixteen shards on every push to `main`
   and on pull requests (a sparse build, without the specs listed in `e2e/web/ci-specs.ts`,
-  the slow ones among them); all three browsers on three systems, the site modes, the render
-  harness and the visual diff in the release suites, started by hand before a release. To repeat a push shard locally:
+  the slow ones among them); all three browsers on Linux and macOS and two on Windows, the
+  site modes, the render harness and the visual diff in the release suite (full), started by hand before a release. To repeat a push shard locally:
   `GLADOFFICE_E2E_SET=push GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwright.config.ts --project=chromium --workers=1 --shard 1/16`.
 
 - `e2e/web/flow-export*`, `e2e/web/video-glyphs.spec.ts`, `e2e/web/video-look.spec.ts` and `e2e/web/video-strokes.spec.ts` need the artboard render
@@ -329,7 +329,7 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
 - A spec whose WASM work has a no-progress limit, such as the 40 MB CSV's 60 s save
   (`sheets-large-csv.spec.ts`), can trip it when the machine is busy. It is load-sensitive:
   CI runs it alone after the shards, and locally it runs alone too
-  ([`ci.md`](ci.md), Full tier › Load-sensitive specs).
+  ([`ci.md`](ci.md), Load-sensitive specs).
 - Firefox draws WebGL only through the system's GL (Mesa); Chromium brings its own
   SwiftShader. Without a GPU, headless Firefox needs `webgl.force-enabled` (set in
   `playwright.config.ts`), Mesa (`libgl1-mesa-dri`, `libegl-mesa0`) and a display: with no

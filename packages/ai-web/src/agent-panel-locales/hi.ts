@@ -74,8 +74,9 @@ export default {
     'इस AI कार्रवाई का केवल बाद का हिस्सा पूर्ववत किया गया। बाकी के लिए संपादक के “पूर्ववत करें” का उपयोग करें।',
   partlyUndone: 'आंशिक रूप से पूर्ववत किया गया',
   confirmUnchecked: 'संपादक यह जाँच नहीं सका कि यह कार्रवाई क्या बदलेगी।',
-  confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+  confirmChangePicture:
+    'इमेज, या चयन के आसपास का हिस्सा, अपने AI सेवा प्रदाता को भेजें, जो उसे बदलेगा और शुल्क लेगा: “{name}”',
+  confirmGeneratePicture: 'अपने AI सेवा प्रदाता से यह इमेज बनवाएँ (शुल्क लगेगा): “{name}”',
   confirmUseOtherTab: 'दूसरे टैब को पढ़ें और बदलें: “{name}”',
   attachmentHint:
     'संलग्न फ़ाइलों में AI को दिए गए निर्देश हो सकते हैं, इसलिए जोखिम भरी कार्रवाइयों से पहले AI आपसे पूछता है।',
@@ -138,4 +139,6 @@ export default {
   listenAfter: 'बाद में',
   listenKeep: 'रखें',
   listenDiscard: 'छोड़ें',
+  phaseWaiting: 'प्रदाता की दर सीमा पूरी हो गई। {seconds} से॰ बाद फिर कोशिश होगी…',
+  rateLimitWait: 'प्रदाता की दर सीमा पूरी हो गई। वह {minutes} मिनट में फिर अनुरोध लेगा।',
 } satisfies AgentPanelStrings

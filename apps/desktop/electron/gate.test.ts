@@ -53,6 +53,16 @@ describe('the IPC gate', () => {
     ])
   })
 
+  it("the page's keychain commands take its own two entries alone", async () => {
+    const calls = { keychain_get: {}, keychain_set: { secret: 's' }, keychain_delete: {} }
+    for (const [command, more] of Object.entries(calls)) {
+      const drive = { name: 'google-drive-sign-in', ...more }
+      await expect(call(app, command, drive)).resolves.toContain('google-drive-sign-in')
+      for (const name of ['cloudflare-token', 'github-token', 'other', ''])
+        await expect(call(app, command, { name, ...more })).rejects.toThrow(/Refused/)
+    }
+  })
+
   it('hands the addon its arguments in order and serves Electron commands itself', async () => {
     await expect(
       call(app, 'read_file_range', { length: 10, offset: 4, path: '/a' }),
@@ -112,6 +122,10 @@ describe('the IPC gate', () => {
       ['keychain_set', { name: 'ai-configuration', secret: 's'.repeat(4097) }],
       ['cloud_sign_in', { client: 'c', challenge: 'x', wish: 'other', done: '' }],
       ['cloud_sign_in_cancel', {}],
+      ['publish_site', { name: 'n'.repeat(64) }],
+      ['publish_site', { name: 'n', published: { account: 'a' } }],
+      ['publish_github', { document: 'd', site: { repository: 'r'.repeat(141) } }],
+      ['publish_github', { document: 'd', site: { repository: 'a/b', astro: 'yes' } }],
       ['updates_set_mode', { mode: 'always' }],
       ['updates_skip', { version: 'v'.repeat(129) }],
       ['updates_skip', {}],
@@ -142,7 +156,9 @@ describe('the IPC gate', () => {
       ['bridge_receive', { take: 1 }],
     ] as const
     for (const [command, args] of refused) {
-      const body = command === 'fetch_send' ? new Uint8Array() : undefined
+      const body = ['fetch_send', 'publish_site', 'publish_github'].includes(command)
+        ? new Uint8Array()
+        : undefined
       await expect(
         call(app, command, args, body),
         `${command} ${JSON.stringify(args)}`,

@@ -13,7 +13,7 @@ export default {
   empty: 'このアーカイブは空です。',
   noMatch: '一致する項目がありません。',
   tooLarge: '大きすぎて展開できません',
-  unpacking: 'Unpacking {name}…',
+  unpacking: '{name}を展開中…',
   extracting: '{total}個中{done}個を展開中…',
   extracted: '{count, plural, other {#個のファイルを展開しました。}}',
   encrypted: 'このアーカイブは暗号化されているため開けません。',

@@ -120,6 +120,24 @@ it('the Paragraph dialog shows the characters and lines of the file', () => {
   expect(later.spaceUnits.spaceBefore).toBe('pt')
 })
 
+it('a left edge in characters beside a hanging indent shows with the hanging in it', () => {
+  // the first line starts 2 characters in, the others 4
+  const format = {
+    indentLeft: 840,
+    indentFirstLine: -420,
+    charIndents: { left: 200, hanging: 200 },
+  }
+  const shown = (over: object) => {
+    const blocks = [{ docxIndex: 4, type: 'paragraph', format: { ...format, ...over } }]
+    const { indentLeft, indentFirstLine } = blocks[0]!.format
+    const editor = make([{ docxIndex: 4, indentLeft, indentFirstLine }])
+    return paragraphDraft(editor, undefined, blocks as unknown as Block[]).chars
+  }
+  expect(shown({})).toEqual({ indentLeft: 4, special: 2 })
+  // the first line at the margin: no characters to count from
+  expect(shown({ indentLeft: 420, charIndents: { hanging: 200 } })).toEqual({ special: 2 })
+})
+
 it('the Paragraph dialog sets indents in characters and shows them in characters again', () => {
   const editor = make([{}])
   const draft = paragraphDraft(editor)

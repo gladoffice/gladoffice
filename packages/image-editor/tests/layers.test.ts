@@ -262,9 +262,9 @@ describe('layer model', () => {
     // the group's one layer and its mask
     doc.removeLayer()
     expect(weight()).toBe(2 * size)
-    // the merged layer and its mask, and the tiles below them before and after
+    // the merged layer and its mask, and the tiles below them as they were
     doc.mergeDown(1)
-    expect(weight()).toBe(4 * size)
+    expect(weight()).toBe(3 * size)
     addMask(doc, 0)
     deleteMask(doc, 0)
     expect(weight()).toBe(size)

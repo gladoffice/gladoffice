@@ -100,10 +100,13 @@ type AgentPhaseKind =
   /** the model is streaming tool arguments (e.g. a full outline) with no visible text */
   | 'tool-input'
   | 'tool-running'
+  /** the provider asked for a pause; the request goes again after `seconds` */
+  | 'waiting'
 
 export interface AgentPhase {
   kind: AgentPhaseKind
   toolName?: string | undefined
+  seconds?: number | undefined
 }
 
 // ---- LLM transport (how one model turn is streamed; app supplies the impl) ----

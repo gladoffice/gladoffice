@@ -17,6 +17,7 @@ import {
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import type { OpFailure } from '@gladoffice/platform/op-catalog'
+import { t } from '../i18n'
 import { MEDIA_TYPES } from '../media/media'
 import { probeMedia } from '../media/probe'
 import type { ArtboardDocument } from '../types'
@@ -150,4 +151,13 @@ export async function attachedSound(
   const file = await readRunAttachment(files.read, files.run, reference, SOUNDS)
   const source = await mediaSource(file, MEDIA_TYPES[extension(file.name)]!)
   return { ...source, name: file.name.replace(/\.[^.]+$/, '').slice(0, 200) || 'Audio' }
+}
+
+/** `sound_search`: the sounds' list and measures load with the first search */
+export async function searchSounds(input: Record<string, unknown>) {
+  const { findSounds } = await import('@gladoffice/music-core/sfx-find')
+  return {
+    output: await findSounds(String(input.query ?? ''), Number(input.limit) || undefined),
+    summary: t('Sound library'),
+  }
 }

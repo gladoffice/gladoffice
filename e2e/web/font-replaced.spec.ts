@@ -66,13 +66,25 @@ test('Save As to a format that keeps font names asks nothing', async ({ page }, 
   await expect(page.locator('#confirm-dialog')).toBeHidden()
 })
 
-test("Docs' own Export PDF asks with Continue in the shell's dialog", async ({ page }) => {
+test("Docs' own Export PDF asks with Continue in the shell's dialog, once per open document", async ({
+  page,
+}) => {
   await docxNaming(page, MISSING)
   await fileMenuItem(page, /^Export PDF/)
   const question = page.locator('#confirm-dialog')
   await expect(question).toContainText(`${MISSING} →`)
   await expect(question.getByRole('button', { name: 'Continue', exact: true })).toBeVisible()
   await question.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await expect(question).toBeHidden()
+  // Cancel remembers nothing; Continue holds for the open document
+  const first = page.waitForEvent('download', { timeout: 150_000 })
+  await fileMenuItem(page, /^Export PDF/)
+  await question.getByRole('button', { name: 'Continue', exact: true }).click()
+  await first
+  // the download comes only if no question holds the second export
+  const second = page.waitForEvent('download', { timeout: 150_000 })
+  await fileMenuItem(page, /^Export PDF/)
+  await second
   await expect(question).toBeHidden()
 })
 
@@ -91,7 +103,7 @@ test("a design's PDF export naming a missing font asks first", async ({ page }) 
   const downloads: unknown[] = []
   page.on('download', (download) => downloads.push(download))
   await dialog.getByRole('button', { name: 'Export', exact: true }).click()
-  const question = frame.getByRole('alertdialog').filter({ hasText: 'will be replaced' })
+  const question = page.locator('#confirm-dialog')
   await expect(question).toContainText(`${MISSING} → a similar font`)
   await question.getByRole('button', { name: 'Cancel', exact: true }).click()
   await expect(question).toBeHidden()

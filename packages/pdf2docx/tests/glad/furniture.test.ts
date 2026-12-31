@@ -73,7 +73,11 @@ describe('detectFurniture: what leaves the page', () => {
       const zip = await JSZip.loadAsync(docx)
       const xml = await zip.file('word/document.xml')!.async('string')
       const footers = await Promise.all(zip.file(/footer\d*\.xml$/).map((f) => f.async('string')))
-      return { numbering: xml.match(/<w:pgNumType[^>]*>/g) ?? [], footer: footers.join('') }
+      return {
+        numbering: xml.match(/<w:pgNumType[^>]*>/g) ?? [],
+        footer: footers.join(''),
+        firstSection: xml.slice(0, xml.indexOf('<w:sectPr')),
+      }
     }
     const rows = await convert(['101', '102', '103'])
     expect(rows.numbering).toEqual(['<w:pgNumType w:start="101"/>'])
@@ -95,7 +99,68 @@ describe('detectFurniture: what leaves the page', () => {
       '<w:pgNumType w:fmt="lowerRoman" w:start="35"/>',
     ])
     expect((await convert(['1', '2', '3'])).numbering).toEqual([])
-    expect((await convert(['i', 'ii', '1', '2', '3'])).numbering).toEqual([])
+    const parts = await convert(['i', 'ii', '1', '2', '3'])
+    expect(parts.numbering).toEqual([
+      '<w:pgNumType w:fmt="lowerRoman" w:start="1"/>',
+      '<w:pgNumType w:start="1"/>',
+    ])
+    expect(parts.footer).toMatch(/PAGE/)
+    // the first page of a part shows no number
+    const opener = await convert(['i', 'ii', 'iii', 'iv', '', '2', '3', '4'])
+    expect(opener.numbering.at(-1)).toBe('<w:pgNumType w:start="1"/>')
+    expect(opener.firstSection).toMatch(/Body qqqq</)
+    expect(opener.firstSection).not.toMatch(/Body qqqqq/)
+    // one page alone does not show how its number counts, and one footer has one text
+    expect((await convert(['i', 'ii', 'iii', 'iv', '1'])).numbering).toEqual([])
+    expect((await convert(['i', 'ii', '- 1 -', '- 2 -'])).numbering).toEqual([])
+  })
+
+  it('page numbers start anew on a page that is blank, holds only its number or ends a paragraph', async () => {
+    const prose = Array.from(
+      { length: 46 },
+      (_, i) => `a full line of prose ${'abcdefghij'[i % 10]} that goes on`,
+    )
+    const convert = async (pages: [number: string, lines: string[]][]) => {
+      const doc = await PDFDocument.create()
+      for (const [number, lines] of pages) {
+        const page = doc.addPage([612, 792])
+        for (const [i, text] of lines.entries())
+          page.drawText(text, { x: 72, y: 690 - 13 * i, size: 11 })
+        if (number) page.drawText(number, { x: 300, y: 40, size: 11 })
+      }
+      const { docx } = await convertPdfToDocx(await doc.save(), { pdfium: await loadPdfium() })
+      const zip = await JSZip.loadAsync(docx)
+      const xml = await zip.file('word/document.xml')!.async('string')
+      const second = xml.slice(xml.indexOf('</w:sectPr>'))
+      return {
+        numbering: xml.match(/<w:pgNumType[^>]*>/g),
+        // what stands before the page break to the part's second page
+        firstPage: second.slice(second.indexOf('</w:p>') + 6, second.indexOf('<w:pageBreakBefore')),
+      }
+    }
+    const numbering = [
+      '<w:pgNumType w:fmt="lowerRoman" w:start="1"/>',
+      '<w:pgNumType w:start="1"/>',
+    ]
+    const roman: [string, string[]][] = ['i', 'ii', 'iii', 'iv'].map((n) => [n, [`Body ${n}`]])
+    const rest: [string, string[]][] = ['2', '3', '4'].map((n) => [n, [`Text ${n}`]])
+    const firstPages: [string, string[]][] = [
+      ['', []],
+      ['1', []],
+    ]
+    for (const first of firstPages) {
+      const result = await convert([...roman, first, ...rest])
+      expect(result.numbering).toEqual(numbering)
+      expect(result.firstPage).toContain('</w:p>')
+    }
+    const tail = await convert([
+      ['i', ['Preface']],
+      ['ii', prose],
+      ['1', prose.slice(0, 3)],
+      ...rest,
+    ])
+    expect(tail.numbering).toEqual(numbering)
+    expect(tail.firstPage).toContain('</w:p>')
   })
 
   it('a numbering of its own never runs on over pages numbered in another way, nor onto a cover', () => {

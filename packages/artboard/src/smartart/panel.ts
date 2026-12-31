@@ -5,7 +5,8 @@ import { editor, findElement } from '../store/editorStore.svelte'
 import { graphLook } from './graph'
 import { smartArtAction } from './edit'
 import { editDiagram, nodeTextIds, syncDiagramText } from './element'
-import { diagramNode, graphNodeOf } from './find'
+import { carry, carryKey, dragBranch } from './branch-move'
+import { diagramNode, graphNodeOf, isHiddenCount } from './find'
 
 /** one action on the diagram element `id` is or is in; returns what to select next */
 function act(id: string, action: DiagramAction): string | undefined {
@@ -32,10 +33,34 @@ const MOVES = {
 /** a mind map's and a flowchart's keys (docs/spec/diagrams.md, Editing) */
 diagramNode.key = (id, e, typing = false) => {
   const hit = graphNodeOf(editor.page.elements, id)
-  if (!hit || hit.group.locked || e.ctrlKey || e.metaKey || e.shiftKey) return false
+  if (!hit || hit.group.locked || e.ctrlKey || e.metaKey) return false
   const { group, nodeId } = hit
+  if (isHiddenCount(group, id)) {
+    if (e.key === 'Enter' || e.key === 'F2') editSmartArt(id, 'expand')
+    // the others would type over the number or delete it
+    else if (e.key.length > 1 && e.key !== 'Delete' && e.key !== 'Backspace') return false
+    return true
+  }
   const label = group.diagramParts?.[id] !== nodeId
   const textId = label ? id : nodeTextIds(group)[nodeId]
+  if (!typing && !label) {
+    if (e.altKey && !e.shiftKey && e.key === 'Enter') return carry(group, nodeId, id)
+    const carried = !e.altKey && carryKey(id, e.key)
+    if (carried) {
+      if (carried !== true) editSmartArt(id, carried)
+      return true
+    }
+  }
+  // by its place too: on a Mac the key types another sign with Alt; some keyboards type . with Shift
+  const period = e.key === '.' || (e.code === 'Period' && !e.shiftKey)
+  if (e.altKey && period && !typing && !label) {
+    const { diagram } = group
+    const node = diagram.nodes.find((n) => n.id === nodeId)
+    const action = node?.collapsed ? 'expand' : 'collapse'
+    if (canApplyAction(diagram, nodeId, action)) editSmartArt(id, action)
+    return true
+  }
+  if (e.shiftKey) return false
   if (e.altKey) {
     const move = Object.hasOwn(MOVES, e.key) ? MOVES[e.key as keyof typeof MOVES] : undefined
     if (!move || typing || label) return false
@@ -77,6 +102,8 @@ diagramNode.key = (id, e, typing = false) => {
   }
   return false
 }
+
+diagramNode.drag = (e, id, root) => dragBranch(e, id, root, (action) => editSmartArt(id, action))
 
 /** the boxes take the size of the text typed, in the edit's own step */
 diagramNode.leftText = (id) => {

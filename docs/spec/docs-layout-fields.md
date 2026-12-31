@@ -132,12 +132,14 @@ with their original instructions and cached results.
   `a save during pagination writes the heading page into the contents (recovery %s)`.
 - **A caption or a heading with a SEQ is an ordinary paragraph** with its number, and the STYLEREF
   of its chapter, as fields in it: Track Changes records what is typed in it, Enter splits it, and
-  a save keeps the fields as read. It stays a block where a field stands in another, or a picture,
-  a chart or an object shares the paragraph.
+  a save keeps the fields as read. A picture that shares the paragraph stands in its text, as in
+  Word (2026-12-31). It stays a block where a field stands in another, or a chart, a shape, an
+  object or more than one floating picture shares the paragraph.
   Tests: `apps/docs/tests/tracked-splits.test.ts`:
-  `text typed in %s is a change, and Enter in it one too`.
+  `text typed in %s is a change, and Enter in it one too`,
+  `text typed in a caption %s its %s picture is a change`.
 - **A paragraph kept as a passthrough block for its field** (a DOCPROPERTY, a caption beside its
-  picture) is edited like a line of text (2026-12-26): one click puts the caret into its text, as in Word;
+  chart) is edited like a line of text (2026-12-26): one click puts the caret into its text, as in Word;
   Enter starts a paragraph below it wherever the caret stands, the arrow keys leave it at its first
   and last line, and Escape selects the block. Text typed while such a block, a contents line, a
   text box, an equation or a chart is selected goes into a new paragraph below it and never

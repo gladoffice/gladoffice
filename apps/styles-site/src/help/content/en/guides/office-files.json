@@ -30,6 +30,10 @@
             "docs/spec/fonts.md › Two groups (On this device)",
             "packages/fonts/src/FontPicker.svelte Show all fonts on this device"
           ]
+        },
+        {
+          "text": "When you export such a file as a PDF, a picture or a web page, GladOffice names the fonts it will replace and asks before it goes on. It asks once for each open document. Word, Excel and PowerPoint files keep the font names, so saving them asks nothing.",
+          "src": ["docs/spec/font-embedding.md › 10. Fonts that will be replaced"]
         }
       ]
     },

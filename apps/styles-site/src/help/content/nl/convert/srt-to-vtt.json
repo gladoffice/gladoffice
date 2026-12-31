@@ -3,7 +3,7 @@
   "description": "Zet SubRip .srt-ondertitels om naar WebVTT .vtt voor HTML5-videospelers. Gratis, in je browser, zonder upload. Tijden, cursief en regeleinden blijven behouden.",
   "h1": "SRT naar VTT omzetten",
   "lead": "Zet SubRip-ondertitels om naar WebVTT, het ondertitelformaat dat webbrowsers met het HTML-element `<track>` afspelen. De timing en tekst blijven hetzelfde.",
-  "app": "text",
+  "app": "subtitles",
   "why": {
     "h2": "Waarom SRT naar VTT omzetten",
     "text": "SRT is het meestgebruikte ondertitelbestand, maar browsers spelen het niet af op een webpagina. Het HTML-element `<track>` leest WebVTT, dus een video op een website heeft ondertitels als `.vtt` nodig."
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Je SRT-bestand openen",
-      "text": "Druk op **Code en tekst openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.srt`-bestand of sleep het op het venster."
+      "text": "Druk op **Ondertitels openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.srt`-bestand of sleep het op het venster."
     },
     {
       "title": "Opslaan als VTT",
-      "text": "Kies Bestand › Opslaan als… en vervolgens **WebVTT-ondertitels (.vtt)** in de lijst Opslaan als type."
+      "text": "Kies Bestand › Opslaan als… en vervolgens **WebVTT-ondertitels (.vtt)**. Als het nieuwe formaat iets niet kan bevatten, noemt de app dat eerst."
     },
     {
       "title": "Kiezen waar je opslaat",
@@ -63,7 +63,7 @@
     {
       "h2": "Oude SRT-bestanden met andere coderingen",
       "paragraphs": [
-        "Veel SRT-bestanden zijn opgeslagen in een oudere codering zoals Windows-1252, GB18030 of Big5. De Code en tekst-app detecteert de codering bij het openen en toont die in de statusbalk. Als de letters verkeerd lijken, gebruik je de coderingskiezer in de statusbalk om het bestand vóór het omzetten met de juiste codering te heropenen. Het VTT-bestand is altijd UTF-8, zoals browsers verwachten."
+        "Veel SRT-bestanden zijn opgeslagen in een oudere codering zoals Windows-1252, GB18030 of Big5. De app Ondertitels toont in de statusregel welke codering is gebruikt. Als de letters verkeerd lijken, kies daar dan de juiste voordat je bewerkt of omzet. Het VTT-bestand is altijd UTF-8, zoals browsers verwachten."
       ]
     }
   ],
@@ -74,7 +74,7 @@
     },
     {
       "q": "Wat als mijn SRT-bestand een ongeldig ondertitelblok bevat?",
-      "a": "Een blok zonder geldige regel met tijdcodes, of met een eindtijd die niet na de begintijd ligt, wordt overgeslagen. De andere ondertitelsegmenten worden geconverteerd."
+      "a": "Een ondertitel waarvan de tijd niet kan worden gelezen, wordt weggelaten, en de app meldt dat voordat ze opslaat. Een ondertitel die eindigt voordat hij begint, wordt in de tabel gemarkeerd; corrigeer die vóór het omzetten, want hij wordt geschreven zoals hij is."
     }
   ],
   "related": [
@@ -83,6 +83,6 @@
     "formats/vtt",
     "formats/mp4",
     "apps/video",
-    "apps/text"
+    "apps/subtitles"
   ]
 }

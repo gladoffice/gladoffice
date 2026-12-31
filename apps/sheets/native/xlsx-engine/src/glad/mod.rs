@@ -18,6 +18,7 @@ mod session;
 pub(crate) mod shared_text;
 pub(crate) mod visuals;
 pub(crate) mod xls_arrays;
+pub(crate) mod xls_names;
 pub(crate) mod xlsb_formats;
 
 #[cfg(test)]

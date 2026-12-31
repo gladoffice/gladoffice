@@ -13,5 +13,10 @@
   "projectFolder": "GladOffice tidak menggunakan folder beranda Anda, folder mana pun yang memuat folder beranda tersebut, atau folder tersembunyi. Pilih folder proyek.",
   "pageStopped": "GladOffice beberapa kali berhenti berfungsi. Coba buka lagi?",
   "tryAgain": "Coba lagi",
-  "close": "Tutup"
+  "close": "Tutup",
+  "publishTitle": "Publikasikan situs web ini?",
+  "publishLead": "GladOffice akan menempatkan situs web ini di internet, di akun Cloudflare Anda, sehingga siapa pun dapat membukanya. Namanya di sana:",
+  "publishGithubLead": "GladOffice akan menempatkan situs web ini di repositori GitHub Anda, yang darinya situs dapat tayang di internet, tempat siapa pun dapat membukanya. File situs web yang sebelumnya dipublikasikan di sana akan diganti. Repositori:",
+  "publishReplaces": "Situs web ini akan menggantikan situs web yang sebelumnya Anda publikasikan dengan nama ini.",
+  "publishAllow": "Publikasikan"
 }

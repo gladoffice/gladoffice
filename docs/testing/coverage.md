@@ -20,7 +20,7 @@ its guard; the map itself is `docs/testing/coverage/<area>.json`.
   op layer first (the `*_apply` op catalogues and the editors' headless stores), an E2E spec
   only where the effect lives in the UI.
 - E2E specs for long-tail commands are named `*.nightly.spec.ts`: the push set leaves them out
-  and the nightly full set runs them (`e2e/web/ci-specs.ts`), so the push tier stays within its
+  and the release suites' full set runs them (`e2e/web/ci-specs.ts`), so the push tier stays within its
   time budget.
 - A test that exposes a bug: fix the bug when the fix is small and clearly correct; otherwise
   mark the test `fixme` (`test.fixme` / `it.todo` with the failing body kept) with a TODO.md
@@ -110,22 +110,22 @@ The guard runs in the push tier's checks.
 
 | Area      | Commands |  Covered | Partial | Missing |  Exempt |
 | --------- | -------: | -------: | ------: | ------: | ------: |
-| ai-design |      265 |      265 |       0 |       0 |       0 |
-| artboard  |      767 |      713 |       3 |       0 |      51 |
+| ai-design |      270 |      270 |       0 |       0 |       0 |
+| artboard  |      773 |      719 |       3 |       0 |      51 |
 | audio     |      145 |      145 |       0 |       0 |       0 |
-| cli       |      196 |      183 |       0 |       0 |      13 |
+| cli       |      198 |      185 |       0 |       0 |      13 |
 | code      |       42 |       42 |       0 |       0 |       0 |
 | docs      |      696 |      672 |       1 |       0 |      23 |
-| image     |      410 |      408 |       0 |       0 |       2 |
-| music     |      269 |      263 |       0 |       0 |       6 |
-| pdf       |      484 |      433 |       1 |       0 |      50 |
+| image     |      411 |      409 |       0 |       0 |       2 |
+| music     |      270 |      264 |       0 |       0 |       6 |
+| pdf       |      489 |      438 |       1 |       0 |      50 |
 | scene3d   |      265 |      260 |       0 |       0 |       5 |
-| sheets    |      493 |      471 |       0 |       0 |      22 |
+| sheets    |      496 |      474 |       0 |       0 |      22 |
 | shell     |      305 |      302 |       0 |       0 |       3 |
 | slides    |      494 |      494 |       0 |       0 |       0 |
 | svg       |      307 |      307 |       0 |       0 |       0 |
 | video     |      150 |      150 |       0 |       0 |       0 |
 | viewers   |      171 |      169 |       0 |       0 |       2 |
-| **All**   | **5459** | **5277** |   **5** |   **0** | **177** |
+| **All**   | **5482** | **5300** |   **5** |   **0** | **177** |
 
 <!-- coverage-counts:end -->

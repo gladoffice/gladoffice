@@ -20,7 +20,7 @@ import {
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { CELL_LIMIT_ERROR, fitsCell } from '@gladoffice/xlsx-gateway/glad/excel-limits'
-import { fillsUnmarked } from '@gladoffice/xlsx-gateway/glad/spill-rule'
+import { fillsUnmarked, sureExtent } from '@gladoffice/xlsx-gateway/glad/spill-rule'
 import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/glad/canonical-xml'
 import { workbookPackage, type WorkbookPackage } from './xlsx-package'
 import { batchCells, batchChangesValues, removeFormulaValues } from './xlsx-save-operations'
@@ -311,6 +311,32 @@ interface WriteOutcome {
   notes?: { code: string; message: string }[]
 }
 
+/** The written arrays whose results another write of the batch surely stands in: the local engine
+ *  reads an array as one value and says nothing. */
+function blockedArrays(edits: readonly CellEdit[]): CellEdit[] {
+  const arrays = edits.filter(({ writeValue, cell }) => writeValue && cell.spills)
+  if (arrays.length === 0) return []
+  const taken = new Map<string, Set<number>>()
+  const rowOf = (sheetName: string, row: number) => `${row} ${sheetName}`
+  for (const { sheetName, row, column, writeValue, cell } of edits) {
+    if (!writeValue) continue
+    const at = rowOf(sheetName, row)
+    const columns = taken.get(at) ?? new Set()
+    // the last write of a cell counts
+    if (cell.formula || (cell.value ?? '') !== '') columns.add(column)
+    else columns.delete(column)
+    taken.set(at, columns)
+  }
+  return arrays.filter(({ sheetName, row, column, cell }) => {
+    const extent = sureExtent(cell.formula!)
+    if (!extent) return false
+    for (let r = row; r < row + extent.rows; r += 1)
+      for (const c of taken.get(rowOf(sheetName, r)) ?? [])
+        if (c >= column && c < column + extent.columns && (r > row || c > column)) return true
+    return false
+  })
+}
+
 /**
  * Writes the edits. A batch that changes what formulas may read then leaves every formula
  * without its cached value and asks Excel to recalculate on open; only a new workbook (`fill`)
@@ -362,6 +388,13 @@ export async function writeWorkbook(
       ? { ...edit, cell: { ...edit.cell, spills: true } }
       : edit,
   )
+  // lines that come or go change the size of a range after its formula was written
+  const blocked = structuralOps.length ? [] : blockedArrays(edits).map(a1)
+  if (blocked.length)
+    notes.push({
+      code: 'formula_error',
+      message: `#SPILL! in ${blocked.length} formula(s) (${list(blocked)}): another cell written by this batch stands where the results go; leave those cells empty, or use @ before the range for one value`,
+    })
   let mutation: MutationPlan
   try {
     mutation = await planCellEditsToXlsx(

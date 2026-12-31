@@ -61,7 +61,12 @@ const empty: PdfAgentEntrySnapshot = Object.freeze({
   request: unavailable,
 });
 let snapshot = empty;
-let active: { capture(document: PdfDocument, selection: TextSelection): Reply<void> } | undefined;
+let active:
+  | {
+      capture(document: PdfDocument, selection: TextSelection): Reply<void>;
+      ask(text: string): void;
+    }
+  | undefined;
 const listeners = new Set<() => void>();
 export const getPdfAgentEntry = () => snapshot;
 export function subscribePdfAgentEntry(listener: () => void): () => void {
@@ -93,6 +98,9 @@ export function capturePdfAgentSelection(
 ): Reply<void> {
   return active?.capture(document, selection) ?? unavailable();
 }
+
+/** Sends the assistant a request about the whole document. */
+export const askPdfAgent = (instruction: string): void => active?.ask(instruction);
 
 /** The root exposes this bound surface wrapper so access has one authoritative path. */
 export function installPdfAgentEntry(options: {
@@ -198,6 +206,16 @@ export function installPdfAgentEntry(options: {
     );
   }
   const controller = {
+    ask(instruction: string) {
+      if (!live()) return;
+      const { sessionId } = options;
+      options.host!.requestAgent({
+        requestId: crypto.randomUUID(),
+        sessionId,
+        intent: 'send',
+        instruction,
+      });
+    },
     capture(document: PdfDocument, native: TextSelection): Reply<void> {
       if (!live()) return failure('forbidden', 'The PDF agent entry is unavailable');
       const captured = capturePdfTextSelection(options.surface, document, native);

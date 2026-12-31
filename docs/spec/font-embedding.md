@@ -475,16 +475,19 @@ Save As and Export say so before the file is written, and name the face that sta
   formats show no Embed fonts row); and the PDF editor, whose list holds the families its new
   or restyled text asked for but could not embed (such a run draws in a standard PDF font;
   text the file already had keeps its embedded face). An editor's own Export asks through
-  its own confirm: the artboard editors' `choiceDialog` (beside the font download warning);
-  Docs (Export PDF, page images, HTML, EPUB), Sheets (Export PDF, Export HTML) and the PDF
-  editor (Convert › To Images) through the platform's `dialogs.confirm` with
-  `{ confirm: 'Continue' }`, which in a frame is the shell's own dialog with Continue and
-  Cancel (a second click in Docs while it is open joins the same question). The PDF editor's
-  plain Save asks too, since that is how a PDF is usually written, but once per set of
-  replaced fonts in the tab's session: a later Save with the same fonts writes at once, a
-  new font that falls back asks again. Its Convert to Word, Excel, PowerPoint and text keep
+  the platform's `dialogs.confirm`, which in a frame is the shell's own dialog: the artboard
+  editors (go-on button Export), Docs (Export PDF, page images, HTML, EPUB), Sheets (Export
+  PDF, Export HTML) and the PDF editor (Convert › To Images) with Continue (a second click in
+  Docs while it is open joins the same question). The PDF editor's plain Save asks too, since
+  that is how a PDF is usually written. Its Convert to Word, Excel, PowerPoint and text keep
   font names and ask nothing. Any other plain Save, a recovery copy, an AI's save or export
   and a Batch convert never ask.
+- **Once per open document** (decision 2026-12-31). After Continue the question is not asked
+  again for that document while no further font is replaced; a font not yet agreed to asks
+  again, naming all of them. Cancel remembers nothing. The memory is the shell's, on the tab
+  (`Tab.fontsAgreed`, through `replacedFontsAgreed`), shared by Save As, the PDF editor's Save
+  and every editor's Export, which name the families in `ConfirmLabels.fonts`. It is stored
+  nowhere: closing the document, or a Save As that reopens it on the written file, forgets it.
 - **Agents.** Agents never get the question. The CLI's `convert` (and its MCP tool) gives a
   `fonts_replaced` warning ("fonts not available here, replaced: Foo Sans → a similar
   font"); the CLI has no device fonts, so every family that is not hosted or stored and has no
@@ -493,8 +496,6 @@ Save As and Export say so before the file is written, and name the face that sta
   `fontsReplaced: [{ family, face }]` to their result, from the same font list, read before
   the save (a Save As in another format reopens, so closes, the tab). The same format rule
   applies: a CLI convert to docx or txt gives no `fonts_replaced`.
-- Not in this step: a per-document "don't ask again" (owner's coordinator, 2026-12-10:
-  skipped).
 
 ## Acceptance
 
@@ -530,6 +531,11 @@ Fonts that will be replaced (section 10):
   (`apps/pdf/tests/engine/replaced-fonts.test.ts`)
 - `the PDF editor's plain Save asks once per set of replaced fonts`
   (`apps/web/tests/save-fonts-replaced.test.ts`)
+- `Save As and an editor's Export share one answer per open document`
+  (`apps/web/tests/save-fonts-replaced.test.ts`; Cancel remembers nothing, a new font asks
+  again with all names, another tab asks for itself)
+- `a frame's font question is answered at once after Continue`
+  (`apps/web/tests/save-fonts-replaced.test.ts`)
 - `a frame's question is the shell's dialog: the answer comes back, a closed frame says no`
   (`apps/web/tests/editor-file-bridge.test.ts`: the title and the Continue button reach the shell)
 - `convert warns fonts_replaced with the families and their stand-ins`
@@ -538,8 +544,8 @@ Fonts that will be replaced (section 10):
   (`apps/web/tests/control.test.ts`; read before the save, a failing check still saves)
 - E2E, Chromium (`e2e/web/font-replaced.spec.ts`): `Save As of a docx naming a missing font
 asks first and Cancel keeps the file unwritten`, `Save As to a format that keeps font names
-asks nothing`, `Docs' own Export PDF asks with Continue in the shell's dialog`, `a design's
-PDF export naming a missing font asks first`.
+asks nothing`, `Docs' own Export PDF asks with Continue in the shell's dialog, once per open
+document`, `a design's PDF export naming a missing font asks first`.
 
 Core (`packages/fonts/tests/embed.test.ts`):
 

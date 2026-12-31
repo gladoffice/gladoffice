@@ -95,6 +95,7 @@
       url: address,
       form,
       standardPages,
+      publish: editor.doc.site?.publish,
     }
     editor.mapDocument((d) => {
       d.site = next

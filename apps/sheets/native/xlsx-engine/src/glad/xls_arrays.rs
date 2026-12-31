@@ -2,66 +2,22 @@
 //! The ranges of an .xls file's array formulas ({=…} entered with Ctrl+Shift+Enter), per
 //! sheet. calamine 0.39 returns an array formula's text for every cell of its range and keeps
 //! no trace of the range, so the converter would write it into each cell as an ordinary
-//! formula (each one #VALUE!). The BIFF Array record (MS-XLS 2.4.4) names the range. calamine
-//! also reads only the first token of a defined name (OFFSET(Data!$A$1,…) as Data!$A$1), so the
-//! length of each name's formula is read here too (Lbl, 2.4.150), and whether it reads several
-//! sheets, of which calamine names the first (ExternSheet, 2.4.105).
+//! formula (each one #VALUE!). The BIFF Array record (MS-XLS 2.4.4) names the range.
 
 use std::io::{Cursor, Read};
 
 /// Rows and columns, first and last, zero-based and inclusive.
 pub(crate) type ArrayRange = ((u32, u32), (u32, u32));
 
-const BOUND_SHEET: u16 = 0x0085;
-const BOF: u16 = 0x0809;
-const EOF: u16 = 0x000A;
+pub(super) const BOUND_SHEET: u16 = 0x0085;
+pub(super) const BOF: u16 = 0x0809;
+pub(super) const EOF: u16 = 0x000A;
 const ARRAY: u16 = 0x0221;
-const FILE_PASS: u16 = 0x002F;
-const LBL: u16 = 0x0018;
-const EXTERN_SHEET: u16 = 0x0017;
+pub(super) const FILE_PASS: u16 = 0x002F;
+pub(super) const LBL: u16 = 0x0018;
+pub(super) const EXTERN_SHEET: u16 = 0x0017;
 
-/// One list per sheet, in the order the workbook lists them (BoundSheet8 records), which is
-/// the order of calamine's `sheet_names`. Empty when the file cannot be read this way
-/// (an encrypted or damaged workbook stream); calamine then reports on the file itself.
-pub(crate) fn array_ranges(source: &[u8]) -> Vec<Vec<ArrayRange>> {
-    workbook_stream(source)
-        .map(|stream| ranges_in(&stream))
-        .unwrap_or_default()
-}
-
-/// The bytes of each defined name's formula, in the order of calamine's `defined_names`; 0 for
-/// one that reads a span of sheets (`Jan:Mar!$B$2`).
-pub(crate) fn name_lengths(source: &[u8]) -> Vec<u16> {
-    workbook_stream(source)
-        .map(|stream| name_lengths_in(&stream))
-        .unwrap_or_default()
-}
-
-fn name_lengths_in(stream: &[u8]) -> Vec<u16> {
-    let globals = || records(stream, 0).take_while(|(kind, _)| *kind != EOF);
-    // a count, then the workbook, first and last sheet of each entry
-    let spans: Vec<bool> = globals()
-        .filter(|(kind, _)| *kind == EXTERN_SHEET)
-        .flat_map(|(_, data)| data.get(2..).unwrap_or_default().chunks_exact(6))
-        .map(|entry| entry[2..4] != entry[4..6])
-        .collect();
-    globals()
-        .filter(|(kind, data)| *kind == LBL && data.len() >= 6)
-        .map(|(_, data)| {
-            let length = u16::from_le_bytes([data[4], data[5]]);
-            // the formula ends the record; its token is one byte, then the entry's number
-            let entry = data
-                .len()
-                .checked_sub(length as usize)
-                .and_then(|start| data.get(start + 1..start + 3))
-                .map(|at| u16::from_le_bytes([at[0], at[1]]) as usize);
-            let spanned = entry.is_some_and(|at| spans.get(at) == Some(&true));
-            if spanned { 0 } else { length }
-        })
-        .collect()
-}
-
-fn workbook_stream(source: &[u8]) -> Option<Vec<u8>> {
+pub(crate) fn workbook_stream(source: &[u8]) -> Option<Vec<u8>> {
     let mut file = cfb::CompoundFile::open(Cursor::new(source)).ok()?;
     let mut stream = file
         .open_stream("Workbook")
@@ -115,7 +71,7 @@ pub(crate) fn covering(
     found
 }
 
-fn records(stream: &[u8], start: usize) -> impl Iterator<Item = (u16, &[u8])> {
+pub(super) fn records(stream: &[u8], start: usize) -> impl Iterator<Item = (u16, &[u8])> {
     let mut at = start;
     std::iter::from_fn(move || {
         // a sheet's start comes from the file (lbPlyPos, up to u32::MAX): usize is 32 bits
@@ -131,7 +87,10 @@ fn records(stream: &[u8], start: usize) -> impl Iterator<Item = (u16, &[u8])> {
     })
 }
 
-fn ranges_in(stream: &[u8]) -> Vec<Vec<ArrayRange>> {
+/// One list per sheet, in the order the workbook lists them (BoundSheet8 records), which is
+/// the order of calamine's `sheet_names`. Empty when the file cannot be read this way
+/// (an encrypted or damaged workbook stream); calamine then reports on the file itself.
+pub(crate) fn array_ranges(stream: &[u8]) -> Vec<Vec<ArrayRange>> {
     let mut sheet_starts = Vec::new();
     for (kind, data) in records(stream, 0) {
         match kind {
@@ -193,7 +152,7 @@ mod tests {
             let mut sheet = start.to_le_bytes().to_vec();
             sheet.extend([0, 0, 1, b'S']);
             let stream = [record(BOUND_SHEET, &sheet), record(EOF, &[])].concat();
-            assert_eq!(ranges_in(&stream), vec![Vec::new()]);
+            assert_eq!(array_ranges(&stream), vec![Vec::new()]);
             assert_eq!(records(&stream, usize::MAX - 2).count(), 0);
         }
     }
@@ -238,34 +197,6 @@ mod tests {
     }
 
     #[test]
-    fn reads_the_length_of_each_name_of_the_workbook() {
-        let mut stream = record(LBL, &[0, 0, 0, 4, 7, 0, 0, 0]);
-        stream.extend(record(BOUND_SHEET, &[0; 8]));
-        stream.extend(record(LBL, &[0, 0, 0, 4, 29, 0, 0, 0]));
-        stream.extend(record(EOF, &[]));
-        stream.extend(record(LBL, &[0, 0, 0, 4, 11, 0, 0, 0]));
-        assert_eq!(name_lengths_in(&stream), [7, 29]);
-    }
-
-    #[test]
-    fn a_name_over_several_sheets_has_no_length() {
-        let name = |entry: u8| {
-            let mut data = vec![0, 0, 0, 1, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, b'Q'];
-            data.extend([0x3A, entry, 0, 1, 0, 1, 0]);
-            record(LBL, &data)
-        };
-        let sheets = [2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1, 0, 1, 0];
-        let stream = [
-            record(EXTERN_SHEET, &sheets),
-            name(0),
-            name(1),
-            record(EOF, &[]),
-        ]
-        .concat();
-        assert_eq!(name_lengths_in(&stream), [0, 7]);
-    }
-
-    #[test]
     fn reads_an_array_record_of_the_sheet_and_not_of_an_embedded_chart() {
         let array = |rows: [u16; 2], columns: [u8; 2]| {
             let mut data = [rows[0].to_le_bytes(), rows[1].to_le_bytes()].concat();
@@ -287,6 +218,6 @@ mod tests {
             record(EOF, &[]),
         ]
         .concat();
-        assert_eq!(ranges_in(&stream), vec![vec![((4, 1), (6, 1))]]);
+        assert_eq!(array_ranges(&stream), vec![vec![((4, 1), (6, 1))]]);
     }
 }

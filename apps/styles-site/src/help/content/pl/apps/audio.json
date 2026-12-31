@@ -37,7 +37,7 @@
     {
       "glyph": "message-square-text",
       "title": "Wstawianie mowy z tekstu",
-      "text": "**Edycja › Wstaw mowę…** zamienia wpisany tekst na klip głosowy w miejscu kursora za pomocą wbudowanego modelu Kokoro. Wybierz jeden z 12 głosów: 8 chińskich i 4 angielskie, w tym jeden brytyjski. Ustaw prędkość od 0,5× do 2×. Kliknij **Podgląd**, aby odsłuchać pierwsze zdanie, a potem **Wstaw**. Angielskie słowa w chińskim tekście są wymawiane po angielsku."
+      "text": "**Edycja › Wstaw mowę…** zamienia wpisany tekst na klip głosowy w miejscu kursora za pomocą wbudowanego modelu Kokoro. Wybierz jeden z 12 głosów: 8 chińskich i 4 angielskie, w tym jeden brytyjski. Ustaw prędkość od 0,5× do 2×. Kliknij **Podgląd**, aby odsłuchać pierwsze zdanie, a potem **Wstaw**. Angielskie słowa w chińskim tekście są wymawiane po angielsku. **Głos robotyczny**, ostatni na liście, mówi w obu językach jak maszyna i nie wymaga pobierania."
     },
     {
       "glyph": "volume-2",
@@ -62,7 +62,7 @@
     {
       "glyph": "layers",
       "title": "Ścieżki i automatyczne ściszanie",
-      "text": "Dodawaj ścieżki, importuj dźwięk na ścieżkę i ustawiaj jej głośność, wyciszenie oraz solo. Automatyczne ściszanie obniża głośność innych ścieżek, gdy słychać ścieżkę głosową; możesz ustawić jego wielkość oraz czas narastania i zanikania."
+      "text": "Dodawaj ścieżki, importuj dźwięk na ścieżkę i ustawiaj jej głośność, wyciszenie oraz solo. Automatyczne ściszanie obniża głośność innych ścieżek, gdy słychać ścieżkę głosową; możesz ustawić jego wielkość oraz czas narastania i zanikania. **Głośność i panorama w czasie** otwiera pod ścieżką pas, w którym rysujesz obie jako krzywe."
     },
     {
       "glyph": "bookmark",
@@ -72,12 +72,22 @@
     {
       "glyph": "sparkles",
       "title": "Wbudowane efekty dźwiękowe",
-      "text": "Przycisk **Efekty dźwiękowe** wyświetla 101 wbudowanych dźwięków wraz z ich długością. Możesz odsłuchać dźwięk lub wybrać go, by wstawić klip w miejscu kursora. Wstawienie można cofnąć jednym krokiem. **Biblioteka efektów dźwiękowych…** otwiera całą bibliotekę z wyszukiwarką i podziałem na osiem kategorii."
+      "text": "Przycisk **Efekty dźwiękowe** wyświetla 22 popularne wbudowane dźwięki wraz z długością każdego z nich. Możesz odsłuchać dźwięk lub wybrać go, by wstawić klip w miejscu kursora. Wstawienie można cofnąć jednym krokiem. **Biblioteka dźwięków…** otwiera całą bibliotekę z wyszukiwarką i podziałem na kategorie. Plik `.gladsound` przechowuje dźwięk jako przepis; jego panel **Warstwy dźwięku** zmienia ton, szum i wysokość każdej warstwy."
     },
     {
       "glyph": "arrow-right-left",
       "title": "Konwersja między formatami",
       "text": "Otwórz plik i wybierz Plik › Zapisz jako, aby zapisać go w formacie WAV, FLAC, MP3, M4A lub Ogg Opus. Polecenie Zapisz jako tworzy kopię. Karta zachowuje dotychczasowy plik i jego format, więc kolejne użycie Zapisz nie zastąpi bezstratnego oryginału."
+    },
+    {
+      "glyph": "captions",
+      "title": "Zamiana mowy na etykiety",
+      "text": "**Edycja › Transkrybuj mowę…** spisuje to, co słychać w zaznaczeniu albo w całym dźwięku do godziny, jako etykiety w odpowiednich momentach, jednym krokiem do cofnięcia. Model mowy działa na twoim urządzeniu i pobiera się raz; Standardowy jest mniejszy, a Lepszy rozpoznaje więcej."
+    },
+    {
+      "glyph": "music",
+      "title": "Utwór jako ścieżka",
+      "text": "Zaimportuj utwór `.gladmusic`, a będzie grał obok twoich nagrań. Kliknij go dwukrotnie, aby zmienić nuty w [aplikacji Muzyka](apps/music); jej polecenie Zapisz renderuje utwór tutaj na nowo. Projekt `.gladaudio` przechowuje utwór, nagrania i wszystkie ścieżki."
     }
   ],
   "sections": [
@@ -115,7 +125,7 @@
       "paragraphs": [
         "Aplikacja Audio otwiera plik dekoderem przeglądarki, z wyjątkiem WAV, który odczytuje samodzielnie. Jeśli przeglądarka nie może zdekodować pliku, pojawia się komunikat „Ta przeglądarka nie może zdekodować pliku” z nazwą pliku.",
         "Każda współczesna przeglądarka może zapisać WAV, FLAC, MP3 i M4A: gdy przeglądarka nie ma kodera AAC, jak Firefox, aplikacja używa kodera dołączonego do GladOffice. Ogg Opus wymaga kodera dźwięku WebCodecs w przeglądarce; gdy go brakuje, Ogg Opus nie pojawia się na liście Zapisz jako.",
-        "Funkcja Wstaw mowę działa w WebAssembly, więc można z niej korzystać we wszystkich współczesnych przeglądarkach. Przy pierwszym uruchomieniu pobiera z witryny GladOffice model mowy (42 MB), dane wymowy chińskiej i angielskiej oraz jeden głos. Przed pobraniem okno pokazuje rozmiar danych. Każdy kolejny głos, około 0,5 MB, pobiera się przy pierwszym wyborze. Pliki pozostają w przeglądarce i działają bez połączenia z siecią."
+        "Funkcja Wstaw mowę działa w WebAssembly, więc można z niej korzystać we wszystkich współczesnych przeglądarkach. Przy pierwszym uruchomieniu pobiera z witryny GladOffice model mowy (42 MB), dane wymowy chińskiej i angielskiej oraz jeden głos. Przed pobraniem okno pokazuje rozmiar danych. Każdy kolejny głos, około 0,5 MB, pobiera się przy pierwszym wyborze. Pliki pozostają w przeglądarce i działają bez połączenia z siecią. **Głos robotyczny** nie potrzebuje żadnego z nich, więc można go użyć, gdy pobieranie się nie powiedzie."
       ]
     }
   ],

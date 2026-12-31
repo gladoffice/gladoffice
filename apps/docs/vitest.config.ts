@@ -45,11 +45,17 @@ export default defineConfig({
         replacement: local('../../packages/i18n/src/$1.ts'),
       },
       ...Object.entries({
+        '@gladoffice/docx-engine/chart-workbook': local(
+          '../../packages/docx-engine/src/glad/chart-workbook.ts',
+        ),
         '@gladoffice/docx-engine/lazy-media': local('../../packages/docx-engine/src/lazy-media.ts'),
         '@gladoffice/docx-engine': local('../../packages/docx-engine/src/index.ts'),
         '@gladoffice/i18n': local('../../packages/i18n/src/index.ts'),
         '@gladoffice/ooxml-repair/order.json': local('../../packages/ooxml-repair/src/order.json'),
-        '@gladoffice/ooxml-repair/texts': local('../../packages/ooxml-repair/src/texts.ts'),
+        '@gladoffice/ooxml-repair/pkg': local('../../packages/ooxml-repair/src/hidden-data/pkg.ts'),
+        '@gladoffice/ooxml-repair/office-zip': local(
+          '../../packages/ooxml-repair/src/office-zip.ts',
+        ),
         '@gladoffice/ooxml-repair/has-signature': local(
           '../../packages/ooxml-repair/src/has-signature.ts',
         ),
@@ -78,6 +84,7 @@ export default defineConfig({
           '../../packages/ooxml-repair/src/shared-strings.ts',
         ),
         '@gladoffice/ooxml-repair/main-part': local('../../packages/ooxml-repair/src/main-part.ts'),
+        '@gladoffice/ooxml-repair/alt-text': local('../../packages/ooxml-repair/src/alt-text.ts'),
         '@gladoffice/ooxml-repair/xml': local('../../packages/ooxml-repair/src/xml.ts'),
         '@gladoffice/ooxml-repair/picture': local(
           '../../packages/ooxml-repair/src/hidden-data/picture.ts',

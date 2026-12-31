@@ -876,7 +876,8 @@ it('PowerPoint line details reach the exported SVG and canvas', async () => {
   cleanup()
   const wave = doc.pages[4]!.elements.find((e) => e.name === 'Bezier wave') as ShapeElement
   const drawn = render(ShapeBody, { el: wave })
-  expect(drawn.container.querySelector('path')!.getAttribute('d')!.match(/M/g)).toHaveLength(2)
+  // the wave, and the half-ellipse that is never filled, there and back
+  expect(drawn.container.querySelector('path')!.getAttribute('d')!.match(/M/g)).toHaveLength(3)
   expect(pageToSvg(doc, 4)).toContain('M0 216')
   cleanup()
 })

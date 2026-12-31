@@ -166,7 +166,7 @@ export interface LivingRuntime {
   ): { a: Animation[]; u: () => void }
   /** the frame `t` ms into the loop at w × h output px; null without WebGL */
   frame(plan: LivingPlan, w: number, h: number, t: number): Promise<ImageBitmap | null>
-  /** the still (`plan.st` ms in) as a JPEG data URL, cached by plan and size; null without WebGL */
+  /** the still (`plan.st` ms in) as a data URL (JPEG; WebP or PNG for a see-through photo), cached by plan and size; null without WebGL */
   still(plan: LivingPlan, w: number, h: number): Promise<string | null>
   /** drop every texture and the shared context */
   dispose(): void

@@ -301,6 +301,17 @@ describe('Properties › Light, Camera and Scene', () => {
       .click()
     await settle()
     expect(lastOps()).toEqual([{ op: 'set', id: 'c', params: { camera: 'orthographic' } }])
+    // the Select keeps the focus after the pick: Undo and Redo act there
+    for (const [key, kind] of [
+      ['z', 'perspective'],
+      ['y', 'orthographic'],
+    ]) {
+      section('Camera')
+        .querySelector('[role="combobox"]')!
+        .dispatchEvent(new KeyboardEvent('keydown', { key, ctrlKey: true, bubbles: true }))
+      await settle()
+      expect(camera().camera).toBe(kind)
+    }
     // an orthographic camera has a size in place of a field of view
     await type(field('Camera', 'Size (m)'), '8')
     expect(lastOps()).toEqual([{ op: 'set', id: 'c', params: { size: 8 } }])

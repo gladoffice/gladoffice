@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'Доступность',
+  none: 'Ничего не найдено.',
+  missing_alt_text: 'Нет замещающего текста',
+  empty_heading: 'Заголовок без текста',
+  heading_skip: 'Пропущен уровень заголовка',
+  fake_heading: 'Текст только выглядит как заголовок',
+  no_slide_title: 'Слайд без заголовка',
+  duplicate_title: 'Заголовок повторяет более ранний слайд',
+  table_header: 'Таблица без строки заголовков',
+  sheet_name: 'Лист без собственного имени',
+  merged_header: 'Объединённые ячейки в строке заголовков',
+  low_contrast: 'Текст плохо читается на фоне',
+  red_negatives: 'Отрицательные числа выделены только красным',
+  link_text: 'Из текста ссылки неясно, куда она ведёт',
+  reading_order: 'Порядок чтения не совпадает с расположением',
+  no_language: 'Не указан язык документа',
+  no_title: 'Не указано название документа',
+  picture: 'Изображение',
+  altText: 'Что на изображении',
+  save: 'Сохранить',
+  decorative: 'Декоративное',
+  makeParagraph: 'Сделать абзацем',
+  makeHeading: 'Применить «Заголовок {level}»',
+  repeatRow: 'Повторять первую строку на каждой странице',
+  setLanguage: 'Задать язык: {language}',
+  setTitle: 'Использовать «{title}»',
+} satisfies Record<keyof typeof en, string>

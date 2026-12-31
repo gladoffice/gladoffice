@@ -38,7 +38,7 @@
   ],
   "changes": [
     {
-      "text": "Vos modifications sont écrites sur le contenu du PPSX lui-même : ses masques et dispositions restent tels quels."
+      "text": "Vos modifications sont écrites sur le contenu du PPSX lui-même\u00a0: ses masques et dispositions restent tels quels."
     },
     {
       "text": "Les objets que l’éditeur ne sait pas encore modifier, comme les objets incorporés, passent inchangés dans le PPTX."

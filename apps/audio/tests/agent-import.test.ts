@@ -60,7 +60,7 @@ function audioOnlyWebm(count: number): Uint8Array {
 
 let handle: EditorHandle | undefined
 
-async function openWith(attachment: Uint8Array) {
+async function openWith(attachment: Uint8Array, name = 'take.webm') {
   const host = document.body.appendChild(document.createElement('div'))
   const ctx: EditorContext = {
     file: {
@@ -82,7 +82,7 @@ async function openWith(attachment: Uint8Array) {
       requestAgent: vi.fn(),
       readAttachment: vi.fn(async () => ({
         ok: true as const,
-        value: { name: 'take.webm', bytes: attachment },
+        value: { name, bytes: attachment },
       })),
     },
   }
@@ -128,6 +128,14 @@ afterEach(() => {
 })
 
 describe('agent attachments', () => {
+  it('a .gladsound attachment goes in with its layers', async () => {
+    const sound = { format: 'gladsound', schema: 1, layers: [{ recipe: 'tick' }] }
+    const h = await openWith(new TextEncoder().encode(JSON.stringify(sound)), 'blip.gladsound')
+    const { unzipSync } = await import('fflate')
+    const entries = unzipSync((await h.save({ format: 'gladaudio' })).bytes)
+    expect(Object.keys(entries).some((n) => n.endsWith('.gladsound'))).toBe(true)
+  })
+
   it('an audio-only Opus attachment named .webm keeps its own bytes in the project', async () => {
     const h = await openWith(audioOnlyWebm(1))
     const saved = await h.save({ format: 'gladaudio' })

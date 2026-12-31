@@ -22,7 +22,7 @@ const R_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationship
 /** a sound's file name and bytes as they go into the package */
 function soundFile(sound: EffectSound): { name: string; bytes: Uint8Array } {
   if (typeof sound === 'string') {
-    // a built-in sound under PowerPoint's own name for it (sfx ids.ts)
+    // a built-in sound under PowerPoint's own name for it; its recipe is loaded (`readySounds`)
     return { name: sfxInfo(sound).file, bytes: sfxWav(sound) }
   }
   return { name: sound.name, bytes: fromBase64(sound.src.slice(sound.src.indexOf(',') + 1)) }
@@ -223,6 +223,30 @@ function effects(body: string): { start: number; open: number; end: number; tag:
     EFFECT.lastIndex = end
   }
   EFFECT.lastIndex = 0
+  return out
+}
+
+/**
+ * When each main-sequence effect with a shape starts, in ms from its click (the engine's reading
+ * order). PowerPoint puts the effects that come after others in a time node that starts when those
+ * end, so an effect's own delay is only a part of it.
+ */
+export function effectStarts(body: string): number[] {
+  const seq = mainSequence(body)
+  if (!seq) return []
+  const of = new Map(effects(body).map((e) => [e.start, e]))
+  const out: number[] = []
+  const nodes: number[] = []
+  const tags =
+    /<p:cTn\b[^>]*?(\/?)>(?:\s*<p:stCondLst>\s*<p:cond\b[^>]*?\sdelay="(\d+)")?|<\/p:cTn>/g
+  tags.lastIndex = seq.start
+  for (let m = tags.exec(body); m && m.index < seq.end; m = tags.exec(body)) {
+    if (m[0] === '</p:cTn>') nodes.pop()
+    else if (m[1] !== '/') nodes.push((nodes.at(-1) ?? 0) + Number(m[2] ?? 0))
+    const effect = of.get(m.index)
+    if (effect && /<p:spTgt\s[^>]*\bspid="\d+"/.test(body.slice(effect.open, effect.end)))
+      out.push(nodes.at(-1)!)
+  }
   return out
 }
 

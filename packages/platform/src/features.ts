@@ -3,8 +3,8 @@
  * Build-time feature switches (docs/spec/architecture.md, Feature switches). Each is a bare
  * identifier the web build (apps/web/vite.config.ts) and the CLI build
  * (packages/cli/build.mjs) define from the environment variable of the same name. A part
- * not yet released is off unless its variable is `on` (3D, Living Photo); a released one is on unless its
- * variable is `off` (SVG, Video); with no value (Vitest, Playwright, dev servers) each takes
+ * not yet released is off unless its variable is `on` (3D); a released one is on unless its
+ * variable is `off` (SVG, Video, Living Photo); with no value (Vitest, Playwright, dev servers) each takes
  * its default. The build folds the constant, so code behind `if (FEATURE_3D)` and its
  * `import()`s drop out of an off build. A bare
  * identifier, not `import.meta.env`, so CommonJS loaders (Playwright's specs) read it too.
@@ -40,6 +40,6 @@ export const FEATURE_BETA_FORMATS: boolean =
 export const FEATURE_VIDEO: boolean =
   typeof __GLADOFFICE_FEATURE_VIDEO__ === 'undefined' || __GLADOFFICE_FEATURE_VIDEO__ !== 'off'
 
-/** Living Photo: a still photo that loops (docs/spec/living-photo.md, 1); off unless `on` */
+/** Living Photo: a still photo that loops (docs/spec/living-photo.md, 1) */
 export const FEATURE_LIVING: boolean =
-  typeof __GLADOFFICE_FEATURE_LIVING__ !== 'undefined' && __GLADOFFICE_FEATURE_LIVING__ === 'on'
+  typeof __GLADOFFICE_FEATURE_LIVING__ === 'undefined' || __GLADOFFICE_FEATURE_LIVING__ !== 'off'

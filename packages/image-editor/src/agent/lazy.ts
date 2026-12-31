@@ -56,7 +56,7 @@ export function createLazyPictureAgentSurface(
           return surface.execute(request, options)
         },
         stop.signal,
-        request.call.name !== 'image_apply',
+        request.call.name === 'image_read',
       )
       return result.catch((error: unknown) => {
         waiting.delete(stop)

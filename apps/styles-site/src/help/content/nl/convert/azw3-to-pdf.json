@@ -34,6 +34,9 @@
     },
     {
       "text": "Titel, auteurs en taal in de PDF-eigenschappen."
+    },
+    {
+      "text": "De inhoudsopgave als PDF-bladwijzers, en aanklikbare links."
     }
   ],
   "changes": [
@@ -42,9 +45,6 @@
     },
     {
       "text": "Elke pagina wordt ook als afbeelding van ongeveer 192 dpi opgeslagen, waardoor het bestand groter wordt."
-    },
-    {
-      "text": "De inhoudsopgave van het boek wordt niet omgezet in PDF-bladwijzers en links zijn niet aanklikbaar."
     }
   ],
   "faq": [

@@ -6,6 +6,7 @@
   import { canBulk } from '../../utils/bulk'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
+  import { templateCategory } from '../../animation/motion-category'
   import { editor } from '../../store/editorStore.svelte'
   import { isVideo } from '../../video/model'
   import { t } from '../../i18n'
@@ -20,7 +21,7 @@
   import { lazyParts } from '../lazy-parts'
   import { applyTemplateFile, saveAsTemplate } from '../panels/myTemplates.svelte'
   import { pickFile } from '../../export/images'
-  import { annotate } from '../../annotate/state.svelte'
+  import { annotate } from '@gladoffice/annotate/state'
 
   /**
    * Top chrome bar: history, save state and the resize/export entry points. The document's
@@ -157,10 +158,7 @@
         m.source({
           bar: () => bar,
           toPptx: () => !!config.toPptx,
-          templateCategory: () =>
-            editor.doc.template
-              ? config.templates?.index.find((s) => s.id === editor.doc.template)?.category
-              : undefined,
+          templateCategory: () => templateCategory(config.templates, editor.doc),
         }),
       )}
   />

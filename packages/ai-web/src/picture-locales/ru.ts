@@ -2,25 +2,37 @@
 import type { PictureStrings } from './en'
 
 export default {
-  title: 'Generate a picture',
-  fillTitle: 'Generative fill',
-  prompt: 'Describe the picture',
-  fillPrompt: 'Describe what to put in the selection',
-  shape: 'Shape',
-  fromFrame: 'The shape of the frame',
-  landscape: 'Landscape',
-  square: 'Square',
-  portrait: 'Portrait',
-  model: 'Model ID',
-  cost: 'Generate sends the description to {provider}, your own AI provider, which charges you for the picture.',
+  title: 'Сгенерировать изображение',
+  fillTitle: 'Генеративная заливка',
+  prompt: 'Опишите изображение',
+  fillPrompt: 'Опишите, что поместить в выделенную область',
+  shape: 'Форма',
+  fromFrame: 'По форме рамки',
+  landscape: 'Альбомная',
+  square: 'Квадрат',
+  portrait: 'Книжная',
+  model: 'Идентификатор модели',
+  cost: 'Кнопка «Создать» отправляет описание в {provider}, вашему поставщику ИИ, который взимает плату за изображение.',
   fillCost:
-    'Generate sends the description and the part of the picture around the selection to {provider}, your own AI provider, which charges you for the picture.',
-  generate: 'Generate',
-  cancel: 'Cancel',
-  close: 'Close',
-  working: 'Generating the picture… {seconds} s. {provider} may still charge you if you cancel.',
-  refused: '{provider} refused this description under its content rules. Change it and try again.',
+    'Кнопка «Создать» отправляет описание и часть изображения вокруг выделения в {provider}, вашему поставщику ИИ, который взимает плату за изображение.',
+  generate: 'Создать',
+  cancel: 'Отмена',
+  close: 'Закрыть',
+  working:
+    'Создание изображения… {seconds} с. {provider} может взять плату, даже если вы отмените.',
+  refused:
+    '{provider} отклонил это описание по своим правилам о содержимом. Измените его и повторите попытку.',
   noPicture:
-    '{provider} sent no picture. It may have refused the description: change it and try again.',
-  changed: 'The AI settings changed, so nothing was sent. Close this window and try again.',
+    '{provider} не прислал изображение. Возможно, описание отклонено: измените его и повторите попытку.',
+  changed:
+    'Настройки ИИ изменились, поэтому ничего не отправлено. Закройте это окно и повторите попытку.',
+  change: 'Изменить имеющееся изображение',
+  changePrompt: 'Опишите, что изменить',
+  changeCost:
+    'Кнопка «Создать» отправляет описание и имеющееся изображение (обрезанное, но без фильтров и формы) в {provider}, вашему поставщику ИИ, который взимает плату за изображение.',
+  count: 'Изображений на выбор',
+  each: '{provider} берёт плату за каждое изображение.',
+  choose: 'Выберите нужное изображение. Остальные не сохраняются, а «Отмена» удаляет все.',
+  option: 'Изображение {number}',
+  unreadable: 'Не удалось прочитать это изображение, поэтому ничего не отправлено.',
 } satisfies PictureStrings

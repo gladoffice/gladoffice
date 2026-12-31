@@ -12,6 +12,7 @@ export default {
   'toolbar.silence': '구간 음소거, 무음 처리, 선택 구간 소리 없애기',
   'toolbar.addLabel': '마커 추가, 큐 포인트, 구간 표시, 북마크',
   'toolbar.exportLabels': '마커 내보내기, 레이블 내보내기, 큐 시트',
+  'edit.transcribe': '음성을 텍스트로, 녹취록, 자막 만들기',
   'insert.speech': '음성 합성, 텍스트 읽기, TTS, 텍스트를 음성으로, 내레이션',
   'toolbar.record': '녹음, 마이크 녹음, 음성 녹음',
   'toolbar.addTrack': '새 트랙, 트랙 추가, 멀티트랙',

@@ -37,6 +37,9 @@
     },
     {
       "text": "Samostatné rovnice jako LaTeX mezi značkami `$$`."
+    },
+    {
+      "text": "Poznámky pod čarou a vysvětlivky zapsané jako `[^1]` s textem na konci."
     }
   ],
   "changes": [

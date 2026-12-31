@@ -35,7 +35,7 @@
       "h2": "Apa itu berkas GLAD?",
       "paragraphs": [
         "Berkas `.glad` adalah format aplikasi kanvas GladOffice yang menyimpan dokumen tanpa kehilangan data. Semua yang bisa Anda buat di editor tetap tersimpan: setiap halaman, elemen, gaya teks, animasi, transisi, catatan pembicara, dan pengaturan. PowerPoint, PNG, atau HTML merupakan hasil ekspor; berkas `.glad` itulah yang Anda edit selanjutnya.",
-        "Nilai `kind` menunjukkan jenis dokumen dan menentukan aplikasi yang membukanya: `deck` dibuka di [aplikasi Presentasi](apps/slides), sedangkan `design`, `site`, dan `app` dibuka di [aplikasi Desain](apps/design). Di aplikasi Desain, situs web dan layar aplikasi berada di bagian [Situs Web & Aplikasi](apps/site)."
+        "Nilai `kind` menyatakan jenis dokumen, dan itu menentukan aplikasi yang membukanya: `deck` dibuka di [aplikasi Presentasi](apps/slides), `design` di [aplikasi Desain](apps/design), `site` dan `app` di [Situs Web & Aplikasi](apps/site), dan `video` di [aplikasi Video](apps/movie)."
       ]
     },
     {

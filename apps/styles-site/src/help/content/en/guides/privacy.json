@@ -16,11 +16,13 @@
           ]
         },
         {
-          "text": "The document converter, text recognition data, the background removal and object removal models and the speech voices, from GladOffice's own site the first time you use them, unless the full web app or the desktop app already holds them.",
+          "text": "The document converter, text recognition data, the models for background removal, object removal, upscaling, noise and speech recognition, and the speech voices, from GladOffice's own site the first time you use them, unless the full web app or the desktop app already holds them. What they work on stays on your device.",
           "src": [
             "docs/spec/architecture.md › Heavy files on use",
             "docs/spec/shell.md › Install (Sizes come from the build)",
-            "docs/spec/desktop.md › What the app carries"
+            "docs/spec/desktop.md › What the app carries",
+            "docs/spec/stt.md › Models",
+            "docs/spec/image-editor.md"
           ]
         },
         {
@@ -68,6 +70,24 @@
             "apps/web/site/en.ts extensionText (What such a tool sends on to its AI provider is up to that tool)",
             "docs/spec/ai-acp.md",
             "docs/spec/ai-copy-prompt.md"
+          ]
+        },
+        {
+          "text": "When another website opened the file in GladOffice, after you agreed on a page that names the site, Save sends the edited file back to that site. It passes between two pages of your browser, and GladOffice has no server in between.",
+          "src": ["docs/spec/open-api.md"]
+        },
+        {
+          "text": "The **Phone remote** of a slide show, in the desktop app, sends the slides and your notes to the phone over your own network, without encryption, until you close its panel or end the show. Use it only on a network you trust.",
+          "src": [
+            "docs/spec/phone-remote.md › What the user does",
+            "docs/spec/phone-remote.md › Security"
+          ]
+        },
+        {
+          "text": "The camera, the microphone and the screen are read only while you record or dictate, after your browser or system has asked you. A recording goes into your document and nowhere else. Of what you dictate, only the words go in; the sound is not kept.",
+          "src": [
+            "docs/spec/stt.md › 9. Docs: Dictate",
+            "docs/spec/video.md › 15. Screen recording and zooms"
           ]
         }
       ]

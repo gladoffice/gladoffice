@@ -71,11 +71,15 @@ export type ParagraphField =
 function fileUnits({ format }: Block): ParaUnits {
   const { charIndents: chars, linesInForce: lines } = format ?? {}
   const first = format?.indentFirstLine ?? 0
+  const left = format?.indentLeft ?? 0
   const side = (hundredths: number | undefined, twips = 0) =>
     hundredths ? ([hundredths, twips] as [number, number]) : undefined
   return {
     // w:leftChars leaves a hanging indent out, the field has it in
-    left: first < 0 ? undefined : side(chars?.left, format?.indentLeft),
+    left: side(
+      first < 0 && chars?.left ? Math.round((chars.left * left) / (left + first)) : chars?.left,
+      left,
+    ),
     right: side(chars?.right, format?.indentRight),
     firstLine: side(chars?.firstLine, first),
     hanging: side(chars?.hanging, -first),

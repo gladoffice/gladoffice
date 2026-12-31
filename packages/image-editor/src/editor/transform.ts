@@ -4,7 +4,7 @@
 import { shapeMoves, withShape, type PictureDoc } from '../doc'
 import type { TileEdit } from '../history'
 import type { Key } from '../i18n'
-import { beyond, type Layer } from '../pixels'
+import { beyond, partIn, type Layer } from '../pixels'
 import { Adjustments, type Pending } from '../pending'
 import { bounds, shiftMask } from '../selection'
 import { boxQuad, contentBox, snapQuad, transformPixels, type Box, type Quad } from '../transform'
@@ -64,7 +64,9 @@ export function layersAt(
     const at = b && (boxOf(layer) ?? b)
     const lettering =
       at && x >= at[0] && y >= at[1] && x < at[0] + b[2] - b[0] && y < at[1] + b[3] - b[1]
-    let alpha = (lettering ? 1 : layer.pixels.data[p * 4 + 3]! / 255) * layer.opacity
+    const held = partIn(layer.pixels, [px, py, px + 1, py + 1])
+    const own = held ? held.from.data[(held.y * held.from.width + held.x) * 4 + 3]! / 255 : 0
+    let alpha = (lettering ? 1 : own) * layer.opacity
     if (layer.mask && layer.mask.visible) alpha *= layer.mask.pixels.data[p * 4]! / 255
     for (
       let up = layer.parent === undefined ? undefined : byId.get(layer.parent);

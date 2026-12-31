@@ -55,12 +55,13 @@
   $effect(() => () => session.close())
 
   // a picture without Living Photo gets Detect and Sea once, as the panel opens on it (after
-  // what runs for another picture)
-  let started = ''
+  // what runs for another picture); one that loses it here (Remove, an undo) gets none
+  let seen = ''
   $effect(() => {
     const pic = el
-    if (!pic || pic.living || started === pic.id || session.busy) return
-    started = pic.id
+    if (!pic || seen === pic.id || (!pic.living && session.busy)) return
+    seen = pic.id
+    if (pic.living) return
     untrack(() => void session.detect(pic, true).catch(report))
   })
   // the masks in memory follow the document (and come back after an undo)
@@ -223,6 +224,21 @@
                 found === false && toast(t('No subject was found next to the water or the sky.')),
               (error) => errorToast(t('Freeze subject could not run.'), error),
             )}>{t('Freeze subject')}</button
+        >
+        <button
+          type="button"
+          class="btn"
+          data-living-select
+          disabled={!!session.busy || session.channel === 'erase'}
+          onclick={() =>
+            void session
+              .selectInEditor(el)
+              .catch((error) =>
+                errorToast(
+                  t('The image could not be edited. Check your connection and try again.'),
+                  error,
+                ),
+              )}>{t('Select in the image editor…')}</button
         >
       </div>
       {#if session.download !== null}

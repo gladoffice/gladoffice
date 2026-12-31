@@ -37,7 +37,7 @@
     {
       "glyph": "message-square-text",
       "title": "Gesprochenen Text einfügen",
-      "text": "**Bearbeiten › Sprache einfügen…** erzeugt aus eingegebenem Text mit dem integrierten Sprachmodell Kokoro einen Sprachclip am Cursor. Wählen Sie eine von 12 Stimmen (8 chinesische, 4 englische, darunter eine britische) und ein Tempo von 0,5× bis 2×. Mit **Vorschau** hören Sie den ersten Satz, mit **Einfügen** übernehmen Sie den Clip. Englische Wörter in chinesischem Text werden englisch ausgesprochen."
+      "text": "**Bearbeiten › Sprache einfügen…** erzeugt aus eingegebenem Text mit dem integrierten Sprachmodell Kokoro einen Sprachclip am Cursor. Wählen Sie eine von 12 Stimmen (8 chinesische, 4 englische, darunter eine britische) und ein Tempo von 0,5× bis 2×. Mit **Vorschau** hören Sie den ersten Satz, mit **Einfügen** übernehmen Sie den Clip. Englische Wörter in chinesischem Text werden englisch ausgesprochen. Die **Roboterstimme**, zuletzt in der Liste, spricht beide Sprachen wie eine Maschine und braucht keinen Download."
     },
     {
       "glyph": "volume-2",
@@ -62,7 +62,7 @@
     {
       "glyph": "layers",
       "title": "Spuren und Ducking",
-      "text": "Fügen Sie Spuren hinzu, importieren Sie Audio in eine Spur und stellen Sie Lautstärke, Stumm und Solo je Spur ein. Ducking senkt die anderen Spuren ab, während eine Sprachspur klingt, mit Einstellungen für Stärke, Attack und Release."
+      "text": "Fügen Sie Spuren hinzu, importieren Sie Audio in eine Spur und stellen Sie Lautstärke, Stumm und Solo je Spur ein. Ducking senkt die anderen Spuren ab, während eine Sprachspur klingt, mit Einstellungen für Stärke, Attack und Release. **Lautstärke und Pan im Zeitverlauf** öffnet unter einer Spur eine Bahn, in der Sie beides als Kurven zeichnen."
     },
     {
       "glyph": "bookmark",
@@ -72,12 +72,22 @@
     {
       "glyph": "sparkles",
       "title": "Integrierte Soundeffekte",
-      "text": "Unter **Soundeffekte** finden Sie 101 integrierte Klänge samt Dauer. Spielen Sie einen zur Probe ab oder wählen Sie ihn aus, um ihn als Clip am Cursor einzufügen. Das lässt sich in einem Schritt rückgängig machen. **Soundeffektbibliothek…** öffnet die durchsuchbare Bibliothek mit acht Kategorien."
+      "text": "Unter **Soundeffekte** finden Sie 22 gängige integrierte Klänge samt Dauer. Spielen Sie einen zur Probe ab oder wählen Sie ihn aus, um ihn als Clip am Cursor einzufügen. Das lässt sich in einem Schritt rückgängig machen. **Soundbibliothek…** öffnet die durchsuchbare Bibliothek, die in Kategorien gegliedert ist. Eine `.gladsound`-Datei enthält einen Klang als Rezept; im Bereich **Klangschichten** ändern Sie Ton, Rauschen und Tonhöhe jeder Schicht."
     },
     {
       "glyph": "arrow-right-left",
       "title": "Zwischen Formaten konvertieren",
       "text": "Öffnen Sie eine Datei und wählen Sie Datei › Speichern unter, um sie als WAV, FLAC, MP3, M4A oder Ogg Opus zu speichern. „Speichern unter“ erstellt eine Kopie. Der Tab behält seine Datei und sein Format, damit das nächste Speichern Ihr verlustfreies Original nicht überschreibt."
+    },
+    {
+      "glyph": "captions",
+      "title": "Sprache in Marken umschreiben",
+      "text": "**Bearbeiten › Sprache transkribieren…** schreibt das Gesagte in der Auswahl oder im ganzen Klang bis zu einer Stunde als Marken an ihren Zeitpunkten auf, in einem rückgängig machbaren Schritt. Das Sprachmodell läuft auf Ihrem Gerät und wird einmal heruntergeladen; „Standard“ ist kleiner, „Besser“ erkennt mehr."
+    },
+    {
+      "glyph": "music",
+      "title": "Ein Lied als Spur",
+      "text": "Importieren Sie ein `.gladmusic`-Lied, und es spielt neben Ihren Aufnahmen. Doppelklicken Sie darauf, um die Noten in der [Musik-App](apps/music) zu ändern; beim Speichern dort wird das Lied hier neu gerendert. Ein `.gladaudio`-Projekt behält das Lied, die Aufnahmen und jede Spur."
     }
   ],
   "sections": [
@@ -115,7 +125,7 @@
       "paragraphs": [
         "Die App Audio öffnet Dateien mit dem browserinternen Decoder. WAV liest sie dagegen selbst. Kann der Browser eine Datei nicht dekodieren, erscheint „Dieser Browser kann“ mit dem Dateinamen und „nicht dekodieren.“",
         "Jeder aktuelle Browser kann WAV, FLAC, MP3 und M4A speichern: Hat der Browser keinen AAC-Encoder, wie Firefox, verwendet die App den, der mit GladOffice geliefert wird. Ogg Opus benötigt den WebCodecs-Audioencoder des Browsers; fehlt er, erscheint Ogg Opus nicht unter „Speichern unter“.",
-        "„Sprache einfügen“ nutzt WebAssembly und funktioniert daher in allen aktuellen Browsern. Beim ersten Mal werden das Sprachmodell (42 MB), die chinesischen und englischen Aussprachedaten und eine Stimme von der GladOffice-Website geladen. Der Dialog zeigt die Größe vorab. Weitere Stimmen (je etwa 0,5 MB) werden bei der ersten Auswahl geladen. Danach bleiben die Dateien im Browser und funktionieren offline."
+        "„Sprache einfügen“ nutzt WebAssembly und funktioniert daher in allen aktuellen Browsern. Beim ersten Mal werden das Sprachmodell (42 MB), die chinesischen und englischen Aussprachedaten und eine Stimme von der GladOffice-Website geladen. Der Dialog zeigt die Größe vorab. Weitere Stimmen (je etwa 0,5 MB) werden bei der ersten Auswahl geladen. Danach bleiben die Dateien im Browser und funktionieren offline. Die **Roboterstimme** braucht keine davon, Sie können sie also verwenden, wenn der Download fehlschlägt."
       ]
     }
   ],

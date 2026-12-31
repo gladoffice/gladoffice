@@ -88,6 +88,23 @@ class Recorder {
   }
 
   async attach(context: BrowserContext) {
+    // a WebRTC connection is no request: only its maker can say it was asked for
+    await context.exposeBinding('__hostilePeer', ({ frame }, servers: string) => {
+      this.sockets.push({ url: servers, type: 'webrtc', from: frame.url(), outcome: 'sent' })
+    })
+    await context.addInitScript(() => {
+      const Peer = window.RTCPeerConnection
+      if (!Peer) return
+      window.RTCPeerConnection = class extends Peer {
+        constructor(config?: RTCConfiguration) {
+          super()
+          const servers = (config?.iceServers ?? []).flatMap((server) => server.urls)
+          void (
+            window as unknown as { __hostilePeer(servers: string): Promise<void> }
+          ).__hostilePeer(servers.join(' ') || 'no server')
+        }
+      }
+    })
     await context.route('**/*', (route) => {
       const url = route.request().url()
       if (this.isOwn(url)) return route.fallback()
@@ -164,7 +181,7 @@ async function report(testInfo: TestInfo, steps: Record<string, string>, allowed
   const summary = process.env.GLADOFFICE_HOSTILE_REPORT
   if (summary) await appendFile(summary, `${JSON.stringify(line)}\n`)
   testInfo.annotations.push({ type: 'steps', description: JSON.stringify(steps) })
-  return seen.filter((s) => !allowed?.test(new URL(s.url).hostname))
+  return seen.filter((s) => s.type === 'webrtc' || !allowed?.test(new URL(s.url).hostname))
 }
 
 // --------------------------------------------------------------- driving the app
@@ -618,6 +635,15 @@ const cases: Case[] = [
     title: 'EPUB',
     file: hostileEpub,
     arrives: ['chapter-img.png', 'chapter-anchor'],
+    refused: [
+      'http://ext-epub.invalid/chapter-font.woff',
+      'http://ext-epub.invalid/chapter-img.png',
+      'http://ext-epub.invalid/chapter-poster.png',
+      'http://ext-epub.invalid/chapter-link.css',
+      'https://ext-epub.example.net/chapter-srcset.png',
+      'https://ext-epub.example.net/chapter-svg-image.png',
+      'https://ext-epub.example.net/chapter-import.css',
+    ],
     views: {
       'turn pages': async ({ page }) => {
         await expect
@@ -704,7 +730,8 @@ test('.glad with remote video and sound: the file is refused and asks no other s
   const path = testInfo.outputPath(file.name)
   await writeFile(path, file.bytes)
   await openFile(page, path)
-  // the reader refuses a design that plays from another site (glad-strict.ts)
+  // the reader refuses a design that plays from another site (glad-strict.ts); the refusal is
+  // also the proof that it read the address
   const refusal = page.getByText(/plays from outside the file/).first()
   await expect(refusal).toBeVisible({ timeout: 60_000 })
   steps.open = `refused: ${(await refusal.innerText()).slice(0, 160)}`
@@ -724,6 +751,8 @@ test('.glad design in Recent files: its thumbnail is drawn without asking any ot
   await openFile(page, path)
   await editorFrame(page)
   await settle(page)
+  // the design holds its remote embed when the thumbnail is drawn from it
+  expect(await references(page, testInfo, file.bytes)).toContain('player')
   steps.open = 'opened'
   await page.getByRole('button', { name: 'GladOffice home' }).click()
   const thumbnail = page
@@ -836,7 +865,21 @@ for (const p of pastes)
       .first()
       .click({ position: { x: 20, y: 20 } })
     await step(steps, 'paste', async () => {
+      // the browser cleans what a page writes to the clipboard: the editor must still be given
+      // the remote picture, or a clean run says nothing
+      await frame.evaluate(() => {
+        addEventListener(
+          'paste',
+          (event) => {
+            document.documentElement.dataset.hostilePaste = String(
+              event.clipboardData?.getData('text/html').includes('/paste-img.png'),
+            )
+          },
+          { capture: true, once: true },
+        )
+      })
       await pasteInto(page, hostilePasteHtml(`paste-${p.title.toLowerCase()}`))
+      await expect(frame.locator('html')).toHaveAttribute('data-hostile-paste', 'true')
       // Design takes the table alone from mixed HTML
       await expect(frame.getByText(/Pasted before|^cell$/).first()).toBeAttached({
         timeout: 15_000,

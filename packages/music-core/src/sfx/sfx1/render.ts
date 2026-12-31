@@ -15,8 +15,10 @@ export function renderRaw(sound: Sfx1Module, sr: number): Signal {
   return sound.recipe(sr, rng, sound.info.seconds)
 }
 
+/** a raw signal finished as its sound is: mono samples at `sr` (`raw` is changed) */
+export const finished = (sound: Sfx1Module, raw: Signal, sr: number): Float32Array =>
+  sound.info.loop ? finishLoop(raw, sr) : finish(raw, sr)
+
 /** the finished sound: mono samples at `sr` */
-export function renderSfx1(sound: Sfx1Module, sr = 44_100): Float32Array {
-  const raw = renderRaw(sound, sr)
-  return sound.info.loop ? finishLoop(raw, sr) : finish(raw, sr)
-}
+export const renderSfx1 = (sound: Sfx1Module, sr = 44_100): Float32Array =>
+  finished(sound, renderRaw(sound, sr), sr)

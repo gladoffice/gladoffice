@@ -13,6 +13,7 @@ through `@gladoffice/subtitles-core`. No UI. Spec: [docs/spec/stt.md](../../docs
   (any channels and rate to 16 kHz mono), `transcriptCues`, `transcriptText`, `LANGUAGES`.
 - `./client`: `transcriber: Transcriber` in the browser (one Worker, files from `stt/<hash>/`
   and `ort/<hash>/`, loaded on first use, cached as `gladoffice-stt`).
+- `./language`: a language as a person or an op names it.
 - `./node`: `nodeTranscriber(dir?)`, a `Transcriber` reading `files/` (or `dir`).
 
 ## Layout

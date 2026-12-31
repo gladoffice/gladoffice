@@ -353,7 +353,7 @@ export default {
   'export.saved': 'Als {name} gespeichert.',
   'export.saveFailed': 'Die Datei konnte nicht gespeichert werden.',
   'export.tooManyFrames':
-    'The animation has too many frames to write out one by one. Shorten it or lower its frame rate.',
+    'Die Animation hat zu viele Einzelbilder, um sie einzeln zu speichern. Kürzen Sie die Animation oder senken Sie die Bildrate.',
   'export.untitledSvg': 'SVG ohne Titel',
   'export.animationNeeded': 'Zum Exportieren als Video oder GIF eine Animation hinzufügen.',
   'export.preparing': 'Wird vorbereitet…',
@@ -585,15 +585,15 @@ export default {
   'io.svg.scriptPreserved':
     'Ein <script>-Element auf Stammebene wurde im Dokumentkopf beibehalten; es wird im Editor nicht ausgeführt.',
   'io.svg.scriptSaved': 'Das eigene Skript der Datei wird mit ihr gespeichert.',
-  'io.dragonbones.imported': 'DragonBones skeleton imported.',
+  'io.dragonbones.imported': 'DragonBones-Skelett importiert.',
   'io.dragonbones.pictures':
-    'Pictures that were not found were left out: choose a .zip with the skeleton, its texture file and its pictures.',
+    'Fehlende Bilder wurden ausgelassen. Wählen Sie eine .zip-Datei mit dem Skelett, seiner Texturdatei und den zugehörigen Bildern.',
   'io.dragonbones.scale':
-    'Bone scales across a bone, scales passed on to other bones and skewing were left out.',
+    'Skalierungen quer zur Knochenachse, an andere Knochen vererbte Skalierungen und Scherungen wurden ausgelassen.',
   'io.dragonbones.other':
-    'Meshes, nested skeletons, colour changes, drawing order changes and deformations were left out.',
+    'Netze, verschachtelte Skelette, Farbänderungen, Änderungen der Zeichenreihenfolge und Verformungen wurden ausgelassen.',
   'io.dragonbones.animations':
-    'The animation “{name}” was imported; {count} other animation(s) were left out.',
+    'Die Animation „{name}“ wurde importiert. Weitere Animationen ausgelassen: {count}.',
   'io.lottie.imported': 'Lottie-Animation importiert.',
   'io.lottie.previewOriginal': 'Vorschau der Originalanimation',
 
@@ -695,10 +695,10 @@ export default {
   'bones.treeLabel': 'Knochenhierarchie',
   'bones.empty':
     'Noch keine Knochen. Wählen Sie im Gestaltungsmodus das Knochenwerkzeug (B) und ziehen Sie von einem Gelenk zur Spitze.',
-  'bones.autoRig': 'Rig by layer names',
+  'bones.autoRig': 'Rig aus Ebenennamen erstellen',
   'bones.autoRigHint':
-    'Makes the bones and IK of a person whose layers are named head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l and the same with -r',
-  'bones.autoRigMissing': 'Layers missing for this rig: {names}',
+    'Erstellt Knochen und IK für eine Figur mit den Ebenennamen head, chest, upper-arm-l, forearm-l, hand-l, thigh-l, shin-l, foot-l sowie den entsprechenden Namen mit -r',
+  'bones.autoRigMissing': 'Fehlende Ebenen für dieses Rig: {names}',
   'bones.kind': 'Knochen',
   'bones.section': 'Knochen',
   'bones.name': 'Knochenname',
@@ -726,9 +726,9 @@ export default {
   'timeline.property.ikBend': 'IK-Beugung',
   'bones.attachField': 'Knochen',
   'bones.none': 'Keine',
-  'bones.bendWith': 'Bends with',
+  'bones.bendWith': 'Biegt sich mit',
   'bones.bendWithHint':
-    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
+    'Der Pfad biegt sich auch mit diesen Knochen. Jeder Punkt folgt den nächstgelegenen Knochen. Wählen Sie einen Knochen aus, um ihn hinzuzufügen oder zu entfernen (Designmodus)',
   'bones.attachTo': 'An Knochen anhängen',
   'bones.detach': 'Von Knochen lösen',
   'bones.attachedTo': 'An {name} angehängt',
@@ -907,14 +907,16 @@ export default {
   'io.vector.text': 'Ein Teil des Textes konnte nicht importiert werden und wurde ausgelassen.',
   'io.vector.simplified':
     'Einige Effekte konnten nicht exakt importiert werden und werden vereinfacht dargestellt.',
-  'export.area': 'Area',
-  'export.area.drawing': 'Whole drawing',
-  'export.area.selection': 'Selection',
-  'export.area.selectionHint': 'Only the selected layers, cropped to what they draw.',
-  'export.area.artboards': 'All artboards',
-  'export.area.artboardsHint': 'One file for each artboard, named after it, in a ZIP ({count}).',
-  'export.area.empty': 'The selected layers draw nothing.',
-  'artboards.make': 'Make artboards',
-  'artboards.artboard': 'Artboard',
-  'artboards.hint': 'A part of the drawing that exports as a file of its own.',
+  'export.area': 'Bereich',
+  'export.area.drawing': 'Ganze Zeichnung',
+  'export.area.selection': 'Auswahl',
+  'export.area.selectionHint':
+    'Nur die ausgewählten Ebenen, auf ihren sichtbaren Inhalt zugeschnitten.',
+  'export.area.artboards': 'Alle Zeichenflächen',
+  'export.area.artboardsHint':
+    'Pro Zeichenfläche eine gleichnamige Datei in einem ZIP-Archiv ({count}).',
+  'export.area.empty': 'Die ausgewählten Ebenen haben keinen sichtbaren Inhalt.',
+  'artboards.make': 'Zeichenflächen anlegen',
+  'artboards.artboard': 'Zeichenfläche',
+  'artboards.hint': 'Ein Teil der Zeichnung, der als eigene Datei exportiert wird.',
 } satisfies Record<EnglishKey, string>

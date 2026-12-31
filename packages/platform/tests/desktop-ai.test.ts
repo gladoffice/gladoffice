@@ -242,7 +242,7 @@ describe('desktop fetch', () => {
     expect(sent.map(({ body }) => new TextDecoder().decode(body))).toEqual(['', '{}x'])
     // the IPC copies a view's whole buffer: a piece of a file goes alone
     await desktopFetch(url, { method: 'PUT', body: new Uint8Array([1, 2, 3, 4]).subarray(1, 3) })
-    const piece = calls.findLast(({ command }) => command === 'fetch_send')!.body!
+    const piece = calls.filter(({ command }) => command === 'fetch_send').at(-1)!.body!
     expect([[...piece], piece.buffer.byteLength]).toEqual([[2, 3], 2])
     await expect(desktopFetch(url, { method: 'PATCH' })).rejects.toThrow(TypeError)
     await expect(desktopFetch(url, { method: 'DELETE' })).rejects.toThrow(TypeError)

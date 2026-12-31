@@ -301,6 +301,7 @@
           (box.x + box.w) / px,
           pitchAt(box.y + box.h),
           pitchAt(box.y),
+          voice,
         ),
         true,
       )

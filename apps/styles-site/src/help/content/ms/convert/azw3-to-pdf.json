@@ -34,6 +34,9 @@
     },
     {
       "text": "Tajuk, pengarang dan bahasa dalam sifat PDF."
+    },
+    {
+      "text": "Isi kandungan sebagai penanda buku PDF, dan pautan yang boleh diklik."
     }
   ],
   "changes": [
@@ -42,9 +45,6 @@
     },
     {
       "text": "Setiap halaman juga disimpan sebagai imej kira-kira 192 dpi, yang membesarkan fail."
-    },
-    {
-      "text": "Isi kandungan buku tidak menjadi penanda buku PDF dan pautan tidak boleh diklik."
     }
   ],
   "faq": [

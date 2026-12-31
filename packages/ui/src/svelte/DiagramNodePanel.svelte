@@ -9,6 +9,8 @@
     ArrowLeft,
     ArrowRight,
     ArrowUp,
+    ChevronsDownUp,
+    ChevronsUpDown,
     CornerDownRight,
     ImageOff,
     ImagePlus,
@@ -75,9 +77,15 @@
     { value: 'end', label: 'End' },
   ]
 
+  const FOLDS: typeof ACTIONS = [
+    { action: 'collapse', label: 'Collapse branch', icon: ChevronsDownUp },
+    { action: 'expand', label: 'Open branch', icon: ChevronsUpDown },
+  ]
+
   const node = $derived(diagram.nodes.find((n) => n.id === nodeId))
   const buttons = $derived<NodeButton[]>([
-    ...ACTIONS.map((a) => ({
+    // of the two that fold a branch, the one there is something to do for
+    ...[...ACTIONS, ...FOLDS.filter((f) => canApplyAction(diagram, nodeId, f.action))].map((a) => ({
       action: a.action,
       label: label(a.label),
       icon: a.icon,

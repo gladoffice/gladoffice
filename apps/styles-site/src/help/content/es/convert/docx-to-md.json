@@ -37,6 +37,9 @@
     },
     {
       "text": "Ecuaciones en bloque como LaTeX entre marcas `$$`."
+    },
+    {
+      "text": "Notas al pie y al final, escritas como `[^1]` con su texto al final."
     }
   ],
   "changes": [

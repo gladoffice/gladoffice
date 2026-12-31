@@ -2,7 +2,7 @@
 // The SVG asset library for outside agents (docs/spec/ai.md, Outside agents, Library SVG
 // assets): `svg assets` / svg_asset_search and `svg insert-asset` / svg_asset_insert, over a
 // small library folder (GLADOFFICE_SVG_LIBRARY) and the checkout's samples.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
@@ -193,6 +193,45 @@ describe('svg assets', () => {
         dir,
       )
       expect(taken.json().code).toBe('output_exists')
+    },
+    T,
+  )
+
+  it(
+    'svg insert-asset --motion puts an asset into a design with its parts moving',
+    async () => {
+      const dir = tempDir()
+      const id = 'people-walker-jacket-flat-cut'
+      const svg = readFileSync(
+        join(__dirname, '../../../tools/svg-assets/tests/fixtures', `${id}.svg`),
+        'utf8',
+      )
+      const library = join(dir, 'library')
+      mkdirSync(join(library, 'bundles'), { recursive: true })
+      const { assets, ...head } = JSON.parse(readFileSync(join(LIBRARY, 'index.json'), 'utf8'))
+      const walker = { ...assets[0], id, name: 'Walker', category: 'people', rig: 'humanoid-v1' }
+      writeFileSync(join(library, 'index.json'), JSON.stringify({ ...head, assets: [walker] }))
+      writeFileSync(
+        join(library, 'bundles', 'people--flat-cut.json'),
+        JSON.stringify({ assets: { [id]: svg } }),
+      )
+      const own = (argv: string[]) => cli(argv, dir, { ...env, GLADOFFICE_SVG_LIBRARY: library })
+      const found = await own(['svg', 'assets', 'walker'])
+      expect(found.json().detail.assets[0].motions).toContain('walk')
+      await own(['design', 'create', '--blank', '1000x800', '--out', 'p.glad'])
+      const insert = ['svg', 'insert-asset', 'p.glad', '--asset', id]
+      const r = await own([...insert, '--motion', 'walk'])
+      expect(r.code, r.stdout).toBe(0)
+      expect(r.json().detail.travel).toBeGreaterThan(0)
+      const group = (await readGladFile(join(dir, 'p.glad'))).pages[0].elements.at(-1)
+      expect(group).toMatchObject({ type: 'group', id: r.json().detail.id, name: 'Walker' })
+      const thigh = group.children.find((c: { name: string }) => c.name === 'thigh-r')
+      expect(thigh.animations[0]).toMatchObject({ effect: 'keyframes', trigger: 'loop' })
+      const unknown = await own([...insert, '--motion', 'fly'])
+      expect(unknown.json().code).toBe('target_not_found')
+      expect(unknown.stdout).toContain('walk')
+      const both = await own([...insert, '--motion', 'walk', '--id', 'photo'])
+      expect(both.json().code).toBe('invalid_argument')
     },
     T,
   )

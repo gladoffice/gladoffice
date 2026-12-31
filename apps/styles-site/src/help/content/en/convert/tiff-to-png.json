@@ -35,7 +35,7 @@
   ],
   "kept": [
     {
-      "text": "Every pixel of the TIFF's largest page, without loss, at 8 bits per channel.",
+      "text": "Every pixel of the TIFF's largest page, without loss.",
       "src": [
         "packages/image-editor/src/formats/tiff.ts decodeTiff (UTIF.toRGBA8)",
         "packages/image-editor/src/codec.ts encode (image/png)"
@@ -55,8 +55,12 @@
       "src": ["packages/image-editor/src/formats/tiff.ts decodeTiff"]
     },
     {
-      "text": "A 16-bit TIFF becomes an 8-bit PNG, so the extra tonal depth for photo editing is lost.",
-      "src": ["packages/image-editor/src/formats/tiff.ts decodeTiff (UTIF.toRGBA8)"]
+      "text": "A 16-bit TIFF becomes a 16-bit PNG as long as you only add adjustment layers such as Levels or Curves. Painting, cropping or any other edit, Batch convert, and some files, such as a turned TIFF or one opened scaled down, give 8 bits per channel.",
+      "src": [
+        "packages/image-editor/src/formats/tiff.ts decodeTiff (UTIF.toRGBA8)",
+        "docs/spec/image-editor.md › 16 bits a channel (first step, 2026-12-31)",
+        "docs/spec/image-editor.md › 16 bits a channel (Files that keep 8 bits; Not in it)"
+      ]
     },
     {
       "text": "Large images open scaled down. Desktop Chrome and Edge: 8192 px per side, 50 megapixels total. Elsewhere: 4096 px per side.",

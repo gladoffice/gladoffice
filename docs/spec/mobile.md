@@ -75,6 +75,26 @@ The mobile app and a phone's browser show the same editors, so these hold in bot
 
 Acceptance: E2E (`e2e/web/phone-touch.spec.ts`, Chromium with touch), named in those specs.
 
+### Phone details
+
+The list to go through for a new page, dialog or editor, beside the widths of
+[quality.md](quality.md); the tests are in `e2e/web/break-ui.spec.ts` unless another is named.
+
+| Detail                                                               | Held by                                                                                                                                             |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Two fingers zoom the page: no `user-scalable=no`, no `maximum-scale` | `a page and its editors never forbid the zoom of two fingers`                                                                                       |
+| Two quick presses do a thing once                                    | `two quick presses on a card open one document`                                                                                                     |
+| A long word, a right-to-left name and an emoji name fit              | `names without a space, of the other direction and of pictures fit the tab and the list`; the overflow walk ([overflow.md](../testing/overflow.md)) |
+| A control a mouse uncovers is there for a finger, 24 px or more      | the same test                                                                                                                                       |
+| The keyboard takes half the window                                   | `a keyboard that takes half the window leaves the field and the buttons of a dialog in reach`                                                       |
+| The phone is turned                                                  | `a phone turned with a dialog open, and back, keeps every button in reach`                                                                          |
+| The active tab and its × stay in view                                | `e2e/web/shell-phone-topbar.spec.ts`                                                                                                                |
+
+Known and open (TODO.md, Phone details): iPhone and iPad zoom in on a field whose text is
+smaller than 16 px; a browser that lays its keyboard over the page (Chrome on Android, Safari)
+can cover what stands at the bottom; nothing keeps clear of a phone's rounded corners when it
+is turned.
+
 ## Templates, pictures and fonts
 
 The mobile app does not ship the templates, their pictures or the GladOffice fonts

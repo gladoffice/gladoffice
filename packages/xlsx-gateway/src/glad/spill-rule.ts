@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Whether a formula may return more than one cell, as Excel decides it when it reads one without the dynamic-array mark.
+import { columnIndex } from '../domain/cell-address'
 import {
   type FormulaCall,
   isNameCharacter,
@@ -199,6 +200,26 @@ export function fillsUnmarked(formula: string): boolean {
   const body = `(${formula.replace(/^=/, '')})`
   const [blanked = ''] = callArguments(body, { start: 0, end: 0, name: '', marked: false })
   return !spillsDynamicArray(formula) && isSurelyArray(blanked)
+}
+
+const REFERENCE =
+  /(?:(?:'(?:[^']|'')*'|[\p{L}_][\p{L}\p{N}_.]*)!)?\$?([A-Z]{1,3})\$?(\d+)(?::\$?([A-Z]{1,3})\$?(\d+))?/giu
+
+/** The rows and columns that the result of a formula surely has: of one that calculates with ranges,
+ *  cells, numbers and texts and nothing else (`B2:B5*2`). null for every other, and for one cell. */
+export function sureExtent(formula: string): { rows: number; columns: number } | null {
+  let [rows, columns] = [1, 1]
+  const rest = formula
+    .replace(/^=/, '')
+    .replace(/"(?:[^"]|"")*"/g, '0')
+    .replace(REFERENCE, (_, from: string, first: string, to = from, last = first) => {
+      rows = Math.max(rows, Math.abs(+last - +first) + 1)
+      columns = Math.max(columns, Math.abs(columnIndex(to) - columnIndex(from)) + 1)
+      return '0'
+    })
+  // a space between two of them takes what they share
+  const isPlain = /^[\d.\s()+\-*/^&=<>%]+$/.test(rest) && !/[\d)]\s+[\d(]/.test(rest)
+  return isPlain && rows * columns > 1 ? { rows, columns } : null
 }
 
 function isSurelyArray(arg: string): boolean {

@@ -253,6 +253,7 @@ export class Player {
         const { MusicRenderer } = await import('@gladoffice/music-core/engine')
         this.fallback ??= new MusicRenderer()
       }
+      await (await import('@gladoffice/music-core/data')).loadSinger(doc)
       if (this.disposed || id !== this.requested) return
       const result = this.fallback.update(doc)
       this.receive({

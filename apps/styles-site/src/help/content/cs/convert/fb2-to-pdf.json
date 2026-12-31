@@ -37,6 +37,9 @@
     },
     {
       "text": "Název, autoři a jazyk ve vlastnostech PDF."
+    },
+    {
+      "text": "Odkazy vedoucí k poznámkám a záložka pro každý oddíl obsahu."
     }
   ],
   "changes": [
@@ -45,9 +48,6 @@
     },
     {
       "text": "Anotace, žánry a další údaje z titulního bloku FB2 se netisknou."
-    },
-    {
-      "text": "Odkazy na poznámky v PDF nejsou klikatelné a záložky PDF chybí."
     },
     {
       "text": "Každá stránka je také obrázkem přibližně při 192 dpi, takže PDF je mnohem větší než FB2."

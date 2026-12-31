@@ -15,7 +15,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DESIGN_GUIDE } from '../src/agent/design-guide.ts'
-import { DESIGN_RULES } from '../src/agent/design-rules.ts'
+import { DESIGN_RULES, DIRECTIONS } from '../src/agent/design-rules.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const SKILL_DIR = join(here, '..', '..', '..', 'skills', 'gladoffice-design')
@@ -50,7 +50,7 @@ The GladOffice design guide, the one the GladOffice app's own AI designs with. I
 
 ## Steps
 
-1. **Read [guide.md](guide.md) in full** before a new design, page, site, document or deck. Below is its short form; the guide decides where they differ. For a small edit to an existing piece, change only what the user named and keep its fonts, colours and layout.
+1. **Read [guide.md](guide.md) in full** before a new design, page, site, document or deck. Below is its short form; the guide decides where they differ. For a small edit to an existing piece, change only what the user named and keep its fonts, colours and layout. ${DIRECTIONS}
 2. **Style.** When the user names a GladOffice style (its id is the page name on GladOffice Styles, \`https://gladoffice.com/styles/<id>\`, such as \`risograph\`), get its prompt first and follow it for colour, type, detail and pictures: \`gladoffice guide style <id> --prompt [--kind deck|poster|site|doc|social|card]\` (MCP: \`style_prompt\`), or the Prompt box on the style's page, which the user can copy (it already ends with this guide). The guide still decides the brief, composition, copy and review.
 3. **Pictures**, in this order:
    - the user's own pictures;

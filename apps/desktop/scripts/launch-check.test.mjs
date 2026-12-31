@@ -34,6 +34,20 @@ test('a packaged app passes once its page has stored the region the addon gave',
   await launchCheck(app, { timeoutMs: 10_000 })
 })
 
+test("a Flatpak's launcher gets its own arguments first and keeps the session bus", async (t) => {
+  const app = fakeApp(
+    t,
+    [
+      'test "$1 $2 $3" = "run com.example.App --ozone-platform=headless" || exit 3',
+      'test "$DBUS_SESSION_BUS_ADDRESS" != unix:path=/nonexistent || exit 5',
+      'mkdir -p "$GLADOFFICE_USER_DATA/Local Storage/leveldb"',
+      'printf gladoffice.desktop.systemRegion > "$GLADOFFICE_USER_DATA/Local Storage/leveldb/000003.log"',
+      'sleep 30',
+    ].join('\n'),
+  )
+  await launchCheck(app, { timeoutMs: 10_000, before: ['run', 'com.example.App'], ownBus: true })
+})
+
 test('a packaged app that ends before its page runs fails with what it said', async (t) => {
   const app = fakeApp(
     t,

@@ -13,5 +13,10 @@
   "projectFolder": "GladOffice does not use your home folder, a folder above it, or a hidden folder. Pick a project folder instead.",
   "pageStopped": "GladOffice stopped working several times. Try to open it again?",
   "tryAgain": "Try again",
-  "close": "Close"
+  "close": "Close",
+  "publishTitle": "Publish this website?",
+  "publishLead": "GladOffice will put this website on the internet, in your Cloudflare account, where anyone can open it. Its name there:",
+  "publishGithubLead": "GladOffice will put this website in your GitHub repository, from which it can reach the internet, where anyone can open it. Files of the website published there before are replaced. The repository:",
+  "publishReplaces": "It takes the place of the website you published under this name before.",
+  "publishAllow": "Publish"
 }

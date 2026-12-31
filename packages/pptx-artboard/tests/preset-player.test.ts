@@ -583,7 +583,7 @@ describe('the player of PowerPoint presets (docs/spec/pptx-mapping.md, Animation
       expect((await reduced('transparency')).kf!.at(-1)!.opacity).toBeCloseTo(0.5)
     })
 
-    it('a text box plays whole, and is listed as PowerPoint may play its letters', async () => {
+    it('a text box plays an effect without a wait whole, and is listed as PowerPoint may play its letters', async () => {
       const made = createDocument(PAGE)
       const text = createText({ text: 'Hello', x: 0, y: 0, width: 400 })
       made.pages[0]!.elements = [text]
@@ -591,11 +591,12 @@ describe('the player of PowerPoint presets (docs/spec/pptx-mapping.md, Animation
       const slide = opened.deck.slides[0]!
       const spid = elementSpid(slide.elements[0]!)!
       setSlideAnimations(slide, [
-        { spid, effect: 'whip', trigger: 'onClick', durationMs: 500, delayMs: 0 },
+        { spid, effect: 'swivel', trigger: 'onClick', durationMs: 500, delayMs: 0 },
       ])
       const { doc, report } = await importPptx(await savePptx(opened))
       expect(report.items.find((i) => i.code === 'animation.effect')?.count).toBe(1)
-      expect(shown(doc, 250).x).toBeCloseTo(96, 0)
+      expect(timelineOf(doc).clicks[0]![0]!.seg).toBeUndefined()
+      expect(shown(doc, 60).w).toBeLessThan(0.99)
     })
   })
 })

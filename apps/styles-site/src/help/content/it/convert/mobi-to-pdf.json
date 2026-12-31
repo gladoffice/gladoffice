@@ -34,6 +34,9 @@
     },
     {
       "text": "Titolo, autori e lingua nelle proprietà del documento PDF."
+    },
+    {
+      "text": "Segnalibri dall’indice e collegamenti cliccabili."
     }
   ],
   "changes": [
@@ -45,9 +48,6 @@
     },
     {
       "text": "Ogni pagina è memorizzata come immagine a circa 192 dpi con testo sovrapposto, quindi il PDF è molto più grande del MOBI."
-    },
-    {
-      "text": "Niente segnalibri PDF né collegamenti cliccabili."
     }
   ],
   "faq": [

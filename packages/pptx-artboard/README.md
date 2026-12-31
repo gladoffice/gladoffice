@@ -11,7 +11,8 @@ editor UI is `packages/artboard`; slide ops for AI and the CLI are `@gladoffice/
 
 ## API
 
-Exports `.`, `./open`, `./chart`, `./embedded-fonts`, `./preset-player`, `./model3d`, `./model3d-camera`:
+Exports `.`, `./open`, `./save-host` (the worker's side of a save), `./shape-ids`, `./chart`,
+`./embedded-fonts`, `./preset-player`, `./model3d`, `./model3d-camera`:
 
 - `importPptx` (`ImportReport`), `exportPptx` (`ExportNotice`), `savePptxOnto`.
 - `importPptxOffThread(bytes, { name, progress, signal })` (`./open`, which is small) opens a

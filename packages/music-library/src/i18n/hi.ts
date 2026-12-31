@@ -303,6 +303,8 @@ export default {
   instrument_sub808: '808 सब बेस',
   instrument_fmBass: 'FM बेस',
   instrument_choir: 'गायन मंडली',
+  instrument_singer: 'रोबोट जैसा गायन',
+  instrument_singerHigh: 'रोबोट जैसा गायन, ऊँचा',
   instrument_timpani: 'टिम्पानी',
   instrument_steelpan: 'स्टीलपैन',
   instrument_piano: 'ग्रैंड पियानो',

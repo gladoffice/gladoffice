@@ -8,11 +8,13 @@ import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 const offline = vi.hoisted(() => () => {
   throw new TypeError('Failed to fetch dynamically imported module')
 })
+vi.mock('./dialogs/ChoiceDialog.svelte', offline)
 vi.mock('./dialogs/ExportDialog.svelte', offline)
 vi.mock('./dialogs/ResizeDialog.svelte', offline)
 vi.mock('./dialogs/BackgroundMusicDialog.svelte', offline)
 vi.mock('./dialogs/DocumentPropertiesDialog.svelte', offline)
 vi.mock('./dialogs/SiteSettingsDialog.svelte', offline)
+vi.mock('./dialogs/PublishSiteDialog.svelte', offline)
 vi.mock('./dialogs/PresentMode.svelte', offline)
 vi.mock('./video/audio/open', offline)
 
@@ -22,6 +24,7 @@ import { addClipMenu } from './video/addClip'
 import { editor } from '../store/editorStore.svelte'
 import { createText } from '../utils/factory'
 import { closeEditor, elements, openEditor, stubBrowser } from './test-editor'
+import { choiceDialog } from './overlays.svelte'
 import { ui } from './uiState.svelte'
 import { registerArtboardCapabilities } from '../host/capabilities'
 import { clearToast, lastToast } from '../../dev/src/toasts'
@@ -43,7 +46,13 @@ const deletes = () => {
   return elements().length === 0
 }
 
-it.each(['resize', 'background-music', 'document-properties', 'site-settings'] as const)(
+it.each([
+  'resize',
+  'background-music',
+  'document-properties',
+  'site-settings',
+  'publish-site',
+] as const)(
   'the %s dialog closes again when its code cannot load, and the shortcuts work',
   async (name) => {
     await open()
@@ -64,6 +73,14 @@ it('an Export dialog that cannot load leaves nothing for the next one', async ()
   await vi.waitFor(() => expect(lastToast()?.kind).toBe('error'), 20_000)
   flushSync()
   expect([ui.dialog, ui.exportPreset, ui.exportDoc]).toEqual([null, null, null])
+}, 30_000)
+
+it('a question whose dialog cannot load is answered as dismissed, and the shortcuts work', async () => {
+  await open()
+  const answer = choiceDialog({ title: 'Export', choices: [{ id: 'export', label: 'Export' }] })
+  expect(await answer).toBe(null)
+  expect(lastToast()?.kind).toBe('error')
+  expect(deletes()).toBe(true)
 }, 30_000)
 
 it('a show whose code cannot load ends, and the shortcuts work', async () => {

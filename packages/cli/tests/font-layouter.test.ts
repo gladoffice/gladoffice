@@ -2,6 +2,7 @@
 // The CLI's text measure for the design critic (docs/spec/agent-editors.md, Design critic).
 import { describe, expect, it } from 'vitest'
 import { estimateLayouter } from '@gladoffice/artboard/agent/critic'
+import { WIDE_FIGURES } from '@gladoffice/artboard/keep/fit'
 import { fontStack } from '@gladoffice/fonts/fallback'
 import { cliLayouter } from '../src/formats/font-layouter'
 
@@ -42,5 +43,17 @@ describe('the CLI text measure', () => {
     expect(archivo('expanded ') / archivo('')).toBeGreaterThan(1.2)
     // lines break at the measured widths
     expect(layouter.layout(run('HELLO WIDE WORLD', 'Anton'), anton - 1).lines).toHaveLength(2)
+  })
+
+  it('the estimate knows the figures of wide fonts', async () => {
+    const layouter = await cliLayouter()
+    for (const [family, em] of Object.entries(WIDE_FIGURES)) {
+      const widths = [400, 700, 900].flatMap((weight) =>
+        [...'0123456789'].map(
+          (figure) => layouter.layout(run(figure, family, 100, weight), 1e6).width / 100,
+        ),
+      )
+      expect(Math.abs(Math.max(...widths) - em), `${family}: ${widths}`).toBeLessThan(0.03)
+    }
   })
 })

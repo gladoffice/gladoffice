@@ -50,28 +50,40 @@
       "src": ["docs/spec/viewers.md › Docs and Markdown export to EPUB"]
     },
     {
-      "text": "The first image as the cover, when it comes before any text.",
-      "src": ["docs/spec/viewers.md › Docs and Markdown export to EPUB"]
+      "text": "The first image as the cover, when it comes before any text. A cover page from Insert › Cover Page becomes a page of its own.",
+      "src": [
+        "docs/spec/viewers.md › Docs and Markdown export to EPUB",
+        "docs/spec/conversions.md › 9 (What a book takes from a Word document beside its words)"
+      ]
     },
     {
       "text": "Paragraphs, lists, tables, emphasis, images and web links.",
       "src": ["packages/ebook/src/html-epub.ts htmlToBook"]
     },
     {
-      "text": "The book's language, detected from the text; the title is the file name.",
-      "src": ["apps/docs/src/renderer/file-actions.ts exportEpub"]
+      "text": "The title, authors and language from the document's properties. Without a title the book takes the file name, and without a language the app detects it from the text.",
+      "src": [
+        "apps/docs/src/renderer/file-actions.ts exportEpub",
+        "docs/spec/conversions.md › 9 (What a book takes from a Word document beside its words)"
+      ]
+    },
+    {
+      "text": "Footnotes and endnotes, linked to their marks. Many e-readers show them in place.",
+      "src": [
+        "docs/spec/conversions.md › 9 (What a book takes from a Word document beside its words)"
+      ]
+    },
+    {
+      "text": "Tracked changes as if you had accepted them.",
+      "src": ["docs/spec/docs-export-lifecycle.md › What an export leaves out"]
     }
   ],
   "changes": [
     {
-      "text": "Pages, headers, footers and page numbers do not exist in a reflowing book; the reader lays out the pages.",
-      "src": ["general: EPUB reflowable content, W3C EPUB 3"]
-    },
-    {
-      "text": "The author is not filled in; add it in an e-book editor if your store needs it.",
+      "text": "Pages, headers, footers and page numbers do not exist in a reflowing book; the reader lays out the pages. Comments and hidden text stay out too, and a notice after the export names what was left out.",
       "src": [
-        "apps/docs/src/renderer/file-actions.ts exportEpub (title and language only)",
-        "packages/ebook/src/html-epub.ts metadata.authors"
+        "general: EPUB reflowable content, W3C EPUB 3",
+        "docs/spec/conversions.md › 9 (What a book takes from a Word document beside its words)"
       ]
     },
     {
@@ -95,7 +107,7 @@
     {
       "h2": "EPUB in Batch convert",
       "paragraphs": [
-        "Batch convert writes the same book from many Word files, with one difference: it takes the first heading's text as the title, and the file name only when there is no heading. Under Settings › EPUB, clear **Table of contents** for a book whose contents list only its chapters."
+        "Batch convert writes the same book from many Word files, with one difference: a document without a title in its properties is named after its first heading, and after the file only when there is no heading. Under Settings › EPUB, clear **Table of contents** for a book whose contents list only its chapters."
       ],
       "src": [
         "docs/spec/conversions.md › 9 (a conversion without a dialog takes the first heading)",
@@ -108,8 +120,11 @@
   "faq": [
     {
       "q": "Will the EPUB pass store checks?",
-      "a": "The writer follows the EPUB structure rules: the `mimetype` entry, the container, package metadata, a manifest and spine that agree, and the navigation. Stores may ask for more, such as an author.",
-      "src": ["docs/spec/viewers.md › E-book › Save As"]
+      "a": "The writer follows the EPUB structure rules: the `mimetype` entry, the container, package metadata, a manifest and spine that agree, and the navigation. Stores may ask for more, such as an author: fill it in under File › Document properties before you export.",
+      "src": [
+        "docs/spec/viewers.md › E-book › Save As",
+        "docs/spec/conversions.md › 9 (What a book takes from a Word document beside its words)"
+      ]
     }
   ],
   "related": [

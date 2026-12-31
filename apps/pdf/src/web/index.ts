@@ -15,6 +15,7 @@ import pdfiumWasmUrl from '@embedpdf/pdfium/pdfium.wasm?url';
 import App from '@/app/App.svelte';
 import { countPdfEdits, pdfEdits } from '@/app/document/edits';
 import { createPdfAgentSurface } from '@/app/ai/agent-surface';
+import { annotateFor, annotateSlot } from '@/app/annotate/slot.svelte';
 import { installPdfAgentEntry } from '@/app/components/ai/pdf-agent-entry';
 import { changeLanguage, initI18n, t } from '@/app/i18n.svelte';
 import { canCreateNewPdf, newBlank, openFile } from '@/app/hooks/fileActions';
@@ -293,14 +294,20 @@ export async function mountEditor(
         })
       : undefined;
 
+  const annotating = annotateFor(context);
+
   return {
     ...(agent ? { agent } : {}),
     releaseAgentSelection(selectionId: string) {
       if (!disposed) agent?.releaseSelection(selectionId);
     },
-    setAi(available: boolean) {
-      if (!disposed) entry?.setAvailable(available);
+    setAi(available, pictures = true) {
+      if (disposed) return;
+      entry?.setAvailable(available);
+      annotating.reach({ app: available, pictures });
     },
+    setOutsideAi: (names) => annotating.reach({ outside: names }),
+    annotate: () => annotateSlot.parts?.toggle(),
     // a library picture or SVG asset for Insert image: on the current page, rasterised as
     // an uploaded image is (docs/spec/pdf-image-tools.md, Insert image; libraries.md, 5)
     async insertLibraryItem(item) {
@@ -443,6 +450,7 @@ export async function mountEditor(
       if (linkHost.openLinked === context.openLinked) linkHost.openLinked = undefined;
       if (disposed) return;
       entry?.dispose();
+      annotating.dispose();
       agent?.dispose();
       flushReadingPositions();
       disposed = true;

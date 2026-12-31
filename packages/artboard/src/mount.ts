@@ -35,8 +35,8 @@ import {
   withMacrosCaution,
 } from '@gladoffice/platform/compound-file'
 import { storedMimetype } from '@gladoffice/platform/zip-head'
-import { annotate } from './annotate/state.svelte'
-import { toggleAnnotate, watchAnnotate } from './annotate/report.svelte'
+import { annotate } from '@gladoffice/annotate/state'
+import { toggleAnnotate, watchAnnotate } from '@gladoffice/annotate/report'
 import { withFontsAndInfo } from './export/pptx-write'
 import { fillDeco } from './utils/deco'
 import type { GladMediaCache } from './export/glad-package'
@@ -383,6 +383,9 @@ async function openDesign(
   return { doc }
 }
 
+/** Slide Master view takes no marks for the AI: an AI is sent the slides. */
+const takesMarks = () => !editor.masterView
+
 /**
  * Mount the editor into `container`. One artboard editor can be mounted at a time
  * (its store is a module singleton): mounting again disposes the previous one.
@@ -428,6 +431,8 @@ export async function mountEditor(
     : context.toPptx
   // every PowerPoint write embeds the fonts and carries the Info (a write onto the opened
   // file clears the Info the deck no longer has)
+  const { openNew } = context
+  const saveCopy = source?.saveCopy
   const toPptx: EditorConfig['toPptx'] = writePptx
     ? withFontsAndInfo(writePptx, !!source)
     : undefined
@@ -504,6 +509,10 @@ export async function mountEditor(
               : undefined,
           )
       : undefined,
+    onCreatePptx:
+      openNew && saveCopy
+        ? async (doc) => (await import('./pptx/copy')).openPptxCopy(doc, saveCopy, openNew)
+        : undefined,
     askAi: context.askAi,
     toPptx,
     saveExport: async (blob, name) =>
@@ -524,6 +533,7 @@ export async function mountEditor(
             lastModified: Date.now(),
           })
       : undefined,
+    confirm: context.platform?.dialogs?.confirm,
     storage: context.platform?.settings,
     desktop: context.platform?.app === 'desktop',
     onTitle: (title) => {
@@ -587,7 +597,7 @@ export async function mountEditor(
   // and controls its clips (shell.md, Playback control on the tab)
   const sound = watchSound(container, context.onPlaying?.bind(context))
   // the dock's Annotate follows whether the editor offers it and whether it is on (ai.md)
-  const annotating = watchAnnotate(context.onAnnotate?.bind(context))
+  const annotating = watchAnnotate(context.onAnnotate?.bind(context), takesMarks)
   // whether the tab is in front (docs/spec/shell.md, Background tabs rest)
   ui.front = context.front?.front ?? true
   const unwatchFront = context.front?.watch((front) => (ui.front = front))
@@ -985,6 +995,6 @@ export async function mountEditor(
     // goes through `askAi`; annotate mode follows whether an AI is reachable
     setAi: (available, pictures) => annotate.setApp(available, pictures),
     setOutsideAi: (names) => annotate.setOutside(names),
-    annotate: toggleAnnotate,
+    annotate: () => toggleAnnotate(takesMarks),
   }
 }

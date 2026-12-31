@@ -33,6 +33,9 @@
     },
     {
       "text": "Diagram Mermaid dan WaveDrom sebagai gambar, digambar seperti dalam pratinjau."
+    },
+    {
+      "text": "Catatan kaki yang ditulis sebagai `[^1]`, menjadi catatan kaki Word sungguhan."
     }
   ],
   "changes": [

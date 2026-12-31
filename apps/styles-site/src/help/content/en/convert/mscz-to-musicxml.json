@@ -1,0 +1,65 @@
+{
+  "title": "Convert MSCZ to MusicXML free, without MuseScore | GladOffice",
+  "description": "Turn a MuseScore .mscz score into MusicXML that Sibelius, Finale and Dorico can open. Free, in your browser, no upload. See what is kept and what the page loses.",
+  "h1": "Convert MSCZ to MusicXML",
+  "lead": "Turn a MuseScore score into MusicXML, the format other notation programs read, without installing MuseScore.",
+  "app": "music",
+  "why": {
+    "h2": "Why convert MSCZ to MusicXML",
+    "text": "Only MuseScore and a few other programs open `.mscz` files. MusicXML is the usual way to give a score to someone who works with another notation program.",
+    "src": ["general: MusicXML and MuseScore support of notation programs"]
+  },
+  "steps": [
+    {
+      "title": "Open the MuseScore file",
+      "text": "Press **Open Music & Scores** on this page, then choose File › Open… and pick the `.mscz` file. The **Conversion report** lists what the app could not take over.",
+      "src": ["docs/spec/shell.md › New links", "docs/spec/music/interchange.md › MuseScore"]
+    },
+    {
+      "title": "Look the score through",
+      "text": "Play it, and correct a note where you need to.",
+      "src": ["docs/spec/music/editor.md › Editor"]
+    },
+    {
+      "title": "Export MusicXML",
+      "text": "Choose File › Export › MusicXML….",
+      "src": ["apps/music/src/strings.ts exportMusicXml"]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Notes, rests, voices, tuplets, ties, grace notes, clefs, keys and time signatures.",
+      "src": ["docs/spec/music/interchange.md › MuseScore (Kept)"]
+    },
+    {
+      "text": "Slurs, dynamics, hairpins, ornaments, pedal and octave lines, tempo marks and chord symbols.",
+      "src": ["docs/spec/music/interchange.md › MuseScore (Kept)"]
+    },
+    {
+      "text": "Lyrics, repeats, endings and jumps, the title and the authors.",
+      "src": ["docs/spec/music/interchange.md › MuseScore (Kept)"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The page layout, line breaks and text in frames are not carried over; the program that opens the MusicXML lays the score out.",
+      "src": ["docs/spec/music/interchange.md › MuseScore (Not read, reported)"]
+    },
+    {
+      "text": "Glissando lines and “let ring” ties are left out.",
+      "src": ["docs/spec/music/interchange.md › MuseScore (Not read, reported)"]
+    },
+    {
+      "text": "Notes and marks hidden on the page are left out, except a hidden tempo or dynamic.",
+      "src": ["docs/spec/music/interchange.md › MuseScore (What the page hides)"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "My file is from MuseScore 2. Why does it not open?",
+      "a": "GladOffice reads files of MuseScore 3 and later. Open the old file in a newer MuseScore and save it again.",
+      "src": ["docs/spec/music/interchange.md › MuseScore (Versions)"]
+    }
+  ],
+  "related": ["convert/mscz-to-pdf", "formats/mscz", "formats/musicxml", "apps/music"]
+}

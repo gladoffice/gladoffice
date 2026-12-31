@@ -35,10 +35,10 @@
       ]
     },
     {
-      "h2": "Co dělá Kód a text s WebVTT",
+      "h2": "Co dělá aplikace Titulky s WebVTT",
       "list": [
         {
-          "text": "Otevírá soubor jako prostý text k opravám textu a časů s Najít a nahradit a regulárními výrazy."
+          "text": "Zobrazí titulky v tabulce, kde můžete opravit slova a časy vedle propojeného videa. Identifikátory, nastavení titulků, poznámky a styly zůstanou při uložení v souboru."
         },
         {
           "text": "Soubor › Uložit jako… › Titulky SubRip (.srt) soubor převede. Titulky se očíslují, časy dostanou před milisekundy `,` a vždy zobrazí hodiny a `&amp;`, `&lt;`, `&gt;` a `&nbsp;` se změní na znaky."
@@ -57,8 +57,12 @@
   ],
   "apps": [
     {
+      "app": "subtitles",
+      "text": "Upravuje titulky a jejich časy a ukládá je jako WebVTT, SRT nebo v jiném formátu titulků."
+    },
+    {
       "app": "text",
-      "text": "Otevírá a ukládá ho jako text a převádí na SRT přes Soubor › Uložit jako…."
+      "text": "Otevře soubor jako prostý text přes Soubor › Otevřít v editoru, abyste mohli ručně upravit jeho hlavičku, poznámky a styly."
     }
   ],
   "compare": {

@@ -34,6 +34,9 @@
     },
     {
       "text": "Titolo, autori e lingua nelle proprietà del PDF."
+    },
+    {
+      "text": "L’indice come segnalibri PDF, e collegamenti cliccabili."
     }
   ],
   "changes": [
@@ -42,9 +45,6 @@
     },
     {
       "text": "Ogni pagina viene memorizzata anche come immagine a circa 192 dpi, aumentando le dimensioni del file."
-    },
-    {
-      "text": "L'indice del libro non diventa un insieme di segnalibri PDF e i collegamenti non sono cliccabili."
     }
   ],
   "faq": [

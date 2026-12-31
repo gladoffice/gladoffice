@@ -14,7 +14,8 @@ export default {
   homeLead:
     'GladOffice 파일의 구조와 프로그램 및 AI 에이전트가 파일을 읽고 쓰고 편집하는 방법을 알아봅니다.',
   fileFormats: '파일 형식',
-  fileFormatsText: '.glad, .gladdoc, .gladsheet, .gladmusic 형식을 필드별로 설명합니다.',
+  fileFormatsText:
+    '.glad, .gladdoc, .gladsheet, .gladmusic, .gladsound 형식을 필드별로 설명합니다.',
   versioning: '버전과 호환성',
   versioningText:
     '버전 체계, 이전 버전의 앱이 새 버전의 파일을 처리하는 방식, 파일을 쓸 때 기록할 버전을 설명합니다.',
@@ -70,6 +71,7 @@ export default {
   opsSheets: '스프레드시트',
   opsSlides: '프레젠테이션',
   opsSvg: 'SVG',
+  opsSubtitles: '자막',
   opsCodeText: '코드 및 텍스트',
   notFoundTitle: '페이지를 찾을 수 없습니다',
   notFoundText:

@@ -248,6 +248,12 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
   // Uploads
   { id: 'panel.uploads.Upload', label: 'Upload images, video or audio', panel: 'uploads' },
   {
+    id: 'panel.uploads.photos',
+    label: () => page('Photos to pages…', 'Photos and music to video…'),
+    panel: 'uploads',
+    when: () => !web(),
+  },
+  {
     id: 'panel.uploads.Import HyperFrames composition',
     label: 'Import HyperFrames composition',
     panel: 'uploads',

@@ -271,13 +271,36 @@
       "note": "through mcp.audio_render, which runs this command"
     },
     {
+      "id": "cli.verify-site",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/verify-site.ts",
+      "tests": [
+        "packages/cli/tests/verify-site.test.ts › verify-site compares the app's code with the newest release that has a file list",
+        "packages/cli/tests/verify-site.test.ts › a changed and a missing file exit 2 and are named"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.publish",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/publish.ts",
+      "tests": [
+        "packages/cli/tests/publish.test.ts › publish puts the design’s website folder on the web and prints the address",
+        "packages/cli/tests/publish.test.ts › a Worker the document did not publish needs --replace",
+        "packages/cli/tests/publish.test.ts › the token comes from the environment only",
+        "packages/cli/tests/publish.test.ts › publish --github commits the website and says what connects it to Cloudflare"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "cli.tts",
       "surface": "command",
       "defined": "packages/cli/src/commands/tts-run.ts",
       "tests": [
         "packages/cli/tests/tts.test.ts › tts writes a WAV and returns word times",
         "packages/cli/tests/tts.test.ts › tts writes SRT, VTT and ASS captions",
-        "packages/cli/tests/tts.test.ts › tts refuses an unknown voice"
+        "packages/cli/tests/tts.test.ts › tts refuses an unknown voice",
+        "packages/cli/tests/tts.test.ts › the robot voice speaks without speech files"
       ],
       "status": "covered"
     },
@@ -1215,6 +1238,7 @@
       "tests": [
         "packages/cli/tests/svg-assets.test.ts › svg insert-asset puts an asset into a drawing as one group",
         "packages/cli/tests/svg-assets.test.ts › svg insert-asset puts an asset into a design as a picture",
+        "packages/cli/tests/svg-assets.test.ts › svg insert-asset --motion puts an asset into a design with its parts moving",
         "packages/cli/tests/svg-assets.test.ts › svg insert-asset refuses an unknown asset and another kind of file"
       ],
       "status": "covered"

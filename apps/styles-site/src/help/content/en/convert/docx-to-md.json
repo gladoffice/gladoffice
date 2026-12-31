@@ -60,6 +60,10 @@
     {
       "text": "Display equations as LaTeX between `$$` marks.",
       "src": ["apps/docs/src/renderer/markdown-files.ts exportBlock formulaDisplay"]
+    },
+    {
+      "text": "Footnotes and endnotes, written as `[^1]` with their text at the end.",
+      "src": ["docs/spec/docs-export-lifecycle.md › What an export leaves out"]
     }
   ],
   "changes": [

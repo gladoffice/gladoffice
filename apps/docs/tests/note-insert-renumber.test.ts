@@ -214,11 +214,11 @@ describe('the numbers after a mark comes or goes', () => {
     editor.destroy()
   })
 
-  it('a note marked in the caption of a kept picture or chart is counted', async () => {
+  it('a note marked in the caption of a kept chart is counted', async () => {
     const field = '<w:fldSimple w:instr=" SEQ Figure "><w:r><w:t>1</w:t></w:r></w:fldSimple>'
-    const picture =
-      '<w:r><w:drawing><wp:inline><wp:extent cx="9525" cy="9525"/><a:graphic><a:graphicData><pic:pic><pic:blipFill><a:blip r:embed="rIdImg1"/></pic:blipFill></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>'
-    const caption = `<w:p>${picture}<w:r><w:t>Figure </w:t></w:r>${field}${ref(2)}</w:p>`
+    const chart =
+      '<w:r><w:drawing><wp:inline><wp:extent cx="9525" cy="9525"/><a:graphic><a:graphicData><c:chart r:id="rIdChart1"/></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>'
+    const caption = `<w:p>${chart}<w:r><w:t>Figure </w:t></w:r>${field}${ref(2)}</w:p>`
     const editor = await openBody(
       para('a', ref(1)) + caption + para('b', ref(3)) + para('c', ref(4)),
     )

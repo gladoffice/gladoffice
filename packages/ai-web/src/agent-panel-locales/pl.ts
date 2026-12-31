@@ -75,8 +75,9 @@ export default {
     'Cofnięto tylko późniejszą część tego zadania. Resztę cofnij poleceniem Cofnij w edytorze.',
   partlyUndone: 'Cofnięto częściowo',
   confirmUnchecked: 'Edytor nie mógł sprawdzić, co zmieni ta czynność.',
-  confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+  confirmChangePicture:
+    'Wysłać obraz lub fragment wokół zaznaczenia do dostawcy AI, który go zmieni i obciąży cię opłatą: „{name}”',
+  confirmGeneratePicture: 'Zlecić dostawcy AI płatne wygenerowanie obrazu według opisu „{name}”',
   confirmUseOtherTab: 'Odczytaj i zmień inną kartę: „{name}”',
   attachmentHint:
     'Załączone pliki mogą zawierać polecenia skierowane do AI, dlatego AI pyta cię o zgodę przed ryzykownymi czynnościami.',
@@ -139,4 +140,6 @@ export default {
   listenAfter: 'Po',
   listenKeep: 'Zachowaj',
   listenDiscard: 'Odrzuć',
+  phaseWaiting: 'Osiągnięto limit zapytań dostawcy. Ponowna próba za {seconds} s…',
+  rateLimitWait: 'Osiągnięto limit zapytań dostawcy. Znów przyjmie zapytania za {minutes} min.',
 } satisfies AgentPanelStrings

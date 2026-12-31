@@ -108,7 +108,7 @@ export default {
   convertTo: 'Convertir en',
   convertOneForAll: 'Un seul format pour tous',
   convertPerType: 'Un format par type',
-  convertUseRecipe: 'Use a recipe',
+  convertUseRecipe: 'Utiliser une recette',
   convertPictures: 'Images',
   convertQuality: 'Qualité',
   convertResize: 'Redimensionner',
@@ -285,7 +285,7 @@ export default {
   downloadingEditor: 'Téléchargement de l’éditeur ({name})…',
   editorFrameTitle: 'Éditeur {kind} : {name}',
   editorOpensSlowly:
-    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
+    'Le fichier est en cours d’ouverture depuis plus de 3 minutes. Il est peut-être endommagé ou très volumineux. S’il finit par s’ouvrir, il s’affichera ici.',
   editorLoadFailed:
     'L’éditeur n’a pas pu se charger. Vérifiez votre connexion et réessayez. Un éditeur doit avoir été chargé une fois en ligne avant de pouvoir s’ouvrir hors ligne.',
   couldNotOpenTitle: 'Impossible d’ouvrir {name}',
@@ -344,12 +344,12 @@ export default {
   convertReasonNotOffered: '{format} n’est pas proposé pour ce fichier',
   convertReasonTooLong: 'La conversion a pris trop de temps',
   convertSvgAsPicture:
-    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
+    'Le dessin est intégré au PDF sous forme d’image, car il contient un effet, un masque ou une police dont le rendu serait différent en vectoriel.',
   convertReasonNoVideo: 'Ce navigateur ne peut pas exporter de vidéo',
   storageUnavailable: 'Le stockage du navigateur n’est pas disponible : {error}',
   errorDiskFull:
     'Le disque est plein. Libérez de l’espace et réessayez, ou enregistrez un document ouvert ailleurs avec « Enregistrer sous ».',
-  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
+  errorFileTooLarge: 'Ce fichier dépasse la limite d’ouverture de {limit} Mo.',
   languageSaveFailed: 'Ce navigateur ne permet pas d’enregistrer le choix de langue.',
   recoveryAvailable: 'Une copie de récupération locale de « {name} » est disponible.',
   recoveryAvailableMany: 'Travail non enregistré d’une session précédente : {n} documents.',
@@ -439,7 +439,8 @@ export default {
   fontNoticeSimilarFont: 'une police similaire',
   fontsReplacedAsk: 'Ces polices ne sont pas disponibles ici et seront remplacées : {fonts}',
   fontsReplacedContinue: 'Continuer',
-  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
+  missingFontsShown:
+    'Polices indisponibles sur cet appareil, remplacées à l’affichage par des polices similaires : {fonts}',
   editorChoiceLabel: 'Éditeur de ce fichier',
   openWithEditor: 'Ouvrir avec {editor}',
   markdownAsSource: 'Modification de la source Markdown.',
@@ -650,10 +651,10 @@ export default {
   appUpdatesMode_auto: 'Rechercher et installer automatiquement',
   appUpdatesMode_notify: 'Rechercher et me prévenir',
   appUpdatesMode_off: 'Ne pas rechercher',
-  appUpdatesDebApt:
-    'Installé depuis le paquet .deb : le gestionnaire de mises à jour de votre système installe les nouvelles versions.',
-  appUpdatesDebManual:
-    'Installé depuis le paquet .deb : GladOffice vous signale une nouvelle version et fournit le lien de téléchargement.',
+  appUpdatesPackageSystem:
+    'Installé depuis le paquet {package} : le gestionnaire de mises à jour de votre système installe les nouvelles versions.',
+  appUpdatesPackageManual:
+    'Installé depuis le paquet {package} : GladOffice vous signale une nouvelle version et fournit le lien de téléchargement.',
   appUpdatesDmgManual:
     'Installé depuis le fichier .dmg\u00a0: GladOffice vous signale une nouvelle version et fournit le lien de téléchargement.',
   updateSettingTitle: 'Comment GladOffice doit-il se mettre à jour ?',
@@ -674,7 +675,7 @@ export default {
     'Effacer les modèles, polices, images et musiques mis en cache (environ {size})',
   appUninstall_nsis:
     'Windows : Paramètres › Applications › Applications installées, puis GladOffice › Désinstaller.',
-  appUninstall_deb: 'Linux (.deb) : exécutez {command} dans un terminal.',
+  appUninstall_command: 'Linux ({package}) : exécutez {command} dans un terminal.',
   appUninstall_appimage: 'Linux (AppImage) : supprimez le fichier AppImage.',
   appUninstall_dmg:
     'macOS\u00a0: quittez GladOffice, puis faites-le glisser du dossier Applications vers la corbeille.',
@@ -730,14 +731,16 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Notation ABC (.abc)',
   saveFormat_glad: 'Design GladOffice (.glad)',
-  saveFormat_site: 'Website Design (.glad)',
-  saveFormat_video: 'Video Design (.glad)',
+  saveFormat_site: 'Design de site web (.glad)',
+  saveFormat_video: 'Design de vidéo (.glad)',
+  saveFormat_deck: 'Design de présentation (.glad)',
   saveFormat_gladdoc: 'Document GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Dossier de document GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'Classeur GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Dossier de classeur GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Dossier de design GladOffice (.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'Son GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Projet audio GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Dossier de projet audio GladOffice (.gladaudio)',
   saveFormat_gladimage: 'Image GladOffice avec calques (.gladimage)',
@@ -841,8 +844,8 @@ export default {
   versionHistory: 'Historique des versions',
   versionHistoryMenu: 'Historique des versions…',
   openFolderMenu: 'Ouvrir un dossier…',
-  openFromCloudMenu: 'Open from Google Drive…',
-  saveToCloudMenu: 'Save to Google Drive…',
+  openFromCloudMenu: 'Ouvrir depuis Google Drive…',
+  saveToCloudMenu: 'Enregistrer dans Google Drive…',
   versionsNone:
     'Aucune version pour le moment. Une version est conservée sur cet appareil à chaque enregistrement de ce document.',
   versionPreview: 'Aperçu',
@@ -860,9 +863,10 @@ export default {
     '« {name} » contient un fichier volumineux ({size}). L’historique garde une copie complète à chaque modification, ce qui augmente d’autant la taille du dossier.',
   gitIgnoresDocument:
     'Git ignore «\u00a0{path}\u00a0»\u00a0: les versions de «\u00a0{name}\u00a0» sont donc conservées sur cet appareil et non dans l’historique du dossier.',
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitFolderNowFolder:
+    '{name} est désormais un dossier. Son historique indique les modifications apportées à son contenu.',
   gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+    'Cette version de {name} est conservée sur cet appareil. L’ajout à l’historique du dossier a échoué : {error}',
   saveWithNoteMenu: 'Enregistrer avec une note…',
   saveWithNote: 'Enregistrer avec une note',
   saveNote: 'Note',
@@ -907,7 +911,7 @@ export default {
   hiddenDataChanged:
     'Le document a changé pendant la suppression des données masquées. Rien n’a donc été supprimé. Réessayez.',
   hiddenDataPivots:
-    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
+    'Ces tableaux croisés dynamiques peuvent encore contenir des valeurs issues des lignes et colonnes supprimées : {names}. Vérifiez-les avant de partager le fichier.',
   hiddenDataFailed: 'Impossible d’inspecter le document : {error}',
   hiddenDataProperties: 'Propriétés du document',
   hiddenDataPersonalInfo: 'Informations personnelles',

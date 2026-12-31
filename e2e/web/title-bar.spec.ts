@@ -149,6 +149,27 @@ async function fakeDesktop(page: Page): Promise<void> {
   })
 }
 
+test("where the system draws the desktop window's buttons, the bar draws none and dialogs open below them", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'the desktop app is Chromium (Electron)')
+  // Windows: titleBarOverlay shows as the window controls overlay
+  await fakeDesktop(page)
+  await fakeOverlay(page)
+  // a short window, which the dialog fills
+  await page.setViewportSize({ width: 1280, height: 480 })
+  await start(page)
+  await expect(page.locator('html')).toHaveAttribute('data-title-bar-overlay', '')
+  await expect(page.locator('.window-controls')).toHaveCount(0)
+  const settings = await box(page, '#settings-button')
+  expect(settings.x + settings.width).toBeLessThanOrEqual(1280 - 200)
+  await page.locator('#settings-button').click()
+  await expect(page.locator('dialog.settings-dialog')).toBeVisible()
+  const close = await box(page, 'dialog.settings-dialog .gladoffice-dialog-close')
+  expect(close.y).toBeGreaterThanOrEqual(33)
+})
+
 test('the desktop window buttons end the bar in both themes and text directions', async ({
   page,
   browserName,

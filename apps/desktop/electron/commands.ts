@@ -88,14 +88,30 @@ const json =
 
 const path = text(PATH)
 const id = text(128)
+const PAGE_ENTRY = oneOf('ai-configuration', 'google-drive-sign-in')
 // what the phone reads (phone-remote.ts, PhoneState)
 const phoneState = record({
+  index: whole(9_999),
   slide: text(200),
   notes: text(100_000),
   elapsed: text(40),
   clock: text(40),
   black: flag,
 })
+const githubPlace = record({
+  repository: text(140),
+  branch: optional(text(200)),
+  folder: optional(text(200)),
+  astro: optional(flag),
+  actions: optional(flag),
+})
+// absent fields stay absent, as the core reads them
+const githubSite: Check = (value, name) =>
+  Object.fromEntries(
+    Object.entries(githubPlace(value, name) as object).filter(([, field]) => field !== null),
+  )
+const ratio: Check = (value, name) =>
+  typeof value === 'number' && value > 0 && value < 1_000 ? value : refuse(name)
 const filters = list(record({ name: text(256), extensions: list(text(64), 256) }), 64)
 
 export interface Command {
@@ -155,10 +171,10 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   window_toggle_maximize: { electron: true },
   window_close: { electron: true },
   window_is_maximized: { electron: true },
-  // keychain (the core keeps only its own entry names and bounds the secret again)
-  keychain_get: { args: { name: text(128) } },
-  keychain_set: { args: { name: text(128), secret: text(4096) } },
-  keychain_delete: { args: { name: text(128) } },
+  // keychain: the AI entry and Google's sign-in alone, never the main process's own (publish.ts)
+  keychain_get: { args: { name: PAGE_ENTRY } },
+  keychain_set: { args: { name: PAGE_ENTRY, secret: text(4096) } },
+  keychain_delete: { args: { name: PAGE_ENTRY } },
   // fetch (the core checks the URL's scheme and every header again; the main process holds
   // it while offline and asks the user before this computer is reached, agent-guard.ts)
   fetch_send: {
@@ -207,6 +223,9 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   // the request guard lets an embed's site in only while it is previewed (policy.ts)
   embed_previewed: { electron: true, args: { frame: optional(text(20_000)) } },
   embed_preview_ended: { electron: true, args: { id: whole(Number.MAX_SAFE_INTEGER) } },
+  // where the pointer was on the screen being recorded (screen-share.ts)
+  screen_pointer_start: { electron: true },
+  screen_pointer_stop: { electron: true },
   // spelling in the documents editor (desktop-electron.md, Spelling in the documents editor)
   spell_languages: { electron: true },
   spell_set_languages: { electron: true, args: { languages: list(text(35), 32) } },
@@ -237,18 +256,52 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
         lang: text(35),
         dir: oneOf('ltr', 'rtl'),
         ...Object.fromEntries(
-          ['next', 'back', 'black', 'notes', 'lost', 'ended', 'taken'].map((word) => [
-            word,
-            text(500),
-          ]),
+          [
+            'next',
+            'back',
+            'black',
+            'notes',
+            'slides',
+            'slide',
+            'point',
+            'lost',
+            'ended',
+            'taken',
+          ].map((word) => [word, text(500)]),
         ),
       }),
+      slides: list(record({ ratio, hidden: flag }), 10_000),
       state: phoneState,
       address: optional(text(45)),
     },
   },
   phone_remote_show: { electron: true, args: { state: phoneState } },
+  phone_remote_picture: { electron: true, args: { slide: whole(9_999) }, body: true },
   phone_remote_stop: { electron: true },
+  // a website to the user's own Cloudflare account (electron/publish.ts; docs/spec/publish-site.md)
+  publish_status: { electron: true },
+  publish_site: {
+    electron: true,
+    args: {
+      name: text(63),
+      token: optional(text(1_024)),
+      published: optional(record({ account: text(32), name: text(63) })),
+    },
+    body: true,
+  },
+  publish_github_status: { electron: true },
+  publish_github: {
+    electron: true,
+    args: {
+      site: githubSite,
+      document: text(200),
+      token: optional(text(1_024)),
+    },
+    body: true,
+  },
+  publish_github_forget_token: { electron: true },
+  publish_cancel: { electron: true },
+  publish_forget_token: { electron: true },
 }
 
 /** The addon's arguments for a call, or a refusal. */

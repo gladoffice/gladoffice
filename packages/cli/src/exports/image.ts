@@ -3,8 +3,10 @@
 // written in another format by the same code as `image apply --out` (formats/image-file.ts).
 import { pictureBrowser } from '../formats/image-browser'
 import {
+  deepPicture,
   encodePicture,
   loadPicture,
+  lossesTo,
   qualityStart,
   savedAs,
   saveFlags,
@@ -24,9 +26,11 @@ export async function produce(call: ExportCall): Promise<Produced> {
   const browser = pictureBrowser(call.ctx.env)
   try {
     const picture = await loadPicture(call.input, browser, call.ctx)
-    const { doc, format, bytes: source, loses, undrawn } = picture
+    const { doc, format, bytes: source, undrawn } = picture
+    const deep = await deepPicture(doc, target, flags, source)
+    const loses = lossesTo(picture.loses, deep)
     warnLosses(call.ctx, call.input, target === 'psd' ? loses : [...loses, ...undrawn])
-    const bytes = await encodePicture(doc, target, flags, browser, source)
+    const bytes = await encodePicture(doc, target, flags, browser, source, deep)
     return {
       bytes,
       detail: {
@@ -34,7 +38,7 @@ export async function produce(call: ExportCall): Promise<Produced> {
         width: doc.width,
         height: doc.height,
         layers: doc.layers.length,
-        saved: savedAs(target, flags, await qualityStart()),
+        saved: { ...savedAs(target, flags, await qualityStart()), ...(deep ? { bits: 16 } : {}) },
       },
     }
   } finally {

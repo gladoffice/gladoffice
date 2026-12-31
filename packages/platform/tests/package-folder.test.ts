@@ -15,6 +15,7 @@ import {
   writePackageFolder,
   type PackageDirectory,
 } from '../src/package-folder'
+import { GLADAUDIO_VERSION } from '../src/audio-package'
 import type { PackageFormat } from '../src/package-entries'
 import type { FolderWork } from '../src/package-formats'
 import { SAVE_NOTE } from '../src/folder-writes'
@@ -327,20 +328,19 @@ describe('package folders', () => {
 
   it('a Save As never writes over an audio project folder of a newer version', async () => {
     const AUDIO = 'application/vnd.gladoffice.audio+zip'
+    const [schema, minor] = GLADAUDIO_VERSION
+    const NEWER = JSON.stringify({ format: 'gladaudio', schema, minor: minor + 1 })
     const project = (json: string) =>
       files({ mimetype: AUDIO, 'project.json': json, 'notes/new.txt': 'x' })
     const newer = new MemoryDirectory('session.gladaudio')
-    await writePackageFolder(newer, project('{"format":"gladaudio","schema":1,"minor":4}'))
+    await writePackageFolder(newer, project(NEWER))
     await expect(prepareSaveFolder(newer, 'session.gladaudio', AUDIO)).rejects.toMatchObject({
       code: 'newer-package',
       params: { name: 'session.gladaudio' },
     })
     // in a parent folder: its subfolder of that name is the same project
     const parent = new MemoryDirectory('Music')
-    await writePackageFolder(
-      await parent.directory('session.gladaudio', true),
-      project('{"format":"gladaudio","schema":1,"minor":4}'),
-    )
+    await writePackageFolder(await parent.directory('session.gladaudio', true), project(NEWER))
     await expect(prepareSaveFolder(parent, 'session.gladaudio', AUDIO)).rejects.toMatchObject({
       code: 'newer-package',
     })

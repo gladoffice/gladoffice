@@ -45,8 +45,8 @@ export function clipSamples(clip: Pick<AudioClip, 'src' | 'synth'>): Promise<Cli
           return { channels: renderSynthClip(synth, SFX_RATE), rate: SFX_RATE }
         }
         if (isSfxId(src)) {
-          const { renderSfx } = await import('@gladoffice/music-core/sfx')
-          return { channels: [renderSfx(src, SFX_RATE)], rate: SFX_RATE }
+          const { sfxSamples } = await import('@gladoffice/music-core/sfx')
+          return { channels: [await sfxSamples(src, SFX_RATE)], rate: SFX_RATE }
         }
         const Offline = globalThis.OfflineAudioContext
         if (!Offline) return null
@@ -59,6 +59,8 @@ export function clipSamples(clip: Pick<AudioClip, 'src' | 'synth'>): Promise<Cli
         )
         return { channels, rate: buffer.sampleRate }
       } catch {
+        // its recipe did not load (offline): the next play tries again
+        if (isSfxId(src)) decoded.delete(key)
         return null
       }
     })()
@@ -207,7 +209,7 @@ export function previewAudio() {
         continue
       }
       const key = clipSource(clip)
-      if (!sources.has(key)) sources.set(key, await clipSamples(clip))
+      if (!sources.get(key)) sources.set(key, await clipSamples(clip))
       // stopped or started again while decoding
       if (mine !== run) return
       // the playhead went on while the sources were decoded

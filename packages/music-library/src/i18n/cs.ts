@@ -303,6 +303,8 @@ export default {
   instrument_sub808: 'Subbas 808',
   instrument_fmBass: 'FM basa',
   instrument_choir: 'Sbor',
+  instrument_singer: 'Robotický zpěv',
+  instrument_singerHigh: 'Robotický zpěv, vysoký',
   instrument_timpani: 'Tympány',
   instrument_steelpan: 'Steelpan',
   instrument_piano: 'Křídlo',

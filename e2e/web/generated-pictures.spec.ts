@@ -36,16 +36,16 @@ async function mockOpenAi(page: Page): Promise<Asked[]> {
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
     const path = new URL(request.url()).pathname
     const picture = path.startsWith('/v1/images/')
-    if (picture)
-      asked.push({
-        path,
-        key: request.headers().authorization ?? '',
-        body: request.postDataJSON() as Record<string, unknown>,
-      })
+    const body = picture ? (request.postDataJSON() as Record<string, unknown>) : {}
+    if (picture) asked.push({ path, key: request.headers().authorization ?? '', body })
     await route.fulfill({
       status: 200,
       headers: { ...cors, 'content-type': 'application/json' },
-      body: JSON.stringify(picture ? { data: [{ b64_json: PNG }] } : { id: 'chat-model' }),
+      body: JSON.stringify(
+        picture
+          ? { data: Array.from({ length: Number(body.n) }, () => ({ b64_json: PNG })) }
+          : { id: 'chat-model' },
+      ),
     })
   })
   return asked
@@ -91,6 +91,39 @@ test('Design: the button follows the provider, and one picture goes in', async (
     key: `Bearer ${KEY}`,
     body: { prompt: 'a red kite', n: 1 },
   })
+})
+
+test('Design: one of several pictures is chosen, then changed by a description', async ({
+  page,
+}) => {
+  const asked = await mockOpenAi(page)
+  await page.goto('/#/new/design')
+  const frame = await editor(page, 'design')
+  await useOpenAi(page)
+  await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
+  await frame.locator('[data-command="panel.elements.Generate a picture"]').click()
+  const dialog = frame.locator('[data-picture-dialog]')
+  await dialog.locator('[data-picture-prompt]').fill('a red kite')
+  await dialog.locator('[data-picture-count="3"]').check()
+  await dialog.locator('[data-picture-generate]').click()
+  const choice = dialog.locator('[data-picture-choice] button')
+  await expect(choice).toHaveCount(3)
+  await expect(choice.first()).toBeFocused()
+  await choice.nth(1).click()
+  await expect(dialog).toHaveCount(0)
+
+  await frame.locator('[data-command="toolbar.image.Generate a picture"]').click()
+  await dialog.locator('[data-picture-change]').check()
+  await dialog.locator('[data-picture-prompt]').fill('make it blue')
+  expect(asked).toHaveLength(1)
+  await dialog.locator('[data-picture-generate]').click()
+  await expect(dialog).toHaveCount(0)
+  expect(asked.map(({ path, body }) => [path, body.n])).toEqual([
+    ['/v1/images/generations', 3],
+    ['/v1/images/edits', 1],
+  ])
+  expect(JSON.stringify(asked[1]!.body.images)).toContain('data:image/png;base64,')
+  expect(asked[1]!.body).not.toHaveProperty('mask')
 })
 
 test('Image: Generative fill adds its own layer from the selection', async ({ page }) => {

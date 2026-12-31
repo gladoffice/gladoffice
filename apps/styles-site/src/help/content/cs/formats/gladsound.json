@@ -1,0 +1,48 @@
+{
+  "title": "Soubor GLADSOUND: zvukový efekt uložený jako recept | GladOffice",
+  "description": "Soubor .gladsound popisuje zvukový efekt jako vrstvy tónů a šumu, ne jako nahrávku. Podívejte se, co je uvnitř, upravte ho v prohlížeči a uložte jako WAV nebo MP3.",
+  "h1": "GLADSOUND",
+  "name": "Zvuk GladOffice",
+  "lead": "GLADSOUND popisuje, jak vzniká kliknutí, svist nebo zvonek. Je to krátký textový soubor a GladOffice z něj zvuk přehrává.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.gladsound`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`application/vnd.gladoffice.sound+json`"
+    },
+    {
+      "label": "Autor",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Text JSON, seznam vrstev"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je uvnitř",
+      "paragraphs": [
+        "Každá vrstva pojmenovává recept, například tón, šum, drnknutí, zvonek nebo náraz, s výškou, hlasitostí a rychlostí doznívání. Vrstva může začít později nebo se opakovat, pokaždé tišeji. Soubor může uvádět název, autory a licenci.",
+        "Neobsahuje žádnou nahrávku, skript ani adresu, takže při otevření nic nespustí ani nenačte."
+      ]
+    },
+    {
+      "h2": "Úpravy a použití",
+      "paragraphs": [
+        "Aplikace Zvuk zobrazuje vrstvy v panelu **Vrstvy zvuku**, kde změníte hodnotu a hned slyšíte výsledek. Jakmile přidáte další klip, značku nebo prolnutí, soubor to už uchovat nemůže a Uložit jako místo toho nabídne projekt nebo zvukový soubor.",
+        "V prezentaci přiřadí snímku nebo animaci tento zvuk volba **Ze souboru .gladsound…** na konci nabídky Zvuk."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Otevře zvuk s jeho vrstvami, uloží ho jako `.gladsound` a zapíše jako WAV, FLAC, MP3, M4A nebo Ogg Opus."
+    }
+  ],
+  "related": ["formats/gladaudio", "formats/wav", "formats/gladmusic"]
+}

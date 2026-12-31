@@ -37,7 +37,7 @@
     {
       "glyph": "message-square-text",
       "title": "Spraak invoegen vanuit tekst",
-      "text": "**Bewerken › Spraak invoegen…** zet getypte tekst op de plek van de cursor om in een spraakclip met het ingebouwde spraakmodel Kokoro. Kies uit 12 stemmen, 8 Chinese en 4 Engelse (waarvan één Britse), en een snelheid tussen 0,5× en 2×. Druk op **Voorbeeld** om de eerste zin te horen en daarna op **Invoegen**. Engelse woorden in Chinese tekst worden op zijn Engels uitgesproken."
+      "text": "**Bewerken › Spraak invoegen…** zet getypte tekst op de plek van de cursor om in een spraakclip met het ingebouwde spraakmodel Kokoro. Kies uit 12 stemmen, 8 Chinese en 4 Engelse (waarvan één Britse), en een snelheid tussen 0,5× en 2×. Druk op **Voorbeeld** om de eerste zin te horen en daarna op **Invoegen**. Engelse woorden in Chinese tekst worden op zijn Engels uitgesproken. **Robotstem**, onderaan de lijst, spreekt beide talen als een machine en vraagt geen download."
     },
     {
       "glyph": "volume-2",
@@ -62,7 +62,7 @@
     {
       "glyph": "layers",
       "title": "Sporen en ducking",
-      "text": "Voeg sporen toe, importeer audio in een spoor en stel voor elk spoor volume, dempen en solo in. Ducking verlaagt andere sporen terwijl een stemspoor klinkt, met instellingen voor hoeveelheid, aanzet en uitklinktijd."
+      "text": "Voeg sporen toe, importeer audio in een spoor en stel voor elk spoor volume, dempen en solo in. Ducking verlaagt andere sporen terwijl een stemspoor klinkt, met instellingen voor hoeveelheid, aanzet en uitklinktijd. **Volume en pan in de tijd** opent onder een spoor een strook waarin je beide als curven tekent."
     },
     {
       "glyph": "bookmark",
@@ -72,12 +72,22 @@
     {
       "glyph": "sparkles",
       "title": "Ingebouwde geluidseffecten",
-      "text": "De knop **Geluidseffecten** toont 101 ingebouwde geluiden met hun speelduur. Speel er een af om het te beluisteren of voeg het als clip in bij de cursor. Dit kan in één stap ongedaan worden gemaakt. **Bibliotheek met geluidseffecten…** opent de volledige bibliotheek, met acht categorieën en een zoekfunctie."
+      "text": "De knop **Geluidseffecten** toont 22 veelgebruikte ingebouwde geluiden met hun speelduur. Speel er een af om het te beluisteren of voeg het als clip in bij de cursor. Dit kan in één stap ongedaan worden gemaakt. **Geluidsbibliotheek…** opent de volledige bibliotheek, ingedeeld in categorieën en met een zoekfunctie. Een `.gladsound`-bestand bewaart een geluid als recept; in het paneel **Geluidslagen** wijzig je de klank, ruis en toonhoogte van elke laag."
     },
     {
       "glyph": "arrow-right-left",
       "title": "Omzetten tussen formaten",
       "text": "Open een bestand en kies Bestand › Opslaan als om het op te slaan als WAV, FLAC, MP3, M4A of Ogg Opus. Opslaan als maakt een kopie. Het tabblad houdt zijn eigen bestand en formaat, zodat je verliesvrije origineel niet wordt vervangen als je daarna op Opslaan drukt."
+    },
+    {
+      "glyph": "captions",
+      "title": "Spraak naar labels transcriberen",
+      "text": "**Bewerken › Spraak transcriberen…** schrijft wat er in de selectie wordt gezegd, of in het hele geluid tot een uur, uit als labels op hun tijdstippen, in één stap die je ongedaan kunt maken. Het spraakmodel draait op je apparaat en wordt één keer gedownload; Standaard is kleiner, Beter hoort meer."
+    },
+    {
+      "glyph": "music",
+      "title": "Een muziekstuk als spoor",
+      "text": "Importeer een `.gladmusic`-muziekstuk en het speelt naast je opnames. Dubbelklik erop om de noten in de [app Muziek](apps/music) te wijzigen; Opslaan daar rendert het muziekstuk hier opnieuw. Een `.gladaudio`-project bewaart het muziekstuk, de opnames en elk spoor."
     }
   ],
   "sections": [
@@ -115,7 +125,7 @@
       "paragraphs": [
         "De app Audio opent een bestand met de eigen decoder van je browser, behalve WAV, dat de app zelf leest. Als de browser het bestand niet kan decoderen, verschijnt de melding dat deze browser het genoemde bestand niet kan decoderen.",
         "Elke actuele browser kan WAV, FLAC, MP3 en M4A opslaan: heeft de browser geen AAC-encoder, zoals Firefox, dan gebruikt de app de encoder die met GladOffice wordt meegeleverd. Ogg Opus heeft de WebCodecs-audio-encoder van de browser nodig; ontbreekt die, dan staat Ogg Opus niet in Opslaan als.",
-        "Spraak invoegen gebruikt WebAssembly en werkt in elke moderne browser. Bij het eerste gebruik downloadt de app het spraakmodel (42 MB), Chinese en Engelse uitspraakgegevens en één stem van de eigen site van GladOffice. Het dialoogvenster toont vooraf de grootte. Elke andere stem, ongeveer 0,5 MB, wordt gedownload zodra je die voor het eerst kiest. De bestanden blijven daarna in je browser en werken ook offline."
+        "Spraak invoegen gebruikt WebAssembly en werkt in elke moderne browser. Bij het eerste gebruik downloadt de app het spraakmodel (42 MB), Chinese en Engelse uitspraakgegevens en één stem van de eigen site van GladOffice. Het dialoogvenster toont vooraf de grootte. Elke andere stem, ongeveer 0,5 MB, wordt gedownload zodra je die voor het eerst kiest. De bestanden blijven daarna in je browser en werken ook offline. **Robotstem** heeft er geen van nodig, dus je kunt die gebruiken als de download mislukt."
       ]
     }
   ],

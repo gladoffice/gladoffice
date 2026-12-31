@@ -138,7 +138,7 @@ export const cloudStorage = (...where: Parameters<typeof writeCloudStorage>): Pl
   // Vite writes a worker as soon as a module naming it is read, before dead code goes
   load: (id) =>
     !where[2] && /\/src\/cloud\/(?:host|shell)\.ts$/.test(id) ? 'export {}' : undefined,
-  closeBundle() {
-    writeCloudStorage(...where)
+  closeBundle(error) {
+    if (!error) writeCloudStorage(...where)
   },
 })

@@ -10,9 +10,11 @@
     isFlowchart,
     outlineText,
     type DiagramAction,
+    type DiagramLayout,
   } from '@gladoffice/diagram-core'
   import { translate } from '@gladoffice/docs-core/i18n/locale'
   import { smartArtCommand } from '@gladoffice/docs-core/editor/smartart'
+  import DiagramMermaid from '@gladoffice/ui/svelte/DiagramMermaid.svelte'
   import DiagramNodePanel from '@gladoffice/ui/svelte/DiagramNodePanel.svelte'
   import LucideIcon from '@gladoffice/ui/svelte/Icon.svelte'
   import type { RibbonFormatState } from '../renderer/components/ribbon-format-state'
@@ -31,7 +33,7 @@
   const hit = $derived(props.formatState.smartArt)
 
   /** the block whose outline is open; the ribbon's selection stays under the dialog */
-  let outline = $state.raw<{ pos: number; text: string; flowchart: boolean } | null>(null)
+  let outline = $state.raw<{ pos: number; text: string; layout: DiagramLayout } | null>(null)
 
   function run(action: DiagramAction) {
     if (props.canEdit) smartArtCommand(props.mainEditor, action)
@@ -57,7 +59,7 @@
           (outline = {
             pos: hit.pos,
             text: outlineText(hit.diagram),
-            flowchart: isFlowchart(hit.diagram.layout),
+            layout: hit.diagram.layout,
           })}
         onpicture={props.onpicture ? () => choosePicture(hit) : undefined}
       >
@@ -85,7 +87,9 @@
     lang={props.lang}
     title={t('ribbonSmartArtOutline')}
     initial={outline.text}
-    inputLabel={t(outline.flowchart ? 'ribbonSmartArtOutlineFlow' : 'ribbonSmartArtOutlineMap')}
+    inputLabel={t(
+      isFlowchart(outline.layout) ? 'ribbonSmartArtOutlineFlow' : 'ribbonSmartArtOutlineMap',
+    )}
     multiline
     rows={12}
     selectOnOpen={false}
@@ -93,7 +97,11 @@
     valid={(text) => !!hit && canApplyAction(hit.diagram, hit.nodeId, { outline: text })}
     onSubmit={(text) => run({ outline: text })}
     onClose={() => (outline = null)}
-  />
+  >
+    {#snippet below(text, valid)}
+      <DiagramMermaid layout={outline!.layout} {text} {valid} label={smartArtLabel(t)} />
+    {/snippet}
+  </PromptModal>
 {/if}
 
 <style>

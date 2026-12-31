@@ -25,7 +25,10 @@ export const PAGE_PIXELS = 64 * 1024 * 1024
 /** a picture drawn up to this much larger than it was captured still looks sharp */
 export const SHARP = 1.15
 
-/** a layer's picture: the part of the page it covers (page px) and output px per page px */
+/**
+ * a layer's picture: the part of the page it covers (page px; 0 × 0: nothing of it is ever on
+ * the page, so it has none) and output px per page px
+ */
 interface LayerCapture {
   rect: Rect
   scale: number
@@ -78,11 +81,46 @@ function union(a: Rect | null, b: Rect): Rect {
   }
 }
 
-/** the bounds of a layer's rendered boxes with their overscan; null when there are none */
-export function extentOf(boxes: Rect[]): Rect | null {
+/** a node's rendered box, and how far past it its stroke is drawn (`strokeReach`), page px */
+export interface Box extends Rect {
+  reach?: number
+}
+
+/**
+ * The bounds of a layer's rendered boxes with their overscan; null when there are none. A
+ * stroke that reaches past the overscan widens its box; a thinner one lies in the overscan,
+ * which keeps the picture's place, and so its pixels, as they are without it.
+ */
+export function extentOf(boxes: Box[]): Rect | null {
   let out: Rect | null = null
-  for (const b of boxes) if (b.w > 0 || b.h > 0) out = union(out, b)
+  for (const b of boxes)
+    if (b.w > 0 || b.h > 0)
+      out = union(out, (b.reach ?? 0) > OVERSCAN ? grow(b, Math.ceil(b.reach!)) : b)
   return out && grow(out, OVERSCAN)
+}
+
+/**
+ * The most an SVG node's stroke is drawn past its box, page px, from its computed style: half
+ * its width, more at a mitred corner or a square cap; 0 without a stroke. `stretch`: page px
+ * per px of its own, which a non-scaling stroke leaves out.
+ */
+export function strokeReach(
+  s: Pick<
+    CSSStyleDeclaration,
+    | 'stroke'
+    | 'strokeWidth'
+    | 'strokeLinejoin'
+    | 'strokeMiterlimit'
+    | 'strokeLinecap'
+    | 'vectorEffect'
+  >,
+  stretch = 1,
+): number {
+  if (!s.stroke || s.stroke === 'none') return 0
+  const corner = s.strokeLinejoin === 'miter' ? parseFloat(s.strokeMiterlimit) || 4 : 1
+  const cap = s.strokeLinecap === 'square' ? Math.SQRT2 : 1
+  const k = s.vectorEffect === 'non-scaling-stroke' ? 1 : stretch
+  return ((parseFloat(s.strokeWidth) || 0) / 2) * Math.max(1, corner, cap) * k
 }
 
 /** the bounds of `r` mapped through `m` */
@@ -152,9 +190,13 @@ export function planCapture(
       shown[op.layer]!.push({ from: f.local, to, z, op })
     }
   })
-  // never on screen as a picture: the part of it on the page, as before
+  // never on screen as a picture: the part of it on the page. One that waits outside takes
+  // no px: forty of them, a page each, once shrank every other layer under the page cap
   const rects = meta.layers.map((_, i) =>
-    i === 0 ? page : (regions[i] ?? intersect(extents[i] ?? page, grow(page, OVERSCAN)) ?? page),
+    i === 0
+      ? page
+      : (regions[i] ??
+        intersect(extents[i] ?? page, grow(page, OVERSCAN)) ?? { x: 0, y: 0, w: 0, h: 0 }),
   )
   const wanted = rects.map((r, i) => (i === 0 ? 1 : layerCap(r, scale, zoom[i]!)))
   const base = rects.map((r, i) => r.w * r.h * scale * scale * (copies[i] ?? 1))
@@ -187,11 +229,13 @@ export function planCapture(
       const rect = intersect(mapRect(invert(op.matrix), grow(page, OVERSCAN)), extents[i] ?? page)
       if (!rect) continue
       const last = out.at(-1)
-      const sig = JSON.stringify(op)
-      // while its whole frame state holds still, one picture serves
+      const { boil } = op
+      const tint = layer.recolour ? undefined : op.tint
+      // while nothing the picture is taken from changes, one serves: the frame's op fades,
+      // clips, filters and strokes it
+      const sig = JSON.stringify([op.matrix, boil, tint])
       if (last?.to === from && sig === held) last.to = to
       else {
-        const { boil, tint } = op
         out.push({ from, to, rect, scale: scale * layerCap(rect, scale, z), boil, tint })
       }
       held = sig

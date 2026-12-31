@@ -105,6 +105,9 @@ export async function readChartAxes(
     const xml = prefixChart(new TextDecoder().decode(bytes))
     const plots = plotGroups(xml)
     const series = orderedSeries(xml)
+    // [Book.xlsx]Sheet!Name
+    const pivot = /<c:pivotSource>\s*<c:name>(?:\[[^\]]*\])?([^<]*)/.exec(xml)
+    if (pivot) chart.pivotSource = decodeXmlText(pivot[1]!)
     chart.seriesFixed = /<c:(?:errBars|trendline|dLbl|serAx)\b/.test(xml)
     if (series.length !== chart.series.length) {
       chart.seriesFixed = true

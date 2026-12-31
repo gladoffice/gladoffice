@@ -346,6 +346,8 @@
                   "sub808",
                   "fmBass",
                   "choir",
+                  "singer",
+                  "singerHigh",
                   "clap",
                   "shaker",
                   "tambourine",
@@ -425,6 +427,28 @@
             "maximum": 36,
             "not": {
               "const": 0
+            }
+          },
+          "tab": {
+            "type": "object",
+            "required": ["strings"],
+            "additionalProperties": false,
+            "properties": {
+              "strings": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 127
+                },
+                "minItems": 3,
+                "maxItems": 10
+              },
+              "capo": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              }
             }
           },
           "part": {

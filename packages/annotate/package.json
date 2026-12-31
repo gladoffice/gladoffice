@@ -1,0 +1,33 @@
+{
+  "name": "@gladoffice/annotate",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "Annotate for AI: the marks and pins a user draws over a page and hands to an AI, their bar and the annotations_read tool, for any editor that gives it a host (docs/spec/ai.md)",
+  "exports": {
+    "./AnnotateBar.svelte": "./src/AnnotateBar.svelte",
+    "./AnnotateLayer.svelte": "./src/AnnotateLayer.svelte",
+    "./draw": "./src/draw.ts",
+    "./host": "./src/host.ts",
+    "./payload": "./src/payload.ts",
+    "./report": "./src/report.svelte.ts",
+    "./state": "./src/state.svelte.ts",
+    "./tool": "./src/tool.ts"
+  },
+  "scripts": {
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
+  },
+  "dependencies": {
+    "@gladoffice/i18n": "*",
+    "@gladoffice/platform": "*",
+    "@gladoffice/ui": "*",
+    "lucide": "^1.48.0",
+    "svelte": "^5.61.1"
+  },
+  "devDependencies": {
+    "svelte-check": "^4.7.6",
+    "typescript": "~6.0.3",
+    "vite": "^7.3.7"
+  }
+}

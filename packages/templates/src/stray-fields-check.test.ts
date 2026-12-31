@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: MIT
 // A template's pages hold only the fields the reader keeps (docs/spec/editors/design.md, The
 // .glad file, Strict fields): the template validator names a field the reader would refuse.
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import type { Template } from '@gladoffice/artboard/types'
 import { droppedValueCheck, strayFieldCheck } from '../tools/stray-fields-check'
@@ -62,6 +67,21 @@ describe('stray fields in a template', () => {
     const t = template([stage()])
     Object.assign(t, { importance: 40, tags: ['a'], created: '2026-11-28T10:00:00Z' })
     expect(strayFieldCheck(t)).toEqual([])
+  })
+
+  it('the tool reads the folder TEMPLATES_DIR names', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'stray-fields-'))
+    try {
+      const t = template([{ ...shape, fx: 3 }])
+      writeFileSync(join(dir, 'website-x-g1.json'), JSON.stringify(t))
+      const tool = fileURLToPath(new URL('../tools/stray-fields-check.ts', import.meta.url))
+      const env = { ...process.env, TEMPLATES_DIR: dir }
+      const { status, stdout } = spawnSync('bun', [tool], { env, encoding: 'utf8' })
+      expect(stdout).toContain('website-x-g1.json: unknown field pages[0].elements[0].fx;')
+      expect(status).toBe(1)
+    } finally {
+      rmSync(dir, { recursive: true })
+    }
   })
 
   it('a long list is cut after five paths and counted', () => {

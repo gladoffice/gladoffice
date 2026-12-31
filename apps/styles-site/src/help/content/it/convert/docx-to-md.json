@@ -37,6 +37,9 @@
     },
     {
       "text": "Equazioni a sé stanti come LaTeX tra segni `$$`."
+    },
+    {
+      "text": "Note a piè di pagina e di chiusura, scritte come `[^1]` con il loro testo alla fine."
     }
   ],
   "changes": [

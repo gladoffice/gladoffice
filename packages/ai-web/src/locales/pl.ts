@@ -6,7 +6,7 @@ export default {
   notReady:
     'Zapisano ustawienia, ale asystent AI pozostanie wyłączony, dopóki test połączenia nie zakończy się pomyślnie.',
   byokNote:
-    'GladOffice nie oferuje własnego serwera AI, konta ani kredytów. Połączenie z wybranym dostawcą następuje tylko po naciśnięciu przycisku „Użyj tych ustawień”, „Przetestuj połączenie” lub „Wyślij”. Dostawca może pobierać opłaty za korzystanie z usługi.',
+    'GladOffice nie oferuje własnego serwera AI, konta ani kredytów. Z wybranym dostawcą łączą się tylko przyciski „Użyj tych ustawień”, „Przetestuj połączenie” i „Wyślij” oraz uruchomione przez ciebie polecenia AI. Dostawca może pobierać opłaty za korzystanie z usługi.',
   provider: 'Dostawca',
   customProvider: 'Własny zgodny z OpenAI',
   customBaseUrl: 'Bazowy adres URL własnego API',
@@ -26,9 +26,9 @@ export default {
   storageUnavailable:
     'Pamięć przeglądarki jest niedostępna. Klucze nadal mogą być używane w pamięci, jeśli jest to dozwolone.',
   savedRemembered:
-    'Zapisano w tej przeglądarce. Nic nie jest wysyłane, dopóki nie naciśniesz Wyślij lub Przetestuj połączenie.',
+    'Zapisano w tej przeglądarce. Nic nie jest wysyłane, dopóki nie naciśniesz Wyślij lub Przetestuj połączenie albo nie uruchomisz polecenia AI.',
   savedSession:
-    'Gotowe. Klucz jest przechowywany do zamknięcia lub przeładowania tej strony. Nic nie jest wysyłane, dopóki nie naciśniesz Wyślij lub Przetestuj połączenie.',
+    'Gotowe. Klucz jest przechowywany do zamknięcia lub przeładowania tej strony. Nic nie jest wysyłane, dopóki nie naciśniesz Wyślij lub Przetestuj połączenie albo nie uruchomisz polecenia AI.',
   sessionNotStored:
     'Gotowe na tę sesję. Nowy klucz nie został zapisany, ale wcześniej zapisany klucz może pozostać w pamięci przeglądarki i wrócić po przeładowaniu. Aby go usunąć, wyczyść dane tej witryny w ustawieniach przeglądarki.',
   saveFailed: 'Nie udało się zapisać ustawień.',
@@ -79,7 +79,7 @@ export default {
   storageUnavailableDesktop:
     'Systemowy pęk kluczy jest niedostępny. Klucze nadal mogą być używane w pamięci.',
   savedRememberedDesktop:
-    'Zapisano w systemowym pęku kluczy. Nic nie jest wysyłane, dopóki nie naciśniesz Wyślij lub Przetestuj połączenie.',
+    'Zapisano w systemowym pęku kluczy. Nic nie jest wysyłane, dopóki nie naciśniesz Wyślij lub Przetestuj połączenie albo nie uruchomisz polecenia AI.',
   sessionNotStoredDesktop:
     'Gotowe na tę sesję. Nowy klucz nie został zapisany, ale wcześniej zapisany klucz może pozostać w systemowym pęku kluczy i wrócić po ponownym uruchomieniu. Aby go usunąć, usuń wpis GladOffice w aplikacji pęku kluczy.',
   forgetPartialDesktop:
@@ -97,7 +97,7 @@ export default {
   storageUnavailableMobile:
     'Bezpieczny magazyn na tym urządzeniu jest niedostępny. Klucze nadal mogą być używane w pamięci.',
   savedRememberedMobile:
-    'Zapisano w bezpiecznym magazynie tego urządzenia. Nic nie jest wysyłane, dopóki nie naciśniesz Wyślij lub Przetestuj połączenie.',
+    'Zapisano w bezpiecznym magazynie tego urządzenia. Nic nie jest wysyłane, dopóki nie naciśniesz Wyślij lub Przetestuj połączenie albo nie uruchomisz polecenia AI.',
   sessionNotStoredMobile:
     'Gotowe na tę sesję. Nowy klucz nie został zapisany, ale wcześniej zapisany klucz może pozostać na tym urządzeniu i wrócić po ponownym uruchomieniu. Aby go usunąć, wyczyść dane aplikacji GladOffice w ustawieniach urządzenia.',
   forgetPartialMobile:
@@ -226,4 +226,6 @@ export default {
   unlockWrong: 'Nieprawidłowe hasło szyfrujące.',
   unlockButton: 'Odblokuj',
   unlockCancel: 'Anuluj',
+  problem_quota:
+    'Na koncie u tego dostawcy nie ma już środków ani limitu. Sprawdź swój plan i saldo u dostawcy.',
 } satisfies AiPanelStrings

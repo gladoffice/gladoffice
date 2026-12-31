@@ -6,7 +6,7 @@ import { t } from '@/app/i18n.svelte';
 import type { ActionMenuEntry } from '@/web-svelte/action-menu-entry';
 import { A4 } from '@/engine/pdfium/create';
 import type { PdfDocument } from '@/engine/pdfium/document';
-import { chunkRanges, insertBlankPages } from '@/engine/pdfium/pages';
+import { chunkRanges, copiesLoseFields, insertBlankPages } from '@/engine/pdfium/pages';
 import { notCopied, type NotCopied } from '@/engine/pdfium/not-copied';
 import type { PaperSize } from '@/engine/pdfdoc/page-tools-size';
 import {
@@ -204,9 +204,13 @@ export const pageActions = {
     return runNamedOp('crop', [indices, null], onPages(indices), sourceGuard(guard, 'modify'));
   },
 
-  duplicate(indices: number[], guard: SourcePageGuard = {}) {
-    if (!indices.length) return Promise.resolve(false);
-    return runNamedOp('duplicate', [indices], onPages(indices), sourceGuard(guard));
+  async duplicate(indices: number[], guard: SourcePageGuard = {}) {
+    if (!indices.length) return false;
+    const { doc } = documentStore.getState();
+    const isFixed = !!doc && copiesLoseFields(doc, indices);
+    const ok = await runNamedOp('duplicate', [indices], onPages(indices), sourceGuard(guard));
+    if (ok && isFixed) showToast(t('pageTools.formsHint'), 'info');
+    return ok;
   },
 
   async reorder(order: number[], guard: SourcePageGuard = {}) {

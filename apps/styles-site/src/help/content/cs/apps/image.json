@@ -65,12 +65,12 @@
     {
       "glyph": "scan-text",
       "title": "Rozpoznat text (OCR)",
-      "text": "Příkaz **Obrázek › Rozpoznat text (OCR)…** přečte text ve výběru nebo v celém obrázku v jednom z 21 jazyků; angličtinu rozpozná vždy také. Výsledek zkopírujete jedním kliknutím. Volba **Přidat jako textové vrstvy** vytvoří pro každý řádek upravitelnou textovou vrstvu nad původním obrázkem na stejném místě. Zvolený jazyk se uloží a předvyplní se i v OCR aplikace PDF."
+      "text": "Příkaz **Obrázek › Rozpoznat text (OCR)…** přečte text ve výběru nebo v celém obrázku v jednom z 21 jazyků; angličtinu rozpozná vždy také. Výsledek zkopírujete jedním kliknutím. Volba **Přidat jako textové vrstvy** vytvoří pro každý řádek upravitelnou textovou vrstvu nad původním obrázkem na stejném místě. **Rozpoznat písmo** pojmenuje nejpodobnější písma GladOffice pro daný řádek a **Nahradit upravitelným textem** zamaluje vytištěný řádek a znovu ho vysází jako skutečný text. Zvolený jazyk se uloží a předvyplní se i v OCR aplikace PDF."
     },
     {
       "glyph": "move",
       "title": "Přesouvání a zarovnávání vrstev",
-      "text": "S nástrojem Přesun vyberete stisknutím tu vrstvu, která má pod ukazatelem viditelný pixel a je ze všech takových vrstev nejvýš. Bez uvolnění tlačítka ji rovnou přetáhnete. Chcete-li místo ní přesunout aktivní vrstvu, podržte Ctrl (na Macu ⌘). Máte-li výběr, tažením přesouváte vybrané pixely. Jemný obrys naznačuje, kterou vrstvu byste kliknutím vybrali. Obsah aktivní vrstvy ohraničuje rámeček s úchyty: tažením za stranu nebo roh změníte velikost, tažením těsně vně rohu obsah otočíte. S klávesou Shift táhnete vodorovně, svisle nebo pod úhlem 45°. Při tažení s klávesou Alt (na Macu Option) přesouváte kopii. Dvojím kliknutím na text jej otevřete k úpravám. Šest tlačítek **Zarovnat** zarovná vrstvu k výběru, nebo k plátnu, pokud není nic vybráno."
+      "text": "S nástrojem Přesun vyberete stisknutím tu vrstvu, která má pod ukazatelem viditelný pixel a je ze všech takových vrstev nejvýš. Bez uvolnění tlačítka ji rovnou přetáhnete. Chcete-li místo ní přesunout aktivní vrstvu, podržte Ctrl (na Macu ⌘). Máte-li výběr, tažením přesouváte vybrané pixely. Jemný obrys naznačuje, kterou vrstvu byste kliknutím vybrali. Obsah aktivní vrstvy ohraničuje rámeček s úchyty: tažením za stranu nebo roh změníte velikost, tažením těsně vně rohu obsah otočíte. S klávesou Shift táhnete vodorovně, svisle nebo pod úhlem 45°. Při tažení s klávesou Alt (na Macu Option) přesouváte kopii. Dvojím kliknutím na text jej otevřete k úpravám. Šest tlačítek **Zarovnat** zarovná vrstvu k výběru, nebo k plátnu, pokud není nic vybráno. Kliknutím s Ctrl nebo Shift v panelu Vrstvy vyberete několik vrstev a přesunete, zarovnáte nebo rozmístíte je společně. Části přesunuté mimo plátno zůstávají zachované a **Obrázek › Zobrazit vše** je znovu ukáže."
     },
     {
       "glyph": "clipboard-paste",
@@ -85,7 +85,7 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Úpravy barev a filtry",
-      "text": "Nabídka Obrázek obsahuje volby Jas a kontrast, Odstín a sytost, Křivky, Úrovně, Vyvážení barev, Černobílý, Fotografický filtr, Míchání kanálů, Selektivní barva, Teplota a odstín, HSL podle barvy, Práh, Mapovat na přechod, Invertovat barvy a Odbarvit. Výsledek vidíte hned v náhledu. Většinu těchto úprav můžete také použít jako vrstvy úprav a později je změnit. V nabídce Filtr najdete rozostření, doostření neostrou maskou, horní propust, šum, medián, pixelizaci, reliéf a hledání hran. Každý číselný posuvník na liště voleb i v oknech úprav, filtrů a stylu vrstvy má číselné pole, ve kterém je vidět i jednotka. Zadejte hodnotu nebo použijte posuvník, který se pod polem zobrazuje, když je pole aktivní."
+      "text": "Nabídka Obrázek obsahuje volby Jas a kontrast, Odstín a sytost, Křivky, Úrovně, Vyvážení barev, Černobílý, Fotografický filtr, Míchání kanálů, Selektivní barva, Teplota a odstín, HSL podle barvy, Práh, Mapovat na přechod, Invertovat barvy a Odbarvit. Výsledek vidíte hned v náhledu. Většinu těchto úprav můžete také použít jako vrstvy úprav a později je změnit. V nabídce Filtr najdete rozostření, doostření neostrou maskou, šum, pixelizaci a efekty jako Průnik světla, Halace, Polotón, Glitch, Skica tužkou a Komiks. **Fotostyly…** nabízejí asi dvacet filmových a barevných přednastavení s posuvníkem **Množství** a **Uložit jako můj vzhled…** uchová přednastavení s nastaveným množstvím v části Moje vzhledy. Každý číselný posuvník na liště voleb i v oknech úprav, filtrů a stylu vrstvy má číselné pole, ve kterém je vidět i jednotka. Zadejte hodnotu nebo použijte posuvník, který se pod polem zobrazuje, když je pole aktivní."
     },
     {
       "glyph": "type",
@@ -101,6 +101,16 @@
       "glyph": "images",
       "title": "Knihovna obrázků",
       "text": "Příkazem Soubor › Nový z knihovny obrázků… můžete v knihovně GladOffice hledat podle tématu, stylu nebo barvy či procházet tematické skupiny a vybraný obrázek otevřít na nové kartě. Tlačítko **Knihovna obrázků** i příkaz Obrázek › Vložit z knihovny obrázků vloží obrázek jako novou vrstvu."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Zvětšení a čištění fotek na vašem zařízení",
+      "text": "**Chytré zvětšení a vylepšení…** v nabídce Obrázek zvětší obrázek s ostrými hranami a **Chytré odšumění…** v nabídce Filtr odstraní šum z tmavé fotografie. Obě funkce používají modely běžící na vašem zařízení, které se stáhnou jednou z vlastního webu GladOffice: asi 2,4 MB pro zvětšení a asi 54 MB pro odšumění."
+    },
+    {
+      "glyph": "lasso",
+      "title": "Generativní výplň s vlastním poskytovatelem AI",
+      "text": "Po připojení OpenAI nebo Google Gemini vyberte oblast, zvolte **Úpravy › Generativní výplň…** a popište, co tam má být. Popis a část obrázku kolem výběru se odešlou tomuto poskytovateli, který vám to účtuje. Výsledkem je nová vrstva, takže obrázek pod ní zůstane beze změny."
     }
   ],
   "sections": [
@@ -137,7 +147,7 @@
           "text": "AVIF a bezeztrátový WebP se ve všech prohlížečích zapisují vestavěnými kodéry. Ztrátový WebP používá kodér prohlížeče."
         },
         {
-          "text": "Formát [PSD](formats/psd) zapíše všechny tyto prvky zpět, text jako textové vrstvy aplikace Photoshop a tvary jako vektorové vrstvy tvarů. Pro ostatní programy přidá sloučenou kopii. Stín textu se uloží pouze do jeho pixelů, takže po opětovném otevření už v nastavení textu není. GIF, PNG a WebP mohou zachovat animaci. Ostatní formáty obrázek sloučí do jedné vrstvy."
+          "text": "Formát [PSD](formats/psd) zapíše všechny tyto prvky zpět, text jako textové vrstvy aplikace Photoshop a tvary jako vektorové vrstvy tvarů. Pro ostatní programy přidá sloučenou kopii. Stín textu se při otevření souboru zde vrátí jako nastavení; ve Photoshopu je součástí pixelů textu. GIF, PNG a WebP mohou zachovat animaci. Ostatní formáty obrázek sloučí do jedné vrstvy."
         },
         {
           "text": "[GIF](formats/gif) zachová prodlevy snímků a počet opakování animace. Každý snímek má 16 až 256 barev, případně s rozkladem barev. Uložením statického GIF se vrstvy sloučí, pokud nenastavíte prodlevu snímku. Soubor › Exportovat vrstvy jako obrázky… uloží každou obrazovou vrstvu jako PNG do jednoho ZIPu."
@@ -179,7 +189,7 @@
       "h2": "Omezení",
       "list": [
         {
-          "text": "Editor pracuje s 8 bity na barevný kanál. 16bitový PNG, TIFF nebo PSD se otevře s 8 bity."
+          "text": "Editor zobrazuje a maluje s 8 bity na barevný kanál. 16bitový PNG nebo TIFF se přesto uloží se 16 bity, pokud jsou jedinými změnami vrstvy úprav Jas a kontrast, Úrovně, Křivky, Invertovat barvy nebo Teplota a odstín; jakákoli jiná úprava dá 8 bitů a při otevření souboru to oznámí upozornění. 16bitový PSD se otevře s 8 bity."
         },
         {
           "text": "Změněný JPEG, PNG, WebP nebo PSD si ponechá údaje fotoaparátu a polohu, i když ho uložíte do jiného z těchto formátů. Kopie bez nich vytvoříte přes Soubor › Hromadný převod…. Barvy se převedou do sRGB; barevný profil si ponechají jen soubory PSD a TIFF. Nezměněný obrázek se uloží stejně jako původní soubor."

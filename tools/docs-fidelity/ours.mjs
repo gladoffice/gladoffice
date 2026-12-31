@@ -31,13 +31,17 @@ function readLayout() {
   const wrap = document.querySelector('.page-wrap')
   if (!wrap) return null
   const wr = wrap.getBoundingClientRect()
+  /** @type {HTMLElement | null} */
   const zoomEl = document.querySelector('.doc-zoom')
   const zoom = (zoomEl && parseFloat(getComputedStyle(zoomEl).zoom)) || 1
   const paper = wrap.querySelector('.doc-page')
   const paperRect = paper ? paper.getBoundingClientRect() : wr
   const paperX = (paperRect.left - wr.left) / zoom
-  const pageW = parseFloat(zoomEl?.style.getPropertyValue('--page-w')) || paperRect.width / zoom
-  const gaps = Array.from(wrap.querySelectorAll('.page-gap:not(.page-gap-carry), .page-gap-cut'))
+  const pageW =
+    parseFloat(zoomEl?.style.getPropertyValue('--page-w') ?? '') || paperRect.width / zoom
+  /** @type {NodeListOf<HTMLElement>} */
+  const turns = wrap.querySelectorAll('.page-gap:not(.page-gap-carry), .page-gap-cut')
+  const gaps = Array.from(turns)
     .map((g) => {
       const r = g.getBoundingClientRect()
       const cs = getComputedStyle(g)
@@ -54,6 +58,7 @@ function readLayout() {
     .sort((p, q) => p.top - q.top)
   const pages = []
   // pages of differing widths each paint their own sheet; the shared paper is as wide as the widest
+  /** @type {HTMLElement | null} */
   const sheet = wrap.querySelector(':scope > .page-sheets > .page-sheet')
   let geom = sheet
     ? { left: parseFloat(sheet.style.left) - paperX, width: parseFloat(sheet.style.width) }
@@ -77,7 +82,7 @@ function readLayout() {
 
 /** In the editor's frame: every word above `maxY` with its box in px of the unzoomed `.page-wrap`. */
 function readWords({ limit, maxY }) {
-  const wrap = document.querySelector('.page-wrap')
+  const wrap = /** @type {Element} */ (document.querySelector('.page-wrap'))
   const wr = wrap.getBoundingClientRect()
   const zoomEl = document.querySelector('.doc-zoom')
   const zoom = (zoomEl && parseFloat(getComputedStyle(zoomEl).zoom)) || 1
@@ -85,7 +90,7 @@ function readWords({ limit, maxY }) {
   const range = document.createRange()
   const walker = document.createTreeWalker(wrap, NodeFilter.SHOW_TEXT)
   for (let node = walker.nextNode(); node && words.length < limit; node = walker.nextNode()) {
-    const text = node.nodeValue
+    const text = node.nodeValue ?? ''
     if (
       !/\S/.test(text) ||
       node.parentElement?.closest(
@@ -111,8 +116,8 @@ function readWords({ limit, maxY }) {
 
 /** Scrolls the editor so page `top` (px of the unzoomed paper) is `pad` below the canvas top; resolves with the page's box in the frame's viewport. */
 function scrollToPage({ top, left, width, height, pad }) {
-  const wrap = document.querySelector('.page-wrap')
-  const scroller = document.querySelector('.editor-scroll')
+  const wrap = /** @type {Element} */ (document.querySelector('.page-wrap'))
+  const scroller = /** @type {Element} */ (document.querySelector('.editor-scroll'))
   const zoomEl = document.querySelector('.doc-zoom')
   const zoom = (zoomEl && parseFloat(getComputedStyle(zoomEl).zoom)) || 1
   const wr = wrap.getBoundingClientRect()
@@ -222,6 +227,8 @@ export async function openInEditor(context, file, { url, signal, timeout }) {
 /**
  * Waits until the layout signature (document height, page turns, status text, fonts, pictures)
  * stays the same for `quiet` ms. Resolves with whether it did before `timeout`.
+ * @param {import('playwright').Frame} frame
+ * @param {{ quiet?: number, timeout?: number, signal?: AbortSignal }} [options]
  */
 export async function waitSettled(frame, { quiet = 1500, timeout = 60_000, signal } = {}) {
   const t0 = Date.now()
@@ -273,7 +280,8 @@ export async function captureDocument(
   }
   // an editor that opens with a box selected draws its handles and anchor mark: drop focus and the pointer
   await frame.evaluate(() => {
-    document.activeElement?.blur?.()
+    const focused = /** @type {HTMLElement | null} */ (document.activeElement)
+    focused?.blur?.()
     getSelection()?.removeAllRanges()
   })
   await page.mouse.move(1, 1)

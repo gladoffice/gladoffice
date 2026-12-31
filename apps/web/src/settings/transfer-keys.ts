@@ -86,6 +86,8 @@ export const LOCAL_KEYS: Record<Exclude<Category, 'ai' | 'updates'>, readonly Ke
     'gladoffice.ebook.readerState',
     // Generate a picture: the model id chosen for each provider
     /^gladoffice\.ai\.pictureModel:[a-z]+$/,
+    // Translate document: the terms
+    'gladoffice.translate.terms',
   ],
   offline: ['gladoffice.shell.offlineMode', /^gladoffice\.shell\.openWith:[a-z0-9]+$/],
 }
@@ -105,6 +107,8 @@ export const EXCLUDED_KEYS: readonly Key[] = [
   // AI provider keys and endpoints, in the browser and the desktop keychain
   'gladoffice.ai.configuration',
   'ai-configuration',
+  // the GitHub token of Publish (publish-site.md, 7)
+  'gladoffice.publish.githubToken',
   // the AI settings revision older builds kept: this browser's own
   'gladoffice.ai.revision',
   // grants the app was given

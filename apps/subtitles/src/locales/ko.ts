@@ -82,7 +82,7 @@ export default {
   noWaveform: '이 파일의 파형이 없습니다',
   mediaFailed: '브라우저에서 {name}을(를) 재생할 수 없습니다.',
   cannotOpen: '{name}은(는) 자막으로 읽을 수 없습니다.',
-  cannotOpenLine: '{name} cannot be read as subtitles: line {line} is not valid XML.',
+  cannotOpenLine: '{name} 파일을 자막으로 읽을 수 없습니다. {line}행이 올바른 XML이 아닙니다.',
   badTimes:
     '{count, plural, other {#개 줄의 시간을 읽을 수 없습니다. 해당 줄은 파일에 그대로 남습니다.}}',
   encoding: '다른 인코딩으로 다시 열기',
@@ -102,7 +102,7 @@ export default {
   loss_metadata: '파일 세부 정보',
   loss_markup: '기울임꼴, 굵게, 밑줄',
   loss_characters: '텍스트의 중괄호와 백슬래시',
-  loss_emptyCues: 'cues without text',
+  loss_emptyCues: '텍스트가 없는 자막',
   loss_lineBreaks: '자막 안의 줄 바꿈',
   loss_overlaps: '겹치는 자막의 끝 시간',
   loss_precision: '밀리초',

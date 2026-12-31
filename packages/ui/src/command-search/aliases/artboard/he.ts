@@ -48,6 +48,7 @@ export default {
   'toolbar.image.Filters':
     'מסנני תמונה, תיקון צבע, בהירות, ניגודיות, רוויה, טשטוש, ספיה, גוני אפור',
   'toolbar.image.Crop to shape': 'חיתוך לפי צורה, חיתוך עגול, תמונה בעיגול, מסכת חיתוך',
+  'toolbar.image.Smart Upscale': 'שיפור איכות, רזולוציית־על, חידוד, הגדלת תמונה',
   'toolbar.image.Remove background': 'מחיקת רקע, רקע שקוף, בידוד הנושא',
   'toolbar.image.Radius': 'פינות מעוגלות, עיגול פינות, רדיוס פינה',
   'panel.status.Pages': 'תמונות ממוזערות של דפים, רשימת דפים, הצגת דפים, הסתרת דפים',

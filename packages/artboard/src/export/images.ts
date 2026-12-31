@@ -39,8 +39,14 @@ export async function importImageFile(
   const ctx = canvas.getContext('2d')!
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
   bitmap.close()
-  const isPhoto = file.type === 'image/jpeg' || file.type === 'image/webp'
-  const src = canvas.toDataURL(isPhoto ? 'image/jpeg' : 'image/png', 0.9)
+  const type = ['image/jpeg', 'image/webp'].includes(file.type) ? file.type : 'image/png'
+  let src = canvas.toDataURL(type, 0.9)
+  // a browser that writes no WebP gives a PNG: many times larger for a photo, needed for a cut-out
+  if (type === 'image/webp' && !src.startsWith('data:image/webp')) {
+    const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height)
+    if (data.every((value, i) => i % 4 !== 3 || value === 255))
+      src = canvas.toDataURL('image/jpeg', 0.9)
+  }
   return { src, aspect, width: canvas.width, height: canvas.height }
 }
 

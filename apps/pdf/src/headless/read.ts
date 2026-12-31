@@ -52,6 +52,29 @@ function entry(page: number, field: FormField): PdfFieldEntry {
   };
 }
 
+/**
+ * The texts of a PDF for `pdf_texts_write` (docs/spec/translate-document.md, Outside agents), of
+ * all pages or of `pages`, the paragraphs that cannot be translated and the pages whose text
+ * cannot be read; pages from 1.
+ */
+export async function readPdfFileTexts(bytes: Uint8Array, pages?: number[], password?: string) {
+  const { readPdfTexts } = await import('../engine/translate');
+  const doc = await PdfDocument.open(bytes, password);
+  try {
+    const { texts, kept, notRead } = readPdfTexts(
+      doc,
+      pages?.map((page) => page - 1),
+    );
+    return {
+      texts: texts.map(({ id, page, text }) => ({ id, page: page!, text })),
+      ...(kept.length ? { kept: kept.map(({ page, text }) => ({ page, text })) } : {}),
+      notRead: notRead.map((index) => index + 1),
+    };
+  } finally {
+    doc.dispose();
+  }
+}
+
 /** The Info of a PDF file (docs/spec/pdf-agent.md, Info), its empty fields left out. */
 export async function readPdfFileInfo(bytes: Uint8Array, password?: string): Promise<PdfInfo> {
   const doc = await PdfDocument.open(bytes, password);

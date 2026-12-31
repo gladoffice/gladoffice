@@ -34,6 +34,9 @@
     },
     {
       "text": "Název, autoři a jazyk ve vlastnostech PDF."
+    },
+    {
+      "text": "Obsah jako záložky PDF a odkazy, na které lze klikat."
     }
   ],
   "changes": [
@@ -42,9 +45,6 @@
     },
     {
       "text": "Každá stránka je také uložena jako obrázek přibližně při 192 dpi, což zvětšuje soubor."
-    },
-    {
-      "text": "Obsah knihy se nezmění na záložky PDF a odkazy nejsou klikatelné."
     }
   ],
   "faq": [

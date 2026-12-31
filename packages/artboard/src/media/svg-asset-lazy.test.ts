@@ -30,7 +30,12 @@ const staticImporters = (module: string) =>
     .map(({ file }) => file)
 
 it('the converter loads only when an asset is inserted, the swatch controls only when one is selected', () => {
-  expect(staticImporters('svg-asset-native')).toEqual(['media/svgAssets.ts'])
+  expect(staticImporters('svg-asset-native').sort()).toEqual([
+    'media/svg-asset-motion.ts',
+    'media/svgAssets.ts',
+  ])
+  // the motions' code comes with an insert that asks for one, or the Motion menu's first opening
+  expect(staticImporters('svg-asset-motion')).toEqual([])
   expect(staticImporters('svgAssets')).toEqual([])
   // the places that insert one reach it with a dynamic import
   const dynamic = sources.filter(({ text }) => /import\('[./]+(?:media\/)?svgAssets'\)/.test(text))
@@ -44,6 +49,9 @@ it('the converter loads only when an asset is inserted, the swatch controls only
   // the swatch controls and the recolour rule load with it, never with the toolbar
   expect(staticImporters('AssetSwatches.svelte')).toEqual(['media/svgAssets.ts'])
   expect(staticImporters('assetSwatches')).toEqual(['components/toolbar/AssetSwatches.svelte'])
+  expect(staticImporters('AssetMotionMenu.svelte')).toEqual([
+    'components/toolbar/AssetSwatches.svelte',
+  ])
   const toolbar = sources.find(({ file }) => file === 'components/toolbar/ContextToolbar.svelte')!
   expect(toolbar.text).not.toMatch(
     /from '[^']*(?:AssetSwatches\.svelte|assetSwatches|ui\/swatches)'/,

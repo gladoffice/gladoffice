@@ -138,6 +138,15 @@ function betweenHolds({ holds = [] }: PlannedPage, from: number, to: number) {
   return cuts.slice(1).map((end, k) => ({ from: cuts[k]!, to: end }))
 }
 
+/** a sound that began before the video does (`planPart`): what is left of it */
+function begun(s: PlannedSound): PlannedSound[] {
+  if (s.start >= 0) return [s]
+  const duration = s.duration === undefined ? undefined : s.duration + s.start
+  if (duration !== undefined && duration <= 0) return []
+  const offset = s.offset - s.start * (s.rate ?? 1)
+  return [{ ...s, start: 0, offset, fadeIn: 0, ...(duration !== undefined ? { duration } : {}) }]
+}
+
 /**
  * Every sound of the video `plan` of `doc`: effect sounds at their steps' starts,
  * transition sounds at their pages' starts, clips with a Play command (a page's
@@ -243,7 +252,7 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
         }),
       )
     }
-  return out.sort((a, b) => a.start - b.start)
+  return out.flatMap(begun).sort((a, b) => a.start - b.start)
 }
 
 /** the plan plays every shown page of the document, in order */

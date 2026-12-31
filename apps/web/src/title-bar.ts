@@ -4,8 +4,9 @@
 
 /**
  * The desktop app's window frame: `own` on Windows and Linux, where the window has no
- * native title bar and the bar ends in its own window buttons; `mac` on macOS, where the
- * traffic lights sit over the bar; undefined in a browser and in the phone app.
+ * native title bar and the bar ends in its own window buttons, unless the system draws them
+ * over it (Windows, the overlay below); `mac` on macOS, where the traffic lights sit over the
+ * bar; undefined in a browser and in the phone app.
  */
 type WindowFrame = 'own' | 'mac' | undefined
 
@@ -14,7 +15,7 @@ export function windowFrame(app: string | undefined, userAgent: string): WindowF
   return /Macintosh|Mac OS X/.test(userAgent) ? 'mac' : 'own'
 }
 
-/** `navigator.windowControlsOverlay` (Chromium and Edge, an installed app). */
+/** `navigator.windowControlsOverlay` (Chromium and Edge, an installed app; Electron on Windows). */
 export interface ControlsOverlay extends EventTarget {
   readonly visible: boolean
   getTitlebarAreaRect(): { x: number; width: number; height: number }

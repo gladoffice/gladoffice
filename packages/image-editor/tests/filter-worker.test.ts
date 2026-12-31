@@ -9,6 +9,7 @@ import { loadFilter, openFilter, type FilterValues } from '../src/filters/filter
 import { runFilter, type FilterRequest } from '../src/filters/filter.worker'
 import type { Pixels } from '../src/pixels'
 import type { ToolContext } from '../src/tools/context'
+import type { Box } from '../src/transform'
 import { at, solid, stubBrowser } from './harness'
 
 class FakeWorker {
@@ -77,7 +78,8 @@ function setup() {
     percent: (share: number) => `${Math.round(share * 100)}%`,
     cancellable: () => (job = new AbortController()).signal,
     // what the canvas shows at the edge when it redraws
-    recomposite: () => drawn.push(at(doc.layer.pixels, 19, 1)[0]!),
+    recomposite: (_: unknown, source = (box: Box) => doc.flattenBox(box)) =>
+      drawn.push(source([19, 1, 20, 2]).data[0]!),
     dialog: (_: unknown, p: Props) => (props = p),
   } as unknown as ToolContext
   return { doc, notices, drawn, ctx, props: () => props!, job: () => job }

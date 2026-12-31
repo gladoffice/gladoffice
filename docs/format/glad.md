@@ -280,7 +280,7 @@ times its minified size).
 | `captions`    | no | a video's captions, at most 2000 cues (below) |
 | `film`        | no | a video's motion blur, grade and grain ([docs/spec/motion/film-post.md](../spec/motion/film-post.md)) |
 | `colorScheme` | no | the light and dark colour schemes by role ([docs/spec/editors/design-styles.md](../spec/editors/design-styles.md), Light and dark colours) |
-| `site`        | no | a website's settings: `title`, `description`, `shareImage`, `favicon`, `lang`, `url`, `form`, `standardPages` (`{article?: true, lists?: true}`: the standard pages that are on; absent: both off) |
+| `site`        | no | a website's settings: `title`, `description`, `shareImage`, `favicon`, `lang`, `url`, `form`, `standardPages` (`{article?: true, lists?: true}`: the standard pages that are on; absent: both off), `publish` (minor 1: where the site was last published, an entry for each target, [docs/spec/publish-site.md](../spec/publish-site.md); `cloudflare`: `{account, name, address?}`, the account and the Worker; `github`: `{repository, branch?, folder?, astro?: true, actions?: true}`; a malformed entry is dropped) |
 | `fonts`       | no | embedded fonts: `embed`, `scope`, `families` and `files` (Embedded fonts, below) |
 | `info`        | no | Document properties › Info: the common metadata and `subject`, `category`, `company` (Info, below) |
 | `app`         | no | GladOffice's own fields (App fields, below) |
@@ -339,7 +339,8 @@ Record a talk). Every time in `recording` is ms on the recording's own clock, fr
   other audio) entry played from its start at `at` for `duration`; absent when none was kept.
 - `camera`: the speaker's picture: `clips` as the voice's, their `src` a `.webm` or `.mp4` entry; `corner`:
   `top-left`, `top-right`, `bottom-left` or `bottom-right` (absent); `size`: `small`, `medium` (absent) or
-  `large`; `shape`: `rectangle` (absent) or `round`; `hidden`: the ids of the pages shown without it.
+  `large`; `shape`: `rectangle` (absent), `round`, `hexagon` or `heart`; `place`: `[x, y]`, 0 to 1, in place of
+  a corner: how far right and down it is, as shares of the room the slide leaves it; `hidden`: the ids of the pages shown without it.
 - `slides`: each slide as it came on show, in order of time, a slide as often as it was shown:
   `{page, at, back?, zoom?, clicks?, on?}`. `page` is the page id (one no longer in the file is skipped by
   a reader, the slide before it staying); `back: true` shows it finished,
@@ -407,7 +408,7 @@ A page file holds one page:
 | `transition`   | no | how the page enters in a show or a video: `{effect, duration, params?}` |
 | `transitionSound` | no | the sound the page plays when it appears |
 | `advanceAfter` | no | milliseconds before the show moves on by itself; a video scene's exact length |
-| `camera`       | no | a camera move over the page: `{move, amount?, duration?, direction?}` |
+| `camera`       | no | a camera move over the page: `{move, amount?, duration?, direction?}`, `move` one of `drift`, `push-in`, `pull-out`, `depth-parallax` and `rack-focus` |
 | `flyThrough`        | no | a website page's fly-through, as the document's, its stops keyed by the section group's element id ([docs/spec/fly-through.md](../spec/fly-through.md), 1) |
 | `backgroundImage` | no | a picture over `background` |
 | `grain`        | no | a print texture over the page |
@@ -494,13 +495,16 @@ A diagram: a group with `diagram` (minor 1) is a SmartArt diagram. `diagram` is
 `{layout, nodes}`: `layout` is one of `basic-list`, `vertical-bullet-list`,
 `basic-process`, `chevron-process`, `basic-cycle`, `org-chart`, `basic-pyramid`,
 `basic-matrix`, `basic-venn`, `radial`, `mind-map`, `flowchart-down` and `flowchart-right`, and
-`nodes` is the outline in order, 1 to 500 of `{id, text, level, picture?, kind?, label?, links?}`.
+`nodes` is the outline in order, 1 to 500 of `{id, text, level, picture?, kind?, label?, links?, collapsed?}`.
 `level` is 0 for a top-level node, at most 32; a node's parent is the nearest earlier node one
-level up. The last three fields are a flowchart's: `kind` is `start`, `decision` or `end`
+level up. `collapsed: true` hides what is below a mind map's or a flowchart's node: the children that
+draw it are `hidden`. `kind`, `label` and `links` are a flowchart's: `kind` is `start`, `decision` or `end`
 (absent: a step), `label` the text on the link into the node, `links` at most 20 of
 `{to, label?}`, links to other nodes by id ([docs/spec/diagrams.md](../spec/diagrams.md)).
 `diagramParts` maps a child's id to the id of the node it draws, to `label:<node>` or
-`link:<node>><target>` for the text on a link, or to `""` for a connector; a child it does not
+`link:<node>><target>` for the text on a link, to `more:<node>` for the number of nodes a
+collapsed one hides, to `line:<node>` for the line into a node or
+`line:<node>><target>` for another one, or to `""` for a line of the other layouts; a child it does not
 name is the user's own. The
 children are ordinary elements, so a reader that only draws may ignore both fields
 ([docs/spec/smartart.md](../spec/smartart.md)).
@@ -949,7 +953,7 @@ Each JSON file exactly as GladOffice writes it (Layout, above). `document.json`:
 
 The version is `schema`, the major version, 6, and `minor`, the minor version (absent: 0;
 GladOffice writes it only above 0). This version of the format is schema 6, minor 1. The
-rule, the same for all five GladOffice formats, is in
+rule, the same for all strict GladOffice formats, is in
 [README.md](README.md) (Versions and extensions):
 
 - A file of a higher major is refused as a whole with the `newer_format` error of every
@@ -961,7 +965,7 @@ rule, the same for all five GladOffice formats, is in
 - A writer writes the lowest minor the file actually uses (README.md, Versions and
   extensions). GladOffice writes `"minor": 1` when the document has a field minor 1 brought
   (a page's `fold` or `hidesGraphics`, a slide's `timeline`, a deck's `recording`, a group's `diagram` or
-  `diagramParts`, an animation's `pptxPreset`, a layout's `copyOf`, a media element's `clip.still`) and leaves `minor` out
+  `diagramParts`, an animation's `pptxPreset`, a layout's `copyOf`, a media element's `clip.still`, a website's `site.publish`) and leaves `minor` out
   otherwise. The JSON Schema does not check this, and the reader opens a file with one of these
   fields and no `minor`.
 - A file of schema 6 and a higher minor opens: the reader drops the fields it does not

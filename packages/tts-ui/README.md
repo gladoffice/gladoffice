@@ -5,7 +5,7 @@
 The speech dialogs and dictation. The speech dialog is shared by the Video editor (Generate narration) and the Audio editor
 (Insert speech): the text, the voice, the speed, Preview, and Generate or Insert. The first
 use downloads the speech files with the size, a progress bar and Cancel; a failure offers
-Retry. The dialog changes no document: the editor puts the returned speech in through its
+Retry; Robot voice needs no download. The dialog changes no document: the editor puts the returned speech in through its
 own undoable change.
 
 ## Public API

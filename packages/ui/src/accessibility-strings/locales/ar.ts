@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  title: 'إمكانية الوصول',
+  none: 'لم يُعثر على شيء.',
+  missing_alt_text: 'بلا نص بديل',
+  empty_heading: 'عنوان بلا نص',
+  heading_skip: 'تخطّي مستوى عنوان',
+  fake_heading: 'نص منسّق ليبدو كعنوان',
+  no_slide_title: 'شريحة بلا عنوان',
+  duplicate_title: 'عنوان مكرر من شريحة سابقة',
+  table_header: 'جدول بلا صف رأس',
+  sheet_name: 'ورقة بلا اسم خاص بها',
+  merged_header: 'خلايا مدمجة في صف رأس',
+  low_contrast: 'نص يصعب قراءته على خلفيته',
+  red_negatives: 'أرقام سالبة مميزة باللون الأحمر وحده',
+  link_text: 'ارتباط لا يوضّح وجهته',
+  reading_order: 'ترتيب القراءة يخالف ترتيب الظهور',
+  no_language: 'لغة المستند غير محددة',
+  no_title: 'المستند بلا عنوان',
+  picture: 'صورة',
+  altText: 'ما يظهر في الصورة',
+  save: 'حفظ',
+  decorative: 'زخرفية',
+  makeParagraph: 'تحويل إلى فقرة',
+  makeHeading: 'تحويل إلى عنوان {level}',
+  repeatRow: 'تكرار الصف الأول في كل صفحة',
+  setLanguage: 'تعيين اللغة إلى {language}',
+  setTitle: 'استخدام «{title}»',
+} satisfies Record<keyof typeof en, string>

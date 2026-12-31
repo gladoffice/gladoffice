@@ -10,6 +10,7 @@ import {
   LYRIC_VERSES,
   durationTicks,
   durationFor,
+  eventPitches,
   fillTicks,
   validDuration,
   timeVoice,
@@ -22,8 +23,10 @@ import {
 import { child, children, descendants, number, value, xmlText, type Xml } from './musicxml-xml'
 import { MAX_KEPT_ON_NOTE, MAX_KEPT_XML, MAX_TUPLET } from '../file'
 import { readDynamics } from './musicxml-directions'
+import { fragments, STEP_PITCH, TYPES } from './musicxml-written'
 import { UNKNOWN_LYRIC_LANG } from '../lyric-versions'
 import { ornamentNeighbor, parseKey, spelledName } from '../theory'
+import { MAX_STRINGS, setStrings } from '../tab'
 import { moveName } from '../written-key'
 
 export type Report = (kind: 'dropped' | 'approximated' | 'kept', what: string) => void
@@ -53,7 +56,6 @@ function keepLost(lost: Lost[], node: Xml, event: NoteEvent, report: Report): vo
     for (const w of what) report(kept ? 'kept' : 'dropped', w)
   }
 }
-export const TYPES = ['whole', 'half', 'quarter', 'eighth', '16th', '32nd', '64th']
 export const typeBase = (name: string) => DURATION_BASES[TYPES.indexOf(name)]
 export interface RawNote {
   event: NoteEvent
@@ -101,7 +103,8 @@ const LETTERS = 'CDEFGAB'
 /** The alteration a letter has at this point of the measure: earlier notes, else the key. */
 type AuxAlter = (letter: string, octave: number) => number
 export const close = (a: number, b: number) => Math.abs(a - b) < 1e-6
-const stepPitch: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
+/** The attribute a note's tablature string is in after `readTabs` (musicxml-tab.ts). */
+export const TAB_STRING = 'gladoffice-string'
 
 /** What a cue note keeps as a rest: its time, voice, staff and tuplet. */
 const CUE_REST = new Set(['duration', 'voice', 'type', 'dot', 'time-modification', 'staff'])
@@ -166,7 +169,7 @@ export function readNote(
   const pitch = child(node, 'pitch')
   let midi: number | null = null
   if (pitch) {
-    const step = stepPitch[value(pitch, 'step')]
+    const step = STEP_PITCH[value(pitch, 'step')]
     if (step === undefined) throw new Error('MusicXML: pitch requires a valid step')
     const raw = (number(pitch, 'octave') + 1) * 12 + step + number(pitch, 'alter') + transpose
     midi = Math.max(0, Math.min(127, Math.round(raw)))
@@ -236,6 +239,10 @@ export function readNote(
     const sounding = octaves ? name : moveName(name, shift, midi!)
     if (sounding) event.spelled = [sounding]
   }
+  if (midi !== null && node.attrs[TAB_STRING])
+    setStrings(event, [
+      Math.min(MAX_STRINGS, Math.max(0, Math.round(Number(node.attrs[TAB_STRING]) || 0))),
+    ])
   if (grace && midi !== null) {
     event.grace = grace.attrs.slash === 'yes' ? 'acciaccatura' : 'appoggiatura'
     if (Object.keys(grace.attrs).some((a) => a !== 'slash'))
@@ -285,7 +292,7 @@ export function readNote(
           const total = at + direction
           const letter = LETTERS[(total + 7) % 7]!
           const o = octave + Math.floor(total / 7)
-          return { letter, natural: (o + 1) * 12 + stepPitch[letter]! + transpose, octave: o }
+          return { letter, natural: (o + 1) * 12 + STEP_PITCH[letter]! + transpose, octave: o }
         }
         const orn: ReadOrnament = { type }
         const written = (placement: 'above' | 'below') =>
@@ -539,7 +546,14 @@ export function appendChord(previous: RawNote | undefined, note: RawNote, report
     report('dropped', 'chord pitches beyond schema limit of 16')
     return false
   }
+  const strings = new Map(
+    [previous.event, note.event].flatMap((e) => eventPitches(e).map((p, i) => [p, e.strings?.[i]])),
+  )
   previous.event.chord = pitches
+  setStrings(
+    previous.event,
+    eventPitches(previous.event).map((p) => strings.get(p)),
+  )
   previous.event.spelled?.push(...(note.event.spelled ?? []))
   // schema 4: a member's own velocity (its `dynamics`) is kept in chordVel
   const vels = (previous.memberVels ??= new Map<number, number>())
@@ -569,40 +583,6 @@ export function appendChord(previous: RawNote | undefined, note: RawNote, report
   if (JSON.stringify(previous.event.art) !== JSON.stringify(note.event.art) && note.event.art)
     report('dropped', 'different articulations on chord members')
   return true
-}
-
-/** Split an exact duration into written tied fragments; rests have no ties. */
-export function fragments(event: NoteEvent, ticks: number): NoteEvent[] {
-  const durations = durationFor(ticks) ? [durationFor(ticks)!] : fillTicks(ticks)
-  return durations.map((dur, i) => {
-    const e: NoteEvent = { ...event, dur }
-    if (i) {
-      delete e.art
-      delete e.dyn
-      delete e.hairpin
-      delete e.hairpinText
-      delete e.pedal
-      delete e.tuplet
-      delete e.orn
-      delete e.tech
-      delete e.ottava
-      delete e.words
-      delete e.rehearsal
-      delete e.lyric
-      delete e.extra
-      if (e.slur?.start) {
-        // the slur starts on the first fragment and ends on the last
-        e.slur = e.slur.end ? { end: e.slur.end } : undefined
-        if (!e.slur) delete e.slur
-      }
-    }
-    if (i < durations.length - 1 && e.slur?.end && durations.length > 1) {
-      e.slur = e.slur.start ? { start: e.slur.start } : undefined
-      if (!e.slur) delete e.slur
-    }
-    if (event.pitch !== null && i < durations.length - 1) e.tie = true
-    return e
-  })
 }
 
 /** A tuplet group of a voice, closed with rests where its notes sit on another staff. */

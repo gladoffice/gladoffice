@@ -24,6 +24,11 @@ import { GLADSHEET_MINOR, GLADSHEET_SCHEMA } from '../../../packages/gladsheet/s
 import { GLAD_MINOR, GLAD_SCHEMA_VERSION } from '../../../packages/artboard/src/export/glad-version'
 import { gladsheetSchema } from '../../../packages/gladsheet/src/schema'
 import { GLADAUDIO_MINOR, GLADAUDIO_SCHEMA } from '../../../packages/audio-core/src/project-fields'
+import {
+  GLADSOUND_MINOR,
+  GLADSOUND_SCHEMA,
+} from '../../../packages/music-core/src/sfx/sound-fields'
+import { gladsoundSchema } from '../../../packages/music-core/src/sfx/sound-schema'
 import { gladaudioSchema } from '../../../packages/audio-core/src/project-schema'
 import { METADATA_JSON_SCHEMA } from '../../../packages/gladformat/src/metadata'
 import { sitePagePath } from '../src/site-links'
@@ -86,6 +91,12 @@ const ENVELOPE_SCHEMAS = [
     GLADAUDIO_SCHEMA,
     GLADAUDIO_MINOR,
     (id: string) => gladaudioSchema(id, METADATA_JSON_SCHEMA),
+  ],
+  [
+    'gladsound',
+    GLADSOUND_SCHEMA,
+    GLADSOUND_MINOR,
+    (id: string) => gladsoundSchema(id, METADATA_JSON_SCHEMA),
   ],
 ] as const
 export const ENVELOPE_SCHEMA_FILES = ENVELOPE_SCHEMAS.flatMap(([name, major, minor]) =>

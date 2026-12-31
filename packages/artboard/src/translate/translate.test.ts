@@ -206,6 +206,18 @@ describe('the texts of a deck', () => {
     expect(copy.name).toBe(`${before.name}-fr`)
     expect(listed(copy)).toEqual([['text', 'HELLO']])
 
+    // a deck opened from a PowerPoint file opens as one
+    const onCreatePptx = vi.fn()
+    const pptx = await translateOpenDocument(
+      editor,
+      { askAi, onCreateDocument, onCreatePptx },
+      choice,
+      progress,
+    )
+    await pptx.open!()
+    expect(listed(onCreatePptx.mock.calls[0]![0])).toEqual([['text', 'HELLO']])
+    expect(onCreateDocument).toHaveBeenCalledOnce()
+
     const changing = async (ask: unknown) => {
       editor.mapDocument((doc) => (doc.name = 'Changed'))
       return askAi(ask)

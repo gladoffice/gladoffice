@@ -54,6 +54,7 @@
     "./layout/*": "./src/layout/*.ts",
     "./media/*": "./src/media/*.ts",
     "./model3d/*": "./src/model3d/*.ts",
+    "./photos/*": "./src/photos/*.ts",
     "./restyle/*": "./src/restyle/*.ts",
     "./search/*": "./src/search/*.ts",
     "./sound/*": "./src/sound/*.ts",
@@ -75,7 +76,9 @@
   "dependencies": {
     "@chenglou/pretext": "1.0.0",
     "@gladoffice/ai-web": "*",
+    "@gladoffice/annotate": "*",
     "@gladoffice/audio-core": "*",
+    "@gladoffice/cloud-storage": "*",
     "@gladoffice/cutout": "*",
     "@gladoffice/diagram-core": "*",
     "@gladoffice/docx-engine": "*",

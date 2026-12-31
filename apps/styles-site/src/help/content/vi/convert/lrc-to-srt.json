@@ -1,0 +1,45 @@
+{
+  "title": "Chuyển lời bài hát LRC sang phụ đề SRT miễn phí | GladOffice",
+  "description": "Chuyển lời .lrc đã đồng bộ thành phụ đề .srt cho video ca nhạc hoặc clip karaoke. Miễn phí, trong trình duyệt, không tải lên. Xem cách xác định cuối mỗi dòng.",
+  "h1": "Chuyển LRC sang SRT",
+  "lead": "Chuyển lời bài hát đã đồng bộ thành phụ đề, để trình phát video hoặc trình sửa video hiển thị được.",
+  "app": "subtitles",
+  "why": {
+    "h2": "Vì sao nên chuyển LRC sang SRT",
+    "text": "LRC dành cho trình phát nhạc. Trình phát và trình sửa video đọc phụ đề, phần lớn là SRT."
+  },
+  "steps": [
+    {
+      "title": "Mở lời bài hát",
+      "text": "Nhấn **Mở Phụ đề** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.lrc`."
+    },
+    {
+      "title": "Kiểm tra điểm kết thúc",
+      "text": "LRC không có thời điểm kết thúc, nên mỗi dòng kéo dài đến khi dòng sau bắt đầu. Hãy rút ngắn các dòng trước đoạn nhạc không lời, và đặt điểm kết thúc cho dòng cuối, vốn được cho năm giây."
+    },
+    {
+      "title": "Lưu dưới dạng SRT",
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **Phụ đề SubRip (.srt)**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi dòng đúng thời điểm. `[offset:]` của tệp được tính vào."
+    },
+    {
+      "text": "Dòng có nhiều thời điểm, như điệp khúc, thành một phụ đề cho mỗi thời điểm."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Mỗi dòng có thời điểm kết thúc."
+    },
+    {
+      "text": "Các thẻ tên bài, nghệ sĩ và album không được đưa vào."
+    },
+    {
+      "text": "Thời điểm của từng từ, có trong một số tệp LRC, không được đưa vào."
+    }
+  ],
+  "related": ["convert/srt-to-vtt", "formats/lrc", "formats/srt", "apps/subtitles", "apps/movie"]
+}

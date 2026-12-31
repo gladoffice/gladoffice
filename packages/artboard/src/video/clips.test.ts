@@ -2,6 +2,7 @@
 // Audio clips on a video's lanes (docs/spec/video.md, 3. Audio rows): making, adding,
 // changing and removing them within the model's limits.
 import { describe, expect, it } from 'vitest'
+import { sfxInfo } from '@gladoffice/music-core/sfx-list'
 import type { ArtboardDocument, AudioClip } from '../types'
 import { createDocument } from '../utils/factory'
 import {
@@ -90,7 +91,7 @@ describe('making clips', () => {
   })
 
   it('a built-in sound is a clip of its id and length on the Sound effects lane', () => {
-    const made = clipFromSound(video(), 'whoosh', 300)
+    const made = clipFromSound(video(), sfxInfo('whoosh'), 300)
     expect(made.ok && made.clip).toMatchObject({
       track: 'sfx',
       src: 'whoosh',
@@ -102,7 +103,7 @@ describe('making clips', () => {
 
   it("a loop sound becomes a looped clip on a video's sound lane", () => {
     // docs/spec/sound-effects.md, SFX1: lengthened, it repeats
-    const made = clipFromSound(video(), 'rain-loop', 0)
+    const made = clipFromSound(video(), sfxInfo('rain-loop'), 0)
     expect(made.ok && made.clip).toMatchObject({
       track: 'sfx',
       src: 'rain-loop',
@@ -110,7 +111,7 @@ describe('making clips', () => {
       duration: 8000,
       loop: true,
     })
-    const once = clipFromSound(video(), 'whoosh', 0)
+    const once = clipFromSound(video(), sfxInfo('whoosh'), 0)
     expect(once.ok && once.clip.loop).toBeFalsy()
   })
 

@@ -25,6 +25,7 @@ import {
   GLADAUDIO_SCHEMA,
   LIMITS,
   MEDIA_FILE,
+  SCORE_MINOR,
   TAGS_MINOR,
   type MediaExt,
 } from './project-fields'
@@ -359,7 +360,10 @@ export async function decodeProject(
   const files = playedFiles(project)
   checkDecodedSize(project, pkg.media, files)
   const extOf = (file: string) => MEDIA_FILE.exec(file)![2] as MediaExt
-  const decoderOf = (file: string) => (extOf(file) === 'gladmusic' ? score : decode)
+  const gladsound: SourceDecoder = async (bytes) =>
+    (await import('./gladsound')).decodeGladsound(bytes)
+  const decoderOf = (file: string) =>
+    extOf(file) === 'gladmusic' ? score : extOf(file) === 'gladsound' ? gladsound : decode
   const missing = files.filter((f) => !OWN.has(extOf(f)) && !decoderOf(f))
   if (missing.length) throw new SourceUnavailableError(missing)
   const decoded = new Map<string, Channels>()
@@ -485,7 +489,8 @@ const CLIP_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
 
 /** the lowest minor that has what the file uses (README, Versions and extensions) */
 function minorOf(tracks: readonly ProjectTrack[], info: ProjectInfo, sounds: readonly string[]) {
-  if (sounds.some((file) => file.endsWith('.gladmusic'))) return { minor: 3 }
+  if (sounds.some((file) => file.endsWith('.gladsound'))) return { minor: GLADAUDIO_MINOR }
+  if (sounds.some((file) => file.endsWith('.gladmusic'))) return { minor: SCORE_MINOR }
   if (tracks.some((t) => t.curves)) return { minor: CURVES_MINOR }
   return info.tags ? { minor: TAGS_MINOR } : {}
 }

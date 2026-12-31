@@ -277,6 +277,7 @@ export interface EditorContext {
   /**
    * A table as an animated chart film (docs/spec/data-film.md): the bytes of a new video
    * document, its values written by the Region. The code that draws it loads on first use.
+   * With the bytes of an `earlier` one, that film with its chart drawn again.
    */
   chartFilm?(
     table: {
@@ -288,12 +289,22 @@ export interface EditorContext {
     },
     options: {
       kind: 'race' | 'columns' | 'line' | 'ring'
+      style?: 'isotype' | 'swiss' | 'editorial' | 'dark-tech' | 'chalkboard'
       title: string
       seconds: number
       portrait: boolean
       rest: string
     },
+    earlier?: Uint8Array,
   ): Promise<Uint8Array>
+  /** What a chart film was made with; null for any other file. */
+  readChartFilm?(file: Uint8Array): Promise<{
+    kind: 'race' | 'columns' | 'line' | 'ring'
+    style: 'isotype' | 'swiss' | 'editorial' | 'dark-tech' | 'chalkboard'
+    title: string
+    seconds: number
+    portrait: boolean
+  } | null>
   /** A new PDF tab made from these files: Home's PDF card took a drop. */
   sources?: OfficeFile[]
   /** Without a file or template: the canvas of a new design (Home's Website & App card). */
@@ -497,10 +508,12 @@ export interface SaveFormat {
 
 /** The shell's libraries (docs/spec/libraries.md, 1). */
 export type LibraryId = 'templates' | 'pictures' | 'svg-assets' | 'sounds' | 'music'
-/** How a library is opened from an editor: `insert` to insert here, `into` the page's background */
+/** Where a chosen item goes: a picture into the page's background, a sound into the effect that asked */
+export type LibraryInto = 'background' | 'effect'
+/** How a library is opened from an editor: `insert` to insert here, `into` a place of its own */
 export interface LibraryOpenOptions {
   insert?: boolean
-  into?: 'background'
+  into?: LibraryInto
 }
 /** An item a library in insert mode hands its editor (docs/spec/libraries.md, 5). */
 export type LibraryInsertItem =
@@ -519,7 +532,7 @@ export type LibraryInsertItem =
   /** an SVG asset's file and, for a library asset, its pack (svg-asset-library.md, 13 Provenance) */
   | { library: 'svg-assets'; file: OfficeFile; pack?: string }
   /** a built-in sound (an SfxId) and its name in the interface language */
-  | { library: 'sounds'; sound: string; name: string }
+  | { library: 'sounds'; sound: string; name: string; into?: 'effect' }
   /**
    * a template of the tab's own editor and the language its preview chose (a code of its
    * Language list): the editor asks how to use it, as its Templates panel does
@@ -724,7 +737,7 @@ export interface SaveOptions {
   base?: Uint8Array | null
   /** where a Save As goes, in place of the save picker: a file in the cloud (cloud-storage.md) */
   target?: BrowserFileHandle
-  /** an AI's save: refused for a file in the cloud, which only the user sends to */
+  /** an AI's save: refused for a file in the cloud or a website's, which only the user sends */
   agent?: true
   /** the user chose to replace the file as it is on disk now */
   replace?: true
@@ -749,6 +762,8 @@ export type ExportMethod = SaveResult['method'] | 'picker-failed'
 export interface ConfirmLabels {
   title?: string
   confirm?: string
+  /** the replaced fonts it asks about: agreed to once per open document (font-embedding.md, 10) */
+  fonts?: string[]
 }
 
 export interface Platform {

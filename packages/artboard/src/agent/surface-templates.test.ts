@@ -587,7 +587,9 @@ describe('artboard agent template tools', () => {
     // 39,900 with the op wording of 2026-12-11, back to 39,503 by dropping the prompt's repeat of
     // apply_template's refusal and parameter wording the tool texts already say; the budget is
     // unchanged. 39,641 with the code group (addCode, setCode; code-layer.md 8), back under it
-    // with shorter topic summaries (2026-12-12).
+    // with shorter topic summaries (2026-12-12). 39,899 with sound_search, addPhotos,
+    // tableToInfographic and the layout's best fit, back under it by dropping wording that the
+    // tools' names, types and the prompt already say (2026-12-31).
     expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(39_557)
   })
 })

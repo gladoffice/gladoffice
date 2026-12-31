@@ -146,7 +146,8 @@ budget, MCP coverage below).
   (e-book highlights, notes and bookmarks), session or view state (PDF object lock, the
   Code syntax menu, Save with note, the history folder, rename), low value or composable
   from existing ops (Docs shapes and WordArt, Distribute Rows, Sheets Consolidate, the hex
-  dump on the command line), and the switched-off 3D and Living Photo commands. Since the
+  dump on the command line), the switched-off 3D commands, and Living Photo's mask tools (they
+  paint and read the photo in the browser). Since the
   owner decision of 2026-12-09 it also holds the remaining UI-only commands (picture
   editing in Docs and Sheets, slicers, timelines, icons and equations, the video poster
   frame, Image Reselect, Magnetic lasso, Liquify and Mesh warp,
@@ -1031,6 +1032,24 @@ ends the run as the panel's does`.
   edit changes only them unless the user asks for more (`the context names the selected
 elements and scopes "this" to them`; "make this shorter" with the title selected
   rewrote every text of the flyer, t03, 2026-11-05).
+  **What the pages use** (2026-12-31; TODO, huashu-design ideas, the appearance ledger). A read
+  of a whole presentation, design or video of two pages or more carries `used` before its
+  pages: `pages`, one line a page for the last 20 (`3: title top left, picture right | dark blue,
+Anton | fade`: where the largest text stands, the pictures, charts and tables of 8 % of the
+  page or more, three or more like boxes as a row, column or grid, or else the largest other
+  text; the ground's tone and hue, or `picture` or `gradient ground`, and the largest text's
+  font; the transition and the elements' effects, or `still`), `repeats`, the runs of neighbours
+  with one layout (`4-5`), and one sentence that says to give the next page another layout inside
+  the same look. It is computed from the pages, never stored. A design too
+  large to read at once carries it beside its page list. `deck_page` returns the same over
+  the page files written so far, so a deck built a page a call sees it before the next page.
+  Websites and apps have none: their pages share a layout on purpose. One module,
+  `packages/artboard/src/agent/page-ledger.ts` (budget 220 lines), for the app, the CLI
+  (`design read`, in its text too) and MCP. Acceptance (`page-ledger.test.ts` beside it):
+  `design_read names the layout, the look and the motion of each page`, `neighbours with one
+layout are named`, `a shape or picture over the whole page is its ground`, `a website, an app,
+one page and a read of one page have none`; the staged deck's in
+  `packages/cli/tests/mcp-deck-roots.test.ts`.
   `design_read {page?}` returns `describeDesign` (bounded at 48,000 characters). A
   document too large to read whole, read without a page, gives the page in view in full
   plus `pageIndex` (each page's index, name, role and element count) and a note to read
@@ -1436,7 +1455,8 @@ slide step`).
     URL or the picture of an image element already in the document; nothing is fetched.
   - Tables and charts (`utils/table.ts`, `chart/data.ts`): `addTable` (Insert ›
     Table's size, centred, optional cell text and style), `setTableCell`,
-    `tableStructure`, `tableMerge`, `setTableStyle`, `addChart` (Insert › Chart's
+    `tableStructure`, `tableMerge`, `setTableStyle`, `tableToInfographic`
+    (design-objects.md, A table as an infographic), `addChart` (Insert › Chart's
     size, the data given), `setChartData`. Both chart ops take the chart style fields
     (`lineWidth` 0.5–24, `barRadius` 0–0.5, `gridColor`, `fontSize` 8–120, `marker`;
     [editors/design-objects.md](editors/design-objects.md) › Charts › Style fields) within the ranges `.glad` keeps;
@@ -1464,7 +1484,7 @@ slide step`).
     names of the ops are read from the Animate panel's catalogue (`animation/catalogue.ts`,
     `agent/motion-catalog.ts`), never copied by hand, so a new effect reaches the agent, the
     CLI and MCP with its row. `addAnimation`/`setAnimation` take every element effect
-    (Living Photo only with its switch on) and the triggers `auto`, `click`, `loop`,
+    (Living Photo unless its switch is off) and the triggers `auto`, `click`, `loop`,
     `hover`, `scroll`: a step's trigger must be one its effect allows (`triggersOf`), and
     `loop`, `hover` and `scroll` one the document's motion category offers
     (`CATEGORY_TRIGGERS`; `auto` and `click` stay open everywhere, as before). Without a
@@ -1703,15 +1723,17 @@ readable`), and
   (`endGestures`), so the page is its own undo step; the answer and the page shown follow
   what was done (a slide the ended edit left empty is replaced). With `layout: true` the page `page`
   takes that template page's layout and keeps its own content, as Use this layout on the
-  current page does (only with a template of the document's kind, never in a video). Each
+  current page does (only with a template of the document's kind, never in a video); without
+  `templatePage` it takes the template's page that fits the content best (`rankLayouts`), which
+  the answer names in `templatePage` (2026-12-31). Each
   is one undo step and becomes the current page. It is never a destructive call: it does
   not ask first. Errors name the problem: `templatePage: the template has pages 1 to N`,
-  `layout needs a template of the document's kind (…)`; `page` or `layout` without
-  `templatePage` is refused (`page and layout need templatePage`), never a whole-template
-  apply. The CLI is `gladoffice design
+  `layout needs a template of the document's kind (…)`; `page` with neither
+  `templatePage` nor `layout` is refused (`page needs templatePage or layout`), never a
+  whole-template apply. The CLI is `gladoffice design
 apply-template <file> --template <id> --template-page n [--page n] [--layout]` (`--page`
-  0-based, default the last page; `--layout` needs `--page`; `--page` or `--layout` without
-  `--template-page` is refused); MCP `design_apply_template` takes `template_page` and
+  0-based, default the last page; `--layout` needs `--page`; `--page` without
+  `--template-page` or `--layout` is refused); MCP `design_apply_template` takes `template_page` and
   `page` (integers) and `layout`. One function does it everywhere
   (`templatePageStep`, `packages/artboard/src/keep/template-page.ts`). Acceptance:
   `apply_template with templatePage adds that page after a page or lays one out, one undo
@@ -1720,8 +1742,9 @@ asks first`, `a template page from the agent has its pictures inlined, as the ed
 this page`, `a template picture that did not load is named in the answer, never a silent
 success`, `a crop left open never swallows the agent's template page undo step`, `the agent ends a
 text edit before it plans, and answers with the page it really made`
-  (`packages/artboard/src/agent/surface-templates.test.ts`), `page or layout
-without templatePage is refused, never a whole-template apply`
+  (`packages/artboard/src/agent/surface-templates.test.ts`), `page without
+templatePage is refused, never a whole-template apply`, `layout without templatePage takes the
+page that holds the content best`
   (`packages/artboard/src/keep/template-page.test.ts`), `apply-template
 --template-page adds one page of a template, or lays a page out with --layout`
   (`packages/cli/tests/design-content.test.ts`).
@@ -1875,6 +1898,8 @@ edit and, like every op, lands in the batch's one undo step. The ops live in the
     as Delete in the pane does.
   - `addComment` and `replyComment` return the new comment's id as `created`.
 - **Pictures** (op group `pictures`):
+  - `addPhotos {photos, title?, piece?, file?, beats?}` lays photos out on new pages, in a video
+    cut on the beat of its music ([photo-film.md](photo-film.md)). It runs in the CLI too.
   - `addQrCode {page, text, color?, background?, id?, x?, y?, width?}` is Insert › QR code:
     a re-encodable picture (`createQrImage`, the image keeps `generated`), with Insert › QR
     code's colours and size (240 px at the 1280 px design scale), centred unless placed. `setQrCode {id, text?, color?, background?}` encodes it again.
@@ -2657,6 +2682,19 @@ a line through a picture that can have see-through parts`). A turned shape cover
     call, or for a flag the plain edit (a solid fill, no shadow, a hard offset shadow, the
     radius in px, a colour of the style's palette). The in-app agent fixes them in its usual
     check rounds; exported prompts never mention the check.
+  - `tic` (2026-12-31; TODO, huashu-design ideas): a habit that makes a page look
+    machine-made, as the design guide's section 7 names it (info: the review never asks for another
+    round because of it, and it is no part of its badness): `(a)` a small label over the heading
+    (role `eyebrow`, or a line of capitals of 40 characters or fewer, right above a title,
+    subtitle or heading at least 1.6 times its size; a label over a figure is none), one a page
+    and only where it is the document's habit: on three pages or more, and half of them; `(b)` a part of
+    a title or heading in a second colour, up to two fifths of the line's letters (a link and a
+    line of three colours or more are not counted); `(c)` two or more middle dots between words
+    in one line (plain facts pass: roles `footer`, `legal`, `contact`, `date`, `time`, `attribution`); `(d)` an arrow at the end of a button (role `cta`). The critic does not know what
+    the user wrote, so each fix says to keep it where the user wrote or asked for it. Budget: 130
+    lines (`critic-tics.ts`). The Home page of the app was read for the same four on
+    2026-12-31 and has none. Of 535 templates (every 23rd, the same
+    day) 62 have a finding.
 - **Clipped away** (video-gaps item 16, 2026-11-18: the rainbow rebuild's rings, cut to a bow by
   their group's wipe, were reported running behind labels beyond the cut). `off-page`,
   `overlap` and `crossing` count only what an element's clips leave visible: the clips of its
@@ -2735,6 +2773,10 @@ fixture per check):
 - `style flags a never item, a gradient, a shadow, a round corner and a never hue, with the style's alternative`
   and `style passes a document without a style or without a never list`
   (`packages/artboard/src/agent/critic-style.test.ts`)
+- `tic flags labels over most headings and passes a single one`, `tic flags a recoloured word of
+a heading and passes a link and a heading in one colour`, `tic passes the labels of figures and counts one label a page`, `tic flags a chain of middle dots and
+a button's arrow, and passes one dot and an arrow in a sentence`
+  (`packages/artboard/src/agent/critic-tics.test.ts`)
 - `design_check reports the style rules the design service gives` (`render.test.ts`)
 - `findings are numbered by severity with page boxes and fixes`
 - `design_check returns findings and an overlay picture`

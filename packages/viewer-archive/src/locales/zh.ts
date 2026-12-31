@@ -13,7 +13,7 @@ export default {
   empty: '此压缩包为空。',
   noMatch: '没有匹配的条目。',
   tooLarge: '太大，无法解压',
-  unpacking: 'Unpacking {name}…',
+  unpacking: '正在解压{name}…',
   extracting: '正在解压，已完成{done}/{total}…',
   extracted: '{count, plural, other {已解压#个文件。}}',
   encrypted: '此压缩包已加密，无法打开。',

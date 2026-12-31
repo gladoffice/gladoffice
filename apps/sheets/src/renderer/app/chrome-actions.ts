@@ -7,7 +7,8 @@ import { hasOpenEntry } from '../cell-entry'
 import { afterFullLoad } from '../after-full-load'
 import { liveDelimitedSaveWouldLose } from '../delimited-save'
 import { loadEntireWorkbook } from '../univer-sync'
-import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
+import type { OpExecutorContext } from '../op-executor'
+import type { ActiveWorkbook, UniverRuntime, LazyWorkbookState } from '../univer-state'
 import { IUniverInstanceService, type Workbook, UniverInstanceType } from '@univerjs/core'
 import { closeFind } from '../find-loader'
 import { ILayoutService } from '@univerjs/ui'
@@ -66,6 +67,12 @@ interface ChromeActionDeps {
   readonly toggleStatusBarStat: (func: StatusBarFunc) => void
   readonly isCellEditing: () => boolean
   readonly runAiPreset: (presetId: string) => void
+  readonly askAi: (instruction: string) => void
+  readonly opExecutorContext: (
+    runtime: UniverRuntime,
+    workbook: ActiveWorkbook,
+    state: LazyWorkbookState,
+  ) => OpExecutorContext
   readonly sortColumnOptions: () => { label: string; colIndex: number }[]
   readonly definedNameRows: () => {
     names: DefinedNameRow[]
@@ -111,6 +118,7 @@ async function fetchDialogActions() {
     headerFooterOfSheet,
     handleCreatePivot,
     handleEditPivotApply,
+    translateHost,
   } = await import('../dialog-actions')
   return {
     handleApplyAdvancedFilter,
@@ -120,6 +128,7 @@ async function fetchDialogActions() {
     headerFooterOfSheet,
     handleCreatePivot,
     handleEditPivotApply,
+    translateHost,
   }
 }
 let dialogActions: Awaited<ReturnType<typeof fetchDialogActions>>
@@ -139,6 +148,8 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     toggleStatusBarStat,
     isCellEditing,
     runAiPreset,
+    askAi,
+    opExecutorContext,
     sortColumnOptions,
     definedNameRows,
     handleDefinedNameAction,
@@ -269,6 +280,18 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     insertChart: (kind) => void handleInsertChartImpl(visualContext(), kind),
     loadEntireWorkbook: loadAll,
     fullLoad,
+    translateHost: (capture, lang) => {
+      const runtime = univerRef.current
+      const state = lazyWorkbookRef.current
+      const workbook = runtime?.univerAPI.getActiveWorkbook()
+      if (!runtime || !state || !workbook) return null
+      const context = opExecutorContext(runtime, workbook, state)
+      return dialogActions.translateHost(
+        { ...context, commitActiveEditor, fullLoad, askAi },
+        capture,
+        lang,
+      )
+    },
     focusGrid: () => univerRef.current?.univer.__getInjector().get(ILayoutService).focus(),
     findWorkbook: () =>
       univerRef.current?.univer

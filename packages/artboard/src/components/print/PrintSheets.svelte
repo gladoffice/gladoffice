@@ -37,7 +37,7 @@
   const filter = $derived(
     o.color === 'grayscale' ? 'grayscale(1)' : o.color === 'bw' ? 'grayscale(1) contrast(100)' : '',
   )
-  const grid = $derived(handoutGrid(o.perSheet, o.orientation))
+  const grid = $derived(handoutGrid(o.perSheet, o.orientation, doc.height > doc.width))
   provideStillMedia()
 </script>
 

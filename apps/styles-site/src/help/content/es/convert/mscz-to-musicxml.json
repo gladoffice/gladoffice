@@ -1,0 +1,54 @@
+{
+  "title": "Convertir MSCZ a MusicXML gratis, sin MuseScore | GladOffice",
+  "description": "Convierte una partitura .mscz de MuseScore en MusicXML que abren Sibelius, Finale y Dorico. Gratis, en tu navegador. Qué se conserva y qué pierde la página.",
+  "h1": "Convertir MSCZ a MusicXML",
+  "lead": "Convierte una partitura de MuseScore en MusicXML, el formato que leen otros programas de notación, sin instalar MuseScore.",
+  "app": "music",
+  "why": {
+    "h2": "Por qué convertir MSCZ a MusicXML",
+    "text": "Solo MuseScore y unos pocos programas más abren archivos `.mscz`. MusicXML es la forma habitual de entregar una partitura a alguien que trabaja con otro programa de notación."
+  },
+  "steps": [
+    {
+      "title": "Abre el archivo de MuseScore",
+      "text": "Pulsa **Abrir Música y partituras** en esta página, elige Archivo › Abrir… y selecciona el `.mscz`. El **Informe de conversión** enumera lo que la aplicación no ha podido importar."
+    },
+    {
+      "title": "Repasa la partitura",
+      "text": "Reprodúcela y corrige las notas que haga falta."
+    },
+    {
+      "title": "Exporta MusicXML",
+      "text": "Elige Archivo › Exportar › MusicXML…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Notas, silencios, voces, grupos irregulares, ligaduras, notas de adorno, claves, tonalidades y compases."
+    },
+    {
+      "text": "Ligaduras de expresión, dinámicas, reguladores, ornamentos, líneas de pedal y de octava, indicaciones de tempo y símbolos de acordes."
+    },
+    {
+      "text": "Letras, repeticiones, casillas y saltos, el título y los autores."
+    }
+  ],
+  "changes": [
+    {
+      "text": "No se trasladan el diseño de página, los saltos de línea ni el texto en marcos; el programa que abre el MusicXML distribuye la partitura."
+    },
+    {
+      "text": "Se omiten las líneas de glissando y las ligaduras de «let ring»."
+    },
+    {
+      "text": "Se omiten las notas y los signos ocultos en la página, salvo un tempo o una dinámica ocultos."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mi archivo es de MuseScore 2. ¿Por qué no se abre?",
+      "a": "GladOffice lee archivos de MuseScore 3 y posteriores. Abre el archivo antiguo en un MuseScore más reciente y vuelve a guardarlo."
+    }
+  ],
+  "related": ["convert/mscz-to-pdf", "formats/mscz", "formats/musicxml", "apps/music"]
+}

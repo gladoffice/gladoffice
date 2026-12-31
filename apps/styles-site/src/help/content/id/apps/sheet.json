@@ -32,7 +32,7 @@
     {
       "glyph": "table",
       "title": "Tabel dan PivotTable",
-      "text": "Format rentang sebagai tabel Excel, buat PivotTable atau PivotChart dari pilihan, lalu filter dengan Pemotong dan Garis Waktu."
+      "text": "Format rentang sebagai tabel Excel, buat PivotTable atau PivotChart dari pilihan, dan filter dengan pemotong dan garis waktu. Segarkan membawa masuk baris dan anggota baru serta menggambar ulang PivotChart; sebelum Anda menghapus kolom yang dipakai PivotTable, aplikasi bertanya dulu."
     },
     {
       "glyph": "paintbrush",
@@ -72,17 +72,27 @@
     {
       "glyph": "image-minus",
       "title": "Gambar dan penghapusan latar belakang",
-      "text": "Sisipkan gambar, ikon, kotak centang, kotak teks, tautan, persamaan, dan simbol. Klik kanan gambar lalu pilih **Hapus latar belakang**. **Hapus sekali klik** mendeteksi subjek dengan U²-Net, model AI yang berjalan di perangkat Anda; **Menurut warna** menghapus warna yang Anda pilih. Fitur ini mengunduh sekitar 5 atau 7 MB satu kali dari situs GladOffice sendiri, lalu berfungsi secara luring. **Edit gambar** membuka gambar di [aplikasi Gambar](apps/image)."
+      "text": "Sisipkan gambar, ikon, kotak centang, kotak teks, tautan, persamaan, dan simbol. **Letakkan di sel** memasukkan gambar ke dalam sel itu sendiri, **Letakkan di atas sel** menaruhnya di atas lembar. Klik kanan gambar dan pilih **Hapus latar belakang**: **Hapus sekali klik** menemukan subjek dengan U²-Net, model AI yang berjalan di perangkat Anda, atau **Berdasarkan warna** menghapus warna yang Anda pilih. Sekitar 5 atau 7 MB diunduh sekali dari situs GladOffice sendiri, lalu bekerja secara offline. **Edit gambar** membuka gambar di [aplikasi Gambar](apps/image)."
     },
     {
       "glyph": "sparkles",
       "title": "Asisten AI",
-      "text": "Setelah Anda menambahkan kunci penyedia AI sendiri, tombol AI pada bilah atas membuka asisten yang menyediakan Periksa dengan AI dan Analisis dengan AI, sedangkan Terjemahkan ada di tab Tinjau. Asisten atau agen yang Anda hubungkan melalui MCP atau baris perintah juga dapat mengatur interval sumbu bagan, memindahkan seri data ke sumbu sekunder, atau menambahkan garis tren linear."
+      "text": "Setelah Anda menambahkan kunci penyedia AI sendiri, tombol AI di bilah atas membuka asisten, yang menawarkan Pemeriksaan AI dan Analisis AI, dan Terjemahkan muncul di tab Tinjau, untuk pilihan atau, dengan **Terjemahkan dokumen…**, untuk seluruh buku kerja. Teks yang dibandingkan oleh rumus, filter, atau daftar tarik-turun dibiarkan apa adanya dan disebutkan. Asisten, atau agen yang Anda hubungkan lewat MCP atau baris perintah, juga bisa mengatur interval sumbu bagan, memindahkan seri ke sumbu sekunder, atau menambahkan garis tren linear."
     },
     {
       "glyph": "image-off",
       "title": "Gambar dari situs lain",
       "text": "Rumus `IMAGE()` yang merujuk situs lain menampilkan placeholder. Buku kerja tidak pernah membuat aplikasi memuat apa pun dari situs lain."
+    },
+    {
+      "glyph": "clapperboard",
+      "title": "Ubah tabel menjadi video bagan",
+      "text": "Pilih tabel beserta judul kolomnya lalu pilih Sisipkan › Bagan › **Video bagan**: balapan batang, kolom yang tumbuh, garis yang digambar, atau cincin. Atur gaya, judul, panjang, dan lanskap atau potret, lalu filmnya terbuka di [aplikasi Video](apps/movie), tempat Anda bisa mengeditnya. Film tidak menyimpan tautan ke buku kerja: jika angkanya berubah, **Perbarui video bagan sebelumnya…** menggambarnya ulang dan mempertahankan yang sudah Anda tambahkan."
+    },
+    {
+      "glyph": "eye",
+      "title": "Periksa aksesibilitas",
+      "text": "Tinjau › **Periksa aksesibilitas** menemukan gambar dan bagan tanpa teks alternatif, lembar yang masih bernama Sheet1, tabel tanpa baris header, dan sel gabungan di header. Teks alternatif bisa ditulis di panel yang sama."
     }
   ],
   "sections": [
@@ -98,13 +108,19 @@
       "h2": "Batasan",
       "list": [
         {
-          "text": "Berkas `.xlsb` dibuka sebagai salinan `.xlsx` baru dengan nilai, rumus, dan format tanggal saja. Pemformatan lainnya tidak ikut."
+          "text": "Berkas `.xlsb` dibuka sebagai salinan `.xlsx` baru dengan nilai, rumus, format angka, nama, dan lembar tersembunyinya. Font, isian, garis tepi, dan bagan tidak ikut terbawa."
         },
         {
-          "text": "Jika konverter dokumen tidak dapat berjalan, berkas `.xls` atau `.ods` dibuka sebagai salinan `.xlsx` baru dengan nilai dan format tanggalnya. Berkas `.ods` mempertahankan rumus; kebanyakan rumus `.xls` hanya mempertahankan nilainya."
+          "text": "Jika konverter dokumen tidak bisa berjalan, berkas `.xls` atau `.ods` dibuka sebagai salinan `.xlsx` baru dengan nilai, format tanggal, nama, dan lembar tersembunyinya. Berkas `.ods` mempertahankan rumusnya; kebanyakan rumus `.xls` tiba sebagai nilainya."
         },
         {
           "text": "Cetak dan Ekspor PDF memproses hingga 50,000 sel sekaligus; atur Area Cetak untuk lembar yang lebih besar."
+        },
+        {
+          "text": "Berkas teks dengan lebih dari 250.000 sel menyimpan nilai yang Anda ketik serta baris dan kolom yang disisipkan atau dihapus. Setelah rumus, rentang yang diisi, atau sel yang dipindahkan, simpan sebagai `.xlsx`."
+        },
+        {
+          "text": "Penyisipan, penghapusan, atau pengurutan baris tidak bisa disimpan pada lembar yang datanya lebih besar dari 64 MiB setelah diekstrak. Aplikasi memberi tahu dan membiarkan berkas seperti semula."
         }
       ]
     }

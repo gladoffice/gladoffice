@@ -5,7 +5,7 @@
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { annotate } from './annotate/state.svelte'
+import { annotate } from '@gladoffice/annotate/state'
 
 const toasts = vi.hoisted(() => vi.fn())
 vi.mock('@gladoffice/ui/toast-bus', async (original) => ({

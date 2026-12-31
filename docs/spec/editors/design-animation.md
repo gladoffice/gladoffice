@@ -403,8 +403,10 @@ are used as they are, and load when such a slide is first shown.
   under the slide's notes, the one playing (or waiting at its end) highlighted and in view.
 - **HTML and PowerPoint** get the slide as `toClicks` makes it: a click for each
   pause point, an element that comes or goes during the slide fading in at once or
-  disappearing. What they cannot do is named: an effect or a clip still running at a pause
-  point runs on there, a pause point nothing starts after is none, and PowerPoint has no segment
+  disappearing. In PowerPoint a clip playing over a pause point is
+  paused there and goes on after the click, and a motion path is two, up to the pause point and
+  from there. What they cannot do is named: any other effect still running at a pause
+  point runs on there, in HTML a clip and a motion path too, a pause point nothing starts after is none, and PowerPoint has no segment
   notes, which join the slide's notes (`PowerPoint leaves out: Timeline`).
   The exported HTML page (`export/html/shells.ts`, `data-pauses`) goes to and fro as the show
   does: forward (a click, a key, a swipe) while something still comes in shows it at once and
@@ -420,22 +422,28 @@ are used as they are, and load when such a slide is first shown.
   videos) has the same holds; there an effect still running at a pause point runs to its end and
   loops go on. Known limit: a clip's fade longer than the time to its next pause point ends there.
   The preview under the canvas, HyperFrames and Remotion play straight through.
-- **Not built: the rest of step 3** (notes, 2026-12-31).
-  - _A video opened as a presentation:_ one command on a video document that makes a deck of a
-    copy, never the open file. Each scene becomes a slide whose `timeline` has the scene's length
-    and one segment; element times, steps and transitions stay as they are, since a slide with a
-    timeline plays as a scene does. Pause points: a scene's end needs none (the show waits there);
-    inside a scene one where a new text or chart comes in at least 1.5 s after the last, before
-    it. The audio lanes and captions have no place in a deck: a voice cut at the scene starts could
-    become each slide's own sound; music and captions would be named as left out. To
-    decide first: whether pause points are placed at all or left to the person.
-  - _PowerPoint, a clip for each segment:_ for a slide with something `toClicks` cannot carry (an
-    effect running over a pause point, an effect PowerPoint has no preset for), the slide drawn as
-    one MP4 a segment (`exportVideo` on that segment's times), laid over each other, the next one
-    started by the click that ends the one before, its first picture as poster. The price: nothing
-    on such a slide can be edited or read aloud, the file grows by about 1 MB for every ten
-    seconds, and a browser without an H.264 encoder cannot write it. So only as a choice for the
-    person, for named slides, never by itself.
+- **A video as a presentation** (2026-12-31): each scene becomes a slide with a timeline and no
+  pause point; the person places them (docs/spec/video.md, Videos as presentations).
+- **PowerPoint, a clip for each segment** (`export/pptx-clips.ts`): where an effect other than a
+  motion path runs over a pause point, loops, or has no PowerPoint preset, clicks cannot carry the slide. The Export dialog
+  names those slides and offers them **As video clips**, off until chosen; `convert --to pptx`
+  names them (`slides_beyond_clicks`) and takes `--exact` (MCP `exact`). Such a slide is one MP4
+  for each segment (`exportVideo` with `part`: 1080 px on the short side, 30 fps, with its sound),
+  over each other at the slide's size, the poster its first picture. The first plays with the
+  slide; a click shows and starts the next. The slide keeps its background, transition with its
+  sound, and notes, its segments' joined; the first clip's alternative text is the slide's text
+  and the `alt` of what shows on it. Nothing on it can be edited, its links and click triggers stop
+  working, and the file grows by about 1 MB for every ten seconds; the dialog and the CLI say so.
+  While the clips are made only Cancel stops the export, as for a video. A sound that
+  runs over a pause point stops there and goes on after the click. A browser that writes no MP4
+  makes no file. Not offered for a deck with a recorded talk or a fly-through, which time the slides
+  themselves. Acceptance (`pptx-clips.test.ts`): `only a slide whose timeline clicks cannot carry is
+offered as clips`, `a slide becomes a clip for each part, and a click shows and starts the next`,
+  `PowerPoint gets the clips with their clicks`, `a browser that writes no MP4 makes no file`;
+  (`pause-holds.test.ts`) `its clock runs already as it starts, and its last picture is the one
+before the pause point`, `a sound goes on where the part before left it, and one that is over is
+not heard again`; (E2E `video-export.spec.ts`) `a slide clicks cannot carry goes to PowerPoint as
+clips`.
 - **AI, CLI and MCP:** `setSlideTimeline` (page, length or null, segments, element times);
   `design read` gives the page's `timeline`. Steps are placed with `at` of `addAnimation` and
   `setAnimation`.
@@ -575,11 +583,16 @@ one at a time`.
   zoom drew an enlarged bitmap (a soft dive). Now each layer's picture is planned from the
   frames the export draws (every frame time of the page, through the same sampler):
   - **Extent:** a moving layer is captured over its own drawn box (the rendered nodes'
-    boxes, 64 px of overscan around them for shadows, strokes and glows), cut to the part
+    boxes, 64 px of overscan around them for shadows, strokes and glows; a stroke that
+    reaches farther out of its box widens it by its reach, 2026-12-31: a ring 1,700 px thick
+    round a dial was cut 26 px short of the page's edge), cut to the part
     any frame shows: the page mapped back through the layer's matrix at each frame, plus
     the overscan. A layer resting partly or wholly outside the page is captured in full
     where a camera or its own move brings it in; the background and still layers keep the
-    page. Each page is drawn clipped to its own rectangle, as the player clips it. Text
+    page. A layer that waits outside and that no frame brings in has no picture and is not
+    drawn (2026-12-31: each took a page of pixels before, so a family of forty parts beside
+    the page passed the page cap below, every layer was shrunk under it, and then each was
+    captured again for every frame it was on, 66 captures a frame). Each page is drawn clipped to its own rectangle, as the player clips it. Text
     drawn from its glyphs (a per-letter, per-word or per-line entrance, tracking in) is
     captured over the same part, so a letter resting off the page comes in with its camera
     (2026-11-15; before, its pictures were cut to the page and "Ferro" rose without its F).
@@ -595,7 +608,8 @@ one at a time`.
     layer of a page far over the page cap), those frames get a picture of their own
     (`LayerMeta.deep`): the layer at rest, only the part the frame shows (with 64 px of
     overscan around the page) at the scale it shows it, itself within the layer cap. While
-    the layer's whole frame state holds still, one picture serves the hold. The picture is
+    the layer's place, boil frame and captured colour hold still, one picture serves the
+    hold, though it fades or its stroke draws on. The picture is
     placed, faded and clipped by the frame's own op, as every other is; it is not
     motion-blurred. Video clips, 3D clips and animated SVG pictures are not re-captured, and
     text while it is drawn from its glyphs keeps its pictures at twice the output size.
@@ -637,7 +651,9 @@ frame's scale`, `a text drawn from its glyphs is captured where its frames bring
 within the page cap, the largest zooms lowered first`, `a deep zoom held still is
 captured once`, `over the page cap, a change that falls on a frame is drawn on that
 frame`, `the frame beside a deep zoom is blurred along its own move`, `the frame times of a page are
-the ones the export draws`.
+the ones the export draws`, `a stroke that reaches past the overscan is captured whole`,
+    `layers waiting outside the page take no pixels from the ones on it`, `a layer without a
+picture is not drawn, its pieces are`.
 
   What one picture cannot carry (text segments and character strips, overlays, a style
   moved to its own value, a stroke drawn along its length that the compositor does not

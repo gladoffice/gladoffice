@@ -108,7 +108,7 @@ export default {
   convertTo: 'Converti in',
   convertOneForAll: 'Un formato per tutti',
   convertPerType: 'Un formato per tipo',
-  convertUseRecipe: 'Use a recipe',
+  convertUseRecipe: 'Usa una ricetta',
   convertPictures: 'Immagini',
   convertQuality: 'Qualità',
   convertResize: 'Ridimensiona',
@@ -283,7 +283,7 @@ export default {
   downloadingEditor: 'Download dell’editor ({name}) in corso…',
   editorFrameTitle: 'Editor {kind}: {name}',
   editorOpensSlowly:
-    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
+    'L’apertura del file richiede più di 3 minuti. Il file potrebbe essere danneggiato o molto grande. Se si apre, comparirà qui.',
   editorLoadFailed:
     'Impossibile caricare l’editor. Controlla la connessione e riprova. Un editor deve essere caricato una volta online prima di poter essere aperto offline.',
   couldNotOpenTitle: 'Impossibile aprire {name}',
@@ -340,12 +340,12 @@ export default {
   convertReasonNotOffered: '{format} non è disponibile per questo file',
   convertReasonTooLong: 'La conversione ha richiesto troppo tempo',
   convertSvgAsPicture:
-    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
+    'Il PDF contiene il disegno come immagine perché un effetto, una maschera o un carattere avrebbe un aspetto diverso in formato vettoriale.',
   convertReasonNoVideo: 'Questo browser non può esportare video',
   storageUnavailable: 'L’archiviazione del browser non è disponibile: {error}',
   errorDiskFull:
     'Il disco è pieno. Libera spazio e riprova, oppure salva un documento aperto in un’altra posizione con «Salva con nome».',
-  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
+  errorFileTooLarge: 'Il file supera il limite di {limit} MB per l’apertura.',
   languageSaveFailed: 'Questo browser non consente di salvare la scelta della lingua.',
   recoveryAvailable: 'È disponibile una copia di ripristino locale di «{name}».',
   recoveryAvailableMany: 'Lavoro non salvato di una sessione precedente: {n} documenti.',
@@ -435,7 +435,8 @@ export default {
   fontNoticeSimilarFont: 'un carattere simile',
   fontsReplacedAsk: 'Questi caratteri non sono disponibili qui e verranno sostituiti: {fonts}',
   fontsReplacedContinue: 'Continua',
-  missingFontsShown: 'Not available here, so shown with similar fonts: {fonts}',
+  missingFontsShown:
+    'I caratteri non disponibili vengono visualizzati con caratteri simili: {fonts}',
   editorChoiceLabel: 'Editor per questo file',
   openWithEditor: 'Apri con {editor}',
   markdownAsSource: 'Modifica del sorgente Markdown.',
@@ -644,10 +645,10 @@ export default {
   appUpdatesMode_auto: 'Verifica e installa automaticamente',
   appUpdatesMode_notify: 'Verifica e avvisami',
   appUpdatesMode_off: 'Non verificare',
-  appUpdatesDebApt:
-    'Installato dal pacchetto .deb: le nuove versioni vengono installate dallo strumento di aggiornamento software del tuo sistema.',
-  appUpdatesDebManual:
-    'Installato dal pacchetto .deb: GladOffice ti segnala una nuova versione e ti dà il link per scaricarla.',
+  appUpdatesPackageSystem:
+    'Installato dal pacchetto {package}: le nuove versioni vengono installate dallo strumento di aggiornamento software del tuo sistema.',
+  appUpdatesPackageManual:
+    'Installato dal pacchetto {package}: GladOffice ti segnala una nuova versione e ti dà il link per scaricarla.',
   appUpdatesDmgManual:
     'Installato dal file .dmg: GladOffice ti segnala una nuova versione e ti dà il link per scaricarla.',
   updateSettingTitle: 'Come vuoi aggiornare GladOffice?',
@@ -668,7 +669,7 @@ export default {
     'Cancella modelli, caratteri, immagini e musica nella cache (circa {size})',
   appUninstall_nsis:
     'Windows: Impostazioni › App › App installate, quindi GladOffice › Disinstalla.',
-  appUninstall_deb: 'Linux (.deb): esegui {command} in un terminale.',
+  appUninstall_command: 'Linux ({package}): esegui {command} in un terminale.',
   appUninstall_appimage: 'Linux (AppImage): elimina il file AppImage.',
   appUninstall_dmg:
     'macOS: esci da GladOffice, poi spostalo dalla cartella Applicazioni nel Cestino.',
@@ -723,14 +724,16 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Notazione ABC (.abc)',
   saveFormat_glad: 'Design GladOffice (.glad)',
-  saveFormat_site: 'Website Design (.glad)',
-  saveFormat_video: 'Video Design (.glad)',
+  saveFormat_site: 'Design di sito web (.glad)',
+  saveFormat_video: 'Design di video (.glad)',
+  saveFormat_deck: 'Design di presentazione (.glad)',
   saveFormat_gladdoc: 'Documento GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Cartella di un documento GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'Foglio di calcolo GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Cartella di un foglio di calcolo GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Cartella di un design GladOffice (.glad)',
   // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladsound: 'Suono GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Progetto audio GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Cartella di un progetto audio GladOffice (.gladaudio)',
   saveFormat_gladimage: 'Immagine GladOffice con livelli (.gladimage)',
@@ -833,8 +836,8 @@ export default {
   versionHistory: 'Cronologia versioni',
   versionHistoryMenu: 'Cronologia versioni…',
   openFolderMenu: 'Apri cartella…',
-  openFromCloudMenu: 'Open from Google Drive…',
-  saveToCloudMenu: 'Save to Google Drive…',
+  openFromCloudMenu: 'Apri da Google Drive…',
+  saveToCloudMenu: 'Salva su Google Drive…',
   versionsNone:
     'Non ci sono ancora versioni. Ogni volta che salvi questo documento, una versione viene conservata su questo dispositivo.',
   versionPreview: 'Anteprima',
@@ -851,9 +854,10 @@ export default {
     '{name} contiene un file di grandi dimensioni ({size}). La cronologia conserva una copia completa a ogni modifica, quindi ogni volta la cartella aumenta di quelle dimensioni.',
   gitIgnoresDocument:
     'Git ignora «{path}», quindi le versioni di «{name}» vengono conservate su questo dispositivo, non nella cronologia della cartella.',
-  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
+  gitFolderNowFolder:
+    '{name} ora è una cartella, quindi la cronologia mostra le modifiche al suo contenuto.',
   gitVersionKeptHere:
-    'This version of {name} is kept on this device, not in the folder’s history: {error}',
+    'Questa versione di {name} è salvata su questo dispositivo perché non è stato possibile aggiungerla alla cronologia della cartella: {error}',
   saveWithNoteMenu: 'Salva con nota…',
   saveWithNote: 'Salva con nota',
   saveNote: 'Nota',
@@ -895,7 +899,7 @@ export default {
   hiddenDataRemoved:
     'Dati nascosti rimossi. La riapertura del documento ha azzerato la cronologia del comando Annulla.',
   hiddenDataPivots:
-    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
+    'Queste tabelle pivot potrebbero ancora contenere valori delle righe e delle colonne rimosse: {names}. Controllale prima di condividere il file.',
   hiddenDataFailed: 'Impossibile controllare il documento: {error}',
   hiddenDataChanged:
     'Il documento è cambiato durante la rimozione dei dati nascosti, quindi non è stato rimosso nulla. Riprova.',

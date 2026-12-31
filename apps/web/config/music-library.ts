@@ -77,6 +77,22 @@ export function svgLibraryPacks(repoRoot: string): Record<string, string> {
 }
 
 /**
+ * The ready motions of each library asset that has its own, by asset id: the Motion menu's
+ * (svg-asset-library.md, 10), which so needs no index; none without the pack.
+ */
+export function svgLibraryMotions(libraryFolder: string): Record<string, string[]> {
+  try {
+    const index = JSON.parse(readFileSync(join(libraryFolder, 'index.json'), 'utf8'))
+    const assets: { id: string; motions?: string[] }[] = readLibraryIndex(index)?.assets ?? []
+    return Object.fromEntries(
+      assets.flatMap(({ id, motions }) => (motions?.length ? [[id, motions]] : [])),
+    )
+  } catch {
+    return {}
+  }
+}
+
+/**
  * How many assets the SVG asset library's index lists (Home's SVG Vector card adds them to
  * the samples, svg-editor.md, SVG assets); 0 without the pack or with a broken index.
  */

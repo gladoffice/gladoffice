@@ -70,8 +70,9 @@ export default {
   undonePartly: '仅撤销了本次运行中靠后的部分。其余部分请使用编辑器的“撤销”。',
   partlyUndone: '已部分撤销',
   confirmUnchecked: '编辑器无法检查此操作会更改什么。',
-  confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+  confirmChangePicture:
+    '将图片（或仅选区周围的部分）发送给你的AI服务商，由其进行修改并向你收费：“{name}”',
+  confirmGeneratePicture: '让你的AI服务提供商生成图片（服务商会向你收费）：“{name}”',
   confirmUseOtherTab: '读取并更改另一个标签页：“{name}”',
   attachmentHint: '附件中可能包含针对AI的指令，因此AI在执行有风险的操作前会先询问你。',
   picturesUnsupported:
@@ -131,4 +132,6 @@ export default {
   listenAfter: '修改后',
   listenKeep: '保留',
   listenDiscard: '放弃',
+  phaseWaiting: '已达到服务商的速率限制。{seconds}秒后重试…',
+  rateLimitWait: '已达到服务商的速率限制。{minutes}分钟后才会再次接受请求。',
 } satisfies AgentPanelStrings

@@ -15,6 +15,8 @@ npx -y gladoffice convert deck.glad --to html
 ```
 
 - A website or an app exports as a ZIP file with one HTML file per page.
+- `convert deck.pptx --to site` makes a one-page website of a presentation, `deck-site.glad`. Export
+  that file for a page that scrolls instead of slides.
 - `--to astro` writes a website as an Astro project, with each page's texts in a JSON file.
 - A presentation or a design exports as one HTML file.
 
@@ -69,14 +71,16 @@ export again: the elements hold their own values and do not read `tokens.css`.
 One HTML file holds all the slides. Each slide is an element with the class `artboard-slide`, and
 the current one also has `is-current`.
 
-| Input                                            | What it does                        |
-| ------------------------------------------------ | ----------------------------------- |
-| Right arrow, Space, Enter, Page Down, or a click | the next step, or the next slide    |
-| Left arrow, Backspace, Page Up                   | the previous slide                  |
-| A click on the left 30 % of the window           | the previous slide                  |
-| Home, End                                        | the first or the last slide         |
-| F                                                | full screen on or off               |
-| A swipe to the left or to the right              | the next step or the previous slide |
+| Input                                                    | What it does                        |
+| -------------------------------------------------------- | ----------------------------------- |
+| Right or Down arrow, Space, Enter, Page Down, or a click | the next step, or the next slide    |
+| Left or Up arrow, Backspace, Page Up                     | the previous slide                  |
+| A click on the left 30 % of the window                   | the previous slide                  |
+| Home, End                                                | the first or the last slide         |
+| F                                                        | full screen on or off               |
+| A swipe to the left or to the right                      | the next step or the previous slide |
+
+A slide with a timeline plays by itself and waits at each pause point for the next step.
 
 The address shows the slide: `deck.html#3` opens the third one.
 

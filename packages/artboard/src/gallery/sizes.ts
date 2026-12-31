@@ -38,7 +38,7 @@ export const SIZE_FORMATS: SizeFormat[] = [
   {
     id: 'business-card',
     label: 'Business Card',
-    sizes: ['525x300', '1050x600', '600x1050', '525x320', '1296x864', '600x600'],
+    sizes: ['321x208', '525x300', '1050x600', '600x1050', '525x320', '1296x864', '600x600'],
   },
   { id: 'logo', label: 'Logo', sizes: ['500x500', '800x800', '1000x1000', '1000x500', '1400x700'] },
   {

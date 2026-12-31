@@ -19,11 +19,11 @@ another program and read the one JSON object it prints
 ([Command line](../../packages/cli/README.md)).
 
 npm also installs a package with native code for your system,
-`@gladoffice/cli-<system>-<processor>`, where there is one. It makes some work on pictures and
-sound faster. Without it the same commands use WebAssembly. You never install or import it
-yourself.
+`@gladoffice/cli-<system>-<processor>`, when the version has one for it. It makes some
+work on pictures and sound faster. Without it the same commands use WebAssembly. You never
+install or import it yourself.
 
-Until 1.0 the versions are test builds such as `1.0.0-alpha.0.dev.9`. Name the exact version in
+Until 1.0 the versions are test builds such as `1.0.0-alpha.1`. Name the exact version in
 a script that depends on it.
 
 ## The libraries

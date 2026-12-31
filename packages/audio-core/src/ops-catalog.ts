@@ -11,32 +11,27 @@ import { GROUPS, OP_NOTES } from './op-notes'
 import { AUDIO_OP_NAMES, OPS, type OpSpec, schemaOf } from './op-specs'
 import { type SoundGuide, soundNote } from './ops-sound'
 
-let cached:
-  | { ids: readonly string[]; voices: readonly string[]; sound?: SoundGuide; body: OpCatalogBody }
-  | undefined
+let cached: { voices: readonly string[]; sound?: SoundGuide; body: OpCatalogBody } | undefined
 
 /**
  * The catalogue: one entry per op with its JSON schema (the agent's tools, the guide).
- * `sfxIds`, the built-in sounds' ids, become insertSound's enum and `voiceIds` tts's: the
- * agent surface and the CLI pass them; this module imports no list. `sound`, the recipes'
- * parameters and the built-ins' lengths, peaks and bands, joins the sound ops' notes
- * (`soundNote`).
+ * `voiceIds` become tts's enum: the agent surface and the CLI pass them; this module imports no
+ * list. `sound`, the recipes' parameters, joins the sound ops' notes (`soundNote`).
  */
 export function audioOpCatalogBody(
-  sfxIds: readonly string[] = [],
   voiceIds: readonly string[] = [],
   sound?: SoundGuide,
 ): OpCatalogBody {
-  if (cached?.ids === sfxIds && cached.voices === voiceIds && cached.sound === sound)
-    return cached.body
-  const withEnum = (schema: JsonSchema, field: string, ids: readonly string[]): JsonSchema => {
-    const prop = schema.properties?.[field]
-    return prop && ids.length
-      ? { ...schema, properties: { ...schema.properties, [field]: { ...prop, enum: [...ids] } } }
+  if (cached?.voices === voiceIds && cached.sound === sound) return cached.body
+  const withVoices = (schema: JsonSchema): JsonSchema => {
+    const voice = schema.properties?.voice
+    return voice && voiceIds.length
+      ? {
+          ...schema,
+          properties: { ...schema.properties, voice: { ...voice, enum: [...voiceIds] } },
+        }
       : schema
   }
-  const withIds = (schema: JsonSchema) =>
-    withEnum(withEnum(schema, 'sound', sfxIds), 'voice', voiceIds)
   const body: OpCatalogBody = {
     domain: 'audio',
     groups: GROUPS.map((g) => ({
@@ -49,7 +44,7 @@ export function audioOpCatalogBody(
         const { note, example } = OP_NOTES[op]
         // the note in the place it had in the schema before it moved out (the API contract)
         const { type, ...rest } = schemaOf(op)
-        const schema = withParams(withIds({ type, description: note, ...rest }), op, sound)
+        const schema = withParams(withVoices({ type, description: note, ...rest }), op, sound)
         return {
           op,
           group: g.name,
@@ -62,7 +57,7 @@ export function audioOpCatalogBody(
       }),
     ),
   }
-  cached = { ids: sfxIds, voices: voiceIds, sound, body }
+  cached = { voices: voiceIds, sound, body }
   return body
 }
 

@@ -2,11 +2,11 @@
 // Modified by GladOffice.
 /** app strings, zh: defines the key set every other locale shard must match. */
 export const zh = {
-  appChartVideo: 'Chart video',
-  appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
+  appChartVideo: '图表视频',
+  appChartVideoNeedsTable: '请先选择包含表头和数值的表格。',
   appRemoveBackground: '去背景（抠图）',
-  appPlaceInCell: 'Place in Cell',
-  appPlaceOverCells: 'Place over Cells',
+  appPlaceInCell: '置于单元格中',
+  appPlaceOverCells: '置于单元格上方',
   appEditPicture: '编辑图片',
   appDelimitedSaveTitle: '保存为{format}？',
   appDelimitedSaveBody:
@@ -271,10 +271,10 @@ export const zh = {
   appPivotSheetNoStructural:
     '该工作表上的数据透视表不会随其单元格一起移动——这里不能插入或删除行和列，也不能合并单元格。请在没有数据透视表的工作表上进行更改，例如在数据的副本上。',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    '此工作表是数据透视表的数据源。必须保留标题行和至少一行、一列数据，且不能插入单元格或分类汇总。请插入或删除整行或整列，或在另一张工作表中编辑副本。',
   appPivotFieldGoesAsk:
-    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
-  appPivotFieldGoes: 'Delete column',
+    '{pivot}使用了{fields}。删除该列后，数据透视表会保留现有值，但要从表中移除该字段后才能刷新。',
+  appPivotFieldGoes: '删除列',
   appSaveErrPivotSourceShift:
     '数据透视表的数据来自一个行或列被插入或删除过的工作表——这样无法保存。请先撤销这些改动，再保存。',
   appSaveSerializeFailed: '无法保存工作簿；你的改动仍保留在打开的文档中',
@@ -340,6 +340,8 @@ export const zh = {
   appPictureBadType: '只支持PNG、JPEG或GIF图片。',
   appPictureInserted: '图片已插入——保存时写入文件（⌘S）。',
   // Tables
+  appSheetTooLargeForLines:
+    '此工作表过大，在插入、删除、移动、排序或合并行、列或单元格后无法保存。单元格编辑可以保存。请在Excel中或在较小的文件中进行此更改。',
   appTableNeedsRows: '表格需要一行表头加至少一行数据。',
   appTableTotalsRow: '不能删除或移动表格的汇总行。',
   appTableMoveAcrossSheets: 'Sheets无法将此表格移到其他工作表。请使用“复制”，以保留原表格。',
@@ -476,6 +478,8 @@ export const zh = {
   appSheetsConverterUnavailable: '另存为.xls或.ods需要文档转换器，但此处不可用。',
   appOpened: '已打开{name}——单元格编辑用 ⌘S保存回文件。',
   appOpenFailed: '无法打开工作簿。',
+  appOpenedUnsavable:
+    'GladOffice无法保存此工作簿中更改过的单元格，因为其文件已损坏或结构特殊。请在Excel中打开它，另存为新副本，然后在该副本中操作。',
   appCsvCut: '仅打开了此文件的一部分：每个工作表最多容纳1,048,576行和16,384列。',
   appGladsheetInvalid: '无法读取此GladOffice工作簿：{details}',
   appGladsheetNewer:
@@ -1092,12 +1096,12 @@ export const zh = {
   appGroupProofing: '校对',
   appWorkbookStatsLabel: '工作簿统计信息',
   appSheetsCellsFormulas: '工作表、单元格、公式',
-  appCheckAccessibility: 'Check Accessibility',
-  appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+  appCheckAccessibility: '检查辅助功能',
+  appCheckAccessibilityDetail: '查找妨碍读屏用户或低视力读者阅读工作簿的问题',
   appTranslate: '翻译',
   appGroupLanguage: '语言',
   appTranslateTitle: '用AI翻译选区文本',
+  appTranslateDocument: '翻译文档…',
   appNewCommentDetail: '添加或编辑',
   appDeleteLabel: '删除',
   appNoteAtSelection: '所选位置的注释',

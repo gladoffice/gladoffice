@@ -58,7 +58,10 @@
           "text": "**Penyulitan.** PDF yang dilindungi kata laluan memintanya apabila dibuka dan mengekalkannya apabila disimpan. Lindungi › Kata laluan menambah penyulitan AES-256 dengan kebenaran, dan Buang keselamatan membuangnya."
         },
         {
-          "text": "**Metadata.** Tajuk, pengarang dan sifat dokumen lain. Lindungi › Buang metadata mengosongkannya sebelum anda berkongsi fail."
+          "text": "**Metadata.** Tajuk, pengarang dan sifat dokumen lain. Lindungi › Alih keluar metadata mengosongkannya sebelum anda berkongsi fail, dan Lindungi › Alih keluar data tersembunyi menyenaraikan komen, lampiran, data borang serta skrip, lalu menulis semula fail tanpanya."
+        },
+        {
+          "text": "**Tag untuk pembaca skrin.** PDF bertag menyatakan bahagian yang merupakan tajuk, senarai atau jadual serta susunan bacaannya. Aplikasi PDF menunjukkan apa yang tiada dalam Sifat dokumen, tempat anda boleh menulis teks alternatif gambar dan menetapkan susunan Tab. Ia tidak menambah tag pada fail yang tiada tag."
         }
       ]
     },

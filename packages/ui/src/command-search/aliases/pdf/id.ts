@@ -155,6 +155,7 @@ export default {
   'ribbon.protect.removeSecurity': 'hapus perlindungan, hapus sandi PDF, dekripsi PDF',
   'ribbon.protect.removeMetadata':
     'hapus metadata, bersihkan properti dokumen, hapus informasi pribadi',
+  'ribbon.protect.hiddenData': 'periksa dokumen, sanitasi, privasi, salinan bersih',
   'ribbon.protect.certify': 'sertifikasi PDF, tanda tangan bersertifikat, sahkan dengan sertifikat',
   'ribbon.protect.validate':
     'verifikasi tanda tangan, periksa tanda tangan digital, cek keabsahan tanda tangan',

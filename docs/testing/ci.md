@@ -59,7 +59,7 @@ can:
 
 - `ci.yml` › `checks`: `bun run licenses`, `check:new-deps`, `cargo deny check licenses` (every shipped Rust graph),
   `format:check`, `check:theme-colors`, `check:core-env`, `check:file-size`,
-  `check:duplicates`, `check:native-controls`, `check:storage-access`, `check:replacements`, `check:composing`, `check:locale-calls`, `check:timing-asserts`, `check:skill-version`, `check:versions` (every file of the release-check's version table agrees with the root `package.json`), `check:binaries`, `check:repo-growth`, `check:picture-sites`, `check:english-comments`,
+  `check:duplicates`, `check:native-controls`, `check:storage-access`, `check:replacements`, `check:composing`, `check:locale-calls`, `check:timing-asserts`, `check:sheets-style-writes`, `check:licence-headers`, `check:asset-sources`, `check:author-names`, `check:upstream`, `check:skill-version`, `check:versions` (every file of the release-check's version table agrees with the root `package.json`), `check:binaries`, `check:repo-growth`, `check:picture-sites`, `check:english-comments`,
   `check:home-paths`, `check:shortcut-notation`, `check:imports`, `check:layers`, `check:cycles`, `check:worker-imports`, `lint` (Oxlint for
   TypeScript and JavaScript, then ESLint for every `.svelte` file), the committed docx fixtures
   against their generator, `check:dead-code`. The changed-file checks compare with the pull
@@ -325,9 +325,7 @@ record new visual-diff baselines after an intended change:
   locally) and record the result in `docs/spec/quality.md`.
 - `a11y`: the complete axe-core scan of the app, `bun run check:a11y`
   (`e2e/a11y/`, docs/spec/accessibility.md, Automated scan), against the build on 4174,
-  with `GLADOFFICE_A11Y_REPORT`; the artifact `a11y` holds its findings. A commit without
-  that script (it lands from `feat/a11y-app`) passes the job with the warning
-  `This commit has no check:a11y script yet: the axe-core scan was skipped`.
+  with `GLADOFFICE_A11Y_REPORT`; the artifact `a11y` holds its findings.
 - `sites`: with every pack, the style site (`build:styles-site`; its renders are kept as
   the artifact `suite-styles-renders`, 90 days and also when a later step fails, as 20,376
   renders from nothing take about 95 minutes; it starts from the newest one of any branch,
@@ -423,6 +421,11 @@ web build on Linux, as that build needs all the memory GitHub's macOS runner has
   `gh workflow run desktop-suite.yml --ref <branch> -f new-packages=rpm,macos-x64`.
   Acceptance: `a new package is built only when asked for, in a run no release counts or waits
 for`.
+
+- **Flatpak.** `desktop-flatpak.yml`, apart from the suite as it compiles nothing: it takes a
+  released tag's `.deb`, makes the Flatpak, installs and starts it
+  (`gh workflow run desktop-flatpak.yml --ref <branch> -f tag=<tag>`; docs/spec/desktop.md,
+  Flatpak). No release waits for it or counts it.
 
   Acceptance in `apps/desktop/scripts/ci.test.mjs`: `desktop CI builds each system with
 electron-builder, macOS on Apple silicon`, `desktop CI runs the electron E2E project
@@ -598,12 +601,11 @@ then `package` builds the chosen systems' packages, Linux (`.deb`, AppImage),
 Windows (NSIS, unsigned, and the Store's MSIX as a workflow artifact, none for a tester
 version) or macOS (`.dmg`, Apple silicon, unsigned), once with electron-builder, as the Desktop suite's `desktop` job
 does but with the converter, and smoke-tests that output; it only reads the repository and
-keeps the packages as artifacts (the `.rpm` and a Flatpak are Beta):
+keeps the packages as artifacts (the `.rpm` and a Flatpak are in no release yet):
 
 1. the tag names the release's one version (`node tools/ci/release-check.mjs <tag> --previous
 <latest release>`: root, `apps/web` and `packages/cli` `package.json`, `tauri.conf.json`,
-   `Cargo.toml`, the crate's `Cargo.lock` entry and `apps/desktop/package.json`, all
-   `1.0.0-alpha.0` today), the updater sees it as newer than the latest published release, and apt sees the
+   `Cargo.toml`, the crate's `Cargo.lock` entry and `apps/desktop/package.json`), the updater sees it as newer than the latest published release, and apt sees the
    package's Debian form (`1.0.0~alpha.1`, `apps/desktop/scripts/deb-version.mjs`) as newer
    (semantic-version order: `1.0.0-alpha.1` < `1.0.0-alpha.2` < `1.0.0`), and no MSI is built
    from a pre-release without a numeric `bundle.windows.wix.version` (NSIS takes a
@@ -667,7 +669,7 @@ approval and the Cloudflare secrets; one at a time; `contents` and `attestations
 verifies the attestation and every file of that artifact, adds the hashed files of the last ten
 releases and the previous release's `usercontent` pages to it, each checked against its release's
 attested manifest ([docs/RELEASE.md](../RELEASE.md) › Files of earlier releases), deploys it with the pinned wrangler
-to the Pages asset sites and the three Workers, and checks the live sites against the
+to the Pages asset sites and the four Workers, and checks the live sites against the
 manifest; `publish` (`contents` write), only after `deploy` succeeded, attaches the manifest,
 the build's hashed files (`gladoffice-web-assets.tar.gz`) and its `licenses/THIRD-PARTY-NOTICES.txt` to the tag's release, so a release has a web manifest only once its build is live; `npm` (Environment `npm`, a second approval of the run; `id-token` write), only after `deploy` and `cli-provenance`, publishes the platform packages, then the CLI package `build` packed, all attested (all six if both macOS packages are attested when it runs, else the other four and the CLI package that names only those), with npm trusted publishing ([docs/RELEASE.md](../RELEASE.md) › The npm package). It reruns
 none of the suites' checks. Format, tool, deploy and verification:
@@ -807,7 +809,8 @@ bun run format:check             # the files changed since the merge base with n
 bun run licenses && bun run check:theme-colors && bun run check:core-env && bun run check:file-size \
   && bun run check:skill-version && bun run check:versions && bun run check:binaries && bun run check:repo-growth && bun run check:picture-sites && bun run check:english-comments \
   && bun run check:shortcut-notation && bun run check:imports && bun run check:layers && bun run check:cycles && bun run check:worker-imports && bun run check:duplicates \
-  && bun run check:native-controls && bun run check:storage-access && bun run check:replacements && bun run check:composing && bun run check:locale-calls && bun run check:timing-asserts
+  && bun run check:native-controls && bun run check:storage-access && bun run check:replacements && bun run check:composing && bun run check:locale-calls && bun run check:timing-asserts \
+  && bun run check:sheets-style-writes && bun run check:licence-headers && bun run check:asset-sources && bun run check:author-names && bun run check:upstream
 bun run lint && bun run typecheck:all
 bun run fixtures && git diff --exit-code -- fixtures/generated
 NODE_OPTIONS=--max-old-space-size=8192 bun run check:dead-code
@@ -840,7 +843,7 @@ TMPDIR=~/.cache/gladoffice-e2e-tmp GLADOFFICE_E2E_SET=push GLADOFFICE_TEST_URL=h
 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 flock ../tmp/e2e.lock bun run sweep:ui
 # full only: Lighthouse on every page (on an idle machine: no build, test or benchmark
 # running; this is also the fallback when CI's performance scores are noisy) and the
-# axe-core scan, when the commit has it
+# axe-core scan
 flock ../tmp/e2e.lock node tools/lighthouse-pages.mjs http://127.0.0.1:4174 --runs 3 --out ../tmp/lighthouse --perf-report-only
 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 flock ../tmp/e2e.lock bun run check:a11y
 # the Desktop suite's job on Linux (headless: without GLADOFFICE_E2E_DISPLAY the specs run without

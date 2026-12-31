@@ -47,7 +47,7 @@
     {
       "glyph": "captions",
       "title": "Takarir",
-      "text": "Tambahkan takarir pada baris khusus atau impor berkas `.srt` atau `.vtt`. Anda dapat mengekspor takarir ke kedua format. **Gaya takarir…** mengatur font, ukuran, dan warna. **Kata yang diucapkan** dan **Kata berikutnya** mengatur warna takarir yang disorot kata demi kata. Takarir menjadi bagian permanen dari gambar video yang diekspor, dan **File subtitel (.srt)** juga menyimpan `.srt` di samping video."
+      "text": "Tambahkan baris takarir pada barisnya sendiri, atau impor berkas `.srt` atau `.vtt`, dan ekspor sebagai salah satunya. **Transkripsikan ucapan…** di menu baris itu menuliskan takarir dari ucapan dalam video, hingga satu jam, dengan model ucapan yang berjalan di perangkat Anda dan diunduh sekali. **Gaya takarir…** mengatur font, ukuran, dan warna, dengan **Kata yang sudah diucapkan** dan **Kata yang belum diucapkan** untuk takarir yang menyala kata demi kata. Takarir ditanam ke dalam video yang diekspor, dan **File subtitel (.srt)** juga menyimpan `.srt` di sampingnya, dengan nama yang membuat pemutar tidak menampilkan takarir dua kali."
     },
     {
       "glyph": "scissors",
@@ -62,12 +62,27 @@
     {
       "glyph": "layout-template",
       "title": "Templat dengan suara",
-      "text": "Mulai dari templat video lanskap, ponsel, atau story. Musik, efek suara, dan takarirnya ikut disertakan."
+      "text": "Mulai dari templat video lanskap, ponsel, atau story. Musik, efek suara, dan takarirnya ikut disertakan. Templat presentasi juga bisa dipakai: tiap slide menjadi adegan, dengan animasinya diatur waktunya."
+    },
+    {
+      "glyph": "music",
+      "title": "Foto yang dipotong mengikuti musik",
+      "text": "**Foto dan musik ke video…** di panel Unggahan membuat adegan dari hingga 200 foto dan menggantinya mengikuti ketukan musik. Pilih lagu dari pustaka atau berkas Anda sendiri; video yang sudah punya musik dipotong mengikuti musik itu. Setiap adegan mendapat gerakan kamera pelan, dan semuanya bisa diedit. Pada berkas Anda sendiri, ketukan dicari di perangkat Anda, tanpa AI. Jika tidak terdengar ketukan dalam 45 detik pertama, foto berganti dengan selang yang sama dan sebuah pesan memberitahukannya."
     },
     {
       "glyph": "file-code",
       "title": "Komposisi HTML untuk pengembang",
       "text": "Ekspor komposisi HyperFrames (HTML) atau proyek Remotion siap jalan untuk melanjutkan pengerjaan video sebagai kode."
+    },
+    {
+      "glyph": "monitor-down",
+      "title": "Merekam layar",
+      "text": "Elemen › Video dan audio › **Perekaman layar** merekam layar, jendela, atau tab hingga 10 menit sebagai adegan tersendiri, dengan mikrofon dan kamera jika Anda memilihnya. **Perbesar di tempat sesuatu terjadi** menambahkan zoom ke bagian yang ramai, yang bisa Anda pindahkan atau hapus di lini masa."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Film bagan dari tabel",
+      "text": "Balapan batang, kolom yang tumbuh, garis yang digambar, atau cincin berasal dari [aplikasi Spreadsheet](apps/sheet): pilih tabel di sana lalu pilih Sisipkan › Bagan › **Video bagan**. Filmnya terbuka di sini dengan judul pembuka dan bingkai penutup, semuanya bisa diedit."
     }
   ],
   "sections": [
@@ -106,7 +121,7 @@
     },
     {
       "q": "Apa yang diunduh oleh Narasi dari teks, dan bahasa apa yang didukung?",
-      "a": "Narasi tersedia dalam bahasa Mandarin dan Inggris. Kata berbahasa Inggris dalam naskah berbahasa Mandarin dibaca dengan pelafalan bahasa Inggris. Saat pertama digunakan, dialog menunjukkan unduhan sekitar 60 MB dari situs GladOffice sendiri, berisi model ucapan dan data pelafalan. Berkas tetap di browser untuk penggunaan berikutnya, dan setiap suara tambahan memerlukan sekitar 0,5 MB. Fitur ini berjalan di perangkat Anda, tanpa asisten AI atau kunci penyedia."
+      "a": "Narasi tersedia dalam bahasa Mandarin dan Inggris. Kata berbahasa Inggris dalam naskah berbahasa Mandarin dibaca dengan pelafalan bahasa Inggris. Saat pertama digunakan, dialog menunjukkan unduhan sekitar 60 MB dari situs GladOffice sendiri, berisi model ucapan dan data pelafalan. Berkas tetap di browser untuk penggunaan berikutnya, dan setiap suara tambahan memerlukan sekitar 0,5 MB. **Suara robot**, terakhir dalam daftar, terdengar seperti mesin dan tidak memerlukan unduhan. Fitur ini berjalan di perangkat Anda, tanpa asisten AI atau kunci penyedia."
     }
   ],
   "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]

@@ -17,13 +17,13 @@ The commit above is the clone. The engine packages have moved on since; each has
 | font-metrics | `6f20ab6380`    | 14            |
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
-| pdf2docx     | `6f20ab6380`    | 382           |
+| pdf2docx     | `6f20ab6380`    | 404           |
 | pptx-engine  | `6f20ab6380`    | 1457          |
 | pptx-ops     | `6f20ab6380`    | 106           |
 | pptx-render  | `6f20ab6380`    | 91            |
-| xlsx-gateway | `6f20ab6380`    | 3373          |
+| xlsx-gateway | `6f20ab6380`    | 3384          |
 | xlsx-engine  | `6f20ab6380`    | 7570          |
-| docx-engine  | `6f20ab6380`    | 4333          |
+| docx-engine  | `6f20ab6380`    | 4593          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -173,7 +173,8 @@ that no test misses. A whole engine takes hours.
   to stay.
 - `src/analyze/furniture.ts`, `src/analyze/toc.ts` (`romanRank` exported), `src/rebuild/index.ts`: page
   numbers from 5, or i, ii, iii, are a PAGE field with their own start and format
-  (`src/glad/page-numbers.ts`). Test: `tests/glad/furniture.test.ts`, and `tests/furniture.test.ts`.
+  (`src/glad/page-numbers.ts`); numbers that start anew open a section of their own. Test:
+  `tests/glad/furniture.test.ts`, and `tests/furniture.test.ts`.
 - `src/analyze/vector.ts`: a watermark over the text is not rasterized with it, nor a small table
   whose borders are filled hairlines and that has nothing drawn in it. Tests: `tests/glad/watermark.test.ts`,
   `tests/glad/hairlines.test.ts`.
@@ -406,6 +407,10 @@ comments, any order of attributes. Upstream's patterns miss those files or write
   A quoted sheet name before whole columns or rows is skipped as one: `'Q1 Sales'!B:B` holds no Q1.
   `src/glad/move-references.ts` uses the same shift for transposed conditional formats and validation.
   Tests: `tests/in-memory-workbook-ours.test.ts`, `packages/cli/tests/xlsx-moved-cells.test.ts`.
+- `src/gateway/xlsx-gateway.ts`: references that grow with their table (`src/glad/grow-references.ts`). Test:
+  `tests/grow-references.test.ts`.
+- `src/domain/chart-visual.ts`, `src/shared/edit-schemas.ts`: a chart names its PivotTable, and the cells a
+  chart may read are counted once. Test: `apps/sheets/tests/pivot-chart-replot.test.ts`.
 - `src/domain/chart-visual.ts`: a new chart has one size over any column widths. Test:
   `tests/chart-visual-size.test.ts`.
 - `src/gateway/xlsx-drawing-add.ts`: which new chart is a PivotChart is decided by ours at the end of
@@ -507,7 +512,8 @@ grows only its table`).
 - `src/gateway/xlsx-drawing-add.ts` (`resolveRelTarget`): a `..` above the root is dropped, as
   LibreOffice's files need. Test: apps/sheets/tests/xlsx-sheets.test.ts.
 - `src/gateway/xlsx-chart.ts`: calls our chart writers for axis units, secondary axes and trendlines
-  (`src/glad/chart-patch.ts`), moves a legend with its look, and
+  (`src/glad/chart-patch.ts`), moves a legend with its look, keeps an axis title's look when its
+  words change (`src/glad/chart-titles.ts`), and
   `src/glad/chart-labels.ts` where the type or stacking changes. Test: `tests/chart-labels.test.ts`.
 - `src/gateway/xlsx-chart.ts`, `src/gateway/xlsx-drawing-add.ts`, `src/domain/chart-visual.ts`,
   `src/shared/edit-schemas.ts`: a blank cell of a chart has no point in the file
@@ -689,6 +695,21 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   `tests/drawing-shapes-fidelity.test.ts`, `tests/vml-shape-svg.test.ts`.
 - `src/parse-drawing-geometry.ts`, `src/parse-vml.ts`, `src/watermark.ts`: line strokes, and WordArt
   as painted. Tests: `tests/drawing-shapes-fidelity.test.ts`, `tests/watermark-paint.test.ts`.
+- `src/parse-props.ts`, `src/parse.ts`: a caption that shares its paragraph with a picture is an ordinary
+  paragraph. Tests: `tests/content-loss-pic-caption-cell-math.test.ts`,
+  `apps/docs/tests/tracked-splits.test.ts`.
+- `src/parse-vml.ts`, `src/parse-drawing-geometry.ts`, `src/parse.ts`: the outline of VML shape types, filled
+  arrowheads, right-to-left paragraphs of text boxes by the document's default. Tests: `tests/vml-shape-svg.test.ts`,
+  `tests/wordart-vml.test.ts`.
+- `src/eq-field.ts`, `src/parse-fields.ts`, `src/types.ts`: the older formats' Phonetic Guide (an EQ field), and an
+  unfilled form field as an empty line. Tests: `tests/eq-layout.test.ts`, `tests/field-display.test.ts`.
+- `src/parse.ts`, `src/types.ts`, `src/generate.ts`: the cell margins a table style gives are told from the
+  cell's own, and a new table is saved with its rows per band. Test: `apps/docs/tests/table-style-place.test.ts`.
+- `src/parse.ts`, `src/types.ts`: what a header or footer line's style says of its characters
+  (`src/glad/hf-style-runs.ts`). Test: `tests/hf-header-style.test.ts`.
+- `src/generate.ts`: a restyled paragraph keeps its other properties, a rewritten row its cells' own shading,
+  borders and widths (`src/glad/cell.ts`). Tests: `apps/docs/tests/edited-paragraph.test.ts`,
+  `apps/docs/tests/section-layout-edited-block-save.test.ts`.
 - `src/parse-fields.ts`, `src/parse-props.ts`, `src/eq-field.ts`: SET and SYMBOL results, the fields of
   every reference manager, positional tabs and controls as runs of their own, `zh-Hant-TW`. Tests:
   `tests/fields-set-symbol.test.ts`, `tests/citation-notes.test.ts`, `tests/inline-sdt.test.ts`.

@@ -318,6 +318,23 @@ PivotTable are in order`.
   7.00 since, or the same text without the spaces around it: "007" or "East " typed since joins 7 or
   "East" until the PivotTable is laid out anew.
   Until 2026-12-25 "East" and "east" were two rows, and Refresh wrote the sum of both in each.
+  Planned, not built (design of 2026-12-31): members with a type, so that Refresh keeps "007" and 7
+  apart too. Today the source is read as the texts its cells show (`readPivotSourceGrid`), and a new
+  PivotTable is laid out, filtered and saved (`<s v="7.00"/>`) by these texts; no rule for comparing
+  them can be right, as three mends showed. In its place:
+  1. the source is read as values, and each field has one number format, that of its first number;
+  2. a member is its value: a number by its amount, a text without regard to case, TRUE, FALSE or
+     blank. `sharedItems` of a definition can hold that already, as Excel's own files are read so;
+     the layout (`pivot-layout.ts`), the journal's addition (`rowItems`, `rowLevelItems`,
+     `pageLevelItems`) and the records get the same type in place of `string`;
+  3. a caption is made only where one is shown: the output cells (the number with the field's format,
+     as Excel writes them), slicers, report filters, charts, GETPIVOTDATA and label filters;
+  4. dates are numbers with a date format, read from and written as `<d v="…"/>`; grouping and
+     timelines take numbers already;
+  5. a file saved by GladOffice until then holds captions as texts: when it is read, a text member that
+     no cell equals but one cell shows becomes that cell's value.
+     Size: 350 to 450 lines in ten files and the expectations of about 35 tests, in one change, as two
+     halves that compare differently give wrong totals. Open Excel on a saved file before it is merged.
 - After Edit PivotTable, by the dialog or the assistant, its slicers show the members that are shown and
   its timelines no range. A panel goes when the new layout has nothing for it: its field was taken out,
   or the PivotTable is the file's, whose new definition is read after a save. Undo brings it back. The

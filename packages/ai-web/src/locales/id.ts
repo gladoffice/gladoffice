@@ -6,7 +6,7 @@ export default {
   notReady:
     'Pengaturan telah disimpan, tetapi asisten AI tetap nonaktif sampai uji koneksi berhasil.',
   byokNote:
-    'GladOffice tidak memiliki server AI, akun, atau kredit sendiri. Aplikasi hanya menghubungi penyedia pilihan Anda saat Anda menekan “Gunakan pengaturan ini”, “Uji koneksi”, atau “Kirim”. Penyedia dapat mengenakan biaya penggunaan.',
+    'GladOffice tidak memiliki server AI, akun, atau kredit sendiri. Hanya “Gunakan pengaturan ini”, “Uji koneksi”, “Kirim”, dan perintah AI yang Anda mulai yang menghubungi penyedia pilihan Anda, yang dapat mengenakan biaya penggunaan.',
   provider: 'Penyedia',
   customProvider: 'Kustom kompatibel OpenAI',
   customBaseUrl: 'URL dasar API kustom',
@@ -26,9 +26,9 @@ export default {
   storageUnavailable:
     'Penyimpanan browser tidak tersedia. Kunci masih dapat digunakan di memori jika diizinkan.',
   savedRemembered:
-    'Disimpan di browser ini. Tidak ada yang dikirim sampai Anda menekan Kirim atau Uji koneksi.',
+    'Disimpan di browser ini. Tidak ada yang dikirim sampai Anda menekan Kirim atau Uji koneksi, atau memulai perintah AI.',
   savedSession:
-    'Siap. Kunci disimpan sampai halaman ini ditutup atau dimuat ulang. Tidak ada yang dikirim sampai Anda menekan Kirim atau Uji koneksi.',
+    'Siap. Kunci disimpan sampai halaman ini ditutup atau dimuat ulang. Tidak ada yang dikirim sampai Anda menekan Kirim atau Uji koneksi, atau memulai perintah AI.',
   sessionNotStored:
     'Siap untuk sesi ini. Kunci baru tidak disimpan, tetapi kunci yang disimpan sebelumnya mungkin masih ada di penyimpanan browser dan kembali setelah dimuat ulang. Hapus data situs ini di pengaturan browser untuk menghapusnya.',
   saveFailed: 'Tidak dapat menyimpan pengaturan.',
@@ -78,7 +78,7 @@ export default {
   storageUnavailableDesktop:
     'Keychain sistem tidak tersedia. Kunci masih dapat digunakan di memori.',
   savedRememberedDesktop:
-    'Disimpan di keychain sistem. Tidak ada yang dikirim sampai Anda menekan Kirim atau Uji koneksi.',
+    'Disimpan di keychain sistem. Tidak ada yang dikirim sampai Anda menekan Kirim atau Uji koneksi, atau memulai perintah AI.',
   sessionNotStoredDesktop:
     'Siap untuk sesi ini. Kunci baru tidak disimpan, tetapi kunci yang disimpan sebelumnya mungkin masih ada di keychain sistem dan kembali setelah dimulai ulang. Hapus entri GladOffice di aplikasi keychain Anda untuk menghapusnya.',
   forgetPartialDesktop:
@@ -96,7 +96,7 @@ export default {
   storageUnavailableMobile:
     'Penyimpanan aman di perangkat ini tidak tersedia. Kunci masih dapat digunakan di memori.',
   savedRememberedMobile:
-    'Disimpan di penyimpanan aman perangkat ini. Tidak ada yang dikirim sampai Anda menekan Kirim atau Uji koneksi.',
+    'Disimpan di penyimpanan aman perangkat ini. Tidak ada yang dikirim sampai Anda menekan Kirim atau Uji koneksi, atau memulai perintah AI.',
   sessionNotStoredMobile:
     'Siap untuk sesi ini. Kunci baru tidak disimpan, tetapi kunci yang disimpan sebelumnya mungkin masih ada di perangkat ini dan kembali setelah dimulai ulang. Bersihkan penyimpanan GladOffice di pengaturan perangkat Anda untuk menghapusnya.',
   forgetPartialMobile:
@@ -224,4 +224,6 @@ export default {
   unlockWrong: 'Frasa sandi salah.',
   unlockButton: 'Buka kunci',
   unlockCancel: 'Batal',
+  problem_quota:
+    'Akun di penyedia ini tidak memiliki saldo atau kuota tersisa. Periksa paket dan saldo Anda di penyedia tersebut.',
 } satisfies AiPanelStrings

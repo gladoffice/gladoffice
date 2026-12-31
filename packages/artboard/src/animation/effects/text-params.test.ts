@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest'
 import type { ElementAnimation } from '../../types'
 import { createPage, createText } from '../../utils/factory'
 import { sampledStep } from '../../export/video/split'
-import { segmentTiming } from '../sample'
-import { buildTimeline, compileEffect } from '../timeline'
+import { segmentFrames, segmentTiming } from '../sample'
+import { buildTimeline, compileEffect, type Step } from '../timeline'
 import { staggerDefault } from './text-stagger'
 
 const CTX = { width: 1920, height: 1080, seed: 'tp' }
@@ -42,6 +42,48 @@ describe('text parameters (docs/spec/motion.md, 9.35)', () => {
     // still shrunk so the last segment starts within the run
     const { d, st } = segmentTiming(seg('text-rise', { stagger: 500 }, 'grapheme'), 900, 15)
     expect(st * 14 + d).toBeCloseTo(900, 6)
+  })
+
+  it('on-twos and on-threes hold each segment for whole frames over its own easing', () => {
+    const text = { ...createText({ text: TEXT }), id: 't' }
+    const cases = [
+      ['text-rise', 'word'],
+      ['text-rise', 'line'],
+      ['text-blur', 'grapheme'],
+      ['text-pop', 'word'],
+      ['fade-out', 'word'],
+    ] as const
+    for (const [effect, split] of cases)
+      for (const [easing, fps] of [
+        ['on-twos', 12],
+        ['on-threes', 8],
+      ] as const) {
+        const compile = (own?: typeof easing) =>
+          compileEffect(
+            { effect, duration: 1200, split, params: { split }, ...(own ? { easing: own } : {}) },
+            text,
+            CTX,
+            { text: TEXT },
+          )
+        const n = split === 'line' ? 2 : compile().seg!.n!
+        const step = { ...compile(easing), duration: 1200 } as Step
+        const s = (step.seg = { ...step.seg!, n })
+        const { d, st } = segmentTiming(s, 1200, n)
+        const frames = (d * fps) / 1000
+        expect(frames, `${effect} ${easing}`).toBeCloseTo(Math.round(frames), 6)
+        expect(st * (n - 1) + d).toBeLessThanOrEqual(1200 + 1e-6)
+        const at = (ms: number) => segmentFrames(step, ms)[0]!
+        const looks = Array.from({ length: Math.round(d) }, (_, ms) => JSON.stringify(at(ms)))
+        expect(new Set(looks).size).toBeLessThanOrEqual(Math.round(frames))
+        expect(new Set(looks).size).toBeGreaterThan(2)
+        // over the effect's own easing: the held frame is that of the smooth effect
+        const smooth = { ...compile(), duration: d } as Step
+        smooth.seg = { ...smooth.seg!, n: 1 }
+        const third = (3 * 1000) / fps
+        const held = at(third + 20)
+        for (const [key, value] of Object.entries(segmentFrames(smooth, third)[0]!))
+          expect(held[key as 'yp'], `${effect} ${easing} ${key}`).toBeCloseTo(value as number, 1)
+      }
   })
 
   it('distance sets how far a segment rises', () => {

@@ -72,6 +72,11 @@
       "glyph": "globe",
       "title": "Nhúng video, bản đồ và bài đăng",
       "text": "Dán mã nhúng video, bản đồ hoặc bài đăng. Nội dung chỉ tải từ trang nguồn khi bạn nhấn Xem trước và trong website đã xuất."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Trợ lý AI",
+      "text": "Khi đã kết nối nhà cung cấp AI của riêng bạn, trợ lý có thể dựng và sửa trang, và **Chú thích cho AI** cho bạn vẽ lên trang để chỉ ra ý mình muốn. **Tạo ảnh…** yêu cầu OpenAI, Google Gemini hoặc OpenRouter tạo một ảnh, bạn trả phí cho họ."
     }
   ],
   "sections": [
@@ -81,7 +86,8 @@
         "Thư mục website là ZIP gồm `index.html`, các trang khác, CSS và JavaScript dùng chung, token thiết kế, cùng những ảnh và phông đưa vào được. Liên kết giữa tệp là tương đối nên website hoạt động sau khi giải nén. README mô tả các trang cho nhà phát triển hoặc tác nhân AI.",
         "Tệp HTML đơn gồm kiểu, mã lệnh, ảnh và những phông nhúng được. Một số phông có thể cần được cài đặt. Mỗi trang trở thành một phần, liên kết giữa trang trở thành liên kết trong tệp.",
         "Tùy chọn **Dự án Astro** (trong nhóm Dành cho lập trình viên) xuất chính trang web đó thành một dự án Astro: mỗi trang có một tệp `.astro`, văn bản của từng trang nằm trong một tệp JSON để chỉnh sửa, CSS nằm trong `src/styles/`, còn ảnh, phông chữ và tập lệnh nằm trong `public/`. Chạy `npm install` và `npm run dev` để tiếp tục phát triển, hoặc `npm run build` để tạo trang web tĩnh.",
-        "Trang xuất được định kích thước bằng CSS ngay từ lần vẽ đầu nên không nhảy khi mã lệnh chạy. Trang có bố cục tự động dàn lại; trang không có thì co giãn theo cửa sổ. Chọn **Giữ nguyên bố cục** để xuất từng trang đúng từng pixel."
+        "Trang xuất được định kích thước bằng CSS ngay từ lần vẽ đầu nên không nhảy khi mã lệnh chạy. Trang có bố cục tự động dàn lại; trang không có thì co giãn theo cửa sổ. Chọn **Giữ nguyên bố cục** để xuất từng trang đúng từng pixel.",
+        "Ảnh có **Ảnh động** chuyển động trên trang web đã xuất. Khách truy cập có thiết bị yêu cầu giảm chuyển động sẽ thấy ảnh tĩnh. Bạn cũng vậy khi mở các trang trong thư mục trang web thẳng từ ổ đĩa; trên máy chủ web và trong tệp HTML đơn, ảnh chuyển động."
       ]
     }
   ],

@@ -81,6 +81,22 @@ it.each(kinds)('Update Field numbers the captions in the order of the text: %s',
   expect(lines).toEqual(expect.arrayContaining(['Figure 1 new', 'Figure 2 three', 'Figure 3 four']))
 })
 
+it('Update Field numbers a caption beside a row of floating pictures, and those after it', async () => {
+  const picture = (id: number, left: number) =>
+    `<w:r><w:drawing><wp:anchor behindDoc="0"><wp:positionH relativeFrom="column"><wp:posOffset>${left}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="paragraph"><wp:posOffset>0</wp:posOffset></wp:positionV><wp:extent cx="2950000" cy="914400"/><wp:wrapSquare wrapText="bothSides"/><wp:docPr id="${id}" name="P${id}"/>` +
+    `<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="P${id}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId10"/></pic:blipFill></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`
+  const row = caption('4', 'row').replace(
+    '<w:p>',
+    () => `<w:p>${picture(3, 0)}${picture(4, 2990000)}`,
+  )
+  const bodyXml = row + caption('9', 'next')
+  const outcome = await editAndSave({ bodyXml, withImage: true }, (editor, parsed) => {
+    expect(update(editor, parsed)).toBe(2)
+    expect(shown(editor)).toEqual(['Figure 1 row', 'Figure 2 next'])
+  })
+  expect(read(saved(outcome).xml).numbers).toEqual(['1', '2'])
+})
+
 it('Insert Caption between two numbers the later ones, and one Undo takes both back', async () => {
   await editAndSave(caption('1', 'one') + block('2', 'two'), (editor, parsed) => {
     editor.commands.setNodeSelection(0)

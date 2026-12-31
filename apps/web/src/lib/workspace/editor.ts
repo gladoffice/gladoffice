@@ -42,7 +42,7 @@ import {
   unsavedEdit,
 } from './save'
 import { openFromCloud, saveToCloud } from '../../cloud/commands'
-import { fontEmbeddingAnswer } from './fonts'
+import { fontEmbeddingAnswer, replacedFontsAgreed } from './fonts'
 import {
   beginRename,
   createTab,
@@ -213,13 +213,16 @@ function receive(tab: Tab, data: EditorToShell): void {
   } else if (data.type === 'export') {
     void exportForTab(tab, data.requestId, data.file)
   } else if (data.type === 'confirm') {
-    const { requestId, message, alone, title, button } = data
-    void askConfirm({
+    const { requestId, message, alone, title, button, fonts } = data
+    const text = {
       message,
       confirm: typeof button === 'string' && button ? button : t('ok'),
       ...(alone ? { alone } : {}),
       ...(typeof title === 'string' ? { title } : {}),
-    }).then((yes) => tab.send({ type: 'confirmed', requestId, yes }))
+    }
+    void (fonts ? replacedFontsAgreed(tab, fonts, text) : askConfirm(text)).then((yes) =>
+      tab.send({ type: 'confirmed', requestId, yes }),
+    )
   } else if (data.type === 'dropped-files') {
     void acceptDroppedFiles(data.files)
   } else if (data.type === 'new-document') {
@@ -359,7 +362,7 @@ function openTabLibrary(tab: Tab, library: LibraryId, options: LibraryOpenOption
   openLibrary(
     library,
     options.insert
-      ? { insert: tab.id, ...(options.into === 'background' ? { into: 'background' } : {}) }
+      ? { insert: tab.id, ...(options.into ? { into: options.into } : {}) }
       : { new: tab.id },
   )
 }

@@ -5,7 +5,7 @@
  */
 import type { TimeSig, TrackClef } from '../model'
 import type { ReportFn, Voice, VoiceBar } from './abc-read-types'
-import { MAJOR_KEYS, MINOR_KEYS } from './musicxml-directions'
+import { MAJOR_KEYS, MINOR_KEYS } from './musicxml-written'
 
 /** C D E F G A B as letter numbers 0-6, and their natural pitch classes. */
 export const LETTERS = 'CDEFGAB'

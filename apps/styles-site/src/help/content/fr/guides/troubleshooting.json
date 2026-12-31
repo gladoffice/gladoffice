@@ -11,7 +11,7 @@
     },
     {
       "q": "Un fichier ne s’ouvre pas. Que faire ?",
-      "a": "Si une application n’a pas démarré après 15 secondes ou rencontre une erreur, son onglet affiche **Impossible d’ouvrir** avec **Réessayer** et **Signaler sur GitHub** pour nous prévenir. Si le titre **Ce navigateur ne peut pas ouvrir** s’affiche pour votre fichier, il manque à votre navigateur un composant nécessaire au format, comme un décodeur pour les photos HEIC. Le message indique quoi utiliser à la place."
+      "a": "Si une application n’a pas démarré après 15 secondes ou échoue, ou si un fichier est toujours en cours d’ouverture au bout de trois minutes, son onglet affiche **Impossible d’ouvrir** avec **Réessayer**, et **Signaler sur GitHub** pour nous prévenir. Un très gros fichier peut encore s’ouvrir ensuite, et le message disparaît alors. Quand le titre indique **Ce navigateur ne peut pas ouvrir** le fichier, il manque à votre navigateur ce qu’exige ce format, comme un décodeur pour les photos HEIC, et le message indique quoi utiliser à la place."
     },
     {
       "q": "Pourquoi une barre de téléchargement apparaît-elle à l’ouverture d’une application ?",

@@ -68,6 +68,10 @@ describe('design template tools', () => {
     expect(hits.length).toBeGreaterThan(0)
     for (const hit of hits) expect(hit.category).toBe('presentation')
     expect(hits[0].pageRoles[0]).toBe('title')
+    // and how many entries each page is made for
+    expect(hits[0].pageEntries).toHaveLength(hits[0].pageRoles.length)
+    const counts = hits.flatMap((h: { pageEntries?: object[] }) => h.pageEntries ?? [])
+    expect(counts.some((c: object | null) => c && Object.values(c).some((n) => n > 1))).toBe(true)
     // a query in another language finds the same kind of templates
     const zh = await run(['design', 'search', '年度报告', '--category', 'presentation', '--json'])
     expect(zh.json().detail.hits.length).toBeGreaterThan(0)
@@ -257,7 +261,7 @@ describe('design template tools', () => {
     ])
     expect(missing.code).toBe(1)
     expect(missing.json().message).toMatch(/--page/)
-    // --page or --layout without --template-page never falls back to the whole template
+    // --page alone never falls back to the whole template
     const partial = await run([
       'design',
       'apply-template',
@@ -266,12 +270,27 @@ describe('design template tools', () => {
       DECK_B,
       '--page',
       '0',
-      '--layout',
       '--json',
     ])
     expect(partial.code).toBe(1)
     expect(partial.json().message).toMatch(/--template-page/)
     expect(await texts(file)).toEqual(own)
+    // --layout without --template-page takes the page that fits the content best
+    const best = await run([
+      'design',
+      'apply-template',
+      file,
+      '--template',
+      DECK_B,
+      '--page',
+      '0',
+      '--layout',
+      '--dry-run',
+      '--json',
+    ])
+    expect(best.code, best.stdout).toBe(0)
+    expect(best.json().detail).toMatchObject({ layout: true, page: 0, added: 0 })
+    expect(best.json().detail.templatePage).toBeGreaterThan(0)
     // a bare --template-page (or --page) is an error, never the whole template
     for (const bare of [['--template-page'], ['--template-page', '1', '--page']]) {
       const valueless = await run([

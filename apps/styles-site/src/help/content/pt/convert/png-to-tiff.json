@@ -31,7 +31,7 @@
       "text": "Com **Compactação** em Nenhuma, o TIFF usa 4 bytes por pixel. Uma imagem de 3000 × 2000 ocupa cerca de 24 MB. LZW e Deflate reduzem o tamanho sem perder informação."
     },
     {
-      "text": "O arquivo é gravado com 8 bits por canal; um PNG de 16 bits é reduzido a 8."
+      "text": "Um PNG de 16 bits gera um TIFF de 16 bits se você não mudar nada ou apenas adicionar camadas de ajuste, como Níveis ou Curvas. Depois de qualquer outra edição, na Conversão em lote e a partir de alguns arquivos, como um PNG entrelaçado ou com um perfil de cor diferente de sRGB, o TIFF tem 8 bits por canal."
     },
     {
       "text": "Camadas são achatadas em uma imagem. Use PSD para mantê-las."

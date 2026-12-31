@@ -21,8 +21,12 @@ const NO_BROWSER_NEXT =
   'install Chrome, Chromium or Edge (or set CHROME_PATH to one), or open the picture in the GladOffice app; without a browser the command line reads PNG, PSD, .gladimage, TIFF, TGA and GIF and writes PNG, lossless WebP (--lossless), GIF, TIFF, PSD, .gladimage, TGA, BMP and AVIF'
 
 export interface PictureBrowser {
-  /** a picture the browser opens (JPEG, WebP, BMP, AVIF) as pixels; an SVG with `svg`, drawn at most `maxSide` px a side */
-  decode(bytes: Uint8Array, what: string, svg?: { maxSide: number }): Promise<Pixels>
+  /** a picture the browser opens (JPEG, WebP, BMP, AVIF) as pixels, or an SVG with `svg`; drawn at most `maxSide` px a side */
+  decode(
+    bytes: Uint8Array,
+    what: string,
+    size?: { maxSide: number; svg?: boolean },
+  ): Promise<Pixels>
   /** pixels as JPEG or lossy WebP, `quality` 1–100 */
   encode(p: Pixels, type: 'image/jpeg' | 'image/webp', quality: number): Promise<Uint8Array>
   close(): Promise<void>
@@ -108,22 +112,23 @@ export function pictureBrowser(
     }
   }
   return {
-    async decode(bytes, what, svg) {
+    async decode(bytes, what, size) {
       // an SVG draws through an image element only, at 512 px a side it does not give, scaled
       // down to the editor's largest side, as the app's codec draws it (codec.ts)
       const png = await run(
         `reading ${what}`,
         bytes,
-        svg
+        size?.svg
           ? `const url = URL.createObjectURL(new Blob([takeBytes()], { type: 'image/svg+xml' }));
 const img = new Image();
 img.src = url;
 await img.decode();
 URL.revokeObjectURL(url);
-const w = img.naturalWidth || 512, h = img.naturalHeight || 512, k = Math.min(1, ${svg.maxSide} / Math.max(w, h));
+const w = img.naturalWidth || 512, h = img.naturalHeight || 512, k = Math.min(1, ${size.maxSide} / Math.max(w, h));
 return keepBytes(await canvasEncode(drawnPixels(img, Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))), 'image/png'))`
           : `const bitmap = await createImageBitmap(new Blob([takeBytes()]));
-const p = drawnPixels(bitmap, bitmap.width, bitmap.height);
+const k = Math.min(1, ${size?.maxSide ?? 'Infinity'} / Math.max(bitmap.width, bitmap.height));
+const p = drawnPixels(bitmap, Math.max(1, Math.round(bitmap.width * k)), Math.max(1, Math.round(bitmap.height * k)));
 bitmap.close();
 return keepBytes(await canvasEncode(p, 'image/png'))`,
         'invalid_file',

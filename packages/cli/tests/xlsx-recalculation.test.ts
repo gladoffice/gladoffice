@@ -257,6 +257,28 @@ it('a written formula that fills more cells is saved as a dynamic array', async 
   expect(xml).not.toContain('r="E1" cm=')
 })
 
+it('sheet apply names the arrays that another write of the batch blocks, and no others', async () => {
+  const file = await book(tempDir(), [
+    [1, 2],
+    [2, 3],
+    [3, 4],
+    [4, 5],
+  ])
+  const { warnings } = await apply(file, [
+    ...['D1', 'D2', 'D3', 'D4'].map((address) => set(address, '=B1:B4*2')),
+    set('F1', '=A1:A3+1'),
+    set('F4', 'below it'),
+    set('G1', '=IF(A1:A3>0,A1:A3,0)'),
+    set('G2', 'perhaps in its way'),
+    set('H1', '=A1:A3+1'),
+    set('H2', 'gone again'),
+    { op: 'clearRange', sheet: 'table', range: 'H2:H2' },
+  ])
+  const warning = messages(warnings, 'formula_error')
+  expect(warning).toContain('#SPILL! in 3 formula(s) (table!D1, table!D2, table!D3)')
+  expect(warning).not.toMatch(/table![FGH]/)
+})
+
 it('a manual-calculation workbook gets the manual_calculation note', async () => {
   const file = await book(tempDir(), [[2, '=A1*2']])
   await rewritePart(file, 'xl/workbook.xml', (xml) =>

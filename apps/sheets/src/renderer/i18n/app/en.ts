@@ -381,6 +381,8 @@ export const en = {
   appPictureTooLarge: 'Images over 20MB are not supported.',
   appPictureBadType: 'Only PNG, JPEG, or GIF images are supported.',
   appPictureInserted: 'Image inserted — written into the file on save (⌘S).',
+  appSheetTooLargeForLines:
+    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
   appTableNeedsRows: 'A table needs a header row plus at least one data row.',
   appTableTotalsRow: 'The totals row of a table cannot be deleted or moved.',
   appTableMoveAcrossSheets:
@@ -523,6 +525,8 @@ export const en = {
     'Saving as .xls or .ods needs the office converter, which is not available here.',
   appOpened: 'Opened {name} — cell edits save back with ⌘S.',
   appOpenFailed: 'Unable to open the workbook.',
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut:
     'Only part of this file was opened: a sheet holds at most 1,048,576 rows and 16,384 columns.',
   // {encoding}: a name such as Western (Windows-1252), never translated
@@ -1179,6 +1183,7 @@ export const en = {
   appTranslate: 'Translate',
   appGroupLanguage: 'Language',
   appTranslateTitle: 'Translate the selection with AI',
+  appTranslateDocument: 'Translate document…',
   appNewCommentDetail: 'Add or edit',
   appDeleteLabel: 'Delete',
   appNoteAtSelection: 'Note at selection',

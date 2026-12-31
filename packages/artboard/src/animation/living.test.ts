@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Living Photo in the motion engine with its switch off (Vitest's default;
-// docs/spec/living-photo.md, 1 and 2): the effect is registered and saved, but nothing plays,
+// Living Photo in the motion engine with its switch off (docs/spec/living-photo.md, 1 and 2): the effect is registered and saved, but nothing plays,
 // lists or loads.
-import { describe, expect, it } from 'vitest'
-import { FEATURE_LIVING } from '@gladoffice/platform/features'
+import { describe, expect, it, vi } from 'vitest'
 import { createImage, createPage } from '../utils/factory'
 import type { ElementAnimation, ImageElement, Page } from '../types'
 import { effectsFor, effectRow } from './catalogue'
@@ -12,6 +10,11 @@ import { isLiving, livingCrop } from './living'
 import { liveLivingRuntime, loadLivingRuntime } from './living-runtime'
 import { livingStill } from './living-still'
 import { buildTimeline } from './timeline'
+
+vi.mock(import('@gladoffice/platform/features'), async (original) => ({
+  ...(await original()),
+  FEATURE_LIVING: false,
+}))
 
 const clock: ElementAnimation = {
   effect: 'living-photo',
@@ -32,10 +35,6 @@ const photo = (over: Partial<ImageElement> = {}): ImageElement => ({
 const page = (el: ImageElement): Page => ({ ...createPage(), elements: [el] })
 
 describe('Living Photo, switch off', () => {
-  it('the switch is off by default in unit tests', () => {
-    expect(FEATURE_LIVING).toBe(false)
-  })
-
   it('the living-photo effect is a 15 s loop that carries its phase, still under reduced motion', () => {
     const e = EFFECTS['living-photo']!
     expect(e).toMatchObject({

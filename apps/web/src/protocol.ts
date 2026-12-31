@@ -8,6 +8,7 @@ import type {
   EditorKind,
   EditorSaveOptions,
   LibraryId,
+  LibraryInto,
   LibraryInsertItem,
   CompositionImportNote,
   FontSubstitution,
@@ -285,6 +286,8 @@ export type EditorToShell =
       alone?: boolean
       title?: string
       button?: string
+      /** the replaced fonts it asks about (`ConfirmLabels.fonts`) */
+      fonts?: string[]
     }
   /**
    * a blank document of a kind, or an unsaved one the editor derived (`file`); `untitled`: it
@@ -327,7 +330,7 @@ export type EditorToShell =
       format?: string
     }
   /** open a library over this tab, plainly or to insert (docs/spec/libraries.md, 2 and 5) */
-  | { type: 'open-library'; library: LibraryId; insert?: boolean; into?: 'background' }
+  | { type: 'open-library'; library: LibraryId; insert?: boolean; into?: LibraryInto }
   /**
    * the answer to `library-insert` `id` (libraries.md, 3): taken, or refused (the shell opens
    * it apart); an item still unanswered when its tab closes opens apart too

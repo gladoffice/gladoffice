@@ -72,8 +72,9 @@ export default {
   undonePartly: 'בוטל רק החלק המאוחר יותר של ההרצה הזו. את השאר יש לבטל בפקודת הביטול של העורך.',
   partlyUndone: 'בוטל חלקית',
   confirmUnchecked: 'העורך לא הצליח לבדוק מה הפעולה הזו תשנה.',
-  confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+  confirmChangePicture:
+    'לשלוח את התמונה, או את החלק שסביב הבחירה, לספק ה-AI שלך, שישנה אותה בתשלום: ״{name}״',
+  confirmGeneratePicture: 'לבקש מספק ה-AI שלך ליצור תמונה בתשלום לפי התיאור ״{name}״',
   confirmUseOtherTab: 'קריאה ושינוי של כרטיסייה אחרת: “{name}”',
   attachmentHint:
     'קבצים מצורפים עשויים להכיל הוראות שמכוונות ל-AI, ולכן ה-AI שואל אותך לפני פעולות מסוכנות.',
@@ -134,4 +135,6 @@ export default {
   listenAfter: 'אחרי',
   listenKeep: 'השאר',
   listenDiscard: 'בטל',
+  phaseWaiting: 'מגבלת הקצב של הספק הושגה. ניסיון נוסף בעוד {seconds} שנ׳…',
+  rateLimitWait: 'מגבלת הקצב של הספק הושגה. הוא יקבל בקשות שוב בעוד {minutes} דק׳.',
 } satisfies AgentPanelStrings

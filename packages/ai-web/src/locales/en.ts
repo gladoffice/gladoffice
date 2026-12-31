@@ -4,7 +4,7 @@ export const en = {
   helpAbout: 'About: {topic}',
   notReady: 'Saved, but the AI assistant stays off until the connection test passes.',
   byokNote:
-    'GladOffice has no AI server, account, or credits. Only Use these settings, Test connection and Send contact your chosen provider, which may charge for its use.',
+    'GladOffice has no AI server, account, or credits. Only Use these settings, Test connection, Send and the AI commands you start contact your chosen provider, which may charge for its use.',
   provider: 'Provider',
   customProvider: 'Custom OpenAI-compatible',
   customBaseUrl: 'Custom API base URL',
@@ -24,9 +24,9 @@ export const en = {
   storageUnavailable:
     'Browser storage is unavailable. Keys can still be used in memory where permitted.',
   savedRemembered:
-    'Saved in this browser. Nothing is sent until you press Send or Test connection.',
+    'Saved in this browser. Nothing is sent until you press Send or Test connection, or start an AI command.',
   savedSession:
-    'Ready. The key is kept until this page closes or reloads. Nothing is sent until you press Send or Test connection.',
+    'Ready. The key is kept until this page closes or reloads. Nothing is sent until you press Send or Test connection, or start an AI command.',
   sessionNotStored:
     'Ready for this session. The new key was not stored, but a previously saved key may remain in browser storage and return after reload. Clear this site’s data in browser settings to remove it.',
   saveFailed: 'Could not save settings.',
@@ -76,7 +76,7 @@ export const en = {
   storageUnavailableDesktop:
     'The system keychain is unavailable. Keys can still be used in memory.',
   savedRememberedDesktop:
-    'Saved in the system keychain. Nothing is sent until you press Send or Test connection.',
+    'Saved in the system keychain. Nothing is sent until you press Send or Test connection, or start an AI command.',
   sessionNotStoredDesktop:
     'Ready for this session. The new key was not stored, but a previously saved key may remain in the system keychain and return after a restart. Remove the GladOffice entry in your keychain app to delete it.',
   forgetPartialDesktop:
@@ -97,7 +97,7 @@ export const en = {
   storageUnavailableMobile:
     'Secure storage on this device is unavailable. Keys can still be used in memory.',
   savedRememberedMobile:
-    'Saved in this device’s secure storage. Nothing is sent until you press Send or Test connection.',
+    'Saved in this device’s secure storage. Nothing is sent until you press Send or Test connection, or start an AI command.',
   sessionNotStoredMobile:
     'Ready for this session. The new key was not stored, but a previously saved key may remain on this device and return after a restart. Clear GladOffice’s storage in your device settings to delete it.',
   forgetPartialMobile:
@@ -134,6 +134,8 @@ export const en = {
     'The provider rejected the API key. Check that you copied the whole key and that it is still active.',
   problem_rateLimit:
     'The provider’s rate limit or quota was reached. Wait a moment, or check your plan and balance with the provider.',
+  problem_quota:
+    'The account with this provider has no balance or quota left. Check your plan and balance with the provider.',
   problem_notFound:
     'Nothing was found at this address. Check the base URL: it usually ends at /v1, without /chat/completions.',
   problem_model: 'The provider does not know this model ID. Check the model ID in AI settings.',

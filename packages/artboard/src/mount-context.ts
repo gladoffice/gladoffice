@@ -38,6 +38,8 @@ export interface PptxImport {
     /** slide show settings the file could not take, by their labels */
     settings?: string[]
   }>
+  /** the same for a changed copy, written onto the file as it was opened; `save` never hears of it */
+  saveCopy?: PptxImport['save']
   /** what the objects on copied slides take along to another deck */
   objects?: ReadObjects
 }

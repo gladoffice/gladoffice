@@ -148,12 +148,34 @@ test("a phone's requests drive the show, and closing the panel ends the server",
   await expect(address).toBeHidden()
   expect((await post('next', cookie)).status).toBe(204)
   await expect(audience()).toHaveAttribute('data-index', '1')
+  expect((await post('go/0', cookie)).status).toBe(204)
+  await expect(audience()).toHaveAttribute('data-index', '0')
+  const picture = await fetch(`${url}/picture/1`, { headers: { Cookie: cookie } })
+  expect(picture.headers.get('content-type')).toBe('image/jpeg')
+  expect((await picture.arrayBuffer()).byteLength).toBeGreaterThan(500)
 
   await popup.locator('[data-phone-remote]').press('Escape')
   await expect(popup.locator('[data-phone-remote]')).toHaveCount(0)
   await expect(audience(), 'the show goes on').toBeVisible()
   await expect.poll(() => fetch(url).then(String, () => 'closed')).toBe('closed')
   await reader.cancel().catch(() => undefined)
+})
+
+test("in Present a phone connects and the panel leaves the audience's screen", async () => {
+  await frame.locator('[data-command="toolbar.top.Present"]').click()
+  const show = frame.locator('.present-mode')
+  await show.hover()
+  await show.locator('[data-show-phone]').click()
+  const url = (await show.locator('[data-phone-address]').textContent())!
+  const headers = { Origin: new URL(url).origin }
+  const joined = await fetch(`${url}/join`, { method: 'POST', headers })
+  const Cookie = joined.headers.get('set-cookie')!.split(';')[0]!
+  const events = await fetch(`${url}/events`, { headers: { Cookie } })
+  await expect(show.locator('[data-phone-remote]')).toBeHidden()
+  const next = await fetch(`${url}/next`, { method: 'POST', headers: { ...headers, Cookie } })
+  expect(next.status).toBe(204)
+  await expect(show.locator('.page-count')).toHaveText('2 / 2')
+  await events.body!.cancel()
 })
 
 test('on two screens the slides go full screen on the other one, and closing the app closes both windows', async () => {

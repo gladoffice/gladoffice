@@ -49,7 +49,7 @@ const OPTIONS: Record<string, readonly string[]> = {
   quality: ['jpg', 'mp4', 'webm', 'webp'],
   'html-format': ['html'],
   notes: ['site', 'video'],
-  exact: ['html'],
+  exact: ['html', 'pptx'],
   fps: MOTION_FORMATS,
   resolution: MOTION_FORMATS,
   'seconds-per-page': MOTION_FORMATS,
@@ -105,6 +105,7 @@ async function produceFile(call: ExportCall): Promise<Produced> {
   if (to === 'hyperframes' || to === 'zip') return hyperframes(call)
   if (to === 'glad') return projectFile(call)
   if (to === 'site' || to === 'video') return turned(call, to)
+  if (to === 'deck') return deckOfVideo(call)
   if (to === 'handouts') return handouts(call)
   if (to === 'astro') return astro(call)
   if (to === 'remotion') return remotion(call)
@@ -233,7 +234,7 @@ async function stillWebp(call: ExportCall): Promise<Produced> {
 }
 
 /** the dialog's PowerPoint: decks and designs only, as in the app */
-async function pptx({ input, ctx }: ExportCall): Promise<Produced> {
+async function pptx({ input, args, ctx }: ExportCall): Promise<Produced> {
   const kind = resolveKind(await openDesign(input))
   if (!exportsToSlides(kind))
     throw new CliError(
@@ -250,12 +251,21 @@ async function pptx({ input, ctx }: ExportCall): Promise<Produced> {
       bytes: number
       slides: number
       skipped: number
+      clips: number[]
+      beyondClicks: number[]
       flyThroughLosses?: string[]
       recordingLosses?: string[]
     }
-  >(input, ctx, 'gladofficeExportPptx', {})
+  >(input, ctx, 'gladofficeExportPptx', { exact: flagBool(args, 'exact') })
   warnFonts(ctx, fonts)
   for (const warning of pptxLossWarnings(made)) ctx.warn(warning)
+  if (made.beyondClicks.length)
+    ctx.warn({
+      code: 'slides_beyond_clicks',
+      message: `clicks cannot show all of the animation of slide ${made.beyondClicks.join(', ')}`,
+      suggestion:
+        '--exact writes these slides as video clips, one for each click: they play as they are, but nothing on them can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds',
+    })
   // the fly-through's moves PowerPoint does not play (docs/spec/fly-through.md, 5)
   if (made.flyThroughLosses?.length)
     ctx.warn({
@@ -276,6 +286,7 @@ async function pptx({ input, ctx }: ExportCall): Promise<Produced> {
       slides: made.slides,
       skipped: made.lost.length,
       lost: made.lost,
+      ...(made.clips.length ? { clips: made.clips } : {}),
       fonts,
     },
   }
@@ -354,6 +365,31 @@ export function missingAltWarning(doc: ArtboardDocument) {
   }
 }
 
+/** the design at `input` as the Export dialog's HTML, with what the dialog and the check warn of */
+export async function designHtml(
+  input: string,
+  doc: ArtboardDocument,
+  args: { format: 'folder' | 'single'; exact: boolean },
+  ctx: CommandContext,
+) {
+  // what design check names as dead ends, said where the site is made (website-app.md, Dead ends)
+  doc.pages.forEach((page, i) => {
+    for (const d of pageDeadEnds(doc, page))
+      ctx.warn({ code: d.code, message: `page ${i}: ${d.message}`, suggestion: d.fix })
+  })
+  const noAlt = missingAltWarning(doc)
+  if (noAlt) ctx.warn(noAlt)
+  const { bytes, made, fonts } = await headlessExport<{ bytes: number; missingFonts: string[] }>(
+    input,
+    ctx,
+    'gladofficeExportHtml',
+    args,
+  )
+  warnFonts(ctx, fonts)
+  warnNotEmbedded(ctx, made.missingFonts)
+  return { bytes, fonts }
+}
+
 /** the dialog's HTML: a website or app as its folder in a zip, the rest as one file */
 async function html({ input, output, args, ctx }: ExportCall): Promise<Produced> {
   const raw = flagString(args, 'html-format')
@@ -366,21 +402,12 @@ async function html({ input, output, args, ctx }: ExportCall): Promise<Produced>
   const doc = await openDesign(input)
   const kind = resolveKind(doc)
   const format = raw ?? (kind === 'site' || kind === 'app' ? 'folder' : 'single')
-  // what design check names as dead ends, said where the site is made (website-app.md, Dead ends)
-  doc.pages.forEach((page, i) => {
-    for (const d of pageDeadEnds(doc, page))
-      ctx.warn({ code: d.code, message: `page ${i}: ${d.message}`, suggestion: d.fix })
-  })
-  const noAlt = missingAltWarning(doc)
-  if (noAlt) ctx.warn(noAlt)
-  const { bytes, made, fonts } = await headlessExport<{ bytes: number; missingFonts: string[] }>(
+  const { bytes, fonts } = await designHtml(
     input,
-    ctx,
-    'gladofficeExportHtml',
+    doc,
     { format, exact: flagBool(args, 'exact') },
+    ctx,
   )
-  warnFonts(ctx, fonts)
-  warnNotEmbedded(ctx, made.missingFonts)
   let written = output
   if (format === 'folder' && /\.html?$/i.test(output)) {
     written = output.replace(/\.html?$/i, '-html.zip')
@@ -528,6 +555,28 @@ async function turned(call: ExportCall, to: DeckTurn): Promise<Produced> {
   }
 }
 
+/** a video as a deck, a .glad (docs/spec/video.md, Videos as presentations; no browser) */
+async function deckOfVideo(call: ExportCall): Promise<Produced> {
+  const video = await openDesign(call.input)
+  const kind = resolveKind(video)
+  if (kind !== 'video')
+    throw new CliError(EXIT.usage, `a ${kind} does not become a deck: a video does`, undefined, {
+      reason: 'unsupported',
+    })
+  const { videoDeck } = await import('@gladoffice/artboard/video/video-deck')
+  const { deck, left } = videoDeck(video)
+  if (left.length)
+    call.ctx.warn({
+      code: 'video_parts_dropped',
+      message: `a presentation has no place for these parts of the video: ${left.join(', ')}`,
+    })
+  return {
+    bytes: await serializeDesign(deck),
+    output: dialogName(call, 'glad'),
+    detail: { format: 'glad', kind: 'deck', slides: deck.pages.length },
+  }
+}
+
 /** Slides' handouts (docs/spec/conversions.md, Handouts): a deck's slides and notes in Word */
 async function handouts(call: ExportCall): Promise<Produced> {
   const { input, from, ctx } = call
@@ -565,6 +614,19 @@ async function subtitles({ input }: ExportCall, to: 'srt' | 'vtt'): Promise<Prod
   return { bytes: new TextEncoder().encode(captionsFile(doc, to)), detail: { format: to, cues } }
 }
 
+/** the Astro project of a website or app, a zip */
+export async function designAstro(input: string, ctx: ExportCall['ctx']) {
+  const { bytes, made, fonts } = await headlessExport<{ bytes: number; missingFonts: string[] }>(
+    input,
+    ctx,
+    'gladofficeExportAstro',
+    { name: basename(input).replace(/\.[^.]+$/, '') },
+  )
+  warnFonts(ctx, fonts)
+  warnNotEmbedded(ctx, made.missingFonts)
+  return { bytes, fonts }
+}
+
 /** a website or app as an Astro project (docs/spec/editors/website-app.md, Export) */
 async function astro(call: ExportCall): Promise<Produced> {
   const { input, ctx } = call
@@ -580,14 +642,7 @@ async function astro(call: ExportCall): Promise<Produced> {
       { reason: 'unsupported', suggestion: 'export it with --to html' },
     )
   const written = dialogName(call, 'zip')
-  const { bytes, made, fonts } = await headlessExport<{ bytes: number; missingFonts: string[] }>(
-    input,
-    ctx,
-    'gladofficeExportAstro',
-    { name: basename(input).replace(/\.[^.]+$/, '') },
-  )
-  warnFonts(ctx, fonts)
-  warnNotEmbedded(ctx, made.missingFonts)
+  const { bytes, fonts } = await designAstro(input, ctx)
   return {
     bytes,
     ...(written !== call.output ? { output: written } : {}),
@@ -660,6 +715,7 @@ function warnFonts(ctx: CommandContext, fonts: FontReport): void {
 export const DESIGN_EXPORTS_WARNING_CODES = [
   'animations_changed',
   'slide_timeline_as_clicks',
+  'slides_beyond_clicks',
   'chart_workbooks_replaced',
   'elements_skipped',
   'fonts_in_picture',
@@ -677,4 +733,5 @@ export const DESIGN_EXPORTS_WARNING_CODES = [
   'svg_pages_zip',
   'missing_alt',
   'text_in_picture',
+  'video_parts_dropped',
 ] as const

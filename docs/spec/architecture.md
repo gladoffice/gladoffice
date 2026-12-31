@@ -1596,6 +1596,9 @@ submit no form` (`apps/desktop/scripts/app-web.test.mjs`); Chromium and Firefox
     - Trusted Types do not stop this class: our `svelte-html` policy funnels the sinks and
       passes its input through (the XML and whole-document parses also go through it, so
       it cannot sanitise them all). Enforcement (below) refuses the sinks that go round it.
+  - **The one page with a link to its opener** is `/open`, to which other websites send files
+    ([open-api.md](open-api.md), 3 and 4): `Cross-Origin-Opener-Policy: unsafe-none`, and a policy
+    of its own that runs our one script and connects nowhere. Every other page keeps `same-origin`.
   - **Connections narrowed at startup** (owner decision, 2026-11-13; security review; a build
     with Google Drive has one more file that connects, a worker with a policy of its own:
     [cloud-storage.md](cloud-storage.md), 3).
@@ -1793,7 +1796,12 @@ cannot add markup to the chart SVG`, `packages/pptx-artboard/tests/chart.test.ts
       `injectCSS: false` and Docs loads the same rules as `apps/docs/src/renderer/tiptap.css`.
       Known and accepted: Mermaid's icon library asks for a policy of its own (`iconify`), is
       refused and goes on without it; modern-screenshot does not copy an outside SVG's
-      `<defs>`. `{@html}` values are still only funnelled, not sanitised.
+      `<defs>`. `{@html}` values are not sanitised a second time (decided 2026-12-31): DOMPurify would load
+      with every editor to clean what its maker already escapes. Each value is one of our own
+      constants, or the guard's table names what makes it safe, so a new one is read before it
+      is added: `every {@html} value is our own constant or is made safe where it is written`
+      (`packages/platform/tests/trusted-sinks.test.ts`) and `the canvas makers write drawing
+only, whatever the document holds` (`packages/artboard/src/utils/html-makers.test.ts`).
       Acceptance: `the default policy takes script URLs from the page origin or blob: only, and
 no markup or script` (`packages/platform/tests/trusted-types.test.ts`), `each page entry
 installs the default Trusted Types policy before anything else runs`
@@ -2675,19 +2683,20 @@ default until it is released. Four switches:
 | `FEATURE_SVG`          | `GLADOFFICE_FEATURE_SVG`          | on; `off` turns it off | the SVG editor ([svg-editor.md](svg-editor.md), Feature switch)  |
 | `FEATURE_VIDEO`        | `GLADOFFICE_FEATURE_VIDEO`        | on; `off` turns it off | new Video documents ([video.md](video.md), Feature switch)       |
 | `FEATURE_BETA_FORMATS` | `GLADOFFICE_FEATURE_BETA_FORMATS` | off; `on` turns it on  | the Beta formats in the CLI and MCP server (below, Beta formats) |
-| `FEATURE_LIVING`       | `GLADOFFICE_FEATURE_LIVING`       | off; `on` turns it on  | Living Photo ([living-photo.md](living-photo.md), 1)             |
+| `FEATURE_LIVING`       | `GLADOFFICE_FEATURE_LIVING`       | on; `off` turns it off | Living Photo ([living-photo.md](living-photo.md), 1)             |
+| none (the build's own) | `GLADOFFICE_FEATURE_OPEN_URL`     | off; `on` turns it on  | `/open?url=` ([open-api.md](open-api.md), 6)                     |
 
-- **Builds.** Alpha (the deploy, `main`): 3D off, SVG on, Video on. The dev
-  preview (port 4180) builds `next` with every switch on (`GLADOFFICE_FEATURE_3D=on`; SVG
-  and Video on by default).
+- **Builds.** Alpha (the deploy, `main`): 3D off, SVG, Video and Living Photo on. The dev
+  preview (port 4180) builds `next` with every switch on (`GLADOFFICE_FEATURE_3D=on`; the
+  others on by default).
 - **One constant per part.** `@gladoffice/platform/features` exports `FEATURE_3D`,
   `FEATURE_SVG`, `FEATURE_VIDEO` and `FEATURE_LIVING`, each read from a bare identifier
   (`__GLADOFFICE_FEATURE_3D__`, …). The web build (`apps/web/vite.config.ts`) and the CLI
   build (`packages/cli/build.mjs`) define them from the environment variables of the same
-  names. Vitest and the dev servers see no value, so each takes its default: 3D and Living
-  Photo off, SVG and Video on. A unit test that needs a switch on mocks the module
+  names. Vitest and the dev servers see no value, so each takes its default: 3D off,
+  SVG, Video and Living Photo on. A unit test that needs the other value mocks the module
   (`vi.mock('@gladoffice/platform/features', …)`, as `packages/artboard/src/model3d/controls.test.ts`
-  and `packages/artboard/src/animation/living-on.test.ts` do). Living Photo is no kind or Home
+  and `packages/artboard/src/animation/living.test.ts` do). Living Photo is no kind or Home
   card, so it is not a `FeatureSwitch` and the entry lists take no parameter for it.
 - **Workers fold at the import.** Vite emits a worker (`new Worker(new URL(…))`) for every
   module it loads, and it loads the target of an `import()` whose guard is an imported
@@ -2830,6 +2839,9 @@ release versions and keep their own numbers.
   `apt.gladoffice.com`), deployed by the owner after each release with
   `wrangler pages deploy dist-apt --project-name gladoffice-apt --branch main`; a handful of small
   files, far under the Pages limits ([desktop.md](desktop.md#apt-repository)).
+- **Flatpak site** (`flatpak.gladoffice.com`, not online yet): the static folder `dist-flatpak` of
+  `desktop-flatpak.yml`, a Pages project of its own (`gladoffice-flatpak`), whose files over
+  25 MiB are release assets ([desktop.md](desktop.md#flatpak)).
 - The agent connector ships inside as the sidecar `gladoffice-connector` from Beta;
   `--connector` and `--mcp` forward to it, and the AI settings dialog's Connect AI agents
   runs its setup ([agent-connector.md](agent-connector.md#desktop-app)).
@@ -3004,8 +3016,7 @@ rather than by folders (no file moves; the shell's chunk rules name artboard pat
   animation player. It may use Svelte and the DOM, never the editor's state;
 - **UI**: the editor. Its roots are `Editor.svelte`, `mount.ts`, `index.ts`, `island.ts`,
   `store/editorStore.svelte.ts`, `components/{uiState,overlays,host}.svelte.ts`,
-  `annotate/state.svelte.ts`, `components/responsive/preview.svelte.ts` and
-  `components/video/state.svelte.ts`; a module that reaches one of them is UI.
+  `components/responsive/preview.svelte.ts` and `components/video/state.svelte.ts`; a module that reaches one of them is UI.
 
 The renderer reads the editor through `components/canvas/host.ts` (`canvasHost`): the
 selection, `select`, the document, the zoom, `mapDocument`, the crop and text-edit state
@@ -3056,7 +3067,7 @@ of `@gladoffice/web`, tests included). A consumer's test may reach UI modules: i
 reported, not refused. A module in a lower folder that uses the editor's state is UI and
 listed in `ARTBOARD_LAYERS.uiModules` (today `agent/lazy.ts`, `agent/surface.ts`,
 `media/linked.ts`, `media/linkedAudio.ts`, `media/linkedMusic.ts`, `media/svgAssets.ts`,
-`video/ops.ts`): no consumer may import it through the pattern, and the check fails on a
+`sound/menu.svelte.ts`, `video/ops.ts`): no consumer may import it through the pattern, and the check fails on a
 listed module that no longer reaches a UI root. A new lower export goes into `exports` and
 into `ARTBOARD_LAYERS.lower`; a new UI root into `ARTBOARD_LAYERS.ui`. Acceptance
 (`tools/tests/check-imports.test.mjs`):

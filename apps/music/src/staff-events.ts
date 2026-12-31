@@ -19,9 +19,13 @@ export interface StaffEvent extends Omit<NoteEvent, 'pitch' | 'chord' | 'vel'> {
   pitches: number[] | null
   /** percussion: VexFlow keys of the strokes ("f/4", "g/5/x2") */
   perc?: string[]
+  /** tablature: the string and fret of each struck pitch, `pitch` its place in `pitches` */
+  frets?: { string: number; fret: number; pitch: number }[]
   /** each verse's syllable as drawn, settled over its voice's whole verse by the layout */
   lyricShown?: Record<number, DrawnSyllable>
 }
+/** px between two lines of a tablature: wider than a staff's, for the numbers */
+export const TAB_LINE = 12
 export type Clef = 'treble' | 'bass' | 'alto' | 'tenor' | 'percussion'
 
 /**
@@ -128,6 +132,38 @@ export const timeOrder = (events: StaffEvent[]) =>
   staffVoices(events)
     .flatMap((voice) => timeStaff(events, voice).map((t) => ({ ...t, voice })))
     .sort((a, b) => a.start - b.start || a.voice - b.voice)
+
+/** One line of words under a staff: a verse, or one voice's words of it. */
+export interface LyricRow {
+  verse: number
+  voice?: VoiceNo
+}
+/**
+ * The lines of words under a staff's bars: one a verse, or one a voice of a verse in which two
+ * voices sing different words on the same beat (score-model.md, Lyrics on the score).
+ */
+export function lyricRows(bars: StaffEvent[][]): LyricRow[] {
+  const voices = new Map<number, Set<VoiceNo>>()
+  const apart = new Set<number>()
+  for (const events of bars) {
+    const words = new Map<string, string>()
+    for (const { event, start, voice } of timeOrder(events)) {
+      if (event.grace || isRest(event)) continue
+      for (const { verse = 1, text } of event.lyric ?? []) {
+        voices.set(verse, (voices.get(verse) ?? new Set()).add(voice))
+        // a tuplet's starts are fractions
+        const beat = `${verse}:${Math.round(start)}`
+        if ((words.get(beat) ?? text) !== text) apart.add(verse)
+        words.set(beat, text)
+      }
+    }
+  }
+  return [...voices]
+    .sort(([a], [b]) => a - b)
+    .flatMap(([verse, own]) =>
+      apart.has(verse) ? [...own].sort().map((voice) => ({ verse, voice })) : [{ verse }],
+    )
+}
 
 /** Drawn octave shift of each ottava line: notes under 8va are written an octave lower. */
 export const OTTAVA_SHIFT = { '8va': -12, '15ma': -24, '8vb': 12, '15mb': 24 } as const

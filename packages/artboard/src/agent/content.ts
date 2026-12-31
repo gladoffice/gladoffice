@@ -25,7 +25,7 @@ import type {
 } from '../types'
 import { createPage, createText } from '../utils/factory'
 import { uid } from '../utils/id'
-import { pageHeightTo } from '../utils/pages'
+import { pageHeightTo, slideScale } from '../utils/pages'
 import { fitScriptFonts } from './script-fonts'
 
 type DeckPageRole = (typeof DECK_PAGE_ROLES)[number]
@@ -76,10 +76,10 @@ const CONTENT_SLIDE_SCHEMA = {
     role: {
       enum: [...PAGE_ROLES],
       description:
-        'of the document’s kind: slide (title, stats…), website page (home, contact…) or app screen (list, detail…); none for a design; leave it out to let GladOffice decide',
+        'of the document’s kind: slide (title, stats…), website page (home, contact…) or app screen (list, detail…); none for a design; left out, GladOffice decides',
     },
     brand: { ...str, description: 'website or app: the name in the header' },
-    nav: { type: 'array', items: str, description: 'website: navigation link labels' },
+    nav: { type: 'array', items: str, description: 'website: link labels' },
     eyebrow: { ...str, description: 'a short kicker above the title' },
     title: str,
     subtitle: str,
@@ -96,8 +96,8 @@ const CONTENT_SLIDE_SCHEMA = {
     },
     price: str,
     quote: str,
-    attribution: { ...str, description: 'who said the quote' },
-    contact: { ...str, description: 'an address, e-mail, phone or web address' },
+    attribution: { ...str, description: 'who said it' },
+    contact: { ...str, description: 'address, e-mail, phone or web address' },
     footer: str,
     stats: {
       type: 'array',
@@ -125,9 +125,9 @@ const CONTENT_SLIDE_SCHEMA = {
 export const WRITE_CONTENT_INPUT = {
   type: 'object',
   properties: {
-    pages: { type: 'array', items: CONTENT_SLIDE_SCHEMA, description: 'the pages, in order' },
+    pages: { type: 'array', items: CONTENT_SLIDE_SCHEMA },
     template: { type: 'string' },
-    topic: { type: 'string', description: 'what it is about, to pick a template' },
+    topic: str,
   },
   required: ['pages'],
 } as const
@@ -178,6 +178,8 @@ export function contentGuide(): string {
     ),
     '',
     "A roadmap step is an item whose heading is its date. A button (cta) goes to its ctaLink; without one it keeps the template's link only while its text names the page that link goes to (See the menu → Menu), else the link is dropped and the result warns link_dropped (detail.droppedLinks).",
+    '',
+    'A template may have several pages of one role, for three, four or five entries: each page takes the one made for as many (design search lists them in pageEntries).',
     '',
     `At most ${MAX_SLIDES} pages and ${MAX_ENTRIES} entries per list. A field not named here is ignored with an unknown_field warning that names the one likely meant (did_you_mean: people[].role → title, items[].title → heading, items[].description → body); extra keys such as id or image do not stop the write.`,
     '',
@@ -543,7 +545,9 @@ export function contentDeck(
   /** text larger than a page made for a template to take its content from */
   scale = 1,
 ): Pages {
-  const k = Math.min(1, Math.max(0.4, size.width / 1920)) * scale
+  /** a portrait slide: larger text, the entries one under the other */
+  const tall = kind === 'deck' && size.height > size.width
+  const k = (tall ? slideScale(size) : Math.min(1, Math.max(0.4, size.width / 1920))) * scale
   const margin = Math.round(size.width * 0.06)
   const width = size.width - margin * 2
   const gap = Math.round(24 * k)
@@ -580,7 +584,8 @@ export function contentDeck(
     /** one row per role, entries side by side, each entry one item group (a card); or, for a template page with a collection, one item each */
     const rows = (entries: Record<string, string>[], fields: [string, ElementRole][]) => {
       const space = Math.round(32 * k)
-      const w = (width - space * (entries.length - 1)) / entries.length
+      const across = tall && !collections.has(i) ? 1 : entries.length
+      const w = (width - space * (across - 1)) / across
       if (collections.has(i)) {
         const items = entries.map((entry, n): GroupElement => {
           let iy = 0
@@ -615,21 +620,21 @@ export function contentDeck(
         return
       }
       // rows of one role each, every entry's texts then grouped as one item (a card)
-      const top = y
       const columns: TextElement[][] = entries.map(() => [])
-      for (const [field, role] of fields) {
-        const row = entries.flatMap((entry, n) => {
-          if (!entry[field]) return []
-          const el = box(role, entry[field]!, margin + n * (w + space), w)
-          columns[n]!.push(el)
-          return [el]
-        })
-        if (!row.length) continue
-        y += Math.max(...row.map((el) => el.height)) + gap
-      }
+      for (let first = 0; first < entries.length; first += across)
+        for (const [field, role] of fields) {
+          const row = entries.slice(first, first + across).flatMap((entry, n) => {
+            if (!entry[field]) return []
+            const el = box(role, entry[field]!, margin + n * (w + space), w)
+            columns[first + n]!.push(el)
+            return [el]
+          })
+          if (!row.length) continue
+          y += Math.max(...row.map((el) => el.height)) + gap
+        }
       columns.forEach((children, n) => {
         if (!children.length) return
-        const x = margin + n * (w + space)
+        const { x, y: top } = children[0]!
         const bottom = Math.max(...children.map((el) => el.y + el.height))
         els.push({
           ...groupBase(`entry-${i}-${n}`),
@@ -710,7 +715,7 @@ const LIST_FIELDS = ['stats', 'items', 'people'] as const
 
 /**
  * The pages again with each page whose entries did not all find a slot split into
- * pages of as many entries as did (docs/spec/ai.md, Writing it out); null when none is.
+ * pages of at most as many entries as did (docs/spec/ai.md, Writing it out); null when none is.
  */
 function splitSlides(
   slides: ContentSlide[],
@@ -743,8 +748,10 @@ function splitSlides(
         missing++
         for (const v of values) left.set(v, left.get(v)! - 1)
       }
-      const room = entries.length - missing
-      if (!missing || room < 1) continue
+      const held = entries.length - missing
+      if (!missing || held < 1) continue
+      // about as many on each page: six entries where five fit are three and three
+      const room = Math.ceil(entries.length / Math.ceil(entries.length / held))
       for (let k = 0; k < entries.length; k += room) {
         const chunk = entries.slice(k, k + room)
         out.push(

@@ -15,10 +15,16 @@ use keyring::{Entry, Error};
 /// Every entry belongs to this service, the app's identifier.
 #[cfg(not(target_os = "android"))]
 pub const SERVICE: &str = "com.gladoffice.app";
-/// The entries the webview may use: the remembered AI configuration (provider, model and
-/// both keys) as one JSON text, so it is replaced or forgotten as a whole, and Google's
-/// refresh token.
-pub const ENTRIES: [&str; 2] = ["ai-configuration", "google-drive-sign-in"];
+/// The entries the webview may use: the remembered AI configuration (provider, model and both keys)
+/// as one JSON text, so it is replaced or forgotten as a whole, and Google's refresh token
+/// (docs/spec/cloud-storage.md, 7); and the desktop app's main process's own, the tokens of Publish
+/// (docs/spec/publish-site.md, 3).
+pub const ENTRIES: [&str; 4] = [
+    "ai-configuration",
+    "google-drive-sign-in",
+    "cloudflare-token",
+    "github-token",
+];
 /// UTF-16 units: more than any configuration needs, and within Windows' 2,560-byte
 /// credential blob.
 pub const MAX_SECRET_UNITS: usize = 1200;

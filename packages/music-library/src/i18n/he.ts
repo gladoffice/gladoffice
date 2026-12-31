@@ -303,6 +303,8 @@ export default {
   instrument_sub808: 'סאב בס 808',
   instrument_fmBass: 'בס FM',
   instrument_choir: 'מקהלה',
+  instrument_singer: 'שירה רובוטית',
+  instrument_singerHigh: 'שירה רובוטית, גבוהה',
   instrument_timpani: 'טימפני',
   instrument_steelpan: 'תוף פלדה',
   instrument_piano: 'פסנתר כנף',

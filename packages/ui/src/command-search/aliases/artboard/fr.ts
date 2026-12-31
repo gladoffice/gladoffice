@@ -56,6 +56,8 @@ export default {
   'toolbar.image.Filters':
     'retoucher, luminosité, contraste, saturation, flou, sépia, niveaux de gris, noir et blanc',
   'toolbar.image.Crop to shape': 'masque de forme, recadrage circulaire, photo ronde',
+  'toolbar.image.Smart Upscale':
+    'améliorer la qualité, super-résolution, netteté, augmenter la résolution',
   'toolbar.image.Remove background':
     'détourer, enlever le fond, fond transparent, effacer l’arrière-plan',
   'toolbar.image.Radius': 'arrondir les coins, coins arrondis, rayon des angles',

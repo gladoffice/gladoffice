@@ -49,6 +49,15 @@ describe('docStyleCss --hf-default-fs', () => {
     expect(docStyleCss(parsedWith({ ddSizeHalfPoints: 24 }))).toContain('--hf-default-fs:12pt')
   })
 
+  // fdo80997: a Cambria document's first header was drawn in the app's own font
+  it('the first header and the last footer take the document font', () => {
+    const parsed = parsedWith({})
+    parsed.docDefaults = { asciiFont: 'Cambria', bold: true } as never
+    expect(docStyleCss(parsed)).toMatch(
+      /\.page-wrap > :is\(\.page-hf, \.page-notes\) \{ font-family:'Cambria[^}]*font-weight:600/,
+    )
+  })
+
   it("no size anywhere: Word's built-in 10pt default drives body and strips", () => {
     const css = docStyleCss(parsedWith({}))
     expect(css).toContain('font-size:10pt')

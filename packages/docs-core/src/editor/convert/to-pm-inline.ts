@@ -177,7 +177,7 @@ function runFormat(run: Run): Record<string, unknown> {
   }
 }
 
-function runMarks(run: Run): PmMark[] {
+export function runMarks(run: Run): PmMark[] {
   const marks: PmMark[] = []
   if (run.bold) marks.push({ type: 'bold' })
   if (run.italic) marks.push({ type: 'italic' })

@@ -22,9 +22,10 @@
     // the pictures draw the fallback face: named first (font-embedding.md, 10)
     const agreed = await confirmReplacedPdfFonts(
       editorStore.getState().pages,
-      (fonts) =>
+      (fonts, families) =>
         platform.dialogs.confirm(t('app.fontsReplacedAsk', { fonts }), {
           confirm: t('app.fontsReplacedContinue'),
+          fonts: families,
         }),
       t('app.fontsSimilar'),
     );

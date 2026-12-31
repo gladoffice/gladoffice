@@ -23,6 +23,7 @@ import {
   type SheetVisual,
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { blanksOf } from '@gladoffice/xlsx-gateway/glad/chart-values'
+import { CHART_GRID_CELLS } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import type { WorkbookVisualObject } from '../shared/desktop-api'
 import {
@@ -43,7 +44,6 @@ import { placeInCell } from './cell-picture-actions'
 import { isCellPicture } from './workbook-picture'
 import { t } from './i18n/locale'
 import {
-  CHART_GRID_CELLS,
   captureVisualJournal,
   pushVisualUndo,
   readChartGrid,
@@ -119,13 +119,14 @@ export function followCalculation(
 /** The longest a save waits for results that it writes as values. */
 const SAVE_WAIT_MS = 2000
 
-/** Before a save: the charts and the arrays with a fixed area, whose results can become values
- *  (fixed-arrays.ts), have those of the edits made so far. */
+/** Before a save: the charts and the arrays of the file have the results of the edits made so far.
+ *  Those of a fixed area can become values (fixed-arrays.ts), and those of a dynamic one count as
+ *  held, so as current, until the first calculation (file-spills.ts). */
 export async function settleForSave(ctx: VisualSyncContext): Promise<void> {
   const runtime = ctx.univerRef.current
   const state = ctx.lazyWorkbookRef.current
   if (!runtime || !state) return
-  if (liveCharts(ctx).length === 0 && state.fixedArrays.size === 0) return
+  if (liveCharts(ctx).length === 0 && state.arrayFormulas.size === 0) return
   for (const end = Date.now() + SAVE_WAIT_MS; awaitsResults(runtime, state) && Date.now() < end;)
     await new Promise((resolve) => setTimeout(resolve, 20))
   const sync = ctx.chartSyncRef.current

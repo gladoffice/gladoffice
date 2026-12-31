@@ -57,7 +57,7 @@
       },
       {
         "label": "MSCZ",
-        "cells": ["MuseScore 자체 ZIP 형식", "작음", "곧 제공"]
+        "cells": ["MuseScore 자체 ZIP 형식", "작음", "열기 지원"]
       }
     ]
   },

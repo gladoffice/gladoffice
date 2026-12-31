@@ -58,7 +58,10 @@
           "text": "**Versleuteling.** Een PDF met wachtwoordbeveiliging vraagt bij het openen om het wachtwoord en behoudt dit bij het opslaan. Beveiligen › Wachtwoord voegt AES-256-versleuteling met machtigingen toe; Beveiliging verwijderen haalt deze weg."
         },
         {
-          "text": "**Metagegevens.** De titel, auteur en andere documenteigenschappen. Beveiligen › Metagegevens verwijderen wist ze voordat je een bestand deelt."
+          "text": "**Metagegevens.** De titel, auteur en andere documenteigenschappen. Beveiligen › Metagegevens verwijderen wist ze voordat je een bestand deelt, en Beveiligen › Verborgen gegevens verwijderen toont opmerkingen, bijlagen, formuliergegevens en scripts en herschrijft het bestand zonder die."
+        },
+        {
+          "text": "**Tags voor schermlezers.** Een getagde PDF geeft aan wat een kop, een lijst of een tabel is en in welke volgorde er gelezen moet worden. De PDF-app toont in Documenteigenschappen wat ontbreekt; daar kun je de alternatieve tekst van afbeeldingen schrijven en de tabvolgorde instellen. Ze voegt geen tags toe aan een bestand zonder tags."
         }
       ]
     },

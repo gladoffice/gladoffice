@@ -39,6 +39,7 @@ export default {
   'home.shading': 'trame de fond, fond de paragraphe, couleur de fond du paragraphe',
   'home.borders': 'encadrer le paragraphe, bordure de paragraphe, contour du paragraphe',
   'home.styles-pane': 'volet Styles, styles de titres, liste des styles',
+  'home.dictate': 'saisie vocale, reconnaissance vocale, microphone',
   'home.find': 'rechercher, trouver, repérer du texte',
   'home.replace': 'rechercher et remplacer, substituer, remplacer du texte',
   'home.select-all': 'tout sélectionner, sélectionner tout le contenu',

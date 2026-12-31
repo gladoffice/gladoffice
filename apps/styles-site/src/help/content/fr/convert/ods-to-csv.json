@@ -51,7 +51,7 @@
     },
     {
       "q": "Puis-je choisir le point-virgule comme séparateur ?",
-      "a": "Oui, avec Paramètres › Région : une Région à virgule décimale, comme l’Allemagne ou la France, donne des points-virgules. Fichier › Exporter en TSV… écrit des tabulations."
+      "a": "Oui, avec Paramètres › Région\u00a0: une Région à virgule décimale, comme l’Allemagne ou la France, donne des points-virgules. Fichier › Exporter en TSV… écrit des tabulations."
     }
   ],
   "related": [

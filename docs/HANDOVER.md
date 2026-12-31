@@ -2,103 +2,50 @@
 
 # GladOffice: handover
 
-Updated 2026-10-11; section 1.1 added 2026-10-25, section 1.3 on 2026-12-19, sections 3.9 to 3.12 on 2026-12-31. Read this file, then `AGENTS.md`, `docs/spec/README.md` and
+Updated 2026-12-31. Read this file, then `AGENTS.md`, `docs/spec/README.md` and
 `TODO.md` (open work and owner decisions). This file holds what the code cannot tell
 you: the state, the owner's decisions and the reasons behind the larger subsystems.
 
-History lives in git, not here. The handover as it stood before this rewrite, with
-the Codex/Dot verification receipts, cloud integration logs and runbooks, is in the
-tag `archive/ledger-20261011` (`git show archive/ledger-20261011:docs/HANDOVER.md`);
-the Codex/Dot prompts, reports and raw evidence are in the tag `archive/handoff`;
-the React web app before the re-shell is the tag `legacy-web-v0`.
+History lives in git, not here. What is older than the public history (the old ledgers, tags
+`archive/*`, and the React web app before the re-shell, tag `legacy-web-v0`) is only in the old
+private repository.
 
 ## 1. State
 
-GladOffice is a static, serverless, account-free office suite that runs in the browser:
-a Svelte 5 shell (`apps/web`) with Docs, Sheets, Slides, PDF, Design, Website & App and
-Code & Text editors. Work lands on `next`; `main` is fast-forwarded to it after every
-update. The repository has been public at <https://github.com/gladoffice/gladoffice> since
-its first push on 2026-12-19, and the Alpha web app is live at <https://gladoffice.com>
-(section 1.3). The table and the paragraph below it are the state of 2026-10-11.
+GladOffice is a static, serverless, account-free office suite: a Svelte 5 shell (`apps/web`)
+with editors for documents, spreadsheets, presentations, PDF, designs, websites and apps,
+videos, pictures, SVG drawings, code and text, music, sound and subtitles, and viewers for other
+files. The same program is the web app and PWA at <https://gladoffice.com>, the desktop app for
+Linux, Windows and macOS, and, for its cores, the `gladoffice` command line and MCP server.
 
-| Phase | Scope                                                               | State                                                                          |
-| ----- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| 0–2   | Electron and cloud removal; Svelte shell; Code & Text               | Done                                                                           |
-| 3     | The owner's PDF editor                                              | Done; all 28 parity items accepted in the browser on the production build      |
-| 4–5   | Design and Website & App (design editor)                            | Done, including File menu, exports through the shell and the AI surface        |
-| 6     | Docs: framework-free core (`packages/docs-core`) and Svelte UI      | Done; three-engine and 21-language milestone passed                            |
-| 7     | Sheets: Svelte chrome around the React/Univer controller            | Done; React stays for the controller and grid overlays                         |
-| 8     | New Slides on the artboard canvas, replacing GenOffice Slides       | Done; 137 of 139 parity rows, 2 dropped; compatibility mode deleted 2026-10-11 |
-| 9     | Shared BYOK AI dock in every editor; CLI and MCP for outside agents | Done with a mocked provider; real provider keys and CORS are unrun             |
-| 10    | Exports, PWA, Electron desktop, CI                                  | Exports and PWA done; desktop moving to Electron (Alpha update); CI never run  |
-
-Last full verification (2026-10-11): `typecheck:all`, lint, `test:all`, the web build
-(about 65 KiB Brotli initial JavaScript, budget 150 KiB) and the Chromium E2E suite
-pass; the Docs milestone passed in Firefox and WebKit. The commit bodies on `next`
-carry the numbers for each later change.
-
-### 1.1 Where things stand (2026-10-25)
-
-Context that `TODO.md` no longer spells out (its old detailed ledger is in the tag
-`archive/ledger-20261025`):
-
-- **Launch scope.** The first Alpha release is the web app and PWA (section 1.3 for the
-  desktop order). Since 2026-10-11 it gained a
-  Music editor (`apps/music`, `packages/music-core`, `packages/music-library`), slide
-  sounds, a motion engine with auto-animate, responsive websites and apps, a Svelte PDF
-  editor, the browser bridge and extension, a style engine (`packages/stylepick`) and
-  about 8,700 templates.
-- **Sites and deploy order.** Fonts (`font0`, then `font1`; `GLADOFFICE_FONTS_URL` lists them
-  in that order), pictures (`img0`, `img1`, then `img2`, where new pictures go since
-  2026-11-19; `GLADOFFICE_IMAGES_URL` lists them in that order), templates (`tmpl0`), then the main
-  site with `GLADOFFICE_CONVERT_DIR` pointing at the converter package
-  (`../convert-release-2026-11-13/convert` until it is
-  a release asset). Details: `docs/spec/architecture.md` → Build and hosting.
-- **Releasing.** The owner's runbook from the release commit to the published release is
-  [`docs/RELEASE.md`](RELEASE.md): the release suites are started by hand, early, and the
-  tag, the release and the deploy only look up their green run (`docs/testing/ci.md`).
-- **First push.** Done on 2026-12-19, from a rewritten history (section 1.3); the plan,
-  the owner decisions and the drop list are in the `TODO.md` item "First push".
-- **Templates.** Dot, the outside producer, has about 1,120 templates left; the launch
-  does not wait for them. Codex template bursts wait for the Codex quota. Handoff and
-  import material lives outside the repository in `../dot-handoff-*`, `../dot-import`,
-  `../b-plan` and `../tr-jobs`.
-- **Music material outside the repository, never to be deleted in clean-ups:**
-  reference recordings in `../samples/` (each folder has `SOURCE.txt`) and comparisons
-  in `../music-library/` (`instrument-demos-v2`, `sfx-demos`, `voice-demos`, the
-  classical jobs in `classical/top200` and `classical/top500`).
-- **Mobile.** The Android build (merged, `docs/spec/mobile.md`) is about 81 MiB per ABI
-  and passed the emulator checks; signing and store work wait until the Beta release.
-- **Known limitations.** Cross-format Save As loses undo history and the AI
-  conversation; videos and audio in designs are stored as data URLs, so files over about
-  400 MB cannot be inserted; Linux WebKit has no HTML clipboard, no MediaStream and no
-  offline navigation in Playwright; CPU-heavy unit tests can time out under high load.
-
-### 1.2 Alpha integration (2026-11-14)
-
-- `beta` was merged into `next` on 2026-11-14 and is retired: it stays as a historical ref and
-  is never merged into again. All work, Beta features included, lands on `next` behind the
-  build-time feature switches (`docs/spec/architecture.md` → Feature switches). A part not yet
-  released is off by default; `node tools/check-web-build.mjs` proves an off part stays out of
-  the build.
-- Alpha settings: 3D off (`GLADOFFICE_FEATURE_3D` unset), SVG on, Video on with a "Preview"
-  label on its Home card. The dev preview on port 4180 builds `next` with every switch on.
-
-### 1.3 Public Alpha (2026-12-19)
-
-- **Public repository.** <https://github.com/gladoffice/gladoffice> went public with its
-  first push on 2026-12-19, from the rewritten history (internal names, authors and the
-  own-code licence pass; `TODO.md`, "First push"). Commit ids before that rewrite do not
-  match the public ones.
-- **First release.** `v1.0.0-alpha.1` is the web app and PWA at <https://gladoffice.com>,
-  with the style site, `/help` and `/docs`, and the `gladoffice` CLI and MCP server
-  (`packages/cli`). Releasing: [`docs/RELEASE.md`](RELEASE.md).
-- **Desktop order** (decisions 2026-12-14, 2026-12-23 and 2026-12-27; `TODO.md`, "Desktop release in the
-  owner's order"): the web app first; the Linux desktop (`.deb` and AppImage) and the Windows
-  installer, unsigned, as a test build next; then the macOS app, unsigned too. The
-  browser extension is not in the stores yet.
-- **After the push:** the first CI runs on GitHub (macOS and Windows included) and the
-  other "after the first push" lines are in `TODO.md`.
+- **Repository.** Public at <https://github.com/gladoffice/gladoffice> since 2026-12-19, from a
+  rewritten history: commit ids from before that do not match the public ones. Work lands on
+  `next`; `main` is fast-forwarded to it after every update.
+- **Releases.** `v1.0.0-alpha.1` is the first Alpha. Before it came the pre-alpha
+  `v1.0.0-alpha.0` and its test builds `v1.0.0-alpha.0.dev.N`. Runbook:
+  [`docs/RELEASE.md`](RELEASE.md). The release suites are started by hand, early; the tag, the
+  release and the deploy only look up their green run (`docs/testing/ci.md`).
+- **Desktop.** Linux (`.deb`, AppImage), Windows (installer) and macOS (Apple silicon `.dmg`).
+  The Windows and macOS packages are not signed yet, so both systems warn, and the macOS app does
+  not install updates itself. `.rpm`, Flatpak and an Intel macOS build can be made in CI and are
+  in no release yet (`docs/spec/desktop.md`).
+- **Browser extension.** Works from a build; not in the browser stores yet.
+- **Mobile.** An Android build exists (`docs/spec/mobile.md`) and is not released; signing and
+  store work wait until Beta.
+- **Feature switches.** A part that is not released is off at build time
+  (`docs/spec/architecture.md` → Feature switches), and `node tools/check-web-build.mjs` proves
+  that it stays out of the build. The 3D editor is off.
+- **Sites and deploy order.** Fonts (`font0`, `font1`), pictures (`img0`, `img1`, `img2`; new
+  pictures go to `img2`), templates (`tmpl0`), the style site's pictures (`thumb0`,
+  `preview0`), `usercontent`, then the four Workers on gladoffice.com. Details:
+  `docs/deploy-cloudflare.md` and `docs/spec/architecture.md` → Build and hosting.
+- **Kept outside the repository, never to be deleted in clean-ups:** reference recordings in
+  `../samples/` (each folder has `SOURCE.txt`), comparisons and score sources in
+  `../music-library/`, the converter package in `../convert-release-2026-11-13/`, and
+  `../keep/`.
+- **Known limitations.** Cross-format Save As loses undo history and the AI conversation; Docs
+  breaks some pages elsewhere than Word; Linux WebKit has no HTML clipboard, no MediaStream and
+  no offline navigation in Playwright; CPU-heavy unit tests can time out under high load.
 
 ## 2. Owner decisions
 
@@ -106,7 +53,7 @@ The full list is in `docs/spec/README.md` → "Decided by the user". The ones th
 shape daily work:
 
 - **Web first** (2026-10-10). The goal is the static web app. The desktop app follows it
-  (§1.3) and keeps the same WebAssembly engines (§3.7).
+  and keeps the same WebAssembly engines as its fallback (§3.7).
 - **Engines stay upstream.** GenOffice's format engines keep their paths and stay
   close to upstream so its updates merge (`UPSTREAM.md`; `AGENTS.md` lists them).
 - **Svelte 5 everywhere.** React remains only in the Sheets controller (`App.tsx`), its grid overlays and the selection Ask, and in Univer's own UI.
@@ -117,19 +64,18 @@ shape daily work:
 - **File formats at Office and LibreOffice parity** (2026-10-10), tiered (§3.6).
 - **Network.** Nothing is fetched from third parties at runtime. Fonts, OCR data and
   the converter come from our own origin; templates from our own template site,
-  `tmpl0.gladoffice.com` (2026-10-13, `docs/spec/architecture.md` → Templates). The only
-  outgoing requests go to the user's own AI provider, after they configure a key and
-  press Send.
+  `tmpl0.gladoffice.com` (2026-10-13, `docs/spec/architecture.md` → Templates). The other
+  requests are the user's own: their AI provider, an embed they preview, a PDF timestamp server
+  they name, and the desktop app's update check.
 - **Theme** has two states and the first visit follows the system. **21 languages**,
-  switched live. Templates carry English, French and Chinese text.
+  switched live. Most templates carry English, French, Spanish, Chinese, Japanese and Korean text.
 - **Packaging:** web and PWA, the style site, the Help site and the developer docs as four
   Cloudflare static-assets Workers on path routes of gladoffice.com (`wrangler.toml`,
   `wrangler.styles.toml`, `wrangler.help.toml`, `wrangler.docs.toml`; owner decisions
   2026-11-13 and 2026-12-01, each under 100,000 files), templates on a
-  Pages project (tmpl0.gladoffice.com, then tmpl1, tmpl2… when one fills its 20,000 files); later
-  the Electron desktop app as an Alpha update (Alpha itself ships the web app only): NSIS and
-  MSIX, dmg, deb and AppImage; rpm and Flatpak in Beta
-  (docs/spec/desktop-electron.md).
+  Pages project (tmpl0.gladoffice.com, then tmpl1, tmpl2… when one fills its 20,000 files); the
+  Electron desktop app: NSIS (and an MSIX for the Store), dmg, deb and AppImage; rpm and Flatpak
+  later (docs/spec/desktop-electron.md).
 - **Tooling:** Bun is the package manager (2026-10-11); Prettier stays, with caches (Biome
   cannot check Svelte templates or format Markdown yet). Lint is Oxlint for TypeScript and
   JavaScript and ESLint for the `.svelte` files; the plain `tsc` checks run on TypeScript 7 and
@@ -142,8 +88,9 @@ shape daily work:
 
 ### 3.1 Shell and editors
 
-Editors run either as iframe islands (Docs, Sheets, PDF, Design, Slides) or mounted in
-the page (Code & Text). Both speak the editor contract in `docs/spec/editors.md`
+Editors run either as iframe islands (Docs, Sheets, PDF, Slides, and Design with Website & App
+and Video) or mounted in the page (every other editor and all viewers;
+`apps/web/src/page-editors.ts`). Both speak the editor contract in `docs/spec/editors.md`
 (`EditorHandle`, `EditorContext`). Every export goes through the shell
 (`context.exportFile` → `platform.files.export`): editors never open save dialogs or
 download on their own, and exports never enter the recent-files list. The shell owns
@@ -161,14 +108,20 @@ and response over the tab's MessagePort (`docs/spec/agent-rpc.md`): no replay,
 receipts or reservations. One run is one undo group; "Undo run" works while the run
 is the latest change, otherwise the user undoes in order with the editor's Undo.
 AI output in another tab is just a new unsaved tab. Browser
-tests use a mocked provider; real providers are unrun.
+tests use a mocked provider; a real one is tried by hand before a release. Three features ask the
+provider outside a conversation: Translate document (`docs/spec/translate-document.md`), Generate
+a picture and Generative fill (`docs/spec/generated-pictures.md`).
+
+What runs on the device needs no provider: text recognition (`packages/ocr`), background removal,
+fill, upscaling and denoising (`packages/cutout`), speech (`packages/tts`) and speech to text
+(`packages/stt`). Their models are not in git: packs pin them (`packs.json`), our own site serves
+them, and `packages/heavy-files` downloads and keeps them.
 
 ### 3.3 PDF
 
 There are two mutation authorities: document byte operations (pages, forms,
 annotations, decorations) and editor-session commands (selected text and images). Do
-not add a third history. Saving rebuilds the document, which is why text and image
-undo does not survive a save (owner decision pending, `TODO.md`). Signed sources
+not add a third history. Signed sources
 are saved incrementally so their signatures stay valid. AI edits use the same
 operations and are ordinary history entries; "Undo run" undoes a run only while it
 is the latest change (`docs/spec/pdf-agent.md`).
@@ -207,16 +160,15 @@ Tiers (spec: `docs/spec/architecture.md` → File formats):
    on 33 Word files: every docx → doc → docx round trip kept paragraphs, tables and
    pictures; text matched exactly in 30.
 
-Hosting (decided 2026-10-10): the modules are served from Cloudflare Pages as
+Hosting (decided 2026-10-10): the modules are served from our own site as
 content-hashed chunks under the 25 MiB file limit and reassembled in the browser. The
 threaded build needs `SharedArrayBuffer`, so the whole site sends
 `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy:
 require-corp` (`apps/web/public/_headers`). The modules are not built in CI (about 75
 minutes and 4 GB each): build them on a build machine (`tools/lo-wasm/README.md`),
-keep the packaged `convert/` folder as a release asset outside git (a public GitHub
-Release asset, owner decision 2026-10-14; until the repository exists it lives in
-`../convert-release-2026-11-13/convert` on the build
-machine), and set `GLADOFFICE_CONVERT_DIR` for the deploy build. The 2026-10-14 package
+keep the packaged `convert/` folder outside git, as a release asset of `gladoffice/assets` that
+`apps/desktop/converter.json` pins, and set `GLADOFFICE_CONVERT_DIR` for a build that needs it
+(`../convert-release-2026-11-13/convert` on the build machine). The 2026-10-14 package
 is preserved as the comparison baseline. All 22 converter Chromium cases pass on
 port 4241, including 20 fresh-tab workbook opens and comparisons of all OOXML parts
 against that baseline (export timestamps and random chart axis IDs normalized).
@@ -236,22 +188,19 @@ or rtf.
 
 ### 3.7 Desktop
 
-The desktop app moves from Tauri to Electron (owner decision, 2026-12-10;
-`docs/spec/desktop-electron.md`; the migration lands step by step on `feat/desktop-electron`,
-and no Tauri desktop package ships). Electron runs the same `dist` from `app://gladoffice`;
+The desktop app is an Electron app (owner decision, 2026-12-10;
+`docs/spec/desktop-electron.md`); no Tauri desktop package ever shipped. Electron runs the same `dist` from `app://gladoffice`;
 the main process holds the window, dialogs, single instance, the IPC gate and the close
 guard, and calls the Rust code through a napi-rs addon (`apps/desktop/native`); native
 compute runs in a utility process. The mobile app stays on Tauri. Native file handles are wrapped to look like File
 System Access handles, so in-place save is the same code. Measured 2026-10-10:
 WebAssembly takes about 1.3–1.5 times as long as native code on pure computation,
-which users only notice on full recalculation of very large sheets. Decision: keep the
-WebAssembly engines on the desktop; the one planned exception is converting legacy
-formats through a locally installed LibreOffice when there is one (on Linux only since
-2026-12-23, native-compute.md, LibreOffice). Following that, the
-native xlsx sidecar was deleted (owner decision, 2026-10-12): the Rust spreadsheet
-engine in `apps/sheets/native/xlsx-engine` is now only a library compiled to WASM by
-`packages/xlsx-wasm`, its `cargo test` suite runs with the Sheets tests, and the Sheets
-engine tests load the WASM build.
+which users notice on the heavy jobs. So the app runs those natively and falls back to the
+WebAssembly engines when the native one fails or is missing: AI models, text recognition, AVIF,
+Trace image, MP3, the spreadsheet engine in a process of its own, and, on Linux, legacy formats
+through an installed LibreOffice (`docs/spec/native-compute.md`). The Rust spreadsheet engine is
+one crate, `apps/sheets/native/xlsx-engine`: `packages/xlsx-wasm` compiles it to WASM, and the
+Sheets engine tests load that build.
 
 The desktop app supports both AI modes (2026-10-17). Outside harnesses: the app is a
 bridge endpoint itself (kind `desktop`: socket or named pipe plus manifest, NDJSON
@@ -260,22 +209,24 @@ endpoint), so `gladoffice live …` and the MCP live tools work unchanged; harne
 still go through the CLI. In-app AI: remembered settings in the system keychain,
 provider requests sent by Rust (no CORS) (`docs/spec/ai.md` → Desktop). All app commands are checked by the main
 process's IPC gate (`apps/desktop/electron/gate.ts`, `commands.ts`). The page's CSP allows no outside host: AI
-and PDF timestamp requests are sent by the app (`docs/spec/desktop-network.md`).
+and PDF timestamp requests are sent by the app (`docs/spec/desktop-network.md`). A phone on the
+same network can drive a slide show: the app serves the phone's page itself
+(`docs/spec/phone-remote.md`).
 
 The mobile app (2026-10-17, `docs/spec/mobile.md`) is the same crate and page for
 Android (iOS is prepared, not built): the phone layout in the system WebView, the in-app
 AI only (no bridge), keys encrypted with an Android Keystore key by a small Kotlin plugin
 in `gen/android`, requests through the same `fetch_*` commands with Android's own
-certificate checks. A capability per platform grants the mobile window only the keychain
-and the requests; the desktop-only plugins are not compiled there. Files open through the
-WebView's file input; saving on Android is still to do.
+certificate checks. A capability per platform grants the mobile window only the keychain,
+the requests and the document picker; the desktop-only plugins are not compiled there. Files open
+through the WebView's file input and are saved through Android's document picker.
 
 ### 3.8 CLI and MCP
 
-`packages/cli` is the npm package `gladoffice` (Node 22+, no Electron): read, edit and
-check documents, plus an MCP server for outside agents. Sheets run in-process on the
-same `xlsx-wasm` engine as the browser. Rendering commands that needed the desktop
-app return `unsupported`.
+`packages/cli` is the npm package `gladoffice` (Node 22.12 or newer, no Electron): read, create,
+edit, check, convert and render documents, plus an MCP server for outside agents. It calls the
+same cores as the editors; sheets run in-process on the same `xlsx-wasm` engine as the browser.
+What needs a browser's layout uses a local Chrome or Chromium and says so when there is none.
 
 ### 3.9 Music
 
@@ -335,8 +286,24 @@ needs neither relay nor extension. The hops hold no tools: a new tool goes into 
 and appears everywhere. `packages/bridge-protocol` owns the messages; v1 may gain optional
 fields, and anything else needs a new version, because the CLI, the extension and the page update
 at different times. The user approves each client name once per page load; keys and settings never cross. The extension
-is not in the stores yet (§1.3). Specs: `docs/spec/browser-bridge.md`,
+is not in the stores yet (§1). Specs: `docs/spec/browser-bridge.md`,
 `docs/spec/agent-connector.md`.
+
+### 3.13 Our own file formats
+
+`.glad` (Design, Slides, Website & App, Video), `.gladdoc`, `.gladsheet`, `.gladaudio`,
+`.gladsound` and `.gladmusic` are described for other programs in `docs/format/`, with a changelog;
+`.gladimage` in `docs/spec/gladimage.md`. The rules they share (`packages/gladformat`): text that git
+can compare and one canonical way to write a document; unknown fields are refused, except under
+`extensions` (and in `.gladsound`, which keeps them); unknown names from growing lists are kept; a
+newer minor version opens read-only, and a newer major version is refused. After Alpha only compatible changes are allowed.
+
+### 3.14 Open in GladOffice from other sites
+
+A website can hand a file to `gladoffice.com/open` with `postMessage` and gets the edited file back
+on Save; the file never leaves the browser and the user agrees first. Opening a file from an
+address (`?url=`) is in the code and switched off. Spec: `docs/spec/open-api.md`; the guide for such
+sites: `docs/developers/open-in-gladoffice.md`.
 
 ## 4. Environment and checks
 

@@ -48,7 +48,6 @@ refused with "made with a newer GladOffice".
 | `pages` | yes | the page ids in order, at least one; each is the file `pages/<id>.json` |
 | `kind` | no | `"design"` (the default), `"deck"` (a presentation), `"site"` (a website), `"app"` (mobile app screens) or `"video"` (a video, scenes on a timeline) |
 | `id` | write it | a string that names this document |
-| `createdAt`, `updatedAt` | no | milliseconds since 1970; the time of opening when absent |
 
 The `kind` decides the editor: `"deck"` opens in Slides, `"video"` in Video, every other
 kind in Design (`"site"` and `"app"` as Website & App). Write the same word in the
@@ -95,7 +94,7 @@ Every element has:
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `type` | yes | `text`, `shape`, `image`, `line`, `group`, `table`, `chart`, `media`, `embed`, `form`, `model3d` or `lightfield` |
+| `type` | yes | `text`, `shape`, `image`, `line`, `group`, `table`, `chart`, `media`, `embed`, `form`, `model3d`, `lightfield` or `code` |
 | `x`, `y`, `width`, `height` | yes | its box in px from the page's top left (numbers) |
 | `id` | write it | a string, unique in the document |
 | `rotation` | no | degrees clockwise, default 0 |
@@ -179,10 +178,11 @@ https `src`, or a `<script>` snippet. GladOffice keeps only the checked parts an
 the other fields from the code; a page address is not an embed code. The editor shows a
 placeholder until the user presses Preview; an exported site loads it.
 
-**Form, 3D model and light field** (`form`, `model3d`, `lightfield`): a website's form
-control (`control`: `text`, `email`, `checkbox`… and a `label`), a 3D model (`src`: a GLB
-as a `media/…` path or data URL, and an orbit `camera`) and a video's light field
-(`field`). Make these in the editor; the JSON Schema lists what decides whether they open.
+**Form, 3D model, light field and code** (`form`, `model3d`, `lightfield`, `code`): a
+website's form control (`control`: `text`, `email`, `checkbox`… and a `label`), a 3D model (`src`: a GLB
+as a `media/…` path or data URL, and an orbit `camera`), a video's light field
+(`field`) and a drawing made by a script (`src`: a `media/….js` file). Make these in the
+editor; the JSON Schema lists what decides whether they open.
 
 ### Animations
 
@@ -190,8 +190,8 @@ as a `media/…` path or data URL, and an orbit `camera`) and a video's light fi
 `duration` and `delay` are milliseconds; `order` counts from 0 on each page.
 `trigger` is `click` (a slide's next click) or `auto` (as the page opens). Entrance
 effects: `fade`, `fly-up`, `fly-down`, `fly-left`, `fly-right`,
-`zoom`, `wipe`, `typewriter` (text). An effect GladOffice does not know is dropped, and
-the element stays.
+`zoom`, `wipe`, `typewriter` (text). An effect GladOffice does not know is kept in
+the file, and the element shows without motion.
 
 ## Fonts
 
@@ -431,7 +431,7 @@ open too. Write the full form when you can: it says what you mean.
 - Validate `document.json` against https://gladoffice.com/schema/glad.json and each page
   file against https://gladoffice.com/schema/glad.json#/$defs/page. The schema checks the
   fields and their values; GladOffice itself is more lenient and resets a malformed
-  optional value (an unknown colour, font or effect) to its default or drops it, and
+  optional value (such as a colour that is none) to its default or drops it, and
   `gladoffice design check` names each value it reset.
 - Write only the fields this guide and the schema name. The document, every page and every
   element refuse any other field (the error names its file and path); put data of your
@@ -441,8 +441,8 @@ open too. Write the full form when you can: it says what you mean.
   does not name is refused, so a page is never lost.
 - Keep every id unique, every `link.page` an existing page id, every colour `#rgb` or
   `#rrggbb`, every box's `width` and `height` above 0, and text inside its box.
-- The `gladoffice` command line (coming to npm) will check a file with
-  `gladoffice design check file.glad` (a `.glad` folder works too).
+- Check a file with the command line: `npx -y gladoffice design check file.glad` (Node 22.12
+  or newer; a `.glad` folder works too).
 
 ## Opening the file
 

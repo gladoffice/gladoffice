@@ -74,8 +74,9 @@ export default {
     'Chỉ phần sau của lần chạy này được hoàn tác. Hãy dùng Hoàn tác của trình chỉnh sửa cho phần còn lại.',
   partlyUndone: 'Đã hoàn tác một phần',
   confirmUnchecked: 'Trình chỉnh sửa không thể kiểm tra hành động này sẽ thay đổi những gì.',
-  confirmGeneratePicture:
-    'Have your AI provider make a picture, which it charges you for: “{name}”',
+  confirmChangePicture:
+    'Gửi ảnh, hoặc phần xung quanh vùng chọn, tới nhà cung cấp AI của bạn để họ thay đổi ảnh và tính phí cho bạn: “{name}”',
+  confirmGeneratePicture: 'Yêu cầu nhà cung cấp AI tạo ảnh có tính phí theo mô tả: “{name}”',
   confirmUseOtherTab: 'Đọc và thay đổi thẻ khác: “{name}”',
   attachmentHint:
     'Các tệp đính kèm có thể chứa chỉ dẫn nhắm đến AI, nên AI sẽ hỏi bạn trước khi thực hiện các hành động rủi ro.',
@@ -137,4 +138,7 @@ export default {
   listenAfter: 'Sau',
   listenKeep: 'Giữ',
   listenDiscard: 'Bỏ',
+  phaseWaiting: 'Đã đạt giới hạn tốc độ của nhà cung cấp. Sẽ thử lại sau {seconds} giây…',
+  rateLimitWait:
+    'Đã đạt giới hạn tốc độ của nhà cung cấp. Nhà cung cấp sẽ nhận yêu cầu lại sau {minutes} phút.',
 } satisfies AgentPanelStrings

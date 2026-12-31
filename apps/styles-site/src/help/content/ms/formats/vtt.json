@@ -35,10 +35,10 @@
       ]
     },
     {
-      "h2": "Cara Kod & Teks mengendalikan WebVTT",
+      "h2": "Perkara yang dilakukan oleh aplikasi Sari kata dengan WebVTT",
       "list": [
         {
-          "text": "Membuka fail sebagai teks biasa untuk membetulkan teks dan masa, dengan Cari dan Ganti serta ungkapan nalar."
+          "text": "Memaparkan sari kata dalam jadual supaya anda boleh membetulkan perkataan dan masa di sebelah video yang dipautkan. Pengecam, tetapan sari kata, nota dan gaya kekal dalam fail apabila anda menyimpan."
         },
         {
           "text": "Fail › Simpan Sebagai… › Sari Kata SubRip (.srt) menukar fail. Kiu dinomborkan, masa mendapat `,` sebelum milisaat dan sentiasa menunjukkan jam, manakala `&amp;`, `&lt;`, `&gt;` dan `&nbsp;` menjadi aksara."
@@ -57,8 +57,12 @@
   ],
   "apps": [
     {
+      "app": "subtitles",
+      "text": "Menyunting sari kata dan masanya, serta menyimpannya sebagai WebVTT, SRT atau format sari kata lain."
+    },
+    {
       "app": "text",
-      "text": "Membuka dan menyimpannya sebagai teks, serta menukarnya kepada SRT melalui Fail › Simpan Sebagai…."
+      "text": "Membuka fail sebagai teks biasa melalui Fail › Buka dengan, untuk menyunting pengepala, nota dan gayanya secara manual."
     }
   ],
   "compare": {

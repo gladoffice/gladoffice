@@ -34,6 +34,9 @@
     },
     {
       "text": "Todos os sistemas de escrita e idiomas, codificados em UTF-8."
+    },
+    {
+      "text": "O texto das notas de rodapé e notas de fim, depois do documento, com `[1]` nas marcas."
     }
   ],
   "changes": [

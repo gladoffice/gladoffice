@@ -28,7 +28,7 @@ import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { LayerPictures, Picture } from './draw'
 import { IDENTITY, mul, pageOps, sampledAt, translate, type Mat, type PageMeta } from './scene'
 import { sampleTimeline } from '../../animation/sample'
-import { extentOf, planCapture, type Rect } from './capture'
+import { extentOf, planCapture, stretch, strokeReach, type Box, type Rect } from './capture'
 import { allSteps, boxOf, splitLayers } from './split'
 import { planTints, tintElement } from './tint'
 import { glyphLayout, scaledGlyphs, type GlyphLayout } from './glyphs'
@@ -579,7 +579,12 @@ export async function openPage(
     // ops, and each layer's rendered boxes at rest
     const rootBox = root.getBoundingClientRect()
     const px = width / (rootBox.width || width)
-    const boxes: Rect[][] = units.map(() => [])
+    const boxes: Box[][] = units.map(() => [])
+    // a node's box leaves its stroke out
+    const reachOf = (n: Element) => {
+      const m = n instanceof SVGGeometryElement ? n.getScreenCTM() : null
+      return m ? strokeReach(getComputedStyle(n), stretch([m.a, m.b, m.c, m.d, 0, 0]) * px) : 0
+    }
     const measure = (i: number, node: Element) => {
       for (const n of [node, ...node.querySelectorAll('*')]) {
         const r = n.getBoundingClientRect()
@@ -588,6 +593,7 @@ export async function openPage(
           y: (r.top - rootBox.top) * px,
           w: r.width * px,
           h: r.height * px,
+          reach: reachOf(n),
         })
       }
     }
@@ -625,6 +631,7 @@ export async function openPage(
       scale = opts.scale,
       c: NonNullable<typeof context> = context!,
     ) => {
+      if (!region.w || !region.h) return null
       const atPage = region.x === 0 && region.y === 0 && region.w === width && region.h === height
       c.scale = scale
       // whole px: the canvas is the region's size at the scale, rounded up
@@ -698,7 +705,9 @@ export async function openPage(
       }
       layers.push(pictures)
     }
-    for (const [i, l] of layers.entries()) if (l.picture) meta.layers[i]!.rect = l.picture.rect
+    for (const [i, l] of layers.entries())
+      if (l.picture) meta.layers[i]!.rect = l.picture.rect
+      else if (!l.boil?.size && !l.tints?.size) meta.layers[i]!.blank = true
     let backdrop: Picture | null | undefined
     if (opts.backdrop) {
       show(-1)

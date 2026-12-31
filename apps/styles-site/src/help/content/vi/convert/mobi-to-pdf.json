@@ -34,6 +34,9 @@
     },
     {
       "text": "Tiêu đề, tác giả, ngôn ngữ trong thuộc tính tài liệu PDF."
+    },
+    {
+      "text": "Dấu trang lấy từ mục lục và liên kết bấm được."
     }
   ],
   "changes": [
@@ -45,9 +48,6 @@
     },
     {
       "text": "Mỗi trang lưu thành ảnh khoảng 192 dpi với chữ ở trên nên PDF lớn hơn MOBI nhiều."
-    },
-    {
-      "text": "Không có dấu trang PDF và liên kết bấm được."
     }
   ],
   "faq": [

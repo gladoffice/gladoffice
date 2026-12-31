@@ -32,6 +32,7 @@ import type {
   SlicerUiState,
   TimelineUiState,
 } from './panel-models'
+import { replotPivotCharts } from './pivot-chart-replot'
 import { resolvePivotSource } from './pivot-source'
 import {
   newPivotIndex,
@@ -74,6 +75,7 @@ export interface PivotActionContext {
   openFieldPicker: (kind: PivotFilterKind, picker: PivotFieldPicker) => void
   setMessage: (message: string) => void
   setPendingEdits: (count: number, place: string) => void
+  refreshLazyVisuals: (state: LazyWorkbookState) => void
 }
 
 function pivotSourceValueFields(definition: WorkbookPivotDefinition): string[] {
@@ -260,6 +262,7 @@ function refreshSheetPivots(ctx: PivotActionContext, sheetId: string): number {
       const newOutputRef = applyGrownPivotOutput(target, grown, data, bounds)
       adoptPivotOutput(state, sheetMeta, pivot, grown, bounds, newOutputRef)
     }
+    replotPivotCharts(ctx, sheetId, pivot.path)
     refreshed += 1
   }
   ctx.setPendingEdits(journalSize(state.editJournal), `${sheetId} pivot tables`)
@@ -696,6 +699,7 @@ function applySlicerSelection(
     const newOutputRef = applyGrownPivotOutput(target, next, data, bounds)
     writeReportFilter(target, next, slicer.field, bounds)
     adoptPivotOutput(state, sheetMeta, pivot, next, bounds, newOutputRef)
+    replotPivotCharts(ctx, slicer.sheetId, pivot.path)
     ctx.setPendingEdits(journalSize(state.editJournal), `${slicer.sheetId} pivot table`)
     return null
   } catch (error) {

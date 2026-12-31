@@ -33,6 +33,9 @@
     },
     {
       "text": "Mermaid和WaveDrom图表按预览效果绘制为图像。"
+    },
+    {
+      "text": "写为`[^1]`的脚注，转为真正的Word脚注。"
     }
   ],
   "changes": [

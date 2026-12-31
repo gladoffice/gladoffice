@@ -51,6 +51,8 @@ function effectContext(
     page: { width: ctx.width, height: ctx.height },
     ...(extra.place ? { turned: extra.place.turned } : {}),
     ...(a.pptxPreset ? { scheme: ctx.scheme, paint: extra.paint } : {}),
+    ...(extra.para ? { para: true as const } : {}),
+    ...('fontSize' in el ? { em: Number(el.fontSize) } : {}),
     params: { ...effect.params, ...partPivot(a.effect, el), ...a.params },
     seed: seedOf(ctx.seed, el.id, extra.index ?? 0),
     depth: extra.depth !== undefined ? extra.depth : (el.depth ?? 0),
@@ -252,6 +254,8 @@ export function compileEffect(
     place?: SlidePlace
     /** the own colours it can paint, for the same */
     paint?: Step['paint']
+    /** it plays on one paragraph */
+    para?: boolean
   } = {},
 ): Pick<
   Step,
@@ -271,7 +275,7 @@ export function compileEffect(
   | 'paint'
   | keyof RuntimePlan
 > & {
-  /** a loop whose period follows from the element (MotionEffect.period) */
+  /** a loop whose period follows from the element (MotionEffect.period), a preset played by letters */
   duration?: number
 } {
   const own = presetEffect(a)
@@ -307,6 +311,8 @@ export function compileEffect(
   const css = cssEasing(spec)
   const out: ReturnType<typeof compileEffect> = { kind: effect.kind, rm: effect.reduced }
   if (period) out.duration = period
+  if (own && extra.text !== undefined)
+    out.duration = preset && !ectx.warped ? preset.lasts(extra.text) : a.duration
   if (effect.holds === true || (effect.holds && effect.holds(ectx))) out.hold = true
   // PowerPoint's emphasis or exit shows nothing of itself before it starts: a Blink begins hidden,
   // and an exit's full mask would undo the entrance's before it
@@ -348,7 +354,8 @@ export function compileEffect(
   /** one keyframe per frame (a stepped easing: one at the start of each of its frames) */
   const sampled = (at: (q: number) => MotionKeyframe | Omit<MotionKeyframe, 'o'>) =>
     Array.from({ length: n + 1 }, (_, i) => {
-      const o = Math.min(1, i * frame)
+      // 49 * (1 / 49) is less than 1, and a browser adds its own last keyframe at rest
+      const o = i === n ? 1 : Math.min(1, i * frame)
       return { o, ...at(fps ? stepped(o, a.duration, fps) : o) }
     }) as MotionKeyframe[]
   /** keyframes as the browser plays them: as written where CSS has the easing, else sampled */

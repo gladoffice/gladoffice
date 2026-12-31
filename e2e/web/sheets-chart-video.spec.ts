@@ -32,6 +32,8 @@ test('a range becomes a chart film in the Video editor', async ({ page }, info) 
   const dialog = frame.locator('.chart-video-dialog')
   await expect(dialog.getByRole('combobox', { name: 'Chart: Bar race' })).toBeVisible()
   await dialog.locator('input[name="title"]').fill('Overnight stays')
+  await dialog.getByRole('combobox', { name: 'Style: Isotype' }).click()
+  await frame.getByRole('option', { name: 'Chalkboard' }).click()
   await dialog.getByRole('button', { name: 'Create' }).click()
 
   const film = await editor(page, 'design')

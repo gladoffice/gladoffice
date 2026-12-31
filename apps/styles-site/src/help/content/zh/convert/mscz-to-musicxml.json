@@ -1,0 +1,54 @@
+{
+  "title": "免费将MSCZ转为MusicXML，无需MuseScore | GladOffice",
+  "description": "将MuseScore的.mscz乐谱转为Sibelius、Finale和Dorico能打开的MusicXML。免费，在浏览器中运行，无需上传。了解哪些内容保留，页面版式丢失什么。",
+  "h1": "将MSCZ转为MusicXML",
+  "lead": "无需安装MuseScore，即可将MuseScore乐谱转为其他打谱软件能读取的MusicXML格式。",
+  "app": "music",
+  "why": {
+    "h2": "为什么要将MSCZ转为MusicXML",
+    "text": "只有MuseScore和少数其他程序能打开`.mscz`文件。把乐谱交给使用其他打谱软件的人，通常用MusicXML。"
+  },
+  "steps": [
+    {
+      "title": "打开MuseScore文件",
+      "text": "点击本页的**打开音乐与乐谱**，然后选择文件 › 打开…并选取`.mscz`文件。**转换报告**列出应用无法接收的内容。"
+    },
+    {
+      "title": "检查乐谱",
+      "text": "播放一遍，按需改正音符。"
+    },
+    {
+      "title": "导出MusicXML",
+      "text": "选择文件 › 导出 › MusicXML…。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "音符、休止符、声部、连音、延音线、装饰音、谱号、调号和拍号。"
+    },
+    {
+      "text": "圆滑线、力度记号、渐强渐弱线、装饰记号、踏板线和八度线、速度记号与和弦符号。"
+    },
+    {
+      "text": "歌词、反复、跳房子和跳转记号、标题和作者。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "页面版式、换行和框内文字不会带过来；由打开MusicXML的程序重新排版。"
+    },
+    {
+      "text": "滑音线和“let ring”延音线被略去。"
+    },
+    {
+      "text": "页面上隐藏的音符和记号被略去，但隐藏的速度或力度记号除外。"
+    }
+  ],
+  "faq": [
+    {
+      "q": "我的文件来自MuseScore 2。为什么打不开？",
+      "a": "GladOffice读取MuseScore 3及更高版本的文件。请在较新的MuseScore中打开旧文件并重新保存。"
+    }
+  ],
+  "related": ["convert/mscz-to-pdf", "formats/mscz", "formats/musicxml", "apps/music"]
+}

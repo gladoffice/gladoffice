@@ -34,6 +34,9 @@
     },
     {
       "text": "Tytuł, autorzy i język we właściwościach dokumentu PDF."
+    },
+    {
+      "text": "Zakładki ze spisu treści i klikalne linki."
     }
   ],
   "changes": [
@@ -45,9 +48,6 @@
     },
     {
       "text": "Każda strona jest zapisana jako obraz około 192 dpi z tekstem na wierzchu, więc PDF jest znacznie większy niż MOBI."
-    },
-    {
-      "text": "Bez zakładek PDF i klikalnych linków."
     }
   ],
   "faq": [

@@ -6,7 +6,7 @@ import { assertZipInflatesWithinLimits } from '@gladoffice/zip-gate'
 import { mainPart } from './main-part'
 import { addOverride, resolveTarget } from './opc'
 import { attr, children, localName, parse, serialize, setAttr, touch, type El } from './xml'
-import { entryTimes } from './zip'
+import { entryTimes, zipLevel } from './zip'
 
 const VBA_PROJECT = 'http://schemas.microsoft.com/office/2006/relationships/vbaProject'
 const VBA_CONTENT = 'application/vnd.ms-office.vbaProject'
@@ -171,7 +171,7 @@ async function repackage(
     if (removed.has(name) || name.endsWith('/')) continue
     entries[name] = [
       rewritten.get(name) ?? data,
-      { level: /\.(xml|rels|bin|vml)$/i.test(name) ? 6 : 0, mtime: times.get(name) ?? fallback },
+      { level: zipLevel(name), mtime: times.get(name) ?? fallback },
     ]
   }
   return zipSync(entries)

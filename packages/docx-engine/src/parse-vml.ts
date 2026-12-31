@@ -455,8 +455,19 @@ const VML_SPT_PATHS: Record<string, string> = {
   '4': 'm10800,l,10800,10800,21600,21600,10800xe',
   '5': 'm10800,l,21600r21600,xe',
   '6': 'm,l,21600r21600,xe',
+  '55': 'm,l16200,,21600,10800,16200,21600,,21600,5400,10800xe',
   '110': 'm10800,l,10800,10800,21600,21600,10800xe',
   '202': 'm,l,21600r21600,l21600,xe',
+}
+
+/** the outline of a v:shape with its shapetype's attributes, 0 to 1. A path with formula
+ *  references (`@0`) is one of a known shape type's, at its default adjust values */
+export function vmlOutline(a: Record<string, string>): string | undefined {
+  const cs = /^\s*(-?\d+)[,\s]+(-?\d+)/.exec(a['coordsize'] ?? '')
+  const own =
+    a['path'] && cs ? vmlPathToNormD(a['path'], parseInt(cs[1]!, 10), parseInt(cs[2]!, 10)) : null
+  const known = a['path'] && !a['path'].includes('@') ? undefined : VML_SPT_PATHS[a['o:spt'] ?? '']
+  return own ?? (known && vmlPathToNormD(known, 21600, 21600))
 }
 
 function parseTagAttrs(tag: string): Record<string, string> {
@@ -542,10 +553,7 @@ export function vmlShapeSvg(
     const r = Math.round(arc * (Math.min(iw, ih) / 2) * 100) / 100
     body = `<rect x="${ix}" y="${ix}" width="${iw}" height="${ih}"${r > 0 ? ` rx="${r}"` : ''}${paint}/>`
   } else {
-    const path = a['path'] ?? VML_SPT_PATHS[a['o:spt'] ?? '']
-    const cs = /^\s*(-?\d+)[,\s]+(-?\d+)/.exec(a['coordsize'] ?? '21600,21600')
-    const d =
-      path && cs ? vmlPathToNormD(path, parseInt(cs[1]!, 10), parseInt(cs[2]!, 10)) : undefined
+    const d = vmlOutline({ coordsize: '21600,21600', ...a })
     if (!d) return null
     let axis = 0
     const placed = d

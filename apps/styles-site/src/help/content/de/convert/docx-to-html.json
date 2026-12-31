@@ -37,6 +37,9 @@
     },
     {
       "text": "Die Textsprache in `<html lang>` und Rechts-nach-links-Richtung für Arabisch oder Hebräisch."
+    },
+    {
+      "text": "Fuß- und Endnoten als Liste nach dem Text, in beide Richtungen verlinkt."
     }
   ],
   "changes": [
@@ -44,7 +47,7 @@
       "text": "Die Seite ist eine lange Spalte ohne Seitenumbrüche; Kopf- und Fußzeilen entfallen."
     },
     {
-      "text": "Nachverfolgte Löschungen entfallen, Kommentare werden nicht angezeigt."
+      "text": "Nachverfolgte Änderungen werden so geschrieben, als hätten Sie sie angenommen. Kommentare und ausgeblendeter Text entfallen."
     },
     {
       "text": "Eingebettete Schriften vergrößern die Datei gegenüber reinem Text."

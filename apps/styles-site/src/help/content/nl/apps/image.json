@@ -65,12 +65,12 @@
     {
       "glyph": "scan-text",
       "title": "Tekst herkennen (OCR)",
-      "text": "**Afbeelding › Tekst herkennen (OCR)…** leest tekst in de selectie of in de hele afbeelding in een van 21 talen. Ook Engels wordt altijd herkend. Kopieer het resultaat met één klik, of kies **Toevoegen als tekstlagen** om voor elke regel een bewerkbare tekstlaag boven het origineel te krijgen. Je taalkeuze blijft bewaard en is ook de standaard voor OCR in de PDF-app."
+      "text": "**Afbeelding › Tekst herkennen (OCR)…** leest tekst in de selectie of in de hele afbeelding in een van 21 talen. Ook Engels wordt altijd herkend. Kopieer het resultaat met één klik, of kies **Toevoegen als tekstlagen** om voor elke regel een bewerkbare tekstlaag boven het origineel te krijgen. Je taalkeuze blijft bewaard en is ook de standaard voor OCR in de PDF-app. **Lettertype herkennen** noemt voor een regel de GladOffice-lettertypen die er het dichtst bij liggen, en **Vervangen door bewerkbare tekst** schildert de gedrukte regel weg en zet die opnieuw als echte tekst."
     },
     {
       "glyph": "move",
       "title": "Lagen verplaatsen en uitlijnen",
-      "text": "Druk met het gereedschap Verplaatsen op het canvas om de bovenste laag met een zichtbare pixel onder de aanwijzer te selecteren. Sleep meteen door om die laag te verplaatsen. Houd Ctrl (⌘ op een Mac) ingedrukt om in plaats daarvan de actieve laag te verplaatsen. Is er een selectie, dan versleep je de geselecteerde pixels. Een lichte omtrek geeft aan welke laag je met een klik zou selecteren. Rond de inhoud van de actieve laag staat een kader met grepen: versleep een zijde of hoek om te schalen, of sleep net buiten een hoek om te draaien. Met Shift sleep je horizontaal, verticaal of onder 45°. Houd Alt ingedrukt tijdens het slepen (Option op een Mac) om een kopie te verplaatsen. Dubbelklik op tekst om deze te bewerken. Met de zes knoppen onder **Uitlijnen** lijn je de laag uit op de selectie, of op het canvas als er niets is geselecteerd."
+      "text": "Druk met het gereedschap Verplaatsen op het canvas om de bovenste laag met een zichtbare pixel onder de aanwijzer te selecteren. Sleep meteen door om die laag te verplaatsen. Houd Ctrl (⌘ op een Mac) ingedrukt om in plaats daarvan de actieve laag te verplaatsen. Is er een selectie, dan versleep je de geselecteerde pixels. Een lichte omtrek geeft aan welke laag je met een klik zou selecteren. Rond de inhoud van de actieve laag staat een kader met grepen: versleep een zijde of hoek om te schalen, of sleep net buiten een hoek om te draaien. Met Shift sleep je horizontaal, verticaal of onder 45°. Houd Alt ingedrukt tijdens het slepen (Option op een Mac) om een kopie te verplaatsen. Dubbelklik op tekst om deze te bewerken. Met de zes knoppen onder **Uitlijnen** lijn je de laag uit op de selectie, of op het canvas als er niets is geselecteerd. Ctrl-klik of Shift-klik in het paneel Lagen om meerdere lagen te kiezen en ze samen te verplaatsen, uit te lijnen of te verdelen. Delen die buiten het canvas zijn geschoven, blijven bewaard, en **Afbeelding › Alles weergeven** toont ze weer."
     },
     {
       "glyph": "clipboard-paste",
@@ -85,7 +85,7 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Kleuraanpassingen en filters",
-      "text": "In het menu Afbeelding vind je Helderheid/contrast, Kleurtoon/verzadiging, Curven, Niveaus, Kleurbalans, Zwart-wit, Fotofilter, Kanaalmixer, Selectieve kleur, Temperatuur en tint, HSL per kleur, Drempelwaarde, Verloop toewijzen, Kleuren omkeren en Verzadiging verminderen. Je ziet meteen het resultaat. De meeste aanpassingen kun je ook als aanpassingslaag gebruiken en later wijzigen. In het menu Filter vind je vervagingsfilters, Onscherp masker, Hoogdoorlaat, Ruis, Mediaan, Pixeleren, Reliëf en Randen zoeken. Elke schuifregelaar met een getal in de optiebalk of in de vensters voor aanpassingen, filters en laagstijlen heeft een getalveld waarin ook de eenheid staat. Typ een waarde of gebruik de schuifregelaar die onder het veld verschijnt zolang het veld actief is."
+      "text": "In het menu Afbeelding vind je Helderheid/Contrast, Tint/Verzadiging, Curven, Niveaus, Kleurbalans, Zwart-wit, Fotofilter, Kanaalmixer, Selectieve kleur, Temperatuur en tint, HSL per kleur, Drempel, Verloopkaart, Kleuren omkeren en Verzadiging verwijderen. Je ziet meteen het resultaat. De meeste aanpassingen kun je ook als aanpassingslaag gebruiken en later wijzigen. In het menu Filter vind je vervagingsfilters, Onscherp masker, Ruis en Pixeleren, en effecten zoals Lichtlek, Halatie, Halftoon, Glitch, Potloodschets en Strip. **Fotostijlen…** heeft zo'n twintig film- en kleurvoorinstellingen met een schuifregelaar **Hoeveelheid**, en **Opslaan bij Mijn looks…** bewaart een voorinstelling met de hoeveelheid die je hebt ingesteld, onder Mijn looks. Elke schuifregelaar met een getal in de optiebalk of in de vensters voor aanpassingen, filters en laagstijlen heeft een getalveld waarin ook de eenheid staat. Typ een waarde of gebruik de schuifregelaar die onder het veld verschijnt zolang het veld actief is."
     },
     {
       "glyph": "type",
@@ -101,6 +101,16 @@
       "glyph": "images",
       "title": "Afbeeldingenbibliotheek",
       "text": "Met Bestand › Nieuw op basis van de afbeeldingenbibliotheek… kun je in de afbeeldingenbibliotheek van GladOffice zoeken op onderwerp, stijl of kleur. Je kunt ook per onderwerp door de afbeeldingen bladeren. De gekozen afbeelding opent in een nieuw tabblad. Met de knop **Afbeeldingenbibliotheek** of met Afbeelding › Invoegen uit de afbeeldingenbibliotheek voeg je een afbeelding toe als nieuwe laag."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Foto's op je apparaat vergroten en opschonen",
+      "text": "**Slim vergroten en verbeteren…** in het menu Afbeelding vergroot een afbeelding met scherpe randen, en **Slimme ruisonderdrukking…** in het menu Filter haalt de ruis uit een donkere foto. Beide gebruiken modellen die op je apparaat draaien en die eenmalig van de eigen site van GladOffice worden gedownload: ongeveer 2,4 MB voor het vergroten, ongeveer 54 MB voor de ruisonderdrukking."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Generatief opvullen met je eigen AI-aanbieder",
+      "text": "Met OpenAI of Google Gemini verbonden selecteer je een gebied en kies je **Bewerken › Generatief opvullen…**, waarna je beschrijft wat daar moet komen. De beschrijving en het deel van de afbeelding rond de selectie gaan naar die aanbieder, die je daarvoor kosten rekent. Het resultaat is een nieuwe laag, dus de afbeelding eronder blijft zoals ze was."
     }
   ],
   "sections": [
@@ -137,7 +147,7 @@
           "text": "AVIF en verliesloos WebP worden in elke browser met ingebouwde encoders geschreven; WebP met verlies gebruikt die van de browser."
         },
         {
-          "text": "[PSD](formats/psd) schrijft al deze onderdelen weer terug: tekst als Photoshop-tekstlagen en vormen als vectorvormlagen, met een samengevoegde kopie voor andere programma’s. De schaduw van tekst wordt alleen in de pixels bewaard, dus heropende tekst heeft die niet meer als instelling. GIF, PNG en WebP kunnen een animatie behouden. Andere indelingen voegen de lagen van de afbeelding samen."
+          "text": "[PSD](formats/psd) schrijft al deze onderdelen weer terug: tekst als Photoshop-tekstlagen en vormen als vectorvormlagen, met een samengevoegde kopie voor andere programma’s. De schaduw van tekst komt als instelling terug wanneer je het bestand hier opent; in Photoshop maakt ze deel uit van de pixels van de tekst. GIF, PNG en WebP kunnen een animatie behouden. Andere indelingen voegen de lagen van de afbeelding samen."
         },
         {
           "text": "[GIF](formats/gif) bewaart de duur van elk frame en het aantal herhalingen van een animatie, met 16 tot 256 kleuren per frame en optionele dithering. Bij het opslaan van een stilstaande GIF worden de lagen samengevoegd, tenzij je een frameduur instelt. Bestand › Lagen exporteren als afbeeldingen… slaat elke afbeeldingslaag als PNG in één ZIP op."
@@ -179,7 +189,7 @@
       "h2": "Beperkingen",
       "list": [
         {
-          "text": "De editor werkt met 8 bits per kleurkanaal. Een 16-bits PNG, TIFF of PSD opent als 8-bits."
+          "text": "De editor toont en schildert met 8 bits per kleurkanaal. Een 16-bits PNG of TIFF wordt toch met 16 bits opgeslagen als je alleen aanpassingslagen voor Helderheid/Contrast, Niveaus, Curven, Kleuren omkeren of Temperatuur en tint hebt gewijzigd; elke andere bewerking geeft 8 bits, en een melding zegt dat bij het openen van het bestand. Een 16-bits PSD opent met 8 bits."
         },
         {
           "text": "Een gewijzigde JPEG, PNG, WebP of PSD behoudt de cameragegevens en locatie, ook als je die in een ander van deze formaten opslaat. Gebruik Bestand › Bulkconversie… om kopieën zonder die gegevens te maken. Kleuren worden omgezet naar sRGB; alleen PSD- en TIFF-bestanden behouden hun kleurprofiel. Een ongewijzigde afbeelding wordt als het oorspronkelijke bestand opgeslagen."

@@ -8,13 +8,12 @@ import type { Component } from 'svelte'
 import type { Key } from '../i18n'
 import type { LateKey } from '../late/strings.svelte'
 import type { Rgb } from './auto'
+import type { Tone } from './maths'
 import type { Pixels } from '../pixels'
 import type { DialogExports, DialogProps, ToolContext } from '../tools/context'
 
 /** an adjustment's values (numbers, flags, lists: whatever its dialog sets; plain data) */
 export type Values = Record<string, unknown>
-/** a lookup table a channel: red, green, blue */
-export type Tables = readonly [Uint8Array, Uint8Array, Uint8Array]
 
 /** what an adjustment dialog drives: the Image menu's layer edit, or an adjustment layer */
 export interface AdjustSession {
@@ -54,8 +53,11 @@ export interface AdjustmentDef<V extends Values = Values> {
   order: number
   /** the values that change nothing (the gradient map reads the colours from `ctx`) */
   defaults(ctx?: ToolContext): V
-  /** a lookup table for every channel (fast: a large picture follows the slider) … */
-  table?(values: V): Uint8Array | Tables
+  /**
+   * each channel by itself, red, green and blue, in one or more steps: a table a channel (fast: a
+   * large picture follows the slider), and 16 bits kept (formats/deep.ts) …
+   */
+  tones?(values: V): readonly (readonly [Tone, Tone, Tone])[]
   /** … or a function of the pixels: reads `src`, writes `dst` of the same size, alpha unchanged */
   apply?(values: V, src: Pixels, dst: Pixels): void
   /** its dialog, loaded when first opened; without one it acts at once with its defaults */

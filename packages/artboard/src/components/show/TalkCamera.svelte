@@ -1,10 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { cameraBox } from '../../talk/camera'
+  import { clipShapeCss } from '../../animation/clip-shape'
+  import { cameraBox, cameraOutline } from '../../talk/camera'
   import type { TalkRecorder } from '../../talk/recorder.svelte'
 
   /** the camera's picture while a talk is recorded (docs/spec/editors/design-slide-tools.md,
-   * Camera picture): in its corner of what it is placed in, seen by the person presenting only */
+   * Camera picture): where it stands in what it is placed in, seen by the person presenting only */
   let { talk }: { talk: TalkRecorder } = $props()
   const camera = $derived(talk.lost || talk.cameraLost ? undefined : talk.camera)
   // shares of a wide screen: what it is placed in has its own size
@@ -20,7 +21,7 @@
     playsinline
     muted
     aria-hidden="true"
-    class:round={camera.look.shape === 'round'}
+    style:clip-path={camera.look.shape && clipShapeCss(cameraOutline(camera.look, box.height))}
     style:left={share(box.x, screen.width)}
     style:top={share(box.y, screen.height)}
     style:width={share(box.width, screen.width)}
@@ -37,9 +38,5 @@
     object-fit: cover;
     border-radius: 0.5rem;
     pointer-events: none;
-  }
-
-  .round {
-    border-radius: calc(infinity * 1px);
   }
 </style>

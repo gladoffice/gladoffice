@@ -144,6 +144,11 @@ const ALLOWED_SUBPATHS = new Set([
   // whether an error says that a chunk did not load: one pattern over its message
   '@gladoffice/platform/stale-chunk',
   '@gladoffice/platform/unzip-capped',
+  // where a published website is: a type and its checks
+  '@gladoffice/platform/github-place',
+  '@gladoffice/platform/site-place',
+  // an exported website file's media type: one table by extension
+  '@gladoffice/platform/web-file-type',
   '@gladoffice/platform/zip-head',
   // the format a file's first bytes name, and the encrypted-Office test: byte code only
   '@gladoffice/platform/magic',
@@ -152,6 +157,8 @@ const ALLOWED_SUBPATHS = new Set([
   // the font-embedding types and their setting comparison (docs/spec/font-embedding.md)
   '@gladoffice/platform/font-embed',
   '@gladoffice/platform/json-lines',
+  // a batch recipe's steps and their options (conversions.md, 10.9): data and pure functions
+  '@gladoffice/platform/recipes',
   // the name rule of a format's growing lists (docs/format/README.md)
   '@gladoffice/platform/catalog-name',
   // the one error every format reader gives for a newer major (docs/format/README.md)

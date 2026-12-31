@@ -47,7 +47,7 @@
     {
       "glyph": "captions",
       "title": "Ondertitels",
-      "text": "Voeg ondertitelregels toe op hun eigen rij of importeer een `.srt`- of `.vtt`-bestand. Je kunt ze naar beide indelingen exporteren. **Ondertitelstijl…** stelt lettertype, grootte en kleuren in, met **Gesproken woorden** en **Volgende woorden** voor ondertiteling die woord voor woord oplicht. Ondertiteling wordt ingebrand in de geëxporteerde video. **Ondertitelbestand (.srt)** slaat daarnaast een `.srt` op."
+      "text": "Voeg ondertitelregels toe op hun eigen rij of importeer een `.srt`- of `.vtt`-bestand. Je kunt ze naar beide indelingen exporteren. **Spraak transcriberen…** in het menu van de rij schrijft ze uit wat er in de video wordt gezegd, tot een uur, met een spraakmodel dat op je apparaat draait en één keer wordt gedownload. **Ondertitelstijl…** stelt lettertype, grootte en kleuren in, met **Uitgesproken woorden** en **Nog uit te spreken woorden** voor ondertiteling die woord voor woord oplicht. Ondertiteling wordt ingebrand in de geëxporteerde video. **Ondertitelbestand (.srt)** slaat daarnaast een `.srt` op, met een naam waardoor een speler de ondertiteling niet twee keer toont."
     },
     {
       "glyph": "scissors",
@@ -62,12 +62,27 @@
     {
       "glyph": "layout-template",
       "title": "Sjablonen met geluid",
-      "text": "Begin met een liggend, mobiel of story-videosjabloon. Muziek, geluidseffecten en ondertitels gaan mee."
+      "text": "Begin met een liggend, mobiel of story-videosjabloon. Muziek, geluidseffecten en ondertitels gaan mee. Een presentatiesjabloon werkt ook: elke dia wordt een scène, met de animaties getimed."
+    },
+    {
+      "glyph": "music",
+      "title": "Foto’s geknipt op muziek",
+      "text": "**Foto’s en muziek naar video…** in het paneel Uploads maakt scènes van tot 200 foto’s en wisselt ze op de maat van de muziek. Kies een stuk uit de bibliotheek of een eigen bestand; bij een video die al muziek heeft, wordt daarop geknipt. Elke scène krijgt een langzame camerabeweging, en alles is te bewerken. In je eigen bestand wordt de maat op je apparaat gevonden, zonder AI. Is er in de eerste 45 seconden geen maat te horen, dan wisselen de foto’s op gelijke tijden en zegt een melding dat."
     },
     {
       "glyph": "file-code",
       "title": "HTML-composities voor ontwikkelaars",
       "text": "Exporteer een HyperFrames-compositie (HTML) of een direct uitvoerbaar Remotion-project om als code verder aan de video te werken."
+    },
+    {
+      "glyph": "monitor-down",
+      "title": "Het scherm opnemen",
+      "text": "Elementen › Video en audio › **Schermopname** neemt een scherm, venster of tabblad tot 10 minuten op als een eigen scène, met je microfoon en camera als je die kiest. **Inzoomen waar iets gebeurt** voegt zooms toe op de drukke plekken, die je op de tijdlijn kunt verplaatsen of verwijderen."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Grafiekfilms uit een tabel",
+      "text": "Een balkenrace, groeiende kolommen, een getekende lijn of een ring komt uit de [app Spreadsheet](apps/sheet): selecteer daar de tabel en kies Invoegen › Grafieken › **Grafiekvideo**. De film opent hier met een openingstitel en een slotbeeld, alles te bewerken."
     }
   ],
   "sections": [
@@ -106,7 +121,7 @@
     },
     {
       "q": "Wat downloadt de voice-overfunctie en welke talen spreekt die?",
-      "a": "De functie spreekt Chinees en Engels. Engelse woorden in een Chinees script worden op zijn Engels uitgesproken. Bij het eerste gebruik toont het dialoogvenster een download van ongeveer 60 MB: het spraakmodel en uitspraakgegevens van GladOffice zelf. De bestanden blijven in je browser voor later gebruik. Elke extra stem kost ongeveer 0,5 MB. Alles draait op je apparaat, dus je hebt geen AI-assistent of sleutel van een aanbieder nodig."
+      "a": "De functie spreekt Chinees en Engels. Engelse woorden in een Chinees script worden op zijn Engels uitgesproken. Bij het eerste gebruik toont het dialoogvenster een download van ongeveer 60 MB: het spraakmodel en uitspraakgegevens van GladOffice zelf. De bestanden blijven in je browser voor later gebruik. Elke extra stem kost ongeveer 0,5 MB. **Robotstem**, onderaan de lijst, klinkt als een machine en vraagt geen download. Alles draait op je apparaat, dus je hebt geen AI-assistent of sleutel van een aanbieder nodig."
     }
   ],
   "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]

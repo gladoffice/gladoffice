@@ -33,6 +33,9 @@
     },
     {
       "text": "Sơ đồ Mermaid, WaveDrom thành ảnh vẽ như bản xem trước."
+    },
+    {
+      "text": "Cước chú viết dạng `[^1]`, thành cước chú Word thật."
     }
   ],
   "changes": [

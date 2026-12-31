@@ -132,6 +132,8 @@ it('the shell control saves in the chosen format without the type dialog', async
     base: source.bytes,
     extensions: ['md'],
     startFrom: source.id,
+    // a file in the cloud refuses an AI's save (docs/spec/cloud-storage.md)
+    agent: true,
   })
   // the copy is named, the tab stays on its own file (docs/spec/shell.md, Save state)
   expect(tab.title).toBe('Report.docx')

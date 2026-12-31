@@ -37,6 +37,9 @@
     },
     {
       "text": "Equações em destaque como LaTeX entre marcas `$$`."
+    },
+    {
+      "text": "Notas de rodapé e notas de fim, escritas como `[^1]`, com o texto no final."
     }
   ],
   "changes": [

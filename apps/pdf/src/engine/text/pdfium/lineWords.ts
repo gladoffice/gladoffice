@@ -41,7 +41,7 @@ export const inkOf = (text: string): string =>
     .replace(/[\u00ad\ufffe]/g, '-')
     .replace(/[\s\p{C}]+/gu, '');
 
-const RIGHT_TO_LEFT = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/;
+export const RIGHT_TO_LEFT = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/;
 /** A Chinese or Japanese character is a word, with the punctuation that stays beside it. */
 const WORD =
   /[\p{Ps}\p{Pi}]*[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff][\p{Pe}\p{Pf}\p{Po}\u30fc]*|[^\s\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]+/gu;

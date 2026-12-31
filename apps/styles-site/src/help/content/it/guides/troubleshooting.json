@@ -11,7 +11,7 @@
     },
     {
       "q": "Un file non si apre. Che cosa posso fare?",
-      "a": "Se un’app non si avvia entro 15 secondi o riscontra un errore, la scheda mostra **Impossibile aprire**, con **Riprova** e **Segnala su GitHub** per avvisarci. Se il titolo indica **Questo browser non può aprire** il file, il browser non ha ciò che serve per quel formato, per esempio un decodificatore per le foto HEIC. Il messaggio indica che cosa usare al suo posto."
+      "a": "Se un’app non si avvia entro 15 secondi o riscontra un errore, o un file è ancora in apertura dopo tre minuti, la scheda mostra **Impossibile aprire**, con **Riprova** e **Segnala su GitHub** per avvisarci. Un file molto grande può comunque aprirsi dopo, e il messaggio scompare. Se il titolo indica **Questo browser non può aprire** il file, il browser non ha ciò che serve per quel formato, per esempio un decodificatore per le foto HEIC. Il messaggio indica che cosa usare al suo posto."
     },
     {
       "q": "Perché quando apro un’app compare una barra di download?",

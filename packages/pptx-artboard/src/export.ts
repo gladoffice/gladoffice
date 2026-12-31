@@ -21,6 +21,7 @@ import {
   hidesGraphics,
   mastersForExport,
 } from '@gladoffice/artboard/model'
+import { readySounds } from '@gladoffice/artboard/sound/sounds'
 import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import {
   addElement,
@@ -323,6 +324,10 @@ export async function writeElements(
             ...(el.name ? { name: el.name } : {}),
           })
         if (!added) notice.push({ page: index, kind: 'media', element: name })
+        else {
+          const { anchor } = opened.deck.slides[index]!.elements.at(-1)!
+          anchor.originalXml = withAlt(anchor.originalXml, el)
+        }
       } else if (el.type === 'model3d') {
         // PowerPoint 365's 3D model with the poster as its picture (scene3d-embed.md)
         // the writer loads only for a deck with a 3D model (scene3d-embed.md, Budgets)
@@ -546,6 +551,7 @@ async function exportDeck(
   options: { loadImage?: LoadImage },
 ): Promise<{ bytes: Uint8Array; notice: ExportNotice[]; source: PptxSource }> {
   const load = options.loadImage ?? loadDataUrl
+  await readySounds(doc)
   const notice: ExportNotice[] = []
   const source: PptxSource = { pages: {} }
   // a deck with masters, its own or derived from its design, gets them as real parts and

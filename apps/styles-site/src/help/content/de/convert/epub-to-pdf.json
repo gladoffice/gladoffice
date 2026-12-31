@@ -37,6 +37,12 @@
     },
     {
       "text": "Titel, Autoren und Sprache in den PDF-Dokumenteigenschaften."
+    },
+    {
+      "text": "Das Inhaltsverzeichnis als verschachtelte Lesezeichen in der Seitenleiste des PDFs."
+    },
+    {
+      "text": "Anklickbare Links zwischen Kapiteln, zu Webseiten und zu E-Mail-Adressen."
     }
   ],
   "changes": [
@@ -48,9 +54,6 @@
     },
     {
       "text": "Jede Seite wird als Bild (etwa 192 dpi, JPEG) mit darüberliegendem Text gespeichert. Das PDF ist daher größer als das EPUB."
-    },
-    {
-      "text": "Das Inhaltsverzeichnis wird nicht zu PDF-Lesezeichen; Links sind im PDF nicht anklickbar."
     }
   ],
   "faq": [

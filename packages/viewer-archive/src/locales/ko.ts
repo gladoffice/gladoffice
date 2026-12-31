@@ -13,7 +13,7 @@ export default {
   empty: '이 압축 파일은 비어 있습니다.',
   noMatch: '일치하는 항목이 없습니다.',
   tooLarge: '너무 커서 압축을 풀 수 없습니다',
-  unpacking: 'Unpacking {name}…',
+  unpacking: '{name} 압축 푸는 중…',
   extracting: '{total}개 중 {done}개 압축 푸는 중…',
   extracted: '{count, plural, other {파일 #개의 압축을 풀었습니다.}}',
   encrypted: '이 압축 파일은 암호화되어 있어 열 수 없습니다.',

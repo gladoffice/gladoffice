@@ -78,6 +78,8 @@ export const tableCellAttrs = {
     default: null as string | null,
     parseHTML: (cell: HTMLElement) => cssFill(cell, cell.getAttribute('bgcolor') ?? ''),
   },
+  /** the sides of `cellMar` that the table style gives: as the look below, never saved */
+  styleCellMar: { default: null as Record<string, number> | null },
   /** the table style's look of this cell: drawn under its own, never saved */
   styleFill: { default: null as string | null },
   styleBorders: { default: null as CellBorders | null },
