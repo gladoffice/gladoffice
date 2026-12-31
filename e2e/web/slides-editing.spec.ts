@@ -447,7 +447,7 @@ test('remove background by color makes a transparent picture', async ({ page }) 
   await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
   const uploads = frame.locator('[aria-label="Uploads"]')
   await uploads
-    .locator('input[type="file"]')
+    .locator('[data-uploads-input]')
     .setInputFiles(resolve(repoRoot, 'apps/web/public/icon-192.png'))
   await uploads.locator('[role="button"][draggable="true"]').first().click()
   const picture = frame.locator(`${canvas} [data-el-type="image"] img`)

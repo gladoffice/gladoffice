@@ -330,7 +330,9 @@ Photo. Rows, top to bottom:
 
 On the canvas, only while the panel is open (the picture's selection handles hide, as
 during Crop): masks tinted (water, sky, freeze hatching) in
-chrome tokens, never in the document; the horizon line and the sun handle. Every button and
+chrome tokens, never in the document; the horizon line and the sun handle. At phone width
+the picture moves, smaller if need be, above the panel's sheet, also when the sheet grows (`on a phone the
+picture stays above the sheet when the panel's rows make it taller`). Every button and
 select shows `cursor: pointer`. Strings are natural English keys in
 `packages/artboard/src/i18n/en.ts` (the artboard's dictionary has no `living_*` style keys;
 ambiguous words carry a `|Living Photo` context); other languages are delegated.

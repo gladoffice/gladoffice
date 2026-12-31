@@ -368,7 +368,7 @@ test.describe('Living Photo panel', () => {
       await root.getByRole('button', { name: 'Uploads', exact: true }).first().click()
       const uploads = root.locator('[aria-label="Uploads"]')
       await uploads
-        .locator('input[type="file"]')
+        .locator('[data-uploads-input]')
         .setInputFiles(resolve(repoRoot, 'packages/templates/assets/img/g31243-jar.webp'))
       await uploads.locator('[role="button"][draggable="true"]').first().click()
       const picture = root

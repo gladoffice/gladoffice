@@ -501,6 +501,43 @@ describe('the panel and the canvas tools', () => {
     return { frame, at }
   }
 
+  it("on a phone the picture stays above the sheet when the panel's rows make it taller", async () => {
+    let resized = () => {}
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          resized = callback
+        }
+        observe() {}
+        disconnect() {}
+      },
+    )
+    const parent = vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get')
+    parent.mockReturnValue(document.body)
+    document.body.getBoundingClientRect = () => ({ top: 0, width: 390 }) as DOMRect
+    const sheet = document.body.appendChild(document.createElement('div'))
+    sheet.className = 'artboard-sheet'
+    let top = 454
+    sheet.getBoundingClientRect = () => ({ top }) as DOMRect
+    try {
+      openDoc({ x: 0, y: 200, width: 300, height: 200 })
+      editor.setViewport(1, { x: 0, y: 0 })
+      ui.living = 'p'
+      render(LivingOverlay)
+      await settled()
+      resized()
+      expect(editor.pan).toEqual({ x: 0, y: 0 })
+      top = 341
+      resized()
+      expect(editor.pan.y + 400 * editor.zoom).toBeLessThanOrEqual(341)
+    } finally {
+      vi.unstubAllGlobals()
+      parent.mockRestore()
+      delete (document.body as Partial<HTMLElement>).getBoundingClientRect
+    }
+  })
+
   it('Detect finds the horizon, the sun and the masks again and keeps the layers', async () => {
     openDoc({ living: { ...sea(), layers: presetLayers('lake'), horizon: 0.2, sun: [0.1, 0.1] } })
     await openPanel()
