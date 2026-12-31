@@ -812,6 +812,27 @@ describe('a changed group saved onto the original pptx', () => {
     await valid(again.bytes)
   })
 
+  it('auto layout and a depth on a group, which no .pptx has, keep its objects', async () => {
+    const original = groupDeck()
+    const { doc, base, group } = await open(original)
+    group.depth = 0.5
+    group.autoLayout = {
+      ...{ direction: 'row', gap: 10, padding: { t: 0, r: 0, b: 0, l: 0 } },
+      ...{ align: 'start', justify: 'start' },
+    }
+    // the caption goes where the row has it
+    caption(group).y -= 20
+    for (const c of group.children) c.layout = { width: 'fixed', height: 'fixed' }
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toEqual([])
+    const [now, was] = [saved.bytes, original].map((bytes) => childrenOf(slideOf(bytes)))
+    for (const id of OBJECTS) expect(now!.get(id), id).toBe(was!.get(id))
+    expect(now!.get('13')).toBe(was!.get('13'))
+    expect(now!.get('12')).not.toBe(was!.get('12'))
+    expect(slideOf(saved.bytes)).toContain(`<p:grpSpPr>${GROUP}</p:grpSpPr>`)
+    await valid(saved.bytes)
+  })
+
   it('a changed child of a nested group keeps the nested group and its other children', async () => {
     // tdf131082.pptx: a flipped group in a group, with a text box beside it
     const rect = (id: number, x: number, y: number, color: string) =>

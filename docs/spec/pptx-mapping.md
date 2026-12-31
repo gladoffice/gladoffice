@@ -1141,14 +1141,14 @@ other children`, `a child of a nested group keeps its animation when a sibling i
      embedded object keeps its XML and does not fade. A
      changed video or sound in the group is written again like any other child and
      keeps its playback options (mute, volume and the rest of its timing node), as on
-     the slide. A group's lock and roles are not in a `.pptx`, so they change nothing
-     there; a child is hidden in place (Hidden objects). Whenever a
+     the slide. A group's lock, roles, auto layout and depth are not in a `.pptx`, so they change
+     nothing there (`auto layout and a depth on a group, which no .pptx has, keep its objects`); a child is hidden in place (Hidden objects). Whenever a
      kept group's child that has animations is written again, the slide's timing is
      rebuilt so its animations follow it. A group flattened by an earlier save has its own
      effects on each of its shapes, as in Export, whenever the timing is written again (`a group
 written in one save keeps its own animation on every shape in the next`). A group written
-     again as a whole, as in Export (Groups), is one with no `chOff`/`chExt`, an empty one, one whose other
-     properties changed, or one with a nested group that holds a video or sound and cannot be saved in place itself (`a video in a
+     again as a whole, as in Export (Groups), is one with no `chOff`/`chExt`, an empty one, one whose
+     diagram changed, or one with a nested group that holds a video or sound and cannot be saved in place itself (`a video in a
 nested group stays where it is through a change of it or beside it`). Acceptance: `a scaled group keeps its SVG
 picture, chart and OLE object, only its frame changes`, `changing one child of a group
 keeps the others, only that child changes`, `a child moved in its group keeps
