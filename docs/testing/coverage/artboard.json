@@ -5199,6 +5199,7 @@
       "label": "Cancel",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/RemoveBackgroundDialog.svelte",
+      "manual": true,
       "tests": [
         "packages/artboard/src/components/dialogs/RemoveBackgroundDialog.test.ts › Smart Upscale shows its progress and replaces the picture in one undo step"
       ],

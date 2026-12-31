@@ -14,8 +14,8 @@ const mocks = vi.hoisted(() => ({
 }))
 vi.mock('../src/codec', () => ({ decode: mocks.decode, encode: mocks.encode }))
 vi.mock('@gladoffice/cutout/upscale-dialog', () => ({ openUpscale: mocks.openUpscale }))
-vi.mock('@gladoffice/cutout/upscale', async () => ({
-  fitsLimits: (await import('../../cutout/src/upscale-tiles')).fitsLimits,
+vi.mock('@gladoffice/cutout/upscale', async (original) => ({
+  ...(await original<object>()),
   jobTexts: async () => ({
     progress: (done: number, tiles: number, left?: number) =>
       left === undefined ? 'Upscaling…' : `${done} of ${tiles}`,

@@ -1012,6 +1012,17 @@
       "note": "the image editor capability is a stand-in; the cut-out model is the image editor's removeBackground"
     },
     {
+      "id": "op.upscalePicture",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/picture-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › upscalePicture puts the upscaled picture into the same box, one undo step",
+        "packages/image-editor/tests/upscale-picture.test.ts › a given scale opens no dialog and keeps to the editor's largest picture"
+      ],
+      "status": "covered",
+      "note": "the image editor capability is a stand-in; the model runs in e2e/web/image-editor-upscale.spec.ts"
+    },
+    {
       "id": "op.formatParagraphs",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/paragraph-ops.ts",

@@ -982,7 +982,6 @@ export function createArtboardAgentSurface(
               'Design edit rejected',
             )
           const names = [...new Set(outcome.records.map((r) => r.op))].join(', ')
-          const summary = `Design edit (${names})`
           // text the batch made hard to read (a brand colour on a dark band): the model is told
           const unreadable = new Set(lowContrastTexts(store.doc).map((low) => low.id))
           const lowContrast = lowContrastTexts(next).filter((low) => !unreadable.has(low.id))
@@ -999,7 +998,7 @@ export function createArtboardAgentSurface(
                 : {}),
               ...(hidden.length ? { hidden: hidden.slice(0, 10), hiddenHint: HIDDEN_HINT } : {}),
             },
-            summary,
+            `Design edit (${names})`,
           )
         }
         case 'write_design': {
