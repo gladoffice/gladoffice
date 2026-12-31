@@ -3,7 +3,7 @@
 // a word's run is short enough that at most twelve are blurred at once. Its stagger,
 // distance and blur are parameters (9.35).
 import type { EffectContext, MotionEffect } from '../registry'
-import { lossy, segmentCount, segmentKeyframes, textParams } from './kit'
+import { easedSegments, lossy, segmentCount, textParams } from './kit'
 
 /** the stagger's default (ms): it depends on the split, 24 by grapheme, else 60 */
 export const blurStagger = (by: EffectContext['split']) => (by === 'grapheme' ? 24 : 60)
@@ -26,15 +26,15 @@ export const textBlur: MotionEffect = {
       seg: {
         by,
         ...(n !== undefined ? { n } : {}),
-        ...segmentKeyframes(
+        ...easedSegments(
+          ctx,
           [
             { o: 0, opacity: 0, blur, ...(distance ? { yp: distance } : {}) },
             { o: 1, opacity: 1, blur: 0, ...(distance ? { yp: 0 } : {}) },
           ],
-          ctx.easing ?? 'settle',
+          'settle',
+          { n, st: stagger, m: 0.2 },
         ),
-        st: stagger,
-        m: 0.2,
       },
     }
   },

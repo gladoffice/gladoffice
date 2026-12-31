@@ -664,8 +664,12 @@ fade`.
 one), `line`, `word` or `grapheme`, and `stagger` (ms between segments, 0–500, default 40; it
 shrinks so that every segment keeps at least half of the step). Each segment leaves as the whole
 text does: the same way, distance and easing. Text boxes only: on anything else, on WordArt's
-warped text and with an unknown value, the element leaves as one. A stop-motion easing
-(`on-twos`, `on-threes`) does not step the segments, as in the text entrances.
+warped text and with an unknown value, the element leaves as one. Under a stop-motion easing
+(`on-twos`, `on-threes`) each segment holds its frames from its own start, over the effect's own
+easing, as in text rise, text focus and text pop: its run is whole frames, so the text may be done
+up to a frame early. The run of lines, which are counted only when the text plays, is that of two
+lines or of the text's own line breaks (`animation/effects/text-params.test.ts`: `on-twos and
+on-threes hold each segment for whole frames over its own easing`).
 
 - `split` is a parameter, not the step's own `split` field, which these effects never read, so no
   existing document changes.
