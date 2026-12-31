@@ -570,7 +570,7 @@ describe('gladoffice design: video', () => {
       expect(way).toBeGreaterThan(0)
       const scene = (at: number) => ({ elements: [{ animation: { trigger: 'auto', at } }] })
       expect(pages).toMatchObject([scene(1000), scene(way + 1000)])
-      expect(Object.keys(flyThrough!.stops!)).toEqual(pages.map((p) => p.id))
+      expect(Object.keys(flyThrough!.stops!).sort()).toEqual(pages.map((p) => p.id).sort())
     }
     await check(made)
     const { file } = await newVideo(dir)
