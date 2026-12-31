@@ -115,7 +115,7 @@ export function shrinkHistory(
 ): AgentMessage[] | null {
   const start = runMessage ? messages.lastIndexOf(runMessage) : -1
   const earlier = messages.slice(0, Math.max(0, start))
-  const newest = messages.findLastIndex((m) => m.role === 'tool')
+  const newest = messages.map((m) => m.role).lastIndexOf('tool')
   const cut = (keepNewest: boolean): AgentMessage[] => [
     ...(earlier.length ? foldedInto(digestWithSummary(earlier)) : []),
     ...messages
