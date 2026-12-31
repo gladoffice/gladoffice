@@ -191,7 +191,7 @@
     },
     {
       "q": "What does narration from text download, and in which languages does it speak?",
-      "a": "It speaks Chinese and English, and an English word in a Chinese script is pronounced as English. The first time, the dialog shows a download of about 60 MB, the speech model and its pronunciation data, from GladOffice's own site. The files stay in the browser for later use, and each further voice adds about 0.5 MB. It runs on the device, so it does not need the AI assistant or a provider key.",
+      "a": "It speaks Chinese and English, and an English word in a Chinese script is pronounced as English. The first time, the dialog shows a download of about 60 MB, the speech model and its pronunciation data, from GladOffice's own site. The files stay in the browser for later use, and each further voice adds about 0.5 MB. **Robot voice**, last in the list, sounds like a machine and needs no download. It runs on the device, so it does not need the AI assistant or a provider key.",
       "src": [
         "docs/spec/tts.md › 1. Decisions, 6 (files)",
         "packages/tts/src/client.ts availability (model, G2P data, one voice and the runtime)",
