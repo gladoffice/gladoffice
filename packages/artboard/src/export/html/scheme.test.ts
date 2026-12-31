@@ -187,6 +187,53 @@ describe('web export in light and dark', () => {
     expect(colour(tpl.content.querySelector('.al-cta-bar [data-el-type="text"]'))).toBe(at('cta'))
   })
 
+  it("a call to action with no button takes the ink of the phone's bar in both schemes", async () => {
+    const doc = site()
+    const flow = {
+      direction: 'column',
+      gap: 0,
+      padding: { t: 0, r: 0, b: 0, l: 0 },
+      align: 'start',
+      justify: 'start',
+    } as const
+    const text = (id: string, y: number, more: Partial<TextElement> = {}) =>
+      createText({ id, text: id, color: '#ffffff', x: 0, y, width: 400, height: 40, ...more })
+    doc.pages[0]!.autoLayout = flow
+    doc.pages[0]!.elements = [
+      {
+        id: 'hero',
+        type: 'group',
+        x: 0,
+        y: 0,
+        width: 800,
+        height: 400,
+        rotation: 0,
+        opacity: 1,
+        autoLayout: flow,
+        children: [
+          {
+            ...createShape({ id: 'panel', fill: '#1b2a4a', x: 0, y: 0, width: 800, height: 400 }),
+            layout: { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } },
+          },
+          text('title', 0),
+          text('go', 60, { link: { url: 'https://example.org' } }),
+        ],
+      } as never,
+    ]
+    doc.pages[0]!.responsive = { phone: { ctaBar: 'go' } }
+    const html = (await page(doc))!
+    const tpl = document.createElement('template')
+    tpl.innerHTML = html.slice(html.indexOf('<body>') + 6, html.lastIndexOf('</body>'))
+    const label = tpl.content.querySelector<HTMLElement>('.al-cta-bar > .al-cta-label')!
+    expect(label.style.getPropertyValue('--menu-fg-l')).toBe(scheme.light.text)
+    expect(label.style.getPropertyValue('--menu-fg-d')).toBe(scheme.dark.text)
+    expect(html).toContain('.al-cta-label,.al-cta-label *{color:var(--menu-fg)!important')
+    // on its own panel it keeps its white
+    expect(tpl.content.querySelector('[data-el-id="go"]')!.outerHTML).toMatch(
+      /color:\s*(#ffffff|rgb\(255, 255, 255\))/,
+    )
+  })
+
   it('SVG paint attributes become styles that use the variables', () => {
     const roles = roleOfColour(scheme)
     const out = schemeMarkup(

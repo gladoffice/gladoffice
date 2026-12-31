@@ -40,7 +40,7 @@ import {
   heldOpen,
 } from '../../layout/resolve'
 import { physicalSpacing } from '../../layout/direction'
-import { strip } from './flow-copies'
+import { barInk, inkOn, MENU_CONTRAST, strip } from './flow-copies'
 import { heldGround, leftPanels } from './flow-panels'
 import { scaleLengths } from './flow-scale'
 
@@ -55,9 +55,9 @@ html{overflow-x:hidden}
 @media (max-width:389.98px){.al-page{--fmin:${MIN_TEXT}px}}
 .artboard-frame{width:100%}
 img[src=""]{visibility:hidden}
-.al-menu{display:none;--menu-fg:var(--menu-fg-l,#111);--menu-bg:var(--menu-bg-l,#fff);--menu-ink:var(--menu-ink-l,var(--menu-fg))}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .al-menu{--menu-fg:var(--menu-fg-d,var(--menu-fg-l,#111));--menu-bg:var(--menu-bg-d,var(--menu-bg-l,#fff));--menu-ink:var(--menu-ink-d,var(--menu-ink-l,var(--menu-fg)))}}
-:root[data-theme="dark"] .al-menu{--menu-fg:var(--menu-fg-d,var(--menu-fg-l,#111));--menu-bg:var(--menu-bg-d,var(--menu-bg-l,#fff));--menu-ink:var(--menu-ink-d,var(--menu-ink-l,var(--menu-fg)))}
+.al-menu,.al-cta-label{display:none;--menu-fg:var(--menu-fg-l,#111);--menu-bg:var(--menu-bg-l,#fff);--menu-ink:var(--menu-ink-l,var(--menu-fg))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.al-menu,.al-cta-label){--menu-fg:var(--menu-fg-d,var(--menu-fg-l,#111));--menu-bg:var(--menu-bg-d,var(--menu-bg-l,#fff));--menu-ink:var(--menu-ink-d,var(--menu-ink-l,var(--menu-fg)))}}
+:root[data-theme="dark"] :is(.al-menu,.al-cta-label){--menu-fg:var(--menu-fg-d,var(--menu-fg-l,#111));--menu-bg:var(--menu-bg-d,var(--menu-bg-l,#fff));--menu-ink:var(--menu-ink-d,var(--menu-ink-l,var(--menu-fg)))}
 .al-acc{display:none}
 .al-acc details{border-bottom:1px solid currentColor;padding:14px 0}
 .al-acc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -67,6 +67,7 @@ img[src=""]{visibility:hidden}
 .al-acc details[open] summary::after{content:'\\2212'}
 .al-acc details>:not(summary){margin-top:10px!important}
 .al-cta-bar{display:none}
+.al-cta-label,.al-cta-label *{color:var(--menu-fg)!important}
 @media (max-width:639.98px){
 :where(a.artboard-el,button.artboard-el,[data-href]){min-height:44px;display:flex!important;flex-direction:column;justify-content:center}
 :is(a,button).artboard-el>.al-in{min-height:44px}
@@ -409,13 +410,6 @@ interface FlowOptions {
   scheme?: { colours: ColorScheme; other: OtherColour }
 }
 
-/** a menu's links need this contrast with its panel (WCAG AA, body text) */
-const MENU_CONTRAST = 4.5
-
-/** the ink of black and white that reads better on `bg` */
-const inkOn = (bg: string) =>
-  contrastRatio('#111111', bg) >= contrastRatio('#ffffff', bg) ? '#111111' : '#ffffff'
-
 /**
  * A collapsed nav's menu colours in each scheme (docs/spec/auto-layout.md, Nav): the panel is
  * the ground the nav's links are drawn on (the shape under its first link, else the page's
@@ -515,7 +509,8 @@ export function flowMarkup(
   // the menu's and the call-to-action bar's ground: the page's colour, else white
   const solid =
     isPlainColor(page.background) && !/^transparent$|^rgba\(.*,\s*0\)$/i.test(page.background)
-  root.style.setProperty('--menu-bg', solid ? (page.background as string) : '#ffffff')
+  const barGround = solid ? (page.background as string) : '#ffffff'
+  root.style.setProperty('--menu-bg', barGround)
   if (opts.rtl) root.setAttribute('dir', 'rtl')
   rules.push({ sel: '.al-page', decls: rootDecls })
 
@@ -1211,7 +1206,9 @@ export function flowMarkup(
   if (source) {
     const bar = doc.createElement('div')
     bar.className = 'al-cta-bar'
-    bar.appendChild(strip(source.cloneNode(true) as HTMLElement))
+    const copy = strip(source.cloneNode(true) as HTMLElement)
+    if (source.matches('[data-el-type="text"]')) barInk(copy, barGround, opts.scheme)
+    bar.appendChild(copy)
     root.appendChild(bar)
     // the bar shows once the page's own call to action has scrolled away (CSS view timeline)
     source.classList.add('al-cta-source')
