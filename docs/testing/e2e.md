@@ -403,6 +403,23 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   its entrance with `waitForLanguageMenu` (`e2e/web/bar-menu-helpers.ts`) before it clicks a
   language.
 
+## Chromium and Firefox on macOS
+
+First run in full on 2026-12-31 (check-dev10):
+
+- Playwright's desktop devices carry a Windows user agent on every host, while
+  `navigator.platform` and `ControlOrMeta` are the Mac's. Chromium then showed and took Ctrl
+  keys where the tests pressed ⌘. `e2e/web/playwright.config.ts` gives both browsers a Mac's
+  user agent there.
+- The grid of Sheets takes ⌘ for Ctrl, so a test presses `ControlOrMeta+End`; ⌃Space alone
+  stays Control.
+- Shift+F10 opens no context menu, and End only scrolls a text field (WebKit on macOS, below).
+- Firefox sets East Asian characters of the system font about 1.02 em apart. A test that needs
+  full lines leaves room for that; it never counts on 1 em to the pixel.
+- Runs of one line can have font boxes of different heights, a space's taller than a
+  character's. Code that looks for a line's first text takes the first in the document, not the
+  highest box.
+
 ## WebKit on macOS
 
 The release suite runs WebKit on GitHub's macOS runner (`release-suite.yml`, macos-shards). It
