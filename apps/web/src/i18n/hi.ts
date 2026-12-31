@@ -868,6 +868,8 @@ export default {
   hiddenDataRemove: 'हटाएँ',
   hiddenDataRemoved:
     'छिपा हुआ डेटा हटा दिया गया। दस्तावेज़ फिर से खोला गया है। अब केवल नए बदलाव पूर्ववत किए जा सकते हैं।',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'दस्तावेज़ की जाँच नहीं हो सकी: {error}',
   hiddenDataChanged:
     'छिपा हुआ डेटा हटाते समय दस्तावेज़ बदल गया, इसलिए कुछ भी नहीं हटाया गया। फिर कोशिश करें।',

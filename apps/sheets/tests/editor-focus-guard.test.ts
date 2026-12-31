@@ -166,6 +166,30 @@ it('Sheets cell focus leaves an open ribbon menu the focus until a row is picked
   expect(document.activeElement).toBe(input)
 })
 
+it('Sheets cell focus leaves an open ribbon list the focus while keys go through its rows', () => {
+  // the start-up sync, after an arrow key at the list's end or a typed letter moved no focus
+  const { service, input } = selectionService()
+  vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+  cleanup.push(installEditorFocusGuard())
+  const header = document.body.appendChild(document.createElement('header'))
+  header.className = 'excel-header'
+  const trigger = header.appendChild(document.createElement('button'))
+  trigger.setAttribute('aria-haspopup', 'listbox')
+  const row = header.appendChild(document.createElement('button'))
+  row.setAttribute('role', 'option')
+  press(trigger, 'pointerdown')
+  press(trigger, 'keydown', { key: 'ArrowDown' })
+  row.focus()
+  for (const key of ['ArrowDown', 'c']) {
+    press(row, 'keydown', { key })
+    service.focus()
+    expect(document.activeElement).toBe(row)
+  }
+  press(row, 'keydown', { key: 'Enter' })
+  service.focus()
+  expect(document.activeElement).toBe(input)
+})
+
 it('Sheets hands a chord pressed on File to the grid', () => {
   // chrome-key-route.ts focuses the grid for Ctrl+Z and the like pressed on the chrome
   const { service, input } = selectionService()

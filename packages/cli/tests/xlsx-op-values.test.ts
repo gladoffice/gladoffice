@@ -57,6 +57,30 @@ it("a formula's value counts the batch's earlier edits", async () => {
   expect(sheet.get('A5')).toEqual({ value: 'kiwi' })
 })
 
+it('an error and a text with its letters, copied in the batch, are what a formula reads', async () => {
+  const dedupe = { op: 'removeDuplicates', range: 'C1:D3', hasHeader: true, columns: ['C'] }
+  const kept = async (value: string, before: string | null, other: boolean, isError: boolean) => {
+    const file = await book(tempDir(), [
+      ['a', 'b', 'c', 'd'],
+      [value, before, '=ISNA(B2)', 1],
+      [0, 0, other, 456],
+    ])
+    if (isError) {
+      const zip = unzipSync(readFileSync(file))
+      const xml = strFromU8(zip[SHEET]!).replace(
+        /<c r="A2".*?<\/c>/,
+        '<c r="A2" t="e"><v>#N/A</v></c>',
+      )
+      writeFileSync(file, zipSync({ ...zip, [SHEET]: strToU8(xml) }))
+    }
+    const copy = { op: 'copyRange', source: 'A2', target: 'B2' }
+    return (await applied(file, [copy, dedupe])).sheet.get('D3')?.value
+  }
+  expect(await kept('#N/A', '#N/A', false, true)).toBe(456)
+  expect(await kept('#N/A', '#N/A', true, true)).toBeUndefined()
+  expect(await kept('#N/A', null, true, false)).toBe(456)
+})
+
 it('a filtered copy, a subtotal and a filter read the results of formulas', async () => {
   const copied = await applied(await book(tempDir(), rows), [
     { op: 'copyRange', source: 'A1:C5', target: 'E1', filterColumn: 'A', filterValues: ['kiwi'] },

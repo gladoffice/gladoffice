@@ -874,6 +874,8 @@ export default {
   hiddenDataRemove: 'Odebrat',
   hiddenDataRemoved:
     'Skrytá data byla odebrána. Dokument se znovu otevřel. Příkazem „Zpět“ teď můžete vrátit jen nové úpravy.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Dokument se nepodařilo zkontrolovat: {error}',
   hiddenDataChanged:
     'Během odebírání skrytých dat se dokument změnil, takže se nic neodebralo. Zkuste to znovu.',

@@ -183,6 +183,43 @@ test('the floating panels open over the grid and act on the workbook', async ({ 
   await expect(data).toBeHidden()
 })
 
+// docs/spec/editors/spreadsheet.md, Floating panels
+test('the open Format pane follows the selected chart', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('.create-card.sheets').click()
+  const frame = await editor(page, 'sheets')
+  await withWorkbook(
+    frame,
+    `const sheet = api.getActiveWorkbook().getActiveSheet()
+     sheet.getRange('A1:B3').setValues([['Fruit', 'Count'], ['apple', 3], ['pear', 5]])`,
+  )
+  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Insert', exact: true }).click()
+  const charts = frame.locator('.xlsx-chart')
+  for (const [at, kind] of ['Column', 'Line'].entries()) {
+    await withWorkbook(
+      frame,
+      `api.getActiveWorkbook().getActiveSheet().getRange('A1:B3').activate()`,
+    )
+    await frame.getByRole('button', { name: `${kind} chart — from selection` }).click()
+    await expect(charts).toHaveCount(at + 1)
+  }
+  // both are put at one place, so they are selected as the keyboard does it
+  const [first, second] = [charts.nth(0), charts.nth(1)].map((chart) =>
+    chart.locator('xpath=ancestor-or-self::*[@tabindex="0"][1]'),
+  )
+  await first!.focus()
+  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Chart Design' }).click()
+  await frame.getByRole('button', { name: 'Format Pane', exact: true }).click()
+  const title = frame.locator('.chart-format-pane input[type="text"]').first()
+  await title.fill('Fruit count')
+  await second!.focus()
+  await expect(title).not.toHaveValue('Fruit count')
+  await expect(charts.nth(0)).toContainText('Fruit count')
+  await expect(charts.nth(1)).not.toContainText('Fruit count')
+  await first!.focus()
+  await expect(title).toHaveValue('Fruit count')
+})
+
 // docs/spec/editors/spreadsheet.md, Ready at the first click: Univer starts its painter
 // only at its Steady stage, which it sets 3 s after the grid draws; Sheets sets it at once
 test('Format Painter clicked right after opening paints the next selection', async ({ page }) => {

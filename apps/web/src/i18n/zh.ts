@@ -816,6 +816,8 @@ export default {
   hiddenDataDeletesContent: '删除此项会一并删除文档中的相关内容。',
   hiddenDataRemove: '删除',
   hiddenDataRemoved: '已删除隐藏数据。文档已重新打开，撤销记录已清空。',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: '无法检查文档：{error}',
   hiddenDataChanged: '删除隐藏数据时文档发生了变化，因此未删除任何内容。请重试。',
   hiddenDataProperties: '文档属性',
