@@ -46,7 +46,8 @@ import type {
   OpRun,
 } from './op-executor/types'
 import { loadWorkbookVisuals } from './visuals-loader'
-import { imageKey, isOwnPicture, ownPictureUrl } from './workbook-picture'
+import { isOwnPicture } from './media-data-url'
+import { imageKey, ownPictureUrl } from './workbook-picture'
 import { executeOp } from './op-executor/execute-op'
 
 const SHEET_LIFECYCLE_OPS = new Set([

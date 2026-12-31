@@ -3,7 +3,7 @@
 import { parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { AddImageOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { t } from './i18n/locale'
-import { workbookPictureUrl } from './media-data-url'
+import { OWN_PICTURE, workbookPictureUrl } from './media-data-url'
 import type { LazyWorkbookState } from './univer-state'
 import { cellPictureIn, loadWorkbookVisuals, mayHaveCellPictures } from './visuals-loader'
 
@@ -11,11 +11,6 @@ import { cellPictureIn, loadWorkbookVisuals, mayHaveCellPictures } from './visua
 export const isCellPicture = (url: string) => /^data:image\/(?:png|jpeg|gif);base64,/.test(url)
 
 type NamedPicture = Pick<AddImageOperation, 'sheetId' | 'path'>
-
-const OWN_PICTURE = /^(visual|cell):(.*)$/
-
-/** Whether addImage names a picture of the workbook. */
-export const isOwnPicture = (path: string) => OWN_PICTURE.test(path)
 
 /** What the batch's pictures are kept by: a cell's address is one of the op's sheet. */
 export const imageKey = ({ sheetId, path }: NamedPicture) =>

@@ -309,7 +309,7 @@ export function buildSheetPrintPayload(
         repeatedHeightPt: rowHeaderPt + repeated.reduce((sum, c) => sum + widthOf(c), 0),
         rowHeightsPt: bodyColumns.map(widthOf),
         titlesInBody: {
-          from: bodyColumns.findLastIndex(staysTitle) + 1,
+          from: bodyColumns.map((c) => !!staysTitle(c)).lastIndexOf(true) + 1,
           headPt: rowHeaderPt,
         },
       })

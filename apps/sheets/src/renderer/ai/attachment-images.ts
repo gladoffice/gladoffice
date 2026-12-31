@@ -9,7 +9,7 @@
  */
 import type { AgentHostPort, Reply } from '@gladoffice/platform'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import { isOwnPicture } from '../workbook-picture'
+import { isOwnPicture } from '../media-data-url'
 import { PICTURE_MAX_BYTES } from '../picture-paste'
 import type { LoadedImage } from '../op-executor'
 import { bytesToDataUrl } from '@gladoffice/platform/base64'

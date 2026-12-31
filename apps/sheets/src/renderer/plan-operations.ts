@@ -56,7 +56,7 @@ import { tablesOn } from './table-references'
 import { tableAndDefinedNames } from './workbook-names'
 import type { UniverRuntime, LazyWorkbookState } from './univer-state'
 import { convertibleType } from './visual-state'
-import { isOwnPicture } from './workbook-picture'
+import { isOwnPicture } from './media-data-url'
 import {
   cellPicturesFailure,
   editPivotTarget,

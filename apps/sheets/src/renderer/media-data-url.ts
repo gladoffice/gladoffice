@@ -5,6 +5,10 @@ import { fromBase64 } from '@gladoffice/platform/base64'
 
 const RASTER = /^image\/(?:png|jpe?g|gif|webp|bmp|svg\+xml|tiff|avif|x-icon)$/
 
+/** How addImage names a picture of the workbook (docs/spec/sheets-agent.md, addImage). */
+export const OWN_PICTURE = /^(visual|cell):(.*)$/
+export const isOwnPicture = (path: string) => OWN_PICTURE.test(path)
+
 /** A picture of the open workbook: the one the session gave it, else the file's. */
 export const workbookPictureUrl = async (
   sessionId: string,
