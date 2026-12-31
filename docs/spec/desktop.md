@@ -644,10 +644,10 @@ start at the document` (`apps/web/tests/workspace-git-folder.test.ts`), `holds_m
 The shell's top bar, the tab row, is the window's title bar (owner decision,
 2026-11-10; [shell.md](shell.md#header), The bar is the title bar):
 
-- **Windows and Linux**: the window has no native frame (`frame: false` in
-  `electron/main.ts`). The bar drags the window through `app-region: drag` under
+- **Windows and Linux**: the window has no native frame (`electron/window-buttons.ts`:
+  `frame: false` on Linux, `titleBarStyle: 'hidden'` on Windows). The bar drags the window through `app-region: drag` under
   `data-window-frame` (its empty parts; links, buttons, tabs and inputs are `no-drag` and
-  stay controls), and Chromium maximises or restores it on a double-click there; its own
+  stay controls), and Chromium maximises or restores it on a double-click there. On Linux its own
   Minimize, Maximize/Restore and Close window buttons call the commands `window_minimize`,
   `window_toggle_maximize` and `window_close` (which asks to close exactly as the system's
   button does; a close may wait for a git version still being made, git-folder.md, Saving),
@@ -665,10 +665,21 @@ The shell's top bar, the tab row, is the window's title bar (owner decision,
   onto a visible display, never the frame.
 - Real desktops (GNOME, KDE; Wayland, X11; Windows 10 and 11) are still to check with the
   Electron app (TODO.md).
-- **Windows 11 snap layouts** (the flyout on hovering Maximize) need the system to
-  hit-test the button as `HTMAXBUTTON`, which a button drawn in the page cannot answer.
-  Electron's `titleBarOverlay` draws the system's own buttons and gives the flyout: Beta
-  (owner decision 6 in desktop-electron.md). Win+Z and dragging to a screen edge still snap.
+- **Windows: the system draws the buttons** (Electron's `titleBarOverlay`; decision 6 in
+  desktop-electron.md; done 2026-12-31). Windows 11 opens its snap layouts only over a button
+  that answers `HTMAXBUTTON`, which one drawn in the page cannot. Budget: 60 lines without
+  tests, no new string.
+  - The page sees it as the installed web app's window controls overlay (shell.md, The bar is
+    the title bar): the bar keeps clear of the buttons on whichever side they are, and draws
+    its own only while there is no overlay. In a right-to-left Windows the buttons are at the
+    left, whatever the page's language.
+  - The buttons are 44 px high with no background of their own, so the bar's colour shows in
+    every shade. Only their symbols are coloured, black or white, from the page's
+    `theme-color`, which is the bar's colour. In a contrast theme they keep the system's
+    colours.
+  - They lie over everything in the page, so a modal dialog and the template preview start
+    below them. In full screen Electron gives them no height.
+  - Linux and macOS are as before.
 
 Acceptance: in [Acceptance](#acceptance-test-names) below, and the shell's in
 [shell.md](shell.md#header).
@@ -1355,6 +1366,10 @@ contributors`; site-pages.md, Licences page),
 `a release signs its update packages, publishes latest.json and builds the signed apt repository`
 (both renamed for electron-builder's feeds in step 10); the packaging tests in
 desktop-electron.md, Building the packages (step 8).
+Window buttons (`apps/desktop/electron/window-buttons.test.ts`): `only Windows draws its own
+window buttons over the bar`, `the Windows buttons follow the bar's colour, but not in a contrast
+theme`.
+
 Window (`apps/desktop/electron/window.test.ts`): `every close request waits for the page's
 pending version`, `a remembered position is used only on a visible display`; the IPC gate's
 window commands in desktop-electron.md, IPC calls.

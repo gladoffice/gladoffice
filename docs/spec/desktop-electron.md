@@ -251,8 +251,8 @@ top window has (`desktop-window.ts`, also read by the content frame and the conn
 - Window buttons: `windowCommand('minimize' | 'toggle_maximize' | 'close' | 'is_maximized')`
   calls `window_<name>`. The page knows it runs in the desktop app
   (`platform.app === 'desktop'`), so it registers no service worker and draws its own window
-  buttons on Windows and Linux; on macOS the window keeps the system's traffic lights
-  (`titleBarStyle: 'hidden'`) over the bar. The bar drags the window through
+  buttons on Linux; on Windows and macOS the system's lie over the bar (desktop.md, Window
+  frame). The bar drags the window through
   `app-region: drag` under `data-window-frame`, its controls `no-drag`, as the installed web
   app's title bar does.
 - Agents: every agent's messages come as the `agent-message` event
@@ -278,7 +278,8 @@ it`, `Electron: a closed compute port rejects the calls in flight and the next c
 new one`, `Electron: an agent's messages come in order, those before agent_start's answer
 included, and no other agent's`, `Tauri: a raw body sends each argument in a header`. Probe
 (`e2e/desktop/probe.spec.ts`): `the page knows it is the desktop app: no service worker, its
-own window buttons, a command and an event through the platform`.
+window buttons, a command and an event through the platform`, `on Windows the system draws the
+window buttons, and Maximize answers as one, which snap layouts need`.
 
 ## Security model
 
@@ -1547,7 +1548,8 @@ Research pages (`docs/research/beta-plans/cloud-storage.md` 146, 267; `speech-to
 3. The first-run update question and the Ask me prompt (Updates, First run and Ask me).
 4. Mobile stays on Tauri on the shared core, not built now (Mobile).
 5. electron-builder at build time only (Packaging and signing).
-6. Windows window buttons: ours for the Alpha update, `titleBarOverlay` in Beta.
+6. Windows window buttons: ours for the Alpha update, `titleBarOverlay` in Beta (done
+   2026-12-31: desktop.md, Window frame).
 7. Tests: the full desktop E2E runs on Linux only (the web Chromium E2E covers the UI and
    the editors); Windows and macOS run a short smoke plus OS-integration checks. The web's
    full E2E stays on Linux in three browsers, with a real-Safari smoke on macOS and a Chrome

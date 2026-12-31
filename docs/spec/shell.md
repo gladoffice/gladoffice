@@ -234,7 +234,8 @@ In right-to-left languages the order mirrors.
     window has no frame of its own; under `data-window-frame` the bar's empty parts drag
     the window (`app-region: drag`, its controls `no-drag`, as with Window Controls
     Overlay below), a double-click on an empty part maximises or restores (Chromium's own),
-    and three window buttons end the bar, calling the app's `window_minimize`,
+    and on Linux (on Windows the system draws them over the bar, as with the overlay below)
+    three window buttons end the bar, calling the app's `window_minimize`,
     `window_toggle_maximize` and `window_close` ([desktop-electron.md](desktop-electron.md#page-transport)): **Minimize**,
     **Maximize** (**Restore** while maximised) and **Close window**, each a 46 px wide
     button the bar's full height, flush with the window's edge, with a Lucide-style icon
@@ -268,7 +269,8 @@ maximized`, `the installed app follows the window controls overlay and its geome
     `the manifest asks for the window controls overlay before standalone`, `in a browser tab
 the top bar has no window buttons and no drag region`, `with the window controls overlay on
 the tab row stays clear of the browser's buttons and returns when it is turned off`, `the
-desktop window buttons end the bar in both themes and text directions`.
+desktop window buttons end the bar in both themes and text directions`, `where the system draws
+the desktop window's buttons, the bar draws none and dialogs open below them`.
 
 Home and the static About, Privacy, Licences and 404 pages use the same
 `TopBar.svelte` component and language-menu markup. Its props supply labels, theme,
