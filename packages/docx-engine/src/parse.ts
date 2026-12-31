@@ -381,6 +381,7 @@ import { chartAlign, textBeforeDrawing, textBeside, textBesideChart } from './gl
 import { hfSourceOf, lockHfParagraphs, numberHfParagraphs } from './glad/hf-paragraphs'
 import { hfPictureLine, hfPictureLineRanges } from './glad/hf-picture-lines'
 import { hfRowBoxes, pushHfRows } from './glad/hf-row-boxes'
+import { addHfStyleRuns } from './glad/hf-style-runs'
 import { passOnOpen, type DocumentPass } from './glad/document-pass'
 import {
   asRead,
@@ -8931,6 +8932,7 @@ function hfParagraphs(
   flushDeferred()
   // empty paragraphs stay, even when the whole part is blank: Word lays them
   // out and their height pushes the body when it exceeds the margin
+  if (styles) addHfStyleRuns(out, styles, resolver?.docDefaults)
   return out
 }
 

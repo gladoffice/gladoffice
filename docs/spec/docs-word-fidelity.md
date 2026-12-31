@@ -1140,6 +1140,12 @@ own w:ind, without the level ladder`
   a 20 pt one, 12.2 pt apart in Word's PDF. Laid at the strip's 10.5 pt base they were
   3 px taller together, and the last body line moved to a second page. Shrink-only, like
   the strip base.
+- **A strip line looks as its style says.** The runs of a header or footer line, or of a cell
+  of its table, take the size, font, weight, colour and so on that the line's paragraph style
+  gives and they do not (`styleRun`, display only: a save writes the runs' own properties).
+  `Rec2015_018`'s footer is bold 7 pt by its style alone and was drawn regular at the
+  document's size. The first page's header, the last page's footer and the notes below it
+  stand beside the page and take the document's default font there too.
 - **Layout-table row heights and anchored text boxes.** A text box anchored in a header or
   footer table cell draws at its row. The strip reserves the row's declared height, including
   a row with only a floating box, and a wrap-none box adds no flow height of its own.
@@ -1166,7 +1172,12 @@ own w:ind, without the level ladder`
 Tests:
 
 - `apps/docs/tests/hf-page-background-phantom.test.ts`: `no phantom in Word 2007 mode or later`
-- `apps/docs/tests/hf-strut-size.test.ts`: `a paragraph whose runs all declare a smaller size
+- `packages/docx-engine/tests/hf-header-style.test.ts`: `a strip line carries what its style says
+of its characters beyond the default`
+- `apps/docs/tests/doc-style-css-hf-default-fs.test.ts`: `the first header and the last footer take
+the document font`
+- `apps/docs/tests/hf-strut-size.test.ts`: `a line's runs are drawn with what its style gives and
+they do not say`, `a paragraph whose runs all declare a smaller size
 takes it`, `a paragraph with an inheriting run keeps the strip base`
 - `packages/docx-engine/tests/hf-anchored-textbox.test.ts`:
   `a text box anchored in a header table cell is surfaced at its row`,

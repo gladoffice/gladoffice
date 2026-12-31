@@ -240,6 +240,7 @@ function paraFromNode(node: PmNode, template: HfParagraph): HfParagraph {
   } else delete para.tabStops
   // a blank line takes its own mark size; the old value would size a line that no longer exists
   if (para.runs.length > 0) delete para.emptyRunSizeHalfPoints
+  if (para.styleId !== template.styleId) delete para.styleRun
   return para
 }
 

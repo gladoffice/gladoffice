@@ -1174,6 +1174,7 @@ export interface HfParagraph extends ParaFormat {
    *  the paragraph in its Header / Footer style. Its properties are already
    *  resolved into this format; the reference only names the style. */
   styleId?: string
+  styleRun?: HfStyleRun
   /** w:framePr w:xAlign — text frame floated at the margin edge; the line
    *  overlays the following paragraph's flow line instead of stacking (Word) */
   frameXAlign?: 'left' | 'center' | 'right'
@@ -1200,6 +1201,22 @@ export interface HfParagraph extends ParaFormat {
   /** geometry of the layout-table row the cells belong to */
   row?: HfTableRow
 }
+
+/** what a strip line's style says of its characters where the document's default says
+ *  otherwise: display only, its runs carry just their own properties */
+export type HfStyleRun = Pick<
+  Run,
+  | 'sizeHalfPoints'
+  | 'font'
+  | 'fontAscii'
+  | 'bold'
+  | 'italic'
+  | 'underline'
+  | 'strike'
+  | 'caps'
+  | 'color'
+  | 'charSpacingTwips'
+>
 
 /** display geometry of a header/footer layout-table row */
 export interface HfTableRow {
@@ -1260,6 +1277,7 @@ export type HfCellParaProps = Pick<
   styleId?: string
   /** the paragraph style's run size; runs without their own w:sz inherit it */
   sizeHalfPoints?: number
+  styleRun?: HfStyleRun
 }
 
 /** floating textbox holding header/footer paragraphs; placement fields mirror

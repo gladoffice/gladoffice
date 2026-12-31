@@ -12,7 +12,7 @@ import {
 import { setDkBackground, setDkBorder } from '../dark-page'
 import { INLINE_RULE_CLASS, inlineRuleDecls } from '../inline-rule'
 import { hfParasOf, hfPictureLine } from '../hf-text'
-import { mapHfRuns, withHfFieldResults } from '../../layout-fields'
+import { mapHfRuns, withHfFieldResults, withHfStyleRuns } from '../../layout-fields'
 import { runAsOriginal } from '../revision-view'
 import {
   paraBorderCss,
@@ -105,7 +105,7 @@ export function makeGapHfEl(opts: {
           r.sectionPagesResult === undefined ? r : { ...r, text: r.sectionPagesResult },
         )
       : fielded
-  const value = opts.original ? mapHfRuns(shown, runAsOriginal) : shown
+  const value = withHfStyleRuns(opts.original ? mapHfRuns(shown, runAsOriginal) : shown)
   const legacyHash = hfUsesLegacyHash(value)
   const display = (text: string) => {
     const substituted = text
