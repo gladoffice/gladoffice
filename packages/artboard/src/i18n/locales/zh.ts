@@ -838,6 +838,9 @@ export default {
   Letter: '信纸',
   'Black and white': '黑白',
   'Print hidden slides': '打印隐藏的幻灯片',
+  'As video clips: {list}': 'As video clips: {list}',
+  'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but nothing on these slides can be edited in PowerPoint.':
+    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but nothing on these slides can be edited in PowerPoint.',
   'Include hidden slides': '包含隐藏的幻灯片',
   'Frame slides': '幻灯片加框',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':

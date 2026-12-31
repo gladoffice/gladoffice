@@ -70,6 +70,7 @@ gladoffice convert deck.pptx --to glad                       # Slides' project f
 gladoffice convert notes.md --to docx --embed-fonts all      # embed the GladOffice fonts it uses (or --embed-fonts Lora,Inter); also docs/slides apply, design write
 gladoffice convert site.glad --to html                       # a website: its folder as site-html.zip (--html-format single: one file)
 gladoffice convert site.glad --to html --exact               # pages with auto layout export at their fixed size
+gladoffice convert deck.glad --to pptx --exact               # slides whose timeline clicks cannot carry become video clips
 gladoffice convert site.glad --to astro                      # a website or app as an Astro project: site-astro.zip
 gladoffice convert deck.pptx --to handouts                   # a deck's slide pictures and notes in Word: deck-handouts.docx
 gladoffice convert clip.glad --to hyperframes                # a HyperFrames video composition (alias --to zip), not a website

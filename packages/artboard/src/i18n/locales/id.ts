@@ -849,6 +849,9 @@ export default {
   Letter: 'Letter',
   'Black and white': 'Hitam putih',
   'Print hidden slides': 'Cetak slide tersembunyi',
+  'As video clips: {list}': 'As video clips: {list}',
+  'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but nothing on these slides can be edited in PowerPoint.':
+    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but nothing on these slides can be edited in PowerPoint.',
   'Include hidden slides': 'Sertakan slide tersembunyi',
   'Frame slides': 'Beri bingkai pada slide',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':

@@ -240,7 +240,11 @@ export const convertCommand: CommandDef = {
       description:
         '.glad→html: the website folder as a zip (default for a site or app) or one file (the rest)',
     },
-    { name: 'exact', description: '.glad→html: pages with auto layout export fixed' },
+    {
+      name: 'exact',
+      description:
+        '.glad→html: pages with auto layout export fixed; .glad→pptx: slides whose timeline clicks cannot carry become video clips',
+    },
     {
       name: 'pages',
       value: 'range',

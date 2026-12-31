@@ -855,6 +855,9 @@ export default {
   Letter: 'Carta',
   'Black and white': 'Blanco y negro',
   'Print hidden slides': 'Imprimir diapositivas ocultas',
+  'As video clips: {list}': 'As video clips: {list}',
+  'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but nothing on these slides can be edited in PowerPoint.':
+    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but nothing on these slides can be edited in PowerPoint.',
   'Include hidden slides': 'Incluir diapositivas ocultas',
   'Frame slides': 'Enmarcar diapositivas',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':

@@ -37999,6 +37999,7 @@
     "signature_removed",
     "silent_render",
     "slide_timeline_as_clicks",
+    "slides_beyond_clicks",
     "smartart_as_shapes",
     "sound_skipped",
     "stale_kept_value",

@@ -187,6 +187,16 @@ export function planVideo(doc: ArtboardDocument, settings: VideoSettings): Video
   return { pages, duration: start, notes: [...notes], ...(flyThrough ? { flyThrough } : {}) }
 }
 
+/** only `from` to `to` (ms on its clock) of a one-page plan: its clock runs already when the video starts */
+export const planPart = (
+  plan: VideoPlan,
+  { from, to }: { from: number; to: number },
+): VideoPlan => ({
+  ...plan,
+  pages: plan.pages.map((page) => ({ ...page, start: -from, duration: to })),
+  duration: to - from,
+})
+
 /** frames in a video of `plan` at `fps` (at least one) */
 export const frameCount = (plan: Pick<VideoPlan, 'duration'>, fps: number) =>
   Math.max(1, Math.round((plan.duration * fps) / 1000))

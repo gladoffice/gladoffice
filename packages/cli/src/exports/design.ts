@@ -49,7 +49,7 @@ const OPTIONS: Record<string, readonly string[]> = {
   quality: ['jpg', 'mp4', 'webm', 'webp'],
   'html-format': ['html'],
   notes: ['site', 'video'],
-  exact: ['html'],
+  exact: ['html', 'pptx'],
   fps: MOTION_FORMATS,
   resolution: MOTION_FORMATS,
   'seconds-per-page': MOTION_FORMATS,
@@ -233,7 +233,7 @@ async function stillWebp(call: ExportCall): Promise<Produced> {
 }
 
 /** the dialog's PowerPoint: decks and designs only, as in the app */
-async function pptx({ input, ctx }: ExportCall): Promise<Produced> {
+async function pptx({ input, args, ctx }: ExportCall): Promise<Produced> {
   const kind = resolveKind(await openDesign(input))
   if (!exportsToSlides(kind))
     throw new CliError(
@@ -250,12 +250,21 @@ async function pptx({ input, ctx }: ExportCall): Promise<Produced> {
       bytes: number
       slides: number
       skipped: number
+      clips: number[]
+      beyondClicks: number[]
       flyThroughLosses?: string[]
       recordingLosses?: string[]
     }
-  >(input, ctx, 'gladofficeExportPptx', {})
+  >(input, ctx, 'gladofficeExportPptx', { exact: flagBool(args, 'exact') })
   warnFonts(ctx, fonts)
   for (const warning of pptxLossWarnings(made)) ctx.warn(warning)
+  if (made.beyondClicks.length)
+    ctx.warn({
+      code: 'slides_beyond_clicks',
+      message: `clicks cannot show all of the animation of slide ${made.beyondClicks.join(', ')}`,
+      suggestion:
+        '--exact writes these slides as video clips, one for each click: they play as they are, but nothing on them can be edited',
+    })
   // the fly-through's moves PowerPoint does not play (docs/spec/fly-through.md, 5)
   if (made.flyThroughLosses?.length)
     ctx.warn({
@@ -276,6 +285,7 @@ async function pptx({ input, ctx }: ExportCall): Promise<Produced> {
       slides: made.slides,
       skipped: made.lost.length,
       lost: made.lost,
+      ...(made.clips.length ? { clips: made.clips } : {}),
       fonts,
     },
   }
@@ -660,6 +670,7 @@ function warnFonts(ctx: CommandContext, fonts: FontReport): void {
 export const DESIGN_EXPORTS_WARNING_CODES = [
   'animations_changed',
   'slide_timeline_as_clicks',
+  'slides_beyond_clicks',
   'chart_workbooks_replaced',
   'elements_skipped',
   'fonts_in_picture',

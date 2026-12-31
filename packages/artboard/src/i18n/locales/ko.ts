@@ -845,6 +845,9 @@ export default {
   Letter: '레터',
   'Black and white': '흑백',
   'Print hidden slides': '숨겨진 슬라이드 인쇄',
+  'As video clips: {list}': 'As video clips: {list}',
+  'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but nothing on these slides can be edited in PowerPoint.':
+    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but nothing on these slides can be edited in PowerPoint.',
   'Include hidden slides': '숨겨진 슬라이드 포함',
   'Frame slides': '슬라이드 테두리',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':

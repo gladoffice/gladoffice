@@ -235,6 +235,15 @@
 
   // …and starts on it
   if (untrack(() => config.toPptx && resolveKind(editor.doc) === 'deck')) format = 'pptx'
+  /** PowerPoint: the slides its clicks cannot carry whole, and whether they go as video clips */
+  let clipped = $state<number[]>([])
+  let asClips = $state(false)
+  $effect(() => {
+    if (ui.dialog !== 'export' || format !== 'pptx') return
+    void import('../../export/pptx-clips')
+      .then(({ clipSlides }) => (clipped = clipSlides(doc)))
+      .catch(() => (clipped = []))
+  })
   /** a format the user picked in this dialog (it then stays theirs) */
   let picked = false
   // a video document's export opens on Video, its whole video (docs/spec/video.md, 4)
@@ -374,7 +383,17 @@
         if (!config.toPptx) return
         // one slide size: a design's pages of other heights fit the first page's
         const { pptxDocument } = await import('../../export/pptx-pages')
-        const made = await config.toPptx(pptxDocument(doc), missingFonts)
+        let deck = pptxDocument(doc)
+        if (asClips && clipped.length) {
+          const { withSlideClips } = await import('../../export/pptx-clips')
+          videoAbort = new AbortController()
+          deck = await withSlideClips(deck, clipped, {
+            signal: videoAbort.signal,
+            onProgress: (done, total) => (frames = { done, total, realtime: false }),
+          })
+          frames = null
+        }
+        const made = await config.toPptx(deck, missingFonts)
         const { bytes, skipped, effects, workbooks, flyThroughLosses, scaled, pictures } = made
         saved = await save(
           new Blob([bytes.slice()], {
@@ -713,6 +732,31 @@
         <Icon icon={Check} size={12} strokeWidth={3} />
       </span>
     </label>
+  {/if}
+
+  {#if format === 'pptx' && clipped.length}
+    <label class="artboard-toggle-row spaced">
+      <span class="artboard-option-label"
+        >{t('As video clips: {list}', {
+          list: clipped.map((i) => t('Slide {n}', { n: i + 1 })).join(', '),
+        })}</span
+      >
+      <input
+        type="checkbox"
+        class="sr-only"
+        bind:checked={asClips}
+        data-testid="export-slide-clips"
+        data-command="dialog.export.slide-clips"
+      />
+      <span aria-hidden="true" class="artboard-checkbox" class:on={asClips}>
+        <Icon icon={Check} size={12} strokeWidth={3} />
+      </span>
+    </label>
+    <p class="macros-note">
+      {t(
+        'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but nothing on these slides can be edited in PowerPoint.',
+      )}
+    </p>
   {/if}
 
   {#if format === 'png'}

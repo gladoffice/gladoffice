@@ -845,6 +845,9 @@ export default {
   Letter: 'レター',
   'Black and white': '白黒',
   'Print hidden slides': '非表示スライドを印刷',
+  'As video clips: {list}': 'As video clips: {list}',
+  'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but nothing on these slides can be edited in PowerPoint.':
+    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but nothing on these slides can be edited in PowerPoint.',
   'Include hidden slides': '非表示スライドを含める',
   'Frame slides': 'スライドを枠で囲む',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
