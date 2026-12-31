@@ -70,8 +70,10 @@ which the robot voice reads too (docs/spec/tts.md, 12): one lexicon for both.
 Formant synthesis after D. H. Klatt's published description (1980), written from scratch: a
 band-limited sawtooth (the glottal pulse) and noise (breath, h, the breath after p, t and k) through
 five resonators in a row, and noise through one resonator beside them for s, sh, f and the bursts.
-The resonances move smoothly from phone to phone. The vowels' come from published averages
-(Peterson and Barney, 1952). The mouth gets smaller with the pitch, and the first resonance never lies under
+The resonances move smoothly from phone to phone. k, g and ng are shut where the vowel beside them has
+the tongue, ch and ts open with a burst of their own hiss, and the Chinese ch, q and c hiss about twice as
+long as zh, j and z, which differ in nothing else. The vowels' come from published averages
+(Peterson and Barney, 1952; the "e" of "bed" nearer to Hillenbrand and others, 1995). The mouth gets smaller with the pitch, and the first resonance never lies under
 the note's own frequency, as singers do. The level is computed from the resonances at every step, so a
 high "ee" is as loud as a low "ah".
 
@@ -111,7 +113,8 @@ no words`.
 `packages/music-core/tests/instruments/singer.test.ts`: the family checks, `the singer's vowels have
 their resonances where the table says`, `the high singer's vowels have a woman's resonances and a softer pulse`,
 `the singer keeps every note of a phrase in tune`, `an s is
-noise above 4 kHz and a t is a silence`, `vowels are equally loud from low to high`.
+noise above 4 kHz and a t is a silence`, `k bursts higher before "ee" than before "oh"`, `a Chinese ch
+hisses about twice as long as zh`, `vowels are equally loud from low to high`.
 
 `packages/music-core/tests/sing-render.test.ts`: `a new word renders only its phrase again`, `a section
 that cuts tails keeps a phrase whose consonants sound before it`, `a sung score
