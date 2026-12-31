@@ -251,6 +251,11 @@ describe('flow export, mobile patterns (docs/spec/auto-layout.md, Mobile pattern
     }
     const button = frame('button', [pill, cta], { width: 200, height: 52 })
     expect(bar([button])).toMatch(/background-color:\s*(#9a4251|rgb\(154, 66, 81\))/i)
+    // the link lies on the button, whose arrow comes with it
+    const arrow = createShape({ id: 'arrow', x: 160, y: 16, width: 20, height: 20 })
+    const more = bar([frame('button', [pill, cta, arrow], { width: 200, height: 52 })])
+    expect(more).toMatch(/<a [^>]*href="https:\/\/example.org\/book"/)
+    expect(more).toMatch(/9a4251|154, 66, 81/i)
     // a label on no button of its own comes alone
     expect(
       bar([frame('row', [pill, cta, createText({ id: 'b' })], { width: 200, height: 52 })]),

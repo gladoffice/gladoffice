@@ -170,7 +170,8 @@ export function leftPanels(page: Page, designWidth: number, widths: Width[]): Le
 /** The style of a panel's colour drawn behind `c`, one of its `held`, hidden till it leaves. */
 export function heldGround(panel: ShapeElement, c: CanvasElement): string {
   // a text at the very edge of its ground looks cut off
-  const bare = c.type === 'text' || (c.type === 'group' && !c.autoLayout?.padding.l)
+  const pad = c.type === 'group' && effectiveElement(c, 'phone').autoLayout?.padding
+  const bare = !(pad && pad.l && pad.r)
   // under a text's letters: behind its content, in the text's own layer (z-index 1)
   const under = c.type === 'text' ? ';z-index:-1' : ''
   return `display:none;position:absolute;inset:${bare ? '-6px -12px' : '0'};pointer-events:none;background-color:${panel.fill}${under}`

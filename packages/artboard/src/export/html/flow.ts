@@ -40,7 +40,6 @@ import {
   heldOpen,
 } from '../../layout/resolve'
 import { physicalSpacing } from '../../layout/direction'
-import { groundOf } from '../../components/responsive/frame'
 import { strip } from './flow-copies'
 import { heldGround, leftPanels } from './flow-panels'
 import { scaleLengths } from './flow-scale'
@@ -1142,6 +1141,7 @@ export function flowMarkup(
             const find = (els: CanvasElement[]): ShapeElement | undefined => {
               for (const c of els) {
                 if (
+                  !c.hidden &&
                   c.layout?.absolute &&
                   c.type === 'shape' &&
                   isPlainColor(c.fill) &&
@@ -1205,11 +1205,9 @@ export function flowMarkup(
 
   // the page's call to action again in a bar at the bottom of a phone (Mobile patterns)
   const cta = pages[2]!.responsive?.phone?.ctaBar ?? page.responsive?.phone?.ctaBar
-  // a label brings the button it is drawn on
-  const up = cta ? parentOf.get(cta) : undefined
-  const alone = up?.children.every((c) => c.id === cta || c.hidden || c.layout?.absolute)
-  const button = up && alone && parentOf.has(up.id) && groundOf(up) ? up.id : cta
-  const source = button ? nodes.get(button) : undefined
+  // a label brings the button it is drawn on, which holds its link (semantic.ts)
+  const label = cta ? nodes.get(cta) : undefined
+  const source = label?.closest<HTMLElement>(':is(a,button)[data-el-id]') ?? label
   if (source) {
     const bar = doc.createElement('div')
     bar.className = 'al-cta-bar'
