@@ -11,6 +11,7 @@ import { isSample, restId, restOf, sampleId } from '../utils/sample'
 import { holdsSample, pageContent, plainText, type ContentItem, type PageContent } from './content'
 import { assign, overflowCost } from './assign'
 import { dropsWhenUnused, fillPage, fillText, slotRooms } from './fill'
+import { contentEntries, sameEntries, slotEntries, type EntryCounts } from './entries'
 import { estimateMeasurer, type LineMeasurer } from './fit'
 import { holdsOwn, pageRoles, type PageRoles, type Slot } from './infer'
 import { addRest, isGround } from './rest'
@@ -64,6 +65,7 @@ interface Candidate extends PageRoles {
   index: number
   /** each text slot's room */
   room: (slot: Slot) => number
+  entries: EntryCounts
 }
 
 /** how well a template page holds a page's content (higher is better) */
@@ -71,7 +73,7 @@ function score(
   content: PageContent,
   cand: Candidate,
   at: Record<'index' | 'count' | 'templates' | 'uses', number> &
-    Record<'previous' | 'keep', boolean>,
+    Record<'previous' | 'keep' | 'even', boolean>,
 ): number {
   const { pairs, rest } = assign(content.items, cand.slots, cand.room, at.keep)
   let s = 0
@@ -90,7 +92,10 @@ function score(
   if (content.role && content.role === cand.role) s += 1.5
   if (at.index === 0 && cand.index === 0) s += 2
   if (at.count > 1 && at.index === at.count - 1 && cand.index === at.templates - 1) s += 1
-  return s - 0.5 * at.uses - (at.previous ? 0.5 : 0)
+  const again = 0.5 * at.uses + (at.previous ? 0.5 : 0)
+  // the page made for as many entries stays the better one however often it was taken; the
+  // small term lets several such pages go on taking turns
+  return at.even ? s + 2 - Math.min(1.5, again) - 0.01 * at.uses : s - again
 }
 
 /** text off the page is worse than a picture or an object off it */
@@ -118,7 +123,8 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
   const laid = copyPages(template, differs ? size : undefined, idOf)
   const candidates: Candidate[] = laid.map((page, index) => {
     const roles = pageRoles(page, size, 'template', index, laid.length)
-    return { page, index, room: slotRooms(roles.slots, page, size), ...roles }
+    const entries = slotEntries(roles.slots)
+    return { page, index, room: slotRooms(roles.slots, page, size), entries, ...roles }
   })
   const old = new Set(doc.pages.map((p) => p.id))
   const uses = new Map<number, number>()
@@ -152,6 +158,7 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
       : []
     const chosen = opts.layout !== undefined ? candidates[opts.layout] : undefined
     const pool = chosen ? [chosen] : same.length ? same : candidates
+    const entries = contentEntries(content.items)
     let best = pool[0]!
     let bestScore = -Infinity
     for (const cand of pool) {
@@ -162,6 +169,7 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
         uses: uses.get(cand.index) ?? 0,
         previous: previous === cand.index,
         keep,
+        even: sameEntries(entries, cand.entries),
       })
       if (s > bestScore) [best, bestScore] = [cand, s]
     }

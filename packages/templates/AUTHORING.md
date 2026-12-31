@@ -471,6 +471,15 @@ every page. A website's bands carry their `section` kinds, its pages their page 
 pictures their `alt`, set by the author; the validator checks them (docs/spec/template-semantics.md,
 Semantic websites, Checks).
 
+**Several layouts for one role** (presentations): a deck's cards suit one number of entries. Give
+the role that lists things (`content` as a rule) a page for three, one for four and one for five
+entries, so that written content and a user's own slides find a page of their size. Each is an
+ordinary page with the same page `role` and a sample text of its own that belongs to the deck's
+story, never the same words again; each entry is an `item` group with one `heading` and one
+`body` (a number or an icon beside them). The number is counted from these, nothing names it
+(docs/spec/ai.md, Several layouts for one page role). They stand together, before the closing page.
+A deck with them may have up to 11 pages.
+
 **Alt text** (websites): `alt` is a field of an `image`, at most 250 characters, in the
 template's language (it is translated with the template's text). Every `picture` has a
 non-empty `alt` that says what the picture shows or means in its place, in a plain phrase of
@@ -1918,7 +1927,7 @@ under the floor is B: apply never leaves a label under 28 px`.
 6. **Content**: realistic fictional copy — invented brands, venues, names, dates in 2026,
    plausible addresses/URLs/handles. NEVER lorem ipsum, NEVER real brands/celebrities.
 7. **Density**: a page needs ≥2 elements to validate, but a premium template typically has
-   8–25 (decor + structure + type). Multi-page: presentations 4–8 pages, brochures exactly 2
+   8–25 (decor + structure + type). Multi-page: presentations 4–8 pages (up to 11 with several layouts for one role), brochures exactly 2
    (outside/inside of one sheet), each with its `fold` (../../docs/spec/leaflets.md, Templates), so
    the editor shows the panels and prints the fold marks; docs/menus may use 1–2.
 
