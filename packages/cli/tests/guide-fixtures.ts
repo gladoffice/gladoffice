@@ -620,8 +620,9 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
     const x = 72 + plain.widthOfTextAtSize('See ', 12)
     sheet.drawText('the table', { x, y: 600, size: 12, font: bold })
     writeFileSync(join(dir, 'texts.pdf'), await texts.save())
-    // the pictures the signature and background examples name
+    // the pictures the signature, watermark and background examples name
     png(dir, 'signature.png', 200, 60)
+    png(dir, 'logo.png', 64, 64)
     png(dir, 'paper.png', 64, 64)
     // a note, a rectangle and a watermark for the examples that change or remove them
     await ok(

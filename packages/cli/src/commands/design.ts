@@ -90,7 +90,7 @@ export const designCommand: CommandDef = {
     {
       name: 'layout',
       description:
-        "apply-template: the layout of --template-page (default: the template's page that fits best) on --page, keeping the page's content",
+        "apply-template: the layout of a template page (default: the one that fits best) on --page, keeping the page's content",
     },
     { name: 'category', value: 'id', description: 'search: only this catalogue category' },
     {

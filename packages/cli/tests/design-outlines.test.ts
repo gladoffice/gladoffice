@@ -8,7 +8,7 @@ import { run, tempDir } from './helpers'
 it('the CLI turns a text into shapes', async () => {
   const dir = tempDir()
   const file = join(dir, 'poster.glad')
-  const made = await run(['design', 'create', '--blank', '16:9', '--out', file, '--json'])
+  const made = await run(['design', 'create', '--blank', '1920x1080', '--out', file, '--json'])
   expect(made.code, made.stdout).toBe(0)
   const apply = async (ops: unknown[]) => {
     const list = join(dir, 'ops.json')

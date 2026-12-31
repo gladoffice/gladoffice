@@ -146,13 +146,14 @@ describe('gladoffice design: video', () => {
     expect(bad.json().message).toContain('layers')
   })
 
-  it('an op with an unknown sound id is rejected with the list', async () => {
+  it('an op with an unknown sound id is rejected with the nearest one', async () => {
     const { file } = await newVideo(tempDir())
     const r = await apply(file, [{ op: 'addAudioClip', sound: 'chimes' }])
     expect(r.code).toBe(1)
     const failure = r.json().detail.failures[0]
-    expect(failure).toMatchObject({ index: 0, did_you_mean: 'chime' })
-    expect(failure.available).toContain('applause')
+    expect(failure).toMatchObject({ index: 0, code: 'target_not_found', did_you_mean: 'chime' })
+    // hundreds of ids: the search lists them (sound-effects.md, Agents)
+    expect(failure).not.toHaveProperty('available')
     const missing = await apply(file, [{ op: 'addAudioClip', file: join(tempDir(), 'none.mp3') }])
     expect(missing.code).toBe(2)
     expect(missing.json().message).toContain('no audio file')

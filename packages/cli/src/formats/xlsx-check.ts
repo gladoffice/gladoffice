@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { cellStringText, sharedStringTexts } from '@gladoffice/ooxml-repair/shared-strings'
 import { unzipSync } from 'fflate'
+import { SHEET_RULES } from '@gladoffice/sheets-core/accessibility'
 import { displayText } from '@gladoffice/sheets-core/display-text'
 import {
   builtinNumberFormat,
@@ -35,7 +36,8 @@ export const SHEET_CHECKS = [
   'rules_present',
   'broken_xml',
   'broken_package',
-  'accessibility (missing_alt_text, sheet_name, table_header, merged_header, low_contrast, red_negatives)',
+  ...SHEET_RULES,
+  'accessibility_not_checked',
 ] as const
 
 /** mixed_types: a numeric column has this many cells at least, its stray text this share of them */

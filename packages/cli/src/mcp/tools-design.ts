@@ -153,7 +153,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'apply-template',
     description:
-      'Apply a library template to a .glad design. sample_content, or an empty design, takes the template whole; a document with content is refused (use recolorDesign or design_write). template_page takes one page of it: added with its sample content after page (an empty page is replaced), or with layout its layout on page, keeping its content (no number: the best fit).',
+      'Apply a library template to a .glad design. sample_content, or an empty design, takes the template whole; a document with content is refused (use recolorDesign or design_write). A template page is one page of it: added with its sample content after page (an empty page is replaced), or with layout its layout on page, keeping its content (no number: the best fit).',
     positionals: [{ key: 'file', description: 'path of the .glad file or .glad folder' }],
     options: [
       {
