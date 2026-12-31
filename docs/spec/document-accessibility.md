@@ -86,7 +86,8 @@ looks the same to the pixel, and its text, links and bookmarks are those of befo
 
 **No PDF/UA mark.** `pdfuaid:part` in the XMP data is a claim, and nothing here has checked a file
 against the standard: it waits for a run of veraPDF (development only; GPL/MPL, never shipped) with its
-PDF/UA-1 profile on ten documents. The interface never claims it either.
+PDF/UA-1 profile on ten documents, which `tools/pdf-ua-check.mjs` names, exports from a running build and
+checks. The interface never claims it either.
 
 Measured on ten of `fixtures/docs` (2026-12-30): each page the same at 100 dpi, the text and the links the
 same; 0.6 to 5.5 % larger (5 KB for a document of lists, 1.0 % for 38 pages, 2.9 % for a long table);
