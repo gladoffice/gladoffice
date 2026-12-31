@@ -10,6 +10,7 @@ const engine = vi.hoisted(() => ({
   availability: vi.fn<() => Promise<SpeechAvailability>>(),
   speak: vi.fn<(r: SpeakRequest, o?: SpeakOptions) => AsyncIterable<SpeechChunk>>(),
   speakAll: vi.fn(),
+  prepareRobot: vi.fn(),
 }))
 vi.mock('@gladoffice/tts/client', () => ({
   speech: {
@@ -17,7 +18,9 @@ vi.mock('@gladoffice/tts/client', () => ({
       { id: 'zf_001', lang: 'zh', gender: 'female' },
       { id: 'zm_010', lang: 'zh', gender: 'male' },
       { id: 'af_maple', lang: 'en', gender: 'female' },
+      { id: 'robot', gender: 'male' },
     ],
+    prepareRobot: engine.prepareRobot,
     availability: engine.availability,
     speak: engine.speak,
     speakAll: engine.speakAll,
@@ -206,6 +209,42 @@ it("the default voice follows the text's language until one is picked", async ()
   await fireEvent.input(text, { target: { value: 'Hello' } })
   await settle()
   expect(select.value).toBe('zm_010')
+})
+
+async function pickRobot() {
+  await fireEvent.click(q('[data-speech-voice]'))
+  const rows = [...document.querySelectorAll('[role="listbox"] [role="option"]')]
+  expect(rows.at(-1)!.getAttribute('data-value')).toBe('robot')
+  await fireEvent.click(rows.at(-1)!)
+  await settle()
+}
+
+it('with Robot voice there is no download notice and Generate works at once', async () => {
+  engine.availability.mockResolvedValue({ state: 'download', bytes: 100_000_000 })
+  engine.speakAll.mockResolvedValueOnce(RESULT)
+  await open()
+  expect(q('[data-speech-download]').textContent).toContain('Robot voice needs no download.')
+  // loaded while there is a connection, so it is there when the download fails
+  expect(engine.prepareRobot).toHaveBeenCalledOnce()
+  await pickRobot()
+  expect(q('[data-speech-download]')).toBeNull()
+  await fireEvent.click(q('[data-speech-generate]'))
+  await tick()
+  expect(q('[data-speech-step]').getAttribute('data-speech-step')).toBe('generating')
+  await settle()
+  expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ voice: 'robot' }))
+})
+
+it('Robot voice can be chosen after a failed download and without a connection', async () => {
+  engine.availability.mockReset().mockRejectedValue(new TypeError('Failed to fetch'))
+  engine.speakAll.mockResolvedValueOnce(RESULT)
+  await open()
+  expect(q('[data-speech-failure]')).toBeTruthy()
+  await pickRobot()
+  expect(q('[data-speech-failure]')).toBeNull()
+  await fireEvent.click(q('[data-speech-generate]'))
+  await settle()
+  expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ speech: RESULT, voice: 'robot' }))
 })
 
 it('Preview speaks and plays the first sentence only', async () => {

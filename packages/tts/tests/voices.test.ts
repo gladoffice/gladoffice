@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { settle } from '../src/engine'
-import { VOICES } from '../src/voices'
+import { ROBOT, VOICES } from '../src/voices'
 
 describe('voices', () => {
   it('speaks in the voice asked for, else the first of the language, and refuses an unknown one', () => {
@@ -36,6 +36,13 @@ describe('voices', () => {
       fileURLToPath(new URL('../../../tools/tts/model/install.mjs', import.meta.url)),
       'utf8',
     )
-    for (const { id } of VOICES) expect(install).toContain(id)
+    for (const { id } of VOICES) if (id !== ROBOT) expect(install).toContain(id)
+  })
+
+  it('the robot voice is the last, for both languages, and never the default', () => {
+    expect(VOICES.at(-1)).toEqual({ id: 'robot', gender: 'male' })
+    for (const text of ['hello', '你好'])
+      expect(settle({ text, voice: 'robot' }).voice.id).toBe('robot')
+    expect(settle({ text: '你好' }).voice.id).toBe('zf_044')
   })
 })

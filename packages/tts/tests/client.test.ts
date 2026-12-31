@@ -45,6 +45,18 @@ describe('speech client', () => {
     await expect(speech.speakAll({ text: 'hi' })).rejects.toThrow(/not available/)
   })
 
+  it('the robot voice is asked of the worker in a build without speech files too', async () => {
+    vi.stubEnv('GLADOFFICE_TTS', '')
+    vi.stubGlobal('Worker', FakeWorker)
+    FakeWorker.all = []
+    const { speech } = await import('../src/client')
+    speech.prepareRobot!()
+    void speech.speakAll({ text: 'hi', voice: 'robot' })
+    await vi.waitFor(() =>
+      expect(FakeWorker.all[0]?.sent.map((m) => m.type)).toEqual(['prepare', 'speak']),
+    )
+  })
+
   it('streams chunks with the download progress, and keeps one worker', async () => {
     vi.stubEnv('GLADOFFICE_TTS', 'tts/abc/')
     vi.stubGlobal('Worker', FakeWorker)
