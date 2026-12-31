@@ -108,7 +108,7 @@
       "text": "**Intelligent vergrößern und verbessern…** im Menü Bild vergrößert ein Bild mit scharfen Kanten, und **Intelligent entrauschen…** im Menü Filter entfernt das Rauschen aus einem dunklen Foto. Beide nutzen Modelle, die auf Ihrem Gerät laufen und einmal von GladOffices eigener Website heruntergeladen werden: etwa 2,4 MB fürs Vergrößern, etwa 54 MB fürs Entrauschen."
     },
     {
-      "glyph": "sparkles",
+      "glyph": "lasso",
       "title": "Generatives Füllen mit Ihrem eigenen KI-Anbieter",
       "text": "Ist OpenAI oder Google Gemini verbunden, wählen Sie einen Bereich aus, dann **Bearbeiten › Generatives Füllen…**, und beschreiben Sie, was dort sein soll. Die Beschreibung und der Bildteil rund um die Auswahl gehen an diesen Anbieter, der Ihnen dafür Kosten berechnet. Das Ergebnis ist eine neue Ebene, das Bild darunter bleibt also, wie es war."
     }
