@@ -2,26 +2,20 @@
 // GitHub from the web app: the page itself sends, as GitHub's API answers web pages, and keeps the
 // token as an AI key is kept there (docs/spec/publish-site.md, 7).
 import {
-  localPrefKept,
-  readLocalPref,
-  removeLocalPref,
-  writeLocalPref,
-} from '@gladoffice/platform/local-pref'
+  forgetGithubToken,
+  githubToken,
+  githubTokenHeld,
+  keepGithubToken,
+} from '@gladoffice/platform/github-token'
 import type { GithubHost } from '@gladoffice/platform/publish-site'
 
-/** never in a settings backup (apps/web/src/settings/transfer-keys.ts) */
-const KEY = 'gladoffice.publish.githubToken'
-
-let held: string | undefined
 let running: AbortController | undefined
 const sent = new Set<string>()
 
-const kept = () => held ?? readLocalPref(KEY) ?? undefined
-
 export const githubOnTheWeb: GithubHost = {
-  status: async () => ({ token: !!kept(), session: !!held }),
+  status: async () => ({ token: !!githubToken(), session: githubTokenHeld() }),
   async publish(zip, { site, document, token: given, remember }, onSent) {
-    const token = given ?? kept()
+    const token = given ?? githubToken()
     if (!token) return { failed: 'token' }
     const { signal } = (running = new AbortController())
     const [{ publishToGithub }, { PublishError, siteFiles }] = await Promise.all([
@@ -39,13 +33,7 @@ export const githubOnTheWeb: GithubHost = {
         signal,
         onProgress: (done, total) => onSent({ done, total }),
       })
-      if (given) {
-        held = given
-        if (remember) {
-          writeLocalPref(KEY, given)
-          if (localPrefKept(KEY)) held = undefined
-        } else removeLocalPref(KEY)
-      }
+      if (given) keepGithubToken(given, remember)
       return done
     } catch (error) {
       if (!(error instanceof PublishError)) throw error
@@ -55,8 +43,5 @@ export const githubOnTheWeb: GithubHost = {
     }
   },
   cancel: () => running?.abort(),
-  async forget() {
-    held = undefined
-    removeLocalPref(KEY)
-  },
+  forget: async () => forgetGithubToken(),
 }
