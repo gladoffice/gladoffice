@@ -36,16 +36,95 @@ export function shardOf(id) {
   return (idHash(id) % SHARDS).toString(16).padStart(2, '0')
 }
 
-/** Text boxes and non-empty picture alternatives, keyed by page and element, groups included. */
-export function translationElements(template, includeAlt = true) {
+/** A cell in another text: each line takes the look its paragraph's runs share. */
+function setCell(table, cell, text, family, weights) {
+  const old = cell.paragraphs ?? []
+  cell.text = text
+  cell.paragraphs = text.split('\n').map((line, i) => {
+    const { runs = [], ...props } = old[Math.min(i, old.length - 1)] ?? {}
+    const run = Object.fromEntries(
+      Object.entries(runs[0] ?? {}).filter(([k, v]) => runs.every((r) => r[k] === v)),
+    )
+    if (family) run.fontFamily = family
+    if (family && weights?.length)
+      run.fontWeight = drawnWeight(run.fontWeight ?? table.fontWeight ?? 400, weights)
+    return { ...props, runs: [{ ...run, text: line }] }
+  })
+}
+
+/** A table's cells: each as a text box (its words, font and room) and how to set it. */
+function tableWords(table) {
+  const room = (sizes, at, span = 1) =>
+    sizes.slice(at, at + span).reduce((sum, size) => sum + size, -2 * table.padding)
+  const heights = table.rows.map((row) => row.height)
+  return table.rows.flatMap((row, r) =>
+    row.cells.map((cell, c) => {
+      const run = cell.paragraphs?.[0]?.runs?.[0]
+      const el = {
+        role: 'cell',
+        text: cell.merged ? '' : cell.text,
+        fontFamily: run?.fontFamily ?? table.fontFamily,
+        fontSize: run?.fontSize ?? table.fontSize,
+        lineHeight: table.lineHeight,
+        letterSpacing: table.letterSpacing,
+        width: room(table.columns, c, cell.colSpan),
+        height: room(heights, r, cell.rowSpan),
+      }
+      return { el, set: (...to) => setCell(table, cell, ...to) }
+    }),
+  )
+}
+
+/** A chart's words (categories, series names, titles), as tableWords; one font for all. */
+function chartWords({ chart, width }) {
+  const fontSize = chart.fontSize ?? 20
+  const slots = [
+    ...chart.categories.map((_, i) => [chart.categories, i, width / chart.categories.length]),
+    ...chart.series.map((series) => [series, 'name', width]),
+    [chart, 'title', width],
+    ...['category', 'value'].map((axis) => [chart.axisTitles ?? {}, axis, width]),
+  ]
+  return slots.map(([owner, name, room]) => ({
+    el: {
+      role: 'chart',
+      text: owner[name] ?? '',
+      fontFamily: chart.fontFamily,
+      fontSize,
+      width: room,
+      height: fontSize * 1.2,
+    },
+    set: (text, family) => {
+      owner[name] = text
+      if (family) chart.fontFamily = family
+    },
+  }))
+}
+
+/**
+ * Text boxes, non-empty picture alternatives and the words of tables and charts, keyed by
+ * page and element, groups included. A word's key ends in the hash of its text, so it holds
+ * when rows or columns move, and equal words of one table or chart are one entry; its `el`
+ * describes it, `sets` write it.
+ */
+export function translationElements(template, all = true) {
   const out = []
   for (const page of template.pages) {
     const visit = (els) => {
       for (const el of els) {
         if (el.type === 'text') out.push({ key: `${page.id}/${el.id}`, el, page, field: 'text' })
-        else if (includeAlt && el.type === 'image' && typeof el.alt === 'string' && el.alt.trim())
+        else if (all && el.type === 'image' && typeof el.alt === 'string' && el.alt.trim())
           out.push({ key: `${page.id}/${el.id}#alt`, el, page, field: 'alt' })
-        else if (el.type === 'group') visit(el.children)
+        else if (all && (el.type === 'table' || el.type === 'chart')) {
+          const entries = new Map()
+          for (const word of el.type === 'table' ? tableWords(el) : chartWords(el)) {
+            if (!hasLanguage(word.el.text)) continue
+            const key = `${page.id}/${el.id}#${idHash(word.el.text).toString(16).padStart(8, '0')}`
+            if (!entries.has(key))
+              entries.set(key, { key, el: word.el, page, field: 'text', sets: [] })
+            entries.get(key).sets.push(word.set)
+          }
+          out.push(...entries.values())
+        } else if (el.type === 'group') visit(el.children)
       }
     }
     visit(page.elements)
@@ -198,8 +277,14 @@ export function applyTranslation(template, translation, lang, families = {}) {
   const copy = JSON.parse(JSON.stringify(template))
   const { texts = {}, fonts = {}, sizes = {} } = translation
   const turns = new Set(translation.turns ?? [])
-  for (const { key, el, field } of translationElements(copy)) {
+  for (const { key, el, field, sets } of translationElements(copy)) {
     const text = texts[key]
+    if (sets) {
+      const words = typeof text === 'string' ? text : el.text
+      if (words !== el.text || fonts[key])
+        for (const set of sets) set(words, fonts[key], families[fonts[key]]?.weights)
+      continue
+    }
     if (field === 'alt') {
       if (typeof text === 'string') el.alt = text
       continue
@@ -288,8 +373,8 @@ export const scaledSize = (size, scale) => Math.ceil(size * scale * 2) / 2
  */
 export function fontsFor(template, texts, lang, families, base = {}) {
   const fonts = {}
-  for (const { key, el } of textElements(template)) {
-    if (typeof texts[key] !== 'string') continue
+  for (const { key, el, field } of translationElements(template)) {
+    if (field !== 'text' || typeof texts[key] !== 'string') continue
     const family = base[key] ?? el.fontFamily
     if (needsFont(family, texts[key], lang, families)) fonts[key] = mapFont(family, lang, families)
     else if (base[key]) fonts[key] = base[key]
