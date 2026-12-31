@@ -1,6 +1,6 @@
 {
   "title": "Trình sửa phụ đề miễn phí SRT, VTT, ASS | GladOffice",
-  "description": "Sửa, căn thời gian, kiểm tra và chuyển đổi phụ đề ngay trong trình duyệt. Mở SRT, WebVTT, ASS, SBV, TTML, LRC, liên kết video và chỉnh thời gian. Không tải lên.",
+  "description": "Sửa, căn thời gian, kiểm tra và chuyển đổi phụ đề ngay trong trình duyệt. Mở SRT, WebVTT, ASS, SBV, TTML, LRC, liên kết video và chỉnh thời gian. Không tải lên, không cần tài khoản.",
   "h1": "Sửa và căn thời gian phụ đề bên cạnh video",
   "lead": "Sửa nội dung, dịch hoặc co giãn thời gian, tìm các đoạn quá nhanh hoặc chồng lên nhau, rồi lưu tệp sang định dạng phụ đề khác.",
   "fan": ["vtt", "ass", "srt", "lrc"],

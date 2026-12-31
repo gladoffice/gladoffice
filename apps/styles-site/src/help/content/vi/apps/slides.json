@@ -92,7 +92,7 @@
     {
       "glyph": "mic",
       "title": "Ghi lại bài nói của bạn",
-      "text": "Trình chiếu › **Ghi lại…** ghi giọng nói của bạn trong khi trình bày, và cả hình từ camera nếu bạn chọn **Camera**. Bản ghi được giữ trong bản trình bày: phát lại, ghi lại riêng một trang chiếu, xuất thành video, hoặc mở dưới dạng video để sửa. Khi lưu thành `.pptx`, nó trở thành lời tường thuật riêng của PowerPoint kèm thời gian từng trang chiếu."
+      "text": "Trình chiếu › **Ghi lại…** ghi giọng nói của bạn trong khi trình bày, và cả hình từ camera nếu bạn chọn **Máy quay**. Bản ghi được giữ trong bản trình bày: phát lại, ghi lại riêng một trang chiếu, xuất thành video, hoặc mở dưới dạng video để sửa. Khi lưu thành `.pptx`, nó trở thành lời tường thuật riêng của PowerPoint kèm thời gian từng trang chiếu."
     },
     {
       "glyph": "monitor-smartphone",
