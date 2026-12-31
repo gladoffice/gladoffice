@@ -34,18 +34,24 @@
       "text": "Een inhoudsopgave met Kop 1 en Kop 2."
     },
     {
-      "text": "De eerste afbeelding als omslag als die vóór alle tekst staat."
+      "text": "De eerste afbeelding als omslag als die vóór alle tekst staat. Een voorblad uit Invoegen › Voorblad wordt een eigen pagina."
     },
     {
       "text": "Alinea's, lijsten, tabellen, nadruk, afbeeldingen en weblinks."
     },
     {
-      "text": "De taal van het boek, herkend uit de tekst. De titel is de bestandsnaam."
+      "text": "De titel, auteurs en taal uit de eigenschappen van het document. Zonder titel krijgt het boek de bestandsnaam en zonder taal leidt de app die af uit de tekst."
+    },
+    {
+      "text": "Voetnoten en eindnoten, gekoppeld aan hun tekens. Veel e-readers tonen ze ter plekke."
+    },
+    {
+      "text": "Bijgehouden wijzigingen alsof je ze had geaccepteerd."
     }
   ],
   "changes": [
     {
-      "text": "Pagina's, kopteksten, voetteksten en paginanummers bestaan niet in een boek met aanpasbare tekstindeling. De reader deelt de pagina's in."
+      "text": "Pagina's, kopteksten, voetteksten en paginanummers bestaan niet in een boek met aanpasbare tekstindeling. De reader deelt de pagina's in. Ook opmerkingen en verborgen tekst blijven weg, en een melding na de export noemt wat is weggelaten."
     },
     {
       "text": "Links naar andere bestanden op je computer worden verwijderd. Alleen web-, e-mail- en interne boeklinks blijven behouden."
@@ -65,14 +71,14 @@
     {
       "h2": "EPUB met Bulkconversie",
       "paragraphs": [
-        "Bulkconversie maakt hetzelfde type boek van meerdere Word-bestanden, met één verschil: de eerste kop wordt de boektitel. Alleen als er geen kop is, wordt de bestandsnaam gebruikt. Schakel onder Instellingen › EPUB **Inhoudsopgave** uit als de inhoudsopgave alleen de hoofdstukken moet tonen."
+        "Bulkconversie maakt hetzelfde type boek van meerdere Word-bestanden, met één verschil: een document zonder titel in de eigenschappen wordt naar de eerste kop genoemd, en alleen naar het bestand als er geen kop is. Schakel onder Instellingen › EPUB **Inhoudsopgave** uit als de inhoudsopgave alleen de hoofdstukken moet tonen."
       ]
     }
   ],
   "faq": [
     {
       "q": "Komt de EPUB door winkelcontroles?",
-      "a": "De schrijver volgt de EPUB-structuurregels: het item `mimetype`, de container, pakketmetadata, een overeenkomend manifest en spine en de navigatie. Winkels kunnen meer vereisen, zoals een auteur."
+      "a": "De schrijver volgt de EPUB-structuurregels: het item `mimetype`, de container, pakketmetadata, een overeenkomend manifest en spine en de navigatie. Winkels kunnen meer vereisen, zoals een auteur: vul die in onder Bestand › Documenteigenschappen voordat je exporteert."
     }
   ],
   "related": [
