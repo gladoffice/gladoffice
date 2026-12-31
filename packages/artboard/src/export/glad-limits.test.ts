@@ -83,6 +83,8 @@ describe('an op takes no value the file does not keep', () => {
       ]),
       design('design'),
     ]
+    const deck = docs[1]!
+    deck.recording = { duration: 1000, slides: [{ page: deck.pages[0]!.id, at: 0 }] }
   })
   // what an op needs beside its required fields
   const more: Record<string, Op> = {
@@ -116,7 +118,7 @@ describe('an op takes no value the file does not keep', () => {
   }
   // these need an app, a library, a file or a document of their own
   const apart =
-    /^(importDesignMd|fixPositions|.*Model3d.*|.*Map.*|highlightCountries|addEquation|setEquation|removeBackground|tts|transcribeCaptions|.*Code|bulkCreate|editMasters|.*Layout|.*FlyThrough.*|arrangeBoards|.*LightField|.*AudioClip|setMediaClip|splitElement|addBlurredBackdrop|setAnimation|reorderAnimation|removeAnimation|.*Section|setQrCode|setSizing|removeRecording|ungroupElement)$/
+    /^(importDesignMd|fixPositions|.*Model3d.*|.*Map.*|highlightCountries|addEquation|setEquation|removeBackground|tts|transcribeCaptions|.*Code|bulkCreate|editMasters|.*Layout|.*FlyThrough.*|arrangeBoards|.*LightField|.*AudioClip|setMediaClip|splitElement|addBlurredBackdrop|setAnimation|reorderAnimation|removeAnimation|.*Section|setQrCode|setSizing|ungroupElement)$/
   const ids = (doc: ArtboardDocument) => [
     ...doc.pages[0]!.elements.map((el) => el.id),
     doc.captions?.cues[0]?.id ?? '',
