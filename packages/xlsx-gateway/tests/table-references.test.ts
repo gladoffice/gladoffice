@@ -18,6 +18,9 @@ it('a calculated name is written out where it means the same in every cell', () 
     '-Data!$B$1*(1+19%)',
     'SUM(Data!$A$1:$A$9)/COUNT(Data!$A:$A,Data!$B$2)',
     'SUM(Sales[Amount])*1.2',
+    '1E-4',
+    'MIN(Data!$A$1,100)',
+    'MAX(0,SUM(Data!$A$1:$A$9)-(1.5E+3+.5)*2)',
   ])
     expect(use(body), body).toBe(`(${body})*2`)
   for (const body of [
@@ -36,7 +39,13 @@ it('a calculated name is written out where it means the same in every cell', () 
   ])
     expect(use(body), body).toBe('AGGREGATE(0,0,1)*2')
   expect(use('Data!$A$1')).toBe('Rate*2')
-  expect(use('0.19', 'LET(Rate,2,Rate)')).toBe('LET(Rate,2,Rate)')
+  expect(use('ROUND(1.5,0)')).toBe('AGGREGATE(0,0,1)*2')
+  expect(use('0.19', '_xlfn.LET(_xlpm.rate,2,_xlpm.rate*Rate)')).toBe(
+    '_xlfn.LET(_xlpm.rate,2,_xlpm.rate*(0.19))',
+  )
+  // the engine cannot tell the two apart
+  expect(use('0.19', 'IFERROR(LET(Rate,2,Rate),0)')).toBe('AGGREGATE(0,0,1)')
+  expect(use('Data!$A$1', 'LET(Rate,2,Rate)')).toBe('LET(Rate,2,Rate)')
   expect(use('0.19', '"Rate"&Other')).toBe('"Rate"&Other')
 })
 

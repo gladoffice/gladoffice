@@ -964,7 +964,8 @@ keeps the computer's order after a conversion's region and after a DOM`;
     numbers in General or decimal formats and leading zeros in Text
     (`Tab-separated numbers pasted from plain text reopen as numbers`). Ribbon and keyboard paste
     keep empty cells at either end of the block. A cell in double quotes, as Excel and Google
-    Sheets write one with a line break, a tab or a quote, is one cell without them (`copiedRows`;
+    Sheets write one with a line break, a tab or a quote, is one cell without them, also alone (`"Hello"` pastes as
+    Hello, as [reported of Excel](https://www.libreoffice.org/bugzilla/show_bug.cgi?id=66483)) (`copiedRows`;
     `a quoted cell of plain text keeps its line breaks, tabs and quotes`). Excel's HTML number format
     takes precedence over the destination's numeric format (`00123` with `00000` keeps its zeros
     even over `0.00`). Where regions read the text differently, Sheets uses the format outside
@@ -4259,8 +4260,9 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
     workbook scope. The CLI writes out a name of constants, fixed cells (`Data!$B$1`) and totals of
     fixed ranges or table columns in its calculation copy, never in the file. A name with a range
     anywhere else (Excel calculates a name as an array), a relative cell, another function or
-    another name is not computed, and `IFERROR` around it gives no value either. A formula with LET
-    or LAMBDA, which may give a name a meaning of its own, stays as it is. A named formula the
+    another name is not computed, and `IFERROR` around it gives no value either; nor is a formula
+    whose LET or LAMBDA gives such a name a meaning of its own (`namedFormulas`, for the calculation
+    and for the list of the cells a formula reads). A named formula the
     engine cannot compute leaves no old result behind, as the data under it may have changed.
     Acceptance: `an edit computes named table totals and leaves no old result of other names`,
     `an edit computes names that calculate with constants, fixed cells and totals`, `a calculated

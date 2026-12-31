@@ -1031,7 +1031,15 @@ it('an edit computes named table totals and leaves no old result of other names'
 
 it('an edit computes names that calculate with constants, fixed cells and totals', async () => {
   const file = await book(tempDir(), [
-    ['Amount', '=A2*VatRate', '=Gross+1', '=ROUND(Share,2)', '=VatText&"!"', '=IFERROR(Doubled,0)'],
+    [
+      'Amount',
+      '=A2*VatRate',
+      '=Gross+1',
+      '=ROUND(Share,2)',
+      '=VatText&"!"',
+      '=IFERROR(Doubled,0)',
+      '=IFERROR(LET(x,2,x*VatRate),0)',
+    ],
     [10],
     [30],
   ])
@@ -1045,12 +1053,13 @@ it('an edit computes names that calculate with constants, fixed cells and totals
   await apply(file, [{ op: 'setCell', address: 'A2', value: 20 }])
   const saved = await cells(file, 'xl/worksheets/sheet1.xml')
   expect(saved.get('B1')?.formula).toBe('A2*VatRate')
-  const read = await run(['sheet', 'read', file, '--range', 'B1:E1', '--json'])
-  expect(read.json().detail.rows).toEqual([[4, 61, 0.4, 'VAT!']])
+  const read = await run(['sheet', 'read', file, '--range', 'B1:G1', '--json'])
+  expect(read.json().detail.rows).toEqual([[4, 61, 0.4, 'VAT!', '#NAME?', 0.4]])
   // F1's name holds a range outside a total: no result, not the 0 of its IFERROR
-  const asked = new Map([['table', [1, 5].map((column) => ({ row: 0, column }))]])
-  const found = (await computeFormulaCells(file, asked)).get('table')
-  expect([...found!.keys()]).toEqual(['0|1'])
+  const asked = new Map([['table', [1, 2, 3, 4, 5, 6].map((column) => ({ row: 0, column }))]])
+  const found = (await computeFormulaCells(file, asked)).get('table')!
+  const counts = [1, 2, 3, 4, 5, 6].map((column) => !!found.get(`0|${column}`))
+  expect(counts).toEqual([true, true, true, true, false, true])
 })
 
 it('sheet read names held 3D cells and keeps stored results', async () => {

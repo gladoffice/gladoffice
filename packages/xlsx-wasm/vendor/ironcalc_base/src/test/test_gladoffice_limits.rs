@@ -899,6 +899,9 @@ fn excel_array_aggregate() {
         ("=AGGREGATE(17,6,C1:C4/(B1:B4=\"a\"),4)", "7"),
         ("=AGGREGATE(14,6,C1:C5*1,1)", "9"),
         ("=AGGREGATE(14,6,{3,8,5},2)", "5"),
+        // text counts in arithmetic as it does outside an array
+        ("=AGGREGATE(14,6,{\" 9 \",4}*1,1)", "9"),
+        ("=AGGREGATE(14,6,{\"50%\",\"x\"}+{0,0},1)", "0.5"),
         ("=AGGREGATE(14,6,SEQUENCE(4),1)", "4"),
         ("=AGGREGATE(14,6,C1:C4/(B1:B4=\"a\"),4)", "#NUM!"),
         ("=AGGREGATE(14,6,C1:C4/(B1:B4=\"z\"),1)", "#NUM!"),

@@ -204,12 +204,20 @@ function readsAlikeAnywhere(body: string): boolean {
     if (!ends.every((cell) => /^(?:\$[A-Z]+)?(?:\$\d+)?$/i.test(cell) && cell)) return false
     plain = plain.slice(0, start) + (ends.length > 1 ? '?' : '1') + plain.slice(end)
   }
-  return /^(?:[\d.\s+\-*/^&%=<>()]|TRUE|FALSE|"")+$/i.test(
-    plain
-      .replace(/"[^"]*"/g, '""')
-      .replace(/\b(?:SUM|AVERAGE|COUNT|COUNTA|MIN|MAX)\(\s*[?1](?:\s*,\s*[?1])*\s*\)/gi, '1'),
-  )
+  // each value, total and pair of brackets becomes 1, from the inside out, until nothing changes
+  plain = plain.replace(/"[^"]*"|\b(?:TRUE|FALSE)\b|(?:\d+\.?\d*|\.\d+)(?:E[+-]?\d+)?/gi, '1')
+  for (let before = ''; before !== plain;) {
+    before = plain
+    plain = plain.replace(CALCULATED, '1')
+  }
+  return ONE_VALUE.test(plain)
 }
+const VALUE = String.raw`[1\s+\-*/^&%=<>]+`
+const ONE_VALUE = new RegExp(`^${VALUE}$`)
+const CALCULATED = new RegExp(
+  String.raw`\b(?:SUM|AVERAGE|COUNTA?|MIN|MAX)\((?:\?|${VALUE})(?:,(?:\?|${VALUE}))*\)|(?<![\p{L}\p{N}_.])\(${VALUE}\)`,
+  'giu',
+)
 
 /** The engine leaves this to Excel, and with it the whole formula around it: `IFERROR` would make
  *  a value of the `#NAME?` that it has for a name it does not know. */
@@ -232,16 +240,17 @@ export function namedFormulas(
     definitions.set((scope + '!' + name).toLowerCase(), value)
   }
   if (!definitions.size) return
+  const written = (name: string, sheet: string) =>
+    definitions.get(`${sheet}!${name}`.toLowerCase()) ?? definitions.get(`!${name}`.toLowerCase())
   return (formula: string, home: string) => {
-    // LET may give a workbook's name a meaning of its own
-    if (LET_OR_LAMBDA.test(formula)) return formula
+    // a name that LET or LAMBDA gives too means one thing here and another there
+    if (variablesOf(formula).some(({ names }) => [...names].some((name) => written(name, home))))
+      return NOT_COMPUTED
     return editSheetReferences(
       formula,
       ({ name, qualifier, external, end }) => {
         if (!name || external || /^\s*\(/.test(formula.slice(end))) return
-        const local = ((qualifier?.first ?? home) + '!' + name).toLowerCase()
-        const key = definitions.has(local) ? local : '!' + name.toLowerCase()
-        return definitions.get(key) || undefined
+        return written(name, qualifier?.first ?? home) || undefined
       },
       true,
     )
