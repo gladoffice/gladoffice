@@ -15,7 +15,14 @@ import {
   type DiagramOp,
   type NodeGeometry,
 } from '@gladoffice/diagram-core'
-import type { CanvasElement, GroupElement, ImageElement, ShapeElement, TextElement } from '../types'
+import type {
+  CanvasElement,
+  GroupElement,
+  ImageElement,
+  LineElement,
+  ShapeElement,
+  TextElement,
+} from '../types'
 import { uid } from '../utils/id'
 import { createImage, createLine, createShape, createText } from '../utils/factory'
 import { replaceRange } from '../text/runs'
@@ -57,7 +64,12 @@ const SHAPE_IDS: Record<NodeGeometry, string> = {
   polygon: 'rect',
 }
 
-type Parts = { shape?: ShapeElement; text?: TextElement; picture?: ImageElement }
+type Parts = {
+  shape?: ShapeElement
+  text?: TextElement
+  picture?: ImageElement
+  line?: LineElement
+}
 
 /** each node's children, found by id through `diagramParts` (so z-order does not matter) */
 function partsOf(group: DiagramGroup): Map<string, Parts> {
@@ -70,6 +82,7 @@ function partsOf(group: DiagramGroup): Map<string, Parts> {
     if (c.type === 'shape') p.shape = c
     else if (c.type === 'text') p.text = c
     else if (c.type === 'image') p.picture = c
+    else if (c.type === 'line') p.line = c
     out.set(node, p)
   }
   return out
@@ -88,7 +101,18 @@ function retext(el: TextElement, text: string): void {
 }
 
 /** what a node's place and kind say of its children; the rest of an element is its look */
-const PLACED = new Set(['id', 'x', 'y', 'width', 'height', 'rotation', 'text', 'fontSize', 'src'])
+const PLACED = new Set([
+  'id',
+  'x',
+  'y',
+  'width',
+  'height',
+  'rotation',
+  'text',
+  'fontSize',
+  'src',
+  'connector',
+])
 /** what a new layout gives a child again */
 const LAYOUT_LOOK = new Set([
   'shapeId',
@@ -96,11 +120,45 @@ const LAYOUT_LOOK = new Set([
   'fill',
   'stroke',
   'strokeWidth',
+  'endCap',
   'color',
   'align',
   'fontFamily',
   'verticalAlign',
+  // a collapsed branch's: the new layout says again what it hides
+  'hidden',
 ])
+
+/**
+ * What a mind map or a flowchart draws; and after it, hidden, what its collapsed branches will
+ * draw, so that their own look is there when they open.
+ */
+function graphParts(
+  diagram: Diagram,
+  width: number,
+  height: number,
+  look: GraphLook,
+  idOf: (part: string, type: CanvasElement['type']) => string | undefined,
+): { el: CanvasElement; part: string }[] {
+  const drawn = graphChildren(diagram, width, height, look, idOf)
+  if (!diagram.nodes.some((n) => n.collapsed)) return drawn
+  const nodes = diagram.nodes.map(({ collapsed: _was, ...n }) => n)
+  const shown = new Map(drawn.map(({ el, part }) => [`${el.type} ${part}`, el.id]))
+  const parts = new Set(drawn.map(({ part }) => part))
+  const all = graphChildren(
+    { ...diagram, nodes },
+    width,
+    height,
+    look,
+    (part, type) => shown.get(`${type} ${part}`) ?? idOf(part, type),
+  )
+  return [
+    ...drawn,
+    ...all
+      .filter(({ part }) => part && !parts.has(part))
+      .map(({ el, part }) => ({ el: { ...el, hidden: true }, part })),
+  ]
+}
 
 /**
  * A mind map's or a flowchart's children (docs/spec/diagrams.md, Look): what the user changed
@@ -117,17 +175,24 @@ function drawGraph(
 ): { children: CanvasElement[]; parts: Record<string, string> } {
   const partOf = (part: string, type: string) => {
     const p = previous.get(part)
-    return p?.[type === 'image' ? 'picture' : (type as 'shape' | 'text')]
+    return p?.[type === 'image' ? 'picture' : (type as 'shape' | 'text' | 'line')]
   }
   const idOf = (part: string, type: string) => partOf(part, type)?.id
   const given = new Map(
-    was ? graphChildren(was, width, height, look, idOf).map(({ el }) => [el.id, el] as const) : [],
+    was ? graphParts(was, width, height, look, idOf).map(({ el }) => [el.id, el] as const) : [],
   )
   const parts: Record<string, string> = {}
-  const children = graphChildren(diagram, width, height, look, idOf).map(({ el, part }) => {
+  /** the widths the kept links have, by the layout's own for them */
+  const widths = new Map<number, Set<number>>()
+  const added: LineElement[] = []
+  const children = graphParts(diagram, width, height, look, idOf).map(({ el, part }) => {
     parts[el.id] = part
     const old = partOf(part, el.type)
-    if (!old) return el
+    if (!old) {
+      if (el.type === 'line') added.push(el)
+      return el
+    }
+    const usual = el.type === 'line' ? el.strokeWidth : 0
     const first = given.get(old.id) as unknown as Record<string, unknown> | undefined
     const own = Object.entries(old).filter(([key, value]) =>
       PLACED.has(key)
@@ -143,8 +208,15 @@ function drawGraph(
       next.text = old.text
       retext(next, text)
     }
+    if (next.type === 'line')
+      widths.set(usual, (widths.get(usual) ?? new Set()).add(next.strokeWidth))
     return next
   })
+  // a group made larger or smaller keeps its lines' widths: a new link is as wide as the others
+  for (const line of added) {
+    const same = widths.get(line.strokeWidth)
+    if (same?.size === 1) line.strokeWidth = [...same][0]!
+  }
   return { children, parts }
 }
 
@@ -266,6 +338,8 @@ function draw(
     el.y = Math.round(el.y)
     el.width = Math.max(1, Math.round(el.width))
     el.height = Math.max(1, Math.round(el.height))
+    // a mind map's or a flowchart's collapsed branch: there is none here
+    if (restyle) delete el.hidden
   }
   return { children, parts }
 }
@@ -334,8 +408,9 @@ export function editDiagram(group: DiagramGroup, op: DiagramOp, look: GraphLook 
   const previous = partsOf(group)
   const was = syncDiagramText(group)
   const { diagram, nodeId } = applyDiagramOp(was, op)
-  const restyle = op.op === 'setLayout'
-  if (restyle) group.name = nameOf(op.layout)
+  // an outline in Mermaid's text brings its layout
+  const restyle = op.op === 'setLayout' || diagram.layout !== was.layout
+  if (restyle) group.name = nameOf(diagram.layout)
   const { width, height } = group
   const { children, parts } = isGraphLayout(diagram.layout)
     ? drawGraph(diagram, width, height, look, previous, restyle ? undefined : was)

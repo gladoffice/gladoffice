@@ -30,6 +30,7 @@ A reader of 6.0 opens a 6.1 file read-only, everything drawn in place, without t
 - The diagram layouts `mind-map`, `flowchart-down` and `flowchart-right` with a node's `kind`,
   `label` and `links`, and a connector's `bend`: where an elbow's middle segment crosses, as a
   share of the way ([glad.md](glad.md), A diagram).
+- A diagram node's `collapsed` and the part `more:<node>`: a branch that is not drawn (2026-12-31).
 
 - A media element's `clip.still`: it stands still over its scene's transition
   ([video.md](../spec/video.md), 11).

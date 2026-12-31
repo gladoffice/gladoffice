@@ -3,6 +3,7 @@ import { expect } from 'vitest'
 import {
   layoutDiagram,
   layoutGraph,
+  shownNodes,
   type Diagram,
   type DiagramLayoutResult,
   type Rect,
@@ -27,7 +28,7 @@ export function checkGraph(d: Diagram, W: number, H: number) {
   const out = layoutGraph(d, W, H)
   const box = { x: 0, y: 0, width: W, height: H }
   const where = `${d.layout} of ${d.nodes.length} in ${W} x ${H}`
-  expect(out.boxes.map((b) => b.node.id)).toEqual(d.nodes.map((n) => n.id))
+  expect(out.boxes.map((b) => b.node.id)).toEqual(shownNodes(d.nodes).nodes.map((n) => n.id))
   const all = [...out.boxes, ...out.labels]
   all.forEach((a, i) => {
     inside(a, box, where)

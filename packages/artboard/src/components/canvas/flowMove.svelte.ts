@@ -17,6 +17,14 @@ import { dropTarget, inside, type FlowBox, type FlowLine, type FlowSpec } from '
 /** the insertion line shown while dragging (page px), drawn by the canvas */
 export const flowMove = $state({ line: null as FlowLine | null })
 
+/** the element a mind map's or a flowchart's branch would land under (docs/spec/diagrams.md, Moving
+ * a branch), with the selection it is carried in: another selection puts it back */
+let onto = $state.raw<{ selection: readonly string[]; id: string } | null>(null)
+export const branchTarget = () => (onto?.selection === editor.selection ? onto.id : null)
+export const showBranchTarget = (id: string | null) => {
+  onto = id ? { selection: editor.selection, id } : null
+}
+
 type Rect = { x: number; y: number; width: number; height: number }
 type Point = { x: number; y: number }
 

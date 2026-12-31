@@ -6,6 +6,7 @@ import { fitGraph, type Graph } from './graph'
 import { mindMap } from './mind-map'
 import {
   childIndexes,
+  shownNodes,
   subtreeEnd,
   type Diagram,
   type DiagramNode,
@@ -531,10 +532,13 @@ const LAYOUTS: Record<OfficeLayout, LayoutFn> = {
 }
 
 /** a mind map or a flowchart laid out in a `width` × `height` box at 0, 0 */
-export function layoutGraph({ layout, nodes }: Diagram, width: number, height: number): Graph {
+export function layoutGraph(diagram: Diagram, width: number, height: number): Graph {
   const [w, h] = [Math.max(1, width), Math.max(1, height)]
+  const { nodes, hides } = shownNodes(diagram.nodes)
   return fitGraph(
-    layout === 'mind-map' ? mindMap(nodes) : flowchart(nodes, layout === 'flowchart-right', w, h),
+    diagram.layout === 'mind-map'
+      ? mindMap(nodes, hides)
+      : flowchart(nodes, diagram.layout === 'flowchart-right', w, h, hides),
     w,
     h,
   )

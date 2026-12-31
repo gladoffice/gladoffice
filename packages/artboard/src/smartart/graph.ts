@@ -176,6 +176,12 @@ export function graphChildren(
       }),
       label.id,
     )
-  out.unshift(...graph.links.map((l) => ({ el: connector(l, shapes, look), part: '' })))
-  return out
+  return [
+    ...graph.links.map((link) => {
+      const el = connector(link, shapes, look)
+      el.id = idOf(link.id, 'line') ?? el.id
+      return { el, part: link.id }
+    }),
+    ...out,
+  ]
 }

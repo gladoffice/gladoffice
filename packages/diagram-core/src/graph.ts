@@ -23,6 +23,9 @@ export interface GraphBox extends Rect {
 }
 
 export interface GraphLink {
+  /** `line:<node>`, or `line:<node>><target>` for one that is not the link into its node; `''` for
+   * a second one between the same two (docs/spec/diagrams.md, Files) */
+  id: string
   from: string
   to: string
   fromSide: Side
@@ -39,7 +42,7 @@ export interface GraphLink {
 }
 
 export interface GraphLabel extends Rect {
-  /** `label:<node>` or `link:<node>><target>` (docs/spec/diagrams.md, Files) */
+  /** `label:<node>`, `link:<node>><target>` or `more:<node>` (docs/spec/diagrams.md, Files) */
   id: string
   text: string
   align: 'left' | 'center' | 'right'
@@ -60,6 +63,9 @@ export function sideOf(b: Rect, side: Side): Point {
 }
 
 const PICTURE = 2.6
+/** ems: a link's label, and a little air for lines and arrows on an edge */
+export const LABEL_FONT = 0.85
+const AIR = 0.15
 
 /** a node's box at 0, 0: as large as its text (and picture) and the space round them */
 export function boxFor(
@@ -103,6 +109,24 @@ export function boxFor(
   }
 }
 
+/** how many nodes the collapsed branch of `box` hides: beside it, or over its right corner */
+export function hiddenLabel(box: GraphBox, count: number, side: 'left' | 'right' | 'over') {
+  const text = `+${count}`
+  const size = textSize(text, 9)
+  const [width, height] = [size.width * LABEL_FONT, size.height * LABEL_FONT]
+  const over = side === 'over'
+  return {
+    id: `more:${box.node.id}`,
+    text,
+    x: side === 'left' ? box.x - AIR - width : box.x + box.width + (over ? -width : AIR),
+    y: over ? box.y - AIR - height : box.y + (box.height - height) / 2,
+    width,
+    height,
+    align: side === 'right' ? ('left' as const) : ('right' as const),
+    fontSize: LABEL_FONT,
+  }
+}
+
 const mirrorSide = (s: Side): Side => (s === LEFT ? RIGHT : s === RIGHT ? LEFT : s)
 
 function mirrored(g: Graph): Graph {
@@ -126,9 +150,8 @@ function mirrored(g: Graph): Graph {
   }
 }
 
-/** the drawing's outer box, with a little air for lines and arrows on its edge */
+/** the drawing's outer box */
 function boundsOf(g: Graph): Rect {
-  const AIR = 0.15
   let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity]
   const take = (x: number, y: number) => {
     x0 = Math.min(x0, x)

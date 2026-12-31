@@ -39,7 +39,13 @@ const KEYS = new Map<string, StringKey>([
   ['Start', 'ribbonSmartArtStart'],
   ['Decision', 'ribbonSmartArtDecision'],
   ['End', 'ribbonSmartArtEnd'],
+  ['Collapse branch', 'ribbonSmartArtCollapse'],
+  ['Open branch', 'ribbonSmartArtExpand'],
   ['Outline…', 'ribbonSmartArtOutline'],
+  ['Mermaid flowchart or mindmap text works here too.', 'ribbonSmartArtMermaid'],
+  ['Left out of the Mermaid text:', 'ribbonSmartArtMermaidLeft'],
+  ['Copy as Mermaid', 'ribbonSmartArtMermaidCopy'],
+  ['Copied', 'ribbonSmartArtMermaidCopied'],
 ])
 
 /** the shared components' `label`: an English name in the Docs language */

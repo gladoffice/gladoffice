@@ -3,20 +3,22 @@
      typed as text; its button is one undo step. -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { isFlowchart, type DiagramLayout } from '@gladoffice/diagram-core'
   import { isComposing } from '@gladoffice/ui/composing'
+  import DiagramMermaid from '@gladoffice/ui/svelte/DiagramMermaid.svelte'
   import { t } from '../../i18n'
   import Modal from '../ui/Modal.svelte'
 
   let {
     text,
-    flowchart,
+    layout,
     valid,
     onClose,
     onApply,
   }: {
     text: string
-    flowchart: boolean
-    /** false for more lines than a diagram holds */
+    layout: DiagramLayout
+    /** false for a text no diagram can be made of */
     valid: (text: string) => boolean
     onClose: () => void
     onApply: (text: string) => void
@@ -59,12 +61,13 @@
         apply()
       }}></textarea>
     <p id={hintId}>
-      {flowchart
+      {isFlowchart(layout)
         ? t(
             'One step a line; two spaces before a line make it an answer of the decision above. (Text) is a start or an end, a line that ends in ? is a decision, [Yes] before a text labels the arrow to it, and -> Text after it draws an arrow to that step.',
           )
         : t('One text a line. Two spaces before a line put it below the line above.')}
     </p>
+    <DiagramMermaid {layout} text={value} valid={allowed} label={(english) => t(english)} />
     <div class="gladoffice-dialog-actions">
       <button type="button" onclick={onClose} data-command="dialog.diagramOutline.Cancel"
         >{t('Cancel')}</button

@@ -8,6 +8,8 @@ import {
 } from '@gladoffice/diagram-core'
 import { editor } from '../store/editorStore.svelte'
 import { applyDesignOps } from '../agent/design-ops'
+import { summarize } from '../agent/element-summary'
+import { findMatches, replaceAll } from '../find/find'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import type {
   ArtboardDocument,
@@ -17,10 +19,12 @@ import type {
   TextElement,
 } from '../types'
 import { connectionSites, connectorEnds, connectorPath, routeConnectors } from '../utils/connectors'
-import { firstChild, moveTargets } from '../utils/deep-select'
+import { doubleClick, firstChild, moveTargets } from '../utils/deep-select'
 import { createDocument } from '../utils/factory'
 import { OFFICE_THEME } from '../utils/theme'
-import { diagramNode, diagramOf } from './find'
+import { branchTarget } from '../components/canvas/flowMove.svelte'
+import { takers } from './branch-move'
+import { diagramNode, diagramOf, type DiagramGroup } from './find'
 import { graphLook } from './graph'
 import { editSmartArt } from './panel'
 import { smartArt } from './smartart'
@@ -237,7 +241,185 @@ describe('mind maps and flowcharts on a page', () => {
     ])
   })
 
-  it('a drag on a node moves the diagram', () => {
+  it('a branch is carried to another node by keyboard in one step', () => {
+    add('mind-map', 'Root\n  A\n    a1\n  B\n  C')
+    const steps = editor.past.length
+    const outline = () => outlineText(group().diagram!)
+    const key = (k: string, init: KeyboardEventInit = {}) =>
+      diagramNode.key!(editor.selection[0]!, { key: k, ...init } as KeyboardEvent)
+    editor.select([text('n2').id])
+    expect(key('Enter', { altKey: true })).toBe(true)
+    expect(branchTarget()).toBe(shape('n1').id)
+    expect(key('ArrowDown')).toBe(true)
+    expect(branchTarget()).toBe(shape('n4').id)
+    expect(key('ArrowRight')).toBe(true)
+    expect(key('ArrowRight')).toBe(true)
+    expect(branchTarget()).toBe(shape('n5').id)
+    expect(key('Enter')).toBe(true)
+    expect(outline()).toBe('Root\n  B\n  C\n    A\n      a1')
+    expect(branchTarget()).toBeNull()
+    expect(editor.past.length).toBe(steps + 1)
+    // put back by another selection (Esc) and by any other key
+    expect(key('Enter', { altKey: true })).toBe(true)
+    editor.select([group().id])
+    expect(branchTarget()).toBeNull()
+    editor.select([text('n2').id])
+    expect(key('ArrowDown')).toBe(false)
+    editor.undo()
+    expect(outline()).toBe('Root\n  A\n    a1\n  B\n  C')
+  })
+
+  it('a collapsed branch keeps its own look and text', () => {
+    add('mind-map', 'Root\n  A\n    a1\n  B')
+    editor.updateElements([shape('n3').id], { fill: '#ffee00' })
+    const ids = [shape('n3').id, text('n3').id]
+    editor.select([text('n2').id])
+    const key = (init: Partial<KeyboardEvent>) =>
+      diagramNode.key!(editor.selection[0]!, init as KeyboardEvent)
+    expect(key({ key: '.', code: 'Period', altKey: true })).toBe(true)
+    expect(text('more:n2').text).toBe('+1')
+    expect([shape('n3').hidden, text('n3').hidden]).toEqual([true, true])
+    const visible = () => group().children.filter((c) => !c.hidden)
+    // three nodes, two links and the number
+    expect(visible()).toHaveLength(9)
+    act('add', 'n4')
+    expect(shape('n3')).toMatchObject({ hidden: true, fill: '#ffee00' })
+    // the number opens the branch and takes no text
+    const count = text('more:n2').id
+    expect(doubleClick(editor.page, count, null, [group().id])).toEqual({
+      kind: 'select',
+      id: count,
+    })
+    editor.select([count])
+    expect(key({ key: 'x' })).toBe(true)
+    expect(key({ key: 'Enter' })).toBe(true)
+    expect([shape('n3').id, text('n3').id]).toEqual(ids)
+    expect(shape('n3').fill).toBe('#ffee00')
+    expect(visible()).toHaveLength(group().children.length)
+    expect(of<TextElement>('text').some((t) => t.text === '+1')).toBe(false)
+    // a branch that was never opened survives a file
+    act('collapse', 'n2')
+    const g = parseGladOfficeFile(serializeDoc(editor.doc)).pages[0]!.elements[0] as GroupElement
+    expect(g.diagram).toEqual(plain(group().diagram))
+    expect(g.children.filter((c) => c.hidden)).toHaveLength(3)
+  })
+
+  it('a link keeps its own colour and width', () => {
+    const line = (part: string) =>
+      of<LineElement>('line').find((l) => group().diagramParts![l.id] === part)!
+    add('mind-map', 'Root\n  A\n    a1\n  B')
+    const was = line('line:n3')
+    editor.updateElements([was.id], { stroke: '#ff0000', strokeWidth: 9 })
+    act('add', 'n4')
+    act({ moveTo: 'n4' }, 'n3')
+    expect(line('line:n3')).toMatchObject({ id: was.id, stroke: '#ff0000', strokeWidth: 9 })
+    expect(line('line:n3').connector!.start!.id).toBe(shape('n4').id)
+    // the links nobody touched keep the layout's look
+    expect(line('line:n5').stroke).not.toBe('#ff0000')
+    // a line is of no node: the panel acts on the root, a drag moves the diagram
+    expect(diagramOf(editor.page.elements, was.id)!.nodeId).toBe('n1')
+    act('collapse', 'n4')
+    act('expand', 'n4')
+    expect(line('line:n3')).toMatchObject({ id: was.id, stroke: '#ff0000', strokeWidth: 9 })
+  })
+
+  it('a link that is not the way into a step keeps its look, and a new one is as wide', () => {
+    const line = (part: string) =>
+      of<LineElement>('line').find((l) => group().diagramParts![l.id] === part)!
+    add('flowchart-down', '(Start)\nPack\nGood? -> [No] Pack\n(End)')
+    editor.updateElements(
+      of<LineElement>('line').map((l) => l.id),
+      { strokeWidth: 7 },
+    )
+    editor.updateElements([line('line:n3>n2').id], { stroke: '#ff0000' })
+    act('add', 'n2')
+    expect(line('line:n3>n2')).toMatchObject({ stroke: '#ff0000', strokeWidth: 7 })
+    expect(of<LineElement>('line').map((l) => l.strokeWidth)).toEqual([7, 7, 7, 7, 7])
+    // another layout gives all its look
+    act({ layout: 'mind-map' }, 'n2')
+    expect(of<LineElement>('line').some((l) => l.endCap === 'triangle')).toBe(false)
+  })
+
+  it('another layout shows what was collapsed', () => {
+    const hidden = () => group().children.filter((c) => c.hidden).length
+    add('mind-map', 'Root\n  A\n    a1\n  B')
+    act({ picture: 'data:image/png;base64,AAAA' }, 'n3')
+    act('collapse', 'n2')
+    // the shape, the text, the picture and the link
+    expect(hidden()).toBe(4)
+    for (const layout of ['org-chart', 'basic-pyramid', 'vertical-bullet-list'] as const) {
+      act({ layout }, 'n1')
+      expect(hidden(), layout).toBe(0)
+      act({ layout: 'mind-map' }, 'n1')
+      expect(hidden()).toBe(4)
+    }
+    // out of the collapsed branch by a text that brings its layout
+    act({ outline: 'flowchart TD\nn1[Root] --> n2[A] --> n3[a1] --> n4[B]' }, 'n1')
+    expect(group().diagram!.layout).toBe('flowchart-down')
+    expect(hidden()).toBe(0)
+  })
+
+  it('a carried branch and a number of hidden nodes take no typing', () => {
+    add('mind-map', 'Root\n  A\n    a1\n  B')
+    const steps = editor.past.length
+    const key = (init: Partial<KeyboardEvent>) =>
+      diagramNode.key!(editor.selection[0]!, init as KeyboardEvent)
+    editor.select([text('n2').id])
+    for (const k of ['Delete', 'Backspace', 'Tab', 'x', 'X']) {
+      expect(key({ key: 'Enter', altKey: true })).toBe(true)
+      expect(key({ key: k, shiftKey: k === 'X' })).toBe(true)
+      expect(branchTarget()).toBeNull()
+    }
+    expect(editor.past.length).toBe(steps)
+    // a keyboard that types the full stop with Shift
+    expect(key({ key: '.', code: 'Comma', altKey: true, shiftKey: true })).toBe(true)
+    editor.select([text('more:n2').id])
+    expect(key({ key: 'X', shiftKey: true })).toBe(true)
+    expect(text('more:n2').text).toBe('+1')
+  })
+
+  it('Find and Replace pass over a collapsed branch', () => {
+    add('mind-map', 'Root\n  A\n    one\n  one')
+    expect(findMatches(editor.doc, 'one')).toHaveLength(2)
+    act('collapse', 'n2')
+    expect(findMatches(editor.doc, 'one').map((m) => m.id)).toEqual([text('n4').id])
+    const doc = plain(editor.doc)
+    expect(replaceAll(doc, 'one', 'two')).toBe(1)
+    expect((doc.pages[0]!.elements[0] as GroupElement).children).toContainEqual(
+      expect.objectContaining({ id: text('n3').id, text: 'one' }),
+    )
+  })
+
+  it('Mermaid text sets the layout and what is left out is named', () => {
+    const doc = createDocument({ width: 1000, height: 800 })
+    const page = doc.pages[0]!.id
+    const text = 'flowchart LR\nA([Go]) --> B{Good?}\nB -->|Yes| C\nB -->|No| A\nstyle A fill:#f00'
+    const made = applyDesignOps(doc, [
+      { op: 'addSmartArt', page, layout: 'mind-map', outline: text },
+    ])
+    if ('failure' in made) throw new Error(JSON.stringify(made.failure))
+    expect(made.records[0]).toMatchObject({ leftOut: ['style A fill:#f00'] })
+    const g = made.doc.pages[0]!.elements[0] as GroupElement
+    expect(g.diagram!.layout).toBe('flowchart-right')
+    expect(g.name).toBe('Flowchart, left to right')
+    expect(summarize(g).diagram!.mermaid).toContain('-->|"No"| n1')
+    const map = run(made.doc, [
+      { op: 'editSmartArt', id: g.id, action: 'setOutline', text: 'mindmap\n  Root\n    Good?' },
+    ]).pages[0]!.elements[0] as GroupElement
+    expect(map.diagram!.layout).toBe('mind-map')
+    expect(map.children.some((c) => c.type === 'line' && c.endCap === 'triangle')).toBe(false)
+  })
+
+  it('only nodes outside a branch can take it', () => {
+    add('mind-map', 'Root\n  A\n    a1\n  B')
+    expect(takers(group() as DiagramGroup, 'n2').map((t) => t.node)).toEqual(['n1', 'n4'])
+    // the last child of its parent is there already
+    expect(takers(group() as DiagramGroup, 'n4').map((t) => t.node)).toEqual(['n2', 'n3'])
+    // the root goes with its diagram
+    expect(takers(group() as DiagramGroup, 'n1')).toEqual([])
+  })
+
+  it('the arrow keys on a node move the diagram', () => {
     add('mind-map', 'Root\n  A')
     const { id } = text('n2')
     expect(moveTargets(editor.page, [id], id)).toEqual([group().id])

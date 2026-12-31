@@ -37,6 +37,7 @@ describe('SmartArt data part (docs/spec/smartart.md, SmartArt in opened files)',
       diagramFromData(xml.replace(/<a:ext uri="https:[\s\S]*?<\/a:ext>/, ''), 'process2'),
     ).toBe(null)
     const map = diagramFromText('mind-map', 'Root\n  A\n  B')
+    map.nodes[0]!.collapsed = true
     expect(diagramFromData(dataModelXml(map, 2, 'rId9'), 'hierarchy2')).toEqual(map)
   })
 })

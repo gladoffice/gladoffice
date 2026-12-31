@@ -485,7 +485,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
     name: 'edit_smart_art',
     description:
       'Edit a SmartArt diagram by its nodes, whose ids the block list shows. Ops, applied in order: ' +
-      '{op:"add", after?, text?, child?}, {op:"remove"|"promote"|"demote"|"moveUp"|"moveDown", id}, ' +
+      '{op:"add", after?, text?, child?}, {op:"remove"|"promote"|"demote"|"moveUp"|"moveDown", id}, {op:"move", id, to} (with all below it, last under to), {op:"collapse"|"expand", id} (a mind map’s or flowchart’s branch), ' +
       '{op:"setText", id, text}, {op:"setLayout", layout}, {op:"setPicture", id, picture} (a PNG, JPEG or GIF data:image URL, or null to remove), {op:"setKind", id, kind: "step"|"start"|"decision"|"end"}, {op:"setLabel", id, text} (on the link into the node), {op:"link", id, to, text?}, {op:"unlink", id, to}, {op:"setOutline", text}. A diagram read from Word is saved anew, drawn by our layout.',
     inputSchema: {
       type: 'object',

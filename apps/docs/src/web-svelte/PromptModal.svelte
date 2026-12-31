@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
-  import { onMount, untrack } from 'svelte'
+  import { onMount, untrack, type Snippet } from 'svelte'
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import type { PromptModalProps } from '../renderer/field-prompt-props'
@@ -27,6 +27,7 @@
     selectOnOpen = true,
     okKey = 'appOk',
     cancelKey = 'appCancel',
+    below,
   }: PromptModalProps & {
     lang: Lang
     inputLabel?: string
@@ -36,6 +37,8 @@
     selectOnOpen?: boolean
     okKey?: StringKey
     cancelKey?: StringKey
+    /** under the field, with what is typed and whether it can be submitted */
+    below?: Snippet<[string, boolean]>
   } = $props()
   let value = $state(untrack(() => initial))
   let finished = $state(false)
@@ -106,6 +109,7 @@
       />
     {/if}
   </label>
+  {@render below?.(value, allowed)}
   <div class="gladoffice-dialog-actions">
     <button type="button" onclick={close}>{translate(lang, cancelKey)}</button>
     <button type="button" class="gladoffice-dialog-primary" disabled={!allowed} onclick={submit}
