@@ -64,6 +64,13 @@ export function differences(a, b, path = '') {
   }
   const object = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
   if (object(a) && object(b)) {
+    // one type that became a choice is the first of the choices
+    if (b.anyOf && !a.anyOf) {
+      const shared = Object.entries(a).filter(([k]) => k in b)
+      const own = Object.entries(a).filter(([k]) => !(k in b))
+      const first = Object.fromEntries(own)
+      return differences({ ...Object.fromEntries(shared), anyOf: [first] }, b, path)
+    }
     const out = []
     for (const k of Object.keys(a))
       if (!(k in b)) out.push({ path: at(k), kind: 'removed', value: a[k] })
