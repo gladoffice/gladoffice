@@ -5,7 +5,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { importPptx } from '@gladoffice/pptx-artboard'
 import type { ArtboardDocument, ElementAnimation, MediaElement, Page } from '../types'
 import { effectsOf } from '../animation/effects'
-import { createDocument, createPage, createShape, createText } from '../utils/factory'
+import { createDocument, createImage, createPage, createText } from '../utils/factory'
 import { clipSlides, withSlideClips } from './pptx-clips'
 import { toPptx } from './pptx-file'
 

@@ -8,7 +8,7 @@ import { elementLivingPlan, livingStep } from '../animation/living'
 import { fnv1a } from '../animation/random'
 import { createMedia } from '../media/media'
 import { picturePixels, within } from '../utils/picture-pixels'
-import type { ArtboardDocument, CanvasElement, GroupElement, ImageElement } from '../types'
+import type { ArtboardDocument, CanvasElement, GroupElement, ImageElement, Page } from '../types'
 
 interface Clip {
   src: string
@@ -144,7 +144,7 @@ export async function withLivingVideos(doc: ArtboardDocument): Promise<ArtboardD
     }
     return out
   }
-  const pages = []
+  const pages: Page[] = []
   for (const page of doc.pages) pages.push({ ...page, elements: await each(page.elements) })
   return changed ? { ...doc, pages } : doc
 }
