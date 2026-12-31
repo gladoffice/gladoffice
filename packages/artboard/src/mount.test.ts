@@ -36,6 +36,7 @@ import { keepInTemplate } from './utils/take-template'
 import { halfEmMeasurer, posterTemplate } from './agent/test-deck'
 import { keepContent } from './keep/apply'
 import { createMedia } from './media/media'
+import { PPTX_MIME } from './export/formats'
 import { exportPdf } from './export/pdf'
 import { createChart } from './chart/data'
 import { loadChartRenderer } from './chart/render'
@@ -1058,6 +1059,55 @@ describe('saving and the unsaved state', () => {
     expect(saved).toEqual(JSON.parse(JSON.stringify(editor.documentNow)))
     expect(saved).not.toBe(editor.documentNow)
     expect(loaded.mock.calls[0]![0]).toEqual(saved)
+    handle.dispose()
+  })
+
+  it("a translated copy of a PowerPoint deck opens as a .pptx, and the deck's file stays", async () => {
+    const save = vi.fn(async () => ({ bytes: pptxStub('saved'), skipped: 0 }))
+    const saveCopy = vi.fn(async () => ({ bytes: pptxStub('copy'), skipped: 0 }))
+    const openNew = vi.fn()
+    const deck = {
+      ...createDocument({ width: 960, height: 540, name: 'Talk' }),
+      kind: 'deck' as const,
+    }
+    deck.pages[0]!.elements.push(createText({ text: 'Hello' }))
+    const ctx = context({
+      openNew,
+      askAi: async (ask) =>
+        JSON.stringify(
+          (JSON.parse((ask as { text: string }).text) as { id: string; text: string }[]).map(
+            (each) => ({ ...each, text: each.text.toUpperCase() }),
+          ),
+        ),
+      file: {
+        id: 'p1',
+        name: 'Talk.pptx',
+        bytes: pptxStub('opened'),
+        mimeType: PPTX_MIME,
+        lastModified: 0,
+      },
+      fromPptx: async () => ({
+        doc: deck,
+        report: { compat: [], items: [] },
+        loaded() {},
+        save,
+        saveCopy,
+      }),
+    })
+    const handle = await mountEditor(container(), ctx)
+    // jsdom loads no fonts
+    Object.assign(document.fonts, { load: async () => [] })
+    ui.dialog = 'translate'
+    flushSync()
+    const form = () => document.querySelector<HTMLFormElement>('.translate-document form')
+    await vi.waitFor(() => expect(form()).toBeTruthy())
+    form()!.requestSubmit()
+    await vi.waitFor(() => expect(openNew).toHaveBeenCalledOnce())
+    const file = openNew.mock.calls[0]![0] as OfficeFile
+    expect(file.name).toMatch(/^Talk-\w+\.pptx$/)
+    expect(file.mimeType).toBe(PPTX_MIME)
+    expect(saveCopy).toHaveBeenCalledOnce()
+    expect(save).not.toHaveBeenCalled()
     handle.dispose()
   })
 

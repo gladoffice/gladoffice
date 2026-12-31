@@ -21,9 +21,9 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 1457          |
 | pptx-ops     | `6f20ab6380`    | 106           |
 | pptx-render  | `6f20ab6380`    | 91            |
-| xlsx-gateway | `6f20ab6380`    | 3373          |
+| xlsx-gateway | `6f20ab6380`    | 3376          |
 | xlsx-engine  | `6f20ab6380`    | 7570          |
-| docx-engine  | `6f20ab6380`    | 4333          |
+| docx-engine  | `6f20ab6380`    | 4334          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -507,7 +507,8 @@ grows only its table`).
 - `src/gateway/xlsx-drawing-add.ts` (`resolveRelTarget`): a `..` above the root is dropped, as
   LibreOffice's files need. Test: apps/sheets/tests/xlsx-sheets.test.ts.
 - `src/gateway/xlsx-chart.ts`: calls our chart writers for axis units, secondary axes and trendlines
-  (`src/glad/chart-patch.ts`), moves a legend with its look, and
+  (`src/glad/chart-patch.ts`), moves a legend with its look, keeps an axis title's look when its
+  words change (`src/glad/chart-titles.ts`), and
   `src/glad/chart-labels.ts` where the type or stacking changes. Test: `tests/chart-labels.test.ts`.
 - `src/gateway/xlsx-chart.ts`, `src/gateway/xlsx-drawing-add.ts`, `src/domain/chart-visual.ts`,
   `src/shared/edit-schemas.ts`: a blank cell of a chart has no point in the file

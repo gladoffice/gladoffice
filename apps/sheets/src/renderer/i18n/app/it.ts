@@ -1207,6 +1207,7 @@ export const it = {
   appTranslate: 'Traduci',
   appGroupLanguage: 'Lingua',
   appTranslateTitle: "Traduci la selezione con l'AI",
+  appTranslateDocument: 'Translate document…',
   appNewCommentDetail: 'Aggiungi o modifica',
   appDeleteLabel: 'Elimina',
   appNoteAtSelection: 'Nota in corrispondenza della selezione',

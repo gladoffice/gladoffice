@@ -39,6 +39,10 @@ export const sheetCommand: CommandDef = {
       description: `read: only cells of one kind (${READ_WHERE.join(' | ')}) as { ref, value, formula }, no row grid`,
     },
     {
+      name: 'texts',
+      description: 'read: instead every text, for writeTexts',
+    },
+    {
       name: 'stats',
       description:
         'read: counts (non-empty, formulas, errors, numbers, text), used range and sheet list instead of the cells',

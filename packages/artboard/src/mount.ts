@@ -428,6 +428,8 @@ export async function mountEditor(
     : context.toPptx
   // every PowerPoint write embeds the fonts and carries the Info (a write onto the opened
   // file clears the Info the deck no longer has)
+  const { openNew } = context
+  const saveCopy = source?.saveCopy
   const toPptx: EditorConfig['toPptx'] = writePptx
     ? withFontsAndInfo(writePptx, !!source)
     : undefined
@@ -504,6 +506,10 @@ export async function mountEditor(
               : undefined,
           )
       : undefined,
+    onCreatePptx:
+      openNew && saveCopy
+        ? async (doc) => (await import('./pptx/copy')).openPptxCopy(doc, saveCopy, openNew)
+        : undefined,
     askAi: context.askAi,
     toPptx,
     saveExport: async (blob, name) =>

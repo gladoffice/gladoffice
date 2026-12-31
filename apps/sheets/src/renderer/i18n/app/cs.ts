@@ -1171,6 +1171,7 @@ export const cs = {
   appTranslate: 'Přeložit',
   appGroupLanguage: 'Jazyk',
   appTranslateTitle: 'Přeložit výběr pomocí AI',
+  appTranslateDocument: 'Translate document…',
   appNewCommentDetail: 'Přidat nebo upravit',
   appDeleteLabel: 'Odstranit',
   appNoteAtSelection: 'Poznámka u výběru',

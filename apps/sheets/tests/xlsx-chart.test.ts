@@ -398,6 +398,20 @@ describe('applyChartEdit axis titles', () => {
     )
   })
 
+  it('keeps the font and the turn of an axis title', () => {
+    const own = AXIS_CHART.replace(
+      /<c:title>[\s\S]*?<\/c:title>/,
+      '<c:title><c:tx><c:rich><a:bodyPr rot="-5400000"/><a:p><a:r><a:rPr b="1"/><a:t>old</a:t></a:r><a:r><a:t> axis</a:t></a:r></a:p></c:rich></c:tx></c:title>',
+    )
+    const xml = applyChartEdit(own, {
+      chartPath: 'xl/charts/chart1.xml',
+      axisTitles: { value: 'R&D' },
+    })
+    expect(xml).toContain(
+      '<a:bodyPr rot="-5400000"/><a:p><a:r><a:rPr b="1"/><a:t>R&amp;D</a:t></a:r><a:r><a:t></a:t></a:r></a:p>',
+    )
+  })
+
   it('replaces the value-axis title after gridlines and clears it on null', () => {
     const renamed = applyChartEdit(AXIS_CHART, {
       chartPath: 'xl/charts/chart1.xml',

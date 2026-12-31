@@ -11,8 +11,8 @@ import {
   type TranslatableText,
 } from '@gladoffice/i18n/translate-texts'
 import { RTL_CHAR } from '@gladoffice/platform/text-direction'
-import { Pkg } from './hidden-data/pkg'
-import { assertOfficeZip } from './office-zip'
+import { Pkg } from '@gladoffice/ooxml-repair/pkg'
+import { assertOfficeZip } from '@gladoffice/ooxml-repair/office-zip'
 import {
   append,
   attr,
@@ -30,7 +30,9 @@ import {
   touch,
   walk,
   type El,
-} from './xml'
+} from '@gladoffice/ooxml-repair/xml'
+
+import { chartLabels, writeChartLabels, type ChartLabel } from './office-chart-texts'
 
 type TextKind = 'docx' | 'pptx'
 
@@ -38,6 +40,8 @@ type TextKind = 'docx' | 'pptx'
 interface Wrap {
   open: () => string
   close: () => string
+  /** a content control has an id: words a translation puts apart from it stand beside it */
+  once?: boolean
 }
 
 /** A run of a paragraph: what stands around it, and its XML with its own or with another text. */
@@ -76,18 +80,48 @@ const PROOF =
 
 function unitsOf(parent: El, wraps: readonly Wrap[], link: boolean, lang: string): Unit[] {
   const units: Unit[] = []
+  const atom = (kid: El): Unit => ({
+    wraps,
+    xml: () => serialize(kid),
+    fixed: /(Start|End)$/.test(kid.name),
+  })
   for (const kid of children(parent)) {
     if (/^(w:pPr|a:pPr|a:endParaRPr|w:proofErr|w:smartTagPr)$/.test(kid.name)) continue
     if (kid.name === 'w:r' || kid.name === 'a:r') units.push(...runUnits(kid, wraps, link, lang))
+    else if (kid.name === 'w:sdt') units.push(...(controlUnits(kid, wraps, lang) ?? [atom(kid)]))
     else if (kid.name === 'w:smartTag') units.push(...unitsOf(kid, wraps, link, lang))
     else if (/^w:(hyperlink|ins|moveTo)$/.test(kid.name) && kid.close) {
       const wrap = { open: () => kid.open, close: () => kid.close }
       const inLink = link || kid.name === 'w:hyperlink'
       units.push(...unitsOf(kid, [...wraps, wrap], inLink, lang))
-    } else units.push({ wraps, xml: () => serialize(kid), fixed: /(Start|End)$/.test(kid.name) })
+    } else units.push(atom(kid))
   }
   return units
 }
+
+/**
+ * The words of a content control in a line; null for one that stays: locked, showing data, holding
+ * a choice (a date, a list), or of several texts, which a translation could tear in two.
+ */
+function controlUnits(control: El, wraps: readonly Wrap[], lang: string): Unit[] | null {
+  const content = child(control, 'w:sdtContent')
+  const settings = child(control, 'w:sdtPr')
+  if (!content || keepsItsText(control) || (settings && children(settings).some(isChoice)))
+    return null
+  const head = children(control).filter((el) => el !== content)
+  const wrap = {
+    open: () => control.open + head.map(serialize).join('') + content.open,
+    close: () => content.close + control.close,
+    once: true,
+  }
+  // like a link it is never left empty
+  const units = joined(unitsOf(content, [...wraps, wrap], true, lang))
+  return units.length === 1 && units[0]!.text !== undefined ? units : null
+}
+const isChoice = (el: El) =>
+  /:(?:bibliography|checkbox|citation|comboBox|date|docPart(?:List|Obj)|dropDownList|entityPicker|equation|group|picture|repeatingSection(?:Item)?)$/.test(
+    el.name,
+  )
 
 function runUnits(run: El, wraps: readonly Wrap[], link: boolean, lang: string): Unit[] {
   const tag = tagOf(run)
@@ -226,11 +260,17 @@ function joined(units: Unit[]): Unit[] {
 /** Units as XML, neighbours with the same elements around them inside one copy of these. */
 function written(units: readonly { wraps: readonly Wrap[]; xml(): string }[]): string {
   let out = ''
+  const used = new Set<Wrap>()
+  let around: Wrap[] = []
   units.forEach(({ wraps, xml }, i) => {
-    if (units[i - 1]?.wraps !== wraps) out += wraps.map((wrap) => wrap.open()).join('')
+    if (units[i - 1]?.wraps !== wraps) {
+      around = wraps.filter((wrap) => !wrap.once || !used.has(wrap))
+      for (const wrap of around) used.add(wrap)
+      out += around.map((wrap) => wrap.open()).join('')
+    }
     out += xml()
     if (units[i + 1]?.wraps !== wraps)
-      out += [...wraps]
+      out += around
         .reverse()
         .map((wrap) => wrap.close())
         .join('')
@@ -268,6 +308,7 @@ function storiesOf(pkg: Pkg, kind: TextKind): Story[] {
       ),
       ...pkg.targets(pkg.main, 'footnotes').map((part) => ({ part, place: 'footnote' as const })),
       ...pkg.targets(pkg.main, 'endnotes').map((part) => ({ part, place: 'endnote' as const })),
+      ...pkg.targets(pkg.main, 'comments').map((part) => ({ part, place: 'comment' as const })),
     ]
     return stories.flatMap((story) => [story, ...inside(story.part)])
   }
@@ -304,6 +345,13 @@ const keepsItsText = (el: El) => {
   )
 }
 
+/** a chart's categories and series names */
+interface Labels {
+  part: string
+  page?: number
+  labels: ChartLabel[]
+}
+
 interface AltText {
   el: El
   id: string
@@ -312,11 +360,15 @@ interface AltText {
   text: string
 }
 
+const inLine = (el: El) => up(el, (each) => /^w:(p|txbxContent)$/.test(each.name))?.name === 'w:p'
+
 function read(pkg: Pkg, kind: TextKind, lang: string) {
   const paragraphs: Paragraph[] = []
   const altTexts: AltText[] = []
   const roots = new Set<El>()
+  const charts: Labels[] = []
   let controls = false
+  let labelsStay = false
   for (const { part, place, page, copy } of storiesOf(pkg, kind)) {
     const root = pkg.xml(part)
     if (!root || roots.has(root)) continue
@@ -337,7 +389,7 @@ function read(pkg: Pkg, kind: TextKind, lang: string) {
         continue
       }
       if (el.name === 'w:sdt' && /\p{L}/u.test(textOf(el)))
-        controls ||= keepsItsText(el) || !!up(el, (each) => each.name === 'w:p')
+        controls ||= keepsItsText(el) || (inLine(el) && !controlUnits(el, [], lang))
       if (el.name !== 'w:p' && el.name !== 'a:p') continue
       const id = `${name}/${++count}`
       const box = up(el, (each) => each.name === 'w:txbxContent')
@@ -359,11 +411,16 @@ function read(pkg: Pkg, kind: TextKind, lang: string) {
         text: kept ? null : markedText(units),
       })
     }
+    if (place === 'chart') {
+      const labels = chartLabels(root, name)
+      labelsStay ||= !labels
+      charts.push({ part, page, labels: labels ?? [] })
+    }
   }
-  return { paragraphs, altTexts, controls, roots }
+  return { paragraphs, altTexts, charts, controls, labelsStay, roots }
 }
 
-const offered = ({ paragraphs, altTexts }: ReturnType<typeof read>): TranslatableText[] => [
+const offered = ({ paragraphs, altTexts, charts }: ReturnType<typeof read>): TranslatableText[] => [
   ...paragraphs.flatMap(({ id, place, page, units, copy, text }) =>
     copy || text === null
       ? []
@@ -376,6 +433,15 @@ const offered = ({ paragraphs, altTexts }: ReturnType<typeof read>): Translatabl
             runs: units.map(({ text, link, fixed }) => ({ text, link, fixed })),
           },
         ],
+  ),
+  ...charts.flatMap(({ page, labels }) =>
+    labels.flatMap(({ id, text }) => {
+      const marked = markedText([{ text }])
+      const place = 'chart' as const
+      return marked === null
+        ? []
+        : [{ id, place, ...(page ? { page } : {}), text: marked, runs: [{ text }] }]
+    }),
   ),
   ...altTexts.flatMap(({ id, page, text, copy }) =>
     copy
@@ -392,14 +458,17 @@ const offered = ({ paragraphs, altTexts }: ReturnType<typeof read>): Translatabl
   ),
 ]
 
-/** The file's texts in reading order; `controls`: it has content controls, which stay. */
+/**
+ * The file's texts in reading order; `controls`: it has content controls that stay, `labels`:
+ * charts whose categories and series names do.
+ */
 export async function officeTexts(
   bytes: Uint8Array,
   kind: TextKind,
-): Promise<{ texts: TranslatableText[]; controls: boolean }> {
+): Promise<{ texts: TranslatableText[]; controls: boolean; labels: boolean }> {
   await assertOfficeZip(bytes, kind)
   const found = read(Pkg.open(bytes), kind, 'en')
-  return { texts: offered(found), controls: found.controls }
+  return { texts: offered(found), controls: found.controls, labels: found.labelsStay }
 }
 
 /**
@@ -450,6 +519,13 @@ export async function writeOfficeTexts(
     const last = children(p).filter((el) => el.name === 'a:endParaRPr')
     p.kids = [...first, written(now), ...last]
     touch(p)
+  }
+  for (const { part, labels } of found.charts) {
+    const changes = labels.flatMap((label) => {
+      const text = parts.get(label.id)?.[0]?.text
+      return text === undefined || text === label.text ? [] : [{ label, text }]
+    })
+    if (changes.length) await writeChartLabels(pkg, part, labels, changes)
   }
   if (kind === 'docx') setLanguage(pkg, lang)
   return pkg.save(kind)
