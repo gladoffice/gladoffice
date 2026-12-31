@@ -252,17 +252,27 @@ ${fonts ? '<link rel="stylesheet" href="/fonts/fonts.css">\n' : ''}</head>
 const config = (site?: string) => `// @ts-check
 import { defineConfig } from 'astro/config'
 
-/** A post's link to another site opens in a new tab, as the designed pages' links do. */
-function externalLinks() {
-  /** @param {any} node */
-  const visit = (node) => {
-    if (node.tagName === 'a' && /^https?:/i.test(String(node.properties?.href ?? ''))) {
-      node.properties.target = '_blank'
-      node.properties.rel = ['noopener', 'noreferrer']
-    }
-    for (const child of node.children ?? []) visit(child)
-  }
-  return visit
+/** A post's link to another site opens in a new tab, as the designed pages' links do. It joins
+ * Astro's own Markdown processor, so the project needs no package besides Astro. */
+const externalLinks = {
+  name: 'external-links',
+  hooks: {
+    /** @param {any} options */
+    'astro:config:setup': ({ config }) => {
+      config.markdown.processor.options.hastPlugins?.push({
+        name: 'external-links',
+        element: {
+          filter: ['a'],
+          /** @param {any} link @param {any} page */
+          visit(link, page) {
+            if (!/^https?:/i.test(String(link.properties?.href ?? ''))) return
+            page.setProperty(link, 'target', '_blank')
+            page.setProperty(link, 'rel', ['noopener', 'noreferrer'])
+          },
+        },
+      })
+    },
+  },
 }
 
 export default defineConfig({
@@ -273,7 +283,7 @@ export default defineConfig({
   build: { format: 'preserve' },${site ? `\n  // the site's address: the feed's and the pages' full links\n  site: ${JSON.stringify(site)},` : ''}
   // the pages and their CSS stay exactly as exported
   compressHTML: false,
-  markdown: { rehypePlugins: [externalLinks] },
+  integrations: [externalLinks],
   vite: { build: { cssMinify: false } },
   devToolbar: { enabled: false },
 })
