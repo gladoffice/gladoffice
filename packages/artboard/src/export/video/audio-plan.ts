@@ -43,6 +43,12 @@ export interface PlannedSound {
   /** ms */
   fadeIn: number
   fadeOut: number
+  /**
+   * one part of a sound that stands still at pause points: ms of it played before this part
+   * and after it, so that its fades run over the parts as over one
+   */
+  before?: number
+  after?: number
   /** the source repeats to fill `duration` */
   loop: boolean
   /** a video clip may have no sound at all: one that cannot be read is not named */
@@ -144,7 +150,8 @@ function begun(s: PlannedSound): PlannedSound[] {
   const duration = s.duration === undefined ? undefined : s.duration + s.start
   if (duration !== undefined && duration <= 0) return []
   const offset = s.offset - s.start * (s.rate ?? 1)
-  return [{ ...s, start: 0, offset, fadeIn: 0, ...(duration !== undefined ? { duration } : {}) }]
+  const before = (s.before ?? 0) - s.start
+  return [{ ...s, start: 0, offset, before, ...(duration !== undefined ? { duration } : {}) }]
 }
 
 /**
@@ -216,8 +223,9 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
               offset: (clip?.offset ?? 0) + (span.offset + (part.from - span.from)) * rate,
               volume: el.volume ?? 1,
               loop: !!el.loop,
-              fadeIn: (part === parts[0] && clip?.fadeIn) || 0,
-              fadeOut: (part === parts.at(-1) && clip?.fadeOut) || 0,
+              fadeIn: clip?.fadeIn ?? 0,
+              fadeOut: clip?.fadeOut ?? 0,
+              ...(parts.length > 1 ? { before: part.from - a, after: span.to - part.to } : {}),
               ...(rate !== 1 ? { rate } : {}),
               ...(el.kind === 'video' ? { quiet: true as const } : {}),
             }),
