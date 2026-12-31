@@ -575,7 +575,9 @@ one at a time`.
   zoom drew an enlarged bitmap (a soft dive). Now each layer's picture is planned from the
   frames the export draws (every frame time of the page, through the same sampler):
   - **Extent:** a moving layer is captured over its own drawn box (the rendered nodes'
-    boxes, 64 px of overscan around them for shadows, strokes and glows), cut to the part
+    boxes, 64 px of overscan around them for shadows, strokes and glows; a stroke that
+    reaches farther out of its box widens it by its reach, 2026-12-31: a ring 1,700 px thick
+    round a dial was cut 26 px short of the page's edge), cut to the part
     any frame shows: the page mapped back through the layer's matrix at each frame, plus
     the overscan. A layer resting partly or wholly outside the page is captured in full
     where a camera or its own move brings it in; the background and still layers keep the
@@ -641,7 +643,9 @@ frame's scale`, `a text drawn from its glyphs is captured where its frames bring
 within the page cap, the largest zooms lowered first`, `a deep zoom held still is
 captured once`, `over the page cap, a change that falls on a frame is drawn on that
 frame`, `the frame beside a deep zoom is blurred along its own move`, `the frame times of a page are
-the ones the export draws`.
+the ones the export draws`, `a stroke that reaches past the overscan is captured whole`,
+    `layers waiting outside the page take no pixels from the ones on it`, `a layer without a
+picture is not drawn, its pieces are`.
 
   What one picture cannot carry (text segments and character strips, overlays, a style
   moved to its own value, a stroke drawn along its length that the compositor does not

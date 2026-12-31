@@ -16,8 +16,10 @@ import {
   OVERSCAN,
   PAGE_PIXELS,
   SHARP,
+  extentOf as capturedOf,
   planCapture,
   stretch,
+  strokeReach,
   type FrameOps,
   type Rect,
 } from './capture'
@@ -151,6 +153,29 @@ describe('planCapture', () => {
     expect(covers(plan.layers[1]!.rect, { x: 1700, y: 400, w: 600, h: 200 })).toBe(true)
     // its glyphs keep their own pictures: no deep zoom windows for them
     expect(plan.deep[1]).toEqual([])
+  })
+
+  it('a stroke that reaches past the overscan is captured whole', () => {
+    const style = {
+      stroke: 'rgb(8, 10, 34)',
+      strokeWidth: '1700px',
+      strokeLinejoin: 'round',
+      strokeMiterlimit: '4',
+      strokeLinecap: 'butt',
+    }
+    expect(strokeReach(style)).toBe(850)
+    expect(strokeReach({ ...style, stroke: 'none' })).toBe(0)
+    expect(strokeReach({ ...style, strokeLinejoin: 'miter' })).toBe(3400)
+    expect(strokeReach({ ...style, strokeLinecap: 'square' })).toBeCloseTo(850 * Math.SQRT2)
+    // a ring round a dial: its box starts 90 px into the page, its stroke covers the edge
+    const ring = { x: 90, y: -685, w: 2480, h: 2480 }
+    const extent = capturedOf([{ ...ring, reach: strokeReach(style) }])!
+    const frames: FrameOps[] = [{ local: 0, ops: [op(1, IDENTITY)] }]
+    const rect = planCapture(metaOf(1), frames, [null, extent], 1).layers[1]!.rect
+    expect(rect.x).toBeLessThanOrEqual(0)
+    expect(rect.x + rect.w).toBeGreaterThanOrEqual(W)
+    // a stroke inside the overscan leaves the picture where it is without it
+    expect(capturedOf([{ ...ring, reach: 40 }])).toEqual(capturedOf([ring]))
   })
 
   it('a layer never brought onto the page keeps only the part on the page', () => {

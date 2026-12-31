@@ -28,7 +28,7 @@ import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { LayerPictures, Picture } from './draw'
 import { IDENTITY, mul, pageOps, sampledAt, translate, type Mat, type PageMeta } from './scene'
 import { sampleTimeline } from '../../animation/sample'
-import { extentOf, planCapture, type Rect } from './capture'
+import { extentOf, planCapture, stretch, strokeReach, type Box, type Rect } from './capture'
 import { allSteps, boxOf, splitLayers } from './split'
 import { planTints, tintElement } from './tint'
 import { glyphLayout, scaledGlyphs, type GlyphLayout } from './glyphs'
@@ -579,7 +579,13 @@ export async function openPage(
     // ops, and each layer's rendered boxes at rest
     const rootBox = root.getBoundingClientRect()
     const px = width / (rootBox.width || width)
-    const boxes: Rect[][] = units.map(() => [])
+    const boxes: Box[][] = units.map(() => [])
+    // a node's box leaves its stroke out
+    const reachOf = (n: Element) => {
+      const own = n instanceof SVGGeometryElement ? strokeReach(getComputedStyle(n)) : 0
+      const m = own ? (n as SVGGeometryElement).getScreenCTM() : null
+      return m ? own * Math.max(1, stretch([m.a, m.b, m.c, m.d, 0, 0])) * px : own
+    }
     const measure = (i: number, node: Element) => {
       for (const n of [node, ...node.querySelectorAll('*')]) {
         const r = n.getBoundingClientRect()
@@ -588,6 +594,7 @@ export async function openPage(
           y: (r.top - rootBox.top) * px,
           w: r.width * px,
           h: r.height * px,
+          reach: reachOf(n),
         })
       }
     }
