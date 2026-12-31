@@ -4,6 +4,8 @@
   import { DataError } from '@gladoffice/site-content/entry'
   import type { Item } from '@gladoffice/site-content/config'
   import { tick } from 'svelte'
+  import '../i18n/en-late'
+  import { t as shellText } from '../i18n/runtime.svelte'
   import Entry from './Entry.svelte'
   import EntryList from './EntryList.svelte'
   import Library from './Media.svelte'
@@ -111,7 +113,7 @@
           </ul>
         {/if}
         <a class="other" href="#/content">{t('otherSite')}</a>
-        <a href="#/home">{t('backToHome')}</a>
+        <a href="#/home">{shellText('backToHome')}</a>
       </nav>
     {/if}
     <div class="view">
@@ -139,7 +141,7 @@
     <OpenSite {view} {failure} onopen={open} />
   {:else}
     <div class="view">
-      <a href="#/home">{t('backToHome')}</a>
+      <a href="#/home">{shellText('backToHome')}</a>
       <p role={failure ? 'alert' : 'status'} data-content-failure={failure ? '' : undefined}>
         {failure ?? t('opening')}
       </p>

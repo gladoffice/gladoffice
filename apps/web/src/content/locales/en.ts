@@ -2,7 +2,6 @@
 // The content of a published website (docs/spec/site-content.md, 1).
 export const en = {
   title: 'Website content',
-  backToHome: 'Back to Home',
   openTitle: 'Open a website',
   repository: 'Repository',
   token: 'GitHub token',
