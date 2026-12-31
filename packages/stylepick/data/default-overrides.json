@@ -24792,8 +24792,8 @@
     },
     "silent-film": {
       "charts": {
-        "to": "minimal",
-        "why": "Plain cream bars on the dark card."
+        "to": "thin-lines",
+        "why": "Fine cream lines and bars on the dark card."
       },
       "fonts": {
         "to": "old-standard-tt-source-sans-3",
@@ -24953,8 +24953,8 @@
     },
     "pencil-test": {
       "charts": {
-        "to": "minimal",
-        "why": "Thin drawn bars."
+        "to": "thin-lines",
+        "why": "Thin drawn lines and bars."
       },
       "fonts": {
         "to": "patrick-hand-source-sans-3",
@@ -25062,8 +25062,8 @@
     },
     "gyotaku": {
       "charts": {
-        "to": "minimal",
-        "why": "A little ink on empty paper."
+        "to": "thin-lines",
+        "why": "Fine ink lines on empty paper."
       },
       "fonts": {
         "to": "eb-garamond-public-sans",

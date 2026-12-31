@@ -306,7 +306,9 @@ Field names refer to `packages/artboard/src/types.ts`.
   of `ascii`, `wireframe`, `rave-flyer`, `led-matrix`, `cassette-futurism` and `net-art` (their
   swatches lead with a saturated screen green or amber); since 2026-12-30 also the dark grounds of
   `embroidered-frieze`, `pencil-test`, `knolling` and `gyotaku` (a dark blue of their own wool, pencil,
-  steel or ink instead of the deep red the rule makes) and the sepia main colour of `silent-film`. Test: `a rerun of the generator writes
+  steel or ink instead of the deep red the rule makes), the sepia main colour of `silent-film`, and
+  the accents of `inflatable-3d`, `embroidered-frieze` and `knolling` that were too pale for a chart
+  (below, Chart style). Test: `a rerun of the generator writes
 the committed palettes, hand-tuned roles included` (`packages/stylepick/tests/items-colour.test.ts`).
 - **Font pairing**: `{ heading, body, accent? }`, each `{ family, weight }`, plus
   `scripts: Record<Script, { heading, body }>` for zh-Hans, zh-Hant, ja, ko, arabic,
@@ -400,7 +402,11 @@ options enter in four visible steps, never a smooth fade (e-ink)`,
 - **Chart style**: `{ seriesRoles, lineWidth, barRadius, gridlines, gridRole, fontRole,
 fontSize, dataLabels, marker }`. `ChartData` today has `palette`, per-series colours,
   `fontFamily`, `color`, `gridlines` and `dataLabels`; line width, bar radius, gridline
-  colour, font size and marker need new fields (contract addendum).
+  colour, font size and marker need new fields (contract addendum). In a style added since
+  2026-12-30 every series colour reaches 3:1 on the light and on the dark page (WCAG's figure for
+  graphics), so its default chart style never uses `line` as a series role. Older styles are not
+  yet held to it. Test: `every series colour of … reaches 3:1 on its light and dark page`
+  (`packages/stylepick/tests/engine-icons-charts.test.ts`).
 - **Photo treatment**: `{ filters?: ImageFilters; recolor?: 'duotone-from-palette' |
 ImageRecolor }`, applied only with `photoColour`; `frame-only` has neither. Picture masks
   and borders are not here: they come from Shapes and frames and always apply.
