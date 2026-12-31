@@ -833,7 +833,7 @@ conversion did not look at the size of a `video` template):
 | `mobile-video`, `social-story`, `vertical-post` | 1080×1920                     | shell.md, blank formats; the conversion's Where they go (above) |
 | `youtube-thumbnail`                             | 1280×720                      | the conversion's Where they go (above)                          |
 | `mobile-app`                                    | 390×844                       | AUTHORING.md, Mobile apps                                       |
-| `website`                                       | 1440 wide, any height         | AUTHORING.md, Websites                                          |
+| `website`                                       | 1440×900 (the first screen)   | AUTHORING.md, Websites                                          |
 
 - **The check** (`categorySizeProblem` in `scripts/validate-core.mjs`, part of
   `validateTemplate`, so the CLI, the delivery import and the catalogue tests run it): an
@@ -846,8 +846,9 @@ conversion did not look at the size of a `video` template):
   lists the templates already in the library that break it and wait for the owner; the corpus
   pass of `templates.test.ts` fails unless the templates that break the rule are exactly the
   pending ones, so a fixed, moved or renamed one must leave the list.
-- **A website's top-level height** is not checked (width only): AUTHORING.md gives 1440×900,
-  the library has five sites at another top-level height (TODO.md).
+- **A website's top-level height** is its first screen, 900 (decision 2026-12-30); the pages
+  carry their own. Five older sites with another top-level height are in `SIZE_PENDING` until
+  the template repository changes that one number (TODO.md).
 - **Moving a template** to the category its size fits changes `category`, the id's category
   prefix (`quote-…`, `social-post-…`; an id keeps the `-gNNNNN` tail), the first tag (the
   category's id) and the files named by the id (`translations/<lang>/<id>.json`);
@@ -2279,9 +2280,11 @@ on the page, the template keeps none`). Before (2026-11-05) an imported deck's f
     less stays in the notes and is reported as `unplaced`, for the AI to place or name
     (`a design's content goes into a design template; a little overflow is reported, not a page`).
 - **Sections:** a website page is matched as a whole (its page role, else the best
-  fit above); inside it, content fills the slots in reading order, so the first
-  heading and body go to the template's first band. Matching `section` bands by their
-  kind waits for templates that carry them (none does yet).
+  fit above); inside it, what was in a band goes first to the template's band of the same
+  `section` kind, whatever its place on the page (2026-12-30): each item, in reading order,
+  to a free slot of its own or a related role there. Bands of a kind the template does not
+  have, and what their band had no slot for, then fill the free slots in reading order, as
+  does the content of a page without bands.
 - **Preview:** the library's cards show each template as it is, its first page with its
   own sample content (owner decision, 2026-10-31). The preview page opened from an editor
   (owner decision, 2026-12-05: the switch moved there from the Templates panel) has a
@@ -2301,7 +2304,8 @@ on the page, the template keeps none`). Before (2026-11-05) an imported deck's f
   `packages/templates/src/keep-copies.integration.test.ts`,
   `e2e/web/slides-keep-content.spec.ts`, `e2e/web/design-keep-content.spec.ts`):
   `a design keeps its content in a design template`, `a write-in line stays the
-template's design`, `a website page takes the template
+template's design`, `what was in a website band goes to the
+template's band of the same kind`, `a website page takes the template
 page with its own role`, `text with no slot in a design goes to a new page`, `a
 website page grows to hold the text with no slot`, `a fixed page shrinks the text with
 no slot`, the tests of `keep/samples.test.ts` (Samples, Nothing is lost) and, with random

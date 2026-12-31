@@ -233,6 +233,7 @@ export default {
     'Выберите один или несколько форматов. Для каждого будет создана отдельная копия с перекомпонованными элементами — этот дизайн останется без изменений.',
   W: 'Ш',
   H: 'В',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)':
     'Перекомпоновать элементы под размер (без растягивания)',
   Resize: 'Изменить размер',
@@ -807,6 +808,9 @@ export default {
   'More rows and columns…': 'Больше строк и столбцов…',
   'Number of columns': 'Число столбцов',
   'Number of rows': 'Число строк',
+  'Hide page': 'Hide page',
+  'Show page': 'Show page',
+  'Hidden page': 'Hidden page',
   'Hide slide': 'Скрыть слайд',
   'Show slide': 'Показать слайд',
   'Hidden slide': 'Скрытый слайд',
@@ -2207,6 +2211,8 @@ export default {
   'Loops anywhere, no sound': 'Повторяется везде, без звука',
   'HyperFrames (HTML)': 'Проект HyperFrames (HTML)',
   'A composition to render as video': 'Композиция для рендера в видео',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'Экспортировано. Часть движения остаётся в конечном состоянии: {elements}',
   'Remotion project (.zip)': 'Проект Remotion (.zip)',

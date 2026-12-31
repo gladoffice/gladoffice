@@ -231,6 +231,7 @@ export default {
     'בחר פורמט אחד או יותר. כל פורמט מקבל עותק משלו, עם פריסה שעוצבה מחדש כך שתתאים — העיצוב הזה יישאר כפי שהוא.',
   W: 'רוחב',
   H: 'גובה',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'סידור מחדש של האלמנטים להתאמה (ללא מתיחה)',
   Resize: 'שינוי גודל',
   'Create copies ({count})': 'יצירת עותקים ({count})',
@@ -798,6 +799,9 @@ export default {
   'More rows and columns…': 'שורות ועמודות נוספות…',
   'Number of columns': 'מספר עמודות',
   'Number of rows': 'מספר שורות',
+  'Hide page': 'Hide page',
+  'Show page': 'Show page',
+  'Hidden page': 'Hidden page',
   'Hide slide': 'הסתרת שקופית',
   'Show slide': 'הצגת שקופית',
   'Hidden slide': 'שקופית מוסתרת',
@@ -2154,6 +2158,8 @@ export default {
   'Loops anywhere, no sound': 'מתנגן בלולאה בכל מקום, ללא קול',
   'HyperFrames (HTML)': 'ייצוא HyperFrames (HTML)',
   'A composition to render as video': 'קומפוזיציה לעיבוד כסרטון',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'הייצוא הושלם. חלק מהתנועות נשארות במצבן הסופי: {elements}',
   'Remotion project (.zip)': 'פרויקט Remotion (.zip)',

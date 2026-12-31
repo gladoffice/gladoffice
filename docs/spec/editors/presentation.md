@@ -38,10 +38,15 @@ Part of [editors.md](../editors.md).
   the current size closes Resize without a change or a success notice (`untouched slide settings`,
   `resize offers design sizes in a design, slide sizes in a deck and nothing on a website or app`,
   `a design never offers a video size`).
-  "Scale content" lays a design out again: each object keeps its edge or the middle. A deck's
-  slides follow PowerPoint's Ensure Fit instead (2026-12-26): the content is one piece,
-  scaled by one factor to fit and centred, and only a full-page background picture or box fills
-  the new page. The same holds for a resized copy of a deck and a slide pasted into a deck of
+  "Scale the content to fit" is on: each page is one drawing, as PowerPoint's Ensure Fit (a
+  deck since 2026-12-26, a design and a video by decision 2026-12-31): scaled by one factor to
+  fit and centred, and only a full-page background picture or box fills the new page; motion
+  paths, keyframes and picture tiles scale with it, however the page is resized (`motion, tiles and
+pen strokes stay with the drawing`). In a
+  design or video, "Re-lay-out elements to fit", off, lays the page out again instead: each
+  object keeps its edge or the middle (`Resize scales the page as one drawing, and lays it out
+again only when asked`). Switched off, scaling leaves the content where it is. Resized copies of a
+  design are laid out again, as their text says. The deck's rule also holds for a resized copy of a deck and a slide pasted into a deck of
   another size (`a deck's slides move as one piece, centred, and only a full-page background
 fills the new page`; the deck's masters, layouts and guides move with its slides, on the canvas
   and in the saved file: `a deck's masters, layouts and guides move with its slides`, `a resized

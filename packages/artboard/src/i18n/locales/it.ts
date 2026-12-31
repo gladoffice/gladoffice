@@ -233,6 +233,7 @@ export default {
     'Scegli uno o più formati. Ognuno ottiene una propria copia, con il layout adattato — questo design rimane invariato.',
   W: 'L',
   H: 'A',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)':
     'Adatta il layout degli elementi (senza deformarli)',
   Resize: 'Ridimensiona',
@@ -809,6 +810,9 @@ export default {
   'More rows and columns…': 'Altre righe e colonne…',
   'Number of columns': 'Numero di colonne',
   'Number of rows': 'Numero di righe',
+  'Hide page': 'Hide page',
+  'Show page': 'Show page',
+  'Hidden page': 'Hidden page',
   'Hide slide': 'Nascondi diapositiva',
   'Show slide': 'Mostra diapositiva',
   'Hidden slide': 'Diapositiva nascosta',
@@ -2227,6 +2231,8 @@ export default {
   'Loops anywhere, no sound': 'Si ripete ovunque, senza audio',
   'HyperFrames (HTML)': 'HyperFrames (HTML)',
   'A composition to render as video': 'Una composizione da renderizzare come video',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'Esportato. Alcuni movimenti restano allo stato finale: {elements}',
   'Remotion project (.zip)': 'Progetto Remotion (.zip)',

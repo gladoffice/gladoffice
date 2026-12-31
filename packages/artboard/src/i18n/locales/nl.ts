@@ -234,6 +234,7 @@ export default {
     'Kies een of meer formaten. Elk krijgt een eigen kopie met opnieuw ingedeelde elementen — dit ontwerp blijft ongewijzigd.',
   W: 'B',
   H: 'H',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'Elementen opnieuw indelen (zonder uitrekken)',
   Resize: 'Formaat aanpassen',
   'Create copies ({count})': 'Kopieën maken ({count})',
@@ -810,6 +811,9 @@ export default {
   'More rows and columns…': 'Meer rijen en kolommen…',
   'Number of columns': 'Aantal kolommen',
   'Number of rows': 'Aantal rijen',
+  'Hide page': 'Hide page',
+  'Show page': 'Show page',
+  'Hidden page': 'Hidden page',
   'Hide slide': 'Dia verbergen',
   'Show slide': 'Dia weergeven',
   'Hidden slide': 'Verborgen dia',
@@ -2219,6 +2223,8 @@ export default {
   'Loops anywhere, no sound': 'Herhaalt overal, zonder geluid',
   'HyperFrames (HTML)': 'HyperFrames (HTML)',
   'A composition to render as video': 'Een compositie die als video wordt gerenderd',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'Geëxporteerd. Sommige bewegingen blijven in hun eindstand: {elements}',
   'Remotion project (.zip)': 'Remotion-project (.zip)',

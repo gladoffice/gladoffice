@@ -3,7 +3,7 @@
 // Resize and Bulk create as the user drives them (docs/spec/editors.md, Resize; Bulk
 // create): the size typed is the size the design gets, and Bulk create's toast Undo takes
 // the new pages back.
-import { fireEvent, render } from '@testing-library/svelte'
+import { cleanup, fireEvent, render } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
 import { encodeText } from '@gladoffice/platform/text-legacy'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -81,10 +81,27 @@ it('W and H are kept within 50 and 8000 px', async () => {
   expect([editor.doc.width, editor.doc.height]).toEqual([8000, 50])
 })
 
-it('Resize without re-lay-out keeps the elements where they were', async () => {
+it('Resize scales the page as one drawing, and lays it out again only when asked', async () => {
+  const place = async (again: boolean) => {
+    await openResize()
+    await type(field('W'), '2000')
+    if (again) await fireEvent.click(button('dialog.resize.Re-lay-out elements to fit')!)
+    await fireEvent.click(button('dialog.resize.Resize')!)
+    const { x, y } = editor.doc.pages[0]!.elements[0]!
+    cleanup()
+    return [x, y]
+  }
+  // the page twice as wide: the drawing in its middle, or the shape at its own edge
+  expect(await place(false)).toEqual([600, 100])
+  expect(await place(true)).toEqual([100, 100])
+  expect(await place(false)).toEqual([600, 100])
+})
+
+it('Resize without scaling keeps the elements where they were', async () => {
   await openResize()
   await type(field('W'), '2000')
-  await fireEvent.click(button('dialog.resize.Re-lay-out elements to fit')!)
+  await fireEvent.click(button('dialog.resize.Scale the content to fit')!)
+  expect(button('dialog.resize.Re-lay-out elements to fit')).toBeUndefined()
   await fireEvent.click(button('dialog.resize.Resize')!)
   expect(editor.doc.width).toBe(2000)
   expect(editor.doc.pages[0]!.elements[0]).toMatchObject({

@@ -231,6 +231,7 @@ export default {
     'サイズを1つ以上選んでください。それぞれレイアウトを調整した別のコピーが作成され、このデザインはそのまま残ります。',
   W: '幅',
   H: '高さ',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': '要素をサイズに合わせて再配置（引き伸ばしなし）',
   Resize: 'サイズ変更',
   'Create copies ({count})': 'コピーを作成（{count}）',
@@ -802,6 +803,9 @@ export default {
   'More rows and columns…': 'その他の行と列…',
   'Number of columns': '列数',
   'Number of rows': '行数',
+  'Hide page': 'Hide page',
+  'Show page': 'Show page',
+  'Hidden page': 'Hidden page',
   'Hide slide': 'スライドを非表示',
   'Show slide': 'スライドを表示',
   'Hidden slide': '非表示スライド',
@@ -2184,6 +2188,8 @@ export default {
   'Loops anywhere, no sound': 'どこでもループ再生、音声なし',
   'HyperFrames (HTML)': 'HyperFrames（HTML）',
   'A composition to render as video': '動画としてレンダリングするコンポジション',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     '書き出しました。一部のモーションは終了状態のままです：{elements}',
   'Remotion project (.zip)': 'Remotionプロジェクト（.zip）',

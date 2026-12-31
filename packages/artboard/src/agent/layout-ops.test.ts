@@ -332,6 +332,9 @@ describe('layout ops', () => {
     const p = at(doc, 390)
     expect(box(p, 'c3').x + box(p, 'c3').w).toBeGreaterThan(390)
     expect(box(p, 'pic').w).toBe(box(p, 'pic').h)
+    // its own ratio again, though the design or the tablet has one
+    const own = run(doc, [{ op: 'setBreakpoint', id: 'pic', at: 'phone', ratio: null }])
+    expect(find(own, 'pic').responsive).toEqual({ phone: { layout: { ratio: 0 } } })
     const off = run(doc, [{ op: 'setBreakpoint', id: 'cta', at: 'phone', stickyCta: false }])
     expect(off.pages[0]!.responsive).toBeUndefined()
     // each only where the popover offers it

@@ -233,6 +233,7 @@ export default {
     'Vyberte jeden nebo více formátů. Každý dostane vlastní kopii s přeskupeným rozvržením — tento návrh zůstane beze změny.',
   W: 'Š',
   H: 'V',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'Přeskupit prvky, aby se vešly (bez roztažení)',
   Resize: 'Změnit velikost',
   'Create copies ({count})': 'Vytvořit kopie ({count})',
@@ -805,6 +806,9 @@ export default {
   'More rows and columns…': 'Další řádky a sloupce…',
   'Number of columns': 'Počet sloupců',
   'Number of rows': 'Počet řádků',
+  'Hide page': 'Hide page',
+  'Show page': 'Show page',
+  'Hidden page': 'Hidden page',
   'Hide slide': 'Skrýt snímek',
   'Show slide': 'Zobrazit snímek',
   'Hidden slide': 'Skrytý snímek',
@@ -2201,6 +2205,8 @@ export default {
   'Loops anywhere, no sound': 'Opakuje se všude, bez zvuku',
   'HyperFrames (HTML)': 'HyperFrames (HTML)',
   'A composition to render as video': 'Kompozice k vykreslení jako video',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'Exportováno. Některé pohyby zůstanou v koncovém stavu: {elements}',
   'Remotion project (.zip)': 'Projekt Remotion (.zip)',

@@ -233,6 +233,7 @@ export default {
     'Pilih satu atau lebih format. Setiap satu mendapat salinannya sendiri dengan susun atur disesuaikan — reka bentuk ini kekal seperti asal.',
   W: 'L',
   H: 'T',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'Susun semula elemen supaya muat (tanpa meregang)',
   Resize: 'Ubah saiz',
   'Create copies ({count})': 'Cipta salinan ({count})',
@@ -808,6 +809,9 @@ export default {
   'More rows and columns…': 'Lebih banyak baris dan lajur…',
   'Number of columns': 'Bilangan lajur',
   'Number of rows': 'Bilangan baris',
+  'Hide page': 'Hide page',
+  'Show page': 'Show page',
+  'Hidden page': 'Hidden page',
   'Hide slide': 'Sembunyikan slaid',
   'Show slide': 'Tunjukkan slaid',
   'Hidden slide': 'Slaid tersembunyi',
@@ -2221,6 +2225,8 @@ export default {
   'Loops anywhere, no sound': 'Berulang di mana-mana, tanpa bunyi',
   'HyperFrames (HTML)': 'HyperFrames (HTML)',
   'A composition to render as video': 'Komposisi untuk dirender sebagai video',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'Dieksport. Sesetengah gerakan kekal pada keadaan akhirnya: {elements}',
   'Remotion project (.zip)': 'Projek Remotion (.zip)',

@@ -232,6 +232,7 @@ export default {
     'เลือกหนึ่งรูปแบบขึ้นไป แต่ละรูปแบบจะได้สำเนาของตัวเองที่จัดเลย์เอาต์ใหม่ให้พอดี — ดีไซน์นี้จะคงไว้ตามเดิม',
   W: 'กว้าง',
   H: 'สูง',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'จัดเลย์เอาต์องค์ประกอบใหม่ให้พอดี (ไม่ยืดภาพ)',
   Resize: 'ปรับขนาด',
   'Create copies ({count})': 'สร้างสำเนา ({count})',
@@ -800,6 +801,9 @@ export default {
   'More rows and columns…': 'แถวและคอลัมน์เพิ่มเติม…',
   'Number of columns': 'จำนวนคอลัมน์',
   'Number of rows': 'จำนวนแถว',
+  'Hide page': 'Hide page',
+  'Show page': 'Show page',
+  'Hidden page': 'Hidden page',
   'Hide slide': 'ซ่อนสไลด์',
   'Show slide': 'แสดงสไลด์',
   'Hidden slide': 'สไลด์ที่ซ่อนอยู่',
@@ -2175,6 +2179,8 @@ export default {
   'Loops anywhere, no sound': 'เล่นวนได้ทุกที่ ไม่มีเสียง',
   'HyperFrames (HTML)': 'ส่งออกเป็น HyperFrames (HTML)',
   'A composition to render as video': 'องค์ประกอบที่จะเรนเดอร์เป็นวิดีโอ',
+  'The music does not get quieter under the voice: {names}':
+    'The music does not get quieter under the voice: {names}',
   'Exported. Some motion stays at its end state: {elements}':
     'ส่งออกแล้ว การเคลื่อนไหวบางส่วนค้างอยู่ที่สถานะสุดท้าย: {elements}',
   'Remotion project (.zip)': 'โปรเจกต์ Remotion (.zip)',
