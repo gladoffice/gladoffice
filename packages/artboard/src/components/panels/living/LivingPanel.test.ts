@@ -324,6 +324,18 @@ describe('the Living Photo panel', () => {
     }
   })
 
+  it('a stroke after the first Detect was undone is kept, on masks of its own', async () => {
+    openDoc()
+    await openPanel()
+    await vi.waitFor(() => expect(living()?.masks).toBeDefined())
+    editor.undo()
+    await settled()
+    expect(session.hasWater).toBe(false)
+    session.channel = 'water'
+    await session.fillAt(picture(), 1, 1, false)
+    expect(living()?.masks).toBeDefined()
+  })
+
   it('closing the panel stops Freeze subject without a message', async () => {
     openDoc({ living: sea() })
     const view = await openPanel()

@@ -6,6 +6,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { beforeAll, describe, expect, it } from 'vitest'
 import {
   createDocument,
+  textInShape,
   type ArtboardDocument,
   type CanvasElement,
   type GroupElement,
@@ -59,7 +60,6 @@ const slideOf = (bytes: Uint8Array) => {
   return xml.slice(xml.indexOf('<p:sp>'))
 }
 
-const px = (n: number) => Math.round(n * 2) / 2
 /** where each text is on the slide */
 const placed = (els: readonly CanvasElement[], dx = 0, dy = 0): number[][] =>
   els.flatMap((el) =>
@@ -153,6 +153,11 @@ describe('text in a preset shape', () => {
       },
     ],
     ['a shape resized in its group', SOME, (_g, s) => void (s.width *= 0.7)],
+    [
+      'an outline without a colour',
+      SOME,
+      (_g, s) => void Object.assign(s, { fill: 'transparent', strokeWidth: 2, stroke: undefined }),
+    ],
     ['a shape without its fill', SOME, (_g, s) => void (s.fill = 'transparent')],
     ['a text moved by hand', SOME, (_g, _s, t) => void (t.x += 30)],
   ]
@@ -180,6 +185,14 @@ describe('text in a preset shape', () => {
     }
   })
 
+  it('a line that does not wrap keeps its edge in a flipped group, and the shape may lose both parts', async () => {
+    const wrap = { prst: 'chevron', body: ' wrap="none"', align: 'r' }
+    const { now } = await through([wrap], undefined, ' flipH="1"')
+    expect((now[0] as GroupElement).children.map((c) => textInShape(c))).toEqual([true])
+    const { back } = await through([{ prst: 'chevron' }], (g) => void (g.children = []))
+    expect(placed(back)).toEqual([])
+  })
+
   it('a text alone in a preset shape is resized with it', async () => {
     const alone = [{ prst: 'chevron', look: '<a:noFill/>' }]
     const { now, back } = await through(alone, (el) => void (el.width *= 1.5))
@@ -197,10 +210,10 @@ describe('text in a preset shape', () => {
   })
 
   it('a resized, adjusted or realigned shape stays one shape with its text', async () => {
+    const ruled = SOME.filter((made) => made.prst !== 'rect')
     for (const edit of [resize, EDITS[2]![2], EDITS[3]![2], EDITS[4]![2]]) {
-      const { back } = await through(SOME, edit)
-      expect(back.map((el) => el.type)).toEqual(SOME.map(() => 'group'))
-      expect(back.map((el) => px(el.width))).toHaveLength(SOME.length)
+      const { back } = await through(ruled, edit)
+      expect(back.map((el) => el.type)).toEqual(ruled.map(() => 'group'))
     }
   })
 })

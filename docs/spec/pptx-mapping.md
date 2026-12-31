@@ -100,7 +100,8 @@ and Footer boxes`). For PowerPoint's own dialog they are ordinary boxes. A box
      width about the same middle or to the same edge (`the text of a chevron, a star or a circle
 lies in the part PowerPoint keeps for it`).
    - A text that lies there follows its shape in the same step, whatever changes the shape's size,
-     adjustments, flips or preset, or the text's alignment or wrapping: the handles, the panel, the
+     adjustments, flips or preset (from one with a text rectangle), or the text's alignment or
+     wrapping: the handles, the panel, the
      assistant, the CLI (`follows the shape's handle, size and preset in the same undo step`,
      `follows the assistant's and the CLI's ops; a box an op gives it is kept`). One put elsewhere,
      or over the whole box as Slides puts typed text, stays (`a text put elsewhere, or over the whole

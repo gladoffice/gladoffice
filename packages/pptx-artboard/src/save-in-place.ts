@@ -8,7 +8,7 @@ import {
   linkHref,
   marksAsRuns,
   presetFor,
-  shapeTextRect,
+  hasTextRect,
   textInShape,
   textParagraphs,
   type CanvasElement,
@@ -209,7 +209,7 @@ const partsOf = (el: CanvasElement): CanvasElement[] =>
 /** Whether a shape draws something: with neither fill nor outline it opens as its text alone, which
  * has the shape's whole box. */
 const seen = (s: ShapeElement) =>
-  s.strokeWidth > 0 ||
+  (!!s.stroke && s.strokeWidth > 0) ||
   !!s.fillImage ||
   !!s.fillPattern ||
   !/^(none|transparent)$/.test(String(s.fill))
@@ -222,19 +222,17 @@ function sameLayout(el: CanvasElement, was: CanvasElement): boolean {
   const turns = (g: GroupElement) =>
     (g.children as ShapeElement[]).map((c) => [c.id, c.rotation, !!c.flipH, !!c.flipV])
   const own = (g: GroupElement) => ({ ...unlabelled(g), children: turns(g), opacity: 1 })
+  if (!same(own(el), own(was))) return false
   // a text in its shape's text rectangle is one there again: opened, it lies nowhere else
   const [now, old] = [el, was].map((g) => g.children[0] as ShapeElement)
-  const ruled = textInShape(was) && !!(shapeTextRect(now!) ?? shapeTextRect(old!))
+  const ruled = textInShape(was) && (hasTextRect(now!) || hasTextRect(old!))
   if (ruled && !(textInShape(el) && seen(now!))) return false
-  return (
-    same(own(el), own(was)) &&
-    el.children.every((c, i) => {
-      if (ruled && i === 1) return true
-      const o = was.children[i]!
-      const at = near(c.x, o.x * sx) && near(c.y, o.y * sy) && near(c.width, o.width * sx)
-      return at && (fitsText(c) || near(c.height, o.height * sy))
-    })
-  )
+  return el.children.every((c, i) => {
+    if (ruled && i === 1) return true
+    const o = was.children[i]!
+    const at = near(c.x, o.x * sx) && near(c.y, o.y * sy) && near(c.width, o.width * sx)
+    return at && (fitsText(c) || near(c.height, o.height * sy))
+  })
 }
 
 /** whether a connector still turns the way it did, or is of the kinds the model draws, whose

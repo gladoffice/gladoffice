@@ -60,7 +60,8 @@ class LivingSession {
   load(el: ImageElement): Promise<Masks> {
     const url = el.living?.masks
     if (this.id === el.id && this.#from === url && this.#loading) return this.#loading
-    if (this.id !== el.id) this.#pixels = null
+    // another picture's masks say nothing of this one's size
+    if (this.id !== el.id) this.#pixels = this.masks = null
     this.id = el.id
     this.#from = url
     const loading: Promise<Masks> = (async () => {

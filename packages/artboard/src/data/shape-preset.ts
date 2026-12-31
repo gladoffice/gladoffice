@@ -48,8 +48,15 @@ export function textRectOf(
   return def && presetTextRect(def, width, height, adjust)
 }
 
-/** The same of a shape as it is saved. */
+const savedAs = (shape: ShapeElement) =>
+  shape.path ? undefined : presetFor(shape.shapeId, shape.adjust)
+
+/** Whether a shape is saved as a preset with a text rectangle of its own. */
+export const hasTextRect = (shape: ShapeElement): boolean =>
+  !!OOXML_SHAPES[savedAs(shape)?.kind ?? '']?.rect
+
+/** The text rectangle of a shape as it is saved; none: the whole box, or no room at this size. */
 export function shapeTextRect(shape: ShapeElement) {
-  const preset = shape.path ? undefined : presetFor(shape.shapeId, shape.adjust)
+  const preset = savedAs(shape)
   return preset && textRectOf(preset.kind, shape.width, shape.height, preset.adjustments)
 }

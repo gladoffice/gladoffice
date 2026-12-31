@@ -11,7 +11,7 @@ import type {
   ShapeElement,
   TextElement,
 } from '../types'
-import { shapeTextRect } from '../data/shape-preset'
+import { hasTextRect, shapeTextRect } from '../data/shape-preset'
 import { findContainer, findElement } from './pages'
 import { pathTo } from './deep-select'
 import { uid } from './id'
@@ -64,6 +64,16 @@ export function wrapShapeText(page: Page, id: string, text: TextElement): string
 
 type Box = Pick<TextElement, 'x' | 'y' | 'width' | 'height'>
 
+/** the alignment most of a text's paragraphs have, as opening a .pptx gives its box */
+function mainAlign({ align, paragraphs }: Pick<TextElement, 'align' | 'paragraphs'>) {
+  const counts = new Map<TextElement['align'], number>()
+  for (const p of paragraphs ?? []) {
+    const own = p.align ?? align
+    counts.set(own, (counts.get(own) ?? 0) + 1)
+  }
+  return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? align
+}
+
 /**
  * Where PowerPoint lays out the text of `shape`: in its preset's text rectangle, flipped as the
  * shape is (docs/spec/pptx-mapping.md, Decisions 6). A line that does not wrap has the shape's
@@ -72,18 +82,15 @@ type Box = Pick<TextElement, 'x' | 'y' | 'width' | 'height'>
  */
 export function shapeTextBox(
   shape: ShapeElement,
-  text: Pick<TextElement, 'wrap' | 'align' | 'vertical'>,
+  text: Pick<TextElement, 'wrap' | 'align' | 'vertical' | 'paragraphs'>,
 ): Box {
   const { width: w, height: h } = shape
+  const align = mainAlign(text)
   const rect = shapeTextRect(shape) ?? { x: 0, y: 0, width: w, height: h }
   let { x, width } = rect
   if (shape.flipH) x = w - x - width
-  if (
-    text.wrap === false &&
-    !text.vertical &&
-    (text.align === 'center' || text.align === 'right')
-  ) {
-    x -= (w - width) / (text.align === 'center' ? 2 : 1)
+  if (text.wrap === false && !text.vertical && (align === 'center' || align === 'right')) {
+    x -= (w - width) / (align === 'center' ? 2 : 1)
     width = w
   }
   const y = shape.flipV ? h - rect.y - rect.height : rect.y
@@ -102,14 +109,17 @@ export function textInShape(group: CanvasElement | undefined): boolean {
   return near('x') && near('y') && near('width') && (text.autoHeight !== false || near('height'))
 }
 
-/** what the place of a shape's text depends on, and whether its preset has a text rectangle */
+/** what the place of a shape's text depends on, where it is, and whether its preset has a text
+ * rectangle */
 function placing(group: GroupElement) {
   const [shape, text] = group.children as [ShapeElement, TextElement]
   const { x, y, width, height, shapeId, adjust, path, flipH, flipV } = shape
   const by = [x, y, width, height, shapeId, adjust, !!path, !!flipH, !!flipV]
   return {
-    by: JSON.stringify([...by, text.wrap, text.align, text.vertical]),
-    own: !!shapeTextRect(shape),
+    shape: JSON.stringify(by),
+    text: JSON.stringify([text.wrap, mainAlign(text), text.vertical]),
+    box: [text.x, text.y, text.width, text.autoHeight === false && text.height].join(),
+    own: hasTextRect(shape),
   }
 }
 
@@ -125,7 +135,8 @@ export function shapeTexts(els: readonly CanvasElement[], out: ShapeTexts = new 
   return out
 }
 
-/** The new boxes, by text id, of the texts in `els` whose shape is not as it was. */
+/** The new boxes, by text id, of the texts in `els` whose shape, or whose own alignment or wrapping
+ * without a box given with it, is not as it was. */
 export function movedTexts(
   els: readonly CanvasElement[],
   was: ShapeTexts,
@@ -136,7 +147,8 @@ export function movedTexts(
     const [text, old] = [textOf(el), was.get(el.id)]
     if (text && old) {
       const now = placing(el)
-      if (now.by !== old.by && (now.own || old.own)) {
+      const reset = now.text !== old.text && now.box === old.box
+      if (old.own && (now.shape !== old.shape || reset)) {
         const { height, ...box } = shapeTextBox(el.children[0] as ShapeElement, text)
         out.set(text.id, text.autoHeight === false ? { ...box, height } : box)
       }

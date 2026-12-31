@@ -67,7 +67,9 @@
   $effect(() => {
     const pic = el
     void pic?.living?.masks
-    if (pic?.living) untrack(() => void session.load(pic).catch(report))
+    // also an undo that took `living` away: a stroke after it starts from none
+    if (pic && (pic.living || session.id === pic.id))
+      untrack(() => void session.load(pic).catch(report))
   })
 
   // Preview: this one picture plays live in its crop box; off, its still shows

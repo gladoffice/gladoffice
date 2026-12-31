@@ -100,9 +100,33 @@ describe("a text in its shape's text rectangle", () => {
     expect(parts(editor.doc).text.width).toBe(262.5)
   })
 
+  it("follows after a size with no room for a text, and its paragraphs' alignment", () => {
+    editor.loadDoc(deck())
+    const size = (px: number) =>
+      editor.updateElements(['s'], (el) => void Object.assign(el, { width: px, height: px }))
+    size(1)
+    size(300)
+    expect(textInShape(parts(editor.doc).group)).toBe(true)
+    expect(parts(editor.doc).text.width).toBe(225)
+    const align = (to: 'left' | 'center') =>
+      editor.updateElements(['t'], (el) => {
+        const text = el as TextElement
+        text.wrap = false
+        text.paragraphs = [{ align: to, runs: [{ text: 'Pack' }] }]
+      })
+    align('center')
+    expect(parts(editor.doc).text).toMatchObject({ x: -37.5, width: 300 })
+    align('left')
+    expect(parts(editor.doc).text).toMatchObject({ x: 0, width: 225 })
+  })
+
   it('a text put elsewhere, or over the whole box, stays there', () => {
     editor.loadDoc(deck(true))
     editor.updateElements(['s'], (el) => void ((el as ShapeElement).adjust = { adj: 100000 }))
+    expect(parts(editor.doc).text).toMatchObject({ x: 0, width: 300 })
+    // typed into a rectangle, which has no text rectangle of its own
+    editor.updateElements(['s'], (el) => void ((el as ShapeElement).shapeId = 'rect'))
+    editor.updateElements(['s'], (el) => void ((el as ShapeElement).shapeId = 'circle'))
     expect(parts(editor.doc).text).toMatchObject({ x: 0, width: 300 })
   })
 
@@ -118,6 +142,9 @@ describe("a text in its shape's text rectangle", () => {
       textInShape(parts(run({ op: 'updateElement', id: 'g', set: { width: 600 } })).group),
     ).toBe(true)
     const put = { op: 'updateElement', id: 't', set: { x: 10, width: 200 } }
+    // in one op with an alignment too
+    const both = { ...put, set: { ...put.set, align: 'right', wrap: false } }
+    expect(parts(run(both)).text).toMatchObject({ x: 10, width: 200 })
     const own = run(adjust, put)
     expect(parts(own).text).toMatchObject({ x: 10, width: 200 })
     editor.loadDoc(deck())
