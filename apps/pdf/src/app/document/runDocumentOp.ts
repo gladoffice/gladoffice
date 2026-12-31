@@ -59,7 +59,7 @@ export class DocumentOpCommittedError extends Error {
 
 export type { DocumentOpGuard };
 
-export interface DocumentOpOptions extends DocumentOpGuard {
+interface DocumentOpOptions extends DocumentOpGuard {
   /** The commit of a typed text, run by `commitTyped`. */
   typing?: boolean;
   /** Custom serialisation (e.g. dropping encryption). */
