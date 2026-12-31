@@ -9,6 +9,7 @@ import {
   proposeOperations,
   type PlanContext,
 } from '../src/renderer/plan-operations'
+import { rewriteAfterWriteError } from '../src/renderer/plan-operations/gates'
 import type { LazyWorkbookState } from '../src/renderer/univer-state'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 
@@ -484,6 +485,64 @@ describe('proposeOperations: gate rejection (lazy workbook)', () => {
       'test',
     )
     expect(disjoint.ok).toBe(true)
+  })
+
+  const rewrites = {
+    replace: { op: 'find_replace', sheetId: 'sh1', range: 'A1:B9', find: 'Old', replace: 'New' },
+    sort: { op: 'sort_range', sheetId: 'sh1', range: 'A1:B9', byColumn: 'A', order: 'asc' },
+    dedupe: { op: 'remove_duplicates', sheetId: 'sh1', range: 'A1:B9' },
+  } as const
+  it.each<[string, WorkbookOperation, WorkbookOperation]>([
+    ['fill', { op: 'fill_range', sheetId: 'sh1', source: 'D1', target: 'A1:A5' }, rewrites.replace],
+    ['copy', { op: 'copy_range', sheetId: 'sh1', source: 'D1:D5', target: 'B2' }, rewrites.replace],
+    ['clear', { op: 'clear_range', sheetId: 'sh1', range: 'B3:C4' }, rewrites.replace],
+    ['clear', { op: 'clear_range', sheetId: 'sh1', range: 'B3:C4' }, rewrites.sort],
+    ['fill', { op: 'fill_range', sheetId: 'sh1', source: 'D1', target: 'A1:A5' }, rewrites.sort],
+    ['write', { op: 'set_cell', sheetId: 'sh1', address: 'A2', value: 'x' }, rewrites.sort],
+    ['write', { op: 'set_cell', sheetId: 'sh1', address: 'A2', value: 'x' }, rewrites.dedupe],
+  ])('refuses to rewrite cells that an earlier %s of the batch changes', (_name, first, then) => {
+    const both = proposeOperations(lazyContext(lazyState()), [first, then], 'test')
+    expect(both).toMatchObject({ ok: false, error: expect.stringMatching(/separate batch/) })
+    const apart = { ...then, range: 'D1:E9', ...('byColumn' in then && { byColumn: 'D' }) }
+    const elsewhere = proposeOperations(
+      lazyContext(lazyState()),
+      [first, apart as WorkbookOperation],
+      'test',
+    )
+    expect(elsewhere).toMatchObject({ ok: true })
+  })
+
+  it('refuses a find_replace where a move puts cells that the batch filled before', () => {
+    const fill: WorkbookOperation = {
+      op: 'fill_range',
+      sheetId: 'sh1',
+      source: 'E1',
+      target: 'D1:D2',
+    }
+    const move: WorkbookOperation = {
+      op: 'move_range',
+      sheetId: 'sh1',
+      source: 'D1:D2',
+      target: 'A1',
+    }
+    expect(rewriteAfterWriteError([fill, move, rewrites.replace])).toMatch(/earlier fill_range/)
+    expect(rewriteAfterWriteError([move, rewrites.replace])).toBeNull()
+  })
+
+  it('lets two bulk steps over the same cells run in order', () => {
+    const range = 'A1:A5000'
+    expect(
+      rewriteAfterWriteError([
+        { op: 'fill_range', sheetId: 'sh1', source: 'D1', target: range },
+        { ...rewrites.replace, range },
+      ]),
+    ).toBeNull()
+    expect(
+      rewriteAfterWriteError([
+        { op: 'set_cell', sheetId: 'sh1', address: 'A2', value: 'x' },
+        { ...rewrites.sort, range },
+      ]),
+    ).toMatch(/separate batch/)
   })
 
   it('still proposes the same ops on non-gated sheets', () => {

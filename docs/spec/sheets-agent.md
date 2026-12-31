@@ -83,6 +83,11 @@ formula keeps the grid's last result").
   for ribbon actions) so a value and a format written to the same cell both revert. Invalid DSL leaves the workbook, the edit
   journal and the history unchanged. Formulas recalculate as for a manual edit, in
   fully loaded and streaming (lazy) workbooks alike.
+- An operation that rewrites cells from what they hold (`find_replace`, `sort_range`,
+  `remove_duplicates`, `text_to_columns`) is refused over cells that an earlier operation of the
+  batch writes, when either of the two works cell by cell (up to 2,000 cells): it was planned from
+  the old cells, so one of the two changes would be lost. The refusal asks for a second batch
+  (decision 2026-12-31; `refuses to rewrite cells that an earlier … of the batch changes`).
 - Stop is checked between the operations of a plan, and between the parts of one that waits: the
   plan is rolled back.
 - What the person does while a plan waits (rows that stream in, results, Goal Seek's
