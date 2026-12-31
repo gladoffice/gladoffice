@@ -365,7 +365,7 @@ function cNvPrXml(
   const creation = `<a:extLst><a:ext uri="{FF2B5EF4-FFF2-40B4-BE49-F238E27FC236}"><a16:creationId xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" id="{${randomUUID().toUpperCase()}}"/></a:ext></a:extLst>`
   if (linkRelId === undefined) {
     const label = `${open}>${creation}</xdr:cNvPr>`
-    return GLAD && properties.altText === '' ? withShapeAlt(label, '') : label
+    return GLAD ? withShapeAlt(label, properties.altText) : label
   }
   return (
     `${open}>` +

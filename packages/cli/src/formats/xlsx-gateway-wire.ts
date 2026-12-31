@@ -291,6 +291,8 @@ interface LoadedImage {
   base64: string
   width: number
   height: number
+  /** what a picture of the workbook had */
+  altText?: string | undefined
 }
 
 export async function loadImage(
@@ -302,14 +304,16 @@ export async function loadImage(
 ): Promise<LoadedImage> {
   const fail = (message: string): never => reject_(index, message)
   let bytes: Uint8Array
+  let altText: string | undefined
   const own = /^(visual|cell):(.*)$/.exec(source)
   if (own) {
     if (file.path === undefined) fail('needs the workbook file on disk')
     const name = own[2]!
     const by = own[1] === 'cell' ? { cell: parseAddress(name.toUpperCase()) } : { visual: name }
     const found = await filePicture(file.path!, file.sheet, by)
+    altText = found?.altText
     bytes =
-      found ??
+      found?.bytes ??
       fail(
         `${own[1] === 'cell' ? `no picture in cell ${name} of the sheet as the file has it` : `no picture "${name}"`}: sheet read lists them under features.cellPictures and features.visuals`,
       )
@@ -351,6 +355,7 @@ export async function loadImage(
     base64: Buffer.from(bytes).toString('base64'),
     width: size!.width,
     height: size!.height,
+    altText,
   }
 }
 

@@ -124,7 +124,7 @@ const SETTABLE = {
   flipH: z.boolean(),
   flipV: z.boolean(),
   // images
-  alt: z.string().max(250).describe('text alternative'),
+  alt: z.string().max(2000).describe('text alternative'),
   src: z
     .string()
     .regex(
@@ -495,7 +495,7 @@ export const designElementFields = (): string[] => [
   ),
   `  role: ${ELEMENT_ROLES.join(', ')}.`,
   `  section: ${SECTION_KINDS.join(', ')}; group with role "section" only.`,
-  "  alt: up to 250 characters on images, charts and groups (a group's speaks for all in it); empty for decoration.",
+  "  alt: a short sentence (at most 2,000 characters) on images, charts and groups (a group's speaks for all in it); empty for decoration.",
   '  addElement groups take children described like elements, with positions relative to the group.',
   `  ${SHAPE_ID_NOTE}. Everyday names (rectangle, square, oval, ellipse, roundRect, star) mean the closest of these; rounded corners are rounded-rect (radius is a picture's).`,
   '  addElement: give element.id to name the new element yourself (unique); later ops of the same batch can target it. Each record answers in op order with the created id.',

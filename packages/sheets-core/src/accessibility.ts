@@ -14,7 +14,8 @@ export interface SheetFacts {
   id: string
   name: string
   hidden?: boolean | undefined
-  /** `altText` '' says that it is decorative; `inGroup`: a part of a group, which is described */
+  /** `altText` '' says that it is decorative; `inGroup`: a part of a group. The group is
+   * what is described, where the reader has it as a visual (editAs oneCell or absolute). */
   visuals: {
     id: string
     kind: string
@@ -36,7 +37,7 @@ export interface SheetFinding {
   message: string
   /** where it is: cells, or the sheet itself */
   area?: RangeBounds
-  /** the picture, chart or group that `setAltText` describes */
+  /** the picture, chart or group that `setAltText` describes; none for a part of a group the reader lacks */
   visualId?: string
 }
 
@@ -50,6 +51,10 @@ const overlap = (a: RangeBounds, b: RangeBounds) =>
   a.startColumn <= b.endColumn &&
   b.startColumn <= a.endColumn
 
+const sameCorner = (a: RangeBounds, b: RangeBounds) =>
+  a.startRow === b.startRow && a.startColumn === b.startColumn
+const size = (a: RangeBounds) => (a.endRow - a.startRow + 1) * (a.endColumn - a.startColumn + 1)
+
 export function checkSheets(sheets: readonly SheetFacts[]): SheetFinding[] {
   const shown = sheets.filter(({ hidden }) => !hidden)
   return shown.flatMap(({ id, name, visuals, tables, filter, merges }) => {
@@ -58,17 +63,19 @@ export function checkSheets(sheets: readonly SheetFacts[]): SheetFinding[] {
       found.push({ rule, sheetId: id, sheet: name, message, ...place })
     if (shown.length > 1 && NEW_SHEET.test(name))
       add('sheet_name', `the sheet's name "${name}" does not say what is on it`)
+    // the reader does not say which group a part is of, but places the part from the group's own corner
+    const groups = visuals
+      .filter(({ kind }) => kind === 'group')
+      .sort((a, b) => size(a.area) - size(b.area))
     const described = visuals
       .filter(({ kind }) => kind === 'image' || kind === 'chart')
-      .map((v) =>
-        v.inGroup ? visuals.find((g) => g.kind === 'group' && overlap(g.area, v.area)) : v,
-      )
+      .map((v) => (v.inGroup && groups.find((g) => sameCorner(g.area, v.area))) || v)
     for (const visual of new Set(described))
-      if (visual && visual.altText === undefined)
+      if (visual.altText === undefined)
         add(
           'missing_alt_text',
           `the ${visual.kind === 'image' ? 'picture' : visual.kind} has no alternative text and is not marked as decorative`,
-          { area: visual.area, visualId: visual.id },
+          { area: visual.area, ...(visual.inGroup ? {} : { visualId: visual.id }) },
         )
     for (const { name: table, area, headers } of tables)
       if (headers === 0)

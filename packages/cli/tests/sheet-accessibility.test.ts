@@ -3,7 +3,7 @@
 // Accessibility finds, and `setAltText` settles it.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { expect, it } from 'vitest'
 import { run, tempDir } from './helpers'
 
@@ -14,6 +14,7 @@ interface Issue {
   code: string
   accessibility?: true
   path: string
+  message: string
   ids?: string[]
 }
 
@@ -52,23 +53,62 @@ it('sheet check lists pictures, charts and sheet names, and setAltText settles t
     'missing_alt_text',
     'sheet_name',
   ])
-  const [first, second] = found.filter((i) => i.ids).map((i) => i.ids![0])
+  const idOf = (kind: string) => found.find((i) => i.message.includes(kind))!.ids![0]
+  const chart = idOf('chart')
+  let picture = idOf('picture')
   await apply([
-    { op: 'setAltText', visualId: first, text: 'Sales by "region"' },
-    { op: 'setAltText', visualId: second, decorative: true },
+    { op: 'setAltText', visualId: chart, text: 'Sales by "region"' },
+    { op: 'setAltText', visualId: picture, decorative: true },
   ])
   expect((await issues()).map((i) => i.code)).toEqual(['sheet_name'])
   const drawing = strFromU8(unzipSync(readFileSync(book!))['xl/drawings/drawing1.xml']!)
   expect(drawing).toContain('descr="Sales by &quot;region&quot;"')
   expect(drawing).toContain('adec:decorative')
+  // a picture moved by a copy keeps what it had
+  await apply([
+    { op: 'addImage', path: `visual:${picture}`, anchorCell: 'H20' },
+    { op: 'deleteVisual', visualId: picture },
+  ])
+  expect((await issues()).map((i) => i.code)).toEqual(['sheet_name'])
   // a text ends the decorative mark
-  await apply([{ op: 'setAltText', visualId: second, text: 'A lake' }])
+  const { visuals } = (await ok('sheet', 'read', book!)).features
+  picture = visuals.find((v: { kind: string }) => v.kind === 'image').id
+  await apply([{ op: 'setAltText', visualId: picture, text: 'A lake' }])
   expect(strFromU8(unzipSync(readFileSync(book!))['xl/drawings/drawing1.xml']!)).not.toContain(
     'adec:decorative',
   )
-  const both = [{ op: 'setAltText', visualId: second, text: 'A lake', decorative: true }]
+  // in a group, the group is described
+  const files = unzipSync(readFileSync(book!))
+  const name = 'xl/drawings/drawing1.xml'
+  files[name] = strToU8(
+    strFromU8(files[name]!)
+      .replaceAll(/ descr="A lake"/g, '')
+      .replace(
+        /<xdr:pic>[\s\S]*<\/xdr:pic>/,
+        (pic) =>
+          '<xdr:grpSp><xdr:nvGrpSpPr><xdr:cNvPr id="90" name="Group"/><xdr:cNvGrpSpPr/></xdr:nvGrpSpPr><xdr:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="9525" cy="9525"/><a:chOff x="0" y="0"/><a:chExt cx="9525" cy="9525"/></a:xfrm></xdr:grpSpPr>' +
+          pic.replace(/<a:ext cx="\d+" cy="\d+"\/>/, '<a:ext cx="9525" cy="9525"/>') +
+          '</xdr:grpSp>',
+      ),
+  )
+  writeFileSync(book!, zipSync(files))
+  // our reader knows the group itself only by its placement
+  expect((await issues()).find((i) => i.code === 'missing_alt_text')).not.toHaveProperty('ids')
+  files[name] = strToU8(
+    strFromU8(files[name]!).replace(
+      /<xdr:twoCellAnchor[^>]*>(?=(?:(?!<\/xdr:twoCellAnchor>)[\s\S])*<xdr:grpSp>)/,
+      '<xdr:twoCellAnchor editAs="oneCell">',
+    ),
+  )
+  writeFileSync(book!, zipSync(files))
+  const [grouped] = (await issues()).filter((i) => i.ids)
+  expect(grouped?.ids?.[0]).toMatch(/^v1-90-/)
+  await apply([{ op: 'setAltText', visualId: grouped!.ids![0], text: 'A lake\nin May' }])
+  expect((await issues()).map((i) => i.code)).toEqual(['sheet_name'])
+  expect(strFromU8(unzipSync(readFileSync(book!))[name]!)).toContain('descr="A lake&#10;in May"')
+  const both = [{ op: 'setAltText', visualId: grouped!.ids![0], text: 'A', decorative: true }]
   writeFileSync(ops!, JSON.stringify(both))
   const refused = await run(['sheet', 'apply', book!, '--ops', ops!, '--json'])
   expect(refused.code).not.toBe(0)
-  expect(refused.json().message).toMatch(/not both/)
+  expect(refused.stdout).toMatch(/not both/)
 })

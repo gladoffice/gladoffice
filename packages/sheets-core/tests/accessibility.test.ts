@@ -42,12 +42,19 @@ it('pictures and charts need alternative text unless they are decorative, a grou
     visual('box', 'shape', 'A1:B2'),
     visual('group', 'group', 'D1:H9'),
     visual('part', 'image', 'D1:E2', { inGroup: true }),
-    visual('other', 'chart', 'F1:H9', { inGroup: true }),
-    visual('shapes', 'group', 'J1:K2'),
+    visual('other', 'chart', 'D1:H9', { inGroup: true }),
+    visual('shapes', 'group', 'E2:K2'),
   ]
   expect(found(sheet('Costs', { visuals }))).toEqual(
     ['photo', 'sales', 'group'].map((id) => ['missing_alt_text', 'Costs', id]),
   )
+  // a larger group from the same corner
+  const around = visual('around', 'group', 'D1:Z99')
+  expect(found(sheet('Costs', { visuals: [around, ...visuals.slice(5)] }))).toEqual([
+    ['missing_alt_text', 'Costs', 'group'],
+  ])
+  // the reader has no visual for its group
+  expect(found(sheet('Costs', { visuals: [visuals[6]!] }))).toEqual([['missing_alt_text', 'Costs']])
   visuals[5] = visual('group', 'group', 'D1:H9', { altText: 'The plan' })
   expect(found(sheet('Costs', { visuals: visuals.slice(5) }))).toEqual([])
 })

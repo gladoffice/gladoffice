@@ -124,7 +124,8 @@ export function checkDeck(
     else if (key !== undefined) titles.set(key, index)
     let empty = true
     own(page, (el) => {
-      if (el.type !== 'group' && !(el.type === 'text' && !wordsOf(el))) empty = false
+      const whole = el.type === 'group' && (el.alt !== undefined || !!el.diagram)
+      if (el.type === 'text' ? wordsOf(el) : el.type !== 'group' || whole) empty = false
       if (needsAlt(el))
         add(
           'missing_alt_text',
@@ -138,7 +139,7 @@ export function checkDeck(
           fix: { op: 'setTableStyle', id: el.id, header: true },
         })
       // a described group speaks for what is in it, and a diagram is one thing
-      return !(el.type === 'group' && (el.alt !== undefined || el.diagram))
+      return !whole
     })
     if (!title && !empty) add('no_slide_title', 'the slide has no title')
     for (const issue of issues)

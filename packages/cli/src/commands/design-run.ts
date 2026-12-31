@@ -490,7 +490,9 @@ async function designFindings(
       // the critic is shared with the app, whose tools its advice may name
       fix: i.fix && outsideApp(i.fix, 'cli'),
       ...(i.ops ? { ops: i.ops } : {}),
-      ...(deck && CONTRAST_CHECKS.has(i.check) ? { accessibility: true as const } : {}),
+      ...(deck && CONTRAST_CHECKS.has(i.check) && !doc.pages[i.page]?.hidden
+        ? { accessibility: true as const }
+        : {}),
     })),
     ...(deck ? checkDeck(doc) : [])
       .filter(({ page }) => only === undefined || page === only)

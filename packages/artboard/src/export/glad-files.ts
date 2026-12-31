@@ -107,7 +107,7 @@ const usesMinor1 = (el: unknown, depth = 0): boolean =>
   depth <= 64 &&
   (el.diagram !== undefined ||
     el.diagramParts !== undefined ||
-    (el.alt !== undefined && el.type !== 'image') ||
+    (typeof el.alt === 'string' && (el.type !== 'image' || el.alt.length > 250)) ||
     (isObject(el.connector) && el.connector.bend !== undefined) ||
     (isObject(el.clip) && el.clip.still !== undefined) ||
     [el.animation, ...(Array.isArray(el.animations) ? el.animations : [])].some(

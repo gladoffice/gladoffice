@@ -63,6 +63,7 @@
               >
                 <input
                   name="text"
+                  maxlength="2000"
                   placeholder={accessibilityText(lang, 'altText')}
                   aria-label={accessibilityText(lang, 'altText')}
                   disabled={!canEdit}

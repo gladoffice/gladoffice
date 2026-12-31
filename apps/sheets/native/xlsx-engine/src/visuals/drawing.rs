@@ -156,6 +156,7 @@ pub(crate) fn read_drawing(
             let height = xfrm_value(xfrm, "ext", "cy").unwrap_or(0.0);
             if width > 0.0 && height > 0.0 {
                 let mut counter = 0;
+                let parts = visuals.len();
                 expand_group(
                     group,
                     &anchor,
@@ -169,6 +170,13 @@ pub(crate) fn read_drawing(
                     &mut visuals,
                     0,
                 )?;
+                // GladOffice: the text of the group speaks for its parts
+                for part in &mut visuals[parts..] {
+                    part.alt_text = part
+                        .alt_text
+                        .take()
+                        .or_else(|| nv.and_then(crate::glad::visuals::alt_text));
+                }
             }
             continue;
         }
@@ -413,20 +421,7 @@ pub(crate) fn apply_anchor_properties(
     let nv = anchor_node
         .descendants()
         .find(|node| node.has_tag_name("cNvPr"));
-    visual.alt_text = nv
-        .and_then(|node| node.attribute("descr"))
-        .filter(|value| !value.is_empty())
-        // GladOffice: an empty text is Office's "Mark as decorative"
-        .or_else(|| {
-            nv.filter(|node| {
-                node.descendants().any(|child| {
-                    child.has_tag_name("decorative")
-                        && matches!(child.attribute("val"), Some("1" | "true"))
-                })
-            })
-            .map(|_| "")
-        })
-        .map(ToOwned::to_owned);
+    visual.alt_text = nv.and_then(crate::glad::visuals::alt_text);
     visual.hyperlink = nv
         .and_then(|node| {
             node.children()

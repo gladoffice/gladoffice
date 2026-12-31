@@ -44,7 +44,7 @@ describe('design semantics', () => {
     const invalid = [
       [{ op: 'updateElement', id: 'hero', set: { section: 'unknown' } }, /section.*Invalid/],
       [{ op: 'updateElement', id: 'title', set: { alt: 'Photo' } }, /text element takes no alt/],
-      [{ op: 'updateElement', id: 'photo', set: { alt: 'x'.repeat(251) } }, /alt.*250/],
+      [{ op: 'updateElement', id: 'photo', set: { alt: 'x'.repeat(2001) } }, /alt.*2000/],
       [{ op: 'addPage', role: 'closing' }, /closing.*site.*home/],
       [
         { op: 'addElement', page: 1, element: { type: 'group', section: 'hero' } },

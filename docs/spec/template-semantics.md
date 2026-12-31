@@ -233,7 +233,7 @@ the same change: the templates were relabelled once (2026-11-27) and the validat
 | --------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | element (text, group) | `role` new values (Element roles added), `section` new kinds (Section kinds) | as above                                                                                                     |
 | page                  | `role` new values `events`, `article`, `archive`; `pricing`, `blog` retired  | Page roles                                                                                                   |
-| image element         | `alt` (string, at most 250 characters; `""` = decorative)                    | the picture's text alternative; content, so a top-level field, translated with the template text             |
+| image element         | `alt` (string, at most 2,000 characters; `""` = decorative)                  | the picture's text alternative; content, so a top-level field, translated with the template text             |
 | page                  | `post` `{ date, author?, category?, tags?: string[], excerpt?, draft? }`     | makes an `article` page a post; `date` is an ISO 8601 day (`YYYY-MM-DD`)                                     |
 | document (`site`)     | `standardPages: { article?: true, lists?: true }`                            | the two switches (website-app.md, Standard pages); absent: both off; also set by the AI op `setSiteSettings` |
 

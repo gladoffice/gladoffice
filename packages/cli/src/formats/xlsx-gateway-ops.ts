@@ -627,7 +627,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       }
       case 'addImage': {
         const sheet = name(op.sheetId)
-        const { mediaType, base64, width, height } = await loadImage(op.path, input.ctx, i, {
+        const { width, height, ...image } = await loadImage(op.path, input.ctx, i, {
           path: input.sourcePath,
           sheet: before.sheets.find(({ id }) => id === op.sheetId)?.name,
         })
@@ -647,6 +647,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
             )
           const row = merge?.startRow ?? base.row
           const column = merge?.startColumn ?? base.column
+          const { mediaType, base64 } = image
           cellImages.push({ sheetName: sheet, row, column, mediaType, base64 })
           break
         }
@@ -654,7 +655,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         visuals.push({
           sheetName: sheet,
           anchor: frame(base.row, base.column, rows, columns),
-          image: { mediaType, base64 },
+          image,
         })
         break
       }

@@ -88,6 +88,11 @@ it("text of too little contrast is the critic's finding", () => {
   expect(checkDeck(doc, issues)).toMatchObject([{ rule: 'low_contrast', ids: ['pale'] }])
 })
 
+it('a described group is something on the slide, which needs a title', () => {
+  const doc = deck([createGroup({ children: [createImage({ src: PNG })], alt: 'A lake' })])
+  expect(found(doc)).toEqual([['no_slide_title', 0]])
+})
+
 it('a text read after one that stands below it is reported once a slide', () => {
   const late = deck([body('second', 500), body('third', 700), title('Plan')])
   expect(found(late)).toEqual([['reading_order', 0, 'Plan']])

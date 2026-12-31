@@ -3,7 +3,7 @@
 // (docs/spec/document-accessibility.md, Part D), with the ids of `slides read`.
 import { checkDeck } from '@gladoffice/artboard/agent/accessibility'
 import { critiqueDesign } from '@gladoffice/artboard/agent/critic'
-import type { CanvasElement } from '@gladoffice/artboard/model'
+import { pathTo } from '@gladoffice/artboard/utils/deep-select'
 import {
   elementDurableId,
   elementSpid,
@@ -21,16 +21,6 @@ export const DECK_CHECKS = [
   'text of too little contrast (estimated)',
   'texts read in another order than they stand',
 ]
-
-/** The groups around an element and the element, outermost first. */
-function chainTo(els: CanvasElement[], id: string): CanvasElement[] {
-  for (const el of els) {
-    if (el.id === id) return [el]
-    const inner = el.type === 'group' ? chainTo(el.children, id) : []
-    if (inner.length) return [el, ...inner]
-  }
-  return []
-}
 
 export async function checkPptx(
   bytes: Uint8Array,
@@ -50,7 +40,9 @@ export async function checkPptx(
       const slide = opened.deck.slides.find((s) => s.path === from?.slide)
       // a shape's text is an element of its own here: the shape has the id
       const on = (id: string) => {
-        const chain = chainTo(doc.pages[page]!.elements, id).reverse()
+        const path = pathTo(doc.pages[page]!, id)
+        // `setElementAltText` takes no part of a group, whose text speaks for all in it
+        const chain = rule === 'missing_alt_text' ? path.slice(0, 1) : path.reverse()
         for (const { id } of chain) {
           const spids = from?.elements[id]
           const el =

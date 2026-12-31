@@ -169,7 +169,8 @@ the document model and the design critic's findings (its contrast is the only co
 - Hidden slides and elements are not checked, nor what the master draws, decoration (`deco`), an
   empty picture frame, an equation (its LaTeX is its text) and a QR code.
 - Alternative text is `alt` of an image, a chart or a group (.glad 6.1; `""` is decorative). A group
-  with it speaks for everything in it. In a .pptx it is `descr` and `adec:decorative` of the shape's
+  with it speaks for everything in it, and `slides check` names the outermost group of a picture in one,
+  which is what `setElementAltText` takes. A .glad holds 2,000 characters of it, as a picture's before 6.1 held 250. In a .pptx it is `descr` and `adec:decorative` of the shape's
   `p:cNvPr`, read and written in place for all three. A group that PowerPoint cannot hold is written as
   loose shapes and loses it, as it loses its name.
 - The table's Header row is written to a .pptx as `firstRow`.
@@ -204,7 +205,9 @@ the CLI from the file.
 | `table_header`     | a table without a header row                                                        | none: its first row may be data     |
 | `merged_header`    | merged cells in the first row of a table or of the sheet's filter                   | none: unmerging moves what is shown |
 
-- Hidden sheets are not checked. Pictures and charts in a group are described by the group, once.
+- Hidden sheets are not checked. Pictures and charts in a group are described by the group, once. Our reader has a group as an
+  object of its own only when it does not resize with cells (`editAs` `oneCell` or `absolute`); in another group a part without
+  a text is reported and has no fix here. The group's own text counts for its parts in both.
 - Excel tables cannot hold merged cells, so `merged_header` speaks mostly of filtered ranges; a range that is
   neither a table nor filtered has no header row we can be sure of.
 - Alternative text is `descr` and `adec:decorative` of the object's `xdr:cNvPr`, written in place.

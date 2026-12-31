@@ -65,10 +65,23 @@ export function labelAlt(label: El, alt: string | undefined): void {
   )
 }
 
-/** A shape's XML with this alternative text. */
-export const withShapeAlt = (xml: string, alt: string | undefined): string =>
-  xml.replace(LABEL, (tag) => {
-    const label = parse(tag)!.root
-    labelAlt(label, alt)
-    return serialize(label)
-  })
+/** A shape's XML with this alternative text, in each version the file has of it (`mc:AlternateContent`). */
+export function withShapeAlt(xml: string, alt: string | undefined): string {
+  const write = (part: string) =>
+    part.replace(LABEL, (tag) => {
+      const label = parse(tag)!.root
+      labelAlt(label, alt)
+      return serialize(label)
+    })
+  const versions = xml.indexOf('<mc:AlternateContent')
+  if (versions < 0 || versions > xml.search(LABEL)) return write(xml)
+  let [out, from, depth] = ['', 0, 0]
+  for (const tag of xml.matchAll(/<(\/?)mc:(AlternateContent|Choice|Fallback)\b[^>]*>/g)) {
+    if (tag[2] === 'AlternateContent') depth += tag[1] ? -1 : 1
+    else if (depth === 1 && tag[1]) {
+      out += write(xml.slice(from, tag.index))
+      from = tag.index
+    }
+  }
+  return out + xml.slice(from)
+}

@@ -97,6 +97,19 @@ pub(crate) fn notes_drawing<'a>(
     relationships.get(&relationship_id(drawing)?)
 }
 
+/// The alternative text on a `cNvPr`; empty is Office's "Mark as decorative".
+pub(crate) fn alt_text(label: Node<'_, '_>) -> Option<String> {
+    let marked = || {
+        label.descendants().any(|node| {
+            node.has_tag_name("decorative") && matches!(node.attribute("val"), Some("1" | "true"))
+        })
+    };
+    match label.attribute("descr") {
+        Some(text) if !text.is_empty() => Some(text.to_owned()),
+        _ => marked().then(String::new),
+    }
+}
+
 // Upstream flattens groups and leaves slicers without a drawing index.
 pub(crate) fn keep_frames(
     book: &mut WorkbookMetadata,
@@ -132,7 +145,8 @@ pub(crate) fn keep_frames(
             else {
                 continue;
             };
-            if node.descendants().find(|n| n.has_tag_name("cNvPr")).is_some_and(hidden_attribute) {
+            let label = node.descendants().find(|n| n.has_tag_name("cNvPr"));
+            if label.is_some_and(hidden_attribute) {
                 continue;
             }
             if let Some(frame) =
@@ -150,6 +164,7 @@ pub(crate) fn keep_frames(
                     Some(index),
                 );
                 group.kind = "group".into();
+                group.alt_text = label.and_then(alt_text);
                 book.visuals.push(group);
             } else if let Some(name) = node
                 .descendants()

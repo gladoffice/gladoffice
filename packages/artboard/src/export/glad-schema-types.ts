@@ -186,7 +186,7 @@ const chart = obj(
 
 const vec3 = list(finite, { minItems: 3, maxItems: 3 })
 const capSize = obj({ length: finite, width: finite }, ['length', 'width'])
-const alt = { type: 'string', maxLength: 250 }
+const alt = { type: 'string', maxLength: 2000 }
 const LINE_CAPS = ['none', 'arrow', 'triangle', 'stealth', 'diamond', 'circle', 'square', 'bar']
 const STROKE_STYLES = ['solid', 'dashed', 'dotted', 'dash-dot']
 const COMPOUNDS = ['dbl', 'thickThin', 'thinThick', 'tri']

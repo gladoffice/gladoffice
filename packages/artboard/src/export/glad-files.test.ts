@@ -361,6 +361,7 @@ describe('.glad schema 6 files', () => {
     expect(minor([group([shape()], { alt: 'Two boxes' })])).toBe(1)
     expect(minor([{ id: 'c', type: 'chart', ...at, alt: '' }])).toBe(1)
     expect(minor([{ id: 'i', type: 'image', ...at, alt: 'A lake' }])).toBeUndefined()
+    expect(minor([{ id: 'i', type: 'image', ...at, alt: 'x'.repeat(251) }])).toBe(1)
     // on a fly-through's canvas and in its scene too
     const smartArt = { element: group([shape()], { diagram }) }
     expect(minor([], { flyThrough: { kind: 'canvas', decorations: [smartArt] } })).toBe(1)
