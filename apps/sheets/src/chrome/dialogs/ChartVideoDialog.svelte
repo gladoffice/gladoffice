@@ -10,7 +10,7 @@
     type FilmKind,
     type FilmNotice,
     type FilmProblem,
-  } from '@gladoffice/artboard/video/data-film'
+  } from '@gladoffice/artboard/video/data-film-plan'
   import type { FilmPeriods } from '@gladoffice/sheets-core/film-table'
   import Dropdown from '@gladoffice/ui/svelte/Dropdown.svelte'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
@@ -63,7 +63,7 @@
     busy = true
     error = ''
     try {
-      const { file } = await filmFile(table, {
+      const file = await filmFile(table, {
         kind,
         portrait,
         seconds,

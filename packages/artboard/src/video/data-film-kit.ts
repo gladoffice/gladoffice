@@ -6,18 +6,8 @@ import { easing } from '../animation/easing'
 import { estimateMeasurer } from '../keep/fit'
 import type { CanvasElement, ElementAnimation, ShapeElement, TextElement } from '../types'
 import { createShape, createText } from '../utils/factory'
-import type { FilmUnit, WriteValue } from './data-film-number'
-
-/** a table of names and periods, a value for each pair (sheets-core/film-table) */
-export interface FilmTable {
-  names: string[]
-  periods: string[]
-  /** by name, then period; null: no value */
-  values: (number | null)[][]
-  unit?: FilmUnit
-  /** what the values are, where the table says it */
-  title?: string
-}
+import type { WriteValue } from './data-film-number'
+import type { FilmTable } from './data-film-plan'
 
 /** the Isotype style's colours (stylepick, from-style:isotype), the muted one darker for small text */
 export const LOOK = {
@@ -73,7 +63,7 @@ export interface ChartInput {
 // Jost is narrower than the estimate: this still holds its text
 const run = (text: string, size: number) => [{ text, font: `${0.94 * size}px`, letterSpacing: 0 }]
 export const widthOf = (text: string, size: number): number =>
-  estimateMeasurer.width(run(text, size))
+  estimateMeasurer.width!(run(text, size))
 export const linesOf = (text: string, size: number, width: number): number =>
   estimateMeasurer.lines(run(text, size), width)
 

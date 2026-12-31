@@ -25,6 +25,7 @@ import {
   type ChartInput,
   type Key,
 } from './data-film-kit'
+import type { FilmTable } from './data-film-plan'
 
 const EASE = 'settle'
 const widest = (list: readonly string[], size: number) =>

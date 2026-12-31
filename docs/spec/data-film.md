@@ -89,8 +89,9 @@ names in Other), `last` (a ring shows one period). Problems, which make no film:
 
 Written with a budget of 700 lines of core, 250 of UI and 150 of CLI; the core came to about
 1,500 formatted lines (four charts and three scenes, each placed for two shapes), the rest kept
-to it. The table and film modules load with the
-dialog, on its first use. Sheets reads at most 2,000 cells, as for a chart; the
+to it. The table module and the film's plan
+(`data-film-plan.ts`: what fits, the notices) load with the dialog, on its first use; the shell
+draws the film (`EditorContext.chartFilm`), its code loaded when Create is pressed. Sheets reads at most 2,000 cells, as for a chart; the
 CLI refuses a sheet it cannot read whole until `range` names the table.
 
 ## Acceptance

@@ -19,7 +19,8 @@ import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-ad
 import { readDataText } from '../exports/data'
 import { readInput, resolveInput, writeOutput } from '../fs'
 import { inRegion } from '../region-scope'
-import { CliError, EXIT, type CommandContext } from '../result'
+import type { CommandContext } from '../registry'
+import { CliError, EXIT } from '../result'
 import { csvToXlsx, sheetNameFromStem } from './csv'
 import { withSheetFile, withTempDir } from './gladsheet'
 

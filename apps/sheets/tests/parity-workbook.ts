@@ -107,6 +107,7 @@ export function parityWorkbook(
     setChartDialog: unexpected,
     openDialog: unexpected,
     openRecommendedCharts: unexpected,
+    openChartVideo: unexpected,
     visualContext: unexpected,
     pivotContext: unexpected,
     handlePageLayoutCommand: unexpected,

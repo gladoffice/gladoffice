@@ -3,7 +3,6 @@
 // the cells are read here, the table by sheets-core, the film is made by artboard. Loaded on
 // first use.
 import {
-  dataFilm,
   FILM_KINDS,
   FILM_SECONDS,
   filmKind,
@@ -11,15 +10,13 @@ import {
   noticeText,
   PROBLEM_TEXT,
   type FilmKind,
-  type FilmNotice,
-  type FilmOptions,
   type FilmTable,
-} from '@gladoffice/artboard/video/data-film'
+} from '@gladoffice/artboard/video/data-film-plan'
 import type { OfficeFile } from '@gladoffice/platform'
-import { regionLocale } from '@gladoffice/platform/region'
 import { filmTable, type FilmPeriods } from '@gladoffice/sheets-core/film-table'
 import type { ChartGridValue } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { t } from './i18n/locale'
+import { linkHost } from './link-host'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { readChartGridValues, readSheetRangeMapped } from './univer-sync'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
@@ -85,24 +82,17 @@ export async function selectedFilmGrid(ctx: VisualActionContext): Promise<FilmGr
   return null
 }
 
-/** The film of a table as a new, unsaved video document. */
+/** The film of a table as a new, unsaved video document; the shell draws it. */
 export async function filmFile(
   table: FilmTable,
-  options: Omit<FilmOptions, 'locale'>,
-): Promise<{ file: OfficeFile; notices: FilmNotice[]; seconds: number }> {
-  const { doc, notices, seconds } = dataFilm(table, { ...options, locale: regionLocale() })
-  const { writeGlad } = await import('@gladoffice/artboard/export/glad-package')
-  const name = doc.name.replace(/[\\/:*?"<>|]/g, '_').slice(0, 200)
+  options: Parameters<NonNullable<typeof linkHost.chartFilm>>[1],
+): Promise<OfficeFile> {
   return {
-    file: {
-      id: crypto.randomUUID(),
-      name: `${name}.glad`,
-      mimeType: 'application/vnd.gladoffice.design+zip',
-      bytes: await writeGlad(doc),
-      lastModified: Date.now(),
-    },
-    notices,
-    seconds,
+    id: crypto.randomUUID(),
+    name: `${options.title.replace(/[\\/:*?"<>|]/g, '_').slice(0, 200)}.glad`,
+    mimeType: 'application/vnd.gladoffice.design+zip',
+    bytes: await linkHost.chartFilm!(table, options),
+    lastModified: Date.now(),
   }
 }
 
@@ -135,18 +125,19 @@ export async function agentFilm(
   const table = gridTable(grid, periods)
   if (!table) return `${range} has no table: names or periods and a number for each.`
   const kind = (input.kind as FilmKind | undefined) ?? filmKind(table)
-  const { problem } = filmPlan(table, { kind, portrait: portrait === true })
-  if (problem) return `${PROBLEM_TEXT[problem]}.`
-  const film = await filmFile(table, {
+  const plan = filmPlan(table, { kind, portrait: portrait === true })
+  if (plan.problem) return `${PROBLEM_TEXT[plan.problem]}.`
+  const length = typeof seconds === 'number' ? seconds : plan.seconds
+  const file = await filmFile(table, {
     kind,
     portrait: portrait === true,
     title: (typeof title === 'string' && title.trim()) || table.title || t('appChartVideo'),
     rest: t('dlgFnCatOther'),
-    ...(seconds === undefined ? {} : { seconds }),
+    seconds: length,
   })
-  const notes = film.notices.map((n) => ` ${noticeText(n)}.`).join('')
+  const notes = plan.notices.map((n) => ` ${noticeText(n)}.`).join('')
   return {
-    file: film.file,
-    output: `Created the unsaved video ${film.file.name} (${kind}, ${film.seconds} s) in a new tab: ${table.names.length} names, ${table.periods.length} points in time, time across the ${table.along}.${notes} The workbook is unchanged.`,
+    file,
+    output: `Created the unsaved video ${file.name} (${kind}, ${length} s) in a new tab: ${table.names.length} names, ${table.periods.length} points in time, time across the ${table.along}.${notes} The workbook is unchanged.`,
   }
 }

@@ -274,6 +274,26 @@ export interface EditorContext {
     file: OfficeFile,
     options?: { signal?: AbortSignal; onProgress?(done: number, total: number): void },
   ): Promise<OfficeFile>
+  /**
+   * A table as an animated chart film (docs/spec/data-film.md): the bytes of a new video
+   * document, its values written by the Region. The code that draws it loads on first use.
+   */
+  chartFilm?(
+    table: {
+      names: string[]
+      periods: string[]
+      values: (number | null)[][]
+      unit?: { prefix?: string; suffix?: string; percent?: boolean; decimals?: number }
+      title?: string
+    },
+    options: {
+      kind: 'race' | 'columns' | 'line' | 'ring'
+      title: string
+      seconds: number
+      portrait: boolean
+      rest: string
+    },
+  ): Promise<Uint8Array>
   /** A new PDF tab made from these files: Home's PDF card took a drop. */
   sources?: OfficeFile[]
   /** Without a file or template: the canvas of a new design (Home's Website & App card). */

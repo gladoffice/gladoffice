@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // Insert › Chart video (docs/spec/data-film.md).
-import { readGlad } from '@gladoffice/artboard/export/glad-package'
-import type { OfficeFile } from '@gladoffice/platform'
+import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { flushSync } from 'svelte'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import ChartVideoDialog from '../src/chrome/dialogs/ChartVideoDialog.svelte'
 import { agentFilm, type FilmGrid } from '../src/renderer/chart-video'
 import { linkHost } from '../src/renderer/link-host'
@@ -29,8 +28,15 @@ const grid = (rows: FilmGrid['values'] = values): FilmGrid => ({
   formats: rows.map((row) => row.map(() => 'General')),
   date1904: false,
 })
+// the shell's part draws the film (apps/web/tests/chart-film.test.ts)
+const chartFilm = vi.fn<NonNullable<EditorContext['chartFilm']>>(async () => new Uint8Array([1]))
+beforeEach(() => {
+  linkHost.chartFilm = chartFilm
+})
 afterEach(() => {
+  chartFilm.mockClear()
   delete linkHost.openNew
+  delete linkHost.chartFilm
 })
 
 it('the dialog makes a film and opens it', async () => {
@@ -48,9 +54,10 @@ it('the dialog makes a film and opens it', async () => {
     click(target.querySelector('.gladoffice-dialog-primary')!)
     await vi.waitFor(() => expect(opened).toHaveLength(1))
     expect(opened[0]!.name).toBe('Stays_ 2021_23.glad')
-    const doc = await readGlad(opened[0]!.bytes)
-    expect(doc).toMatchObject({ kind: 'video', name: 'Stays: 2021/23', width: 1920 })
-    expect(doc.pages[1]!.elements.map((el) => el.name)).toContain('Lisbon')
+    expect(opened[0]!.bytes).toEqual(new Uint8Array([1]))
+    const [table, options] = chartFilm.mock.calls[0]!
+    expect(table).toMatchObject({ names: ['Lisbon', 'Porto', 'Faro', 'Braga'] })
+    expect(options).toMatchObject({ kind: 'race', title: 'Stays: 2021/23', portrait: false })
   } finally {
     mounted.destroy()
   }
@@ -96,7 +103,7 @@ it('the assistant makes a film', async () => {
   expect(made.file.name).toBe('Stays.glad')
   expect(made.output).toContain('4 names, 3 points in time')
   expect(made.output).toContain('bridged')
-  expect((await readGlad(made.file.bytes)).height).toBe(1920)
+  expect(chartFilm.mock.calls[0]![1]).toMatchObject({ kind: 'columns', portrait: true })
   expect(await make({})).toContain('range is required')
   expect(await make({ range: 'A1:A5' })).toContain('no table')
   expect(await make({ range: 'A1:D5', kind: 'pie' })).toContain('race, columns, line, ring')
@@ -124,5 +131,5 @@ it('cells still to be loaded keep their number format', async () => {
   })
   const made = await agentFilm(book.state, book.runtime, sheetId, { range: 'A1:B3', kind: 'race' })
   if (typeof made === 'string') throw new Error(made)
-  expect(JSON.stringify(await readGlad(made.file.bytes))).toContain('50%')
+  expect(chartFilm.mock.calls[0]![0].unit).toMatchObject({ percent: true })
 })
