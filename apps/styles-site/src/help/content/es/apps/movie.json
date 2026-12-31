@@ -106,7 +106,7 @@
     },
     {
       "q": "¿Qué descarga la narración a partir de texto y en qué idiomas habla?",
-      "a": "Habla chino e inglés. Las palabras inglesas en un guion chino se pronuncian en inglés. La primera vez, el cuadro de diálogo indica que se descargarán unos 60 MB del sitio de GladOffice: el modelo de voz y sus datos de pronunciación. Los archivos se conservan en el navegador para usos posteriores y cada voz adicional ocupa unos 0,5 MB. Se ejecuta en tu dispositivo, por lo que no necesita el asistente de IA ni una clave de proveedor."
+      "a": "Habla chino e inglés. Las palabras inglesas en un guion chino se pronuncian en inglés. La primera vez, el cuadro de diálogo indica que se descargarán unos 60 MB del sitio de GladOffice: el modelo de voz y sus datos de pronunciación. Los archivos se conservan en el navegador para usos posteriores y cada voz adicional ocupa unos 0,5 MB. La **Voz robótica**, la última de la lista, suena como una máquina y no necesita ninguna descarga.Se ejecuta en tu dispositivo, por lo que no necesita el asistente de IA ni una clave de proveedor."
     }
   ],
   "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]

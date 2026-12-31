@@ -106,7 +106,7 @@
     },
     {
       "q": "Apakah yang dimuat turun oleh ciri penceritaan daripada teks, dan bahasa apakah yang dituturkannya?",
-      "a": "Ciri ini bertutur dalam bahasa Cina dan Inggeris. Perkataan Inggeris dalam skrip bahasa Cina disebut dalam bahasa Inggeris. Pada penggunaan pertama, dialog menunjukkan muat turun kira-kira 60 MB daripada laman GladOffice, iaitu model pertuturan dan data sebutan. Fail kekal dalam pelayar untuk kegunaan kemudian dan setiap suara tambahan menambah kira-kira 0.5 MB. Ciri ini berjalan pada peranti, jadi ia tidak memerlukan pembantu AI atau kunci penyedia."
+      "a": "Ciri ini bertutur dalam bahasa Cina dan Inggeris. Perkataan Inggeris dalam skrip bahasa Cina disebut dalam bahasa Inggeris. Pada penggunaan pertama, dialog menunjukkan muat turun kira-kira 60 MB daripada laman GladOffice, iaitu model pertuturan dan data sebutan. Fail kekal dalam pelayar untuk kegunaan kemudian dan setiap suara tambahan menambah kira-kira 0.5 MB. **Suara robot**, yang terakhir dalam senarai, berbunyi seperti mesin dan tidak memerlukan muat turun.Ciri ini berjalan pada peranti, jadi ia tidak memerlukan pembantu AI atau kunci penyedia."
     }
   ],
   "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]

@@ -37,7 +37,7 @@
     {
       "glyph": "message-square-text",
       "title": "Menyisipkan pertuturan daripada teks",
-      "text": "**Sunting › Sisipkan pertuturan…** menukar teks yang ditaip kepada klip suara pada kursor dengan model pertuturan terbina dalam Kokoro. Pilih daripada 12 suara, 8 suara bahasa Cina dan 4 suara bahasa Inggeris (satu dengan sebutan British), dan kelajuan 0.5× hingga 2×. Tekan **Pratonton** untuk mendengar ayat pertama, kemudian tekan **Sisipkan**. Perkataan Inggeris dalam teks bahasa Cina disebut dalam bahasa Inggeris."
+      "text": "**Sunting › Sisipkan pertuturan…** menukar teks yang ditaip kepada klip suara pada kursor dengan model pertuturan terbina dalam Kokoro. Pilih daripada 12 suara, 8 suara bahasa Cina dan 4 suara bahasa Inggeris (satu dengan sebutan British), dan kelajuan 0.5× hingga 2×. Tekan **Pratonton** untuk mendengar ayat pertama, kemudian tekan **Sisipkan**. Perkataan Inggeris dalam teks bahasa Cina disebut dalam bahasa Inggeris. **Suara robot**, yang terakhir dalam senarai, menuturkan kedua-dua bahasa seperti mesin dan tidak memerlukan muat turun."
     },
     {
       "glyph": "volume-2",
@@ -115,7 +115,7 @@
       "paragraphs": [
         "Aplikasi Audio membuka fail dengan penyahkod pelayar anda sendiri, kecuali WAV yang dibacanya sendiri. Fail yang tidak dapat dinyahkod oleh pelayar memaparkan mesej \"Pelayar ini tidak dapat menyahkod\" bersama nama fail.",
         "Setiap pelayar semasa boleh menyimpan WAV, FLAC, MP3 dan M4A: jika pelayar tiada pengekod AAC, seperti dalam Firefox, aplikasi menggunakan pengekod yang disertakan dengan GladOffice. Ogg Opus memerlukan pengekod audio WebCodecs pelayar; jika tiada, Ogg Opus tidak muncul dalam senarai Simpan Sebagai.",
-        "Sisipkan pertuturan menggunakan WebAssembly, jadi ciri ini berfungsi dalam semua pelayar moden. Kali pertama, apl memuat turun model pertuturan (42 MB), data sebutan bahasa Cina dan Inggeris serta satu suara daripada laman GladOffice. Dialog menunjukkan saiz sebelum muat turun. Setiap suara tambahan, kira-kira 0.5 MB, dimuat turun apabila dipilih buat kali pertama. Fail kemudian disimpan dalam pelayar dan berfungsi di luar talian."
+        "Sisipkan pertuturan menggunakan WebAssembly, jadi ciri ini berfungsi dalam semua pelayar moden. Kali pertama, apl memuat turun model pertuturan (42 MB), data sebutan bahasa Cina dan Inggeris serta satu suara daripada laman GladOffice. Dialog menunjukkan saiz sebelum muat turun. Setiap suara tambahan, kira-kira 0.5 MB, dimuat turun apabila dipilih buat kali pertama. Fail kemudian disimpan dalam pelayar dan berfungsi di luar talian. **Suara robot** tidak memerlukan mana-mana fail tersebut, jadi anda boleh menggunakannya apabila muat turun gagal."
       ]
     }
   ],

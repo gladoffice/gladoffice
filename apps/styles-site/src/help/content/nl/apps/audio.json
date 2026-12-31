@@ -37,7 +37,7 @@
     {
       "glyph": "message-square-text",
       "title": "Spraak invoegen vanuit tekst",
-      "text": "**Bewerken › Spraak invoegen…** zet getypte tekst op de plek van de cursor om in een spraakclip met het ingebouwde spraakmodel Kokoro. Kies uit 12 stemmen, 8 Chinese en 4 Engelse (waarvan één Britse), en een snelheid tussen 0,5× en 2×. Druk op **Voorbeeld** om de eerste zin te horen en daarna op **Invoegen**. Engelse woorden in Chinese tekst worden op zijn Engels uitgesproken."
+      "text": "**Bewerken › Spraak invoegen…** zet getypte tekst op de plek van de cursor om in een spraakclip met het ingebouwde spraakmodel Kokoro. Kies uit 12 stemmen, 8 Chinese en 4 Engelse (waarvan één Britse), en een snelheid tussen 0,5× en 2×. Druk op **Voorbeeld** om de eerste zin te horen en daarna op **Invoegen**. Engelse woorden in Chinese tekst worden op zijn Engels uitgesproken. **Robotstem**, onderaan de lijst, spreekt beide talen als een machine en vraagt geen download."
     },
     {
       "glyph": "volume-2",
@@ -115,7 +115,7 @@
       "paragraphs": [
         "De app Audio opent een bestand met de eigen decoder van je browser, behalve WAV, dat de app zelf leest. Als de browser het bestand niet kan decoderen, verschijnt de melding dat deze browser het genoemde bestand niet kan decoderen.",
         "Elke actuele browser kan WAV, FLAC, MP3 en M4A opslaan: heeft de browser geen AAC-encoder, zoals Firefox, dan gebruikt de app de encoder die met GladOffice wordt meegeleverd. Ogg Opus heeft de WebCodecs-audio-encoder van de browser nodig; ontbreekt die, dan staat Ogg Opus niet in Opslaan als.",
-        "Spraak invoegen gebruikt WebAssembly en werkt in elke moderne browser. Bij het eerste gebruik downloadt de app het spraakmodel (42 MB), Chinese en Engelse uitspraakgegevens en één stem van de eigen site van GladOffice. Het dialoogvenster toont vooraf de grootte. Elke andere stem, ongeveer 0,5 MB, wordt gedownload zodra je die voor het eerst kiest. De bestanden blijven daarna in je browser en werken ook offline."
+        "Spraak invoegen gebruikt WebAssembly en werkt in elke moderne browser. Bij het eerste gebruik downloadt de app het spraakmodel (42 MB), Chinese en Engelse uitspraakgegevens en één stem van de eigen site van GladOffice. Het dialoogvenster toont vooraf de grootte. Elke andere stem, ongeveer 0,5 MB, wordt gedownload zodra je die voor het eerst kiest. De bestanden blijven daarna in je browser en werken ook offline. **Robotstem** heeft er geen van nodig, dus je kunt die gebruiken als de download mislukt."
       ]
     }
   ],

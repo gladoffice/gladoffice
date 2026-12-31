@@ -37,7 +37,7 @@
     {
       "glyph": "message-square-text",
       "title": "Sisipkan suara dari teks",
-      "text": "**Edit › Sisipkan suara…** mengubah teks yang Anda ketik menjadi klip suara pada posisi kursor dengan model ucapan bawaan (Kokoro). Pilih salah satu dari 12 suara, 8 berbahasa Mandarin dan 4 berbahasa Inggris (salah satunya aksen Britania), serta kecepatan dari 0,5× hingga 2×. Tekan **Pratinjau** untuk mendengar kalimat pertama, lalu **Sisipkan**. Kata berbahasa Inggris dalam teks Mandarin dibaca dengan pelafalan bahasa Inggris."
+      "text": "**Edit › Sisipkan suara…** mengubah teks yang Anda ketik menjadi klip suara pada posisi kursor dengan model ucapan bawaan (Kokoro). Pilih salah satu dari 12 suara, 8 berbahasa Mandarin dan 4 berbahasa Inggris (salah satunya aksen Britania), serta kecepatan dari 0,5× hingga 2×. Tekan **Pratinjau** untuk mendengar kalimat pertama, lalu **Sisipkan**. Kata berbahasa Inggris dalam teks Mandarin dibaca dengan pelafalan bahasa Inggris. **Suara robot**, terakhir dalam daftar, mengucapkan kedua bahasa seperti mesin dan tidak memerlukan unduhan."
     },
     {
       "glyph": "volume-2",
@@ -115,7 +115,7 @@
       "paragraphs": [
         "Aplikasi Audio membuka berkas memakai decoder browser, kecuali WAV yang dibacanya sendiri. Berkas yang tidak dapat didekode browser menampilkan pesan \"Browser ini tidak dapat mendekode\" beserta nama berkas.",
         "Semua browser saat ini dapat menyimpan WAV, FLAC, MP3, dan M4A: jika browser tidak memiliki encoder AAC, seperti Firefox, aplikasi memakai encoder yang disertakan dengan GladOffice. Ogg Opus memerlukan pengode audio WebCodecs milik browser; jika tidak ada, Ogg Opus tidak muncul dalam daftar Simpan Sebagai.",
-        "Sisipkan suara berjalan di WebAssembly sehingga berfungsi di semua browser terkini. Saat pertama digunakan, fitur ini mengunduh model ucapan (42 MB), data pelafalan Mandarin dan Inggris, dan satu suara dari situs GladOffice sendiri. Dialog menampilkan ukuran sebelum unduhan dimulai. Suara lain, masing-masing sekitar 0,5 MB, diunduh saat pertama kali dipilih. Setelah tersimpan di browser, berkas ini dapat digunakan tanpa koneksi."
+        "Sisipkan suara berjalan di WebAssembly sehingga berfungsi di semua browser terkini. Saat pertama digunakan, fitur ini mengunduh model ucapan (42 MB), data pelafalan Mandarin dan Inggris, dan satu suara dari situs GladOffice sendiri. Dialog menampilkan ukuran sebelum unduhan dimulai. Suara lain, masing-masing sekitar 0,5 MB, diunduh saat pertama kali dipilih. Setelah tersimpan di browser, berkas ini dapat digunakan tanpa koneksi. **Suara robot** tidak memerlukan satu pun berkas tersebut, sehingga dapat Anda gunakan saat unduhan gagal."
       ]
     }
   ],
