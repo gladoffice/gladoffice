@@ -59,6 +59,8 @@
   let starts = 0
   const start = async (address?: string) => {
     const mine = ++starts
+    // the button pressed goes with the old code: Esc must still find the panel
+    root.focus()
     server = null
     phone = 'waiting'
     problem = ''
@@ -69,7 +71,9 @@
       back: t('Previous'),
       black: t('Black screen'),
       notes: t('Speaker notes'),
-      lost: t('No connection to the show. Trying again…'),
+      lost: t(
+        'No connection to the show. Trying again… If it stays away, scan the code on the computer again.',
+      ),
       ended: t('This remote has ended. Scan the code on the computer to connect again.'),
       taken: t('Another phone is the remote. Choose “New code” on the computer to use this one.'),
     }
@@ -93,7 +97,6 @@
     untrack(() => {
       const deaf = onPhone(heard)
       void start()
-      root.focus()
       return () => {
         starts++
         deaf()

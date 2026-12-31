@@ -21,7 +21,6 @@ const words = {
 class Stream {
   static made: Stream[] = []
   readyState = 1
-  onopen?: () => void
   onmessage?: (event: { data: string }) => void
   onerror?: () => void
   end?: () => void
@@ -56,7 +55,7 @@ function open(answer: (url: string) => { status: number; text: string } | Error)
           asked.push(`${method} ${url}`)
           const given = answer(url)
           if (given instanceof Error) throw given
-          return { status: given.status, text: async () => given.text }
+          return { status: given.status, ok: given.status < 300, text: async () => given.text }
         },
       })
     },
@@ -93,7 +92,6 @@ it('the page shows notes as text, never as markup', async () => {
   const show = await stream()
   expect(show.url).toBe('/token/events')
   expect(el('next').disabled).toBe(true)
-  show.onopen!()
   const notes = '<img src=x onerror="alert(1)"><script>alert(2)</script>\nline'
   const state = { slide: '<b>1</b>', notes, elapsed: '0:01', clock: '10:00', black: true }
   show.onmessage!({ data: JSON.stringify(state) })
@@ -116,7 +114,7 @@ it('the page says when it is lost, taken or over', async () => {
   const { document, el } = open(() => answer())
   const status = () => el('status').textContent
   let show = await stream()
-  show.onopen!()
+  show.onmessage!({ data: '{}' })
   expect(status()).toBe('')
   expect(el('next').disabled).toBe(false)
 
@@ -126,13 +124,28 @@ it('the page says when it is lost, taken or over', async () => {
   expect(el('next').disabled).toBe(true)
   answer = joined
   show = await stream(2)
-  show.onopen!()
+  show.onmessage!({ data: '{}' })
   expect(status()).toBe('')
 
-  // back from sleep: a new connection, without waiting for the old one to fail
-  document.dispatchEvent(new page!.window.Event('visibilitychange'))
+  // a command that does not arrive is not lost in silence
+  answer = () => new Error('no network')
+  el('next').click()
+  await vi.waitFor(() => expect(status()).toBe('Lost'))
+  answer = joined
   show = await stream(3)
-  expect(Stream.made[1]!.readyState).toBe(2)
+  show.onmessage!({ data: JSON.stringify({ notes: 'Long' }) })
+  el('notes').scrollTop = 40
+
+  // back from sleep: a new connection, without waiting for the old one to fail, and no command
+  // against the old slide meanwhile
+  document.dispatchEvent(new page!.window.Event('visibilitychange'))
+  expect(el('next').disabled).toBe(true)
+  show = await stream(4)
+  expect(Stream.made[2]!.readyState).toBe(2)
+  show.onmessage!({ data: JSON.stringify({ notes: 'Long' }) })
+  expect(el('notes').scrollTop, 'the same notes keep their place').toBe(40)
+  show.onmessage!({ data: JSON.stringify({ notes: 'Other' }) })
+  expect(el('notes').scrollTop).toBe(0)
 
   show.end!()
   expect(status()).toBe('Ended')
@@ -142,5 +155,5 @@ it('the page says when it is lost, taken or over', async () => {
   page!.window.close()
   const other = open(() => ({ status: 409, text: 'Taken' }))
   await vi.waitFor(() => expect(other.el('status').textContent).toBe('Taken'))
-  expect(Stream.made).toHaveLength(3)
+  expect(Stream.made).toHaveLength(4)
 })

@@ -27,7 +27,8 @@ Size budget of the first version: about 750 source lines without tests, no new d
 - **The end.** Closing the panel, the presenter window or the show, reloading or closing the app's
   window: each stops the server at once, and the phone says that the remote has ended. Esc with the
   focus in the panel closes the panel, not the show.
-- A phone that sleeps or loses the network says so and comes back by itself. The browser gives a
+- A phone that sleeps or loses the network says so and comes back by itself; its buttons wait until
+  it shows the present slide again. The browser gives a
   plain HTTP page no wake lock, so the phone's own screen timeout applies.
 
 What the panel says besides:
@@ -107,6 +108,8 @@ Nothing is stored, in the document or in the settings.
 
 ## Not in the first version
 
+- The words of the phone's page following a change of the app's language during the show: they are
+  those of the start, and New code brings the new ones.
 - Pictures of the slides on the phone, a laser pointer or a pen from the phone, a list of slides.
 - A phone remote for Present without presenter view, and for shows of websites and videos.
 - A fixed port, for firewalls that must be told one.

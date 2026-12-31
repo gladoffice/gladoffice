@@ -47,6 +47,8 @@
   /** the phone remote's panel is open, and with it the server (docs/spec/phone-remote.md) */
   let phone = $state(false)
   let phoneButton = $state<HTMLElement>()
+  /** the Esc that closed the panel is still held: its repeats must not end the show */
+  let escapeHeld = false
   const closePhone = () => {
     phone = false
     phoneButton?.focus()
@@ -55,8 +57,11 @@
   $effect(() => {
     const measure = () => (box = { w: current.clientWidth, h: current.clientHeight })
     const onKey = (e: KeyboardEvent) => {
+      escapeHeld &&= e.key === 'Escape' && e.repeat
+      if (escapeHeld) return e.preventDefault()
       if (e.key === 'Escape' && (e.target as Element).closest?.('[data-phone-remote]')) {
         e.preventDefault()
+        escapeHeld = true
         closePhone()
       } else session.onKey(e)
     }

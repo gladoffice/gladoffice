@@ -155,6 +155,8 @@ class Show {
       'Cache-Control': 'no-store',
     }))
       res.setHeader(name, value)
+    // an error nobody hears would end the app
+    res.on('error', () => res.destroy())
     if (this.closed) return refuse(403)
 
     const { method, headers } = req

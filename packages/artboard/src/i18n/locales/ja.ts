@@ -3549,7 +3549,8 @@ export default {
   'This computer is on no network that a phone can reach.':
     'This computer is on no network that a phone can reach.',
   'The phone remote could not start.': 'The phone remote could not start.',
-  'No connection to the show. Trying again…': 'No connection to the show. Trying again…',
+  'No connection to the show. Trying again… If it stays away, scan the code on the computer again.':
+    'No connection to the show. Trying again… If it stays away, scan the code on the computer again.',
   'This remote has ended. Scan the code on the computer to connect again.':
     'This remote has ended. Scan the code on the computer to connect again.',
   'Another phone is the remote. Choose “New code” on the computer to use this one.':

@@ -39,8 +39,11 @@ function say(text, live) {
 function show(change) {
   for (const [name, value] of Object.entries(change)) {
     if (name === 'black') el('black').setAttribute('aria-pressed', String(value))
-    else el(name).textContent = value
-    if (name === 'notes') el('notes').scrollTop = 0
+    // a new connection sends the same notes again: they keep their place
+    else if (el(name).textContent !== value) {
+      el(name).textContent = value
+      if (name === 'notes') el('notes').scrollTop = 0
+    }
   }
 }
 function later() {
@@ -52,6 +55,8 @@ let attempt = 0
 async function connect() {
   const mine = ++attempt
   clearTimeout(timer)
+  // no command against an old slide
+  say(words.lost || '…', false)
   if (events) events.close()
   let answer
   let text
@@ -70,8 +75,10 @@ async function connect() {
   for (const button of buttons) button.textContent = words[button.id]
   el('notes').setAttribute('aria-label', words.notes)
   const source = (events = new EventSource(at + '/events'))
-  source.onopen = () => say('', true)
-  source.onmessage = (event) => show(JSON.parse(event.data))
+  source.onmessage = (event) => {
+    show(JSON.parse(event.data))
+    say('', true)
+  }
   source.addEventListener('end', () => {
     source.close()
     say(words.ended, false)
@@ -81,7 +88,11 @@ async function connect() {
     if (source === events) later()
   }
 }
-for (const button of buttons) button.onclick = () => post(button.id).catch(() => {})
+for (const button of buttons)
+  button.onclick = async () => {
+    const answer = await post(button.id).catch(() => undefined)
+    if (!answer?.ok && events.readyState !== 2) later()
+  }
 // a phone that slept may hold a dead connection without knowing it
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && events && events.readyState !== 2) connect()

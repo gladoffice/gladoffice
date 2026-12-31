@@ -28,7 +28,7 @@ let codes: number
 const calls: [string, Record<string, unknown>][] = []
 const names = () => calls.map(([name]) => name).filter((name) => name !== 'phone_remote_show')
 const lastShown = () =>
-  calls.findLast(([name]) => name === 'phone_remote_show')![1].state as PhoneState
+  calls.filter(([name]) => name === 'phone_remote_show').at(-1)![1].state as PhoneState
 
 const addresses = [
   { name: 'Wi-Fi', address: '192.168.1.20' },
@@ -106,9 +106,11 @@ const phone = async (event: PhoneEvent) => {
   flushSync()
   await settle()
 }
-const escape = async (target: HTMLElement) => {
+const escape = async (target: HTMLElement, repeat = false) => {
   const Key = (presenter as Window & typeof globalThis).KeyboardEvent
-  target.dispatchEvent(new Key('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+  target.dispatchEvent(
+    new Key('keydown', { key: 'Escape', repeat, bubbles: true, cancelable: true }),
+  )
   flushSync()
   await settle()
 }
@@ -162,7 +164,8 @@ it("the panel's end stops the server: closed, with Esc, or with the show", async
   await open()
   await escape(panel()!)
   expect(panel()).toBeNull()
-  expect(ui.presenter, 'the show goes on').toBe(true)
+  await escape(find('[data-show-phone]')!, true)
+  expect(ui.presenter, 'a held Esc does not go on to end the show').toBe(true)
   expect(names().slice(2)).toEqual(['phone_remote_start', 'phone_remote_stop'])
 
   // the app ended it itself
@@ -185,6 +188,7 @@ it('New code and another network start again', async () => {
   expect(wifi!.getAttribute('aria-pressed')).toBe('true')
   await click(cable!)
   expect(find('[data-phone-address]')!.textContent).toBe('http://10.0.0.5:5000/token2')
+  expect(presenter.document.activeElement, 'Esc still closes the panel').toBe(panel())
   await phone('on')
   await click(find('[data-phone-new]'))
   expect(find('[data-phone-address]')!.textContent).toBe('http://10.0.0.5:5000/token3')

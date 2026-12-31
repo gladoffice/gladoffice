@@ -2,8 +2,10 @@
 // Which window holds the app's IPC (docs/spec/desktop-electron.md, Page transport): the
 // Electron desktop app's preload, or the mobile app's Tauri IPC (docs/spec/mobile.md). Both
 // give it to the main frame only: an editor frame of the same origin reaches it through the
-// top window, as it could anyway; a frame of another origin cannot. No imports, so the
-// content frame and the connect policy read it without the platform's main chunk.
+// top window, as it could anyway; a frame of another origin cannot. No imports but a
+// type, so the content frame and the connect policy read it without the platform's main chunk.
+
+import type { ElectronDesktop } from './desktop'
 
 export interface AppWindow {
   /** Electron's preload (apps/desktop/electron/preload.ts) */
@@ -42,10 +44,8 @@ export function appIpc(): AppIpc | undefined {
   }
 }
 
-type Invoke = (command: string, args: object) => Promise<unknown>
-
-const desktopInvoke = () =>
-  (appIpc()?.window.gladofficeDesktop as { invoke: Invoke } | undefined)?.invoke
+/** the desktop app's preload object; undefined in a browser and the mobile app */
+export const electron = () => appIpc()?.window.gladofficeDesktop as ElectronDesktop | undefined
 
 /**
  * Tells the desktop app's request guard that an embed's Preview starts (`frame`: the iframe
@@ -54,6 +54,6 @@ const desktopInvoke = () =>
  * guard behind them). Undefined where no guard listens (a browser, the mobile app).
  */
 export const embedPreviewed = (frame: string | null) =>
-  desktopInvoke()?.('embed_previewed', { frame }) as Promise<number> | undefined
+  electron()?.invoke('embed_previewed', { frame }) as Promise<number> | undefined
 
-export const embedPreviewEnded = (id: number) => desktopInvoke()?.('embed_preview_ended', { id })
+export const embedPreviewEnded = (id: number) => electron()?.invoke('embed_preview_ended', { id })

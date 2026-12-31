@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The desktop app's phone remote as the slide show sees it (docs/spec/phone-remote.md): the
 // server runs in the app's main process (apps/desktop/electron/phone-remote.ts).
-import { appIpc } from './desktop-window'
-import type { ElectronDesktop } from './desktop'
+import { electron } from './desktop-window'
 
 /** what the phone reads, in finished texts */
 export interface PhoneState {
@@ -39,19 +38,17 @@ export type PhoneEvent = 'next' | 'back' | 'black' | 'on' | 'away' | 'stopped'
 /** the most characters of notes the app takes */
 export const MAX_PHONE_NOTES = 100_000
 
-const app = () => appIpc()?.window.gladofficeDesktop as ElectronDesktop | undefined
-
 /** only the desktop app can listen for a phone */
-export const hasPhoneRemote = (): boolean => !!app()
+export const hasPhoneRemote = (): boolean => !!electron()
 
 /** Rejects with 'offline', 'no-network' or the system's own text. */
 export const startPhoneRemote = (words: PhoneWords, state: PhoneState, address?: string) =>
-  app()!.invoke('phone_remote_start', { words, state, address }) as Promise<PhoneServer>
+  electron()!.invoke('phone_remote_start', { words, state, address }) as Promise<PhoneServer>
 
-export const showOnPhone = (state: PhoneState) => app()!.invoke('phone_remote_show', { state })
+export const showOnPhone = (state: PhoneState) => electron()!.invoke('phone_remote_show', { state })
 
-export const stopPhoneRemote = () => app()!.invoke('phone_remote_stop')
+export const stopPhoneRemote = () => electron()!.invoke('phone_remote_stop')
 
 /** Returns what stops the listening. */
 export const onPhone = (heard: (event: PhoneEvent) => void): (() => void) =>
-  app()!.on('phone-remote', (event) => heard(event as PhoneEvent))
+  electron()!.on('phone-remote', (event) => heard(event as PhoneEvent))
