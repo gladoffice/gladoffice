@@ -93,6 +93,25 @@ and Footer boxes`). For PowerPoint's own dialog they are ordinary boxes. A box
 6. **Shapes with text become two elements.** An artboard `ShapeElement` has no text
    (A/types.ts:203). A pptx `sp` with both geometry and text imports as a group of the
    shape and a text element. Export does not merge them back.
+   - The text's box is the preset's text rectangle (`a:rect` in ECMA-376's
+     presetShapeDefinitions.xml, with the shape's size, adjustments and flips), as in PowerPoint.
+     `shapeTextBox` is the one source, at opening, in the editor and at saving. A freeform's and a
+     pie's is the whole box; a centred or right-aligned text that does not wrap has the shape's
+     width about the same middle or to the same edge (`the text of a chevron, a star or a circle
+lies in the part PowerPoint keeps for it`).
+   - A text that lies there follows its shape in the same step, whatever changes the shape's size,
+     adjustments, flips or preset, or the text's alignment or wrapping: the handles, the panel, the
+     assistant, the CLI (`follows the shape's handle, size and preset in the same undo step`,
+     `follows the assistant's and the CLI's ops; a box an op gives it is kept`). One put elsewhere,
+     or over the whole box as Slides puts typed text, stays (`a text put elsewhere, or over the whole
+box, stays there`).
+   - Saved onto the original, such a pair stays one shape; a text moved out of the rectangle, or a
+     shape left with neither fill nor outline, is written as two, so that opened again nothing has
+     moved (`a text is where it was once saved and opened again: %s`, `a resized, adjusted or
+realigned shape stays one shape with its text`, `a group of such shapes, flipped or not, scales with
+their texts`, `a save without an edit changes nothing, a move only the place`).
+   - A preset with neither fill nor outline opens as its text alone, in the shape's whole box, as the
+     text's size is the shape's then (`a text alone in a preset shape is resized with it`).
 
 ## Units
 

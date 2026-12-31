@@ -2,8 +2,7 @@
 // PPTX export: shapes, their geometry and effects, lines, freeforms and connectors (export.ts).
 import {
   cropGeometry,
-  ADJUSTABLE,
-  adjustmentsOf,
+  presetFor,
   connectorEnds,
   drawnToneColor,
   effectsOf,
@@ -17,7 +16,6 @@ import {
   type Shadow,
   type ShapeElement,
   imageMask,
-  shapeById,
   shapeGeometry,
 } from '@gladoffice/artboard/model'
 import {
@@ -41,40 +39,6 @@ import { emu, hexColor } from './units'
 import { type LoadImage, gradient, offset, rotate, shapePicture, withOpacity } from './export-paint'
 
 const DASH = { solid: undefined, dashed: 'dash', dotted: 'sysDot', 'dash-dot': 'dashDot' } as const
-
-/** Only shapes that look the same at any aspect map to presets; the rest are freeforms. */
-const PRESETS: Record<
-  string,
-  {
-    kind: string
-    adjustments?: Record<string, number>
-  }
-> = {
-  rect: { kind: 'rect' },
-  circle: { kind: 'ellipse' },
-  triangle: { kind: 'triangle' },
-  'right-triangle': { kind: 'rtTriangle' },
-  diamond: { kind: 'diamond' },
-  pill: { kind: 'roundRect', adjustments: { adj: 50000 } },
-}
-
-/** a PowerPoint preset the library draws from its definition saves as that preset */
-const presetOf = (shapeId: string) => {
-  const kind = shapeById(shapeId).preset
-  return kind ? { kind } : undefined
-}
-
-/** The preset a library shape writes, with its yellow-handle values; none: a freeform. */
-export function presetFor(
-  shapeId: string,
-  adjust?: Record<string, number>,
-): { kind: string; adjustments?: Record<string, number> } | undefined {
-  // a plain rounded rectangle saves as the corners it draws (adjust.ts, `plain`)
-  const adjustable = ADJUSTABLE[shapeId]
-  return adjustable && (adjust || adjustable.plain)
-    ? { kind: adjustable.preset, adjustments: adjustmentsOf(shapeId, adjust)! }
-    : (PRESETS[shapeId] ?? presetOf(shapeId))
-}
 
 /** `<a:prstGeom>` with its adjustments */
 function prstGeomXml(kind: string, adjustments?: Record<string, number>): string {

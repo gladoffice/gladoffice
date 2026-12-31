@@ -2,8 +2,17 @@
 // Typing in a shape (docs/spec/editors/design-editing.md, PowerPoint and Canva habits, Typing
 // in a shape): a shape has no text of its own, so its text is a text box grouped with it, the
 // structure the PowerPoint import makes for a shape with text (pptx-artboard import-nodes.ts).
-import type { CanvasElement, GroupElement, Page, TextElement } from '../types'
-import { findContainer } from './pages'
+import { produce } from 'immer'
+import type {
+  ArtboardDocument,
+  CanvasElement,
+  GroupElement,
+  Page,
+  ShapeElement,
+  TextElement,
+} from '../types'
+import { shapeTextRect } from '../data/shape-preset'
+import { findContainer, findElement } from './pages'
 import { pathTo } from './deep-select'
 import { uid } from './id'
 
@@ -51,4 +60,105 @@ export function wrapShapeText(page: Page, id: string, text: TextElement): string
   }
   hit.list.splice(hit.index, 1, group)
   return group.id
+}
+
+type Box = Pick<TextElement, 'x' | 'y' | 'width' | 'height'>
+
+/**
+ * Where PowerPoint lays out the text of `shape`: in its preset's text rectangle, flipped as the
+ * shape is (docs/spec/pptx-mapping.md, Decisions 6). A line that does not wrap has the shape's
+ * width, about the rectangle's middle or up to its right edge: one longer than its box would run
+ * out on the right only.
+ */
+export function shapeTextBox(
+  shape: ShapeElement,
+  text: Pick<TextElement, 'wrap' | 'align' | 'vertical'>,
+): Box {
+  const { width: w, height: h } = shape
+  const rect = shapeTextRect(shape) ?? { x: 0, y: 0, width: w, height: h }
+  let { x, width } = rect
+  if (shape.flipH) x = w - x - width
+  if (
+    text.wrap === false &&
+    !text.vertical &&
+    (text.align === 'center' || text.align === 'right')
+  ) {
+    x -= (w - width) / (text.align === 'center' ? 2 : 1)
+    width = w
+  }
+  const y = shape.flipV ? h - rect.y - rect.height : rect.y
+  return { x: shape.x + x, y: shape.y + y, width, height: rect.height }
+}
+
+/** Whether the text of a shape-and-text group lies where PowerPoint lays it out. */
+export function textInShape(group: CanvasElement | undefined): boolean {
+  const text = textOf(group)
+  if (!text) return false
+  const shape = (group as GroupElement).children[0] as ShapeElement
+  if (shape.rotation || text.rotation) return false
+  const box = shapeTextBox(shape, text)
+  const near = (side: keyof Box) => Math.abs(text[side] - box[side]) < 0.5
+  // the canvas measures the height of a box that grows with its text
+  return near('x') && near('y') && near('width') && (text.autoHeight !== false || near('height'))
+}
+
+/** what the place of a shape's text depends on, and whether its preset has a text rectangle */
+function placing(group: GroupElement) {
+  const [shape, text] = group.children as [ShapeElement, TextElement]
+  const { x, y, width, height, shapeId, adjust, path, flipH, flipV } = shape
+  const by = [x, y, width, height, shapeId, adjust, !!path, !!flipH, !!flipV]
+  return {
+    by: JSON.stringify([...by, text.wrap, text.align, text.vertical]),
+    own: !!shapeTextRect(shape),
+  }
+}
+
+export type ShapeTexts = Map<string, ReturnType<typeof placing>>
+
+/** The groups in `els` whose text lies where their shape puts it, for `movedTexts` after a change. */
+export function shapeTexts(els: readonly CanvasElement[], out: ShapeTexts = new Map()): ShapeTexts {
+  for (const el of els) {
+    if (el.type !== 'group') continue
+    if (!el.autoLayout && textInShape(el)) out.set(el.id, placing(el))
+    shapeTexts(el.children, out)
+  }
+  return out
+}
+
+/** The new boxes, by text id, of the texts in `els` whose shape is not as it was. */
+export function movedTexts(
+  els: readonly CanvasElement[],
+  was: ShapeTexts,
+  out = new Map<string, Partial<Box>>(),
+): Map<string, Partial<Box>> {
+  for (const el of els) {
+    if (el.type !== 'group') continue
+    const [text, old] = [textOf(el), was.get(el.id)]
+    if (text && old) {
+      const now = placing(el)
+      if (now.by !== old.by && (now.own || old.own)) {
+        const { height, ...box } = shapeTextBox(el.children[0] as ShapeElement, text)
+        out.set(text.id, text.autoHeight === false ? { ...box, height } : box)
+      }
+    }
+    movedTexts(el.children, was, out)
+  }
+  return out
+}
+
+/** `next` with the texts moved whose shapes changed since `before`. */
+export function followShapes(before: ArtboardDocument, next: ArtboardDocument): ArtboardDocument {
+  const pages = new Map(before.pages.map((page) => [page.id, page]))
+  return next.pages.reduce((doc, page, i) => {
+    const old = pages.get(page.id)
+    if (!old || old === page) return doc
+    const were = new Map(old.elements.map((el) => [el.id, el]))
+    const changed = page.elements.filter((el) => el.type === 'group' && were.get(el.id) !== el)
+    const texts = shapeTexts(changed.flatMap((el) => were.get(el.id) ?? []))
+    const moved = texts.size ? movedTexts(changed, texts) : texts
+    if (!moved.size) return doc
+    return produce(doc, (draft) => {
+      for (const [id, box] of moved) Object.assign(findElement(draft.pages[i], id)!, box)
+    })
+  }, next)
 }

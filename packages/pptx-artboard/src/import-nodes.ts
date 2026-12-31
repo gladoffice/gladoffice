@@ -8,6 +8,7 @@ import {
   MASKS,
   maskOutline,
   shapeForPreset,
+  shapeTextBox,
   connectionSites,
   connectorBox,
   connectorEnds,
@@ -212,6 +213,8 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
   // a shape with text is the shape and its text, grouped (Decisions 6)
   shape.x = 0
   shape.y = 0
+  for (const [side, px] of Object.entries(shapeTextBox(shape, text)))
+    text[side as 'x' | 'y' | 'width' | 'height'] = round(px)
   const group: GroupElement = {
     id: uid(),
     type: 'group',

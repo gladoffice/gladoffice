@@ -896,14 +896,14 @@ export function applyDesignOpsInPlace(
       checkGivenPage(doc, raw, op)
       // the look an op sets on an element is the user's own, as if set by hand (utils/custom.ts)
       const targets = targetsOf(doc, op)
-      const video = beforeOp(doc)
+      const before = beforeOp(doc)
       const record = applyOne(doc, op, context)
       records.push(record)
       notePlacement(doc, record, op, placing)
-      settleOp(doc, video)
-      for (const [id, before] of targets) {
+      settleOp(doc, before)
+      for (const [id, look] of targets) {
         const el = locate(doc, id)?.el
-        if (el) markChanges(el, before)
+        if (el) markChanges(el, look)
       }
     } catch (err) {
       if (!(err instanceof OpError)) throw err

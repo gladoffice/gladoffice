@@ -7,6 +7,9 @@ import {
   connectorBox,
   linkHref,
   marksAsRuns,
+  presetFor,
+  shapeTextRect,
+  textInShape,
   textParagraphs,
   type CanvasElement,
   type ChartElement,
@@ -47,14 +50,7 @@ import { carry, carryAttrs, insertedFirst, parseIn, put } from './carry'
 import { carryText, type LinkXml } from './carry-text'
 import { writtenData } from './chart'
 import { coverRect, type ExportNotice, type LoadImage } from './export-paint'
-import {
-  connectorFrame,
-  line,
-  pictureCrop,
-  pictureGeometryXml,
-  presetFor,
-  shape,
-} from './export-shapes'
+import { connectorFrame, line, pictureCrop, pictureGeometryXml, shape } from './export-shapes'
 import { engineRunLink, text } from './export-text'
 import { readsBack } from './read-back'
 import { fitsText, same, turnedDiagram, unlabelled } from './save-compare'
@@ -210,6 +206,14 @@ const partsOf = (el: CanvasElement): CanvasElement[] =>
     : [el]
   ).map((p) => (p.type === 'text' ? marksAsRuns(p) : p))
 
+/** Whether a shape draws something: with neither fill nor outline it opens as its text alone, which
+ * has the shape's whole box. */
+const seen = (s: ShapeElement) =>
+  s.strokeWidth > 0 ||
+  !!s.fillImage ||
+  !!s.fillPattern ||
+  !/^(none|transparent)$/.test(String(s.fill))
+
 /** whether a shape and its text still are where the box of both puts them */
 function sameLayout(el: CanvasElement, was: CanvasElement): boolean {
   if (el.type !== 'group' || was.type !== 'group') return true
@@ -218,9 +222,14 @@ function sameLayout(el: CanvasElement, was: CanvasElement): boolean {
   const turns = (g: GroupElement) =>
     (g.children as ShapeElement[]).map((c) => [c.id, c.rotation, !!c.flipH, !!c.flipV])
   const own = (g: GroupElement) => ({ ...unlabelled(g), children: turns(g), opacity: 1 })
+  // a text in its shape's text rectangle is one there again: opened, it lies nowhere else
+  const [now, old] = [el, was].map((g) => g.children[0] as ShapeElement)
+  const ruled = textInShape(was) && !!(shapeTextRect(now!) ?? shapeTextRect(old!))
+  if (ruled && !(textInShape(el) && seen(now!))) return false
   return (
     same(own(el), own(was)) &&
     el.children.every((c, i) => {
+      if (ruled && i === 1) return true
       const o = was.children[i]!
       const at = near(c.x, o.x * sx) && near(c.y, o.y * sy) && near(c.width, o.width * sx)
       return at && (fitsText(c) || near(c.height, o.height * sy))
