@@ -88,6 +88,8 @@ it('in the desktop app a person signs in and chooses a website, or gives a token
   })
   try {
     site = harness()
+    // the test before leaves its address
+    site.go('#/content')
     await find('[data-sign-in="offered"]')
     expect(document.querySelector('[data-publish-token]')).toBeNull()
     ;(await find('[data-sign-in-token]')).click()
