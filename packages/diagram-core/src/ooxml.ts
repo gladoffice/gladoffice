@@ -5,10 +5,12 @@
 // keeps the drawing passthrough), and the data, layout, quick style and colours parts
 // written from it.
 import { XMLParser } from 'fast-xml-parser'
+import { firstStrongDir } from '@gladoffice/platform/text-direction'
 import {
   MAX_DIAGRAM_LEVEL,
   MAX_DIAGRAM_NODES,
   isGraphLayout,
+  isRightToLeft,
   normalizeDiagram,
   OFFICE_LAYOUTS,
   type Diagram,
@@ -16,6 +18,7 @@ import {
   type DiagramNode,
 } from './model'
 import { diagramDrawing, type DrawnShape } from './drawing'
+import type { DiagramPalette } from './palette'
 
 /** PowerPoint's built-in layout id (the uniqueId's last segment) of each of our layouts
  * (sources in docs/spec/smartart.md, Layouts) */
@@ -36,6 +39,32 @@ const LAYOUT_IDS: Record<DiagramLayout, string> = {
   'flowchart-right': 'process1',
 }
 
+const EXACT = '<dgm:resizeHandles val="exact"/>'
+const LEVELS = '<dgm:animLvl val="lvl"/>'
+const BRANCHES = `<dgm:animOne val="branch"/>${LEVELS}`
+/**
+ * The root node of each built-in definition and its layout variables around `dir`, as Office
+ * writes them on the node's presentation point: that is where a diagram says which way it runs.
+ */
+const ROOTS: Record<string, [name: string, before: string, after: string]> = {
+  default: ['diagram', '', EXACT],
+  vList2: ['linear', '', LEVELS + EXACT],
+  process1: ['Name0', '', EXACT],
+  process2: ['linearFlow', '', EXACT],
+  chevron1: ['Name0', '', LEVELS + EXACT],
+  cycle2: ['cycle', '', EXACT],
+  orgChart1: [
+    'hierChild1',
+    '<dgm:orgChart val="1"/><dgm:chPref val="1"/>',
+    `${BRANCHES}<dgm:resizeHandles/>`,
+  ],
+  hierarchy2: ['diagram', '<dgm:chPref val="1"/>', BRANCHES + EXACT],
+  pyramid1: ['Name0', '', LEVELS + EXACT],
+  matrix3: ['matrix', '<dgm:chMax val="1"/>', EXACT],
+  venn1: ['compositeShape', '<dgm:chMax val="7"/>', EXACT],
+  radial1: ['cycle', '<dgm:chMax val="1"/>', `<dgm:animLvl val="ctr"/>${EXACT}`],
+}
+
 const LAYOUTS: Record<string, DiagramLayout> = {
   ...Object.fromEntries(OFFICE_LAYOUTS.map((ours) => [LAYOUT_IDS[ours], ours])),
   hierarchy1: 'org-chart',
@@ -45,15 +74,16 @@ const LAYOUTS: Record<string, DiagramLayout> = {
  * the data part; nodes by their point's modelId */
 interface GraphData {
   layout: DiagramLayout
+  rtl?: boolean
   nodes: Record<string, Pick<DiagramNode, 'kind' | 'label' | 'links' | 'collapsed'>>
 }
 const GRAPH_EXT = 'https://gladoffice.com/diagram'
 
-function graphExtXml({ layout, nodes }: Diagram, idOf: (index: number) => string): string {
+function graphExtXml({ layout, nodes, rtl }: Diagram, idOf: (index: number) => string): string {
   if (!isGraphLayout(layout) && !nodes.some((n) => n.kind || n.label || n.links || n.collapsed))
     return ''
   const point = new Map(nodes.map((n, i) => [n.id, idOf(i)]))
-  const data: GraphData = { layout, nodes: {} }
+  const data: GraphData = { layout, rtl, nodes: {} }
   for (const { id, kind, label, links, collapsed } of nodes)
     if (kind || label || links || collapsed)
       data.nodes[point.get(id)!] = {
@@ -126,6 +156,16 @@ const embedOf = (pt: Record<string, unknown>): string | undefined => {
   const id = blip?.['@_r:embed']
   return typeof id === 'string' && id ? id : undefined
 }
+
+/** whether the root presentation point, the one that presents the document and has the variable,
+ * turns the diagram round */
+const saysReversed = (pts: Record<string, unknown>[], doc: unknown): boolean =>
+  pts.some((p) => {
+    const prSet = p['dgm:prSet'] as Record<string, unknown> | undefined
+    const vars = prSet?.['dgm:presLayoutVars'] as Record<string, unknown> | undefined
+    const dir = vars?.['dgm:dir'] as Record<string, unknown> | undefined
+    return p['@_type'] === 'pres' && prSet?.['@_presAssocID'] === doc && dir?.['@_val'] === 'rev'
+  })
 
 /**
  * The diagram of a data part, or null when the layout is not ours, the part has no nodes or
@@ -212,7 +252,13 @@ export function diagramFromData(
         links: links?.map((l) => ({ ...l, to: seen.get(String(l?.to)) })),
       })
     }
-  return fits && out.length ? normalizeDiagram({ layout, nodes: out }) : null
+  if (!fits || !out.length) return null
+  const diagram: Diagram = { layout, nodes: out }
+  // the field only where the file goes against its text, so that a new text may still turn it
+  const reversed = saysReversed(pts, doc)
+  if (isGraphLayout(layout)) diagram.rtl = graph?.rtl
+  else if (reversed !== isRightToLeft(diagram)) diagram.rtl = reversed
+  return normalizeDiagram(diagram)
 }
 
 const DGM_NS = 'http://schemas.openxmlformats.org/drawingml/2006/diagram'
@@ -248,12 +294,13 @@ export const smartArtGuid = (n: number, i: number) =>
   `{${n.toString(16).padStart(8, '0')}-0000-4000-8000-${i.toString(16).padStart(12, '0')}}`.toUpperCase()
 
 function textBody(text: string): string {
+  const pPr = firstStrongDir(text) === 'rtl' ? '<a:pPr rtl="1"/>' : ''
   const paras = text
     .split('\n')
     .map((line) =>
       line
-        ? `<a:p><a:r><a:rPr lang="en-US"/><a:t>${escapeText(line)}</a:t></a:r></a:p>`
-        : '<a:p><a:endParaRPr lang="en-US"/></a:p>',
+        ? `<a:p>${pPr}<a:r><a:rPr lang="en-US"/><a:t>${escapeText(line)}</a:t></a:r></a:p>`
+        : `<a:p>${pPr}<a:endParaRPr lang="en-US"/></a:p>`,
     )
   return `<dgm:t><a:bodyPr/><a:lstStyle/>${paras.join('')}</dgm:t>`
 }
@@ -296,6 +343,17 @@ export function dataModelXml(
       `<dgm:cxn modelId="${cxn}" srcId="${parent}" destId="${id}" srcOrd="${ord}" destOrd="0" parTransId="${par}" sibTransId="${sib}"/>`,
     )
   })
+  if (isRightToLeft(diagram)) {
+    const layout = LAYOUT_IDS[diagram.layout]
+    const [name, before, after] = ROOTS[layout]!
+    const [root, cxn] = [1, 2].map((k) => smartArtGuid(n, 4 * diagram.nodes.length + k))
+    pts.push(
+      `<dgm:pt modelId="${root}" type="pres"><dgm:prSet presAssocID="${doc}" presName="${name}" presStyleCnt="0"><dgm:presLayoutVars>${before}<dgm:dir val="rev"/>${after}</dgm:presLayoutVars></dgm:prSet><dgm:spPr/></dgm:pt>`,
+    )
+    cxns.push(
+      `<dgm:cxn modelId="${cxn}" type="presOf" srcId="${doc}" destId="${root}" srcOrd="0" destOrd="0" presId="${OFFICEART}/layout/${layout}"/>`,
+    )
+  }
   return (
     `${HEAD}<dgm:dataModel xmlns:dgm="${DGM_NS}" xmlns:a="${A}" xmlns:r="${R}">` +
     `<dgm:ptLst>${pts.join('')}</dgm:ptLst><dgm:cxnLst>${cxns.join('')}</dgm:cxnLst><dgm:bg/><dgm:whole/>` +
@@ -362,22 +420,23 @@ export function drawingShapesXml(
       ? `<a:ln w="${emu(s.lnWPx ?? 1)}"><a:solidFill><a:srgbClr val="${s.lnHex}"/></a:solidFill></a:ln>`
       : '<a:ln><a:noFill/></a:ln>'
     const algn = s.align === 'left' ? 'l' : s.align === 'right' ? 'r' : 'ctr'
+    const at = `<a:off x="${emu(s.xPx)}" y="${emu(s.yPx)}"/><a:ext cx="${cx}" cy="${cy}"/>`
     const size = Math.round((s.fontSizePt ?? 12) * 100)
     const body = s.texts
-      ? `<dsp:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="${s.align === 'left' ? 't' : 'ctr'}"/><a:lstStyle/>${s.texts
+      ? `<dsp:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="${algn === 'ctr' ? 'ctr' : 't'}"/><a:lstStyle/>${s.texts
           .map(
             (line) =>
-              `<a:p><a:pPr algn="${algn}"/>${
+              `<a:p><a:pPr algn="${algn}"${s.rtl ? ' rtl="1"' : ''}/>${
                 line
                   ? `<a:r><a:rPr lang="en-US" sz="${size}"><a:solidFill><a:srgbClr val="${s.textColorHex ?? '000000'}"/></a:solidFill></a:rPr><a:t>${escapeText(line)}</a:t></a:r>`
                   : `<a:endParaRPr lang="en-US" sz="${size}"/>`
               }</a:p>`,
           )
-          .join('')}</dsp:txBody>`
+          .join('')}</dsp:txBody><dsp:txXfrm>${at}</dsp:txXfrm>`
       : ''
     return (
       `<dsp:sp modelId="${smartArtGuid(n, 0x100000 + i)}"><dsp:nvSpPr><dsp:cNvPr id="0" name=""/><dsp:cNvSpPr/></dsp:nvSpPr>` +
-      `<dsp:spPr><a:xfrm${rot}><a:off x="${emu(s.xPx)}" y="${emu(s.yPx)}"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>${geometryXml(s, cx, cy)}${fill}${ln}</dsp:spPr>` +
+      `<dsp:spPr><a:xfrm${rot}>${at}</a:xfrm>${geometryXml(s, cx, cy)}${fill}${ln}</dsp:spPr>` +
       `<dsp:style><a:lnRef idx="0"><a:scrgbClr r="0" g="0" b="0"/></a:lnRef><a:fillRef idx="0"><a:scrgbClr r="0" g="0" b="0"/></a:fillRef><a:effectRef idx="0"><a:scrgbClr r="0" g="0" b="0"/></a:effectRef><a:fontRef idx="minor"/></dsp:style>` +
       `${body}</dsp:sp>`
     )
@@ -396,11 +455,13 @@ export function smartArtPartXmls(
   hPx: number,
   drawingRel: string,
   pictures: ReadonlyMap<string, string> = new Map(),
+  palette?: DiagramPalette,
 ): Record<SmartArtPart, string> {
+  const shapes = diagramDrawing(diagram, wPx, hPx, palette)
   return {
     data: dataModelXml(diagram, n, drawingRel, pictures),
     ...definitionParts(diagram),
-    drawing: drawingPartXml(drawingShapesXml(diagramDrawing(diagram, wPx, hPx), n, pictures)),
+    drawing: drawingPartXml(drawingShapesXml(shapes, n, pictures)),
   }
 }
 

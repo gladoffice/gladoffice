@@ -499,7 +499,8 @@ Each type adds its own fields. The required ones decide whether the file opens:
 | `code`       | `src` (the script, a `media/` `.js` file), `runtime` | `poster`, `params`, `seek`, `posterTime`, `posterOf` (The code element, below) |
 
 A diagram: a group with `diagram` (minor 1) is a SmartArt diagram. `diagram` is
-`{layout, nodes}`: `layout` is one of `basic-list`, `vertical-bullet-list`,
+`{layout, nodes, rtl?}`: `rtl` says that it runs from the right (`true`) or the left (`false`);
+absent, the first letter with a direction in the outline says it. `layout` is one of `basic-list`, `vertical-bullet-list`,
 `basic-process`, `chevron-process`, `basic-cycle`, `org-chart`, `basic-pyramid`,
 `basic-matrix`, `basic-venn`, `radial`, `mind-map`, `flowchart-down` and `flowchart-right`, and
 `nodes` is the outline in order, 1 to 500 of `{id, text, level, picture?, kind?, label?, links?, collapsed?}`.

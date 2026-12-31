@@ -2,10 +2,11 @@
 // A laid-out diagram as flat shapes in PowerPoint's default look, for the editors that draw
 // it as a picture of shapes (Docs) and for the Word drawing part (docs/spec/smartart.md,
 // PowerPoint and Word). The artboard element builds its own children from the same colours.
+import { firstStrongDir } from '@gladoffice/platform/text-direction'
 import type { GraphLink, Point } from './graph'
 import { layoutDiagram, layoutGraph, type Rect } from './layout'
 import { isGraphLayout, type Diagram } from './model'
-import { boxColors, linkColor, OFFICE_PALETTE } from './palette'
+import { boxColors, linkColor, OFFICE_PALETTE, type DiagramPalette } from './palette'
 
 /** the Office theme's accents and the look's other colours (document content, the same in both UI themes) */
 export const DIAGRAM_COLORS = {
@@ -37,6 +38,8 @@ export interface DrawnShape {
   lnHex?: string
   lnWPx?: number
   texts?: string[]
+  /** its paragraphs run from right to left */
+  rtl?: boolean
   fontSizePt?: number
   textColorHex?: string
   align?: 'center' | 'left' | 'right'
@@ -60,6 +63,10 @@ const r2 = (v: number) => Math.round(v * 100) / 100
 
 const place = (r: Rect) => ({ xPx: r2(r.x), yPx: r2(r.y), wPx: r2(r.width), hPx: r2(r.height) })
 const halfPoints = (px: number) => Math.round(px * 0.75 * 2) / 2
+const written = (text: string) => ({
+  texts: text.split('\n'),
+  ...(firstStrongDir(text) === 'rtl' ? { rtl: true } : {}),
+})
 
 const GRAPH_PRESET = {
   rect: 'flowChartProcess',
@@ -69,7 +76,7 @@ const GRAPH_PRESET = {
 } as const
 
 /** a link as one outline, its arrow with it: what draws a flat shape draws no thick path */
-function linkShape(link: GraphLink): DrawnShape {
+function linkShape(link: GraphLink, palette: DiagramPalette): DrawnShape {
   const along = link.kind === 'curved' ? curvePoints(link) : link.points.slice()
   const half = link.width / 2
   const head = link.arrow ? link.width * 4.5 : 0
@@ -105,7 +112,7 @@ function linkShape(link: GraphLink): DrawnShape {
   return {
     ...place({ x, y, width: w, height: h }),
     points: outline.map(([a, b]) => [(a - x) / w, (b - y) / h]),
-    fillHex: hex(linkColor(link, OFFICE_PALETTE)),
+    fillHex: hex(linkColor(link, palette)),
   }
 }
 
@@ -119,11 +126,16 @@ function curvePoints({ points }: GraphLink): Point[] {
   })
 }
 
-function graphDrawing(diagram: Diagram, width: number, height: number): DrawnShape[] {
+function graphDrawing(
+  diagram: Diagram,
+  width: number,
+  height: number,
+  palette: DiagramPalette,
+): DrawnShape[] {
   const graph = layoutGraph(diagram, width, height)
-  const shapes = graph.links.map(linkShape)
+  const shapes = graph.links.map((link) => linkShape(link, palette))
   for (const box of graph.boxes) {
-    const colors = boxColors(box, OFFICE_PALETTE)
+    const colors = boxColors(box, palette)
     const inBox = (r: Rect) => place({ ...r, x: box.x + r.x, y: box.y + r.y })
     const nodeId = box.node.id
     shapes.push({
@@ -139,7 +151,7 @@ function graphDrawing(diagram: Diagram, width: number, height: number): DrawnSha
     shapes.push({
       ...inBox(box.text),
       prst: 'rect',
-      texts: box.node.text.split('\n'),
+      ...written(box.node.text),
       fontSizePt: halfPoints(box.font),
       textColorHex: hex(colors.text),
       align: 'center',
@@ -150,17 +162,23 @@ function graphDrawing(diagram: Diagram, width: number, height: number): DrawnSha
     shapes.push({
       ...place(label),
       prst: 'rect',
-      texts: label.text.split('\n'),
+      ...written(label.text),
       fontSizePt: halfPoints(label.fontSize),
-      textColorHex: hex(OFFICE_PALETTE.ink),
+      textColorHex: hex(palette.ink),
       align: label.align,
     })
   return shapes
 }
 
-/** the diagram laid out in a `width` × `height` px box: shapes under their text, then connectors */
-export function diagramDrawing(diagram: Diagram, width: number, height: number): DrawnShape[] {
-  if (isGraphLayout(diagram.layout)) return graphDrawing(diagram, width, height)
+/** the diagram laid out in a `width` × `height` px box: shapes under their text, then connectors;
+ * a mind map or a flowchart in the colours of `palette` */
+export function diagramDrawing(
+  diagram: Diagram,
+  width: number,
+  height: number,
+  palette = OFFICE_PALETTE,
+): DrawnShape[] {
+  if (isGraphLayout(diagram.layout)) return graphDrawing(diagram, width, height, palette)
   const out = layoutDiagram(diagram, width, height)
   const text = new Map(diagram.nodes.map((n) => [n.id, n.text]))
   const picture = new Map(diagram.nodes.map((n) => [n.id, n.picture]))
@@ -198,6 +216,7 @@ export function diagramDrawing(diagram: Diagram, width: number, height: number):
         ...(s.geometry === 'polygon' ? { points: s.points ?? [] } : { prst: PRESET[s.geometry] }),
         fillHex: hex(accentColor(s.accent)),
         ...(s.opacity < 1 ? { fillAlpha: s.opacity } : {}),
+        ...(s.rotation ? { rotDeg: s.rotation } : {}),
         lnHex: hex(DIAGRAM_COLORS.outline),
         lnWPx: 2,
         nodeId: item.nodeId,
@@ -221,7 +240,7 @@ export function diagramDrawing(diagram: Diagram, width: number, height: number):
       wPx: r2(t.width),
       hPx: r2(t.height),
       prst: 'rect',
-      texts: (text.get(item.nodeId) ?? '').split('\n'),
+      ...written(text.get(item.nodeId) ?? ''),
       fontSizePt: halfPoints(t.fontSize),
       textColorHex: hex(t.dark || !s ? DIAGRAM_COLORS.ink : DIAGRAM_COLORS.light),
       align: t.align,

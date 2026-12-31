@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // A SmartArt data part read into the diagram model (docs/spec/smartart.md, PowerPoint files).
+import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -9,6 +10,7 @@ import {
   editDiagram,
   isDiagram,
   smartArt,
+  type CanvasElement,
   type GroupElement,
   type TextElement,
 } from '@gladoffice/artboard/model'
@@ -129,6 +131,73 @@ describe('SmartArt data', () => {
       expect(group.children.length).toBeGreaterThan(3)
       expect(Math.abs(group.x - 300)).toBeLessThan(2)
       expect(Math.abs(group.y - 200)).toBeLessThan(2)
+    })
+  })
+
+  it('a right-to-left diagram exports with PowerPoint’s reversed direction and opens from the right', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'From the right' })
+    const nodes = ['بحث', 'تصميم', 'إطلاق'].map((text, i) => ({ id: `n${i}`, text, level: 0 }))
+    doc.pages = [...OFFICE_LAYOUTS, 'basic-process' as const].map((layout, i) => {
+      const page = createPage()
+      // the last one is Arabic that runs from the left, as PowerPoint makes it
+      const rtl = i < OFFICE_LAYOUTS.length ? undefined : false
+      page.elements.push(smartArt(layout, 1200, 700, '', { layout, nodes, rtl }))
+      return page
+    })
+    const { bytes, notice } = await exportPptx(doc)
+    expect(notice).toEqual([])
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const { archive } = await openPptx(bytes)
+    doc.pages.forEach((_page, i) => {
+      const data = archive.readText(`ppt/diagrams/data${i + 1}.xml`)!
+      expect(data.includes('<dgm:dir val="rev"/>')).toBe(i < OFFICE_LAYOUTS.length)
+    })
+    const back = (await importPptx(bytes)).doc
+    const groups = back.pages.map((p) => p.elements[0] as GroupElement)
+    expect(groups.map((g) => g.diagram?.rtl)).toEqual([
+      ...OFFICE_LAYOUTS.map(() => undefined),
+      false,
+    ])
+    // a node op draws ours in place of the file's drawing, the same way round
+    const xs = (i: number) => {
+      const group = groups[i]!
+      if (!isDiagram(group)) throw new Error('not a diagram')
+      editDiagram(group, { op: 'add', text: 'قياس' })
+      return group.children.flatMap((c) => (c.type === 'text' ? [c.x] : []))
+    }
+    const reversed = xs(OFFICE_LAYOUTS.indexOf('basic-process'))
+    expect(reversed).toEqual([...reversed].sort((a, b) => b - a))
+    const forward = xs(OFFICE_LAYOUTS.length)
+    expect(forward).toEqual([...forward].sort((a, b) => a - b))
+  })
+
+  it('a right-to-left file without a stored drawing opens from the right', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'No drawing' })
+    const layouts = ['basic-process', 'chevron-process', 'basic-list'] as const
+    const nodes = ['بحث', 'تصميم', 'إطلاق'].map((text, i) => ({ id: `n${i}`, text, level: 0 }))
+    doc.pages = layouts.map((layout) => {
+      const page = createPage()
+      page.elements.push(smartArt(layout, 1200, 400, '', { layout, nodes }))
+      return page
+    })
+    const zip = await JSZip.loadAsync((await exportPptx(doc)).bytes)
+    for (const n of [1, 2, 3])
+      zip.file(
+        `ppt/diagrams/drawing${n}.xml`,
+        '<dsp:drawing xmlns:dsp="http://schemas.microsoft.com/office/drawing/2008/diagram"><dsp:spTree/></dsp:drawing>',
+      )
+    const back = (await importPptx(await zip.generateAsync({ type: 'uint8array' }))).doc
+    const all = (el: CanvasElement): CanvasElement[] =>
+      el.type === 'group'
+        ? el.children.flatMap(all).map((c) => ({ ...c, x: c.x + el.x }) as CanvasElement)
+        : [el]
+    back.pages.forEach((page, i) => {
+      const drawn = page.elements.flatMap(all)
+      const xs = nodes.map(
+        ({ text }) => drawn.find((el) => el.type === 'text' && el.text.includes(text))?.x ?? NaN,
+      )
+      expect(xs[0], layouts[i]).toBeGreaterThan(xs[1]!)
+      expect(xs[1], layouts[i]).toBeGreaterThan(xs[2]!)
     })
   })
 

@@ -53,6 +53,7 @@ interface DiagramNode {
 interface Diagram {
   layout: DiagramLayout
   nodes: DiagramNode[]
+  rtl?: boolean
 }
 ```
 
@@ -64,6 +65,10 @@ interface Diagram {
   before it; ids are unique non-empty strings; text is a string (may be empty).
 - `picture`: an optional picture source (a data URL or a document asset URL). A node with
   a picture gets a picture box beside its text.
+- `rtl`: the diagram runs from the right (`true`) or from the left (`false`) whatever its text
+  says. Absent, the first letter with a direction in the outline says it (`isRightToLeft`). It is
+  set for a right-to-left table made into a diagram and for a file whose direction is not its
+  text's; ops keep it, and a translation drops it, so that the new text says it.
 
 ## Layouts
 
@@ -85,6 +90,11 @@ in the core.
 | `basic-venn`           | Basic Venn            | equal half-transparent circles on a ring, overlapping, dark text in each circle's outer part        | text lines under their title                                                                                |
 | `radial`               | Basic Radial          | the first is the centre circle; the rest are not drawn                                              | the centre's children on a ring round it, a spoke to each; their own children as text lines in their circle |
 
+- **Right to left** (`rtl`, Model) every layout is its own mirror image, as PowerPoint's Right to
+  Left button makes it: the first node on the right, lists hanging from the right, a cycle
+  counterclockwise, chevrons and arrows turned half round so that they point the reading way.
+  Text is never mirrored: its boxes stay upright, and each text has the direction of its own
+  letters.
 - PowerPoint layout ids (`LAYOUT_IDS`, `@gladoffice/diagram-core/ooxml`; the uniqueId
   is `urn:microsoft.com/office/officeart/2005/8/layout/<id>`): `default`, `vList2`,
   `process1`, `chevron1`, `cycle2`, `orgChart1` (`hierarchy1` also imports as
@@ -139,6 +149,9 @@ An op that cannot apply throws `DiagramOpError` with a sentence saying why.
   runs, font, colours, fill, outline); only their geometry and font size come from the
   layout. Changing the layout keeps the text runs and font and gives fills, text colour
   and alignment the new layout's defaults.
+- **Direction:** a text that turns the diagram round, by an op, by typing (in the typing's own
+  undo step) or by a translation, lays it out again; kept text boxes change sides with it. A
+  file's own drawing keeps its direction until the first node op.
 - **The user's own shapes** in the group (children `diagramParts` does not name) stay through
   an op, below or above the diagram as they were. A file's drawing names none: the first op
   replaces it whole.
@@ -220,6 +233,15 @@ assistants go. It is one undo step, and nothing changes before it.
   rels. The drawing is what PowerPoint shows until it lays the diagram out again; whether it
   then takes its built-in definition by uniqueId is checked by hand in PowerPoint.
 - Text typed into a node's text box is in the outline written to the file.
+- **Direction:** a diagram that runs from the right has the presentation point of its layout's root
+  node, with the layout variables Office writes there and `<dgm:dir val="rev"/>` among them
+  (ECMA-376 Part 1, `presLayoutVars`), and the `presOf` connection from the doc point
+  to it; its paragraphs with right-to-left text have `rtl="1"`. One that runs from the left is
+  written without that point. Read, the same variable says the direction, in Word files too: an
+  Arabic diagram without it runs from the left, as Office shows it. A `.pptx` diagram laid out from
+  its data for want of a drawing is mirrored by it (pptx-engine `glad/mirror-shapes.ts`). The root names and
+  variables of `default`, `process1`, `process2` and `orgChart1` are those of real files; the
+  others are from Office's definitions as known and need a check by hand in PowerPoint.
 - **One rule on a save:** a diagram the save does not keep byte for byte is written from its
   outline as a new frame with five new parts, numbered past every diagram part of the file; a
   frame that goes takes its parts along, the drawing part its data part names included, unless
@@ -241,6 +263,8 @@ assistants go. It is one undo step, and nothing changes before it.
   `a layout that is not ours keeps the drawing only`,
   `a SmartArt whose layout is ours imports its outline beside its drawing`,
   `every layout exports as SmartArt and imports with the same outline`,
+  `a right-to-left diagram exports with PowerPoint’s reversed direction and opens from the right`,
+  `a right-to-left file without a stored drawing opens from the right`,
   `a node picture exports as its point’s fill and in the drawing`,
   `a rotated diagram saves as its shapes with an export note`,
   `text typed into a node saves in the outline PowerPoint draws from`,
@@ -282,7 +306,9 @@ assistants go. It is one undo step, and nothing changes before it.
   diagram-core: the shapes Slides draws, as flat boxes with the shared colours
   `DIAGRAM_COLORS`, in a 624 × 360 px box for a new one). Node actions are diagram-core's
   `actionOp` and `canApplyAction`, the ones Slides' node panel uses. Docs draws chevrons,
-  arrows and polygons with a clip path and diagonal lines as rotated rules.
+  arrows and polygons with a clip path and diagonal lines as rotated rules. Text keeps its side
+  and direction, and on an arrow that Word turned half round it stands upright
+  (`dsp:txXfrm`).
 - **Insert › SmartArt** opens the layout gallery Slides' Insert panel shows (`@gladoffice/ui`
   `DiagramLayoutGallery`: each layout's sample drawn by `diagramDrawing` as a thumbnail) and
   inserts the layout's sample at the selection. A selected SmartArt block with an outline
@@ -321,7 +347,9 @@ afterBlockIndex? }` and `edit_smart_art { blockIndex, ops }` (ops are diagram-co
   `an edited Word diagram saves into its own paragraph and keeps its place on the page`,
   `a Word diagram in a content control saves in place after an edit, and its copy as a new one`,
   `a picked SVG becomes a PNG node picture and an undrawable one is refused`,
-  `the node panel actions are diagram-core’s and refuse what cannot apply`;
+  `the node panel actions are diagram-core’s and refuse what cannot apply`,
+  `right-to-left diagrams in Docs run from the right, with right-to-left paragraphs in the file`,
+  `text on an arrow that Word turned half round stands upright, and a flipped arrow points left`;
   apps/docs/tests/section-layout-edited-block-save.test.ts: `reaches a section break kept in
 an edited SmartArt’s paragraph`; packages/cli/tests/docx-smartart.test.ts: `docs apply
 insertSmartArt then editSmartArt saves Word SmartArt with the edited outline`;
@@ -352,6 +380,9 @@ Unit (packages/diagram-core/tests):
 - `ops never change their input and refuse what cannot apply`
 - `normalize restores the outline invariants`
 - `every op re-lays out inside the box`
+- `a right-to-left outline lays out as the mirror image, its arrows pointing left`
+- `a right-to-left diagram says so on its root presentation point, as PowerPoint writes it`
+- `right-to-left texts are right-to-left paragraphs, and a list hangs from the right`
 
 Artboard (packages/artboard/src/smartart):
 
@@ -367,6 +398,11 @@ Artboard (packages/artboard/src/smartart):
 - `the node panel acts on the selected node in one undo step`
 - `the node panel sets and removes a node picture, from the document only`
 - `a diagram survives a .glad save and open`
+- `a right-to-left diagram runs from the right, and a text of the other direction turns it`
+- `a kept text box changes sides with its diagram, centred text stays`
+- `Arabic typed into the first node turns the diagram round in the step of the typing`
+- `SmartArt runs from the right in Arabic, and from the left again in English` (src/translate)
+- `a right-to-left table has its timeline and cards from the right` (src/agent)
 
 E2E (e2e/web/smartart.spec.ts, Chromium): `Insert › SmartArt adds a diagram whose node
 panel adds a node and changes the layout, undone in one step each`.

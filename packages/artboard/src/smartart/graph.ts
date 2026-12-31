@@ -88,7 +88,7 @@ function connector(link: GraphLink, shapes: ReadonlyMap<string, CanvasElement>, 
 }
 
 /** a text and, right to left, its paragraphs' direction: the question mark goes to its left */
-const written = (text: string) => ({
+export const written = (text: string) => ({
   text,
   ...(firstStrongDir(text) === 'rtl'
     ? { paragraphs: text.split('\n').map((line) => ({ runs: [{ text: line }], rtl: true })) }

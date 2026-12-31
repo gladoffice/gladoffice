@@ -116,6 +116,40 @@ describe('SmartArt', () => {
     expect(g.children.some((c) => c.type === 'image')).toBe(false)
   })
 
+  it('a right-to-left diagram runs from the right, and a text of the other direction turns it', () => {
+    const arabic = createDiagram('chevron-process', ['بحث', 'تصميم', 'إطلاق'])
+    const g = smartArt('chevron-process', 900, 300, '', arabic)
+    if (!isDiagram(g)) throw new Error('not a diagram')
+    const xs = () => texts(g).map((t) => t.x)
+    const falling = (n: number[]) => n.every((x, i) => i === 0 || x < n[i - 1]!)
+    expect(falling(xs())).toBe(true)
+    expect(g.children.filter((c) => c.type === 'shape').map((c) => c.rotation)).toEqual([
+      180, 180, 180,
+    ])
+    expect(texts(g).every((t) => t.rotation === 0 && t.paragraphs?.[0]?.rtl)).toBe(true)
+    // the first letter with a direction says it, also when typed into the box
+    texts(g)[0]!.text = 'Research'
+    delete texts(g)[0]!.paragraphs
+    editDiagram(g, { op: 'setText', id: 'n2', text: 'Design' })
+    expect(falling(xs().reverse())).toBe(true)
+    expect(g.children.every((c) => c.rotation === 0)).toBe(true)
+    expect(texts(g).map((t) => !!t.paragraphs?.[0]?.rtl)).toEqual([false, false, true])
+  })
+
+  it('a kept text box changes sides with its diagram, centred text stays', () => {
+    const diagram = createDiagram('vertical-bullet-list', ['Plan', 'Scope'], [0, 1])
+    const g = smartArt('vertical-bullet-list', 900, 400, '', diagram)
+    if (!isDiagram(g)) throw new Error('not a diagram')
+    const sides = () => texts(g).map((t) => t.align)
+    const was = sides()
+    expect(was).toContain('left')
+    editDiagram(g, { op: 'setText', id: 'n1', text: 'خطة' })
+    expect(sides()).toEqual(was.map((a) => (a === 'left' ? 'right' : a)))
+    editDiagram(g, { op: 'setText', id: 'n1', text: 'Plan' })
+    expect(sides()).toEqual(was)
+    expect(texts(g)[0]!.paragraphs?.[0]?.rtl).toBeFalsy()
+  })
+
   it('every op re-lays out the group in its box', () => {
     const g = smartArt('org-chart', 800, 500, 'Text')
     if (!isDiagram(g)) throw new Error('not a diagram')
