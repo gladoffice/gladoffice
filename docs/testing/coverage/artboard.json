@@ -613,7 +613,7 @@
         "packages/artboard/src/components/library/LibraryPreview.svelte",
         "packages/artboard/src/components/pickers/TemplatePages.svelte"
       ],
-      "pattern": "\\bdata-(template-(?:choice|page-add|page-layout|preview|page))(?=[=\\s>])",
+      "pattern": "\\bdata-(template-(?:choice|page-add|page-layout|preview|page))(?=['=\\s>])",
       "prefix": "library.",
       "min": 5
     },
@@ -667,6 +667,13 @@
         "packages/artboard/src/components/panels/UploadsPanel.svelte"
       ],
       "pattern": "\\{t\\('([^']+)'\\)\\}\\s*<\\/button",
+      "prefix": "panel.uploads.",
+      "min": 1
+    },
+    {
+      "id": "panel.uploads:commands",
+      "files": ["packages/artboard/src/components/panels/UploadsPanel.svelte"],
+      "pattern": "\\bdata-command=\"panel\\.uploads\\.([^\"]+)\"",
       "prefix": "panel.uploads.",
       "min": 1
     },
@@ -1220,6 +1227,14 @@
       "pattern": "\\bdata-living-(remove|place-sun|disclose)\\b",
       "prefix": "living.",
       "min": 3
+    },
+    {
+      "id": "living.select",
+      "files": ["packages/artboard/src/components/panels/living/LivingPanel.svelte"],
+      "pattern": "^\\s*\\.(selectInEditor)\\(",
+      "flags": "m",
+      "prefix": "living.",
+      "min": 1
     },
     {
       "id": "living.layers",

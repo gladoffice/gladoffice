@@ -152,6 +152,8 @@ const ALLOWED_SUBPATHS = new Set([
   // the font-embedding types and their setting comparison (docs/spec/font-embedding.md)
   '@gladoffice/platform/font-embed',
   '@gladoffice/platform/json-lines',
+  // a batch recipe's steps and their options (conversions.md, 10.9): data and pure functions
+  '@gladoffice/platform/recipes',
   // the name rule of a format's growing lists (docs/format/README.md)
   '@gladoffice/platform/catalog-name',
   // the one error every format reader gives for a newer major (docs/format/README.md)
