@@ -208,12 +208,15 @@ export interface ImageEditorModule {
     signal?: AbortSignal
     target?: HTMLElement
     openInTab?: string
+    selection?: boolean
   }): Promise<{
     blob: Blob
     width: number
     height: number
     newTab?: boolean
     unsaved?: boolean
+    selection?: Uint8Array | null
+    same?: boolean
   } | null>
   /**
    * the one-click cut-out without a dialog (the AI's removeBackground): the picture with its

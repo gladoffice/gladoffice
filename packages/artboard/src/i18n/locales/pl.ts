@@ -3034,6 +3034,7 @@ export default {
   'Brush size': 'Rozmiar pędzla',
   'Fill|Living Photo mask tool': 'Wypełnij',
   'Freeze subject': 'Unieruchom obiekt',
+  'Select in the image editor…': 'Select in the image editor…',
   'Downloading the subject model… {percent}%': 'Pobieranie modelu wykrywania obiektu… {percent}%',
   'Horizon and sun': 'Horyzont i słońce',
   'Drag the horizon line on the picture; click to place the sun, drag to move it.':

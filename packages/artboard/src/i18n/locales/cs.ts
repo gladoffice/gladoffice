@@ -3005,6 +3005,7 @@ export default {
   'Brush size': 'Velikost štětce',
   'Fill|Living Photo mask tool': 'Vyplnit',
   'Freeze subject': 'Znehybnit motiv',
+  'Select in the image editor…': 'Select in the image editor…',
   'Downloading the subject model… {percent}%':
     'Stahuje se model pro rozpoznání motivu… {percent} %',
   'Horizon and sun': 'Horizont a slunce',

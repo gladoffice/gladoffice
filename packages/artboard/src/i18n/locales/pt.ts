@@ -3037,6 +3037,7 @@ export default {
   'Brush size': 'Tamanho do pincel',
   'Fill|Living Photo mask tool': 'Preencher',
   'Freeze subject': 'Congelar elemento principal',
+  'Select in the image editor…': 'Select in the image editor…',
   'Downloading the subject model… {percent}%':
     'Baixando o modelo de detecção do elemento principal… {percent}%',
   'Horizon and sun': 'Horizonte e sol',

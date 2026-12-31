@@ -9030,6 +9030,16 @@
       "status": "covered"
     },
     {
+      "id": "living.selectInEditor",
+      "label": "Select in the image editor…",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/living/LivingPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/living/LivingPanel.test.ts › the image editor's selection becomes the chosen mask, one undo step"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "living.setPeriod",
       "label": "Loop length",
       "surface": "panel",

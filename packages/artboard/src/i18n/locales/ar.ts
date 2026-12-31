@@ -2951,6 +2951,7 @@ export default {
   'Brush size': 'حجم الفرشاة',
   'Fill|Living Photo mask tool': 'ملء',
   'Freeze subject': 'تثبيت العنصر الرئيسي',
+  'Select in the image editor…': 'Select in the image editor…',
   'Downloading the subject model… {percent}%': 'جارٍ تنزيل نموذج اكتشاف العنصر الرئيسي… {percent}%',
   'Horizon and sun': 'الأفق والشمس',
   'Drag the horizon line on the picture; click to place the sun, drag to move it.':

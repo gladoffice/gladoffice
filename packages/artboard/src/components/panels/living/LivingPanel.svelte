@@ -225,6 +225,21 @@
               (error) => errorToast(t('Freeze subject could not run.'), error),
             )}>{t('Freeze subject')}</button
         >
+        <button
+          type="button"
+          class="btn"
+          data-living-select
+          disabled={!!session.busy || session.channel === 'erase'}
+          onclick={() =>
+            void session
+              .selectInEditor(el)
+              .catch((error) =>
+                errorToast(
+                  t('The image could not be edited. Check your connection and try again.'),
+                  error,
+                ),
+              )}>{t('Select in the image editor…')}</button
+        >
       </div>
       {#if session.download !== null}
         <progress max="100" value={session.download} aria-label={t('Freeze subject')}></progress>

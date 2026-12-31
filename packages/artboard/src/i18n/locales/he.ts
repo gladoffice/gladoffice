@@ -2933,6 +2933,7 @@ export default {
   'Brush size': 'גודל המברשת',
   'Fill|Living Photo mask tool': 'מילוי',
   'Freeze subject': 'הקפאת נושא הצילום',
+  'Select in the image editor…': 'Select in the image editor…',
   'Downloading the subject model… {percent}%':
     'מתבצעת הורדה של המודל לזיהוי נושא הצילום… {percent}%',
   'Horizon and sun': 'האופק והשמש',

@@ -3046,6 +3046,7 @@ export default {
   'Brush size': 'Pinselgröße',
   'Fill|Living Photo mask tool': 'Füllen',
   'Freeze subject': 'Motiv fixieren',
+  'Select in the image editor…': 'Select in the image editor…',
   'Downloading the subject model… {percent}%':
     'Modell zur Motiverkennung wird geladen… {percent} %',
   'Horizon and sun': 'Horizont und Sonne',

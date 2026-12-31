@@ -312,7 +312,10 @@ Photo. Rows, top to bottom:
   it; the result is intersected with the neighbourhood of water ∪ sky, `analyse`
   `freezeNear`, and added to the freeze channel; no subject near water or sky says "No
   subject was found next to the water or the sky." and changes nothing; a failure says
-  "Freeze subject could not run."). Closing the panel stops Detect and Freeze subject: they
+  "Freeze subject could not run."), and **Select in the image editor…** (decision 2026-12-31,
+  budget 60 lines): Edit image opens on the photo, and on Apply its selection, scaled to the
+  masks' size, replaces the chosen channel; a photo changed there is applied first, as Edit
+  image does, and Cancel or no selection leaves the masks. Closing the panel stops Detect and Freeze subject: they
   write nothing any more. Fill, Detect and Freeze subject
   write into the picture they began on, and write nothing where an undo or a redo changed its
   masks meanwhile. A mask segment shows pressed while the
@@ -350,10 +353,11 @@ subject next to water or sky, and says when it finds none or fails`, `Freeze sub
 nothing when an undo changed the masks during the download`, `closing the panel stops Freeze
 subject without a message`, `closing the panel during Detect writes nothing`, `a picture that
 loses its Living Photo while the panel is open gets no new Detect`, `a second fresh picture selected during Detect gets its own Detect`,
-`the loop length and the seed are
+`the image editor's selection becomes the chosen mask, one undo step`, `a picture changed in the image editor is applied too, and Cancel changes nothing`, `the loop length and the seed are
 the step and the seed`, `the three entry points open the panel on the picture`, `with the
 switch off no entry point shows`, `a pointer maps to photo coordinates through rotation,
-crop and flips`, `photo coordinates map back to the box`.
+crop and flips`, `photo coordinates map back to the box`; `packages/image-editor/tests/modal.test.ts`:
+`a host that asks for it gets the selection, and whether the picture changed`.
 
 ### 4.3 Detect (`analyse`, pure TypeScript on RGBA)
 
@@ -551,6 +555,7 @@ match`.
 - **Phase 1b (built 2026-12-31):** the live runtime in exported HTML, the looping MP4 in
   PowerPoint, the ops for the assistant, the CLI and the MCP server (section 5).
 - **Phase 2:** Depth Anything V2 Small (2.5D parallax, depth fog, better sky), looping
-  ambient sounds, Docs/Sheets "insert as GIF", the image editor's "use selection as
-  mask", PowerPoint read-back, an HTML embed snippet, one shared GL context with shader-bg.
+  ambient sounds, Docs/Sheets "insert as GIF" (not built on 2026-12-31: the panel
+  works on the artboard's document only, so Docs would need a second panel; until then: Export as
+  video or animation…, GIF, then Insert › Picture), PowerPoint read-back, an HTML embed snippet, one shared GL context with shader-bg.
 - **Not planned:** a "code layer" element (dropped by the owner), ADE20K/SegFormer weights.

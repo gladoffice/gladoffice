@@ -15,7 +15,10 @@ import {
   type Masks,
 } from '@gladoffice/living-photo/brush'
 import { presetLayers, type LivingPhoto } from '@gladoffice/living-photo'
+import { blobToDataUrl } from '@gladoffice/platform/base64'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { imageEditor } from '../../../host/capabilities'
+import { locale } from '../../../i18n'
 import type { ImageElement } from '../../../types'
 import { editor, findElement } from '../../../store/editorStore.svelte'
 import { editLiving } from './edit'
@@ -36,7 +39,7 @@ class LivingSession {
   #loading: Promise<Masks> | null = null
   /** the data URL each loaded masks stand for in the document */
   readonly #urls = new WeakMap<Masks, string | undefined>()
-  /** Detect or Freeze subject under way */
+  /** Detect, Freeze subject or the image editor under way */
   #work: AbortController | null = null
   #pixels: { src: string; p: Promise<PhotoPixels> } | null = null
   masks: Masks | null = null
@@ -52,7 +55,7 @@ class LivingSession {
   softness = $state(0.5)
   showMasks = $state(true)
   preview = $state(false)
-  busy = $state<'detect' | 'freeze' | null>(null)
+  busy = $state<'detect' | 'freeze' | 'select' | null>(null)
   /** the subject model's first download, 0–100; null when not downloading */
   download = $state<number | null>(null)
 
@@ -253,7 +256,40 @@ class LivingSession {
     }
   }
 
-  /** the panel closed: the tools go down, the preview, Detect and Freeze subject stop */
+  /**
+   * The image editor's selection as the chosen channel's mask (living-photo.md, 4.2). A picture
+   * changed there is applied as Edit image applies it, a step of its own.
+   */
+  async selectInEditor(el: ImageElement) {
+    const channel = this.channel
+    if (this.busy || channel === 'erase') return
+    this.busy = 'select'
+    const { signal } = (this.#work = new AbortController())
+    try {
+      const masks = await this.load(el)
+      const { openImageEditor } = await imageEditor()
+      const options = { src: el.src, lang: () => locale.current, signal, selection: true }
+      const got = await openImageEditor(options)
+      if (!got || signal.aborted) return
+      if (!got.same) {
+        const src = await blobToDataUrl(got.blob)
+        if (signal.aborted) return
+        editor.updateElements([el.id], { src })
+      }
+      if (!got.selection) return
+      const { resample } = await import('@gladoffice/cutout/mask')
+      const region = resample(got.selection, got.width, got.height, 1, masks.w, masks.h)
+      fill(masks, channel, region, false)
+      this.dirty = null
+      this.version++
+      await this.commit(el.id, masks, undefined, signal)
+    } finally {
+      this.#work = null
+      this.busy = null
+    }
+  }
+
+  /** the panel closed: the tools go down, the preview and whatever is under way stop */
   close() {
     this.#work?.abort()
     this.tool = null

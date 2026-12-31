@@ -3055,6 +3055,7 @@ export default {
   'Brush size': 'Taille du pinceau',
   'Fill|Living Photo mask tool': 'Remplir',
   'Freeze subject': 'Figer le sujet',
+  'Select in the image editor…': 'Select in the image editor…',
   'Downloading the subject model… {percent}%':
     'Téléchargement du modèle de détection du sujet… {percent} %',
   'Horizon and sun': 'Horizon et soleil',

@@ -6,6 +6,7 @@ import { cleanup, fireEvent, render } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { presetLayers, type LivingPhoto } from '@gladoffice/living-photo'
+import { registerArtboardCapabilities } from '../../../host/capabilities'
 import { editor } from '../../../store/editorStore.svelte'
 import { createDocument, createImage } from '../../../utils/factory'
 import type { ImageElement } from '../../../types'
@@ -277,6 +278,41 @@ describe('the Living Photo panel', () => {
     await session.fillAt(picture(), 1, 1, false)
     expect(editor.past.length).toBe(before + 2)
     expect(session.hasWater).toBe(true)
+  })
+
+  it("the image editor's selection becomes the chosen mask, one undo step", async () => {
+    openDoc({ living: sea() })
+    await openPanel()
+    const selection = Uint8Array.from({ length: 16 }, (_, p) => (p < 8 ? 255 : 0))
+    const got = { blob: new Blob(['x']), width: 4, height: 4, selection, same: true }
+    const openImageEditor = vi.fn(async (_: { src: string; selection?: boolean }) => got)
+    registerArtboardCapabilities({ imageEditor: async () => ({ openImageEditor }) as never })
+    const before = editor.past.length
+    await fireEvent.click(document.querySelector('[data-living-select]')!)
+    await vi.waitFor(() => expect(living()!.masks).toBeDefined())
+    expect(openImageEditor.mock.calls[0]![0]).toMatchObject({ src: PHOTO, selection: true })
+    expect([...packedData!].filter((_, i) => i % 4 === 0)).toEqual([...selection])
+    expect(picture().src).toBe(PHOTO)
+    expect(editor.past.length).toBe(before + 1)
+  })
+
+  it('a picture changed in the image editor is applied too, and Cancel changes nothing', async () => {
+    openDoc({ living: sea() })
+    await openPanel()
+    const got = { blob: new Blob(['new']), width: 4, height: 4, selection: null, same: false }
+    const openImageEditor = vi.fn(async (): Promise<typeof got | null> => null)
+    registerArtboardCapabilities({ imageEditor: async () => ({ openImageEditor }) as never })
+    const button = document.querySelector('[data-living-select]')!
+    const before = editor.past.length
+    await fireEvent.click(button)
+    await vi.waitFor(() => expect(session.busy).toBeNull())
+    expect(editor.past.length).toBe(before)
+    openImageEditor.mockResolvedValueOnce(got)
+    await settled()
+    await fireEvent.click(button)
+    await vi.waitFor(() => expect(picture().src).not.toBe(PHOTO))
+    expect(living()!.masks).toBeUndefined()
+    expect(editor.past.length).toBe(before + 1)
   })
 
   it('Freeze subject freezes the subject next to water or sky, and says when it finds none or fails', async () => {
