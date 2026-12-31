@@ -257,7 +257,7 @@ export function writePages(
       skip,
       lineScale,
       previous,
-      textScale: wcagScale(doc),
+      textScale: wcagScale(doc, page),
     }
     const r = stylePage(page, doc, ctx, photoColour, master, set, decor)
     for (const [k, v] of r.shaders) shaders.set(k, v)

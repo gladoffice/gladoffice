@@ -32,6 +32,20 @@ afterEach(() => {
 })
 
 describe('present mode', () => {
+  it('a portrait slide is shown whole on a landscape screen', () => {
+    editor.loadDoc({ ...createDocument({ width: 1080, height: 1920 }), kind: 'deck' as const })
+    ui.presenting = true
+    const app = mount(PresentMode, {
+      target: document.body.appendChild(document.createElement('div')),
+    })
+    flushSync()
+    expect(window.innerWidth).toBeGreaterThan(window.innerHeight)
+    const slide = document.querySelector<HTMLElement>('.artboard-tr')!
+    expect(parseFloat(slide.style.height)).toBeCloseTo(window.innerHeight)
+    expect(document.querySelector('.present-mode')!.classList.contains('long')).toBe(false)
+    void unmount(app)
+  })
+
   it("leaving a rehearsal with the browser's Esc asks about the timings and ends it", () => {
     const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
     doc.pages = [createPage(), createPage(), createPage()]

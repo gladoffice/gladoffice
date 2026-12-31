@@ -339,6 +339,20 @@ describe('the exported deck', () => {
       timelines,
     })
 
+  it('a portrait slide is shown whole on a landscape screen', () => {
+    const html = deckHtml({
+      ...HEAD,
+      width: 1080,
+      slides: [{ markup: '<div data-el-id="e0">x</div>', height: 1920 }],
+      timelines: [{ auto: [], clicks: [] }],
+    })
+    const { window } = run(html, { width: 1440, height: 800, scroll: 0 })
+    const stage = window.document.querySelector<HTMLElement>('.artboard-stage')!
+    expect(stage.style.transform).toBe(`scale(${800 / 1920})`)
+    expect(stage.style.left).toBe('495px')
+    expect(stage.style.top).toBe('0px')
+  })
+
   it('leaving a slide stops its player: nothing of it keeps playing', () => {
     const loop = fade('e0', { kind: 'loop', duration: 1000 })
     const { window, started } = run(

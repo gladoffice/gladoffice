@@ -571,7 +571,7 @@ export function checkFontsAndColors(c: Ctx): void {
 
 export function checkPictures(c: Ctx): void {
   const sizeOf = c.opts.pictureSize ?? pictureHeaderSize
-  const k = c.kind === 'deck' ? 1920 / c.W : 1
+  const k = c.kind === 'deck' ? 1920 / Math.max(c.W, c.H) : 1
   for (const it of c.items) {
     if (it.el.type !== 'image') continue
     const el = it.el as ImageElement

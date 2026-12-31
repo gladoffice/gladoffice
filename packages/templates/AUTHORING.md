@@ -15,9 +15,9 @@ later change to them). Never write or edit `colorScheme.map` by hand.
 - One JSON file per template: `templates/<slug>.json`. `"id"` MUST equal the filename slug.
 - Slug: lowercase `a-z0-9-`, starts with its category prefix (`poster-`, `flyer-`, `calendar-`,
   `story-` for social-story, `youtube-` for youtube-thumbnail, otherwise the category id).
-- The size is one the category allows: Presentation is 1920×1080, 1600×900 or 1280×720; Video
-  1920×1080; Mobile Video, Story and Vertical Post 1080×1920; YouTube Thumbnail 1280×720;
-  Mobile App 390×844; Website 1440×900. A 1:1, 4:5 or 9:16 design is never a Presentation
+- The size is one the category allows: Presentation is 1920×1080, 1600×900 or 1280×720, or
+  1080×1920 for a deck read on a phone; Video 1920×1080; Mobile Video, Story and Vertical Post
+  1080×1920; YouTube Thumbnail 1280×720; Mobile App 390×844; Website 1440×900. A 1:1 or 4:5 design is never a Presentation
   (the validator refuses it; docs/spec/template-semantics.md, Sizes by category). Other
   categories come in many sizes and have none checked.
 - Never run `scripts/build-index.mjs` and never edit `src/index.json` — the orchestrator does that once at the end.

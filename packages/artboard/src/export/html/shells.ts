@@ -103,7 +103,6 @@ interface DeckSlide {
 
 const DECK_CSS = `
 html,body{height:100%;background:#000;overflow:hidden}
-body.artboard-long{overflow-y:auto;overflow-x:hidden}
 .artboard-stage{position:absolute;left:0;top:0;transform-origin:0 0}
 .artboard-slide{position:absolute;left:0;top:0;display:none}
 .artboard-slide.is-current{display:block}
@@ -117,7 +116,7 @@ const DECK_RUNTIME = `
   var stage = document.querySelector('.artboard-stage');
   var bar = document.querySelector('.artboard-progress i');
   var W = +stage.getAttribute('data-width');
-  var index = -1, viewed = -1, player = null, long = false, shown = null, clickAt = 0, soundTimers = [];
+  var index = -1, viewed = -1, player = null, shown = null, clickAt = 0, soundTimers = [];
   // each sounding step of a group as it starts (docs/spec/sound-effects.md); none without motion
   function sounds(steps) {
     if (!steps || MOTION === 'off' || typeof artboardSound !== 'function') return;
@@ -130,16 +129,13 @@ const DECK_RUNTIME = `
   function quiet() { soundTimers.forEach(clearTimeout); soundTimers = []; }
   function fit() {
     var s = slides[index], h = +s.getAttribute('data-height');
-    // clientWidth leaves out a classic vertical scrollbar (long slides scroll)
     var iw = document.documentElement.clientWidth, ih = innerHeight;
-    long = h / W > (ih / iw) * 1.6;
-    var k = long ? iw / W : Math.min(iw / W, ih / h);
-    document.body.classList.toggle('artboard-long', long);
+    var k = Math.min(iw / W, ih / h);
     stage.style.width = W + 'px';
     stage.style.height = h + 'px';
     stage.style.transform = 'scale(' + k + ')';
-    stage.style.left = long ? '0px' : (iw - W * k) / 2 + 'px';
-    stage.style.top = long ? '0px' : (ih - h * k) / 2 + 'px';
+    stage.style.left = (iw - W * k) / 2 + 'px';
+    stage.style.top = (ih - h * k) / 2 + 'px';
   }
   function show(i, how) {
     if (i < 0 || i >= slides.length || i === index) return;
@@ -154,7 +150,6 @@ const DECK_RUNTIME = `
     var s = slides[i];
     s.classList.add('is-current');
     fit();
-    window.scrollTo(0, 0);
     // a fly-through moves here (docs/spec/fly-through.md, 5); the builds wait for it
     document.dispatchEvent(new CustomEvent('gladoffice:slide', { detail: {
       from: from, to: i, how: how, hold: function (p) { held.push(p); } } }));
@@ -200,8 +195,8 @@ const DECK_RUNTIME = `
       if (k === 'Escape' && e.target.blur) e.target.blur();
       return;
     }
-    if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter' || (k === 'ArrowDown' && !long)) next();
-    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace' || (k === 'ArrowUp' && !long)) prev();
+    if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter' || k === 'ArrowDown') next();
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace' || k === 'ArrowUp') prev();
     else if (k === 'Home') show(0, 'forward');
     else if (k === 'End') show(slides.length - 1, 'back');
     // the F place where the layout has no Latin letters

@@ -16,17 +16,18 @@ const problem = (category: string, width: number, height: number) =>
   categorySizeProblem({ id: 'x', category, width, height })
 
 describe('the size a category allows', () => {
-  it('a Presentation is one of the three 16:9 sizes', () => {
+  it('a Presentation is one of the three 16:9 sizes or 9:16 for a phone', () => {
     for (const [w, h] of [
       [1920, 1080],
       [1600, 900],
       [1280, 720],
+      [1080, 1920],
     ])
       expect(problem('presentation', w, h), `${w}x${h}`).toBeNull()
     for (const [w, h] of [
       [1080, 1080],
       [1080, 1350],
-      [1080, 1920],
+      [900, 1600],
       [1440, 1080],
       [1920, 1200],
     ])
@@ -74,6 +75,16 @@ describe('the size a category allows', () => {
     const deck = (pages: { id: string; height?: number }[]) =>
       categorySizeProblem({ id: 'x', category: 'presentation', width: 1920, height: 1080, pages })
     expect(deck([{ id: 'p1' }, { id: 'p2', height: 1080 }])).toBeNull()
+    const phone = (height?: number) =>
+      categorySizeProblem({
+        id: 'x',
+        category: 'presentation',
+        width: 1080,
+        height: 1920,
+        pages: [{ id: 'p1' }, { id: 'p2', height }],
+      })
+    expect(phone(1920)).toBeNull()
+    expect(phone(1080)).toMatch(/page "p2".*1080×1080/)
     // a page's own height is the page's height (the editor reads it), so a 1920-tall page is square
     expect(deck([{ id: 'p1' }, { id: 'p2', height: 1920 }])).toMatch(/page "p2".*1920×1920/)
     const story = categorySizeProblem({
