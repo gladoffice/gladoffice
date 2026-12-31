@@ -59,8 +59,12 @@ test('a branch is dragged onto another node', async ({ page }) => {
   const node = (name: string) => group.locator('[data-el-type="text"]', { hasText: name })
   await expect(node('Plans')).toHaveCount(1)
 
-  // the outline's button left a node selected: a click selects the next one
-  await node('Ideas').click()
+  // the diagram is selected: a double-click types in the node, and Esc leaves it selected
+  const typing = group.locator('[contenteditable="true"]')
+  await node('Ideas').dblclick()
+  await expect(typing).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(typing).toHaveCount(0)
   await expect(panel.locator('[data-smartart-action="remove"]')).toBeEnabled()
   const from = (await node('Ideas').boundingBox())!
   const to = (await node('Plans').boundingBox())!

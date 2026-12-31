@@ -280,6 +280,7 @@ function outlineOf(
       }
       const below = branch ? level + 1 : level
       const meet = meeting(id)
+      const waiting = later.length
       if (meet) held.add(meet)
       // a step has no branches: where its ways go, one after the other
       for (const way of ways)
@@ -290,7 +291,8 @@ function outlineOf(
         }
       // a decision that is itself a branch has only its answers below it: the rest goes after them
       const only = kind === 'decision' && branch && at === level
-      if (!only) while (later.length) run(later.shift()!, below, false)
+      if (kind === 'decision' && !only)
+        while (later.length > waiting) run(later.splice(waiting, 1)[0]!, below, false)
       if (meet) held.delete(meet)
       if (only && meet) later.push(meet)
       id = only ? undefined : meet
@@ -356,10 +358,11 @@ function linked(
   }
 }
 
+const ESCAPES: Record<string, string> = { '#': '#35;', '"': '#quot;', '<': '#lt;', '>': '#gt;' }
 const quoted = (text: string) =>
   `"${
     text
-      .replace(/[#"<>]/g, (c) => ({ '#': '#35;', '"': '#quot;', '<': '#lt;', '>': '#gt;' })[c]!)
+      .replace(/[#"<>]/g, (c) => ESCAPES[c]!)
       .replace(/\n/g, '<br>')
       .trim() || ' '
   }"`

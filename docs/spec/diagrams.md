@@ -23,10 +23,12 @@ on Slides, Design and Whiteboard pages and leaves through every export those hav
 
 ## Decision (2026-12-31): the second part
 
-Moving a branch, collapsing one, a link's own look, Mermaid text and an outline kept in `.pptx`
-are added to the diagram above: fields of the outline, ops and one more reader and writer in
-diagram-core; no new element, editor or dependency. Size budget: 950 source lines, of them 450 in
-diagram-core.
+Moving a branch, collapsing one, a link's own look and Mermaid text are added to the diagram above:
+a field of the outline, ops and one more reader and writer in diagram-core; no new element, editor
+or dependency. Size budget: 950 source lines, of them 450 in diagram-core. It took 1,060, of them
+620 there: a Mermaid flowchart is a graph, and an outline that draws all its links needs more
+than a parser. The outline in `.pptx` and a node's text inside its PowerPoint shape were planned
+with these and wait for a budget of their own.
 
 ## Model
 

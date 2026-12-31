@@ -170,13 +170,13 @@ function fromMermaid({ layout, nodes: read }: MermaidText, old: readonly Diagram
   const fresh = read.map((n) => was.get(n)?.id ?? `n${next++}`)
   const ids = new Map(read.map((n, i) => [n.id, fresh[i]!]))
   const nodes = read.map((n, i): DiagramNode => {
-    const { picture, collapsed } = was.get(n) ?? {}
+    const kept = was.get(n)
     return {
       ...n,
       id: fresh[i]!,
       level: Math.min(n.level, MAX_DIAGRAM_LEVEL),
-      ...(picture ? { picture } : {}),
-      ...(collapsed ? { collapsed } : {}),
+      ...(kept?.picture ? { picture: kept.picture } : {}),
+      ...(kept?.collapsed ? { collapsed: kept.collapsed } : {}),
       ...(n.links ? { links: n.links.map((l) => ({ ...l, to: ids.get(l.to)! })) } : {}),
     }
   })

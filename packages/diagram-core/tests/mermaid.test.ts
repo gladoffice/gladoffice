@@ -71,6 +71,11 @@ describe('Mermaid text', () => {
       ['A<-->B', ['A>B', 'B>A']],
       ['A([r])-->B([s])-->C([t])', ['r>s', 's>t']],
       ['A{only}\nB-->C', ['B>C']],
+      // a branch that goes back to two steps, after one whose own branches meet
+      [
+        'S-->T-->A{a}\nA-->B{b}\nA-->C\nB-->D & E\nD & E-->F\nC-->S & T',
+        ['C>S', 'C>T', 'D>F', 'E>F', 'S>T', 'T>a', 'a>C', 'a>b', 'b>D', 'b>E'],
+      ],
     ]
     for (const [text, links] of graphs)
       for (const head of ['flowchart TD', 'flowchart LR'])
