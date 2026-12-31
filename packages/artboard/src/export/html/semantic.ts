@@ -148,7 +148,8 @@ const both = (kind: Kind) => `:is(.gl-${kind},.gl-o${kind})`
  * never under `always`. Without motion
  * hovers stay: nothing moves, a card brightens instead of lifting, changes are at once.
  * `states`: the hover and press numbers of the document's style (`doc.design.states`,
- * stylepick.md 5.8.8), clamped; absent, the defaults.
+ * stylepick.md 5.8.8), clamped; absent, the defaults. The focus ring is black between white:
+ * the browser's own is lost on a dark ground.
  */
 export function linkCss(policy?: MotionPolicy, states?: InteractionStates): string {
   const st = cleanStates(states)
@@ -164,6 +165,7 @@ export function linkCss(policy?: MotionPolicy, states?: InteractionStates): stri
 .gl-stretch::after{content:"";position:absolute;inset:0;z-index:5}
 .gl-above{position:relative!important;z-index:6!important}
 .gl-pass,.gl-pass>.al-in{pointer-events:none}.gl-pass>:not(.al-in,.gl-pass),.gl-pass>.al-in>:not(.gl-pass){pointer-events:auto}
+:is(.al-page,.artboard-page) :focus-visible:not(.al-menu *,.r-menu *){outline:2px solid #000;outline-offset:2px;box-shadow:0 0 0 6px #fff!important}
 .al-menu nav a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.2em}
 `
 }

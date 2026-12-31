@@ -28,9 +28,8 @@
   import { isVideo } from '../../video/model'
 
   /**
-   * Resize the open design in place, or — the deterministic "magic resize" —
-   * create re-laid-out copies for several formats at once. Content is scaled
-   * uniformly and re-anchored to page edges; nothing gets stretched.
+   * Resize the open design in place, each page scaled as one drawing or, when asked, laid out
+   * again, or create re-laid-out copies for several formats at once. Nothing gets stretched.
    */
   const { onCreateDocument } = getEditorConfig()
   /** the sizes this kind of document offers: slide sizes in a deck (editors.md, Resize by kind) */
@@ -40,6 +39,7 @@
   let w = $state(0)
   let h = $state(0)
   let scaleContent = $state(true)
+  let relayout = $state(false)
   let fold = $state.raw<PageFold | null>(null)
   /** an untouched Fold row leaves the pages' own folds */
   let refold = $state(false)
@@ -66,6 +66,7 @@
       presetId = null
       orientation = startOrientation(w, h)
       scaleContent = true
+      relayout = false
       const folded = editor.doc.pages.find((p) => p.fold)?.fold
       fold = folded ? onSide(folded, false) : null
       refold = false
@@ -88,7 +89,8 @@
   const applyThis = () => {
     const before = editor.doc
     // the canvas fits a new size
-    editor.resizeDoc(Math.round(w), Math.round(h), scaleContent, refold ? fold : undefined)
+    const scale = scaleContent && !relayout ? 'whole' : scaleContent
+    editor.resizeDoc(Math.round(w), Math.round(h), scale, refold ? fold : undefined)
     if (editor.doc !== before) toast(t('Resized'))
     close()
   }
@@ -211,6 +213,12 @@
   {#if !large}{@render controls()}{/if}
 </Modal>
 
+{#snippet box(on: boolean)}
+  <span aria-hidden="true" class="artboard-checkbox" class:on>
+    <Icon icon={Check} size={12} strokeWidth={3} />
+  </span>
+{/snippet}
+
 {#snippet controls()}
   {#if mode === 'this'}
     <div class="size-row">
@@ -257,13 +265,24 @@
         type="checkbox"
         class="sr-only"
         bind:checked={scaleContent}
-        data-command="dialog.resize.Re-lay-out elements to fit"
+        data-command="dialog.resize.Scale the content to fit"
       />
-      <span aria-hidden="true" class="artboard-checkbox" class:on={scaleContent}>
-        <Icon icon={Check} size={12} strokeWidth={3} />
-      </span>
-      <span class="scale-label">{t('Re-lay-out elements to fit (no stretching)')}</span>
+      {@render box(scaleContent)}
+      <span class="scale-label">{t('Scale the content to fit')}</span>
     </label>
+    <!-- a deck's slides always scale as one piece -->
+    {#if scaleContent && resolveKind(editor.doc) !== 'deck'}
+      <label class="scale-option">
+        <input
+          type="checkbox"
+          class="sr-only"
+          bind:checked={relayout}
+          data-command="dialog.resize.Re-lay-out elements to fit"
+        />
+        {@render box(relayout)}
+        <span class="scale-label">{t('Re-lay-out elements to fit (no stretching)')}</span>
+      </label>
+    {/if}
 
     <div class="gladoffice-dialog-actions">
       <button

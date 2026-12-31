@@ -54,6 +54,8 @@
   --color-scrim: #1f232d;
   /* text and icons on the scrim, in both themes */
   --color-on-scrim: #ffffff;
+  /* a sheet's blank side in the folded preview: paper in both themes */
+  --ab-page-paper: #ffffff;
   /* text and icons on brand-600 and brand-700 buttons (dark in the dark theme) */
   --color-on-brand: #ffffff;
   /* text and icons on danger buttons, in both themes */

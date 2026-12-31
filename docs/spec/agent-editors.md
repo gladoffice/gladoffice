@@ -1118,8 +1118,10 @@ ids: see addPage's copies)`. Before, ops without a `page` field dropped it and e
 that page`). `addPage` with `duplicate` returns `copies`, each original element id
   with its copy's id (`addPage with duplicate returns the ids of the copies`).
   `resizeDocument {width, height, scaleContent?}` is Resize › Resize this design: the
-  document's page size, its content re-laid-out as the dialog does (`scaleContent`,
-  default true: uniform scale and edge anchoring, a deck's slides as one piece); refused on a
+  document's page size; `scaleContent` `true` (the default, unlike the dialog's: agents and
+  scripts rely on it) lays the content out again with uniform scale and edge anchoring, a
+  deck's slides as one piece; `"whole"`, the dialog's default, scales each page as one drawing;
+  `false` leaves it; refused on a
   website or app, which has no Resize (editors.md, Resize by kind). A deck takes any size, as Slide Size's
   custom size does (`design_apply resizeDocument changes the document and undo run
 restores it`; asked for a vertical 1080×1920 video the model said its tools could not

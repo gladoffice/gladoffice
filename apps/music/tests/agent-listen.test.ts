@@ -2,7 +2,13 @@
 // An AI edit heard before it is kept (docs/spec/ai.md, Hear an AI edit before it is kept).
 import { describe, expect, it, vi } from 'vitest'
 import type { ListenRequest, Reply } from '@gladoffice/platform'
-import { applyMusicOps, arrange, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
+import {
+  applyMusicOps,
+  arrange,
+  newScore,
+  parseMusicFile,
+  type MusicDoc,
+} from '@gladoffice/music-core'
 import { createMusicAgentSurface } from '../src/agent/surface'
 import { MusicController } from '../src/controller.svelte'
 import { playbackAt, samePlace } from '../src/loop'
@@ -21,11 +27,12 @@ const value = <T>(reply: Reply<T>): T => {
 
 function open() {
   const controller = new MusicController(doc())
-  const player = { moveTo: vi.fn(), measure: vi.fn() }
-  const agent = createMusicAgentSurface(controller, player)
+  const moved = vi.fn()
+  controller.onStep = moved
+  const agent = createMusicAgentSurface(controller, { measure: vi.fn() })
   return {
     controller,
-    player,
+    moved,
     agent,
     async run(runId: string, ...batches: Record<string, unknown>[][]) {
       value(await agent.inspect({}))
@@ -45,17 +52,22 @@ const note = { op: 'setNote', section: 'a', bar: 1, note: 1, pitch: 80 }
 
 describe('Music: an AI edit heard before it is kept', () => {
   it('Music switches between the score before and after a run', async () => {
-    const { controller, player, agent, run, listen } = open()
+    const { controller, moved, agent, run, listen } = open()
     const before = controller.doc
     await run('r1', [faster], [note])
     const after = controller.doc
     expect(await listen()).toBe('after')
     expect(await listen({ show: 'before' })).toBe('before')
     expect(controller.doc).toBe(before)
-    expect(player.moveTo).toHaveBeenLastCalledWith(after, before)
+    expect(moved).toHaveBeenLastCalledWith(after, before)
     expect(await listen({ show: 'after' })).toBe('after')
     expect(controller.doc).toBe(after)
-    expect(player.moveTo).toHaveBeenLastCalledWith(before, after)
+    expect(moved).toHaveBeenLastCalledWith(before, after)
+    // the person's own Redo keeps the bar as the row's After does
+    await listen({ show: 'before' })
+    controller.redo()
+    expect(await listen()).toBe('after')
+    expect(moved).toHaveBeenLastCalledWith(before, after)
     // Keep on Before brings the run back as one step
     await listen({ show: 'before' })
     expect(await listen({ keep: true })).toBeNull()
@@ -76,7 +88,8 @@ describe('Music: an AI edit heard before it is kept', () => {
     controller.lockedElsewhere = false
     await listen({ show: 'before' })
     controller.lockedElsewhere = true
-    expect(await listen({ keep: true })).toBe('before')
+    expect(await agent.listen!({ keep: true })).toMatchObject({ ok: false, code: 'forbidden' })
+    expect(await listen()).toBe('before')
     controller.lockedElsewhere = false
     expect(await listen({ keep: true })).toBeNull()
   })
@@ -88,6 +101,17 @@ describe('Music: an AI edit heard before it is kept', () => {
     await listen({ show: 'before' })
     expect(controller.trackSerial('pad')).toBeDefined()
     expect(controller.trackSerial('pad')).not.toBe(serial)
+  })
+
+  it('the same place in a bar that D.C. plays again is that time round', () => {
+    const song = edited(newScore('Song'), [
+      { op: 'setBar', section: 'a', bar: 2, fine: true },
+      { op: 'setBar', section: 'a', bar: 4, jump: 'dc' },
+    ])
+    const slower = edited(song, [{ op: 'setGlobal', bpm: song.global.bpm / 2 }])
+    // the first bar after the jump
+    const at = (4 * 4 + 1) * (60 / song.global.bpm)
+    expect(samePlace(song, slower)(at)).toBeCloseTo(2 * at, 6)
   })
 
   it('the same place is the same bar and beat', () => {

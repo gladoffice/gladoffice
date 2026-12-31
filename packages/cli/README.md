@@ -60,6 +60,8 @@ gladoffice convert report.docx --to md                      # GFM; images are dr
 gladoffice convert report.docx --to zip                     # its pages as PNGs, in a local Chrome
 gladoffice convert report.docx --to dotx                    # a Word template; .docm to .dotm, .potm and .ppsm to .pptm keep the macros
 gladoffice convert poster.glad --to pdf|png|jpg             # the app's own exports in a local Chrome; also deck.pptx
+gladoffice convert flyer.glad --to pdf --marks               # for a print shop: 3 mm bleed, crop marks and fold marks
+gladoffice convert *.pdf --recipe stamp.recipe.json --out out/  # the steps and format of a recipe saved in Batch convert; without files: check it
 gladoffice convert deck.pptx --to png --out shots --scale 1  # a file per page (<stem>-NN.png); --quality 1-100 for jpg (default 92; picture conversions 90)
 gladoffice convert talk.glad --to pptx                       # a deck or design as PowerPoint, as the Export dialog writes it
 gladoffice convert deck.pptx --to png --pages 2-4 --transparent  # only those pages, no background
@@ -469,7 +471,8 @@ Use `gladoffice guide design flyThrough` for the fly-through ops and
 
 `page` is a 0-based index or a page id; an op given an element `id` and a `page` the element
 is not on is refused with the element's look-alikes on that page, and `addPage` with
-`duplicate` returns `copies` (original id → copy id). `resizeDocument` sets the page size. `setFold` folds
+`duplicate` returns `copies` (original id → copy id). `resizeDocument` sets the page size and lays the content out again; `scaleContent: "whole"` scales
+each page as one drawing. `setFold` folds
 a design's pages as a leaflet (`roll`, `half`, `z`, `gate`, `accordion`, `cross`) and returns the
 panels to place content in, as `design read --json` lists them. `design check` runs
 the validator the GladOffice template library is held to (a font that is not a GladOffice font,

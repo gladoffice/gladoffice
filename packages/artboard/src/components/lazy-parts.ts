@@ -25,6 +25,7 @@ export const lazyParts = {
   siteSettings: lazyPart(() => import('./dialogs/SiteSettingsDialog.svelte')),
   recording: lazyPart(() => import('./dialogs/RecordingBar.svelte')),
   resize: lazyPart(() => import('./dialogs/ResizeDialog.svelte')),
+  foldPreview: lazyPart(() => import('./dialogs/FoldPreview.svelte')),
   bulk: lazyPart(() => import('./dialogs/BulkCreateDialog.svelte')),
   shortcuts: lazyPart(() => import('./dialogs/ShortcutsDialog.svelte')),
   present: lazyPart(() => import('./dialogs/PresentMode.svelte')),

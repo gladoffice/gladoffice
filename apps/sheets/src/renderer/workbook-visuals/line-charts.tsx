@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { formatCategoryLabel } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import {
   type ChartTextBox,
   type ChartAxisText,
@@ -38,11 +37,11 @@ import {
   TrendLine,
   CategoryTick,
   categoryTickStride,
-  formatAxisValue,
   CategoryGroupBand,
   linePoints,
   niceAxisMaximum,
 } from './chart-parts'
+import { formatAxisValue, formatCategory } from './chart-numbers'
 import { truncateLabel } from './scatter-pie'
 
 interface LineAreaChartProps extends ChartElementProps {
@@ -193,7 +192,7 @@ export function LineChart(
         isStacked ? 0 : Math.min(...seriesList.flatMap((series) => [...series.values])),
       )
   const span = bounds.max - bounds.min
-  const categories = primary.categories.map((value) => formatCategoryLabel(value, categoryFormat))
+  const categories = primary.categories.map((value) => formatCategory(value, categoryFormat))
   const count = Math.max(1, primary.values.length - 1)
   // Stacked lines keep the 0 fillers (a blank contributes nothing to the
   // stack); only flat lines honor gap/span.
@@ -378,7 +377,7 @@ export function AreaChart(props: LineAreaChartProps): React.JSX.Element {
   } = props
   const primary = seriesList[0]
   if (!primary) return <></>
-  const categories = primary.categories.map((value) => formatCategoryLabel(value, categoryFormat))
+  const categories = primary.categories.map((value) => formatCategory(value, categoryFormat))
   const count = Math.max(1, primary.values.length - 1)
   const isStacked =
     (grouping === 'stacked' || grouping === 'percentStacked') && seriesList.length > 1
@@ -535,7 +534,7 @@ export function RadarChart({
 } & ChartElementProps): React.JSX.Element {
   const primary = seriesList[0]
   if (!primary) return <></>
-  const categories = primary.categories.map((value) => formatCategoryLabel(value, categoryFormat))
+  const categories = primary.categories.map((value) => formatCategory(value, categoryFormat))
   const count = Math.min(Math.max(primary.values.length, 3), 12)
   const cx = 300
   const cy = 168
@@ -623,14 +622,4 @@ export function RadarChart({
         })}
     </svg>
   )
-}
-
-/// Scatter tick labels keep sub-integer precision that formatAxisValue's
-/// one-decimal rounding would collapse (0.04 → "0.0").
-export function formatScatterTick(value: number, format: string | undefined): string {
-  if (format !== undefined && format !== 'General') {
-    return formatCategoryLabel(String(value), format)
-  }
-  if (Number.isInteger(value) || Math.abs(value) >= 1e4) return formatAxisValue(value, undefined)
-  return String(Number(value.toPrecision(4)))
 }

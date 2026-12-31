@@ -374,6 +374,8 @@ export interface Global {
   bpm: number
   key: string
   timeSig: [number, number]
+  /** 2.2: drum fills at the section ends (drum-fill.ts) */
+  fills?: true
 }
 /** One place where an import had to drop or approximate something (docs/spec/music.md, Interchange). */
 export interface Deviation {

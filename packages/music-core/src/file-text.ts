@@ -731,6 +731,7 @@ function envelope(doc: MusicDoc): Record<string, unknown> {
       bpm: doc.global.bpm,
       key: doc.global.key,
       timeSig: [doc.global.timeSig[0], doc.global.timeSig[1]],
+      ...(doc.global.fills ? { fills: true } : {}),
     },
     ...(doc.lyrics
       ? {

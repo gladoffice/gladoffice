@@ -1106,7 +1106,14 @@ auto|point|comma` for csv→xlsx (MCP `convert`'s `decimal`) and `sheet --decima
   (`packages/cli/tests/convert-region.test.ts`); the delimiter table holds the `commaDecimals`
   cases.
 
-  Not region-dependent: formulas and chart labels.
+  Not region-dependent: formulas.
+  **Charts** write their axes, data labels, data tables and categories as the cells beside them
+  do (decision 2026-12-31): the Region's decimal and group separators and month names, and its short
+  date for the codes Excel caches for formats 14 and 22 (`m/d/yyyy`, `m/d/yyyy h:mm`). A category
+  that is text stays as written. Print, PDF and pictures clone the chart on the screen, so they
+  show the same; the file keeps its codes and numbers. Docs' and Slides' charts are not concerned.
+  Acceptance (unit, `apps/sheets/tests/chart-region.test.ts`): `a chart's axis, labels and
+categories follow the Region`, `a chart in en-US is as before`, `text categories stay as written`.
   Acceptance (Rust) `region_csv_reads_the_word_after_the_year`,
   (unit, `packages/sheets-core/tests/region-input.test.ts`)
   `only the short date’s word may follow the year`, `a typed date accepts English and regional AM and PM`,
@@ -2742,6 +2749,16 @@ stale cache sidecar converts with the engine's values`; (`packages/cli/tests/xls
     byte-order mark and existing recalculation settings; an edited save of a workbook
     with a byte-order mark and no namespace prefix still sets `fullCalcOnLoad` and
     writes well-formed XML.
+  - **A workbook part in UTF-16:** the packaging rules allow it and Excel opens it (PhpSpreadsheet's
+    own reader tests hold two such files), but the engine and the gateway read UTF-8. So
+    `xl/workbook.xml` is written as UTF-8 before anything reads the workbook (`utf8Part`,
+    `packages/xlsx-gateway/src/glad/utf8-part.ts`): in the app by the `partCase` task below, in the
+    CLI and MCP where a password would be taken off (`withOfficePassword`). The file on disk
+    changes only when it is saved. Other parts in UTF-16 have not been seen. Acceptance: `a part in
+UTF-16 becomes UTF-8 and says so` (`packages/xlsx-gateway/tests/utf8-part.test.ts`), `a workbook part in UTF-16 is
+written as UTF-8 before the open, under its standard name` (`apps/sheets/tests/part-case.test.ts`),
+    `a workbook whose workbook part is UTF-16 is read, edited in place and read again` and
+    `an encrypted one is read with its password` (`packages/cli/tests/xlsx-utf16.test.ts`).
   - **Part names in any letter case:** package part names are case-insensitive (Open
     Packaging Conventions), and Excel opens a workbook whose ZIP entries are spelled
     `xl/WorkBook.xml` or `xl/worksheets/Sheet1.xml` while its relationships say

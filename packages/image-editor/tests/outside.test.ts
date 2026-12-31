@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // Pixels outside the canvas (docs/spec/image-editor.md, Pixels outside the canvas).
-import { fireEvent, waitFor } from '@testing-library/svelte'
+import { cleanup, fireEvent, waitFor } from '@testing-library/svelte'
 import { readPsd } from 'ag-psd'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyImageOps, imageOpCatalogBody } from '../src/agent'
@@ -318,6 +318,28 @@ describe('pixels outside the canvas', () => {
     expect(doc.history.steps).toHaveLength(1)
     await press('z', { ctrlKey: true })
     await waitFor(() => expect(box()).toEqual(start))
+  })
+
+  it('a nudge and a free transform refused as too far from the canvas say so', async () => {
+    const doc = new PictureDoc(40, 30, solid(40, 30, [0, 0, 0, 0]))
+    doc.layer.outside = { x: LARGEST_LAYER.side - 4, y: 0, pixels: solid(4, 4, RED) }
+    const start = contentBounds(doc.layer)!
+    const { $ } = mountEditor({ doc })
+    const says = () =>
+      waitFor(() => expect($('.pe-notice')!.textContent).toContain('far from the canvas'))
+    await press('v')
+    await press('ArrowRight', { shiftKey: true })
+    await says()
+    cleanup()
+    const again = mountEditor({ doc }).$
+    await press('t', { ctrlKey: true })
+    await waitFor(() => expect(again('[data-pe-transform-apply]')).not.toBeNull())
+    expect(again('.pe-notice')!.textContent).toBe('')
+    await press('ArrowRight', { shiftKey: true })
+    await press('Enter')
+    await waitFor(() => expect(again('.pe-notice')!.textContent).toContain('far from the canvas'))
+    expect(contentBounds(doc.layer)).toEqual(start)
+    expect(doc.history.steps).toHaveLength(0)
   })
 
   it('the Move tool’s nudges take a layer past the edge and back, and Image › Reveal All shows it', async () => {

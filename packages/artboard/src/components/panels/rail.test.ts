@@ -173,6 +173,21 @@ describe('the thumbnail menu', () => {
     expect(labels.map((l) => l.classList.contains('struck'))).toEqual([false, true])
   })
 
+  it("a website's page menu speaks of pages: Hide page, Show page", async () => {
+    const { host } = await open()
+    editor.loadDoc({
+      ...createDocument({ width: 1440, height: 900 }),
+      kind: 'site',
+      pages: [createPage(), createPage()],
+    })
+    flushSync()
+    pick(thumbs(host)[1]!, 'Hide page')
+    expect(editor.doc.pages.map((p) => !!p.hidden)).toEqual([false, true])
+    expect(thumbs(host)[1]!.title).toBe('Page 2 · Hidden page')
+    pick(thumbs(host)[1]!, 'Show page')
+    expect(editor.doc.pages.map((p) => !!p.hidden)).toEqual([false, false])
+  })
+
   it('Paste: keep source formatting pastes the copied slide after the clicked one, as one undo step', async () => {
     const { rail } = await open()
     editor.mapDocument((d) => void (d.pages[0]!.background = '#123456'))

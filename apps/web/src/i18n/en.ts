@@ -390,6 +390,8 @@ export const en = {
   convertReasonOpenFailed: 'This file could not be opened',
   convertReasonNotOffered: '{format} is not offered for this file',
   convertReasonTooLong: 'The conversion took too long',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'This browser cannot write video',
   storageUnavailable: 'Browser storage is unavailable: {error}',
   errorPermissionDenied:
@@ -866,6 +868,7 @@ export const en = {
     '{name} has a large file ({size}). Its history keeps a full copy of each change, so the folder grows by that much each time.',
   gitIgnoresDocument:
     "Git ignores {path}, so versions of {name} are kept on this device, not in the folder's history.",
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Save with note…',

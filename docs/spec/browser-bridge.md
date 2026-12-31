@@ -60,7 +60,9 @@ contract.
   connector writes it ([agent-connector.md](agent-connector.md#open-files)). The page
   answers it without a welcome and names only tabs holding that path; the extension
   asks every GladOffice tab and merges the answers. It joins v1 before any release, so
-  no released peer lacks it.
+  no released peer lacks it. `open_status` may carry `incomplete: true`: a tab has not answered
+  yet, and the same `id` is answered once more when it has (agent-connector.md, Open files). A
+  peer that does not know the mark takes the first answer as the whole one.
 - **Versions.** `v` is the protocol version (`PROTOCOL_VERSION`, 1). The welcome's
   `app.controlVersion` is the page's `CONTROL_VERSION`; a client that does not know it
   sends `bye { reason: 'unsupported-version' }` and stops.

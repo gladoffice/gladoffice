@@ -689,26 +689,6 @@
 .music-disclosure[aria-expanded='true']::before {
   content: '▾ ';
 }
-.music-steps {
-  display: grid;
-  grid-template-columns: repeat(16, 1fr);
-  gap: 2px;
-  margin: var(--space-2) 0;
-}
-.music-step {
-  height: 24px;
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  background: var(--surface);
-  padding: 0;
-}
-.music-step.beat {
-  border-color: var(--border-strong);
-}
-.music-step[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--accent);
-}
 .music-marks-hint {
   margin: 0 0 var(--space-2);
   color: var(--text-secondary);

@@ -582,6 +582,15 @@ export default {
   'io.svg.scriptPreserved':
     'Un elemento <script> a livello radice è stato conservato nell’intestazione del documento; non viene eseguito nell’editor.',
   'io.svg.scriptSaved': 'Lo script del file viene salvato insieme a esso.',
+  'io.dragonbones.imported': 'DragonBones skeleton imported.',
+  'io.dragonbones.pictures':
+    'Pictures that were not found were left out: choose a .zip with the skeleton, its texture file and its pictures.',
+  'io.dragonbones.scale':
+    'Bone scales across a bone, scales passed on to other bones and skewing were left out.',
+  'io.dragonbones.other':
+    'Meshes, nested skeletons, colour changes, drawing order changes and deformations were left out.',
+  'io.dragonbones.animations':
+    'The animation “{name}” was imported; {count} other animation(s) were left out.',
   'io.lottie.imported': 'Animazione Lottie importata.',
   'io.lottie.previewOriginal': 'Anteprima dell’animazione originale',
 
@@ -713,6 +722,9 @@ export default {
   'timeline.property.ikBend': 'IK: flessione',
   'bones.attachField': 'Osso',
   'bones.none': 'Nessuno',
+  'bones.bendWith': 'Bends with',
+  'bones.bendWithHint':
+    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
   'bones.attachTo': 'Collega all’osso',
   'bones.detach': 'Scollega dall’osso',
   'bones.attachedTo': 'Collegato a {name}',

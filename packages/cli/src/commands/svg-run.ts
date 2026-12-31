@@ -390,8 +390,20 @@ export async function exportFile(
   const project = drawing.project
   if (format === 'pdf') {
     const { pdfFile } = await import('../formats/svg-media')
-    const { bytes, warnings, pagePt } = await pdfFile(project, time, ctx.env)
+    const size = flagString(args, 'page-size')
+    const { bytes, warnings, pagePt, exact } = await pdfFile(
+      project,
+      time,
+      ctx.env,
+      size === 'a4' || size === 'letter' ? { size, margin: 36 } : undefined,
+    )
     for (const warning of warnings) ctx.warn(warning)
+    if (!drawing.whole)
+      ctx.warn({
+        code: 'pdf_export',
+        message:
+          'the drawing has something the export reads differently (CSS geometry, letters placed one by one, a stylesheet on a gradient, an unknown colour), so the page may not look the same',
+      })
     await writeChecked(output, bytes)
     return {
       summary: `exported ${basename(path)} at ${time} ms as a ${project.width}×${project.height} px vector PDF to ${basename(output)} (${bytes.length} bytes)`,
@@ -400,6 +412,8 @@ export async function exportFile(
         format,
         time,
         pagePt,
+        exact: exact && drawing.whole,
+        whole: drawing.whole,
         bytes: bytes.length,
       },
     }

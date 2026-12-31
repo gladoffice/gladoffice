@@ -338,6 +338,8 @@ export default {
   convertReasonOpenFailed: 'Не удалось открыть этот файл',
   convertReasonNotOffered: 'Формат {format} недоступен для этого файла',
   convertReasonTooLong: 'Преобразование заняло слишком много времени',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'Этот браузер не может экспортировать видео',
   storageUnavailable: 'Хранилище браузера недоступно: {error}',
   errorDiskFull:
@@ -842,6 +844,7 @@ export default {
     'В «{name}» есть большой файл ({size}). При каждом изменении в истории сохраняется полная копия, поэтому размер папки каждый раз увеличивается на эту величину.',
   gitIgnoresDocument:
     'Git игнорирует «{path}», поэтому версии «{name}» хранятся на этом устройстве, а не в истории папки.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Сохранить с заметкой…',

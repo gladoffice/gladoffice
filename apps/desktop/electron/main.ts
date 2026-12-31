@@ -241,6 +241,8 @@ function createWindow(): void {
       spellcheck: true,
     },
   })
+  // nothing of the app uses WebRTC, and no content policy stops a file's own script from it
+  window.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp')
   const current = window
   presenter = new PresenterWindow(current, screen)
   if (state.maximized) current.maximize()

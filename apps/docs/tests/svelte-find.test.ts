@@ -442,6 +442,20 @@ it('Docs Svelte Find routes every Go To target and relative movement', async () 
   expect(ui.target.querySelector('.find-hint-miss')).not.toBeNull()
 })
 
+it('the results of Find are one Tab stop that takes the arrow keys', async () => {
+  const { enter, fill } = setup()
+  await enter(await fill('.find-input', 'cat'))
+  document.querySelector<HTMLButtonElement>('.find-results-toggle')!.click()
+  await tick()
+  const results = [...document.querySelectorAll<HTMLElement>('.find-result')]
+  expect(results).toHaveLength(3)
+  expect(results.filter((result) => result.tabIndex === 0)).toHaveLength(1)
+  results[0]!.focus()
+  results[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+  expect(document.activeElement).toBe(results[1])
+  expect(results.map((result) => result.tabIndex)).toEqual([-1, 0, -1])
+})
+
 it('Docs Svelte Find caps the visible result list while retaining navigation across all matches', async () => {
   const ui = setup([
     { type: 'docParagraph', content: [{ type: 'text', text: 'hit '.repeat(503) }] },

@@ -1,8 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
-// Code & Text's project folder (docs/spec/editors/code.md), kept in the handles store.
+// Folders in the handles store: Code & Text's project folder (docs/spec/editors/code.md), and a
+// document that becomes one (docs/spec/git-folder.md).
 import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
 import { isPlatformCancellation } from './errors'
-import type { BrowserPickers, Platform, PlatformStorage, StoredHandle } from './types'
+import type {
+  BrowserFileHandle,
+  BrowserPickers,
+  Platform,
+  PlatformStorage,
+  StoredHandle,
+} from './types'
 
 /** Code & Text's project folder in the handles store; no file id has this form. */
 const PROJECT_FOLDER_KEY = 'code-project-folder'
@@ -17,10 +24,23 @@ interface Host {
   visible<T>(operation: string, fn: () => Promise<T>): Promise<T>
   pickers(): BrowserPickers
   ensureWritable(handle: DirectoryHandleLike): Promise<void>
+  handles: Map<string, BrowserFileHandle | DirectoryHandleLike | null>
+  inTurn<T>(id: string, run: () => Promise<T>): Promise<T>
 }
 
-export const projectFolder = ({ storage, visible, pickers, ensureWritable }: Host) =>
+export const projectFolder = ({
+  storage,
+  visible,
+  pickers,
+  ensureWritable,
+  handles,
+  inTurn,
+}: Host) =>
   ({
+    toFolder: (id, path, files) =>
+      inTurn(id, async () =>
+        (await import('./desktop-git')).fileToFolder({ storage, handles }, id, path, files),
+      ),
     rememberProjectFolder: (handle) =>
       visible('Open files', () =>
         storage.write([

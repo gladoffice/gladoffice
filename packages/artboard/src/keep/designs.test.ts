@@ -3,11 +3,14 @@
 // Keeping content): the same filling as in a deck.
 import { describe, expect, it } from 'vitest'
 import { halfEmMeasurer, posterTemplate, siteTemplate, textsOf } from '../agent/test-deck'
+import type { SectionKind } from '../roles'
 import type { CanvasElement, ImageElement, Page } from '../types'
 import { createImage, createShape, createText } from '../utils/factory'
 import { sampleId } from '../utils/sample'
 import { keepContent } from './apply'
-import { pageContent } from './content'
+import { pageContent, type ContentItem } from './content'
+import { assign } from './fill'
+import type { Slot } from './infer'
 
 const poster = posterTemplate('poster', 'Poster', '#aa3300')
 const site = siteTemplate('site', 'Site', '#0b6e4f')
@@ -199,6 +202,76 @@ describe('keeping content in designs, websites and apps', () => {
     expect(short.pages).toHaveLength(1)
     expect(short.unplaced).toMatchObject([{ to: 'notes' }])
     expect(short.pages[0]!.notes).toContain(short.unplaced[0]!.texts[0])
+  })
+
+  it("what was in a website band goes to the template's band of the same kind", () => {
+    const band = (section: SectionKind, y: number, heading: string, body: string) =>
+      ({
+        id: `${section}-${heading}`,
+        type: 'group',
+        role: 'section',
+        section,
+        x: 0,
+        y,
+        width: 1440,
+        height: 600,
+        rotation: 0,
+        opacity: 1,
+        children: [
+          createText({ role: 'heading', text: heading, x: 80, y: 40, width: 900, fontSize: 48 }),
+          createText({ role: 'body', text: body, x: 80, y: 200, width: 900, height: 200 }),
+        ],
+      }) as CanvasElement
+    const web = (...bands: CanvasElement[]) => ({
+      width: 1440,
+      height: 900,
+      pages: [page(bands, { role: 'home', height: 600 * bands.length })],
+    })
+    const mine = web(
+      band('pricing', 0, 'What it costs', 'Forty a month'),
+      band('gallery', 600, 'Our oven', 'Built in 1912'),
+      band('contact', 1200, 'Find us', 'Harbour Road 4'),
+    )
+    const template = web(
+      band('contact', 0, 'Contact sample', 'Street sample'),
+      band('faq', 600, 'Faq sample', 'Answer sample'),
+      band('pricing', 1200, 'Price sample', 'Sum sample'),
+    )
+    const result = keepContent(mine, template, { measurer: halfEmMeasurer, spill: true })
+    const bands = result.pages[0]!.elements.flatMap((el) =>
+      el.type === 'group'
+        ? [[el.section, el.children.flatMap((c) => (c.type === 'text' ? [c.text] : []))]]
+        : [],
+    )
+    expect(bands).toEqual([
+      ['contact', ['Find us', 'Harbour Road 4']],
+      ['faq', ['Our oven', 'Built in 1912']],
+      ['pricing', ['What it costs', 'Forty a month']],
+    ])
+  })
+
+  it('a band of the same kind takes only the roles it has, in cards or not', () => {
+    const box = (x: number) => ({ x, y: 0, width: 300, height: 300 })
+    const text = (role: ContentItem['role'], words: string, card = box(0)) =>
+      ({ kind: 'text', role, section: 'pricing', card, box: card, text: words }) as ContentItem
+    const slot = (role: Slot['role'], section: SectionKind, card?: Slot['card']) =>
+      ({ role, section, box: card ?? box(0), el: createText({ text: role }), card }) as Slot
+    const placed = (items: ContentItem[], slots: Slot[]) =>
+      assign(items, slots).pairs.map(([i, s]) => [(i as { text: string }).text, slots.indexOf(s)])
+    const items = [text('heading', 'Pro'), text('price', '$40'), text('body', 'Unlimited seats')]
+    for (const item of items) Object.assign(item, { card: items[0]!.box })
+    const card = box(400)
+    // the price has no slot there: it never takes the description's
+    expect(
+      placed(items, [slot('heading', 'pricing', card), slot('body', 'pricing', card)]),
+    ).toEqual([
+      ['Pro', 0],
+      ['Unlimited seats', 1],
+    ])
+    // another band's cards do not close this band's loose heading
+    expect(
+      placed(items.slice(0, 1), [slot('heading', 'team', card), slot('heading', 'pricing')]),
+    ).toEqual([['Pro', 1]])
   })
 
   it("a write-in line stays the template's design", () => {

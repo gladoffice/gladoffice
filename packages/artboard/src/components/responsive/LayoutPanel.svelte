@@ -82,15 +82,16 @@
   /** the mobile patterns' fields (auto-layout.md, Mobile patterns) */
   const pattern = $derived(bp === 'desktop' ? {} : overrideAt(el.responsive, bp))
   const writePattern = (patch: LayoutOverride) => writeLayout(el.id, patch)
-  const RATIOS: { value: string; label: string; ratio?: number }[] = [
-    { value: 'original', label: 'Original' },
+  // 0 is the picture's own: it turns off a ratio the breakpoint would inherit
+  const RATIOS: { value: string; label: string; ratio: number }[] = [
+    { value: 'original', label: 'Original', ratio: 0 },
     { value: '4:5', label: '4:5', ratio: 4 / 5 },
     { value: '1:1', label: '1:1', ratio: 1 },
     { value: '16:9', label: '16:9', ratio: 16 / 9 },
   ]
   const ratioValue = $derived.by(() => {
     const r = eff.layout?.ratio
-    return RATIOS.find((x) => x.ratio && r && Math.abs(x.ratio - r) < 0.01)?.value ?? 'original'
+    return RATIOS.find((x) => r && Math.abs(x.ratio - r) < 0.01)?.value ?? 'original'
   })
   const isCta = $derived(ctaBarOf(editor.page) === el.id)
 
@@ -446,7 +447,7 @@
         { value: 'bottom', label: t('Bottom') },
         { value: 'stay', label: t('In place'), command: 'responsive.layout.In place' },
       ]}
-      onChange={(v) => setLayout(pinPatch(v === 'off' ? null : v))}
+      onChange={(v) => setLayout(pinPatch(v === 'off' ? null : v, bp))}
     />
   </div>
 

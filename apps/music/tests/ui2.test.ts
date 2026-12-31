@@ -420,6 +420,50 @@ describe('music mixer rows', () => {
 })
 
 describe('music accompaniment styles', () => {
+  it('Drum fills in the Tracks tab is one undoable step, shown for a kit alone', async () => {
+    const ui = await open(starterScore('Song'))
+    const box = () =>
+      [...ui.host.querySelectorAll<HTMLLabelElement>('.music-check')]
+        .find((label) => label.textContent!.trim() === en.drumFills)
+        ?.querySelector('input')
+    expect(box()!.checked).toBe(false)
+    box()!.click()
+    expect((await ui.saved()).global.fills).toBe(true)
+    expect(box()!.checked).toBe(true)
+    await ui.handle.undo!()
+    flushSync()
+    expect(box()!.checked).toBe(false)
+    expect((await ui.saved()).global.fills).toBeUndefined()
+    ui.handle.dispose()
+    const bare = starterScore('Song')
+    bare.tracks = bare.tracks.filter((track) => track.role !== 'drums')
+    const other = await open(bare)
+    expect(box.call(null)).toBeUndefined()
+    other.handle.dispose()
+  })
+
+  it('Add intro and Add ending in the Song tab add a section each, one undoable step', async () => {
+    const ui = await open(starterScore('Song'))
+    ui.tab(en.song)
+    const button = (label: string) =>
+      [...ui.host.querySelectorAll<HTMLButtonElement>('.music-section-row button')].find(
+        (candidate) => candidate.textContent!.trim() === label,
+      )!
+    const before = await ui.saved()
+    button(en.addIntro).click()
+    button(en.addEnding).click()
+    const after = await ui.saved()
+    expect(after.sections.map((s) => s.name)).toEqual([
+      en.intro,
+      ...before.sections.map((s) => s.name),
+      en.outro,
+    ])
+    await ui.handle.undo!()
+    await ui.handle.undo!()
+    expect((await ui.saved()).form).toEqual(before.form)
+    ui.handle.dispose()
+  })
+
   it("an accompaniment style sets the band's patterns in one undoable step", async () => {
     const ui = await open(starterScore('Song'))
     const style = ui.host.querySelector<HTMLButtonElement>(

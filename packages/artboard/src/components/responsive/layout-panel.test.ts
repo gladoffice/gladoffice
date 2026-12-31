@@ -315,7 +315,7 @@ describe('sizing, pinning and constraints of an element', () => {
     site([frame([shape('a', 0)])])
     const { sync } = panel('a')
     await oneStep(() => fireEvent.click($('[data-command="responsive.layout.In place"]')))
-    expect(el('a').layout).toMatchObject(pinPatch('stay'))
+    expect(el('a').layout).toMatchObject(pinPatch('stay', 'desktop'))
     sync()
     expect($('[data-command="responsive.layout.In place"]').getAttribute('aria-pressed')).toBe(
       'true',

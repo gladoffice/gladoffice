@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { Fragment } from 'react'
-import { formatCategoryLabel, valueAxisScale } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { valueAxisScale } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import {
   type ChartTextBox,
   type ChartAxisText,
@@ -35,8 +35,6 @@ import {
   visibleCategoryGroups,
   categoryTickLines,
   labelTextStyle,
-  formatLabelValue,
-  formatAxisValue,
   TruncationNote,
   lineStroke,
   AUTO_MARKER_SYMBOLS,
@@ -51,6 +49,7 @@ import {
   CategoryGroupBand,
   DataTable,
 } from './chart-parts'
+import { formatAxisValue, formatCategory, formatLabelValue } from './chart-numbers'
 import { truncateLabel } from './scatter-pie'
 
 export function BarChart({
@@ -123,7 +122,7 @@ export function BarChart({
 } & ChartElementProps): React.JSX.Element {
   const primary = categorySeries ?? seriesList[0]
   if (!primary || seriesList.length === 0) return <></>
-  const categories = primary.categories.map((value) => formatCategoryLabel(value, categoryFormat))
+  const categories = primary.categories.map((value) => formatCategory(value, categoryFormat))
   // Every series on the shared category axis sizes it, not just the one that
   // carries the labels.
   const pointCount = Math.max(

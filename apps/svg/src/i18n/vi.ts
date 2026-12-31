@@ -577,6 +577,15 @@ export default {
   'io.svg.scriptPreserved':
     'Một phần tử <script> ở cấp gốc đã được giữ trong phần đầu tài liệu; nó không chạy trong trình chỉnh sửa.',
   'io.svg.scriptSaved': 'Script riêng của tệp được lưu cùng với tệp.',
+  'io.dragonbones.imported': 'DragonBones skeleton imported.',
+  'io.dragonbones.pictures':
+    'Pictures that were not found were left out: choose a .zip with the skeleton, its texture file and its pictures.',
+  'io.dragonbones.scale':
+    'Bone scales across a bone, scales passed on to other bones and skewing were left out.',
+  'io.dragonbones.other':
+    'Meshes, nested skeletons, colour changes, drawing order changes and deformations were left out.',
+  'io.dragonbones.animations':
+    'The animation “{name}” was imported; {count} other animation(s) were left out.',
   'io.lottie.imported': 'Đã nhập hoạt ảnh Lottie.',
   'io.lottie.previewOriginal': 'Xem trước hoạt ảnh gốc',
 
@@ -701,6 +710,9 @@ export default {
   'timeline.property.ikBend': 'Chiều gập IK',
   'bones.attachField': 'Xương',
   'bones.none': 'Không có',
+  'bones.bendWith': 'Bends with',
+  'bones.bendWithHint':
+    'The path bends over these bones too: each point follows the bones nearest to it. Choose a bone to add it or take it away (Design mode)',
   'bones.attachTo': 'Gắn vào xương',
   'bones.detach': 'Tách khỏi xương',
   'bones.attachedTo': 'Đã gắn vào {name}',

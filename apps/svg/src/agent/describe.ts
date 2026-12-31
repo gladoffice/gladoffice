@@ -250,6 +250,7 @@ function nodeOut(project: Project, id: NodeId, full: Set<NodeId>, seen: Set<Node
     ...(node.visible ? {} : { hidden: true }),
     ...(node.locked ? { locked: true } : {}),
     ...(node.boneId ? { bone: node.boneId } : {}),
+    ...(node.type === 'path' && node.bendBoneIds ? { bendWith: node.bendBoneIds } : {}),
     ...effectsOut(node),
     ...(node.type === 'group' && node.clip ? { clip: true } : {}),
     ...(node.type === 'group' && node.mask ? { mask: node.mask } : {}),

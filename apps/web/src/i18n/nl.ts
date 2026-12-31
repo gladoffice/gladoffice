@@ -339,6 +339,8 @@ export default {
   convertReasonOpenFailed: 'Dit bestand kon niet worden geopend',
   convertReasonNotOffered: '{format} is niet beschikbaar voor dit bestand',
   convertReasonTooLong: 'De conversie duurde te lang',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'Deze browser kan geen video exporteren',
   storageUnavailable: 'Browseropslag is niet beschikbaar: {error}',
   errorDiskFull:
@@ -848,6 +850,7 @@ export default {
     '{name} bevat een groot bestand ({size}). De geschiedenis bewaart bij elke wijziging een volledige kopie. De map groeit dus telkens met die bestandsgrootte.',
   gitIgnoresDocument:
     'Git negeert ‘{path}’, dus versies van ‘{name}’ worden op dit apparaat bewaard, niet in de geschiedenis van de map.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Opslaan met notitie…',

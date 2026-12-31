@@ -1173,7 +1173,9 @@ released before the code has loaded waits for it and keeps what left the canvas`
   and 100 megapixels (`LARGEST_LAYER`), on every device alike, as a file moves between them.
   What a step puts past that is dropped when it lands, from the sides farthest from the
   canvas. A move or a transform that would leave nothing of the layer is refused: the layer
-  stays where it is (the frame is cancelled; the AI's op says it is too large).
+  stays where it is (the frame is cancelled and the notice line says why; the AI's op says it
+  is too large). Acceptance (`tests/outside.test.ts`): `a nudge and a free transform refused as
+too far from the canvas say so`.
   Every step that sets an outside and every reader (PSD, `.gladimage`) cuts through it
   (`splitWhole`) and no writer has a bound of its own, so what the editor holds, a file holds
   and opens again. A crop or a smaller canvas never makes the box larger, so it never deletes
@@ -4069,9 +4071,9 @@ Recognize text…`.
     background job's words: `upscaleWorking`, `upscaleProgress`, `upscaleCloseStops`), the
     worker and the model load on first use. The first open carries only the Crop flyout's
     arrow, the editor's yielding of its keys to another package's modal (`aria-modal`), the
-    background job's Escape rule and the tab's `onBusy` hand-over. The command, the step, the dialog, its client and the tile maths
-    are one chunk, `upscale` (`apps/web/config/shared-helpers.ts`, `upscaleParts`; the AI's
-    `upscale` op loads it too), and the page side it shares with Remove background (the
+    background job's Escape rule and the tab's `onBusy` hand-over. The command, the dialog, its client and the tile maths
+    are one chunk, `upscale` (`apps/web/config/shared-helpers.ts`, `upscaleParts`); the step, which
+    the AI's `upscale` op takes without the command, is in `image-size`; and the page side it shares with Remove background (the
     cut-out's client and the channel to the worker) is one chunk, `cutout-client`. Acceptance
     (`apps/web/tests/shared-helpers.test.ts`): `its command, dialog, client and tile maths are
 one chunk on use; the worker side stays out`.
@@ -4131,6 +4133,19 @@ one chunk on use; the worker side stays out`.
     another editor, which does not ask) stops the dialog and the job. A failure says why in
     the notice for a few seconds (the download, or the device) and changes nothing; nothing
     is ever thrown on the page.
+  - **On a picture in Design and Slides:** the picture toolbar has **Smart Upscale** beside Remove
+    background (the artboard editors, so Website and Video too). It opens the same dialog, loaded
+    on first use through the `imageEditor` host capability (`upscalePicture`), with the same
+    limits; a picture above the editor's largest side, which opens scaled down, is left as it is
+    and the toast says "Too large: at most 4096 px a side". After Apply a small dialog shows the job's progress over the editor, with **Cancel**:
+    here the job does not run in the background, since a slide has no layer to keep the result on
+    when its picture changed meanwhile. The result replaces the picture in one undo step and in
+    the same box, crop and look (JPEG when an opaque JPEG came in, else PNG); Cancel, ✕ and Escape
+    stop the model and change nothing, and a failure says why in a toast. The AI has no op for it yet: the CLI has no upscale
+    model, and a new gap between the app and the CLI needs a decision first. Acceptance: `Smart Upscale shows its progress and
+replaces the picture in one undo step` (`RemoveBackgroundDialog.test.ts`), `another editor's
+picture: the dialog's scale, the progress, the picture back in its own type`
+    (`packages/image-editor/tests/upscale-picture.test.ts`).
   - **What it changes:** the active stack layer as it was when the row was chosen (the
     layer's own pixels, never its mask when the mask is the paint target), as Remove
     background does (the model sees that layer only, so a layered picture keeps its other
@@ -4757,7 +4772,9 @@ another` (`apps/web/tests/shared-helpers.test.ts`).
   Rollup could no longer count on the editor being there and cut its first open in two. They are a
   chunk of their own now (`image-outside`), which `long-actions` imports, so it is still fetched
   while idle and kept offline. A module that loads without the editor joins no editor chunk and
-  imports no `src/late/words.ts`. Moved out besides, all of it used by later parts alone: a new
+  imports no `src/late/words.ts`. The image ops that a batch recipe runs did the same again
+  (2026-12-31): the stroke engine and the mask helpers they take are `image-paint`, and Smart
+  Upscale's step is with `image-size`. Moved out besides, all of it used by later parts alone: a new
   size, a start again and several steps as one (`src/doc-steps.ts`, in the same chunk), the Layers column's icons and
   helpers, Colorize's call, and the English of command, filter, adjustment and history step names:
   the menus, the History panel, the shortcuts list, the command search and the assistant, which

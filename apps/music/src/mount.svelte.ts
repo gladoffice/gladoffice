@@ -183,6 +183,7 @@ export async function mountEditor(
     }
     player.render(next)
   }
+  controller.onStep = (from, to) => player.moveTo(from, to)
   player.render(doc, 0)
 
   async function showReport(report: InterchangeNote[], mix: MixNote[] = []): Promise<void> {

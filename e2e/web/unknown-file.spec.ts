@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Unknown files (docs/spec/conversions.md, Unknown files): a file no editor or viewer claims
 // by its name opens where its bytes say, as text, or as hex; it is never just refused.
+import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 
@@ -32,10 +33,34 @@ test('a binary file with an unknown extension opens as hex with the notice', asy
   await root.getByRole('region', { name: 'Hex dump' }).focus()
   await page.keyboard.press('End')
   await expect(root.locator('[data-hex-row]').last()).toContainText('00000ff0')
-  // read-only: nothing to save as
-  await root.locator('.gladoffice-file-menu-trigger').click()
-  await expect(root.getByRole('menuitem', { name: /Save As/ })).toBeDisabled()
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('mystery.xyz')
+})
+
+test('hex digits typed overwrite the byte clicked, undo takes them back and Save writes them', async ({
+  page,
+}) => {
+  await page.goto('./')
+  const bytes = Buffer.alloc(64)
+  await dropFile(page, 'mystery.xyz', bytes, '')
+  const root = await editor(page, 'hex')
+  const row = root.locator('[data-hex-row="1"]')
+  // the third byte of the second row: characters 6 and 7 of 48
+  const cells = row.locator('.hex-bytes')
+  const box = (await cells.boundingBox())!
+  await cells.click({ position: { x: (box.width * 7) / 48, y: box.height / 2 } })
+  await expect(root.locator('[data-hex-at]')).toHaveText('12: 00')
+  await page.keyboard.type('4a4B')
+  await expect(row).toContainText('00 00 4a 4b 00')
+  await expect(row).toContainText('..JK.')
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(row).toContainText('00 00 4a 00 00')
+  const download = page.waitForEvent('download')
+  await root.locator('.gladoffice-file-menu-trigger').click()
+  await root.locator('[data-command="file-menu.save"]').click()
+  const file = await download
+  expect(file.suggestedFilename()).toBe('mystery.xyz')
+  bytes[18] = 0x4a
+  expect(await readFile(await file.path())).toEqual(bytes)
 })
 
 test('a text file with a binary extension opens in Code & Text', async ({ page }) => {
