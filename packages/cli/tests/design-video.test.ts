@@ -333,6 +333,22 @@ describe('gladoffice design: video', () => {
     ])
   })
 
+  it('zoomPath zooms a picture in on its places in the CLI', async () => {
+    const { file } = await newVideo(tempDir())
+    const r = await apply(file, [
+      {
+        op: 'addElement',
+        page: 0,
+        element: { type: 'shape', id: 'shot', x: 0, y: 0, width: 1920, height: 1080 },
+      },
+      { op: 'zoomPath', id: 'shot', stops: [{ at: 1000, until: 3000, x: 65, y: 35 }] },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    const read = (await run(['design', 'read', file, '--json'])).json().detail
+    const shot = read.video.scenes[0].elements.find((e: { id: string }) => e.id === 'shot')
+    expect(shot.motions.map((m: { effect: string }) => m.effect)).toEqual(['keyframes'])
+  })
+
   it('the CLI sets captions from a subtitle file and checks them', async () => {
     const dir = tempDir()
     const { file } = await newVideo(dir)

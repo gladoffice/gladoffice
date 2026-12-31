@@ -199,6 +199,9 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   // the request guard lets an embed's site in only while it is previewed (policy.ts)
   embed_previewed: { electron: true, args: { frame: optional(text(20_000)) } },
   embed_preview_ended: { electron: true, args: { id: whole(Number.MAX_SAFE_INTEGER) } },
+  // where the pointer was on the screen being recorded (screen-share.ts)
+  screen_pointer_start: { electron: true },
+  screen_pointer_stop: { electron: true },
   // spelling in the documents editor (desktop-electron.md, Spelling in the documents editor)
   spell_languages: { electron: true },
   spell_set_languages: { electron: true, args: { languages: list(text(35), 32) } },

@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // What the in-app agent reads before a batch runs, each part loaded only for a batch that
 // needs it: a fly-through preset's or a strip theme's SVGs from the asset library
-// (fly-through.md 12.7, 3.1) and the maps' data (docs/spec/map-element.md, 5).
+// (fly-through.md 12.7, 3.1), the maps' data (docs/spec/map-element.md, 5) and the letters of a
+// text that becomes outlines (docs/spec/editors/design-formatting.md).
 import type { ArtboardDocument } from '../types'
 import { hasMapOps } from './map-ops'
 import type { OpContext } from './op-common'
+import { needsOutlines, outlineContext } from './outline-ops'
 
 export async function hostData(ops: unknown[], doc: ArtboardDocument): Promise<OpContext> {
   let context: OpContext = {}
@@ -23,6 +25,10 @@ export async function hostData(ops: unknown[], doc: ArtboardDocument): Promise<O
   if (hasMapOps(ops)) {
     const { mapContext, fetchGeo } = await import('./map-context')
     context = { ...context, ...(await mapContext(ops, doc, fetchGeo)) }
+  }
+  if (needsOutlines(ops)) {
+    const { pageShapes } = await import('../text/page-shapes')
+    context = { ...context, ...(await outlineContext(ops, doc, pageShapes)) }
   }
   return context
 }

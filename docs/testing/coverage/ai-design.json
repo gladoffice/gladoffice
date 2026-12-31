@@ -3,6 +3,27 @@
   "strict": true,
   "sources": [
     {
+      "id": "op.textToOutlines",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/outline-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/outline-ops.test.ts › textToOutlines replaces the text, and refuses one changed in the same batch",
+        "packages/cli/tests/design-outlines.test.ts › the CLI turns a text into shapes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.zoomPath",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-zoom.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-zoom.test.ts › zoomPath zooms in on each place and replaces what it wrote before",
+        "packages/artboard/src/agent/video-zoom.test.ts › zoomPath refuses places that overlap or leave the scene"
+      ],
+      "status": "covered",
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
       "id": "design-ops",
       "files": [
         "packages/artboard/src/agent/*.ts"

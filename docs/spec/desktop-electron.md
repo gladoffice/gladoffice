@@ -336,7 +336,7 @@ same-origin`, `Referrer-Policy: no-referrer` and the web's `Permissions-Policy`.
   ([architecture.md](architecture.md), Outside content).
 - **Permissions.** `setPermissionRequestHandler` and `setPermissionCheckHandler` allow only
   the app's origin and only `clipboard-sanitized-write`, `fullscreen`, `local-fonts`,
-  `media` (microphone, for hum to score and recording; camera, for the picture of a recorded talk, decision 2026-12-31), `midi` (keyboard input)
+  `display-capture` (it lets the app ask, and shares nothing by itself: Sharing the screen, below), `media` (microphone, for hum to score and recording; camera, for the picture of a recorded talk, decision 2026-12-31), `midi` (keyboard input)
   and `screen-wake-lock` (Present). Test in `electron/policy.test.ts`:
   `only the app can use MIDI and even it cannot use system exclusive messages`.
   - **A menu's Paste reads the clipboard** (2026-12-24; `electron/menu-paste.ts`). The preload
@@ -362,6 +362,19 @@ pastes what another program copied, and no script reads it`, `the Sheets grid's
 right-click Paste pastes what another program copied`, `SVG Vector’s Edit › Paste places
 the picture another program copied`, `Paste run from command search pastes what another
 program copied`.
+- **Sharing the screen** (decision 2026-12-31; `electron/screen-share.ts`). Electron has no picker
+  for `getDisplayMedia`, so the main process asks: macOS 15 and later and Wayland show the system's
+  own, elsewhere a menu in the window lists the screens and the open windows with their pictures.
+  Nothing is shared without that choice, and none is remembered. On Wayland our
+  menu shows too when the system gave more than one source. Windows gives the computer's sound with
+  a whole screen; a window, macOS and Linux give the picture only.
+  - While a whole screen chosen in our menu is recorded, `screen_pointer_start` and
+    `screen_pointer_stop` note where the pointer is on it, ten times a second for at most ten
+    minutes (video.md, 15). A page that has not just been given a screen gets nothing, nor does
+    any on Wayland, where the pointer over other programs is not known.
+  - Acceptance (`electron/screen-share.test.ts`): `the screen or window chosen is shared, and
+closing the menu shares nothing`, `Wayland's own picker is not followed by ours`, `the pointer is
+noted on the chosen screen only, and only after a choice`, `the notes end by themselves`. A page that loads ends them too.
 - **No runtime requests of Electron's own.** Spelling: Windows and macOS use the system's
   checker (no download). On Linux Chromium fetches Hunspell dictionaries, from Google by
   default and even with the window's `spellcheck: false` (seen 2026-12-10): the download URL

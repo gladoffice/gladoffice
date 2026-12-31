@@ -241,6 +241,8 @@ clips and posters into files, each once`.
   as that clip. A recorder that cannot start stops the shared screen. Acceptance:
   `records what is shared until it stops, as a webm file`, `a screen recording saves as
 its webm clip and comes back`, `a recorder that cannot start stops the shared screen`.
+  In a video the button opens a dialog instead, for the voice, the camera and zooms
+  (../video.md, 15).
 
 - **Model** (`MediaElement`): `kind` (video, audio), `src` (the media bytes as a data or
   blob URL), `mimeType`, `poster` (a picture shown while it is not playing; audio shows a

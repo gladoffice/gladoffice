@@ -21,6 +21,7 @@ type EditorDialog =
   | 'custom-shows'
   /** Present menu › Record… (docs/spec/editors/design-slide-tools.md, Record a talk) */
   | 'record-talk'
+  | 'record-screen'
   | 'zoom-slide'
   | 'zoom-section'
   | 'equation'

@@ -12232,6 +12232,15 @@
         },
         "group": "tables"
       },
+      "textToOutlines": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "text"
+      },
       "transcribeCaptions": {
         "fields": {
           "from": {
@@ -12317,6 +12326,53 @@
           }
         },
         "group": "text"
+      },
+      "zoomPath": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "stops": {
+            "items": {
+              "properties": {
+                "at": {
+                  "minimum": 0,
+                  "required": true,
+                  "type": "number"
+                },
+                "scale": {
+                  "maximum": 6,
+                  "minimum": 1.1,
+                  "type": "number"
+                },
+                "until": {
+                  "minimum": 0,
+                  "required": true,
+                  "type": "number"
+                },
+                "x": {
+                  "maximum": 100,
+                  "minimum": 0,
+                  "required": true,
+                  "type": "number"
+                },
+                "y": {
+                  "maximum": 100,
+                  "minimum": 0,
+                  "required": true,
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 31,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          }
+        },
+        "group": "video"
       }
     },
     "docs": {

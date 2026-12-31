@@ -1,0 +1,221 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// Record the screen in a video (docs/spec/video.md, 15): the dialog, what it asks for and what
+// lands. No device is opened: the streams and the recorder are made up.
+import { flushSync } from 'svelte'
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
+import type { OfficeFile } from '@gladoffice/platform'
+import { effectsOf } from '../../animation/effects'
+import { createMedia } from '../../media/media'
+import { editor } from '../../store/editorStore.svelte'
+import { FakeRecorder, fakeRecorder, fakeStream } from '../../talk/fake-recorder'
+import { Takes } from '../../talk/takes'
+import type { ActionMark } from '../../video/action-zooms'
+import { closeEditor, openEditor, stubBrowser } from '../test-editor'
+import { ui } from '../uiState.svelte'
+
+vi.setConfig({ testTimeout: 60_000 })
+
+const clip = vi.hoisted(() => ({ marks: [] as ActionMark[], unreadable: false }))
+vi.mock('../../media/import', async (original) => ({
+  ...(await original<object>()),
+  mediaFromFile: async (file: File) =>
+    clip.unreadable
+      ? null
+      : createMedia({
+          kind: 'video',
+          src: 'data:video/webm;base64,AAAA',
+          mimeType: file.type,
+          width: 960,
+          height: 540,
+        }),
+}))
+vi.mock('../../video/watch-clip', () => ({ watchClip: async () => clip.marks }))
+
+let asked: string[] = []
+let opened: ReturnType<typeof fakeStream>[] = []
+let refused = false
+let now = 0
+const give = (what: string, kind: 'audio' | 'video') => {
+  asked.push(what)
+  const device = fakeStream(kind)
+  opened.push(device)
+  return device.stream
+}
+
+beforeAll(stubBrowser)
+beforeEach(() => {
+  asked = []
+  opened = []
+  refused = false
+  now = 1000
+  Object.assign(clip, { marks: [], unreadable: false })
+  fakeRecorder()
+  vi.stubGlobal('navigator', {
+    ...navigator,
+    language: 'en',
+    mediaDevices: {
+      getDisplayMedia: async () => give('screen', 'video'),
+      getUserMedia: async ({ audio }: MediaStreamConstraints) => {
+        if (audio && refused) throw new DOMException('no', 'NotAllowedError')
+        return audio ? give('voice', 'audio') : give('camera', 'video')
+      },
+      enumerateDevices: async () => [],
+    },
+  })
+  vi.spyOn(performance, 'now').mockImplementation(() => now)
+})
+afterEach(() => {
+  closeEditor()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
+
+const find = <T extends HTMLElement>(selector: string) =>
+  vi.waitFor(
+    () => {
+      flushSync()
+      const node = document.querySelector<T>(selector)
+      if (!node) throw new Error(`no ${selector}`)
+      return node
+    },
+    { timeout: 20_000 },
+  )
+
+async function record({ voice = false, camera = false } = {}) {
+  ui.dialog = 'record-screen'
+  if (voice) (await find('[data-screen-voice]')).click()
+  if (camera) {
+    ;(await find('[data-talk-camera]')).click()
+    await find('[data-talk-preview]')
+  }
+  ;(await find('[data-screen-record]')).click()
+}
+async function stopAt(ms: number) {
+  const stop = await find('[data-recording-stop]')
+  now = 1000 + ms
+  stop.click()
+}
+const released = () => opened.map((device) => device.released.mock.calls.length > 0)
+const elements = () => editor.doc.pages.flatMap((page) => page.elements)
+
+it('Record asks for the screen first, then the microphone, and only for what was chosen', async () => {
+  await openEditor([], { kind: 'video', width: 1920, height: 1080 })
+  await record()
+  await stopAt(4000)
+  await vi.waitFor(() => expect(elements()).toHaveLength(1))
+  expect(asked).toEqual(['screen'])
+  expect(editor.doc.audio).toBeUndefined()
+
+  asked = []
+  await record({ voice: true, camera: true })
+  await stopAt(6000)
+  await vi.waitFor(() => expect(editor.doc.audio).toHaveLength(1))
+  expect(asked).toEqual(['camera', 'screen', 'voice'])
+  await vi.waitFor(() => expect(released()).toEqual([true, true, true, true]))
+})
+
+it('a microphone refused ends the sharing and says so', async () => {
+  await openEditor([], { kind: 'video', width: 1920, height: 1080 })
+  refused = true
+  await record({ voice: true })
+  expect((await find('[data-record-screen] [role="alert"]')).textContent).toContain(
+    'Microphone access was denied',
+  )
+  expect(released()).toEqual([true])
+  expect(ui.recording).toBeNull()
+  expect(FakeRecorder.made).toHaveLength(0)
+})
+
+it('the recording lands in one undo step and its zooms in another', async () => {
+  await openEditor([], { kind: 'video', width: 1920, height: 1080 })
+  clip.marks = Array.from({ length: 8 }, (_, i) => ({
+    at: 2000 + i * 500,
+    box: [0.2, 0.2, 0.25, 0.22],
+  }))
+  await record({ voice: true })
+  await stopAt(9000)
+  const zoomed = () => effectsOf(elements()[0]!).filter((step) => step.params?.zoomPath)
+  await vi.waitFor(() => expect(zoomed()).toHaveLength(1))
+  expect(editor.page.advanceAfter).toBe(9000)
+  expect(elements()[0]).toMatchObject({ width: 1920, height: 1080 })
+  expect(editor.selection).toEqual([elements()[0]!.id])
+  editor.undo()
+  expect(elements()).toHaveLength(1)
+  expect(effectsOf(elements()[0]!)).toHaveLength(0)
+  editor.undo()
+  expect(elements()).toHaveLength(0)
+  expect(editor.doc.audio ?? []).toHaveLength(0)
+})
+
+it('on the desktop the zooms follow the pointer', async () => {
+  const invoke = vi.fn(async (command: string) =>
+    command === 'screen_pointer_start'
+      ? true
+      : command === 'screen_pointer_stop'
+        ? Array.from({ length: 20 }, (_, i) => [2000 + i * 100, 0.5 + i / 1000, 0.5])
+        : undefined,
+  )
+  await openEditor([], { kind: 'video', width: 1920, height: 1080 })
+  vi.stubGlobal('gladofficeDesktop', { invoke, on: () => () => {} })
+  await record()
+  await stopAt(9000)
+  await vi.waitFor(() => expect(effectsOf(elements()[0]!)).toHaveLength(1))
+  expect(invoke.mock.calls.map(([command]) => command)).toEqual([
+    'screen_pointer_start',
+    'screen_pointer_stop',
+  ])
+})
+
+it('typing with a still pointer is found in the picture', async () => {
+  clip.marks = Array.from({ length: 8 }, (_, i) => ({
+    at: 2000 + i * 500,
+    box: [0.2, 0.2, 0.25, 0.22],
+  }))
+  await openEditor([], { kind: 'video', width: 1920, height: 1080 })
+  vi.stubGlobal('gladofficeDesktop', {
+    invoke: async (command: string) => (command === 'screen_pointer_start' ? true : []),
+    on: () => () => {},
+  })
+  await record()
+  await stopAt(9000)
+  await vi.waitFor(() => expect(effectsOf(elements()[0]!)).toHaveLength(1))
+})
+
+it('a voice that cannot be read leaves the recording', async () => {
+  await openEditor([], { kind: 'video', width: 1920, height: 1080 })
+  vi.spyOn(Takes.prototype, 'clips').mockRejectedValue(new Error('unreadable'))
+  await record({ voice: true })
+  await stopAt(4000)
+  await vi.waitFor(() => expect(elements()).toHaveLength(1))
+  expect(editor.doc.audio ?? []).toHaveLength(0)
+  expect(ui.recording).toBeNull()
+})
+
+it('a recording the video cannot take is offered as files', async () => {
+  const exportFile = vi.fn(async (_: OfficeFile) => true)
+  await openEditor([], {
+    kind: 'video',
+    width: 1920,
+    height: 1080,
+    context: { exportFile } as never,
+  })
+  clip.unreadable = true
+  await record({ voice: true })
+  await stopAt(4000)
+  await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(2))
+  expect(exportFile.mock.calls.map(([file]) => file.name)).toEqual([
+    'Screen Recording.webm',
+    'Voice Recording.webm',
+  ])
+  expect(elements()).toHaveLength(0)
+})
+
+it('closing the editor lets every device go', async () => {
+  await openEditor([], { kind: 'video', width: 1920, height: 1080 })
+  await record({ voice: true, camera: true })
+  await find('[data-recording]')
+  closeEditor()
+  await vi.waitFor(() => expect(released()).toEqual([true, true, true]))
+  expect(ui.recording).toBeNull()
+})
