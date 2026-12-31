@@ -16,6 +16,7 @@
   import type { ShellToEditor } from '../protocol'
 
   let { tab }: { tab: Tab } = $props()
+  const notLoaded = $derived(t(tab.failureSlow ? 'editorOpensSlowly' : 'editorLoadFailed'))
   // A panel never changes its tab or kind.
   const load = untrack(() => pageEditors[tab.kind])
   // Created once: changing an iframe's src or moving it would reload the editor.
@@ -59,16 +60,13 @@
   {:else if tab.failure}
     <div class="editor-loading editor-error" role="status">
       <h2>{t('couldNotOpenTitle', { name: tab.title })}</h2>
-      <p dir="auto">{tab.failure === true ? t('editorLoadFailed') : tab.failure}</p>
+      <p dir="auto">{tab.failure === true ? notLoaded : tab.failure}</p>
       <button class="primary-button" onclick={() => retryTab(tab)}>{t('tryAgain')}</button>
       {#if !tab.failureInput}
         <ErrorReport
           error={() => ({
             editor: tab.kind,
-            message:
-              tab.failure === true
-                ? (tab.failureMessage ?? t('editorLoadFailed'))
-                : (tab.failure ?? ''),
+            message: tab.failure === true ? (tab.failureMessage ?? notLoaded) : (tab.failure ?? ''),
             stack: tab.failureStack,
           })}
         />

@@ -4,7 +4,8 @@
 // format can hold, each to a sentinel host that names the case and the reference
 // (e2e/web/hostile-fixtures.ts). The file is opened the way a person opens it (Home › Open),
 // rendered and scrolled, its views switched, its properties shown and one export written; a
-// website is also presented. Clicking a link and an embed's Preview are the user's own intent
+// website is also presented. Each case names references that must have reached the document, so
+// a reader that drops them does not pass as clean. Clicking a link and an embed's Preview are the user's own intent
 // and are not pressed, except in the one test that records Preview as allowed.
 //
 // The run keeps the host's security headers (the production preview serves them), so a
@@ -20,7 +21,9 @@ import {
   type Page,
   type TestInfo,
 } from '@playwright/test'
-import { appendFile, writeFile } from 'node:fs/promises'
+import { appendFile, readdir, readFile, writeFile } from 'node:fs/promises'
+import { inflateSync } from 'node:zlib'
+import { strFromU8, unzipSync } from 'fflate'
 import { allowClipboard, fallbackFileApis, menuEntries, openFile, pickMenu } from './helpers'
 import {
   EMBED_CASE,
@@ -43,6 +46,9 @@ import {
   hostileXlsx,
   type HostileFile,
 } from './hostile-fixtures'
+
+// a request made by the service worker would pass the recorder's routes by
+test.use({ serviceWorkers: 'block' })
 
 // --------------------------------------------------------------- what reached other sites
 
@@ -251,7 +257,7 @@ async function download(page: Page, testInfo: TestInfo, start: () => Promise<unk
   const next = page.waitForEvent('download', { timeout: 180_000 })
   await start()
   const file = await next
-  await file.saveAs(testInfo.outputPath(file.suggestedFilename()))
+  await file.saveAs(testInfo.outputPath(`exported-${file.suggestedFilename()}`))
   expect(await file.failure()).toBeNull()
   return file.suggestedFilename()
 }
@@ -275,7 +281,7 @@ async function saveAs(frame: Frame, testInfo: TestInfo): Promise<string> {
     await chooser.getByRole('button', { name: 'Save', exact: true }).click()
   }
   const file = await next
-  await file.saveAs(testInfo.outputPath(file.suggestedFilename()))
+  await file.saveAs(testInfo.outputPath(`exported-${file.suggestedFilename()}`))
   expect(await file.failure()).toBeNull()
   return `Save As ${file.suggestedFilename()}`
 }
@@ -338,6 +344,8 @@ type Ctx = { page: Page; frame: Frame; testInfo: TestInfo }
 type Case = {
   title: string
   file: () => HostileFile | Promise<HostileFile>
+  /** references the opened document must still hold, on the page or in what it exports */
+  arrives: string[]
   /** view switches; each returns what it did */
   views?: Record<string, (c: Ctx) => Promise<string | void>>
   exportWith?: (c: Ctx) => Promise<string>
@@ -348,6 +356,56 @@ type Case = {
 }
 
 const settle = (page: Page, ms = 3000) => page.waitForTimeout(ms)
+
+/** the text of an exported file, the parts of a zip and the streams of a PDF unpacked */
+function exportedText(file: Buffer): string {
+  if (file.subarray(0, 2).toString() === 'PK')
+    return Object.values(unzipSync(file))
+      .map((part) => strFromU8(part))
+      .join(' ')
+  const text = file.toString('latin1')
+  if (!text.startsWith('%PDF-')) return text
+  const streams = [...text.matchAll(/stream\r?\n/g)].map((match) => {
+    try {
+      return inflateSync(file.subarray(match.index + match[0].length)).toString('latin1')
+    } catch {
+      return ''
+    }
+  })
+  return [text, ...streams].join(' ')
+}
+
+/**
+ * The names of the sentinel references that arrived: in the page and its frames, fields
+ * included, and in the files the case exported. A copy of the source byte for byte proves
+ * nothing.
+ */
+async function references(page: Page, testInfo: TestInfo, source: Buffer): Promise<string[]> {
+  const files = (await readdir(testInfo.outputDir)).filter((name) => name.startsWith('exported-'))
+  const exported = await Promise.all(
+    files.map(async (name) => {
+      const file = await readFile(testInfo.outputPath(name))
+      return file.equals(source) ? '' : exportedText(file)
+    }),
+  )
+  const texts = await Promise.all(
+    page.frames().map((frame) =>
+      frame
+        .evaluate(() => {
+          const fields = document.querySelectorAll<HTMLInputElement>('input, textarea')
+          const data = [...document.querySelectorAll('iframe')].map((f) => f.srcdoc)
+          return [document.documentElement.outerHTML, ...[...fields].map((f) => f.value), ...data]
+            .join(' ')
+            .replaceAll('%2F', '/')
+        })
+        .catch(() => ''),
+    ),
+  )
+  const names = [...texts, ...exported]
+    .join(' ')
+    .matchAll(/\bext-[\w-]+\.(?:invalid|example\.net)\/([\w.-]+(?:\/[\w.-]+)*)/g)
+  return [...new Set([...names].map(([, name]) => name!))].sort()
+}
 
 async function auditFile(page: Page, testInfo: TestInfo, c: Case) {
   const steps: Record<string, string> = {}
@@ -376,6 +434,7 @@ async function auditFile(page: Page, testInfo: TestInfo, c: Case) {
     await step(steps, name, () => run({ page, frame, testInfo }))
     await settle(page, 1500)
   }
+  const arrived = await references(page, testInfo, file.bytes)
   await step(steps, 'properties', () => properties(frame))
   await step(steps, 'export', () =>
     (c.exportWith ?? ((x: Ctx) => exportOne(x.frame, x.testInfo)))({ page, frame, testInfo }),
@@ -386,6 +445,12 @@ async function auditFile(page: Page, testInfo: TestInfo, c: Case) {
     await settle(page, 1500)
   }
   await settle(page, 5000)
+  arrived.push(...(await references(page, testInfo, file.bytes)))
+  steps.references = [...new Set(arrived)].sort().join(' ')
+  // a reader that drops what it does not know would pass as clean
+  expect
+    .soft(arrived, 'references that reached the document')
+    .toEqual(expect.arrayContaining(c.arrives))
   return steps
 }
 
@@ -477,20 +542,34 @@ const present: NonNullable<Case['after']>[string] = async ({ frame, page }) => {
 // --------------------------------------------------------------- the files
 
 const cases: Case[] = [
-  { title: 'DOCX', file: hostileDocx, views: docsViews },
+  { title: 'DOCX', file: hostileDocx, arrives: ['hyperlink'], views: docsViews },
   {
     title: 'XLSX',
     file: hostileXlsx,
+    // the grid is a canvas: the link dialog below shows what the cell holds
+    arrives: [],
     views: {
       'hover the hyperlink': async ({ frame }) => {
         const grid = frame.locator('canvas[id^="univer-sheet-main-canvas"]')
         for (const x of [130, 160, 190]) await grid.hover({ position: { x, y: 30 } })
+      },
+      'the link of B1 in its dialog': async ({ frame, page }) => {
+        const nameBox = frame.locator('#univer-container input').first()
+        await nameBox.fill('B1')
+        await nameBox.press('Enter')
+        await expect(nameBox).toHaveValue('B1')
+        await page.keyboard.press('ControlOrMeta+k')
+        const address = frame.locator('.link-dialog input')
+        await expect(address).toHaveValue(/\/hyperlink$/)
+        await page.keyboard.press('Escape')
+        await expect(address).toHaveCount(0)
       },
     },
   },
   {
     title: 'PPTX',
     file: hostilePptx,
+    arrives: ['run-hyperlink', 'file-action.pptx'],
     views: slidesViews,
     exportWith: ({ frame, testInfo }) => exportDesign(frame, testInfo, 'PDF'),
     after: { present },
@@ -498,6 +577,7 @@ const cases: Case[] = [
   {
     title: 'HTML',
     file: () => ({ name: 'Hostile.html', bytes: Buffer.from(hostileHtml()), mime: 'text/html' }),
+    arrives: ['img.png', 'css-background.png'],
   },
   {
     title: 'Markdown',
@@ -506,6 +586,7 @@ const cases: Case[] = [
       bytes: Buffer.from(hostileMarkdown()),
       mime: 'text/markdown',
     }),
+    arrives: ['md-image.png', 'md-anchor'],
     after: {
       'edit as a document': async ({ page }) => {
         await page
@@ -513,7 +594,9 @@ const cases: Case[] = [
           .getByRole('button', { name: 'Edit as a document' })
           .click()
         // Docs refuses Markdown that holds raw HTML (markdown-files.ts): failing safe is the outcome
-        const refused = page.getByText(/unsupported-html/).first()
+        const refused = page
+          .locator('.editor-error', { hasText: 'Could not open Hostile.md' })
+          .filter({ hasText: 'This document format could not be opened.' })
         const docs = await Promise.race([
           editorFrame(page),
           refused.waitFor({ timeout: 180_000 }).then(() => null),
@@ -528,11 +611,13 @@ const cases: Case[] = [
   {
     title: 'SVG',
     file: () => ({ name: 'Hostile.svg', bytes: Buffer.from(hostileSvg()), mime: 'image/svg+xml' }),
+    arrives: ['image-href.png', 'anchor'],
   },
-  { title: 'PDF', file: hostilePdf },
+  { title: 'PDF', file: hostilePdf, arrives: ['uri-action'] },
   {
     title: 'EPUB',
     file: hostileEpub,
+    arrives: ['chapter-img.png', 'chapter-anchor'],
     views: {
       'turn pages': async ({ page }) => {
         await expect
@@ -555,35 +640,50 @@ const cases: Case[] = [
       },
     },
   },
-  { title: 'AZW3', file: hostileAzw3, refused: ['http://ext-azw3.invalid/chapter-img.png'] },
-  { title: 'Email (.eml)', file: hostileEml },
-  { title: 'Notebook (.ipynb)', file: hostileIpynb },
-  { title: 'Calendar (.ics)', file: hostileIcs },
-  { title: 'vCard (.vcf)', file: hostileVcf },
+  {
+    title: 'AZW3',
+    file: hostileAzw3,
+    arrives: ['chapter-img.png'],
+    refused: ['http://ext-azw3.invalid/chapter-img.png'],
+  },
+  { title: 'Email (.eml)', file: hostileEml, arrives: ['unsubscribe'] },
+  { title: 'Notebook (.ipynb)', file: hostileIpynb, arrives: ['md-link'] },
+  { title: 'Calendar (.ics)', file: hostileIcs, arrives: ['description-link'] },
+  { title: 'vCard (.vcf)', file: hostileVcf, arrives: ['url'] },
   {
     title: '.glad design',
     file: () => hostileGlad('design'),
+    // the reader empties a remote picture by rule (safe-image-src.ts); an embed keeps its address
+    arrives: ['player', 'widgets.js'],
     exportWith: ({ frame, testInfo }) => exportDesign(frame, testInfo, 'PDF'),
-    after: { present },
+    after: {
+      present,
+      'save a copy': ({ frame, testInfo }) => saveAs(frame, testInfo),
+    },
   },
   {
     title: '.glad website',
     file: () => hostileGlad('site'),
+    arrives: ['player', 'widgets.js', 'site-url'],
     exportWith: ({ frame, testInfo }) => exportDesign(frame, testInfo, 'HTML'),
     after: {
       'export PDF': ({ frame, testInfo }) => exportDesign(frame, testInfo, 'PDF'),
       'present (the exported site in the app frame)': present,
+      'save a copy': ({ frame, testInfo }) => saveAs(frame, testInfo),
     },
   },
   {
     title: '.gladmusic',
     file: hostileGladmusic,
+    arrives: ['title', 'author.png'],
     exportWith: async ({ frame, page, testInfo }) =>
       `PDF score ${await download(page, testInfo, () => menuItem(frame, /^PDF score/, /^Export$/))}`,
   },
   {
     title: 'MusicXML',
     file: hostileMusicXml,
+    arrives: ['identification-source'],
+    after: { 'save a copy': ({ frame, testInfo }) => saveAs(frame, testInfo) },
     exportWith: async ({ frame, page, testInfo }) =>
       `PDF score ${await download(page, testInfo, () => menuItem(frame, /^PDF score/, /^Export$/))}`,
   },

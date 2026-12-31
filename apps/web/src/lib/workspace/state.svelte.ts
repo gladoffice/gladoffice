@@ -205,6 +205,8 @@ export class Tab {
   failureLimit = $state(false)
   /** the failure is about the user's input or a missing connection: no bug report (quality.md) */
   failureInput = $state(false)
+  /** `failure === true` because the opening takes very long, not because no editor came */
+  failureSlow = $state(false)
   /**
    * The file was made with a newer GladOffice (docs/spec/shell.md, A file of a newer
    * version): with `failure`, it did not open; without, it opened read-only. The panel or
@@ -258,6 +260,8 @@ export class Tab {
   sheetsEngines?: Set<string>
   autosaveTimer?: number
   loadingTimer?: number
+  /** the watch over an opening under the loading screen (tabs.ts, `watchOpening`) */
+  openingTimer?: number
   lastAutosaveError?: string
   /** A new PDF made from these files (Home's PDF card took a drop); never recent files. */
   sources?: OfficeFile[]

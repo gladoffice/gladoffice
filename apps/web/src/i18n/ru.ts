@@ -281,6 +281,8 @@ export default {
   openingWorkspace: 'Открытие рабочего пространства…',
   downloadingEditor: 'Скачивание редактора ({name})…',
   editorFrameTitle: 'Редактор ({kind}): {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'Не удалось загрузить редактор. Проверьте подключение и повторите попытку. Чтобы редактор открывался без сети, его нужно хотя бы раз загрузить онлайн.',
   couldNotOpenTitle: 'Не удалось открыть {name}',
