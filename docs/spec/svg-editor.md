@@ -1164,10 +1164,9 @@ opening`).
   letter boundaries, where the caret and the selection go, stay within 2 CSS px, and what
   the screen shows is the canvas's drawing, within 1 px. The test allows that edge 6 px there.
   This reading comes from the CI runner's screenshots; it is not yet confirmed on a real
-  Windows machine (TODO.md). Known limit (Firefox on macOS, CI 2026-12-31): the box's letters
-  lie 2–3 px towards the line's start at every zoom, and 9–11 px off at the edges of that
-  stretched text, so a press there can land a letter off; what the screen shows is exact, and
-  the test allows 3 and 11 px.
+  Windows machine (TODO.md). Firefox on macOS gives a text's box 2 px more before its first
+  letter and after its last (CI, 2026-12-31); the run is measured without them (`a browser that
+gives the run more room at both ends has the box on the letters`).
   The box follows its layer as drawn while it is open: animated, it is placed again on each
   frame while playing or seeking. The edited layer's
   selection handles are hidden while its box is open, so they cover no letter; a press
