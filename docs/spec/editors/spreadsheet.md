@@ -1905,6 +1905,15 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
       `window.print()`, with `@page` set to the paper size and no browser margins. The
       browser does not report a cancelled print dialog, so the status says the job was
       sent.
+    - **Title rows inside the printed rows.** Title rows below the first printed row stay in their
+      place there and repeat only on the pages after them, as in Excel: with row 3 as the title,
+      page 1 has rows 1, 2, 3, 4 and page 2 starts with row 3. Pages before them have none, and
+      neither has a print area that ends above them; title rows above the print area repeat on all
+      its pages. The page count and the fit-to-page scale count each page's own head. Title columns
+      that stand inside a print area do not repeat yet. Acceptance (unit,
+      `print-pages.test.ts`): `title rows below the first row stay in their place and repeat on the
+pages after them`, `pages before the title rows and an area that ends above them have none`,
+      `fit to page counts title rows below the first row once on the first page`.
     - File › Export PDF writes the same pages with real text (`packages/pdf-text`,
       shared with Docs; `pdf-lib`, loaded only when the user exports). Each page is a
       picture of everything but the text (`@gladoffice/pdf-text/page-svg`: the print

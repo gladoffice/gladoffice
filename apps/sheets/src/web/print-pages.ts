@@ -18,8 +18,14 @@ import carlitoBold from '@gladoffice/ui/fonts/Carlito-Bold.woff2?url'
 import carlitoItalic from '@gladoffice/ui/fonts/Carlito-Italic.woff2?url'
 import carlito from '@gladoffice/ui/fonts/Carlito-Regular.woff2?url'
 import type { WorkbookExportPdfRequest } from '../shared/desktop-api'
-import { paperInches } from '../renderer/print-html'
-import { keepVisualsWhole, pageStarts, type Span } from '../renderer/print-scale'
+import { paperInches } from '../renderer/print-paper'
+import {
+  headHeight,
+  keepVisualsWhole,
+  pageStarts,
+  type PrintAreaHeights,
+  type Span,
+} from '../renderer/print-scale'
 
 type PrintRequest = WorkbookExportPdfRequest
 
@@ -32,6 +38,8 @@ interface Box {
 export interface AreaMetrics {
   /** The heading strip and title rows: where the first body row starts. */
   readonly headPx: number
+  /** The heading strip alone, where title rows stand among the body rows. */
+  readonly stripPx: number
   /** The body rows, in order. */
   readonly rows: readonly Box[]
   /** The floating pictures and charts (`.pv`), in document order. */
@@ -43,6 +51,8 @@ const FRAME_CLASS = 'sheets-print'
 const PICTURE_FRAME_CLASS = 'sheets-print-picture'
 /** Marks the row or column a manual page break starts a page with (print-html.ts). */
 const PAGE_BREAK = 'data-page-break'
+/** Marks a title row that stands among the body rows, there and in the head (print-html.ts). */
+const TITLE_ROW = 'data-title-row'
 const PX_PER_INCH = 96
 const POINTS_PER_INCH = 72
 
@@ -55,8 +65,11 @@ export function measureArea(area: HTMLElement): AreaMetrics {
   }
   const table = area.querySelector('table')
   const rows = Array.from(table?.tBodies[0]?.rows ?? [], box)
+  const headPx = rows[0]?.top ?? (table ? box(table).height : 0)
+  const title = table?.tHead?.querySelector(`[${TITLE_ROW}]`)
   return {
-    headPx: rows[0]?.top ?? (table ? box(table).height : 0),
+    headPx,
+    stripPx: title ? box(title).top : headPx,
     rows,
     visuals: Array.from(area.querySelectorAll(':scope > .pv'), box),
   }
@@ -186,23 +199,29 @@ function areaPages(
   const visuals = Array.from(area.querySelectorAll<HTMLElement>(':scope > .pv'))
   const colgroup = table.querySelector('colgroup')?.outerHTML ?? ''
   const thead = table.tHead?.outerHTML ?? ''
+  const strip = table.tHead?.cloneNode(true) as HTMLElement | undefined
+  for (const row of strip?.querySelectorAll(`[${TITLE_ROW}]`) ?? []) row.remove()
   const tableStyle = table.getAttribute('style')
   const tableOpen = tableStyle ? `<table style="${tableStyle}"` : '<table'
-  const head = metrics.headPx
-  const rowTop = (index: number) => metrics.rows[index]?.top ?? head
+  const { headPx: fullHead, stripPx } = metrics
+  const rowTop = (index: number) => metrics.rows[index]?.top ?? fullHead
   const rowEdges = metrics.rows.map((row) => row.top)
   const downSpans = metrics.visuals.map((box) => ({ start: box.top, end: box.top + box.height }))
-  const starts = pageStarts(
-    {
-      repeatedHeightPt: head,
-      rowHeightsPt: metrics.rows.map((row) => row.height),
-      breaks: new Set(rows.flatMap((row, index) => (row.hasAttribute(PAGE_BREAK) ? [index] : []))),
+  const heights: PrintAreaHeights = {
+    repeatedHeightPt: fullHead,
+    rowHeightsPt: metrics.rows.map((row) => row.height),
+    breaks: new Set(rows.flatMap((row, index) => (row.hasAttribute(PAGE_BREAK) ? [index] : []))),
+    titlesInBody: {
+      from: rows.findLastIndex((row) => row.hasAttribute(TITLE_ROW)) + 1,
+      headPt: stripPx,
     },
-    capacityPx,
-    (index, pageStart) =>
-      keepVisualsWhole(rowEdges, index, pageStart, downSpans, capacityPx - head),
+  }
+  const starts = pageStarts(heights, capacityPx, (index, pageStart) =>
+    keepVisualsWhole(rowEdges, index, pageStart, downSpans, capacityPx - fullHead),
   )
   const down = starts.map((start, page) => {
+    const head = headHeight(heights, start)
+    const headHtml = start < heights.titlesInBody!.from ? (strip?.outerHTML ?? '') : thead
     const end = starts[page + 1] ?? rows.length
     // A merged cell that starts on an earlier page still owns its cells here: copy
     // the rows from where it starts and slide them up out of view.
@@ -217,7 +236,7 @@ function areaPages(
       const box = metrics.visuals[index]
       if (!box) return []
       const overlaps = box.top < sliceBottom && box.top + box.height > sliceTop
-      if (!overlaps && !(page === 0 && box.top < head)) return []
+      if (!overlaps && !(page === 0 && box.top < fullHead)) return []
       const copy = visual.cloneNode(true) as HTMLElement
       copy.style.top = `${round(box.top - shift)}px`
       return [copy.outerHTML]
@@ -229,11 +248,11 @@ function areaPages(
     const height = round(head + sliceBottom - sliceTop)
     const content =
       `<div class="sheet-page-clip" style="height:${height}px">` +
-      `<div class="area" style="top:${round(-hidden)}px">${tableOpen}>${colgroup}${thead}` +
+      `<div class="area" style="top:${round(-hidden)}px">${tableOpen}>${colgroup}${headHtml}` +
       `<tbody>${body}</tbody></table>${placed.join('')}</div>` +
       // the title rows cover the rows slid up behind them
-      (hidden > 0 && thead
-        ? `${tableOpen} class="sheet-page-head">${colgroup}${thead}</table>`
+      (hidden > 0 && headHtml
+        ? `${tableOpen} class="sheet-page-head">${colgroup}${headHtml}</table>`
         : '') +
       `</div>`
     return { content, height }
