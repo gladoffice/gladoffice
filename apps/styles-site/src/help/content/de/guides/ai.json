@@ -53,7 +53,7 @@
     {
       "h2": "Welche Daten wann gesendet werden",
       "paragraphs": [
-        "**Senden** im KI-Panel, **Verbindung testen** und **Diese Einstellungen verwenden** kontaktieren Ihren Anbieter, direkt von Ihrem Gerät aus. Beim Öffnen des Panels, beim Wechseln von Tabs oder beim Ändern der Sprache wird nichts gesendet. Der Anbieter kann jede Anfrage berechnen."
+        "**Senden** im KI-Panel, **Verbindung testen**, **Diese Einstellungen verwenden** und die KI-Befehle, die Sie selbst auslösen, etwa **Übersetzen**, **Rechtschreibung prüfen** oder **Generieren**, kontaktieren Ihren Anbieter, direkt von Ihrem Gerät aus. Beim Öffnen des Panels, beim Wechseln von Tabs oder beim Ändern der Sprache wird nichts gesendet. Der Anbieter kann jede Anfrage berechnen."
       ],
       "list": [
         {
@@ -67,6 +67,12 @@
         },
         {
           "text": "Jede Änderung der KI ist eine normale Bearbeitung und lässt sich mit Rückgängig zurücknehmen. **Durchlauf rückgängig machen** nimmt einen ganzen Durchlauf zurück, solange er die letzte Änderung ist. Bevor größere Mengen an Inhalt gelöscht oder überschrieben werden, fragt das Panel mit **Einmal erlauben** und **Ablehnen** nach."
+        },
+        {
+          "text": "**Dokument übersetzen…** in Dokument, Tabellenkalkulation, Präsentation, Design und PDF sendet die Texte der ganzen Datei."
+        },
+        {
+          "text": "**Bild generieren…** und **Generatives Füllen…** funktionieren mit OpenAI und Google Gemini, das erste auch mit OpenRouter. Der Anbieter erhält Ihre Beschreibung, beim Füllen auch den Bildteil rund um die Auswahl und das Bild selbst, wenn Sie es ändern lassen. Er berechnet jedes Bild, und nichts verlässt Ihr Gerät, bevor Sie **Generieren** drücken. Wenn der Assistent ein Bild möchte, fragt er Sie zuerst."
         }
       ]
     },
@@ -103,7 +109,7 @@
           "text": "Im Web benötigt ein lokaler Agent die Browsererweiterung GladOffice und den Konnektor. Die Desktop-App benötigt nur den Konnektor. Die KI-Einstellungen zeigen den Einrichtungsbefehl `npx gladoffice setup` an. Die mobile App bietet keine lokalen Agenten."
         },
         {
-          "text": "Rechtschreibung prüfen und Folie übersetzen in der Folien-Symbolleiste kontaktieren einen Anbieter direkt. Ist ein lokaler Agent als Anbieter eingestellt, werden diese Befehle ausgeblendet."
+          "text": "„Rechtschreibung prüfen“, „Folie übersetzen“, „Dokument übersetzen“ und „Bild generieren“ kontaktieren einen Anbieter direkt. Ist ein lokaler Agent als Anbieter eingestellt, werden diese Befehle ausgeblendet."
         }
       ]
     },
@@ -120,14 +126,14 @@
           "text": "Ein Fenster zeigt den Prompt an. Sie können ihn ändern und mit **Erneut kopieren** noch einmal kopieren. Das Fenster schließt sich nach 5 Sekunden, außer wenn der Mauszeiger darüber steht oder Sie darin tippen. Falls das Kopieren fehlschlägt, zeigt das Fenster den Fehler an und bleibt offen."
         },
         {
-          "text": "Ihr KI-Werkzeug benötigt den Konnektor von GladOffice, der mit `npx gladoffice setup` eingerichtet wird. Der Tab von GladOffice muss geöffnet bleiben. Kann das Werkzeug den Tab nicht erreichen, bittet der Prompt das Werkzeug, Ihnen die Verbindung zu erklären. Rechtschreibung prüfen, Folie übersetzen und Semantischen Code erzeugen sind bei diesem Anbieter ebenso ausgeblendet wie bei einem lokalen Agenten. Die mobile App bietet diesen Anbieter nicht an."
+          "text": "Ihr KI-Werkzeug benötigt den Konnektor von GladOffice, der mit `npx gladoffice setup` eingerichtet wird. Der Tab von GladOffice muss geöffnet bleiben. Kann das Werkzeug den Tab nicht erreichen, bittet der Prompt das Werkzeug, Ihnen die Verbindung zu erklären. Die Befehle, die einen Anbieter direkt kontaktieren, etwa Rechtschreibung prüfen und Semantischen Code erzeugen, sind bei diesem Anbieter ebenso ausgeblendet wie bei einem lokalen Agenten. Die mobile App bietet diesen Anbieter nicht an."
         }
       ]
     },
     {
       "h2": "Integrierte KI-Modelle",
       "paragraphs": [
-        "Einige Werkzeuge führen ein KI-Modell auf Ihrem Gerät aus. Im Browser wird jedes Modell bei der ersten Verwendung des zugehörigen Werkzeugs einmalig von der GladOffice-Website heruntergeladen. Danach funktioniert es offline. Die Desktop-App bringt diese Modelle bereits mit. Sie brauchen keinen KI-Anbieter und sind vom KI-Assistenten getrennt."
+        "Einige Werkzeuge führen ein KI-Modell auf Ihrem Gerät aus. Im Browser wird jedes Modell bei der ersten Verwendung des zugehörigen Werkzeugs einmalig von der GladOffice-Website heruntergeladen. Danach funktioniert es offline. Die Desktop-App bringt die Modelle bereits mit, außer „Intelligent entrauschen“ und der Spracherkennung, die sie auf dieselbe Weise herunterlädt. Sie brauchen keinen KI-Anbieter und sind vom KI-Assistenten getrennt."
       ],
       "list": [
         {
@@ -141,6 +147,12 @@
         },
         {
           "text": "Die Sprachausgabe auf Chinesisch und Englisch vertont Ihren Text: **Sprache einfügen…** in der [Audio-App](apps/audio) und **Sprechertext aus Text erzeugen…** auf der Sprachspur von [Video](apps/movie)."
+        },
+        {
+          "text": "Die Spracherkennung schreibt das Gesagte auf: **Sprache transkribieren…** in [Video](apps/movie) und der [Audio-App](apps/audio) sowie Start › Sprache › **Diktieren** in der [App Dokument](apps/doc). Die Aufnahme verlässt Ihr Gerät nicht."
+        },
+        {
+          "text": "**Intelligent vergrößern und verbessern…** und **Intelligent entrauschen** in der [Bild-App](apps/image) vergrößern ein Bild oder entfernen sein Rauschen."
         }
       ]
     }
