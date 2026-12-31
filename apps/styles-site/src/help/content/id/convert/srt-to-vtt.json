@@ -3,7 +3,7 @@
   "description": "Jadikan takarir SubRip .srt sebagai WebVTT .vtt untuk pemutar video HTML5. Gratis, di browser, tanpa unggahan. Waktu, huruf miring, dan pemisah baris tetap.",
   "h1": "Ubah SRT ke VTT",
   "lead": "Jadikan takarir SubRip sebagai WebVTT, format takarir yang diputar browser web dengan elemen HTML `<track>`. Waktu dan teks tetap sama.",
-  "app": "text",
+  "app": "subtitles",
   "why": {
     "h2": "Mengapa mengubah SRT ke VTT",
     "text": "SRT adalah berkas takarir paling umum, tetapi browser tidak memutarnya di halaman web. Elemen HTML `<track>` membaca WebVTT, sehingga video di situs memerlukan takarir berupa `.vtt`."
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka berkas SRT Anda",
-      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.srt`, atau jatuhkan ke jendela."
+      "text": "Tekan **Buka Subtitel** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.srt`, atau jatuhkan ke jendela."
     },
     {
       "title": "Simpan sebagai VTT",
-      "text": "Pilih File › Simpan Sebagai…, lalu **Takarir WebVTT (.vtt)** dalam daftar Simpan sebagai jenis."
+      "text": "Pilih File › Simpan Sebagai…, lalu **Subtitel WebVTT (.vtt)**. Jika format baru tidak bisa menampung sesuatu, aplikasi menyebutkannya lebih dulu."
     },
     {
       "title": "Pilih lokasi penyimpanan",
@@ -63,7 +63,7 @@
     {
       "h2": "SRT lama dalam pengodean lain",
       "paragraphs": [
-        "Banyak SRT disimpan dalam pengodean lama seperti Windows-1252, GB18030, atau Big5. Aplikasi Kode & Teks mendeteksi pengodean saat membuka berkas, dan bilah status menampilkannya. Jika huruf terlihat salah, pakai pemilih pengodean pada bilah status untuk membuka ulang dengan pengodean benar sebelum konversi. VTT selalu UTF-8, yang diharapkan browser."
+        "Banyak berkas SRT disimpan dalam pengodean lama seperti Windows-1252, GB18030, atau Big5. Aplikasi Subtitel menampilkan pengodean yang dipakainya di baris status. Jika huruf terlihat salah, pilih pengodean yang benar di sana sebelum mengedit atau mengonversi. Berkas VTT selalu UTF-8, yang diharapkan browser."
       ]
     }
   ],
@@ -74,7 +74,7 @@
     },
     {
       "q": "Bagaimana jika SRT saya memiliki cue rusak?",
-      "a": "Blok tanpa baris waktu yang valid, atau dengan waktu akhir yang sama dengan atau mendahului waktu awal, dilewati. Entri takarir lainnya tetap dikonversi."
+      "a": "Entri yang waktunya tidak bisa dibaca tidak disertakan, dan aplikasi memberi tahu sebelum menyimpan. Entri yang selesai sebelum mulai ditandai di tabel; perbaiki sebelum mengonversi, karena entri itu ditulis apa adanya."
     }
   ],
   "related": [
@@ -83,6 +83,6 @@
     "formats/vtt",
     "formats/mp4",
     "apps/video",
-    "apps/text"
+    "apps/subtitles"
   ]
 }

@@ -62,7 +62,7 @@
     {
       "glyph": "layers",
       "title": "Trek dan ducking",
-      "text": "Tambahkan trek, impor audio ke trek, serta atur volume, bisukan, dan solo tiap trek. Ducking menurunkan volume trek lain saat trek suara manusia berbunyi, dengan pengaturan besaran, waktu masuk, dan waktu pulih."
+      "text": "Tambahkan trek, impor audio ke trek, serta atur volume, bisukan, dan solo tiap trek. Ducking menurunkan volume trek lain saat trek suara berbunyi, dengan pengaturan besaran, attack, dan release. **Perubahan volume dan pan** membuka lajur di bawah trek tempat Anda menggambar keduanya sebagai kurva."
     },
     {
       "glyph": "bookmark",
@@ -72,12 +72,22 @@
     {
       "glyph": "sparkles",
       "title": "Efek suara bawaan",
-      "text": "Tombol **Efek suara** menampilkan 101 suara bawaan beserta durasinya. Putar untuk mendengarnya, atau pilih untuk menambahkan klip pada posisi kursor dalam satu langkah yang dapat diurungkan. **Pustaka efek suara…** membuka seluruh pustaka yang terbagi dalam delapan kategori dan dapat ditelusuri."
+      "text": "Tombol **Efek suara** menampilkan 101 suara bawaan beserta durasinya. Putar untuk mendengarnya, atau pilih untuk memasukkannya sebagai klip pada kursor, dalam satu langkah urungkan. **Pustaka suara…** membuka seluruh pustaka, terbagi dalam delapan kategori, dengan pencarian. Berkas `.gladsound` menyimpan suara sebagai resep; panel **Lapisan suara** mengubah nada, derau, dan tinggi nada tiap lapisan."
     },
     {
       "glyph": "arrow-right-left",
       "title": "Konversi antarformat",
       "text": "Buka berkas lalu pilih File › Simpan Sebagai untuk menyimpannya sebagai WAV, FLAC, MP3, M4A, atau Ogg Opus. Simpan Sebagai membuat salinan. Tab tetap menggunakan berkas dan format aslinya, sehingga perintah Simpan berikutnya tidak menimpa berkas asli yang tanpa kehilangan data."
+    },
+    {
+      "glyph": "captions",
+      "title": "Transkripsikan ucapan menjadi label",
+      "text": "**Edit › Transkripsikan ucapan…** menuliskan apa yang diucapkan dalam pilihan, atau dalam seluruh suara hingga satu jam, sebagai label pada waktunya, dalam satu langkah urungkan. Model ucapan berjalan di perangkat Anda dan diunduh sekali; Standar lebih kecil, Lebih baik menangkap lebih banyak."
+    },
+    {
+      "glyph": "music",
+      "title": "Lagu sebagai trek",
+      "text": "Impor lagu `.gladmusic` dan lagu itu diputar di samping rekaman Anda. Klik dua kali untuk mengubah notnya di [aplikasi Musik](apps/music); perintah Simpan di sana merender ulang lagu di sini. Proyek `.gladaudio` menyimpan lagu, rekaman, dan setiap trek."
     }
   ],
   "sections": [

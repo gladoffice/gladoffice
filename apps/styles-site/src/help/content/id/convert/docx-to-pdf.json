@@ -35,13 +35,16 @@
       "text": "**Persamaan**, digambar dengan font matematika lengkap."
     },
     {
-      "text": "**Teks asli**, bisa dipilih dan dicari, memakai font dokumen atau padanan dekatnya (disebutkan dalam pemberitahuan ekspor)."
+      "text": "**Teks asli**, bisa dipilih dan dicari, memakai font dokumen atau padanan dekatnya (disebutkan sebelum ekspor)."
     },
     {
       "text": "**Tautan web dan surel** tetap bisa diklik."
     },
     {
       "text": "**Penanda** dari Judul 1 hingga Judul 6 disusun bertingkat, masing-masing mengarah ke judulnya. PDF dibuka dengan panel penanda terbuka."
+    },
+    {
+      "text": "**Tag untuk pembaca layar**: judul, daftar, tabel, tautan, dan teks alternatif gambar, sesuai urutan baca."
     }
   ],
   "changes": [
@@ -52,7 +55,7 @@
       "text": "**Pembagian halaman** bisa berbeda dari Word: aplikasi Dokumen menata dokumen sendiri, sehingga dokumen panjang dengan tata letak tidak umum bisa memisahkan baris atau halaman di tempat berbeda."
     },
     {
-      "text": "Judul di dalam tabel, kotak teks, header, atau footer tidak mendapatkan penanda. Hal yang sama berlaku untuk paragraf yang menjadi judul hanya karena gaya daftar bernomor."
+      "text": "Judul di dalam tabel, kotak teks, header, atau footer tidak mendapatkan markah."
     }
   ],
   "sections": [
@@ -76,7 +79,7 @@
     },
     {
       "q": "Apakah font saya akan terlihat benar?",
-      "a": "Untuk font Microsoft umum, GladOffice memakai font gratis dengan lebar huruf sama (misalnya Carlito untuk Calibri), sehingga pemisah baris dan halaman berada di tempat yang sama. Font yang tidak dimiliki salinannya diganti dengan font serupa, dan ekspor memberi tahu yang mana. Di Chrome dan Edge, Anda bisa mengizinkan GladOffice memakai font yang terinstal di komputer."
+      "a": "Untuk font Microsoft yang umum, GladOffice memakai font gratis dengan lebar huruf yang sama (misalnya Carlito untuk Calibri), sehingga baris dan halaman terputus di tempat yang sama. Font yang tidak ada salinannya diganti dengan font serupa, dan aplikasi menyebutkannya lalu bertanya sebelum menulis PDF. Di Chrome dan Edge, Anda bisa mengizinkan GladOffice memakai font yang terinstal di komputer."
     }
   ],
   "related": [

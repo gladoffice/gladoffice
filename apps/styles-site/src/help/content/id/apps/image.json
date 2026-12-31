@@ -65,12 +65,12 @@
     {
       "glyph": "scan-text",
       "title": "Kenali teks (OCR)",
-      "text": "**Gambar › Kenali teks (OCR)…** membaca teks di area pilihan atau seluruh gambar dalam salah satu dari 21 bahasa. Teks berbahasa Inggris juga selalu dikenali. Salin hasilnya dalam sekali klik atau pilih **Tambahkan sebagai lapisan teks** untuk membuat satu lapisan yang dapat diedit bagi setiap baris, tepat di atas teks aslinya. Bahasa yang Anda pilih diingat dan juga digunakan saat membuka OCR di aplikasi PDF."
+      "text": "**Gambar › Kenali teks (OCR)…** membaca teks dalam seleksi, atau seluruh gambar, dalam salah satu dari 21 bahasa, dan bahasa Inggris selalu ikut dibaca. Salin hasilnya sekali klik, atau **Tambahkan sebagai lapisan teks** untuk mendapat satu lapisan teks yang bisa diedit per baris, ditempatkan di atas aslinya. **Kenali font** menyebutkan font GladOffice yang paling mirip untuk satu baris, dan **Ganti dengan teks yang dapat diedit** menghapus baris cetaknya lalu menyusunnya lagi sebagai teks asli. Bahasa yang Anda pilih diingat, dan OCR di aplikasi PDF juga memulainya."
     },
     {
       "glyph": "move",
       "title": "Memindahkan dan menyejajarkan lapisan",
-      "text": "Dengan alat Pindah, tekan untuk memilih lapisan teratas yang memiliki piksel terlihat di bawah penunjuk, lalu langsung seret untuk memindahkannya. Tahan Ctrl (⌘ di Mac) untuk memindahkan lapisan aktif sebagai gantinya. Jika ada seleksi, yang berpindah saat diseret adalah piksel yang dipilih. Garis luar tipis menunjukkan lapisan yang akan terpilih jika Anda mengeklik. Isi lapisan aktif dikelilingi garis dengan pegangan: seret sisi atau sudut untuk mengubah skala, atau seret tepat di luar sudut untuk memutar. Tahan Shift untuk menyeret secara horizontal, vertikal, atau pada sudut 45°. Tahan Alt sambil menyeret (Option di Mac) untuk memindahkan salinan. Klik dua kali teks untuk mengeditnya. Enam tombol **Ratakan** menyejajarkan lapisan dengan area seleksi, atau dengan kanvas jika tidak ada seleksi."
+      "text": "Dengan alat Pindah, sekali tekan memilih lapisan teratas yang memiliki piksel terlihat di bawah penunjuk, dan seretan yang sama memindahkannya. Tahan Ctrl (⌘ di Mac) untuk memindahkan lapisan aktif saja, dan jika ada seleksi, seretan memindahkan piksel yang dipilih. Garis luar tipis menunjukkan lapisan yang akan terpilih jika diklik. Isi lapisan aktif memiliki garis luar berpegangan: seret sisi atau sudut untuk mengubah skalanya, atau tepat di luar sudut untuk memutarnya. Shift menjaga seretan tetap mendatar, tegak, atau 45°, Alt-seret (Option di Mac) memindahkan salinan, dan klik dua kali pada teks membukanya untuk diedit. Enam tombol **Ratakan** menyejajarkan lapisan dengan seleksi, atau dengan kanvas jika tidak ada seleksi. Ctrl-klik atau Shift-klik di panel Lapisan untuk memilih beberapa lapisan lalu memindahkan, meratakan, atau mendistribusikannya bersama. Bagian yang dipindahkan keluar kanvas tetap disimpan, dan **Gambar › Tampilkan semua** memunculkannya lagi."
     },
     {
       "glyph": "clipboard-paste",
@@ -85,7 +85,7 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Penyesuaian warna dan filter",
-      "text": "Menu Gambar menyediakan Kecerahan/Kontras, Rona/Saturasi, Kurva, Level, Keseimbangan warna, Hitam putih, Filter foto, Pencampur kanal, Warna selektif, Suhu dan corak, HSL menurut warna, Ambang batas, Peta gradasi, Balikkan warna, dan Hilangkan saturasi, dengan pratinjau langsung. Sebagian besar juga dapat digunakan sebagai lapisan penyesuaian yang bisa Anda ubah nanti. Menu Filter menyediakan efek buram, Masker penajaman, Lolos tinggi, Derau, Median, Pikselasi, Timbul, dan Deteksi tepi. Di bilah opsi dan dalam dialog penyesuaian, filter, dan Gaya lapisan, setiap penggeser bernomor ditampilkan sebagai kolom angka yang juga memuat satuannya. Ketik nilai, atau gunakan penggeser yang muncul di bawah kolom saat kolom aktif."
+      "text": "Menu Gambar memiliki Kecerahan/Kontras, Rona/Saturasi, Kurva, Level, Keseimbangan warna, Hitam putih, Filter foto, Pencampur kanal, Warna selektif, Suhu dan corak, HSL menurut warna, Ambang batas, Peta gradasi, Balikkan warna, dan Hilangkan saturasi, dengan pratinjau langsung. Sebagian besar juga berfungsi sebagai lapisan penyesuaian yang bisa diubah nanti. Menu Filter menambahkan efek buram, Masker tak tajam, derau, Pikselasi, serta efek seperti Kebocoran cahaya, Halation, Halftone, Glitch, Sketsa pensil, dan Komik. **Gaya foto…** memiliki sekitar dua puluh preset film dan warna dengan penggeser **Jumlah**, dan **Simpan sebagai gaya saya…** menyimpan preset dengan Jumlah yang Anda atur, di bawah Gaya saya. Setiap penggeser bernomor, di bilah opsi serta di dialog penyesuaian, filter, dan Gaya lapisan, berupa kolom angka dengan satuan di dalamnya: ketik nilai, atau pakai penggeser yang muncul di bawah kolom selama kolom itu aktif."
     },
     {
       "glyph": "type",
@@ -101,6 +101,16 @@
       "glyph": "images",
       "title": "Pustaka gambar",
       "text": "Melalui File › Baru dari pustaka gambar…, Anda dapat mencari gambar di pustaka GladOffice berdasarkan topik, gaya, atau warna. Anda juga dapat menelusuri koleksi menurut topik. Gambar yang Anda pilih akan terbuka di tab baru. Untuk menambahkan gambar sebagai lapisan baru, gunakan tombol **Pustaka gambar** atau pilih Gambar › Sisipkan dari pustaka gambar."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Perbesar dan bersihkan foto di perangkat Anda",
+      "text": "**Perbesar dan sempurnakan secara cerdas…** di menu Gambar memperbesar gambar dengan tepi yang tajam, dan **Pengurangan derau cerdas…** di menu Filter menghilangkan derau dari foto gelap. Keduanya memakai model yang berjalan di perangkat Anda, diunduh sekali dari situs GladOffice sendiri: sekitar 2,4 MB untuk memperbesar, sekitar 54 MB untuk mengurangi derau."
+    },
+    {
+      "glyph": "lasso",
+      "title": "Isian generatif dengan penyedia AI Anda sendiri",
+      "text": "Dengan OpenAI atau Google Gemini terhubung, pilih suatu area lalu pilih **Edit › Isian generatif…**, kemudian deskripsikan apa yang seharusnya ada di sana. Deskripsi dan bagian gambar di sekitar seleksi dikirim ke penyedia itu, yang mengenakan biaya kepada Anda. Hasilnya berupa lapisan baru, sehingga gambar di bawahnya tetap seperti semula."
     }
   ],
   "sections": [
@@ -137,7 +147,7 @@
           "text": "AVIF dan WebP tanpa kehilangan kualitas ditulis dengan pengode bawaan di semua browser. WebP dengan kehilangan kualitas memakai pengode browser."
         },
         {
-          "text": "Saat Anda menyimpan sebagai [PSD](formats/psd), semua elemen ini disimpan kembali: teks sebagai lapisan teks Photoshop dan bentuk sebagai lapisan bentuk vektor, disertai salinan dengan semua lapisan digabung menjadi satu untuk program lain. Bayangan teks hanya disimpan dalam pikselnya. Saat teks dibuka kembali, bayangan itu tidak lagi tersedia sebagai pengaturan. GIF, PNG, dan WebP dapat menyimpan animasi. Format lain menggabungkan semua lapisan gambar."
+          "text": "[PSD](formats/psd) menyimpan semua ini kembali, teks sebagai lapisan teks Photoshop dan bentuk sebagai lapisan bentuk vektor, disertai salinan gabungan untuk program lain. Bayangan teks kembali sebagai pengaturan saat Anda membuka berkasnya di sini; di Photoshop bayangan itu bagian dari piksel teks. GIF, PNG, dan WebP bisa menyimpan animasi. Format lain menggabungkan gambar menjadi satu."
         },
         {
           "text": "[GIF](formats/gif) mempertahankan durasi setiap frame dan jumlah pengulangan. Tiap frame dapat memuat 16 hingga 256 warna dengan opsi dithering. Menyimpan GIF diam menggabungkan lapisannya kecuali Anda mengatur durasi frame. File › Ekspor lapisan sebagai gambar… menyimpan setiap lapisan gambar sebagai PNG dalam satu ZIP."
@@ -179,7 +189,7 @@
       "h2": "Batasan",
       "list": [
         {
-          "text": "Editor bekerja dengan 8 bit per kanal warna. PNG, TIFF, atau PSD 16-bit dibuka pada 8 bit."
+          "text": "Editor menampilkan dan melukis pada 8 bit per kanal warna. PNG atau TIFF 16-bit tetap disimpan pada 16 bit jika satu-satunya perubahan Anda adalah lapisan penyesuaian Kecerahan/Kontras, Level, Kurva, Balikkan warna, atau Suhu dan corak; edit lain menghasilkan 8 bit, dan sebuah pemberitahuan menyatakannya saat berkas dibuka. PSD 16-bit dibuka pada 8 bit."
         },
         {
           "text": "JPEG, PNG, WebP, atau PSD yang diubah tetap menyimpan data kamera dan lokasinya, juga saat Anda menyimpannya sebagai format lain di antara format ini. Untuk membuat salinan tanpa data itu, gunakan File › Konversi massal…. Warna dikonversi ke sRGB; hanya berkas PSD dan TIFF yang mempertahankan profil warnanya. Gambar yang belum Anda ubah disimpan sebagaimana berkas aslinya."

@@ -9,7 +9,7 @@
       "h2": "Buat atau buka dokumen",
       "list": [
         {
-          "text": "Setiap kartu di Beranda membuat dokumen baru di aplikasinya. Membuka alamat seperti `gladoffice.com/new/doc` dari penanda atau tautan melakukan hal yang sama. `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text`, dan `music` juga bekerja dengan cara ini."
+          "text": "Setiap kartu di Beranda membuat dokumen baru di aplikasinya. Alamat seperti `gladoffice.com/new/doc` melakukan hal yang sama dari penanda atau tautan: `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text`, `music`, `image`, `svg`, `audio`, dan `subtitles` bekerja dengan cara yang sama."
         },
         {
           "text": "Nama format juga bisa digunakan dalam alamat. `/new/docx`, `/new/xlsx`, dan `/new/pptx` membuat dokumen yang menawarkan format tersebut saat pertama kali disimpan. `/new/md` membuat file Markdown di Kode dan Teks."
@@ -21,16 +21,25 @@
           "text": "Ctrl+K (⌘K) membuka **Perintah** untuk membuat dokumen baru dari tiap jenis, Konversi massal, membuka atau menyimpan file, berpindah tab, serta mengganti tema dan bahasa. Di Dokumen dan Spreadsheet, Ctrl+K menyisipkan tautan. Di Desain, pintasan itu membuka perintah khusus Desain."
         },
         {
-          "text": "**Konversi massal**, kartu terakhir di Beranda, mengonversi banyak file sekaligus. Anda dapat memilih satu format untuk semua file atau format yang berbeda untuk tiap jenis."
+          "text": "**Konversi massal**, kartu terakhir di Beranda, mengonversi banyak berkas sekaligus, ke satu format untuk semua atau ke format per jenis. **Gunakan resep** menjalankan daftar langkah Anda sendiri pada berkas-berkas itu: kenali teks, kompres, beri tanda air, atau bersihkan PDF; ubah ukuran, beri tanda air, kompres, atau bersihkan gambar; atau ganti teks, kompres gambar, dan hapus data pribadi di berkas Word, Excel, dan PowerPoint, serta beri tanda air pada berkas Word. Satu resep menerima salah satu jenis berkas tersebut."
         },
         {
-          "text": "**Penampil lainnya** di Beranda memuat sepuluh penampil dan **Heksadesimal**, yang menampilkan isi file apa pun sebagai bita (**Buka file sebagai heksadesimal**)."
+          "text": "Tanda air resep berupa teks atau logo Anda. Pada PDF dan gambar, letaknya di salah satu dari sembilan posisi atau berulang di seluruh halaman, dengan ukuran, sudut, dan opasitas yang Anda atur. Pada berkas Word, tanda air ini menggantikan yang sudah ada. Berkas Excel dan PowerPoint tidak bisa diberi tanda air."
+        },
+        {
+          "text": "Untuk berkas Word, Excel, dan PowerPoint, **Cari dan ganti teks** pada resep tidak menyentuh rumus, angka, bidang, dan alamat tautan, dan sebuah catatan menyebutkan di berapa tempat teks lama masih ada. **Kompres gambar di dalam file** hanya mengubah JPEG atau PNG jika hasilnya lebih kecil. **Hapus properti dan data pribadi** menghilangkan properti, nama penulis, dan metadata gambar. Perubahan apa pun mengakhiri tanda tangan digital, yang diberitahukan lewat catatan, dan berkas yang memerlukan kata sandi untuk dibuka ditolak."
+        },
+        {
+          "text": "**Penampil lain** di Beranda memuat sepuluh penampil dan **Hex**, yang menampilkan berkas apa pun sebagai bita, apa pun jenisnya, dan memungkinkan Anda menimpanya dengan mengetik (**Buka file sebagai heksadesimal**)."
         },
         {
           "text": "Pustaka templat mendahulukan templat yang kemungkinan dibutuhkan banyak orang. Templat untuk acara tertentu naik urutan saat hari itu mendekat: enam minggu sebelumnya untuk perayaan terbesar seperti Natal, Tahun Baru Imlek, Black Friday atau Diwali; dua minggu untuk kebanyakan hari lain; dan satu minggu untuk hari internasional atau hari penyadaran. Templat untuk perayaan yang hanya berlangsung di wilayah tertentu tidak naik setinggi itu di wilayah lain, berdasarkan bahasa browser Anda. Browser mengurutkannya tanpa mengirim data apa pun."
         },
         {
           "text": "Jika tidak ada kata pencarian, pustaka gambar, pustaka aset SVG, dan pustaka efek suara menampilkan semua item menurut kategori. Dalam tiap kategori, item yang dipakai paling banyak templat muncul lebih dulu, lalu item terbaru. Saat Anda mencari, hasil yang paling sesuai muncul lebih dulu."
+        },
+        {
+          "text": "Situs web lain bisa menyerahkan berkas ke GladOffice. Halaman di `gladoffice.com/open` lalu menyebutkan situs dan berkasnya, dan tidak ada yang dibuka sebelum Anda menekan **Buka**. Simpan mengirim berkas yang sudah diedit kembali ke situs itu; biarkan tab pertama tersebut terbuka sampai Anda selesai. Simpan Sebagai menyimpan berkas di perangkat Anda."
         }
       ]
     },
@@ -75,7 +84,7 @@
           "text": "Setiap kartu dan bagian di Beranda bisa disembunyikan atau dipindah. Item yang disembunyikan ada di menu **Tersembunyi**. Pengaturan › **Pulihkan tata letak bawaan Beranda** mengembalikan tata letak seperti saat kunjungan pertama."
         },
         {
-          "text": "**Pengaturan**, tombol roda gigi di bilah atas, memuat pilihan yang langsung berlaku: **Nama Anda**, satu nama untuk anotasi PDF dan komentar di Desain dan Presentasi; **Gerakan** (ikuti sistem, penuh, dikurangi, atau tanpa gerakan); tampilkan judul Beranda dan deskripsi kartu atau tidak; dan, di browser, apakah klik tengah membuka tautan di tab browser baru."
+          "text": "**Pengaturan**, ikon roda gigi di bilah atas, memuat pilihan yang langsung berlaku: **Nama yang tampil di komentar**, satu nama yang dicantumkan pada anotasi PDF serta komentar Desain dan Presentasi Anda; **Wilayah**, yang menentukan cara penulisan tanggal dan angka serta apakah halaman baru berukuran A4 atau Letter; **Gerakan** (ikuti sistem, penuh, dikurangi, atau tanpa gerakan); apakah Beranda menampilkan judul dan deskripsi kartu; dan, di browser, apakah klik tengah membuka tautan di tab browser baru."
         },
         {
           "text": "Pengaturan › **Cadangkan** memiliki **Ekspor pengaturan**, yang menyimpan pilihan Anda, tata letak Beranda, tema, bahasa, dan preferensi tiap editor ke file, serta **Impor pengaturan…**, yang memulihkannya di perangkat ini atau perangkat lain. Kunci penyedia AI tidak pernah diekspor. Di browser, file ekspor juga dapat menyertakan dokumen yang tersimpan di browser itu."
