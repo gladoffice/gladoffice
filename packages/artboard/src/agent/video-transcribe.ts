@@ -69,8 +69,9 @@ export function transcribeRequests(
   ops: readonly unknown[],
 ): { index: number; key: string; request: TranscribeRequest }[] {
   return ops.flatMap((raw, index) => {
-    const op = raw as Record<string, unknown> | null
-    if (op?.op !== 'transcribeCaptions') return []
+    const op = raw as Record<string, unknown>
+    // an op the batch will refuse asks for nothing: its own refusal names what it takes
+    if (!TRANSCRIBE_SCHEMAS.transcribeCaptions.safeParse(op).success) return []
     const request = requestOf(op)
     return [{ index, key: transcribeKey(request), request }]
   })

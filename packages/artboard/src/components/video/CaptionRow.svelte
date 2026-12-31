@@ -9,7 +9,7 @@
   import { addCaption, removeAllCaptions, removeCaption, setCaption } from '../../video/ops'
   import { snapBar, snapTime } from '../../video/retime'
   import { getEditorConfig } from '../config'
-  import { showContextMenu, toast } from '../overlays.svelte'
+  import { errorToast, showContextMenu, toast } from '../overlays.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { isComposing } from '@gladoffice/ui/composing'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
@@ -57,8 +57,10 @@
     'default' | 'transcribeInBackground'
   > | null>(null)
   async function openTranscribe() {
-    const dialog = await import('./TranscribeDialog.svelte')
-    if (dialog.joinTranscription()) return
+    const dialog = await import('./TranscribeDialog.svelte').catch((error: unknown) =>
+      errorToast(t('The speech could not be transcribed.'), error),
+    )
+    if (!dialog || dialog.joinTranscription()) return
     // each named here: check:dead-code does not see a name the markup takes from the module
     const { default: Dialog, transcribeInBackground } = dialog
     transcribe = { default: Dialog, transcribeInBackground }

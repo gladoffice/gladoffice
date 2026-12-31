@@ -11,6 +11,7 @@ import { createDocument } from '../../utils/factory'
 import { captionLayout, captionStyle } from '../../video/captions'
 import { overlays, type MenuItem } from '../overlays.svelte'
 import { pickColour, wellColour } from '../../../tests/color'
+import { setToastEmitter } from '@gladoffice/ui/toast-bus'
 import CaptionRow from './CaptionRow.svelte'
 import { timeline } from './state.svelte'
 
@@ -246,6 +247,20 @@ it('Spoken words and Words to come set readColor and unreadColor', async () => {
   expect(editor.past.length - steps).toBe(2)
   editor.undo()
   expect(captionStyle(editor.doc).unreadColor).toBeUndefined()
+  view.unmount()
+})
+
+it('Transcribe speech says so when its dialog cannot be loaded', async () => {
+  const toasts: string[] = []
+  setToastEmitter(({ text }) => void toasts.push(text))
+  vi.doMock('./TranscribeDialog.svelte', () => {
+    throw new Error('Failed to fetch dynamically imported module')
+  })
+  const view = row([])
+  await menu(view, 'Transcribe speech…')
+  await vi.waitFor(() => expect(toasts).toEqual(['The speech could not be transcribed.']))
+  vi.doUnmock('./TranscribeDialog.svelte')
+  setToastEmitter(null)
   view.unmount()
 })
 

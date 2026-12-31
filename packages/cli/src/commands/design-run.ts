@@ -57,7 +57,7 @@ import { pack, unpack } from './design-pack'
 import { embedFontsFlag } from '../embed-fonts'
 import { embedFontsInto, fontsField } from '../formats/font-embed'
 import { RESEND, opSuggestion, type OpFailure } from '../op-errors'
-import { runApplyBatch } from '../batch'
+import { pinnedFailure, runApplyBatch } from '../batch'
 import { pictureLibrary, geoReader, readSvgAsset } from '../resources'
 import { mapContext } from '@gladoffice/artboard/agent/map-context'
 import { prepareFlyThroughPresets } from '@gladoffice/artboard/agent/fly-through-ops'
@@ -353,6 +353,8 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
     if (err instanceof PictureSourceError) return missing(err.index, err.op, err.message)
     if (err instanceof SubtitleSourceError) return missing(err.index, 'setCaptions', err.message)
     if (err instanceof AudioSourceError) return missing(err.index, 'addAudioClip', err.message)
+    const failure = pinnedFailure(err)
+    if (failure) return { failure }
     throw err
   }
 }
