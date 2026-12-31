@@ -24,6 +24,7 @@ import { DATA_EXPORTS } from '../src/exports/data-routes'
 import { loadCatalog } from '../src/commands/guide-run'
 import { docsToolName } from '../src/formats/docx-catalog'
 import { DOC_INFO_OP } from '../src/formats/doc-info'
+import { TEXTS_OP } from '../src/formats/office-texts'
 import { workbookOperationSchema } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { TOOLS } from '../src/mcp/tools'
 import { docsAppTools, imageAppTools, sheetsAppTools, slidesAppTools } from './app-tool-names'
@@ -162,11 +163,12 @@ async function inApp(): Promise<Record<Exclude<Domain, 'pdf'>, string[]>> {
   return {
     docs: docsAppTools(),
     // the workbook tools and every op propose_operations takes: the workbook DSL's, and the
-    // Info op the dock runs itself (shared-agent.ts)
+    // Info op and writeTexts, which the dock runs itself (shared-agent.ts)
     sheets: [
       ...sheetsAppTools(),
       ...workbookOperationSchema.options.map((option) => camelCase(option.shape.op.value)),
       DOC_INFO_OP,
+      TEXTS_OP,
     ],
     // the assistant's tools and every op of its image_apply
     image: [...imageAppTools(), ...imageOps().map((def) => def.op)],
