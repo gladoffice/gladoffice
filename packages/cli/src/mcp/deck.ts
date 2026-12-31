@@ -388,8 +388,9 @@ const SPEC_KINDS: Record<string, LedgerItem['kind']> = {
 async function deckUsed(dir: string) {
   const { pagesUsed } = await import('@gladoffice/artboard/agent/page-ledger')
   const files = readdirSync(join(dir, 'pages')).filter((f) => f.endsWith('.json'))
+  files.sort((a, b) => parseInt(a) - parseInt(b))
   return pagesUsed(
-    files.sort().map((file): LedgerPage => {
+    files.map((file): LedgerPage => {
       const page = JSON.parse(readFileSync(join(dir, 'pages', file), 'utf8')) as {
         background?: string
         elements?: SpecElement[]

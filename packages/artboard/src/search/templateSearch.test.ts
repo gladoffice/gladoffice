@@ -762,16 +762,38 @@ describe('a topic told in a sentence', () => {
       ...others,
       meta('reef', 'Reef Count', 'presentation', ['coral', 'ocean']),
       meta('lab', 'Porch Lab', 'worksheet', ['biology', 'small']),
+      { ...meta('note', 'Porch Note', 'poster', ['small']), description: 'Please bring a chair' },
     ] as never,
-    { lexicon: { coral: ['corail'] }, categoryTerms: { presentation: ['talk'] } },
+    {
+      lexicon: { coral: ['corail'], ocean: ['me'] },
+      categoryTerms: { presentation: ['talk'] },
+    },
   )
 
   it('a topic in a sentence finds the templates nearest to it', () => {
-    expect(s.search('a talk about coral bleaching for my biology evening')).toEqual(['reef', 'lab'])
+    expect(s.search('some coral bleaching for my biology evening')).toEqual(['reef', 'lab'])
     expect(s.search('une histoire du corail pour ma grande soirée')).toEqual(['reef'])
+  })
+  it('a topic keeps the category it names', () => {
+    expect(s.search('a talk about coral bleaching for my biology evening')).toEqual(['reef'])
+    expect(s.search('a talk about biology bleaching for my zeppelin evening')).toEqual([])
   })
   it('a topic no template shares a subject with finds nothing', () => {
     expect(s.search('a small annual talk about zeppelin mooring masts')).toEqual([])
+    // a word a typo away, or deep in a description, is no subject
+    expect(s.search('a corall talk about zeppelin mooring masts')).toEqual([])
+    expect(s.search('zeppelin mooring masts please everyone')).toEqual([])
+    // nor one in a name alone, nor two letters that are another word in the lexicon
+    expect(s.search('zeppelin mooring masts porch everyone')).toEqual([])
+    expect(s.search('zeppelin mooring masts me everyone')).toEqual([])
+  })
+  it('every near template is given, for the gallery to filter', () => {
+    const many = Array.from({ length: 40 }, (_, i) => meta(`k${i}`, 'Kelp', 'poster', ['kelp']))
+    const rest = Array.from({ length: 900 }, (_, i) => meta(`r${i}`, 'Plain', 'poster', ['x']))
+    const large = buildTemplateSearch([...many, ...rest] as never, {
+      lexicon: { coral: ['corail'] },
+    })
+    expect(large.search('kelp zeppelin mooring masts')).toHaveLength(40)
   })
   it('a short query never takes the nearest templates', () => {
     expect(s.search('coral zeppelin mooring')).toEqual([])

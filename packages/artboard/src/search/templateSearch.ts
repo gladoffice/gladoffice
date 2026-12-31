@@ -358,12 +358,16 @@ function quickIndex(mini: MiniSearch<IndexedTemplate>, joined: Joined, cjkBeside
 
 /** a query of this many words tells a topic, not a name or a kind */
 const TOPIC_WORDS = 4
-/** a topic with fewer results than this gets the nearest templates after them */
+/** a topic with fewer results than this gets the templates near it after them */
 const TOPIC_HITS = 8
-/** the nearest templates a topic gets */
-const TOPIC_NEAREST = 24
 /** a word more templates than this share of them have tells no subject */
 const COMMON_SHARE = 0.05
+/** a piece of a Korean word: 자 of 자료 (material) is a ruler in the lexicon */
+const SYLLABLE = /^\p{Script=Hangul}$/u
+/** two letters are mostly a function word: "me" is sesame in the lexicon, but "ai" is a tag */
+const TWO_LETTERS = /^[^\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]{1,2}$/u
+/** where a word outside the lexicon tells a template's subject; names are full of function words */
+const SUBJECT_FIELDS = ['tagsText', 'uses']
 const SENTENCE_LANGS = ['en', ...LATIN_LANGS]
 
 /** the index for a query: with the CJK words when the query has CJK */
@@ -429,36 +433,48 @@ function searcher(
   }
 
   /**
-   * The templates nearest to a topic told in a sentence (editors/design.md, Templates › A topic
-   * in a sentence): each word counts by how few templates have it. A style named stays a
-   * condition, and what shares only common words or the category is left out.
+   * The templates near a topic told in a sentence (editors/design.md, Templates › A topic in a
+   * sentence), nearest first: each word counts by how few templates have it. A style and a
+   * category named stay conditions. All of them, because the gallery filters them afterwards.
    */
   const nearest = (mini: MiniSearch<IndexedTemplate>, slots: Slot[]): string[] => {
-    const scores = new Map<string, { score: number; subject: boolean }>()
-    let allowed: Set<string> | undefined
+    const scores = new Map<string, number>()
+    const subjects = new Set<string>()
+    const conditions: Set<string>[] = []
+    const inCategory = new Set<string>()
     for (const part of slots) {
-      if (part.concepts.length === 1 && stopWord(part.text, SENTENCE_LANGS)) continue
-      const hits = hitsIn(mini, [part])
-      if (namesStyle(part)) {
-        const kept = allowed
-        allowed = new Set(hits.map((r) => r.id as string).filter((id) => !kept || kept.has(id)))
+      if (SYLLABLE.test(part.text)) continue
+      const inLexicon = part.concepts.length > 1
+      if (!inLexicon && stopWord(part.text, SENTENCE_LANGS)) continue
+      if (namesCategory(part)) {
+        // a template has one category: of two named, either will do
+        for (const { id } of mini.search(slotQuery(part, ['category']))) inCategory.add(id)
+        conditions.push(inCategory)
+        continue
       }
+      const hits = hitsIn(mini, [part])
+      if (namesStyle(part)) conditions.push(new Set(hits.map((r) => r.id as string)))
       if (!hits.length) continue
       const weight = Math.log(mini.documentCount / hits.length)
-      const subject = !namesCategory(part) && hits.length <= mini.documentCount * COMMON_SHARE
-      for (const { id, score } of hits) {
-        const entry = scores.get(id) ?? { score: 0, subject: false }
-        // a word in the name or the tags says more than one deep in the text or a typo away
-        entry.score += weight * Math.sqrt(score / hits[0]!.score)
-        entry.subject ||= subject
-        scores.set(id, entry)
-      }
+      // a word in the name or the tags says more than one deep in the text or a typo away
+      for (const { id, score } of hits)
+        scores.set(id, (scores.get(id) ?? 0) + weight * Math.sqrt(score / hits[0]!.score))
+      if (hits.length > mini.documentCount * COMMON_SHARE) continue
+      // a word the lexicon does not know may be a typo or another language's function word
+      const exact = {
+        fields: SUBJECT_FIELDS,
+        fuzzy: false,
+        prefix: false,
+        combineWith: 'AND',
+      } as const
+      for (const { id } of inLexicon && !TWO_LETTERS.test(part.text)
+        ? hits
+        : mini.search(part.text, exact))
+        subjects.add(id)
     }
-    return [...scores]
-      .filter(([id, { subject }]) => subject && (!allowed || allowed.has(id)))
-      .sort((a, b) => b[1].score - a[1].score)
-      .slice(0, TOPIC_NEAREST)
-      .map(([id]) => id)
+    return [...subjects]
+      .filter((id) => conditions.every((ids) => ids.has(id)))
+      .sort((a, b) => scores.get(b)! - scores.get(a)!)
   }
 
   return {

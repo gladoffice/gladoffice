@@ -28,15 +28,15 @@ const isCapitals = (el: TextElement) => {
   return el.textTransform === 'uppercase' || !/\p{Ll}/u.test(text)
 }
 
-/** the labels of a page that stand over a heading: the role, or a short line of capitals */
-function kickers(items: Item[]): Item[] {
+/** the page's first label right above a heading: the role, or a short line of capitals */
+function kicker(items: Item[]): Item | undefined {
   const texts = items.filter((it) => it.el.type === 'text' && it.el.text?.trim() && !it.chrome)
-  return texts.filter((it) => {
+  const headings = texts.filter((it) => HEADING_ROLES.has(it.el.role ?? ''))
+  return texts.find((it) => {
     const el = it.el as TextElement
-    if (el.role === 'eyebrow') return true
-    if (NO_KICKER.has(el.role ?? '') || !isCapitals(el)) return false
+    if (el.role !== 'eyebrow' && (NO_KICKER.has(el.role ?? '') || !isCapitals(el))) return false
     const [x, y, w, h] = it.box
-    return texts.some(({ el: below, box: b }) => {
+    return headings.some(({ el: below, box: b }) => {
       const size = (below as TextElement).fontSize
       const gap = b[1] - (y + h)
       return (
@@ -49,16 +49,14 @@ function kickers(items: Item[]): Item[] {
   })
 }
 
-/** Each page's labels over headings, where they are the document's habit: three or more, on half its pages. */
-export function kickerHabit(doc: ArtboardDocument): Map<string, Item[]> | undefined {
-  const byPage = new Map<string, Item[]>()
-  let count = 0
+/** Each page's label over a heading, where it is the document's habit: on three pages or more, and half of them. */
+export function kickerHabit(doc: ArtboardDocument): Map<string, Item> | undefined {
+  const byPage = new Map<string, Item>()
   for (const page of doc.pages) {
-    const found = kickers(flatten(page))
-    if (found.length) byPage.set(page.id, found)
-    count += found.length
+    const found = kicker(flatten(page))
+    if (found) byPage.set(page.id, found)
   }
-  return count >= 3 && byPage.size * 2 >= doc.pages.length ? byPage : undefined
+  return byPage.size >= 3 && byPage.size * 2 >= doc.pages.length ? byPage : undefined
 }
 
 /** the part of a line drawn in another colour than most of it, up to two fifths of its letters */
@@ -83,8 +81,8 @@ function recoloured(el: TextElement): string | undefined {
   return undefined
 }
 
-/** small print strings its facts together everywhere */
-const SMALL_PRINT = new Set(['footer', 'legal', 'contact'])
+/** small print and a line of when, where or who strings its facts together everywhere */
+const PLAIN_FACTS = new Set(['footer', 'legal', 'contact', 'date', 'time', 'attribution'])
 const DOT_CHAIN = /\S\s+[·•∙]\s+\S.*\s[·•∙]\s+\S/u
 const ENDS_IN_ARROW = /[\p{L}\p{N}]\s*[→➔➜➝⟶↗›»]\s*$/u
 
@@ -94,7 +92,7 @@ export function checkTextTics(c: Ctx, t: TextInfo): void {
   const tic = (message: string, fix: string) =>
     push(c, {
       check: 'tic',
-      severity: 'warn',
+      severity: 'info',
       ids: [el.id],
       box: t.ink,
       message,
@@ -106,7 +104,7 @@ export function checkTextTics(c: Ctx, t: TextInfo): void {
       `"${quote(word)}" is recoloured inside its heading`,
       'set the heading in one colour; stress a word by weight, italic or size',
     )
-  if (!SMALL_PRINT.has(el.role ?? '') && el.text.split('\n').some((line) => DOT_CHAIN.test(line)))
+  if (!PLAIN_FACTS.has(el.role ?? '') && el.text.split('\n').some((line) => DOT_CHAIN.test(line)))
     tic(
       'a chain of middle dots strings facts together',
       'give each fact its own line or column, or write a sentence',
@@ -115,15 +113,16 @@ export function checkTextTics(c: Ctx, t: TextInfo): void {
     tic('an arrow ends the button', 'let the button name its action, without the arrow')
 }
 
-/** The page's labels over headings, where the whole document has the habit. */
-export function checkKickers(c: Ctx, habit: Map<string, Item[]>): void {
-  for (const it of habit.get(c.page.id) ?? [])
+/** The page's label over a heading, where the whole document has the habit. */
+export function checkKickers(c: Ctx, habit: Map<string, Item>): void {
+  const it = habit.get(c.page.id)
+  if (it)
     push(c, {
       check: 'tic',
-      severity: 'warn',
+      severity: 'info',
       ids: [it.el.id],
       box: it.box,
-      message: `a small label over the heading, on ${habit.size} of ${c.doc.pages.length} page(s)`,
+      message: `a small label over the heading, on ${habit.size} of ${c.doc.pages.length} pages`,
       fix: `remove it, or say what it says in the heading or the body; ${UNLESS}`,
     })
 }

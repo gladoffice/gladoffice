@@ -184,6 +184,20 @@ const KINDS: Partial<Record<CanvasElement['type'], LedgerItem['kind']>> = {
 
 const groundFill = (fill: Fill) => (typeof fill === 'string' ? fill : 'gradient')
 
+/** Every page of a design too large to read at once, in a line each, and what they use. */
+export function designIndex(doc: ArtboardDocument) {
+  const used = designUsed(doc)
+  return {
+    ...(used ? { used } : {}),
+    pageIndex: doc.pages.map((p, i) => ({
+      index: i,
+      ...(p.name ? { name: p.name } : {}),
+      ...(p.role ? { role: p.role } : {}),
+      elements: p.elements.length,
+    })),
+  }
+}
+
 /** The same of a design; a website's and an app's pages share their layout on purpose. */
 export function designUsed(doc: ArtboardDocument): PagesUsed | undefined {
   if (doc.kind === 'site' || doc.kind === 'app' || doc.pages.length < 2) return undefined

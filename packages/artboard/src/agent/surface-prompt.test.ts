@@ -51,7 +51,10 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
 
   it('the prompt offers three directions before a long design', async () => {
     expect(await prompt()).toContain(DIRECTIONS)
-    expect(DIRECTIONS).toMatch(/three short directions and wait/)
+    // asked once, with the brief's question, and only when the request is open
+    expect(DIRECTIONS).toMatch(/request is open/)
+    expect(DIRECTIONS).toMatch(/three short directions in the same message/)
+    expect(DIRECTIONS).toMatch(/scripted run.*choose one yourself.*and build/)
     expect(DIRECTIONS.length).toBeLessThan(1000)
   })
 

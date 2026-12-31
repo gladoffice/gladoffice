@@ -26,15 +26,34 @@ describe('tic', () => {
     const role = text({ id: 'k3', role: 'eyebrow', text: 'Approach', fontSize: 24, y: 160 })
     const found = tics([label('k1'), title('a')], [label('k2'), title('b')], [role, title('c')])
     expect(found.map((i) => [i.page, i.ids, i.severity])).toEqual([
-      [0, ['k1'], 'warn'],
-      [1, ['k2'], 'warn'],
-      [2, ['k3'], 'warn'],
+      [0, ['k1'], 'info'],
+      [1, ['k2'], 'info'],
+      [2, ['k3'], 'info'],
     ])
     expect(found[0]!.message).toContain('3 of 3')
     expect(tics([label('k1'), title('a')], [title('b')], [title('c')])).toEqual([])
     // capitals far from the heading, or under it, are no label over it
     const far = (id: string) => text({ id, text: 'MONDAY', fontSize: 24, y: 700, height: 32 })
     expect(tics([far('1'), title('a')], [far('2'), title('b')], [far('3'), title('c')])).toEqual([])
+  })
+
+  it('tic passes the labels of figures and counts one label a page', () => {
+    const figure = (id: string, label: string, value: string, x: number) => [
+      text({ id, text: label, fontSize: 24, x, y: 500, width: 400, height: 32 }),
+      text({ id: `${id}v`, text: value, fontSize: 80, x, y: 540, width: 400, height: 100 }),
+    ]
+    const page = (id: string) => [
+      title(id),
+      ...figure(`${id}1`, 'REVENUE', '$4.2M', 100),
+      ...figure(`${id}2`, 'CHURN', '1.4 %', 600),
+    ]
+    expect(tics(page('a'), page('b'))).toEqual([])
+    // three labelled columns on one page are a layout, not the document's habit
+    const column = (id: string, x: number) => [
+      text({ id, text: 'STEP', fontSize: 24, x, y: 160, width: 400, height: 32 }),
+      title(`${id}t`, { role: 'heading', x, width: 400 }),
+    ]
+    expect(tics([...column('c', 100), ...column('d', 600), ...column('e', 1100)])).toEqual([])
   })
 
   it('tic flags a recoloured word of a heading and passes a link and a heading in one colour', () => {
@@ -59,6 +78,9 @@ describe('tic', () => {
       tics([
         text({ id: 'dot', text: 'Lisbon · 12 May', y: 400 }),
         text({ id: 'foot', role: 'footer', text: 'Mola · Lisbon · 2026', y: 900 }),
+        text({ id: 'when', role: 'date', text: 'Fri · 12 May · 19:00', y: 300 }),
+        text({ id: 'hour', role: 'time', text: 'Doors 18:00 · Start 19:00 · End 22:00', y: 340 }),
+        text({ id: 'by', role: 'attribution', text: 'Mola · Lisbon · 2026', y: 700 }),
         text({ id: 'way', text: 'Lisbon → Porto', y: 500 }),
         text({ id: 'ok', role: 'cta', text: 'Book a table', y: 600 }),
       ]),

@@ -278,6 +278,15 @@ describe('design_read on a design too large to read at once', () => {
     expect(read.pageIndex).toHaveLength(6)
     expect(read.pageIndex[5]).toMatchObject({ index: 5, name: 'Page 5', elements: 40 })
     expect(read.note).toMatch(/design_read \{ ?page/)
+    expect(read.used).toBeUndefined()
+    // a long deck is where what its pages use matters most (What the pages use)
+    editor.loadDoc({ ...doc, kind: 'deck' })
+    await agent.inspect({})
+    const deck = out(
+      value(await agent.execute({ runId: 'r', call: { id: 'd', name: 'design_read', input: {} } })),
+    )
+    expect(deck.pageIndex).toHaveLength(6)
+    expect(deck.used.pages).toHaveLength(6)
     const texts = async (input: object) =>
       out(
         value(

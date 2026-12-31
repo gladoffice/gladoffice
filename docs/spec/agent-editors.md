@@ -1039,7 +1039,8 @@ Anton | fade`: where the largest text stands, the pictures, charts and tables of
   text; the ground's tone and hue, or `picture` or `gradient ground`, and the largest text's
   font; the transition and the elements' effects, or `still`), `repeats`, the runs of neighbours
   with one layout (`4-5`), and one sentence that says to give the next page another layout inside
-  the same look. It is computed from the pages, never stored. `deck_page` returns the same over
+  the same look. It is computed from the pages, never stored. A design too
+  large to read at once carries it beside its page list. `deck_page` returns the same over
   the page files written so far, so a deck built a page a call sees it before the next page.
   Websites and apps have none: their pages share a layout on purpose. One module,
   `packages/artboard/src/agent/page-ledger.ts` (budget 220 lines), for the app, the CLI
@@ -2675,17 +2676,18 @@ a line through a picture that can have see-through parts`). A turned shape cover
     radius in px, a colour of the style's palette). The in-app agent fixes them in its usual
     check rounds; exported prompts never mention the check.
   - `tic` (2026-12-31; TODO, huashu-design ideas): a habit that makes a page look
-    machine-made, as the design guide's section 7 names it (warn, never an error, and no part of
-    the review's badness): `(a)` a small label over the heading (role `eyebrow`, or a line of
-    capitals of 40 characters or fewer right above a text at least 1.6 times its size), only
-    where it is the document's habit: three or more, on half its pages or more; `(b)` a part of
+    machine-made, as the design guide's section 7 names it (info: the review never asks for another
+    round because of it, and it is no part of its badness): `(a)` a small label over the heading
+    (role `eyebrow`, or a line of capitals of 40 characters or fewer, right above a title,
+    subtitle or heading at least 1.6 times its size; a label over a figure is none), one a page
+    and only where it is the document's habit: on three pages or more, and half of them; `(b)` a part of
     a title or heading in a second colour, up to two fifths of the line's letters (a link and a
     line of three colours or more are not counted); `(c)` two or more middle dots between words
-    in one line (small print passes: roles `footer`, `legal`, `contact`); `(d)` an arrow at the end of a button (role `cta`). The critic does not know what
+    in one line (plain facts pass: roles `footer`, `legal`, `contact`, `date`, `time`, `attribution`); `(d)` an arrow at the end of a button (role `cta`). The critic does not know what
     the user wrote, so each fix says to keep it where the user wrote or asked for it. Budget: 130
     lines (`critic-tics.ts`). The Home page of the app was read for the same four on
-    2026-12-31 and has none. On every 60th template (206 documents, the same day) 29 had a
-    finding; those looked at were real.
+    2026-12-31 and has none. Of 535 templates (every 23rd, the same
+    day) 62 have a finding.
 - **Clipped away** (video-gaps item 16, 2026-11-18: the rainbow rebuild's rings, cut to a bow by
   their group's wipe, were reported running behind labels beyond the cut). `off-page`,
   `overlap` and `crossing` count only what an element's clips leave visible: the clips of its
@@ -2765,7 +2767,7 @@ fixture per check):
   and `style passes a document without a style or without a never list`
   (`packages/artboard/src/agent/critic-style.test.ts`)
 - `tic flags labels over most headings and passes a single one`, `tic flags a recoloured word of
-a heading and passes a link and a heading in one colour`, `tic flags a chain of middle dots and
+a heading and passes a link and a heading in one colour`, `tic passes the labels of figures and counts one label a page`, `tic flags a chain of middle dots and
 a button's arrow, and passes one dot and an arrow in a sentence`
   (`packages/artboard/src/agent/critic-tics.test.ts`)
 - `design_check reports the style rules the design service gives` (`render.test.ts`)
