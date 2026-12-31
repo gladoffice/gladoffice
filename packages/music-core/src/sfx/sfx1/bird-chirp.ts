@@ -27,10 +27,14 @@ export function recipe(sr: number, rng: Random, seconds: number): Signal {
     const n = Math.round(span * sr)
     const f = (t: number) => {
       const u = t / span
-      return k * (syllable ? 3350 - 1140 * u + 92 * Math.sin(2 * Math.PI * 3 * u) :
-        1840 + 1360 * u + 155 * Math.sin(Math.PI * u))
+      return (
+        k *
+        (syllable
+          ? 3350 - 1140 * u + 92 * Math.sin(2 * Math.PI * 3 * u)
+          : 1840 + 1360 * u + 155 * Math.sin(Math.PI * u))
+      )
     }
-    const envelope = (t: number) => Math.sin(Math.PI * t / span) ** (syllable ? 1.65 : 1.8)
+    const envelope = (t: number) => Math.sin((Math.PI * t) / span) ** (syllable ? 1.65 : 1.8)
     mix(out, tone(n, sr, f, envelope, [1, 0.075]), sr, at, syllable ? 1 : 0.86)
   }
   return out

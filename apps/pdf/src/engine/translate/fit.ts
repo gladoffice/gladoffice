@@ -214,7 +214,12 @@ export function again(
     for (const letter of order) {
       const last = stretches.at(-1)?.at(-1);
       const gap = last && Math.max(letter.u - last.right, last.u - letter.right);
-      if (last && gap! < 0.15 * letter.size && last.look === letter.look && last.rise === letter.rise)
+      if (
+        last &&
+        gap! < 0.15 * letter.size &&
+        last.look === letter.look &&
+        last.rise === letter.rise
+      )
         stretches.at(-1)!.push(letter);
       else stretches.push([letter]);
     }

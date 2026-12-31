@@ -29,8 +29,10 @@ export function recipe(sr: number, rng: Random, seconds: number): Signal {
     const tick = j % 2 === 0
     const at = j + 0.65
     const f = tick ? 1630 : 980
-    const bell = partials(0.50, sr, f, [
-      [1, 0.49, 0.021], [1.73, 0.23, 0.013], [2.12, 0.078, 0.012],
+    const bell = partials(0.5, sr, f, [
+      [1, 0.49, 0.021],
+      [1.73, 0.23, 0.013],
+      [2.12, 0.078, 0.012],
       [0.46, 0.063, 0.079],
     ])
     const tap = svf(noise(bell.length, rng), sr, 'band', tick ? 3500 : 2420, 0.9)

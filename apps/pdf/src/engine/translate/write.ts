@@ -9,7 +9,15 @@ import { PdfError } from '../errors';
 import { EmbeddedText, prepareText, type TextFace } from '../fonts/embedded-text';
 import { FallbackFontError } from '../fonts/fallback';
 import { valuesOf } from '../pdfdoc/accessibility-fix';
-import { get, parseValue, resolveValue, resourcesOf, set, valueText, type Value } from '../pdfdoc/compact';
+import {
+  get,
+  parseValue,
+  resolveValue,
+  resourcesOf,
+  set,
+  valueText,
+  type Value,
+} from '../pdfdoc/compact';
 import { pageObject } from '../pdfdoc/page-labels';
 import { boundsOf } from '../pdfium/annot-geometry';
 import type { PdfDocument } from '../pdfium/document';
@@ -58,7 +66,9 @@ type Placement = Piece & { block: Block };
 function faceFor(lang: string): (run: BlockRun) => TextFace {
   const region = EAST_ASIAN.find(([test]) => test.test(lang))?.[1];
   return ({ look }) => ({
-    family: region ? `Noto ${look.face === 'serif' ? 'Serif' : 'Sans'} ${region}` : LATIN[look.face],
+    family: region
+      ? `Noto ${look.face === 'serif' ? 'Serif' : 'Sans'} ${region}`
+      : LATIN[look.face],
     bold: look.bold,
   });
 }
@@ -146,7 +156,9 @@ function obstaclesOf({ blocks, drawing }: PageText): Rect[] {
     bottom: Math.min(y1, y2),
     top: Math.max(y1, y2),
   }));
-  const pictures = drawing.pictures.filter((p) => p.right - p.left < 0.9 * (page.right - page.left));
+  const pictures = drawing.pictures.filter(
+    (p) => p.right - p.left < 0.9 * (page.right - page.left),
+  );
   return [...texts, ...rules, ...pictures, ...drawing.fields];
 }
 
@@ -226,8 +238,7 @@ function place(
       others.push({ ...boxes[0]!, left: right - 3 * block.size, right });
     }
     const columns = blocks.filter(
-      (other) =>
-        other.lines.length > 1 && Math.abs(other.left - block.left) < 0.5 * block.size,
+      (other) => other.lines.length > 1 && Math.abs(other.left - block.left) < 0.5 * block.size,
     );
     const column = columns.length ? Math.max(...columns.map((other) => other.right)) : Infinity;
     const largest = block.lines.length > 1 ? even.get(sizeOf(block)) : 1;
@@ -363,7 +374,11 @@ export async function drawTexts(
   // no name of an earlier translation of the same file
   const prefix = `Glad${Date.now().toString(36)}`;
   const { face } = words;
-  const setting: Setting = { fonts: new EmbeddedText(undefined, prefix), rtl: isRtlLang(lang), face };
+  const setting: Setting = {
+    fonts: new EmbeddedText(undefined, prefix),
+    rtl: isRtlLang(lang),
+    face,
+  };
   const contents: { index: number; content: string; opacities: Set<number> }[] = [];
   for (const { page, wanted, done } of pages) {
     const change = changeOf(page, wanted, setting);

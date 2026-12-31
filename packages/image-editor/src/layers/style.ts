@@ -95,7 +95,12 @@ const clamp01 = (v: number) => (v <= 0 ? 0 : v >= 1 ? 1 : v)
  * The layer as it looks with its style (before its opacity and blend mode), inside `box` of
  * a `width` × `height` picture: box-sized RGBA, the layer's mask already in its alpha.
  */
-export function styledBox(layer: Layer, width: number, height: number, box: Box): Uint8ClampedArray {
+export function styledBox(
+  layer: Layer,
+  width: number,
+  height: number,
+  box: Box,
+): Uint8ClampedArray {
   const style = layer.style ?? {}
   const r = reach(style)
   const ex0 = Math.max(0, box[0] - r)
@@ -121,7 +126,9 @@ export function styledBox(layer: Layer, width: number, height: number, box: Box)
       const p = (ey0 + y) * width + ex0 + x
       let a = src[at(x, y) + 3]! / 255
       if (mask && a > 0)
-        a *= ((0.299 * mask[p * 4]! + 0.587 * mask[p * 4 + 1]! + 0.114 * mask[p * 4 + 2]!) / 255) * (mask[p * 4 + 3]! / 255)
+        a *=
+          ((0.299 * mask[p * 4]! + 0.587 * mask[p * 4 + 1]! + 0.114 * mask[p * 4 + 2]!) / 255) *
+          (mask[p * 4 + 3]! / 255)
       shape[y * w + x] = a
     }
   // premultiplied RGBA, 0–1
@@ -160,8 +167,10 @@ export function styledBox(layer: Layer, width: number, height: number, box: Box)
   const st = style.stroke
   let inner: Float32Array | null = null
   if (st) {
-    const outerWidth = st.position === 'outside' ? st.size : st.position === 'center' ? st.size / 2 : 0
-    const innerWidth = st.position === 'inside' ? st.size : st.position === 'center' ? st.size / 2 : 0
+    const outerWidth =
+      st.position === 'outside' ? st.size : st.position === 'center' ? st.size / 2 : 0
+    const innerWidth =
+      st.position === 'inside' ? st.size : st.position === 'center' ? st.size / 2 : 0
     if (outerWidth > 0) {
       const d = distanceTo((q) => shape[q]! >= 0.5, w, h)
       for (let q = 0; q < n; q++) d[q] = clamp01(outerWidth + 1 - d[q]!)

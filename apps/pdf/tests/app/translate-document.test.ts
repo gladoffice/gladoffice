@@ -63,14 +63,19 @@ it('the button opens the dialog, and a protected PDF is only copied', async () =
     this.open = true;
   };
   await open(await encryptFixture(await textPdf(), '', 'owner'));
-  const parts = [ReviewTab, Dialogs].map((part) => mount(part, { target: document.body, props: {} }));
+  const parts = [ReviewTab, Dialogs].map((part) =>
+    mount(part, { target: document.body, props: {} }),
+  );
   flushSync();
   const button = document.querySelector<HTMLButtonElement>(
     '.gladoffice-ai-direct [data-command="ribbon.review.translateDocument"]',
   )!;
   expect(button.disabled).toBe(false);
   button.click();
-  await vi.waitFor(() => expect(document.querySelector('[data-replace-off="locked"]')).toBeTruthy(), 20_000);
+  await vi.waitFor(
+    () => expect(document.querySelector('[data-replace-off="locked"]')).toBeTruthy(),
+    20_000,
+  );
   expect(document.querySelector('[data-translate-unprotected]')).toBeTruthy();
   for (const part of parts) await unmount(part);
   uiStore.getState().closeDialog();

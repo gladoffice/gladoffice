@@ -63,7 +63,10 @@ it('lines of a paragraph join, and a short last line ends it', () => {
 });
 
 it('a paragraph with a sign without a name stays and is told, a number is not', () => {
-  const drawing = draw([...lines(50, 700, ['A formula with a sign']), { text: '1,250', x: 50, y: 600 }]);
+  const drawing = draw([
+    ...lines(50, 700, ['A formula with a sign']),
+    { text: '1,250', x: 50, y: 600 },
+  ]);
   drawing.letters[5]!.text = '';
   const blocks = blocksOf(drawing);
   expect(blocks.map(({ text }) => text)).toEqual([null, null]);
@@ -86,14 +89,19 @@ it('columns and table cells stay apart', () => {
   expect(
     texts(
       draw(
-        cells.flatMap((row, y) => row.map((text, x) => ({ text, x: 50 + x * 120, y: 700 - y * 15 }))),
+        cells.flatMap((row, y) =>
+          row.map((text, x) => ({ text, x: 50 + x * 120, y: 700 - y * 15 })),
+        ),
       ),
     ),
   ).toEqual(['Name of the item', 'Price', 'Stock', 'Apples', 'Many', 'Pears', 'None']);
 });
 
 it('a drawn line, a bullet, a number and an indent start a paragraph', () => {
-  const two = lines(50, 700, ['A cell of a table with long text', 'Another cell with some more text']);
+  const two = lines(50, 700, [
+    'A cell of a table with long text',
+    'Another cell with some more text',
+  ]);
   expect(texts(draw(two))).toHaveLength(1);
   expect(texts(draw(two, { rules: [[40, 696, 400, 696]] }))).toHaveLength(2);
   expect(
@@ -146,9 +154,9 @@ it('a raised number is a mark in its line', () => {
 });
 
 it('Chinese lines join without spaces, and Arabic lines are read from the right', () => {
-  expect(texts(draw(lines(50, 700, ['这是一个很长的中文段落，', '用来测试两行文字的连接。'])))).toEqual(
-    ['这是一个很长的中文段落，用来测试两行文字的连接。'],
-  );
+  expect(
+    texts(draw(lines(50, 700, ['这是一个很长的中文段落，', '用来测试两行文字的连接。']))),
+  ).toEqual(['这是一个很长的中文段落，用来测试两行文字的连接。']);
   // the letters in reading order, each further to the left
   const words = [...'مرحبا بالعالم'];
   const drawing = draw([]);

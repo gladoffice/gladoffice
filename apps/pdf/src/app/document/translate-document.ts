@@ -99,7 +99,12 @@ export async function replaceTexts(
     async (before, assertCurrent, password) => {
       try {
         if (since !== undefined && since !== stateNow()) throw new DocumentChangedError();
-        const args = [texts, lang, document.baseURI, false] as [typeof texts, string, string, boolean];
+        const args = [texts, lang, document.baseURI, false] as [
+          typeof texts,
+          string,
+          string,
+          boolean,
+        ];
         const { signal } = guard;
         written = await runOperation('writeTexts', before, password, args, assertCurrent, signal);
         return written.bytes;
