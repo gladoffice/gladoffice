@@ -337,6 +337,7 @@ export async function mountEditor(
     options?: SaveOptions,
     background = false,
     small = false,
+    onProgress?: () => void,
   ): Promise<EditorCapture> {
     const editor = props.editor
     if (!background) editor?.context().hold('save')
@@ -344,6 +345,8 @@ export async function mountEditor(
     const captured = edits().rev
     const from = original
     let shallow = false
+    // a large picture of 16 bits a channel takes longer than the shell waits without a word
+    const alive = setInterval(() => onProgress?.(), 20_000)
     try {
       const point = doc.savePoint()
       const { width, height, active, paper, info, moved, deep: print } = doc
@@ -366,6 +369,7 @@ export async function mountEditor(
         else if (type === typeFor(name)) endDeep()
       }
     } finally {
+      clearInterval(alive)
       if (!background) editor?.context().release('save')
     }
     return {
@@ -465,7 +469,14 @@ export async function mountEditor(
         if (!options?.background && !options?.copy) doc.filed = true
         // in an object, so that the promise does not hold a recovery copy's turn
         return {
-          file: capture(type, named(name), picked, options?.background, options?.small),
+          file: capture(
+            type,
+            named(name),
+            picked,
+            options?.background,
+            options?.small,
+            options?.onProgress,
+          ),
         }
       }
       if (options?.background && props.editor) {

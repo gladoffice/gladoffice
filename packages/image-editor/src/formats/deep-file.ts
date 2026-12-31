@@ -21,10 +21,18 @@ export interface DeepFile {
 const NEAR = 3
 
 /**
- * the file, or none where the source does not read to its end or its samples are not what the
- * editor shows: a save then has 8 bits
+ * the file, or none where the source does not read to its end, its samples are not what the
+ * editor shows, or the memory is short: a save then has 8 bits
  */
-export function deepFile({
+export function deepFile(request: DeepFile): Uint8Array | undefined {
+  try {
+    return rewritten(request)
+  } catch {
+    return undefined
+  }
+}
+
+function rewritten({
   source,
   pixels,
   tables,
@@ -46,26 +54,22 @@ export function deepFile({
       ? writePng16(width, height, channels)
       : writeTiff16(width, height, channels, compression)
   const line = new Uint16Array(width * channels)
-  try {
-    rows.each((samples, y) => {
-      for (let x = 0; x < width; x++) {
-        const from = x * rows.channels
-        const to = x * channels
-        const shown = (y * width + x) * 4
-        const a = alpha ? samples[from + colours]! : 65535
-        for (let c = 0; c < 3; c++) {
-          const v = samples[from + (colours === 3 ? c : 0)]!
-          if (Math.abs(v / 257 - data[shown + c]!) * a > NEAR * 65535)
-            throw new Error('not the samples shown')
-          // a transparent pixel keeps no hidden colour
-          if (c < written) line[to + c] = a ? tables[c]![v]! : 0
-        }
-        if (alpha) line[to + written] = a
+  rows.each((samples, y) => {
+    for (let x = 0; x < width; x++) {
+      const from = x * rows.channels
+      const to = x * channels
+      const shown = (y * width + x) * 4
+      const a = alpha ? samples[from + colours]! : 65535
+      for (let c = 0; c < 3; c++) {
+        const v = samples[from + (colours === 3 ? c : 0)]!
+        if (Math.abs(v / 257 - data[shown + c]!) * a > NEAR * 65535)
+          throw new Error('not the samples shown')
+        // a transparent pixel keeps no hidden colour
+        if (c < written) line[to + c] = a ? tables[c]![v]! : 0
       }
-      out.row(line)
-    })
-  } catch {
-    return undefined
-  }
+      if (alpha) line[to + written] = a
+    }
+    out.row(line)
+  })
   return out.end()
 }

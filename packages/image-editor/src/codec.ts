@@ -680,6 +680,7 @@ async function deepBytes(
   const { runFormat } = await import('./formats/run')
   const { pixels } = doc.layers[0]!
   const { compression } = options ?? {}
+  // a worker that fails or runs out of memory: 8 bits, and the tab asks where first
   return (
     await runFormat<{ bytes: Uint8Array | undefined }>({
       op: 'encode-deep',
@@ -688,7 +689,7 @@ async function deepBytes(
       tables,
       type,
       compression,
-    })
+    }).catch(() => ({ bytes: undefined }))
   ).bytes
 }
 

@@ -278,7 +278,7 @@ export default {
   lossLayers: 'Photoshop图层',
   lossBits: '每通道超过8位的颜色深度',
   lossDeep:
-    'This image has 16 bits per channel. A PNG or TIFF keeps them while the only changes are Brightness/Contrast, Levels, Curves, Invert colors, and Temperature and tint, which are added as adjustment layers. After any other edit, saving writes 8 bits and asks where first.',
+    'This image has 16 bits per channel. A PNG or TIFF keeps them while the only changes are Brightness/Contrast, Levels, Curves, Invert colors, and Temperature and tint, which are added as adjustment layers. After any other edit, saving writes 8 bits.',
   lossCmyk: 'CMYK颜色',
   lossMetadata: 'EXIF或XMP元数据',
   lossSmartObjects: '智能对象',

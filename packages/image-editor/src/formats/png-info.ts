@@ -317,6 +317,8 @@ const SRGB_CHRM = [31270, 32900, 64000, 33000, 30000, 60000, 15000, 6000]
 /** whether a browser shows the PNG's samples as they are stored: they are sRGB, or say nothing */
 export function showsAsStored(png: Uint8Array): boolean {
   const chunks = new Map(chunksOf(png).map((c) => [c.type, c.data]))
+  // it goes before a profile: HDR and wide-gamut pictures
+  if (chunks.has('cICP')) return false
   if (chunks.has('iCCP')) {
     const profile = pngProfile(png)
     return !!profile && isRgbProfile(profile) && !profileLoss(profile).length

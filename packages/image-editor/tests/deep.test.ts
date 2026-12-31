@@ -9,6 +9,7 @@ import { adjustmentDef } from '../src/adjust/registry'
 import { autoLevels } from '../src/adjust/session.svelte'
 import { saveBytes } from '../src/codec'
 import { PictureDoc } from '../src/doc'
+import { resize } from '../src/doc-steps'
 import { deepPrint, deepTables } from '../src/formats/deep'
 import { decodeTiff, readTiff16, writeTiff16 } from '../src/formats/tiff'
 import { addAdjustmentLayer, addMask, install } from '../src/layers/model'
@@ -203,6 +204,7 @@ describe('a save of a picture opened with 16 bits a channel', () => {
     expect(deepPrint(withChunk(iccp(icc('srgb'))), pixels)).toBeDefined()
     expect(deepPrint(withChunk(iccp(icc('p3'))), pixels)).toBeUndefined()
     expect(deepPrint(withChunk(pngChunk('gAMA', [0, 1, 134, 160])), pixels)).toBeUndefined()
+    expect(deepPrint(withChunk(pngChunk('cICP', [9, 16, 0, 1])), pixels)).toBeUndefined()
     // the command line takes them as stored, and keeps the profile
     expect(deepPrint(withChunk(iccp(icc('p3'))), pixels, true)).toBeDefined()
     const doc = docOf(plain)
@@ -212,6 +214,21 @@ describe('a save of a picture opened with 16 bits a channel', () => {
       samplesOf(3).map((v) => 65535 - v),
     )
     expect((await saveBytes(doc, 'image/png', undefined, other))[24]).toBe(8)
+  })
+
+  it('has 8 bits once turned, also where no 8-bit pixel changed', () => {
+    const doc = docOf(
+      written(
+        1,
+        writePng16,
+        new Uint16Array(W * H).map((_, i) => i % 100),
+      ),
+    )
+    const { data } = doc.layers[0]!.pixels
+    resize(doc, W, H, (p) => ({ ...p, data: data.slice() }), 'flipH')
+    expect(deepTables(doc)).toBeUndefined()
+    doc.undo()
+    expect(deepTables(doc)).toBeDefined()
   })
 
   it('Auto Tone goes in as a Levels layer, and on the pixels once they have 8 bits', async () => {

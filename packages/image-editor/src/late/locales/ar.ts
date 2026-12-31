@@ -284,7 +284,7 @@ export default {
   lossLayers: 'طبقات Photoshop',
   lossBits: 'ما يزيد على 8 بت لكل قناة',
   lossDeep:
-    'This image has 16 bits per channel. A PNG or TIFF keeps them while the only changes are Brightness/Contrast, Levels, Curves, Invert colors, and Temperature and tint, which are added as adjustment layers. After any other edit, saving writes 8 bits and asks where first.',
+    'This image has 16 bits per channel. A PNG or TIFF keeps them while the only changes are Brightness/Contrast, Levels, Curves, Invert colors, and Temperature and tint, which are added as adjustment layers. After any other edit, saving writes 8 bits.',
   lossCmyk: 'ألوان CMYK',
   lossMetadata: 'بيانات EXIF أو XMP الوصفية',
   lossSmartObjects: 'الكائنات الذكية',

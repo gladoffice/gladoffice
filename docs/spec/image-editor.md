@@ -6076,15 +6076,16 @@ whole-layer step in the history (capped at 256 MB) and a working copy.
 - **The file.** `deepFile` (`src/formats/deep-file.ts`) runs in the formats worker and on the command
   line. PNG is read and written a row at a time (`@gladoffice/platform/png16`, on fflate), so 24 MP is
   never held whole; a TIFF is unpacked whole by UTIF.js. A noisy 24 MP PNG took 39 s and 165 MB on a
-  busy computer (load 50, 2026-12-31), about half of it in fflate; the page stays free meanwhile. The new file is grey where the source is
+  busy computer (load 50, 2026-12-31), about half of it in fflate; the page stays free meanwhile, and the
+  save reports every 20 s, so the shell keeps waiting. The Save As card shows no size for such a file. The new file is grey where the source is
   and no adjustment tints it, has alpha where the source has, and no colour under transparent pixels. Info, EXIF,
   XMP and a TIFF's profile go with it as in every save.
 - **Files that keep 8 bits** and are told as before (What a file holds beside the picture): an
   interlaced PNG, one with a transparent colour, a PNG whose colours the browser converts (a profile that is not
-  sRGB, or gamma and primaries that are not; on the command line, which takes the samples as stored, such a PNG keeps
+  sRGB, cICP, or gamma and primaries that are not; on the command line, which takes the samples as stored, such a PNG keeps
   16 bits and its profile), a picture turned by its EXIF or Orientation tag, a TIFF in separate planes or
-  of signed or floating samples, a picture opened scaled down, PSD and AVIF. If the samples do not
-  read to the end or are not what the editor shows (more than 3 levels apart), the save has 8 bits.
+  of signed or floating samples, a picture opened scaled down or since cropped, turned or flipped, PSD and AVIF. If the samples do not
+  read to the end or are not what the editor shows (more than 3 levels apart), or the worker fails, the save has 8 bits and the tab asks where first.
 - **In the tab.** The notice on opening says which edits keep the 16 bits (`lossDeep`), and the
   first Save does not ask where. The edit that ends them makes the next Save ask (`onSaveAsFirst`; not in a linked tab), and so
   does a tab restored from a recovery copy that has not got them. On such a
@@ -6099,7 +6100,8 @@ channels reads back sample for sample`, `a TIFF with its low byte first, white a
 as it looks`, `a PNG cut short is not read to its end`, `without an edit of its pixels keeps every sample, also
 from PNG to TIFF`, `takes adjustment layers at 16 bits, and at 8 bits the layer shows the same`, `has 8 bits
 after an edit of the pixels, a mask, another layer or adjustment, and 16 again after undo`, `has 8 bits where the
-browser converts the colours, and where the samples are not those shown`, `Auto Tone goes in as a
+browser converts the colours, and where the samples are not those shown`, `has 8 bits once turned, also
+where no 8-bit pixel changed`, `Auto Tone goes in as a
 Levels layer, and on the pixels once they have 8 bits`, `keeps no colour under transparent pixels`; (`tests/open-notices.test.ts`): `a file of 16 bits a channel keeps them under an adjustment, and
 an edit that ends them asks where`; (`packages/cli/tests/image-losses.test.ts`): `image apply keeps 16 bits a
 channel under adjustment layers, in place and as TIFF`.

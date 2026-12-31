@@ -44,8 +44,12 @@ export function deepPrint(file: Uint8Array, pixels: Pixels, stored = false): str
  * what the layers above the opened picture make of its samples, or none where a save has 8 bits:
  * its pixels changed, or anything lies above them but adjustments of single channels
  */
-export function deepTables(doc: Pick<PictureDoc, 'layers' | 'deep'>): Tables16 | undefined {
+export function deepTables(
+  doc: Pick<PictureDoc, 'layers' | 'deep' | 'moved'>,
+): Tables16 | undefined {
   const [base, ...above] = doc.layers as readonly Layer[]
+  // turned or flipped, a picture of few levels can have the same 8-bit pixels and not the same samples
+  if (doc.moved) return undefined
   if (!doc.deep || !base?.visible || base.opacity < 1 || base.text || base.outside) return undefined
   if (isAdvanced([base])) return undefined
   const tables = [0, 1, 2].map(() => Float64Array.from({ length: 65536 }, (_, v) => v / 257))

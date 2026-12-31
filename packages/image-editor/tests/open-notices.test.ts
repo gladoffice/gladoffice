@@ -162,7 +162,14 @@ describe('opening notices', () => {
     // Image › Invert colors goes in as a layer
     await press('i', { ctrlKey: true })
     await vi.waitFor(() => expect(context.onDirty).toHaveBeenCalledWith(true))
-    const saved = await handle.save()
+    const beat = vi.spyOn(globalThis, 'setInterval')
+    const onProgress = vi.fn()
+    const saved = await handle.save({ onProgress })
+    // the shell drops a save that says nothing for 120 s
+    const alive = beat.mock.calls.find(([, ms]) => ms === 20_000)![0] as () => void
+    beat.mockRestore()
+    alive()
+    expect(onProgress).toHaveBeenCalled()
     expect(saved.bytes[24]).toBe(16)
     // its recovery copy keeps the layers and not the 16 bits: a restored tab asks
     expect(await handle.save({ background: true })).toMatchObject({ saveAsFirst: 'opened' })
