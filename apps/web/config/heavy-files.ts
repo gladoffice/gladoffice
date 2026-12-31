@@ -3,7 +3,7 @@
 // @gladoffice/heavy-files): Remove Background's, the AI fill's and Smart Upscale & Enhance's models (cutout/<hash>/), the one onnxruntime-web
 // runtime (ort/<hash>/) and speech's model, voices and G2P data (tts/<hash>/, gzipped; absent
 // when packages/tts/files/ is empty, and then speech reports "not available"). Speech to text's
-// models are downloaded on their own (modelDownloads).
+// and the offline translation's models are downloaded on their own (modelDownloads).
 import { existsSync, readdirSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import {
@@ -73,19 +73,20 @@ function packageFiles(name: string): Record<string, string> {
 }
 
 /**
- * Speech to text's files as they are served (docs/spec/stt.md, 3): gzipped in the pack, named
- * without `.gz`, which a host would announce as an encoding and the browser unpack
+ * The files of speech to text and of the offline translation as they are served (docs/spec/stt.md,
+ * 3; translate-offline.md): gzipped in the pack, named without `.gz`, which a host would announce
+ * as an encoding and the browser unpack
  */
-const sttModels = () =>
+const gzippedModels = (name: 'stt' | 'translate') =>
   Object.fromEntries(
-    Object.entries(packageFiles('stt')).map(([name, path]) => [
-      `stt/${name.replace(/\.gz$/, '')}`,
+    Object.entries(packageFiles(name)).map(([file, path]) => [
+      `${name}/${file.replace(/\.gz$/, '')}`,
       path,
     ]),
   )
 
 /**
- * Colorize's, Smart Denoise's (APP_DOWNLOADS) and speech to text's models, each at `models/<its SHA-256>/`, which
+ * Colorize's, Smart Denoise's (APP_DOWNLOADS), speech to text's and the offline translation's models, each at `models/<its SHA-256>/`, which
  * every deploy serves while the model is unchanged and the desktop and mobile apps, which do not
  * carry them, download from our site (docs/spec/desktop.md, What the app carries); their pieces'
  * sizes and SHA-256 are in the models' folder (`downloads.json`)
@@ -93,7 +94,8 @@ const sttModels = () =>
 export const modelDownloads = modelFiles(() => ({
   ...(colorizeShipped ? { [COLORIZE_MODEL_FILE]: colorizeModel } : {}),
   ...(denoiseShipped ? { [DENOISE_MODEL_FILE]: denoiseModel } : {}),
-  ...sttModels(),
+  ...gzippedModels('stt'),
+  ...gzippedModels('translate'),
 }))
 
 export const cutoutFiles = heavyFolder(

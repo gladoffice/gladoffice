@@ -7,38 +7,16 @@ import { modelFolder, modelsSite, ortFolder } from '@gladoffice/cutout/folder'
 import { missingPieces, readDownloads, storedAll } from '@gladoffice/heavy-files'
 import { filesInApp } from '@gladoffice/heavy-files/in-app'
 import { readOrt, RUNTIMES, runtimeBytes } from '@gladoffice/heavy-files/ort'
-import type { SttAvailability, SttModel, Transcriber, Transcript } from './api'
+import { workerClient } from '@gladoffice/heavy-files/worker-client'
+import type { SttAvailability, SttModel, SttProgress, Transcriber, Transcript } from './api'
 import { listedName, neededFiles } from './model'
 import type { SttReply, SttRequest } from './protocol'
 
-let worker: Worker | null = null
-/** a WebAssembly runtime that crashed stays broken: the next request starts a new worker */
-let broken = false
-let next = 0
-const listeners = new Map<number, (reply: SttReply) => void>()
-
-function start(): Worker {
-  if (worker) return worker
-  worker = new Worker(new URL('./worker.ts', import.meta.url), {
-    type: 'module',
-    name: 'transcription',
-  })
-  worker.onmessage = (event: MessageEvent<SttReply>) => listeners.get(event.data.id)?.(event.data)
-  worker.onerror = (event) => {
-    for (const [id, listen] of listeners)
-      listen({ type: 'error', id, message: event.message || 'The transcription worker failed' })
-    stop()
-  }
-  return worker
-}
-
-function stop() {
-  worker?.terminate()
-  worker = null
-  broken = false
-}
-
-const abortError = () => new DOMException('Cancelled', 'AbortError')
+const ask = workerClient<SttProgress, SttReply>(
+  () =>
+    new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'transcription' }),
+  'The transcription worker failed',
+)
 
 export const transcriber: Transcriber = {
   async availability(model: SttModel = 'base'): Promise<SttAvailability> {
@@ -57,42 +35,15 @@ export const transcriber: Transcriber = {
     return { state: 'download', bytes }
   },
 
-  transcribe(request, { signal, onProgress } = {}): Promise<Transcript> {
-    if (signal?.aborted) return Promise.reject(abortError())
-    const id = ++next
-    return new Promise<Transcript>((resolve, reject) => {
-      const done = () => {
-        signal?.removeEventListener('abort', onAbort)
-        listeners.delete(id)
-        if (broken && !listeners.size) stop()
-      }
-      const onAbort = () => {
-        worker?.postMessage({ type: 'cancel', id } satisfies SttRequest)
-        done()
-        reject(abortError())
-      }
-      signal?.addEventListener('abort', onAbort, { once: true })
-      listeners.set(id, (reply) => {
-        if (reply.type === 'progress') {
-          onProgress?.(reply.progress)
-          return
-        }
-        if (reply.type === 'error' && reply.message !== 'AbortError') broken = true
-        done()
-        if (reply.type === 'result') return resolve(reply.transcript)
-        if (reply.message === 'AbortError') return reject(abortError())
-        reject(new Error(reply.message))
-      })
-      const message: SttRequest = {
-        type: 'transcribe',
-        id,
-        request,
-        folder: modelFolder(),
-        site: modelsSite(),
-        ort: ortFolder(),
-      }
-      // transferred: an hour is 230 MB, and the caller hands it over (api.ts)
-      start().postMessage(message, [request.audio.buffer])
-    })
+  async transcribe(request, options = {}): Promise<Transcript> {
+    const message = {
+      type: 'transcribe',
+      request,
+      folder: modelFolder(),
+      site: modelsSite(),
+      ort: ortFolder(),
+    } satisfies Omit<Extract<SttRequest, { type: 'transcribe' }>, 'id'>
+    // transferred: an hour is 230 MB, and the caller hands it over (api.ts)
+    return (await ask(message, { ...options, transfer: [request.audio.buffer] })).transcript
   },
 }

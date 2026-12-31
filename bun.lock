@@ -1552,6 +1552,20 @@
         "vitest": "^4.1.12",
       },
     },
+    "packages/translate": {
+      "name": "@gladoffice/translate",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/cutout": "*",
+        "@gladoffice/heavy-files": "*",
+        "@gladoffice/i18n": "*",
+      },
+      "devDependencies": {
+        "@types/node": "^24.10.1",
+        "typescript": "~6.0.3",
+        "vitest": "^4.1.12",
+      },
+    },
     "packages/tts": {
       "name": "@gladoffice/tts",
       "version": "0.1.0",
@@ -2378,6 +2392,8 @@
     "@gladoffice/templates": ["@gladoffice/templates@workspace:packages/templates"],
 
     "@gladoffice/trace-wasm": ["@gladoffice/trace-wasm@workspace:packages/trace-wasm"],
+
+    "@gladoffice/translate": ["@gladoffice/translate@workspace:packages/translate"],
 
     "@gladoffice/tts": ["@gladoffice/tts@workspace:packages/tts"],
 

@@ -919,6 +919,20 @@ keep_io_types=True)`, so inputs and outputs stay float32 (2026-11-02). Compared 
 - The pack holds every model and data file gzipped (`<name>.gz`, level 9); the build cuts them into
   pieces of at most 20 MiB under `models/<sha>/` (docs/spec/stt.md, 3).
 
+## Offline translation files (packages/translate/files, the `translate` pack)
+
+- `engine.wasm` and the forty folders `<from>-<to>/` (`model.bin`, `lex.bin`, `vocab.spm`, or
+  `srcvocab.spm` and `trgvocab.spm`): Mozilla's Bergamot engine v0.6.0 and its translation models
+  as Firefox downloads them, MPL-2.0 (`LICENSE-mozilla-translations.txt`, from
+  https://github.com/mozilla/translations), taken on 2026-12-31 from Mozilla's Remote Settings
+  collections `translations-wasm-v2` and `translations-models-v2`. The address, size and SHA-256 of
+  each file as unpacked are in `tools/translate/models.json`, against which
+  `tools/translate/fetch.mjs` checks them.
+- Unmodified but for the packing: Mozilla's Zstandard replaced by gzip (`<name>.gz`). The build cuts
+  them into pieces of at most 20 MiB under `models/<sha>/` (docs/spec/translate-offline.md, Files).
+- `packages/translate/src/vendor/bergamot/` (in git): the engine's script from Firefox, two lines
+  changed; its README has the source and the changes.
+
 ## Image editor AI fill model (the `inpaint` pack, packages/cutout/inpaint; licence in packages/cutout/assets/inpaint)
 
 - `migan_pipeline_fp16.onnx` (14,225,979 bytes, sha256

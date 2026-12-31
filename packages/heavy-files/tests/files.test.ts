@@ -67,10 +67,9 @@ describe('heavy file folders', () => {
       return join(dir, name)
     })
     const models = modelFiles(() => ({ 'stt/base/a.onnx': base!, 'stt/small/a.onnx': small! }))
-    expect([...models.dev.served()].map(([name, bytes]) => [name, String(bytes)])).toEqual([
-      ['stt/base/a.onnx', 'base'],
-      ['stt/small/a.onnx', 'small'],
-    ])
+    expect(String(models.dev.served().get('stt/base/a.onnx'))).toBe('base')
+    expect(String(models.dev.served().get('stt/small/a.onnx'))).toBe('small')
+    expect(models.dev.served().get('a.onnx')).toBeUndefined()
   })
 
   it('a folder with nothing to serve is empty and writes nothing', () => {

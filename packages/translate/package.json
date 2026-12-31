@@ -1,0 +1,27 @@
+{
+  "name": "@gladoffice/translate",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "Translation on the device (Bergamot with Mozilla's models): routes by way of English, marks kept, language detection, the browser's worker and Node; no UI",
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client.ts",
+    "./node": "./src/node.ts"
+  },
+  "scripts": {
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@gladoffice/cutout": "*",
+    "@gladoffice/heavy-files": "*",
+    "@gladoffice/i18n": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.12"
+  }
+}

@@ -63,6 +63,8 @@ export const FOLDERS = {
   tts: 'packages/tts/files/',
   // speech to text: the Whisper and VAD models, gzipped (docs/spec/stt.md, 3)
   stt: 'packages/stt/files/',
+  // translation on the device: the engine and its models, gzipped (docs/spec/translate-offline.md)
+  translate: 'packages/translate/files/',
   // the image editor's AI fill model (docs/spec/image-editor.md, Content-aware fill, AI mode)
   inpaint: 'packages/cutout/inpaint/',
   // the image editor's Colorize model (docs/spec/image-editor.md, Colorize)

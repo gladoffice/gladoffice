@@ -36,6 +36,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [cloud-storage.md](cloud-storage.md)           | Google Drive (Beta): sign-in, open, save back, conflicts; absent without a client id                              |
 | [fly-through.md](fly-through.md)               | Shared scenes and camera stops for decks, videos and websites, six kinds, editing and exports                     |
 | [tts.md](tts.md)                               | Offline text to speech: Kokoro v1.1-zh, Chinese and English G2P, Voice lane narration, Insert speech, `tts` op    |
+| [translate-offline.md](translate-offline.md)   | Translation on the device: Bergamot with Mozilla's models in Translate document and `gladoffice translate`        |
 | [stt.md](stt.md)                               | Speech to text on the device: Whisper with Silero VAD, Transcribe speech to captions, `transcribe` CLI and MCP    |
 | [living-photo.md](living-photo.md)             | Living Photo (Alpha, `FEATURE_LIVING`): a photo that loops (water, clouds, glow), masks, export                   |
 | [svg-editor.md](svg-editor.md)                 | The SVG editor (Beta, `beta` branch): shell, file format, animation, exports, look                                |

@@ -101,7 +101,8 @@ export function heavyFolder(
  * SHA-256; an app carries it in its own build, so it never takes either from the site.
  */
 export function modelFiles(sources: () => Record<string, string>) {
-  let pieces: Map<string, { piece: Piece; bytes: Uint8Array }[]> | undefined
+  // the bytes are read when they are written or asked for: the models are over a gigabyte
+  let pieces: Map<string, { piece: Piece; read: () => Uint8Array }[]> | undefined
   const all = () => {
     if (pieces) return pieces
     pieces = new Map()
@@ -115,7 +116,7 @@ export function modelFiles(sources: () => Record<string, string>) {
       pieces.set(
         name,
         cuts.map((bytes, i) => ({
-          bytes,
+          read: () => readFileSync(file).subarray(i * PIECE_BYTES, (i + 1) * PIECE_BYTES),
           piece: {
             url: urls[i]!,
             size: bytes.length,
@@ -134,19 +135,20 @@ export function modelFiles(sources: () => Record<string, string>) {
     /** as a folder for the dev server: `/models/<hash>/<piece>` */
     dev: {
       path: 'models',
-      served: () =>
-        new Map(
-          // the name after `models/<hash>/`, which may have folders of its own
+      served: () => ({
+        // the name after `models/<hash>/`, which may have folders of its own
+        get: (name: string) =>
           [...all().values()]
             .flat()
-            .map((p) => [p.piece.url.split('/').slice(2).join('/'), p.bytes]),
-        ),
-    } as Pick<HeavyFolder, 'path' | 'served'>,
+            .find((p) => p.piece.url.split('/').slice(2).join('/') === name)
+            ?.read(),
+      }),
+    },
     write(outDir: string): number {
       let count = 0
-      for (const { piece, bytes } of [...all().values()].flat()) {
+      for (const { piece, read } of [...all().values()].flat()) {
         mkdirSync(dirname(join(outDir, piece.url)), { recursive: true })
-        writeFileSync(join(outDir, piece.url), bytes)
+        writeFileSync(join(outDir, piece.url), read())
         count++
       }
       return count
@@ -170,7 +172,9 @@ const TYPES: Record<string, string> = {
 }
 
 /** the dev server answers `/<path>/<any>/<file>` from each folder's sources */
-export function heavyDevFiles(folders: readonly Pick<HeavyFolder, 'path' | 'served'>[]): Plugin {
+export function heavyDevFiles(
+  folders: readonly { path: string; served(): { get(name: string): Uint8Array | undefined } }[],
+): Plugin {
   return {
     name: 'gladoffice-heavy-files',
     apply: 'serve',

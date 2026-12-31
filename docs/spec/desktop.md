@@ -21,18 +21,19 @@ The app carries the web build (`dist/`, inside `app.asar`, served as `app://glad
 made by `node scripts/app-web.mjs --desktop` (`apps/desktop/scripts/app-web.mjs`), the same
 script the mobile app builds with:
 
-| Part                                                                                                                           | Where it comes from                                                           |
-| ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| The shell, every editor and viewer, their WASM engines and PDF data                                                            | in the app                                                                    |
-| The office converter (LibreOffice, `convert/`: Writer, Calc, Impress)                                                          | in the app; the build takes it from `GLADOFFICE_CONVERT_DIR`                  |
-| OCR language data, all 21 languages (`pdf/tessdata/`)                                                                          | in the app                                                                    |
-| Remove Background's model and the image editor's AI fill model, MI-GAN, and Smart Upscale & Enhance's, Real-ESRGAN (`cutout/`) | in the app (AI fill only when the `inpaint` pack was there at build)          |
-| The image editor's Colorize model (DDColor tiny, 135 MB) and Smart Denoise model (NAFNet, 59 MB)                               | on first use, from `gladoffice.com/models/<sha>/`, checked, then kept         |
-| Speech to text's Whisper models (base 70 MB, small 191 MB; [stt.md](stt.md), 3)                                                | on first use, from `gladoffice.com/models/<sha>/`, checked, then kept         |
-| Speech's model, its twelve voices and the G2P data (`tts/`)                                                                    | in the app (when the `tts` pack was there at build)                           |
-| The onnxruntime-web runtime shared by those models and speech (`ort/`)                                                         | in the app                                                                    |
-| Templates, their pictures, the image library                                                                                   | on use, from `tmpl0`, `img0`, `img1` and `img2.gladoffice.com`, as on the web |
-| GladOffice fonts                                                                                                               | on use, from `font0` and `font1.gladoffice.com`, as on the web                |
+| Part                                                                                                                               | Where it comes from                                                           |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| The shell, every editor and viewer, their WASM engines and PDF data                                                                | in the app                                                                    |
+| The office converter (LibreOffice, `convert/`: Writer, Calc, Impress)                                                              | in the app; the build takes it from `GLADOFFICE_CONVERT_DIR`                  |
+| OCR language data, all 21 languages (`pdf/tessdata/`)                                                                              | in the app                                                                    |
+| Remove Background's model and the image editor's AI fill model, MI-GAN, and Smart Upscale & Enhance's, Real-ESRGAN (`cutout/`)     | in the app (AI fill only when the `inpaint` pack was there at build)          |
+| The image editor's Colorize model (DDColor tiny, 135 MB) and Smart Denoise model (NAFNet, 59 MB)                                   | on first use, from `gladoffice.com/models/<sha>/`, checked, then kept         |
+| The offline translation's engine and models (16 to 77 MB a pair of languages; [translate-offline.md](translate-offline.md), Files) | on first use, from `gladoffice.com/models/<sha>/`, checked, then kept         |
+| Speech to text's Whisper models (base 70 MB, small 191 MB; [stt.md](stt.md), 3)                                                    | on first use, from `gladoffice.com/models/<sha>/`, checked, then kept         |
+| Speech's model, its twelve voices and the G2P data (`tts/`)                                                                        | in the app (when the `tts` pack was there at build)                           |
+| The onnxruntime-web runtime shared by those models and speech (`ort/`)                                                             | in the app                                                                    |
+| Templates, their pictures, the image library                                                                                       | on use, from `tmpl0`, `img0`, `img1` and `img2.gladoffice.com`, as on the web |
+| GladOffice fonts                                                                                                                   | on use, from `font0` and `font1.gladoffice.com`, as on the web                |
 
 - **A release holds every pack** (decision 2026-12-23): after the app's web build,
   `desktop-release.yml` runs `node tools/check-web-build/packs.mjs dist`, the web release's pack

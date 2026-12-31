@@ -638,6 +638,17 @@ collected from the internet; the data is not published. Chinese results are put 
 with character tables from OpenCC (https://github.com/BYVoid/OpenCC, Apache License 2.0). The
 models are downloaded from our own site on first use.
 
+### Offline translation engine and models
+
+Translate document on the device and `gladoffice translate` (`packages/translate`) run the Bergamot
+translation engine and the Firefox Translations models by Mozilla
+(https://github.com/mozilla/translations, Mozilla Public License 2.0, where the source is),
+unmodified but for the packing (`ASSET-MODIFICATIONS.md`), with the engine's script from Firefox
+(https://github.com/mozilla-firefox/firefox, MPL-2.0), of which two lines are changed; the changed
+file is in our repository (`packages/translate/src/vendor/bergamot`). The engine builds on Marian
+(https://github.com/marian-nmt/marian-dev, MIT) and Google's SentencePiece (Apache License 2.0).
+The models are downloaded from our own site on first use.
+
 ### Desktop AI inference
 
 The desktop app (`apps/desktop`) runs the same models natively with ONNX Runtime 1.28.3

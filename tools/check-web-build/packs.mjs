@@ -85,8 +85,9 @@ function fetchCommand(groups) {
     : `\`${command}\` (with \`--from <dir>\` for a local copy of the release packs)`
 }
 
-/** the name the build lists a speech-to-text file under (apps/web/config/heavy-files.ts) */
-const sttDownload = (rel) => rel.replace('packages/stt/files/', 'stt/').replace(/\.gz$/, '')
+/** the name the build lists a gzipped model under (apps/web/config/heavy-files.ts) */
+const gzippedDownload = (rel) =>
+  rel.replace(/^packages\/(\w+)\/files\//, '$1/').replace(/\.gz$/, '')
 
 /** the names of the models the build lists as downloaded on their own */
 function downloadedModels(dist) {
@@ -168,15 +169,19 @@ export function packedCopyErrors({ dist, report, pins, deploy = false }) {
     errors.push(
       `The build lacks Smart Denoise's model (dist/cutout/<hash>/downloads.json), which packs.json pins. Run ${fetchCommand(['denoise'])} and rebuild.`,
     )
-  if (
-    deploy &&
-    pinnedIn('packages/stt/files/').some(
-      (rel) => rel.endsWith('.gz') && !downloads.has(sttDownload(rel)),
+  for (const [group, what] of [
+    ['stt', "speech to text's"],
+    ['translate', "the offline translation's"],
+  ])
+    if (
+      deploy &&
+      pinnedIn(`packages/${group}/files/`).some(
+        (rel) => rel.endsWith('.gz') && !downloads.has(gzippedDownload(rel)),
+      )
     )
-  )
-    errors.push(
-      `The build lacks speech to text's models (dist/cutout/<hash>/downloads.json), which packs.json pins. Run ${fetchCommand(['stt'])} and rebuild.`,
-    )
+      errors.push(
+        `The build lacks ${what} models (dist/cutout/<hash>/downloads.json), which packs.json pins. Run ${fetchCommand([group])} and rebuild.`,
+      )
   const fix = () => `Run ${fetchCommand([...groups].filter(Boolean))} and rebuild.`
   if (differ.length)
     errors.push(
