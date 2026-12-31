@@ -813,8 +813,9 @@ extensions left to right and points the conversion arrow at the target` (2026-11
 ## Search engines
 
 - **Head.** `<title>`, description, canonical, Open Graph (`og:type` `website`, site name,
-  title, description, url, locale and the alternates of the translated languages), a Twitter
-  `summary` card. `og:image` is the main site's share picture (`OG_IMAGE`) until the site
+  title, description, url and locale), a Twitter `summary` card, which takes its title and
+  description from the Open Graph ones. The other languages are named by the `hreflang` links
+  only: `og:locale:alternate` was 1.2 KB of every page (Page weight). `og:image` is the main site's share picture (`OG_IMAGE`) until the site
   draws its own (coming).
 - **JSON-LD**, one `@graph` per page, `<` escaped: `BreadcrumbList` on every page. App:
   `SoftwareApplication` (`applicationCategory`, `operatingSystem` "Web browser", `offers`
@@ -888,7 +889,11 @@ budget` checks the built site when it is there. The 100 KB line holds for the En
   (`<!--[-->`, `<!---->`: the Help pages never hydrate the chrome). That took it to 394
   MB; then (owner decision, 2026-11-17) the icon sheet that every page carried inline (68 MB
   over the site) became the one cached icon file (Icons), and the sitemaps lost their
-  per-language alternate links (13 MB; Search engines). The chrome itself is
+  per-language alternate links (13 MB; Search engines). On 2026-12-31 the site had 7,141 pages
+  and 409 MB; the inline head scripts (the theme, today's style) are now minified, in the
+  style site and the docs too (`scriptCode`, `apps/web/config/inline-script.ts`; the static
+  pages keep theirs as written, because their policy names the hashes), GitHub's mark is one
+  path like the wordmark, and the head's repeated tags are gone (Search engines). The chrome itself is
   shared with the style site and changes there. Test: `the logo wordmark is drawn once and
 the page script is one cached file`.
 - **Headers.** Its own Worker serves only the Help pages, so `_headers` has one

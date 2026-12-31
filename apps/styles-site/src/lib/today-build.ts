@@ -6,6 +6,7 @@
  * head from the same data, so both name the same theme sheets.
  */
 import { createHash } from 'node:crypto'
+import { minifyScript } from '@gladoffice/web/config/inline-script'
 import { calendarData, movableDays, themeSheet, todayHead } from './today.mjs'
 import { SITE_LANGS, type SiteData, type Style } from './types'
 import { site } from './urls'
@@ -58,14 +59,16 @@ export function buildToday(
     const path = `${folder}/${occasion.date.replace('-', '')}.css`
     if (!files.has(path)) files.set(path, sheets.get(occasion.id)!)
   }
-  const head = todayHead({
-    b: site(`t/${folder}/`),
-    m: movableDays(
-      movable,
-      occasions.filter((x) => !x.date).map((x) => x.id),
-      o.years,
-    ),
-  })
+  const head = minifyScript(
+    todayHead({
+      b: site(`t/${folder}/`),
+      m: movableDays(
+        movable,
+        occasions.filter((x) => !x.date).map((x) => x.id),
+        o.years,
+      ),
+    }),
+  )
   const dates = calendarData(movable)
   for (const lang of SITE_LANGS) {
     const body = `${JSON.stringify({
