@@ -363,6 +363,16 @@ export function openPages(
     return Math.max(Math.min(blocks[bi].top, top), lastRegion().entries.at(-1)!.y)
   }
 
+  const startOf = (page: SlicedPage) => page.regions[0].entries[0].y
+  /** whether a page before the open one shows the flow from `top` to `bottom` whole, and in it the
+   *  table before block `bi` */
+  const passed = (bi: number, top: number, bottom: number) => {
+    let i = pages.length - 1
+    while (i > 0 && top < startOf(pages[i]) - 0.01) i--
+    if (i === pages.length - 1 || pages[i].hides.includes(bi - 1)) return false
+    return bottom <= startOf(pages[i + 1]) + 0.01
+  }
+
   if (resume?.continued) midPageStart.set(resume.section, -Infinity)
   openPage(resume?.y ?? 0, first)
 
@@ -396,6 +406,7 @@ export function openPages(
     breakY: (y: number) => Math.max(y, s.boxBottom, s.pageStart),
     pageY,
     textTop,
+    passed,
     /** the height of the region above the footnotes */
     limit: () => s.contentH - footPx(0) - s.regionTop,
     /** the open page holds a floating table or picture */
@@ -474,7 +485,6 @@ export function openPages(
       while (s.waiting.length > 0 && !runaway) openPage(end, lastPage().section)
       closePage(end)
       // a table beside one that is cut stands on a later page than in the flow
-      const startOf = (page: SlicedPage) => page.regions[0].entries[0].y
       pages.forEach(({ portions }, i) => {
         for (const { block, from } of portions)
           for (let j = i; j > 0 && from < startOf(pages[j]) - 0.5; j--)

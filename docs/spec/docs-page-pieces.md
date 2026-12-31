@@ -34,8 +34,9 @@ repeated header, these had no right answer:
   section of columns they are pieces of their column.
 - **`hides`**: the blocks whose floating tables the text's window leaves out, because a piece
   shows them: on the page of the piece and on every later one the table still reaches in the flow.
-  Of two floating tables side by side, the second may stand on a later page than in the flow, as the
-  first is cut before it: then the pages it has in the flow leave it out too.
+  Of two floating tables side by side, the second stays beside the first when that page has it whole
+  and it has no footnotes. A longer one begins on the page the first ends on, later than in the flow:
+  then the pages it has in the flow leave it out too.
 
 On the canvas the header is repeated inside the table, which so reaches further down beside the
 text. Where that header is not drawn, in the measured flow and the preview's copies, a margin of its
@@ -110,6 +111,12 @@ uses the height without it (`domHeight`).
 - A floating table in columns is laid out again from its first row, not from the row that opened the
   page. After half of the turns a document may take, no page is laid out again, and a footnote of a
   later column then begins on the next page.
+- Of two floating tables side by side that both go on over pages, the canvas cuts only the first, at
+  the page ends of both; print, preview and PDF show each row once, the second table from the page on
+  which the first ends.
+- Two rare cases of the random documents, about one in 100,000 each, without a loss: a floating table
+  of one row is cut on a first page that is lower than the next, which would hold it; the note of a
+  row's second cell begins a page after its mark when a note of the first cell fills the page.
 - In a section of columns a floating table that is placed from the margin or the page, not from the
   text, stands as far from the edge of its column: a part in the second column may lie beside the paper.
 - Endnotes in columns of different widths are measured in the narrowest; on the canvas itself they
@@ -166,6 +173,8 @@ smallest document that still fails. After a change of the slicer run many more:
 - `text beside a floating table leaves the room of its footnotes`
 - `a footnote without room goes on on the next page after its last line that fits`
 - `a footnote longer than a page takes pages of its own`
+- `a short floating table beside one that is cut stays on the page they begin on`
+- `a long one goes on beside it from the next page, and is shown once`
 - `only the pages with a mark keep room for the separator`
 - `a row longer than a page whose footnotes fill one ends`
 - `the space after a paragraph takes no room from its footnote`

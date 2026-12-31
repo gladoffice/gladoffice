@@ -258,6 +258,21 @@ describe('footnotes', () => {
     expect(faultsOf(blocks, slices)).toEqual([])
   })
 
+  it('a short floating table beside one that is cut stays on the page they begin on', () => {
+    const long = { ...table(Array(6).fill(100)), top: 100 }
+    const short = { ...table([100]), top: 100 }
+    const slices = computeSectionedSlicesF2([lines(5), long, short, lines(3)], GEOMS, 700, {})
+    expect(slices[0].hides).toBeUndefined()
+    expect(slices[1].tables?.map(({ block }) => block)).toEqual([1])
+  })
+
+  it('a long one goes on beside it from the next page, and is shown once', () => {
+    const long = () => ({ ...table(Array(6).fill(100)), top: 100 })
+    const slices = computeSectionedSlicesF2([lines(5), long(), long(), lines(3)], GEOMS, 700, {})
+    expect(slices[0].hides).toEqual([2])
+    expect(slices[1].tables?.map(({ block }) => block)).toEqual([1, 2])
+  })
+
   it('only the pages with a mark keep room for the separator', () => {
     const rows = Array(40).fill(50)
     const blocks = [table(rows, [30], 0, false)]

@@ -30,6 +30,9 @@ export function placeFloat(
   const { s } = flow
   const notes = blockNotes(block, bi)
   const blockH = block.height - heightOf(notes)
+  // beside a table that is cut it stays where the flow has it, if it needs nothing more of that page
+  const free = !notes.length && block.pageRelVyPx === undefined && s.colCount === 1
+  if (free && flow.passed(bi, block.top, block.top + blockH)) return
   // the preview draws no pieces in the columns of vertical text
   const pieces = !vertical || s.colCount === 1
   const flowing =
