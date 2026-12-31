@@ -1114,8 +1114,6 @@ export interface ChartElement extends ElementBase, Described {
 export interface MediaElement extends ElementBase {
   type: 'media'
   kind: 'video' | 'audio'
-  /** only on the clips of a deck on its way to PowerPoint (export/pptx-clips.ts): no file keeps it */
-  alt?: string
   /** the media bytes, as a data or blob URL */
   src: string
   mimeType: string
