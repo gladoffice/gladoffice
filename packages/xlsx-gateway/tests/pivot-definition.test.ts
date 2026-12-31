@@ -88,6 +88,14 @@ it.each(Object.keys(specs))('what a refresh finds is kept by a new PivotTable: %
   expect(reopened(kept)).toEqual(definition)
 })
 
+it('a field counted by its own members is laid out and a value too', () => {
+  const made = add({ rowFields: ['Rep'], values: [{ field: 'Rep', agg: 'count' }] })
+  const addition = { ...made, worksheetPath: '', sourceSheetName: 'Data' }
+  expect(buildPivotTableXml(1, addition)).toContain(
+    '<pivotField axis="axisRow" dataField="1" showAll="0">',
+  )
+})
+
 it('a field of dates keeps its number format and its days', () => {
   const { definition, height } = buildPivotLayout(
     GRID,

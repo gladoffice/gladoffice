@@ -32,7 +32,7 @@ import { pivotNumberFormats } from '../glad/pivot-parts'
 import { cellStringText, sharedStringTexts } from '@gladoffice/ooxml-repair/shared-strings'
 import { GLAD } from '../glad/switch'
 import { workbookDate1904 } from '../glad/xlsx-workbook-xml'
-import { WRITES_VALUES, type PivotSharedItem } from './xlsx-pivot'
+import { setPivotRefreshOnLoad, WRITES_VALUES, type PivotSharedItem } from './xlsx-pivot'
 
 /// Persists pivots created in the editor as native OOXML parts: a cache
 /// definition with real sharedItems + records derived from the source range,
@@ -260,9 +260,11 @@ export async function applyPivotAdditions(
 
     // Read actual source data so the cache is pre-populated and LibreOffice /
     // WPS can display the correct values without a manual refresh.
-    const sourceRows = await readSourceRows(pkg, addition)
-
-    const recordsXml = buildCacheRecordsXml(sourceRows, addition)
+    const read = await readSourceRows(pkg, addition)
+    // a source changed since the layout has values that no member stands for: Excel reads it again
+    const listed = buildCacheRecordsXml(read, addition)
+    const sourceRows = listed === undefined ? [] : read
+    const recordsXml = listed ?? buildCacheRecordsXml([], addition)!
     const recordCount = sourceRows.length
 
     const recordsPath = await allocatePartPath(pkg, 'xl/pivotCache/pivotCacheRecords', '.xml')
@@ -278,17 +280,15 @@ export async function applyPivotAdditions(
       relativeTarget(cachePath, recordsPath),
     )
     touchedEntries.add(relsPathFor(cachePath))
-    pkg.add(
-      cachePath,
-      buildCacheDefinitionXml(
-        recordsRelId,
-        addition,
-        recordCount,
-        numberFormats.customNumFmtId,
-        workbookDate1904(workbookXml),
-        sourceRows,
-      ),
+    const cacheXml = buildCacheDefinitionXml(
+      recordsRelId,
+      addition,
+      recordCount,
+      numberFormats.customNumFmtId,
+      workbookDate1904(workbookXml),
+      sourceRows,
     )
+    pkg.add(cachePath, recordCount === 0 ? setPivotRefreshOnLoad(cacheXml) : cacheXml)
     touchedEntries.add(cachePath)
     await registerContentTypeOverride(pkg, cachePath, PIVOT_CACHE_CONTENT_TYPE, touchedEntries)
 
@@ -457,7 +457,8 @@ function recordValue(value: SourceValue): string | number | null {
   return Number.isFinite(n) ? n : String(value)
 }
 
-/// Build the pivotCacheRecords XML from raw source rows.
+/// Build the pivotCacheRecords XML from raw source rows; undefined when a dimension field has a
+/// value that is not in its sharedItems.
 /// Each <r> element has one child per cacheField:
 ///   - dimension fields (rowFieldIndices, columnFieldIndex): <x v="N"/> (sharedItems index)
 ///   - numeric value fields: <n v="V"/>
@@ -466,7 +467,7 @@ function recordValue(value: SourceValue): string | number | null {
 function buildCacheRecordsXml(
   sourceRows: readonly SourceValue[][],
   addition: PivotAddition,
-): string {
+): string | undefined {
   if (sourceRows.length === 0) {
     return (
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
@@ -510,6 +511,7 @@ function buildCacheRecordsXml(
     groupingByField.set(fieldIndex, grouping)
   }
 
+  let unlisted = false
   const records = sourceRows
     .map((row) => {
       const cells = row.map((value, colOffset) => {
@@ -517,9 +519,7 @@ function buildCacheRecordsXml(
           const lookup = sharedItemsByField.get(colOffset)!
           const grouping = groupingByField.get(colOffset)
           const idx = lookup.indexOf(grouping ? groupLabel(grouping, value) : value)
-          if (idx === undefined) {
-            return '<m/>'
-          }
+          if (idx === undefined) unlisted = true
           return `<x v="${idx}"/>`
         }
         const recorded = recordValue(value)
@@ -530,6 +530,7 @@ function buildCacheRecordsXml(
       return `<r>${cells.join('')}</r>`
     })
     .join('')
+  if (unlisted) return undefined
 
   return (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
@@ -840,10 +841,13 @@ export function buildPivotTableXml(
     .map((_, index) => {
       const level = levelByField.get(index)
       const numFmtId = fieldNumFmtId(addition, index, customNumFmtId)
+      const isValue = addition.values.some((value) => value.fieldIndex === index)
+      const attributes =
+        (numFmtId ? ` numFmtId="${numFmtId}"` : '') + (isValue ? ' dataField="1"' : '')
       if (level !== undefined) {
         return axisPivotField(
           'axisRow',
-          numFmtId,
+          attributes,
           (rowLevelItems[level] ?? []).length,
           tabular,
           new Set(addition.rowHiddenItems?.[level] ?? []),
@@ -853,20 +857,17 @@ export function buildPivotTableXml(
       if (colLevel !== undefined) {
         return axisPivotField(
           'axisCol',
-          numFmtId,
+          attributes,
           (colLevelItems[colLevel] ?? []).length,
           tabular,
           new Set(addition.colHiddenItems?.[colLevel] ?? []),
         )
       }
-      if (addition.values.some((value) => value.fieldIndex === index)) {
-        return `<pivotField dataField="1" showAll="0"${tabular ? ' compact="0" outline="0"' : ''}/>`
-      }
       if (pageFieldSet.has(index)) {
         const count = (pageItemsByField.get(index) ?? []).length
-        return axisPivotField('axisPage', numFmtId, count, tabular)
+        return axisPivotField('axisPage', attributes, count, tabular)
       }
-      return `<pivotField showAll="0"${tabular ? ' compact="0" outline="0"' : ''}/>`
+      return `<pivotField${isValue ? ' dataField="1"' : ''} showAll="0"${tabular ? ' compact="0" outline="0"' : ''}/>`
     })
     .join('')
   // Calculated fields follow the same append order as cacheFields, each taking a
@@ -1110,7 +1111,7 @@ export function builtinNumFmtId(numFmt: string): number | undefined {
 
 function axisPivotField(
   axis: 'axisRow' | 'axisCol' | 'axisPage',
-  numFmtId: number,
+  attributes: string,
   itemCount: number,
   tabular = false,
   hidden?: ReadonlySet<number>,
@@ -1122,7 +1123,7 @@ function axisPivotField(
     (_, index) => `<item x="${index}"${hidden?.has(index) ? ' h="1"' : ''}/>`,
   ).join('')
   return (
-    `<pivotField axis="${axis}"${numFmtId ? ` numFmtId="${numFmtId}"` : ''} showAll="0"${tabular ? ' compact="0" outline="0"' : ''}>` +
+    `<pivotField axis="${axis}"${attributes} showAll="0"${tabular ? ' compact="0" outline="0"' : ''}>` +
     `<items count="${itemCount + 1}">${items}<item t="default"/></items>` +
     '</pivotField>'
   )

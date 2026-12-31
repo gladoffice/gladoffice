@@ -63,29 +63,20 @@ describe('pivot additions', () => {
   it('writes the cache pair, the definition, and every linkage', async () => {
     const plan = await planWith([pivotAddition()])
 
-    // Records: 2 data rows from the fixture (rows 2-3 in Excel = indices 1-2)
-    // Row 1 (Excel row 2): all blank → <r><m/><m/><m/></r>
-    // Row 2 (Excel row 3): A3=blank, B3=formula→5, C3=blank → <r><m/><n v="5"/><m/></r>
+    // the fixture's cells of Region are blank, which is no member here: Excel reads the source
     const records = plan.added.get('xl/pivotCache/pivotCacheRecords1.xml')
-    expect(records).toContain('count="2"')
-    expect(records).toContain('<r><m/><m/><m/></r>')
-    expect(records).toContain('<r><m/><n v="5"/><m/></r>')
+    expect(records).toContain('count="0"/>')
 
     const cache = plan.added.get('xl/pivotCache/pivotCacheDefinition1.xml')
-    // refreshOnLoad is omitted when records are pre-populated from source data
-    expect(cache).not.toContain('refreshOnLoad="1"')
-    expect(cache).toContain('recordCount="2"')
+    expect(cache).toContain('refreshOnLoad="1"')
+    expect(cache).toContain('recordCount="0"')
     expect(cache).toContain('<worksheetSource ref="A1:C3" sheet="Data"/>')
     expect(cache).toContain('<cacheFields count="3">')
     expect(cache).toContain(
       '<cacheField name="Region" numFmtId="0">' +
         '<sharedItems count="3"><s v="East"/><s v="South"/><s v="North"/></sharedItems>',
     )
-    // the fixture's cells of Amount are blank
-    expect(cache).toContain(
-      '<cacheField name="Amount" numFmtId="0">' +
-        '<sharedItems containsNonDate="0" containsString="0" containsBlank="1"/></cacheField>',
-    )
+    expect(cache).toContain('<cacheField name="Amount" numFmtId="0"><sharedItems/></cacheField>')
 
     const cacheRels = plan.added.get('xl/pivotCache/_rels/pivotCacheDefinition1.xml.rels')
     expect(cacheRels).toContain('pivotCacheRecords')
@@ -249,18 +240,21 @@ describe('pivot additions', () => {
   })
 
   it('cache records reflect actual source data: blank rows → <m/>, numeric cells → <n/>', async () => {
-    // rowItems contains the three region labels but fixture col A (region) has no matching values
-    // → col 0 (region) all rows: <m/> (no match to sharedItems)
+    // fixture col A (region) is blank → col 0 all rows: <x v="0"/>, its one member
     // fixture B3 = formula evaluating to 5 → col 1, row 2 (0-indexed): <n v="5"/>
     // col 2 (amount) all rows: <m/>
-    const plan = await planWith([pivotAddition()])
+    const plan = await planWith([pivotAddition({ rowItems: [null] })])
     const records = plan.added.get('xl/pivotCache/pivotCacheRecords1.xml')
-    expect(records).toContain('<r><m/><m/><m/></r>') // row index 1 (Excel row 2, all blank)
-    expect(records).toContain('<r><m/><n v="5"/><m/></r>') // row index 2 (Excel row 3, B has value)
-    // Dimension field matches: when col A has values from rowItems, emit <x v="N"/> instead of <m/>
-    // (tested implicitly through the count assertion and structure check above)
+    expect(records).toContain('<r><x v="0"/><m/><m/></r>') // row index 1 (Excel row 2, all blank)
+    expect(records).toContain('<r><x v="0"/><n v="5"/><m/></r>') // row index 2 (Excel row 3, B has value)
     const cache = plan.added.get('xl/pivotCache/pivotCacheDefinition1.xml')
     expect(cache).toContain('recordCount="2"')
+    // refreshOnLoad is omitted when records are pre-populated from source data
+    expect(cache).not.toContain('refreshOnLoad="1"')
+    expect(cache).toContain(
+      '<cacheField name="Amount" numFmtId="0">' +
+        '<sharedItems containsNonDate="0" containsString="0" containsBlank="1"/></cacheField>',
+    )
   })
 
   it('reads a source of 10,000 rows in one pass', async () => {
