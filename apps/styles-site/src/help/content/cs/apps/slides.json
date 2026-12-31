@@ -47,7 +47,7 @@
     {
       "glyph": "table",
       "title": "Tabulky, grafy, SmartArt a rovnice",
-      "text": "Vkládejte tabulky a grafy, diagramy SmartArt jako Základní proces a Organizační diagram, myšlenkové mapy, vývojové diagramy a rovnice psané v LaTeX. Tlačítko **Vytvořit infografiku** u vybrané tabulky ji bez AI nahradí grafem, velkými čísly, časovou osou nebo kartami. Myšlenková mapa nebo vývojový diagram může vzniknout i z textu Mermaid vloženého do **Osnova…**."
+      "text": "Vkládejte tabulky a grafy, diagramy SmartArt jako Základní proces a Organizační diagram, myšlenkové mapy, vývojové diagramy a rovnice psané v LaTeX. Tlačítko **Vytvořit infografiku** u vybrané tabulky ji bez AI nahradí grafem, velkými čísly, časovou osou nebo kartami. Myšlenková mapa nebo vývojový diagram může vzniknout i z textu Mermaid vloženého do okna **Osnova…**."
     },
     {
       "glyph": "layout-template",
