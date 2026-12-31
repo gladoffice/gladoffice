@@ -1243,15 +1243,21 @@ leaves them out and lists them in its notice.
   feet move back, so the caller can move the group (or the ground) at that speed and no foot slides.
 
 Not in the pilot: a Motion menu in the SVG Vector editor or in the design editors' toolbar for an
-asset's own motions (no new control was asked for), and motions for the library's older `parts`
-assets, whose hints are prose.
+asset's own motions (no new control was asked for).
+
+**Motions of older assets** (decision 2026-12-31). The most common older `parts` assets have
+`motions` too, 30 of them, written by hand from their parts and pivots. Only the metadata changed,
+so the drawings and the videos made from them stay as they were. An asset gets a motion only when
+its parts carry it as drawn: a wheel that turns is round and pivots at its hub.
 
 Size budget: 300 lines of source without tests and drawings.
 
 **The drawn subjects** (pilot of 30, decision 2026-12-31): people, animals, tools, vehicles, food
 and buildings in `flat-cut`, one palette, drawn in code. They are ordinary library assets (CC0-1.0,
-tags, search); their sources come into this repository, and the drawings into the library through
-section 14, only when the pilot is approved.
+tags, search), in the library as batch SUBJECTS1. Their sources are `tools/svg-assets/subjects/`;
+a changed one is drawn again with `node tools/svg-assets/subjects/draw.mjs <folder>` and imported
+through section 14. Acceptance (`tools/svg-assets/tests/subjects.test.mjs`): `every drawn subject
+passes the checker`.
 
 ## 11. Opening an asset in the SVG Vector editor
 
