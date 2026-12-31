@@ -11,7 +11,7 @@
   import { CAMERA_MB_A_MINUTE, recordingBytes } from '../../talk/camera'
   import { TalkRecorder } from '../../talk/recorder.svelte'
   import { shownAt, withRetake } from '../../talk/retake'
-  import { VIDEO_MAX } from '../../video/model'
+  import { SCENE_MIN, VIDEO_MAX } from '../../video/model'
   import { startPresenter, startShow } from '../actions'
   import { getEditorConfig } from '../config'
   import { toast } from '../overlays.svelte'
@@ -39,9 +39,13 @@
   let error = $state('')
 
   const camera = new CameraChoice()
+  /** which opening of the dialog it is: a permission given after it closed starts nothing */
+  let turn = 0
   // however the dialog closes the camera goes off; Record has taken it before
   $effect(() => {
-    if (!open) untrack(() => void camera.turn(false))
+    if (open) return
+    turn++
+    untrack(() => void camera.turn(false))
   })
 
   const close = () => {
@@ -54,6 +58,7 @@
     error = ''
     if (!canRecordVoice()) return void (error = t('This browser cannot record audio.'))
     asking = true
+    const mine = turn
     let stream: MediaStream
     try {
       stream = await openMicrophone()
@@ -66,7 +71,7 @@
       asking = false
     }
     // closed while the browser asked: the microphone goes off again at once
-    if (!open || gone) return releaseMicrophone(stream)
+    if (mine !== turn || !open || gone) return releaseMicrophone(stream)
     const picture = camera.take()
     const { corner, size, shape } = recording?.camera ?? {}
     const look = { ...(corner && { corner }), ...(size && { size }), ...(shape && { shape }) }
@@ -92,7 +97,9 @@
       if (gone) return
       const page = made?.slides[0]!.page
       const again = talk.retake && page && recording ? shownAt(recording, page) : undefined
-      if (!made || again === -1) return void toast(t('Nothing was recorded.'))
+      // left at once, or without a sound, a slide keeps what was recorded of it before
+      const nothing = again !== undefined && (!made?.voice || made.duration < SCENE_MIN)
+      if (!made || again === -1 || nothing) return void toast(t('Nothing was recorded.'))
       if (again !== undefined) {
         made = withRetake(recording!, again, made)
         // the show ended on the slide after it

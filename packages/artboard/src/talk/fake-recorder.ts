@@ -4,6 +4,7 @@ import { vi } from 'vitest'
 
 export class FakeRecorder {
   static made: FakeRecorder[] = []
+  static refuses = false
   static isTypeSupported = () => true
   state: 'inactive' | 'recording' = 'inactive'
   ondataavailable: (e: { data: Blob }) => void = () => {}
@@ -18,6 +19,7 @@ export class FakeRecorder {
     FakeRecorder.made.push(this)
   }
   start() {
+    if (FakeRecorder.refuses) throw new DOMException('no', 'NotSupportedError')
     this.state = 'recording'
     this.onstart()
   }
@@ -31,6 +33,7 @@ export class FakeRecorder {
 
 export function fakeRecorder() {
   FakeRecorder.made = []
+  FakeRecorder.refuses = false
   vi.stubGlobal('MediaRecorder', FakeRecorder)
 }
 

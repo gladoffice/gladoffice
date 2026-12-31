@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A device recorded as clips while a talk goes on (docs/spec/editors/design-slide-tools.md, Record
 // a talk, Sound and picture in clips): each slide its own, so that one can be recorded again.
-import { toBase64 } from '@gladoffice/platform/base64'
+import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import { releaseMicrophone as release } from '@gladoffice/platform/microphone'
 import type { TalkClip } from '../types-show'
 import { SCENE_MAX } from '../video/model'
@@ -17,6 +17,8 @@ interface Take {
   /** when it began, on the talk's clock */
   at?: number
   bytes: number
+  /** it goes on where one grew too long */
+  cut: boolean
 }
 
 export class Takes {
@@ -30,7 +32,8 @@ export class Takes {
   readonly #done: Promise<{ at: number; end: number; blob: Blob } | null>[] = []
   #over = false
 
-  /** `types`: the first one the browser records is taken; `ended`: the device went away */
+  /** `types`: the first one the browser records is taken; `ended`: the device went away, or
+   * the browser records it no longer */
   constructor(
     stream: MediaStream,
     { types, ...options }: MediaRecorderOptions & { types: string[] },
@@ -44,12 +47,28 @@ export class Takes {
     this.#ended = ended
   }
 
-  /** A new clip from now on; one that has only begun goes on instead. Throws when nothing records. */
+  /** A new clip from now on; a slide's that has only begun goes on instead. */
   next() {
     const before = this.#takes.at(-1)
-    if (this.#over || (before && this.#clock() - (before.at ?? Infinity) < CLIP_LEAST)) return
+    // a cut belongs to the slide before: shared, it would go when that one is recorded again
+    if (before && !before.cut && this.#clock() - (before.at ?? Infinity) < CLIP_LEAST) return
+    this.#begin(false)
+  }
+
+  #begin(cut: boolean) {
+    if (this.#over) return
+    try {
+      this.#record(cut)
+    } catch {
+      this.stop()
+      this.#ended()
+    }
+  }
+
+  #record(cut: boolean) {
+    const before = this.#takes.at(-1)
     const recorder = new MediaRecorder(this.#stream, this.#options)
-    const take: Take = { recorder, bytes: 0 }
+    const take: Take = { recorder, bytes: 0, cut }
     const chunks: Blob[] = []
     recorder.ondataavailable = ({ data }) => {
       if (!data.size) return
@@ -91,7 +110,7 @@ export class Takes {
   tick() {
     const now = this.#takes.at(-1)
     if (now && (this.#clock() - (now.at ?? Infinity) >= SCENE_MAX || now.bytes >= CLIP_BYTES))
-      this.next()
+      this.#begin(true)
   }
 
   /** ends the recording and lets the device go */
@@ -110,7 +129,7 @@ export class Takes {
       const duration = Math.min(made[k + 1]?.at ?? end, stopped, end) - at
       if (duration <= 0) continue
       const bytes = new Uint8Array(await blob.arrayBuffer())
-      clips.push({ src: `data:${blob.type};base64,${toBase64(bytes)}`, at, duration })
+      clips.push({ src: bytesToDataUrl(bytes, blob.type), at, duration })
     }
     return clips
   }

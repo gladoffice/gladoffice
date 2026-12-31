@@ -59,13 +59,14 @@ describe('shipped static headers', () => {
     // the presenter view): every one names the microphone
     const allow = /<iframe[^>]*?\sallow=(\{[^}]*\}|"[^"]*")/s.exec(panel)?.[1] ?? ''
     // the plain string, or each branch of a conditional (not the kind it compares with)
-    const lists = [...allow.matchAll(/(?:^"|[?:]\s*['"])([^'"]*)/g)].map((m) => m[1]!)
+    const lists = [...allow.matchAll(/(?:^|[?:]\s*)(?:'([^']*)'|"([^"]*)")/g)].map(
+      (m) => (m[1] ?? m[2])!,
+    )
     expect(lists.length).toBeGreaterThan(0)
     for (const list of lists) expect(list).toMatch(/\bmicrophone\b/)
-    // only Slides records a talk
-    expect(lists.filter((list) => /\bcamera\b/.test(list))).toEqual([
-      expect.stringContaining('window-management'),
-    ])
+    // only Slides records a talk; an editor on our own origin has the camera unless it is refused
+    for (const list of lists)
+      expect(list).toMatch(list.includes('window-management') ? /\bcamera;/ : /\bcamera 'none';/)
   })
   it('enforces Trusted Types with the named policies on every page', () => {
     // docs/spec/architecture.md, Trusted Types: a new name is a policy to review there

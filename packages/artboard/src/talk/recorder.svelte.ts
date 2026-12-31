@@ -74,27 +74,19 @@ export class TalkRecorder {
 
   /** a slide comes on show; the first one starts the recording */
   slide(page: string, how: { back?: boolean; zoom?: boolean } = {}) {
-    if (this.#end !== null) return
-    if (this.retake && this.#slides.length) {
+    // presenter view taking the show over shows the same slide again
+    const first = this.#slides[0]
+    if (this.retake && first && first.page !== page) {
       this.over = true
-      return this.#stop()
+      if (this.#end === null) this.#stop()
     }
+    if (this.#end !== null) return
     if (this.#since === undefined) {
       this.#since = performance.now()
       this.#timer = setInterval(() => this.#tick(), 100)
     }
-    try {
-      this.#voice.next()
-    } catch {
-      // the browser refused the microphone it had given: the show goes on
-      this.lost = true
-      return this.#stop()
-    }
-    try {
-      this.#picture?.next()
-    } catch {
-      this.#endPicture()
-    }
+    this.#voice.next()
+    this.#picture?.next()
     const at = this.#now
     if (at !== undefined) {
       const { back, zoom } = how
@@ -106,11 +98,10 @@ export class TalkRecorder {
     this.level = this.#meter.level()
     this.#voice.tick()
     this.#picture?.tick()
-    if (this.#picture && this.#picture.bytes >= CAMERA_MAX_BYTES) this.#endPicture()
-  }
-  #endPicture() {
-    this.cameraLost = true
-    this.#picture?.stop()
+    if (this.#picture && this.#picture.bytes >= CAMERA_MAX_BYTES) {
+      this.cameraLost = true
+      this.#picture.stop()
+    }
   }
   /** a click played a build of the slide; on a slide with a timeline, the next stop or start of its clock */
   click() {

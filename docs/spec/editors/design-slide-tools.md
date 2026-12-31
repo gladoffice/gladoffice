@@ -424,7 +424,8 @@ the Video editor's work: no second timeline, no talk editor.
   erased, and where the laser pointed (about 20 times a second).
 - **Sound and picture in clips.** The voice and the camera picture are each recorded as clips, one for
   each slide on show, so that a slide can be recorded again and what it replaces leaves the file. The next clip starts
-  before the one before it stops, and that one is cut where the next begins: no gap. A slide that comes
+  before the one before it stops, and that one is cut where the next begins: no gap. The moment the next clip takes to begin stays in the file
+  of the one before, unseen. A slide that comes
   within a fifth of a second shares the clip before it; a clip ends after ten minutes or 40 MB and the next goes on, so none
   comes near the 50 MB a clip may have.
 - **Camera picture** (decision 2026-12-31). A **Camera** box in the dialog, off each time it opens. Checking it
@@ -433,7 +434,7 @@ the Video editor's work: no second timeline, no talk editor.
   500 kbit/s). Refused or missing, the box goes off and the dialog says why. Closing the dialog turns the
   camera off. While recording, the picture stands in its corner of the presenter's screen: over the show in
   Present, on the current slide in the presenter window, never on the audience's page there. A camera that goes away, or 200 MB
-  of picture (about 50 minutes), ends the picture only: the mark says so, the talk goes on and what was
+  of picture in one go (about 50 minutes), ends the picture only: the mark says so, the talk goes on and what was
   recorded is kept.
   - **Kept** in `recording.camera`: its clips, `corner` (bottom right when absent), `size` (medium when absent; a round one
     is as wide as three quarters of a rectangular one: 15, 22 or 30 % of the slide's width), `shape` (a rectangle with round
@@ -445,6 +446,7 @@ the Video editor's work: no second timeline, no talk editor.
 - **Record slide {n} again**, with a recording that shows the slide the editor is on: the show starts on that slide and ends when it is
   left; what was recorded replaces the first time the slide was on show (for half a second or more), and everything after moves by the
   difference (`talk/retake.ts`). The camera is chosen anew: without it the slide has no picture. One undo step.
+  Left within half a second, or without a sound, the slide keeps what it had.
 - **Play** in the dialog plays the talk over the whole window with its voice and picture: the video below on the Video
   editor's full-screen stage. An ordinary show stays silent: the person presenting speaks.
 - **Playing it back** is `talkVideo(doc)` (`packages/artboard/src/talk/talk-video.ts`, pure): a
@@ -471,7 +473,7 @@ the Video editor's work: no second timeline, no talk editor.
   deletes it (`only: "camera"`: its camera picture). `setShowSettings` takes `camera`: `corner`, `size`,
   `shape` and the slides (`hidden`, page indexes) without the picture. Starting a recording is a person's act and has no op.
 - **Privacy:** nothing leaves the device, the camera picture neither. The camera is allowed on GladOffice's own pages only:
-  `Permissions-Policy: camera=(self)`, of the editor frames only the Slides one (`allow`), in the desktop app only
+  `Permissions-Policy: camera=(self)`, of the editor frames only the Slides one (`allow`; the others say `camera 'none'`), in the desktop app only
   the app's origin (desktop-electron.md, Permissions).
 - **PowerPoint:** an export or a save as .pptx leaves the recording out and says so, and names the camera
   picture too when there is one. (PowerPoint keeps a narration as media with timings on each slide: TODO.md.)

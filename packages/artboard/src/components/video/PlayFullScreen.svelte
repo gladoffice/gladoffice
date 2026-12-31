@@ -13,6 +13,7 @@
    * document, from its start.
    */
   const talk = ui.playDoc
+  const { playhead, length } = timeline
   let root: HTMLElement
 
   // once, on mount: nothing it reads (the playhead, playing) re-runs it
@@ -46,6 +47,8 @@
       untrack(() => {
         timeline.fullscreen = false
         timeline.stopPreview()
+        // the slide's own clock is where it was
+        if (talk) Object.assign(timeline, { playhead, length })
         ui.playDoc = null
       })
     }

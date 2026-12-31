@@ -10,6 +10,7 @@ import { createPage, createShape } from '../../utils/factory'
 import { closeEditor, openEditor, stubBrowser } from '../test-editor'
 import { overlays } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
+import { showToast } from '@gladoffice/ui/toast-bus'
 import { FakeRecorder, fakeRecorder, fakeStream } from '../../talk/fake-recorder'
 import { PresenterSession } from './presenter-session.svelte'
 
@@ -30,7 +31,14 @@ const getUserMedia = async (asked: MediaStreamConstraints) => {
 }
 /** the last clip's microphone or camera goes away */
 const lose = (kind: 'audio' | 'video') =>
-  FakeRecorder.made.findLast((r) => r.mimeType.startsWith(kind))!.stop()
+  FakeRecorder.made
+    .filter((r) => r.mimeType.startsWith(kind))
+    .at(-1)!
+    .stop()
+vi.mock('@gladoffice/ui/toast-bus', async (original) => ({
+  ...(await original<typeof import('@gladoffice/ui/toast-bus')>()),
+  showToast: vi.fn(),
+}))
 vi.mock('../../sound/player', () => ({
   createSoundPlayer: () => ({ play() {}, prepare() {}, close() {} }),
   warmSounds: () => {},
@@ -312,6 +320,29 @@ it('a slide is recorded again', async () => {
     [3000, 4000],
   ])
   editor.undo()
+  expect(editor.doc.recording).toBe(first)
+})
+
+it('a slide left at once, or without a sound, keeps what was recorded before', async () => {
+  await start()
+  key('Escape', 4000)
+  const first = await recorded()
+  await start({ press: '[data-talk-again]' })
+  key('Escape', 4100)
+  const told = (times: number) =>
+    vi.waitFor(() => {
+      const nothing = vi.mocked(showToast).mock.calls.filter(([s]) => s === 'Nothing was recorded.')
+      expect(nothing).toHaveLength(times)
+    })
+  await told(1)
+  expect(editor.doc.recording).toBe(first)
+  // its microphone gone, the show still ends where the slide does
+  await start({ press: '[data-talk-again]' })
+  lose('audio')
+  key(' ', 6000)
+  key(' ', 7000)
+  expect(ui.presenting).toBe(false)
+  await told(2)
   expect(editor.doc.recording).toBe(first)
 })
 

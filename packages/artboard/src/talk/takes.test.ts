@@ -66,6 +66,31 @@ it('a clip of ten minutes is followed by the next', async () => {
   expect((await takes.clips(700_000)).map((c) => c.duration)).toEqual([600_000, 100_000])
 })
 
+it('a slide right after such a cut has its own clip', async () => {
+  const { takes } = start()
+  takes.next()
+  at(600_000)
+  takes.tick()
+  at(600_100)
+  takes.next()
+  at(610_000)
+  takes.stop()
+  expect((await takes.clips(610_000)).map((c) => c.at)).toEqual([0, 600_000, 600_100])
+})
+
+it('a cut the browser refuses ends the recording and keeps what there is', async () => {
+  const ended = vi.fn()
+  const { takes, released } = start(ended)
+  takes.next()
+  at(600_000)
+  FakeRecorder.refuses = true
+  takes.tick()
+  takes.tick()
+  expect(ended).toHaveBeenCalledOnce()
+  expect(await takes.clips(700_000)).toMatchObject([{ at: 0, duration: 600_000 }])
+  expect(released).toHaveBeenCalledOnce()
+})
+
 it('a device that goes away keeps its clips', async () => {
   const ended = vi.fn()
   const { takes, released } = start(ended)
