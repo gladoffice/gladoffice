@@ -20,8 +20,7 @@ A reader of 6.0 opens a 6.1 file read-only, everything drawn in place, without t
 - A page's `timeline`: a slide that plays on a clock with pause points, and speaker notes for each
   segment ([glad.md](glad.md), A slide's timeline).
 - A deck's `recording`: a talk that was recorded while presenting, with the speaker's voice and
-  camera picture ([glad.md](glad.md), A recorded
-  talk).
+  camera picture ([glad.md](glad.md), A recorded talk).
 - A page's `hidesGraphics`: the slide hides its master's and layout's graphics, also when these have
   none now ([glad.md](glad.md), Pages).
 - Four optional fields ([glad.md](glad.md)): a group's `diagram` and `diagramParts` (a SmartArt
@@ -30,7 +29,6 @@ A reader of 6.0 opens a 6.1 file read-only, everything drawn in place, without t
 - The diagram layouts `mind-map`, `flowchart-down` and `flowchart-right` with a node's `kind`,
   `label` and `links`, and a connector's `bend`: where an elbow's middle segment crosses, as a
   share of the way ([glad.md](glad.md), A diagram).
-
 - A media element's `clip.still`: it stands still over its scene's transition
   ([video.md](../spec/video.md), 11).
 - A chart's and a group's `alt`: the text alternative, as an image has it (2026-12-31).
@@ -151,4 +149,5 @@ out for git, with its `info`, the common metadata ([README.md](README.md), Commo
 also carried in the markup as Dublin Core RDF, as
 [docs/spec/svg-editor.md](../spec/svg-editor.md), File format, describes it. Minor 1 adds the
 gallery `shape` layer, minor 2 (2026-12-24) a layer's `origin` (Source coordinates there),
-minor 3 (2026-12-30) a bone's `scaleX` track ([svg-bones.md](../spec/svg-bones.md), Stretch).
+minor 3 (2026-12-30) a bone's `scaleX` track ([svg-bones.md](../spec/svg-bones.md), Stretch),
+minor 4 (2026-12-31) a path that bends over several bones.

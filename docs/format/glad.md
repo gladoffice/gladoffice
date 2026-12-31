@@ -408,7 +408,7 @@ A page file holds one page:
 | `transition`   | no | how the page enters in a show or a video: `{effect, duration, params?}` |
 | `transitionSound` | no | the sound the page plays when it appears |
 | `advanceAfter` | no | milliseconds before the show moves on by itself; a video scene's exact length |
-| `camera`       | no | a camera move over the page: `{move, amount?, duration?, direction?}` |
+| `camera`       | no | a camera move over the page: `{move, amount?, duration?, direction?}`, `move` one of `drift`, `push-in`, `pull-out`, `depth-parallax` and `rack-focus` |
 | `flyThrough`        | no | a website page's fly-through, as the document's, its stops keyed by the section group's element id ([docs/spec/fly-through.md](../spec/fly-through.md), 1) |
 | `backgroundImage` | no | a picture over `background` |
 | `grain`        | no | a print texture over the page |
@@ -950,7 +950,7 @@ Each JSON file exactly as GladOffice writes it (Layout, above). `document.json`:
 
 The version is `schema`, the major version, 6, and `minor`, the minor version (absent: 0;
 GladOffice writes it only above 0). This version of the format is schema 6, minor 1. The
-rule, the same for all five GladOffice formats, is in
+rule, the same for all strict GladOffice formats, is in
 [README.md](README.md) (Versions and extensions):
 
 - A file of a higher major is refused as a whole with the `newer_format` error of every
