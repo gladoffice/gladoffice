@@ -521,6 +521,8 @@ export const vi = {
     'Lưu dưới dạng .xls hoặc .ods cần trình chuyển đổi tài liệu, nhưng trình này không khả dụng ở đây.',
   appOpened: 'Đã mở {name} — các chỉnh sửa ô được lưu lại bằng ⌘S.',
   appOpenFailed: 'Không thể mở sổ làm việc.',
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut:
     'Chỉ mở được một phần tệp này: mỗi trang tính chứa tối đa 1.048.576 hàng và 16.384 cột.',
   appGladsheetInvalid: 'Không thể đọc bảng tính GladOffice này: {details}',

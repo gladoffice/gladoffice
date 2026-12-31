@@ -579,6 +579,8 @@ export const fr = {
     'L’enregistrement au format .xls ou .ods nécessite le convertisseur de documents, qui n’est pas disponible ici.',
   appOpened: '{name} ouvert — les modifications de cellules se réenregistrent avec ⌘S.',
   appOpenFailed: "Impossible d'ouvrir le classeur.",
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut:
     'Seule une partie de ce fichier a été ouverte : une feuille peut contenir au maximum 1 048 576 lignes et 16 384 colonnes.',
   appGladsheetInvalid: 'Impossible de lire ce classeur GladOffice : {details}',

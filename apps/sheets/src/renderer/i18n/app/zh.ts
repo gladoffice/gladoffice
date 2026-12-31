@@ -476,6 +476,8 @@ export const zh = {
   appSheetsConverterUnavailable: '另存为.xls或.ods需要文档转换器，但此处不可用。',
   appOpened: '已打开{name}——单元格编辑用 ⌘S保存回文件。',
   appOpenFailed: '无法打开工作簿。',
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut: '仅打开了此文件的一部分：每个工作表最多容纳1,048,576行和16,384列。',
   appGladsheetInvalid: '无法读取此GladOffice工作簿：{details}',
   appGladsheetNewer:

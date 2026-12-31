@@ -526,6 +526,8 @@ export const ms = {
     'Menyimpan sebagai .xls atau .ods memerlukan penukar dokumen, yang tidak tersedia di sini.',
   appOpened: '{name} dibuka — suntingan sel disimpan semula dengan ⌘S.',
   appOpenFailed: 'Tidak dapat membuka buku kerja.',
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut:
     'Hanya sebahagian fail ini dibuka: satu helaian boleh memuatkan maksimum 1,048,576 baris dan 16,384 lajur.',
   appGladsheetInvalid: 'Hamparan GladOffice ini tidak dapat dibaca: {details}',

@@ -503,6 +503,8 @@ export const th = {
     'การบันทึกเป็น .xls หรือ .ods ต้องใช้ตัวแปลงเอกสาร ซึ่งไม่พร้อมใช้งานที่นี่',
   appOpened: 'เปิด {name} แล้ว — การแก้ไขเซลล์บันทึกกลับด้วย ⌘S',
   appOpenFailed: 'เปิดสมุดงานไม่ได้',
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut: 'เปิดไฟล์นี้เพียงบางส่วน: ชีตหนึ่งรองรับได้สูงสุด 1,048,576 แถวและ 16,384 คอลัมน์',
   appGladsheetInvalid: 'ไม่สามารถอ่านสเปรดชีต GladOffice นี้ได้: {details}',
   appGladsheetNewer:

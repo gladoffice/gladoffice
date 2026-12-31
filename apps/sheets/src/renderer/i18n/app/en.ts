@@ -523,6 +523,8 @@ export const en = {
     'Saving as .xls or .ods needs the office converter, which is not available here.',
   appOpened: 'Opened {name} — cell edits save back with ⌘S.',
   appOpenFailed: 'Unable to open the workbook.',
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut:
     'Only part of this file was opened: a sheet holds at most 1,048,576 rows and 16,384 columns.',
   // {encoding}: a name such as Western (Windows-1252), never translated

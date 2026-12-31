@@ -126,7 +126,7 @@ export async function handleSave(
     return edit.style || edit.styleReset ? [{ ...rest, writeValue: false }] : []
   })
   const runtime = ctx.univerRef.current
-  const arrays = state.arrayFormulas
+  const arrays = state.fixedArrays
   const asWritten = runtime ? deletedAsErrors(runtime, state) : (formula: string) => formula
   for (const edit of edits) if (edit.formula) edit.formula = asWritten(edit.formula)
   if (runtime) edits.push(...brokenArrayValues(runtime, state))

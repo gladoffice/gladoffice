@@ -248,6 +248,39 @@ fn an_xls_array_formula_stays_one_array_formula_over_its_range() {
     assert!(sheet.contains(r#"<c r="B7"><v>30</v></c>"#), "{sheet}");
 }
 
+/// LibreOffice's .xls of names for a rate, a unit, a total, two ranges, the cell beside and one
+/// range, each used by one cell of column D: calamine 0.39 gives the first reference of a name
+/// at most.
+#[test]
+fn an_xls_keeps_the_formulas_that_use_names_for_more_than_one_range() {
+    let source = include_bytes!("../../../../tests/fixtures/legacy-names.xls");
+    let target = convert_to_xlsx_bytes(source).unwrap();
+    let book = read_entry(&target, "xl/workbook.xml");
+    for name in [
+        r#"<definedName name="Tax">0.25</definedName>"#,
+        r#"<definedName name="Unit">&quot; kg&quot;</definedName>"#,
+        r#"<definedName name="Total">SUM('My data'!$A$1:$A$3)</definedName>"#,
+        r#"<definedName name="TaxedTotal">Total*(1+Tax)</definedName>"#,
+        r#"<definedName name="Both">('My data'!$A$1:$A$3,'My data'!$C$1:$C$3)</definedName>"#,
+        r#"<definedName name="First">'My data'!$A$1:$A$3</definedName>"#,
+    ] {
+        assert!(book.contains(name), "{name} in {book}");
+    }
+    assert!(!book.contains("Beside"), "{book}");
+    let sheet = read_entry(&target, "xl/worksheets/sheet1.xml");
+    for cell in [
+        r#"<c r="D1"><f>A1*Tax</f><v>2.5</v></c>"#,
+        r#"<c r="D2"><f>Total+1</f><v>61</v></c>"#,
+        r#"<c r="D3"><f>SUM(Both)</f><v>66</v></c>"#,
+        "<f>A1&amp;Unit</f>",
+        r#"<c r="D5"><f>TaxedTotal</f><v>75</v></c>"#,
+        r#"<c r="D7"><f>SUM(First)</f><v>60</v></c>"#,
+    ] {
+        assert!(sheet.contains(cell), "{cell} in {sheet}");
+    }
+    assert!(!sheet.contains("Beside"), "{sheet}");
+}
+
 #[test]
 fn an_ods_without_content_xml_names_the_missing_part() {
     let error = convert_to_xlsx_bytes(&ods(&[])).unwrap_err().to_string();
@@ -481,7 +514,11 @@ fn a_formula_keeps_its_text_result_as_a_value() {
         names: Default::default(),
     };
     let formulas = elements.of_cells(0, vec![((0, 1), "A1".into())]);
-    let sheet = worksheet_xml(&[((0, 1), Data::String("Private".into()))], formulas, |_| None);
+    let sheet = worksheet_xml(
+        &[((0, 1), Data::String("Private".into()))],
+        formulas,
+        |_| None,
+    );
     assert!(
         sheet.contains(r#"<c r="B1" t="str"><f>A1</f><v>Private</v></c>"#),
         "{sheet}"

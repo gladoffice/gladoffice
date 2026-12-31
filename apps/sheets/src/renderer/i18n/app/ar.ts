@@ -506,6 +506,8 @@ export const ar = {
     'يتطلب الحفظ بصيغة .xls أو .ods محوّل المستندات، وهو غير متاح هنا.',
   appOpened: 'فُتح {name} — تُحفظ تعديلات الخلايا في الملف بـ ⌘S.',
   appOpenFailed: 'يتعذر فتح المصنف.',
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut: 'تم فتح جزء من هذا الملف فقط: تتسع الورقة لما يصل إلى 1,048,576 صفًا و16,384 عمودًا.',
   appGladsheetInvalid: 'تعذّرت قراءة جدول بيانات GladOffice هذا: {details}',
   appGladsheetNewer:

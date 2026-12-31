@@ -528,6 +528,8 @@ export const id = {
     'Menyimpan sebagai .xls atau .ods memerlukan konverter dokumen, yang tidak tersedia di sini.',
   appOpened: '{name} dibuka — pengeditan sel disimpan kembali dengan ⌘S.',
   appOpenFailed: 'Tidak dapat membuka buku kerja.',
+  appOpenedUnsavable:
+    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
   appCsvCut:
     'Hanya sebagian file ini yang dibuka: satu sheet dapat memuat maksimal 1.048.576 baris dan 16.384 kolom.',
   appGladsheetInvalid: 'Spreadsheet GladOffice ini tidak dapat dibaca: {details}',

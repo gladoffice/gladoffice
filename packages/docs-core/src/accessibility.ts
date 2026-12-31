@@ -11,7 +11,7 @@ import {
   type DrawingAlt,
   type StyleInfo,
 } from '@gladoffice/docx-engine'
-import { contrastRatio } from '@gladoffice/platform/contrast'
+import { contrastNeeded, contrastRatio } from '@gladoffice/platform/contrast'
 import { fakeHeadings } from './accessibility/fake-heading'
 import { blockNumber } from './ai/block-numbers'
 import { isTrackedDeleted, liveText } from './ai/doc-utils'
@@ -81,9 +81,6 @@ function isWordless({ attrs }: PmNode): boolean {
   return !!boxes?.length && boxes.every((b) => b.paras.every((p) => p.runs.every((r) => !r.text)))
 }
 
-/** 3:1 is enough from 18 pt, or 14 pt bold (half-points); 4.5:1 below */
-const contrastNeeded = (size: number, bold: boolean) =>
-  size >= 36 || (bold && size >= 28) ? 3 : 4.5
 const VAGUE_LINK =
   /^(?:click |press |tap )?(?:here|this|this link|this page|link|more|read more|learn more|details)$/i
 const ADDRESS = /^(?:https?:\/\/|www\.)\S+$/i
@@ -310,7 +307,7 @@ function checkText(
         hexColor(look.shadingDisplay ?? look.shading) ??
         hexColor(char?.shading) ??
         ground
-      const size = Number(
+      const halfPoints = Number(
         look.sizeHalfPoints ??
           char?.sizeHalfPoints ??
           style?.display?.sizeHalfPoints ??
@@ -321,7 +318,8 @@ function checkText(
         !look.boldOff &&
         (!!markOf(run, 'bold') || !!char?.bold || !!style?.display?.bold || !!around.bold)
       const ratio = contrastRatio(channels(ink), channels(fill))
-      if (ratio >= contrastNeeded(size, bold)) return
+      const needed = contrastNeeded(halfPoints / 2, bold)
+      if (ratio >= needed) return
       const seen = pairs.get(ink + fill)
       if (seen) {
         seen.to = to
@@ -330,7 +328,7 @@ function checkText(
       }
       pairs.set(ink + fill, {
         rule: 'low_contrast',
-        message: `the text has a contrast of ${ratio.toFixed(1)}:1 (#${ink} on #${fill}); it takes ${contrastNeeded(size, bold)}:1 to be read easily`,
+        message: `the text has a contrast of ${ratio.toFixed(1)}:1 (#${ink} on #${fill}); it takes ${needed}:1 to be read easily`,
         block,
         from,
         to,

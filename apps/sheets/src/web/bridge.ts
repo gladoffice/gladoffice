@@ -580,9 +580,9 @@ export async function createSheetsBridge(
         (id) => styles.get(id) ?? ids.builtinNumberFormat(id),
       )
     },
-    readSheetCopyProblems: async (id: string) => {
+    readSaveProblems: async (id: string) => {
       const { file, sheetNames, officeInput } = sessionFor(id)
-      return runApart<Map<string, string>>('copyProblems', [
+      return runApart('saveProblems', [
         client.hold(file.bytes),
         [...sheetNames],
         officeInput === null,
