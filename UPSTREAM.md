@@ -17,7 +17,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | font-metrics | `6f20ab6380`    | 14            |
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
-| pdf2docx     | `6f20ab6380`    | 290           |
+| pdf2docx     | `6f20ab6380`    | 356           |
 | pptx-engine  | `6f20ab6380`    | 1373          |
 | pptx-ops     | `6f20ab6380`    | 106           |
 | pptx-render  | `6f20ab6380`    | 91            |
@@ -153,6 +153,10 @@ that no test misses. A whole engine takes hours.
 - `src/analyze/index.ts`, `src/analyze/footnotes.ts`: Excel and PowerPoint keep raised footnote
   numbers at both ends. Test: `tests/glad/footnotes.test.ts`.
 - `src/extract/index.ts`, `src/extract/pdfium.ts`, `src/ir.ts`, `src/analyze/stream.ts`: carry tagged cell positions from PDFium to borderless tables for Excel when headers bridge columns. Test: `tests/glad/tagged-cells.test.ts`.
+- `src/analyze/stream.ts`: rows far apart with the same columns join one table
+  (`src/glad/spaced-rows.ts`). Test: `tests/glad/spaced-rows.test.ts`.
+- `src/analyze/toc.ts` (`romanRank` exported): a page number i, ii, iii counts as Word's does. Test:
+  `tests/glad/furniture.test.ts`.
 
 - `src/pipeline.ts`: `readIrDocument` runs the page loop over any reader of pages, and
   `graphicsGuard` can be off: the Design export (docs/spec/design-docx-export.md). Test:

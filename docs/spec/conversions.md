@@ -727,6 +727,17 @@ that counts with the pages stays in the text`). Without tags the two look the sa
   table cells and text boxes. External links use the same allowed schemes as PDF extraction.
 - **Tagged tables in PDF → Excel**: a borderless table with tagged cells uses their order in each row, so a header spanning a narrow gap cannot join two numeric columns.
   - `PDF to Excel separates tagged prices and totals and keeps multiword cells`
+- **Tables without lines whose rows stand far apart** (`packages/pdf2docx/src/glad/spaced-rows.ts`,
+  2026-12-31): three rows or more are one table up to a gap of 3.5 times their height when each has the
+  same number of pieces, three or more, every column keeps one edge or its middle, and the pitch is
+  even. Measured on the borderless-table detector's input from the 6,702 PDFs up to 1.5 MB of the test collection,
+  with the PDFs' own table tags as the judge: tables found that are tables 625 → 627, tables found in
+  text that is none 925 → 925, in PDFs without tags 229 → 232. A table with two pieces a row stays text. So does one whose
+  narrow columns are read as one piece: splitting such pieces at the gaps their rows share gave one
+  more right table and 11 wrong ones (listings of code, lines of repeated letters), so it was left out.
+  - `rows far apart with the same columns and an even pitch are one table`
+  - `rows far apart stay text when the pitch is uneven or the columns do not line up`
+  - `two pieces a row, or two such rows, are not enough`
 - **Running text in PDF → Excel**: a paragraph of more lines is one cell with those lines, and a
   column that no table sizes is as wide as its widest such paragraph
   (`a column of running text is as wide as its paragraphs`,
