@@ -176,13 +176,13 @@ export default {
   externalHeading: 'Contenuti esterni nei documenti',
   externalText:
     'Le immagini che un documento richiama da altri siti non vengono caricate: GladOffice mostra un segnaposto o un collegamento, quindi aprire un documento non comporta contatti con altri siti. I contenuti incorporati che aggiungi tu in Design, Website & App e Slides, ad esempio un video o una mappa, vengono caricati dal loro sito solo dopo che premi Anteprima. Un sito che esporti li carica normalmente. Quando firmi un documento con una marca temporale, solo l’impronta della firma viene inviata al server di marcatura temporale che indichi.',
-  publishHeading: 'Publishing a website',
+  publishHeading: 'Pubblicazione di un sito web',
   publishText:
-    'When you press Publish, GladOffice sends the website’s files and your access token straight from your device to the service you chose, Cloudflare or GitHub, and to no one else. Nothing is sent before that. Anyone can open the published site, and everyone can see the files of a public repository.',
+    'Quando premi Pubblica, GladOffice invia i file del sito web e il tuo token di accesso direttamente dal tuo dispositivo al servizio che hai scelto, Cloudflare o GitHub, e a nessun altro. Prima di allora non viene inviato nulla. Chiunque può aprire il sito pubblicato e tutti possono vedere i file di un repository pubblico.',
   publishToken:
-    'The token is never part of a document or a settings backup. In the desktop app it is kept in your system’s keychain or, when there is none, only until you close the app. In the web app, which publishes only to GitHub, it is kept in memory until you close or reload the page or, if you choose to remember it, unencrypted in this browser until you clear the site’s data. Forget token removes it at any time.',
+    'Il token non fa mai parte di un documento né di un backup delle impostazioni. Nell’app desktop è conservato nel portachiavi del sistema o, se non ce n’è uno, solo finché non chiudi l’app. Nell’app web, che pubblica solo su GitHub, è conservato in memoria finché non chiudi o ricarichi la pagina oppure, se scegli di memorizzarlo, senza crittografia in questo browser finché non cancelli i dati del sito. “Dimentica token” lo rimuove in qualsiasi momento.',
   publishKept:
-    'The document remembers where the website is: for Cloudflare the account, name and address, for GitHub the repository, branch and folder. The repository also holds the document’s internal id and a list of the website’s files.',
+    'Il documento ricorda dove si trova il sito web: per Cloudflare l’account, il nome e l’indirizzo, per GitHub il repository, il branch e la cartella. Il repository contiene anche l’ID interno del documento e un elenco dei file del sito web.',
   logsHeading: 'Log del server',
   logsText:
     'Il sito è composto da pagine statiche ospitate su Cloudflare; non gestiamo server nostri e non conserviamo log degli accessi. Per fornire le pagine e bloccare gli attacchi, Cloudflare tratta i dettagli tecnici di ogni visita (come l’indirizzo IP e i dettagli del browser, e un cookie di sicurezza quando necessario) secondo {cloudflarePolicy}, non sotto il nostro controllo. Abbiamo disattivato tutte le funzioni statistiche facoltative di Cloudflare (come Web Analytics e le analisi delle prestazioni del browser) e le nostre pagine non contengono script di analisi di alcun tipo; il pannello mostra solo i totali integrati nella piattaforma, mai i singoli visitatori.',

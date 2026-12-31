@@ -175,13 +175,13 @@ export default {
   externalHeading: 'दस्तावेज़ों में बाहरी सामग्री',
   externalText:
     'दस्तावेज़ में दूसरी साइटों से लिंक की गई इमेज लोड नहीं होतीं। GladOffice उनकी जगह प्लेसहोल्डर या लिंक दिखाता है, इसलिए दस्तावेज़ खोलने पर किसी दूसरी साइट से संपर्क नहीं होता। Design, Website & App और Slides में आप जो वीडियो या मैप जैसी सामग्री खुद एम्बेड करते हैं, वह “प्रीव्यू” दबाने के बाद ही अपनी साइट से लोड होती है। एक्सपोर्ट की गई साइट उसे सामान्य तरीके से लोड करती है। किसी दस्तावेज़ पर टाइमस्टैम्प के साथ हस्ताक्षर करने पर आपके बताए टाइमस्टैम्प सर्वर को सिर्फ़ हस्ताक्षर का डिजिटल फ़िंगरप्रिंट भेजा जाता है।',
-  publishHeading: 'Publishing a website',
+  publishHeading: 'वेबसाइट प्रकाशित करना',
   publishText:
-    'When you press Publish, GladOffice sends the website’s files and your access token straight from your device to the service you chose, Cloudflare or GitHub, and to no one else. Nothing is sent before that. Anyone can open the published site, and everyone can see the files of a public repository.',
+    'जब आप “प्रकाशित करें” दबाते हैं, तब GladOffice वेबसाइट की फ़ाइलें और आपका एक्सेस टोकन आपके डिवाइस से सीधे आपकी चुनी हुई सेवा, Cloudflare या GitHub, को भेजता है, और किसी और को नहीं। उससे पहले कुछ भी नहीं भेजा जाता। प्रकाशित साइट को कोई भी खोल सकता है, और सार्वजनिक रिपॉज़िटरी की फ़ाइलें हर कोई देख सकता है।',
   publishToken:
-    'The token is never part of a document or a settings backup. In the desktop app it is kept in your system’s keychain or, when there is none, only until you close the app. In the web app, which publishes only to GitHub, it is kept in memory until you close or reload the page or, if you choose to remember it, unencrypted in this browser until you clear the site’s data. Forget token removes it at any time.',
+    'टोकन कभी किसी दस्तावेज़ या सेटिंग के बैकअप का हिस्सा नहीं होता। डेस्कटॉप ऐप में यह आपके सिस्टम के कीचेन में रखा जाता है, और कीचेन न हो तो सिर्फ़ ऐप बंद करने तक। वेब ऐप, जो सिर्फ़ GitHub पर प्रकाशित करता है, में यह पेज बंद या दोबारा लोड करने तक मेमरी में रहता है या, अगर आप इसे याद रखना चुनें, तो साइट का डेटा साफ़ करने तक इस ब्राउज़र में बिना एन्क्रिप्शन के रखा जाता है। “टोकन भूलें” इसे कभी भी हटा देता है।',
   publishKept:
-    'The document remembers where the website is: for Cloudflare the account, name and address, for GitHub the repository, branch and folder. The repository also holds the document’s internal id and a list of the website’s files.',
+    'दस्तावेज़ याद रखता है कि वेबसाइट कहाँ है: Cloudflare के लिए खाता, नाम और पता, GitHub के लिए रिपॉज़िटरी, ब्रांच और फ़ोल्डर। रिपॉज़िटरी में दस्तावेज़ की आंतरिक ID और वेबसाइट की फ़ाइलों की सूची भी रहती है।',
   logsHeading: 'सर्वर लॉग',
   logsText:
     'साइट Cloudflare पर होस्ट किए गए स्टैटिक पेजों से बनी है; हम अपना कोई सर्वर नहीं चलाते और कोई एक्सेस लॉग नहीं रखते। पेज पहुँचाने और हमलों को रोकने के लिए Cloudflare हर विज़िट के तकनीकी विवरण (जैसे IP पता और ब्राउज़र का विवरण, और ज़रूरत पड़ने पर एक सुरक्षा कुकी) को {cloudflarePolicy} के तहत प्रोसेस करता है, हमारे नियंत्रण में नहीं। हमने Cloudflare की सभी वैकल्पिक सांख्यिकी सुविधाएँ (जैसे Web Analytics और ब्राउज़र के प्रदर्शन की जानकारी) बंद कर दी हैं, और हमारे पेजों में किसी भी तरह की एनालिटिक्स स्क्रिप्ट नहीं है; डैशबोर्ड केवल प्लैटफ़ॉर्म के अंतर्निहित कुल आँकड़े दिखाता है, कभी अलग-अलग विज़िटर नहीं।',

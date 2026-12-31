@@ -83,5 +83,5 @@ export default {
   'Build command': 'Příkaz sestavení',
   'Root directory': 'Kořenový adresář',
   'Articles changed in the repository, left as they are: {count}':
-    'Articles changed in the repository, left as they are: {count}',
+    'Články změněné v repozitáři, ponechané beze změny: {count}',
 } satisfies Record<keyof typeof en, string>

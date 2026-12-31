@@ -81,5 +81,5 @@ export default {
   'Build command': 'คำสั่งบิลด์ (Build command)',
   'Root directory': 'ไดเรกทอรีราก (Root directory)',
   'Articles changed in the repository, left as they are: {count}':
-    'Articles changed in the repository, left as they are: {count}',
+    'บทความที่ถูกเปลี่ยนในรีโพซิทอรีและคงไว้ตามเดิม: {count}',
 } satisfies Record<keyof typeof en, string>

@@ -83,5 +83,5 @@ export default {
   'Build command': 'Polecenie kompilacji',
   'Root directory': 'Katalog główny',
   'Articles changed in the repository, left as they are: {count}':
-    'Articles changed in the repository, left as they are: {count}',
+    'Artykuły zmienione w repozytorium, pozostawione bez zmian: {count}',
 } satisfies Record<keyof typeof en, string>

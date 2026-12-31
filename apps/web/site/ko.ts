@@ -172,13 +172,13 @@ export default {
   externalHeading: '문서의 외부 콘텐츠',
   externalText:
     '문서에 다른 사이트의 이미지 링크가 있어도 이미지를 불러오지 않습니다. GladOffice는 대신 자리 표시자나 링크를 표시하므로 문서를 열기만 해서는 다른 사이트에 접속하지 않습니다. Design, Website & App, Slides에 직접 삽입한 동영상이나 지도 등의 콘텐츠는 미리 보기를 누른 뒤에만 해당 사이트에서 불러옵니다. 내보낸 사이트에서는 평소처럼 불러옵니다. 타임스탬프를 추가해 문서에 서명하면 지정한 타임스탬프 서버에는 서명의 지문만 전송됩니다.',
-  publishHeading: 'Publishing a website',
+  publishHeading: '웹사이트 게시',
   publishText:
-    'When you press Publish, GladOffice sends the website’s files and your access token straight from your device to the service you chose, Cloudflare or GitHub, and to no one else. Nothing is sent before that. Anyone can open the published site, and everyone can see the files of a public repository.',
+    '“게시”를 누르면 GladOffice는 웹사이트 파일과 액세스 토큰을 사용자의 기기에서 선택한 서비스(Cloudflare 또는 GitHub)로 직접 보내며, 그 밖의 누구에게도 보내지 않습니다. 그전에는 아무것도 전송되지 않습니다. 게시된 사이트는 누구나 열 수 있고, 공개 리포지토리의 파일은 모든 사람이 볼 수 있습니다.',
   publishToken:
-    'The token is never part of a document or a settings backup. In the desktop app it is kept in your system’s keychain or, when there is none, only until you close the app. In the web app, which publishes only to GitHub, it is kept in memory until you close or reload the page or, if you choose to remember it, unencrypted in this browser until you clear the site’s data. Forget token removes it at any time.',
+    '토큰은 문서나 설정 백업에 절대 포함되지 않습니다. 데스크톱 앱에서는 시스템 키체인에 보관하며, 키체인이 없으면 앱을 닫을 때까지만 보관합니다. GitHub에만 게시하는 웹 앱에서는 페이지를 닫거나 새로고침할 때까지 메모리에 보관하며, 토큰을 기억하도록 선택하면 사이트 데이터를 지울 때까지 암호화하지 않은 상태로 이 브라우저에 보관합니다. “토큰 삭제”로 언제든지 지울 수 있습니다.',
   publishKept:
-    'The document remembers where the website is: for Cloudflare the account, name and address, for GitHub the repository, branch and folder. The repository also holds the document’s internal id and a list of the website’s files.',
+    '문서는 웹사이트의 위치를 기억합니다. Cloudflare의 경우 계정, 이름, 주소이고, GitHub의 경우 리포지토리, 브랜치, 폴더입니다. 리포지토리에는 문서의 내부 ID와 웹사이트 파일 목록도 보관됩니다.',
   logsHeading: '서버 로그',
   logsText:
     '이 사이트는 Cloudflare에 호스팅되는 정적 페이지로 구성됩니다. 저희는 자체 서버를 운영하거나 접속 로그를 보관하지 않습니다. Cloudflare는 페이지를 제공하고 공격을 차단하기 위해 {cloudflarePolicy}에 따라 각 방문의 기술 정보(IP 주소, 브라우저 정보, 필요한 경우 보안 쿠키 등)를 처리하며, 이 처리는 저희가 통제하지 않습니다. Cloudflare의 모든 선택적 통계 기능(Web Analytics와 브라우저 성능 분석 등)을 꺼 두었고, 페이지에는 어떠한 분석 스크립트도 없습니다. 대시보드에는 플랫폼에 기본으로 포함된 합계만 표시되며 개별 방문자는 표시되지 않습니다.',

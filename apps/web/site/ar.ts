@@ -171,13 +171,13 @@ export default {
   externalHeading: 'المحتوى الخارجي في المستندات',
   externalText:
     'لا تحمل الصور التي يربط بها المستند من مواقع أخرى. يعرض GladOffice عنصرا نائبا أو رابطا بدلا منها، فلا يجري أي اتصال بموقع آخر عند فتح المستند. أما المحتوى الذي تضمنه بنفسك في Design أو Website & App أو Slides، مثل فيديو أو خريطة، فلا يحمل من مصدره إلا بعد الضغط على معاينة. ويحمله الموقع الذي تصدره كالمعتاد. عند توقيع مستند بختم زمني، لا ترسل إلى خادم الختم الزمني الذي تحدده إلا بصمة التوقيع.',
-  publishHeading: 'Publishing a website',
+  publishHeading: 'نشر موقع ويب',
   publishText:
-    'When you press Publish, GladOffice sends the website’s files and your access token straight from your device to the service you chose, Cloudflare or GitHub, and to no one else. Nothing is sent before that. Anyone can open the published site, and everyone can see the files of a public repository.',
+    'عند الضغط على «نشر»، يرسل GladOffice ملفات الموقع ورمز الوصول المميز من جهازك مباشرةً إلى الخدمة التي اخترتها، Cloudflare أو GitHub، ولا يرسلها إلى أي جهة أخرى. ولا يُرسَل شيء قبل ذلك. يستطيع أي شخص فتح الموقع المنشور، ويستطيع الجميع رؤية ملفات المستودع العام.',
   publishToken:
-    'The token is never part of a document or a settings backup. In the desktop app it is kept in your system’s keychain or, when there is none, only until you close the app. In the web app, which publishes only to GitHub, it is kept in memory until you close or reload the page or, if you choose to remember it, unencrypted in this browser until you clear the site’s data. Forget token removes it at any time.',
+    'لا يكون الرمز المميز أبدًا جزءًا من مستند أو من نسخة احتياطية للإعدادات. في تطبيق سطح المكتب يُحفظ في سلسلة مفاتيح نظامك، وإن لم توجد فلا يُحفظ إلا حتى تغلق التطبيق. وفي تطبيق الويب، الذي لا ينشر إلا إلى GitHub، يبقى في الذاكرة حتى تغلق الصفحة أو تعيد تحميلها، أو، إذا اخترت تذكّره، يُحفظ دون تشفير في هذا المتصفح حتى تمسح بيانات الموقع. ويزيله «نسيان الرمز المميز» في أي وقت.',
   publishKept:
-    'The document remembers where the website is: for Cloudflare the account, name and address, for GitHub the repository, branch and folder. The repository also holds the document’s internal id and a list of the website’s files.',
+    'يتذكر المستند مكان موقع الويب: في Cloudflare الحساب والاسم والعنوان، وفي GitHub المستودع والفرع والمجلد. ويحتوي المستودع أيضًا على المعرّف الداخلي للمستند وقائمة بملفات الموقع.',
   logsHeading: 'سجلات الخادم',
   logsText:
     'يتكون الموقع من صفحات ثابتة تستضاف على Cloudflare؛ ولا نشغل أي خادم خاص بنا ولا نحتفظ بأي سجلات وصول. لتقديم الصفحات وحظر الهجمات، تعالج Cloudflare التفاصيل التقنية لكل زيارة (مثل عنوان IP وتفاصيل المتصفح، وملف تعريف ارتباط أمني عند الحاجة) بموجب {cloudflarePolicy}، وليس تحت سيطرتنا. لقد عطلنا كل ميزة اختيارية للإحصاءات في Cloudflare (مثل Web Analytics ومعلومات أداء المتصفح)، ولا تحتوي صفحاتنا على أي برنامج نصي للتحليلات من أي نوع؛ ولا تعرض لوحة المعلومات إلا الإجماليات المدمجة في المنصة، ولا تعرض الزوار الأفراد أبدا.',

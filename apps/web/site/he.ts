@@ -169,13 +169,13 @@ export default {
   externalHeading: 'תוכן חיצוני במסמכים',
   externalText:
     'תמונות שמסמך מקשר אליהן באתרים אחרים אינן נטענות. GladOffice מציגה במקומן מציין מיקום או קישור, ולכן פתיחת מסמך אינה יוצרת קשר עם אתר אחר. תוכן מוטמע שהוספת בעצמך ב-Design, ב-Website & App או ב-Slides, כגון סרטון או מפה, נטען מאתר המקור רק לאחר לחיצה על תצוגה מקדימה. אתר שייצאת יטען אותו כרגיל. בחתימה על מסמך עם חותמת זמן נשלחת רק טביעת האצבע של החתימה לשרת חותמות הזמן שבחרת.',
-  publishHeading: 'Publishing a website',
+  publishHeading: 'פרסום אתר',
   publishText:
-    'When you press Publish, GladOffice sends the website’s files and your access token straight from your device to the service you chose, Cloudflare or GitHub, and to no one else. Nothing is sent before that. Anyone can open the published site, and everyone can see the files of a public repository.',
+    'בלחיצה על ״פרסום״, GladOffice שולחת את קובצי האתר ואת אסימון הגישה שלך ישירות מהמכשיר שלך לשירות שבחרת, Cloudflare או GitHub, ולאף אחד אחר. לפני כן לא נשלח דבר. כל אחד יכול לפתוח את האתר שפורסם, והקבצים של מאגר ציבורי גלויים לכולם.',
   publishToken:
-    'The token is never part of a document or a settings backup. In the desktop app it is kept in your system’s keychain or, when there is none, only until you close the app. In the web app, which publishes only to GitHub, it is kept in memory until you close or reload the page or, if you choose to remember it, unencrypted in this browser until you clear the site’s data. Forget token removes it at any time.',
+    'האסימון לעולם אינו חלק ממסמך או מגיבוי של ההגדרות. ביישום למחשב הוא נשמר במחזיק המפתחות של המערכת, ואם אין כזה, רק עד לסגירת היישום. ביישום האינטרנט, שמפרסם ל-GitHub בלבד, הוא נשמר בזיכרון עד לסגירה או לטעינה מחדש של הדף, או, אם בחרת לזכור אותו, נשמר ללא הצפנה בדפדפן הזה עד לניקוי נתוני האתר. ״מחיקת האסימון״ מסירה אותו בכל עת.',
   publishKept:
-    'The document remembers where the website is: for Cloudflare the account, name and address, for GitHub the repository, branch and folder. The repository also holds the document’s internal id and a list of the website’s files.',
+    'המסמך זוכר היכן נמצא האתר: ב-Cloudflare את החשבון, השם והכתובת, וב-GitHub את המאגר, הענף והתיקייה. המאגר מכיל גם את המזהה הפנימי של המסמך ואת רשימת הקבצים של האתר.',
   logsHeading: 'יומני שרת',
   logsText:
     'האתר מורכב מדפים סטטיים המאוחסנים אצל Cloudflare; איננו מפעילים שרת משלנו ואיננו שומרים יומני גישה. כדי לספק דפים ולחסום מתקפות, Cloudflare מעבדת פרטים טכניים של כל ביקור (כגון כתובת IP ופרטי הדפדפן, ועוגיית אבטחה בעת הצורך) בכפוף ל{cloudflarePolicy}, ולא בשליטתנו. כיבינו כל תכונת סטטיסטיקה אופציונלית של Cloudflare (כגון Web Analytics ותובנות על ביצועי הדפדפן), ובדפים שלנו אין תסריט לניתוח נתוני שימוש מכל סוג שהוא; לוח הבקרה מציג רק את הסיכומים המובנים של הפלטפורמה, ולעולם לא מבקרים בודדים.',

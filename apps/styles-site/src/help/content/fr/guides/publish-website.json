@@ -1,0 +1,64 @@
+{
+  "title": "Publier un site web sur Cloudflare ou GitHub | GladOffice",
+  "description": "Mettez en ligne un site web conçu dans GladOffice : directement sur votre propre compte Cloudflare, ou en passant par un dépôt GitHub à vous.",
+  "h1": "Publier un site web",
+  "lead": "Un site web conçu dans l’application [Site web et application](apps/site) est publié sur votre propre compte Cloudflare ou votre propre dépôt GitHub. N’importe qui sur Internet peut l’ouvrir.",
+  "glyph": "globe",
+  "sections": [
+    {
+      "h2": "Publier un site web sur Cloudflare (application de bureau)",
+      "steps": [
+        {
+          "title": "Ouvrir la publication",
+          "text": "Choisissez Fichier › Exporter le design › **Publier…**, puis **Cloudflare**."
+        },
+        {
+          "title": "Ajouter un jeton",
+          "text": "La première fois, choisissez **Créer un jeton**, créez-le sur la page de Cloudflare et collez-le. Il lui faut les autorisations Workers Scripts, Edit, et Account Settings, Read."
+        },
+        {
+          "title": "Choisir un nom de site",
+          "text": "Il devient la première partie de l’adresse."
+        },
+        {
+          "title": "Publier",
+          "text": "Appuyez sur **Publier** et donnez votre accord dans la fenêtre suivante. Le site s’ouvre à l’adresse `https://name.account.workers.dev` ; une nouvelle adresse peut mettre une minute à répondre."
+        }
+      ],
+      "paragraphs": [
+        "Publiez de nouveau après une modification : seuls les fichiers modifiés sont envoyés.",
+        "Pour mettre un site hors ligne, supprimez son Worker dans le tableau de bord de Cloudflare."
+      ]
+    },
+    {
+      "h2": "Publier un site web via GitHub",
+      "steps": [
+        {
+          "title": "Créer un dépôt",
+          "text": "Créez un dépôt sur GitHub, ou choisissez un nouveau dossier dans un dépôt que vous avez déjà."
+        },
+        {
+          "title": "Ouvrir la publication",
+          "text": "Choisissez Fichier › Exporter le design › **Publier…** puis, dans l’application de bureau, **GitHub**."
+        },
+        {
+          "title": "Indiquer le dépôt et ajouter un jeton",
+          "text": "Saisissez le dépôt sous la forme `owner/name`. La première fois, choisissez **Créer un jeton**, sélectionnez uniquement ce dépôt et l’autorisation Contents, Read and write, puis collez le jeton."
+        },
+        {
+          "title": "Publier",
+          "text": "Appuyez sur **Publier**. L’application de bureau vous demande votre accord dans la fenêtre suivante."
+        },
+        {
+          "title": "Connecter Cloudflare, une seule fois",
+          "text": "Dans Cloudflare, ouvrez Workers & Pages, choisissez Create application, puis GitHub, et sélectionnez le dépôt. Utilisez le nom de projet, la branche, le répertoire racine et la commande de build qu’affiche la boîte de dialogue."
+        }
+      ],
+      "paragraphs": [
+        "Dès lors, chaque publication met le site web à jour.",
+        "Au lieu de l’étape 5, vous pouvez activer Options › **Publier avec GitHub Actions** et ajouter au dépôt les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`. Le jeton a alors aussi besoin de l’autorisation Workflows, Read and write."
+      ]
+    }
+  ],
+  "related": ["guides/desktop", "guides/privacy"]
+}

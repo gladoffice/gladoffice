@@ -176,13 +176,13 @@ export default {
   externalHeading: 'Konten eksternal dalam dokumen',
   externalText:
     'Aplikasi tidak memuat gambar dari situs lain yang ditautkan di dalam dokumen. GladOffice menampilkan penanda tempat atau tautan sebagai gantinya. Jadi, membuka dokumen tidak mengirim permintaan ke situs lain. Konten sematan yang Anda tambahkan sendiri di Design, Website & App, dan Slides, seperti video atau peta, hanya dimuat dari situs asalnya setelah Anda menekan Pratinjau. Situs yang Anda ekspor memuatnya seperti biasa. Saat Anda menandatangani dokumen dengan stempel waktu, hanya sidik jari tanda tangan yang dikirim ke server stempel waktu yang Anda tentukan.',
-  publishHeading: 'Publishing a website',
+  publishHeading: 'Memublikasikan situs web',
   publishText:
-    'When you press Publish, GladOffice sends the website’s files and your access token straight from your device to the service you chose, Cloudflare or GitHub, and to no one else. Nothing is sent before that. Anyone can open the published site, and everyone can see the files of a public repository.',
+    'Saat Anda menekan Publikasikan, GladOffice mengirim file situs web dan token akses Anda langsung dari perangkat Anda ke layanan yang Anda pilih, Cloudflare atau GitHub, dan tidak ke pihak lain. Sebelum itu tidak ada yang dikirim. Siapa pun dapat membuka situs yang sudah dipublikasikan, dan semua orang dapat melihat file di repositori publik.',
   publishToken:
-    'The token is never part of a document or a settings backup. In the desktop app it is kept in your system’s keychain or, when there is none, only until you close the app. In the web app, which publishes only to GitHub, it is kept in memory until you close or reload the page or, if you choose to remember it, unencrypted in this browser until you clear the site’s data. Forget token removes it at any time.',
+    'Token tidak pernah menjadi bagian dari dokumen atau cadangan pengaturan. Di aplikasi desktop, token disimpan di keychain sistem Anda atau, jika tidak ada, hanya sampai Anda menutup aplikasi. Di aplikasi web, yang hanya memublikasikan ke GitHub, token disimpan di memori sampai Anda menutup atau memuat ulang halaman atau, jika Anda memilih untuk mengingatnya, disimpan tanpa enkripsi di browser ini sampai Anda menghapus data situs. Lupakan token menghapusnya kapan saja.',
   publishKept:
-    'The document remembers where the website is: for Cloudflare the account, name and address, for GitHub the repository, branch and folder. The repository also holds the document’s internal id and a list of the website’s files.',
+    'Dokumen mengingat letak situs web: untuk Cloudflare berupa akun, nama, dan alamat, untuk GitHub berupa repositori, cabang, dan folder. Repositori juga menyimpan ID internal dokumen dan daftar file situs web.',
   logsHeading: 'Log server',
   logsText:
     'Situs ini berupa halaman statis yang dihosting di Cloudflare; kami tidak menjalankan server sendiri dan tidak menyimpan log akses. Untuk mengirimkan halaman dan memblokir serangan, Cloudflare memproses detail teknis setiap kunjungan (seperti alamat IP dan detail browser, serta cookie keamanan jika diperlukan) berdasarkan {cloudflarePolicy}, bukan di bawah kendali kami. Kami telah menonaktifkan setiap fitur statistik opsional Cloudflare (seperti Web Analytics dan informasi performa browser), dan halaman kami tidak memuat skrip analitik dalam bentuk apa pun; dasbor hanya menampilkan jumlah total bawaan platform, tidak pernah menampilkan pengunjung individual.',
