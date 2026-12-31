@@ -291,7 +291,8 @@ picture in a document, not a document of its own.
 A side panel in the Animate panel's place (`PanelSheet` at phone width), loaded on first
 use (`LazyPart`). Opening it on a picture without `living` applies the `sea` preset after
 Detect (one undo step; the clock step is added in the same step when the picture has none,
-so the picture plays). Any edit in the panel adds the clock step the same way. The panel
+so the picture plays). That happens once per picture the panel opens on: a picture that loses
+its Living Photo while the panel is open (Remove, an undo) gets no new Detect. Any edit in the panel adds the clock step the same way. The panel
 edits `ui.living` (the picture it was opened on; a single picture selected while it is open
 becomes its picture) and closes when that picture leaves the page or after Remove Living
 Photo. Rows, top to bottom:
@@ -313,7 +314,8 @@ Photo. Rows, top to bottom:
   it; the result is intersected with the neighbourhood of water ∪ sky, `analyse`
   `freezeNear`, and added to the freeze channel; no subject near water or sky says "No
   subject was found next to the water or the sky." and changes nothing; a failure says
-  "Freeze subject could not run."; closing the panel stops it). Fill, Detect and Freeze subject
+  "Freeze subject could not run."). Closing the panel stops Detect and Freeze subject: they
+  write nothing any more. Fill, Detect and Freeze subject
   write into the picture they began on, and write nothing where an undo or a redo changed its
   masks meanwhile. A mask segment shows pressed while the
   brush or Fill is armed; pressing it again, or Esc, puts the tool down so clicks select
@@ -348,7 +350,8 @@ step`, `opening on a picture without living runs Detect and applies Sea in one u
 `a brush stroke and a fill click are one undo step each`, `Freeze subject freezes the
 subject next to water or sky, and says when it finds none or fails`, `Freeze subject writes
 nothing when an undo changed the masks during the download`, `closing the panel stops Freeze
-subject without a message`, `a second fresh picture selected during Detect gets its own Detect`,
+subject without a message`, `closing the panel during Detect writes nothing`, `a picture that
+loses its Living Photo while the panel is open gets no new Detect`, `a second fresh picture selected during Detect gets its own Detect`,
 `the loop length and the seed are
 the step and the seed`, `the three entry points open the panel on the picture`, `with the
 switch off no entry point shows`, `a pointer maps to photo coordinates through rotation,
@@ -470,8 +473,8 @@ and WebP writers; nothing new. Progress shows at once and the export can be canc
   the SVG editor pictures' path, its frames kept for reuse); when that fails too, the layer
   shows its captured still and the export notice says `living-still`: "Living photos are
   shown still: this browser cannot draw them (no WebGL)."
-- Not drawn in a frame of the live layer (phase 1): the picture's shadow, a recolour
-  effect, and a pan or zoom inside its frame (a picture with picture parts stays a plain
+- Not drawn in a frame of the live layer (phase 1): the picture's shadow, its film grain, a
+  recolour effect, and a pan or zoom inside its frame (a picture with picture parts stays a plain
   layer with its still).
 
 **One picture** (`export/video/living-picture.ts`, `components/panels/living/export-picture.ts`):

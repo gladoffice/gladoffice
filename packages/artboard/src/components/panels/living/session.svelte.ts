@@ -36,8 +36,8 @@ class LivingSession {
   #loading: Promise<Masks> | null = null
   /** the data URL each loaded masks stand for in the document */
   readonly #urls = new WeakMap<Masks, string | undefined>()
-  /** Freeze subject under way */
-  #freezing: AbortController | null = null
+  /** Detect or Freeze subject under way */
+  #work: AbortController | null = null
   #pixels: { src: string; p: Promise<PhotoPixels> } | null = null
   masks: Masks | null = null
   /** bumps when the masks change in memory (the tint redraws) */
@@ -116,12 +116,23 @@ class LivingSession {
   /**
    * The masks into the document: one undo step (empty masks are removed: the defaults apply).
    * A long action passes the masks it changed: another picture's can be loaded meanwhile.
-   * Where an undo gave the picture other masks meanwhile, nothing is written.
+   * Where an undo gave the picture other masks meanwhile, or the panel closed (`signal`),
+   * nothing is written.
    */
-  async commit(id: string, masks = this.masks, more?: (living: LivingPhoto) => void) {
+  async commit(
+    id: string,
+    masks = this.masks,
+    more?: (living: LivingPhoto) => void,
+    signal?: AbortSignal,
+  ) {
     if (!masks) return
     const empty = ![0, 1, 2].some((o) => anyIn(masks, o))
     const url = empty ? undefined : await packMasks(masks)
+    if (signal?.aborted) {
+      // the masks in memory hold what the document does not: the next use loads them again
+      if (masks === this.masks) this.#loading = null
+      return
+    }
     const now = findElement(editor.doc.pages[editor.pageOf([id])]!, id)
     if (now?.type !== 'image' || now.living?.masks !== this.#urls.get(masks)) return
     this.#urls.set(masks, url)
@@ -152,16 +163,19 @@ class LivingSession {
 
   /**
    * Detect: horizon, sun, sky and water into the masks; `fresh` (a picture without `living`)
-   * also applies Sea, without water when there is none to move. One undo step.
+   * also applies Sea, without water when there is none to move. One undo step; nothing when
+   * the panel closed meanwhile (Remove Living Photo closes it).
    */
   async detect(el: ImageElement, fresh: boolean) {
     if (this.busy) return
     this.busy = 'detect'
+    const { signal } = (this.#work = new AbortController())
     try {
       await nextPaint()
       const masks = await this.load(el)
       const px = await this.pixels(el)
       const found = await runDetect(px)
+      if (signal.aborted) return
       // a mask the detector was not confident of comes back empty: what is there stays
       if (px.w === masks.w && px.h === masks.h)
         for (const channel of ['water', 'sky'] as const)
@@ -170,7 +184,7 @@ class LivingSession {
       this.dirty = null
       this.version++
       const water = anyIn(masks, 0)
-      await this.commit(el.id, masks, (living) => {
+      const apply = (living: LivingPhoto) => {
         if (found.horizon !== null) living.horizon = found.horizon
         if (found.sun) living.sun = found.sun
         if (fresh) {
@@ -178,8 +192,12 @@ class LivingSession {
           living.layers =
             water || found.horizon !== null ? layers : layers.filter((l) => l.kind !== 'water')
         }
-      })
+      }
+      await this.commit(el.id, masks, apply, signal)
+    } catch (error) {
+      if (!signal.aborted) throw error
     } finally {
+      this.#work = null
       this.busy = null
     }
   }
@@ -193,7 +211,7 @@ class LivingSession {
   async freezeSubject(el: ImageElement): Promise<boolean | undefined> {
     if (this.busy) return
     this.busy = 'freeze'
-    const { signal } = (this.#freezing = new AbortController())
+    const { signal } = (this.#work = new AbortController())
     try {
       await nextPaint()
       const masks = await this.load(el)
@@ -224,20 +242,20 @@ class LivingSession {
       fill(masks, 'freeze', near, true)
       this.dirty = null
       this.version++
-      await this.commit(el.id, masks)
+      await this.commit(el.id, masks, undefined, signal)
       return true
     } catch (error) {
       if (!signal.aborted) throw error
     } finally {
-      this.#freezing = null
+      this.#work = null
       this.download = null
       this.busy = null
     }
   }
 
-  /** the panel closed: the tools go down, the preview and Freeze subject stop */
+  /** the panel closed: the tools go down, the preview, Detect and Freeze subject stop */
   close() {
-    this.#freezing?.abort()
+    this.#work?.abort()
     this.tool = null
     this.preview = false
   }

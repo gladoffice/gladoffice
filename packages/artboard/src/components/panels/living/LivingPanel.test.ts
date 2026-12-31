@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // The Living Photo panel with its switch on (docs/spec/living-photo.md, 2, 4.1 and 4.2): its
 // rows, the undo steps of its edits and the three entry points.
-import { fireEvent, render } from '@testing-library/svelte'
+import { cleanup, fireEvent, render } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { presetLayers, type LivingPhoto } from '@gladoffice/living-photo'
@@ -115,7 +115,9 @@ async function openPanel() {
   return view
 }
 
-afterEach(() => {
+afterEach(async () => {
+  cleanup()
+  await vi.waitFor(() => expect(session.busy).toBeNull())
   document.body.replaceChildren()
   editor.activePanel = null
   ui.living = null
@@ -202,11 +204,48 @@ describe('the Living Photo panel', () => {
     expect(steps()?.effect).toBe('living-photo')
   })
 
+  it('a picture that loses its Living Photo while the panel is open gets no new Detect', async () => {
+    openDoc()
+    const step = { effect: 'living-photo', trigger: 'loop', duration: 15000, delay: 0, order: 1 }
+    editor.updateElements(['p'], (el) => {
+      if (el.type === 'image') el.living = sea()
+      el.animation = step as ImageElement['animation']
+    })
+    await openPanel()
+    editor.undo()
+    flushSync()
+    expect(living()).toBeUndefined()
+    expect(session.busy).toBeNull()
+  })
+
+  it('closing the panel during Detect writes nothing', async () => {
+    openDoc()
+    let arrive = () => {}
+    detecting.wait = new Promise((resolve) => (arrive = resolve))
+    try {
+      const view = await openPanel()
+      expect(session.busy).toBe('detect')
+      const before = editor.past.length
+      await fireEvent.click(document.querySelector('[data-living-remove]')!)
+      view.unmount()
+      const after = editor.past.length
+      arrive()
+      await vi.waitFor(() => expect(session.busy).toBeNull())
+      expect(living()).toBeUndefined()
+      expect(steps()).toBeUndefined()
+      expect(after - before).toBeLessThanOrEqual(1)
+      expect(editor.past.length).toBe(after)
+    } finally {
+      arrive()
+      detecting.wait = null
+    }
+  })
+
   it('opening on a picture without living runs Detect and applies Sea in one undo step', async () => {
     openDoc()
     const before = editor.past.length
     await openPanel()
-    await settled()
+    await vi.waitFor(() => expect(living()?.masks).toBeDefined())
     expect(living()).toMatchObject({
       v: 1,
       horizon: 0.5,
