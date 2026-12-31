@@ -29,6 +29,7 @@ A reader of 6.0 opens a 6.1 file read-only, everything drawn in place, without t
 - The diagram layouts `mind-map`, `flowchart-down` and `flowchart-right` with a node's `kind`,
   `label` and `links`, and a connector's `bend`: where an elbow's middle segment crosses, as a
   share of the way ([glad.md](glad.md), A diagram).
+
 - A media element's `clip.still`: it stands still over its scene's transition
   ([video.md](../spec/video.md), 11).
 - A chart's and a group's `alt`: the text alternative, as an image has it (2026-12-31).
@@ -119,11 +120,12 @@ describes them. The 2026-11-19 JSON draft was never released, and no reader conv
 
 Curves of a track's volume and pan over time, points in the bar strings (`volume[pad]=0:-6,96:0`,
 `pan[pad]=0:-1`; [gladmusic.md](gladmusic.md), Bar strings), a transposing part's `transpose`
-(Tracks), drum fills at the section ends (`"fills": true` in `global`), and clef changes inside a
-piece (the bar token `clef[melody]=bass`; Bar strings). A song with none of
+(Tracks), drum fills at the section ends (`"fills": true` in `global`), clef changes inside a
+piece (the bar token `clef[melody]=bass`; Bar strings), and a track's tablature (`tab`; Tracks)
+with the string chosen for a note (`strings=2`; Marks). A song with none of
 them is written as before, at 2.1 or 2.0; a reader of 2.1 opens a song
 with one read-only, plays the track's steady level and pan and the drums without fills, and draws
-the part as it sounds and in its track's one clef.
+the part as it sounds, in its track's one clef and without tablature.
 
 ### 2.1
 
