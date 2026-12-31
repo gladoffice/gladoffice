@@ -586,7 +586,8 @@ writes is drawn with a dashed border and a title, the hint says what that means
   highlights the formats it converts to with a 2 px ring, draws an arrow from it to each of
   them in another box (an SVG under the boxes; a target in the same box has its ring and no
   arrow), dims the rest, and turns each highlighted format into a link to that conversion's
-  page. A dimmed chip stays opaque (its text, icon and border fade, never the chip), and each
+  page. A dimmed chip stays opaque (its icon and border fade, never the chip; its text turns to the
+  muted colour, still 4.5:1, as it can still be chosen), and each
   box heading has the page's background, so an arrow never shows through a chip or crosses a
   label. At 760 px and narrower the map draws no arrows; the boxes sit two to a row (a box of
   more than four formats takes the whole row), and the chosen format's conversions are listed

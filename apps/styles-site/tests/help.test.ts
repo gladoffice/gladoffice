@@ -547,7 +547,7 @@ describe('help site', () => {
       '<b>Edit</b> the <code>.pdf</code> in the <a href="/apps/pdf">PDF app</a>.',
     )
     expect(renderText('See [the spec](https://example.org/a?b=1&c=2).', { page })).toBe(
-      'See <a href="https://example.org/a?b=1&amp;c=2" target="_blank" rel="noopener noreferrer">the spec</a>.',
+      'See <a href="https://example.org/a?b=1&amp;c=2" target="_blank" rel="noopener noreferrer" aria-describedby="site-external-link-hint">the spec</a>.',
     )
     expect(renderText('[Privacy](/privacy)', { page })).toBe('<a href="/privacy">Privacy</a>')
     // an app route of the main site (the intro's Install link)

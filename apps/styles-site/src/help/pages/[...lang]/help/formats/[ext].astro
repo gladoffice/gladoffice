@@ -215,7 +215,8 @@ const rowLabel = (label: string) => {
           <h2 id="cmp-h">{fill(s.compared, { format: FORMAT })}</h2>
         </div>
         <div class="sec-b">
-          <div class="scroll">
+          {/* a phone scrolls the table sideways, the keyboard too */}
+          <div class="scroll" role="group" aria-labelledby="cmp-h" tabindex="0">
             <table class="tbl">
               <thead>
                 <tr>
