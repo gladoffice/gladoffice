@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "转换数据和字幕",
-      "text": "文件 › 另存为…可在JSON、YAML、TOML和XML之间互转（XML仅可转为JSON或YAML），将JSON或YAML写为CSV，将CSV和TSV读入JSON、YAML或XML，并在SRT字幕与WebVTT之间转换。无法解析的文件不会写入，状态栏会说明原因。参见[CSV转JSON](convert/csv-to-json)和[XML转YAML](convert/xml-to-yaml)。"
+      "text": "文件 › 另存为…可在JSON、YAML、TOML和XML之间互转（XML仅可转为JSON或YAML），将JSON或YAML写为CSV，将CSV和TSV读入JSON、YAML或XML，并在SRT字幕与WebVTT之间转换。字幕文件会先在[字幕应用](apps/subtitles)中打开，它能写出更多格式。无法解析的文件不会写入，状态栏会说明原因。参见[CSV转JSON](convert/csv-to-json)和[XML转YAML](convert/xml-to-yaml)。"
     },
     {
       "glyph": "languages",
@@ -79,6 +79,11 @@
       "glyph": "sparkles",
       "title": "AI读取和编辑文件",
       "text": "加入自己的AI服务商密钥后，助手就能读取和编辑当前文件；通过MCP或命令行接入的智能体也可以这样做。它们所作的修改与普通编辑一样可以撤销。"
+    },
+    {
+      "glyph": "folder-tree",
+      "title": "把文件夹作为项目打开",
+      "text": "工具栏的**项目**按钮把电脑上的文件夹显示为文件树。可在标签页中打开其中的文本文件，编辑、添加、重命名或删除文件，并存回文件夹。需要Chrome、Edge或桌面应用；`.git`和`node_modules`保持隐藏。"
     }
   ],
   "sections": [

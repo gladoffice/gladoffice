@@ -35,7 +35,7 @@
       "h2": "什么是GLAD文件",
       "paragraphs": [
         "`.glad`是GladOffice画布类应用的无损文件格式。编辑器支持的所有内容都会保留，包括每个页面、元素、文本样式、动画、转场、演讲者备注和设置。PowerPoint、PNG和HTML是导出格式；要继续编辑，请保留`.glad`文件。",
-        "`kind`说明文档类型，并决定在哪个应用中打开：`deck`在[演示文稿应用](apps/slides)中打开，`design`、`site`和`app`在[设计应用](apps/design)中打开，其中网站和应用界面属于[网站与应用](apps/site)。"
+        "`kind`说明文档类型，并决定在哪个应用中打开：`deck`在[演示文稿应用](apps/slides)中打开，`design`在[设计应用](apps/design)中打开，`site`和`app`在[网站与应用](apps/site)中打开，`video`在[视频应用](apps/movie)中打开。"
       ]
     },
     {
