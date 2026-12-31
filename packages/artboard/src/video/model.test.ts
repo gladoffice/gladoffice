@@ -333,11 +333,15 @@ describe('the video kind', () => {
     expect(modeForKind('video')).toBe('video')
   })
 
-  it('a video lists only the video templates, a design none of them (owner, 2026-11-14)', () => {
+  it('a video lists the video templates and the presentations, a design none of them', () => {
     const all = ['poster', 'presentation', 'social-story', 'website', 'video'].map((c) => ({
       category: c,
     }))
-    expect(editorTemplates(all, 'video').map((m) => m.category)).toEqual(['social-story', 'video'])
+    expect(editorTemplates(all, 'video').map((m) => m.category)).toEqual([
+      'presentation',
+      'social-story',
+      'video',
+    ])
     expect(editorTemplates(all, 'design').map((m) => m.category)).toEqual(['poster'])
   })
 

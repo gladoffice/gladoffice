@@ -38,7 +38,7 @@ import { imageSlot, picturesShown } from '../utils/pictureSlots'
 import { sameAspect } from '../utils/lang'
 import { lowContrastTexts } from '../utils/recolor'
 import { isGenerated, keepGenerated } from '../site/standard'
-import { holdsContent, restyleRefusal, takeTemplate } from '../utils/take-template'
+import { holdsContent, restyleRefusal, takeTemplate, templateFor } from '../utils/take-template'
 import { templateApplied, templateMusicFor } from '../utils/template-sound'
 import { videoTemplateTaken } from '../components/template-taken'
 import {
@@ -1167,7 +1167,7 @@ export function createArtboardAgentSurface(
           const id = typeof input.id === 'string' ? input.id : ''
           if (!library!.index.some((m) => m.id === id))
             return refuse(`no template "${id}": use template_search`)
-          const template = await loadTemplate(id)
+          const template = await templateFor(store.doc, await loadTemplate(id))
           // one page (agent-editors.md, One template page); a Stop while it loads installs nothing
           if (input.templatePage !== undefined && !store.masterView)
             commit(() => endGestures(store))

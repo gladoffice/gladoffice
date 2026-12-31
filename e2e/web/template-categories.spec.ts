@@ -106,7 +106,10 @@ test('category lists follow catalogue counts on Home, in the gallery, in Design 
   const movie = await editor(page, 'design')
   const videoLibrary = await openEditorTemplateLibrary(movie)
   const nav = videoLibrary.locator('[data-gallery-frame] aside nav')
-  await expect(nav.locator('.category-name')).toHaveText(['All', ...labels(ordered(video))])
+  await expect(nav.locator('.category-name')).toHaveText([
+    'All',
+    ...labels([...ordered(video), 'presentation']),
+  ])
   const stories = nav.locator('.category-link').filter({ hasText: /^Story/ })
   await stories.click()
   await expect(stories).toHaveAttribute('aria-current', 'page')

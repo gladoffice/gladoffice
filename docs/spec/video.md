@@ -310,8 +310,9 @@ video --blank 9:16` still names a turned ratio.
 1:1 with 16:9 chosen`, `choosing 9:16 makes the video vertical in one undo step`.
 - **Templates.** A template of the gallery categories `video`, `mobile-video` and
   `social-story` opens as a video document. The template library of a video document lists
-  only those three categories (Landscape Video, Mobile Video, Story), and a design's lists
-  none of them: they belong to Video alone (owner decision, 2026-11-14). Home's template
+  those three categories (Landscape Video, Mobile Video, Story) first, then Presentation
+  (Presentations as videos, below), and a design's lists
+  none of the three: they belong to Video alone (owner decision, 2026-11-14). Home's template
   shelf and the gallery open a template of these categories as a video, and show them only
   while `FEATURE_VIDEO` is on (architecture.md, Feature switches).
   Taking a template keeps a design a design and a video a video (as a deck stays a deck).
@@ -322,10 +323,36 @@ video --blank 9:16` still names a turned ratio.
   without animation gets its `motion` from Auto-animate (the family choreographer,
   AUTHORING.md, Auto-animate), never from timings written by hand. Acceptance: `each editor
 offers its own kinds of template` (`components/library/scope.test.ts`), `a video lists
-only the video templates, a design none of them` (`video/model.test.ts`), `the video categories belong to kind video
+the video templates and the presentations, a design none of them` (`video/model.test.ts`), `the video categories belong to kind video
 alone` (`utils/pages.test.ts`), `kind design finds none of the video categories and kind
 video finds only them` (`agent/templates.test.ts`), `every video template has motion`
   (`packages/templates/src/catalog.test.ts`).
+- **Presentations as videos** (owner request, 2026-11-14; built 2026-12-31). A video takes a
+  presentation template with each slide as a scene (`templateScenes`, `talk/scenes.ts`): the
+  template is a talk nobody gave. The plan of the deck's own video (`planVideo`, five seconds a
+  slide) says when each slide comes and when its clicks are, and what makes a video of a
+  recorded talk (`talkScenes`; design-slide-tools.md, Record a talk) makes the scenes of it. So
+  the video shows what an MP4 of the deck shows: each build has its start (`at`), a scene lasts
+  until a second and a half after its last build and at least five seconds, and the
+  transitions, their sounds, loops, cameras and a fly-through stay (its way to a slide comes
+  before the slide's own time). A slide's timeline runs through its pause points. The size is
+  the template's, as with every template taken whole.
+  - The result is an ordinary video template, so Use this template, Replace the whole design, Add
+    this page and New file (which opens a video) are the same code (`templateFor`,
+    `utils/take-template.ts`), and so is the in-app agent's `apply_template`. The CLI and MCP do
+    the same in `design apply-template` on a video and `design create --kind video
+--template <presentation>`. The template search for kind `video` still finds the
+    video categories only; `--category presentation` finds the decks.
+  - In the library, All shows the video templates first, then the presentations.
+  - Tests: `each slide is a scene as long as the deck's own video shows it`, `keeps every slide, a
+timeline straight through its pause points and a loop`, `a fly-through takes its way before
+the slide begins` (`talk/talk-video.test.ts`), `a presentation in a video turns each slide into
+a scene, whole, one page or as a new file` (`components/panels/templates.test.ts`), `a video's
+library has its own kinds first, then the presentations` (`components/library/scope.test.ts`),
+    `apply_template turns the slides of a presentation into the scenes of a video`
+    (`agent/surface-templates.test.ts`), `a presentation template makes a video of its slides, new
+or applied` (`packages/cli/tests/design-video.test.ts`), `a presentation template becomes the
+scenes of a video` (`e2e/web/editor-template-library.spec.ts`).
 - **Templates with sound and captions** (2026-11-12). A video template may carry
   `audio` (`AudioClip[]`, section 3) and `captions` (`Captions`, section 10) at the top
   level, as a document does; the file format and its checks are in

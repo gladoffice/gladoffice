@@ -354,6 +354,18 @@ describe('artboard agent template tools', () => {
     expect(textsOf(editor.doc.pages[0]!).map((t) => t.text)).toEqual(['Good morning'])
   })
 
+  it('apply_template turns the slides of a presentation into the scenes of a video', async () => {
+    const { begin } = open({ ...createDocument({ width: 1920, height: 1080 }), kind: 'video' })
+    const run = await begin('deck-video')
+    expect(out(await run.call('apply_template', { id: 'sunrise-pitch' }))).toMatchObject({
+      applied: true,
+      pages: sunrise.pages.length,
+    })
+    await run.end()
+    expect(editor.doc.kind).toBe('video')
+    expect(editor.doc.pages.map((p) => p.advanceAfter)).toEqual(sunrise.pages.map(() => 5000))
+  })
+
   it('a second template on an untouched sample document replaces it', async () => {
     const { begin } = open(blankDeck())
     const run = await begin('second')

@@ -520,6 +520,55 @@ describe('gladoffice design: video', () => {
     ])
   })
 
+  it('a presentation template makes a video of its slides, new or applied', async () => {
+    const dir = tempDir()
+    const template = join(dir, 'deck.json')
+    const text = (value: string) =>
+      createText({
+        text: value,
+        x: 100,
+        y: 100,
+        width: 900,
+        animation: { effect: 'fade', trigger: 'click', duration: 400, delay: 0, order: 0 },
+      })
+    writeFileSync(
+      template,
+      JSON.stringify({
+        id: 'deck',
+        name: 'Deck',
+        category: 'presentation',
+        tags: ['deck'],
+        width: 1920,
+        height: 1080,
+        palette: ['#ffffff'],
+        pages: ['One', 'Two'].map((t) => ({
+          id: t,
+          background: '#ffffff',
+          elements: [text(t)],
+        })),
+      }),
+    )
+    const scene = { advanceAfter: 5000, elements: [{ animation: { trigger: 'auto', at: 1000 } }] }
+    const made = join(dir, 'made.glad')
+    const r = await run([
+      'design',
+      'create',
+      '--kind',
+      'video',
+      '--template',
+      template,
+      '--out',
+      made,
+      '--json',
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    expect(await readGladFile(made)).toMatchObject({ kind: 'video', pages: [scene, scene] })
+    const { file } = await newVideo(dir)
+    const applied = await run(['design', 'apply-template', file, '--template', template, '--json'])
+    expect(applied.code, applied.stdout).toBe(0)
+    expect(await readGladFile(file)).toMatchObject({ kind: 'video', pages: [scene, scene] })
+  })
+
   it('render --time picks the scene on the video clock', () => {
     const doc: ArtboardDocument = { ...createDocument({ width: 100, height: 100 }), kind: 'video' }
     doc.pages[0]!.advanceAfter = 2000

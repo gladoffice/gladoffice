@@ -38,6 +38,7 @@ import { CATEGORY_SYNONYMS } from '@gladoffice/templates/category-synonyms'
 import { decodeSummary, type Columns } from '@gladoffice/templates/summary-core'
 import { templatesDir } from '../resources'
 import { CliError, EXIT, unavailable } from '../result'
+import { templateScenes } from '@gladoffice/artboard/talk/scenes'
 import { designFromTemplate, type LoadedTemplate } from './design'
 
 function libraryDir(): string {
@@ -103,6 +104,10 @@ export async function searchTemplates(
   return { hits, ...(site && onePageQuery(q.query) ? { hint: ONE_PAGE_HINT_CLI } : {}) }
 }
 
+/** the template for a document of `kind`: a video takes each slide as a scene (video.md, 1) */
+export const asScenes = (t: LoadedTemplate, kind: string | undefined): LoadedTemplate =>
+  kind === 'video' && t.category === 'presentation' ? { ...t, ...templateScenes(t) } : t
+
 /** a library template with its pictures inlined, as a template to lay pages out with */
 function inlined(t: LoadedTemplate) {
   const { doc } = designFromTemplate(t)
@@ -121,7 +126,7 @@ export function applyTemplateTo(
   sample: boolean,
   onePage?: { templatePage: unknown; page?: unknown; layout?: unknown },
 ): { doc: ArtboardDocument; detail: Record<string, unknown>; music?: AudioClip[] } {
-  const t = inlined(template)
+  const t = inlined(asScenes(template, doc.kind))
   if (onePage) {
     // one page of it (docs/spec/agent-editors.md, One template page): added after the last
     // page unless --page names one; --layout names the page it lays out
