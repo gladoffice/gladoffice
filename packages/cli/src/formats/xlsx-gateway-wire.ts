@@ -50,6 +50,7 @@ import { assertAllowed, type PathContext } from '../fs'
 import { classifyOpError } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import { imageSize } from './image-size'
+import { filePicture } from './xlsx'
 import { cellAfter, cellBefore, type BatchOp } from './xlsx-batch-order'
 import type { FileFilter, SheetFileState } from './xlsx-gateway-payloads'
 import { officePicture } from './picture-convert'
@@ -296,10 +297,24 @@ export async function loadImage(
   source: string,
   ctx: PathContext | undefined,
   index: number,
+  /** the workbook the batch edits, and the op's sheet by the name it has there */
+  file: { path: string | undefined; sheet: string },
 ): Promise<LoadedImage> {
   const fail = (message: string): never => reject_(index, message)
   let bytes: Uint8Array
-  if (/^https?:\/\//i.test(source)) {
+  const own = /^(visual|cell):(.*)$/.exec(source)
+  if (own) {
+    if (file.path === undefined) fail('needs the workbook file on disk')
+    const name = own[1] === 'cell' ? own[2]!.toUpperCase() : own[2]!
+    const by = own[1] === 'cell' ? { cell: name } : { visual: name }
+    const found = await filePicture(file.path!, file.sheet, by)
+    bytes =
+      found ??
+      fail(
+        `${own[1] === 'cell' ? `no picture in cell ${name} of ${file.sheet}` : `no picture "${name}"`}: sheet read lists them under features.cellPictures and features.visuals`,
+      )
+    if (bytes.length > MAX_IMAGE_BYTES) fail(`image larger than 20 MB: ${source}`)
+  } else if (/^https?:\/\//i.test(source)) {
     const resp = await fetchRemoteImage(source)
     if (!resp || !resp.ok) fail(`could not download ${source}`)
     bytes = await readBodyCapped(resp!, MAX_IMAGE_BYTES).catch((err: unknown) =>

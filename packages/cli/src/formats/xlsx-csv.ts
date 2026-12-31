@@ -4,6 +4,7 @@
 import { displayText, valueText } from '@gladoffice/sheets-core/display-text'
 import { csvField, regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
 import { sheetRecordsJson } from '@gladoffice/sheets-core/json-table'
+import { formatAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { ChartVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { CliError, EXIT, type Warning } from '../result'
 import {
@@ -72,6 +73,25 @@ export async function fileVisuals(path: string): Promise<Map<string, FileVisual>
       })
     }
     return out
+  })
+}
+
+/** A picture of the workbook, by its visual's id or by the cell of `sheet` it is in; undefined without one there. */
+export async function filePicture(
+  path: string,
+  sheet: string,
+  by: { visual: string } | { cell: string },
+): Promise<Uint8Array | undefined> {
+  return withOpenWorkbook(path, async (client, wb) => {
+    const found =
+      'visual' in by
+        ? wb.visuals?.find(({ id, kind }) => id === by.visual && kind === 'image')
+        : wb.sheets
+            .find(({ name }) => name === sheet)
+            ?.cellImages?.find(({ row, column }) => formatAddress(row, column) === by.cell)
+    if (!found) return undefined
+    const { base64 } = await client.readMedia({ sessionId: wb.sessionId, visualId: found.id })
+    return Buffer.from(base64, 'base64')
   })
 }
 

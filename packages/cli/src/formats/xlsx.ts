@@ -10,7 +10,7 @@ import type { Bounds, EngineValueCounts } from './xlsx-formulas'
 import type { DrawingAnchor } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
 export { readSheet } from './xlsx-read'
-export { fileVisuals, type FileVisual, sheetToCsv } from './xlsx-csv'
+export { filePicture, fileVisuals, type FileVisual, sheetToCsv } from './xlsx-csv'
 export {
   FORMAT_ONLY_STYLE,
   isoDateSerial,
@@ -66,6 +66,8 @@ export interface OpenedWorkbook {
       filterActive?: boolean
     }[]
     comments?: { row: number; column: number }[]
+    /** the pictures that are the content of a cell */
+    cellImages?: { id: string; row: number; column: number }[]
     pivotTables?: { path: string; outputRef: string }[]
   }[]
   activeTab: number

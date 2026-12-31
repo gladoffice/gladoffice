@@ -124,6 +124,8 @@ interface GatewayBuildInput {
   /** the file's tables grown past their end or removed (xlsx-file-objects.ts) */
   tableEdits?: SheetTableGrowth[]
   ctx: PathContext | undefined
+  /** the workbook on disk; absent when the batch runs on a buffer */
+  sourcePath: string | undefined
   /** formula results the workbook engine computes from the file on disk; absent when the batch runs on a buffer */
   computed?: (
     sheetName: string,
@@ -624,7 +626,10 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       }
       case 'addImage': {
         const sheet = name(op.sheetId)
-        const { mediaType, base64, width, height } = await loadImage(op.path, input.ctx, i)
+        const { mediaType, base64, width, height } = await loadImage(op.path, input.ctx, i, {
+          path: input.sourcePath,
+          sheet: before.sheets.find(({ id }) => id === op.sheetId)?.name ?? sheet,
+        })
         const base = parseAddress(op.anchorCell)
         if (op.placement === 'inCell') {
           cellImages.push({ sheetName: sheet, ...base, mediaType, base64 })

@@ -24,7 +24,12 @@ import {
   streamedRefSheetList,
   collectStreamedFormulaPrecedents,
 } from './plan-operations'
-import { type ActiveWorkbook, type UniverWorksheet, aiBulkUndoGate } from './univer-state'
+import {
+  type ActiveWorkbook,
+  type LazyWorkbookState,
+  type UniverWorksheet,
+  aiBulkUndoGate,
+} from './univer-state'
 import {
   measureImage,
   lazyWorkbookCellReader,
@@ -41,6 +46,7 @@ import type {
   OpRun,
 } from './op-executor/types'
 import { loadWorkbookVisuals } from './visuals-loader'
+import { imageKey, isOwnPicture, ownPictureUrl } from './workbook-picture'
 import { executeOp } from './op-executor/execute-op'
 
 const SHEET_LIFECYCLE_OPS = new Set([
@@ -57,12 +63,24 @@ const SHEET_LIFECYCLE_OPS = new Set([
  * loop, so a slow disk read can never interleave with edits.
  */
 async function prefetchOpImages(
+  state: LazyWorkbookState,
   ops: readonly PlannedOp[],
   provided?: ReadonlyMap<string, LoadedImage>,
 ): Promise<Map<string, LoadedImage>> {
   const imageData = new Map<string, LoadedImage>(provided)
   for (const op of ops) {
-    if (op.op !== 'add_image' || imageData.has(op.path)) continue
+    if (op.op !== 'add_image' || imageData.has(imageKey(op))) continue
+    if (isOwnPicture(op.path)) {
+      const dataUrl = await ownPictureUrl(state, op)
+      const mediaType = /^data:([^;]+)/.exec(dataUrl)![1]!
+      imageData.set(imageKey(op), {
+        dataUrl,
+        mediaType,
+        name: 'image',
+        ...(await measureImage(dataUrl)),
+      })
+      continue
+    }
     // Remote images are never fetched; a path names a run attachment.
     if (/^(https?|file):\/\//i.test(op.path)) throw new Error(t('appCannotReadImage'))
     const image = await window.desktopApi.readLocalImage({ path: op.path })
@@ -150,7 +168,7 @@ async function applyChangePlanNow(
   try {
     if (plannedOps.length && state.file.visuals.some(({ anchor }) => anchor.editAs))
       await loadWorkbookVisuals()
-    imageData = await prefetchOpImages(plannedOps, options.images)
+    imageData = await prefetchOpImages(state, plannedOps, options.images)
   } catch (error: unknown) {
     const reason = error instanceof Error ? error.message : t('appCannotReadImage')
     setMessage(reason)

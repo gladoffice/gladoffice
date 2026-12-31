@@ -25,6 +25,7 @@ import { tablesOn } from '../table-references'
 import { filtersOn } from '../univer-sync/grid-filters'
 import { lazySheetScreenExtent } from '../file-cells'
 import { type LazyWorkbookState, type UniverRuntime } from '../univer-state'
+import { loadedWorkbookVisuals, mayHaveCellPictures } from '../visuals-loader'
 import { pivotDefinition, pivotSourceSheetId, sheetPivots } from '../sheet-pivots'
 import type { ActiveSheetInfo, FrozenSelection } from './tools'
 
@@ -234,7 +235,7 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
         const origin = visual.id.startsWith('added-shape-')
           ? `id=${visual.id}, editable via editShape`
           : visual.id.startsWith('added-')
-            ? 'added this session'
+            ? `id=${visual.id}, added this session`
             : `id=${visual.id}, came with the file`
         const label =
           visual.kind === 'image'
@@ -251,6 +252,16 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
         )
       }
     }
+    const pictures = mayHaveCellPictures(state)
+      ? loadedWorkbookVisuals()?.cellImagesNow(state, sheetId)
+      : undefined
+    if (pictures?.length)
+      lines.push(
+        `Pictures in cells: ${pictures
+          .slice(0, 50)
+          .map(({ row, column }) => `${columnLabel(column)}${row + 1}`)
+          .join(', ')}${pictures.length > 50 ? `, … (${pictures.length})` : ''}`,
+      )
     const view = {
       ...sheetView(worksheet),
       zoomScale: Math.round(worksheet.getZoom() * 100),

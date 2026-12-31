@@ -87,6 +87,7 @@ import { executeClearRange, executeFillRange } from './range-fill'
 import { executeCopyRange } from './range-copy'
 import { executeAutofit } from './autofit'
 import { executeMoveRange } from './range-move'
+import { imageKey } from '../workbook-picture'
 import { executeConvertToValues, executeFindReplace, executeSortRange } from './range-rewrite'
 
 /** The DSL's outline actions as the ribbon's. */
@@ -309,7 +310,7 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
   } else if (op.op === 'edit_shape') {
     applyAiShapeEdit(ctx.visualContext(), runtime, state, op)
   } else if (op.op === 'add_image') {
-    const image = imageData.get(op.path)
+    const image = imageData.get(imageKey(op))
     if (!image) throw new Error(t('appImageNotLoaded', { path: op.path }))
     insertAiImageVisual(ctx.visualContext(), runtime, state, op, image)
   } else if (op.op === 'add_table') {

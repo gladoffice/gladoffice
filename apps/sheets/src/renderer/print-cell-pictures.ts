@@ -3,7 +3,7 @@
 // in cells): in the table's own cells, so that they repeat with title rows and are cut as the
 // cells are.
 import { escapeMarkup } from '@gladoffice/platform/escape'
-import { mediaDataUrl } from './media-data-url'
+import { workbookPictureUrl } from './media-data-url'
 import { round } from './print-header-footer'
 import type { PrintWorksheet } from './print-html'
 import { finitePt, linesBetween, type ShownLines } from './print-lines'
@@ -24,15 +24,13 @@ export async function readCellPictures(
 ): Promise<PrintCellPicture[]> {
   if (!state || !mayHaveCellPictures(state)) return []
   const { cellImagesNow } = await loadWorkbookVisuals()
-  const { sessionId } = state.file
   return Promise.all(
-    cellImagesNow(state, sheetId).map(async ({ id, row, column, url }) => {
-      if (url) return { row, column, url }
+    cellImagesNow(state, sheetId).map(async (picture) => {
+      const { row, column } = picture
       try {
-        const media = await window.desktopApi.readWorkbookMedia({ sessionId, visualId: id })
-        return { row, column, url: await mediaDataUrl(media) }
+        return { row, column, url: await workbookPictureUrl(state.file.sessionId, picture) }
       } catch (reason: unknown) {
-        console.warn(`picture of a cell unavailable (${id})`, reason)
+        console.warn(`picture of a cell unavailable (${picture.id})`, reason)
         return { row, column, url: null }
       }
     }),
