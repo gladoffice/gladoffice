@@ -65,12 +65,12 @@
     {
       "glyph": "scan-text",
       "title": "Text erkennen (OCR)",
-      "text": "**Bild › Text erkennen (OCR)…** liest den Text in der Auswahl oder im ganzen Bild in einer von 21 Sprachen. Englisch wird immer mit erkannt. Kopieren Sie das Ergebnis mit einem Klick oder wählen Sie **Als Textebenen hinzufügen**, um für jede Zeile eine bearbeitbare Textebene über dem Original anzulegen. Die gewählte Sprache wird gespeichert und auch für die Texterkennung in der PDF-App voreingestellt."
+      "text": "**Bild › Text erkennen (OCR)…** liest den Text in der Auswahl oder im ganzen Bild in einer von 21 Sprachen. Englisch wird immer mit erkannt. Kopieren Sie das Ergebnis mit einem Klick oder wählen Sie **Als Textebenen hinzufügen**, um für jede Zeile eine bearbeitbare Textebene über dem Original anzulegen. **Schriftart erkennen** nennt für eine Zeile die ähnlichsten GladOffice-Schriften, und **Durch bearbeitbaren Text ersetzen** übermalt die gedruckte Zeile und setzt sie als echten Text neu. Die gewählte Sprache wird gespeichert und auch für die Texterkennung in der PDF-App voreingestellt."
     },
     {
       "glyph": "move",
       "title": "Ebenen verschieben und ausrichten",
-      "text": "Wenn Sie mit dem Verschieben-Werkzeug klicken, wählen Sie die oberste Ebene mit einem sichtbaren Pixel unter dem Zeiger. Ziehen Sie, ohne loszulassen, um sie zu verschieben. Halten Sie Ctrl (⌘ auf dem Mac) gedrückt, um stattdessen die aktive Ebene zu verschieben. Besteht eine Auswahl, verschieben Sie beim Ziehen die ausgewählten Pixel. Eine dezente Kontur zeigt, welche Ebene ein Klick auswählen würde. Der Inhalt der aktiven Ebene ist von einem Rahmen mit Griffen umgeben. Ziehen Sie zum Skalieren an einer Seite oder Ecke, zum Drehen knapp außerhalb einer Ecke. Mit Shift ziehen Sie waagerecht, senkrecht oder im Winkel von 45°. Mit Alt (Option auf dem Mac) verschieben Sie beim Ziehen eine Kopie. Ein Doppelklick auf Text öffnet ihn zur Bearbeitung. Die sechs Schaltflächen unter **Ausrichten** richten die Ebene an der Auswahl aus, ohne Auswahl an der Arbeitsfläche."
+      "text": "Wenn Sie mit dem Verschieben-Werkzeug klicken, wählen Sie die oberste Ebene mit einem sichtbaren Pixel unter dem Zeiger. Ziehen Sie, ohne loszulassen, um sie zu verschieben. Halten Sie Ctrl (⌘ auf dem Mac) gedrückt, um stattdessen die aktive Ebene zu verschieben. Besteht eine Auswahl, verschieben Sie beim Ziehen die ausgewählten Pixel. Eine dezente Kontur zeigt, welche Ebene ein Klick auswählen würde. Der Inhalt der aktiven Ebene ist von einem Rahmen mit Griffen umgeben. Ziehen Sie zum Skalieren an einer Seite oder Ecke, zum Drehen knapp außerhalb einer Ecke. Mit Shift ziehen Sie waagerecht, senkrecht oder im Winkel von 45°. Mit Alt (Option auf dem Mac) verschieben Sie beim Ziehen eine Kopie. Ein Doppelklick auf Text öffnet ihn zur Bearbeitung. Die sechs Schaltflächen unter **Ausrichten** richten die Ebene an der Auswahl aus, ohne Auswahl an der Arbeitsfläche. Mit Ctrl- oder Shift-Klick im Ebenenbedienfeld wählen Sie mehrere Ebenen, um sie gemeinsam zu verschieben, auszurichten oder zu verteilen. Teile, die über die Arbeitsfläche hinausgeschoben wurden, bleiben erhalten, und **Bild › Alles sichtbar machen** zeigt sie wieder."
     },
     {
       "glyph": "clipboard-paste",
@@ -85,7 +85,7 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Farbkorrekturen und Filter",
-      "text": "Das Menü Bild bietet Helligkeit/Kontrast, Farbton/Sättigung, Gradationskurven, Tonwertkorrektur, Farbbalance, Schwarzweiß, Fotofilter, Kanalmixer, selektive Farbkorrektur, Temperatur und Tönung, HSL nach Farbe, Schwellenwert, Verlaufsumsetzung, Farben umkehren und Sättigung verringern, jeweils mit Live-Vorschau. Die meisten Korrekturen lassen sich auch als Einstellungsebenen anwenden und später ändern. Im Menü Filter finden Sie Weichzeichner, Unscharf maskieren, Hochpass, Rauschen, Median, Verpixeln, Relief und Kanten finden. In der Optionsleiste und in den Dialogen für Korrekturen, Filter und Ebenenstile ist jeder Regler mit Zahlenwert zugleich ein Eingabefeld, in dem auch die Einheit steht. Geben Sie einen Wert ein oder nutzen Sie den Regler unter dem Feld. Er ist sichtbar, solange das Feld den Fokus hat."
+      "text": "Das Menü Bild bietet Helligkeit/Kontrast, Farbton/Sättigung, Gradationskurven, Tonwertkorrektur, Farbbalance, Schwarzweiß, Fotofilter, Kanalmixer, selektive Farbkorrektur, Temperatur und Tönung, HSL nach Farbe, Schwellenwert, Verlaufsumsetzung, Farben umkehren und Sättigung verringern, jeweils mit Live-Vorschau. Die meisten Korrekturen lassen sich auch als Einstellungsebenen anwenden und später ändern. Im Menü Filter finden Sie Weichzeichner, Unscharf maskieren, Rauschen, Mosaik und Effekte wie Lichteinfall, Halation, Halbtonraster, Glitch, Bleistiftskizze und Comic. **Fotolooks…** bietet rund zwanzig Film- und Farbvorgaben mit dem Regler **Menge**, und **Als Look speichern…** legt eine Vorgabe mit der eingestellten Menge unter „Meine Looks“ ab. In der Optionsleiste und in den Dialogen für Korrekturen, Filter und Ebenenstile ist jeder Regler mit Zahlenwert zugleich ein Eingabefeld, in dem auch die Einheit steht. Geben Sie einen Wert ein oder nutzen Sie den Regler unter dem Feld. Er ist sichtbar, solange das Feld den Fokus hat."
     },
     {
       "glyph": "type",
@@ -101,6 +101,16 @@
       "glyph": "images",
       "title": "Bildbibliothek",
       "text": "Unter Datei › Neu aus der Bildbibliothek… können Sie die GladOffice-Bildbibliothek nach Thema, Stil oder Farbe durchsuchen oder ihre Themengruppen durchsehen. Das gewählte Bild öffnet sich in einem neuen Tab. Mit der Schaltfläche **Bildbibliothek** oder dem Befehl Bild › Aus der Bildbibliothek einfügen legen Sie das Bild als neue Ebene an."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Fotos auf Ihrem Gerät vergrößern und säubern",
+      "text": "**Intelligent vergrößern und verbessern…** im Menü Bild vergrößert ein Bild mit scharfen Kanten, und **Intelligent entrauschen…** im Menü Filter entfernt das Rauschen aus einem dunklen Foto. Beide nutzen Modelle, die auf Ihrem Gerät laufen und einmal von GladOffices eigener Website heruntergeladen werden: etwa 2,4 MB fürs Vergrößern, etwa 54 MB fürs Entrauschen."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Generatives Füllen mit Ihrem eigenen KI-Anbieter",
+      "text": "Ist OpenAI oder Google Gemini verbunden, wählen Sie einen Bereich aus, dann **Bearbeiten › Generatives Füllen…**, und beschreiben Sie, was dort sein soll. Die Beschreibung und der Bildteil rund um die Auswahl gehen an diesen Anbieter, der Ihnen dafür Kosten berechnet. Das Ergebnis ist eine neue Ebene, das Bild darunter bleibt also, wie es war."
     }
   ],
   "sections": [
@@ -137,7 +147,7 @@
           "text": "AVIF und verlustfreies WebP werden in jedem Browser mit eigenen Encodern geschrieben; verlustbehaftetes WebP verwendet den Encoder des Browsers."
         },
         {
-          "text": "[PSD](formats/psd) schreibt all diese Elemente zurück, Text als Photoshop-Textebenen und Formen als Vektorformebenen, mit einer auf eine Ebene reduzierten Kopie für andere Programme. Der Schatten eines Texts wird nur in dessen Pixeln gespeichert, sodass ein erneut geöffneter Text ihn nicht mehr als Einstellung hat. GIF, PNG und WebP können eine Animation behalten. Andere Formate reduzieren das Bild auf eine Ebene."
+          "text": "[PSD](formats/psd) schreibt all diese Elemente zurück, Text als Photoshop-Textebenen und Formen als Vektorformebenen, mit einer auf eine Ebene reduzierten Kopie für andere Programme. Der Schatten eines Texts kehrt als Einstellung zurück, wenn Sie die Datei hier öffnen; in Photoshop ist er Teil der Pixel des Texts. GIF, PNG und WebP können eine Animation behalten. Andere Formate reduzieren das Bild auf eine Ebene."
         },
         {
           "text": "[GIF](formats/gif) behält die Anzeigedauer der Einzelbilder und die Wiederholungsanzahl einer Animation bei, mit 16 bis 256 Farben pro Einzelbild und auf Wunsch mit Dithering. Beim Speichern eines unbewegten GIF werden dessen Ebenen zusammengeführt, sofern Sie keine Anzeigedauer festlegen. Datei › Ebenen als Bilder exportieren… speichert jede Bildebene als PNG in einer ZIP-Datei."
@@ -179,7 +189,7 @@
       "h2": "Grenzen",
       "list": [
         {
-          "text": "Der Editor arbeitet mit 8 Bit je Farbkanal. Ein 16-Bit-PNG, -TIFF oder -PSD öffnet sich mit 8 Bit."
+          "text": "Der Editor zeigt und malt mit 8 Bit je Farbkanal. Ein 16-Bit-PNG oder -TIFF wird trotzdem mit 16 Bit gespeichert, wenn Sie nur Einstellungsebenen für Helligkeit/Kontrast, Tonwertkorrektur, Gradationskurven, Farben umkehren oder Temperatur und Tönung ändern; jede andere Bearbeitung ergibt 8 Bit, und ein Hinweis sagt das beim Öffnen der Datei. Ein 16-Bit-PSD öffnet sich mit 8 Bit."
         },
         {
           "text": "Ein geändertes JPEG, PNG, WebP oder PSD behält seine Kameradaten und den Standort, auch wenn Sie es in einem anderen dieser Formate speichern. Kopien ohne diese Daten erstellen Sie mit Datei › Stapelkonvertierung…. Farben werden nach sRGB umgerechnet; nur PSD- und TIFF-Dateien behalten ihr Farbprofil. Ein unverändertes Bild wird wie die Originaldatei gespeichert."

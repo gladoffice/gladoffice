@@ -24,7 +24,7 @@
     {
       "glyph": "download",
       "title": "PDF, Bilder, Webseiten und E-Books exportieren",
-      "text": "Datei › PDF exportieren erstellt ein PDF mit auswählbarem Text und einem Lesezeichen je Überschrift. „Seiten als Bilder exportieren…“ schreibt pro Seite ein PNG. Mit Datei › Exportieren erstellen Sie eine HTML-Seite, einen Website-Ordner oder ein EPUB-Buch."
+      "text": "Datei › PDF exportieren erstellt ein PDF mit auswählbarem Text, einem Lesezeichen je Überschrift sowie den Tags, der Sprache und den Alternativtexten, die ein Screenreader braucht. „Seiten als Bilder exportieren…“ schreibt pro Seite ein PNG. Mit Datei › Exportieren erstellen Sie eine HTML-Seite, einen Website-Ordner oder ein EPUB-Buch mit seinen Anmerkungen. Nachverfolgte Änderungen werden so geschrieben, als hätten Sie sie angenommen; Kommentare gelangen weder in die Webseite noch ins Buch."
     },
     {
       "glyph": "message-square-text",
@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Tabellen, Bilder, Formen und Formeln",
-      "text": "Unter **Einfügen** ergänzen Sie Tabellen, Bilder, Diagramme, Formen, WordArt, Textfelder, Initialen, Deckblätter, Symbole, Links, Lesezeichen und Querverweise sowie Zeichnungen und Symbole aus der Bibliothek **SVG-Grafiken**. Formeln geben Sie in LaTeX ein. Sie werden in Cambria Math dargestellt, falls die Schrift installiert ist, andernfalls in STIX Two Math, einer von GladOffice bereitgestellten Mathematikschrift."
+      "text": "Unter **Einfügen** ergänzen Sie Tabellen, Bilder, Diagramme, SmartArt-Grafiken, Mindmaps, Flussdiagramme, Formen, WordArt, Textfelder, Initialen, Deckblätter, Symbole, Links, Lesezeichen und Querverweise sowie Zeichnungen und Symbole aus der Bibliothek **SVG-Grafiken**. Formeln geben Sie in LaTeX ein. Sie werden in Cambria Math dargestellt, falls die Schrift installiert ist, andernfalls in STIX Two Math, einer von GladOffice bereitgestellten Mathematikschrift. Die **Gliederung…** einer Mindmap oder eines Flussdiagramms nimmt Mermaid-Text an, und **Als Mermaid kopieren** liefert dort das Diagramm in dieser Form."
     },
     {
       "glyph": "image-minus",
@@ -74,7 +74,22 @@
     {
       "glyph": "sparkles",
       "title": "KI-Assistent",
-      "text": "Sobald Sie den Schlüssel Ihres KI-Anbieters hinterlegen, erscheint der Assistent. Er schreibt, übersetzt, erledigt Kommentare und fasst Überarbeitungen zusammen. Seine Änderungen lassen sich wie Ihre eigenen rückgängig machen. Auch ein von Ihnen gestarteter Agent wie Claude Code oder Codex kann das geöffnete Dokument über MCP oder die Befehlszeile bearbeiten. „Hintergrund entfernen“ braucht beides nicht: Das Modell gehört zur App."
+      "text": "Sobald Sie den Schlüssel Ihres KI-Anbieters hinterlegen, erscheint der Assistent. Er schreibt, übersetzt, erledigt Kommentare und fasst Überarbeitungen zusammen. Seine Änderungen lassen sich wie Ihre eigenen rückgängig machen. Überprüfen › Übersetzen › **Dokument übersetzen…** übersetzt das ganze Dokument in eine neue Kopie oder an Ort und Stelle, behält Layout und Formatierung bei und berücksichtigt Ihre eigene Begriffsliste. Auch ein von Ihnen gestarteter Agent wie Claude Code oder Codex kann das geöffnete Dokument über MCP oder die Befehlszeile bearbeiten. „Hintergrund entfernen“ braucht beides nicht: Das Modell gehört zur App."
+    },
+    {
+      "glyph": "contact",
+      "title": "Seriendruck",
+      "text": "Schreiben Sie Felder wie `{{name}}` in einen Brief oder öffnen Sie einen mit Words eigenen Seriendruckfeldern und wählen Sie **Datei › Seriendruck…**. Fügen Sie Zeilen aus einer Tabellenkalkulation ein oder öffnen Sie eine `.xlsx`-, `.csv`- oder `.tsv`-Tabelle, gehen Sie die Datensätze durch und erstellen Sie dann ein Dokument mit allen Kopien oder einzelne Dateien in einem ZIP. **Etiketten** füllt einen Bogen mit Adressetiketten nach dem Muster der ersten Tabellenzelle."
+    },
+    {
+      "glyph": "mic",
+      "title": "Schreiben durch Sprechen",
+      "text": "Start › Sprache › **Diktieren** schreibt Satz für Satz, was Sie sagen, hinter den Cursor und endet nach zwei Minuten Stille. Ein Sprachmodell läuft auf Ihrem Gerät: Es wird einmal von GladOffices eigener Website heruntergeladen, und Ihre Stimme wird weder gesendet noch gespeichert."
+    },
+    {
+      "glyph": "eye",
+      "title": "Barrierefreiheit überprüfen",
+      "text": "Überprüfen › **Barrierefreiheit überprüfen** listet auf, was Menschen mit Screenreader oder eingeschränktem Sehvermögen behindert: Bilder ohne Alternativtext, übersprungene Überschriftenebenen, Tabellen ohne Kopfzeile, schwachen Kontrast, fehlenden Titel oder fehlende Sprache. Wählen Sie eine Zeile, um zur Stelle zu springen; wo es genau eine richtige Lösung gibt, nimmt eine Schaltfläche die Änderung vor."
     }
   ],
   "sections": [
@@ -103,7 +118,8 @@
     {
       "h2": "Grenzen",
       "paragraphs": [
-        "Ein sehr großes Dokument öffnet sich im Lesemodus. Drücken Sie Esc zum Bearbeiten. In großen Dokumenten wird die Rechtschreibung während der Eingabe erst geprüft, wenn Sie dies unter Überprüfen › Rechtschreibung einschalten."
+        "Ein sehr großes Dokument öffnet sich im Lesemodus. Drücken Sie Esc zum Bearbeiten. In großen Dokumenten wird die Rechtschreibung während der Eingabe erst geprüft, wenn Sie dies unter Überprüfen › Rechtschreibung einschalten.",
+        "Der Seriendruck versendet keine E-Mails und kennt keine Bedingungen. In einer Übersetzung bleiben Formeln, Code, gesperrte Inhaltssteuerelemente und Text in Bildern in ihrer Sprache."
       ]
     }
   ],

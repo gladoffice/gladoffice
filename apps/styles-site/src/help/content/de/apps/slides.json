@@ -37,22 +37,22 @@
     {
       "glyph": "pen-tool",
       "title": "Stift, Laser und leerer Bildschirm",
-      "text": "Zeichnen Sie während der Vorführung mit dem Stift auf einer Folie, zeigen Sie mit dem Laserpointer oder blenden Sie den Bildschirm mit B oder W aus. Sie können auch Zeitabläufe proben und benutzerdefinierte Bildschirmpräsentationen erstellen."
+      "text": "Zeichnen Sie während der Vorführung mit dem Stift oder dem Textmarker auf einer Folie, zeigen Sie mit dem Laserpointer oder blenden Sie den Bildschirm mit B oder W aus. Am Ende fragt die App, ob Ihre Freihandzeichnungen auf den Folien bleiben sollen. Sie können auch Zeitabläufe proben und benutzerdefinierte Bildschirmpräsentationen erstellen."
     },
     {
       "glyph": "sparkles",
       "title": "Animationen, Übergänge und Morphen",
-      "text": "Fügen Sie Eingangs-, Hervorhebungs-, Ausgangs- und Animationspfad-Effekte, Seitenübergänge und Morphen hinzu. Morphen bewegt zusammengehörige Objekte von einer Folie zur nächsten."
+      "text": "Fügen Sie Eingangs-, Hervorhebungs-, Ausgangs- und Animationspfad-Effekte, Seitenübergänge und Morphen hinzu. Morphen bewegt zusammengehörige Objekte von einer Folie zur nächsten. Schalten Sie im Bereich „Animieren“ die **Zeitleiste** ein, um eine Folie stattdessen nach einer Uhr zu takten: Die Vorführung läuft bis zu jedem Haltepunkt und wartet dort auf Ihren Klick."
     },
     {
       "glyph": "table",
       "title": "Tabellen, Diagramme, SmartArt und Formeln",
-      "text": "Fügen Sie Tabellen und Diagramme, SmartArt-Grafiken wie Einfacher Prozess und Organigramm sowie in LaTeX geschriebene Formeln ein."
+      "text": "Fügen Sie Tabellen und Diagramme, SmartArt-Grafiken wie Einfacher Prozess und Organigramm, Mindmaps, Flussdiagramme sowie in LaTeX geschriebene Formeln ein. Die Schaltfläche **Infografik erstellen** einer ausgewählten Tabelle setzt ohne KI ein Diagramm, große Zahlen, eine Zeitleiste oder Karten an ihre Stelle. Eine Mindmap oder ein Flussdiagramm kann auch aus Mermaid-Text entstehen, in die **Gliederung…** eingefügt."
     },
     {
       "glyph": "layout-template",
       "title": "Folienmaster und Layouts",
-      "text": "**Folienmaster** in der Statusleiste zeigt statt der Folien den Master und seine Layouts. Nach dem Schließen übernehmen die Folien die Änderungen. „Als Vorlage speichern“ sichert das Erscheinungsbild der Präsentation unter „Meine Vorlagen“."
+      "text": "**Folienmaster** in der Statusleiste zeigt statt der Folien den Master und seine Layouts. Nach dem Schließen übernehmen die Folien die Änderungen. „Als Vorlage speichern“ sichert das Erscheinungsbild der Präsentation unter „Meine Vorlagen“. In einer aus einer Vorlage erstellten Präsentation beginnt das Menü **Layout** mit **Vorgeschlagen**: bis zu vier Seiten der Vorlage, die für alles auf der Folie Platz haben, gezeigt mit Ihrem eigenen Inhalt."
     },
     {
       "glyph": "film",
@@ -75,6 +75,11 @@
       "text": "Kommentieren Sie Folien und suchen oder ersetzen Sie Text in der ganzen Präsentation. Die Bildsymbolleiste bietet **Hintergrund entfernen**, dessen „Mit einem Klick entfernen“ das Motiv mit U²-Net erkennt, einem KI-Modell auf Ihrem Gerät (etwa 5 oder 7 MB, einmalig von der GladOffice-Website geladen), und **Bild bearbeiten**, das die [Bild-App](apps/image) über der Folie öffnet."
     },
     {
+      "glyph": "images",
+      "title": "Folien aus Ihren Fotos",
+      "text": "Wählen Sie **Fotos zu Seiten…** im Bereich „Uploads“ und dann Ihre Fotos. Sie werden in der gewählten Reihenfolge zu Folien, jedes Foto so groß wie möglich, mit Farben aus den Fotos dahinter. Nichts wird irgendwohin gesendet."
+    },
+    {
       "glyph": "shield-check",
       "title": "Verborgene Daten prüfen und entfernen",
       "text": "**Datei › Dokument prüfen…** zeigt, was eine PowerPoint-Datei neben den Folien enthält: Angaben zum Autor und weitere Eigenschaften, Kommentare, ausgeblendete Folien, Vortragsnotizen, benutzerdefiniertes XML und Standortdaten in Fotos. Wählen Sie vor der Weitergabe der Präsentation aus, was entfernt werden soll, und klicken Sie auf Entfernen. Eine ausgeblendete Folie wird nur gelöscht, wenn Sie sie markieren."
@@ -83,6 +88,26 @@
       "glyph": "image-off",
       "title": "Verknüpfte Bilder werden nicht geladen",
       "text": "Beim Öffnen einer Präsentation wird nichts von anderen Websites geladen, auch keine nur verknüpften Bilder oder Videos."
+    },
+    {
+      "glyph": "mic",
+      "title": "Ihren Vortrag aufnehmen",
+      "text": "Präsentieren › **Aufnehmen…** nimmt beim Vortragen Ihre Stimme auf, und Ihr Kamerabild, wenn Sie **Kamera** ankreuzen. Die Aufnahme bleibt in der Präsentation: Spielen Sie sie ab, nehmen Sie eine Folie neu auf, exportieren Sie sie als Video oder öffnen Sie sie als Video zum Bearbeiten. Als `.pptx` gespeichert, wird sie zu PowerPoints eigener Vertonung mit den Folienzeiten."
+    },
+    {
+      "glyph": "monitor-smartphone",
+      "title": "Handy-Fernbedienung",
+      "text": "In der Desktop-App zeigt **Handy-Fernbedienung** in der Referentenansicht einen QR-Code. Ein Handy im selben Netzwerk blättert dann die Folien, zeigt die Folie und Ihre Notizen und zeigt mit Ihrem Finger als Laser. Die Verbindung ist nicht verschlüsselt: Wer das Netzwerk mitlesen kann, kann Folien und Notizen sehen, nutzen Sie also eines, dem Sie vertrauen."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Design und Barrierefreiheit prüfen",
+      "text": "**Datei › Design prüfen** listet Text auf, der nicht passt, schwachen Kontrast, ungleiche Abstände und leere Bildrahmen; viele Befunde haben eine Schaltfläche **Beheben**. **Datei › Barrierefreiheit prüfen** sucht nach Folien ohne Titel, Bildern ohne Alternativtext und in falscher Reihenfolge vorgelesenem Text. Ein Klick auf einen Befund führt dorthin."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "KI-Assistent und Übersetzung",
+      "text": "Ist Ihr eigener KI-Anbieter verbunden, entwirft und bearbeitet der Assistent Folien, und **Dokument übersetzen…** legt eine Kopie der Präsentation in einer anderen Sprache an, mit Layout, Notizen und Diagrammen. **Bild generieren…** im Bereich „Elemente“ fordert bei OpenAI, Google Gemini oder OpenRouter ein Bild an; dieser Anbieter erhält Ihre Beschreibung und berechnet Ihnen Kosten."
     }
   ],
   "sections": [
@@ -98,7 +123,10 @@
       "paragraphs": [
         "Eine neue Präsentation wird als `.glad` gespeichert, dem GladOffice-Format, das alle Editorfunktionen erhält. Eine aus PowerPoint geöffnete Präsentation wird als PowerPoint gespeichert. Sie können jederzeit das jeweils andere Format exportieren: PowerPoint über Datei › Design exportieren oder **Projektdatei** für `.glad`.",
         "Manches gibt es nur in `.glad`, etwa andere Schriftstärken als Normal und Fett sowie die Schreibmaschinenanimation, die in PowerPoint zu Wischen wird. Der Export nennt die Anzahl der Elemente, die nicht geschrieben werden konnten.",
-        "Ein MP4-Export erhält AAC-Ton, auch in Browsern ohne eigenen AAC-Encoder wie Firefox."
+        "Ein MP4-Export erhält AAC-Ton, auch in Browsern ohne eigenen AAC-Encoder wie Firefox.",
+        "Wenn Sie eine Kopie speichern oder eine Präsentation exportieren, deren Schriften auf diesem Computer fehlen, nennt ein Hinweis sie und die ähnlichen Schriften, in denen sie angezeigt werden. Die Datei behält die ursprünglichen Schriftnamen.",
+        "Manche Animationen lassen sich in PowerPoint nicht per Klick ausführen, zum Beispiel eine, die über einen Haltepunkt hinaus läuft. Der Export nennt diese Folien und bietet sie **Als Videoclips** an: Sie sehen richtig aus, aber nichts darauf lässt sich in PowerPoint bearbeiten.",
+        "Ein Bild mit **Bewegtes Foto** geht in einen PowerPoint-Export als Endlosvideo ein, das mit seiner Folie startet. Es bleibt ein stehendes Foto, wenn es gedreht, durchscheinend, abgerundet oder maskiert ist oder Effekte hat, wenn der Browser kein H.264-Video kodieren kann und wenn Sie auf eine geöffnete PowerPoint-Datei speichern."
       ]
     }
   ],

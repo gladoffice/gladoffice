@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-left-right",
       "title": "Daten und Untertitel konvertieren",
-      "text": "Datei › Speichern unter… wandelt JSON, YAML, TOML und XML ineinander um (XML nur in JSON oder YAML), schreibt CSV aus JSON oder YAML, liest CSV und TSV in JSON, YAML oder XML ein und wandelt SRT-Untertitel in WebVTT und zurück um. Eine nicht parsebare Datei wird nicht geschrieben. Die Statuszeile nennt den Grund. Siehe [CSV in JSON](convert/csv-to-json) und [XML in YAML](convert/xml-to-yaml)."
+      "text": "Datei › Speichern unter… wandelt JSON, YAML, TOML und XML ineinander um (XML nur in JSON oder YAML), schreibt CSV aus JSON oder YAML, liest CSV und TSV in JSON, YAML oder XML ein und wandelt SRT-Untertitel in WebVTT und zurück um. Untertiteldateien öffnen sich zunächst in der [App Untertitel](apps/subtitles), die mehr Formate schreibt. Eine nicht parsebare Datei wird nicht geschrieben. Die Statuszeile nennt den Grund. Siehe [CSV in JSON](convert/csv-to-json) und [XML in YAML](convert/xml-to-yaml)."
     },
     {
       "glyph": "languages",
@@ -79,6 +79,11 @@
       "glyph": "sparkles",
       "title": "KI liest und bearbeitet die Datei",
       "text": "Nach Eingabe Ihres KI-Anbieterschlüssels liest und bearbeitet der Assistent die geöffnete Datei. Ein per MCP oder Befehlszeile verbundener Agent kann das ebenfalls. Änderungen beider lassen sich wie gewöhnliche Bearbeitungen rückgängig machen."
+    },
+    {
+      "glyph": "folder-tree",
+      "title": "Einen Ordner als Projekt öffnen",
+      "text": "Die Schaltfläche **Projekt** in der Symbolleiste zeigt einen Ordner Ihres Computers als Dateibaum. Öffnen Sie seine Textdateien in Tabs, bearbeiten Sie sie, fügen Sie Dateien hinzu, benennen Sie sie um oder löschen Sie sie, und speichern Sie sie zurück in den Ordner. Dafür braucht es Chrome, Edge oder die Desktop-App; `.git` und `node_modules` bleiben ausgeblendet."
     }
   ],
   "sections": [

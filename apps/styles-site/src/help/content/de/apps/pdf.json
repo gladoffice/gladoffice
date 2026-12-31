@@ -62,12 +62,12 @@
     {
       "glyph": "shield-check",
       "title": "Schützen, schwärzen und digital signieren",
-      "text": "Setzen oder entfernen Sie ein Kennwort, entfernen Sie sensible Textstellen oder Bereiche dauerhaft und löschen Sie verborgene Metadaten vor der Weitergabe. Signieren oder zertifizieren Sie die Datei mit einer digitalen ID aus einer `.p12`-Datei oder einer neu erstellten ID. Bereits vorhandene Signaturen lassen sich überprüfen."
+      "text": "Setzen oder entfernen Sie ein Kennwort, entfernen Sie sensible Textstellen oder Bereiche dauerhaft und löschen Sie Metadaten vor der Weitergabe. **Versteckte Daten entfernen** listet Kommentare, Anhänge, Formulardaten, Skripte und alles andere auf, was nicht auf den Seiten gezeichnet ist, und schreibt die Datei ohne sie neu; Formularfelder werden zu gewöhnlichem Seiteninhalt, während Kommentare samt allem verschwinden, was sie zeichnen, etwa Textfelder, Stempel und Freihandzeichnungen. Signieren oder zertifizieren Sie die Datei mit einer digitalen ID aus einer `.p12`-Datei oder einer neu erstellten ID. Bereits vorhandene Signaturen lassen sich überprüfen."
     },
     {
       "glyph": "minimize-2",
       "title": "Komprimierung und Stapelverarbeitung",
-      "text": "**Komprimieren** reduziert Bilder auf 300, 150 oder 96 dpi und kann Metadaten entfernen oder Formularfelder in feste Inhalte umwandeln. **Stapelverarbeitung** dreht mehrere PDFs in einem Durchgang, versieht sie mit Wasserzeichen oder Bates-Nummern, reduziert sie auf feste Inhalte oder komprimiert sie. Das Ergebnis ist ein ZIP mit Bericht. Die Originale bleiben unverändert."
+      "text": "**Komprimieren** reduziert Bilder auf 300, 150 oder 96 dpi und kann Metadaten entfernen oder Formularfelder in feste Inhalte umwandeln. **Stapelverarbeitung** dreht mehrere PDFs in einem Durchgang, versieht sie mit Wasserzeichen oder Bates-Nummern, reduziert sie auf feste Inhalte oder komprimiert sie. Das Ergebnis ist ein ZIP mit Bericht. Die Originale bleiben unverändert. Um Ihr Logo auf viele PDFs zu setzen oder die Texterkennung mit anderen Schritten zu verbinden, verwenden Sie in der Stapelkonvertierung ein Rezept ([Erste Schritte](guides/getting-started))."
     },
     {
       "glyph": "bookmark",
@@ -78,6 +78,21 @@
       "glyph": "image-down",
       "title": "Konvertieren und extrahieren",
       "text": "Unter **Konvertieren** speichern Sie das PDF als Word, Excel, PowerPoint, Bilder oder reinen Text. **Bilder extrahieren** speichert jedes Bild außer winzigen Symbolen und Duplikaten. **Text extrahieren** kopiert oder speichert den gesamten Text. Mit dem Auswahlwerkzeug können Sie ein Bild rechts anklicken und einzeln kopieren oder speichern."
+    },
+    {
+      "glyph": "eye",
+      "title": "Ein PDF barrierefrei machen",
+      "text": "Die **Dokumenteigenschaften** zeigen, was einem Screenreader fehlen würde: fehlenden Titel oder fehlende Sprache, fehlende Tags, gescannte Seiten ohne Text, Formularfelder ohne QuickInfo oder Tab-Reihenfolge und Bilder ohne Alternativtext. Schreiben Sie dort neben jedes Bild den Alternativtext, markieren Sie es als dekorativ oder legen Sie die Tab-Reihenfolge fest. Eine Prüfung nach dem Standard PDF/UA ist das nicht."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "KI-Assistent",
+      "text": "Ist Ihr eigener KI-Anbieter verbunden, kann der Assistent Fragen zum geöffneten PDF beantworten, seine Formulare ausfüllen und seine Seiten bearbeiten. Mit **Für KI markieren** zeichnen Sie Markierungen und schreiben Notizen auf eine Seite, um zu zeigen, was Sie meinen. Ein PDF, das das Kopieren verbietet, gibt dem Assistenten nichts von seinem Text."
+    },
+    {
+      "glyph": "languages",
+      "title": "Ein ganzes PDF übersetzen",
+      "text": "Ist Ihr eigener KI-Anbieter verbunden, schreibt Überprüfen › **Dokument übersetzen…** den Text in einer anderen Sprache an dieselben Stellen, in eine neue Kopie oder in die geöffnete Datei. Der Dialog listet auf, was unverändert bleiben musste. Der Text geht an Ihren Anbieter."
     }
   ],
   "sections": [
@@ -91,7 +106,7 @@
     {
       "h2": "Speichern und exportieren",
       "paragraphs": [
-        "**In Word** und **In PowerPoint** führen zunächst auf einer temporären Kopie jeder Seite mit Bild, aber ohne Text, eine Texterkennung in der Oberflächensprache und auf Englisch mit 300 dpi aus. Die erkannten Wörter ersetzen in der neuen Datei die Bilder und Zeichnungen der jeweiligen Seite; Ihr PDF bleibt unverändert. **In Excel** übernimmt gescannte Seiten unverändert.",
+        "**In Word** und **In PowerPoint** führen zunächst auf einer temporären Kopie jeder Seite mit Bild, aber ohne Text, eine Texterkennung in der Oberflächensprache und auf Englisch mit 300 dpi aus. Eine Seite, die nur ein Foto ist, bleibt ein Bild. Die erkannten Wörter ersetzen in der neuen Datei die Bilder und Zeichnungen der jeweiligen Seite; Ihr PDF bleibt unverändert. **In Excel** übernimmt gescannte Seiten unverändert.",
         "Die Konvertierung kann nicht auf die installierten Schriften Ihres Geräts zugreifen. Die neue Datei verwendet daher die Namen gängiger Windows- und Mac-Schriften. Zeilen können an anderen Stellen umbrechen."
       ]
     },
@@ -116,6 +131,9 @@
         },
         {
           "text": "HTML-Dateien über 5 MB lassen sich nicht in PDF umwandeln."
+        },
+        {
+          "text": "**Versteckte Daten entfernen** verweigert ein signiertes PDF und eines mit noch nicht angewendeten Schwärzungen und ist bei einem geschützten ausgeschaltet. Unter einem Bild verborgener Text, weggeschnittene Bildteile und Text aus der Texterkennung bleiben in der Datei."
         }
       ]
     }
