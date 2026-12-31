@@ -256,11 +256,59 @@ describe('Standard MIDI File interchange', () => {
       { title: 'Chosen title' },
     )
     expect(doc.meta.title).toBe('Chosen title')
-    expect(doc.tracks).toHaveLength(3)
-    expect(doc.tracks.map((t) => t.name)).toEqual(['Part', 'Part', 'Acoustic Guitar (nylon)'])
-    expect(doc.tracks[0]!.instrument.preset).toBe('nylonGuitar')
-    expect(report.some((r) => /program change/i.test(r.what))).toBe(true)
+    expect(doc.tracks.map((t) => [t.name, t.instrument.preset])).toEqual([
+      ['Part', 'nylonGuitar'],
+      ['Part', 'piano'],
+      ['Acoustic Guitar (nylon)', 'nylonGuitar'],
+      ['Drawbar Organ', 'organ'],
+    ])
+    expect(report.some((r) => /program change/i.test(r.what))).toBe(false)
     full(doc)
+  })
+  it('music MIDI gives the notes after a program change to a track of the new instrument', () => {
+    const pedal = (at: number, value: number) => ({ at, data: [0xb0, 64, value] })
+    const program = (at: number, value: number) => ({ at, data: [0xc0, value] })
+    const { doc } = importMidi(
+      smf([
+        [
+          name('Keys'),
+          pedal(0, 127),
+          ...note(0, 480, 60),
+          pedal(480, 0),
+          program(480, 16),
+          ...note(480, 960, 62),
+          // another program of the first instrument is the first instrument again
+          program(960, 1),
+          ...note(960, 1440, 64),
+        ],
+      ]),
+    )
+    expect(doc.tracks.map((t) => [t.id, t.name, t.instrument.preset])).toEqual([
+      ['midi-1-1', 'Keys', 'piano'],
+      ['midi-1-1-organ', 'Keys — Drawbar Organ', 'organ'],
+    ])
+    const notes = doc.sections[0]!.bars[0]!.notes
+    const pitches = (id: string) => notes[id]!.flatMap((e) => e.pitch ?? [])
+    expect([pitches('midi-1-1'), pitches('midi-1-1-organ')]).toEqual([[60, 64], [62]])
+    // the pedal goes with the notes it holds
+    expect(notes['midi-1-1']![0]!.pedal).toBe('down')
+    expect(notes['midi-1-1-organ']!.some((e) => e.pedal || e.pedalAt)).toBe(false)
+    full(doc)
+
+    // pizzicato and tremolo strings are how a string part plays, not another instrument
+    const strings = importMidi(
+      smf([[program(0, 40), ...note(0, 480, 60), program(480, 45), ...note(480, 960, 62)]]),
+    )
+    expect(strings.doc.tracks.map((t) => t.instrument.preset)).toEqual(['violin'])
+    expect(strings.report.some((r) => /program change/i.test(r.what))).toBe(true)
+    // where the tracks would not fit in a score, each channel keeps its first instrument
+    const many = Array.from({ length: 40 }, () => [
+      program(0, 0),
+      ...note(0, 480, 60),
+      program(480, 16),
+      ...note(480, 960, 62),
+    ])
+    expect(importMidi(smf(many)).doc.tracks).toHaveLength(40)
   })
   it('music MIDI refuses type 2, SMPTE and malformed files clearly', () => {
     expect(() => importMidi(smf([[]], 2))).toThrow(/type 2.*type 0 or 1/i)
