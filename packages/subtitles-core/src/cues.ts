@@ -6,6 +6,7 @@
 // word times (docs/spec/tts.md, 5). A whole file kept as it is, with its styles, settings and
 // notes, is `./document` (docs/spec/subtitles.md). Pure: no DOM.
 import { findBlocks } from './blocks'
+import { afterLetters, letters } from './letters'
 import { writeTime } from './time'
 
 /** a spoken word's time in a cue, ms on the same clock as the cue */
@@ -172,29 +173,30 @@ const assMarks = (text: string) => assCharacters(text).replace(/\n/g, '\\N')
 const assText = (text: string) => assMarks(fileText(text))
 
 /**
- * What the cue's own text holds around its timed words, as an aligner's words come without
- * marks: before each word the marks that close the word before, the space and the marks that
- * open it, and what is after the last. Words not found in the text are only spaced.
+ * The cue's own text cut at its timed words: for each the marks that close the word before, the
+ * space, and the word with the marks that open it; `last` is what follows the last word. Words
+ * that do not spell the text are only spaced.
  */
-function aroundWords(
+function cutAtWords(
   text: string,
   words: readonly CueWord[],
-): { between: [string, string, string][]; last: string } {
-  const between: [string, string, string][] = []
+): { cuts: [string, string, string][]; last: string } {
   const own = fileText(text)
+  if (letters(own) !== letters(words.map((w) => w.text).join('')))
+    return {
+      cuts: words.map((w, i) => ['', i ? gap(words[i - 1]!.text, w.text) : '', fileText(w.text)]),
+      last: '',
+    }
   let at = 0
-  for (const [n, word] of words.entries()) {
-    const found = own.indexOf(word.text, at)
-    if (found < 0)
-      return {
-        between: words.map((w, i) => ['', i ? gap(words[i - 1]!.text, w.text) : '', '']),
-        last: '',
-      }
-    const [, closing, space, opening] = /^(\S*)(\s*)([^]*)$/.exec(own.slice(at, found))!
-    between.push(n ? [closing!, space!, opening!] : ['', '', own.slice(at, found)])
-    at = found + word.text.length
-  }
-  return { between, last: own.slice(at) }
+  const cuts = words.map((word, n): [string, string, string] => {
+    const end = afterLetters(own, word.text, at)
+    const piece = own.slice(at, end)
+    at = end
+    if (!n) return ['', '', piece]
+    const [, closing, space, rest] = /^(\p{P}*)(\s*)([^]*)$/u.exec(piece)!
+    return [closing!, space!, rest!]
+  })
+  return { cuts, last: own.slice(at) }
 }
 
 /** an ASS file up to its first event: white text with a dark outline at the bottom */
@@ -236,14 +238,14 @@ export function writeAss(
     if (c.words?.length) {
       let at = start
       text = ''
-      const { between, last } = aroundWords(c.text, c.words)
+      const { cuts, last } = cutAtWords(c.text, c.words)
       c.words.forEach((w, n) => {
-        const [closing, space, opening] = between[n]!
+        const [closing, space, word] = cuts[n]!
         const t0 = Math.min(Math.max(cs(w.t0), at), end)
         const t1 = Math.min(Math.max(cs(w.t1), t0), end)
         text += assMarks(closing)
         if (t0 > at) text += `{\\k${t0 - at}}`
-        text += `${assMarks(space)}{\\k${t1 - t0}}${assMarks(opening)}${assText(w.text)}`
+        text += `${assMarks(space)}{\\k${t1 - t0}}${assMarks(word)}`
         at = t1
       })
       text += assMarks(last)

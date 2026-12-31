@@ -10,6 +10,7 @@ TTML and LRC. Used by the Subtitles editor (`apps/subtitles`), the video editor'
 - `.`: cue lists in ms. `readSubtitles` (SRT and WebVTT; with `basicTags` the text keeps `<i>`,
   `<b>` and `<u>`), `writeSrt`, `writeVtt`, `writeAss` (a karaoke tag per word when a cue has
   `words`), `wordsToCues` (speech's word times as cues).
+- `./letters`: a cue's timed words found in its text by their letters: `letters`, `afterLetters`.
 - `./document`: a whole file kept byte for byte but for what is edited. `subtitleFormat`,
   `readDocument`, `writeDocument`, `newDocument`, `convertDocument` (with the `losses` it names),
   `convertText` (`convertToText` for a file already read), `plainText`, `tidy`; `readTime` and
@@ -40,5 +41,5 @@ are all that is needed. For another format, give the SRT text to `convertText`.
 
 ## Rules
 
-- No DOM. The video editor loads `.` only; `./document` stays out of its chunks.
+- No DOM. The video editor loads `.` and `./letters` only; `./document` stays out of its chunks.
 - A document is immutable, and `src` of a cue is never edited: a save compares with it.

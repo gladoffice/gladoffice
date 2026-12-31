@@ -153,8 +153,12 @@ describe('subtitle files', () => {
     expect(line('你好，世界。', [0, 500, '你好'], [500, 1000, '世界'])).toBe(
       '{\\k50}你好，{\\k50}世界。',
     )
-    // words the text does not hold as they are spelt stand by themselves, as before
-    expect(line('Don’t go', [0, 500, "Don't"], [500, 1000, 'go'])).toBe("{\\k50}Don't {\\k50}go")
+    // the words are found by their letters, as the captions colour them
+    expect(line('Don’t,\ngo!', [0, 500, 'Dont'], [500, 1000, 'go'])).toBe(
+      '{\\k50}Don’t,\\N{\\k50}go!',
+    )
+    // words that do not spell the text stand by themselves
+    expect(line('Can go', [0, 500, 'Could'], [500, 1000, 'go'])).toBe('{\\k50}Could {\\k50}go')
   })
 
   it('ASS times round to centiseconds and never overlap', () => {
