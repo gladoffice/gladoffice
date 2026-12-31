@@ -955,7 +955,7 @@ export const editKit: Sfx1Module[] = [
   ...risers('metal', 'Metallic', 'rimet', 'build-up, horror, eerie, tension, bowed', riserMetal),
   ...risers('pulse', 'Pulse', 'ripul', 'build-up, beat, accelerate, tension, countdown', riserPulse),
   sound('downer-synth', 'transitions', 'Synth downer', 'dnsynth', 1.6, 'fall, down, electronic, release, sweep', downerSynth),
-  sound('downer-power', 'transitions', 'Power down', 'dnpower', 2.8, 'shut down, blackout, turn off, machine, fail', downerPower),
+  sound('downer-power', 'transitions', 'Machine winding down', 'dnpower', 2.8, 'shut down, blackout, turn off, machine, fail', downerPower),
   sound('downer-pulse', 'transitions', 'Pulse downer', 'dnpulse', 2.2, 'slow down, beat, fall, fade, end', downerPulse),
   sound('hit-soft', 'transitions', 'Soft hit', 'hitsoft', 1, 'gentle, thump, title, drum, muffled', hitSoft),
   sound('hit-hard', 'transitions', 'Hard hit', 'hithard', 0.45, 'punch, smack, snap, action, cut', hitHard),
