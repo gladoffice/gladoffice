@@ -7,6 +7,7 @@
 import { get, pageNumbers, resolveValue, rewriteCanonicalPdf, set } from './compact';
 import type { CanonicalPdf, EditablePdf, Ref, Value } from './compact';
 import { renameInActions } from './form-rename';
+import { listedAnnots } from './scrub';
 import { isText, readText, textValue } from './stringSecurity';
 
 const NULL: Value = { kind: 'atom', raw: 'null' };
@@ -16,45 +17,43 @@ const EMPTY: Value = { kind: 'dict', pairs: [] };
 const FIELD_DEFAULTS = new Set(['DA', 'Q']);
 const FORM_KEYS = ['DA', 'DR', 'Q', 'NeedAppearances'];
 
+/** What an import copied, by object number. */
+export interface CopiedObjects {
+  /** the copies of the pages */
+  pages: number[];
+  /** each annotation of the source with its copy */
+  annots: [number, number][];
+}
+
 interface PageSource {
   source: () => CanonicalPdf;
-  pages: [number, number][];
+  annots: CopiedObjects['annots'];
 }
 
 /**
- * `pages` pairs each source page's object number with its copy's; `source` reads a
- * decrypted full save of it. One rewrite serves every source; bytes that cannot be rewritten
+ * `source` reads a decrypted full save of the file that `annots` were copied from. One rewrite serves every source; bytes that cannot be rewritten
  * come back as they are.
  */
 export function withCopiedFields(bytes: Uint8Array, sources: readonly PageSource[]): Uint8Array {
   try {
     return rewriteCanonicalPdf(bytes, {
-      mutate: (pdf) => sources.forEach(({ source, pages }) => copyFields(pdf, source(), pages)),
+      mutate: (pdf) => sources.forEach(({ source, annots }) => copyFields(pdf, source(), annots)),
     });
   } catch {
     return bytes;
   }
 }
 
-function copyFields(pdf: EditablePdf, source: CanonicalPdf, pages: [number, number][]): void {
+function copyFields(pdf: EditablePdf, source: CanonicalPdf, annots: CopiedObjects['annots']): void {
   const root = (doc: CanonicalPdf) => resolveValue(doc, get(doc.trailer, 'Root'));
   const form: Value = resolveValue(source, get(root(source)!, 'AcroForm')) ?? EMPTY;
   // strings of a protected file are encrypted for their own object: no field is added to it
   const locked = !!get(pdf.trailer, 'Encrypt');
-  const annots = (doc: CanonicalPdf, page: number) => {
-    const list = resolveValue(doc, get(doc.object(page).value, 'Annots'));
-    return list?.kind === 'array' ? list.items : [];
-  };
   const copies = new Map<number, Ref>();
-  const present = pageNumbers(pdf);
-  for (const [from, to] of pages) {
-    if (!present.has(to)) continue; // deleted since
-    const target = annots(pdf, to);
-    annots(source, from).forEach((item, k) => {
-      const copy = target[k];
-      if (item.kind === 'ref' && copy?.kind === 'ref') copies.set(item.num, copy);
-    });
-  }
+  const present = listedAnnots(pdf, pageNumbers(pdf));
+  for (const [from, to] of annots)
+    // one can be deleted since, alone or with its page
+    if (present.has(to)) copies.set(from, { kind: 'ref', num: to, gen: pdf.object(to).gen });
   const fields = new Map<number, Ref>();
   const copy = (value: Value): Value => {
     if (value.kind === 'array') return { kind: 'array', items: value.items.map(copy) };

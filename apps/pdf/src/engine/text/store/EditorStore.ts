@@ -19,6 +19,7 @@ import type { Command } from '@/engine/text/commands/Command';
 import type { TextRun } from '@/engine/text/model/TextRun';
 import type { GroupingMode, PageSnapshot, WidthMode } from '@/engine/text/types';
 import { resetEmbeddedFaces } from '@/engine/text/util/embeddedFace';
+import { tagPage } from '@/engine/text/pdfium/tagText';
 import { captureTextOrder, restoreTextOrder } from '@/engine/text/pdfium/textOrder';
 
 /** Drop EVERY per-document charcode/glyph cache. */
@@ -404,6 +405,7 @@ export class EditorStore {
   private repopulateAllPages(doc: EditorDocument, mode: GroupingMode): void {
     for (const page of doc.loadedPages()) {
       if (!page.loaded) continue;
+      tagPage(doc, page);
       page.flushGenerate(doc.module);
       page.loaded = false;
       page.setRuns([]);

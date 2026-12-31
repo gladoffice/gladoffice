@@ -372,6 +372,9 @@ function walkObjects(
       const run = readTextRun(m, doc, page, objPtr, indexId, transform, textPagePtr);
       if (run) {
         run.containerPtr = containerPtr;
+        // the numbers in a form are of its own content, not the page's
+        const id = containerPtr ? -1 : m.FPDFPageObj_GetMarkedContentID(objPtr);
+        if (id >= 0) run.tag = id;
         run.topLevelContainerPtr = topLevelContainerPtr;
         runs.push(run);
       }

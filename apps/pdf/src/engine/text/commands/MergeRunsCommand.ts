@@ -167,6 +167,7 @@ function flattenRunToLines(r: TextRun): LineDescriptor[] {
   if (r.paragraphLineSlots.length >= 2) {
     return r.paragraphLineSlots.map((slot) => ({
       text: r.text.slice(slot.startChar, slot.endChar),
+      tag: slot.tag,
       baselineY: slot.baselineY,
       matrixE: slot.matrixE,
       containerPtr: slot.containerPtr,
@@ -204,6 +205,7 @@ function flattenRunToLines(r: TextRun): LineDescriptor[] {
   return [
     {
       text: r.text,
+      tag: r.tag,
       baselineY: r.matrix.f,
       matrixE: r.matrix.e,
       containerPtr: r.containerPtr,

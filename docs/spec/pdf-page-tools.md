@@ -102,11 +102,19 @@ different text, and Flatten baked in whichever each widget drew). The widgets of
 field on the copied pages, such as a radio group's buttons, stay one field. The new
 fields join the original's parent field, or the form's top level. The fields are
 separated at the next full save (`PdfDocument.save`), so the command line reopens the
-document after a duplicate before the batch goes on. On a signed document (saved as an
-incremental update so the signatures stay valid) and on an encrypted one (a copied field's
-strings are encrypted for its own object) the copies keep sharing the original's name.
+document after a duplicate before the batch goes on. The copies' scripts and form actions name
+the copies: a name of a field on a copied page gets its suffix, one of a field elsewhere stays,
+in a list of names too (the rules of Form fields in added pages); a calculated copy goes to the
+end of the calculation order (`/CO`). A script in the original's field is copied before it is
+changed. On a signed document (saved as an incremental update so the signatures stay valid) and
+on an encrypted one (a copied field's strings are encrypted for its own object) the copies show
+their answers as fixed text, as added pages do there; a notice, and the op's result, say so (2026-12-31; before, they shared the
+original's name and value).
 
 - `PDF Duplicate gives the copied form fields their own names and values`
+- `a duplicated calculated field reads the copies and has its place in the calculation order`
+- `a duplicated field with its script in the field above its box leaves the original’s script alone`
+- `a page duplicated in a protected or signed PDF shows its answers as fixed text`
 
 The copy of a page keeps its links: one to a page copied with it opens that copy, any other the
 page itself (`mendLinks`; before, PDFium's copy of a contents page had lost its links to other
@@ -201,9 +209,11 @@ annotations (scans, plain pages) is closed at once, so combining many of them ho
 signed document is saved as an incremental update, which cannot take fields in, and the strings of
 a protected one are encrypted for their own object, so there the added form is flattened first: its
 answers show as fixed text, not as boxes that no longer take any (protected: 2026-12-24). All
-added files are served by one rewrite of the output.
+added files are served by one rewrite of the output. Which copy belongs to which annotation is noted
+at the import (`copiedObjects`), since deleting one on an added page before the save moves the others.
 
 - `PDF merge keeps fields with a parent and comments with pop-ups of the added file`
+- `an added page keeps its other fields when one is deleted before the save`
 - `PDF merge into a protected PDF leaves no field pointing at an unrelated object`
 - `a form added to a signed PDF shows its own answers, as fixed text`
 - `combining many PDFs with annotations rewrites the output once`
