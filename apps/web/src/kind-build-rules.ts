@@ -171,8 +171,11 @@ export const officeLastSteps: AfterOpenRule = {
   why: 'the document properties of a workbook that has some, and the macros a .pptx or .xlsx leaves out: a save fails without them; for a deck also where the .glad worker cannot run',
 }
 
-/** the later built-in sounds (`onUseAfterOpen`; sound-effects.md, Loading): recipes by group */
-const laterSounds: AfterOpenRule = {
+/**
+ * the later built-in sounds (`onUseAfterOpen`, and `workerPartsOnUse` of the .pptx save worker,
+ * which renders a deck's sounds into the file; sound-effects.md, Loading): recipes by group
+ */
+export const laterSounds: AfterOpenRule = {
   module: /\/packages\/music-core\/src\/sfx\/sfx2\/[\w-]+\.ts$/,
   why: 'the built-in sounds past the first 101, so one plays, and a document with one exports, offline',
 }

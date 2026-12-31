@@ -65,6 +65,19 @@ const adjustmentPanels = Object.fromEntries(
     .map((name) => [`packages/image-editor/src/adjust/${name}.svelte`, "an adjustment's dialog"]),
 )
 
+/** the groups of later sounds (packages/music-core/src/sfx/sfx2/load.ts), one or two in a deck */
+const soundGroups = Object.fromEntries(
+  (
+    'adventure ambience animals cinema devices edit-kit explain game-kit home instruments ' +
+    'machines materials people-sport percussion places playful signals stings ui-games ui-sets'
+  )
+    .split(' ')
+    .map((group) => [
+      `packages/music-core/src/sfx/sfx2/${group}.ts`,
+      'a built-in sound past the first 101, which a .pptx holds as a WAV: few decks have one',
+    ]),
+)
+
 const glad = {
   formats: ['glad', 'recovery'],
   starts: [
@@ -85,6 +98,8 @@ const glad = {
     'packages/artboard/src/export/pptx-pages.ts': export_,
     'packages/artboard/src/components/dialogs/export-formats.ts': export_,
     'packages/artboard/src/library-insert.ts': 'what a library inserts',
+    'packages/artboard/src/pptx/copy.ts':
+      "Translate document's new copy of a deck, whose texts the user's AI has just written online",
     'packages/pdf-text/src/subset.ts':
       'cuts a font no save has embedded before, 195 KB: made offline, a save leaves it a name',
     ...fontkit,
@@ -175,6 +190,7 @@ export const saveCode: Record<Exclude<EditorKind, ViewerKindOf>, KindSaves> = {
       modules: {
         'packages/artboard/src/talk/narration.ts':
           "a recorded talk as PowerPoint's narration, with Mediabunny: few decks have one",
+        ...soundGroups,
       },
     },
     online: { ppt: converter, odp: converter },
