@@ -1236,6 +1236,7 @@ export default {
   'Record the presentation': 'Rekam presentasi',
   'Recorded: {time}, {size} in this presentation': 'Rekaman: {time}, {size} dalam presentasi ini',
   'Record slide {n} again': 'Rekam ulang slide {n}',
+  'Camera|webcam': 'Kamera',
   'Camera picture': 'Tampilan kamera',
   'Remove camera picture': 'Hapus tampilan kamera',
   'Times of the clicks': 'Waktu klik',
