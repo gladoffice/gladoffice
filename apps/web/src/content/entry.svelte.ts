@@ -104,6 +104,7 @@ export class EntryForm {
     // it was left while its save runs
     await site.saves.get(this.draftKey)
     this.file = path ? await site.content.read(path) : undefined
+    if (this.from) await site.content.read(this.from)
     if (path && !this.file) {
       const { locales } = content
       this.missing =

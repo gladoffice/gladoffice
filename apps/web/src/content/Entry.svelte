@@ -77,7 +77,7 @@
     site.leaving = flush()
   })
   async function show(code: string) {
-    await flush()
+    await form.settle()
     form.code = code
   }
 

@@ -68,9 +68,9 @@
     const text = await writeRichText(editor.getJSON(), read).catch(() => undefined)
     if (text !== undefined) form.stuck.delete(flush)
     else if (!editor.isDestroyed) form.stuck.add(flush)
-    if (text === undefined || text === known) return
-    known = text
-    onchange(text)
+    if (text !== undefined && text !== known) onchange((known = text))
+    // typed meanwhile: who waits gets that too
+    if (timer) await hand(editor, read)
   }
   untrack(() => form.pending.add(flush))
 

@@ -437,11 +437,8 @@ content:
   )
 })
 
-it('a draft goes along when its entry is renamed', async () => {
-  const { go, github } = await open(ONE)
-  type(await input('title'), 'Typed')
-  go(LIST)
-  await vi.waitFor(() => expect(document.body.textContent).toContain('Draft on this device'))
+/** the entry with a draft is renamed in the list */
+async function renameToUno(github: ReturnType<typeof harness>['github']) {
   await vi.waitFor(() => expect(document.querySelector('tbody')!.textContent).toContain('Two'))
   ;[...document.querySelectorAll('tbody tr')]
     .find((row) => row.textContent!.includes('Draft on this device'))!
@@ -455,11 +452,83 @@ it('a draft goes along when its entry is renamed', async () => {
   dialogs.confirm!.field!.value = 'uno'
   dialogs.confirm!.answer(true)
   await vi.waitFor(() => expect(github.files()).toHaveProperty(['posts/uno.md']))
+}
+
+it('typing that goes on while a save jumps to a problem in another language stays in its own', async () => {
+  const languages = `i18n: { locales: [{ code: en, label: English }, { code: fr, label: French }], default: en }
+content:
+  - { name: posts, type: collection, path: posts, i18n: { scheme: fields }, fields: [{ name: title, type: string, localized: true, required: true }, { name: text, type: rich-text, localized: true }] }
+`
+  await open('posts/a.md', undefined, {
+    '.pages.yml': languages,
+    'posts/a.md':
+      '---\ntitle:\n  en: Bread\n  fr: Pain\ntext:\n  en: |\n    English text.\n  fr: |\n    Texte français.\n---\n',
+  })
+  const tab = (n: number) =>
+    document.querySelectorAll<HTMLButtonElement>('nav[aria-label="Languages"] button')[n]!.click()
+  tab(1)
+  await vi.waitFor(async () => expect((await input('title.fr')).value).toBe('Pain'))
+  type(await input('title.fr'), '')
+  tab(0)
+  await vi.waitFor(async () => expect((await input('title.en')).value).toBe('Bread'))
+  const editor = await editorOf('text.en')
+  await settled()
+  // a disk that needs 60 ms for a draft, and ten letters a second
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+  const memory = storage.value as MemoryStorage
+  const write = memory.write.bind(memory)
+  memory.write = async (...change: Parameters<typeof write>) => {
+    await wait(60)
+    return write(...change)
+  }
+  const letters = (async () => {
+    while (!editor.isDestroyed) {
+      editor.commands.insertContentAt(1, 'x')
+      await wait(100)
+    }
+  })()
+  await wait(250)
+  await press('[data-content-save]')
+  await find('[data-at="title.fr"]')
+  await letters
+  await settled()
+  const french = document.querySelector('[data-at="text.fr"] .ProseMirror')
+  expect(french?.textContent).toBe('Texte français.')
+})
+
+it('a draft goes along when its entry is renamed', async () => {
+  const { go, github } = await open(ONE)
+  type(await input('title'), 'Typed')
+  go(LIST)
+  await vi.waitFor(() => expect(document.body.textContent).toContain('Draft on this device'))
+  await renameToUno(github)
   await vi.waitFor(async () => expect(await drafts()).toEqual(['posts/uno.md']))
   go(at('posts/uno.md'))
   await find('[data-content-draft]')
   expect((await input('title')).value).toBe('Typed')
   expect(document.querySelector('[data-content-conflict]')).toBeNull()
+})
+
+it('an entry whose draft another tab removed opens after it was renamed', async () => {
+  const { go, github } = await open(ONE)
+  type(await input('title'), 'Typed')
+  go(LIST)
+  await vi.waitFor(() => expect(document.body.textContent).toContain('Draft on this device'))
+  await vi.waitFor(async () => expect(await drafts()).toEqual([ONE]))
+  const memory = storage.value as MemoryStorage
+  await memory.write([
+    { store: 'settings', key: `ada/bakery\nmain\n${ONE}`, delete: true },
+  ] as never)
+  expect(await drafts()).toEqual([])
+  await renameToUno(github)
+  go(at('posts/uno.md'))
+  await vi.waitFor(async () => expect((await input('title')).value).toBe('One'))
+  expect(await drafts()).toEqual([])
+})
+
+it('a duplicate opened by its address has the text of its entry', async () => {
+  await open('', `&at=posts&from=${encodeURIComponent(ONE)}`)
+  expect((await input('title')).value).toBe('One')
 })
 
 it('a duplicate and a new entry have drafts of their own', async () => {

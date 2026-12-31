@@ -142,7 +142,9 @@ export class Site {
     const keys = this.draftsFor(from)
     for (const key of keys) {
       const entry = key === from ? to : key.replace(asideOf(from), () => asideOf(to))
-      this.drafts.keep({ ...(await this.drafts.get(key))!, entry }, sayFailure)
+      const draft = await this.drafts.get(key)
+      if (!draft) continue
+      this.drafts.keep({ ...draft, entry }, sayFailure)
       this.drafted.add(entry)
     }
     await this.drafts.flush()
