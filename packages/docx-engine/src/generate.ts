@@ -3006,13 +3006,15 @@ function tableCellXml(
     : ''
   const rawInner = rawTcPr.replace(/^<w:tcPr(?:\s[^>]*)?>/, '').replace(/<\/w:tcPr>$/, '')
   const children: PPrChild[] = rawTcPr.endsWith('</w:tcPr>') ? splitXmlChildren(rawInner) : []
-  setTcPrChild(
-    children,
-    'w:tcW',
-    cell.widthPct && tableWidth > 0
-      ? `<w:tcW w:w="${Math.round((width / tableWidth) * 5000)}" w:type="pct"/>`
-      : `<w:tcW w:w="${width}" w:type="dxa"/>`,
-  )
+  const isOwn = (part: 'fill' | 'borders' | 'width') => !!rawTcPr && cell.ownLook?.includes(part)
+  if (!isOwn('width'))
+    setTcPrChild(
+      children,
+      'w:tcW',
+      cell.widthPct && tableWidth > 0
+        ? `<w:tcW w:w="${Math.round((width / tableWidth) * 5000)}" w:type="pct"/>`
+        : `<w:tcW w:w="${width}" w:type="dxa"/>`,
+    )
   const span = cellSpan(cell)
   setTcPrChild(children, 'w:hMerge', null)
   setTcPrChild(children, 'w:gridSpan', span > 1 ? `<w:gridSpan w:val="${span}"/>` : null)
@@ -3033,18 +3035,21 @@ function tableCellXml(
   // With borders unmodeled (undefined), leave the raw tcBorders alone; clearing borders
   // uses explicit none. An empty set means the cell has no lines of its own any more
   // (a table style was applied over them): its w:tcBorders goes.
-  if (cell.borders) {
+  if (cell.borders && !isOwn('borders')) {
     setTcPrChild(
       children,
       'w:tcBorders',
       Object.keys(cell.borders).length > 0 ? cellBordersXml(cell.borders) : null,
     )
   }
-  setTcPrChild(
-    children,
-    'w:shd',
-    cell.fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${escapeXmlAttr(cell.fill)}"/>` : null,
-  )
+  if (!isOwn('fill'))
+    setTcPrChild(
+      children,
+      'w:shd',
+      cell.fill
+        ? `<w:shd w:val="clear" w:color="auto" w:fill="${escapeXmlAttr(cell.fill)}"/>`
+        : null,
+    )
   setTcPrChild(
     children,
     'w:vAlign',

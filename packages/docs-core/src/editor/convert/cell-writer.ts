@@ -32,6 +32,14 @@ interface OpenedCell {
 /** the cells of the editor's row: it has none for one merged into the cell above */
 const shown = (row: TableCell[] = []) => row.filter((cell) => cell.vMerge !== 'continue')
 
+const isSame = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
+
+/** of what the cell looks like, what is as it was opened */
+const ownLook = (now: TableCell, was: TableCell, isAsWide: boolean): TableCell['ownLook'] => [
+  ...(['fill', 'borders'] as const).filter((part) => isSame(now[part], was[part])),
+  ...(isAsWide && (now.colSpan ?? 1) === (was.colSpan ?? 1) ? (['width'] as const) : []),
+]
+
 const isStruck = ({ attrs }: PmNode) =>
   (attrs?.blockRevision as Block['blockRevision'])?.kind === 'del'
 
@@ -234,6 +242,8 @@ export function cellWriter(
     },
     /** `model` of `table` with the content of the cells the opened file has, but for its `keepRows` */
     write: function write(table: PmNode | undefined, model: TableModel): TableModel {
+      const { colWidthsTwips: widths } = model
+      const isAsWide = !!widths && isSame(widths, table?.attrs?.colWidthsTwips)
       return {
         ...model,
         rows: model.rows.map((row, r) => {
@@ -265,8 +275,13 @@ export function cellWriter(
                   image: { dataUrl: '', xml: stripAnchorMarkers(xml) },
                 })
             })
-            const contentXml = was && contentOf(node!, cell, was)
-            return contentXml === undefined ? cell : { ...cell, contentXml }
+            if (!was) return cell
+            const contentXml = contentOf(node!, cell, was)
+            return {
+              ...cell,
+              ...(contentXml !== undefined && { contentXml }),
+              ownLook: ownLook(cell, was.model, isAsWide),
+            }
           })
         }),
       }

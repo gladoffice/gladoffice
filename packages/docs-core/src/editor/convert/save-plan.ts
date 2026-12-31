@@ -41,6 +41,7 @@ import {
   cellControls,
   patchableRows,
   pmTableToModel,
+  withFileWidths,
 } from './pm-table-model'
 import {
   asDrawn,
@@ -439,7 +440,8 @@ function* planSave(
         } else {
           changedCount++
           // rows the edit left keep their bytes (docs-source-roundtrip.md, Writer hygiene)
-          const again = withOpened(node, { ...model, keepRows: rows })
+          const wide = withFileWidths(node, model, original.table)
+          const again = withOpened(node, { ...wide, keepRows: rows })
           const bare = generateTableModelXml(again, patched ?? undefined)
           const xml = cells.around(node, again, bare)
           // a rebuilt row has no content controls: the save refuses rather than drop one silently, but

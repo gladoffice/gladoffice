@@ -5,6 +5,7 @@ import { pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/conve
 import { applyCase } from '@gladoffice/docs-core/editor/case-transform'
 import { acceptAllRevisions, rejectAllRevisions } from '@gladoffice/docs-core/editor/revisions'
 import type { Editor } from '@tiptap/core'
+import { addRowAfter } from '@tiptap/pm/tables'
 import { applyParagraphStyleId } from '../src/renderer/style-actions'
 import { describe, expect, it } from 'vitest'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
@@ -454,6 +455,51 @@ it('a tab or a line break deleted beside a nested table is saved', async () => {
     expect(xml).not.toContain(mark)
     expect(xml).toMatch(/>ab<|>a<.*>b</)
   }
+})
+
+describe('a table written again', () => {
+  const cell = (text: string, tcPr: string) =>
+    `<w:tc><w:tcPr>${tcPr}</w:tcPr><w:p>${run(text)}</w:p></w:tc>`
+  const table = (tblPr: string, widths: number[], rows: string[]) =>
+    `<w:tbl><w:tblPr>${tblPr}</w:tblPr><w:tblGrid>${widths.map((w) => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.map((row) => `<w:tr>${row}</w:tr>`).join('')}</w:tbl><w:p/>`
+
+  it("a row given a height keeps its cells' pattern, theme colours and percentage widths", async () => {
+    const cells =
+      cell(
+        'one',
+        '<w:tcW w:w="4000" w:type="pct"/><w:shd w:val="pct50" w:color="FF0000" w:fill="FFFF00"/>',
+      ) +
+      cell(
+        'two',
+        '<w:tcW w:w="1000" w:type="pct"/><w:tcBorders><w:top w:val="single" w:sz="8" w:space="0" w:color="4472C4" w:themeColor="accent1"/></w:tcBorders><w:shd w:val="clear" w:color="auto" w:fill="4472C4" w:themeFill="accent1"/>',
+      )
+    const bodyXml = table('<w:tblW w:w="5000" w:type="pct"/>', [2000, 6000], [cells])
+    const heighten = (editor: Editor, fill?: string) => {
+      const $at = editor.state.doc.resolve(after(editor, 'one'))
+      const tr = editor.state.tr.setNodeAttribute($at.before(2), 'heightTwips', 600)
+      if (fill) tr.setNodeAttribute($at.before(3), 'fill', fill)
+      editor.view.dispatch(tr)
+    }
+    expect(saved(await editAndSave(bodyXml, (editor) => heighten(editor))).xml).toContain(cells)
+    const { xml } = saved(await editAndSave(bodyXml, (editor) => heighten(editor, '00FF00')))
+    expect(xml).toContain('<w:shd w:val="clear" w:color="auto" w:fill="00FF00"/>')
+    expect(xml).not.toContain('pct50')
+  })
+
+  it('a row added to a table wider than the page is as wide as the others', async () => {
+    const [wide, narrow] = [9000, 8000].map((w) => `<w:tcW w:w="${w}" w:type="dxa"/>`)
+    const row = cell('one', wide!) + cell('two', narrow!)
+    const tblPr = '<w:tblW w:w="17000" w:type="dxa"/><w:tblLayout w:type="fixed"/>'
+    const { xml } = saved(
+      await editAndSave(table(tblPr, [9000, 8000], [row]), (editor) => {
+        editor.commands.setTextSelection(after(editor, 'one'))
+        addRowAfter(editor.state, editor.view.dispatch)
+      }),
+    )
+    expect(xml).toContain('<w:gridCol w:w="9000"/><w:gridCol w:w="8000"/>')
+    expect(xml.split(wide!)).toHaveLength(3)
+    expect(xml.split(narrow!)).toHaveLength(3)
+  })
 })
 
 describe('a restyled paragraph', () => {

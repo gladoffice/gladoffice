@@ -221,6 +221,8 @@ declare module '../types' {
   }
 
   interface TableCell {
+    /** what `rawTcPr` still says as the model does: it keeps its bytes */
+    ownLook?: ('fill' | 'borders' | 'width')[]
     /** display-only (docs-core autofit): a noWrap line wider than its final columns wraps */
     noWrapSpill?: boolean
     /** the text boxes an edited cell still holds of the opened one, by the paragraph that anchors

@@ -335,6 +335,13 @@ rules those cases hold:
   holds widths in whole pixels (15 twips), so a column the user did not resize saves
   its original `w:gridCol`/`w:tcW` (4000, not 4005; pagination corpus 23 in Word).
   - `a rewritten table keeps column widths that do not fall on whole pixels`
+- A row written again keeps, of each cell the file has, the shading, borders and width the edit
+  left as they were: the model holds a pattern as its mixed colour, a theme colour as its value and
+  a percentage as twips. A table wider than the paper is shown narrower; its columns, unless
+  resized, are written as wide as the file has them, so that a new row is as wide as the others.
+  Budget: 35 lines of code, decision 2026-12-31 (`edited-paragraph.test.ts`).
+  - `a row given a height keeps its cells' pattern, theme colours and percentage widths`
+  - `a row added to a table wider than the page is as wide as the others`
 - Character formatting changed in a cell (bold, a colour, typing in another style) patches
   only the paragraphs whose runs changed: the table, its other cells and what a cell
   holds besides text (drawings, text boxes) stay as written. Only a change to the table,
@@ -795,7 +802,7 @@ atom has a balloon`, `a deleted equation or picture block has a balloon`,
   and `\l "bookmark"` (with optional `\o "tip"`) become editable links. Other switches
   keep the field protected. A changed link may use the element form. A comment the file anchors by
   its reference alone (no range markers anywhere, as LibreOffice writes) is written back
-  with its reference alone, never given a range. Limits until Beta's strict writer: a comment range kept
+  with its reference alone, never given a range. Limits: a comment range kept
   this way covers the whole paragraph; a field's result runs
   after the first take its format; a comment the user keeps after deleting all its text stays
   at that paragraph; a table row written again whole (a paragraph format changed in a cell), a
@@ -1069,8 +1076,8 @@ file it came from, as Word saves a recovered document (shell.md › Save state).
 folder restored so is saved as a `.gladdoc` file first (Save As › Save as type offers the
 folder): a folder picker would let the parent folder's pick write into the original package. The
 CLI exits with a conversion error naming the part and the field. Bookmarks and comment ranges
-are not checked here (the corpus counts them). Keeping every marker and field exactly in
-place is Beta's strict writer (TODO.md).
+are not checked here (the corpus counts them). An edited paragraph
+keeps them in place because its own XML stays (An edited paragraph).
 
 `apps/docs/tests/field-count.test.ts` (`five edits and saves write every field once`): every field
 code Word knows, without a result and with one, in the body, a cell, a text box, a header and a
