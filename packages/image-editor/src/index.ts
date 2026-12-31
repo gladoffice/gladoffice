@@ -80,9 +80,7 @@ export async function removePictureBackground(
 
 export interface UpscalePictureOptions extends Omit<ImageEditorOptions, 'openInTab'> {
   /** the running job's words in the UI language: the tiles done and the time left */
-  onProgress?(text: string): void
-  /** runs at once at this scale (1: enhanced at its size), without the dialog: another editor's AI */
-  scale?: 1 | 2 | 4
+  onProgress(text: string): void
 }
 /** the larger or cleaned picture (JPEG when an opaque JPEG came in, else PNG), or why it failed */
 export type UpscaledPicture = { blob: Blob } | { failed: string }

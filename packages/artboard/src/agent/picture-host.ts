@@ -14,20 +14,16 @@ import { checkLatex } from './picture-ops'
  * one synchronous, undoable change. Loaded on use by the surface.
  */
 
-type Raw = { op?: unknown; latex?: unknown; id?: unknown; scale?: unknown }
+type Raw = { op?: unknown; latex?: unknown; id?: unknown }
 
 export async function pictureContext(
   ops: unknown[],
   doc: ArtboardDocument,
-  signal?: AbortSignal,
-): Promise<
-  Pick<OpContext, 'equations' | 'cutouts' | 'upscales'> | { failure: OpFailure } | 'stopped'
-> {
+): Promise<Pick<OpContext, 'equations' | 'cutouts'> | { failure: OpFailure }> {
   const equations = new Map<string, DrawnEquation>()
   const cutouts = new Map<string, { src: string; transparent: number; from: string } | null>()
-  const upscales = new Map<string, { src: string; from: string }>()
   for (const [index, raw] of ops.entries()) {
-    const { op, latex, id, scale } = (raw ?? {}) as Raw
+    const { op, latex, id } = (raw ?? {}) as Raw
     const fail = (error: unknown) => ({
       failure: {
         index,
@@ -56,22 +52,6 @@ export async function pictureContext(
           cut && { src: await blobToDataUrl(cut.blob), transparent: cut.transparent, from: el.src },
         )
       }
-      if (op === 'upscalePicture' && typeof id === 'string' && !upscales.has(id)) {
-        const el = locate(doc, id)?.el
-        if (el?.type !== 'image' || !el.src) continue
-        if (scale !== 1 && scale !== 2 && scale !== 4) continue
-        const made = await (
-          await imageEditor()
-        ).upscalePicture({
-          src: el.src,
-          lang: () => 'en',
-          scale,
-          ...(signal ? { signal } : {}),
-        })
-        if (!made || signal?.aborted) return 'stopped'
-        if ('failed' in made) return fail(made.failed)
-        upscales.set(id, { src: await blobToDataUrl(made.blob), from: el.src })
-      }
     } catch (error) {
       // a LaTeX error is the op's own refusal; the batch reports it in order
       if (error instanceof OpError) continue
@@ -81,6 +61,5 @@ export async function pictureContext(
   return {
     ...(equations.size ? { equations } : {}),
     ...(ops.some((raw) => (raw as Raw | null)?.op === 'removeBackground') ? { cutouts } : {}),
-    ...(ops.some((raw) => (raw as Raw | null)?.op === 'upscalePicture') ? { upscales } : {}),
   }
 }

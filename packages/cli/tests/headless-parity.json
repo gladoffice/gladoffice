@@ -128,8 +128,7 @@
     "convert:video:mp4": "owner decision: the video viewer transcodes in the app only (viewers.md, CLI and MCP: no video tool in Alpha beside convert's GIF; V6); headless only, offered through the live connection (viewer_convert)",
     "convert:model:glb": "owner decision: the 3D model viewer converts in the app only (viewers.md, CLI and MCP: no 3D tool in Alpha; V7); headless only, offered through the live connection (viewer_convert)",
     "design:addEquation": "the formula is laid out and drawn by the browser (picture-ops.ts); headless only, offered through the live connection (design_apply); owner decision, 2026-12-07",
-    "design:setEquation": "the formula is laid out and drawn by the browser (picture-ops.ts); headless only, offered through the live connection (design_apply); owner decision, 2026-12-07",
-    "design:upscalePicture": "Beta: needs the upscale model, whose pack is not in the CLI (IM1), as image:upscale; offered through the live connection (design_apply)"
+    "design:setEquation": "the formula is laid out and drawn by the browser (picture-ops.ts); headless only, offered through the live connection (design_apply); owner decision, 2026-12-07"
   },
   "appGaps": {},
   "notOffered": {

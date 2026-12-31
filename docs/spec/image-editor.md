@@ -4141,8 +4141,8 @@ one chunk on use; the worker side stays out`.
     here the job does not run in the background, since a slide has no layer to keep the result on
     when its picture changed meanwhile. The result replaces the picture in one undo step and in
     the same box, crop and look (JPEG when an opaque JPEG came in, else PNG); Cancel, ✕ and Escape
-    stop the model and change nothing, and a failure says why in a toast. The AI's op is
-    `upscalePicture` (agent-editors.md). Acceptance: `Smart Upscale shows its progress and
+    stop the model and change nothing, and a failure says why in a toast. The AI has no op for it yet: the CLI has no upscale
+    model, and a new gap between the app and the CLI needs a decision first. Acceptance: `Smart Upscale shows its progress and
 replaces the picture in one undo step` (`RemoveBackgroundDialog.test.ts`), `another editor's
 picture: the dialog's scale, the progress, the picture back in its own type`
     (`packages/image-editor/tests/upscale-picture.test.ts`).

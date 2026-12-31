@@ -949,11 +949,10 @@ export function createArtboardAgentSurface(
             mediaLengths: attached.lengths,
             ...(await hostData(ops, store.documentNow)),
           }
-          // equations drawn, cut-outs and upscaled pictures made before the batch (picture-host.ts)
+          // equations drawn and cut-outs made before the batch (picture-host.ts)
           if (needsPictures(input.ops as unknown[])) {
             const { pictureContext } = await import('./picture-host')
-            const read = await pictureContext(input.ops as unknown[], store.documentNow, run.signal)
-            if (read === 'stopped') return stopped()
+            const read = await pictureContext(input.ops as unknown[], store.documentNow)
             if ('failure' in read) return opFailure(read.failure)
             context = { ...context, ...read }
           }
@@ -982,6 +981,7 @@ export function createArtboardAgentSurface(
               'Design edit rejected',
             )
           const names = [...new Set(outcome.records.map((r) => r.op))].join(', ')
+          const summary = `Design edit (${names})`
           // text the batch made hard to read (a brand colour on a dark band): the model is told
           const unreadable = new Set(lowContrastTexts(store.doc).map((low) => low.id))
           const lowContrast = lowContrastTexts(next).filter((low) => !unreadable.has(low.id))
@@ -998,7 +998,7 @@ export function createArtboardAgentSurface(
                 : {}),
               ...(hidden.length ? { hidden: hidden.slice(0, 10), hiddenHint: HIDDEN_HINT } : {}),
             },
-            `Design edit (${names})`,
+            summary,
           )
         }
         case 'write_design': {

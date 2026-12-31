@@ -33,11 +33,10 @@ const styledStops = (svg: string) =>
 /** whether the model holds all of the drawing in the file `svg` */
 export const readWhole = (
   svg: string,
-  { warnings, markupDiffers, newer, newerFormat }: ReturnType<typeof readSvgFile>,
+  { fromMetadata, warnings, markupDiffers, newer, newerFormat }: ReturnType<typeof readSvgFile>,
 ): boolean =>
-  !CSS_GEOMETRY.test(svg) &&
-  !LETTER_PLACES.test(svg) &&
-  !styledStops(svg) &&
+  // a saved drawing's model says it all, whatever CSS its animation is written in
+  (fromMetadata || !(CSS_GEOMETRY.test(svg) || LETTER_PLACES.test(svg) || styledStops(svg))) &&
   !markupDiffers &&
   !newer &&
   !newerFormat &&

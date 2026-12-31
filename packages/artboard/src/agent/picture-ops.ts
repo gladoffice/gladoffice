@@ -21,7 +21,7 @@ import {
 /**
  * The picture ops of the design catalog (docs/spec/agent-editors.md, Comments, generated
  * pictures, paragraphs and table sizes): Insert › QR code, Insert › Equation and Picture Tools ›
- * Remove Background and Smart Upscale. A QR code is drawn here (utils/generated.ts); the others
+ * Remove Background. A QR code is drawn here (utils/generated.ts); an equation and a cut-out
  * need the browser, so the app makes them before the batch runs (picture-host.ts) and hands
  * them over in the op context; elsewhere those ops are refused.
  */
@@ -81,17 +81,6 @@ export const PICTURE_OP_SCHEMAS = {
     .describe(
       "Picture Tools › Remove Background: the image editor's cut-out makes the picture's background transparent",
     ),
-  upscalePicture: z
-    .object({
-      op: z.literal('upscalePicture'),
-      id: elementId,
-      scale: z
-        .union([z.literal(1), z.literal(2), z.literal(4)])
-        .describe('1 cleans and sharpens at the same size'),
-    })
-    .describe(
-      'Picture Tools › Smart Upscale: more pixels and sharper, in the same box (app only; may take minutes)',
-    ),
 } as const
 
 type PictureOp = {
@@ -99,19 +88,14 @@ type PictureOp = {
 }[keyof typeof PICTURE_OP_SCHEMAS]
 
 export const PICTURE_NOTES = [
-  'addEquation, setEquation and upscalePicture run in the browser: the CLI refuses them. QR codes and removeBackground work everywhere.',
+  'addEquation and setEquation draw in the browser: the CLI refuses them. QR codes and removeBackground work everywhere.',
 ]
 
 /** whether a batch has an op the app prepares before it runs (picture-host.ts) */
 export const needsPictures = (ops: unknown[]): boolean =>
   ops.some((raw) => {
     const name = (raw as { op?: unknown } | null)?.op
-    return (
-      name === 'addEquation' ||
-      name === 'setEquation' ||
-      name === 'removeBackground' ||
-      name === 'upscalePicture'
-    )
+    return name === 'addEquation' || name === 'setEquation' || name === 'removeBackground'
   })
 
 /** LaTeX the Docs pipeline reads, else the op is refused with the parser's message */
@@ -230,21 +214,6 @@ export function applyPictureOp(
       delete el.generated
       delete el.equation
       return { op: op.op, id: el.id, transparent: cut.transparent }
-    }
-    case 'upscalePicture': {
-      const el = image(doc, op.id)
-      if (!el.src) throw new OpError(`element "${op.id}" has no picture yet`)
-      if (!context.upscales) throw new OpError(`upscalePicture ${NEEDS_APP}`)
-      const made = context.upscales.get(el.id)
-      // made before the batch, from the picture as it was then
-      if (made?.from !== el.src)
-        throw new OpError(
-          `picture "${op.id}" is new or changed earlier in this batch: upscale it in the next one`,
-        )
-      el.src = made.src
-      delete el.generated
-      delete el.equation
-      return { op: op.op, id: el.id }
     }
   }
 }

@@ -6,10 +6,19 @@ import { join } from 'node:path'
 import { strToU8, zipSync } from 'fflate'
 import { PDFDocument } from 'pdf-lib'
 import { PNG } from 'pngjs'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { findBrowser } from '../src/formats/diagrams'
 import { writeFrames } from '../src/formats/svg-media'
 import { run, tempDir } from './helpers'
+
+const away = vi.hoisted(() => ({ browser: false }))
+vi.mock('../src/browser-path', async (original) => {
+  const real = await original<typeof import('../src/browser-path')>()
+  return {
+    ...real,
+    findBrowser: (from?: NodeJS.ProcessEnv) => (away.browser ? null : real.findBrowser(from)),
+  }
+})
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
 const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env })
@@ -131,10 +140,15 @@ describe('svg export: PDF and media', () => {
       expect(pdf.toString('latin1')).toMatch(/\/Subtype\s*\/Image/)
       expect((await PDFDocument.load(pdf)).getPage(0).getSize()).toEqual({ width: 72, height: 36 })
       // without a browser the vectors stay, with what they leave out
-      const bare = await run(['convert', path, '--to', 'pdf', '--force', '--json'], {
-        cwd: dir,
-        env: { ...env, CHROME_PATH: join(dir, 'none'), PATH: '' },
-      })
+      const withoutBrowser = async (file: string) => {
+        away.browser = true
+        try {
+          return await cli(['convert', file, '--to', 'pdf', '--force'], dir)
+        } finally {
+          away.browser = false
+        }
+      }
+      const bare = await withoutBrowser(path)
       expect(bare.code, bare.stderr).toBe(0)
       expect(readFileSync(join(dir, 'soft.pdf')).toString('latin1')).not.toMatch(
         /\/Subtype\s*\/Image/,
@@ -154,10 +168,7 @@ describe('svg export: PDF and media', () => {
       const { width, data } = PNG.sync.read(readFileSync(png.json().output_path))
       const at = (x: number) => data[(4 * width + Math.round((x * width) / 96)) * 4]
       expect([at(4), at(84)]).toEqual([255, 0])
-      const said = await run(['convert', moved, '--to', 'pdf', '--force', '--json'], {
-        cwd: dir,
-        env: { ...env, CHROME_PATH: join(dir, 'none'), PATH: '' },
-      })
+      const said = await withoutBrowser(moved)
       expect(said.json().warnings[0].message).toContain('reads differently')
     },
   )
