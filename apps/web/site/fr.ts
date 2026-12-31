@@ -114,8 +114,7 @@ export default {
     'Real-ESRGAN (agrandissement d’images ; ses auteurs l’ont entraîné sur les jeux d’images DF2K et OST. DIV2K, qui fait partie de DF2K, est « mis à disposition uniquement à des fins de recherche universitaire ») ;',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba et pypinyin (synthèse vocale hors ligne ; les données d’entraînement des voix chinoises de Kokoro ont été concédées sous licence par LongMaoData) ;',
-  builtOnSpeechToText:
-    'Whisper, Silero VAD et OpenCC (reconnaissance vocale hors ligne ; OpenAI a entraîné Whisper sur 680 000 heures d’audio et de transcriptions collectées sur Internet, qu’elle n’a pas publiées) ;',
+  builtOnSpeechToText: 'Whisper, Silero VAD et OpenCC (reconnaissance vocale hors ligne) ;',
   enginesText:
     'Leurs licences et crédits figurent dans {notices} ; d’autres remerciements figurent dans {notice}.',
   mtxText:
