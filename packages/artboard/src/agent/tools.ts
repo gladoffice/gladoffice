@@ -221,9 +221,10 @@ export function artboardTools(): ArtboardTools {
   const svgAssets: AgentToolCapability[] = [
     SVG_ASSET_SEARCH_TOOL,
     svgAssetInsertTool(
-      'Insert an SVG asset (id from svg_asset_search): into the image element id (cropped to its frame), else as a new picture on the current page: width px (default 40 % of the page), top left at x, y (default centred). One undo step.',
+      "Insert an SVG asset (id from svg_asset_search): into the image element id (cropped to its frame), else as a new picture on the current page: width px (default 40 % of the page), top left at x, y (default centred). motion: one of the asset's motions, inserts its parts as native groups that play it (not with id); travel in the answer is the px/s to move a walker by. One undo step.",
       {
         id: { type: 'string' },
+        motion: { type: 'string' },
         width: { type: 'number' },
         x: { type: 'number' },
         y: { type: 'number' },

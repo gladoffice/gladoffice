@@ -51,7 +51,7 @@ export function isLottie(value: unknown): value is {
 }
 
 /** the markup an SVG data URL carries; null for anything else */
-function svgText(src: string): string | null {
+export function svgText(src: string): string | null {
   const m = SVG_DATA_URL.exec(src)
   if (!m) return null
   const body = src.slice(m[0].length)

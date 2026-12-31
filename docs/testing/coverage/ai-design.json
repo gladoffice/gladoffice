@@ -2405,7 +2405,8 @@
       "defined": "packages/artboard/src/agent/surface.ts",
       "tests": [
         "packages/artboard/src/agent/svg-assets-tools.test.ts › svg_asset_insert places an asset as one undo step",
-        "packages/artboard/src/agent/svg-assets-tools.test.ts › svg_asset_insert puts an asset into an image element"
+        "packages/artboard/src/agent/svg-assets-tools.test.ts › svg_asset_insert puts an asset into an image element",
+        "packages/artboard/src/agent/svg-assets-tools.test.ts › svg_asset_insert with a motion inserts moving parts"
       ],
       "status": "covered"
     },
