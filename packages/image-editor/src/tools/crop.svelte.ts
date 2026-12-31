@@ -124,9 +124,12 @@ export const crop: ToolFactory = (ctx: ToolContext) => {
     if (!(a! > 0 && b! > 0)) return null
     return state.swapped && state.aspect !== 'custom' ? b! / a! : a! / b!
   }
-  const applyRatio = () => {
+  const keepRatio = () => {
     const r = ratio()
     if (r) state.frame = withRatio(state.frame, r, doc.width, doc.height, state.angle)
+  }
+  const applyRatio = () => {
+    keepRatio()
     ctx.draw()
   }
   function reset(frame: Frame = [0, 0, doc.width, doc.height]) {
@@ -144,7 +147,9 @@ export const crop: ToolFactory = (ctx: ToolContext) => {
     state.frame = f
   }
   const sync = () => {
-    if (state.size[0] !== doc.width || state.size[1] !== doc.height) reset()
+    if (state.size[0] === doc.width && state.size[1] === doc.height) return
+    reset()
+    keepRatio()
   }
 
   /** the handle under a picture point (within `handleReach`), -2 inside the frame, -1 outside */

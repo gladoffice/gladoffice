@@ -39,7 +39,10 @@ test('the Music editor exports its tracks as stems of one length', async ({ page
   const zip = await saved(page, () => dialog.getByRole('button', { name: 'Export' }).click())
   expect(zip.name).toBe('morning-light-stems.zip')
   await expect(dialog).toHaveCount(0)
-  await expect(music.locator('.music-message')).toHaveCount(0)
+  // no failure, only what a WAV file cannot say of the song (interchange.md, Song metadata)
+  await expect(music.locator('.music-message')).toHaveText(
+    'The file was written without authors: the composer role of GladOffice.',
+  )
 
   const stems = unzipSync(zip.bytes)
   expect(Object.keys(stems)).toEqual([
@@ -50,7 +53,7 @@ test('the Music editor exports its tracks as stems of one length', async ({ page
     '05 Bass.wav',
     '06 Kick.wav',
     '07 Snare.wav',
-    '08 Hat.wav',
+    '08 Hi-hat.wav',
   ])
   const mix = await saved(page, () => fileMenuItem(page, /^WAV \(16-bit\)/, /^Export$/))
   const length = samples(mix.bytes).length

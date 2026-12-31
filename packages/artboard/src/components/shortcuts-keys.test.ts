@@ -32,8 +32,8 @@ function open(
     document.body.appendChild(document.createElement('div')),
   )
 }
-const press = (key: string, init: KeyboardEventInit = {}) =>
-  window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...init }))
+const press = (key: string, init: KeyboardEventInit = {}, target: EventTarget = window) =>
+  target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...init }))
 const release = (key: string) =>
   window.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true }))
 const els = () => editor.doc.pages[0]!.elements
@@ -71,6 +71,20 @@ describe('clipboard and selection keys', () => {
     editor.select(['a'])
     press('x', { ctrlKey: true, code: 'KeyB' })
     press(';', { ctrlKey: true, code: 'KeyZ' })
+    expect(els()).toHaveLength(1)
+  })
+
+  it('Ctrl+Z and Ctrl+Y act with the focus on a Select, whose other keys stay its own', () => {
+    open([box('a'), box('b', 300)])
+    const select = document.body.lastElementChild!.appendChild(document.createElement('button'))
+    select.setAttribute('role', 'combobox')
+    editor.select(['a'])
+    press('x', { ctrlKey: true })
+    press('z', { ctrlKey: true }, select)
+    expect(els()).toHaveLength(2)
+    press('y', { ctrlKey: true }, select)
+    expect(els()).toHaveLength(1)
+    press('r', {}, select)
     expect(els()).toHaveLength(1)
   })
 

@@ -7,7 +7,15 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import JSZip from 'jszip'
 import { PDFDocument } from 'pdf-lib'
-import { dropOn, editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
+import {
+  continueReplacedFonts,
+  dropOn,
+  editor,
+  fallbackFileApis,
+  openFile,
+  repoRoot,
+  saveDownload,
+} from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
 import { cell } from './sheets-helpers'
 import { api, select } from './sheets-nightly-helpers'
@@ -173,6 +181,7 @@ test("Export PDF prints fixture 02's overflowing text on a second page across", 
   await expect(frame.locator('.status-msg')).toContainText(/Workbook fully loaded|rows available/)
   const next = page.waitForEvent('download')
   await fileMenu(frame, /^Export PDF/)
+  await continueReplacedFonts(page, 'Georgia')
   const download = await next
   const path = testInfo.outputPath('fonts.pdf')
   await download.saveAs(path)

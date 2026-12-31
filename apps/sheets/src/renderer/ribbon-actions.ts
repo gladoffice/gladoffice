@@ -445,7 +445,7 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
     case 'recommended-charts-open':
       ctx.openRecommendedCharts()
       return
-    case 'chart-video-open':
+    case 'insert-chart-video':
       ctx.openChartVideo()
       return
     case 'insert-icons':

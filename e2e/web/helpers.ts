@@ -271,6 +271,16 @@ export async function confirmHtmlExport(frame: EditorRoot): Promise<void> {
     .click()
 }
 
+/**
+ * An export that draws a font missing here asks first (font-embedding.md, 10): the shell's
+ * question names `family`, and Continue writes the file.
+ */
+export async function continueReplacedFonts(page: Page, family: string): Promise<void> {
+  const question = page.locator('#confirm-dialog')
+  await expect(question).toContainText(`${family} →`)
+  await question.getByRole('button', { name: 'Continue', exact: true }).click()
+}
+
 /** File › Save alone: not Save As…, Save as template or Save with note… */
 export const SAVE_ITEM = /^Save( (Ctrl\+|⌘)S)?$/
 

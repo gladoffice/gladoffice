@@ -3075,7 +3075,7 @@
       "status": "covered"
     },
     {
-      "id": "ribbon.chart-video-open",
+      "id": "ribbon.insert-chart-video",
       "label": "appChartVideo",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",

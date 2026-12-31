@@ -193,7 +193,7 @@ test('make opacity mask from the Edit menu masks the canvas and the saved file',
   await expect(svg.locator(`mask[id="${maskId}"] [data-node-id="fade"]`)).toHaveCount(1)
 
   const saved = (await saveDownload(page, testInfo, 'mask-saved.svg')).bytes.toString('utf8')
-  expect(saved).toMatch(/<mask id="mask-1">\s*<circle /)
+  expect(saved).toMatch(/<mask id="mask-1" maskUnits="userSpaceOnUse"[^>]*>\s*<circle /)
   expect(saved).toContain('mask="url(#mask-1)"')
 })
 
