@@ -89,19 +89,31 @@ it('effects of one click that play in another order than their objects are paint
   expect(clickStarts(twice.doc.pages[0]!)).toEqual(starts)
 })
 
-it.each(['column', 'pie'] as const)(
-  'what plays after a %s chart that grows on the same click keeps its start',
-  async (type) => {
+it.each([
+  ['column', 'click'],
+  ['pie', 'click'],
+  ['column', 'auto'],
+] as const)(
+  'what plays after a %s chart that grows on the same %s keeps its start',
+  async (type, trigger) => {
     const doc = createDocument({ width: 1000, height: 500 })
     const chart = createChart({ type })
-    chart.animation = fx('chart-grow', { trigger: 'click', order: 1, duration: 1000 })
+    const click = trigger === 'click'
+    chart.animation = fx('chart-grow', { trigger, order: click ? 1 : -1, duration: 1000 })
     doc.pages[0]!.elements = [
       chart,
-      createShape({ animation: fx('fade', { trigger: 'click', order: 1, delay: 900 }) }),
+      createShape({ animation: fx('fade', { trigger, order: click ? 1 : 0, delay: 900 }) }),
     ]
-    const { doc: back } = await importPptx((await exportPptx(doc)).bytes)
-    const shape = (page: Page) => clickStarts(page)[0]!.find(([i]) => i === 1)
-    expect(shape(back.pages[0]!)).toEqual(shape(doc.pages[0]!))
+    const shape = (page: Page) => {
+      if (click) return clickStarts(page)[0]!.find(([i]) => i === 1)![1]
+      let clock = 0
+      const starts = buildTimeline(page).auto.map((s) => [s.id, (clock += s.delay)] as const)
+      return starts.find(([id]) => id === page.elements[1]!.id)![1]
+    }
+    const once = (await importPptx((await exportPptx(doc)).bytes)).doc
+    const twice = (await importPptx((await exportPptx(once)).bytes)).doc
+    expect(shape(once.pages[0]!)).toBe(shape(doc.pages[0]!))
+    expect(shape(twice.pages[0]!)).toBe(shape(doc.pages[0]!))
   },
 )
 
@@ -987,6 +999,9 @@ it('what plays over a pause point stops there and goes on after the click', asyn
     ['motionPath', 500, 'M 0 0 L 0.1 0'],
     ['mediaPause', 0, undefined],
   ])
+  // the click that lets the clip go on does not end it
+  const { bodySuffix } = (await openPptx(bytes)).deck.slides[0]!
+  expect(/<p:audio\b[\s\S]*?<\/p:audio>/.exec(bodySuffix)![0]).not.toContain('onNext')
   // PowerPoint's Pause lets a paused clip go on
   expect(plays(anims.slice(click)).sort()).toEqual([
     ['mediaPause', 0, undefined],
@@ -999,6 +1014,30 @@ it('what plays over a pause point stops there and goes on after the click', asyn
     ['pause', 'auto'],
     ['play', 'click'],
   ])
+})
+
+it("one object's automatic effects listed out of turn keep their starts", async () => {
+  const doc = createDocument({ width: 1000, height: 500 })
+  doc.pages[0]!.elements = [
+    createShape({ animations: [fx('fade', { delay: 1500 }), fx('spin', { delay: -1000 })] }),
+  ]
+  const files = unzipSync((await exportPptx(doc)).bytes)
+  const name = 'ppt/slides/slide1.xml'
+  const xml = strFromU8(files[name]!)
+  const effects = [
+    ...xml.matchAll(/<p:par><p:cTn\b[^>]*presetClass=(?:(?!<p:par>).)*?<\/p:cTn><\/p:par>/gs),
+  ].map((e) => e[0])
+  expect(effects).toHaveLength(2)
+  const typed = (effect: string, as: string) =>
+    effect.replace(/nodeType="\w+"/, /nodeType="\w+"/.exec(as)![0])
+  const [spin, fade] = effects as [string, string]
+  const swapped = xml.replace(spin + fade, () => typed(fade, spin) + typed(spin, fade))
+  expect(swapped).not.toBe(xml)
+  files[name] = strToU8(swapped)
+  const { doc: back } = await importPptx(zipSync(files))
+  let clock = 0
+  const starts = buildTimeline(back.pages[0]!).auto.map((s) => [s.effect, (clock += s.delay)])
+  expect(Object.fromEntries(starts)).toEqual({ fade: 1500, spin: 500 })
 })
 
 it('a motion path keeps its length on the page when the deck is resized', async () => {

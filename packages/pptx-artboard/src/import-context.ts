@@ -157,6 +157,8 @@ export interface SlideContext {
   pictures: ImportPicture[]
   /** imported elements by their pptx shape id, for animations */
   bySpid: Map<number, CanvasElement>
+  /** the shapes whose paragraphs have effects of their own */
+  byParagraph?: Set<number>
   /** the source's `effects`, for a slide's own */
   effects?: FileEffects
   /** the children of a slide's groups by element id: their shape id in the group */

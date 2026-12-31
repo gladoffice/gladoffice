@@ -112,12 +112,17 @@ function settle(page: Page, steps: readonly Placed[], bases: readonly number[]):
   })
 }
 
-/** a path's data through these points, counted from the first or from 0,0; none that lie straight between others */
+/** a path's data through these points, counted from the first or from 0,0; none that lie straight between others, but where it turns back */
 function pathOf(points: readonly { x: number; y: number }[], own = false): string {
   const from = own ? points[0]! : { x: 0, y: 0 }
   const bends = points.filter((p, i) => {
     const [a, b] = [points[i - 1], points[i + 1]]
-    return !a || !b || Math.abs((p.x - a.x) * (b.y - p.y) - (p.y - a.y) * (b.x - p.x)) > 0.001
+    if (!a || !b) return true
+    const [to, on] = [
+      { x: p.x - a.x, y: p.y - a.y },
+      { x: b.x - p.x, y: b.y - p.y },
+    ]
+    return Math.abs(to.x * on.y - to.y * on.x) > 0.001 || to.x * on.x + to.y * on.y < 0
   })
   return bends
     .map(({ x, y }, i) => `${i ? 'L' : 'M'} ${r3(x - from.x)} ${r3(y - from.y)}`)
@@ -134,7 +139,9 @@ function stopAtPauses(steps: Placed[], pauses: readonly number[]): void {
   for (const at of pauses) {
     for (const el of new Set(steps.map((s) => s.el))) {
       if (el.type !== 'media' || el.music) continue
-      const own = steps.filter((s) => s.el === el && s.start < at)
+      const own = steps.filter(
+        (s) => s.el === el && s.start < at && /^(play|pause|stop)$/.test(s.a.effect),
+      )
       own.sort((x, y) => x.start - y.start)
       let since: number | undefined
       let heard = 0

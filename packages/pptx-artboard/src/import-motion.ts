@@ -302,7 +302,8 @@ interface ReadEffect {
 /**
  * Delays that start each effect when the file does. Effects of one order play as their objects
  * are painted, each delay from the one before. The automatic ones the file plays otherwise get
- * orders of their own (a narration's sound lies on top); those of one click share its order, so
+ * orders of their own (a narration's sound lies on top, one object's effects are listed out of
+ * turn); those of one click share its order, so
  * one that starts before the one painted under it has a negative delay.
  */
 function setDelays(read: readonly ReadEffect[], painted: readonly CanvasElement[]): void {
@@ -313,8 +314,11 @@ function setDelays(read: readonly ReadEffect[], painted: readonly CanvasElement[
   for (const [order, group] of groups) {
     if (order > 0) group.sort((a, b) => place(a) - place(b))
     else {
+      const listed = new Map(group.map((e, k) => [e, k]))
+      const before = (a: ReadEffect, b: ReadEffect) =>
+        place(a) - place(b) || listed.get(a)! - listed.get(b)!
       group.sort((a, b) => a.start - b.start)
-      if (group.some((e, k) => k > 0 && place(e) < place(group[k - 1]!)))
+      if (group.some((e, k) => k > 0 && before(e, group[k - 1]!) < 0))
         group.forEach(({ animation }, k) => (animation.order = k + 1 - group.length))
     }
     let from = 0

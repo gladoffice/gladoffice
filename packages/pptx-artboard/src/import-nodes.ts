@@ -121,8 +121,11 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
     if (glow && !text.glow) text.glow = glow
   }
   const prst = src?.presetGeometry ?? (src?.customGeometry ? undefined : 'rect')
-  // the text of an unseen shape is alone, unless its preset has a place for it in the shape
-  const ruled = !!body && hasWords(body) && !node.placeholder && !!prst && !!textRectOf(prst, w, h)
+  // the text of an unseen shape is alone, unless its preset has a place for it in the shape; a
+  // pair has no effects by paragraph
+  const parts = !!src && !!ctx.byParagraph?.has(elementSpid(src) ?? -1)
+  const ruled =
+    !!body && hasWords(body) && !node.placeholder && !parts && !!prst && !!textRectOf(prst, w, h)
   if (unseen && !ruled) {
     if (!body && !linked) return null
     // an empty placeholder comes as an empty box; one without a role goes (markPlaceholders)

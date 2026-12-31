@@ -217,6 +217,17 @@ describe('text in a preset shape', () => {
     expect(placed(back)).toEqual(placed(now))
   })
 
+  it('the text of an unseen shape with effects by paragraph is alone', async () => {
+    const zip = unzipSync(deck([{ prst: 'chevron', look: UNSEEN }]))
+    const timing =
+      '<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst>' +
+      '<p:set><p:cBhvr><p:cTn id="2" dur="1"/><p:tgtEl><p:spTgt spid="10"><p:txEl><p:pRg st="0" end="0"/></p:txEl></p:spTgt></p:tgtEl></p:cBhvr></p:set>' +
+      '</p:childTnLst></p:cTn></p:par></p:tnLst></p:timing>'
+    zip[SLIDE] = strToU8(strFromU8(zip[SLIDE]!).replace('</p:sld>', `${timing}</p:sld>`))
+    const { doc } = await importPptx(zipSync(zip))
+    expect(doc.pages[0]!.elements.map((el) => el.type)).toEqual(['text'])
+  })
+
   it("an unseen shape's shadow falls on its text", async () => {
     const shadow =
       '<a:effectLst><a:outerShdw blurRad="38100" dist="38100" dir="2700000"><a:srgbClr val="000000"/></a:outerShdw></a:effectLst>'

@@ -10,6 +10,7 @@
   import { t } from '../../i18n'
   import {
     hiddenNext,
+    isPortraitSlide,
     nextShown,
     pageHeight,
     showEnd,
@@ -705,7 +706,7 @@
     tabindex="-1"
     class="toolbar"
     class:chrome
-    class:beside={ph > doc.width}
+    class:beside={isPortraitSlide(doc, page)}
     onclick={(e) => e.stopPropagation()}
     onkeydown={(e) => e.stopPropagation()}
   >

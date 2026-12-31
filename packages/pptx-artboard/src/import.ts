@@ -39,7 +39,7 @@ import { buildRenderSlide, type RenderNode } from '@gladoffice/pptx-render'
 import { assertXmlPartsWithinLimit } from '@gladoffice/platform/zip-parts'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
-import { mediaVolume, PLAIN_VOLUME, readMediaTiming } from './media-timing'
+import { mediaVolume, normalizedTimingXml, PLAIN_VOLUME, readMediaTiming } from './media-timing'
 import { hiddenIds } from './hidden'
 import { masterOfOwnIds, slideOfOwnIds } from './shape-ids'
 import { readTransitionSound } from './sounds'
@@ -293,6 +293,13 @@ async function importDeck(
       media: archive.entries,
       tableStyles: tableStyleContext(archive, slide.path),
       bySpid: new Map(),
+      byParagraph: new Set(
+        [
+          ...normalizedTimingXml(slide.bodySuffix).matchAll(
+            /<p:spTgt\b[^>]*\bspid="(\d+)"[^>]*>\s*<p:txEl\b/g,
+          ),
+        ].map((m) => Number(m[1])),
+      ),
       effects,
       childSpids: new Map(),
       links: new Map(getSlideLinks(opened, index).map((l) => [l.elementId, l.target])),

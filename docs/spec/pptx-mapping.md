@@ -114,7 +114,8 @@ their texts`, `a save without an edit changes nothing, a move only the place`).
    - A preset with neither fill nor outline and a text rectangle opens as such a pair too, its shape
      unseen, with the box's shadow and glow on the text (2026-12-31; `the text of an unseen shape stays
 in its part of it: one %s`, `an unseen shape's shadow falls on its text`). A placeholder, which is one
-     text box, and a preset whose text has the whole box open as the text alone, whose size is the
+     text box, one whose paragraphs have effects of their own, which a pair cannot play (`the text of an
+unseen shape with effects by paragraph is alone`), and a preset whose text has the whole box open as the text alone, whose size is the
      shape's then (`a text alone in a preset shape is resized with it`).
 
 ## Units
@@ -1827,7 +1828,8 @@ there and goes on after the click`).
 A shape's motion paths after its first: the file counts each from the shape's place on the slide, the
 page from where the path before left it (`a second motion path starts where the first ends, counted from
 the shape's place in the file`). Play on a clip that Pause stopped is written as another Pause and read
-back as Play: PowerPoint's Pause lets a paused clip go on, its Play starts it again.
+back as Play: PowerPoint's Pause lets a paused clip go on, its Play starts it again. Such a clip's node has no end at
+the next click (`onNext`), which would end it there.
 
 The notice lists what the file leaves out (an element of a kind PowerPoint has no place for,
 a clip or a 3D model that could not be written, a picture that could not be read, a SmartArt
