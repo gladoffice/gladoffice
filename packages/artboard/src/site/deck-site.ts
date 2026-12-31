@@ -172,7 +172,7 @@ function picture(el: ImageElement, look: Look): ImageElement {
   const k = look.scale
   const out = bare(el, look)
   // a slight tilt is a slide's charm; in a column it runs into its neighbours
-  if (Math.abs(el.rotation) < 45) out.rotation = 0
+  if (Math.cos((el.rotation * Math.PI) / 180) > Math.SQRT1_2) out.rotation = 0
   if (out.stretch) {
     // a flow keeps a picture's cover crop, not PowerPoint's
     const { imgW, imgH, left, top } = cropGeometry(el)
@@ -221,16 +221,18 @@ function text(el: TextElement, size: Size, at: Place, look: Look): TextElement {
   scaleParagraphs(out, desktop / el.fontSize)
   scaleRunSizes(out, 1, 12)
   // words lead to a page only, not to a section: the whole text does, when they name one slide
-  const targets = new Set<string>()
-  for (const run of out.paragraphs?.flatMap((p) => p.runs) ?? []) {
-    const link = hrefLink(run.href)
-    if (!link || 'url' in link) continue
-    if ('page' in link) targets.add(link.page)
-    delete run.href
-  }
-  const [target] = targets
-  const link = target && targets.size === 1 && !out.link && linkOf({ page: target }, look)
+  const inside = (out.paragraphs?.flatMap((p) => p.runs) ?? []).filter(
+    (run) => run.href && !('url' in (hrefLink(run.href) ?? {})),
+  )
+  const [target, ...others] = new Set(inside.map((run) => run.href))
+  const to = others.length || out.link ? undefined : hrefLink(target)
+  const link = to && linkOf(to, look)
   if (link) out.link = link
+  for (const run of inside) {
+    delete run.href
+    // what leads nowhere does not look like a link
+    if (!link) for (const key of ['color', 'underline'] as const) delete run[key]
+  }
   // the lines of a list stand by the box: a paragraph's own side was the slide's
   for (const p of out.paragraphs ?? []) {
     delete p.inherited
@@ -512,7 +514,21 @@ function columns(parts: RNode[], slide: Part, at: Place, look: Look): CanvasElem
 
 function leaf(el: CanvasElement | undefined, at: Place, look: Look): CanvasElement[] {
   if (!el || el.type === 'shape') return []
-  if (el.type === 'text') return [text(el, sizeOf(el, look), at, look)]
+  if (el.type === 'text') {
+    // an agenda: each line leads to its own section
+    const lines = el.paragraphs ?? []
+    if (lines.length > 1 && lines.every((p) => p.runs.some((run) => run.href?.startsWith('page:'))))
+      return [
+        frame(
+          lines.map((p) => {
+            const line = { ...el, text: p.runs.map((run) => run.text).join(''), paragraphs: [p] }
+            return text(line, sizeOf(line, look), at, look)
+          }),
+          { gap: 8 },
+        ),
+      ]
+    return [text(el, sizeOf(el, look), at, look)]
+  }
   if (el.type === 'image') return [picture(el, look)]
   const out = bare(el, look)
   // a table's text at the size of the site's

@@ -1757,7 +1757,7 @@ slide, never the slides under one another.
   website's, by role. A colour too weak on its new ground takes the deck's own that reads best.
 - **Navigation** from the slide titles, the first few that fit, under a menu button on a phone. Slides that go on
   under one title are one entry. A link to a slide goes to its section; a text whose words lead to one slide is
-  a link as a whole, and words that lead to several are plain text.
+  a link as a whole, an agenda has a link a line, and other words that lead to several are plain text.
 - From a document the **whole text** is on the page: nothing is shortened, split over
   slides or moved to the notes.
 

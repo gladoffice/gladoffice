@@ -88,6 +88,22 @@ describe('a deck as a website', () => {
       expect(pair.filter((t) => t === text)).toHaveLength(1)
   })
 
+  it('each line of an agenda leads to its section', () => {
+    const [why, who] = [slide([title('Why')]), slide([title('Who')])]
+    const lines = [why, who].map((p, i) => ({
+      runs: [{ text: `Part ${i}`, href: `page:${p!.id}` }],
+    }))
+    const agenda = say('Part 0\nPart 1', 400, { paragraphs: lines } as Partial<TextElement>)
+    const site = deckSite(deck(cover, slide([title('Agenda'), agenda]), why!, who!))
+    const page = site.pages[0]!.id
+    const targets = sections(site).slice(-2)
+    expect(
+      texts(site)
+        .filter((el) => el.text.startsWith('Part'))
+        .map((el) => el.link),
+    ).toEqual(targets.map(({ id }) => ({ page, element: id })))
+  })
+
   it('words linked to one slide lead to its section', () => {
     const who = slide([title('Who')])
     const text = say('See details', 400, {
@@ -97,6 +113,21 @@ describe('a deck as a website', () => {
     const linked = texts(site).find((el) => el.text === 'See details')!
     expect(linked.link).toEqual({ page: site.pages[0]!.id, element: sections(site).at(-1)!.id })
     expect(JSON.stringify(linked.paragraphs)).not.toContain('page:')
+    const both = say('Why, who', 400, {
+      paragraphs: [
+        {
+          runs: [
+            { text: 'Why', href: 'show:first', underline: true },
+            { text: ', who', href: `page:${who.id}` },
+          ],
+        },
+      ],
+    } as Partial<TextElement>)
+    const plain = texts(deckSite(deck(cover, slide([title('Why'), both]), who))).find(
+      (el) => el.text === 'Why, who',
+    )!
+    expect(plain.link).toBeUndefined()
+    expect(JSON.stringify(plain.paragraphs)).not.toMatch(/href|underline/)
   })
 
   it('leaves out hidden slides, page numbers, running footers and decoration', () => {
