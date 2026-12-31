@@ -12,9 +12,10 @@
 
   /** Translate document in Slides and Design (docs/spec/translate-document.md). */
   const config = getEditorConfig()
+  const open = $derived(ui.dialog === 'translate')
 </script>
 
-{#if ui.dialog === 'translate'}
+{#if open}
   <TranslateDocumentDialog
     lang={locale.current}
     host={{

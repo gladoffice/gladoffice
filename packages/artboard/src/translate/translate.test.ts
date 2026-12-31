@@ -29,25 +29,24 @@ const box = (text: string, more: Partial<TextElement> = {}) =>
     fontSize: 30,
     ...more,
   })
-const chart = () =>
-  ({
-    id: 'chart',
-    type: 'chart',
-    x: 0,
-    y: 0,
-    width: 400,
-    height: 300,
-    rotation: 0,
-    opacity: 1,
-    data: {
-      type: 'column',
-      categories: ['North', '2024'],
-      series: [{ name: 'Sales', values: [1, 2] }],
-      title: 'By region',
-      legend: 'none',
-      axisTitles: { value: 'Euros' },
-    },
-  }) as unknown as ChartElement
+const chart = (): ChartElement => ({
+  id: 'chart',
+  type: 'chart',
+  x: 0,
+  y: 0,
+  width: 400,
+  height: 300,
+  rotation: 0,
+  opacity: 1,
+  chart: {
+    type: 'column',
+    categories: ['North', '2024'],
+    series: [{ name: 'Sales', values: [1, 2] }],
+    title: 'By region',
+    legend: 'none',
+    axisTitles: { value: 'Euros' },
+  },
+})
 
 const shout = (doc: ArtboardDocument) =>
   Object.fromEntries(designTexts(doc).map(({ id, text }) => [id, text.toUpperCase()]))

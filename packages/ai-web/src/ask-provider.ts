@@ -5,7 +5,7 @@ import type { agentPanelErrorKey } from './agent-panel'
 export interface ProviderAsk {
   system: string
   text: string
-  image?: string
+  image?: { base64: string; mime: string } | undefined
 }
 
 /** A request that failed, its message in the interface language. */
@@ -28,9 +28,8 @@ export async function askProvider(
     reply = await withUsableConfiguration(async (config, changed) => {
       if (at !== undefined && getAgentAccess().generation !== at) return null
       const request = typeof ask === 'function' ? await ask() : ask
-      const messages = [
-        { role: 'user' as const, text: request.text, images: request.image && [request.image] },
-      ]
+      const { text, image } = request
+      const messages = [{ role: 'user' as const, text, ...(image ? { images: [image] } : {}) }]
       // a reasoning model spends much of it thinking before the answer
       const body = { system: request.system, messages, maxTokens: 32_000 }
       const either = signal ? AbortSignal.any([changed, signal]) : changed

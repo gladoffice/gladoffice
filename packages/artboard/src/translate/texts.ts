@@ -95,7 +95,7 @@ function slotsOf(doc: ArtboardDocument): Slot[] {
         plain(`${el.id}/label`, 'text', el.label, (text) => (el.label = text))
         plain(`${el.id}/placeholder`, 'text', el.placeholder, (text) => (el.placeholder = text))
       } else if (el.type === 'chart') {
-        const { data } = el
+        const { chart: data } = el
         plain(`${el.id}/title`, 'chart', data.title, (text) => (data.title = text))
         for (const axis of ['category', 'value'] as const)
           plain(`${el.id}/${axis}`, 'chart', data.axisTitles?.[axis], (text) => {
