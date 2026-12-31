@@ -6,6 +6,7 @@ export default {
   cloudGoOnAsk: 'Google Drive wordt geopend in een apart venster.',
   cloudGoOn: 'Doorgaan',
   cloudWaiting: 'Ga verder in het Google-venster. Zodra je klaar bent, sluit het vanzelf.',
+  cloudWaitingBrowser: 'Go on in your browser. When you are done there, come back here.',
   cloudOpenAgain: 'Venster opnieuw openen',
   cloudWindowDone: 'Klaar. Je kunt dit venster sluiten.',
   cloudSaveWhere: 'Waar in Google Drive wil je het bestand opslaan?',

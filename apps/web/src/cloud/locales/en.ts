@@ -3,6 +3,7 @@ export const en = {
   cloudGoOnAsk: 'Google Drive opens in a window of its own.',
   cloudGoOn: 'Go on',
   cloudWaiting: 'Go on in the Google window. When you are done there, it closes by itself.',
+  cloudWaitingBrowser: 'Go on in your browser. When you are done there, come back here.',
   cloudOpenAgain: 'Open the window again',
   cloudWindowDone: 'Done. You can close this window.',
   cloudSaveWhere: 'Where in Google Drive should it be saved?',

@@ -104,7 +104,7 @@ which alone talks to Cloudflare. What is protected: the token, and the user's na
 2. **The page never gets the token.** `publish_status` says only whether there is one. It is kept in
    the system keychain as `cloudflare-token`, once Cloudflare has accepted it; without a keychain,
    in memory until the app closes, and the dialog says so. The page's `keychain_*` commands take the
-   AI entry's name alone. Forget token and Clear all data remove it.
+   AI entry and Google's sign-in (cloud-storage.md, 7) alone. Forget token and Clear all data remove it.
 3. **One host.** The requests run in a session of their own, whose guard (`publishMayReach`,
    `policy.ts`) lets out only `api.cloudflare.com`, only the paths of part 2, and only while a
    publish runs. With Work fully offline on, nothing leaves.
@@ -271,7 +271,7 @@ Cloudflare`, and `e2e/web/publish-github.spec.ts` `the web app publishes a websi
 - `a publish that was cut off tells the page which Worker is the document’s`
 
 `apps/desktop/electron/policy.test.ts`: `a publish reaches only Cloudflare's paths for it, while it runs`.
-`apps/desktop/electron/gate.test.ts`: `the page's keychain commands take the AI entry alone`.
+`apps/desktop/electron/gate.test.ts`: `the page's keychain commands take its own two entries alone`.
 
 `packages/artboard/src/components/dialogs/PublishSiteDialog.test.ts`:
 

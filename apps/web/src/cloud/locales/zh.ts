@@ -6,6 +6,7 @@ export default {
   cloudGoOnAsk: 'Google Drive将在单独的窗口中打开。',
   cloudGoOn: '继续',
   cloudWaiting: '请在Google窗口中继续操作。完成后，窗口会自动关闭。',
+  cloudWaitingBrowser: 'Go on in your browser. When you are done there, come back here.',
   cloudOpenAgain: '重新打开窗口',
   cloudWindowDone: '已完成。你可以关闭此窗口。',
   cloudSaveWhere: '要保存到Google Drive中的哪个位置？',

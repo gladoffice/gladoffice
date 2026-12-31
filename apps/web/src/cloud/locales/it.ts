@@ -6,6 +6,7 @@ export default {
   cloudGoOnAsk: 'Google Drive si apre in una finestra separata.',
   cloudGoOn: 'Continua',
   cloudWaiting: 'Continua nella finestra di Google. Quando hai finito, si chiude da sola.',
+  cloudWaitingBrowser: 'Go on in your browser. When you are done there, come back here.',
   cloudOpenAgain: 'Riapri la finestra',
   cloudWindowDone: 'Operazione completata. Puoi chiudere questa finestra.',
   cloudSaveWhere: 'Dove vuoi salvarlo in Google Drive?',

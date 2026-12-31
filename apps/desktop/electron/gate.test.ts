@@ -53,11 +53,14 @@ describe('the IPC gate', () => {
     ])
   })
 
-  it("the page's keychain commands take the AI entry alone", async () => {
+  it("the page's keychain commands take its own two entries alone", async () => {
     const calls = { keychain_get: {}, keychain_set: { secret: 's' }, keychain_delete: {} }
-    for (const [command, more] of Object.entries(calls))
+    for (const [command, more] of Object.entries(calls)) {
+      const drive = { name: 'google-drive-sign-in', ...more }
+      await expect(call(app, command, drive)).resolves.toContain('google-drive-sign-in')
       for (const name of ['cloudflare-token', 'github-token', 'other', ''])
         await expect(call(app, command, { name, ...more })).rejects.toThrow(/Refused/)
+    }
   })
 
   it('hands the addon its arguments in order and serves Electron commands itself', async () => {
@@ -117,6 +120,8 @@ describe('the IPC gate', () => {
       ['git_read', { path: '/a', version: 'v', entries: [1] }],
       ['git_set_note', { path: '/a', version: 'v', note: 'n'.repeat(65_537) }],
       ['keychain_set', { name: 'ai-configuration', secret: 's'.repeat(4097) }],
+      ['cloud_sign_in', { client: 'c', challenge: 'x', wish: 'other', done: '' }],
+      ['cloud_sign_in_cancel', {}],
       ['publish_site', { name: 'n'.repeat(64) }],
       ['publish_site', { name: 'n', published: { account: 'a' } }],
       ['publish_github', { document: 'd', site: { repository: 'r'.repeat(141) } }],
@@ -135,7 +140,7 @@ describe('the IPC gate', () => {
       ['pick_save_file', { suggestedName: 'a', currentPath: '/a', filters: [], parent: 1 }],
       ['fetch_send', { request: JSON.stringify({ id: 'a', url: 'https://x', headers: [] }) }],
       ['fetch_send', { request: { id: 'a', url: 'https://x', headers: [['a', 'b', 'c']] } }],
-      ['fetch_send', { request: { id: 'a', url: 'https://x', method: 'PUT', headers: [] } }],
+      ['fetch_send', { request: { id: 'a', url: 'https://x', method: 'DELETE', headers: [] } }],
       ['fetch_send', { request: { id: 'a', url: 'https://x', headers: [], extra: 1 } }],
       ['system_region', { anything: true }],
       ['window_close', { force: true }],

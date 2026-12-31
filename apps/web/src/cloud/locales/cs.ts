@@ -6,6 +6,7 @@ export default {
   cloudGoOnAsk: 'Google Drive se otevře v samostatném okně.',
   cloudGoOn: 'Pokračovat',
   cloudWaiting: 'Pokračujte v okně Google. Po dokončení se samo zavře.',
+  cloudWaitingBrowser: 'Go on in your browser. When you are done there, come back here.',
   cloudOpenAgain: 'Znovu otevřít okno',
   cloudWindowDone: 'Hotovo. Toto okno můžete zavřít.',
   cloudSaveWhere: 'Kam v Google Drive chcete soubor uložit?',

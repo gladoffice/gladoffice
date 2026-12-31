@@ -11,6 +11,8 @@ Drive (docs/spec/cloud-storage.md); a website at Cloudflare or in a GitHub repos
 - `.`: `CloudProvider` (`read`, `newId`, `write`), `CloudFile` (what is kept of a file: never a token),
   `CloudError` with its `reason`.
 - `./google-drive`: `googleDrive({ token, digest, fetch, wait, api })`, Drive v3.
+- `./google-sign-in`: `googleTokens(client, grant, fetch)`, a code or a refresh token for an access
+  token, for the desktop app.
 - `./site`: what the targets of a published website share: `siteFiles(zip)` and `PublishError` with
   its `reason` (docs/spec/publish-site.md).
 - `./cloudflare-site`: `publishToCloudflare({ files, name, token, account, published, replace, fetch, signal,

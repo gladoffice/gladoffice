@@ -7,6 +7,7 @@ export default {
   cloudGoOn: 'Continuer',
   cloudWaiting:
     'Continuez dans la fenêtre Google. Elle se fermera automatiquement quand vous aurez terminé.',
+  cloudWaitingBrowser: 'Go on in your browser. When you are done there, come back here.',
   cloudOpenAgain: 'Rouvrir la fenêtre',
   cloudWindowDone: 'Terminé. Vous pouvez fermer cette fenêtre.',
   cloudSaveWhere: 'Où enregistrer le fichier dans Google Drive ?',

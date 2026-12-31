@@ -6,6 +6,7 @@ export default {
   cloudGoOnAsk: 'Google Drive sẽ mở trong một cửa sổ riêng.',
   cloudGoOn: 'Tiếp tục',
   cloudWaiting: 'Hãy tiếp tục trong cửa sổ Google. Khi bạn hoàn tất, cửa sổ sẽ tự đóng.',
+  cloudWaitingBrowser: 'Go on in your browser. When you are done there, come back here.',
   cloudOpenAgain: 'Mở lại cửa sổ',
   cloudWindowDone: 'Đã xong. Bạn có thể đóng cửa sổ này.',
   cloudSaveWhere: 'Bạn muốn lưu vào đâu trong Google Drive?',

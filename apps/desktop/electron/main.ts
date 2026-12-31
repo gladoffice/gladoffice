@@ -57,6 +57,7 @@ import { spellCommands, spellingNetwork, withoutSpelling } from './spell'
 import { Updates, packageKind, releaseWithFeed, type Fetch, type Updater } from './updates'
 import { PageRestarts } from './page-restarts'
 import { PhoneRemote, type PhoneSlide, type PhoneState, type PhoneWords } from './phone-remote'
+import { CloudSignIn, type SignInAsked } from './cloud-sign-in'
 import { PresenterWindow } from './presenter-window'
 import { followBarColor, windowFrame } from './window-buttons'
 import { placeOn, readWindowState, writeWindowState } from './window-state'
@@ -183,6 +184,7 @@ const phone = new PhoneRemote({
   send: (event) => send('phone-remote', event),
   addresses: phoneAddress ? () => [{ name: 'test', address: phoneAddress }] : undefined,
 })
+const cloudSignIn = new CloudSignIn((address) => shell.openExternal(address))
 /** the main process ends the remote; the page's own stop needs no word */
 const endPhone = () => {
   if (phone.stop()) send('phone-remote', 'stopped')
@@ -690,6 +692,11 @@ function serveCommands(
     phone_remote_show: (state: PhoneState) => phone.show(state),
     phone_remote_picture: (slide: number, jpeg: Uint8Array) => phone.picture(slide, jpeg),
     phone_remote_stop: () => void phone.stop(),
+    cloud_sign_in: (...asked: SignInAsked) => {
+      if (offline?.noNetwork) throw new Error('offline')
+      return cloudSignIn.start(...asked)
+    },
+    cloud_sign_in_cancel: (challenge: string) => cloudSignIn.cancel(challenge),
     screen_pointer_start: () => share?.start() ?? false,
     screen_pointer_stop: () => share?.stop() ?? [],
   }

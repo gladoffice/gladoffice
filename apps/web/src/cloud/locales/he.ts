@@ -6,6 +6,7 @@ export default {
   cloudGoOnAsk: 'Google Drive נפתח בחלון נפרד.',
   cloudGoOn: 'המשך',
   cloudWaiting: 'המשיכו בחלון של Google. החלון ייסגר מעצמו בסיום.',
+  cloudWaitingBrowser: 'Go on in your browser. When you are done there, come back here.',
   cloudOpenAgain: 'פתח שוב את החלון',
   cloudWindowDone: 'הפעולה הושלמה. אפשר לסגור את החלון.',
   cloudSaveWhere: 'איפה לשמור ב-Google Drive?',

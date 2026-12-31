@@ -6,6 +6,7 @@ export default {
   cloudGoOnAsk: 'Google Drive가 별도 창에서 열립니다.',
   cloudGoOn: '계속',
   cloudWaiting: 'Google 창에서 계속 진행하세요. 작업이 끝나면 창이 자동으로 닫힙니다.',
+  cloudWaitingBrowser: 'Go on in your browser. When you are done there, come back here.',
   cloudOpenAgain: '창 다시 열기',
   cloudWindowDone: '완료했습니다. 이 창을 닫아도 됩니다.',
   cloudSaveWhere: 'Google Drive의 어디에 저장하시겠습니까?',

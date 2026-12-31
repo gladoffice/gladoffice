@@ -88,6 +88,7 @@ const json =
 
 const path = text(PATH)
 const id = text(128)
+const PAGE_ENTRY = oneOf('ai-configuration', 'google-drive-sign-in')
 // what the phone reads (phone-remote.ts, PhoneState)
 const phoneState = record({
   index: whole(9_999),
@@ -170,10 +171,10 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   window_toggle_maximize: { electron: true },
   window_close: { electron: true },
   window_is_maximized: { electron: true },
-  // keychain: the AI entry alone, never the main process's own (publish.ts)
-  keychain_get: { args: { name: oneOf('ai-configuration') } },
-  keychain_set: { args: { name: oneOf('ai-configuration'), secret: text(4096) } },
-  keychain_delete: { args: { name: oneOf('ai-configuration') } },
+  // keychain: the AI entry and Google's sign-in alone, never the main process's own (publish.ts)
+  keychain_get: { args: { name: PAGE_ENTRY } },
+  keychain_set: { args: { name: PAGE_ENTRY, secret: text(4096) } },
+  keychain_delete: { args: { name: PAGE_ENTRY } },
   // fetch (the core checks the URL's scheme and every header again; the main process holds
   // it while offline and asks the user before this computer is reached, agent-guard.ts)
   fetch_send: {
@@ -182,7 +183,7 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
       request: record({
         id,
         url: text(16_384),
-        method: optional(oneOf('GET', 'POST')),
+        method: optional(oneOf('GET', 'POST', 'PUT', 'PATCH')),
         headers: list(list(text(65_536), 2), 256),
       }),
     },
@@ -190,6 +191,17 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   },
   fetch_read: { args: { id } },
   fetch_cancel: { electron: true, args: { id } },
+  // Google's sign-in in the system's browser (electron/cloud-sign-in.ts; docs/spec/cloud-storage.md, 7)
+  cloud_sign_in: {
+    electron: true,
+    args: {
+      client: text(256),
+      challenge: text(128),
+      wish: oneOf('sign-in', 'open', 'folder'),
+      done: text(500),
+    },
+  },
+  cloud_sign_in_cancel: { electron: true, args: { challenge: text(128) } },
   // updates and storage, region
   updates_get: {},
   updates_set_mode: { args: { mode: oneOf('auto', 'notify', 'off') } },
