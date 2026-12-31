@@ -65,7 +65,10 @@
     form.keepDraft()
     await site.drafts.flush().catch(() => {})
   }
-  $effect(() => () => void (site.leaving = flush()))
+  $effect(() => {
+    site.left = path
+    return () => void (site.leaving = flush())
+  })
 
   const save = () => finish(() => form.save())
   const open = $derived(ready && !form.missing && !form.gone && content.format !== 'other')

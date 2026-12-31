@@ -16,7 +16,9 @@ import {
 import { desktopStore } from '@gladoffice/site-content/desktop'
 import { draftsOf } from '@gladoffice/site-content/drafts'
 import { DataError } from '@gladoffice/site-content/entry'
-import { pictureReader } from '@gladoffice/site-content/preview'
+import { inputFiles } from '@gladoffice/platform/browser'
+import { mediaAddress, newMediaPath } from '@gladoffice/site-content/files'
+import { pictureReader, type Added } from '@gladoffice/site-content/preview'
 import { ContentConflict, contentOf, openContent } from '@gladoffice/site-content/repository'
 import type { Change } from '@gladoffice/site-content/store'
 import { SvelteSet } from 'svelte/reactivity'
@@ -96,6 +98,8 @@ export class Site {
   readonly picture
   /** the entry that was open writes its draft; the next one waits for it */
   leaving: Promise<void> = Promise.resolve()
+  /** its path, where the list goes back to */
+  left: string | undefined
 
   constructor(
     private readonly store: Awaited<ReturnType<typeof contentOf>>,
@@ -138,10 +142,35 @@ export class Site {
     }
   }
 
-  /** why a library does not take a file */
-  refusal(reason: 'type' | 'size', { name }: File, { maxBytes = 0 }: Media): string {
-    if (reason === 'type') return t('refusedType', { extension: name.split('.').pop()! })
-    return t('refusedSize', { size: formatBytes(maxBytes, currentLang()) })
+  /**
+   * A file the person picks goes into a library: with the next save of `form`, or at once.
+   * Its address; none when there is no file, which was said unless the person chose none.
+   */
+  async upload(media: Media, form?: { files: Added[] }): Promise<string | undefined> {
+    try {
+      const accept = media.extensions?.map((each) => `.${each}`)
+      const [file] = await inputFiles(accept ? { accept } : {})
+      if (!file) return undefined
+      const added = form?.files ?? []
+      const taken = [...this.content.paths(), ...added.map(({ path }) => path)]
+      const path = newMediaPath(file, media, taken)
+      if (typeof path !== 'string') {
+        const size = formatBytes(media.maxBytes ?? 0, currentLang())
+        const extension = file.name.split('.').pop()!
+        notify(
+          path.refused === 'type' ? t('refusedType', { extension }) : t('refusedSize', { size }),
+          true,
+        )
+        return undefined
+      }
+      const content = new Uint8Array(await file.arrayBuffer())
+      if (form) form.files = [...form.files, { path, content }]
+      else await this.save([{ path, content }], `Add ${path}`)
+      return mediaAddress(path, media)
+    } catch (error) {
+      sayFailure(error)
+      return undefined
+    }
   }
 
   onGithub(path: string): string {

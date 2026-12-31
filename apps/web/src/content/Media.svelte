@@ -1,9 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { Media } from '@gladoffice/site-content/config'
-  import { entriesIn, mediaAddress, newMediaPath } from '@gladoffice/site-content/files'
+  import { entriesIn, mediaAddress } from '@gladoffice/site-content/files'
   import { copyText } from '@gladoffice/platform/error-report'
-  import { inputFiles } from '@gladoffice/platform/browser'
   import { inView } from '@gladoffice/ui/in-view'
   import MenuButton from '@gladoffice/ui/svelte/MenuButton.svelte'
   import { currentLang } from '../i18n/runtime.svelte'
@@ -29,7 +28,6 @@
 
   let query = $state('')
   let drawn = $state(60)
-  let refused = $state<string>()
   let working = $state(false)
   const root = $derived(media.input && `${media.input}/`)
   const nameOf = (path: string) => path.slice(root.length)
@@ -51,23 +49,11 @@
   /** the pictures that came near the screen */
   let near = $state.raw<ReadonlySet<string>>(new Set())
 
-  async function upload(file: File | undefined) {
-    if (!file || working) return
-    const taken = [...site.content.paths(), ...(form?.files.map(({ path }) => path) ?? [])]
-    const path = newMediaPath(file, media, taken)
-    if (typeof path !== 'string') return void (refused = site.refusal(path.refused, file, media))
-    refused = undefined
+  async function upload() {
     working = true
-    try {
-      const content = new Uint8Array(await file.arrayBuffer())
-      if (form) form.files = [...form.files, { path, content }]
-      else await site.save([{ path, content }], `Add ${path}`)
-      onpick?.(mediaAddress(path, media)!)
-    } catch (error) {
-      sayFailure(error)
-    } finally {
-      working = false
-    }
+    const address = await site.upload(media, form)
+    working = false
+    if (address) onpick?.(address)
   }
 
   async function remove(path: string) {
@@ -110,18 +96,10 @@
 <header>
   <h1 tabindex="-1">{media.label}</h1>
   <input type="search" bind:value={query} placeholder={t('search')} aria-label={t('search')} />
-  <button
-    type="button"
-    class="button"
-    disabled={working}
-    onclick={() =>
-      inputFiles({ accept: media.extensions?.map((each) => `.${each}`) }).then(([file]) =>
-        upload(file),
-      )}
-    data-content-upload>{working ? t('saving') : t('upload')}</button
+  <button type="button" class="button" disabled={working} onclick={upload} data-content-upload
+    >{working ? t('saving') : t('upload')}</button
   >
 </header>
-{#if refused}<p class="failure" role="alert">{refused}</p>{/if}
 {#if !files.length}<p>{t('nothingFound')}</p>{/if}
 <ul data-content-media>
   {#each files.slice(0, drawn) as path (path)}

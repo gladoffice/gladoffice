@@ -48,8 +48,21 @@
     site
       .load(untrack(() => files))
       .catch(sayFailure)
-      .finally(() => (reading = false))
+      .finally(() => {
+        reading = false
+        // only now the rows have their order: one that moves loses the focus
+        setTimeout(toLeft)
+      })
   })
+  let table = $state<HTMLElement>()
+  /** from the heading back to the row that was left, unless the person is elsewhere already */
+  function toLeft() {
+    const { left } = site
+    site.left = undefined
+    if (!left || !document.activeElement?.matches('h1, body')) return
+    const links = [...(table?.querySelectorAll<HTMLElement>('th a') ?? [])]
+    links.find((each) => each.getAttribute('href') === address(left))?.focus()
+  }
 
   const address = (entry: string, from?: string) =>
     addressOf({ ...site.place, at: collection.name, entry, ...(from ? { from } : {}) })
@@ -178,7 +191,7 @@
   <p class="note" role="status">{t('reading', { done: read, total: files.length })}</p>
 {/if}
 {#if shown.length}
-  <table data-content-list>
+  <table bind:this={table} data-content-list>
     <thead>
       <tr>
         {@render head(undefined, t('entryTitle'))}

@@ -176,6 +176,7 @@ it('a draft opens again, and Discard brings the file back', async () => {
   editor.commands.insertContentAt(1, 'Late ')
   go('#/content?repository=ada/bakery&at=posts')
   await find('[data-content-list]')
+  await vi.waitFor(() => expect(document.activeElement?.textContent).toBe('One'))
   await vi.waitFor(() => expect(document.body.textContent).toContain('Draft on this device'))
   go(at(ONE))
   await find('[data-content-draft]')

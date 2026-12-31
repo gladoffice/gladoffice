@@ -64,7 +64,7 @@
   $effect(() => {
     const now = site && `${view.at}\n${view.entry}`
     if (before !== undefined && now !== before)
-      void tick().then(() => page?.querySelector<HTMLElement>('h1, h2[tabindex]')?.focus())
+      void tick().then(() => page?.querySelector<HTMLElement>('h1')?.focus())
     before = now
   })
 </script>

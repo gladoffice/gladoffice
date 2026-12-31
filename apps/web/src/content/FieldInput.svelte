@@ -284,6 +284,14 @@
             onclick={() => void choose().then((address) => address && onchange(address))}
             >{t('choose')}</button
           >
+          <button
+            type="button"
+            class="button"
+            onclick={async () => {
+              const address = await site.upload(media, form)
+              if (address) onchange(address)
+            }}>{t('upload')}</button
+          >
         {/if}
         {#if text}
           <button type="button" class="button" onclick={() => onchange('')}
