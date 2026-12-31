@@ -107,6 +107,7 @@
     display: grid;
     grid-template-columns: auto 1fr;
     align-items: center;
+    align-content: start;
     column-gap: 10px;
     row-gap: 4px;
     padding: 14px;
@@ -159,6 +160,13 @@
     font-size: 12px;
     text-decoration: none;
     cursor: pointer;
+  }
+  @media (pointer: coarse) {
+    .viewer-actions > * {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
   }
   .viewer-actions > :hover {
     border-color: var(--border-hover);
