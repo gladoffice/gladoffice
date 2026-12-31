@@ -15,11 +15,14 @@ afterEach(() => {
   localStorage.clear()
 })
 
-async function box() {
+async function box(wait?: Promise<void>) {
   const data = promptData('memphis', 'fr')
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () => new Response(JSON.stringify({ memphis: data }))),
+    vi.fn(async () => {
+      await wait
+      return new Response(JSON.stringify({ memphis: data }))
+    }),
   )
   const text = await stylePrompt({ memphis: data }, 'memphis', {
     lang: 'fr',
@@ -115,4 +118,20 @@ it('the prompt box opens with the options chosen last time', async () => {
   localStorage.setItem('gladoffice.styles.promptOptions', '{"kind":"rocket","lang":"xx"}')
   const third = await box()
   expect((third.container.querySelector('.prompt-kind') as HTMLButtonElement).value).toBe('any')
+})
+
+it('an edit typed while the remembered options load stays', async () => {
+  localStorage.setItem('gladoffice.styles.promptOptions', '{"kind":"deck"}')
+  let arrive = () => {}
+  const { container } = await box(new Promise((resolve) => (arrive = resolve)))
+  const area = container.querySelector<HTMLTextAreaElement>('.prompt-text')!
+  await fireEvent.input(area, { target: { value: 'My own words.' } })
+  arrive()
+  await waitFor(() =>
+    expect(container.querySelector<HTMLElement>('.prompt-tools')!.hidden).toBe(false),
+  )
+  expect(area.value).toBe('My own words.')
+  // Restore gives the prompt of the remembered options
+  await fireEvent.click(container.querySelector<HTMLButtonElement>('.prompt-restore')!)
+  expect(area.value.length).toBeGreaterThan(200)
 })

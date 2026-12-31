@@ -8,6 +8,21 @@ afterEach(() => {
   localStorage.clear()
 })
 
+it('an imported theme is the choice at once, also when it is the one the system shows', async () => {
+  let system: () => void = () => {}
+  const scheme = { matches: false, addEventListener: (_: string, on: () => void) => (system = on) }
+  vi.stubGlobal('matchMedia', () => scheme)
+  vi.resetModules()
+  const { applyOnScreen } = await import('../../src/settings/transfer-app')
+  const { theme } = await import('../../src/lib/theme.svelte')
+  expect([theme.choice, theme.effective]).toEqual(['system', 'light'])
+  localStorage.setItem('gladoffice.ui.theme', 'light')
+  await applyOnScreen(['appearance'])
+  scheme.matches = true
+  system()
+  expect([theme.choice, theme.effective]).toEqual(['light', 'light'])
+})
+
 it('the theme switches at once until the circle is loaded, then spreads', async () => {
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {} }))
   const start = vi.fn((update: () => Promise<void>) => {

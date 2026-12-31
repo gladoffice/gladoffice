@@ -159,6 +159,7 @@
   let request = 0
   async function compose() {
     const mine = ++request
+    const before = value
     const next = await stylePrompt(await file(promptLang), id, {
       lang: promptLang,
       purpose: 'user',
@@ -172,7 +173,8 @@
     })
     if (mine !== request || !next) return
     original = next
-    value = next
+    // an edit typed while the data loaded stays
+    if (value === before) value = next
   }
 
   let timer: ReturnType<typeof setTimeout> | undefined

@@ -41,7 +41,10 @@ export const loadThemeReveal = () =>
  * is in, it switches at once.
  */
 export function toggleTheme(origin?: Element | null): void {
-  const next = theme.effective === 'dark' ? 'light' : 'dark'
+  chooseTheme(theme.effective === 'dark' ? 'light' : 'dark', origin)
+}
+
+export function chooseTheme(next: 'light' | 'dark', origin?: Element | null): void {
   const apply = async () => {
     choice = next
     setTheme(choice)

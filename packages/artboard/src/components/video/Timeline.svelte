@@ -46,6 +46,7 @@
   import { getEditorConfig } from '../config'
   import { activates, drag } from './drag'
   import { clock, rulerLabel, timeline, TIMELINE, timelineRoom } from './state.svelte'
+  import { forgetThumbs } from './thumbs'
 
   /**
    * The timeline under the canvas of a video document (docs/spec/video.md, 3): the
@@ -345,7 +346,10 @@
   }
 
   // stop playing when the panel goes (another document, the kind changed)
-  $effect(() => () => timeline.stopPreview())
+  $effect(() => () => {
+    timeline.stopPreview()
+    forgetThumbs()
+  })
 
   /** a phone's width: the scene length field shows its unit, not its name */
   let windowWidth = $state(typeof window === 'undefined' ? 1024 : window.innerWidth)

@@ -609,8 +609,10 @@ tool-neutral motion guide and the review request`.
       (`localStorage['gladoffice.styles.promptOptions']`, read and written in try/catch, ignored when
       unreadable or holding unknown values) and opens every style page's prompt with them;
       untouched, a page starts as before (the page's language, Any, GladOffice fonts, links
-      on, the full guide). Acceptance (unit, `tests/prompt-options-memory.test.ts`): `the
-prompt box opens with the options chosen last time`.
+      on, the full guide). An edit typed while a choice's prompt loads stays, and Restore gives that
+      prompt. Acceptance (unit, `tests/prompt-options-memory.test.ts`): `the
+prompt box opens with the options chosen last time`, `an edit typed while the remembered options
+load stays`.
     - _Fonts_ (owner decision, 2026-11-02): a select beside Made for, "Link GladOffice fonts"
       (the default; the page's own text has it), "Link Google Fonts" or "Download font
       files". It adds the prompt's Fonts section (stylepick.md 8.1, Fonts) after Type, with

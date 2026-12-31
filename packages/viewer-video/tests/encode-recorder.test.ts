@@ -81,6 +81,77 @@ test('closing the viewer stops a MediaRecorder Save As and its hidden video', as
   expect(recorders.slice(before).every((r) => r.state === 'inactive')).toBe(true)
 })
 
+test.each(['video', 'recorder'] as const)(
+  'a %s that fails while recording ends the Save As, and no part of a file is written',
+  async (which) => {
+    const proto = HTMLMediaElement.prototype
+    vi.spyOn(proto, 'load').mockImplementation(() => {})
+    const src = Object.getOwnPropertyDescriptor(proto, 'src')!
+    let video!: HTMLMediaElement
+    vi.spyOn(proto, 'src', 'set').mockImplementation(function (this: HTMLMediaElement, v: string) {
+      src.set!.call(this, v)
+      video = this
+      if (v) queueMicrotask(() => this.onloadeddata?.(new Event('loadeddata')))
+    })
+    vi.spyOn(proto, 'currentTime', 'get').mockReturnValue(0)
+    vi.spyOn(proto, 'readyState', 'get').mockReturnValue(4)
+    let ended = false
+    vi.spyOn(proto, 'ended', 'get').mockImplementation(() => ended)
+    vi.spyOn(proto, 'pause').mockImplementation(() => {})
+    vi.spyOn(proto, 'play').mockImplementation(() => Promise.resolve())
+    ;(proto as unknown as { captureStream(): unknown }).captureStream = () => ({
+      getAudioTracks: () => [],
+      getTracks: () => [],
+    })
+    const recorders: { state: string; fail(): void }[] = []
+    vi.stubGlobal(
+      'MediaRecorder',
+      class {
+        state = 'inactive'
+        ondataavailable: ((e: { data: Blob }) => void) | null = null
+        onstop: (() => void) | null = null
+        onerror: ((e: Event) => void) | null = null
+        constructor() {
+          recorders.push(this)
+        }
+        start() {
+          this.state = 'recording'
+        }
+        stop() {
+          this.state = 'inactive'
+          this.onstop?.()
+        }
+        fail() {
+          this.ondataavailable?.({ data: new Blob(['part']) })
+          this.onerror?.(new Event('error'))
+          this.stop()
+        }
+      },
+    )
+    const saving = encodeRange(
+      new Blob([]),
+      'blob:clip',
+      'mp4',
+      { kind: 'recorder', mime: 'video/mp4;codecs=avc1,aac' },
+      { start: 0, end: 600 },
+    )
+    const settled = saving.then(
+      () => 'written',
+      () => 'failed',
+    )
+    await vi.waitFor(() => expect(recorders[0]?.state).toBe('recording'))
+    if (which === 'video') video.onerror?.(new Event('error'))
+    else {
+      recorders[0]!.fail()
+      ended = true
+      video.onended?.(new Event('ended'))
+    }
+    const waited = new Promise((resolve) => setTimeout(() => resolve('still waiting'), 200))
+    expect(await Promise.race([settled, waited])).toBe('failed')
+    expect(recorders[0]!.state).toBe('inactive')
+  },
+)
+
 test('closing the viewer stops a GIF Save As between frames', async () => {
   const proto = HTMLMediaElement.prototype
   vi.spyOn(proto, 'load').mockImplementation(() => {})

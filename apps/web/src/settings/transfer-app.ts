@@ -10,7 +10,7 @@ import { markMotionLevel } from '@gladoffice/platform/motion-level'
 import { setRegionMark } from '@gladoffice/platform/region'
 import { isLang } from '@gladoffice/i18n'
 import { setUpdateMode, updateInfo, type UpdateMode } from '../lib/desktop-updates'
-import { theme, toggleTheme } from '../lib/theme.svelte'
+import { chooseTheme, theme } from '../lib/theme.svelte'
 import { changeLanguage } from '../lib/language-switch'
 import { LANGUAGE_KEY } from '../language'
 import { OFFLINE_MODE_KEY } from '../install-offer'
@@ -50,6 +50,7 @@ export const appHost = (): TransferHost => ({
     // an opened file may do without its copy; a restored document is that copy
     const reason = platform.files.notKept?.(id)
     if (reason) throw reason
+    return id
   },
   putRecovery: (file) => platform.autosave.put(file),
   hasDocument: async (id) =>
@@ -76,7 +77,7 @@ export async function applyOnScreen(categories: readonly Category[]): Promise<vo
   }
   if (categories.includes('appearance')) {
     const stored = readLocalPref(THEME_KEY)
-    if ((stored === 'dark' || stored === 'light') && stored !== theme.effective) toggleTheme()
+    if ((stored === 'dark' || stored === 'light') && stored !== theme.choice) chooseTheme(stored)
     const lang = readLocalPref(LANGUAGE_KEY)
     if (lang && isLang(lang) && lang !== currentLang()) await changeLanguage(lang)
   }

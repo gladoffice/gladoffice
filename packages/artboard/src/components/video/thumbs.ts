@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Frame thumbnails for a video clip's time bar (docs/spec/video.md, 11, Timeline): decoded
 // on demand with one hidden <video> per source, one frame at a time, kept as small JPEGs
-// by source and moment (to 100 ms) for the rest of the visit.
+// by source and moment (to 100 ms) until the timeline goes.
 import { drawableMediaSrc } from '../../media/media'
 
 /** px tall a thumbnail is drawn at (twice the bar's height, for sharp screens) */
@@ -11,6 +11,20 @@ const HEIGHT = 48
 const cache = new Map<string, Map<number, string | null>>()
 /** the work waiting per source, run one frame at a time */
 const queues = new Map<string, Promise<unknown>>()
+
+/** a new one each time the timeline goes: work still waiting from before is dropped */
+let round = {}
+
+/** the timeline went: its frames, and what still waits to be decoded, go with it */
+export function forgetThumbs(): void {
+  round = {}
+  cache.clear()
+  queues.clear()
+  video?.removeAttribute('src')
+  video?.load()
+  video = null
+  loaded = ''
+}
 
 const key = (ms: number) => Math.round(ms / 100) * 100
 
@@ -24,7 +38,10 @@ export function thumbAt(src: string, ms: number): Promise<string | null> {
   const at = key(ms)
   const known = cache.get(src)?.get(at)
   if (known !== undefined) return Promise.resolve(known)
-  const run = (queues.get(src) ?? Promise.resolve()).then(() => decode(src, at))
+  const mine = round
+  const run = (queues.get(src) ?? Promise.resolve()).then(() =>
+    mine === round ? decode(src, at) : null,
+  )
   queues.set(
     src,
     run.catch(() => null),
@@ -39,6 +56,7 @@ let loaded = ''
 async function decode(src: string, at: number): Promise<string | null> {
   const known = cache.get(src)?.get(at)
   if (known !== undefined) return known
+  const mine = round
   const v = (video ??= Object.assign(document.createElement('video'), {
     muted: true,
     preload: 'auto',
@@ -76,9 +94,10 @@ async function decode(src: string, at: number): Promise<string | null> {
       out = canvas.toDataURL('image/jpeg', 0.7)
     }
   } catch {
-    loaded = ''
+    if (mine === round) loaded = ''
     out = null
   }
+  if (mine !== round) return null
   let frames = cache.get(src)
   if (!frames) cache.set(src, (frames = new Map()))
   frames.set(at, out)

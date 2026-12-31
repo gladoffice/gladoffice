@@ -894,6 +894,8 @@ the tab closes); a file the browser cannot decode says so.
 - Closing the viewer cancels a Save As still running: a WebM or MP4 conversion with the
   bundled AAC encoder's Worker, a MediaRecorder recording with its hidden video (closed
   while the hidden video still loads or seeks, no recording starts), a GIF between frames.
+- A recording whose video or recorder fails on the way fails the Save As: no part of a file is
+  written.
 - The tab reports playing sound to the shell (`onPlaying`).
 - **CLI and MCP** (owner request, 2026-12-15): `gladoffice convert clip.mp4 --to gif`
   (also `.webm`, `.mov`, `.m4v`; the MCP `convert` tool with `to: "gif"`) runs the same
@@ -924,7 +926,8 @@ sound track is re-encoded as AAC`, `closing the viewer cancels a Save As in prog
 track kept in the MP4 readies the AAC encoder for the writer, who may re-encode it`, `the
 writer copies sound from its warm-up packet and re-encodes the picture of a cut`, `surround
 sound the bundled AAC encoder cannot keep stays Opus`, `closing the viewer stops a
-MediaRecorder Save As and its hidden video`, `closing the viewer stops a GIF Save As between
+MediaRecorder Save As and its hidden video`, `a %s that fails while recording ends the Save As,
+and no part of a file is written`, `closing the viewer stops a GIF Save As between
 frames`, `GIF options clamp to the limits and fall back to the start values`, `a GIF is
 never scaled up`, `a GIF has duration × fps frames within the cut`, `Save As GIF asks the
 width and frame rate; Cancel writes nothing; an AI save takes the last`, `a WebM cut copies sound it cannot decode from the first packet in the part`, `Save

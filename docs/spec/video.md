@@ -2736,7 +2736,9 @@ the export writes it` (`components/video/PreviewStage-sounds.test.ts`). The
     the same undo step. On an empty scene it starts at 0 (the scene took its length), else
     at the playhead (at 0 when the playhead is on another scene).
   - Timeline: the extent is a dashed lighter box behind the bar; thumbnails come from one
-    hidden `<video>` seeking one frame at a time, cached by source and 100 ms. A trim stops
+    hidden `<video>` seeking one frame at a time, cached by source and 100 ms
+    until the timeline goes (`the thumbnails go with the timeline, and those still waiting are
+not decoded`, `thumbs.test.ts`). A trim stops
     where the offset reaches 0. The bar's menu opens on a right-click, the context-menu
     key or Shift+F10, and from a `⋯` button ("Clip menu") at the end of the selected
     clip's bar (owner decision 2026-11-13, V-N6). While one video or audio element is
