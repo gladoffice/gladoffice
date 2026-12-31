@@ -84,6 +84,13 @@ export function pastedPages(
   const objects = shared?.id === slides.id ? shared.objects : {}
   return copyPages(slides).map((copy, index) => {
     const p = slides.pages[index]!
+    // an article cut and pasted in its website is the same article
+    if (
+      p.post &&
+      slides.deck === d.id &&
+      !d.pages.some(({ id, post }) => id === p.id || (post?.slug && post.slug === p.post!.slug))
+    )
+      copy.post = JSON.parse(JSON.stringify(p.post)) as NonNullable<Page['post']>
     // a slide that is still here is copied in the file, with all it has
     if (!d.pages.some((page) => page.id === p.id))
       forEachElement(copy, (el) => {

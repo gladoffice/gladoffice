@@ -80,4 +80,6 @@ export default {
   'Project name': 'ชื่อโปรเจกต์ (Project name)',
   'Build command': 'คำสั่งบิลด์ (Build command)',
   'Root directory': 'ไดเรกทอรีราก (Root directory)',
+  'Articles changed in the repository, left as they are: {count}':
+    'Articles changed in the repository, left as they are: {count}',
 } satisfies Record<keyof typeof en, string>

@@ -9,6 +9,7 @@
     ".": "./src/provider.ts",
     "./google-drive": "./src/google-drive.ts",
     "./google-sign-in": "./src/google-sign-in.ts",
+    "./github-repo": "./src/github-repo.ts",
     "./github-site": "./src/github-site.ts",
     "./site": "./src/site.ts",
     "./cloudflare-site": "./src/cloudflare-site.ts"

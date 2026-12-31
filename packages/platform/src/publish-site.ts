@@ -84,6 +84,8 @@ export interface GithubPublished {
   worker?: string
   files: number
   uploaded: number
+  /** articles changed or removed in the repository, which stay as they are there */
+  kept?: number
 }
 
 /** who sends to GitHub: the desktop app's main process, or in the web app the page itself */

@@ -6,6 +6,7 @@
  * file the page reads, its CSS to `src/styles/`, everything else to `public/` unchanged.
  */
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { contentDigest } from '@gladoffice/platform/content-digest'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { chroma, contrastRatio } from '../../utils/color'
 import { blogFiles, type AstroBlog } from './astro-blog'
@@ -296,6 +297,10 @@ const BLOG_README = `
   author, category, tags, excerpt and picture at the top (\`src/content.config.ts\` lists the
   fields), its text below. Add a file to add a post; \`draft: true\` leaves one out. A post is at
   \`/blog/<post>/\`.
+- **Editing posts later:** \`.pages.yml\` describes the posts and their pictures for a content
+  manager. With this project at the root of a GitHub repository, [Pages CMS](https://pagescms.org)
+  edits them in the browser. When you publish to the repository from GladOffice again, posts
+  changed, added or removed there stay as they are; the design's pages and texts are written again.
 - **Generated pages:** the blog (\`/blog/\`, \`/blog/2/\` …), each category's and tag's posts
   (\`/category/<name>/\`, \`/tag/<name>/\`), the feed (\`/rss.xml\`) and the page for a missing
   address (\`404.html\`), as far as the site has them. Their texts are in
@@ -355,6 +360,33 @@ commands run; \`npx astro telemetry disable\` turns that off.
 The texts, pictures and design are yours; GladOffice adds no licence to them. The fonts in
 \`public/fonts/\` keep their own licences (the files beside them). Astro is MIT-licensed.
 `
+
+/**
+ * The folder with its `assets/` named after their content and not numbered: an article edited in
+ * a repository keeps its pictures when the design has other ones (docs/spec/publish-site.md, 7).
+ * `site` is the website's own address, below which the pages name them too.
+ */
+export async function stableAssets(folder: Files, site?: string): Promise<Files> {
+  const names = new Map<string, string>()
+  for (const [path, data] of folder) {
+    if (!path.startsWith('assets/')) continue
+    const digest = await contentDigest(
+      typeof data === 'string' ? new TextEncoder().encode(data) : data,
+    )
+    names.set(path, `assets/${digest.slice(0, 16)}${path.slice(path.lastIndexOf('.'))}`)
+  }
+  const renamed = (text: string) =>
+    text.replace(/https?:\/\/[^\s"'<>()]*|\bassets\/[\w-]+\.\w+/gi, (found) => {
+      const base = site && found.startsWith(site) ? site : ''
+      return base + (names.get(found.slice(base.length)) ?? found.slice(base.length))
+    })
+  return new Map(
+    [...folder].map(([path, data]) => [
+      names.get(path) ?? path,
+      typeof data === 'string' ? renamed(data) : data,
+    ]),
+  )
+}
 
 /**
  * The website folder (`htmlFolder`: path → text or bytes) as an Astro project's files, named

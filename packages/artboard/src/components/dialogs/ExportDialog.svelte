@@ -378,6 +378,8 @@
       if (['pdf', 'png', 'jpeg', 'handouts'].includes(format) && !(await confirmExportFonts(doc)))
         return
       if (config.confirm && !(await confirmReplacedFonts(doc, format, config.confirm))) return
+      if ((format === 'html' || format === 'astro') && !ui.exportDoc)
+        await editor.standard.namePosts()
       const name = fileStem()
       const pageIndex = currentIndex
       if (format === 'pptx') {

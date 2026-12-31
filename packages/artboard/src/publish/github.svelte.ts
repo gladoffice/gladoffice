@@ -46,6 +46,8 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
 
   /** the Worker's name for the steps at Cloudflare, once published */
   worker = $state<string>()
+  /** articles changed in the repository, which this publish left alone */
+  keptArticles = $state(0)
 
   constructor(
     site: GithubSite | undefined,
@@ -151,6 +153,7 @@ export class GithubTarget extends TokenTarget implements PublishTarget {
     }
     this.show(answer.site)
     this.worker = answer.worker
+    this.keptArticles = answer.kept ?? 0
     await this.accepted()
     return {
       said: answer.commit

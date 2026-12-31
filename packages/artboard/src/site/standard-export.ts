@@ -5,6 +5,7 @@ import { slugify, uniqueSlug } from '../export/html/assets'
 import { resolveKind } from '../export/html/kind'
 import type { ArtboardDocument, Page } from '../types'
 import { applyPost, articlePage, listPage, postSummary } from './generate'
+import { namedPosts } from './post-names'
 import { postsOf, taxonomiesOf } from './posts'
 import { publishedSite, standardId, withoutGenerated } from './standard'
 import { standardStrings } from './standard-strings'
@@ -33,7 +34,7 @@ export async function standardExportDoc(
   lang: string,
 ): Promise<ArtboardDocument> {
   if (resolveKind(doc) !== 'site') return withoutGenerated(doc)
-  doc = publishedSite(doc)
+  doc = publishedSite(namedPosts(doc))
 
   const posts = postsOf(doc)
   const switches = doc.site?.standardPages

@@ -57,6 +57,7 @@
     "./photos/*": "./src/photos/*.ts",
     "./restyle/*": "./src/restyle/*.ts",
     "./search/*": "./src/search/*.ts",
+    "./site/post-names": "./src/site/post-names.ts",
     "./sound/*": "./src/sound/*.ts",
     "./talk/*": "./src/talk/*.ts",
     "./fly-through/*": "./src/fly-through/*.ts",
