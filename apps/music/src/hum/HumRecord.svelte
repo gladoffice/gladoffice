@@ -3,7 +3,7 @@
   import { onDestroy, untrack } from 'svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import type { Params } from '@gladoffice/i18n'
-  import { barTicks, clickBeats, loadLateOps } from '@gladoffice/music-core'
+  import { barTicks, clefChangeAt, clickBeats, loadLateOps } from '@gladoffice/music-core'
   import {
     humInsertOps,
     humSetting,
@@ -58,7 +58,9 @@
 
   function settle(at: MusicController, given: PressedTarget | undefined) {
     const target = given ?? at.recordTarget()
-    const clef = at.doc.tracks.find((track) => track.id === target.track)?.clef
+    const clef =
+      clefChangeAt(at.doc, target.track, target) ??
+      at.doc.tracks.find((track) => track.id === target.track)?.clef
     return { target, setting: humSetting(at.doc, target), clef }
   }
   // svelte-ignore state_referenced_locally

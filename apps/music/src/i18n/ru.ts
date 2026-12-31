@@ -648,6 +648,8 @@ export default {
   endingInvalid: 'Запишите проходы числами, например 1 или 1, 2.',
   clef: 'Ключ',
   clefAuto: 'Автоматически',
+  clefFromHere: 'Clef from here',
+  clefAsBefore: 'As before',
   writtenFor: 'Written for',
   asItSounds: 'As it sounds',
   clef_treble: 'Скрипичный ключ',

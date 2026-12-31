@@ -643,6 +643,8 @@ export default {
   endingInvalid: 'Tulis kali sebagai nombor, seperti 1 atau 1, 2.',
   clef: 'Kunci',
   clefAuto: 'Automatik',
+  clefFromHere: 'Clef from here',
+  clefAsBefore: 'As before',
   writtenFor: 'Written for',
   asItSounds: 'As it sounds',
   clef_treble: 'Kunci treble',

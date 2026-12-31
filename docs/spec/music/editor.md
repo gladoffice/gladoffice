@@ -821,6 +821,10 @@ takes it back`, `the drum grid is one Tab stop with arrow keys`.
   choice under its Name: Automatic (chosen from the notes or the instrument,
   Tracks › Clef), Treble, Bass, Alto and Tenor (`setTrackClef`, one undo step). A
   drum voice's track has none.
+- **Clef from here** (decision 2026-12-31): a row of the bar menu. It opens the same four clefs and
+  **As before** below it, for the staff that was right-clicked, else the current track, whose name
+  it shows when the song has several such staves; the bar's own change is marked. A choice is one
+  undo step (format-ops.md, Tracks › Clef changes). On a drum or accompaniment staff it is disabled.
 - **Mute and Solo** show icons (owner, 2026-12-07): Mute Lucide's `volume-off` (a speaker
   with a slash, the mute icon everywhere in the app: Audio's tracks, the video viewer and
   the show's Mute toggle too), Solo Lucide's `user`; they are named Mute and Solo for assistive

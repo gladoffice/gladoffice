@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { hasClefs } from './clefs'
 import { hasCurves } from './curves'
 import { CURVE_MINOR, VOICE_MINOR } from './file-version'
 import type { MusicDoc } from './model'
@@ -11,7 +12,7 @@ export const keepsXml = (doc: MusicDoc) =>
 
 /** Whether the song uses what 2.2 added. */
 export const needsCurveMinor = (doc: MusicDoc) =>
-  hasCurves(doc) || !!doc.global.fills || doc.tracks.some((t) => t.transpose)
+  hasCurves(doc) || hasClefs(doc) || !!doc.global.fills || doc.tracks.some((t) => t.transpose)
 
 /** The lowest version that holds the song, as the file writes it (format-ops.md, Versions). */
 export function lowestMinor(doc: MusicDoc): { minor?: number } {

@@ -30,6 +30,7 @@
     letterPitch,
     moveChordNote,
     movePitch,
+    firstPitch,
     previousPitch,
     setValues,
     toggleTie,
@@ -48,8 +49,6 @@
     readClip,
     writeClip,
   } from './clipboard'
-  import { clefFor } from './layout'
-  import { staffStepPitch } from './staff-events'
   import { NotePreview, readPlayOnEntry, writePlayOnEntry } from './preview'
   import type { OpFailure } from '@gladoffice/platform/op-catalog'
   import type { AudioFormat } from './audio-formats'
@@ -67,7 +66,14 @@
   void zoomGroup.then((group) => (zoomKeys = group))
   import { ZOOM_MAX, ZOOM_MIN, isTextField, zoomStep, zoomTo } from './zoom'
   import NotePalette from './NotePalette.svelte'
-  import { BAR_MENU_KEYS, besideBarNumber, menuSpans, whenLoaded, type BarMenuAt } from './bar-menu'
+  import {
+    BAR_MENU_KEYS,
+    besideBarNumber,
+    clefTrack,
+    menuSpans,
+    whenLoaded,
+    type BarMenuAt,
+  } from './bar-menu'
   import MusicToolbar from './MusicToolbar.svelte'
   import MusicBanners from './MusicBanners.svelte'
   import ReferenceSlot from './reference/ReferenceSlot.svelte'
@@ -386,19 +392,6 @@
       ),
     )
   }
-  /**
-   * Where a track's first letter lands: the bass clef's or the treble's middle, or the
-   * middle of a low instrument's range (its centre below middle C: a cello, a bass).
-   */
-  function startPitch(): number {
-    const preset = controller.doc.tracks.find((t) => t.id === track())?.instrument.preset
-    const range = preset && PRESETS[preset]?.range
-    const centre = range ? Math.round((range[0] + range[1]) / 2) : 71
-    const clef = clefFor(controller.doc, track())
-    // a clef set by the user: its middle line; else a low instrument's centre
-    if (centre < 60 && !controller.doc.tracks.find((t) => t.id === track())?.clef) return centre
-    return staffStepPitch(clef, 4, parseKey('C major')!) + partShift()
-  }
   /** A–G: the letter in the key, in the octave nearest the previous note. */
   function letter(index: number, chord: boolean): void {
     const at = cursor()
@@ -419,7 +412,10 @@
       )
       return
     }
-    const near = previousPitch(controller.doc, track(), at) ?? event.pitch ?? startPitch()
+    const near =
+      previousPitch(controller.doc, track(), at) ??
+      event.pitch ??
+      firstPitch(controller.doc, track(), at, partShift())
     write(at, letterPitch(index, near, view.key, partShift()))
   }
   /** The voice toggle: the selection moves to the same time in the other voice. */
@@ -542,6 +538,7 @@
   const barMenu = {
     apply,
     applyLate: (ops: unknown[]) => whenLoaded(controller, () => apply(ops), refused),
+    clefTrack: (m: BarMenuAt) => clefTrack(controller.doc, m.track ?? track(), m),
     editChord: (m: BarMenuAt) => (chord = { section: m.section, bar: m.bar, beat: 1, at: m.at }),
     spans: (m: BarMenuAt) => menuSpans(selectedSpans(), m),
     paste: pasteFromMenu,
@@ -1047,7 +1044,9 @@
   })
   /** ↑/↓ (wrapping), Home and End move through the bar menu; Escape closes it. */
   function menuKeydown(event: KeyboardEvent): void {
-    const items = [...editor.querySelectorAll<HTMLElement>('.music-menu [role="menuitem"]')]
+    const items = [
+      ...editor.querySelectorAll<HTMLElement>('.music-menu [role^="menuitem"]:not(:disabled)'),
+    ]
     const at = items.indexOf(document.activeElement as HTMLElement)
     const to = (
       {
@@ -1362,8 +1361,8 @@
           onChord={(section, bar, beat, at) => {
             if (!listening) chord = { section, bar, beat, at }
           }}
-          onBarMenu={(section, bar, at) => {
-            if (!listening) menu = { section, bar, at }
+          onBarMenu={(section, bar, at, track) => {
+            if (!listening) menu = { section, bar, at, track }
           }}
           onWrite={(address, pitch) => {
             if (!listening) write(address, pitch)

@@ -12,9 +12,21 @@ export const setTrackClefSchema = z
     clef: z
       .enum(TRACK_CLEFS)
       .nullable()
-      .describe('null: chosen from the notes or the instrument again'),
+      .describe(
+        'null: chosen from the notes or the instrument again; with section, no change in that bar',
+      ),
+    section: z
+      .string()
+      .min(1)
+      .optional()
+      .describe(
+        "change the clef from this section's bar to the next change (default: the track's)",
+      ),
+    bar: z.number().int().min(1).optional().describe('with section: the bar (default 1)'),
   })
-  .describe("A notes track's clef; it moves no note (a drum voice keeps the percussion staff)")
+  .describe(
+    "A notes track's clef, or a clef change from a bar on; it moves no note (a drum voice keeps the percussion staff)",
+  )
 
 const bar = z.number().int().min(1)
 export const respellNotesSchema = z

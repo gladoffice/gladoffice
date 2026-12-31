@@ -12,6 +12,8 @@
       ['duplicateBar', () => env.apply([{ op: 'duplicateBar', section: m.section, bar: m.bar }])],
       ['deleteBar', () => env.apply([{ op: 'deleteBar', section: m.section, bar: m.bar }])],
       ['editChord', () => env.editChord(m)],
+      // opens its clefs below it
+      ['clefFromHere', undefined],
       [
         'respellNotes',
         () => env.applyLate(env.spans(m).map((span) => ({ op: 'respellNotes', ...span }))),
@@ -22,6 +24,7 @@
 
 <script lang="ts">
   import { menuAt } from '@gladoffice/ui/menu-position'
+  import { TRACK_CLEFS, type TrackClef } from '@gladoffice/music-core'
   import type { MusicKey } from './strings'
 
   let {
@@ -37,6 +40,14 @@
     onkeydown: (event: KeyboardEvent) => void
     onclose: () => void
   } = $props()
+
+  const staff = $derived(env.clefTrack(menu))
+  let clefs = $state(false)
+  function setClef(clef: TrackClef | null): void {
+    const { section, bar } = menu
+    env.apply([{ op: 'setTrackClef', track: staff!.track.id, clef, section, bar }])
+    onclose()
+  }
 </script>
 
 <div class="music-menu" role="menu" tabindex="-1" {@attach menuAt(menu.at)} {onkeydown}>
@@ -45,11 +56,34 @@
       type="button"
       role="menuitem"
       data-command={`music.barMenu.${key}`}
+      disabled={!run && !staff}
+      aria-expanded={run ? undefined : clefs}
       onclick={() => {
+        if (!run) return void (clefs = !clefs)
         // the item reads the menu's bar before the menu closes
         run()
         onclose()
-      }}>{t(key)}</button
+      }}>{t(key)}{!run && staff?.several ? ` · ${staff.track.name}` : ''}</button
     >
+    {#if !run && clefs}
+      {#each [...TRACK_CLEFS, undefined] as clef (clef)}
+        <button
+          type="button"
+          class="music-menu-choice"
+          role="menuitemradio"
+          aria-checked={staff?.change === clef}
+          onclick={() => setClef(clef ?? null)}>{t(clef ? `clef_${clef}` : 'clefAsBefore')}</button
+        >
+      {/each}
+    {/if}
   {/each}
 </div>
+
+<style>
+  .music-menu .music-menu-choice {
+    padding-inline-start: var(--space-6);
+  }
+  .music-menu-choice[aria-checked='true'] {
+    font-weight: 600;
+  }
+</style>
