@@ -178,7 +178,8 @@ describe('command search in Sheets', () => {
     header.querySelector<HTMLButtonElement>('[data-command="tab.Insert"]')!.click()
     flushSync()
     const off = (await search.commands()).map((command) => command.id)
-    expect(off.some((id) => id.startsWith('ribbon.menu:appTranslate'))).toBe(false)
+    // the device translates a workbook without one (docs/spec/translate-offline.md)
+    expect(off).toContain('ribbon.menu:appTranslate')
   })
 
   it('in another language the English name is matched too', async () => {

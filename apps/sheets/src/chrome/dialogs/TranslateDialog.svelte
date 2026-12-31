@@ -4,7 +4,7 @@
   import TranslateDocumentDialog from '@gladoffice/ai-web/TranslateDocumentDialog.svelte'
   import { translatePrompt } from '@gladoffice/ai-web/translate-document'
   import { copiesPrompt } from '@gladoffice/platform/ai-mode'
-  import { textsLocked, translateOpenWorkbook } from '../../renderer/translate-document'
+  import { firstWords, textsLocked, translateOpenWorkbook } from '../../renderer/translate-document'
   import { getChrome } from '../context'
 
   const chrome = getChrome()
@@ -19,6 +19,7 @@
       pages: 'page',
       replaceOff: textsLocked(ctx.state) ? 'locked' : undefined,
       handOver: copiesPrompt() ? ctx.askAi : undefined,
+      sample: () => firstWords(ctx),
       run: (choice, progress) =>
         translateOpenWorkbook(ctx, chrome.captureTexts!, chrome.lang, choice, progress),
     }}

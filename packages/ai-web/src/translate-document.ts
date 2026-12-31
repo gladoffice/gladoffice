@@ -3,12 +3,19 @@
 // (docs/spec/translate-document.md). DOM-free.
 import { languageName } from '@gladoffice/i18n/translate-languages'
 import { readLocalPref, removeLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
-import { TRANSLATE_RULE, termsRule, type TextPlace } from '@gladoffice/i18n/translate-texts'
+import {
+  TRANSLATE_RULE,
+  termsRule,
+  type TextPlace,
+  type Translator,
+} from '@gladoffice/i18n/translate-texts'
 
 export interface TranslateChoice {
   lang: string
   terms: string
   replace: boolean
+  /** in the provider's place: the device (translate-offline.md) */
+  translate?: Translator
 }
 
 interface PlacedText {
@@ -54,6 +61,8 @@ export interface TranslateHost {
    * The tool works on the open document, so the text is always replaced.
    */
   handOver?: ((prompt: string) => void) | undefined
+  /** the document's first words, for the language it is written in */
+  sample(): string
   run(
     choice: TranslateChoice,
     progress: { signal: AbortSignal; onProgress: (done: number, total: number) => void },

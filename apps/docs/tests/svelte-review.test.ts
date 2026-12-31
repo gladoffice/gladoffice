@@ -272,7 +272,8 @@ it('Docs Svelte Review preserves selection and whole-document AI consent', async
       lang: translate('en', 'ribbonLangEnglish'),
     }),
   )
-  expect(ui.target.querySelectorAll('.gladoffice-ai')).toHaveLength(4)
+  // Translate is there without a provider too (docs/spec/translate-offline.md)
+  expect(ui.target.querySelectorAll('.gladoffice-ai')).toHaveLength(3)
 })
 
 it('Docs Svelte Comments creates replies and preserves drafts across all UI languages', async () => {

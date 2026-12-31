@@ -27,7 +27,6 @@
   import LayoutGrid from '../pickers/LayoutGrid.svelte'
   import { layoutsOf } from '../../layouts/layouts'
   import { resolveKind } from '../../export/html/kind'
-  import { getEditorConfig } from '../config'
   import { bulkButtonShown } from '../../utils/bulk'
   import { preview } from '../responsive/preview.svelte'
 
@@ -122,13 +121,16 @@
       <SlideReview />
     {:catch}<!-- no AI review when its code cannot load; kept for Report on GitHub -->{/await}
   {/if}
-{:else if resolveKind(editor.doc) === 'design' && annotate.app && getEditorConfig().askAi}
-  <span class="gladoffice-ai gladoffice-ai-direct">
+{/if}
+{#if annotate.app && ['deck', 'design'].includes(resolveKind(editor.doc))}
+  <!-- in Slides the menu of AI review has it, while there is one -->
+  <span class={resolveKind(editor.doc) === 'deck' ? 'gladoffice-ai-absent' : ''}>
     <button
       type="button"
       data-translate-document
       data-command="toolbar.page.Translate document"
       class="artboard-tool-btn"
+      disabled={!!editor.masterView}
       onclick={() => (ui.dialog = 'translate')}
     >
       <Icon icon={Languages} size={14} />

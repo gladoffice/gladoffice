@@ -599,6 +599,7 @@
         "@gladoffice/i18n": "*",
         "@gladoffice/ocr": "*",
         "@gladoffice/platform": "*",
+        "@gladoffice/translate": "*",
         "@gladoffice/ui": "*",
         "@gladoffice/xlsx-wasm": "*",
         "pdfjs-dist": "^6.2.108",

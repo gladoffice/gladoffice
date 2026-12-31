@@ -17,6 +17,14 @@ export const aiGenerationNow = (): number | undefined => {
     return undefined
   }
 }
+/**
+ * Whether a control that asks the provider itself has one: not without a provider, and not with a
+ * local agent, which has no endpoint. With copy prompt the dock takes the request.
+ */
+export const canAskAi = (): boolean => {
+  const { gladofficeAi, gladofficeAiDirect } = document.documentElement.dataset
+  return gladofficeAi !== 'off' && gladofficeAiDirect !== 'off'
+}
 export const copiesPrompt = (): boolean =>
   typeof document !== 'undefined' &&
   document.documentElement.dataset.gladofficeAiDirect === 'prompt'

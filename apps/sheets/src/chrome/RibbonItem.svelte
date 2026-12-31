@@ -69,7 +69,7 @@
   const echoSize = $derived(c.s.selectionFormat?.fontSize ?? 11)
 </script>
 
-{#if item.when?.(c) !== false && (!item.ai || chrome.aiAvailable)}
+{#if item.when?.(c) !== false && (item.ai !== true || chrome.aiAvailable)}
   {#if item.kind === 'box'}
     <div class={item.className}>
       {#each item.items as child, index (index)}<RibbonItemSelf item={child} />{/each}
@@ -111,12 +111,17 @@
         <span><strong>{text(item.label)}</strong><small>{text(item.disabledDetail)}</small></span>
       </button>
     {:else}
-      <div class="ribbon-tool large" class:gladoffice-ai={item.ai} data-tip={text(item.tip)}>
+      <div
+        class="ribbon-tool large"
+        class:gladoffice-ai={item.ai === true}
+        data-tip={text(item.tip)}
+      >
         <span class="tool-icon-row"
           ><Glyph symbol={item.glyph} />{@html trustedHtml(ICONS.caret)}</span
         >
         <span
-          ><strong>{text(item.label)}</strong>{#if item.ai}{#await loadAiMark()}<span
+          ><strong>{text(item.label)}</strong
+          >{#if item.ai && chrome.aiAvailable}{#await loadAiMark()}<span
                 style="display:inline-block;width:14px"
                 aria-hidden="true"
               ></span>{:then { default: AiMark }}<AiMark

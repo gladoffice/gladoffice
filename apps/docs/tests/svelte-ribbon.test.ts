@@ -432,6 +432,14 @@ it('hides AI without a provider and cancels stale actions after removal in every
     if (tab !== 'home') await view.select(tab)
     expect(view.target.querySelector('.gladoffice-ai, .ai-entry')).toBeNull()
   }
+  // the device translates a document without one (docs/spec/translate-offline.md)
+  await view.select('review')
+  view.button('ribbonTranslate').click()
+  await settle()
+  const commands = [...view.target.querySelectorAll<HTMLElement>('[data-rb-panel] button')]
+  expect(commands.map((button) => button.dataset.command)).toEqual(['review.translate-document'])
+  view.button('ribbonTranslate').click()
+  await settle()
   view.props.aiAvailable = true
   // the panel opens from the shell's AI button and its chips carry Summarize, Polish and
   // Format: Home and View have no AI control of their own (docs/spec/editors.md, Docs)

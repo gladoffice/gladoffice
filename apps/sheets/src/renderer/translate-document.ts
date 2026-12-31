@@ -48,6 +48,18 @@ export function textsLocked(state: LazyWorkbookState): boolean {
   )
 }
 
+/** The texts at the top of the active sheet, for the language of the workbook. */
+export function firstWords({ workbook }: TranslateContext): string {
+  const sheet = workbook.getActiveSheet()
+  return sheet
+    .getRange(0, 0, Math.min(60, sheet.getMaxRows()), Math.min(20, sheet.getMaxColumns()))
+    .getValues()
+    .flat()
+    .filter((value) => typeof value === 'string')
+    .join(' ')
+    .slice(0, 5000)
+}
+
 export async function translateOpenWorkbook(
   ctx: TranslateContext,
   capture: () => Promise<CapturedTexts>,
@@ -72,7 +84,7 @@ export async function translateOpenWorkbook(
     terms: choice.terms,
     signal,
     onProgress,
-    translate: providerTranslator(ask),
+    translate: choice.translate ?? providerTranslator(ask),
   })
   const result = (left: readonly TranslatableText[] = []): TranslateResult => ({
     count: Object.keys(done.texts).length - left.length,

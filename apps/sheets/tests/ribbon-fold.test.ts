@@ -137,7 +137,7 @@ describe('shrinking in stages', () => {
 })
 
 describe('a folded group of AI controls', () => {
-  it('a folded group of AI controls is hidden until a provider is configured', async () => {
+  it('no group folds into an AI button that the gate would hide', async () => {
     mounted = mountChromePart(Chrome, {})
     const ribbon = mounted.target.querySelector<HTMLElement>('.ribbon')!
     layOut(ribbon)
@@ -154,14 +154,14 @@ describe('a folded group of AI controls', () => {
         .map((g) => g.getAttribute('aria-label'))
     // Home has no AI group (the shell's AI button opens the panel)
     expect(aiFolds()).toEqual([])
-    // Review's Language group holds only Translate, an AI menu: it folds into an AI button
-    // the AI gate hides (apps/web/src/ai-gate.css, the group left without another control)
+    // Review's Language group holds only Translate, which translates the workbook on the device
+    // without a provider (docs/spec/translate-offline.md)
     const review = [
       ...mounted.target.querySelectorAll<HTMLButtonElement>('.gladoffice-ribbon-tab'),
     ].find((tab) => tab.textContent?.trim() === 'Review')!
     click(review)
     await settle()
-    expect(aiFolds()).toEqual(['Language'])
+    expect(aiFolds()).toEqual([])
   })
 })
 

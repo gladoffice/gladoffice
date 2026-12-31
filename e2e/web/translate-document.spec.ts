@@ -133,7 +133,7 @@ test('Slides: a deck is translated in place, and one Undo takes it back', async 
   await page.keyboard.press('Escape')
 
   await frame.locator('[data-slide-review]').click()
-  await frame.locator('[data-translate-document]').click()
+  await frame.locator('[data-translate-document]:visible').click()
   const dialog = frame.locator('dialog.translate-document')
   await dialog.locator('input[type="radio"]').nth(1).check()
   await dialog.locator('[data-translate-start]').click()
