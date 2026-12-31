@@ -61,7 +61,7 @@ export function applyTranscript(result: ResolvedTranscript | null, note = ''): v
   const count = t('{count, plural, one {Transcribed # caption} other {Transcribed # captions}}', {
     count: result.cues.length,
   })
-  toast(note ? `${count}. ${note}` : count)
+  toast(note ? `${count}\n${note}` : count)
 }
 
 /** the captions as a subtitle file, named after the document */

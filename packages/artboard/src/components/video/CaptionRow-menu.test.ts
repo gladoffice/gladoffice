@@ -322,7 +322,7 @@ it('Transcribe speech says when a smaller model did the work of the larger one',
   await fireEvent.click(run)
   await vi.waitFor(() =>
     expect(toasts).toEqual([
-      'Transcribed 1 caption. The larger model could not run here, so a smaller one did the work.',
+      'Transcribed 1 caption\nThe larger model could not run here, so a smaller one did the work.',
     ]),
   )
   setToastEmitter(null)

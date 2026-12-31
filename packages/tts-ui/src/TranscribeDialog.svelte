@@ -65,7 +65,11 @@
     failed = false
     try {
       const all = await Promise.all(MODELS.map((m) => transcriber.availability(m)))
+      const had = found?.[LARGE_MODEL].state === 'ready'
       found = Object.fromEntries(MODELS.map((m, i) => [m, all[i]!])) as typeof found
+      // whoever downloaded the best one wants it, here and at every later opening
+      const best = found?.[LARGE_MODEL]
+      if (!had && best?.state === 'ready' && !best.unfit) model = LARGE_MODEL
     } catch {
       failed = true
     }
@@ -167,11 +171,7 @@
         data-transcribe-model=""
         options={models}
       />
-      <LargerModel
-        id="speech"
-        lang={() => lang}
-        onReady={() => void check().then(() => (model = LARGE_MODEL))}
-      />
+      <LargerModel id="speech" lang={() => lang} onReady={() => void check()} />
     </div>
     <p class="note">{t('staysHere')}</p>
   {/if}

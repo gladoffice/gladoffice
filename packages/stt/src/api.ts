@@ -64,10 +64,12 @@ export interface TranscribeOptions {
 
 /**
  * `missing` (this build or install has no such model), `download` (`bytes` still to download
- * first), `ready` (stored, works offline)
+ * first), `ready` (stored, works offline; `unfit`: not with the memory that is free now)
  */
 export type SttAvailability =
-  { state: 'missing' } | { state: 'download'; bytes: number } | { state: 'ready'; bytes: number }
+  | { state: 'missing' }
+  | { state: 'download'; bytes: number }
+  | { state: 'ready'; bytes: number; unfit?: true }
 
 /** what the browser client (`./client`) and the Node entry (`./node`) offer */
 export interface Transcriber {

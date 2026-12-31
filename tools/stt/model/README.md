@@ -71,6 +71,10 @@ gzip -9nc $W/dl/silero_vad.onnx > $OUT/vad.onnx.gzip
 cp $W/dl/LICENSE-whisper.txt $W/dl/LICENSE-silero-vad.txt $OUT/
 ```
 
+Turbo's fp32 encoder is about 2.5 GB, over the 2 GB one ONNX file can hold. The exporter then writes
+its weights as separate files beside `encoder.onnx` (external data), and `quantize.py` reads them
+from there because it is given the path, never the model's bytes. The int8 graphs are one file each.
+
 The files are gzipped here, once: a third smaller, and the build only cuts them into pieces.
 Then the pack (group `stt`) is made and published: `node tools/packs/packs.mjs pack --tag
 assets-YYYYMMDDstt`, then `node tools/packs/packs.mjs upload --run`, and `packs.json`

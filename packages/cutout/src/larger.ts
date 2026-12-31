@@ -47,7 +47,10 @@ export const LARGER_MODELS = {
     name: 'speechToText',
     gpu: false,
     native: true,
-    memoryGb: 4,
+    // opening the encoder (645 MB, 430 MB gzipped) holds up to about 4.5 GB at once: its pieces and
+    // their join, the file, the message to the compute process, the addon's copy, the graph as it
+    // is parsed and the runtime's own weights. The rest is for the other apps
+    memoryGb: 6,
   },
 } as const satisfies Record<string, LargerModel>
 

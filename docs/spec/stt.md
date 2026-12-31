@@ -188,7 +188,8 @@ ends its last request`.
 - `protocol.test.ts`: `a cancelled first download answers AbortError and the next request opens
 again`, `a model that failed to open is opened again for the next request`, `a runtime that
 failed is opened again for the next request, not after a Cancel`, `a larger model that fails gives
-the recording to a smaller one, which the transcript names`, `a small model that fails is an error`.
+the recording to a smaller one, which the transcript names`, `a larger model that fails with no smaller
+one on the device is an error, and nothing downloads`, `a small model that fails is an error`.
 - `native.test.ts`: with a stand-in session, the caches stay in the app and each step reads the
   right ones; with the built addon and a recording (`GLADOFFICE_ADDON`,
   `GLADOFFICE_NATIVE_RESOURCES`, `GLADOFFICE_STT_SPEECH`), the native runtime gives the text and
@@ -279,8 +280,8 @@ speech and Dictate (decision 2026-12-31). Size budget: 200 source lines beside t
 ([desktop.md](desktop.md), Larger AI models), which downloads, keeps and removes it.
 
 - **Choice.** Under Model the dialog of 4 shows the shared offer, with the size, Download and Not
-  now. Once it is downloaded, the list of models gets **Best** and it is chosen. Settings › Offline
-  use removes it.
+  now. Once it is downloaded, the list of models gets **Best**, chosen then and at every later
+  opening unless too little memory is free. Settings › Offline use removes it.
 - **Files.** `packages/cutout/larger/turbo/` (pack `larger`), listed as `larger/turbo/<name>.gzip`:
   the two graphs, `config.json` and its own copies of the vocabulary and the VAD model (3 MB), so
   that removing it leaves base and small whole. Each is gzipped; the name does not end in `.gz`,
@@ -290,15 +291,28 @@ speech and Dictate (decision 2026-12-31). Size budget: 200 source lines beside t
   of any length keeps one window's sound and three caches in the app. Two and a half minutes
   after the last work the model leaves memory (a dictation waits two for a voice).
 - **Cancel** answers at once. A window that is being encoded still finishes in the app, unseen.
-- **When it cannot run.** Too little free memory now, a runtime that fails or a file that is gone: small
-  does the work when this device holds it, else base, on the whole recording. The transcript names
-  it (`instead`), and Video, Audio and Dictate say so with their result. A model that failed is not
-  offered or tried again in that visit.
+- **When it cannot run.** Too little free memory now, a runtime that fails or a file that is gone: a
+  smaller model this device already holds, small before base, does the whole recording. The
+  transcript names it (`instead`), and Video, Audio and Dictate say so with their result. With none
+  here the work stops with the usual message (decision 2026-12-31): a download is never started
+  that was not shown. A model that failed is not offered or tried again in that visit.
+- **Memory.** It is offered and run with 6 GB free. By calculation, opening the encoder (645 MB, 430 MB
+  gzipped) holds at once its pieces and their join (0.9 GB), the file (0.65), the message to the
+  compute process (0.65), the addon's copy (0.65), the parsed graph (0.65) and the runtime's
+  weights (0.65 or more): about 4.5 GB. To be measured in the app, renderer and compute process
+  together, before the model is uploaded.
+- **A short phrase** is encoded once with Auto too: the window the language is found in is not encoded
+  again when it is the first. Dictate offers this model only if its seconds per phrase, still to be
+  measured, allow it.
 - **The desktop app alone.** The in-app agent's `transcribeCaptions`, the CLI and MCP keep base and small:
   the CLI runs in WebAssembly, where this model is too slow, and downloads nothing.
 
 Acceptance: `client.test.ts` `the larger model can be chosen once it is downloaded`, `the larger model
-gets the app’s runtime, and leaves memory when nothing is transcribed for a while`;
+gets the app’s runtime, and leaves memory when nothing is transcribed for a while`, `a larger model
+that fails with no smaller one on the device is not offered again`; `transcribe.test.ts` `Auto encodes a
+phrase once, and a window it only listened to twice`; `packages/tts-ui/tests/transcribe-dialog.test.ts`
+`Best is chosen at every opening once it is downloaded`, `Standard is chosen when Best is not there, or
+has not the memory now`;
 `protocol.test.ts` (7); `packages/heavy-files/tests/native-onnx.test.ts` `reads a model given as a reader
 when a session opens, and gives its bytes away`; `packages/cutout/tests/larger.test.ts` `a model for the
 app’s own runtime needs that runtime, not a GPU`; `dictation.test.ts` `a dictation whose larger model fails

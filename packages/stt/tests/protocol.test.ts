@@ -107,6 +107,24 @@ describe('protocol', () => {
     warn.mockRestore()
   })
 
+  it('a larger model that fails with no smaller one on the device is an error, and nothing downloads', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const replies: SttReply[] = []
+    const open = vi.fn<OpenStt>(async () => {
+      throw new Error('out of memory')
+    })
+    const handle = sttHandler(
+      open,
+      (r) => replies.push(r),
+      async () => undefined,
+    )
+    const large = { ...request, model: 'turbo' as const }
+    await handle({ type: 'transcribe', id: 1, request: large, ...folders })
+    expect(replies).toEqual([{ type: 'error', id: 1, message: 'out of memory' }])
+    expect(open).toHaveBeenCalledOnce()
+    warn.mockRestore()
+  })
+
   it('a small model that fails is an error', async () => {
     const replies: SttReply[] = []
     const handle = sttHandler(

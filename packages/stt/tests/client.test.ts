@@ -134,7 +134,7 @@ it('the larger model can be chosen once it is downloaded', async () => {
   expect(await state('offer')).toEqual({ state: 'missing' })
   expect(await state('ready')).toEqual({ state: 'ready', bytes: 70 })
   // without the memory now, choosing it says so once and a smaller one does the work
-  expect(await state('unfit')).toEqual({ state: 'ready', bytes: 70 })
+  expect(await state('unfit')).toEqual({ state: 'ready', bytes: 70, unfit: true })
 })
 
 it('the larger model gets the app’s runtime, and leaves memory when nothing is transcribed for a while', async () => {
@@ -199,7 +199,7 @@ it('the larger model gets the app’s runtime, and leaves memory when nothing is
   vi.advanceTimersByTime(150_000)
   expect(workers[0]!.stopped).toBe(true)
 
-  // one that failed is not tried again in this visit, nor offered
+  // one that failed is not tried again in this visit, nor offered, while its worker still runs too
   larger.state = 'ready'
   const third = ask('turbo')
   await posted(5)
@@ -210,5 +210,24 @@ it('the larger model gets the app’s runtime, and leaves memory when nothing is
   void ask('turbo')
   await posted(6)
   expect(sent.mock.lastCall![0]).toMatchObject({ unfit: true })
+  expect(workers).toHaveLength(2)
   vi.useRealTimers()
+})
+
+it('a larger model that fails with no smaller one on the device is not offered again', async () => {
+  larger.state = 'ready'
+  vi.stubGlobal(
+    'Worker',
+    class {
+      onmessage: (event: unknown) => void = () => {}
+      postMessage({ id }: { id: number }) {
+        queueMicrotask(() => this.onmessage({ data: { type: 'error', id, message: 'no memory' } }))
+      }
+      terminate() {}
+    },
+  )
+  const transcriber = await client([])
+  const ask = transcriber.transcribe({ audio: new Float32Array(1), model: 'turbo' })
+  await expect(ask).rejects.toThrow('no memory')
+  expect(await transcriber.availability('turbo')).toEqual({ state: 'missing' })
 })

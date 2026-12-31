@@ -61,9 +61,8 @@ export const transcriber: Transcriber = {
     if (model === LARGE_MODEL) {
       // its download is its own, offered beside the choice (docs/spec/desktop.md, Larger AI models)
       const { state, bytes } = await largerState('speech')
-      return !failed && (state === 'ready' || state === 'unfit')
-        ? { state: 'ready', bytes }
-        : { state: 'missing' }
+      if (failed || (state !== 'ready' && state !== 'unfit')) return { state: 'missing' }
+      return { state: 'ready', bytes, ...(state === 'unfit' && !served ? { unfit: true } : {}) }
     }
     // a list that cannot be fetched rejects: a failed download, which the dialog can retry
     const [list, runtime] = await Promise.all([readDownloads(modelFolder()), readOrt(ortFolder())])
@@ -83,7 +82,7 @@ export const transcriber: Transcriber = {
   async transcribe(request, { signal, onProgress } = {}): Promise<Transcript> {
     const large = request.model === LARGE_MODEL
     // once it runs, its own memory is missing from what is free
-    const unfit = large && !served && (failed || (await largerState('speech')).state !== 'ready')
+    const unfit = large && (failed || (!served && (await largerState('speech')).state !== 'ready'))
     if (signal?.aborted) throw abortError()
     clearTimeout(idle)
     const id = ++next
@@ -106,7 +105,10 @@ export const transcriber: Transcriber = {
           onProgress?.(reply.progress)
           return
         }
-        if (reply.type === 'error' && reply.message !== 'AbortError') broken = true
+        if (reply.type === 'error' && reply.message !== 'AbortError') {
+          broken = true
+          if (large && !unfit) failed = true
+        }
         done()
         if (reply.type === 'result') {
           if (reply.transcript.instead && !unfit) failed = true

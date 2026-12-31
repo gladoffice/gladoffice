@@ -4,7 +4,8 @@
 // then the work done), the transcript, or an error. `cancel` stops a request, queued or
 // running. A model is opened once per worker and kept; a failed open is forgotten, so the next
 // request opens it again, from the pieces that arrived (each is checked before it is kept). When
-// the desktop app's larger model fails, a smaller one does the work (docs/spec/stt.md, 11).
+// the desktop app's larger model fails, a smaller one this device holds does the work
+// (docs/spec/stt.md, 11).
 import {
   LARGE_MODEL,
   type SttModel,
@@ -46,11 +47,11 @@ export type OpenStt = (
   signal: AbortSignal,
 ) => Promise<OpenedStt>
 
-/** handles the page's messages; `smaller`: the model that stands in for the larger one */
+/** handles the page's messages; `smaller`: the model on this device that stands in for the larger one */
 export function sttHandler(
   open: OpenStt,
   post: (reply: SttReply) => void,
-  smaller: (folders: SttFolders) => Promise<SttModel>,
+  smaller: (folders: SttFolders, signal: AbortSignal) => Promise<SttModel | undefined>,
 ): (message: SttRequest) => Promise<void> {
   const opened = new Map<SttModel, Promise<OpenedStt>>()
   let queue = Promise.resolve()
@@ -100,8 +101,9 @@ export function sttHandler(
           return await transcribe(model)
         } catch (error) {
           if (model !== LARGE_MODEL || signal.aborted) throw error
-          console.warn('GladOffice: the larger speech model failed, using a smaller one', error)
-          const instead = await smaller(message)
+          console.warn('GladOffice: the larger speech model failed', error)
+          const instead = await smaller(message, signal)
+          if (!instead) throw error
           return { ...(await transcribe(instead)), instead }
         }
       }

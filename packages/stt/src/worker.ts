@@ -10,7 +10,7 @@ import {
   missingPieces,
   MODELS_CACHE,
   readDownloads,
-  type Piece,
+  type Fetching,
 } from '@gladoffice/heavy-files'
 import {
   invokeViaPage,
@@ -32,7 +32,7 @@ import { sttHandler, type OpenStt, type SttFolders, type SttRequest } from './pr
 const PROVIDERS = ['cpu']
 
 const open: OpenStt = async (model, { folder, site, ort }, progress, signal) => {
-  const fetching = { signal }
+  let fetching: Fetching = { signal }
   const [list, runtime] = await Promise.all([
     readDownloads(folder, fetching),
     readOrt(ort, fetching),
@@ -71,18 +71,22 @@ const open: OpenStt = async (model, { folder, site, ort }, progress, signal) => 
     { executionProviders: ['wasm'], graphOptimizationLevel: 'all' },
     large ? nativeOrt(invokeViaPage, PROVIDERS) : undefined,
   )
+  // a graph read again later is not this request's to cancel
+  fetching = {}
   const where = stt.native ? `the native ONNX Runtime (${stt.native.provider})` : 'WebAssembly'
   console.info(`GladOffice: speech to text (${model}) runs on ${where}`)
   return stt
 }
 
-/** the better of the small models when this device holds it, else the one that is soonest there */
-const smaller = async ({ folder, site }: SttFolders) => {
-  const list = await readDownloads(folder)
-  const pieces = neededFiles('small').map((name) => list[listedName('small', name)])
-  const held =
-    pieces.every(Boolean) && !(await missingPieces(pieces.flat() as Piece[], site)).length
-  return held ? 'small' : 'base'
+/** the better of the small models this device holds: a download would be one nobody was shown */
+const smaller = async ({ folder, site }: SttFolders, signal: AbortSignal) => {
+  const list = await readDownloads(folder, { signal })
+  for (const model of ['small', 'base'] as const) {
+    const pieces = neededFiles(model).flatMap((name) => list[listedName(model, name)] ?? [null])
+    const known = pieces.filter((piece) => piece !== null)
+    if (known.length === pieces.length && !(await missingPieces(known, site)).length) return model
+  }
+  return undefined
 }
 
 const handle = sttHandler(open, (reply) => self.postMessage(reply), smaller)

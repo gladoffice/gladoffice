@@ -123,10 +123,9 @@ describe('transcribe', () => {
       [22, 34],
     ]
     const run = async (last: number) => {
-      // encodes: the language check, then each window
-      const model = whisper([say, say, say, say], {
-        languages: ['en', 'en', 'de', 'zh'],
-        confidence: [1, 1, 1, last],
+      const model = whisper([say, say, say], {
+        languages: ['en', 'de', 'zh'],
+        confidence: [1, 1, last],
       })
       const result = await transcribeOpened(
         { whisper: model, vad: heard(spans), tok, suppressed: new Set() },
@@ -138,5 +137,22 @@ describe('transcribe', () => {
     // the short window's sure "de" is not trusted; a sure long window is
     expect(await run(0.95)).toEqual({ used: [code('en'), code('en'), code('zh')], language: 'en' })
     expect((await run(0.5)).used).toEqual([code('en'), code('en'), code('en')])
+  })
+
+  it('Auto encodes a phrase once, and a window it only listened to twice', async () => {
+    const say = [t(0), A, t(1000)]
+    const encodes = async (length: number, spans: [number, number][]) => {
+      const model = whisper([say, say, say])
+      const opened = { whisper: model, vad: heard(spans), tok, suppressed: new Set<number>() }
+      const { segments } = await transcribeOpened(opened, { audio: seconds(length) })
+      return [model.encoded, segments.length]
+    }
+    expect(await encodes(4, [[0, 4]])).toEqual([1, 1])
+    // the language comes from the second window, the first long one
+    const later: [number, number][] = [
+      [0, 3],
+      [8, 20],
+    ]
+    expect(await encodes(20, later)).toEqual([3, 2])
   })
 })
