@@ -1279,7 +1279,7 @@
     }
   },
   "issue_codes": [
-    "accessibility (missing_alt_text, sheet_name, table_header, merged_header, low_contrast, red_negatives)",
+    "accessibility_not_checked",
     "bar-overfull",
     "bar-underfull",
     "below_ground",
@@ -1315,6 +1315,7 @@
     "low_contrast",
     "media_clip",
     "media_size",
+    "merged_header",
     "missing_alt_text",
     "missing_image",
     "missing_sheet_ref",
@@ -1363,8 +1364,10 @@
     "param-range",
     "pending_revisions",
     "plugin_citations",
+    "red_negatives",
     "rules_present",
     "schema",
+    "sheet_name",
     "silent",
     "slur-open",
     "tab-unplayable",
@@ -37897,6 +37900,7 @@
     "unknown_field",
     "unresolved_placeholder",
     "value_reset",
-    "video_fallback"
+    "video_fallback",
+    "video_parts_dropped"
   ]
 }
