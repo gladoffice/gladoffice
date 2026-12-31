@@ -721,7 +721,8 @@ Acceptance:
 - `a new block gets a fresh id on save and keeps it on the next save` (same file)
 - `assigns paragraph ids on a changed save and declares w14 in mc:Ignorable`,
   `an unchanged save keeps the original bytes and adds no ids`,
-  `a paragraph id is added beside a single-quoted mc:Ignorable`
+  `a paragraph id is added beside a single-quoted mc:Ignorable`,
+  `a table with a nested one is known by all its words`
   (`packages/docx-engine/tests/para-id.test.ts`)
 - `matches a target by id through OpContext.paraIdOf`, `an id target without paraIdOf is refused`
   (`packages/docs-core/tests/ops-block-ids.test.ts`)
@@ -729,7 +730,6 @@ Acceptance:
   `setCoverPage gives the cover fresh ids, never those of the blocks it replaced`,
   `addComment, insertFootnote, insertChart and insertPicture take a block id`
   (`packages/cli/tests/docx-block-ids.test.ts`)
-- `a table with a nested one is known by all its words` (same file)
 - `a regenerated table keeps the id of its first paragraph`,
   `a new paragraph never gets the id of a paragraph the save removed`,
   `a save gives every copy of a duplicated id after the first a new one`,

@@ -239,8 +239,8 @@ each changed part before a save (`save-check.ts`), the order of a changed slide'
   `tests/glad/outline-on-style.test.ts`.
 - `src/builtin-layouts.ts`, `src/slide-transfer.ts`, `src/layout.ts`, `src/index.ts`: a new master
   or layout gets a number of its own, a part that uses the prefix `r` declares it, a new slide joins
-  its neighbour's section, and a pasted master is the deck's own only with the same pictures
-  (`src/glad/new-parts.ts`). Test: `tests/glad/new-parts.test.ts`.
+  its neighbour's section, and a pasted master is the deck's own only with the same pictures and
+  outside addresses (`src/glad/new-parts.ts`, `src/glad/quotes.ts`). Test: `tests/glad/new-parts.test.ts`.
 - `src/index.ts`: `openPptx` can give the main thread back between two slides; a slide that hides
   the master's graphics hides its footers too (`packages/pptx-artboard/tests/background.test.ts`);
   a layout's placeholder without a frame takes its master's, as in `src/layout.ts`
