@@ -541,6 +541,8 @@ export function applyStructureOp(
         throw rejected('only a notes track that is not a drum voice has tablature', op.op)
       if (!op.strings) {
         delete track.tab
+        for (const s of doc.sections)
+          for (const bar of s.bars) for (const e of bar.notes[track.id] ?? []) delete e.strings
         return `track "${track.name}" (${track.id}): no tablature`
       }
       const strings = typeof op.strings === 'string' ? TAB_TUNINGS[op.strings] : op.strings

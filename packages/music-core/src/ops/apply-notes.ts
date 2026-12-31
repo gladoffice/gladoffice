@@ -27,7 +27,7 @@ import {
   parseKey,
   pitchName,
 } from '../theory'
-import { setStrings, stringsFor } from '../tab'
+import { setStrings, stringsFor, tabOf, trackTab } from '../tab'
 import type { MusicOp } from './schemas'
 import { rejected } from './catalog'
 import {
@@ -122,12 +122,22 @@ export function applyNoteOp(
       if (op.strings !== undefined) {
         const pitches = eventPitches(event)
         const strings = op.strings ?? []
-        if (!track.tab) throw rejected('the track has no tablature: setTrackTab adds it', op.op)
+        const tab = tabOf(track)
+        if (!tab) throw rejected('the track has no tablature: setTrackTab adds it', op.op)
         if (op.strings && strings.length !== pitches.length)
           throw rejected(`strings has one number per pitch, here ${pitches.length}`, op.op)
+        const notes = trackTab(doc, track).get(event)
         strings.forEach((s, i) => {
-          const on = stringsFor(track.tab!, pitches[i]!)
-          if (s && !on.includes(s))
+          if (!s) return
+          if (notes?.[i]?.tied)
+            throw rejected(
+              'a held note keeps the string of the note it is tied from: choose it there',
+              op.op,
+            )
+          if (strings.indexOf(s) !== i)
+            throw rejected(`string ${s} cannot play two notes of one chord`, op.op)
+          const on = stringsFor(tab, pitches[i]!)
+          if (!on.includes(s))
             throw rejected(
               `string ${s} cannot play ${pitchName(pitches[i]!, barKey(list.context))} (${on.length ? `strings ${on.join(', ')} can` : 'no string can'})`,
               op.op,

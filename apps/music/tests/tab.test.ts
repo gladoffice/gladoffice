@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { applyMusicOps, type MusicDoc } from '@gladoffice/music-core'
 import { layoutScore } from '../src/full-score'
 import { drawSystem } from '../src/notation'
+import { tabString } from '../src/marks'
 import { noteAt, onTab, staffAt } from '../src/score-hit'
 import { en } from '../src/strings'
 import { open, score, setupEditor } from './editor-open'
@@ -132,6 +133,13 @@ describe('music tablature on the score', () => {
     controller.undo()
     flushSync()
     expect(strings()).toBeUndefined()
+    // nor has a held note one of its own
+    const held = tabString({
+      doc: edited(score(), TAB, bar('E4/2~ E4/2')),
+      track: 'melody',
+      selected: [{ section: 'a', bar: 1, note: 2 }],
+    })
+    expect(held).toBeNull()
     // the whole chord has no one string
     controller.select({ section: 'a', bar: 1, note: 2 })
     flushSync()

@@ -21,7 +21,7 @@
   import { COARSE_HEADER, cursorX, lowerStaves, tickAtX, type LaidSystem } from './layout'
   import { chordTop, nameTop } from './score-labels'
   import { displayBars, inRange, playbackAt, secondsAtBar, type BarRange } from './loop'
-  import type { DrawnBar, DrawnEvent, DrawnStaff } from './notation'
+  import type { DrawnBar, DrawnStaff } from './notation'
   import { formatIssue, trackName } from './names'
   import type { Player } from './player.svelte'
   import { translate, type MusicKey, type MusicStrings } from './strings'

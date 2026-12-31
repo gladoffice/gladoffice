@@ -6,6 +6,7 @@ import {
   copySelection,
   exportAbc,
   exportMidi,
+  exportMusicXml,
   loadLateOps,
   newScore,
   parseMusicFile,
@@ -118,6 +119,13 @@ describe('music tablature', () => {
     )
     expect(rejected(doc, [strings(2, [3])]).error).toMatch('one number per pitch')
     expect(rejected(undoable(doc, [tab(null)]), [strings(1, [2])]).error).toMatch('setTrackTab')
+    // what the tablature could not follow is refused: one string twice, a held note's string
+    expect(rejected(doc, [strings(2, [4, 4])]).error).toMatch('two notes of one chord')
+    const held = song('E4/2~ E4/2', strings(1, [2]))
+    expect(rejected(held, [strings(2, [3])]).error).toMatch('tied from')
+    // without tablature no choice is left behind
+    const bare = undoable(doc, [tab(null)])
+    expect(JSON.stringify(bare.sections)).not.toContain('"strings"')
     // a rest keeps nothing
     const rest = undoable(doc, [{ ...step, pitch: null }])
     expect(rest.sections[0]!.bars[0]!.notes.melody![0]!.strings).toBeUndefined()
@@ -140,6 +148,17 @@ describe('music tablature', () => {
     expect(tuningOf([64, 59, 55, 50, 45, 39])).toBeUndefined()
     expect(rejected(doc, [{ ...tab(), track: 'pad' }]).reason).toBe('op_rejected')
     expect(rejected(doc, [tab([64, 59])]).reason).toBe('op_rejected')
+  })
+
+  it('a track that gets a drum voice shows no tablature until it has another sound', () => {
+    const doc = song('E4/1', strings(1, [2]))
+    const drum = structuredClone(doc)
+    drum.tracks.find((t) => t.id === 'melody')!.instrument.preset = 'snare'
+    expect(frets(drum)).toBe('')
+    expect(exportMusicXml(drum).text).not.toContain('<sign>TAB</sign>')
+    expect(exportMidi(drum).report.map((r) => r.what)).not.toContain('tablature')
+    expect(rejected(drum, [strings(1, [1])]).error).toMatch('no tablature')
+    expect(frets(parseMusicFile(serializeText(doc)))).toBe('2:5')
   })
 
   it('tablature makes a 2.2 file and goes through text and clipboard', () => {

@@ -13,6 +13,7 @@ import {
   heldClefs,
   notesTracks,
   TICKS_PER_QUARTER,
+  tabOf,
   trackTab,
   trackTranspose,
   type ArrangedEvent,
@@ -336,7 +337,7 @@ export function layoutScore(
     ...(s.kind === 'notes' && trackTranspose(doc, s.track)
       ? { transpose: trackTranspose(doc, s.track) }
       : {}),
-    ...(trackOf(s)?.tab ? { tab: trackOf(s)!.tab!.strings.length } : {}),
+    ...(tabOf(trackOf(s)) ? { tab: tabOf(trackOf(s))!.strings.length } : {}),
     tieIn: false,
     ...(s.id !== s.track || s.kind === 'drums' ? { staff: s.id } : {}),
     ...(s.label === null ? { label: false } : {}),

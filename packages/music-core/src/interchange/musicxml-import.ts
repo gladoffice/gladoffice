@@ -160,7 +160,10 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
             ...m,
             children: children(m, 'part').find((p) => p.attrs.id === id)?.children ?? [],
           }))
-    const { tabs, linked } = readTabs(measures)
+    const name = value(definition, 'part-name').replace(/\s+/g, ' ').trim() || id
+    const { tabs, linked } = readTabs(measures, (i, what) =>
+      reporter(name, measures[i], i)('dropped', what),
+    )
     const staves = new Set<string>(['1'])
     /** lanes by staff in order of appearance; a staff's pitched lane comes first */
     const used = new Map<string, Set<string>>()
@@ -198,7 +201,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     )
     return {
       id,
-      name: value(definition, 'part-name').replace(/\s+/g, ' ').trim() || id,
+      name,
       preset: presetForPart(definition, words),
       measures,
       staves: staffList,

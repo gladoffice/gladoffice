@@ -4,6 +4,7 @@
  * track's staff, and the string and fret each of its notes is played on.
  */
 import {
+  DRUM_PRESETS,
   eventPitches,
   timeVoice,
   tiedPitches,
@@ -52,6 +53,10 @@ const C = parseKey('C major')!
 /** An open string's name, `F#4` for a sharp whatever the key. */
 export const stringName = (pitch: number): string => pitchName(pitch, C)
 
+/** A track's tablature; a track that got a drum voice keeps it unshown. */
+export const tabOf = (track: Track | undefined): TrackTab | undefined =>
+  track && !DRUM_PRESETS.includes(track.instrument.preset) ? track.tab : undefined
+
 export const hasTabs = (doc: MusicDoc): boolean =>
   doc.tracks.some((t) => t.tab) ||
   doc.sections.some((s) =>
@@ -74,7 +79,7 @@ export interface TabNote {
 }
 
 /** The fret of a pitch on each string (1-based), undefined where it has none. */
-const fretOn = (tab: TrackTab, string: number, pitch: number): number | undefined => {
+export const fretOn = (tab: TrackTab, string: number, pitch: number): number | undefined => {
   const fret = pitch - tab.strings[string - 1]! - (tab.capo ?? 0)
   return fret >= 0 && fret <= FRETS ? fret : undefined
 }
@@ -131,14 +136,15 @@ function place(
 }
 
 /** Every note of a track with tablature, on its strings; empty for a track without. */
-export const trackTab = (doc: MusicDoc, track: Track | undefined): Map<NoteEvent, TabNote[]> =>
-  track?.tab
-    ? tabNotes(
-        doc.sections.flatMap((s) => s.bars),
-        track.id,
-        track.tab,
-      )
-    : new Map()
+export function trackTab(doc: MusicDoc, track: Track | undefined): Map<NoteEvent, TabNote[]> {
+  const tab = tabOf(track)
+  if (!track || !tab) return new Map()
+  return tabNotes(
+    doc.sections.flatMap((s) => s.bars),
+    track.id,
+    tab,
+  )
+}
 
 /** The notes of a track in these bars, one after the other, on the strings of `tab`. */
 export function tabNotes(bars: Bar[], track: string, tab: TrackTab): Map<NoteEvent, TabNote[]> {

@@ -115,6 +115,61 @@ describe('MusicXML tablature', () => {
     expect(report.filter((r) => /string|fret|missing/.test(r.what))).toEqual([])
   })
 
+  it('marks of the tab staff alone go to the notes, those with no place are reported', async () => {
+    const bend = '<bend><bend-alter>2</bend-alter></bend>'
+    let nth = 0
+    const marked = linked('', bend)
+      .replace(/<notations><technical>/g, (all) => {
+        const type = ['start', 'stop'][nth++]
+        return type
+          ? `<notations><slide type="${type}" number="1"/><slur type="${type}" number="1"/><technical>`
+          : all
+      })
+      .replace('<staff>2</staff><notations>', '<notehead>x</notehead><staff>2</staff><notations>')
+      // the notation's first note has a technical mark of its own
+      .replace(
+        '<staff>1</staff></note>',
+        '<staff>1</staff><notations><technical><fingering>1</fingering></technical></notations></note>',
+      )
+    const { doc, report } = await importMusicXml(marked)
+    const [first, second] = events(doc)
+    const kept = first!.extra!.map((x) => x.xml).join('')
+    expect(kept).toContain('<bend-alter>2</bend-alter>')
+    expect(kept).toContain('fingering')
+    expect(kept).toContain('<slide')
+    expect([first!.slur, second!.slur]).toEqual([{ start: [1] }, { end: [1] }])
+    const dropped = report.filter((r) => r.kind === 'dropped').map((r) => r.what)
+    expect(dropped).toEqual(['x notehead of the tablature'])
+
+    // a bend of the note's own stays, the other one is said to be lost
+    const own = await importMusicXml(
+      marked.replace('<fingering>1</fingering>', '<bend><bend-alter>1</bend-alter></bend>'),
+    )
+    expect(
+      events(own.doc)[0]!
+        .extra!.map((x) => x.xml)
+        .join(''),
+    ).not.toContain('>2</bend-alter>')
+    expect(own.report.map((r) => r.what)).toContain('bend of the tablature')
+  })
+
+  it('a gap both staves write moves the time on both', async () => {
+    const gap = (staff: number) =>
+      `<forward><duration>2</duration><staff>${staff}</staff></forward>`
+    const slow =
+      '<direction><direction-type><words>slow</words></direction-type><staff>2</staff></direction>'
+    const fretted = (step: string, more = '') =>
+      `<note>${more}<pitch><step>${step}</step><octave>4</octave></pitch><duration>2</duration><voice>5</voice><type>half</type><staff>2</staff></note>`
+    const { doc } = await importMusicXml(
+      linked(gap(2) + slow + fretted('C') + fretted('G', '<chord/>')).replace(
+        /<note>.*?<\/note>/,
+        gap(1),
+      ),
+    )
+    expect(doc.tracks).toHaveLength(1)
+    expect(events(doc).find((e) => e.pitch !== null)!.words).toEqual(['slow'])
+  })
+
   it('a tab staff with notes of its own is a track with tablature', async () => {
     const other =
       '<note><pitch><step>A</step><octave>2</octave></pitch><duration>4</duration><voice>5</voice><type>whole</type><staff>2</staff><notations><technical><string>6</string><fret>5</fret></technical></notations></note>'

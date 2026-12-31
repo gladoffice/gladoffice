@@ -909,8 +909,10 @@ soundLevel`.
   lowest line; the pitches as they sound), the capo and the same notes with their `<string>` and
   `<fret>` and no other mark. In a file, a staff whose first clef is `TAB` and whose notes are
   exactly those of another staff of its part (time and pitch, bar by bar) is that staff's
-  tablature and no staff of its own: one track, its strings from the tab staff, with a technical
-  mark (a hammer-on, a bend) or direction written there alone moved to the notation. Any other tab
+  tablature and no staff of its own: one track, its strings from the tab staff. A mark or direction
+  written there alone (a hammer-on, a bend, a slide, slurs when the notation has none) moves to the
+  notation; one with no place there (another bend on the note, an x notehead) is reported as
+  dropped. Any other tab
   staff is a track of its notes with tablature. Without a `staff-tuning` the strings are a
   guitar's, or a bass's with four lines. Of the strings read, a note keeps those the rule would
   not choose itself (a note struck with it may keep its own too). A `<string>` or `<fret>` of a part without a tab staff stays a kept mark, as

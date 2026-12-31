@@ -1042,12 +1042,15 @@ Clef choice sets and clears its clef`.
     free string reaches has no number and is a `tab-unplayable` warning of the check.
   - **Chosen strings.** `setNote {…, strings}` chooses a string per pitch, the note's own first,
     then its chord upwards; 0 leaves one to the rule, `null` all. A string that cannot play its
-    pitch is rejected there. The choice is the note's (`strings` in the file): it moves with it,
+    pitch, one string for two notes of the chord, and a string for a held note (it keeps the first
+    note's) are rejected there. The choice is the note's (`strings` in the file): it moves with it,
     and is passed over while the note's pitch, or a new tuning, cannot use it. A note moved in time
     on the piano roll is chosen for anew.
   - `setTrackTab {track, strings, capo?}` takes a tuning's name (`guitar`, `guitarDropD`,
     `guitarDadgad`, `bass`, `bass5`, `ukulele`, `mandolin`: `TAB_TUNINGS`) or the pitches; the
-    file keeps the pitches only. An auto track or a drum voice's is rejected.
+    file keeps the pitches only. An auto track or a drum voice's is rejected; a
+    track that gets a drum voice later keeps its tablature unshown (`tabOf`). `strings: null` takes
+    the chosen strings of the notes away too.
   - The file is a 2.2 file; a 2.1 reader opens it read-only and draws the staff alone. MusicXML
     keeps it both ways (interchange.md, Tablature); MIDI and ABC leave it out and say so.
   - Size budget: 900 lines without tests: 330 in music-core, 250 for MusicXML, 320 in the editor.

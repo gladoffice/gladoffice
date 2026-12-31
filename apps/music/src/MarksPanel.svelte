@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { ACCENT_DYNAMICS, LEVEL_DYNAMICS, type MusicDoc } from '@gladoffice/music-core'
+  import { ACCENT_DYNAMICS, LEVEL_DYNAMICS, tabOf, type MusicDoc } from '@gladoffice/music-core'
   import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   import LyricVersions from './LyricVersions.svelte'
   import type { Params } from '@gladoffice/i18n'
@@ -56,7 +56,7 @@
   const current = $derived(target ? currentMarks(target) : null)
   const off = $derived(!target)
   const tabbed = $derived(
-    !!target && !!target.doc.tracks.find((track) => track.id === target.track)?.tab,
+    !!target && !!tabOf(target.doc.tracks.find((track) => track.id === target.track)),
   )
   const onString = $derived(tabString(target, pitch))
   let word = $state('')

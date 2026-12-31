@@ -9,7 +9,10 @@ import {
   barEvents,
   eventPitches,
   sectionContexts,
+  fretOn,
   stringsFor,
+  tabOf,
+  trackTab,
   timeVoice,
   voiceEvents,
   type Dynamic,
@@ -106,24 +109,26 @@ const pitched = (target: MarkTarget) =>
   })
 
 /**
- * The one selected note (`pitch`: of a chord) on its track's tablature: null without one, or
- * without tablature.
+ * The one selected note (`pitch`: of a chord) on its track's tablature: null without one,
+ * without tablature, or for a held note, whose string is that of the note it is tied from.
  */
 export function tabString(target: MarkTarget | null, pitch?: number) {
   const track = target?.doc.tracks.find((t) => t.id === target.track)
   const at = target?.selected.length === 1 ? target.selected[0] : undefined
-  if (!target || !track?.tab || !at) return null
+  const tab = tabOf(track)
+  if (!target || !track || !tab || !at) return null
   const event = eventAt(target.doc, track.id, at)
   const pitches = event ? eventPitches(event) : []
   const index = pitch === undefined ? 0 : pitches.indexOf(pitch)
   if (!event || index < 0 || (pitches.length !== 1 && pitch === undefined)) return null
-  const { strings, capo = 0 } = track.tab
+  const notes = trackTab(target.doc, track).get(event)
+  if (notes?.[index]?.tied) return null
   return {
     /** 0: chosen by the rule */
     chosen: event.strings?.[index] ?? 0,
-    choices: stringsFor(track.tab, pitches[index]!).map((string) => ({
+    choices: stringsFor(tab, pitches[index]!).map((string) => ({
       string,
-      fret: pitches[index]! - strings[string - 1]! - capo,
+      fret: fretOn(tab, string, pitches[index]!)!,
     })),
     set: (string: number): Op[] => [
       {
@@ -133,7 +138,11 @@ export function tabString(target: MarkTarget | null, pitch?: number) {
         note: at.note,
         ...(at.voice ? { voice: at.voice } : {}),
         track: track.id,
-        strings: pitches.map((_, i) => (i === index ? string : (event.strings?.[i] ?? 0))),
+        // another note of the chord on that string gives it up
+        strings: pitches.map((_, i) => {
+          const other = event.strings?.[i] ?? 0
+          return i === index ? string : other === string || notes?.[i]?.tied ? 0 : other
+        }),
       },
     ],
   }

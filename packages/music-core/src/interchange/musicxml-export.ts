@@ -33,7 +33,7 @@ import { identificationXml } from './musicxml-meta'
 import { MAJOR_KEYS, MINOR_KEYS, soundDynamics } from './musicxml-directions'
 import { OUR_PART } from './musicxml-parts'
 import { tabStaffXml } from './musicxml-tab'
-import { tabNotes } from '../tab'
+import { tabNotes, tabOf } from '../tab'
 import { ACCEL_WORDS, RESTORE_WORDS, RIT_WORDS, writtenTempo } from './musicxml-tempo'
 import { child, readXml } from './musicxml-xml'
 import { keyName, midiOf, parseKey, spell, type KeyInfo, type Spelled } from '../theory'
@@ -498,13 +498,14 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
   const parts = doc.tracks.map((track, ti) => {
     const transpose = trackTranspose(doc, track.id)
     const bars = partBars(scoreBars, track.id, transpose)
-    const tab = track.tab && {
-      ...tabStaffXml(track.tab),
+    const strung = tabOf(track)
+    const tab = strung && {
+      ...tabStaffXml(strung),
       notes: tabNotes(
         bars.map((b) => b.bar),
         track.id,
         // the bars' pitches are the written ones here
-        { ...track.tab, strings: track.tab.strings.map((p) => p - transpose) },
+        { ...strung, strings: strung.strings.map((p) => p - transpose) },
       ),
     }
     const id = `P${ti + 1}`
