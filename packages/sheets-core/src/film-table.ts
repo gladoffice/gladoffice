@@ -42,7 +42,9 @@ const YEAR = /(?<!\d)(?:19|20|21)\d\d(?!\d)/
 function timeLike(labels: readonly string[]): boolean {
   if (labels.length < 2) return false
   if (labels.every((l) => YEAR.test(l))) return true
-  return !!recommendCharts([['', 'v'], ...labels.map((l) => [l, 1])])?.items.some(
+  // the chart code asks for three labels before it says time; two months are time here too
+  const asked = labels.length < 3 ? [...labels, ...labels] : labels
+  return !!recommendCharts([['', 'v'], ...asked.map((l) => [l, 1])])?.items.some(
     (i) => i.reason === 'time',
   )
 }
