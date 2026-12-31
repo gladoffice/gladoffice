@@ -450,7 +450,7 @@ it('the audio card counts the sound effects and links to them', async () => {
     vi.fn(async () => new Response(catalogue)),
   )
   // the number is the length of the list the Audio editor offers, not a typed-in figure
-  const { SFX } = await import('@gladoffice/music-core/sfx-ids')
+  const { SFX_IDS } = await import('@gladoffice/music-core/sfx-ids')
   const target = showHome()
   const selector = '.create-slot:has(.create-card.audio) a.card-templates'
   // the pill is there from the first paint with the library's name; the list loads once
@@ -459,13 +459,15 @@ it('the audio card counts the sound effects and links to them', async () => {
   expect(link).not.toBeNull()
   expect(link.textContent).toBe('Sound library')
   runIdle()
-  await vi.waitFor(() => expect(link.textContent).toBe(`${SFX.length.toLocaleString('en')} sounds`))
+  await vi.waitFor(() =>
+    expect(link.textContent).toBe(`${SFX_IDS.length.toLocaleString('en')} sounds`),
+  )
   expect(link.title).toBe('Open the sound library')
   expect(link.closest('.create-card')).toBeNull()
   // the locale's number format and label
   await setLanguage('de')
   flushSync()
-  expect(link.textContent).toContain(SFX.length.toLocaleString('de'))
+  expect(link.textContent).toContain(SFX_IDS.length.toLocaleString('de'))
   expect(link.textContent).not.toContain('sound effects')
 })
 

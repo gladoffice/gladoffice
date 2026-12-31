@@ -25,9 +25,7 @@ import { soundInfo } from '@gladoffice/audio-core/tags-file'
 import { InfoNotWritten, writeSoundInfo, type HowWritten } from '@gladoffice/audio-core/sound-write'
 import { checkAudio, type AudioIssueCode } from '@gladoffice/audio-core/inspect'
 import { audioOpCatalogBody } from '@gladoffice/audio-core/ops-catalog'
-import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
 import { soundGuide } from '@gladoffice/audio-core/ops-sound-guide'
-import { SFX_META } from '@gladoffice/music-core/sfx-meta'
 import { synthGuideLines } from '@gladoffice/music-core/sfx-synth'
 import { VOICES } from '@gladoffice/tts'
 import type { IssueDraft } from '../check'
@@ -196,9 +194,8 @@ let catalogCache: OpCatalog | undefined
 export function audioOpCatalog(): OpCatalog {
   catalogCache ??= withFingerprint(
     audioOpCatalogBody(
-      SFX_IDS,
       VOICES.map((v) => v.id),
-      soundGuide(SFX_META, synthGuideLines()),
+      soundGuide(synthGuideLines()),
     ),
   )
   return catalogCache

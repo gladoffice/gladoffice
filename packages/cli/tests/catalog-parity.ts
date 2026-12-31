@@ -68,6 +68,8 @@ const IN_APP_ONLY = {
     'export_video',
     // the user's own AI provider draws it; the CLI and MCP have no provider and no key
     'generate_picture',
+    // `guide audio sounds --query`, MCP guide("audio", "sounds") with query: the tool list has no room
+    'sound_search',
   ],
   // the open project's files; the CLI reads and edits any file with text_read and text_apply
   // (docs/spec/editors/code-text.md, Project folder)
@@ -76,7 +78,7 @@ const IN_APP_ONLY = {
   // the render draws with the browser's WebGL; the command line renders nothing
   model3d: ['model3d_render'],
   svg: [] as string[],
-  audio: [] as string[],
+  audio: ['sound_search'],
   subtitles: [] as string[],
 }
 /**

@@ -14,6 +14,7 @@ import type { ArtboardDocument } from '@gladoffice/artboard/types'
 import { pageHeight } from '@gladoffice/artboard/utils/pages'
 import { loadDeviceFamilies, probeDeviceFonts } from '@gladoffice/fonts/device'
 import { loadPresetPlayer } from '@gladoffice/artboard/animation/preset-player'
+import { readySounds } from '@gladoffice/artboard/sound/sounds'
 import { artboardPlayer, type Player } from '@gladoffice/artboard/animation/player'
 import { livePieces } from '@gladoffice/artboard/animation/pieces'
 import { renderPageMarkup } from '@gladoffice/artboard/export/html/render'
@@ -502,6 +503,7 @@ async function composition(
 ): Promise<{ zip: string; lossy: unknown[] }> {
   if (doc.pages.some((page) => hasChart(page.elements))) await loadChartRenderer()
   await loadPresetPlayer(doc.pages)
+  await readySounds(doc)
   const c = writeComposition(doc, {
     scene: (i, fileFor) => renderPageMarkup(doc, i, () => null, fileFor),
     fontCss,

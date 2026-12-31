@@ -53,6 +53,10 @@ const DOCS_REVIEW_GUIDE = [
   'Comments: addComment { blockId or blockIndex, text?, comment, author? } starts a thread; replyComment, resolveComment, editComment and deleteComment take the ids `docs read --comments` lists.',
 ].join('\n')
 
+/** `guide audio sounds`: the built-in sounds `query` finds, else their categories */
+const soundsGuide = async (query = '') =>
+  (await import('@gladoffice/music-core/sfx-find')).findSounds(query)
+
 /** Long guides shared by topic browsing and keyword search. */
 const LONG_GUIDES: Partial<
   Record<GuideDomain | 'viewers' | 'export', Record<string, () => string | Promise<string>>>
@@ -93,6 +97,7 @@ const LONG_GUIDES: Partial<
     recipe: () => sceneRecipeGuide('recipe'),
     gallery: () => sceneRecipeGuide('gallery'),
   },
+  audio: { sounds: () => soundsGuide() },
   pdf: { ocr: async () => (await import('../formats/pdf-ops')).PDF_OCR_GUIDE },
   viewers: { '': viewersGuide },
   export: { '': async () => (await import('./export-run')).exportGuide() },
@@ -153,6 +158,7 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
   const [domain, topic] = args.positionals
   const json = flagBool(args, 'json')
   const query = flagString(args, 'query')
+  if (domain === 'audio' && topic === 'sounds') return { summary: await soundsGuide(query) }
   if (domain === 'search' || query !== undefined) {
     const result = await search(query ?? args.positionals.slice(1).join(' '))
     return json ? result : { summary: result.summary }

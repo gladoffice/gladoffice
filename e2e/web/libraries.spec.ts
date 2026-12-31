@@ -197,6 +197,7 @@ test('a sound effects library sound inserts into a slide', async ({ page }) => {
   await frame.locator('[data-command="panel.elements.Sound effects library"]').click()
   await expect(library(page)).toHaveAttribute('data-library', 'sounds')
   await expect(page).toHaveURL(/#\/sound-lib\?insert=/)
+  await library(page).locator('[data-sound-library-search]').fill('pop')
   await library(page).locator('[data-sound="pop"] [data-sound-choose]').click()
   await expect(library(page)).toHaveCount(0)
   await expect(page.locator('.tab')).toHaveCount(1)

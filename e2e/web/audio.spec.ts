@@ -4,7 +4,7 @@
 import { writeFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { writeWav } from '../../packages/audio-core/src/wav'
-import { SFX } from '@gladoffice/music-core/sfx-ids'
+import { COMMON_SFX } from '@gladoffice/music-core/sfx-ids'
 import { fallbackFileApis, openFile, saveDownload } from './helpers'
 
 test.beforeEach(async ({ page }) => {
@@ -36,7 +36,7 @@ test('a built-in sound effect goes in as a clip and undo takes it out', async ({
   await expect(length).toContainText('Length 0:00.000')
   await root.getByRole('button', { name: 'Sound effects', exact: true }).click()
   const pop = root.getByRole('dialog', { name: 'Sound effects' })
-  await expect(pop.locator('[data-sfx]')).toHaveCount(SFX.length)
+  await expect(pop.locator('[data-sfx]')).toHaveCount(COMMON_SFX.length)
   // a preview leaves the document as it is
   await pop.getByRole('button', { name: 'Play Chime', exact: true }).click()
   await expect(root.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled()
@@ -63,7 +63,10 @@ test("Home's sound effects count opens the sound effects library", async ({ page
   await count.click()
   const sounds = page.locator('#library-dialog')
   await expect(sounds).toHaveAttribute('data-library', 'sounds')
-  await expect(sounds.locator('[data-sound]')).toHaveCount(n)
+  await expect(sounds.locator('[data-sound-library-status]')).toHaveText(
+    `${n.toLocaleString('en')} sounds`,
+  )
+  await sounds.locator('[data-sound-library-search]').fill('chime')
   await sounds.locator('[data-sound="chime"] [data-sound-choose]').click()
   await expect(sounds).toHaveCount(0)
   // one new Audio tab with the sound in it
@@ -170,7 +173,7 @@ test('audio: the Sound effects popover stays in the window on a phone', async ({
   const root = await audioEditor(page)
   await root.getByRole('button', { name: 'Sound effects', exact: true }).click()
   const pop = root.getByRole('dialog', { name: 'Sound effects' })
-  await expect(pop.locator('[data-sfx]')).toHaveCount(SFX.length)
+  await expect(pop.locator('[data-sfx]')).toHaveCount(COMMON_SFX.length)
   const box = (await pop.boundingBox())!
   expect(box.x).toBeGreaterThanOrEqual(0)
   expect(box.x + box.width).toBeLessThanOrEqual(390)
