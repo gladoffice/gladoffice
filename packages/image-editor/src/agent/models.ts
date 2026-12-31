@@ -43,7 +43,7 @@ export async function modelOp(
         'out_of_range',
       )
     const result = await env.upscale!(layer.pixels, scale)
-    // loaded on use, without the menu command (apps/web/config/shared-helpers.ts, imagePaint);
+    // loaded on use, without the menu command (apps/web/config/shared-helpers.ts, imageSize);
     // the batch's group makes its steps one
     const { upscaleSteps } = await import('../size/upscale')
     upscaleSteps(doc, layer, scale, result, label)
