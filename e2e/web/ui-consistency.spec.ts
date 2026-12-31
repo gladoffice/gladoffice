@@ -351,11 +351,11 @@ test('a format menu stays inside the viewport at phone width', async ({ page }) 
   await inside(page.locator('[data-convert-all-target] .menu-select > button'))
 })
 
-// Living Photo's panel (docs/spec/living-photo.md, 4.2), with its switch on: its controls
+// Living Photo's panel (docs/spec/living-photo.md, 4.2): its controls
 // show a pointer, and on a phone the picture it edits stays above the sheet, where the brush
 // and the horizon can reach it (the click-through of 2026-11-19 found it under the sheet).
 test.describe('Living Photo panel', () => {
-  test.skip(process.env.GLADOFFICE_FEATURE_LIVING !== 'on', 'Living Photo is off (FEATURE_LIVING)')
+  test.skip(process.env.GLADOFFICE_FEATURE_LIVING === 'off', 'Living Photo is off (FEATURE_LIVING)')
   for (const width of [1280, 390])
     test(`living photo: its controls show a pointer and the picture stays in view (${width} px)`, async ({
       page,

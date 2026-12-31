@@ -2135,8 +2135,7 @@
       "tests": [
         "packages/artboard/src/components/panels/living/LivingPanel.test.ts › the three entry points open the panel on the picture"
       ],
-      "status": "covered",
-      "note": "behind FEATURE_LIVING (off in Alpha)"
+      "status": "covered"
     },
     {
       "id": "context.Edit image in a new tab",
@@ -3720,8 +3719,7 @@
       "tests": [
         "packages/artboard/src/components/panels/living/LivingPanel.test.ts › the three entry points open the panel on the picture"
       ],
-      "status": "covered",
-      "note": "behind FEATURE_LIVING (off in Alpha)"
+      "status": "covered"
     },
     {
       "id": "toolbar.image.Edit equation",

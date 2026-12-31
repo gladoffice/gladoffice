@@ -19,7 +19,6 @@ import { styleRange } from '../text/runs'
 import { createMedia } from '../media/media'
 import { KF_MAX_LENGTH, keyframesParam } from '../animation/effects/keyframes'
 import { checkDesign } from '../agent/validate'
-import { FEATURE_LIVING } from '@gladoffice/platform/features'
 import type {
   ElementAnimation,
   GroupElement,
@@ -1420,9 +1419,7 @@ describe('Living Photo in .glad (docs/spec/living-photo.md, 2)', () => {
     expect(img.animation?.effect).toBe('living-photo')
   })
 
-  it('a document with living opens and saves unchanged with the switch off', () => {
-    // Vitest runs with FEATURE_LIVING off (its default)
-    expect(FEATURE_LIVING).toBe(false)
+  it('a document with living opens and saves unchanged', () => {
     const text = serializeDoc(livingDoc())
     expect(serializeDoc(parseGladOfficeFile(text))).toBe(text)
   })

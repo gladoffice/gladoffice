@@ -13,7 +13,7 @@ import type { ArtboardDocument, ImageElement } from '../../packages/artboard/src
 import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
-const featureLiving = process.env.GLADOFFICE_FEATURE_LIVING === 'on'
+const featureLiving = process.env.GLADOFFICE_FEATURE_LIVING !== 'off'
 test.skip(!featureLiving, 'Living Photo is off (FEATURE_LIVING)')
 test.beforeEach(({ browserName }) => {
   test.skip(browserName !== 'chromium', 'Living Photo is checked in Chromium (spec 3.2)')

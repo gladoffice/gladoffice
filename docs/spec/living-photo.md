@@ -8,9 +8,8 @@ sparkles ride the water, while the subject stays still. User-facing name: **Livi
 Photo" (Apple's name).
 
 Owner decisions, 2026-11-18, and 2026-11-19: built on the branch `beta/living-photo`
-behind the feature switch `FEATURE_LIVING`; it goes into **Alpha** (2026-11-19) with the
-switch off by default until the translations have landed and the owner has tried it, then
-a small commit turns it on. Phase 1 uses no AI model beyond the one already shipped (U²-Net,
+behind the feature switch `FEATURE_LIVING`; it goes into **Alpha** (2026-11-19), and the
+switch is on by default since 2026-12-31. Phase 1 uses no AI model beyond the one already shipped (U²-Net,
 `packages/cutout`). SegFormer and every ADE20K-trained weight are not usable (non-commercial
 licences); COCO-Stuff-trained and SA-1B-trained weights wait for the owner and are not used.
 Depth (phase 2) may only use Depth Anything V2 **Small** (Apache-2.0). Every model or data
@@ -33,11 +32,11 @@ and `poc-detect/` (horizon, sun and sky heuristics; U²-Net freeze).
   `artboard → living-photo`, never back (`bun run check:cycles`).
 - **Hosts:** the artboard editor, so Slides, Design, Website & App and Video all get it. No
   new editor kind. Docs, Sheets, PDF and the image editor are phase 2.
-- **Feature switch `FEATURE_LIVING`** (`GLADOFFICE_FEATURE_LIVING`, off unless `on`;
+- **Feature switch `FEATURE_LIVING`** (`GLADOFFICE_FEATURE_LIVING`, on unless `off`;
   architecture.md, Feature switches). Off: no entry point shows, the runtime, panel and
   analysis are not in any bundle (`tools/check-web-build.mjs` proves it), and a document
   that has `living` data still opens: the picture shows as a plain picture and the data is
-  kept on save. On (dev preview 4180, tests that set it): everything below.
+  kept on save. On (the default): everything below.
 
 ## 2. The data model
 
@@ -107,7 +106,7 @@ Acceptance (`packages/living-photo/tests/clean.test.ts`,
 `packages/artboard/src/export/gladoffice-file.test.ts`): `cleanLiving keeps a valid photo`,
 `unknown layer kinds and duplicates are dropped`, `numbers are clamped to their ranges`, `a
 mask that is not a PNG data URL or too large is dropped`, `living survives save and reopen`,
-`a document with living opens and saves unchanged with the switch off`, `the validator
+`a document with living opens and saves unchanged`, `the validator
 accepts living-photo on images only` (the `.glad` reader and the validator share the
 effect list `packages/artboard/src/template-rules/animation-effects.mjs`; the validator
 takes `living-photo` as a loop on an image only).

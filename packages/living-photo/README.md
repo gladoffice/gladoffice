@@ -5,7 +5,7 @@
 Living Photo: a still photo that moves in a seamless loop (water, clouds, glow, rays,
 sparkles, fog, a slow push), while the subject stays still. The data model, its cleaning,
 the plan, the WebGL1 runtime, its CPU reference, the analysis and the mask brush. Apache-2.0, no
-npm dependencies. Beta, behind `FEATURE_LIVING`.
+npm dependencies. On unless a build sets `GLADOFFICE_FEATURE_LIVING=off`.
 
 ## Public API
 

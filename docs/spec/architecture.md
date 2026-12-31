@@ -2683,20 +2683,20 @@ default until it is released. Four switches:
 | `FEATURE_SVG`          | `GLADOFFICE_FEATURE_SVG`          | on; `off` turns it off | the SVG editor ([svg-editor.md](svg-editor.md), Feature switch)  |
 | `FEATURE_VIDEO`        | `GLADOFFICE_FEATURE_VIDEO`        | on; `off` turns it off | new Video documents ([video.md](video.md), Feature switch)       |
 | `FEATURE_BETA_FORMATS` | `GLADOFFICE_FEATURE_BETA_FORMATS` | off; `on` turns it on  | the Beta formats in the CLI and MCP server (below, Beta formats) |
-| `FEATURE_LIVING`       | `GLADOFFICE_FEATURE_LIVING`       | off; `on` turns it on  | Living Photo ([living-photo.md](living-photo.md), 1)             |
+| `FEATURE_LIVING`       | `GLADOFFICE_FEATURE_LIVING`       | on; `off` turns it off | Living Photo ([living-photo.md](living-photo.md), 1)             |
 | none (the build's own) | `GLADOFFICE_FEATURE_OPEN_URL`     | off; `on` turns it on  | `/open?url=` ([open-api.md](open-api.md), 6)                     |
 
-- **Builds.** Alpha (the deploy, `main`): 3D off, SVG on, Video on. The dev
-  preview (port 4180) builds `next` with every switch on (`GLADOFFICE_FEATURE_3D=on`; SVG
-  and Video on by default).
+- **Builds.** Alpha (the deploy, `main`): 3D off, SVG, Video and Living Photo on. The dev
+  preview (port 4180) builds `next` with every switch on (`GLADOFFICE_FEATURE_3D=on`; the
+  others on by default).
 - **One constant per part.** `@gladoffice/platform/features` exports `FEATURE_3D`,
   `FEATURE_SVG`, `FEATURE_VIDEO` and `FEATURE_LIVING`, each read from a bare identifier
   (`__GLADOFFICE_FEATURE_3D__`, …). The web build (`apps/web/vite.config.ts`) and the CLI
   build (`packages/cli/build.mjs`) define them from the environment variables of the same
-  names. Vitest and the dev servers see no value, so each takes its default: 3D and Living
-  Photo off, SVG and Video on. A unit test that needs a switch on mocks the module
+  names. Vitest and the dev servers see no value, so each takes its default: 3D off,
+  SVG, Video and Living Photo on. A unit test that needs the other value mocks the module
   (`vi.mock('@gladoffice/platform/features', …)`, as `packages/artboard/src/model3d/controls.test.ts`
-  and `packages/artboard/src/animation/living-on.test.ts` do). Living Photo is no kind or Home
+  and `packages/artboard/src/animation/living.test.ts` do). Living Photo is no kind or Home
   card, so it is not a `FeatureSwitch` and the entry lists take no parameter for it.
 - **Workers fold at the import.** Vite emits a worker (`new Worker(new URL(…))`) for every
   module it loads, and it loads the target of an `import()` whose guard is an imported

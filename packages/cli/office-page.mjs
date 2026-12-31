@@ -117,7 +117,7 @@ export const FEATURE_DEFINES = {
     process.env.GLADOFFICE_FEATURE_BETA_FORMATS === 'on' ? 'on' : 'off',
   ),
   __GLADOFFICE_FEATURE_LIVING__: JSON.stringify(
-    process.env.GLADOFFICE_FEATURE_LIVING === 'on' ? 'on' : 'off',
+    process.env.GLADOFFICE_FEATURE_LIVING === 'off' ? 'off' : 'on',
   ),
 }
 

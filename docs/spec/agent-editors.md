@@ -146,7 +146,8 @@ budget, MCP coverage below).
   (e-book highlights, notes and bookmarks), session or view state (PDF object lock, the
   Code syntax menu, Save with note, the history folder, rename), low value or composable
   from existing ops (Docs shapes and WordArt, Distribute Rows, Sheets Consolidate, the hex
-  dump on the command line), and the switched-off 3D and Living Photo commands. Since the
+  dump on the command line), the switched-off 3D commands, and Living Photo's mask tools (they
+  paint and read the photo in the browser). Since the
   owner decision of 2026-12-09 it also holds the remaining UI-only commands (picture
   editing in Docs and Sheets, slicers, timelines, icons and equations, the video poster
   frame, Image Reselect, Magnetic lasso, Liquify and Mesh warp,
@@ -1464,7 +1465,7 @@ slide step`).
     names of the ops are read from the Animate panel's catalogue (`animation/catalogue.ts`,
     `agent/motion-catalog.ts`), never copied by hand, so a new effect reaches the agent, the
     CLI and MCP with its row. `addAnimation`/`setAnimation` take every element effect
-    (Living Photo only with its switch on) and the triggers `auto`, `click`, `loop`,
+    (Living Photo unless its switch is off) and the triggers `auto`, `click`, `loop`,
     `hover`, `scroll`: a step's trigger must be one its effect allows (`triggersOf`), and
     `loop`, `hover` and `scroll` one the document's motion category offers
     (`CATEGORY_TRIGGERS`; `auto` and `click` stay open everywhere, as before). Without a
