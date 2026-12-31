@@ -86,13 +86,15 @@ export const phones: Sfx1Module[] = [
   }),
   device('old-phone-bell', 'Old telephone bell', 'oldphone', 3.3, 'telephone, ring, bell, vintage, call', (d) => {
     // one clapper between two brass bells, struck in turn, on a hollow case
-    const low = gong(1085, 0.85)
-    const high = gong(1322, 0.8)
-    for (let k = 0; k * 0.0235 < 2; k++) {
+    const count = 86
+    for (let k = 0; k < count; k++) {
       const at = 0.008 + k * 0.0235 + d.rand(0, 0.0015)
       const force = d.rand(0.75, 1) * Math.min(1, 0.6 + k * 0.1)
-      d.ring(at, 0.3 * force, k % 2 ? high : low)
-      d.snap(at, 0.4 * force, 4200, 1, 0.0018)
+      // the clapper comes back before a bell can ring out; only its last two strokes do. Rung out
+      // each time, the strokes would melt into one steady chord
+      const free = k < count - 2 ? 0.12 : 0.85
+      d.ring(at, 0.3 * force, gong(k % 2 ? 1322 : 1085, free))
+      d.snap(at, 1.2 * force, 4200, 1, 0.0018)
       d.ring(at, 0.35 * force, board(310, 0.012))
     }
     return d.done(1.7, 0.22, 0.5, 0.5)
@@ -110,7 +112,7 @@ export const phones: Sfx1Module[] = [
     lineNoise(d, 0.02)
     return d.out
   }),
-  device('busy-tone', 'Busy tone', 'busytone', 3.2, 'telephone, engaged, line, call, beep', (d) => {
+  device('busy-tone', 'Busy tone', 'busytone', 3.3, 'telephone, engaged, line, call, beep', (d) => {
     d.under(pair(d, 480, 620, (t) => between(0, 0.38, 0.006)(t % 0.72)), 1)
     lineNoise(d, 0.025)
     return d.out
