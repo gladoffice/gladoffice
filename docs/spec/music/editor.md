@@ -565,7 +565,8 @@ inserts the clip after the selected bar instead of overwriting`.
   collapsed to its tab strip, so the score gets most of the screen; a tab, its handle
   (an expand button with `aria-expanded`) or the Marks button opens it, up to 60 % of
   the height, and the handle collapses it again. Where 60 % would leave little more than
-  the tabs, as with the piano keyboard open, it takes up to 168 px. In the status bar a
+  the tabs, as with the piano keyboard open, it takes up to 168 px, and in a window at most
+  760 px high the keys are 96 px high, not 128. In the status bar a
   long note name takes lines of its own above the key, the time and the zoom. E2E
   (`e2e/web/music-phone-listen.spec.ts`): `music phone: the Marks panel shows its note above
 the piano keyboard`.
