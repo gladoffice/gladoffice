@@ -2655,7 +2655,12 @@ list stays manual ([`docs/RELEASE.md`](../RELEASE.md) › Release checks still d
   accessibility, best practices and SEO, each the median of three runs:
   `node tools/lighthouse-pages.mjs <preview url> --runs 3 --out <dir>` prints the table and
   the audits that hold a category under 95, and exits 1 when a median is under 95
-  (`tools/tests/lighthouse-pages.test.mjs`). With `--perf-report-only`, which the full and
+  (`tools/tests/lighthouse-pages.test.mjs`). Every run sees the same local day (`MEASURED_DAY`), as
+  Home's template strip changes daily: a hard one, whose first card has a picture over its
+  whole page, larger than the subtitle and so the largest paint. When the catalogue moves
+  another template there, choose another such day (`on the day Lighthouse measures, the first
+card of the Home strip has a picture over its whole page`,
+  `packages/templates/src/shelf-core.test.ts`). With `--perf-report-only`, which the full and
   sites suites pass during Alpha, performance is printed in the table but never fails;
   accessibility, best practices and SEO still must reach 95 (`during Alpha
 --perf-report-only prints performance but only the other three fail`). Beta removes the

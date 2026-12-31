@@ -20,6 +20,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { homeCardRegistry } from '../apps/web/src/shell-registry.ts'
 import { FEATURE_3D, FEATURE_SVG, FEATURE_VIDEO } from '../packages/platform/src/features.ts'
+import { MEASURED_DAY } from '../packages/templates/scripts/shelf-core.mjs'
 
 const SHIPPED = { '3d': FEATURE_3D, svg: FEATURE_SVG, video: FEATURE_VIDEO }
 
@@ -30,6 +31,24 @@ export const PAGES = [
     .filter((card) => !('feature' in card) || SHIPPED[card.feature])
     .map((card) => [card.id, `/#/new/${card.newTypes[0][0]}`]),
 ]
+
+/** runs in the page before its scripts: the clock starts at `day` (ms) and goes on from there, as
+ * Home's template strip changes daily (docs/spec/shell.md, Home strip) */
+export function startOn(day) {
+  const Real = Date
+  const shift = day - Real.now()
+  globalThis.Date = /** @type {DateConstructor} */ (
+    class extends Real {
+      constructor(/** @type {any[]} */ ...args) {
+        super(.../** @type {[number]} */ (args.length ? args : [Real.now() + shift]))
+      }
+      static now() {
+        return Real.now() + shift
+      }
+    }
+  )
+}
+
 export const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'seo']
 export const MINIMUM = 95
 /** the LCP check's target: the median mobile LCP of every page, in seconds (owner, 2026-11-26).
@@ -214,12 +233,15 @@ async function main() {
       const measured = []
       const timed = []
       for (let n = 1; n <= runs; n++) {
-        // a fresh browser each run: no cache, service worker or storage from the last page
-        const chrome = await chromium.launch({
+        // a fresh browser each run: no cache, service worker or storage from the last page. Its
+        // own context, so that the init script reaches the tab Lighthouse opens
+        const chrome = await chromium.launchPersistentContext('', {
           executablePath,
+          viewport: null,
           args: [`--remote-debugging-port=${port}`, '--headless=new', '--no-sandbox'],
         })
         try {
+          await chrome.addInitScript(startOn, Date.parse(MEASURED_DAY))
           const result = /** @type {{ lhr: unknown, report: string }} */ (
             await lighthouse(
               base + path,
