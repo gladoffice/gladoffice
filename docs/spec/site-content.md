@@ -227,8 +227,19 @@ Drafts are of this device; the `draft` field of an article is the site's own mar
 
 ## 10. The command line
 
-`gladoffice content list|read|write <owner/repository>` with `GITHUB_TOKEN`, over the same core. No MCP
-tool: its list is at its cap (parity guard, with that reason).
+`gladoffice content` (`packages/cli/src/commands/content-run.ts`), over the same core, with the token of
+`GITHUB_TOKEN` as `publish --github` has it, and `--branch`:
+
+- `list <owner/repository>`: the collections and files with their fields; with `--collection <name>` its
+  entries, in the order the configuration gives, and with `--search` only those that have the words.
+- `read <owner/repository> <path>`: the file as it is; `--json` adds its values and `sha`, git's name of it.
+- `write <owner/repository> [<path>] --values <file|->`: JSON with the fields to change. A field left out
+  stays, `null` takes it away, `body` is the text below the front matter; a file that is a list takes the
+  whole list. Without a path, `--collection` names the new entry. It is checked as in 3, and a
+  field no one knows, a read-only one or one of another kind is refused. `--base <sha>` refuses a file that
+  changed since it was read (`stale`), `--message` is the commit's, `--dry-run` prints the file only.
+
+It has no deletion, rename or upload yet. No MCP tool: that list is at its cap.
 
 ## Tests
 
@@ -255,6 +266,7 @@ tool: its list is at its cap (parity guard, with that reason).
 - `any change of any values reads back as those values, and leaves other lines alone`
 - `a field left or made empty is not written, one the file has empty stays`
 - `a new entry starts with the defaults and today`
+- `a new file has its keys in the order of the configuration`
 
 `rich-text.test.ts`:
 
@@ -295,6 +307,14 @@ tool: its list is at its cap (parity guard, with that reason).
 - `another person’s change of another entry stays, and of the same one stops the save`
 - `an entry deleted meanwhile, and a new one whose name was taken, are conflicts too`
 
+`packages/cli/tests/content.test.ts`:
+
+- `gladoffice content lists, reads and writes entries`
+- `a new entry gets its name from the collection, or the path it is given`
+- `--dry-run shows the file and commits nothing`
+- `what cannot be written is refused, and nothing is committed`
+- `a repository without .pages.yml, and no token, are named`
+
 Of the next stage:
 
 - `Edit articles opens the repository a website was published to`
@@ -305,4 +325,3 @@ Of the next stage:
 - `the preview runs no script of the repository`
 - `the content manager works with the keyboard and at phone width`
 - `the desktop app saves through its main process, and the page never gets the token`
-- `gladoffice content lists, reads and writes entries`

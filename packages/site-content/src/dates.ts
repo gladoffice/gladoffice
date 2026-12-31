@@ -13,6 +13,11 @@ const TOKENS = {
 type Token = keyof typeof TOKENS
 const PART = /yyyy|MM|dd|HH|mm|ss|'([^']*)'|[^a-zA-Z']/g
 
+/** this device's time as `yyyy-MM-ddTHH:mm:ss` */
+export function localNow(date = new Date()): string {
+  return new Date(date.valueOf() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 19)
+}
+
 /** the form of a date field, or none when only its text can be edited: names, zones, 12 hours */
 export function dateFormat({ options }: Field): string | undefined {
   const { format, time, timezone } = options

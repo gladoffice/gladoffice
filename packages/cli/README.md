@@ -54,6 +54,14 @@ files, and `--actions` adds a GitHub Actions workflow that deploys with the repo
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (the token then needs Workflows, Read and write,
 too). A repository with other files is left alone: name a new folder in it.
 
+`gladoffice content list|read|write <owner/repository>` works on the articles of such a website, or of any
+repository with a `.pages.yml` (the format of Pages CMS), with the same `GITHUB_TOKEN`. `list` shows the
+collections, and with `--collection <name>` its entries; `read <path>` prints a file, with `--json` its
+values and `sha` too; `write <path> --values values.json` commits the fields that JSON names and leaves
+every other byte as it was. Without a path, `--collection` makes a new entry. `--base <sha>` refuses a file
+that changed since you read it, and `--dry-run` prints the file instead of committing it. The MCP server
+has no such tool.
+
 On Linux (glibc), macOS and Windows, x64 and arm64, npm also installs a small platform
 package (`@gladoffice/cli-<os>-<arch>`), when the version has one for your system, with native
 code for AVIF out, Trace image and MP3 out, the desktop app's: the same files, several times
@@ -837,7 +845,7 @@ included (a host name's lookup keeps the system's own limit); a picture that can
 `.glad` design stays a reference and is never fetched. The only other requests are the OCR
 language data from gladoffice.com (OCR, above), library templates and music from its sites when
 a command needs one (Libraries, above), the release list from GitHub and the site you name for
-`verify-site`, Cloudflare's or GitHub's API for `publish`, and, in the MCP server's remote mode, the
+`verify-site`, Cloudflare's or GitHub's API for `publish`, GitHub's for `content`, and, in the MCP server's remote mode, the
 URLs a client passes for its files.
 
 ## Path policy and audit log

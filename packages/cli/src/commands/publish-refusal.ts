@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The refusals the targets of `publish` share (docs/spec/publish-site.md, 5).
+// The refusals the targets of `publish` share (docs/spec/publish-site.md, 5), and `content`.
 import type { PublishError } from '@gladoffice/cloud-storage/site'
 import { CliError, EXIT, type ErrorHints } from '../result'
 
@@ -14,6 +14,49 @@ export const failed = (message: string, suggestion?: string) =>
     reason: 'conversion_failed',
     ...(suggestion ? { suggestion } : {}),
   })
+
+const GITHUB_TOKEN = 'GITHUB_TOKEN'
+
+export function githubToken(env: NodeJS.ProcessEnv): string {
+  const token = env[GITHUB_TOKEN]?.trim()
+  if (token) return token
+  throw usage(`the environment variable ${GITHUB_TOKEN} is not set`, {
+    reason: 'missing_argument',
+    suggestion:
+      'create a fine-grained token for this repository with Contents, Read and write, at https://github.com/settings/personal-access-tokens/new and set the variable; it is never an argument',
+  })
+}
+
+/** `permission`: what the token needs, as GitHub names it */
+export function githubRefusal(
+  error: PublishError,
+  asked: { repository: string; branch?: string | undefined; permission: string },
+): CliError {
+  const { repository, branch } = asked
+  switch (error.reason) {
+    case 'permission':
+      return usage(`the token in ${GITHUB_TOKEN} lacks a permission`, {
+        suggestion: `give it ${asked.permission} for ${repository}`,
+      })
+    case 'repository':
+      return usage(`GitHub does not show ${repository} to the token in ${GITHUB_TOKEN}`, {
+        suggestion: 'check the name, and that the token is for this repository',
+      })
+    case 'branch':
+      return usage(`${repository} has no branch ${branch}`, {
+        suggestion: 'leave --branch out for the default branch',
+      })
+    case 'protected':
+      return failed('the branch is protected', 'choose another --branch')
+    default:
+      return sharedRefusal(error, {
+        name: 'GitHub',
+        token: GITHUB_TOKEN,
+        largest: '100 MB',
+        tooMany: `${repository} has too many files`,
+      })
+  }
+}
 
 export function sharedRefusal(
   { reason, detail }: PublishError,

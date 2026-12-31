@@ -60,6 +60,7 @@
     "@gladoffice/docx-engine": "*",
     "@gladoffice/ebook": "*",
     "@gladoffice/file-parse": "*",
+    "@gladoffice/site-content": "*",
     "@gladoffice/fonts": "*",
     "@gladoffice/gladdoc": "*",
     "@gladoffice/gladformat": "*",

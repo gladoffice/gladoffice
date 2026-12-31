@@ -8,7 +8,7 @@ import { DataError, editData, readData } from './yaml-edit'
 
 export { DataError } from './yaml-edit'
 export { same, valueAt, type Data } from './data'
-export { dateFormat, readDate, writeDate } from './dates'
+export { dateFormat, localNow, readDate, writeDate } from './dates'
 
 /** what is below the front matter goes by this name */
 export const BODY = 'body'
@@ -64,9 +64,18 @@ function isDateIn(fields: Field[], path: (string | number)[]): boolean {
   return field.type === 'date'
 }
 
+/** a new file has its keys as the configuration names them, however they were filled in */
+const inOrder = (values: Data, fields: Field[]): Data => ({
+  ...Object.fromEntries(
+    fields.flatMap(({ name }) => (Object.hasOwn(values, name) ? [[name, values[name]]] : [])),
+  ),
+  ...values,
+})
+
 /** The file's text with other values; '' is a new file. Values that did not change keep their text. */
 export function writeEntry(text: string, values: unknown, { format, fields }: Shape): string {
   if (format === 'other') throw new DataError('This format is not written.')
+  if (!text && isData(values)) values = inOrder(values, fields)
   if (same(readEntry(text, { format, fields }), values)) return text
   const isDate = (path: (string | number)[]) => isDateIn(fields, path)
   if (format === 'json' || format === 'yaml')

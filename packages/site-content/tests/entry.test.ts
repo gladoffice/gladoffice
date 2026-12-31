@@ -229,3 +229,10 @@ it('a new entry starts with the defaults and today', () => {
     e: '31.12.2026',
   })
 })
+
+it('a new file has its keys in the order of the configuration', () => {
+  const content = shape('{ name: a, type: string }, { name: b, type: string }')
+  expect(writeEntry('', { body: 'Text\n', b: '2', a: '1' }, content)).toBe(
+    '---\na: "1"\nb: "2"\n---\n\nText\n',
+  )
+})

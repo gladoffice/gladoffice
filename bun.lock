@@ -774,6 +774,7 @@
         "@gladoffice/pptx-render": "*",
         "@gladoffice/scene3d-core": "*",
         "@gladoffice/sheets-core": "*",
+        "@gladoffice/site-content": "*",
         "@gladoffice/stt": "*",
         "@gladoffice/stylepick": "*",
         "@gladoffice/subtitles": "*",

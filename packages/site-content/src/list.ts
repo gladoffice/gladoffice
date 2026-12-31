@@ -13,6 +13,10 @@ export interface Row extends EntryFile {
 
 const fileName = (path: string) => path.slice(path.lastIndexOf('/') + 1)
 
+/** the file a list reads of an entry: its default language's, else the first there is */
+export const listedFile = ({ locales }: Collection, entry: EntryFile): string =>
+  (locales && entry.locales[locales.default]) || Object.values(entry.locales)[0] || entry.path
+
 /** The rows of `entries`; one whose text is not here yet, or cannot be read, has its file's name. */
 export function rowsOf(
   collection: Collection,
@@ -21,10 +25,7 @@ export function rowsOf(
 ): Row[] {
   const primary = primaryField(collection)
   return entries.map((entry) => {
-    const own = collection.locales?.default
-    const text = textOf(
-      (own && entry.locales[own]) || Object.values(entry.locales)[0] || entry.path,
-    )
+    const text = textOf(listedFile(collection, entry))
     try {
       const values = text === undefined ? undefined : readEntry(text, collection)
       const said = primary && shownValue(values, primary, collection)

@@ -1,35 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
-import { blobName } from '@gladoffice/cloud-storage/github-repo'
-import { fakeGithub, GITHUB_TOKEN } from '../../cloud-storage/tests/fake-github'
 import { ContentConflict, openContent } from '../src/repository'
+import { fakeContent, GITHUB_TOKEN } from './fake-content'
 
 const CONFIG =
   'content: [{ name: posts, type: collection, path: posts, fields: [{ name: title, type: string }] }]\n'
 const post = (title: string) => `---\ntitle: ${title}\n---\nText\n`
 
-/** GitHub with its GraphQL reads of blobs, which the shared fake has not */
 async function site(files: Record<string, string>) {
-  const github = fakeGithub('ada/bakery', { '.pages.yml': CONFIG, ...files })
-  const asked: number[] = []
-  const answers = { cut: false }
-  const fetch = (async (input: string, init?: RequestInit) => {
-    if (!String(input).endsWith('/graphql')) return github.fetch(input, init)
-    expect(new Headers(init!.headers).get('Authorization')).toBe(`Bearer ${GITHUB_TOKEN}`)
-    const { query } = JSON.parse(String(init!.body)) as { query: string }
-    const texts = new Map<string, string>()
-    for (const text of Object.values(github.files()))
-      texts.set(await blobName(new TextEncoder().encode(text)), text)
-    const found = [...query.matchAll(/(f\d+): object\(oid: "(\w+)"\)/g)]
-    asked.push(found.length)
-    const repository = Object.fromEntries(
-      found.map(([, name, sha]) => [
-        name,
-        { text: answers.cut ? texts.get(sha!)!.slice(0, 5) : texts.get(sha!) },
-      ]),
-    )
-    return Response.json({ data: { repository } })
-  }) as typeof globalThis.fetch
+  const { github, asked, answers, fetch } = fakeContent({ '.pages.yml': CONFIG, ...files })
   const content = await openContent({
     repository: 'ada/bakery',
     token: GITHUB_TOKEN,
