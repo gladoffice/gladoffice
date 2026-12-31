@@ -198,6 +198,12 @@ export const artboardOnUse: AfterOpenRule[] = [
   colorField,
 ]
 
+/** Slides' recorded talk in a .pptx (`onUseAfterOpen`; editors/design-slide-tools.md, PowerPoint) */
+export const talkOnUse: AfterOpenRule = {
+  module: /\/packages\/artboard\/src\/talk\/narration\.ts$/,
+  why: "what writes a deck's recorded talk as PowerPoint's narration, without which its .pptx save fails",
+}
+
 // Design's website parts (`onUseAfterOpen`): the idle on-use fetch and the offline copy
 export const websiteOnUse: AfterOpenRule = {
   module:
