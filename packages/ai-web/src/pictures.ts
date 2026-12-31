@@ -3,12 +3,7 @@
 // request, its answer and what went wrong. Loaded with the dialog or the assistant's first use.
 import { fromBase64 } from '@gladoffice/platform/base64'
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
-import {
-  classifyStatus,
-  PROVIDER_PROBLEMS,
-  readErrorBody,
-  type ProviderProblem,
-} from './provider-problems'
+import { classifyStatus, readErrorBody, type ProviderProblem } from './provider-problems'
 import {
   array,
   object,
@@ -44,11 +39,19 @@ const RATIOS = {
   openrouter: ['1:1', '2:3', '3:2', '4:5', '9:16', '16:9', '21:9'],
 } as const
 
+/** The makers whose API takes a number of pictures; Gemini's has none. */
+const SEVERAL: readonly Maker[] = ['openai', 'openrouter']
+export const MOST_PICTURES = 4
+
 export interface PictureRequest {
   prompt: string
   model: string
   /** width over height */
   aspect: number
+  /** how many pictures to choose from (default 1); only with a maker of `several` */
+  count?: number
+  /** a picture (PNG data URL) to change as `prompt` says */
+  image?: string
   /**
    * a fill: the picture (PNG) and its two masks of the same size, as each provider reads one:
    * the area transparent (OpenAI), or white on black (Gemini)
@@ -60,6 +63,8 @@ export interface PictureMaker {
   id: Maker
   name: string
   model: string
+  /** whether one request can ask for several pictures */
+  several: boolean
   /** the settings' generation: a change since sends nothing */
   generation: number
 }
@@ -90,6 +95,7 @@ export async function pictureMaker(): Promise<PictureMaker | null> {
     id,
     name: NAMES[id],
     model: readLocalPref(modelKey(id)) || MODELS[id],
+    several: SEVERAL.includes(id),
     generation: getAgentAccess().generation,
   }
 }
@@ -119,7 +125,7 @@ const base64Of = (dataUrl: string) => dataUrl.slice(dataUrl.indexOf(',') + 1)
 function requestOf(
   configuration: AiConfiguration,
   maker: Maker,
-  { prompt, model, aspect, fill }: PictureRequest,
+  { prompt, model, aspect, fill, image = fill?.image, count = 1 }: PictureRequest,
 ): { url: string; headers: Record<string, string>; body: Json } {
   const bearer = { authorization: `Bearer ${configuration.apiKey}` }
   if (maker === 'gemini')
@@ -131,9 +137,9 @@ function requestOf(
         store: false,
         input: [
           { type: 'text', text: prompt },
+          ...(image ? [{ type: 'image', mime_type: 'image/png', data: base64Of(image) }] : []),
           ...(fill
             ? [
-                { type: 'image', mime_type: 'image/png', data: base64Of(fill.image) },
                 {
                   type: 'image',
                   mime_type: 'image/png',
@@ -143,7 +149,8 @@ function requestOf(
               ]
             : []),
         ],
-        response_format: fill
+        // without a ratio the answer has the shape of the picture sent
+        response_format: image
           ? { type: 'image', mime_type: 'image/png' }
           : {
               type: 'image',
@@ -156,21 +163,27 @@ function requestOf(
     return {
       url: 'https://openrouter.ai/api/v1/images',
       headers: bearer,
-      body: { model, prompt, n: 1, aspect_ratio: nearestRatio(aspect, RATIOS.openrouter) },
+      body: {
+        model,
+        prompt,
+        n: count,
+        aspect_ratio: nearestRatio(aspect, RATIOS.openrouter),
+        ...(image ? { input_references: [{ type: 'image_url', image_url: { url: image } }] } : {}),
+      },
     }
   const { width, height } = openAiSize(aspect)
   return {
-    url: `https://api.openai.com/v1/images/${fill ? 'edits' : 'generations'}`,
+    url: `https://api.openai.com/v1/images/${image ? 'edits' : 'generations'}`,
     headers: bearer,
     body: {
       model,
       prompt,
-      n: 1,
+      n: count,
       size: `${width}x${height}`,
-      output_format: fill ? 'png' : 'jpeg',
-      ...(fill
-        ? { images: [{ image_url: fill.image }], mask: { image_url: fill.transparent } }
-        : {}),
+      // WebP: a changed cut-out can stay transparent, and four pictures stay small
+      output_format: fill ? 'png' : image ? 'webp' : 'jpeg',
+      ...(image ? { images: [{ image_url: image }] } : {}),
+      ...(fill ? { mask: { image_url: fill.transparent } } : {}),
     },
   }
 }
@@ -184,8 +197,21 @@ function pictureType(bytes: Uint8Array): string | null {
   return starts(0, 'RIFF') && starts(8, 'WEBP') ? 'image/webp' : null
 }
 
-/** The last picture of a Gemini answer, else `data[0]` of the two others. */
-function readPicture(maker: Maker, answer: unknown): Blob {
+function pictureOf(data: string): Blob | null {
+  try {
+    const bytes = fromBase64(data)
+    const type = pictureType(bytes)
+    return type && new Blob([bytes], { type })
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The last picture of a Gemini answer, else those in `data` of the two others: a provider may
+ * send fewer than asked for, and one that cannot be read does not lose the others.
+ */
+function readPictures(maker: Maker, answer: unknown): Blob[] {
   const json = object(answer)
   const data =
     maker === 'gemini'
@@ -195,32 +221,27 @@ function readPicture(maker: Maker, answer: unknown): Blob {
           .flatMap((step) => array(step.content).map(object))
           .filter((block) => block.type === 'image')
           .map((block) => string(block.data))
-          .at(-1)
-      : string(object(array(json.data)[0]).b64_json)
-  if (!data) throw new PictureError('no-picture')
-  let bytes: Uint8Array<ArrayBuffer>
-  try {
-    bytes = fromBase64(data)
-  } catch {
-    throw new PictureError('invalid-response')
-  }
-  const type = pictureType(bytes)
-  if (!type) throw new PictureError('invalid-response')
-  return new Blob([bytes], { type })
+          .slice(-1)
+      : array(json.data).map((item) => string(object(item).b64_json))
+  const sent = data.filter((item) => !!item)
+  if (!sent.length) throw new PictureError('no-picture')
+  const pictures = sent.map(pictureOf).filter((picture) => !!picture)
+  if (!pictures.length) throw new PictureError('invalid-response')
+  return pictures
 }
 
 const REFUSED = /moderation_blocked|content[ _]policy|safety/i
 
 /**
- * One picture from the user's provider. Rejects with a `PictureError`, or with an
- * `AbortError` once `signal` aborts.
+ * `count` pictures from the user's provider, or fewer, at least one. Rejects with a
+ * `PictureError`, or with an `AbortError` once `signal` aborts.
  */
-export async function makePicture(
+export async function makePictures(
   maker: PictureMaker,
   request: PictureRequest,
   signal: AbortSignal,
-): Promise<Blob> {
-  const picture = await withUsableConfiguration(async (configuration, changed) => {
+): Promise<Blob[]> {
+  const pictures = await withUsableConfiguration(async (configuration, changed) => {
     const access = getAgentAccess()
     if (
       !access.available ||
@@ -250,7 +271,7 @@ export async function makePicture(
           refused ? 'refused' : classifyStatus(response.status, text, maker.id !== 'openrouter'),
         )
       }
-      return readPicture(maker.id, await readProviderJson(response, stop))
+      return readPictures(maker.id, await readProviderJson(response, stop, request.count))
     } catch (error) {
       signal.throwIfAborted()
       if (changed.aborted) return null
@@ -261,20 +282,6 @@ export async function makePicture(
     }
   })
   signal.throwIfAborted()
-  if (!picture) throw new PictureError('changed')
-  return picture
-}
-
-/** The same failure for the assistant's model, in fixed English. */
-export function pictureProblemEnglish(problem: PictureProblem): string {
-  switch (problem) {
-    case 'refused':
-      return 'The provider refused this description under its content rules. Do not retry it unchanged.'
-    case 'no-picture':
-      return 'The provider sent no picture; it may have refused the description.'
-    case 'changed':
-      return 'The AI settings changed, so nothing was made.'
-    default:
-      return PROVIDER_PROBLEMS[problem]
-  }
+  if (!pictures) throw new PictureError('changed')
+  return pictures
 }

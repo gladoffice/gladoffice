@@ -2,12 +2,7 @@
 // Generate a picture (docs/spec/generated-pictures.md): the user's own provider draws it, and it
 // goes in as an uploaded picture does. This is the assistant's way and what it shares with the
 // controls' (components/generate-picture.ts); both load on first use.
-import {
-  makePicture,
-  PictureError,
-  pictureMaker,
-  pictureProblemEnglish,
-} from '@gladoffice/ai-web/pictures'
+import { pictureForAgent } from '@gladoffice/ai-web/picture-agent'
 import { imageTarget, locate } from '../agent/op-common'
 import type { AgentProgress } from '@gladoffice/platform'
 import { importImageFile } from '../export/images'
@@ -16,6 +11,7 @@ import type { ArtboardDocument, ImageElement } from '../types'
 import { GENERATED_MARK, takePicture } from '../utils/crop'
 import { createImage } from '../utils/factory'
 import { pageHeight } from '../utils/pages'
+import { shownPicture } from './shown-picture'
 
 /** alt text's limit in every format and op (design-element-fields.ts) */
 const ALT_LENGTH = 250
@@ -24,16 +20,21 @@ interface Drawn {
   src: string
   aspect: number
   prompt: string
+  /** a change of the picture that was there: the prompt is no description of it */
+  changed: boolean
   by: string
   model: string
 }
 
-/** `el` shows the picture, with alt text from its description and the mark. */
-export function takeGenerated(el: ImageElement, { src, aspect, prompt, by, model }: Drawn): void {
+/** `el` shows the picture, with the mark; alt text from its description, or kept for a change. */
+export function takeGenerated(el: ImageElement, picture: Drawn): void {
+  const { src, aspect, prompt, changed, by, model } = picture
   takePicture(el, src, aspect)
-  const letters = [...prompt.replace(/\s+/g, ' ').trim()]
-  while (letters.join('').length > ALT_LENGTH) letters.pop()
-  el.alt = letters.join('')
+  if (!changed) {
+    const letters = [...prompt.replace(/\s+/g, ' ').trim()]
+    while (letters.join('').length > ALT_LENGTH) letters.pop()
+    el.alt = letters.join('')
+  }
   el.extensions = { ...el.extensions, [GENERATED_MARK]: { by, model } }
 }
 
@@ -72,21 +73,23 @@ export async function drawForAgent(
   const frame = id === undefined ? undefined : imageTarget(store.documentNow, id)
   if (typeof frame === 'string') return { error: frame }
   if (frame?.el.equation !== undefined) return { error: `"${id}" is an equation, not a picture` }
+  const changed = input.change === true
+  if (changed && !frame?.el.src)
+    return { error: 'change needs the id of an element with a picture' }
   const { pageIndex } = store
-  // a provider takes up to minutes, and a call silent for 30 seconds is given up (agent-rpc.md)
-  const alive = setInterval(() => run.progress({ done: 0, total: 1 }), 10_000)
   try {
-    const maker = await pictureMaker()
-    if (!maker) return { error: "the user's AI provider makes no pictures" }
-    const { model, name } = maker
     const aspect = frame
       ? frame.el.width / frame.el.height
       : (SHAPES[String(input.shape)] ?? SHAPES.landscape!)
-    const request = { prompt, model, aspect }
-    const asked = JSON.stringify(request)
+    const asked = JSON.stringify([prompt, aspect, changed && frame!.el.src])
     if (unplaced?.asked !== asked) {
-      const blob = await makePicture(maker, request, run.signal)
-      const drawn = { ...(await importImageFile(blob)), prompt, by: name, model }
+      const made = await pictureForAgent(
+        async () => ({ prompt, aspect, ...(changed && { image: await shownPicture(frame!.el) }) }),
+        run,
+      )
+      if ('error' in made) return made
+      const { blob, by, model } = made
+      const drawn = { ...(await importImageFile(blob)), prompt, changed, by, model }
       unplaced = { asked, picture: drawn }
     }
     const { picture } = unplaced!
@@ -105,14 +108,7 @@ export async function drawForAgent(
         page.elements.push(made)
       },
     }
-  } catch (error) {
-    return {
-      error:
-        error instanceof PictureError
-          ? pictureProblemEnglish(error.problem)
-          : 'the picture could not be read',
-    }
-  } finally {
-    clearInterval(alive)
+  } catch {
+    return { error: 'the picture could not be read' }
   }
 }

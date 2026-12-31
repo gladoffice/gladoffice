@@ -132,6 +132,76 @@ it('the model id is remembered for its provider', async () => {
   }
 })
 
+it('one picture is the default, and several come to choose from', async () => {
+  const urls = { createObjectURL: vi.fn(), revokeObjectURL: vi.fn() }
+  let made = 0
+  urls.createObjectURL.mockImplementation(() => `blob:${++made}`)
+  Object.assign(URL, urls)
+  const PNG = (tail: string) => ({ b64_json: btoa(`\x89PNG${tail}`) })
+  const { picture } = await opened('openai')
+  expect(document.querySelector<HTMLInputElement>('[data-picture-count="1"]')!.checked).toBe(true)
+  expect($('each')!.textContent).toBe('OpenAI charges you for each picture.')
+  await type('prompt', 'a red kite')
+  await fireEvent.click(document.querySelector('[data-picture-count="4"]')!)
+  expect(fetched).not.toHaveBeenCalled()
+  // the provider sends fewer
+  fetched.mockResolvedValueOnce(json({ data: [PNG('a'), PNG('bb'), PNG('ccc')] }))
+  await press('generate')
+  await vi.waitFor(() => expect($('choice')).not.toBeNull())
+  expect(JSON.parse(String(fetched.mock.calls[0]![1].body)).n).toBe(4)
+  const offered = [...$('choice')!.querySelectorAll('button')]
+  expect(offered.map((button) => button.querySelector('img')!.alt)).toEqual([
+    'Picture 1',
+    'Picture 2',
+    'Picture 3',
+  ])
+  expect(document.activeElement).toBe(offered[0])
+  expect($('generate')).toBeNull()
+  await fireEvent.click(offered[1]!)
+  expect(await picture).toMatchObject({ prompt: 'a red kite', changed: false })
+  expect((await picture)!.blob.size).toBe(6)
+  expect(urls.revokeObjectURL.mock.calls.flat()).toEqual(['blob:1', 'blob:2', 'blob:3'])
+  expect(fetched).toHaveBeenCalledTimes(1)
+})
+
+it('a provider without a number of pictures, and a fill, offer one only', async () => {
+  const gemini = await opened('gemini')
+  expect($('each')).toBeNull()
+  await press('cancel')
+  await gemini.picture
+  const fill = await opened('openai', { aspect: 1, fill: async () => ({}) as never })
+  expect($('each')).toBeNull()
+  await press('cancel')
+  await fill.picture
+})
+
+it('the picture there is read and sent only when the user asks to change it', async () => {
+  const image = vi.fn(async () => 'data:image/png;base64,THERE')
+  const first = await opened('openai', { aspect: 1, image })
+  expect($('cost')!.textContent).not.toContain('picture that is there')
+  await type('prompt', 'a red kite')
+  fetched.mockResolvedValueOnce(answerOf('openai'))
+  await press('generate')
+  expect(await first.picture).toMatchObject({ changed: false })
+  expect(image).not.toHaveBeenCalled()
+  expect(String(fetched.mock.calls[0]![1].body)).not.toContain('THERE')
+
+  const second = await opened('openai', { aspect: 1, image })
+  await type('prompt', 'make it night')
+  await press('change')
+  expect($('cost')!.textContent).toContain('the picture that is there to OpenAI')
+  expect(image).not.toHaveBeenCalled()
+  // a picture that cannot be read sends nothing and keeps the description
+  image.mockRejectedValueOnce(new Error('tainted'))
+  await press('generate')
+  await vi.waitFor(() => expect($('failure')!.textContent).toContain('nothing was sent'))
+  expect(fetched).toHaveBeenCalledTimes(1)
+  fetched.mockResolvedValueOnce(answerOf('openai'))
+  await press('generate')
+  expect(await second.picture).toMatchObject({ prompt: 'make it night', changed: true })
+  expect(String(fetched.mock.calls[1]![1].body)).toContain('THERE')
+})
+
 it('without a provider that makes pictures no dialog opens', async () => {
   expect(await askPicture()).toBeNull()
   expect($('dialog')).toBeNull()

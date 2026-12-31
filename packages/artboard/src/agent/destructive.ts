@@ -171,7 +171,8 @@ export function destructiveDesignCall(
     case 'generate_picture': {
       // nothing is lost, but it costs the user money (docs/spec/generated-pictures.md)
       const prompt = String(input.prompt ?? '').trim()
-      return prompt ? { kind: 'generate-picture', name: prompt } : null
+      const kind = input.change === true ? 'change-picture' : 'generate-picture'
+      return prompt ? { kind, name: prompt } : null
     }
     default:
       return null

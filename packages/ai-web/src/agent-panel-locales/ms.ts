@@ -74,6 +74,8 @@ export default {
     'Hanya bahagian terkemudian pelaksanaan ini yang dibuat asal. Gunakan Buat Asal pada editor untuk selebihnya.',
   partlyUndone: 'Sebahagian dibuat asal',
   confirmUnchecked: 'Editor tidak dapat menyemak apa yang akan diubah oleh tindakan ini.',
+  confirmChangePicture:
+    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
     'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'Baca dan ubah tab lain: “{name}”',

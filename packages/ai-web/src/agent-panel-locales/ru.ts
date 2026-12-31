@@ -74,6 +74,8 @@ export default {
     'Отменена только более поздняя часть этого запуска. Остальное отмените командой «Отменить» в редакторе.',
   partlyUndone: 'Отменено частично',
   confirmUnchecked: 'Редактор не смог проверить, что изменит это действие.',
+  confirmChangePicture:
+    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
     'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'Чтение и изменение другой вкладки: «{name}»',

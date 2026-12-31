@@ -3,7 +3,7 @@
 // docs/spec/generated-pictures.md, Providers: each API's request, answer and errors.
 import { afterEach, expect, it, vi } from 'vitest'
 import {
-  makePicture,
+  makePictures,
   nearestRatio,
   openAiSize,
   PictureError,
@@ -66,8 +66,8 @@ it("each provider gets its own endpoint, one picture and the frame's shape", asy
   for (const name of NAMES) {
     const to = await maker(name)
     fetched.mockResolvedValueOnce(answerOf(name))
-    const blob = await makePicture(to, request(), never)
-    expect(blob.type).toBe('image/png')
+    const made = await makePictures(to, request(), never)
+    expect(made.map((blob) => blob.type)).toEqual(['image/png'])
     const { url, headers, body } = sent()
     if (name === 'gemini') {
       expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/interactions')
@@ -114,7 +114,7 @@ it('a fill sends the picture and the mask as each provider reads it', async () =
   }
   const openai = await maker('openai')
   fetched.mockResolvedValueOnce(answerOf('openai'))
-  await makePicture(openai, request({ fill }), never)
+  await makePictures(openai, request({ fill }), never)
   expect(sent().url).toBe('https://api.openai.com/v1/images/edits')
   expect(sent().body).toMatchObject({
     images: [{ image_url: fill.image }],
@@ -123,7 +123,7 @@ it('a fill sends the picture and the mask as each provider reads it', async () =
   })
   const gemini = await maker('gemini')
   fetched.mockResolvedValueOnce(answerOf('gemini'))
-  await makePicture(gemini, request({ fill }), never)
+  await makePictures(gemini, request({ fill }), never)
   expect(sent().body.input.slice(1)).toEqual([
     { type: 'image', mime_type: 'image/png', data: 'PICTURE' },
     {
@@ -135,8 +135,66 @@ it('a fill sends the picture and the mask as each provider reads it', async () =
   ])
   // no mask in its API: nothing is sent
   const openrouter = await maker('openrouter')
-  expect(await problemOf(makePicture(openrouter, request({ fill }), never))).toBe('changed')
+  expect(await problemOf(makePictures(openrouter, request({ fill }), never))).toBe('changed')
   expect(fetched).toHaveBeenCalledTimes(2)
+})
+
+it('a change sends the picture and no mask, and Gemini keeps its shape', async () => {
+  const image = 'data:image/png;base64,PICTURE'
+  const bodyOf = async (name: Name) => {
+    const to = await maker(name)
+    fetched.mockResolvedValueOnce(answerOf(name))
+    await makePictures(to, request({ image }), never)
+    return sent()
+  }
+  const openai = await bodyOf('openai')
+  expect(openai.url).toBe('https://api.openai.com/v1/images/edits')
+  expect(openai.body).toMatchObject({ images: [{ image_url: image }], output_format: 'webp' })
+  expect(openai.body).not.toHaveProperty('mask')
+  const gemini = await bodyOf('gemini')
+  expect(gemini.body.input).toEqual([
+    { type: 'text', text: 'a red kite' },
+    { type: 'image', mime_type: 'image/png', data: 'PICTURE' },
+  ])
+  expect(gemini.body.response_format).toEqual({ type: 'image', mime_type: 'image/png' })
+  const openrouter = await bodyOf('openrouter')
+  expect(openrouter.url).toBe('https://openrouter.ai/api/v1/images')
+  expect(openrouter.body).toMatchObject({
+    input_references: [{ type: 'image_url', image_url: { url: image } }],
+    aspect_ratio: '16:9',
+  })
+})
+
+it('several pictures are asked for in one request, and those that can be read are kept', async () => {
+  const PNG = btoa('\x89PNG\r\n\x1a\nrest')
+  for (const name of NAMES) {
+    const to = await maker(name)
+    expect(to.several, name).toBe(name !== 'gemini')
+    if (!to.several) continue
+    fetched.mockResolvedValueOnce(
+      json({
+        data: [
+          { b64_json: PNG },
+          { url: 'https://a.example/b.png' },
+          { b64_json: '%%%' },
+          { b64_json: PNG },
+        ],
+      }),
+    )
+    expect(await makePictures(to, request({ count: 4 }), never)).toHaveLength(2)
+    expect(sent().body.n).toBe(4)
+  }
+  expect(fetched).toHaveBeenCalledTimes(2)
+})
+
+it('the size an answer may have grows with the pictures asked for', async () => {
+  const to = await maker('openai')
+  const large = btoa(`\x89PNG${'\0'.repeat(9 * 1024 * 1024)}`)
+  const two = () => json({ data: [{ b64_json: large }, { b64_json: large }] })
+  fetched.mockResolvedValueOnce(two())
+  expect(await problemOf(makePictures(to, request(), never))).toBe('invalid-response')
+  fetched.mockResolvedValueOnce(two())
+  expect(await makePictures(to, request({ count: 2 }), never)).toHaveLength(2)
 })
 
 it('a refusal, a missing picture and each HTTP error have their own message', async () => {
@@ -144,7 +202,7 @@ it('a refusal, a missing picture and each HTTP error have their own message', as
   const of = (answer: Response | Error) => {
     if (answer instanceof Error) fetched.mockRejectedValueOnce(answer)
     else fetched.mockResolvedValueOnce(answer)
-    return problemOf(makePicture(to, request(), never))
+    return problemOf(makePictures(to, request(), never))
   }
   const failed = (status: number, code = 'x') =>
     of(json({ error: { code, message: code } }, status))
@@ -158,7 +216,7 @@ it('a refusal, a missing picture and each HTTP error have their own message', as
   expect(await of(new TypeError('Failed to fetch'))).toBe('unreachable')
   const gemini = await maker('gemini')
   fetched.mockResolvedValueOnce(answerOf('gemini', null))
-  expect(await problemOf(makePicture(gemini, request(), never))).toBe('no-picture')
+  expect(await problemOf(makePictures(gemini, request(), never))).toBe('no-picture')
 })
 
 it("neither the key nor the provider's text is in an error", async () => {
@@ -167,7 +225,7 @@ it("neither the key nor the provider's text is in an error", async () => {
     fetched.mockResolvedValueOnce(
       json({ error: { message: `bad ${PICTURE_KEY} a red kite` } }, status),
     )
-    const error = await makePicture(to, request(), never).catch((e: unknown) => e as Error)
+    const error = await makePictures(to, request(), never).catch((e: unknown) => e as Error)
     const text = `${String(error)} ${(error as Error).stack} ${JSON.stringify(error)}`
     expect(text).not.toContain(PICTURE_KEY)
     expect(text).not.toContain('a red kite')
@@ -178,7 +236,7 @@ it("neither the key nor the provider's text is in an error", async () => {
 it('a picture given as an address is not fetched', async () => {
   const to = await maker('openrouter')
   fetched.mockResolvedValueOnce(json({ data: [{ url: 'https://elsewhere.example/a.png' }] }))
-  expect(await problemOf(makePicture(to, request(), never))).toBe('no-picture')
+  expect(await problemOf(makePictures(to, request(), never))).toBe('no-picture')
   expect(fetched).toHaveBeenCalledTimes(1)
 })
 
@@ -191,7 +249,7 @@ it('a cancelled request is a cancellation, not a failure', async () => {
         init.signal!.addEventListener('abort', () => reject(init.signal!.reason as Error))
       }),
   )
-  const made = makePicture(to, request(), run.signal)
+  const made = makePictures(to, request(), run.signal)
   await vi.waitFor(() => expect(fetched).toHaveBeenCalled())
   run.abort()
   await expect(made).rejects.toMatchObject({ name: 'AbortError' })
@@ -200,8 +258,8 @@ it('a cancelled request is a cancellation, not a failure', async () => {
 it('a settings change after the dialog opened sends nothing', async () => {
   const to = await maker('openai')
   await maker('gemini')
-  expect(await problemOf(makePicture(to, request(), never))).toBe('changed')
+  expect(await problemOf(makePictures(to, request(), never))).toBe('changed')
   await forgetConfiguration()
-  expect(await problemOf(makePicture(to, request(), never))).toBe('changed')
+  expect(await problemOf(makePictures(to, request(), never))).toBe('changed')
   expect(fetched).not.toHaveBeenCalled()
 })
