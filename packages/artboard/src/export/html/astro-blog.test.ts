@@ -405,7 +405,7 @@ it('a site with a blog describes its articles for a content manager, and nothing
   expect(cms).toContain('default: { sort: date, order: desc }')
   expect(cms).toContain('settings:\n  content:\n    merge: true\n')
   // the same fields as the collection's schema, and the Markdown itself
-  const schema = text(files, 'src/content.config.ts').matchAll(/^    (\w+): z\./gm)
+  const schema = text(files, 'src/content.config.ts').matchAll(/^ {4}(\w+): z\./gm)
   const fields = cms.matchAll(/- \{ name: (\w+)/g)
   expect([...fields].map(([, name]) => name)).toEqual([
     ...[...schema].map(([, name]) => name),
