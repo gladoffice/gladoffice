@@ -17,7 +17,10 @@ export function fakeCloudflare() {
   const accounts = [ACCOUNT]
   const stored = new Map<string, Upload>()
   /** each Worker's files: the path and its key */
-  const scripts = new Map<string, { files: Record<string, string>; config: object; on: boolean }>()
+  const scripts = new Map<
+    string,
+    { files: Record<string, string>; config: object; on: boolean; tags: string[] | null }
+  >()
   const sessions = new Map<string, Record<string, string>>()
   /** `METHOD path` of each request, and its token */
   const log: string[] = []
@@ -52,7 +55,7 @@ export function fakeCloudflare() {
       return state.subdomain
         ? ok({ subdomain: state.subdomain })
         : no(404, 10_007, 'You do not have a workers.dev subdomain')
-    if (rest === 'scripts') return ok([...scripts.keys()].map((id) => ({ id })))
+    if (rest === 'scripts') return ok([...scripts].map(([id, { tags }]) => ({ id, tags })))
     const [, name, step] = /^scripts\/([a-z0-9-]+)(?:\/([a-z-]+))?$/.exec(rest ?? '') ?? []
     if (!name) return no(404, 7000, 'No route')
     if (step === 'assets-upload-session') {
@@ -77,12 +80,14 @@ export function fakeCloudflare() {
     }
     if (!step && method === 'PUT') {
       const sent = (await request.formData()).get('metadata') as File
-      const { assets } = JSON.parse(await sent.text()) as {
+      const { assets, tags = null } = JSON.parse(await sent.text()) as {
         assets: { jwt: string; config: object }
+        tags?: string[]
       }
       const files = assets.jwt.startsWith('end-') && sessions.get(assets.jwt)
       if (!files) return no(400, 10_304, 'Invalid assets token')
-      scripts.set(name, { files, config: assets.config, on: scripts.get(name)?.on ?? false })
+      const on = scripts.get(name)?.on ?? false
+      scripts.set(name, { files, config: assets.config, on, tags })
       return ok({ id: name })
     }
     return no(405, 7001, 'Method not allowed')

@@ -255,6 +255,8 @@ it('each refusal has its reason, and nothing is changed', async () => {
     return failure()
   }
   expect(await failure({ token: 'wrong' })).toEqual({ reason: 'token' })
+  // a slip while pasting is no lost connection
+  expect(await failure({ token: 'two\nlines' })).toEqual({ reason: 'token' })
   expect(await failure({ site: { repository: 'ada/none' } })).toEqual({ reason: 'repository' })
   expect(await failure({ site: { repository, branch: 'none' } })).toEqual({ reason: 'branch' })
   const denied = 'Resource not accessible by personal access token'

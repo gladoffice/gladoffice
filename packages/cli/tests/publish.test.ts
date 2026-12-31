@@ -84,6 +84,30 @@ it.skipIf(!browser)(
   120_000,
 )
 
+it.skipIf(!browser)(
+  'an edit saved while the site is sent stays in the file',
+  async () => {
+    const file = await design()
+    let edited = false
+    vi.stubGlobal('fetch', async (...asked: Parameters<typeof fetch>) => {
+      if (!edited) {
+        edited = true
+        const doc = await readGladFile(file)
+        doc.name = 'Edited meanwhile'
+        await writeGladFile(file, doc)
+      }
+      return cloud.fetch(...asked)
+    })
+    const done = await publish(file, '--name', 'bakery')
+    expect(done.code, done.stdout).toBe(0)
+    expect(await readGladFile(file)).toMatchObject({
+      name: 'Edited meanwhile',
+      site: { publish: { cloudflare: { ...own, address } } },
+    })
+  },
+  120_000,
+)
+
 it('the token comes from the environment only', async () => {
   const file = await design()
   const args = ['publish', file, '--cloudflare', '--name', 'bakery', '--json']

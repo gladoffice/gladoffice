@@ -62,6 +62,8 @@ interface Requests {
  * request must end in the same state when it is sent twice; a lost connection is not.
  */
 export function requester({ api, token, headers, fetch, signal, wait = sleep, refusal }: Requests) {
+  // `fetch` would refuse the header, which would look like a lost connection
+  if (!/^[\x21-\x7e]+$/.test(token)) throw new PublishError('token')
   const lost = () => new PublishError(signal?.aborted ? 'cancelled' : 'offline')
   const stopped = new Promise<void>((resolve) =>
     signal?.addEventListener('abort', () => resolve(), { once: true }),

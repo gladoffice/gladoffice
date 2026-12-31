@@ -10,6 +10,8 @@ import { hexDigest, jsonRequest, PublishError, requester } from './site'
 /** Cloudflare's limits for a free account (docs/spec/publish-site.md, 2) */
 const MAX_FILES = 20_000
 const MAX_FILE_BYTES = 25 << 20
+/** marks the Workers GladOffice made */
+const TAG = 'gladoffice'
 /** Cloudflare's codes for a token it does not know, some of which come with another status */
 const BAD_TOKEN = new Set([1000, 6003, 6111, 9109])
 
@@ -55,7 +57,10 @@ const keyOf = async (bytes: Uint8Array, type: string): Promise<string> =>
 
 /** Puts the files on the web, sending only those Cloudflare does not have. */
 export async function publishToCloudflare(options: CloudflareOptions): Promise<PublishResult> {
-  const { files, name, token, published, api = CLOUDFLARE_API } = options
+  const { name, token, published, api = CLOUDFLARE_API } = options
+  const files = new Map(options.files)
+  // the export's notes for developers, with the document's own name: not a page of the site
+  files.delete('README.md')
   if (!isSiteName(name)) throw new PublishError('name')
   if (!files.has('index.html')) throw new PublishError('empty')
   if (files.size > MAX_FILES) throw new PublishError('too-many')
@@ -101,9 +106,11 @@ export async function publishToCloudflare(options: CloudflareOptions): Promise<P
   if (!home?.subdomain) throw new PublishError('no-address')
 
   const own = published?.account === account && published.name === name
-  if (!own && !options.replace) {
-    const taken = await ask<{ id: string }[]>(`${workers}/scripts`)
-    if (taken?.some(({ id }) => id === name)) throw new PublishError('taken')
+  if (!options.replace) {
+    const scripts = await ask<{ id: string; tags?: string[] | null }[]>(`${workers}/scripts`)
+    const there = scripts?.find(({ id }) => id === name)
+    // a document may come from someone else: its word alone does not cover a Worker of another make
+    if (there && !(own && there.tags?.includes(TAG))) throw new PublishError('taken')
   }
 
   const manifest: Record<string, { hash: string; size: number }> = {}
@@ -150,7 +157,9 @@ export async function publishToCloudflare(options: CloudflareOptions): Promise<P
   }
   form.append(
     'metadata',
-    new Blob([JSON.stringify({ assets: { jwt: ended, config } })], { type: 'application/json' }),
+    new Blob([JSON.stringify({ assets: { jwt: ended, config }, tags: [TAG] })], {
+      type: 'application/json',
+    }),
   )
   const placed = (error: PublishError) => {
     error.placed = place

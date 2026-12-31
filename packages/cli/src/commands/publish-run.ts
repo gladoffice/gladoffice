@@ -15,6 +15,7 @@ import { flagBool, flagString } from '../args'
 import { designHtml } from '../exports/design'
 import { assertNotOverNewer, newNotes, readDesignFile, saveDesign } from '../formats/design'
 import { extension, isGladFolder, preflightWrite, resolveInput } from '../fs'
+import { withReads } from '../read-files'
 import type { CommandDef } from '../registry'
 import type { CliError } from '../result'
 import { publishOnGithub } from './publish-github'
@@ -51,8 +52,12 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   const keep = async (sites: PublishedSites) => {
     const publish = { ...doc.site?.publish, ...sites }
     if (JSON.stringify(publish) === JSON.stringify(doc.site?.publish)) return
-    doc.site = { ...doc.site, publish }
-    await saveDesign(path, doc, isGladFolder(path))
+    // read again: the export and the upload take minutes, and the file may be saved meanwhile
+    await withReads(async () => {
+      const now = await readDesignFile(path)
+      now.site = { ...now.site, publish: { ...now.site?.publish, ...sites } }
+      await saveDesign(path, now, isGladFolder(path))
+    })
   }
   // the file keeps where its site is: one that cannot be written is not published
   const writable = async () => {

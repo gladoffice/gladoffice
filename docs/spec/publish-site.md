@@ -62,7 +62,8 @@ A failure is said in the dialog and the fields stay for another try:
 
 `publishToCloudflare` (`packages/cloud-storage/src/cloudflare-site.ts`), one for the desktop app and the
 CLI; `fetch` is passed in, and it uses nothing of a page or of Node. The files are those of the
-Website folder export (editors/website-app.md, Export), unzipped; there is no second renderer. The
+Website folder export (editors/website-app.md, Export), unzipped, without its
+README.md (notes for developers, with the document's name); there is no second renderer. The
 export's paths are relative, so the pages work at the root of the address.
 
 Cloudflare's direct upload of static assets (developers.cloudflare.com, Workers › Static Assets ›
@@ -71,18 +72,21 @@ Direct Uploads, read 2026-12-31), all below `https://api.cloudflare.com/client/v
 1. `GET /accounts` for the account, unless it is given: the document's own when the token reaches
    it, else the only one; several are refused (`accounts`).
 2. `GET …/workers/subdomain`: the account's part of the address. It is never made for the user.
-3. `GET …/workers/scripts`: a Worker of that name which this document did not publish is not
-   written over (`taken`). Skipped for the document's own.
+3. `GET …/workers/scripts`, each time: a Worker of that name is written over only if this document
+   published it and it carries the tag `gladoffice`; else `taken`. A document may come from someone
+   else, so its word alone is not enough.
 4. `POST …/workers/scripts/<name>/assets-upload-session` with every path, its size and its key (the
    first 32 hex digits of the SHA-256 of content and media type). Cloudflare answers which keys it
    lacks.
 5. `POST …/workers/assets/upload?base64=true` for each group of missing files.
-6. `PUT …/workers/scripts/<name>` with the assets alone: no code, no binding. `404.html` is the page
+6. `PUT …/workers/scripts/<name>` with the assets alone: no code, no binding, tagged
+   `gladoffice`. `404.html` is the page
    not found when the site has one.
 7. `POST …/workers/scripts/<name>/subdomain`: the workers.dev address on, preview addresses off.
 
 - A 429 or 5xx is asked again, four times in all, after 1, 2 and 4 seconds. A lost connection is
-  not. Cancel stops the request that runs.
+  not. Cancel stops the request that runs, or the pause. A token with a character no header takes is
+  `token` before any request.
 - **Limits**, checked before the first request: 20,000 files and 25 MiB a file (a free account's).
   The name is one label of an address: `a–z`, `0–9` and `-` inside, at most 63 characters.
 - The token is in the `Authorization` header and nowhere else: not in an address, an error or a log.
@@ -122,7 +126,8 @@ A malformed value is dropped on reading. The field is minor 1 of the format: a f
 folder as `convert --to html` does (with a local browser) and prints the address. The token comes only from the
 environment, `CLOUDFLARE_API_TOKEN`: an argument would stay in the shell's history. `--name` may be
 left out for a document that was published before. `--replace` writes over a Worker the document did
-not publish. The document's `site.publish` is written back into the file.
+not publish. The document's `site.publish` is written back into the file, which is read
+again for it: an edit saved during the upload stays.
 
 `gladoffice publish <file.glad> --github <owner/repository> [--branch] [--folder] [--astro]
 [--actions] [--replace]` makes the commit of part 7 with the token of `GITHUB_TOKEN` and prints the
@@ -136,7 +141,9 @@ The MCP server does not offer it: a public act needs a person (parity guard, `no
 Written from its documentation, with no request to the real service: whether listing accounts needs
 Account Settings, Read (its reference names no permission), and what the API answers for an account
 without a workers.dev address. The endpoints of steps 4 to 7 are those of the current direct-upload
-guide, although the API reference marks the script endpoints as older ones.
+guide, although the API reference marks the script endpoints as older ones. The tag is documented for
+step 6 and for the list; if the service dropped it for a Worker of files alone, a second publish would
+say `taken`. Static assets do not answer Range requests, which may keep Safari from playing a video.
 
 ## 7. A GitHub repository
 
@@ -206,6 +213,8 @@ the Workflows permission, the first commit of an empty repository, and Cloudflar
 - `publishing again sends only the changed files, to the same address`
 - `a file that is gone from the site is gone from the web, and 404.html is used`
 - `a Worker this document did not publish is not written over without a word`
+- `a document’s word alone does not write over a Worker GladOffice did not make`
+- `the export’s notes for developers stay off the web`
 - `the account is the one named, the document’s, or the only one`
 - `each refusal has its reason, and nothing is made`
 - `what cannot be published is refused before any request`
@@ -273,6 +282,7 @@ Cloudflare`, and `e2e/web/publish-github.spec.ts` `the web app publishes a websi
 - `publishing again needs no name and sends only what changed`
 - `the token comes from the environment only`
 - `a Worker the document did not publish needs --replace`
+- `an edit saved while the site is sent stays in the file`
 
 `e2e/web/publish-site.spec.ts` (the dialog in a browser, the main process played by the test):
 `a website is published from the Export dialog`.
