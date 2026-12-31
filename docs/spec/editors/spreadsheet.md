@@ -1701,8 +1701,9 @@ MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
       `a_worksheet_without_sheet_data_is_an_error_not_an_empty_sheet`.
     - XLS and XLSB keep the workbook date system, including for times and formula results.
       XLSB future functions keep their Excel names, including nested calls. An unreadable
-      call leaves the stored result. Acceptance: `binary_workbooks_keep_the_1904_epoch`,
-      `xlsb_future_functions_and_stored_values`.
+      call leaves the stored result. A time of day and a duration of an XLSB show as such, not as
+      dates; its other number formats are not read. Acceptance: `binary_workbooks_keep_the_1904_epoch`,
+      `xlsb_future_functions_and_stored_values`, `a_time_and_a_duration_of_an_xlsb_are_no_dates`.
     - Formulas and dates the converter carries over (2026-11-19, found by the Sheets
       corpus; `convert_formula.rs`). An ods formula is OpenFormula (`of:=[.A1]*3`,
       `;` between arguments, `[$'Sheet'.A1:.B2]`, `{1;2|3;4}`); it is written in Excel
@@ -3186,7 +3187,8 @@ they are small`.
   (`univer-sync/file-lines.ts`). A save leaves `zeroHeight`, gives a shown or an inserted row an
   element of its own, and hides the element it must make for a cell written into a hidden row.
   Rows a paste adds past the grid's end are growth, not inserted ones: they are hidden like the
-  rows below, there and in the save, and a copied sheet grows as its source does. Unhide reaches
+  rows below, there and in the save, and a copied sheet grows as its source does. Rows a person
+  inserts there are shown. Unhide reaches
   the rows the grid has, so the rows below stay hidden. Rows with their own element keep
   their visibility and height beyond the declared dimension, even without cells. The editor
   and CLI use the existing worksheet scan to find them. On sheets with a trusted
@@ -3200,6 +3202,7 @@ they are small`.
   `a final height marker leaves the grid and earlier hidden rows unchanged`,
   `a sheet that hides the rows it does not name keeps them hidden`,
   `rows a paste adds past the end of the grid are hidden as the rows below, there and in the save`,
+  `a row inserted below the last row of the grid is shown, there and in the save`,
   `a copied sheet hides the rows its grid grows by as its source does`,
   `hidden rows with an element, and hidden columns past the grid, stay hidden`.
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
@@ -3430,6 +3433,9 @@ until the cell is edited`. The fallback that calculates a large workbook without
   says why in the picker. Acceptance:
   - `Find and Replace steps through matches, lists them and replaces from the Replace tab`,
   - `Find and Replace registers its panel with Univer only while revealed`,
+  - The Format pane goes to the chart that is selected, and closes when none is; what was typed in
+    it before is the earlier chart's: `the open Format pane follows the selected chart` (unit and
+    E2E, `sheets.spec.ts`),
   - `the Watch Window lists watched cells and refreshes their values`,
   - `a slicer toggles members, selects all and is removed from its panel`,
   - `a timeline selects a month and Shift extends the range`,
@@ -4135,6 +4141,8 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
     ranges are read. `[#This Row]` becomes the engine's own reference to a row, of a table as
     wide as the sheet, as the engine alone knows the row it computes for; in a row above or below
     the table's data it is `#VALUE!`.
+  - The text an `INDIRECT` gets is read the same way (`INDIRECT("Items[Cost]")`), but for
+    `[#This Row]`; a formula of the file with an `INDIRECT` stays held.
   - A table's name alone is its data (`ROWS(Items)`), also in a defined name and in the headless engine. A variable
     of a `LET` or `LAMBDA` or a defined name goes before the table of that name.
   - A column without its table (`[@Cost]`, `SUM([Cost])`) is read in the table's own cells alone,
@@ -4168,6 +4176,7 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
     `make a total of the column alone in the totals row, typed and from the file`,
     `without a table are text outside one and on a copied sheet, and a defined name goes before a table`,
     `follow a renamed column, a renamed sheet and a table dragged whole`,
+    `in the text of an INDIRECT are read, and follow the table`,
     `to a deleted sheet or column are #REF!, on the screen and in the file, until an Undo`,
     `to a table made here and deleted by the assistant are #REF! in the file, its name alone too`,
     `to a table made here and deleted with its rows are #REF! in the file, its name alone too`,

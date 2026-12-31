@@ -43,7 +43,7 @@ import {
   formatSheetQualifier,
 } from '@gladoffice/xlsx-gateway/glad/sheet-references'
 import { fileNames, INDEX_AS_RANGE_END, RELATIVE_NAME } from './formula-parser'
-import { expandTables } from './table-references'
+import { ANY_TABLE, expandTables } from './table-references'
 import type { UniverRuntime } from './univer-state'
 
 export interface SequenceNodeLike {
@@ -344,7 +344,10 @@ function wrapTreeBuilder(lexer: LexerTreeBuilder): () => void {
     const used = new Set<string>()
     const names = param as NameParam | undefined
     const isName = (name: string) => !!names?.getValueByName(names.unitId, name)
-    const read = (text: string) => constantsApart(expandTables(text, used, isName))
+    const read = (text: string) => {
+      if (/(?<![\p{L}\p{N}_.])INDIRECT\s*\(/iu.test(text)) used.add(ANY_TABLE)
+      return constantsApart(expandTables(text, used, isName))
+    }
     const dirty = names?.getDirtyDefinedNameMap()[names.unitId]
     const node = original.call(
       this,

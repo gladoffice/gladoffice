@@ -883,6 +883,8 @@ export default {
   hiddenDataRemove: 'Удалить',
   hiddenDataRemoved:
     'Скрытые данные удалены. Документ открыт заново, поэтому отменять можно только новые действия.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Не удалось проверить документ: {error}',
   hiddenDataChanged:
     'Во время удаления скрытых данных документ изменился, поэтому ничего не удалено. Повторите попытку.',

@@ -181,7 +181,7 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
                   value: null,
                   formula: offsetFormulaRefs(cell.formula, row - sourceRow, column - sourceColumn),
                 }
-              : { value: cell.value }
+              : { value: cell.value, error: cell.error }
             const address = formatAddress(row, column)
             const before = targetBefore.cells[address] ?? { value: null }
             cellChanges.push({ sheetId: targetBefore.id, address, before, after })
@@ -220,10 +220,10 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
             const cell = sourceSheet.cells[formatAddress(row, column)] ?? { value: null }
             const after: CellState =
               operation.filterColumn !== undefined
-                ? { value: cell.value }
+                ? { value: cell.value, error: cell.error }
                 : cell.formula
                   ? { value: null, formula: offsetFormulaRefs(cell.formula, rowDelta, columnDelta) }
-                  : { value: cell.value }
+                  : { value: cell.value, error: cell.error }
             const address = formatAddress(target.startRow + targetOffset, column + columnDelta)
             const before = targetBefore.cells[address] ?? { value: null }
             cellChanges.push({ sheetId: targetBefore.id, address, before, after })

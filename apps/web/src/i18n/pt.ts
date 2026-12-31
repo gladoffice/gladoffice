@@ -881,6 +881,8 @@ export default {
   hiddenDataRemove: 'Remover',
   hiddenDataRemoved:
     'Dados ocultos removidos. O documento foi reaberto e o histórico do comando Desfazer foi reiniciado.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Não foi possível inspecionar o documento: {error}',
   hiddenDataChanged:
     'O documento mudou durante a remoção dos dados ocultos, por isso nada foi removido. Tente novamente.',

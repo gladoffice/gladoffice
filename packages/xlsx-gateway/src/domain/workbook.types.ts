@@ -22,6 +22,8 @@ export type CellScalar = string | number | boolean | null
 
 export interface CellState {
   readonly value: CellScalar
+  /** `value` is the name of an error (`#N/A`), not a text that reads like one */
+  readonly error?: boolean | undefined
   readonly formula?: string | undefined
   /** the formula fills more cells than its own; unset, its text decides */
   readonly spills?: boolean | undefined

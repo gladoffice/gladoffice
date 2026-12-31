@@ -885,6 +885,8 @@ export default {
   hiddenDataRemove: 'Rimuovi',
   hiddenDataRemoved:
     'Dati nascosti rimossi. La riapertura del documento ha azzerato la cronologia del comando Annulla.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Impossibile controllare il documento: {error}',
   hiddenDataChanged:
     'Il documento è cambiato durante la rimozione dei dati nascosti, quindi non è stato rimosso nulla. Riprova.',

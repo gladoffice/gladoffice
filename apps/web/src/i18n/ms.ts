@@ -873,6 +873,8 @@ export default {
   hiddenDataRemove: 'Alih keluar',
   hiddenDataRemoved:
     'Data tersembunyi telah dialih keluar dan dokumen dibuka semula. Buat asal hanya boleh digunakan untuk perubahan baharu.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Tidak dapat memeriksa dokumen: {error}',
   hiddenDataChanged:
     'Dokumen berubah semasa data tersembunyi sedang dialih keluar, jadi tiada data dialih keluar. Cuba lagi.',
