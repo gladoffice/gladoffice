@@ -59,8 +59,7 @@ five means that no such feature was found in their README, release notes or prod
 
 Fly-through is GladOffice's name for a continuous camera behind a whole deck or website page:
 every slide (or section) is a camera stop and going to the next one moves the camera. Its kinds
-are Platformer, 3D model, Depth road, 3D space and 2D canvas, with Fixed camera in progress
-(Alpha); the spec is `docs/spec/fly-through.md`. In the Fly-through rows "No" means that we
+are Platformer, 3D model, Depth road, 3D space, 2D canvas and Fixed camera; the spec is `docs/spec/fly-through.md`. In the Fly-through rows "No" means that we
 found no such feature in the product's own help or documentation on 2026-11-28; add-ins, plug-ins
 and custom code are not counted.
 

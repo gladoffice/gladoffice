@@ -6,11 +6,9 @@ Updated 2026-12-31. Read this file, then `AGENTS.md`, `docs/spec/README.md` and
 `TODO.md` (open work and owner decisions). This file holds what the code cannot tell
 you: the state, the owner's decisions and the reasons behind the larger subsystems.
 
-History lives in git, not here. The handover as it stood before this rewrite, with
-the Codex/Dot verification receipts, cloud integration logs and runbooks, is in the
-tag `archive/ledger-20261011` (`git show archive/ledger-20261011:docs/HANDOVER.md`);
-the Codex/Dot prompts, reports and raw evidence are in the tag `archive/handoff`;
-the React web app before the re-shell is the tag `legacy-web-v0`.
+History lives in git, not here. What is older than the public history (the old ledgers, tags
+`archive/*`, and the React web app before the re-shell, tag `legacy-web-v0`) is only in the old
+private repository.
 
 ## 1. State
 
@@ -49,8 +47,6 @@ Linux, Windows and macOS, and, for its cores, the `gladoffice` command line and 
   breaks some pages elsewhere than Word; Linux WebKit has no HTML clipboard, no MediaStream and
   no offline navigation in Playwright; CPU-heavy unit tests can time out under high load.
 
-The old ledgers are in the tags `archive/ledger-20261011` and `archive/ledger-20261025`.
-
 ## 2. Owner decisions
 
 The full list is in `docs/spec/README.md` → "Decided by the user". The ones that
@@ -70,7 +66,7 @@ shape daily work:
   the converter come from our own origin; templates from our own template site,
   `tmpl0.gladoffice.com` (2026-10-13, `docs/spec/architecture.md` → Templates). The other
   requests are the user's own: their AI provider, an embed they preview, a PDF timestamp server
-  they name, and the desktop app's update check. The exact list is the rule in `AGENTS.md`.
+  they name, and the desktop app's update check.
 - **Theme** has two states and the first visit follows the system. **21 languages**,
   switched live. Most templates carry English, French, Spanish, Chinese, Japanese and Korean text.
 - **Packaging:** web and PWA, the style site, the Help site and the developer docs as four
@@ -297,9 +293,10 @@ is not in the stores yet (§1). Specs: `docs/spec/browser-bridge.md`,
 
 `.glad` (Design, Slides, Website & App, Video), `.gladdoc`, `.gladsheet`, `.gladaudio`,
 `.gladsound` and `.gladmusic` are described for other programs in `docs/format/`, with a changelog;
-`.gladimage` in `docs/spec/gladimage.md`. The rules they share: text that git can compare, one canonical way to write a document,
-fields and entries a reader does not know are kept, and a newer major version is refused
-(`packages/gladformat`). After Alpha only compatible changes are allowed.
+`.gladimage` in `docs/spec/gladimage.md`. The rules they share (`packages/gladformat`): text that git
+can compare and one canonical way to write a document; unknown fields are refused, except under
+`extensions` (and in `.gladsound`, which keeps them); unknown names from growing lists are kept; a
+newer minor version opens read-only, and a newer major version is refused. After Alpha only compatible changes are allowed.
 
 ### 3.14 Open in GladOffice from other sites
 

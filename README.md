@@ -62,8 +62,8 @@ DOCX).
 - **Batch convert** converts many files at once, to one format for all or a format per
   type, and can run a saved recipe of steps on each.
 - **Version history**: every save keeps a local copy (the last 20 of each document); File ›
-  Version history… previews or restores one, and in Document and PDF compares it with the
-  current file.
+  Version history… previews or restores one, and in Document, PDF and Code & Text compares it with
+  the current file.
 - **Commands** (Ctrl+K, ⌘K on a Mac) reaches new documents, open, save, tabs, theme and
   language from the keyboard, and the interface works without a mouse (a skip link, F6
   between the top bar and the editor, Tab order, Escape).
@@ -182,7 +182,7 @@ The desktop app adds:
   of yours
 - offline use: opening, editing, converting older formats, text recognition and Remove
   background work without a network. Templates, the image library, GladOffice fonts, spelling
-  dictionaries and the Smart Denoise model load from our sites when first used, or all at
+  dictionaries, the Smart Denoise model and the speech to text models load from our sites when first used, or all at
   once with Settings › **Download for offline use**
 
 How to check a download: [docs/spec/desktop.md](docs/spec/desktop.md#verifying-a-download).
