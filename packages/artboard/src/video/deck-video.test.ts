@@ -52,6 +52,33 @@ describe('a deck as a video', () => {
     expect(moving.pages[1]!.transition).toBeUndefined()
   })
 
+  it('a deck of hidden slides is still a video, and a very short slide a scene', () => {
+    expect(deckVideo(deck(slide([say('One')], { hidden: true }))).pages).toHaveLength(1)
+    const short = slide([say('One')], { advanceAfter: 300 })
+    expect(deckVideo(deck(short, slide([say('Two')]))).pages).toHaveLength(2)
+  })
+
+  it('a text that comes late stays long enough to read', () => {
+    const late = {
+      ...say('word '.repeat(30).trim()),
+      animation: { effect: 'fade', trigger: 'auto', order: 0, delay: 6000, duration: 800 },
+    } as CanvasElement
+    expect(deckVideo(deck(slide([late]))).pages[0]!.advanceAfter).toBeGreaterThan(14_000)
+  })
+
+  it('the notes along a timeline are kept when asked', () => {
+    const timeline = {
+      length: 4000,
+      segments: [
+        { start: 0, notes: 'First' },
+        { start: 2000, notes: 'Then' },
+      ],
+    }
+    const source = deck(slide([say('One')], { timeline }))
+    expect(deckVideo(source, true).pages[0]!.notes).toBe('First\n\nThen')
+    expect(JSON.stringify(deckVideo(source))).not.toContain('First')
+  })
+
   it("keeps a slide's own time, and its notes only when asked", () => {
     const source = deck(slide([say('One')], { advanceAfter: 9000, notes: 'Breathe' }))
     expect(deckVideo(source).pages[0]).toMatchObject({ advanceAfter: 9000 })

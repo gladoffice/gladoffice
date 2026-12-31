@@ -15,6 +15,11 @@ it('for a website the whole text stands, however long and deep', () => {
   expect(slides[1]!.notes).toBeUndefined()
 })
 
+it("for a website a small table keeps its columns' names", () => {
+  const table = '# Plan\n\n## Profit\n\n| City | EUR |\n| --- | --- |\n| Oslo | 120 |'
+  expect(JSON.stringify(outlineContent(table, 'plan', true)!.slides)).toContain('EUR: 120')
+})
+
 describe('a document as a deck', () => {
   it('headings become slides, lists bullets, short subsections cards', () => {
     expect(

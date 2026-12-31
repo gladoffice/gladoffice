@@ -53,6 +53,52 @@ describe('a deck as a website', () => {
     ])
   })
 
+  it('a large number near the edge is content, not the page number', () => {
+    const big = say('12', 100, { x: 1170, fontSize: 258, height: 310 })
+    expect(said(deckSite(deck(cover, slide([title('Room'), big]))))).toContain('12')
+  })
+
+  it('what only looks like furniture stays: a status said on every slide, a title in signs, a share', () => {
+    const city = (name: string) => slide([title(name), say('Pending approval', 500)])
+    const site = deckSite(
+      deck(
+        cover,
+        ...['Paris', 'Oslo', 'Rome'].map(city),
+        slide([say('第1章', 60), say('90%', 40)]),
+      ),
+    )
+    expect(said(site).filter((t) => t === 'Pending approval')).toHaveLength(3)
+    expect(said(site)).toEqual(expect.arrayContaining(['第1章', '90%']))
+  })
+
+  it('a picture under its caption stays, and nothing is said twice', () => {
+    const photo = createImage({ src: SRC, x: 100, y: 300, width: 800, height: 500 })
+    const captioned = deckSite(deck(cover, slide([title('Quay'), photo, say('At dawn', 700)])))
+    expect(all(captioned.pages[0]!.elements).filter((el) => el.type === 'image')).toHaveLength(1)
+    const about = (name: string, x: number) =>
+      createGroup({
+        x,
+        y: 200,
+        width: 700,
+        height: 300,
+        children: [say(name, 0, { fontSize: 60 }), say(`About ${name}`, 120)],
+      })
+    const pair = said(deckSite(deck(cover, slide([about('Paris', 100), about('London', 900)]))))
+    for (const text of ['Paris', 'About Paris', 'London', 'About London'])
+      expect(pair.filter((t) => t === text)).toHaveLength(1)
+  })
+
+  it('words linked to one slide lead to its section', () => {
+    const who = slide([title('Who')])
+    const text = say('See details', 400, {
+      paragraphs: [{ runs: [{ text: 'See ' }, { text: 'details', href: `page:${who.id}` }] }],
+    } as Partial<TextElement>)
+    const site = deckSite(deck(cover, slide([title('Why'), text]), who))
+    const linked = texts(site).find((el) => el.text === 'See details')!
+    expect(linked.link).toEqual({ page: site.pages[0]!.id, element: sections(site).at(-1)!.id })
+    expect(JSON.stringify(linked.paragraphs)).not.toContain('page:')
+  })
+
   it('leaves out hidden slides, page numbers, running footers and decoration', () => {
     const foot = () => [say('Acme 2026', 1010), say('03', 1010, { x: 1700, width: 60 })]
     const site = deckSite(

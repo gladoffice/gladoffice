@@ -4,6 +4,7 @@
 // without its decoration.
 import type { PageRole } from '../roles'
 import type {
+  ArtboardDocument,
   CanvasElement,
   Fill,
   GroupElement,
@@ -77,6 +78,23 @@ export function isDrawing(el: GroupElement): boolean {
 const holds = (el: CanvasElement, type: string): boolean =>
   el.type === type || (el.type === 'group' && el.children.some((c) => holds(c, type)))
 
+/** The slides to turn, as copies: the shown ones, or all when none is; `notes` keeps the notes. */
+export function shownPages(deck: ArtboardDocument, notes: boolean): Page[] {
+  const shown = deck.pages.filter((page) => !page.hidden)
+  return structuredClone(shown.length ? shown : deck.pages).map((page) => {
+    delete page.hidden
+    const said = [page.notes, ...(page.timeline?.segments.map((s) => s.notes) ?? [])]
+    delete page.notes
+    for (const segment of page.timeline?.segments ?? []) delete segment.notes
+    const all = said.filter(Boolean).join('\n\n')
+    if (notes && all) page.notes = all
+    return page
+  })
+}
+
+/** where running headers, footers and page numbers stand */
+const atEdge = (b: Box, height: number) => b.y < height * 0.1 || bottom(b) > height * 0.9
+
 /** What one slide says and shows, without its decoration. */
 export function readSlide(
   page: Page,
@@ -113,31 +131,39 @@ export function readSlide(
       }
       if (el.type === 'group' && !isDrawing(el)) {
         const item: Content = { body: [], panels: [] }
-        if (into === slide && isItem(el, els)) visit(el.children, at.x, at.y, item)
+        const own = into === slide && isItem(el, els)
+        visit(el.children, at.x, at.y, own ? item : into)
         if (item.body.length > 1) {
           slide.items.set(el.id, item)
           slide.body.push(at)
-        } else visit(el.children, at.x, at.y, into)
+        } else {
+          into.body.push(...item.body)
+          into.panels.push(...item.panels)
+        }
         continue
       }
       if (el.master || el.deco) continue
       if (el.type === 'text') {
         const text = words(el.text)
         const role = el.role ?? roleOf.get(el)
-        const edge = at.y < size.height * 0.1 || bottom(at) > size.height * 0.9
+        const edge = atEdge(at, size.height)
         if (
           el.footer ||
           el.field ||
           roles.copies.has(el) ||
           ['page-number', 'blank', 'nav'].includes(role ?? '') ||
           !/[\p{L}\p{N}]/u.test(text) ||
-          (edge && /^\W*\d{1,3}(\s*[/|–-]\s*\d{1,3})?\W*$/.test(text)) ||
-          (role !== 'title' && repeated.has(text))
+          (edge &&
+            el.fontSize < size.height * 0.04 &&
+            /^[^\p{L}\p{N}%]*\d{1,3}(\s*[/|–-]\s*\d{1,3})?[^\p{L}\p{N}%]*$/u.test(text)) ||
+          (edge && role !== 'title' && repeated.has(text))
         )
           continue
         const part =
           role === 'title' || role === 'eyebrow' || role === 'subtitle' ? role : undefined
-        if (part && !slide.head[part]) slide.head[part] = at as TextElement
+        // an entry of a list keeps its own heading
+        if (part && !slide.head[part] && (into === slide || el.role === part))
+          slide.head[part] = at as TextElement
         else into.body.push(role ? ({ ...at, role } as TextElement) : at)
       } else if (el.type === 'image') {
         if (!el.src) continue
@@ -231,16 +257,21 @@ function inOneLine(slide: Slide) {
 }
 
 /** The texts most slides repeat: a running header or footer. */
-export function repeatedTexts(pages: Page[]): Set<string> {
+export function repeatedTexts(pages: Page[], height: number): Set<string> {
   const seen = new Map<string, number>()
   for (const page of pages) {
     const own = new Set<string>()
-    const visit = (els: CanvasElement[]) => {
+    const visit = (els: CanvasElement[], dy: number) => {
       for (const el of els)
-        if (el.type === 'group') visit(el.children)
-        else if (el.type === 'text' && words(el.text).length <= 80) own.add(words(el.text))
+        if (el.type === 'group') visit(el.children, dy + el.y)
+        else if (
+          el.type === 'text' &&
+          words(el.text).length <= 80 &&
+          atEdge({ ...el, y: dy + el.y }, height)
+        )
+          own.add(words(el.text))
     }
-    visit(page.elements)
+    visit(page.elements, 0)
     for (const text of own) seen.set(text, (seen.get(text) ?? 0) + 1)
   }
   return new Set([...seen].filter(([, n]) => n >= 3 && n > pages.length * 0.4).map(([t]) => t))

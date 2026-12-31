@@ -108,7 +108,13 @@ function tableSlides(table: Tokens.Table, left: Left): ContentSlide[] {
   // Word's table without a header row comes with an empty one: its first row names the columns
   const [head, ...rows] = first!.some(Boolean) ? [first, ...rest] : rest
   if (!rows.length) return []
-  if (head!.length === 2 && rows.length <= 4 && rows.every(([, value]) => FIGURE.test(value!)))
+  // figures as stats leave the columns' names out
+  if (
+    !left.whole &&
+    head!.length === 2 &&
+    rows.length <= 4 &&
+    rows.every(([, value]) => FIGURE.test(value!))
+  )
     return [
       { role: 'stats', stats: rows.map(([label, value]) => ({ value: value!, label: label! })) },
     ]

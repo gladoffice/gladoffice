@@ -26,9 +26,10 @@ import { contrastRatio, firstColour } from '../utils/color'
 import { cropGeometry } from '../utils/crop'
 import { createDocument, createGroup, createPage, createShape, createText } from '../utils/factory'
 import { uid } from '../utils/id'
+import { hrefLink } from '../utils/links'
 import { scaleInternals, scaleParagraphs } from '../utils/resize'
 import { scaleTable } from '../utils/table'
-import { readSlide, repeatedTexts, words, type Content, type Slide } from './deck-read'
+import { readSlide, repeatedTexts, shownPages, words, type Content, type Slide } from './deck-read'
 import { neededContrast } from './role-styles'
 
 const WIDTH = 1440
@@ -219,6 +220,17 @@ function text(el: TextElement, size: Size, at: Place, look: Look): TextElement {
   for (const key of BOX_ONLY) delete out[key]
   scaleParagraphs(out, desktop / el.fontSize)
   scaleRunSizes(out, 1, 12)
+  // words lead to a page only, not to a section: the whole text does, when they name one slide
+  const targets = new Set<string>()
+  for (const run of out.paragraphs?.flatMap((p) => p.runs) ?? []) {
+    const link = hrefLink(run.href)
+    if (!link || 'url' in link) continue
+    if ('page' in link) targets.add(link.page)
+    delete run.href
+  }
+  const [target] = targets
+  const link = target && targets.size === 1 && !out.link && linkOf({ page: target }, look)
+  if (link) out.link = link
   // the lines of a list stand by the box: a paragraph's own side was the slide's
   for (const p of out.paragraphs ?? []) {
     delete p.inherited
@@ -318,7 +330,7 @@ function build(node: RNode, slide: Part, at: Place, look: Look): CanvasElement[]
       const panel = find(node.id)
       return panel?.type === 'shape'
         ? [card(panel, node.inner, slide, at, look)]
-        : build(node.inner, slide, at, look)
+        : [...leafOf(panel), ...build(node.inner, slide, at, look)]
     }
   }
 }
@@ -544,9 +556,9 @@ const CONTINUED = /\s*\((?:cont[^)]*|\d+(?:\/\d+)?)\)$/i
 
 /** The one-page site of a deck, a section a slide; `notes` puts each slide's notes under it. */
 export function deckSite(deck: ArtboardDocument, notes = false): ArtboardDocument {
-  const shown = deck.pages.filter((page) => !page.hidden)
+  const shown = shownPages(deck, notes)
   const size = { width: deck.width, height: deck.height }
-  const repeated = repeatedTexts(shown)
+  const repeated = repeatedTexts(shown, deck.height)
   const slides = shown.map((page, i) => readSlide(page, size, i, shown.length, repeated))
   const page = createPage(slides[1]?.background ?? slides[0]?.background)
   const look = lookOf(slides, WIDTH / deck.width, page.id, isRtlDocument(deck))
@@ -557,7 +569,7 @@ export function deckSite(deck: ArtboardDocument, notes = false): ArtboardDocumen
     const title = words(slide.head.title?.text ?? '').replace(CONTINUED, '')
     const goesOn = !!title && title === last
     if (goesOn) delete slide.head.title
-    const band = section(slide, i, look, notes)
+    const band = section(slide, i, look)
     if (!band) return
     band.id = look.sections.get(slide.page.id)!
     if (title && !goesOn && i)
@@ -615,7 +627,7 @@ function lookOf(slides: Slide[], scale: number, page: string, rtl: boolean): Loo
 const KIND_OF: Partial<Record<string, SectionKind>> = { quote: 'testimonial', team: 'team' }
 
 /** One slide as a section: its heading, then its content; a cover and a chapter larger. */
-function section(slide: Slide, index: number, look: Look, notes: boolean): GroupElement | null {
+function section(slide: Slide, index: number, look: Look): GroupElement | null {
   const { title, eyebrow, subtitle } = slide.head
   const hero = index === 0
   const chapter = !hero && !slide.body.length && !!title
@@ -649,7 +661,7 @@ function section(slide: Slide, index: number, look: Look, notes: boolean): Group
       one.layout = { ...one.layout, width: 'fill', grow: one === words ? 55 : 45 }
     flow.splice(0, 1, row(pair, { gap: 56, align: 'center' }), ...put(below))
   } else if (slide.body.length) flow.push(...laid(slide, at, look))
-  const said = notes && slide.page.notes?.trim()
+  const said = slide.page.notes?.trim()
   if (said) {
     const { fontFamily = 'Inter', color = look.inks[0]! } = lead ?? {}
     flow.push(text(createText({ text: said, fontFamily, color }), 'small', at, look))

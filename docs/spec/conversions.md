@@ -1739,7 +1739,7 @@ A presentation (a `.glad` deck or a PowerPoint file) and a document with heading
 website or video to edit further, without AI, in Batch convert ("Website Design (.glad)", "Video
 Design (.glad)"), the CLI and MCP. One core, `deckTurn(deck, to, notes)`
 (`packages/artboard/src/agent/deck-turn.ts`). An outline is first the deck of section 12. The files are
-`<name>-site.glad` and `<name>-video.glad`. Hidden slides stay out, and speaker notes too unless
+`<name>-site.glad` and `<name>-video.glad`. Hidden slides stay out (unless all are hidden), and speaker notes too unless
 `--notes` (MCP `notes`) asks for them.
 
 **Website** (`site/deck-read.ts` reads a slide, `site/deck-site.ts` lays it out): one page, a section a
@@ -1756,7 +1756,8 @@ slide, never the slides under one another.
 - **The look** is the deck's: its fonts, colours and each slide's background; the sizes are a
   website's, by role. A colour too weak on its new ground takes the deck's own that reads best.
 - **Navigation** from the slide titles, the first few that fit, under a menu button on a phone. Slides that go on
-  under one title are one entry. A link to a slide goes to its section.
+  under one title are one entry. A link to a slide goes to its section; a text whose words lead to one slide is
+  a link as a whole, and words that lead to several are plain text.
 - From a document the **whole text** is on the page: nothing is shortened, split over
   slides or moved to the notes.
 

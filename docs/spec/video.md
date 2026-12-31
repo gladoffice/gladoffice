@@ -340,7 +340,7 @@ video finds only them` (`agent/templates.test.ts`), `every video template has mo
   - **A user's own deck** becomes a video by `deckVideo` (`video/deck-video.ts`; Batch convert and
     `convert --to video`, conversions.md 14) through the same scenes (`deckScenes`). A scene also lasts
     as long as its slide takes to read (four words or seven CJK characters a second and two seconds a chart,
-    3.5 to 12 seconds, never less than its builds) unless the slide has its own time. A deck in which nothing moves gets
+    3.5 to 12 seconds, never less than its builds, and a text that comes late stays as long as it takes to read) unless the slide has its own time. A deck in which nothing moves gets
     Auto-animate's entrances and transitions. Acceptance: `video/deck-video.test.ts`.
   - The result is an ordinary video template, so Use this template, Replace the whole design, Add
     this page and New file (which opens a video) are the same code (`templateFor`,

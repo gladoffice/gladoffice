@@ -336,6 +336,8 @@ export function templateScenes(template: Template, whole = true): Template {
 export function deckScenes(
   deck: ArtboardDocument,
   perPage = SCENE_DEFAULT,
+  /** the least time a slide needs, ms */
+  least: (page: Page) => number = () => SCENE_MIN,
 ): ArtboardDocument | null {
   const { pages } = deck
   // every slide, so that a page keeps its number
@@ -347,7 +349,7 @@ export function deckScenes(
     const start = at
     // the camera's way comes before the slide's own time
     const from = start + (flat ? 0 : (move?.full ?? 0))
-    at = from + duration
+    at = from + Math.max(duration, SCENE_MIN, least(page))
     const times = page.timeline
       ? page.timeline.segments.slice(1).flatMap((s) => [s.start, s.start])
       : clicks
