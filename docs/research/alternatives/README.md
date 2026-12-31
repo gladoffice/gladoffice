@@ -61,20 +61,15 @@ the method.
   through one scene behind a whole deck, page or video (GladOffice's fly-through,
   [spec](../../spec/fly-through.md)). In these rows "No" means we found no such feature in the
   product's own help or documentation on the day of the check; add-ins, plug-ins and custom
-  code are not counted. A GladOffice feature that is being built on its own branch (the Fixed
-  camera kind, zoom reveal, camera stops, click-a-board jump, board shapes, shared background
-  layers, auto-arrange, flights between any two slides, slide links to first, last, next,
-  previous and N) is written "in progress (Alpha)" until its branch merges. The Design table has
+  code are not counted. The Design table has
   no such row because Design has no fly-through in Alpha.
 - **Collaboration.** Only real-time co-editing, sharing and cloud review. Comments and
   tracked changes stored in the files are in the Review row, and "through git" is in the
   Version control row.
-- **GladOffice column.** Always first, describing the Alpha as it is on the
-  `motion/batch37` branch, from the specs (`docs/spec/`), `README.md`, the shell registry
+- **GladOffice column.** Always first, describing 1.0.0-alpha.1 as of 2026-12-31, from the specs (`docs/spec/`), `README.md`, the shell registry
   (`apps/web/src/shell-registry.ts`) and the generated conversion lists
   (`packages/platform/src/conversions.json`). Gaps are stated plainly: Alpha, no
-  collaboration, no mobile app yet (an Android build is planned for Beta), desktop app for
-  Windows and Linux only (macOS planned for Beta).
+  collaboration, no released mobile app yet, desktop packages for Windows and macOS not signed.
 - **Other columns.** From web searches and vendor or project pages read on 2026-11-24.
   Each file lists its sources. Prices are US list prices unless noted and change often;
   where sources disagreed, the cell says so. Long-standing facts that were not re-checked
