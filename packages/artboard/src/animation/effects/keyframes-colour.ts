@@ -85,6 +85,10 @@ export function paintOf(el: CanvasElement, frames: readonly MotionKeyframe[]): S
   return Object.keys(paint).length ? paint : undefined
 }
 
+/** the fill or text colour and the outline colour the element can paint */
+export const paintable = (el: CanvasElement): Step['paint'] =>
+  paintOf(el, [{ o: 0, fc: [], sc: [] }])
+
 /** keyframes without the colour fields `paint` does not paint (a new list where it changes) */
 export function paintedFrames(frames: MotionKeyframe[], paint: Step['paint']): MotionKeyframe[] {
   const drop = FRAME.filter(

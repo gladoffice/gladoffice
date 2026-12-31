@@ -29,6 +29,9 @@ export interface EffectContext {
   page: { width: number; height: number }
   /** the turn of the groups it is in, degrees (PowerPoint's presets: preset-player.ts) */
   turned?: number
+  /** the deck's theme colours by slot, and the own colours the element can paint (the same) */
+  scheme?: Record<string, string>
+  paint?: { fill?: string; stroke?: string; text?: true }
   /** the effect's parameters: its defaults with the element's own on top */
   params: Record<string, ParamValue>
   /** the element's seed (random.ts seedOf) */

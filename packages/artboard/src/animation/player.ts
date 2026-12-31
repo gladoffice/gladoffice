@@ -499,7 +499,7 @@ export function artboardPlayer(
           })
       }
       if (!frames.length) continue
-      const a = (n as HTMLElement).animate(frames, timing(s, local, 'both'))
+      const a = (n as HTMLElement).animate(frames, timing(s, local, s.fwd ? 'forwards' : 'both'))
       if (pausedAt !== null) a.pause()
       out.push(a)
     }

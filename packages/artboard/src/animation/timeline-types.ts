@@ -177,6 +177,8 @@ export interface TimelineContext {
    * `Timeline.triggers`; for others what they hold is left out
    */
   triggers?: boolean
+  /** the deck's theme colours, which PowerPoint's colour presets name */
+  scheme?: Record<string, string>
 }
 
 export const DEFAULT_CONTEXT: TimelineContext = { width: 1920, height: 1080, seed: '' }

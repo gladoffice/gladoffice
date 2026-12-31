@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// PowerPoint's own frames of its presets that move, scale, turn, fade and uncover their shape
+// PowerPoint's own frames of its presets that move, scale, turn, fade, uncover or recolour their shape
 // (docs/spec/pptx-mapping.md, Animation presets), from the engine's reading of their time
 // nodes. They depend on where the shape stands on the slide, so they are computed when the
 // page's timeline is compiled. A chunk of its own (Artboard capabilities, `pptxPlayer`): it
@@ -15,18 +15,20 @@ import {
   type AnimFrame,
 } from '@gladoffice/pptx-engine/anim-behaviors'
 import { keptPreset } from './anim-presets'
+import { tint, tinted, tinting } from './preset-colours'
 import { maskPolygon } from './preset-masks'
 
 /**
- * opacity, x and y (page px), width and height (factors), turn (degrees), then the points of
- * the clip polygon (%)
+ * opacity, x and y (page px), width and height (factors), turn (degrees), four numbers each
+ * for the fill or text colour and the outline's, then the points of the clip polygon (%)
  */
 type Sample = { o: number; v: number[] }
 
 const REST = [1, 0, 0, 1, 1, 0]
-const MASK = REST.length
+const TINT = REST.length
+const MASK = TINT + 8
 /** how far a value may be from PowerPoint's */
-const TOLERANCE = [0.004, 0.1, 0.1, 0.001, 0.001, 0.05]
+const TOLERANCE = [0.004, 0.1, 0.1, 0.001, 0.001, 0.05, ...[1, 1, 1, 0.01], ...[1, 1, 1, 0.01]]
 const MASK_TOLERANCE = 0.15
 /** twice a screen's frames: between two samples of Spiral In a shape has turned a corner */
 const FPS = 120
@@ -73,6 +75,7 @@ function samples(program: AnimEffectProgram, ctx: EffectContext, blinks: boolean
     h: box.height / page.height,
   }
   const length = program.durMs || 1
+  const colours = tinted(program, ctx.paint)
   const reveal = program.behaviors.find((b) => b.type === 'filter' && b.filter !== 'fade')
   const clip = (f: AnimFrame) => {
     if (reveal?.type !== 'filter') return []
@@ -80,8 +83,7 @@ function samples(program: AnimEffectProgram, ctx: EffectContext, blinks: boolean
     const mask = f.masks[0] ?? { ...reveal, t: reveal.out ? 0 : 1 }
     // under content that slides (Peek) it stands still
     return maskPolygon(mask, box.width / box.height, ctx.seed).map(
-      (v, i) =>
-        Math.round(100 * (v - 100 * (i % 2 ? f.innerDy / own.h : f.innerDx / own.w))) / 100,
+      (v, i) => Math.round(100 * (v - 100 * (i % 2 ? f.innerDy / own.h : f.innerDx / own.w))) / 100,
     )
   }
   const at = ([ms, o]: [number, number]): Sample => {
@@ -102,6 +104,10 @@ function samples(program: AnimEffectProgram, ctx: EffectContext, blinks: boolean
         f.scaleX,
         f.scaleY,
         f.rotationDeg,
+        ...(['fc', 'sc'] as const).flatMap((field) => {
+          const c = colours.find((t) => t.field === field)
+          return c ? tint(program, f, c.target, c.own, ctx.scheme) : [0, 0, 0, 0]
+        }),
         ...clip(f),
       ],
     }
@@ -125,21 +131,30 @@ function samples(program: AnimEffectProgram, ctx: EffectContext, blinks: boolean
 }
 
 /** the samples as keyframes, with the fields that ever leave their rest */
-function keyframesOf(list: Sample[]): MotionKeyframe[] {
+function keyframesOf(list: Sample[], colours: ReturnType<typeof tinted>): MotionKeyframe[] {
   const moves = (...fields: number[]) =>
     list.some(({ v }) => fields.some((i) => Math.abs(v[i]! - REST[i]!) > TOLERANCE[i]!))
   const [fades, travels, sizes, turned] = [moves(0), moves(1, 2), moves(3, 4), moves(5)]
   const clips = list[0]!.v.length > MASK
-  if (!fades && !travels && !sizes && !turned && !clips) return []
+  if (!fades && !travels && !sizes && !turned && !clips && !colours.length) return []
   const even = list.every(({ v }) => Math.abs(v[3]! - v[4]!) < TOLERANCE[3]!)
-  return list.map(({ o, v: [opacity, x, y, w, h, rotate, ...polygon] }) => ({
-    o,
-    ...(fades && { opacity }),
-    ...(travels && { x, y }),
-    ...(sizes && (even ? { scale: w } : { wh: [w, h] as [number, number] })),
-    ...(turned && { rotate }),
-    ...(clips && { polygon }),
-  }))
+  return list.map(({ o, v }) => {
+    const [opacity, x, y, w, h, rotate] = v as [number, number, number, number, number, number]
+    return {
+      o,
+      ...(fades && { opacity }),
+      ...(travels && { x, y }),
+      ...(sizes && (even ? { scale: w } : { wh: [w, h] as [number, number] })),
+      ...(turned && { rotate }),
+      ...(clips && { polygon: v.slice(MASK) }),
+      ...Object.fromEntries(
+        colours.map(({ field }) => {
+          const at = field === 'fc' ? TINT : TINT + 4
+          return [field, v.slice(at, at + 4)]
+        }),
+      ),
+    }
+  })
 }
 
 export const presetMotion: PptxPlayerModule['presetMotion'] = (a) => {
@@ -152,9 +167,29 @@ export const presetMotion: PptxPlayerModule['presetMotion'] = (a) => {
     if (made?.ctx !== ctx) made = { ctx, list: samples(program, ctx, cls === 'emph') }
     return made.list
   }
+  const colours = tinting(program)
+  // a shape with text is a group here, and a colour change is of all it holds
+  const members = ({ kids = [], duration }: EffectContext) =>
+    kids.flatMap(({ type }, index) =>
+      colours.some((b) =>
+        type === 'text'
+          ? b.target === 'text'
+          : /^(?:shape|line)$/.test(type) && b.target !== 'text',
+      )
+        ? [{ index, at: 0, duration }]
+        : [],
+    )
   return {
-    keyframes: (ctx) => keyframesOf(of(ctx)),
+    ...(colours.length && { members }),
+    plays: (ctx) =>
+      !colours.length ||
+      (ctx.type === 'group'
+        ? members(ctx).length > 0
+        : tinted(program, ctx.paint).length > 0 && of(ctx).every(({ v }) => !v.some(Number.isNaN))),
+    keyframes: (ctx) => keyframesOf(of(ctx), tinted(program, ctx.paint)),
     // PowerPoint leaves a shape where its effect ends: Credits above the slide
-    holds: (ctx) => cls !== 'exit' && far(of(ctx).at(-1)!.v.slice(0, MASK), REST) > 1,
+    holds: (ctx) =>
+      cls !== 'exit' &&
+      (colours.some((b) => !b.remove) || far(of(ctx).at(-1)!.v.slice(0, TINT), REST) > 1),
   }
 }

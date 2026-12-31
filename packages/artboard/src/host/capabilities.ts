@@ -111,7 +111,13 @@ export interface PptxPlayerModule {
   presetMotion(
     a: { effect: string } & Partial<Pick<ElementAnimation, 'pptxPreset' | 'params' | 'duration'>>,
   ):
-    (Required<Pick<MotionEffect, 'keyframes'>> & { holds(ctx: EffectContext): boolean }) | undefined
+    | (Required<Pick<MotionEffect, 'keyframes'>> &
+        Pick<MotionEffect, 'members'> & {
+          holds(ctx: EffectContext): boolean
+          /** false for an element without the colour it changes: its own effect plays */
+          plays(ctx: EffectContext): boolean
+        })
+    | undefined
 }
 
 /** One SVG asset as a picker shows it: names and tags in the reader's language. */

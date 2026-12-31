@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // PPTX import: animations and slide transitions (import.ts).
+import { paintable } from '@gladoffice/artboard/animation/effects/keyframes-colour'
 import { playsPreset } from '@gladoffice/artboard/animation/preset-player'
 import { paragraphBuild } from '@gladoffice/artboard/model'
 import type {
@@ -17,11 +18,13 @@ import {
   isMediaEffect,
   passesOf,
 } from '@gladoffice/pptx-engine'
+import { presetProgram } from '@gladoffice/pptx-engine/anim-behaviors'
 import { NATIVE_TRANSITIONS, plainTransition } from './transitions'
 import { normalizedTimingXml } from './media-timing'
 import { readEffectSounds } from './sounds'
 import { type SlideContext, note } from './import-context'
 import { pagePath, playedAs } from './anim-presets'
+import { tinting } from './preset-colours'
 import { remember } from './file-effects'
 import { asMain, presets, repeats, triggerSequences } from './triggers'
 
@@ -51,13 +54,22 @@ function animationParams(a: SlideAnimation): ElementAnimation['params'] {
   return undefined
 }
 
+/** whether the show's player does to an element all that a preset it has does in PowerPoint */
+function playsWhole(el: CanvasElement, effect: SlideAnimation['effect']): boolean {
+  if (el.type === 'text' || el.type === 'group') return false
+  const targets = new Set(tinting(presetProgram(effect)!).map((b) => b.target))
+  if (!targets.size) return true
+  const paint = paintable(el)
+  return !!(targets.has('fill') ? paint?.fill : targets.has('stroke') && paint?.stroke)
+}
+
 function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect | null {
   const played = playedAs(a)
   if (played) {
-    const type = ctx.bySpid.get(a.spid)?.type
+    const el = ctx.bySpid.get(a.spid)
     // a preset the show's player has plays as in PowerPoint, but a text's letters all at once
     const own = !a.presetXml && playsPreset({ effect: played.effect, pptxPreset: played.key })
-    if (!played.exact && !(own && type !== 'text' && type !== 'group'))
+    if (!played.exact && !(own && el && playsWhole(el, a.effect)))
       note(ctx, 'animation.effect', 'approx')
     return played.effect
   }

@@ -25,7 +25,7 @@ import { outlineClip, strokeRoute } from './parts'
 import { livingContext } from './living'
 import { partTimes } from './chart-parts'
 import { pathLength, pathPoints } from './effects/path'
-import { paintedFrames, paintOf } from './effects/keyframes-colour'
+import { paintable, paintedFrames, paintOf } from './effects/keyframes-colour'
 import type { Step, StepPart, TimelineContext } from './timeline-types'
 
 /** keyframes a second where the browser plays sampled keyframes (springs, procedural effects) */
@@ -47,6 +47,7 @@ function effectContext(
     box: { x: el.x, y: el.y, width: el.width, height: el.height, rotation: el.rotation },
     page: { width: ctx.width, height: ctx.height },
     ...(extra.place ? { turned: extra.place.turned } : {}),
+    ...(a.pptxPreset ? { scheme: ctx.scheme, paint: paintable(el as CanvasElement) } : {}),
     params: { ...effect.params, ...partPivot(a.effect, el), ...a.params },
     seed: seedOf(ctx.seed, el.id, extra.index ?? 0),
     depth: extra.depth !== undefined ? extra.depth : (el.depth ?? 0),
@@ -131,7 +132,7 @@ export function memberSteps(
   step: Step,
   ctx: TimelineContext,
 ): { step: Step; el: CanvasElement; a: ElementAnimation }[] {
-  const effect = effectOf(a.effect)
+  const effect = presetEffect(a) ?? effectOf(a.effect)
   const kids = kidsOf(group)
   if (!effect.members || !kids?.length || group.type !== 'group') return []
   const list: Member[] = effect.members(effectContext(a, group, ctx, { kids }))
@@ -260,16 +261,18 @@ export function compileEffect(
   /** a loop whose period follows from the element (MotionEffect.period) */
   duration?: number
 } {
-  const preset = presetEffect(a)
+  const own = presetEffect(a)
+  const onSlide = own && effectContext(a, { ...el, ...extra.place }, ctx, extra)
+  const preset = onSlide && own.plays(onSlide) ? own : undefined
   const effect = preset ?? effectOf(a.effect)
-  const ectx = effectContext(a, preset ? { ...el, ...extra.place } : el, ctx, extra)
+  const ectx = (preset && onSlide) ?? effectContext(a, el, ctx, extra)
   // a period that follows from the element (a marquee's width at its speed)
   const period = effect.period?.(ectx)
   if (period) {
     ectx.duration = period
     a = { ...a, duration: period }
   }
-  const own = typeof effect.easing === 'function' ? effect.easing(ectx) : effect.easing
+  const eased = typeof effect.easing === 'function' ? effect.easing(ectx) : effect.easing
   // an effect stepped by default (`fps`) is smooth when the element names another easing
   // a sampled effect eased `steps(n)` holds its n frames exactly, stepped as on-twos is
   // (motion/principles.md, Easings): sampled smoothly, its frames would cross-fade
@@ -284,10 +287,10 @@ export function compileEffect(
           : (effect.fps ?? 0)
   // flicker's dips depend on the run and the seed (1.4)
   const spec = fps
-    ? own
+    ? eased
     : a.easing === 'flicker'
-      ? flickerSpec(a.duration, ectx.seed, own)
-      : (a.easing ?? own)
+      ? flickerSpec(a.duration, ectx.seed, eased)
+      : (a.easing ?? eased)
   const css = cssEasing(spec)
   const out: ReturnType<typeof compileEffect> = { kind: effect.kind, rm: effect.reduced }
   if (period) out.duration = period

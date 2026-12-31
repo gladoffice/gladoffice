@@ -287,8 +287,9 @@ describe('the player of PowerPoint presets (docs/spec/pptx-mapping.md, Animation
         const out = animPresetOf(effect)!.cls === 'exit'
         const parts = [0.001, 0.25, 0.5, 0.75, 0.999].map((s) => part(at(i, s)))
         if (out) parts.reverse()
-        expect(parts[0], name).toBeLessThan(0.1)
-        expect(parts.at(-1), name).toBeGreaterThan(0.9)
+        // one step of Dissolve is a twelfth, of squares strewn by the document's own seed
+        expect(parts[0], name).toBeLessThan(0.15)
+        expect(parts.at(-1), name).toBeGreaterThan(0.85)
         if (effect !== 'bounceOut' && !effect.startsWith('peek'))
           for (let k = 1; k < parts.length; k++)
             expect(parts[k], `${name} ${k}`).toBeGreaterThan(parts[k - 1]!)
@@ -372,6 +373,85 @@ describe('the player of PowerPoint presets (docs/spec/pptx-mapping.md, Animation
       expect(seen(polygon!, 50, 2)).toBe(true)
       expect(seen(polygon!, 50, 42)).toBe(true)
       expect(seen(polygon!, 50, 46)).toBe(false)
+    })
+
+    const recoloured = async (effect: Effect, ms: number, el = {}) => {
+      const { doc, report } = await importPptx(await deck([effect]))
+      doc.theme!.colors.accent2 = '#e97132'
+      Object.assign(
+        doc.pages[0]!.elements[0]!,
+        { fill: '#204060', stroke: '#336633', strokeWidth: 2 },
+        el,
+      )
+      const listed = report.items.filter((i) => i.code === 'animation.effect').length
+      const { fc, sc, scale } = shownState(
+        doc,
+        (ms / 2000) * 500 * (2000 / animPresetOf(effect.effect)!.dur),
+      )
+      return { fc: fc?.map(Math.round), sc: sc?.map(Math.round), scale, listed }
+    }
+
+    it('a colour preset takes the deck’s own theme colour, mixed in RGB, and keeps it', async () => {
+      // #204060 to #e97132
+      const half = await recoloured({ effect: 'fillColor' }, 1000)
+      expect(half.fc).toEqual([133, 89, 73, 1])
+      expect(half.sc).toBeUndefined()
+      expect((await recoloured({ effect: 'fillColor' }, 9000)).fc).toEqual([233, 113, 50, 1])
+      // there and back
+      const pulse = await recoloured({ effect: 'colorPulse' }, 125)
+      expect(pulse.fc).toEqual([144, 160, 176, 1])
+      expect((await recoloured({ effect: 'colorPulse' }, 9000)).fc).toBeUndefined()
+      // at once
+      expect((await recoloured({ effect: 'brushColor' }, 1)).fc).toEqual([233, 113, 50, 1])
+    })
+
+    it('Complementary Color and Darken turn and move the shape’s own colours in HSL', async () => {
+      // blue 210° and green 120°, a third of the wheel on
+      const turned = await recoloured({ effect: 'complementaryColor' }, 9000)
+      expect(turned.fc).toEqual([96, 32, 64, 1])
+      expect(turned.sc).toEqual([51, 51, 102, 1])
+      // 25.098 % less light, 12.549 % less saturation: #336633 is 30 % light, 33.3 % saturated
+      const { sc } = await recoloured({ effect: 'darken' }, 9000)
+      expect(sc).toEqual([10, 15, 10, 1])
+    })
+
+    it('a shape with text and a text box change the colours they have', async () => {
+      const doc = await one({ effect: 'objectColor' })
+      const page = doc.pages[0]!
+      const { animation, ...shape } = page.elements[0]!
+      const label = createText({
+        id: 'label',
+        text: 'Hello',
+        color: '#ffffff',
+        x: 0,
+        y: 0,
+        width: 90,
+      })
+      page.elements = [
+        {
+          ...createShape({ shapeId: 'rect', ...SHAPE }),
+          ...({
+            type: 'group',
+            animation,
+            children: [{ ...shape, fill: '#204060' }, label],
+          } as object),
+        },
+      ]
+      const at = sampleTimeline(timelineOf(doc), 9000, { clicks: [0] })
+      const accent = [...(at.get(shape.id)!.fc ?? [])]
+      expect(accent).toHaveLength(4)
+      expect(at.get('label')!.fc).toEqual(accent)
+      expect(at.get(page.elements[0]!.id)?.scale ?? 1).toBe(1)
+    })
+
+    it('without the colour it changes, or with another than the gallery’s, the nearest effect plays', async () => {
+      const plain = await recoloured({ effect: 'fillColor' }, 1000, { fill: 'none' })
+      expect(plain.fc).toBeUndefined()
+      expect(plain.scale).not.toBe(1)
+      const { doc } = await importPptx(await deck([{ effect: 'fillColor' }]))
+      const own = doc.pages[0]!.elements[0]!.animation!
+      own.pptxPreset += '#1-a'
+      expect(timelineOf(doc).clicks[0]![0]!.paint).toBeUndefined()
     })
 
     it('Transparency plays and saves the amount of the file', async () => {
