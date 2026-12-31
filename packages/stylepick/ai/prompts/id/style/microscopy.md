@@ -2,7 +2,7 @@
 id: microscopy
 dimension: style
 summary: "Sel, kristal, dan diatom tampak seperti dilihat melalui mikroskop cahaya, baik dalam medan pandang bundar maupun memenuhi bingkai, dengan pendar pewarna fluoresen di latar hitam atau pewarnaan merah muda dan ungu di latar putih, serta batang skala dan label kecil."
-source: {"summary":"00cb53fa","how":"6bcdf2f2","accent":"6dcaf6bf","avoid":"2a4c058b","prompt":"95f6ff98"}
+source: {"summary":"00cb53fa","how":"6bcdf2f2","accent":"6dcaf6bf","avoid":"2a4c058b","prompt":"f3312212"}
 ---
 
 ## How it works
@@ -15,4 +15,4 @@ Cukup gunakan satu medan pandang bundar dengan batang skala atau satu bingkai da
 Hindari relief abu-abu dengan tepian berpijar (Mikrograf elektron pemindai), pola menyerupai sel yang dibuat tanpa acuan biologis (Sel Voronoi, Pola reaksi-difusi), spiral DNA berpijar, bola virus berduri, dan model molekul biru. Hindari wajah atau mata di dalam sel, semua pewarna dengan intensitas maksimum sekaligus, gambar mikroskop sebagai hiasan, serta label yang salah menamai struktur.
 
 ## Image prompt template
-`Mikrograf cahaya {subject} berupa irisan optis tipis sebagaimana terlihat melalui mikroskop. Sel berstruktur wajar dengan dinding sel dan satu inti per sel, tersusun rapat dalam jaringan. Pewarna fluoresen hijau, magenta, dan biru berpendar di latar hitam, atau irisan diwarnai merah muda dan ungu dengan pencahayaan putih. Satu bidang fokus tajam dengan pendar lembut di belakangnya dan medan pandang bulat. Tanpa teks, batang skala, label, logo, spiral DNA, atau wajah.`
+`Mikrograf cahaya {subject} berupa irisan optis tipis sebagaimana terlihat melalui mikroskop. Tampilkan struktur sesuai dengan spesimen. Pada jaringan hidup, sel tersusun rapat dengan satu inti per sel. Di bawah cahaya terpolarisasi, kristal memperlihatkan rusuk lurus dan bidang datar, tanpa sel. Serat tampak seperti benang panjang yang saling menyilang, juga tanpa sel. Pewarna fluoresen hijau, magenta, dan biru berpendar di latar hitam, atau irisan diwarnai merah muda dan ungu dengan pencahayaan putih. Satu bidang fokus tajam dengan pendar lembut di belakangnya dan medan pandang bulat. Tanpa teks, batang skala, label, logo, spiral DNA, atau wajah.`

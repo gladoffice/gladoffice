@@ -2,7 +2,7 @@
 id: microscopy
 dimension: style
 summary: "Het beeld van een lichtmicroscoop, met cellen, kristallen en diatomeeën in een rond veld of beeldvullend, fluorescerend tegen zwart of roze en violet gekleurd tegen wit, met een schaalbalk en fijne labels."
-source: {"summary":"00cb53fa","how":"6bcdf2f2","accent":"6dcaf6bf","avoid":"2a4c058b","prompt":"95f6ff98"}
+source: {"summary":"00cb53fa","how":"6bcdf2f2","accent":"6dcaf6bf","avoid":"2a4c058b","prompt":"f3312212"}
 ---
 
 ## How it works
@@ -15,4 +15,4 @@ Gebruik alleen één rond beeldveld met een schaalbalk of een rand van dicht ope
 Vermijd grijs reliëf met oplichtende randen (Rasterelektronenmicroscopie), gegenereerde celpatronen zonder biologische structuur (Voronoi-cellen, Reactie-diffusiepatroon), oplichtende DNA-spiralen, virusbolletjes met uitsteeksels en blauwe molecuulmodellen. Laat gezichten en ogen in cellen, decoratieve afbeeldingen van microscopen en onjuiste labels weg. Vermijd maximale intensiteit van alle kleurstoffen tegelijk.
 
 ## Image prompt template
-`Lichtmicroscopische opname van {subject}: dunne optische doorsnede zoals onder een microscoop, weefsel met dicht opeengepakte, geloofwaardige cellen met celwanden en elk één celkern, groen, magenta en blauw fluorescerende kleurstoffen tegen een zwart beeldveld of een roze en violet gekleurde coupe in wit doorvallend licht, één scherpstelvlak met een zachte gloed erachter, rond beeldveld. Geen tekst, geen schaalbalk, geen labels, geen logo’s, geen DNA-spiralen, geen gezichten.`
+`Lichtmicroscopische opname van {subject}: dunne optische doorsnede zoals onder een microscoop, met een structuur die past bij het preparaat. In levend weefsel zitten de cellen dicht opeengepakt, elk met één celkern. In gepolariseerd licht vertonen kristallen rechte ribben en vlakke zijden, zonder cellen. Vezels zijn lange draden die elkaar kruisen, eveneens zonder cellen. Groen, magenta en blauw fluorescerende kleurstoffen tegen een zwart beeldveld of een roze en violet gekleurde coupe in wit doorvallend licht, één scherpstelvlak met een zachte gloed erachter, rond beeldveld. Geen tekst, geen schaalbalk, geen labels, geen logo’s, geen DNA-spiralen, geen gezichten.`
