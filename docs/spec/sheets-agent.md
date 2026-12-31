@@ -432,7 +432,8 @@ starts with` (app).
   `cells with a validation or format of the same batch are not moved without it`,
   `a validation of the batch cut at its first cell still checks each cell by its own`,
   `sortRange orders a sheet the same batch made and filled`.
-- **addImage** in the dock inserts a picture the user attached to the Send:
+- **addImage** (`placement: "inCell"` makes the picture the content of `anchorCell`; spreadsheet.md,
+  Drawings in cells) in the dock inserts a picture the user attached to the Send:
   `path: "attachment:<index>"` (0-based, as for `merge_attached_workbooks`). The bytes come
   only from the shell host's `readAttachment` (PNG, JPEG or GIF, at most 20 MB, measured before
   the plan applies, `ai/attachment-images.ts`); the insert is the picture insert's journal path

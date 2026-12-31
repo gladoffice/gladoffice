@@ -19,9 +19,13 @@ export const hold = (cell: ICellData): ICellData => ({
 export const isHeld = (cell: unknown): boolean =>
   (cell as Nullable<ICellData>)?.custom?.held === true
 
-/** What else is kept with a held cell; null for nothing. */
+/** Whether the cell has what ends with another content: the file's value, or a placed picture. */
+export const hasOwnContent = (cell: Nullable<ICellData>): boolean =>
+  isHeld(cell) || !!cell?.custom?.picture
+
+/** What else is kept with such a cell; null for nothing. */
 export function withoutHold({ custom }: ICellData): ICellData['custom'] {
-  const { held: _, ...rest } = custom ?? {}
+  const { held: _, picture: _picture, ...rest } = custom ?? {}
   return Object.keys(rest).length > 0 ? rest : null
 }
 

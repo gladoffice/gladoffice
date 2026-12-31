@@ -4,6 +4,8 @@ import type { zh } from './zh'
 
 export const he = {
   appRemoveBackground: 'הסר רקע',
+  appPlaceInCell: 'Place in Cell',
+  appPlaceOverCells: 'Place over Cells',
   appEditPicture: 'עריכת תמונה',
   appDelimitedSaveTitle: 'לשמור בתבנית {format}?',
   appDelimitedSaveBody:

@@ -11,14 +11,14 @@ import {
   type Workbook,
 } from '@univerjs/core'
 import { SetRangeValuesMutation, type ISetRangeValuesMutationParams } from '@univerjs/sheets'
-import { isHeld, withoutHold } from './held-cells'
+import { hasOwnContent, withoutHold } from './held-cells'
 
 const univerWrite = SetRangeValuesMutation.handler
 
 function ruled(cell: ICellData, old: Nullable<ICellData>): ICellData {
   // a formula that moved is taken out of its old place, where a held cell may stand by then
   const says = cell.v !== undefined || cell.p !== undefined || Boolean(cell.f ?? cell.si)
-  if (old && says && cell.custom === undefined && isHeld(old))
+  if (old && says && cell.custom === undefined && hasOwnContent(old))
     return ruled({ ...cell, custom: withoutHold(old) }, old)
   if (cell.v === undefined) return old?.t && cell.t !== old.t ? { ...cell, t: old.t } : cell
   return old?.p && cell.p === undefined ? { ...cell, p: null } : cell

@@ -3119,6 +3119,14 @@ it where the cell is` in `undo-delete-save.test.ts`.
   sheet shows those of its source and reads its own cells, including sparklines added before
   the copy. Copy and Rename use the same rule to rewrite the sheet name in those sources.
   Acceptance: `a copied sheet reads its added sparklines from its own cells`.
+  A person puts a picture in a cell and takes it out again with the names Excel has: Place in Cell in
+  the picture's menu, into the cell under its upper left corner in place of that cell's content, and
+  Place over Cells in the menu of a cell with a picture, there only then. Each is one step for Undo.
+  `addImage` has `placement: "inCell"` for the assistant, the CLI and MCP. A placed picture is the
+  cell's own content (`custom.picture`, `apps/sheets/src/renderer/cell-picture-actions.ts`; `picture`
+  in the journal's entry): it goes where the cell goes and ends with another content, and the save
+  writes it as Excel does (`xlsx-cell-image-add.ts`). PNG, JPEG and GIF only. Acceptance:
+  `cell-picture-place.test.ts` (Sheets), `addImage places a picture in a cell` (CLI).
   Cut moves file sparklines with their cells, including across sheets. Each destination
   gets a group with the same settings. Empty groups disappear. Source ranges follow the
   cut only when included in it.
@@ -4124,7 +4132,7 @@ its function comes`.
     `keep it when an edit changes what they read, and the status bar says so once`,
     `name their current places after a sheet rename and a row insertion`,
     `stay, as all others do, when a row or column is resized or hidden, and when a name goes`,
-    `are asked about anew when they are typed, entered or pasted again, and end under another content`,
+    `are asked about anew when they are entered again, and end under another content`,
     `are saved without a pause, however many they are and however many rows came between`,
     `go with their cells to another sheet, down with a sort and past a new row`,
     `are not those with a name: one typed here has its value when the saved file is opened`,

@@ -4,6 +4,8 @@ import type { zh } from './zh'
 
 export const ja = {
   appRemoveBackground: '背景の削除',
+  appPlaceInCell: 'Place in Cell',
+  appPlaceOverCells: 'Place over Cells',
   appEditPicture: '画像を編集',
   appDelimitedSaveTitle: '{format}形式で保存しますか？',
   appDelimitedSaveBody:

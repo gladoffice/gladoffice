@@ -38,6 +38,7 @@ import {
   removeVisualAdd,
   updateVisualAdd,
 } from './edit-journal'
+import { isCellPicture, placeInCell } from './cell-picture-actions'
 import { t } from './i18n/locale'
 import { findPivotAtSelection, type PivotActionContext } from './pivot-actions'
 import { readPivotDefinition } from './sheet-pivots'
@@ -531,9 +532,15 @@ export function insertAiImageVisual(
 ): void {
   const workbook = runtime.univerAPI.getActiveWorkbook()
   if (!workbook?.getSheetBySheetId(op.sheetId)) throw new Error(`Unknown sheet: ${op.sheetId}`)
+  const base = parseAddress(op.anchorCell)
+  if (op.placement === 'inCell') {
+    const cell = { sheetId: op.sheetId, ...base }
+    if (!isCellPicture(image.dataUrl) || !placeInCell(runtime, state, cell, image.dataUrl))
+      throw new Error(t('appPictureBadType'))
+    return
+  }
   // The picker-based insert's frame (picture-paste.ts).
   const { columns, rows } = fitPictureFrame(image.width, image.height)
-  const base = parseAddress(op.anchorCell)
   const visual: WorkbookVisualObject = {
     id: `added-image-${Date.now().toString(36)}-${state.editJournal.visualAdds.length + 1}`,
     sheetId: op.sheetId,
@@ -835,6 +842,15 @@ export function handleInsertIcon(
 ): void {
   insertPictureVisual(ctx, dataUrl, 'image/png', `${name.replace(/\s+/g, '-')}.png`, size, size)
 }
+
+/** Measures a picture that leaves its cell; the result lets it float there. */
+export const floatPicture =
+  (ctx: VisualActionContext) =>
+  async (target: NonNullable<ReturnType<typeof pictureTarget>>, url: string) => {
+    const { width, height } = await measureImage(url)
+    const type = url.slice('data:'.length, url.indexOf(';'))
+    return () => insertPictureVisual(ctx, url, type, 'image', width, height, target)
+  }
 
 function insertPictureVisual(
   ctx: VisualActionContext,

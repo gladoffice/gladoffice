@@ -4,6 +4,8 @@ import type { zh } from './zh'
 
 export const es = {
   appRemoveBackground: 'Quitar fondo',
+  appPlaceInCell: 'Place in Cell',
+  appPlaceOverCells: 'Place over Cells',
   appEditPicture: 'Editar imagen',
   appDelimitedSaveTitle: '¿Guardar como {format}?',
   appDelimitedSaveBody:

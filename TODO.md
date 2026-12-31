@@ -312,7 +312,9 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] `sheet check` reports engine results for formulas that hide an engine gap (sheet-run.ts) — done, e8c5e3d092
     - [x] `docs read` shows a caption's moved-away text as live (by report) — done, docx.test.ts
     - [x] Sheets protectSheet with allowed actions, in app, CLI and MCP; a password stays with the user (decision of 2026-12-07, docs/spec/agent-editors.md, Not offered) — done on alpha/assistant-ops-1224
-    - [ ] Sheets users cannot move pictures into or out of cells, and `addImage` offers no placement in the assistant, CLI or MCP (`dsl-schemas.ts`).
+    - [x] Sheets users move pictures into and out of cells, and `addImage` has a placement in the assistant, CLI and MCP — done 2026-12-31 (spreadsheet.md, Drawings in cells)
+    - [ ] An op cannot move a picture the workbook already has into or out of a cell: let `addImage.path` name one (`visual:<id>`, `cell:<address>`), then `deleteVisual` or `clearCell`; the CLI has to read a cell's picture through `richData` first.
+    - [ ] Print and Export PDF leave out pictures in cells, the file's and placed ones.
     - [x] Find in the assistant and CLI does not match accents stored differently — done, 41921cb3ec
     - [x] CLI folder save: a text put back after its removal loses its permissions — done, f9f44d3afe
     - [x] CLI: the copy made on volumes without hard links is not synced — done, 32b2cd1306

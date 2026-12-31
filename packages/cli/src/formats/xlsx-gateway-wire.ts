@@ -337,6 +337,18 @@ export async function loadImage(
   }
 }
 
+/** The app's frame: ~80 px per column, ~22 px per row, scaled to a picture at most 480 px wide. */
+export function imageFrame({ width, height }: Pick<LoadedImage, 'width' | 'height'>): {
+  rows: number
+  columns: number
+} {
+  const scale = Math.min(1, 480 / Math.max(1, width))
+  return {
+    columns: Math.min(16, Math.max(2, Math.round((width * scale) / 80))),
+    rows: Math.min(40, Math.max(2, Math.round((height * scale) / 22))),
+  }
+}
+
 function reject_(index: number, message: string): never {
   throw new CliError(
     EXIT.usage,

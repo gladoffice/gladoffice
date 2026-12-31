@@ -38,6 +38,7 @@ import {
   removeVisualAdd,
   updateVisualAdd,
 } from './edit-journal'
+import { isCellPicture, placeInCell } from './cell-picture-actions'
 import { t } from './i18n/locale'
 import {
   CHART_GRID_CELLS,
@@ -454,6 +455,8 @@ export function applyShapeEdit(
   const state = ctx.lazyWorkbookRef.current
   const runtime = ctx.univerRef.current
   if (!runtime) return false
+  // the demo workbook keeps its pictures over the cells
+  if (!state && changes.intoCell) return false
   // a picture replaced from a linked tab after the picture was deleted
   if (state && changes.imageDataUrl !== undefined && !visualPresent(state, visualId)) return false
   if (!state) {
@@ -477,6 +480,15 @@ export function applyShapeEdit(
         : t('appVisualNotEditable'),
     )
     return applied
+  }
+  if (changes.intoCell) {
+    const { url, ...cell } = changes.intoCell
+    if (isCellPicture(url))
+      return placeInCell(runtime, state, cell, url, () =>
+        applyShapeEdit(ctx, visualId, { remove: true }),
+      )
+    ctx.setMessage(t('appPictureBadType'))
+    return false
   }
   const chartPath = state.file.visuals.find((candidate) => candidate.id === visualId)?.chartPath
   const before = captureVisualJournal(state, visualId, chartPath)

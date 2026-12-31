@@ -4,6 +4,8 @@ import type { zh } from './zh'
 
 export const vi = {
   appRemoveBackground: 'Xóa nền',
+  appPlaceInCell: 'Place in Cell',
+  appPlaceOverCells: 'Place over Cells',
   appEditPicture: 'Chỉnh sửa hình ảnh',
   appDelimitedSaveTitle: 'Lưu dưới dạng {format}?',
   appDelimitedSaveBody:

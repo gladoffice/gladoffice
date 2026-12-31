@@ -4,6 +4,8 @@ import type { zh } from './zh'
 
 export const ms = {
   appRemoveBackground: 'Alih keluar latar belakang',
+  appPlaceInCell: 'Place in Cell',
+  appPlaceOverCells: 'Place over Cells',
   appEditPicture: 'Sunting imej',
   appDelimitedSaveTitle: 'Simpan sebagai {format}?',
   appDelimitedSaveBody:

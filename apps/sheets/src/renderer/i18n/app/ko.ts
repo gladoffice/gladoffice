@@ -4,6 +4,8 @@ import type { zh } from './zh'
 
 export const ko = {
   appRemoveBackground: '배경 제거',
+  appPlaceInCell: 'Place in Cell',
+  appPlaceOverCells: 'Place over Cells',
   appEditPicture: '이미지 편집',
   appDelimitedSaveTitle: '{format} 형식으로 저장하시겠습니까?',
   appDelimitedSaveBody:

@@ -391,7 +391,7 @@ export async function writeWorkbook(
       [],
       [],
       [],
-      [],
+      gateway.cellImageAdditions,
       null,
       null,
       null,

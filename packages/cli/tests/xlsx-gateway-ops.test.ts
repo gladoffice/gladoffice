@@ -1094,6 +1094,22 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
   })
 })
 
+it('addImage places a picture in a cell', async () => {
+  const dir = tempDir()
+  const out = await book(dir)
+  const png = join(dir, 'logo.png')
+  writeFileSync(png, PNG_1PX)
+  const op = { op: 'addImage', path: png, anchorCell: 'B2', placement: 'inCell' }
+  const r = await apply(out, [op])
+  expect(r.code, r.stdout + r.stderr).toBe(0)
+  expect(r.json().detail.features).toMatchObject({ images: 1 })
+  const p = await parts(out)
+  const sheet = p.get('xl/worksheets/sheet1.xml')!
+  expect(sheet).toMatch(/<c r="B2"[^>]* t="e" vm="1"><v>#VALUE!<\/v><\/c>/)
+  expect(sheet).not.toContain('<drawing')
+  expect(p.get('xl/richData/_rels/richValueRel.xml.rels')).toMatch(/media\/image\d+\.png/)
+})
+
 describe('gladoffice sheet read: features and --formats', () => {
   it('reports panes, filter, merges, charts and cell formats', async () => {
     const dir = tempDir()

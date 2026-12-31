@@ -17,6 +17,7 @@ import type {
   SheetSparklineAddition,
   SheetStructuralOps,
   SheetTableAddition,
+  SheetCellImageAddition,
   SheetVisualAddition,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
@@ -181,6 +182,8 @@ export interface GatewayPayloads {
   dvStates: SheetDvState[]
   definedNamesState: DefinedNamesState | null
   visualAdditions: SheetVisualAddition[]
+  /** pictures placed in cells */
+  cellImageAdditions: SheetCellImageAddition[]
   sheetProtections: SheetProtectionState[]
   /** Review › Protect Workbook: the structure lock to write, or null to leave it */
   workbookProtectionState: { lockStructure: boolean } | null
@@ -207,6 +210,7 @@ export const EMPTY_PAYLOADS: GatewayPayloads = {
   dvStates: [],
   definedNamesState: null,
   visualAdditions: [],
+  cellImageAdditions: [],
   sheetProtections: [],
   workbookProtectionState: null,
   tableAdditions: [],
@@ -230,6 +234,7 @@ export function hasGatewayPayloads(p: GatewayPayloads): boolean {
       p.cfStates.length +
       p.dvStates.length +
       p.visualAdditions.length +
+      p.cellImageAdditions.length +
       p.sheetProtections.length +
       p.tableAdditions.length +
       p.tableEdits.length +
