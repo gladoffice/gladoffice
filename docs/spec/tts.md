@@ -172,6 +172,9 @@ enG2P(text, enData) }`); in English text a run of Han characters and CJK marks, 
   an **ASS** writer (Advanced SubStation Alpha, with per-word karaoke timing `{\k}` from the
   word times) beside SRT and VTT. Tests: `writes an ASS file with a karaoke tag per word`,
   `ASS times round to centiseconds and never overlap` (`packages/subtitles-core/tests/cues.test.ts`).
+  The words are timed inside the cue's own text, which keeps its punctuation, spaces and line
+  breaks (2026-12-31): `karaoke tags keep the cue's own text: its punctuation, spaces and line
+breaks` (same file).
 - Words are grouped into cues of at most about 42 characters (English) or 20 characters
   (Chinese), breaking at sentence and clause marks first, each cue at least 200 ms.
 - A caption cue may carry `words?: { t0, t1, text }[]` (ms on the video's clock, the

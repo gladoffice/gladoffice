@@ -74,7 +74,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
   - Sheets: Undo of the first of two edits of one cell; `SUM(INDEX(SEQUENCE(…)))` and CHOOSECOLS in the grid answer #REF!; the command line leaves unions, intersections, calculated names and AGGREGATE over calculated arrays or filtered rows uncomputed; printing leaves out comments; tab-separated text with a line break inside quotes pastes as two rows
   - Slides and Design: of a pasted table the first 500 rows come in, without a word
   - Code & Text: decimals with more digits than a number holds are rounded between JSON and YAML
-  - Video: words timed for karaoke in an ASS file leave out punctuation and line breaks
   - Office repair on saving: XML that is not well formed and wrong sizes in the ZIP headers are neither mended nor told (a missing `_rels/.rels` is written again since 2026-12-31; Sheets says on opening that it cannot save values there).
   - Markdown: a list with a plain paragraph between two items comes back from Word as one list.
   - The PDF of an e-mail has no picture for emoji: the place stays empty, the character can be searched and copied.
