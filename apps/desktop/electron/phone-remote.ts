@@ -33,7 +33,7 @@ export interface PhoneWords {
   taken: string
 }
 
-export interface PhoneAddress {
+interface PhoneAddress {
   /** the network connection's name in the system */
   name: string
   address: string

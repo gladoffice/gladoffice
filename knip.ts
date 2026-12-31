@@ -269,6 +269,8 @@ const config: KnipConfig = {
     },
     ...engineWorkspaces,
   },
+  // a word of a Playwright `-g "…|Tesseract reads"` in desktop-suite.yml, read as a pipe
+  ignoreBinaries: ['Tesseract'],
   ignore: [
     // Type declarations for sibling .mjs files; tsc picks them up by name.
     '**/*.d.mts',
