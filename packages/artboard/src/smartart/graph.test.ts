@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { beforeEach, describe, expect, it } from 'vitest'
-import { diagramFromText, outlineText, type DiagramAction } from '@gladoffice/diagram-core'
+import {
+  diagramFromText,
+  outlineText,
+  type DiagramAction,
+  type DiagramLayout,
+} from '@gladoffice/diagram-core'
 import { editor } from '../store/editorStore.svelte'
 import { applyDesignOps } from '../agent/design-ops'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
@@ -34,7 +39,7 @@ const shape = (node: string) =>
 const text = (node: string) =>
   of<TextElement>('text').find((s) => group().diagramParts![s.id] === node)!
 const act = (action: DiagramAction, node: string) => editSmartArt(text(node).id, action)
-const add = (layout: 'mind-map' | 'flowchart-down', outline: string) =>
+const add = (layout: DiagramLayout, outline: string) =>
   editor.addElements([
     smartArt(layout, 600, 500, '', diagramFromText(layout, outline), graphLook(editor.doc, 0)),
   ])
@@ -99,7 +104,7 @@ describe('mind maps and flowcharts on a page', () => {
     expect(shape('n2').fill).toMatch(/#0b6e4f/i)
     expect(text('n1').fontFamily).toBe('Lora')
     // a tint of the dark page, not of white
-    expect(parseInt(shape('n3').fill.slice(1, 3), 16)).toBeLessThan(80)
+    expect(parseInt(String(shape('n3').fill).slice(1, 3), 16)).toBeLessThan(80)
     editor.updateElements([shape('n2').id], { fill: '#ffee00' })
     editor.updateElements([text('n2').id], { fontWeight: 700 })
     act('add', 'n4')
@@ -190,6 +195,14 @@ describe('mind maps and flowcharts on a page', () => {
     editor.stopTextEdit()
     expect(text('n2').text).toBe('')
     expect(group().diagram!.nodes[1]!.text).toBe('')
+  })
+
+  it('a node picture is an image in its box', () => {
+    const picture =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+    add('mind-map', 'Root\n  A')
+    act({ picture }, 'n2')
+    expect(of<{ src: string }>('image').map((i) => i.src)).toEqual([picture])
   })
 
   it('an edit that typed nothing is no step', () => {

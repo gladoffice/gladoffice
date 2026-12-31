@@ -153,7 +153,7 @@ tests/ooxml.test.ts: `a flowchart comes back from its Word data part`.
 
 packages/artboard/src/smartart/graph.test.ts: `links are connectors glued to their nodes`, `the look
 is the theme's and the user's own look stays`, `a changed kind takes its shape and colour`, `a label
-typed on the page is kept`, `an edit that typed nothing is no
+typed on the page is kept`, `a node picture is an image in its box`, `an edit that typed nothing is no
 step`, `a changed text keeps the runs beside what changed`, `a flowchart that was a pyramid for a
 while has its shapes again`, `right-to-left texts have the direction of their letters`, `an agent’s
 diagram takes a font that draws its script`, `Tab, Enter and Delete add and remove nodes in one step each`, `a drag

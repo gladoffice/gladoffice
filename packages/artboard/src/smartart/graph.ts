@@ -157,8 +157,9 @@ export function graphChildren(
       }),
       part,
     )
-    const src = box.picture && safeImageSrc(box.node.picture)
-    if (src) add(createImage({ ...inBox(box.picture!), src }), part)
+    const { picture } = box.node
+    if (box.picture && safeImageSrc(picture))
+      add(createImage({ ...inBox(box.picture), src: picture! }), part)
   }
   for (const label of graph.labels)
     add(

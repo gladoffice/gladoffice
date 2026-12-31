@@ -41,9 +41,9 @@ describe('mind maps and flowcharts in PowerPoint', () => {
     const slide = archive.readText('ppt/slides/slide1.xml')!
     const connectors = slide.match(/<p:cxnSp>[\s\S]*?<\/p:cxnSp>/g)!
     expect(connectors.length).toBeGreaterThanOrEqual(5)
-    const ids = new Set([...slide.matchAll(/<p:cNvPr id="(\d+)"/g)].map((m) => m[1]))
+    const ids = new Set([...slide.matchAll(/<p:cNvPr id="(\d+)"/g)].map((m) => m[1]!))
     for (const c of connectors) {
-      const [from, to] = [/<a:stCxn id="(\d+)"/, /<a:endCxn id="(\d+)"/].map((r) => r.exec(c)?.[1])
+      const [from, to] = [/<a:stCxn id="(\d+)"/, /<a:endCxn id="(\d+)"/].map((r) => r.exec(c)![1]!)
       expect(ids.has(from) && ids.has(to)).toBe(true)
     }
     expect(slide).toContain('prst="flowChartDecision"')
