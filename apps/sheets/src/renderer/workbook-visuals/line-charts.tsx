@@ -66,13 +66,20 @@ function lineChartLayout(
   bounds: ReturnType<typeof axisBounds>,
   isPercent: boolean,
   shiftBottomTitle: boolean,
+  date1904: boolean,
 ) {
   const numberFormat = isPercent ? '0%' : (valueAxis?.numFmt ?? primary.numberFormat)
   const layoutFor = (viewBoxHeight: number): { unit: number; extra: number } =>
     valueAxisLayout(
       textBox,
       viewBoxHeight,
-      valueLabelEm(bounds.ticks, valueAxis?.displayUnit, numberFormat, valueAxis?.hidden === true),
+      valueLabelEm(
+        bounds.ticks,
+        valueAxis?.displayUnit,
+        numberFormat,
+        valueAxis?.hidden === true,
+        date1904,
+      ),
       valueAxis?.labelSize ?? AXIS_LABEL_PT,
       axisSideReservePt(
         axisTitles?.value,
@@ -213,7 +220,15 @@ export function LineChart(
   // The group band occupies y 284-314; a bottom axis title moves below it
   // on an extended canvas instead of overprinting.
   const shiftBottomTitle = categoryGroups.length > 0 && Boolean(axisTitles?.category)
-  const layout = lineChartLayout(props, primary, categories, bounds, isPercent, shiftBottomTitle)
+  const layout = lineChartLayout(
+    props,
+    primary,
+    categories,
+    bounds,
+    isPercent,
+    shiftBottomTitle,
+    date1904,
+  )
   const { unit, extra, catFont, bottom } = layout
   return (
     <LineChartFrame chart={props} layout={layout} bounds={bounds} isPercent={isPercent}>
@@ -423,7 +438,7 @@ export function AreaChart(props: LineAreaChartProps): React.JSX.Element {
         onElement({ kind: 'series', seriesIndex })
       }
     : undefined
-  const layout = lineChartLayout(props, primary, categories, bounds, isPercent, false)
+  const layout = lineChartLayout(props, primary, categories, bounds, isPercent, false, date1904)
   const { unit, extra, catFont, bottom } = layout
   return (
     <LineChartFrame chart={props} layout={layout} bounds={bounds} isPercent={isPercent}>

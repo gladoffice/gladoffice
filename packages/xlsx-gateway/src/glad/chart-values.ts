@@ -66,15 +66,17 @@ export function blanksOf(cells: readonly unknown[]): { blanks?: number[] } {
   return blanks.length > 0 ? { blanks } : {}
 }
 
+/** A cell's number format: '' is General, undefined one that is not known. */
 export type NumberFormatAt = (row: number, column: number) => string | undefined
 
 /** A new chart's series, built from the cells of `dataRange`. Categories that are numbers have
- * the format of their first cell, which Excel takes too; those that are text have none. */
+ * the format of their first cell, which Excel takes too ('' when that is not known);
+ * those that are text have none. */
 export function withCategoryFormat(
   series: readonly ChartSeriesVisualState[],
   dataRange: string,
   values: readonly (readonly unknown[])[],
-  formatAt: NumberFormatAt = () => undefined,
+  formatAt?: NumberFormatAt,
 ): ChartSeriesVisualState[] {
   const origin = parseRange(dataRange)
   return series.map((one) => {
@@ -88,12 +90,24 @@ export function withCategoryFormat(
       )
       .filter((cell) => cell !== null && cell !== undefined && cell !== '')
     if (cells.length === 0 || cells.some((cell) => typeof cell !== 'number')) return one
-    return { ...one, categoryFormat: formatAt(startRow, startColumn) || 'General' }
+    const format = formatAt?.(startRow, startColumn)
+    return { ...one, categoryFormat: format === '' ? 'General' : (format ?? '') }
   })
 }
 
-/** `c:cat` data for categories that are numbers, or undefined where one is text now. A General
- * format is left out: a reader then takes that of the cells. */
+/** The points of categories that are numbers, a blank one left out, or undefined where one is
+ * text. "0012" is text: as a number it would lose its zeros. */
+export function numericCategoryPoints(categories: readonly string[]): string | undefined {
+  const empty = categories.flatMap((value, at) => (value.trim() === '' ? [at] : []))
+  const numbers = categories.map(Number)
+  if (categories.some((value, at) => value.trim() !== '' && String(numbers[at]) !== value))
+    return undefined
+  if (numbers.some((value) => !Number.isFinite(value))) return undefined
+  return `<c:ptCount val="${categories.length}"/>${numPoints(numbers, empty)}`
+}
+
+/** `c:cat` or `c:xVal` data for categories that are numbers. A format that is not known is left
+ * out: a reader then takes that of the cells. */
 export function numericCategoriesXml(
   {
     categoryFormat,
@@ -102,20 +116,14 @@ export function numericCategoriesXml(
   categories: readonly string[],
 ): string | undefined {
   if (categoryFormat === undefined || categoriesRef === undefined) return undefined
-  if (!categories.every((value) => Number.isFinite(Number(value)))) return undefined
-  const empty = categories.flatMap((value, at) => (value.trim() === '' ? [at] : []))
-  const code = formatCodeXml(categoryFormat)
+  const points = numericCategoryPoints(categories)
+  if (points === undefined) return undefined
+  const code = categoryFormat && `<c:formatCode>${escapeMarkup(categoryFormat)}</c:formatCode>`
   return (
-    `<c:numRef><c:f>${escapeMarkup(categoriesRef)}</c:f><c:numCache>${code}` +
-    `<c:ptCount val="${categories.length}"/>${numPoints(categories.map(Number), empty)}` +
-    '</c:numCache></c:numRef>'
+    `<c:numRef><c:f>${escapeMarkup(categoriesRef)}</c:f>` +
+    `<c:numCache>${code}${points}</c:numCache></c:numRef>`
   )
 }
-
-export const formatCodeXml = (format: string | undefined): string =>
-  format === undefined || format === 'General'
-    ? ''
-    : `<c:formatCode>${escapeMarkup(format)}</c:formatCode>`
 
 export function numPoints(values: readonly number[], blanks: readonly number[] = []): string {
   const gaps = new Set(blanks)

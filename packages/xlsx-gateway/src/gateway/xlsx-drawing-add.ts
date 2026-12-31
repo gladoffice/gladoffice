@@ -914,11 +914,12 @@ function buildScatterSeriesXml(series: ChartAddSeries, index: number): string {
   const xValues = categoriesAreNumeric ? numericCategories : series.values.map((_, i) => i)
   const xVal =
     '<c:xVal>' +
-    (categoriesAreNumeric && series.categoriesRef
-      ? `<c:numRef><c:f>${escapeXmlText(series.categoriesRef)}</c:f>` +
-        `<c:numCache>${ours.formatCodeXml(series.categoryFormat)}` +
-        `${pointCount(xValues.length)}${numPoints(xValues)}</c:numCache></c:numRef>`
-      : `<c:numLit>${pointCount(xValues.length)}${numPoints(xValues)}</c:numLit>`) +
+    (ours.numericCategoriesXml(series, categories) ??
+      (categoriesAreNumeric && series.categoriesRef
+        ? `<c:numRef><c:f>${escapeXmlText(series.categoriesRef)}</c:f>` +
+          `<c:numCache><c:formatCode>General</c:formatCode>` +
+          `${pointCount(xValues.length)}${numPoints(xValues)}</c:numCache></c:numRef>`
+        : `<c:numLit>${pointCount(xValues.length)}${numPoints(xValues)}</c:numLit>`)) +
     '</c:xVal>'
   const yVal =
     '<c:yVal>' +

@@ -10,6 +10,7 @@ import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { WorkbookVisualObject } from '../src/shared/desktop-api'
 import { BarChart, ScatterChart } from '../src/renderer/WorkbookVisuals'
 import { WorkbookVisual } from '../src/renderer/workbook-visuals/editable-frame'
+import { valueLabelEm } from '../src/renderer/workbook-visuals/chart-visual'
 import {
   formatAxisValue,
   formatCategory,
@@ -97,6 +98,12 @@ it.each(['barChart', 'lineChart', 'areaChart', 'radarChart', 'pieChart', 'scatte
     expect(drawn(false)).not.toMatch(/>1904\b/)
   },
 )
+
+it('the room for the axis labels is that of the 1904 dates', () => {
+  // Tuesday to Thursday from 1900, Wednesday to Friday from 1904
+  const room = (date1904: boolean) => valueLabelEm([45350], undefined, 'dddd', false, date1904)
+  expect(room(true)).not.toBe(room(false))
+})
 
 it('text categories stay as written', () => {
   useRegionFormats('DE')

@@ -98,6 +98,8 @@ async function rangeData(
 export const seriesReplaceable = (chart: ChartVisualState): boolean =>
   !chart.seriesFixed && chartSupportsSeriesReplace(chart.chartTypes)
 
+const sameCells = (a = '', b = '') => a.replace(/['$]/g, '') === b.replace(/['$]/g, '')
+
 /// The full new series set (Select Data): every kept series carries its data, refs and colour.
 export async function buildSeriesSet(
   current: readonly ChartSeriesVisualState[],
@@ -120,6 +122,10 @@ export async function buildSeriesSet(
       categories: original?.categories,
       color: original?.color,
       ...data,
+      categoryFormat:
+        !data.categoriesRef || sameCells(data.categoriesRef, original?.categoriesRef)
+          ? original?.categoryFormat
+          : undefined,
     })
   }
   if (entries.length === 0) throw new ChartSeriesError('keep-one', 'A chart keeps one series.')

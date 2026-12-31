@@ -509,6 +509,7 @@ export function BarChart({
         valueAxis?.displayUnit,
         axisNumberFormat,
         valueAxis?.hidden === true,
+        date1904,
       ),
       valueAxis?.labelSize ?? AXIS_LABEL_PT,
       axisSideReservePt(

@@ -199,7 +199,7 @@ fn an_xlsb_keeps_the_number_formats_of_its_cells() {
 
 #[test]
 fn an_xlsb_format_that_cannot_be_read_leaves_the_cell_plain() {
-    let ids = [0, 164, 165, 200, 9, 44];
+    let ids = [0, 164, 165, 200, 9, 44, 71];
     let formats = [
         format(164, "0\u{1}"),
         format(165, &"0".repeat(2000)),
@@ -211,11 +211,12 @@ fn an_xlsb_format_that_cannot_be_read_leaves_the_cell_plain() {
             .collect::<Vec<_>>()
             .concat()])
     };
-    let xlsx = converted(Some(styles(&formats, &ids)), &[cells(0..7)]);
-    for cell in ["A1", "B1", "C1", "D1", "F1", "G1"] {
+    let xlsx = converted(Some(styles(&formats, &ids)), &[cells(0..8)]);
+    for cell in ["A1", "B1", "C1", "D1", "F1", "H1"] {
         assert_eq!(shown(&xlsx, 1, cell), "0", "{cell}");
     }
     assert_eq!(shown(&xlsx, 1, "E1"), "9");
+    assert_eq!(shown(&xlsx, 1, "G1"), "71");
 
     let without_styles = converted(None, &[cells(0..2)]);
     assert_eq!(shown(&without_styles, 1, "B1"), "0");

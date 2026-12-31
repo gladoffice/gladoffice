@@ -1117,10 +1117,13 @@ categories follow the Region`, `a chart in en-US is as before`, `text categories
   Dates in a chart count from the workbook's epoch, 1904 too (`a %s of a 1904 workbook shows the
 dates of its cells`). A chart inserted from cells whose categories are all numbers has the number
   format of the first of them at once, as Excel takes it, in the editor, by its assistant and by the
-  CLI, and is saved with numbers for them (`c:numRef`), not text. A chart keeps that format when its
-  cells get another one. Acceptance (unit): `a chart of dates has the format of its cells before it
+  CLI, and is saved with numbers for them (`c:numRef`), not text. A chart keeps that format until
+  the file is opened again; its axis is linked to the cells, so it then has theirs, as in Excel. An
+  edit of the data or of the series keeps the numbers and their format, a blank category stays a gap,
+  and a text such as "0012" is saved as text. Acceptance (unit): `a chart of dates has the format of its cells before it
 is saved` (`apps/sheets/tests/ribbon-home-insert.test.ts`), `have the format of their first cell
-when they are numbers`, `are saved as numbers with that format, and as text once one is text`
+when they are numbers`, `are saved as numbers with that format, and as text once one is text`,
+  `keep their numbers and format through an edit`
   (`packages/xlsx-gateway/tests/chart-values.test.ts`), `addChart over dates saves them as numbers,
 in the format of their cells` (`packages/cli/tests/xlsx-chart-series.test.ts`).
   Acceptance (Rust) `region_csv_reads_the_word_after_the_year`,

@@ -60,7 +60,7 @@ impl XlsbFormats {
             let known = match code {
                 Some(code) => code.is_some(),
                 // the built-in ones, which the file does not spell out
-                None => matches!(id, 1..=22 | 27..=58),
+                None => matches!(id, 1..=22 | 27..=62 | 67..=81),
             };
             let next = own_xfs + added.len() as u16;
             xfs.push(known.then(|| {

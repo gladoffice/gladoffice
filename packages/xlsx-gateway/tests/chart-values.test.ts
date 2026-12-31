@@ -87,7 +87,8 @@ describe('the categories of a new chart', () => {
     expect(one!.categoryFormat).toBe('d "&" mmm')
     const across = { ...series, categoriesRef: "'My Data'!$C$1:$D$1" }
     const row = [['Day', 1, 2]]
-    expect(withCategoryFormat([across], 'B1:D1', row)[0]!.categoryFormat).toBe('General')
+    expect(withCategoryFormat([across], 'B1:D1', row, formatAt)[0]!.categoryFormat).toBe('General')
+    expect(withCategoryFormat([across], 'B1:D1', row)[0]!.categoryFormat).toBe('')
   })
 
   it('have none when one of them is text', () => {
@@ -111,9 +112,31 @@ describe('the categories of a new chart', () => {
         '</c:numCache></c:numRef></c:cat>',
     )
     expect(xml).toContain('<c:numFmt formatCode="General" sourceLinked="1"/><c:crossAx')
+    expect(cat(saved(series.categories, 'General'))).toContain('>General<')
     // the reader asks the cells
-    expect(cat(saved(series.categories, 'General'))).not.toContain('formatCode')
+    expect(cat(saved(series.categories, ''))).not.toContain('formatCode')
+    expect(cat(saved(['0012', '7'], 'General'))).toContain('<c:v>0012</c:v></c:pt>')
+    expect(cat(saved(['0012', '7'], 'General'))).toContain('<c:strRef>')
     expect(cat(saved(['45351', '', 'n/a'], 'd "&" mmm'))).toContain('<c:strRef>')
     expect(cat(saved(series.categories))).toContain('<c:strRef>')
   })
+
+  it.each(['column', 'scatter'] as const)(
+    'keep their numbers and format through an edit of a %s chart',
+    (chartType) => {
+      const one = { ...series, categoryFormat: 'd mmm' }
+      const xml = buildChartXml({ chartType, title: 'T', series: [one] })
+      const data = (text: string) => /<c:(?:cat|xVal)>(.*)<\/c:(?:cat|xVal)>/s.exec(text)![1]
+      const chartPath = 'xl/charts/chart1.xml'
+      const categories = ['45351', '', '45360']
+      const edited = applyChartEdit(xml, { chartPath, series: [{ index: 0, categories }] })
+      expect(data(xml)).toContain('<c:formatCode>d mmm</c:formatCode><c:ptCount val="3"/>')
+      expect(data(xml)).not.toContain('idx="1"')
+      expect(data(edited)).toBe(data(xml)!.replace('45353', '45360'))
+      expect(data(applyChartEdit(xml, { chartPath, seriesSet: [one] }))).toBe(data(xml))
+      const text = { index: 0, categories: ['0012', '', '7'] }
+      if (chartType === 'column')
+        expect(data(applyChartEdit(xml, { chartPath, series: [text] }))).toContain('<c:strRef>')
+    },
+  )
 })

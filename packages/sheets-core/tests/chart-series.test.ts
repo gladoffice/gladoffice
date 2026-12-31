@@ -29,6 +29,15 @@ const read: ChartRangeReader = async (range) => {
 const name = (n: number) => `Series${n}`
 
 describe('chart series', () => {
+  it('keep the format of their categories in a new set, unless those are other cells', async () => {
+    const dated = CURRENT.map((one) => ({ ...one, categoryFormat: 'd mmm' }))
+    const rows = [{ source: 1, categoriesRange: 'A1:A2' }, { source: 1 }, { source: 0 }]
+    const set = await buildSeriesSet(dated, rows, read, name)
+    expect(set.map((one) => one.categoryFormat)).toEqual(['d mmm', 'd mmm', 'd mmm'])
+    const other = await buildSeriesSet(dated, [{ source: 1, categoriesRange: 'A3:A4' }], read, name)
+    expect(other[0]!.categoryFormat).toBeUndefined()
+  })
+
   it('renames and repoints as series edits', async () => {
     const edit = await seriesDataEdit(
       CURRENT,

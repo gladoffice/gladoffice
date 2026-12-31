@@ -110,7 +110,13 @@ export function ScatterChart({
   const { unit, extra } = valueAxisLayout(
     textBox,
     320,
-    valueLabelEm(boundsY.ticks, valueAxis?.displayUnit, yNumberFormat, valueAxis?.hidden === true),
+    valueLabelEm(
+      boundsY.ticks,
+      valueAxis?.displayUnit,
+      yNumberFormat,
+      valueAxis?.hidden === true,
+      date1904,
+    ),
     valueAxis?.labelSize ?? AXIS_LABEL_PT,
     axisSideReservePt(
       axisTitles?.value,

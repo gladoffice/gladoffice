@@ -364,6 +364,7 @@ export interface ChartStateEdit {
         categories?: string[] | undefined
         valuesRef?: string | undefined
         categoriesRef?: string | undefined
+        categoryFormat?: string | undefined
         color?: string | undefined
         /// Combo Select Data: plot group the series joins. A fully-tagged
         /// set re-derives the chart's plot groups (a single family collapses
