@@ -24,15 +24,14 @@
 }
 
 .doc-chart-title {
-  font-size: 13pt;
-  font-weight: 600;
+  box-sizing: border-box;
+  padding: 7.5pt 8px 0;
+  font-weight: 700;
   text-align: center;
-  color: var(--docs-paper-ink-dim);
-  /* pinned to CHART_TITLE_ROW_PX: the plot SVG budgets exactly this row so
-     title + plot fill the wp:extent box; inherited (CJK) line-height must not
-     re-inflate it */
-  height: 22px;
-  line-height: 22px;
+  color: var(--docs-paper-ink);
+  /* the plot SVG budgets exactly the row's height (chartTitleRowPx), so title + plot fill
+     the wp:extent box; inherited (CJK) line-height must not re-inflate it */
+  line-height: 1.22;
   overflow: hidden;
 }
 
@@ -48,19 +47,14 @@
 }
 
 .doc-chart-axis-label {
-  font:
-    10px 'Segoe UI',
-    var(--ui-cjk),
-    sans-serif;
-  fill: var(--docs-paper-ink-faint);
+  font-size: 10pt;
+  fill: var(--docs-paper-ink);
 }
 
 .doc-chart-axis-title {
-  font:
-    600 10px 'Segoe UI',
-    var(--ui-cjk),
-    sans-serif;
-  fill: var(--docs-paper-ink-dim);
+  font-size: 10pt;
+  font-weight: 700;
+  fill: var(--docs-paper-ink);
 }
 
 .doc-chart-label-in {

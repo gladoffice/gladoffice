@@ -116,6 +116,10 @@ MathML Core, with Word's look where Core leaves a choice:
 - Letters are italic except capital Greek, which Word draws upright; upright (`m:sty p`)
   words are one identifier (`sin`, `max`); fonts become Unicode math letters.
 - A thin space separates a function name from an argument that is not bracketed.
+- A plain space in a run is drawn, 0.22 em wide as in Cambria Math, also at the start or end of
+  the run (`0 , в другом случае` in `2120112713`, whose row is padded with spaces); after a comma
+  and beside an operator it is the space those bring, not a second one. An upright run of spaces alone, as
+  Word's own equations write a gap (`math-mso2k7`), is not drawn yet; Word gives each 1 em. The spaces of ordinary text (`m:nor`) stay too.
 - N-ary operators are `largeop` (large in display) with `movablelimits` for limits above
   and below, so an inline formula draws them at the side as Word does; integrals keep their
   limits at the side.
@@ -187,6 +191,7 @@ parses into the same formula`, `Unicode math letters read back as font commands`
 null for what is not one formula`, `upright words keep the spaces between them`,
   `numeric character references are read as their characters`, `tracked insertions and content controls keep their content, deletions go`, `cancel directions and one-way phantoms read back as
 they were written`,
+  `a space of a run is drawn, but not after a comma or beside an operator`,
   `capital Greek is upright and a function name is followed by a thin space`, `an equation
 array aligns its rows at the & marks`, `the equation takes the size of its runs`,
   `n-ary limits below move to the side inline`, `draws a linear fraction as a slash and a

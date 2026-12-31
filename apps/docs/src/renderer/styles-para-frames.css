@@ -25,6 +25,13 @@
   margin-left: -9999px !important;
 }
 
+/* Word's own drop cap in the margin: outside the paragraph it stands beside */
+.doc-page .drop-cap-frame[data-drop-cap*='"type":"margin"'] {
+  display: flex;
+  justify-content: flex-end;
+  width: 0;
+}
+
 .doc-cell-boxes > * {
   pointer-events: auto;
 }
