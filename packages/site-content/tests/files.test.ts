@@ -9,6 +9,7 @@ import {
   newEntryPath,
   newMediaPath,
   pathInLocale,
+  slugOf,
 } from '../src/files'
 
 const posts = (more = '', i18n = '') =>
@@ -95,4 +96,15 @@ it('a new picture gets a free name, and one the library does not take is refused
   ).toBe('public/My-photo-1--2.jpg')
   expect(newMediaPath({ name: 'a.png', size: 9 }, media!, [])).toEqual({ refused: 'type' })
   expect(newMediaPath({ name: 'a.jpg', size: 9999 }, media!, [])).toEqual({ refused: 'size' })
+})
+
+it('a name keeps the letters of its script and fits a file system', () => {
+  expect(['Йога и ёлка', 'Їжак', 'Žlutý kůň'].map(slugOf)).toEqual([
+    'йога-и-ёлка',
+    'їжак',
+    'zluty-kun',
+  ])
+  expect(
+    new TextEncoder().encode(`2026-12-31-${slugOf('文'.repeat(100))}-2.md`).length,
+  ).toBeLessThan(256)
 })

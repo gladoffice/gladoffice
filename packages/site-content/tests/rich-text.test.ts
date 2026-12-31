@@ -93,3 +93,29 @@ it('an empty text gets its first paragraph', async () => {
     'Hi \\*there\\*\n',
   )
 })
+
+it('a source without a blank line beside it takes its neighbours alone', async () => {
+  const kinds = async (text: string) =>
+    (await readRichText(text)).document.content!.map(({ type, attrs }) =>
+      type === SOURCE ? attrs!.text : type,
+    )
+  expect(await kinds('Intro\n\n<!-- more -->\nText after\n\nEnd\n')).toEqual([
+    'paragraph',
+    '<!-- more -->\nText after',
+    'paragraph',
+  ])
+  expect(await kinds('# H\n<!-- c -->\nText\n\nEnd\n')).toEqual([
+    '# H\n<!-- c -->\nText',
+    'paragraph',
+  ])
+  expect(await kinds('a\n\n- b\n<div>\n\nText\n> [!NOTE]\n> c\n')).toEqual([
+    'paragraph',
+    '- b\n<div>',
+    'Text\n> [!NOTE]\n> c',
+  ])
+  expect(await kinds('a $$x_{i}$$ b\n\nA [[Page]]\n\nEnd\n')).toEqual([
+    'a $$x_{i}$$ b',
+    'A [[Page]]',
+    'paragraph',
+  ])
+})

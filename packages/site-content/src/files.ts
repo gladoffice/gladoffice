@@ -85,12 +85,13 @@ export function entriesIn(collection: Collection, paths: Iterable<string>): Entr
 export const slugOf = (text: string): string =>
   text
     .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/(\p{Script=Latin})[\u0300-\u036f]+/gu, '$1')
     .normalize('NFC')
     .toLowerCase()
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 80)
+    // with a date and an ending below the 255 bytes a file system takes, also in Chinese
+    .slice(0, 60)
     .replace(/-+$/, '')
 
 /** the field an entry is called by */

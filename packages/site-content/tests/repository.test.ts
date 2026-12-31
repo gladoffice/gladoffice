@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { ContentConflict, openContent } from '../src/repository'
 import { fakeContent, GITHUB_TOKEN } from './fake-content'
 
@@ -8,14 +8,14 @@ const CONFIG =
 const post = (title: string) => `---\ntitle: ${title}\n---\nText\n`
 
 async function site(files: Record<string, string>) {
-  const { github, asked, answers, fetch } = fakeContent({ '.pages.yml': CONFIG, ...files })
+  const { github, asked, answers, slowly, fetch } = fakeContent({ '.pages.yml': CONFIG, ...files })
   const content = await openContent({
     repository: 'ada/bakery',
     token: GITHUB_TOKEN,
     fetch,
     wait: async () => {},
   })
-  return { github, content, asked, answers }
+  return { github, content, asked, answers, slowly }
 }
 
 it('a folder of 500 posts costs ten requests', async () => {
@@ -41,7 +41,7 @@ it('a text GitHub cut is not taken for the file’s', async () => {
   answers.cut = true
   await content.load(['posts/a.md'])
   expect(content.textAt('posts/a.md')).toBeUndefined()
-  expect(await content.read('posts/a.md')).toBe(post('A'))
+  expect((await content.read('posts/a.md'))!.text).toBe(post('A'))
 })
 
 it('a save is one commit with the entry and its pictures', async () => {
@@ -102,4 +102,39 @@ it('an entry deleted meanwhile, and a new one whose name was taken, are conflict
   await expect(content.save([{ path: 'posts/new.md', content: 'x' }], 'x')).rejects.toBeInstanceOf(
     ContentConflict,
   )
+})
+
+it('a slow look at the repository during a save hides no change of another person', async () => {
+  const { github, content, slowly } = await site({ 'posts/a.md': post('A') })
+  const base = content.shaOf('posts/a.md')
+  const old = slowly(() => content.refresh())
+  await old.asked
+  github.push({ 'posts/a.md': post('Theirs') })
+  const digest = crypto.subtle.digest.bind(crypto.subtle)
+  const spy = vi.spyOn(crypto.subtle, 'digest').mockImplementation(async (...args) => {
+    await old.end()
+    return digest(...args)
+  })
+  const picture = { path: 'public/p.png', content: new Uint8Array([0, 1]) }
+  const saved = content.save([picture, { path: 'posts/a.md', base, content: post('Mine') }], 'x')
+  await expect(saved).rejects.toBeInstanceOf(ContentConflict)
+  spy.mockRestore()
+  expect(github.files()['posts/a.md']).toBe(post('Theirs'))
+})
+
+it('a file that is no text is not taken for a missing one', async () => {
+  const { github, content } = await site({ 'posts/a.md': post('A') })
+  const { sha: base } = (await content.read('posts/a.md'))!
+  github.push({ 'posts/a.md': 'a\0b' })
+  await expect(
+    content.save([{ path: 'posts/a.md', base, content: 'x' }], 'x'),
+  ).rejects.toMatchObject({ theirs: undefined, sha: expect.stringMatching(/^\w{40}$/) })
+  await expect(content.read('posts/a.md')).rejects.toThrow('posts/a.md')
+  expect(await content.read('posts/none.md')).toBeUndefined()
+})
+
+it('GitHub’s limit in an answer without texts is said', async () => {
+  const { content, answers } = await site({ 'posts/a.md': post('A') })
+  answers.spent = true
+  await expect(content.load(['posts/a.md'])).rejects.toMatchObject({ reason: 'busy' })
 })

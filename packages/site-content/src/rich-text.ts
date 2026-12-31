@@ -25,8 +25,10 @@ const standIn = (i: number) => `\ue000${i}\ue001`
 const STAND_INS = /\ue000(\d+)\ue001/g
 const PRIVATE = /[\ue000\ue001]/
 
-/** what other readers of the site give a meaning to: footnotes, template tags, directives, alerts */
-const FOREIGN = /\[\^|\{\{|\{%|^\s*:::|^\s*(?:>\s*)*\[!\w+\]|^(?:import|export)\s.*from\s/m
+/** what other readers of the site give a meaning to: footnotes, template tags, directives, alerts, links
+ * of wikis, formulas inside a line */
+const FOREIGN =
+  /\[\[|\$\$.+\$\$|\[\^|\{\{|\{%|^\s*:::|^\s*(?:>\s*)*\[!\w+\]|^(?:import|export)\s.*from\s/m
 
 const reader = new Marked()
 
@@ -58,13 +60,24 @@ export async function readRichText(text: string): Promise<RichText> {
   const keep = (source: string) => standIn(sources.push(source) - 1)
   const tokens = reader.lexer(markdown)
   let shown = ''
+  let mixed = false
+  // blocks without a blank line between them: a source would run together with its neighbours
+  let group: Token[] = []
   for (const token of tokens) {
+    group.push(token)
+    const raw = group.map((each) => each.raw).join('')
+    if (token !== tokens.at(-1) && !/\n[ \t]*\n[ \t]*$/.test(raw)) continue
+    const source = group.some(isSource)
+    // other blocks need the address a definition gives
+    mixed ||= source && group.some((each) => each.type === 'def' && !isSource(each))
     // the line ends stay, for the block after it
-    const body = token.raw.replace(/\n+$/, '')
-    shown += isSource(token) ? keep(body) + token.raw.slice(body.length) : token.raw
+    const body = raw.trimEnd()
+    shown += source ? keep(body) + raw.slice(body.length) : raw
+    group = []
   }
   // marked rebuilds some texts, and definitions alone are no block
-  const exact = tokens.map(({ raw }) => raw).join('') === markdown && !PRIVATE.test(markdown)
+  const exact =
+    !mixed && tokens.map(({ raw }) => raw).join('') === markdown && !PRIVATE.test(markdown)
   if (exact && tokens.some(({ type }) => type !== 'space' && type !== 'def')) {
     const { source, ...document } = await parseMarkdownOffThread(shown)
     const made = withSources(document, sources)

@@ -24,6 +24,23 @@ export const choicesOf = ({ options }: Field): { value: unknown; label: string }
 const HEX = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i
 const blank = (value: unknown) => value == null || value === ''
 
+/** what a pattern may take, in milliseconds */
+const PATIENCE = 100
+
+/**
+ * Whether `text` has the form of `regex`. Some patterns take twice as long for each further letter and
+ * cannot be stopped, so ever longer pieces from both ends go first; past the time a text counts as right.
+ */
+function hasForm(text: string, regex: RegExp): boolean {
+  const until = Date.now() + PATIENCE
+  for (let length = 1; length < text.length; length++) {
+    regex.test(`${text.slice(0, length)}\0`)
+    regex.test(text.slice(-length))
+    if (Date.now() > until) return true
+  }
+  return regex.test(text)
+}
+
 /**
  * The problems of `values`. A value the file has already (`was`) is no problem: a person may save
  * another field beside it.
@@ -70,7 +87,7 @@ export function problemsIn(
     const { minlength, maxlength } = options
     if (typeof minlength === 'number' && value.length < minlength) tell(at, 'short', minlength)
     if (typeof maxlength === 'number' && value.length > maxlength) tell(at, 'long', maxlength)
-    if (pattern && !pattern.regex.test(value)) tell(at, 'pattern', pattern.message)
+    if (pattern && !hasForm(value, pattern.regex)) tell(at, 'pattern', pattern.message)
   }
 
   function value(field: Field, value: unknown, old: unknown, at: string): void {

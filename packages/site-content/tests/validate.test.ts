@@ -92,3 +92,19 @@ it('a date is read and written in the field’s own form', () => {
   expect(readDate('31.12.2026 at 09:05', form)).toBe('2026-12-31T09:05:00')
   expect(readDate('31.02.2026 at 09:05', form)).toBeUndefined()
 })
+
+it('a pattern that would take for ever does not', () => {
+  const at = (regex: string, value: string) => {
+    const { fields } = content(`{ name: t, type: string, pattern: '${regex}' }`)
+    const began = Date.now()
+    const found = problemsIn(fields, { t: value }).length
+    expect(Date.now() - began).toBeLessThan(3000)
+    return found
+  }
+  const title = 'A normal title of an article with some words: yes'
+  expect(at('^(\\w+\\s?)*$', title)).toBe(0)
+  expect(at('^Title: (\\w+\\s?)*$', `Title: ${title}`)).toBe(0)
+  // the usual form of an address repeats too, and is checked
+  expect(at('^[a-z0-9]+(-[a-z0-9]+)*$', `${'a-long-address-'.repeat(5)}end`)).toBe(0)
+  expect(at('^[a-z0-9]+(-[a-z0-9]+)*$', `${'a-long-address-'.repeat(5)}End`)).toBe(1)
+})

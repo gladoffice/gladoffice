@@ -11,10 +11,30 @@ export function fakeContent(files: Record<string, string>) {
   const github = fakeGithub('ada/bakery', files)
   /** how many texts each GraphQL request asked for */
   const asked: number[] = []
-  /** GitHub cuts long texts */
-  const answers = { cut: false }
+  /** GitHub cuts long texts, and says that its limit is spent with status 200 */
+  const answers = { cut: false, spent: false }
+  let gate: { asked: () => void; open: Promise<void> } | undefined
+  /** `run`, whose answer with the files waits for `end` */
+  function slowly(run: () => Promise<void>) {
+    let open = () => {}
+    let asked = () => {}
+    const seen = new Promise<void>((resolve) => (asked = resolve))
+    gate = { asked, open: new Promise((resolve) => (open = resolve)) }
+    const done = run()
+    return { asked: seen, end: () => (open(), done) }
+  }
   const fetch = (async (input: string, init?: RequestInit) => {
-    if (!String(input).endsWith('/graphql')) return github.fetch(input, init)
+    if (!String(input).endsWith('/graphql')) {
+      const answer = await github.fetch(input, init)
+      const held = String(input).includes('/git/trees/') ? gate : undefined
+      if (held) {
+        gate = undefined
+        held.asked()
+        await held.open
+      }
+      return answer
+    }
+    if (answers.spent) return Response.json({ errors: [{ type: 'RATE_LIMITED' }] })
     expect(new Headers(init!.headers).get('Authorization')).toBe(`Bearer ${GITHUB_TOKEN}`)
     const { query } = JSON.parse(String(init!.body)) as { query: string }
     const texts = new Map<string, string>()
@@ -30,5 +50,5 @@ export function fakeContent(files: Record<string, string>) {
     )
     return Response.json({ data: { repository } })
   }) as typeof globalThis.fetch
-  return { github, asked, answers, fetch }
+  return { github, asked, answers, slowly, fetch }
 }

@@ -19,7 +19,7 @@ Not in the first version: blocks, buttons that start workflows, changing branche
 TOML and other front matter than `---`, rich text kept as HTML. We make no promise for sites GladOffice
 did not make. Never: invitations and roles, which need a server.
 
-**Size budget:** the core 1,500 lines without tests (it has about 1,500); the screens, the preview and the
+**Size budget:** the core 1,650 lines without tests (1,500 until the review of 2026-12-31, whose mends took the rest); the screens, the preview and the
 drafts 1,500; `gladoffice content` 200.
 
 ## 1. The screens
@@ -137,6 +137,10 @@ mistake never stops the change of another field. Read-only, hidden and unknown f
 A date is kept in the field's own form (`format`) when that is made of year, month, day, hour, minute and
 second in digits; with names of months, 12 hours or a time zone the field is edited as text.
 
+Some patterns take twice as long for each further letter, and a regular expression cannot be stopped. So
+ever longer pieces of the text are tried first, from both ends, and when a tenth of a second is over the
+text counts as right.
+
 ## 4. Nothing else changes
 
 `readEntry` and `writeEntry` (`entry.ts`, `yaml-edit.ts`). What the person did not change stays byte for byte:
@@ -145,8 +149,13 @@ the order of keys, comments, quotes, blank lines, line ends, a byte order mark, 
 - The new values are compared with the file's. Each one that differs is cut into the text at its place; a
   new key goes to the end, one taken away takes its line, items of lists too.
 - **A text is a proposal, and it is read again.** Only one that reads as the wanted values is written.
-  Else the values are written in double quotes, then by the YAML library (comments and order stay,
-  spacing may not), then whole. This is the case for anchors, and for a list whose kind of item changed.
+  Else the texts are written in double quotes, then by the YAML library (comments and order stay,
+  spacing may not). This is the case for anchors, where each alias becomes its own copy, and for a list
+  whose kind of item changed. If that fails too, nothing is written.
+- **Numbers** have more digits in a file than a program keeps (the id of a post): a number the file has is
+  always written with the file's own signs. Two that this program cannot tell apart are not written anew.
+- An item of a list that only moves takes its text along, with the comments inside it.
+- A key `body` of the front matter is hidden by the text below it, and stays.
 - New text takes the quotes of the old one. What YAML 1.1 would read as a switch or a date (`yes`,
   `2026-12-31`) is quoted, since site builders still do; the value of a date field is not.
 - An optional field that is made empty is taken out of the file. One that was empty before stays.
@@ -156,7 +165,8 @@ the order of keys, comments, quotes, blank lines, line ends, a byte order mark, 
 save writes every unchanged block as the file has it
 ([docs-markdown-ui.md](docs-markdown-ui.md), Source text of blocks). A block with something the schema
 does not have becomes a source block with its own text: HTML, footnotes, template tags (`{{ }}`, `{% %}`),
-`:::` directives, GitHub alerts, imports of MDX. If the parser does not give back the text exactly, the
+`:::` directives, GitHub alerts, links of wikis (`[[ ]]`), formulas in `$$` inside a line, imports of MDX. Blocks
+without a blank line beside such a one are in the same source block. If the parser does not give back the text exactly, the
 whole body is one source block.
 
 ## 5. Files
@@ -197,7 +207,8 @@ git's name of their content, so a second look asks only for what changed. The li
 with file names, and the titles come in parts of a hundred.
 
 - GitHub cuts long texts in GraphQL and mends broken ones. A text counts only when git's hash of it is the
-  file's; any other is read alone when it is opened.
+  file's; any other is read alone when it is opened. A file that is no UTF-8 text is said, never taken for
+  a missing one.
 - **Limits:** 5,000 texts for a list, the others go by file name; 100,000 files in the repository (GitHub's
   own limit of a tree: `too-many`); 100 MB a file.
 
@@ -263,6 +274,9 @@ It has no deletion, rename or upload yet. No MCP tool: that list is at its cap.
 - `JSON keeps its indents, its order and the text of its numbers`
 - `a list of objects keeps keys no field knows`
 - `anchors keep their meaning`
+- `a number nobody changed keeps its digits, also when its item moves`
+- `the ways for difficult values keep the comments and the digits of the others`
+- `a key of the front matter that is called body stays`
 - `any change of any values reads back as those values, and leaves other lines alone`
 - `a field left or made empty is not written, one the file has empty stays`
 - `a new entry starts with the defaults and today`
@@ -275,6 +289,7 @@ It has no deletion, rename or upload yet. No MCP tool: that list is at its cap.
 - `a changed paragraph changes its own lines alone`
 - `a source block is edited, moved, added and deleted like any other`
 - `an empty text gets its first paragraph`
+- `a source without a blank line beside it takes its neighbours alone`
 
 `validate.test.ts`:
 
@@ -283,6 +298,7 @@ It has no deletion, rename or upload yet. No MCP tool: that list is at its cap.
 - `a field that cannot be changed here is not asked for`
 - `a field with languages is checked in each`
 - `a date is read and written in the field’s own form`
+- `a pattern that would take for ever does not`
 
 `files.test.ts`:
 
@@ -291,6 +307,7 @@ It has no deletion, rename or upload yet. No MCP tool: that list is at its cap.
 - `a translation lies where the configuration says, and is read back`
 - `a picture’s address and its file are found from each other`
 - `a new picture gets a free name, and one the library does not take is refused`
+- `a name keeps the letters of its script and fits a file system`
 
 `list.test.ts`:
 
@@ -306,6 +323,9 @@ It has no deletion, rename or upload yet. No MCP tool: that list is at its cap.
 - `a rename is one commit, and a deleted entry is gone`
 - `another person’s change of another entry stays, and of the same one stops the save`
 - `an entry deleted meanwhile, and a new one whose name was taken, are conflicts too`
+- `a slow look at the repository during a save hides no change of another person`
+- `a file that is no text is not taken for a missing one`
+- `GitHub’s limit in an answer without texts is said`
 
 `packages/cli/tests/content.test.ts`:
 

@@ -86,12 +86,16 @@ export function writeEntry(text: string, values: unknown, { format, fields }: Sh
   const cut = parts(text)
   if (!cut) {
     const kept = withLineEnds(body, text)
-    if (!Object.keys(front).length) return kept
+    // a text that begins as front matter does needs one above it, though an empty one
+    if (!Object.keys(front).length && !parts(kept)) return kept
     const eol = /\r?\n/.exec(text)?.[0] ?? '\n'
     const made = `---\n${editData('', front, { isDate })}---\n${kept && '\n'}`
     return made.replace(/\n/g, eol) + kept
   }
   const { open, close } = cut
+  // the text below hides such a key of the front matter
+  const hidden = readData(cut.front)
+  if (isData(hidden) && Object.hasOwn(hidden, BODY)) front[BODY] = hidden[BODY]
   const written = editData(cut.front, front, { isDate })
   const own = withLineEnds(body, cut.body)
   // the first text of a file that had none, after one blank line

@@ -236,3 +236,42 @@ it('a new file has its keys in the order of the configuration', () => {
     '---\na: "1"\nb: "2"\n---\n\nText\n',
   )
 })
+
+it('a number nobody changed keeps its digits, also when its item moves', () => {
+  const list = 'l:\n  - id: 12345678901234567890 # one\n    v: 1.50\n  - id: 0x10\n'
+  const { l } = readData(list) as { l: Data[] }
+  expect(editData(list, { l: [l[1], l[0]] })).toBe(
+    'l:\n  - id: 0x10\n  - id: 12345678901234567890 # one\n    v: 1.50\n',
+  )
+  const moved = editData(list, { l: [l[1], { ...l[0], n: 'x' }] })
+  expect(moved).toContain('id: 12345678901234567890')
+  const json = '{ "l": [{ "id": 12345678901234567890 }, { "id": 1.0 }] }'
+  const items = (readData(json, true) as { l: Data[] }).l
+  expect(editData(json, { l: [items[1], { ...items[0], n: 'x' }] }, { json: true })).toMatch(
+    /"id": *1\.0.*"id": *12345678901234567890/s,
+  )
+})
+
+it('the ways for difficult values keep the comments and the digits of the others', () => {
+  const anchored = 'author: &a Ada\neditor: *a\nzip: 0123 # keep\nver: 1.10\n'
+  const was = readData(anchored) as Data
+  expect(editData(anchored, { ...was, author: 'Bob' })).toBe(
+    'author: Bob\neditor: Ada\nzip: 0123 # keep\nver: 1.10\n',
+  )
+  const plain = 'zip: 0123\ntweet: 1234567890123456789\nseo: x # c\n'
+  const seo = [{ a: 'x\n---\ny' }]
+  const out = editData(plain, { ...(readData(plain) as Data), seo })
+  expect(out).toContain('zip: 0123\ntweet: 1234567890123456789\n')
+  expect(readData(out)).toMatchObject({ seo })
+  const flow = 'l: [12345678901234567890, 1.10]\n'
+  const { l } = readData(flow) as { l: unknown[] }
+  expect(editData(flow, { l: [...l, [{ a: 'a\r\nb' }]] })).toContain(
+    '- 12345678901234567890\n  - 1.10\n',
+  )
+})
+
+it('a key of the front matter that is called body stays', () => {
+  const text = '---\ntitle: a\nbody: keep me\n---\nText\n'
+  expect(change(text, { title: 'b' })).toBe(text.replace('title: a', 'title: b'))
+  expect(change(text, { body: 'New\n' })).toBe(text.replace('Text', 'New'))
+})

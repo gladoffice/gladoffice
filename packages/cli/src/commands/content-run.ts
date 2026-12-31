@@ -157,13 +157,14 @@ async function read(call: Call): Promise<CommandResult> {
   const path = args.positionals[2]
   if (!path) throw refused('missing_argument', 'missing <path> argument')
   const content = contentAt(call, path)
-  const text = await site.read(path)
-  if (text === undefined) throw refused('target_not_found', `there is no text file ${path}`)
+  const found = await site.read(path)
+  if (!found) throw refused('target_not_found', `there is no file ${path}`)
+  const { text, sha } = found
   return {
     summary: printed(text),
     detail: {
       path,
-      sha: site.shaOf(path),
+      sha,
       content: content.name,
       text,
       ...(content.format === 'other' ? {} : { values: readEntry(text, content) }),
@@ -211,12 +212,10 @@ async function write(call: Call): Promise<CommandResult> {
     throw refused('invalid_json', `${source}: not valid JSON (${(error as Error).message})`)
   }
 
-  const text = asked && (await site.read(asked))
-  const sha = asked && site.shaOf(asked)
-  if (sha && text === undefined) throw refused('unsupported', `${asked} is no text file`)
+  const { text, sha } = (asked && (await site.read(asked))) || {}
   const base = flagString(args, 'base')
   if (base !== undefined && base !== sha) throw changed(asked ?? 'the entry')
-  const isNew = text === undefined || !asked
+  const isNew = text === undefined
   if (isNew && content.type === 'collection' && !content.may.create)
     throw refused('unsupported', `${content.name} takes no new entries`)
 
@@ -258,7 +257,7 @@ async function write(call: Call): Promise<CommandResult> {
   const unchanged = !isNew && written === text
   if (!unchanged)
     await site.save(
-      [{ path, base: sha || undefined, content: written }],
+      [{ path, base: sha, content: written }],
       flagString(args, 'message') ?? `${isNew ? 'Add' : 'Update'} ${path}`,
     )
   return {

@@ -9,6 +9,7 @@ import {
 } from '@gladoffice/cloud-storage/github-repo'
 import { jsonRequest, PublishError, requester } from '@gladoffice/cloud-storage/site'
 import { CONFIG_FILE, readConfig, type SiteConfig } from './config'
+import { DataError } from './yaml-edit'
 
 /** files of one GraphQL request; it counts as one of the 5,000 an hour */
 const AT_ONCE = 100
@@ -42,14 +43,19 @@ export async function openContent(options: RepositoryOptions) {
   let { files } = await repository.read()
   const texts = new Map<string, string>()
 
-  async function read(path: string): Promise<string | undefined> {
+  /** a file's text and git's name of it, the `base` of a change; none when it is not there */
+  async function read(path: string): Promise<{ text: string; sha: string } | undefined> {
     const sha = files.get(path)
     if (!sha) return undefined
-    const known = texts.get(sha)
-    if (known !== undefined) return known
-    const text = textOf(await repository.blob(sha))
-    if (text !== undefined) texts.set(sha, text)
-    return text
+    const text = texts.get(sha) ?? textOf(await repository.blob(sha))
+    if (text === undefined) throw new DataError(`${path} is no UTF-8 text.`)
+    texts.set(sha, text)
+    return { text, sha }
+  }
+
+  async function conflict(path: string, now: string | undefined): Promise<ContentConflict> {
+    const bytes = now && !texts.has(now) ? await repository.blob(now) : undefined
+    return new ContentConflict(path, bytes ? textOf(bytes) : texts.get(now ?? ''), now)
   }
 
   const graph = requester({
@@ -76,8 +82,10 @@ export async function openContent(options: RepositoryOptions) {
     const { data } = await graph.ask<{
       data?: { repository?: Record<string, { text?: string | null } | null> | null }
     }>('/graphql', jsonRequest('POST', { query, variables: { owner, name } }))
+    // GitHub says so with status 200 when its limit is spent
+    if (!data?.repository) throw new PublishError('busy')
     for (const [i, sha] of shas.entries()) {
-      const text = data?.repository?.[`f${i}`]?.text
+      const text = data.repository[`f${i}`]?.text
       // GitHub cuts long texts and mends broken ones: only the file's own text has its name
       if (typeof text === 'string' && (await blobName(new TextEncoder().encode(text))) === sha)
         texts.set(sha, text)
@@ -100,8 +108,8 @@ export async function openContent(options: RepositoryOptions) {
 
     /** none when the repository has no `.pages.yml` */
     async config(): Promise<SiteConfig | undefined> {
-      const text = await read(CONFIG_FILE)
-      return text === undefined ? undefined : readConfig(text)
+      const found = await read(CONFIG_FILE)
+      return found && readConfig(found.text)
     },
 
     /** a text that is here already, for `rowsOf` */
@@ -125,14 +133,15 @@ export async function openContent(options: RepositoryOptions) {
     save: (changes: Change[], message: string): Promise<void> =>
       repository.retried(async () => {
         const state = await repository.read()
+        // the checks go by `state`: a `refresh` that began before may put older files here
         files = state.files
         const made = new Map<string, { sha: string; bytes: Uint8Array }>()
         const gone: string[] = []
         for (const { path, base, content } of changes) {
-          const now = files.get(path)
+          const now = state.files.get(path)
           if (content === undefined) {
             if (now === undefined) continue
-            if (now !== base) throw new ContentConflict(path, await read(path), now)
+            if (now !== base) throw await conflict(path, now)
             gone.push(path)
             continue
           }
@@ -140,12 +149,11 @@ export async function openContent(options: RepositoryOptions) {
           const sha = await blobName(bytes)
           // saved before, by an answer that was lost
           if (now === sha) continue
-          if (now !== base) throw new ContentConflict(path, await read(path), now)
+          if (now !== base) throw await conflict(path, now)
           made.set(path, { sha, bytes })
         }
-        if (!made.size && !gone.length) return
-        await repository.commit(state, { files: made, gone }, message)
-        files = new Map(files)
+        if (made.size || gone.length) await repository.commit(state, { files: made, gone }, message)
+        files = new Map(state.files)
         for (const path of gone) files.delete(path)
         for (const [path, { sha, bytes }] of made) {
           files.set(path, sha)
