@@ -15,7 +15,7 @@ import {
 import { nativeGpu } from '@gladoffice/heavy-files/native-page'
 import { hasGpu } from '@gladoffice/heavy-files/ort'
 import { platform } from '@gladoffice/platform'
-import { freeMemoryGb } from '@gladoffice/platform/native-compute'
+import { freeMemoryGb, nativeCaps } from '@gladoffice/platform/native-compute'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { LARGER_CUTOUT_FILE, LARGER_UPSCALE_FILE, modelFolder, modelsSite } from './folder'
 import { stringsFor, text, uiLang, type Key } from './i18n'
@@ -27,6 +27,8 @@ interface LargerModel {
   name: Key
   /** runs on a GPU only, the app's own runtime's or WebGPU's */
   gpu: boolean
+  /** runs on the app's own ONNX Runtime only, which an Intel Mac has not */
+  native?: true
   /** the free memory (GB) below which it is neither offered nor run */
   memoryGb: number
 }
@@ -52,6 +54,7 @@ export const LARGER_MODELS = {
     ],
     name: 'recognizeText',
     gpu: false,
+    native: true,
     memoryGb: 3,
   },
   cutout: {
@@ -83,7 +86,8 @@ async function piecesOf(id: LargerId): Promise<Piece[]> {
   return files.every(Boolean) ? files.flatMap((pieces) => pieces!) : []
 }
 
-async function fits({ gpu, memoryGb }: LargerModel): Promise<boolean> {
+async function fits({ gpu, native, memoryGb }: LargerModel): Promise<boolean> {
+  if (native && !(await nativeCaps())?.onnx) return false
   if (((await freeMemoryGb()) ?? 0) < memoryGb) return false
   return !gpu || (await nativeGpu()) || hasGpu()
 }

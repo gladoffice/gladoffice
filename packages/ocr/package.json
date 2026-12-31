@@ -20,6 +20,7 @@
   "dependencies": {
     "@gladoffice/cutout": "*",
     "@gladoffice/heavy-files": "*",
+    "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
     "tesseract.js": "^7.0.0",
     "tesseract.js-core": "^7.0.0"

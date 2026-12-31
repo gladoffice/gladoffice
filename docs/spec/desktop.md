@@ -239,7 +239,8 @@ The desktop app offers, for some tools, a larger model than the one every build 
 without tests and strings; it took about 320, a third of them the line's component.
 
 - **The catalogue** is `LARGER_MODELS` (`@gladoffice/cutout/larger`): each model's files, whether it
-  needs a GPU and the free memory below which it is neither offered nor run. The files are the
+  needs a GPU or the app's own ONNX Runtime (`native`; Intel Macs have none) and the free memory
+  below which it is neither offered nor run. The files are the
   `larger` pack, `packages/cutout/larger/` (not in git). Every web deploy serves them at
   `models/<sha>/larger/<name>` and every build lists their pieces in `downloads.json` like the other
   models downloaded on their own (What the app carries). A build without a file does not offer its

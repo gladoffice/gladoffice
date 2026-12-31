@@ -21,8 +21,6 @@ export interface Region {
 const THRESHOLD = 0.2 * 255
 const MIN_SCORE = 0.45 * 255
 const GROW = 1.4
-/** a region taller than this many times its width is read from top to bottom */
-const TALL = 1.5
 
 export const lengthOf = ([x, y]: Point): number => Math.hypot(x, y)
 
@@ -205,15 +203,13 @@ export function regionsOf(map: Uint8Array, width: number, height: number): Regio
   return regions
 }
 
-/** A map's region in the picture's pixels, turned to be read from top to bottom when it is tall. */
+/** A map's region in the picture's pixels. */
 export function inPicture({ at, along, down }: Region, sx: number, sy: number): Region {
   const scaled = ([x, y]: Point): Point => [x * sx, y * sy]
-  const region = { at: scaled(at), along: scaled(along), down: scaled(down) }
-  if (lengthOf(region.down) < TALL * lengthOf(region.along)) return region
-  const [ax, ay] = region.along
-  return {
-    at: [region.at[0] + ax, region.at[1] + ay],
-    along: region.down,
-    down: [-ax, -ay],
-  }
+  return { at: scaled(at), along: scaled(along), down: scaled(down) }
+}
+
+/** A region as a column, read from top to bottom. */
+export function asColumn({ at, along: [ax, ay], down }: Region): Region {
+  return { at: [at[0] + ax, at[1] + ay], along: down, down: [-ax, -ay] }
 }

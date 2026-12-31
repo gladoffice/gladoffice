@@ -1,21 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // The large model's worker (docs/spec/native-compute.md, OCR with the large model): it opens the
-// stored files and reads one page at a time, on the app's own ONNX Runtime, else in WebAssembly.
+// stored files and reads one page at a time, on the app's own ONNX Runtime.
 import { loadVerified, MODELS_CACHE, readDownloads } from '@gladoffice/heavy-files'
-import {
-  hasNative,
-  invokeViaPage,
-  nativeFirst,
-  nativeOrt,
-  openOrt,
-  readOrt,
-} from '@gladoffice/heavy-files/ort'
+import { invokeViaPage, nativeOrt } from '@gladoffice/heavy-files/ort'
 import type { Recogniser } from './models'
 import { openLargeOcr, type LargeOcr, type OcrRuntime } from './read'
 import type { Pixels } from './regions'
 
 export type OcrRequest = { id: number } & (
-  | { type: 'open'; recogniser: Recogniser; folder: string; site: string; ort: string }
+  | { type: 'open'; recogniser: Recogniser; folder: string; site: string }
   | { type: 'turn' | 'read'; png: Uint8Array }
 )
 export type OcrReply = { id: number } & (
@@ -33,7 +26,6 @@ async function open({
   recogniser,
   folder,
   site,
-  ort,
 }: Extract<OcrRequest, { type: 'open' }>): Promise<LargeOcr> {
   const [list, store] = await Promise.all([readDownloads(folder), caches.open(MODELS_CACHE)])
   const file = (name: string) => {
@@ -41,12 +33,8 @@ async function open({
     if (!pieces) throw new Error(`Cannot load ${name}: the build does not list it`)
     return loadVerified(pieces, site, store, () => {})
   }
-  const openOn = (runtime: unknown) => openLargeOcr(runtime as OcrRuntime, recogniser, file)
-  return nativeFirst(
-    await hasNative(),
-    () => openOn(nativeOrt(invokeViaPage, PROVIDERS)),
-    async () => openOn(await openOrt(await readOrt(ort), 'wasm', () => {})),
-  )
+  const runtime = nativeOrt(invokeViaPage, PROVIDERS) as unknown as OcrRuntime
+  return openLargeOcr(runtime, recogniser, file)
 }
 
 async function decode(png: Uint8Array): Promise<Pixels> {

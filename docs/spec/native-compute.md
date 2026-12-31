@@ -1113,10 +1113,11 @@ with every one. Any other mix, Vietnamese (the models lack its tone-marked lette
 | eng chi_sim chi_tra jpn fra deu spa por ita nld pol ces ind msa | PP-OCRv6 medium        |
 | kor, rus, ara, hin, tha                                         | that script's PP-OCRv5 |
 
-**When.** The app's caps offer `onnx`, the shared store of large models holds this one (its offer,
-size, download, checksum, removal and memory rule: Large models), and the languages have a
-recogniser. Else, and for any page that fails (`withNativeFallback`, label `large OCR`), the worker
-is the one of today: the app's Tesseract, then tesseract.js.
+**When.** The app's caps offer `onnx` (`native` in `LARGER_MODELS`; there is no WebAssembly path), the
+model is downloaded and fits (`withLarger`; desktop.md, Larger AI models), and the languages have a
+recogniser. Else the worker is the one of today: the app's Tesseract, then tesseract.js. From the
+first page that fails, that one reads the rest, the large model is ended at once and it is not opened
+again in that visit.
 
 **The models** are PaddlePaddle's official ONNX files with their first and last steps moved into the
 graph (`packages/ocr/tools/convert-ppocr.py`), so that only bytes cross the app's port: pixels go in
@@ -1129,16 +1130,24 @@ recogniser's characters.
 
 1. The page's quarter turn, by the orientation model on a small copy. `recognizeBestOrientation`
    asks it first and reads that way up; the other turns are read only when that reads poorly.
-2. Text regions, by the detector on a copy at most 1,920 pixels long: connected areas of the map,
-   each its smallest turned rectangle, grown by the model's own ratio. A slanted line keeps its slant.
-3. Each region, straightened to 48 pixels high (one much taller than wide is read from top to
-   bottom), goes through the recogniser in batches of like width.
+2. Text regions, by the detector on a copy of at most 1,344 × 1,920 pixels by area, so that a long
+   screenshot's letters stay legible: connected areas of the map, each its smallest turned
+   rectangle, grown by the model's own ratio. A slanted line keeps its slant.
+3. Each region, straightened to 48 pixels high, goes through the recogniser in batches of like
+   width. One at least three times as tall as wide is read from top to bottom; from one and a half
+   times it is read both ways and the surer reading kept (a lone "1"). Only Chinese and Japanese
+   are kept as columns; other text on its side, as a chart's axis, is left out.
 4. Words: the recogniser gives spaces and each character's place along the line. A word's edges
    are the clear columns between two words, and a line's top and bottom are its first and last rows
-   with ink, so the boxes fit the print as Tesseract's do. Chinese, Japanese and Thai have no
-   spaces: a run without a wide gap is one word. Arabic is answered in reading order.
-5. Lines and blocks: regions of one height are one line; a clear gutter between two sides of
-   running text makes columns, a wide space makes a new block. A table's rows stay rows.
+   with ink, so the boxes fit the print as Tesseract's do. Chinese and
+   Japanese have no spaces: a run is cut every four characters, Thai at its words (`Intl.Segmenter`),
+   so that a slanted line's boxes stay as low as its print and a page's score counts more than its
+   lines. The cuts are where `joinOcrWords` puts no space. A column's words are its characters.
+   Arabic is answered in reading order.
+5. Lines and blocks: regions side by side are one line, by the height of their letters; a clear
+   gutter between two sides of running text makes columns, a wide space makes a new block. A
+   table's rows stay rows. Columns of vertical text go from right to left, after the level text. A
+   page goes from right to left when most of its lines hold Arabic.
 
 It runs in one Web Worker for the page (`serveNativeOnnx` with `cpu`), however many workers the
 page pool asks for: the runtime already uses every core for one page, and the app keeps four
@@ -1146,26 +1155,39 @@ sessions in all. The pool still draws the next pages meanwhile. The last `termin
 Web Worker and its sessions.
 
 The Office conversion reads its pages in a worker of its own; it reaches the page's model through
-a `MessagePort` (`serveLarge`, `largeThrough`).
+a `MessagePort` (`serveLarge`, `largeThrough`). It replaces a scan by its text only when the page is one
+of text. Tesseract reads a photo as unsure letters, so its score tells; the large model leaves out
+what it is unsure of, and four clear words on a sign score as a page does. With it the page
+also needs 60 letters over 3 % of its area, else the picture stays.
 
-Size budget: 950 lines of source without tests and the conversion script.
+Size budget: 1,050 lines of source without tests and the conversion script.
 
 Tables: not built. PaddleOCR's own figure for its small table model is 64 % and it needs another
 152 MB; the Office conversion finds ruled tables itself.
 
 Acceptance (`packages/ocr/tests/large.test.ts`, `large-worker.test.ts`):
 `a slanted region is its smallest turned rectangle, grown`, `a faint or tiny area is no region`,
-`a region is straightened, and a tall one read from top to bottom`,
+`a region is straightened, and as a column read from top to bottom`,
 `repeated steps are one character and spaces part words`,
 `word edges are the clear columns between words and the box fits the ink`,
 `a wide gap parts words in a script without spaces`,
+`a Chinese line is several words, and its text is joined without spaces`, `Thai is cut at its words`,
+`a slanted line's words are no taller than their print and slant`,
+`lines go by the height of their letters, not of a slanted box`,
+`columns of vertical text are read from right to left, after the level text`,
+`a long screenshot keeps the size of its letters for the detector`,
+`a tall region is a column only when it reads as Chinese or Japanese`,
+`a narrow single character is read upright and turned, and the surer reading kept`,
+`a page of columns is a page of text to the large model`,
+`a model that failed on a page is not opened again in the visit`,
 `Arabic words are in reading order with numbers kept`,
 `two columns are read one after the other and a table by rows`,
 `one recogniser reads the languages asked for, or none does`,
 `the large model reads when it is here, else the worker of today`,
 `a page the large model cannot read is read by the worker of today`,
 `workers share one large model and the last to end closes it`,
-`the page's turn is asked first and read once`.
+`the page's turn is asked first and read once`; `apps/pdf/tests/engine/officeOcr.test.ts`:
+`a photo of a sign keeps its picture though the large model reads the sign well`.
 
 ### Multi-core batch (owner, 2026-12-05; pulled forward 2026-12-10)
 

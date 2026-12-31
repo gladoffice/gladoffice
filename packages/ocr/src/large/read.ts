@@ -3,9 +3,17 @@
 // with onnxruntime-web's subset (`nativeOrt`). Pixels cross as bytes; the graphs hold the scaling.
 import type { OcrBlocks, OcrRotation } from '../index'
 import { CHARACTERS, DETECTOR, TURN, type Recogniser } from './models'
-import { readingOrder } from './order'
-import { inPicture, lengthOf, regionsOf, straighten, type Pixels } from './regions'
-import { charsOf, inkOf, LINE_HEIGHT, wordsOfLine, type LineWord } from './words'
+import { readingOrder, type Placed } from './order'
+import {
+  asColumn,
+  inPicture,
+  lengthOf,
+  regionsOf,
+  straighten,
+  type Pixels,
+  type Region,
+} from './regions'
+import { charsOf, inkOf, inkSpan, LINE_HEIGHT, wordsOfLine, type LineWord } from './words'
 
 type Values = Record<string, { data: ArrayLike<number | bigint>; dims: readonly number[] }>
 interface Session {
@@ -22,8 +30,8 @@ export interface LargeOcr {
   read(page: Pixels, onProgress?: (share: number) => void): Promise<OcrBlocks>
 }
 
-/** the detector's copy: small print stays legible to it, and a 300 dpi page costs a third */
-const DETECT_SIDE = 1920
+/** the detector's copy at most, by area: a long screenshot's letters keep their size */
+const DETECT_PIXELS = 1344 * 1920
 const TURN_SIDE = 224
 /** below this a turn is a guess, and the page is read as it stands first */
 const TURN_SURE = 0.8
@@ -31,8 +39,29 @@ const BATCH = 8
 /** the recognisers' own shortest and longest line */
 const MIN_WIDTH = 320
 const MAX_WIDTH = 3200
+/** from this height to width a region may be a column, and from the second it is one or nothing */
+const TALL = 1.5
+const COLUMN = 3
 /** a line this unsure is texture, not text */
 const MIN_CONFIDENCE = 50
+
+const LETTER = /\p{L}/gu
+const COLUMN_LETTER = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu
+const ARABIC = /\p{Script=Arabic}/u
+const count = (text: string, what: RegExp) => text.match(what)?.length ?? 0
+
+interface Line extends Placed {
+  words: LineWord[]
+  sure: number
+}
+
+/** the ways to read a region: as a line, as a column of vertical text, or both to compare */
+function waysOf(region: Region): { region: Region; column: boolean }[] {
+  const tall = lengthOf(region.down) / lengthOf(region.along)
+  const line = { region, column: false }
+  const column = { region: asColumn(region), column: true }
+  return tall < TALL ? [line] : tall < COLUMN ? [line, column] : [column]
+}
 
 /** a side the detector takes, a multiple of 32 */
 const by32 = (side: number) => Math.max(32, Math.round(side / 32) * 32)
@@ -68,23 +97,22 @@ export async function openLargeOcr(
 
     async read(page, onProgress) {
       const { width, height } = page
-      const scale = Math.min(DETECT_SIDE / Math.max(width, height), 1)
+      const scale = Math.min(Math.sqrt(DETECT_PIXELS / (width * height)), 1)
       const w = by32(width * scale)
       const h = by32(height * scale)
       const whole = { at: [0, 0], along: [width, 0], down: [0, height] } as const
       const { map } = await run(detector!, straighten(page, whole, w, h), 1, h, w)
       const lines = regionsOf(map!.data as Uint8Array, w, h)
-        .map((found) => {
-          const region = inPicture(found, width / w, height / h)
-          const ratio = lengthOf(region.along) / lengthOf(region.down)
-          return {
-            region,
-            width: Math.min(MAX_WIDTH, Math.max(16, Math.round(ratio * LINE_HEIGHT))),
-          }
-        })
+        .flatMap((found, index) =>
+          waysOf(inPicture(found, width / w, height / h)).map(({ region, column }) => {
+            const ratio = lengthOf(region.along) / lengthOf(region.down)
+            const long = Math.round(ratio * LINE_HEIGHT)
+            return { index, region, column, width: Math.min(MAX_WIDTH, Math.max(16, long)) }
+          }),
+        )
         .sort((a, b) => a.width - b.width)
 
-      const read: { x0: number; y0: number; x1: number; y1: number; words: LineWord[] }[] = []
+      const read = new Map<number, Line>()
       for (let from = 0; from < lines.length; from += BATCH) {
         const batch = lines.slice(from, from + BATCH)
         // few different sizes: a GPU provider prepares each anew
@@ -107,21 +135,31 @@ export async function openLargeOcr(
             stride / steps,
           )
           const sure = chars.reduce((sum, c) => sum + c.confidence, 0) / chars.length
-          if (!(sure >= MIN_CONFIDENCE)) return
+          if (!(sure >= Math.max(MIN_CONFIDENCE, read.get(line.index)?.sure ?? 0))) return
+          const text = chars.map((c) => c.text).join('')
+          // only Chinese and Japanese are written in columns; other tall text lies on its side
+          if (line.column && count(text, COLUMN_LETTER) * 2 <= count(text, LETTER)) return
           const ink = inkOf(rgb.subarray(i * size, (i + 1) * size), line.width, stride)
-          const words = wordsOfLine(chars, ink, line.region, line.width)
+          const words = wordsOfLine(chars, ink, line.region, line.width, line.column)
           if (!words.length) return
-          read.push({
+          const [top, bottom] = inkSpan(ink.rows)
+          read.set(line.index, {
             x0: Math.min(...words.map((word) => word.x0)),
             y0: Math.min(...words.map((word) => word.y0)),
             x1: Math.max(...words.map((word) => word.x1)),
             y1: Math.max(...words.map((word) => word.y1)),
+            size: (bottom - top) * lengthOf(line.region.down),
+            vertical: line.column,
             words,
+            sure,
           })
         })
         onProgress?.(Math.min(1, (from + BATCH) / lines.length))
       }
-      const blocks = readingOrder(read, recogniser === 'ppocr-v5-arabic-rec.onnx')
+      const found = [...read.values()]
+      // the Arabic recogniser reads pages in English too
+      const arabic = found.filter(({ words }) => words.some((word) => ARABIC.test(word.text)))
+      const blocks = readingOrder(found, arabic.length * 2 > found.length)
       return {
         blocks: blocks.map((block) => ({
           paragraphs: [

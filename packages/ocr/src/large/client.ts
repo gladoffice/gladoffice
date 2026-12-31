@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The page's side of the large model (docs/spec/native-compute.md, OCR with the large model):
 // one worker a recogniser, shared by all who read with it and ended with the last.
-import { modelFolder, modelsSite, ortFolder } from '@gladoffice/cutout/folder'
+import { modelFolder, modelsSite } from '@gladoffice/cutout/folder'
 import { withLarger } from '@gladoffice/cutout/larger'
 import { serveNativeOnnx } from '@gladoffice/heavy-files/native-page'
 import type { OcrBlocks, OcrRotation } from '../index'
@@ -20,13 +20,18 @@ interface Engine {
 
 const engines = new Map<Recogniser, Engine>()
 
-/** The shared rule hears of a failure: no large model again in this visit, the user told once. */
-const failed = (error: unknown) =>
-  withLarger(
+/** Failed once, it is not tried again in this visit, however much memory is free by then. */
+let broken = false
+
+/** Remembers a failure; the shared rule tells the user. */
+async function failed(error: unknown): Promise<void> {
+  broken = true
+  await withLarger(
     'ocr',
     () => Promise.reject(error),
     async () => {},
   )
+}
 
 function start(recogniser: Recogniser): Engine {
   const worker = new Worker(new URL('./worker.ts', import.meta.url), {
@@ -70,7 +75,6 @@ function start(recogniser: Recogniser): Engine {
     recogniser,
     folder: modelFolder(),
     site: modelsSite(),
-    ort: ortFolder(),
   })
   engine.opened.catch(() => engine.end())
   engines.set(recogniser, engine)
@@ -100,7 +104,7 @@ async function join(engine: Engine): Promise<LargeOcrWorker> {
 /** A worker on the large model when it is here and reads `langs`, else null. */
 export async function openLarge(langs: readonly string[]): Promise<LargeOcrWorker | null> {
   const recogniser = recogniserFor(langs)
-  if (!recogniser) return null
+  if (!recogniser || broken) return null
   // an open one is joined as it is: its own memory would count against it
   const open = engines.get(recogniser)
   if (open) return join(open).catch(() => null)

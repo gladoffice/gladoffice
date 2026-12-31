@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // A read line's words with their boxes (docs/spec/native-compute.md, OCR with the large model).
+import { UNSPACED } from '@gladoffice/i18n/ocr-languages'
 import type { OcrWord } from '../index'
 import type { Region } from './regions'
 
@@ -7,6 +8,8 @@ import type { Region } from './regions'
 export const LINE_HEIGHT = 48
 /** two characters whose middles are further apart have a gap between them, in any script */
 const WIDE_GAP = 1.9 * LINE_HEIGHT
+/** characters a word of Chinese or Japanese has at most: its box stays level on a slanted line */
+const RUN = 4
 
 interface Char {
   text: string
@@ -109,17 +112,46 @@ function arabicOrder(words: LineWord[]): LineWord[] {
   return out
 }
 
+const THAI = /\p{Script=Thai}/u
+
+/** A run of an unspaced script in parts, cut only where `joinOcrWords` puts no space back. */
+function parted(run: Char[]): Char[][] {
+  const text = run.map((c) => c.text).join('')
+  const starts = new Set<number>()
+  if (THAI.test(text))
+    for (const { index } of new Intl.Segmenter('th', { granularity: 'word' }).segment(text))
+      starts.add(index)
+  const parts: Char[][] = []
+  let at = 0
+  run.forEach((char, i) => {
+    const part = parts.at(-1)
+    const between = i > 0 && UNSPACED.test(run[i - 1]!.text) && UNSPACED.test(char.text)
+    const thai = THAI.test(char.text)
+    if (!part || (between && (thai ? starts.has(at) : part.length >= RUN))) parts.push([char])
+    else part.push(char)
+    at += char.text.length
+  })
+  return parts
+}
+
+/** where a line's ink starts and ends down its height, as shares of it */
+export function inkSpan(rows: readonly boolean[]): [number, number] {
+  const first = rows.indexOf(true)
+  return first < 0 ? [0, 1] : [first / LINE_HEIGHT, (rows.lastIndexOf(true) + 1) / LINE_HEIGHT]
+}
+
 /**
  * The words of a line straightened from `region` to `width` pixels, their boxes level around
- * their part of the region.
+ * their part of the region. A column's are its characters, which stand one below the other.
  */
 export function wordsOfLine(
   chars: readonly Char[],
   { columns, rows }: ReturnType<typeof inkOf>,
   { at, along, down }: Region,
   width: number,
+  column = false,
 ): LineWord[] {
-  const groups: Char[][] = []
+  const runs: Char[][] = []
   let open: Char[] | null = null
   for (const char of chars) {
     if (!char.text.trim()) {
@@ -127,12 +159,12 @@ export function wordsOfLine(
       continue
     }
     if (open && char.x - open.at(-1)!.x <= WIDE_GAP) open.push(char)
-    else groups.push((open = [char]))
+    else runs.push((open = [char]))
   }
+  const groups = runs.flatMap((run) => (column ? run.map((char) => [char]) : parted(run)))
   if (!groups.length) return []
   const edge = (index: number, otherwise: number) => (index < 0 ? otherwise : index)
-  const top = edge(rows.indexOf(true), 0) / LINE_HEIGHT
-  const bottom = edge(rows.lastIndexOf(true), LINE_HEIGHT - 1) / LINE_HEIGHT + 1 / LINE_HEIGHT
+  const [top, bottom] = inkSpan(rows)
   const gaps = groups
     .slice(1)
     .map((group, i) => clearBetween(columns, groups[i]!.at(-1)!.x, group[0]!.x))

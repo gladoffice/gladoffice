@@ -35,12 +35,13 @@ def convert(name, model):
     rec = name.endswith('-rec')
     mean, std = ([0.5] * 3, [0.5] * 3) if rec else (MEAN, STD)
     constant = lambda key, value: graph.initializer.append(numpy_helper.from_array(value, key))
-    constant('glad_bgr', np.array([2, 1, 0], np.int64))
+    # pixels arrive as RGB, which the turn model was given; the others were trained on OpenCV's BGR
+    order = [0, 1, 2] if name == 'ppocr-turn' else [2, 1, 0]
+    constant('glad_order', np.array(order, np.int64))
     constant('glad_mean', np.array(mean, np.float32) * 255)
     constant('glad_scale', 1 / (np.array(std, np.float32) * 255))
-    # pixels arrive as RGB; the models were trained on OpenCV's BGR
     first = [
-        helper.make_node('Gather', ['pixels', 'glad_bgr'], ['glad_1'], axis=3),
+        helper.make_node('Gather', ['pixels', 'glad_order'], ['glad_1'], axis=3),
         helper.make_node('Cast', ['glad_1'], ['glad_2'], to=TensorProto.FLOAT),
         helper.make_node('Sub', ['glad_2', 'glad_mean'], ['glad_3']),
         helper.make_node('Mul', ['glad_3', 'glad_scale'], ['glad_4']),

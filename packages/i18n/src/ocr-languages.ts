@@ -108,7 +108,7 @@ export function rememberOcrLanguage(
 }
 
 /** scripts written without spaces between words */
-const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u
+export const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u
 
 /** a line's words as text: a space between them, none between two words of an unspaced script */
 export function joinOcrWords(words: readonly string[]): string {

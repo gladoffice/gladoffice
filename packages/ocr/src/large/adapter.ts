@@ -21,23 +21,38 @@ export function largeOcrWorker(
   onProgress?: (p: OcrProgress) => void,
 ): OcrWorker {
   let other: Promise<OcrWorker> | undefined
+  let gone = false
+  // after a failure its gigabyte goes back at once
+  const letGo = () => {
+    if (!gone) large.terminate()
+    gone = true
+  }
   const worker = {
+    get large() {
+      return !gone
+    },
     async turn(image: unknown) {
-      return other ? 0 : large.turn(await bytesOf(image)).catch(() => 0 as const)
+      if (gone) return 0
+      try {
+        return await large.turn(await bytesOf(image))
+      } catch {
+        letGo()
+        return 0
+      }
     },
     async recognize(image: unknown, options?: unknown, output?: unknown) {
-      if (!other)
+      if (!gone)
         try {
           const share = (progress: number) => onProgress?.({ status: 'recognizing text', progress })
           return { data: await large.recognize(await bytesOf(image), share) }
         } catch {
-          // the page is read below, and those after it
+          letGo()
         }
       const made = (other ??= standard())
       return (await made).recognize(image as never, options as never, output as never)
     },
     async terminate() {
-      large.terminate()
+      letGo()
       await other?.then((w) => w.terminate()).catch(() => {})
     },
   }
