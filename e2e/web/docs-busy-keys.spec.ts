@@ -65,6 +65,7 @@ test('Docs keys pressed after a click on a busy page edit where the click was', 
 test('Docs menu key pressed after a click on a busy page opens the menu of the click', async ({
   page,
 }) => {
+  test.skip(process.platform === 'darwin', 'Shift+F10 opens no menu on a Mac')
   const field = '<w:p><w:fldSimple w:instr="PAGE"><w:r><w:t>3</w:t></w:r></w:fldSimple></w:p>'
   const { frame, paragraphs } = await open(page, field + p('Plain'))
   await clickAndPressWhileBusy(page, paragraphs.nth(1), ['Shift+F10'])
@@ -81,6 +82,8 @@ test('Docs format pasted after a click on a busy page goes where the click was',
   const source = '<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>Source</w:t></w:r></w:p>'
   const { paragraphs } = await open(page, source + p('Target'))
   await page.keyboard.press('ControlOrMeta+Shift+c')
-  await clickAndPressWhileBusy(page, paragraphs.nth(1), ['Control+Alt+Shift+v'])
+  // Word's own key on each system (docs-format-painter.spec.ts)
+  const paste = process.platform === 'darwin' ? 'Meta+Shift+v' : 'Control+Alt+Shift+v'
+  await clickAndPressWhileBusy(page, paragraphs.nth(1), [paste])
   await expect(paragraphs.nth(1).locator('strong')).toHaveText('Target')
 })

@@ -68,6 +68,18 @@ describe('pivot chart data assembly', () => {
     expect(series.categoriesRef).toBe("'Report'!$E$2:$E$4")
   })
 
+  it('names a category by the shown text of its member', () => {
+    const definition = parsePivotDefinition(SINGLE_ROW_PIVOT_XML, SINGLE_ROW_CACHE_XML)
+    const chart = buildPivotChartData(
+      definition,
+      'Report',
+      SINGLE_ROW_BOUNDS,
+      SINGLE_ROW_OUTPUT,
+      (value) => `<${value}>`,
+    )
+    expect(chart.series[0]!.categories).toEqual(['<East>', '<West>', '<South>'])
+  })
+
   it('excludes grand-total columns and references each data column as a series', () => {
     // Region × Quarter one-row-one-column layout (hand-built definition focused on column-axis semantics):
     // output area A1:D5, 2 header rows, grand-total column at the end.

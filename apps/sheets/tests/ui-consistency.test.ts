@@ -54,11 +54,21 @@ it('every Sheets dialog has a title bar and a footer with the primary last', () 
   ].filter((name) => name.endsWith('Dialog.svelte') && !name.endsWith('LazyDialog.svelte'))
   expect(files.length).toBeGreaterThanOrEqual(23)
   for (const name of files) {
-    const source = readFileSync(new URL(name, dir), 'utf8')
+    let source = readFileSync(new URL(name, dir), 'utf8')
     if (name.endsWith('/Dialog.svelte')) continue
-    // the title bar is the wrapper's: a dialog passes `title`, and draws no header of its own
-    expect(source, name).toMatch(/<Dialog\b[^]*?(\btitle=\{|\{title\})/)
-    expect(source, name).not.toMatch(/<header>|<h2/)
+    if (source.includes('<TranslateDocumentDialog')) {
+      // the editors' shared dialog, which draws the shared title bar itself; its Close is the
+      // primary only while no other button follows (`class={…}`)
+      source = read('../../../packages/ai-web/src/TranslateDocumentDialog.svelte').replace(
+        "class={result.open ? '' : 'gladoffice-dialog-primary'}",
+        '',
+      )
+      expect(source).toMatch(/gladoffice-dialog-header">\s*<h2 class="gladoffice-dialog-title"/)
+    } else {
+      // the title bar is the wrapper's: a dialog passes `title`, and draws no header of its own
+      expect(source, name).toMatch(/<Dialog\b[^]*?(\btitle=\{|\{title\})/)
+      expect(source, name).not.toMatch(/<header>|<h2/)
+    }
     expect(source, name).not.toMatch(/class="dialog-actions"/)
     for (const m of source.matchAll(
       /<(div|footer) class="gladoffice-dialog-actions">(.*?)<\/\1>/gs,

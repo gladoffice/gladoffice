@@ -13,7 +13,7 @@ export default {
   replaceLocked: '此文档无法编辑。',
   promptHint: '你的AI工具将处理打开的文档。如需保留原文，请先制作副本。',
   terms: '术语（可选）',
-  termsHint: '每行一条：原文 = 译文。只写术语则保持原样。',
+  termsHint: '每行一条：原文=译文。只写术语则保持原样。',
   translate: '翻译',
   cancel: '取消',
   close: '关闭',

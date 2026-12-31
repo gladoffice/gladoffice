@@ -10,6 +10,18 @@ const port = 4174
 installCpuThrottle()
 // web.yml's quarantine job runs the quarantined tests alone; the push set's shards skip them
 const quarantine = process.env.GLADOFFICE_E2E_QUARANTINE === '1'
+// Playwright's desktop devices say Windows on every host, while navigator.platform and the
+// keys a test presses are the host's own: on a Mac the app showed and took Ctrl keys where
+// the tests pressed ⌘ (docs/testing/e2e.md, Chromium and Firefox on macOS)
+const desktop = (name: 'Desktop Chrome' | 'Desktop Firefox') => ({
+  ...devices[name],
+  ...(process.platform === 'darwin' && {
+    userAgent: devices[name].userAgent.replace(
+      'Windows NT 10.0; Win64; x64',
+      'Macintosh; Intel Mac OS X 10_15_7',
+    ),
+  }),
+})
 
 export default defineConfig({
   testDir: '.',
@@ -42,7 +54,7 @@ export default defineConfig({
     {
       name: 'chromium',
       use: {
-        ...devices['Desktop Chrome'],
+        ...desktop('Desktop Chrome'),
         // Without snapshots the trace records no network: Chrome Headless Shell 151 (revision
         // 1234) crashes when the recorder asks for the body of a request of a service worker
         // that is gone (Chromium change 8582503, Playwright issue 43374), which a test that
@@ -55,7 +67,7 @@ export default defineConfig({
     {
       name: 'firefox',
       use: {
-        ...devices['Desktop Firefox'],
+        ...desktop('Desktop Firefox'),
         // The app asks for persistent storage after its first save (mobile.md, Keep local
         // copies); headless Firefox hangs that prompt, unseen, over the viewport's top left,
         // where it takes the pointer: a right-to-left bar's buttons there lose their hover

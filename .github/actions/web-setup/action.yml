@@ -8,7 +8,7 @@
 # AI fill's model, 14 MB, and the template data, music library and PDF files, 0.3 GB) or every
 # pack (8.5 GB with the template pictures), downloaded from the assets release and never
 # cached; and Playwright browsers, cached per Playwright version, with their system libraries
-# (and, for Firefox on Linux, a silent sound server).
+# (and, for Firefox, a silent sound server on Linux and a virtual sound device on Windows).
 name: Web setup
 description: Node, Bun, dependencies, and optionally the WASM build, the packed files and Playwright browsers
 inputs:
@@ -123,6 +123,12 @@ runs:
         pactl load-module module-null-sink sink_name=silent
         pactl set-default-sink silent
         pactl info | grep 'Default Sink: silent'
+    # GitHub's Windows runners have no sound device either, and the same Firefox tests hung
+    # there (release suite, 2026-12-30): this installs a virtual one, VB-CABLE.
+    - name: A virtual sound device for Firefox on Windows
+      if: runner.os == 'Windows' && contains(inputs.browsers, 'firefox')
+      continue-on-error: true
+      uses: LABSN/sound-ci-helpers@55846af113d30a2e6aa99be178b41a59ea92c759 # main, 2026-12-29
     # Firefox draws WebGL only through the system's GL (Mesa), unlike Chromium, which brings
     # SwiftShader. Without a GPU, headless Firefox gets a GL context only through a display:
     # with neither, as on GitHub's runners, every WebGL context failed

@@ -478,7 +478,8 @@ test('the reader of printed words misses each line that no sheet shows, in text 
   page,
 }) => {
   const read = async (text: string, height: number) => {
-    const block = `<p data-idx="0" style="margin:0;width:50px;font:10px/20px monospace;word-break:break-all">${text}</p>`
+    // five characters a line, whether the browser sets them 10 px apart or up to 11.6
+    const block = `<p data-idx="0" style="margin:0;width:58px;font:10px/20px monospace;word-break:break-all">${text}</p>`
     await page.setContent(
       `<div class="editor-scroll"><div class="tiptap">${block}</div></div><div class="pagination-preview"><div class="pv-page">` +
         `<div class="pv-clip" style="overflow:hidden;height:${height}px"><div class="pv-content">${block}</div></div></div></div>`,
@@ -515,9 +516,14 @@ const chinese = (count: number) =>
     .map((text) => p(text.repeat(6), '<w:jc w:val="both"/>'))
     .join('')
     .repeat(count / 2)
-/** whole on a sheet or over a page end: each line of 58 characters is full before its stop, which hangs */
+/**
+ * whole on a sheet or over a page end: each line of 25 characters is full before its stop, which
+ * hangs, whether the font sets them 1 em apart or up to 1.03 (a Mac's: 1.02)
+ */
 const hanging = (text: string) =>
-  p(`${text.repeat(9).slice(0, 58)}。`.repeat(9), '<w:jc w:val="both"/>').repeat(5)
+  p(`${text.repeat(2).slice(0, 25)}。`.repeat(9), '<w:jc w:val="both"/>')
+    .replace('<w:r>', '<w:r><w:rPr><w:sz w:val="54"/></w:rPr>')
+    .repeat(5)
 /** How many stops hang at a line's end on the sheets. */
 const hungStops = (body: Element) =>
   Array.from(body.querySelectorAll('.pagination-preview .doc-vert-block .doc-cjkhang')).filter(

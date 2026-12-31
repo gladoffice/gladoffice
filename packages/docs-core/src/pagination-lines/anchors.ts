@@ -113,7 +113,13 @@ export function domLineRects(el: HTMLElement, zoomFactor: number): DomLineRect[]
         if (last.node instanceof Element && !(node instanceof Element)) {
           last.node = node
           last.top = r.top
-        }
+        } else if (
+          !(node instanceof Element) &&
+          node.compareDocumentPosition(last.node) & Node.DOCUMENT_POSITION_FOLLOWING
+        )
+          // the rects come by their tops: a space in a font with a taller box comes before
+          // the line's first word, which a page turn at the space left on the page before
+          last.node = node
       }
     }
   }

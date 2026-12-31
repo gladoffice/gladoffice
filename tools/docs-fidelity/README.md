@@ -345,7 +345,7 @@ node tools/docs-fidelity/print-text.mjs --out print-text --sample 300
 `results.jsonl` has a line per file, `summary.json` the files with a finding:
 
 - `missing`: words on no sheet, with the sheet of the last word before them (`after`);
-- `cut`: words shown to less than three quarters of their height, or without one of their lines;
+- `cut`: words shown to less than 73 % of their height, or without one of their lines;
 - `doubled`: words, or lines of a word, on two sheets (a table's repeated header rows are left out);
 - `notes` and `notesPrinted`: the footnote references and the footnotes at the page feet.
 

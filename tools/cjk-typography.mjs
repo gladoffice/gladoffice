@@ -62,10 +62,13 @@ export function dictionaries(root) {
     maxBuffer: 256 * 1024 * 1024,
   })
   if (git.status !== 0) throw new Error(git.error?.message ?? git.stderr)
-  return git.stdout
-    .split('\n')
-    .filter((f) => /(^|\/)(zh|ja)\.(ts|json)$/.test(f))
-    .filter((f) => !/^packages\/templates\//.test(f))
+  return (
+    git.stdout
+      .split('\n')
+      .filter((f) => /(^|\/)(zh|ja)\.(ts|json)$/.test(f))
+      // the robot voice's zh.json is a word list whose fields a space parts
+      .filter((f) => !/^packages\/(templates|tts\/src\/robot\/data)\//.test(f))
+  )
 }
 
 /** each string literal of a .ts or .json dictionary with CJK in it, fixed */

@@ -959,7 +959,7 @@ article (publish-site.md, 7).
 - It is set once, at the first export as HTML or Astro or the first publish, and kept in the document:
   no undo step, and undoing an edit does not take it back. A draft or hidden article gets it when it
   first goes out. Renaming the page, a new title, another order and a translation leave it as it is.
-- It comes from the article's title (`postName`), in the title's own script: `面包` gives `blog/面包/`, as a
+- It comes from the article's title (`postName`), in the title's own script: a Chinese title gives a Chinese address, as a
   reader and the person who edits the repository can read it. Latin accents are dropped (`Café` gives
   `cafe`). Two articles of one title, or one without a usable title: a part of the page's id follows
   (`bread-k3x9ab`, `article-k3x9ab`), never a number counted along the pages.

@@ -325,7 +325,10 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   silent null sink on every Linux job whose browsers include Firefox
   (`.github/actions/web-setup/action.yml`, `tools/tests/e2e-ci-specs.test.mjs`). To reproduce
   it here, run Playwright with no sound server reachable (an empty `XDG_RUNTIME_DIR`, no
-  `PULSE_SERVER`), or set `media.cubeb.force_null_context`.
+  `PULSE_SERVER`), or set `media.cubeb.force_null_context`. GitHub's Windows runners have no
+  sound device: the same specs hung there, and two whose stand-in microphone is an
+  `AudioContext` (`halfway.spec.ts`, `video-audio.spec.ts`; release suite, 2026-12-30). The
+  action installs a virtual device there (VB-CABLE, through `LABSN/sound-ci-helpers`).
 - A spec whose WASM work has a no-progress limit, such as the 40 MB CSV's 60 s save
   (`sheets-large-csv.spec.ts`), can trip it when the machine is busy. It is load-sensitive:
   CI runs it alone after the shards, and locally it runs alone too
@@ -402,6 +405,23 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   appeared, is not affected. A no-JS test that opens the top bar's language menu waits for
   its entrance with `waitForLanguageMenu` (`e2e/web/bar-menu-helpers.ts`) before it clicks a
   language.
+
+## Chromium and Firefox on macOS
+
+First run in full on 2026-12-31 (check-dev10):
+
+- Playwright's desktop devices carry a Windows user agent on every host, while
+  `navigator.platform` and `ControlOrMeta` are the Mac's. Chromium then showed and took Ctrl
+  keys where the tests pressed ⌘. `e2e/web/playwright.config.ts` gives both browsers a Mac's
+  user agent there.
+- The grid of Sheets takes ⌘ for Ctrl, so a test presses `ControlOrMeta+End`; ⌃Space alone
+  stays Control.
+- Shift+F10 opens no context menu, and End only scrolls a text field (WebKit on macOS, below).
+- Firefox sets East Asian characters of the system font about 1.02 em apart. A test that needs
+  full lines leaves room for that; it never counts on 1 em to the pixel.
+- Runs of one line can have font boxes of different heights, a space's taller than a
+  character's. Code that looks for a line's first text takes the first in the document, not the
+  highest box.
 
 ## WebKit on macOS
 

@@ -41,7 +41,11 @@ function start(recogniser: Recogniser): Engine {
   serveNativeOnnx(worker, { cpu: true })
   const calls = new Map<
     number,
-    { resolve(value: unknown): void; reject(error: Error): void; onProgress?(share: number): void }
+    {
+      resolve(value: unknown): void
+      reject(error: Error): void
+      onProgress: ((share: number) => void) | undefined
+    }
   >()
   let ids = 0
   worker.onmessage = ({ data }: MessageEvent<OcrReply>) => {

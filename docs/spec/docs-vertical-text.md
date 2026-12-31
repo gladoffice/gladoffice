@@ -47,8 +47,10 @@ down the page's text area and stack from the right edge (`btLr`: from the left).
 - On the canvas the page gap stands after a vertical paragraph that runs over a page end, never
   inside it, and is drawn higher, at the page end. The paragraph's lines from there on are drawn on
   the next page, beginning at its first line's place, and take the caret and typed text there. The
-  gap takes no space of its own from the measured flow: the spaces of its two neighbours count
-  once, as without it. The same holds for a paragraph in a column (docs-columns.md).
+  first line begins at its first character in the text, also where a later run on it has a taller
+  font box, such as a space in another font (test: a line starts at its first text). The gap takes
+  no space of its own from the measured flow: the spaces of its two neighbours count once, as
+  without it. The same holds for a paragraph in a column (docs-columns.md).
   A page cut inside a vertical table also leaves a gap after it, so the following line starts on
   the page where the table ends.
 

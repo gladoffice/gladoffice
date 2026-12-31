@@ -21,7 +21,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | pptx-engine  | `6f20ab6380`    | 1457          |
 | pptx-ops     | `6f20ab6380`    | 106           |
 | pptx-render  | `6f20ab6380`    | 91            |
-| xlsx-gateway | `6f20ab6380`    | 3384          |
+| xlsx-gateway | `6f20ab6380`    | 3809          |
 | xlsx-engine  | `6f20ab6380`    | 7570          |
 | docx-engine  | `6f20ab6380`    | 4593          |
 
@@ -420,6 +420,10 @@ comments, any order of attributes. Upstream's patterns miss those files or write
 - `src/domain/pivot-engine.ts`, `src/domain/pivot-layout.ts`, `src/gateway/xlsx-pivot-add.ts`: members
   that differ only in case are one, when a PivotTable is made, refreshed and saved
   (`src/glad/pivot-members.ts`). Test: `tests/pivot-members.test.ts`.
+- `src/domain/pivot-chart.ts`, `src/domain/pivot-timeline.ts`: a PivotChart names a member by its
+  shown text (`src/glad/pivot-members.ts`), and a timeline reads the serials of a workbook that
+  counts from 1904. Tests: apps/sheets/tests/pivot-chart.test.ts and pivot-timeline.test.ts.
+- `tests/pivot-source-read.test.ts`: a source with a member the layout has not is left to Excel to read.
 - `src/domain/pivot-layout.ts`, `src/gateway/xlsx-pivot.ts`, `src/gateway/xlsx-pivot-add.ts`,
   `src/gateway/xlsx-pivot-expand.ts`: the caption row, header texts and number formats as Excel
   writes them; XML reader; a source read in one pass; a refresh names its pivot, as two can share
