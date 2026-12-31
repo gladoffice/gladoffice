@@ -54,10 +54,14 @@ it('every prompt strings file matches English structure, function contracts and 
     dictionaries.push([file, dictionary as PromptStrings])
   }
   // `check` and `never` are optional: a language without one uses the English block until it
-  // is translated
-  const { check: enCheck, never: enNever, ...en } = PROMPT_EN
+  // is translated; `video.craft` too: without it the prompt leaves the line out
+  const { check: enCheck, never: enNever, ...own } = PROMPT_EN
+  const { craft: enCraft, ...enVideo } = own.video!
+  const en = { ...own, video: enVideo }
   for (const [file, { check, never, ...strings }] of dictionaries) {
-    parity(en, strings, file)
+    const { craft, ...video } = strings.video!
+    parity(en, { ...strings, video }, file)
+    if (craft) parity(enCraft, craft, `${file}.video.craft`)
     if (check) parity(enCheck, check, `${file}.check`)
     if (never) parity(enNever, never, `${file}.never`)
     expect(strings.picture, file).toBeDefined()

@@ -45,7 +45,9 @@ let frame: FrameLocator
 test.beforeEach(async () => {
   const source = test.info().outputPath('Talk.glad')
   await writeFile(source, gladBytes(deck()))
-  launched = await launchApp([], [source])
+  launched = await launchApp([], [source], undefined, {
+    GLADOFFICE_PHONE_ADDRESS: '127.0.0.1',
+  })
   ;({ app, page } = launched)
   await closeUpdateQuestion(page)
   frame = await editor(page, 'slides')
@@ -124,6 +126,34 @@ test('the presenter window reaches neither the app nor another page, and its lin
   )
   expect(others).toEqual([true, true, true])
   expect(app.windows()).toHaveLength(2)
+})
+
+test("a phone's requests drive the show, and closing the panel ends the server", async () => {
+  const popup = await present()
+  await popup.locator('[data-show-phone]').click()
+  const address = popup.locator('[data-phone-address]')
+  await expect(address).toHaveText(/^http:\/\/127\.0\.0\.1:\d+\/\w{26}$/)
+  const url = (await address.textContent())!
+  const post = (what: string, cookie = '') =>
+    fetch(`${url}/${what}`, {
+      method: 'POST',
+      headers: { Origin: new URL(url).origin, Cookie: cookie },
+    })
+  expect((await fetch(url)).status).toBe(200)
+  const joined = await post('join')
+  const cookie = joined.headers.get('set-cookie')!.split(';')[0]!
+  const events = await fetch(`${url}/events`, { headers: { Cookie: cookie } })
+  const reader = events.body!.pipeThrough(new TextDecoderStream()).getReader()
+  expect((await reader.read()).value).toContain('Say hello')
+  await expect(address).toBeHidden()
+  expect((await post('next', cookie)).status).toBe(204)
+  await expect(audience()).toHaveAttribute('data-index', '1')
+
+  await popup.locator('[data-phone-remote]').press('Escape')
+  await expect(popup.locator('[data-phone-remote]')).toHaveCount(0)
+  await expect(audience(), 'the show goes on').toBeVisible()
+  await expect.poll(() => fetch(url).then(String, () => 'closed')).toBe('closed')
+  await reader.cancel().catch(() => undefined)
 })
 
 test('on two screens the slides go full screen on the other one, and closing the app closes both windows', async () => {

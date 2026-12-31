@@ -219,6 +219,8 @@ describe('docs check', () => {
             '<w:r><w:t>3</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>' +
             '<w:p><w:hyperlink r:id="rId99" w:anchor="elsewhere"><w:r><w:t>a part of a site</w:t></w:r></w:hyperlink></w:p>' +
             '<w:p><w:fldSimple w:instr=" HYPERLINK &quot;https://site.test/&quot; \\l &quot;faraway&quot; "><w:r><w:t>site</w:t></w:r></w:fldSimple></w:p>' +
+            '<w:p><w:fldSimple w:instr=" HYPERLINK \\o &quot;Details here&quot; \\l &quot;tipped&quot; "><w:r><w:t>a</w:t></w:r></w:fldSimple></w:p>' +
+            '<w:p><w:fldSimple w:instr=" HYPERLINK \\n &quot;https://site.test/&quot; \\l &quot;faraway&quot; "><w:r><w:t>b</w:t></w:r></w:fldSimple></w:p>' +
             '<w:p><w:fldSimple w:instr=" REF &quot;quoted_target&quot; \\h "><w:r><w:t>4</w:t></w:r></w:fldSimple></w:p>' +
             '<w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> PAGE </w:instrText></w:r>' +
             '<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p><w:sectPr',
@@ -250,6 +252,9 @@ describe('docs check', () => {
     )
     expect(issues.map((i) => i.message)).toContain(
       'REF points at bookmark "quoted_target", which does not exist',
+    )
+    expect(issues.map((i) => i.message)).toContain(
+      'HYPERLINK points at bookmark "tipped", which does not exist',
     )
     const empty = issues.filter((i) => i.message.includes('has no cached result'))
     expect(empty.map((i) => i.message)).toEqual([

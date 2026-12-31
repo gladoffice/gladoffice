@@ -6,6 +6,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { aiMakes, setAiMakes } from '@gladoffice/platform/ai-makes'
 import { setAiAvailable, setAiDirect } from '../src/protocol'
 
 const ROOT = resolve(__dirname, '../../..')
@@ -47,8 +48,43 @@ describe('AI gate', () => {
       .sort()
     expect(components).toEqual([
       'components/dialogs/ExportDialog.svelte',
+      'components/toolbar/PageControls.svelte',
       'components/toolbar/SlideReview.svelte',
     ])
+  })
+
+  it('picture controls stay hidden until a provider makes pictures', () => {
+    // docs/spec/generated-pictures.md, What the user does
+    const root = document.documentElement
+    delete root.dataset.gladofficeAiMakes
+    setAiAvailable(true)
+    const style = document.head.appendChild(document.createElement('style'))
+    style.textContent = read('apps/web/src/ai-gate.css')
+    const button = document.body.appendChild(document.createElement('button'))
+    button.className = 'gladoffice-ai gladoffice-ai-pictures'
+    const shown = () => getComputedStyle(button).display !== 'none'
+    expect([shown(), aiMakes()]).toEqual([false, 'none'])
+    setAiMakes('none')
+    expect([shown(), aiMakes()]).toEqual([false, 'none'])
+    for (const makes of ['pictures', 'fill'] as const) {
+      setAiMakes(makes)
+      expect([shown(), aiMakes()]).toEqual([true, makes])
+    }
+    // an outside AI at work, or no provider in use
+    setAiAvailable(false)
+    expect([shown(), aiMakes()]).toEqual([false, 'none'])
+    style.remove()
+    button.remove()
+    // the shell tells every frame, at mount and on each change
+    expect(read('apps/web/src/main.ts')).toContain('ai.makes = providerMakes(configuration)')
+    expect(read('apps/web/src/lib/workspace/editor.ts')).toContain('aiMakes: ai.makes')
+    expect(read('apps/web/src/App.svelte')).toContain('makes: ai.makes')
+    expect(read('apps/web/src/App.svelte')).toContain(
+      "setAiMakes(ai.available ? ai.makes : 'none')",
+    )
+    const runtime = read('apps/web/src/editor-runtime.ts')
+    expect(runtime).toContain("setAiMakes(message.aiMakes ?? 'none')")
+    expect(runtime).toContain("setAiMakes(data.makes ?? 'none')")
   })
 
   it('copy prompt keeps them and flags the frame', () => {
@@ -69,7 +105,7 @@ describe('AI gate', () => {
       'setAiDirect(data.direct !== false, data.prompt === true)',
     )
     // the artboard reads the flag at the click
-    expect(read('packages/artboard/src/host/ai-mode.ts')).toContain(
+    expect(read('packages/platform/src/ai-mode.ts')).toContain(
       "dataset.gladofficeAiDirect === 'prompt'",
     )
   })

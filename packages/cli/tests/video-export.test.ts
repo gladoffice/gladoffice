@@ -165,6 +165,23 @@ describe.skipIf(!findBrowser() || !hasFfmpeg)('convert --to mp4', () => {
     )
   }, 300_000)
 
+  it('a subtitle file beside the video is named only when its captions are burned in', async () => {
+    const { dir, file } = await clip()
+    writeFileSync(join(dir, 'film.srt'), 'of an earlier export')
+    const silent = join(dir, 'silent.glad')
+    await writeGladFile(silent, { ...(await readGladFile(file)), captions: undefined })
+    const codes = async (from: string, ...more: string[]) => {
+      const args = ['convert', from, '--to', 'mp4', '--out', join(dir, 'film.mp4'), '--force']
+      const r = await run([...args, '--resolution', '360', '--fps', '10', '--json', ...more], {
+        cwd: dir,
+      })
+      expect(r.code, r.stdout).toBe(0)
+      return (r.json().warnings ?? []).map((w: { code: string }) => w.code)
+    }
+    expect(await codes(file)).toContain('subtitle_file_beside')
+    expect(await codes(silent, '--srt')).toEqual(['no_captions'])
+  }, 300_000)
+
   it('--recording writes the recorded talk, and refuses a deck without one', async () => {
     const { dir, file } = await clip()
     const film = await readGladFile(file)

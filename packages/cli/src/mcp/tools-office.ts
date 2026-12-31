@@ -62,6 +62,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         choices: ['all', 'none'],
         description: 'docx→pdf: all shows comments and changes (default); none, the final text',
       },
+      { key: 'template', description: 'docx/md→glad: its look' },
       // a design's or deck's exports (docs/spec/conversions.md, Headless exports)
       { key: 'scale', description: '1-3 (2)' },
       {
@@ -252,6 +253,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       'sections',
       'fields',
       'notes',
+      'texts',
     ],
   },
   {
@@ -468,6 +470,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       'max-chars',
       { key: 'units', choices: READ_UNITS },
       'password',
+      'texts',
     ],
   },
   {

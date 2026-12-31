@@ -9,7 +9,7 @@ const EXTENSIONS = [
   ...Object.values(CATEGORY_FORMATS).flat(),
   ...Object.keys(ALIASES),
   // opened (conversions.json) but in no category
-  'mjs|cjs|jsx|tsx|c|cpp|cc|h|hpp|java|kt|go|rs|rb|php|swift|cs|lua|r|pl|bat|ps1|ttc|otc',
+  'mjs|cjs|jsx|tsx|c|cpp|cc|h|hpp|java|kt|go|rs|rb|php|swift|cs|lua|r|pl|bat|ps1|ttc|otc|mscx',
 ].join('|')
 
 /** a message's characters read at most: the patterns below take the square of it */

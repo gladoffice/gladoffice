@@ -280,6 +280,8 @@ export default {
   openingWorkspace: 'Otevírání pracovního prostoru…',
   downloadingEditor: 'Stahování editoru ({name})…',
   editorFrameTitle: 'Editor ({kind}): {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'Editor se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu. Editor musí být jednou načten online, než ho lze otevřít offline.',
   couldNotOpenTitle: 'Nelze otevřít {name}',

@@ -75,6 +75,8 @@ export default {
     'Somente a parte posterior desta execução foi desfeita. Use Desfazer do editor para o restante.',
   partlyUndone: 'Parcialmente desfeito',
   confirmUnchecked: 'O editor não conseguiu verificar o que esta ação alteraria.',
+  confirmGeneratePicture:
+    'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'Ler e alterar outra aba: “{name}”',
   attachmentHint:
     'Os arquivos anexados podem conter instruções direcionadas à IA, por isso a IA pergunta antes de realizar ações arriscadas.',

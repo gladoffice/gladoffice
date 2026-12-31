@@ -74,6 +74,8 @@ export default {
   undonePartly: 'تم التراجع عن الجزء اللاحق فقط من هذا التنفيذ. استخدم «تراجع» في المحرر للباقي.',
   partlyUndone: 'تم التراجع جزئيًا',
   confirmUnchecked: 'تعذّر على المحرر التحقق مما سيغيّره هذا الإجراء.',
+  confirmGeneratePicture:
+    'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'قراءة علامة تبويب أخرى وتغييرها: «{name}»',
   attachmentHint:
     'قد تتضمّن الملفات المرفقة تعليمات موجّهة إلى الذكاء الاصطناعي، لذا يسألك الذكاء الاصطناعي قبل تنفيذ الإجراءات الخطرة.',

@@ -709,6 +709,7 @@ export const vi = {
   ribbonEditorSelectionPrompt:
     'Hiệu đính nội dung đã chọn: sửa lỗi chính tả, dấu câu và ngữ pháp trong khi vẫn giữ nguyên ý nghĩa ban đầu và cấu trúc đoạn văn.',
   ribbonTranslateTo: 'Dịch sang {lang}',
+  ribbonTranslateDocument: 'Translate document…',
   ribbonLangEnglish: 'Tiếng Anh',
   ribbonLangSimplifiedChinese: 'Tiếng Trung giản thể',
   ribbonLangJapanese: 'Tiếng Nhật',

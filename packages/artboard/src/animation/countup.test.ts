@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { countToken, countUpAt, countUpFrames } from './countup'
+import { countFrame, countStepFrames, countToken, countUpAt, countUpFrames } from './countup'
 
 describe('count up', () => {
   it("count-up keeps the number's prefix, suffix, separators and decimals", () => {
@@ -73,5 +73,14 @@ describe('count up', () => {
     expect(frames.frames[0]).toBe('0')
     expect(frames.frames.at(-1)).toBe('1,900')
     expect(countUpFrames('2026', 1200)).toBeNull()
+  })
+
+  it('count-up shows its list of texts in equal parts, then its own text', () => {
+    const list = (kf: string) => countStepFrames('−5 €', { duration: 1000, params: { kf } })
+    const count = list('["12 €","3 €","0 €","−2 €"]')!
+    const shown = [0, 260, 510, 760, 1000].map((t) => countFrame(count, t, 1000))
+    expect(shown).toEqual(['12 €', '3 €', '0 €', '−2 €', '−5 €'])
+    // a damaged list plays nothing
+    for (const kf of ['', '{}', '[1]', '[']) expect(list(kf), kf).toBeNull()
   })
 })

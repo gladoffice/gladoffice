@@ -280,6 +280,8 @@ export default {
   openingWorkspace: 'Đang mở không gian làm việc…',
   downloadingEditor: 'Đang tải xuống trình chỉnh sửa {name}…',
   editorFrameTitle: 'Trình chỉnh sửa {kind}: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'Không tải được trình chỉnh sửa. Hãy kiểm tra kết nối và thử lại. Trình chỉnh sửa cần được tải trực tuyến một lần trước khi có thể mở ngoại tuyến.',
   couldNotOpenTitle: 'Không mở được {name}',

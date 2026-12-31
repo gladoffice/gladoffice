@@ -726,6 +726,7 @@ export const ja = {
   ribbonEditorSelectionPrompt:
     '選択した内容を校正してください：誤字、句読点、文法の誤りを修正し、元の意味と段落構成は変えないでください。',
   ribbonTranslateTo: '{lang}に翻訳',
+  ribbonTranslateDocument: 'Translate document…',
   ribbonLangEnglish: '英語',
   ribbonLangSimplifiedChinese: '簡体字中国語',
   ribbonLangJapanese: '日本語',

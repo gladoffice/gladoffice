@@ -22,6 +22,7 @@
     MY_TEMPLATES,
     NO_CATALOGUE,
     startFilters,
+    videosFirst,
   } from './scope'
 
   /**
@@ -87,11 +88,13 @@
     if (preview) preview = null
     else ui.templateLibrary = null
   }
-  /** Design's All view takes the categories in turn (owner decision, 2026-12-05) */
+  /** Design's All view takes the categories in turn (owner decision, 2026-12-05); Video's its own first */
   const arrange = $derived(
     kind === 'design' && library
       ? (list: TemplateMeta[]) => interleaveCategories(list, catalogCategories(library))
-      : undefined,
+      : kind === 'video'
+        ? videosFirst
+        : undefined,
   )
 </script>
 

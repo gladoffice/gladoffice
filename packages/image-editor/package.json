@@ -57,6 +57,7 @@
   },
   "dependencies": {
     "@embedpdf/pdfium": "^2.15.1",
+    "@gladoffice/ai-web": "*",
     "@gladoffice/cutout": "*",
     "@gladoffice/fonts": "*",
     "@gladoffice/gladformat": "*",

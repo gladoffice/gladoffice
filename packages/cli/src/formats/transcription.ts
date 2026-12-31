@@ -84,6 +84,13 @@ async function transcribeSamples(
   return stt.transcribe({ audio, ...options, model })
 }
 
+/** the refusal of one transcribeCaptions op, which a batch can go on without */
+function refused(index: number, why: string): CliError {
+  const message = `transcribeCaptions: ${why}`
+  const failures = [{ index, op: 'transcribeCaptions', code: 'invalid_argument', message }]
+  return new CliError(EXIT.usage, message, { failures }, { reason: 'invalid_argument' })
+}
+
 /**
  * The transcripts a video batch's transcribeCaptions ops ask for (docs/spec/stt.md, 5), of
  * the video's sound before the batch runs, made into cues before it runs.
@@ -105,19 +112,18 @@ export async function readTranscripts(
     return { channels: [await readSpeech(bytes, name, env)], sampleRate: SPEECH_RATE }
   }
   const { SpeechTooLong, transcriptCues } = await import('@gladoffice/stt')
-  for (const { key, request } of requests) {
+  for (const { index, key, request } of requests) {
     if (out.has(key)) continue
     const { from, ...options } = request
     const plan = speechPlan(doc, from)
     const sound =
       plan &&
       (await speechSound(plan, decode).catch((error: unknown) => {
-        throw error instanceof SpeechTooLong ? tooLong('the sound to transcribe') : error
+        throw error instanceof SpeechTooLong
+          ? refused(index, tooLong('the sound to transcribe').message)
+          : error
       }))
-    if (!sound)
-      throw new CliError(EXIT.usage, `transcribeCaptions: ${noSpeechSound(request)}`, undefined, {
-        reason: 'invalid_argument',
-      })
+    if (!sound) throw refused(index, noSpeechSound(request))
     const transcript = await transcribeSamples(sound, options, env)
     out.set(key, {
       language: transcript.language,

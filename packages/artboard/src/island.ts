@@ -148,41 +148,11 @@ async function fromPptx(
   }
 }
 
-/**
- * One request to the user's own provider, loaded only when asked. A failure is told in
- * the UI language with the AI panel's own messages; the provider's text never shows. `at`:
- * the settings' generation at the click (`aiGenerationNow`); a change since sends nothing.
- */
-export async function askAi(ask: SemanticAsk, at?: number): Promise<string> {
-  const { complete, getAgentAccess, withUsableConfiguration, ProviderError } =
-    await import('@gladoffice/ai-web')
-  let reply: string | null
-  try {
-    // only a usable configuration, the one of the click; a settings change aborts the request
-    reply = await withUsableConfiguration(async (config, signal) => {
-      if (at !== undefined && getAgentAccess().generation !== at) return null
-      const request = typeof ask === 'function' ? await ask() : ask
-      const messages = [
-        { role: 'user' as const, text: request.text, images: request.image && [request.image] },
-      ]
-      // a reasoning model spends much of it thinking before the HTML file
-      const body = { system: request.system, messages, maxTokens: 32_000 }
-      return (await complete(config, body, { signal })).text
-    })
-  } catch (error) {
-    const { agentPanelErrorKey } = await import('@gladoffice/ai-web/agent-panel')
-    throw await aiFailure(agentPanelErrorKey(error instanceof ProviderError ? error.kind : null))
-  }
-  if (reply === null) throw await aiFailure('providerUnavailable')
-  return reply
-}
-
-async function aiFailure(key: 'providerUnavailable' | ReturnType<typeof agentPanelErrorKey>) {
-  const [{ createAgentPanelLocale }, { locale }] = await Promise.all([
-    import('@gladoffice/ai-web/agent-panel-locale'),
+/** One request to the user's own provider, its code loaded only when asked. */
+export async function askAi(ask: SemanticAsk, at?: number, signal?: AbortSignal): Promise<string> {
+  const [{ askProvider }, { locale }] = await Promise.all([
+    import('@gladoffice/ai-web/ask-provider'),
     import('./i18n/locale.svelte'),
   ])
-  const strings = createAgentPanelLocale()
-  await strings.changeLanguage(locale.current)
-  return new Error(strings.snapshot.strings[key])
+  return askProvider(ask, { lang: locale.current, at, signal })
 }

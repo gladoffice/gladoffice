@@ -24,6 +24,10 @@ Icon sets and thresholds):
   file's ascending thresholds; the file reader and `cfScaleRule` both use it.
 - `defaultIconThresholds(iconSet)`: Excel's even percent split.
 
+`@gladoffice/sheets-core/film-table` ([data-film.md](../../docs/spec/data-film.md), The table):
+`filmTable(grid, options)` reads cells as names, periods and a value for each pair, for a chart
+film.
+
 The op schema and its threshold checks (`cfThresholdProblem`, `iconCount`) stay with the op
 catalog in `xlsx-gateway` (`src/glad/cf-threshold.ts`).
 

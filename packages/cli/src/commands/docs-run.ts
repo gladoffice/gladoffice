@@ -49,6 +49,7 @@ import { embedFontsFlag } from '../embed-fonts'
 import { embedFontsInto, fontsField } from '../formats/font-embed'
 import { docInfoPatch, patchedInfo, warnInfoNotKept, withInfoPatch } from '../formats/doc-info'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
+import { readTexts } from '../formats/office-texts'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
@@ -104,6 +105,10 @@ async function read(
   const path = resolveInput(file, ctx, 'docx')
   const input = await docsInput(path, password)
   const { docx } = input
+  if (flagBool(args, 'texts')) {
+    const detail = await readTexts(docx, 'docx')
+    return { summary: `${basename(path)}: ${detail.texts.length} texts`, detail }
+  }
   const doc = await openDocument(docx, 'read')
   try {
     const count = doc.editor.state.doc.childCount

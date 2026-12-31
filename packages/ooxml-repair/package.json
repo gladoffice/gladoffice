@@ -29,7 +29,8 @@
     "./opc": "./src/opc.ts",
     "./shared-strings": "./src/shared-strings.ts",
     "./main-part": "./src/main-part.ts",
-    "./old-content": "./src/old-content.ts"
+    "./old-content": "./src/old-content.ts",
+    "./texts": "./src/texts.ts"
   },
   "scripts": {
     "generate": "node tools/gen-order.mjs",
@@ -39,6 +40,7 @@
   },
   "dependencies": {
     "@gladoffice/gladformat": "*",
+    "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/zip-gate": "*",
     "fflate": "^0.8.3"

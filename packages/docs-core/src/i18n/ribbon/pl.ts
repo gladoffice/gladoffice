@@ -710,6 +710,7 @@ export const pl = {
   ribbonEditorSelectionPrompt:
     'Zrób korektę zaznaczonej treści: popraw literówki, interpunkcję i błędy gramatyczne, zachowując pierwotny sens i strukturę akapitów.',
   ribbonTranslateTo: 'Przetłumacz na {lang}',
+  ribbonTranslateDocument: 'Translate document…',
   ribbonLangEnglish: 'angielski',
   ribbonLangSimplifiedChinese: 'chiński uproszczony',
   ribbonLangJapanese: 'japoński',

@@ -87,6 +87,7 @@ const opsGuideLines = (): string[] => [
   ...opSignatures(),
   DESIGN_MD_OP_SIGNATURE,
   INFO_OP_SIGNATURE,
+  '{ op: "writeTexts", texts: {id: text}, lang }  // a translation of the texts get_document_context { texts: 0 } gives, headers, notes and text boxes included; every <n>…</n> and <n/> mark exactly once, moved with its words; lang (fr, ar) sets the direction; alone in its apply_ops call, not with Track Changes on',
   '```',
   '',
   'Common recipes:',

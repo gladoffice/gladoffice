@@ -325,6 +325,7 @@ describe('createI18n', () => {
 describe('isRtlLang', () => {
   it('flags the right-to-left UI languages', () => {
     expect(isRtlLang('ar')).toBe(true)
+    expect(isRtlLang('ar-SA')).toBe(true)
     expect(isRtlLang('he')).toBe(true)
   })
 

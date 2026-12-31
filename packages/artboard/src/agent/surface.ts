@@ -35,10 +35,11 @@ import {
 } from '../types'
 import { categoryOfKind, docKindFor, forEachElement, kindFamily } from '../utils/pages'
 import { imageSlot, picturesShown } from '../utils/pictureSlots'
+import { takePicture } from '../utils/crop'
 import { sameAspect } from '../utils/lang'
 import { lowContrastTexts } from '../utils/recolor'
 import { isGenerated, keepGenerated } from '../site/standard'
-import { holdsContent, restyleRefusal, takeTemplate } from '../utils/take-template'
+import { holdsContent, restyleRefusal, takeTemplate, templateFor } from '../utils/take-template'
 import { templateApplied, templateMusicFor } from '../utils/template-sound'
 import { videoTemplateTaken } from '../components/template-taken'
 import {
@@ -83,6 +84,7 @@ import { attachedSound, giveLengths, inlineAttachments } from './attachments'
 import { sampleTextOf, wordsOf } from './sample-text'
 import { pageTexts } from './design-review'
 import { hiddenTexts } from './critic'
+import { readTexts } from './text-ops'
 import { convertPage } from '../layout/convert'
 import { storedMeasure } from '../components/responsive/measure'
 import { ARTBOARD_RENDER, renderArtboard } from './render'
@@ -110,12 +112,14 @@ import { canonicalDesignInput, destructiveDesignCall } from './destructive'
 import { checkDesign, fontFamilies } from './validate'
 import { redesignDocument, shareUnchanged } from '../restyle/restyle'
 import { importDesignMdDocument, noTokens } from '../restyle/designmd'
+import { designSource, isDesignSource, NO_TOKENS } from './design-source-ops'
 import {
   STYLE_PROMPT_KINDS,
   type StylePickerService,
   type StylePromptKind,
 } from '../stylepicker/types'
 import type { DesignItems } from '../restyle/service'
+import { aiMakes } from '@gladoffice/platform/ai-makes'
 import { toBase64 } from '@gladoffice/platform/base64'
 
 export type { Decider } from './decider'
@@ -570,25 +574,18 @@ export function createArtboardAgentSurface(
       return [...head, body].join('\n')
     },
     tools: () => {
-      const {
-        common,
-        pictures,
-        svgAssets,
-        slides,
-        templates,
-        styles,
-        video: videoTools,
-      } = artboardTools()
+      const kit = artboardTools()
       return [
-        ...common,
+        ...kit.common,
         ARTBOARD_RENDER,
         ...(marks.sent ? [ANNOTATIONS_TOOL] : []),
-        ...(library ? templates : []),
-        ...(pictureLibrary?.search ? pictures : []),
-        ...svgAssets,
-        ...(deck() ? slides : []),
-        ...(video() ? videoTools : []),
-        ...(store.stylePicker ? styles : []),
+        ...(library ? kit.templates : []),
+        ...(pictureLibrary?.search ? kit.pictures : []),
+        ...(aiMakes() === 'none' ? [] : kit.generated),
+        ...kit.svgAssets,
+        ...(deck() ? kit.slides : []),
+        ...(video() ? kit.video : []),
+        ...(store.stylePicker ? kit.styles : []),
       ].map((entry) =>
         entry.effect === 'edit'
           ? {
@@ -676,9 +673,9 @@ export function createArtboardAgentSurface(
               return rejected({ error: error.message }, 'Masters not read')
             }
           const page = input.page === undefined ? undefined : pageIndexOf(doc, input.page)
-          const text = json(describe(page))
+          const text = json(input.texts === true ? readTexts(doc, page) : describe(page))
           // too large whole: the page in view in full, the others as an index
-          if (text.length > READ_CHARS && page === undefined) {
+          if (text.length > READ_CHARS && page === undefined && input.texts !== true) {
             const shown = Math.min(Math.max(store.pageIndex, 0), doc.pages.length - 1)
             const index = json({
               ...describe(shown),
@@ -695,9 +692,7 @@ export function createArtboardAgentSurface(
           }
           if (text.length > READ_CHARS)
             return rejected(
-              {
-                error: `the design is too large to read at once; pass page (0-${doc.pages.length - 1})`,
-              },
+              { error: `too large to read at once; pass page (0-${doc.pages.length - 1})` },
               'Read too large',
             )
           return {
@@ -787,19 +782,19 @@ export function createArtboardAgentSurface(
           const next = produce(store.doc, (draft) => {
             const el = locate(draft as ArtboardDocument, id)?.el
             if (el?.type !== 'image') return
-            // as Replace › Suggested sets it (editorStore.setImageSource)
-            el.generated = undefined
-            el.src = src
-            el.picture = name
-            if (!el.custom?.includes('picture')) el.custom = [...(el.custom ?? []), 'picture']
-            el.naturalAspect = found.aspect
-            el.cropX = 0.5
-            el.cropY = 0.5
-            el.cropScale = 1
-            delete el.stretch
+            takePicture(el, src, found.aspect, name)
           })
           edit(run.id, () => install(next))
           return edited({ applied: true, id, picture: name }, t('Replaced an image'))
+        }
+        case 'generate_picture': {
+          if (run.outside || aiMakes() === 'none') return refuse('no AI provider makes pictures')
+          const { drawForAgent } = await import('../media/generate-picture')
+          const drawn = await drawForAgent(store, input, run)
+          if (run.signal.aborted) return stopped()
+          if ('error' in drawn) return refuse(drawn.error)
+          edit(run.id, () => install(produce(store.doc, drawn.put)))
+          return edited({ applied: true, id: drawn.id }, t('Generated a picture'))
         }
         case 'svg_asset_search': {
           const found = await svgAssetHits(await svgSamples(), input, locale.current)
@@ -883,31 +878,31 @@ export function createArtboardAgentSurface(
         case 'design_apply': {
           if (!Array.isArray(input.ops) || !input.ops.length)
             return refuse('ops must be a non-empty array of design ops')
-          // a DESIGN.md goes through the design engine, as the Design panel's import does
+          // the files the user attached, named in a src, read before the batch runs (attachments.ts)
+          const files = { run, read: options.readAttachment }
+          const attached = await inlineAttachments(input.ops as unknown[], files)
+          if (attached === 'stopped') return stopped()
+          if ('failure' in attached) return opFailure(attached.failure)
+          let { ops } = attached
+          // a DESIGN.md or a brand kit goes through the design engine, as the Design panel's do
           // (docs/spec/stylepick.md 8.1): one op in its batch, one undo step
-          const designMd = (input.ops as unknown[]).findIndex(
-            (op) => (op as { op?: unknown } | null)?.op === 'importDesignMd',
-          )
-          if (designMd >= 0) {
-            const op = input.ops[designMd] as { markdown?: unknown }
+          const at = ops.findIndex((op) => isDesignSource((op as { op?: unknown } | null)?.op))
+          if (at >= 0) {
+            const { op } = ops[at] as { op: string }
             const failure = (error: string) =>
-              opFailure({ index: designMd, op: 'importDesignMd', error, reason: 'op_rejected' })
-            if (input.ops.length > 1) return failure('send importDesignMd in a batch of its own')
-            if (typeof op.markdown !== 'string' || !op.markdown)
-              return failure("markdown must be the DESIGN.md file's text")
+              opFailure({ index: at, op, error, reason: 'op_rejected' })
+            if (ops.length > 1) return failure(`send ${op} in a batch of its own`)
+            const source = designSource(ops[at])
+            if ('error' in source) return failure(source.error)
             const service = store.designService
             if (!service?.importDesignMd) return failure('design items are not available here')
             if (store.masterView) throw masterViewOpen()
             const before = store.doc
             let applied
             try {
-              applied = await importDesignMdDocument(before, service, op.markdown, store.designDeps)
+              applied = await importDesignMdDocument(before, service, source.from, store.designDeps)
             } catch (error) {
-              return failure(
-                noTokens(error)
-                  ? 'the DESIGN.md names no colour tokens (CSS variables, YAML tokens or a table)'
-                  : message(error),
-              )
+              return failure(noTokens(error) ? NO_TOKENS : message(error))
             }
             if (store.doc !== before || store.masterView)
               return failure('the design changed while importing; call again')
@@ -915,18 +910,12 @@ export function createArtboardAgentSurface(
             return edited(
               {
                 applied: true,
-                records: [{ op: 'importDesignMd', design: applied.doc.design?.items }],
+                records: [{ op, design: applied.doc.design?.items }],
                 report: applied.report,
               },
-              'Imported a DESIGN.md',
+              op === 'applyBrand' ? 'Applied a brand kit' : 'Imported a DESIGN.md',
             )
           }
-          // the files the user attached, named in a src, read before the batch runs (attachments.ts)
-          const files = { run, read: options.readAttachment }
-          const attached = await inlineAttachments(input.ops as unknown[], files)
-          if (attached === 'stopped') return stopped()
-          if ('failure' in attached) return opFailure(attached.failure)
-          let { ops } = attached
           // library models named model:<id>, read from our own origin (video.md, 12)
           if (ops.some((op) => (op as { op?: unknown } | null)?.op === 'addModel3d')) {
             const library = await import('./model3d-library')
@@ -1166,10 +1155,10 @@ export function createArtboardAgentSurface(
           const id = typeof input.id === 'string' ? input.id : ''
           if (!library!.index.some((m) => m.id === id))
             return refuse(`no template "${id}": use template_search`)
-          const template = await loadTemplate(id)
+          const whole = input.templatePage === undefined
+          const template = await templateFor(store.doc, await loadTemplate(id), whole)
           // one page (agent-editors.md, One template page); a Stop while it loads installs nothing
-          if (input.templatePage !== undefined && !store.masterView)
-            run.commit(() => endGestures(store))
+          if (!whole && !store.masterView) run.commit(() => endGestures(store))
           const step = await pageStep(() => store.doc, template, input, store.pageIndex, fitted)
           if (run.signal.aborted) return stopped()
           if (store.masterView || step === null) throw masterViewOpen()

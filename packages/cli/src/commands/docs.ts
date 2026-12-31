@@ -41,6 +41,10 @@ export const docsCommand: CommandDef = {
       description: 'read: the header and footer text per variant ({PAGE} / {NUMPAGES} tokens)',
     },
     {
+      name: 'texts',
+      description: 'read: instead every text, with marks for its formatting, for writeTexts',
+    },
+    {
       name: 'sections',
       description:
         'read: page setup per section (paper, orientation, margins, columns, block range) for setPageSetup',

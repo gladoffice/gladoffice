@@ -80,6 +80,7 @@ export default {
   resampleSmooth: 'חלק',
   resampleNearest: 'השכן הקרוב ביותר',
   contentFillToolHint: 'יש להקיף את האובייקט כדי להסיר אותו',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'מילוי האזור הנבחר מהשטח שסביבו',
   selectAreaFirst: 'יש לבחור אזור תחילה',
   // English until translated

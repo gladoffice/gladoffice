@@ -711,6 +711,7 @@ export const pt = {
   ribbonEditorSelectionPrompt:
     'Revise o conteúdo selecionado: corrija erros de digitação, pontuação e gramática mantendo o sentido original e a estrutura dos parágrafos.',
   ribbonTranslateTo: 'Traduzir para {lang}',
+  ribbonTranslateDocument: 'Translate document…',
   ribbonLangEnglish: 'inglês',
   ribbonLangSimplifiedChinese: 'chinês simplificado',
   ribbonLangJapanese: 'japonês',

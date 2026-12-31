@@ -169,6 +169,7 @@ function finalizeRemovedTab(tab: Tab): void {
   safely(() => tab.recovery.close())
   clearTimeout(tab.autosaveTimer)
   clearTimeout(tab.loadingTimer)
+  clearTimeout(tab.openingTimer)
   safely(() => tab.send({ type: 'dispose' }))
   safely(() => tab.channel?.close())
   // the frame is gone before its `dispose` runs: its native spreadsheet engines end here
@@ -566,6 +567,7 @@ export function retryTab(tab: Tab): void {
     const next = createTab(kind, file ?? seed, undefined, true, template, blank, templateLang)
     goOn(tab, next, 'work')
     if (copy) next.copy = { file: copy.file, rev: next.editRev }
+    next.sources = tab.sources
     next.dirty = dirty
     next.edited = tab.edited || tab.editRev > 0
     return next
@@ -667,14 +669,29 @@ function armLoading(tab: Tab): void {
   watchPageDownloads()
   clearTimeout(tab.loadingTimer)
   tab.loadingTimer = window.setTimeout(() => {
-    if (tab.closed) return
-    tab.failure = true
-    tab.saveOnMount = undefined
-    tab.failureLimit = false
-    tab.failureInput = false
-    tab.failureStack = undefined
-    tab.failureMessage = undefined
+    if (!tab.closed) notOpened(tab, false)
   }, 15_000)
+}
+/** the failure panel of an editor that has not said why it does not open */
+function notOpened(tab: Tab, slow: boolean): void {
+  tab.failure = true
+  tab.failureSlow = slow
+  tab.saveOnMount = undefined
+  tab.failureLimit = tab.failureInput = false
+  tab.failureStack = tab.failureMessage = undefined
+}
+/**
+ * An editor that has its file and is under the loading screen for three minutes gets the
+ * failure panel, whatever it waits for (docs/spec/quality.md, Malformed files). Nothing is
+ * stopped: one that opens, or asks the user something, after all removes the panel. While the editor shows a prompt or its
+ * own progress the loading screen is lifted, and the watch starts anew when it returns.
+ */
+export function watchOpening(tab: Tab): void {
+  clearTimeout(tab.openingTimer)
+  tab.openingTimer = window.setTimeout(() => {
+    if (tab.closed || tab.mounted || tab.openingProgress || tab.failure !== undefined) return
+    notOpened(tab, true)
+  }, 180_000)
 }
 let pageDownloads: PerformanceObserver | undefined
 function watchPageDownloads(): void {

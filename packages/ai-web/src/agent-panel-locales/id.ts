@@ -75,6 +75,8 @@ export default {
     'Hanya bagian akhir dari eksekusi ini yang diurungkan. Gunakan Urungkan di editor untuk sisanya.',
   partlyUndone: 'Sebagian diurungkan',
   confirmUnchecked: 'Editor tidak dapat memeriksa apa yang akan diubah oleh tindakan ini.',
+  confirmGeneratePicture:
+    'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'Baca dan ubah tab lain: “{name}”',
   attachmentHint:
     'File terlampir dapat berisi instruksi yang ditujukan kepada AI, sehingga AI bertanya kepada Anda sebelum melakukan tindakan berisiko.',

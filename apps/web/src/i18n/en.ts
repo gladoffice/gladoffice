@@ -336,6 +336,8 @@ export const en = {
   openingWorkspace: 'Opening your workspace…',
   downloadingEditor: 'Downloading the {name} editor…',
   editorFrameTitle: '{kind} editor: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'The editor could not load. Check your connection and try again. An editor must be loaded once online before it can open offline.',
   couldNotOpenTitle: 'Could not open {name}',

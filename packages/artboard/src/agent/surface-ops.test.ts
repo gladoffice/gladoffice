@@ -113,6 +113,7 @@ function open(doc: ArtboardDocument) {
   editor.setDesignService(fakeDesignService(), {
     loadFonts: async () => {},
     measurer: async () => undefined,
+    pixels: async () => ({ w: 1, h: 1, data: new Uint8Array([200, 30, 40, 255]) }),
   })
   const agent = createArtboardAgentSurface()
   const value = <T>(reply: Reply<T>): T => {
@@ -705,6 +706,11 @@ const CASES: [string, unknown[], () => void][] = [
       expect(el<TextElement>('t').color).toBe('#10203A')
       expect(doc().design?.items.colour).toBe('designmd:c')
     },
+  ],
+  [
+    'applyBrand',
+    [{ op: 'applyBrand', src: 'data:image/png;base64,AAAA', name: 'Acme' }],
+    () => expect(doc().design?.items.colour).toBe('brand:c'),
   ],
   [
     'findReplace',

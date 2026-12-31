@@ -281,6 +281,8 @@ export default {
   openingWorkspace: 'Abrindo seu espaço de trabalho…',
   downloadingEditor: 'Baixando o editor de {name}…',
   editorFrameTitle: 'Editor de {kind}: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     'Não foi possível carregar o editor. Verifique sua conexão e tente novamente. Um editor precisa ser carregado uma vez on-line antes de poder abrir off-line.',
   couldNotOpenTitle: 'Não foi possível abrir {name}',

@@ -178,7 +178,8 @@ the mobile app, Tauri's IPC. `invoke(command, args?, body?)` sends raw bytes as 
 (`native-compute.ts`). `isDesktopApp`, `desktopPickers`, `desktopKeychain`,
 `desktopPlatformOptions`, `desktopFrameOptions`, `desktopAgentHost`
 (`./desktop-agent-host`) and `desktopGitFolder` (`desktop-git.ts`) build on it;
-`./desktop-window` says which transport the window has.
+`./desktop-window` says which transport the window has. `./phone-remote` starts, feeds and stops
+the desktop app's phone remote for a slide show (docs/spec/phone-remote.md).
 
 `./agent-attachment` is the one copy every editor's agent uses for a file the user
 attached to a message (docs/spec/workspace-agent-host.md, Run attachments):

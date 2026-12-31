@@ -707,6 +707,7 @@ export const ar = {
   ribbonEditorSelectionPrompt:
     'دقّق المحتوى المحدد: صحّح الأخطاء الإملائية وعلامات الترقيم والأخطاء النحوية مع الحفاظ على المعنى الأصلي وبنية الفقرات.',
   ribbonTranslateTo: 'ترجمة إلى {lang}',
+  ribbonTranslateDocument: 'Translate document…',
   ribbonLangEnglish: 'الإنجليزية',
   ribbonLangSimplifiedChinese: 'الصينية المبسطة',
   ribbonLangJapanese: 'اليابانية',

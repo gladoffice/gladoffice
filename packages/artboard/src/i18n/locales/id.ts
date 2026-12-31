@@ -37,6 +37,8 @@ export default {
   'Upload image': 'Unggah gambar',
   'Edit text': 'Edit teks',
   'Crop image': 'Pangkas gambar',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': 'Ganti gambar',
   Copy: 'Salin',
   Cut: 'Potong',
@@ -1642,6 +1644,7 @@ export default {
   'Working…': 'Sedang memproses…',
   'Check spelling': 'Periksa ejaan',
   'Translate slide': 'Terjemahkan slide',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'Ejaan diperiksa. Tidak ada yang perlu diperbaiki.',
   'Nothing to translate.': 'Tidak ada yang perlu diterjemahkan.',
   'Spelling checked. Paragraphs changed: {count}.':
@@ -2362,6 +2365,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     'Bobot dan lebar font bergerak ke nilainya sendiri sambil memudar masuk.',
   'Start axes': 'Sumbu awal',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.':
     'Jarum pengukur berayun melewati nilainya lalu menetap.',
   Damping: 'Redaman',
@@ -3584,4 +3591,28 @@ export default {
   'Flat|leaflet': 'Flat',
   'Closed|leaflet': 'Closed',
   'The folded preview could not be made.': 'The folded preview could not be made.',
+  // ── phone remote (docs/spec/phone-remote.md)
+  'Phone remote': 'Phone remote',
+  'Phone connected': 'Phone connected',
+  'New code': 'New code',
+  Network: 'Network',
+  'The phone is away. It connects again when its page is open.':
+    'The phone is away. It connects again when its page is open.',
+  'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
+    'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.',
+  'Anyone who can watch this network can read your notes, so use one you trust.':
+    'Anyone who can watch this network can read your notes, so use one you trust.',
+  'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
+    'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.',
+  'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
+    'Work fully offline is on in Settings. Turn it off to use a phone as the remote.',
+  'This computer is on no network that a phone can reach.':
+    'This computer is on no network that a phone can reach.',
+  'The phone remote could not start.': 'The phone remote could not start.',
+  'No connection to the show. Trying again… If it stays away, scan the code on the computer again.':
+    'No connection to the show. Trying again… If it stays away, scan the code on the computer again.',
+  'This remote has ended. Scan the code on the computer to connect again.':
+    'This remote has ended. Scan the code on the computer to connect again.',
+  'Another phone is the remote. Choose “New code” on the computer to use this one.':
+    'Another phone is the remote. Choose “New code” on the computer to use this one.',
 } satisfies Record<keyof typeof en, string>

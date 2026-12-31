@@ -158,6 +158,7 @@ const BY_ID: Readonly<Record<string, SampleKind>> = {
   // variable axes, generated grounds, buttons
   'axis-morph': 'axes',
   'axis-lens': 'axes',
+  'axis-wave': 'axes',
   'mesh-drift': 'gradient',
   'shader-bg': 'shader',
   'tap-press': 'button',

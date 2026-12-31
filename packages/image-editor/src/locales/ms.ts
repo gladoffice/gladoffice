@@ -39,6 +39,7 @@ export default {
     'Bulatkan bahagian yang perlu dibuang, atau gunakan pilihan, kemudian seret ke kawasan yang hendak disalin',
   contentAwareFill: 'Isian sedar kandungan',
   patching: 'Mengisi…',
+  generativeFill: 'Generative fill',
   patchFailed: 'Kawasan tidak dapat diisi.',
   selectAll: 'Pilih semua',
   deselect: 'Nyahpilih',

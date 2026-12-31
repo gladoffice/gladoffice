@@ -26,11 +26,14 @@ export const lazyParts = {
   recording: lazyPart(() => import('./dialogs/RecordingBar.svelte')),
   resize: lazyPart(() => import('./dialogs/ResizeDialog.svelte')),
   foldPreview: lazyPart(() => import('./dialogs/FoldPreview.svelte')),
+  translate: lazyPart(() => import('./dialogs/TranslateDialog.svelte')),
   bulk: lazyPart(() => import('./dialogs/BulkCreateDialog.svelte')),
   shortcuts: lazyPart(() => import('./dialogs/ShortcutsDialog.svelte')),
   present: lazyPart(() => import('./dialogs/PresentMode.svelte')),
   webPresent: lazyPart(() => import('./dialogs/WebPresent.svelte')),
   presenter: lazyPart(() => import('./dialogs/PresenterView.svelte')),
+  // the desktop app only (docs/spec/phone-remote.md)
+  phoneRemote: lazyPart(() => import('./show/PhoneRemote.svelte')),
   sorter: lazyPart(() => import('./canvas/SlideSorter.svelte')),
   outline: lazyPart(() => import('./canvas/OutlineView.svelte')),
   chartData: lazyPart(() => import('./toolbar/ChartDataDialog.svelte')),
@@ -46,6 +49,8 @@ export const lazyParts = {
   segmentNotes: lazyPart(() => import('./panels/SegmentNotes.svelte')),
   // a folded page's fold lines, safe boxes and panel names (docs/spec/leaflets.md, Editor)
   fold: lazyPart(() => import('./canvas/FoldLayer.svelte')),
+  // over the canvas while the AI's edits run (docs/spec/agent-editors.md, The veil)
+  agentVeil: lazyPart(() => import('./canvas/AgentVeil.svelte')),
   // the bars of a mode: Slide Master view, Find, the pen, Annotate
   masterView: lazyPart(() => import('./canvas/MasterViewBar.svelte')),
   find: lazyPart(() => import('./find/FindBar.svelte')),

@@ -140,7 +140,12 @@ The shell refuses a file before its editor reads it when it is larger than 256 M
 limit in the tab's failure panel (`refusedForSize`, 2026-12-30; `a file past what its editor can
 open is refused before the editor loads`, `apps/web/tests/workspace-opening-progress.test.ts`);
 other kinds have the caps below;
-an editor's mount error or `onOpenFailed` becomes the tab's failure screen. Docs, Sheets,
+an editor's mount error or `onOpenFailed` becomes the tab's failure screen, and so does an
+opening still under the loading screen after three minutes, whatever it waits for
+(`watchOpening`, 2026-12-31). Nothing is stopped or refused by that: a file that opens after all
+removes the panel, and a prompt or the editor's own progress, which lift the loading screen, are
+not timed (`an opening that never ends gets the failure panel, and one that ends after all removes
+it`, `apps/web/tests/workspace-opening-progress.test.ts`). Docs, Sheets,
 PDF, Design and Slides run in same-origin `editor.html` iframes, Code & Text and Music in
 the shell page, so a parse on any of their page threads freezes the whole window.
 

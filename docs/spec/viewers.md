@@ -756,6 +756,10 @@ only`). The description applies a monthly position to the whole weekday list
   reader, loaded only then (`a vCard in Windows-1252 keeps its accents`).
 - The month view includes RDATE dates and date-times once, subject to exclusions and moves
   (`RDATE keeps additions, exclusions and moves`).
+- The list makes its date formatters once, and lays out only the days in sight: with one made for
+  every event, 50,000 events froze the page for 22 to 26 s; 11 s are left, for their buttons
+  (development build, measured 2026-12-31; `a long calendar makes one date formatter for its
+list, not one for each event`).
 - vcf: a list of contacts with a details pane. A 2.1 photo can continue on unindented
   base64 lines (`vCard 2.1 keeps a multiline photo`).
 - **Save As** CSV and XLSX write one row per event or contact and a heading row in the UI

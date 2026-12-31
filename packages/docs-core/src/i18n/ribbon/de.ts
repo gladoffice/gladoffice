@@ -716,6 +716,7 @@ export const de = {
   ribbonEditorSelectionPrompt:
     'Korrigiere den ausgewählten Inhalt: Behebe Tippfehler, Zeichensetzungs- und Grammatikfehler, ohne Sinn und Absatzstruktur zu verändern.',
   ribbonTranslateTo: 'In {lang} übersetzen',
+  ribbonTranslateDocument: 'Translate document…',
   ribbonLangEnglish: 'Englisch',
   ribbonLangSimplifiedChinese: 'Chinesisch (vereinfacht)',
   ribbonLangJapanese: 'Japanisch',

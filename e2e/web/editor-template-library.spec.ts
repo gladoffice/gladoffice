@@ -10,6 +10,8 @@ import {
   chooseEditorTemplate,
   editor,
   fallbackFileApis,
+  featureVideo,
+  featureVideoOff,
   openEditorTemplateLibrary,
   previewEditorTemplate,
 } from './helpers'
@@ -197,4 +199,31 @@ test("an empty design's Choose a template opens the library over the whole windo
   await page.goBack()
   await expect(page.locator('.editor-panel:not([hidden])')).toHaveCount(0)
   await expect.poll(() => topBarDimmed(page)).toBe(false)
+})
+
+// docs/spec/video.md, 1, Presentations as videos
+test('a presentation template becomes the scenes of a video', async ({ page }) => {
+  test.skip(!featureVideo, featureVideoOff)
+  await page.goto('/new/video')
+  const frame = await editor(page, 'design')
+  const scenes = frame.locator('[data-scene]')
+  await expect(scenes).toHaveCount(1)
+  const library = await openEditorTemplateLibrary(frame)
+  const presentation = library
+    .locator('[data-gallery-frame] aside nav .category-link')
+    .filter({ hasText: /^Presentation/ })
+  await presentation.click()
+  await expect(presentation).toHaveAttribute('aria-current', 'page')
+  await expect(library.getByTestId('template-card').first()).toHaveAttribute(
+    'title',
+    / — Presentation$/,
+  )
+  const preview = await previewEditorTemplate(library)
+  // the pages' own buttons are there once the template is
+  const slides = preview.locator('[data-template-page-add]')
+  await expect(slides.first()).toBeEnabled({ timeout: 30_000 })
+  const count = await slides.count()
+  await chooseEditorTemplate(library, 'use')
+  await expect(scenes).toHaveCount(count)
+  await expect(frame.locator('.gladoffice-artboard[data-kind="video"]').first()).toBeAttached()
 })

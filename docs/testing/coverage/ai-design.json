@@ -1050,6 +1050,16 @@
       "status": "covered"
     },
     {
+      "id": "op.writeTexts",
+      "label": "Write a translation of every text",
+      "surface": "op",
+      "defined": "packages/artboard/src/agent/text-ops.ts",
+      "tests": [
+        "packages/artboard/src/translate/translate.test.ts › writeTexts is a design op, and refuses wrong marks and ids"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.setTransition",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/slide-ops.ts",
@@ -2310,6 +2320,15 @@
       "defined": "packages/artboard/src/agent/surface.ts",
       "tests": [
         "packages/artboard/src/agent/surface-tools.test.ts › measure_text measures a text's lines and height at a width"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.generate_picture",
+      "surface": "ai-tool",
+      "defined": "packages/artboard/src/agent/surface.ts",
+      "tests": [
+        "packages/artboard/src/media/generate-picture.test.ts › the assistant has the tool only with a picture provider, asks first, and refuses an outside run"
       ],
       "status": "covered"
     },

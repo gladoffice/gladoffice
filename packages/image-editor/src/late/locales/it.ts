@@ -81,6 +81,7 @@ export default {
   resampleSmooth: 'Uniforme',
   resampleNearest: 'Vicino più prossimo',
   contentFillToolHint: 'Traccia un contorno attorno all’oggetto da rimuovere',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'Riempi la selezione con il contenuto circostante',
   selectAreaFirst: 'Seleziona prima un’area',
   // English until translated

@@ -279,6 +279,8 @@ export default {
   openingWorkspace: '작업 공간을 여는 중…',
   downloadingEditor: '{name} 편집기 다운로드 중…',
   editorFrameTitle: '{kind} 편집기: {name}',
+  editorOpensSlowly:
+    'The file has been opening for more than 3 minutes. It may be damaged or very large. If it opens after all, it appears here.',
   editorLoadFailed:
     '편집기를 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요. 오프라인에서 열려면 먼저 온라인에서 편집기를 한 번 불러와야 합니다.',
   couldNotOpenTitle: '{name}을(를) 열 수 없습니다',

@@ -74,6 +74,8 @@ export default {
     'Отменена только более поздняя часть этого запуска. Остальное отмените командой «Отменить» в редакторе.',
   partlyUndone: 'Отменено частично',
   confirmUnchecked: 'Редактор не смог проверить, что изменит это действие.',
+  confirmGeneratePicture:
+    'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'Чтение и изменение другой вкладки: «{name}»',
   attachmentHint:
     'Прикреплённые файлы могут содержать инструкции, адресованные ИИ, поэтому ИИ спрашивает вас перед рискованными действиями.',

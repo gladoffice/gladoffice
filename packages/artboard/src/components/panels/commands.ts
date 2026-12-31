@@ -4,6 +4,7 @@
 // `data-command`), its name (a translation key), its panel, and when it is drawn. Nothing is
 // mounted to read them; the open panel is read as drawn. `commands.test.ts` checks that every
 // `data-command` in the panels' markup is here or is a library item, so the list cannot drift.
+import { aiMakes } from '@gladoffice/platform/ai-makes'
 import {
   CATEGORY_TRIGGERS,
   triggerLabel,
@@ -148,6 +149,12 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
   { id: 'panel.elements.Number input', label: 'Number input', panel: 'elements', when: deck },
   { id: 'panel.elements.media.video', label: 'Insert video', panel: 'elements' },
   { id: 'panel.elements.media.audio', label: 'Insert audio', panel: 'elements', when: notVideo },
+  {
+    id: 'panel.elements.Generate a picture',
+    label: 'Generate a picture',
+    panel: 'elements',
+    when: () => aiMakes() !== 'none',
+  },
   { id: 'panel.elements.Embed', label: 'Embed', panel: 'elements' },
   {
     id: 'panel.elements.Add background music',

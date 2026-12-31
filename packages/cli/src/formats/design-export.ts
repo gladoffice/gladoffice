@@ -153,13 +153,6 @@ export async function convertMotion(
         fresh: true,
       })
     : undefined
-  // left by an earlier export: a player would still show it over the burned captions
-  const loaded = join(dir, besideVideo(name, false))
-  if (srt && opts.captions && existsSync(loaded))
-    ctx.warn({
-      code: 'subtitle_file_beside',
-      message: `players load ${basename(loaded)} by itself and show the captions twice: delete or rename it`,
-    })
   const { bytes, made, fonts } = await headlessExport<Made>(
     input,
     ctx,
@@ -191,6 +184,13 @@ export async function convertMotion(
       code: 'audio_opus',
       message:
         'this browser has no AAC encoder: the sound is Opus in the MP4 (browsers and VLC play it; some players and platforms want AAC)',
+    })
+  // left by an earlier export: a player would still show it over the burned captions
+  const loaded = join(dir, besideVideo(name, false))
+  if (made.captions && isVideo(format) && existsSync(loaded))
+    ctx.warn({
+      code: 'subtitle_file_beside',
+      message: `players load ${basename(loaded)} by itself and show the captions twice: delete or rename it`,
     })
   if (made.notes.includes('sound-skipped'))
     ctx.warn({

@@ -207,6 +207,7 @@
     "turntable-3d": { "kind": "loop", "ms": 6000, "fallback": null },
     "axis-morph": { "kind": "entrance", "ms": 1200, "fallback": "fade" },
     "axis-lens": { "kind": "hover", "ms": 160, "fallback": null },
+    "axis-wave": { "kind": "loop", "ms": 3000, "fallback": null },
 
     "hover-lift": { "kind": "hover", "ms": 160, "fallback": null },
     "hover-zoom": { "kind": "hover", "ms": 160, "fallback": null },

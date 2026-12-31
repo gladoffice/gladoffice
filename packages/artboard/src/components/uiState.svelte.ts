@@ -31,6 +31,8 @@ type EditorDialog =
   | 'site-settings'
   /** File › Document properties… (docs/spec/font-embedding.md, 2) */
   | 'document-properties'
+  /** docs/spec/translate-document.md */
+  | 'translate'
   | null
 
 /** how the AI's export_video sets the Export dialog (docs/spec/video.md, 6); the user presses Export */

@@ -82,6 +82,7 @@ export default {
   resampleSmooth: 'Lisse',
   resampleNearest: 'Au plus proche voisin',
   contentFillToolHint: 'Tracez le contour de l’objet à supprimer',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'Remplir la sélection à partir des pixels environnants',
   selectAreaFirst: 'Sélectionnez d’abord une zone',
   // English until translated

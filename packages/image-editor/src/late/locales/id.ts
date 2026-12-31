@@ -81,6 +81,7 @@ export default {
   resampleSmooth: 'Halus',
   resampleNearest: 'Tetangga terdekat',
   contentFillToolHint: 'Gambar garis mengelilingi objek untuk menghapusnya',
+  generativeFillTip: 'Fill the selection from a description, with your AI provider',
   contentAwareFillTip: 'Isi area terpilih dengan konten dari sekitarnya',
   selectAreaFirst: 'Pilih area terlebih dahulu',
   // English until translated

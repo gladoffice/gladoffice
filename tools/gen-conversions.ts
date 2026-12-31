@@ -27,7 +27,11 @@ import { sheetsSaveFormats } from '../apps/sheets/src/web/sheets-converter'
 import { SHEETS_EXPORT_FORMATS } from '../apps/sheets/src/web/control-hooks'
 import { PDF_EXPORT_FORMATS } from '../apps/pdf/src/web/export-formats'
 import { ALL_EXTENSIONS as PDF_ADD_FILES } from '../apps/pdf/src/app/add-files/sources'
-import { exportFormats, pptxSaveFormats } from '../packages/artboard/src/export/formats'
+import {
+  exportFormats,
+  GLADOFFICE_MIME,
+  pptxSaveFormats,
+} from '../packages/artboard/src/export/formats'
 import type { DocKind } from '../packages/artboard/src/types'
 import {
   EXPORT_FORMATS as MUSIC_EXPORTS,
@@ -136,6 +140,12 @@ const combineFiles: ConversionTarget = {
   from: PDF_ADD_FILES.filter((ext) => ext !== 'pdf'),
 }
 
+/** headings and lists as slides (conversions.md, 12; plain text has none), a sheet's numbers as charts (13) */
+const outlineDeck: Offer = {
+  format: { id: 'glad', extensions: ['glad'], mimeType: GLADOFFICE_MIME },
+  via: 'outline-deck',
+}
+
 const DOC_KINDS: DocKind[] = ['deck', 'design', 'site', 'app', 'video']
 const allOn = { webcodecs: true, canEncode: async () => true, recorder: () => true }
 const allOff = { webcodecs: false, canEncode: async () => false }
@@ -164,12 +174,14 @@ async function kindLists(): Promise<Record<EditorKind, Lists>> {
           CONVERTER,
         ),
         ...exported(DOCS_EXPORT_FORMATS),
+        ...(ext === 'txt' ? [] : [outlineDeck]),
       ]
     },
     sheets: (ext) => [
       // an .xlsm with macros also lists .xlsx (conversions.md, 11)
       ...save(sheetsSaveFormats(`a.${ext}`, ['xls', 'ods'], ext === 'xlsm'), CONVERTER),
       ...exported(SHEETS_EXPORT_FORMATS),
+      outlineDeck,
     ],
     slides: (ext) =>
       (['deck', 'design'] as const).map((docKind) => ({

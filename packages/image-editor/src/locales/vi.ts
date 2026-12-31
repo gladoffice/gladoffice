@@ -38,6 +38,7 @@ export default {
   patchSourceHint: 'Khoanh vùng cần loại bỏ, hoặc dùng vùng chọn, rồi kéo nó tới vùng cần sao chép',
   contentAwareFill: 'Tô theo nội dung',
   patching: 'Đang lấp đầy…',
+  generativeFill: 'Generative fill',
   patchFailed: 'Không thể lấp đầy vùng này.',
   selectAll: 'Chọn tất cả',
   deselect: 'Bỏ chọn',

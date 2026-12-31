@@ -15,7 +15,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     description:
       'Pages and elements of a GladOffice design (.glad: Design, Website & App, Slides, Video): ids, roles, section kinds, post metadata, geometry in page px, text styles, fills, image sources (data URLs summarized), alt text and {{field}} placeholders; a video also its timeline. design_apply ops use these ids and page indexes.',
     positionals: [{ key: 'file', description: 'path of the .glad file or .glad folder' }],
-    options: ['page', 'masters'],
+    options: ['page', 'masters', 'texts'],
   },
   {
     name: 'design_apply',
@@ -63,10 +63,11 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'create',
     description:
-      'Create a .glad design from a template (a library id or a template .json path; images are inlined) or an empty page of a given size. With style, the result carries detail.stylePrompt. Then design_read for ids and design_apply to fill it.',
+      'Create a .glad design from a template (its images inlined) or an empty page of a given size. With style, the result carries detail.stylePrompt. Then design_read for ids and design_apply to fill it.',
     options: [
       'template',
       'blank',
+      { key: 'data', kind: 'inline-json' },
       'name',
       { key: 'kind', choices: [...KINDS, 'website'] },
       {

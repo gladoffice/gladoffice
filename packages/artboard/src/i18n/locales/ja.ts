@@ -35,6 +35,8 @@ export default {
   'Upload image': '画像をアップロード',
   'Edit text': 'テキストを編集',
   'Crop image': '画像をトリミング',
+  'Generate a picture': 'Generate a picture',
+  'Generated a picture': 'Generated a picture',
   'Replace image': '画像を置き換え',
   Copy: 'コピー',
   Cut: '切り取り',
@@ -1636,6 +1638,7 @@ export default {
   'Working…': '処理中…',
   'Check spelling': 'スペルチェック',
   'Translate slide': 'スライドを翻訳',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'スペルチェックが完了しました。修正はありません。',
   'Nothing to translate.': '翻訳する内容がありません。',
   'Spelling checked. Paragraphs changed: {count}.':
@@ -2330,6 +2333,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     'フェードインしながら、フォントのウェイトと幅がそれぞれの値に変化します。',
   'Start axes': '開始時の軸',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.':
     'メーターの針が値を行き過ぎてから、落ち着きます。',
   Damping: '減衰',
@@ -3544,4 +3551,28 @@ export default {
   'Flat|leaflet': 'Flat',
   'Closed|leaflet': 'Closed',
   'The folded preview could not be made.': 'The folded preview could not be made.',
+  // ── phone remote (docs/spec/phone-remote.md)
+  'Phone remote': 'Phone remote',
+  'Phone connected': 'Phone connected',
+  'New code': 'New code',
+  Network: 'Network',
+  'The phone is away. It connects again when its page is open.':
+    'The phone is away. It connects again when its page is open.',
+  'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
+    'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.',
+  'Anyone who can watch this network can read your notes, so use one you trust.':
+    'Anyone who can watch this network can read your notes, so use one you trust.',
+  'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
+    'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.',
+  'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
+    'Work fully offline is on in Settings. Turn it off to use a phone as the remote.',
+  'This computer is on no network that a phone can reach.':
+    'This computer is on no network that a phone can reach.',
+  'The phone remote could not start.': 'The phone remote could not start.',
+  'No connection to the show. Trying again… If it stays away, scan the code on the computer again.':
+    'No connection to the show. Trying again… If it stays away, scan the code on the computer again.',
+  'This remote has ended. Scan the code on the computer to connect again.':
+    'This remote has ended. Scan the code on the computer to connect again.',
+  'Another phone is the remote. Choose “New code” on the computer to use this one.':
+    'Another phone is the remote. Choose “New code” on the computer to use this one.',
 } satisfies Record<keyof typeof en, string>

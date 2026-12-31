@@ -131,7 +131,7 @@ captions stay. The in-app agent never starts the download.
   sound transcribed, the captions replaced (one undo step). The dialog's choices: `language`
   takes `zh-Hans` and `zh-Hant` too; `from` is `voice` or the id of an audio clip or media
   element, whose transcript replaces only the captions under it; one that makes no sound is
-  refused by name. When no speech is heard, the captions stay and the record says so
+  refused by name, that op alone. When no speech is heard, the captions stay and the record says so
   (`warnings`). The host transcribes before the batch runs (as `tts`).
 - **CLI** `gladoffice transcribe <media> [--out file] [--format srt|vtt|ass|txt|json]
 [--lang auto|en|zh…] [--model base|small] [--traditional] [--force]`: WAV and FLAC read
@@ -208,7 +208,7 @@ the hash, folders included`.
 - Video: `CaptionRow-menu.test.ts` `Transcribe speech replaces the captions, one undo step`,
   `Transcribe speech runs behind the editor, and Cancel stops it`, `a video changed while it was
 transcribed asks before its captions go in`, `Transcribe speech offers Retry when the models
-cannot be checked`; `speech-sound.test.ts` `takes one clip alone, at its place in the video, and
+cannot be checked`, `Transcribe speech says so when its dialog cannot be loaded`; `speech-sound.test.ts` `takes one clip alone, at its place in the video, and
 says where it plays`, `tells a moved or replaced clip from an unrelated change`, `refuses more than an hour of files
 before it decodes one`; browser
   (`e2e/web/video-transcribe.spec.ts`) `Transcribe speech runs behind the editor, and Cancel

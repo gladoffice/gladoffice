@@ -28,9 +28,8 @@
   <LazyPart part={lazyParts.livingOverlay} />
 {/if}
 <PlaceholderUpload />
-{#if batchVeil.shown}
-  {@const Veil = batchVeil.shown.view}
-  <Veil stop={batchVeil.shown.stop} />
+{#if batchVeil.stop}
+  <LazyPart part={lazyParts.agentVeil} stop={batchVeil.stop} />
 {/if}
 <!-- an empty deck's Choose a template (presentation.md, Choose a template) -->
 <ChooseTemplatePill {width} {height} />

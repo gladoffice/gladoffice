@@ -107,7 +107,7 @@ const RTL_LANGS: readonly Lang[] = ['ar', 'he']
 
 /** Whether this UI language lays out right-to-left (drives the renderers' html dir) */
 export function isRtlLang(lang: string | undefined | null): boolean {
-  return (RTL_LANGS as readonly string[]).includes(lang ?? '')
+  return (RTL_LANGS as readonly string[]).includes(lang?.split('-')[0] ?? '')
 }
 
 /** The `dir` attribute value for a UI language: every bootstrap and every locale

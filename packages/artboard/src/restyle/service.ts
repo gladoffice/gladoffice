@@ -4,6 +4,7 @@
 // passes a service, and these types mirror the engine's structurally.
 import type { StyleRules } from '../agent/style-never'
 import type { ArtboardDocument, ColorScheme, DesignItem } from '../types'
+import type { BrandPlaced } from './brand'
 
 export type { StyleNever, StyleRules } from '../agent/style-never'
 
@@ -26,6 +27,8 @@ export interface DesignMdReport {
   missing: { family: string; kept: string }[]
   /** the file's text colour was moved to reach 4.5:1 */
   contrastFixed: boolean
+  /** a brand kit's: where its logo and name went (brand.ts) */
+  brand?: BrandPlaced
 }
 
 /** what an import needs from the editor: the served family of a name, else undefined */

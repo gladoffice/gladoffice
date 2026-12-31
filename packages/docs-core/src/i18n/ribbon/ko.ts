@@ -724,6 +724,7 @@ export const ko = {
   ribbonEditorSelectionPrompt:
     '선택한 내용을 교정해 주세요: 오탈자, 문장 부호, 문법 오류를 수정하되 원래 의미와 단락 구조는 유지해 주세요.',
   ribbonTranslateTo: '{lang}(으)로 번역',
+  ribbonTranslateDocument: 'Translate document…',
   ribbonLangEnglish: '영어',
   ribbonLangSimplifiedChinese: '중국어 간체',
   ribbonLangJapanese: '일본어',

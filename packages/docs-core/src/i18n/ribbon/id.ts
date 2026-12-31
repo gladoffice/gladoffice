@@ -711,6 +711,7 @@ export const id = {
   ribbonEditorSelectionPrompt:
     'Koreksi konten yang dipilih: perbaiki salah ketik, tanda baca, dan kesalahan tata bahasa tanpa mengubah makna asli dan struktur paragraf.',
   ribbonTranslateTo: 'Terjemahkan ke {lang}',
+  ribbonTranslateDocument: 'Translate document…',
   ribbonLangEnglish: 'bahasa Inggris',
   ribbonLangSimplifiedChinese: 'bahasa Mandarin Sederhana',
   ribbonLangJapanese: 'bahasa Jepang',
