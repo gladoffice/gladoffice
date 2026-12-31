@@ -31,6 +31,7 @@ import {
   midi,
   QUARTER,
   room as withRoom,
+  soften,
   TAU,
   TRIANGLE,
   wrap,
@@ -79,6 +80,8 @@ interface Finish {
   room?: [number, number]
   /** a console's echo: seconds apart, feedback, level */
   echo?: [number, number, number]
+  /** how hard the highest peaks are rounded, for short knocks */
+  soft?: number
 }
 
 /** what a sound is drawn on; times and lengths in seconds, noise gains as RMS */
@@ -236,7 +239,7 @@ class Stage {
     }
   }
 
-  finish({ room, echo }: Finish): Signal {
+  finish({ room, echo, soft }: Finish): Signal {
     const { sr, seconds } = this
     let { out } = this
     if (echo) {
@@ -252,6 +255,7 @@ class Stage {
       mix(out, back, sr, 0, level)
     }
     if (room) out = withRoom(out, sr, ...room)
+    if (soft) out = soften(out, soft)
     return out.length === this.under.length ? out : mix(wrap(out, sr, seconds), this.under, sr)
   }
 }
@@ -291,7 +295,7 @@ function sound(
 const combo = (step: number, name: string, key: number) =>
   sound(
     `combo-${name}`,
-    `Combo ${name}`,
+    `Combo ${step + 1}`,
     `combo${name}`,
     (11 + 4 * step) / 20,
     'combo, match, chain, puzzle, game, bonus',
@@ -312,7 +316,7 @@ const combo = (step: number, name: string, key: number) =>
 const star = (index: number, name: string, seconds: number, chord: number[]) =>
   sound(
     `star-${name}`,
-    `Star ${name}`,
+    `Star ${index + 1}`,
     `star${name}`,
     seconds,
     'star, rating, result, score, level, game',
@@ -396,7 +400,7 @@ export const gameKit: Sfx1Module[] = [
     s.strike(0.4, MODES.iron, 0.55, 0.52, 1.8)
     s.puff(0.4, 900, 0.7, 0.0008, 0.009, 0.8)
     s.strike(0.462, MODES.iron, 0.16, 0.55)
-  }, { room: [0.7, 0.18] }),
+  }, { room: [0.7, 0.18], soft: 2.2 }),
 
   sound('floor-switch', 'Floor switch', 'floorsw', 0.8, 'switch, pressure plate, stone, puzzle, game', (s) => {
     // a stone plate sinks under a foot, seats, and somewhere a latch answers
@@ -680,22 +684,23 @@ export const gameKit: Sfx1Module[] = [
   }, { room: [1.4, 0.3] }),
 
   sound('lightning-spell', 'Lightning spell', 'boltspel', 1.6, 'lightning, electric, shock, spell, magic, zap', (s) => {
-    // the arc strikes again and again at random, each time through a new path of air
+    // five arcs, each a new path through the air, with dark between them
     const buzz = SAW.map((_, k) => 1 / (k + 1) ** 0.6)
     let at = 0.002
-    while (at < 0.62) {
-      const force = s.pick(0.35, 1) * (1 - at / 0.8)
-      const long = s.pick(0.012, 0.06)
-      s.puff(at, s.pick(2500, 6000), 0.7, 0.0003, 0.004, 1.1 * force)
-      s.play(at, long, s.pick(95, 210), gate(long, 0.001), buzz, 0.32 * force)
-      s.air(at, long, s.pick(3000, 6500), 1.2, gate(long, 0.001), 0.4 * force)
-      at += long * s.pick(0.5, 1.1)
+    for (let k = 0; k < 5; k++) {
+      const force = (k ? 0.85 - 0.1 * k : 1) * s.pick(0.85, 1)
+      const long = s.pick(0.035, 0.075)
+      const arc: Curve = (t) => gate(long, 0.001)(t) * (1 - (0.6 * t) / long)
+      s.puff(at, s.pick(2500, 5000), 0.6, 0.0003, 0.005, 1.7 * force)
+      s.puff(at + long * s.pick(0.3, 0.7), s.pick(3000, 6000), 0.7, 0.0003, 0.003, 1.1 * force)
+      s.play(at, long, s.pick(95, 210), arc, buzz, 0.32 * force)
+      s.air(at, long, s.pick(3000, 6500), 1.2, arc, 0.45 * force)
+      at += long + s.pick(0.045, 0.08)
     }
-    // the bolt itself, and the air rolling back
-    s.puff(0.002, 2600, 0.5, 0.0005, 0.03, 1.6)
+    // only after the last arc does the air roll back
     const roll = s.wander(14)
-    s.air(0.03, 1.5, glide(420, 130, 1), 0.7, (t) => hit(0.05, 0.36)(t) * (0.4 + roll(t)), 1.1, 450)
-  }, { room: [1.3, 0.22] }),
+    s.air(at - 0.07, 1.6 - at, glide(420, 130, 0.8), 0.7, (t) => hit(0.05, 0.22)(t) * (0.4 + roll(t)), 0.55, 450)
+  }, { room: [1.1, 0.12] }),
 
   sound('healing-wave', 'Healing wave', 'healwave', 2.7, 'heal, wave, health, restore, magic, party', (s) => {
     // one broad wave over everybody: a chord opens like a mouth, foam runs over it and out
@@ -817,7 +822,7 @@ export const gameKit: Sfx1Module[] = [
     s.strike(0.044, MODES.beech, 1)
     s.strike(0.044, MODES.wood, 0.8, 1.3, 0.55)
     s.puff(0.044, 1100, 0.7, 0.0008, 0.005, 0.38)
-  }, {}, 'objects'),
+  }, { soft: 2.4 }, 'objects'),
 
   sound('card-dealt', 'Card dealt', 'carddeal', 0.33, 'card, deal, poker, casino, table, game', (s) => {
     // off the deck with a snap of the thumb, through the air, and a short slide on felt
@@ -840,7 +845,7 @@ export const gameKit: Sfx1Module[] = [
     s.puff(0.241, 5000, 0.8, 0.0004, 0.0025, 0.5)
     s.strike(0.24, [[235, 1, 0.016], [520, 0.6, 0.01], [980, 0.3, 0.006]], 0.7)
     s.puff(0.292, 2100, 0.7, 0.0005, 0.004, 0.18)
-  }, {}, 'objects'),
+  }, { soft: 2.6 }, 'objects'),
 
   sound('token-stack', 'Stacking tokens', 'tokens', 0.95, 'tokens, chips, stack, poker, casino, bet', (s) => {
     // five clay discs, each landing flat after a short rattle; the pile gets stiffer
@@ -871,5 +876,5 @@ export const gameKit: Sfx1Module[] = [
       const u = s.rng.next()
       s.puff(0.4 + 1.8 * u, s.pick(4000, 8500), 2, 0.0002, 0.001, s.pick(0.1, 0.4) * flow(1.8 * u))
     }
-  }, {}, 'objects'),
+  }, { soft: 2.4 }, 'objects'),
 ]
