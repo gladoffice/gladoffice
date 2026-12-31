@@ -68,8 +68,9 @@ const adjustmentPanels = Object.fromEntries(
 /** the groups of later sounds (packages/music-core/src/sfx/sfx2/load.ts), one or two in a deck */
 const soundGroups = Object.fromEntries(
   (
-    'adventure ambience animals cinema devices edit-kit explain game-kit home instruments ' +
-    'machines materials people-sport percussion places playful signals stings ui-games ui-sets'
+    'adventure ambience animals cinema devices edit-kit explain film-craft film-kitchen ' +
+    'film-life film-machines film-things game-kit home instruments machines materials ' +
+    'people-sport percussion places playful signals stings ui-games ui-sets'
   )
     .split(' ')
     .map((group) => [
