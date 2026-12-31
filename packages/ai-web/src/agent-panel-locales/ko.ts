@@ -75,7 +75,7 @@ export default {
   partlyUndone: '일부 실행 취소됨',
   confirmUnchecked: '이 작업으로 무엇이 변경되는지 편집기가 확인하지 못했습니다.',
   confirmChangePicture:
-    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
+    '이미지 전체 또는 선택 영역 주변 부분을 AI 제공업체에 보내 변경합니다(요금 부과): “{name}”',
   confirmGeneratePicture: 'AI 제공업체에 이미지 생성을 요청합니다(요금 부과): “{name}”',
   confirmUseOtherTab: '다른 탭 읽기 및 변경: “{name}”',
   attachmentHint:
@@ -138,6 +138,6 @@ export default {
   listenAfter: '이후',
   listenKeep: '유지',
   listenDiscard: '버리기',
-  phaseWaiting: 'The provider’s rate limit was reached. Trying again after {seconds} s…',
-  rateLimitWait: 'The provider’s rate limit was reached. It takes requests again in {minutes} min.',
+  phaseWaiting: '제공업체의 요청 한도에 도달했습니다. {seconds}초 후 다시 시도합니다…',
+  rateLimitWait: '제공업체의 요청 한도에 도달했습니다. {minutes}분 후에 다시 요청을 받습니다.',
 } satisfies AgentPanelStrings

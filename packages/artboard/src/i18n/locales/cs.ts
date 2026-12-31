@@ -848,9 +848,9 @@ export default {
   Letter: 'Letter',
   'Black and white': 'Černobíle',
   'Print hidden slides': 'Tisknout skryté snímky',
-  'As video clips: {list}': 'As video clips: {list}',
+  'As video clips: {list}': 'Jako videoklipy: {list}',
   'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.':
-    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.',
+    'Kliknutí v PowerPointu nedokážou zobrazit celou animaci. Klipy ji přehrají beze změny, ale v PowerPointu pak na těchto snímcích nepůjde nic upravit, jejich odkazy a spouštěče kliknutím přestanou fungovat a soubor naroste asi o 1 MB na každých deset sekund.',
   'Include hidden slides': 'Zahrnout skryté snímky',
   'Frame slides': 'Orámovat snímky',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
@@ -999,7 +999,7 @@ export default {
   Sound: 'Zvuk',
   'Play sound': 'Přehrát zvuk',
   '{name} (from the file)': '{name} (ze souboru)',
-  'From a .gladsound file…': 'From a .gladsound file…',
+  'From a .gladsound file…': 'Ze souboru .gladsound…',
   'Mute sounds': 'Ztlumit zvuky',
   'By {author}': 'Autor: {author}',
   'Applause|sound': 'Potlesk',
@@ -1188,15 +1188,15 @@ export default {
   'Flowchart, left to right': 'Vývojový diagram zleva doprava',
   Diagram: 'Diagram',
   'Kind of step': 'Typ kroku',
-  'Collapse branch': 'Collapse branch',
-  'Open branch': 'Open branch',
+  'Collapse branch': 'Sbalit větev',
+  'Open branch': 'Rozbalit větev',
   Decision: 'Rozhodnutí',
   'Outline…': 'Osnova…',
   'Mermaid flowchart or mindmap text works here too.':
-    'Mermaid flowchart or mindmap text works here too.',
-  'Left out of the Mermaid text:': 'Left out of the Mermaid text:',
-  'Copy as Mermaid': 'Copy as Mermaid',
-  Copied: 'Copied',
+    'Funguje tu i text vývojového diagramu nebo myšlenkové mapy Mermaid.',
+  'Left out of the Mermaid text:': 'Z textu Mermaid bylo vynecháno:',
+  'Copy as Mermaid': 'Kopírovat jako Mermaid',
+  Copied: 'Zkopírováno',
   'One text a line. Two spaces before a line put it below the line above.':
     'Každý text pište na samostatný řádek. Dvě mezery na začátku řádku ho podřadí předchozímu řádku.',
   'One step a line; two spaces before a line make it an answer of the decision above. (Text) is a start or an end, a line that ends in ? is a decision, [Yes] before a text labels the arrow to it, and -> Text after it draws an arrow to that step.':
@@ -1237,8 +1237,8 @@ export default {
   'Record slide {n} again': 'Znovu nahrát snímek {n}',
   'Camera picture': 'Obraz z kamery',
   'Remove camera picture': 'Odstranit obraz z kamery',
-  'Times of the clicks': 'Times of the clicks',
-  'Order of the slides': 'Order of the slides',
+  'Times of the clicks': 'Časy kliknutí',
+  'Order of the slides': 'Pořadí snímků',
   'Hide on slide {n}': 'Skrýt na snímku {n}',
   'Small|camera picture': 'Malý',
   'Medium|camera picture': 'Střední',
@@ -3016,7 +3016,7 @@ export default {
   'Brush size': 'Velikost štětce',
   'Fill|Living Photo mask tool': 'Vyplnit',
   'Freeze subject': 'Znehybnit motiv',
-  'Select in the image editor…': 'Select in the image editor…',
+  'Select in the image editor…': 'Vybrat v editoru obrázků…',
   'Downloading the subject model… {percent}%':
     'Stahuje se model pro rozpoznání motivu… {percent} %',
   'Horizon and sun': 'Horizont a slunce',
@@ -3562,7 +3562,7 @@ export default {
     'Snímek se přehrává podle časové osy a v každém bodě pozastavení čeká na kliknutí.',
   // ── Check design (docs/spec/editors/design-editing.md)
   'Check design': 'Zkontrolovat návrh',
-  'Check accessibility': 'Check accessibility',
+  'Check accessibility': 'Zkontrolovat přístupnost',
   'Checking…': 'Kontrola…',
   'No problems found': 'Žádné problémy nenalezeny',
   'The design could not be checked': 'Návrh se nepodařilo zkontrolovat',
@@ -3595,7 +3595,7 @@ export default {
   'The folded preview could not be made.': 'Náhled skládání se nepodařilo vytvořit.',
   // ── phone remote (docs/spec/phone-remote.md)
   'Phone remote': 'Ovládání telefonem',
-  'Touch the slide to point at it.': 'Touch the slide to point at it.',
+  'Touch the slide to point at it.': 'Dotykem snímku na něj ukážete.',
   'Phone connected': 'Telefon připojen',
   'New code': 'Nový kód',
   Network: 'Síť',
@@ -3604,9 +3604,9 @@ export default {
   'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
     'Na telefonu ve stejné síti naskenujte kód nebo zadejte adresu do jeho prohlížeče. Na telefonu pak můžete přepínat snímky a číst své poznámky.',
   'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.':
-    'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.',
+    'Připojený telefon a každý, kdo může sledovat tuto síť, uvidí všechny snímky, i skryté, a přečte si vaše poznámky. Použijte síť, které důvěřujete.',
   'The audience sees this code too: the first phone that scans it becomes the remote.':
-    'The audience sees this code too: the first phone that scans it becomes the remote.',
+    'Tento kód vidí i publikum: ovladačem se stane první telefon, který ho naskenuje.',
   'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
     'Pokud se telefon nemůže připojit, povolte GladOffice ve výzvě systémové brány firewall nebo v jejím nastavení.',
   'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
@@ -3620,39 +3620,38 @@ export default {
     'Ovládání telefonem skončilo. Pro opětovné připojení naskenujte kód z obrazovky počítače.',
   'Another phone is the remote. Choose “New code” on the computer to use this one.':
     'Prezentaci ovládá jiný telefon. Chcete-li použít tento, vyberte na počítači „Nový kód“.',
-  Scan: 'Scan',
-  'Uncovered by the bright bar of a scanner.': 'Uncovered by the bright bar of a scanner.',
-  'Brush writing': 'Brush writing',
-  'Written word by word with a dry brush.': 'Written word by word with a dry brush.',
-  'Contour rise': 'Contour rise',
+  Scan: 'Sken',
+  'Uncovered by the bright bar of a scanner.': 'Odkrývá se jasným pruhem skeneru.',
+  'Brush writing': 'Písmo štětcem',
+  'Written word by word with a dry brush.': 'Píše se slovo po slově suchým štětcem.',
+  'Contour rise': 'Stoupající vrstevnice',
   'Contours appear one above another, the lowest first.':
-    'Contours appear one above another, the lowest first.',
-  'Gate weave': 'Gate weave',
-  'Weaves and flickers like film in a projector.': 'Weaves and flickers like film in a projector.',
-  'Neon hum': 'Neon hum',
+    'Vrstevnice se objevují jedna nad druhou, nejnižší jako první.',
+  'Gate weave': 'Chvění filmu',
+  'Weaves and flickers like film in a projector.': 'Chvěje se a mihotá jako film v promítačce.',
+  'Neon hum': 'Bzučící neon',
   'Glows softly like a lit tube, with a rare flicker.':
-    'Glows softly like a lit tube, with a rare flicker.',
-  'Rack focus': 'Rack focus',
+    'Jemně svítí jako neonová trubice a občas zabliká.',
+  'Rack focus': 'Přeostření',
   'The focus pulls from the far layer to the page.':
-    'The focus pulls from the far layer to the page.',
-  'Neon grid': 'Neon grid',
-  'Whole text': 'Whole text',
-  'Line by line': 'Line by line',
-  'Word by word': 'Word by word',
-  'Convert to outlines': 'Convert to outlines',
-  'The text is a shape now.': 'The text is a shape now.',
+    'Zaostření přejde ze vzdálené vrstvy na stránku.',
+  'Neon grid': 'Neonová mřížka',
+  'Whole text': 'Celý text',
+  'Line by line': 'Po řádcích',
+  'Word by word': 'Po slovech',
+  'Convert to outlines': 'Převést na obrysy',
+  'The text is a shape now.': 'Text je nyní tvar.',
   'This text stays text: its font or its formatting cannot be converted to outlines.':
-    'This text stays text: its font or its formatting cannot be converted to outlines.',
-  'Record the screen': 'Record the screen',
+    'Tento text zůstane textem: jeho písmo nebo formátování nelze převést na obrysy.',
+  'Record the screen': 'Nahrát obrazovku',
   'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.',
-  Microphone: 'Microphone',
-  'Zoom in where things happen': 'Zoom in where things happen',
-  'This browser could not record the screen.': 'This browser could not record the screen.',
-  'Nothing to zoom in on was found in the recording.':
-    'Nothing to zoom in on was found in the recording.',
+    'Sdílená obrazovka, okno nebo karta se stane scénou tohoto videa dlouhou nejvýše 10 minut. Nic neopustí toto zařízení.',
+  Microphone: 'Mikrofon',
+  'Zoom in where things happen': 'Přibližovat tam, kde se něco děje',
+  'This browser could not record the screen.': 'Tomuto prohlížeči se nepodařilo nahrát obrazovku.',
+  'Nothing to zoom in on was found in the recording.': 'V nahrávce se nenašlo nic k přiblížení.',
   'Zooms were added where things happen in the recording.':
-    'Zooms were added where things happen in the recording.',
+    'Byla přidána přiblížení tam, kde se v nahrávce něco děje.',
   'Use a logo…': 'Použít logo…',
   'From the logo': 'Z loga',
   'Gives the design the colors of a logo and puts the logo in place of the brand’s name':
@@ -3664,4 +3663,18 @@ export default {
   'Places left as they were, because the logo would not show there: {count}.':
     'Počet míst ponechaných beze změny, protože by na nich logo nebylo vidět: {count}.',
   'The logo could not be applied.': 'Logo se nepodařilo použít.',
+  'Make an infographic': 'Vytvořit infografiku',
+  'Figures|infographic': 'Čísla',
+  'Cards|infographic': 'Karty',
+  'No infographic suits this table.': 'K této tabulce se nehodí žádná infografika.',
+  'Photos to pages…': 'Fotky na stránky…',
+  'Photos and music to video…': 'Fotky a hudba do videa…',
+  'Pages with the photos as large as they fit, in colors from the photos':
+    'Stránky s co největšími fotkami v barvách z fotek',
+  'Scenes cut on the beat of the music, in colors from the photos':
+    'Scény stříhané do rytmu hudby v barvách z fotek',
+  'Choose at most {count} photos at a time.':
+    'Vyberte najednou nejvýše tento počet fotek: {count}.',
+  'No steady beat was heard in the music, so the photos change at even times.':
+    'V hudbě nebyl slyšet pravidelný rytmus, takže se fotky střídají v pravidelných intervalech.',
 } satisfies Record<keyof typeof en, string>

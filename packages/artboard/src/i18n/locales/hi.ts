@@ -850,9 +850,9 @@ export default {
   Letter: 'Letter',
   'Black and white': 'काला और सफ़ेद',
   'Print hidden slides': 'छिपी हुई स्लाइड प्रिंट करें',
-  'As video clips: {list}': 'As video clips: {list}',
+  'As video clips: {list}': 'वीडियो क्लिप के रूप में: {list}',
   'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.':
-    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.',
+    'PowerPoint के क्लिक इनका पूरा एनिमेशन नहीं दिखा सकते। क्लिप उसे जैसा है वैसा चलाती हैं, पर PowerPoint में इन स्लाइड पर कुछ भी संपादित नहीं किया जा सकता, इनके लिंक और क्लिक ट्रिगर काम करना बंद कर देते हैं, और फ़ाइल हर दस सेकंड के लिए लगभग 1 MB बढ़ती है।',
   'Include hidden slides': 'छिपी हुई स्लाइड शामिल करें',
   'Frame slides': 'स्लाइड पर फ़्रेम लगाएँ',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
@@ -1001,7 +1001,7 @@ export default {
   Sound: 'ध्वनि',
   'Play sound': 'ध्वनि चलाएँ',
   '{name} (from the file)': '{name} (फ़ाइल से)',
-  'From a .gladsound file…': 'From a .gladsound file…',
+  'From a .gladsound file…': '.gladsound फ़ाइल से…',
   'Mute sounds': 'ध्वनियाँ म्यूट करें',
   'By {author}': '{author} द्वारा',
   'Applause|sound': 'तालियाँ',
@@ -1190,15 +1190,15 @@ export default {
   'Flowchart, left to right': 'फ़्लोचार्ट, बाएँ से दाएँ',
   Diagram: 'आरेख',
   'Kind of step': 'चरण का प्रकार',
-  'Collapse branch': 'Collapse branch',
-  'Open branch': 'Open branch',
+  'Collapse branch': 'शाखा समेटें',
+  'Open branch': 'शाखा खोलें',
   Decision: 'निर्णय',
   'Outline…': 'रूपरेखा…',
   'Mermaid flowchart or mindmap text works here too.':
-    'Mermaid flowchart or mindmap text works here too.',
-  'Left out of the Mermaid text:': 'Left out of the Mermaid text:',
-  'Copy as Mermaid': 'Copy as Mermaid',
-  Copied: 'Copied',
+    'Mermaid फ़्लोचार्ट या माइंडमैप का टेक्स्ट भी यहाँ काम करता है।',
+  'Left out of the Mermaid text:': 'Mermaid टेक्स्ट में शामिल नहीं:',
+  'Copy as Mermaid': 'Mermaid के रूप में कॉपी करें',
+  Copied: 'कॉपी हो गया',
   'One text a line. Two spaces before a line put it below the line above.':
     'हर पंक्ति में एक पाठ लिखें. किसी पंक्ति की शुरुआत में दो स्पेस देने से वह ऊपर वाली पंक्ति की शाखा बन जाती है.',
   'One step a line; two spaces before a line make it an answer of the decision above. (Text) is a start or an end, a line that ends in ? is a decision, [Yes] before a text labels the arrow to it, and -> Text after it draws an arrow to that step.':
@@ -1239,8 +1239,8 @@ export default {
   'Record slide {n} again': 'स्लाइड {n} फिर रिकॉर्ड करें',
   'Camera picture': 'कैमरा इमेज',
   'Remove camera picture': 'कैमरा इमेज हटाएँ',
-  'Times of the clicks': 'Times of the clicks',
-  'Order of the slides': 'Order of the slides',
+  'Times of the clicks': 'क्लिक के समय',
+  'Order of the slides': 'स्लाइड का क्रम',
   'Hide on slide {n}': 'स्लाइड {n} पर छिपाएँ',
   'Small|camera picture': 'छोटी',
   'Medium|camera picture': 'मध्यम',
@@ -3014,7 +3014,7 @@ export default {
   'Brush size': 'ब्रश का आकार',
   'Fill|Living Photo mask tool': 'भरें',
   'Freeze subject': 'मुख्य विषय को स्थिर रखें',
-  'Select in the image editor…': 'Select in the image editor…',
+  'Select in the image editor…': 'इमेज एडिटर में चुनें…',
   'Downloading the subject model… {percent}%':
     'मुख्य विषय पहचानने का मॉडल डाउनलोड हो रहा है… {percent}%',
   'Horizon and sun': 'क्षितिज और सूरज',
@@ -3562,7 +3562,7 @@ export default {
     'स्लाइड तय समय के अनुसार चलती है और हर विराम बिंदु पर क्लिक का इंतज़ार करती है।',
   // ── Check design (docs/spec/editors/design-editing.md)
   'Check design': 'डिज़ाइन जाँचें',
-  'Check accessibility': 'Check accessibility',
+  'Check accessibility': 'पहुँच क्षमता जाँचें',
   'Checking…': 'जाँच जारी है…',
   'No problems found': 'कोई समस्या नहीं मिली',
   'The design could not be checked': 'डिज़ाइन की जाँच नहीं हो सकी',
@@ -3595,7 +3595,7 @@ export default {
   'The folded preview could not be made.': 'मोड़ का पूर्वावलोकन नहीं बन सका.',
   // ── phone remote (docs/spec/phone-remote.md)
   'Phone remote': 'फ़ोन रिमोट',
-  'Touch the slide to point at it.': 'Touch the slide to point at it.',
+  'Touch the slide to point at it.': 'स्लाइड पर इशारा करने के लिए उसे छुएँ।',
   'Phone connected': 'फ़ोन जुड़ गया',
   'New code': 'नया कोड',
   Network: 'नेटवर्क',
@@ -3604,9 +3604,9 @@ export default {
   'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
     'उसी नेटवर्क से जुड़े फ़ोन से कोड स्कैन करें या फ़ोन के ब्राउज़र में पता टाइप करें. फ़ोन से स्लाइड बदलें और अपने नोट देखें.',
   'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.':
-    'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.',
+    'जुड़ने वाला फ़ोन, और इस नेटवर्क पर नज़र रख सकने वाला कोई भी व्यक्ति, छिपी स्लाइड समेत हर स्लाइड देख सकता है और आपके नोट्स पढ़ सकता है। भरोसेमंद नेटवर्क इस्तेमाल करें।',
   'The audience sees this code too: the first phone that scans it becomes the remote.':
-    'The audience sees this code too: the first phone that scans it becomes the remote.',
+    'दर्शक भी यह कोड देखते हैं: इसे स्कैन करने वाला पहला फ़ोन रिमोट बन जाता है।',
   'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
     'अगर फ़ोन कनेक्ट नहीं हो पा रहा है, तो सिस्टम का फ़ायरवॉल पूछे तब या उसकी सेटिंग में GladOffice को अनुमति दें.',
   'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
@@ -3620,39 +3620,39 @@ export default {
     'रिमोट सत्र खत्म हो गया है. दोबारा कनेक्ट करने के लिए कंप्यूटर पर दिख रहा कोड स्कैन करें.',
   'Another phone is the remote. Choose “New code” on the computer to use this one.':
     'दूसरा फ़ोन रिमोट के तौर पर जुड़ा है. इस फ़ोन का उपयोग करने के लिए कंप्यूटर पर “नया कोड” चुनें.',
-  Scan: 'Scan',
-  'Uncovered by the bright bar of a scanner.': 'Uncovered by the bright bar of a scanner.',
-  'Brush writing': 'Brush writing',
-  'Written word by word with a dry brush.': 'Written word by word with a dry brush.',
-  'Contour rise': 'Contour rise',
+  Scan: 'स्कैन',
+  'Uncovered by the bright bar of a scanner.': 'स्कैनर की चमकीली पट्टी से प्रकट होता है।',
+  'Brush writing': 'ब्रश लेखन',
+  'Written word by word with a dry brush.': 'सूखे ब्रश से एक-एक शब्द लिखा जाता है।',
+  'Contour rise': 'समोच्च रेखाओं का उभार',
   'Contours appear one above another, the lowest first.':
-    'Contours appear one above another, the lowest first.',
-  'Gate weave': 'Gate weave',
-  'Weaves and flickers like film in a projector.': 'Weaves and flickers like film in a projector.',
-  'Neon hum': 'Neon hum',
+    'समोच्च रेखाएँ एक के ऊपर एक दिखती हैं, सबसे निचली पहले।',
+  'Gate weave': 'फ़िल्म कंपन',
+  'Weaves and flickers like film in a projector.':
+    'प्रोजेक्टर में चलती फ़िल्म की तरह हिलता और टिमटिमाता है।',
+  'Neon hum': 'नियॉन गुंजन',
   'Glows softly like a lit tube, with a rare flicker.':
-    'Glows softly like a lit tube, with a rare flicker.',
-  'Rack focus': 'Rack focus',
-  'The focus pulls from the far layer to the page.':
-    'The focus pulls from the far layer to the page.',
-  'Neon grid': 'Neon grid',
-  'Whole text': 'Whole text',
-  'Line by line': 'Line by line',
-  'Word by word': 'Word by word',
-  'Convert to outlines': 'Convert to outlines',
-  'The text is a shape now.': 'The text is a shape now.',
+    'जलती ट्यूब की तरह हल्का चमकता है, कभी-कभार टिमटिमाहट के साथ।',
+  'Rack focus': 'रैक फ़ोकस',
+  'The focus pulls from the far layer to the page.': 'फ़ोकस दूर की लेयर से पृष्ठ पर आता है।',
+  'Neon grid': 'नियॉन ग्रिड',
+  'Whole text': 'पूरा टेक्स्ट',
+  'Line by line': 'पंक्ति-दर-पंक्ति',
+  'Word by word': 'शब्द-दर-शब्द',
+  'Convert to outlines': 'आउटलाइन में बदलें',
+  'The text is a shape now.': 'टेक्स्ट अब एक आकृति है।',
   'This text stays text: its font or its formatting cannot be converted to outlines.':
-    'This text stays text: its font or its formatting cannot be converted to outlines.',
-  'Record the screen': 'Record the screen',
+    'यह टेक्स्ट टेक्स्ट ही रहेगा: इसके फ़ॉन्ट या फ़ॉर्मैटिंग को आउटलाइन में नहीं बदला जा सकता।',
+  'Record the screen': 'स्क्रीन रिकॉर्ड करें',
   'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.',
-  Microphone: 'Microphone',
-  'Zoom in where things happen': 'Zoom in where things happen',
-  'This browser could not record the screen.': 'This browser could not record the screen.',
+    'आप जो स्क्रीन, विंडो या टैब साझा करते हैं, वह इस वीडियो का एक दृश्य बनता है, अधिकतम 10 मिनट का। कुछ भी इस डिवाइस से बाहर नहीं जाता।',
+  Microphone: 'माइक्रोफ़ोन',
+  'Zoom in where things happen': 'जहाँ गतिविधि हो वहाँ ज़ूम करें',
+  'This browser could not record the screen.': 'यह ब्राउज़र स्क्रीन रिकॉर्ड नहीं कर सका।',
   'Nothing to zoom in on was found in the recording.':
-    'Nothing to zoom in on was found in the recording.',
+    'रिकॉर्डिंग में ज़ूम करने लायक कुछ नहीं मिला।',
   'Zooms were added where things happen in the recording.':
-    'Zooms were added where things happen in the recording.',
+    'रिकॉर्डिंग में जहाँ गतिविधि है वहाँ ज़ूम जोड़े गए।',
   'Use a logo…': 'लोगो इस्तेमाल करें…',
   'From the logo': 'लोगो से',
   'Gives the design the colors of a logo and puts the logo in place of the brand’s name':
@@ -3664,4 +3664,17 @@ export default {
   'Places left as they were, because the logo would not show there: {count}.':
     'लोगो दिखाई न देने की वजह से जिन जगहों को जस का तस छोड़ा गया, उनकी संख्या: {count}.',
   'The logo could not be applied.': 'लोगो लगाया नहीं जा सका.',
+  'Make an infographic': 'इन्फ़ोग्राफ़िक बनाएँ',
+  'Figures|infographic': 'आँकड़े',
+  'Cards|infographic': 'कार्ड',
+  'No infographic suits this table.': 'इस तालिका के लिए कोई इन्फ़ोग्राफ़िक उपयुक्त नहीं है।',
+  'Photos to pages…': 'फ़ोटो से पृष्ठ…',
+  'Photos and music to video…': 'फ़ोटो और संगीत से वीडियो…',
+  'Pages with the photos as large as they fit, in colors from the photos':
+    'ऐसे पृष्ठ जिनमें फ़ोटो जितनी बड़ी आ सकें उतनी बड़ी हों, फ़ोटो के रंगों में',
+  'Scenes cut on the beat of the music, in colors from the photos':
+    'संगीत की ताल पर बदलते दृश्य, फ़ोटो के रंगों में',
+  'Choose at most {count} photos at a time.': 'एक बार में अधिकतम {count} फ़ोटो चुनें।',
+  'No steady beat was heard in the music, so the photos change at even times.':
+    'संगीत में कोई स्थिर ताल नहीं सुनाई दी, इसलिए फ़ोटो बराबर अंतराल पर बदलती हैं।',
 } satisfies Record<keyof typeof en, string>

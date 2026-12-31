@@ -844,9 +844,9 @@ export default {
   Letter: 'Letter',
   'Black and white': 'أبيض وأسود',
   'Print hidden slides': 'طباعة الشرائح المخفية',
-  'As video clips: {list}': 'As video clips: {list}',
+  'As video clips: {list}': 'كمقاطع فيديو: {list}',
   'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.':
-    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.',
+    'لا تستطيع نقرات PowerPoint عرض كامل الحركة فيها. تشغّلها المقاطع كما هي، لكن لا يمكن تحرير أي شيء في هذه الشرائح في PowerPoint، وتتوقف ارتباطاتها ومشغّلات النقر عن العمل، ويزداد حجم الملف نحو 1 ميغابايت لكل عشر ثوانٍ.',
   'Include hidden slides': 'تضمين الشرائح المخفية',
   'Frame slides': 'إضافة إطار للشرائح',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
@@ -994,7 +994,7 @@ export default {
   Sound: 'صوت',
   'Play sound': 'تشغيل الصوت',
   '{name} (from the file)': '{name} (من الملف)',
-  'From a .gladsound file…': 'From a .gladsound file…',
+  'From a .gladsound file…': 'من ملف ‎.gladsound…',
   'Mute sounds': 'كتم الأصوات',
   'By {author}': 'بواسطة {author}',
   'Applause|sound': 'تصفيق',
@@ -1183,15 +1183,15 @@ export default {
   'Flowchart, left to right': 'مخطط انسيابي من اليسار إلى اليمين',
   Diagram: 'مخطط',
   'Kind of step': 'نوع الخطوة',
-  'Collapse branch': 'Collapse branch',
-  'Open branch': 'Open branch',
+  'Collapse branch': 'طي الفرع',
+  'Open branch': 'توسيع الفرع',
   Decision: 'قرار',
   'Outline…': 'عرض نصي…',
   'Mermaid flowchart or mindmap text works here too.':
-    'Mermaid flowchart or mindmap text works here too.',
-  'Left out of the Mermaid text:': 'Left out of the Mermaid text:',
-  'Copy as Mermaid': 'Copy as Mermaid',
-  Copied: 'Copied',
+    'يمكن هنا أيضًا استخدام نص مخطط انسيابي أو خريطة ذهنية بصيغة Mermaid.',
+  'Left out of the Mermaid text:': 'لم يُضمَّن في نص Mermaid:',
+  'Copy as Mermaid': 'نسخ بصيغة Mermaid',
+  Copied: 'تم النسخ',
   'One text a line. Two spaces before a line put it below the line above.':
     'اكتب نصًا واحدًا في كل سطر. أضف مسافتين في بداية السطر ليصبح فرعًا من السطر السابق.',
   'One step a line; two spaces before a line make it an answer of the decision above. (Text) is a start or an end, a line that ends in ? is a decision, [Yes] before a text labels the arrow to it, and -> Text after it draws an arrow to that step.':
@@ -1232,8 +1232,8 @@ export default {
   'Record slide {n} again': 'إعادة تسجيل الشريحة {n}',
   'Camera picture': 'صورة الكاميرا',
   'Remove camera picture': 'إزالة صورة الكاميرا',
-  'Times of the clicks': 'Times of the clicks',
-  'Order of the slides': 'Order of the slides',
+  'Times of the clicks': 'أوقات النقرات',
+  'Order of the slides': 'ترتيب الشرائح',
   'Hide on slide {n}': 'إخفاء في الشريحة {n}',
   'Small|camera picture': 'صغيرة',
   'Medium|camera picture': 'متوسطة',
@@ -2961,7 +2961,7 @@ export default {
   'Brush size': 'حجم الفرشاة',
   'Fill|Living Photo mask tool': 'ملء',
   'Freeze subject': 'تثبيت العنصر الرئيسي',
-  'Select in the image editor…': 'Select in the image editor…',
+  'Select in the image editor…': 'التحديد في محرر الصور…',
   'Downloading the subject model… {percent}%': 'جارٍ تنزيل نموذج اكتشاف العنصر الرئيسي… {percent}%',
   'Horizon and sun': 'الأفق والشمس',
   'Drag the horizon line on the picture; click to place the sun, drag to move it.':
@@ -3504,7 +3504,7 @@ export default {
     'تعمل حركة الشريحة حسب التوقيت المحدد وتنتظر نقرة عند كل نقطة توقف.',
   // ── Check design (docs/spec/editors/design-editing.md)
   'Check design': 'فحص التصميم',
-  'Check accessibility': 'Check accessibility',
+  'Check accessibility': 'التحقق من إمكانية الوصول',
   'Checking…': 'جارٍ الفحص…',
   'No problems found': 'لم يُعثر على مشكلات',
   'The design could not be checked': 'تعذّر فحص التصميم',
@@ -3537,7 +3537,7 @@ export default {
   'The folded preview could not be made.': 'تعذّر إنشاء معاينة الطي.',
   // ── phone remote (docs/spec/phone-remote.md)
   'Phone remote': 'التحكم من الهاتف',
-  'Touch the slide to point at it.': 'Touch the slide to point at it.',
+  'Touch the slide to point at it.': 'المس الشريحة للإشارة إليها.',
   'Phone connected': 'الهاتف متصل',
   'New code': 'رمز جديد',
   Network: 'الشبكة',
@@ -3546,9 +3546,9 @@ export default {
   'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
     'امسح الرمز بهاتف متصل بالشبكة نفسها، أو اكتب العنوان في متصفح الهاتف. يمكنك من الهاتف التنقل بين الشرائح وعرض ملاحظاتك.',
   'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.':
-    'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.',
+    'يمكن للهاتف المتصل، ولأي شخص يستطيع مراقبة هذه الشبكة، رؤية كل الشرائح، حتى المخفية، وقراءة ملاحظاتك. استخدم شبكة تثق بها.',
   'The audience sees this code too: the first phone that scans it becomes the remote.':
-    'The audience sees this code too: the first phone that scans it becomes the remote.',
+    'يرى الجمهور هذا الرمز أيضًا: أول هاتف يمسحه يصبح جهاز التحكم.',
   'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
     'إذا تعذّر اتصال الهاتف، اسمح لـ GladOffice بالاتصال عندما يطلب جدار حماية النظام ذلك أو من إعدادات جدار الحماية.',
   'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
@@ -3562,39 +3562,36 @@ export default {
     'انتهت جلسة التحكم. امسح الرمز على الكمبيوتر لإعادة الاتصال.',
   'Another phone is the remote. Choose “New code” on the computer to use this one.':
     'هاتف آخر يتحكم بالعرض. اختر «رمز جديد» على الكمبيوتر لاستخدام هذا الهاتف.',
-  Scan: 'Scan',
-  'Uncovered by the bright bar of a scanner.': 'Uncovered by the bright bar of a scanner.',
-  'Brush writing': 'Brush writing',
-  'Written word by word with a dry brush.': 'Written word by word with a dry brush.',
-  'Contour rise': 'Contour rise',
+  Scan: 'مسح ضوئي',
+  'Uncovered by the bright bar of a scanner.': 'يُكشف بشريط ماسح ضوئي ساطع.',
+  'Brush writing': 'كتابة بالفرشاة',
+  'Written word by word with a dry brush.': 'يُكتب كلمة كلمة بفرشاة جافة.',
+  'Contour rise': 'صعود الخطوط الكنتورية',
   'Contours appear one above another, the lowest first.':
-    'Contours appear one above another, the lowest first.',
-  'Gate weave': 'Gate weave',
-  'Weaves and flickers like film in a projector.': 'Weaves and flickers like film in a projector.',
-  'Neon hum': 'Neon hum',
-  'Glows softly like a lit tube, with a rare flicker.':
-    'Glows softly like a lit tube, with a rare flicker.',
-  'Rack focus': 'Rack focus',
-  'The focus pulls from the far layer to the page.':
-    'The focus pulls from the far layer to the page.',
-  'Neon grid': 'Neon grid',
-  'Whole text': 'Whole text',
-  'Line by line': 'Line by line',
-  'Word by word': 'Word by word',
-  'Convert to outlines': 'Convert to outlines',
-  'The text is a shape now.': 'The text is a shape now.',
+    'تظهر الخطوط الكنتورية واحدًا فوق آخر، بدءًا بالأدنى.',
+  'Gate weave': 'اهتزاز الفيلم',
+  'Weaves and flickers like film in a projector.': 'يهتز ويومض كفيلم في جهاز عرض.',
+  'Neon hum': 'طنين النيون',
+  'Glows softly like a lit tube, with a rare flicker.': 'يتوهج بنعومة كأنبوب مضاء، مع وميض نادر.',
+  'Rack focus': 'نقل التركيز',
+  'The focus pulls from the far layer to the page.': 'ينتقل التركيز من الطبقة البعيدة إلى الصفحة.',
+  'Neon grid': 'شبكة نيون',
+  'Whole text': 'النص كاملًا',
+  'Line by line': 'سطرًا بسطر',
+  'Word by word': 'كلمة بكلمة',
+  'Convert to outlines': 'تحويل إلى مخططات تفصيلية',
+  'The text is a shape now.': 'أصبح النص شكلًا الآن.',
   'This text stays text: its font or its formatting cannot be converted to outlines.':
-    'This text stays text: its font or its formatting cannot be converted to outlines.',
-  'Record the screen': 'Record the screen',
+    'يبقى هذا النص نصًا: لا يمكن تحويل خطه أو تنسيقه إلى مخططات تفصيلية.',
+  'Record the screen': 'تسجيل الشاشة',
   'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.',
-  Microphone: 'Microphone',
-  'Zoom in where things happen': 'Zoom in where things happen',
-  'This browser could not record the screen.': 'This browser could not record the screen.',
-  'Nothing to zoom in on was found in the recording.':
-    'Nothing to zoom in on was found in the recording.',
+    'تصبح الشاشة أو النافذة أو علامة التبويب التي تشاركها مشهدًا في هذا الفيديو، بمدة لا تتجاوز 10 دقائق. لا شيء يغادر هذا الجهاز.',
+  Microphone: 'الميكروفون',
+  'Zoom in where things happen': 'التكبير على مواضع الأحداث',
+  'This browser could not record the screen.': 'تعذّر على هذا المتصفح تسجيل الشاشة.',
+  'Nothing to zoom in on was found in the recording.': 'لم يُعثر في التسجيل على ما يستدعي التكبير.',
   'Zooms were added where things happen in the recording.':
-    'Zooms were added where things happen in the recording.',
+    'أُضيف التكبير حيث تقع الأحداث في التسجيل.',
   'Use a logo…': 'استخدام شعار…',
   'From the logo': 'من الشعار',
   'Gives the design the colors of a logo and puts the logo in place of the brand’s name':
@@ -3606,4 +3603,17 @@ export default {
   'Places left as they were, because the logo would not show there: {count}.':
     'عدد المواضع التي بقيت كما هي لأن الشعار لن يظهر فيها: {count}.',
   'The logo could not be applied.': 'تعذّر تطبيق الشعار.',
+  'Make an infographic': 'إنشاء إنفوجرافيك',
+  'Figures|infographic': 'أرقام',
+  'Cards|infographic': 'بطاقات',
+  'No infographic suits this table.': 'لا يوجد إنفوجرافيك يناسب هذا الجدول.',
+  'Photos to pages…': 'من الصور إلى صفحات…',
+  'Photos and music to video…': 'من الصور والموسيقى إلى فيديو…',
+  'Pages with the photos as large as they fit, in colors from the photos':
+    'صفحات تظهر فيها الصور بأكبر حجم ممكن، بألوان من الصور',
+  'Scenes cut on the beat of the music, in colors from the photos':
+    'مشاهد تتبدّل على إيقاع الموسيقى، بألوان من الصور',
+  'Choose at most {count} photos at a time.': 'الحد الأقصى للصور في المرة الواحدة: {count}.',
+  'No steady beat was heard in the music, so the photos change at even times.':
+    'لم يُلتقط إيقاع منتظم في الموسيقى، لذا تتبدّل الصور على فترات متساوية.',
 } satisfies Record<keyof typeof en, string>

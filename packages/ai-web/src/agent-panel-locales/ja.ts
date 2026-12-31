@@ -76,7 +76,7 @@ export default {
   partlyUndone: '一部を元に戻しました',
   confirmUnchecked: 'この操作で何が変更されるかをエディターで確認できませんでした。',
   confirmChangePicture:
-    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
+    '画像全体、または選択範囲の周辺部分をAIプロバイダーに送って変更します（料金がかかります）：「{name}」',
   confirmGeneratePicture:
     '「{name}」という指示でAIプロバイダーに画像の生成を依頼しますか？料金はAIプロバイダーから請求されます。',
   confirmUseOtherTab: '別のタブの読み取りと変更：「{name}」',
@@ -140,6 +140,7 @@ export default {
   listenAfter: '編集後',
   listenKeep: '保持',
   listenDiscard: '破棄',
-  phaseWaiting: 'The provider’s rate limit was reached. Trying again after {seconds} s…',
-  rateLimitWait: 'The provider’s rate limit was reached. It takes requests again in {minutes} min.',
+  phaseWaiting: 'プロバイダーのレート制限に達しました。{seconds}秒後に再試行します…',
+  rateLimitWait:
+    'プロバイダーのレート制限に達しました。{minutes}分後にリクエストを再び受け付けます。',
 } satisfies AgentPanelStrings

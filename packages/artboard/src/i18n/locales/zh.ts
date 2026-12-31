@@ -838,9 +838,9 @@ export default {
   Letter: '信纸',
   'Black and white': '黑白',
   'Print hidden slides': '打印隐藏的幻灯片',
-  'As video clips: {list}': 'As video clips: {list}',
+  'As video clips: {list}': '以视频剪辑形式：{list}',
   'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.':
-    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.',
+    'PowerPoint的单击操作无法呈现它们的全部动画。剪辑可原样播放动画，但在PowerPoint中，这些幻灯片上的任何内容都无法编辑，链接和单击触发器会失效，且每10秒会使文件增大约1 MB。',
   'Include hidden slides': '包含隐藏的幻灯片',
   'Frame slides': '幻灯片加框',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
@@ -988,7 +988,7 @@ export default {
   Sound: '声音',
   'Play sound': '播放声音',
   '{name} (from the file)': '{name}（来自文件）',
-  'From a .gladsound file…': 'From a .gladsound file…',
+  'From a .gladsound file…': '从.gladsound文件…',
   'Mute sounds': '静音',
   'By {author}': '作者：{author}',
   'Applause|sound': '掌声',
@@ -1177,15 +1177,15 @@ export default {
   'Flowchart, left to right': '从左到右的流程图',
   Diagram: '示意图',
   'Kind of step': '步骤类型',
-  'Collapse branch': 'Collapse branch',
-  'Open branch': 'Open branch',
+  'Collapse branch': '折叠分支',
+  'Open branch': '展开分支',
   Decision: '判断',
   'Outline…': '大纲…',
   'Mermaid flowchart or mindmap text works here too.':
-    'Mermaid flowchart or mindmap text works here too.',
-  'Left out of the Mermaid text:': 'Left out of the Mermaid text:',
-  'Copy as Mermaid': 'Copy as Mermaid',
-  Copied: 'Copied',
+    '也可以在此使用Mermaid流程图或思维导图文本。',
+  'Left out of the Mermaid text:': 'Mermaid文本中被忽略的内容：',
+  'Copy as Mermaid': '复制为Mermaid',
+  Copied: '已复制',
   'One text a line. Two spaces before a line put it below the line above.':
     '每行一项。行首加两个空格，将该项设为上方项的子项。',
   'One step a line; two spaces before a line make it an answer of the decision above. (Text) is a start or an end, a line that ends in ? is a decision, [Yes] before a text labels the arrow to it, and -> Text after it draws an arrow to that step.':
@@ -1226,8 +1226,8 @@ export default {
   'Record slide {n} again': '重新录制第{n}张幻灯片',
   'Camera picture': '摄像头画面',
   'Remove camera picture': '移除摄像头画面',
-  'Times of the clicks': 'Times of the clicks',
-  'Order of the slides': 'Order of the slides',
+  'Times of the clicks': '点击的时间点',
+  'Order of the slides': '幻灯片顺序',
   'Hide on slide {n}': '在第{n}张幻灯片上隐藏',
   'Small|camera picture': '小',
   'Medium|camera picture': '中',
@@ -2901,7 +2901,7 @@ export default {
   'Brush size': '画笔大小',
   'Fill|Living Photo mask tool': '填充',
   'Freeze subject': '冻结主体',
-  'Select in the image editor…': 'Select in the image editor…',
+  'Select in the image editor…': '在图片编辑器中选择…',
   'Downloading the subject model… {percent}%': '正在下载主体识别模型…{percent}%',
   'Horizon and sun': '地平线和太阳',
   'Drag the horizon line on the picture; click to place the sun, drag to move it.':
@@ -3434,7 +3434,7 @@ export default {
     '幻灯片按时间轴播放，到达每个暂停点时需点击继续。',
   // ── Check design (docs/spec/editors/design-editing.md)
   'Check design': '检查设计',
-  'Check accessibility': 'Check accessibility',
+  'Check accessibility': '检查辅助功能',
   'Checking…': '正在检查…',
   'No problems found': '未发现问题',
   'The design could not be checked': '无法检查设计',
@@ -3467,7 +3467,7 @@ export default {
   'The folded preview could not be made.': '无法生成折叠预览。',
   // ── phone remote (docs/spec/phone-remote.md)
   'Phone remote': '手机遥控',
-  'Touch the slide to point at it.': 'Touch the slide to point at it.',
+  'Touch the slide to point at it.': '触摸幻灯片即可指向相应位置。',
   'Phone connected': '手机已连接',
   'New code': '生成新二维码',
   Network: '网络',
@@ -3476,9 +3476,9 @@ export default {
   'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
     '请用连接到同一网络的手机扫描二维码，或在手机浏览器中输入网址。你可以用手机切换幻灯片并查看备注。',
   'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.':
-    'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.',
+    '连接的手机以及任何能监视此网络的人，都可以看到所有幻灯片（包括隐藏的幻灯片），并阅读你的备注。请使用你信任的网络。',
   'The audience sees this code too: the first phone that scans it becomes the remote.':
-    'The audience sees this code too: the first phone that scans it becomes the remote.',
+    '观众也会看到此二维码：第一个扫描它的手机将成为遥控器。',
   'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
     '如果手机无法连接，请在系统防火墙提示中允许GladOffice联网，或在防火墙设置中放行。',
   'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
@@ -3491,39 +3491,34 @@ export default {
     '遥控会话已结束。请扫描电脑上的二维码重新连接。',
   'Another phone is the remote. Choose “New code” on the computer to use this one.':
     '另一部手机正在遥控。要改用这部手机，请在电脑上选择“生成新二维码”。',
-  Scan: 'Scan',
-  'Uncovered by the bright bar of a scanner.': 'Uncovered by the bright bar of a scanner.',
-  'Brush writing': 'Brush writing',
-  'Written word by word with a dry brush.': 'Written word by word with a dry brush.',
-  'Contour rise': 'Contour rise',
-  'Contours appear one above another, the lowest first.':
-    'Contours appear one above another, the lowest first.',
-  'Gate weave': 'Gate weave',
-  'Weaves and flickers like film in a projector.': 'Weaves and flickers like film in a projector.',
-  'Neon hum': 'Neon hum',
-  'Glows softly like a lit tube, with a rare flicker.':
-    'Glows softly like a lit tube, with a rare flicker.',
-  'Rack focus': 'Rack focus',
-  'The focus pulls from the far layer to the page.':
-    'The focus pulls from the far layer to the page.',
-  'Neon grid': 'Neon grid',
-  'Whole text': 'Whole text',
-  'Line by line': 'Line by line',
-  'Word by word': 'Word by word',
-  'Convert to outlines': 'Convert to outlines',
-  'The text is a shape now.': 'The text is a shape now.',
+  Scan: '扫描',
+  'Uncovered by the bright bar of a scanner.': '由扫描仪的亮条扫过逐渐揭开。',
+  'Brush writing': '毛笔书写',
+  'Written word by word with a dry brush.': '用枯笔逐词写出。',
+  'Contour rise': '等高线升起',
+  'Contours appear one above another, the lowest first.': '等高线由低到高依次出现。',
+  'Gate weave': '片门晃动',
+  'Weaves and flickers like film in a projector.': '像放映机中的胶片一样晃动和闪烁。',
+  'Neon hum': '霓虹嗡鸣',
+  'Glows softly like a lit tube, with a rare flicker.': '像通电的灯管一样柔和发光，偶尔闪烁。',
+  'Rack focus': '焦点转移',
+  'The focus pulls from the far layer to the page.': '焦点从远处图层移到页面上。',
+  'Neon grid': '霓虹网格',
+  'Whole text': '整段文字',
+  'Line by line': '逐行',
+  'Word by word': '逐词',
+  'Convert to outlines': '转换为轮廓',
+  'The text is a shape now.': '文本现在已变为形状。',
   'This text stays text: its font or its formatting cannot be converted to outlines.':
-    'This text stays text: its font or its formatting cannot be converted to outlines.',
-  'Record the screen': 'Record the screen',
+    '此文本保持为文本：其字体或格式无法转换为轮廓。',
+  'Record the screen': '录制屏幕',
   'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.',
-  Microphone: 'Microphone',
-  'Zoom in where things happen': 'Zoom in where things happen',
-  'This browser could not record the screen.': 'This browser could not record the screen.',
-  'Nothing to zoom in on was found in the recording.':
-    'Nothing to zoom in on was found in the recording.',
-  'Zooms were added where things happen in the recording.':
-    'Zooms were added where things happen in the recording.',
+    '你共享的屏幕、窗口或标签页会成为此视频中的一个场景，最长10分钟。任何内容都不会离开此设备。',
+  Microphone: '麦克风',
+  'Zoom in where things happen': '在操作处放大',
+  'This browser could not record the screen.': '此浏览器无法录制屏幕。',
+  'Nothing to zoom in on was found in the recording.': '录制内容中没有找到需要放大的地方。',
+  'Zooms were added where things happen in the recording.': '已在录制内容的操作处添加缩放。',
   'Use a logo…': '使用徽标…',
   'From the logo': '来自徽标',
   'Gives the design the colors of a logo and puts the logo in place of the brand’s name':
@@ -3535,4 +3530,17 @@ export default {
   'Places left as they were, because the logo would not show there: {count}.':
     '有{count}处无法显示徽标，已保留原样。',
   'The logo could not be applied.': '无法应用徽标。',
+  'Make an infographic': '制作信息图',
+  'Figures|infographic': '数字',
+  'Cards|infographic': '卡片',
+  'No infographic suits this table.': '没有适合此表格的信息图。',
+  'Photos to pages…': '照片转页面…',
+  'Photos and music to video…': '照片和音乐转视频…',
+  'Pages with the photos as large as they fit, in colors from the photos':
+    '照片尽可能铺满页面，配色取自照片',
+  'Scenes cut on the beat of the music, in colors from the photos':
+    '场景按音乐节拍切换，配色取自照片',
+  'Choose at most {count} photos at a time.': '一次最多选择{count}张照片。',
+  'No steady beat was heard in the music, so the photos change at even times.':
+    '音乐中未检测到稳定的节拍，因此照片按均匀间隔切换。',
 } satisfies Record<keyof typeof en, string>

@@ -4,32 +4,34 @@ import type { en } from './en'
 
 export default {
   openIdle:
-    'This page opens files that other websites send to GladOffice. No website is sending one now.',
-  openHome: 'Go to GladOffice',
-  openWaiting: 'Waiting for the file from {site}…',
-  openAsk: '{site} wants to open {name} in GladOffice',
+    'Questa pagina apre i file che altri siti web inviano a GladOffice. Al momento nessun sito ne sta inviando.',
+  openHome: 'Vai a GladOffice',
+  openWaiting: 'In attesa del file da {site}…',
+  openAsk: '{site} vuole aprire {name} in GladOffice',
   openAskMore:
-    'The file opens on this device. When you save it in GladOffice, the edited file goes back to {site}.',
-  openOpen: 'Open',
-  openCancel: 'Cancel',
-  openDone: 'Done. You can close this tab.',
-  openKeep: 'Keep this tab open while you edit',
+    'Il file si apre su questo dispositivo. Quando lo salvi in GladOffice, il file modificato torna a {site}.',
+  openOpen: 'Apri',
+  openCancel: 'Annulla',
+  openDone: 'Fatto. Puoi chiudere questa scheda.',
+  openKeep: 'Tieni aperta questa scheda mentre modifichi',
   openKeepMore:
-    '{name} opened in a new tab. When you save it there, it goes back to {site} through this tab.',
-  openAgain: 'Open again',
-  openDownloadAsk: 'Download {name} from {site} and open it in GladOffice?',
-  openDownloadMore: '{site} sees that you download the file. Your edits do not go back to it.',
-  openDownload: 'Download',
-  openLoading: 'Downloading {name} from {site}…',
-  openReady: '{name} is downloaded',
-  openKeepHere: '{name} opened in a new tab. You can close this one.',
+    '{name} si è aperto in una nuova scheda. Quando lo salvi lì, torna a {site} tramite questa scheda.',
+  openAgain: 'Apri di nuovo',
+  openDownloadAsk: 'Scaricare {name} da {site} e aprirlo in GladOffice?',
+  openDownloadMore: '{site} vede che scarichi il file. Le tue modifiche non gli vengono rimandate.',
+  openDownload: 'Scarica',
+  openLoading: 'Download di {name} da {site} in corso…',
+  openReady: '{name} è stato scaricato',
+  openKeepHere: '{name} si è aperto in una nuova scheda. Puoi chiudere questa.',
   openFailed:
-    '{name} could not be downloaded. It may be gone, or {site} does not let other websites read it.',
-  openTryAgain: 'Try again',
-  sentGone: 'The file is no longer there. Open it from the website again.',
-  sentSavesBack: 'Saving {name} sends it back to {site}.',
+    'Impossibile scaricare {name}. Potrebbe non esserci più, oppure {site} non consente ad altri siti web di leggerlo.',
+  openTryAgain: 'Riprova',
+  sentGone: 'Il file non c’è più. Aprilo di nuovo dal sito web.',
+  sentSavesBack: 'Salvando {name} lo rimandi a {site}.',
   send_closed:
-    'The tab that links this file to {site} is closed, so it cannot be sent back. Your changes are kept on this device.',
-  send_refused: '{site} did not take the file. Your changes are kept on this device.',
-  send_silent: '{site} did not confirm that it has the file. Your changes are kept on this device.',
+    'La scheda che collega questo file a {site} è chiusa, quindi non è possibile rimandarlo. Le modifiche sono conservate su questo dispositivo.',
+  send_refused:
+    '{site} non ha accettato il file. Le modifiche sono conservate su questo dispositivo.',
+  send_silent:
+    '{site} non ha confermato di aver ricevuto il file. Le modifiche sono conservate su questo dispositivo.',
 } satisfies Record<keyof typeof en, string>

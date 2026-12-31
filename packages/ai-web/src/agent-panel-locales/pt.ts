@@ -76,7 +76,7 @@ export default {
   partlyUndone: 'Parcialmente desfeito',
   confirmUnchecked: 'O editor não conseguiu verificar o que esta ação alteraria.',
   confirmChangePicture:
-    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
+    'Enviar a imagem, ou a parte ao redor da seleção, ao seu provedor de IA, que a altera e cobra por isso: “{name}”',
   confirmGeneratePicture:
     'Gerar uma imagem com o seu provedor de IA, que cobra pela geração: “{name}”',
   confirmUseOtherTab: 'Ler e alterar outra aba: “{name}”',
@@ -140,6 +140,7 @@ export default {
   listenAfter: 'Depois',
   listenKeep: 'Manter',
   listenDiscard: 'Descartar',
-  phaseWaiting: 'The provider’s rate limit was reached. Trying again after {seconds} s…',
-  rateLimitWait: 'The provider’s rate limit was reached. It takes requests again in {minutes} min.',
+  phaseWaiting: 'O limite de solicitações do provedor foi atingido. Nova tentativa em {seconds} s…',
+  rateLimitWait:
+    'O limite de solicitações do provedor foi atingido. Ele voltará a aceitar solicitações em {minutes} min.',
 } satisfies AgentPanelStrings

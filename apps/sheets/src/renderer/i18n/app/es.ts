@@ -400,7 +400,7 @@ export const es = {
   appPictureBadType: 'Solo se admiten imágenes PNG, JPEG o GIF.',
   appPictureInserted: 'Imagen insertada — se escribe en el archivo al guardar (⌘S).',
   appSheetTooLargeForLines:
-    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
+    'Esta hoja es demasiado grande para guardarla después de insertar, eliminar, mover, ordenar o combinar filas, columnas o celdas. Las ediciones de celdas sí se pueden guardar. Haz este cambio en Excel o en un archivo más pequeño.',
   appTableNeedsRows: 'Una tabla necesita una fila de encabezado más al menos una fila de datos.',
   appTableTotalsRow: 'La fila de totales de una tabla no se puede eliminar ni mover.',
   appTableMoveAcrossSheets:
@@ -561,7 +561,7 @@ export const es = {
   appOpened: 'Se abrió {name} — las ediciones de celdas se vuelven a guardar con ⌘S.',
   appOpenFailed: 'No se puede abrir el libro.',
   appOpenedUnsavable:
-    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
+    'GladOffice no puede guardar celdas modificadas en este libro porque su archivo está dañado o construido de forma poco habitual. Ábrelo en Excel, guárdalo como una copia nueva y trabaja en esa copia.',
   appCsvCut:
     'Solo se abrió parte de este archivo: una hoja admite como máximo 1.048.576 filas y 16.384 columnas.',
   appGladsheetInvalid: 'No se puede leer este libro de GladOffice: {details}',
@@ -1203,13 +1203,12 @@ export const es = {
   appGroupProofing: 'Revisión',
   appWorkbookStatsLabel: 'Estadísticas del libro',
   appSheetsCellsFormulas: 'Hojas, celdas, fórmulas',
-  appCheckAccessibility: 'Check Accessibility',
-  appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+  appCheckAccessibility: 'Comprobar accesibilidad',
+  appCheckAccessibilityDetail: 'Encuentra lo que deja fuera a quienes escuchan el libro o ven poco',
   appTranslate: 'Traducir',
   appGroupLanguage: 'Idioma',
   appTranslateTitle: 'Traducir la selección con IA',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: 'Traducir documento…',
   appNewCommentDetail: 'Agregar o editar',
   appDeleteLabel: 'Eliminar',
   appNoteAtSelection: 'Nota en la selección',

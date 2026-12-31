@@ -96,7 +96,7 @@ export const hi = {
   appPrintRangeCustom: 'कस्टम पृष्ठ सीमा',
   appPrintRangeHint: 'जैसे: 1,3,5-8',
   appPrintRangeError: 'पृष्ठ 1 से {n} तक दर्ज करें, जैसे: 1,3,5-8',
-  appPrintPageCount: 'कुल {n} पृष्ठ',
+  appPrintPageCount: '{n, plural, one {# पृष्ठ} other {# पृष्ठ}}',
   appPrintRendering: 'पूर्वावलोकन बनाया जा रहा है…',
   appPrintFailed: 'मुद्रण विफल: {error}',
   appPrintPrevPage: 'पिछला पृष्ठ',
@@ -485,7 +485,7 @@ export const hi = {
   appGoToNext: 'अगला',
   appPaginationPreview: 'पृष्ठांकन पूर्वावलोकन',
   appPvCommented: 'टिप्पणी',
-  appTotalPagesN: 'कुल {n} पृष्ठ',
+  appTotalPagesN: '{n, plural, one {# पृष्ठ} other {# पृष्ठ}}',
   appPvHint: 'केवल-पठन स्नैपशॉट; संपादन के बाद फिर से खोलें · बंद करने के लिए Esc',
   appPvExportTip:
     'पूर्वावलोकन के अनुसार पृष्ठ-दर-पृष्ठ निर्यात करता है; हेडर, फ़ुटर और पृष्ठ संख्याएँ वैसी ही रहती हैं जैसी आप देखते हैं',

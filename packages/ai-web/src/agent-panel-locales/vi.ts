@@ -75,7 +75,7 @@ export default {
   partlyUndone: 'Đã hoàn tác một phần',
   confirmUnchecked: 'Trình chỉnh sửa không thể kiểm tra hành động này sẽ thay đổi những gì.',
   confirmChangePicture:
-    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
+    'Gửi ảnh, hoặc phần xung quanh vùng chọn, tới nhà cung cấp AI của bạn để họ thay đổi ảnh và tính phí cho bạn: “{name}”',
   confirmGeneratePicture: 'Yêu cầu nhà cung cấp AI tạo ảnh có tính phí theo mô tả: “{name}”',
   confirmUseOtherTab: 'Đọc và thay đổi thẻ khác: “{name}”',
   attachmentHint:
@@ -138,6 +138,7 @@ export default {
   listenAfter: 'Sau',
   listenKeep: 'Giữ',
   listenDiscard: 'Bỏ',
-  phaseWaiting: 'The provider’s rate limit was reached. Trying again after {seconds} s…',
-  rateLimitWait: 'The provider’s rate limit was reached. It takes requests again in {minutes} min.',
+  phaseWaiting: 'Đã đạt giới hạn tốc độ của nhà cung cấp. Sẽ thử lại sau {seconds} giây…',
+  rateLimitWait:
+    'Đã đạt giới hạn tốc độ của nhà cung cấp. Nhà cung cấp sẽ nhận yêu cầu lại sau {minutes} phút.',
 } satisfies AgentPanelStrings

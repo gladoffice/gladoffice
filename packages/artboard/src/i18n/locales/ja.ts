@@ -845,9 +845,9 @@ export default {
   Letter: 'レター',
   'Black and white': '白黒',
   'Print hidden slides': '非表示スライドを印刷',
-  'As video clips: {list}': 'As video clips: {list}',
+  'As video clips: {list}': '動画クリップにするもの：{list}',
   'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.':
-    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.',
+    'PowerPointのクリック操作では、これらのアニメーションをすべては再現できません。クリップにするとそのまま再生できますが、PowerPointではこれらのスライドの内容を一切編集できず、リンクとクリックのトリガーは動作しなくなり、ファイルは10秒ごとに約1 MB大きくなります。',
   'Include hidden slides': '非表示スライドを含める',
   'Frame slides': 'スライドを枠で囲む',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
@@ -996,7 +996,7 @@ export default {
   Sound: 'サウンド',
   'Play sound': 'サウンドを再生',
   '{name} (from the file)': '{name}（ファイルから）',
-  'From a .gladsound file…': 'From a .gladsound file…',
+  'From a .gladsound file…': '.gladsoundファイルから…',
   'Mute sounds': 'サウンドをミュート',
   'By {author}': '作者：{author}',
   'Applause|sound': '拍手',
@@ -1185,15 +1185,15 @@ export default {
   'Flowchart, left to right': 'フローチャート（左から右）',
   Diagram: '図解',
   'Kind of step': 'ステップの種類',
-  'Collapse branch': 'Collapse branch',
-  'Open branch': 'Open branch',
+  'Collapse branch': '分岐を折りたたむ',
+  'Open branch': '分岐を展開',
   Decision: '判断',
   'Outline…': 'アウトライン…',
   'Mermaid flowchart or mindmap text works here too.':
-    'Mermaid flowchart or mindmap text works here too.',
-  'Left out of the Mermaid text:': 'Left out of the Mermaid text:',
-  'Copy as Mermaid': 'Copy as Mermaid',
-  Copied: 'Copied',
+    'Mermaidのフローチャートやマインドマップのテキストもここで使えます。',
+  'Left out of the Mermaid text:': 'Mermaidテキストのうち反映されなかった部分：',
+  'Copy as Mermaid': 'Mermaidとしてコピー',
+  Copied: 'コピーしました',
   'One text a line. Two spaces before a line put it below the line above.':
     '1行にテキストを1つ入力します。行頭に半角スペースを2つ入れると、上の行の子項目になります。',
   'One step a line; two spaces before a line make it an answer of the decision above. (Text) is a start or an end, a line that ends in ? is a decision, [Yes] before a text labels the arrow to it, and -> Text after it draws an arrow to that step.':
@@ -1235,8 +1235,8 @@ export default {
   'Record slide {n} again': 'スライド{n}を再記録',
   'Camera picture': 'カメラ映像',
   'Remove camera picture': 'カメラ映像を削除',
-  'Times of the clicks': 'Times of the clicks',
-  'Order of the slides': 'Order of the slides',
+  'Times of the clicks': 'クリックのタイミング',
+  'Order of the slides': 'スライドの順序',
   'Hide on slide {n}': 'スライド{n}で非表示',
   'Small|camera picture': '小',
   'Medium|camera picture': '中',
@@ -3003,7 +3003,7 @@ export default {
   'Brush size': 'ブラシサイズ',
   'Fill|Living Photo mask tool': '塗りつぶし',
   'Freeze subject': '被写体を固定',
-  'Select in the image editor…': 'Select in the image editor…',
+  'Select in the image editor…': '画像エディターで選択…',
   'Downloading the subject model… {percent}%': '被写体検出モデルをダウンロード中…{percent}%',
   'Horizon and sun': '水平線と太陽',
   'Drag the horizon line on the picture; click to place the sun, drag to move it.':
@@ -3552,7 +3552,7 @@ export default {
     'スライドは自動で再生され、一時停止ポイントごとにクリックを待ちます。',
   // ── Check design (docs/spec/editors/design-editing.md)
   'Check design': 'デザインをチェック',
-  'Check accessibility': 'Check accessibility',
+  'Check accessibility': 'アクセシビリティ チェック',
   'Checking…': 'チェック中…',
   'No problems found': '問題は見つかりませんでした',
   'The design could not be checked': 'デザインをチェックできませんでした',
@@ -3585,7 +3585,7 @@ export default {
   'The folded preview could not be made.': '折りたたみプレビューを作成できませんでした。',
   // ── phone remote (docs/spec/phone-remote.md)
   'Phone remote': 'スマホリモコン',
-  'Touch the slide to point at it.': 'Touch the slide to point at it.',
+  'Touch the slide to point at it.': '指し示すにはスライドに触れてください。',
   'Phone connected': 'スマートフォン接続済み',
   'New code': '新しいコード',
   Network: 'ネットワーク',
@@ -3594,9 +3594,9 @@ export default {
   'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
     '同じネットワークに接続したスマートフォンでコードを読み取るか、ブラウザーにアドレスを入力してください。スマートフォンでスライドを切り替えたり、発表者ノートを確認したりできます。',
   'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.':
-    'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.',
+    '接続するスマートフォンと、このネットワークを監視できる人は、非表示を含むすべてのスライドを見たり、ノートを読んだりできます。信頼できるネットワークを使ってください。',
   'The audience sees this code too: the first phone that scans it becomes the remote.':
-    'The audience sees this code too: the first phone that scans it becomes the remote.',
+    'このコードは聴衆にも見えます。最初に読み取ったスマートフォンがリモコンになります。',
   'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
     'スマートフォンで接続できない場合は、システムのファイアウォールの確認画面または設定でGladOfficeの通信を許可してください。',
   'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
@@ -3610,39 +3610,37 @@ export default {
     'リモコンの接続が終了しました。再接続するには、コンピューターに表示されたコードを読み取ってください。',
   'Another phone is the remote. Choose “New code” on the computer to use this one.':
     '別のスマートフォンがリモコンとして接続されています。このスマートフォンを使うには、コンピューターで「新しいコード」を選んでください。',
-  Scan: 'Scan',
-  'Uncovered by the bright bar of a scanner.': 'Uncovered by the bright bar of a scanner.',
-  'Brush writing': 'Brush writing',
-  'Written word by word with a dry brush.': 'Written word by word with a dry brush.',
-  'Contour rise': 'Contour rise',
-  'Contours appear one above another, the lowest first.':
-    'Contours appear one above another, the lowest first.',
-  'Gate weave': 'Gate weave',
-  'Weaves and flickers like film in a projector.': 'Weaves and flickers like film in a projector.',
-  'Neon hum': 'Neon hum',
+  Scan: 'スキャン',
+  'Uncovered by the bright bar of a scanner.': 'スキャナーの明るい光の帯が通り、内容が現れます。',
+  'Brush writing': '筆書き',
+  'Written word by word with a dry brush.': 'かすれた筆で単語ごとに書きます。',
+  'Contour rise': '等高線の浮上',
+  'Contours appear one above another, the lowest first.': '等高線が低いものから順に現れます。',
+  'Gate weave': 'フィルムの揺れ',
+  'Weaves and flickers like film in a projector.': '映写機のフィルムのように揺れ、ちらつきます。',
+  'Neon hum': 'ネオンの明滅',
   'Glows softly like a lit tube, with a rare flicker.':
-    'Glows softly like a lit tube, with a rare flicker.',
-  'Rack focus': 'Rack focus',
-  'The focus pulls from the far layer to the page.':
-    'The focus pulls from the far layer to the page.',
-  'Neon grid': 'Neon grid',
-  'Whole text': 'Whole text',
-  'Line by line': 'Line by line',
-  'Word by word': 'Word by word',
-  'Convert to outlines': 'Convert to outlines',
-  'The text is a shape now.': 'The text is a shape now.',
+    '点灯したネオン管のように柔らかく光り、ときどきちらつきます。',
+  'Rack focus': 'ピント送り',
+  'The focus pulls from the far layer to the page.': 'ピントが奥のレイヤーからページへ移ります。',
+  'Neon grid': 'ネオングリッド',
+  'Whole text': 'テキスト全体',
+  'Line by line': '行ごと',
+  'Word by word': '単語ごと',
+  'Convert to outlines': 'アウトラインに変換',
+  'The text is a shape now.': 'テキストは図形になりました。',
   'This text stays text: its font or its formatting cannot be converted to outlines.':
-    'This text stays text: its font or its formatting cannot be converted to outlines.',
-  'Record the screen': 'Record the screen',
+    'このテキストはテキストのままです。フォントまたは書式をアウトラインに変換できません。',
+  'Record the screen': '画面を録画',
   'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.',
-  Microphone: 'Microphone',
-  'Zoom in where things happen': 'Zoom in where things happen',
-  'This browser could not record the screen.': 'This browser could not record the screen.',
+    '共有する画面、ウィンドウ、またはタブが、この動画のシーンになります（最長10分）。データが端末の外に出ることはありません。',
+  Microphone: 'マイク',
+  'Zoom in where things happen': '操作した箇所をズーム',
+  'This browser could not record the screen.': 'このブラウザーでは画面を録画できませんでした。',
   'Nothing to zoom in on was found in the recording.':
-    'Nothing to zoom in on was found in the recording.',
+    '録画内にズームする箇所は見つかりませんでした。',
   'Zooms were added where things happen in the recording.':
-    'Zooms were added where things happen in the recording.',
+    '録画内の操作した箇所にズームを追加しました。',
   'Use a logo…': 'ロゴを使用…',
   'From the logo': 'ロゴから取得',
   'Gives the design the colors of a logo and puts the logo in place of the brand’s name':
@@ -3654,4 +3652,17 @@ export default {
   'Places left as they were, because the logo would not show there: {count}.':
     'ロゴが表示されない{count}か所は、そのままにしました。',
   'The logo could not be applied.': 'ロゴを適用できませんでした。',
+  'Make an infographic': 'インフォグラフィックを作成',
+  'Figures|infographic': '数値',
+  'Cards|infographic': 'カード',
+  'No infographic suits this table.': 'この表に合うインフォグラフィックはありません。',
+  'Photos to pages…': '写真からページを作成…',
+  'Photos and music to video…': '写真と音楽から動画を作成…',
+  'Pages with the photos as large as they fit, in colors from the photos':
+    '写真をできるだけ大きく配置し、写真の色で配色したページ',
+  'Scenes cut on the beat of the music, in colors from the photos':
+    '音楽のビートに合わせてシーンを切り替え、写真の色で配色',
+  'Choose at most {count} photos at a time.': '一度に選べる写真は{count}枚までです。',
+  'No steady beat was heard in the music, so the photos change at even times.':
+    '音楽から一定のビートを検出できなかったため、写真は等間隔で切り替わります。',
 } satisfies Record<keyof typeof en, string>

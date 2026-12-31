@@ -399,7 +399,7 @@ export const ja = {
   appPictureInserted: '画像を挿入しました — 保存時にファイルへ書き込まれます（⌘S）。',
   // Tables
   appSheetTooLargeForLines:
-    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
+    'このシートは大きすぎるため、行、列、セルの挿入、削除、移動、並べ替え、結合を行うと保存できません。セルの編集は保存できます。この変更はExcelで行うか、より小さいファイルで行ってください。',
   appTableNeedsRows: 'テーブルにはヘッダー行と少なくとも1行のデータが必要です。',
   appTableTotalsRow: 'テーブルの集計行は削除も移動もできません。',
   appTableMoveAcrossSheets:
@@ -557,7 +557,7 @@ export const ja = {
   appOpened: '{name}を開きました — セルの編集は ⌘Sでファイルに保存されます。',
   appOpenFailed: 'ブックを開けません。',
   appOpenedUnsavable:
-    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
+    'ファイルが破損しているか、特殊な方法で作成されているため、GladOfficeはこのブックで変更したセルを保存できません。Excelで開いて新しいコピーとして保存し、そのコピーで作業してください。',
   appCsvCut: 'ファイルの一部のみを開きました。シートの上限は1,048,576行、16,384列です。',
   appGladsheetInvalid: 'このGladOfficeブックを読み込めません：{details}',
   appGladsheetNewer:
@@ -1207,13 +1207,12 @@ export const ja = {
   appGroupProofing: '文章校正',
   appWorkbookStatsLabel: 'ブックの統計情報',
   appSheetsCellsFormulas: 'シート、セル、数式',
-  appCheckAccessibility: 'Check Accessibility',
-  appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+  appCheckAccessibility: 'アクセシビリティ チェック',
+  appCheckAccessibilityDetail: 'ブックを音声で聞く読者や視力の弱い読者の妨げになる箇所を検出します',
   appTranslate: '翻訳',
   appGroupLanguage: '言語',
   appTranslateTitle: 'AIで選択範囲を翻訳',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: '文書を翻訳…',
   appNewCommentDetail: '追加または編集',
   appDeleteLabel: '削除',
   appNoteAtSelection: '選択位置のメモ',

@@ -405,7 +405,7 @@ export const it = {
   appPictureBadType: 'Sono supportate solo immagini PNG, JPEG o GIF.',
   appPictureInserted: 'Immagine inserita — scritta nel file al salvataggio (⌘S).',
   appSheetTooLargeForLines:
-    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
+    'Questo foglio è troppo grande per essere salvato dopo che sono state inserite, eliminate, spostate, ordinate o unite righe, colonne o celle. Le modifiche alle celle si possono salvare. Apporta questa modifica in Excel o in un file più piccolo.',
   appTableNeedsRows: 'Una tabella richiede una riga di intestazione più almeno una riga di dati.',
   appTableTotalsRow: 'La riga dei totali di una tabella non può essere eliminata né spostata.',
   appTableMoveAcrossSheets:
@@ -560,7 +560,7 @@ export const it = {
   appOpened: '{name} aperto — le modifiche alle celle si salvano nel file con ⌘S.',
   appOpenFailed: 'Impossibile aprire la cartella di lavoro.',
   appOpenedUnsavable:
-    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
+    'GladOffice non può salvare le celle modificate in questa cartella di lavoro perché il file è danneggiato o costruito in modo insolito. Aprila in Excel, salvala come nuova copia e lavora su quella copia.',
   appCsvCut:
     'È stata aperta solo una parte di questo file: un foglio può contenere al massimo 1.048.576 righe e 16.384 colonne.',
   appGladsheetInvalid: 'Impossibile leggere questo foglio di calcolo GladOffice: {details}',
@@ -1205,13 +1205,13 @@ export const it = {
   appGroupProofing: 'Strumenti di correzione',
   appWorkbookStatsLabel: 'Statistiche cartella di lavoro',
   appSheetsCellsFormulas: 'Fogli, celle, formule',
-  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibility: 'Verifica accessibilità',
   appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+    'Trova ciò che ostacola chi ascolta la cartella di lavoro o la vede poco',
   appTranslate: 'Traduci',
   appGroupLanguage: 'Lingua',
   appTranslateTitle: "Traduci la selezione con l'AI",
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: 'Traduci documento…',
   appNewCommentDetail: 'Aggiungi o modifica',
   appDeleteLabel: 'Elimina',
   appNoteAtSelection: 'Nota in corrispondenza della selezione',

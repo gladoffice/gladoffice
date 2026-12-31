@@ -4,32 +4,34 @@ import type { en } from './en'
 
 export default {
   openIdle:
-    'This page opens files that other websites send to GladOffice. No website is sending one now.',
-  openHome: 'Go to GladOffice',
-  openWaiting: 'Waiting for the file from {site}…',
-  openAsk: '{site} wants to open {name} in GladOffice',
+    'Halaman ini membuka file yang dikirim situs web lain ke GladOffice. Saat ini tidak ada situs web yang mengirim file.',
+  openHome: 'Buka GladOffice',
+  openWaiting: 'Menunggu file dari {site}…',
+  openAsk: '{site} ingin membuka {name} di GladOffice',
   openAskMore:
-    'The file opens on this device. When you save it in GladOffice, the edited file goes back to {site}.',
-  openOpen: 'Open',
-  openCancel: 'Cancel',
-  openDone: 'Done. You can close this tab.',
-  openKeep: 'Keep this tab open while you edit',
+    'File dibuka di perangkat ini. Saat Anda menyimpannya di GladOffice, file yang sudah diedit dikirim kembali ke {site}.',
+  openOpen: 'Buka',
+  openCancel: 'Batal',
+  openDone: 'Selesai. Anda dapat menutup tab ini.',
+  openKeep: 'Biarkan tab ini terbuka selama Anda mengedit',
   openKeepMore:
-    '{name} opened in a new tab. When you save it there, it goes back to {site} through this tab.',
-  openAgain: 'Open again',
-  openDownloadAsk: 'Download {name} from {site} and open it in GladOffice?',
-  openDownloadMore: '{site} sees that you download the file. Your edits do not go back to it.',
-  openDownload: 'Download',
-  openLoading: 'Downloading {name} from {site}…',
-  openReady: '{name} is downloaded',
-  openKeepHere: '{name} opened in a new tab. You can close this one.',
+    '{name} dibuka di tab baru. Saat Anda menyimpannya di sana, file dikirim kembali ke {site} melalui tab ini.',
+  openAgain: 'Buka lagi',
+  openDownloadAsk: 'Unduh {name} dari {site} dan buka di GladOffice?',
+  openDownloadMore:
+    '{site} mengetahui bahwa Anda mengunduh file ini. Editan Anda tidak dikirim kembali ke sana.',
+  openDownload: 'Unduh',
+  openLoading: 'Mengunduh {name} dari {site}…',
+  openReady: '{name} sudah diunduh',
+  openKeepHere: '{name} dibuka di tab baru. Anda dapat menutup tab ini.',
   openFailed:
-    '{name} could not be downloaded. It may be gone, or {site} does not let other websites read it.',
-  openTryAgain: 'Try again',
-  sentGone: 'The file is no longer there. Open it from the website again.',
-  sentSavesBack: 'Saving {name} sends it back to {site}.',
+    '{name} tidak dapat diunduh. File mungkin sudah tidak ada, atau {site} tidak mengizinkan situs web lain membacanya.',
+  openTryAgain: 'Coba lagi',
+  sentGone: 'File sudah tidak ada di sana. Buka lagi dari situs web tersebut.',
+  sentSavesBack: 'Menyimpan {name} akan mengirimnya kembali ke {site}.',
   send_closed:
-    'The tab that links this file to {site} is closed, so it cannot be sent back. Your changes are kept on this device.',
-  send_refused: '{site} did not take the file. Your changes are kept on this device.',
-  send_silent: '{site} did not confirm that it has the file. Your changes are kept on this device.',
+    'Tab yang menghubungkan file ini dengan {site} sudah ditutup, sehingga file tidak dapat dikirim kembali. Perubahan Anda tetap tersimpan di perangkat ini.',
+  send_refused: '{site} tidak menerima file. Perubahan Anda tetap tersimpan di perangkat ini.',
+  send_silent:
+    '{site} tidak mengonfirmasi bahwa file sudah diterima. Perubahan Anda tetap tersimpan di perangkat ini.',
 } satisfies Record<keyof typeof en, string>

@@ -98,7 +98,7 @@ export const pl = {
   appPrintRangeCustom: 'Zakres niestandardowy',
   appPrintRangeHint: 'np. 1,3,5-8',
   appPrintRangeError: 'Wpisz strony od 1 do {n}, np. 1,3,5-8',
-  appPrintPageCount: 'Stron: {n}',
+  appPrintPageCount: '{n, plural, one {# strona} few {# strony} many {# stron} other {# strony}}',
   appPrintRendering: 'Generowanie podglądu…',
   appPrintFailed: 'Drukowanie nie powiodło się: {error}',
   appPrintPrevPage: 'Poprzednia strona',
@@ -491,7 +491,7 @@ export const pl = {
   appGoToNext: 'Następny',
   appPaginationPreview: 'Podgląd podziału na strony',
   appPvCommented: 'Komentarz',
-  appTotalPagesN: 'Stron: {n}',
+  appTotalPagesN: '{n, plural, one {# strona} few {# strony} many {# stron} other {# strony}}',
   appPvHint: 'Migawka tylko do odczytu; po edycji otwórz ponownie · Esc — zamknij',
   appPvExportTip:
     'Eksportuje strona po stronie zgodnie z podglądem; nagłówki, stopki i numery stron odpowiadają temu, co widzisz',

@@ -205,7 +205,7 @@ export const SETS = [
       tail: ' satisfies Record<keyof typeof en, string>\n',
     },
   },
-  // Batch convert's recipe part, loaded with it (conversions.md, 10.9): no language has a file yet
+  // Batch convert's recipe part, loaded with it (conversions.md, 10.9)
   {
     en: 'apps/web/src/convert/recipe-locales/en.ts',
     dir: 'apps/web/src/convert/recipe-locales',

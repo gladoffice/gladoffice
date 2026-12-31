@@ -402,7 +402,7 @@ export const nl = {
   appPictureInserted:
     'Afbeelding ingevoegd — wordt bij het opslaan in het bestand geschreven (⌘S).',
   appSheetTooLargeForLines:
-    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
+    'Dit blad is te groot om op te slaan nadat rijen, kolommen of cellen zijn ingevoegd, verwijderd, verplaatst, gesorteerd of samengevoegd. Wijzigingen in cellen kunnen wel worden opgeslagen. Breng deze wijziging aan in Excel of in een kleiner bestand.',
   appTableNeedsRows: 'Een tabel heeft een veldnamenrij plus ten minste één gegevensrij nodig.',
   appTableTotalsRow: 'De totaalrij van een tabel kan niet worden verwijderd of verplaatst.',
   appTableMoveAcrossSheets:
@@ -558,7 +558,7 @@ export const nl = {
   appOpened: '{name} geopend — celbewerkingen slaat u terug op met ⌘S.',
   appOpenFailed: 'Kan de werkmap niet openen.',
   appOpenedUnsavable:
-    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
+    'GladOffice kan gewijzigde cellen in deze werkmap niet opslaan, omdat het bestand beschadigd is of ongebruikelijk is opgebouwd. Open het in Excel, sla het op als nieuwe kopie en werk in die kopie.',
   appCsvCut:
     'Slechts een deel van dit bestand is geopend: een blad kan maximaal 1.048.576 rijen en 16.384 kolommen bevatten.',
   appGladsheetInvalid: 'Deze GladOffice-spreadsheet kan niet worden gelezen: {details}',
@@ -1200,13 +1200,13 @@ export const nl = {
   appGroupProofing: 'Controle',
   appWorkbookStatsLabel: 'Werkmapstatistieken',
   appSheetsCellsFormulas: 'Werkbladen, cellen, formules',
-  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibility: 'Toegankelijkheid controleren',
   appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+    'Zoek wat lezers hindert die de werkmap beluisteren of er weinig van zien',
   appTranslate: 'Vertalen',
   appGroupLanguage: 'Taal',
   appTranslateTitle: 'Selectie vertalen met AI',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: 'Document vertalen…',
   appNewCommentDetail: 'Toevoegen of bewerken',
   appDeleteLabel: 'Verwijderen',
   appNoteAtSelection: 'Notitie bij de selectie',

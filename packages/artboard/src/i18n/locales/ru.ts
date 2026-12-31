@@ -850,9 +850,9 @@ export default {
   Letter: 'Letter',
   'Black and white': 'Чёрно-белый',
   'Print hidden slides': 'Печатать скрытые слайды',
-  'As video clips: {list}': 'As video clips: {list}',
+  'As video clips: {list}': 'Как видеоклипы: {list}',
   'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.':
-    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.',
+    'Щелчки PowerPoint не могут показать всю их анимацию. Клипы воспроизводят её как есть, но в PowerPoint на этих слайдах ничего нельзя изменить, их ссылки и запуск по щелчку перестают работать, а файл растёт примерно на 1 МБ за каждые десять секунд.',
   'Include hidden slides': 'Включить скрытые слайды',
   'Frame slides': 'Рамка вокруг слайдов',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
@@ -1001,7 +1001,7 @@ export default {
   Sound: 'Звук',
   'Play sound': 'Воспроизвести звук',
   '{name} (from the file)': '{name} (из файла)',
-  'From a .gladsound file…': 'From a .gladsound file…',
+  'From a .gladsound file…': 'Из файла .gladsound…',
   'Mute sounds': 'Отключить звуки',
   'By {author}': 'Автор: {author}',
   'Applause|sound': 'Аплодисменты',
@@ -1190,15 +1190,15 @@ export default {
   'Flowchart, left to right': 'Блок-схема слева направо',
   Diagram: 'Схема',
   'Kind of step': 'Тип шага',
-  'Collapse branch': 'Collapse branch',
-  'Open branch': 'Open branch',
+  'Collapse branch': 'Свернуть ветвь',
+  'Open branch': 'Развернуть ветвь',
   Decision: 'Решение',
   'Outline…': 'Структура…',
   'Mermaid flowchart or mindmap text works here too.':
-    'Mermaid flowchart or mindmap text works here too.',
-  'Left out of the Mermaid text:': 'Left out of the Mermaid text:',
-  'Copy as Mermaid': 'Copy as Mermaid',
-  Copied: 'Copied',
+    'Здесь подойдёт и текст блок-схемы или интеллект-карты Mermaid.',
+  'Left out of the Mermaid text:': 'Не вошло в текст Mermaid:',
+  'Copy as Mermaid': 'Копировать как Mermaid',
+  Copied: 'Скопировано',
   'One text a line. Two spaces before a line put it below the line above.':
     'Вводите по одному элементу на строку. Два пробела в начале строки делают её дочерней для строки выше.',
   'One step a line; two spaces before a line make it an answer of the decision above. (Text) is a start or an end, a line that ends in ? is a decision, [Yes] before a text labels the arrow to it, and -> Text after it draws an arrow to that step.':
@@ -1239,8 +1239,8 @@ export default {
   'Record slide {n} again': 'Перезаписать слайд {n}',
   'Camera picture': 'Изображение с камеры',
   'Remove camera picture': 'Удалить изображение с камеры',
-  'Times of the clicks': 'Times of the clicks',
-  'Order of the slides': 'Order of the slides',
+  'Times of the clicks': 'Время щелчков',
+  'Order of the slides': 'Порядок слайдов',
   'Hide on slide {n}': 'Скрыть на слайде {n}',
   'Small|camera picture': 'Маленькое',
   'Medium|camera picture': 'Среднее',
@@ -3032,7 +3032,7 @@ export default {
   'Brush size': 'Размер кисти',
   'Fill|Living Photo mask tool': 'Заливка',
   'Freeze subject': 'Зафиксировать объект',
-  'Select in the image editor…': 'Select in the image editor…',
+  'Select in the image editor…': 'Выделить в редакторе изображений…',
   'Downloading the subject model… {percent}%': 'Загрузка модели распознавания объекта… {percent} %',
   'Horizon and sun': 'Горизонт и солнце',
   'Drag the horizon line on the picture; click to place the sun, drag to move it.':
@@ -3578,7 +3578,7 @@ export default {
     'Слайд воспроизводится по таймеру и в каждой точке паузы ждёт щелчка.',
   // ── Check design (docs/spec/editors/design-editing.md)
   'Check design': 'Проверка дизайна',
-  'Check accessibility': 'Check accessibility',
+  'Check accessibility': 'Проверить доступность',
   'Checking…': 'Проверка…',
   'No problems found': 'Проблем не найдено',
   'The design could not be checked': 'Не удалось проверить дизайн',
@@ -3611,7 +3611,7 @@ export default {
   'The folded preview could not be made.': 'Не удалось показать сложенный лист.',
   // ── phone remote (docs/spec/phone-remote.md)
   'Phone remote': 'Пульт на телефоне',
-  'Touch the slide to point at it.': 'Touch the slide to point at it.',
+  'Touch the slide to point at it.': 'Коснитесь слайда, чтобы указать на него.',
   'Phone connected': 'Телефон подключён',
   'New code': 'Новый код',
   Network: 'Сеть',
@@ -3620,9 +3620,9 @@ export default {
   'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
     'Отсканируйте код телефоном в той же сети или введите адрес в браузере телефона. На телефоне можно переключать слайды и читать свои заметки.',
   'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.':
-    'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.',
+    'Подключённый телефон и любой, кто может наблюдать за этой сетью, увидят все слайды, включая скрытые, и прочитают ваши заметки. Используйте сеть, которой доверяете.',
   'The audience sees this code too: the first phone that scans it becomes the remote.':
-    'The audience sees this code too: the first phone that scans it becomes the remote.',
+    'Этот код видит и аудитория: пультом станет первый телефон, который его отсканирует.',
   'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
     'Если телефон не подключается, разрешите GladOffice доступ к сети в запросе системного брандмауэра или в его настройках.',
   'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
@@ -3636,39 +3636,37 @@ export default {
     'Сеанс управления завершён. Чтобы подключиться снова, отсканируйте код с экрана компьютера.',
   'Another phone is the remote. Choose “New code” on the computer to use this one.':
     'Показом управляет другой телефон. Чтобы использовать этот, выберите «Новый код» на компьютере.',
-  Scan: 'Scan',
-  'Uncovered by the bright bar of a scanner.': 'Uncovered by the bright bar of a scanner.',
-  'Brush writing': 'Brush writing',
-  'Written word by word with a dry brush.': 'Written word by word with a dry brush.',
-  'Contour rise': 'Contour rise',
+  Scan: 'Сканирование',
+  'Uncovered by the bright bar of a scanner.': 'Открывается яркой полосой сканера.',
+  'Brush writing': 'Письмо кистью',
+  'Written word by word with a dry brush.': 'Пишется слово за словом сухой кистью.',
+  'Contour rise': 'Подъём горизонталей',
   'Contours appear one above another, the lowest first.':
-    'Contours appear one above another, the lowest first.',
-  'Gate weave': 'Gate weave',
-  'Weaves and flickers like film in a projector.': 'Weaves and flickers like film in a projector.',
-  'Neon hum': 'Neon hum',
+    'Горизонтали появляются одна над другой, начиная с нижней.',
+  'Gate weave': 'Дрожание плёнки',
+  'Weaves and flickers like film in a projector.': 'Дрожит и мерцает, как плёнка в проекторе.',
+  'Neon hum': 'Гудящий неон',
   'Glows softly like a lit tube, with a rare flicker.':
-    'Glows softly like a lit tube, with a rare flicker.',
-  'Rack focus': 'Rack focus',
-  'The focus pulls from the far layer to the page.':
-    'The focus pulls from the far layer to the page.',
-  'Neon grid': 'Neon grid',
-  'Whole text': 'Whole text',
-  'Line by line': 'Line by line',
-  'Word by word': 'Word by word',
-  'Convert to outlines': 'Convert to outlines',
-  'The text is a shape now.': 'The text is a shape now.',
+    'Мягко светится, как неоновая трубка, изредка мигая.',
+  'Rack focus': 'Перевод фокуса',
+  'The focus pulls from the far layer to the page.': 'Фокус переходит с дальнего слоя на страницу.',
+  'Neon grid': 'Неоновая сетка',
+  'Whole text': 'Весь текст',
+  'Line by line': 'По строкам',
+  'Word by word': 'По словам',
+  'Convert to outlines': 'Преобразовать в кривые',
+  'The text is a shape now.': 'Текст преобразован в фигуру.',
   'This text stays text: its font or its formatting cannot be converted to outlines.':
-    'This text stays text: its font or its formatting cannot be converted to outlines.',
-  'Record the screen': 'Record the screen',
+    'Этот текст останется текстом: его шрифт или форматирование нельзя преобразовать в кривые.',
+  'Record the screen': 'Запись экрана',
   'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.',
-  Microphone: 'Microphone',
-  'Zoom in where things happen': 'Zoom in where things happen',
-  'This browser could not record the screen.': 'This browser could not record the screen.',
-  'Nothing to zoom in on was found in the recording.':
-    'Nothing to zoom in on was found in the recording.',
+    'Экран, окно или вкладка, которыми вы поделитесь, станут сценой этого видео длиной не более 10 минут. Ничего не покидает устройство.',
+  Microphone: 'Микрофон',
+  'Zoom in where things happen': 'Приближать места действий',
+  'This browser could not record the screen.': 'Этому браузеру не удалось записать экран.',
+  'Nothing to zoom in on was found in the recording.': 'В записи не найдено мест для приближения.',
   'Zooms were added where things happen in the recording.':
-    'Zooms were added where things happen in the recording.',
+    'Добавлено приближение там, где в записи что-то происходит.',
   'Use a logo…': 'Применить логотип…',
   'From the logo': 'Из логотипа',
   'Gives the design the colors of a logo and puts the logo in place of the brand’s name':
@@ -3680,4 +3678,17 @@ export default {
   'Places left as they were, because the logo would not show there: {count}.':
     'Пропущено мест, где логотип был бы невидим: {count}.',
   'The logo could not be applied.': 'Не удалось применить логотип.',
+  'Make an infographic': 'Создать инфографику',
+  'Figures|infographic': 'Цифры',
+  'Cards|infographic': 'Карточки',
+  'No infographic suits this table.': 'Для этой таблицы нет подходящей инфографики.',
+  'Photos to pages…': 'Фото на страницы…',
+  'Photos and music to video…': 'Видео из фото и музыки…',
+  'Pages with the photos as large as they fit, in colors from the photos':
+    'Страницы с фото во всю возможную величину, в цветах самих фото',
+  'Scenes cut on the beat of the music, in colors from the photos':
+    'Сцены сменяются в такт музыке, в цветах самих фото',
+  'Choose at most {count} photos at a time.': 'Выбирайте не более {count} фото за раз.',
+  'No steady beat was heard in the music, so the photos change at even times.':
+    'В музыке не слышно ровного ритма, поэтому фото сменяются через равные промежутки.',
 } satisfies Record<keyof typeof en, string>

@@ -853,9 +853,9 @@ export default {
   Letter: 'Letter',
   'Black and white': 'Zwart-wit',
   'Print hidden slides': 'Verborgen dia’s afdrukken',
-  'As video clips: {list}': 'As video clips: {list}',
+  'As video clips: {list}': 'Als videoclips: {list}',
   'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.':
-    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.',
+    'De klikken van PowerPoint kunnen niet alle animaties tonen. Clips spelen ze af zoals ze zijn, maar in PowerPoint kun je dan niets op deze dia’s bewerken, werken hun koppelingen en klik-triggers niet meer en wordt het bestand per tien seconden ongeveer 1 MB groter.',
   'Include hidden slides': 'Verborgen dia’s opnemen',
   'Frame slides': 'Dia’s omlijnen',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
@@ -1004,7 +1004,7 @@ export default {
   Sound: 'Geluid',
   'Play sound': 'Geluid afspelen',
   '{name} (from the file)': '{name} (uit het bestand)',
-  'From a .gladsound file…': 'From a .gladsound file…',
+  'From a .gladsound file…': 'Uit een .gladsound-bestand…',
   'Mute sounds': 'Geluiden dempen',
   'By {author}': 'Door {author}',
   'Applause|sound': 'Applaus',
@@ -1193,15 +1193,15 @@ export default {
   'Flowchart, left to right': 'Stroomdiagram, van links naar rechts',
   Diagram: 'Diagram',
   'Kind of step': 'Type stap',
-  'Collapse branch': 'Collapse branch',
-  'Open branch': 'Open branch',
+  'Collapse branch': 'Vertakking samenvouwen',
+  'Open branch': 'Vertakking uitvouwen',
   Decision: 'Beslissing',
   'Outline…': 'Overzicht…',
   'Mermaid flowchart or mindmap text works here too.':
-    'Mermaid flowchart or mindmap text works here too.',
-  'Left out of the Mermaid text:': 'Left out of the Mermaid text:',
-  'Copy as Mermaid': 'Copy as Mermaid',
-  Copied: 'Copied',
+    'Tekst van een Mermaid-stroomdiagram of -mindmap werkt hier ook.',
+  'Left out of the Mermaid text:': 'Weggelaten uit de Mermaid-tekst:',
+  'Copy as Mermaid': 'Kopiëren als Mermaid',
+  Copied: 'Gekopieerd',
   'One text a line. Two spaces before a line put it below the line above.':
     'Zet één tekst per regel. Met twee spaties aan het begin van een regel maak je die ondergeschikt aan de regel erboven.',
   'One step a line; two spaces before a line make it an answer of the decision above. (Text) is a start or an end, a line that ends in ? is a decision, [Yes] before a text labels the arrow to it, and -> Text after it draws an arrow to that step.':
@@ -1242,8 +1242,8 @@ export default {
   'Record slide {n} again': 'Dia {n} opnieuw opnemen',
   'Camera picture': 'Camerabeeld',
   'Remove camera picture': 'Camerabeeld verwijderen',
-  'Times of the clicks': 'Times of the clicks',
-  'Order of the slides': 'Order of the slides',
+  'Times of the clicks': 'Tijdstippen van de klikken',
+  'Order of the slides': 'Volgorde van de dia’s',
   'Hide on slide {n}': 'Verbergen op dia {n}',
   'Small|camera picture': 'Klein',
   'Medium|camera picture': 'Middelgroot',
@@ -3042,7 +3042,7 @@ export default {
   'Brush size': 'Penseelgrootte',
   'Fill|Living Photo mask tool': 'Vullen',
   'Freeze subject': 'Onderwerp stilzetten',
-  'Select in the image editor…': 'Select in the image editor…',
+  'Select in the image editor…': 'Selecteren in de afbeeldingseditor…',
   'Downloading the subject model… {percent}%':
     'Model voor onderwerpherkenning downloaden… {percent}%',
   'Horizon and sun': 'Horizon en zon',
@@ -3595,7 +3595,7 @@ export default {
     'De dia speelt af volgens de tijdlijn en wacht bij elk pauzepunt op een klik.',
   // ── Check design (docs/spec/editors/design-editing.md)
   'Check design': 'Ontwerp controleren',
-  'Check accessibility': 'Check accessibility',
+  'Check accessibility': 'Toegankelijkheid controleren',
   'Checking…': 'Controleren…',
   'No problems found': 'Geen problemen gevonden',
   'The design could not be checked': 'Het ontwerp kon niet worden gecontroleerd',
@@ -3628,7 +3628,7 @@ export default {
   'The folded preview could not be made.': 'Het vouwvoorbeeld kon niet worden gemaakt.',
   // ── phone remote (docs/spec/phone-remote.md)
   'Phone remote': 'Telefoonbediening',
-  'Touch the slide to point at it.': 'Touch the slide to point at it.',
+  'Touch the slide to point at it.': 'Raak de dia aan om ernaar te wijzen.',
   'Phone connected': 'Telefoon verbonden',
   'New code': 'Nieuwe code',
   Network: 'Netwerk',
@@ -3637,9 +3637,9 @@ export default {
   'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
     'Scan de code met een telefoon op hetzelfde netwerk of typ het adres in de browser van die telefoon. Zo kun je door de dia’s bladeren en je notities bekijken.',
   'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.':
-    'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.',
+    'De telefoon die verbinding maakt, en iedereen die dit netwerk kan meelezen, kunnen alle dia’s zien, ook verborgen dia’s, en je notities lezen. Gebruik een netwerk dat je vertrouwt.',
   'The audience sees this code too: the first phone that scans it becomes the remote.':
-    'The audience sees this code too: the first phone that scans it becomes the remote.',
+    'Het publiek ziet deze code ook: de eerste telefoon die hem scant, wordt de afstandsbediening.',
   'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
     'Kan de telefoon geen verbinding maken? Geef GladOffice toegang als de firewall daarom vraagt of geef toegang in de firewallinstellingen.',
   'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
@@ -3654,38 +3654,38 @@ export default {
   'Another phone is the remote. Choose “New code” on the computer to use this one.':
     'Een andere telefoon is in gebruik als afstandsbediening. Kies ‘Nieuwe code’ op de computer om deze telefoon te gebruiken.',
   Scan: 'Scan',
-  'Uncovered by the bright bar of a scanner.': 'Uncovered by the bright bar of a scanner.',
-  'Brush writing': 'Brush writing',
-  'Written word by word with a dry brush.': 'Written word by word with a dry brush.',
-  'Contour rise': 'Contour rise',
+  'Uncovered by the bright bar of a scanner.': 'Onthuld door de heldere balk van een scanner.',
+  'Brush writing': 'Penseelschrift',
+  'Written word by word with a dry brush.': 'Woord voor woord geschreven met een droog penseel.',
+  'Contour rise': 'Stijgende hoogtelijnen',
   'Contours appear one above another, the lowest first.':
-    'Contours appear one above another, the lowest first.',
-  'Gate weave': 'Gate weave',
-  'Weaves and flickers like film in a projector.': 'Weaves and flickers like film in a projector.',
-  'Neon hum': 'Neon hum',
+    'Hoogtelijnen verschijnen boven elkaar, de laagste eerst.',
+  'Gate weave': 'Filmtrilling',
+  'Weaves and flickers like film in a projector.': 'Trilt en flikkert als film in een projector.',
+  'Neon hum': 'Neonzoem',
   'Glows softly like a lit tube, with a rare flicker.':
-    'Glows softly like a lit tube, with a rare flicker.',
-  'Rack focus': 'Rack focus',
+    'Gloeit zacht als een neonbuis en flikkert zelden.',
+  'Rack focus': 'Focusverlegging',
   'The focus pulls from the far layer to the page.':
-    'The focus pulls from the far layer to the page.',
-  'Neon grid': 'Neon grid',
-  'Whole text': 'Whole text',
-  'Line by line': 'Line by line',
-  'Word by word': 'Word by word',
-  'Convert to outlines': 'Convert to outlines',
-  'The text is a shape now.': 'The text is a shape now.',
+    'De scherpte verschuift van de achterste laag naar de pagina.',
+  'Neon grid': 'Neonraster',
+  'Whole text': 'Hele tekst',
+  'Line by line': 'Regel voor regel',
+  'Word by word': 'Woord voor woord',
+  'Convert to outlines': 'Omzetten naar contouren',
+  'The text is a shape now.': 'De tekst is nu een vorm.',
   'This text stays text: its font or its formatting cannot be converted to outlines.':
-    'This text stays text: its font or its formatting cannot be converted to outlines.',
-  'Record the screen': 'Record the screen',
+    'Deze tekst blijft tekst: het lettertype of de opmaak kan niet naar contouren worden omgezet.',
+  'Record the screen': 'Scherm opnemen',
   'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.',
-  Microphone: 'Microphone',
-  'Zoom in where things happen': 'Zoom in where things happen',
-  'This browser could not record the screen.': 'This browser could not record the screen.',
+    'Het scherm, venster of tabblad dat je deelt, wordt in deze video een scène van maximaal 10 minuten. Niets verlaat dit apparaat.',
+  Microphone: 'Microfoon',
+  'Zoom in where things happen': 'Inzoomen waar iets gebeurt',
+  'This browser could not record the screen.': 'Deze browser kon het scherm niet opnemen.',
   'Nothing to zoom in on was found in the recording.':
-    'Nothing to zoom in on was found in the recording.',
+    'Er is in de opname niets gevonden om op in te zoomen.',
   'Zooms were added where things happen in the recording.':
-    'Zooms were added where things happen in the recording.',
+    'Er zijn zooms toegevoegd waar in de opname iets gebeurt.',
   'Use a logo…': 'Logo gebruiken…',
   'From the logo': 'Uit het logo',
   'Gives the design the colors of a logo and puts the logo in place of the brand’s name':
@@ -3697,4 +3697,17 @@ export default {
   'Places left as they were, because the logo would not show there: {count}.':
     'Aantal overgeslagen plekken waar het logo onzichtbaar zou zijn: {count}.',
   'The logo could not be applied.': 'Het logo kon niet worden toegepast.',
+  'Make an infographic': 'Infographic maken',
+  'Figures|infographic': 'Cijfers',
+  'Cards|infographic': 'Kaarten',
+  'No infographic suits this table.': 'Geen infographic past bij deze tabel.',
+  'Photos to pages…': 'Foto’s naar pagina’s…',
+  'Photos and music to video…': 'Foto’s en muziek naar video…',
+  'Pages with the photos as large as they fit, in colors from the photos':
+    'Pagina’s met de foto’s zo groot mogelijk, in kleuren uit de foto’s',
+  'Scenes cut on the beat of the music, in colors from the photos':
+    'Scènes gesneden op de maat van de muziek, in kleuren uit de foto’s',
+  'Choose at most {count} photos at a time.': 'Kies maximaal {count} foto’s tegelijk.',
+  'No steady beat was heard in the music, so the photos change at even times.':
+    'Er was geen regelmatige maat in de muziek te horen, dus wisselen de foto’s met gelijke tussenpozen.',
 } satisfies Record<keyof typeof en, string>

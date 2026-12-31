@@ -75,7 +75,7 @@ export default {
   partlyUndone: 'Sebahagian dibuat asal',
   confirmUnchecked: 'Editor tidak dapat menyemak apa yang akan diubah oleh tindakan ini.',
   confirmChangePicture:
-    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
+    'Hantar gambar, atau bahagian di sekitar pilihan, kepada pembekal AI anda, yang akan mengubahnya dan mengenakan bayaran kepada anda: “{name}”',
   confirmGeneratePicture: 'Jana imej dengan caj daripada penyedia AI anda: “{name}”',
   confirmUseOtherTab: 'Baca dan ubah tab lain: “{name}”',
   attachmentHint:
@@ -139,6 +139,7 @@ export default {
   listenAfter: 'Selepas',
   listenKeep: 'Kekalkan',
   listenDiscard: 'Buang',
-  phaseWaiting: 'The provider’s rate limit was reached. Trying again after {seconds} s…',
-  rateLimitWait: 'The provider’s rate limit was reached. It takes requests again in {minutes} min.',
+  phaseWaiting: 'Had kadar pembekal telah dicapai. Mencuba lagi selepas {seconds} s…',
+  rateLimitWait:
+    'Had kadar pembekal telah dicapai. Pembekal menerima permintaan semula dalam {minutes} min.',
 } satisfies AgentPanelStrings

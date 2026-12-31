@@ -843,9 +843,9 @@ export default {
   Letter: 'Letter',
   'Black and white': 'ขาวดำ',
   'Print hidden slides': 'พิมพ์สไลด์ที่ซ่อนอยู่',
-  'As video clips: {list}': 'As video clips: {list}',
+  'As video clips: {list}': 'เป็นคลิปวิดีโอ: {list}',
   'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.':
-    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.',
+    'การคลิกใน PowerPoint แสดงภาพเคลื่อนไหวได้ไม่ครบ คลิปจะเล่นได้ตามจริง แต่ใน PowerPoint จะแก้ไขสิ่งใดบนสไลด์เหล่านี้ไม่ได้ ลิงก์และตัวทริกเกอร์เมื่อคลิกจะใช้ไม่ได้ และไฟล์จะใหญ่ขึ้นประมาณ 1 MB ทุกสิบวินาที',
   'Include hidden slides': 'รวมสไลด์ที่ซ่อนอยู่',
   'Frame slides': 'ใส่กรอบสไลด์',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
@@ -994,7 +994,7 @@ export default {
   Sound: 'เสียง',
   'Play sound': 'เล่นเสียง',
   '{name} (from the file)': '{name} (จากไฟล์)',
-  'From a .gladsound file…': 'From a .gladsound file…',
+  'From a .gladsound file…': 'จากไฟล์ .gladsound…',
   'Mute sounds': 'ปิดเสียง',
   'By {author}': 'โดย {author}',
   'Applause|sound': 'เสียงปรบมือ',
@@ -1183,15 +1183,15 @@ export default {
   'Flowchart, left to right': 'ผังงานจากซ้ายไปขวา',
   Diagram: 'แผนภาพ',
   'Kind of step': 'ประเภทขั้นตอน',
-  'Collapse branch': 'Collapse branch',
-  'Open branch': 'Open branch',
+  'Collapse branch': 'ยุบกิ่ง',
+  'Open branch': 'ขยายกิ่ง',
   Decision: 'การตัดสินใจ',
   'Outline…': 'เค้าร่าง…',
   'Mermaid flowchart or mindmap text works here too.':
-    'Mermaid flowchart or mindmap text works here too.',
-  'Left out of the Mermaid text:': 'Left out of the Mermaid text:',
-  'Copy as Mermaid': 'Copy as Mermaid',
-  Copied: 'Copied',
+    'ใช้ข้อความผังงานหรือแผนผังความคิดแบบ Mermaid ที่นี่ได้ด้วย',
+  'Left out of the Mermaid text:': 'ส่วนที่ไม่รวมในข้อความ Mermaid:',
+  'Copy as Mermaid': 'คัดลอกเป็น Mermaid',
+  Copied: 'คัดลอกแล้ว',
   'One text a line. Two spaces before a line put it below the line above.':
     'ใส่ข้อความหนึ่งรายการต่อบรรทัด เว้นวรรค 2 ช่องหน้าบรรทัดเพื่อให้เป็นรายการย่อยของบรรทัดด้านบน.',
   'One step a line; two spaces before a line make it an answer of the decision above. (Text) is a start or an end, a line that ends in ? is a decision, [Yes] before a text labels the arrow to it, and -> Text after it draws an arrow to that step.':
@@ -1233,8 +1233,8 @@ export default {
   'Record slide {n} again': 'บันทึกสไลด์ {n} ใหม่',
   'Camera picture': 'ภาพจากกล้อง',
   'Remove camera picture': 'ลบภาพจากกล้อง',
-  'Times of the clicks': 'Times of the clicks',
-  'Order of the slides': 'Order of the slides',
+  'Times of the clicks': 'เวลาของการคลิก',
+  'Order of the slides': 'ลำดับสไลด์',
   'Hide on slide {n}': 'ซ่อนบนสไลด์ {n}',
   'Small|camera picture': 'เล็ก',
   'Medium|camera picture': 'กลาง',
@@ -2971,7 +2971,7 @@ export default {
   'Brush size': 'ขนาดแปรง',
   'Fill|Living Photo mask tool': 'เติม',
   'Freeze subject': 'ตรึงตัวแบบ',
-  'Select in the image editor…': 'Select in the image editor…',
+  'Select in the image editor…': 'เลือกในโปรแกรมแก้ไขรูปภาพ…',
   'Downloading the subject model… {percent}%': 'กำลังดาวน์โหลดโมเดลตรวจหาตัวแบบ… {percent}%',
   'Horizon and sun': 'เส้นขอบฟ้าและดวงอาทิตย์',
   'Drag the horizon line on the picture; click to place the sun, drag to move it.':
@@ -3513,7 +3513,7 @@ export default {
     'สไลด์เล่นตามเวลาและรอให้คลิกที่จุดพักแต่ละจุด.',
   // ── Check design (docs/spec/editors/design-editing.md)
   'Check design': 'ตรวจสอบดีไซน์',
-  'Check accessibility': 'Check accessibility',
+  'Check accessibility': 'ตรวจสอบการช่วยสำหรับการเข้าถึง',
   'Checking…': 'กำลังตรวจสอบ…',
   'No problems found': 'ไม่พบปัญหา',
   'The design could not be checked': 'ตรวจสอบดีไซน์ไม่สำเร็จ',
@@ -3546,7 +3546,7 @@ export default {
   'The folded preview could not be made.': 'สร้างตัวอย่างการพับไม่ได้.',
   // ── phone remote (docs/spec/phone-remote.md)
   'Phone remote': 'รีโมตมือถือ',
-  'Touch the slide to point at it.': 'Touch the slide to point at it.',
+  'Touch the slide to point at it.': 'แตะสไลด์เพื่อชี้ตำแหน่ง',
   'Phone connected': 'เชื่อมต่อมือถือแล้ว',
   'New code': 'รหัสใหม่',
   Network: 'เครือข่าย',
@@ -3555,9 +3555,9 @@ export default {
   'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
     'สแกนโค้ดด้วยมือถือที่อยู่ในเครือข่ายเดียวกัน หรือพิมพ์ที่อยู่ในเบราว์เซอร์บนมือถือ แล้วใช้มือถือเปลี่ยนสไลด์และดูบันทึกย่อได้.',
   'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.':
-    'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.',
+    'โทรศัพท์ที่เชื่อมต่อ และผู้ใดก็ตามที่เฝ้าดูเครือข่ายนี้ได้ จะเห็นทุกสไลด์ รวมถึงสไลด์ที่ซ่อนอยู่ และอ่านบันทึกย่อของคุณได้ โปรดใช้เครือข่ายที่คุณไว้ใจ',
   'The audience sees this code too: the first phone that scans it becomes the remote.':
-    'The audience sees this code too: the first phone that scans it becomes the remote.',
+    'ผู้ชมก็เห็นโค้ดนี้ด้วย: โทรศัพท์เครื่องแรกที่สแกนจะกลายเป็นรีโมต',
   'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
     'หากมือถือเชื่อมต่อไม่ได้ ให้อนุญาต GladOffice เมื่อไฟร์วอลล์ของระบบถาม หรืออนุญาตในการตั้งค่าไฟร์วอลล์.',
   'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
@@ -3571,39 +3571,37 @@ export default {
     'การใช้รีโมตนี้สิ้นสุดแล้ว สแกนโค้ดบนคอมพิวเตอร์เพื่อเชื่อมต่ออีกครั้ง.',
   'Another phone is the remote. Choose “New code” on the computer to use this one.':
     'มือถืออีกเครื่องกำลังทำหน้าที่เป็นรีโมต เลือก “รหัสใหม่” บนคอมพิวเตอร์เพื่อใช้เครื่องนี้.',
-  Scan: 'Scan',
-  'Uncovered by the bright bar of a scanner.': 'Uncovered by the bright bar of a scanner.',
-  'Brush writing': 'Brush writing',
-  'Written word by word with a dry brush.': 'Written word by word with a dry brush.',
-  'Contour rise': 'Contour rise',
+  Scan: 'สแกน',
+  'Uncovered by the bright bar of a scanner.': 'เผยออกมาด้วยแถบแสงสว่างแบบเครื่องสแกน',
+  'Brush writing': 'ลายพู่กัน',
+  'Written word by word with a dry brush.': 'เขียนทีละคำด้วยพู่กันแห้ง',
+  'Contour rise': 'เส้นชั้นความสูงผุดขึ้น',
   'Contours appear one above another, the lowest first.':
-    'Contours appear one above another, the lowest first.',
-  'Gate weave': 'Gate weave',
-  'Weaves and flickers like film in a projector.': 'Weaves and flickers like film in a projector.',
-  'Neon hum': 'Neon hum',
+    'เส้นชั้นความสูงปรากฏซ้อนกันทีละเส้น เริ่มจากเส้นต่ำสุด',
+  'Gate weave': 'ภาพฟิล์มสั่น',
+  'Weaves and flickers like film in a projector.': 'สั่นและกะพริบเหมือนฟิล์มในเครื่องฉาย',
+  'Neon hum': 'นีออนวิบวับ',
   'Glows softly like a lit tube, with a rare flicker.':
-    'Glows softly like a lit tube, with a rare flicker.',
-  'Rack focus': 'Rack focus',
-  'The focus pulls from the far layer to the page.':
-    'The focus pulls from the far layer to the page.',
-  'Neon grid': 'Neon grid',
-  'Whole text': 'Whole text',
-  'Line by line': 'Line by line',
-  'Word by word': 'Word by word',
-  'Convert to outlines': 'Convert to outlines',
-  'The text is a shape now.': 'The text is a shape now.',
+    'เรืองแสงนุ่มนวลเหมือนหลอดไฟ กะพริบเป็นครั้งคราว',
+  'Rack focus': 'ย้ายโฟกัส',
+  'The focus pulls from the far layer to the page.': 'โฟกัสย้ายจากเลเยอร์ไกลมาที่หน้า',
+  'Neon grid': 'ตารางนีออน',
+  'Whole text': 'ข้อความทั้งหมด',
+  'Line by line': 'ทีละบรรทัด',
+  'Word by word': 'ทีละคำ',
+  'Convert to outlines': 'แปลงเป็นเส้นโครงร่าง',
+  'The text is a shape now.': 'ตอนนี้ข้อความเป็นรูปร่างแล้ว',
   'This text stays text: its font or its formatting cannot be converted to outlines.':
-    'This text stays text: its font or its formatting cannot be converted to outlines.',
-  'Record the screen': 'Record the screen',
+    'ข้อความนี้ยังคงเป็นข้อความ: แปลงแบบอักษรหรือการจัดรูปแบบเป็นเส้นโครงร่างไม่ได้',
+  'Record the screen': 'บันทึกหน้าจอ',
   'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.',
-  Microphone: 'Microphone',
-  'Zoom in where things happen': 'Zoom in where things happen',
-  'This browser could not record the screen.': 'This browser could not record the screen.',
-  'Nothing to zoom in on was found in the recording.':
-    'Nothing to zoom in on was found in the recording.',
+    'หน้าจอ หน้าต่าง หรือแท็บที่คุณแชร์จะกลายเป็นฉากหนึ่งของวิดีโอนี้ ยาวไม่เกิน 10 นาที ไม่มีข้อมูลใดออกจากอุปกรณ์นี้',
+  Microphone: 'ไมโครโฟน',
+  'Zoom in where things happen': 'ซูมเข้าตรงจุดที่มีการทำงาน',
+  'This browser could not record the screen.': 'เบราว์เซอร์นี้บันทึกหน้าจอไม่ได้',
+  'Nothing to zoom in on was found in the recording.': 'ไม่พบจุดที่ควรซูมเข้าในการบันทึก',
   'Zooms were added where things happen in the recording.':
-    'Zooms were added where things happen in the recording.',
+    'เพิ่มการซูมตรงจุดที่มีการทำงานในการบันทึกแล้ว',
   'Use a logo…': 'ใช้โลโก้…',
   'From the logo': 'จากโลโก้',
   'Gives the design the colors of a logo and puts the logo in place of the brand’s name':
@@ -3615,4 +3613,17 @@ export default {
   'Places left as they were, because the logo would not show there: {count}.':
     'คงเดิมไว้ {count} ตำแหน่ง เพราะโลโก้จะแสดงในตำแหน่งเหล่านั้นไม่ได้.',
   'The logo could not be applied.': 'ใช้โลโก้ไม่ได้.',
+  'Make an infographic': 'สร้างอินโฟกราฟิก',
+  'Figures|infographic': 'ตัวเลข',
+  'Cards|infographic': 'การ์ด',
+  'No infographic suits this table.': 'ไม่มีอินโฟกราฟิกที่เหมาะกับตารางนี้',
+  'Photos to pages…': 'รูปถ่ายเป็นหน้าเอกสาร…',
+  'Photos and music to video…': 'รูปถ่ายและเพลงเป็นวิดีโอ…',
+  'Pages with the photos as large as they fit, in colors from the photos':
+    'หน้าที่วางรูปถ่ายใหญ่เท่าที่พอดี ใช้สีจากรูปถ่าย',
+  'Scenes cut on the beat of the music, in colors from the photos':
+    'ฉากที่ตัดตามจังหวะเพลง ใช้สีจากรูปถ่าย',
+  'Choose at most {count} photos at a time.': 'เลือกได้ครั้งละไม่เกิน {count} รูป',
+  'No steady beat was heard in the music, so the photos change at even times.':
+    'ไม่ได้ยินจังหวะที่สม่ำเสมอในเพลง รูปจึงเปลี่ยนตามช่วงเวลาเท่า ๆ กัน',
 } satisfies Record<keyof typeof en, string>

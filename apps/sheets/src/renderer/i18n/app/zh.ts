@@ -341,7 +341,7 @@ export const zh = {
   appPictureInserted: '图片已插入——保存时写入文件（⌘S）。',
   // Tables
   appSheetTooLargeForLines:
-    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
+    '此工作表过大，在插入、删除、移动、排序或合并行、列或单元格后无法保存。单元格编辑可以保存。请在Excel中或在较小的文件中进行此更改。',
   appTableNeedsRows: '表格需要一行表头加至少一行数据。',
   appTableTotalsRow: '不能删除或移动表格的汇总行。',
   appTableMoveAcrossSheets: 'Sheets无法将此表格移到其他工作表。请使用“复制”，以保留原表格。',
@@ -479,7 +479,7 @@ export const zh = {
   appOpened: '已打开{name}——单元格编辑用 ⌘S保存回文件。',
   appOpenFailed: '无法打开工作簿。',
   appOpenedUnsavable:
-    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
+    'GladOffice无法保存此工作簿中更改过的单元格，因为其文件已损坏或结构特殊。请在Excel中打开它，另存为新副本，然后在该副本中操作。',
   appCsvCut: '仅打开了此文件的一部分：每个工作表最多容纳1,048,576行和16,384列。',
   appGladsheetInvalid: '无法读取此GladOffice工作簿：{details}',
   appGladsheetNewer:
@@ -1096,13 +1096,12 @@ export const zh = {
   appGroupProofing: '校对',
   appWorkbookStatsLabel: '工作簿统计信息',
   appSheetsCellsFormulas: '工作表、单元格、公式',
-  appCheckAccessibility: 'Check Accessibility',
-  appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+  appCheckAccessibility: '检查辅助功能',
+  appCheckAccessibilityDetail: '查找妨碍读屏用户或低视力读者阅读工作簿的问题',
   appTranslate: '翻译',
   appGroupLanguage: '语言',
   appTranslateTitle: '用AI翻译选区文本',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: '翻译文档…',
   appNewCommentDetail: '添加或编辑',
   appDeleteLabel: '删除',
   appNoteAtSelection: '所选位置的注释',

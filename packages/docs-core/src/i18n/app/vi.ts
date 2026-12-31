@@ -96,7 +96,7 @@ export const vi = {
   appPrintRangeCustom: 'Phạm vi tùy chỉnh',
   appPrintRangeHint: 'ví dụ: 1,3,5-8',
   appPrintRangeError: 'Nhập các trang từ 1 đến {n}, ví dụ: 1,3,5-8',
-  appPrintPageCount: '{n} trang',
+  appPrintPageCount: '{n, plural, other {# trang}}',
   appPrintRendering: 'Đang tạo bản xem trước…',
   appPrintFailed: 'In thất bại: {error}',
   appPrintPrevPage: 'Trang trước',
@@ -486,7 +486,7 @@ export const vi = {
   appGoToNext: 'Tiếp',
   appPaginationPreview: 'Xem trước phân trang',
   appPvCommented: 'Có nhận xét',
-  appTotalPagesN: 'Tổng cộng {n} trang',
+  appTotalPagesN: '{n, plural, other {Tổng cộng # trang}}',
   appPvHint: 'Bản chụp chỉ đọc; mở lại sau khi chỉnh sửa · Esc để đóng',
   appPvExportTip:
     'Xuất từng trang theo bản xem trước; đầu trang, chân trang và số trang khớp với những gì hiển thị',

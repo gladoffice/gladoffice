@@ -383,7 +383,7 @@ export const cs = {
   appPictureBadType: 'Podporovány jsou pouze obrázky PNG, JPEG nebo GIF.',
   appPictureInserted: 'Obrázek vložen — do souboru se zapíše při uložení (⌘S).',
   appSheetTooLargeForLines:
-    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
+    'Tento list je příliš velký na uložení po vložení, odstranění, přesunutí, seřazení nebo sloučení řádků, sloupců či buněk. Úpravy buněk uložit lze. Proveďte tuto změnu v Excelu nebo v menším souboru.',
   appTableNeedsRows: 'Tabulka potřebuje řádek záhlaví a alespoň jeden datový řádek.',
   appTableTotalsRow: 'Řádek souhrnů tabulky nelze odstranit ani přesunout.',
   appTableMoveAcrossSheets:
@@ -536,7 +536,7 @@ export const cs = {
   appOpened: 'Otevřeno {name} — úpravy buněk se uloží zpět pomocí ⌘S.',
   appOpenFailed: 'Sešit nelze otevřít.',
   appOpenedUnsavable:
-    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
+    'GladOffice nemůže uložit změněné buňky v tomto sešitu, protože jeho soubor je poškozený nebo neobvykle sestavený. Otevřete ho v Excelu, uložte jako novou kopii a pracujte v ní.',
   appCsvCut:
     'Otevřena byla pouze část tohoto souboru: list pojme nejvýše 1 048 576 řádků a 16 384 sloupců.',
   appGladsheetInvalid: 'Tento sešit GladOffice nelze přečíst: {details}',
@@ -1169,13 +1169,13 @@ export const cs = {
   appGroupProofing: 'Kontrola pravopisu',
   appWorkbookStatsLabel: 'Statistika sešitu',
   appSheetsCellsFormulas: 'Listy, buňky, vzorce',
-  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibility: 'Zkontrolovat přístupnost',
   appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+    'Najde, co překáží čtenářům, kteří sešit poslouchají nebo z něj vidí jen málo',
   appTranslate: 'Přeložit',
   appGroupLanguage: 'Jazyk',
   appTranslateTitle: 'Přeložit výběr pomocí AI',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: 'Přeložit dokument…',
   appNewCommentDetail: 'Přidat nebo upravit',
   appDeleteLabel: 'Odstranit',
   appNoteAtSelection: 'Poznámka u výběru',

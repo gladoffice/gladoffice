@@ -73,7 +73,7 @@ export default {
   partlyUndone: 'בוטל חלקית',
   confirmUnchecked: 'העורך לא הצליח לבדוק מה הפעולה הזו תשנה.',
   confirmChangePicture:
-    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
+    'לשלוח את התמונה, או את החלק שסביב הבחירה, לספק ה-AI שלך, שישנה אותה בתשלום: ״{name}״',
   confirmGeneratePicture: 'לבקש מספק ה-AI שלך ליצור תמונה בתשלום לפי התיאור ״{name}״',
   confirmUseOtherTab: 'קריאה ושינוי של כרטיסייה אחרת: “{name}”',
   attachmentHint:
@@ -135,6 +135,6 @@ export default {
   listenAfter: 'אחרי',
   listenKeep: 'השאר',
   listenDiscard: 'בטל',
-  phaseWaiting: 'The provider’s rate limit was reached. Trying again after {seconds} s…',
-  rateLimitWait: 'The provider’s rate limit was reached. It takes requests again in {minutes} min.',
+  phaseWaiting: 'מגבלת הקצב של הספק הושגה. ניסיון נוסף בעוד {seconds} שנ׳…',
+  rateLimitWait: 'מגבלת הקצב של הספק הושגה. הוא יקבל בקשות שוב בעוד {minutes} דק׳.',
 } satisfies AgentPanelStrings

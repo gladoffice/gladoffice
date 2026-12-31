@@ -367,7 +367,7 @@ export const ar = {
   appPictureBadType: 'يتم دعم صور PNG أو JPEG أو GIF فقط.',
   appPictureInserted: 'تم إدراج الصورة — تُكتب في الملف عند الحفظ (⌘S).',
   appSheetTooLargeForLines:
-    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
+    'هذه الورقة أكبر من أن تُحفظ بعد إدراج صفوف أو أعمدة أو خلايا أو حذفها أو نقلها أو فرزها أو دمجها. يمكن حفظ تعديلات الخلايا. أجرِ هذا التغيير في Excel أو في ملف أصغر.',
   appTableNeedsRows: 'يحتاج الجدول إلى صف رؤوس وصف بيانات واحد على الأقل.',
   appTableTotalsRow: 'لا يمكن حذف صف الإجمالي في الجدول أو نقله.',
   appTableMoveAcrossSheets:
@@ -509,7 +509,7 @@ export const ar = {
   appOpened: 'فُتح {name} — تُحفظ تعديلات الخلايا في الملف بـ ⌘S.',
   appOpenFailed: 'يتعذر فتح المصنف.',
   appOpenedUnsavable:
-    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
+    'لا يستطيع GladOffice حفظ الخلايا المعدَّلة في هذا المصنف لأن ملفه تالف أو مبني بطريقة غير معتادة. افتحه في Excel واحفظه كنسخة جديدة واعمل على تلك النسخة.',
   appCsvCut: 'تم فتح جزء من هذا الملف فقط: تتسع الورقة لما يصل إلى 1,048,576 صفًا و16,384 عمودًا.',
   appGladsheetInvalid: 'تعذّرت قراءة جدول بيانات GladOffice هذا: {details}',
   appGladsheetNewer:
@@ -1126,13 +1126,12 @@ export const ar = {
   appGroupProofing: 'تدقيق',
   appWorkbookStatsLabel: 'إحصائيات المصنف',
   appSheetsCellsFormulas: 'الأوراق والخلايا والصيغ',
-  appCheckAccessibility: 'Check Accessibility',
-  appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+  appCheckAccessibility: 'التحقق من إمكانية الوصول',
+  appCheckAccessibilityDetail: 'البحث عما يعيق من يستمعون إلى المصنف أو لا يرون منه إلا القليل',
   appTranslate: 'ترجمة',
   appGroupLanguage: 'اللغة',
   appTranslateTitle: 'ترجمة التحديد بالذكاء الاصطناعي',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: 'ترجمة المستند…',
   appNewCommentDetail: 'إضافة أو تحرير',
   appDeleteLabel: 'حذف',
   appNoteAtSelection: 'ملاحظة عند التحديد',

@@ -98,7 +98,7 @@ export const zh = {
   appPrintRangeCustom: '自定义范围',
   appPrintRangeHint: '如：1,3,5-8',
   appPrintRangeError: '请输入1到{n}之间的页码，如：1,3,5-8',
-  appPrintPageCount: '共{n}页',
+  appPrintPageCount: '{n, plural, other {共#页}}',
   appPrintRendering: '正在生成预览…',
   appPrintFailed: '打印失败：{error}',
   appPrintPrevPage: '上一页',
@@ -498,7 +498,7 @@ export const zh = {
   // Pagination preview
   appPaginationPreview: '分页预览',
   appPvCommented: '批注',
-  appTotalPagesN: '共{n}页',
+  appTotalPagesN: '{n, plural, other {共#页}}',
   appPvHint: '只读快照，编辑后请重新打开 · Esc关闭',
   appPvExportTip: '按预览逐页导出，页眉页脚/页码与所见一致',
   // Styles pane

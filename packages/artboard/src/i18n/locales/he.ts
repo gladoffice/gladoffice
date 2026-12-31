@@ -841,9 +841,9 @@ export default {
   Letter: 'Letter',
   'Black and white': 'שחור-לבן',
   'Print hidden slides': 'הדפסת שקופיות מוסתרות',
-  'As video clips: {list}': 'As video clips: {list}',
+  'As video clips: {list}': 'כקטעי וידאו: {list}',
   'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.':
-    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.',
+    'הלחיצות של PowerPoint לא יכולות להציג את כל ההנפשה שלהן. קטעי וידאו מנגנים אותה כפי שהיא, אבל ב-PowerPoint אי אפשר לערוך דבר בשקופיות האלה, הקישורים וגורמי ההפעלה בלחיצה שלהן מפסיקים לפעול, והקובץ גדל בכ-1 MB לכל עשר שניות.',
   'Include hidden slides': 'הכללת שקופיות מוסתרות',
   'Frame slides': 'מסגרת לשקופיות',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
@@ -992,7 +992,7 @@ export default {
   Sound: 'צליל',
   'Play sound': 'השמעת צליל',
   '{name} (from the file)': '{name} (מהקובץ)',
-  'From a .gladsound file…': 'From a .gladsound file…',
+  'From a .gladsound file…': 'מקובץ ‎.gladsound…',
   'Mute sounds': 'השתקת צלילים',
   'By {author}': 'מאת {author}',
   'Applause|sound': 'מחיאות כפיים',
@@ -1181,15 +1181,15 @@ export default {
   'Flowchart, left to right': 'תרשים זרימה משמאל לימין',
   Diagram: 'תרשים',
   'Kind of step': 'סוג השלב',
-  'Collapse branch': 'Collapse branch',
-  'Open branch': 'Open branch',
+  'Collapse branch': 'כיווץ הענף',
+  'Open branch': 'הרחבת הענף',
   Decision: 'החלטה',
   'Outline…': 'מתאר…',
   'Mermaid flowchart or mindmap text works here too.':
-    'Mermaid flowchart or mindmap text works here too.',
-  'Left out of the Mermaid text:': 'Left out of the Mermaid text:',
-  'Copy as Mermaid': 'Copy as Mermaid',
-  Copied: 'Copied',
+    'אפשר להשתמש כאן גם בטקסט של תרשים זרימה או מפת חשיבה של Mermaid.',
+  'Left out of the Mermaid text:': 'לא נכלל בטקסט Mermaid:',
+  'Copy as Mermaid': 'העתקה כ-Mermaid',
+  Copied: 'הועתק',
   'One text a line. Two spaces before a line put it below the line above.':
     'פריט טקסט אחד בכל שורה. שני רווחים בתחילת שורה הופכים אותה לענף של השורה שמעליה.',
   'One step a line; two spaces before a line make it an answer of the decision above. (Text) is a start or an end, a line that ends in ? is a decision, [Yes] before a text labels the arrow to it, and -> Text after it draws an arrow to that step.':
@@ -1230,8 +1230,8 @@ export default {
   'Record slide {n} again': 'הקלטה מחדש של שקופית {n}',
   'Camera picture': 'תמונת מצלמה',
   'Remove camera picture': 'הסרת תמונת המצלמה',
-  'Times of the clicks': 'Times of the clicks',
-  'Order of the slides': 'Order of the slides',
+  'Times of the clicks': 'זמני הלחיצות',
+  'Order of the slides': 'סדר השקופיות',
   'Hide on slide {n}': 'הסתרה בשקופית {n}',
   'Small|camera picture': 'קטנה',
   'Medium|camera picture': 'בינונית',
@@ -2943,7 +2943,7 @@ export default {
   'Brush size': 'גודל המברשת',
   'Fill|Living Photo mask tool': 'מילוי',
   'Freeze subject': 'הקפאת נושא הצילום',
-  'Select in the image editor…': 'Select in the image editor…',
+  'Select in the image editor…': 'בחירה בעורך התמונות…',
   'Downloading the subject model… {percent}%':
     'מתבצעת הורדה של המודל לזיהוי נושא הצילום… {percent}%',
   'Horizon and sun': 'האופק והשמש',
@@ -3485,7 +3485,7 @@ export default {
     'השקופית מתנגנת לפי התזמון ומחכה ללחיצה בכל נקודת עצירה.',
   // ── Check design (docs/spec/editors/design-editing.md)
   'Check design': 'בדיקת עיצוב',
-  'Check accessibility': 'Check accessibility',
+  'Check accessibility': 'בדיקת נגישות',
   'Checking…': 'הבדיקה מתבצעת…',
   'No problems found': 'לא נמצאו בעיות',
   'The design could not be checked': 'לא ניתן היה לבדוק את העיצוב',
@@ -3518,7 +3518,7 @@ export default {
   'The folded preview could not be made.': 'לא ניתן ליצור תצוגה מקדימה בקיפול.',
   // ── phone remote (docs/spec/phone-remote.md)
   'Phone remote': 'שליטה מהטלפון',
-  'Touch the slide to point at it.': 'Touch the slide to point at it.',
+  'Touch the slide to point at it.': 'נגעו בשקופית כדי להצביע עליה.',
   'Phone connected': 'הטלפון מחובר',
   'New code': 'קוד חדש',
   Network: 'רשת',
@@ -3527,9 +3527,9 @@ export default {
   'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
     'סרקו את הקוד בטלפון שמחובר לאותה רשת, או הקלידו את הכתובת בדפדפן שלו. בטלפון אפשר לעבור בין השקופיות ולראות את הערות המציג.',
   'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.':
-    'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.',
+    'הטלפון שמתחבר, וכל מי שיכול לצפות ברשת הזו, יכולים לראות את כל השקופיות, גם המוסתרות, ולקרוא את ההערות שלך. השתמשו ברשת שאתם סומכים עליה.',
   'The audience sees this code too: the first phone that scans it becomes the remote.':
-    'The audience sees this code too: the first phone that scans it becomes the remote.',
+    'גם הקהל רואה את הקוד הזה: הטלפון הראשון שסורק אותו הופך לשלט.',
   'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
     'אם הטלפון לא מצליח להתחבר, אפשרו ל-GladOffice גישה כשחומת האש של המערכת מבקשת אישור, או דרך ההגדרות שלה.',
   'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
@@ -3543,39 +3543,36 @@ export default {
     'השליטה מהטלפון הסתיימה. סרקו את הקוד שמוצג במחשב כדי להתחבר מחדש.',
   'Another phone is the remote. Choose “New code” on the computer to use this one.':
     'טלפון אחר משמש כשלט. בחרו ״קוד חדש״ במחשב כדי להשתמש בטלפון הזה.',
-  Scan: 'Scan',
-  'Uncovered by the bright bar of a scanner.': 'Uncovered by the bright bar of a scanner.',
-  'Brush writing': 'Brush writing',
-  'Written word by word with a dry brush.': 'Written word by word with a dry brush.',
-  'Contour rise': 'Contour rise',
+  Scan: 'סריקה',
+  'Uncovered by the bright bar of a scanner.': 'נחשף על ידי הפס הבוהק של סורק.',
+  'Brush writing': 'כתיבה במכחול',
+  'Written word by word with a dry brush.': 'נכתב מילה אחר מילה במכחול יבש.',
+  'Contour rise': 'עליית קווי גובה',
   'Contours appear one above another, the lowest first.':
-    'Contours appear one above another, the lowest first.',
-  'Gate weave': 'Gate weave',
-  'Weaves and flickers like film in a projector.': 'Weaves and flickers like film in a projector.',
-  'Neon hum': 'Neon hum',
-  'Glows softly like a lit tube, with a rare flicker.':
-    'Glows softly like a lit tube, with a rare flicker.',
-  'Rack focus': 'Rack focus',
-  'The focus pulls from the far layer to the page.':
-    'The focus pulls from the far layer to the page.',
-  'Neon grid': 'Neon grid',
-  'Whole text': 'Whole text',
-  'Line by line': 'Line by line',
-  'Word by word': 'Word by word',
-  'Convert to outlines': 'Convert to outlines',
-  'The text is a shape now.': 'The text is a shape now.',
+    'קווי הגובה מופיעים זה מעל זה, הנמוך ביותר ראשון.',
+  'Gate weave': 'ריצוד סרט',
+  'Weaves and flickers like film in a projector.': 'מרצד ומהבהב כמו סרט במקרן.',
+  'Neon hum': 'זמזום ניאון',
+  'Glows softly like a lit tube, with a rare flicker.': 'זוהר ברכות כמו צינור מואר, עם הבהוב נדיר.',
+  'Rack focus': 'העברת מיקוד',
+  'The focus pulls from the far layer to the page.': 'המיקוד עובר מהשכבה הרחוקה אל העמוד.',
+  'Neon grid': 'רשת ניאון',
+  'Whole text': 'כל הטקסט',
+  'Line by line': 'שורה אחר שורה',
+  'Word by word': 'מילה אחר מילה',
+  'Convert to outlines': 'המרה לקווי מתאר',
+  'The text is a shape now.': 'הטקסט הוא עכשיו צורה.',
   'This text stays text: its font or its formatting cannot be converted to outlines.':
-    'This text stays text: its font or its formatting cannot be converted to outlines.',
-  'Record the screen': 'Record the screen',
+    'הטקסט הזה נשאר טקסט: אי אפשר להמיר את הגופן או העיצוב שלו לקווי מתאר.',
+  'Record the screen': 'הקלטת המסך',
   'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.',
-  Microphone: 'Microphone',
-  'Zoom in where things happen': 'Zoom in where things happen',
-  'This browser could not record the screen.': 'This browser could not record the screen.',
-  'Nothing to zoom in on was found in the recording.':
-    'Nothing to zoom in on was found in the recording.',
+    'המסך, החלון או הכרטיסייה שמשתפים הופכים לסצנה בסרטון הזה, באורך של עד 10 דקות. שום דבר לא יוצא מהמכשיר.',
+  Microphone: 'מיקרופון',
+  'Zoom in where things happen': 'התקרבות למקומות שבהם קורה משהו',
+  'This browser could not record the screen.': 'הדפדפן הזה לא הצליח להקליט את המסך.',
+  'Nothing to zoom in on was found in the recording.': 'לא נמצא בהקלטה משהו להתקרב אליו.',
   'Zooms were added where things happen in the recording.':
-    'Zooms were added where things happen in the recording.',
+    'נוספו התקרבויות במקומות שבהם קורה משהו בהקלטה.',
   'Use a logo…': 'השתמש בלוגו…',
   'From the logo': 'מהלוגו',
   'Gives the design the colors of a logo and puts the logo in place of the brand’s name':
@@ -3587,4 +3584,17 @@ export default {
   'Places left as they were, because the logo would not show there: {count}.':
     'מקומות שבהם הלוגו לא היה נראה נשארו ללא שינוי ({count}).',
   'The logo could not be applied.': 'יישום הלוגו נכשל.',
+  'Make an infographic': 'יצירת אינפוגרפיקה',
+  'Figures|infographic': 'מספרים',
+  'Cards|infographic': 'כרטיסים',
+  'No infographic suits this table.': 'אין אינפוגרפיקה שמתאימה לטבלה הזו.',
+  'Photos to pages…': 'מתמונות לעמודים…',
+  'Photos and music to video…': 'מתמונות ומוזיקה לסרטון…',
+  'Pages with the photos as large as they fit, in colors from the photos':
+    'עמודים שבהם התמונות בגודל הגדול ביותר האפשרי, בצבעים מהתמונות',
+  'Scenes cut on the beat of the music, in colors from the photos':
+    'סצנות שמתחלפות לפי קצב המוזיקה, בצבעים מהתמונות',
+  'Choose at most {count} photos at a time.': 'אפשר לבחור עד {count} תמונות בכל פעם.',
+  'No steady beat was heard in the music, so the photos change at even times.':
+    'לא זוהה במוזיקה קצב יציב, ולכן התמונות מתחלפות בזמנים שווים.',
 } satisfies Record<keyof typeof en, string>

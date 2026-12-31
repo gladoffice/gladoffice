@@ -844,9 +844,9 @@ export default {
   Letter: 'Letter',
   'Black and white': 'Đen trắng',
   'Print hidden slides': 'In trang chiếu bị ẩn',
-  'As video clips: {list}': 'As video clips: {list}',
+  'As video clips: {list}': 'Dưới dạng đoạn video: {list}',
   'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.':
-    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.',
+    'Các lần bấm trong PowerPoint không thể hiện hết hoạt ảnh của chúng. Đoạn video phát đúng như nguyên bản, nhưng trong PowerPoint không thể chỉnh sửa gì trên các trang chiếu này, liên kết và trình kích hoạt khi bấm sẽ không còn hoạt động, và tệp tăng khoảng 1 MB cho mỗi mười giây.',
   'Include hidden slides': 'Bao gồm trang chiếu bị ẩn',
   'Frame slides': 'Thêm khung cho trang chiếu',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
@@ -995,7 +995,7 @@ export default {
   Sound: 'Âm thanh',
   'Play sound': 'Phát âm thanh',
   '{name} (from the file)': '{name} (từ tệp)',
-  'From a .gladsound file…': 'From a .gladsound file…',
+  'From a .gladsound file…': 'Từ tệp .gladsound…',
   'Mute sounds': 'Tắt âm thanh',
   'By {author}': 'Của {author}',
   'Applause|sound': 'Tiếng vỗ tay',
@@ -1184,15 +1184,15 @@ export default {
   'Flowchart, left to right': 'Lưu đồ từ trái sang phải',
   Diagram: 'Sơ đồ',
   'Kind of step': 'Loại bước',
-  'Collapse branch': 'Collapse branch',
-  'Open branch': 'Open branch',
+  'Collapse branch': 'Thu gọn nhánh',
+  'Open branch': 'Mở rộng nhánh',
   Decision: 'Quyết định',
   'Outline…': 'Dàn ý…',
   'Mermaid flowchart or mindmap text works here too.':
-    'Mermaid flowchart or mindmap text works here too.',
-  'Left out of the Mermaid text:': 'Left out of the Mermaid text:',
-  'Copy as Mermaid': 'Copy as Mermaid',
-  Copied: 'Copied',
+    'Cũng có thể dùng văn bản lưu đồ hoặc sơ đồ tư duy Mermaid ở đây.',
+  'Left out of the Mermaid text:': 'Không đưa vào văn bản Mermaid:',
+  'Copy as Mermaid': 'Sao chép dạng Mermaid',
+  Copied: 'Đã sao chép',
   'One text a line. Two spaces before a line put it below the line above.':
     'Mỗi dòng một mục. Thêm hai dấu cách ở đầu dòng để mục đó nằm dưới mục ở dòng trên.',
   'One step a line; two spaces before a line make it an answer of the decision above. (Text) is a start or an end, a line that ends in ? is a decision, [Yes] before a text labels the arrow to it, and -> Text after it draws an arrow to that step.':
@@ -1234,8 +1234,8 @@ export default {
   'Record slide {n} again': 'Ghi lại trang chiếu {n}',
   'Camera picture': 'Hình ảnh camera',
   'Remove camera picture': 'Xóa hình ảnh camera',
-  'Times of the clicks': 'Times of the clicks',
-  'Order of the slides': 'Order of the slides',
+  'Times of the clicks': 'Thời điểm các lần bấm',
+  'Order of the slides': 'Thứ tự trang chiếu',
   'Hide on slide {n}': 'Ẩn trên trang chiếu {n}',
   'Small|camera picture': 'Nhỏ',
   'Medium|camera picture': 'Vừa',
@@ -3006,7 +3006,7 @@ export default {
   'Brush size': 'Cỡ cọ',
   'Fill|Living Photo mask tool': 'Tô kín',
   'Freeze subject': 'Giữ cố định chủ thể',
-  'Select in the image editor…': 'Select in the image editor…',
+  'Select in the image editor…': 'Chọn trong trình sửa ảnh…',
   'Downloading the subject model… {percent}%': 'Đang tải mô hình nhận diện chủ thể… {percent}%',
   'Horizon and sun': 'Đường chân trời và mặt trời',
   'Drag the horizon line on the picture; click to place the sun, drag to move it.':
@@ -3555,7 +3555,7 @@ export default {
     'Trang chiếu phát theo thời gian đã đặt và chờ bạn nhấp ở mỗi điểm tạm dừng.',
   // ── Check design (docs/spec/editors/design-editing.md)
   'Check design': 'Kiểm tra thiết kế',
-  'Check accessibility': 'Check accessibility',
+  'Check accessibility': 'Kiểm tra trợ năng',
   'Checking…': 'Đang kiểm tra…',
   'No problems found': 'Không phát hiện vấn đề',
   'The design could not be checked': 'Không thể kiểm tra thiết kế',
@@ -3588,7 +3588,7 @@ export default {
   'The folded preview could not be made.': 'Không thể tạo bản xem trước dạng gấp.',
   // ── phone remote (docs/spec/phone-remote.md)
   'Phone remote': 'Điều khiển từ xa',
-  'Touch the slide to point at it.': 'Touch the slide to point at it.',
+  'Touch the slide to point at it.': 'Chạm vào trang chiếu để chỉ vào đó.',
   'Phone connected': 'Đã kết nối điện thoại',
   'New code': 'Tạo mã mới',
   Network: 'Mạng',
@@ -3597,9 +3597,9 @@ export default {
   'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
     'Dùng điện thoại cùng mạng để quét mã hoặc nhập địa chỉ vào trình duyệt trên điện thoại. Bạn có thể chuyển trang chiếu và xem ghi chú ngay trên điện thoại.',
   'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.':
-    'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.',
+    'Điện thoại kết nối, và bất kỳ ai theo dõi được mạng này, đều có thể xem mọi trang chiếu, kể cả trang ẩn, và đọc ghi chú của bạn. Hãy dùng mạng bạn tin cậy.',
   'The audience sees this code too: the first phone that scans it becomes the remote.':
-    'The audience sees this code too: the first phone that scans it becomes the remote.',
+    'Khán giả cũng nhìn thấy mã này: điện thoại đầu tiên quét mã sẽ thành điều khiển từ xa.',
   'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
     'Nếu điện thoại không kết nối được, hãy cho phép GladOffice khi tường lửa hệ thống hỏi hoặc trong cài đặt tường lửa.',
   'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
@@ -3613,39 +3613,38 @@ export default {
     'Phiên điều khiển từ xa đã kết thúc. Hãy quét mã trên máy tính để kết nối lại.',
   'Another phone is the remote. Choose “New code” on the computer to use this one.':
     'Một điện thoại khác đang điều khiển. Chọn “Tạo mã mới” trên máy tính để dùng điện thoại này.',
-  Scan: 'Scan',
-  'Uncovered by the bright bar of a scanner.': 'Uncovered by the bright bar of a scanner.',
-  'Brush writing': 'Brush writing',
-  'Written word by word with a dry brush.': 'Written word by word with a dry brush.',
-  'Contour rise': 'Contour rise',
+  Scan: 'Quét',
+  'Uncovered by the bright bar of a scanner.': 'Hiện ra nhờ vạch sáng của máy quét.',
+  'Brush writing': 'Viết bút lông',
+  'Written word by word with a dry brush.': 'Viết từng từ một bằng bút lông khô.',
+  'Contour rise': 'Đường đồng mức dâng',
   'Contours appear one above another, the lowest first.':
-    'Contours appear one above another, the lowest first.',
-  'Gate weave': 'Gate weave',
-  'Weaves and flickers like film in a projector.': 'Weaves and flickers like film in a projector.',
-  'Neon hum': 'Neon hum',
+    'Các đường đồng mức lần lượt xuất hiện chồng lên nhau, thấp nhất trước.',
+  'Gate weave': 'Rung phim',
+  'Weaves and flickers like film in a projector.': 'Rung và nhấp nháy như phim trong máy chiếu.',
+  'Neon hum': 'Ánh neon',
   'Glows softly like a lit tube, with a rare flicker.':
-    'Glows softly like a lit tube, with a rare flicker.',
-  'Rack focus': 'Rack focus',
-  'The focus pulls from the far layer to the page.':
-    'The focus pulls from the far layer to the page.',
-  'Neon grid': 'Neon grid',
-  'Whole text': 'Whole text',
-  'Line by line': 'Line by line',
-  'Word by word': 'Word by word',
-  'Convert to outlines': 'Convert to outlines',
-  'The text is a shape now.': 'The text is a shape now.',
+    'Tỏa sáng dịu như đèn ống, thỉnh thoảng nhấp nháy.',
+  'Rack focus': 'Chuyển tiêu điểm',
+  'The focus pulls from the far layer to the page.': 'Tiêu điểm chuyển từ lớp ở xa sang trang.',
+  'Neon grid': 'Lưới neon',
+  'Whole text': 'Toàn bộ văn bản',
+  'Line by line': 'Từng dòng',
+  'Word by word': 'Từng từ',
+  'Convert to outlines': 'Chuyển thành đường viền',
+  'The text is a shape now.': 'Văn bản giờ đã là hình.',
   'This text stays text: its font or its formatting cannot be converted to outlines.':
-    'This text stays text: its font or its formatting cannot be converted to outlines.',
-  'Record the screen': 'Record the screen',
+    'Văn bản này vẫn là văn bản: không thể chuyển phông chữ hoặc định dạng của nó thành đường viền.',
+  'Record the screen': 'Quay màn hình',
   'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.',
-  Microphone: 'Microphone',
-  'Zoom in where things happen': 'Zoom in where things happen',
-  'This browser could not record the screen.': 'This browser could not record the screen.',
+    'Màn hình, cửa sổ hoặc tab bạn chia sẻ sẽ thành một cảnh trong video này, dài tối đa 10 phút. Không có gì rời khỏi thiết bị này.',
+  Microphone: 'Micrô',
+  'Zoom in where things happen': 'Phóng to nơi có thao tác',
+  'This browser could not record the screen.': 'Trình duyệt này không quay được màn hình.',
   'Nothing to zoom in on was found in the recording.':
-    'Nothing to zoom in on was found in the recording.',
+    'Không tìm thấy chỗ nào cần phóng to trong bản quay.',
   'Zooms were added where things happen in the recording.':
-    'Zooms were added where things happen in the recording.',
+    'Đã thêm hiệu ứng phóng to tại nơi có thao tác trong bản quay.',
   'Use a logo…': 'Dùng logo…',
   'From the logo': 'Từ logo',
   'Gives the design the colors of a logo and puts the logo in place of the brand’s name':
@@ -3657,4 +3656,17 @@ export default {
   'Places left as they were, because the logo would not show there: {count}.':
     'Đã giữ nguyên {count} vị trí vì logo sẽ không hiển thị ở đó.',
   'The logo could not be applied.': 'Không thể áp dụng logo.',
+  'Make an infographic': 'Tạo đồ họa thông tin',
+  'Figures|infographic': 'Số liệu',
+  'Cards|infographic': 'Thẻ',
+  'No infographic suits this table.': 'Không có đồ họa thông tin nào phù hợp với bảng này.',
+  'Photos to pages…': 'Ảnh thành các trang…',
+  'Photos and music to video…': 'Ảnh và nhạc thành video…',
+  'Pages with the photos as large as they fit, in colors from the photos':
+    'Các trang với ảnh lớn nhất có thể, dùng màu lấy từ ảnh',
+  'Scenes cut on the beat of the music, in colors from the photos':
+    'Cảnh chuyển theo nhịp nhạc, dùng màu lấy từ ảnh',
+  'Choose at most {count} photos at a time.': 'Chọn tối đa {count} ảnh mỗi lần.',
+  'No steady beat was heard in the music, so the photos change at even times.':
+    'Không nghe thấy nhịp đều trong nhạc, nên ảnh đổi theo khoảng thời gian bằng nhau.',
 } satisfies Record<keyof typeof en, string>

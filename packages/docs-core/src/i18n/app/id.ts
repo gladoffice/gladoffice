@@ -98,7 +98,7 @@ export const id = {
   appPrintRangeCustom: 'Rentang kustom',
   appPrintRangeHint: 'mis. 1,3,5-8',
   appPrintRangeError: 'Masukkan halaman dari 1 sampai {n}, mis. 1,3,5-8',
-  appPrintPageCount: '{n} halaman',
+  appPrintPageCount: '{n, plural, other {# halaman}}',
   appPrintRendering: 'Membuat pratinjau…',
   appPrintFailed: 'Gagal mencetak: {error}',
   appPrintPrevPage: 'Halaman sebelumnya',
@@ -487,7 +487,7 @@ export const id = {
   appGoToNext: 'Berikutnya',
   appPaginationPreview: 'Pratinjau Paginasi',
   appPvCommented: 'Diberi komentar',
-  appTotalPagesN: '{n} halaman',
+  appTotalPagesN: '{n, plural, other {# halaman}}',
   appPvHint: 'Cuplikan hanya baca; buka kembali setelah mengedit · Esc untuk menutup',
   appPvExportTip:
     'Mengekspor halaman demi halaman sesuai pratinjau; header, footer, dan nomor halaman sama dengan yang terlihat',

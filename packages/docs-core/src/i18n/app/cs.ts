@@ -96,7 +96,8 @@ export const cs = {
   appPrintRangeCustom: 'Vlastní rozsah',
   appPrintRangeHint: 'např. 1,3,5-8',
   appPrintRangeError: 'Zadejte stránky od 1 do {n}, např. 1,3,5-8',
-  appPrintPageCount: 'Stránek: {n}',
+  appPrintPageCount:
+    '{n, plural, one {# stránka} few {# stránky} many {# stránky} other {# stránek}}',
   appPrintRendering: 'Generování náhledu…',
   appPrintFailed: 'Tisk se nezdařil: {error}',
   appPrintPrevPage: 'Předchozí stránka',
@@ -485,7 +486,7 @@ export const cs = {
   appGoToNext: 'Další',
   appPaginationPreview: 'Náhled stránkování',
   appPvCommented: 'S komentářem',
-  appTotalPagesN: 'Stránek: {n}',
+  appTotalPagesN: '{n, plural, one {# stránka} few {# stránky} many {# stránky} other {# stránek}}',
   appPvHint: 'Snímek jen pro čtení; po úpravách znovu otevřete · Esc zavře',
   appPvExportTip:
     'Exportuje stránku po stránce podle náhledu; záhlaví, zápatí a čísla stránek odpovídají tomu, co vidíte',

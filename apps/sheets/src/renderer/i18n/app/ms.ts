@@ -378,7 +378,7 @@ export const ms = {
   appPictureBadType: 'Hanya imej PNG, JPEG atau GIF disokong.',
   appPictureInserted: 'Imej disisipkan — ditulis ke dalam fail semasa disimpan (⌘S).',
   appSheetTooLargeForLines:
-    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
+    'Helaian ini terlalu besar untuk disimpan selepas baris, lajur atau sel disisipkan, dipadamkan, dialihkan, diisih atau digabungkan. Suntingan sel boleh disimpan. Buat perubahan ini dalam Excel atau dalam fail yang lebih kecil.',
   appTableNeedsRows: 'Jadual memerlukan baris pengepala serta sekurang-kurangnya satu baris data.',
   appTableTotalsRow: 'Baris jumlah dalam jadual tidak boleh dipadam atau dipindahkan.',
   appTableMoveAcrossSheets:
@@ -529,7 +529,7 @@ export const ms = {
   appOpened: '{name} dibuka — suntingan sel disimpan semula dengan ⌘S.',
   appOpenFailed: 'Tidak dapat membuka buku kerja.',
   appOpenedUnsavable:
-    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
+    'GladOffice tidak dapat menyimpan sel yang diubah dalam buku kerja ini kerana failnya rosak atau dibina dengan cara luar biasa. Bukanya dalam Excel, simpan sebagai salinan baharu, dan bekerja pada salinan itu.',
   appCsvCut:
     'Hanya sebahagian fail ini dibuka: satu helaian boleh memuatkan maksimum 1,048,576 baris dan 16,384 lajur.',
   appGladsheetInvalid: 'Hamparan GladOffice ini tidak dapat dibaca: {details}',
@@ -1165,13 +1165,13 @@ export const ms = {
   appGroupProofing: 'Pembacaan Pruf',
   appWorkbookStatsLabel: 'Statistik Buku Kerja',
   appSheetsCellsFormulas: 'Helaian, sel, formula',
-  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibility: 'Semak Kebolehcapaian',
   appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+    'Cari perkara yang menghalang pembaca yang mendengar buku kerja atau kurang dapat melihatnya',
   appTranslate: 'Terjemah',
   appGroupLanguage: 'Bahasa',
   appTranslateTitle: 'Terjemah pilihan dengan AI',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: 'Terjemah dokumen…',
   appNewCommentDetail: 'Tambah atau edit',
   appDeleteLabel: 'Padam',
   appNoteAtSelection: 'Nota pada pilihan',

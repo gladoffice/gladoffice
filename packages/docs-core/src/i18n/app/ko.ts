@@ -102,7 +102,7 @@ export const ko = {
   appPrintRangeCustom: '사용자 지정 범위',
   appPrintRangeHint: '예: 1,3,5-8',
   appPrintRangeError: '1에서 {n} 사이의 페이지를 입력하세요(예: 1,3,5-8)',
-  appPrintPageCount: '총 {n}페이지',
+  appPrintPageCount: '{n, plural, other {총 #페이지}}',
   appPrintRendering: '미리 보기 생성 중…',
   appPrintFailed: '인쇄 실패: {error}',
   appPrintPrevPage: '이전 페이지',
@@ -509,7 +509,7 @@ export const ko = {
   // Pagination preview
   appPaginationPreview: '페이지 미리 보기',
   appPvCommented: '메모',
-  appTotalPagesN: '전체 {n}페이지',
+  appTotalPagesN: '{n, plural, other {전체 #페이지}}',
   appPvHint: '읽기 전용 스냅숏입니다. 편집 후 다시 여세요 · Esc로 닫기',
   appPvExportTip:
     '미리 보기 그대로 페이지 단위로 내보냅니다. 머리글/바닥글과 페이지 번호가 화면과 일치합니다',

@@ -75,7 +75,7 @@ export default {
   partlyUndone: 'Částečně vráceno zpět',
   confirmUnchecked: 'Editor nemohl zkontrolovat, co by tato akce změnila.',
   confirmChangePicture:
-    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
+    'Odeslat obrázek nebo část kolem výběru vašemu poskytovateli AI, který ho změní a naúčtuje vám to: „{name}“',
   confirmGeneratePicture:
     'Váš poskytovatel AI vám naúčtuje poplatek za vytvoření obrázku podle zadání „{name}“',
   confirmUseOtherTab: 'Číst a měnit jinou kartu: „{name}“',
@@ -139,6 +139,7 @@ export default {
   listenAfter: 'Po',
   listenKeep: 'Ponechat',
   listenDiscard: 'Zahodit',
-  phaseWaiting: 'The provider’s rate limit was reached. Trying again after {seconds} s…',
-  rateLimitWait: 'The provider’s rate limit was reached. It takes requests again in {minutes} min.',
+  phaseWaiting: 'Byl dosažen limit požadavků poskytovatele. Nový pokus za {seconds} s…',
+  rateLimitWait:
+    'Byl dosažen limit požadavků poskytovatele. Další požadavky přijme za {minutes} min.',
 } satisfies AgentPanelStrings

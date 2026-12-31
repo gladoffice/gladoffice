@@ -391,7 +391,7 @@ export const ru = {
   appPictureBadType: 'Поддерживаются только изображения PNG, JPEG или GIF.',
   appPictureInserted: 'Изображение вставлено — записывается в файл при сохранении (⌘S).',
   appSheetTooLargeForLines:
-    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
+    'Этот лист слишком велик для сохранения после вставки, удаления, перемещения, сортировки или объединения строк, столбцов или ячеек. Изменения в ячейках сохранить можно. Внесите это изменение в Excel или в файле меньшего размера.',
   appTableNeedsRows: 'Таблице нужна строка заголовков плюс хотя бы одна строка данных.',
   appTableTotalsRow: 'Строку итогов таблицы нельзя удалить или переместить.',
   appTableMoveAcrossSheets:
@@ -544,7 +544,7 @@ export const ru = {
   appOpened: '{name} открыт — изменения ячеек сохраняются обратно с помощью ⌘S.',
   appOpenFailed: 'Не удаётся открыть книгу.',
   appOpenedUnsavable:
-    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
+    'GladOffice не может сохранить изменённые ячейки в этой книге, так как её файл повреждён или устроен необычно. Откройте его в Excel, сохраните как новую копию и работайте с ней.',
   appCsvCut: 'Открыта только часть файла: лист вмещает не более 1 048 576 строк и 16 384 столбцов.',
   appGladsheetInvalid: 'Не удалось прочитать книгу GladOffice: {details}',
   appGladsheetNewer:
@@ -1184,13 +1184,12 @@ export const ru = {
   appGroupProofing: 'Правописание',
   appWorkbookStatsLabel: 'Статистика книги',
   appSheetsCellsFormulas: 'Листы, ячейки, формулы',
-  appCheckAccessibility: 'Check Accessibility',
-  appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+  appCheckAccessibility: 'Проверить доступность',
+  appCheckAccessibilityDetail: 'Найти, что мешает тем, кто слушает книгу или плохо её видит',
   appTranslate: 'Перевод',
   appGroupLanguage: 'Язык',
   appTranslateTitle: 'Перевести выделение с помощью ИИ',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: 'Перевести документ…',
   appNewCommentDetail: 'Добавить или изменить',
   appDeleteLabel: 'Удалить',
   appNoteAtSelection: 'Заметка в выделении',

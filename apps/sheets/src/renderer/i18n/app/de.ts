@@ -405,7 +405,7 @@ export const de = {
   appPictureBadType: 'Nur PNG-, JPEG- oder GIF-Bilder werden unterstützt.',
   appPictureInserted: 'Bild eingefügt — wird beim Speichern in die Datei geschrieben (⌘S).',
   appSheetTooLargeForLines:
-    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
+    'Dieses Blatt ist zu groß, um es zu speichern, nachdem Zeilen, Spalten oder Zellen eingefügt, gelöscht, verschoben, sortiert oder verbunden wurden. Änderungen am Zellinhalt lassen sich speichern. Nehmen Sie diese Änderung in Excel oder in einer kleineren Datei vor.',
   appTableNeedsRows: 'Eine Tabelle benötigt eine Kopfzeile plus mindestens eine Datenzeile.',
   appTableTotalsRow: 'Die Ergebniszeile einer Tabelle kann nicht gelöscht oder verschoben werden.',
   appTableMoveAcrossSheets:
@@ -568,7 +568,7 @@ export const de = {
   appOpened: '{name} geöffnet — Zellbearbeitungen werden mit ⌘S zurückgespeichert.',
   appOpenFailed: 'Die Arbeitsmappe kann nicht geöffnet werden.',
   appOpenedUnsavable:
-    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
+    'GladOffice kann geänderte Zellen in dieser Arbeitsmappe nicht speichern, weil ihre Datei beschädigt oder ungewöhnlich aufgebaut ist. Öffnen Sie sie in Excel, speichern Sie sie als neue Kopie und arbeiten Sie mit dieser Kopie.',
   appCsvCut:
     'Nur ein Teil dieser Datei wurde geöffnet: Ein Blatt fasst höchstens 1.048.576 Zeilen und 16.384 Spalten.',
   appGladsheetInvalid: 'Diese GladOffice-Arbeitsmappe kann nicht gelesen werden: {details}',
@@ -1213,13 +1213,13 @@ export const de = {
   appGroupProofing: 'Rechtschreibung',
   appWorkbookStatsLabel: 'Arbeitsmappenstatistiken',
   appSheetsCellsFormulas: 'Blätter, Zellen, Formeln',
-  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibility: 'Barrierefreiheit prüfen',
   appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+    'Finden, was Leser behindert, die die Arbeitsmappe nur hören oder wenig davon sehen',
   appTranslate: 'Übersetzen',
   appGroupLanguage: 'Sprache',
   appTranslateTitle: 'Auswahl mit KI übersetzen',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: 'Dokument übersetzen…',
   appNewCommentDetail: 'Hinzufügen oder bearbeiten',
   appDeleteLabel: 'Löschen',
   appNoteAtSelection: 'Notiz an der Auswahl',

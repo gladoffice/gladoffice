@@ -99,7 +99,8 @@ export const ru = {
   appPrintRangeCustom: 'Настраиваемый диапазон',
   appPrintRangeHint: 'напр. 1,3,5-8',
   appPrintRangeError: 'Введите страницы от 1 до {n}, напр. 1,3,5-8',
-  appPrintPageCount: 'Страниц: {n}',
+  appPrintPageCount:
+    '{n, plural, one {# страница} few {# страницы} many {# страниц} other {# страницы}}',
   appPrintRendering: 'Создание предварительного просмотра…',
   appPrintFailed: 'Сбой печати: {error}',
   appPrintPrevPage: 'Предыдущая страница',
@@ -492,7 +493,8 @@ export const ru = {
   appGoToNext: 'Далее',
   appPaginationPreview: 'Предварительный просмотр страниц',
   appPvCommented: 'Примечание',
-  appTotalPagesN: 'Всего страниц: {n}',
+  appTotalPagesN:
+    '{n, plural, one {# страница} few {# страницы} many {# страниц} other {# страницы}}',
   appPvHint: 'Снимок только для чтения; после правки откройте заново · Esc — закрыть',
   appPvExportTip:
     'Экспорт постранично, как в предварительном просмотре; колонтитулы и номера страниц соответствуют отображению',

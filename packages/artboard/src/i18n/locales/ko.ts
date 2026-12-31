@@ -845,9 +845,9 @@ export default {
   Letter: '레터',
   'Black and white': '흑백',
   'Print hidden slides': '숨겨진 슬라이드 인쇄',
-  'As video clips: {list}': 'As video clips: {list}',
+  'As video clips: {list}': '동영상 클립으로 넣는 항목: {list}',
   'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.':
-    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.',
+    'PowerPoint의 클릭으로는 이 애니메이션을 모두 보여 줄 수 없습니다. 클립은 애니메이션을 그대로 재생하지만, PowerPoint에서 해당 슬라이드의 내용은 편집할 수 없고 링크와 클릭 트리거가 작동하지 않으며 파일이 10초당 약 1 MB씩 커집니다.',
   'Include hidden slides': '숨겨진 슬라이드 포함',
   'Frame slides': '슬라이드 테두리',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
@@ -996,7 +996,7 @@ export default {
   Sound: '소리',
   'Play sound': '소리 재생',
   '{name} (from the file)': '{name} (파일에서 가져옴)',
-  'From a .gladsound file…': 'From a .gladsound file…',
+  'From a .gladsound file…': '.gladsound 파일에서…',
   'Mute sounds': '소리 끄기',
   'By {author}': '제작: {author}',
   'Applause|sound': '박수',
@@ -1185,15 +1185,15 @@ export default {
   'Flowchart, left to right': '순서도, 왼쪽에서 오른쪽으로',
   Diagram: '다이어그램',
   'Kind of step': '단계 유형',
-  'Collapse branch': 'Collapse branch',
-  'Open branch': 'Open branch',
+  'Collapse branch': '분기 접기',
+  'Open branch': '분기 펼치기',
   Decision: '판단',
   'Outline…': '개요…',
   'Mermaid flowchart or mindmap text works here too.':
-    'Mermaid flowchart or mindmap text works here too.',
-  'Left out of the Mermaid text:': 'Left out of the Mermaid text:',
-  'Copy as Mermaid': 'Copy as Mermaid',
-  Copied: 'Copied',
+    'Mermaid 순서도나 마인드맵 텍스트도 여기에 사용할 수 있습니다.',
+  'Left out of the Mermaid text:': 'Mermaid 텍스트에서 제외된 항목:',
+  'Copy as Mermaid': 'Mermaid로 복사',
+  Copied: '복사됨',
   'One text a line. Two spaces before a line put it below the line above.':
     '한 줄에 텍스트 하나를 입력하세요. 줄 앞에 공백 두 칸을 넣으면 바로 위 항목의 하위 항목이 됩니다.',
   'One step a line; two spaces before a line make it an answer of the decision above. (Text) is a start or an end, a line that ends in ? is a decision, [Yes] before a text labels the arrow to it, and -> Text after it draws an arrow to that step.':
@@ -1234,8 +1234,8 @@ export default {
   'Record slide {n} again': '{n}번 슬라이드 다시 녹화',
   'Camera picture': '카메라 영상',
   'Remove camera picture': '카메라 영상 제거',
-  'Times of the clicks': 'Times of the clicks',
-  'Order of the slides': 'Order of the slides',
+  'Times of the clicks': '클릭 시점',
+  'Order of the slides': '슬라이드 순서',
   'Hide on slide {n}': '{n}번 슬라이드에서 숨기기',
   'Small|camera picture': '작게',
   'Medium|camera picture': '보통',
@@ -3002,7 +3002,7 @@ export default {
   'Brush size': '브러시 크기',
   'Fill|Living Photo mask tool': '채우기',
   'Freeze subject': '피사체 고정',
-  'Select in the image editor…': 'Select in the image editor…',
+  'Select in the image editor…': '이미지 편집기에서 선택…',
   'Downloading the subject model… {percent}%': '피사체 인식 모델 다운로드 중… {percent}%',
   'Horizon and sun': '수평선과 태양',
   'Drag the horizon line on the picture; click to place the sun, drag to move it.':
@@ -3546,7 +3546,7 @@ export default {
     '슬라이드는 정해진 시간에 따라 재생되며, 각 일시 정지 지점에서 클릭을 기다립니다.',
   // ── Check design (docs/spec/editors/design-editing.md)
   'Check design': '디자인 검사',
-  'Check accessibility': 'Check accessibility',
+  'Check accessibility': '접근성 검사',
   'Checking…': '검사 중…',
   'No problems found': '발견된 문제 없음',
   'The design could not be checked': '디자인을 검사할 수 없습니다',
@@ -3579,7 +3579,7 @@ export default {
   'The folded preview could not be made.': '접기 미리 보기를 만들 수 없습니다.',
   // ── phone remote (docs/spec/phone-remote.md)
   'Phone remote': '휴대폰 리모컨',
-  'Touch the slide to point at it.': 'Touch the slide to point at it.',
+  'Touch the slide to point at it.': '가리키려면 슬라이드를 터치하세요.',
   'Phone connected': '휴대폰 연결됨',
   'New code': '새 코드',
   Network: '네트워크',
@@ -3588,9 +3588,9 @@ export default {
   'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
     '같은 네트워크에 연결된 휴대폰으로 코드를 스캔하거나 휴대폰 브라우저에 주소를 입력하세요. 휴대폰에서 슬라이드를 넘기고 발표자 노트를 볼 수 있습니다.',
   'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.':
-    'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.',
+    '연결하는 휴대폰과 이 네트워크를 감시할 수 있는 사람은 숨긴 슬라이드를 포함한 모든 슬라이드를 보고 노트를 읽을 수 있습니다. 신뢰할 수 있는 네트워크를 사용하세요.',
   'The audience sees this code too: the first phone that scans it becomes the remote.':
-    'The audience sees this code too: the first phone that scans it becomes the remote.',
+    '청중에게도 이 코드가 보입니다. 가장 먼저 스캔하는 휴대폰이 리모컨이 됩니다.',
   'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
     '휴대폰이 연결되지 않으면 시스템 방화벽 알림이나 설정에서 GladOffice를 허용하세요.',
   'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
@@ -3604,39 +3604,36 @@ export default {
     '리모컨 연결이 종료되었습니다. 다시 연결하려면 컴퓨터에 표시된 코드를 스캔하세요.',
   'Another phone is the remote. Choose “New code” on the computer to use this one.':
     '다른 휴대폰이 리모컨으로 연결되어 있습니다. 이 휴대폰을 사용하려면 컴퓨터에서 “새 코드”를 선택하세요.',
-  Scan: 'Scan',
-  'Uncovered by the bright bar of a scanner.': 'Uncovered by the bright bar of a scanner.',
-  'Brush writing': 'Brush writing',
-  'Written word by word with a dry brush.': 'Written word by word with a dry brush.',
-  'Contour rise': 'Contour rise',
-  'Contours appear one above another, the lowest first.':
-    'Contours appear one above another, the lowest first.',
-  'Gate weave': 'Gate weave',
-  'Weaves and flickers like film in a projector.': 'Weaves and flickers like film in a projector.',
-  'Neon hum': 'Neon hum',
+  Scan: '스캔',
+  'Uncovered by the bright bar of a scanner.': '스캐너의 밝은 막대가 지나가며 드러납니다.',
+  'Brush writing': '붓글씨',
+  'Written word by word with a dry brush.': '마른 붓으로 한 단어씩 씁니다.',
+  'Contour rise': '등고선 솟아오르기',
+  'Contours appear one above another, the lowest first.': '등고선이 낮은 것부터 차례로 나타납니다.',
+  'Gate weave': '필름 흔들림',
+  'Weaves and flickers like film in a projector.': '영사기 속 필름처럼 흔들리고 깜박입니다.',
+  'Neon hum': '네온 발광',
   'Glows softly like a lit tube, with a rare flicker.':
-    'Glows softly like a lit tube, with a rare flicker.',
-  'Rack focus': 'Rack focus',
-  'The focus pulls from the far layer to the page.':
-    'The focus pulls from the far layer to the page.',
-  'Neon grid': 'Neon grid',
-  'Whole text': 'Whole text',
-  'Line by line': 'Line by line',
-  'Word by word': 'Word by word',
-  'Convert to outlines': 'Convert to outlines',
-  'The text is a shape now.': 'The text is a shape now.',
+    '켜진 네온관처럼 은은하게 빛나며 가끔 깜박입니다.',
+  'Rack focus': '초점 이동',
+  'The focus pulls from the far layer to the page.': '초점이 뒤쪽 레이어에서 페이지로 옮겨집니다.',
+  'Neon grid': '네온 그리드',
+  'Whole text': '전체 텍스트',
+  'Line by line': '줄 단위',
+  'Word by word': '단어 단위',
+  'Convert to outlines': '윤곽선으로 변환',
+  'The text is a shape now.': '이제 텍스트가 도형이 되었습니다.',
   'This text stays text: its font or its formatting cannot be converted to outlines.':
-    'This text stays text: its font or its formatting cannot be converted to outlines.',
-  'Record the screen': 'Record the screen',
+    '이 텍스트는 텍스트로 유지됩니다. 글꼴 또는 서식을 윤곽선으로 변환할 수 없습니다.',
+  'Record the screen': '화면 녹화',
   'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.',
-  Microphone: 'Microphone',
-  'Zoom in where things happen': 'Zoom in where things happen',
-  'This browser could not record the screen.': 'This browser could not record the screen.',
-  'Nothing to zoom in on was found in the recording.':
-    'Nothing to zoom in on was found in the recording.',
+    '공유하는 화면, 창 또는 탭이 이 동영상의 장면이 됩니다(최대 10분). 어떤 것도 기기 밖으로 나가지 않습니다.',
+  Microphone: '마이크',
+  'Zoom in where things happen': '작업이 있는 곳 확대',
+  'This browser could not record the screen.': '이 브라우저에서 화면을 녹화할 수 없습니다.',
+  'Nothing to zoom in on was found in the recording.': '녹화에서 확대할 부분을 찾지 못했습니다.',
   'Zooms were added where things happen in the recording.':
-    'Zooms were added where things happen in the recording.',
+    '녹화에서 작업이 있는 곳에 확대 효과를 추가했습니다.',
   'Use a logo…': '로고 사용…',
   'From the logo': '로고에서 가져옴',
   'Gives the design the colors of a logo and puts the logo in place of the brand’s name':
@@ -3648,4 +3645,17 @@ export default {
   'Places left as they were, because the logo would not show there: {count}.':
     '로고를 표시할 수 없어 그대로 둔 위치는 {count}곳입니다.',
   'The logo could not be applied.': '로고를 적용할 수 없습니다.',
+  'Make an infographic': '인포그래픽 만들기',
+  'Figures|infographic': '수치',
+  'Cards|infographic': '카드',
+  'No infographic suits this table.': '이 표에 맞는 인포그래픽이 없습니다.',
+  'Photos to pages…': '사진으로 페이지 만들기…',
+  'Photos and music to video…': '사진과 음악으로 동영상 만들기…',
+  'Pages with the photos as large as they fit, in colors from the photos':
+    '사진을 최대한 크게 배치하고 사진의 색으로 꾸민 페이지',
+  'Scenes cut on the beat of the music, in colors from the photos':
+    '음악 비트에 맞춰 장면을 전환하고 사진의 색으로 구성',
+  'Choose at most {count} photos at a time.': '한 번에 최대 {count}장의 사진을 선택하세요.',
+  'No steady beat was heard in the music, so the photos change at even times.':
+    '음악에서 일정한 비트가 감지되지 않아 사진이 같은 간격으로 바뀝니다.',
 } satisfies Record<keyof typeof en, string>

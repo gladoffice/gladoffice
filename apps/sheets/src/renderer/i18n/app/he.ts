@@ -351,7 +351,7 @@ export const he = {
   appPictureBadType: 'נתמכות רק תמונות PNG, JPEG או GIF.',
   appPictureInserted: 'תמונה הוספה — נכתבת לקובץ בעת השמירה (⌘S).',
   appSheetTooLargeForLines:
-    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
+    'הגיליון הזה גדול מדי לשמירה לאחר הוספה, מחיקה, העברה, מיון או מיזוג של שורות, עמודות או תאים. אפשר לשמור עריכות בתאים. יש לבצע את השינוי הזה ב-Excel או בקובץ קטן יותר.',
   appTableNeedsRows: 'טבלה דורשת שורת כותרות ולפחות שורת נתונים אחת.',
   appTableTotalsRow: 'לא ניתן למחוק או להזיז את שורת הסיכום של טבלה.',
   appTableMoveAcrossSheets:
@@ -489,7 +489,7 @@ export const he = {
   appOpened: '{name} נפתח — עריכות תאים נשמרות חזרה עם ⌘S.',
   appOpenFailed: 'לא ניתן לפתוח את חוברת העבודה.',
   appOpenedUnsavable:
-    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
+    'GladOffice לא יכול לשמור תאים ששונו בחוברת העבודה הזו, כי הקובץ שלה פגום או בנוי באופן חריג. יש לפתוח אותה ב-Excel, לשמור כעותק חדש ולעבוד בעותק.',
   appCsvCut: 'רק חלק מהקובץ נפתח: גיליון יכול להכיל לכל היותר 1,048,576 שורות ו-16,384 עמודות.',
   appGladsheetInvalid: 'לא ניתן לקרוא את הגיליון האלקטרוני הזה של GladOffice: {details}',
   appGladsheetNewer:
@@ -1105,13 +1105,12 @@ export const he = {
   appGroupProofing: 'הגהה',
   appWorkbookStatsLabel: 'סטטיסטיקת חוברת עבודה',
   appSheetsCellsFormulas: 'גיליונות, תאים, נוסחאות',
-  appCheckAccessibility: 'Check Accessibility',
-  appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+  appCheckAccessibility: 'בדוק נגישות',
+  appCheckAccessibilityDetail: 'איתור מה שמקשה על מי ששומעים את חוברת העבודה או רואים ממנה מעט',
   appTranslate: 'תרגם',
   appGroupLanguage: 'שפה',
   appTranslateTitle: 'תרגום הבחירה עם AI',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: 'תרגם מסמך…',
   appNewCommentDetail: 'הוסף או ערוך',
   appDeleteLabel: 'מחק',
   appNoteAtSelection: 'הערה במיקום הבחירה',

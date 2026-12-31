@@ -101,7 +101,7 @@ export const ja = {
   appPrintRangeCustom: 'ユーザー設定の範囲',
   appPrintRangeHint: '例:1,3,5-8',
   appPrintRangeError: '1から{n}までのページを入力してください（例：1,3,5-8）',
-  appPrintPageCount: '全{n}ページ',
+  appPrintPageCount: '{n, plural, other {全#ページ}}',
   appPrintRendering: 'プレビューを生成しています…',
   appPrintFailed: '印刷に失敗しました: {error}',
   appPrintPrevPage: '前のページ',
@@ -510,7 +510,7 @@ export const ja = {
   // Pagination preview
   appPaginationPreview: 'ページ プレビュー',
   appPvCommented: 'コメント',
-  appTotalPagesN: '全{n}ページ',
+  appTotalPagesN: '{n, plural, other {全#ページ}}',
   appPvHint: '読み取り専用スナップショット。編集後は再度開いてください · Escで閉じる',
   appPvExportTip:
     'プレビューどおりにページ単位でエクスポートします。ヘッダー/フッターとページ番号は表示と一致します',

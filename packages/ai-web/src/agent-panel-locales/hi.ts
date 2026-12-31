@@ -75,7 +75,7 @@ export default {
   partlyUndone: 'आंशिक रूप से पूर्ववत किया गया',
   confirmUnchecked: 'संपादक यह जाँच नहीं सका कि यह कार्रवाई क्या बदलेगी।',
   confirmChangePicture:
-    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
+    'इमेज, या चयन के आसपास का हिस्सा, अपने AI सेवा प्रदाता को भेजें, जो उसे बदलेगा और शुल्क लेगा: “{name}”',
   confirmGeneratePicture: 'अपने AI सेवा प्रदाता से यह इमेज बनवाएँ (शुल्क लगेगा): “{name}”',
   confirmUseOtherTab: 'दूसरे टैब को पढ़ें और बदलें: “{name}”',
   attachmentHint:
@@ -139,6 +139,6 @@ export default {
   listenAfter: 'बाद में',
   listenKeep: 'रखें',
   listenDiscard: 'छोड़ें',
-  phaseWaiting: 'The provider’s rate limit was reached. Trying again after {seconds} s…',
-  rateLimitWait: 'The provider’s rate limit was reached. It takes requests again in {minutes} min.',
+  phaseWaiting: 'प्रदाता की दर सीमा पूरी हो गई। {seconds} से॰ बाद फिर कोशिश होगी…',
+  rateLimitWait: 'प्रदाता की दर सीमा पूरी हो गई। वह {minutes} मिनट में फिर अनुरोध लेगा।',
 } satisfies AgentPanelStrings

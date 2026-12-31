@@ -98,7 +98,7 @@ export const ms = {
   appPrintRangeCustom: 'Julat tersuai',
   appPrintRangeHint: 'cth. 1,3,5-8',
   appPrintRangeError: 'Masukkan halaman dari 1 hingga {n}, cth. 1,3,5-8',
-  appPrintPageCount: '{n} halaman',
+  appPrintPageCount: '{n, plural, other {# halaman}}',
   appPrintRendering: 'Menjana pratonton…',
   appPrintFailed: 'Cetakan gagal: {error}',
   appPrintPrevPage: 'Halaman sebelumnya',
@@ -488,7 +488,7 @@ export const ms = {
   appGoToNext: 'Seterusnya',
   appPaginationPreview: 'Pratonton Pembahagian Halaman',
   appPvCommented: 'Komen',
-  appTotalPagesN: '{n} halaman',
+  appTotalPagesN: '{n, plural, other {# halaman}}',
   appPvHint: 'Syot kilat baca sahaja; buka semula selepas menyunting · Esc untuk tutup',
   appPvExportTip:
     'Eksport halaman demi halaman seperti pratonton; pengepala, pengaki dan nombor halaman sepadan dengan yang dilihat',

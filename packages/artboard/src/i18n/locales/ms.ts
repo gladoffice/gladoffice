@@ -851,9 +851,9 @@ export default {
   Letter: 'Letter',
   'Black and white': 'Hitam putih',
   'Print hidden slides': 'Cetak slaid tersembunyi',
-  'As video clips: {list}': 'As video clips: {list}',
+  'As video clips: {list}': 'Sebagai klip video: {list}',
   'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.':
-    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.',
+    'Klik PowerPoint tidak dapat menunjukkan kesemua animasinya. Klip memainkannya sebagaimana adanya, tetapi dalam PowerPoint tiada apa-apa pada slaid ini yang boleh disunting, pautan dan pencetus kliknya tidak lagi berfungsi, dan saiz fail bertambah kira-kira 1 MB bagi setiap sepuluh saat.',
   'Include hidden slides': 'Sertakan slaid tersembunyi',
   'Frame slides': 'Bingkaikan slaid',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
@@ -1002,7 +1002,7 @@ export default {
   Sound: 'Bunyi',
   'Play sound': 'Mainkan bunyi',
   '{name} (from the file)': '{name} (daripada fail)',
-  'From a .gladsound file…': 'From a .gladsound file…',
+  'From a .gladsound file…': 'Daripada fail .gladsound…',
   'Mute sounds': 'Bisukan bunyi',
   'By {author}': 'Oleh {author}',
   'Applause|sound': 'Tepukan',
@@ -1191,15 +1191,15 @@ export default {
   'Flowchart, left to right': 'Carta alir, kiri ke kanan',
   Diagram: 'Rajah',
   'Kind of step': 'Jenis langkah',
-  'Collapse branch': 'Collapse branch',
-  'Open branch': 'Open branch',
+  'Collapse branch': 'Runtuhkan cabang',
+  'Open branch': 'Kembangkan cabang',
   Decision: 'Keputusan',
   'Outline…': 'Rangka…',
   'Mermaid flowchart or mindmap text works here too.':
-    'Mermaid flowchart or mindmap text works here too.',
-  'Left out of the Mermaid text:': 'Left out of the Mermaid text:',
-  'Copy as Mermaid': 'Copy as Mermaid',
-  Copied: 'Copied',
+    'Teks carta alir atau peta minda Mermaid juga boleh digunakan di sini.',
+  'Left out of the Mermaid text:': 'Tidak disertakan daripada teks Mermaid:',
+  'Copy as Mermaid': 'Salin sebagai Mermaid',
+  Copied: 'Disalin',
   'One text a line. Two spaces before a line put it below the line above.':
     'Satu teks setiap baris. Mulakan baris dengan dua ruang untuk menjadikannya cabang kepada baris di atas.',
   'One step a line; two spaces before a line make it an answer of the decision above. (Text) is a start or an end, a line that ends in ? is a decision, [Yes] before a text labels the arrow to it, and -> Text after it draws an arrow to that step.':
@@ -1240,8 +1240,8 @@ export default {
   'Record slide {n} again': 'Rakam semula slaid {n}',
   'Camera picture': 'Imej kamera',
   'Remove camera picture': 'Alih keluar imej kamera',
-  'Times of the clicks': 'Times of the clicks',
-  'Order of the slides': 'Order of the slides',
+  'Times of the clicks': 'Masa klik',
+  'Order of the slides': 'Tertib slaid',
   'Hide on slide {n}': 'Sembunyikan pada slaid {n}',
   'Small|camera picture': 'Kecil',
   'Medium|camera picture': 'Sederhana',
@@ -3049,7 +3049,7 @@ export default {
   'Brush size': 'Saiz berus',
   'Fill|Living Photo mask tool': 'Isi',
   'Freeze subject': 'Kekalkan subjek pegun',
-  'Select in the image editor…': 'Select in the image editor…',
+  'Select in the image editor…': 'Pilih dalam editor imej…',
   'Downloading the subject model… {percent}%': 'Memuat turun model pengesanan subjek… {percent}%',
   'Horizon and sun': 'Ufuk dan matahari',
   'Drag the horizon line on the picture; click to place the sun, drag to move it.':
@@ -3601,7 +3601,7 @@ export default {
     'Slaid dimainkan mengikut garis masa dan menunggu klik pada setiap titik jeda.',
   // ── Check design (docs/spec/editors/design-editing.md)
   'Check design': 'Semak reka bentuk',
-  'Check accessibility': 'Check accessibility',
+  'Check accessibility': 'Semak kebolehcapaian',
   'Checking…': 'Menyemak…',
   'No problems found': 'Tiada masalah ditemui',
   'The design could not be checked': 'Reka bentuk tidak dapat disemak',
@@ -3634,7 +3634,7 @@ export default {
   'The folded preview could not be made.': 'Pratonton lipatan tidak dapat dihasilkan.',
   // ── phone remote (docs/spec/phone-remote.md)
   'Phone remote': 'Kawalan jauh telefon',
-  'Touch the slide to point at it.': 'Touch the slide to point at it.',
+  'Touch the slide to point at it.': 'Sentuh slaid untuk menunjuk padanya.',
   'Phone connected': 'Telefon disambungkan',
   'New code': 'Kod baharu',
   Network: 'Rangkaian',
@@ -3643,9 +3643,9 @@ export default {
   'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
     'Imbas kod dengan telefon pada rangkaian yang sama atau taip alamat dalam pelayar telefon. Gunakan telefon untuk menukar slaid dan melihat nota anda.',
   'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.':
-    'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.',
+    'Telefon yang bersambung, dan sesiapa yang dapat memantau rangkaian ini, boleh melihat setiap slaid, termasuk yang tersembunyi, dan membaca nota anda. Gunakan rangkaian yang anda percayai.',
   'The audience sees this code too: the first phone that scans it becomes the remote.':
-    'The audience sees this code too: the first phone that scans it becomes the remote.',
+    'Penonton turut melihat kod ini: telefon pertama yang mengimbasnya menjadi alat kawalan jauh.',
   'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
     'Jika telefon tidak dapat bersambung, benarkan GladOffice apabila tembok api sistem meminta kebenaran atau melalui tetapan tembok api.',
   'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
@@ -3659,39 +3659,40 @@ export default {
     'Sesi kawalan jauh ini telah tamat. Imbas kod pada komputer untuk bersambung semula.',
   'Another phone is the remote. Choose “New code” on the computer to use this one.':
     'Telefon lain sedang digunakan sebagai alat kawalan jauh. Pilih “Kod baharu” pada komputer untuk menggunakan telefon ini.',
-  Scan: 'Scan',
-  'Uncovered by the bright bar of a scanner.': 'Uncovered by the bright bar of a scanner.',
-  'Brush writing': 'Brush writing',
-  'Written word by word with a dry brush.': 'Written word by word with a dry brush.',
-  'Contour rise': 'Contour rise',
+  Scan: 'Imbas',
+  'Uncovered by the bright bar of a scanner.': 'Didedahkan oleh jalur cahaya terang pengimbas.',
+  'Brush writing': 'Tulisan berus',
+  'Written word by word with a dry brush.': 'Ditulis sepatah demi sepatah dengan berus kering.',
+  'Contour rise': 'Garis kontur menaik',
   'Contours appear one above another, the lowest first.':
-    'Contours appear one above another, the lowest first.',
-  'Gate weave': 'Gate weave',
-  'Weaves and flickers like film in a projector.': 'Weaves and flickers like film in a projector.',
-  'Neon hum': 'Neon hum',
+    'Garis kontur muncul satu di atas yang lain, bermula dengan yang terendah.',
+  'Gate weave': 'Goyang filem',
+  'Weaves and flickers like film in a projector.':
+    'Bergoyang dan berkelip seperti filem dalam projektor.',
+  'Neon hum': 'Dengung neon',
   'Glows softly like a lit tube, with a rare flicker.':
-    'Glows softly like a lit tube, with a rare flicker.',
-  'Rack focus': 'Rack focus',
+    'Bercahaya lembut seperti tiub menyala, sekali-sekala berkelip.',
+  'Rack focus': 'Alih fokus',
   'The focus pulls from the far layer to the page.':
-    'The focus pulls from the far layer to the page.',
-  'Neon grid': 'Neon grid',
-  'Whole text': 'Whole text',
-  'Line by line': 'Line by line',
-  'Word by word': 'Word by word',
-  'Convert to outlines': 'Convert to outlines',
-  'The text is a shape now.': 'The text is a shape now.',
+    'Fokus beralih daripada lapisan jauh ke halaman.',
+  'Neon grid': 'Grid neon',
+  'Whole text': 'Seluruh teks',
+  'Line by line': 'Baris demi baris',
+  'Word by word': 'Perkataan demi perkataan',
+  'Convert to outlines': 'Tukar kepada garis luar',
+  'The text is a shape now.': 'Teks itu kini ialah bentuk.',
   'This text stays text: its font or its formatting cannot be converted to outlines.':
-    'This text stays text: its font or its formatting cannot be converted to outlines.',
-  'Record the screen': 'Record the screen',
+    'Teks ini kekal sebagai teks: fon atau pemformatannya tidak dapat ditukar kepada garis luar.',
+  'Record the screen': 'Rakam skrin',
   'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.',
-  Microphone: 'Microphone',
-  'Zoom in where things happen': 'Zoom in where things happen',
-  'This browser could not record the screen.': 'This browser could not record the screen.',
+    'Skrin, tetingkap atau tab yang anda kongsi menjadi babak video ini, paling lama 10 minit. Tiada apa-apa meninggalkan peranti ini.',
+  Microphone: 'Mikrofon',
+  'Zoom in where things happen': 'Zum masuk pada tempat sesuatu berlaku',
+  'This browser could not record the screen.': 'Pelayar ini tidak dapat merakam skrin.',
   'Nothing to zoom in on was found in the recording.':
-    'Nothing to zoom in on was found in the recording.',
+    'Tiada bahagian untuk dizum ditemukan dalam rakaman.',
   'Zooms were added where things happen in the recording.':
-    'Zooms were added where things happen in the recording.',
+    'Zum ditambahkan pada tempat sesuatu berlaku dalam rakaman.',
   'Use a logo…': 'Guna logo…',
   'From the logo': 'Daripada logo',
   'Gives the design the colors of a logo and puts the logo in place of the brand’s name':
@@ -3703,4 +3704,17 @@ export default {
   'Places left as they were, because the logo would not show there: {count}.':
     'Tempat yang dikekalkan kerana logo tidak akan kelihatan di situ: {count}.',
   'The logo could not be applied.': 'Logo tidak dapat digunakan.',
+  'Make an infographic': 'Buat infografik',
+  'Figures|infographic': 'Angka',
+  'Cards|infographic': 'Kad',
+  'No infographic suits this table.': 'Tiada infografik yang sesuai untuk jadual ini.',
+  'Photos to pages…': 'Foto kepada halaman…',
+  'Photos and music to video…': 'Foto dan muzik kepada video…',
+  'Pages with the photos as large as they fit, in colors from the photos':
+    'Halaman dengan foto sebesar yang muat, dalam warna daripada foto',
+  'Scenes cut on the beat of the music, in colors from the photos':
+    'Babak bertukar mengikut rentak muzik, dalam warna daripada foto',
+  'Choose at most {count} photos at a time.': 'Pilih paling banyak {count} foto pada satu masa.',
+  'No steady beat was heard in the music, so the photos change at even times.':
+    'Tiada rentak yang tetap kedengaran dalam muzik, jadi foto bertukar pada selang masa yang sama.',
 } satisfies Record<keyof typeof en, string>

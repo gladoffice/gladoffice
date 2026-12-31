@@ -381,7 +381,7 @@ export const hi = {
   appPictureBadType: 'केवल PNG, JPEG या GIF इमेज समर्थित हैं।',
   appPictureInserted: 'इमेज सम्मिलित की गई — सहेजने पर फ़ाइल में लिखी जाती है (⌘S)।',
   appSheetTooLargeForLines:
-    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
+    'पंक्तियाँ, कॉलम या सेल डालने, हटाने, खिसकाने, क्रमित करने या मर्ज करने के बाद यह शीट सहेजने के लिए बहुत बड़ी है। सेल के संपादन सहेजे जा सकते हैं। यह बदलाव Excel में या किसी छोटी फ़ाइल में करें।',
   appTableNeedsRows: 'तालिका के लिए एक शीर्ष पंक्ति और कम से कम एक डेटा पंक्ति चाहिए।',
   appTableTotalsRow: 'तालिका की कुल पंक्ति को हटाया या खिसकाया नहीं जा सकता।',
   appTableMoveAcrossSheets:
@@ -530,7 +530,7 @@ export const hi = {
   appOpened: '{name} खोला गया — सेल संपादन ⌘S से फ़ाइल में वापस सहेजे जाते हैं।',
   appOpenFailed: 'कार्यपुस्तिका खोली नहीं जा सकी।',
   appOpenedUnsavable:
-    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
+    'GladOffice इस वर्कबुक के बदले गए सेल नहीं सहेज सकता, क्योंकि इसकी फ़ाइल क्षतिग्रस्त है या असामान्य ढंग से बनी है। इसे Excel में खोलें, नई कॉपी के रूप में सहेजें और उस कॉपी में काम करें।',
   appCsvCut:
     'इस फ़ाइल का केवल एक हिस्सा खोला गया: एक शीट में अधिकतम 10,48,576 पंक्तियाँ और 16,384 स्तंभ हो सकते हैं।',
   appGladsheetInvalid: 'यह GladOffice स्प्रेडशीट पढ़ी नहीं जा सकी: {details}',
@@ -1167,13 +1167,13 @@ export const hi = {
   appGroupProofing: 'प्रूफ़िंग',
   appWorkbookStatsLabel: 'कार्यपुस्तिका सांख्यिकी',
   appSheetsCellsFormulas: 'शीट, सेल, सूत्र',
-  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibility: 'पहुँच क्षमता जाँचें',
   appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+    'वे चीज़ें खोजें जो वर्कबुक सुनने वालों या उसे कम देख पाने वालों के लिए रुकावट हैं',
   appTranslate: 'अनुवाद करें',
   appGroupLanguage: 'भाषा',
   appTranslateTitle: 'चयन का AI से अनुवाद करें',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: 'दस्तावेज़ का अनुवाद करें…',
   appNewCommentDetail: 'जोड़ें या संपादित करें',
   appDeleteLabel: 'हटाएँ',
   appNoteAtSelection: 'चयन पर नोट',

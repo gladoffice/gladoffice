@@ -362,7 +362,7 @@ export const th = {
   appPictureBadType: 'รองรับเฉพาะรูปภาพ PNG, JPEG หรือ GIF',
   appPictureInserted: 'แทรกรูปภาพแล้ว — จะเขียนลงไฟล์เมื่อบันทึก (⌘S)',
   appSheetTooLargeForLines:
-    'This sheet is too large to save after rows, columns or cells are inserted, deleted, moved, sorted or merged. Cell edits can be saved. Make this change in Excel or in a smaller file.',
+    'แผ่นงานนี้ใหญ่เกินกว่าจะบันทึกได้หลังจากแทรก ลบ ย้าย เรียงลำดับ หรือผสานแถว คอลัมน์ หรือเซลล์ การแก้ไขในเซลล์ยังบันทึกได้ โปรดทำการเปลี่ยนแปลงนี้ใน Excel หรือในไฟล์ที่เล็กกว่า',
   appTableNeedsRows: 'ตารางต้องมีแถวหัวเรื่องและข้อมูลอย่างน้อยหนึ่งแถว',
   appTableTotalsRow: 'ไม่สามารถลบหรือย้ายแถวผลรวมของตารางได้',
   appTableMoveAcrossSheets:
@@ -506,7 +506,7 @@ export const th = {
   appOpened: 'เปิด {name} แล้ว — การแก้ไขเซลล์บันทึกกลับด้วย ⌘S',
   appOpenFailed: 'เปิดสมุดงานไม่ได้',
   appOpenedUnsavable:
-    'GladOffice cannot save changed cells in this workbook, because its file is damaged or built in an unusual way. Open it in Excel, save it as a new copy, and work in that copy.',
+    'GladOffice บันทึกเซลล์ที่เปลี่ยนในเวิร์กบุ๊กนี้ไม่ได้ เนื่องจากไฟล์เสียหายหรือถูกสร้างด้วยวิธีที่ไม่ปกติ เปิดไฟล์ใน Excel บันทึกเป็นสำเนาใหม่ แล้วทำงานในสำเนานั้น',
   appCsvCut: 'เปิดไฟล์นี้เพียงบางส่วน: ชีตหนึ่งรองรับได้สูงสุด 1,048,576 แถวและ 16,384 คอลัมน์',
   appGladsheetInvalid: 'ไม่สามารถอ่านสเปรดชีต GladOffice นี้ได้: {details}',
   appGladsheetNewer:
@@ -1124,13 +1124,12 @@ export const th = {
   appGroupProofing: 'การพิสูจน์อักษร',
   appWorkbookStatsLabel: 'สถิติสมุดงาน',
   appSheetsCellsFormulas: 'แผ่นงาน เซลล์ สูตร',
-  appCheckAccessibility: 'Check Accessibility',
-  appCheckAccessibilityDetail:
-    'Find what keeps readers who hear the workbook or see little from it',
+  appCheckAccessibility: 'ตรวจสอบการช่วยสำหรับการเข้าถึง',
+  appCheckAccessibilityDetail: 'ค้นหาสิ่งที่เป็นอุปสรรคต่อผู้ที่ฟังเวิร์กบุ๊กหรือมองเห็นได้น้อย',
   appTranslate: 'แปล',
   appGroupLanguage: 'ภาษา',
   appTranslateTitle: 'แปลส่วนที่เลือกด้วย AI',
-  appTranslateDocument: 'Translate document…',
+  appTranslateDocument: 'แปลเอกสาร…',
   appNewCommentDetail: 'เพิ่มหรือแก้ไข',
   appDeleteLabel: 'ลบ',
   appNoteAtSelection: 'บันทึกย่อที่ตำแหน่งที่เลือก',

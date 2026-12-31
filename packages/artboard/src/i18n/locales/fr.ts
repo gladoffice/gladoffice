@@ -854,9 +854,9 @@ export default {
   Letter: 'Lettre US',
   'Black and white': 'Noir et blanc',
   'Print hidden slides': 'Imprimer les diapositives masquées',
-  'As video clips: {list}': 'As video clips: {list}',
+  'As video clips: {list}': 'En clips vidéo : {list}',
   'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.':
-    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.',
+    'Les clics de PowerPoint ne peuvent pas montrer toute leur animation. Des clips la lisent telle quelle, mais dans PowerPoint rien sur ces diapositives n’est modifiable, leurs liens et déclencheurs au clic ne fonctionnent plus, et le fichier grossit d’environ 1 Mo toutes les dix secondes.',
   'Include hidden slides': 'Inclure les diapositives masquées',
   'Frame slides': 'Encadrer les diapositives',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
@@ -1005,7 +1005,7 @@ export default {
   Sound: 'Son',
   'Play sound': 'Lire le son',
   '{name} (from the file)': '{name} (provenant du fichier)',
-  'From a .gladsound file…': 'From a .gladsound file…',
+  'From a .gladsound file…': 'Depuis un fichier .gladsound…',
   'Mute sounds': 'Couper les sons',
   'By {author}': 'Par {author}',
   'Applause|sound': 'Applaudissements',
@@ -1194,15 +1194,15 @@ export default {
   'Flowchart, left to right': 'Logigramme de gauche à droite',
   Diagram: 'Diagramme',
   'Kind of step': 'Type d’étape',
-  'Collapse branch': 'Collapse branch',
-  'Open branch': 'Open branch',
+  'Collapse branch': 'Réduire la branche',
+  'Open branch': 'Développer la branche',
   Decision: 'Décision',
   'Outline…': 'Plan…',
   'Mermaid flowchart or mindmap text works here too.':
-    'Mermaid flowchart or mindmap text works here too.',
-  'Left out of the Mermaid text:': 'Left out of the Mermaid text:',
-  'Copy as Mermaid': 'Copy as Mermaid',
-  Copied: 'Copied',
+    'Le texte d’un organigramme ou d’une carte mentale Mermaid fonctionne aussi ici.',
+  'Left out of the Mermaid text:': 'Omis du texte Mermaid :',
+  'Copy as Mermaid': 'Copier en Mermaid',
+  Copied: 'Copié',
   'One text a line. Two spaces before a line put it below the line above.':
     'Un texte par ligne. Ajoutez deux espaces en début de ligne pour la rattacher à la ligne précédente.',
   'One step a line; two spaces before a line make it an answer of the decision above. (Text) is a start or an end, a line that ends in ? is a decision, [Yes] before a text labels the arrow to it, and -> Text after it draws an arrow to that step.':
@@ -1244,8 +1244,8 @@ export default {
   'Record slide {n} again': 'Réenregistrer la diapositive {n}',
   'Camera picture': 'Image de la caméra',
   'Remove camera picture': 'Supprimer l’image de la caméra',
-  'Times of the clicks': 'Times of the clicks',
-  'Order of the slides': 'Order of the slides',
+  'Times of the clicks': 'Moments des clics',
+  'Order of the slides': 'Ordre des diapositives',
   'Hide on slide {n}': 'Masquer sur la diapositive {n}',
   'Small|camera picture': 'Petite',
   'Medium|camera picture': 'Moyenne',
@@ -3067,7 +3067,7 @@ export default {
   'Brush size': 'Taille du pinceau',
   'Fill|Living Photo mask tool': 'Remplir',
   'Freeze subject': 'Figer le sujet',
-  'Select in the image editor…': 'Select in the image editor…',
+  'Select in the image editor…': 'Sélectionner dans l’éditeur d’images…',
   'Downloading the subject model… {percent}%':
     'Téléchargement du modèle de détection du sujet… {percent} %',
   'Horizon and sun': 'Horizon et soleil',
@@ -3625,7 +3625,7 @@ export default {
     'La diapositive suit le minutage et attend un clic à chaque point de pause.',
   // ── Check design (docs/spec/editors/design-editing.md)
   'Check design': 'Vérifier le design',
-  'Check accessibility': 'Check accessibility',
+  'Check accessibility': 'Vérifier l’accessibilité',
   'Checking…': 'Vérification…',
   'No problems found': 'Aucun problème détecté',
   'The design could not be checked': 'Impossible de vérifier le design',
@@ -3659,7 +3659,7 @@ export default {
   'The folded preview could not be made.': 'Impossible de générer l’aperçu du pliage.',
   // ── phone remote (docs/spec/phone-remote.md)
   'Phone remote': 'Télécommande mobile',
-  'Touch the slide to point at it.': 'Touch the slide to point at it.',
+  'Touch the slide to point at it.': 'Touchez la diapositive pour la pointer.',
   'Phone connected': 'Téléphone connecté',
   'New code': 'Nouveau code',
   Network: 'Réseau',
@@ -3668,9 +3668,9 @@ export default {
   'Scan the code with a phone on the same network, or type the address into its browser. It turns the slides and shows your notes.':
     'Scannez le code avec un téléphone sur le même réseau ou saisissez l’adresse dans son navigateur. Vous pourrez faire défiler les diapositives et afficher vos notes sur le téléphone.',
   'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.':
-    'The phone that connects, and anyone who can watch this network, can see every slide, hidden ones too, and read your notes. Use a network you trust.',
+    'Le téléphone qui se connecte, et toute personne pouvant surveiller ce réseau, peut voir toutes les diapositives, même masquées, et lire vos notes. Utilisez un réseau de confiance.',
   'The audience sees this code too: the first phone that scans it becomes the remote.':
-    'The audience sees this code too: the first phone that scans it becomes the remote.',
+    'Le public voit aussi ce code : le premier téléphone qui le scanne devient la télécommande.',
   'If the phone cannot connect, allow GladOffice when the system’s firewall asks, or in its settings.':
     'Si le téléphone ne se connecte pas, autorisez GladOffice lorsque le pare-feu vous le demande, ou dans les paramètres du pare-feu.',
   'Work fully offline is on in Settings. Turn it off to use a phone as the remote.':
@@ -3684,39 +3684,40 @@ export default {
     'La session de télécommande est terminée. Scannez le code affiché sur l’ordinateur pour vous reconnecter.',
   'Another phone is the remote. Choose “New code” on the computer to use this one.':
     'Un autre téléphone sert de télécommande. Choisissez « Nouveau code » sur l’ordinateur pour utiliser celui-ci.',
-  Scan: 'Scan',
-  'Uncovered by the bright bar of a scanner.': 'Uncovered by the bright bar of a scanner.',
-  'Brush writing': 'Brush writing',
-  'Written word by word with a dry brush.': 'Written word by word with a dry brush.',
-  'Contour rise': 'Contour rise',
+  Scan: 'Effet scanner',
+  'Uncovered by the bright bar of a scanner.': 'Révélé par la barre lumineuse d’un scanner.',
+  'Brush writing': 'Écriture au pinceau',
+  'Written word by word with a dry brush.': 'Écrit mot à mot avec un pinceau sec.',
+  'Contour rise': 'Montée des courbes de niveau',
   'Contours appear one above another, the lowest first.':
-    'Contours appear one above another, the lowest first.',
-  'Gate weave': 'Gate weave',
-  'Weaves and flickers like film in a projector.': 'Weaves and flickers like film in a projector.',
-  'Neon hum': 'Neon hum',
+    'Les courbes de niveau apparaissent les unes au-dessus des autres, la plus basse en premier.',
+  'Gate weave': 'Tremblement de projection',
+  'Weaves and flickers like film in a projector.':
+    'Tremble et scintille comme un film dans un projecteur.',
+  'Neon hum': 'Vibration néon',
   'Glows softly like a lit tube, with a rare flicker.':
-    'Glows softly like a lit tube, with a rare flicker.',
-  'Rack focus': 'Rack focus',
+    'Luit doucement comme un tube allumé, avec un rare clignotement.',
+  'Rack focus': 'Bascule de point',
   'The focus pulls from the far layer to the page.':
-    'The focus pulls from the far layer to the page.',
-  'Neon grid': 'Neon grid',
-  'Whole text': 'Whole text',
-  'Line by line': 'Line by line',
-  'Word by word': 'Word by word',
-  'Convert to outlines': 'Convert to outlines',
-  'The text is a shape now.': 'The text is a shape now.',
+    'La mise au point passe du plan lointain à la page.',
+  'Neon grid': 'Grille néon',
+  'Whole text': 'Texte entier',
+  'Line by line': 'Ligne par ligne',
+  'Word by word': 'Mot par mot',
+  'Convert to outlines': 'Convertir en tracés',
+  'The text is a shape now.': 'Le texte est maintenant une forme.',
   'This text stays text: its font or its formatting cannot be converted to outlines.':
-    'This text stays text: its font or its formatting cannot be converted to outlines.',
-  'Record the screen': 'Record the screen',
+    'Ce texte reste du texte : sa police ou sa mise en forme ne peut pas être convertie en tracés.',
+  'Record the screen': 'Enregistrer l’écran',
   'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.':
-    'The screen, window or tab you share becomes a scene of this video, at most 10 minutes long. Nothing leaves this device.',
+    'L’écran, la fenêtre ou l’onglet que vous partagez devient une scène de cette vidéo, d’une durée maximale de 10 minutes. Rien ne quitte cet appareil.',
   Microphone: 'Microphone',
-  'Zoom in where things happen': 'Zoom in where things happen',
-  'This browser could not record the screen.': 'This browser could not record the screen.',
+  'Zoom in where things happen': 'Zoomer là où il se passe quelque chose',
+  'This browser could not record the screen.': 'Ce navigateur n’a pas pu enregistrer l’écran.',
   'Nothing to zoom in on was found in the recording.':
-    'Nothing to zoom in on was found in the recording.',
+    'Rien à agrandir n’a été trouvé dans l’enregistrement.',
   'Zooms were added where things happen in the recording.':
-    'Zooms were added where things happen in the recording.',
+    'Des zooms ont été ajoutés là où il se passe quelque chose dans l’enregistrement.',
   'Use a logo…': 'Utiliser un logo…',
   'From the logo': 'À partir du logo',
   'Gives the design the colors of a logo and puts the logo in place of the brand’s name':
@@ -3728,4 +3729,17 @@ export default {
   'Places left as they were, because the logo would not show there: {count}.':
     'Emplacements laissés tels quels car le logo n’y serait pas visible : {count}.',
   'The logo could not be applied.': 'Impossible d’appliquer le logo.',
+  'Make an infographic': 'Créer une infographie',
+  'Figures|infographic': 'Chiffres',
+  'Cards|infographic': 'Cartes',
+  'No infographic suits this table.': 'Aucune infographie ne convient à ce tableau.',
+  'Photos to pages…': 'Des photos en pages…',
+  'Photos and music to video…': 'Vidéo à partir de photos et de musique…',
+  'Pages with the photos as large as they fit, in colors from the photos':
+    'Des pages avec les photos aussi grandes que possible, aux couleurs tirées des photos',
+  'Scenes cut on the beat of the music, in colors from the photos':
+    'Des scènes coupées sur le rythme de la musique, aux couleurs tirées des photos',
+  'Choose at most {count} photos at a time.': 'Choisissez au maximum {count} photos à la fois.',
+  'No steady beat was heard in the music, so the photos change at even times.':
+    'Aucun rythme régulier n’a été détecté dans la musique : les photos changent donc à intervalles égaux.',
 } satisfies Record<keyof typeof en, string>
