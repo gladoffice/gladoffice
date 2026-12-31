@@ -253,7 +253,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
   - Design
     - [x] Keeping content: say when plain shapes of a hand-made page go with its design — done, docs/spec/template-semantics.md and samples.test.ts say it (2026-12-27)
     - [x] PDF export draws capitalize and lowercase text unchanged (pdf-text/src/words.ts) — done, e3ca649421
-    - [ ] Design videos keep their recording dates, and a location in its own track: decide whether to cut the dates too
+    - [x] Design videos keep their recording dates — done 2026-12-31: cut as the location is, docs/spec/office-hidden-data.md (a location in a track of its own stays)
     - [x] Design to PowerPoint keeps camera data (Inspect covers it): decide whether to take it out — done, 165ca4bf58: taken out
     - [x] A library picture chosen just before changing page may be dropped without a word when it arrives — done, late-picture.test.ts
     - [x] Video: the Music lane's picker says nothing when its code cannot load (video/audio/AddClipMenu.svelte) — done, dialog-load-failure.test.ts

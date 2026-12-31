@@ -95,8 +95,10 @@ A video in those design exports loses what the phone wrote beside the film too (
 `stripVideoMetadata`): the user data (`udta`, with `©xyz` and `loci`), the QuickTime keys
 (`meta`: `com.apple.quicktime.location.ISO6709`, the device, the title) and an XMP box become
 `free` boxes of zeros of the same length, so no offset moves and nothing is coded again. A track
-keeps its other user data. Not cut: the dates in the film's own headers (`mvhd`), and a location
-recorded as a track of its own, as action cameras do.
+keeps its other user data. The recording dates go too (decision 2026-12-31): the two in each header
+of the film, its tracks and their media (`mvhd`, `tkhd`, `mdhd`) become 0, the format's "not
+said", and a track's `©day` becomes a `free` box. Not cut: a location recorded as a track of its
+own, as action cameras do.
 
 ## Categories
 
