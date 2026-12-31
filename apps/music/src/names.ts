@@ -172,6 +172,8 @@ const INSTRUMENT_NAMES: Record<string, MusicKey> = Object.fromEntries(
       'sawLead',
       'supersaw',
       'choir',
+      'singer',
+      'singerHigh',
       'clap',
       'shaker',
       'toms',
