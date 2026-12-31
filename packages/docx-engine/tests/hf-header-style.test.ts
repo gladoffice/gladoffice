@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * A header or footer paragraph keeps its Header / Footer style through a save,
  * and a document that has no such style gets Word's built-in definition when
