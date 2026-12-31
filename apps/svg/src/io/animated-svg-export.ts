@@ -504,15 +504,17 @@ interface FramedGroups {
   parentOf: Map<NodeId, NodeId>
 }
 
-/** Where a track changes at once, from just before to the change: at a held key's end or a jump. */
+/**
+ * The times around each change at once: a held key's end, and a jump, whose own time still shows
+ * the value before it unless it is the track's last (`sampleTrack`).
+ */
 const jumpTimes = ({ keyframes }: AnimTrack): number[] =>
   keyframes.flatMap((left, index) => {
     const right = keyframes[index + 1]
     if (!right || left.value === right.value) return []
-    const before = right.time - JUMP_MS
-    return left.easing.kind === 'hold' || left.time >= before
-      ? [Math.max(left.time, before), right.time]
-      : []
+    const around = [right.time - JUMP_MS, right.time]
+    if (left.time === right.time) return [...around, right.time + JUMP_MS]
+    return left.easing.kind === 'hold' ? around : []
   })
 
 function framedGroups(
@@ -548,14 +550,13 @@ function framedGroups(
   // frames are counted (and refused past MAX_SAMPLED_FRAMES) only when a group needs them
   if (groups.size === 0) return { times: [], locals, worlds, parentOf }
   const { fps, duration } = project
-  const jumps = [...groups]
-    .flatMap((id) => TRANSFORM_PROPERTIES.map((property) => tracksByNode.get(id)?.get(property)))
-    .flatMap((track) => (track ? jumpTimes(track) : []))
+  const jumps = project.tracks
+    .filter((track) => groups.has(track.nodeId))
+    .flatMap(jumpTimes)
     .filter((time) => time > 0 && time < duration)
   const times = [...new Set([...frameTimes(fps, duration), ...jumps])].sort((a, b) => a - b)
-  const posed = { ...project, tracks: project.tracks.map(sortedTrack) }
   for (const time of times) {
-    const sampled = sampledProjectAt(posed, time)
+    const sampled = sampledProjectAt(project, time)
     for (const [id, matrices] of locals)
       matrices.push(matrixForTransform(sampled.nodes[id]!.transform))
     for (const [id, matrices] of worlds) matrices.push(getNodeWorldMatrix(sampled, id))

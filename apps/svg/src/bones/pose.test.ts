@@ -261,7 +261,9 @@ describe('bones pose', () => {
           ]),
           boneTrack('shin', 'ikBend', [
             [200, 1],
+            [600, 1],
             [600, -1],
+            [900, -1],
           ]),
         ],
         ik: [{ ...leg, mix: 0.2 }],

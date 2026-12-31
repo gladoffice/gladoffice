@@ -365,8 +365,8 @@ describe('animated SVG with bones', () => {
       const document = new DOMParser().parseFromString(svg, 'image/svg+xml')
       const child = document.querySelector('rect[data-name="child"]')!
       const box = document.querySelector('.n-box')!
-      for (const time of [400, 425, 449.8, 450, 475, 500]) {
-        const displayed = displayProjectAt(project, time < 450 ? 400 : 500)
+      for (const time of [400, 425, 449.8, 450, 450.2, 475, 500]) {
+        const displayed = displayProjectAt(project, time)
         const at = time / project.duration
         for (const [element, id] of [
           [child, 'child'],
@@ -377,6 +377,17 @@ describe('animated SVG with bones', () => {
           expect(actual.e, `${id} at ${time} ms`).toBeCloseTo(wanted.e, 3)
           expect(actual.f, `${id} at ${time} ms`).toBeCloseTo(wanted.f, 3)
         }
+      }
+      // a jump on a frame, a hair after one, at the start and at the end: every frame as drawn
+      for (const at of [500, 500.05, 0, 1000]) {
+        const moved = track('box', 'x', [
+          ...(at > 0 ? [[0, 10] as [number, number]] : []),
+          [at, 10],
+          [at, 60],
+          ...(at < 1000 ? [[1000, 60] as [number, number]] : []),
+        ])
+        const tracks = [...project.tracks.filter((item) => item.boneId !== undefined), moved]
+        expectFramesDrawn({ ...project, tracks }, ['child'])
       }
     }
   })

@@ -484,8 +484,9 @@ transform-origin: 0 0`). Bones in an IK chain (at any mix) have their solved rot
   frame too: its own transform is written as the same `matrix()` keyframes, from the same
   sampled document, so the group and its parts' wrappers never ease differently (review
   2026-12-05). Where one of these groups' own tracks changes at once (two keys at one time, or
-  the end of a held key), the document is sampled twice more, 0.1 ms before the change and at
-  it, so the group jumps between two frames as a layer beside it does (2026-12-31).
+  the end of a held key), the document is also sampled at the change and 0.1 ms before it (and after
+  it, for two keys at one time), so the group jumps between two frames and every frame stays as
+  the canvas draws it (2026-12-31).
   The document is sampled once per frame for all of them, and the wrappers are
   shared: one `P⁻¹` animation per parent group and one `W(setup)⁻¹ · P` per parent group
   and bone, whatever the number of parts. Matrix entries are written with ten significant

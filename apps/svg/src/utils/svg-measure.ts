@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import { drawnElement, drawnMarkup } from '../io/svg-preserve'
+import { drawnElement, drawnMarkup, SVG_NAMESPACE } from '../io/svg-preserve'
 import type { SvgRect } from '../model/types'
-
-const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
 
 /**
  * The source documents mounted for measuring, each kept between calls so its import mounts
