@@ -250,9 +250,12 @@ export class TileEdit {
 
   finish(): Step | null {
     if (!this.before.size) return null
+    const touched = this.before
+    // a step made by a wrapped `finish` still reaches this edit
+    this.before = new Map()
     const p = this.pixels()
     const cols = Math.ceil(p.width / TILE)
-    const tiles = [...this.before].flatMap(([key, before]) => {
+    const tiles = [...touched].flatMap(([key, before]) => {
       const tx = key % cols
       const ty = Math.floor(key / cols)
       return sameTile(p, tx, ty, before) ? [] : [{ tx, ty, before, after: readTile(p, tx, ty) }]

@@ -7,6 +7,7 @@ import type { EditorState } from '../src/editor/state.svelte'
 import { layersAt } from '../src/editor/transform'
 import { decodePsd, encodePsd } from '../src/formats/psd'
 import { composite } from '../src/layers/composite'
+import { setBlend } from '../src/layers/model'
 import { blank, clone, flatten, flattenBox, resting, type Layer } from '../src/pixels'
 import { atRest, packed, rest, unpacked } from '../src/rest'
 import { contentBox } from '../src/transform'
@@ -98,6 +99,17 @@ describe('a layer at rest', () => {
     rest(top.pixels)
     expect([layersAt(doc, 12, 7), layersAt(doc, 30, 20)]).toEqual([[1, 0], [0]])
     expect(resting.has(top.pixels)).toBe(true)
+  })
+  it('a change of the stack, its undo and its redo do not wake it', () => {
+    const doc = new PictureDoc(40, 30, white().pixels)
+    const l = doc.addLayer(block(), 'block')
+    rest(l.pixels)
+    setBlend(doc, 1, 'multiply')
+    expect([l.blend, doc.history.last!.bytes]).toEqual(['multiply', 0])
+    doc.undo()
+    expect(l.blend).toBeUndefined()
+    doc.redo()
+    expect(resting.has(l.pixels)).toBe(true)
   })
   it('an edit made before it rested is undone, and the history counts what it keeps', () => {
     const doc = new PictureDoc(40, 30, white().pixels)

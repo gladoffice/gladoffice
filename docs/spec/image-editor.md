@@ -6140,7 +6140,8 @@ content's box, copies, the history's count and PSD files.
 
 Acceptance (`tests/rest.test.ts`): `keeps every byte, a hidden colour too, in the same object`; `an
 empty layer keeps no pixels, and a full one does not rest`; `a spread, a copy and a post to a worker
-hold the same pixels`; `is drawn, measured and found without being woken, as when awake`; `an edit
+hold the same pixels`; `is drawn, measured and found without being woken, as when awake`;
+`a change of the stack, its undo and its redo do not wake it`; `an edit
 made before it rested is undone, and the history counts what it keeps`; `lets a layer rest only
 while idle and never the one worked on`; `opens a layer smaller than the picture and an empty one
 at rest, and saves them so`.

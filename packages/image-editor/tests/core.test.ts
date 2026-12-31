@@ -108,6 +108,18 @@ describe('history', () => {
     expect(doc.layer.pixels.data).toEqual(now)
   })
 
+  it('a finished edit holds no tiles of its own', () => {
+    const doc = new PictureDoc(150, 100)
+    const was = doc.layer.pixels.data.slice()
+    const edit = doc.begin('fill', doc.layer)!
+    edit.touchAll()
+    doc.layer.pixels.data.fill(9, 0, 4)
+    const step = edit.finish()!
+    expect(edit.tiles).toBe(0)
+    step.undo()
+    expect(doc.layer.pixels.data).toEqual(was)
+  })
+
   it('the history drops the oldest steps past its limits', () => {
     const steps = new History(3, 100)
     const log: string[] = []
