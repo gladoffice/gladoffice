@@ -4,7 +4,7 @@
 // Release checks still done by hand; docs/spec/quality.md, Release checks): one command that
 // refuses a machine that is not idle, measures Home and every editor's first open with the local
 // Chrome, mobile and desktop, three runs each, and prints docs/perf.md's table, failing when a
-// mobile median LCP is over 3.0 s (Alpha, owner decision 2026-12-14; Beta goes back to 2.5 s).
+// mobile median LCP is over 3.0 s (Alpha, owner decision 2026-12-14).
 //   node tools/release-lcp-check.mjs [--url <address of a running preview or site>]
 //     [--out <folder>] [--port 4174] [--runs 3] [--max-load 1.5] [-- <more tools/lighthouse-pages.mjs
 //     arguments, such as --only home,music>]

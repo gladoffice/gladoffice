@@ -335,10 +335,13 @@ export default {
   convertReasonOpenFailed: 'Không thể mở tệp này',
   convertReasonNotOffered: 'Tệp này không hỗ trợ {format}',
   convertReasonTooLong: 'Quá trình chuyển đổi mất quá nhiều thời gian',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'Trình duyệt này không thể xuất video',
   storageUnavailable: 'Không dùng được bộ nhớ trình duyệt: {error}',
   errorDiskFull:
     'Ổ đĩa đã đầy. Hãy giải phóng dung lượng rồi thử lại, hoặc dùng “Lưu dưới dạng” để lưu tài liệu đang mở vào nơi khác.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Trình duyệt này không cho phép lưu lựa chọn ngôn ngữ.',
   recoveryAvailable: 'Có bản sao khôi phục cục bộ của “{name}”.',
   recoveryAvailableMany: 'Công việc chưa lưu từ phiên trước: {n} tài liệu.',
@@ -825,6 +828,7 @@ export default {
     '{name} có tệp lớn ({size}). Lịch sử lưu một bản sao đầy đủ mỗi khi có thay đổi, nên dung lượng thư mục tăng thêm một lượng như vậy mỗi lần.',
   gitIgnoresDocument:
     'Git bỏ qua “{path}”, nên các phiên bản của “{name}” được giữ lại trên thiết bị này, không phải trong lịch sử của thư mục.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Lưu kèm ghi chú…',
@@ -866,6 +870,8 @@ export default {
   hiddenDataRemove: 'Xóa',
   hiddenDataRemoved:
     'Đã xóa dữ liệu ẩn và mở lại tài liệu. Bạn chỉ có thể hoàn tác các thay đổi từ thời điểm này trở đi.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Không thể kiểm tra tài liệu: {error}',
   hiddenDataChanged:
     'Tài liệu đã thay đổi trong lúc xóa dữ liệu ẩn nên không có dữ liệu nào bị xóa. Hãy thử lại.',

@@ -17,13 +17,13 @@ The commit above is the clone. The engine packages have moved on since; each has
 | font-metrics | `6f20ab6380`    | 14            |
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
-| pdf2docx     | `6f20ab6380`    | 290           |
+| pdf2docx     | `6f20ab6380`    | 349           |
 | pptx-engine  | `6f20ab6380`    | 1373          |
 | pptx-ops     | `6f20ab6380`    | 106           |
 | pptx-render  | `6f20ab6380`    | 91            |
-| xlsx-gateway | `6f20ab6380`    | 3121          |
+| xlsx-gateway | `6f20ab6380`    | 3156          |
 | xlsx-engine  | `6f20ab6380`    | 7505          |
-| docx-engine  | `6f20ab6380`    | 4218          |
+| docx-engine  | `6f20ab6380`    | 4246          |
 
 "Changed lines" counts the lines added and removed in files that upstream has too, tests
 included. `bun run check:upstream` fails when an engine has another number, more or fewer, or when
@@ -167,6 +167,9 @@ that no test misses. A whole engine takes hours.
   the header or footer carries it; a two-page document has headers too. Tests:
   `tests/glad/furniture.test.ts`, and `tests/furniture.test.ts`, where upstream expects one copy
   to stay.
+- `src/analyze/furniture.ts`, `src/analyze/toc.ts` (`romanRank` exported), `src/rebuild/index.ts`: page
+  numbers from 5, or i, ii, iii, are a PAGE field with their own start and format
+  (`src/glad/page-numbers.ts`). Test: `tests/glad/furniture.test.ts`, and `tests/furniture.test.ts`.
 - `src/analyze/vector.ts`: a watermark over the text is not rasterized with it, nor a small table
   whose borders are filled hairlines and that has nothing drawn in it. Tests: `tests/glad/watermark.test.ts`,
   `tests/glad/hairlines.test.ts`.
@@ -545,6 +548,11 @@ grows only its table`).
   name is text.
 - `src/gateway/csv-import.ts`: `sep=` before a CR alone; a CR in a quoted field can stay. Test:
   `tests/csv-delimiters.test.ts`.
+- `src/domain/formula-shift.ts` (`splitFormulaForRewrite`): a double quote in a quoted sheet's name
+  opens no text. Test: `tests/formula-shift.test.ts`.
+- `src/domain/workbook.types.ts`, `src/domain/in-memory-workbook.ts`, `src/gateway/xlsx-gateway.ts`: a
+  cell says whether its value is an error, so a copy of a typed `#N/A` stays one. Test:
+  `packages/cli/tests/xlsx-moved-cells.test.ts`.
 - `src/gateway/future-functions.ts`: the REGEX functions, and which formulas spill
   (`src/glad/spill-rule.ts`).
 - `package.json`, `src/gateway/xlsx-sheet-clone.ts`, `src/gateway/xlsx-default-styles.ts`: Node through
@@ -557,9 +565,14 @@ grows only its table`).
 
 ### docx-engine
 
+- `src/zip-load.ts`, `src/parse.ts`: one call each into `src/glad/cut-lists.ts`, for a list part that ends in
+  the middle. Test: `tests/glad/cut-lists.test.ts`.
 - `src/parse.ts`, `src/parse-props.ts`, `src/types.ts`, `src/generate.ts`: carry partial and
   multi-paragraph bookmarks as run boundaries so edits keep their text and original ids.
   Test: apps/docs/tests/bookmark-ranges.test.ts.
+- `src/generate.ts`, `src/patch.ts`, `src/types.ts`: a new picture's crop, and what its place aligns to. Test:
+  `apps/docs/tests/copied-picture.test.ts`. `src/parse.ts`: a field without a result has the format of its
+  code. Test: `apps/docs/tests/empty-fields.test.ts`.
 - `src/parse-package.ts`, `src/patch.ts`: the levels a list has of its own go with a restart, and a
   changed level reaches them; `src/generate.ts`, `src/types.ts`: a number taken away stays away where
   the style has one. Test: `apps/docs/tests/coverage-d-numbering.test.ts`.
@@ -689,7 +702,7 @@ docs/spec/docs-source-roundtrip.md, what the page must show in docs/spec/docs-wo
   `src/index.ts`: the small helpers Docs' first open calls come from `src/glad/page-helpers.ts`
   (docs/spec/quality.md, What Docs loads only on use). Test: `apps/web/tests/engine-slices.test.ts`.
 - `src/index.ts`, `src/types.ts`: our exports, and fields inside upstream's nested types.
-- `src/zip-load.ts`, `tests/roundtrip.test.ts`: only line breaks, which `bun run format:check` asks for.
+- `src/zip-load.ts` (beside the call above), `tests/roundtrip.test.ts`: only line breaks, which `bun run format:check` asks for.
 - `tests/compare-leftovers.test.ts`, `tests/compare-merged-columns.test.ts`,
   `tests/compare.test.ts`: a changed table is its old rows deleted and its new rows inserted, as
   Word writes it, not one wrapper around the table (docs/spec/docs-source-roundtrip.md).

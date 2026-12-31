@@ -1193,7 +1193,10 @@ keeps the bundled AAC encoder: its code, its Worker and its WebAssembly`
 the bundled encoder does not take answers no without loading it`; (`aac-fallback.test.ts`)
   `audio that starts long after zero is preceded by at most a second of silence`;
   (`export/video/encoder-probe.test.ts`) `an encoding context that cannot load the bundled AAC
-encoder writes Opus, else no sound`.
+encoder writes Opus, else no sound`. The browser's own encoder, which our Chromium lacks
+  (`export/video/native-aac.test.ts`, with stand-in WebCodecs encoders around the real sink and
+  MP4 writer): `an MP4's sound is written by the browser's own AAC encoder, whole and in order`.
+  No test proves a real encoder's priming or its sound.
 - **Encode:** Mediabunny's audio source with the browser's WebCodecs `AudioEncoder`, else
   the bundled AAC encoder: AAC in MP4, else Opus (MP4 or WebM). No other encoder is
   bundled (no LGPL AAC or MP3 package). Where no audio codec can be encoded,
@@ -1312,7 +1315,8 @@ export is described (no licence text needed for a format).
   - fonts as the HTML export writes them (embedded, our own files; no font request).
   - What CSS keyframes cannot carry (text segments, generated pieces, masks drawn per
     frame, count ups, strokes drawn along their length) is exported at its end state and
-    listed in the notice.
+    listed in the notice. Music that would duck under the voice is named in a sentence of its
+    own (`a HyperFrames export names the music that no longer ducks apart from the motion`).
   - As built (`export/hyperframes/`: `write.ts` the composition, `motion.ts` the
     keyframes, `sounds.ts` the sounds, `index.ts` the DOM steps): the zip holds
     `index.html`, `media/…` and `fonts/…` (the fonts as `@font-face` rules in the page's
@@ -1372,8 +1376,8 @@ export is described (no licence text needed for a format).
       is not a file of the zip is removed.
       Not yet checked by rendering: a video inside an element's clip (the fidelity samples
       hold none; section 5, Fidelity). Their `hyperframes lint` is not run here (no
-      third-party tool in the repository or CI); a manual check before a release is proposed
-      in TODO.md. Acceptance (`export/hyperframes/write.test.ts`): `the page has the viewport
+      third-party tool in the repository or CI) but by hand before a release (decision 2026-12-31;
+      [RELEASE.md](../RELEASE.md), Release checks still done by hand); not run yet. Acceptance (`export/hyperframes/write.test.ts`): `the page has the viewport
 of the document's size and no zoom`, `the root carries the composition contract`, `every
 timed clip has an id, a start, a duration and the clip class`, `a caption cue is an inline
 composition on the captions track`, `a video inside an element's clip is timed inside an

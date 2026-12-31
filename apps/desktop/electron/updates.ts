@@ -69,9 +69,9 @@ export type Fetch = (
  * electron-updater's feed for this system's package, as electron-builder names it. macOS has
  * none, as an unsigned app cannot update itself: its package marks a release that is for it.
  */
-function feedFile(platform: string): string {
+function feedFile(platform: string, arch: string): string {
   if (platform === 'win32') return 'latest.yml'
-  return platform === 'darwin' ? 'GladOffice-macos-arm64.dmg' : 'latest-linux.yml'
+  return platform === 'darwin' ? `GladOffice-macos-${arch}.dmg` : 'latest-linux.yml'
 }
 
 /** A version's channel: its first pre-release identifier (`alpha` in 1.0.0-alpha.2), else null. */
@@ -99,6 +99,7 @@ export async function releaseWithFeed(
   platform: string,
   current: string,
   fetch: Fetch,
+  arch: string = process.arch,
 ): Promise<{ url: string; version: string } | null> {
   const atom = await fetch(`${REPOSITORY}.atom`)
   if (!atom.ok) throw new Error(`the releases feed answered ${atom.status}`)
@@ -111,7 +112,7 @@ export async function releaseWithFeed(
     const version = tag.slice(1)
     if (!eligible(current, version)) continue
     const url = `${RELEASES}${tag}/`
-    const found = await fetch(url + feedFile(platform), { method: 'HEAD' })
+    const found = await fetch(url + feedFile(platform, arch), { method: 'HEAD' })
     if (found.ok) return { url, version }
     if (found.status !== 404) throw new Error(`${tag}'s feed answered ${found.status}`)
   }
@@ -132,14 +133,15 @@ export function packageKind(
   env: Record<string, string | undefined>,
   resources: string,
   execPath = process.execPath,
-): 'appimage' | 'nsis' | 'deb' | 'dmg' | 'other' {
+): 'appimage' | 'nsis' | 'deb' | 'rpm' | 'dmg' | 'other' {
   if (platform === 'win32' && packaged) return 'nsis'
   if (platform === 'darwin' && packaged) return 'dmg'
   if (platform !== 'linux') return 'other'
   if (!packaged) return env.APPIMAGE ? 'appimage' : 'other'
   try {
     // electron-builder's mark in a .deb or .rpm
-    return readFileSync(join(resources, 'package-type'), 'utf8').trim() === 'deb' ? 'deb' : 'other'
+    const type = readFileSync(join(resources, 'package-type'), 'utf8').trim()
+    return type === 'deb' || type === 'rpm' ? type : 'other'
   } catch {
     // none: an AppImage or an unpacked copy, which has another AppImage's variables when that
     // program opened it

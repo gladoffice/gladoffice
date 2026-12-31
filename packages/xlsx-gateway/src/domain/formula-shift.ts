@@ -103,11 +103,19 @@ const REF_RE =
 // `index % 2` guard covers both kinds. One level of nesting covers [[...],[...]].
 // A table may omit its name inside the table (e.g. [@Q1]). Keep an
 // external workbook prefix with its sheet name so the qualifier stays intact.
-const REWRITE_SKIP_RE =
-  /("(?:[^"]|"")*"|(?<!['\\])\[(?:'.|[^\][']|\[(?:'.|[^\]['])*\])*\](?![\p{L}\p{N}_.]))/su
+// A quoted sheet name comes first: a double quote in it opens no text.
+const SHEET_OR_SKIP_RE =
+  /'(?:[^']|'')+'!|("(?:[^"]|"")*"|(?<!['\\])\[(?:'.|[^\][']|\[(?:'.|[^\]['])*\])*\](?![\p{L}\p{N}_.]))/gsu
 
 export function splitFormulaForRewrite(formula: string): string[] {
-  return formula.split(REWRITE_SKIP_RE)
+  const parts: string[] = []
+  let from = 0
+  for (const { 0: match, 1: protectedPart, index } of formula.matchAll(SHEET_OR_SKIP_RE)) {
+    if (protectedPart === undefined) continue
+    parts.push(formula.slice(from, index), protectedPart)
+    from = index + match.length
+  }
+  return [...parts, formula.slice(from)]
 }
 
 function decodeQuotedSheetName(quoted: string): string {

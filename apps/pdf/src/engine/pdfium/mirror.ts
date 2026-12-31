@@ -11,6 +11,7 @@ import { renderPage, type RenderedBitmap } from './render';
 import { searchPage, type SearchHit } from './textsel';
 import { rasterizeForOcr, type OcrRaster } from '../ocr/raster';
 import type { OperationCall } from '../../app/document/operations';
+import type { CleanCopy } from '../pdfdoc/clean-copy';
 import type { RedactedTexts } from '../pdfdoc/page-tools-redaction';
 
 export interface SearchOptions {
@@ -41,7 +42,7 @@ export type MirrorRequest =
   | ({ type: 'run' } & OperationCall);
 
 export type MirrorResult =
-  null | RenderedBitmap | SearchHit[] | OcrRaster | Uint8Array | RedactedTexts;
+  null | RenderedBitmap | SearchHit[] | OcrRaster | Uint8Array | RedactedTexts | CleanCopy;
 
 interface MirrorReply {
   value: MirrorResult;

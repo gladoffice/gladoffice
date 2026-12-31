@@ -17221,6 +17221,159 @@
         "dệt cườm ô lưới dày"
       ],
       "extra": []
+    },
+    "silent-film": {
+      "tr": [
+        "bảng chữ viền hoa văn",
+        "khung phim nhuộm nâu sepia",
+        "tông xanh lam cho cảnh đêm",
+        "cảnh quay dùng hiệu ứng iris",
+        "viền đen hình tròn",
+        "vết xước dọc trên phim",
+        "bụi và hình chập chờn",
+        "sắc xám phim orthochromatic",
+        "điện ảnh thập niên 1910",
+        "điện ảnh thập niên 1920",
+        "chữ trắng trên bảng đen",
+        "khung hình bo góc",
+        "máy quay sân khấu cố định",
+        "phim quay bằng máy có tay quay",
+        "rạp chiếu bóng kiểu cung điện"
+      ],
+      "extra": []
+    },
+    "inflatable-3d": {
+      "tr": [
+        "vinyl căng hơi",
+        "đường hàn mép",
+        "nếp gấp dúm",
+        "van bơm hơi",
+        "chữ bơm hơi",
+        "kiểu phao đồ chơi",
+        "chữ phồng bằng màng ánh kim",
+        "vệt phản sáng trên nhựa bóng",
+        "hình khối phồng căng",
+        "đồ vật bơm hơi",
+        "chữ dày bo tròn",
+        "lớp vỏ nhựa căng",
+        "bóng tiếp xúc mềm",
+        "khối 3D căng hơi"
+      ],
+      "extra": []
+    },
+    "embroidered-frieze": {
+      "tr": [
+        "dải vải lanh dài",
+        "đường viền thêu chỉ len",
+        "thêu trải chỉ có mũi chặn",
+        "hình người nhìn ngang, tạo hình phẳng",
+        "viền thú xếp đôi",
+        "diềm họa tiết vạch xiên",
+        "chú thích thêu chữ in hoa",
+        "len nhuộm màu thực vật",
+        "tranh thêu thế kỷ XI",
+        "kể chuyện từ trái sang phải",
+        "nền vải lanh để trống",
+        "dải tranh thời trung cổ",
+        "hình cây cách điệu đan cài",
+        "biên niên sử bằng tranh thêu"
+      ],
+      "extra": []
+    },
+    "pencil-test": {
+      "tr": [
+        "giấy vẽ hoạt hình đục lỗ",
+        "lỗ chốt định vị",
+        "số khung hình khoanh tròn",
+        "nét dựng hình xanh lam",
+        "nét sửa bằng chì đỏ",
+        "nét chồng mờ onion skin",
+        "nét chì dò hình",
+        "hoạt hình vẽ tay",
+        "bản vẽ trung gian",
+        "giấy vẽ trên bàn đèn",
+        "vạch đánh dấu nhịp chuyển động",
+        "đường viền hơi run",
+        "bản vẽ nét chưa hoàn thiện",
+        "bàn vẽ của họa sĩ hoạt hình"
+      ],
+      "extra": []
+    },
+    "knolling": {
+      "tr": [
+        "đồ vật xếp vuông góc",
+        "bố cục song song",
+        "khoảng cách đều",
+        "góc nhìn thẳng từ trên xuống",
+        "các bộ phận bày riêng",
+        "dụng cụ xếp theo lưới",
+        "các món trong bộ",
+        "ảnh minh họa danh sách đồ mang theo",
+        "ánh sáng đều, không bóng đổ",
+        "đồ vật bày ngăn nắp",
+        "nguyên liệu bày ra",
+        "các chi tiết đã tháo rời",
+        "ảnh sản phẩm chụp từ trên xuống",
+        "bề mặt lì một màu"
+      ],
+      "extra": []
+    },
+    "gyotaku": {
+      "tr": [
+        "dấu in mực từ cá thật",
+        "vân vảy cá",
+        "tia vây cá",
+        "mắt cá vẽ bằng cọ",
+        "giấy washi mỏng",
+        "miết giấy bằng tay",
+        "dấu son nhỏ",
+        "chữ viết bằng cọ",
+        "mực xám và đen",
+        "vân mực đứt quãng",
+        "ghi chép của người câu cá",
+        "tờ giấy phần lớn để trống",
+        "bản in mẫu tự nhiên kiểu Nhật",
+        "tranh in cho quán hải sản"
+      ],
+      "extra": []
+    },
+    "microscopy": {
+      "tr": [
+        "trường nhìn tròn",
+        "thuốc nhuộm huỳnh quang",
+        "tế bào phát sáng trên nền đen",
+        "lát cắt mô nhuộm màu",
+        "mẫu nhuộm hồng và tím",
+        "thành và nhân tế bào",
+        "tảo cát",
+        "tinh thể dưới ánh sáng phân cực",
+        "thanh tỷ lệ",
+        "đường dóng chú thích mảnh",
+        "lát cắt quang học mỏng",
+        "độ sâu với các lớp mờ nhẹ",
+        "sinh học tế bào",
+        "ảnh tiêu bản phòng thí nghiệm"
+      ],
+      "extra": []
+    },
+    "ink-in-water": {
+      "tr": [
+        "đám mực bung nở",
+        "dải mực mềm như lụa",
+        "màn mực trong mờ xếp nếp",
+        "sợi mực mảnh rủ theo luồng",
+        "mực màu trong bể nước",
+        "chuyển động chậm đóng băng",
+        "nền trắng tinh",
+        "nền đen sâu",
+        "xanh chàm và hồng tím",
+        "màu lơ lửng không trọng lượng",
+        "đầu luồng mực cuộn tròn",
+        "ảnh chuyển động chất lỏng",
+        "hình khối chất lỏng trừu tượng",
+        "lõi mực đậm mịn như nhung"
+      ],
+      "extra": []
     }
   }
 }

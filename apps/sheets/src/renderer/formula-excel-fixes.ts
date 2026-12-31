@@ -44,6 +44,7 @@ import { offsetInRule } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { betaPrecisionExecutors } from './formula-beta-precision'
 import { builtin, elementwise, firstValue, isSingleCell } from './formula-functions'
 import { INDEX_AS_RANGE_END, RELATIVE_NAME } from './formula-parser'
+import { expandTables } from './table-references'
 import type { UniverRuntime } from './univer-state'
 
 /** Excel's last row and column index (0-based). */
@@ -396,6 +397,21 @@ class RelativeName extends builtin(functionLookup, 'INDIRECT') {
   }
 }
 
+/** Univer's own, whose step for one text its types keep private. */
+type Indirect = new (name: string) => BaseFunction & {
+  _handleSingleObject(ref: BaseValueObject, a1: number): BaseValueObject
+}
+/** INDIRECT of a table's name or columns (spreadsheet.md, Table references). */
+class IndirectOfTables extends (builtin(functionLookup, 'INDIRECT') as unknown as Indirect) {
+  override _handleSingleObject(ref: BaseValueObject, a1: number) {
+    const text = String(ref.getValue())
+    const cells = expandTables(text, undefined, (name) => !!this.getDefinedName(name))
+    return cells === text
+      ? super._handleSingleObject(ref, a1)
+      : super._handleSingleObject(StringValueObject.create(cells), 1)
+  }
+}
+
 /** INDEX as the end of a range, `B2:INDEX(B:B,K1)`. Univer finds the cells of such a range without
  *  the ones that say where INDEX points, and so missed a change of K1; of a function that gives an
  *  address, as OFFSET is one, it asks for them. */
@@ -491,6 +507,7 @@ export function installFormulaExcelFixes(
     new TypedHyperlink('HYPERLINK'),
     new MirrWithoutNaN('MIRR'),
     new SortOfCopy('SORT'),
+    new IndirectOfTables('INDIRECT'),
     new RelativeName(RELATIVE_NAME),
     new IndexAsRangeEnd(INDEX_AS_RANGE_END),
   ]

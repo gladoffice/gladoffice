@@ -268,15 +268,29 @@ it('Docs native image clipboard copies embedded data without fetching it', async
   const view = await nativeEntry()
   const document = view.editor.state.doc
   const history = undoDepth(view.editor.state)
-  expect(await view.api.copyImageToClipboard!(dataUrl)).toBe(true)
+  expect(await view.api.copyImageToClipboard!(dataUrl, '<p>Picture</p>')).toBe(true)
   expect(write).toHaveBeenCalledOnce()
   const item = write.mock.calls[0][0][0]
-  expect(item.types).toEqual(['image/png'])
+  expect(item.types).toEqual(['image/png', 'text/html'])
   expect(await blobBytes(await item.getType('image/png'))).toEqual(bytes)
+  const html = await blobBytes(await item.getType('text/html'))
+  expect(new TextDecoder().decode(html)).toBe('<p>Picture</p>')
   expect(fetch).not.toHaveBeenCalled()
   expect(view.editor.state.doc).toBe(document)
   expect(undoDepth(view.editor.state)).toBe(history)
   expect((await view.handle.save()).bytes).toEqual(view.before.bytes)
+})
+it('Docs native image clipboard gives a JPEG to the browser as a PNG', async () => {
+  const write = vi.fn<(items: ClipboardItem[]) => Promise<void>>(async () => {})
+  clipboard(write)
+  const view = await nativeEntry()
+  vi.stubGlobal('createImageBitmap', async () => ({ width: 2, height: 1, close() {} }))
+  const canvas = HTMLCanvasElement.prototype
+  vi.spyOn(canvas, 'getContext').mockReturnValue({ drawImage() {} } as never)
+  vi.spyOn(canvas, 'toBlob').mockImplementation((done, type) => done(new Blob(['png'], { type })))
+  const jpeg = dataUrl.replace('png', 'jpeg')
+  expect(await view.api.copyImageToClipboard!(jpeg, '<p>Picture</p>')).toBe(true)
+  expect(write.mock.calls[0]![0][0]!.types).toEqual(['image/png', 'text/html'])
 })
 it.each(['unavailable', 'write rejected'] as const)(
   'Docs native image clipboard rejects unavailable APIs and failed writes: %s',
@@ -286,7 +300,7 @@ it.each(['unavailable', 'write rejected'] as const)(
     })
     clipboard(failure === 'unavailable' ? undefined : write)
     const view = await nativeEntry()
-    expect(await view.api.copyImageToClipboard!(dataUrl)).toBe(false)
+    expect(await view.api.copyImageToClipboard!(dataUrl, '')).toBe(false)
     expect(write).toHaveBeenCalledTimes(failure === 'unavailable' ? 0 : 1)
     expect(fetch).not.toHaveBeenCalled()
   },

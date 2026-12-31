@@ -65,7 +65,7 @@ export const designCommand: CommandDef = {
       name: 'template',
       value: 'id|file',
       description:
-        'create/apply-template/write: a library template id (where installed) or a template .json file; website templates carry page and element roles, section kinds and picture alt text',
+        'create/apply-template/write: a library template id or a template .json file; website templates carry page and element roles, section kinds and picture alt text',
     },
     {
       name: 'content',

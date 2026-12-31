@@ -35,7 +35,7 @@ pub fn list_dir(grants: &Grants, path: String, limit: Option<usize>) -> Result<V
 
 /// A checked path's folder, opened refusing links (desktop-file-access.md, Checked, then used),
 /// and the path's own name in it.
-fn open_parent(resolved: &Path) -> std::io::Result<(Folder, &OsStr)> {
+pub(crate) fn open_parent(resolved: &Path) -> std::io::Result<(Folder, &OsStr)> {
     let (Some(parent), Some(name)) = (resolved.parent(), resolved.file_name()) else {
         return Err(std::io::ErrorKind::InvalidInput.into());
     };

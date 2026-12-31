@@ -30,6 +30,7 @@ import {
 } from '@gladoffice/music-core'
 import { loadDataFor, setDataSource } from '@gladoffice/music-core/data'
 import type { ScoreSound } from '@gladoffice/audio-core/score-sound'
+import { uiLang } from '@gladoffice/i18n/lazy-strings'
 import { readMusicPackage } from '@gladoffice/music-core/package'
 // the strict check of kept instrument sounds, which the app loads on use
 import '@gladoffice/music-core/voice-check'
@@ -54,6 +55,7 @@ import {
   withFingerprint,
   type OpCatalog,
 } from '../op-catalog'
+import { musicFromSite, siteFile } from '../library-site'
 import { bravuraPath, configureLocalFontFiles, musicLibraryDir, musicModelsDir } from '../resources'
 import { CliError, EXIT, newerFormatError, unavailable } from '../result'
 import { encodeSound, tagged } from './audio'
@@ -787,8 +789,10 @@ function measureCss(css: string, text: string, times: TimesFaces) {
 
 const PIECE_ID = /^[a-z0-9][a-z0-9-]*$/
 
-function libraryDir(env: NodeJS.ProcessEnv): string {
+/** the library's folder; null where its files come from our site */
+function libraryDir(env: NodeJS.ProcessEnv): string | null {
   const dir = musicLibraryDir(env)
+  if (!dir && musicFromSite(env)) return null
   if (!dir)
     throw unavailable('this installation has no music library', 'library:music', {
       suggestion: 'start a song with `gladoffice music create`',
@@ -804,28 +808,31 @@ function libraryDir(env: NodeJS.ProcessEnv): string {
  */
 const libraryModule = () => import('@gladoffice/music-library')
 
-/** The library's files read from disk: the URLs the library builds map back to paths. */
-async function libraryFiles(env: NodeJS.ProcessEnv): Promise<{ dir: string; files: LibraryFiles }> {
+/** The library's files, from disk or our site: the URLs the library builds map back to paths. */
+export async function libraryFiles(env: NodeJS.ProcessEnv): Promise<LibraryFiles> {
   const dir = libraryDir(env)
   const { LibraryFiles, musicLibraryBase } = await libraryModule()
   const base = musicLibraryBase()
-  const files = new LibraryFiles(async (url) => {
+  return new LibraryFiles(async (url) => {
     const rel = decodeURIComponent(url.startsWith(base) ? url.slice(base.length) : '')
+    if (!dir) {
+      const bytes = rel ? await siteFile(env, 'music', `music/${rel}`) : null
+      return new Response(bytes && new Uint8Array(bytes), { status: bytes ? 200 : 404 })
+    }
     const path = resolve(dir, rel)
     if (!rel || !path.startsWith(dir + sep) || !existsSync(path))
       return new Response(null, { status: 404 })
     return new Response(readFileSync(path))
   })
-  return { dir, files }
 }
 
 export async function searchLibrary(
-  env: NodeJS.ProcessEnv,
+  files: LibraryFiles,
   lang: string,
   query: LibraryQuery,
 ): Promise<{ total: number; pieces: LibraryResult[] }> {
   const { queryLibrary } = await libraryModule()
-  return queryLibrary((await libraryFiles(env)).files, lang, query)
+  return queryLibrary(files, uiLang(lang), query)
 }
 
 /** A library piece's `.gladmusic` text, checked against the catalogue and the parser. */
@@ -835,7 +842,7 @@ export async function libraryPiece(
   /** a song's words in this language when the library has them (music-library.md, Lyrics) */
   lang?: string,
 ): Promise<{ text: string; doc: MusicDoc; entry: LibraryPiece }> {
-  const { files } = await libraryFiles(env)
+  const files = await libraryFiles(env)
   // the main catalogue, else the shards' (docs/spec/music-library.md, Lookup by id)
   const found = PIECE_ID.test(id) ? await files.find(id) : undefined
   if (!found) {
@@ -861,7 +868,7 @@ export async function libraryScore(
   entry: LibraryPiece,
   lang?: string,
 ): Promise<Uint8Array> {
-  return (await libraryFiles(env)).files.musicXml(entry, lang)
+  return (await libraryFiles(env)).musicXml(entry, lang)
 }
 
 // ── interchange ────────────────────────────────────────────────────────

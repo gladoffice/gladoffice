@@ -8,7 +8,7 @@ import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 
 const shared = vi.hoisted(() => ({ openRemoveBackground: vi.fn() }))
 vi.mock('@gladoffice/cutout', () => shared)
-const imageEditor = vi.hoisted(() => ({ openImageEditor: vi.fn() }))
+const imageEditor = vi.hoisted(() => ({ openImageEditor: vi.fn(), upscalePicture: vi.fn() }))
 vi.mock('@gladoffice/image-editor', () => imageEditor)
 
 import { editor, findElement } from '../../store/editorStore.svelte'
@@ -27,6 +27,7 @@ afterEach(() => {
   ui.dialog = null
   shared.openRemoveBackground.mockReset()
   imageEditor.openImageEditor.mockReset()
+  imageEditor.upscalePicture.mockReset()
   overlays.menu = null
   clearToast()
   document.body.replaceChildren()
@@ -71,6 +72,55 @@ it('a cancelled dialog changes nothing, and one the editor closes is aborted', a
   ui.dialog = null
   flushSync()
   expect(signal.aborted).toBe(true)
+})
+
+it('Smart Upscale shows its progress and replaces the picture in one undo step', async () => {
+  let done!: (result: { blob: Blob } | { failed: string }) => void
+  const start = async () => {
+    imageEditor.upscalePicture.mockReturnValueOnce(new Promise((resolve) => (done = resolve)))
+    ui.dialog = 'upscale-picture'
+    flushSync()
+    await vi.waitFor(() => expect(imageEditor.upscalePicture).toHaveBeenCalled())
+    const options = imageEditor.upscalePicture.mock.lastCall![0] as {
+      signal: AbortSignal
+      onProgress(text: string): void
+    }
+    // nothing over the model's own dialog
+    expect(document.querySelector('[data-upscale-progress]')).toBeNull()
+    options.onProgress('Upscaling… 3 of 12')
+    flushSync()
+    expect(document.querySelector('[data-upscale-progress]')!.textContent).toBe(
+      'Upscaling… 3 of 12',
+    )
+    return options
+  }
+  withPicture()
+  render(RemoveBackgroundDialog)
+  await start()
+  done({ blob: new Blob([new Uint8Array([1, 2, 3])], { type: 'image/png' }) })
+  await vi.waitFor(() => expect(src()).toBe('data:image/png;base64,AQID'))
+  expect(ui.dialog).toBe(null)
+  editor.undo()
+  expect(src()).toBe('data:image/png;base64,AA==')
+
+  // Cancel stops the job, whose late answer changes nothing
+  imageEditor.upscalePicture.mockReset()
+  const { signal } = await start()
+  document.querySelector<HTMLElement>('[data-upscale-cancel]')!.click()
+  flushSync()
+  expect(signal.aborted).toBe(true)
+  expect(ui.dialog).toBe(null)
+  done({ blob: new Blob([new Uint8Array([9])]) })
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  expect(src()).toBe('data:image/png;base64,AA==')
+
+  // a model that cannot run says why
+  imageEditor.upscalePicture.mockReset()
+  await start()
+  done({ failed: 'Upscale does not work on this device.' })
+  await vi.waitFor(() => expect(lastToast()?.text).toBe('Upscale does not work on this device.'))
+  expect(ui.dialog).toBe(null)
+  expect(src()).toBe('data:image/png;base64,AA==')
 })
 
 it('artboard picture right-click edits the picture as one undoable change', async () => {

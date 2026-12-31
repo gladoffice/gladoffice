@@ -36,6 +36,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [living-photo.md](living-photo.md)             | Living Photo (Alpha, `FEATURE_LIVING`): a photo that loops (water, clouds, glow), masks, export                   |
 | [svg-editor.md](svg-editor.md)                 | The SVG editor (Beta, `beta` branch): shell, file format, animation, exports, look                                |
 | [svg-bones.md](svg-bones.md)                   | SVG editor: 2D bone animation: bones, binding, IK, exports                                                        |
+| [svg-record.md](svg-record.md)                 | SVG editor: a drawing's own script recorded as an animation (a design, not built)                                 |
 | [svg-effects.md](svg-effects.md)               | SVG editor (Alpha): blur and drop shadow, clipping, blend modes, path operations, markers                         |
 | [svg-asset-library.md](svg-asset-library.md)   | SVG asset library: rigged, recolourable assets, standard rigs, swatches, styles, checker                          |
 | [gallery-frame.md](gallery-frame.md)           | The gallery frame shared by the template gallery, the image library browser and the SVG assets picker             |

@@ -2,7 +2,7 @@
 <script lang="ts">
   import { ANNOT } from '@/engine/pdfium/annots';
   import { documentStore } from '@/app/stores/documentStore';
-  import { annotationStore } from '@/app/stores/annotationStore';
+  import { annotationStore, isAnnotation } from '@/app/stores/annotationStore';
   import {
     annotationActions,
     hexToRgb,
@@ -24,7 +24,7 @@
           document.current.doc,
           selected.pageIndex,
           document.current.pageRevisions[selected.pageIndex] ?? 0,
-        ).find((a) => a.name === selected.name)
+        ).find((a) => isAnnotation(selected, selected.pageIndex, a))
       : undefined,
   );
   const update = (patch: Parameters<typeof annotationActions.update>[2]) =>
@@ -38,7 +38,7 @@
     </div>
     <label class="prop">
       <span class="key">{t('comments.author')}</span>
-      {#key `a${info.name}`}
+      {#key `a${info.index}${info.name}`}
         <input
           class="text-input"
           defaultValue={info.author}
@@ -127,7 +127,7 @@
     <div class="contents-label">
       {t('comments.contents')}
     </div>
-    {#key `c${info.name}${info.contents}`}
+    {#key `c${info.index}${info.name}${info.contents}`}
       <textarea
         class="contents-input"
         aria-label={t('comments.contents')}

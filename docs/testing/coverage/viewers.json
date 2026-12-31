@@ -257,10 +257,10 @@
       "files": [
         "packages/viewer-hex/src/HexView.svelte"
       ],
-      "pattern": "^\\s+(\\w+): -?(?:step|page|Infinity),?$",
+      "pattern": "^\\s+(\\w+): \\(\\) => (?:by\\(|cursor|last|0)",
       "flags": "m",
       "prefix": "hex.key.",
-      "min": 6
+      "min": 8
     }
   ],
   "commands": [
@@ -1992,12 +1992,32 @@
       "manual": true
     },
     {
+      "id": "hex.key.ArrowLeft",
+      "label": "ArrowLeft",
+      "surface": "shortcut",
+      "defined": "packages/viewer-hex/src/HexView.svelte",
+      "tests": [
+        "packages/viewer-hex/tests/hex.test.ts › the keys move the cursor by a row, a screen and to either end, and the dump follows"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "hex.key.ArrowRight",
+      "label": "ArrowRight",
+      "surface": "shortcut",
+      "defined": "packages/viewer-hex/src/HexView.svelte",
+      "tests": [
+        "packages/viewer-hex/tests/hex.test.ts › the keys move the cursor by a row, a screen and to either end, and the dump follows"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "hex.key.ArrowDown",
       "label": "ArrowDown",
       "surface": "shortcut",
       "defined": "packages/viewer-hex/src/HexView.svelte",
       "tests": [
-        "packages/viewer-hex/tests/hex.test.ts › the keys move the dump by a row, a screen and to either end"
+        "packages/viewer-hex/tests/hex.test.ts › the keys move the cursor by a row, a screen and to either end, and the dump follows"
       ],
       "status": "covered"
     },
@@ -2007,7 +2027,7 @@
       "surface": "shortcut",
       "defined": "packages/viewer-hex/src/HexView.svelte",
       "tests": [
-        "packages/viewer-hex/tests/hex.test.ts › the keys move the dump by a row, a screen and to either end"
+        "packages/viewer-hex/tests/hex.test.ts › the keys move the cursor by a row, a screen and to either end, and the dump follows"
       ],
       "status": "covered"
     },
@@ -2017,7 +2037,7 @@
       "surface": "shortcut",
       "defined": "packages/viewer-hex/src/HexView.svelte",
       "tests": [
-        "packages/viewer-hex/tests/hex.test.ts › the keys move the dump by a row, a screen and to either end"
+        "packages/viewer-hex/tests/hex.test.ts › the keys move the cursor by a row, a screen and to either end, and the dump follows"
       ],
       "status": "covered"
     },
@@ -2027,7 +2047,7 @@
       "surface": "shortcut",
       "defined": "packages/viewer-hex/src/HexView.svelte",
       "tests": [
-        "packages/viewer-hex/tests/hex.test.ts › the keys move the dump by a row, a screen and to either end"
+        "packages/viewer-hex/tests/hex.test.ts › the keys move the cursor by a row, a screen and to either end, and the dump follows"
       ],
       "status": "covered"
     },
@@ -2037,7 +2057,7 @@
       "surface": "shortcut",
       "defined": "packages/viewer-hex/src/HexView.svelte",
       "tests": [
-        "packages/viewer-hex/tests/hex.test.ts › the keys move the dump by a row, a screen and to either end"
+        "packages/viewer-hex/tests/hex.test.ts › the keys move the cursor by a row, a screen and to either end, and the dump follows"
       ],
       "status": "covered"
     },
@@ -2047,7 +2067,7 @@
       "surface": "shortcut",
       "defined": "packages/viewer-hex/src/HexView.svelte",
       "tests": [
-        "packages/viewer-hex/tests/hex.test.ts › the keys move the dump by a row, a screen and to either end"
+        "packages/viewer-hex/tests/hex.test.ts › the keys move the cursor by a row, a screen and to either end, and the dump follows"
       ],
       "status": "covered"
     }

@@ -38,10 +38,10 @@ file, the CLI, MCP and the in-app AI (owner decision, 2026-11-25).
 
 **Versions.** Like `.gladdoc`, `.gladsheet` and the SVG editor, `.gladmusic` uses
 `readVersion` from `@gladoffice/gladformat` ([Versions and extensions](../../format/README.md)).
-`schema` is the major version. This version reads **2.2** (`FILE_MINOR` 2: curves of a track's volume and pan; 2.1: a track's kept
+`schema` is the major version. This version reads **2.2** (`FILE_MINOR` 2: curves of a track's volume and pan, a part's `transpose`, drum fills; 2.1: a track's kept
 sound, `instrument.engine` and `instrument.voice`, below; lyric versions; the common metadata
 in `meta`, Song metadata below; a track's `part`) and writes the lowest version that holds the
-song: 2.2 (`"minor": 2`) when a bar has a curve, 2.1 (`"minor": 1`) when a track keeps its sound or names its part or the song has
+song: 2.2 (`"minor": 2`) when a bar has a curve, a track a `transpose` or the song `fills`, 2.1 (`"minor": 1`) when a track keeps its sound or names its part or the song has
 `lyrics`, else 2.0 with
 `minor` omitted.
 
@@ -548,7 +548,7 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 | structure  | `setBar` (key, time, tempo, ramp, repeats, ending), `addBar`, `deleteBar`, `duplicateBar`, `addSection`, `renameSection`, `deleteSection`, `duplicateSection`, `setForm`                |
 | tracks     | `addTrack`, `deleteTrack`, `duplicateTrack`, `moveTrack`, `setTrackName`, `freezeTrack`                                                                                                 |
 | sound      | `setTrackInstrument`, `setTrackMix`, `setSectionMix`, `setTrackPattern`, `setAccompanimentStyle`, `setMaster`                                                                           |
-| song       | `setGlobal` (bpm, key, time signature), `setMeta`, `transposePiece`, `stretchRhythm`                                                                                                    |
+| song       | `setGlobal` (bpm, key, time signature, drum fills), `setMeta`, `transposePiece`, `stretchRhythm`                                                                                        |
 
 - Lyric versions (owner decision, 2026-12-03; File format › Lyric versions):
   `addLyricVersion {lang, name?, id?, copyFrom?}` adds a version (its id `id`, else its
@@ -1202,7 +1202,8 @@ Auto tracks follow the chord timeline and their effective pattern in each bar:
   that fall inside the span; each bar skips repetitions whose hits cannot reach it,
   so a long sustained chord does not cause quadratic pattern traversal.
 - `drums {steps, pitch?}`: one 16th-note step per entry (a velocity, 0 is off), relative
-  to the bar; `steps` has one entry per 16th of the global time signature; steps past a
+  to the bar, ended by a fill where the song has them (editor.md, Accompaniment styles › Drum
+  fills); `steps` has one entry per 16th of the global time signature; steps past a
   shorter bar are not played.
 
 The arranger runs in near-linear time in the number of notes: the per-note lookups

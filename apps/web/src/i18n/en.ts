@@ -390,6 +390,8 @@ export const en = {
   convertReasonOpenFailed: 'This file could not be opened',
   convertReasonNotOffered: '{format} is not offered for this file',
   convertReasonTooLong: 'The conversion took too long',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'This browser cannot write video',
   storageUnavailable: 'Browser storage is unavailable: {error}',
   errorPermissionDenied:
@@ -430,6 +432,7 @@ export const en = {
   // the disk the document is saved to, not the browser's own storage; follows "Could not save …:"
   errorDiskFull:
     'The disk is full. Free up space and try again, or save an open document elsewhere with Save As.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'This browser does not allow saving the language choice.',
   recoveryAvailable: 'A local recovery copy of “{name}” is available.',
   recoveryAvailableMany: 'Unsaved work from an earlier session: {n} documents.',
@@ -865,6 +868,7 @@ export const en = {
     '{name} has a large file ({size}). Its history keeps a full copy of each change, so the folder grows by that much each time.',
   gitIgnoresDocument:
     "Git ignores {path}, so versions of {name} are kept on this device, not in the folder's history.",
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Save with note…',
@@ -887,6 +891,8 @@ export const en = {
   hiddenDataRemove: 'Remove',
   hiddenDataRemoved:
     'Hidden data removed. The document was reopened, so Undo starts again from here.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Could not inspect the document: {error}',
   hiddenDataChanged:
     'The document changed while hidden data was being removed, so nothing was removed. Try again.',

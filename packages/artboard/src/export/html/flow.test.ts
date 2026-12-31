@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import type { ArtboardDocument, AutoLayout, CanvasElement } from '../../types'
+import type { ArtboardDocument, AutoLayout, CanvasElement, GroupElement, Insets } from '../../types'
 import { setOverride } from '../../layout/breakpoints'
 import {
   createDocument,
@@ -87,6 +87,20 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     const a = { ...createShape({ id: 'a' }), layout: { width: 'fill' as const, grow: 3 } }
     const html = page(site([group('row', [a], { autoLayout: al() })]))
     expect(html).toMatch(/<div[^>]*data-el-id="a"[^>]*flex: ?3 1 0px/)
+  })
+
+  it('height fill on a column exports as flex-grow', () => {
+    const fill = { height: 'fill' as const, grow: 2 }
+    const shape = { ...createShape({ id: 'a', height: 70 }), layout: fill }
+    const words = { ...createText({ id: 't', text: 'Words' }), layout: fill }
+    const html = (layout: object) =>
+      page(
+        site([group('col', [shape, words], { autoLayout: al({ direction: 'column' }), layout })]),
+      )
+    const card = html({ height: 'fixed' })
+    expect(card).toMatch(/<div[^>]*data-el-id="a"[^>]*flex: ?2 0 0px/)
+    expect(card).toMatch(/<div[^>]*data-el-id="t"[^>]*flex: ?2 0 auto/)
+    expect(html({ height: 'hug' })).toMatch(/<div[^>]*data-el-id="a"[^>]*flex: ?2 0 70px/)
   })
 
   it('a fixed box in a column never outgrows its line less its side margins', () => {
@@ -299,6 +313,23 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(phone).toMatch(/\[data-el-id="b"\]\{[^}]*order:0!important/)
     expect(phone).toMatch(/\[data-el-id="a"\]\{[^}]*order:5!important/)
     expect(phone).not.toMatch(/order:-/)
+    // Tab goes in the order shown, only where it changes
+    expect(phone).toContain('.al-page{reading-flow:flex-visual!important}')
+    expect(page(site([a]))).not.toContain('reading-flow')
+  })
+
+  it("a link's focus ring shows on any ground, inside a swipe row's card", () => {
+    const card = createText({ id: 'card', text: 'A', link: { url: 'https://example.com' } })
+    const row = setOverride(
+      group('row', [card], { autoLayout: al({ direction: 'row' }) }),
+      'phone',
+      { autoLayout: { swipe: true } },
+    )
+    const html = page(site([row]))
+    expect(html).toMatch(/ :focus-visible[^{]*\{outline:2px solid #000;[^}]*#fff/)
+    expect(html.slice(html.indexOf('@media (max-width:639.98px){'))).toMatch(
+      /\[data-el-id="row"\]>\.al-in>:focus-visible::after\{[^}]*outline-offset:-4px!important/,
+    )
   })
 
   it("a panel behind a row's column follows the column where the row stacks", () => {
@@ -351,6 +382,63 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(html.slice(0, html.indexOf('@media (max-width:639.98px){'))).not.toMatch(
       /\[data-gl-col\]\{display:block/,
     )
+  })
+
+  it("a card's paper inside its border stays a panel where the card's buttons stack", () => {
+    const cons = { h: 'left-right' as const, v: 'top-bottom' as const }
+    const card = (inset: number) => {
+      const paper = {
+        ...createShape({
+          id: 'paper',
+          x: inset,
+          y: 4,
+          width: 580 - 2 * inset,
+          height: 392,
+          shapeId: 'rect',
+          fill: '#fffdf9',
+        }),
+        layout: { absolute: true, constraints: cons },
+      }
+      const words = createText({
+        id: 'words',
+        x: 40,
+        y: 36,
+        width: 300,
+        height: 40,
+        text: 'Words',
+        color: '#111111',
+      })
+      const buttons = setOverride(
+        group('buttons', [createShape({ id: 'b1' }), createShape({ id: 'b2' })], {
+          x: 40,
+          y: 200,
+          width: 500,
+          height: 60,
+          autoLayout: al(),
+        }),
+        'phone',
+        { autoLayout: { direction: 'column' } },
+      )
+      return group('card', [paper, words, buttons], {
+        width: 580,
+        height: 400,
+        autoLayout: al({ direction: 'column', padding: { t: 36, r: 40, b: 36, l: 40 } }),
+      })
+    }
+    expect(page(site([card(4)]))).not.toMatch(/data-gl-col|\[data-el-id="paper"\]\{display:none/)
+    // a panel under the lower part only is not under what stands above it
+    const low = card(4) as GroupElement
+    low.children[0] = { ...low.children[0]!, y: 50, height: 346 }
+    expect(page(site([low]))).toMatch(/\[data-el-id="paper"\]\{display:none/)
+    // set in further than the phone's padding: closer to the edges, the text still on it
+    const narrow = (padding: Insets) =>
+      page(site([setOverride(card(30) as GroupElement, 'phone', { autoLayout: { padding } })]))
+        .split('@media (max-width:639.98px){')
+        .at(-1)
+    expect(narrow({ t: 36, r: 20, b: 36, l: 20 })).toMatch(
+      /\[data-el-id="paper"\]\{inset:4px 10px 4px 10px!important/,
+    )
+    expect(narrow({ t: 36, r: 20, b: 36, l: 20 })).not.toMatch(/data-gl-col/)
   })
 
   it('a tilted or shaped panel follows its column too', () => {

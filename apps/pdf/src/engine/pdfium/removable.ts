@@ -5,7 +5,7 @@
  * nothing else, so a page whose marks touch anything else becomes a picture (redact.ts).
  */
 import { get, name, resolveValue, type CanonicalPdf } from '../pdfdoc/compact';
-import { boundsOf } from './annots';
+import { boundsOf } from './annot-geometry';
 import type { PdfDocument } from './document';
 import type { Rect } from './links';
 import { readF32, withAlloc } from './memory';

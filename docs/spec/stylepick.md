@@ -216,24 +216,53 @@ keywords, descriptions and prompt data in the other languages come from a transl
 their pictures and coverage templates (8.1) from Dot. Test: `thirteen more styles, each with a
 family, a category and its swatch (owner, 2026-12-02)` (`packages/stylepick/tests/vocabulary.test.ts`).
 
+**Eight more styles** (decision 2026-12-30). Looks people ask for by name that no style covered by
+meaning. The catalogue grows to 1,134 styles:
+
+| id                   | English name             | Category                                      | Family      | Not to be confused with                                                                                                                                                    |
+| -------------------- | ------------------------ | --------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `silent-film`        | Silent film              | photography/film-analog                       | `photo`     | `film-noir` (hard shadows, blinds), `photo-daguerreotype` and `photo-tintype` (still plates), `photo-hand-tinted` (several colours), `rubberhose`                          |
+| `inflatable-3d`      | Puffy inflatable         | digital-internet/vector-3d                    | `digital`   | `balloon` (long modelling balloons twisted into segments), `soft-3d` (seamless matte volumes), `clay`, `plush` (fur, thread seams), `liquid-chrome` (flowing mirror metal) |
+| `embroidered-frieze` | Embroidered story frieze | crafts-folk/embroidery-lace                   | `craft`     | `embroidery` (a motif in a hoop, satin stitch), `lit-chivalric-romance` and `coptic-textile` (woven tapestry), `cross-stitch`                                              |
+| `pencil-test`        | Pencil animation test    | animation-comics-games/experimental-animation | `animation` | `storyboard-sketch` (ruled frames, grey marker), `graphite` (tonal shading), `colored-pencil`                                                                              |
+| `knolling`           | Knolling flat lay        | photography/light-and-genre                   | `photo`     | `photo-aerial` (long low-sun shadows, places from the air), `photo-typology` (a grid of frontal photographs), `photo-studio`                                               |
+| `gyotaku`            | Gyotaku fish print       | printmaking/relief-print                      | `print`     | `nature-print` (leaves and ferns), `ink-wash` (brush strokes), `ukiyo-e` and `woodcut` (carved outlines)                                                                   |
+| `microscopy`         | Light microscopy         | photography/scientific-unusual                | `photo`     | `photo-sem` (grey electron relief), `voronoi-cells` and `reaction-diffusion` (generated patterns), `prof-research-lab` (a profession convention)                           |
+| `ink-in-water`       | Ink in water             | photography/camera-technique                  | `photo`     | `alcohol-ink` (flat blooms on paper), `ink-blot` (mirrored), `ink-wash`, `watercolor`, `photo-highspeed` (splashes in the air)                                             |
+
+`balloon` is only the craft of twisting modelling balloons, and its Avoid excludes matte
+surfaces and foil letters, so it is a different look from `inflatable-3d`, whose marks are
+welded seams, pinched folds and a valve. Not added: a double-exposure style, since
+`photo-double` (Double exposure) is that look, a silhouette filled with a second photograph on a
+pale ground. Their stimulus batch is 8: still and scene in `stimuli/plan.json`, and a person
+picture for `silent-film`, `embroidered-frieze` and `pencil-test` (the other five do not draw
+people), whose prompts go only into the picture package (the plan has the two themes every style
+has). The 19 pictures are Dot's STYLES8P, imported on `img2` on 2026-12-30 (8 still, 8 scene,
+3 person). The pictures hold no lettering: title cards, stitched
+captions, frame numbers, seals and scale bars belong to the page, not to the picture. They have
+the same data as the thirteen: everyday aliases, reviewed defaults for all eleven items, a motion
+family, and a never list for `silent-film`, `embroidered-frieze`, `knolling` and `gyotaku` (4.5). Test:
+`eight more styles, each with a family, a category and its swatch (2026-12-30)`
+(`packages/stylepick/tests/vocabulary.test.ts`).
+
 ## 4. Item libraries
 
 Every option has an id, names in the 21 interface languages, the temperament and tags it
 suits, and its PPTX fallback. Overview (sizes are first targets):
 
-| Item              | One option holds                                                                                                                                                            | Size                                                                      |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Colour            | Values for the colour roles (ground, surface, text, muted text, primary, accent, accent 2, line), light and dark sets                                                       | 408 palettes from byeskills, plus colours taken from the style's pictures |
-| Font pairing      | Heading, body and accent family and weights; a family per script (Latin, Cyrillic, Greek, Arabic, Hebrew, Devanagari, Thai, CJK) from `packages/fonts`                      | about 300                                                                 |
-| Lines and borders | Pattern, width rhythm, caps; for drawn kinds the wobble, pressure and texture parameters (hand-drawn, yarn, stitch, chalk, woodcut, brush, crayon, double, dotted, dashed…) | about 40                                                                  |
-| Shapes and frames | Corner radius, shadow, outline, picture mask and border                                                                                                                     | about 30                                                                  |
-| Layout            | Density, alignment, whitespace ratio, grid tendency; descriptive values, never moves elements by itself                                                                     | about 12                                                                  |
-| Motion            | Entrance, emphasis and page transition sets, with a reduced-motion version                                                                                                  | about 15                                                                  |
-| Texture           | Page grounds such as paper, cloth, grain, halftone, with strength                                                                                                           | about 30                                                                  |
-| Ornaments         | Sets of corner pieces, dividers, stickers and borders, each piece tagged by kind                                                                                            | about 60 sets                                                             |
-| Icon style        | Rendering parameters for the existing icon set: line, solid, duotone, hand-drawn…                                                                                           | about 8                                                                   |
-| Chart style       | Colour use, line weight, grid, labels                                                                                                                                       | about 10                                                                  |
-| Photo treatment   | Filter and tint for photos (masks and borders come from shapes and frames)                                                                                                  | about 30                                                                  |
+| Item              | One option holds                                                                                                                                                            | Size                                                                                                 |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Colour            | Values for the colour roles (ground, surface, text, muted text, primary, accent, accent 2, line), light and dark sets                                                       | 408 palettes from byeskills, 24 vivid ones and 3 greys, plus colours taken from the style's pictures |
+| Font pairing      | Heading, body and accent family and weights; a family per script (Latin, Cyrillic, Greek, Arabic, Hebrew, Devanagari, Thai, CJK) from `packages/fonts`                      | about 300                                                                                            |
+| Lines and borders | Pattern, width rhythm, caps; for drawn kinds the wobble, pressure and texture parameters (hand-drawn, yarn, stitch, chalk, woodcut, brush, crayon, double, dotted, dashed…) | about 40                                                                                             |
+| Shapes and frames | Corner radius, shadow, outline, picture mask and border                                                                                                                     | about 30                                                                                             |
+| Layout            | Density, alignment, whitespace ratio, grid tendency; descriptive values, never moves elements by itself                                                                     | about 12                                                                                             |
+| Motion            | Entrance, emphasis and page transition sets, with a reduced-motion version                                                                                                  | about 15                                                                                             |
+| Texture           | Page grounds such as paper, cloth, grain, halftone, with strength                                                                                                           | about 30                                                                                             |
+| Ornaments         | Sets of corner pieces, dividers, stickers and borders, each piece tagged by kind                                                                                            | about 60 sets                                                                                        |
+| Icon style        | Rendering parameters for the existing icon set: line, solid, duotone, hand-drawn…                                                                                           | about 8                                                                                              |
+| Chart style       | Colour use, line weight, grid, labels                                                                                                                                       | about 10                                                                                             |
+| Photo treatment   | Filter and tint for photos (masks and borders come from shapes and frames)                                                                                                  | about 30                                                                                             |
 
 ### 4.1 Option files
 
@@ -275,7 +304,11 @@ Field names refer to `packages/artboard/src/types.ts`.
   text, the main colour a mid grey that carries white labels at 4.5:1), `soft-utility-ui`'s
   white cards (light surface), and the pale tinted light grounds, surfaces, muted text and lines
   of `ascii`, `wireframe`, `rave-flyer`, `led-matrix`, `cassette-futurism` and `net-art` (their
-  swatches lead with a saturated screen green or amber). Test: `a rerun of the generator writes
+  swatches lead with a saturated screen green or amber); since 2026-12-30 also the dark grounds of
+  `embroidered-frieze`, `pencil-test`, `knolling` and `gyotaku` (a dark blue of their own wool, pencil,
+  steel or ink instead of the deep red the rule makes), the sepia main colour of `silent-film`, and
+  the accents of `inflatable-3d`, `embroidered-frieze` and `knolling` that were too pale for a chart
+  (below, Chart style). Test: `a rerun of the generator writes
 the committed palettes, hand-tuned roles included` (`packages/stylepick/tests/items-colour.test.ts`).
 - **Font pairing**: `{ heading, body, accent? }`, each `{ family, weight }`, plus
   `scripts: Record<Script, { heading, body }>` for zh-Hans, zh-Hant, ja, ko, arabic,
@@ -369,7 +402,11 @@ options enter in four visible steps, never a smooth fade (e-ink)`,
 - **Chart style**: `{ seriesRoles, lineWidth, barRadius, gridlines, gridRole, fontRole,
 fontSize, dataLabels, marker }`. `ChartData` today has `palette`, per-series colours,
   `fontFamily`, `color`, `gridlines` and `dataLabels`; line width, bar radius, gridline
-  colour, font size and marker need new fields (contract addendum).
+  colour, font size and marker need new fields (contract addendum). In a style added since
+  2026-12-30 every series colour reaches 3:1 on the light and on the dark page (WCAG's figure for
+  graphics), so its default chart style never uses `line` as a series role. Older styles are not
+  yet held to it. Test: `every series colour of … reaches 3:1 on its light and dark page`
+  (`packages/stylepick/tests/engine-icons-charts.test.ts`).
 - **Photo treatment**: `{ filters?: ImageFilters; recolor?: 'duotone-from-palette' |
 ImageRecolor }`, applied only with `photoColour`; `frame-only` has neither. Picture masks
   and borders are not here: they come from Shapes and frames and always apply.
@@ -454,15 +491,18 @@ radius`; pictures: `radii.image ?? radius` without a mask or under `rounded-rect
   clockpunk), `printmaking/*` and single styles with a strict technique elsewhere (marker sketch in
   `drawing/line-drawing`). Loose styles (most folk, photo,
   literature, profession and painting styles) keep no list; a style without a record is
-  allowed everything. 159 styles have a list (2026-12-02: a seed of 66 movement and interface
-  styles, then 84 drafted for the families above, then nine of the thirteen of 3, Thirteen more styles);
+  allowed everything. 163 styles have a list (2026-12-02: a seed of 66 movement and interface
+  styles, then 84 drafted for the families above, then nine of the thirteen of 3, Thirteen more styles, and four of its Eight more styles);
   the styles of those families left empty have no sure hard rule. A style whose list rules out
-  every hue (`monochrome-ui`, `e-ink`) finds no palette of the colour library neutral in every
-  role, so its own palette is its only colour choice (the one exception to three to six
-  choices). No style offers another style's own palette: `design_check` reads the document's
+  every hue (`monochrome-ui`, `e-ink`) takes the three greys of the colour library as its
+  alternatives (`neutral-silver`, `neutral-graphite`, `neutral-stone`; 2026-12-31): the palettes
+  from byeskills all have a hue in some role. The greys are given role by role in
+  `build-colour.ts`, and are an alternative of these styles only, since for the others they
+  would push out palettes that fit better; the picker's full list has them for every style
+  (test: `a grey palette is grey in every role of both sets`). No style offers another style's own palette: `design_check` reads the document's
   style from its `from-style:` colour, so a borrowed palette would check it against the wrong
   never list. Test: `no style offers another style's own palette; a style that never uses a
-hue keeps its own only` (`packages/stylepick/tests/items-defaults.test.ts`). `e-ink` never
+hue offers the greys` (`packages/stylepick/tests/items-defaults.test.ts`). `e-ink` never
   moves smoothly (no fades, slides or springs); where it must move, as in a video, its
   alternatives are the stepped `stop-motion` and `stop-motion-type` (test: `e-ink changes in
 steps: its video moves in stop motion, never with smooth slides`, `tests/prompt-video.test.ts`).
@@ -1258,7 +1298,8 @@ follow.
   landscape for every style, a person for 379), imported into `packages/templates/assets/img/`
   with 600×400 thumbnails in `img/thumb/` and records in `assets/manifest.json` (IMAGES.md ›
   Style pictures). The thirteen styles of 2026-12-02 added 30 (Dot's STYLES14-P on `img2`: 13
-  still, 13 scene, 4 person); the stimuli manifest holds 2,640 rows.
+  still, 13 scene, 4 person) and the eight styles of 2026-12-30 added 19 (Dot's STYLES8P on
+  `img2`: 8 still, 8 scene, 3 person); the stimuli manifest holds 2,659 rows.
 - **Person pictures** (byeskills B43, Tom 2026-10-19; restored 2026-10-21): a third
   stimulus picture for the 379 styles that draw people (the former families photography,
   painting, drawing, printmaking, art movements, animation and comics, genre, and the East
@@ -1628,7 +1669,7 @@ render pitfalls and sound palettes were dropped in that review).
   same in every language, every field optional. A style without an entry has none and its
   prompts stay as they were. `tools/prompts/data.ts` copies them into `StylePromptData`
   (`area`, `type`). The static data ships them once, not per language: the prompt buckets
-  leave them out (an English bucket stays under its 200 KB) and `<hash>/fields/<NN>.json`
+  leave them out (an English bucket stays under its 210 KB: 200 KB until the catalogue grew to 1,134 styles) and `<hash>/fields/<NN>.json`
   (`fieldsPath(id)`, `{ [styleId]: { area?, type? } }`, the same 32 buckets) holds them;
   `createPrompts` reads both and merges them, a missing fields file only dropping the numbers.
   The styles site builds its own buckets from `promptData` and so carries them in each. The

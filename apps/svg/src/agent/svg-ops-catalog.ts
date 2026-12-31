@@ -776,7 +776,7 @@ export const OPS = {
   },
   setBone: {
     group: 'bones',
-    note: 'Change a bone’s name or setup pose (x, y in its parent’s space)',
+    note: 'Change a bone’s name or setup pose',
     fields: {
       id: ref('bone'),
       name: text('the bone name'),
@@ -807,8 +807,8 @@ export const OPS = {
   },
   attach: {
     group: 'bones',
-    note: 'Attach layers to a bone; they move rigidly with it',
-    fields: { ids: refs('layer'), bone: ref('bone') },
+    note: 'Attach layers to a bone; they move rigidly with it, or paths bend with bendWith too',
+    fields: { ids: refs('layer'), bone: ref('bone'), bendWith: refs('bone', 0) },
     required: ['ids', 'bone'],
   },
   detach: {
@@ -886,7 +886,7 @@ export const OPS = {
   [SVG_INFO_OP]: SVG_INFO_DEF,
   importLottie: {
     group: 'document',
-    note: 'Replace the drawing with a Lottie (.json or .lottie), as File › Import Lottie does; read it again for its ids',
+    note: 'Replace the drawing with a Lottie (.json or .lottie) or a DragonBones 5.5+ skeleton (.json, or a .zip with its pictures), as File › Import Lottie does; read it again for its ids',
     fields: {
       file: text('"attachment:<index>" in the app, a file path on the command line', {
         minLength: 1,

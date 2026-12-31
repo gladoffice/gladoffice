@@ -201,3 +201,6 @@ export async function convertByRecipe(
     rmSync(dir, { recursive: true, force: true })
   }
 }
+
+/** The warning codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const RECIPE_WARNING_CODES = ['recipe_note'] as const

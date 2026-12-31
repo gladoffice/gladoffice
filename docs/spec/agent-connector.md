@@ -59,8 +59,9 @@ installation has is in `features` ([API version and features](#api-version-and-f
 - **What every packaging carries.** The bundle's own data, with no checkout: the style data
   named styles need (`style_prompt`, `design_create` `style`, `guide style`; the English
   prompts and briefs, owner decision 2026-11-19, agent-editors.md, Design items and the
-  AI). The template, picture, music and SVG asset libraries are not carried; the tools that need one
-  are left out of the tool list where it is missing, so the tool list depends on what is
+  AI). The template, picture, music and SVG asset libraries are not carried: templates and
+  music come from our sites when a command needs them ([ai.md](ai.md), Libraries from our
+  sites), and the tools that need another one are left out of the tool list where it is missing, so the tool list depends on what is
   installed (`tools/list` is authoritative).
   The package includes the PDF editor's fallback fonts for offline decorations.
   The Node bundle treats browser worker URLs as asset references. The CLI's browser
@@ -383,23 +384,33 @@ endpoint again; a silent one is dropped for five minutes`,
   restores the last session, a saved tab not yet back counts as open with the path its
   file's stored handle gives, so a restart never answers "not open" for it. The extension
   background sends it to every GladOffice tab and answers with the open ones once all
-  have answered or after 500 ms; the desktop endpoint passes it to its page like other
+  have answered, or with the ones known after 500 ms; the desktop endpoint passes it to its page like other
   client messages. `bridge-host` and the desktop endpoint accept `open_check` from
   socket clients.
-- **Planned, not built: a busy tab is not taken for a closed file.** (decision 2026-12-16: until
-  then a tab that misses the 500 ms counts as not having the file open.)
+- **A busy tab is not taken for a closed file** (decision 2026-12-31).
   1. After 500 ms with a tab still silent, the extension answers `open_status` with
      `incomplete: true` and the tabs known so far. It keeps the check, and once the last tab has
-     answered or gone it sends `open_status` with the same `id` again, without the mark; after
-     three more seconds it drops the check. Version 1 ignores unknown properties, so an older
-     connector or extension behaves as today.
-  2. The connector takes an open tab in either answer as today (a write is refused, a read of
-     unsaved changes warned about). An incomplete answer without one makes it wait for the second,
-     at most three seconds, before it writes. Complete answers cost nothing more, and an endpoint
-     that sends nothing at all is treated as now.
+     answered or gone it sends `open_status` with the same `id` again, without the mark. A late
+     tab that has the file open is told at once, still marked, as another may never answer. After
+     three more seconds it drops the check.
+  2. Before a write, the connector waits at most three seconds for that second answer and takes
+     every tab of either: one that has the file open refuses the write as always. A read does not
+     wait. Complete answers cost nothing more, and an endpoint that sends nothing at all is
+     treated as above.
   3. When the second never comes, the write goes on with the warning `open_check_unanswered`,
-     which names the endpoint. Refusing would let one frozen background tab stop every write.
-  4. The desktop endpoint has one page and passes the question on; it needs no change.
+     which names the endpoint. Refusing would let one frozen background tab stop every write. One
+     command waits and warns once for each endpoint, however many files it writes.
+  4. Old and new work together, as version 1 ignores unknown properties: an older connector
+     takes the first answer as the whole one, and an older extension never sends the mark, so its
+     first answer is taken as before. The desktop endpoint has one page and passes the question on.
+
+  Acceptance: `extension asks every GladOffice tab and answers with the open ones`
+  (`apps/extension/tests/background.test.ts`), `a write waits for the whole answer when a busy
+tab misses the first`, `a write goes on with open_check_unanswered when a tab never answers`, `an
+older extension, which marks nothing, is answered at once as before`
+  (`packages/cli/tests/open-files.test.ts`), `an older connector takes the incomplete open_status and
+leaves; the whole one is dropped` (`packages/cli/tests/bridge-host.test.ts`).
+
 - **The desktop's own file grants are unchanged:** a path from `open_check` or from the
   bridge never becomes a grant ([desktop-file-access.md](desktop-file-access.md)).
 
@@ -623,7 +634,7 @@ envelope with its findings, not an error.
   change to tools, parameters, ops, fields, error or issue codes and result shapes.
 - **`features`**: `{ svg, model3d, video, browser, libraries: { templates, pictures,
 music, styles, svgAssets }, addons: [] }`: the build's feature switches, whether a local browser
-  was found, which libraries are installed and the installed add-ons (none yet).
+  was found, which libraries can be used (installed, or from our sites) and the installed add-ons (none yet).
 - Both are in the MCP `initialize` answer as
   `capabilities.experimental.gladoffice = { api, features }`, in
   `gladoffice --version --json` (`{ status, version, api, features }`; `--version` prints

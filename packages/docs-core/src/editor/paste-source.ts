@@ -23,6 +23,8 @@ export const pasteReader = {
   ready: (): Promise<unknown> => Promise.resolve(),
   cellBorders: (_cell: HTMLElement): Borders | null => null,
   control: (_el: HTMLElement): Record<string, unknown> | false => false,
+  /** a copied picture's alternative text, crop, turn and place, from its data-image-meta */
+  placeAndLook: (_el: HTMLElement, _meta: Record<string, unknown>): Record<string, unknown> => ({}),
   /** a header's or text box's paste, which says what it leaves out: all pictures, until loaded */
   pictures: (html: string): string => {
     if (isForeignPasteHtml(html) && UNREAD.test(html)) noteMissingPictures()

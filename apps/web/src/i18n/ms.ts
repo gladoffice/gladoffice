@@ -336,10 +336,13 @@ export default {
   convertReasonOpenFailed: 'Fail ini tidak dapat dibuka',
   convertReasonNotOffered: '{format} tidak ditawarkan untuk fail ini',
   convertReasonTooLong: 'Penukaran mengambil masa terlalu lama',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'Pelayar ini tidak dapat mengeksport video',
   storageUnavailable: 'Storan pelayar tidak tersedia: {error}',
   errorDiskFull:
     'Cakera penuh. Kosongkan ruang dan cuba lagi, atau simpan dokumen yang dibuka di tempat lain dengan Simpan Sebagai.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Pelayar ini tidak membenarkan pilihan bahasa disimpan.',
   recoveryAvailable: 'Salinan pemulihan setempat untuk “{name}” tersedia.',
   recoveryAvailableMany: 'Kerja yang belum disimpan daripada sesi terdahulu: {n} dokumen.',
@@ -831,6 +834,7 @@ export default {
     '{name} mengandungi fail yang besar ({size}). Sejarah menyimpan salinan penuh bagi setiap perubahan, jadi saiz folder bertambah sebanyak itu setiap kali.',
   gitIgnoresDocument:
     'Git mengabaikan “{path}”, jadi versi “{name}” disimpan pada peranti ini, bukan dalam sejarah folder.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'Simpan dengan nota…',
@@ -873,6 +877,8 @@ export default {
   hiddenDataRemove: 'Alih keluar',
   hiddenDataRemoved:
     'Data tersembunyi telah dialih keluar dan dokumen dibuka semula. Buat asal hanya boleh digunakan untuk perubahan baharu.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'Tidak dapat memeriksa dokumen: {error}',
   hiddenDataChanged:
     'Dokumen berubah semasa data tersembunyi sedang dialih keluar, jadi tiada data dialih keluar. Cuba lagi.',

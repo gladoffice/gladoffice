@@ -3,6 +3,7 @@
  * Stems (docs/spec/music/synthesizer.md, Stems): each track of a score rendered alone, as it
  * sounds in the mix before the compressor and the limiter. One track is held at a time.
  */
+import { volumeCurveGain } from '@gladoffice/gladformat/curve'
 import { arrange } from '../arrange'
 import type { MusicDoc, Track } from '../model'
 import { playedScore } from '../played-track'
@@ -64,7 +65,10 @@ export function scoreStems(score: MusicDoc, options: StemOptions = {}): Stems {
   const length = renderEnd(arrangement, sound, sampleRate, options.to)
   const heard = specs
     .map((spec) => ({ spec, gains: trackGains(doc, spec) }))
-    .filter(({ gains }) => gains.dryL || gains.dryR)
+    .filter(
+      ({ spec, gains }) =>
+        (gains.dryL || gains.dryR) && (spec.volume?.some((p) => volumeCurveGain(p.value)) ?? true),
+    )
   const tracks = doc.tracks.filter((track) => heard.some(({ spec }) => spec.track.id === track.id))
   // without the limiter's curve the master's drive and level are one gain: the stems add up
   const gain = outputStage({ ...doc.master, limiter: false })(1)

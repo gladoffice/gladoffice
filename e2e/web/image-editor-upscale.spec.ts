@@ -57,3 +57,31 @@ test('Image › Smart Upscale & Enhance 2x doubles the picture in the background
   await root.getByRole('button', { name: 'Undo', exact: true }).click()
   await expect(status).toContainText('64 × 48')
 })
+
+test("a design's picture is upscaled in its box and one undo restores it", async ({ page }) => {
+  await page.goto('/')
+  const buffer = await page.screenshot({ clip: { x: 0, y: 0, width: 64, height: 48 } })
+  await page.locator('.create-card.design').click()
+  const frame = await editor(page, 'design')
+  await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
+  const uploads = frame.locator('[aria-label="Uploads"]')
+  await uploads
+    .locator('input[type="file"]')
+    .setInputFiles({ name: 'small.png', mimeType: 'image/png', buffer })
+  await uploads.locator('[role="button"][draggable="true"]').first().click()
+  const picture = frame.locator(
+    '[data-artboard-page]:not([data-page-thumb] *) [data-el-type="image"] img',
+  )
+  const width = () => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)
+  await expect.poll(width).toBe(64)
+  const box = await picture.boundingBox()
+  await frame.locator('[data-upscale-open]').click()
+  const apply = frame.locator('[data-upscale-apply]')
+  await expect(apply).toBeEnabled({ timeout: SLOW })
+  await apply.click()
+  await expect.poll(width, { timeout: SLOW }).toBe(128)
+  expect(await picture.boundingBox()).toEqual(box)
+  await expect(frame.locator('[data-upscale-progress]')).toHaveCount(0)
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect.poll(width).toBe(64)
+})

@@ -10,6 +10,9 @@ export interface BrowserFileHandle {
   readonly name: string
   /** the desktop app: the file under this name in its folder, refused where another has it */
   renamed?(name: string): Promise<BrowserFileHandle>
+  /** the desktop app: the file replaced by the folder of `files` in one step, if it still holds
+   * the entry `''`; undefined where the system has no such step */
+  toFolder?(files: ReadonlyMap<string, Uint8Array>): Promise<DirectoryHandleLike | undefined>
   getFile(): Promise<File>
   /** Chromium: delete the file */
   remove?(): Promise<void>

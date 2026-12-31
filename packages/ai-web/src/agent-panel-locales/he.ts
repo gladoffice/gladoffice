@@ -130,6 +130,6 @@ export default {
   listenGroup: 'האזנה לעריכת ה-AI',
   listenBefore: 'לפני',
   listenAfter: 'אחרי',
-  listenKeep: 'שמור',
+  listenKeep: 'השאר',
   listenDiscard: 'בטל',
 } satisfies AgentPanelStrings

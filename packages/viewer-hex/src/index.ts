@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The hex viewer (docs/spec/conversions.md, Unknown files): a read-only dump of a file no
- * editor or viewer opens. The shell imports this entry only when such a file opens.
+ * The hex viewer (docs/spec/conversions.md, Unknown files): a dump of a file no editor or
+ * viewer opens, whose bytes can be overwritten. The shell imports this entry only when such a file opens.
  */
 import type { EditorContext, EditorHandle } from '@gladoffice/platform'
 import { mountViewer } from '@gladoffice/viewer-kit'

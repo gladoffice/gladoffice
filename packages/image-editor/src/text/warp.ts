@@ -6,6 +6,7 @@
 import { blank, sample, type Pixels } from '../pixels'
 import type { Box } from '../transform'
 import { rasterMesh } from '../warp/raster'
+import { applied, translate, type Affine } from './affine'
 
 export const WARP_STYLES = [
   'arc',
@@ -96,6 +97,9 @@ export function warpPoint(w: TextWarp, u: number, v: number): [number, number] {
   return [x, y]
 }
 
+/** no warp: the preview of None */
+export const FLAT: TextWarp = { style: 'arc', bend: 0, h: 0, v: 0 }
+
 /** the fine mesh's patches a side: enough for the curves to look smooth */
 const FINE = 24
 
@@ -116,8 +120,14 @@ export function warpPixels(pixels: Pixels, box: Box, w: TextWarp): Pixels {
   return out
 }
 
-/** the lettering in `box` drawn through the warp onto `out` (clear where it lands); the box it may have drawn in */
-export function warpInto(pixels: Pixels, box: Box, w: TextWarp, out: Pixels): Box | null {
+/** the lettering in `box` drawn through the warp, then `to`, onto `out` (clear where it lands); the box it may have drawn in */
+export function warpInto(
+  pixels: Pixels,
+  box: Box,
+  w: TextWarp,
+  out: Pixels,
+  to: Affine = translate(0, 0),
+): Box | null {
   const [x0, y0, x1, y1] = box
   const [bw, bh] = [x1 - x0, y1 - y0]
   if (bw <= 0 || bh <= 0) return null
@@ -133,8 +143,9 @@ export function warpInto(pixels: Pixels, box: Box, w: TextWarp, out: Pixels): Bo
   for (let j = 0; j <= FINE; j++)
     for (let i = 0; i <= FINE; i++) {
       const [x, y] = warpPoint(w, i / FINE, j / FINE)
-      xs[j * (FINE + 1) + i] = x0 + x * bw
-      ys[j * (FINE + 1) + i] = y0 + y * bh
+      const [px, py] = applied(to, x0 + x * bw, y0 + y * bh)
+      xs[j * (FINE + 1) + i] = px
+      ys[j * (FINE + 1) + i] = py
     }
   rasterMesh(out.width, out.height, FINE, xs, ys, bw, bh, (x, y, u, v) =>
     out.data.set(sample(lifted, u, v), (y * out.width + x) * 4),

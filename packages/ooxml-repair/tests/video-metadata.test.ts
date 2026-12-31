@@ -51,6 +51,31 @@ it("a track's location goes, its name and what follows stay", () => {
   expect(stripVideoMetadata(video!)).toEqual(wanted)
 })
 
+it('the recording dates go from the headers of the film, its tracks and their media', () => {
+  const dated = (made: number[], changed: number[], version: number) => {
+    const header = (type: string) => box(type, [version, 0, 0, 7], made, changed, 'the rest')
+    const day = box('udta', box('\xa9day', '2026-12-31'), box('name', 'Main'))
+    return concat([
+      FTYP,
+      box('moov', header('mvhd'), box('trak', header('tkhd'), box('mdia', header('mdhd')), day)),
+      MDAT,
+    ])
+  }
+  const gone = (video: Uint8Array) => {
+    const text = latin('\xa9day2026-12-31')
+    const at = Buffer.from(video).indexOf(text)
+    video.set(latin('free'), at)
+    video.fill(0, at + 4, at + text.length)
+    return video
+  }
+  const [made, changed] = [u32(3_800_000_000), u32(3_800_000_001)]
+  expect(stripVideoMetadata(dated(made, changed, 0))).toEqual(gone(dated(u32(0), u32(0), 0)))
+  const long = (n: number[]) => [...u32(0), ...n]
+  expect(stripVideoMetadata(dated(long(made), long(changed), 1))).toEqual(
+    gone(dated(long(u32(0)), long(u32(0)), 1)),
+  )
+})
+
 it('an XMP box goes, another UUID box stays, and a box with a 64-bit size is read', () => {
   const id = Uint8Array.from('be7acfcb97a942e89c71999491e3afac'.match(/../g)!, (h) =>
     parseInt(h, 16),

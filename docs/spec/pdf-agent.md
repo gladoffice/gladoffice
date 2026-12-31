@@ -477,7 +477,9 @@ old value and a value was not checked; `pdf_fields_set`'s description says so (t
   the editor reader's walk without its text session, so no `editable`); for the document, `bookmarks`
   (pdf_bookmarks_list: `title`, one-based `level`, `page` and `y`, or `uri`), `attachments` (`name`,
   `description`, `mimeType`, `size` in bytes), `decorations` (pdf_decorations_list: the saved
-  watermark and header/footer groups) and `security` (`encrypted`, the `permissions` flags and
+  watermark and header/footer groups), `accessibility` (`tagged`, `title` and `language` as
+  true or false, `fields_without_tooltip` with `page` and `name`, `pages_without_tab_order`:
+  document-accessibility.md, Part C) and `security` (`encrypted`, the `permissions` flags and
   `signatures`: each signature's `signer`, `issuer`, `signingTime`, `reason`, `intact`,
   `certificateValid`, `coversWholeDocument`, as Signatures shows them, no trust list). An
   unknown part is `invalid_argument` naming the valid ones.
@@ -722,7 +724,9 @@ common metadata's PDF form, the same in the app and on the command line.
 `pdf_metadata_set {title?, description?, keywords?, authors?, language?, creator?}` is the
 shared Info op under the PDF name (`@gladoffice/gladformat/metadata-op`): `title` ↔
 `Title`, `authors` ↔ `Author` (names joined with `"; "`), `description` ↔ `Subject`,
-`keywords` ↔ `Keywords` (joined with `"; "`), `language` ↔ the catalog's `/Lang` (the
+`keywords` ↔ `Keywords` (joined with `"; "`), `language` ↔ the catalog's `/Lang` (UTF-16 in PDFium's calls: until 2026-12-30 it went as UTF-8, so
+other programs read rubbish and the editor missed theirs; `a PDF's language is read and written as
+other programs write and read it`, `apps/pdf/tests/engine/metadata.test.ts`; the
 primary language), `creator` ↔ `Creator`; a field given is set, `""` or `[]` removes it,
 the others stay. `license`, `licenseText` and `source` are refused (no XMP is written). In
 the app it runs `runDocumentOp('properties')` as the Properties dialog's OK does (one history

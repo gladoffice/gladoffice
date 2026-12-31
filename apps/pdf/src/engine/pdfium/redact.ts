@@ -14,14 +14,8 @@ import {
   writeF32,
 } from './memory';
 import { readAnnotRect, writeAnnotRect, type Rect } from './links';
-import {
-  ANNOT,
-  boundsOf,
-  newAnnotName,
-  readAnnotations,
-  unionRect,
-  type AnnotationInfo,
-} from './annots';
+import { ANNOT, newAnnotName, readAnnotations, type AnnotationInfo } from './annots';
+import { boundsOf, unionRect } from './annot-geometry';
 import { deviceToPage } from './coords';
 import { renderPage, type RenderedBitmap } from './render';
 import { ocrScale } from '../ocr/raster';

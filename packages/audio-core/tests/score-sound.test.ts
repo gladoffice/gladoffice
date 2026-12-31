@@ -96,6 +96,15 @@ it('measureScore gives a silence that starts with a section to that section', as
   ])
 })
 
+it('measureScore counts the rests after the last tail as silence', async () => {
+  const doc = score()
+  doc.sections[1]!.bars.push({ notes: {} }, { notes: {} })
+  const { seconds, sections } = await measureScore(new MusicRenderer(22_050), doc)
+  expect(seconds).toBe(14)
+  const [last] = sections[2]!.silences!
+  expect(last!.from + last!.seconds).toBeCloseTo(14, 1)
+})
+
 it('measureScore lists the loudest track first, whatever the ids', async () => {
   const text = JSON.stringify(score()).replaceAll('"melody"', '"10"').replaceAll('"low"', '"2"')
   const dry = { mix: tone(11, -20), 10: tone(11, -23), 2: tone(11, -32) }

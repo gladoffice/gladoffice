@@ -7,8 +7,12 @@
 # name carries them. desktop-release.yml's gate (release-gate.yml, input desktop-systems)
 # then needs a green run of this workflow on that commit whose systems include the release's.
 # The packages are check builds, never released from here.
+#
+# The input `new-packages` (none by default) makes and tests packages no release carries yet
+# instead: the Fedora .rpm and the Intel macOS .dmg. Such a run builds none of `systems`, and
+# its name lists none, so whatever becomes of it, no release waits for it or counts it.
 name: Desktop suite
-run-name: Desktop suite (${{ inputs.systems }})
+run-name: Desktop suite (${{ inputs.new-packages == 'none' && inputs.systems || format('new packages {0}', inputs.new-packages) }})
 on:
   workflow_dispatch:
     inputs:
@@ -22,14 +26,24 @@ on:
           - windows
           - macos
         default: linux,windows
+      new-packages:
+        description: Packages not released yet, built and tested instead of the systems above
+        type: choice
+        options:
+          - none
+          - rpm
+          - macos-x64
+          - rpm,macos-x64
+        default: none
 permissions:
   contents: read
 concurrency:
-  group: desktop-suite-${{ github.ref }}-${{ inputs.systems }}
+  group: desktop-suite-${{ github.ref }}-${{ inputs.new-packages == 'none' && inputs.systems || inputs.new-packages }}
   cancel-in-progress: false
 jobs:
   # the matrix of the systems asked for
   plan:
+    if: inputs.new-packages == 'none'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -54,11 +68,11 @@ jobs:
           if [ ${#include[@]} -eq 0 ]; then echo "::error::No system to build"; exit 1; fi
           echo "matrix={\"include\":[$(IFS=,; echo "${include[*]}")]}" >> "$GITHUB_OUTPUT"
 
-  # the web build the macOS package carries, built on Linux (it is the same everywhere): it
+  # the web build the macOS package and the new packages carry, built on Linux (it is the same everywhere): it
   # needs about 7 GB of memory, which is all GitHub's macOS runner has (release-suite.yml,
   # os-build-macos)
   web:
-    if: inputs.systems == 'macos'
+    if: inputs.systems == 'macos' || inputs.new-packages != 'none'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -95,7 +109,7 @@ jobs:
   desktop:
     needs: [plan, web]
     # `web` runs for macOS only
-    if: ${{ !failure() && !cancelled() }}
+    if: ${{ !failure() && !cancelled() && inputs.new-packages == 'none' }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
@@ -375,11 +389,126 @@ jobs:
             store-assets/*.msix
           if-no-files-found: error
 
+  # The .rpm (docs/spec/desktop.md, The .rpm), packed as the .deb is, then installed, started
+  # and removed in a container of the current Fedora.
+  rpm:
+    needs: web
+    if: contains(inputs.new-packages, 'rpm')
+    # the oldest glibc the addon and the engine are built for, as for the other Linux packages
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: NASM, D-Bus headers and rpm
+        run: sudo apt-get update && sudo apt-get install -y nasm libdbus-1-dev pkg-config rpm cpio
+      - name: Setup
+        uses: ./.github/actions/web-setup
+      - name: Electron
+        run: node node_modules/electron/install.js
+      - name: Rust
+        uses: ./.github/actions/wasm
+      - name: Native libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          node apps/desktop/scripts/onnxruntime.mjs stage x86_64-unknown-linux-gnu .cache/desktop-libraries/onnxruntime
+          node apps/desktop/scripts/tesseract.mjs build x86_64-unknown-linux-gnu .cache/desktop-libraries/tesseract
+      - name: The web build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: desktop-web-dist
+      - name: Unpack the web build
+        run: tar -xf web-dist.tar && rm web-dist.tar
+      - name: Addon and engine
+        run: cargo build --release --locked --manifest-path apps/desktop/native/Cargo.toml -p gladoffice-desktop-node -p gladoffice-desktop-core
+      # with rpm here, the inspection's own tests run too, which skip without it
+      - name: Inspection tests
+        run: node --test apps/desktop/scripts/verify-deb.test.mjs
+      - name: Package
+        run: node apps/desktop/scripts/package.mjs --out .cache/desktop-out --linux rpm --libraries .cache/desktop-libraries
+      - name: Verify the package
+        run: node apps/desktop/scripts/verify-deb.mjs .cache/desktop-out/GladOffice-linux-x86_64.rpm --native-licenses .cache/desktop-out/stage/resources/licenses
+      # Docker's own system call filter refuses the user namespaces Chromium's sandbox is made
+      # of, and its 64 MB of shared memory are too few for a page
+      - name: Install, start and remove it on Fedora
+        shell: bash
+        run: |
+          docker run --rm --security-opt seccomp=unconfined --shm-size=1g \
+            -v "$PWD:/work:ro" -v "$(dirname "$(dirname "$(readlink -f "$(command -v node)")")"):/node:ro" \
+            registry.fedoraproject.org/fedora:latest \
+            bash /work/apps/desktop/scripts/rpm-smoke.sh /work/.cache/desktop-out/GladOffice-linux-x86_64.rpm /node
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: gladoffice-new-package-rpm
+          path: .cache/desktop-out/*.rpm
+          if-no-files-found: error
+
+  # The .dmg for Intel Macs (docs/spec/desktop.md, Unsigned macOS app), on an Intel Mac so that
+  # the app can be started: without ONNX Runtime, which has no build for them.
+  macos-x64:
+    needs: web
+    if: contains(inputs.new-packages, 'macos-x64')
+    runs-on: macos-15-intel
+    timeout-minutes: 120
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: NASM
+        run: brew install nasm
+      # the text recognition's language data, which native.spec.ts reads
+      - name: Setup
+        uses: ./.github/actions/web-setup
+        with:
+          packs: pdf
+      - name: Electron
+        run: node node_modules/electron/install.js
+      - name: Rust
+        uses: ./.github/actions/wasm
+      - name: Native libraries
+        run: node apps/desktop/scripts/tesseract.mjs build x86_64-apple-darwin .cache/desktop-libraries/tesseract
+      - name: The web build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: desktop-web-dist
+      - name: Unpack the web build
+        run: tar -xf web-dist.tar && rm web-dist.tar
+      - name: Addon and engine
+        run: cargo build --release --locked --manifest-path apps/desktop/native/Cargo.toml -p gladoffice-desktop-node -p gladoffice-desktop-core
+      - name: Package
+        run: node apps/desktop/scripts/package.mjs --out .cache/desktop-out --mac --arch x64 --libraries .cache/desktop-libraries
+      # the app in the .dmg as published, as desktop-release.yml checks the Apple silicon one
+      - name: Start the app in the .dmg
+        shell: bash
+        run: |
+          set -euo pipefail
+          hdiutil attach .cache/desktop-out/GladOffice-macos-x64.dmg -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg"
+          codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/dmg/gladoffice.app"
+          node apps/desktop/scripts/launch-check.mjs "$RUNNER_TEMP/dmg/gladoffice.app/Contents/MacOS/gladoffice"
+          hdiutil detach "$RUNNER_TEMP/dmg"
+      - name: Development build for the desktop specs
+        shell: bash
+        run: |
+          bun run --filter @gladoffice/desktop electron:build
+          bun run --filter @gladoffice/desktop electron:addon
+      # no ONNX Runtime, and Tesseract at work
+      - name: The package's native libraries
+        env:
+          GLADOFFICE_PACKAGED_RESOURCES: .cache/desktop-out/mac/gladoffice.app/Contents/Resources
+        run: bunx playwright test -c e2e/desktop/playwright.config.ts --project=electron native.spec.ts -g "the probe lists|Tesseract reads"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: gladoffice-new-package-macos-x64
+          path: .cache/desktop-out/*.dmg
+          if-no-files-found: error
+
   # One issue for a failing desktop suite: opened by the first failure, commented on by the
   # next ones while it stays open (as release-suite.yml's notify does for the web suites).
   notify:
     needs: [plan, web, desktop]
-    if: ${{ failure() }}
+    if: ${{ failure() && inputs.new-packages == 'none' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

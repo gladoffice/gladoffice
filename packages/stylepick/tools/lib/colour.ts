@@ -113,6 +113,52 @@ const HAND_TUNED: Record<
   'net-art': {
     light: { ground: '#F0FAEF', surface: '#E0F1DE', muted: '#5F6E5E', line: '#C3D8C0' },
   },
+  // a deeper coral and lime on the pale page, where the swatch's own lime is all but invisible
+  'inflatable-3d': { light: { accent: '#E8401F', accent2: '#648A00' } },
+  // sepia leads, the night tint supports it
+  'silent-film': { light: { primary: '#8F5F26', accent: '#5F8296', accent2: '#C08F4F' } },
+  // a dark ground of the style's own wool, blue pencil, steel or ink instead of the primary's deep red
+  'embroidered-frieze': {
+    // the gold wool deep enough for a chart on linen
+    light: { accent: '#93691C' },
+    dark: {
+      ground: '#1A2C36',
+      surface: '#263A45',
+      text: '#EFE6D2',
+      muted: '#A3AFB2',
+      line: '#3B4F59',
+    },
+  },
+  'pencil-test': {
+    dark: {
+      ground: '#21344A',
+      surface: '#2F435A',
+      text: '#F1EDE2',
+      muted: '#93A1B0',
+      line: '#42566D',
+    },
+  },
+  knolling: {
+    // brass and steel strong enough for a chart on their pages
+    light: { accent: '#946C28' },
+    dark: {
+      accent2: '#5F93A8',
+      ground: '#1F3540',
+      surface: '#2D4450',
+      text: '#EFECE6',
+      muted: '#8FA1A9',
+      line: '#405762',
+    },
+  },
+  gyotaku: {
+    dark: {
+      ground: '#1C2B31',
+      surface: '#28383E',
+      text: '#F0EADD',
+      muted: '#A3AFB2',
+      line: '#3D4D53',
+    },
+  },
 }
 
 export const colourFromStyle = (styleId: string, root: string) =>

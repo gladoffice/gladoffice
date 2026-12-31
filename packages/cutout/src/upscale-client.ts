@@ -161,6 +161,7 @@ export async function jobTexts(code: string, model: TileModelName = 'upscale') {
         ...(leftMs === undefined ? {} : { time: formatDuration(leftMs, lang) }),
       }),
     closeStops: t(closeStops),
+    tooLarge: (max: number) => t('upscaleTooLarge', { max: number.format(max) }),
     failed: (error: unknown) => t(isDownloadError(error) ? 'upscaleDownloadFailed' : failed),
   }
 }

@@ -181,6 +181,13 @@ export interface ImageEditorModule {
    * finds no background
    */
   removePictureBackground(src: string | Blob): Promise<{ blob: Blob; transparent: number } | null>
+  /** Smart Upscale & Enhance's dialog and job; null when closed or stopped */
+  upscalePicture(options: {
+    src: string | Blob
+    lang: () => string
+    signal?: AbortSignal
+    onProgress(text: string): void
+  }): Promise<{ blob: Blob } | { failed: string } | null>
   /** an animated PNG, GIF or WebP's whole frames; null for a still picture */
   pictureFrames(src: string): Promise<PictureFrames | null>
 }

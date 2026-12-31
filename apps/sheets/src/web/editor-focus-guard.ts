@@ -5,6 +5,9 @@ import { CHROME } from '../renderer/chrome-key-route'
 const FILE_MENU = '.gladoffice-file-menu-trigger, .gladoffice-file-menu-panel'
 /** what opens a menu of the ribbon; a press on a row of it is a command, the grid's */
 const MENU_BUTTON = `:is(${CHROME}) [aria-haspopup]`
+/** a key pressed on a row of a list, but for the two that choose it, leaves the list open */
+const LIST_ROW = `:is(${CHROME}) [role="option"]`
+const CHOOSES = /^(Enter| )$/
 /** Tab, F6, and the keys of a tab list, a menu or a toolbar */
 const MOVES_FOCUS = /^(Tab|F6|Arrow\w+|Home|End)$/
 
@@ -28,10 +31,11 @@ export function installEditorFocusGuard(): () => void {
     const key = event instanceof KeyboardEvent ? event : undefined
     const chord = !!key && (key.ctrlKey || key.metaKey)
     movesFocus = !chord && !!key && MOVES_FOCUS.test(key.key)
+    const inList = held && !!key && !CHOOSES.test(key.key)
     held =
       !chord &&
       event.target instanceof Element &&
-      !!event.target.closest(`${FILE_MENU}, ${MENU_BUTTON}`)
+      !!event.target.closest(`${FILE_MENU}, ${MENU_BUTTON}${inList ? `, ${LIST_ROW}` : ''}`)
   }
   // Safari focuses no clicked button: the focus is nowhere while the menu it opened shows
   const unfocusedMenu = () =>

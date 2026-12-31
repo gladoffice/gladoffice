@@ -123,6 +123,21 @@ it('a stopped run shows a stopped note and is never recorded as completed', asyn
   expect(agent.snapshot.stopped).toBe(false)
 })
 
+it("the editor's own Stop ends the run as the panel's does", async () => {
+  await setConfiguration(config)
+  const state = editor()
+  const fetch = vi.fn<typeof globalThis.fetch>(async () => response('Done'))
+  fetch.mockResolvedValueOnce(response('', true))
+  const { agent } = session(fetch, state)
+  vi.mocked(state.surface.execute).mockResolvedValueOnce({
+    ok: true,
+    value: { output: 'Stopped', summary: 'Stopped', isError: true, stopped: true },
+  })
+  expect(await agent.send({ text: 'Append' })).toMatchObject({ outcome: 'canceled' })
+  expect(fetch).toHaveBeenCalledOnce()
+  expect(shown(agent)).toEqual(['user:Append', 'note:stopped'])
+})
+
 it('Continue joins the run it continues, and Undo run takes both back', async () => {
   await setConfiguration(config)
   const state = editor()

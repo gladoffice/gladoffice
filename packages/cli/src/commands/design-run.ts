@@ -18,6 +18,7 @@ import {
   DESIGN_CHECKS,
   designFromTemplate,
   loadTemplate,
+  withPictures,
   parseDesign,
   readDesignFile,
   saveDesign,
@@ -545,12 +546,7 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
   let doc: ArtboardDocument
   const detail: Record<string, unknown> = stylePrompt === undefined ? {} : { style, stylePrompt }
   if (template !== undefined) {
-    const t = loadTemplate(
-      template,
-      (p) => resolveInput(p, ctx),
-      (p) => assertAllowed(p, ctx.env, 'read'),
-      ctx.warn,
-    )
+    const t = await withPictures(await templateOf(template, ctx), ctx.env)
     const made = designFromTemplate(t)
     doc = made.doc
     if (name) doc.name = name
@@ -558,14 +554,8 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
     detail.template = t.id
     // a video template's library music, rendered into the file (docs/spec/video.md, 1)
     if (doc.kind === 'video') await withTemplateMusic(doc, templateMusic(t), detail, ctx)
-    if (made.missingAssets.length) {
-      detail.missingAssets = made.missingAssets
-      ctx.warn({
-        code: 'images_missing',
-        message: `${made.missingAssets.length} template image(s) were not found and became placeholders`,
-        suggestion: 'set image sources with updateElement { "set": { "src": "data:…" } }',
-      })
-    }
+    if (made.missingAssets.length) detail.missingAssets = made.missingAssets
+    warnMissingImages(detail, ctx)
   } else {
     doc = blankDesign(blank!, name, kind as ArtboardDocument['kind'] | undefined)
   }
@@ -599,17 +589,19 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
   }
 }
 
+const templateOf = (spec: string, ctx: CommandContext) =>
+  loadTemplate(
+    spec,
+    ctx.env,
+    (p) => resolveInput(p, ctx),
+    (p) => assertAllowed(p, ctx.env, 'read'),
+    ctx.warn,
+  )
+
 /** `--template <id|file.json>` for apply-template and write */
-function templateFlag(args: ParsedArgs, ctx: CommandContext) {
+async function templateFlag(args: ParsedArgs, ctx: CommandContext) {
   const spec = flagString(args, 'template')
-  return spec === undefined
-    ? undefined
-    : loadTemplate(
-        spec,
-        (p) => resolveInput(p, ctx),
-        (p) => assertAllowed(p, ctx.env, 'read'),
-        ctx.warn,
-      )
+  return spec === undefined ? undefined : withPictures(await templateOf(spec, ctx), ctx.env)
 }
 
 /**
@@ -698,14 +690,7 @@ async function search(
     throw new CliError(EXIT.usage, q, undefined, {
       reason: query === undefined ? 'missing_argument' : 'invalid_argument',
     })
-  const { hits, hint } = await searchTemplates(q, (id) =>
-    loadTemplate(
-      id,
-      (p) => resolveInput(p, ctx),
-      (p) => assertAllowed(p, ctx.env, 'read'),
-      ctx.warn,
-    ),
-  )
+  const { hits, hint } = await searchTemplates(q, (id) => templateOf(id, ctx), ctx.env)
   return {
     summary: hits.length
       ? [
@@ -821,13 +806,23 @@ async function withTemplateMusic(
   })
 }
 
+function warnMissingImages(detail: Record<string, unknown>, ctx: CommandContext) {
+  const missing = detail.missingAssets as string[] | undefined
+  if (missing)
+    ctx.warn({
+      code: 'images_missing',
+      message: `${missing.length} template image(s) were not found and became placeholders`,
+      suggestion: 'set image sources with updateElement { "set": { "src": "data:…" } }',
+    })
+}
+
 async function applyTemplate(
   file: string | undefined,
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const { path, doc, notes } = await load(file, ctx)
-  const template = templateFlag(args, ctx)
+  const template = await templateFlag(args, ctx)
   if (!template)
     throw new CliError(EXIT.usage, 'missing --template <id|file.json>', undefined, {
       reason: 'missing_argument',
@@ -847,6 +842,7 @@ async function applyTemplate(
       ? undefined
       : { templatePage, page, layout: flagBool(args, 'layout') },
   )
+  warnMissingImages(result.detail, ctx)
   await withTemplateMusic(result.doc, result.music ?? [], result.detail, ctx)
   const { output, dry, errors, check } = await save(path, notes, result.doc, args, ctx)
   const outcome = checkOutcome(errors, result.detail)
@@ -879,7 +875,8 @@ async function write(
       { reason: 'invalid_json' },
     )
   }
-  const result = writeContentTo(doc, input, templateFlag(args, ctx))
+  const result = writeContentTo(doc, input, await templateFlag(args, ctx))
+  warnMissingImages(result.detail, ctx)
   if (!Array.isArray(input)) warnUnknownFields(ctx.warn, input as object, ['pages'])
   // a field the format does not take is ignored, not refused: scripts send extra keys
   for (const f of (result.detail.ignored ?? []) as IgnoredField[])

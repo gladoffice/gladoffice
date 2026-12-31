@@ -45,7 +45,10 @@ export async function engineResults(
       ? `=${cell.formula.replace(/^=/, '')}`
       : typeof cell?.value === 'boolean'
         ? String(cell.value).toUpperCase()
-        : String(cell?.value ?? '')
+        : typeof cell?.value === 'string' && cell.value && !cell.error
+          ? // the engine reads a text as typed: `007` would be a number, `#N/A` an error
+            `'${cell.value}`
+          : String(cell?.value ?? '')
     return [{ sheet: name, row, column, input }]
   })
   const results = await withOpenWorkbook(sourcePath!, async (client, wb) => {
@@ -124,7 +127,11 @@ export async function withFormulaValues(
     if (gap || (result.isError && !errorsCount))
       return [`${address} (${gap ? 'not computed' : result.formatted})`]
     const plain = result.isError ? undefined : (result.number ?? result.boolean)
-    cells[address] = { ...cells[address], value: plain ?? (result.formatted || null) }
+    cells[address] = {
+      ...cells[address],
+      value: plain ?? (result.formatted || null),
+      error: result.isError || undefined,
+    }
     return []
   })
   if (unusable.length)

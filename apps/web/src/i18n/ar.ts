@@ -329,10 +329,13 @@ export default {
   convertReasonOpenFailed: 'تعذّر فتح هذا الملف',
   convertReasonNotOffered: 'التنسيق {format} غير متاح لهذا الملف',
   convertReasonTooLong: 'استغرق التحويل وقتًا طويلًا',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'لا يدعم هذا المتصفح تصدير الفيديو',
   storageUnavailable: 'تخزين المتصفح غير متاح: {error}',
   errorDiskFull:
     'القرص ممتلئ. حرّر مساحة وأعد المحاولة، أو احفظ مستندًا مفتوحًا في مكان آخر باستخدام «حفظ باسم».',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'لا يسمح هذا المتصفح بحفظ اختيار اللغة.',
   recoveryAvailable: 'تتوفر نسخة استرداد محلية من «{name}».',
   recoveryAvailableMany: 'أعمال غير محفوظة من جلسة سابقة. عدد المستندات: {n}.',
@@ -810,6 +813,7 @@ export default {
     'يحتوي «{name}» على ملف كبير ({size}). تحتفظ المحفوظات بنسخة كاملة عند كل تغيير، فيزداد حجم المجلد بهذا القدر كل مرة.',
   gitIgnoresDocument:
     'يتجاهل Git الملف «{path}»، لذا يُحتفظ بإصدارات «{name}» على هذا الجهاز وليس في محفوظات المجلد.',
+  gitFolderNowFolder: '{name} is now a folder, so its history shows what changed inside it.',
   gitVersionKeptHere:
     'This version of {name} is kept on this device, not in the folder’s history: {error}',
   saveWithNoteMenu: 'حفظ مع ملاحظة…',
@@ -851,6 +855,8 @@ export default {
   hiddenDataRemove: 'إزالة',
   hiddenDataRemoved:
     'أُزيلت البيانات المخفية. أُعيد فتح المستند، ويمكن التراجع عن التغييرات الجديدة فقط.',
+  hiddenDataPivots:
+    'These PivotTables may still hold values from the removed rows and columns: {names}. Check them before you share the file.',
   hiddenDataFailed: 'تعذّر فحص المستند: {error}',
   hiddenDataChanged: 'تغيّر المستند أثناء إزالة البيانات المخفية، فلم يُزَل أي شيء. حاول مرة أخرى.',
   hiddenDataProperties: 'خصائص المستند',

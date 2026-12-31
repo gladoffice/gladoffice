@@ -77,6 +77,8 @@ export interface KindEntry {
   imports?: string[]
   /** a viewer (docs/spec/viewers.md): no new document, no Save, Save As converts */
   viewer?: true
+  /** a viewer that changes its file in place, so its tab saves as an editor's does */
+  editsFile?: true
   /**
    * formats a viewer writes outside its Save As, through its own control, listed with its
    * exports (the Video viewer's Save frame as PNG; docs/spec/shell.md, Format bubbles)
@@ -467,7 +469,7 @@ export const kindRegistry = {
   // what nothing else opens (apps/web/src/unknown-file.ts); no extensions of its own: last on
   // the Other viewers page, where it opens any file picked, and no new link (no newTypes:
   // a blank hex file cannot be made; docs/spec/conversions.md, Unknown files)
-  hex: { extensions: [], typical: 0, viewer: true, mimeTypes: [] },
+  hex: { extensions: [], typical: 0, viewer: true, editsFile: true, mimeTypes: [] },
 } satisfies Record<EditorKind, KindEntry>
 
 // the "Open with" table: formats more than one editor opens; with its .ts extension, because
@@ -550,12 +552,13 @@ export const kindBuild = {
         why: 'the Sign and Certify dialog with its Select (shell.md, Selects are our own) and the text a field’s font lacks (editors/pdf.md, Text in any script), out of the first open but there offline',
       },
       {
-        module: /\/apps\/pdf\/src\/engine\/(?:sign\/index|forms\/scriptRunner)\.ts$/,
-        why: 'signing and the check of signatures with node-forge, and the scripts of a form with their Worker, which most files never use, out of the first open but there offline',
+        module:
+          /\/apps\/pdf\/src\/engine\/(?:sign\/index|forms\/scriptRunner|pdfdoc\/clean-copy)\.ts$/,
+        why: 'signing and the check of signatures with node-forge, the scripts of a form with their Worker, and the copy without hidden data, which most files never use, out of the first open but there offline',
       },
       {
         module:
-          /\/apps\/pdf\/src\/(?:app\/components\/dialogs\/(?:Bates|Batch|Measure|Compare|Crop|HeaderFooter|PageNumbers|Watermark|Background|ToImages|Print)Dialog|app\/components\/dialogs\/PageToolsHost|app\/add-files\/AddFilesDialog|web-svelte\/CjkRegionMenu)\.svelte$/,
+          /\/apps\/pdf\/src\/(?:app\/components\/dialogs\/(?:Bates|Batch|Measure|Compare|Crop|HeaderFooter|PageNumbers|Watermark|Background|ToImages|Print|HiddenData)Dialog|app\/components\/dialogs\/PageToolsHost|app\/add-files\/AddFilesDialog|web-svelte\/CjkRegionMenu)\.svelte$/,
         why: 'the dialogs with a Select (shell.md, Selects are our own), out of the first open but there offline',
       },
       colorField,
@@ -563,8 +566,8 @@ export const kindBuild = {
     workerPartsOnUse: [
       {
         module:
-          /\/apps\/pdf\/src\/(?:app\/document\/operations|engine\/pdfdoc\/page-tools-redaction)\.ts$/,
-        why: 'the operations the PDFium worker does, redactions among them, so a first offline one finds them',
+          /\/apps\/pdf\/src\/(?:app\/document\/operations|engine\/pdfdoc\/(?:page-tools-redaction|clean-copy))\.ts$/,
+        why: 'the operations the PDFium worker does, redactions and the clean copy among them, so a first offline one finds them',
       },
     ],
   },
@@ -597,7 +600,7 @@ export const kindBuild = {
       },
       {
         module:
-          /\/apps\/music\/src\/(ChordEditor|BarMenu|IssueList|MarksPanel|MasterPanel)\.svelte$/,
+          /\/apps\/music\/src\/(ChordEditor|BarMenu|DrumGrid|IssueList|MarksPanel|MasterPanel)\.svelte$/,
         why: 'the chord editor, the bar menu, the problems list and the Marks and Master tabs (music/editor.md), which the editor loads as soon as it is open',
       },
       lazySelect("the toolbar's Count-in, the panel's Tracks, Song and Marks fields"),

@@ -338,8 +338,9 @@ whole piece before the first sample played. Now:
   join sample for sample). A finished render plays from one buffer. A new render takes
   over from the old audio at the same place once it covers the playhead; until then the
   old audio plays on. The place is the same second after an edit, and the same bar and beat
-  when the dock switches between Before and After a run (ai.md, Hear an AI edit before it is
-  kept).
+  after Undo and Redo, the person's own as well as the dock's Before and After (ai.md, Hear an
+  AI edit before it is kept). Test (`apps/music/tests/mount.test.ts`): `the person's own Undo
+and Redo keep the bar, as Before and After do`.
 - **Feedback.** While Play is on and there is no audio at the play position yet (the
   first render, an instrument change, a seek far ahead, a render that falls behind),
   the Play button shows a busy state: a spinner in place of its icon, in the same square
@@ -782,7 +783,7 @@ Tracks tab, above the tracks`.
   disclosure (aria-expanded); under them the instrument (a select), the level and the pan
   (sliders named Level and Pan, their value in the tooltip). The disclosure opens the
   rest: Move up, Move down, Duplicate, Delete, the Name field, the reverb send, the
-  accompaniment pattern (drum steps, arpeggio speed, lowest note) and the Sound
+  accompaniment pattern (arpeggio speed, lowest note; a drum's steps are in the Drum grid) and the Sound
   parameters; every track starts closed. Tests (`apps/music/tests/ui2.test.ts`): `each
 track is a compact mixer row: name, instrument, level, pan, mute and solo, the rest
 behind Track settings`.
@@ -793,6 +794,20 @@ behind Track settings`.
   as solo is song-wide (Score model, Section mix). A deleted section falls back to Whole
   song. Test (`apps/music/tests/ui2.test.ts`): `Mix for a section sets that section's level
 and mute, one undoable step each`.
+- **Drum grid** (2026-12-31): a disclosure under Mix for (`drumGrid`), closed at first, for a
+  song with an auto drum track (`DrumGrid.svelte`, loaded after the first open). One row per
+  drum track, one button per 16th of the bar, 16 to a line. A press goes loud (1), soft (0.5),
+  off; a hit a style wrote at 0.75 or more counts as loud, any other as soft, and a soft hit is
+  half filled. Each press is one undo step, `setTrackPattern`. With Whole song in Mix for it
+  edits the tracks' own rows, which it does in place of the steps Track settings had; with a
+  section it shows what plays there and writes that section's override, and **↺** (Same as the
+  whole song, `likeWholeSong`) on a row with an override takes it away. A drum silenced in
+  the section is an empty row, and a press lets it play again. A pattern of a single bar
+  (the assistant and the CLI write them) plays over both and is not shown. The grid is one Tab stop: the arrow
+  keys, Home and End move in it, and time runs left to right in every language. Tests
+  (`apps/music/tests/drum-grid.test.ts`): `a press in the drum grid goes loud, soft and
+off, one undo step each`, `with a section in Mix for the grid edits that section alone, and ↺
+takes it back`, `the drum grid is one Tab stop with arrow keys`.
 - **Delete**, **Duplicate**, **Move up** and **Move down** buttons on every track run
   `deleteTrack` (refused for the last track; the status bar says that undo brings it
   back), `duplicateTrack` and `moveTrack`. A grip (⠿) drags a track onto another
@@ -880,6 +895,31 @@ undoable step. `ACCOMPANIMENT_STYLES` and `accompanimentStyleOps(doc, style)` li
   main thread at its first Play after an edit. That costs 5–9 ms for 1,024 bars and seven
   tracks (measured 2026-12-10, load ~60), so Play does not share the render Worker's
   arrangement: the Worker protocol would change for no felt gain.
+- **Drum fills** (2026-12-31): a switch under the select, **Drum fills** (`drumFills`), for a
+  song with an auto kick, snare or hi-hat; it runs `setGlobal {fills}` and is kept in the song
+  (`global.fills`, 2.2), off unless chosen. The fill is played, not written: `drumRow`
+  (`packages/music-core/src/drum-fill.ts`) ends the row of each of the three in a section's
+  last bar, every time the form plays it, and in the bar a Fine or a coda ends it with, so it
+  follows a new style, an edited row and bars added
+  later. It takes the bar's last eight 16ths, six in a compound meter, four in a bar under
+  four quarters: the snare grows to the loudest hit of its own row, the kick marks its start, the
+  hi-hat rests. The song's last bar has none, as nothing follows. A bar's own pattern plays as
+  written, a silent row stays silent, and other drum voices play on. A drum track cannot be
+  frozen (`freezeTrack`) while the song's last section also plays earlier or a section ends at a
+  Fine, as a bar then differs by pass; the refusal names the bar. Without `fills` every song plays as before.
+- **Intro and ending** (2026-12-31): two buttons under the Song tab's sections, **Add intro**
+  (`addIntro`) and **Add ending** (`addEnding`), for a song with an auto track; without a chord
+  symbol they are disabled. Each is one undo step, `addSection {name, generate: 'intro' |
+'ending'}`, and makes an ordinary section that is edited, moved and deleted like any other;
+  the notes tracks rest in it. The **intro** goes first in the sections and the form: the last four
+  bars the form's first section plays, as their end leads to the section's start. The **ending**
+  goes last: the last two bars played, the second slowing to 80 % of the tempo, then a bar of the
+  home chord (the last chord when its root is the key's, else the key's own triad), on which the
+  pads and one bass note are held, the kick and hi-hat strike once and the rest is silent. A
+  chord held into the first bar is written there, and so are a key, a meter and a tempo other
+  than the song's. The ending's tempo is the one played last, and a short bar stays short. A
+  style of the source section alone is copied. Refused with a reason: no auto
+  track, no chord in those bars. Code: `packages/music-core/src/ops/generate-section.ts`.
 - **Tracks tab**: an **Accompaniment style** select (`accompanimentStyle`) above Mix for,
   its first option "Choose a style…" (`chooseStyle`), then No accompaniment (`style_none`)
   and the styles that fit (`style_<id>`); choosing one
@@ -893,7 +933,15 @@ by meter and their drum rows fit the bar`, `every style fills each bar of its ow
 of one twice as long, and no more`, `setAccompanimentStyle sets a style's patterns and
 refuses one that does not fit`, `setAccompanimentStyle none deletes every auto track and
 keeps the notes and chords`, `a style for one section writes that section's overrides and
-none silences it`; (`apps/music/tests/ui2.test.ts`): `an
+none silences it`, `drum fills end every section but the last in what the kit plays, and
+change nothing else`, `a drum fill takes a beat of a short or compound bar and stays in the
+bar`, `a drum fill comes where a jump ends the section`, `drum fills are saved in the song and
+need version 2.2`, `an ending takes what is played last: the tempo, a held chord, a short bar`, `an intro is the band on the first section's last
+four bars, before it`, `an ending repeats the last two bars, slows and holds the home chord`,
+  `an ending in a minor key goes home to its minor chord, and to the song's own colour of it`,
+  `an intro or ending needs a band and chords, and places itself`; (`apps/music/tests/ui2.test.ts`):
+  `Drum fills in the Tracks tab is one undoable step, shown for a kit alone`, `Add intro and Add ending in the Song tab add a section each, one
+undoable step`, `an
 accompaniment style sets the band's patterns in one undoable step`, `No accompaniment in the
 Tracks tab removes the band in one undoable step`, `with a section in Mix for, the style
 applies to that section alone`; (`apps/music/tests/new-song.test.ts`): `a song silenced in

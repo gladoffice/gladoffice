@@ -5,7 +5,7 @@
 // becomes read-only. Loaded with the session's first file (state.svelte.ts), in the
 // `file-lock` chunk with its strip (config/shared-helpers.ts): never in a first open.
 import { platform } from '@gladoffice/platform'
-import { isViewer } from '../../file-kind'
+import { savesFile } from '../../file-kind'
 import { autosave, copiesOf, unsavedEdit } from './save'
 import type { Tab } from './state.svelte'
 
@@ -108,8 +108,8 @@ export function syncFileLocks(tabs: readonly Tab[]): void {
   const wanted = new Map<string, Tab>()
   for (const tab of tabs) {
     const id = tab.docId
-    // a viewer never writes its file (docs/spec/viewers.md)
-    if (id && !tab.closed && !isViewer(tab.kind) && !wanted.has(id)) wanted.set(id, tab)
+    // a viewer never writes its file, but for the hex viewer (docs/spec/viewers.md)
+    if (id && !tab.closed && savesFile(tab.kind) && !wanted.has(id)) wanted.set(id, tab)
   }
   for (const [id, claim] of claims) {
     const tab = wanted.get(id)

@@ -127,6 +127,7 @@ export default {
   'ribbon.protect.redactText': 'Tandai teks',
   'ribbon.protect.redactArea': 'Tandai area',
   'ribbon.protect.applyRedactions': 'Terapkan',
+  'ribbon.protect.hiddenData': 'Remove hidden data',
   'ribbon.protect.removeMetadata': 'Hapus metadata',
   'ribbon.layout.insert': 'Sisipkan',
   'ribbon.layout.delete': 'Hapus',
@@ -353,6 +354,13 @@ export default {
   'dialogs.properties.encrypted': 'Terenkripsi',
   'dialogs.properties.notEncrypted': 'Tidak terenkripsi',
   'dialogs.properties.signatures': 'Tanda tangan digital',
+  'dialogs.properties.accessibility': 'Accessibility',
+  'dialogs.properties.nothingMissing': 'Title, language, tags and form fields: nothing missing',
+  'dialogs.properties.noTitle': 'No title',
+  'dialogs.properties.noLanguage': 'No language',
+  'dialogs.properties.notTagged': 'No tags for screen readers',
+  'dialogs.properties.noTooltips': 'Form fields without a tooltip: {count} (pages: {pages})',
+  'dialogs.properties.noTabOrder': 'No Tab order set (pages: {pages})',
   'dialogs.protect.title': 'Perlindungan kata sandi',
   'dialogs.protect.body': 'Enkripsi dokumen dengan AES-256.',
   'dialogs.protect.userPassword': 'Kata sandi untuk membuka',
@@ -396,6 +404,24 @@ export default {
   'dialogs.applyRedactions.removed': 'Bidang formulir dan komentar yang juga dihapus: {items}',
   'dialogs.applyRedactions.elsewhere': 'Teks yang disensor masih ada di: {places}',
   'dialogs.applyRedactions.unsearched': 'Tidak dicari: {places}',
+  'dialogs.hiddenData.found':
+    'The PDF is written anew with only what its pages show, its links and its bookmarks. This is removed:',
+  'dialogs.hiddenData.none':
+    'No hidden data was found. Remove still writes the file anew, without what earlier saves may have left in it.',
+  'dialogs.hiddenData.stays':
+    'What the pages draw stays, also text that does not show, such as recognized text, and cropped parts of pictures.',
+  'dialogs.hiddenData.forms': 'Form fields (their values stay on the pages)',
+  'dialogs.hiddenData.scripts': 'Scripts and actions',
+  'dialogs.hiddenData.tags': 'Tags for screen readers',
+  'dialogs.hiddenData.other': 'Other data',
+  'dialogs.hiddenData.signed':
+    'This PDF is digitally signed, and its signatures would no longer be valid. Use a copy without signatures.',
+  'dialogs.hiddenData.redactions':
+    'Apply the redactions first: the text under the marks would stay in the file.',
+  'dialogs.hiddenData.refused':
+    'This PDF cannot be written anew safely: it has hidden layers, an XFA form or something that cannot be read. Nothing was changed.',
+  'dialogs.hiddenData.changed':
+    'The document changed in the meantime. Open Remove hidden data again.',
   'dialogs.removeMetadata.signed':
     'PDF ini telah ditandatangani secara digital. Menghapus metadata akan menulis ulang seluruh file sehingga tanda tangannya tidak lagi valid.',
   'dialogs.createId.title': 'ID digital baru',
@@ -677,6 +703,7 @@ export default {
   'forms.xfa.saveMessage':
     'Menyimpan PDF ini dapat menyebabkan hilangnya data formulir XFA. Simpan salinan file asli sebelum melanjutkan.',
   'forms.xfa.continueSave': 'Tetap simpan',
+  'protect.hiddenDataRemoved': 'Hidden data removed.',
   'protect.metadataRemoved': 'Metadata dokumen dihapus.',
   'protect.alreadyEncrypted':
     'Dokumen sudah dilindungi. Hapus keamanan terlebih dahulu untuk mengubahnya.',

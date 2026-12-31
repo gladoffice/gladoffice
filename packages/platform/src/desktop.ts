@@ -240,6 +240,11 @@ function pathHandle(path: string): PathHandle {
     name,
     path,
     renamed: async (to) => pathHandle(await invoke<string>('rename_file', { path, name: to })),
+    async toFolder(files) {
+      const { frameFiles } = await import('./desktop-git')
+      const done = await invoke<boolean>('file_to_folder', { path }, frameFiles(files))
+      return done ? pathDirectoryHandle(path) : undefined
+    },
     async getFile() {
       const bytes = await fileCommand<ArrayBuffer>('read_file', { path })
       return new File([bytes], name, { type: mimeTypeForName(name), lastModified: Date.now() })

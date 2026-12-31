@@ -96,36 +96,57 @@ mod tests {
     }
 
     #[cfg(desktop)]
+    struct Folders(PathBuf);
+    #[cfg(desktop)]
+    impl crate::Host for Folders {
+        fn config_dir(&self) -> Option<PathBuf> {
+            Some(self.0.join("config"))
+        }
+        fn data_dir(&self) -> Option<PathBuf> {
+            Some(self.0.join("data"))
+        }
+        fn cache_dir(&self) -> Option<PathBuf> {
+            None
+        }
+        fn documents_dir(&self) -> Option<PathBuf> {
+            Some(self.0.join("documents"))
+        }
+        fn home_dir(&self) -> Option<PathBuf> {
+            None
+        }
+        fn asset(&self, _: &str) -> Option<Vec<u8>> {
+            None
+        }
+        fn asset_paths(&self) -> Vec<String> {
+            Vec::new()
+        }
+        fn emit(&self, _: &str, _: serde_json::Value) {}
+        fn confirm(&self, _: &crate::host::Confirmation) -> bool {
+            false
+        }
+    }
+
+    #[cfg(desktop)]
+    #[test]
+    fn dialogs_start_in_the_folder_picked_from_until_all_data_is_cleared() {
+        let root = std::env::temp_dir().join(format!("gladoffice-dialog-start-{}", std::process::id()));
+        let (picked, documents) = (root.join("a"), root.join("documents"));
+        std::fs::create_dir_all(&picked).unwrap();
+        std::fs::create_dir_all(&documents).unwrap();
+        let host = Folders(root.clone());
+        let grants = crate::Grants::default();
+        let start = || crate::start_folder::start_in(&host, &grants, None, None);
+        assert_eq!(start(), Some(documents.clone()));
+        crate::start_folder::remember(&host, picked.join("notes.txt").to_str().unwrap());
+        assert_eq!(start(), Some(picked));
+        forget_app_data(&host, &grants, None, None, None, None).unwrap();
+        assert_eq!(start(), Some(documents));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[cfg(desktop)]
     #[test]
     fn clear_all_data_revokes_the_granted_paths_now_and_after_a_restart() {
-        struct Folders(PathBuf);
-        impl crate::Host for Folders {
-            fn config_dir(&self) -> Option<PathBuf> {
-                Some(self.0.join("config"))
-            }
-            fn data_dir(&self) -> Option<PathBuf> {
-                Some(self.0.join("data"))
-            }
-            fn cache_dir(&self) -> Option<PathBuf> {
-                None
-            }
-            fn documents_dir(&self) -> Option<PathBuf> {
-                None
-            }
-            fn home_dir(&self) -> Option<PathBuf> {
-                None
-            }
-            fn asset(&self, _: &str) -> Option<Vec<u8>> {
-                None
-            }
-            fn asset_paths(&self) -> Vec<String> {
-                Vec::new()
-            }
-            fn emit(&self, _: &str, _: serde_json::Value) {}
-            fn confirm(&self, _: &crate::host::Confirmation) -> bool {
-                false
-            }
-        }
         let root = std::env::temp_dir().join(format!("gladoffice-clear-grants-{}", std::process::id()));
         std::fs::create_dir_all(root.join("documents")).unwrap();
         let document = root.join("documents").join("Report.docx");

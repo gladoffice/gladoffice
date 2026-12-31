@@ -50,10 +50,10 @@ const CHILD: Record<string, (v: unknown) => boolean> = {
   minWidth: nonNeg,
   maxWidth: nonNeg,
   minHeight: nonNeg,
-  ratio: (v) => num(v) && v > 0,
+  ratio: nonNeg,
   margin: insets,
   absolute: (v) => typeof v === 'boolean',
-  pin: (v) => v === 'top' || v === 'bottom' || v === 'stay',
+  pin: (v) => v === 'top' || v === 'bottom' || v === 'stay' || v === 'none',
   constraints: (v) => obj(v) && H.has(v.h as string) && V.has(v.v as string),
 }
 

@@ -42,7 +42,7 @@ export interface NumberingContext {
   linkStyle?: (styleId: string, numId: string, ilvl: number) => void
 }
 
-export function nextNumId(ctx: NumberingContext): string {
+function nextNumId(ctx: NumberingContext): string {
   return nextPendingNumId(
     ctx.doc?.parsed.numbering.keys() ?? [],
     ctx.pendingNumbering,
@@ -51,7 +51,7 @@ export function nextNumId(ctx: NumberingContext): string {
 }
 
 /** Instant display of editor markers: inject pending definitions into listNumbering storage (re-parsing takes over after save) */
-export function overlayNumberingDef(ctx: NumberingContext, def: NumberingDef): void {
+function overlayNumberingDef(ctx: NumberingContext, def: NumberingDef): void {
   if (!ctx.editor) return
   const store = ctx.editor.storage.listNumbering as { defs: Map<string, NumberingDef> }
   store.defs = new Map(store.defs).set(def.numId, def)

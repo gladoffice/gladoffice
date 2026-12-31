@@ -382,6 +382,21 @@ describe('MCP live tools', () => {
         revision: 'rev-1',
         path: realpathSync(out),
       })
+      // a browser tab that never answers: every save waits for it and says so
+      const answers = app.openTabs
+      app.openPartly = []
+      app.openTabs = () => undefined
+      for (let i = 0; i < 2; i++) {
+        const warned = await client.callTool({
+          name: 'live_document_save',
+          arguments: { path: out },
+        })
+        expect(JSON.parse((warned.content as any)[0].text).warnings).toEqual([
+          expect.objectContaining({ code: 'open_check_unanswered' }),
+        ])
+      }
+      app.openPartly = undefined
+      app.openTabs = answers
       // the export dialog's options and File › Open with reach the app
       const pdf = join(app.env.GLADOFFICE_HOME!, 'Saved.pdf')
       const exported = await client.callTool({

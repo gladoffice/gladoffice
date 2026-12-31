@@ -31,7 +31,7 @@ export async function lottieBatch(ops: unknown[]): Promise<Map<number, Imported>
       imported.set(index, { project, warnings })
     } catch (error) {
       imported.set(index, {
-        error: `the file cannot be imported as a Lottie animation: ${(error as Error).message}`,
+        error: `the file cannot be imported as a Lottie animation or a DragonBones skeleton: ${(error as Error).message}`,
       })
     }
   }

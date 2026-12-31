@@ -15,7 +15,7 @@ import type { Loss } from './formats/losses'
 import type { ImageInfo } from './agent/info'
 import type { PaperId } from './brush/ids'
 import { withoutHiddenColour } from '@gladoffice/cutout/colour'
-import { blank, flatten, hasTransparency, isAdvanced, type Layer, type Pixels } from './pixels'
+import { blank, flatten, isAdvanced, type Layer, type Pixels } from './pixels'
 // the save formats' small facts live with the format list, which the tab loads at once
 export { canvasWrites, QUALITY_START, typeFor } from './save-formats'
 
@@ -92,9 +92,12 @@ export interface Decoded {
   own?: Uint8Array
 }
 
-/** the file's own size, when `width` × `height` is larger than the editor's limits */
-const scaledFrom = (width: number, height: number): Pick<Decoded, 'scaled'> =>
-  fitScale(width, height) < 1 ? { scaled: { width, height } } : {}
+/** the file's own size, when it opened as the smaller `to` */
+const scaledFrom = (
+  { width, height }: { width: number; height: number },
+  to: { width: number; height: number },
+): Pick<Decoded, 'scaled'> =>
+  to.width < width || to.height < height ? { scaled: { width, height } } : {}
 
 /** whether a PNG has no IEND chunk, or a JPEG no end-of-image marker, anywhere: it was cut short */
 function truncated(bytes: Uint8Array): boolean {
@@ -220,7 +223,7 @@ async function layered(
     pixels: file.pixels ?? (await flatLayers(sized, w, h)),
     type,
     layers: sized,
-    ...scaledFrom(width, height),
+    ...scaledFrom({ width, height }, fitted),
     ...(file.paper ? { paper: file.paper } : {}),
     ...(file.info ? { info: file.info } : {}),
     ...(file.newer ? { newer: file.newer } : {}),
@@ -359,7 +362,7 @@ async function decodeFile(src: Blob, all: Uint8Array, options: DecodeOptions): P
       from: { width: number; height: number }
     }>({ op: extra === 'tga' ? 'decode-tga' : 'decode-tiff', bytes }, [bytes.buffer])
     const type = extra === 'tga' ? 'image/x-tga' : 'image/tiff'
-    return { pixels, type, ...scaledFrom(from.width, from.height) }
+    return { pixels, type, ...scaledFrom(from, pixels) }
   }
   if (kind === 'psd') {
     const { runFormat } = await import('./formats/run')
@@ -806,4 +809,10 @@ export async function icoBytes(
     pngs.push({ size, png: new Uint8Array(await (await encode(square)).arrayBuffer()) })
   }
   return encodeIco(pngs)
+}
+
+/** whether any pixel is not fully opaque */
+export function hasTransparency(p: Pixels): boolean {
+  for (let i = 3; i < p.data.length; i += 4) if (p.data[i]! < 255) return true
+  return false
 }
