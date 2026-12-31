@@ -215,7 +215,7 @@ describe('SmartArt data', () => {
       )
       expect(logo.length, layouts[i]).toBeGreaterThan(0)
       expect(
-        logo.some((el) => el.flipH),
+        logo.some((el) => 'flipH' in el && !!el.flipH),
         layouts[i],
       ).toBe(false)
     })
