@@ -1975,6 +1975,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [x] Singing voice: a licence-clean robot singer (2026-10-25; beta/music-voice-1230, 2026-12-31; spec: docs/spec/music/singer.md): the instruments Robot singer and Robot singer, high sing the track's words.
 - [ ] Robot singer, what is left: rules for French, Portuguese and more languages, kanji, heteronyms, choosing the verse or language it sings, phonemes written by hand (spec: docs/spec/music/singer.md, Limits)
 - [x] `.gladsound` declarative sound documents (2026-10-24, built 2026-12-31) — spec: docs/spec/sound-effects.md#gladsound-documents, format: docs/format/gladsound.md
+- [x] Music library: 98 pieces by Claude Opus 5.6 in 31 styles, 30 of them new (2026-12-31; spec: docs/spec/music-library.md, Adding jobs). Imported and translated: style labels and search words in 19 languages, names and descriptions in fr, zh, es, ja and ko
 - [x] Music: guitar tab (2026-12-31; spec: docs/spec/music/format-ops.md, Tablature)
 - [ ] Music: co-editing, AI melody (2026-10-25)
 - [ ] Game-music instruments: chiptune set first, then woodwinds, whistle, lute, ambience (2026-10-25)
