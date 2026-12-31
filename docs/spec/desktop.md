@@ -680,8 +680,9 @@ browser: the Slides page opens an empty window and draws the notes, the timer, t
 next one into it. `electron/presenter-window.ts` allows that one pop-up; until 2026-12-24 every
 `window.open` was refused and the button did nothing.
 
-- **Only that window**: an empty address (`about:blank`) with the name `gladoffice-presenter`,
-  asked for in the main window, one at a time. Electron names the frame that opened a window only
+- **Only that window**: an empty address (`about:blank`) with a name `gladoffice-presenter-<frame>`
+  (each Slides frame's own; until 2026-12-31 the app knew only the name without the frame, so the
+  window did not open), asked for in the main window, one at a time. Electron names the frame that opened a window only
   once it exists, so it is made hidden, and one that a frame of another origin opened (a previewed
   embed) is destroyed without being shown. Every other pop-up stays refused.
 - **Its rights**: the main window's security settings and session (sandbox, context isolation, no
@@ -708,7 +709,7 @@ next one into it. `electron/presenter-window.ts` allows that one pop-up; until 2
   unsaved changes goes on with the show.
 
 Acceptance: `apps/desktop/electron/presenter-window.test.ts` (`only an empty window with the
-presenter’s name may open`, `one at a time, and again once it is closed`, `it has the main
+presenter’s name may open`, `the name Slides gives its window is one the app opens`, `one at a time, and again once it is closed`, `it has the main
 window’s security settings and no preload, and shows once its opener is known`, `a window an embed
 opened under that name is closed, never shown`, `it goes nowhere, the app’s own pages included`,
 `it closes with the main window`, `quitting leaves it to the main window, whose question may be

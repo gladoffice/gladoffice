@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { EventEmitter } from 'node:events'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import type { BrowserWindow, Display, Rectangle } from 'electron'
 import { describe, expect, it, vi } from 'vitest'
 import { PresenterWindow, isPresenterWindow } from './presenter-window'
@@ -14,7 +16,7 @@ const display = (x: number, internal: boolean): Display =>
 const laptop = display(0, true)
 const projector = display(1920, false)
 
-const asked = { url: 'about:blank', frameName: 'gladoffice-presenter' }
+const asked = { url: 'about:blank', frameName: 'gladoffice-presenter-k3x9q0ab' }
 const EDITOR = 'app://gladoffice'
 
 function fakeWindow(opener?: string) {
@@ -66,8 +68,19 @@ describe('the presenter window (desktop.md)', () => {
       'data:,x',
     ])
       expect(isPresenterWindow({ ...asked, url }), url).toBe(false)
-    for (const frameName of ['', '_blank', 'gladoffice-presenter2'])
+    for (const frameName of ['', '_blank', 'gladoffice-presenter2', 'gladoffice-presenter-'])
       expect(isPresenterWindow({ ...asked, frameName }), frameName).toBe(false)
+  })
+
+  it('the name Slides gives its window is one the app opens', () => {
+    const source = readFileSync(
+      join(__dirname, '../../../packages/artboard/src/components/show/presenter-launch.ts'),
+      'utf8',
+    )
+    const made = /^const NAME = `(.*)\$\{(Math\.random\(\)[^}]*)\}`$/m.exec(source)!
+    expect(made[2]).toBe('Math.random().toString(36).slice(2, 10)')
+    const frameName = made[1]! + Math.random().toString(36).slice(2, 10)
+    expect(isPresenterWindow({ ...asked, frameName }), frameName).toBe(true)
   })
 
   it('one at a time, and again once it is closed', () => {

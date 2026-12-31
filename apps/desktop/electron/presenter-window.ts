@@ -11,9 +11,9 @@ interface Asked {
   frameName: string
 }
 
-/** the name is `NAME` in packages/artboard/src/components/show/presenter-launch.ts */
+/** the name is `NAME` in packages/artboard/src/components/show/presenter-launch.ts, one per frame */
 export const isPresenterWindow = ({ url, frameName }: Asked): boolean =>
-  url === 'about:blank' && frameName === 'gladoffice-presenter'
+  url === 'about:blank' && /^gladoffice-presenter-[a-z0-9]+$/.test(frameName)
 
 export class PresenterWindow {
   private window: BrowserWindow | undefined
