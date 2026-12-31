@@ -12,7 +12,7 @@ import table from './conversions.json'
 
 /** `images` = the Image editor's and the SVG editor's files, through the picture batch */
 export type ConversionCategory = EditorKind | 'images'
-export type DedicatedId = 'picture-batch' | 'pictures-to-pdf'
+export type DedicatedId = 'picture-batch' | 'pictures-to-pdf' | 'outline-deck'
 
 export interface ConversionTarget {
   /** the editor's SaveFormat id or export id ('docx', 'images', 'handouts', 'zip', …) */

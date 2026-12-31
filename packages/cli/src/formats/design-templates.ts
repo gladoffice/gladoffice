@@ -11,6 +11,7 @@ import {
   UNPLACED_HINT,
   unplacedReport,
   writeContent,
+  type ContentSlide,
 } from '@gladoffice/artboard/agent/content'
 import {
   hitOf,
@@ -26,7 +27,7 @@ import { templatePageStep } from '@gladoffice/artboard/keep/template-page'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
 import { searchCatalog, loadCatalog, catalogCategories } from '@gladoffice/artboard/template-search'
 import type { TemplateCatalog } from '@gladoffice/artboard/model'
-import type { ArtboardDocument, AudioClip } from '@gladoffice/artboard/types'
+import type { ArtboardDocument, AudioClip, DocKind } from '@gladoffice/artboard/types'
 import { templateMusicFor } from '@gladoffice/artboard/utils/template-sound'
 import { categoryOfKind, docKindFor, kindFamily } from '@gladoffice/artboard/utils/pages'
 import {
@@ -36,9 +37,25 @@ import {
 } from '@gladoffice/artboard/utils/take-template'
 import { CATEGORY_SYNONYMS } from '@gladoffice/templates/category-synonyms'
 import { decodeSummary, type Columns } from '@gladoffice/templates/summary-core'
+import { flagString, type ParsedArgs } from '../args'
+import { assertAllowed, resolveInput } from '../fs'
+import type { CommandContext } from '../registry'
 import { templatesDir } from '../resources'
 import { CliError, EXIT, unavailable } from '../result'
-import { designFromTemplate, type LoadedTemplate } from './design'
+import { designFromTemplate, loadTemplate, type LoadedTemplate } from './design'
+
+/** `--template <id|file.json>`, when given */
+export function templateFlag(args: ParsedArgs, ctx: CommandContext): LoadedTemplate | undefined {
+  const spec = flagString(args, 'template')
+  return spec === undefined
+    ? undefined
+    : loadTemplate(
+        spec,
+        (p) => resolveInput(p, ctx),
+        (p) => assertAllowed(p, ctx.env, 'read'),
+        ctx.warn,
+      )
+}
 
 function libraryDir(): string {
   const dir = templatesDir()
@@ -180,6 +197,20 @@ export function writeContentTo(
       undefined,
       { reason: 'missing_argument' },
     )
+  const { doc: written, detail } = layContent(doc, parsed.slides, template, kind)
+  return {
+    doc: written,
+    detail: { ...detail, ...(parsed.ignored.length ? { ignored: parsed.ignored } : {}) },
+  }
+}
+
+/** The pages laid out with `template`, else with the file's own design. */
+export function layContent(
+  doc: ArtboardDocument,
+  slides: ContentSlide[],
+  template: LoadedTemplate | undefined,
+  kind: DocKind,
+): { doc: ArtboardDocument; detail: Record<string, unknown> } {
   // a video takes a design's templates and a design a video's (docs/spec/video.md, 1)
   if (template && kindFamily(docKindFor(template.category)) !== kindFamily(kind))
     throw new CliError(
@@ -188,7 +219,6 @@ export function writeContentTo(
       undefined,
       { reason: 'invalid_argument' },
     )
-  const slides = parsed.slides
   // a page without a role gets the rules' role
   const roles = slideRoles(slides, {}, kind)
   const size = { width: doc.width, height: doc.height }
@@ -212,7 +242,6 @@ export function writeContentTo(
       moved: result.moved,
       ...(result.split ? { split: result.split } : {}),
       ...(result.emptySections.length ? { emptySections: result.emptySections } : {}),
-      ...(parsed.ignored.length ? { ignored: parsed.ignored } : {}),
       ...(result.droppedLinks.length ? { droppedLinks: result.droppedLinks } : {}),
       ...(result.fonts.length ? { fonts: result.fonts } : {}),
       ...(result.unplaced.length ? { unplaced: unplacedReport(result), hint: UNPLACED_HINT } : {}),

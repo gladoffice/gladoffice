@@ -28,7 +28,12 @@ import {
   type ElementSummary,
   type PageSummary,
 } from '../formats/design'
-import { applyTemplateTo, searchTemplates, writeContentTo } from '../formats/design-templates'
+import {
+  applyTemplateTo,
+  searchTemplates,
+  templateFlag,
+  writeContentTo,
+} from '../formats/design-templates'
 import { templateQuery } from '@gladoffice/artboard/agent/templates'
 import type { IgnoredField } from '@gladoffice/artboard/agent/content'
 import { describeMasters, hasMasters } from '@gladoffice/artboard/agent/master-ops'
@@ -598,18 +603,6 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
 }
 
 /** `--template <id|file.json>` for apply-template and write */
-function templateFlag(args: ParsedArgs, ctx: CommandContext) {
-  const spec = flagString(args, 'template')
-  return spec === undefined
-    ? undefined
-    : loadTemplate(
-        spec,
-        (p) => resolveInput(p, ctx),
-        (p) => assertAllowed(p, ctx.env, 'read'),
-        ctx.warn,
-      )
-}
-
 /**
  * write the changed design in place or to --out; with --dry-run nothing is written, and a
  * newer minor is never written in place

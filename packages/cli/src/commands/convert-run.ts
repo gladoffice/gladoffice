@@ -503,6 +503,12 @@ async function produce(
       throw err
     }
   }
+  if (to === 'glad') {
+    const { outlineDesign } = await import('../formats/outline')
+    const markdown =
+      from === 'docx' ? (await wordMarkdown(input, ctx)).markdown : readDataText(input)
+    return outlineDesign(markdown, basename(input, extname(input)), args, ctx)
+  }
   if (from === 'md' || from === 'markdown') {
     const text = readDataText(input)
     const title = basename(input, extname(input))
@@ -598,36 +604,8 @@ async function produce(
     }
   }
   if (to === 'md') {
-    const doc = await openDocument(readInput(input), 'read')
-    try {
-      const exported = documentHtml(doc, ctx.warn)
-      const markdown = notesMarkdown(await htmlToMarkdown(exported.html), exported.notes)
-      // a note's mark has an id
-      if (/<su[bp]>/.test(exported.html))
-        ctx.warn({
-          code: 'raised_text_flattened',
-          message: 'superscript and subscript have no Markdown form: 10² reads 102 there',
-          suggestion: 'convert to HTML when they matter',
-        })
-      if (exported.skipped.images > 0) {
-        ctx.warn({
-          code: 'pictures_dropped',
-          message: `${exported.skipped.images} image(s) have no Markdown form and were dropped`,
-          suggestion: 'use `gladoffice docs read --html` when the images matter',
-        })
-      }
-      return {
-        bytes: Buffer.from(markdown.trimEnd() + '\n', 'utf-8'),
-        detail: {
-          blocks: doc.editor.state.doc.childCount,
-          skipped: exported.skipped,
-          formulas_as_text: exported.formulasAsText,
-          notes: exported.notes.length,
-        },
-      }
-    } finally {
-      closeDocument(doc)
-    }
+    const { markdown, detail } = await wordMarkdown(input, ctx)
+    return { bytes: Buffer.from(markdown, 'utf-8'), detail }
   }
   const r = await convertLegacyWorkbook(input, output)
   const source = readInput(input)
@@ -636,6 +614,43 @@ async function produce(
     ctx.warn({ code: 'legacy_sheet_loss', message: `The XLSX copy omits: ${lost.join(', ')}.` })
   const macros = hasLegacyMacros(source)
   return { detail: { ...r, ...(macros ? { macros_removed: true } : {}) } }
+}
+
+/** A Word document's Markdown; what it has no form for is warned about. */
+async function wordMarkdown(
+  input: string,
+  ctx: CommandContext,
+): Promise<{ markdown: string; detail: Record<string, unknown> }> {
+  const doc = await openDocument(readInput(input), 'read')
+  try {
+    const exported = documentHtml(doc, ctx.warn)
+    const markdown = notesMarkdown(await htmlToMarkdown(exported.html), exported.notes)
+    // a note's mark has an id
+    if (/<su[bp]>/.test(exported.html))
+      ctx.warn({
+        code: 'raised_text_flattened',
+        message: 'superscript and subscript have no Markdown form: 10² reads 102 there',
+        suggestion: 'convert to HTML when they matter',
+      })
+    if (exported.skipped.images > 0) {
+      ctx.warn({
+        code: 'pictures_dropped',
+        message: `${exported.skipped.images} image(s) have no Markdown form and were dropped`,
+        suggestion: 'use `gladoffice docs read --html` when the images matter',
+      })
+    }
+    return {
+      markdown: markdown.trimEnd() + '\n',
+      detail: {
+        blocks: doc.editor.state.doc.childCount,
+        skipped: exported.skipped,
+        formulas_as_text: exported.formulasAsText,
+        notes: exported.notes.length,
+      },
+    }
+  } finally {
+    closeDocument(doc)
+  }
 }
 
 /** MusicXML and MIDI both ways; what the conversion dropped or approximated is detail.report. */

@@ -192,13 +192,14 @@
         "srt": "switch",
         "start": "value",
         "svgo": "value",
+        "template": "value",
         "text": "value",
         "time": "value",
         "to": "value",
         "transparent": "switch",
         "width": "value"
       },
-      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--recipe <file>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--ocr-lang <codes>|none] [--sheet <name>] [--markup all|none] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--recording] [--srt] [--run-code] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
+      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--recipe <file>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--ocr-lang <codes>|none] [--sheet <name>] [--markup all|none] [--template <id>] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--recording] [--srt] [--run-code] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
     },
     "create": {
       "options": {
@@ -344,6 +345,7 @@
         "srt": "switch",
         "start": "value",
         "svgo": "value",
+        "template": "value",
         "text": "value",
         "tile": "value",
         "time": "value",
@@ -34929,6 +34931,9 @@
           "type": "number"
         },
         "svgo": {
+          "type": "string"
+        },
+        "template": {
           "type": "string"
         },
         "text": {

@@ -38,6 +38,9 @@ const en = {
   fromOutside: 'This recipe came from a file or a link. Check its steps before you convert.',
   incomplete: 'Step {n} needs a text or a logo.',
   damaged: 'This is not a recipe, or it is damaged.',
+  // a document as a presentation (./outline.ts)
+  picturesLeftOut: 'The pictures of the document are not on the slides',
+  noOutline: 'The document has no text for slides, or too many headings for one presentation',
   'too-large': 'This recipe is larger than 1 MB.',
   newer: 'This recipe was made with a newer version of GladOffice.',
   invalid: 'This recipe cannot be used: {error}',

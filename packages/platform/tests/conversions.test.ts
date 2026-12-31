@@ -49,6 +49,15 @@ describe('the conversion table', () => {
     })
   })
 
+  it('a document reaches a presentation by its headings, plain text does not', () => {
+    for (const name of ['plan.docx', 'plan.md'])
+      expect(targetsFor(name)).toContainEqual({
+        kind: 'docs',
+        target: expect.objectContaining({ ext: 'glad', via: 'outline-deck' }),
+      })
+    expect(exts('plan.txt')).not.toContain('docs:glad')
+  })
+
   it('a format only a dialog writes comes last and only where nothing else writes it', () => {
     const md = targetsFor('notes.md')
     // no dialog-only target is left for Markdown; each extension is offered once

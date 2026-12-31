@@ -323,6 +323,17 @@ async function fontOut(path: string, to: string, from: string) {
 /** the matrix design as a video with a caption (video.md, 10) */
 const CAPTIONED_GLAD = join(tempDir(), 'captioned.glad')
 
+/** the matrix document's headings, table and list as slides (conversions.md, 12) */
+const matrixDeck: Row['check'] = async (out, detail) => {
+  const doc = await readGladFile(out)
+  expect([doc.kind, doc.name, detail.slides]).toEqual([
+    'deck',
+    'Conversion Matrix',
+    doc.pages.length,
+  ])
+  expect(JSON.stringify(doc.pages)).toMatch(/Widget.*(first bullet|Second Page)/)
+}
+
 const ROWS: Row[] = [
   {
     source: fx('matrix.pdf'),
@@ -421,7 +432,26 @@ const ROWS: Row[] = [
         expect(warnings.map((w) => w.code)).not.toContain('pictures_dropped')
       },
     },
+    {
+      source: fx('matrix.md'),
+      alias: ext,
+      to: 'glad',
+      check: matrixDeck,
+    },
   ]),
+  { source: fx('matrix.docx'), to: 'glad', check: matrixDeck },
+  // the same outline in a library template's design (conversions.md, 12)
+  {
+    source: fx('matrix.md'),
+    to: 'glad',
+    args: ['--template', 'presentation-a-bowl-your-way-g10181'],
+    check: async (out, detail) => {
+      const doc = await readGladFile(out)
+      expect(detail.template).toBe('presentation-a-bowl-your-way-g10181')
+      expect(JSON.stringify(doc)).toContain('first bullet')
+      expect(doc.pages.length).toBe(detail.slides)
+    },
+  },
   {
     source: fx('matrix.docx'),
     to: 'md',

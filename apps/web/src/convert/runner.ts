@@ -299,6 +299,21 @@ async function convertOne(
     })
     return { bytes: pdf, mimeType: 'application/pdf' }
   }
+  if (target.via === 'outline-deck') {
+    const { markdownToDeck } = await import('./outline')
+    // a Markdown file as it is, any other as Docs saves it
+    const source = /\.(md|markdown)$/i.test(file.name)
+      ? { bytes, notes: [] }
+      : await convertOne(
+          file,
+          { kind, target: { id: 'md', ext: 'md', via: 'save' } },
+          settings,
+          options,
+          batch,
+        )
+    const deck = await markdownToDeck(source.bytes, stemOf(file.name))
+    return { ...deck, notes: [...(source.notes ?? []), ...(deck.notes ?? [])] }
+  }
   const pageEditor = pageEditors[kind]
   // an Office template opens as the new document File › Open makes of it
   const editor: HiddenEditor = await openHidden(

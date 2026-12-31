@@ -338,6 +338,23 @@ it('pictures to PDF go to the PDF editor with the page size and margin', async (
   expect(result.files[0]).toMatchObject({ name: 'scan.pdf', mimeType: 'application/pdf' })
 })
 
+it('a document becomes a presentation through its Markdown', async () => {
+  const { readGlad } = await import('@gladoffice/artboard/export/glad-package')
+  const choice = { kind: 'docs' as const, target: target({ id: 'glad', via: 'outline-deck' }) }
+  const markdown = new TextEncoder().encode('# Plan\n\n## Why\n\n- one\n\n![x](x.png)')
+  behaviour.save = async () => ({ bytes: markdown, mimeType: 'text/markdown' })
+  const result = await convertFiles([job('plan.docx', choice)])
+  expect(hosts[0]!.save.mock.calls[0]![0]).toBe('md')
+  expect(result.files[0]!.name).toBe('plan.glad')
+  // Docs' own notes stay beside it
+  expect(result.notes.map(({ text }) => text)).toEqual([
+    'an alert',
+    'The pictures of the document are not on the slides',
+  ])
+  const deck = await readGlad(result.files[0]!.bytes)
+  expect(deck.pages.map((page) => page.role)).toEqual(['title', 'content'])
+})
+
 it('a conversion that takes too long is skipped with that reason', async () => {
   const { HiddenEditorError } = await import('../src/hidden-editor')
   openHidden.mockRejectedValueOnce(new HiddenEditorError('timeout'))

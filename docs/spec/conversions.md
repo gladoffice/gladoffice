@@ -911,7 +911,7 @@ nobody keeps a second copy.
     opens: string[] // extensions, the registry's
     targets: ConversionTarget[] // Save As first, then Export, in the editor's order
   }
-  type DedicatedId = 'picture-batch' | 'pictures-to-pdf'
+  type DedicatedId = 'picture-batch' | 'pictures-to-pdf' | 'outline-deck'
   export const conversions: readonly KindConversions[]
   /** the formats several editors open, the default editor first (File › Open with) */
   export const openWith: { extensions: string[]; editors: EditorKind[] }[]
@@ -937,6 +937,7 @@ nobody keeps a second copy.
   sees it; the Help site counts it (help-site.md, Never disagrees with the app).
 - Dedicated converters: `picture-batch` (section 4's `convertPictures`: PNG, JPEG, WebP,
   AVIF, TIFF, BMP, ICO from every picture the Image editor opens and from SVG), and
+  `outline-deck` (a document as a presentation, section 12), and
   `pictures-to-pdf` (the PDF editor's Images → PDF, `imagesToPdf` behind its add-files
   decoding, section 8: one PDF per picture).
 - Acceptance (`apps/web/tests/conversions-sync.test.ts`): `the conversion table matches the
@@ -1620,6 +1621,39 @@ drops the macros with a warning and writes a workbook, gladsheet keeps them`,
 pptx and glad drops the macros with a warning, pptm keeps them`, `convert dotx, xltx and potx
 to the document Office makes from them`,
 `docs apply, sheet apply and slides apply keep the VBA project of a macro file`.
+
+## 12. A document as a presentation (decision 2026-12-31)
+
+A document's headings and lists become the slides of a `.glad` presentation, without AI, in
+Batch convert, the CLI and MCP. One core, `packages/artboard/src/agent/outline-content.ts`:
+`outlineContent(markdown, name)` gives the pages as content by role (ai.md, Content first), so
+the layout, the templates and the splitting of long pages are those of `write_content`. Every
+source comes as its Markdown: a Markdown file as it is, any other as Docs saves it.
+
+- **Title slide**: the only top heading, else the file's name; a short opening text (200
+  characters) is its subtitle.
+- **A heading is a slide**; a subheading is a slide with its parent's heading as the eyebrow.
+  Two to six subheadings with only a short text each are cards on their parent's slide. A
+  heading with nothing under it is a section slide.
+- **Lists are bullets**, nested entries after their own, seven a slide; more go on over slides of
+  the same title. **Text** up to 320 characters stands as written; a longer one shows the first
+  sentence of each paragraph as bullets, and the whole text is in the speaker notes. Code goes
+  to the notes. A **quotation** is a quote slide. A **table** of up to four labelled figures is a
+  stats slide, any other a card a row, six a slide.
+- **At most 60 slides**: with more, the deepest headings fold into bullets on their parent's
+  slide, their text in the notes, one level after another. A document whose main headings alone
+  are too many, or without text, is refused with that reason.
+- **Pictures are left out**, and the result says so (page note; `pictures_dropped`).
+- **Batch convert** offers "GladOffice Design (.glad)" for every document except plain text. The slides are plain; a
+  template chosen in the editor then keeps their text (template-semantics.md, Keeping content).
+- **CLI and MCP**: `convert plan.docx --to glad [--template <id|file.json>]` (`template`), from
+  Markdown and Word (`.gladdoc` and Word's templates too). The result's detail is
+  `design write`'s: `slides`, `added`, `unplaced`.
+
+Acceptance: `packages/artboard/src/agent/outline-content.test.ts` (each rule above); `a
+document becomes a presentation through its Markdown` (`apps/web/tests/convert-runner.test.ts`);
+`a document reaches a presentation by its headings, plain text does not`
+(`packages/platform/tests/conversions.test.ts`); the matrix rows `md→glad`, `docx→glad`.
 
 ## CLI matrix
 
