@@ -1632,6 +1632,7 @@ export default {
   'Working…': 'Đang xử lý…',
   'Check spelling': 'Kiểm tra chính tả',
   'Translate slide': 'Dịch trang chiếu',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'Đã kiểm tra chính tả. Không có gì cần sửa.',
   'Nothing to translate.': 'Không có nội dung để dịch.',
   'Spelling checked. Paragraphs changed: {count}.':

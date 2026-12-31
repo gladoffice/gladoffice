@@ -8,6 +8,7 @@ import { applyOps } from '../formats/pptx'
 import { slidesFieldError, slidesOpFields } from '../formats/pptx-fields'
 import { withFileOpUsage } from '../formats/pptx-file-ops'
 import { DOC_INFO_OP, docInfoError } from '../formats/doc-info'
+import { TEXTS_OP } from '../formats/office-texts'
 
 /** Guided op errors go back verbatim: the agent fixes the op and retries. `offset` maps single-op batches back to the caller's list. */
 export function txnFailure(r: TxnResult, offset = 0, resend?: string): CliError {
@@ -85,8 +86,8 @@ export function runEach(
     const fieldError = fieldErrors[index]
     const r: TxnResult = fieldError
       ? { applied: false, failures: [{ index: 0, op, error: fieldError }] }
-      : op.op === DOC_INFO_OP
-        ? // the file's Info: slides apply writes it into the saved deck (doc-info.ts)
+      : op.op === DOC_INFO_OP || op.op === TEXTS_OP
+        ? // slides apply writes these into the saved deck itself (doc-info.ts, office-texts.ts)
           { applied: true, records: [] }
         : applyOps(opened, [op], { isolation: opts.isolation })
     if (r.applied) {

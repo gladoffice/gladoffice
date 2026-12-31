@@ -1640,6 +1640,7 @@ export default {
   'Working…': 'Wird bearbeitet…',
   'Check spelling': 'Rechtschreibung prüfen',
   'Translate slide': 'Folie übersetzen',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'Rechtschreibung geprüft. Keine Korrekturen nötig.',
   'Nothing to translate.': 'Nichts zu übersetzen.',
   'Spelling checked. Paragraphs changed: {count}.':

@@ -1640,6 +1640,7 @@ export default {
   'Working…': 'Bezig…',
   'Check spelling': 'Spelling controleren',
   'Translate slide': 'Dia vertalen',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'Spelling gecontroleerd. Geen correcties nodig.',
   'Nothing to translate.': 'Niets om te vertalen.',
   'Spelling checked. Paragraphs changed: {count}.':

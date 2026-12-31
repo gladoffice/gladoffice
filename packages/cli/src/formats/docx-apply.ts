@@ -27,6 +27,7 @@ import {
 import { docsCatalog, docsToolName, opNames, READING_OPS } from './docx-catalog'
 import { REFERENCE_OPS, runReferenceOp } from './docx-references'
 import { DOC_INFO_OP, docInfoError } from './doc-info'
+import { TEXTS_OP, writtenTexts } from './office-texts'
 
 export interface DocOpResult {
   index: number
@@ -192,6 +193,16 @@ export async function applyDocOps(
       const error = docInfoError(op)
       if (error) rejected(error)
       else results.push({ index, op: name, output: "the file's Info is set on save" })
+    } else if (name === TEXTS_OP) {
+      const r = opts.trackAuthor
+        ? { error: `${TEXTS_OP} cannot be recorded as tracked changes` }
+        : await writtenTexts(doc.parsed.internal.originalBytes, 'docx', op, ops)
+      if ('error' in r) rejected(r.error)
+      else {
+        doc.side.translated = r.bytes
+        const count = Object.keys(op.texts as object).length
+        results.push({ index, op: name, output: `${count} texts written` })
+      }
     } else if (name === 'importDesignMd') {
       const r = importDesignMdDocx(doc, op.markdown)
       if (r.error) rejected(r.error)

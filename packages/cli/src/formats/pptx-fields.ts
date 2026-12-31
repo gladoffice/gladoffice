@@ -114,6 +114,7 @@ export function slidesOpFields(docs: Record<string, OpDoc>): Map<string, string[
     )
   }
   fields.set('importDesignMd', ['target', 'markdown'])
+  fields.set(TEXTS_OP, TEXTS_FIELDS)
   // setChart's patch fields, from its signature `{patch:{kind?,barDir?,…}}`, under a key no op has
   const patch = /patch:\{([^}]*)\}/.exec(docs.setChart?.sig ?? '')?.[1] ?? ''
   fields.set(

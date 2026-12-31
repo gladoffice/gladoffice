@@ -264,6 +264,8 @@
       {@render dialog(lazyParts.backgroundMusic, ['background-music'])}
     {:else if ui.dialog === 'document-properties'}
       {@render dialog(lazyParts.documentProperties, ['document-properties'])}
+    {:else if ui.dialog === 'translate'}
+      {@render dialog(lazyParts.translate, ['translate'])}
     {:else if ui.dialog === 'site-settings'}
       {@render dialog(lazyParts.siteSettings, ['site-settings'])}
     {/if}

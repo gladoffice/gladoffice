@@ -1050,6 +1050,16 @@
       "status": "covered"
     },
     {
+      "id": "op.writeTexts",
+      "label": "Write a translation of every text",
+      "surface": "op",
+      "defined": "packages/artboard/src/agent/text-ops.ts",
+      "tests": [
+        "packages/artboard/src/translate/translate.test.ts › writeTexts is a design op, and refuses wrong marks and ids"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.setTransition",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/slide-ops.ts",

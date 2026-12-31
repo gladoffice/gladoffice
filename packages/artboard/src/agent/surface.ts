@@ -83,6 +83,7 @@ import { attachedSound, giveLengths, inlineAttachments } from './attachments'
 import { sampleTextOf, wordsOf } from './sample-text'
 import { pageTexts } from './design-review'
 import { hiddenTexts } from './critic'
+import { readTexts } from './text-ops'
 import { convertPage } from '../layout/convert'
 import { storedMeasure } from '../components/responsive/measure'
 import { ARTBOARD_RENDER, renderArtboard } from './render'
@@ -676,9 +677,9 @@ export function createArtboardAgentSurface(
               return rejected({ error: error.message }, 'Masters not read')
             }
           const page = input.page === undefined ? undefined : pageIndexOf(doc, input.page)
-          const text = json(describe(page))
+          const text = json(input.texts === true ? readTexts(doc, page) : describe(page))
           // too large whole: the page in view in full, the others as an index
-          if (text.length > READ_CHARS && page === undefined) {
+          if (text.length > READ_CHARS && page === undefined && input.texts !== true) {
             const shown = Math.min(Math.max(store.pageIndex, 0), doc.pages.length - 1)
             const index = json({
               ...describe(shown),
@@ -695,9 +696,7 @@ export function createArtboardAgentSurface(
           }
           if (text.length > READ_CHARS)
             return rejected(
-              {
-                error: `the design is too large to read at once; pass page (0-${doc.pages.length - 1})`,
-              },
+              { error: `too large to read at once; pass page (0-${doc.pages.length - 1})` },
               'Read too large',
             )
           return {

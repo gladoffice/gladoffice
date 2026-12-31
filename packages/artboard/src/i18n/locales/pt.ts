@@ -1645,6 +1645,7 @@ export default {
   'Working…': 'Processando…',
   'Check spelling': 'Verificar ortografia',
   'Translate slide': 'Traduzir slide',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'Ortografia verificada. Nada a corrigir.',
   'Nothing to translate.': 'Nada a traduzir.',
   'Spelling checked. Paragraphs changed: {count}.':

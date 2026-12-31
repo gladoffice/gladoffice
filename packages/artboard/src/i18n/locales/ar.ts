@@ -1629,6 +1629,7 @@ export default {
   'Working…': 'جارٍ العمل…',
   'Check spelling': 'تدقيق إملائي',
   'Translate slide': 'ترجمة الشريحة',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'تم التدقيق الإملائي. لا شيء يحتاج إلى تصحيح.',
   'Nothing to translate.': 'لا يوجد ما يُترجم.',
   'Spelling checked. Paragraphs changed: {count}.':

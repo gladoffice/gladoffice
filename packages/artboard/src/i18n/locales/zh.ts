@@ -1617,6 +1617,7 @@ export default {
   'Working…': '处理中…',
   'Check spelling': '检查拼写',
   'Translate slide': '翻译幻灯片',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': '已检查拼写，无需修改。',
   'Nothing to translate.': '没有可翻译的内容。',
   'Spelling checked. Paragraphs changed: {count}.': '已检查拼写，修改了{count}个段落。',

@@ -32,6 +32,7 @@ import { applyTemplateTo, searchTemplates, writeContentTo } from '../formats/des
 import { templateQuery } from '@gladoffice/artboard/agent/templates'
 import type { IgnoredField } from '@gladoffice/artboard/agent/content'
 import { describeMasters, hasMasters } from '@gladoffice/artboard/agent/master-ops'
+import { readTexts } from '@gladoffice/artboard/agent/text-ops'
 import { critiqueWithFixes } from '@gladoffice/artboard/agent/design-fix'
 import { cliLayouter } from '../formats/font-layouter'
 import { pageTexts, reviewErrors } from '@gladoffice/artboard/agent/design-review'
@@ -165,6 +166,10 @@ async function read(
   const { path, doc } = await load(file, ctx)
   if (flagBool(args, 'masters')) return readMasters(path, doc, args)
   const only = pageFlag(args, doc)
+  if (flagBool(args, 'texts')) {
+    const texts = readTexts(doc, only).texts
+    return { summary: `${basename(path)}: ${texts.length} texts`, detail: { texts } }
+  }
   const summary = describeDesign(doc, only)
   const head = `${basename(path)}: "${summary.name}", ${summary.kind}, ${summary.width}x${summary.height}, ${summary.pageCount} page(s), ${summary.elementCount} element(s)${summary.fields.length ? `, fields: ${summary.fields.join(', ')}` : ''}`
   // the outline is the human output; --json carries the same as detail, with each family's

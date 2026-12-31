@@ -1637,6 +1637,7 @@ export default {
   'Working…': 'Sedang memproses…',
   'Check spelling': 'Periksa ejaan',
   'Translate slide': 'Terjemahkan slide',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'Ejaan diperiksa. Tidak ada yang perlu diperbaiki.',
   'Nothing to translate.': 'Tidak ada yang perlu diterjemahkan.',
   'Spelling checked. Paragraphs changed: {count}.':

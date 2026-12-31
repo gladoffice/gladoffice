@@ -92,6 +92,7 @@ export function artboardTools(): ArtboardTools {
           properties: {
             page: pageInput,
             masters: { type: 'boolean', description: "instead: a deck's master and layouts" },
+            texts: { type: 'boolean', description: 'texts for writeTexts' },
           },
         },
       ),
@@ -108,7 +109,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'design_apply',
-        `Edit the open design with a batch of ops. Atomic; one undo step. Ops by guide topic: ${catalog.groups
+        `Edit the open design with ops. Atomic; one undo step. Ops by guide topic: ${catalog.groups
           .map((g) => `${g.name} (${g.ops.join(', ')})`)
           .join('; ')}.`,
         { type: 'object', properties: { ops: opsSchema }, required: ['ops'] },
@@ -130,13 +131,12 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'restyle_design',
-        'Use items for document-wide colours/fonts/lines/shapes, one requested item at a time (item to option id; design_read shows recorded items; unknown options return choices). Also accepts palette (whole: backgrounds and text too, kept readable; accents: accent colors only) and a self-hosted font family for all text. One undo step.',
+        'Use items for document-wide colours/fonts/lines/shapes, one requested item at a time (item to option id; design_read shows recorded items; unknown options return choices). Also accepts palette (whole: backgrounds and text too, kept readable; accents: accent colors) and a self-hosted font family for all text. One undo step.',
         {
           type: 'object',
           properties: {
             items: {
               type: 'object',
-              description: 'design item → option id',
               additionalProperties: { type: 'string' },
             },
             palette: { type: 'array', items: { type: 'string' }, description: '2-8 CSS colors' },
@@ -151,7 +151,7 @@ export function artboardTools(): ArtboardTools {
   common.push({
     tool: tool(
       'measure_text',
-      'Size of a text before placing it: {width, height, lines} in px. Wraps at width, else one line per paragraph. text with style fields, or id of a text element.',
+      'Size of a text before placing: {width, height, lines} in px. Wraps at width, else one line per paragraph. text with style fields, or id of a text element.',
       {
         type: 'object',
         properties: {
@@ -172,7 +172,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'picture_search',
-        'Find pictures in the GladOffice picture library (pictures are never generated): query words match subjects (business/finance, food/desserts-baking, …) and styles; id (an image element) ranks them for that frame. Each hit: name, subject, styles, aspect. Then picture_replace.',
+        'Find pictures in the GladOffice picture library (pictures are never generated): query words match subjects (business/finance, food/desserts-baking, …) and styles; id (an image element) ranks them for that frame. Each hit: name, subject, styles, aspect.',
         {
           type: 'object',
           properties: {
@@ -219,7 +219,7 @@ export function artboardTools(): ArtboardTools {
           type: 'object',
           properties: {
             layout: { type: 'string', description: 'layout id or name (see design_read layouts)' },
-            after: { type: 'integer', description: '0-based slide index (default: the last)' },
+            after: { type: 'integer', description: '0-based (default: the last)' },
           },
         },
       ),
@@ -242,7 +242,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'template_search',
-        'Search the GladOffice template catalogue (any language): ids with name, category, size, page count, description and tags, the first hits with their page roles, and the recommended hit. category or kind narrows it; the video categories belong to kind video alone.',
+        'Search the GladOffice template catalogue (any language): ids with name, category, size, page count, description and tags, page roles of the first hits, and the recommended hit. category or kind narrows it; the video categories belong to kind video alone.',
         TEMPLATE_SEARCH_INPUT,
       ),
       effect: 'read',

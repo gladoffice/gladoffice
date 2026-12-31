@@ -1642,6 +1642,7 @@ export default {
   'Working…': 'Elaborazione…',
   'Check spelling': 'Controlla ortografia',
   'Translate slide': 'Traduci diapositiva',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'Ortografia controllata. Nessuna correzione necessaria.',
   'Nothing to translate.': 'Niente da tradurre.',
   'Spelling checked. Paragraphs changed: {count}.':

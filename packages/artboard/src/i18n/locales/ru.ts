@@ -1636,6 +1636,7 @@ export default {
   'Working…': 'Обработка…',
   'Check spelling': 'Проверить правописание',
   'Translate slide': 'Перевести слайд',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'Правописание проверено. Исправления не нужны.',
   'Nothing to translate.': 'Нечего переводить.',
   'Spelling checked. Paragraphs changed: {count}.':

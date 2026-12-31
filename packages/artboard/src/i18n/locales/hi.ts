@@ -1637,6 +1637,7 @@ export default {
   'Working…': 'प्रक्रिया जारी है…',
   'Check spelling': 'वर्तनी जाँचें',
   'Translate slide': 'स्लाइड का अनुवाद करें',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'वर्तनी जाँच पूरी हुई। सुधार की ज़रूरत नहीं है।',
   'Nothing to translate.': 'अनुवाद करने के लिए कुछ नहीं है।',
   'Spelling checked. Paragraphs changed: {count}.':

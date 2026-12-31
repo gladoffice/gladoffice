@@ -204,6 +204,8 @@ export interface OpRecord {
   warnings?: string[]
   /** recolorDesign: the text boxes whose font changed (`changed`: the colours moved) */
   fonts?: number
+  /** writeTexts: the text boxes whose text no longer fits */
+  overflow?: string[]
   /** transcribeCaptions: the speech's language (video-transcribe.ts) */
   language?: string
 }

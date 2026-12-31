@@ -1625,6 +1625,7 @@ export default {
   'Working…': 'מעבד…',
   'Check spelling': 'בדיקת איות',
   'Translate slide': 'תרגום שקופית',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'בדיקת האיות הושלמה. אין מה לתקן.',
   'Nothing to translate.': 'אין מה לתרגם.',
   'Spelling checked. Paragraphs changed: {count}.': 'בדיקת האיות הושלמה. פסקאות ששונו: {count}.',

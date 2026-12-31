@@ -1629,6 +1629,7 @@ export default {
   'Working…': 'กำลังดำเนินการ…',
   'Check spelling': 'ตรวจการสะกด',
   'Translate slide': 'แปลสไลด์',
+  'Translate document…': 'Translate document…',
   'Spelling checked. Nothing to fix.': 'ตรวจการสะกดแล้ว ไม่มีคำที่ต้องแก้ไข',
   'Nothing to translate.': 'ไม่มีเนื้อหาให้แปล',
   'Spelling checked. Paragraphs changed: {count}.': 'ตรวจการสะกดแล้ว ย่อหน้าที่แก้ไข: {count}',

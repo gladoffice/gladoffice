@@ -4,6 +4,7 @@
     Copy,
     FilePlus2,
     Image as ImageIcon,
+    Languages,
     LayoutTemplate,
     Palette,
     Table2,
@@ -26,6 +27,7 @@
   import LayoutGrid from '../pickers/LayoutGrid.svelte'
   import { layoutsOf } from '../../layouts/layouts'
   import { resolveKind } from '../../export/html/kind'
+  import { getEditorConfig } from '../config'
   import { bulkButtonShown } from '../../utils/bulk'
   import { preview } from '../responsive/preview.svelte'
 
@@ -120,6 +122,19 @@
       <SlideReview />
     {:catch}<!-- no AI review when its code cannot load; kept for Report on GitHub -->{/await}
   {/if}
+{:else if resolveKind(editor.doc) === 'design' && annotate.app && getEditorConfig().askAi}
+  <span class="gladoffice-ai gladoffice-ai-direct">
+    <button
+      type="button"
+      data-translate-document
+      data-command="toolbar.page.Translate document"
+      class="artboard-tool-btn"
+      onclick={() => (ui.dialog = 'translate')}
+    >
+      <Icon icon={Languages} size={14} />
+      {t('Translate document…')}
+    </button>
+  </span>
 {/if}
 
 <ToolbarDivider />
@@ -174,6 +189,10 @@
 </div>
 
 <style>
+  .gladoffice-ai {
+    display: contents;
+  }
+
   .caption {
     flex-shrink: 0;
     font-size: 0.75rem;
