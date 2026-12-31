@@ -331,7 +331,7 @@ export async function loadFile(
     // a failed tab open shows the shell's failure panel, worded for the user
     if (!prepared?.onFailed) fail(t('appOpenFailed', { error: String(err) }))
     // code that did not arrive is not the file's fault: the shell knows it by these words
-    else fail(isStaleChunkError(err) ? (err as Error).message : t('appDocsInvalidPackage'))
+    else fail(isStaleChunkError(err) ? ((err as Error).message ?? err) : t('appDocsInvalidPackage'))
     return 'failed'
   }
 }

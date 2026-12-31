@@ -73,35 +73,37 @@ const revisionOf = ({ attrs }: PmNode) => attrs?.blockRevision as Change
 /** whether a tracked change of `kind` holds the block with all that is in it */
 function isWhole(node: PmNode, kind: 'ins' | 'del'): boolean {
   const revision = revisionOf(node)
-  if (revision) return revision.kind === kind
+  if (revision) return revision.kind === kind || (kind === 'ins' && !!revision.over)
   const isMark = node.attrs?.[kind === 'ins' ? 'paraMarkIns' : 'paraMarkDel']
-  return !!isMark && (node.content ?? []).every(({ marks }) => marks?.some((m) => m.type === kind))
+  return !!isMark && !!node.content?.every(({ marks }) => marks?.some((m) => m.type === kind))
 }
 
 const textOf = (node: PmNode): string => node.text ?? (node.content ?? []).map(textOf).join('\n')
 
-/** a block another came from by a move: not inserted itself, if there is one */
-function homesOf(nodes: PmNode[]): (node: PmNode) => PmNode {
+/** for each block the one it came from by a move, not inserted itself if there is one: itself when
+ *  it was not moved */
+function homesOf(nodes: PmNode[]): (node: PmNode, index: number) => PmNode {
   const isInserted = (node: PmNode) => {
     const revision = revisionOf(node)
     return !!node.attrs?.paraMarkIns || revision?.kind === 'ins' || !!revision?.over
   }
-  const keyOf = (node: PmNode) => node.attrs?.docxIndex ?? textOf(node)
-  const homes = new Map<unknown, PmNode>()
-  for (const node of nodes) {
-    const key = keyOf(node)
+  const keys = nodes.map((node) => node.attrs?.docxIndex ?? textOf(node))
+  const homes = new Map<unknown, number>()
+  keys.forEach((key, i) => {
     const home = homes.get(key)
-    if (!home || (isInserted(home) && !isInserted(node))) homes.set(key, node)
+    if (home === undefined || (isInserted(nodes[home]!) && !isInserted(nodes[i]!)))
+      homes.set(key, i)
+  })
+  return (node, index) => {
+    const at = homes.get(keys[index])!
+    const home = nodes[at]!
+    if (isWhole(home, 'del') && isWhole(node, 'ins')) return home
+    // the parts of a split paragraph stand together, a block was moved past another
+    const between = keys.slice(Math.min(at, index), Math.max(at, index))
+    if (between.every((key) => key === keys[index])) return node
+    const isTracked = [home, node].some((one) => isWhole(one, 'ins') || isWhole(one, 'del'))
+    return isTracked || textOf(home) === textOf(node) ? home : node
   }
-  return (node) => homes.get(keyOf(node))!
-}
-
-/** whether both are one block that was moved, and not the halves of a paragraph */
-function isMove(home: PmNode, node: PmNode): boolean {
-  const isTracked = (one: PmNode) => isWhole(one, 'ins') || isWhole(one, 'del')
-  if (home === node) return false
-  if (isWhole(home, 'del') && isTracked(node)) return true
-  return (isTracked(home) || isTracked(node)) && textOf(home) === textOf(node)
 }
 
 /** the comments anchored in a block; one with only one of its ends there is not `whole` */
@@ -175,26 +177,30 @@ export function separateMovedComments(
   if (!comments.length) return { doc }
   const homeOf = homesOf(nodes)
   const added: CommentInfo[] = []
-  const content = nodes.map((node) => {
-    const home = homeOf(node)
-    if (!isMove(home, node)) return node
+  let named: Set<string> | undefined
+  const isNamed = (id: string) =>
+    (named ??= new Set(nodes.flatMap((node) => [...commentsIn(node).keys()]))).has(id)
+  const content = nodes.map((node, index) => {
+    const home = homeOf(node, index)
+    if (home === node) return node
     const [there, here] = [commentsIn(home), commentsIn(node)]
     const names: Names = {}
-    const copied = added.length
-    for (const [id, { whole }] of here) {
-      const comment = comments.find((one) => one.id === id)
-      if (!there.has(id) || !comment) continue
-      if (!whole) {
+    for (const comment of comments) {
+      const { id, parentId } = comment
+      const held = here.get(id)
+      // a file may name a reply only in its list, not in the text
+      const isReply = !!parentId && !!names[parentId] && !isNamed(id)
+      if (!isReply && (!held || !there.has(id))) continue
+      if (held && !held.whole) {
         names[id] = null
         continue
       }
       const copy = { ...comment, id: nextNoteId([...comments, ...added]) }
+      if (parentId) copy.parentId = names[parentId] ?? parentId
       delete copy.paraId
       names[id] = copy.id
       added.push(copy)
     }
-    for (const copy of added.slice(copied))
-      if (copy.parentId) copy.parentId = names[copy.parentId] ?? copy.parentId
     if (!Object.keys(names).length) return node
     return node.type === 'docTable'
       ? { ...node, attrs: { ...node.attrs, commentNames: names } }

@@ -107,8 +107,11 @@ function settleMarks(tr: Transaction, marks: SettledMark[], start: number): void
     const before = tr.doc.resolve(pos).nodeBefore
     const empty = !node.content.size && !node.attrs.sectionBreak
     const kind = attr === 'paraMarkIns' ? 'del' : 'ins'
-    if (empty && (next || (before && isParagraph(before)))) tr.delete(pos, $after.pos)
-    else if (isGoing(next, kind)) {
+    const goesOn = isGoing(next, kind)
+    // an empty line that Enter made of a paragraph whose mark waits is the user's
+    const isLine = waitingMark(node) && goesOn
+    if (empty && !isLine && (next || (before && isParagraph(before)))) tr.delete(pos, $after.pos)
+    else if (goesOn) {
       const waits = JSON.stringify({ ...markRevision(node, kind), waits: true })
       tr.setNodeAttribute(pos, kind === 'del' ? 'paraMarkDel' : 'paraMarkIns', waits)
     } else tr.setNodeMarkup(pos, undefined, { ...node.attrs, paraMarkIns: null, paraMarkDel: null })

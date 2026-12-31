@@ -29,7 +29,10 @@ const file = (bodyXml: string, replies = false) =>
   buildDocx({
     bodyXml,
     extraRels:
-      '<Relationship Id="rIdComments" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="comments.xml"/>',
+      '<Relationship Id="rIdComments" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="comments.xml"/>' +
+      (replies
+        ? '<Relationship Id="rIdExtended" Type="http://schemas.microsoft.com/office/2011/relationships/commentsExtended" Target="commentsExtended.xml"/>'
+        : ''),
     extraParts: [
       {
         path: 'word/comments.xml',
@@ -186,6 +189,59 @@ for (const [name, block] of [
         const held = (await look(await reopen(from))).filter((text) => text.includes('Here'))
         expect(held).toEqual(Array(left).fill('[Here]*'))
       })
+
+for (const [kind, mode] of [
+  ['ins', 'accept'],
+  ['del', 'reject'],
+] as const)
+  it(`a moved paragraph typed in once its ${kind} half is settled (${mode}) saves no range over both`, async () => {
+    const from = await fixture(
+      await file(plain + p(`${start(1)}${run('Here')}${end(1)}`) + p(run('Tail'))),
+    )
+    move(from, 'Plain', 1)
+    const { editor } = from.controller
+    const settle = (of: string, how: 'accept' | 'reject') =>
+      applyRevisions(
+        editor,
+        collectRevisions(editor.state.doc).filter((r) => r.kind.toLowerCase().endsWith(of)),
+        how,
+      )
+    settle(kind, mode)
+    editor.commands.insertContentAt(after(editor, 'He'), 'X')
+    const held = async () =>
+      (await look(await reopen(from))).filter((text) => /H.*e/.test(text)).sort()
+    expect(await held()).toEqual(['[HeXre]*', '[Here]*'])
+    editor.commands.undo()
+    settle(kind === 'ins' ? 'del' : 'ins', kind === 'ins' ? 'reject' : 'accept')
+    expect(collectRevisions(editor.state.doc)).toEqual([])
+    expect(await held()).toEqual(['[Here]*', '[Here]*'])
+  })
+
+it('a reply without a mark in the text goes along with its moved comment', async () => {
+  const block = p(`${start(1)}${run('Here')}${end(1)}`)
+  const from = await fixture(await file(plain + block + p(run('Tail')), true))
+  move(from, 'Plain', 1)
+  const saved = await reopen(from)
+  acceptAllRevisions(saved.controller.editor)
+  const last = await reopen(saved)
+  let id: unknown
+  last.controller.editor.state.doc.descendants(({ marks }) => {
+    id ??= marks.find(({ type }) => type.name === 'comment')?.attrs.ids
+  })
+  const { comments } = last.controller
+  expect(comments.filter(({ parentId }) => parentId).map(({ parentId }) => parentId)).toEqual([id])
+})
+
+it('a commented paragraph split in two like halves, the first deleted, keeps one comment', async () => {
+  const from = await fixture(await file(p(`${start(1)}${run('YesYes')}${end(1)}`) + p(run('Tail'))))
+  const { editor } = from.controller
+  editor.commands.setTextSelection(after(editor, 'Yes'))
+  editor.commands.splitBlock()
+  editor.storage.trackChanges.enabled = true
+  editor.commands.deleteRange({ from: 1, to: 6 })
+  expect(collectRevisions(editor.state.doc)).toHaveLength(1)
+  expect((await reopen(from)).controller.comments).toHaveLength(1)
+})
 
 it('a table that holds one end of a comment leaves the range with the struck one', async () => {
   const body = p(start(1) + run('First')) + plain + table(run('Here') + end(1)) + p(run('Tail'))

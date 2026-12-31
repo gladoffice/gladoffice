@@ -145,7 +145,8 @@ with their original instructions and cached results.
   An input method's text gets the paragraph as it begins, one Undo step with the text (2026-12-31).
   A composition that ends with that paragraph empty takes it away again and selects the block, and
   Undo and Redo know nothing of it. The paragraph is followed by its place, never by the caret, so
-  a click elsewhere that ends a composition loses no text.
+  a click elsewhere that ends a composition loses no text. Undo within 50 ms of a cancelled
+  composition comes before that and leaves the paragraph to Redo (known limit).
   Known limit: Track Changes does not record what is typed in such a paragraph.
   Tests: `apps/docs/tests/protected-text-edit.test.ts`:
   - `one click puts the caret into the text of a field block, and Enter there starts a line below it`

@@ -209,6 +209,25 @@ describe('two authors on one thing', () => {
       expect(xml).not.toMatch(CHANGE)
     })
 
+    it.each([false, true])(
+      `${mode} of a paragraph's mark goes on in the line Enter makes (Track Changes: %s)`,
+      async (isTracked) => {
+        await act(body, (editor) => {
+          one(editor, 0)
+          if (isTracked) track(editor)
+          editor.commands.setTextSelection(after(editor, 'Head '))
+          editor.commands.splitBlock()
+          editor.storage.trackChanges.enabled = false
+          one(editor, -1)
+          expect(texts(editor)).toEqual([':Head ', ':', ':One', ':Two', 'center:Next', ':ElseTail'])
+          const rows = changes(editor).filter(({ kind }) => kind.startsWith('row'))
+          expect(rows).toHaveLength(2)
+          applyRevisions(editor, rows, mode)
+          expect(texts(editor)).toEqual([':Head ', 'center:Next', ':ElseTail'])
+        })
+      },
+    )
+
     for (const [name, edit] of [
       ['the table is deleted by hand', ({ state, view }) => deleteTable(state, view.dispatch)],
       [

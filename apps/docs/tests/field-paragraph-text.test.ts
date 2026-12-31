@@ -170,6 +170,9 @@ describe('text typed in a paragraph shown by its fields', () => {
     ['Figure |3| Costs', 'Revenue 2024', '||Revenue 2024'],
     ['Figure |3| Costs', 'Figure 13 Staff', 'Figure |13| Staff'],
     ['Figure |2|-|3| Costs', 'Figure 3-1 Staff', 'Figure |3|-|1| Staff'],
+    ['Figure |12| Costs', 'Figure 1.12 Costs', 'Figure 1.|12| Costs'],
+    ['Figure |12| Costs', 'Figure 1.12 Prices', 'Figure 1.|12| Prices'],
+    ['Figure |2| Costs', 'Figure 2026/2 Costs', 'Figure 2026/|2| Costs'],
   ])(
     'a caption typed anew, "%s" to "%s", keeps to the sides of its number',
     async (was, now, is) => {

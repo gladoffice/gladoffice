@@ -82,8 +82,12 @@ function placeOfNumber(was: readonly string[], is: readonly string[], at: number
   while (start < least && was[start] === is[start]) start++
   let end = 0
   while (end < least - start && was.at(-1 - end) === is.at(-1 - end)) end++
-  if (at < start) return { to: at, size: 1, isKept: true }
-  if (at >= was.length - end) return { to: at - was.length + is.length, size: 1, isKept: true }
+  if (at < start) return { to: at, size: 1 }
+  if (at >= was.length - end) return { to: at - was.length + is.length, size: 1 }
+  // a chapter typed before the number: 1.12
+  const joined = is.findIndex((unit, i) => i >= at && !/^[^\p{L}\s]/u.test(unit))
+  const own = is.indexOf(was[at]!, at)
+  if (at === start && own >= 0 && (joined < 0 || own < joined)) return { to: own, size: 1 }
   if (at === start && at < is.length - end && /^\p{N}/u.test(is[at]!)) return { to: at, size: 1 }
   const wordsBefore = (i: number) => {
     let n = 0
@@ -239,21 +243,20 @@ function patchedParagraph(xml: string, patch: FieldTextPatch): string {
     }
   }
 
-  /** a text in which a number of a field changed or moved: what is before it, it and what is behind
-   *  it, each on its own, as a letter alike by chance would hold text on the wrong side */
+  /** a text with the numbers of fields: what is before one, it and what is behind it, each on its
+   *  own, as a letter alike by chance would hold text on the wrong side */
   const editRoundNumbers = (now: string, opened: string) => {
     let [was, is] = [unitsOf(opened), unitsOf(now)]
     const text = textOf(own.filter(shows))
     const lead = text.length - text.trimStart().length
     const edits: Parameters<typeof edit>[] = []
-    let [start, done, isKept] = [0, 0, true]
+    let [start, done] = [0, 0]
     for (const number of numbersOf(own)) {
       const before = textOf(own.slice(0, number.from).filter(shows)).slice(lead + done)
       const at = unitsOf(before).length
       // digits of the text at its side: which are its own cannot be told
       if (was[at] !== number.text) continue
       const place = placeOfNumber(was, is, at)
-      isKept &&= !!place.isKept
       const end = place.to + place.size
       edits.push([start, number.from, is.slice(0, place.to).join(''), before])
       edits.push([number.from, number.to, is.slice(place.to, end).join(''), number.text])
@@ -261,7 +264,7 @@ function patchedParagraph(xml: string, patch: FieldTextPatch): string {
       start = number.to
       done += before.length + number.text.length
     }
-    if (isKept) return false
+    if (!edits.length) return false
     for (const part of edits) edit(...part)
     edit(start, own.length, is.join(''), was.join(''))
     return true

@@ -458,7 +458,7 @@ keeps nothing of the change` (`apps/docs/tests/edited-paragraph.test.ts`).
   by number and goes whole into its field (2026-12-30). A number that a field shows is found first,
   and the text on each side of it is compared on its own (2026-12-31), as a letter or digit alike by
   chance says nothing: it stands in what both texts have at their start or end; else a number typed
-  after the same words is the field's; else the same number, wherever it is; else the field is left
+  after the same words is the field's, or the old one when it is joined to that (`1.12`); else the same number, wherever it is; else the field is left
   empty, as Word's Update Field can fill it (ours passes over an empty one), and what was typed
   stands behind it. A caption with a new label,
   a new number and a new title at once is of the last kind: which number is the field's cannot be
@@ -803,7 +803,11 @@ the <Here, Plain> block, keeps it when reopened` (Accept All, Reject All and Und
     `moved by one and then by another, every place has a whole comment`,
     `a moved <table, paragraph> with one half settled (…) saves no range over both`,
     `a table that holds one end of a comment leaves the range with the struck one`,
-    `a comment over text partly struck stays one`
+    `a comment over text partly struck stays one`,
+    `a moved paragraph typed in once its <ins, del> half is settled (…) saves no range over both`,
+    `a reply without a mark in the text goes along with its moved comment`,
+    `a commented paragraph split in two like halves, the first deleted, keeps one comment`: parts
+    that stand together are one paragraph split, a moved block stands past another
   - `typing into the first paragraph of a comment over two paragraphs leaves it paired`
   - `typing into the last paragraph of a comment over two paragraphs leaves it paired`
   - `typing into a paragraph keeps a comment whose range holds no text`

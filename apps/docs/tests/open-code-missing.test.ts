@@ -24,7 +24,7 @@ it.each(['before', 'after'])(
   async (when) => {
     nativeRootEnvironment()
     const message = 'Failed to fetch dynamically imported module: /assets/engine-1a2b.js'
-    let fail!: (error: Error) => void
+    let fail!: (error: unknown) => void
     let answer!: () => void
     parse.fails = new Promise<never>((_, reject) => (fail = reject))
     // the mount returns once the converter has answered
@@ -48,7 +48,8 @@ it.each(['before', 'after'])(
       answer()
       const handle = await mounting
       cleanups.push(() => handle.dispose())
-      fail(new TypeError(message))
+      // as a worker may hand it on
+      fail(message)
       await vi.waitFor(() => expect(ctx.onOpenFailed).toHaveBeenCalledWith(message), 10_000)
     }
   },
