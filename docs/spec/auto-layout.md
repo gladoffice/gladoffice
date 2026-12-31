@@ -690,7 +690,9 @@ content`.
   into a column (it keeps its place and size while its columns go full width). From that
   breakpoint each layout frame it held whole (with text, every text of it drawn on the panel, nothing
   nearer under it such as a card's own ground, and without a ground of its own) draws the panel's colour behind its content (`[data-gl-col]`,
-  in the panel's colours in either scheme) and the panel is left out; above it nothing
+  in the panel's colours in either scheme; past a text, or a frame with no side padding, by 6 px
+  above and below and 12 px at the sides, so no letter stands at its edge, 2026-12-31) and the
+  panel is left out; above it nothing
   changes. A frame with a ground of its own is on that ground, not the panel: the search
   stops there. A column held by panels at two depths takes the nearer one's. An unturned
   panel that fills its box (a rectangle, rounded or not, or a ticket; on a slanted or round
@@ -700,7 +702,7 @@ content`.
   padding leaves beside the room the content had on the panel. Not for apps (their screens keep the design width). Acceptance (`flow.test.ts`): `a card's paper inside
 its border stays a panel where the card's buttons stack`, `a panel behind a row's
 column follows the column where the row stacks`, `a tilted or shaped panel follows its
-column too`, `a panel never paints a column that lies on a nearer frame's own ground`, `a
+column too`, `a panel's colour reaches past a text that stands on it alone`, `a panel never paints a column that lies on a nearer frame's own ground`, `a
 page-level panel hidden at a breakpoint follows the columns lying wholly on it`, `a panel
 never paints a text drawn on a card's own inset ground`.
 - **Room below a growing section** (owner, 2026-11-02): a hugging group with a minimum height

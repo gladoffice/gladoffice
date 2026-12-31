@@ -42,7 +42,7 @@ import {
 import { physicalSpacing } from '../../layout/direction'
 import { groundOf } from '../../components/responsive/frame'
 import { strip } from './flow-copies'
-import { leftPanels } from './flow-panels'
+import { heldGround, leftPanels } from './flow-panels'
 import { scaleLengths } from './flow-scale'
 
 type Decls = Record<string, string>
@@ -1265,12 +1265,7 @@ export function flowMarkup(
         g.setAttribute('data-gl-col', '')
         // its colours are the panel's in either scheme (schemeMarkup)
         g.setAttribute('data-scheme-owner', d.id)
-        // under a text's letters: behind its content, in the text's own layer (z-index 1)
-        const under = c.type === 'text' ? ';z-index:-1' : ''
-        g.setAttribute(
-          'style',
-          `display:none;position:absolute;inset:0;pointer-events:none;background-color:${d.fill}${under}`,
-        )
+        g.setAttribute('style', heldGround(d, c))
         n.insertBefore(g, n.firstChild)
         rules.push({
           sel: `${elSel(c.id)}>[data-gl-col]`,

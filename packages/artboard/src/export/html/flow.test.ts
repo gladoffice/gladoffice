@@ -374,6 +374,8 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     // the right column carries the panel's colour, shown where the row stacks
     const ground = dom.querySelector<HTMLElement>('[data-el-id="right"] > [data-gl-col]')
     expect(ground?.getAttribute('style')).toMatch(/background-color:#274d62/i)
+    // a column with padding of its own is as wide as its ground; a bare text gets some room
+    expect(ground?.getAttribute('style')).toContain('inset:0')
     expect(dom.querySelector('[data-el-id="left"] > [data-gl-col]')).toBeNull()
     const phone = html.slice(html.indexOf('@media (max-width:639.98px){'))
     expect(phone).toMatch(/\[data-el-id="right"\]>\[data-gl-col\]\{display:block!important/)
@@ -439,6 +441,34 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
       /\[data-el-id="paper"\]\{inset:4px 10px 4px 10px!important/,
     )
     expect(narrow({ t: 36, r: 20, b: 36, l: 20 })).not.toMatch(/data-gl-col/)
+  })
+
+  it("a panel's colour reaches past a text that stands on it alone", () => {
+    const panel = {
+      ...createShape({
+        id: 'panel',
+        x: 0,
+        y: 0,
+        width: 700,
+        height: 300,
+        shapeId: 'ellipse',
+        fill: '#274d62',
+      }),
+      layout: { absolute: true },
+    }
+    const words = createText({ id: 'words', x: 100, y: 100, width: 400, height: 40, text: 'Words' })
+    const row = setOverride(
+      group(
+        'row',
+        [panel, words, createShape({ id: 'art', x: 740, y: 0, width: 600, height: 300 })],
+        { height: 300, autoLayout: al() },
+      ),
+      'phone',
+      { autoLayout: { direction: 'column' } },
+    )
+    const dom = new DOMParser().parseFromString(page(site([row])), 'text/html')
+    const ground = dom.querySelector('[data-el-id="words"] > [data-gl-col]')
+    expect(ground?.getAttribute('style')).toContain('inset:-6px -12px')
   })
 
   it('a tilted or shaped panel follows its column too', () => {
