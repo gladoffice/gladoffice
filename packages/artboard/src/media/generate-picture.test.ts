@@ -12,7 +12,8 @@ import { editor, findElement } from '../store/editorStore.svelte'
 import type { ImageElement } from '../types'
 import { createDocument, createImage } from '../utils/factory'
 import { fillWithSvgPicture } from '../agent/svg-asset-tools'
-import { drawForAgent, generatePicture } from './generate-picture'
+import { generatePicture } from '../components/generate-picture'
+import { drawForAgent } from './generate-picture'
 
 const SRC = 'data:image/png;base64,iVBORw0KGgo='
 const ai = vi.hoisted(() => ({ ask: vi.fn(), make: vi.fn() }))

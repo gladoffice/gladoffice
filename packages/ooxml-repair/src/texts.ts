@@ -134,7 +134,7 @@ function wordFormat(format: string, prefix: string, lang: string, text: string):
   const twins = ['b', 'i', 'sz'].flatMap((name) => {
     const set = new RegExp(`<${prefix}${name}(?=[\\s/>])[^>]*/>`).exec(own)?.[0]
     const has = new RegExp(`<${prefix}${name}Cs\\b`).test(own)
-    return set && !has ? [set.replace(`${prefix}${name}`, `${prefix}${name}Cs`)] : []
+    return set && !has ? [set.replace(`${prefix}${name}`, () => `${prefix}${name}Cs`)] : []
   })
   const added = `${twins.join('')}<${prefix}rtl/>`
   if (!plain) return `<${prefix}rPr>${added}</${prefix}rPr>`

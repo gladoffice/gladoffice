@@ -14,7 +14,7 @@
   let seen = $state(false)
 
   const generate = () =>
-    import('../../media/generate-picture')
+    import('../generate-picture')
       .then((m) => m.generatePicture(id))
       .catch((error: unknown) => errorToast((error as Error).message, error))
 </script>
