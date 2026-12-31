@@ -10,6 +10,8 @@ provider does, and Google Drive.
 - `.`: `CloudProvider` (`read`, `newId`, `write`), `CloudFile` (what is kept of a file: never a token),
   `CloudError` with its `reason`.
 - `./google-drive`: `googleDrive({ token, digest, fetch, wait, api })`, Drive v3.
+- `./google-sign-in`: `googleTokens(client, grant, fetch)`, a code or a refresh token for an access
+  token, for the desktop app.
 
 The sign-in, the worker and the questions are the shell's (`apps/web/src/cloud/`); a Drive file as
 a file handle is `packages/platform/src/cloud-handle.ts`.

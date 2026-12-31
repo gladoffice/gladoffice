@@ -20,13 +20,22 @@ const reasonOf = (error: unknown): CloudReason => {
   return said === 'changed' || `cloudError_${said}` in en ? (said as CloudReason) : 'failed'
 }
 
+/** one job in a worker of its own, which a cancel ends */
+const inWorker = <T>(message: DriveCall, signal?: AbortSignal) =>
+  runWorkerTask<{ value: T }>(
+    new Worker(new URL('./drive.worker.ts', import.meta.url), { type: 'module' }),
+    message,
+    { ...(signal ? { signal } : {}), failure: 'offline' },
+  )
+
 async function call<T>(job: DriveJob, signal?: AbortSignal): Promise<T> {
   for (let again = false; ; again = true) {
     const message: DriveCall = { ...job, token: await accessToken(), api: cloudHere!.api }
-    const worker = new Worker(new URL('./drive.worker.ts', import.meta.url), { type: 'module' })
     try {
-      const options = { ...(signal ? { signal } : {}), failure: 'offline' }
-      return (await runWorkerTask<{ value: T }>(worker, message, options)).value
+      const done = cloudHere!.desktop
+        ? (await import('./desktop')).inApp(message, signal)
+        : inWorker<T>(message, signal)
+      return (await done).value as T
     } catch (error) {
       if (signal?.aborted) throw error
       const reason = reasonOf(error)

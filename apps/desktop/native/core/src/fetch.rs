@@ -2,7 +2,8 @@
 //! The webview's outgoing requests (docs/spec/desktop-network.md): AI providers and
 //! decisions, and PDF timestamps, go out from here, so neither browser CORS nor the
 //! webview's CSP (which allows no other host) applies. Only what those requests need:
-//! POST with a body, or GET without one (Test connection's model list), to an HTTPS URL
+//! POST with a body, GET without one (Test connection's model list), or the PUT and PATCH of
+//! Google Drive's uploads, to an HTTPS URL
 //! (HTTP only on localhost and to the well-known timestamp
 //! servers), no cookies, no redirects,
 //! the response streamed back in pieces the page reads one at a time.
@@ -123,7 +124,7 @@ const CANCELLED: &str = "The request was canceled.";
 pub struct FetchRequest {
     id: String,
     url: String,
-    /// POST (the default) or GET
+    /// POST (the default), GET, PUT or PATCH
     #[serde(default)]
     method: Option<String>,
     headers: Vec<(String, String)>,
@@ -192,14 +193,14 @@ impl Fetches {
         self.send(id, "POST", url, headers, body).await
     }
 
-    /// `send` for the page's description of a request; POST unless it says GET.
+    /// `send` for the page's description of a request; POST when it names no method.
     pub async fn send_request(&self, head: FetchRequest, body: Vec<u8>) -> Result<Head, String> {
         let method = head.method.as_deref().unwrap_or("POST");
         self.send(&head.id, method, &head.url, &head.headers, body).await
     }
 
     /// Send the request and answer its status and headers; the body follows through `read`.
-    /// A POST with its body, or a GET without one (Test connection's model list).
+    /// A POST, PUT or PATCH with its body, or a GET without one (Test connection's model list).
     pub async fn send(
         &self,
         id: &str,
@@ -211,10 +212,12 @@ impl Fetches {
         if id.is_empty() || id.len() > 64 {
             return Err("The request id is not valid.".into());
         }
-        let get = match method {
-            "POST" => false,
-            "GET" if body.is_empty() => true,
-            _ => return Err("The app sends only GET requests and POST requests with a body.".into()),
+        let method = match method {
+            "POST" => reqwest::Method::POST,
+            "PUT" => reqwest::Method::PUT,
+            "PATCH" => reqwest::Method::PATCH,
+            "GET" if body.is_empty() => reqwest::Method::GET,
+            _ => return Err("The app sends only GET, POST, PUT and PATCH requests, a GET without a body.".into()),
         };
         let url = check_url(url)?;
         let headers = check_headers(headers)?;
@@ -230,11 +233,11 @@ impl Fetches {
             }
             open.insert(id.into(), fetch.clone());
         }
-        let request = if get {
-            client.get(url).headers(headers).send()
-        } else {
-            client.post(url).headers(headers).body(body).send()
-        };
+        let mut request = client.request(method.clone(), url).headers(headers);
+        if method != reqwest::Method::GET {
+            request = request.body(body);
+        }
+        let request = request.send();
         let answer = tokio::select! {
             sent = request => sent.map_err(|_| UNREACHABLE.to_string()),
             _ = fetch.cancelled() => Err(CANCELLED.to_string()),
@@ -502,7 +505,11 @@ mod tests {
             let (mut socket, _) = listener.accept().await.unwrap();
             let mut request = Vec::new();
             let mut buffer = [0u8; 4096];
-            while !String::from_utf8_lossy(&request).contains("\r\n\r\n{\"a\":1}") {
+            let whole = |request: &[u8]| {
+                let text = String::from_utf8_lossy(request).to_lowercase();
+                text.contains("\r\n\r\n{\"a\":1}") || (text.contains("content-length: 0\r\n") && text.ends_with("\r\n\r\n"))
+            };
+            while !whole(&request) {
                 let read = socket.read(&mut buffer).await.unwrap();
                 if read == 0 {
                     break;
@@ -568,7 +575,7 @@ mod tests {
             String::from_utf8_lossy(&request).into_owned()
         });
         let fetches = Fetches::default();
-        for refused in [("PUT", Vec::new()), ("DELETE", Vec::new()), ("GET", b"x".to_vec())] {
+        for refused in [("DELETE", Vec::new()), ("HEAD", Vec::new()), ("GET", b"x".to_vec())] {
             assert!(fetches.send("r0", refused.0, &url, &[], refused.1).await.is_err(), "{}", refused.0);
         }
         let head = fetches.send("r1", "GET", &url, &[], Vec::new()).await.unwrap();
@@ -576,6 +583,32 @@ mod tests {
         assert_eq!(fetches.read("r1").await.unwrap(), b"{\"data\":[]}");
         let request = server.await.unwrap().to_lowercase();
         assert!(request.starts_with("get /v1/models"), "{request}");
+    }
+
+    #[tokio::test]
+    async fn put_and_patch_are_sent_and_an_unfinished_upload_is_answered() {
+        // the empty PUT asks how much of an upload arrived; Google wants its length said
+        for (method, body, length) in [
+            ("PATCH", b"{\"a\":1}".to_vec(), "content-length: 7"),
+            ("PUT", b"{\"a\":1}".to_vec(), "content-length: 7"),
+            ("PUT", Vec::new(), "content-length: 0"),
+        ] {
+            let (url, server) = serve(
+                "HTTP/1.1 308 Resume Incomplete\r\nrange: bytes=0-6\r\ncontent-length: 0\r\n\r\n",
+                "",
+                Duration::ZERO,
+            )
+            .await;
+            let fetches = Fetches::default();
+            let range = [("Content-Range".to_string(), "bytes 0-6/9".to_string())];
+            let head = fetches.send("r1", method, &url, &range, body).await.unwrap();
+            assert_eq!(head.status, 308);
+            assert!(head.headers.contains(&("range".into(), "bytes=0-6".into())));
+            let request = server.await.unwrap().to_lowercase();
+            assert!(request.starts_with(&format!("{} /v1", method.to_lowercase())), "{request}");
+            assert!(request.contains("content-range: bytes 0-6/9"), "{request}");
+            assert!(request.contains(length), "{request}");
+        }
     }
 
     #[tokio::test]

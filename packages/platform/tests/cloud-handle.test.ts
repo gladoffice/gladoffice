@@ -3,6 +3,7 @@
 import type { CloudContent, CloudFile } from '../src/cloud-file'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { cloudHandle, cloudRecords, setCloudHost, type CloudHost } from '../src/cloud-handle'
+import { pathHandleStorage } from '../src/desktop'
 import { createPlatform } from '../src/platform'
 import type { BrowserFileHandle, OfficeFile, StoredHandle } from '../src/types'
 import { CloningStorage } from './memory-storage'
@@ -134,4 +135,20 @@ it('a local file still opens beside a cloud file', async () => {
   // functions do not clone; the browser's own handles do
   storage.write = (mutations) => get(mutations.filter(({ store }) => store !== 'handles'))
   expect(text((await platform(storage).files.openHandles([local]))[0])).toBe('local')
+})
+
+it('the desktop app keeps a cloud file beside a path', async () => {
+  const kept = () => cloudRecords(pathHandleStorage(raw))
+  const path = { kind: 'file', name: 'a.txt', path: '/home/a.txt' } as unknown as BrowserFileHandle
+  await kept().write([
+    { store: 'handles', key: 'c', value: { id: 'c', handle: cloudHandle(report) } },
+    { store: 'handles', key: 'p', value: { id: 'p', handle: path } },
+  ])
+  expect(await raw.get('handles', 'c')).toEqual({ id: 'c', cloud: report })
+  expect(await raw.get('handles', 'p')).toEqual({ id: 'p', path: '/home/a.txt' })
+  const [cloud, local] = await Promise.all(
+    ['c', 'p'].map((key) => kept().get<StoredHandle>('handles', key)),
+  )
+  expect(cloud!.handle).toMatchObject({ name: 'report.txt', cloud: report })
+  expect(local!.handle).toMatchObject({ path: '/home/a.txt' })
 })

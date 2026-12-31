@@ -66,7 +66,7 @@ it('without a client id the build has no page, header, worker or menu row of it'
     {},
     { ...env, GLADOFFICE_GOOGLE_CLIENT_ID: '' },
     { ...env, GLADOFFICE_GOOGLE_PICKER_KEY: undefined },
-    // the desktop and mobile apps' build
+    // the desktop and mobile apps' build, which has a client of its own
     { ...env, GLADOFFICE_MODELS_URL: 'https://models.example/' },
   ]) {
     const setup = cloudStorageSetup(missing, site)
@@ -107,9 +107,8 @@ it('only the worker may connect to Google, and the helper names Google’s hosts
 it('the pages carry the answer to the app’s address only, and no script in their markup', () => {
   const setup = cloudStorageSetup(env, site)!
   expect(setup.app).toEqual({
-    app: 'https://gladoffice.com',
-    helper: 'https://drive.gladoffice.com/',
     api: 'https://www.googleapis.com',
+    site: { app: 'https://gladoffice.com', helper: 'https://drive.gladoffice.com/' },
   })
   expect(setup.helper).toMatchObject({
     own: 'https://drive.gladoffice.com/',
@@ -125,5 +124,28 @@ it('the pages carry the answer to the app’s address only, and no script in the
   expect(script).not.toMatch(/localStorage|console\./)
   // a build without it takes an earlier build's helper site away
   writeCloudStorage(dist(), helper(), null)
+  expect(existsSync(helper())).toBe(false)
+})
+
+it('the desktop app’s build has its own client, and neither page nor header', () => {
+  const desktop = {
+    ...env,
+    GLADOFFICE_MODELS_URL: 'https://models.example/',
+    GLADOFFICE_GOOGLE_DESKTOP_CLIENT_ID: 'desk',
+  }
+  expect(cloudStorageSetup(desktop, site)).toBeNull()
+  const setup = cloudStorageSetup(
+    { ...desktop, GLADOFFICE_GOOGLE_DESKTOP_CLIENT_SECRET: 'public' },
+    site,
+  )
+  expect(setup).toEqual({
+    app: {
+      api: 'https://www.googleapis.com',
+      desktop: { client: 'desk', secret: 'public', tokens: 'https://oauth2.googleapis.com/token' },
+    },
+  })
+  writeCloudStorage(dist(), helper(), setup)
+  expect(readdirSync(dist())).toEqual(['_headers'])
+  expect(readFileSync(join(dist(), '_headers'), 'utf8')).not.toMatch(/google/i)
   expect(existsSync(helper())).toBe(false)
 })

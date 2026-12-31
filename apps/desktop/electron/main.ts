@@ -52,6 +52,7 @@ import { spellCommands, spellingNetwork, withoutSpelling } from './spell'
 import { Updates, packageKind, releaseWithFeed, type Fetch, type Updater } from './updates'
 import { PageRestarts } from './page-restarts'
 import { PhoneRemote, type PhoneState, type PhoneWords } from './phone-remote'
+import { CloudSignIn, type SignInAsked } from './cloud-sign-in'
 import { PresenterWindow } from './presenter-window'
 import { placeOn, readWindowState, writeWindowState } from './window-state'
 import { words } from './words'
@@ -175,6 +176,7 @@ const phone = new PhoneRemote({
   send: (event) => send('phone-remote', event),
   addresses: phoneAddress ? () => [{ name: 'test', address: phoneAddress }] : undefined,
 })
+const cloudSignIn = new CloudSignIn((address) => shell.openExternal(address))
 /** the main process ends the remote; the page's own stop needs no word */
 const endPhone = () => {
   if (phone.stop()) send('phone-remote', 'stopped')
@@ -650,6 +652,11 @@ function serveCommands(
     },
     phone_remote_show: (state: PhoneState) => phone.show(state),
     phone_remote_stop: () => void phone.stop(),
+    cloud_sign_in: (...asked: SignInAsked) => {
+      if (offline?.noNetwork) throw new Error('offline')
+      return cloudSignIn.start(...asked)
+    },
+    cloud_sign_in_cancel: () => cloudSignIn.cancel(),
   }
   const gate = makeGate({ origin: APP_ORIGIN, addon: native, electron })
   ipcMain.handle('gladoffice:invoke', (event, command: unknown, args: unknown, body: unknown) =>

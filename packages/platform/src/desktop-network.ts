@@ -16,8 +16,9 @@ interface FetchHead {
 }
 
 /** A request body the app can send: text or bytes. */
-function bodyBytes(body: BodyInit | null | undefined): Uint8Array | undefined {
+async function bodyBytes(body: BodyInit | null | undefined): Promise<Uint8Array | undefined> {
   if (typeof body === 'string') return new TextEncoder().encode(body)
+  if (body instanceof Blob) return new Uint8Array(await body.arrayBuffer())
   if (body instanceof ArrayBuffer) return new Uint8Array(body)
   if (ArrayBuffer.isView(body)) return new Uint8Array(body.buffer, body.byteOffset, body.byteLength)
   return undefined
@@ -26,8 +27,9 @@ function bodyBytes(body: BodyInit | null | undefined): Uint8Array | undefined {
 /**
  * `fetch` sent by the desktop app (docs/spec/desktop-network.md): `fetch_send` sends the
  * request (the body raw, the rest in a header), `fetch_read` hands the response body over
- * piece by piece, `fetch_cancel` aborts it. Only POST with a text or byte body, and GET
- * without one (Test connection's model list); the app never follows a redirect, so
+ * piece by piece, `fetch_cancel` aborts it. Only POST, PUT and PATCH with a text or byte body,
+ * and GET without one (Test connection's model list); a PUT may be empty, which asks how far an
+ * upload to Google Drive came. The app never follows a redirect, so
  * `redirect: 'error'` fails on one like a browser does.
  */
 export const desktopFetch: typeof fetch = async (input, init: RequestInit = {}) => {
@@ -37,14 +39,14 @@ export const desktopFetch: typeof fetch = async (input, init: RequestInit = {}) 
   const url = String(input)
   const method = (init.method ?? 'GET').toUpperCase()
   const bytes =
-    method === 'GET' && init.body == null
+    init.body == null && (method === 'GET' || method === 'PUT')
       ? new Uint8Array(0)
-      : method === 'POST'
-        ? bodyBytes(init.body)
+      : ['POST', 'PUT', 'PATCH'].includes(method)
+        ? await bodyBytes(init.body)
         : undefined
   if (!bytes)
     throw new TypeError(
-      'The desktop app sends only GET requests and POST requests with a text or byte body.',
+      'The desktop app sends only GET requests, and POST, PUT and PATCH requests with a text or byte body.',
     )
   const signal = init.signal ?? undefined
   if (signal?.aborted) throw aborted()

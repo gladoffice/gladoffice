@@ -42,7 +42,7 @@ pub fn usage(folders: &[PathBuf], cache: Option<&Path>) -> Usage {
 }
 
 /// Clear all data, the app's own part: the local agent settings (every agent stopped), the
-/// keychain's AI entry, the update setting, the granted paths, the dialogs' last folder and
+/// keychain's entries, the update setting, the granted paths, the dialogs' last folder and
 /// the folders with history (their repositories stay, git-folder.md). The shell clears the
 /// web view's data; the page clears its own storage and reloads. A last folder that cannot be
 /// deleted is reported once the rest is cleared.

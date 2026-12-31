@@ -167,7 +167,7 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
       request: record({
         id,
         url: text(16_384),
-        method: optional(oneOf('GET', 'POST')),
+        method: optional(oneOf('GET', 'POST', 'PUT', 'PATCH')),
         headers: list(list(text(65_536), 2), 256),
       }),
     },
@@ -175,6 +175,17 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   },
   fetch_read: { args: { id } },
   fetch_cancel: { electron: true, args: { id } },
+  // Google's sign-in in the system's browser (electron/cloud-sign-in.ts; docs/spec/cloud-storage.md, 7)
+  cloud_sign_in: {
+    electron: true,
+    args: {
+      client: text(256),
+      challenge: text(128),
+      wish: oneOf('sign-in', 'open', 'folder'),
+      done: text(500),
+    },
+  },
+  cloud_sign_in_cancel: { electron: true },
   // updates and storage, region
   updates_get: {},
   updates_set_mode: { args: { mode: oneOf('auto', 'notify', 'off') } },

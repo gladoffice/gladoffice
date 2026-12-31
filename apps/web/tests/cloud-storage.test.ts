@@ -59,6 +59,8 @@ let opened: string[]
 /** the token Google gives next */
 let token: string
 let lastAnswer: Record<string, string>
+/** the desktop system's keychain */
+let keychain: Map<string, string>
 
 /** the window at the helper, at Google and back, as the browser takes it */
 async function googleWindow(address: string) {
@@ -104,7 +106,7 @@ class DriveWorker {
 }
 
 /** the app started afresh on the same browser storage */
-async function start() {
+async function start(desktop = false) {
   for (const tab of shell?.workspace.tabs ?? []) {
     tab.closed = true
     clearTimeout(tab.autosaveTimer)
@@ -114,9 +116,10 @@ async function start() {
   await vi.dynamicImportSettled()
   vi.resetModules()
   vi.stubGlobal('__GLADOFFICE_CLOUD_STORAGE__', {
-    app: location.origin,
-    helper: HELPER,
     api: drive.url,
+    ...(desktop
+      ? { desktop: { client: 'desk', secret: 'public', tokens: `${drive.url}/token` } }
+      : { site: { app: location.origin, helper: HELPER } }),
   })
   // mocked anew, so that every module of this start knows one PlatformError
   vi.doMock('@gladoffice/platform', async (original) => ({
@@ -138,6 +141,16 @@ async function start() {
   })
   for (const key of Object.keys(f.platform)) delete f.platform[key]
   Object.assign(f.platform, platform)
+  if (desktop)
+    Object.assign(f.platform, {
+      keychain: {
+        get: async (name: string) => keychain.get(name),
+        set: async (name: string, secret: string) => void keychain.set(name, secret),
+        delete: async (name: string) => void keychain.delete(name),
+      },
+      // the app sends it (packages/platform/tests/desktop-ai.test.ts)
+      network: { fetch: (...sent: Parameters<typeof fetch>) => fetch(...sent) },
+    })
   files = platform.files
   shell = await import('../src/lib/workspace.svelte')
   state = await import('../src/lib/workspace/state.svelte')
@@ -192,6 +205,7 @@ beforeEach(async () => {
   picks = undefined
   abandoned = false
   opened = []
+  keychain = new Map()
   token = 'token-1'
   vi.stubGlobal(
     '$state',
@@ -573,3 +587,101 @@ it('the helper drops an answer with a wrong state and asks for the one scope onl
   )
   expect(await step('do=delete&nonce=n')).toBeUndefined()
 })
+
+/** the desktop app's main process: Google in the system's browser, with what the person does there */
+function desktopApp() {
+  const ended = vi.fn()
+  vi.stubGlobal('gladofficeDesktop', {
+    on: () => () => {},
+    async invoke(command: string, args?: Record<string, string>) {
+      if (command === 'cloud_sign_in_cancel') return void ended()
+      expect(command).toBe('cloud_sign_in')
+      opened.push(args!.wish!)
+      expect(args!.client).toBe('desk')
+      if (abandoned) return new Promise(() => {})
+      const code = `c${opened.length}`
+      drive.codes.set(code, args!.challenge!)
+      return { code, redirect: 'http://127.0.0.1:5/', ids: picks ?? [] }
+    },
+  })
+  return ended
+}
+
+it('the desktop app signs in once in the browser, and after a restart not at all', async () => {
+  const ended = desktopApp()
+  await start(true)
+  const tab = await openReport()
+  expect(textOf(tab.file)).toBe('monday')
+  expect(dialogs.confirm).toBeUndefined()
+  expect(ended).toHaveBeenCalled()
+  await edit(tab, 'tuesday')
+  expect(await shell.saveTab(tab)).toBe(true)
+  expect(drive.text('f1')).toBe('tuesday')
+  expect([...keychain]).toEqual([['google-drive-sign-in', 'refresh-c1']])
+  const { id } = tab.file!
+
+  await start(true)
+  drive.put('f1', 'theirs')
+  await shell.openRecent({ id, name: 'report.txt' })
+  expect(shell.workspace.tabs.map((one) => textOf(one.file))).toEqual(['theirs'])
+  expect(opened).toEqual(['open'])
+
+  // a token that ended before its time is renewed, and the save goes on
+  const again = shell.workspace.tabs[0]!
+  await edit(again, 'mine')
+  drive.tokens.clear()
+  expect(await shell.saveTab(again)).toBe(true)
+  expect(drive.text('f1')).toBe('mine')
+  expect(opened).toEqual(['open'])
+  // only the keychain has the refresh token
+  const stores = (['files', 'handles', 'autosaves', 'settings'] as const).map((name) =>
+    storage.all(name),
+  )
+  const kept = JSON.stringify([await Promise.all(stores), Object.entries(localStorage), drive.log])
+  expect(kept).toContain('report.txt')
+  expect(kept).not.toMatch(/refresh-|renewed-/)
+}, 60_000)
+
+it('an access taken back at Google is forgotten and asked for again', async () => {
+  desktopApp()
+  keychain.set('google-drive-sign-in', 'refresh-old')
+  await start(true)
+  const tab = shell.createTab('code')
+  await edit(tab, 'new')
+  const saving = cloud.saveToCloud(tab)
+  ;(await asked('Where in Google Drive')).answer(true)
+  await saving
+  expect(opened).toEqual(['sign-in'])
+  expect(tab.dirty).toBe(false)
+  expect(keychain.get('google-drive-sign-in')).toBe('refresh-c1')
+}, 60_000)
+
+it('the desktop app says nothing when the browser is left, and keeps the sign-in offline', async () => {
+  const ended = desktopApp()
+  await start(true)
+  abandoned = true
+  const opening = cloud.openFromCloud()
+  ;(await asked('Go on in your browser')).answer(true)
+  await vi.waitFor(() => expect(opened).toHaveLength(2))
+  ;(await asked('Go on in your browser')).answer(false)
+  await opening
+  expect(ended).toHaveBeenCalledTimes(1)
+  // Google's picker closed without a file
+  abandoned = false
+  picks = []
+  await cloud.openFromCloud()
+  expect(shell.workspace.tabs).toEqual([])
+  expect(said()).toEqual([])
+
+  const refresh = keychain.get('google-drive-sign-in')
+  expect(refresh).toBeDefined()
+  await start(true)
+  const tab = shell.createTab('code')
+  await edit(tab, 'new')
+  drive.fail(/token/, 'cut')
+  const saving = cloud.saveToCloud(tab)
+  ;(await asked('Where in Google Drive')).answer(true)
+  await saving
+  expect(said().join()).toContain('cannot be reached')
+  expect(keychain.get('google-drive-sign-in')).toBe(refresh)
+}, 60_000)

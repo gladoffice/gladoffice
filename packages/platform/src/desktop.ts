@@ -8,6 +8,8 @@
 // it saves through the system's document picker, with handles that write through native
 // commands.
 import { mimeTypeForName } from './browser'
+import { CLOUD_STORAGE } from './cloud-build'
+import { cloudRecords } from './cloud-handle'
 import { appIpc, electron } from './desktop-window'
 import { PlatformError, UnsupportedCapabilityError } from './errors'
 import { handleRecords } from './handle-records'
@@ -30,6 +32,7 @@ import type {
   PickerType,
   PlatformKeychain,
   PlatformStorage,
+  StoredHandle,
 } from './types'
 import type { PlatformOptions } from './platform'
 import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
@@ -395,7 +398,10 @@ export const documentPickers: BrowserPickers = {
 export const pathHandleStorage = (inner: PlatformStorage): PlatformStorage =>
   handleRecords(
     inner,
-    ({ id, handle }) => {
+    (stored) => {
+      const { id, handle } = stored
+      // a file in the cloud, already as its record (cloud-handle.ts)
+      if (!handle) return stored
       if ('uri' in handle) {
         const { uri, name } = handle as DocumentHandle
         return { id, uri, name }
@@ -404,6 +410,7 @@ export const pathHandleStorage = (inner: PlatformStorage): PlatformStorage =>
       return isDirectoryHandle(handle) ? { id, path, folder: true } : { id, path }
     },
     async (value) => {
+      if ('cloud' in (value as object)) return value as StoredHandle
       const { id, path, uri, name, folder } = value as {
         id: string
         path?: string
@@ -457,7 +464,9 @@ export function desktopPlatformOptions(): PlatformOptions {
     pickers: () => desktopPickers,
     handleOf: droppedFileHandle,
     abortIsClose: true,
-    storage: pathHandleStorage(new IndexedDbStorage()),
+    storage: CLOUD_STORAGE
+      ? cloudRecords(pathHandleStorage(new IndexedDbStorage()))
+      : pathHandleStorage(new IndexedDbStorage()),
     keychain: desktopKeychain,
     fetch: desktopFetch,
     app: 'desktop',
