@@ -83,9 +83,12 @@ export function inkOf(im: Picture, box: Box): Ink | null {
   return { mask: { data, width: w, height: h }, ink, x, y }
 }
 
-/** marks in `to`, a mask of the whole picture, the ink of `box` and a rim that holds its soft edge */
-export function inkMask(im: Picture, box: Box, to: Uint8Array): void {
-  const rim = Math.max(2, Math.round((box[3] - box[1]) * 0.06))
+/**
+ * marks in `to`, a mask of the whole picture, the ink of a line's `box` and a rim that holds its
+ * soft edge; `thickness` is the line's height, whichever way it runs
+ */
+export function inkMask(im: Picture, box: Box, thickness: number, to: Uint8Array): void {
+  const rim = Math.max(2, Math.round(thickness * 0.06))
   const found = inkOf(im, grown(box, 2 * rim))
   if (!found) return
   const { mask, x, y } = found

@@ -39,6 +39,7 @@ const twoLines = () => pass([word('Garden', 10, 0), word('Party', 50, 0), word('
 const match = (family: string, weight = 400) => ({ family, weight, italic: false, score: 0.9 })
 const finder = {
   asked: [] as string[],
+  languages: [] as (string | undefined)[],
   /** the lines, by their first word, that no font is found for */
   none: [] as string[],
   /** the lines that cannot be placed */
@@ -47,7 +48,12 @@ const finder = {
   turn: null as Affine | null,
 }
 const stub = {
-  identifyFont: async (_picture: unknown, words: { text: string }[]) => {
+  identifyFont: async (
+    _picture: unknown,
+    words: { text: string }[],
+    options: { language?: string },
+  ) => {
+    finder.languages.push(options.language)
     finder.asked.push(words.map((w) => w.text).join(' '))
     if (finder.fail) throw new Error('offline')
     if (finder.none.includes(words[0]!.text)) return null
@@ -61,7 +67,7 @@ const stub = {
     finder.lost.includes(text)
       ? null
       : { size: 20, x: 11, baseline: 30, ascent: 18, descent: 4, turn: finder.turn },
-  inkMask: (im: { width: number }, box: readonly number[], to: Uint8Array) => {
+  inkMask: (im: { width: number }, box: readonly number[], _high: number, to: Uint8Array) => {
     for (let y = box[1]!; y < box[3]!; y++)
       to.fill(255, y * im.width + box[0]!, y * im.width + box[2]!)
   },
@@ -69,7 +75,10 @@ const stub = {
 vi.mock('@gladoffice/fonts/identify', () => stub)
 vi.mock('../src/ocr/engine', () => ({ recognize: async () => twoLines() }))
 const committed: { spec: TextSpec; transform: Affine | undefined }[] = []
+/** what happens while a text is drawn */
+const drawing: { during?: (() => void) | undefined } = {}
 const addText = async (doc: PictureDoc, spec: TextSpec, transform?: Affine) => {
+  drawing.during?.()
   committed.push({ spec, transform })
   doc.addLayer(solid(doc.width, doc.height, [0, 0, 0, 0]), spec.value, 'text')
 }
@@ -93,8 +102,9 @@ const picture = () => new PictureDoc(120, 80, solid(120, 80, [255, 255, 255, 255
 
 beforeEach(() => {
   stubBrowser()
-  Object.assign(finder, { asked: [], none: [], lost: [], fail: false, turn: null })
+  Object.assign(finder, { asked: [], languages: [], none: [], lost: [], fail: false, turn: null })
   committed.length = 0
+  drawing.during = undefined
 })
 afterEach(() => {
   document.body.innerHTML = ''
@@ -186,6 +196,24 @@ describe('recognizeText with fonts', () => {
     expect(other.layers).toHaveLength(1)
   })
 
+  it('replace in a picture without text, or on a transparent ground, is refused and writes nothing', async () => {
+    const empty = { ocr: async () => pass([]) }
+    expect(await run(picture(), { replace: true }, empty)).toMatchObject({
+      failure: { error: /no text found/ },
+    })
+    expect(await run(picture(), {}, empty)).toMatchObject({ changed: false })
+    const clear = new PictureDoc(120, 80, solid(120, 80, [0, 0, 0, 0]))
+    expect(await run(clear, { replace: true })).toMatchObject({
+      failure: { error: /transparent ground/ },
+    })
+    expect(clear.layers).toHaveLength(1)
+  })
+
+  it('a line read in the default language is compared in it', async () => {
+    await run(picture(), { identifyFonts: true }, { ocrLanguage: 'jpn' })
+    expect(finder.languages).toEqual(['jpn', 'jpn'])
+  })
+
   it('refuses replace with addLayers, and more lines than fonts are found for at once', async () => {
     expect(await run(picture(), { replace: true, addLayers: true })).toMatchObject({
       failure: { error: /not both/ },
@@ -200,13 +228,14 @@ describe('recognizeText with fonts', () => {
 
 describe('the dialog', () => {
   async function opened(doc = picture()) {
+    const cancel = new AbortController()
     const ctx = {
       doc,
       lang: 'en',
       version: 0,
       hold: () => {},
       release: () => {},
-      cancellable: () => new AbortController().signal,
+      cancellable: () => cancel.signal,
       notice: () => {},
       percent: (share: number) => `${Math.round(share * 100)}%`,
       t: (key: string) => key,
@@ -219,7 +248,7 @@ describe('the dialog', () => {
       view.container.querySelector<T>(selector)
     await fireEvent.click($('[data-pe-ocr-recognise]')!)
     await waitFor(() => expect($('[data-pe-ocr-identify]')).not.toBeNull())
-    return { $, doc, view, ctx }
+    return { $, doc, view, ctx, stop: () => cancel.abort() }
   }
 
   it('Identify font lists the closest fonts of the tallest line with a sample of its word', async () => {
@@ -257,6 +286,29 @@ describe('the dialog', () => {
     doc.undo()
     await view.rerender({ ctx: { ...ctx, version: 1 } as ToolContext })
     await waitFor(() => expect($<HTMLButtonElement>('[data-pe-ocr-replace]')!.disabled).toBe(false))
+  })
+
+  it('Replace in a picture changed since it was read asks to recognize again', async () => {
+    const { $, doc } = await opened()
+    doc.addLayer(solid(120, 80, [0, 0, 0, 0]), 'moved', 'addLayer')
+    await fireEvent.click($('[data-pe-ocr-replace]')!)
+    await waitFor(() =>
+      expect($('[data-pe-ocr-font-message]')!.textContent).toMatch(/picture has changed/),
+    )
+    expect(doc.layers).toHaveLength(2)
+    // back as it was read, it is replaced
+    doc.undo()
+    await fireEvent.click($('[data-pe-ocr-replace]')!)
+    await waitFor(() => expect(doc.layers).toHaveLength(3))
+  })
+
+  it('Cancel while a text is drawn leaves the picture as it was', async () => {
+    const { $, doc, stop } = await opened()
+    drawing.during = stop
+    await fireEvent.click($('[data-pe-ocr-replace]')!)
+    await waitFor(() => expect(committed).toHaveLength(1))
+    await waitFor(() => expect(doc.layers).toHaveLength(1))
+    expect(doc.history.size).toBe(0)
   })
 
   it('says when no font is near or the fonts cannot be had, changing nothing', async () => {

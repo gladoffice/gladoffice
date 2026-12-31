@@ -32,6 +32,7 @@ export default {
   ocrReplace: 'Replace with editable text',
   ocrReplacing: 'Replacing the text… {percent}',
   ocrReplaceFailed: 'The text could not be replaced.',
+  ocrChanged: 'The picture has changed. Recognize the text again.',
   ocrGround: 'Repaired ground',
   smartFill: 'חכם',
   aiFillHint: 'הסרת אובייקט או פגם בתמונה באמצעות מודל AI. המודל יורד בשימוש הראשון (כ־14 MB).',

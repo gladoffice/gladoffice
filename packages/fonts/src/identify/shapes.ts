@@ -68,12 +68,13 @@ export function decodeShapes(bytes: Uint8Array): FaceShapes[] {
   for (let field = 0; field < FIELDS; field++)
     faces.forEach((f, n) => {
       const less = sameFamily(faces, n) ? faces[n - 1]!.values : mean
-      for (let i = field; i < SIZE; i += FIELDS)
-        // only the bottom and the left lie below 0, and none past half the byte
-        f.values[i] =
-          field === 1 || field === 3
-            ? wrap(bytes[at++]! + less[i]!)
-            : (bytes[at++]! + less[i]!) & 255
+      for (let i = field; i < SIZE; i += FIELDS) {
+        const v = bytes[at++]! + less[i]!
+        // the left and the bottom lie within half a byte of 0; the top less than one above the
+        // bottom, itself read before it; the others are not below 0
+        const low = field === 4 ? f.values[i - 1]! : 0
+        f.values[i] = field === 1 || field === 3 ? wrap(v) : low + ((v - low) & 255)
+      }
     })
   return faces
 }

@@ -93,11 +93,19 @@ export interface ReplaceWith {
   progress?: Progress
 }
 
+/** whether the picture is mostly transparent somewhere in `box` */
+function seeThrough({ data, width, height }: Pixels, [x0, y0, x1, y1]: OcrLine['box']): boolean {
+  for (let y = Math.max(0, Math.floor(y0)); y < Math.min(height, y1); y++)
+    for (let x = Math.max(0, Math.floor(x0)); x < Math.min(width, x1); x++)
+      if (data[(y * width + x) * 4 + 3]! < 128) return true
+  return false
+}
+
 /**
  * The lines' ink filled from around it on one layer above all others (it is made from the whole
  * visible picture), and over it a text layer a line, of the measured size, place, turn and
- * colour; how many lines were replaced. A line that cannot be placed keeps its ink. The caller
- * groups the steps.
+ * colour; how many lines were replaced. A line that cannot be placed, or lies on a transparent
+ * ground, which no layer above can repair, keeps its ink. The caller groups the steps.
  */
 export async function replaceLines(
   doc: PictureDoc,
@@ -106,10 +114,12 @@ export async function replaceLines(
   use: ReplaceWith,
 ): Promise<number> {
   const { placeText, inkMask } = await use.load()
+  const flat = doc.flatten()
   const upTo = toPicture(reading)
   const texts: { line: OcrLine; spec: TextSpec; map: Affine | undefined }[] = []
   for (const { line, found, face } of lines) {
     use.signal?.throwIfAborted()
+    if (seeThrough(flat, line.box)) continue
     // the Text tool draws regular and bold: the place is measured in the one it will draw
     const bold = face.weight >= 600
     const placed = await placeText(found, line.text, { ...face, weight: bold ? 700 : 400 })
@@ -133,18 +143,19 @@ export async function replaceLines(
   }
   if (!texts.length) return 0
 
-  const flat = doc.flatten()
   const mask = new Uint8Array(doc.width * doc.height)
-  for (const { line } of texts) inkMask(flat, line.box, mask)
-  const filled = { ...flat, data: flat.data.slice() }
+  for (const { line } of texts) inkMask(flat, line.box, line.thickness, mask)
   const margin = Math.max(48, ...texts.map((t) => 2 * t.line.thickness))
-  await fillSelection(filled, mask, use.fill, margin, use.progress, use.signal)
+  await fillSelection(flat, mask, use.fill, margin, use.progress, use.signal)
   const ground = blank(doc.width, doc.height)
   mask.forEach((v, i) => {
-    if (v) ground.data.set(filled.data.subarray(i * 4, i * 4 + 4), i * 4)
+    if (v) ground.data.set(flat.data.subarray(i * 4, i * 4 + 4), i * 4)
   })
   doc.addLayer(ground, use.groundName, 'contentAwareFill', doc.layers.length)
-  for (const { spec, map } of texts) await use.text(doc, spec, map)
+  for (const { spec, map } of texts) {
+    await use.text(doc, spec, map)
+    use.signal?.throwIfAborted()
+  }
   return texts.length
 }
 

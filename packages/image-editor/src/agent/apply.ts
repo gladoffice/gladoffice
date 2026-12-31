@@ -109,6 +109,8 @@ export interface ApplyEnv {
   fonts?: LoadFinder
   /** the text recognizer (recognizeText) */
   ocr?: OcrRead
+  /** the language it reads in when the op names none: Chinese and Japanese fonts are told by it */
+  ocrLanguage?: string
   /**
    * a library picture by its name from picture_search, or in the app a picture the user
    * attached ("attachment:<index>"), on the command line a picture file; null when there

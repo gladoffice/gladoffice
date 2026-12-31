@@ -2109,6 +2109,9 @@ the canvas, like the other Image-menu dialogs (`ToolContext.dialog`):
   touched. The Text tool draws regular and bold, so a weight from 600 up is bold and any other
   is regular. The dialog stays open for the next line; a line whose text
   layer is there is not replaced twice; undo, and another font can be tried.
+  A picture changed since it was read says "The picture has changed. Recognize the text again."
+  Text on a transparent ground is not replaced: no layer above could hide it. Cancel, also while
+  the text is drawn, leaves the picture as it was.
 - **Close** (or Escape) closes the dialog; it changes nothing by itself.
 - **AI** (owner correction, 2026-12-07: OCR is offered to AI). The op `recognizeText
 {language?, addLayers?, identifyFonts?, replace?}` (picture group, `src/agent/ocr.ts`) is the dialog's own reading:
@@ -2127,8 +2130,8 @@ right, bottom], "block" }` in picture pixels, and the picture is unchanged. `add
   selection is "Read the picture". `identifyFonts: true` adds to each line `"fonts"`, up to five
   as `"Lato 700"` or `"Lora 400 italic"`, and `"color"`; `replace: true` does that and what
   Replace with editable text does, with the best font, for every line, over one repaired ground.
-  A line without a font keeps its ink, and the summary says how many were replaced; none is a
-  refusal. At most 30 lines at once, the same memory bound, and not together with `addLayers`.
+  A line without a font, or on a transparent ground, keeps its ink, and the summary says how many
+  were replaced; none, or no text at all, is a refusal, so the file is not written. At most 30 lines at once, the same memory bound, and not together with `addLayers`.
 - **One core.** Reading a picture (`readPicture`, `src/ocr/read.ts`: the best orientation, each
   turn encoded as PNG) is shared: the Image tab encodes with the browser's codec and takes its
   own origin's language files; the command line (`gladoffice image apply`, MCP `image_apply`)
@@ -2154,7 +2157,10 @@ Acceptance (`tests/ocr-fonts.test.ts`, the recognizer and the font finder faked)
 ground and lays each line over it in its font, as one step`, `a turned line keeps its turn,
 through a reading turned a quarter too`, `a line that cannot be placed keeps its ink, and
 nothing placed is refused`, `refuses replace with addLayers, and more lines than fonts are found
-for at once`, `Identify font lists the closest fonts of the tallest line with a sample of its
+for at once`, `replace in a picture without text, or on a transparent ground, is refused and
+writes nothing`, `a line read in the default language is compared in it`, `Replace in a picture
+changed since it was read asks to recognize again`, `Cancel while a text is drawn leaves the
+picture as it was`, `Identify font lists the closest fonts of the tallest line with a sample of its
 word`, `Replace with editable text puts the chosen font over the repaired ground, one undo
 step`, `says when no font is near or the fonts cannot be had, changing nothing`.
 

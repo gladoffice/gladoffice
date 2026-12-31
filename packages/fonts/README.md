@@ -9,7 +9,7 @@ fonts, script fallback, font bytes for PDF writers, and the shared `FontPicker`.
 ## API
 
 Exports `.`, `./device`, `./urls`, `./fallback`, `./metric-compatible`, `./width`, `./picture`,
-`./woff2`, `./embed`, `./identify`, `./FontPicker.svelte`, `./FontEmbedList.svelte`, `./FontScopeChoice.svelte`,
+`./woff2`, `./embed`, `./identify`, `./shaping`, `./FontPicker.svelte`, `./FontEmbedList.svelte`, `./FontScopeChoice.svelte`,
 `./hosted/manifest.json`:
 
 - `ensureFont(family, weight?, text?)`: loads only the faces and unicode-range shards needed.
@@ -24,6 +24,8 @@ Exports `.`, `./device`, `./urls`, `./fallback`, `./metric-compatible`, `./width
   shared types of `@gladoffice/platform/font-embed`.
 - `./identify` (loaded on use): `identifyFont(picture, words, options)`, the served fonts nearest to a
   line of recognized text, and `placeText`, where that text goes in one of them.
+- `./shaping`: how a text of several scripts is cut and its slices ordered for a shaper; shared with
+  the CLI's text.
 - `FontPicker.svelte`: hosts translate its English strings (`FONT_PICKER_STRINGS`).
 - `FontEmbedList.svelte`: the Embed fonts switch and per-font list (docs/spec/font-embedding.md,
   2 and 3) for Save As, Document properties and the SVG export; props `embedding`

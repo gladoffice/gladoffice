@@ -18,6 +18,7 @@ const STEPS = 6
 export function outlineOf(
   commands: readonly { command: string; args: number[] }[],
   dx = 0,
+  dy = 0,
 ): Outline {
   const out: Outline = []
   let cur: number[] = []
@@ -28,7 +29,7 @@ export function outlineOf(
   for (const { command, args } of commands) {
     if (command === 'closePath') continue
     if (command === 'moveTo') close()
-    const p = args.map((v, i) => (i % 2 ? v : v + dx))
+    const p = args.map((v, i) => (i % 2 ? v + dy : v + dx))
     if (command === 'moveTo' || command === 'lineTo') {
       cur.push(p[0]!, p[1]!)
       continue

@@ -180,6 +180,7 @@ export function createPictureAgentSurface(
       if (run.signal.aborted) throw new Error('the run was stopped: nothing changed')
       return (await import('../text/commit')).commitText({ doc }, spec, transform)
     },
+    ocrLanguage: rememberedOcrLanguage(host.lang?.() ?? 'en'),
     // Recognize text's reading and language files, from our own origin, loaded on use
     ocr: async (pixels, language) => {
       const { recognize } = await import('../ocr/engine')

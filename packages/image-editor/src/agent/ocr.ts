@@ -57,7 +57,7 @@ export type OcrRead = (pixels: Pixels, language?: string) => Promise<OcrPass>
 export async function recognizeText(
   doc: PictureDoc,
   raw: Record<string, unknown>,
-  env: Pick<ApplyEnv, 'ocr' | 'text' | 'colors' | 'fonts' | 'fill' | 'late'>,
+  env: Pick<ApplyEnv, 'ocr' | 'text' | 'colors' | 'fonts' | 'fill' | 'late' | 'ocrLanguage'>,
   fail: (message: string) => Error,
 ): Promise<string> {
   const area = ocrArea(doc)
@@ -67,7 +67,10 @@ export async function recognizeText(
     area.box[1],
   ])
   const where = area.selection ? 'the selection' : 'the picture'
-  if (!lines.length) return `no text found in ${where}`
+  if (!lines.length) {
+    if (raw.replace) throw fail(`no text found in ${where}: nothing was replaced`)
+    return `no text found in ${where}`
+  }
   const finding = !!(raw.identifyFonts || raw.replace)
   if (raw.replace && raw.addLayers) throw fail('use replace or addLayers, not both')
   if (finding && lines.length > FONT_LINES)
@@ -76,7 +79,7 @@ export async function recognizeText(
     )
   const layers = raw.replace ? lines.length + 1 : raw.addLayers ? lines.length : 0
   if (layers) roomFor(layers, doc, env, fail)
-  const { language } = raw as { language?: string }
+  const language = (raw.language as string | undefined) ?? env.ocrLanguage
   const reading = {
     pixels: area.pixels,
     offset: [area.box[0], area.box[1]] as const,
@@ -113,7 +116,10 @@ export async function recognizeText(
       groundName: env.late?.('ocrGround') ?? lateEn.ocrGround,
       fill: env.fill,
     })
-    if (!replaced) throw fail('no font was found for the text: nothing was replaced')
+    if (!replaced)
+      throw fail(
+        'nothing was replaced: no font was found for the text, or it lies on a transparent ground',
+      )
     return `${read}; replaced ${replaced} of ${lines.length} line(s) with text layers, the top layers now`
   }
   if (!raw.addLayers) return read

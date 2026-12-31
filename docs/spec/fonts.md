@@ -1153,9 +1153,13 @@ the op the command line and MCP.
   descriptors: every family of the script (at most 40) is drawn, on about four characters. Kana
   and Hangul name their language; Han alone is taken by the OCR language, else as Simplified
   Chinese. A line that mixes such a script with Latin is compared by the former.
+- **Shaping.** A line is shaped script by script, its slices merged in the order the command line's
+  text uses (`@gladoffice/fonts/shaping`), so an Arabic or Thai word is drawn and measured beside
+  Latin as it is alone.
 - **Out:** up to five families, best first, each with its weight and slant, the text's colour,
   and the levelled line, from which `placeText` measures the size, start, baseline and turn of
-  the text in a chosen font. Null when the words cannot be told from the ground.
+  the text in a chosen font. Null when the words cannot be told from the ground. When most of the fonts
+  cannot be loaded it fails, and can be tried again.
 - **A font we do not serve** gets the nearest look-alikes; nothing says that it is not the font.
 - **The file** is `packages/fonts/hosted/font-shapes/<sha>.bin` (gzip, at most 150 KB), loaded
   on first use from where the fonts are. `bun tools/font-shapes/make.ts` writes it and its name
@@ -1174,7 +1178,10 @@ file as they were written`, `finds a line set in Lato first, with its colour` (a
 families), `tells a bold from a regular`, `places the text at the size, start and baseline it
 was read from`, `a line turned by a few degrees is measured level and placed turned`, `a
 Japanese line is compared with the Japanese fonts, without descriptors`, `gives nothing for
-words that cannot be told from the ground, and stops when asked`, `the hosted descriptors are
+words that cannot be told from the ground, and stops when asked`, `a sign below the baseline keeps
+its place in the file`, `Noto Sans Arabic shapes its own script in a line with Latin as it does
+alone` (and Thai), `a Thai tone mark stands above its vowel`, `fails when the fonts cannot be had,
+and is tried again`, `marks a line by its height, whichever way it runs`, `the hosted descriptors are
 the pinned file, small, and hold the fonts`.
 
 ## Rules that change

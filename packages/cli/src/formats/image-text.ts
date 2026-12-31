@@ -8,6 +8,13 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { HOSTED } from '@gladoffice/fonts/hosted'
+import {
+  RIGHT_TO_LEFT,
+  RTL_SCRIPTS,
+  SHAPED,
+  shapedFirst,
+  shapingText,
+} from '@gladoffice/fonts/shaping'
 import type { PictureDoc } from '@gladoffice/image-editor/doc'
 import {
   commitSvgText,
@@ -31,40 +38,10 @@ const GENERIC: Record<string, string> = {
   serif: 'Source Serif 4',
 }
 
-/** the scripts rustybuzz shapes with rules of their own (reordering, clusters), left to right */
-const SHAPED = [
-  'Devanagari',
-  'Bengali',
-  'Gurmukhi',
-  'Gujarati',
-  'Oriya',
-  'Tamil',
-  'Telugu',
-  'Kannada',
-  'Malayalam',
-  'Sinhala',
-  'Thai',
-  'Lao',
-  'Tibetan',
-  'Myanmar',
-  'Khmer',
-].map((s) => new RegExp(`\\p{Script=${s}}`, 'u'))
-
 // Unicode 15.1's clusters keep a conjunct (क्ष) whole, but not across a virama in every script
 // (Tamil க்ஷ): a cluster after one goes with it
 const CLUSTERS = new Intl.Segmenter('und', { granularity: 'grapheme' })
 const VIRAMA = /[्্੍્୍்్್്්྄္្]$/u
-
-const RTL_NAMES = ['Hebrew', 'Arabic', 'Syriac', 'Thaana', 'Nko', 'Adlam'].map(
-  (s) => `\\p{Script=${s}}`,
-)
-const RTL_SCRIPTS = RTL_NAMES.map((s) => new RegExp(s, 'u'))
-const RTL = `[${RTL_NAMES.join('')}]`
-const RTL_LETTER = new RegExp(RTL, 'u')
-// a letter of no script (Arabic's tatweel) takes its neighbours' direction
-const LTR = `(?:(?!${RTL})(?!\\p{Script=Common})\\p{L})`
-/** a right-to-left stretch: from a right-to-left letter to the last one, digit or mark before a left-to-right letter */
-const RIGHT_TO_LEFT = new RegExp(`${RTL}(?:(?:(?!${LTR})[^])*(?:${RTL}|\\p{Nd}|\\p{M}))?`, 'gu')
 
 interface Font {
   unitsPerEm: number
@@ -102,17 +79,8 @@ async function faceOf(family: string, bold: boolean, italic: boolean, text: stri
   if (family === PACKAGED_NOTO)
     bytes = new Uint8Array(readFileSync(join(pdfFallbackFontsDir(), 'NotoSans-Regular.ttf')))
   else {
-    // the space too: its slice gives the face's metrics when the text is all fallback; and
-    // the parts the shaper splits a two-part vowel sign into (கொ is ெ and ா, Thai ำ is ํ
-    // and า), or it found neither in the cut face and drew a broken syllable
-    const got = await sfntBytes(family, bold ? 700 : 400, `${text} ${text.normalize('NFKD')}`, {
-      italic,
-    })
-    // the merged face shapes with its first slice's tables: a script with rules of its own
-    // first, or "A क्षि" in Noto Sans Devanagari drew the conjunct with the Latin slice's,
-    // and "Hi مرحبا" its Arabic unjoined
-    const shaped = (f: { text: string }) => [...SHAPED, RTL_LETTER].some((re) => re.test(f.text))
-    const slices = got.ok ? [...got.faces].sort((a, b) => +shaped(b) - +shaped(a)) : []
+    const got = await sfntBytes(family, bold ? 700 : 400, shapingText(text), { italic })
+    const slices = got.ok ? shapedFirst(got.faces) : []
     if (slices.length) bytes = mergeSlices(slices.map((f) => f.bytes))
   }
   if (!bytes) return null

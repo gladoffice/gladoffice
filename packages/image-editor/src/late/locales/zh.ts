@@ -32,6 +32,7 @@ export default {
   ocrReplace: 'Replace with editable text',
   ocrReplacing: 'Replacing the text… {percent}',
   ocrReplaceFailed: 'The text could not be replaced.',
+  ocrChanged: 'The picture has changed. Recognize the text again.',
   ocrGround: 'Repaired ground',
   smartFill: '智能',
   aiFillHint: '用AI模型去除物体或瑕疵。首次使用时会下载模型（约14 MB）。',

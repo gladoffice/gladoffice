@@ -156,9 +156,12 @@ export async function identifyFont(
   faces = faces.filter((f) => coversText(fontInfo(f.family)?.s ?? [], whole))
 
   const found = new Map<string, FontMatch>()
+  let lost = 0
   const score = async (face: Face) => {
     signal?.throwIfAborted()
-    const font = await draw(face, text, signal)
+    // one font that cannot be had leaves the others to compare
+    const font = await draw(face, text, signal).catch(() => void lost++)
+    signal?.throwIfAborted()
     // the page answers between two fonts: decoding one takes some of its time
     await new Promise((done) => setTimeout(done))
     let [sum, weight] = [0, 0]
@@ -180,6 +183,8 @@ export async function identifyFont(
     options.progress?.(Math.min(1, ++done / steps))
   }
   for (const face of faces) await step(face)
+  // most of them: no connection, and what is left says nothing
+  if (lost > faces.length / 2) throw new Error('the fonts could not be loaded')
   for (const m of ranked().slice(0, 2 * count)) {
     const other = m.weight >= 600 ? 400 : 700
     if (fontInfo(m.family)?.w.includes(other)) await step({ ...m, weight: other })

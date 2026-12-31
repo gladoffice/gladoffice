@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { gunzipSync } from 'node:zlib'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { identifyFont, placeText, type Picture } from '../src/identify'
+import { identifyFont, inkMask, placeText, type Picture } from '../src/identify'
 import { valuesOf } from '../src/identify/describe'
 import { drawnFont } from '../src/identify/drawn'
 import { SHAPES_FILE } from '../src/identify/load'
@@ -124,6 +124,69 @@ describe('identify a font', () => {
     expect(asked).toContain('Noto Sans JP')
     expect(asked).not.toContain('Lato')
   }, 30_000)
+
+  it('a sign below the baseline keeps its place in the file', () => {
+    const values = shapes[0]!.values.slice()
+    // a brush script's full stop: bottom and top both below 0; and an ascender past half a byte
+    values.set([30, 2, 10, -40, -20, 40], 0)
+    values.set([60, 2, 50, -5, 140, 30], 6)
+    const faces = [{ ...shapes[0]!, values }, ...shapes.slice(1)]
+    expect(decodeShapes(encodeShapes(faces))).toEqual(faces)
+  })
+
+  it.each([
+    ['Noto Sans Arabic', 'Hi مرحبا', 'مرحبا'],
+    ['Noto Sans Thai', 'A น้ำ', 'น้ำ'],
+  ])(
+    '%s shapes its own script in a line with Latin as it does alone',
+    async (family, line, word) => {
+      const font = (await drawnFont(face(family), line))!
+      const [first] = line.split(word)
+      expect(font.advance(line)).toBeCloseTo(font.advance(first!) + font.advance(word), 3)
+      const alone = (await drawnFont(face(family), word))!
+      expect(font.advance(word)).toBeCloseTo(alone.advance(word), 3)
+      expect(boundsOf(font.outline(word)).map(Math.round)).toEqual(
+        boundsOf(alone.outline(word)).map(Math.round),
+      )
+    },
+  )
+
+  it('a Thai tone mark stands above its vowel', async () => {
+    const font = (await drawnFont(face('Noto Sans Thai'), 'น้ำ'))!
+    const plain = (await drawnFont(face('Noto Sans Thai'), 'นำ'))!
+    expect(boundsOf(font.outline('น้ำ'))[3]).toBeGreaterThan(boundsOf(plain.outline('นำ'))[3] + 50)
+  })
+
+  it('fails when the fonts cannot be had, and is tried again', async () => {
+    const { picture, words } = await made(face('Lato'), 'Garden', 32)
+    const options = { shapes: async () => shapes }
+    const offline = () => Promise.reject(new Error('offline'))
+    await expect(identifyFont(picture, words, { ...options, draw: offline })).rejects.toThrow(
+      /could not be loaded/,
+    )
+    expect((await identifyFont(picture, words, options))!.matches[0]!.family).toBe('Lato')
+  })
+
+  it.each([false, true])(
+    'marks a line by its height, whichever way it runs (upright: %s)',
+    (up) => {
+      const [width, height] = up ? [120, 420] : [420, 120]
+      const data = new Uint8ClampedArray(width * height * 4).fill(255)
+      const bar = ([x0, y0, x1, y1]: Box) => {
+        for (let y = y0; y < y1; y++)
+          for (let x = x0; x < x1; x++) data.set([0, 0, 0], (y * width + x) * 4)
+      }
+      const turned = (b: Box): Box => (up ? [b[1], b[0], b[3], b[2]] : b)
+      // letters 30 px high, and a rule 30 px from them
+      for (let x = 20; x < 380; x += 20) bar(turned([x, 20, x + 8, 50]))
+      bar(turned([20, 80, 400, 84]))
+      const mask = new Uint8Array(width * height)
+      inkMask({ width, height, data }, turned([20, 20, 388, 50]), 30, mask)
+      const at = (x: number, y: number) => mask[up ? x * width + y : y * width + x]
+      expect(at(24, 30)).toBe(255)
+      expect(at(200, 82)).toBe(0)
+    },
+  )
 
   it('gives nothing for words that cannot be told from the ground, and stops when asked', async () => {
     const { picture, words } = await made(face('Lato'), 'Garden', 32)

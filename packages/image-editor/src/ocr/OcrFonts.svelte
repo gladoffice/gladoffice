@@ -24,6 +24,9 @@
   }
   let { ctx, reading, lines, long, disabled }: Props = $props()
   const uid = $props.id()
+  // svelte-ignore state_referenced_locally
+  /** the picture's revisions the reading holds for: the one read, and those Replace makes of it */
+  const seen = new Set([ctx.doc.history.savedRevision])
   const ot = (key: LateKey, params?: Record<string, string | number>) =>
     lateText(ctx.lang ?? 'en', key, params)
 
@@ -72,6 +75,10 @@
 
   async function replace() {
     const line = at
+    if (!seen.has(ctx.doc.history.savedRevision)) {
+      message = ot('ocrChanged')
+      return
+    }
     const result = await identify()
     if (!result) {
       if (found.has(line)) message = ot('ocrNoFont')
@@ -107,7 +114,9 @@
       }),
     )
     if (how === 'failed') message = ot('ocrReplaceFailed')
-    if (how === 'done') laid = new Map(laid).set(line, ctx.doc.layers.at(-1)!.id)
+    if (how !== 'done') return
+    seen.add(ctx.doc.history.savedRevision)
+    laid = new Map(laid).set(line, ctx.doc.layers.at(-1)!.id)
   }
 </script>
 
