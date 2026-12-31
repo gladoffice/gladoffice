@@ -40,11 +40,36 @@ function site(kind: DocKind = 'site'): ArtboardDocument {
   doc.kind = kind
   doc.pages[0]!.background = '#ffffff'
   doc.pages[0]!.elements = [
-    createShape({ id: 'card', fill: '#f2f2f2', stroke: '#dddddd', strokeWidth: 1, x: 0, y: 0, width: 200, height: 100 } as Partial<ShapeElement>),
+    createShape({
+      id: 'card',
+      fill: '#f2f2f2',
+      stroke: '#dddddd',
+      strokeWidth: 1,
+      x: 0,
+      y: 0,
+      width: 200,
+      height: 100,
+    } as Partial<ShapeElement>),
     createShape({ id: 'half', fill: '#2255cc80', x: 300, y: 0, width: 100, height: 100 }),
     createShape({ id: 'odd', fill: '#7a3e9d', x: 0, y: 300, width: 400, height: 200 }),
-    createText({ id: 'body', text: 'Hello', color: '#111111', x: 500, y: 300, width: 200, height: 40 }),
-    createText({ id: 'on-odd', text: 'Kept', color: '#ffffff', x: 50, y: 350, width: 200, height: 40 }),
+    createText({
+      id: 'body',
+      text: 'Hello',
+      color: '#111111',
+      x: 500,
+      y: 300,
+      width: 200,
+      height: 40,
+    }),
+    createText({
+      id: 'on-odd',
+      text: 'Kept',
+      color: '#ffffff',
+      x: 50,
+      y: 350,
+      width: 200,
+      height: 40,
+    }),
   ]
   return doc
 }
@@ -84,6 +109,84 @@ describe('web export in light and dark', () => {
     expect(css).toContain(':root[data-theme="light"]{color-scheme:light}')
   })
 
+  it("a phone's copies of a text keep that text's colours in both schemes", async () => {
+    const doc = site()
+    const flow = {
+      direction: 'column',
+      gap: 0,
+      padding: { t: 0, r: 0, b: 0, l: 0 },
+      align: 'start',
+      justify: 'start',
+    } as const
+    const box = (id: string, fill: string, children: TextElement[]) =>
+      ({
+        id,
+        type: 'group',
+        x: 0,
+        y: 0,
+        width: 800,
+        height: 200,
+        rotation: 0,
+        opacity: 1,
+        autoLayout: flow,
+        children: [
+          {
+            ...createShape({ id: `${id}-ground`, fill, x: 0, y: 0, width: 800, height: 200 }),
+            layout: { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } },
+          },
+          ...children,
+        ],
+      }) as unknown as ArtboardDocument['pages'][0]['elements'][0]
+    const qa = createText({
+      id: 'q',
+      text: 'Open?',
+      role: 'heading',
+      color: '#ffffff',
+      x: 0,
+      y: 0,
+      width: 400,
+      height: 40,
+    })
+    const answer = createText({
+      id: 'a',
+      text: 'Daily.',
+      color: '#ffffff',
+      x: 0,
+      y: 60,
+      width: 400,
+      height: 40,
+    })
+    const cta = createText({
+      id: 'cta',
+      text: 'Book',
+      color: '#ffffff',
+      x: 0,
+      y: 0,
+      width: 400,
+      height: 40,
+      link: { url: 'https://example.org' },
+    })
+    doc.pages[0]!.autoLayout = flow
+    doc.pages[0]!.elements = [
+      {
+        ...box('faq', '#7a3e9d', [qa, answer]),
+        responsive: { phone: { accordion: true } },
+      } as never,
+      { ...box('act', '#7a3e9d', [cta]), y: 200 } as never,
+    ]
+    doc.pages[0]!.responsive = { phone: { ctaBar: 'act' } }
+    const html = (await page(doc))!
+    const tpl = document.createElement('template')
+    tpl.innerHTML = html.slice(html.indexOf('<body>') + 6, html.lastIndexOf('</body>'))
+    const colour = (el: Element | null | undefined) =>
+      /[^-]color:\s*([^;"]+)/.exec(el?.outerHTML ?? '')?.[1]
+    const at = (id: string) => colour(tpl.content.querySelector(`[data-el-id="${id}"]`))
+    expect(at('q')).not.toContain('var(')
+    expect(colour(tpl.content.querySelector('.al-acc summary > *'))).toBe(at('q'))
+    expect(tpl.content.querySelector<HTMLElement>('.al-acc summary')!.style.color).toBe(at('q'))
+    expect(colour(tpl.content.querySelector('.al-cta-bar [data-el-type="text"]'))).toBe(at('cta'))
+  })
+
   it('SVG paint attributes become styles that use the variables', () => {
     const roles = roleOfColour(scheme)
     const out = schemeMarkup(
@@ -101,7 +204,15 @@ describe('web export in light and dark', () => {
   it('colours not tied to a role follow the lightness curve as variables', async () => {
     const doc = site()
     doc.pages[0]!.elements.push(
-      createText({ id: 'grey', text: 'Hours', color: '#bbbbbb', x: 500, y: 400, width: 200, height: 40 }),
+      createText({
+        id: 'grey',
+        text: 'Hours',
+        color: '#bbbbbb',
+        x: 500,
+        y: 400,
+        width: 200,
+        height: 40,
+      }),
     )
     const html = (await page(doc))!
     // a vivid colour of its own stays, and so does what lies on it
@@ -117,18 +228,56 @@ describe('web export in light and dark', () => {
     const name = /color:\s*var\((--gc-x\d+)\)/.exec(at('grey'))?.[1]
     expect(name).toBeTruthy()
     expect(html).toContain(`:root{${name}:#bbbbbb`)
-    const dark = new RegExp(`:root\\[data-theme="dark"\\]\\{[^}]*${name}:(#[0-9a-f]{6})`).exec(html)?.[1]
+    const dark = new RegExp(`:root\\[data-theme="dark"\\]\\{[^}]*${name}:(#[0-9a-f]{6})`).exec(
+      html,
+    )?.[1]
     expect(dark).toBeTruthy()
-    expect(contrastRatio(dark!, '#101418')).toBeGreaterThanOrEqual(contrastRatio('#bbbbbb', '#ffffff'))
+    expect(contrastRatio(dark!, '#101418')).toBeGreaterThanOrEqual(
+      contrastRatio('#bbbbbb', '#ffffff'),
+    )
   })
 
   it("nav-state accents, hover fills and borders take the other scheme's colours", async () => {
     const doc = site()
-    const nav = createText({ id: 'nav', text: 'Visit', color: '#111111', x: 500, y: 20, width: 100, height: 30 })
+    const nav = createText({
+      id: 'nav',
+      text: 'Visit',
+      color: '#111111',
+      x: 500,
+      y: 20,
+      width: 100,
+      height: 30,
+    })
     nav.navState = { style: 'color', color: '#666666' }
-    const cta = createText({ id: 'cta', text: 'Book', color: '#111111', x: 500, y: 80, width: 100, height: 30 })
-    cta.animations = [{ effect: 'hover-fill', trigger: 'hover', duration: 160, delay: 0, order: 0, params: { color: '#e8e8e8' } }] as TextElement['animations']
-    const box = createShape({ id: 'box', fill: '#ffffff', stroke: '#c0c0c0', strokeWidth: 1, x: 500, y: 150, width: 100, height: 60 } as Partial<ShapeElement>)
+    const cta = createText({
+      id: 'cta',
+      text: 'Book',
+      color: '#111111',
+      x: 500,
+      y: 80,
+      width: 100,
+      height: 30,
+    })
+    cta.animations = [
+      {
+        effect: 'hover-fill',
+        trigger: 'hover',
+        duration: 160,
+        delay: 0,
+        order: 0,
+        params: { color: '#e8e8e8' },
+      },
+    ] as TextElement['animations']
+    const box = createShape({
+      id: 'box',
+      fill: '#ffffff',
+      stroke: '#c0c0c0',
+      strokeWidth: 1,
+      x: 500,
+      y: 150,
+      width: 100,
+      height: 60,
+    } as Partial<ShapeElement>)
     doc.pages[0]!.elements.push(nav, cta, box)
     const html = (await page(doc))!
     const tpl = document.createElement('template')
@@ -156,11 +305,19 @@ describe('web export in light and dark', () => {
     expect(at('box')).toMatch(/stroke:\s*var\(--gc-x\d+\)/)
   })
 
-  it('the toggle is a 44 px button in a row after the page, in the footer\'s colours', async () => {
+  it("the toggle is a 44 px button in a row after the page, in the footer's colours", async () => {
     const doc = site()
     doc.pages[0]!.elements.push(
       createShape({ id: 'foot', fill: '#f2f2f2', x: 0, y: 520, width: 800, height: 80 }),
-      createText({ id: 'foot-text', text: '(c) 2026', color: '#555555', x: 20, y: 540, width: 200, height: 30 }),
+      createText({
+        id: 'foot-text',
+        text: '(c) 2026',
+        color: '#555555',
+        x: 20,
+        y: 540,
+        width: 200,
+        height: 30,
+      }),
     )
     const html = (await page(doc))!
     const { css } = schemeExport(scheme, 'Switch')
@@ -218,7 +375,14 @@ describe('web export in light and dark', () => {
     sky.deco = 'ground'
     sky.fill = '#ffffff'
     sky.animations = [
-      { effect: 'shader-bg', duration: 20000, delay: 0, trigger: 'loop', order: 0, params: { preset: 'aurora', colors: '#ffffff,#2255cc,#ffffff,#2255cc' } },
+      {
+        effect: 'shader-bg',
+        duration: 20000,
+        delay: 0,
+        trigger: 'loop',
+        order: 0,
+        params: { preset: 'aurora', colors: '#ffffff,#2255cc,#ffffff,#2255cc' },
+      },
     ]
     const p = doc.pages[0]!
     const timeline = buildTimeline(p, pageContext(doc, p))
@@ -227,7 +391,9 @@ describe('web export in light and dark', () => {
     schemeShaders(timeline, p, pageInScheme(p, scheme, 'dark'), 'dark')
     // the shown colours stay; the dark ones (the fill and its pair, the surface) beside them
     expect(plan().c).toEqual(shown)
-    expect(plan().o).toEqual(presetColors('aurora', '#101418,#1c2128,#101418,#1c2128').flatMap(hexRgb))
+    expect(plan().o).toEqual(
+      presetColors('aurora', '#101418,#1c2128,#101418,#1c2128').flatMap(hexRgb),
+    )
     expect(plan().od).toBe(true)
     // nothing to add when the other scheme draws it the same
     const same = buildTimeline(p, pageContext(doc, p))
@@ -250,9 +416,9 @@ describe('web export in light and dark', () => {
     document.querySelector<HTMLButtonElement>('[data-scheme-toggle]')!.click()
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
     expect(store.get(SCHEME_KEY)).toBe('dark')
-    document.querySelector<HTMLButtonElement>('[data-scheme-toggle] svg')!.dispatchEvent(
-      new MouseEvent('click', { bubbles: true }),
-    )
+    document
+      .querySelector<HTMLButtonElement>('[data-scheme-toggle] svg')!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }))
     expect(document.documentElement.getAttribute('data-theme')).toBe('light')
     // a stored choice applies when the page opens
     document.documentElement.removeAttribute('data-theme')
@@ -298,10 +464,20 @@ describe('web export in light and dark', () => {
     const doc = site()
     const map = { [doc.pages[0]!.id]: { body: { text: { '#111111': '#abcdef' } } } }
     doc.pages[0]!.elements.push(
-      createText({ id: 'grey', text: 'Hours', color: '#bbbbbb', x: 500, y: 400, width: 100, height: 20 }),
+      createText({
+        id: 'grey',
+        text: 'Hours',
+        color: '#bbbbbb',
+        x: 500,
+        y: 400,
+        width: 100,
+        height: 20,
+      }),
     )
     const live = (await exportHtmlFiles(doc, 'site', { scheme })).get('index.html') as string
-    const html = (await exportHtmlFiles(doc, 'site', { scheme: { ...scheme, map } })).get('index.html') as string
+    const html = (await exportHtmlFiles(doc, 'site', { scheme: { ...scheme, map } })).get(
+      'index.html',
+    ) as string
     // the map wins where it holds a colour
     expect(html).toMatch(/--gc-x\d+:#abcdef/)
     // the added grey takes the colour the live conversion gives it

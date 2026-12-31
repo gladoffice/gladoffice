@@ -12,6 +12,7 @@ import type {
   GroupElement,
   ImageElement,
   Page,
+  ShapeElement,
   SchemeName,
 } from '../../types'
 import { contrastRatio, parseColor } from '../../utils/color'
@@ -39,6 +40,8 @@ import {
   heldOpen,
 } from '../../layout/resolve'
 import { physicalSpacing } from '../../layout/direction'
+import { groundOf } from '../../components/responsive/frame'
+import { strip } from './flow-copies'
 import { leftPanels } from './flow-panels'
 import { scaleLengths } from './flow-scale'
 
@@ -350,21 +353,6 @@ function markSoftBreaks(n: HTMLElement, text: string, soft: number[]) {
     span.textContent = '\n'
     t.parentNode!.insertBefore(span, after)
   }
-}
-
-/** a copy of an element node for a second place: no id, in the flow, as wide as it can be */
-function strip(n: HTMLElement): HTMLElement {
-  for (const e of [n, ...Array.from(n.querySelectorAll<HTMLElement>('[data-el-id],[id]'))]) {
-    e.removeAttribute('data-el-id')
-    e.removeAttribute('id')
-  }
-  n.style.position = 'relative'
-  n.style.left = 'auto'
-  n.style.top = 'auto'
-  n.style.margin = '0'
-  n.style.width = 'auto'
-  n.style.maxWidth = '100%'
-  return n
 }
 
 /**
@@ -1147,11 +1135,11 @@ export function flowMarkup(
           const list = doc.createElement('div')
           list.className = 'al-acc'
           // a card's ground colours its question (its text was set on it)
-          const groundOf = (head: CanvasElement): string | undefined => {
+          const cardGround = (head: CanvasElement): ShapeElement | undefined => {
             const card = g.children.find(
               (c) => c.type === 'group' && JSON.stringify(c).includes(`"id":"${head.id}"`),
             ) as GroupElement | undefined
-            const find = (els: CanvasElement[]): string | undefined => {
+            const find = (els: CanvasElement[]): ShapeElement | undefined => {
               for (const c of els) {
                 if (
                   c.layout?.absolute &&
@@ -1159,7 +1147,7 @@ export function flowMarkup(
                   isPlainColor(c.fill) &&
                   c.fill !== 'transparent'
                 )
-                  return c.fill
+                  return c
                 const f = c.type === 'group' ? find(c.children) : undefined
                 if (f) return f
               }
@@ -1168,15 +1156,22 @@ export function flowMarkup(
           }
           for (const p of pairs) {
             const d = doc.createElement('details')
-            const ground = groundOf(p.head)
-            if (ground)
+            const ground = cardGround(p.head)
+            if (ground) {
+              d.setAttribute('data-scheme-owner', ground.id)
               d.setAttribute(
                 'style',
-                `background:${ground};border:0;border-radius:12px;padding:14px 16px;margin-bottom:10px`,
+                `background:${ground.fill};border:0;border-radius:12px;padding:14px 16px;margin-bottom:10px`,
               )
+            }
             const sm = doc.createElement('summary')
             const head = nodes.get(p.head.id)?.cloneNode(true) as HTMLElement | undefined
             if (head) sm.appendChild(strip(head))
+            // the plus sign in the heading's colour
+            if (p.head.type === 'text') {
+              sm.setAttribute('data-scheme-owner', p.head.id)
+              sm.style.color = p.head.color
+            }
             d.appendChild(sm)
             for (const b of p.body) {
               const c = nodes.get(b.id)?.cloneNode(true) as HTMLElement | undefined
@@ -1210,7 +1205,11 @@ export function flowMarkup(
 
   // the page's call to action again in a bar at the bottom of a phone (Mobile patterns)
   const cta = pages[2]!.responsive?.phone?.ctaBar ?? page.responsive?.phone?.ctaBar
-  const source = cta ? nodes.get(cta) : undefined
+  // a label brings the button it is drawn on
+  const up = cta ? parentOf.get(cta) : undefined
+  const alone = up?.children.every((c) => c.id === cta || c.hidden || c.layout?.absolute)
+  const button = up && alone && parentOf.has(up.id) && groundOf(up) ? up.id : cta
+  const source = button ? nodes.get(button) : undefined
   if (source) {
     const bar = doc.createElement('div')
     bar.className = 'al-cta-bar'
