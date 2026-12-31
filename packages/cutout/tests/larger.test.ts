@@ -3,7 +3,12 @@
 import { createHash } from 'node:crypto'
 import { beforeEach, expect, it, vi } from 'vitest'
 
-const machine = vi.hoisted(() => ({ app: 'desktop' as string | undefined, gb: 16, gpu: true }))
+const machine = vi.hoisted(() => ({
+  app: 'desktop' as string | undefined,
+  gb: 16,
+  gpu: true,
+  onnx: true,
+}))
 vi.mock('@gladoffice/platform', () => ({
   platform: {
     get app() {
@@ -11,7 +16,10 @@ vi.mock('@gladoffice/platform', () => ({
     },
   },
 }))
-vi.mock('@gladoffice/platform/native-compute', () => ({ freeMemoryGb: async () => machine.gb }))
+vi.mock('@gladoffice/platform/native-compute', () => ({
+  freeMemoryGb: async () => machine.gb,
+  nativeCaps: async () => (machine.onnx ? { onnx: { providers: ['cpu'] } } : {}),
+}))
 vi.mock('@gladoffice/heavy-files/native-page', () => ({ nativeGpu: async () => machine.gpu }))
 vi.mock('@gladoffice/heavy-files/ort', () => ({ hasGpu: async () => false }))
 vi.mock('../src/folder', async (original) => ({
@@ -29,6 +37,7 @@ const pieces = parts.map((bytes, i) => ({
 }))
 const at = (i: number) => `https://site.test/${pieces[i]!.url}`
 
+let ocrFiles: readonly string[]
 let stored: Map<string, Uint8Array>
 let served: Map<string, Uint8Array>
 let full: boolean
@@ -36,10 +45,11 @@ let asked: string[]
 beforeEach(() => {
   vi.restoreAllMocks()
   vi.resetModules()
-  Object.assign(machine, { app: 'desktop', gb: 16, gpu: true })
+  Object.assign(machine, { app: 'desktop', gb: 16, gpu: true, onnx: true })
   stored = new Map()
   served = new Map(parts.map((bytes, i) => [at(i), bytes]))
   full = false
+  ocrFiles = []
   asked = []
   const answer = (bytes?: Uint8Array) =>
     bytes && new Response(new Uint8Array(bytes), { headers: { 'content-type': 'x/y' } })
@@ -56,7 +66,10 @@ beforeEach(() => {
   vi.stubGlobal('caches', { match, open: async () => store, keys: async () => ['m'] })
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
     init?.signal?.throwIfAborted()
-    if (url.endsWith('downloads.json')) return Response.json({ [`${FILE}.onnx`]: pieces })
+    if (url.endsWith('downloads.json'))
+      return Response.json(
+        Object.fromEntries([`${FILE}.onnx`, ...ocrFiles].map((name) => [name, pieces])),
+      )
     asked.push(url)
     return answer(served.get(url)) ?? new Response(null, { status: 404 })
   })
@@ -73,6 +86,15 @@ it('a larger model is offered in the desktop app only, with a GPU and enough fre
   Object.assign(machine, { gpu: true, app: undefined })
   expect((await largerState('upscale')).state).toBe('none')
   expect(asked).toEqual([])
+})
+
+it("a model that needs the app's own runtime is not offered without it", async () => {
+  const { LARGER_MODELS, largerState } = await load()
+  ocrFiles = LARGER_MODELS.ocr.files
+  machine.gpu = false
+  expect((await largerState('ocr')).state).toBe('offer')
+  machine.onnx = false
+  expect((await largerState('ocr')).state).toBe('none')
 })
 
 it('a download checks and keeps each piece, goes on where it stopped and drops an earlier version', async () => {

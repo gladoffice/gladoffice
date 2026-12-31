@@ -54,6 +54,7 @@ export default {
   colorizeStrength: 'ความเข้มของสี',
   colorizeHelp: 'เติมสีให้ภาพถ่ายขาวดำ ระบบคาดเดาสีที่ใช้ หากลดความเข้มลง สีจะดูอ่อนลง',
   colorizeFailed: 'ฟีเจอร์เติมสีใช้ไม่ได้บนอุปกรณ์นี้',
+  recognizeText: 'ดึงข้อความ',
   largerName: 'Larger AI model for {tool} ({size})',
   largerOffer: 'A larger model gives better results. It downloads {size} once.',
   largerDownload: 'Download',

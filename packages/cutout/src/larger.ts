@@ -15,7 +15,7 @@ import {
 import { nativeGpu } from '@gladoffice/heavy-files/native-page'
 import { hasGpu } from '@gladoffice/heavy-files/ort'
 import { platform } from '@gladoffice/platform'
-import { freeMemoryGb } from '@gladoffice/platform/native-compute'
+import { freeMemoryGb, nativeCaps } from '@gladoffice/platform/native-compute'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { LARGER_UPSCALE_FILE, modelFolder, modelsSite, MODELS_KEPT_MS } from './folder'
 import { stringsFor, text, uiLang, type Key } from './i18n'
@@ -27,6 +27,8 @@ interface LargerModel {
   name: Key
   /** runs on a GPU only, the app's own runtime's or WebGPU's */
   gpu: boolean
+  /** runs on the app's own ONNX Runtime only, which an Intel Mac has not */
+  native?: true
   /** the free memory (GB) below which it is neither offered nor run */
   memoryGb: number
 }
@@ -36,6 +38,21 @@ export const LARGER_MODELS = {
     files: [LARGER_UPSCALE_FILE],
     name: 'upscaleTitle',
     gpu: true,
+    memoryGb: 3,
+  },
+  ocr: {
+    files: [
+      'larger/ppocr-characters.json',
+      'larger/ppocr-turn.onnx',
+      'larger/ppocr-v6-det.onnx',
+      'larger/ppocr-v6-rec.onnx',
+      'larger/ppocr-v5-korean-rec.onnx',
+      'larger/ppocr-v5-devanagari-rec.onnx',
+      'larger/ppocr-v5-thai-rec.onnx',
+    ],
+    name: 'recognizeText',
+    gpu: false,
+    native: true,
     memoryGb: 3,
   },
 } as const satisfies Record<string, LargerModel>
@@ -65,7 +82,8 @@ async function piecesOf(id: LargerId): Promise<Piece[]> {
 const ran = new Map<LargerId, number>()
 
 async function fits(id: LargerId): Promise<boolean> {
-  const { gpu, memoryGb }: LargerModel = LARGER_MODELS[id]
+  const { gpu, native, memoryGb }: LargerModel = LARGER_MODELS[id]
+  if (native && !(await nativeCaps())?.onnx) return false
   const open = Date.now() - (ran.get(id) ?? -Infinity) < MODELS_KEPT_MS
   if (!open && ((await freeMemoryGb()) ?? 0) < memoryGb) return false
   return !gpu || (await nativeGpu()) || hasGpu()

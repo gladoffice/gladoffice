@@ -64,6 +64,7 @@ export const en = {
     'Colours a black and white photo. The colours are a guess; a lower strength gives softer colours.',
   colorizeFailed: 'Colorize does not work on this device.',
   // the desktop app's larger models (docs/spec/desktop.md, Larger AI models)
+  recognizeText: 'Recognize text',
   largerName: 'Larger AI model for {tool} ({size})',
   largerOffer: 'A larger model gives better results. It downloads {size} once.',
   largerDownload: 'Download',

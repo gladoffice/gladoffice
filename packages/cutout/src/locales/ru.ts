@@ -57,6 +57,7 @@ export default {
   colorizeHelp:
     'Раскрашивает чёрно-белую фотографию. Цвета подбираются приблизительно, а при меньшей интенсивности они получаются мягче.',
   colorizeFailed: 'Функция «Раскрасить» не работает на этом устройстве.',
+  recognizeText: 'Распознать текст',
   largerName: 'Larger AI model for {tool} ({size})',
   largerOffer: 'A larger model gives better results. It downloads {size} once.',
   largerDownload: 'Download',

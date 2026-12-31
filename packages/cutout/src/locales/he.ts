@@ -56,6 +56,7 @@ export default {
   colorizeHelp:
     'הפעולה מוסיפה צבע לתמונה בשחור־לבן. הצבעים משוערים, וככל שהעוצמה נמוכה יותר, הצבעים רכים יותר.',
   colorizeFailed: 'הצביעה אינה פועלת במכשיר זה.',
+  recognizeText: 'זיהוי טקסט',
   largerName: 'Larger AI model for {tool} ({size})',
   largerOffer: 'A larger model gives better results. It downloads {size} once.',
   largerDownload: 'Download',

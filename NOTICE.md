@@ -618,6 +618,16 @@ BasicSR's Apache-2.0 notice), converted by GladOffice to ONNX with fp16 weights.
 is in `packages/cutout/assets/denoise`. The model was trained on SIDD (Smartphone Image
 Denoising Dataset), which its authors publish under the MIT License.
 
+### Text recognition's larger models (desktop app)
+
+The desktop app's Recognize text can read with PP-OCRv6 small (detection and recognition), the
+PP-OCRv5 mobile recognisers for Korean, Devanagari and Thai, and PP-LCNet's page
+orientation model, all by the PaddlePaddle authors (https://github.com/PaddlePaddle/PaddleOCR,
+Apache-2.0, code and weights; the ONNX files of https://huggingface.co/PaddlePaddle). Modified by
+GladOffice: the first and last steps are in the graphs, the weights unchanged. The licence is in
+`packages/cutout/assets/ppocr`. Their authors trained them on collected, partly unnamed pictures and
+synthetic text. The reading of the detector's map follows PaddleOCR's.
+
 ### Offline speech model and data
 
 Offline text to speech (`packages/tts`) runs Kokoro-82M v1.1-zh by hexgrad

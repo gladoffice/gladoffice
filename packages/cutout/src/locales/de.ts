@@ -57,6 +57,7 @@ export default {
   colorizeHelp:
     'Färbt ein Schwarz-Weiß-Foto ein. Die Farben werden geschätzt und wirken bei geringerer Intensität sanfter.',
   colorizeFailed: '„Kolorieren“ funktioniert auf diesem Gerät nicht.',
+  recognizeText: 'Text erkennen',
   largerName: 'Larger AI model for {tool} ({size})',
   largerOffer: 'A larger model gives better results. It downloads {size} once.',
   largerDownload: 'Download',
