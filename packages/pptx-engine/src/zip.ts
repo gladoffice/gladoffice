@@ -10,7 +10,7 @@ import { Buffer } from 'buffer'
  * This module only handles reading and metadata.
  */
 import { ownDiagramIds } from './glad/diagram-ids'
-import { plainAttributes } from './glad/quotes'
+import { plainAttributes, shortSlideIds } from './glad/quotes'
 import { trustParts } from './glad/save-check'
 import JSZip from 'jszip'
 import { assertZipInflatesWithinLimits } from '@gladoffice/zip-gate'
@@ -123,7 +123,8 @@ export class PackageArchive {
     const bytes = this.entries.get(path)
     if (!bytes) return null
     const text = Buffer.from(bytes).toString('utf8')
-    return plainAttributes(ownDiagramIds(canonicalizeNsPrefixes(text)))
+    const plain = plainAttributes(ownDiagramIds(canonicalizeNsPrefixes(text)))
+    return path === 'ppt/presentation.xml' ? shortSlideIds(plain) : plain
   }
 
   readBytes(path: string): Uint8Array | null {

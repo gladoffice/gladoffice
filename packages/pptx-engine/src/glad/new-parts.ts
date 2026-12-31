@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // What the presentation needs of a part that is new in it.
+import { Buffer } from 'buffer'
+import { unescapeXml } from '../notes'
 import { relsPathFor, resolveTarget, type PackageArchive } from '../zip'
 
 /** The number for a new master or layout: they share one space, from 2147483648 up. */
@@ -18,7 +20,7 @@ export function nextMasterNumber(archive: PackageArchive): number {
 export const numberLayouts = (masterXml: string, first: number): string =>
   masterXml.replace(/(<p:sldLayoutId\b[^>]*\bid=")\d+/g, (_all, head: string) => head + first++)
 
-/** Whether the pictures of a part are those of the copied part `sourcePath`, relationship by relationship. */
+/** Whether the pictures and outside addresses of a part are those of the copied part `sourcePath`, relationship by relationship. */
 export function hasPicturesOf(
   archive: PackageArchive,
   path: string,
@@ -28,11 +30,13 @@ export function hasPicturesOf(
   const source = parts[relsPathFor(sourcePath)]
   const targets = Buffer.from(source ?? '', 'base64').toString('utf8')
   return [...archive.readRels(path).values()].every((rel) => {
-    if (!rel.type.endsWith('/image') || rel.targetMode === 'External') return true
+    const outside = rel.targetMode === 'External'
+    if (!rel.type.endsWith('/image') && !outside) return true
     const own = [...targets.matchAll(/<Relationship\b[^>]*>/g)]
       .map(([tag]) => tag)
       .find((tag) => tag.includes(` Id="${rel.id}"`))
     const target = /\sTarget="([^"]*)"/.exec(own ?? '')?.[1]
+    if (outside) return target !== undefined && unescapeXml(target) === rel.target
     const bytes = archive.readBytes(resolveTarget(path, rel.target))
     return (
       target !== undefined &&
@@ -51,17 +55,4 @@ export function inSection(presentationXml: string, before: string | undefined, i
         (tag) => `${tag}<p14:sldId id="${id}"/>`,
       )
     : presentationXml
-}
-
-/**
- * A changed slide, layout or master whose root declares the prefix `r` when the part uses it:
- * other programs leave it out where they need none, and the pictures, sounds and bullets an edit
- * adds are written with it.
- */
-export function withRelationshipPrefix(xml: string): string {
-  const root = /<p:\w+(?=[\s>])(?:"[^"]*"|'[^']*'|[^"'>])*>/.exec(xml)
-  if (!root || /\sxmlns:r\s*=/.test(root[0]) || !/\sr:\w+\s*=/.test(xml)) return xml
-  const at = root.index + root[0].match(/^<p:\w+/)![0].length
-  const declared = ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
-  return xml.slice(0, at) + declared + xml.slice(at)
 }

@@ -373,7 +373,33 @@
             "direction": { "const": "horizontal" },
             "panels": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 } },
             "side": { "const": "inside" }
-          }
+          },
+          "allOf": [
+            {
+              "if": { "properties": { "type": { "enum": ["half"] } } },
+              "then": {
+                "properties": { "panels": { "type": "array", "minItems": 2, "maxItems": 2 } }
+              }
+            },
+            {
+              "if": { "properties": { "type": { "enum": ["roll", "z", "gate"] } } },
+              "then": {
+                "properties": { "panels": { "type": "array", "minItems": 3, "maxItems": 3 } }
+              }
+            },
+            {
+              "if": { "properties": { "type": { "enum": ["accordion"] } } },
+              "then": {
+                "properties": { "panels": { "type": "array", "minItems": 3, "maxItems": 12 } }
+              }
+            },
+            {
+              "if": { "properties": { "type": { "enum": ["cross"] } } },
+              "then": {
+                "properties": { "panels": { "type": "array", "minItems": 2, "maxItems": 8 } }
+              }
+            }
+          ]
         },
         "advanceAfter": { "type": "number", "minimum": 0 },
         "camera": { "description": "docs/spec/motion.md, 5.1", "type": "object" },

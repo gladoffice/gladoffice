@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
+import { produce } from 'immer'
 import { describe, expect, it } from 'vitest'
 import { createDocument, createPage } from '../utils/factory'
 import type { ArtboardDocument } from '../types'
-import { applyDesignOps, describeDesign } from './design-ops'
+import { applyDesignOps, applyDesignOpsInPlace, describeDesign } from './design-ops'
 
 const apply = (doc: ArtboardDocument, ops: unknown[]) => {
   const out = applyDesignOps(doc, ops)
@@ -65,6 +66,15 @@ describe('setFold (docs/spec/leaflets.md, Agents)', () => {
     const folded = apply(leaflet(), [{ op: 'setFold', type: 'half', panels: [2, 1] }]).doc
     const { records } = apply(folded, [{ op: 'setFold', page: 0, type: null }])
     expect(() => JSON.stringify(records)).not.toThrow()
+    // the app edits a draft, and a page added to a leaflet takes its panel widths
+    let answer: unknown
+    produce(folded, (draft) => {
+      answer = applyDesignOpsInPlace(draft, [
+        { op: 'addPage' },
+        ...[0, 1, 2].map((page) => ({ op: 'setFold', page, type: 'roll' })),
+      ])
+    })
+    expect(answer).toHaveProperty('records.1.pages.2.fold', { type: 'half', panels: [2, 1] })
     const { doc } = apply(leaflet(), [{ op: 'setFold', type: 'half' }])
     const [a, b] = describeDesign(doc).pages[0]!.panels as { x: number; width: number }[]
     expect([a!.x + a!.width, b!.x + b!.width]).toEqual([b!.x, 1123])

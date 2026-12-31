@@ -1262,8 +1262,10 @@ lost an end tag is refused; the order of its parts is not looked for`.
      there. The engine repairs those when it reads a part's text, so the repair reaches the
      file with an edit of that part only. Acceptance: `a part another program wrote its own
 way keeps its bytes until it is edited`.
-     A changed slide, layout or master that uses the prefix `r` without declaring it gets the
-     declaration, or PowerPoint repairs the file. A master that comes with a pasted slide gets
+     A changed slide, layout, master or presentation part that uses the prefix `r` without
+     declaring it on its root gets the declaration, or the file does not open. Slide entries
+     written with an end tag count like the short ones. A master that comes with a pasted slide, as it does unless the deck has the same with the
+     same pictures and outside addresses, gets
      numbers of its own for itself and its layouts, a slide added with a layout joins the section
      of the slide before it, and a duplicate without its text has none in its groups. Acceptance:
      `pptx-engine/tests/glad/new-parts.test.ts`.
