@@ -13,7 +13,10 @@ interface Rule {
 
 /** not precached: each is stored with its first use */
 const LEFT_OUT: Rule[] = [
-  { module: /\/apps\/web\/src\/cloud\//, why: 'Google Drive: nothing of it works offline' },
+  {
+    module: /\/apps\/web\/src\/(?:cloud|content)\/|\/packages\/site-content\//,
+    why: 'Google Drive and the content of a website at GitHub: nothing of them opens offline',
+  },
   {
     module:
       /\/packages\/ai-web\/src\/|\/apps\/web\/src\/(?:components\/AgentDock\.svelte|agent-|assistant-guide\.ts|page-bridge\.ts|control\.ts|lib\/control-host\.svelte\.ts)/,

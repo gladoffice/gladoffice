@@ -18,7 +18,9 @@ describes it: read, checked and written so that what was not changed stays byte 
   `newMediaPath`, `slugOf`, `primaryField`.
 - `./list`: `rowsOf`, `columnsOf`, `searchRows`, `sortRows`.
 - `./drafts`: `draftsOf(storage, repository, branch)`, what is typed and not saved yet; `isOutdated`.
-- `./preview`: `openPreview(content, media, safe)`, an entry as a page in the site's own article design.
+- `./preview`: `openPreview(content, media, safe)`, an entry as a page in the site's own article design;
+  `pictureReader`, pictures as `data:` addresses.
+- `./data`: `isData`, `Data`.
 - `./store`: `githubStore`, the repository at GitHub, on which `contentOf` works; `./desktop`: `desktopStore`,
   the same over the desktop app's main process.
 - `./repository`: `openContent({ repository, branch, token, fetch })` with `config`, `load`, `read` and

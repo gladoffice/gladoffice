@@ -12,16 +12,17 @@ What a repository holds is described by its `.pages.yml`, the format of Pages CM
 (<https://pagescms.org/docs/configuration/>), so both programs edit the same site. The app is ours: no
 code of Pages CMS is in it.
 
-**State.** Parts 2 to 10 are built, without the screens: `packages/site-content`, a core without browser or
-UI, the desktop app's main process side and `gladoffice content`. Part 1 is the design of the next stage;
-drafts and preview wait for it.
+**State.** All of it is built: the core `packages/site-content` without browser or UI, the page
+`apps/web/src/content/`, the desktop app's main process side and `gladoffice content`. Not tried yet with a
+real token.
 
 Not in the first version: blocks, buttons that start workflows, changing branches, trees of folders,
 TOML and other front matter than `---`, rich text kept as HTML. We make no promise for sites GladOffice
 did not make. Never: invitations and roles, which need a server.
 
 **Size budget:** the core 1,650 lines without tests (1,500 until the review of 2026-12-31, whose mends took the rest), its
-preview, drafts and desktop side 350; the desktop app's main process 200; the screens 1,150; `gladoffice
+preview, drafts and desktop side 350; the desktop app's main process 200; the screens with preview and drafts 3,100 lines with their
+CSS, without the dictionary (decision 2026-12-31, after 1,150 and 2,000 had proved too small); `gladoffice
 content` 350.
 
 ## 1. The screens
@@ -55,7 +56,7 @@ With languages, tabs with their names; one without a file says "No {language} ve
 
 - each field with its label, description and problem; required ones say "Required";
 - string, number and color as inputs, text as a growing text box, boolean as a switch, date as the date
-  field of `packages/ui`, select as its Select, code as a plain text box in the code font;
+  field of `packages/ui` (a format with a time as text), select as its Select, code as a plain text box in the code font;
 - image and file: the picture or the name, "Choose…", "Upload…", "Remove";
 - reference: a searchable list of the other collection's titles;
 - object: a group with its fields; lists: the items with "Add item", "Move up", "Move down", "Remove";
@@ -70,7 +71,8 @@ opens in C at once. A file of text alone is one text box. A file that cannot be 
 
 **The visual editor** is the one `packages/markdown-docx` has already: Tiptap with that package's own
 extensions, by which Docs reads and writes its Markdown files and `rich-text.ts` reads and writes here. Today
-it runs without a page; the screen gives it an element, a node view for source blocks and a toolbar. The
+it runs without a page; the screen gives it an element, a node view for source blocks and a toolbar (`apps/web/src/content/visual.ts`,
+`RichText.svelte`). The
 Docs editor itself is not used: its document is Word's, with pages and a ribbon, and a Markdown file would go
 through Word's model. It loads when an entry with a rich text opens. It adds no library to the build:
 measured in a build of 2026-12-31 (Brotli), its chunks are there for Docs, about 85 KB for Tiptap and
@@ -89,8 +91,8 @@ address", "Open on GitHub", "Delete…" ("{count} entries use this file." when t
 - Leaving is never asked about: the draft stays (9).
 - Conflict: "“{title}” was changed on GitHub while you were editing." with both texts side by side, "Yours"
   and "On GitHub", differences marked · "Keep yours" · "Take the one on GitHub" · "Go on editing". Keep
-  yours saves over what is there now, after one more comparison; Take keeps the own version as a draft
-  that "Undo" brings back. Deleted there: "“{title}” was deleted on GitHub." · "Save it again" ·
+  yours saves over what is there now, after one more comparison; after Take the notice "The version on GitHub is
+  here now." has "Undo", which brings the own version back. Deleted there: "“{title}” was deleted on GitHub." · "Save it again" ·
   "Discard yours".
 
 **After a save**: "Saved. The website shows it after its next build." with the link "See the commit".
@@ -390,10 +392,23 @@ served`.
 - `what cannot be written is refused, and nothing is committed`
 - `a repository without .pages.yml, and no token, are named`
 
-Of the next stage:
+`apps/web/tests/components/content-list.test.ts` and `content-entry.test.ts`, the page over the fake GitHub:
 
-- `Edit articles opens the repository a website was published to`
-- `an article is written with a picture and saved as one commit`
+- `a changed title is one commit that touches its own line`
+- `a rich text is edited as it looks, and what did not change keeps its source`
 - `a save with a problem goes to its field and sends nothing`
+- `a new article is written with a picture and saved as one commit`
 - `a conflict shows both versions, and neither is lost`
+- `the preview shows the entry in the design of the site`
+- `the media library lists, takes and deletes files`
+- `a draft opens again, and Discard brings the file back`
+- `a single file opens at once, and one with a mistake is mended as text`
+- `each language has its tab, and a new version starts from the default one`
+
+`packages/artboard/src/publish/github.test.ts`, `a failure opens the option it asks for`: the link
+"Edit articles…" has the repository and the branch.
+
+`e2e/web/site-content.spec.ts`:
+
+- `an article is written with a picture and saved as one commit`
 - `the content manager works with the keyboard and at phone width`
