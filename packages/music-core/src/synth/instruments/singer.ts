@@ -34,8 +34,8 @@ const HIS: Body = {
   phoneOf,
   upper: [3500, 4500],
   widths: [70, 90, 130, 250, 300],
-  speech: { hz: 130.8, perSemitone: 0.003, most: 24 },
-  first: 1.5,
+  speech: { hz: 130.8, perSemitone: 0.006, most: 36 },
+  first: 1,
 }
 const HERS: Body = {
   phoneOf: herPhoneOf,
@@ -292,16 +292,16 @@ export const SINGERS = {
   singer: {
     group: 'synth',
     author: 'Claude Opus 5.6 medium',
-    range: [36, 76],
+    range: [40, 84],
     sings: true,
     params: {
-      tone: { default: 0.94, min: 0.75, max: 1.4, step: 0.01, unit: '' },
-      brightness: { default: 0.42, min: 0, max: 1, step: 0.01, unit: '' },
+      tone: { default: 1, min: 0.75, max: 1.4, step: 0.01, unit: '' },
+      brightness: { default: 0.5, min: 0, max: 1, step: 0.01, unit: '' },
       breath: { default: 0.03, min: 0, max: 0.3, step: 0.01, unit: '' },
       glide: { default: 0.05, min: 0, max: 0.3, step: 0.01, unit: 's' },
-      vibratoDepth: { default: 11, min: 0, max: 60, step: 1, unit: 'cents' },
-      vibratoRate: { default: 5, min: 2, max: 9, step: 0.1, unit: 'Hz' },
-      vibratoDelay: { default: 0.4, min: 0, max: 1, step: 0.01, unit: 's' },
+      vibratoDepth: { default: 14, min: 0, max: 60, step: 1, unit: 'cents' },
+      vibratoRate: { default: 5.5, min: 2, max: 9, step: 0.1, unit: 'Hz' },
+      vibratoDelay: { default: 0.3, min: 0, max: 1, step: 0.01, unit: 's' },
       release: { default: 0.08, min: 0.03, max: 0.6, step: 0.01, unit: 's' },
     },
     seconds: (p: Params, hold: number) => hold + p.release!,
