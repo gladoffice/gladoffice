@@ -70,6 +70,11 @@ import {
   isDesktopApp,
   isDesktopFrame,
 } from './desktop'
+/** the browser's own; the sites' records are nearest to it, as `cloudRecords` reads a handle in each */
+const browserStorage = () => {
+  const own = siteRecords(new IndexedDbStorage())
+  return CLOUD_STORAGE ? cloudRecords(own) : own
+}
 // the web asks to keep its data the first time it stores the user's (mobile.md, Keep local copies)
 export const platform = createPlatform(
   isDesktopApp()
@@ -77,12 +82,7 @@ export const platform = createPlatform(
     : isDesktopFrame()
       ? desktopFrameOptions()
       : {
-          storage: keepWhenStored(
-            siteRecords(
-              CLOUD_STORAGE ? cloudRecords(new IndexedDbStorage()) : new IndexedDbStorage(),
-            ),
-            persistentStorageRequest(),
-          ),
+          storage: keepWhenStored(browserStorage(), persistentStorageRequest()),
         },
 )
 export {

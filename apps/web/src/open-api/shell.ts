@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // The app's side of a file another website sent (docs/spec/open-api.md, 3).
 import { PlatformError, platform, siteHandle, type SiteSend } from '@gladoffice/platform'
+import { t } from '../i18n/runtime.svelte'
+import { messageForError } from '../lib/error-message'
 import { notify } from '../lib/notices.svelte'
-import { acceptDroppedFiles, openFromSystem } from '../lib/workspace/open'
+import { acceptDroppedFiles, openFile } from '../lib/workspace/open'
 import { refreshRecent } from '../lib/workspace/recent'
 import { openChannel, siteName, type FromApp, type FromOpen, type SendFailure } from './channel'
 import { openText } from './strings.svelte'
@@ -40,9 +42,16 @@ export async function openSent(nonce: string): Promise<void> {
   const { file, site } = sent
   if (!site) return acceptDroppedFiles([file])
   const { name } = file
-  await openFromSystem([siteHandle({ site, nonce, name }, file)])
+  try {
+    const [opened] = await platform.files.openHandles([siteHandle({ site, nonce, name }, file)])
+    const tab = await openFile(opened!)
+    // a template opens as a new document, which has no way back
+    if (tab?.file?.id === opened!.id)
+      notify(() => openText('sentSavesBack', { name, site: siteName(site) }))
+  } catch (error) {
+    notify(() => t('openFailed', { error: messageForError(error) }), error)
+  }
   await refreshRecent()
-  notify(() => openText('sentSavesBack', { name, site: siteName(site) }))
 }
 
 const failed = (failure: SendFailure, site: string) =>

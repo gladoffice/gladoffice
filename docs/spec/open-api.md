@@ -81,7 +81,7 @@ After a reload of the app, or a restored session, a save still works as long as 
 | The opener goes to another site, which then gets the document                  | Every message names the consented origin as its target; the browser drops it for any other. `'*'` is never used                                                                                                                               |
 | A sandboxed or local page (origin `null`) sends                                | Refused: there would be no target to name. Only `https:` origins, and `http:` on this machine for development                                                                                                                                 |
 | Clickjacking: `/open` in an invisible frame                                    | `frame-ancestors 'none'`                                                                                                                                                                                                                      |
-| The user's double click on the site lands on Open                              | Open and Download can be pressed only 0.7 s after they appear, and are never focused by themselves                                                                                                                                            |
+| The user's double click on the site lands on Open                              | Open and Download can be pressed only 0.7 s after they appear or the page comes to the front, and are never focused by themselves                                                                                                             |
 | The opener steers or reads the app's tab                                       | It has a link to `/open` only, which it may close or send elsewhere but not read. The app's tab has no opener                                                                                                                                 |
 | `/open` is on the app's origin, so a script in it could read the app's storage | Its own policy: our one script, no inline script, no connection, Trusted Types with no policy. It writes text only and never parses the file                                                                                                  |
 | Another page listens in on the channel                                         | Only pages of our own origin can, and the name holds the nonce                                                                                                                                                                                |
@@ -118,6 +118,7 @@ code for it is not in the build, and the page's policy allows no connection at a
 - `a message from another window, another origin or a second file changes nothing`
 - `only https origins and this machine may send`
 - `Open can be pressed only after a moment, and Cancel tells the site`
+- `Open rests again when the page comes to the front`
 - `a file name cannot hide what it is`
 - `with downloads off an address is ignored`
 - `an address is asked for only after the user agreed, without cookies, and its host is shown`
@@ -129,11 +130,13 @@ code for it is not in the build, and the page's policy allows no connection at a
 - `a site that refuses, or a closed page, leaves the tab unsaved and says so`
 - `a restored session still saves to the site`
 - `an AI does not send to the site`
+- `only a file that a tab has is said to go back`
 - `an address nobody answers opens nothing`
 
 `packages/platform/tests/site-handle.test.ts`:
 
 - `a sent file is stored without functions and comes back whole`
+- `the app’s own platform keeps a sent file, with Google Drive in the build and without`
 - `it is never read back, and Save As leaves the site`
 
 `apps/web/tests/open-page-build.test.ts`:

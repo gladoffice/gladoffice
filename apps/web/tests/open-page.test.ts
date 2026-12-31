@@ -106,6 +106,31 @@ it('Open can be pressed only after a moment, and Cancel tells the site', () => {
   expect(opened).toHaveLength(1)
 })
 
+it('Open rests again when the page comes to the front', () => {
+  // the site lets the page wait under a window of its own, and closes that in a double click
+  page(`/open#from=${SITE}`)
+  site.say(deck())
+  for (const [target, type] of [
+    [window, 'focus'],
+    [document, 'visibilitychange'],
+  ] as const) {
+    vi.advanceTimersByTime(5000)
+    expect(button('Open')!.disabled).toBe(false)
+    target.dispatchEvent(new Event(type))
+    button('Open')!.click()
+    vi.advanceTimersByTime(500)
+    // and once more: the rest starts over
+    target.dispatchEvent(new Event(type))
+    vi.advanceTimersByTime(500)
+    button('Open')!.click()
+    expect(opened, type).toEqual([])
+    expect(button('Cancel')!.disabled).toBe(false)
+  }
+  vi.advanceTimersByTime(300)
+  button('Open')!.click()
+  expect(opened).toHaveLength(1)
+})
+
 it('a file name cannot hide what it is', () => {
   expect(shownName('report\u202Efdp.exe')).toBe('reportfdp.exe')
   expect(shownName('../../a\n\u0000b.docx')).toBe('....ab.docx')

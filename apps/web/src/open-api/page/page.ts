@@ -22,7 +22,10 @@ export type OpenStrings = Record<keyof typeof en, string>
 /** whether this build opens `?url=` too (docs/spec/open-api.md, 6; config/open-page.ts) */
 declare const __OPEN_DOWNLOADS__: boolean
 
-/** a click meant for the website's own page, or the second of a double click, opens nothing */
+/**
+ * A click meant for the website's own page, or the second of a double click, opens nothing: this
+ * long after a button is drawn, or after the page comes out from under another window.
+ */
 const REST_MS = 700
 
 export interface Choice {
@@ -45,6 +48,17 @@ export function openPage(strings: Partial<Record<Lang, OpenStrings>>): void {
   const main = document.body.appendChild(document.createElement('main'))
   main.setAttribute('aria-live', 'polite')
 
+  let resting: ReturnType<typeof setTimeout> | undefined
+  function rest(): void {
+    const opening = main.querySelectorAll<HTMLButtonElement>('button.primary')
+    const disable = (disabled: boolean) => opening.forEach((one) => (one.disabled = disabled))
+    clearTimeout(resting)
+    disable(true)
+    resting = setTimeout(disable, REST_MS, false)
+  }
+  window.addEventListener('focus', rest)
+  document.addEventListener('visibilitychange', rest)
+
   function show(title: string, text = '', choices: Choice[] = []): void {
     const heading = document.createElement('h1')
     heading.textContent = title
@@ -55,14 +69,11 @@ export function openPage(strings: Partial<Record<Lang, OpenStrings>>): void {
       const button = document.createElement('button')
       button.textContent = label
       button.onclick = run
-      if (opens) {
-        button.className = 'primary'
-        button.disabled = true
-        setTimeout(() => (button.disabled = false), REST_MS)
-      }
+      if (opens) button.className = 'primary'
       row.append(button)
     }
     main.replaceChildren(heading, more, row)
+    rest()
   }
 
   /** Opens the app in a tab of its own, which asks for the file; `save` takes its saves back. */

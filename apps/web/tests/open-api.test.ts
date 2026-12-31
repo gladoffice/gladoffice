@@ -88,10 +88,10 @@ async function edit(tab: Tab, content: string) {
 }
 
 /** the site sends report.txt and the person agrees */
-async function sendReport(): Promise<Tab> {
+async function sendReport(name = 'report.txt'): Promise<Tab> {
   history.replaceState(null, '', `/open#from=${SITE}`)
   openPage({ en })
-  site.say({ type: 'open', name: 'report.txt', file: new Blob(['monday']) })
+  site.say({ type: 'open', name, file: new Blob(['monday']) })
   await vi.waitFor(() => expect(button('Open')!.disabled).toBe(false), 3000)
   button('Open')!.click()
   await app.openSent(/[\da-f-]{36}$/.exec(opened!)![0])
@@ -199,6 +199,28 @@ it('an AI does not send to the site', async () => {
   expect(String(onError.mock.calls[0]![0])).toContain('ask the user to save it')
   expect(site.heard.some(({ message }) => message.type === 'save')).toBe(false)
   expect(tab.dirty).toBe(true)
+})
+
+it('only a file that a tab has is said to go back', async () => {
+  const goesBack = () => said().some((text) => text.includes('sends it back'))
+  // a template opens as a new document, which is not the site's file
+  vi.doMock('../src/templates', () => ({
+    fromTemplate: async (file: OfficeFile) => ({ ...file, id: 'new', name: 'deck.txt' }),
+  }))
+  try {
+    expect((await sendReport('deck.potx')).title).toBe('deck.txt')
+  } finally {
+    vi.doUnmock('../src/templates')
+  }
+  expect(goesBack()).toBe(false)
+
+  // a file that cannot be kept does not open
+  document.body.replaceChildren()
+  storage.fail = new Error('storage failed')
+  await sendReport('second.txt')
+  expect(shell.workspace.tabs).toHaveLength(1)
+  expect(said().at(-1)).toContain('storage failed')
+  expect(goesBack()).toBe(false)
 })
 
 it('an address nobody answers opens nothing', async () => {

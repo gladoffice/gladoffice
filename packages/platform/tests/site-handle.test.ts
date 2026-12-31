@@ -44,6 +44,32 @@ it('a sent file is stored without functions and comes back whole', async () => {
   expect(await sent().isSameEntry!(cloudHandle(cloud))).toBe(false)
 })
 
+it('the app’s own platform keeps a sent file, with Google Drive in the build and without', async () => {
+  for (const cloud of [null, { app: '', helper: '', api: '' }]) {
+    raw = new CloningStorage()
+    vi.resetModules()
+    vi.stubGlobal('__GLADOFFICE_CLOUD_STORAGE__', cloud)
+    vi.doMock('../src/storage', async (original) => ({
+      ...(await original<object>()),
+      IndexedDbStorage: class {
+        constructor() {
+          return raw
+        }
+      },
+    }))
+    try {
+      const app = await import('../src/index')
+      const handle = app.siteHandle(site, new File(['monday'], 'report.txt'))
+      const [file] = await app.platform.files.openHandles([handle])
+      expect(text(file)).toBe('monday')
+      expect(await raw.get('handles', file!.id)).toEqual({ id: file!.id, site })
+    } finally {
+      vi.doUnmock('../src/storage')
+      vi.unstubAllGlobals()
+    }
+  }
+})
+
 it('it is never read back, and Save As leaves the site', async () => {
   // the picked file's handle is a plain object here, which a clone refuses
   raw = new MemoryStorage()
