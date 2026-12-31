@@ -132,10 +132,15 @@ it('the standard model does the work when the larger one is absent, unfit or fai
   expect(await run()).toBe('standard')
   expect(tell).toHaveBeenCalledOnce()
   machine.gb = 16
-  larger.mockRejectedValue(new Error('out of memory'))
+  // a job cancelled while it runs is no failure
   const cancelled = new AbortController()
-  cancelled.abort()
-  await expect(run(cancelled.signal)).rejects.toThrow('out of memory')
+  larger.mockImplementationOnce(async () => {
+    cancelled.abort()
+    throw cancelled.signal.reason
+  })
+  await expect(run(cancelled.signal)).rejects.toMatchObject({ name: 'AbortError' })
+  expect(await run()).toBe('larger')
+  larger.mockRejectedValue(new Error('out of memory'))
   expect(await run()).toBe('standard')
   larger.mockClear()
   expect(await run()).toBe('standard')
