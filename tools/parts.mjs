@@ -62,7 +62,7 @@ export function readRepository(root) {
     const declared = Object.keys(ws.json.dependencies ?? {}).filter((name) => names.has(name))
     needs.set(ws.name, new Set([...types.get(ws.name), ...declared]))
   }
-  const files = new Map(workspaces.map((ws) => [ws.dir, []]))
+  const files = new Map(workspaces.map((ws) => [ws.dir, /** @type {string[]} */ ([])]))
   for (const file of trackedFiles(root)) {
     files.get(file.split('/').slice(0, 2).join('/'))?.push(file)
   }
