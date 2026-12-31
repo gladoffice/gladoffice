@@ -783,7 +783,7 @@ Tracks tab, above the tracks`.
   disclosure (aria-expanded); under them the instrument (a select), the level and the pan
   (sliders named Level and Pan, their value in the tooltip). The disclosure opens the
   rest: Move up, Move down, Duplicate, Delete, the Name field, the reverb send, the
-  accompaniment pattern (drum steps, arpeggio speed, lowest note) and the Sound
+  accompaniment pattern (arpeggio speed, lowest note; a drum's steps are in the Drum grid) and the Sound
   parameters; every track starts closed. Tests (`apps/music/tests/ui2.test.ts`): `each
 track is a compact mixer row: name, instrument, level, pan, mute and solo, the rest
 behind Track settings`.
@@ -794,6 +794,20 @@ behind Track settings`.
   as solo is song-wide (Score model, Section mix). A deleted section falls back to Whole
   song. Test (`apps/music/tests/ui2.test.ts`): `Mix for a section sets that section's level
 and mute, one undoable step each`.
+- **Drum grid** (2026-12-31): a disclosure under Mix for (`drumGrid`), closed at first, for a
+  song with an auto drum track (`DrumGrid.svelte`, loaded after the first open). One row per
+  drum track, one button per 16th of the bar, 16 to a line. A press goes loud (1), soft (0.5),
+  off; a hit a style wrote at 0.75 or more counts as loud, any other as soft, and a soft hit is
+  half filled. Each press is one undo step, `setTrackPattern`. With Whole song in Mix for it
+  edits the tracks' own rows, which it does in place of the steps Track settings had; with a
+  section it shows what plays there and writes that section's override, and **↺** (Same as the
+  whole song, `likeWholeSong`) on a row with an override takes it away. A drum silenced in
+  the section is an empty row, and a press lets it play again. A pattern of a single bar
+  (the assistant and the CLI write them) plays over both and is not shown. The grid is one Tab stop: the arrow
+  keys, Home and End move in it, and time runs left to right in every language. Tests
+  (`apps/music/tests/drum-grid.test.ts`): `a press in the drum grid goes loud, soft and
+off, one undo step each`, `with a section in Mix for the grid edits that section alone, and ↺
+takes it back`, `the drum grid is one Tab stop with arrow keys`.
 - **Delete**, **Duplicate**, **Move up** and **Move down** buttons on every track run
   `deleteTrack` (refused for the last track; the status bar says that undo brings it
   back), `duplicateTrack` and `moveTrack`. A grip (⠿) drags a track onto another

@@ -19,7 +19,6 @@
     withComposers,
     instrumentSpecs,
     trackVoice,
-    type DrumPattern,
     type MusicDoc,
     type Track,
   } from '@gladoffice/music-core'
@@ -103,12 +102,6 @@
   const fixed = (value: number, step: number) =>
     step >= 1 ? String(Math.round(value)) : value.toFixed(step >= 0.1 ? 1 : step >= 0.01 ? 2 : 3)
 
-  function toggleStep(track: Track, step: number) {
-    const pattern = track.pattern as DrumPattern
-    const steps = pattern.steps.map((v, i) => (i === step ? (v > 0 ? 0 : 1) : v))
-    apply([{ op: 'setTrackPattern', track: track.id, pattern: { ...pattern, steps } }])
-  }
-
   let newSection = $state('')
   const GENERATED = [
     { generate: 'intro', add: 'addIntro', name: 'intro' },
@@ -186,6 +179,8 @@
 
   /** Mix for: '' is the whole song, else a section's id (Tracks in the panel › Mix for). */
   let mixScope = $state('')
+  /** the drum grid is open */
+  let drums = $state(false)
   const scopeSection = $derived(doc.sections.find((s) => s.id === mixScope) ?? null)
   const levelOf = (track: Track) =>
     scopeSection ? (scopeSection.mix?.[track.id]?.gainDb ?? 0) : track.mix.gainDb
@@ -351,6 +346,17 @@
           ]}
         />
       </div>
+      {#if doc.tracks.some((track) => track.pattern?.role === 'drums')}
+        <button
+          type="button"
+          class="music-disclosure"
+          aria-expanded={drums}
+          onclick={() => (drums = !drums)}>{t('drumGrid')}</button
+        >
+        {#if drums && late.DrumGrid.need(lateFailed)}
+          <late.DrumGrid.component {doc} {strings} {apply} section={scopeSection} />
+        {/if}
+      {/if}
       {#each doc.tracks as track, index (track.id)}
         {@const specs = instrumentSpecs(track)}
         {@const params = trackVoice(track).params}
@@ -612,20 +618,7 @@
                 />
                 <output>{fixed(track.mix.reverbSend, 0.01)}</output>
               </label>
-              {#if track.pattern?.role === 'drums'}
-                <div class="music-steps" role="group" aria-label={t('steps')}>
-                  {#each track.pattern.steps as velocity, step (step)}
-                    <button
-                      type="button"
-                      class="music-step"
-                      class:beat={step % 4 === 0}
-                      aria-pressed={velocity > 0}
-                      title={t('stepN', { n: step + 1 })}
-                      onclick={() => toggleStep(track, step)}
-                    ></button>
-                  {/each}
-                </div>
-              {:else if track.pattern?.role === 'arp'}
+              {#if track.pattern?.role === 'arp'}
                 {@const pattern = track.pattern}
                 <div class="music-field">
                   <span id="{uid}-{track.id}-arp">{t('arpRate')}</span>

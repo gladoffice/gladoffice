@@ -50,6 +50,10 @@ it('music controls meet the desktop hit-area sizes and grow to 44 px on touch', 
     resolve(dirname(fileURLToPath(import.meta.url)), '../src/track-controls.css'),
     'utf8',
   )
+  const drumGrid = readFileSync(
+    resolve(dirname(fileURLToPath(import.meta.url)), '../src/drum-grid.css'),
+    'utf8',
+  )
   const desktop: [string, RegExp, string?][] = [
     ['.music-bar-number', /height: 24px[\s\S]*font: 11px/],
     [
@@ -58,7 +62,7 @@ it('music controls meet the desktop hit-area sizes and grow to 44 px on touch', 
     ],
     ['.music-track-name', /min-height: 24px/],
     ['.music-toggle', /width: 28px[\s\S]*height: 28px/, trackControls],
-    ['.music-step', /height: 24px/],
+    ['.music-step', /height: 24px/, drumGrid],
     ['.music-chip-button', /min-height: 28px/],
     ['.music-chip button', /min-width: 24px[\s\S]*min-height: 24px/],
     ['.music-check', /min-height: 28px/],

@@ -1,0 +1,38 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+.music-steps {
+  display: grid;
+  grid-template-columns: repeat(var(--steps), 1fr);
+  gap: 2px;
+}
+.music-drum-row {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  align-items: center;
+  gap: var(--space-1);
+  margin: var(--space-1) 0;
+  font-size: var(--text-sm);
+}
+.music-drum-row > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+.music-step {
+  height: 24px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--surface);
+  padding: 0;
+}
+.music-step.beat {
+  border-color: var(--border-strong);
+}
+.music-step[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+/* a soft hit fills the lower half */
+.music-step.soft[aria-pressed='true'] {
+  background: linear-gradient(var(--surface) 50%, var(--accent) 50%);
+}
