@@ -82,6 +82,36 @@ describe('shapes that share an id', () => {
     },
   )
 
+  it('a shape without its id, alone or in a group, is changed and deleted as itself', async () => {
+    const bare = (xml: string) => xml.replace(/<p:cNvPr\b[^>]*\/>/, '')
+    const bytes = await deck(
+      bare(box(5, 'One', 100, 100)) +
+        box(6, 'Two', 100, 300) +
+        group(7, 'Group', bare(box(8, 'Three', 100, 500)) + box(9, 'Four', 500, 500)),
+    )
+    const { doc, base } = await open(bytes)
+    const els = doc.pages[0]!.elements
+    els[0]!.x += 30
+    ;(els[2] as GroupElement).children[0]!.x += 30
+    const first = await savePptxOnto(doc, base)
+    expect(slide(first.bytes, 2)).toBe(slide(bytes, 2))
+    const ids = idsOf(slide(first.bytes))
+    expect(ids).toHaveLength(5)
+    expect(new Set(ids).size).toBe(5)
+    const again = (await importPptx(first.bytes)).doc.pages[0]!.elements
+    expect(placed(again)).toEqual(['One 130,100', 'Two 100,300'])
+    expect(placed((again[2] as GroupElement).children)).toEqual(['Three 130,500', 'Four 500,500'])
+
+    const next = { ...first, snapshot: structuredClone(doc) }
+    els.shift()
+    expect(await shown((await savePptxOnto(doc, next)).bytes)).toEqual(['Two 100,300'])
+    const straight = await open(bytes)
+    straight.doc.pages[0]!.elements.shift()
+    expect(await shown((await savePptxOnto(straight.doc, straight.base)).bytes)).toEqual([
+      'Two 100,300',
+    ])
+  })
+
   it('a slide nobody edited keeps its bytes, and an edited one has no shared id left', async () => {
     const bytes = await deck(CAPTIONS)
     const { doc, base } = await open(bytes)

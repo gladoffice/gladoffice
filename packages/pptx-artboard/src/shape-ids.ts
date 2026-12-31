@@ -13,6 +13,12 @@ import {
  * a markup-compatibility block. An OLE object's preview is no shape of the slide. */
 const TOKENS =
   /<!--[\s\S]*?-->|<p:oleObj\b[^>]*\/>|<p:oleObj\b[\s\S]*?<\/p:oleObj>|<(\/?)mc:AlternateContent\b[^>]*>|(<(?:p|p14):cNvPr(?:\s+[\w:]+\s*=\s*(?:"[^"]*"|'[^']*'))*?\s+id\s*=\s*["'])(\d+)/g
+/** and the shape of a damaged deck that has no `p:cNvPr`, by the start of what should hold it */
+const LABELS = new RegExp(
+  TOKENS.source +
+    String.raw`|<p:nv(?:Sp|Pic|GraphicFrame|CxnSp|GrpSp)Pr\s*>(?!(?:\s|<!--[\s\S]*?-->)*<p:cNvPr\b)`,
+  'g',
+)
 /** the largest shape id PowerPoint opens without a repair */
 const MAX_ID = 0x7fffffff
 
@@ -39,7 +45,8 @@ export function renumbered(slide: Slide, xml: string): { xml: string; now: Map<n
 /**
  * Gives every shape of `slide` whose id an earlier one has an id of its own, in document order:
  * import and save find a shape by its id, and so agree on which it is. The first keeps the id,
- * which animations, connectors and comments name. True when an id changed.
+ * which animations, connectors and comments name; a shape without a `p:cNvPr` gets one. True when
+ * an id changed.
  */
 function separateIds(slide: Slide): boolean {
   const seen = new Set<number>()
@@ -62,8 +69,12 @@ function separateIds(slide: Slide): boolean {
     let depth = 0
     const inBlock = new Map<number, number>()
     anchor.originalXml = anchor.originalXml.replace(
-      TOKENS,
+      LABELS,
       (token, close?: string, head?: string, digits?: string) => {
+        if (token.startsWith('<p:nv')) {
+          changed = true
+          return `${token}<p:cNvPr id="${free()}" name=""/>`
+        }
         if (close !== undefined) {
           depth += close ? -1 : 1
           if (!depth) inBlock.clear()

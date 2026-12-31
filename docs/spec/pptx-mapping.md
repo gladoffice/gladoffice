@@ -960,7 +960,9 @@ a layout cannot keep, or whose change it cannot take, is in the notice`.
   Import and save then see each with an id of its own (`shape-ids.ts`): the first in document
   order keeps it, since animations, connectors and comments name that one; each other gets a
   free id, children of groups too, and so on masters and layouts. The two branches of a
-  markup-compatibility block are one shape. On an edited slide the first shape with a given
+  markup-compatibility block are one shape. A shape of a damaged deck without its `p:cNvPr` gets
+  one, with a free id (`a shape without its id, alone or in a group, is changed and deleted as
+itself`). On an edited slide the first shape with a given
   `a16:creationId` keeps it and each other shape with it gets a fresh GUID
   (`a group and its child keep separate creation ids after an edit`, `save-in-place.test.ts`).
   The save writes the new ids only on a slide that
