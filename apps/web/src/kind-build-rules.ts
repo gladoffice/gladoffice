@@ -594,6 +594,10 @@ export const docsLikely: AfterOpenRule[] = [
     module: /\/packages\/ui\/src\/svelte\/UnitBox\.svelte$/,
     why: "the pt inside the Home tab's font size (FontGroup.svelte), drawn once it is in",
   },
+  {
+    module: /\/apps\/docs\/src\/web-svelte\/PasteOptions\.svelte$/,
+    why: 'Paste Options beside pasted text (docs-dialogs.ts); a paste before it is in shows none',
+  },
 ]
 
 /** Docs' parts loaded on first use and kept offline (`onUseAfterOpen`) */
