@@ -60,6 +60,8 @@ gladoffice convert report.docx --to md                      # GFM; images are dr
 gladoffice convert report.docx --to zip                     # its pages as PNGs, in a local Chrome
 gladoffice convert report.docx --to dotx                    # a Word template; .docm to .dotm, .potm and .ppsm to .pptm keep the macros
 gladoffice convert poster.glad --to pdf|png|jpg             # the app's own exports in a local Chrome; also deck.pptx
+gladoffice convert flyer.glad --to pdf --marks               # for a print shop: 3 mm bleed, crop marks and fold marks
+gladoffice convert *.pdf --recipe stamp.recipe.json --out out/  # the steps and format of a recipe saved in Batch convert; without files: check it
 gladoffice convert deck.pptx --to png --out shots --scale 1  # a file per page (<stem>-NN.png); --quality 1-100 for jpg (default 92; picture conversions 90)
 gladoffice convert talk.glad --to pptx                       # a deck or design as PowerPoint, as the Export dialog writes it
 gladoffice convert deck.pptx --to png --pages 2-4 --transparent  # only those pages, no background
