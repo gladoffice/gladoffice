@@ -59,6 +59,7 @@ export async function mountEditor(
     keyTarget: container,
     host: {
       request: (command) => context.request?.(command),
+      imported: () => imported(),
       onBusy: (message) => context.onBusy?.(message),
       exportFile: (file) =>
         context.exportFile({

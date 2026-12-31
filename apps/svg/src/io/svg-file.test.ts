@@ -6,6 +6,7 @@ import { createDefaultProject, createRect } from '../model/factories'
 import { MAX_LEVELS } from '../model/levels'
 import type { Project } from '../model/types'
 import {
+  drawingFromMarkup,
   GLADOFFICE_SVG_NAMESPACE,
   readSvgFile,
   readSvgFileInSlices,
@@ -40,6 +41,20 @@ describe('SVG file format', () => {
     const { project, warnings } = readSvgFile(text, 'logo.svg')
     expect(Object.values(project.nodes).map((node) => node.type)).toEqual(['rect'])
     expect(warnings).toEqual([])
+  })
+
+  it('a drawing copied out of a web page with xlink links it does not declare opens', () => {
+    const body =
+      '<defs><path id="p" d="M0 0H10V10Z"/></defs><use xlink:href="#p"/><rect width="8" height="4"/></svg>'
+    for (const root of ['<svg>', '<svg xmlns="http://www.w3.org/2000/svg">']) {
+      const { project } = readSvgFile(root + body, 'logo.svg')
+      expect(Object.values(project.nodes).some((node) => node.type === 'rect')).toBe(true)
+      const saved = serializeSvgFile(project)
+      expect(readSvgFile(saved, 'logo.svg').fromMetadata).toBe(true)
+      expect(Object.keys(drawingFromMarkup(root + body, 'Logo').project.nodes)).toHaveLength(
+        Object.keys(project.nodes).length,
+      )
+    }
   })
 
   it('writes the model as metadata text that needs no XML escaping', () => {

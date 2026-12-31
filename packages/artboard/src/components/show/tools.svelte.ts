@@ -24,11 +24,16 @@ const LETTERS: Record<string, ShowMove> = {
 /** with Ctrl or ⌘ */
 const TOOLS: Record<string, ShowTool> = { a: 'arrow', p: 'pen', i: 'highlighter', l: 'laser' }
 
+/** Enter or Space on a focused button is the button's, not the show's */
+export const pressesButton = (e: KeyboardEvent): boolean =>
+  (e.key === 'Enter' || e.key === ' ') && !!(e.target as Element | null)?.closest?.('button')
+
 /**
  * PowerPoint's keys that move through a show, also in presenter view; null for others.
  */
 export function showMove(e: KeyboardEvent): ShowMove | null {
   const { key } = e
+  if (pressesButton(e)) return null
   if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(key)) return 'next'
   if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(key)) return 'previous'
   const letter = !(e.ctrlKey || e.metaKey || e.altKey) && LETTERS[letterKey(e)]

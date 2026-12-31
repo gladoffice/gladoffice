@@ -132,7 +132,8 @@ A save with problems is not sent: the first one gets the focus, and "{n} fields 
 
 **Accessibility.** Everything works with the keyboard: Ctrl+S or ⌘S saves, Escape closes a dialog, list
 items move with their buttons (no drag alone). Each input has its label; problems are tied to it with
-`aria-describedby` and announced once. The list is a table with `aria-sort`. Focus goes to the heading
+`aria-describedby`, also one that comes later, and announced once. A number box with something that is no number says so and is
+never saved as empty. The list is a table with `aria-sort`. Focus goes to the heading
 of a view that opens and returns to the row that was left. Both themes.
 
 **Phone.** Under 700 px the content list is a menu above the table, the table shows title and date, the
@@ -201,6 +202,11 @@ whole body is one source block.
 The article alone holds source blocks: a quote or a list does not take one in, since the writer has no form for it.
 A picture alone in its paragraph comes from the parser without the paragraph and gets one for the editor.
 `writeRichText` refuses a source inside of another block; it never answers an empty text for one.
+A source block that is cut or copied is one again where it is pasted, and one that is dragged where it is dropped. The browser
+tells a new selection late, so the editor reads it first: with an old, empty one the browser would copy the block's label instead.
+
+Each block of the article has the direction of its own text (`dir="auto"`, not in the file), so the bullets, the quote bar and the
+columns of a left-to-right text are at its left in a right-to-left app, and the other way round.
 
 ## 5. Files
 
@@ -213,7 +219,7 @@ case, gets `-2`. A picture goes into the library's `input` and is written with i
 
 `list.ts`. Search wants every word, in the title, the file's name and the configuration's search fields,
 without regard to case or accents. Titles are sorted as people count (9 before 10); entries without a value
-are last in both directions.
+are last in both directions. A text is parsed once, not again after each hundred that come or after a save.
 
 ## 7. GitHub
 
@@ -263,7 +269,8 @@ works over a `ContentStore` (`store.ts`): in the web app and the CLI `githubStor
 - The session's guard (`publishMayReach`) lets requests out only while a call is served, to Publish's paths at
   GitHub and to `/graphql`. That one address can change everything the token reaches, so only a `POST` whose
   text is a `query` passes; a `mutation` is refused, and so is a body the guard cannot read.
-- Forget token, Clear all data and a page that is loaded anew close what is open; Work fully offline ends the
+- Forget token, Clear all data and a page that is loaded anew close what is open. A website that is still on the
+  screen opens its repository again with its next call, with the token that is kept then; without one the page asks for it. Work fully offline ends the
   requests that run and refuses the next.
 
 ## 8. Preview
@@ -284,8 +291,15 @@ pause.
 `draftsOf` (`drafts.ts`). What is typed is kept in the browser (IndexedDB `gladoffice-content-v1`) by
 repository, branch and file, or by the collection (and the entry it is a copy of) for a new entry, once nothing was typed for a second and
 when the page is hidden. It holds the text it began from, git's name of it and the pictures that were added,
-and a save removes it. A rename takes the entry's drafts along. Export settings leaves drafts out. A draft opens again with "You have a draft from
-{time}." · "Discard". One whose file changed since opens as a conflict.
+and a save removes it. Export settings leaves drafts out. A draft opens again with "You have a draft from
+{time}." · "Discard". One whose file changed since opens as a conflict. Discard shows the file as it is on GitHub
+now, not the one the draft began from.
+
+A rename takes along the drafts of the entry, those of a language that has no file yet, and those of new entries that
+are a copy of it. The list marks the first two; the draft of a copy opens with "Duplicate".
+
+A new entry's draft belongs to the browser tab that opened it, until that tab closes (a Web Lock): a new entry in another tab gets a
+draft of its own. "New entry" takes up a draft that no other tab has before it begins an empty one.
 A version left for the one on GitHub is a draft of its own, which no typing, save or later conflict writes
 over: the notice "The version on GitHub is here now." has "Undo", and above the form it stays as "You have a
 draft from {time}." · "Undo" · "Discard" until one of them is pressed or the entry is deleted. Undo sets what
@@ -297,10 +311,10 @@ Drafts are of this device; the `draft` field of an article is the site's own mar
 `gladoffice content` (`packages/cli/src/commands/content-run.ts`), over the same core, with the token of
 `GITHUB_TOKEN` as `publish --github` has it, and `--branch`:
 
-- `list <owner/repository>`: the collections and files with their fields; with `--collection <name>` its
+- `list <owner/name>`: the collections and files with their fields; with `--collection <name>` its
   entries, in the order the configuration gives, and with `--search` only those that have the words.
-- `read <owner/repository> <path>`: the file as it is; `--json` adds its values and `sha`, git's name of it.
-- `write <owner/repository> [<path>] --values <file|->`: JSON with the fields to change. A field left out
+- `read <owner/name> <path>`: the file as it is; `--json` adds its values and `sha`, git's name of it.
+- `write <owner/name> [<path>] --values <file|->`: JSON with the fields to change. A field left out
   stays, `null` takes it away, `body` is the text below the front matter; a file that is a list takes the
   whole list. Without a path, `--collection` names the new entry. It is checked as in 3, and a
   field no one knows, a read-only one or one of another kind is refused. `--base <sha>` refuses a file that
@@ -371,6 +385,7 @@ It has no deletion, rename or upload yet. No MCP tool: that list is at its cap.
 - `a list has titles, and the file’s name for what cannot be read or is not here yet`
 - `a search finds every word, without accents, in titles, names and the searched fields`
 - `rows are ordered by title as people count, or by a field with the empty ones last`
+- `a text is parsed once, and again when it changed`
 
 `repository.test.ts`:
 
@@ -405,6 +420,7 @@ It has no deletion, rename or upload yet. No MCP tool: that list is at its cap.
 - `a conflict reaches the page with the text that is there`
 - `what the page may not ask is refused, and offline nothing leaves`
 - `a call that waits to try again sends nothing once the network is switched off` (and once `the token is forgotten`)
+- `a website that was open asks for a token after Forget token, and goes on with another one`
 
 `apps/desktop/electron/policy.test.ts`: `GraphQL is reached for queries alone, while a call for content is
 served`.
@@ -445,11 +461,20 @@ served`.
 - `a repository that was renamed on GitHub opens once`
 - `a list is read again when it opens`
 - `a website whose first content is a single file shows it`
+- `Discard of a draft whose file changed shows the file of now`
+- `a new entry in another tab has a draft of its own, and is found again once that tab is closed`
+- `a new entry that was saved is still open after another token was given`
+- `the drafts of a language without a file and of a duplicate go along with a rename`
+- `a number box with something else in it is not saved as empty`
+- `a problem is tied to its date and to its rich text`
 
 `apps/web/tests/components/content-visual.test.ts`, on articles with every kind of block:
 
 - `an edit of the first paragraph leaves every other block as the file has it`
 - `a command over any blocks gives a document that can be written, with its sources`
+- `a source block that is cut and pasted stays one`
+- `whatever is pasted can be written`
+- `each block has the direction of its text, and the file does not say so`
 
 `packages/artboard/src/publish/github.test.ts`, `a failure opens the option it asks for`: the link
 "Edit articles…" has the repository and the branch.
@@ -458,3 +483,4 @@ served`.
 
 - `an article is written with a picture and saved as one commit`
 - `the content manager works with the keyboard and at phone width`
+- `a source block is cut, copied and dragged whole, however new the selection is`

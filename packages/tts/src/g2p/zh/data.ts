@@ -12,7 +12,7 @@ export type Syllable = string
 
 export interface ZhData {
   /** jieba: word frequencies, every prefix of a word present with 0 (jieba's FREQ) */
-  freq: Map<string, number>
+  freq: Pick<Map<string, number>, 'get' | 'has'>
   /** jieba: the sum of all frequencies */
   logTotal: number
   /** jieba: part-of-speech tags */

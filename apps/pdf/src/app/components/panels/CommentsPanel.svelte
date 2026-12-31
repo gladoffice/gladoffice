@@ -32,6 +32,7 @@
   const selected = $derived(annotation.current.selected);
   let replyTo = $state.raw<typeof selected>(null);
   let draft = $state('');
+  let sending: typeof selected = null;
   let editing = $state.raw<typeof selected>(null);
   const groups = $derived.by(() => {
     const { doc, pages, pageRevisions } = document.current;
@@ -54,11 +55,23 @@
   }
   async function submitReply(pageIndex: number, a: AnnotationInfo, keyboard: boolean) {
     const text = draft.trim();
+    const to = replyTo;
+    if (text) {
+      if (sending === to) return;
+      sending = to;
+      const written = await annotationActions.reply(pageIndex, a.index, text);
+      if (sending === to) sending = null;
+      // the text stays until the PDF has it, and one that is typed since stays too
+      if (!written && !draft.trim()) [replyTo, draft] = [to, text];
+      if (!written || replyTo !== to || draft.trim() !== text) return;
+    }
+    // the focus may have gone elsewhere since
+    const active = panel?.ownerDocument.activeElement;
+    const inForm = !!active?.closest('.reply-form');
     replyTo = null;
     draft = '';
     // after a mouse press a later Space must run nothing
-    if (keyboard) await backTo(pageIndex, a.index, '.reply-link');
-    if (text) await annotationActions.reply(pageIndex, a.index, text);
+    if (keyboard && inForm) await backTo(pageIndex, a.index, '.reply-link');
   }
 </script>
 

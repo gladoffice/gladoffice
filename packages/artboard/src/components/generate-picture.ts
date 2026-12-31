@@ -4,7 +4,6 @@
 import { askPicture } from '@gladoffice/ai-web/picture-dialog'
 import { importImageFile } from '../export/images'
 import { t } from '../i18n'
-import { locale } from '../i18n/locale.svelte'
 import { generatedElement, takeGenerated } from '../media/generate-picture'
 import { shownPicture } from '../media/shown-picture'
 import { editor, findElement } from '../store/editorStore.svelte'
@@ -16,7 +15,6 @@ export async function generatePicture(id?: string): Promise<void> {
   const from = startedHere()
   const frame = id ? findElement(editor.page, id) : undefined
   const made = await askPicture({
-    lang: locale.current,
     ...(frame ? { aspect: frame.width / frame.height } : {}),
     ...(frame?.type === 'image' && frame.src ? { image: () => shownPicture(frame) } : {}),
   })

@@ -240,6 +240,10 @@ never saves its prompt as text, to .pptx or .glad` (`packages/pptx-artboard`).
   nothing selected, it goes to the slide's first placeholder; a slide without placeholders,
   and a table cell being edited, ignore it. On a Mac ⌘Return starts the show instead (below), except while a text box
   is edited, where ⌘Return (or Control+Return) moves to the next placeholder as above.
+  A press in the box of the text being edited, beside its lines (the second press of a
+  double-click on a placeholder), leaves the keyboard focus in the text: `a press beside the
+lines of the text being edited keeps the focus in it` (`canvas-gestures.test.ts`), `a
+double-click on a placeholder leaves the text the keys` (`e2e/web/slides-layouts.spec.ts`).
   Acceptance: `Ctrl+Enter moves to the next placeholder and adds a slide after the last`
   (`packages/artboard/src/components/actions.test.ts`), `Ctrl+Enter moves to the next
 placeholder, then to a new slide`, `Ctrl+Enter on a selected placeholder enters the next

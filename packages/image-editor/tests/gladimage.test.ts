@@ -295,6 +295,26 @@ it('an unknown field is ignored, and a save keeps it on the picture, its Info an
   expect(dec(unpackGladImage(copy).get('image.json')!)).not.toContain('sparkle')
 })
 
+it('an author listed twice, once as author in words, keeps the unknown field of each', () => {
+  const authors = [
+    { name: 'Sam', role: 'author', page: 1 },
+    { name: 'Sam', role: 'editor', page: 2 },
+  ]
+  const opened = edited((m) => (m.info = { title: 'Harbour', authors }))
+  const { width, height, layers, info } = readGladImage(opened)
+  const zip = packGladImage(
+    gladImageEntries({ width, height, layers, info: { ...info, title: 'Pier' } }),
+  )
+  const saved = unpackGladImage(carried(zip, packGladImage(opened)))
+  expect(JSON.parse(dec(saved.get('image.json')!)).info).toEqual({
+    title: 'Pier',
+    authors: [
+      { name: 'Sam', page: 1 },
+      { name: 'Sam', role: 'editor', page: 2 },
+    ],
+  })
+})
+
 it('a folder of a newer version owns nothing, so no save writes over or removes its files', async () => {
   const owned = (files: Map<string, Uint8Array>) =>
     gladimageFolderFormat.listedEntries(listingOf(files))
