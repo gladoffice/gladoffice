@@ -9,7 +9,7 @@ licence and is not part of this.
 
 ## What the user does
 
-Chooses the instrument **Robot singer** (`singer`, family Synth, MIDI 40-84) for a notes track. The
+Chooses the instrument **Robot singer** (`singer`, family Synth, MIDI 36-76) for a notes track. The
 track then sings its words: the score's default lyric version, the same words the score shows. There
 is no other control: words are written, imported and switched as before, and playback, every audio
 export, stems, the CLI and MCP render the same voice. Nothing is stored but the preset's name and its
@@ -75,8 +75,9 @@ high "ee" is as loud as a low "ah".
 
 Both singers are one code path: what differs is a singer's `Body` and the defaults of the parameters.
 The high one has the women's averages of the same table, other sounds by their mean ratio to the men's
-(1.138, 1.174, 1.167), higher upper resonances, wider bandwidths, and a first harmonic 5 dB stronger, which
-makes the glottal pulse softer.
+(1.138, 1.174, 1.167), higher upper resonances and wider bandwidths. The low one is a baritone: his `tone`
+of 0.94 makes the mouth and throat a little bigger than the average man's. A first harmonic stronger than a
+sawtooth's (5 dB for her, 3.5 dB for him) makes the glottal pulse softer and fuller.
 
 Size budget: 1,300 source lines without the data, a quarter of them the letter tables. No first open loads the words' part: it is in the
 render Worker.

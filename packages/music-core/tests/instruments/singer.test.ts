@@ -51,9 +51,9 @@ function band(x: Float64Array, hz: number, from: number, to: number, q = 4): num
 }
 
 it("the singer's vowels have their resonances where the table says", () => {
-  // the mouth of a singer an octave below middle C is the table's own
+  // the mouth of a singer an octave below middle C is the table's own at tone 1
   for (const held of ['IY', 'AA', 'UW', 'EH'] as const) {
-    const x = phrase(vowel(held, 41), { breath: 0 })
+    const x = phrase(vowel(held, 41), { breath: 0, tone: 1 })
     const [, f2] = phoneOf(held).f
     const at = band(x, f2, 0.3, 0.9, 8)
     expect(at, held).toBeGreaterThan(band(x, f2 * 1.3, 0.3, 0.9, 8))
@@ -72,7 +72,7 @@ it("the high singer's vowels have a woman's resonances and a softer pulse", () =
   }
   const first = (x: Float64Array) => band(x, 220, 0.3, 0.9, 12) / band(x, 440, 0.3, 0.9, 12)
   const his = phrase(vowel('AA', 57), { breath: 0 })
-  expect(first(high('AA', 57))).toBeGreaterThan(1.4 * first(his))
+  expect(first(high('AA', 57))).toBeGreaterThan(1.1 * first(his))
 })
 
 it('the singer keeps every note of a phrase in tune', () => {
