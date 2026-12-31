@@ -42,7 +42,7 @@
       ]
     },
     {
-      "h2": "Suivre un classeur dans git",
+      "h2": "Suivre l’image dans git",
       "paragraphs": [
         "Enregistrer sous propose **Dossier d’image GladOffice avec calques (.gladimage)** là où le navigateur peut écrire des dossiers\u00a0: Chrome, Edge et l’application de bureau. Un enregistrement n’écrit alors que les calques modifiés, et une comparaison dans git nomme le calque qui a été modifié."
       ]
@@ -75,7 +75,7 @@
       },
       {
         "label": "PNG",
-        "cells": ["Aucune", "Partout", "L’image finie"]
+        "cells": ["Aucun", "Partout", "L’image finie"]
       }
     ]
   },

@@ -126,7 +126,7 @@
           "text": "Une fenêtre affiche le prompt. Vous pouvez le modifier et le recopier avec **Copier à nouveau**. La fenêtre se ferme après 5 secondes, sauf si vous la survolez ou y saisissez du texte. Si la copie échoue, la fenêtre le signale et reste ouverte."
         },
         {
-          "text": "Votre outil d’IA a besoin du connecteur GladOffice, configuré avec `npx gladoffice setup`, et l’onglet GladOffice doit rester ouvert\u00a0; si l’outil ne parvient pas à atteindre l’onglet, le prompt lui demande de vous expliquer comment vous connecter. Les commandes qui s’adressent directement à un fournisseur, comme Vérifier l’orthographe et Générer le code sémantique, sont masquées avec ce fournisseur, comme avec un agent local. L’application mobile ne le propose pas."
+          "text": "Votre outil d’IA a besoin du connecteur GladOffice, configuré avec `npx gladoffice setup`, et l’onglet GladOffice doit rester ouvert\u00a0; si l’outil ne parvient pas à atteindre l’onglet, le prompt lui demande de vous expliquer comment vous connecter. Les commandes qui s’adressent directement à un fournisseur, comme Vérifier l’orthographe et Générer du code sémantique, sont masquées avec ce fournisseur, comme avec un agent local. L’application mobile ne le propose pas."
         }
       ]
     },
