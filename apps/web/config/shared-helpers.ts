@@ -634,23 +634,26 @@ export const imageOnUse =
   /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|large-view|rest-layers|inert-except|modal-answer|on-use)|packs\/on-use|frame-reach|key-sections|layer-rows|paste|cutout|brush\/(?:preview|choice|begin))\.ts$|(?:editor\/LayersColumn|LayerName|formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
 
 /**
- * The stroke engine and the small mask and shape helpers that the image ops of a batch recipe and
+ * The stroke engine, its dabs, Patch and the small mask and shape helpers that the image ops of a batch recipe and
  * of the agent take without the editor: a chunk beside `long-actions`, which imports it. In
  * `long-actions` they made that chunk, and the editor's own code behind it, theirs, so Rollup cut
  * the editor's first open in two (3 KB Brotli). For the same reason `size/upscale.ts` is in
  * `image-size` and not with its menu command in `upscale`.
  */
 export const imagePaint =
-  /\/packages\/image-editor\/src\/(?:selection-shapes|align-offset|shape\/drop-source|stroke|brush\/(?:media|presets|fields|bristles|grain|ink|random|wet))\.ts$/
+  /\/packages\/image-editor\/src\/(?:selection-shapes|align-offset|shape\/drop-source|stroke|clone|patch|pixel\/stroke|tools\/(?:retouch\/(?:clone-paint|dabs)|paint\/filters)|brush\/(?:ids|curve|media|presets|fields|bristles|grain|ink|random|wet))\.ts$/
 
 /**
  * A layer's pixels outside the canvas, a layer at rest (`rest.ts`), and the document's steps that later parts take
  * (`doc-steps.ts`): a chunk of their own beside `long-actions`, which imports it:
  * the codec, the sizes and the texts import it too, and Batch convert, PDF and XPS reach those
  * without the editor. In `long-actions` it made that chunk theirs, so Rollup cut the editor's
- * first open in two (2 KB Brotli).
+ * first open in two (2 KB Brotli). What composites the layers (their model, styles and blend
+ * modes, the adjustments' maths and registry), which every picture with layers loads beside it,
+ * joins it: 19.5 KB instead of 21.7 KB in 8 chunks.
  */
-export const imageOutside = /\/packages\/image-editor\/src\/(?:outside|doc-steps|rest|whole)\.ts$/
+export const imageOutside =
+  /\/packages\/image-editor\/src\/(?:outside|doc-steps|rest|whole|layers\/(?:composite|mask-value|model|native-blend|several|style)|adjust\/(?:auto|maps|maths|registry|[\w-]+\.adjustment)|filters\/blur)\.ts$/
 
 /**
  * The picture document as the editor's first open and a batch recipe on the Convert page both
@@ -667,7 +670,7 @@ export const imageText =
 
 /** What changes a picture's size, frame or angle: ONE chunk (5 KB instead of 7 KB in 7). */
 export const imageSize =
-  /\/packages\/image-editor\/src\/(?:size\/(?:canvas|fit|map-texts|reframe|resize|scale-sources|turn|upscale)|rotate\/angle|text\/affine|tools\/select\/crop-frame)\.ts$/
+  /\/packages\/image-editor\/src\/(?:fit-into|size\/(?:canvas|fit|map-texts|reframe|resize|scale-sources|turn|upscale)|rotate\/angle|text\/affine|tools\/select\/crop-frame)\.ts$/
 
 /**
  * The image editor's pixel filters (`src/filters/<name>.ts`, 0.3 to 1.4 KB Brotli each) as ONE
@@ -692,27 +695,32 @@ export const imageAdjust =
  * `image-dialogs` (4.6 KB instead of 6.4 KB in 5). Apart from `image-adjust`, which the
  * adjustments' registry can load without the editor: together they made the editor's own code
  * theirs, so Rollup cut its first open in two (4 KB Brotli). Not the look dialog, which imports
- * `looks/open.ts`, which loads it.
+ * `looks/open.ts`, which loads it. The Text tool's box, options and warp preview join them
+ * (11.6 KB instead of 13.5 KB in 6): the same fields, over the same text layers.
  */
 export const imageDialogs =
-  /\/packages\/image-editor\/src\/(?:size\/(?:CanvasSize|ImageSize)|rotate\/RotateAngle|text\/WarpText|layers\/LayerStyle)\.svelte(?:\?|$)/
+  /\/packages\/image-editor\/src\/(?:size\/(?:CanvasSize|ImageSize)|rotate\/RotateAngle|text\/(?:FontButton|TextBox|TextOptions|TextToolOptions|WarpText)|layers\/LayerStyle)\.svelte(?:\?|$)|\/packages\/image-editor\/src\/(?:editor\/text-box|text\/(?:editing|warp-preview)\.svelte)\.ts$/
 
 /**
  * The image editor's small tools, panels and dialogs that only the opened editor loads, in FOUR
- * chunks by what is used together, each on its first use: the painting, retouching, shape and pen
- * tools (`image-tools`), the selections, Crop, Liquify and Mesh Warp (`image-select`), the Layers
- * and History panels (`image-panels`), the filter and look dialogs (`image-looks`). 29 KB Brotli
- * instead of 41 KB in 35 chunks, and later tools of a group open at once. A module a batch recipe or the
+ * chunks by what is used together: the bars, menu rows and handles the editor fetches right after
+ * its first open (`image-bars`), and on first use the tools with their options (`image-tools`), the
+ * Layers and History panels (`image-panels`), the filter and look dialogs (`image-looks`). About
+ * 44 KB Brotli instead of 61 KB in 46 chunks, and later tools open at once. A module a batch recipe or the
  * agent takes without the editor (`select2/grow.ts`, `retouch/dabs.ts`, `looks/looks.ts`…) joins
  * none of them, for the reason `imagePaint` gives.
  */
 export const imageUseChunks: [name: string, modules: RegExp][] = [
   [
-    'image-tools',
-    /\/packages\/image-editor\/src\/(?:tools\/(?:(?:bucket|focus|gradient|shapes|tone)\.svelte|heal|pen|spot-heal|stamp|paint\/dab|pen\/state\.svelte|retouch\/clone-brush\.svelte)\.ts$|tools\/(?:paint\/(?:Bucket|Dab|Gradient|Shape)Options|pen\/PenOptions|retouch\/RetouchOptions|ai-fill\/AiFillOption)\.svelte(?:\?|$)|pixel\/(?:options|pencil\.svelte)\.ts$|pixel\/(?:PencilOptions|PixelOption)\.svelte(?:\?|$))/,
+    'image-bars',
+    /\/packages\/image-editor\/src\/(?:(?:editor\/(?:FeatherRow|ToolOptions|ZoomBar)|pixel\/GridButton)\.svelte(?:\?|$)|(?:editor\/(?:align|brush-cursor|menu-rows|move-handles|move-live|several)|rotate\/(?:angle-icon|row))\.ts$)/,
   ],
   [
-    'image-select',
+    'image-tools',
+    /\/packages\/image-editor\/src\/(?:tools\/(?:(?:bucket|focus|gradient|shapes|tone)\.svelte|heal|pen|spot-heal|stamp|paint\/dab|pen\/state\.svelte|retouch\/clone-brush\.svelte)\.ts$|tools\/(?:paint\/(?:Bucket|Dab|Gradient|Shape)Options|pen\/PenOptions|retouch\/RetouchOptions|ai-fill\/AiFillOption)\.svelte(?:\?|$)|tools\/select\/outline\.ts$|pixel\/(?:mode|options|pencil\.svelte)\.ts$|pixel\/(?:PencilOptions|PixelOption)\.svelte(?:\?|$))/,
+  ],
+  [
+    'image-tools',
     /\/packages\/image-editor\/src\/(?:tools\/(?:crop\.svelte|ellipse|magnetic|polygon-lasso|quick-select|select\/magnetic-options\.svelte|select2\/(?:options\.svelte|subject))\.ts$|tools\/(?:select\/(?:CropOptions|Hint|MagneticOptions)|select2\/QuickSelectOptions)\.svelte(?:\?|$)|warp\/(?:liquify\.svelte|mesh)\.ts$|warp\/(?:FingerOption|LiquifyOptions|MeshOptions)\.svelte(?:\?|$))/,
   ],
   [
