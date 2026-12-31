@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
+import { sampleTrack } from '../engine/sample'
 import { createPath, createRect } from '../model/factories'
 import type { AnimTrack, Project, SceneNode } from '../model/types'
 import { exportAnimatedSvg } from './animated-svg-export'
@@ -140,13 +141,46 @@ describe('exportAnimatedSvg', () => {
       { loop: false },
     )
     expect(exported).toMatch(
-      /49\.99%\{opacity:1;[^}]*\}50%\{opacity:0\.2;[^}]*\}100%\{opacity:0\.6;/,
+      /[^.]50%\{opacity:1;[^}]*\}50\.01%\{opacity:0\.2;[^}]*\}100%\{opacity:0\.6;/,
     )
     expect(exported).toMatch(
-      /49\.99%\{transform:translate\(10px, 0px\)[^}]*\}50%\{transform:translate\(20px, 0px\)/,
+      /[^.]50%\{transform:translate\(10px, 0px\)[^}]*\}50\.01%\{transform:translate\(20px, 0px\)/,
     )
-    expect(exported).toContain('keyTimes="0;0.4999;0.5;1"')
+    expect(exported).toContain('keyTimes="0;0.5;0.5001;1"')
     expect(exported).toContain('values="M0 0 L1 1;M0 0 L2 2;M0 0 L3 3;M0 0 L4 4"')
+  })
+
+  it('at the time of a jump the animated SVG shows the value the canvas shows', () => {
+    const keys = (times: number[]) =>
+      track(
+        'o',
+        'shape',
+        'opacity',
+        times.map((time, index) => ({
+          id: `k${index}`,
+          time,
+          value: [1, 0.8, 0.5, 0.2][index]!,
+          easing: { kind: 'linear' },
+        })),
+      )
+    for (const times of [
+      [0, 500, 500, 1000],
+      [0, 500, 500, 500],
+      [0, 0, 500, 1000],
+      [500, 500, 500, 500],
+      [0, 500, 1000, 1000],
+    ]) {
+      const opacity = keys(times)
+      const exported = exportAnimatedSvg(
+        projectWithTracks([createPath({ id: 'shape', name: 'Shape', d: 'M0 0 L1 1' })], [opacity]),
+        { loop: false },
+      )
+      for (const time of times)
+        expect(
+          new RegExp(`[{}]${time / 10}%\\{opacity:([\\d.]+);`).exec(exported)?.[1],
+          `${times} at ${time}`,
+        ).toBe(String(sampleTrack(opacity, time)))
+    }
   })
 
   it('uses spline SMIL for compatible path data and honors loop versus one-shot export', () => {

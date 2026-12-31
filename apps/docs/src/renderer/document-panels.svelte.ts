@@ -7,6 +7,7 @@ import type { DocsEditQueueItem } from '@gladoffice/docs-core/ai/edit-queue'
 import type { LayoutFields } from '@gladoffice/docs-core/layout-fields'
 import { docHasCjk, docLineFactor } from './doc-style-css'
 import { DOC_CSS_COMMITTED_EVENT } from '@gladoffice/docs-core/editor/cjk-punct-shrink'
+import { setSmartArtTheme } from '@gladoffice/docs-core/editor/smartart-pick'
 import type { DocStats } from './view-controls'
 import type { FieldRange } from '@gladoffice/docs-core/editor/field-codes'
 import type { ContextMenuState } from './context-menu-props'
@@ -186,6 +187,11 @@ export function createDocumentPanels(st: DocumentState, late: DocumentPanelsLate
       // stylesheet is in the DOM (setContent measured against the previous one)
       document.dispatchEvent(new Event(DOC_CSS_COMMITTED_EVENT))
     })
+  })
+
+  $effect(() => {
+    const { themeColors, themeColorsDirty } = panes
+    untrack(() => void setSmartArtTheme(late.editor, themeColors, themeColorsDirty))
   })
 
   let stats = $state.raw<DocStats | null>(null)

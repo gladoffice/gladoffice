@@ -433,6 +433,13 @@ relative reference as the active cell reads it`).
     MODE rejects text literals (`excel_saved_mode_text`). [DATE](https://support.microsoft.com/en-us/excel/functions/date-function)
     adds 1900 to years from 0 through 1899 (`excel_short_years`).
   - Headless AGGREGATE applies options 0–7 to plain references for functions 1–19 (`excel_range_aggregate`, `excel_range_options`, `excel_aggregate_probe`).
+    Functions 14–19 also take a calculated array (`AGGREGATE(14,6,C1:C4/(B1:B4="a"),1)`), where
+    [hidden rows and nested totals count](https://support.microsoft.com/en-us/office/aggregate-function-43b9278e-6aa7-4f17-92b6-e19993fa26df)
+    whatever the option says (`excel_array_aggregate`). Left to Excel: an array that calls a function
+    over a range (`ROW(C1:C4)/…`) or reads a whole column, and rows a filter hides under the options
+    that keep hidden rows, which Microsoft does not document.
+  - References joined into one by a comma (`SUM((A1:A2,C1:C2))`) or crossed by a space
+    (`A1:C1 B1:B3`) are left to Excel (`sum_union_keeps_cached_value`).
   - A sheet-qualified #REF! remains a reference error (`excel_qualified_error`).
   - LOOKUP keeps an exact hit over a later smaller key and takes the last duplicate (`excel_scalar_lookup`).
   - RANK.EQ accepts a single numeric cell as its reference (`excel_scalar_rank`).
@@ -700,9 +707,11 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     TOCOL, TOROW, HSTACK, VSTACK, MMULT and FREQUENCY. Blanks stay distinct from zero.
     Unchecked consumers and formulas returning arrays stay uncomputed
     (`nested_arrays_held`). Only the editor spills. Formula spelling and stored spill results are unchanged.
-    The grid returns `#REF!` for `SUM(INDEX(SEQUENCE(2,3),0,2))` and
-    `SUM(CHOOSECOLS(SEQUENCE(2,3),-1,1))`. Excel selects the second column (sum 7)
-    and the last and first columns (sum 14), respectively. The shared table omits both.
+    In the grid SEQUENCE and RANDARRAY may be larger than the grid from the formula's cell on,
+    which Univer answers with `#REF!`: a function around them takes the array, and a result with
+    no room is `#SPILL!`. CHOOSECOLS and CHOOSEROWS take lists of positions (`{1,3}`) there
+    (`formula-array-functions.ts`; `an array inside a function may be larger than the grid`,
+    `CHOOSECOLS and CHOOSEROWS take a list of positions`, `formula-excel-functions.test.ts`).
 
   Acceptance: (Rust, `vendor/ironcalc_base/src/test/test_gladoffice_functions.rs`)
   `let_binds_names_typed_and_from_files`, `let_names_do_not_leak_into_other_cells`,
@@ -954,7 +963,10 @@ keeps the computer's order after a conversion's region and after a DOM`;
     of tab-separated rows reopens with the types the grid used to calculate, including
     numbers in General or decimal formats and leading zeros in Text
     (`Tab-separated numbers pasted from plain text reopen as numbers`). Ribbon and keyboard paste
-    keep empty cells at either end of the block. Excel's HTML number format
+    keep empty cells at either end of the block. A cell in double quotes, as Excel and Google
+    Sheets write one with a line break, a tab or a quote, is one cell without them, also alone (`"Hello"` pastes as
+    Hello, as [reported of Excel](https://www.libreoffice.org/bugzilla/show_bug.cgi?id=66483)) (`copiedRows`;
+    `a quoted cell of plain text keeps its line breaks, tabs and quotes`). Excel's HTML number format
     takes precedence over the destination's numeric format (`00123` with `00000` keeps its zeros
     even over `0.00`). Where regions read the text differently, Sheets uses the format outside
     en-US only when it reproduces the pasted text (`1,5 kg`). A date is read in the Region's
@@ -1280,9 +1292,11 @@ workbooks`, `xlsm opens and keeps its macros on save`.
     A cell pasted without a number format takes the covered cell's format away in the file too (`a cell
 pasted without a number format takes the format of the cell it covers away`, `edit-journal.test.ts`).
     A style edit also preserves the file's `quotePrefix` (`restyling quoted text keeps its apostrophe`).
-    Undo of the first edit leaves the file's own style in place. Saving the grid's resolved
-    colours would detach them from the theme (`undo-steps.test.ts`, `Undo of a value keeps the
-file's theme colour`, `Undo of formatting keeps the file's theme colour`).
+    Undo of an edit, the first or a later one, leaves the file's own style and what the edits
+    before it set. Saving the grid's resolved colours would detach them from the theme
+    (`undo-steps.test.ts`, `Undo of a value keeps the file's theme colour`, `Undo of formatting
+keeps the file's theme colour`, `Undo of the later edits of a cell keeps the file's theme colour,
+and what the first set`).
     Undo and Redo of a style, Clear Formats too, leave the formulas under it calculating
     (`style-replay-undo.ts`; `taken-format.test.ts`, `a formula goes on calculating after Redo of …`).
     - **Line breaks.** A value with line breaks in a cell that does not wrap is kept as the plain
@@ -2912,8 +2926,11 @@ written as UTF-8 before the open, under its standard name` (`apps/sheets/tests/p
     `packages/xlsx-gateway/src/glad/pivot-charts.ts`), for the charts it adds: one that carries the
     name of its PivotTable (`pivotTable`, which a choice of other series takes away) is bound when the
     file gets that PivotTable, and one without it when its value ranges cover all values of a
-    PivotTable, with or without grand totals, and nothing else. That second rule serves the
-    assistant, the CLI and MCP; a chart of a part of a PivotTable stays an ordinary chart with
+    PivotTable, with or without its grand totals and its header rows, and nothing else (the
+    assistant's chart of one with a column field gets the series of Insert PivotChart, as the names
+    stand in the second header row). That second rule serves the
+    CLI and MCP, and the assistant's chart by the same function (`plotsPivot`, `glad/pivot-plot.ts`)
+    when it is made, so that it is built again with its PivotTable before a save too; a chart of a part of a PivotTable stays an ordinary chart with
     the cells that were asked for. A PivotTable that is not in the file leaves an ordinary chart. A new
     PivotTable that is saved after a structural change takes the new charts and pictures into its own
     second phase. A PivotChart of the file keeps its part byte for byte through an unrelated edit, and
@@ -2925,8 +2942,7 @@ written as UTF-8 before the open, under its standard name` (`apps/sheets/tests/p
     otherwise a series keeps the colour of the one that had its name. The one series of a chart of
     one value is called after the value, and so is the chart's title when it was the same; a series
     that takes its name from a cell keeps it, as Excel's do ("Total" in Excel's language). A chart of the file whose
-    series cannot be replaced (Select Data refuses it too) keeps its cells then, and so does a chart
-    the assistant made in this session, which is bound by the save. The screen draws a PivotChart as an ordinary chart,
+    series cannot be replaced (Select Data refuses it too) keeps its cells then. The screen draws a PivotChart as an ordinary chart,
     whose values follow the cells it names. Acceptance (`apps/sheets/tests/pivot-chart-save.test.ts`):
     `a chart inserted from a cell of a new PivotTable is saved as its PivotChart`, `a chart from a
 PivotTable of the file is bound too, and an unrelated edit keeps the binding`, `a PivotChart over
@@ -2936,6 +2952,7 @@ source`, `a chart whose PivotTable is not in the saved file is an ordinary chart
     (`apps/sheets/tests/pivot-chart-replot.test.ts`) `a new category of a refresh is in the chart, and
 Undo takes it out`, `a slicer leaves the grand total out, and a series that goes leaves the others
 their colour`, `a PivotChart of the file is built again too, one with other cells is not`,
+    `the assistant’s chart of a whole PivotTable is built again with it, one of a part is not`,
     `Edit PivotTable gives the chart the new rows`, `another value of as many cells names the series and the chart anew`,
     `a series named by a cell stays Total (and Ergebnis), and so does the title`,
     `a new set of series drops the settings of the old ones by number, Select Data does not`; CLI
@@ -4014,8 +4031,9 @@ original local names`, `names-like-functions.test.ts`). The save splits validati
   the column, to more than it, or to one cell stays. Two exceptions are ours: a range with only its
   first row pinned (`B$2:B10`) is a running total and stays, where Excel lengthens the one in the
   last row and so breaks it; and a rule's reference grows only with both rows pinned, as another one
-  means other cells in each cell of the rule. Columns at the right edge lengthen nothing. The source
-  of a PivotTable does not grow. Not lengthened in the file: references on another sheet too large
+  means other cells in each cell of the rule. Columns at the right edge lengthen nothing. A
+  PivotTable over the whole table reads the table itself, with its new rows and columns
+  (spreadsheet-screen.md, A new PivotTable). Not lengthened in the file: references on another sheet too large
   to rewrite (over 64 MiB of XML), which read what they read before. Acceptance
   (`packages/xlsx-gateway/tests/grow-references.test.ts`) the cases of `a table that grows`;
   (`apps/sheets/tests/reference-growth.test.ts`)
@@ -4243,9 +4261,16 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
   and what is not certain: holding too much is acceptable, a wrong value is not. An error Excel computed is a value too; `#NAME?` and an empty text are none. A workbook too
   large to compute here holds every formula.
   - A defined name can itself calculate a table total. Resolve names in sheet scope before
-    workbook scope. A named formula the engine cannot
-    compute leaves no old result behind, as the data under it may have changed.
-    Acceptance: `an edit computes named table totals and leaves no old result of other names`.
+    workbook scope. The CLI writes out a name of constants, fixed cells (`Data!$B$1`) and totals of
+    fixed ranges or table columns in its calculation copy, never in the file. A name with a range
+    anywhere else (Excel calculates a name as an array), a relative cell, another function or
+    another name is not computed, and `IFERROR` around it gives no value either; nor is a formula
+    whose LET or LAMBDA gives such a name a meaning of its own (`namedFormulas`, for the calculation
+    and for the list of the cells a formula reads). A named formula the
+    engine cannot compute leaves no old result behind, as the data under it may have changed.
+    Acceptance: `an edit computes named table totals and leaves no old result of other names`,
+    `an edit computes names that calculate with constants, fixed cells and totals`, `a calculated
+name is written out where it means the same in every cell` (`table-references.test.ts`).
   - A one-cell array such as `{=SUM(A1:A3*B1:B3)}` computes with all the operands when the
     result is known to be scalar and the operations on the ranges work element by element.
     The same sum without the array mark stays held. A whole row or column in an array stays held

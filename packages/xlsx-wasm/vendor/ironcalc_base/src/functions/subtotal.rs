@@ -133,7 +133,10 @@ impl<'a> Model<'a> {
         let mut count = 0;
         for arg in ranges {
             if !matches!(arg, Node::ReferenceKind { .. } | Node::RangeKind { .. }) {
-                return Err(held());
+                // Excel takes a calculated array only from LARGE on
+                if id < 14 { return Err(held()); }
+                values = self.aggregate_array(arg, option & 2 != 0, cell)?;
+                continue;
             }
             let range = self.get_reference(arg, cell)?;
             let (left, right) = (range.left, range.right);

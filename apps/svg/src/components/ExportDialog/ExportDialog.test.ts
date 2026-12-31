@@ -434,6 +434,39 @@ describe('ExportDialog', () => {
     expect(dialog.exportFile).toHaveBeenCalledOnce()
   })
 
+  it('a drawing still being imported, or whose import failed, is not saved or copied blank', async () => {
+    const writeText = vi.fn(async () => undefined)
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+    fakes.calls.length = 0
+    for (const [tab, action] of [
+      ['Static SVG', 'Download'],
+      ['Static SVG', 'Copy to clipboard'],
+      ['Animated GIF', 'Download'],
+    ] as const) {
+      const failed = open(textProject())
+      failed.editor.host.imported = () => Promise.reject(new Error('locked'))
+      await fireEvent.click(failed.tab(tab))
+      await fireEvent.click(failed.button(action)!)
+      await vi.waitFor(() => expect(failed.status()).toMatch(/^Unable to/), WAIT)
+      expect(failed.exportFile).not.toHaveBeenCalled()
+      failed.unmount()
+    }
+    expect(fakes.calls).toEqual([])
+    expect(writeText).not.toHaveBeenCalled()
+    // once it is there, the imported drawing is what is written
+    const view = open(textProject())
+    let ready!: () => void
+    view.editor.host.imported = () => new Promise<void>((resolve) => (ready = resolve))
+    await fireEvent.click(view.tab('Static SVG'))
+    await fireEvent.click(view.button('Download')!)
+    await view.rerender({ project: { ...textProject(), width: 123 } })
+    expect(view.exportFile).not.toHaveBeenCalled()
+    ready()
+    await vi.waitFor(() => expect(view.exportFile).toHaveBeenCalledOnce(), WAIT)
+    const [file] = view.exportFile.mock.calls[0] as unknown as [{ bytes: Uint8Array }]
+    expect(new TextDecoder().decode(file.bytes)).toContain('width="123"')
+  })
+
   it('an animation with too many frames to sample says so instead of closing the dialog', async () => {
     // a bone that aims at a moving one is written frame by frame
     const long: Project = {

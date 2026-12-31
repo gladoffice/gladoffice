@@ -4,14 +4,14 @@ import { expect, it } from 'vitest'
 import JSZip from 'jszip'
 import { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
-import { buildBlankDocx, parseDocx, saveDocx } from '@gladoffice/docx-engine'
+import { buildBlankDocx, parseDocx, saveDocx, type DiagramDisplay } from '@gladoffice/docx-engine'
 import { validateOoxml, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { editorExtensions } from '../src/editor/extensions'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/editor/convert'
 import { executeTool } from '../src/ai/tools'
 import { smartArtActionAttrs, smartArtCommand, newSmartArtAttrs } from '../src/editor/smartart'
 import { diagramSpecOf } from '../src/editor/extensions/protected-box-spec'
-import { selectedSmartArt } from '../src/editor/smartart-pick'
+import { selectedSmartArt, setSmartArtTheme } from '../src/editor/smartart-pick'
 import { createDiagram, sampleDiagram, type Diagram } from '@gladoffice/diagram-core'
 import { wordPictureSrc } from '../src/editor/image-actions'
 
@@ -238,6 +238,151 @@ it('the node panel actions are diagram-core’s and refuse what cannot apply', (
   ])
   const relaid = smartArtActionAttrs(attrs, { layout: 'basic-cycle' })!
   expect((relaid.diagramDisplay as { shapes: unknown[] }).shapes.length).toBeGreaterThan(0)
+})
+
+it('a flowchart in Docs takes the document’s theme colours, on the page and in the saved file', async () => {
+  const parsed = await parseDocx(await buildBlankDocx())
+  const editor = new Editor({
+    element: document.createElement('div'),
+    extensions: editorExtensions,
+  })
+  editor.commands.setContent(blocksToPmDoc(parsed.blocks) as never)
+  await setSmartArtTheme(editor, { accent1: 'AA1122' }, false)
+  run(editor, 'insert_smart_art', {
+    layout: 'flowchart-down',
+    outline: '(Start)\nWrite\n(End)',
+    afterBlockIndex: -1,
+  })
+  run(editor, 'insert_smart_art', { layout: 'basic-process', afterBlockIndex: 0 })
+  const colours = (block: number) =>
+    JSON.stringify(
+      (editor.state.doc.child(block).attrs.diagramDisplay as DiagramDisplay).shapes.map((s) => [
+        s.fillHex,
+        s.lnHex,
+      ]),
+    )
+  expect(colours(0)).toContain('AA1122')
+  // the ten Office layouts keep Office's colours, as in Slides
+  const office = colours(1)
+  expect(office).not.toContain('AA1122')
+
+  const themeColors = { accent1: '117733' }
+  await setSmartArtTheme(editor, themeColors, true)
+  expect(colours(0)).toContain('117733')
+  expect(colours(0)).not.toContain('AA1122')
+  expect(colours(1)).toBe(office)
+
+  const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks, parsed.extras.elements)
+  const saved = await saveDocx(parsed, plan.saveBlocks, { themeColors })
+  const drawing = (await JSZip.loadAsync(saved)).file('word/diagrams/drawing1.xml')!
+  expect(await drawing.async('string')).toContain('117733')
+
+  // opened again: as the file has it, until the user takes another theme
+  const opened = await parseDocx(saved)
+  editor.commands.setContent(blocksToPmDoc(opened.blocks) as never)
+  const filed = editor.getJSON()
+  await setSmartArtTheme(editor, themeColors, false)
+  expect(editor.getJSON()).toEqual(filed)
+  await setSmartArtTheme(editor, { accent1: '445566' }, true)
+  expect(colours(0)).toContain('445566')
+  expect(colours(1)).not.toContain('445566')
+  const next = pmDocToSavePlan(editor.getJSON() as PmNode, opened.blocks, opened.extras.elements)
+  const again = await saveDocx(opened, next.saveBlocks, { themeColors: { accent1: '445566' } })
+  const flow = (await parseDocx(again)).blocks.find((b) => b.diagramDisplay)!.diagramDisplay!
+  expect(flow.shapes.map((s) => s.fillHex)).toContain('445566')
+  expect(flow.shapes.map((s) => s.fillHex)).not.toContain('117733')
+  editor.destroy()
+})
+
+it('the links of a flowchart and a mind map keep their shape through a Word file', async () => {
+  const parsed = await parseDocx(await buildBlankDocx())
+  const editor = new Editor({
+    element: document.createElement('div'),
+    extensions: editorExtensions,
+  })
+  editor.commands.setContent(blocksToPmDoc(parsed.blocks) as never)
+  for (const [layout, outline] of [
+    ['flowchart-right', '(ابدأ)\nخطة\n(نهاية)'],
+    ['mind-map', 'Root\n  A\n  B\n  C'],
+  ])
+    run(editor, 'insert_smart_art', { layout, outline, afterBlockIndex: -1 })
+  const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks, parsed.extras.elements)
+  const saved = await saveDocx(parsed, plan.saveBlocks, {})
+  if (xmllintAvailable()) expect(await validateOoxml(saved)).toEqual([])
+  const [map, flow] = (await parseDocx(saved)).blocks.flatMap((b) => b.diagramDisplay ?? [])
+  // each link is a line and a head that points left
+  const heads = flow!.shapes.filter((s) => s.prst === 'triangle')
+  expect(heads.map((s) => s.rotDeg)).toEqual([270, 270])
+  expect(flow!.shapes.filter((s) => s.prst === 'line')).toHaveLength(2)
+  expect(map!.shapes.filter((s) => s.prst === 'curvedConnector3')).toHaveLength(3)
+  for (const s of [...map!.shapes, ...flow!.shapes]) expect(s.prst).toBeTruthy()
+  // no curve is a filled box on the page
+  const drawn = (display: DiagramDisplay) => JSON.stringify(diagramSpecOf(display))
+  expect(drawn(map!).match(/clip-path:polygon/g)?.length).toBeGreaterThanOrEqual(2)
+  editor.destroy()
+})
+
+it('each paragraph of a node has the direction of its own letters', async () => {
+  const display = newSmartArtAttrs(
+    createDiagram('basic-list', ['خطة\nReady?\n2026', 'Plain\nText']),
+  ).diagramDisplay
+  const spec = JSON.stringify(diagramSpecOf(display))
+  expect(spec.match(/direction:rtl"},"[^"]*"/g)).toEqual([
+    'direction:rtl"},"خطة"',
+    'direction:rtl"},"2026"',
+  ])
+  expect(spec).toContain('"Plain\\nText"')
+})
+
+it('right-to-left diagrams in Docs run from the right, with right-to-left paragraphs in the file', async () => {
+  const parsed = await parseDocx(await buildBlankDocx())
+  const editor = new Editor({
+    element: document.createElement('div'),
+    extensions: editorExtensions,
+  })
+  editor.commands.setContent(blocksToPmDoc(parsed.blocks) as never)
+  const items = [{ text: 'بحث' }, { text: 'تصميم؟' }]
+  run(editor, 'insert_smart_art', { layout: 'chevron-process', items, afterBlockIndex: -1 })
+  run(editor, 'insert_smart_art', {
+    layout: 'flowchart-right',
+    outline: '(ابدأ)\nجاهز؟',
+    afterBlockIndex: 0,
+  })
+  const drawn = (display: DiagramDisplay) =>
+    display.shapes.filter((s) => s.texts?.join('').trim()).map((s) => s.xPx)
+  const falling = ([a, b]: number[]) => a! > b!
+  for (const block of [0, 1])
+    expect(falling(drawn(editor.state.doc.child(block).attrs.diagramDisplay))).toBe(true)
+  expect(editor.view.dom.innerHTML).toMatch(/direction:\s*rtl/)
+
+  const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks, parsed.extras.elements)
+  const saved = await saveDocx(parsed, plan.saveBlocks, {})
+  if (xmllintAvailable()) expect(await validateOoxml(saved)).toEqual([])
+  const zip = await JSZip.loadAsync(saved)
+  for (const n of [1, 2]) {
+    expect(await zip.file(`word/diagrams/drawing${n}.xml`)!.async('string')).toContain('rtl="1"')
+    expect(await zip.file(`word/diagrams/data${n}.xml`)!.async('string')).toContain(
+      '<dgm:dir val="rev"/>',
+    )
+  }
+  const again = (await parseDocx(saved)).blocks.flatMap((b) => b.diagramDisplay ?? [])
+  expect(again).toHaveLength(2)
+  for (const display of again) {
+    expect(falling(drawn(display))).toBe(true)
+    expect(JSON.stringify(diagramSpecOf(display))).toContain('direction:rtl')
+    expect(display.diagram?.rtl).toBeUndefined()
+  }
+  editor.destroy()
+})
+
+it('text on an arrow that Word turned half round stands upright, and a flipped arrow points left', () => {
+  const box = { xPx: 0, yPx: 0, wPx: 100, hPx: 40 }
+  const spec = (shape: DiagramDisplay['shapes'][number]) =>
+    JSON.stringify(diagramSpecOf({ widthPx: 100, heightPx: 40, shapes: [shape] }))
+  const arrow = { ...box, prst: 'chevron', texts: ['خطة'], textBox: box }
+  expect(spec({ ...arrow, rotDeg: 180 })).toContain('transform:rotate(-180deg)')
+  expect(spec(arrow)).toContain('polygon(0% 0%')
+  expect(spec({ ...arrow, flipH: true })).toContain('polygon(100% 0%')
 })
 
 it('a flowchart in Docs is drawn, edited and saved as Word SmartArt', async () => {

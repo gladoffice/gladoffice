@@ -74,6 +74,15 @@
   }
   untrack(() => form.pending.add(flush))
 
+  const own = $derived({
+    ...attributes,
+    'aria-label': label,
+    role: 'textbox',
+    'aria-multiline': 'true',
+  })
+  // a problem comes later than the editor
+  $effect(() => editor?.view.setProps({ attributes: own }))
+
   const mount = (element: HTMLElement) => {
     let gone = false
     let made: Editor | undefined
@@ -86,12 +95,7 @@
         made = await mountVisual({
           element,
           document: found.document,
-          attributes: {
-            ...untrack(() => attributes),
-            'aria-label': untrack(() => label),
-            role: 'textbox',
-            'aria-multiline': 'true',
-          },
+          attributes: untrack(() => own),
           source: { type: SOURCE, label: t('keptAsSource') },
           picture: (address) => form.site.picture(address, form.files),
           onchange(edited) {

@@ -64,6 +64,12 @@ it("the preview shows each panel's two sides and closes with the slider", async 
         ),
       ),
     ).toBe(180)
+  // opened again, the sheet is partly folded as at first
+  ui.dialog = null
+  flushSync()
+  ui.dialog = 'fold-preview'
+  flushSync()
+  expect(document.querySelector<HTMLInputElement>('[data-fold-preview] input')!.value).toBe('0.3')
 
   editor.addPage()
   flushSync()

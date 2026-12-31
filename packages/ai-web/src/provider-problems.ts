@@ -177,12 +177,16 @@ export function classifyStatus(
 }
 
 const MAX_ERROR_BODY = 8 * 1024
+/** The status alone says most: a body that stops arriving is not worth a long wait. */
+const ERROR_BODY_MS = 10_000
 /** At most 8 KB of an error body, for classification only; '' when it cannot be read. */
 export async function readErrorBody(response: Response): Promise<string> {
   const reader = response.body?.getReader()
   if (!reader) return ''
   const decoder = new TextDecoder()
   let text = ''
+  const cancel = () => void reader.cancel().catch(() => undefined)
+  const late = setTimeout(cancel, ERROR_BODY_MS)
   try {
     while (text.length < MAX_ERROR_BODY) {
       const next = await reader.read()
@@ -192,7 +196,8 @@ export async function readErrorBody(response: Response): Promise<string> {
   } catch {
     /* a broken body classifies by its status alone */
   } finally {
-    void reader.cancel().catch(() => undefined)
+    clearTimeout(late)
+    cancel()
   }
   return text.slice(0, MAX_ERROR_BODY)
 }

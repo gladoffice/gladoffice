@@ -675,7 +675,7 @@ export function generateWebNotices({
         ...legalFiles(speechFiles, SPEECH_LICENCES),
         ...textsAt(speechFiles, true).filter(({ file }) => !SPEECH_LICENCES.includes(file)),
       ],
-      "Kokoro-82M v1.1-zh by hexgrad (Apache-2.0), in the onnx-community ONNX export; its model card says the Chinese speakers' data was licensed from LongMaoData. One English voice (am_adam) is from Kokoro-82M v1.0 (Apache-2.0). Quantised and packed by GladOffice (ASSET-MODIFICATIONS.md).",
+      "Kokoro-82M v1.1-zh by hexgrad (Apache-2.0), in the onnx-community ONNX export; its model card says the Chinese speakers' data was licensed from LongMaoData. One English voice (am_adam) is from Kokoro-82M v1.0 (Apache-2.0). Quantised and packed by GladOffice (ASSET-MODIFICATIONS.md). Traditional Chinese is looked up with a character table from OpenCC (https://github.com/BYVoid/OpenCC, Apache-2.0).",
     )
   }
 

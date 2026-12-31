@@ -1411,6 +1411,7 @@
       "dependencies": {
         "@gladoffice/agent-core": "*",
         "@gladoffice/ooxml-repair": "*",
+        "@gladoffice/platform": "*",
         "@gladoffice/zip-gate": "*",
         "@noble/hashes": "^2.0.1",
         "buffer": "^6.0.3",

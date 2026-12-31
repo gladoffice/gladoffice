@@ -665,7 +665,7 @@ type Saved = Pick<
 
 /**
  * the picture at 16 bits a channel (docs/spec/image-editor.md, 16 bits a channel), where it is
- * still the opened file `source` under adjustments of single channels and `type` holds 16 bits
+ * still the opened file `source` under adjustment layers and `type` holds 16 bits
  */
 async function deepBytes(
   doc: Saved,
@@ -675,21 +675,18 @@ async function deepBytes(
 ): Promise<Uint8Array | undefined> {
   if (!doc.deep || !source || (type !== 'image/tiff' && (type !== 'image/png' || options?.colors)))
     return undefined
-  const tables = (await import('./formats/deep')).deepTables(doc)
-  if (!tables) return undefined
+  const make = (await import('./formats/deep')).deepSteps(doc)
+  if (!make) return undefined
   const { runFormat } = await import('./formats/run')
+  const steps = make()
   const { pixels } = doc.layers[0]!
   const { compression } = options ?? {}
   // a worker that fails or runs out of memory: 8 bits, and the tab asks where first
   return (
-    await runFormat<{ bytes: Uint8Array | undefined }>({
-      op: 'encode-deep',
-      source,
-      pixels,
-      tables,
-      type,
-      compression,
-    }).catch(() => ({ bytes: undefined }))
+    await runFormat<{ bytes: Uint8Array | undefined }>(
+      { op: 'encode-deep', source, pixels, steps, type, compression },
+      steps.flatMap(({ weights }) => (weights ? [weights.buffer] : [])),
+    ).catch(() => ({ bytes: undefined }))
   ).bytes
 }
 

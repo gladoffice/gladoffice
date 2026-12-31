@@ -78,18 +78,28 @@ interface AnimatedNode {
 }
 
 /**
- * How long before a jump its old value ends: CSS merges two keyframes at one percentage, and
+ * How far apart the two values of a jump are: CSS merges two keyframes at one percentage, and
  * percentages have six decimals.
  */
 const JUMP_MS = 0.1
 
-/** In time order; of the keys at one time (a jump), the first ends just before the last. */
+/**
+ * In time order; of the keys at one time (a jump), the first and the last stay, a little apart.
+ * The one the canvas shows at that time keeps it (`sampleTrack`): the first, or the last where
+ * the track ends.
+ */
 function sortedTrack(track: AnimTrack): AnimTrack {
   const sorted = [...track.keyframes].sort((left, right) => left.time - right.time)
+  const start = sorted[0]?.time
+  const end = sorted.at(-1)?.time
   const keyframes = sorted.flatMap((keyframe, index) => {
-    if (sorted[index + 1]?.time !== keyframe.time) return [keyframe]
-    if (sorted[index - 1]?.time === keyframe.time) return []
-    return [{ ...keyframe, time: keyframe.time - JUMP_MS }]
+    const { time } = keyframe
+    const first = sorted[index - 1]?.time !== time
+    const last = sorted[index + 1]?.time !== time
+    if (first === last) return first ? [keyframe] : []
+    const ending = time === end && time !== start
+    if (first) return [ending ? { ...keyframe, time: time - JUMP_MS } : keyframe]
+    return [ending ? keyframe : { ...keyframe, time: time + JUMP_MS }]
   })
   return { ...track, keyframes }
 }
@@ -105,8 +115,8 @@ function easingAt(track: AnimTrack, time: number): Easing {
   return { kind: 'hold' }
 }
 
-function animationPoints(track: AnimTrack, duration: number): AnimationPoint[] {
-  const ordered = sortedTrack(track)
+/** `ordered`: a `sortedTrack`. */
+function animationPoints(ordered: AnimTrack, duration: number): AnimationPoint[] {
   if (duration <= 0) {
     const value = sampleTrack(ordered, 0)
     return [
@@ -195,9 +205,9 @@ function transformAnimationPoints(
   duration: number,
   fps: number,
 ): AnimationPoint[] {
-  const transformTracks = TRANSFORM_PROPERTIES.map((property) => tracks.get(property))
-    .filter((track): track is AnimTrack => track !== undefined)
-    .map(sortedTrack)
+  const transformTracks = TRANSFORM_PROPERTIES.map((property) => tracks.get(property)).filter(
+    (track): track is AnimTrack => track !== undefined,
+  )
   if (duration <= 0) {
     const value = transformCss(transformAt(node, tracks, 0))
     return [

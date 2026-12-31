@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-import { canApplyAction, type DiagramAction } from '@gladoffice/diagram-core'
+import { canApplyAction, isRightToLeft, type DiagramAction } from '@gladoffice/diagram-core'
 import { deleteWithUndo } from '../components/actions'
 import { editor, findElement } from '../store/editorStore.svelte'
+import type { CanvasElement } from '../types'
 import { graphLook } from './graph'
 import { smartArtAction } from './edit'
-import { editDiagram, nodeTextIds, syncDiagramText } from './element'
+import { editDiagram, nodeTextIds, redrawDiagram, syncDiagramText } from './element'
 import { carry, carryKey, dragBranch } from './branch-move'
-import { diagramNode, graphNodeOf, isHiddenCount } from './find'
+import { diagramNode, diagramOf, graphNodeOf, isHiddenCount } from './find'
 
 /** one action on the diagram element `id` is or is in; returns what to select next */
 function act(id: string, action: DiagramAction): string | undefined {
@@ -105,10 +106,29 @@ diagramNode.key = (id, e, typing = false) => {
 
 diagramNode.drag = (e, id, root) => dragBranch(e, id, root, (action) => editSmartArt(id, action))
 
+/** the text typed into `id` may turn a diagram of the other layouts round; a file's own drawing
+ * stays */
+function turnTyped(id: string): void {
+  const typed = (elements: CanvasElement[]) => {
+    const group = diagramOf(elements, id)?.group
+    if (!group?.diagramParts) return null
+    const diagram = syncDiagramText(group)
+    return isRightToLeft(diagram) === isRightToLeft(group.diagram) ? null : { group, diagram }
+  }
+  if (!typed(editor.page.elements)) return
+  editor.mapDocument((d) => {
+    const { group, diagram } = typed(d.pages[editor.pageIndex]!.elements)!
+    redrawDiagram(group, diagram, graphLook(d, editor.pageIndex))
+  })
+}
+
 /** the boxes take the size of the text typed, in the edit's own step */
 diagramNode.leftText = (id) => {
   const hit = graphNodeOf(editor.page.elements, id)
-  if (!hit) return false
+  if (!hit) {
+    turnTyped(id)
+    return false
+  }
   // nothing typed: no step, and Redo stays
   if (JSON.stringify(syncDiagramText(hit.group)) === JSON.stringify(hit.group.diagram)) return true
   editor.mapDocument((d) => {

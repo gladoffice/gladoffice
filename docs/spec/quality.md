@@ -261,7 +261,9 @@ called a function that was gone, and every PDF case passed as refused.
 **Fuzz campaign.** `node tools/fuzz-campaign.mjs` damages ordinary fixtures a little (one to
 three changes a file: an attribute, an element, a number, a PDF object, a package's part, now
 and then raw bytes), so that most of them still open, and works until its minutes are up.
-What opens is saved and opened again, and must hold the same. Kinds: docx, xlsx, pptx, pdf,
+What opens is saved and opened again, and must hold the same: a glad file and a score all of
+it, a PDF its pages and the text of the first three, an SVG its kinds of objects. An EPUB and a
+CSV are only opened. Kinds: docx, xlsx, pptx, pdf,
 glad, svg, music, midi, musicxml, epub, archive and csv. Case n of a seed is always the same
 file (acceptance `case n of … is the same file every time`). A fault is a crash, a hang over
 the limit, memory over the limit, an exception outside the open call, an entry of an archive
