@@ -13,6 +13,7 @@ export default defineConfig({
       '@gladoffice/docx-engine': local('../docx-engine/src/index.ts'),
       '@gladoffice/i18n/lazy-strings': local('../i18n/src/lazy-strings.ts'),
       '@gladoffice/i18n/numbering': local('../i18n/src/numbering.ts'),
+      '@gladoffice/i18n/translate-texts': local('../i18n/src/translate-texts.ts'),
       '@gladoffice/i18n': local('../i18n/src/index.ts'),
     },
   },

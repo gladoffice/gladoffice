@@ -2,7 +2,7 @@
 // A Word or PowerPoint file's texts for a translation by an outside agent
 // (docs/spec/translate-document.md, Outside agents): `read --texts` and the op writeTexts.
 import { listedTexts } from '@gladoffice/i18n/translate-texts'
-import { officeTexts, writeOfficeTexts } from '@gladoffice/ooxml-repair/texts'
+import { officeTexts, writeOfficeTexts } from '@gladoffice/docs-core/office-texts'
 import { signatureFromSchema, type JsonSchema, type OpEntry } from '../op-catalog'
 import { DOC_INFO_OP } from './doc-info'
 

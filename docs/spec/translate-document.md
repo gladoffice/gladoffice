@@ -129,7 +129,7 @@ first to keep the original.
 - `packages/i18n/src/translate-texts.ts`: marks, their check, batches, retries. The translator is a
   function, texts with marks in and translations by id out; the provider's request is one
   (`providerTranslator`).
-- `packages/ooxml-repair/src/texts.ts`: reading and writing the texts of a .docx or .pptx, on the
+- `packages/docs-core/src/office-texts.ts`: reading and writing the texts of a .docx or .pptx, on the
   package itself, so that whatever is not text stays byte for byte.
 - `packages/artboard/src/translate/`: the same for the document model of Slides and Design.
 - `packages/ai-web/src/TranslateDocumentDialog.svelte`: the one dialog; `ask-provider.ts` the one
@@ -145,8 +145,8 @@ Docs' Replace reads the translated file as the document's new source in one step
 ## Size budget
 
 1,300 lines of source without tests, dictionaries and this page were planned; about 2,000 were
-needed, a quarter of them for Word's and PowerPoint's runs, fields and copies (`texts.ts` in
-ooxml-repair) and the rest spread over three editors, the CLI and MCP. All of it loads on first use: no
+needed, a quarter of them for Word's and PowerPoint's runs, fields and copies
+(`office-texts.ts` in docs-core) and the rest spread over three editors, the CLI and MCP. All of it loads on first use: no
 editor's first open grows but for the menu item.
 
 ## Acceptance (test names)
@@ -165,7 +165,7 @@ editor's first open grows but for the menu item.
 - `cancel stops asking and gives nothing`
 - `the terms are in every request, and the text is called data`
 
-`packages/ooxml-repair/tests/texts.test.ts`:
+`packages/docs-core/tests/office-texts.test.ts`:
 
 - `a Word file's texts come from the body, tables, headers, notes, text boxes and alt text`
 - `bold, links, note marks, fields, equations and comment anchors survive a translation`

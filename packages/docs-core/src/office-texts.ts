@@ -11,8 +11,8 @@ import {
   type TranslatableText,
 } from '@gladoffice/i18n/translate-texts'
 import { RTL_CHAR } from '@gladoffice/platform/text-direction'
-import { Pkg } from './hidden-data/pkg'
-import { assertOfficeZip } from './office-zip'
+import { Pkg } from '@gladoffice/ooxml-repair/pkg'
+import { assertOfficeZip } from '@gladoffice/ooxml-repair/office-zip'
 import {
   append,
   attr,
@@ -30,7 +30,7 @@ import {
   touch,
   walk,
   type El,
-} from './xml'
+} from '@gladoffice/ooxml-repair/xml'
 
 type TextKind = 'docx' | 'pptx'
 

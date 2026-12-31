@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { officeTexts, writeOfficeTexts } from '../src/texts'
+import { officeTexts, writeOfficeTexts } from '../src/office-texts'
 
 const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
 const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
