@@ -49,19 +49,21 @@ A phone is a name in the table of `packages/music-core/src/sing/phones.ts`: ARPA
 more vowels and consonants that English lacks. Each syllable is the phones before its held vowel,
 that vowel, and the ones after.
 
-| Words                                               | Read by                                                                                                                                                                                             |
-| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| English, and Latin letters in an unknown language   | whole words, joined from their syllables: the dictionary (`models/sing-en.txt`), its regular inflections, else the letter-to-sound rules; the sounds are then shared out over the written syllables |
-| Chinese characters                                  | one syllable each without its tone, as in most songs: `models/sing-zh.txt`, with the words in which a character is read another way                                                                 |
-| Spanish, Italian, Latin, German, Indonesian, Malay  | letter rules                                                                                                                                                                                        |
-| Japanese in kana or Latin letters, Korean in hangul | the letters' own values                                                                                                                                                                             |
-| Any other language in Latin letters                 | plain letter values, without accents: understandable, not right                                                                                                                                     |
-| Other scripts, and kanji in Japanese words          | "la"                                                                                                                                                                                                |
+| Words                                               | Read by                                                                                                                                                                                                   |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| English, and Latin letters in an unknown language   | whole words, joined from their syllables: the dictionary (`src/sing/lexicon-en.json`), its regular inflections, else the letter-to-sound rules; the sounds are then shared out over the written syllables |
+| Chinese characters                                  | one syllable each without its tone, as in most songs: `models/sing-zh.txt`, with the words in which a character is read another way                                                                       |
+| Spanish, Italian, Latin, German, Indonesian, Malay  | letter rules                                                                                                                                                                                              |
+| Japanese in kana or Latin letters, Korean in hangul | the letters' own values                                                                                                                                                                                   |
+| Any other language in Latin letters                 | plain letter values, without accents: understandable, not right                                                                                                                                           |
+| Other scripts, and kanji in Japanese words          | "la"                                                                                                                                                                                                      |
 
 The script decides first, then the lyric version's language. The dictionary files load only when a
 singing track has such words. They are built by `bun packages/music-core/tools/sing-data.ts` from
-the speech package's CMUdict and pypinyin data: the English words a spelling dictionary lists with
-their irregular inflections, and the common characters. The licences stand at the top of the files.
+the speech package's CMUdict and pypinyin data: the English words the American and British
+spelling dictionaries list or build, with those the rules would read otherwise, and the common characters. The licences are in the
+files. The English words are a lazy module instead of a data file (`LEXICON` in `synth/data.ts`),
+which the robot voice reads too (docs/spec/tts.md, 12): one lexicon for both.
 
 ## The voice (`packages/music-core/src/synth/instruments/singer.ts`)
 

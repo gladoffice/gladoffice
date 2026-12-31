@@ -37,7 +37,7 @@
     {
       "glyph": "message-square-text",
       "title": "Inserir fala a partir de texto",
-      "text": "**Editar › Inserir fala…** transforma o texto digitado em um clipe de voz no cursor com o modelo de fala integrado Kokoro. Escolha uma das 12 vozes (8 em chinês e 4 em inglês, uma delas britânica) e uma velocidade de 0,5× a 2×. Clique em **Ouvir prévia** para ouvir a primeira frase e, depois, em **Inserir**. Palavras em inglês no meio de um texto em chinês são pronunciadas em inglês."
+      "text": "**Editar › Inserir fala…** transforma o texto digitado em um clipe de voz no cursor com o modelo de fala integrado Kokoro. Escolha uma das 12 vozes (8 em chinês e 4 em inglês, uma delas britânica) e uma velocidade de 0,5× a 2×. Clique em **Ouvir prévia** para ouvir a primeira frase e, depois, em **Inserir**. Palavras em inglês no meio de um texto em chinês são pronunciadas em inglês. A **Voz robótica**, última da lista, fala os dois idiomas como uma máquina e não exige download."
     },
     {
       "glyph": "volume-2",
@@ -125,7 +125,7 @@
       "paragraphs": [
         "O app Áudio abre os arquivos com o decodificador do próprio navegador, exceto WAV, que ele mesmo lê. Um arquivo que o navegador não consegue decodificar mostra a mensagem \"Este navegador não consegue decodificar\" com o nome do arquivo.",
         "Todos os navegadores atuais podem salvar WAV, FLAC, MP3 e M4A: quando o navegador não tem codificador AAC, como o Firefox, o app usa o que vem com o GladOffice. Ogg Opus precisa do codificador de áudio WebCodecs do navegador; quando ele falta, Ogg Opus não aparece em Salvar como.",
-        "Inserir fala usa WebAssembly e funciona em todos os navegadores atuais. No primeiro uso, baixa do próprio site do GladOffice o modelo de fala (42 MB), os dados de pronúncia em chinês e inglês e uma voz. A janela informa o tamanho antes de começar. Cada voz adicional, de cerca de 0,5 MB, é baixada quando você a escolhe pela primeira vez. Os arquivos ficam no navegador e passam a funcionar offline."
+        "Inserir fala usa WebAssembly e funciona em todos os navegadores atuais. No primeiro uso, baixa do próprio site do GladOffice o modelo de fala (42 MB), os dados de pronúncia em chinês e inglês e uma voz. A janela informa o tamanho antes de começar. Cada voz adicional, de cerca de 0,5 MB, é baixada quando você a escolhe pela primeira vez. Os arquivos ficam no navegador e passam a funcionar offline. A **Voz robótica** não precisa de nenhum deles, então você pode usá-la se o download falhar."
       ]
     }
   ],

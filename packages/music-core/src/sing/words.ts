@@ -6,7 +6,7 @@
 import { shownLyrics } from '../lyric-versions'
 import type { MusicDoc, Syllabic } from '../model'
 import { sings } from '../played-track'
-import { dataOf } from '../synth/data'
+import { dataOf, LEXICON } from '../synth/data'
 import { englishSyllables, type Lexicon } from './english'
 import { hangulPhones, kanaPhones, letterPhones, pinyinPhones } from './letters'
 import { syllableOf, type PhoneName, type Syllable } from './phones'
@@ -17,7 +17,7 @@ export interface SungText {
 }
 
 type Reader = 'en' | 'zh' | 'ja' | 'ko' | 'letters'
-const FILES: Partial<Record<Reader, string>> = { en: 'sing-en.txt', zh: 'sing-zh.txt' }
+const FILES: Partial<Record<Reader, string>> = { en: LEXICON, zh: 'sing-zh.txt' }
 
 const primary = (lang: string) => lang.toLowerCase().split('-')[0]!
 

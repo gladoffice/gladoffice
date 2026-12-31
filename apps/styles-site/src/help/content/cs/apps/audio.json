@@ -37,7 +37,7 @@
     {
       "glyph": "message-square-text",
       "title": "Vložení řeči z textu",
-      "text": "**Úpravy › Vložit řeč…** převede zadaný text pomocí vestavěného hlasového modelu Kokoro na zvukový klip u kurzoru. Vyberte jeden z 12 hlasů (8 čínských a 4 anglické, z nichž jeden je britský) a rychlost od 0,5× do 2×. Tlačítkem **Náhled** si poslechnete první větu, tlačítkem **Vložit** klip vložíte. Anglická slova v čínském textu se vyslovují anglicky."
+      "text": "**Úpravy › Vložit řeč…** převede zadaný text pomocí vestavěného hlasového modelu Kokoro na zvukový klip u kurzoru. Vyberte jeden z 12 hlasů (8 čínských a 4 anglické, z nichž jeden je britský) a rychlost od 0,5× do 2×. Tlačítkem **Náhled** si poslechnete první větu, tlačítkem **Vložit** klip vložíte. Anglická slova v čínském textu se vyslovují anglicky. **Robotický hlas**, poslední v seznamu, mluví oběma jazyky strojovým zvukem a nevyžaduje žádné stahování."
     },
     {
       "glyph": "volume-2",
@@ -125,7 +125,7 @@
       "paragraphs": [
         "Aplikace Zvuk otevírá soubory vlastním dekodérem prohlížeče, kromě WAV, který čte sama. U souboru, který prohlížeč nedokáže dekódovat, zobrazí hlášení „Tento prohlížeč nedokáže dekódovat“ s názvem souboru.",
         "Každý současný prohlížeč umí uložit WAV, FLAC, MP3 i M4A: pokud prohlížeč nemá kodér AAC, jako Firefox, aplikace použije ten, který je součástí GladOffice. Ogg Opus potřebuje zvukový kodér WebCodecs prohlížeče; pokud chybí, Ogg Opus se v nabídce Uložit jako nezobrazí.",
-        "Vložení řeči využívá WebAssembly, a proto funguje ve všech současných prohlížečích. Poprvé stáhne z webu GladOffice hlasový model (42 MB), data čínské a anglické výslovnosti a jeden hlas. Velikost se zobrazí před stažením. Další hlasy, každý asi 0,5 MB, se stáhnou při první volbě. Soubory pak zůstávají v prohlížeči a fungují offline."
+        "Vložení řeči využívá WebAssembly, a proto funguje ve všech současných prohlížečích. Poprvé stáhne z webu GladOffice hlasový model (42 MB), data čínské a anglické výslovnosti a jeden hlas. Velikost se zobrazí před stažením. Další hlasy, každý asi 0,5 MB, se stáhnou při první volbě. Soubory pak zůstávají v prohlížeči a fungují offline. **Robotický hlas** žádný z nich nepotřebuje, takže ho můžete použít, když se stažení nezdaří."
       ]
     }
   ],

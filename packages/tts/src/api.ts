@@ -11,7 +11,8 @@ export type TtsLang = 'zh' | 'en'
 export interface TtsVoice {
   /** the model's voice name, e.g. `zf_001` */
   id: string
-  lang: TtsLang
+  /** absent: it speaks both languages */
+  lang?: TtsLang
   gender: 'female' | 'male'
 }
 
@@ -84,6 +85,8 @@ export interface SpeechEngine {
   speak(request: SpeakRequest, options?: SpeakOptions): AsyncIterable<SpeechChunk>
   /** the whole result (also downloads first when needed) */
   speakAll(request: SpeakRequest, options?: SpeakOptions): Promise<SpeechResult>
+  /** in the browser: loads the robot voice's code and data, so that it speaks offline */
+  prepareRobot?(): void
   /** the stored files' size and their removal (About › offline files) */
   storedBytes(): Promise<number>
   removeStored(): Promise<void>

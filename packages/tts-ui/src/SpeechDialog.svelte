@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import type { SpeechAvailability, SpeechChunk, TtsLang } from '@gladoffice/tts'
+  import { ROBOT, type SpeechAvailability, type SpeechChunk, type TtsLang } from '@gladoffice/tts'
   import { speech } from '@gladoffice/tts/client'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import { dialogFrameStyles } from '@gladoffice/ui/dialog-frame-styles'
@@ -63,7 +63,10 @@
     failure = null
     void speech.availability().then(
       (found) => {
-        if (open) availability = found
+        if (!open) return
+        availability = found
+        // the voice for a download that fails must be there before it fails
+        if (found.state === 'download') speech.prepareRobot?.()
       },
       () => {
         if (open) failure = 'download'
@@ -88,10 +91,17 @@
   const voice = $derived(
     picked ?? (speech.voices.find((v) => v.lang === textLang) ?? speech.voices[0])?.id ?? '',
   )
-  const groups = $derived(
-    (['zh', 'en'] as const)
-      .map((l) => ({ lang: l, voices: speech.voices.filter((v) => v.lang === l) }))
-      .filter((g) => g.voices.length),
+  /** grouped by language, a voice of both languages last and in no group */
+  const voices = $derived(
+    (['zh', 'en', undefined] as const).flatMap((l) =>
+      speech.voices
+        .filter((v) => v.lang === l)
+        .map((v) => ({
+          value: v.id,
+          label: voiceLabel(v, speech.voices, t),
+          group: l && t(l === 'zh' ? 'chinese' : 'english'),
+        })),
+    ),
   )
   const speedText = $derived(
     t('speedValue', {
@@ -110,9 +120,11 @@
         }).format(Math.max(1, availability.bytes / 1_000_000))
       : '',
   )
-  const usable = $derived(availability !== null && availability.state !== 'missing')
-  const idle = $derived(usable && step === null)
-  const canRun = $derived(idle && text.trim().length > 0)
+  /** the robot voice needs no files, so nothing about them holds it up */
+  const robot = $derived(voice === ROBOT)
+  const usable = $derived(robot || (availability !== null && availability.state !== 'missing'))
+  const canRun = $derived(usable && step === null && text.trim().length > 0)
+  const shownFailure = $derived(robot && failure === 'download' ? null : failure)
 
   /** the text's first sentence, at most about 200 characters */
   function firstSentence(all: string): string {
@@ -133,7 +145,7 @@
     playing = null
     const controller = new AbortController()
     abort = controller
-    const downloading = availability?.state === 'download'
+    const downloading = !robot && availability?.state === 'download'
     step = downloading ? 'downloading' : 'generating'
     percent = 0
     const options = {
@@ -246,7 +258,7 @@
   {:else}
     <label class="tts-field">
       <span>{t('text')}</span>
-      <textarea rows="5" bind:value={text} disabled={!idle} data-speech-text data-autofocus
+      <textarea rows="5" bind:value={text} disabled={step !== null} data-speech-text data-autofocus
       ></textarea>
     </label>
     <div class="tts-row">
@@ -254,16 +266,10 @@
         <span id="{headingId}-voice">{t('voice')}</span>
         <Select
           value={voice}
-          disabled={!idle}
+          disabled={step !== null}
           labelledby="{headingId}-voice"
           data-speech-voice=""
-          options={groups.flatMap((group) =>
-            group.voices.map((v) => ({
-              value: v.id,
-              label: voiceLabel(v, speech.voices, t),
-              group: t(group.lang === 'zh' ? 'chinese' : 'english'),
-            })),
-          )}
+          options={voices}
           onchange={(event) => (picked = event.currentTarget.value)}
         />
       </div>
@@ -276,18 +282,21 @@
             max="2"
             step="0.1"
             bind:value={speed}
-            disabled={!idle}
+            disabled={step !== null}
             data-speech-speed
           />
           <output class="tts-number">{speedText}</output>
         </span>
       </label>
     </div>
-    {#if availability?.state === 'download' && step === null}
-      <p class="tts-note" data-speech-download>{t('download', { size: sizeText })}</p>
+    {#if availability?.state === 'download' && step === null && !robot}
+      <p class="tts-note" data-speech-download>
+        {t('download', { size: sizeText })}
+        {t('robotNoDownload')}
+      </p>
     {/if}
   {/if}
-  <div class="tts-status" aria-live="polite" data-speech-step={step ?? failure ?? 'idle'}>
+  <div class="tts-status" aria-live="polite" data-speech-step={step ?? shownFailure ?? 'idle'}>
     {#if step === 'downloading'}
       <progress max="100" value={percent} aria-labelledby={headingId} data-speech-progress
       ></progress>
@@ -295,9 +304,9 @@
     {:else if step === 'generating'}
       <progress aria-labelledby={headingId} data-speech-progress></progress>
       <p class="tts-note">{t('generating')}</p>
-    {:else if failure}
-      <p class="tts-note tts-error" role="alert" data-speech-failure={failure}>
-        {t(failure === 'download' ? 'downloadFailed' : 'failed')}
+    {:else if shownFailure}
+      <p class="tts-note tts-error" role="alert" data-speech-failure={shownFailure}>
+        {t(shownFailure === 'download' ? 'downloadFailed' : 'failed')}
       </p>
     {/if}
   </div>
@@ -313,12 +322,12 @@
       >
     {/if}
     <button type="button" data-speech-cancel onclick={cancel}>{t('cancel')}</button>
-    {#if failure}
+    {#if shownFailure}
       <button
         type="button"
         class="gladoffice-dialog-primary"
         data-speech-retry
-        onclick={() => (availability ? void run(last) : check())}>{t('retry')}</button
+        onclick={() => (robot || availability ? void run(last) : check())}>{t('retry')}</button
       >
     {:else if usable}
       <button

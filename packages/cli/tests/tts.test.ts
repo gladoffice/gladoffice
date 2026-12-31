@@ -121,6 +121,15 @@ describe('tts', () => {
     const r = await cli(['tts', '--text', 'Hi', '--out', 'none.wav'], dir)
     expect(r.code).not.toBe(0)
     expect(r.stdout + r.stderr).toContain('speech is not available')
+    expect(r.stdout + r.stderr).toContain('use voice robot')
+  })
+
+  it('the robot voice speaks without speech files', async () => {
+    engine.availability.mockClear()
+    const r = await cli(['tts', '--text', 'Hi', '--out', 'robot.wav', '--voice', 'robot'], dir)
+    expect(r.code, r.stderr).toBe(0)
+    expect(r.json().detail).toMatchObject({ voice: 'robot', lang: 'en' })
+    expect(engine.availability).not.toHaveBeenCalled()
   })
 
   it('audio_apply inserts speech', async () => {

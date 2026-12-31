@@ -37,7 +37,7 @@
     {
       "glyph": "message-square-text",
       "title": "Chèn giọng nói từ văn bản",
-      "text": "**Chỉnh sửa › Chèn giọng nói…** dùng mô hình giọng nói tích hợp Kokoro để chuyển văn bản đã nhập thành một đoạn giọng nói tại con trỏ. Chọn một trong 12 giọng (8 tiếng Trung và 4 tiếng Anh, trong đó có một giọng Anh-Anh) và tốc độ từ 0,5× đến 2×. Bấm **Nghe thử** để nghe câu đầu, rồi bấm **Chèn**. Các từ tiếng Anh trong văn bản tiếng Trung được đọc theo cách phát âm tiếng Anh."
+      "text": "**Chỉnh sửa › Chèn giọng nói…** dùng mô hình giọng nói tích hợp Kokoro để chuyển văn bản đã nhập thành một đoạn giọng nói tại con trỏ. Chọn một trong 12 giọng (8 tiếng Trung và 4 tiếng Anh, trong đó có một giọng Anh-Anh) và tốc độ từ 0,5× đến 2×. Bấm **Nghe thử** để nghe câu đầu, rồi bấm **Chèn**. Các từ tiếng Anh trong văn bản tiếng Trung được đọc theo cách phát âm tiếng Anh. **Giọng robot**, ở cuối danh sách, đọc cả hai ngôn ngữ bằng âm thanh như máy và không cần tải xuống."
     },
     {
       "glyph": "volume-2",
@@ -125,7 +125,7 @@
       "paragraphs": [
         "Ứng dụng Âm thanh mở tệp bằng bộ giải mã của trình duyệt, trừ WAV do ứng dụng tự đọc. Tệp trình duyệt không giải mã được sẽ hiện thông báo \"Trình duyệt này không thể giải mã\" kèm tên tệp.",
         "Mọi trình duyệt hiện nay đều lưu được WAV, FLAC, MP3 và M4A: nơi trình duyệt không có bộ mã hóa AAC, như Firefox, ứng dụng dùng bộ mã hóa đi kèm GladOffice. Ogg Opus cần bộ mã hóa âm thanh WebCodecs của trình duyệt; nơi thiếu bộ này, Ogg Opus không xuất hiện trong danh sách Lưu dưới dạng.",
-        "Chèn giọng nói chạy trên WebAssembly nên hoạt động trong mọi trình duyệt hiện hành. Lần đầu sử dụng, tính năng tải mô hình giọng nói (42 MB), dữ liệu phát âm tiếng Trung và tiếng Anh, cùng một giọng từ trang của GladOffice. Hộp thoại báo dung lượng trước khi tải. Mỗi giọng khác, khoảng 0,5 MB, chỉ tải khi bạn chọn lần đầu. Sau đó, các tệp được lưu trong trình duyệt để dùng ngoại tuyến."
+        "Chèn giọng nói chạy trên WebAssembly nên hoạt động trong mọi trình duyệt hiện hành. Lần đầu sử dụng, tính năng tải mô hình giọng nói (42 MB), dữ liệu phát âm tiếng Trung và tiếng Anh, cùng một giọng từ trang của GladOffice. Hộp thoại báo dung lượng trước khi tải. Mỗi giọng khác, khoảng 0,5 MB, chỉ tải khi bạn chọn lần đầu. Sau đó, các tệp được lưu trong trình duyệt để dùng ngoại tuyến. **Giọng robot** không cần tệp nào trong số đó, nên bạn có thể dùng khi tải xuống thất bại."
       ]
     }
   ],

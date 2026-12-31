@@ -41,7 +41,8 @@
     "./record-take": "./src/record-take.ts",
     "./hum-hear": "./src/hum/hear.ts",
     "./arpabet": "./src/sing/arpabet.ts",
-    "./letter-to-sound": "./src/sing/letter-to-sound.ts"
+    "./letter-to-sound": "./src/sing/letter-to-sound.ts",
+    "./lexicon-en": "./src/sing/lexicon-en.json"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",

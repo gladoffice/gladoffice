@@ -10,6 +10,7 @@ import type { Key } from './i18n'
 type Translate = (key: Key, values?: Record<string, string | number>) => string
 
 export function voiceLabel(voice: TtsVoice, voices: readonly TtsVoice[], t: Translate): string {
+  if (!voice.lang) return t('robotVoice')
   const woman = voice.gender === 'female'
   if (voice.lang === 'zh') {
     const n =

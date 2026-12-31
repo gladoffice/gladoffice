@@ -25,6 +25,8 @@ export default {
   retry: 'Tentar novamente',
   missing: 'A fala não está disponível nesta versão.',
   download: 'A fala exige um download único de {size}.',
+  robotVoice: 'Voz robótica',
+  robotNoDownload: 'A voz robótica não exige download.',
   downloading: 'Baixando… {percent}%',
   generating: 'Gerando fala…',
   downloadFailed: 'Falha no download. Verifique a conexão e tente novamente.',

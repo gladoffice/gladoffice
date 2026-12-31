@@ -25,6 +25,8 @@ export default {
   retry: 'إعادة المحاولة',
   missing: 'توليد الكلام غير متاح في هذا الإصدار.',
   download: 'يتطلب توليد الكلام تنزيلًا لمرة واحدة بحجم {size}.',
+  robotVoice: 'صوت آلي',
+  robotNoDownload: 'لا يحتاج «صوت آلي» إلى أي تنزيل.',
   downloading: 'جارٍ التنزيل… {percent}%',
   generating: 'جارٍ توليد الكلام…',
   downloadFailed: 'فشل التنزيل. تحقق من الاتصال وحاول مرة أخرى.',

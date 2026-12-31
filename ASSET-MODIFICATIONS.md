@@ -896,11 +896,15 @@ keep_io_types=True)`, so inputs and outputs stay float32 (2026-11-02). Compared 
 - `en/lexicon.txt`: the CMU Pronouncing Dictionary (BSD-style) with one pronunciation per word
   and the regular inflections the runtime rebuilds left out; `en/LICENSE-cmudict.txt`
   unmodified. Built by `tools/tts/en/build.mjs`.
+- `packages/tts/src/robot/data/zh.json` (kept in git): a selection of `zh/dict.txt` and
+  `zh/phrases.txt`, and `zh/chars.txt` with the characters grouped by reading, with the same
+  licences inside. Built by `tools/tts/robot/build.mjs`.
 - The build gzips every file into `tts/<hash>/` pieces of at most 20 MiB (docs/spec/tts.md, 6).
-- `packages/music-core/models/sing-en.txt` and `sing-zh.txt` (docs/spec/music/singer.md): cut from
-  the two files above by `packages/music-core/tools/sing-data.ts`: the CMU Pronouncing Dictionary's
-  words that a spelling dictionary lists, and pypinyin's readings of common characters and of the
-  words that read them another way. Each licence stands at the top of its file.
+- `packages/music-core/src/sing/lexicon-en.json` (docs/spec/music/singer.md; the robot voice reads
+  it too) and `packages/music-core/models/sing-zh.txt`: cut from the files above by
+  `packages/music-core/tools/sing-data.ts`: the CMU Pronouncing Dictionary's words, chosen with the
+  en_US and en_GB spelling dictionaries' word lists, which are not copied, and pypinyin's readings of common
+  characters and of the words that read them another way. Each file has its licence inside.
 
 ## Speech to text files (packages/stt/files, the `stt` pack)
 

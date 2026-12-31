@@ -287,7 +287,8 @@
       "tests": [
         "packages/cli/tests/tts.test.ts › tts writes a WAV and returns word times",
         "packages/cli/tests/tts.test.ts › tts writes SRT, VTT and ASS captions",
-        "packages/cli/tests/tts.test.ts › tts refuses an unknown voice"
+        "packages/cli/tests/tts.test.ts › tts refuses an unknown voice",
+        "packages/cli/tests/tts.test.ts › the robot voice speaks without speech files"
       ],
       "status": "covered"
     },

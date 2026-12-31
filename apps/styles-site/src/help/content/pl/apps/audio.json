@@ -37,7 +37,7 @@
     {
       "glyph": "message-square-text",
       "title": "Wstawianie mowy z tekstu",
-      "text": "**Edycja › Wstaw mowę…** zamienia wpisany tekst na klip głosowy w miejscu kursora za pomocą wbudowanego modelu Kokoro. Wybierz jeden z 12 głosów: 8 chińskich i 4 angielskie, w tym jeden brytyjski. Ustaw prędkość od 0,5× do 2×. Kliknij **Podgląd**, aby odsłuchać pierwsze zdanie, a potem **Wstaw**. Angielskie słowa w chińskim tekście są wymawiane po angielsku."
+      "text": "**Edycja › Wstaw mowę…** zamienia wpisany tekst na klip głosowy w miejscu kursora za pomocą wbudowanego modelu Kokoro. Wybierz jeden z 12 głosów: 8 chińskich i 4 angielskie, w tym jeden brytyjski. Ustaw prędkość od 0,5× do 2×. Kliknij **Podgląd**, aby odsłuchać pierwsze zdanie, a potem **Wstaw**. Angielskie słowa w chińskim tekście są wymawiane po angielsku. **Głos robotyczny**, ostatni na liście, mówi w obu językach jak maszyna i nie wymaga pobierania."
     },
     {
       "glyph": "volume-2",
@@ -125,7 +125,7 @@
       "paragraphs": [
         "Aplikacja Audio otwiera plik dekoderem przeglądarki, z wyjątkiem WAV, który odczytuje samodzielnie. Jeśli przeglądarka nie może zdekodować pliku, pojawia się komunikat „Ta przeglądarka nie może zdekodować pliku” z nazwą pliku.",
         "Każda współczesna przeglądarka może zapisać WAV, FLAC, MP3 i M4A: gdy przeglądarka nie ma kodera AAC, jak Firefox, aplikacja używa kodera dołączonego do GladOffice. Ogg Opus wymaga kodera dźwięku WebCodecs w przeglądarce; gdy go brakuje, Ogg Opus nie pojawia się na liście Zapisz jako.",
-        "Funkcja Wstaw mowę działa w WebAssembly, więc można z niej korzystać we wszystkich współczesnych przeglądarkach. Przy pierwszym uruchomieniu pobiera z witryny GladOffice model mowy (42 MB), dane wymowy chińskiej i angielskiej oraz jeden głos. Przed pobraniem okno pokazuje rozmiar danych. Każdy kolejny głos, około 0,5 MB, pobiera się przy pierwszym wyborze. Pliki pozostają w przeglądarce i działają bez połączenia z siecią."
+        "Funkcja Wstaw mowę działa w WebAssembly, więc można z niej korzystać we wszystkich współczesnych przeglądarkach. Przy pierwszym uruchomieniu pobiera z witryny GladOffice model mowy (42 MB), dane wymowy chińskiej i angielskiej oraz jeden głos. Przed pobraniem okno pokazuje rozmiar danych. Każdy kolejny głos, około 0,5 MB, pobiera się przy pierwszym wyborze. Pliki pozostają w przeglądarce i działają bez połączenia z siecią. **Głos robotyczny** nie potrzebuje żadnego z nich, więc można go użyć, gdy pobieranie się nie powiedzie."
       ]
     }
   ],

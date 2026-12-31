@@ -121,7 +121,7 @@
     },
     {
       "q": "Wat downloadt de voice-overfunctie en welke talen spreekt die?",
-      "a": "De functie spreekt Chinees en Engels. Engelse woorden in een Chinees script worden op zijn Engels uitgesproken. Bij het eerste gebruik toont het dialoogvenster een download van ongeveer 60 MB: het spraakmodel en uitspraakgegevens van GladOffice zelf. De bestanden blijven in je browser voor later gebruik. Elke extra stem kost ongeveer 0,5 MB. Alles draait op je apparaat, dus je hebt geen AI-assistent of sleutel van een aanbieder nodig."
+      "a": "De functie spreekt Chinees en Engels. Engelse woorden in een Chinees script worden op zijn Engels uitgesproken. Bij het eerste gebruik toont het dialoogvenster een download van ongeveer 60 MB: het spraakmodel en uitspraakgegevens van GladOffice zelf. De bestanden blijven in je browser voor later gebruik. Elke extra stem kost ongeveer 0,5 MB. **Robotstem**, onderaan de lijst, klinkt als een machine en vraagt geen download.Alles draait op je apparaat, dus je hebt geen AI-assistent of sleutel van een aanbieder nodig."
     }
   ],
   "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]

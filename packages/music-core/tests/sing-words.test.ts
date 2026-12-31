@@ -53,6 +53,12 @@ describe('sung words', () => {
       'K L [O] ~UH',
       'S [ER]',
     ])
+    // built from two letters, from a listed word's plural, and a British spelling
+    expect(sung('only letters centre', 'en')).toEqual([
+      '[O] ~UH N L IY',
+      'L [EH] T ER Z',
+      'S [EH] N T ER',
+    ])
   })
 
   it('a word the dictionary lacks is read by its letters', () => {
@@ -110,7 +116,7 @@ describe('sung words', () => {
   })
 
   it('only the dictionaries the words need are loaded', () => {
-    expect(singFiles(song('C D', 'la-la'))).toEqual(['sing-en.txt'])
+    expect(singFiles(song('C D', 'la-la'))).toEqual(['lexicon-en'])
     expect(singFiles(song('C D', '你 好', 'zh'))).toEqual(['sing-zh.txt'])
     expect(singFiles(song('C D', 'ho-la', 'es'))).toEqual([])
     const piano = song('C D', 'la-la')

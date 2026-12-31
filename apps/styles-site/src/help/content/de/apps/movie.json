@@ -121,7 +121,7 @@
     },
     {
       "q": "Was lädt die Funktion für Sprechertext herunter und welche Sprachen spricht sie?",
-      "a": "Sie spricht Chinesisch und Englisch. Englische Wörter in chinesischen Skripten werden englisch ausgesprochen. Bei der ersten Nutzung zeigt der Dialog einen Download von etwa 60 MB für das Sprachmodell und die Aussprachedaten von der GladOffice-Website an. Die Dateien bleiben für später im Browser; jede weitere Stimme benötigt etwa 0,5 MB. Alles läuft auf Ihrem Gerät, ohne KI-Assistenten oder Anbieterschlüssel."
+      "a": "Sie spricht Chinesisch und Englisch. Englische Wörter in chinesischen Skripten werden englisch ausgesprochen. Bei der ersten Nutzung zeigt der Dialog einen Download von etwa 60 MB für das Sprachmodell und die Aussprachedaten von der GladOffice-Website an. Die Dateien bleiben für später im Browser; jede weitere Stimme benötigt etwa 0,5 MB. Die **Roboterstimme**, zuletzt in der Liste, klingt wie eine Maschine und braucht keinen Download.Alles läuft auf Ihrem Gerät, ohne KI-Assistenten oder Anbieterschlüssel."
     }
   ],
   "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]

@@ -25,14 +25,20 @@ export function registerData(file: string, bytes: Uint8Array) {
 
 export const isDataLoaded = (file: string) => loaded.has(file)
 
+/** The English words, "word codes" a line: a module, not a file, as the robot voice (packages/tts) has them too. */
+export const LEXICON = 'lexicon-en'
+const fetchLexicon = async () =>
+  new TextEncoder().encode((await import('../sing/lexicon-en.json')).default.words)
+
 /** Fetches a file through the source once; later calls share the same promise. */
 export function loadData(file: string): Promise<Uint8Array> {
   const done = loaded.get(file)
   if (done) return Promise.resolve(done)
   let promise = pending.get(file)
   if (!promise) {
-    if (!source) return Promise.reject(new Error(`data file "${file}": no data source set`))
-    promise = source(file)
+    const load = file === LEXICON ? fetchLexicon : source
+    if (!load) return Promise.reject(new Error(`data file "${file}": no data source set`))
+    promise = load(file)
       .then((bytes) => (registerData(file, bytes), bytes))
       .finally(() => pending.delete(file))
     pending.set(file, promise)

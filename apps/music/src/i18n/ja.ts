@@ -448,6 +448,8 @@ export default {
   preset_sub808: '808サブベース',
   preset_fmBass: 'FMベース',
   preset_choir: 'クワイア',
+  preset_singer: 'ロボットボーカル',
+  preset_singerHigh: 'ロボットボーカル（高音）',
   preset_clap: 'クラップ',
   preset_shaker: 'シェイカー',
   preset_tambourine: 'タンバリン',

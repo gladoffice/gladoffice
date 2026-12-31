@@ -2941,7 +2941,8 @@
               "af_maple",
               "af_sol",
               "bf_vale",
-              "am_adam"
+              "am_adam",
+              "robot"
             ],
             "type": "string"
           }

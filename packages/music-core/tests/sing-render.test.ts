@@ -2,25 +2,17 @@
 // The robot singer in the renderer (docs/spec/music/singer.md).
 import { describe, expect, it } from 'vitest'
 import { renderScore } from '../src'
-import { DATA_DIR, loadDataFromDisk } from '../src/synth/data-disk'
+import { loadDataFromDisk } from '../src/synth/data-disk'
 import { MusicRenderer } from '../src/synth/engine'
-import { loadDataFor, setDataSource } from '../src/synth/load-data'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { loadDataFor } from '../src/synth/load-data'
 import { song } from './sing-song'
 
 describe('a sung score', () => {
   // first: the others load every file
   it('a sung score without its dictionary loaded says which file is missing', async () => {
     const doc = song('C D', 'hel-lo')
-    expect(() => renderScore(doc)).toThrow('"sing-en.txt" is not loaded')
-    const asked: string[] = []
-    setDataSource(async (file) => {
-      asked.push(file)
-      return readFileSync(join(DATA_DIR, file))
-    })
+    expect(() => renderScore(doc)).toThrow('"lexicon-en" is not loaded')
     await loadDataFor(doc)
-    expect(asked).toEqual(['sing-en.txt'])
     expect(renderScore(doc).left.some((v) => Math.abs(v) > 0.05)).toBe(true)
   })
 

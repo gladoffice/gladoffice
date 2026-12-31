@@ -441,6 +441,8 @@ export default {
   preset_sub808: 'ซับเบส 808',
   preset_fmBass: 'เบส FM',
   preset_choir: 'เสียงร้องประสาน',
+  preset_singer: 'เสียงร้องหุ่นยนต์',
+  preset_singerHigh: 'เสียงร้องหุ่นยนต์ (เสียงสูง)',
   preset_clap: 'เสียงปรบมือ',
   preset_shaker: 'เชคเกอร์',
   preset_tambourine: 'แทมบูรีน',

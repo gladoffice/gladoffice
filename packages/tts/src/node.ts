@@ -12,7 +12,7 @@ import { loadG2P } from './g2p/load'
 import { MODEL_FILE, ortModel, voiceFile } from './model'
 import { readVoice } from './synth'
 import { speakWhole } from './whole'
-import { VOICES } from './voices'
+import { ROBOT, VOICES } from './voices'
 
 function bytesUnder(dir: string): number {
   if (!existsSync(dir)) return 0
@@ -52,6 +52,10 @@ export function nodeSpeech(
     },
     async *speak(request, options) {
       options?.signal?.throwIfAborted()
+      if (request.voice === ROBOT) {
+        yield* (await import('./robot')).speakRobot(request, options?.signal)
+        return
+      }
       opened ??= open().catch((error: unknown) => {
         opened = null
         throw error

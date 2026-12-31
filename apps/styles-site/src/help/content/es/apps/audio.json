@@ -37,7 +37,7 @@
     {
       "glyph": "message-square-text",
       "title": "Insertar voz a partir de texto",
-      "text": "**Edición › Insertar voz…** convierte el texto que escribas en un clip de voz en la posición del cursor mediante el modelo de voz integrado Kokoro. Elige una de las 12 voces (8 en chino y 4 en inglés, una de ellas británica) y una velocidad de 0,5× a 2×. Pulsa **Vista previa** para escuchar la primera frase y después **Insertar**. Las palabras inglesas dentro de un texto en chino se pronuncian en inglés."
+      "text": "**Edición › Insertar voz…** convierte el texto que escribas en un clip de voz en la posición del cursor mediante el modelo de voz integrado Kokoro. Elige una de las 12 voces (8 en chino y 4 en inglés, una de ellas británica) y una velocidad de 0,5× a 2×. Pulsa **Vista previa** para escuchar la primera frase y después **Insertar**. Las palabras inglesas dentro de un texto en chino se pronuncian en inglés. La **Voz robótica**, la última de la lista, habla ambos idiomas como una máquina y no necesita ninguna descarga."
     },
     {
       "glyph": "volume-2",
@@ -125,7 +125,7 @@
       "paragraphs": [
         "La aplicación Audio abre archivos con el descodificador del navegador, salvo WAV, que lee directamente. Si el navegador no puede descodificar un archivo, aparece «Este navegador no puede decodificar» junto a su nombre.",
         "Todos los navegadores actuales pueden guardar WAV, FLAC, MP3 y M4A: si el navegador no tiene codificador AAC, como Firefox, la aplicación usa el que viene con GladOffice. Ogg Opus necesita el codificador de audio WebCodecs del navegador; si falta, Ogg Opus no aparece en Guardar como.",
-        "Insertar voz utiliza WebAssembly y funciona en todos los navegadores actuales. La primera vez descarga del sitio de GladOffice el modelo de voz (42 MB), sus datos de pronunciación en chino e inglés y una voz. El cuadro de diálogo indica el tamaño antes de empezar. Cada voz adicional, de unos 0,5 MB, se descarga la primera vez que la seleccionas. Los archivos quedan en el navegador y funcionan sin conexión."
+        "Insertar voz utiliza WebAssembly y funciona en todos los navegadores actuales. La primera vez descarga del sitio de GladOffice el modelo de voz (42 MB), sus datos de pronunciación en chino e inglés y una voz. El cuadro de diálogo indica el tamaño antes de empezar. Cada voz adicional, de unos 0,5 MB, se descarga la primera vez que la seleccionas. Los archivos quedan en el navegador y funcionan sin conexión. La **Voz robótica** no necesita ninguno de ellos, así que puedes usarla si la descarga falla."
       ]
     }
   ],

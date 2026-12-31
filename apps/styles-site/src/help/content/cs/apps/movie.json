@@ -121,7 +121,7 @@
     },
     {
       "q": "Co se stahuje při převodu textu na mluvený komentář a jaké jazyky jsou k dispozici?",
-      "a": "Funkce předčítá čínsky a anglicky. Anglické slovo v čínském scénáři vysloví anglicky. Při prvním použití dialog oznámí stažení asi 60 MB z webu GladOffice: hlasového modelu a dat výslovnosti. Soubory zůstanou v prohlížeči pro další použití. Každý další hlas přidá asi 0,5 MB. Nástroj běží na zařízení a nepotřebuje asistenta AI ani klíč poskytovatele."
+      "a": "Funkce předčítá čínsky a anglicky. Anglické slovo v čínském scénáři vysloví anglicky. Při prvním použití dialog oznámí stažení asi 60 MB z webu GladOffice: hlasového modelu a dat výslovnosti. Soubory zůstanou v prohlížeči pro další použití. Každý další hlas přidá asi 0,5 MB. **Robotický hlas**, poslední v seznamu, zní jako stroj a nevyžaduje žádné stahování.Nástroj běží na zařízení a nepotřebuje asistenta AI ani klíč poskytovatele."
     }
   ],
   "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]
