@@ -1941,7 +1941,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] Slides by an outside AI: `addBlock`, several layout sets, an AI editing mask (the local ops file exists: `gladoffice slides apply --ops`) (2026-10-23)
 - [ ] AI: a sandboxed script tool, an intent step, generated pictures, real provider limits (2026-10-17) — spec: docs/spec/ai.md
 - [ ] `window.gladoffice` page API, after a security review (2026-10-23) — spec: docs/spec/architecture.md#build-and-hosting
-- [ ] Annotate for AI: the PDF editor (2026-10-23)
+- [ ] Annotate for AI: the PDF editor (2026-10-23). Designed 2026-12-31, not built: about 1,000 lines move out of the artboard into a package both use, and about 400 are new — spec: docs/spec/ai.md, Annotate for AI, PDF editor
 - [ ] Render rulers: in-app `render` for PDF, Docs, Sheets and Code (2026-10-23)
 - [ ] Fonts: `RareHan.ttf.gz` and `NotoSans-Regular.ttf` cannot be deleted yet (2026-10-14) — spec: docs/spec/fonts.md
 - [ ] Right-to-left PDF we write, known limit of readers: PDF.js may leave out a space between a right-to-left and a left-to-right run, and PDFium guesses the base direction of a mixed line. Our files hold the runs in logical order, with their spaces, at the right places. To try: `/ActualText` over a mixed line, which PDF.js does not read for page text (looked at 2026-12-30) — spec: docs/spec/fonts.md
