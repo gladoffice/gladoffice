@@ -192,7 +192,8 @@
       {#if form.draftAt !== undefined}
         <p class="draft" data-content-draft>
           {t('draftFrom', { time: time(form.draftAt) })}
-          <button type="button" class="button" onclick={() => form.discard()}>{t('discard')}</button
+          <button type="button" class="button" onclick={() => void form.discard().catch(sayFailure)}
+            >{t('discard')}</button
           >
         </p>
       {/if}

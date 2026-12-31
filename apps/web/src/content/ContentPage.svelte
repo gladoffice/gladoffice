@@ -37,6 +37,10 @@
     failure = known?.refused
     site = failure ? undefined : known
     asks = !site && (!repository || !!failure || (!token && !(await hasToken().catch(() => false))))
+    // a new entry that was saved has its own address since, which no event told
+    if (failure && location.hash.startsWith('#/content?')) query = location.hash.split('?')[1]!
+    // forgotten, not turned down
+    if (failure && !(await hasToken().catch(() => true))) failure = undefined
     if (site || asks) return
     try {
       const found = await openSite({ repository, branch }, token, remember)
