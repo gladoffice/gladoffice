@@ -4,7 +4,7 @@
 // make the same film.
 import type { ArtboardDocument, CanvasElement, Page } from '../types'
 import { createDocument, createPage } from '../utils/factory'
-import { barRace, columns, lines, ring } from './data-film-charts'
+import { areParts, barRace, columns, lines, ring } from './data-film-charts'
 import {
   block,
   fitted,
@@ -404,6 +404,12 @@ export function dataFilm(
   const write = filmNumber(all, table.unit ?? {}, locale)
   const share = filmNumber([], { percent: true }, locale)
 
+  const parts = kind === 'ring' && areParts(table)
+  const asShare = (v: number) => share(table.unit?.percent ? v : v / 100)
+  // the names put together in Other are no winner
+  const together = notices.some(({ code }) => code === 'rest')
+  const named = together ? only(table, table.names.map((_, i) => i).slice(0, -1)) : table
+
   const middle = seconds * 1000 - OPEN - CLOSE
   const single = table.periods.length < 2 || kind === 'ring'
   // a line and a lone name's columns start with their first period: nothing grows before it
@@ -425,7 +431,7 @@ export function dataFilm(
   doc.pages = [
     scene('Opening', OPEN, opening(title, table.periods, frame)),
     scene('Chart', middle, [...elements, ...chart({ table, frame, area, clock, write, share })]),
-    scene('Closing', CLOSE, closing(title, table, frame, write)),
+    scene('Closing', CLOSE, closing(title, named, frame, parts ? asShare : write)),
   ]
   doc.pages[1]!.transition = { effect: 'fade', duration: 400 }
   doc.pages[2]!.transition = { effect: 'fade', duration: 400 }

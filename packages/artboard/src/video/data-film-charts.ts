@@ -118,9 +118,13 @@ export function barRace({ table, frame, area, clock, write }: ChartInput): Canva
     const rank = (k: number) => ranks[Math.min(ticks, Math.max(0, k))]![i]!
     const y = inside(rank(ticks)) ? top + rank(ticks) * pitch : frame.height + 40
     // it changes place while its value passes another's, over 700 ms, and fades past the last
-    const near = [-3, -2, -1, 0, 1, 2, 3]
-    const mean = (of: (rank: number) => number, k: number) =>
-      near.reduce((sum, d) => sum + of(rank(k + d)), 0) / near.length
+    // (less at the start, where it waits on the place it has)
+    const mean = (of: (rank: number) => number, k: number) => {
+      const reach = Math.min(3, k)
+      let sum = 0
+      for (let d = -reach; d <= reach; d++) sum += of(rank(k + d))
+      return sum / (2 * reach + 1)
+    }
     const places = fewest(
       Array.from({ length: ticks + 4 }, (_, k): Key => ({
         at: clock.grown + 100 * k,
@@ -512,12 +516,17 @@ const revealed = ({ grown, run }: { grown: number; run: number }, pad: number) =
 }
 
 /** the last period as a ring, its shares listed beside it */
+/** whether the values are parts of 100, which say their share themselves and need no sum */
+export const areParts = ({ values, unit }: FilmTable) => {
+  const total = values.reduce((sum, [v]) => sum + v!, 0)
+  return Math.abs(total * (unit?.percent ? 100 : 1) - 100) < 0.05
+}
+
 export function ring({ table, frame, area, write, share: percent }: ChartInput): CanvasElement[] {
   const amounts = table.values.map((row) => row[0]!)
   const total = amounts.reduce((sum, v) => sum + v, 0)
   const { portrait } = frame
-  // parts of 100 say their share themselves and need no sum
-  const parts = Math.abs(total * (table.unit?.percent ? 100 : 1) - 100) < 0.05
+  const parts = areParts(table)
   const across = Math.min(
     portrait ? 760 : area.height,
     portrait ? area.height * 0.52 : area.width * 0.42,

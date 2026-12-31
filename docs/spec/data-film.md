@@ -103,8 +103,10 @@ unchanged`, `a race ranks by the value of the moment`, `ties keep the table's or
 `the running value ends on the element's text`, `negative bars grow left of the zero line`,
 `a gap is bridged and said`, `60 periods at most, the last kept`, `one period grows and
 holds`, `a line needs two periods`, `a ring refuses negative values`, `the scenes last what was
-asked`, `values follow the locale`.
+asked`, `values follow the locale`, `a race of many periods stays within a step and its places
+settle`, `a race starts with every name on a place of its own`, `a ring closes on names of its own,
+with their shares when that is what it has`.
 
 `packages/cli/tests/data-film.test.ts`: `design create --data makes a film from a workbook`, `from
 a CSV`, `says what is wrong with the table`. `apps/sheets/tests/chart-video.test.ts`: `the dialog
-makes a film and opens it`, `the assistant makes a film`.
+makes a film and opens it`, `the dialog says why there is no film`, `the assistant makes a film`.

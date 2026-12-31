@@ -187,6 +187,34 @@ describe('data film', () => {
           expect(s.at! + s.duration).toBeLessThanOrEqual(10_000 - 2400 - 3200)
   })
 
+  it('a race starts with every name on a place of its own', () => {
+    // four names whose places change at once
+    const periods = Array.from({ length: 60 }, (_, i) => String(1950 + i))
+    const names = ['A', 'B', 'C', 'D']
+    const values = names.map((_, n) => periods.map((_, i) => 10 + ((n * 3 + i * (n + 1)) % 7) / 10))
+    const page = chart({ names, periods, values }, { kind: 'race' })
+    const rows = names.map((name) => group(page, name))
+    const tops = rows.map((g) => g.y + at(g, 500).y!).sort((a, b) => a - b)
+    const pitch = rows[0]!.height
+    tops.slice(1).forEach((y, i) => expect(y - tops[i]!).toBeCloseTo(pitch, 0))
+  })
+
+  it('a ring closes on names of its own, with their shares when that is what it has', () => {
+    const closing = (table: FilmTable, options: Partial<FilmOptions> = {}) =>
+      (film(table, { kind: 'ring', ...options }).doc.pages[2]!.elements as TextElement[]).map(
+        (el) => el.name,
+      )
+    const names = Array.from({ length: 20 }, (_, i) => `Name ${i}`)
+    const many = { names, periods: ['2024'], values: names.map((_, i) => [30 - i]) }
+    expect(closing(many)).toContain('Name 0')
+    expect(closing(many)).not.toContain('Other')
+    const parts = { names: ['Wind', 'Sun'], periods: ['2024'], values: [[60], [40]] }
+    const texts = film(parts, { kind: 'ring' }).doc.pages[2]!.elements.map((el) =>
+      el.type === 'text' ? el.text : '',
+    )
+    expect(texts).toContain('60.0%')
+  })
+
   it('values follow the locale', () => {
     const write = (values: number[], locale: string, unit = {}) =>
       filmNumber(values, unit, locale)(values[0]!)
