@@ -38,18 +38,14 @@ export const PLATE = [1, 1.59, 2.14, 2.65, 3.3, 4.1, 5.2, 6.7]
 export class Stage {
   out: Signal
   readonly n: number
-  readonly sr: number
-  readonly rng: Random
-  readonly seconds: number
-  readonly loop: boolean
   private readonly events: Random
 
-  // no parameter properties: tools/verify-mp4.mjs loads this in Node, which only strips types
-  constructor(sr: number, rng: Random, seconds: number, loop: boolean) {
-    this.sr = sr
-    this.rng = rng
-    this.seconds = seconds
-    this.loop = loop
+  constructor(
+    readonly sr: number,
+    readonly rng: Random,
+    readonly seconds: number,
+    readonly loop: boolean,
+  ) {
     this.events = fork(rng)
     this.out = buffer(seconds, sr)
     this.n = this.out.length
