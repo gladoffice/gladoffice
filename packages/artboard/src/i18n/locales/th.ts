@@ -3422,7 +3422,7 @@ export default {
   'All speech': 'เสียงพูดทั้งหมด',
   'Closing this tab stops the transcription.': 'การปิดแท็บนี้จะหยุดการถอดเสียง',
   'The video changed while its speech was transcribed. Replace the captions anyway?':
-    'วิดีโอเปลี่ยนไประหว่างถอดเสียงพูด ต้องการแทนที่คำบรรยายต่อไปหรือไม่',
+    'วิดีโอเปลี่ยนไประหว่างถอดเสียงพูด ยังต้องการแทนที่คำบรรยายหรือไม่',
   'Replace the captions under this clip with the transcript?':
     'แทนที่คำบรรยายใต้คลิปนี้ด้วยบทถอดความหรือไม่',
   'The sound to transcribe is longer than an hour.': 'เสียงที่จะถอดความยาวเกินหนึ่งชั่วโมง',

@@ -26,8 +26,11 @@ export function holdsLayers(clipboard: DataTransfer | null): boolean {
 export const hasClipboardContent = (): boolean => copied.get() !== null
 
 /** Copied nodes leave their bones behind: the clipboard may be pasted into another document. */
-function withoutBones(nodes: Record<NodeId, SceneNode>): Record<NodeId, SceneNode> {
-  for (const node of Object.values(nodes)) delete node.boneId
+export function withoutBones(nodes: Record<NodeId, SceneNode>): Record<NodeId, SceneNode> {
+  for (const node of Object.values(nodes)) {
+    delete node.boneId
+    if (node.type === 'path') delete node.bendBoneIds
+  }
   return nodes
 }
 

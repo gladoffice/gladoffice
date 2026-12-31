@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The bone tree as the panels list it: parents before children, in `boneOrder`.
-import { orderedBoneIds } from '../../bones/pose'
+import { bendBones, orderedBoneIds } from '../../bones/pose'
 import type { Bone, BoneId, NodeId, Project } from '../../model/types'
 
 export interface BoneEntry {
@@ -42,7 +42,8 @@ export function boneParts(project: Project): Map<BoneId, NodeId[]> {
     for (const id of [...ids].reverse()) {
       const node = project.nodes[id]
       if (!node) continue
-      if (node.boneId) parts.set(node.boneId, [...(parts.get(node.boneId) ?? []), id])
+      const bones = bendBones(project, node) ?? (node.boneId ? [node.boneId] : [])
+      for (const bone of bones) parts.set(bone, [...(parts.get(bone) ?? []), id])
       if (node.type === 'group') visit(node.children)
     }
   }

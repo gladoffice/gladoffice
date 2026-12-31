@@ -147,7 +147,7 @@ describe('open files', () => {
     expect((await applyText(path, env)).code).toBe(0)
     // Hang guard: with nothing to ask the writer waits for nothing
     expect(Date.now() - started).toBeLessThan(5000)
-    expect(await askOpen(env, path)).toEqual({ open: [], unanswered: [] })
+    expect(await askOpen(env, path)).toEqual({ open: [], unanswered: [], silentTab: [] })
   })
 
   it('a standalone run beside a silent endpoint gives no warning and waits one second, not four', async () => {
@@ -213,6 +213,56 @@ describe('open files', () => {
       await client.close()
       disposeContext(ctx)
     }
+  })
+
+  it('a write waits for the whole answer when a busy tab misses the first', async () => {
+    app = await startFakeApp()
+    const path = notes(app.env.GLADOFFICE_HOME!)
+    app.openPartly = []
+    // later than the wait for a silent endpoint
+    app.openDelay = 1500
+    app.openTabs = () => [tab('t1', true)]
+    const refused = await applyText(path, app.env)
+    expect(refused.json()).toMatchObject({ code: 'file_open_in_app', detail: { tabId: 't1' } })
+    expect(readFileSync(path, 'utf8')).toBe('one\n')
+    app.openTabs = () => []
+    const written = await applyText(path, app.env)
+    expect(written.code, written.stdout).toBe(0)
+    expect(written.json().warnings).toBeUndefined()
+  })
+
+  it('a write goes on with open_check_unanswered when a tab never answers', async () => {
+    app = await startFakeApp()
+    const path = notes(app.env.GLADOFFICE_HOME!)
+    app.openPartly = []
+    app.openTabs = () => undefined
+    const written = await applyText(path, app.env)
+    expect(written.code, written.stdout).toBe(0)
+    expect(readFileSync(path, 'utf8')).toContain('two')
+    expect(written.json().warnings).toEqual([
+      expect.objectContaining({
+        code: 'open_check_unanswered',
+        message: expect.stringContaining('did not answer'),
+      }),
+    ])
+    // the tabs that did answer still refuse it
+    app.openPartly = [tab('t2')]
+    expect((await applyText(path, app.env)).json()).toMatchObject({ code: 'file_open_in_app' })
+    // a read does not wait and does not warn
+    app.openPartly = []
+    const read = await run(['text', 'read', path, '--json'], { env: app.env })
+    expect(read.json().warnings).toBeUndefined()
+  })
+
+  it('an older extension, which marks nothing, is answered at once as before', async () => {
+    app = await startFakeApp()
+    const path = notes(app.env.GLADOFFICE_HOME!)
+    app.openTabs = () => []
+    const written = await applyText(path, app.env)
+    expect(written.code).toBe(0)
+    expect(written.json().warnings).toBeUndefined()
+    app.openTabs = () => [tab('t1')]
+    expect((await applyText(path, app.env)).json()).toMatchObject({ code: 'file_open_in_app' })
   })
 
   it('paths are compared by their real path, ignoring case on Windows and macOS', async () => {

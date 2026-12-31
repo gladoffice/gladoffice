@@ -21,6 +21,7 @@ export interface StemsOptions {
   /** a file is named after its track as the editor shows it */
   lang: string
   strings: MusicStrings
+  /** hears the share of the stems done; it starts again when they are written a second time */
   progress: (share: number) => void
   signal?: AbortSignal
 }
@@ -54,13 +55,12 @@ export async function stemsZip(
   const files: Record<string, [Uint8Array, { level: 0 }]> = {}
   const { count, gainDb } = await writeStems({
     lossy,
-    progress,
-    render: async (index, share) => {
+    render: async (index) => {
       const request: StemRequest = { type: 'stem', doc, index, muted, lossy }
       const { stem } = await runWorkerTask<StemReply>(
         new Worker(new URL('./render-worker.ts', import.meta.url), { type: 'module' }),
         request,
-        { ...cancel, progress: share },
+        { ...cancel, progress },
       )
       return stem
     },

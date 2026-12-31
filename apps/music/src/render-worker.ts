@@ -244,14 +244,16 @@ async function renderStem({ doc, index, muted, lossy }: StemRequest): Promise<vo
     ])
     const stems = scoreStems(doc, { muted })
     const track = stems.tracks[index]
+    const count = stems.tracks.length
     if (!track) return postMessage({ stem: null } satisfies StemReply)
     const stem = stems.render(
       index,
-      wholePercents((progress) => postMessage({ progress })),
+      // of all the stems: only here is their number known before the first is rendered
+      wholePercents((share) => postMessage({ progress: (index + share) / count })),
     )
     postMessage(
       {
-        stem: { ...stem, id: track.id, count: stems.tracks.length, peak: stemPeak(stem, lossy) },
+        stem: { ...stem, id: track.id, count, peak: stemPeak(stem, lossy) },
       } satisfies StemReply,
       { transfer: [stem.left.buffer, stem.right.buffer] },
     )

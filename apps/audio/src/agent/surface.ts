@@ -232,11 +232,18 @@ export function createAudioAgentSurface(
   readAttachment?: AgentHostPort['readAttachment'],
 ): HostedAgentSurface<AudioSelection> {
   const { doc } = controller
-  /** a step is told by the state it left: tracks, labels and tags */
-  const edits = createRunEdits<AudioDoc['state']>({
-    latest: (count) => doc.recent(count),
-    next: () => doc.next,
-    same: (a, b) => a.tracks === b.tracks && a.labels === b.labels && a.meta === b.meta,
+  /** a step is told by the state it left: the numbers of its tracks, labels and tags */
+  const numbers = new WeakMap<object, number>()
+  let last = 0
+  const numberOf = (part: object) => {
+    if (!numbers.has(part)) numbers.set(part, ++last)
+    return numbers.get(part)!
+  }
+  const step = ({ tracks, labels, meta }: AudioDoc['state']) =>
+    [tracks, labels, meta].map(numberOf).join()
+  const edits = createRunEdits<string>({
+    latest: (count) => doc.recent(count).map(step),
+    next: () => doc.next && step(doc.next),
     join: (count) => doc.join(count),
     step(to) {
       switchSide(controller, to)

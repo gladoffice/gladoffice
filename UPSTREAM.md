@@ -17,11 +17,11 @@ The commit above is the clone. The engine packages have moved on since; each has
 | font-metrics | `6f20ab6380`    | 14            |
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
-| pdf2docx     | `6f20ab6380`    | 348           |
+| pdf2docx     | `6f20ab6380`    | 349           |
 | pptx-engine  | `6f20ab6380`    | 1373          |
 | pptx-ops     | `6f20ab6380`    | 106           |
 | pptx-render  | `6f20ab6380`    | 91            |
-| xlsx-gateway | `6f20ab6380`    | 3121          |
+| xlsx-gateway | `6f20ab6380`    | 3156          |
 | xlsx-engine  | `6f20ab6380`    | 7505          |
 | docx-engine  | `6f20ab6380`    | 4246          |
 
@@ -548,6 +548,11 @@ grows only its table`).
   name is text.
 - `src/gateway/csv-import.ts`: `sep=` before a CR alone; a CR in a quoted field can stay. Test:
   `tests/csv-delimiters.test.ts`.
+- `src/domain/formula-shift.ts` (`splitFormulaForRewrite`): a double quote in a quoted sheet's name
+  opens no text. Test: `tests/formula-shift.test.ts`.
+- `src/domain/workbook.types.ts`, `src/domain/in-memory-workbook.ts`, `src/gateway/xlsx-gateway.ts`: a
+  cell says whether its value is an error, so a copy of a typed `#N/A` stays one. Test:
+  `packages/cli/tests/xlsx-moved-cells.test.ts`.
 - `src/gateway/future-functions.ts`: the REGEX functions, and which formulas spill
   (`src/glad/spill-rule.ts`).
 - `package.json`, `src/gateway/xlsx-sheet-clone.ts`, `src/gateway/xlsx-default-styles.ts`: Node through

@@ -161,16 +161,20 @@ export function gladmusicSchema(id_?: string): Record<string, unknown> {
         minor: { type: 'integer', minimum: 0 },
         synth: { type: 'integer', minimum: 1 },
         meta,
-        global: object({
-          bpm: number,
-          key: text(20),
-          timeSig: {
-            type: 'array',
-            prefixItems: [{ type: 'integer', minimum: 1, maximum: 16 }, { enum: [2, 4, 8] }],
-            items: false,
-            minItems: 2,
+        global: object(
+          {
+            bpm: number,
+            key: text(20),
+            timeSig: {
+              type: 'array',
+              prefixItems: [{ type: 'integer', minimum: 1, maximum: 16 }, { enum: [2, 4, 8] }],
+              items: false,
+              minItems: 2,
+            },
+            fills: { const: true },
           },
-        }),
+          ['bpm', 'key', 'timeSig'],
+        ),
         lyrics: {
           ...object({
             default: { type: 'string', pattern: LYRIC_VERSION_ID.source },

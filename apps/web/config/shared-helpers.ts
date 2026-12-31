@@ -442,7 +442,7 @@ export const musicNoteValues =
  * right after the first open (`late-parts.svelte.ts`), so they are no request each.
  */
 export const musicLate =
-  /\/apps\/music\/src\/(?:MarksPanel|MasterPanel|LyricVersions|IssueList)\.svelte(?:\?|$)/
+  /\/apps\/music\/src\/(?:DrumGrid|MarksPanel|MasterPanel|LyricVersions|IssueList)\.svelte(?:\?|$)/
 
 /**
  * Inspect document (docs/spec/office-hidden-data.md, Editors): the shell's dialog and the

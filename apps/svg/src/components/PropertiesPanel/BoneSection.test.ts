@@ -6,7 +6,8 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { bone, boneTrack, makeProject, rect } from '../../bones/testing'
 import { loadLazyParts } from '../../lazy-parts'
 import { optionLabels, pickOption } from './select-testing'
-import type { Project } from '../../model/types'
+import { createPath } from '../../model/factories'
+import type { PathNode, Project } from '../../model/types'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import { enterMode } from '../../store/mode'
 import PropertiesPanel from './PropertiesPanel.svelte'
@@ -317,6 +318,35 @@ describe('the Bone dropdown of parts', () => {
     expect([nodes.sleeve.boneId, nodes.glove.boneId]).toEqual(['hand', 'hand'])
     await pickOption(select, '')
     expect(editor.document.project.nodes.sleeve.boneId).toBeUndefined()
+  })
+
+  it('Bends with adds and takes away further bones of a path, in Design mode', async () => {
+    const project = rig()
+    project.nodes.sleeve = {
+      ...createPath({ id: 'sleeve', name: 'sleeve', d: 'M0 0 H100' }),
+      boneId: 'arm',
+    }
+    const { editor, view } = setup(project)
+    editor.selection.select(['sleeve'])
+    flushSync()
+    const select = () => view.getByRole('combobox', { name: 'Bends with' }) as HTMLButtonElement
+    const bones = () => (editor.document.project.nodes.sleeve as PathNode).bendBoneIds
+    expect(await optionLabels(select)).toEqual(['None', '   hand'])
+    await pickOption(select, 'hand')
+    expect(bones()).toEqual(['hand'])
+    expect(select().textContent!.trim()).toBe('hand')
+    expect(await optionLabels(select)).toEqual(['hand', '✓    hand'])
+    await pickOption(select, 'hand')
+    expect(bones()).toBeUndefined()
+    editor.document.undo()
+    expect(bones()).toEqual(['hand'])
+    enterMode(editor, 'animate')
+    flushSync()
+    expect(select().disabled).toBe(true)
+    // a layer that is no path has none
+    editor.selection.select(['glove'])
+    flushSync()
+    expect(view.queryByRole('combobox', { name: 'Bends with' })).toBeNull()
   })
 
   it('is absent while the document has no bones', () => {

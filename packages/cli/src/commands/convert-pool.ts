@@ -137,6 +137,8 @@ export function workerRunner(entry: URL, ctx: CommandContext, size = poolSize())
 
 /** a worker's side: converts each file it is sent and answers with the result or the error */
 export function serveConversions(port: MessagePort, data: PoolData, convert: ConvertFile): void {
+  // the pool is one command's: a silent tab is waited for once, not for every file
+  const silentTabs = new Set<string>()
   port.on('message', async ({ id, file, to, out, args }: Request) => {
     const ctx: CommandContext = {
       cwd: data.cwd,
@@ -150,7 +152,7 @@ export function serveConversions(port: MessagePort, data: PoolData, convert: Con
     const written = new Set<string>()
     try {
       const done = await withWrites(
-        () => withOpenScope(ctx, () => convert(file, to, out, args, ctx)),
+        () => withOpenScope(ctx, () => convert(file, to, out, args, ctx), silentTabs),
         written,
       )
       port.postMessage({ id, done, written: [...written] } satisfies Reply)

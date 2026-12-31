@@ -571,6 +571,7 @@
         busy={snapshot.undoPending || snapshot.session.status !== 'idle'}
         strings={panelLocale.strings}
         discard={(runId) => model.undo(runId)}
+        refused={(refused) => model.refused(refused)}
         done={() => (panelFocus += 1)}
       />
     {/key}

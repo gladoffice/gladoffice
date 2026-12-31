@@ -1372,8 +1372,8 @@ export is described (no licence text needed for a format).
       is not a file of the zip is removed.
       Not yet checked by rendering: a video inside an element's clip (the fidelity samples
       hold none; section 5, Fidelity). Their `hyperframes lint` is not run here (no
-      third-party tool in the repository or CI); a manual check before a release is proposed
-      in TODO.md. Acceptance (`export/hyperframes/write.test.ts`): `the page has the viewport
+      third-party tool in the repository or CI) but by hand before a release (decision 2026-12-31;
+      [RELEASE.md](../RELEASE.md), Release checks still done by hand); not run yet. Acceptance (`export/hyperframes/write.test.ts`): `the page has the viewport
 of the document's size and no zoom`, `the root carries the composition contract`, `every
 timed clip has an id, a start, a duration and the clip class`, `a caption cue is an inline
 composition on the captions track`, `a video inside an element's clip is timed inside an

@@ -445,7 +445,7 @@
       {/if}
       <!-- above the selection handles: a bone's tip wins over a part's handle (svg-bones.md) -->
       {#if shownBones.length > 0}
-        {@const BoneOverlay = handleKit.need(() => {})?.BoneOverlay}
+        {@const BoneOverlay = handleKit.need()?.BoneOverlay}
         {#if BoneOverlay}
           <BoneOverlay
             bones={shownBones}

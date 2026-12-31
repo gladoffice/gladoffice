@@ -18040,6 +18040,13 @@
             "type": "integer",
             "unit": "bars"
           },
+          "generate": {
+            "enum": [
+              "intro",
+              "ending"
+            ],
+            "type": "string"
+          },
           "id": {
             "type": "string"
           },
@@ -21441,6 +21448,9 @@
             "minimum": 20,
             "type": "number",
             "unit": "BPM"
+          },
+          "fills": {
+            "type": "boolean"
           },
           "keepTempos": {
             "type": "boolean"
@@ -32749,6 +32759,13 @@
       },
       "attach": {
         "fields": {
+          "bendWith": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 0,
+            "type": "array"
+          },
           "bone": {
             "required": true,
             "type": "string"

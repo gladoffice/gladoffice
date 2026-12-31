@@ -4,6 +4,7 @@
 // Each cache holds the latest document version only (the project object, which every edit
 // replaces): the undo history keeps old versions, never their samples.
 import {
+  bendBones,
   boneWorldMatrices,
   cachedPoseAt,
   ikBoneIds,
@@ -227,8 +228,8 @@ export function motionPaths(
       if (!project.nodes[id]) continue
       const nodes = nodesMoving(project, id, parents)
       const attached = [...nodes]
-        .map((nodeId) => project.nodes[nodeId]?.boneId)
-        .filter((bone): bone is BoneId => bone !== undefined)
+        .map((nodeId) => project.nodes[nodeId])
+        .flatMap((node) => (node && bendBones(project, node)) ?? node?.boneId ?? [])
       const keys = keyTimes(project, nodes, bonesMoving(project, attached))
       const target = targetOf(`node:${id}`, project, samples, keys)
       if (target) layers.push({ id, target })

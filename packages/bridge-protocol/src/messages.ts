@@ -139,6 +139,8 @@ export interface OpenStatusMessage extends Envelope {
   type: 'open_status'
   id: string
   open: OpenTab[]
+  /** A tab has not answered yet: the same `id` is answered again, unmarked, once every tab has. */
+  incomplete?: true
 }
 /** Hop D: the page bridge is listening. */
 export interface PageReadyMessage extends Envelope {
