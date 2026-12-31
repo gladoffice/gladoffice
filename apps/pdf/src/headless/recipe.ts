@@ -10,7 +10,10 @@ import { applyPdfOps, type PdfApplyEnv } from './apply';
 
 type Op = Record<string, unknown>;
 
-export interface PdfRecipeEnv extends Omit<PdfApplyEnv, 'readFile' | 'readPicture'> {
+export interface PdfRecipeEnv extends Omit<
+  PdfApplyEnv,
+  'readFile' | 'readPicture' | 'decorationPages'
+> {
   /** the pixels of a logo's data URL */
   logo(url: string): Promise<ImageSource>;
 }
@@ -57,6 +60,8 @@ export async function runPdfSteps(
     if (!batch.length) return;
     const result = await applyPdfOps(current, batch, {
       ...env,
+      // a recipe cannot name pages, so a long file could not be split
+      decorationPages: Infinity,
       // no recipe step names another file
       readFile: () => Promise.reject(new Error('a recipe reads no other file')),
       readPicture: (name) => logo(steps[parseInt(name.slice(-2)) - 1]!.options.logo as string),

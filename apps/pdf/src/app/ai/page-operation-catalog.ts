@@ -147,13 +147,13 @@ export const PDF_PAGE_TOOL_CATALOG: readonly PdfPageToolDefinition[] = freeze([
   ),
   tool(
     'pdf_pages_duplicate',
-    'Duplicate explicit one-based pages in source order, immediately after the last selected page.',
+    'Duplicate pages. Explicit one-based pages, copied in source order immediately after the last selected page.',
     'source-edit',
     { pages },
   ),
   tool(
     'pdf_pages_reorder',
-    'Reorder all current pages using a complete permutation of one-based page numbers.',
+    'Reorder all pages. order is a complete permutation of the current one-based page numbers.',
     'source-edit',
     {
       order: {
@@ -165,7 +165,7 @@ export const PDF_PAGE_TOOL_CATALOG: readonly PdfPageToolDefinition[] = freeze([
   tool('pdf_pages_reverse', 'Reverse the order of all pages.', 'source-edit', {}),
   tool(
     'pdf_pages_resize',
-    'Fit every page to the given displayed paper dimensions in PDF points, preserving vector content.',
+    'Fit every page to a paper size. The displayed dimensions, in PDF points; vector content is preserved.',
     'source-edit',
     { paper },
   ),

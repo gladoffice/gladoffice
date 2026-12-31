@@ -114,6 +114,15 @@ it('a PDF watermark takes a logo, stands at its place and tiles the page', async
   expect(tiles.count).toBeGreaterThan(corner.count * 11);
 });
 
+it('a file of more than 1,000 pages gets its watermark on every page', async () => {
+  const long = await createBlankDocument(1001);
+  const logo = step('pdf-watermark', { mark: 'logo', logo: LOGO });
+  const { bytes } = await runPdfSteps(long, [logo], env);
+  const doc = await PdfDocument.open(bytes);
+  expect(doc.m.FPDFPage_CountObjects(doc.page(1000))).toBe(1);
+  doc.dispose();
+});
+
 it('a logo that cannot be read names its step', async () => {
   const failing = { ...env, logo: () => Promise.reject(new Error('no picture')) };
   const steps = [step('pdf-compress'), step('pdf-watermark', { mark: 'logo', logo: LOGO })];

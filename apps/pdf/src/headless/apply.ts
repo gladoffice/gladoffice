@@ -85,6 +85,8 @@ export interface PdfApplyEnv {
   readAttachment?(path: string): Uint8Array | Promise<Uint8Array>;
   /** The pixels of a picture an op names by path (`pdf_signature_place`, `pdf_watermark_add`). */
   readPicture?(path: string): Promise<ImageSource>;
+  /** how many pages one batch may decorate; `MAX_PAGE_ARGUMENTS` when absent */
+  decorationPages?: number;
   /** The PDF's file name, for the `{file}` macro of headers and footers. */
   fileName?: string;
   /** The region that writes their `{date}` and `{time}`; the computer's when absent. */
@@ -550,7 +552,7 @@ async function applyOps(
     edited: false,
     redacted: new Set(),
     marks: [],
-    decorationPagesLeft: MAX_PAGE_ARGUMENTS,
+    decorationPagesLeft: env.decorationPages ?? MAX_PAGE_ARGUMENTS,
     input: bytes,
   };
   const records: string[] = [];

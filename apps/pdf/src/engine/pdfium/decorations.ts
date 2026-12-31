@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Header & footer, page numbers, watermarks and backgrounds. */
 import { regionLocale, writtenDate } from '@gladoffice/platform/region';
-import type { PdfDocument } from './document';
+import { PdfError } from '../errors';
+import { createBlankDocument } from './create';
+import { PdfDocument } from './document';
 import { createDecorationIdentity, markDecorationObject } from './decoration-groups';
 import { DisplayTransform } from '../text/model/DisplayTransform';
 import {
@@ -187,7 +189,44 @@ export interface WatermarkSpec {
   behind?: boolean;
 }
 
+/**
+ * A picture as a form that all marks draw: PDFium keeps the pixels of every image object, and
+ * tiles on many pages would fill its memory. The picture stands a point inside the form, whose
+ * edge would cut a turned one.
+ */
+async function pictureForm(doc: PdfDocument, image: ImageSource, opacity: number) {
+  const unit = 100 / Math.max(image.width, image.height, 1);
+  const [width, height] = [image.width * unit, image.height * unit];
+  const own = await PdfDocument.open(
+    await createBlankDocument(1, { width: width + 2, height: height + 2 }),
+  );
+  try {
+    insertObject(own, 0, createImageObject(own, 0, image, 1, 1, width, height, 0, opacity));
+    generateContent(own, 0);
+    own.releasePage(0);
+    const form = doc.m.FPDF_NewXObjectFromPage(doc.handle, own.handle, 0);
+    if (!form) throw new PdfError('INTERNAL', 'Cannot store the watermark picture');
+    return { form, width, height };
+  } finally {
+    own.dispose();
+  }
+}
+
 export async function addWatermark(doc: PdfDocument, spec: WatermarkSpec): Promise<void> {
+  const picture =
+    spec.kind === 'image' && spec.image && (await pictureForm(doc, spec.image, spec.opacity));
+  try {
+    await drawWatermark(doc, spec, picture || undefined);
+  } finally {
+    if (picture) doc.m.FPDF_CloseXObject(picture.form);
+  }
+}
+
+async function drawWatermark(
+  doc: PdfDocument,
+  spec: WatermarkSpec,
+  picture: Awaited<ReturnType<typeof pictureForm>> | undefined,
+): Promise<void> {
   const group = createDecorationIdentity('watermark');
   if (spec.kind === 'text') {
     const text = spec.text ?? '';
@@ -216,22 +255,23 @@ export async function addWatermark(doc: PdfDocument, spec: WatermarkSpec): Promi
             opacity: spec.opacity,
           },
         );
-      } else if (spec.image) {
-        const w = info.width * (spec.scale ?? 0.5);
-        const h = (w * spec.image.height) / Math.max(1, spec.image.width);
-        objects = [
-          createImageObject(
-            doc,
-            pageIndex,
-            spec.image,
-            x - w / 2,
-            y - h / 2,
-            w,
-            h,
-            spec.rotation,
-            spec.opacity,
-          ),
-        ];
+      } else if (picture) {
+        const mark = doc.m.FPDF_NewFormObjectFromXObject(picture.form);
+        if (!mark) throw new PdfError('INTERNAL', 'Cannot place the watermark picture');
+        const size = (info.width * (spec.scale ?? 0.5)) / picture.width;
+        const turn = (spec.rotation * Math.PI) / 180;
+        const [cos, sin] = [Math.cos(turn) * size, Math.sin(turn) * size];
+        const [cx, cy] = [picture.width / 2 + 1, picture.height / 2 + 1];
+        doc.m.FPDFPageObj_Transform(
+          mark,
+          cos,
+          sin,
+          -sin,
+          cos,
+          x - cx * cos + cy * sin,
+          y - cx * sin - cy * cos,
+        );
+        objects = [mark];
       }
       if (!objects.length) return;
       objs.push(...objects);
