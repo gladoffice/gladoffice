@@ -293,6 +293,14 @@
           >
         {/each}
       </div>
+      <label class="table-dialog-check"
+        ><input
+          type="checkbox"
+          checked={tableValue.rightToLeft}
+          onchange={(event) =>
+            updateTable('rightToLeft', { rightToLeft: event.currentTarget.checked })}
+        />{t('ribbonTableRightToLeft')}</label
+      >
     </section>
     <section class="table-properties-card">
       <h3>{t('ribbonWrapText')}</h3>

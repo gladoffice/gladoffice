@@ -962,6 +962,7 @@ export const ko = {
   ribbonHeightAtLeast: '최소',
   ribbonHeightExactly: '정확히',
   ribbonAllowRowBreak: '페이지 간 행 나눔 허용',
+  ribbonTableRightToLeft: 'Columns from right to left',
   ribbonPreviousRow: '이전 행',
   ribbonNextRow: '다음 행',
   ribbonRowN: '행 {n}',

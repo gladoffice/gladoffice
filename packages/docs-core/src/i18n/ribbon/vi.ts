@@ -947,6 +947,7 @@ export const vi = {
   ribbonHeightAtLeast: 'Tối thiểu',
   ribbonHeightExactly: 'Chính xác',
   ribbonAllowRowBreak: 'Cho phép hàng ngắt qua trang',
+  ribbonTableRightToLeft: 'Columns from right to left',
   ribbonPreviousRow: 'Hàng trước',
   ribbonNextRow: 'Hàng tiếp',
   ribbonRowN: 'Hàng {n}',

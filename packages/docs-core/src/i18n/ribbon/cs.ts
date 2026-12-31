@@ -945,6 +945,7 @@ export const cs = {
   ribbonHeightAtLeast: 'Nejméně',
   ribbonHeightExactly: 'Přesně',
   ribbonAllowRowBreak: 'Povolit rozdělení řádku mezi stránky',
+  ribbonTableRightToLeft: 'Columns from right to left',
   ribbonPreviousRow: 'Předchozí řádek',
   ribbonNextRow: 'Další řádek',
   ribbonRowN: 'Řádek {n}',

@@ -961,6 +961,7 @@ export const it = {
   ribbonHeightAtLeast: 'Almeno',
   ribbonHeightExactly: 'Esattamente',
   ribbonAllowRowBreak: 'Consenti interruzione di riga tra pagine',
+  ribbonTableRightToLeft: 'Columns from right to left',
   ribbonPreviousRow: 'Riga precedente',
   ribbonNextRow: 'Riga successiva',
   ribbonRowN: 'Riga {n}',

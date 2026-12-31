@@ -948,6 +948,7 @@ export const zh = {
   ribbonHeightAtLeast: '最小值',
   ribbonHeightExactly: '固定值',
   ribbonAllowRowBreak: '允许跨页断行',
+  ribbonTableRightToLeft: 'Columns from right to left',
   ribbonPreviousRow: '上一行',
   ribbonNextRow: '下一行',
   ribbonRowN: '第{n}行',

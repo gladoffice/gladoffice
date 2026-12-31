@@ -49,7 +49,7 @@ export const MORE_OP_SIGNATURES: Record<string, string> = {
   deleteTableCells:
     '{ op: "deleteTableCells", target, range: { row, col, rowEnd?, colEnd?: n(0-based) }, shift: "left"|"up" }  // Delete Cells: the cells of the rectangle go; left = the cells to their right move left (the row ends short), up = the cells below move up (empty cells fill the bottom); only in a table without merged cells; whole rows and columns are deleteTableRow / deleteTableColumn',
   setTableProperties:
-    '{ op: "setTableProperties", target, align?: "left"|"center"|"right", cellMargins?: { top?, right?, bottom?, left?: twips(≥0)|"0.2cm" }, allowRowBreak?: boolean }  // Table Properties › Table: the table\'s alignment on the page and Options › default cell margins (sides not given keep theirs; Word\'s default is 0.19cm left and right); Row › Allow row to break across pages for every row. Column widths and AutoFit are setTableLayout, one row\'s height setTableRowHeight',
+    '{ op: "setTableProperties", target, align?: "left"|"center"|"right", rightToLeft?: boolean, cellMargins?: { top?, right?, bottom?, left?: twips(≥0)|"0.2cm" }, allowRowBreak?: boolean }  // Table Properties › Table: the table\'s alignment on the page, its first column at the right and Options › default cell margins (sides not given keep theirs; Word\'s default is 0.19cm left and right); Row › Allow row to break across pages for every row. Column widths and AutoFit are setTableLayout, one row\'s height setTableRowHeight',
   setCoverPage: COVER_PAGE_SIGNATURE,
   setAltText: ALT_TEXT_SIGNATURE,
   arrangeObject: ARRANGE_SIGNATURE,

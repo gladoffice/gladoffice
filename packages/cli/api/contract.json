@@ -13840,6 +13840,7 @@
           "align": {},
           "allowRowBreak": {},
           "cellMargins": {},
+          "rightToLeft": {},
           "target": {}
         },
         "group": "block"

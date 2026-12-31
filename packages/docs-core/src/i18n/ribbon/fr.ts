@@ -961,6 +961,7 @@ export const fr = {
   ribbonHeightAtLeast: 'Au moins',
   ribbonHeightExactly: 'Exactement',
   ribbonAllowRowBreak: 'Autoriser le fractionnement des lignes sur plusieurs pages',
+  ribbonTableRightToLeft: 'Columns from right to left',
   ribbonPreviousRow: 'Ligne précédente',
   ribbonNextRow: 'Ligne suivante',
   ribbonRowN: 'Ligne {n}',

@@ -962,6 +962,7 @@ export const ja = {
   ribbonHeightAtLeast: '最小値',
   ribbonHeightExactly: '固定値',
   ribbonAllowRowBreak: '行の途中で改ページする',
+  ribbonTableRightToLeft: 'Columns from right to left',
   ribbonPreviousRow: '前の行',
   ribbonNextRow: '次の行',
   ribbonRowN: '行{n}',

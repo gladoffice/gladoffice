@@ -84,10 +84,11 @@ function validateProperties(op: Op, where: string): string | null {
         return `${where}: cellMargins.${side} must be 0 or more twips, or a length like "0.2cm"`
     }
   }
-  if (op.allowRowBreak !== undefined && typeof op.allowRowBreak !== 'boolean')
-    return `${where}: allowRowBreak must be a boolean`
-  if (['align', 'cellMargins', 'allowRowBreak'].every((k) => op[k] === undefined))
-    return `${where}: give at least one of align, cellMargins, allowRowBreak`
+  for (const key of ['rightToLeft', 'allowRowBreak'])
+    if (op[key] !== undefined && typeof op[key] !== 'boolean')
+      return `${where}: ${key} must be a boolean`
+  if (['align', 'rightToLeft', 'cellMargins', 'allowRowBreak'].every((k) => op[k] === undefined))
+    return `${where}: give at least one of align, rightToLeft, cellMargins, allowRowBreak`
   return null
 }
 
@@ -98,6 +99,7 @@ function runSetTableProperties(op: Op, env: RunEnv): OpResult {
   const before = env.tr.doc.nodeAt(pos)!
   const patch: Record<string, unknown> = {}
   if (op.align !== undefined) patch.tblAlign = op.align
+  if (op.rightToLeft !== undefined) patch.bidiVisual = op.rightToLeft
   if (op.cellMargins !== undefined) {
     const given = op.cellMargins as Record<string, unknown>
     const margins = { ...DEFAULT_MARGINS, ...(before.attrs.cellMar ?? {}) }

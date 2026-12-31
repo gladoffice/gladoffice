@@ -3542,6 +3542,8 @@ function tableModelXml(
       model.align === 'left' ? null : `<w:jc w:val="${model.align}"/>`,
     )
   }
+  if (originalTblPr && model.bidiVisual !== undefined)
+    tblPr = setTblPrChild(tblPr, 'w:bidiVisual', model.bidiVisual ? '<w:bidiVisual/>' : null)
   if (model.caption !== undefined) {
     tblPr = setTblPrChild(
       tblPr,

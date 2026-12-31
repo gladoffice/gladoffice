@@ -44,6 +44,35 @@ it('setTableProperties sets the alignment, the default cell margins and row brea
   editor.destroy()
 })
 
+it('setTableProperties reverses the columns of a table in the file and turns them back', async () => {
+  const cell = (text: string) => `<w:tc><w:p><w:r><w:t>${text}</w:t></w:r></w:p></w:tc>`
+  let bytes = await buildDocx({
+    bodyXml:
+      '<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="0" w:type="auto"/></w:tblPr>' +
+      `<w:tblGrid><w:gridCol/><w:gridCol/></w:tblGrid><w:tr>${cell('a')}${cell('b')}</w:tr></w:tbl><w:p/>`,
+  })
+  for (const rightToLeft of [true, false]) {
+    const doc = await parseDocx(bytes)
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: blocksToPmDoc(doc.blocks),
+    })
+    const done = executeOps(editor, [
+      { op: 'setTableProperties', target: { nodeType: 'table' }, rightToLeft },
+    ])
+    expect(done.ok, JSON.stringify(done)).toBe(true)
+    const { saveBlocks } = pmDocToSavePlan(editor.getJSON() as PmNode, doc.blocks)
+    editor.destroy()
+    bytes = await saveDocx(doc, saveBlocks)
+    const again = await parseDocx(bytes)
+    const table = again.blocks.find((block) => block.table)!.table!
+    expect(!!table.bidiVisual).toBe(rightToLeft)
+    expect(table.rows[0]!.map(({ paras }) => paras)).toEqual([['a'], ['b']])
+    expect(table.tblStyleId).toBe('TableGrid')
+  }
+})
+
 it('deleteTableCells shifts the cells left or up like Delete Cells', () => {
   const cellTexts = (editor: Editor) => {
     const rows: string[][] = []

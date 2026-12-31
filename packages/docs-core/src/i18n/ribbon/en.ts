@@ -945,6 +945,7 @@ export const en = {
   ribbonHeightAtLeast: 'At least',
   ribbonHeightExactly: 'Exactly',
   ribbonAllowRowBreak: 'Allow row to break across pages',
+  ribbonTableRightToLeft: 'Columns from right to left',
   ribbonPreviousRow: 'Previous Row',
   ribbonNextRow: 'Next Row',
   ribbonRowN: 'Row {n}',

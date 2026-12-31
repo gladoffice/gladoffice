@@ -133,7 +133,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
     - [x] Docs: Accept or Reject after Next settled the inserted cell or row round the highlighted struck word — done, revisions.test.ts
     - [ ] Beta (decision 2026-12-27): Moving a commented table under Track Changes can leave the comment start in the inserted table and its end in the deleted one (`record-changes.ts`).
     - [x] Docs: a bound paragraph cut and pasted into a table cell loses its control — done, own-copy-paste.test.ts "a bound paragraph cut and pasted into a table cell keeps its control and binding"
-    - [ ] Docs has no control to reverse the columns of an existing table (`w:bidiVisual`, `TableLayout.svelte`).
+    - [x] Docs has no control to reverse the columns of an existing table (`w:bidiVisual`, `TableLayout.svelte`).
     - [x] Docs Track Changes: a `w:kinsoku`-only paragraph format change in a table cell keeps the new value when rejected — done, gone already (checked in the third Track Changes round, 212a23dad6)
     - [x] Docs: typing in a cell of a nested table is recorded with Track Changes on (docs-word-fidelity.md, 10). Left as they are: a cell with a tracked change of format or a further table takes no typing, and changes the file came with in a cell nobody typed in are settled only by Accept All and Reject All.
     - [ ] Docs, small: a composition (Chinese, Japanese) begun over a selected caption and cancelled leaves an empty paragraph below it (`protected-editing.ts`). A mend that took it back was not joined on 2026-12-26: it also took back finished text when a click elsewhere ended the composition, and Redo brought the paragraph again.

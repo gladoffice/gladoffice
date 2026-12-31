@@ -938,6 +938,7 @@ export const th = {
   ribbonHeightAtLeast: 'อย่างน้อย',
   ribbonHeightExactly: 'คงที่',
   ribbonAllowRowBreak: 'อนุญาตให้แถวแบ่งข้ามหน้า',
+  ribbonTableRightToLeft: 'Columns from right to left',
   ribbonPreviousRow: 'แถวก่อนหน้า',
   ribbonNextRow: 'แถวถัดไป',
   ribbonRowN: 'แถวที่ {n}',

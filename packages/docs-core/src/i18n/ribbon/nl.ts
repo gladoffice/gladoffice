@@ -956,6 +956,7 @@ export const nl = {
   ribbonHeightAtLeast: 'Minimaal',
   ribbonHeightExactly: 'Exact',
   ribbonAllowRowBreak: 'Rij mag over pagina’s worden verdeeld',
+  ribbonTableRightToLeft: 'Columns from right to left',
   ribbonPreviousRow: 'Vorige rij',
   ribbonNextRow: 'Volgende rij',
   ribbonRowN: 'Rij {n}',

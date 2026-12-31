@@ -25,6 +25,10 @@ Split Table leaves the lower table the upper one's lines, or none where it has n
 file (`apps/docs/tests/table-ops-wave.test.ts`: `leaves %s on the lower table too`).
 In Table Properties, Next Row and Next Column move past the selected span
 (`Table Properties moves past a merged selection before splitting at the caret`).
+Table Properties › Table has one checkbox under the alignment, "Columns from right to left"
+(`w:bidiVisual`, Word's Table direction): the first column stands at the right. The cells keep
+their order in the document and their text's own direction
+(`apps/docs/tests/svelte-table-dialogs.test.ts`: `Table Properties reverses the columns, and Undo turns them back`).
 Whole-table node selections act on all cells. Dialogs keep the exact selection
 and return focus to a stable launcher. Gridlines and selection are navigation;
 all document changes require current editing permission.
