@@ -210,6 +210,40 @@ describe('Looks dialog', () => {
     expect(options($)[1]!.getAttribute('aria-selected')).toBe('true')
   })
 
+  it('My looks: a name typed for one look never goes to another, or to one deleted elsewhere', async () => {
+    myLooks.add('Second', { look: 'cool', amount: 40 })
+    myLooks.add('First', { look: 'warm', amount: 80 })
+    const [first, second] = myLooks.all()
+    const { $ } = mountEditor({ doc: new PictureDoc(40, 30, photo(40, 30)), packs: [filters] })
+    await openLooks($)
+    await fireEvent.click($(`[data-pe-look="${first!.id}"]`)!)
+    await fireEvent.click($('[data-pe-look-rename]')!)
+    await fireEvent.click($(`[data-pe-look="${second!.id}"]`)!)
+    expect($('[data-pe-look-name]')).toBeNull()
+
+    await fireEvent.click($('[data-pe-look-rename]')!)
+    myLooks.remove(second!.id)
+    await fireEvent.input($('[data-pe-look-name]')!, { target: { value: 'New' } })
+    await fireEvent.keyDown($('[data-pe-look-name]')!, { key: 'Enter' })
+    await waitFor(() => expect($('[data-pe-look-name]')).toBeNull())
+    expect(myLooks.all().map((l) => l.name)).toEqual(['First'])
+    expect($(`[data-pe-look="${second!.id}"]`)).toBeNull()
+    expect(($('[data-pe-look-layers]') as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('My looks: Undo of a delete drops no other look when another tab filled the list', () => {
+    for (let i = 0; i < MAX_OWN; i++) myLooks.add(`look ${i}`, { look: 'warm', amount: 50 })
+    const [newest] = myLooks.all()
+    const at = myLooks.remove(newest!.id)
+    vi.spyOn(Date, 'now').mockReturnValueOnce(1)
+    myLooks.add('from the other tab', { look: 'cool', amount: 50 })
+    myLooks.restore(newest!, at)
+    const names = myLooks.all().map((l) => l.name)
+    expect(names).toHaveLength(MAX_OWN + 1)
+    expect(names).toContain('look 0')
+    expect(myLooks.add('one more', { look: 'cool', amount: 50 })).toBeNull()
+  })
+
   it('Add as adjustment layers leaves the pixels and closes; a look with a filter says why not', async () => {
     const { $, doc } = mountEditor({ doc: new PictureDoc(40, 30, photo(40, 30)), packs: [filters] })
     const before = [...doc.layer.pixels.data]

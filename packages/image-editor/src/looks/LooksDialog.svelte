@@ -32,7 +32,7 @@
     def: FilterDef
     session: AdjustSession
     small: () => Promise<{ pixels: Pixels; scale: number }>
-    addLayers: (look: string, amount: number, group: string) => Promise<void>
+    addLayers: (look: string, amount: number, group: string) => unknown
   } = $props()
   const uid = $props.id()
   const code = $derived(ctx.lang ?? 'en')
@@ -50,10 +50,10 @@
   let chosen = $state<string | null>(null)
   let amount = $state(100)
   const own = $derived(mine.find((l) => l.id === chosen))
+  /** none too for one of mine another tab deleted */
+  const look = $derived(lookById(own?.look ?? chosen ?? ''))
   /** what the canvas shows and OK applies; null: the layer as it is */
-  const values = $derived(
-    chosen && amount > 0 ? { look: own?.look ?? chosen, amount, scale: 1 } : null,
-  )
+  const values = $derived(look && amount > 0 ? { look: look.id, amount, scale: 1 } : null)
   let thumbs = $state.raw<Record<string, Pixels>>({})
 
   const grid = new ListboxGrid()
@@ -90,12 +90,12 @@
     if (values) session.ok(values)
     else session.cancel()
   }
-  const canLayer = $derived(!!values && layered(lookById(values.look)!))
+  const canLayer = $derived(!!values && layered(look!))
   function asLayers() {
     if (!values) return
     session.cancel()
     close()
-    void addLayers(values.look, amount, own?.name ?? lookName(code, lookById(values.look)!))
+    void addLayers(values.look, amount, own?.name ?? lookName(code, look!))
   }
   export function cancel() {
     session.cancel()
@@ -106,6 +106,8 @@
     if ('look' in look) amount = look.amount
     else if (own) amount = 100
     deleted = null
+    // the name typed is the other look's
+    if (naming === 'rename') naming = null
     chosen = look.id
     grid.active = ordered.indexOf(look)
   }

@@ -373,6 +373,23 @@ describe('applyLook', () => {
       expect(await applied({ look: 'Old postcard' })).toEqual(want('sepia', 60))
       expect(await applied({ look: 'Old postcard', amount: 20 })).toEqual(want('sepia', 20))
       expect(await applied({ look: 'cool' })).toEqual(want('cool', 100))
+      expect(myLooksNote()).not.toContain('"cool"')
+
+      // deleted in another tab while an earlier op of the batch ran
+      const run = applyImageOps(
+        new PictureDoc(16, 16, photo(16, 16)),
+        [
+          { op: 'applyLook', look: 'warm' },
+          { op: 'applyLook', look: 'Old postcard' },
+        ],
+        {
+          filter: async (_name, _values, src) => {
+            myLooks.remove(myLooks.all().find((l) => l.name === 'Old postcard')!.id)
+            return src
+          },
+        },
+      )
+      expect(await run).toMatchObject({ failure: { index: 1, reason: 'op_rejected' } })
     } finally {
       vi.unstubAllGlobals()
     }

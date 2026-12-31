@@ -333,6 +333,23 @@ describe('settings transfer', () => {
     expect(to.local.getItem('gladoffice.shell.openWith:pdf')).toBe('pdf')
   })
 
+  it('an import the storage has no room for loses none of the present settings', async () => {
+    const from = host()
+    from.local.setItem('gladoffice.image.looks', 'too long')
+    const { settings } = readBackup(
+      strToU8(JSON.stringify(await collectSettings(from.host, { version: '1' }))),
+    )!
+    const to = host()
+    to.local.setItem('gladoffice.image.looks', 'mine')
+    to.local.setItem('gladoffice.image.brushes', 'mine too')
+    to.local.setItem = () => {
+      throw new DOMException('full', 'QuotaExceededError')
+    }
+    await expect(applySettings(to.host, settings, ['editors'])).rejects.toThrow('full')
+    expect(to.local.getItem('gladoffice.image.looks')).toBe('mine')
+    expect(to.local.getItem('gladoffice.image.brushes')).toBe('mine too')
+  })
+
   it('keys never exported are neither written nor read back', async () => {
     const from = host()
     from.stored.set('gladoffice.ai.configuration', { apiKey: 'secret' })

@@ -3,7 +3,7 @@
 // (docs/spec/image-editor.md, Brush options UI › Brush settings, Looks › My looks).
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 
-/** as many as one list holds */
+/** a full list takes no new one; an undone delete still comes back beside those another tab saved */
 export const MAX_OWN = 50
 const VERSION = 1
 
@@ -28,13 +28,11 @@ export function ownPresets<V extends object>(
       const raw = JSON.parse(readLocalPref(key) ?? 'null') as Record<string, unknown> | null
       const list = raw?.version === VERSION ? raw[field] : null
       if (!Array.isArray(list)) return []
-      return list
-        .flatMap((item: Record<string, unknown> | null): Item[] => {
-          if (typeof item?.id !== 'string' || typeof item.name !== 'string') return []
-          const values = item.name.trim() ? clean(item) : null
-          return values ? [{ id: item.id, name: item.name.slice(0, 64), ...values }] : []
-        })
-        .slice(0, MAX_OWN)
+      return list.flatMap((item: Record<string, unknown> | null): Item[] => {
+        if (typeof item?.id !== 'string' || typeof item.name !== 'string') return []
+        const values = item.name.trim() ? clean(item) : null
+        return values ? [{ id: item.id, name: item.name.slice(0, 64), ...values }] : []
+      })
     } catch {
       return []
     }
@@ -66,7 +64,7 @@ export function ownPresets<V extends object>(
     restore(item: Item, at: number): void {
       const list = all().filter((p) => p.id !== item.id)
       list.splice(Math.max(0, Math.min(at, list.length)), 0, item)
-      store(list.slice(0, MAX_OWN))
+      store(list)
     },
   }
 }

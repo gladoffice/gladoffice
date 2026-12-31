@@ -3893,7 +3893,8 @@ amount}]}`, at most 50; `src/looks/mine.ts` over `src/own-presets.ts`, which My 
   Balance and Black & White go in as Photoshop's own; Temperature and tint, as before, as Levels
   that show the same.
 - **`applyLook {asLayer: true}`** does the same for the assistant, the CLI and MCP, and refuses the
-  nine by name. Core: `src/looks/layers.ts`, `layered` in `looks.ts`.
+  nine by name. As New adjustment layer, it goes above any layer, a locked one or a group too; the
+  dialog, which previews on pixels, does not open on those. Core: `src/looks/layers.ts`, `layered` in `looks.ts`.
 
 Acceptance of both parts (`packages/image-editor/tests/looks-ui.test.ts`, `looks.test.ts`):
 
@@ -3902,6 +3903,8 @@ Acceptance of both parts (`packages/image-editor/tests/looks-ui.test.ts`, `looks
 - `My looks holds at most 50, and a damaged store or an unknown look reads as none`
 - (`e2e/web/image-editor-looks.spec.ts`) `looks: a look saved under a name is there after a reload,
 and is deleted`
+- `My looks: a name typed for one look never goes to another, or to one deleted elsewhere`
+- `My looks: Undo of a delete drops no other look when another tab filled the list`
 - `Add as adjustment layers leaves the pixels and closes; a look with a filter says why not`
 - `a look as layers shows what the look on the pixels gives, at any Amount`
 - `look layers keep to the selection and stay in the group of the layer below`

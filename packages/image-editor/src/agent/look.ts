@@ -72,7 +72,8 @@ export const LOOK_OP_DEF: OpDef = {
 
 /** what the app's guide adds to the filter topic: My looks are in the browser, so the catalogue cannot name them */
 export function myLooksNote(): string {
-  const mine = myLooks.all()
+  // a built-in id means the built-in look
+  const mine = myLooks.all().filter((l) => !lookById(l.name))
   return mine.length
     ? `\nMy looks, saved by the person (applyLook takes the name as look): ${mine.map((l) => `${JSON.stringify(l.name)} (${l.look} at ${l.amount} %)`).join('; ')}`
     : ''
@@ -89,7 +90,9 @@ export async function lookOp(
   const own = lookById(raw.look as string)
     ? undefined
     : myLooks.all().find((l) => l.name === raw.look)
-  const look = lookById(own?.look ?? (raw.look as string))!
+  const look = lookById(own?.look ?? (raw.look as string))
+  // deleted in another tab since the batch was checked
+  if (!look) throw rejectedOp(`My looks has no ${JSON.stringify(raw.look)} any more`)
   const amount = (raw.amount as number | undefined) ?? own?.amount ?? 100
   if (raw.asLayer) {
     if (!layered(look))
