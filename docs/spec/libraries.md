@@ -308,6 +308,16 @@ The built-in sounds (sound-effects.md: 22, the 79 of SFX1, then the later groups
 
   The named ones are of the first 22. A category without a sound is not in the rail.
 
+  A later sound's category says what makes the sound, not what it is used for: the first line
+  that fits. (1) `ambience`: a place one is in, with no single source. (2) `animals`: an
+  animal. (3) `science-fiction`: a machine or a force that does not exist. (4)
+  `horror-and-magic`: a fright or a spell. (5) `games`: an event of a video game, or a board,
+  card or dice game. (6) `sport`: a sport's ball, tool, signal or crowd. (7) `vehicles`: what
+  carries people or goods, its horn and its siren. (8) `kitchen`: food, drink, dishes and
+  kitchen appliances. (9) `home`: other fixtures and appliances of a house. (10) `machines`:
+  other motors and powered devices. Then the older ones: `people`, `nature`, `music`,
+  `cartoon`, `transitions`, `interface`, and `objects` for the rest.
+
   A test keeps every sound in exactly one known category, with at least one tag.
 
 - **Search:** every word of the query must match the sound's name (in the interface language

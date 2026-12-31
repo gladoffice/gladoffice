@@ -221,7 +221,8 @@ response or wavetable is used); author "GPT 6.2 Astra xhigh".
   no fades, then the same −16 LUFS target and −1 dBFS ceiling, measured on the loop played
   twice. The seam check (`measure.ts` `loopSeam`): the step from the last sample to the first
   under 1.5 × the loop's own 99th-percentile step, the 50 ms either side of the join within
-  6 dB in level and brightness, and neither end more than 12 dB under the loop.
+  6 dB in level and brightness, or no further apart than the loop's own neighbouring 50 ms (a
+  beat's first stroke falls on the join, as loud a jump as its other strokes), and neither end more than 12 dB under the loop.
 - **Where a loop loops:** a loop sound added to a video's sound lane is a looped clip
   (`loop: true`): lengthened, it repeats (video.md, Audio tracks); the AI's `addAudioClip`
   makes it a loop too unless the op says `loop: false`, so it fills the video (video.md, AI). Elsewhere it plays once,

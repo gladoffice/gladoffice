@@ -23,6 +23,10 @@ const MAX_TAIL = 0.3
 const MAX_LOOP_GAP = 0.1
 /** consecutive samples at the raw peak that count as a flat top (hard clipping) */
 const FLAT_TOP = 4
+/** a jump at a loop's join may be this large (dB), or as large as the loop's own inside */
+const MAX_SEAM_JUMP = 6
+/** a perfectly regular beat jumps as much at its join as inside: rounding must not decide (dB) */
+const SAME_JUMP = 0.1
 /** a laptop loudness under this is a warning */
 const LAPTOP_WARN = -30
 
@@ -101,6 +105,21 @@ export function slopeRms(x: ArrayLike<number>, from: number, to: number): number
   return Math.sqrt(s / Math.max(1, to - Math.max(1, from)))
 }
 
+/** quieter than this (RMS) counts as this, so that a pause is no endless jump */
+const FLOOR = 1e-5
+
+/** the largest jump in dB between two neighbouring windows of `w` samples inside `v` */
+function largestJump(v: ArrayLike<number>, w: number): number {
+  const sum = new Float64Array(v.length + 1)
+  for (let i = 0; i < v.length; i++) sum[i + 1] = sum[i]! + v[i]! ** 2
+  const level = (at: number) =>
+    db(Math.max(FLOOR, Math.sqrt(Math.max(0, sum[at + w]! - sum[at]!) / w)))
+  let most = 0
+  for (let at = 0; at + 2 * w <= v.length; at++)
+    most = Math.max(most, Math.abs(level(at + w) - level(at)))
+  return most
+}
+
 /**
  * The join of a loop: the step from the last sample to the first against the loop's own
  * 99th-percentile step, and the level and brightness of the 50 ms before and after the join.
@@ -113,6 +132,7 @@ export function loopSeam(x: ArrayLike<number>, sr: number) {
   const all = rms(x)
   const head = rms(x, 0, w)
   const tail = rms(x, n - w, n)
+  const slope = Float64Array.from({ length: n - 1 }, (_, i) => x[i + 1]! - x[i]!)
   return {
     jump,
     p99,
@@ -121,6 +141,9 @@ export function loopSeam(x: ArrayLike<number>, sr: number) {
     /** dB between the 50 ms after and before the join */
     levelDb: Math.abs(db(head) - db(tail)),
     brightDb: Math.abs(db(slopeRms(x, 0, w)) - db(slopeRms(x, n - w, n))),
+    /** the largest such jumps inside the loop: a beat's own strokes jump as much */
+    insideLevelDb: largestJump(x, w),
+    insideBrightDb: largestJump(slope, w),
     /** dB of the quieter end under the whole loop's RMS */
     endsDb: db(all) - db(Math.min(head, tail)),
   }
@@ -212,9 +235,9 @@ export function checkSound(sound: Sfx1Module, sr = 44_100): SoundCheck & { x: Fl
       errors.push(
         `loop seam: a step of ${seam.jump.toExponential(2)} at the join, ${seam.ratio.toFixed(2)} × the loop's 99th-percentile step (a click)`,
       )
-    if (seam.levelDb > 6)
+    if (seam.levelDb > Math.max(MAX_SEAM_JUMP, seam.insideLevelDb + SAME_JUMP))
       errors.push(`loop seam: the level jumps ${seam.levelDb.toFixed(1)} dB at the join`)
-    if (seam.brightDb > 6)
+    if (seam.brightDb > Math.max(MAX_SEAM_JUMP, seam.insideBrightDb + SAME_JUMP))
       errors.push(`loop seam: the brightness jumps ${seam.brightDb.toFixed(1)} dB at the join`)
     if (seam.endsDb > 12)
       errors.push(
