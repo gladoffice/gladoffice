@@ -2300,6 +2300,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     'ينتقل سُمك الخط وعرضه إلى قيمتيهما الخاصتين أثناء ظهوره تدريجيًا.',
   'Start axes': 'المحاور الابتدائية',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.': 'يتجاوز مؤشر القياس قيمته ثم يستقر.',
   Damping: 'التخميد',
   Quiver: 'رجفة',

@@ -520,6 +520,65 @@ describe('gladoffice design: video', () => {
     ])
   })
 
+  it('a presentation template makes a video of its slides, new or applied', async () => {
+    const dir = tempDir()
+    const template = join(dir, 'deck.json')
+    const text = (value: string) =>
+      createText({
+        text: value,
+        x: 100,
+        y: 100,
+        width: 900,
+        animation: { effect: 'fade', trigger: 'click', duration: 400, delay: 0, order: 0 },
+      })
+    writeFileSync(
+      template,
+      JSON.stringify({
+        id: 'deck',
+        name: 'Deck',
+        category: 'presentation',
+        tags: ['deck'],
+        width: 1920,
+        height: 1080,
+        palette: ['#ffffff'],
+        flyThrough: { kind: 'road', theme: 'dusk', stops: { One: { t: 0 }, Two: { t: 1 } } },
+        pages: ['One', 'Two'].map((t) => ({
+          id: t,
+          background: '#ffffff',
+          elements: [text(t)],
+        })),
+      }),
+    )
+    const made = join(dir, 'made.glad')
+    const r = await run([
+      'design',
+      'create',
+      '--kind',
+      'video',
+      '--template',
+      template,
+      '--out',
+      made,
+      '--json',
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    const check = async (path: string) => {
+      const { kind, pages, flyThrough } = (await readGladFile(path)) as ArtboardDocument
+      expect(kind).toBe('video')
+      // the camera's way to the second slide comes before its build
+      const way = pages[1]!.advanceAfter! - 5000
+      expect(way).toBeGreaterThan(0)
+      const scene = (at: number) => ({ elements: [{ animation: { trigger: 'auto', at } }] })
+      expect(pages).toMatchObject([scene(1000), scene(way + 1000)])
+      expect(Object.keys(flyThrough!.stops!).sort()).toEqual(pages.map((p) => p.id).sort())
+    }
+    await check(made)
+    const { file } = await newVideo(dir)
+    const applied = await run(['design', 'apply-template', file, '--template', template, '--json'])
+    expect(applied.code, applied.stdout).toBe(0)
+    await check(file)
+  })
+
   it('render --time picks the scene on the video clock', () => {
     const doc: ArtboardDocument = { ...createDocument({ width: 100, height: 100 }), kind: 'video' }
     doc.pages[0]!.advanceAfter = 2000

@@ -35,6 +35,7 @@ import {
   restyleRefusal,
   takeTemplate,
 } from '@gladoffice/artboard/utils/take-template'
+import { templateScenes } from '@gladoffice/artboard/talk/scenes'
 import { TEMPLATE_CATEGORIES } from '@gladoffice/templates/categories'
 import { CATEGORY_SYNONYMS } from '@gladoffice/templates/category-synonyms'
 import lexiconShards from '@gladoffice/templates/lexicon-shards.json'
@@ -168,11 +169,21 @@ export async function searchTemplates(
   return { hits, ...(site && onePageQuery(q.query) ? { hint: ONE_PAGE_HINT_CLI } : {}) }
 }
 
+/** the template (or one page of it) for a document of `kind`: a video takes each slide as a scene (video.md, 1) */
+export const asScenes = (
+  t: LoadedTemplate,
+  kind: string | undefined,
+  whole = true,
+): LoadedTemplate =>
+  kind === 'video' && t.category === 'presentation' ? { ...t, ...templateScenes(t, whole) } : t
+
 /** a library template with its pictures inlined, as a template to lay pages out with */
 function inlined(t: LoadedTemplate) {
   const { doc, missingAssets } = designFromTemplate(t)
+  const { width, height, pages, flyThrough } = doc
   return {
-    t: { ...t, width: doc.width, height: doc.height, pages: doc.pages },
+    // the fly-through's stops are the new page ids
+    t: { ...t, width, height, pages, ...(flyThrough ? { flyThrough } : {}) },
     missing: missingAssets.length ? { missingAssets } : {},
   }
 }
@@ -189,7 +200,7 @@ export function applyTemplateTo(
   sample: boolean,
   onePage?: { templatePage: unknown; page?: unknown; layout?: unknown },
 ): { doc: ArtboardDocument; detail: Record<string, unknown>; music?: AudioClip[] } {
-  const { t, missing } = inlined(template)
+  const { t, missing } = inlined(asScenes(template, doc.kind, !onePage))
   if (onePage) {
     // one page of it (docs/spec/agent-editors.md, One template page): added after the last
     // page unless --page names one; --layout names the page it lays out

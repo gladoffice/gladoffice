@@ -2364,6 +2364,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     'Letterdikte en breedte van het lettertype gaan naar hun eigen waarden terwijl het verschijnt.',
   'Start axes': 'Beginassen',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.':
     'Een meternaald zwaait voorbij zijn waarde en komt tot rust.',
   Damping: 'Demping',

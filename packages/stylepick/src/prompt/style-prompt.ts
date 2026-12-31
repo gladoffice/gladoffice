@@ -357,6 +357,11 @@ export interface VideoStrings {
   /** `{subject}`: the subject that acts, from `subjects` by the style's family */
   subject: string
   subjects: Record<PromptFamily, string>
+  /**
+   * The medium's craft by family: its moves and camera, a pitfall with its mend, its sounds.
+   * A family or a language without one has no such line.
+   */
+  craft?: Partial<Record<PromptFamily, string>>
 }
 
 /** The fixed words of a DESIGN.md, a specification: "use", "always", "never". */
@@ -726,10 +731,13 @@ function motionLines(m: PromptMotion | undefined, v: VideoStrings): string[] {
 /** The Video section's lines (8.1, Video): the frame, the shot length and subject by style. */
 function videoLines(d: StylePromptData, v: VideoStrings): string[] {
   const [min, max] = shotLength(d.motion?.energy)
+  const family = d.family ?? 'design'
+  const craft = v.craft?.[family]
   return [
     v.frame,
     fill(v.shots, { min: String(min), max: String(max) }),
-    fill(v.subject, { subject: v.subjects[d.family ?? 'design'] }),
+    fill(v.subject, { subject: v.subjects[family] }),
+    ...(craft ? [craft] : []),
   ].map((line) => `- ${line}`)
 }
 

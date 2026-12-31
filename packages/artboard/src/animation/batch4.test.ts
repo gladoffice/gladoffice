@@ -546,6 +546,50 @@ describe('the variable-axis text effects', () => {
     expect(lens.point(other, 1234)).not.toEqual(a)
   })
 
+  // docs/spec/motion/build-batches.md, axis-wave
+  const wave = (params?: Record<string, string>, duration = 3000) =>
+    compileEffect(
+      { effect: 'axis-wave', duration, trigger: 'loop', ...(params ? { params } : {}) },
+      title({ effect: 'axis-wave', trigger: 'loop' }),
+      CTX,
+    ).lens!
+
+  it('axis-wave passes a crest through the letters in turn and rests between', () => {
+    const lens = artboardLens(segmentText)
+    const plan = wave()
+    expect(plan).toMatchObject({ w: 900, loop: 1, wave: 1, d: 3000 })
+    expect(wave({ axes: 'CASL 1' }).v).toEqual({ CASL: 1 })
+    const peak = (at: number) =>
+      Array.from({ length: 301 }, (_, i) => i * 10).reduce((a, b) =>
+        lens.crest(plan, b, at) > lens.crest(plan, a, at) ? b : a,
+      )
+    expect(peak(0)).toBe(500)
+    expect(peak(0.5)).toBe(1500)
+    expect(peak(1)).toBe(2500)
+    expect(lens.crest(plan, 1500, 0.5)).toBe(1)
+    for (const t of [0, 3000, 6000])
+      for (const at of [0, 0.3, 1]) expect(lens.crest(plan, t, at)).toBeCloseTo(0)
+    expect(lens.crest(plan, 4200, 0.4)).toBeCloseTo(lens.crest(plan, 1200, 0.4))
+    // at rest while its delay runs, and as fast as it is set
+    expect(lens.crest(plan, -1500, 0.5)).toBeCloseTo(0)
+    expect(lens.crest(wave(undefined, 500), 250, 0.5)).toBe(1)
+  })
+
+  it('axis-wave swells the letters at its crest only, and takes the spans away', () => {
+    const lens = artboardLens(segmentText)
+    const el = document.createElement('div')
+    el.innerHTML = '<div>Glyph haus</div>'
+    const before = el.innerHTML
+    const m = lens.mount(el, wave(), 1500, true)
+    const spans = [...el.querySelectorAll<HTMLElement>('span[data-lens]')]
+    expect(spans).toHaveLength(9)
+    expect(spans[4]!.style.fontWeight).toBe('900')
+    expect(spans[0]!.style.fontWeight).toBe('')
+    expect(spans[8]!.style.fontWeight).toBe('')
+    m.u()
+    expect(el.innerHTML).toBe(before)
+  })
+
   it('the lens wraps the graphemes for its run and puts the text back', () => {
     const lens = artboardLens(segmentText)
     const root = document.createElement('div')
@@ -570,6 +614,8 @@ describe('batch 4 everywhere', () => {
     expect(EFFECTS['turntable-3d']!.kind).toBe('loop')
     expect(EFFECTS['axis-morph']!.kind).toBe('entrance')
     expect(EFFECTS['axis-lens']!.kind).toBe('hover')
+    expect(EFFECTS['axis-wave']!.kind).toBe('loop')
+    expect(EFFECTS['axis-wave']!.pptx).toBeNull()
     expect(EFFECTS['shader-bg']!.pptx).toBeNull()
     expect(EFFECTS['turntable-3d']!.pptx).toBeNull()
     expect(EFFECTS['axis-lens']!.pptx).toBeNull()

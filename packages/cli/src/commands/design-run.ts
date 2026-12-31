@@ -29,7 +29,12 @@ import {
   type ElementSummary,
   type PageSummary,
 } from '../formats/design'
-import { applyTemplateTo, searchTemplates, writeContentTo } from '../formats/design-templates'
+import {
+  applyTemplateTo,
+  asScenes,
+  searchTemplates,
+  writeContentTo,
+} from '../formats/design-templates'
 import { templateQuery } from '@gladoffice/artboard/agent/templates'
 import type { IgnoredField } from '@gladoffice/artboard/agent/content'
 import { describeMasters, hasMasters } from '@gladoffice/artboard/agent/master-ops'
@@ -544,7 +549,7 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
   let doc: ArtboardDocument
   const detail: Record<string, unknown> = stylePrompt === undefined ? {} : { style, stylePrompt }
   if (template !== undefined) {
-    const t = await withPictures(await templateOf(template, ctx), ctx.env)
+    const t = asScenes(await withPictures(await templateOf(template, ctx), ctx.env), kind)
     const made = designFromTemplate(t)
     doc = made.doc
     if (name) doc.name = name

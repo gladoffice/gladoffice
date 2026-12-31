@@ -2434,6 +2434,11 @@ export const en = {
   'The font’s weight and width move to their own while it fades in.':
     'The font’s weight and width move to their own while it fades in.',
   'Start axes': 'Start axes',
+  // the axis wave, a loop on text (docs/spec/motion.md, 9.14)
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.':
     'A gauge needle swings past its value and settles.',
   Damping: 'Damping',

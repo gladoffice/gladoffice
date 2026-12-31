@@ -2288,6 +2288,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     'משקל הגופן ורוחבו עוברים לערכיהם בזמן שהוא מופיע בהדרגה.',
   'Start axes': 'צירי התחלה',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.': 'מחוג של מד חולף על פני ערכו ונרגע.',
   Damping: 'שיכוך',
   Quiver: 'ריטוט',

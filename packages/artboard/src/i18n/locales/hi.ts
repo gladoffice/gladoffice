@@ -2340,6 +2340,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     'फ़ॉन्ट की मोटाई और चौड़ाई उभरते समय अपने मान तक पहुँचती है।',
   'Start axes': 'शुरुआती धुरियाँ',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.':
     'मीटर की सुई अपने मान से आगे जाकर ठहर जाती है।',
   Damping: 'अवमंदन',

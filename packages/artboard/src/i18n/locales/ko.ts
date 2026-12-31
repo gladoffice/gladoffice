@@ -2330,6 +2330,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     '페이드 인되면서 글꼴의 굵기와 너비가 각자의 값으로 바뀝니다.',
   'Start axes': '시작 축',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.':
     '계기판 바늘이 값을 지나쳤다가 제자리에 안정됩니다.',
   Damping: '감쇠',

@@ -263,7 +263,8 @@ it`. A template applied to a document with content keeps the content when the
       2026-12-05). The size filter filters before the interleave; a single category, a
       search query, Slides, Website & App and Video keep the ranked order, and so does the
       Home template library.
-    - Video: only `video`, `mobile-video` and `social-story` (video.md, 1).
+    - Video: `video`, `mobile-video` and `social-story`, then presentations, whose slides
+      become scenes (video.md, 1, Presentations as videos).
     - **My templates** (Slides; design-slides-more.md, My templates): the user's saved
       templates are a category of the library, listed first, shown only when there are
       some. Their preview page has a Delete template button; deleting the last one shows

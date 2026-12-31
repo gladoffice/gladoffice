@@ -166,6 +166,7 @@ export const ANIMATION_EFFECTS = new Set([
   'turntable-3d',
   'axis-morph',
   'axis-lens',
+  'axis-wave',
   // the signature effects (docs/spec/motion.md, 9.17)
   'stitch',
   'weave',
@@ -195,4 +196,22 @@ export const ANIMATION_EFFECTS = new Set([
   'glow-up',
   // custom motion (docs/spec/video.md, 5, Keyframes effect)
   'keyframes',
+])
+
+/** the effects that play as a loop only */
+export const LOOP_EFFECTS = new Set([
+  'float',
+  'rotate-loop',
+  'heartbeat',
+  'line-boil',
+  'mesh-drift',
+  'marquee',
+  // the gallery effects (docs/spec/motion.md, 9.13)
+  'fire-flicker',
+  'lamp-flicker',
+  // batch 4 (docs/spec/motion.md, 9.14)
+  'shader-bg',
+  'living-photo',
+  'turntable-3d',
+  'axis-wave',
 ])

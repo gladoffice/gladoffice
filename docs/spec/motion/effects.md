@@ -445,6 +445,7 @@ Built 2026-10-22 (9.14 decides where it differs from this table).
 | `turntable-3d` · B4 | loop     | A picture or product shot swings on a turntable in faux 3-D: a card in perspective with a light glint sweeping across it                             | No 3-D model and no GLB: the batch-2 turn fields (`rx`, `ry`) and a glint part; PPTX left out                                                                                          |
 | `axis-morph` · B4   | entrance | The letters change shape into place: a variable font's axes move from `from` (thin and narrow) to the text's own (glyphaus's mastheads)              | `fontStretch`, `fontWeight` and `fontVariation` (docs/spec/fonts.md, Italics and variable axes); as a loop it breathes from the text's own to `from` and back                          |
 | `axis-lens` · B4    | hover    | A lens swells the letters near the pointer: heavier, wider, lifted (glyphaus's hero)                                                                 | As a loop the lens drifts on a seeded path; the text at rest is the text as designed                                                                                                   |
+| `axis-wave` · B4    | loop     | A wave passes through the letters: each swells in turn and settles                                                                                   | The lens's runtime with a crest that goes by reading order; a period starts and ends at rest                                                                                           |
 
 ### 2.15 Exits
 

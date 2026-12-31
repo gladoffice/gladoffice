@@ -630,6 +630,10 @@ describe('validator: batch 4 (docs/spec/motion.md, 9.14)', () => {
         ]),
       ),
     ).toEqual([])
+    // a page of its own: three loops are the most a page may have
+    expect(
+      errorsOf(doc([text('w', { animation: fx({ effect: 'axis-wave', trigger: 'loop' }) })])),
+    ).toEqual([])
     // a picture with a shader: the shader live, the picture at rest (9.14, On a picture)
     expect(
       errorsOf(
@@ -672,13 +676,14 @@ describe('validator: batch 4 (docs/spec/motion.md, 9.14)', () => {
         }),
         text('b', { animation: fx({ effect: 'shader-bg', trigger: 'loop' }) }),
         shape('c', { animation: fx({ effect: 'shader-bg' }) }),
-        // the axis effects on a shape; a lens on a click
+        // the axis effects on a shape; a lens or a wave on a click
         shape('d', { animation: fx({ effect: 'axis-morph' }) }),
         text('e', { animation: fx({ effect: 'axis-lens', trigger: 'click' }) }),
+        text('g', { animation: fx({ effect: 'axis-wave', trigger: 'click' }) }),
         shape('f', { animation: fx({ effect: 'turntable-3d' }) }),
       ]),
     )
-    expect(errors.filter((e) => e.includes('invalid animation'))).toHaveLength(6)
+    expect(errors.filter((e) => e.includes('invalid animation'))).toHaveLength(7)
   })
 
   it('the validator knows the presets the engine has', () => {

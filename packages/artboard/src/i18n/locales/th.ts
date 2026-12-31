@@ -2309,6 +2309,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     'น้ำหนักและความกว้างของฟอนต์เปลี่ยนไปเป็นค่าของตัวเองขณะค่อยๆ ปรากฏ',
   'Start axes': 'แกนเริ่มต้น',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.': 'เข็มมาตรวัดแกว่งเลยค่าแล้วนิ่ง',
   Damping: 'การหน่วง',
   Quiver: 'การสั่นไหว',

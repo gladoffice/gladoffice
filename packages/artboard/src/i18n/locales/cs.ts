@@ -2344,6 +2344,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     'Tloušťka a šířka písma přejdou na vlastní hodnoty, zatímco se plynule objevuje.',
   'Start axes': 'Počáteční osy',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.':
     'Ručička měřidla přejede svou hodnotu a ustálí se.',
   Damping: 'Útlum',

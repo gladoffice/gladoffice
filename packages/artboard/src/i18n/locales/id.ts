@@ -2362,6 +2362,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     'Bobot dan lebar font bergerak ke nilainya sendiri sambil memudar masuk.',
   'Start axes': 'Sumbu awal',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.':
     'Jarum pengukur berayun melewati nilainya lalu menetap.',
   Damping: 'Redaman',

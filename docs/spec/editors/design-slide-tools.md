@@ -423,7 +423,7 @@ the Video editor's work: no second timeline, no talk editor.
   white screen (the black end of the show too), each pen stroke with the time it was drawn and
   erased, and where the laser pointed (about 20 times a second). A voice over 50 MB (about an hour and a half) is
   offered as a file instead, and the talk is kept without it.
-- **Playing it back** is `talkVideo(doc)` (`packages/artboard/src/talk/talk-video.ts`, pure): a
+- **Playing it back** is `talkVideo(doc)` (`packages/artboard/src/talk/talk-video.ts`, its scenes `talk/scenes.ts`, pure): a
   document of kind `video` with a scene for each time a slide was shown and the voice on the
   Voice lane. In a scene every step the talk played has its start as `at`; an element whose
   entrance was not clicked in is not there; a slide with a timeline (design-animation.md, Animated

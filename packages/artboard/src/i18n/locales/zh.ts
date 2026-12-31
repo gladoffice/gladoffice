@@ -2261,6 +2261,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     '淡入的同时，字体的字重和字宽变化为其自身的数值。',
   'Start axes': '起始字轴',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.': '仪表指针摆过其数值，然后稳定下来。',
   Damping: '阻尼',
   Quiver: '颤动',

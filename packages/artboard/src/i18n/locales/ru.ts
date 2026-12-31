@@ -2350,6 +2350,10 @@ export default {
   'The font’s weight and width move to their own while it fades in.':
     'Насыщенность и ширина шрифта плавно меняются до своих значений, пока он появляется.',
   'Start axes': 'Начальные оси',
+  'Axis wave': 'Axis wave',
+  'A wave passes through the letters: each swells in turn and settles.':
+    'A wave passes through the letters: each swells in turn and settles.',
+  'Crest axes': 'Crest axes',
   'A gauge needle swings past its value and settles.':
     'Стрелка прибора проскакивает своё значение и успокаивается.',
   Damping: 'Демпфирование',

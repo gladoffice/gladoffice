@@ -618,6 +618,19 @@ graphemes do not get a lens. Reduced: none. PPTX: left out, listed. Static: the 
 designed. The validator allows `axis-lens` with `hover` or `loop` only, and both axis
 effects on text only.
 
+#### `axis-wave`
+
+Built 2026-12-31. A loop on a text box: a crest passes through the letters in reading order,
+one pass a period (default 3000 ms). At the crest a letter's weight, width and axes are
+`axes` (default `"wght 900"`), falling off as a squared cosine over a quarter of the text on
+either side. The crest starts before the first letter and ends after the last, so every period,
+and a loop that stops after a number of them, starts and ends at the text as designed.
+It goes by the letters' order, not their place, so it runs from the right in Arabic and
+Hebrew and line after line in a paragraph. It plays in the lens's runtime piece (`crest`), with
+its limit of 160 graphemes, its reflow and its rules: a pure function of time; reduced: none;
+PPTX: left out, listed; static: the text as designed; exported to video from the player's
+frames. Text boxes and the `loop` trigger only. Auto-animate does not pick it.
+
 **Runtime and budgets** (1.8). The base runtime (player, reduction, hooks, pieces, mask
 engine, segmenter) grows only by the glue that hands steps to the two new pieces;
 the shader runtime and the lens are separate sources an export includes only when a page
@@ -641,8 +654,7 @@ loop effects, `shader-bg` on shapes with a known preset) and `data/motion-effect
 its own fill there), the video frame renderer (it will call the same still function), the
 Animate panel's labels (translations), a palette picker that maps the document's colours
 to a preset's roles (templates write `colors`), the N-frame turntable, GLB models,
-`axis-wave` (a loop of one axis across the letters; `axis-morph` as a loop is the whole
-text's breath), and checking `axis-morph`'s `from` against the family's hosted axes.
+and checking `axis-morph`'s `from` against the family's hosted axes.
 
 Acceptance (`animation/batch4.test.ts`, pptx-artboard `motion.test.ts`, templates
 `motion-validate.test.ts`): `every shader preset is periodic in the phase and moves only
@@ -656,7 +668,9 @@ page carries the shader runtime only when a page uses it`, `the player mounts a 
 shader and its drifting lens as pieces`, `turntable swings in
 perspective, starts and ends each period at rest`, `the glint is hidden at rest and
 brightest at the swing's ends`, `axis-morph moves the axes from from to the text's own
-while fading in`, `axis-morph as a loop breathes and rests at the text's own`, `axis-lens
+while fading in`, `axis-morph as a loop breathes and rests at the text's own`, `axis-wave passes a crest
+through the letters in turn and rests between`, `axis-wave swells the letters at its crest only,
+and takes the spans away`, `axis-lens
 swells the letters near the lens by a Gaussian of their distance`, `the drifting lens is a
 pure function of time and seed`, `reduced: the batch-4 loops and the lens do not play;
 axis-morph fades`, `batch 4 effects export to PowerPoint as listed`, `shader-bg is a loop
