@@ -5,7 +5,7 @@
  * expanded form.
  */
 import { EPS, pedalLookup, pedalSpans, prefixLength } from './arrange-pedal'
-import { STEP_BEATS, secondsFor, tempoMap, type TempoSegment } from './arrange-tempo'
+import { opensGroup, STEP_BEATS, secondsFor, tempoMap, type TempoSegment } from './arrange-tempo'
 import { drumRow } from './drum-fill'
 import {
   BASIC_DYNAMICS,
@@ -100,13 +100,11 @@ export interface Arrangement {
  */
 export function playOrder(bars: Bar[]): { index: number; pass: number }[] {
   const out: { index: number; pass: number }[] = []
-  const opensGroup = (i: number) =>
-    bars[i]!.ending?.includes(1) && !bars[i - 1]?.ending?.includes(1)
   /** the last ending of the volta group bar `i` is in */
   const lastEnding = (i: number) => {
     let [from, to] = [i, i]
-    while (!opensGroup(from) && bars[from - 1]?.ending) from--
-    while (bars[to + 1]?.ending && !opensGroup(to + 1)) to++
+    while (!opensGroup(bars, from) && bars[from - 1]?.ending) from--
+    while (bars[to + 1]?.ending && !opensGroup(bars, to + 1)) to++
     return Math.max(...bars.slice(from, to + 1).flatMap((b) => b.ending!))
   }
   /** innermost last; `voltas`: this pass has reached the repeat's volta group */
@@ -135,7 +133,7 @@ export function playOrder(bars: Bar[]): { index: number; pass: number }[] {
     const top = open.at(-1)
     // the bar after a repeat's volta group ends that repeat: no ending, the next group's
     // first ending, or a repeat start
-    const nextGroup = opensGroup(i)
+    const nextGroup = opensGroup(bars, i)
     if (top?.voltas && (!bar.ending || nextGroup || starts)) {
       open.pop()
       if (!open.length) floor = i

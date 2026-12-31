@@ -35,6 +35,7 @@ import {
   renameSheetInLocation,
   splitSheetLocation,
 } from './sheet-references'
+import { renameTablesInFormula } from './table-names'
 import {
   definedNameSpans,
   editDefinedNameBodies,
@@ -243,7 +244,7 @@ export function applySheetPlanToWorkbookXml(
     return plan.order.indexOf(renameByOriginal.get(originalName) ?? originalName)
   }
   // Like Excel's Move or Copy, each duplicate gets its own copy of the
-  // source's scoped names, re-pointed from the source to the copy (the
+  // source's scoped names, re-pointed from the source and its tables to the copy's (the
   // caller has already refused names it cannot clone). Bodies already carry
   // this save's renames, so the source is matched by its final name.
   const copiesBySource = new Map<string, string[]>()
@@ -274,7 +275,16 @@ export function applySheetPlanToWorkbookXml(
         (copyName) =>
           element(
             plan.order.indexOf(copyName),
-            escapeXmlText(renameSheetInFormula(defined.text, finalSourceName!, copyName)),
+            escapeXmlText(
+              renameSheetInFormula(
+                renameTablesInFormula(
+                  defined.text,
+                  additions.find(({ name }) => name === copyName)?.tableNames ?? new Map(),
+                ),
+                finalSourceName!,
+                copyName,
+              ),
+            ),
           ),
       )
       return [{ start: defined.start, end: defined.end, text: kept + clones.join('') }]

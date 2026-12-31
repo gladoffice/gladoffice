@@ -850,7 +850,10 @@ it('a motion path keeps its length on the page when the deck is resized', async 
     const now = structuredClone(opened)
     resizeDocument(now, 1920, 1080, scaled)
     const back = (await importPptx((await savePptxOnto(now, base)).bytes)).doc
-    expect(back.pages[0]!.elements[0]!.animation!.path).toBe('M 0 0 L 240 0')
+    // scaled content takes its path with it (editors/presentation.md, Page size)
+    expect(back.pages[0]!.elements[0]!.animation!.path).toBe(
+      scaled ? 'M0 0L480 0' : 'M 0 0 L 240 0',
+    )
   }
 })
 

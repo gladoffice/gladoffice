@@ -4,6 +4,7 @@
 import type { ArtboardDocument, GroupElement } from '../types'
 import { routeConnectors } from '../utils/connectors'
 import { findElement } from '../utils/pages'
+import { movedTexts, shapeTexts, type ShapeTexts } from '../utils/shape-text'
 import { uid } from '../utils/id'
 import { followVideoEnd, isVideo } from '../video/model'
 import { DUPLICATE_STEP, locate, relayIn } from './op-common'
@@ -123,23 +124,37 @@ function sectionAdded(doc: ArtboardDocument, placing: Placing): Sectioned[] {
   return out
 }
 
-/** what `settleOp` compares with: a video's scene lengths and clips before the op */
-export const beforeOp = (doc: ArtboardDocument): ArtboardDocument | undefined =>
-  isVideo(doc)
-    ? ({
-        pages: doc.pages.map(({ hidden, advanceAfter }) => ({ hidden, advanceAfter })),
-        audio: doc.audio?.map((clip) => ({ ...clip })),
-      } as ArtboardDocument)
-    : undefined
+interface Before {
+  video?: ArtboardDocument
+  texts: ShapeTexts
+}
+
+/** what `settleOp` compares with: a video's scene lengths and clips, and the texts that lie where
+ * their shapes put them, before the op */
+export const beforeOp = (doc: ArtboardDocument): Before => ({
+  texts: shapeTexts(doc.pages.flatMap((page) => page.elements)),
+  ...(isVideo(doc)
+    ? {
+        video: {
+          pages: doc.pages.map(({ hidden, advanceAfter }) => ({ hidden, advanceAfter })),
+          audio: doc.audio?.map((clip) => ({ ...clip })),
+        } as ArtboardDocument,
+      }
+    : {}),
+})
 
 /**
  * In place, after each op, as the store after each edit, so the next op reads the result:
- * glued connector ends follow their shapes, and a video's music that ended with it follows
+ * a shape's text and glued connector ends follow their shapes, and a video's music that ended with it follows
  * its new length (video.md, 3, V-N5).
  */
-export function settleOp(doc: ArtboardDocument, before: ArtboardDocument | undefined): void {
+export function settleOp(doc: ArtboardDocument, { video, texts }: Before): void {
+  if (texts.size)
+    for (const page of doc.pages)
+      for (const [id, box] of movedTexts(page.elements, texts))
+        Object.assign(findElement(page, id)!, box)
   for (const page of doc.pages) routeConnectors(page)
-  const followed = before && followVideoEnd(before, doc)
+  const followed = video && followVideoEnd(video, doc)
   if (followed && followed !== doc) doc.audio = followed.audio
 }
 

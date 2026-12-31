@@ -101,6 +101,15 @@ describe('image_apply on several layers', () => {
     expect(await refused({ op: 'deleteLayer', layers: [0, 1, 3] })).toBe('applied')
     expect(await refused({ op: 'deleteLayer', layers: [0] })).not.toBe('applied')
     expect(doc.layers).toHaveLength(1)
+    doc.addLayer(doc.layers[0]!.pixels, 'Locked')
+    doc.layers[1]!.locked = true
+    expect(await refused({ op: 'deleteLayer', layer: 1 })).toMatch(/#1 is locked/)
+    // beside a layer without pixels of its own the last pixel layer stays, and the op says so
+    const mixed = picture()
+    await apply(mixed, { op: 'groupLayer', layers: [1, 2, 3], name: 'All' })
+    await apply(mixed, { op: 'deleteLayer', layers: [1, 2, 3] })
+    const last = await applyImageOps(mixed, [{ op: 'deleteLayer', layer: 0 }])
+    expect('failure' in last && last.failure.error).toMatch(/last/)
   })
 
   it('one in the list aligns to the canvas, and a group locks with its layers', async () => {

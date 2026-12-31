@@ -6,6 +6,8 @@ export const id = {
   appChartVideo: 'Chart video',
   appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
   appRemoveBackground: 'Hapus latar belakang',
+  appPlaceInCell: 'Place in Cell',
+  appPlaceOverCells: 'Place over Cells',
   appEditPicture: 'Edit gambar',
   appDelimitedSaveTitle: 'Simpan sebagai {format}?',
   appDelimitedSaveBody:
@@ -298,8 +300,11 @@ export const id = {
     'Penggabungan hanya mempertahankan nilai pertama. {count, plural, other {# sel}} dikosongkan. Operasi ini terlalu besar untuk diurungkan.',
   appPivotSheetNoStructural:
     'PivotTable di lembar ini tidak akan ikut berpindah bersama selnya — baris dan kolom tidak dapat disisipkan atau dihapus di sini, dan sel tidak dapat digabungkan. Lakukan perubahan di lembar tanpa PivotTable, misalnya pada salinan data.',
-  appPivotSourceNoStructural:
-    'PivotTable membaca datanya dari lembar ini — baris dapat disisipkan di sini, tetapi kolom atau sel tidak, dan tidak ada yang dapat dihapus. Ubah nilai langsung di tempat, atau kerjakan salinannya di lembar lain.',
+  appPivotSourceStays:
+    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+  appPivotFieldGoesAsk:
+    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
+  appPivotFieldGoes: 'Delete column',
   appSaveErrPivotSourceShift:
     'PivotTable membaca datanya dari lembar yang baris atau kolomnya telah disisipkan atau dihapus — hal ini tidak dapat disimpan. Urungkan perubahan tersebut, lalu simpan.',
   appSaveSerializeFailed:

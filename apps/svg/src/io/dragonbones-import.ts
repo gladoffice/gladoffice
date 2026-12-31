@@ -5,6 +5,7 @@ import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import { boneWorldMatrices, IDENTITY, ikKeyBoneId, MIN_STRETCH, setupPose } from '../bones/pose'
 import { translate, type TranslationMessage } from '../i18n'
 import type { EnglishKey } from '../i18n/en'
+import '../i18n/en-late'
 import { createGroup, createImage } from '../model/factories'
 import { applyMatrix, decomposeMatrix, type Matrix, multiplyMatrices } from '../model/geometry'
 import type {

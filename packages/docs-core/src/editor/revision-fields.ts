@@ -285,6 +285,54 @@ export function markRevision(
 }
 
 /**
+ * A mark that was settled so that it goes, before a table still to go the same way: it joins its
+ * paragraph with the next only once the table is gone (docs-word-fidelity.md, 10, Settling). Until
+ * then it is no change of the list, though a file saved meanwhile has it. The kind that waits.
+ */
+export const waitingMark = ({ attrs }: PmNode): 'ins' | 'del' | null =>
+  attrs.paraMarkDel?.includes('"waits":true')
+    ? 'del'
+    : attrs.paraMarkIns?.includes('"waits":true')
+      ? 'ins'
+      : null
+
+/** Is the whole of `block`, no paragraph, still to go when its changes of `kind` are settled? */
+export function isGoing(block: PmNode | null | undefined, kind: 'ins' | 'del'): boolean {
+  const has = (change: (RevisionInfo & { kind?: string; over?: { kind?: string } }) | null) =>
+    change?.kind === kind || change?.over?.kind === kind
+  if (!block) return false
+  const { name } = block.type
+  return (
+    has(block.attrs.blockRevision) ||
+    (name === 'docTable' && block.children.every(({ attrs }) => has(attrs.rowRevision)))
+  )
+}
+
+/** the marks of ranges (a bookmark, a move) that a file has between two paragraphs; not those of
+ * deleted custom XML, which would come to stand round live text */
+export function rangeEndsAt(parent: PmNode, index: number): PmNode[] {
+  const marks: PmNode[] = []
+  for (let at = index; at < parent.childCount; at++) {
+    const { invisibleMarker, label } = parent.child(at).attrs
+    if (!invisibleMarker || !/^w:(?!customXml).*(?:Start|End|Err)$/.test(label)) break
+    marks.push(parent.child(at))
+  }
+  return marks
+}
+
+/** ends the wait of each mark whose table stays, or went by an edit: its paragraph stays too */
+export function endWaits(tr: Transaction): void {
+  const { doc } = tr
+  doc.forEach((node, pos, index) => {
+    const kind = waitingMark(node)
+    if (!kind) return
+    const next = index + 1 + rangeEndsAt(doc, index + 1).length
+    if (isGoing(doc.maybeChild(next), kind)) return
+    tr.setNodeMarkup(pos, undefined, { ...node.attrs, paraMarkIns: null, paraMarkDel: null })
+  })
+}
+
+/**
  * The blocks of a copy or an export, whose deleted content is gone: a paragraph whose mark is
  * deleted too goes on in the next one, whose properties stay (docs-word-fidelity.md, 10).
  */

@@ -146,6 +146,7 @@ export function routeConnectors(page: Page, only?: ReadonlySet<string>): void {
       if (at) end = at
       else delete c.end
     }
+    if (c.bend !== undefined && c.kind === 'elbow') end = keepOutside(el, start, end)
     const box = connectorBox(start, end)
     // only real changes: on an immer draft every write is a new document
     if (el.x !== box.x) el.x = box.x
@@ -158,15 +159,38 @@ export function routeConnectors(page: Page, only?: ReadonlySet<string>): void {
   }
 }
 
+/**
+ * A bend outside its two ends keeps its distance from the outer one when they move: a share of a
+ * way that has changed would bring the line over what it runs round. In place on the
+ * connector; returns the end, moved by at most a px (a share needs some way, as in PowerPoint).
+ */
+function keepOutside(el: LineElement, start: Point, end: Point): Point {
+  const c = el.connector!
+  if (c.bend! >= 0 && c.bend! <= 1) return end
+  const axis = c.vertical ? 'y' : 'x'
+  const was = connectorEnds(el)
+  const before = c.bend! * (was.end[axis] - was.start[axis])
+  const low = before < 0
+  const outer = (a: number, b: number) => (low ? Math.min(a, b) : Math.max(a, b))
+  const away = before - outer(0, was.end[axis] - was.start[axis])
+  const way = end[axis] - start[axis]
+  const lane = outer(0, way) + away
+  const next = Math.abs(way) < 1 ? 1 : way
+  const bend = Math.round((lane / next) * 1e4) / 1e4
+  if (bend !== c.bend) c.bend = bend
+  return next === way ? end : { ...end, [axis]: start[axis] + next }
+}
+
 /** The connector's path in its box's own coordinates (0,0 at the box's top left). */
 export function connectorPath(el: LineElement): string {
   const { start, end } = connectorEnds(el)
   const s = { x: start.x - el.x, y: start.y - el.y }
   const e = { x: end.x - el.x, y: end.y - el.y }
-  const mid = (s.x + e.x) / 2
-  const midY = (s.y + e.y) / 2
+  const { kind, vertical, bend = 0.5 } = el.connector!
+  const share = kind === 'elbow' ? bend : 0.5
+  const mid = s.x + (e.x - s.x) * share
+  const midY = s.y + (e.y - s.y) * share
   const n = (v: number) => Math.round(v * 100) / 100
-  const { kind, vertical } = el.connector!
   switch (kind) {
     case 'elbow':
       return vertical
@@ -189,12 +213,15 @@ function capAngles(el: LineElement): { start: number; end: number } {
     return { start: a + 180, end: a }
   }
   // elbow and curved connectors leave and arrive level (or upright, when vertical)
-  if (el.connector!.vertical) {
-    const down = end.y >= start.y
-    return { start: down ? 270 : 90, end: down ? 90 : 270 }
+  // and an elbow that bends outside its ends turns back to the end or away from the start
+  const { vertical, bend = 0.5, kind } = el.connector!
+  const back = kind === 'elbow' ? { start: bend < 0, end: bend > 1 } : { start: false, end: false }
+  const forward = vertical ? end.y >= start.y : end.x >= start.x
+  const [ahead, behind] = vertical ? [90, 270] : [0, 180]
+  return {
+    start: forward !== back.start ? behind : ahead,
+    end: forward !== back.end ? ahead : behind,
   }
-  const right = end.x >= start.x
-  return { start: right ? 180 : 0, end: right ? 0 : 180 }
 }
 
 /**

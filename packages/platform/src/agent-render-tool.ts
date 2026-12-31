@@ -23,7 +23,7 @@ export const RENDER_SCALE_SCHEMA = {
 /** The ruler switches of a render that draws none unless asked (`lead`: what they measure). */
 export const rulersOnRequest = (lead: string) => ({
   rulers: { type: 'boolean', description: `${lead}, default false` },
-  grid: { type: 'boolean', description: 'with rulers: faint lines at their labels' },
+  grid: { type: 'boolean', description: 'with rulers: faint lines' },
 })
 
 /** The `render` catalog entry: a read tool, so it stays on read-only documents. */

@@ -6,6 +6,8 @@ export const ar = {
   appChartVideo: 'Chart video',
   appChartVideoNeedsTable: 'Select a table with headings and numbers first.',
   appRemoveBackground: 'إزالة الخلفية',
+  appPlaceInCell: 'Place in Cell',
+  appPlaceOverCells: 'Place over Cells',
   appEditPicture: 'تحرير الصورة',
   appDelimitedSaveTitle: 'حفظ بتنسيق {format}؟',
   appDelimitedSaveBody:
@@ -289,8 +291,11 @@ export const ar = {
     'لا يُبقي الدمج إلا على القيمة الأولى. {count, plural, zero {لم تُمسح أي خلية} one {تم مسح خلية واحدة} two {تم مسح خليتين} few {تم مسح # خلايا} many {تم مسح # خلية} other {تم مسح # خلية}}. هذه العملية أكبر من أن يمكن التراجع عنها.',
   appPivotSheetNoStructural:
     'لن يتحرك الجدول المحوري في هذه الورقة مع خلاياه — لا يمكن هنا إدراج صفوف وأعمدة أو حذفها، ولا دمج الخلايا. أجرِ التغيير في ورقة لا تحتوي على جدول محوري، مثلًا في نسخة من البيانات.',
-  appPivotSourceNoStructural:
-    'تُقرأ بيانات الجدول المحوري من هذه الورقة — يمكن إدراج صفوف هنا، لكن لا يمكن إدراج أعمدة أو خلايا، ولا يمكن حذف أي شيء. غيّر القيم في مكانها، أو اعمل على نسخة في ورقة أخرى.',
+  appPivotSourceStays:
+    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+  appPivotFieldGoesAsk:
+    '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
+  appPivotFieldGoes: 'Delete column',
   appSaveErrPivotSourceShift:
     'تُقرأ بيانات الجدول المحوري من ورقة أُجري عليها إدراج أو حذف للصفوف أو الأعمدة — لا يمكن حفظ ذلك. تراجع عن هذه التغييرات ثم احفظ.',
   appSaveSerializeFailed: 'تعذّر حفظ المصنف؛ تعديلاتك باقية في المستند المفتوح',

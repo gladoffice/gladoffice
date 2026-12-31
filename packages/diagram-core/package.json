@@ -11,6 +11,7 @@
     "./ooxml": "./src/ooxml.ts"
   },
   "dependencies": {
+    "@gladoffice/platform": "*",
     "fast-xml-parser": "^5.3.4"
   },
   "scripts": {

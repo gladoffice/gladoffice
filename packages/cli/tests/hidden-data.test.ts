@@ -366,3 +366,35 @@ it('clean names PivotTables that cache cleared cells', async () => {
   expect(r.stdout).not.toContain('Report2')
   expect(r.stdout, 'whole columns').toContain('Report3')
 })
+
+it.each([
+  ['hidden-data.docx', 'comments,personal-info,properties', /^(word|docProps)\/(?!_rels)/],
+  ['hidden-data.pptx', 'comments,notes,properties', /^(ppt|docProps)\/(?!_rels)/],
+])(
+  'finds and removes what is in parts stored in other capitals (%s)',
+  async (name, remove, odd) => {
+    const path = copy(name)
+    const plain = await ids(path)
+    const stored = Object.entries(unzipSync(readFileSync(path)))
+    writeFileSync(
+      path,
+      zipSync(
+        Object.fromEntries(
+          stored.map(([part, data]) => [
+            odd.test(part) && part.endsWith('.xml')
+              ? part.replace(/[^/]+$/, (file) => file.toUpperCase())
+              : part,
+            data,
+          ]),
+        ),
+      ),
+    )
+    expect(await ids(path)).toEqual(plain)
+    const r = await run(['clean', path, '--remove', remove, '--json'])
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    expect(r.json().detail.not_found).toEqual([])
+    expect(await ids(path)).toEqual(plain.filter((c: string) => !remove.split(',').includes(c)))
+    const left = Object.keys(unzipSync(readFileSync(path))).join('\n')
+    expect(left).not.toMatch(/comments|people|authors|notesSlides\//i)
+  },
+)

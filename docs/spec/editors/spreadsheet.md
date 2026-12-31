@@ -188,6 +188,9 @@ the formula plugin`, `Univer's own dispose still leaves the progress timer that 
     out-of-sheet ADDRESS coordinates give #VALUE! and PERMUTATIONA(0,2) gives #NUM!.
     The headless engine holds unions in AREAS, binary searches and lookup vectors with blanks or errors in XMATCH,
     fractional MULTINOMIAL arguments and ranges in scalar positions even under IFERROR (`everyday_excel_held`).
+  - In live recalculation ROWS and COLUMNS count every line of a whole column or row, SUMPRODUCT of
+    areas of different shapes is #VALUE!, and VALUE reads `(5)` as -5 (`whole columns, unequal areas
+and numbers in brackets count as in Excel`). The headless engine has not been compared on these.
   - `bonds_excel` checks DISC, INTRATE, RECEIVED, PRICEDISC, PRICEMAT, YIELDDISC,
     YIELDMAT, ACCRINTM, ACCRINT, COUPDAYBS, COUPDAYS, COUPDAYSNC, COUPNCD, COUPNUM,
     COUPPCD, PRICE, YIELD, DURATION, MDURATION and VDB against
@@ -966,6 +969,11 @@ keeps the computer's order after a conversion's region and after a DOM`;
   - a text the agent's `find_replace` leaves, in a small range and a large one. These
     three also read what only Univer reads of typing (`1,234` and `12%` in en-US, `12:30`), by `typedText` (`text-to-columns.ts`).
 
+  The texts of the assistant's `set_cell` and `set_range` are no typing: they are read as en-US in every
+  Region, so that one batch gives one workbook everywhere: `1.5` is a number and `1,5` a text also in
+  Germany (decision 2026-12-31). Acceptance: `the assistant's texts are read alike in every region`
+  (`apps/sheets/tests/agent-texts-region.test.ts`).
+
   Acceptance: `plain text keeps empty edge cells with Paste and the keyboard`,
   `plain text reopens with the values used by SUM`,
   `a column pasted in Germany is read as Germany writes it`, `cells copied inside
@@ -1114,6 +1122,18 @@ auto|point|comma` for csv→xlsx (MCP `convert`'s `decimal`) and `sheet --decima
   show the same; the file keeps its codes and numbers. Docs' and Slides' charts are not concerned.
   Acceptance (unit, `apps/sheets/tests/chart-region.test.ts`): `a chart's axis, labels and
 categories follow the Region`, `a chart in en-US is as before`, `text categories stay as written`.
+  Dates in a chart count from the workbook's epoch, 1904 too (`a %s of a 1904 workbook shows the
+dates of its cells`). A chart inserted from cells whose categories are all numbers has the number
+  format of the first of them at once, as Excel takes it, in the editor, by its assistant and by the
+  CLI, and is saved with numbers for them (`c:numRef`), not text. A chart keeps that format until
+  the file is opened again; its axis is linked to the cells, so it then has theirs, as in Excel. An
+  edit of the data or of the series keeps the numbers and their format, a blank category stays a gap,
+  and a text such as "0012" is saved as text. Acceptance (unit): `a chart of dates has the format of its cells before it
+is saved` (`apps/sheets/tests/ribbon-home-insert.test.ts`), `have the format of their first cell
+when they are numbers`, `are saved as numbers with that format, and as text once one is text`,
+  `keep their numbers and format through an edit`
+  (`packages/xlsx-gateway/tests/chart-values.test.ts`), `addChart over dates saves them as numbers,
+in the format of their cells` (`packages/cli/tests/xlsx-chart-series.test.ts`).
   Acceptance (Rust) `region_csv_reads_the_word_after_the_year`,
   (unit, `packages/sheets-core/tests/region-input.test.ts`)
   `only the short date’s word may follow the year`, `a typed date accepts English and regional AM and PM`,
@@ -1311,10 +1331,13 @@ through a calculation, and Undo of it brings the format back`, `a file's own for
     id, name and file handle. Save and Ctrl/Command+S write that format through the
     shell, in place wherever XLSX can save in place. Reuse Export CSV/TSV: the active
     sheet's display values, with Export's text-size limits. Save loads a workbook of which the
-    grid has a part in full first, up to 250,000 cells (`FULL_LOAD_MAX_CELLS`); above that it
-    writes nothing and says that the file is too large. Acceptance (unit,
+    grid has a part in full first, up to 250,000 cells (`FULL_LOAD_MAX_CELLS`). Above that it
+    writes the opened text's own lines with the edited cells in them (`editedCsv` in
+    `csv-source.ts`, 2026-12-31). After a formula, a filled area, a sort, or an inserted, deleted
+    or moved row or column it writes nothing and says that the file is too large. Acceptance (unit,
     `apps/sheets/tests/large-csv-save.test.ts`): `an edited file over 50,000 cells is saved with
-every row`, `a file too large to load in full says so, and loads nothing`.
+every row`, `an edited file too large to load in full is saved from its own lines`, `a file too
+large to load in full says so, and loads nothing`.
     - **As the file is written** (2026-12-24; `csvForm` in `csv-source.ts`, `web/text-save.ts`).
       A save in the file's own format, Save As under another name and an outside agent's save
       too, keeps its separator, its `sep=` line, its line end (the first one in the file, for
@@ -1376,6 +1399,8 @@ says so and is never saved over unasked`.
       become results, and formatting and other sheets are lost. **Save as CSV/TSV**
       keeps the format; **Save as .xlsx** uses the shell's Save As picker and writes an
       XLSX copy, the tab keeping its own file (shell.md, Save as type). Cancel, backdrop or Escape write nothing.
+      The save waits for the answer without a limit (`delimited-save-dialog.test.ts`, `the question of a CSV
+save may stay open for as long as the person likes`).
     - **Don't ask again** is stored as `1` at
       `localStorage['gladoffice.sheets.delimitedSaveNoWarning']` only when the
       user chooses to keep CSV/TSV. It skips this warning for both formats, retaining
@@ -1700,17 +1725,23 @@ MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
       calamine without a formula and keep their stored values. Acceptance:
       `an imported xls keeps its array formula over its range and its repeated formulas`;
       Rust (`convert.rs`): `an_xls_array_formula_stays_one_array_formula_over_its_range`.
-    - An xlsx sheet the workbook names a chart sheet (its relationship type) converts as
+    - An xlsx or xlsb sheet the workbook names a chart sheet (its relationship type) converts as
       an empty sheet beside the others; any other sheet calamine cannot read, such as a
       worksheet without `sheetData`, fails the conversion rather than becoming a blank
       tab. Acceptance: Rust (`convert.rs`):
-      `a_chart_sheet_converts_as_an_empty_sheet_beside_its_data`,
+      `a_chart_sheet_converts_as_an_empty_sheet_beside_its_data`, `an_xlsb_with_a_chart_sheet_opens`,
       `a_worksheet_without_sheet_data_is_an_error_not_an_empty_sheet`.
     - XLS and XLSB keep the workbook date system, including for times and formula results.
       XLSB future functions keep their Excel names, including nested calls. An unreadable
-      call leaves the stored result. A time of day and a duration of an XLSB show as such, not as
-      dates; its other number formats are not read. Acceptance: `binary_workbooks_keep_the_1904_epoch`,
-      `xlsb_future_functions_and_stored_values`, `a_time_and_a_duration_of_an_xlsb_are_no_dates`.
+      call leaves the stored result. The cells of an XLSB keep their number formats (2026-12-31,
+      `xlsb_formats.rs`): the style index of the cell records and the format tables of
+      `xl/styles.bin`, which calamine does not give, are read beside it; fonts, fills, borders
+      and the formats of empty cells are not. Where a format cannot be read, a date shows as a
+      short date, a time of day and a duration as such, and any other number plain. Acceptance:
+      `binary_workbooks_keep_the_1904_epoch`, `xlsb_future_functions_and_stored_values`,
+      `an_xlsb_keeps_the_number_formats_of_its_cells`,
+      `an_xlsb_format_that_cannot_be_read_leaves_the_cell_plain`,
+      `a_time_and_a_duration_of_an_xlsb_are_no_dates`.
     - Formulas and dates the converter carries over (2026-11-19, found by the Sheets
       corpus; `convert_formula.rs`). An ods formula is OpenFormula (`of:=[.A1]*3`,
       `;` between arguments, `[$'Sheet'.A1:.B2]`, `{1;2|3;4}`); it is written in Excel
@@ -1912,6 +1943,23 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
       `window.print()`, with `@page` set to the paper size and no browser margins. The
       browser does not report a cancelled print dialog, so the status says the job was
       sent.
+    - **Fonts and numbers of headers.** The font codes of a header or footer print: font and style,
+      size, colour, bold, italic, underline, double underline, strikethrough, superscript and
+      subscript. A theme colour prints black. A section whose text the person changed prints without
+      them, as it is saved. A first page number of the file (`firstPageNumber` with
+      `useFirstPageNumber`) starts `&P` and decides which pages are even; `&N` stays the number of
+      pages. Acceptance (unit): `the font codes style the text after them`, `prints the formats of
+the file in every section whose text is still its own` (`print-settings.test.ts`), `page numbers
+start where the file says, and tell the even pages` (`print-pages.test.ts`).
+    - **Title rows inside the printed rows.** Title rows below the first printed row stay in their
+      place there and repeat only on the pages after them, as in Excel: with row 3 as the title,
+      page 1 has rows 1, 2, 3, 4 and page 2 starts with row 3. Pages before them have none, and
+      neither has a print area that ends above them; title rows above the print area repeat on all
+      its pages. The page count and the fit-to-page scale count each page's own head. Title columns
+      that stand inside a print area do not repeat yet. Acceptance (unit,
+      `print-pages.test.ts`): `title rows below the first row stay in their place and repeat on the
+pages after them`, `pages before the title rows and an area that ends above them have none`,
+      `fit to page counts title rows below the first row once on the first page`.
     - File › Export PDF writes the same pages with real text (`packages/pdf-text`,
       shared with Docs; `pdf-lib`, loaded only when the user exports). Each page is a
       picture of everything but the text (`@gladoffice/pdf-text/page-svg`: the print
@@ -2698,13 +2746,16 @@ stale cache sidecar converts with the engine's values`; (`packages/cli/tests/xls
     A CLI link bound when its tab appears moves only with the shifts after that. A part too large to rewrite is scanned for the name in
     any letter case, in text, CDATA and attribute values; when it may name the sheet the save is refused. Repair indexes the relationship ids its source references once per
     part. A package-root part's relationships part is `_rels/<name>.rels`, and its targets
-    resolve from the package root. A new sheet's `r:id` is written with the prefix bound
+    resolve from the package root. A PivotTable and its cache are found by their relationships
+    wherever they are stored, at the package root too: Refresh saves them, and the table or sheet they read is guarded (`apps/sheets/tests/root-pivot.test.ts`,
+    `finds the pivot of a cache by its relationship, both at the package root`,
+    `a PivotTable stored at the package root guards the sheet it reads`). A new sheet's `r:id` is written with the prefix bound
     to the Office relationships namespace on the workbook root, and one is declared when
     none is. A duplicated sheet's relationships are those of its own part's `_rels` part,
     wherever the part is stored. The copy gets its own charts, tables (under new names),
     notes and threads, and shares pictures with its source; its printer settings are left
     out. Its charts (the full ranges of a filtered one too), sparklines and linked text boxes
-    read the copy's cells; a cell's formula keeps the sheet it names. A sheet with a PivotTable,
+    read the copy's cells, and a print area given as a table (`Prix[#All]`) names the copy's; a cell's formula keeps the sheet it names. A sheet with a PivotTable,
     slicer, form control, embedded object or a table loaded from a query is not duplicated: the
     editor refuses the copy with the reason the save would give (`sheetCopyProblem`,
     `src/glad/sheet-copy.ts` in the gateway). A copy shows its charts, pictures and shapes once
@@ -2759,15 +2810,41 @@ UTF-16 becomes UTF-8 and says so` (`packages/xlsx-gateway/tests/utf8-part.test.t
 written as UTF-8 before the open, under its standard name` (`apps/sheets/tests/part-case.test.ts`),
     `a workbook whose workbook part is UTF-16 is read, edited in place and read again` and
     `an encrypted one is read with its password` (`packages/cli/tests/xlsx-utf16.test.ts`).
+  - **PivotCharts (2026-12-31):** as in Excel, a chart inserted with a cell of a PivotTable selected
+    (Insert Chart, Recommended Charts, PivotChart) plots the whole PivotTable without its grand
+    totals and is its PivotChart; a scatter chart, which Excel does not make from one, plots the
+    selected cells. In the saved file the chart part names its PivotTable (`c:pivotSource`
+    `[]Sheet!Name`, and `c:pivotFmts` in the order of the schema). The save decides at its end, when
+    every PivotTable, of the file or new, is where it stays (`settlePivotCharts`,
+    `packages/xlsx-gateway/src/glad/pivot-charts.ts`), for the charts it adds: one that carries the
+    name of its PivotTable (`pivotTable`, which a choice of other series takes away) is bound when the
+    file gets that PivotTable, and one without it when its value ranges cover all values of a
+    PivotTable, with or without grand totals, and nothing else. That second rule serves the
+    assistant, the CLI and MCP; a chart of a part of a PivotTable stays an ordinary chart with
+    the cells that were asked for. A PivotTable that is not in the file leaves an ordinary chart. A new
+    PivotTable that is saved after a structural change takes the new charts and pictures into its own
+    second phase. A PivotChart of the file keeps its part byte for byte through an unrelated edit, and
+    renaming its PivotTable's sheet renames it in `c:pivotSource`. A sheet with a PivotTable cannot be
+    deleted, so none of them loses its source. A PivotTable that grows or shrinks after its chart was made
+    leaves the chart its cells (TODO.md). The screen draws a PivotChart as an ordinary chart,
+    whose values follow the cells it names. Acceptance (`apps/sheets/tests/pivot-chart-save.test.ts`):
+    `a chart inserted from a cell of a new PivotTable is saved as its PivotChart`, `a chart from a
+PivotTable of the file is bound too, and an unrelated edit keeps the binding`, `a PivotChart over
+subtotals, which has no cell references, is bound by name`, `part of a PivotTable, and a scatter
+chart, stay ordinary charts`, `a PivotTable moved or refreshed after the chart was made is still its
+source`, `a chart whose PivotTable is not in the saved file is an ordinary chart`, `a series pointed at other cells is no longer the PivotTable’s, new values of the same cells are`, `renaming a sheet leaves the PivotCharts of a sheet whose name begins with its name and a "!"`; CLI
+    (`packages/cli/tests/xlsx-pivot-chart.test.ts`): `a chart of a whole PivotTable is its PivotChart,
+and follows its sheet’s name`.
   - **Part names in any letter case:** package part names are case-insensitive (Open
     Packaging Conventions), and Excel opens a workbook whose ZIP entries are spelled
     `xl/WorkBook.xml` or `xl/worksheets/Sheet1.xml` while its relationships say
     `workbook.xml` and `worksheets/sheet1.xml`. Before such a workbook opens, Sheets'
-    engine worker renames entries in the ZIP headers only (same length, nothing
+    engine worker, and the CLI and MCP where a password would be taken off
+    (`withOfficePassword`) and in `inspect` and `clean`, rename entries in the ZIP headers only (same length, nothing
     recompressed), so the reader and the save planner see the same names: the parts
     they open by a fixed name (`[Content_Types].xml`, `_rels/.rels`, `xl/workbook.xml`,
     its relationships, `xl/styles.xml`, `xl/sharedStrings.xml`, `xl/theme/theme1.xml`;
-    `fixed-parts.ts`) take that name when Office's relationship of their own type (styles
+    `packages/xlsx-gateway/src/glad/fixed-parts.ts`) take that name when Office's relationship of their own type (styles
     for `xl/styles.xml`, …; never another producer's type ending the same way) or none
     names them; every other entry, a worksheet stored as `xl/Styles.xml` included, takes
     the spelling its relationship gives it, resolved from the name its source part
@@ -2795,8 +2872,9 @@ written as UTF-8 before the open, under its standard name` (`apps/sheets/tests/p
     producer's type that ends the same way.
     The open session, its saves and an
     unedited export carry the corrected names; nothing is refused. Where
-    (`apps/sheets/src/web/part-case.ts`, `partCaseFixed` and task `partCase` in
-    `part-case-task.ts`, served by `engine-tasks.ts` and by the CLI's office page, called
+    (`part-case.ts` and `partCaseFixed` in `part-case-check.ts`, both in
+    `packages/xlsx-gateway/src/glad/`; the CLI's `readableWorkbook` in `xlsx-package.ts`; task
+    `partCase` in `apps/sheets/src/web/part-case-task.ts`, served by `engine-tasks.ts` and by the CLI's office page, called
     by `bridge.ts` before the open; the corpus runner uses the
     same function through the engine, whose size limits apply).
   - Acceptance: the bridge test
@@ -2824,7 +2902,11 @@ written as UTF-8 before the open, under its standard name` (`apps/sheets/tests/p
     `a vendor relationship type never gets an Office content type` and
     `an id written with a character reference keeps its relationship`
     (ooxml-repair), `a relationship part spelled in other capitals than its part loads the exact pass`,
-    `an oversized relationship part never stops the open` (part-case) and `the corpus file with mis-cased parts opens, saves an edit and
+    `an oversized relationship part never stops the open` (part-case),
+    `reads as the well-spelled one, and the read leaves the file as it was` and
+    `an edit reaches the note, the table and the chart it has`,
+    `opens with its workbook part in other capitals too` and `clean finds and removes its note`
+    (`packages/cli/tests/xlsx-part-case.test.ts`) and `the corpus file with mis-cased parts opens, saves an edit and
 reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gateway
     tests (`apps/sheets/tests/xlsx-package-parts.test.ts`)
     `a processing instruction names no relationship`,
@@ -3110,6 +3192,14 @@ it where the cell is` in `undo-delete-save.test.ts`.
   sheet shows those of its source and reads its own cells, including sparklines added before
   the copy. Copy and Rename use the same rule to rewrite the sheet name in those sources.
   Acceptance: `a copied sheet reads its added sparklines from its own cells`.
+  A person puts a picture in a cell and takes it out again with the names Excel has: Place in Cell in
+  the picture's menu, into the cell under its upper left corner in place of that cell's content, and
+  Place over Cells in the menu of a cell with a picture, there only then. Each is one step for Undo.
+  `addImage` has `placement: "inCell"` for the assistant, the CLI and MCP. A placed picture is the
+  cell's own content (`custom.picture`, `apps/sheets/src/renderer/cell-picture-actions.ts`; `picture`
+  in the journal's entry): it goes where the cell goes and ends with another content, and the save
+  writes it as Excel does (`xlsx-cell-image-add.ts`). PNG, JPEG and GIF only. Acceptance:
+  `cell-picture-place.test.ts` (Sheets), `addImage places a picture in a cell` (CLI).
   Cut moves file sparklines with their cells, including across sheets. Each destination
   gets a group with the same settings. Empty groups disappear. Source ranges follow the
   cut only when included in it.
@@ -3431,9 +3521,21 @@ the sheet scrolls`, `an object left in place by a scroll lies where a new one wo
   on the sheet and in its stored copy (`a chart over a deleted or inserted row has a point less or
 more, also one edited before`).
   Each range read checks the edit journal at most once for changes to formula inputs.
+  A save waits for results still on their way, at most 2 seconds and only with a chart, and lets
+  the charts read them first.
+  The CLI and MCP do the same after a batch that changes values (`xlsx-chart-results.ts`): where a
+  row or column of cells a chart plots holds a formula, the engine calculates it in the file as it
+  was and as it is, and a chart gets the results that are others, or that the save took out. With
+  the same results the chart stays byte for byte; what the engine cannot compute, and a workbook
+  with array formulas, keeps the file's numbers. Each series is judged by its own reference. The
+  file writer (`cell-copies.ts`) knows no results and takes no numbers out for a formula it did not
+  write. Acceptance (`packages/cli/tests/xlsx-chart-formulas.test.ts`): `a batch gives a chart the
+new results of its formulas, and each series its own`, `a chart whose formulas give what they gave
+stays byte for byte`.
   Acceptance (`apps/sheets/tests/chart-formula-results.test.ts`): `a formula error stays the gap the file
 has, in another calculation and its Undo`, `a chart with cached values shows and saves
-the new results, redrawn once`, `a chart without cached values is redrawn once, and nothing is
+the new results, redrawn once`, `a save right after an edit has the new results in its charts`, `a
+chart without cached values is redrawn once, and nothing is
 written into it`, `a chart over other cells is left alone`, `a calculation without an edit, as
 after opening, changes no chart of the file`, `a chart without cached values reads its cells once
 they are loaded`, `a chart reads the file's cached value for a formula the engine cannot compute,
@@ -4011,12 +4113,21 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
     file wrote it, including its stored value. Acceptance (`apps/sheets/tests/formula-gate-live.test.ts`)
     `a one-cell array sums the products again when an operand changes`,
     `a one-cell array counts blanks below the grid`.
-  - Multi-cell arrays with stored results stay held. The reader sends the same `arrayRef`
-    for a fixed area and a dynamic spill. To compute fixed areas, carry the anchor's `cm`
-    through the range read and resolve it with `dynamicArrayMetadata`. At `setRuntimeData`
-    fit the result to the fixed area after moves, clipping it and filling missing positions
-    with `#N/A`. Check dependents, edits to the anchor, sort, Undo and reopen alongside a
-    dynamic array with the same formula that can still grow or shrink.
+  - An array with a fixed area, such as `{=B2:B4*2}` in F1:F3, computes when its operations work
+    element by element (`fixed-arrays.ts`). Its first cell gives every cell of the area its result:
+    one row or column repeats over the area, what is over is cut off, and a place without a result
+    is `#N/A`. What reads any cell of the area is computed after it. A row put into the area makes it
+    longer. The other cells cannot be sorted apart, as before; a content written or moved into
+    one stays, and the save then writes that array with its first cell only and the other results as
+    values, once those of the last edit are there (at most 2 s). An
+    array is fixed when its cell has no `cm` in the file (`arrayFixed` of the range read); with
+    `cm` it counts as dynamic and stays held, as it may grow or shrink. TRANSPOSE, MMULT, LINEST and
+    other functions that make arrays stay held. Acceptance
+    (`apps/sheets/tests/fixed-arrays-live.test.ts`): `is calculated again with an edit, and so is
+what reads any of its cells`, `repeats a column, cuts off what is over, and says #N/A where
+nothing is`, `keeps its area in the saved file and is calculated when that is opened`,
+    `grows with a row put into it`, `leaves a value the user writes into it, and the save has all as
+shown`.
   - One gate decides (`holdFormulas` in `univer-sync/lazy-window.ts`), for every cell that is read
     from the file. It asks the engine's own parser (`formula-parser.ts`): the tree Univer would run
     has a node for each function and name it does not know and each operator it misreads
@@ -4072,10 +4183,18 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
   - The mark is on the cell (`custom.held`, `apps/sheets/src/renderer/held-cells.ts`) and goes
     where the whole cell goes: a move, a sort, a copied sheet, an Undo. Any other write of a
     content ends it. So a held formula that is typed or pasted again is computed, and one that is
-    only confirmed (F2, Enter) is when the engine can by now, as after a name was added; the
-    name alone does not end it. An array that is only confirmed stays held. An Undo that brings such a cell back takes what the user wrote there out
+    only confirmed (F2, Enter) is when the engine can by now. An array that is only confirmed stays held. An Undo that brings such a cell back takes what the user wrote there out
     of the journal, so the file's formula stays; a formula an Undo brings back as the file has
     it is no edit either.
+  - A name, a table or a function that comes ends it too (decision 2026-12-31, `held-release.ts`):
+    with the calculation that follows, the held formulas that name it, themselves or through a
+    defined name, are asked about again, and those the engine can compute by now are computed; no
+    other held formula is asked. They stay the file's formulas, no edit of the user. When the name
+    goes, as with an Undo, they are held to the value of the file again. An array of several cells
+    stays held. Acceptance (`apps/sheets/tests/held-release-live.test.ts`): `is computed when its name
+comes, alone or through another name`, `is held again to the value
+of the file when the name goes with an Undo`, `is computed when its table comes`, `is computed when
+its function comes`.
   - An edit may change what a held formula reads. Its value stays, on the screen and in the file:
     we have no other, and the saved file asks Excel to calculate everything when it opens it
     (`fullCalcOnLoad`). After the first edit of a workbook with such values the status bar says
@@ -4107,7 +4226,7 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
     `keep it when an edit changes what they read, and the status bar says so once`,
     `name their current places after a sheet rename and a row insertion`,
     `stay, as all others do, when a row or column is resized or hidden, and when a name goes`,
-    `are asked about anew when they are typed, entered or pasted again, and end under another content`,
+    `are asked about anew when they are entered again, and end under another content`,
     `are saved without a pause, however many they are and however many rows came between`,
     `go with their cells to another sheet, down with a sort and past a new row`,
     `are not those with a name: one typed here has its value when the saved file is opened`,
@@ -4310,7 +4429,10 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
   `a large sheet that names the column refuses the save instead of keeping the lost name`,
   `a line break is written in the column name as Excel writes it`,
   `a table with a hidden header row, and an edit below the header, keep the names`,
-  `a header typed after the table was made in the same session names its column`;
+  `a header typed after the table was made in the same session names its column`. The file has no
+  formula on such a table, so a name means the header that has it now, on the screen and in the
+  save (`a formula means the header that has the name now`); in a table of the file it means the
+  column that had it when the file was opened, in a new formula too;
   (`table-drag.test.ts`, with rows or columns inserted in the same save)
   `takes a header of a column inserted before, in formulas and names too`.
 - **Typing while the file loads (2026-12-30).** A cell whose content is on screen takes typing at

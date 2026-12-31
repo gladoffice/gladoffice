@@ -50,6 +50,7 @@ export const PAGE_FIELDS: readonly string[] = [
   'grain',
   'height',
   'hidden',
+  'hidesGraphics',
   'id',
   'layout',
   'name',

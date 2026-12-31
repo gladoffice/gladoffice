@@ -77,6 +77,7 @@ export async function encodeDocsAs(
     styles: input.styles?.(),
     numbering: input.numbering?.(),
     notes: input.notes?.() ?? {},
+    toHtml: target === 'html',
   })
   const { diagnostics, notes } = exported
   let text: string
@@ -98,7 +99,12 @@ export async function encodeDocsAs(
 
 async function lossyMarkdown(
   document: JSONContent,
-  options: { styles?: StyleMap; numbering?: HeadingNumbering; notes: DocumentNotes },
+  options: {
+    styles?: StyleMap
+    numbering?: HeadingNumbering
+    notes: DocumentNotes
+    toHtml: boolean
+  },
 ) {
   // the Markdown writer loads on the first such save (docs-text chunk)
   const { exportMarkdownFile } = await import('../renderer/markdown-files')

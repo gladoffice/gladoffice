@@ -26,6 +26,8 @@ import type { RecentSort } from '../../recent-order'
 import { historyStep } from '../history-queue'
 import { RecoveryQueue, hasRecoveryChanges } from '../../recovery'
 import type { EditorToShell, ShellToEditor } from '../../protocol'
+import { openFromCloud, saveToCloud } from '../../cloud/commands'
+import { cloudHere } from '../../cloud/here'
 import type { WorkspaceAgentMount } from '../../workspace-agent'
 import {
   autosave,
@@ -250,6 +252,8 @@ export class Tab {
    * picked it, so nothing its editor reports as it opens makes a Save ask.
    */
   asks?: SaveQuestions | null | undefined
+  /** a rename still being stored, which may add a question */
+  renaming?: Promise<void>
   /** a save took it without what its first file has and its editor did not open: a duplicate says so */
   lost = false
   /** the seed is a restored recovery copy: the start it was made from is gone (shell.md, Restore) */
@@ -710,6 +714,14 @@ export function startWorkspace(): void {
   })
   // File › Open folder… in an editor in this page (the desktop app; shell.md)
   window.addEventListener('gladoffice-open-folder-request', () => void openFolder())
+  // File › Open from and Save to Google Drive in an editor in this page (cloud-storage.md)
+  if (cloudHere) {
+    window.addEventListener('gladoffice-open-from-cloud-request', () => void openFromCloud())
+    window.addEventListener('gladoffice-save-to-cloud-request', () => {
+      const tab = activeTab()
+      if (tab) void saveToCloud(tab)
+    })
+  }
   // A command search entry "Save as <type>" in an editor in this page: Save As on that type
   // (command-search.md, Save as and export types; an editor in a frame sends the command)
   window.addEventListener('gladoffice-save-as-request', (event) => {

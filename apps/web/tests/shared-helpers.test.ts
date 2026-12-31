@@ -472,11 +472,9 @@ describe('the version history chunk', () => {
 })
 
 describe('Smart Upscale & Enhance', () => {
-  it('its command, dialog, client and tile maths are one chunk on use; the worker side stays out', () => {
+  it('its dialog, client and tile maths are one chunk on use; the commands and the worker side stay out', () => {
     for (const file of [
-      'image-editor/src/size/upscale-command.ts',
       'image-editor/src/size/upscale-picture.ts',
-      'image-editor/src/size/colorize-command.ts',
       'cutout/src/upscale-dialog.ts',
       'cutout/src/upscale-client.ts',
       'cutout/src/upscale-tiles.ts',
@@ -486,6 +484,11 @@ describe('Smart Upscale & Enhance', () => {
       'cutout/src/UpscaleDialog.svelte?svelte&type=style&lang.css',
     ])
       expect(sharedLibraryChunk(`/repo/packages/${file}`), file).toBe('upscale')
+    // the commands import the editor, which Design and Slides do not load with the dialog
+    for (const file of ['upscale-command.ts', 'colorize-command.ts'])
+      expect(sharedLibraryChunk(`/repo/packages/image-editor/src/size/${file}`), file).toBe(
+        'upscale-command',
+      )
     // the page side Remove Background shares with it is one small chunk of its own
     for (const file of ['client.ts', 'channel.ts'])
       expect(sharedLibraryChunk(`/repo/packages/cutout/src/${file}`), file).toBe('cutout-client')
@@ -544,7 +547,11 @@ describe('the image editor on use', () => {
     expect(names.length).toBeGreaterThan(apart.length)
     for (const name of names)
       expect(sharedLibraryChunk(`/repo/packages/image-editor/src/filters/${name}`), name).toBe(
-        apart.includes(name.slice(0, -3)) ? undefined : 'image-filters',
+        ['filter', 'run'].includes(name.slice(0, -3))
+          ? 'image-looks'
+          : apart.includes(name.slice(0, -3))
+            ? undefined
+            : 'image-filters',
       )
   })
 
@@ -558,8 +565,30 @@ describe('the image editor on use', () => {
         name === 'Buttons.svelte' ? undefined : 'image-adjust',
       )
     expect(chunk('size/ImageSize.svelte?svelte&type=style&lang.css')).toBe('image-dialogs')
-    expect(chunk('looks/LooksDialog.svelte')).toBeUndefined()
     expect(chunk('animation/apng.ts')).toBe('image-animation')
+  })
+
+  it('the image tools and panels are four chunks, without what a batch recipe takes', () => {
+    const chunk = (file: string) => sharedLibraryChunk(`/repo/packages/image-editor/src/${file}`)
+    expect(chunk('tools/gradient.svelte.ts')).toBe('image-tools')
+    expect(chunk('tools/paint/DabOptions.svelte?svelte&type=style&lang.css')).toBe('image-tools')
+    expect(chunk('tools/crop.svelte.ts')).toBe('image-select')
+    expect(chunk('warp/liquify.svelte.ts')).toBe('image-select')
+    expect(chunk('layers/LayersPanel.svelte')).toBe('image-panels')
+    expect(chunk('looks/LooksDialog.svelte')).toBe('image-looks')
+    for (const alone of [
+      'layers/several.ts',
+      'looks/looks.ts',
+      'looks/render.ts',
+      'photo/blur-background.ts',
+      'tools/paint/drag.ts',
+      'tools/pen/path.ts',
+      'tools/retouch/clone-paint.ts',
+      'tools/retouch/dabs.ts',
+      'tools/select2/grow.ts',
+      'warp/raster.ts',
+    ])
+      expect(chunk(alone), alone).toBeUndefined()
   })
 
   it('each language of the late strings is a chunk of its own; English stays with its importer', () => {

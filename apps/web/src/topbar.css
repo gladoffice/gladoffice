@@ -106,6 +106,10 @@
     animation: none;
   }
 }
+/* the shell's own level: its one rule leaves a drawing's content out (reduced-motion.css) */
+:root:is([data-motion='reduced'], [data-motion='off']) .gladoffice-logo-smile {
+  animation: none;
+}
 .gladoffice-logo-word {
   fill: var(--brand-wordmark);
 }

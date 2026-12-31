@@ -9,6 +9,8 @@ import {
   arrange,
   fillTicks,
   grandStaffParts,
+  hasClefs,
+  heldClefs,
   notesTracks,
   TICKS_PER_QUARTER,
   trackTranspose,
@@ -284,6 +286,7 @@ export function layoutScore(
       (_, i) => score?.bars.findIndex((t) => t.section.id === section.id && t.bar === i + 1) ?? -1,
     ),
   )
+  const held = hasClefs(doc) && heldClefs(doc)
   let index = 0
   const flow: FlowBar[] = doc.sections.flatMap((section) => {
     const contexts = sectionNotation(doc, section, tempo)
@@ -309,6 +312,15 @@ export function layoutScore(
           const { tie: _tie, ...untied } = last
           return [...events.slice(0, -1), untied]
         }),
+        ...(held
+          ? {
+              clefs: staves.map(({ kind, track, clef }) =>
+                kind === 'notes' && clef !== 'percussion'
+                  ? (held.get(bar)!.held[track] ?? clef)
+                  : clef,
+              ),
+            }
+          : {}),
         chords: bar.chords ?? [],
       }
     })

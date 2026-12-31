@@ -94,7 +94,11 @@ export const SETS = [
     moreEn: ['apps/code/src/shortcut-rows.ts', 'apps/code/src/convert/strings.ts'],
   },
   { en: 'apps/music/src/strings.ts', dir: 'apps/music/src/i18n' },
-  { en: 'apps/svg/src/i18n/en.ts', dir: 'apps/svg/src/i18n' },
+  {
+    en: 'apps/svg/src/i18n/en.ts',
+    moreEn: ['apps/svg/src/i18n/en-late.ts'],
+    dir: 'apps/svg/src/i18n',
+  },
   // the Optimized SVG options panel, loaded with it (svg-editor.md, Optimized SVG)
   { en: 'apps/svg/src/i18n/optimize/en.ts', dir: 'apps/svg/src/i18n/optimize' },
   // the Trace image panel and its messages, loaded with it
@@ -143,6 +147,7 @@ export const SETS = [
     dir: 'packages/image-editor/src/library/locales',
   },
   { en: 'apps/web/src/settings/locales/en.ts', dir: 'apps/web/src/settings/locales' },
+  { en: 'apps/web/src/cloud/locales/en.ts', dir: 'apps/web/src/cloud/locales' },
   { en: 'packages/ai-web/src/locales/en.ts', dir: 'packages/ai-web/src/locales' },
   // the desktop app's native dialogs (docs/spec/ai-acp.md, Native confirmation)
   { en: 'apps/desktop/native/core/locales/en.json', dir: 'apps/desktop/native/core/locales' },

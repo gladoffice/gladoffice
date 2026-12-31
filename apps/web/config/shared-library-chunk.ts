@@ -46,6 +46,7 @@ import {
   unitFields,
   unknownFile,
   uiShapes,
+  upscaleCommands,
   upscaleParts,
   imageAdjust,
   imageAnimation,
@@ -53,11 +54,13 @@ import {
   imageDocument,
   imagePaint,
   imageFilters,
+  docsRibbonLocale,
   imageLateLocale,
   imageOnUse,
   imageOutside,
   imageSize,
   imageText,
+  imageUseChunks,
   versionHistory,
 } from './shared-helpers'
 import { scene3dChunk } from './scene3d-chunks'
@@ -134,6 +137,7 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (appUpdates.test(path)) return 'app-updates'
   // Smart Upscale & Enhance, one chunk on first use, and the models worker's page side (config/shared-helpers.ts)
   if (upscaleParts.test(path)) return 'upscale'
+  if (upscaleCommands.test(path)) return 'upscale-command'
   if (cutoutClient.test(path)) return 'cutout-client'
   // the image editor's long actions and the small on-use parts with them (config/shared-helpers.ts)
   if (imageOnUse.test(path)) return 'long-actions'
@@ -149,9 +153,14 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (imageAdjust.test(path)) return 'image-adjust'
   if (imageAnimation.test(path)) return 'image-animation'
   if (imageDialogs.test(path)) return 'image-dialogs'
+  // its small tools and panels, in four chunks by what is used together (config/shared-helpers.ts)
+  for (const [name, modules] of imageUseChunks) if (modules.test(path)) return name
   // one chunk per language of the image editor's late strings (config/shared-helpers.ts)
   const lateLocale = imageLateLocale.exec(path)?.[1]
   if (lateLocale) return `image-late-${lateLocale}`
+  // one chunk per language of Docs' ribbon, editor and table words (config/shared-helpers.ts)
+  const docsLocale = docsRibbonLocale.exec(path)?.[1]
+  if (docsLocale) return `docs-ribbon-${docsLocale}`
   // Audio's effect dialog with the effect runner, on the first effect opened (config/shared-helpers.ts)
   if (audioEffectParts.test(path)) return 'effect-run'
   // Code & Text's and Audio's Keyboard shortcuts lists, on first use (config/shared-helpers.ts)
@@ -211,4 +220,4 @@ const offThread =
   /\/packages\/markdown-docx\/src\/(?:off-thread|markup-jobs|diagrams-core)\.ts$|\/packages\/platform\/src\/(?:timed-worker|content-digest-off-page|content-digest-job)\.ts$|\/node_modules\/w3c-keyname\//
 const exportFonts = /\/packages\/artboard\/src\/(?:fonts\/embed|text\/list)\.ts$/
 const fileMenuParts =
-  /\/packages\/ui\/src\/(?:FileMenu\.svelte|QuickAccess\.svelte|command-search\/button\.ts|svelte\/(?:Icon|MenuBar|LibraryButton|ShortcutsButton)\.svelte|strings-file-menu\.ts|file-menu\.css|menu-bar-styles\.ts|menu-bar\.css\?inline)(?:\?|$)|\/node_modules\/lucide\/dist\/esm\/icons\/(?:save|undo-2|redo-2)\.mjs\?lucide-for=ui$/
+  /\/packages\/ui\/src\/(?:FileMenu\.svelte|QuickAccess\.svelte|command-search\/button\.ts|svelte\/(?:Icon|MenuBar|LibraryButton|ShortcutsButton)\.svelte|strings-file-menu\.ts|file-menu-locales\/en\.ts|file-menu\.css|menu-bar-styles\.ts|menu-bar\.css\?inline)(?:\?|$)|\/node_modules\/lucide\/dist\/esm\/icons\/(?:save|undo-2|redo-2)\.mjs\?lucide-for=ui$/

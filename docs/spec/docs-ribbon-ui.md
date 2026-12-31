@@ -63,8 +63,10 @@ open for typing when a switch gives it another text`, `editing goes on at the fi
 
 The alignment buttons show the paragraph's own alignment, else that of its style (`Docs Paragraph
 shows the alignment of the style where the paragraph names none`,
-`apps/docs/tests/svelte-paragraph-group.test.ts`), and so do the Paragraph dialog and command
-search. The start side (left, or right in a right-to-left paragraph) is normally saved as no
+`apps/docs/tests/svelte-paragraph-group.test.ts`), else the one its table style gives the cell, by
+the part the cell is in before the whole table, which is also how the page draws it (`the controls
+show the side the table style gives the cell, as the page does`,
+`apps/docs/tests/align-by-style.test.ts`). So do the Paragraph dialog and command search. The start side (left, or right in a right-to-left paragraph) is normally saved as no
 alignment. Where the style of the paragraph, the default style or the style of its table names one,
 no alignment would mean the style's, so the side is written: in the buttons, cell alignment, the
 Paragraph dialog and the agent's op, always in the editors of headers, notes and text boxes, and for

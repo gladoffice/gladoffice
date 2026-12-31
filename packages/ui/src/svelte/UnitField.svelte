@@ -19,6 +19,7 @@
     target,
     onCommit,
     oninput,
+    onRetyped,
     min = -Infinity,
     max = Infinity,
     step = 1,
@@ -54,6 +55,8 @@
     onCommit: (value: number | null) => void
     /** every readable value while typing, and the value from before when the typing is dropped */
     oninput?: (value: number) => void
+    /** the value shown was typed again: a mixed selection takes it, though it is no change */
+    onRetyped?: () => void
     min?: number
     max?: number
     step?: number
@@ -110,7 +113,8 @@
   }
   function commit(): void {
     const raw = take()
-    if (raw === null || raw.trim() === shown) return
+    if (raw === null) return
+    if (raw.trim() === shown) return onRetyped?.()
     if (raw.trim() === '' && allowEmpty) return onCommit(null)
     if (unit && onSwitch) {
       const choice = parseUnitChoice(raw, unit, switchTo)

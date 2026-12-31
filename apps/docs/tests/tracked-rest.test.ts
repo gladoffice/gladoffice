@@ -10,8 +10,9 @@ import {
   type RevisionRange,
 } from '@gladoffice/docs-core/editor/revisions'
 import type { Editor } from '@tiptap/core'
+import { closeHistory } from '@tiptap/pm/history'
 import { TextSelection } from '@tiptap/pm/state'
-import { CellSelection, mergeCells } from '@tiptap/pm/tables'
+import { CellSelection, deleteTable, mergeCells } from '@tiptap/pm/tables'
 import { describe, expect, it } from 'vitest'
 import { replaceBlockRange } from '@gladoffice/docs-core/ai/protocol'
 import {
@@ -163,6 +164,104 @@ describe('two authors on one thing', () => {
       expect(await look(body, rejectAllRevisions)).toEqual([':Head', ':One', ':Two', ':Tail'])
     }
   })
+
+  for (const [mode, mark, all] of [
+    ['accept', del, acceptAllRevisions],
+    ['reject', ins, rejectAllRevisions],
+  ] as const) {
+    const body =
+      p('Head ', '', mark('Ann', 1)) +
+      table(row(p('One'), mark('Ann', 2)) + row(p('Two'), mark('Bob', 3))) +
+      p('Next', '<w:jc w:val="center"/>') +
+      p('Else', '', mark('Ann', 4)) +
+      TAIL
+    const changes = (editor: Editor) => collectRevisions(editor.state.doc)
+    const one = (editor: Editor, at: number, how: 'accept' | 'reject' = mode) =>
+      applyRevisions(editor, [changes(editor).at(at)!], how)
+    const kept = [':Head ', ':One', ':Two', 'center:Next']
+
+    it(`${mode} one by one joins a paragraph over a table that goes too, as all at once does`, async () => {
+      const settled = await act(body, all)
+      expect(await look(body, all)).toEqual(['center:Head Next', ':ElseTail'])
+      for (const at of [0, -1])
+        expect(
+          await act(body, (editor) => {
+            for (let left = 4; left > 0; left--) {
+              expect(changes(editor)).toHaveLength(left)
+              one(editor, at)
+            }
+            expect(changes(editor)).toEqual([])
+          }),
+        ).toBe(settled)
+      // a file saved in between still has the change
+      expect(await act(open(await act(body, (editor) => one(editor, 0))), all)).toBe(settled)
+    })
+
+    it(`${mode} of a paragraph's mark is over when the table after it stays`, async () => {
+      const xml = await act(body, (editor) => {
+        one(editor, 0)
+        one(editor, 0, mode === 'accept' ? 'reject' : 'accept')
+        one(editor, 0)
+        expect(texts(editor).slice(0, 3)).toEqual([':Head ', ':One', 'center:Next'])
+        all(editor)
+        expect(texts(editor)).toEqual([':Head ', ':One', 'center:Next', ':ElseTail'])
+      })
+      expect(xml).not.toMatch(CHANGE)
+    })
+
+    it.each([false, true])(
+      `${mode} of a paragraph's mark goes on in the line Enter makes (Track Changes: %s)`,
+      async (isTracked) => {
+        await act(body, (editor) => {
+          one(editor, 0)
+          if (isTracked) track(editor)
+          editor.commands.setTextSelection(after(editor, 'Head '))
+          editor.commands.splitBlock()
+          editor.storage.trackChanges.enabled = false
+          one(editor, -1)
+          expect(texts(editor)).toEqual([':Head ', ':', ':One', ':Two', 'center:Next', ':ElseTail'])
+          const rows = changes(editor).filter(({ kind }) => kind.startsWith('row'))
+          expect(rows).toHaveLength(2)
+          applyRevisions(editor, rows, mode)
+          expect(texts(editor)).toEqual([':Head ', 'center:Next', ':ElseTail'])
+        })
+      },
+    )
+
+    for (const [name, edit] of [
+      ['the table is deleted by hand', ({ state, view }) => deleteTable(state, view.dispatch)],
+      [
+        'a paragraph comes between',
+        ({ state, view }) => {
+          const line = state.schema.nodes.docParagraph!.create()
+          view.dispatch(state.tr.insert(state.doc.firstChild!.nodeSize, line))
+        },
+      ],
+    ] as Array<[string, (editor: Editor) => void]>)
+      it(`${mode} of a paragraph's mark never comes back or joins later when ${name}`, async () => {
+        const xml = await act(body, (editor) => {
+          one(editor, 0)
+          const waiting = editor.state.doc
+          const step = () => editor.view.dispatch(closeHistory(editor.state.tr))
+          editor.commands.setTextSelection(after(editor, 'One'))
+          step()
+          edit(editor)
+          step()
+          const now = texts(editor)
+          expect(changes(editor).filter(({ from }) => from < after(editor, 'Head '))).toEqual([])
+          one(editor, -1)
+          expect(texts(editor)).toEqual([...now.slice(0, -2), ':ElseTail'])
+          editor.commands.undo()
+          editor.commands.undo()
+          expect(editor.state.doc.eq(waiting)).toBe(true)
+          expect(texts(editor)).toEqual([...kept, ':Else', ':Tail'])
+          edit(editor)
+          all(editor)
+          expect(texts(editor)[0]).toBe(':Head ')
+        })
+        expect(xml).not.toMatch(CHANGE)
+      })
+  }
 
   it("deleting another author's row keeps the insertion under it", async () => {
     const body = table(row(p('Stay')) + row(p('Row'), ins('Bob', 1))) + TAIL

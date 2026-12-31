@@ -23,13 +23,13 @@
     type Track,
   } from '@gladoffice/music-core'
   import Accompaniment from './Accompaniment.svelte'
+  import TrackPattern from './TrackPattern.svelte'
   import type { MusicController } from './controller.svelte'
   import {
     KEYS,
     TIME_SIGNATURES,
     groupLabel,
     keyLabel,
-    noteName,
     paramLabel,
     presetLabel,
     roleLabel,
@@ -333,7 +333,7 @@
         >
       </form>
       {#if doc.tracks.some((track) => track.kind === 'auto')}
-        <Accompaniment {doc} {strings} {apply} section={scopeSection?.id} />
+        <Accompaniment {doc} {strings} {apply} section={scopeSection} />
       {/if}
       <div class="music-mix-for">
         <span>{t('mixFor')}</span>
@@ -619,50 +619,7 @@
                 />
                 <output>{fixed(track.mix.reverbSend, 0.01)}</output>
               </label>
-              {#if track.pattern?.role === 'arp'}
-                {@const pattern = track.pattern}
-                <div class="music-field">
-                  <span id="{uid}-{track.id}-arp">{t('arpRate')}</span>
-                  <LazySelect
-                    labelledby="{uid}-{track.id}-arp"
-                    value={String(pattern.rate)}
-                    options={[
-                      { value: '4', label: t('durQuarter') },
-                      { value: '8', label: t('durEighth') },
-                      { value: '16', label: t('dur16th') },
-                    ]}
-                    onchange={(event) =>
-                      apply([
-                        {
-                          op: 'setTrackPattern',
-                          track: track.id,
-                          pattern: { ...pattern, rate: Number(event.currentTarget.value) },
-                        },
-                      ])}
-                  />
-                </div>
-              {/if}
-              {#if track.pattern && track.pattern.role !== 'drums'}
-                {@const pattern = track.pattern}
-                <label class="music-field with-note">
-                  <span title={t('register')}>{t('register')}</span>
-                  <input
-                    type="number"
-                    min="12"
-                    max="100"
-                    value={pattern.low}
-                    onchange={(event) =>
-                      apply([
-                        {
-                          op: 'setTrackPattern',
-                          track: track.id,
-                          pattern: { ...pattern, low: number(event) },
-                        },
-                      ])}
-                  />
-                  <output>{noteName(pattern.low)}</output>
-                </label>
-              {/if}
+              <TrackPattern {track} {strings} {apply} section={scopeSection} />
               <button
                 type="button"
                 class="music-disclosure"

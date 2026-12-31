@@ -39,6 +39,14 @@ export const engineChanged = () => void (engineVersion += 1)
  *  different sheets, where Univer has one. */
 export const fileNames = new Map<string, boolean>()
 
+let newFunctions = new Set<string>()
+/** The functions that came since this was asked before. */
+export function takeNewFunctions(): Set<string> {
+  const taken = newFunctions
+  newFunctions = new Set()
+  return taken
+}
+
 interface FormulaParser {
   /** null for what the engine cannot read: everything, until it has its own functions */
   parse(formula: string): BaseAstNode | null
@@ -87,6 +95,7 @@ export function installFormulaParser(runtime: UniverRuntime): { dispose(): void 
   const { registerExecutors, unregisterExecutors } = functions
   functions.registerExecutors = function (...executors) {
     engineChanged()
+    for (const { name } of executors) newFunctions.add(String(name))
     registerExecutors.apply(this, executors)
   }
   functions.unregisterExecutors = function (...names) {

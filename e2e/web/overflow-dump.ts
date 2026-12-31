@@ -61,12 +61,17 @@ const english: Record<string, [file: string, name: string]> = {
     'packages/ai-web/src/agent-panel-pdf-preset-strings.ts',
     'agentPanelPdfPresetEnglish',
   ],
+  'packages/ai-web/src/translate-document-locales': [
+    'packages/ai-web/src/translate-document-strings.ts',
+    'translateDocumentEnglish',
+  ],
 }
 /** English kept with the code that loads later, translated in the same files */
 const late: [folder: string, file: string, name: string][] = [
   ['packages/image-editor/src/locales', 'packages/image-editor/src/late/on-use.ts', 'onUse'],
   ['apps/code/src/i18n', 'apps/code/src/shortcut-rows.ts', 'ROW_ENGLISH'],
   ['apps/code/src/i18n', 'apps/code/src/convert/strings.ts', 'CONVERT_ENGLISH'],
+  ['apps/svg/src/i18n', 'apps/svg/src/i18n/en-late.ts', 'enLate'],
 ]
 /** some English modules use Vite's import.meta.glob, so only their table is evaluated */
 function tableIn(file: string, name: string): Texts {
@@ -87,10 +92,7 @@ for (const [folder, file, name] of late) Object.assign(folders[folder]!.en!, tab
 
 // small tables that hold every language in one file
 const tables: Record<string, string> = {
-  'packages/docs-core/src/i18n/strings-table.ts': 'tableStrings',
-  'packages/docs-core/src/i18n/strings-editor.ts': 'editorStrings',
   'packages/docs-core/src/i18n/strings-paste.ts': 'pasteStrings',
-  'packages/ui/src/strings-file-menu.ts': 'FILE_MENU_LABELS',
   'packages/ui/src/strings-colours.ts': 'COLOUR_LABELS',
   'packages/ui/src/strings-image-viewer.ts': 'IMAGE_VIEWER_TITLES',
   'packages/ui/src/strings-color-picker.ts': 'LABELS',

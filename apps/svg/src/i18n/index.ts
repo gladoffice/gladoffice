@@ -12,7 +12,7 @@ export interface TranslationMessage {
 
 type Dictionary = Record<EnglishKey, string>
 
-// English ships with the editor; every other language is fetched when it is first shown.
+// English ships with the editor, what only late parts say with them (en-late.ts); every other language is fetched when it is first shown.
 export const DICTIONARIES: Record<Exclude<Lang, 'en'>, () => Promise<{ default: Dictionary }>> = {
   ar: () => import('./ar'),
   cs: () => import('./cs'),
@@ -41,6 +41,11 @@ const locales = new Map<string, LocaleMap>([['en', en]])
 
 export function registerLocale(code: string, map: LocaleMap): void {
   locales.set(code, map)
+}
+
+/** Adds English words that load after the editor (`en-late.ts`). */
+export function addEnglish(words: LocaleMap): void {
+  locales.set('en', { ...locales.get('en'), ...words })
 }
 
 export function getLocaleMap(code: string): LocaleMap | undefined {

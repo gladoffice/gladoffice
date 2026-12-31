@@ -47,6 +47,8 @@
   import { createEmbed, embedSize, type ParsedEmbed } from '../../embed/embed'
   import { canRecordScreen, startScreenRecording } from '../../media/screenRecording'
   import { insertSummaryZoom } from '../dialogs/zoom'
+  import { GRAPH_LAYOUTS, isGraphLayout, OFFICE_LAYOUTS } from '@gladoffice/diagram-core'
+  import { graphLook } from '../../smartart/graph'
   import { smartArt, type SmartArtLayout } from '../../smartart/smartart'
   import DiagramLayoutGallery from '@gladoffice/ui/svelte/DiagramLayoutGallery.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -198,7 +200,10 @@
   /** Insert › SmartArt: the layout as a group of shapes and text, centred */
   const addSmartArt = (layout: SmartArtLayout) => {
     const { width, height } = editor.doc
-    insertElements([smartArt(layout, width * 0.6, height * 0.55, t('Text'))])
+    // a mind map or a flowchart reads better with more of the page
+    const [w, h] = isGraphLayout(layout) ? [0.7, 0.7] : [0.6, 0.55]
+    const look = graphLook(editor.doc, editor.pageIndex)
+    insertElements([smartArt(layout, width * w, height * h, t('Text'), undefined, look)])
   }
 
   const FORM_LABELS = [
@@ -247,6 +252,17 @@
     ])
   }
 </script>
+
+{#snippet diagrams(layouts: readonly SmartArtLayout[])}
+  <div class="smartart-gallery">
+    <DiagramLayoutGallery
+      {layouts}
+      label={(english) => t(english)}
+      commandPrefix="panel.elements.smartart"
+      onpick={addSmartArt}
+    />
+  </div>
+{/snippet}
 
 {#snippet sectionLabel(text: string)}
   <div class="section-label">
@@ -446,14 +462,10 @@
       <insert.default />
     {/await}
   {/if}
+  {@render sectionLabel(t('Diagram'))}
+  {@render diagrams(GRAPH_LAYOUTS)}
   {@render sectionLabel(t('SmartArt'))}
-  <div class="smartart-gallery">
-    <DiagramLayoutGallery
-      label={(english) => t(english)}
-      commandPrefix="panel.elements.smartart"
-      onpick={addSmartArt}
-    />
-  </div>
+  {@render diagrams(OFFICE_LAYOUTS)}
   {@render sectionLabel(t('Symbols'))}
   <div class="inset">
     <button

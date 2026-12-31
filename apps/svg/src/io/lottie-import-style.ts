@@ -22,6 +22,7 @@ import {
   propertyTrack,
 } from './lottie-import-read'
 import { bakedTrack, valueAt } from './lottie-import-sample'
+import '../i18n/en-late'
 
 function decodeColor(value: unknown, path: string): number[] {
   const color = arrayAt(value, path)

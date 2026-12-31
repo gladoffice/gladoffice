@@ -21,6 +21,7 @@ import { t } from '../i18n/locale'
 import { nestedReview } from './nested-review'
 import { recordable, withoutReopened, recordChanges, type TrackedEdit } from './record-changes'
 import {
+  endWaits,
   isIgnored,
   isParagraph,
   markRevision,
@@ -28,6 +29,7 @@ import {
   type RevisionRange,
   takesFormat,
   TRACK_IGNORE,
+  waitingMark,
 } from './revision-fields'
 import { applyRevisions } from './settle-revisions'
 import { graphemes } from './word-range'
@@ -216,6 +218,7 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
       if (ins || del) addContent(pos, pos + node.nodeSize, ins, del)
       if (rpr && takesFormat(node)) add(pos, pos + node.nodeSize, 'rPrChange', rpr)
     })
+    if (waitingMark(block)) return
     const [ins, del] = [markRevision(block, 'ins'), markRevision(block, 'del')]
     const end = start + block.nodeSize
     if (ins || del) addContent(end - 1, end, ins ?? undefined, del ?? undefined)
@@ -476,6 +479,13 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
           if (edit.steps.every(({ ignored }) => ignored)) return null
           const date = wordNow()
           return recordChanges(newState, edit, { author: storage.author, date })
+        },
+      }),
+      // after the recorder, which puts a table deleted by hand back
+      new Plugin({
+        appendTransaction: (transactions, _, { tr }) => {
+          if (transactions.some(({ docChanged }) => docChanged)) endWaits(tr)
+          return tr.docChanged ? tr.setMeta(TRACK_IGNORE, true) : null
         },
       }),
     ]

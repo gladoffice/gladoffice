@@ -479,32 +479,46 @@ describe('table headers', () => {
     expect(plan.added.get('xl/tables/table2.xml')).toContain('name="Town"')
   })
 
-  it('a header typed after the table was made in the same session names its column', async () => {
-    const source = await JSZip.loadAsync(await book())
-    const read = (path: string) => source.file(path)!.async('string')
-    const plan = await planCellEditsToXlsx(
-      {
-        paths: () =>
-          Promise.resolve(Object.keys(source.files).filter((path) => !path.endsWith('/'))),
-        has: (path) => Promise.resolve(source.file(path) !== null),
-        readText: read,
-      },
-      [
-        { ...edit(5, 'Town'), sheetName: 'Report' },
-        { ...edit(6, 'Column2'), sheetName: 'Report' },
-      ],
-      ...([[], [], undefined, [], [], [], [], [], null, [], [], []] as const),
-      [
+  describe('of a table made in the same session', () => {
+    const planned = async (edits: ReturnType<typeof edit>[]) => {
+      const source = await JSZip.loadAsync(await book())
+      return planCellEditsToXlsx(
         {
-          sheetName: 'Report',
-          area: { startRow: 0, startColumn: 5, endRow: 2, endColumn: 6 },
-          name: 'Places',
-          columnNames: ['Column1', 'Column2'],
-          bandedRows: true,
+          paths: () =>
+            Promise.resolve(Object.keys(source.files).filter((path) => !path.endsWith('/'))),
+          has: (path) => Promise.resolve(source.file(path) !== null),
+          readText: (path) => source.file(path)!.async('string'),
         },
-      ],
-    )
-    expect([...plan.added.values()].join('')).toContain('name="Town"')
+        edits.map((cell) => ({ ...cell, sheetName: 'Report' })),
+        ...([[], [], undefined, [], [], [], [], [], null, [], [], []] as const),
+        [
+          {
+            sheetName: 'Report',
+            area: { startRow: 0, startColumn: 5, endRow: 2, endColumn: 6 },
+            name: 'Places',
+            columnNames: ['Column1', 'Column2'],
+            bandedRows: true,
+          },
+        ],
+      )
+    }
+
+    it('a header typed after the table was made in the same session names its column', async () => {
+      const plan = await planned([edit(5, 'Town'), edit(6, 'Column2')])
+      expect([...plan.added.values()].join('')).toContain('name="Town"')
+    })
+
+    it('a formula means the header that has the name now', async () => {
+      const formula = 'SUM(Places[Column1])+COUNTA(Places[Column2])'
+      const plan = await planned([
+        edit(5, 'Town'),
+        edit(6, 'Column1'),
+        edit(8, null, { cell: { formula } }),
+      ])
+      expect(plan.replaced.get('xl/worksheets/sheet2.xml')).toContain(
+        'SUM(Places[Column1])+COUNTA(Places[Column1])',
+      )
+    })
   })
 
   it.each([

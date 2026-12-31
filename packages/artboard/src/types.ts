@@ -12,6 +12,8 @@ import type { ElementComposite } from './animation/clip-shape'
 import type { UnknownElement } from './types-unknown'
 import type { ElementLink } from './types-link'
 export * from './types-link'
+import type { Connector } from './types-connector'
+export type * from './types-connector'
 import type { ChartData } from './types-chart'
 export * from './types-chart'
 import type { Extensible } from './types-extensions'
@@ -50,6 +52,8 @@ import type { CustomShow, ShowSettings, SlideTimeline, TalkRecording } from './t
 import type { TemplateMeta } from './types-template'
 export type * from './types-template'
 import type { MapGroup } from './types-map'
+import type { PageComment } from './utils/comments'
+export type { PageComment } from './utils/comments'
 export type * from './types-map'
 export type * from './types-show'
 
@@ -775,22 +779,6 @@ export interface SlideLayout {
   }[]
 }
 
-/** a review comment on a page (docs/spec/editors.md, Comments) */
-export interface PageComment {
-  id: string
-  author: string
-  text: string
-  /** ISO time */
-  at: string
-  /** where its badge sits, page px */
-  x: number
-  y: number
-  /** a reply: the id of its thread's first comment (it sits at that comment's place) */
-  parent?: string
-  /** a thread's first comment: the thread is resolved */
-  resolved?: true
-}
-
 /** a section of a deck (PowerPoint's Sections) */
 export interface Section {
   id: string
@@ -962,27 +950,6 @@ export type ShapeDefaults = Partial<
 
 export type LineCap =
   'none' | 'arrow' | 'triangle' | 'stealth' | 'diamond' | 'circle' | 'square' | 'bar'
-
-/** A connector end glued to an element: its id and connection site (`connectionSites`). */
-export interface ConnectorEnd {
-  id: string
-  site: number
-}
-
-/**
- * PowerPoint's connector: the line runs from the box's top left to its bottom right
- * (flipped: from the other corners), straight, elbow or curved; glued ends follow their
- * elements (utils/connectors.ts).
- */
-export interface Connector {
-  kind: 'straight' | 'elbow' | 'curved'
-  /** an elbow or curve that leaves and arrives vertically (PowerPoint: turned 90°) */
-  vertical?: boolean
-  flipH?: boolean
-  flipV?: boolean
-  start?: ConnectorEnd
-  end?: ConnectorEnd
-}
 
 export interface LineElement extends ElementBase, Pick<Effects, 'glow'> {
   type: 'line'
@@ -1283,6 +1250,8 @@ export interface Page extends Grainy, Extensible, FlyThroughHolder, PageDecor {
   hidden?: boolean
   /** the layout it was made from (`ArtboardDocument.layouts`, or a built-in one) */
   layout?: string
+  /** Hide background graphics: also said where the master has none to hide now */
+  hidesGraphics?: boolean
   /** the page as a container of its sections (websites; docs/spec/auto-layout.md) */
   autoLayout?: AutoLayout
   responsive?: Responsive

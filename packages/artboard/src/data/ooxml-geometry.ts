@@ -26,6 +26,8 @@ export interface PresetDef {
   av?: Record<string, number>
   /** guide formulas, `name=formula;…` in order */
   gd?: string
+  /** the text rectangle, `left top right bottom`, where it is not the whole box */
+  rect?: string
   /** handles: `xy refX minX maxX refY minY maxY x y` or `polar refR minR maxR refAng minAng maxAng x y`
    * (`-` for none) */
   ah?: string[]
@@ -354,6 +356,24 @@ interface PresetHandle {
   /** where it sits, in box px */
   x: number
   y: number
+}
+
+/** A preset's text rectangle in box px; none where it is the whole box or has no room. */
+export function presetTextRect(
+  def: PresetDef,
+  w: number,
+  h: number,
+  adjust?: Record<string, number>,
+): { x: number; y: number; width: number; height: number } | undefined {
+  if (!def.rect) return undefined
+  const g = presetGuides(def, w, h, adjust)
+  const [x, y, r, b] = def.rect.split(' ').map((side) => value(g, side)) as [
+    number,
+    number,
+    number,
+    number,
+  ]
+  return r - x >= 1 && b - y >= 1 ? { x, y, width: r - x, height: b - y } : undefined
 }
 
 /** A preset's yellow handles at a box size. */

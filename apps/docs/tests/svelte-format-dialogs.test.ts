@@ -78,6 +78,9 @@ function makeEditor(content?: JSONContent, textbox = false) {
   return editor
 }
 function click(element: HTMLElement) {
+  // a press leaves the field that is typed in before its click
+  const field = document.activeElement
+  if (field instanceof HTMLInputElement && field !== element) flushSync(() => field.blur())
   flushSync(() => element.click())
 }
 function input(target: HTMLElement, label: string, index = 0) {
@@ -202,6 +205,55 @@ it('Svelte Paragraph dialog applies explicitly restored spacing and indents to m
       spaceAfter: 0,
       lineSpacing: null,
     })
+})
+
+it('a refused length leaves the indents of mixed paragraphs as they were', () => {
+  setMeasurementUnit('pt')
+  const paragraphWith = (attrs: Record<string, unknown>) => ({
+    type: 'docParagraph',
+    attrs,
+    content: [{ type: 'text', text: 'Words' }],
+  })
+  const editor = makeEditor({
+    type: 'doc',
+    content: [
+      paragraphWith({ indentLeft: 720, indentFirstLine: 200 }),
+      paragraphWith({ indentLeft: 240, indentFirstLine: 400 }),
+    ],
+  })
+  const before = editor.state.doc
+  const { target } = paragraph(editor)
+  for (const label of ['Left indent', 'By']) {
+    const field = input(target, label)
+    const shown = field.value
+    for (const typed of ['2', '2e', '2em']) type(field, typed)
+    flushSync(() => field.blur())
+    expect(field.value).toBe(shown)
+  }
+  click(target.querySelector('.gladoffice-dialog-primary')!)
+  expect(editor.state.doc.eq(before)).toBe(true)
+})
+
+it('a length typed again in another unit, then OK pressed with the field still focused, applies', () => {
+  setMeasurementUnit('pt')
+  const paragraphWith = (indentLeft: number) => ({
+    type: 'docParagraph',
+    attrs: { indentLeft },
+    content: [{ type: 'text', text: 'Words' }],
+  })
+  const editor = makeEditor({ type: 'doc', content: [paragraphWith(720), paragraphWith(0)] })
+  const { target } = paragraph(editor)
+  const field = input(target, 'Left indent')
+  expect(field.value).toBe('0')
+  flushSync(() => field.focus())
+  type(field, '0pt')
+  const ok = target.querySelector<HTMLElement>('.gladoffice-dialog-primary')!
+  // iOS moves no focus to a pressed button
+  flushSync(() => ok.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true })))
+  flushSync(() => ok.click())
+  const left: unknown[] = []
+  editor.state.doc.forEach((node) => void left.push(node.attrs.indentLeft ?? 0))
+  expect(left).toEqual([0, 0])
 })
 
 it('docs: the Paragraph dialog shows pt in space before/after and × or pt in line spacing', () => {

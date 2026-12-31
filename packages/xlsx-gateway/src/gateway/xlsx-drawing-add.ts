@@ -10,6 +10,7 @@ import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { nextFreeRelationshipId } from './xlsx-sheets'
 import * as ours from '../glad/chart-values'
 import * as parts from '../glad/package-parts'
+import { namePivotSource } from '../glad/pivot-charts'
 import { GLAD } from '../glad/switch'
 
 export class VisualAddError extends Error {}
@@ -32,6 +33,8 @@ export interface ChartAddSeries {
   readonly blanks?: readonly number[] | undefined
   readonly valuesRef?: string | undefined
   readonly categoriesRef?: string | undefined
+  /// Set when the category cells are numbers: their number format.
+  readonly categoryFormat?: string | undefined
   readonly color?: string | undefined
   /// Per-point fills (`c:dPt`), keyed by 0-based point index.
   readonly pointColors?: Readonly<Record<string, string>> | undefined
@@ -84,6 +87,8 @@ export interface ChartAdd {
   /// package (resolveChartPivotSource); an unresolvable path degrades to a
   /// regular chart rather than failing the save.
   readonly pivotTablePath?: string | undefined
+  /// GladOffice: the PivotTable of the chart's sheet by name, which a new one has before its part
+  readonly pivotTable?: string | undefined
   /// Resolved `<c:pivotSource>/<c:name>` value (`[]Sheet!PivotTable`), set by
   /// resolveChartPivotSource; buildChartXml writes the pivotSource block (and
   /// the matching c:pivotFmts) only when it is present.
@@ -103,6 +108,7 @@ export async function resolveChartPivotSource(
   sheetName: string,
   chart: ChartAdd,
 ): Promise<ChartAdd> {
+  if (GLAD) return namePivotSource(sheetName, chart)
   const path = chart.pivotTablePath
   if (path === undefined || !/^xl\/pivotTables\/[^/]+\.xml$/.test(path)) return chart
   if (!(await pkg.has(path))) return chart
@@ -588,6 +594,10 @@ export function buildChartXml(chart: ChartAdd): string {
   // Pie-likes have no axes: their titles are ignored.
   const catTitle =
     chart.axisTitles?.category === undefined ? '' : axisTitleXml(chart.axisTitles.category)
+  const catNumFmt =
+    chart.series[0]?.categoryFormat === undefined
+      ? ''
+      : '<c:numFmt formatCode="General" sourceLinked="1"/>'
   const valTitle = chart.axisTitles?.value === undefined ? '' : axisTitleXml(chart.axisTitles.value)
   // CT_Scaling order: orientation, max, min.
   const valScaling =
@@ -667,7 +677,7 @@ export function buildChartXml(chart: ChartAdd): string {
     return (
       groupXml +
       `<c:catAx><c:axId val="${axCat}"/><c:scaling><c:orientation val="minMax"/></c:scaling>` +
-      `<c:delete val="0"/><c:axPos val="b"/>${catTitle}<c:crossAx val="${axVal}"/></c:catAx>` +
+      `<c:delete val="0"/><c:axPos val="b"/>${catTitle}${catNumFmt}<c:crossAx val="${axVal}"/></c:catAx>` +
       `<c:valAx><c:axId val="${axVal}"/>${valScaling}` +
       `<c:delete val="0"/><c:axPos val="l"/>${gridlines}${valTitle}<c:crossAx val="${axCat}"/></c:valAx>` +
       (wantsSecondary
@@ -698,7 +708,7 @@ export function buildChartXml(chart: ChartAdd): string {
           `<c:axId val="${axCat}"/><c:axId val="${axVal}"/>` +
           `${plotCloseTag(chart.chartType)}` +
           `<c:catAx><c:axId val="${axCat}"/><c:scaling><c:orientation val="minMax"/></c:scaling>` +
-          `<c:delete val="0"/><c:axPos val="b"/>${catTitle}<c:crossAx val="${axVal}"/></c:catAx>` +
+          `<c:delete val="0"/><c:axPos val="b"/>${catTitle}${catNumFmt}<c:crossAx val="${axVal}"/></c:catAx>` +
           `<c:valAx><c:axId val="${axVal}"/>${valScaling}` +
           `<c:delete val="0"/><c:axPos val="l"/>${gridlines}${valTitle}<c:crossAx val="${axCat}"/></c:valAx>`
   const legend =
@@ -713,9 +723,8 @@ export function buildChartXml(chart: ChartAdd): string {
   // order (ECMA-376 dml-chart): …roundedCorners, style, clrMapOvr, pivotSource,
   // protection, chart… — we write none of the earlier members, so pivotSource
   // leads. CT_PivotSource requires name + fmtId (there is no fmtType member;
-  // both Excel and EPPlus write fmtId val="0"). pivotFmts is Excel's own first
-  // child of c:chart (ECMA-376 1st edition CT_Chart order; EPPlus prepends it
-  // the same way), with a single empty pivotFmt.
+  // both Excel and EPPlus write fmtId val="0"). pivotFmts, with a single empty
+  // pivotFmt, follows the title and autoTitleDeleted (CT_Chart), as Excel writes it.
   const pivotSource =
     chart.pivotSourceName === undefined
       ? ''
@@ -734,11 +743,11 @@ export function buildChartXml(chart: ChartAdd): string {
     ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
     pivotSource +
     '<c:chart>' +
-    pivotFmts +
     '<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:r>' +
     `<a:t>${escapeXmlText(chart.title)}</a:t>` +
     '</a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title>' +
     '<c:autoTitleDeleted val="0"/>' +
+    pivotFmts +
     `<c:plotArea><c:layout/>${plot}</c:plotArea>` +
     legend +
     '<c:plotVisOnly val="1"/>' +
@@ -811,10 +820,11 @@ function buildSeriesXml(
     categories.length === 0
       ? ''
       : '<c:cat>' +
-        (series.categoriesRef
-          ? `<c:strRef><c:f>${escapeXmlText(series.categoriesRef)}</c:f>` +
-            `<c:strCache>${pointCount(categories.length)}${strPoints(categories)}</c:strCache></c:strRef>`
-          : `<c:strLit>${pointCount(categories.length)}${strPoints(categories)}</c:strLit>`) +
+        (ours.numericCategoriesXml(series, categories) ??
+          (series.categoriesRef
+            ? `<c:strRef><c:f>${escapeXmlText(series.categoriesRef)}</c:f>` +
+              `<c:strCache>${pointCount(categories.length)}${strPoints(categories)}</c:strCache></c:strRef>`
+            : `<c:strLit>${pointCount(categories.length)}${strPoints(categories)}</c:strLit>`)) +
         '</c:cat>'
   const val =
     '<c:val>' +
@@ -907,11 +917,12 @@ function buildScatterSeriesXml(series: ChartAddSeries, index: number): string {
   const xValues = categoriesAreNumeric ? numericCategories : series.values.map((_, i) => i)
   const xVal =
     '<c:xVal>' +
-    (categoriesAreNumeric && series.categoriesRef
-      ? `<c:numRef><c:f>${escapeXmlText(series.categoriesRef)}</c:f>` +
-        `<c:numCache><c:formatCode>General</c:formatCode>` +
-        `${pointCount(xValues.length)}${numPoints(xValues)}</c:numCache></c:numRef>`
-      : `<c:numLit>${pointCount(xValues.length)}${numPoints(xValues)}</c:numLit>`) +
+    (ours.numericCategoriesXml(series, categories) ??
+      (categoriesAreNumeric && series.categoriesRef
+        ? `<c:numRef><c:f>${escapeXmlText(series.categoriesRef)}</c:f>` +
+          `<c:numCache><c:formatCode>General</c:formatCode>` +
+          `${pointCount(xValues.length)}${numPoints(xValues)}</c:numCache></c:numRef>`
+        : `<c:numLit>${pointCount(xValues.length)}${numPoints(xValues)}</c:numLit>`)) +
     '</c:xVal>'
   const yVal =
     '<c:yVal>' +

@@ -8,6 +8,7 @@
     fittingStyles,
     type AccompanimentStyleId,
     type MusicDoc,
+    type Section,
   } from '@gladoffice/music-core'
   import { translate, type MusicKey, type MusicStrings } from './strings'
 
@@ -15,13 +16,15 @@
     doc: MusicDoc
     strings: MusicStrings
     /** the section chosen in Mix for: a style is for it alone */
-    section: string | undefined
+    section: Section | null
     apply(ops: unknown[]): boolean
   }
   const { doc, strings, section, apply }: Props = $props()
 
   const t = (key: MusicKey) => translate(strings, key)
   const styles = $derived(fittingStyles(doc))
+  /** the tracks with a pattern of the section's own */
+  const own = $derived(Object.keys(section?.patterns ?? {}))
   const kit = $derived(
     doc.tracks.some(
       (track) =>
@@ -39,6 +42,7 @@
     value=""
     options={[
       { value: '', label: t('chooseStyle') },
+      ...(own.length ? [{ value: 'inherit', label: t('likeWholeSong') }] : []),
       { value: 'none', label: t('style_none') },
       ...styles.map((style) => ({
         value: style.id as string,
@@ -46,8 +50,18 @@
       })),
     ]}
     onchange={(event) => {
-      const style = event.currentTarget.value as AccompanimentStyleId | 'none'
-      if (style) apply([{ op: 'setAccompanimentStyle', style, ...(section ? { section } : {}) }])
+      const style = event.currentTarget.value as AccompanimentStyleId | 'none' | 'inherit' | ''
+      if (style === 'inherit')
+        apply(
+          own.map((track) => ({
+            op: 'setTrackPattern',
+            track,
+            section: section!.id,
+            pattern: 'inherit',
+          })),
+        )
+      else if (style)
+        apply([{ op: 'setAccompanimentStyle', style, ...(section ? { section: section.id } : {}) }])
     }}
   />
 </div>

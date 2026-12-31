@@ -11,6 +11,7 @@ import {
 } from '../gateway/xlsx-sheets'
 import { editFormulaLocations, moveFormulaLocations } from './formula-locations'
 import { moveFormula, type Move } from './move-references'
+import { renamePivotSource } from './pivot-charts'
 import { renameSheetInPivotCacheSource, renameSheetReferencesInDefinedNames } from './sheet-list'
 import { REMOVED_SHEET } from './sheet-positions'
 import {
@@ -103,7 +104,10 @@ export async function applySheetRenames(
     await update(path, renameSheetReferencesInWorksheet)
   }
   for (const path of await partsNamedBy(pkg, 'chart')) {
-    if (!sheetParts.has(path)) await update(path, renameSheetReferencesInChart)
+    if (!sheetParts.has(path))
+      await update(path, (xml, from, to) =>
+        renamePivotSource(renameSheetReferencesInChart(xml, from, to), from, to),
+      )
   }
   // a table's calculated column and totals formulas, a linked text box, a control's cells
   for (const path of await partsNamedBy(pkg, ...FORMULA_PARTS.slice(1))) {

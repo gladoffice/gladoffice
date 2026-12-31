@@ -6,6 +6,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 import { platformShortcuts } from '@gladoffice/i18n'
 import QuickAccess from '../src/QuickAccess.svelte'
+import { loadFileMenuStrings } from '../src/strings-file-menu'
 
 // docs/spec/shell.md, Quick access
 const dispose: (() => void)[] = []
@@ -24,7 +25,7 @@ function render(props: Record<string, unknown>) {
   return { target, buttons, ...handlers }
 }
 
-it('Quick access shows Save Undo and Redo with their shortcuts', () => {
+it('Quick access shows Save Undo and Redo with their shortcuts', async () => {
   const { target, buttons } = render({ canSave: true, canUndo: true, canRedo: true })
   expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['Save', 'Undo', 'Redo'])
   // the tip carries the platform's shortcut, in Save's "Name (shortcut)" form
@@ -45,6 +46,7 @@ it('Quick access shows Save Undo and Redo with their shortcuts', () => {
   expect(tipped.hasAttribute('title')).toBe(false)
 
   // the interface language names them
+  await loadFileMenuStrings('de')
   const german = render({ lang: 'de' }).buttons.map((b) => b.getAttribute('aria-label'))
   expect(german).toEqual(['Speichern', 'Rückgängig', 'Wiederholen'])
   // no divider where nothing follows the group

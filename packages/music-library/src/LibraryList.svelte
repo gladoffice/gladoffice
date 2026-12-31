@@ -334,19 +334,15 @@
     width: 14px;
     height: 14px;
   }
+  .ml-spinner {
+    animation: ml-spin 0.9s linear infinite;
+  }
   .ml-spinner circle {
     stroke-dasharray: 26 12;
-    transform-origin: center;
-    animation: ml-spin 0.9s linear infinite;
   }
   @keyframes ml-spin {
     to {
       transform: rotate(360deg);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .ml-spinner circle {
-      animation-duration: 2.4s;
     }
   }
   .ml-name {

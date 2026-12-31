@@ -425,8 +425,10 @@ export function applyJournalOverlay(
       continue
     }
     if (entry.hasValue && !entry.formula) {
-      if (entry.value === null) cleared.push({ row, column })
-      else if (entry.rich && typeof entry.value === 'string') {
+      if (entry.value === null) {
+        cleared.push({ row, column })
+        if (entry.picture) contents.set(row, column, { custom: { picture: entry.picture } })
+      } else if (entry.rich && typeof entry.value === 'string') {
         // Replayed rich docs need the same cell-font base as the load path; the cell's
         // composed style is already installed here.
         const baseFont = fontTextStyleOf(worksheet.getSheet().getComposedCellStyle(row, column))

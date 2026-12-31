@@ -4,6 +4,7 @@
 // drawn. The measurer is injected: Pretext in the browser, a fixed one in unit tests.
 import { SHRINK_STEPS, fitted } from '../text/autofit'
 import { fontStack } from '@gladoffice/fonts/fallback'
+import { hostedWidth } from '@gladoffice/fonts/hosted'
 import { resolveStyle, textParagraphs, type ResolvedRunStyle } from '../text/runs'
 import type { TextElement } from '../types'
 
@@ -26,10 +27,35 @@ export interface LineMeasurer {
 /** a list's marker column and each level's indent, em (text/dom.ts, canvas/bridge.ts) */
 const INDENT_EM = 1.4
 
+/** the font shorthand's widths, percent: it takes no other */
+const WIDTHS: [keyword: string, percent: number][] = [
+  ['ultra-condensed', 50],
+  ['extra-condensed', 62.5],
+  ['condensed', 75],
+  ['semi-condensed', 87.5],
+  ['normal', 100],
+  ['semi-expanded', 112.5],
+  ['expanded', 125],
+  ['extra-expanded', 150],
+  ['ultra-expanded', 200],
+]
+
+/**
+ * A run's font as every measurer takes it. A width between two of the shorthand's steps
+ * names the wider one, so that a text measured to fit does.
+ */
 export function cssFont(
-  s: Pick<ResolvedRunStyle, 'italic' | 'fontWeight' | 'fontSize' | 'fontFamily'>,
+  s: Pick<ResolvedRunStyle, 'italic' | 'fontWeight' | 'fontSize' | 'fontFamily' | 'fontStretch'>,
 ) {
-  return `${s.italic ? 'italic ' : ''}${s.fontWeight} ${s.fontSize}px ${fontStack(s.fontFamily)}`
+  const width = hostedWidth(s.fontFamily, s.fontStretch)
+  const step = width === 100 ? '' : `${WIDTHS.find(([, percent]) => percent >= width)![0]} `
+  return `${s.italic ? 'italic ' : ''}${s.fontWeight} ${step}${s.fontSize}px ${fontStack(s.fontFamily)}`
+}
+
+/** The width a `cssFont` names, percent. */
+export function fontWidth(font: string): number {
+  const word = /([a-z-]+) [\d.]+px /.exec(font)?.[1]
+  return WIDTHS.find(([keyword]) => keyword === word)?.[1] ?? 100
 }
 
 function transform(text: string, how: ResolvedRunStyle['textTransform']): string {
@@ -151,9 +177,15 @@ const PIECES = new RegExp(`[${CJK}]|[^\\s${CJK}]+\\s*|\\s+`, 'g')
 const CJK_CHAR = new RegExp(`[${CJK}]`)
 const ARABIC = /[\u0600-\u06ff]/
 
+function estimatedAdvance(r: FontRun): (ch: string) => number {
+  const size = Number(/([\d.]+)px/.exec(r.font)?.[1] ?? 16)
+  const other = (0.6 * fontWidth(r.font)) / 100
+  return (ch) => (CJK_CHAR.test(ch) ? 1 : ARABIC.test(ch) ? 0.5 : other) * size + r.letterSpacing
+}
+
 /**
  * Lines estimated from per-script average advances (CJK full width, Arabic half, other
- * scripts 0.6 em), wrapping between words (CJK between characters), for where there is
+ * scripts 0.6 em at the font's width), wrapping between words (CJK between characters), for where there is
  * no canvas to measure with: the CLI (docs/spec/ai.md, Outside agents).
  */
 export const estimateMeasurer: LineMeasurer = {
@@ -161,12 +193,12 @@ export const estimateMeasurer: LineMeasurer = {
     let widest = 0
     let x = 0
     for (const r of runs) {
-      const size = Number(/([\d.]+)px/.exec(r.font)?.[1] ?? 16)
+      const advance = estimatedAdvance(r)
       for (const ch of r.text) {
         if (ch === '\n') {
           widest = Math.max(widest, x)
           x = 0
-        } else x += (CJK_CHAR.test(ch) ? 1 : ARABIC.test(ch) ? 0.5 : 0.6) * size + r.letterSpacing
+        } else x += advance(ch)
       }
     }
     return Math.max(widest, x)
@@ -175,9 +207,7 @@ export const estimateMeasurer: LineMeasurer = {
     let lines = 1
     let x = 0
     for (const r of runs) {
-      const size = Number(/([\d.]+)px/.exec(r.font)?.[1] ?? 16)
-      const advance = (ch: string) =>
-        (CJK_CHAR.test(ch) ? 1 : ARABIC.test(ch) ? 0.5 : 0.6) * size + r.letterSpacing
+      const advance = estimatedAdvance(r)
       for (const piece of r.text.match(PIECES) ?? []) {
         let width = 0
         for (const ch of piece) width += advance(ch)

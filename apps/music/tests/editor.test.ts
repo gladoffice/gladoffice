@@ -834,7 +834,7 @@ describe('music editor interaction fixes', () => {
       number().dispatchEvent(opened)
       flushSync()
       expect(opened.defaultPrevented).toBe(true)
-      expect(items()).toHaveLength(7)
+      expect(items()).toHaveLength(8)
       await vi.waitFor(() => expect(document.activeElement).toBe(items()[0]))
       press('ArrowDown')
       expect(document.activeElement).toBe(items()[1])
@@ -866,7 +866,7 @@ describe('music editor interaction fixes', () => {
       expect(items()).toHaveLength(0)
       vi.advanceTimersByTime(1)
       flushSync()
-      expect(items()).toHaveLength(7)
+      expect(items()).toHaveLength(8)
     } finally {
       vi.useRealTimers()
     }

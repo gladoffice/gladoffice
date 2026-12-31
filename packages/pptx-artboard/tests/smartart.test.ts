@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Inserted SmartArt in PowerPoint files (docs/spec/editors.md, SmartArt).
 import { describe, expect, it } from 'vitest'
+import { OFFICE_LAYOUTS } from '@gladoffice/diagram-core'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import {
   createDocument,
-  SMARTART_LAYOUTS,
   paragraphMarkers,
   smartArt,
   type CanvasElement,
@@ -149,7 +149,7 @@ describe('SmartArt', () => {
   // as SmartArt now: its drawing is the shapes and text (docs/spec/smartart.md, PowerPoint files)
   it('inserted SmartArt round-trips through PowerPoint as a group of its shapes and text', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'SmartArt' })
-    doc.pages = SMARTART_LAYOUTS.map(({ id }) => {
+    doc.pages = OFFICE_LAYOUTS.map((id) => {
       const g = smartArt(id, 1100, 600, 'Step')
       g.x = 400
       g.y = 240
@@ -166,7 +166,7 @@ describe('SmartArt', () => {
         want.type === 'group' ? want.children.filter((c) => c.type === 'text').length : 0
       expect(
         texts.map((t) => t.text),
-        SMARTART_LAYOUTS[i]!.id,
+        OFFICE_LAYOUTS[i],
       ).toEqual(Array(count).fill('Step'))
     })
   })

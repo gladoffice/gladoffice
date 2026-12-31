@@ -136,6 +136,52 @@ describe('CanvasNode', () => {
     expect(project.nodes.label).toMatchObject({ markup })
     cleanup()
   })
+
+  it('kept markup is drawn from its parsed elements, each checked again', () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+    // as a store that skipped the import's sanitising would hold it
+    const hostile =
+      '<foreignObject width="80" height="20" onclick="alert(1)">' +
+      '<div xmlns="http://www.w3.org/1999/xhtml" class="toolbar" data-opens-document="" data-node-id="x" style="color:red">' +
+      '<!--><iframe src="https://attacker.example/"></iframe>--><iframe src="/x"></iframe><b>label</b></div>' +
+      '</foreignObject><use xlink:href="#card"/><script>alert(2)</script>'
+    const foreign = createForeign({ id: 'label', tag: 'foreignObject', markup: hostile })
+    const project = projectWith([foreign], { rootAttributes: {}, head: [], defs: hostile })
+    for (const mounted of [
+      render(CanvasNode, { nodes: project.nodes, id: foreign.id }),
+      render(SceneDefs, { project }),
+    ]) {
+      const drawn = mounted.container
+      expect(drawn.querySelector('b')?.textContent).toBe('label')
+      expect(drawn.querySelector('iframe, script, [onclick]')).toBeNull()
+      const label = drawn.querySelector('div')!
+      expect(label.namespaceURI).toBe('http://www.w3.org/1999/xhtml')
+      // nothing the app's own stylesheet or click handlers look for
+      expect(label.getAttributeNames()).toEqual(['style'])
+      const use = drawn.querySelector('use')!
+      expect(use.getAttributeNS('http://www.w3.org/1999/xlink', 'href')).toBe('#card')
+      mounted.cleanup()
+    }
+    expect(errors).not.toHaveBeenCalled()
+  })
+
+  it('markup that changes is drawn anew, and markup that does not is left alone', async () => {
+    const foreign = createForeign({ id: 'f', tag: 'use', markup: '<use href="#a"/>' })
+    const target = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    document.body.append(target)
+    const { rerender, unmount } = renderComponent(CanvasNode, {
+      target,
+      props: { nodes: { f: foreign }, id: 'f' },
+    })
+    const first = target.querySelector('use')
+    await rerender({ nodes: { f: { ...foreign, opacity: 0.5 } } })
+    expect(target.querySelector('use')).toBe(first)
+    await rerender({ nodes: { f: { ...foreign, markup: '<use href="#b"/>' } } })
+    expect(target.querySelectorAll('use')).toHaveLength(1)
+    expect(target.querySelector('use')?.getAttribute('href')).toBe('#b')
+    unmount()
+    target.remove()
+  })
 })
 
 describe('SceneDefs', () => {

@@ -605,7 +605,11 @@ async function other(
     case 'deleteLayer': {
       const i = pick(doc, def, raw)
       if (doc.layers.length < 2) throw fail('the last layer stays', def)
+      needUnlocked(doc, def)
+      const { length } = doc.layers
       doc.removeLayer(i)
+      if (doc.layers.length === length)
+        throw fail('the last pixel layer stays, and so does a group with a locked layer', def)
       return `deleted layer #${i}`
     }
     case 'renameLayer': {

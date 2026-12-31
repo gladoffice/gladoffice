@@ -21,10 +21,12 @@ import { instrumentSpecs, keepSounds } from '../played-track'
 import { cleanMetadata, readMetadata } from '@gladoffice/gladformat/metadata'
 import { isMusicTitle } from '../file-meta'
 import { FreezeError, dropOverrides, freezeTrack, newTrack } from '../tracks'
+import { setBarClef } from '../clefs'
 import { CURVES, setBarCurve } from '../curves'
 import { keyName, parseKey } from '../theory'
 import { accompanimentStyleOps, fittingStyles } from '../styles'
 import { generatedSection } from './generate-section'
+import { copyClefs } from './keep-clefs'
 import type { MusicOp } from './schemas'
 import { rejected } from './catalog'
 import {
@@ -104,6 +106,7 @@ export function applyStructureOp(
       // would otherwise read its notes, chords and tempos in the new one (format-ops.md)
       const source = sectionContexts(doc, section).slice(op.bar - 1, last)
       const copies = block.map((bar) => clone(bar))
+      copyClefs(doc, block, copies)
       let { key, timeSig } = source.at(-1)!
       copies.forEach((bar, i) => {
         const wanted = source[i]!
@@ -183,6 +186,7 @@ export function applyStructureOp(
         doc.sections.map((s) => s.id),
       )
       const copy = { ...clone(section), id, name: op.name ?? section.name }
+      copyClefs(doc, section.bars, copy.bars)
       doc.sections.splice(doc.sections.indexOf(section) + 1, 0, copy)
       if (op.inForm !== false) doc.form.push(id)
       return `section "${section.name}" duplicated as ${id}`
@@ -435,6 +439,7 @@ export function applyStructureOp(
           bar.extra = bar.extra?.filter((x) => x.track !== track.id)
           if (!bar.extra?.length) delete bar.extra
           for (const name of CURVES) setBarCurve(bar, track.id, name, [])
+          setBarClef(bar, track.id)
         }
         if (section.mix && track.id in section.mix) {
           delete section.mix[track.id]
@@ -469,6 +474,7 @@ export function applyStructureOp(
           copy(bar)
           if (bar.notes[track.id]) bar.notes[id] = clone(bar.notes[track.id]!)
           if (bar.curves?.[track.id]) bar.curves[id] = clone(bar.curves[track.id]!)
+          if (bar.clefs?.[track.id]) setBarClef(bar, id, bar.clefs[track.id])
           // as many as the bar can hold, so the score still saves
           for (const x of bar.extra?.filter((k) => k.track === track.id) ?? [])
             if (bar.extra!.length < MAX_KEPT_IN_BAR) bar.extra!.push({ ...x, track: id })
@@ -497,6 +503,23 @@ export function applyStructureOp(
       if (track.kind !== 'notes') throw rejected('only a notes track has a clef', op.op)
       if (DRUM_PRESETS.includes(track.instrument.preset))
         throw rejected("a drum voice's track keeps the percussion staff", op.op)
+      if (op.section !== undefined) {
+        const section = findSection(doc, op.section)
+        const no = op.bar ?? 1
+        const bar = findBar(section, no)
+        setBarClef(bar, track.id, op.clef ?? undefined)
+        // a MusicXML clef kept inside the bar before announced the clef that was here
+        const bars = doc.sections.flatMap((s) => s.bars)
+        const before = bars[bars.indexOf(bar) - 1]
+        if (before?.extra) {
+          before.extra = before.extra.filter(
+            (x) => x.track !== track.id || !x.xml.includes('<clef'),
+          )
+          if (!before.extra.length) delete before.extra
+        }
+        return `track "${track.name}" (${track.id}): ${op.clef ? `${op.clef} clef from` : 'no clef change in'} ${section.name} bar ${no}`
+      }
+      if (op.bar !== undefined) throw rejected('a clef change needs its section', op.op)
       if (op.clef) track.clef = op.clef
       else delete track.clef
       return `track "${track.name}" (${track.id}): ${op.clef ?? 'clef chosen from its notes'}`

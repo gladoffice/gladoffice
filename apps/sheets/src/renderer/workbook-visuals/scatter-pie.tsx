@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { useContext } from 'react'
 import { scatterAxisBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { t } from '../i18n/locale'
 import {
@@ -32,6 +33,7 @@ import {
   labelTextStyle,
 } from './chart-parts'
 import {
+  ChartDates1904,
   formatAxisValue,
   formatCategory,
   formatLabelValue,
@@ -76,6 +78,7 @@ export function ScatterChart({
   readonly scatterStyle?: string | undefined
   readonly categoryFormat?: string | undefined
 } & ChartElementProps): React.JSX.Element {
+  const date1904 = useContext(ChartDates1904)
   const points = seriesList.map((series) => {
     const read = series.categories.map((value) => Number.parseFloat(value))
     // Blank cache slots are 0 fillers, not data — Excel plots no point.
@@ -107,7 +110,13 @@ export function ScatterChart({
   const { unit, extra } = valueAxisLayout(
     textBox,
     320,
-    valueLabelEm(boundsY.ticks, valueAxis?.displayUnit, yNumberFormat, valueAxis?.hidden === true),
+    valueLabelEm(
+      boundsY.ticks,
+      valueAxis?.displayUnit,
+      yNumberFormat,
+      valueAxis?.hidden === true,
+      date1904,
+    ),
     valueAxis?.labelSize ?? AXIS_LABEL_PT,
     axisSideReservePt(
       axisTitles?.value,
@@ -168,7 +177,11 @@ export function ScatterChart({
                   : undefined
               }
             >
-              {formatScatterTick(xAxis?.displayUnit ? tick / xAxis.displayUnit : tick, xFormat)}
+              {formatScatterTick(
+                xAxis?.displayUnit ? tick / xAxis.displayUnit : tick,
+                xFormat,
+                date1904,
+              )}
             </text>
           )}
         </g>
@@ -238,7 +251,7 @@ export function ScatterChart({
                   textAnchor="middle"
                   className="data-label"
                 >
-                  {formatAxisValue(value, series.numberFormat)}
+                  {formatAxisValue(value, series.numberFormat, date1904)}
                 </text>
               ),
             )}
@@ -274,6 +287,7 @@ function pieSliceLabels(
   categories: readonly string[],
   total: number,
   mode: NonNullable<ChartDataLabels>,
+  date1904: boolean,
   geometry: { cx: number; cy: number; r: number; inner: number; offsets: readonly number[] },
   position?: ChartLabelPosition,
   formatCode?: string | undefined,
@@ -291,7 +305,7 @@ function pieSliceLabels(
     // leader line at go unlabeled.
     if (share < 0.005) continue
     const percentText = formatPiePercent(share, percentFormat)
-    const valueText = formatLabelValue(value, formatCode, undefined)
+    const valueText = formatLabelValue(value, formatCode, undefined, date1904)
     const lines =
       mode === 'category-value-percent'
         ? [truncateLabel(categories[index] ?? '', 12), valueText, percentText]
@@ -379,8 +393,11 @@ export function PieChart({
   readonly holeSizePct?: number | undefined
   readonly categoryFormat?: string | undefined
 } & ChartElementProps): React.JSX.Element {
+  const date1904 = useContext(ChartDates1904)
   const { values } = series
-  const categories = series.categories.map((value) => formatCategory(value, categoryFormat))
+  const categories = series.categories.map((value) =>
+    formatCategory(value, categoryFormat, date1904),
+  )
   const total = values.reduce((sum, value) => sum + Math.max(0, value), 0) || 1
   const cx = 210
   const cy = 160
@@ -435,6 +452,7 @@ export function PieChart({
           categories,
           total,
           dataLabels,
+          date1904,
           { cx, cy, r, inner, offsets },
           dataLabelPosition,
           // Labels without their own numFmt inherit the source cells' format.

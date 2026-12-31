@@ -39,11 +39,12 @@ export async function importDesignMdDocument(
     const applied = await service.importDesignMd(doc, source, options)
     return { ...(await finishRestyle(applied, deps)), report: applied.report }
   }
-  const [{ brandMarkdown, placeBrand, readLogo }, { photoPixels }] = await Promise.all([
+  const [{ brandMarkdown, placeBrand, readLogo }, { picturePixels, within }] = await Promise.all([
     import('./brand'),
-    import('../components/panels/living/pixels'),
+    import('../utils/picture-pixels'),
   ])
-  const logo = readLogo(await (deps.pixels ?? photoPixels)(source.src))
+  const drawn = (src: string) => picturePixels(src, (w, h) => within(1024, w, h))
+  const logo = readLogo(await (deps.pixels ?? drawn)(source.src))
   const applied = await service.importDesignMd(doc, brandMarkdown(source, logo), options)
   const done = await finishRestyle(applied, deps)
   let brand: BrandPlaced | undefined

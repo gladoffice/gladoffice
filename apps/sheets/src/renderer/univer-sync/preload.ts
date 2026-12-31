@@ -44,8 +44,8 @@ import { shareRows } from './grid-filters'
 /// a master's `<f t="array" ref>` covers except the master itself. Masters
 /// sit at the range's top-left, so ascending row-block order sees each master
 /// before its followers. Coordinates are screen-space (mapped through `ops`).
-/// `true` for those of a master that is held: they keep the file's values too,
-/// as it never spills here again.
+/// `true` for those of a master that is held, which never spills here again, or
+/// that keeps its area (fixed-arrays.ts): they keep the file's values too.
 export function collectArrayFollowers(
   followers: Map<string, boolean>,
   cells: readonly GridCell[],
@@ -53,7 +53,7 @@ export function collectArrayFollowers(
 ): void {
   for (const cell of cells) {
     if (!cell.arrayRef || !(cell.formula || cell.held)) continue
-    const isHeld = cell.held === true
+    const isHeld = cell.held === true || cell.arrayFixed === true
     let bounds: IRange
     try {
       bounds = parseRange(cell.arrayRef)

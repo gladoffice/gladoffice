@@ -315,13 +315,13 @@ export function pptxLossWarnings(losses: PptxLosses) {
   if (leftOut?.length)
     warnings.push({
       code: 'settings_left_out',
-      message: `PowerPoint leaves out: ${leftOut.join(', ')} (it has no such lock, only regular and bold, and shows an embed as a linked box)`,
+      message: `PowerPoint leaves out: ${leftOut.join(', ')} (it has no such lock, only regular and bold, no font width or other axes, and shows an embed as a linked box)`,
       suggestion: 'keep the .glad file to go on editing with them',
     })
   if (smartArtAsShapes.length)
     warnings.push({
       code: 'smartart_as_shapes',
-      message: `SmartArt that is turned, in another group, or whose shapes have links or animations of their own is saved as plain shapes: slide ${smartArtAsShapes.join(', ')}`,
+      message: `SmartArt that is a mind map or a flowchart, turned, in another group, or whose shapes have links or animations of their own is saved as plain shapes: slide ${smartArtAsShapes.join(', ')}`,
     })
   return warnings
 }

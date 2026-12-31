@@ -82,6 +82,15 @@ const partAfter = async (path: string, ops: SheetStructuralOps[]) =>
 
 describe('structural edits against a pivot cache source sheet', () => {
   const insert = (index: number, count = 1) => ({ kind: 'insert-rows' as const, index, count })
+  const lines = (
+    kind: 'remove-rows' | 'insert-cols' | 'remove-cols',
+    index: number,
+    count = 1,
+  ) => ({
+    kind,
+    index,
+    count,
+  })
   const sourceAfter = async (...ops: SheetStructuralOps['ops']) =>
     /<worksheetSource[^>]*>/.exec((await partAfter(CACHE, [{ sheetName: 'Data', ops }])) ?? '')?.[0]
 
@@ -89,6 +98,9 @@ describe('structural edits against a pivot cache source sheet', () => {
     ['above it', [insert(0, 2)], 'A3:C102'],
     ['at its last row', [insert(99)], 'A1:C101'],
     ['above and in it', [insert(0), insert(5)], 'A2:C102'],
+    ['in it and taken out', [insert(3), lines('remove-rows', 5, 2)], 'A1:C99'],
+    ['nowhere, a column taken out', [lines('remove-cols', 0)], 'A1:B100'],
+    ['nowhere, columns put in', [lines('insert-cols', 1, 2)], 'A1:E100'],
   ])('moves the source with rows inserted %s', async (_where, ops, ref) => {
     expect(await sourceAfter(...ops)).toBe(`<worksheetSource ref="${ref}" sheet="Data"/>`)
   })
@@ -97,13 +109,15 @@ describe('structural edits against a pivot cache source sheet', () => {
     expect(await sourceAfter(insert(100))).toBeUndefined()
   })
 
-  it('refuses rows inserted with others deleted', async () => {
-    await expect(
-      plan([{ sheetName: 'Data', ops: [insert(3), { kind: 'remove-rows', index: 5, count: 1 }] }]),
-    ).rejects.toThrow(StructuralShiftError)
+  it.each([
+    ['the header row', [insert(0), lines('remove-rows', 1)]],
+    ['all rows of data', [lines('remove-rows', 50, 50), lines('remove-rows', 1, 49)]],
+    ['dragged rows', [{ kind: 'move-rows' as const, index: 3, count: 1, before: 9 }]],
+  ])('refuses to delete or drag %s', async (_what, ops) => {
+    await expect(plan([{ sheetName: 'Data', ops }])).rejects.toThrow(StructuralShiftError)
   })
 
-  it('only inserted rows move the source, not a block moved before them', async () => {
+  it('whole lines move the source, not a block moved before them', async () => {
     const from = { startRow: 0, endRow: 99, startColumn: 0, endColumn: 2 }
     const to = { ...from, startRow: 200, endRow: 299 }
     const cut = { kind: 'move-range' as const, from, to }
@@ -114,12 +128,6 @@ describe('structural edits against a pivot cache source sheet', () => {
   it('merged cells there are saved', async () => {
     const range = { startRow: 0, endRow: 0, startColumn: 4, endColumn: 5 }
     expect(await sourceAfter({ kind: 'merge-cells', range })).toBeUndefined()
-  })
-
-  it('refuses a column delete on the sheet the cache reads from', async () => {
-    await expect(
-      plan([{ sheetName: 'Data', ops: [{ kind: 'remove-cols', index: 0, count: 1 }] }]),
-    ).rejects.toThrow(StructuralShiftError)
   })
 
   it('still saves a structural edit on an unrelated sheet', async () => {
@@ -152,7 +160,7 @@ describe('non-shifting edits against a pivot cache source sheet', () => {
           sheetName: 'Data',
           ops: [
             { kind: 'set-row-size', start: 0, end: 0, size: 30 },
-            { kind: 'insert-cols', index: 0, count: 1 },
+            { kind: 'move-rows', index: 3, count: 1, before: 9 },
           ],
         },
       ]),

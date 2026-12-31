@@ -145,10 +145,10 @@ describe('buildPivotLayout', () => {
     )
     expect(layout.matrix).toEqual([
       ['a', 'b', 'Sum of n'],
-      ['ab', 'c', 1],
-      ['ab', 'Subtotal', 1],
       ['a', 'bc', 2],
       ['a', 'Subtotal', 2],
+      ['ab', 'c', 1],
+      ['ab', 'Subtotal', 1],
       ['Grand Total', '', 3],
     ])
   })

@@ -74,6 +74,8 @@ const CACHE = 'xl/pivotCache/pivotCacheDefinition1.xml'
 const path = 'xl/pivotTables/pivotTable1.xml'
 const insert = async (row: number) =>
   expect((await f.runOps([{ op: 'insert_rows', sheetId: 'data', row, count: 1 }])).ok).toBe(true)
+const byAssistant = (column: string) =>
+  f.runOps([{ op: 'delete_cols', sheetId: 'data', column, count: 1 }], null, false)
 const source = () => pivotDefinition(f.state, sheetPivots(f.state, 'total')[0]!.path)?.sourceRef
 const savedSource = async () =>
   /<worksheetSource\b[^>]*\bref="([^"]+)"/.exec((await f.saved()).parts[CACHE]!)?.[1]
@@ -142,14 +144,17 @@ it("rows inserted in the source of the file's PivotTable go into its definition 
   expect(await savedSource()).toBe('A1:C6')
   await insert(5)
   expect(await savedSource()).toBe('A1:C7')
-  // all else that moves its cells stays refused
   f.worksheet.deleteRows(2, 1)
-  expect(f.messages).toEqual([t('appPivotSourceNoStructural')])
-  const removal = await f.runOps([{ op: 'delete_rows', sheetId: 'data', row: 3, count: 1 }])
+  expect(await savedSource()).toBe('A1:C6')
+  // the header row and the last row of data stay
+  f.worksheet.deleteRows(0, 1)
+  expect(f.messages).toEqual([t('appPivotSourceStays')])
+  const removal = await f.runOps([{ op: 'delete_rows', sheetId: 'data', row: 2, count: 5 }])
   expect(removal.ok).toBe(false)
+  expect(await savedSource()).toBe('A1:C6')
 })
 
-it('only inserted rows move the source, on screen and in the file alike', async () => {
+it('cells that move alone leave the source, on screen and in the file alike', async () => {
   ;(await reopened())()
   const [fromRange, toRange] = ['A1:C5', 'A21:C25'].map((at) => f.worksheet.getRange(at).getRange())
   await f.command('sheet.command.move-range', { fromRange, toRange })
@@ -175,12 +180,82 @@ it("lines are not deleted on the sheet of a table that the file's PivotTable rea
   f.state.pivotDefinitions.set(path, parsePivotDefinition(parts[path]!, cache))
   const range = { startRow: 0, endRow: 4, startColumn: 0, endColumn: 2 }
   Object.assign(f.state.file.sheets[0]!, { tables: [{ name: 'Sales', range, headerRowCount: 1 }] })
-  f.worksheet.deleteRows(2, 1)
-  expect(f.messages).toEqual([t('appPivotSourceNoStructural')])
-  expect(f.worksheet.getRange('C3').getValue()).toBe(2)
+  f.worksheet.deleteRows(0, 1)
+  expect(f.messages).toEqual([t('appPivotSourceStays')])
   const removal = await f.runOps([{ op: 'delete_rows', sheetId: 'data', row: 30, count: 1 }])
-  expect(removal.ok).toBe(false)
+  expect(removal.ok).toBe(true)
+  const used = await byAssistant('C')
+  expect(JSON.stringify(used)).toContain('uses Sales')
   await insert(3)
+})
+
+it('columns put in and taken out of the source are read by their headers, and Undo gives all back', async () => {
+  const lines = async (op: object) =>
+    expect((await f.runOps([{ sheetId: 'data', ...op } as never])).ok).toBe(true)
+  await lines({ op: 'insert_cols', column: 'B', count: 1 })
+  await lines({ op: 'delete_cols', column: 'C', count: 1 })
+  expect(source()).toBe('A1:C5')
+  f.worksheet.getRange('C2').setValue(101)
+  expect(refreshed()).toEqual([103, 12, 115])
+  // the field that is gone keeps its name in the cache, and Excel drops it at its next refresh
+  const { parts } = await f.saved()
+  expect(parts[CACHE]).toMatch(/name="Region".*name="Rep".*name="Sales"/s)
+  expect(parts['xl/pivotCache/pivotCacheRecords1.xml']).toMatch(/<m\/><n v="101"\/>/)
+  for (let step = 0; step < 4; step++) await f.command('univer.command.undo')
+  expect(source()).toBe('A1:C5')
+  expect(f.worksheet.getRange('A1:C1').getValues()).toEqual([['Region', 'Rep', 'Sales']])
+  expect(refreshed()).toEqual([3, 12, 15])
+})
+
+it('a column whose field a PivotTable uses goes only after the question, from a new one and one of the file', async () => {
+  const asked: string[] = []
+  let answer = false
+  f.chrome.confirm = async (message) => (asked.push(message), answer)
+  const remove = async () => {
+    try {
+      f.worksheet.deleteColumns(2, 1)
+    } catch {
+      // the command was held back for the question
+    }
+    await settle()
+  }
+  await remove()
+  expect(asked).toEqual([t('appPivotFieldGoesAsk', { pivot: 'Pivot1', fields: 'Sales' })])
+  expect(source()).toBe('A1:C5')
+  answer = true
+  await remove()
+  expect(source()).toBe('A1:B5')
+  expect(refreshed).toThrow('no column "Sales"')
+  await f.command('univer.command.undo')
+  expect(source()).toBe('A1:C5')
+  expect(refreshed()).toEqual([3, 12, 15])
+  // the assistant has nobody to ask
+  const used = await byAssistant('A')
+  expect(JSON.stringify(used)).toContain('Pivot1')
+  ;(await reopened())()
+  await f.runOps([{ op: 'delete_cols', sheetId: 'data', column: 'B', count: 1 }])
+  expect([source(), await savedSource()]).toEqual(['A1:B5', 'A1:B5'])
+  expect(refreshed()).toEqual([3, 12, 15])
+  await f.command('univer.command.undo')
+  await f.command('univer.command.undo')
+  expect([source(), await savedSource()]).toEqual(['A1:C5', 'A1:C5'])
+})
+
+it('the last columns of a source stay', async () => {
+  f.worksheet.deleteColumns(0, 3)
+  expect(f.messages).toEqual([t('appPivotSourceStays')])
+  expect([source(), await savedSource()]).toEqual(['A1:C5', 'A1:C5'])
+})
+
+it('Edit PivotTable is refused after a column was put in when another PivotTable shares the data', async () => {
+  ;(await reopened())()
+  const tables = f.state.file.sheets.at(-1)!.pivotTables as object[]
+  tables.push({ ...tables[0], path: 'second', outputRef: 'J1:K4' })
+  const at = { startRow: 1, endRow: 1, startColumn: 5, endColumn: 5 }
+  const target = () => pivotEditTarget(f.state, f.runtime, findPivotAt(f.state, 'total', at)!)
+  expect(target()).toHaveProperty('seed')
+  await f.runOps([{ op: 'insert_cols', sheetId: 'data', column: 'C', count: 1 }])
+  expect(target()).toMatchObject({ refusal: 'appPivotEditUnsupported' })
 })
 
 it('a definition that comes after rows were inserted reads the moved source', async () => {

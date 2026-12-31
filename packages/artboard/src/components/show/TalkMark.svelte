@@ -5,7 +5,7 @@
   import { clock } from './clock'
 
   /** a talk being recorded (docs/spec/editors/design-slide-tools.md, Record a talk): the time
-   * and the voice's level, or that the microphone went away; never in the video */
+   * and the voice's level, or that the microphone or the camera went away; never in the video */
   let { talk }: { talk: TalkRecorder } = $props()
 </script>
 
@@ -18,6 +18,9 @@
     <span class="meter" aria-hidden="true"
       ><span class="level" style:width="{Math.round(talk.level * 100)}%"></span></span
     >
+    {#if talk.cameraLost}
+      <span role="status">{t('The camera picture stopped. What was recorded is kept.')}</span>
+    {/if}
   {/if}
 </div>
 

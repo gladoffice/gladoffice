@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Record the presentation (docs/spec/editors/design-slide-tools.md, Record a talk): a talk is
-// recorded from a made microphone, saved, reopened and exported as a video of its slides.
+// recorded from a made microphone and camera, saved, reopened and exported as a video of its slides.
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { createDocument, createPage, createShape } from '../../packages/artboard/src/utils/factory'
 import { GLAD_MIME, gladBytes, gladDocument } from './glad-file'
 import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
@@ -11,12 +11,26 @@ import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
 // the reader of the exported file goes in as an inline script, which the app's CSP forbids
 test.use({ bypassCSP: true })
 
-/** a microphone that is only a tone in a stream: nothing is opened and nothing is heard */
-const madeMicrophone = () =>
+/** a microphone that is only a tone in a stream and a camera that is a grey canvas: nothing is
+ * opened and nothing is heard */
+const madeDevices = () =>
   Object.defineProperty(navigator, 'mediaDevices', {
     configurable: true,
     value: {
-      getUserMedia: async () => {
+      enumerateDevices: async () => [],
+      getUserMedia: async (asked: MediaStreamConstraints) => {
+        if (asked.video) {
+          const canvas = Object.assign(document.createElement('canvas'), {
+            width: 640,
+            height: 360,
+          })
+          const draw = canvas.getContext('2d')!
+          setInterval(() => {
+            draw.fillStyle = '#808080'
+            draw.fillRect(0, 0, 640, 360)
+          }, 40)
+          return canvas.captureStream(24)
+        }
         const context = new AudioContext()
         const tone = context.createOscillator()
         const out = context.createMediaStreamDestination()
@@ -48,7 +62,8 @@ function deck() {
   return doc
 }
 
-/** the brightness of the middle and of a corner at each time (ms), and whether there is sound */
+/** the brightness of the middle, of the top left corner and of the camera's corner at each time
+ * (ms), and whether there is sound */
 async function look(page: Page, bytes: Buffer, times: number[]) {
   await page.addScriptTag({
     path: join(repoRoot, 'node_modules/mediabunny/dist/bundles/mediabunny.min.cjs'),
@@ -59,12 +74,16 @@ async function look(page: Page, bytes: Buffer, times: number[]) {
       const data = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
       const input = new mb.Input({ source: new mb.BufferSource(data), formats: mb.ALL_FORMATS })
       const sink = new mb.CanvasSink((await input.getPrimaryVideoTrack())!)
-      const seen: { middle: number; corner: number }[] = []
+      const seen: { middle: number; corner: number; camera: number }[] = []
       for (const t of times) {
         const canvas = (await sink.getCanvas(t / 1000))!.canvas as HTMLCanvasElement
         const at = (x: number, y: number) =>
           canvas.getContext('2d')!.getImageData(x, y, 1, 1).data[1]!
-        seen.push({ middle: at(canvas.width / 2, canvas.height / 2), corner: at(20, 20) })
+        seen.push({
+          middle: at(canvas.width / 2, canvas.height / 2),
+          corner: at(20, 20),
+          camera: at(canvas.width - 60, canvas.height - 40),
+        })
       }
       return {
         seen,
@@ -76,20 +95,23 @@ async function look(page: Page, bytes: Buffer, times: number[]) {
   )
 }
 
-test('a talk is recorded, saved, reopened and exported as a video', async ({ page }, testInfo) => {
+test.beforeEach(async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === 'webkit', 'WebKit in Playwright cannot decode the video back')
   // a video drawn frame by frame on a slow machine
   test.setTimeout(480_000)
   await fallbackFileApis(page)
-  await page.addInitScript(madeMicrophone)
+  await page.addInitScript(madeDevices)
   await page.goto('/')
-  await dropFile(page, 'Talk.glad', gladBytes(deck()), GLAD_MIME)
-  let frame = await editor(page, 'slides')
-  const menu = frame.locator('[data-show-menu-button]')
-  await menu.click()
-  await frame.locator('[data-record-talk-open]').click()
-  await frame.locator('[data-talk-record]').click()
+})
 
+async function openDialog(frame: FrameLocator) {
+  await frame.locator('[data-show-menu-button]').click()
+  await frame.locator('[data-record-talk-open]').click()
+}
+
+/** record both slides, the box clicked in, from the open dialog, which comes back */
+async function record(page: Page, frame: FrameLocator) {
+  await frame.locator('[data-talk-record]').click()
   const time = frame.locator('.present-mode [data-talk-mark] .time')
   await expect(time).toBeVisible({ timeout: 60_000 })
   // on the recording's clock, so a slide is on show long enough to be a scene on a slow machine
@@ -107,36 +129,72 @@ test('a talk is recorded, saved, reopened and exported as a video', async ({ pag
   await page.keyboard.press('Escape')
   await expect(frame.locator('[data-talk-export]')).toBeVisible()
   await expect(frame.locator('.present-mode')).toHaveCount(0)
+}
 
+async function saveTalk(page: Page) {
   await page.keyboard.press('Escape')
   const download = page.waitForEvent('download')
   await page.keyboard.press('ControlOrMeta+s')
   const saved = await readFile((await (await download).path())!)
-  const { recording } = await gladDocument(saved)
-  expect(recording!.voice).toMatch(/^data:audio\//)
-  expect(recording!.slides.map((s) => s.clicks?.length)).toEqual([1, undefined])
-  expect(recording!.duration - recording!.slides[1]!.at).toBeGreaterThan(1000)
+  return { saved, recording: (await gladDocument(saved)).recording! }
+}
 
-  await page.reload()
-  await dropFile(page, 'Talk again.glad', saved, GLAD_MIME)
-  frame = await editor(page, 'slides')
-  await frame.locator('[data-show-menu-button]').click()
-  await frame.locator('[data-record-talk-open]').click()
+/** export the video from the open dialog */
+async function exportVideo(page: Page, frame: FrameLocator) {
   await frame.locator('[data-talk-export]').click()
   const dialog = frame.getByRole('dialog', { name: 'Export' })
   for (const label of ['WebM', 'Page size', '30 fps'])
     await dialog.getByRole('button', { name: label, exact: true }).click()
   const video = page.waitForEvent('download', { timeout: 360_000 })
   await dialog.getByRole('button', { name: 'Export', exact: true }).click()
-  const file = await readFile((await (await video).path())!)
+  return readFile((await (await video).path())!)
+}
 
-  const click = recording!.slides[0]!.clicks![0]!
-  const next = recording!.slides[1]!.at
+test('a talk is recorded, saved, reopened and exported as a video', async ({ page }) => {
+  await dropFile(page, 'Talk.glad', gladBytes(deck()), GLAD_MIME)
+  let frame = await editor(page, 'slides')
+  await openDialog(frame)
+  await record(page, frame)
+  const { saved, recording } = await saveTalk(page)
+  // a clip for each slide
+  expect(recording.voice).toHaveLength(2)
+  for (const clip of recording.voice!) expect(clip.src).toMatch(/^data:audio\//)
+  expect(recording).not.toHaveProperty('camera')
+  expect(recording.slides.map((s) => s.clicks?.length)).toEqual([1, undefined])
+  expect(recording.duration - recording.slides[1]!.at).toBeGreaterThan(1000)
+
+  await page.reload()
+  await dropFile(page, 'Talk again.glad', saved, GLAD_MIME)
+  frame = await editor(page, 'slides')
+  await openDialog(frame)
+  const file = await exportVideo(page, frame)
+
+  const click = recording.slides[0]!.clicks![0]!
+  const next = recording.slides[1]!.at
   const made = await look(page, file, [click - 200, click + 200, next + 200])
   expect(made.sound).toBe(true)
-  expect(Math.abs(made.length - recording!.duration)).toBeLessThan(200)
+  expect(Math.abs(made.length - recording.duration)).toBeLessThan(200)
   const [before, after, second] = made.seen
   expect([before!.middle > 200, before!.corner > 200]).toEqual([true, true])
   expect([after!.middle < 60, after!.corner > 200]).toEqual([true, true])
   expect([second!.middle < 60, second!.corner < 60]).toEqual([true, true])
+})
+
+test('a talk with the camera is exported with the picture in its corner', async ({ page }) => {
+  await dropFile(page, 'Talk.glad', gladBytes(deck()), GLAD_MIME)
+  const frame = await editor(page, 'slides')
+  await openDialog(frame)
+  await frame.locator('[data-talk-camera]').check({ force: true })
+  await expect(frame.locator('[data-talk-preview]')).toBeVisible()
+  await record(page, frame)
+  await expect(frame.locator('[data-talk-look]')).toBeVisible()
+  const file = await exportVideo(page, frame)
+  await expect(frame.getByRole('dialog', { name: 'Export' })).toHaveCount(0)
+  const { recording } = await saveTalk(page)
+  expect(recording.camera!.clips).toHaveLength(2)
+  const [, second] = recording.camera!.clips
+  const grey = (n: number) => n > 90 && n < 170
+  const made = await look(page, file, [second!.at - 300, second!.at + 700])
+  expect(made.seen.map((at) => grey(at.camera))).toEqual([true, true])
+  expect(made.seen.map((at) => grey(at.corner))).toEqual([false, false])
 })

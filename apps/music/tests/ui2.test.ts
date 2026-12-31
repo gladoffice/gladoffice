@@ -518,6 +518,18 @@ describe('music accompaniment styles', () => {
     await ui.handle.undo!()
     await ui.handle.undo!()
     expect(await ui.saved()).toEqual(before)
+    // offered only where the section has something of its own
+    const labels = () => entries(combo(en.accompanimentStyle)).map((o) => o.label)
+    expect(labels()).not.toContain(en.likeWholeSong)
+    ui.choose(combo(en.accompanimentStyle), 'rock')
+    expect(labels()).toContain(en.likeWholeSong)
+    ui.choose(combo(en.accompanimentStyle), 'inherit')
+    expect(await ui.saved()).toEqual(before)
+    await ui.handle.undo!()
+    saved = await ui.saved()
+    expect((chorus().patterns!.bass as { hits: unknown[] }).hits).toHaveLength(8)
+    await ui.handle.undo!()
+    expect(await ui.saved()).toEqual(before)
     ui.handle.dispose()
   })
 

@@ -107,6 +107,7 @@ const usesMinor1 = (el: unknown, depth = 0): boolean =>
   depth <= 64 &&
   (el.diagram !== undefined ||
     el.diagramParts !== undefined ||
+    (isObject(el.connector) && el.connector.bend !== undefined) ||
     [el.animation, ...(Array.isArray(el.animations) ? el.animations : [])].some(
       (animation) => isObject(animation) && animation.pptxPreset !== undefined,
     ) ||
@@ -121,6 +122,7 @@ const pageUsesMinor1 = (page: unknown): boolean =>
   isObject(page) &&
   (page.fold !== undefined ||
     page.timeline !== undefined ||
+    page.hidesGraphics !== undefined ||
     (Array.isArray(page.elements) && page.elements.some((el) => usesMinor1(el))) ||
     flyThroughUsesMinor1(page.flyThrough))
 

@@ -8,9 +8,12 @@ import { XMLParser } from 'fast-xml-parser'
 import {
   MAX_DIAGRAM_LEVEL,
   MAX_DIAGRAM_NODES,
+  isGraphLayout,
   normalizeDiagram,
+  OFFICE_LAYOUTS,
   type Diagram,
   type DiagramLayout,
+  type DiagramNode,
 } from './model'
 import { diagramDrawing, type DrawnShape } from './drawing'
 
@@ -27,11 +30,56 @@ const LAYOUT_IDS: Record<DiagramLayout, string> = {
   'basic-matrix': 'matrix3',
   'basic-venn': 'venn1',
   radial: 'radial1',
+  // Office has none of these: what it lays the outline out as (docs/spec/diagrams.md, Files)
+  'mind-map': 'hierarchy2',
+  'flowchart-down': 'process2',
+  'flowchart-right': 'process1',
 }
 
 const LAYOUTS: Record<string, DiagramLayout> = {
-  ...Object.fromEntries(Object.entries(LAYOUT_IDS).map(([ours, id]) => [id, ours])),
+  ...Object.fromEntries(OFFICE_LAYOUTS.map((ours) => [LAYOUT_IDS[ours], ours])),
   hierarchy1: 'org-chart',
+}
+
+/** what the outline of a mind map or flowchart holds beside Office's, as JSON in an extension of
+ * the data part; nodes by their point's modelId */
+interface GraphData {
+  layout: DiagramLayout
+  nodes: Record<string, Pick<DiagramNode, 'kind' | 'label' | 'links'>>
+}
+const GRAPH_EXT = 'https://gladoffice.com/diagram'
+
+function graphExtXml({ layout, nodes }: Diagram, idOf: (index: number) => string): string {
+  if (!isGraphLayout(layout) && !nodes.some((n) => n.kind || n.label || n.links)) return ''
+  const point = new Map(nodes.map((n, i) => [n.id, idOf(i)]))
+  const data: GraphData = { layout, nodes: {} }
+  for (const { id, kind, label, links } of nodes)
+    if (kind || label || links)
+      data.nodes[point.get(id)!] = {
+        kind,
+        label,
+        links: links?.map((l) => ({ ...l, to: point.get(l.to)! })),
+      }
+  return `<a:ext uri="${GRAPH_EXT}"><glad:diagram xmlns:glad="${GRAPH_EXT}">${escapeText(JSON.stringify(data))}</glad:diagram></a:ext>`
+}
+
+/** the extension's data, when the part still has the layout it was written with */
+function graphData(model: Record<string, unknown>, layoutId: string): GraphData | undefined {
+  const exts = (model['dgm:extLst'] as Record<string, unknown> | undefined)?.['a:ext']
+  const ours = list(exts).find((e) => e['@_uri'] === GRAPH_EXT)?.['glad:diagram']
+  const text = (ours as { '#text'?: unknown } | undefined)?.['#text']
+  if (typeof text !== 'string') return undefined
+  try {
+    const data = JSON.parse(text) as GraphData
+    return Object.hasOwn(LAYOUT_IDS, data.layout) &&
+      LAYOUT_IDS[data.layout] === layoutId &&
+      data.nodes &&
+      typeof data.nodes === 'object'
+      ? data
+      : undefined
+  } catch {
+    return undefined
+  }
 }
 
 // as the engine reads text: spaces at a run's ends matter, and "2026" stays a string
@@ -88,14 +136,16 @@ export function diagramFromData(
   layoutId: string | undefined,
   picture: (relId: string) => string | undefined = () => undefined,
 ): Diagram | null {
-  const layout = layoutId && Object.hasOwn(LAYOUTS, layoutId) ? LAYOUTS[layoutId] : undefined
-  if (!layout) return null
   let model: Record<string, unknown> | undefined
   try {
     model = parser.parse(asRuns(xml))?.['dgm:dataModel']
   } catch {
     return null
   }
+  const graph = model && layoutId ? graphData(model, layoutId) : undefined
+  const layout =
+    graph?.layout ?? (layoutId && Object.hasOwn(LAYOUTS, layoutId) ? LAYOUTS[layoutId] : undefined)
+  if (!layout) return null
   const pts = list((model?.['dgm:ptLst'] as Record<string, unknown> | undefined)?.['dgm:pt'])
   const doc = pts.find((p) => p['@_type'] === 'doc')?.['@_modelId']
   // a point's type defaults to node
@@ -123,12 +173,12 @@ export function diagramFromData(
     if (embed && nodes.has(owner) && !embeds.has(owner)) embeds.set(owner, embed)
   }
   const out: Diagram['nodes'] = []
-  const seen = new Set<string>()
+  /** a point's node id */
+  const seen = new Map<string, string>()
   let fits = true
   const walk = (id: string, level: number) => {
     for (const k of (children.get(id) ?? []).sort((a, b) => a.ord - b.ord)) {
       if (seen.has(k.id)) continue
-      seen.add(k.id)
       if (level > MAX_DIAGRAM_LEVEL || out.length >= MAX_DIAGRAM_NODES) {
         fits = false
         return
@@ -136,8 +186,9 @@ export function diagramFromData(
       const embed = embeds.get(k.id)
       const src = embed ? picture(embed) : undefined
       if (embed && !src) fits = false
+      seen.set(k.id, `n${out.length + 1}`)
       out.push({
-        id: `n${out.length + 1}`,
+        id: seen.get(k.id)!,
         text: textOf(nodes.get(k.id)!),
         level,
         ...(src ? { picture: src } : {}),
@@ -146,6 +197,18 @@ export function diagramFromData(
     }
   }
   if (doc !== undefined) walk(String(doc), 0)
+  const node = new Map(out.map((n) => [n.id, n]))
+  if (graph)
+    for (const [point, id] of seen) {
+      const more = Object.hasOwn(graph.nodes, point) ? graph.nodes[point] : undefined
+      if (!more || typeof more !== 'object') continue
+      const links = Array.isArray(more.links) ? more.links : undefined
+      Object.assign(node.get(id)!, {
+        kind: more.kind,
+        label: more.label,
+        links: links?.map((l) => ({ ...l, to: seen.get(String(l?.to)) })),
+      })
+    }
   return fits && out.length ? normalizeDiagram({ layout, nodes: out }) : null
 }
 
@@ -233,7 +296,7 @@ export function dataModelXml(
   return (
     `${HEAD}<dgm:dataModel xmlns:dgm="${DGM_NS}" xmlns:a="${A}" xmlns:r="${R}">` +
     `<dgm:ptLst>${pts.join('')}</dgm:ptLst><dgm:cxnLst>${cxns.join('')}</dgm:cxnLst><dgm:bg/><dgm:whole/>` +
-    `<dgm:extLst><a:ext uri="http://schemas.microsoft.com/office/drawing/2008/diagram"><dsp:dataModelExt xmlns:dsp="${DSP_NS}" relId="${drawingRel}" minVer="http://schemas.openxmlformats.org/drawingml/2006/diagram"/></a:ext></dgm:extLst>` +
+    `<dgm:extLst><a:ext uri="http://schemas.microsoft.com/office/drawing/2008/diagram"><dsp:dataModelExt xmlns:dsp="${DSP_NS}" relId="${drawingRel}" minVer="http://schemas.openxmlformats.org/drawingml/2006/diagram"/></a:ext>${graphExtXml(diagram, (i) => smartArtGuid(n, 4 * i + 1))}</dgm:extLst>` +
     '</dgm:dataModel>'
   )
 }
@@ -295,7 +358,7 @@ export function drawingShapesXml(
     const ln = s.lnHex
       ? `<a:ln w="${emu(s.lnWPx ?? 1)}"><a:solidFill><a:srgbClr val="${s.lnHex}"/></a:solidFill></a:ln>`
       : '<a:ln><a:noFill/></a:ln>'
-    const algn = s.align === 'left' ? 'l' : 'ctr'
+    const algn = s.align === 'left' ? 'l' : s.align === 'right' ? 'r' : 'ctr'
     const size = Math.round((s.fontSizePt ?? 12) * 100)
     const body = s.texts
       ? `<dsp:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="${s.align === 'left' ? 't' : 'ctr'}"/><a:lstStyle/>${s.texts

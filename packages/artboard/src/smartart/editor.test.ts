@@ -6,7 +6,7 @@ import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import type { GroupElement, TextElement } from '../types'
 import { canApplyAction, type DiagramAction } from '@gladoffice/diagram-core'
 import { smartArt } from './smartart'
-import { diagramOf } from './edit'
+import { diagramOf } from './find'
 import { editSmartArt } from './panel'
 
 const group = () => editor.doc.pages[0]!.elements[0] as GroupElement

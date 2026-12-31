@@ -16,6 +16,9 @@
  * - A reference past the sheet's grid (Univer sizes it to the data) is a reference, as anywhere in
  *   Excel's 1,048,576 x 16,384 cells; Univer answered #NAME?.
  * - SEARCH reads the wildcards `?`, `*` and `~`; Univer searched for the characters.
+ * - ROWS and COLUMNS count all of a whole column or row; Univer counted the grid's.
+ * - SUMPRODUCT of areas that differ in rows or columns is #VALUE!; Univer refused only both.
+ * - VALUE reads a number in brackets as negative.
  * - CONVERT of a temperature is not rounded to two decimals.
  * - HYPERLINK keeps a number or logical friendly name as that value; MIRR at a rate of -100 % is
  *   #DIV/0!, not NaN. */
@@ -343,6 +346,54 @@ class WildcardSearch extends builtin(functionText, 'SEARCH') {
   }
 }
 
+/** ROWS or COLUMNS: a whole column has every row of a sheet, however few the grid holds. */
+const lineCount = (name: 'ROWS' | 'COLUMNS'): BaseFunction => {
+  const count = new (class extends builtin(functionLookup, name) {
+    override calculate(of: BaseValueObject): BaseValueObject {
+      if (!of.isReferenceObject?.()) return super.calculate(of) as BaseValueObject
+      const reference = of as unknown as BaseReferenceObject
+      const { startRow, startColumn } = reference.getRangeData()
+      const lines =
+        name === 'ROWS'
+          ? Number.isNaN(startRow)
+            ? LAST_ROW + 1
+            : reference.getRowCount()
+          : Number.isNaN(startColumn)
+            ? LAST_COLUMN + 1
+            : reference.getColumnCount()
+      return NumberValueObject.create(lines)
+    }
+  })(name)
+  count.needsReferenceObject = true
+  return count
+}
+
+class SumproductOfEqualShapes extends builtin(functionMath, 'SUMPRODUCT') {
+  override calculate(...args: BaseValueObject[]): BaseValueObject {
+    const arrays = args.filter((arg) => arg.isArray()) as ArrayValueObject[]
+    const odd = arrays.some(
+      (array) =>
+        array.getRowCount() !== arrays[0]!.getRowCount() ||
+        array.getColumnCount() !== arrays[0]!.getColumnCount(),
+    )
+    return odd && !args.some((arg) => arg.isError())
+      ? ErrorValueObject.create(ErrorType.VALUE)
+      : (super.calculate(...args) as BaseValueObject)
+  }
+}
+
+class ValueInBrackets extends builtin(functionText, 'VALUE') {
+  override calculate(text: BaseValueObject): BaseValueObject {
+    return elementwise([text], (one) => {
+      const inner =
+        one.isString() && /^\s*\(([^()+-]*\d[^()+-]*)\)\s*$/.exec(String(one.getValue()))
+      if (!inner) return super.calculate(one) as BaseValueObject
+      const amount = super.calculate(StringValueObject.create(inner[1]!)) as BaseValueObject
+      return amount.isNumber() ? NumberValueObject.create(-amount.getValue()) : amount
+    })
+  }
+}
+
 /** Where water freezes on each scale, and its steps in one degree Celsius. */
 const TEMPERATURES = new Map<string, readonly [zero: number, steps: number]>([
   ...['C', 'cel'].map((unit) => [unit, [0, 1]] as const),
@@ -504,6 +555,10 @@ export function installFormulaExcelFixes(
     sampleStatistic(functionCompatibility, 'STDEV'),
     new WildcardSearch('SEARCH'),
     new ExactConvert('CONVERT'),
+    lineCount('ROWS'),
+    lineCount('COLUMNS'),
+    new SumproductOfEqualShapes('SUMPRODUCT'),
+    new ValueInBrackets('VALUE'),
     new TypedHyperlink('HYPERLINK'),
     new MirrWithoutNaN('MIRR'),
     new SortOfCopy('SORT'),

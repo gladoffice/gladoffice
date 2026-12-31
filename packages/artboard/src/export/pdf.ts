@@ -7,6 +7,7 @@ import { pageHeight, pxPerInch } from '../utils/pages'
 import { pdfFonts } from '../fonts/pdf-faces'
 import { pictureFonts } from '@gladoffice/fonts/picture'
 import { pageShot } from '../fly-through/shot'
+import { safeLinkUrl } from '../utils/links'
 import { shownPages } from './print'
 import { foldLayout } from '../fold/fold'
 import { addPrintMarks, MARGIN_PT } from './pdf-marks'
@@ -175,7 +176,7 @@ function linkBoxes(node: HTMLElement) {
   const linked = node.querySelectorAll<HTMLElement>('[data-link-url],[data-link-page]')
   return [...linked].flatMap((el) => {
     const { linkUrl: url, linkPage: page } = el.dataset
-    if (!page && !/^(https?:|mailto:)/i.test(url ?? '')) return []
+    if (!page && !safeLinkUrl(url)) return []
     // words may run over several lines
     const boxes = el.dataset.elId ? [el.getBoundingClientRect()] : [...el.getClientRects()]
     return boxes.map((box) => ({

@@ -2,11 +2,11 @@
 // Modified by GladOffice.
 // Reading workbook metadata, pivots, notes and names, and diffing cells into a sheet plan and style edits (xlsx-dsl.ts).
 import {
+  formatAddress,
   parseAddress,
   parseRange,
-  type RangeBounds,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import type { WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
+import type { ChangePlan, WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type {
   CellFormatPatch,
   FillPatch,
@@ -25,7 +25,14 @@ import {
   parseRelationships,
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { columnsOf } from '@gladoffice/xlsx-gateway/glad/filter-parts'
+import {
+  sourceArea,
+  sourceColumns,
+  usedSourceFields,
+} from '@gladoffice/xlsx-gateway/glad/pivot-fields'
+import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { pivotBlock } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import {
   pivotCacheReadsFromTable,
@@ -33,6 +40,7 @@ import {
 } from '@gladoffice/xlsx-gateway/glad/pivot-sources'
 import { sheetChild } from '@gladoffice/xlsx-gateway/glad/sheet-children'
 import { spillsDynamicArray } from '@gladoffice/xlsx-gateway/glad/spill-rule'
+import { partsNamedBy } from '@gladoffice/xlsx-gateway/glad/save-parts'
 import { workbookParts } from '@gladoffice/xlsx-gateway/glad/workbook-parts'
 import { resolveRelTarget } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 import type { DefinedNameEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-defined-names'
@@ -41,6 +49,8 @@ import { parseLegacyComments } from '@gladoffice/xlsx-gateway/gateway/xlsx-threa
 import type { WorkbookStyleEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 import { sheetOpDiagnostic } from '@gladoffice/sheets-core/op-catalog'
 import { closestField } from '@gladoffice/platform/op-catalog'
+import { shiftBounds, shiftsAfter, type BatchOp } from './xlsx-batch-order'
+import type { PivotOnSheet } from './xlsx-gateway-payloads'
 import type { FileTable, SheetFileState, SheetTabOps, WorkbookFileState } from './xlsx-gateway-ops'
 
 interface WorkbookMeta extends WorkbookFileState {
@@ -70,9 +80,9 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
   const states = new Map<string, SheetFileState>()
   const tables: FileTable[] = []
   const caches = await Promise.all(
-    (await entries.paths())
-      .filter((path) => /\/pivotCacheDefinition[^/]*\.xml$/i.test(path))
-      .map((path) => entries.readText(path)),
+    [...(await partsNamedBy(entries, 'pivotCacheDefinition'))].map((path) =>
+      entries.readText(path),
+    ),
   )
   for (const sheet of sheets) {
     if (!sheet.path) continue
@@ -208,23 +218,54 @@ async function readTables(
 
 /** Name and output area of every pivot table anchored on the worksheet. */
 
-async function readPivots(
-  file: PartFile,
-  sheetPath: string,
-): Promise<{ name: string; range: RangeBounds }[]> {
+async function readPivots(file: PartFile, sheetPath: string): Promise<PivotOnSheet[]> {
   const relsPath = sheetPath.replace(/([^/]+)$/, '_rels/$1.rels')
   const rels = await file(relsPath)
   if (!rels) return []
-  const out: { name: string; range: RangeBounds }[] = []
+  const out: PivotOnSheet[] = []
   for (const rel of parseRelationships(rels)) {
     if (!/\/pivotTable$/.test(rel.type) || rel.external) continue
-    const xml = await file(resolveRelTarget(sheetPath, rel.target))
+    const path = resolveRelTarget(sheetPath, rel.target)
+    const xml = await file(path)
     if (!xml) continue
     const name = /<pivotTableDefinition\b[^>]*\bname="([^"]*)"/.exec(xml)?.[1]
     const ref = /<location\b[^>]*\bref="([^"]+)"/.exec(xml)?.[1]
-    if (name && ref) out.push({ name: unescapeXml(name), range: pivotBlock(ref, xml) })
+    if (name && ref)
+      out.push({
+        name: unescapeXml(name),
+        range: pivotBlock(ref, xml),
+        source: await readPivotSource(file, path, xml),
+      })
   }
   return out
+}
+
+async function readPivotSource(
+  file: PartFile,
+  path: string,
+  xml: string,
+): Promise<PivotOnSheet['source']> {
+  const rels = await file(path.replace(/([^/]+)$/, '_rels/$1.rels'))
+  const cache = parseRelationships(rels ?? '').find(({ type }) =>
+    type.endsWith('/pivotCacheDefinition'),
+  )
+  const cacheXml = cache && (await file(resolveRelTarget(path, cache.target)))
+  if (!cacheXml) return undefined
+  try {
+    const definition = parsePivotDefinition(xml, cacheXml)
+    return {
+      sheet: definition.sourceSheet,
+      ref: definition.sourceRef,
+      table: definition.sourceName,
+      fields: definition.fields.flatMap(({ name, formula }) =>
+        formula === undefined ? [name] : [],
+      ),
+      used: usedSourceFields(definition),
+    }
+  } catch {
+    // the save says what it cannot do with such a PivotTable
+    return undefined
+  }
 }
 
 async function readAnnotations(file: PartFile, sheetPath: string, xml: string | undefined) {
@@ -479,4 +520,62 @@ export function enumGuess(err: unknown, op: unknown): string | undefined {
     if (typeof value === 'string') return closestField(value, issue.values.map(String))
   }
   return undefined
+}
+
+/** Why `plan` cannot follow a picture that an earlier op places in a cell: the save puts pictures in
+ *  after the contents. */
+export function pictureCovered(
+  before: readonly Record<string, unknown>[],
+  plan: ChangePlan,
+): string | undefined {
+  const placed = before.find(
+    (op) =>
+      op.op === 'addImage' &&
+      op.placement === 'inCell' &&
+      plan.cellChanges.some(
+        ({ sheetId, address }) =>
+          sheetId === op.sheetId && address === areaText(parseRange(String(op.anchorCell))),
+      ),
+  )
+  return (
+    placed &&
+    `it writes into ${String(placed.anchorCell)}, where an earlier addImage of this batch places a picture; leave one of them out`
+  )
+}
+
+/** Which PivotTables use a column that `op` deletes, where the batch's earlier ops left it. */
+export function usedByPivots(
+  meta: WorkbookMeta,
+  before: readonly BatchOp[],
+  op: BatchOp,
+  names: Readonly<Record<string, string>>,
+  file: WorkbookSnapshot,
+): string | undefined {
+  const name = names[String(op.sheetId)]?.toLowerCase()
+  const cells = file.sheets.find((sheet) => sheet.name.toLowerCase() === name)?.cells ?? {}
+  const { start, delta } = shiftsAfter([op], -1, op.sheetId)[0]!
+  const earlier = shiftsAfter(before, -1, op.sheetId)
+  const lost = [...meta.sheets.values()].flatMap(({ pivots }) =>
+    pivots.flatMap(({ name: pivot, source }) => {
+      if (!source) return []
+      const table = meta.tables.find(
+        (one) => one.name.toLowerCase() === source.table?.toLowerCase(),
+      )
+      if ((table?.sheetName ?? source.sheet).toLowerCase() !== name) return []
+      const area = table?.area ?? sourceArea(source.ref)
+      const header = Array.from(
+        { length: area.endColumn - area.startColumn + 1 },
+        (_, at) => cells[formatAddress(area.startRow, area.startColumn + at)]?.value,
+      )
+      const fields = sourceColumns(source.fields, header).flatMap((column, number) => {
+        if (column === null || !source.used.has(number)) return []
+        const field = source.fields[number]!
+        const at = area.startColumn + column
+        const now = shiftBounds({ ...area, startColumn: at, endColumn: at }, earlier)
+        return now && now.startColumn >= start && now.startColumn < start - delta ? [field] : []
+      })
+      return fields.length > 0 ? [`PivotTable "${pivot}" uses ${fields.join(', ')}`] : []
+    }),
+  )
+  return lost.length > 0 ? lost.join('; ') : undefined
 }

@@ -121,7 +121,7 @@ interface PdfPageVariant {
 /// process turns it into a PDF via a hidden window.
 export interface WorkbookExportPdfRequest extends Pick<
   WorkbookPagePrintSettings,
-  'horizontalCentered' | 'verticalCentered' | 'overThenDown'
+  'horizontalCentered' | 'verticalCentered' | 'overThenDown' | 'firstPageNumber'
 > {
   fileName: string
   html: string

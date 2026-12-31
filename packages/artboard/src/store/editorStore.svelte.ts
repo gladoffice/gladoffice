@@ -36,6 +36,7 @@ import { copiedSlides, copySlides, dropCopiedSlides, pastedPages } from './slide
 import { copiedElements, copyElements, wordsOf } from './shared-copy'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { recordHandEdit } from '../utils/custom'
+import { followShapes } from '../utils/shape-text'
 import { findContainer, findElement, pageHeight, replacePage } from '../utils/pages'
 import { absoluteCommands, commandsPath, moveVertex } from '../utils/pathCommands'
 import { shapeGeometry } from '../data/shapes'
@@ -48,6 +49,7 @@ import {
   removeSection as removeSectionFrom,
 } from '../sections/sections'
 import { connectorsToRoute, routeConnectors } from '../utils/connectors'
+import { diagramNode } from '../smartart/find'
 import {
   redesignDocument,
   resetDesignDocument,
@@ -202,15 +204,14 @@ class EditorStore extends Steps {
     // a website's generated pages change only through the store (website-app.md)
     const kept = this.standard.guard(this.doc, next)
     if (!kept || (next = kept) === this.doc) return
-    // auto layout: the stored geometry is the layout at the document's width, kept in the
-    // same step as the change (docs/spec/auto-layout.md, Principles 1)
-    // every page the change touched, not only the one on show (an AI edit of page 3)
+    // auto layout: every page changed keeps the layout at its width (auto-layout.md, Principles 1)
     const before = new Map(this.doc.pages.map((page) => [page.id, page]))
     next.pages.forEach((page, index) => {
       if (index === this.pageIndex || before.get(page.id) !== page) next = relaidOut(next, index)
     })
-    // music that ended with the video follows its new length (docs/spec/video.md, 3, V-N5)
+    // a video's last music follows its length (video.md, 3, V-N5), a shape's text its shape
     if (isVideo(next) && !opts.settled) next = followVideoEnd(this.doc, next)
+    if (!opts.settled) next = followShapes(this.doc, next)
     // a change the relayout undid (a measured text height below the box's minimum height)
     // is no change: a new document would redraw the canvas, which measures again, forever
     if (sameTree(next, this.doc)) return
@@ -1179,7 +1180,7 @@ class EditorStore extends Steps {
 
   /** Hide background graphics: the shapes a PowerPoint master or layout drew */
   setBackgroundGraphicsHidden(hidden: boolean) {
-    this.#mutate((d) => hideBackgroundGraphics(d.pages[this.pageIndex]!, hidden))
+    this.#mutate((d) => hideBackgroundGraphics(d, d.pages[this.pageIndex]!, hidden))
   }
 
   /** The page's background music, replacing any it had, as one undo step (Background music) */
@@ -1193,14 +1194,14 @@ class EditorStore extends Steps {
 
   /** Reset background: white, no picture, background graphics shown */
   resetPageBackground() {
-    this.#mutate((d) => resetBackground(d.pages[this.pageIndex]!))
+    this.#mutate((d) => resetBackground(d, d.pages[this.pageIndex]!))
   }
 
   /** Apply to all: every page gets this page's background, picture and graphics setting */
   applyBackgroundToAll() {
     this.#mutate((d) => {
       const from = d.pages[this.pageIndex]!
-      for (const page of d.pages) copyBackground(from, page)
+      for (const page of d.pages) copyBackground(d, from, page)
     })
   }
 
@@ -1307,8 +1308,7 @@ class EditorStore extends Steps {
 
   // ───────────────────────── modes
 
-  /** text edit session = one undo step; empty text deletes the element, except a
-   *  placeholder, which shows its prompt again */
+  /** text edit session = one undo step; empty text deletes the element, never a placeholder */
   startTextEdit(id: string) {
     // a calculated result's text is its formula's value, never typed
     if (id === this.editingTextId || isResult(findElement(this.page, id))) return
@@ -1324,14 +1324,14 @@ class EditorStore extends Steps {
   stopTextEdit() {
     const id = this.editingTextId
     if (!id) return
-    this.editingTextId = null
-    this.textSelection = null
+    this.editingTextId = this.textSelection = null
     this.clearTextHistory()
     const el = findElement(this.page, id)
     const start = this.gestureStart?.pages[this.pageIndex]
     // a text made for this edit (a shape's) and left empty: the page as it was, no undo step
     if (el?.type === 'text' && !el.text.trim() && start && !findElement(start, id)) this.takeBack()
-    if (el?.type === 'text' && !el.placeholder && !el.text.trim()) this.deleteElements([id])
+    else if (!diagramNode.leftText?.(id) && el?.type === 'text' && !el.placeholder)
+      if (!el.text.trim()) this.deleteElements([id])
     this.endGesture()
   }
 

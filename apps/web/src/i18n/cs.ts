@@ -456,7 +456,6 @@ export default {
   importAnimations: 'Animace',
   importSlides: 'Přechody a nastavení snímků',
   importObjects: 'Grafy (nyní obrázky) a nepodporované objekty',
-  importComments: 'Komentáře ve vláknech (zůstávají v souboru, nezobrazují se)',
   agentDock: 'Asistent AI',
   agentDockOpen: 'Otevřít asistenta AI',
   agentDockClose: 'Zavřít asistenta AI',
@@ -819,6 +818,8 @@ export default {
   versionHistory: 'Historie verzí',
   versionHistoryMenu: 'Historie verzí…',
   openFolderMenu: 'Otevřít složku…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'Zatím žádné verze. Při každém uložení tohoto dokumentu se na tomto zařízení uchová jedna verze.',
   versionPreview: 'Náhled',

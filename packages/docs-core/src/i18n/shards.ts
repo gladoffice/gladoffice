@@ -3,11 +3,12 @@ import type { Lang } from '@gladoffice/i18n'
 
 /**
  * The Docs dictionary shards that load on demand (docs/spec/editors.md, Docs, First
- * open): `ai/`, `app/` and `ribbon/` hold one file per language, each exporting one
- * object named after its language (zh-TW as zhTW). A file is its own chunk, shared by
- * the editor and the shell's agent dock.
+ * open): each folder holds one file per language, exporting one object named after its
+ * language (zh-TW as zhTW). `ai/` and `app/` are a chunk per file, shared by the editor and
+ * the shell's agent dock; `editor/` and `table/` travel in their language's `ribbon/` chunk
+ * (apps/web/config/shared-helpers.ts, docsRibbonLocale).
  */
-export type ShardKind = 'ai' | 'app' | 'ribbon'
+export type ShardKind = 'ai' | 'app' | 'ribbon' | 'editor' | 'table'
 export type Dictionary = Record<string, string>
 
 export async function loadShard(kind: ShardKind, lang: Lang): Promise<Dictionary> {
@@ -15,6 +16,10 @@ export async function loadShard(kind: ShardKind, lang: Lang): Promise<Dictionary
     ? import(`./ai/${lang}.ts`)
     : kind === 'app'
       ? import(`./app/${lang}.ts`)
-      : import(`./ribbon/${lang}.ts`))) as Record<string, Dictionary>
+      : kind === 'ribbon'
+        ? import(`./ribbon/${lang}.ts`)
+        : kind === 'editor'
+          ? import(`./editor/${lang}.ts`)
+          : import(`./table/${lang}.ts`))) as Record<string, Dictionary>
   return Object.values(module)[0] ?? {}
 }

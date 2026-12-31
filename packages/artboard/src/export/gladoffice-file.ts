@@ -6,6 +6,7 @@ import { isPoster } from './glad-unknown'
 import { sanitizeLayout } from '../layout/sanitize'
 import { sanitizeForm, sanitizeResult } from '../form/glad'
 import { safeImageSrc } from './safe-image-src'
+import { validConnector } from './glad-connector'
 import {
   ICON_LIBRARIES,
   ICON_WEIGHTS,
@@ -251,32 +252,6 @@ const PATH = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]+$/
  * shape gets the map's length (map-element.md, 3)
  */
 const PATH_MAX = 500_000
-
-/** a connector from a file: its kind, flags and glued ends, nothing else */
-function validConnector(c: unknown): boolean {
-  if (!c || typeof c !== 'object') return false
-  const o = c as Record<string, unknown>
-  const end = (e: unknown) => {
-    if (e === undefined) return true
-    const v = e as { id?: unknown; site?: unknown } | null
-    return (
-      !!v &&
-      typeof v.id === 'string' &&
-      Number.isInteger(v.site) &&
-      (v.site as number) >= 0 &&
-      (v.site as number) < 64
-    )
-  }
-  const flag = (v: unknown) => v === undefined || typeof v === 'boolean'
-  return (
-    ['straight', 'elbow', 'curved'].includes(o.kind as string) &&
-    flag(o.vertical) &&
-    flag(o.flipH) &&
-    flag(o.flipV) &&
-    end(o.start) &&
-    end(o.end)
-  )
-}
 
 /** a page link's transition (docs/spec/motion.md, 9.20): a known one, its time and options */
 function validLinkTransition(link: Record<string, unknown>): boolean {
@@ -887,7 +862,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
     if (!validFill(p.background)) p.background = '#ffffff'
     if (outside(p.height, 50, LIMITS.pageHeight)) delete p.height
     for (const key of ['name', 'notes', 'layout']) if (typeof p[key] !== 'string') delete p[key]
-    if (p.hidden !== undefined && typeof p.hidden !== 'boolean') delete p.hidden
+    for (const key of ['hidden', 'hidesGraphics']) if (p[key] !== !!p[key]) delete p[key]
     if (p.role !== undefined && !isCatalogName(p.role)) delete p.role
     if (p.fold !== undefined && foldProblem(p.fold)) delete p.fold
     sanitizeCustom(p)

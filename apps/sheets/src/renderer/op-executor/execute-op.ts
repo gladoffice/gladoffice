@@ -62,6 +62,7 @@ import { inOneStep } from '../undo-batch'
 import { lazyGateFailure, editPivotTarget } from '../plan-operations'
 import { commandLines } from '../line-moves'
 import { tableLinesFailure } from '../sheet-gates'
+import { lostPivotFields } from '../sheet-pivots'
 import {
   absRangeRef,
   queueSparklineInstall,
@@ -170,6 +171,18 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
           }),
         )
       : null)
+  if (op.op === 'delete_cols' && !run.userFacing) {
+    // a person is asked instead (command-gates.ts)
+    const at = columnIndex(op.column)
+    const lost = lostPivotFields(runtime, state, op.sheetId, [
+      { axis: 'column', at, count: op.count },
+    ])
+    if (lost.length > 0)
+      throw new Error(
+        `delete_cols: ${lost.map(({ pivot, fields }) => `PivotTable "${pivot}" uses ${fields.join(', ')}`).join('; ')}. ` +
+          'Take the field out with edit_pivot first, or delete the PivotTable.',
+      )
+  }
   if (gate) throw new Error(run.userFacing && gate.messageKey ? t(gate.messageKey) : gate.reason)
   if (op.op === 'duplicate_sheet' || op.op === 'delete_sheet') {
     const change = () => {

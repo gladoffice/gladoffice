@@ -6,6 +6,7 @@
   import { t } from '../../i18n'
   import { resolveKind } from '../../export/html/kind'
   import { isVideo } from '../../video/model'
+  import { hidesGraphics } from '../../masters/masters'
   import type { BackgroundImage } from '../../types'
   import { naturalTile, PICTURE_TYPES, setBackgroundPicture } from '../picture'
   import { getEditorConfig } from '../config'
@@ -22,7 +23,7 @@
    * graphics, reset and apply to all. The colour itself is the swatch beside it.
    */
   const image = $derived(editor.page.backgroundImage)
-  const masters = $derived(editor.page.elements.filter((e) => e.master))
+  const hides = $derived(hidesGraphics(editor.page))
   const deck = $derived(resolveKind(editor.doc) === 'deck')
   let input = $state<HTMLInputElement>()
   /** the host's image library, opened to set this background (docs/spec/libraries.md, 5) */
@@ -123,12 +124,12 @@
       })}
   />
 
-  {#if deck && masters.length}
+  {#if deck && (hides || editor.page.elements.some((e) => e.master))}
     <label class="label">
       {t('Hide background graphics')}
       <Switch
         label={t('Hide background graphics')}
-        on={masters.every((e) => e.hidden)}
+        on={hides}
         onChange={(hide) => editor.setBackgroundGraphicsHidden(hide)}
       />
     </label>

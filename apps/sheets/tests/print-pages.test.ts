@@ -5,11 +5,8 @@
 import { FontCache } from '@univerjs/engine-render'
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import {
-  buildSheetPrintPayload,
-  paperInches,
-  type PrintWorksheet,
-} from '../src/renderer/print-html'
+import { buildSheetPrintPayload, type PrintWorksheet } from '../src/renderer/print-html'
+import { paperInches } from '../src/renderer/print-paper'
 import { countPages, pageStarts } from '../src/renderer/print-scale'
 import { resolveEffectivePageSetup, type EffectivePageSetup } from '../src/renderer/print-settings'
 import {
@@ -83,7 +80,12 @@ function measure(area: HTMLElement): AreaMetrics {
     Number(/height:([\d.]+)pt/.exec(row.getAttribute('style') ?? '')?.[1] ?? 0) * PT
   const table = area.querySelector('table')!
   let top = 0
-  for (const row of Array.from(table.tHead?.rows ?? [])) top += height(row)
+  let stripPx: number | undefined
+  for (const row of Array.from(table.tHead?.rows ?? [])) {
+    if (row.hasAttribute('data-title-row')) stripPx ??= top
+    // the strip of column letters states no height
+    top += height(row) || 14 * PT
+  }
   const headPx = top
   const rows = Array.from(table.tBodies[0]?.rows ?? []).map((row) => {
     const box = { top, height: height(row) }
@@ -95,7 +97,7 @@ function measure(area: HTMLElement): AreaMetrics {
     const pt = (name: string) => Number(new RegExp(`${name}:\\s*([\\d.]+)pt`).exec(style)?.[1] ?? 0)
     return { top: pt('top') * PT, height: pt('height') * PT }
   })
-  return { headPx, rows, visuals }
+  return { headPx, stripPx: stripPx ?? headPx, rows, visuals }
 }
 
 function pages(html: string): HTMLElement[] {
@@ -158,6 +160,44 @@ describe('buildPrintPages', () => {
     expect(printed[2]!.textContent).toContain('R100C1')
   })
 
+  it('title rows below the first row stay in their place and repeat on the pages after them', () => {
+    const { pages: printed } = render(100, { printTitles: '3:4', printHeadings: true })
+    const texts = printed.map((page) =>
+      Array.from(page.querySelectorAll('tr'), (row) => /R\d+C1/.exec(row.textContent!)?.[0] ?? ''),
+    )
+    expect(texts[0]!.slice(0, 6)).toEqual(['', 'R1C1', 'R2C1', 'R3C1', 'R4C1', 'R5C1'])
+    // (978 - 18.67) / 20 = 47 rows, then two of them are the titles
+    expect(texts[0]).toHaveLength(48)
+    expect(texts[1]!.slice(0, 4)).toEqual(['', 'R3C1', 'R4C1', 'R48C1'])
+    expect(texts[1]).toHaveLength(48)
+    expect(texts.flat()).toContain('R100C1')
+  })
+
+  it('pages before the title rows and an area that ends above them have none', () => {
+    const { pages: printed } = render(100, { printTitles: '60:60' })
+    expect(printed.map((page) => page.querySelector('thead')?.textContent)).toEqual([
+      '',
+      '',
+      'R60C1R60C2',
+    ])
+    const { pages: above } = render(100, { printTitles: '60:60', printAreas: ['A1:B9'] })
+    expect(above[0]!.querySelector('thead')?.textContent).toBe('')
+    // rows above the area repeat on all of its pages
+    const { pages: below } = render(100, { printTitles: '2:2', printAreas: ['A10:B90'] })
+    expect(below.map((page) => page.querySelector('thead')?.textContent)).toEqual([
+      'R2C1R2C2',
+      'R2C1R2C2',
+    ])
+  })
+
+  it('fit to page counts title rows below the first row once on the first page', () => {
+    // 49 rows whose text takes 15.75pt on one page of 733.68pt
+    const fit = { fitToPage: true, fitToWidth: 1, fitToHeight: 1 }
+    const { request, pages: printed } = render(49, { ...fit, printTitles: '3:3' })
+    expect(request.scale).toBeCloseTo(733.68 / 771.75, 2)
+    expect(printed).toHaveLength(1)
+  })
+
   it('a merge across a page break keeps its cells on the next page', () => {
     // A46:A50 is merged; page 1 holds rows 1 to 48
     const { pages: printed } = render(60, {}, [{ row: 45, column: 0, rows: 5, columns: 1 }])
@@ -180,6 +220,19 @@ describe('buildPrintPages', () => {
       'Page 3 of 3',
     ])
     expect(printed[0]!.querySelector('.sheet-page-header')).toBeNull()
+  })
+
+  it('page numbers start where the file says, and tell the even pages', () => {
+    const { pages: printed } = render(100, {
+      firstPageNumber: 4,
+      footer: { center: '&P/&N' },
+      evenPages: { header: null, footer: { center: 'even &P' } },
+    })
+    expect(printed.map((page) => page.querySelector('.sheet-page-footer')?.textContent)).toEqual([
+      'even 4',
+      '5/3',
+      'even 6',
+    ])
   })
 
   it('first-page and even-page headers replace the default one', () => {

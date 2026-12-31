@@ -19,7 +19,13 @@ import { STRETCH_MAX, STRETCH_MIN } from '../text/axes'
 import { TABLE_STYLES } from '../utils/table'
 import { NEUTRAL_FILTERS } from '../types-image'
 import { SHAPES } from '../data/shapes'
-import { DIAGRAM_LAYOUTS, MAX_DIAGRAM_LEVEL, MAX_DIAGRAM_NODES } from '@gladoffice/diagram-core'
+import {
+  DIAGRAM_LAYOUTS,
+  MAX_DIAGRAM_LEVEL,
+  MAX_DIAGRAM_NODES,
+  MAX_NODE_LINKS,
+  NODE_KINDS,
+} from '@gladoffice/diagram-core'
 import { RATE_MAX, RATE_MIN } from '../video/model'
 import { mapSpec } from '../map/glad-schema'
 import { LIMITS } from './glad-limits'
@@ -332,6 +338,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
       {
         kind: oneOf(['straight', 'elbow', 'curved']),
         vertical: bool,
+        bend: finite,
         flipH: bool,
         flipV: bool,
         start: obj({ id: str, site: int(0, 63) }, ['id', 'site']),
@@ -363,7 +370,17 @@ export const TYPE_VALUES: Record<string, Fields> = {
         layout: oneOf(DIAGRAM_LAYOUTS),
         nodes: list(
           obj(
-            { id: str, text: str, level: int(0, MAX_DIAGRAM_LEVEL), picture: str },
+            {
+              id: str,
+              text: str,
+              level: int(0, MAX_DIAGRAM_LEVEL),
+              picture: str,
+              kind: oneOf(NODE_KINDS.slice(1)),
+              label: str,
+              links: list(obj({ to: str, label: str }, ['to'], true), {
+                maxItems: MAX_NODE_LINKS,
+              }),
+            },
             ['id', 'text', 'level'],
             true,
           ),

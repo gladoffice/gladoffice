@@ -174,6 +174,17 @@ export function cased(
   return caseText(text, mode, lang, before.map((r) => r.text).join(''))?.join('') ?? text
 }
 
+/** glyphs in the runs they come from, so a run's link is one link and not one per glyph */
+export function glyphRuns(glyphs: WarpGlyph[]): WarpGlyph[][] {
+  const runs: WarpGlyph[][] = []
+  for (const g of glyphs) {
+    const last = runs.at(-1)
+    if (last?.[0]!.style === g.style) last.push(g)
+    else runs.push([g])
+  }
+  return runs
+}
+
 /** the glyph's height above and below its baseline, as fractions of its size */
 const ASCENT = 0.8
 const DESCENT = 0.2

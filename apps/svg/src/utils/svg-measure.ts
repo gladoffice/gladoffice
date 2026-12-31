@@ -1,15 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-import { trustedHtml } from '@gladoffice/platform/trusted-types'
-import { canvasMarkup, neutralizeForMount } from '../io/svg-preserve'
+import { drawnElement, drawnMarkup, SVG_NAMESPACE } from '../io/svg-preserve'
 import type { SvgRect } from '../model/types'
-
-const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
 
 /**
  * The source documents mounted for measuring, each kept between calls so its import mounts
  * it once: two files opened together are imported in turns. Each import releases its own.
  */
-const mounted = new Map<Document, { host: SVGSVGElement; root: Element }>()
+const mounted = new Map<Document, { host: SVGSVGElement; copies: WeakMap<Element, Element> }>()
 
 function createHost(): SVGSVGElement {
   const host = document.createElementNS(SVG_NAMESPACE, 'svg')
@@ -29,51 +26,24 @@ function boxOf(element: Element): SvgRect | null {
   return rectFrom(graphics.getBBox())
 }
 
-/** Child indices from the document root down to `element`. */
-function indexPath(element: Element): number[] {
-  const path: number[] = []
-  for (let current = element; current.parentElement; current = current.parentElement) {
-    path.unshift(Array.prototype.indexOf.call(current.parentElement.children, current))
-  }
-  return path
-}
-
-function elementAtPath(root: Element, path: number[]): Element | null {
-  let current: Element = root
-  for (const index of path) {
-    const next = current.children[index]
-    if (!next) return null
-    current = next
-  }
-  return current
-}
-
 /**
- * Mounts a sanitised copy of the source document once and returns the live copy of
- * its root element. The clone keeps the source document intact for the verbatim
- * serialisation the importer needs, and it carries only what the import allowlist
- * keeps (`neutralizeForMount`): no scripts, event handlers, frames or remote
- * references — mounting runs in the real page, where those would fire — and no
- * `<metadata>` or other namespace's element, which measuring does not need.
+ * Mounts a copy of the source document once, which leaves the source as it is for the
+ * verbatim serialisation the importer needs, and returns where each element's copy is. The
+ * copy carries only what the import allowlist keeps (`drawnElement`), as it is in the real
+ * page.
  */
-function mountedRootFor(source: Document): Element | null {
+function mountedCopiesOf(source: Document): WeakMap<Element, Element> {
   const kept = mounted.get(source)
-  if (kept?.root.isConnected) return kept.root
+  if (kept?.host.isConnected) return kept.copies
   releaseMarkupMeasurements(source)
   const host = createHost()
-  const clone = source.documentElement.cloneNode(true) as Element
-  neutralizeForMount(clone)
-  host.innerHTML = trustedHtml(clone.outerHTML)
-  const root = host.firstElementChild
-  if (!root) {
-    host.remove()
-    return null
-  }
+  const copies = new WeakMap<Element, Element>()
+  host.append(drawnElement(source.documentElement, copies))
   // an import in slices measures over many frames, always the drawing at time 0; SMIL is left out
   // of the copy, as browsers ignore a pause before its clock starts (jsdom has no getAnimations)
   for (const animation of host.getAnimations?.({ subtree: true }) ?? []) animation.pause()
-  mounted.set(source, { host, root })
-  return root
+  mounted.set(source, { host, copies })
+  return copies
 }
 
 /** Drops a mounted source document; call it once its import is finished or stopped. */
@@ -83,17 +53,13 @@ export function releaseMarkupMeasurements(source: Document): void {
 }
 
 function measureInDocument(element: Element): SvgRect | null {
-  const root = mountedRootFor(element.ownerDocument)
-  if (!root) return null
-  const live = elementAtPath(root, indexPath(element))
+  const live = mountedCopiesOf(element.ownerDocument).get(element)
   return live ? boxOf(live) : null
 }
 
 function measureStandalone(markup: string): SvgRect | null {
-  // built detached and neutralised like the whole document, then attached
   const group = document.createElementNS(SVG_NAMESPACE, 'g')
-  group.innerHTML = trustedHtml(canvasMarkup(markup))
-  neutralizeForMount(group)
+  group.append(...drawnMarkup(markup, new WeakMap()))
   const host = createHost()
   try {
     host.appendChild(group)

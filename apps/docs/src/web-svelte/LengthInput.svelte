@@ -7,6 +7,7 @@
   import { onMount, untrack } from 'svelte'
   import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
   import { isComposing } from '@gladoffice/ui/composing'
+  import { clearTyped, markTyped } from '@gladoffice/ui/popover-dismiss'
   import { parseUnitChoice, parseUnitValue } from '@gladoffice/ui/units'
   import { createLengthMeasurement } from '../renderer/length-measurement.svelte'
   import { UNIT_STEP } from '../renderer/units'
@@ -18,6 +19,7 @@
     max,
     allowEmpty = false,
     live = false,
+    onRetyped,
     placeholder,
     disabled,
     ariaLabel,
@@ -36,7 +38,12 @@
     min?: number
     max?: number
     allowEmpty?: boolean
+    /** commits every readable value while typing, and the value from before when what is left
+     *  is none: only for a length nothing else in the dialog follows (shell.md, When a typed
+     *  value applies) */
     live?: boolean
+    /** the value shown was typed again: a mixed selection takes it, though it is no change */
+    onRetyped?: () => void
     placeholder?: string
     disabled?: boolean
     ariaLabel?: string
@@ -60,6 +67,8 @@
   let shown = untrack(() => (value === null ? '' : measure.number(value)))
   /** the twips `shown` stands for, exact: a live field typed back to `shown` goes back to it */
   let shownTwips = untrack(() => value)
+  let typing = false
+  let before: number | null = null
   const text = $derived(value === null ? '' : measure.number(value))
 
   $effect(() => {
@@ -95,8 +104,12 @@
   }
   function commit() {
     const raw = input.value.trim()
+    const typed = typing
+    typing = false
+    clearTyped(input)
     if (isShown(raw)) {
       format(committed)
+      if (typed) onRetyped?.()
       return
     }
     if (raw === '' && allowEmpty) {
@@ -112,14 +125,21 @@
     }
     const parsed = raw === '' ? null : parse(raw)
     if (parsed === null) {
+      if (live && typed) emit(before)
       format(committed)
       return
     }
     const next = clamp(parsed)
     format(next)
+    // the same length written another way (`0pt`)
+    if (typed && next === committed) onRetyped?.()
     emit(next)
   }
   function handleInput() {
+    // iOS keeps the focus in the field when a button is pressed: the press leaves it first
+    markTyped(input)
+    if (!typing) before = committed
+    typing = true
     if (!live || disabled) return
     const raw = input.value.trim()
     if (raw === shown) emit(shownTwips)
@@ -142,6 +162,7 @@
       const base = isShown(raw) ? (committed ?? 0) : (parse(raw) ?? committed ?? 0)
       const step = measure.fromUnit(UNIT_STEP[measure.unit]) * (event.key === 'ArrowUp' ? 1 : -1)
       const next = clamp(Math.round((base + step) / Math.abs(step)) * Math.abs(step))
+      typing = false
       format(next)
       emit(next)
     }

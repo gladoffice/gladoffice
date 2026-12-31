@@ -462,14 +462,14 @@ describe('cell alignment and text direction', () => {
   it('writes vAlign on the cell and jc on its paragraphs', async () => {
     const { editor, parsed } = await open(tableXml(1, 2))
     caretIn(editor, 0, 1)
-    run(editor, setCellAlignment('bottom', 'right'))
+    run(editor, setCellAlignment('bottom', 'right', undefined))
     const cell = tableAt(editor).node.child(0).child(1)
     expect(cell.attrs.vAlign).toBe('bottom')
     expect(cell.firstChild!.attrs.align).toBe('right')
     const xml = savedTableXml(editor, parsed)
     expect(xml).toContain('<w:vAlign w:val="bottom"/>')
     expect(xml).toContain('<w:jc w:val="right"/>')
-    run(editor, setCellAlignment('top', 'left'))
+    run(editor, setCellAlignment('top', 'left', undefined))
     expect(tableAt(editor).node.child(0).child(1).attrs.vAlign).toBeNull()
   })
 

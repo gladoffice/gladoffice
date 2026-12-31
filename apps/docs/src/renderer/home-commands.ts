@@ -85,7 +85,11 @@ export function homeCommandDefinitions(context: HomeCommandContext): DocsCommand
           editor.isActive(node),
         )
         const shown = name
-          ? shownAlign(context.editor.storage.listNumbering?.styles, editor.getAttributes(name))
+          ? shownAlign(
+              context.editor.storage.listNumbering?.styles,
+              editor.getAttributes(name),
+              editor.state.selection.$from,
+            )
           : (editor.getAttributes('docProtected').imageAlign ?? 'left')
         return shown === align
       },

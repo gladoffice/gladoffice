@@ -20,12 +20,13 @@
   import { getRenderBridge, glowLayers, hasRenderBridge, textCss, type TextToggle } from './bridge'
   import { isList, LIST_INDENT, listMarker, markerCss, paragraphMarkers } from '../../text/list'
   import { fitted, nextShrinkStep } from '../../text/autofit'
-  import { cased, warpGlyphs, warpLength, warpPath } from '../../text/warp'
+  import { cased, glyphRuns, warpGlyphs, warpLength, warpPath } from '../../text/warp'
   import { effectsOf } from '../../animation/effects'
   import { SHEEN_COPY, textMark } from '../../animation/parts'
   import { navRunCss } from '../../text/nav-state'
   import { nextFrame } from './frameBatch'
   import { boxHeight } from './boxHeight'
+  import { diagramNode } from '../../smartart/find'
   import { isComposing } from '@gladoffice/ui/composing'
   import { letterKey } from '@gladoffice/ui/letter-key'
 
@@ -367,6 +368,11 @@
       syncSelection()
       bridge?.onTextToggle(el.id, toggle)
     }
+    if (bridge && !composing && diagramNode.key?.(el.id, e, true)) {
+      e.preventDefault()
+      e.stopPropagation()
+      return
+    }
     if (
       e.key === 'Enter' &&
       (e.ctrlKey || e.metaKey) &&
@@ -475,6 +481,9 @@
         textLength={warpLength(view) * 0.98}
         lengthAdjust="spacingAndGlyphs"
         >{#each textParagraphs(view) as p, i (i)}{#each p.runs as run, j (j)}{#if run.text}<tspan
+                data-link-page={own(runLinkAttrs(view, run).page)}
+                data-link-url={own(runLinkAttrs(view, run).url)}
+                data-link-show={own(runLinkAttrs(view, run).show)}
                 fill={run.color}
                 font-weight={run.fontWeight}
                 font-stretch={run.fontStretch === undefined ? undefined : `${run.fontStretch}%`}
@@ -495,22 +504,31 @@
     style:overflow="visible"
     style:filter={svgFilter}
   >
-    {#each glyphs as g, i (i)}
-      <text
-        transform="matrix({g.matrix.join(' ')})"
-        font-family={fontStack(g.style.fontFamily)}
-        font-size={g.style.fontSize}
-        font-weight={g.style.fontWeight}
-        font-style={g.style.italic ? 'italic' : 'normal'}
-        style={axesCss({
-          fontStretch: g.style.fontStretch,
-          fontVariation: view.fontVariation,
-        }).join(';') || undefined}
-        fill={g.style.color}
-        stroke={view.strokeWidth && view.strokeColor ? view.strokeColor : undefined}
-        stroke-width={view.strokeWidth && view.strokeColor ? view.strokeWidth : undefined}
-        paint-order="stroke">{g.char}</text
+    {#each glyphRuns(glyphs) as run, i (i)}
+      {@const link = runLinkAttrs(view, run[0]!.style)}
+      <g
+        data-link-page={own(link.page)}
+        data-link-url={own(link.url)}
+        data-link-show={own(link.show)}
       >
+        {#each run as g, j (j)}
+          <text
+            transform="matrix({g.matrix.join(' ')})"
+            font-family={fontStack(g.style.fontFamily)}
+            font-size={g.style.fontSize}
+            font-weight={g.style.fontWeight}
+            font-style={g.style.italic ? 'italic' : 'normal'}
+            style={axesCss({
+              fontStretch: g.style.fontStretch,
+              fontVariation: view.fontVariation,
+            }).join(';') || undefined}
+            fill={g.style.color}
+            stroke={view.strokeWidth && view.strokeColor ? view.strokeColor : undefined}
+            stroke-width={view.strokeWidth && view.strokeColor ? view.strokeWidth : undefined}
+            paint-order="stroke">{g.char}</text
+          >
+        {/each}
+      </g>
     {/each}
   </svg>
 {:else if list}

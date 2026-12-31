@@ -99,12 +99,16 @@ export const short = (items: HiddenItem[]) =>
     return item.text.length > room ? { ...item, text: item.text.slice(0, room - 1) + '…' } : item
   })
 
+const CONTENT_TYPES = '[Content_Types].xml'
+
 export class Pkg {
   readonly names: string[]
   private readonly docs = new Map<string, Doc | null>()
   private readonly written = new Map<string, Uint8Array>()
   private readonly removed = new Set<string>()
   private readonly reachedAtOpen: Set<string>
+  /** the entries by their names in small letters */
+  private readonly folded: Map<string, string>
   readonly main: string
 
   private constructor(
@@ -112,15 +116,29 @@ export class Pkg {
     private readonly data: Record<string, Uint8Array>,
   ) {
     this.names = Object.keys(data)
+    this.folded = new Map(this.names.map((name) => [name.toLowerCase(), name]))
     this.main = this.rels('').find((r) => r.type === 'officeDocument')?.part ?? ''
     this.reachedAtOpen = this.reach()
   }
 
   static open(bytes: Uint8Array, data: Record<string, Uint8Array> = unzipSync(bytes)): Pkg {
-    if (!('[Content_Types].xml' in data))
+    const types = Object.keys(data).find(
+      (name) => name.toLowerCase() === CONTENT_TYPES.toLowerCase(),
+    )
+    if (!types)
       throw new Error('Cannot read the Office package. Re-save the file in Office and try again.')
-    return new Pkg(bytes, data)
+    if (types === CONTENT_TYPES) return new Pkg(bytes, data)
+    // the repair of the result asks for it by its standard name
+    const { [types]: content, ...rest } = data
+    return new Pkg(bytes, { [CONTENT_TYPES]: content!, ...rest })
   }
+
+  /** The entry a part's name means: Office takes a name in any letter case, and so do we, or a
+   * comment in a part spelled otherwise than its relationship would be passed over. */
+  private stored = (name: string) =>
+    name in this.data ? name : (this.folded.get(name.toLowerCase()) ?? name)
+  /** The relationships part of `source` ('' for the package's own). */
+  private relsOf = (source: string) => this.stored(relsName(source))
 
   has = (name: string) => name in this.data && !this.removed.has(name)
   parts = () => this.names.filter((n) => this.has(n) && !n.endsWith('/'))
@@ -165,12 +183,12 @@ export class Pkg {
   remove(name: string): void {
     if (!this.has(name)) return
     this.removed.add(name)
-    const rels = relsName(name)
+    const rels = this.relsOf(name)
     if (this.has(rels)) this.removed.add(rels)
   }
 
   rels(source: string): Rel[] {
-    const name = relsName(source)
+    const name = this.relsOf(source)
     const root = this.has(name) ? this.xml(name) : null
     if (!root) return []
     return children(root)
@@ -183,14 +201,14 @@ export class Pkg {
           type: relType(attr(r, 'Type') ?? ''),
           target,
           external,
-          part: external ? '' : resolveTarget(name, target),
+          part: external ? '' : this.stored(resolveTarget(relsName(source), target)),
         }
       })
   }
 
   /** The relationships of every present part (and the package's own), by source part. */
   allRels(): [source: string, rel: Rel][] {
-    const sources = ['', ...this.parts().filter((n) => !n.endsWith('.rels'))]
+    const sources = ['', ...this.parts().filter((n) => !/\.rels$/i.test(n))]
     return sources.flatMap((s) => this.rels(s).map((r): [string, Rel] => [s, r]))
   }
 
@@ -206,7 +224,7 @@ export class Pkg {
    * carries it goes with it, any other loses the attribute.
    */
   dropRel(source: string, id: string): void {
-    const rels = this.xml(relsName(source))
+    const rels = this.xml(this.relsOf(source))
     const rel = rels && children(rels).find((r) => attr(r, 'Id') === id)
     if (rel) removeEl(rel)
     const root =
@@ -294,7 +312,7 @@ export class Pkg {
   async save(kind: Kind): Promise<Uint8Array> {
     if (!this.changed()) return this.bytes
     for (const [name, doc] of [...this.docs])
-      if (doc?.root.dirty && this.has(name) && !name.endsWith('.rels'))
+      if (doc?.root.dirty && this.has(name) && !/\.rels$/i.test(name))
         this.dropUnnamed(name, serialize(doc.root))
     for (const [name, bytes] of [...this.written])
       if (this.has(name) && /\.(xml|vml)$/i.test(name))
@@ -334,7 +352,6 @@ export class Pkg {
   }
 }
 
-/** The relationships part of `source` ('' for the package's own). */
 function relsName(source: string): string {
   if (!source) return '_rels/.rels'
   const i = source.lastIndexOf('/')

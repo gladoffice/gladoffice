@@ -9,14 +9,22 @@
    * Play full screen (docs/spec/video.md, 2): a video's Present plays the timeline's
    * preview stage over the whole window, in the browser's full screen where allowed, from
    * the playhead. Escape, a click on the stage or leaving full screen return to the editor
-   * with the playhead where it stopped.
+   * with the playhead where it stopped. `ui.playDoc` (a deck's recorded talk) plays in place of the
+   * document, from its start.
    */
+  const talk = ui.playDoc
+  const { playhead, length } = timeline
   let root: HTMLElement
 
   // once, on mount: nothing it reads (the playhead, playing) re-runs it
   $effect(() => {
     untrack(() => {
       timeline.fullscreen = true
+      if (talk) {
+        timeline.playhead = 0
+        // no Timeline panel keeps it for a deck
+        timeline.length = talk.pages.reduce((sum, page) => sum + page.advanceAfter!, 0)
+      }
       timeline.play()
     })
     root.requestFullscreen?.().catch(() => undefined)
@@ -39,6 +47,9 @@
       untrack(() => {
         timeline.fullscreen = false
         timeline.stopPreview()
+        // the slide's own clock is where it was
+        if (talk) Object.assign(timeline, { playhead, length })
+        ui.playDoc = null
       })
     }
   })
@@ -49,7 +60,7 @@
 </script>
 
 <div bind:this={root} class="play-full-screen" data-play-full-screen>
-  <PreviewStage full />
+  <PreviewStage full played={talk ?? undefined} />
 </div>
 
 <style>

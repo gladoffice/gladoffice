@@ -12,7 +12,7 @@
     isCommandSearchKey,
   } from './command-search/button'
   import type { CommandSearchHost, CommandSearchProvider } from './command-search/types'
-  import { FILE_MENU_LABELS } from './strings-file-menu'
+  import { fileMenuText } from './strings-file-menu'
   import Icon from './svelte/Icon.svelte'
   import './tokens.css'
   import './file-menu.css'
@@ -45,19 +45,32 @@
   } = $props()
 
   const language = $derived(isLang(lang) ? lang : 'en')
-  const labels = $derived(FILE_MENU_LABELS[language])
   // Search commands is named in English until another language's dictionary is fetched, the
   // first time the button is pointed at or focused (command-search.md, Strings)
   let named = $state(['en', 'Search commands'])
   let searchOpen = $state(false)
   let group = $state<HTMLElement>()
   const buttons = $derived([
-    { id: 'save', label: labels.save, keys: '⌘S', icon: Save, enabled: canSave, run: onSave },
-    { id: 'undo', label: labels.undo, keys: '⌘Z', icon: Undo2, enabled: canUndo, run: onUndo },
+    {
+      id: 'save',
+      label: fileMenuText(lang, 'save'),
+      keys: '⌘S',
+      icon: Save,
+      enabled: canSave,
+      run: onSave,
+    },
+    {
+      id: 'undo',
+      label: fileMenuText(lang, 'undo'),
+      keys: '⌘Z',
+      icon: Undo2,
+      enabled: canUndo,
+      run: onUndo,
+    },
     // Office's convention: ⇧⌘Z on macOS, Ctrl+Y elsewhere
     {
       id: 'redo',
-      label: labels.redo,
+      label: fileMenuText(lang, 'redo'),
       keys: IS_MAC ? '⇧⌘Z' : '⌘Y',
       icon: Redo2,
       enabled: canRedo,

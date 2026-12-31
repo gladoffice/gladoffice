@@ -4,7 +4,7 @@
   import { untrack } from 'svelte'
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
   import type { ParamValue } from '../../animation/registry'
-  import type { Page, TransitionEffect } from '../../types'
+  import type { ArtboardDocument, Page, TransitionEffect } from '../../types'
   import { planVideo, videoAt } from '../../export/video/plan'
   import {
     perspectiveOf,
@@ -36,13 +36,20 @@
    * the export's scenes, times and transitions), played on with its sound from there.
    * A click on it, Esc or any edit returns to the editing canvas.
    */
-  /** `full`: over the whole window (Play full screen), without the editing margin */
-  let { full = false }: { full?: boolean } = $props()
+  /**
+   * `full`: over the whole window (Play full screen), without the editing margin; `played`: a
+   * video that is not the open document (a deck's recorded talk), however long
+   */
+  let { full = false, played }: { full?: boolean; played?: ArtboardDocument } = $props()
 
-  const doc = $derived(editor.doc)
+  const doc = $derived(played ?? editor.doc)
   const margin = $derived(full ? 0 : VIDEO_FIT_MARGIN)
   const plan = $derived(
-    planVideo(doc, { perPage: 5000, ...(isVideo(doc) ? {} : { pages: [editor.pageIndex] }) }),
+    planVideo(doc, {
+      perPage: 5000,
+      longest: played && Infinity,
+      ...(isVideo(doc) ? {} : { pages: [editor.pageIndex] }),
+    }),
   )
   const moment = $derived(plan.pages.length ? videoAt(plan, timeline.playhead) : null)
 
@@ -202,8 +209,8 @@
   // ── sound: the audio clips from the playhead; each scene's effect and transition sounds
   const audio = previewAudio()
   /** a template's music still on its way: it plays from its stream as it renders (video.md, 1) */
-  const waiting = $derived(waitingClips(editor.doc, editor.past))
-  const clips = () => [...(editor.doc.audio ?? []), ...waiting]
+  const waiting = $derived(played ? [] : waitingClips(editor.doc, editor.past))
+  const clips = () => [...(doc.audio ?? []), ...waiting]
   const sounds = createSoundPlayer()
   let timers: ReturnType<typeof setTimeout>[] = []
   const quiet = () => {

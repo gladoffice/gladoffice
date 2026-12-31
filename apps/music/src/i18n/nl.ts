@@ -651,6 +651,8 @@ export default {
   endingInvalid: 'Schrijf de doorgangen als getallen, zoals 1 of 1, 2.',
   clef: 'Sleutel',
   clefAuto: 'Automatisch',
+  clefFromHere: 'Clef from here',
+  clefAsBefore: 'As before',
   writtenFor: 'Written for',
   asItSounds: 'As it sounds',
   clef_treble: 'Vioolsleutel',

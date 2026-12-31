@@ -2,7 +2,13 @@
 // Modified by GladOffice.
 import * as numfmt from 'numfmt'
 
-import { blanksOf, canTranspose, seriesPlot } from '../glad/chart-values'
+import {
+  blanksOf,
+  canTranspose,
+  type NumberFormatAt,
+  seriesPlot,
+  withCategoryFormat,
+} from '../glad/chart-values'
 import { columnLabel, parseAddress, parseRange, type RangeBounds } from './cell-address'
 
 /// Chart visual built from a data range. Structurally a subset of the shared
@@ -101,6 +107,8 @@ export interface ChartVisualState {
   seriesFixed?: boolean | undefined
   barDirection?: string | undefined
   title: string
+  /** the PivotTable of the chart's sheet that a new chart was made from, by name */
+  pivotTable?: string | undefined
   series: ChartSeriesVisualState[]
   legend?: 'none' | 'right' | 'bottom' | 'top' | 'left' | undefined
   axisTitles?:
@@ -358,6 +366,7 @@ export interface ChartStateEdit {
         categories?: string[] | undefined
         valuesRef?: string | undefined
         categoriesRef?: string | undefined
+        categoryFormat?: string | undefined
         color?: string | undefined
         /// Combo Select Data: plot group the series joins. A fully-tagged
         /// set re-derives the chart's plot groups (a single family collapses
@@ -526,6 +535,15 @@ export function applyChartStateEdit(
       ? { seriesFixed: true }
       : {}),
     ...(derivedTypes === undefined ? {} : { chartTypes: derivedTypes }),
+    // series of the user's own choice are no longer the PivotTable's
+    ...(chart.pivotTable !== undefined &&
+    (edit.seriesSet ||
+      edit.series?.some(
+        ({ index, valuesRef }) =>
+          valuesRef !== undefined && valuesRef !== chart.series[index]?.valuesRef,
+      ))
+      ? { pivotTable: undefined }
+      : {}),
     ...(edit.title === undefined ? {} : { title: edit.title }),
     ...(edit.legend === undefined ? {} : { legend: edit.legend }),
     ...(edit.dataLabels === undefined ? {} : { dataLabels: edit.dataLabels }),
@@ -853,6 +871,7 @@ export interface BuildChartVisualInput {
   /// each named column is one series. Unset keeps the detected layout.
   readonly columns?: readonly string[] | undefined
   readonly values: readonly (readonly ChartGridValue[])[]
+  readonly numberFormatAt?: NumberFormatAt | undefined
   /** the sheet's column widths (0-based column), so the chart keeps one width over any */
   readonly columnWidthPx?: ((column: number) => number) | undefined
 }
@@ -920,7 +939,7 @@ export function buildChartVisual(input: BuildChartVisualInput): SheetVisual {
   // by-row orientation: series names come from the first column, categories
   // from the first row
   const dataStartColumn = bounds.startColumn + (parsed.hasHeaderRow && parsed.byRow ? 1 : 0)
-  return {
+  const visual: SheetVisual = {
     id: input.id,
     sheetId: input.sheetId,
     kind: 'chart',
@@ -983,4 +1002,11 @@ export function buildChartVisual(input: BuildChartVisualInput): SheetVisual {
       })),
     },
   }
+  visual.chart.series = withCategoryFormat(
+    visual.chart.series,
+    input.dataRange,
+    input.values,
+    input.numberFormatAt,
+  )
+  return visual
 }

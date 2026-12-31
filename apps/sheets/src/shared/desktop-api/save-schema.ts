@@ -32,6 +32,11 @@ export const workbookCellEditSchema = z
     style: workbookStyleEditSchema.optional(),
     /// Per-run styling for a rich-text value; `value` holds the joined text.
     rich: z.array(richRunSchema).optional(),
+    /// A picture placed in the cell; the value is null then.
+    picture: z
+      .string()
+      .regex(/^data:image\/(?:png|jpeg|gif);base64,/)
+      .optional(),
     /// Clear Formats / Clear All: reset the cell to the default style before
     /// applying any `style` delta.
     styleReset: z.boolean().optional(),
@@ -402,6 +407,7 @@ export const workbookVisualAddSchema = z
                 blanks: z.array(z.number().int().min(0)).optional(),
                 valuesRef: z.string().max(512).optional(),
                 categoriesRef: z.string().max(512).optional(),
+                categoryFormat: z.string().max(255).optional(),
                 color: hexColorSchema.optional(),
                 plot: z.enum(['barChart', 'lineChart']).optional(),
                 secondaryAxis: z.boolean().optional(),
@@ -438,6 +444,8 @@ export const workbookVisualAddSchema = z
           .optional(),
         gapWidthPct: z.number().int().min(0).max(500).optional(),
         holeSizePct: z.number().int().min(10).max(90).optional(),
+        /// the PivotTable of the sheet the chart was made from, by name
+        pivotTable: z.string().optional(),
       })
       .strict()
       .optional(),
@@ -537,6 +545,7 @@ export const workbookPivotAddSchema = z
     pageLevelItems: z.array(z.array(z.string())).max(4).optional(),
     pageItems: z.array(z.number().int().nonnegative().nullable()).max(4).optional(),
     labels: z.record(z.string(), z.string()).optional(),
+    sourceColumns: z.array(z.number().int().nonnegative().nullable()).max(200).optional(),
     /// Distinct row/column item captions in baked (first-appearance) order.
     rowItems: z.array(z.string()).min(1),
     /// Deduplicated member lists per row level (required for multi-level rows;
@@ -696,6 +705,9 @@ const pivotRefreshLayoutSchema = z
   })
   .strict()
 
+/// A pivot part's path; some producers store it at the package root.
+const pivotPartSchema = z.string().regex(/^[A-Za-z0-9._/-]+\.xml$/i)
+
 /// Holds the shapes and Excel's own limits, no counts: it is the app's own data for its own
 /// worker, and a count refused here would leave the person unable to save (spreadsheet.md, Limits).
 export const workbookSaveRequestSchema = z
@@ -734,7 +746,7 @@ export const workbookSaveRequestSchema = z
     pageSetupStates: z.array(workbookPageSetupStateSchema),
     noteStates: z.array(workbookNoteStateSchema),
     /// pivotCacheDefinition paths to flag refreshOnLoad (recomputed pivots).
-    pivotCacheRefreshPaths: z.array(z.string().regex(/^xl\/[A-Za-z0-9._/-]+\.xml$/)),
+    pivotCacheRefreshPaths: z.array(pivotPartSchema),
     /// Pivot output-area expansion after layout growth: on save, the
     /// pivotTableDefinition's location ref is widened to newOutputRef (conflict
     /// checks fail closed in the gateway). When relayout (an A3 layout edit) is
@@ -745,8 +757,8 @@ export const workbookSaveRequestSchema = z
     pivotRefreshUpdates: z.array(
       z
         .object({
-          path: z.string().regex(/^xl\/[A-Za-z0-9._/-]+\.xml$/),
-          cachePath: z.string().regex(/^xl\/[A-Za-z0-9._/-]+\.xml$/),
+          path: pivotPartSchema,
+          cachePath: pivotPartSchema,
           sheetId: z.string().min(1),
           newOutputRef: z.string().min(3).max(64),
           layout: pivotRefreshLayoutSchema.optional(),

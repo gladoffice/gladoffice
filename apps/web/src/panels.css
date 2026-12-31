@@ -427,14 +427,6 @@
     margin-bottom: 8px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
-    animation-duration: 2s !important;
-  }
-}
 
 .editor-frame {
   display: block;

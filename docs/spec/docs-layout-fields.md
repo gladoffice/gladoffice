@@ -142,11 +142,20 @@ with their original instructions and cached results.
   and last line, and Escape selects the block. Text typed while such a block, a contents line, a
   text box, an equation or a chart is selected goes into a new paragraph below it and never
   replaces it; Delete and Backspace remove it. A selected picture is replaced, as in Word.
+  An input method's text gets the paragraph as it begins, one Undo step with the text (2026-12-31).
+  A composition that ends with that paragraph empty takes it away again and selects the block, and
+  Undo and Redo know nothing of it. The paragraph is followed by its place, never by the caret, so
+  a click elsewhere that ends a composition loses no text. Undo within 50 ms of a cancelled
+  composition comes before that and leaves the paragraph to Redo (known limit).
   Known limit: Track Changes does not record what is typed in such a paragraph.
   Tests: `apps/docs/tests/protected-text-edit.test.ts`:
   - `one click puts the caret into the text of a field block, and Enter there starts a line below it`
   - `one click leaves the text alone where the document cannot be edited`
   - `typing while a block with text is selected goes on a line of its own, typed or composed`
+  - `a composition over a selected caption`: `cancelled leaves no line, for Redo neither`, `finished is
+one step of Undo and Redo with its line`, `ended by a click in an empty line keeps its text, and
+that line`; in Chromium: `an input method over a selected caption leaves a line only for text`
+    (`e2e/web/docs-review.spec.ts`)
 - **TIME, DATE** and the other document fields keep their cached results (Word refreshes
   TIME when it prints; we do not).
 

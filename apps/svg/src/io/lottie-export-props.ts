@@ -7,6 +7,7 @@ import { parseColor as parseCssColor } from '@gladoffice/ui/color'
 import { clamp } from '../model/geometry'
 import { sampleTrack } from '../engine/sample'
 import type { TranslationMessage, TranslationVars } from '../i18n'
+import '../i18n/en-late'
 import type {
   AnimatableProperty,
   AnimTrack,

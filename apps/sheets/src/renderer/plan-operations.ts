@@ -59,7 +59,7 @@ import { convertibleType } from './visual-state'
 import {
   cellPicturesFailure,
   editPivotTarget,
-  findReplaceAfterWriteError,
+  rewriteAfterWriteError,
   lazyGateError,
   moveAfterWriteError,
 } from './plan-operations/gates'
@@ -104,8 +104,8 @@ export function proposeOperations(
         summary,
         operations,
       })
-      const replaceError = findReplaceAfterWriteError(batch.operations)
-      if (replaceError) return { ok: false, error: replaceError }
+      const rewriteError = rewriteAfterWriteError(batch.operations)
+      if (rewriteError) return { ok: false, error: rewriteError }
       // as Excel, which asks for the password before cells or ranges of the sheet are opened
       const opens = batch.operations.some(
         (op) =>

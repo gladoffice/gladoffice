@@ -8,6 +8,7 @@
   import { drawingFromMarkup, serializeSvgFile } from '../../io/svg-file'
   import { getEditor } from '../../store/editor.svelte'
   import { ReplaceProjectCommand } from '../../utils/file-operations'
+  import '../../i18n/en-late'
 
   const editor = getEditor()
   const { t } = editor

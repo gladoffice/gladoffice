@@ -6,7 +6,8 @@ A SmartArt diagram is a node outline and a layout; our own layout engine turns t
 shapes, connectors and text boxes. Editing a node (add, remove, promote, demote, move, change
 layout) changes the outline and lays the diagram out again, as PowerPoint's text pane does.
 Slides, Design and Docs insert and edit diagrams; `.pptx` and `.docx` hold them as Office's
-own SmartArt.
+own SmartArt. Mind maps and flowcharts are three more layouts of the same diagram:
+[diagrams.md](diagrams.md) says what they add.
 
 ## Layers
 

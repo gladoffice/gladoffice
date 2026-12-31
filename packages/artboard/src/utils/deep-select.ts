@@ -3,6 +3,8 @@
  * Selecting inside groups, as Figma does (docs/spec/editors.md, Selecting inside groups).
  * The entered group is not stored: it is the common parent of the selection.
  */
+import { isGraphLayout } from '@gladoffice/diagram-core'
+import { graphNodeOf, isDiagram } from '../smartart/find'
 import type { CanvasElement, GroupElement, Page } from '../types'
 
 /** the elements from the top level down to `id` (empty when it is not on the page) */
@@ -88,6 +90,15 @@ export function doubleClick(
   return next ? { kind: 'select', id: next.id } : null
 }
 
+/**
+ * What a drag on `id` or the arrow keys move: the selection, or `id` alone; a mind map's or a
+ * flowchart's node has no place of its own, so its diagram moves (docs/spec/diagrams.md, Editing).
+ */
+export function moveTargets(page: Page, selection: readonly string[], id: string): string[] {
+  const ids = selection.includes(id) ? selection : [id]
+  return [...new Set(ids.map((i) => graphNodeOf(page.elements, i)?.group.id ?? i))]
+}
+
 /** Esc: the selection's parent group, or nothing at the top level */
 export function escapeTarget(page: Page, selection: readonly string[]): string[] {
   const parent = enteredGroup(page, selection)
@@ -99,5 +110,7 @@ export function firstChild(page: Page, selection: readonly string[]): string | n
   if (selection.length !== 1) return null
   const el = pathTo(page, selection[0]!).at(-1)
   if (el?.type !== 'group') return null
-  return el.children.find((c) => !c.hidden)?.id ?? null
+  // a mind map's or a flowchart's node, not a link's line
+  const graph = isDiagram(el) && isGraphLayout(el.diagram.layout)
+  return el.children.find((c) => !c.hidden && !(graph && c.type !== 'text'))?.id ?? null
 }

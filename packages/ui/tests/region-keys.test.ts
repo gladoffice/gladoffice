@@ -26,7 +26,7 @@ const LISTS: [string, string, string][] = [
   ['apps/audio/src/shortcut-rows.ts', 'apps/audio/src/locales/en.ts', 'regions'],
   [
     'apps/svg/src/components/ShortcutsModal/groups.ts',
-    'apps/svg/src/i18n/en.ts',
+    'apps/svg/src/i18n/en-late.ts',
     "'shortcuts.regions'",
   ],
   [

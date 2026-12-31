@@ -16,6 +16,8 @@ import {
   parseFraction,
   transposition,
   abcClef,
+  changeClef,
+  startClef,
 } from './abc-keys'
 import { MAX_BARS } from '../file'
 import { spelledName } from '../theory'
@@ -115,15 +117,14 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
     v.layer = 0
     v.last = undefined
     v.broken = undefined
-    if (v.group) {
-      v.group = undefined
-    }
+    v.group = undefined
     if (!hasContent(v.cur)) return false
     // a score holds 4,096 bars a section: refused as it reads, before notating the rest
     if (v.bars.length >= MAX_BARS)
       throw new Error('ABC has more than 4,096 bars; split the tune before importing.')
     v.bars.push(v.cur)
     v.cur = newBar(v)
+    startClef(v, v.bars.at(-1)!, report)
     if (v.ending) v.cur.fields.ending = [...v.ending]
     return true
   }
@@ -162,8 +163,7 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
   }
 
   function setKey(v: Voice, text: string, mid: boolean) {
-    const clef = abcClef(text)
-    if (clef) v.clef = clef
+    changeClef(v, abcClef(text))
     const key = parseAbcKey(text)
     const moved = transposition(text)
     if (moved) report('dropped', `clef transposition ${moved} not applied`, v)
@@ -235,7 +235,7 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
     declared.set(id, entry)
     const existing = tune.voices.find((v) => v.id === id)
     if (existing && name) existing.name = entry.name
-    if (existing && clef) existing.clef = clef
+    if (existing) changeClef(existing, clef)
     const moved = transposition(props)
     if (!inBody) {
       if (moved) report('dropped', `clef transposition ${moved} not applied`)

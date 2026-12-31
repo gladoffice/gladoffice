@@ -27,7 +27,11 @@ export const gladLossNotice = (resets: readonly string[]): string | null =>
 export const documentLosses = (
   doc: Pick<ArtboardDocument, 'recording'>,
   others: readonly string[] = [],
-): string[] => [...others, ...(doc.recording ? [t('Recording')] : [])]
+): string[] => [
+  ...others,
+  ...(doc.recording ? [t('Recording')] : []),
+  ...(doc.recording?.camera ? [t('Camera picture')] : []),
+]
 
 export function pptxLossNotice(
   skipped: number,

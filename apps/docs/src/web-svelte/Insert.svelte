@@ -41,7 +41,12 @@
     insertTopLevelBlockAtSelection,
   } from '../renderer/insert-actions'
   import DiagramLayoutGallery from '@gladoffice/ui/svelte/DiagramLayoutGallery.svelte'
-  import type { DiagramLayout } from '@gladoffice/diagram-core'
+  import {
+    GRAPH_LAYOUTS,
+    OFFICE_LAYOUTS,
+    sampleDiagram,
+    type DiagramLayout,
+  } from '@gladoffice/diagram-core'
   import { newSmartArtAttrs } from '@gladoffice/docs-core/editor/smartart'
   import { smartArtLabel } from './smartart-labels'
   import { insertImageViaDialog } from '@gladoffice/docs-core/editor/image-actions'
@@ -292,7 +297,7 @@
   /** Insert › SmartArt: the layout's sample at the selection (docs/spec/smartart.md, Editing in Docs) */
   function insertSmartArt(layout: DiagramLayout) {
     command((editor) => {
-      const attrs = newSmartArtAttrs(layout, undefined, undefined, t('ribbonSmartArtText'))
+      const attrs = newSmartArtAttrs(sampleDiagram(layout, t('ribbonSmartArtText')))
       insertTopLevelBlockAtSelection(editor, { type: 'docProtected', attrs })
     })
   }
@@ -570,6 +575,7 @@
               label={smartArtLabel(t)}
               commandPrefix="insert.smartart"
               disabled={!writable}
+              layouts={[...GRAPH_LAYOUTS, ...OFFICE_LAYOUTS]}
               onpick={insertSmartArt}
             />
           </div>{/if}

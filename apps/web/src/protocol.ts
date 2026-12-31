@@ -175,6 +175,8 @@ export type ShellToEditor =
       /** Save with note…, for a document in a git folder (docs/spec/git-folder.md) */
       saveWithNote?: string
       openFolder?: string
+      /** Open from and Save to Google Drive (docs/spec/cloud-storage.md) */
+      cloud?: { open: string; save: string }
       saveTypes?: SaveTypeChoice[]
       inspectDocument?: string
     }
@@ -317,6 +319,8 @@ export type EditorToShell =
         | 'save-with-note'
         /** File › Open folder… (the desktop app; shell.md, New and Open with) */
         | 'open-folder'
+        | 'open-from-cloud'
+        | 'save-to-cloud'
         /** File › Inspect document… (docs/spec/office-hidden-data.md, Editors) */
         | 'inspect-document'
       /** `save-as` from a command search entry "Save as <type>": the dialog starts on this type id */

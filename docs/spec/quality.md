@@ -1120,7 +1120,6 @@ are one chunk, and nothing else joins it`;
   - the pptx writer (`pptx-engine/src/generate.ts`), which the `@gladoffice/pptx-render`
     index brought in: Docs takes `imageSizeFromBytes` from `@gladoffice/pptx-render/image-dpi`;
   - the language detector of the HTML and EPUB exports (`@gladoffice/templates/detect-lang`).
-    The editor and table dictionaries of Chinese stay bundled (editors.md, Docs, First open).
 - Slides first-open CSS (coordinator, 2026-11-15): the CSS files of `opening.slides` in
   `editor-preload.json` (the artboard editor's opening, which Design and Website & App
   share) are at most 17,920 B Brotli together (`SLIDES_FIRST_OPEN_CSS_BROTLI`: the measured
@@ -2232,9 +2231,10 @@ inside its quotes`, `escapeMarkup takes numbers` (`packages/platform/tests/escap
    - `main-headers`: the main site's CSP (`form-action 'none'`, `object-src 'none'`,
      `base-uri`, `frame-ancestors`; the font site in `font-src`, each picture site in
      `img-src`), COOP `same-origin`, COEP `require-corp`, `nosniff`, `no-referrer`,
-     `Strict-Transport-Security`, `Permissions-Policy` (no camera, location or payment; the
+     `Strict-Transport-Security`, `Permissions-Policy` (no location or payment; the
      microphone for the site itself, which Record in Audio and on a video's Voice lane asks
-     for, the editor frames allowed it by `allow`), `no-cache` on the page; a hashed
+     for, and the camera, which a recorded talk's picture asks for; the editor frames are allowed the
+     microphone by `allow`, the Slides one the camera too), `no-cache` on the page; a hashed
      `assets/` script cached for a year as `immutable` without a joined `no-cache`; `sw.js` with `no-cache` and
      `Service-Worker-Allowed: /`.
    - `content-site-headers`: every page of the build's `dist-usercontent/` on the content

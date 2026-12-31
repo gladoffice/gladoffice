@@ -15,12 +15,15 @@ import {
   nudgePitch,
   durationTicks,
   fillTicks,
+  clefChangeAt,
   parseKey,
   parsePitchName,
+  PRESETS,
   rests,
   sectionContexts,
   staffPitch,
   timeVoice,
+  trackClef,
   voiceEvents,
   writtenKey,
   type Bar,
@@ -36,6 +39,7 @@ import type { OpFailure } from '@gladoffice/platform/op-catalog'
 import { isComposing } from '@gladoffice/ui/composing'
 import { letterKey } from '@gladoffice/ui/letter-key'
 import type { Address } from './controller.svelte'
+import { staffStepPitch } from './staff-events'
 
 export const blackKey = (pitch: number) => [1, 3, 6, 8, 10].includes(pitch % 12)
 
@@ -747,6 +751,20 @@ export function previousPitch(doc: MusicDoc, track: string, address: Address): n
     limit = Infinity
   }
   return undefined
+}
+
+/**
+ * Where a track's first letter lands: the middle line of the clef set for that bar, else the
+ * middle of a low instrument's range (its centre below middle C: a cello, a bass) or of the
+ * clef chosen for the track.
+ */
+export function firstPitch(doc: MusicDoc, id: string, at: Address, transpose = 0): number {
+  const track = doc.tracks.find((t) => t.id === id)
+  const range = track && PRESETS[track.instrument.preset]?.range
+  const centre = range ? Math.round((range[0] + range[1]) / 2) : 71
+  const set = clefChangeAt(doc, id, at) ?? track?.clef
+  if (centre < 60 && !set) return centre
+  return staffStepPitch(set ?? trackClef(doc, id), 4, parseKey('C major')!) + transpose
 }
 
 /**

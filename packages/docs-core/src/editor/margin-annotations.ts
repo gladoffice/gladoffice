@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { waitingMark } from './revision-fields'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 /**
  * Word-style margin annotations, drawn as an absolute overlay on the page wrap
@@ -199,7 +200,7 @@ export function revGroupsOf(doc: PmNode): RevItem[] {
       if (node.attrs?.pPrChange) {
         items.push({ kind: 'fmt', from: pos + 1, to: pos + 1, text: t('editorFormatRevision') })
       }
-      if (node.attrs?.paraMarkDel) {
+      if (node.attrs?.paraMarkDel && !waitingMark(node)) {
         const end = pos + node.nodeSize
         items.push({ kind: 'del', from: end - 1, to: end + 1, text: '¶' })
       }

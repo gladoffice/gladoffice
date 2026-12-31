@@ -224,6 +224,7 @@
         "brief": "value",
         "category": "value",
         "content": "value",
+        "data": "value",
         "design-md": "value",
         "dry-run": "switch",
         "embed-fonts": "value",
@@ -250,7 +251,7 @@
         "texts": "switch",
         "type": "value"
       },
-      "usage": "design read <file.glad> [--page n] [--masters] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--lang code] [--limit n] | design pictures <query> [--orientation o] [--type t] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content | --template-page n [--page n] [--layout]] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--embed-fonts all|<family>,…] [--dry-run] [--out <path>] [--force] | design pack <folder> <file.glad> [--force] | design unpack <file.glad> <folder>"
+      "usage": "design read <file.glad> [--page n] [--masters] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH> | --data <json|file>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--lang code] [--limit n] | design pictures <query> [--orientation o] [--type t] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content | --template-page n [--page n] [--layout]] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--embed-fonts all|<family>,…] [--dry-run] [--out <path>] [--force] | design pack <folder> <file.glad> [--force] | design unpack <file.glad> <folder>"
     },
     "docs": {
       "options": {
@@ -944,6 +945,17 @@
     "design_create": {
       "blank": {
         "type": "string"
+      },
+      "data": {
+        "anyOf": [
+          {
+            "items": {},
+            "type": "array"
+          },
+          {
+            "type": "object"
+          }
+        ]
       },
       "design_md": {
         "type": "string"
@@ -5373,6 +5385,9 @@
               "basic-matrix",
               "basic-venn",
               "radial",
+              "mind-map",
+              "flowchart-down",
+              "flowchart-right",
               "vertical-list"
             ],
             "required": true,
@@ -5386,6 +5401,9 @@
             },
             "maxItems": 500,
             "type": "array"
+          },
+          "outline": {
+            "type": "string"
           },
           "page": {
             "anyOf": [
@@ -5980,7 +5998,12 @@
               "moveDown",
               "setLayout",
               "setText",
-              "setPicture"
+              "setPicture",
+              "setKind",
+              "setLabel",
+              "link",
+              "unlink",
+              "setOutline"
             ],
             "required": true,
             "type": "string"
@@ -5990,6 +6013,15 @@
           },
           "id": {
             "required": true,
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "step",
+              "start",
+              "decision",
+              "end"
+            ],
             "type": "string"
           },
           "layout": {
@@ -6003,7 +6035,10 @@
               "basic-pyramid",
               "basic-matrix",
               "basic-venn",
-              "radial"
+              "radial",
+              "mind-map",
+              "flowchart-down",
+              "flowchart-right"
             ],
             "type": "string"
           },
@@ -6021,6 +6056,9 @@
             ]
           },
           "text": {
+            "type": "string"
+          },
+          "to": {
             "type": "string"
           }
         },
@@ -6519,7 +6557,12 @@
         "group": "pages"
       },
       "removeRecording": {
-        "fields": {},
+        "fields": {
+          "only": {
+            "const": "camera",
+            "type": "string"
+          }
+        },
         "group": "document"
       },
       "removeSection": {
@@ -11037,6 +11080,43 @@
       },
       "setShowSettings": {
         "fields": {
+          "camera": {
+            "properties": {
+              "corner": {
+                "enum": [
+                  "top-left",
+                  "top-right",
+                  "bottom-left",
+                  "bottom-right"
+                ],
+                "type": "string"
+              },
+              "hidden": {
+                "items": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "shape": {
+                "enum": [
+                  "rectangle",
+                  "round"
+                ],
+                "type": "string"
+              },
+              "size": {
+                "enum": [
+                  "small",
+                  "medium",
+                  "large"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
           "loop": {
             "type": "boolean"
           }
@@ -13134,9 +13214,15 @@
               "basic-pyramid",
               "basic-matrix",
               "basic-venn",
-              "radial"
+              "radial",
+              "mind-map",
+              "flowchart-down",
+              "flowchart-right"
             ],
             "required": true,
+            "type": "string"
+          },
+          "outline": {
             "type": "string"
           }
         },
@@ -19770,6 +19856,25 @@
                           },
                           "type": "array"
                         },
+                        "clefs": {
+                          "items": {
+                            "anyOf": [
+                              {
+                                "enum": [
+                                  "treble",
+                                  "bass",
+                                  "alto",
+                                  "tenor"
+                                ],
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "type": "array"
+                        },
                         "key": {
                           "required": true,
                           "type": "string"
@@ -22052,6 +22157,11 @@
           "set_track_clef"
         ],
         "fields": {
+          "bar": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
           "clef": {
             "anyOf": [
               {
@@ -22068,6 +22178,9 @@
               }
             ],
             "required": true
+          },
+          "section": {
+            "type": "string"
           },
           "track": {
             "required": true,
@@ -24889,6 +25002,13 @@
           },
           "path": {
             "required": true,
+            "type": "string"
+          },
+          "placement": {
+            "enum": [
+              "overCells",
+              "inCell"
+            ],
             "type": "string"
           },
           "sheet": {
@@ -35430,6 +35550,17 @@
       "params": {
         "blank": {
           "type": "string"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "object"
+            }
+          ]
         },
         "design_md": {
           "type": "string"

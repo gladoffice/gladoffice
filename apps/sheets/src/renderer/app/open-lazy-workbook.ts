@@ -164,6 +164,7 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
       closure: { status: 'idle', pinned: new Map() },
       formulaText: new Map(),
       arrayFormulas: new Map(),
+      fixedArrays: new Map(),
       cachedFormulaValues: new Map(),
       pivotDefinitions: new Map(),
       sheetCopyProblems: new Map(),

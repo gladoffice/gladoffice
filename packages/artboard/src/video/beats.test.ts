@@ -105,6 +105,11 @@ describe('beat grid', () => {
     expect(beatsToMs(grid, -2)).toBe(1000)
   })
 
+  it('a clip played faster has its beats closer together', () => {
+    const grid = beatGrid(video([clip({ start: 3000, offset: 1000, bpm: 100, rate: 1.25 })]))!
+    expect(grid).toEqual({ bpm: 125, beatsPerBar: 4, origin: 2200, beat: 480 })
+  })
+
   it('a piece trimmed at its start keeps its beats', () => {
     // the picker rendered the piece from 1.25 s in: its beat at 1500 ms (120 bpm, beat 3)
     // plays 250 ms after the clip's start

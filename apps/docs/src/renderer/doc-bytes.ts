@@ -77,7 +77,7 @@ export async function buildDocBytes(
     titlePg: ctx.titlePgDirty ? ctx.titlePg : undefined,
     evenAndOddHeaders: ctx.evenOddHfDirty ? ctx.evenOddHf : undefined,
     mirrorMargins: ctx.mirrorMarginsDirty ? ctx.mirrorMargins : undefined,
-    comments: ctx.commentsDirty ? ctx.comments : undefined,
+    comments: plan.comments ?? (ctx.commentsDirty ? ctx.comments : undefined),
     protection: ctx.protectionDirty ? ctx.protection : undefined,
     writeProtection: ctx.writeProtectionDirty ? ctx.writeProtection : undefined,
     removePersonalInfo: ctx.removePersonalInfoDirty ? ctx.removePersonalInfo : undefined,

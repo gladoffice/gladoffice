@@ -130,6 +130,8 @@ Decisions taken while building (change them if you disagree):
   notes. The renderer shapes the track's segments before they are mixed (Synthesizer), so the
   reverb send follows the volume; a song without curves is rendered as before, to the bit. MIDI,
   MusicXML and ABC exports leave them out and say so. Tests: `packages/music-core/tests/curves.test.ts`.
+- **Clef changes** (2026-12-31). `Bar.clefs` names, for a notes track, the clef its staff is read in
+  from that bar's start to the track's next change (format-ops.md, Tracks › Clef changes).
 - **Drums are three tracks** (Kick, Snare, Hat), each an auto track with role `drums`, a
   drum preset and a row of 16th-note steps, so each has its own level, pan and reverb send.
 - **Ticks.** A tick is 1/192 of a whole note (48 to the quarter): a 64th is 3 ticks, a 32nd 6,
@@ -473,7 +475,7 @@ interface NoteEvent {
   bars played after it in a row. Where playback jumps (a repeat, a volta, D.C. or D.S., a
   section of the form), it goes on at the tempo the section's marks give before that bar in
   written order, leaving out the bars of other endings: a rit. in a first ending never
-  slows the second.
+  slows the second, and after endings left behind the one played last counts.
 - **Default amount.** The model stores a ramp's target, so it plays the same everywhere.
   Where a source writes rit., rall. or accel. without a tempo to reach, the importer
   stores the default amount: rit. and rall. reach 0.75 × the tempo last written before

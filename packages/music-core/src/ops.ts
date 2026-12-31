@@ -11,6 +11,7 @@ import {
   type OpFailure,
 } from '@gladoffice/platform/op-catalog'
 import type { ImportResult } from './interchange/report'
+import { heldClefs } from './clefs'
 import { clone, type Bar, type MusicDoc } from './model'
 import { keepSounds, keepsSounds } from './played-track'
 import type { MusicOp } from './ops/schemas'
@@ -20,6 +21,7 @@ import { applyNoteOp } from './ops/apply-notes'
 import { applyStructureOp } from './ops/apply-structure'
 import { applyEditOp } from './ops/apply-edits'
 import { applyLyricsOp } from './ops/apply-lyrics'
+import { keepClefs } from './ops/keep-clefs'
 import { setBarNotes } from './ops/apply-bar-notes'
 import { MusicFileError, serializeReadable } from './file'
 
@@ -241,10 +243,13 @@ function runOps(
         throw new OpError(`Send ${op.op} alone with an audio file.`, 'op_rejected')
       const sigs = barSigs(copy)
       const tracks = copy.tracks.map((t) => t.id)
+      const clefs = heldClefs(copy)
       const loose = loosePairs(copy)
       const did = [applyOne(copy, op)]
       if (op.op === 'setMaster' && op.keepSounds !== undefined) keep = op.keepSounds
       for (const id of tracks) if (!copy.tracks.some((t) => t.id === id)) retired.push(id)
+      // stretched bars are new ones that carry their clefs themselves
+      if (op.op !== 'setTrackClef' && op.op !== 'stretchRhythm') keepClefs(copy, clefs, tracks)
       refillChanged(copy, sigs)
       // a two-note tremolo that lost its second note is a plain note of its length, as the
       // MusicXML import reads one; one an op asks for wrongly stays, for the read to refuse

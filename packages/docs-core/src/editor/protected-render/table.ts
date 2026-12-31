@@ -215,6 +215,7 @@ export function renderTableSpec(model: TableModel, nested = false): DomSpec {
         cell.styleColor ? `color:#${cell.styleColor};${dkColor(cell.styleColor)}` : '',
         cell.styleBold ? 'font-weight:600' : '',
         fill ? `background-color:#${fill};${dkBackground(`#${fill}`)}` : '',
+        cell.styleAlign ? `text-align:${cell.styleAlign}` : '',
         cell.align ? `text-align:${cell.align}` : '',
         cell.vAlign && cell.vAlign !== 'top'
           ? `vertical-align:${cell.vAlign === 'center' ? 'middle' : 'bottom'}`

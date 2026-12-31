@@ -3614,16 +3614,87 @@
           "maximum": 1.7976931348623157e308
         },
         "voice": {
-          "anyOf": [
-            {
-              "type": "string",
-              "pattern": "^data:audio\\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/]+={0,2}$"
-            },
-            {
-              "type": "string",
-              "pattern": "^media/[0-9a-f]{16}\\.[a-z0-9]{1,10}$"
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["src", "at", "duration"],
+            "properties": {
+              "src": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^data:audio\\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/]+={0,2}$"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^media/[0-9a-f]{16}\\.[a-z0-9]{1,10}$"
+                  }
+                ]
+              },
+              "at": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1.7976931348623157e308
+              },
+              "duration": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1.7976931348623157e308
+              }
             }
-          ]
+          }
+        },
+        "camera": {
+          "type": "object",
+          "required": ["clips"],
+          "properties": {
+            "clips": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["src", "at", "duration"],
+                "properties": {
+                  "src": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^data:video\\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/]+={0,2}$"
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^media/[0-9a-f]{16}\\.[a-z0-9]{1,10}$"
+                      }
+                    ]
+                  },
+                  "at": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1.7976931348623157e308
+                  },
+                  "duration": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1.7976931348623157e308
+                  }
+                }
+              }
+            },
+            "corner": {
+              "enum": ["top-left", "top-right", "bottom-left", "bottom-right"]
+            },
+            "size": {
+              "enum": ["small", "medium", "large"]
+            },
+            "shape": {
+              "enum": ["rectangle", "round"]
+            },
+            "hidden": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
         },
         "slides": {
           "type": "array",
@@ -7058,7 +7129,10 @@
                 "basic-pyramid",
                 "basic-matrix",
                 "basic-venn",
-                "radial"
+                "radial",
+                "mind-map",
+                "flowchart-down",
+                "flowchart-right"
               ]
             },
             "nodes": {
@@ -7080,6 +7154,29 @@
                   },
                   "picture": {
                     "type": "string"
+                  },
+                  "kind": {
+                    "enum": ["start", "decision", "end"]
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "links": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": ["to"],
+                      "properties": {
+                        "to": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "maxItems": 20
                   }
                 },
                 "additionalProperties": false
@@ -8493,6 +8590,11 @@
             },
             "vertical": {
               "type": "boolean"
+            },
+            "bend": {
+              "type": "number",
+              "minimum": -1.7976931348623157e308,
+              "maximum": 1.7976931348623157e308
             },
             "flipH": {
               "type": "boolean"
@@ -14761,6 +14863,9 @@
           "maximum": 50000
         },
         "hidden": {
+          "type": "boolean"
+        },
+        "hidesGraphics": {
           "type": "boolean"
         },
         "id": {

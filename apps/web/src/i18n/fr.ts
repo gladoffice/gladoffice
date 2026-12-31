@@ -461,7 +461,6 @@ export default {
   importAnimations: 'Animations',
   importSlides: 'Transitions et paramètres des diapositives',
   importObjects: 'Graphiques (désormais des images) et objets non pris en charge',
-  importComments: 'Fils de commentaires (conservés dans le fichier, non affichés)',
   agentDock: 'Assistant IA',
   agentDockOpen: 'Ouvrir l’assistant IA',
   agentDockClose: 'Fermer l’assistant IA',
@@ -840,6 +839,8 @@ export default {
   versionHistory: 'Historique des versions',
   versionHistoryMenu: 'Historique des versions…',
   openFolderMenu: 'Ouvrir un dossier…',
+  openFromCloudMenu: 'Open from Google Drive…',
+  saveToCloudMenu: 'Save to Google Drive…',
   versionsNone:
     'Aucune version pour le moment. Une version est conservée sur cet appareil à chaque enregistrement de ce document.',
   versionPreview: 'Aperçu',

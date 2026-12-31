@@ -9,7 +9,8 @@ import { letterKey } from '@gladoffice/ui/letter-key'
 import { inModal } from '@gladoffice/ui/modal'
 import { editor } from '../store/editorStore.svelte'
 import { cellId } from '../utils/table'
-import { escapeTarget, firstChild } from '../utils/deep-select'
+import { escapeTarget, firstChild, moveTargets } from '../utils/deep-select'
+import { diagramNode } from '../smartart/find'
 import { createLine, createShape, createText } from '../utils/factory'
 import type { TextToggle } from './canvas/bridge'
 import type { EditorConfig } from './config'
@@ -321,6 +322,12 @@ export function bindShortcuts(
       return
     }
 
+    // ── a mind map's or a flowchart's node: Tab, Enter, F2, Delete and Alt+arrows
+    if (onCanvas && editor.selection.length === 1 && diagramNode.key?.(editor.selection[0]!, e)) {
+      e.preventDefault()
+      return
+    }
+
     // ── delete
     if (e.key === 'Delete' || e.key === 'Backspace') {
       if (editor.selection.length) {
@@ -356,10 +363,13 @@ export function bindShortcuts(
         editor.beginGesture()
         nudging = true
       }
-      editor.updateElements(editor.selection, (el) => {
-        el.x += dx
-        el.y += dy
-      })
+      editor.updateElements(
+        moveTargets(editor.page, editor.selection, editor.selection[0]!),
+        (el) => {
+          el.x += dx
+          el.y += dy
+        },
+      )
       return
     }
 

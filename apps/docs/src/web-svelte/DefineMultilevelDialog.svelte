@@ -146,7 +146,6 @@
                 min={0}
                 max={MAX_LIST_TWIPS}
                 ariaLabel={t('ribbonNumberPosition')}
-                live
                 onCommit={(twips) => {
                   const marker = Math.min(twips ?? 0, level.indentLeft)
                   update({ hanging: level.indentLeft - marker })
@@ -160,7 +159,6 @@
                 min={0}
                 max={MAX_LIST_TWIPS}
                 ariaLabel={t('ribbonTextIndent')}
-                live
                 onCommit={(twips) => {
                   const marker = Math.max(0, level.indentLeft - (level.hanging ?? 0))
                   const indentLeft = twips ?? 0

@@ -712,6 +712,42 @@ it('a duplicate of an .odt that lost something warns after its Save As under ano
   expect(world.disk.get('o.odt')).toBe('odt:newer:o')
 })
 
+it('a rename while a save runs that makes it ask where still says what an .odt loses', async () => {
+  const { world, process, tab, editor } = await opened({ 'o.odt': 'odt::o' })
+  world.type(editor)
+  const asked = vi.fn((_formats: unknown, _current?: unknown) => undefined)
+  world.answerType = asked
+  world.answerPicker = () => 'o.odt'
+  const send = tab.send.bind(tab)
+  tab.send = (message) => {
+    // what a rename leaves when nothing names the file on disk any more (renameTab)
+    if (message.type === 'serialize' && !message.background)
+      tab.asks = { ...tab.asks, saveAsFirst: true }
+    send(message)
+  }
+  expect(await process.shell.saveTab(tab)).toBe(false)
+  expect(asked).toHaveBeenCalledOnce()
+  expect(world.disk.get('o.odt')).toBe('odt::o')
+})
+
+it('a save waits for a rename still being stored, which may make it ask where', async () => {
+  const { world, process, tab, editor } = await opened({ 'o.odt': 'odt::o' })
+  world.type(editor)
+  const asked = vi.fn((_formats: unknown, _current?: unknown) => undefined)
+  world.answerType = asked
+  world.answerPicker = () => 'o.odt'
+  let stored = (_outcome: 'save-as') => {}
+  process.platform.files.rename = () => new Promise((resolve) => (stored = resolve))
+  void process.shell.renameTab(tab, 'other')
+  const saving = process.shell.saveTab(tab)
+  await process.settle()
+  expect(asked).not.toHaveBeenCalled()
+  stored('save-as')
+  expect(await saving).toBe(false)
+  expect(asked).toHaveBeenCalledOnce()
+  expect(world.disk.get('o.odt')).toBe('odt::o')
+})
+
 it('a duplicate of an .odt that lost nothing asks only where to save', async () => {
   const { world, process, tab } = await opened({ 'o.odt': 'odt::o' })
   await process.shell.duplicateTab(tab)

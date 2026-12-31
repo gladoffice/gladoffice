@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { normalizeLang } from '@gladoffice/i18n'
+  import '../../i18n/en-late'
   import { getEditor } from '../../store/editor.svelte'
   import ShortcutsDialog from '@gladoffice/ui/svelte/ShortcutsDialog.svelte'
   import { shortcutGroups } from './groups'
