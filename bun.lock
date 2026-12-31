@@ -517,6 +517,7 @@
         "@gladoffice/artboard": "*",
         "@gladoffice/audio": "*",
         "@gladoffice/bridge-protocol": "*",
+        "@gladoffice/cloud-storage": "*",
         "@gladoffice/code": "*",
         "@gladoffice/docs-core": "*",
         "@gladoffice/ebook": "*",
@@ -783,6 +784,15 @@
         "typescript": "~6.0.3",
         "vitest": "^4.1.12",
         "zod": "^4.6.7",
+      },
+    },
+    "packages/cloud-storage": {
+      "name": "@gladoffice/cloud-storage",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@types/node": "^24.10.1",
+        "typescript": "~6.0.3",
+        "vitest": "^4.1.12",
       },
     },
     "packages/cutout": {
@@ -1316,6 +1326,7 @@
       "dependencies": {
         "@embedpdf/pdfium": "^2.15.1",
         "@gladoffice/agent-core": "*",
+        "@gladoffice/cloud-storage": "*",
         "@gladoffice/zip-gate": "*",
         "fflate": "^0.8.3",
       },
@@ -1893,8 +1904,8 @@
     "html2canvas@1.4.1": "patches/html2canvas@1.4.1.patch",
     "@univerjs/sheets-formula@0.25.1": "patches/@univerjs%2Fsheets-formula@0.25.1.patch",
     "modern-screenshot@4.7.0": "patches/modern-screenshot@4.7.0.patch",
-    "@univerjs/sheets-filter-ui@0.25.1": "patches/@univerjs%2Fsheets-filter-ui@0.25.1.patch",
     "@univerjs/core@0.25.1": "patches/@univerjs%2Fcore@0.25.1.patch",
+    "@univerjs/sheets-filter-ui@0.25.1": "patches/@univerjs%2Fsheets-filter-ui@0.25.1.patch",
     "fflate@0.8.3": "patches/fflate@0.8.3.patch",
     "@tiptap/core@3.31.0": "patches/@tiptap%2Fcore@3.31.0.patch",
     "@univerjs/engine-render@0.25.1": "patches/@univerjs%2Fengine-render@0.25.1.patch",
@@ -2246,6 +2257,8 @@
     "@gladoffice/audio-core": ["@gladoffice/audio-core@workspace:packages/audio-core"],
 
     "@gladoffice/bridge-protocol": ["@gladoffice/bridge-protocol@workspace:packages/bridge-protocol"],
+
+    "@gladoffice/cloud-storage": ["@gladoffice/cloud-storage@workspace:packages/cloud-storage"],
 
     "@gladoffice/code": ["@gladoffice/code@workspace:apps/code"],
 

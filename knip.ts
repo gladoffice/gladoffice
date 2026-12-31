@@ -170,6 +170,8 @@ const config: KnipConfig = {
         'src/html2docx-page.ts',
         // quickbar.html's own script (the desktop app's quick bar window).
         'src/quickbar/main.ts',
+        // Bundled by config/cloud-storage.ts.
+        'src/cloud/pages/*.main.ts',
         // Read with readFileSync and inlined into the static site pages.
         'site/*.js',
       ],
