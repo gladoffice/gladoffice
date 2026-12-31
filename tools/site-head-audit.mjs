@@ -8,13 +8,13 @@
  *   node tools/site-head-audit.mjs dist dist-help dist-docs dist-styles
  *
  * The build tests of the sites call the same functions. A link into a site whose folder is not
- * given is not followed. Prints the count of each check, then the first findings of each; exit
- * code 1 when there is one.
+ * given is not followed. Prints each check's count and first findings; exit code 1 with any.
  */
 import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { textWidth } from '../apps/styles-site/src/lib/meta-description.ts'
+import { decode } from '../apps/styles-site/src/lib/toc.ts'
 import { readSiteWorkers, servedPath, workerFor } from '../apps/web/config/site-workers.ts'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -41,21 +41,18 @@ const SCRIPTS = {
   th: /\p{Script=Thai}/u,
 }
 
-const decode = (text) =>
-  text
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&nbsp;/g, '\u00a0')
-    .replace(/&amp;/g, '&')
+/** `zh-Hant` of `zh-TW`, `zh_TW` and `zh-Hant`: the language and script a code stands for */
+const written = (code) => {
+  const { language, script } = new Intl.Locale(code.replace('_', '-')).maximize()
+  return `${language}-${script}`
+}
 
 const attributes = (tag) =>
   Object.fromEntries([...tag.matchAll(/\s([a-z:-]+)="([^"]*)"/g)].map((m) => [m[1], decode(m[2])]))
 
-/** @typedef {ReturnType<typeof readPage>} Page */
+/** the attributes of every `name` element */
+const tags = (html, name) =>
+  [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, 'g'))].map(([tag]) => attributes(tag))
 
 /** What the audit reads of a page: `path` as it is served, `html` its text. */
 export function readPage(path, html) {
@@ -64,12 +61,9 @@ export function readPage(path, html) {
   const body = html.slice(end).replace(/<(script|style|template)\b[\s\S]*?<\/\1>/g, '')
   /** @type {Record<string, string[]>} */
   const meta = {}
-  for (const [tag] of head.matchAll(/<meta\b[^>]*>/g)) {
-    const a = attributes(tag)
-    const key = a.property ?? a.name
-    if (key) (meta[key] ??= []).push(a.content ?? '')
-  }
-  const links = [...head.matchAll(/<link\b[^>]*>/g)].map(([tag]) => attributes(tag))
+  for (const { property, name, content } of tags(head, 'meta'))
+    if (property ?? name) (meta[property ?? name] ??= []).push(content ?? '')
+  const links = tags(head, 'link')
   const lang = /^\/([a-z]{2}(?:-[A-Z]{2})?)(?:\/|$)/.exec(path)?.[1] ?? 'en'
   return {
     path,
@@ -87,7 +81,8 @@ export function readPage(path, html) {
     ),
     h1: body.match(/<h1\b/g)?.length ?? 0,
     text: decode(body.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' '),
-    hrefs: [...new Set([...body.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => decode(m[1])))],
+    // `data-web-href` is where a link leads once the page's script has run on the web
+    hrefs: [...new Set(tags(body, 'a').flatMap((a) => a['data-web-href'] ?? a.href ?? []))],
   }
 }
 
@@ -133,18 +128,20 @@ export function pageErrors(page, siteUrl = SITE) {
       fail('noindex', 'a page kept out of search engines names a canonical or hreflang address')
     return errors
   }
-  const url = siteUrl + page.path
-  if (page.canonicals.length !== 1) fail('canonical', `${page.canonicals.length} canonical links`)
-  // a page shown in English under another language's bar belongs to the English page
-  if (page.canonicals[0] !== url) {
-    const english = siteUrl + page.path.replace(`/${page.lang}/`, '/')
-    if (page.lang === 'en' || page.canonicals[0] !== english)
-      fail('canonical', `names ${page.canonicals[0]}`)
-    else if (page.alternates.length) fail('hreflang', 'a page in English lists alternates')
-    return errors
-  }
+  const section = /^(?:\/[a-z]{2}(?:-[A-Z]{2})?)?\/(styles|help|docs)(?:\/|$)/.exec(page.path)?.[1]
+  // Help alone shows English under another language's bar: such a page is the English page's
+  const english = siteUrl + page.path.replace(`/${page.lang}/`, '/')
+  const fallback = section === 'help' && page.lang !== 'en' && page.canonicals[0] === english
+  const url = fallback ? english : siteUrl + page.path
+  const [lang] = page.alternates.find(([code, href]) => href === url && code !== 'x-default') ?? [
+    fallback ? 'en' : page.lang,
+  ]
+  if (page.canonicals.length !== 1 || page.canonicals[0] !== url)
+    fail('canonical', `names ${page.canonicals.join(' and ') || 'none'}`)
+  // Home alone has one address for every language
+  if (!page.alternates.length !== (fallback || page.path === '/'))
+    fail('hreflang', `${page.alternates.length} alternates`)
 
-  const [title = ''] = page.titles
   const [description = ''] = page.meta.description ?? []
   for (const [name, values, [min, max]] of [
     ['title', page.titles, TITLE_WIDTH],
@@ -157,8 +154,8 @@ export function pageErrors(page, siteUrl = SITE) {
       if (/\{\w+\}|undefined|<\/?[a-z]/.test(values[0])) fail(name, `raw: ${values[0]}`)
     }
   }
-  if ((title.match(/GladOffice/g)?.length ?? 0) > 1) fail('title', `the brand twice: ${title}`)
-  const script = SCRIPTS[page.lang]
+  if (page.titles.join().split('GladOffice').length > 2) fail('title', `twice: ${page.titles}`)
+  const script = !fallback && SCRIPTS[page.lang]
   if (script && !script.test(description)) fail('language', `description: ${description}`)
 
   const one = (key, value) => {
@@ -166,7 +163,10 @@ export function pageErrors(page, siteUrl = SITE) {
     if (values.length !== 1 || (value === undefined ? !values[0] : values[0] !== value))
       fail('sharing data', `${key} is ${JSON.stringify(values)}`)
   }
-  for (const key of ['og:type', 'og:locale', 'og:image:alt', 'og:title', 'twitter:title']) one(key)
+  for (const key of ['og:type', 'og:image:alt', 'og:title', 'twitter:title']) one(key)
+  const locale = page.meta['og:locale']?.join() ?? ''
+  if (!/^[a-z]{2}_[A-Z]{2}$/.test(locale) || written(locale) !== written(lang))
+    fail('sharing data', `og:locale is ${locale} on a page in ${lang}`)
   one('og:site_name', 'GladOffice')
   one('og:url', url)
   one('og:description', description)
@@ -174,12 +174,14 @@ export function pageErrors(page, siteUrl = SITE) {
   one('twitter:card', 'summary_large_image')
   one('og:image:width', '1200')
   one('og:image:height', '630')
-  one('og:image')
+  // a style page has its own picture (build.test.ts opens it), every other page the site's
+  one('og:image', section === 'styles' ? undefined : `${siteUrl}/og-image.png`)
   one('twitter:image', page.meta['og:image']?.[0])
   if (page.h1 !== 1) fail('one h1', `${page.h1} of them`)
 
   const text = plain(page.text)
-  let named = !page.jsonLd.length
+  // About, Privacy, Licences and the connector page have none
+  let described = !section && page.path !== '/'
   for (const block of page.jsonLd) {
     let data
     try {
@@ -198,15 +200,14 @@ export function pageErrors(page, siteUrl = SITE) {
       if (node['@type'] === 'Question')
         for (const said of [node.name, node.acceptedAnswer?.text])
           if (!text.includes(plain(said ?? '\0'))) fail('JSON-LD', `not on the page: ${said}`)
-      if (typeof node.inLanguage === 'string' && node.url === url) {
-        const code = page.alternates.find(([, href]) => href === url)?.[0]
-        if (code && node.inLanguage !== code)
-          fail('JSON-LD', `inLanguage ${node.inLanguage}, hreflang ${code}`)
-      }
+      // what has a language is the page itself; Home lists every language of the app
+      if (!node.inLanguage) continue
+      described = true
+      if (node.url !== url || [node.inLanguage].flat()[0] !== lang)
+        fail('JSON-LD', `describes ${node.url} in ${node.inLanguage}`)
     }
-    named ||= [...nodes(data)].some((n) => n.url === url || n.item === url)
   }
-  if (!named) fail('JSON-LD', 'does not name the address of this page')
+  if (!described) fail('JSON-LD', 'does not describe this page')
   return errors
 }
 
@@ -240,10 +241,9 @@ export function siteErrors({ pages, sitemaps, follow, siteUrl = SITE }) {
   for (const page of own) {
     if (!page.alternates.length) continue
     const set = JSON.stringify([...page.alternates].sort())
-    const codes = page.alternates.map(([code]) => code)
-    if (new Set(codes).size !== codes.length) fail(page, 'hreflang', 'a language twice')
-    const english = page.alternates.find(([code]) => code === 'en')?.[1]
-    if (page.alternates.find(([code]) => code === 'x-default')?.[1] !== english)
+    const byCode = new Map(page.alternates)
+    if (byCode.size !== page.alternates.length) fail(page, 'hreflang', 'a language twice')
+    if (byCode.get('x-default') !== byCode.get('en'))
       fail(page, 'hreflang', 'x-default is not the English page')
     if (
       !page.alternates.some(
@@ -259,7 +259,7 @@ export function siteErrors({ pages, sitemaps, follow, siteUrl = SITE }) {
       else if (JSON.stringify([...other.alternates].sort()) !== set)
         fail(page, 'hreflang', `${code} does not answer with the same list`)
     }
-    const en = byUrl.get(english)
+    const en = byUrl.get(byCode.get('en'))
     if (page.lang !== 'en' && en && en.meta.description?.[0] === page.meta.description?.[0])
       fail(page, 'language', `the English description: ${page.meta.description?.[0]}`)
   }

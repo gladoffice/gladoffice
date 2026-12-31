@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { metaDescription, textWidth } from '../src/lib/meta-description'
 import { SITEMAP_BYTES, SITEMAP_URLS, jsonLdHtml, styleJsonLd, styleSitemap } from '../src/lib/seo'
-import { readPage, siteErrors } from '../../../tools/site-head-audit.mjs'
+import { pageErrors, readPage, siteErrors } from '../../../tools/site-head-audit.mjs'
 
 describe('descriptions', () => {
   it('a long description keeps the whole sentences a results page shows, at least the first', () => {
@@ -19,19 +19,31 @@ describe('descriptions', () => {
     // Thai has no full stop: cut at its space
     const thai = metaDescription(Array(10).fill('ก'.repeat(30)).join(' '), 'th')
     expect(thai).toBe(`${Array(5).fill('ก'.repeat(30)).join(' ')}…`)
+    // where it has a question mark, that ends a sentence as in every language
+    const question = 'เปิดไฟล์ PDF ได้อย่างไร?'
+    expect(metaDescription(`${question} ${Array(5).fill('ก'.repeat(30)).join(' ')}`, 'th')).toBe(
+      question,
+    )
   })
 })
 
 describe('the head audit', () => {
   const SITE = 'https://gladoffice.com'
-  const page = (path: string, lang: string, description: string, more = '') => {
+  const page = (
+    path: string,
+    lang: string,
+    description: string,
+    more = '',
+    change = (html: string) => html,
+  ) => {
     const url = SITE + path
-    const shared = { 'og:url': url, 'og:description': description, 'og:image': `${SITE}/a.png` }
+    const image = `${SITE}/og-image.png`
+    const shared = { 'og:url': url, 'og:description': description, 'og:image': image }
     const own = {
       ...shared,
       'og:type': 'website',
       'og:site_name': 'GladOffice',
-      'og:locale': 'x',
+      'og:locale': lang === 'de' ? 'de_DE' : 'en_US',
       'og:title': 'Page',
       'og:image:alt': 'Picture',
       'og:image:width': '1200',
@@ -39,18 +51,21 @@ describe('the head audit', () => {
       'twitter:card': 'summary_large_image',
       'twitter:title': 'Page',
       'twitter:description': description,
-      'twitter:image': `${SITE}/a.png`,
+      'twitter:image': image,
       description,
     }
     const metas = Object.entries(own).map(([k, v]) => `<meta property="${k}" content="${v}">`)
-    return readPage(
-      path,
-      `<html lang="${lang}"><head><title>Page ${path}</title>${metas.join('')}
-<link rel="canonical" href="${url}"><link rel="alternate" hreflang="en" href="${SITE}/a">
-<link rel="alternate" hreflang="de" href="${SITE}/de/a"><link rel="alternate" hreflang="x-default" href="${SITE}/a">
-</head><body><h1>Page</h1>${more}</body></html>`,
-    )
+    const en = SITE + path.replace('/de/', '/')
+    const html = `<html lang="${lang}"><head><title>Page ${path}</title>${metas.join('')}
+<link rel="canonical" href="${url}"><link rel="alternate" hreflang="en" href="${en}">
+<link rel="alternate" hreflang="de" href="${en.replace(SITE, `${SITE}/de`)}"><link rel="alternate" hreflang="x-default" href="${en}">
+</head><body><h1>Page</h1>${more}</body></html>`
+    return readPage(path, change(html))
   }
+  const graph = (url: string, inLanguage: string) =>
+    `<script type="application/ld+json">${JSON.stringify([
+      { '@context': 'https://schema.org', '@type': 'TechArticle', url: SITE + url, inLanguage },
+    ]).slice(1, -1)}</script>`
   const audit = (pages: ReturnType<typeof page>[], locs = pages.map((p) => SITE + p.path)) =>
     siteErrors({
       pages,
@@ -78,6 +93,36 @@ describe('the head audit', () => {
       'one h1 /de/a',
       'sitemap /de/a',
     ])
+  })
+  it('finds a page without its language list, its JSON-LD, its locale or its picture', () => {
+    const text = 'An English description that is long enough.'
+    const checks = (more: string, change?: (html: string) => string, path = '/docs/a') =>
+      pageErrors(page(path, path.startsWith('/de/') ? 'de' : 'en', text, more, change)).map(
+        ([check]) => check,
+      )
+    const own = graph('/docs/a', 'en')
+    expect(checks(own)).toEqual([])
+    expect(checks(own, (html) => html.replace(/<link rel="alternate"[^>]*>/g, ''))).toEqual([
+      'hreflang',
+    ])
+    expect(checks('')).toEqual(['JSON-LD'])
+    expect(checks(graph('/docs/b', 'en'))).toEqual(['JSON-LD'])
+    expect(checks(graph('/docs/a', 'fr'))).toEqual(['JSON-LD'])
+    expect(checks(own, (html) => html.replace('en_US', 'de_DE'))).toEqual(['sharing data'])
+    expect(checks(own, (html) => html.replaceAll('og-image', 'og-imag'))).toEqual(['sharing data'])
+    // only Help has pages in English under another language's bar, and they are checked too
+    const english = (html: string) =>
+      html
+        .replace(/(rel="canonical" href="[^"]*)\/de\//, '$1/')
+        .replace(/(og:url" content="[^"]*)\/de\//, '$1/')
+        .replace('de_DE', 'en_US')
+        .replace(/<link rel="alternate"[^>]*>/g, '')
+    expect(checks(graph('/help/a', 'en'), english, '/de/help/a')).toEqual([])
+    expect(checks('', english, '/de/help/a')).toEqual(['JSON-LD'])
+    expect(checks(graph('/styles/a', 'en'), english, '/de/styles/a')).toContain('canonical')
+  })
+  it('reads an entity once', () => {
+    expect(readPage('/a', '<title>&#38;lt;&nbsp;b</title></head>').titles).toEqual(['&lt;\u00a0b'])
   })
 })
 

@@ -13,16 +13,16 @@ export const SHOWN_WIDTH = 170
 
 /** The sentences of `text` that a results page shows whole, at least the first. */
 export function metaDescription(text: string, lang: string): string {
-  // Thai writes no full stop: its space stands between phrases and sentences alike
-  if (lang === 'th' && textWidth(text) > SHOWN_WIDTH) {
-    const phrases = text.trim().split(/\s+/)
-    while (phrases.length > 1 && textWidth(phrases.join(' ')) >= SHOWN_WIDTH) phrases.pop()
-    return `${phrases.join(' ')}…`
-  }
   let out = ''
   for (const { segment } of new Intl.Segmenter(lang, { granularity: 'sentence' }).segment(text)) {
     if (out && textWidth((out + segment).trim()) > SHOWN_WIDTH) break
     out += segment
+  }
+  // Thai writes no full stop, so a whole text may be one sentence: cut at its phrases' spaces
+  if (lang === 'th' && textWidth(out.trim()) > SHOWN_WIDTH) {
+    const phrases = out.trim().split(/\s+/)
+    while (phrases.length > 1 && textWidth(phrases.join(' ')) >= SHOWN_WIDTH) phrases.pop()
+    return `${phrases.join(' ')}…`
   }
   return out.trim()
 }

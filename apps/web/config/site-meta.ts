@@ -10,7 +10,7 @@ import { resolve } from 'node:path'
 import type { OutputBundle } from 'rollup'
 import type { Plugin } from 'vite'
 // relative: the config bundle externalizes workspace packages, and Node cannot load their .ts
-import { LANGS } from '../../../packages/i18n/src/index'
+import { LANGS, type Lang } from '../../../packages/i18n/src/index'
 // the schemas as data (tools/gen-glad-schema.ts, tools/gen-gladmusic-schema.ts): their code
 // reaches packages Node cannot load
 import GLAD_SCHEMA from '../../../packages/artboard/src/export/glad-schema.json'
@@ -31,9 +31,13 @@ import {
 import { gladsoundSchema } from '../../../packages/music-core/src/sfx/sound-schema'
 import { gladaudioSchema } from '../../../packages/audio-core/src/project-schema'
 import { METADATA_JSON_SCHEMA } from '../../../packages/gladformat/src/metadata'
-import { sitePagePath } from '../src/site-links'
+import { TRANSLATE_LANGUAGES } from '../../../packages/i18n/src/translate-languages'
+import { isVideoCategory } from '../../../packages/platform/src/video-categories'
+import { helpSitePath, sitePagePath, stylesSitePath } from '../src/site-links'
 import { APP_DESCRIPTION } from '../site/en'
+import { featureVideo } from './build-env'
 import {
+  DEFAULT_SITE_URL,
   headTags,
   hreflang,
   lowPriorityScripts,
@@ -107,29 +111,47 @@ export const ENVELOPE_SCHEMA_FILES = ENVELOPE_SCHEMAS.flatMap(([name, major, min
 export const envelopeSchemaFile = (siteUrl: string, file: string): Record<string, unknown> =>
   ENVELOPE_SCHEMAS.find(([name]) => file.startsWith(`schema/${name}`))![3](siteUrl + file)
 
-/** what the libraries hold, from their generated files, down to the full hundred: `12,300` */
-let counts: { templates: string; styles: string } | undefined
-function libraryCounts() {
-  // once: the development server makes every file of siteMetaFiles for each request
-  return (counts ??= readCounts())
-}
-function readCounts() {
+/** what this build's libraries hold, from their generated files, down to the full hundred */
+export function libraryCounts(withVideo = featureVideo) {
   const read = (file: string) =>
     JSON.parse(readFileSync(resolve('../../packages/templates/src', file), 'utf8'))
   const hundreds = (n: number) => (Math.floor(n / 100) * 100).toLocaleString('en')
+  // a column of the catalogue: its values, and each template's place among them
+  const { v, i } = read('index.json').category as { v: string[]; i: number[] }
   return {
-    // the catalogue's columns (packages/templates/scripts/summary-core.mjs): one id a template
-    templates: hundreds(read('index.json').id.length),
+    // as `shownLibrary` (src/template-counts.ts), which the config cannot load
+    templates: hundreds(i.filter((at) => withVideo || !isVideoCategory(v[at]!)).length),
     styles: hundreds(read('counts.json').styles),
   }
 }
+// once: the development server makes every file of siteMetaFiles for each request
+let counts: ReturnType<typeof libraryCounts> | undefined
+const buildCounts = () => (counts ??= libraryCounts())
 
-/** `site/llms.txt` with this build's version and counts */
-export function llmsText(): string {
+/** `[French](…/fr/about), [German](…)`: a page in each language but English */
+const languageLinks = (langs: Lang[], path: (lang: Lang) => string) =>
+  langs
+    .filter((lang) => lang !== 'en')
+    .map((lang) => {
+      const { english } = TRANSLATE_LANGUAGES.find((l) => l.lang === lang)!
+      return `[${english}](${DEFAULT_SITE_URL}${path(lang)})`
+    })
+    .join(', ')
+
+/** `site/llms.txt` with this build's version, counts and languages */
+function llmsText(): string {
   const { version } = JSON.parse(readFileSync(resolve('../../package.json'), 'utf8')) as {
     version: string
   }
-  const values: Record<string, string> = { version, ...libraryCounts() }
+  const pages = siteLangs()
+  const values: Record<string, string> = {
+    version,
+    ...buildCounts(),
+    aboutLanguages: languageLinks(pages, (lang) => sitePagePath('about', lang, pages)),
+    privacyLanguages: languageLinks(pages, (lang) => sitePagePath('privacy', lang, pages)),
+    stylesLanguages: languageLinks([...LANGS], stylesSitePath),
+    helpLanguages: languageLinks([...LANGS], helpSitePath),
+  }
   return readFileSync(resolve('site/llms.txt'), 'utf8').replace(
     /\{(\w+)\}/g,
     (whole, key: string) => values[key] ?? whole,
@@ -165,7 +187,7 @@ export function siteJsonLd(siteUrl: string): Record<string, unknown> {
       'Audio: record, cut and clean up, MP3 and WAV',
       'Code and Markdown',
       'File viewers (e-books, archives, fonts, email and more) and batch conversion',
-      `Over ${libraryCounts().templates} templates, plus built-in pictures, vector assets, music and sound effects`,
+      `Over ${buildCounts().templates} templates, plus built-in pictures, vector assets, music and sound effects`,
       `Interface in ${LANGS.length} languages`,
       'No account and no tracking; files stay on your device',
       'Works offline once installed',

@@ -143,9 +143,9 @@ The app's own routes are hash routes, so they never reach it.
   has a pointer cursor. A native `details`/`summary` contains real links to the same
   page in every page language, in the app's language order and each language's own
   script. The existing canonical and `hreflang` alternates stay unchanged. Language
-  links are the addresses the site serves, without `.html` (the host redirects the address
-  with it), and carry the file's name for a page opened from disk (`data-file-href`). On 404
-  they name the `.html` file and are root-absolute;
+  links include `.html` so local files work too, without a script as well. The host redirects
+  such an address, so on the web the inline script gives each link the address the site serves
+  (`data-web-href`). On 404 the links are root-absolute;
   the inline script changes them to relative paths when opened through `file://`.
   The small inline script adds Home's mouse-hover, tap, keyboard-focus, arrow-key,
   Home/End, Escape and outside-dismiss behaviour, without fetching anything.
@@ -334,6 +334,7 @@ Unit (`apps/web/tests/site-pages.test.ts`):
 - `pages need no external script and reserve upstream attribution for Licences`
 - `the site language dropdown uses Home's icon and links to the same page in every page language`
 - `the site language dropdown opens by hover and keyboard and dismisses like Home`
+- `the language links name the files, and on the web the addresses the host serves`
 - `the 404 language dropdown resolves local files without changing deployed root links`
 - `the site language dropdown supports all app languages and both text directions`
 - `the site CSP allows the exact theme and language scripts without arbitrary inline scripts`

@@ -43,11 +43,13 @@ import {
   envelopeSchemaFile,
   gladSchemaFile,
   jsonLdScript,
+  libraryCounts,
   siteJsonLd,
   siteMeta,
   siteMetaFiles,
   sitemapXml,
 } from '../config/site-meta'
+import { shownLibrary } from '../src/template-counts'
 import { sitemapIndexXml } from '../config/sitemap-index'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 
@@ -216,7 +218,15 @@ describe('llms.txt', () => {
   it("llms.txt and the JSON-LD count the libraries and name the version from the build's own data", () => {
     const json = (path: string) => JSON.parse(readFileSync(resolve('../..', path), 'utf8'))
     const over = (n: number) => `${(Math.floor(n / 100) * 100).toLocaleString('en')}`
-    const templates = over(json('packages/templates/src/index.json').id.length)
+    const { v, i } = json('packages/templates/src/index.json').category
+    const index = (i as number[]).map((at) => ({ category: v[at] as string }))
+    const templates = over(index.length)
+    // a build without Video counts what its gallery shows
+    const without = shownLibrary({ index }, false).index.length
+    expect(without).toBeLessThan(index.length)
+    expect(libraryCounts(false).templates).toBe(over(without))
+    for (const lang of siteLangs().filter((code) => code !== 'en'))
+      for (const page of ['about', 'privacy']) expect(text).toContain(`(${SITE}${lang}/${page})`)
     expect(text).toContain(`Over ${templates} templates`)
     expect(text).toContain(
       `over ${over(json('packages/templates/src/counts.json').styles)} visual styles`,

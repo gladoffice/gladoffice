@@ -14,21 +14,21 @@ Key facts:
 
 - [About](https://gladoffice.com/about): what GladOffice is, its version, source and licences
 - [Privacy](https://gladoffice.com/privacy): what is and is not collected (no analytics, no tracking, no accounts, no cookies sent to a server)
-- [About (Simplified Chinese)](https://gladoffice.com/zh/about), [Privacy (Simplified Chinese)](https://gladoffice.com/zh/privacy)
-- [About (Traditional Chinese)](https://gladoffice.com/zh-TW/about), [Privacy (Traditional Chinese)](https://gladoffice.com/zh-TW/privacy)
+- About in other languages: {aboutLanguages}
+- Privacy in other languages: {privacyLanguages}
 - [GladOffice connector](https://gladoffice.com/connector): how to install the small local program (MCP server and browser bridge) through which AI tools on the user's computer work with GladOffice (`npx gladoffice setup`)
 - [The app](https://gladoffice.com/): one address for every interface language
 
 ## Styles
 
 - [GladOffice styles](https://gladoffice.com/styles/): a page for each of over {styles} visual styles (woodcut, ink wash, Bauhaus, vaporwave and many more), each with its colours in light and dark, its two fonts, sample pictures, a live website made in the style, a ready prompt that tells an AI how to design in it, similar styles, and every GladOffice template made in it, each opening in the app. Filter by family, era, region, use, complexity and mood.
-- In other languages: [French](https://gladoffice.com/fr/styles/), [Simplified Chinese](https://gladoffice.com/zh/styles/), [Traditional Chinese](https://gladoffice.com/zh-TW/styles/), [German](https://gladoffice.com/de/styles/), [Spanish](https://gladoffice.com/es/styles/), [Japanese](https://gladoffice.com/ja/styles/), [Korean](https://gladoffice.com/ko/styles/), [Portuguese](https://gladoffice.com/pt/styles/), [Italian](https://gladoffice.com/it/styles/), [Russian](https://gladoffice.com/ru/styles/), [Arabic](https://gladoffice.com/ar/styles/), [Hindi](https://gladoffice.com/hi/styles/), [Indonesian](https://gladoffice.com/id/styles/), [Vietnamese](https://gladoffice.com/vi/styles/), [Thai](https://gladoffice.com/th/styles/), [Dutch](https://gladoffice.com/nl/styles/), [Polish](https://gladoffice.com/pl/styles/), [Czech](https://gladoffice.com/cs/styles/), [Malay](https://gladoffice.com/ms/styles/), [Hebrew](https://gladoffice.com/he/styles/)
+- In other languages: {stylesLanguages}
 
 ## Help
 
 - [GladOffice help](https://gladoffice.com/help): what each app does, what every common file format is and how to open it, and how to convert between formats in the browser, with no upload
 - [Apps](https://gladoffice.com/help/apps), [Getting started](https://gladoffice.com/help/getting-started), [File formats](https://gladoffice.com/help/formats), [Conversions](https://gladoffice.com/help/conversions), [Word, Excel and PowerPoint files](https://gladoffice.com/help/office-files), [AI](https://gladoffice.com/help/ai), [Keyboard shortcuts](https://gladoffice.com/help/shortcuts), [Privacy](https://gladoffice.com/help/privacy), [Troubleshooting](https://gladoffice.com/help/troubleshooting)
-- In other languages: [French](https://gladoffice.com/fr/help), [Simplified Chinese](https://gladoffice.com/zh/help), [Traditional Chinese](https://gladoffice.com/zh-TW/help), [German](https://gladoffice.com/de/help), [Spanish](https://gladoffice.com/es/help), [Japanese](https://gladoffice.com/ja/help), [Korean](https://gladoffice.com/ko/help), [Portuguese](https://gladoffice.com/pt/help), [Italian](https://gladoffice.com/it/help), [Russian](https://gladoffice.com/ru/help), [Arabic](https://gladoffice.com/ar/help), [Hindi](https://gladoffice.com/hi/help), [Indonesian](https://gladoffice.com/id/help), [Vietnamese](https://gladoffice.com/vi/help), [Thai](https://gladoffice.com/th/help), [Dutch](https://gladoffice.com/nl/help), [Polish](https://gladoffice.com/pl/help), [Czech](https://gladoffice.com/cs/help), [Malay](https://gladoffice.com/ms/help), [Hebrew](https://gladoffice.com/he/help)
+- In other languages: {helpLanguages}
 
 ## Developer docs
 

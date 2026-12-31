@@ -221,8 +221,9 @@ describe('site pages', () => {
           lang: 'en',
           languages: siteLangs().map((code) => ({
             code,
-            href: `${page === '404' ? '/' : ''}${code === 'en' ? '' : `${code}/`}${page}${page === '404' ? '.html' : ''}`,
-            fileHref: `${code === 'en' ? '' : `${code}/`}${page}.html`,
+            href: `${page === '404' ? '/' : ''}${code === 'en' ? '' : `${code}/`}${page}.html`,
+            fileHref: page === '404' ? `${code === 'en' ? '' : `${code}/`}${page}.html` : undefined,
+            webHref: page === '404' ? undefined : `${code === 'en' ? '' : `${code}/`}${page}`,
           })),
           staticPage: true,
           siteLinks: [
@@ -1130,12 +1131,7 @@ describe('site pages', () => {
       const page = file.split('/').pop()!
       for (const [index, other] of menuOrder.entries()) {
         const target = `${other === 'en' ? '' : `${other}/`}${page}`
-        // the clean URL (the host redirects `.html`), and the file for a page opened from disk
-        expect(new URL(links[index]!.href).pathname, file).toBe(
-          `/${page === '404.html' ? target : target.replace(/\.html$/, '')}`,
-        )
-        const { fileHref } = links[index]!.dataset
-        expect(new URL(fileHref!, document.baseURI).pathname, file).toBe(`/${target}`)
+        expect(new URL(links[index]!.href).pathname, file).toBe(`/${target}`)
         expect(allFiles[target], `${file} -> ${target}`).toBeDefined()
         expect(links[index]!.lang, file).toBe(htmlLang(other))
         expect(links[index]!.dir, file).toBe(htmlDir(other))
@@ -1231,6 +1227,25 @@ describe('site pages', () => {
     )
     expect(button.getAttribute('aria-expanded')).toBe('false')
     dom.window.close()
+  })
+
+  it('the language links name the files, and on the web the addresses the host serves', () => {
+    const links = (url: string, script: boolean) => {
+      const dom = new JSDOM(files['zh/about.html']!, {
+        url,
+        ...(script ? { runScripts: 'dangerously', beforeParse: mockScheme } : {}),
+      })
+      const all = [...dom.window.document.querySelectorAll<HTMLAnchorElement>('.language-list a')]
+      const hrefs = all.map((a) => a.href)
+      dom.window.close()
+      return hrefs
+    }
+    const at = (root: string, end: string) =>
+      menuOrder.map((code) => `${root}${code === 'en' ? '' : `${code}/`}about${end}`)
+    // from disk they work with and without a script
+    for (const script of [true, false])
+      expect(links('file:///site/zh/about.html', script)).toEqual(at('file:///site/', '.html'))
+    expect(links(`${options.siteUrl}zh/about`, true)).toEqual(at(options.siteUrl, ''))
   })
 
   it('the 404 language dropdown resolves local files without changing deployed root links', () => {

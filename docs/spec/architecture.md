@@ -2430,7 +2430,8 @@ missing fails`, `apps/web/tests/build-inputs.test.ts`). A missing JS module of a
   search engines and AI agents. Each names GladOffice only and links nothing but our own
   site (the JSON-LD's `@context` is `https://schema.org`):
   - **`llms.txt`** (`apps/web/site/llms.txt`, the llms.txt convention; the build fills in the
-    version online and how many templates and styles there are, so none of them ages): the name, a
+    version online, how many templates and styles this build shows and the links in the other
+    languages, so none of them ages): the name, a
     one-paragraph summary, then links to About and Privacy in each page language, the
     formats each editor opens and writes (as `apps/web/src/file-kind.ts` lists them),
     `agents.md`, the `.glad` schema, how in-app AI works with the user's own key, the
@@ -2550,10 +2551,12 @@ build is noindex and in no sitemap`, `the social image is 1200 x 630 and absolut
   - **Head audit** (2026-12-31). `tools/site-head-audit.mjs` reads the built pages of the four
     sites and names what is wrong for search engines: a title or description that is missing,
     doubled, too long, unfilled, in the wrong language or shared by two pages of a language;
-    a canonical link that is not the page's own address (a page shown in English under another
-    language's bar names the English page); `hreflang` lists that are incomplete or not
-    mutual, or whose `x-default` is not the English page; missing sharing data; not exactly
-    one `h1`; JSON-LD that does not parse, names another language or address, or claims a
+    a canonical link that is not the page's own address (a Help page shown in English under
+    another language's bar names the English page); `hreflang` lists that are missing
+    (Home alone has none), incomplete or not mutual, or whose `x-default` is not the English
+    page; sharing data that is missing, in another language or with another picture than the
+    site's (a style page has its own); not exactly one `h1`; a styles, Help or docs page or
+    Home without JSON-LD; JSON-LD that does not parse, names another language or address, or claims a
     rating, a price or an answer the page does not show; an indexed page in no sitemap or in
     two, and anything else in one; a link inside the site that is redirected or leads nowhere.
     `node tools/site-head-audit.mjs dist dist-styles dist-help dist-docs` prints it for the
