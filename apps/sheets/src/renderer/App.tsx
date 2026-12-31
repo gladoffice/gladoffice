@@ -63,7 +63,7 @@ import {
   applyChartEdit as applyChartEditImpl,
   applyShapeEdit as applyShapeEditImpl,
   queueChartDataSync as queueChartDataSyncImpl,
-  settleCharts,
+  settleForSave,
   readChartVector as readChartVectorImpl,
   type VisualSyncContext,
 } from './visual-edit-sync'
@@ -760,7 +760,7 @@ export function App({
       window.desktopApi?.reportCloseSaveResult?.(false, web ? null : undefined)
       return
     }
-    await settleCharts(visualSyncContext())
+    await settleForSave(visualSyncContext())
     let reason: string | undefined
     const result = await web.runSave(() =>
       handleSaveImpl(saveContext(), background, (message) => (reason = message)),

@@ -369,6 +369,19 @@ export function pivotEditTarget(
     definition.fields.map(({ name }) => name),
     labels,
   )
+  // the new layout writes the cache's fields anew, and another PivotTable names them by number
+  if (
+    (labels.length !== columns.length || columns.some((column, at) => column !== at)) &&
+    state.file.sheets.some(({ pivotTables = [] }) =>
+      pivotTables.some(
+        ({ path, cachePath }) => path !== pivot.path && cachePath === pivot.cachePath,
+      ),
+    )
+  )
+    return {
+      refusal: 'appPivotEditUnsupported',
+      params: { reasons: 'columns of its source changed, and another PivotTable shares its data' },
+    }
   const has = (field: number) => field >= 0 && columns[field] !== null
   const fields: PivotField[] = labels.map((label, index) => ({
     label: definition.fields[columns.indexOf(index)]?.name ?? String(label ?? ''),

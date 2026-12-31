@@ -269,7 +269,7 @@ export const zh = {
   appPivotSheetNoStructural:
     '该工作表上的数据透视表不会随其单元格一起移动——这里不能插入或删除行和列，也不能合并单元格。请在没有数据透视表的工作表上进行更改，例如在数据的副本上。',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row and one row of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
   appPivotFieldGoesAsk:
     '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
   appPivotFieldGoes: 'Delete column',

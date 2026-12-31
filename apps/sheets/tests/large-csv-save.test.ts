@@ -57,6 +57,8 @@ it('an edited file too large to load in full is saved from its own lines', async
   sheet.getRange('D3').setValue('new')
   sheet.getRange('C55001').setValue('far')
   sheet.getRange('A4').setFontWeight('bold')
+  // the grid has not read this one
+  sheet.getRange('C55003').setFontWeight('bold')
   sheet.getRange('A5').clearContent()
   const edited = [...lines]
   edited[1] = '2,7,"a ""b"", c",,y'

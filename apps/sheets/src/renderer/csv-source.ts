@@ -202,11 +202,15 @@ export function editedCsv(
   const form = csvForm(text, file, format, () => [])
   const rows = form.asOpened()
   const styles = workbook!.getWorkbook().getStyles()
-  for (const { row, column, value } of edits) {
+  for (const { row, column, value, hasValue } of edits) {
+    const inGrid = sheet.getSheet().getCellRaw(row, column)
+    const isRead = inGrid?.p || (inGrid?.v ?? null) !== null
+    // a format alone, on a cell the grid has not read yet
+    if (!hasValue && !isRead) continue
     while (rows.length <= row) rows.push([])
     const fields = rows[row]!
     while (fields.length < column) fields.push('')
-    const cell = sheet.getSheet().getCellRaw(row, column) ?? { v: value }
+    const cell = isRead ? inGrid! : { v: value }
     const shown = () => sheet.getRange(row, column).getDisplayValue()
     fields[column] = cellField(cell, [row, column], styles, shown, false, form)
   }

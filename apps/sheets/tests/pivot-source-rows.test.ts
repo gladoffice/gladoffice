@@ -241,6 +241,23 @@ it('a column whose field a PivotTable uses goes only after the question, from a 
   expect([source(), await savedSource()]).toEqual(['A1:C5', 'A1:C5'])
 })
 
+it('the last columns of a source stay', async () => {
+  f.worksheet.deleteColumns(0, 3)
+  expect(f.messages).toEqual([t('appPivotSourceStays')])
+  expect([source(), await savedSource()]).toEqual(['A1:C5', 'A1:C5'])
+})
+
+it('Edit PivotTable is refused after a column was put in when another PivotTable shares the data', async () => {
+  ;(await reopened())()
+  const tables = f.state.file.sheets.at(-1)!.pivotTables as object[]
+  tables.push({ ...tables[0], path: 'second', outputRef: 'J1:K4' })
+  const at = { startRow: 1, endRow: 1, startColumn: 5, endColumn: 5 }
+  const target = () => pivotEditTarget(f.state, f.runtime, findPivotAt(f.state, 'total', at)!)
+  expect(target()).toHaveProperty('seed')
+  await f.runOps([{ op: 'insert_cols', sheetId: 'data', column: 'C', count: 1 }])
+  expect(target()).toMatchObject({ refusal: 'appPivotEditUnsupported' })
+})
+
 it('a definition that comes after rows were inserted reads the moved source', async () => {
   const define = await reopened()
   await insert(1)

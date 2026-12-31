@@ -550,6 +550,21 @@ describe('proposeOperations: gate rejection (lazy workbook)', () => {
     ).toMatch(/separate batch/)
   })
 
+  it('refuses a picture placed in a cell whose content the same batch writes', () => {
+    const picture = {
+      op: 'add_image',
+      sheetId: 'sh1',
+      path: 'a.png',
+      anchorCell: 'B2',
+      placement: 'inCell',
+    } as const
+    const replace = { ...rewrites.replace, range: 'B2:B4' }
+    expect(rewriteAfterWriteError([picture, replace])).toMatch(/separate batch/)
+    const cell = { op: 'set_cell', sheetId: 'sh1', address: 'B2', value: 9 } as const
+    expect(rewriteAfterWriteError([cell, picture])).toMatch(/separate batch/)
+    expect(rewriteAfterWriteError([cell, { ...picture, placement: undefined }])).toBeNull()
+  })
+
   it('still proposes the same ops on non-gated sheets', () => {
     const outcome = propose(lazyState(), { op: 'insert_rows', sheetId: 'sh1', row: 2, count: 1 })
     expect(outcome.ok).toBe(true)

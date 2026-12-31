@@ -8,7 +8,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { toSaveChartEdits } from '../src/renderer/edit-journal'
 import { installCachedValueFallbackInterceptor } from '../src/renderer/formula-cached-fallback'
 import { readChartGrid, readChartRangeVector } from '../src/renderer/univer-sync'
-import { settleCharts } from '../src/renderer/visual-edit-sync'
+import { settleForSave } from '../src/renderer/visual-edit-sync'
 import { ribbonOpsFixture } from './ribbon-ops-harness'
 
 const opened: { dispose(): void }[] = []
@@ -69,7 +69,7 @@ it('a chart with cached values shows and saves the new results, redrawn once', a
 it('a save right after an edit has the new results in its charts', async () => {
   const f = await open(chart(CHART, 'Data!$B$1:$B$3', [2, 4, 6]))
   f.sheet().getRange('A1').setValue(10)
-  await settleCharts(f.visuals)
+  await settleForSave(f.visuals)
   expect(toSaveChartEdits(f.state.editJournal)).toMatchObject([
     { chartPath: CHART, series: [{ index: 0, values: [10, 20, 30] }] },
   ])

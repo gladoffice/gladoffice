@@ -16,7 +16,7 @@ import {
   type PrimitiveOperation,
   type WorkbookOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import { moveFormula } from '@gladoffice/xlsx-gateway/glad/move-references'
+import { areaText, moveFormula } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { moveOf } from '@gladoffice/xlsx-gateway/glad/sheet-positions'
 import { type StringKey, t } from '../i18n/locale'
 import { type PivotEditContext, findPivotAt, pivotEditTarget } from '../pivot-actions'
@@ -66,6 +66,8 @@ function contentWritten(op: WorkbookOperation): Omit<WriteArea, 'op' | 'sheetId'
     case 'text_to_columns':
       // how far right it writes depends on the texts
       return { bounds: { ...parseRange(op.range), endColumn: Infinity }, bulk: true }
+    case 'add_image':
+      return op.placement === 'inCell' ? { bounds: parseRange(op.anchorCell), bulk: true } : null
     case 'goal_seek':
       return { bounds: parseRange(op.byCell), bulk: true }
     default:
@@ -73,7 +75,11 @@ function contentWritten(op: WorkbookOperation): Omit<WriteArea, 'op' | 'sheetId'
   }
 }
 
-const REWRITES = new Set(['find_replace', 'sort_range', 'remove_duplicates', 'text_to_columns'])
+const REWRITES = new Set([
+  ...['find_replace', 'sort_range', 'remove_duplicates', 'text_to_columns'],
+  // takes the place of a content that would be written after it
+  'add_image',
+])
 
 /** An op that rewrites cells from what they hold, over cells an earlier op of the batch writes. One
  *  of the two then works cell by cell: it is planned from the grid before the batch and written after
@@ -94,8 +100,9 @@ export function rewriteAfterWriteError(operations: readonly WorkbookOperation[])
     if (!writes || !('sheetId' in op)) continue
     const { sheetId } = op
     if (!sheetId) continue
-    if (REWRITES.has(op.op) && 'range' in op) {
-      const range = parseRange(op.range as string)
+    if (REWRITES.has(op.op)) {
+      const place = 'range' in op ? String(op.range) : areaText(writes.bounds)
+      const range = parseRange(place)
       const earlier = written.find(
         (entry) =>
           entry.sheetId === sheetId &&
@@ -104,7 +111,7 @@ export function rewriteAfterWriteError(operations: readonly WorkbookOperation[])
       )
       if (earlier)
         return (
-          `${op.op} on ${op.range} overlaps cells an earlier ${earlier.op} in this batch writes; ` +
+          `${op.op} on ${place} overlaps cells an earlier ${earlier.op} in this batch writes; ` +
           'it would work on their old content and one of the two changes would be lost. ' +
           (op.op === 'find_replace' && earlier.op === 'find_replace'
             ? 'Put both changes in one find_replace or propose it in a separate batch after this one.'

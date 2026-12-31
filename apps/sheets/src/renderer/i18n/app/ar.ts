@@ -290,7 +290,7 @@ export const ar = {
   appPivotSheetNoStructural:
     'لن يتحرك الجدول المحوري في هذه الورقة مع خلاياه — لا يمكن هنا إدراج صفوف وأعمدة أو حذفها، ولا دمج الخلايا. أجرِ التغيير في ورقة لا تحتوي على جدول محوري، مثلًا في نسخة من البيانات.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row and one row of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
   appPivotFieldGoesAsk:
     '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
   appPivotFieldGoes: 'Delete column',

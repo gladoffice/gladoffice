@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // Reading workbook metadata, pivots, notes and names, and diffing cells into a sheet plan and style edits (xlsx-dsl.ts).
-import { parseAddress, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import type { WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
+import {
+  formatAddress,
+  parseAddress,
+  parseRange,
+} from '@gladoffice/xlsx-gateway/domain/cell-address'
+import type { ChangePlan, WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type {
   CellFormatPatch,
   FillPatch,
@@ -21,8 +25,13 @@ import {
   parseRelationships,
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import { areaText } from '@gladoffice/xlsx-gateway/glad/move-references'
 import { columnsOf } from '@gladoffice/xlsx-gateway/glad/filter-parts'
-import { sourceArea, usedSourceFields } from '@gladoffice/xlsx-gateway/glad/pivot-fields'
+import {
+  sourceArea,
+  sourceColumns,
+  usedSourceFields,
+} from '@gladoffice/xlsx-gateway/glad/pivot-fields'
 import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { pivotBlock } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import {
@@ -247,7 +256,10 @@ async function readPivotSource(
       sheet: definition.sourceSheet,
       ref: definition.sourceRef,
       table: definition.sourceName,
-      used: [...usedSourceFields(definition)].map((at) => [at, definition.fields[at]!.name]),
+      fields: definition.fields.flatMap(({ name, formula }) =>
+        formula === undefined ? [name] : [],
+      ),
+      used: usedSourceFields(definition),
     }
   } catch {
     // the save says what it cannot do with such a PivotTable
@@ -509,14 +521,37 @@ export function enumGuess(err: unknown, op: unknown): string | undefined {
   return undefined
 }
 
+/** Why `plan` cannot follow a picture that an earlier op places in a cell: the save puts pictures in
+ *  after the contents. */
+export function pictureCovered(
+  before: readonly Record<string, unknown>[],
+  plan: ChangePlan,
+): string | undefined {
+  const placed = before.find(
+    (op) =>
+      op.op === 'addImage' &&
+      op.placement === 'inCell' &&
+      plan.cellChanges.some(
+        ({ sheetId, address }) =>
+          sheetId === op.sheetId && address === areaText(parseRange(String(op.anchorCell))),
+      ),
+  )
+  return (
+    placed &&
+    `it writes into ${String(placed.anchorCell)}, where an earlier addImage of this batch places a picture; leave one of them out`
+  )
+}
+
 /** Which PivotTables use a column that `op` deletes, where the batch's earlier ops left it. */
 export function usedByPivots(
   meta: WorkbookMeta,
   before: readonly BatchOp[],
   op: BatchOp,
   names: Readonly<Record<string, string>>,
+  file: WorkbookSnapshot,
 ): string | undefined {
   const name = names[String(op.sheetId)]?.toLowerCase()
+  const cells = file.sheets.find((sheet) => sheet.name.toLowerCase() === name)?.cells ?? {}
   const { start, delta } = shiftsAfter([op], -1, op.sheetId)[0]!
   const earlier = shiftsAfter(before, -1, op.sheetId)
   const lost = [...meta.sheets.values()].flatMap(({ pivots }) =>
@@ -527,7 +562,13 @@ export function usedByPivots(
       )
       if ((table?.sheetName ?? source.sheet).toLowerCase() !== name) return []
       const area = table?.area ?? sourceArea(source.ref)
-      const fields = source.used.flatMap(([column, field]) => {
+      const header = Array.from(
+        { length: area.endColumn - area.startColumn + 1 },
+        (_, at) => cells[formatAddress(area.startRow, area.startColumn + at)]?.value,
+      )
+      const fields = sourceColumns(source.fields, header).flatMap((column, number) => {
+        if (column === null || !source.used.has(number)) return []
+        const field = source.fields[number]!
         const at = area.startColumn + column
         const now = shiftBounds({ ...area, startColumn: at, endColumn: at }, earlier)
         return now && now.startColumn >= start && now.startColumn < start - delta ? [field] : []

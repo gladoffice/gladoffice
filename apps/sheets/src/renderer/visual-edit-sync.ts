@@ -115,14 +115,16 @@ export function followCalculation(
   })
 }
 
-/** The longest a save waits for results its charts would show. */
+/** The longest a save waits for results that it writes as values. */
 const SAVE_WAIT_MS = 2000
 
-/** Before a save: the charts read the edits made so far, their results too. */
-export async function settleCharts(ctx: VisualSyncContext): Promise<void> {
+/** Before a save: the charts and the arrays with a fixed area, whose results can become values
+ *  (fixed-arrays.ts), have those of the edits made so far. */
+export async function settleForSave(ctx: VisualSyncContext): Promise<void> {
   const runtime = ctx.univerRef.current
   const state = ctx.lazyWorkbookRef.current
-  if (!runtime || !state || liveCharts(ctx).length === 0) return
+  if (!runtime || !state) return
+  if (liveCharts(ctx).length === 0 && state.fixedArrays.size === 0) return
   for (const end = Date.now() + SAVE_WAIT_MS; awaitsResults(runtime, state) && Date.now() < end;)
     await new Promise((resolve) => setTimeout(resolve, 20))
   const sync = ctx.chartSyncRef.current

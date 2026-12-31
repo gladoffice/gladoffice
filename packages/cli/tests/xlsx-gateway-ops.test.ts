@@ -1108,6 +1108,8 @@ it('addImage places a picture in a cell', async () => {
   expect(sheet).toMatch(/<c r="B2"[^>]* t="e" vm="1"><v>#VALUE!<\/v><\/c>/)
   expect(sheet).not.toContain('<drawing')
   expect(p.get('xl/richData/_rels/richValueRel.xml.rels')).toMatch(/media\/image\d+\.png/)
+  const over = await apply(out, [op, { op: 'setCell', address: 'B2', value: 99 }])
+  expect(over.json().message).toContain('places a picture')
 })
 
 describe('gladoffice sheet read: features and --formats', () => {

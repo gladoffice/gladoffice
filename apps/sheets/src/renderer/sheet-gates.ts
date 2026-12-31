@@ -9,7 +9,7 @@ import type { StringKey } from './i18n/locale'
 import { pivotTaken, splitsPivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { Area } from '@gladoffice/xlsx-gateway/glad/move-references'
-import { takesSourceRows } from '@gladoffice/xlsx-gateway/glad/pivot-fields'
+import { takesSource } from '@gladoffice/xlsx-gateway/glad/pivot-fields'
 import { pivotAreas, pivotDefinition, pivotsReading, sheetPivots } from './sheet-pivots'
 import { tablesOn } from './table-references'
 import {
@@ -73,19 +73,17 @@ export function pivotSourceFailure(
 ): GateFailure | null {
   const source = pivotSourceSheetName(state, sheetId)
   if (source === null) return null
-  const takesRows = (area: Area) =>
-    /(remove|delete).row/.test(op) &&
-    lines.some(
-      ({ axis, at, count }) => axis === 'row' && takesSourceRows(area, at, Math.abs(count)),
-    )
+  const takes = (area: Area) =>
+    /(remove|delete).(row|col)/.test(op) &&
+    lines.some(({ axis, at, count }) => takesSource(area, axis, at, Math.abs(count)))
   if (
     /^(sheet\.command\.)?((insert|remove|delete).cells|subtotal$)/.test(op) ||
-    pivotsReading(state, sheetId).some(({ area }) => takesRows(area))
+    pivotsReading(state, sheetId).some(({ area }) => takes(area))
   )
     return {
       reason:
-        `A PivotTable reads its source data from "${source}": its header row and one row of data ` +
-        'must stay, and no cells or subtotals go in. Insert or delete whole rows and columns, or work on a copy of the data on another sheet.',
+        `A PivotTable reads its source data from "${source}": its header row, one row of data and ` +
+        'one column must stay, and no cells or subtotals go in. Insert or delete whole rows and columns, or work on a copy of the data on another sheet.',
       messageKey: 'appPivotSourceStays',
     }
   return null

@@ -78,6 +78,7 @@ import { expandSubtotal, expandTextToColumns } from './xlsx-dsl-headless'
 import { valuesRead, withFormulaValues } from './xlsx-op-values'
 import {
   readWorkbookMeta,
+  pictureCovered,
   usedByPivots,
   diffCells,
   buildSheetPlan,
@@ -399,6 +400,8 @@ export async function runWorkbookDsl(
       }
       moveGiven(ops, sorted)
       const plan = tables.carry(sortPlan(current, sorted), sorted)
+      const covered = pictureCovered(ops, plan)
+      if (covered) rejected(index, normalized.op, covered)
       adapter.apply(plan)
       ops.push(sorted)
       plans.push(plan)
@@ -456,7 +459,7 @@ export async function runWorkbookDsl(
         }
       }
       if (op.op === 'deleteCols') {
-        const lost = usedByPivots(meta, ops, op as BatchOp, imported.sheetNamesById)
+        const lost = usedByPivots(meta, ops, op as BatchOp, imported.sheetNamesById, before)
         if (lost)
           rejected(
             index,
@@ -595,6 +598,8 @@ export async function runWorkbookDsl(
           op: op.op,
           output: `0 replaced: no text in ${String(op.range)} holds "${String(op.find)}", or it already reads "${String(op.replace)}" (formulas and numbers are not searched)`,
         })
+      const covered = pictureCovered(ops, plan)
+      if (covered) rejected(index, op.op, covered)
       try {
         adapter.apply(plan)
       } catch (err) {

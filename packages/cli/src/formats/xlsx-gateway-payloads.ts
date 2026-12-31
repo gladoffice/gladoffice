@@ -99,12 +99,13 @@ export type FileFilter = SheetFilter & { columns: { colId: number; file: string 
 export interface PivotOnSheet {
   name: string
   range: RangeBounds
-  /** what it reads in this workbook: its cells or its table, and the columns it uses, from the first */
+  /** what it reads in this workbook: its cells or its table, its fields and those it uses */
   source?: {
     sheet: string
     ref: string
     table?: string | undefined
-    used: [column: number, field: string][]
+    fields: string[]
+    used: Set<number>
   }
 }
 

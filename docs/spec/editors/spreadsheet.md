@@ -4047,8 +4047,9 @@ through Undo and Redo`, `alternates stripes after inserting and deleting rows th
     element by element (`fixed-arrays.ts`). Its first cell gives every cell of the area its result:
     one row or column repeats over the area, what is over is cut off, and a place without a result
     is `#N/A`. What reads any cell of the area is computed after it. A row put into the area makes it
-    longer. The other cells cannot be sorted apart, as before; a content written into one stays, and
-    the save then writes that array with its first cell only and the other results as values. An
+    longer. The other cells cannot be sorted apart, as before; a content written or moved into
+    one stays, and the save then writes that array with its first cell only and the other results as
+    values, once those of the last edit are there (at most 2 s). An
     array is fixed when its cell has no `cm` in the file (`arrayFixed` of the range read); with
     `cm` it counts as dynamic and stays held, as it may grow or shrink. TRANSPOSE, MMULT, LINEST and
     other functions that make arrays stay held. Acceptance

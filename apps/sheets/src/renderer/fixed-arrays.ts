@@ -2,7 +2,13 @@
 // An array formula with a fixed area, {=B2:B4*2} in F1:F3 (docs/spec/editors/spreadsheet.md, Held
 // values). Univer would let it spill, blocked by the cells it stands in. Here its first cell gives
 // each cell of the area its result, as if that had a formula of its own: the others stay held.
-import { ICommandService, type ICellData, type IRange, type Worksheet } from '@univerjs/core'
+import {
+  ICommandService,
+  type ICellData,
+  type IRange,
+  type Nullable,
+  type Worksheet,
+} from '@univerjs/core'
 import {
   ErrorType,
   ErrorValueObject,
@@ -115,11 +121,11 @@ export function installFixedArrays(
     try {
       for (const [row, column] of cellsOf(area)) {
         const isFirst = row === top && column === left
-        if (!isFirst && isWritten(stateRef.current!, sheetId, row, column)) continue
+        const old = sheet?.getCellRaw(row, column)
+        if (!isFirst && isTaken(stateRef.current!, old, sheetId, row, column)) continue
         this.setCurrent(row, column, ...size, sheetId, this.currentUnitId)
         setRuntimeData.call(this, valueAt(row - top, column - left))
         const cell = this.getUnitData()[this.currentUnitId]?.[sheetId]?.getValue(row, column)
-        const old = sheet?.getCellRaw(row, column)
         const before = old?.custom?.inArray ?? { v: old?.v ?? null, t: old?.t ?? null }
         const custom = { ...old?.custom, inArray: before }
         if (cell && isSeveral) cell.custom = isFirst ? custom : hold({ custom }).custom!
@@ -130,12 +136,14 @@ export function installFixedArrays(
   }
 }
 
-/** Whether the user wrote a content here, which an array does not touch. */
-const isWritten = (state: LazyWorkbookState, ...at: At) =>
-  journalCellContentAt(state.editJournal, ...at).found
+/** Whether another content than a result stands here, written or moved, which an array leaves. */
+const isTaken = (state: LazyWorkbookState, cell: Nullable<ICellData>, ...at: At): boolean =>
+  journalCellContentAt(state.editJournal, ...at).found ||
+  !!fileFormulaAt(state, ...at) ||
+  (!isHeld(cell) && (!!cell?.p || !!cell?.f || (cell?.v ?? null) !== null))
 
-/** For the save: the results shown of arrays that have lost cells to something else. In the file
- *  such an array has its first cell only, and the others are values. */
+/** For the save: what stands in the areas of arrays that have lost cells to something else. In the
+ *  file such an array has its first cell only, and the others have contents of their own. */
 export function brokenArrayValues(
   runtime: UniverRuntime,
   state: LazyWorkbookState,
@@ -144,23 +152,32 @@ export function brokenArrayValues(
   return (runtime.univerAPI.getActiveWorkbook()?.getSheets() ?? []).flatMap((sheet) => {
     const sheetId = sheet.getSheetId()
     const whole = new Set<string>()
+    const contents: WorkbookCellEdit[] = []
     const results: WorkbookCellEdit[] = []
+    const edit = (row: number, column: number, cell: Nullable<ICellData>): WorkbookCellEdit => ({
+      ...{ sheetId, row, column, writeValue: true },
+      value: (cell?.p
+        ? cell.p.body?.dataStream.replace(/\r\n$/, '')
+        : plainCellValue(cell?.v, cell?.t)) as WorkbookCellEdit['value'],
+    })
     const cells = sheet.getSheet().getCellMatrix()
     cells.forValue((row, column, cell) => {
       if (!isArrayResult(cell) && !isHeld(cell)) return
       const area = areaAt(state, sheetId, row, column)
       const all = area ? cellsOf(area) : []
-      if (!all.slice(1).some((at) => isWritten(state, sheetId, ...at)))
-        for (const at of all) whole.add(at.join(':'))
-      if (isArrayResult(cell) && isHeld(cell))
-        results.push({
-          sheetId,
-          row,
-          column,
-          writeValue: true,
-          value: plainCellValue(cell?.v, cell?.t) as WorkbookCellEdit['value'],
-        })
+      const taken = all
+        .slice(1)
+        .filter((at) => isTaken(state, cells.getValue(...at), sheetId, ...at))
+      if (taken.length === 0) for (const at of all) whole.add(at.join(':'))
+      for (const [r, c] of taken) {
+        // what the journal has is saved from there; this was moved here
+        if (journalCellContentAt(state.editJournal, sheetId, r, c).found) continue
+        const own = cells.getValue(r, c)
+        const formula = own?.f ?? fileFormulaAt(state, sheetId, r, c)
+        contents.push({ ...edit(r, c, own), ...(formula && { value: null, formula }) })
+      }
+      if (isArrayResult(cell) && isHeld(cell)) results.push(edit(row, column, cell))
     })
-    return results.filter(({ row, column }) => !whole.has(`${row}:${column}`))
+    return [...contents, ...results.filter(({ row, column }) => !whole.has(`${row}:${column}`))]
   })
 }

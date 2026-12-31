@@ -3,6 +3,7 @@
 // Array formulas that keep their area (docs/spec/editors/spreadsheet.md, Held values).
 import { strFromU8, unzipSync } from 'fflate'
 import { afterEach, describe, expect, it } from 'vitest'
+import { settleForSave } from '../src/renderer/visual-edit-sync'
 import { trickyBook } from './helpers/formula-book'
 import { closeWorkbooks, liveWorkbook } from './helpers/live-workbook'
 import { perform } from './helpers/perform-edit'
@@ -91,5 +92,33 @@ describe('an array formula with a fixed area', () => {
     const again = await opened(await b.save())
     await again.settle()
     expect(again.read('F1:F3')).toEqual(shown)
+  }, 60_000)
+
+  it('leaves what was moved into it, a value or a formula, and the save waits for the rest', async () => {
+    const b = await opened()
+    for (const [r, c, row] of [
+      [4, 1, 1],
+      [0, 8, 2],
+    ] as const)
+      await perform(b, {
+        kind: 'move',
+        sheet: 'Ledger',
+        box: { r0: r, c0: c, r1: r, c1: c },
+        toSheet: 'Ledger',
+        row,
+        column: 5,
+      })
+    await perform(b, { kind: 'type', sheet: 'Ledger', row: 1, column: 1, text: '1' })
+    await settleForSave({
+      univerRef: { current: b.runtime },
+      lazyWorkbookRef: { current: b.state() },
+      chartSyncRef: { current: { timer: null } },
+    } as never)
+    const shown = b.read('F1:F3')
+    expect(shown).toEqual([[2], [200], [201]])
+    const again = await opened(await b.save())
+    await again.settle()
+    expect(again.read('F1:F3')).toEqual(shown)
+    expect(again.cell('Ledger', 'F3')).toContain('=F2+1')
   }, 60_000)
 })

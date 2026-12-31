@@ -292,8 +292,10 @@ the PivotTable is read opens its fields once it is`).
   PivotTable, and a field whose column is gone stays in the cache without values. Before a person
   deletes a column that a PivotTable shows, sums or filters by, the app asks and names both; the
   assistant's and the CLI's op is refused with the same names. After it the PivotTable keeps its cells
-  and Refresh names the missing field; Undo restores the range and the field. The header row and one
-  row of data stay, and cells, subtotals and dragged rows stay refused, in the CLI as in the editor.
+  and Refresh names the missing field; Undo restores the range and the field. Edit PivotTable is
+  refused when the columns changed and another PivotTable of the file shares the cache, whose fields
+  it names by number. The header row, one
+  row and one column of data stay, and cells, subtotals and dragged rows stay refused, in the CLI as in the editor.
   Acceptance (`pivot-source-rows.test.ts`, `xlsx-trial-ops.test.ts`): `columns put in and taken out of
 the source are read by their headers, and Undo gives all back`, `a column whose field a PivotTable
 uses goes only after the question, from a new one and one of the file`, `columns go in and out of the

@@ -152,7 +152,8 @@ export function movePivotSources(
     if (add.sourceSheetId === sheetId)
       add = {
         ...add,
-        sourceArea: movedWith(op, `pivot source ${add.name}`, add.sourceArea, shift),
+        sourceArea:
+          movedWith(op, `pivot source ${add.name}`, add.sourceArea, shift) ?? add.sourceArea,
       }
     return add.sheetId === sheetId ? { ...add, location: shift(add.location) } : add
   }

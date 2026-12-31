@@ -12,13 +12,16 @@ export function sourceArea(ref: string): Area {
   return parseRange(/\d/.test(ref) ? ref : `${from}1:${to}${MAX_GRID_ROWS}`)
 }
 
-/** Whether deleting these rows takes a source's header row or all its rows of data. */
-export const takesSourceRows = (
-  { startRow, endRow }: Pick<Area, 'startRow' | 'endRow'>,
+/** Whether deleting these lines takes a source's header row, all its rows of data or all its columns. */
+export const takesSource = (
+  { startRow, endRow, startColumn, endColumn }: Area,
+  axis: string,
   at: number,
   count: number,
 ): boolean =>
-  at + count > startRow && (at <= startRow || (at === startRow + 1 && at + count > endRow))
+  axis === 'row'
+    ? at + count > startRow && (at <= startRow || (at === startRow + 1 && at + count > endRow))
+    : at <= startColumn && at + count > endColumn
 
 const nameKey = (text: unknown) =>
   String(text ?? '')

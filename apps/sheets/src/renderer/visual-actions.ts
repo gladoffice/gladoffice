@@ -5,6 +5,7 @@
  * the App component passes a VisualActionContext built fresh per call so
  * refs and state never go stale.
  */
+import { pictureFrame } from '@gladoffice/xlsx-gateway/glad/picture-frame'
 import { columnLabel, parseAddress, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
   hasNumericYearAxis,
@@ -43,7 +44,6 @@ import { t } from './i18n/locale'
 import { findPivotAtSelection, type PivotActionContext } from './pivot-actions'
 import { readPivotDefinition } from './sheet-pivots'
 import {
-  fitPictureFrame,
   pictureFileProblem,
   pictureMediaType,
   pointInRect,
@@ -540,7 +540,7 @@ export function insertAiImageVisual(
     return
   }
   // The picker-based insert's frame (picture-paste.ts).
-  const { columns, rows } = fitPictureFrame(image.width, image.height)
+  const { columns, rows } = pictureFrame(image.width, image.height)
   const visual: WorkbookVisualObject = {
     id: `added-image-${Date.now().toString(36)}-${state.editJournal.visualAdds.length + 1}`,
     sheetId: op.sheetId,
@@ -865,7 +865,7 @@ function insertPictureVisual(
   if (!runtime || !target || ctx.lazyWorkbookRef.current !== target.state) return
   const { state, sheetId, row, column } = target
   if (isSheetRemoved(state.editJournal, sheetId)) return
-  const { columns, rows } = fitPictureFrame(naturalWidth, naturalHeight)
+  const { columns, rows } = pictureFrame(naturalWidth, naturalHeight)
   const visual: WorkbookVisualObject = {
     id: `added-image-${Date.now().toString(36)}-${state.editJournal.visualAdds.length + 1}`,
     sheetId,

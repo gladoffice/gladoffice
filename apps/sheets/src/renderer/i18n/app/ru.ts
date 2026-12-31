@@ -304,7 +304,7 @@ export const ru = {
   appPivotSheetNoStructural:
     'Сводная таблица на этом листе не переместилась бы вместе со своими ячейками — здесь нельзя вставлять и удалять строки и столбцы, а также объединять ячейки. Внесите изменение на листе без сводной таблицы, например в копии данных.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row and one row of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
   appPivotFieldGoesAsk:
     '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
   appPivotFieldGoes: 'Delete column',

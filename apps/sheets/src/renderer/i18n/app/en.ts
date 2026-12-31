@@ -296,7 +296,7 @@ export const en = {
   appPivotSheetNoStructural:
     'A PivotTable on this sheet would not move with its cells — rows and columns cannot be inserted or deleted here, nor cells merged. Make the change on a sheet without a PivotTable, for example in a copy of the data.',
   appPivotSourceStays:
-    'A PivotTable reads its data from this sheet: its header row and one row of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
+    'A PivotTable reads its data from this sheet: its header row, one row and one column of data must stay, and no cells or subtotals can be inserted. Insert or delete whole rows and columns, or work on a copy on another sheet.',
   appPivotFieldGoesAsk:
     '{pivot} uses {fields}. Once the column is deleted, the PivotTable keeps its values but cannot be refreshed until you edit it without this field.',
   appPivotFieldGoes: 'Delete column',

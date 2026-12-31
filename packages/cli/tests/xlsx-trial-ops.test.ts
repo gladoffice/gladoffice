@@ -153,7 +153,7 @@ describe('sheet apply: the trial ops', () => {
       [2, 3],
     ]) {
       const stays = await apply(out, [{ op: 'deleteRows', sheet, row, count }])
-      expect(stays.json().message).toContain('header row and a row of data must stay')
+      expect(stays.json().message).toContain('header row, a row and a column of data must stay')
     }
     const inserted = await apply(out, [{ op: 'insertRows', sheet, row: 3, count: 2 }])
     expect(inserted.code, inserted.stdout).toBe(0)
@@ -173,6 +173,11 @@ describe('sheet apply: the trial ops', () => {
     const free = await apply(out, [added, { op: 'deleteCols', sheet, column: 'A', count: 1 }])
     expect(free.code, free.stdout).toBe(0)
     expect(await part(out, 'xl/pivotCache/pivotCacheDefinition1.xml')).toContain('ref="A1:C4"')
+    // Month is gone since: a later batch finds the fields by their headers
+    const later = await apply(out, [{ op: 'deleteCols', sheet, column: 'C', count: 1 }])
+    expect(later.json().message).toContain('uses Actual')
+    const blank = await apply(out, [{ op: 'deleteCols', sheet, column: 'A', count: 1 }])
+    expect(blank.code, blank.stdout).toBe(0)
   })
 
   it('inserting above a pivot on its source sheet moves both ranges', async () => {

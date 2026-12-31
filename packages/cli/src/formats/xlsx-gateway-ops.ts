@@ -46,6 +46,7 @@ import type {
   SheetVisualAddition,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
+import { pictureFrame } from '@gladoffice/xlsx-gateway/glad/picture-frame'
 import { pivotTaken, placePivot } from '@gladoffice/xlsx-gateway/glad/pivot-place'
 import {
   PASSWORD_REFUSAL,
@@ -78,7 +79,6 @@ import {
   fileFilterDraft,
   frame,
   linkTarget,
-  imageFrame,
   loadImage,
   pushHidden,
   isUnread,
@@ -645,13 +645,13 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       }
       case 'addImage': {
         const sheet = name(op.sheetId)
-        const { mediaType, base64, ...size } = await loadImage(op.path, input.ctx, i)
+        const { mediaType, base64, width, height } = await loadImage(op.path, input.ctx, i)
         const base = parseAddress(op.anchorCell)
         if (op.placement === 'inCell') {
           cellImages.push({ sheetName: sheet, ...base, mediaType, base64 })
           break
         }
-        const { rows, columns } = imageFrame(size)
+        const { rows, columns } = pictureFrame(width, height)
         visuals.push({
           sheetName: sheet,
           anchor: frame(base.row, base.column, rows, columns),
