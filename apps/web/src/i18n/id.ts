@@ -722,7 +722,7 @@ export default {
   saveFormat_gladsheet: 'Spreadsheet GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Folder spreadsheet GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Folder desain GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'Suara GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Proyek audio GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Folder proyek audio GladOffice (.gladaudio)',
@@ -810,7 +810,7 @@ export default {
   libraryPictures: 'Pustaka gambar',
   librarySvgAssets: 'Pustaka aset SVG',
   librarySounds: 'Pustaka suara',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'Saat Anda memilih item',
   libraryModeNew: 'File baru',
   libraryModeInsert: 'Sisipkan ke {name}',
@@ -834,7 +834,7 @@ export default {
   versionsLoadFailed: 'Riwayat versi tidak dapat dimuat: {error}',
   versionKeepFailed: 'Tidak dapat menyimpan satu versi “{name}” dalam riwayat: {error}',
   versionMissing: 'Versi ini tidak lagi tersimpan di perangkat ini.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Simpan riwayat di folder…',
   gitFolderPickHolder: 'Pilih folder yang memuat {name} atau folder di atasnya.',
   gitFolderLarge:
@@ -926,7 +926,7 @@ export default {
   openElsewhereEditHere: 'Edit di sini',
   openElsewhereSaveBlocked:
     'File “{name}” terbuka di jendela lain sehingga tidak disimpan di sini. Pilih “Edit di sini” terlebih dahulu.',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: '{name} memerlukan GladOffice versi lebih baru',
   newerFile:
     'File ini dibuat dengan versi GladOffice yang lebih baru. Perbarui GladOffice untuk membukanya.',

@@ -171,7 +171,7 @@ export default {
     '{count, plural, one {מספר הטווחים המתויגים שיוצאו: #.} two {יוצאו # טווחים מתויגים.} other {יוצאו # טווחים מתויגים.}}',
   labelsNotKept:
     'התוויות במצבן הנוכחי אינן בקובץ הזה. כדי לשמור אותן, יש לשמור אותו כ-WAV, כ-FLAC או כפרויקט .gladaudio.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, one {יש בפרויקט # מקור שמע ששום קליפ לא משמיע. הוא לא ייכלל בשמירה הבאה.} two {יש בפרויקט # מקורות שמע ששום קליפ לא משמיע. הם לא ייכללו בשמירה הבאה.} other {יש בפרויקט # מקורות שמע ששום קליפ לא משמיע. הם לא ייכללו בשמירה הבאה.}}',
   projectUnknownEntries:

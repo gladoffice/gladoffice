@@ -170,7 +170,7 @@ export default {
   labelsExported: '{count, plural, other {ส่งออกช่วงที่ติดป้ายกำกับแล้ว # ช่วง}}',
   labelsNotKept:
     'ป้ายกำกับในสภาพปัจจุบันไม่ได้อยู่ในไฟล์นี้ หากต้องการเก็บไว้ ให้บันทึกเป็น WAV, FLAC หรือโปรเจกต์ .gladaudio',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, other {ในโปรเจกต์มีเสียง # รายการที่ไม่มีคลิปใดใช้ ระบบจะไม่รวมเสียงเหล่านี้เมื่อบันทึกครั้งถัดไป}}',
   projectUnknownEntries:

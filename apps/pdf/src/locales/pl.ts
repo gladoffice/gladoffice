@@ -553,7 +553,7 @@ export default {
   'edit.case.menu': 'Zmień wielkość liter',
   'edit.case.sentence': 'Wielka litera na początku zdania',
   'edit.image.insert': 'Obraz',
-  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  // docs/spec/pdf-image-tools.md, Insert image
   'edit.image.upload': 'Prześlij obraz…',
   'edit.image.imageLibrary': 'Biblioteka obrazów…',
   'edit.image.svgLibrary': 'Biblioteka zasobów SVG…',

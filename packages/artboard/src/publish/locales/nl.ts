@@ -80,7 +80,6 @@ export default {
   'Add the secrets': 'Secrets toevoegen',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     'Eenmalig: maak in Cloudflare een applicatie op basis van deze repository. Daarna werkt elke publicatie de website bij.',
-  'How to connect the repository': 'De repository koppelen',
   'Project name': 'Projectnaam',
   'Build command': 'Build-opdracht',
   'Root directory': 'Hoofdmap',

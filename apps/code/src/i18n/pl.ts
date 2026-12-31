@@ -118,7 +118,7 @@ export default {
   projectErrorNotText: '„{name}” nie jest plikiem tekstowym, więc nie można go tu edytować.',
   projectErrorMissing: '„{name}” nie znajduje się już w folderze.',
   projectErrorOther: 'Operacja się nie powiodła: {error}',
-  // English until translated (the shell's errorChangedOnDisk)
+  // the shell's errorChangedOnDisk
   projectChangedOnDisk:
     'Plik „{name}” został zmieniony na dysku przez inny program od czasu otwarcia go tutaj.',
 } satisfies CodeStrings

@@ -721,7 +721,7 @@ export default {
   saveFormat_gladsheet: 'Sešit GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Složka sešitu GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Složka designu GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'Zvuk GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Zvukový projekt GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Složka zvukového projektu GladOffice (.gladaudio)',
@@ -809,7 +809,7 @@ export default {
   libraryPictures: 'Knihovna obrázků',
   librarySvgAssets: 'Knihovna grafiky SVG',
   librarySounds: 'Knihovna zvuků',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'Při výběru položky',
   libraryModeNew: 'Nový soubor',
   libraryModeInsert: 'Vložit do {name}',
@@ -833,7 +833,7 @@ export default {
   versionsLoadFailed: 'Historii verzí se nepodařilo načíst: {error}',
   versionKeepFailed: 'Verzi dokumentu „{name}“ se nepodařilo uchovat v historii: {error}',
   versionMissing: 'Tato verze už na tomto zařízení není uložená.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Uchovávat historii ve složce…',
   gitFolderPickHolder:
     'Vyberte složku obsahující soubor {name} nebo některou z jejích nadřazených složek.',
@@ -927,7 +927,7 @@ export default {
   openElsewhereEditHere: 'Upravit zde',
   openElsewhereSaveBlocked:
     'Soubor „{name}“ je otevřený v jiném okně, proto zde nebyl uložen. Nejprve zvolte „Upravit zde“.',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: 'Soubor {name} vyžaduje novější verzi GladOffice',
   newerFile:
     'Tento soubor byl vytvořen v novější verzi GladOffice. Chcete-li jej otevřít, aktualizujte GladOffice.',

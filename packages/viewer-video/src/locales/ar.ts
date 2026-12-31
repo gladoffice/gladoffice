@@ -28,10 +28,8 @@ export default {
   noSound: 'لا يستطيع هذا المتصفح ترميز الصوت لتنسيق {format}: الفيديو المحفوظ بلا صوت',
   scaledDown:
     'لا يستطيع هذا المتصفح ترميز {format} بحجم الفيديو هذا: تم الحفظ بحجم {width} × {height}',
-  // English until translated
   opusSound:
     'الصوت بترميز Opus لأن هذا المتصفح لا يستطيع ترميز AAC. قد يتعذّر تشغيله في بعض المشغّلات والتطبيقات',
-  // English until translated
   gifTitle: 'حفظ بتنسيق GIF',
   gifWidth: 'العرض',
   gifFrameRate: 'معدل الإطارات',

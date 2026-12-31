@@ -765,7 +765,6 @@ export default {
   'props.marker.bar': '短线',
   'io.lottie.markersIgnored': '当前支持的Lottie功能不包括线端标记，导出时已略过。',
   'shortcuts.regions': '在顶栏与编辑器之间切换焦点',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'mode.code': '代码模式',
   'menu.view.codeMode': '代码模式',
   'code.region': '代码',
@@ -808,7 +807,6 @@ export default {
   'io.vector.large': '文件过大，无法读取渐变、混合模式和软蒙版；绘制时不应用这些效果。',
   'io.vector.picture': '已略过一张无法读取的图片。',
   'io.vector.rotated': '此页在文件中已旋转，导入时未应用旋转。',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': '部分文本无法导入，已略过。',
   'io.vector.simplified': '部分效果无法精确导入，已简化绘制。',
   'export.area': '导出范围',

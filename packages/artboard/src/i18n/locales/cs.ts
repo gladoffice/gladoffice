@@ -2666,8 +2666,8 @@ export default {
   'Editable document (.docx)': 'Upravitelný dokument (.docx)',
   'Edit image in a new tab': 'Upravit obrázek na nové kartě',
   'Edit in the Music editor': 'Upravit v editoru hudby',
-  // ── 3D models (English until translated)
-  // ── the code layer: English until the translators run
+  // ── 3D models
+  // ── the code layer
   Code: 'Kód',
   'Insert code': 'Vložit kód',
   'This code came from another file and has not run.':
@@ -2857,7 +2857,7 @@ export default {
   'Upload video': 'Nahrát video',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'Některá písma se nepodařilo stáhnout: {fonts}. Exportováno s náhradními písmy.',
-  // ── interactive slides (English until translated)
+  // ── interactive slides
   Interactive: 'Interaktivní',
   'Calculated result': 'Vypočítaný výsledek',
   'Name|number input': 'Název',
@@ -3126,7 +3126,7 @@ export default {
   'Show the next hidden slide': 'Zobrazit další skrytý snímek',
   'B / W': 'B / W',
   'Black / white screen': 'Černá / bílá obrazovka',
-  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7)
   'The fly-through moves between scenes': 'Průlet scénou zajišťuje přechody mezi scénami',
   'Drag a piece onto the scene to place it.|platformer palette': 'Přetáhněte dílek na scénu.',
   'Pose on this scene|3D object': 'Póza v této scéně',
@@ -3260,7 +3260,7 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'Použijte menší soubor modelu nebo nejprve některý model odeberte.',
-  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10)
   '2D canvas|fly-through kind': '2D plátno',
   'Slight depth|canvas fly-through': 'Mírná hloubka',
   'Decorations|canvas fly-through': 'Dekorace',
@@ -3276,7 +3276,7 @@ export default {
   'Canvas map|canvas fly-through': 'Mapa plátna',
   'Scale|canvas map': 'Změnit velikost',
   'Turn|canvas map': 'Otočit',
-  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5)
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint vynechá: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'chůzi a skoky hlavní postavy',
   'the parallax layers|fly-through pptx loss': 'vrstvy s paralaxou',
@@ -3377,7 +3377,7 @@ export default {
   'Country or region|globe place type': 'Země nebo region',
   'Continent|globe place type': 'Světadíl',
   'Ocean|globe place type': 'Oceán',
-  // ── hand-drawn fills and the two-pass outline (English until translated)
+  // ── hand-drawn fills and the two-pass outline
   sketch: 'skica',
   Hachure: 'Šrafování',
   'Cross-hatch': 'Křížové šrafování',

@@ -4100,6 +4100,8 @@
   "packages/ui/src/doc-info-strings/locales|roleEditor": ["es", "pt"],
   "packages/ui/src/doc-info-strings/locales|roleIllustrator": ["de", "nl"],
   "packages/ui/src/doc-info-strings/locales|source": ["fr"],
+  "packages/ui/src/sign-in-strings/locales|account": ["it", "nl"],
+  "packages/ui/src/sign-in-strings/locales|repository": ["de", "it", "nl"],
   "packages/viewer-archive/src/locales|filter": ["id"],
   "packages/viewer-archive/src/locales|name": ["de"],
   "packages/viewer-calendar/src/locales|contacts": ["fr"],

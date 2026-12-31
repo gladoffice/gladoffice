@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// English until translated (TR10d).
 import type { en } from './en'
 
 export default {
@@ -60,7 +59,6 @@ export default {
   settingsOfflineRemove: 'Xóa bản sao ngoại tuyến',
   settingsOfflineNoNetwork: 'Làm việc hoàn toàn ngoại tuyến (không dùng mạng)',
   settingsOfflineNoNetworkNote: 'Không tải xuống bất cứ thứ gì, cũng không kiểm tra bản cập nhật.',
-  // English until translated (Dot, next package: the quick bar, 2026-12-15)
   settingsQuickBar: 'Thanh nhanh',
   settingsQuickBarNote: 'Một thanh nhỏ để chuyển đổi và mở tệp từ bất kỳ chương trình nào.',
   settingsQuickBarOn: 'Mở thanh nhanh bằng phím tắt',

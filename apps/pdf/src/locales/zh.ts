@@ -523,7 +523,7 @@ export default {
   'edit.case.menu': '更改大小写',
   'edit.case.sentence': '句首字母大写',
   'edit.image.insert': '图片',
-  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  // docs/spec/pdf-image-tools.md, Insert image
   'edit.image.upload': '上传图片…',
   'edit.image.imageLibrary': '图片库…',
   'edit.image.svgLibrary': 'SVG素材库…',

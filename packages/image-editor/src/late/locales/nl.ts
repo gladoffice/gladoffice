@@ -96,7 +96,6 @@ export default {
   generativeFillTip: 'Vul de selectie op basis van een beschrijving met je AI-provider',
   contentAwareFillTip: 'Selectie vullen op basis van de omgeving',
   selectAreaFirst: 'Selecteer eerst een gebied',
-  // English until translated
   autoButton: 'Automatisch',
   setBlackPoint: 'Zwartpunt instellen',
   setGrayPoint: 'Grijspunt instellen',
@@ -291,7 +290,7 @@ export default {
   lossLayers: 'Photoshop-lagen',
   lossBits: 'meer dan 8 bits per kanaal',
   lossDeep:
-    'Deze afbeelding heeft 16 bits per kanaal. Een PNG of TIFF behoudt die zolang de enige wijzigingen Helderheid/Contrast, Niveaus, Curven, Kleuren omkeren en Temperatuur en tint zijn, die als aanpassingslagen worden toegevoegd. Na elke andere bewerking worden bij het opslaan 8 bits weggeschreven.',
+    'Deze afbeelding heeft 16 bits per kanaal. Een PNG of TIFF behoudt die zolang de enige wijzigingen aanpassingslagen zijn, met of zonder maskers, behalve Drempel en Verloopkaart. Het menu Afbeelding voegt zijn aanpassingen als zulke lagen toe. Na elke andere bewerking worden bij het opslaan 8 bits weggeschreven.',
   lossCmyk: 'CMYK-kleuren',
   lossMetadata: 'EXIF- of XMP-metadata',
   lossSmartObjects: 'slimme objecten',

@@ -790,7 +790,6 @@ export default {
   'props.marker.bar': 'קו רוחבי',
   'io.lottie.markersIgnored': 'הייצוא ל־Lottie אינו תומך בסמנים בקצות הקווים, ולכן הם הושמטו.',
   'shortcuts.regions': 'מעבר בין הסרגל העליון לעורך',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'mode.code': 'מצב קוד',
   'menu.view.codeMode': 'מצב קוד',
   'code.region': 'קוד',
@@ -837,7 +836,6 @@ export default {
     'הקובץ גדול מדי לקריאת מעברי הצבע, מצבי המיזוג והמסכות הרכות שבו, ולכן התוכן מוצג ללא האפקטים האלה.',
   'io.vector.picture': 'תמונה שלא היה אפשר לקרוא לא נכללה בייבוא.',
   'io.vector.rotated': 'העמוד מסובב בקובץ, אך יובא ללא סיבוב.',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': 'חלק מהטקסט לא היה אפשר לייבא והוא לא נכלל.',
   'io.vector.simplified': 'חלק מהאפקטים לא היה אפשר לייבא במדויק, והם מוצגים בצורה פשוטה יותר.',
   'export.area': 'אזור',

@@ -2697,8 +2697,8 @@ export default {
   'Editable document (.docx)': 'Dokumen boleh diedit (.docx)',
   'Edit image in a new tab': 'Sunting imej dalam tab baharu',
   'Edit in the Music editor': 'Sunting dalam editor muzik',
-  // ── 3D models (English until translated)
-  // ── the code layer: English until the translators run
+  // ── 3D models
+  // ── the code layer
   Code: 'Kod',
   'Insert code': 'Sisip kod',
   'This code came from another file and has not run.':
@@ -2889,7 +2889,7 @@ export default {
   'Upload video': 'Muat naik video',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'Sesetengah fon tidak dapat dimuat turun: {fonts}. Dieksport dengan fon gantian.',
-  // ── interactive slides (English until translated)
+  // ── interactive slides
   Interactive: 'Interaktif',
   'Calculated result': 'Hasil pengiraan',
   'Name|number input': 'Nama',
@@ -3161,7 +3161,7 @@ export default {
   'Show the next hidden slide': 'Tunjukkan slaid tersembunyi seterusnya',
   'B / W': 'B / W',
   'Black / white screen': 'Skrin hitam / putih',
-  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7)
   'The fly-through moves between scenes': 'Jelajah kamera mengawal peralihan antara adegan',
   'Drag a piece onto the scene to place it.|platformer palette':
     'Seret satu komponen ke babak untuk meletakkannya.',
@@ -3296,7 +3296,7 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'Gunakan model dengan saiz fail yang lebih kecil atau alih keluar satu model dahulu.',
-  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10)
   '2D canvas|fly-through kind': '2D kanvas',
   'Slight depth|canvas fly-through': 'Kesan kedalaman ringan',
   'Decorations|canvas fly-through': 'Hiasan',
@@ -3311,7 +3311,7 @@ export default {
   'Canvas map|canvas fly-through': 'Peta kanvas',
   'Scale|canvas map': 'Ubah saiz',
   'Turn|canvas map': 'Putar',
-  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5)
   'PowerPoint leaves out: {list}|fly-through pptx notice': 'PowerPoint tidak menyertakan: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'langkah dan lompatan watak utama',
   'the parallax layers|fly-through pptx loss': 'lapisan paralaks',
@@ -3415,7 +3415,7 @@ export default {
   'Country or region|globe place type': 'Negara atau wilayah',
   'Continent|globe place type': 'Benua',
   'Ocean|globe place type': 'Lautan',
-  // ── hand-drawn fills and the two-pass outline (English until translated)
+  // ── hand-drawn fills and the two-pass outline
   sketch: 'lakaran',
   Hachure: 'Lorekan selari',
   'Cross-hatch': 'Lorekan silang',

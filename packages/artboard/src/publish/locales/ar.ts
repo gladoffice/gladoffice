@@ -76,7 +76,6 @@ export default {
   'Add the secrets': 'إضافة الأسرار',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     'مرة واحدة فقط: في Cloudflare، أنشئ تطبيقًا من هذا المستودع. بعد ذلك يؤدي كل «نشر» إلى تحديث الموقع.',
-  'How to connect the repository': 'كيفية ربط المستودع',
   'Project name': 'اسم المشروع (Project name)',
   'Build command': 'أمر البناء (Build command)',
   'Root directory': 'الدليل الجذر (Root directory)',

@@ -842,7 +842,6 @@ export default {
   'io.lottie.markersIgnored':
     'Znaczniki na końcach linii pominięto, ponieważ nie są obsługiwane w używanym podzbiorze funkcji Lottie.',
   'shortcuts.regions': 'Przełącz się między górnym paskiem a edytorem',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'mode.code': 'Tryb kodu',
   'menu.view.codeMode': 'Tryb kodu',
   'code.region': 'Kod',
@@ -891,7 +890,6 @@ export default {
     'Plik jest za duży, aby odczytać jego gradienty, tryby mieszania i maski miękkie. Obiekty wyświetlono bez tych efektów.',
   'io.vector.picture': 'Nie udało się odczytać obrazu, więc go pominięto.',
   'io.vector.rotated': 'Strona jest obrócona w pliku. Zaimportowano ją bez obrotu.',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': 'Nie udało się zaimportować części tekstu, więc ją pominięto.',
   'io.vector.simplified':
     'Niektórych efektów nie udało się dokładnie zaimportować; wyświetlono je w uproszczonej postaci.',

@@ -729,7 +729,7 @@ export default {
   saveFormat_gladsheet: 'Книга GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Папка книги GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Папка дизайна GladOffice (.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'Звук GladOffice (.gladsound)',
   saveFormat_gladaudio: 'Аудиопроект GladOffice (.gladaudio)',
   saveFormat_gladaudio_folder: 'Папка аудиопроекта GladOffice (.gladaudio)',
@@ -819,7 +819,7 @@ export default {
   libraryPictures: 'Библиотека изображений',
   librarySvgAssets: 'Библиотека ресурсов SVG',
   librarySounds: 'Библиотека звуков',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: 'При выборе элемента',
   libraryModeNew: 'Новый файл',
   libraryModeInsert: 'Вставить в {name}',
@@ -843,7 +843,7 @@ export default {
   versionsLoadFailed: 'Не удалось загрузить историю версий: {error}',
   versionKeepFailed: 'Не удалось сохранить версию «{name}» в истории: {error}',
   versionMissing: 'Эта версия больше не хранится на этом устройстве.',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: 'Хранить историю в папке…',
   gitFolderPickHolder: 'Выберите папку, содержащую {name}, или одну из её родительских папок.',
   gitFolderLarge:
@@ -935,7 +935,7 @@ export default {
   openElsewhereEditHere: 'Редактировать здесь',
   openElsewhereSaveBlocked:
     'Файл «{name}» открыт в другом окне, поэтому здесь он не сохранён. Сначала выберите «Редактировать здесь».',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: 'Для файла {name} нужна более новая версия GladOffice',
   newerFile:
     'Этот файл создан в более новой версии GladOffice. Обновите GladOffice, чтобы открыть его.',

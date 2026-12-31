@@ -77,7 +77,6 @@ export default {
   'Add the secrets': 'Thêm secret',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     'Chỉ một lần: trong Cloudflare, tạo một ứng dụng từ kho lưu trữ này. Sau đó, mỗi lần “Xuất bản” sẽ cập nhật trang web.',
-  'How to connect the repository': 'Cách kết nối kho lưu trữ',
   'Project name': 'Tên dự án (Project name)',
   'Build command': 'Lệnh build (Build command)',
   'Root directory': 'Thư mục gốc (Root directory)',

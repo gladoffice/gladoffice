@@ -81,7 +81,6 @@ export default {
   'Add the secrets': 'Tambah secret',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     'Sekali sahaja: dalam Cloudflare, cipta aplikasi daripada repositori ini. Selepas itu, setiap “Terbitkan” akan mengemas kini tapak web.',
-  'How to connect the repository': 'Cara menyambungkan repositori',
   'Project name': 'Nama projek (Project name)',
   'Build command': 'Perintah binaan (Build command)',
   'Root directory': 'Direktori akar (Root directory)',

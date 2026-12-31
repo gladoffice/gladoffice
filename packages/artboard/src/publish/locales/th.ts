@@ -76,7 +76,6 @@ export default {
   'Add the secrets': 'เพิ่ม secret',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     'ทำเพียงครั้งเดียว: ใน Cloudflare ให้สร้างแอปพลิเคชันจากรีโพซิทอรีนี้ หลังจากนั้นการ “เผยแพร่” ทุกครั้งจะอัปเดตเว็บไซต์',
-  'How to connect the repository': 'วิธีเชื่อมต่อรีโพซิทอรี',
   'Project name': 'ชื่อโปรเจกต์ (Project name)',
   'Build command': 'คำสั่งบิลด์ (Build command)',
   'Root directory': 'ไดเรกทอรีราก (Root directory)',

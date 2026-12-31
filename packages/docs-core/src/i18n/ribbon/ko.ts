@@ -267,7 +267,7 @@ export const ko = {
   ribbonPicture: '이미지',
   ribbonPictureTip: '이미지 삽입',
   ribbonPictureLabel: '이미지({name})',
-  // English until translated (docs/spec/docs-insert-ui.md, Picture)
+  // docs/spec/docs-insert-ui.md, Picture
   ribbonPictureUpload: '이미지 업로드…',
   ribbonPictureImageLibrary: '이미지 라이브러리…',
   ribbonPictureSvgLibrary: 'SVG 에셋 라이브러리…',

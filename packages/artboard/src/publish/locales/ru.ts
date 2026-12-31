@@ -78,7 +78,6 @@ export default {
   'Add the secrets': 'Добавить секреты',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     'Только один раз: создайте в Cloudflare приложение из этого репозитория. После этого каждая публикация будет обновлять сайт.',
-  'How to connect the repository': 'Как подключить репозиторий',
   'Project name': 'Название проекта',
   'Build command': 'Команда сборки',
   'Root directory': 'Корневой каталог',

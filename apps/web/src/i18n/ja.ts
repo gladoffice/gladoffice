@@ -723,7 +723,7 @@ export default {
   saveFormat_gladsheet: 'GladOfficeブック(.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOfficeブックフォルダー(.gladsheet)',
   saveFormat_glad_folder: 'GladOfficeデザインフォルダー(.glad)',
-  // English until translated (docs/format/gladaudio.md)
+  // docs/format/gladaudio.md
   saveFormat_gladsound: 'GladOfficeサウンド(.gladsound)',
   saveFormat_gladaudio: 'GladOfficeオーディオプロジェクト(.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOfficeオーディオプロジェクトフォルダー(.gladaudio)',
@@ -814,7 +814,7 @@ export default {
   libraryPictures: '画像ライブラリ',
   librarySvgAssets: 'SVG素材ライブラリ',
   librarySounds: 'サウンドライブラリ',
-  // English until translated (docs/spec/libraries.md, 3)
+  // docs/spec/libraries.md, 3
   libraryMode: '項目を選んだときの動作',
   libraryModeNew: '新規ファイル',
   libraryModeInsert: '{name}に挿入',
@@ -838,7 +838,7 @@ export default {
   versionsLoadFailed: 'バージョン履歴を読み込めませんでした：{error}',
   versionKeepFailed: '「{name}」のバージョンを履歴に保存できませんでした：{error}',
   versionMissing: 'このバージョンはこのデバイスに残っていません。',
-  // English until translated (docs/spec/git-folder.md, Strings)
+  // docs/spec/git-folder.md, Strings
   gitFolderEnable: '履歴をフォルダーに保存…',
   gitFolderPickHolder: '「{name}」が入っているフォルダーか、その上位フォルダーを選んでください。',
   gitFolderLarge:
@@ -930,7 +930,7 @@ export default {
   openElsewhereEditHere: 'ここで編集',
   openElsewhereSaveBlocked:
     '「{name}」は別のウィンドウで開いているため、このウィンドウでは保存されませんでした。先に「ここで編集」を選んでください。',
-  // English until translated (docs/spec/shell.md, A file of a newer version)
+  // docs/spec/shell.md, A file of a newer version
   newerFileTitle: '{name}を開くには新しいGladOfficeが必要',
   newerFile:
     'このファイルは、より新しいバージョンのGladOfficeで作成されました。GladOfficeを更新してから開いてください。',

@@ -537,7 +537,7 @@ export default {
   'edit.case.menu': 'שינוי רישיות',
   'edit.case.sentence': 'אות רישית בתחילת משפט',
   'edit.image.insert': 'תמונה',
-  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  // docs/spec/pdf-image-tools.md, Insert image
   'edit.image.upload': 'העלאת תמונה…',
   'edit.image.imageLibrary': 'ספריית תמונות…',
   'edit.image.svgLibrary': 'ספריית משאבי SVG…',

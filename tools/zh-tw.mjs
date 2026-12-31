@@ -117,6 +117,7 @@ export const OPTIONAL_UI_SOURCES = [
   'packages/ui/src/accessibility-strings/locales/zh.ts',
   'packages/ui/src/doc-info-strings/locales/zh.ts',
   'packages/ui/src/open-errors/zh.ts',
+  'packages/ui/src/sign-in-strings/locales/zh.ts',
   'packages/ebook/src/locales/zh.ts',
   'packages/viewer-archive/src/locales/zh.ts',
   'packages/viewer-font/src/locales/zh.ts',
@@ -355,6 +356,7 @@ export const OVERRIDES = [
   ['宏', '巨集'],
   ['账号', '帳號'],
   ['账户', '帳戶'],
+  ['退出登录', '登出'],
   ['质量', '品質'], // quality; OpenCC's word means mass in Taiwan
   ['权限', '權限'], // permissions; OpenCC writes a rare longer word
   ['快捷键', '快速鍵'],

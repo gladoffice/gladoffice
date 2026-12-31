@@ -2662,8 +2662,8 @@ export default {
   'Editable document (.docx)': 'संपादन योग्य दस्तावेज़ (.docx)',
   'Edit image in a new tab': 'इमेज को नए टैब में संपादित करें',
   'Edit in the Music editor': 'संगीत संपादक में संपादित करें',
-  // ── 3D models (English until translated)
-  // ── the code layer: English until the translators run
+  // ── 3D models
+  // ── the code layer
   Code: 'कोड',
   'Insert code': 'कोड सम्मिलित करें',
   'This code came from another file and has not run.':
@@ -2854,7 +2854,7 @@ export default {
   'Upload video': 'वीडियो अपलोड करें',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'कुछ फ़ॉन्ट डाउनलोड नहीं हो सके: {fonts}। वैकल्पिक फ़ॉन्ट के साथ निर्यात किया गया।',
-  // ── interactive slides (English until translated)
+  // ── interactive slides
   Interactive: 'इंटरैक्टिव',
   'Calculated result': 'गणना का परिणाम',
   'Name|number input': 'नाम',
@@ -3124,7 +3124,7 @@ export default {
   'Show the next hidden slide': 'अगली छिपी स्लाइड दिखाएँ',
   'B / W': 'B / W',
   'Black / white screen': 'काली / सफ़ेद स्क्रीन',
-  // ── fly-through: videos (docs/spec/fly-through.md, 2.7), English until translated
+  // ── fly-through: videos (docs/spec/fly-through.md, 2.7)
   'The fly-through moves between scenes': 'दृश्यों के बीच कैमरे का सफ़र जारी रहता है',
   'Drag a piece onto the scene to place it.|platformer palette':
     'किसी हिस्से को रखने के लिए उसे खींचकर दृश्य पर छोड़ें।',
@@ -3259,7 +3259,7 @@ export default {
   // ── 3D space model size
   'Use a smaller model or remove a model first.|3D space':
     'कम साइज़ की मॉडल फ़ाइल इस्तेमाल करें या पहले कोई मॉडल हटाएँ।',
-  // ── fly-through: canvas (docs/spec/fly-through.md, 10); English until translated
+  // ── fly-through: canvas (docs/spec/fly-through.md, 10)
   '2D canvas|fly-through kind': '2D कैनवास',
   'Slight depth|canvas fly-through': 'हल्की गहराई',
   'Decorations|canvas fly-through': 'सजावट',
@@ -3274,7 +3274,7 @@ export default {
   'Canvas map|canvas fly-through': 'कैनवास का मैप',
   'Scale|canvas map': 'आकार बदलें',
   'Turn|canvas map': 'घुमाएँ',
-  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5); English until translated
+  // ── fly-through: PowerPoint notice (docs/spec/fly-through.md, 5)
   'PowerPoint leaves out: {list}|fly-through pptx notice':
     'PowerPoint में ये शामिल नहीं होंगे: {list}',
   "the hero's walk and jumps|fly-through pptx loss": 'मुख्य पात्र की चाल और छलाँगें',
@@ -3376,7 +3376,7 @@ export default {
   'Country or region|globe place type': 'देश या क्षेत्र',
   'Continent|globe place type': 'महाद्वीप',
   'Ocean|globe place type': 'महासागर',
-  // ── hand-drawn fills and the two-pass outline (English until translated)
+  // ── hand-drawn fills and the two-pass outline
   sketch: 'स्केच',
   Hachure: 'हैचिंग',
   'Cross-hatch': 'क्रॉस हैचिंग',

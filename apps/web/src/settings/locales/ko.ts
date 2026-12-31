@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// English until translated (TR10d).
 import type { en } from './en'
 
 export default {
@@ -59,7 +58,6 @@ export default {
   settingsOfflineRemove: '오프라인 사본 삭제',
   settingsOfflineNoNetwork: '완전한 오프라인 모드로 작업(네트워크 사용 안 함)',
   settingsOfflineNoNetworkNote: '아무것도 다운로드하지 않으며 업데이트도 확인하지 않습니다.',
-  // English until translated (Dot, next package: the quick bar, 2026-12-15)
   settingsQuickBar: '빠른 실행 표시줄',
   settingsQuickBarNote: '어떤 프로그램에서든 파일을 변환하거나 열 수 있는 작은 표시줄입니다.',
   settingsQuickBarOn: '단축키로 빠른 실행 표시줄 열기',

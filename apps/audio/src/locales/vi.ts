@@ -170,7 +170,7 @@ export default {
   labelsExported: 'Đã xuất {count, plural, other {# đoạn có nhãn}}.',
   labelsNotKept:
     'Các nhãn như hiện tại không có trong tệp này. Để giữ lại, hãy lưu dưới dạng WAV, FLAC hoặc dự án .gladaudio.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, other {Trong dự án có # âm thanh không được đoạn nào phát. Lần lưu tới sẽ bỏ qua những âm thanh này.}}',
   projectUnknownEntries:

@@ -81,7 +81,6 @@ export default {
   'Add the secrets': 'シークレットを追加',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
     '初回のみ：Cloudflareで、このリポジトリからアプリケーションを作成してください。以降は「公開」するたびにウェブサイトが更新されます。',
-  'How to connect the repository': 'リポジトリの接続方法',
   'Project name': 'プロジェクト名',
   'Build command': 'ビルドコマンド',
   'Root directory': 'ルートディレクトリ',

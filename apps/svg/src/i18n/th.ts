@@ -795,7 +795,6 @@ export default {
   'io.lottie.markersIgnored':
     'ชุดฟังก์ชัน Lottie ที่ใช้อยู่ไม่รองรับสัญลักษณ์ที่ปลายเส้น จึงไม่รวมสัญลักษณ์เหล่านี้ในไฟล์ที่ส่งออก',
   'shortcuts.regions': 'สลับระหว่างแถบด้านบนกับตัวแก้ไข',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'mode.code': 'โหมดโค้ด',
   'menu.view.codeMode': 'โหมดโค้ด',
   'code.region': 'โค้ด',
@@ -841,7 +840,6 @@ export default {
     'ไฟล์ใหญ่เกินกว่าจะอ่านการไล่สี โหมดผสมสี และซอฟต์มาสก์ จึงวาดโดยไม่ใช้เอฟเฟกต์เหล่านี้',
   'io.vector.picture': 'ละเว้นรูปภาพที่อ่านไม่ได้',
   'io.vector.rotated': 'หน้านี้ถูกหมุนไว้ในไฟล์ แต่นำเข้าโดยไม่หมุน',
-  // English until Dot translates them (TODO.md, Strings for Dot)
   'io.vector.text': 'ละเว้นข้อความบางส่วนที่นำเข้าไม่ได้',
   'io.vector.simplified': 'เอฟเฟกต์บางอย่างนำเข้าได้ไม่ตรงทั้งหมด จึงวาดแบบเรียบง่ายกว่าเดิม',
   'export.area': 'พื้นที่',

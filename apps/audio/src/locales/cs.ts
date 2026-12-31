@@ -171,7 +171,7 @@ export default {
     '{count, plural, one {Exportován # označený úsek.} few {Exportovány # označené úseky.} many {Exportováno # označeného úseku.} other {Exportováno # označených úseků.}}',
   labelsNotKept:
     'Štítky v současné podobě v tomto souboru nejsou. Chcete-li je zachovat, uložte ho jako WAV, FLAC nebo projekt .gladaudio.',
-  // English until translated (docs/spec/audio.md, Project file)
+  // docs/spec/audio.md, Project file
   projectUnusedSources:
     '{count, plural, one {V projektu je # zvuk, který žádný klip nepřehrává. Při příštím uložení bude vynechán.} few {V projektu jsou # zvuky, které žádný klip nepřehrává. Při příštím uložení budou vynechány.} many {Počet zvuků v projektu, které žádný klip nepřehrává: #. Při příštím uložení budou vynechány.} other {V projektu je # zvuků, které žádný klip nepřehrává. Při příštím uložení budou vynechány.}}',
   projectUnknownEntries:

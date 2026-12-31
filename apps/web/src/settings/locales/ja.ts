@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// English until translated (TR10d).
 import type { en } from './en'
 
 export default {
@@ -60,7 +59,6 @@ export default {
   settingsOfflineRemove: 'オフラインコピーを削除',
   settingsOfflineNoNetwork: '完全にオフラインで作業（ネットワーク不使用）',
   settingsOfflineNoNetworkNote: '更新の確認も行わず、何もダウンロードしません。',
-  // English until translated (Dot, next package: the quick bar, 2026-12-15)
   settingsQuickBar: 'クイックバー',
   settingsQuickBarNote:
     'どのアプリからでも呼び出して、ファイルを変換したり開いたりできる小さなバーです。',

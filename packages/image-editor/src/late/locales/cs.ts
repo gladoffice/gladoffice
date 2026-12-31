@@ -96,7 +96,6 @@ export default {
   generativeFillTip: 'Vyplní výběr podle popisu pomocí vašeho poskytovatele AI',
   contentAwareFillTip: 'Vyplnit výběr obsahem z jeho okolí',
   selectAreaFirst: 'Nejprve vyberte oblast',
-  // English until translated
   autoButton: 'Automaticky',
   setBlackPoint: 'Nastavit černý bod',
   setGrayPoint: 'Nastavit šedý bod',
@@ -290,7 +289,7 @@ export default {
   lossLayers: 'vrstvy Photoshopu',
   lossBits: 'více než 8 bitů na kanál',
   lossDeep:
-    'Tento obrázek má 16 bitů na kanál. PNG nebo TIFF je zachová, dokud jsou jedinými změnami Jas/Kontrast, Úrovně, Křivky, Invertovat barvy a Teplota a odstín, které se přidávají jako korekční vrstvy. Po jakékoli jiné úpravě se při ukládání zapíše 8 bitů.',
+    'Tento obrázek má 16 bitů na kanál. PNG nebo TIFF je zachová, dokud jsou jedinými změnami korekční vrstvy, s maskami i bez nich, kromě vrstev Práh a Mapa přechodu. Nabídka Obrázek přidává své úpravy jako tyto vrstvy. Po jakékoli jiné úpravě se při ukládání zapíše 8 bitů.',
   lossCmyk: 'barvy CMYK',
   lossMetadata: 'metadata EXIF nebo XMP',
   lossSmartObjects: 'inteligentní objekty',

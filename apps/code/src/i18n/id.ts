@@ -118,6 +118,6 @@ export default {
   projectErrorNotText: '“{name}” bukan file teks, jadi tidak dapat diedit di sini.',
   projectErrorMissing: '“{name}” sudah tidak ada dalam folder.',
   projectErrorOther: 'Tindakan gagal: {error}',
-  // English until translated (the shell's errorChangedOnDisk)
+  // the shell's errorChangedOnDisk
   projectChangedOnDisk: '“{name}” telah diubah di disk oleh program lain sejak dibuka di sini.',
 } satisfies CodeStrings
