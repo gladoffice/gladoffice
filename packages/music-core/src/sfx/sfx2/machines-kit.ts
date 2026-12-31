@@ -28,14 +28,10 @@ export type Peak = [number, number, number]
 /** a struck mode: Hz, gain, decay time constant */
 export type Mode = [number, number, number]
 
-/**
- * A loop is rendered this much early and its start cut off: everything in it repeats with the
- * loop's length, so once the filters have settled the join is exact and needs no crossfade.
- * A loop of separate events is cut where its level is even (`from`, at most 2 s).
- */
-const LEAD = 2
-
 const curve = (v: Value): Curve => (typeof v === 'number' ? () => v : v)
+
+/** `v` times `k`; a plain number stays one, which is much cheaper than a curve */
+const scaled = (v: Value, k: number): Value => (typeof v === 'number' ? v * k : (t) => k * v(t))
 
 /** straight lines through `[time, value]` points */
 export const line =
@@ -68,7 +64,11 @@ export function punch(x: Signal, drive = 2.5): Signal {
 
 export const times = (x: Signal, y: Signal): Signal => x.map((v, i) => v * y[i]!)
 
-/** one render's length, seeded randomness and, for a loop, its period */
+/**
+ * One render's length, seeded randomness and, for a loop, its period. A loop is rendered from
+ * `lead` seconds early and that much cut off: everything in it repeats with its length, so once
+ * the filters (and the room) have settled the join is exact and needs no crossfade.
+ */
 export class Take {
   readonly n: number
   constructor(
@@ -76,8 +76,9 @@ export class Take {
     readonly rng: Random,
     readonly seconds: number,
     readonly loop = false,
+    lead = 0,
   ) {
-    this.n = Math.round((seconds + (loop ? LEAD : 0)) * sr)
+    this.n = Math.round((seconds + lead) * sr)
   }
 
   rand(from: number, to: number): number {
@@ -98,13 +99,17 @@ export class Take {
   }
 
   /** the cycles of `f` in the take, and what makes them a multiple of `per` in a loop */
-  private cycles(f: Curve, per: number): { count: number; scale: number } {
-    // a loop needs the exact number, a one-shot only enough
-    const step = this.loop ? 1 : 32
-    const n = Math.round(this.seconds * this.sr)
+  private cycles(freq: Value, per: number): { count: number; scale: number } {
     let sum = 0
-    for (let i = 0; i < n; i += step) sum += f(i / this.sr)
-    sum *= step / this.sr
+    if (this.loop && typeof freq === 'number') sum = freq * this.seconds
+    else {
+      // a loop needs the exact number, a one-shot only enough
+      const f = curve(freq)
+      const step = this.loop ? 1 : 32
+      const n = Math.round(this.seconds * this.sr)
+      for (let i = 0; i < n; i += step) sum += f(i / this.sr)
+      sum *= step / this.sr
+    }
     const count = this.loop ? Math.max(1, Math.round(sum / per)) * per : Math.ceil(sum) + 8
     return { count, scale: this.loop ? count / sum : 1 }
   }
@@ -120,7 +125,7 @@ export class Take {
 
   tone(freq: Value, amps: number[] = [1], amp: Value = 1): Signal {
     const f = this.wrap(curve(freq))
-    const { scale } = this.cycles(f, 1)
+    const { scale } = this.cycles(freq, 1)
     return tone(this.n, this.sr, (t) => f(t) * scale, this.wrap(curve(amp)), amps)
   }
 
@@ -131,7 +136,7 @@ export class Take {
   /** impulses at `freq`, their heights from `pattern`, uneven by `rough` and `jitter` (shares) */
   train(freq: Value, pattern = [1], rough = 0, jitter = 0): Signal {
     const f = this.wrap(curve(freq))
-    const { count, scale } = this.cycles(f, pattern.length)
+    const { count, scale } = this.cycles(freq, pattern.length)
     const height = Array.from(
       { length: count },
       (_, k) => pattern[k % pattern.length]! * (1 + rough * this.rand(-1, 1)),
@@ -257,17 +262,12 @@ export interface Engine {
 
 /** a piston engine firing at `fire` Hz */
 export function engine(c: Take, fire: Value, e: Engine): Signal {
-  const f = curve(fire)
   const pulses = c.train(fire, e.pattern, e.rough, 0.04)
   const low = lowpass(lowpass(pulses, c.sr, e.soft), c.sr, e.soft)
   const x = unit(svf(low, c.sr, 'high', 28))
   mix(x, unit(times(low, c.hiss('low', 1800))), c.sr, 0, e.air)
   const out = unit(c.peaks(x, e.body, 0.5))
-  const valves = lowpass(
-    c.train((t) => 2 * f(t), [1, 0.6, 0.8, 0.5], 0.3, 0.1),
-    c.sr,
-    300,
-  )
+  const valves = lowpass(c.train(scaled(fire, 2), [1, 0.6, 0.8, 0.5], 0.3, 0.1), c.sr, 300)
   mix(out, unit(times(valves, c.hiss('band', 3200, 0.8))), c.sr, 0, e.clatter)
   return press(out, 0.6)
 }
@@ -280,15 +280,14 @@ export function blare(c: Take, freq: Value, corner: number, body: Peak[]): Signa
 
 /** an electric motor: the hum of its turns, the whine of its teeth or bars, brush noise */
 export function motor(c: Take, turn: Value, bars: number, whine: number, brush: number): Signal {
-  const f = curve(turn)
-  const out = unit(c.tone(f, [1, 0.6, 0.35, 0.3, 0.15, 0.1]))
-  const teeth = c.tone((t) => bars * f(t), [1, 0.35, 0.15])
+  const out = unit(c.tone(turn, [1, 0.6, 0.35, 0.3, 0.15, 0.1]))
+  const teeth = c.tone(scaled(turn, bars), [1, 0.35, 0.15])
   mix(
     out,
     unit(
       times(
         teeth,
-        c.tone(f, [0.25]).map((v) => 1 + v),
+        c.tone(turn, [0.25]).map((v) => 1 + v),
       ),
     ),
     c.sr,
@@ -350,6 +349,7 @@ export const CAR: Engine = {
   clatter: 0.12,
 }
 
+/** a row and its recipe; a loop is cut at `from` seconds, where its level is even */
 export function sound(
   id: string,
   label: string,
@@ -358,7 +358,7 @@ export function sound(
   tags: string,
   make: (c: Take) => Signal,
   category: Sfx1Category = 'objects',
-  from = 1.5,
+  from = 0.5,
 ): Sfx1Module {
   const loop = id.endsWith('-loop')
   return {
@@ -373,7 +373,7 @@ export function sound(
       author: 'Claude Opus 5.6 medium',
     },
     recipe: (sr, rng, length) => {
-      const x = make(new Take(sr, rng, length, loop))
+      const x = make(new Take(sr, rng, length, loop, loop ? from : 0))
       const start = Math.round(from * sr)
       return loop ? x.slice(start, start + Math.round(length * sr)) : x
     },

@@ -181,26 +181,6 @@ export const machines: Sfx2Sound[] = [
     }
     return c.room(out, 0.7, 0.3)
   }),
-  sound('spray-paint', 'Spray paint', 'spraypnt', 2.7, 'can, aerosol, shake, graffiti', (c) => {
-    // the mixing ball knocks at both ends of the can, then the nozzle opens
-    const out = c.silence()
-    for (let k = 0; k < 9; k++) {
-      const can: Mode[] = [
-        [1650, 0.5, 0.012],
-        [2780, 0.6, 0.014],
-        [4350, 0.4, 0.009],
-      ]
-      const at = 0.01 + k * 0.115 + c.rand(0, 0.012)
-      c.put(out, c.strike(can, 3800, 0.6), at, k % 2 ? 0.65 : 0.9)
-      c.put(out, c.strike(can, 3800, 0.6), at + c.rand(0.018, 0.03), 0.3)
-    }
-    const jet = mix(c.hiss('band', 6200, 0.7), c.hiss('high', 2500), c.sr, 0, 0.6)
-    return mix(
-      out,
-      c.shape(jet, line([1.27, 0], [1.3, 0.55], [1.5, 0.42], [2.5, 0.36], [2.56, 0])),
-      c.sr,
-    )
-  }),
   sound('lawn-mower-loop', 'Lawn mower', 'mower', 4, 'garden, grass, engine, cutting', (c) => {
     // one cylinder at 3,000 turns: every other turn fires, and the blade beats twice a turn
     const one: Engine = {
@@ -217,7 +197,7 @@ export const machines: Sfx2Sound[] = [
       clatter: 0.25,
     }
     const out = engine(c, 25, one)
-    mix(out, c.tone(100, [0.6, 1, 0.5, 0.3]), c.sr, 0, 0.12)
+    mix(out, c.tone(100, [0.6, 1, 0.7, 0.5, 0.3, 0.2]), c.sr, 0, 0.32)
     return mix(out, c.hiss('band', 1300, 0.4), c.sr, 0, 0.16)
   }),
   sound('chainsaw', 'Chainsaw', 'chainsaw', 3.4, 'wood, forest, engine, cut tree', (c) => {
@@ -513,14 +493,14 @@ export const machines: Sfx2Sound[] = [
     6,
     'factory, warehouse, rollers, industry',
     (c) => {
-      const rollers = c.peaks(c.train(17, [1, 0.6, 0.8, 0.5, 0.9, 0.7], 0.4, 0.25), [
+      const rollers = c.peaks(c.train(17, [1, 0.6, 0.8, 0.5, 0.9, 0.7], 0.12, 0.05), [
         [140, 3, 1],
         [390, 5, 0.8],
-        [1050, 6, 0.5],
+        [1050, 6, 1],
       ])
       const out = unit(rollers, 0.5)
-      mix(out, motor(c, 49, 14, 0.4, 0.05), c.sr, 0, 0.22)
-      mix(out, c.hiss('band', 480, 0.5), c.sr, 0, 0.3)
+      mix(out, motor(c, 49, 14, 0.5, 0.03), c.sr, 0, 0.5)
+      mix(out, c.hiss('band', 480, 0.5), c.sr, 0, 0.1)
       // the belt's joint comes round, and one dry roller squeaks
       for (let k = 0; k < 4; k++) {
         c.put(
@@ -535,9 +515,9 @@ export const machines: Sfx2Sound[] = [
             0.012,
           ),
           0.3 + k * 1.5,
-          1.1,
+          2.4,
         )
-        c.put(out, clack(c, 900, 0.012), 0.38 + k * 1.5, 0.45)
+        c.put(out, clack(c, 900, 0.012), 0.38 + k * 1.5, 1)
         const p = c.part(0.18)
         c.put(
           out,
@@ -729,22 +709,27 @@ export const machines: Sfx2Sound[] = [
     6,
     'mechanical, typing, computer, clicky',
     (c) => {
-      const out = unit(c.hiss('low', 700), 0.03)
+      // the keys are drawn before any noise, so every sample rate has the same typing
+      const keys: { at: number; wide: boolean; f: number; g: number; up: number }[] = []
       let at = 0.02
       while (at < 5.85) {
         const wide = c.rng.next() < 0.14
         const f = wide ? c.rand(480, 600) : c.rand(950, 1300)
         const g = c.rand(0.7, 1)
+        keys.push({ at, wide, f, g, up: c.rand(0.075, 0.1) })
+        at += wide ? c.rand(0.2, 0.36) : c.rand(0.085, 0.17)
+      }
+      const out = unit(c.hiss('low', 700), 0.03)
+      for (const { at, wide, f, g, up } of keys) {
         // the switch's click leaf, the key at the bottom, then its return
         c.put(out, c.burst(5200, 1.5, 0.0004, 0.0025), at, g * 1.3)
         c.put(out, clack(c, f, wide ? 0.018 : 0.011), at + 0.012, g)
-        c.put(out, clack(c, f * 1.35, 0.007, 0.5), at + c.rand(0.075, 0.1), g * 0.45)
-        at += wide ? c.rand(0.2, 0.36) : c.rand(0.085, 0.17)
+        c.put(out, clack(c, f * 1.35, 0.007, 0.5), at + up, g * 0.45)
       }
       return c.room(punch(out), 0.25, 0.15)
     },
     'interface',
-    0.69,
+    0.42,
   ),
   sound(
     'mouse-click',

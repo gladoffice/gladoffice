@@ -142,8 +142,8 @@ export const vehicles: Sfx2Sound[] = [
       0,
       0.12,
     )
-    mix(out, c.hiss('band', 620, 0.5), c.sr, 0, 0.32)
-    return mix(out, c.hiss('low', 140), c.sr, 0, 0.3)
+    mix(out, c.hiss('band', 620, 0.5), c.sr, 0, 0.21)
+    return mix(out, c.hiss('low', 140), c.sr, 0, 0.2)
   }),
   sound(
     'motorbike-pass',
@@ -152,7 +152,7 @@ export const vehicles: Sfx2Sound[] = [
     3.2,
     'drive by, engine, speed, motorcycle',
     (c) =>
-      c.pass(27, 5, 1.35, (s) => {
+      c.pass(35, 6, 1.35, (s) => {
         // a twin fires unevenly: the odd beat at half the firing rate
         const twin: Engine = {
           pattern: [1, 0.45],
@@ -168,7 +168,7 @@ export const vehicles: Sfx2Sound[] = [
           air: 0.4,
           clatter: 0.15,
         }
-        const x = engine(s, (t) => 142 + 9 * t, twin)
+        const x = engine(s, 148, twin)
         return mix(x, s.hiss('band', 1100, 0.6), s.sr, 0, 0.12)
       }),
   ),
@@ -401,17 +401,18 @@ export const vehicles: Sfx2Sound[] = [
     3.5,
     'airplane, jet, flyover, aircraft',
     (c) => {
-      // the jet's noise arrives twice, straight and off the ground: a comb that slides with it
+      // the jet's noise arrives twice, straight and off the ground: a comb
+      // that slides down as it nears and up again, heard 1.6 m above the ground
       const jet = c.pass(75, 55, 1.35, (s) => {
         const x = mix(s.hiss('low', 420), s.hiss('band', 1100, 0.6), s.sr, 0, 0.55)
         return mix(x, s.tone(2350, [1, 0.3]), s.sr, 0, 0.11)
       })
       const out = jet.slice()
       for (let i = 0; i < c.n; i++) {
-        const back = i - c.sr * (0.0009 + 0.0016 * Math.abs(i / c.sr - 1.35))
+        const back = i - c.sr * ((0.0093 * 55) / Math.hypot(55, 75 * (i / c.sr - 1.35)))
         if (back < 1) continue
         const j = Math.floor(back)
-        out[i] = jet[i]! + 0.6 * (jet[j]! + (jet[j + 1]! - jet[j]!) * (back - j))
+        out[i] = jet[i]! + 0.75 * (jet[j]! + (jet[j + 1]! - jet[j]!) * (back - j))
       }
       // jet noise is loudest behind the aircraft
       const behind = c.shape(c.hiss('low', 190), (t) => 0.75 * swell(3.6, 1.25)(t))
@@ -428,8 +429,8 @@ export const vehicles: Sfx2Sound[] = [
       const out = mix(c.hiss('low', 230), c.hiss('band', 520, 0.5), c.sr, 0, 0.35)
       mix(out, c.hiss('band', 3000, 0.5), c.sr, 0, 0.12)
       // two engines a little apart beat slowly
-      mix(out, c.tone(96.5, [1, 0.5, 0.2]), c.sr, 0, 0.16)
-      return mix(out, c.tone(97, [1, 0.5, 0.2]), c.sr, 0, 0.16)
+      mix(out, c.tone(96.5, [1, 0.6, 0.35]), c.sr, 0, 0.27)
+      return mix(out, c.tone(97, [1, 0.6, 0.35]), c.sr, 0, 0.27)
     },
     'ambience',
   ),
@@ -457,7 +458,7 @@ export const vehicles: Sfx2Sound[] = [
     'objects',
     1.104,
   ),
-  sound('drone-loop', 'Drone', 'drone', 6, 'quadcopter, propeller, buzz, flying', (c) => {
+  sound('drone-loop', 'Drone flying', 'drone', 6, 'quadcopter, propeller, buzz, flying', (c) => {
     // four propellers held at slightly different speeds by the flight control
     const out = c.silence()
     for (const [k, f] of [198, 205, 213, 222].entries()) {
@@ -529,11 +530,12 @@ export const vehicles: Sfx2Sound[] = [
             base,
           ),
           at,
-          0.34,
+          0.55,
         )
       return punch(out, 1.8)
     },
     'ambience',
+    0.44,
   ),
   sound('rowing', 'Rowing', 'rowing', 3, 'oar, boat, paddle, water, splash', (c) => {
     // the oar turns in its lock, bites, pulls a gurgling hole along and drips on the way back
@@ -566,36 +568,44 @@ export const vehicles: Sfx2Sound[] = [
   }),
   sound('rocket-launch', 'Rocket launch', 'rocket', 3.5, 'space, liftoff, roar, blast off', (c) => {
     // the crackle of a rocket is steep one-sided shocks in its roar
-    const shocks = c.hiss('low', 420, 0.6).map((v) => Math.exp(1.15 * v))
-    const crackle = unit(svf(shocks, c.sr, 'high', 350))
+    const shocks = c.hiss('low', 700, 0.6).map((v) => Math.exp(1.5 * v))
+    const crackle = unit(press(c.peaks(svf(shocks, c.sr, 'high', 800), [[2000, 0.7, 1]], 0.4), 0.3))
     const roar = mix(c.hiss('low', 95), c.hiss('band', 260, 0.5), c.sr, 0, 0.9)
-    mix(roar, crackle, c.sr, 0, 0.55)
+    mix(roar, crackle, c.sr, 0, 1.2)
     mix(roar, c.hiss('band', 1700, 0.5), c.sr, 0, 0.22)
-    const lift = line([0, 0], [0.05, 0.55], [0.3, 0.35], [1.1, 1], [2.3, 0.9], [3.5, 0.18])
-    const out = c.filter(
-      c.shape(roar, lift),
-      'low',
-      line([0, 2500], [1, 9000], [2.2, 5000], [3.5, 900]),
-    )
-    return press(out, 0.45)
+    const lift = line([0, 0], [0.02, 0.3], [0.3, 0.3], [1.1, 1], [2.6, 0.95], [3.5, 0.4])
+    const out = c.filter(c.shape(roar, lift), 'low', line([0, 3500], [1, 12000], [3.5, 5000]))
+    // the ignition: a crack and the pressure behind it
+    c.put(out, unit(c.burst(1400, 0.5, 0.001, 0.035)), 0.005, 0.7)
+    c.put(out, unit(c.burst(110, 0.7, 0.004, 0.09)), 0.005, 0.7)
+    return press(out, 0.33)
   }),
-  sound('police-siren-loop', 'Police siren', 'police', 5, 'emergency, wail, alarm, chase', (c) => {
-    const wail = (t: number) => {
-      const u = t / 5
-      // up faster than down
-      const s =
-        u < 0.4
-          ? 0.5 - 0.5 * Math.cos((Math.PI * u) / 0.4)
-          : 0.5 + 0.5 * Math.cos((Math.PI * (u - 0.4)) / 0.6)
-      return 610 * 2.2 ** s
-    }
-    const driver: Peak[] = [
-      [1000, 1.5, 1],
-      [2400, 2, 0.8],
-    ]
-    const out = c.peaks(c.tone(wail, [1, 0.3, 0.45, 0.15, 0.2, 0.08, 0.1]), driver, 0.4)
-    return c.room(out, 0.8, 0.3)
-  }),
+  sound(
+    'police-siren-loop',
+    'Police siren',
+    'police',
+    5,
+    'emergency, wail, alarm, chase',
+    (c) => {
+      const wail = (t: number) => {
+        const u = t / 5
+        // up faster than down
+        const s =
+          u < 0.4
+            ? 0.5 - 0.5 * Math.cos((Math.PI * u) / 0.4)
+            : 0.5 + 0.5 * Math.cos((Math.PI * (u - 0.4)) / 0.6)
+        return 610 * 2.2 ** s
+      }
+      const driver: Peak[] = [
+        [1000, 1.5, 1],
+        [2400, 2, 0.8],
+      ]
+      const out = c.peaks(c.tone(wail, [1, 0.3, 0.45, 0.15, 0.2, 0.08, 0.1]), driver, 0.4)
+      return c.room(out, 0.8, 0.3)
+    },
+    'objects',
+    1,
+  ),
   sound(
     'ambulance-siren-loop',
     'Ambulance siren',
@@ -615,5 +625,7 @@ export const vehicles: Sfx2Sound[] = [
       const out = c.peaks(c.tone(pitch, [1, 0.6, 0.5, 0.35, 0.25, 0.2, 0.12]), driver, 0.4)
       return c.room(out, 0.7, 0.25)
     },
+    'objects',
+    1,
   ),
 ]
