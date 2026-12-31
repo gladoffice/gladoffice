@@ -34,6 +34,8 @@ export async function transcribe(c: AudioController, target?: HTMLElement): Prom
     c.message = say('sttTooLong')
     return
   }
+  const clips = () => c.doc.tracks.map((track) => track.clips)
+  const heard = clips()
   let step: 'sttDownload' | 'transcribing' = 'transcribing'
   try {
     const transcript = await c.runTask(
@@ -60,6 +62,10 @@ export async function transcribe(c: AudioController, target?: HTMLElement): Prom
       at: seconds(cue.start),
       to: seconds(cue.end),
     }))
+    // an agent may have moved the sound meanwhile: labels in the wrong places are worse than none
+    const moved = () =>
+      clips().length !== heard.length || clips().some((now, i) => now !== heard[i])
+    if (moved()) throw new Error('The sound changed while it was transcribed')
     if (ops.length) await c.apply(ops)
     else c.message = say('noSpeech')
   } catch (error) {

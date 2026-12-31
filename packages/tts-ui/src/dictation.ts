@@ -4,14 +4,16 @@
  * heard is transcribed on this device and kept nowhere. Loaded on use.
  */
 import { openMicrophone, releaseMicrophone } from '@gladoffice/platform/microphone'
+import { untilAborted } from '@gladoffice/platform/worker-task'
 import { SAMPLE_RATE, UNSPACED, type TranscribeRequest } from '@gladoffice/stt'
 import { transcriber } from '@gladoffice/stt/client'
 
 /** above it the microphone hears a voice, not a quiet room; Whisper's own detection decides later */
 const VOICE = 0.01
 const PAUSE = 700
-/** Whisper reads at most 30 s at once */
-const LONGEST = 25_000
+/** Whisper reads at most 30 s at once: from the first on, the shortest quiet ends a take */
+const LONG = 20_000
+const LONGEST = 28_000
 /** a take without a voice is thrown away after this long */
 const SILENT_TAKE = 5_000
 /** nobody speaks: the microphone does not stay open for a forgotten dictation */
@@ -25,10 +27,14 @@ export interface DictateOptions {
   onText: (text: string, spaced: boolean) => void
   /** ends it; what was said until then still comes */
   signal: AbortSignal
+  /** ends it, and what was said and is not text yet is thrown away */
+  dropped: AbortSignal
 }
 
 /** resolves once the microphone is off and the last text is there */
-export async function dictate({ request, onProgress, onText, signal }: DictateOptions) {
+export async function dictate(options: DictateOptions) {
+  const { request, onProgress, onText, dropped } = options
+  const signal = AbortSignal.any([options.signal, dropped])
   // a second of silence downloads and opens the model before the microphone opens
   const silence = new Float32Array(SAMPLE_RATE)
   try {
@@ -50,7 +56,10 @@ export async function dictate({ request, onProgress, onText, signal }: DictateOp
   const heard = (take: Promise<Blob>) => {
     queue = queue.then(async () => {
       const audio = await decode(await take)
-      const { language, segments } = await transcriber.transcribe({ ...request, audio })
+      const { language, segments } = await transcriber.transcribe(
+        { ...request, audio },
+        { signal: dropped },
+      )
       const spaced = !UNSPACED.has(language)
       const text = segments.map((s) => s.text.trim()).join(spaced ? ' ' : '')
       if (text) onText(text, spaced)
@@ -58,7 +67,9 @@ export async function dictate({ request, onProgress, onText, signal }: DictateOp
     queue.catch(() => stop.abort())
   }
   await listen(AbortSignal.any([signal, stop.signal]), () => onProgress(null), heard)
-  await queue
+  await queue.catch((error) => {
+    if (!dropped.aborted) throw error
+  })
 }
 
 async function decode(take: Blob): Promise<Float32Array> {
@@ -78,10 +89,10 @@ async function listen(
     noiseSuppression: true,
     autoGainControl: true,
   })
-  const context = new AudioContext()
+  let context: AudioContext | undefined
   try {
-    if (signal.aborted) return
-    await context.resume()
+    context = new AudioContext()
+    await untilAborted(context.resume(), signal)
     const analyser = context.createAnalyser()
     // 0.17 s at 48 kHz: more than passes between two looks
     analyser.fftSize = 8192
@@ -101,7 +112,8 @@ async function listen(
       if (loud()) spoken = lastVoice = now
       if (now - lastVoice > FORGOTTEN) break
       const length = now - take.start
-      const over = spoken ? now - spoken > PAUSE || length > LONGEST : length > SILENT_TAKE
+      const quiet = length > LONG ? 0 : PAUSE
+      const over = spoken ? now - spoken > quiet || length > LONGEST : length > SILENT_TAKE
       if (!over || signal.aborted) continue
       const ended = take
       // the next take starts before this one ends, so no sound falls between them
@@ -113,9 +125,11 @@ async function listen(
     const last = take.stop()
     if (spoken) heard(last)
     await last
+  } catch (error) {
+    if (!signal.aborted) throw error
   } finally {
     releaseMicrophone(stream)
-    void context.close()
+    void context?.close()
   }
 }
 

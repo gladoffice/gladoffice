@@ -82,7 +82,7 @@ test('Dictate writes what is said at the caret and turns the microphone off', as
 
   const dictate = docs.locator('[data-command="home.dictate"]')
   await dictate.click()
-  const dialog = page.locator('[data-transcribe-dialog="dictate"]')
+  const dialog = docs.locator('[data-transcribe-dialog="dictate"]')
   // the size of the download is said before it starts
   await expect(dialog.locator('[data-transcribe-model]')).toContainText('MB')
   await dialog.locator('[data-transcribe-run]').click()
@@ -92,7 +92,7 @@ test('Dictate writes what is said at the caret and turns the microphone off', as
 
   await dictate.click()
   await expect(dictate).toHaveAttribute('aria-pressed', 'false')
-  const states = await page.evaluate(() =>
+  const states = await dictate.evaluate(() =>
     (window as unknown as { madeTracks: MediaStreamTrack[] }).madeTracks.map((t) => t.readyState),
   )
   expect(states).toEqual(['ended'])

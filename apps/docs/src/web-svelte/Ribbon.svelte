@@ -349,7 +349,7 @@
       return () => notify?.(null)
     }
   })
-  // a document that is left, closed or locked takes no more dictation
+  // a document that is closed or locked takes no more dictation
   $effect(
     () => (void ownerIdentity, void documentIdentity, canEdit ? () => dictation.drop() : undefined),
   )

@@ -239,15 +239,15 @@ Sound, titled Dictate, with **Start**; the language chosen is kept for the next 
   only when the model has answered once does the browser ask for the microphone. The status bar then
   says Listening… and the button stays pressed.
 - **A phrase at a time** (`packages/tts-ui/src/dictation.ts`). Whisper reads whole recordings, so the
-  text comes after each pause of 0.7 s, or after 25 s without one. A stretch without a voice (level
+  text comes after each pause of 0.7 s, or in a phrase of 20 s at the next quiet moment, at 28 s at the latest. A stretch without a voice (level
   under 0.01) is thrown away after 5 s and never transcribed. Sound is kept in memory until its
   words are there, and nowhere else.
 - **Where the text goes:** after the caret or the selection, where they are by then, never in place
   of a selection; in the body, a header or a text box. A space goes before it where the language
   writes them. Each phrase is one undo step. There are no spoken commands.
 - **It ends** with the button, after two minutes without a voice, when the microphone goes away,
-  and when the document is left, closed or locked. After the button the last words still come; after
-  a document is left they go nowhere. One dictation runs at a time.
+  when its tab goes behind another, and when the document is closed or locked. The words said until
+  then still come, but into a closed or locked document they go nowhere.
 - A microphone that is refused or missing, and a model that fails, say so in a message.
 - No agent op, CLI or MCP: it is typing by voice. A recording is `gladoffice transcribe` (5).
 
@@ -255,10 +255,11 @@ Acceptance: `packages/tts-ui/tests/dictation.test.ts` `the model is there before
 opens, and a pause ends a phrase`, `silence is never transcribed, and a forgotten dictation turns the
 microphone off`, `speech without a pause is cut within what the model reads at once`, `a failed
 transcription turns the microphone off and rejects`, `Stop during the download never opens the
-microphone`; `apps/docs/tests/dictation.test.ts` `dictated text goes in after the caret with its
+microphone`, `a long phrase is cut at a short quiet, not inside a word`, `a dictation that is dropped
+throws away what waits`, `a sound system that does not start turns the microphone off`; `apps/docs/tests/dictation.test.ts` `dictated text goes in after the caret with its
 space, each phrase one undo step`, `dictated text never replaces a selection, and has no space where
 none belongs`, `Dictate shows its state, keeps the language chosen, and ends with Stop`, `what is
-heard after the document was left or locked goes nowhere`, `a microphone that is blocked says so`;
+heard after the document was closed or locked goes nowhere`, `Dictate ends when its tab goes behind, and the last words still come`, `a microphone that is blocked says so`;
 browser (`e2e/web/dictation.spec.ts`, a made microphone and model) `Dictate writes what is said at
 the caret and turns the microphone off`.
 
@@ -266,7 +267,9 @@ the caret and turns the microphone off`.
 
 **Edit › Transcribe speech…** (`edit.transcribe`), beside Insert speech…, with the dialog of 4
 without Sound. It transcribes the selection, or without one the whole sound, as it is mixed, up to an
-hour. The toolbar's status shows the download, then the work, with percent and Cancel.
+hour. The toolbar's status shows the download, then the work, with percent and Cancel. Until then the
+sound cannot be edited, by keys as by buttons; if an agent moves it, no label goes in and a message
+says the transcription failed.
 
 The transcript is **labels** (audio.md, Labels): each caption-sized piece is a range with its words,
 all in one undo step, beside the labels there are. So it needs no panel of its own: a click selects the

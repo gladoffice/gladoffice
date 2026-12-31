@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Rect } from '../geometry'
-import type { UnitRow } from '../analyze/units'
+import type { LineUnit, UnitRow } from '../analyze/units'
 
 interface SpacedLimits {
   gapRatio: number
@@ -21,10 +21,26 @@ export function spacedRows(rows: UnitRow[], limits: SpacedLimits): Set<UnitRow> 
     const last = run.at(-1)
     if (last && isGrid([...run, row], limits)) run.push(row)
     else run = last && isGrid([last, row], limits) ? [last, row] : [row]
-    if (run.length >= MIN_ROWS) for (const next of run.slice(1)) joined.add(next)
+    if (run.length >= MIN_ROWS && !isContents(run))
+      for (const next of run.slice(1)) joined.add(next)
   }
   return joined
 }
+
+// numbered headings with their pages: a contents list too short for detectTocRows
+function isContents(rows: UnitRow[]): boolean {
+  const pages = rows.map((row) => Number(textOf(row.units.at(-1)!)))
+  return (
+    rows.every((row) => /^[\divxlc.]+\)?$/i.test(textOf(row.units[0]!))) &&
+    pages.every((page, i) => page > 0 && page >= (pages[i - 1] ?? 0))
+  )
+}
+
+const textOf = (unit: LineUnit) =>
+  unit.chars
+    .map((ch) => ch.text)
+    .join('')
+    .trim()
 
 function isEven(rows: UnitRow[], { gapRatio, pitchRatio }: SpacedLimits): boolean {
   const pitches: number[] = []

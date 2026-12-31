@@ -198,10 +198,12 @@
     else if (key === 'arrowright' && !mod) run(() => moveBy((at) => at + step, shift))
     else if (key === 'escape' && c.hasRange)
       run(() => c.select({ ...c.selection, end: c.selection.start }))
-    else if (key === 'delete' || key === 'backspace') run(() => c.remove())
     else if (key === '?' && !mod) run(() => (shortcutsOpen = true))
+    else if (key === 'a' && mod) run(() => c.selectAll())
+    // the edits wait for a step that runs, as their buttons do
+    else if (c.busy) return
+    else if (key === 'delete' || key === 'backspace') run(() => c.remove())
     else if (!mod) return
-    else if (key === 'a') run(() => c.selectAll())
     else if (key === 'b') run(() => c.addLabel())
     else if (key === 'x') run(() => c.cut())
     else if (key === 'c') run(() => c.copy())

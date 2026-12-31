@@ -4,7 +4,18 @@
 import { expect, it, vi } from 'vitest'
 import { readWavLabels } from '@gladoffice/audio-core/wav-labels'
 import type { Transcript } from '@gladoffice/stt'
-import { RATE, button, click, open, ramp, selectFrames, setup, soundFile, ui } from './harness'
+import {
+  RATE,
+  button,
+  click,
+  open,
+  press,
+  ramp,
+  selectFrames,
+  setup,
+  soundFile,
+  ui,
+} from './harness'
 
 const { openTranscribeDialog, transcribe } = vi.hoisted(() => ({
   openTranscribeDialog: vi.fn(),
@@ -65,6 +76,7 @@ it('Transcribe speech that hears no speech says so and changes nothing', async (
 
 it('Transcribe speech shows its download and stops on Cancel', async () => {
   await start()
+  selectFrames(RATE, 2 * RATE)
   let signal!: AbortSignal
   transcribe.mockReset().mockImplementation((_request, options) => {
     signal = options.signal
@@ -73,6 +85,9 @@ it('Transcribe speech shows its download and stops on Cancel', async () => {
   })
   click('edit.transcribe')
   await vi.waitFor(() => expect(ui.host.textContent).toMatch(/Downloading the speech model….*25/s))
+  // the sound stays as it is heard: the keys edit no more than the buttons
+  press('Delete')
+  expect(button('quick.undo')!.disabled).toBe(true)
   const cancel = [...ui.host.querySelectorAll('button')].find(
     (b) => b.textContent!.trim() === 'Cancel',
   )!

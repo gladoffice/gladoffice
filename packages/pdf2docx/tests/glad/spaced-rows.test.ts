@@ -49,6 +49,16 @@ it('rows far apart stay text when the pitch is uneven or the columns do not line
   expect(tablesOf(drifting)).toHaveLength(0)
 })
 
+it('a short contents list with its pages stays text', () => {
+  const entries = ['I', 'II', 'III'].map((n, i): Row => [
+    700 - 34 * i,
+    [n, 80],
+    [`Chapter ${n}`, 115],
+    [String(3 + 9 * i), 480],
+  ])
+  expect(tablesOf(entries)).toHaveLength(0)
+})
+
 it('two pieces a row, or two such rows, are not enough', () => {
   const rows = spaced((i) => 700 - 34 * i)
   expect(tablesOf(rows.map(([y, a, b]): Row => [y, a!, b!]))).toHaveLength(0)

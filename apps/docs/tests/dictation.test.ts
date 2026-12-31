@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { createFront } from '@gladoffice/platform/front'
 import { dictation, insertSpoken } from '../src/renderer/dictation.svelte'
 
 interface Heard {
@@ -66,9 +67,14 @@ it('dictated text never replaces a selection, and has no space where none belong
   editor.commands.setTextSelection({ from: 1, to: 4 })
   insertSpoken(editor, '一', false)
   expect(editor.getText()).toBe('One一 two')
+  // all selected stays: the caret goes behind it
+  editor.commands.selectAll()
+  insertSpoken(editor, 'three', true)
+  insertSpoken(editor, 'four', true)
+  expect(editor.getText()).toBe('One一 two three four')
   editor.commands.setTextSelection(1)
   insertSpoken(editor, 'So', true)
-  expect(editor.getText()).toBe('SoOne一 two')
+  expect(editor.getText()).toBe('SoOne一 two three four')
 })
 
 it('Dictate shows its state, keeps the language chosen, and ends with Stop', async () => {
@@ -91,15 +97,27 @@ it('Dictate shows its state, keeps the language chosen, and ends with Stop', asy
   expect(dictate).toHaveBeenCalledTimes(1)
 })
 
-it('what is heard after the document was left or locked goes nowhere', async () => {
+it('what is heard after the document was closed or locked goes nowhere', async () => {
   const { heard, done } = await running()
   editor.setEditable(false)
   heard.onText('locked', true)
   editor.setEditable(true)
   dictation.drop()
-  heard.onText('left', true)
+  heard.onText('closed', true)
   await done
   expect(editor.getText()).toBe('One two')
+})
+
+it('Dictate ends when its tab goes behind, and the last words still come', async () => {
+  const { signal, set } = createFront(true)
+  const unwatch = dictation.stopBehind(signal)
+  const { heard, done } = await running()
+  set(false)
+  expect(heard.signal.aborted).toBe(true)
+  heard.onText('and three', true)
+  await done
+  expect(editor.getText()).toContain('and three')
+  unwatch()
 })
 
 it('a microphone that is blocked says so', async () => {

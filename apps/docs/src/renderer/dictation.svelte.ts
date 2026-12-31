@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Editor } from '@tiptap/core'
+import { besideSelection } from '@gladoffice/docs-core/editor/place'
 import { closeHistory } from '@tiptap/pm/history'
+import { whileFront, type FrontSignal } from '@gladoffice/platform/front'
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 
 const LANGUAGE = 'gladoffice.docs.dictationLanguage'
@@ -17,22 +19,25 @@ interface DictationHost {
 /** Home › Dictate (docs/spec/stt.md, 9). The page has one microphone, so all documents share it. */
 class Dictation {
   on = $state(false)
-  #run: { ending: AbortController; dropped: boolean } | null = null
+  #run: { ending: AbortController; left: AbortController } | null = null
 
   /** ends it; the words said until now still come */
   stop() {
     this.#run?.ending.abort()
   }
 
-  /** ends it for a document that is left, closed or locked: what comes later goes nowhere */
+  /** ends it for a document that is closed or locked: what comes later goes nowhere */
   drop() {
-    if (this.#run) this.#run.dropped = true
+    this.#run?.left.abort()
     this.stop()
   }
 
+  /** the microphone does not listen for a tab nobody sees; returns the unwatch */
+  stopBehind = (front: FrontSignal | undefined) => whileFront(front, () => () => this.stop())
+
   async start(host: DictationHost, opener: HTMLElement) {
     if (this.#run) return
-    const run = (this.#run = { ending: new AbortController(), dropped: false })
+    const run = (this.#run = { ending: new AbortController(), left: new AbortController() })
     const { signal } = run.ending
     try {
       const [{ openTranscribeDialog }, { dictate }, { stringsFor, text: say, uiLang }] =
@@ -65,10 +70,11 @@ class Dictation {
         await dictate({
           request,
           signal,
+          dropped: run.left.signal,
           onProgress: status,
           onText: (text, spaced) => {
             const editor = host.target()
-            if (!run.dropped && !editor.isDestroyed && editor.isEditable)
+            if (!run.left.signal.aborted && !editor.isDestroyed && editor.isEditable)
               insertSpoken(editor, text, spaced)
           },
         })
@@ -97,8 +103,10 @@ export const dictation = new Dictation()
 
 /** after the selection, never in its place: the words come seconds after they were said */
 export function insertSpoken({ state, view }: Editor, text: string, spaced: boolean) {
-  const caret = state.selection.$to
+  const { tr } = state
+  besideSelection({ tr })
+  const caret = tr.selection.$from
   const before = caret.parent.textBetween(0, caret.parentOffset, undefined, '\ufffc').slice(-1)
   const gap = spaced && before && !/[\s([{“‘«]/.test(before) ? ' ' : ''
-  view.dispatch(closeHistory(state.tr.insertText(gap + text, caret.pos).scrollIntoView()))
+  view.dispatch(closeHistory(tr.insertText(gap + text).scrollIntoView()))
 }

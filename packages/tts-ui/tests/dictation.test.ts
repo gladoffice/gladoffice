@@ -80,15 +80,17 @@ async function start() {
   const texts: [string, boolean][] = []
   const steps: (number | null)[] = []
   const ending = new AbortController()
+  const left = new AbortController()
   const done = dictate({
     request: { model: 'base' },
     onProgress: (share) => steps.push(share),
     onText: (text, spaced) => texts.push([text, spaced]),
     signal: ending.signal,
+    dropped: left.signal,
   })
   done.catch(() => {})
   await vi.advanceTimersByTimeAsync(0)
-  return { texts, steps, ending, done }
+  return { texts, steps, ending, left, done }
 }
 async function sound(volume: number, ms: number) {
   level = volume
@@ -139,6 +141,46 @@ it('speech without a pause is cut within what the model reads at once', async ()
   expect(transcribe).toHaveBeenCalledTimes(3)
   ending.abort()
   await done
+})
+
+it('a long phrase is cut at a short quiet, not inside a word', async () => {
+  const { ending, done } = await start()
+  await sound(0.1, 21_000)
+  expect(transcribe).toHaveBeenCalledTimes(1)
+  await sound(0, 200)
+  expect(transcribe).toHaveBeenCalledTimes(2)
+  ending.abort()
+  await done
+})
+
+it('a dictation that is dropped throws away what waits', async () => {
+  const { texts, left, done } = await start()
+  transcribe.mockImplementation(
+    (_request, options) =>
+      new Promise((_resolve, reject) =>
+        options!.signal!.addEventListener('abort', () => reject(new Error('stopped'))),
+      ),
+  )
+  await sound(0.1, 500)
+  await sound(0, 1000)
+  left.abort()
+  await done
+  expect(texts).toEqual([])
+  expect(track.stop).toHaveBeenCalled()
+})
+
+it('a sound system that does not start turns the microphone off', async () => {
+  vi.stubGlobal(
+    'AudioContext',
+    class {
+      constructor() {
+        throw new Error('no context')
+      }
+    },
+  )
+  const { done } = await start()
+  await expect(done).rejects.toThrow('no context')
+  expect(track.stop).toHaveBeenCalled()
 })
 
 it('a failed transcription turns the microphone off and rejects', async () => {

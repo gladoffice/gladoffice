@@ -329,7 +329,8 @@ export function insertHfInstrField(editor: Editor, instr: string, value: string)
 export const HF_COMMIT_EVENT = 'ai-docs-commit-tables'
 
 /** focus moving here keeps the header editor open (ribbon formatting acts on it, Word-style) */
-const KEEP_OPEN_SELECTOR = '.ribbon, [data-rb-panel], .modal, .modal-backdrop, .ctx-menu'
+const KEEP_OPEN_SELECTOR =
+  '.ribbon, [data-rb-panel], .modal, .modal-backdrop, .ctx-menu, [data-transcribe-dialog]'
 
 export interface HfEditorHandle {
   editor: Editor
