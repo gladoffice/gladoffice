@@ -37,6 +37,14 @@ content:
   'public/assets/a.png': 'PNG',
 }
 
+// jsdom has no modal dialogs
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true
+}
+HTMLDialogElement.prototype.close = function () {
+  this.open = false
+}
+
 export function harness(files = POSTS) {
   const fake = fakeContent(files)
   vi.stubGlobal('fetch', fake.fetch)

@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { mountVisual } from '@gladoffice/markdown-docx/visual'
   import {
     readRichText,
     SOURCE,
@@ -26,6 +25,7 @@
   import { askText } from '../lib/dialogs.svelte'
   import type { EntryForm } from './entry.svelte'
   import { t } from './strings'
+  import { mountVisual } from './visual'
 
   /** Markdown as it looks, or as its source (docs/spec/site-content.md, 1, The visual editor, and 4) */
   let {

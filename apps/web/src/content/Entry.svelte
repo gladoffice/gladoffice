@@ -61,9 +61,11 @@
   }
   $effect(() => () => void (site.leaving = flush()))
 
-  async function save() {
-    if (!ready || form.missing || form.gone || content.format === 'other') return
-    const saved = await form.save()
+  const save = () => finish(() => form.save())
+  const open = $derived(ready && !form.missing && !form.gone && content.format !== 'other')
+  async function finish(run: () => Promise<string | undefined>) {
+    if (!open) return
+    const saved = await run()
     if (saved && saved !== path) location.replace(address(saved))
     if (!form.problems.length) return
     // the language of a field with several is a tab
@@ -96,7 +98,7 @@
     data-content-back>{t('back')}</a
   >
   <h1 tabindex="-1">{heading}</h1>
-  {#if ready && !form.missing && !form.gone && content.format !== 'other'}
+  {#if open}
     <span class="note" role="status" data-content-state>
       {form.problems.length
         ? t('attention', { n: form.problems.length })
@@ -151,110 +153,74 @@
     >
   </p>
 {:else}
-  <div class="form" bind:this={element} data-content-entry>
-    {#if form.draftAt !== undefined}
-      <p class="draft" data-content-draft>
-        {t('draftFrom', {
-          time: new Intl.DateTimeFormat(currentLang(), {
-            dateStyle: 'medium',
-            timeStyle: 'short',
-          }).format(form.draftAt),
-        })}
-        <button type="button" class="button" onclick={() => form.discard()}>{t('discard')}</button>
-      </p>
-    {/if}
-    {#if form.mistake}
-      <p class="failure" role="alert">{t('mistake', { reason: form.mistake })}</p>
-    {/if}
-    {#if content.format === 'other'}<p class="note">{t('notWritten')}</p>{/if}
-    {#if form.text !== undefined}
-      <textarea
-        class="whole"
-        aria-label={heading}
-        bind:value={form.text}
-        readonly={content.format === 'other'}
-        spellcheck="false"></textarea>
-    {:else}
-      {#each form.fields as field (field.name)}
-        {@const own = field.name ? (form.values as Data)[field.name] : form.values}
-        {#if field.localized && locales?.scheme === 'fields'}
-          {#key form.code}
+  <div>
+    <div class="form" bind:this={element} data-content-entry>
+      {#if form.draftAt !== undefined}
+        <p class="draft" data-content-draft>
+          {t('draftFrom', {
+            time: new Intl.DateTimeFormat(currentLang(), {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+            }).format(form.draftAt),
+          })}
+          <button type="button" class="button" onclick={() => form.discard()}>{t('discard')}</button
+          >
+        </p>
+      {/if}
+      {#if form.mistake}
+        <p class="failure" role="alert">{t('mistake', { reason: form.mistake })}</p>
+      {/if}
+      {#if content.format === 'other'}<p class="note">{t('notWritten')}</p>{/if}
+      {#if form.text !== undefined}
+        <textarea
+          class="whole code"
+          aria-label={heading}
+          bind:value={form.text}
+          readonly={content.format === 'other'}
+          spellcheck="false"></textarea>
+      {:else}
+        {#each form.fields as field (field.name)}
+          {@const own = field.name ? (form.values as Data)[field.name] : form.values}
+          {#if field.localized && locales?.scheme === 'fields'}
+            {#key form.code}
+              <FieldInput
+                {form}
+                {field}
+                value={isData(own) ? own[form.code] : undefined}
+                at="{field.name}.{form.code}"
+                onchange={(value) =>
+                  form.change(field.name, { ...(isData(own) ? own : {}), [form.code]: value })}
+              />
+            {/key}
+          {:else}
             <FieldInput
               {form}
               {field}
-              value={isData(own) ? own[form.code] : undefined}
-              at="{field.name}.{form.code}"
-              onchange={(value) =>
-                form.change(field.name, { ...(isData(own) ? own : {}), [form.code]: value })}
+              value={own}
+              at={field.name}
+              onchange={(value) => form.change(field.name, value)}
             />
-          {/key}
-        {:else}
-          <FieldInput
-            {form}
-            {field}
-            value={own}
-            at={field.name}
-            onchange={(value) => form.change(field.name, value)}
-          />
+          {/if}
+        {/each}
+        {#if !path && content.type === 'collection' && content.filename.field}
+          <label class="field">
+            <span class="label">{t('fileName')}</span>
+            <input bind:value={form.name} spellcheck="false" />
+          </label>
         {/if}
-      {/each}
-      {#if !path && content.type === 'collection' && content.filename.field}
-        <label class="name">
-          {t('fileName')}
-          <input bind:value={form.name} spellcheck="false" />
-        </label>
       {/if}
-    {/if}
+    </div>
   </div>
 {/if}
 
 <style>
-  header,
-  nav {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-4);
-    margin-bottom: var(--space-5);
-  }
-  h1 {
-    flex: 1 1 200px;
-    min-width: 0;
-    margin: 0;
-    font-size: 20px;
-    overflow-wrap: anywhere;
-  }
-  nav .button:is([aria-current], [aria-pressed='true']) {
-    border-color: var(--accent);
-    font-weight: 600;
-  }
-  .form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-    max-width: 760px;
-  }
-  .form p {
-    margin: 0;
-  }
+  nav,
   .draft {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-4);
     padding: var(--space-3) var(--space-4);
     border-radius: var(--radius-md);
     background: var(--surface-subtle);
   }
-  .name {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    font-weight: 500;
-  }
   .whole {
     min-height: 60vh;
-    font-family: var(--font-mono);
-    line-height: 1.5;
   }
 </style>

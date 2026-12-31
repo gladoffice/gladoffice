@@ -222,18 +222,6 @@
 {/if}
 
 <style>
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-4);
-    margin-bottom: var(--space-5);
-  }
-  h1 {
-    flex: 1 1 auto;
-    margin: 0;
-    font-size: 22px;
-  }
   input {
     flex: 0 1 260px;
   }

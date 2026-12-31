@@ -2,7 +2,7 @@
 // The Markdown editor on a page, with the extensions that read and write Markdown here
 // (docs/spec/site-content.md, 1, The visual editor).
 import type { Editor, JSONContent } from '@tiptap/core'
-import { modules } from './editor'
+import { modules } from '@gladoffice/markdown-docx/editor'
 
 interface VisualOptions {
   element: HTMLElement

@@ -14,7 +14,7 @@
     "./line-starts": "./src/line-starts.ts",
     "./math-syntax": "./src/math-syntax.ts",
     "./math-tokens": "./src/math-tokens.ts",
-    "./visual": "./src/visual.ts"
+    "./editor": "./src/editor.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",

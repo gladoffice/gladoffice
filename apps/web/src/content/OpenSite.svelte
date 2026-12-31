@@ -100,18 +100,6 @@
     padding: var(--space-6) var(--space-5);
     overflow: auto;
   }
-  h1 {
-    margin: 0;
-    font-size: 22px;
-  }
-  .open :global(.field) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-  .open :global(.label) {
-    font-weight: 500;
-  }
   .open :global(a) {
     color: var(--accent);
   }

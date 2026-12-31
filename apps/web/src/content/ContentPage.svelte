@@ -196,6 +196,33 @@
     :is(h1, h2):focus {
       outline: none;
     }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-4);
+      margin-bottom: var(--space-5);
+    }
+    h1 {
+      flex: 1 1 200px;
+      min-width: 0;
+      margin: 0;
+      font-size: 20px;
+      overflow-wrap: anywhere;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      min-width: 0;
+    }
+    :is(.label, .field > label, legend) {
+      font-weight: 500;
+    }
+    .code {
+      font-family: var(--font-mono);
+      line-height: 1.5;
+    }
     .button {
       display: inline-flex;
       align-items: center;
