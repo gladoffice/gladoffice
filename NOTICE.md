@@ -60,6 +60,7 @@ licences.
 GladOffice
 Copyright 2026 Tom Chen and GladOffice contributors
 https://gladoffice.com
+https://github.com/gladoffice/gladoffice
 
 This product includes software developed for GladOffice.
 ```
