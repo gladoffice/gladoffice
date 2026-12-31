@@ -8,7 +8,9 @@ import type { CanvasElement, ImageElement, Page } from '../types'
 import { createImage, createShape, createText } from '../utils/factory'
 import { sampleId } from '../utils/sample'
 import { keepContent } from './apply'
-import { pageContent } from './content'
+import { pageContent, type ContentItem } from './content'
+import { assign } from './fill'
+import type { Slot } from './infer'
 
 const poster = posterTemplate('poster', 'Poster', '#aa3300')
 const site = siteTemplate('site', 'Site', '#0b6e4f')
@@ -246,6 +248,30 @@ describe('keeping content in designs, websites and apps', () => {
       ['faq', ['Our oven', 'Built in 1912']],
       ['pricing', ['What it costs', 'Forty a month']],
     ])
+  })
+
+  it('a band of the same kind takes only the roles it has, in cards or not', () => {
+    const box = (x: number) => ({ x, y: 0, width: 300, height: 300 })
+    const text = (role: ContentItem['role'], words: string, card = box(0)) =>
+      ({ kind: 'text', role, section: 'pricing', card, box: card, text: words }) as ContentItem
+    const slot = (role: Slot['role'], section: SectionKind, card?: Slot['card']) =>
+      ({ role, section, box: card ?? box(0), el: createText({ text: role }), card }) as Slot
+    const placed = (items: ContentItem[], slots: Slot[]) =>
+      assign(items, slots).pairs.map(([i, s]) => [(i as { text: string }).text, slots.indexOf(s)])
+    const items = [text('heading', 'Pro'), text('price', '$40'), text('body', 'Unlimited seats')]
+    for (const item of items) Object.assign(item, { card: items[0]!.box })
+    const card = box(400)
+    // the price has no slot there: it never takes the description's
+    expect(
+      placed(items, [slot('heading', 'pricing', card), slot('body', 'pricing', card)]),
+    ).toEqual([
+      ['Pro', 0],
+      ['Unlimited seats', 1],
+    ])
+    // another band's cards do not close this band's loose heading
+    expect(
+      placed(items.slice(0, 1), [slot('heading', 'team', card), slot('heading', 'pricing')]),
+    ).toEqual([['Pro', 1]])
   })
 
   it("a write-in line stays the template's design", () => {

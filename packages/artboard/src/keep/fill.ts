@@ -155,7 +155,8 @@ export function assign(
   const entries = items.some((item) => item.kind === 'text' && item.card)
   const cardsFirst = [...slots].sort((a, b) => Number(!a.card) - Number(!b.card))
   // while the page has a card slot of a role, an entry's text takes no other slot of it
-  const cardRoles = new Set(slots.flatMap((s) => (s.card ? [s.role] : [])))
+  const inCards = (role: ElementRole, only?: SectionKind) =>
+    slots.some((s) => s.card && s.role === role && (!only || s.section === only))
   const place = (item: ContentItem, only?: SectionKind): boolean => {
     const card = item.kind === 'text' && item.card
     if (card) {
@@ -173,7 +174,7 @@ export function assign(
         if (used.has(slot) || slot.role !== role || !fits(item, slot, keep)) continue
         if (only && slot.section !== only) continue
         if (entries && !card && slot.card) continue
-        if (card && !slot.card && cardRoles.has(role)) continue
+        if (card && !slot.card && inCards(role, only)) continue
         if (first && slot.card && slot.card !== first) continue
         first ??= slot.card
         const over = room ? overflowCost(item, slot, room(slot)) : 0
@@ -201,7 +202,7 @@ export function assign(
     mates: Assignment['pairs'],
     only?: SectionKind,
   ): boolean {
-    const chain = chainOf(item, keep)
+    const chain = chainOf(item, keep && !only)
     const home = mates.find(([, s]) => s.card)?.[1].card
     const free = slots.filter(
       (s) =>
