@@ -964,11 +964,12 @@ The browser's pool of four is 2.5 times as fast as one worker, and so is the CLI
 
 **In the CLI** (`pdf apply` with `pdf_ocr`, `convert` of a scanned PDF, a recipe's OCR step) Node
 tells no `deviceMemory`, so the CLI gives the number itself (decision 2026-12-31): `poolSize()`,
-the batch convert's rule (half the cores, 2 GB of free memory a worker, at most four). Four workers
-read these pages in 10.4 s, the two it used before in 15.4 s, for 0.3 GB more; a small machine
-gets one. In a batch convert's own workers the rule above stays (two at most), since several files
-run at once there. Tests: `OCR takes up to four workers by the batch's limit, and its own rule
-inside a batch` (`packages/cli/tests/ocr-workers.test.ts`), `pdf_ocr and the Office conversion read
+the batch convert's rule (half the cores, 2 GB of free memory a worker, at most four), when that is
+more than two. Else the rule above stays (two at most): macOS counts no cached memory as free, so
+`poolSize()` is mostly one there. Four workers
+read these pages in 10.4 s, the two it used before in 15.4 s, for 0.3 GB more. In a batch convert's own workers the rule above stays (two at most), since several files
+run at once there. Tests: `OCR takes three or four workers by the batch's limit, else
+keeps its own rule` (`packages/cli/tests/ocr-workers.test.ts`), `pdf_ocr and the Office conversion read
 on the workers the caller allows` (`apps/pdf/tests/engine/ocr-worker-cap.test.ts`).
 
 Acceptance: `the pool delivers results in page order whatever order the pages finish`,

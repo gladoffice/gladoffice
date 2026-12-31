@@ -49,11 +49,14 @@ export interface PoolData {
 export const poolSize = (): number => batchLimit(availableParallelism(), freemem() / 2 ** 30)
 
 /**
- * how many OCR workers read a PDF's pages: the same limit, up to the app's four; a batch's
- * worker leaves it to the OCR (two at most), as its files share the machine
+ * how many OCR workers read a PDF's pages, where the same limit allows more than the OCR's own
+ * two; else its own rule stays: macOS counts no cached memory as free, so the limit is mostly one
+ * there, and a batch's files share the machine
  */
-export const ocrWorkers = (alone = isMainThread): number | undefined =>
-  alone ? poolSize() : undefined
+export const ocrWorkers = (alone = isMainThread): number | undefined => {
+  const size = alone ? poolSize() : 0
+  return size > 2 ? size : undefined
+}
 
 // An estimate by the formats: these conversions start a headless Chrome, Chromium or Edge for
 // each file (Word and Excel to PDF, a Word document's pages in a zip, the browser's picture

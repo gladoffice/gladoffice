@@ -230,8 +230,8 @@ async function apply(
     readAttachment: (other: string) => readInput(resolveInput(other, ctx)),
     readPicture: pictures.read,
     encodeJpeg: pictures.encodeJpeg,
-    // language data that cannot be had rejects its pdf_ocr op with the CLI's own message and advice
     ocrWorkers: ocrWorkers(),
+    // language data that cannot be had rejects its pdf_ocr op with the CLI's own message and advice
     ocrAssets: (langs: string[]) =>
       nodeOcrAssets(langs, ctx).catch((err: unknown) => {
         if (err instanceof CliError) ocrMissing = err
