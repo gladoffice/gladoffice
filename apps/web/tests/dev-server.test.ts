@@ -123,7 +123,7 @@ it('site pages show current strings and renderer after source edits', async () =
   const renderer = resolve(root, 'config/site-pages.ts')
   await overwrite(
     renderer,
-    (await readFile(renderer, 'utf8')).replace('<main>', '<main data-current-renderer>'),
+    (await readFile(renderer, 'utf8')).replace('<main ', '<main data-current-renderer '),
   )
   for (const page of ['about', 'privacy', 'licenses', 'connector'])
     await expectPage(page, 'Open latest app', 'data-current-renderer')
