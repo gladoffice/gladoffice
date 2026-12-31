@@ -23,3 +23,14 @@ export const DESIGN_RULES = [
   '- Review once, following section 11: every page is looked at rendered (or have a seeing model look); repair crossed or clipped text, empty areas and leftovers, cut invented facts, restore dropped given facts, then write the one Review line.',
   "- Repair only the review's findings: no new placeholder or empty frame, never alter a given fact, two rounds at most; keep the earlier version if a fix made things worse.",
 ].join('\n')
+
+/**
+ * The choice before a long piece (docs/spec/ai.md, Directions first), for an agent that can ask;
+ * a prompt the user copies from the styles site has its style, so the site leaves this out.
+ */
+export const DIRECTIONS = [
+  'Directions first: when the request is open (a topic without an outline or content, and no style, brand, template or look) for a new deck of 6 slides or more, a whole website or a film, offer three short directions in the same message as your question about the brief, and wait once.',
+  'Each direction is three lines: its name and the world it comes from; its ground, colours and typefaces; its signature move and what the first page shows.',
+  'The three differ in world, colour strategy and type, none is the usual look for the kind, and one is bolder than the user expects.',
+  'For any other request, when told to just do it, and in a scripted run where nobody can answer, choose one yourself, name it in your answer and build. The chosen direction is settled: every page follows it.',
+].join(' ')

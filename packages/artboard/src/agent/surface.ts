@@ -68,9 +68,10 @@ import {
   touchedIds,
 } from './design-ops'
 import { readMasters } from './master-ops'
+import { designIndex } from './page-ledger'
 import { ui, type ExportPreset } from '../components/uiState.svelte'
 import { DESIGN_GUIDE } from './design-guide'
-import { DESIGN_RULES } from './design-rules'
+import { DESIGN_RULES, DIRECTIONS } from './design-rules'
 import { buildDesign, restyle } from './generate'
 import { measureText } from './measure-text'
 import { PICTURE_TYPES } from '@gladoffice/platform/picture-mediums.mjs'
@@ -524,7 +525,7 @@ export function createArtboardAgentSurface(
         ...(site() ? [SITE_PROMPT] : []),
         ...(store.documentNow.kind === 'site' ? [WEBSITE_SEMANTICS] : []),
         ...loadedGroups(store.documentNow).flatMap((g) => (g.prompt ? [g.prompt] : [])),
-        DESIGN_RULES,
+        `${DIRECTIONS}\n${DESIGN_RULES}`,
         `## Full design guide\n\n${DESIGN_GUIDE}`,
         ...(store.stylePicker
           ? [
@@ -679,12 +680,7 @@ export function createArtboardAgentSurface(
             const shown = Math.min(Math.max(store.pageIndex, 0), doc.pages.length - 1)
             const index = json({
               ...describe(shown),
-              pageIndex: doc.pages.map((p, i) => ({
-                index: i,
-                ...(p.name ? { name: p.name } : {}),
-                ...(p.role ? { role: p.role } : {}),
-                elements: p.elements.length,
-              })),
+              ...designIndex(doc),
               note: `The design is too large to read at once: only page ${shown} is described in full. Read another page with design_read { page: N }.`,
             })
             if (index.length <= READ_CHARS)
