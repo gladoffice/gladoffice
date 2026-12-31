@@ -3,26 +3,18 @@
 // points and an output range, for RGB and for each channel; a lookup table a channel. Its
 // dialog's Auto and eyedroppers are `src/adjust/auto.ts`'s (Auto adjustments).
 import { autoTone, pickLevels, type Rgb } from './auto'
-import { everyChannel } from './maps'
-import { levelTone, neutralLevel as neutral, type Level } from './maths'
+import { levels, type Levels as V } from './maps'
+import { neutralLevel as neutral } from './maths'
 import { defineAdjustment } from './registry'
-
-/** RGB, then red, green and blue */
-type V = { channels: Level[] }
 
 const pick =
   (point: 'black' | 'grey' | 'white') =>
   (v: V, rgb: Rgb): V => ({ channels: pickLevels(v.channels, rgb, point) })
 
 export default defineAdjustment<V>({
-  id: 'levels',
+  ...levels,
   name: 'levels',
   order: 60,
-  defaults: () => ({ channels: [neutral(), neutral(), neutral(), neutral()] }),
-  tones: ({ channels }) => {
-    const [all, r, g, b] = channels.map(levelTone)
-    return [[r!, g!, b!], everyChannel(all!)]
-  },
   dialog: () => import('./Levels.svelte'),
   auto: (_, src, mask) => ({ channels: autoTone(src, mask) }),
   picks: [

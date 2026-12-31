@@ -5,8 +5,7 @@
 // can be read again so, and what the layers above it do. Loaded for such a file only.
 import { pngOrientation } from '@gladoffice/ooxml-repair/png'
 import { readPng16 } from '@gladoffice/platform/png16'
-import { MIXING } from '../adjust/maps'
-import { adjustmentDef, type AdjustmentDef } from '../adjust/registry'
+import { DEEP_MAPS } from '../adjust/maps'
 import type { PictureDoc } from '../doc'
 import { maskValue } from '../layers/mask-value'
 import { isAdvanced, type Layer, type Pixels } from '../pixels'
@@ -40,10 +39,6 @@ export function deepPrint(file: Uint8Array, pixels: Pixels, stored = false): str
   return readable ? printOf(pixels) : undefined
 }
 
-/** whether an adjustment layer keeps 16 bits: not Threshold and Gradient map, whose results have few levels */
-export const keepsDeep = (def: Pick<AdjustmentDef, 'id' | 'tones'>) =>
-  !!def.tones || MIXING.has(def.id)
-
 /** a mask's weight a pixel */
 function weightsOf({ data }: Pixels): Uint8Array<ArrayBuffer> {
   const out = new Uint8Array(data.length >> 2)
@@ -51,31 +46,15 @@ function weightsOf({ data }: Pixels): Uint8Array<ArrayBuffer> {
   return out
 }
 
-/** the layers as steps; those of single channels without a mask in a row are one */
-function stepsOf(layers: readonly Layer[]): DeepStep[] {
-  const steps: DeepStep[] = []
-  for (const { adjustment, mask, opacity } of layers) {
-    const { id, values } = adjustment!
-    const weights = mask?.visible ? weightsOf(mask.pixels) : undefined
-    const tones = adjustmentDef(id)!.tones?.(values)
-    if (!tones) {
-      steps.push({ id, values, opacity, weights })
-      continue
-    }
-    const last = steps.at(-1)
-    const under = !weights && last && 'tables' in last && !last.weights ? last.tables : undefined
-    if (under) steps.pop()
-    const tables = [0, 1, 2].map((c) =>
-      Float64Array.from({ length: 65536 }, (_, i) => {
-        const v = under ? under[c]![i]! : i / 257
-        const to = tones.reduce((x, step) => Math.min(255, Math.max(0, step[c]!(x))), v)
-        return v + (to - v) * opacity
-      }),
-    )
-    steps.push({ tables, weights })
-  }
-  return steps
-}
+const stepsOf = (layers: readonly Layer[]): DeepStep[] =>
+  layers
+    .map(({ adjustment, mask, opacity }) => ({
+      ...adjustment!,
+      opacity,
+      weights: mask?.visible ? weightsOf(mask.pixels) : undefined,
+    }))
+    // one behind a black mask does nothing, also no colour to a grey file
+    .filter(({ weights }) => !weights || weights.some(Boolean))
 
 /**
  * what the layers above the opened picture make of its samples, made when called, or none where a
@@ -91,10 +70,9 @@ export function deepSteps(
   if (isAdvanced([base])) return undefined
   if (above.some((l) => l.parent !== undefined || l.kind === 'group')) return undefined
   const shown = above.filter((l) => l.visible)
-  for (const { adjustment, blend } of shown) {
-    const def = adjustment && adjustmentDef(adjustment.id)
-    if (!def || !keepsDeep(def) || (blend && blend !== 'normal')) return undefined
-  }
+  for (const { adjustment, blend } of shown)
+    if (!adjustment || !DEEP_MAPS.has(adjustment.id) || (blend && blend !== 'normal'))
+      return undefined
   if (printOf(base.pixels) !== doc.deep) return undefined
   return () => stepsOf(shown)
 }

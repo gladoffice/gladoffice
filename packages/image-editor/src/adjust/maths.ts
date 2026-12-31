@@ -11,11 +11,11 @@ export type Point = [number, number]
 export const clamp = (v: number) => (v < 0 ? 0 : v > 255 ? 255 : Math.round(v))
 
 /** pixels of 8 bits, or as unrounded numbers 0–255: rows of a file of 16 bits a channel */
-export type Samples = Omit<Pixels, 'data'> & { data: Uint8ClampedArray | Float32Array }
+export type Samples = Omit<Pixels, 'data'> & { data: Uint8ClampedArray | Float64Array }
 
 const unrounded = (v: number) => (v < 0 ? 0 : v > 255 ? 255 : v)
 /** how a result goes into `dst`: rounded at 8 bits only */
-export const fitTo = (dst: Samples) => (dst.data instanceof Float32Array ? unrounded : clamp)
+export const fitTo = (dst: Samples) => (dst.data instanceof Float64Array ? unrounded : clamp)
 
 /**
  * what an adjustment makes of a channel's value, both 0–255 and neither rounded nor clamped: the

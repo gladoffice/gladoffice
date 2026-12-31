@@ -8,6 +8,7 @@ import { fitInto } from '../fit-into'
 import { blank, type Layer, type Pixels } from '../pixels'
 import type { CommandSurface, ToolContext } from '../tools/context'
 import { analyse, autoColor, autoTone } from './auto'
+import { DEEP_MAPS } from './maps'
 import { bounds, masked, type Render } from './maths'
 import { applyWhole, filterWhole } from '../outside'
 import {
@@ -207,11 +208,11 @@ class LayerSession implements AdjustSession {
  * whether an adjustment goes in as a layer, a selection as its mask: on a picture that still has
  * the 16 bits a channel of its file, as on the pixels it would end them (16 bits a channel)
  */
-async function asLayer(ctx: ToolContext, surface: CommandSurface, def: AdjustmentDef) {
-  if (!ctx.doc.deep || surface.target() !== surface.stackLayer) return false
-  const { deepSteps, keepsDeep } = await import('../formats/deep')
-  return keepsDeep(def) && !!deepSteps(ctx.doc)
-}
+const asLayer = async (ctx: ToolContext, surface: CommandSurface, { id }: AdjustmentDef) =>
+  DEEP_MAPS.has(id) &&
+  !!ctx.doc.deep &&
+  surface.target() === surface.stackLayer &&
+  !!(await import('../formats/deep')).deepSteps(ctx.doc)
 
 /** the active pixel layer an auto adjustment acts on, or undefined (a locked one says so) */
 function autoTarget(ctx: ToolContext, surface: CommandSurface) {
@@ -273,7 +274,7 @@ export async function openAdjustment(
   const layer = surface.target()
   if (!def || !layer || ctx.doc.lockedLayer(layer)) return
   if (await asLayer(ctx, surface, def))
-    return (await import('../layers/adjustment.svelte')).newAdjustmentLayer(ctx, id, surface)
+    return (await import('../layers/adjustment.svelte')).menuAdjustmentLayer(ctx, def, surface)
   const session = new Session(ctx, def.name, surface)
   if (!def.dialog) return session.ok(renderOf(def, def.defaults(ctx)))
   const { default: Dialog } = await def.dialog()

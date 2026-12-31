@@ -12,10 +12,13 @@ import {
   hexRgb,
   hslShift,
   hueSaturation as hueSaturationMap,
+  levelTone,
   luma,
+  neutralLevel,
   tableOf,
   tables,
   temperatureTintGains,
+  type Level,
   type Point,
   type Render,
   type Tone,
@@ -47,6 +50,23 @@ export const brightnessContrast: PixelMap<BrightnessContrast> = {
   id: 'brightnessContrast',
   defaults: () => ({ brightness: 0, contrast: 0 }),
   tones: (v) => [everyChannel(brightnessContrastTone(v.brightness, v.contrast))],
+}
+
+/** RGB, then red, green and blue */
+export type Levels = { channels: Level[] }
+export const levels: PixelMap<Levels> = {
+  id: 'levels',
+  defaults: () => ({ channels: [0, 1, 2, 3].map(neutralLevel) }),
+  tones: ({ channels }) => {
+    const [all, r, g, b] = channels.map(levelTone)
+    return [[r!, g!, b!], everyChannel(all!)]
+  },
+}
+
+export const invertColors: PixelMap = {
+  id: 'invertColors',
+  defaults: () => ({}),
+  tones: () => [everyChannel((v) => 255 - v)],
 }
 
 export type HueSaturation = { hue: number; saturation: number; lightness: number }
@@ -406,9 +426,17 @@ export const selectiveColor: PixelMap<SelectiveColor> = {
   },
 }
 
-/** those that mix channels and keep 16 bits a channel (formats/deep.ts), by id */
-export const MIXING: ReadonlyMap<string, PixelMap> = new Map(
+/**
+ * those that keep 16 bits a channel (formats/deep.ts), by id: not Threshold and Gradient map, whose
+ * results have few levels
+ */
+export const DEEP_MAPS: ReadonlyMap<string, PixelMap> = new Map(
   [
+    brightnessContrast,
+    levels,
+    curves,
+    invertColors,
+    temperatureTint,
     hueSaturation,
     hslRanges,
     desaturate,

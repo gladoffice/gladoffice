@@ -5,7 +5,7 @@ import UTIF from 'utif2'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { concat, pngChunk } from '@gladoffice/platform/png'
 import { readPng16, writePng16, type Rows16 } from '@gladoffice/platform/png16'
-import { adjustmentDef } from '../src/adjust/registry'
+import { adjustmentDef, type AdjustSession } from '../src/adjust/registry'
 import { autoLevels, openAdjustment } from '../src/adjust/session.svelte'
 import { saveBytes } from '../src/codec'
 import { PictureDoc } from '../src/doc'
@@ -15,6 +15,7 @@ import { decodeTiff, readTiff16, writeTiff16 } from '../src/formats/tiff'
 import { addAdjustmentLayer, addMask, install } from '../src/layers/model'
 import type { Pixels } from '../src/pixels'
 import type { ToolContext } from '../src/tools/context'
+import type { Box } from '../src/transform'
 import { solid } from './harness'
 import { icc, iccp } from './file-parts'
 
@@ -196,19 +197,6 @@ describe('a save of a picture opened with 16 bits a channel', () => {
     }
   })
 
-  it('single-channel layers in a row are one step, also over a mask', () => {
-    const doc = docOf(written(3, writePng16))
-    layer(doc, 'levels')
-    layer(doc, 'invertColors')
-    expect(deepSteps(doc)!()).toHaveLength(1)
-    layer(doc, 'hueSaturation')
-    layer(doc, 'levels')
-    addMask(doc, 4)
-    layer(doc, 'levels')
-    layer(doc, 'levels')
-    expect(deepSteps(doc)!()).toHaveLength(4)
-  })
-
   it('has 8 bits where the browser converts the colours, and where the samples are not those shown', async () => {
     const plain = written(3, writePng16)
     const pixels = opened(readPng16(plain)!)
@@ -257,6 +245,59 @@ describe('a save of a picture opened with 16 bits a channel', () => {
     const dialog = vi.fn()
     await openAdjustment({ ...ctx, dialog } as unknown as ToolContext, 'threshold')
     expect(dialog).toHaveBeenCalled()
+    expect(doc.layers).toHaveLength(2)
+  })
+
+  it('a menu adjustment previews without a step: OK is one, Cancel keeps Redo, Preview off shows the picture', async () => {
+    // the formulas, not the canvas
+    vi.unstubAllGlobals()
+    vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => (f(0), 1))
+    vi.stubGlobal('cancelAnimationFrame', () => {})
+    const doc = docOf(written(3, writePng16))
+    // an earlier adjustment is the active layer: the new one shows over it
+    layer(doc, 'invertColors')
+    const picture = [...doc.flatten().data]
+    doc.addLayer(solid(W, H, [9, 9, 9, 255]), 'a')
+    doc.undo()
+    const steps = doc.history.steps.length
+    let shown: number[] = []
+    let session!: AdjustSession
+    const ctx = {
+      doc,
+      t: (key: string) => key,
+      enqueue: async (command: () => unknown) => command(),
+      recomposite: (_: unknown, source = (box: Box) => doc.flattenBox(box)) =>
+        (shown = [...source([0, 0, W, H]).data]),
+      dialog: (_: unknown, props: { session: AdjustSession }) => (session = props.session),
+    } as unknown as ToolContext
+    const open = () => openAdjustment(ctx, 'hueSaturation')
+    const values = { hue: 0, saturation: -100, lightness: 0 }
+
+    await open()
+    session.show(values)
+    const adjusted = shown
+    expect(adjusted).not.toEqual(picture)
+    session.preview = false
+    session.show(values)
+    expect(shown).toEqual(picture)
+    session.cancel()
+    expect(shown).toEqual(picture)
+    expect(doc.history.steps).toHaveLength(steps)
+    expect(doc.history.canRedo).toBe(true)
+
+    await open()
+    session.show(values)
+    session.ok(values)
+    await Promise.resolve()
+    expect(doc.layers.map((l) => l.adjustment?.id)).toEqual([
+      undefined,
+      'invertColors',
+      'hueSaturation',
+    ])
+    expect([...doc.flatten().data]).toEqual(adjusted)
+    expect(deepSteps(doc)).toBeDefined()
+    doc.undo()
+    expect([...doc.flatten().data]).toEqual(picture)
     expect(doc.layers).toHaveLength(2)
   })
 

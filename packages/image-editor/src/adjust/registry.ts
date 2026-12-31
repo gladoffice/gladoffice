@@ -55,12 +55,12 @@ export interface AdjustmentDef<V extends Values = Values> {
   defaults(ctx?: ToolContext): V
   /**
    * each channel by itself, red, green and blue, in one or more steps: a table a channel (fast: a
-   * large picture follows the slider), and 16 bits kept (formats/deep.ts) …
+   * large picture follows the slider) …
    */
   tones?(values: V): readonly (readonly [Tone, Tone, Tone])[]
   /**
    * … or a function of the pixels: reads `src`, writes `dst` of the same size, alpha unchanged. One
-   * of maps.ts's `MIXING` also takes unrounded rows, and keeps 16 bits so
+   * of maps.ts's `DEEP_MAPS` also takes unrounded rows
    */
   apply?(values: V, src: Samples, dst: Samples): void
   /** its dialog, loaded when first opened; without one it acts at once with its defaults */

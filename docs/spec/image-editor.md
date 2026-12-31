@@ -6071,14 +6071,16 @@ whole-layer step in the history (capped at 256 MB) and a working copy.
   other edit gives 8 bits; undoing it gives 16 again.
 - **How it is told.** `PictureDoc.deep` is a print (a checksum) of the pixels as opened; a save
   compares it with the bottom layer's. No flag follows the edits, so undo, redo and an
-  assistant's edits need nothing of their own. `deepSteps` (`src/formats/deep.ts`) answers what the
-  layers make of a sample, as a list of steps. Adjustments of single channels (Brightness/Contrast, Levels,
-  Curves, Invert colors, Temperature and tint) without a mask that follow each other are one step: a table of
-  65,536 values a channel, unrounded between them. One that mixes channels (`MIXING`, `src/adjust/maps.ts`)
-  or has a mask is a step of its own.
+  assistant's edits need nothing of their own. `deepSteps` (`src/formats/deep.ts`) lists the
+  layers as steps, without those behind a wholly black mask, and `deepFile` runs each on a row of 64-bit
+  floats, so nothing is rounded before the file is written. Only the first ones, while they are of single
+  channels (Brightness/Contrast, Levels, Curves, Invert colors, Temperature and tint) and have no
+  mask, are joined in a table of 65,536 values a channel, which is exact for the file's own samples; a
+  table after another step would round shadows away between two Levels. `DEEP_MAPS`
+  (`src/adjust/maps.ts`) holds the adjustments that can do this.
 - **One sum for both depths.** An adjustment of single channels is defined by its `tones` (0–255 in and out,
   unrounded), and its 8-bit table is made from the same function. The `apply` of one that mixes channels
-  takes 8-bit pixels or rows of 32-bit floats, and rounds for the 8-bit ones only. So canvas and
+  takes 8-bit pixels or rows of 64-bit floats, and rounds for the 8-bit ones only. So canvas and
   file differ by each layer's rounding, and by more only where an adjustment jumps between two
   neighbouring colours, as HSL by colour does at a grey: its colour ranges fade in over the first
   8-bit level of colour, or a grey's noise would show at 16 bits; at 8 bits that changes nothing.
@@ -6087,10 +6089,11 @@ whole-layer step in the history (capped at 256 MB) and a working copy.
   line. PNG is read and written a row at a time (`@gladoffice/platform/png16`, on fflate), so 24 MP is
   never held whole; a TIFF is unpacked whole by UTIF.js. A noisy 24 MP PNG took 39 s and 165 MB on a
   busy computer (load 50, 2026-12-31), about half of it in fflate; the page stays free meanwhile, and the
-  save reports every 20 s, so the shell keeps waiting. With another 24 MP PNG (64 MB, load 30 to 50, Bun) one
-  table took 24 s (32 s before the steps, so no slower), Hue/Saturation 34 s, with a mask 55 s, and
-  Invert, Hue/Saturation with a mask and Selective Color together 72 s; memory grew by 161, 288, 299 and
-  537 MB (169 MB before), of which the file written is 64 to 92 MB. The Save As card shows no size for such a file. The new file is grey where the source is
+  save reports every 20 s, so the shell keeps waiting. With another 24 MP PNG (64 MB, Bun, one
+  run each, processor time as the computer was busy) Invert took 29 s (27 s before the steps),
+  Hue/Saturation 32 s, with a mask 28 s, with Levels after it 42 s, and Invert, Hue/Saturation with a mask
+  and Selective Color together 40 s; memory grew by 172 (163 before), 281, 304, 395 and 526 MB, of
+  which the file written is 64 to 96 MB. The Save As card shows no size for such a file. The new file is grey where the source is
   and no adjustment tints it, has alpha where the source has, and no colour under transparent pixels. Info, EXIF,
   XMP and a TIFF's profile go with it as in every save.
 - **Files that keep 8 bits** and are told as before (What a file holds beside the picture): an
@@ -6104,6 +6107,8 @@ whole-layer step in the history (capped at 256 MB) and a working copy.
   does a tab restored from a recovery copy that has not got them. On such a
   picture those adjustments of the Image menu and Auto Tone and Auto Color go in as an adjustment
   layer above the active layer, a selection as its mask, as on the pixels they would end the 16 bits.
+  The dialog works as on the pixels: until OK the picture only shows the layer, which is not in the document,
+  so OK is one step, and Cancel changes nothing and keeps Redo (`menuAdjustmentLayer`).
 - **CLI and MCP.** `image apply`, `convert` and recipes write 16 bits by the same rule and say `bits: 16` in
   `saved`; the ops keep them with `asLayer: true`. Otherwise `content_not_kept` warns, and
   `image apply` without `--out` refuses and names those ops. `image read` says which edits keep them.
@@ -6113,7 +6118,7 @@ channels reads back sample for sample`, `a TIFF with its low byte first, white a
 as it looks`, `a PNG cut short is not read to its end`, `without an edit of its pixels keeps every sample, also
 from PNG to TIFF`, `takes adjustment layers at 16 bits, and at 8 bits the layer shows the same`, `has 8 bits
 after an edit of the pixels, another layer or blend mode, a mask of its own, and 16 again after undo`,
-  `single-channel layers in a row are one step, also over a mask`, `a menu adjustment goes in as a layer with the
+  `a menu adjustment previews without a step: OK is one, Cancel keeps Redo, Preview off shows the picture`, `a menu adjustment goes in as a layer with the
 selection as its mask, Threshold on the pixels`, `has 8 bits where the
 browser converts the colours, and where the samples are not those shown`, `has 8 bits once turned, also
 where no 8-bit pixel changed`, `Auto Tone goes in as a
@@ -6124,7 +6129,9 @@ channel under adjustment layers, in place and as TIFF`.
 (`tests/deep-mix.test.ts`): `%s %j gives an 8-bit picture the same bytes as before` (hashes taken
 before 16 bits came in), `%s %j is saved at 16 bits, as the canvas shows it`, `Threshold and Gradient map have 8
 bits`, `a grey picture stays grey under them unless one tints it`, `a grey between two 8-bit levels takes a
-colour range no more than its colour is worth`, `keep the samples where they are black, and mix by their weight
+colour range no more than its colour is worth`, `%s (case %i) at full opacity holds every sample worked out
+another way`, `a black mask changes nothing: no shadow is lost between the layers round it, and grey stays grey`,
+`a mask partly black keeps those shadows too`, `keep the samples where they are black, and mix by their weight
 elsewhere`.
 
 Not worth building: filters (they need neighbours, so strips with margins, and their loops are 8-bit
