@@ -219,28 +219,23 @@
       form.text === undefined &&
       site.content.paths().some((each) => `/${each}`.endsWith('/src/styles/article.css')),
   )
+  const rowIf = (shown: boolean, row: MenuBarAction) => (shown ? [row] : [])
   const more: MenuBarAction[] = $derived([
-    ...(phone && previews
-      ? [
-          {
-            label: t(preview ? 'goOnEditing' : 'preview'),
-            run: () => (preview = !preview),
-          },
-        ]
-      : []),
-    ...(phone && draftable && !online
-      ? [{ label: t('saveDraft'), disabled: form.saving, run: () => void saveDraft() }]
-      : []),
-    ...(draftable && online
-      ? [
-          {
-            label: t('takeOff'),
-            disabled: form.saving,
-            run: () => void saveDraft(),
-            attrs: { 'data-content-take-off': '' },
-          },
-        ]
-      : []),
+    ...rowIf(phone && previews, {
+      label: t(preview ? 'goOnEditing' : 'preview'),
+      run: () => (preview = !preview),
+    }),
+    ...rowIf(phone && draftable && !online, {
+      label: t('saveDraft'),
+      disabled: form.saving,
+      run: () => void saveDraft(),
+    }),
+    ...rowIf(draftable && online, {
+      label: t('takeOff'),
+      disabled: form.saving,
+      run: () => void saveDraft(),
+      attrs: { 'data-content-take-off': '' },
+    }),
     {
       label: t(form.isNew ? 'discardDraft' : 'discardChanges'),
       disabled: !form.dirty || form.saving,
