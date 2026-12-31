@@ -69,8 +69,31 @@ it('an edited file too large to load in full is saved from its own lines', async
   expect(await save('tsv')).toMatchObject({
     content: expect.stringMatching(/^1\t1\.50\tx\t\ty\r\n2\t7\t"a ""b"", c"\t\ty\r\n/),
   })
-  // moved lines need the whole sheet
+  // rows and columns put in and taken out
   sheet.insertRowBefore(3)
+  await settle()
+  edited.splice(3, 0, ',,,,')
+  expect(await save()).toMatchObject({ content: edited.join('\n') })
+  sheet.deleteRows(20, 3)
+  sheet.insertColumnBefore(1)
+  sheet.deleteColumn(4)
+  await settle()
+  sheet.getRange('B1').setValue('put in')
+  sheet.getRange('B54999').setValue('far too')
+  edited.splice(20, 3)
+  const moved = edited.map((line) =>
+    line.replace(
+      /^([^,]*),((?:"(?:[^"]|"")*"|[^,])*)(,(?:"(?:[^"]|"")*"|[^,]*))?(,[^,]*)?/,
+      '$1,,$2$3',
+    ),
+  )
+  // the blank a column leaves at the end of a short row goes
+  moved[0] = moved[0]!.replace(',,', ',put in,')
+  moved[2] = '3,,short'
+  moved[54_998] = moved[54_998]!.replace(',,', ',far too,')
+  expect(await save()).toMatchObject({ content: moved.join('\n') })
+  // the grid may have put back what was taken out; a formula needs the whole sheet
+  sheet.insertRowBefore(30)
   await settle()
   expect(await save()).toBe(t('appCsvExportTooLarge'))
   expect(fullLoad).not.toHaveBeenCalled()

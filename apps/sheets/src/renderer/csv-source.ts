@@ -175,10 +175,27 @@ export function csvForm(
   return { decimal, untouched, field, line, whole, asOpened }
 }
 
+/** The rows of fields after whole rows or columns were put in or taken out. */
+function moveLines(rows: string[][], { kind, index, count }: LineMove): void {
+  const blanks = (length: number) => Array.from({ length }, () => '')
+  if (kind === 'remove-rows') rows.splice(index, count)
+  else if (kind === 'insert-rows') {
+    const width = rows.reduce((most, row) => Math.max(most, row.length), 0)
+    const added = Array.from({ length: count }, () => blanks(width))
+    if (index < rows.length) rows.splice(index, 0, ...added)
+  } else
+    for (const row of rows)
+      if (kind === 'remove-cols') row.splice(index, count)
+      else if (index < row.length) row.splice(index, 0, ...blanks(count))
+}
+type LineMove = Exclude<CellMove, { kind: 'sort' | 'move-rows' }>
+const isLines = (move: CellMove): move is LineMove => /^(insert|remove)-/.test(move.kind)
+
 /**
  * The text of a file the grid never loads whole: its own lines, with the cells edited since.
- * Undefined after what the edited cells alone do not tell: moved lines, whole filled areas and
- * formulas, whose results need the rest of the sheet.
+ * Undefined after what they do not tell: moved cells, whole filled areas and formulas, whose results
+ * need the rest of the sheet. And after lines put in once some were taken out: an Undo puts the
+ * file's own back that way.
  */
 export function editedCsv(
   runtime: UniverRuntime,
@@ -189,18 +206,24 @@ export function editedCsv(
   const workbook = runtime.univerAPI.getActiveWorkbook()
   const sheet = workbook?.getActiveSheet()
   const id = sheet?.getSheetId() ?? ''
+  const moves = editJournal.cellMoves.get(id) ?? []
   const edits = [...(editJournal.cells.get(id)?.values() ?? [])]
   if (
     !sheet ||
     id !== file.sheets[0]?.id ||
-    editJournal.cellMoves.get(id)?.length ||
-    editJournal.structuralOps.get(id)?.length ||
+    !moves.every(isLines) ||
+    moves.some(({ kind }, at) => {
+      const taken = kind.replace('insert', 'remove')
+      return taken !== kind && moves.slice(0, at).some((before) => before.kind === taken)
+    }) ||
+    editJournal.structuralOps.get(id)?.some((op) => !('index' in op)) ||
     editJournal.bulkConstantFills.get(id)?.length ||
     edits.some(({ formula }) => formula)
   )
     return undefined
-  const form = csvForm(text, file, format, () => [])
-  const rows = form.asOpened()
+  const form = csvForm(text, file, format, () => moves)
+  const rows = form.asOpened().map((fields) => [...fields])
+  for (const move of moves) if (isLines(move)) moveLines(rows, move)
   const styles = workbook!.getWorkbook().getStyles()
   for (const { row, column, value, hasValue } of edits) {
     const inGrid = sheet.getSheet().getCellRaw(row, column)
