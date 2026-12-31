@@ -526,7 +526,7 @@ const water = set('water', 'water', ['water', 'drop', 'bubble'], {
     },
   ],
   notify: [
-    1.4,
+    1.35,
     (p) => {
       // three drops into a cistern
       drop(p, 0.002, 1180, 0.8, 0.4)

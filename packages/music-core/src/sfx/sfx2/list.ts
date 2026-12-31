@@ -950,7 +950,7 @@ export const SFX2_ROWS: readonly string[] = [
   'ui-water-confirm|interface|Confirm (water)|0.36||Claude Opus 5.6 medium|ok,yes,success,water,drop,bubble',
   'ui-water-cancel|interface|Cancel (water)|0.42||Claude Opus 5.6 medium|no,back,dismiss,water,drop,bubble',
   'ui-water-error|interface|Error (water)|0.62||Claude Opus 5.6 medium|wrong,denied,fail,water,drop,bubble',
-  'ui-water-notify|interface|Notify (water)|1.4||Claude Opus 5.6 medium|notification,message,alert,water,drop,bubble',
+  'ui-water-notify|interface|Notify (water)|1.35||Claude Opus 5.6 medium|notification,message,alert,water,drop,bubble',
   'ui-water-open|interface|Open (water)|0.6||Claude Opus 5.6 medium|expand,menu,start,water,drop,bubble',
   'ui-water-close|interface|Close (water)|0.6||Claude Opus 5.6 medium|collapse,menu,end,water,drop,bubble',
   'ui-marimba-tap|interface|Tap (marimba)|0.5||Claude Opus 5.6 medium|click,button,press,marimba,mallet,music',
