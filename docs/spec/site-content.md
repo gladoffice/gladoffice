@@ -310,10 +310,10 @@ Drafts are of this device; the `draft` field of an article is the site's own mar
 `gladoffice content` (`packages/cli/src/commands/content-run.ts`), over the same core, with the token of
 `GITHUB_TOKEN` as `publish --github` has it, and `--branch`:
 
-- `list <owner/repository>`: the collections and files with their fields; with `--collection <name>` its
+- `list <owner/name>`: the collections and files with their fields; with `--collection <name>` its
   entries, in the order the configuration gives, and with `--search` only those that have the words.
-- `read <owner/repository> <path>`: the file as it is; `--json` adds its values and `sha`, git's name of it.
-- `write <owner/repository> [<path>] --values <file|->`: JSON with the fields to change. A field left out
+- `read <owner/name> <path>`: the file as it is; `--json` adds its values and `sha`, git's name of it.
+- `write <owner/name> [<path>] --values <file|->`: JSON with the fields to change. A field left out
   stays, `null` takes it away, `body` is the text below the front matter; a file that is a list takes the
   whole list. Without a path, `--collection` names the new entry. It is checked as in 3, and a
   field no one knows, a read-only one or one of another kind is refused. `--base <sha>` refuses a file that
