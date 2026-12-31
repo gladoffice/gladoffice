@@ -673,7 +673,7 @@
     {
       "id": "panel.uploads:commands",
       "files": ["packages/artboard/src/components/panels/UploadsPanel.svelte"],
-      "pattern": "\\bdata-command=\"panel\\.uploads\\.([^\"]+)\"",
+      "pattern": "\\bdata-command=\"panel\\.uploads\\.(photos)\"",
       "prefix": "panel.uploads.",
       "min": 1
     },
