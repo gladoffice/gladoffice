@@ -7,6 +7,10 @@ const MARKUP =
 const ATTRIBUTE = /(\s[\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g
 const OTHER_SPELLING = /=\s*'|\s=\s*"|=\s+"/
 
+/** The presentation's slide entries as `<p:sldId …/>`, the one form the engine's patterns look for. */
+export const shortSlideIds = (xml: string): string =>
+  xml.replace(/<(p(?:14)?:sldId)(\s[^<>]*)>\s*<\/\1>/g, '<$1$2/>')
+
 /**
  * A part's XML with every attribute written `name="value"`. XML also allows single quotes and
  * spaces around the sign; the engine's patterns look for the first form only, and a patch that

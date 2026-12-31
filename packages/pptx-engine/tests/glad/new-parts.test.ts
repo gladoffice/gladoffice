@@ -5,6 +5,7 @@ import {
   addPicture,
   copySlide,
   createBlankPptx,
+  deleteSlide,
   duplicateSlide,
   getSections,
   groupElements,
@@ -152,6 +153,28 @@ it('a slide added with a layout is in the section of the slide before it', async
   const saved = await openPptx(await savePptx(opened))
   expect(getSections(saved)[0]!.slideIndices).toEqual([0, 1])
   expect(saved.archive.readText('ppt/presentation.xml')!.match(/<p14:sldId /g)).toHaveLength(2)
+})
+
+it('slide entries written with an end tag take a new slide in their place, and go with their slide', async () => {
+  const PRES = 'ppt/presentation.xml'
+  const opened = await openPptx(await createBlankPptx())
+  duplicateSlide(opened, 0)
+  setSections(opened, [
+    { id: '{11111111-2222-3333-4444-555555555555}', name: 'One', slideIndices: [0] },
+    { id: '{11111111-2222-3333-4444-666666666666}', name: 'Two', slideIndices: [1] },
+  ])
+  const long = opened.archive
+    .readText(PRES)!
+    .replace(/<(p(?:14)?:sldId)( [^>]*)\/>/g, '<$1$2></$1>')
+  opened.archive.entries.set(PRES, Buffer.from(long))
+  const deck = await openPptx(await savePptx(opened))
+  insertSlideWithLayout(deck, 0, listLayouts(deck.archive)[0]!.path)
+  const sections = async () =>
+    getSections(await openPptx(await savePptx(deck))).map((s) => s.slideIndices)
+  expect(await sections()).toEqual([[0, 1], [2]])
+  expect(deleteSlide(deck, 0)).toBe(true)
+  expect(await sections()).toEqual([[0], [1]])
+  expect(deck.archive.readText(PRES)!.match(/<p14:sldId /g)).toHaveLength(2)
 })
 
 it('a duplicate without its text has none in its groups either', async () => {
