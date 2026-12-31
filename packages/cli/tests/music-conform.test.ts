@@ -141,6 +141,7 @@ describe('music film timing', () => {
     expect(await seconds({})).toBe(20)
     expect(await seconds({ end: 16 })).toBe(16)
     expect(await seconds({ end: 99 })).toBe(20)
+    expect(await seconds({ tail: true })).toBe(20)
     const { stems } = await songStems(doc, { lossy: false, muted: false, tail: false })
     expect(stems.length / stems.sampleRate).toBe(20)
   })

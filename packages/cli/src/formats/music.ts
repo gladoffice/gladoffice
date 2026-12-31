@@ -503,7 +503,7 @@ export async function songStems(
 ): Promise<{ stems: Stems; render: (index: number) => StemPart }> {
   await loadMusicData(doc)
   const { muted, tail, lossy } = options
-  const stems = scoreStems(doc, { muted, ...(tail ? {} : { to: scoreEnd(doc) }) })
+  const stems = scoreStems(doc, { muted, to: tail ? Infinity : scoreEnd(doc) })
   return {
     stems,
     render: (index) => {
@@ -547,7 +547,7 @@ export async function renderMusic(
   const atEnd = options.end === undefined && !options.tail
   let buffer = renderScore(doc, {
     ...(options.start !== undefined ? { from: options.start } : {}),
-    ...(options.end !== undefined ? { to: options.end } : atEnd ? { to: scoreEnd(doc) } : {}),
+    to: options.end ?? (atEnd ? scoreEnd(doc) : Infinity),
   })
   if (atEnd) fadeAtEnd(buffer)
   if (options.reference)

@@ -278,7 +278,10 @@ export function renderLength(specs: SegmentSpec[], tail: number): number {
   return specs.reduce((end, s) => Math.max(end, s.start + s.length), 0) + tail
 }
 
-/** The sample a render ends at: the last sound, or with `to` (seconds) also the bars of rest after it. */
+/**
+ * The sample a render ends at: the last sound, or with `to` (seconds, Infinity for all) also the
+ * bars of rest after it.
+ */
 export function renderEnd(
   arrangement: Arrangement,
   sound: number,
