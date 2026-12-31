@@ -46,6 +46,31 @@ describe('the player sought before an entrance', () => {
     })
 })
 
+describe('the player finished', () => {
+  it('what an effect leaves changed is still so on a page gone back to', () => {
+    const el = createText({ id: 'a', text: 'Hi' })
+    const played: { id: string; delay: number; last: Keyframe }[] = []
+    Object.assign(Element.prototype, {
+      animate(this: Element, kf: Keyframe[], o: KeyframeAnimationOptions) {
+        const id = this.getAttribute('data-el-id')!
+        played.push({ id, delay: Number(o.delay), last: kf.at(-1)! })
+        return { cancel() {}, pause() {}, play() {} }
+      },
+    })
+    const root = document.createElement('div')
+    root.innerHTML = '<div data-el-id="a"></div>'
+    const kf = [
+      { o: 0, y: 540 },
+      { o: 1, y: -540 },
+    ]
+    const step = { id: el.id, effect: 'fly-up', duration: 1000, delay: 0, hold: true, kf }
+    artboardPlayer(root, { auto: [], clicks: [[step]] }).finish()
+    expect(played).toHaveLength(1)
+    expect(played[0]!.delay).toBeLessThan(-1000)
+    expect(played[0]!.last.translate).toBe('0px -540px')
+  })
+})
+
 describe('the player sought before a synced entrance (docs/spec/motion.md, 9.7 Sync)', () => {
   it('every element synced to a route-draw stays hidden until the head reaches it', () => {
     // made from a template, as the editor, render --time and the exports see it: new ids

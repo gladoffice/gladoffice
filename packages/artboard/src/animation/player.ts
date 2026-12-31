@@ -836,6 +836,11 @@ export function artboardPlayer(
         el.style.translate = x + 'px ' + y + 'px'
         el.style.rotate = turn
       })
+      // what else stays as its effect left it, long over
+      play(
+        main.filter((s) => s.hold && s.kind !== 'path'),
+        -1e9,
+      )
       for (const s of all) {
         if (s.kind === 'media') continue
         for (const el of nodes(s)) {

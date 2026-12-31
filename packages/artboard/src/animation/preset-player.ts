@@ -3,7 +3,8 @@
 // the player that computes them is in pptx-artboard and loads for a deck that has such an
 // effect; until it has, and for any other effect, the effect the import chose plays.
 import { pptxPlayer, type PptxPlayerModule } from '../host/capabilities'
-import type { ElementAnimation, Page } from '../types'
+import type { CanvasElement, ElementAnimation, Page } from '../types'
+import { rotatePoint } from '../utils/geometry'
 import { forEachElement } from '../utils/pages'
 import { effectsOf } from './effects'
 import { effectOf } from './effects/index'
@@ -43,6 +44,35 @@ export function loadPresetPlayer(pages: readonly Page[]): Promise<void> | undefi
     () => void (loading = undefined),
   )
   return loading
+}
+
+/** where an element stands on the slide: its box there, and the turn of the groups it is in */
+export interface SlidePlace {
+  x: number
+  y: number
+  turned: number
+}
+
+/** the place on the slide of each element, whatever group it is in, turned or not */
+export function slidePlaces(page: Page): Map<string, SlidePlace> {
+  const out = new Map<string, SlidePlace>()
+  type Point = { x: number; y: number }
+  const walk = (els: CanvasElement[], onSlide: (p: Point) => Point, turned: number) => {
+    for (const el of els) {
+      const half = { x: el.width / 2, y: el.height / 2 }
+      const own = { x: el.x + half.x, y: el.y + half.y }
+      const centre = onSlide(own)
+      out.set(el.id, { x: centre.x - half.x, y: centre.y - half.y, turned })
+      if (el.type === 'group')
+        walk(
+          el.children,
+          (p) => onSlide(rotatePoint({ x: p.x + el.x, y: p.y + el.y }, own, el.rotation)),
+          turned + el.rotation,
+        )
+    }
+  }
+  walk(page.elements, (p) => p, 0)
+  return out
 }
 
 /** the effect an animation plays as its preset; undefined: as its own effect */

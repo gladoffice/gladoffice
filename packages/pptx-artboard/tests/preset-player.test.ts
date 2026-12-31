@@ -5,6 +5,7 @@ import { strFromU8, unzipSync } from 'fflate'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { loadPresetPlayer } from '@gladoffice/artboard/animation/preset-player'
 import { reduceTimeline } from '@gladoffice/artboard/animation/reduce'
+import { previewTimeline } from '@gladoffice/artboard/animation/timeline'
 import { sampleTimeline } from '@gladoffice/artboard/animation/sample'
 import { registerArtboardCapabilities } from '@gladoffice/artboard/capabilities'
 import {
@@ -123,7 +124,10 @@ describe('the player of PowerPoint presets (docs/spec/pptx-mapping.md, Animation
         const all: Effect[] = [...moving.map((effect) => ({ effect })), ...zooms]
         const bytes = await deck(all.map((a) => ({ ...a, ...(durationMs && { durationMs }) })))
         const { doc, report } = await importPptx(bytes)
-        expect(report.items.filter((i) => i.code === 'animation.effect')).toEqual([])
+        // Transparency's amount is not read: it plays as 50 %
+        expect(report.items.filter((i) => i.code === 'animation.effect')).toEqual([
+          { code: 'animation.effect', severity: 'approx', slide: 0, count: 1 },
+        ])
         const timeline = timelineOf(doc)
         pars(bytes).forEach((par, i) => {
           const program = parProgram(par)!
@@ -189,6 +193,36 @@ describe('the player of PowerPoint presets (docs/spec/pptx-mapping.md, Animation
       ]
       const child = timelineOf(doc).clicks[0]![0]!.kf![0]!
       expect([child.x, child.y]).toEqual([expect.closeTo(-192, 0), expect.closeTo(378, 0)])
+    })
+
+    it('in a turned group a shape travels along the slide, not along the group', async () => {
+      const doc = await one({ effect: 'ascend' })
+      const page = doc.pages[0]!
+      const own = { ...page.elements[0]!, x: 0, y: 0 }
+      const group = {
+        ...createShape({ shapeId: 'rect', x: 40, y: 30, width: 600, height: 400, rotation: 90 }),
+        ...({ type: 'group', children: [own] } as object),
+      }
+      page.elements = [group]
+      const child = timelineOf(doc).clicks[0]![0]!.kf![0]!
+      // 54 px down the slide is 54 px along the x of a group turned a quarter
+      expect([child.x, child.y]).toEqual([expect.closeTo(54), expect.closeTo(0)])
+      const preview = previewTimeline(page, [own.id], own.animation!, pageContext(doc, page))
+      expect(preview.auto[0]!.kf).toEqual(timelineOf(doc).clicks[0]![0]!.kf)
+    })
+
+    it('an emphasis waiting for its turn leaves the effect before it alone', async () => {
+      const opened = await openPptx(await deck([{ effect: 'ascend' }]))
+      const slide = opened.deck.slides[0]!
+      const spid = elementSpid(slide.elements[0]!)!
+      setSlideAnimations(slide, [
+        { spid, effect: 'ascend', trigger: 'onClick', durationMs: 1000, delayMs: 0 },
+        { spid, effect: 'blink', trigger: 'afterPrev', durationMs: 1000, delayMs: 0 },
+      ])
+      const { doc } = await importPptx(await savePptx(opened))
+      expect(shown(doc, 250).opacity).toBeCloseTo(0.25, 2)
+      expect(shown(doc, 1200).opacity).toBe(0)
+      expect(shown(doc, 1700).opacity).toBe(1)
     })
 
     it('a turned shape stretches along its own sides', async () => {

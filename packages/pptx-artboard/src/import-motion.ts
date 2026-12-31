@@ -56,7 +56,11 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
   if (played) {
     const type = ctx.bySpid.get(a.spid)?.type
     // a preset the show's player has plays as in PowerPoint, but a text's letters all at once
-    const own = !a.presetXml && playsPreset({ effect: played.effect, pptxPreset: played.key })
+    // (and Transparency's amount is not read: always 50 %)
+    const own =
+      !a.presetXml &&
+      a.effect !== 'transparency' &&
+      playsPreset({ effect: played.effect, pptxPreset: played.key })
     if (!played.exact && !(own && type !== 'text' && type !== 'group'))
       note(ctx, 'animation.effect', 'approx')
     return played.effect

@@ -666,7 +666,7 @@ video, HTML, HyperFrames and Remotion exports and the CLI's pages all play the s
 
 - The frames are the engine's reading of the time nodes (`pptx-engine/src/anim-behaviors.ts`), taken
   when the timeline is compiled, as many depend on where the shape stands on the slide: Spiral In comes
-  from the slide's corner. `pptx-artboard/src/preset-player.ts` samples them 120 times a second of the
+  from the slide's corner, in a group and in a turned one too. `pptx-artboard/src/preset-player.ts` samples them 120 times a second of the
   effect's own length and keeps the keyframes that linear interpolation cannot do without. A width or a
   height that changes alone is the frame field `wh`, along the shape's own sides
   ([motion/build-batches.md](motion/build-batches.md)).
@@ -677,6 +677,10 @@ video, HTML, HyperFrames and Remotion exports and the CLI's pages all play the s
   its own effect. With less motion an entrance or exit fades and an emphasis is left out, as others are,
   but Transparency keeps its end.
 - A shape stays where its effect leaves it: above the slide after Credits.
+  Going back to a slide shows it there too. An emphasis changes nothing before it starts.
+- Transparency always plays, and is saved, as 50 %: the import does not read its amount, and lists it.
+- A Remotion project leaves an element still that changes its width or height alone (Stretch, Swivel) and
+  lists it, as it does every motion beyond opacity, position, scale and turn.
 - Known limits: PowerPoint plays Drop, Flip, Whip, Shimmer and Wave, and any effect set so, letter by
   letter on text; here the text plays whole, and a paragraph as if it stood where its text box does. So
   an effect on a text box, a group or a paragraph, and one set otherwise than the gallery's, stay in the
@@ -690,11 +694,16 @@ a deck without such a preset, the nearest effect plays`, `every preset that move
 fades plays the time nodes of the file (%s ms)`, `Ascend, Grow & Turn, Basic Swivel and Blink are where
 their formulas say`, `a shape stays where its effect leaves it: Credits above the slide, Transparency
 half seen`, `Spiral In starts at the corner of the slide wherever the shape stands, in a group too`, `a
-turned shape stretches along its own sides`, `an effect changed here, or given an easing or a loop,
+turned shape stretches along its own sides`, `in a turned group a shape travels along the slide, not
+along the group`, `an emphasis waiting for its turn leaves the effect before it alone`, `an effect changed here, or given an easing or a loop,
 plays as its own`, `less motion makes an entrance a fade, leaves an emphasis out and keeps what stays`,
 `a text box plays whole, and is listed as PowerPoint may play its letters`;
 `packages/artboard/src/components/dialog-load-failure.test.ts`: `a show with PowerPoint’s own effects
-waits for their player, and starts without one that cannot load`.
+waits for their player, and starts without one that cannot load`; `show-player.test.ts`: `a second
+show, whose code is loaded, waits for the player too`;
+`packages/artboard/src/animation/before-start-dom.test.ts`: `what an effect leaves changed is still so
+on a page gone back to`; `packages/artboard/src/export/hyperframes/turned.test.ts`: `an own rotation
+stays in every transform the keyframes write`.
 
 Acceptance (`packages/pptx-artboard/tests/anim-presets.test.ts`): `every preset, with its options, plays
 as an effect of its class and is saved as it was`, `every preset path keeps its name while its path is

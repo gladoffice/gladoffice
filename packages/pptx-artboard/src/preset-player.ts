@@ -7,6 +7,7 @@
 import type { PptxPlayerModule } from '@gladoffice/artboard/capabilities'
 import type { MotionKeyframe } from '@gladoffice/artboard/animation/frame'
 import type { EffectContext } from '@gladoffice/artboard/animation/registry'
+import { rotatePoint } from '@gladoffice/artboard/utils/geometry'
 import {
   animFrameAt,
   presetProgram,
@@ -52,7 +53,7 @@ function thinned(all: Sample[], from = 0, to = all.length - 1): Sample[] {
 }
 
 function samples(program: AnimEffectProgram, ctx: EffectContext, blinks: boolean): Sample[] {
-  const { box, page, duration } = ctx
+  const { box, page, duration, turned = 0 } = ctx
   const own = {
     x: (box.x + box.width / 2) / page.width,
     y: (box.y + box.height / 2) / page.height,
@@ -62,13 +63,15 @@ function samples(program: AnimEffectProgram, ctx: EffectContext, blinks: boolean
   const length = program.durMs || 1
   const at = ([ms, o]: [number, number]): Sample => {
     const f = animFrameAt(program, ms, own)
+    // the player moves an element along its group's sides
+    const by = rotatePoint({ x: f.dx * page.width, y: f.dy * page.height }, { x: 0, y: 0 }, -turned)
     return {
       o,
       v: [
         // the player shows an entrance's shape and hides an exit's itself
         blinks && f.visible === false ? 0 : f.opacity,
-        f.dx * page.width,
-        f.dy * page.height,
+        by.x,
+        by.y,
         f.scaleX,
         f.scaleY,
         f.rotationDeg,
