@@ -68,6 +68,10 @@ describe('design template tools', () => {
     expect(hits.length).toBeGreaterThan(0)
     for (const hit of hits) expect(hit.category).toBe('presentation')
     expect(hits[0].pageRoles[0]).toBe('title')
+    // and how many entries each page is made for
+    expect(hits[0].pageEntries).toHaveLength(hits[0].pageRoles.length)
+    const counts = hits.flatMap((h: { pageEntries?: object[] }) => h.pageEntries ?? [])
+    expect(counts.some((c: object | null) => c && Object.values(c).some((n) => n > 1))).toBe(true)
     // a query in another language finds the same kind of templates
     const zh = await run(['design', 'search', '年度报告', '--category', 'presentation', '--json'])
     expect(zh.json().detail.hits.length).toBeGreaterThan(0)

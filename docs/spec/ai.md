@@ -1700,11 +1700,34 @@ content"`) and the `--content` help
   - **More entries than slots: more pages.** When a page's stats, items or people do not
     all find a slot on the template page it took (the entries left over would go to the
     notes or a spill page), the page is split: the first keeps every other field and as
-    many entries as found slots, each continuation page repeats the eyebrow and title,
+    many entries as found slots, or fewer so that all pages hold about as many (six where
+    five fit are three and three), each continuation page repeats the eyebrow and title,
     keeps the page role and takes the next entries, as many again. The template page
     choice already prefers a page that holds every entry; splitting comes after it. A
     page none of whose entries found a slot is not split (no template page of that kind
     holds them), and the document stays within 60 pages. `split` counts the pages added.
+  - **Several layouts for one page role** (decision 2026-12-31; budget 120 source lines). A
+    template may have several pages of one role, made for three, four or five entries. They
+    are ordinary pages with the same `role`: nothing in the file says how many entries a
+    page is for, it is counted from its slots (`keep/entries.ts`: the cards or collection
+    items with a `heading` are `items`, with a `stat` `stats`, with a `name` `people`; one
+    alone is no list), so every version opens such a template and existing templates count
+    too. A page made for as many entries as the content has is better than the others,
+    however often it was taken; two such pages take turns, and a page whose texts would
+    shrink much there may still take a roomier one. Applying a template to a deck with
+    content chooses in the same way. `template_search` and `design search` give the numbers
+    for the first five hits in `pageEntries`, beside `pageRoles` (`{"items":3}`, null for a
+    page without a list; the command line prints `content(3 items)`), so an outside AI can write
+    as many entries as a page holds, or name the page (`--template-page`). New from template
+    brings all of them, so each has sample content of its own that belongs to the deck
+    (AUTHORING.md, Several layouts for one role). A `label` that is only a number (a step
+    number in its disc) stays in a card that got an entry, and goes with an unused card.
+    Tests (`packages/artboard/src/agent/content-count.test.ts`): `write_content takes the page
+made for as many entries`, `the page made for as many entries is taken again and again`,
+    `two pages made for as many entries take turns`, `a filled card keeps its step number, and
+an unused card goes with its number`, `entries over the largest page are split
+evenly over the pages made for them`, `template_search says how many entries each page is
+made for`.
   - **Collections first.** A page whose entries found no slot as loose texts is laid
     again with its entries as the items of a collection; where the template page has a
     collection (an agenda's repeated heading/body items) and fewer texts are left over,
@@ -1864,7 +1887,7 @@ title` (`packages/artboard/src/agent/content.test.ts`).
     (`deck`, `design`, `site`, `app`, `video`; a video's categories belong to `video`
     alone, video.md, 1); at most `limit` (default 8, at most 20) hits with
     id, name, category, size, page count, description and tags, and for the first five
-    their page roles (the templates are loaded for that). In the app, more than one hit
+    their page roles and entries (the templates are loaded for that). In the app, more than one hit
     also gets `recommended`: the hit a decision picks for the query (below). The
     decision sees each hit's page count. A website search for a one-page site (the query
     says landing page, one-page or single page, in English or the other UI languages'

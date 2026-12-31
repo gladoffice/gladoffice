@@ -135,7 +135,7 @@ gladoffice design apply launch.glad --ops ops.json [--dry-run] [--out copy.glad]
 gladoffice design check launch.glad --json                   # the template validator CI runs, and layout findings
 gladoffice design check launch.glad --page 0 --overlay shots/  # a schematic of the page with the findings boxed
 gladoffice design check launch.glad --brief brief.txt --json   # the design review's fact check against the user's words, and its measures
-gladoffice design search "annual report" --kind deck [--category presentation] [--lang fr] [--limit 8] --json   # template ids with page roles
+gladoffice design search "annual report" --kind deck [--category presentation] [--lang fr] [--limit 8] --json   # template ids with page roles and how many entries each page holds
 gladoffice design pictures "coffee cup" [--orientation landscape] [--type painted] [--aspect 16:9] [--limit 8] [--previews] --json   # library pictures with local paths (with the image library)
 gladoffice model3d search "race car" [--category vehicles] [--limit 5] --json   # 3D model library ids for addModel3d's "model:<id>" (with the model library: GLADOFFICE_MODEL_LIBRARY outside a checkout)
 gladoffice design apply-template deck.glad --template <id> [--sample-content]   # an empty design (or with --sample-content, any) takes the template whole; one with content is refused
