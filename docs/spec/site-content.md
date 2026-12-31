@@ -16,14 +16,18 @@ code of Pages CMS is in it.
 `apps/web/src/content/`, the desktop app's main process side and `gladoffice content`. Not tried yet with a
 real token.
 
+A website that has no `.pages.yml`, such as one GladOffice did not make, gets one from what its folders hold (11).
+
 Not in the first version: blocks, buttons that start workflows, changing branches, trees of folders,
-TOML and other front matter than `---`, rich text kept as HTML. We make no promise for sites GladOffice
-did not make. Never: invitations and roles, which need a server.
+front matter other than `---` and `+++`, whole files of TOML, rich text kept as HTML. Never: invitations
+and roles, which need a server.
 
 **Size budget:** the core 1,650 lines without tests (1,500 until the review of 2026-12-31, whose mends took the rest), its
 preview, drafts and desktop side 350; the desktop app's main process 200; the screens with preview and drafts 3,100 lines with their
 CSS, without the dictionary (decision 2026-12-31, after 1,150 and 2,000 had proved too small); `gladoffice
-content` 350.
+content` 350. For a website without `.pages.yml` (11): `detect.ts` and `detect-fields.ts` 640 (480
+until the media folder and the forms of dates of real websites came in), `toml-edit.ts` 260, its component 170,
+the command 70.
 
 ## 1. The screens
 
@@ -113,20 +117,20 @@ the same entry opens with its draft once another token is given.
 
 **Failures** use Publish's reasons and texts, and add:
 
-| What                         | What it says                                                                                                       |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| no `.pages.yml`              | "This repository does not say what its content is. Publish the website again from GladOffice as an Astro project." |
-| a `.pages.yml` with mistakes | "Some parts of .pages.yml could not be read and are left out:" and the places                                      |
-| no `.pages.yml` that is YAML | ".pages.yml has a mistake: {reason}"                                                                               |
-| `required`                   | "Fill in this field."                                                                                              |
-| `type`                       | "This is not a number." / "…date." / "…color, such as #1a2b3c."                                                    |
-| `pattern`                    | the configuration's own message, or "This does not have the right form."                                           |
-| `short`, `long`              | "At least {n} characters." / "At most {n} characters."                                                             |
-| `low`, `high`                | "At least {n}." / "At most {n}."                                                                                   |
-| `few`, `many`                | "At least {n} items." / "At most {n} items."                                                                       |
-| `choice`                     | "Choose one of the list."                                                                                          |
-| upload `type`, `size`        | "This library does not take {extension} files." / "The file is larger than {size}."                                |
-| no connection                | "GitHub could not be reached. Your draft is kept on this device."                                                  |
+| What                         | What it says                                                                            |
+| ---------------------------- | --------------------------------------------------------------------------------------- |
+| no `.pages.yml`              | what was found (11); without anything: "No articles were found." and what is looked for |
+| a `.pages.yml` with mistakes | "Some parts of .pages.yml could not be read and are left out:" and the places           |
+| no `.pages.yml` that is YAML | ".pages.yml has a mistake: {reason}"                                                    |
+| `required`                   | "Fill in this field."                                                                   |
+| `type`                       | "This is not a number." / "…date." / "…color, such as #1a2b3c."                         |
+| `pattern`                    | the configuration's own message, or "This does not have the right form."                |
+| `short`, `long`              | "At least {n} characters." / "At most {n} characters."                                  |
+| `low`, `high`                | "At least {n}." / "At most {n}."                                                        |
+| `few`, `many`                | "At least {n} items." / "At most {n} items."                                            |
+| `choice`                     | "Choose one of the list."                                                               |
+| upload `type`, `size`        | "This library does not take {extension} files." / "The file is larger than {size}."     |
+| no connection                | "GitHub could not be reached. Your draft is kept on this device."                       |
 
 A save with problems is not sent: the first one gets the focus, and "{n} fields need attention" is said.
 
@@ -152,7 +156,7 @@ form is one column, and Preview takes the place of the form.
 - **media**: one or several libraries, `input`, `output`, `extensions`, `categories`, `rename`, `maxsize`.
 - **i18n**: languages, with one file each (`files`: by file name or folder) or in one file (`fields`).
 
-Formats: `yaml-frontmatter`, `yaml`, `json`, and files without fields as plain text. A field or format of
+Formats: `yaml-frontmatter`, `toml-frontmatter`, `yaml`, `json`, and files without fields as plain text. A field or format of
 another kind is `other`: shown, never changed, and saved as it was. So is a file whose whole content is
 `localized`.
 
@@ -165,7 +169,9 @@ and named in `problems`; the rest works. A path that leaves the repository is a 
 mistake never stops the change of another field. Read-only, hidden and unknown fields are not asked for.
 
 A date is kept in the field's own form (`format`) when that is made of year, month, day, hour, minute and
-second in digits; with names of months, 12 hours or a time zone the field is edited as text.
+second in digits, and an offset (`XXX`, `xx`) at its end, which a new entry gets from this device. With names of
+months, 12 hours or a `timezone` the field is edited as text. A file that has its date in another form may keep
+that form.
 
 Some patterns take twice as long for each further letter, and a regular expression cannot be stopped. So
 ever longer pieces of the text are tried first, from both ends, and when a tenth of a second is over the
@@ -190,6 +196,15 @@ the order of keys, comments, quotes, blank lines, line ends, a byte order mark, 
   `2026-12-31`) is quoted, since site builders still do; the value of a date field is not.
 - An optional field that is made empty is taken out of the file. One that was empty before stays.
 - A file that changes keeps the line ends of its unchanged lines, also when they are mixed.
+
+**The file says how its front matter is written**, not the configuration: many Hugo sites have `---` in one
+article and `+++` in the next. The collection's format counts for a new file and for one without front matter.
+Front matter this app does not write (`---js` of Eleventy, `{` of Hugo) is a `DataError`, so nothing is put above it.
+
+**TOML front matter** (`toml-edit.ts`) is read by smol-toml. A change is cut into the text as in YAML: a small
+scanner finds the place of each key, in tables, with dots and in quotes, and of each item of a list. A new
+key goes behind its last neighbour, a new group in braces, a date without quotes unless the old one had
+them. The result is read again; there is no second way, so a change inside of `[[tables]]` is refused.
 
 **Rich text** (`rich-text.ts`) is Markdown through the shared editor schema of `packages/markdown-docx`, whose
 save writes every unchanged block as the file has it
@@ -264,7 +279,8 @@ works over a `ContentStore` (`store.ts`): in the web app and the CLI `githubStor
 
 - The page may open a repository, and ask for its files, texts and pictures, without a question. A person agrees
   in the native dialog to the first save to a repository, once until the app closes. Cancel is the default.
-- A save never touches a hidden file or folder, such as `.github`, whose workflows would run.
+- A save never touches a hidden file or folder, such as `.github`, whose workflows would run. The one exception
+  is a new `.pages.yml` (11); one that is there is never written.
 - The session's guard (`publishMayReach`) lets requests out only while a call is served, to Publish's paths at
   GitHub and to `/graphql`. That one address can change everything the token reaches, so only a `POST` whose
   text is a `query` passes; a `mutation` is refused, and so is a body the guard cannot read.
@@ -319,7 +335,69 @@ Drafts are of this device; the `draft` field of an article is the site's own mar
   field no one knows, a read-only one or one of another kind is refused. `--base <sha>` refuses a file that
   changed since it was read (`stale`), `--message` is the commit's, `--dry-run` prints the file only.
 
+- `init <owner/name>`: the proposal of 11 for a repository without `.pages.yml`, and the commit of it.
+  `--collection posts,authors` names what is taken, else what the screen has ticked; `--dry-run` prints the
+  file only. One that has a `.pages.yml` is refused.
+
 It has no deletion, rename or upload yet. No MCP tool: that list is at its cap.
+
+## 11. A website without `.pages.yml`
+
+`findContent` and `configText` (`detect.ts`; decision 2026-12-31). The list of files, which is there already, says
+where articles may be, and one request for at most 40 texts says what they are. Nothing is written before the
+person presses the button; then `.pages.yml` is one commit, and the list opens. A `.pages.yml` that is there
+is never overwritten, also when another person made it meanwhile (`ContentConflict`).
+
+**The screen** (`FoundContent.svelte`), in the place of the list: "We found these articles" · for each a check box, its
+name in a field, "{n} articles" or "Data file", and "Details" with the folder, the fields with their types, and what stays as it is ·
+what was found and cannot be edited, with the reason · the button "Use these". Nothing found: "No articles were
+found." and "GladOffice looks for folders with two or more Markdown files that begin with a title or other details." No editor for the
+types: the file can be edited, and Pages CMS reads it too. The component gets the proposal as data and gives back
+the choice.
+
+**Where is looked.**
+
+- Markdown and MDX below `content/<section>/` (Hugo, Astro, others), `pages/<section>/`, `data/<section>/`,
+  `_posts/`, `_drafts/` and any other `_name/` (Jekyll), the folders that `glob({ base })` in Astro's content
+  configuration names (read as text, never run), and any other folder with two or more such files or folders
+  with an `index.md`. Folders of years and months belong to the one above. In `_posts` HTML files too.
+- Articles need front matter in at least half of the samples.
+- Files of data: YAML and JSON in `data/`, `_data/`, each as one file with its fields; two or more in a folder below as
+  a collection.
+- Left out: hidden folders, `node_modules`, `vendor`, themes, output, tests, `archetypes`, layouts; README,
+  LICENSE, CHANGELOG and their like; `_index.md`, which is a section and no article.
+- `.adoc`, `.org`, `.rst`, `.Rmd` in such a folder, and folders most of whose samples cannot be read, are named as not editable.
+- At most 12 collections and 10 files of data. Names that sound like a blog come first, then the larger
+  ones, files of data last and not ticked. A folder with `.md` and `.mdx` is two collections, since one has one extension.
+
+**What is said of a field**, from up to 8 samples a folder, spread over its files:
+
+| In the samples                         | In `.pages.yml`                                                                       |
+| -------------------------------------- | ------------------------------------------------------------------------------------- |
+| texts; texts and numbers               | `string`; `text` with line ends, over 100 characters or called description or summary |
+| dates of digits                        | `date` with their form (`format`, `time`), the most frequent one                      |
+| the address of a picture the media has | `image`                                                                               |
+| true and false, numbers                | `boolean`, `number`                                                                   |
+| a list of one kind                     | the same with `list: true`                                                            |
+| a group, a list of groups              | `object` with its `fields`; lists of groups not in TOML                               |
+| the same `layout` or `type` in all     | hidden, with that `default`, so that a new article has it                             |
+| the text below                         | `rich-text`; `code` in HTML, and in MDX with imports, components or braces            |
+| anything else, or only empty values    | not named: it stays as it is, and the details say so                                  |
+
+`required` only when each of three or more samples has it. `settings.content.merge: true` goes with it: Pages CMS
+would otherwise take out the keys that are not named. `{{ }}` and `{% %}` are named in `options.preserve` for its editor.
+
+**Media**: the pictures the samples name are looked for among the files; the pair of folder and address that most
+of them have is `input` and `output` (`src/assets` and `../../assets` too). Without any, a folder such as `images` in
+`public`, `static` or the root.
+
+**The names of new files** follow most of the old ones: a date before the name, a folder with `index.md`, folders
+of years and months, or the name alone.
+
+A tree GitHub cuts short is refused as everywhere (`too-many`).
+
+**Tried on 2026-12-31** with the public archives of 16 websites: see the list in the test `detect.test.ts` for the forms
+they brought. Each article was read and written back the same, and with one field changed only its line differed.
 
 ## Tests
 
@@ -350,6 +428,30 @@ It has no deletion, rename or upload yet. No MCP tool: that list is at its cap.
 - `a field left or made empty is not written, one the file has empty stays`
 - `a new entry starts with the defaults and today`
 - `a new file has its keys in the order of the configuration`
+
+- `the file says how its front matter is written`
+- `front matter this app does not write is refused`
+
+`toml-edit.test.ts`:
+
+- `a value that changes changes its own text alone`
+- `a new key goes behind its neighbours, and one taken away takes its line`
+- `a list keeps the text of its other items`
+- `a date and a text keep their kind`
+- `what has no place is refused`
+
+`detect.test.ts`:
+
+- `an Astro blog, with its pictures beside the source`
+- `a Hugo site with TOML and YAML front matter, sections and bundles`
+- `a Jekyll site: dated names, drafts, folders of years, data`
+- `any folder with two articles, and none of the others`
+- `fields get the type all samples agree on`
+- `MDX with components and HTML are edited as text`
+- `what cannot be edited is named with the reason`
+- `the media folder is found from the addresses in the articles`
+- `one request for at most 40 texts`
+- `the file is read back without a problem, and has the chosen names`
 
 `rich-text.test.ts`:
 
@@ -417,6 +519,7 @@ It has no deletion, rename or upload yet. No MCP tool: that list is at its cap.
 - `the desktop app saves through its main process, and the page never gets the token`
 - `a person agrees to the first save to a repository, once until the app closes`
 - `a conflict reaches the page with the text that is there`
+- `a new .pages.yml is saved, and one that is there is never written over`
 - `what the page may not ask is refused, and offline nothing leaves`
 - `a call that waits to try again sends nothing once the network is switched off` (and once `the token is forgotten`)
 - `a website that was open asks for a token after Forget token, and goes on with another one`
@@ -431,6 +534,7 @@ served`.
 - `--dry-run shows the file and commits nothing`
 - `what cannot be written is refused, and nothing is committed`
 - `a repository without .pages.yml, and no token, are named`
+- `init shows what it found, writes it once, and never over a .pages.yml`
 
 `apps/web/tests/components/content-list.test.ts` and `content-entry.test.ts`, the page over the fake GitHub:
 
@@ -445,6 +549,9 @@ served`.
 - `a draft opens again, and Discard brings the file back`
 - `a single file opens at once, and one with a mistake is mended as text`
 - `each language has its tab, and a new version starts from the default one`
+- `a website without .pages.yml shows what was found, and the choice is one commit`
+- `a .pages.yml another person made meanwhile is opened, not written over`
+- `a website without articles says what is looked for`
 - `“Create it” says that GitHub could not be reached`
 - `what is typed or added while a save runs stays, and is what the next one saves`
 - `a save ends the same when the entry was left, or opened again, meanwhile`
@@ -482,3 +589,4 @@ served`.
 
 - `an article is written with a picture and saved as one commit`
 - `the content manager works with the keyboard and at phone width`
+- `a website without .pages.yml opens with what was found`

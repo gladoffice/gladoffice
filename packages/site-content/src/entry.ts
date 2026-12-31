@@ -4,6 +4,7 @@
 import type { Collection, Field, SingleFile } from './config'
 import { isData, same, type Data } from './data'
 import { dateFormat, writeDate } from './dates'
+import { editToml, readToml } from './toml-edit'
 import { DataError, editData, readData } from './yaml-edit'
 
 export { DataError } from './yaml-edit'
@@ -15,21 +16,32 @@ export const BODY = 'body'
 
 type Shape = Pick<Collection | SingleFile, 'format' | 'fields'>
 
-/** `open`, front matter, `close` (with the blank lines after it), body */
+const YAML = { mark: '---', read: (text: string) => readData(text), edit: editData }
+const TOML = { mark: '+++', read: readToml, edit: editToml }
+
+/** `open`, front matter, `close` (with the blank lines after it), body; the file says which kind it is */
 function parts(text: string) {
-  const [all, open, front = '', close] =
-    /^(\ufeff?---[ \t]*\r?\n)(?:([^]*?\n))??(---[ \t]*(?:\r?\n(?:[ \t]*\r?\n)*|$))/.exec(text) ?? []
+  // JavaScript or JSON (Eleventy, Hugo): anything written above it would break the file
+  if (/^\ufeff?(?:---[ \t]*\w+[ \t]*\r?\n|\{\s*"[^"\n]*"\s*:)/.test(text))
+    throw new DataError('This kind of front matter is not known here.')
+  const [all, open, mark, front = '', close] =
+    /^(\ufeff?(---|\+\+\+)[ \t]*\r?\n)(?:([^]*?\n))??(\2[ \t]*(?:\r?\n(?:[ \t]*\r?\n)*|$))/.exec(
+      text,
+    ) ?? []
   return all === undefined || open === undefined || close === undefined
     ? undefined
-    : { open, front, close, body: text.slice(all.length) }
+    : { open, front, close, body: text.slice(all.length), kind: mark === '+++' ? TOML : YAML }
 }
+
+const isFrontMatter = (format: Shape['format']) =>
+  format === 'front-matter' || format === 'toml-front-matter'
 
 /** The values of a file; one that cannot be read is a `DataError`. */
 export function readEntry(text: string, { format }: Shape): unknown {
   if (format === 'json' || format === 'yaml') return readData(text, format === 'json') ?? {}
-  if (format !== 'front-matter') return { [BODY]: text }
+  if (!isFrontMatter(format)) return { [BODY]: text }
   const cut = parts(text)
-  const values = cut ? (readData(cut.front) ?? {}) : {}
+  const values = cut ? (cut.kind.read(cut.front) ?? {}) : {}
   if (!isData(values)) throw new DataError('The front matter holds no keys.')
   return { ...values, [BODY]: cut ? cut.body : text }
 }
@@ -89,14 +101,15 @@ export function writeEntry(text: string, values: unknown, { format, fields }: Sh
     // a text that begins as front matter does needs one above it, though an empty one
     if (!Object.keys(front).length && !parts(kept)) return kept
     const eol = /\r?\n/.exec(text)?.[0] ?? '\n'
-    const made = `---\n${editData('', front, { isDate })}---\n${kept && '\n'}`
+    const { mark, edit } = format === 'toml-front-matter' ? TOML : YAML
+    const made = `${mark}\n${edit('', front, { isDate })}${mark}\n${kept && '\n'}`
     return made.replace(/\n/g, eol) + kept
   }
-  const { open, close } = cut
+  const { open, close, kind } = cut
   // the text below hides such a key of the front matter
-  const hidden = readData(cut.front)
+  const hidden = kind.read(cut.front)
   if (isData(hidden) && Object.hasOwn(hidden, BODY)) front[BODY] = hidden[BODY]
-  const written = editData(cut.front, front, { isDate })
+  const written = kind.edit(cut.front, front, { isDate })
   const own = withLineEnds(body, cut.body)
   // the first text of a file that had none, after one blank line
   const eol = open.endsWith('\r\n') ? '\r\n' : '\n'
