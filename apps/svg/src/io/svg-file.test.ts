@@ -35,7 +35,8 @@ function animated(project: Project): Project {
 
 describe('SVG file format', () => {
   it('a drawing copied out of a web page, without its namespace, opens with its shapes', () => {
-    const text = '<!-- logo --><svg width="8" height="8"><rect width="8" height="4"/></svg>'
+    const text =
+      '<!-- an inline <svg> --><svg width="8" height="8"><rect width="8" height="4"/></svg>'
     const { project, warnings } = readSvgFile(text, 'logo.svg')
     expect(Object.values(project.nodes).map((node) => node.type)).toEqual(['rect'])
     expect(warnings).toEqual([])

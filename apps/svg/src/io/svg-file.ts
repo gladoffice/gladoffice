@@ -165,7 +165,13 @@ function parse(text: string): Document | null {
   // HTML needs no namespace on an inline <svg>, so a drawing copied from a page has none, and
   // none of its elements would be a shape
   if (root.localName === 'svg' && !root.namespaceURI)
-    document = read(text.replace(/<svg(?=[\s/>])/, `$& xmlns="${SVG_NAMESPACE}"`))
+    document = read(
+      // a comment before the drawing may name the tag too
+      text.replace(
+        /^(?:\s|<!--[^]*?-->|<\?[^]*?\?>|<!DOCTYPE[^>]*>)*<svg(?=[\s/>])/i,
+        `$& xmlns="${SVG_NAMESPACE}"`,
+      ),
+    )
   return document.querySelector('parsererror') ? null : document
 }
 
