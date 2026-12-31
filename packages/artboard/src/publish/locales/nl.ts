@@ -2,84 +2,86 @@
 import type { en } from './en'
 
 export default {
-  'Site name': 'Site name',
-  'API token': 'API token',
+  'Site name': 'Sitenaam',
+  'API token': 'API-token',
   'It needs these permissions: Workers Scripts, Edit, and Account Settings, Read.':
-    'It needs these permissions: Workers Scripts, Edit, and Account Settings, Read.',
-  'Create a token': 'Create a token',
-  'Anyone on the internet can open the site.': 'Anyone on the internet can open the site.',
-  Publish: 'Publish',
-  'Publishing…': 'Publishing…',
-  'Preparing the files…': 'Preparing the files…',
-  '{done} of {total} files sent': '{done} of {total} files sent',
-  'Forget token': 'Forget token',
-  'Your website is online.': 'Your website is online.',
-  'A new address can take a minute to answer.': 'A new address can take a minute to answer.',
-  Open: 'Open',
+    'Het heeft deze machtigingen nodig: Workers Scripts, Edit, en Account Settings, Read.',
+  'Create a token': 'Een token maken',
+  'Anyone on the internet can open the site.': 'Iedereen op internet kan de site openen.',
+  Publish: 'Publiceren',
+  'Publishing…': 'Publiceren…',
+  'Preparing the files…': 'Bestanden voorbereiden…',
+  '{done} of {total} files sent': '{done} van {total} bestanden verzonden',
+  'Forget token': 'Token vergeten',
+  'Your website is online.': 'Je website staat online.',
+  'A new address can take a minute to answer.':
+    'Het kan een minuut duren voordat een nieuw adres reageert.',
+  Open: 'Openen',
   'The system keychain is not available: the token is kept until you close GladOffice.':
-    'The system keychain is not available: the token is kept until you close GladOffice.',
+    'De sleutelhanger van het systeem is niet beschikbaar: het token blijft bewaard tot je GladOffice sluit.',
   'Use small letters, digits and hyphens for the name, with no hyphen at the ends.':
-    'Use small letters, digits and hyphens for the name, with no hyphen at the ends.',
-  'Cloudflare did not accept the token.': 'Cloudflare did not accept the token.',
-  'The token lacks a permission.': 'The token lacks a permission.',
+    'Gebruik voor de naam kleine letters, cijfers en koppeltekens, zonder koppelteken aan het begin of einde.',
+  'Cloudflare did not accept the token.': 'Cloudflare heeft het token niet geaccepteerd.',
+  'The token lacks a permission.': 'Het token mist een machtiging.',
   'The token reaches several accounts. Create one for a single account.':
-    'The token reaches several accounts. Create one for a single account.',
+    'Het token geeft toegang tot meerdere accounts. Maak er een voor één account.',
   'Your Cloudflare account has no workers.dev address yet. Open Workers & Pages in its dashboard once, then try again.':
-    'Your Cloudflare account has no workers.dev address yet. Open Workers & Pages in its dashboard once, then try again.',
+    'Je Cloudflare-account heeft nog geen workers.dev-adres. Open één keer Workers & Pages in het dashboard en probeer het dan opnieuw.',
   'Your account already has a Worker with this name, and this document did not publish it. Choose another name.':
-    'Your account already has a Worker with this name, and this document did not publish it. Choose another name.',
-  'Cloudflare takes files of up to 25 MB: {file}': 'Cloudflare takes files of up to 25 MB: {file}',
-  'The website has more than 20,000 files.': 'The website has more than 20,000 files.',
-  'Cloudflare is busy. Try again later.': 'Cloudflare is busy. Try again later.',
+    'Je account heeft al een Worker met deze naam die niet door dit document is gepubliceerd. Kies een andere naam.',
+  'Cloudflare takes files of up to 25 MB: {file}':
+    'Cloudflare accepteert bestanden tot 25 MB: {file}',
+  'The website has more than 20,000 files.': 'De website heeft meer dan 20.000 bestanden.',
+  'Cloudflare is busy. Try again later.': 'Cloudflare is bezet. Probeer het later opnieuw.',
   'Cloudflare could not be reached. Check your connection.':
-    'Cloudflare could not be reached. Check your connection.',
-  'Publishing failed: {error}': 'Publishing failed: {error}',
+    'Cloudflare is niet bereikbaar. Controleer je verbinding.',
+  'Publishing failed: {error}': 'Publiceren mislukt: {error}',
   'Give it only this repository, with the permissions Contents and Workflows, Read and write.':
-    'Give it only this repository, with the permissions Contents and Workflows, Read and write.',
+    'Geef het alleen toegang tot deze repository, met de machtigingen Contents en Workflows, Read and write.',
   'Give it only this repository, with the permission Contents, Read and write.':
-    'Give it only this repository, with the permission Contents, Read and write.',
-  'Write the repository as owner/name.': 'Write the repository as owner/name.',
+    'Geef het alleen toegang tot deze repository, met de machtiging Contents, Read and write.',
+  'Write the repository as owner/name.': 'Schrijf de repository als owner/name.',
   'The repository has no such branch. Leave the field empty for its default branch.':
-    'The repository has no such branch. Leave the field empty for its default branch.',
+    'De repository heeft deze branch niet. Laat het veld leeg voor de standaardbranch.',
   'Use letters, digits, dots, hyphens and slashes for the folder.':
-    'Use letters, digits, dots, hyphens and slashes for the folder.',
-  'GitHub did not accept the token.': 'GitHub did not accept the token.',
+    'Gebruik voor de map letters, cijfers, punten, koppeltekens en schuine strepen.',
+  'GitHub did not accept the token.': 'GitHub heeft het token niet geaccepteerd.',
   'GitHub does not show this repository to the token. Check its name and the token.':
-    'GitHub does not show this repository to the token. Check its name and the token.',
+    'GitHub toont deze repository niet aan het token. Controleer de naam en het token.',
   'The branch is protected. Choose another branch.':
-    'The branch is protected. Choose another branch.',
+    'De branch is beveiligd. Kies een andere branch.',
   'The repository has files that are not from this website ({file}), and nothing was changed. Choose another repository or a new folder in it.':
-    'The repository has files that are not from this website ({file}), and nothing was changed. Choose another repository or a new folder in it.',
+    'De repository bevat bestanden die niet van deze website zijn ({file}), en er is niets gewijzigd. Kies een andere repository of een nieuwe map daarin.',
   'The website of another document is here. Choose another repository or a new folder in it.':
-    'The website of another document is here. Choose another repository or a new folder in it.',
-  'GitHub takes files of up to 100 MB: {file}': 'GitHub takes files of up to 100 MB: {file}',
-  'The repository has too many files.': 'The repository has too many files.',
+    'Hier staat de website van een ander document. Kies een andere repository of een nieuwe map daarin.',
+  'GitHub takes files of up to 100 MB: {file}': 'GitHub accepteert bestanden tot 100 MB: {file}',
+  'The repository has too many files.': 'De repository bevat te veel bestanden.',
   'GitHub is busy or asks for a pause. Try again later.':
-    'GitHub is busy or asks for a pause. Try again later.',
+    'GitHub is bezet of vraagt om een pauze. Probeer het later opnieuw.',
   'GitHub could not be reached. Check your connection.':
-    'GitHub could not be reached. Check your connection.',
-  'The website is in your GitHub repository.': 'The website is in your GitHub repository.',
+    'GitHub is niet bereikbaar. Controleer je verbinding.',
+  'The website is in your GitHub repository.': 'De website staat in je GitHub-repository.',
   'The repository already has this version of the website.':
-    'The repository already has this version of the website.',
+    'De repository heeft deze versie van de website al.',
   Repository: 'Repository',
-  'GitHub token': 'GitHub token',
+  'GitHub token': 'GitHub-token',
   'Remember the token in this browser, unencrypted':
-    'Remember the token in this browser, unencrypted',
-  Options: 'Options',
+    'Token onversleuteld in deze browser onthouden',
+  Options: 'Opties',
   Branch: 'Branch',
-  'Default branch': 'Default branch',
-  'Folder in the repository': 'Folder in the repository',
-  'Publish as an Astro project': 'Publish as an Astro project',
-  'Publish with GitHub Actions': 'Publish with GitHub Actions',
+  'Default branch': 'Standaardbranch',
+  'Folder in the repository': 'Map in de repository',
+  'Publish as an Astro project': 'Publiceren als Astro-project',
+  'Publish with GitHub Actions': 'Publiceren met GitHub Actions',
   'Everyone can see the files of a public repository.':
-    'Everyone can see the files of a public repository.',
+    'Iedereen kan de bestanden van een openbare repository zien.',
   'Only once: add the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to the repository, then run the workflow again. After that every Publish updates the website.':
-    'Only once: add the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to the repository, then run the workflow again. After that every Publish updates the website.',
-  'Add the secrets': 'Add the secrets',
+    'Eenmalig: voeg de secrets CLOUDFLARE_API_TOKEN en CLOUDFLARE_ACCOUNT_ID toe aan de repository en voer de workflow opnieuw uit. Daarna werkt elke publicatie de website bij.',
+  'Add the secrets': 'Secrets toevoegen',
   'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.':
-    'Only once: in Cloudflare, create an application from this repository. After that every Publish updates the website.',
-  'How to connect the repository': 'How to connect the repository',
-  'Project name': 'Project name',
-  'Build command': 'Build command',
-  'Root directory': 'Root directory',
+    'Eenmalig: maak in Cloudflare een applicatie op basis van deze repository. Daarna werkt elke publicatie de website bij.',
+  'How to connect the repository': 'De repository koppelen',
+  'Project name': 'Projectnaam',
+  'Build command': 'Build-opdracht',
+  'Root directory': 'Hoofdmap',
 } satisfies Record<keyof typeof en, string>

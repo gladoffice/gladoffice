@@ -14,9 +14,9 @@
   "pageStopped": "GladOffice가 여러 번 작동을 멈췄습니다. 다시 열어 보시겠습니까?",
   "tryAgain": "다시 시도",
   "close": "닫기",
-  "publishTitle": "Publish this website?",
-  "publishLead": "GladOffice will put this website on the internet, in your Cloudflare account, where anyone can open it. Its name there:",
-  "publishGithubLead": "GladOffice will put this website in your GitHub repository, from which it can reach the internet, where anyone can open it. Files of the website published there before are replaced. The repository:",
-  "publishReplaces": "It takes the place of the website you published under this name before.",
-  "publishAllow": "Publish"
+  "publishTitle": "이 웹사이트를 게시하시겠습니까?",
+  "publishLead": "GladOffice가 이 웹사이트를 사용자의 Cloudflare 계정을 통해 인터넷에 게시하며, 누구나 열 수 있게 됩니다. 계정 내 이름:",
+  "publishGithubLead": "GladOffice가 이 웹사이트를 사용자의 GitHub 리포지토리에 저장합니다. 여기에서 인터넷에 게시될 수 있으며 누구나 열 수 있게 됩니다. 이전에 그곳에 게시한 웹사이트의 파일은 대체됩니다. 리포지토리:",
+  "publishReplaces": "이전에 이 이름으로 게시한 웹사이트를 대체합니다.",
+  "publishAllow": "게시"
 }

@@ -2112,9 +2112,9 @@ export default {
   'Remotion project (.zip)': 'פרויקט Remotion (.zip)',
   'React code to render with Remotion': 'קוד React לעיבוד עם Remotion',
   // ── a website published to Cloudflare (docs/spec/publish-site.md)
-  'Publish…': 'Publish…',
+  'Publish…': 'פרסום…',
   'The desktop app can publish the website straight to Cloudflare.':
-    'The desktop app can publish the website straight to Cloudflare.',
+    'אפליקציית שולחן העבודה יכולה לפרסם את האתר ישירות ב-Cloudflare.',
   'Astro project (.zip)': 'פרויקט Astro (.zip)',
   'Website code to build with Astro': 'קוד האתר לבנייה באמצעות Astro',
   'Exported. Some motion is left out: {elements}': 'הייצוא הושלם. חלק מהתנועות הושמטו: {elements}',

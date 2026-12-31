@@ -14,9 +14,9 @@
   "pageStopped": "GladOffice beberapa kali berhenti berfungsi. Coba buka lagi?",
   "tryAgain": "Coba lagi",
   "close": "Tutup",
-  "publishTitle": "Publish this website?",
-  "publishLead": "GladOffice will put this website on the internet, in your Cloudflare account, where anyone can open it. Its name there:",
-  "publishGithubLead": "GladOffice will put this website in your GitHub repository, from which it can reach the internet, where anyone can open it. Files of the website published there before are replaced. The repository:",
-  "publishReplaces": "It takes the place of the website you published under this name before.",
-  "publishAllow": "Publish"
+  "publishTitle": "Publikasikan situs web ini?",
+  "publishLead": "GladOffice akan menempatkan situs web ini di internet, di akun Cloudflare Anda, sehingga siapa pun dapat membukanya. Namanya di sana:",
+  "publishGithubLead": "GladOffice akan menempatkan situs web ini di repositori GitHub Anda, yang darinya situs dapat tayang di internet, tempat siapa pun dapat membukanya. File situs web yang sebelumnya dipublikasikan di sana akan diganti. Repositori:",
+  "publishReplaces": "Situs web ini akan menggantikan situs web yang sebelumnya Anda publikasikan dengan nama ini.",
+  "publishAllow": "Publikasikan"
 }

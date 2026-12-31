@@ -2181,9 +2181,9 @@ export default {
   'Remotion project (.zip)': 'Projeto Remotion (.zip)',
   'React code to render with Remotion': 'Código React para renderizar com o Remotion',
   // ── a website published to Cloudflare (docs/spec/publish-site.md)
-  'Publish…': 'Publish…',
+  'Publish…': 'Publicar…',
   'The desktop app can publish the website straight to Cloudflare.':
-    'The desktop app can publish the website straight to Cloudflare.',
+    'O app para desktop pode publicar o site diretamente no Cloudflare.',
   'Astro project (.zip)': 'Projeto Astro (.zip)',
   'Website code to build with Astro': 'Código do site para compilar com o Astro',
   'Exported. Some motion is left out: {elements}':

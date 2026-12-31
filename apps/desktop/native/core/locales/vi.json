@@ -14,9 +14,9 @@
   "pageStopped": "GladOffice đã nhiều lần ngừng hoạt động. Bạn muốn thử mở lại không?",
   "tryAgain": "Thử lại",
   "close": "Đóng",
-  "publishTitle": "Publish this website?",
-  "publishLead": "GladOffice will put this website on the internet, in your Cloudflare account, where anyone can open it. Its name there:",
-  "publishGithubLead": "GladOffice will put this website in your GitHub repository, from which it can reach the internet, where anyone can open it. Files of the website published there before are replaced. The repository:",
-  "publishReplaces": "It takes the place of the website you published under this name before.",
-  "publishAllow": "Publish"
+  "publishTitle": "Xuất bản trang web này?",
+  "publishLead": "GladOffice sẽ đưa trang web này lên internet, trong tài khoản Cloudflare của bạn, nơi bất kỳ ai cũng mở được. Tên trang web ở đó:",
+  "publishGithubLead": "GladOffice sẽ đưa trang web này vào kho lưu trữ GitHub của bạn, từ đó nó có thể lên internet và bất kỳ ai cũng mở được. Các tệp của trang web đã xuất bản ở đó trước đây sẽ bị thay thế. Kho lưu trữ:",
+  "publishReplaces": "Trang web này sẽ thay thế trang web bạn đã xuất bản dưới tên này trước đây.",
+  "publishAllow": "Xuất bản"
 }

@@ -2173,9 +2173,9 @@ export default {
   'Remotion project (.zip)': 'Proyek Remotion (.zip)',
   'React code to render with Remotion': 'Kode React untuk dirender dengan Remotion',
   // ── a website published to Cloudflare (docs/spec/publish-site.md)
-  'Publish…': 'Publish…',
+  'Publish…': 'Publikasikan…',
   'The desktop app can publish the website straight to Cloudflare.':
-    'The desktop app can publish the website straight to Cloudflare.',
+    'Aplikasi desktop dapat memublikasikan situs web langsung ke Cloudflare.',
   'Astro project (.zip)': 'Proyek Astro (.zip)',
   'Website code to build with Astro': 'Kode sumber situs untuk dibangun dengan Astro',
   'Exported. Some motion is left out: {elements}':

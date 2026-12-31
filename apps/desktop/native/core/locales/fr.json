@@ -14,9 +14,9 @@
   "pageStopped": "GladOffice a cessé de fonctionner à plusieurs reprises. Voulez-vous essayer de le rouvrir ?",
   "tryAgain": "Réessayer",
   "close": "Fermer",
-  "publishTitle": "Publish this website?",
-  "publishLead": "GladOffice will put this website on the internet, in your Cloudflare account, where anyone can open it. Its name there:",
-  "publishGithubLead": "GladOffice will put this website in your GitHub repository, from which it can reach the internet, where anyone can open it. Files of the website published there before are replaced. The repository:",
-  "publishReplaces": "It takes the place of the website you published under this name before.",
-  "publishAllow": "Publish"
+  "publishTitle": "Publier ce site web ?",
+  "publishLead": "GladOffice va mettre ce site web en ligne, dans votre compte Cloudflare, où n’importe qui pourra l’ouvrir. Son nom sur Cloudflare :",
+  "publishGithubLead": "GladOffice va placer ce site web dans votre dépôt GitHub, d’où il peut être mis en ligne et ouvert par n’importe qui. Les fichiers du site web publié là auparavant sont remplacés. Le dépôt :",
+  "publishReplaces": "Il remplace le site web que vous avez publié auparavant sous ce nom.",
+  "publishAllow": "Publier"
 }

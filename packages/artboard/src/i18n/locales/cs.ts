@@ -2160,9 +2160,9 @@ export default {
   'Remotion project (.zip)': 'Projekt Remotion (.zip)',
   'React code to render with Remotion': 'Kód React k vykreslení pomocí Remotion',
   // ── a website published to Cloudflare (docs/spec/publish-site.md)
-  'Publish…': 'Publish…',
+  'Publish…': 'Publikovat…',
   'The desktop app can publish the website straight to Cloudflare.':
-    'The desktop app can publish the website straight to Cloudflare.',
+    'Desktopová aplikace umí web publikovat přímo na Cloudflare.',
   'Astro project (.zip)': 'Projekt Astro (.zip)',
   'Website code to build with Astro': 'Kód webu pro sestavení pomocí Astro',
   'Exported. Some motion is left out: {elements}':
