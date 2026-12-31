@@ -39,6 +39,7 @@
   import { keepInk } from '../show/keep-ink'
   import InkLayer from '../show/InkLayer.svelte'
   import ShowGrid from '../show/ShowGrid.svelte'
+  import TalkCamera from '../show/TalkCamera.svelte'
   import TalkMark from '../show/TalkMark.svelte'
   import { ShowTools, showMove } from '../show/tools.svelte'
   import { ShowWheel } from '../show/wheel'
@@ -147,6 +148,9 @@
   $effect(() => () => sounds.close())
   // a talk being recorded hears what the show does (design-slide-tools.md, Record a talk)
   $effect(() => ui.talk?.screen(ended ? 'black' : tools.screen))
+  $effect(() => {
+    if (ui.talk?.over) untrack(exit)
+  })
   $effect(keepAwake)
   // the page shown and the next are readied in idle time, not the whole deck at the start
   // (docs/spec/sound-effects.md, Ready before they play)
@@ -675,7 +679,10 @@
     </div>
   {/if}
 
-  {#if ui.talk}<div class="talk"><TalkMark talk={ui.talk} /></div>{/if}
+  {#if ui.talk}
+    <TalkCamera talk={ui.talk} />
+    <div class="talk"><TalkMark talk={ui.talk} /></div>
+  {/if}
 
   {#if ended}
     <!-- PowerPoint's end of the show: black, one more click or key to leave -->

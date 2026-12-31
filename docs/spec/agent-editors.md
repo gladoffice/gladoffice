@@ -1550,10 +1550,11 @@ imported numbered paragraph reads with`, `design read tells autofit resize from 
     `applyHeaderFooter` (the dialog; unset fields keep what each slide shows:
     `applyHeaderFooter leaves the unset boxes of each slide when the title slide has none`),
     `addSection`, `renameSection`, `removeSection`, `moveSection`, `setShowSettings`
-    (a deck's Set Up Slide Show: `loop`, Loop until Esc; unset fields keep the setting;
+    (a deck's Set Up Slide Show: `loop`, Loop until Esc, and `camera`, how a recorded talk's camera
+    picture is shown; unset fields keep the setting;
     a design, website or video is refused; owner request, 2026-12-03,
     editors/design-slide-tools.md, Present button and its menu), `removeRecording` (a deck's
-    recorded talk; same spec, Record a talk).
+    recorded talk, or with `only: "camera"` its camera picture; same spec, Record a talk).
   - `design_read` shows what these change: each page's transition, advance timing,
     background picture and animation play order (`animationSteps`, the steps
     `reorderAnimation` counts), each element's animations, effects, picture fill,
