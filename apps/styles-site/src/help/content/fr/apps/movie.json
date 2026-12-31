@@ -106,7 +106,7 @@
     },
     {
       "q": "Que télécharge la narration à partir de texte et quelles langues parle-t-elle ?",
-      "a": "Elle lit le chinois et l’anglais et prononce à l’anglaise les mots anglais d’un texte chinois. À la première utilisation, la boîte de dialogue annonce un téléchargement d’environ 60 Mo depuis le site de GladOffice : le modèle vocal et ses données de prononciation. Le navigateur conserve les fichiers. Chaque voix supplémentaire ajoute environ 0,5 Mo. La **Voix robotique**, dernière de la liste, sonne comme une machine et ne nécessite aucun téléchargement.Tout s’exécute sur votre appareil, sans assistant IA ni clé de fournisseur."
+      "a": "Elle lit le chinois et l’anglais et prononce à l’anglaise les mots anglais d’un texte chinois. À la première utilisation, la boîte de dialogue annonce un téléchargement d’environ 60 Mo depuis le site de GladOffice : le modèle vocal et ses données de prononciation. Le navigateur conserve les fichiers. Chaque voix supplémentaire ajoute environ 0,5 Mo. La **Voix robotique**, dernière de la liste, a un son de machine et ne nécessite aucun téléchargement.Tout s’exécute sur votre appareil, sans assistant IA ni clé de fournisseur."
     }
   ],
   "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]
