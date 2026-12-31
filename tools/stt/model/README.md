@@ -86,6 +86,7 @@ committed.
 | ----- | -------------- | -------------- | ---------- | ------------------------------------- |
 | base  | 26.3 MB        | 75.8 MB        | 67.7 MB    | 70.0 MB                               |
 | small | 106.4 MB       | 180.1 MB       | 189.0 MB   | 191.3 MB                              |
+| turbo | 657.9 MB       | 225.6 MB       | 535.7 MB   | 538.0 MB                              |
 
 A first use in a browser also downloads the WebAssembly runtime when nothing else has (14.8 MB,
 3.8 MB with gzip).
@@ -113,3 +114,23 @@ silence, Chinese, 3 s silence, English; our own TTS voice), three runs after the
   colours lead by about a tenth of a second. Calibrate on real recordings in batch 2.
 - Not measured in batch 1: Chromium WebAssembly and WebGPU (no browser runs on the shared
   machine), native CPU and CUDA (the native branch's app is not built in this batch), turbo.
+
+## Measured (2026-12-31, real speech, 4 threads)
+
+Common Voice recordings (CC0), 60 a language, the language given. Errors are words, in Chinese
+characters, after case and punctuation are taken out. Turbo ran in the desktop app's addon, base
+and small in WebAssembly, Cohere Transcribe 2 Nano (Apache-2.0, 450M parameters) from its maker's
+float32 weights in PyTorch. Any of them may have seen Common Voice in training.
+
+|                                                        | base        | small       | turbo       | Nano       |
+| ------------------------------------------------------ | ----------- | ----------- | ----------- | ---------- |
+| English, errors                                        | 30.6 %      | 19.5 %      | 11.9 %      | 12.3 %     |
+| Chinese, errors                                        | 30.3 %      | 20.3 %      | 14.1 %      | 8.4 %      |
+| German, errors                                         | 29.6 %      | 13.8 %      | 4.2 %       | 2.5 %      |
+| seconds a phrase (median of 12, load 12–14)            | 3.0         | 7.7         | 6.4         | 0.9        |
+| the same in Electron (load about 15)                   | 1.6         | 5.8         | 4.2         |            |
+| word starts early, English and Chinese (our TTS voice) | 137, 140 ms | 126, 133 ms | 128, 155 ms | 71, 103 ms |
+
+Turbo's first phrase takes about 15 s, its opening included. An hour of a public-domain reading took
+29 minutes. Nano knows 14 languages, seven fewer than the interface; its int8 graphs do not exist
+yet, so its errors and speed after quantisation are not known.

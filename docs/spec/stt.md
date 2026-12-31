@@ -296,14 +296,13 @@ speech and Dictate (decision 2026-12-31). Size budget: 200 source lines beside t
   transcript names it (`instead`), and Video, Audio and Dictate say so with their result. With none
   here the work stops with the usual message (decision 2026-12-31): a download is never started
   that was not shown. A model that failed is not offered or tried again in that visit.
-- **Memory.** It is offered and run with 6 GB free. By calculation, opening the encoder (645 MB, 430 MB
-  gzipped) holds at once its pieces and their join (0.9 GB), the file (0.65), the message to the
-  compute process (0.65), the addon's copy (0.65), the parsed graph (0.65) and the runtime's
-  weights (0.65 or more): about 4.5 GB. To be measured in the app, renderer and compute process
-  together, before the model is uploaded.
+- **Memory.** It is offered and run with 5 GB free. Measured in Electron with the page, the worker and
+  the compute process: 3.2 GB together at the highest sample, and 4.8 GB if every process had its own
+  highest at once; 2.0 GB while it waits. An hour of sound rose from 2.5 to 2.7 GB in one process.
 - **A short phrase** is encoded once with Auto too: the window the language is found in is not encoded
-  again when it is the first. Dictate offers this model only if its seconds per phrase, still to be
-  measured, allow it.
+  again when it is the first. A phrase takes no longer than with small, so Dictate offers it too.
+- **Why this model** (measured 2026-12-31, `tools/stt/model/README.md`): on real speech in English,
+  Chinese and German it makes a third to two thirds fewer errors than small, in about the same time.
 - **The desktop app alone.** The in-app agent's `transcribeCaptions`, the CLI and MCP keep base and small:
   the CLI runs in WebAssembly, where this model is too slow, and downloads nothing.
 
