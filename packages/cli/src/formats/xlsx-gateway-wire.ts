@@ -432,6 +432,7 @@ export function carryAnnotations(
       return put && { sheet: dest, ...put }
     }
     const copied = (own: { row: number; column: number }) => {
+      if (op.op !== 'copyRange') return null
       const offset = copySourceOffset(op, own.row - from.startRow, own.column - from.startColumn)
       return after(to.startRow + offset.row, to.startColumn + offset.column)
     }
