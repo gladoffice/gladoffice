@@ -2,7 +2,10 @@
 // The contract between the Svelte chrome and the React controller (App.tsx): the
 // controller publishes a snapshot of what the chrome echoes and implements the
 // actions the chrome runs. Neither side imports the other's framework.
+import type { TranslateHost } from '@gladoffice/ai-web/translate-document'
+import type { Lang } from '@gladoffice/i18n'
 import type { SheetFinding } from '@gladoffice/sheets-core/accessibility'
+import type { CapturedTexts } from '../web/workbook-texts'
 import type { Workbook } from '@univerjs/core'
 import type { IFunctionInfo } from '@univerjs/engine-formula'
 import type { IFindReplaceService } from '@univerjs/find-replace'
@@ -28,7 +31,6 @@ import type {
   SubtotalConfig,
 } from '../renderer/dialog-models'
 import type { HeaderFooterPair } from '../renderer/print-settings'
-import type { TranslateContext } from '../renderer/translate-document'
 import type { GoalSeekResult } from '../renderer/goal-seek'
 import type { CellsChoice, CellsMode } from '../renderer/insert-delete-cells'
 import type {
@@ -210,8 +212,8 @@ export interface ChromeActions {
   definedNameAction(action: DefinedNameAction): string | null
   pivotFields(sourceRange?: string): PivotField[]
   sourceRange(): string
-  /** fetches what the PivotTable, Consolidate, Advanced Filter and Header & Footer dialogs do,
-   * with the dialog */
+  /** fetches what the PivotTable, Consolidate, Advanced Filter, Header & Footer and Translate
+   * document dialogs do, with the dialog */
   loadDialogActions(): Promise<void>
   createPivot(config: OoXmlPivotConfig): string | null
   /// null when the selection is not an editable pivot (the controller says why).
@@ -250,7 +252,7 @@ export interface ChromeActions {
   // ends. An AI's or a batch's export or Save As waits for it (spreadsheet.md, Formats and output).
   fullLoad(): Promise<void>
   /// Review › Translate › Translate document… (docs/spec/translate-document.md)
-  translateContext(): TranslateContext | null
+  translateHost(capture: () => Promise<CapturedTexts>, lang: () => Lang): TranslateHost | null
   focusGrid(): void
   // ---- Find and Replace ----
   findWorkbook(): Workbook | null
