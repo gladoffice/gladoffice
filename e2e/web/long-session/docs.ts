@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect } from '@playwright/test'
 import { repoRoot, type EditorRoot } from '../helpers'
+import { documentLines } from './parts'
 import type { At, Session } from './session'
 
 const WORDS = 'river stone quiet lantern harbour seven maple window 城市 été'.split(' ')
@@ -69,36 +70,5 @@ export const docs: Session = {
       },
     ],
   },
-  shows: (_page, root) =>
-    content(root).evaluate((editor: HTMLElement) => {
-      const lines: string[] = []
-      let block: Element | null = null
-      let look = ''
-      // a line under the text is not inherited: it may be on any element around it
-      const underlined = (at: Element | null, end: Element): boolean =>
-        !!at &&
-        at !== end &&
-        (getComputedStyle(at).textDecorationLine.includes('underline') ||
-          underlined(at.parentElement, end))
-      const walk = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT)
-      while (walk.nextNode()) {
-        const text = walk.currentNode as Text
-        const parent = text.parentElement!
-        // page gaps, list numbers and fields are drawn, not typed
-        if (parent.closest('[contenteditable]') !== editor) continue
-        const style = getComputedStyle(parent)
-        const own = parent.closest('p, h1, h2, h3, h4, h5, h6, td') ?? editor
-        const now = [
-          Number(style.fontWeight) > 500 ? 'b' : '',
-          style.fontStyle === 'italic' ? 'i' : '',
-          underlined(parent, own) ? 'u' : '',
-        ].join('')
-        if (own !== block) lines.push(`\n${own.tagName} ${style.textAlign}: `)
-        if (own !== block || now !== look) lines.push(`[${now}]`)
-        lines.push(text.data)
-        block = own
-        look = now
-      }
-      return lines.join('')
-    }),
+  shows: (_page, root) => content(root).evaluate(documentLines),
 }
