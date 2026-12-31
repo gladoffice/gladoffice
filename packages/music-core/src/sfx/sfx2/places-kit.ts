@@ -420,7 +420,11 @@ export function talker(sr: number, rng: Random, seconds: number, v: Voice): Sign
   return mix(out, shape(sibilant, sr, smooth(hiss, 0.6)), sr, 0, 0.12)
 }
 
-/** `count` talkers at different distances, and the same again further off and duller */
+/**
+ * `count` talkers at different distances, and the same again further off and duller. Each voice
+ * is heard at two places and times: its filters cost far more than the mixing, and among many
+ * no one hears that they share a throat.
+ */
 export function babble(
   sr: number,
   rng: Random,
@@ -429,9 +433,11 @@ export function babble(
   pick: (j: number) => Voice,
 ): Signal {
   const near = buffer(seconds, sr)
-  for (let j = 0; j < count; j++) {
+  for (let j = 0; j < count / 2; j++) {
     const voice = talker(sr, rng, seconds, pick(j))
-    ring(near, voice, sr, seconds * rng.next(), between(rng, 0.3, 1))
+    const at = seconds * rng.next()
+    ring(near, voice, sr, at, between(rng, 0.3, 1))
+    ring(near, voice, sr, at + seconds * between(rng, 0.3, 0.7), between(rng, 0.3, 1))
   }
   const far = buffer(seconds, sr)
   for (const turn of [0.29, 0.53, 0.77]) ring(far, near, sr, seconds * turn)

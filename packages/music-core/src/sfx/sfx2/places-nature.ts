@@ -413,7 +413,7 @@ const water: Sfx1Module[] = [
         sr,
         (t) => 0.7 + 0.6 * sway(t),
       )
-      return blend([dull(depth, sr, 420), 0], [dull(hall(air, sr, 1.1, 1100, 0.3), sr, 1000), -6])
+      return blend([dull(depth, sr, 250), 0], [dull(hall(air, sr, 1.1, 1100, 0.3), sr, 2000), 0])
     },
   ),
 

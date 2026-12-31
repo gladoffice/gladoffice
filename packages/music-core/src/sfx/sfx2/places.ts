@@ -124,7 +124,7 @@ const indoors: Sfx1Module[] = [
     (sr, rng, s) =>
       blend(
         [hall(babble(sr, rng, s, 14, adults(rng, 0.65)), sr, 0.8, 3800, 0.22), 0],
-        [hall(tableware(sr, rng, s, 22), sr, 0.8, 6000, 0.16), -10],
+        [hall(tableware(sr, rng, s, 22), sr, 0.8, 6000, 0.16), -4],
         [
           bed(sr, rng, s, [
             [210, 0.6, 1],
@@ -201,7 +201,7 @@ const indoors: Sfx1Module[] = [
       ring(desk, leaf(sr, rng), sr, 5.1, 0.2)
       return blend(
         [hall(babble(sr, rng, s, 12, children(rng, 0.55)), sr, 0.7, 4200, 0.25), 0],
-        [hall(desk, sr, 0.7, 4200, 0.15), -10],
+        [hall(desk, sr, 0.7, 4200, 0.15), -5],
         [
           bed(sr, rng, s, [
             [190, 0.6, 1],
@@ -335,12 +335,12 @@ const indoors: Sfx1Module[] = [
           bed(sr, rng, s, [
             [160, 0.6, 0.8],
             [620, 0.5, 1],
-            [2300, 0.5, 0.7],
-            [5200, 0.7, 0.3],
+            [2300, 0.5, 0.35],
+            [5200, 0.7, 0.15],
           ]),
           0,
         ],
-        [fans, -11],
+        [fans, -3],
         [
           tone(
             fans.length,
@@ -349,7 +349,7 @@ const indoors: Sfx1Module[] = [
             () => 1,
             [1, 0.5, 0.35, 0.1],
           ),
-          -15,
+          -9,
         ],
       )
     },
@@ -424,7 +424,7 @@ const indoors: Sfx1Module[] = [
       }
       return blend(
         [hall(babble(sr, rng, s, 7, children(rng, 0.45, 1.8, 0.38)), sr, 2.6, 3000, 0.75, 1.9), 0],
-        [hall(water, sr, 2.4, 3400, 0.4, 1.9), -5],
+        [hall(water, sr, 2.4, 3400, 0.4, 1.9), 0],
         [bubbles(sr, rng, s, 28, [2, 8]), -13],
         [
           bed(sr, rng, s, [
@@ -507,8 +507,8 @@ const outdoors: Sfx1Module[] = [
         ring(wares, knock(sr, rng, between(rng, 210, 330), 0.03, WOOD, 0.8), sr, at, 0.5)
       return blend(
         [babble(sr, rng, s, 13, adults(rng, 0.7)), 0],
-        [hall(calls, sr, 0.5, 3500, 0.2), -6],
-        [wares, -14],
+        [hall(calls, sr, 0.5, 3500, 0.2), 0],
+        [wares, -8],
         [walker(sr, rng, s, [3.2, 9, 0.52]), -20],
         [
           bed(sr, rng, s, [
@@ -541,7 +541,7 @@ const outdoors: Sfx1Module[] = [
       return blend(
         [babble(sr, rng, s, 9, children(rng, 0.5)), -3],
         [hall(babble(sr, rng, s, 6, children(rng, 0.35, 2.4, 0.4)), sr, 0.5, 4500, 0.16, 1.5), -2],
-        [toys, -14],
+        [toys, -7],
         [
           bed(sr, rng, s, [
             [260, 0.5, 1],
