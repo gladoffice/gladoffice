@@ -51,7 +51,9 @@ states that lost lines and notes:
 3. **Own heights, not the last answer.** The canvas is measured with the changes the pass before
    made (rows filled up at a cut, floating tables moved, text moved behind them). The slicer takes
    these off (`splitExtra`, `dyAppliedPx`, `carryAppliedPx`) and places a block by what the page
-   holds. A layout that reads its own last answer may swing between two for ever.
+   holds. A layout that reads its own last answer may swing between two for ever. The
+   gaps the canvas draws are hidden while it is measured, those in a split table together with the one
+   that takes the text past them, so a line beside the table is measured beside it.
 4. **One division.** Each part of a floating table that is cut, moved or longer than the text beside
    it is a piece, in columns also. Canvas, preview, print and PDF draw these pieces and divide
    nothing again; the preview leaves out pages it does not show, but never the space
@@ -82,7 +84,9 @@ floating table.
   finds the earlier ones already full to the foot: the page is then laid out again from its start
   with that room kept free, at most half the page; what is longer goes on on the next page.
 - Endnotes follow the text as lines of the last section: also from column to column, and cut between
-  two lines at the end of a page.
+  two lines at the end of a page. They begin below the text and the floating tables of their column;
+  the slicer says where (`endnotesY`), as a table that moved or was cut stands elsewhere than in the
+  flow.
 
 Kept from before: `footnoteExtraPx` in a block's height. It is only read as "the notes of this
 block", and taking it out would touch every consumer without mending anything. Comparing two passes

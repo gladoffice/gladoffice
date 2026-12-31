@@ -596,7 +596,9 @@ export function buildPrintPageGaps(
       return next >= 0 && blocks[next].top - y < NEXT_BLOCK_SLACK_PX ? next : -1
     }
     const partAt = ({ tables, regions }: PageSlice) =>
-      (regions?.[0].columns[0].tables ?? tables)?.find(({ from }) => Math.abs(from - slice.start) < 0.5)
+      (regions?.[0].columns[0].tables ?? tables)?.find(
+        ({ from }) => Math.abs(from - slice.start) < 0.5,
+      )
     // a page without text that shows the last part ends where it begins: this turn comes after it
     const pastTable = !!partAt(slices[k])
     const fsplit = pastTable
