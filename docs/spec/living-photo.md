@@ -12,7 +12,11 @@ behind the feature switch `FEATURE_LIVING`; it goes into **Alpha** (2026-11-19),
 switch is on by default since 2026-12-31. Phase 1 uses no AI model beyond the one already shipped (U²-Net,
 `packages/cutout`). SegFormer and every ADE20K-trained weight are not usable (non-commercial
 licences); COCO-Stuff-trained and SA-1B-trained weights wait for the owner and are not used.
-Depth (phase 2) may only use Depth Anything V2 **Small** (Apache-2.0). Every model or data
+Depth uses no model (decision 2026-12-31): no depth model passes the rule that a model may not be
+trained on data for non-commercial or research use only. That includes Depth Anything V2 Small,
+whose weights are Apache-2.0: its teacher was trained on Virtual KITTI 2, its student on
+ImageNet-21K, Places365, Objects365 and SA-1B. If depth comes, it is made from layers: a near/far
+brush, the horizon and the sky Detect already finds. Every model or data
 licence is checked before use and recorded (ASSET-MODIFICATIONS.md, NOTICE.md, `/licenses`).
 There is no "code layer" element. Clouds: 15 s period by default, wobble amplitude 0.6,
 drift optional. Water detection is unreliable: water comes from the brush ("click to fill"),
@@ -564,7 +568,7 @@ match`.
   present, video/GIF/APNG/WebP export, stills elsewhere.
 - **Phase 1b (built 2026-12-31):** the live runtime in exported HTML, the looping MP4 in
   PowerPoint, the ops for the assistant, the CLI and the MCP server (section 5).
-- **Phase 2:** Depth Anything V2 Small (2.5D parallax, depth fog, better sky), looping
+- **Phase 2:** depth from layers, without a model (small 2.5D parallax, depth fog), looping
   ambient sounds, Docs/Sheets "insert as GIF" (not built on 2026-12-31: the panel
   works on the artboard's document only, so Docs would need a second panel; until then: Export as
   video or animation…, GIF, then Insert › Picture), PowerPoint read-back, an HTML embed snippet, one shared GL context with shader-bg.
