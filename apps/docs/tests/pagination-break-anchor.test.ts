@@ -51,6 +51,25 @@ function withRects<T>(tops: Map<Node, DOMRect>, run: () => T): T {
   }
 }
 
+describe('lineStartAnchor', () => {
+  it('a line starts at its first text, not at the space whose font box is taller', () => {
+    const el = document.createElement('p')
+    el.innerHTML = '<span>文章です。</span><span>上から</span><span> </span><span>下へ</span>'
+    el.getBoundingClientRect = () => rect(0, 60)
+    const [above, first, space, last] = Array.from(el.children, (span) => span.firstChild as Text)
+    const tops = new Map<Node, DOMRect>([
+      [above!, rect(4, 16)],
+      [first!, rect(34, 16)],
+      [space!, rect(31, 21)],
+      [last!, rect(34, 16)],
+    ])
+    withRects(tops, () => {
+      expect(lineStartAnchor(el, 31, 1)).toEqual({ node: first, charOffset: 0 })
+      expect(nextLineAnchor(el, 20, 1)).toEqual({ node: first, charOffset: 0 })
+    })
+  })
+})
+
 describe('breakLineAnchor', () => {
   it('anchors the text after a page break whose ink top is the cut, below a taller run on the same line', () => {
     const { el, text, tops } = breakPara()
