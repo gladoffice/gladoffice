@@ -1,0 +1,77 @@
+{
+  "title": "GLADIMAGE-bestand: afbeelding met lagen | GladOffice",
+  "description": "Een .gladimage-bestand is een afbeelding met lagen uit de GladOffice-app Afbeelding, die git kan volgen. Bekijk de inhoud en sla het op als PSD, PNG of JPEG.",
+  "h1": "GLADIMAGE",
+  "name": "GladOffice-afbeelding met lagen",
+  "lead": "GLADIMAGE bewaart een afbeelding met alles wat de GladOffice-app Afbeelding kan bewerken: lagen, groepen, maskers, aanpassingen, tekst, vormen en stijlen.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.gladimage`, een ZIP-bestand of een map met dezelfde bestanden"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`application/vnd.gladoffice.image+zip`"
+    },
+    { "label": "Gemaakt door", "value": "GladOffice" },
+    {
+      "label": "Bestandstype",
+      "value": "Een JSON-lijst van de lagen en een PNG voor elke laag en elk masker"
+    },
+    {
+      "label": "Grootste afbeelding",
+      "value": "8192 pixels per zijde en 50 megapixels"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat erin zit",
+      "list": [
+        {
+          "text": "`image.json` met de grootte en de lagen van boven naar beneden: naam, dekking, overvloeimodus, masker, vergrendeling, tekst, vorm, stijl en aanpassingswaarden."
+        },
+        {
+          "text": "De map `media` met de pixels van elke laag als PNG, ook die buiten het canvas. Een ongewijzigde laag houdt haar bestand."
+        },
+        {
+          "text": "Het kleurprofiel en de titel en auteurs van de afbeelding. De cameragegevens van een geopende foto worden niet bewaard."
+        }
+      ]
+    },
+    {
+      "h2": "In git bewaren",
+      "paragraphs": [
+        "Opslaan als biedt **GladOffice-map voor afbeelding met lagen (.gladimage)** aan waar de browser mappen kan schrijven: Chrome, Edge en de desktopapp. Opslaan schrijft dan alleen de gewijzigde lagen, en een vergelijking in git noemt de laag die is bewerkt."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Opent en bewaart `.gladimage`-bestanden en -mappen en schrijft de afbeelding als PSD, PNG, JPEG en andere afbeeldingsformaten."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Lagen", "Opent in", "Geschikt voor"],
+    "rows": [
+      {
+        "label": "GLADIMAGE",
+        "cells": [
+          "Alles wat de app Afbeelding heeft",
+          "GladOffice",
+          "Een afbeelding die je blijft bewerken of in git bewaart"
+        ]
+      },
+      {
+        "label": "PSD",
+        "cells": [
+          "Ja",
+          "Photoshop en veel afbeeldingseditors",
+          "De lagen aan iemand anders overdragen"
+        ]
+      },
+      { "label": "PNG", "cells": ["Geen", "Alles", "De voltooide afbeelding"] }
+    ]
+  },
+  "related": ["formats/psd", "formats/png", "formats/glad"]
+}

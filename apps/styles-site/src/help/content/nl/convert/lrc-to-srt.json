@@ -1,0 +1,45 @@
+{
+  "title": "LRC-songtekst gratis naar SRT-ondertitels | GladOffice",
+  "description": "Zet gesynchroniseerde .lrc-songteksten om naar .srt-ondertitels voor een muziekvideo of karaokeclip. Gratis, in je browser, zonder upload.",
+  "h1": "LRC naar SRT omzetten",
+  "lead": "Zet de gesynchroniseerde songtekst van een nummer om naar ondertitels, zodat een videospeler of video-editor ze kan tonen.",
+  "app": "subtitles",
+  "why": {
+    "h2": "Waarom LRC naar SRT omzetten",
+    "text": "LRC is gemaakt voor muziekspelers. Videospelers en video-editors lezen ondertitels, meestal SRT."
+  },
+  "steps": [
+    {
+      "title": "De songtekst openen",
+      "text": "Druk op **Ondertitels openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.lrc`-bestand."
+    },
+    {
+      "title": "De eindtijden controleren",
+      "text": "LRC heeft geen eindtijden, dus een regel duurt tot de volgende begint. Kort de regels vóór een instrumentaal deel in en stel het einde van de laatste in, die vijf seconden krijgt."
+    },
+    {
+      "title": "Opslaan als SRT",
+      "text": "Kies Bestand › Opslaan als… en vervolgens **SubRip-ondertitels (.srt)**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke regel op zijn tijd. De `[offset:]` van het bestand wordt meegerekend."
+    },
+    {
+      "text": "Een regel met meerdere tijden, zoals een refrein, wordt voor elke tijd een ondertitel."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Elke regel krijgt een eindtijd."
+    },
+    {
+      "text": "De tags voor titel, artiest en album worden weggelaten."
+    },
+    {
+      "text": "Tijden van afzonderlijke woorden, die sommige LRC-bestanden hebben, worden weggelaten."
+    }
+  ],
+  "related": ["convert/srt-to-vtt", "formats/lrc", "formats/srt", "apps/subtitles", "apps/movie"]
+}

@@ -1,0 +1,101 @@
+{
+  "title": "Gratis ondertiteleditor voor SRT, VTT, ASS en meer | GladOffice",
+  "description": "Bewerk, time, controleer en converteer ondertitels in je browser. Open SRT, WebVTT, ASS, SBV, TTML en LRC, koppel de video en herstel de timing. Zonder upload.",
+  "h1": "Ondertitels bewerken en timen naast hun video",
+  "lead": "Verbeter de tekst, verschuif of rek de tijden, vind ondertitels die te snel gaan of overlappen en sla het bestand op in een ander ondertitelformaat.",
+  "fan": ["vtt", "ass", "srt", "lrc"],
+  "glance": [
+    {
+      "label": "Nieuw bestand",
+      "text": "`Untitled.srt`, leeg"
+    },
+    {
+      "label": "Golfvorm",
+      "text": "Voor een gekoppelde video of geluid tot 6 uur; een langere wordt zonder golfvorm afgespeeld"
+    },
+    {
+      "label": "Leessnelheid",
+      "text": "Een ondertitel wordt gemarkeerd boven 20 tekens per seconde, of 11 in het Chinees, Japans en Koreaans"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "table",
+      "title": "Alle ondertitels in één tabel",
+      "text": "Elke rij heeft het begin, het einde, de tekst, het aantal tekens per seconde en een eventueel probleem. Bewerk de geselecteerde ondertitel onder de tabel; voeg ondertitels toe, splits, voeg samen of verwijder ze en sorteer ze op tijd. Er wordt gesplitst bij de cursor in de tekst."
+    },
+    {
+      "glyph": "timer",
+      "title": "De tijden verschuiven, uitrekken en synchroniseren",
+      "text": "Het menu **Timing** heeft **Tijden verschuiven…**, **Snelheid wijzigen…** voor ondertitels die voor een andere beeldsnelheid zijn gemaakt, en **Synchroniseren op twee ondertitels…**, waarbij je aangeeft wanneer twee ondertitels moeten beginnen en de rest volgt. Pas het toe op alle ondertitels, de geselecteerde, of de geselecteerde en alle daarna."
+    },
+    {
+      "glyph": "play",
+      "title": "Timen op de video",
+      "text": "Timing › **Video of geluid koppelen…** speelt je bestand af naast de ondertitels, met de huidige ondertitel op het beeld en een golfvorm waarop je de uiteinden ervan versleept. De toetsen `[` en `]` laten de ondertitel beginnen en eindigen bij de afspeelkop. De koppeling blijft tot je het tabblad sluit, en het ondertitelbestand noemt de video niet."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Problemen vinden",
+      "text": "Ondertitels die overlappen, geen tekst hebben, in de verkeerde volgorde staan, er slechts een flits tussen laten, te snel gaan of een te lange regel hebben, worden gemarkeerd. **Volgend probleem** gaat van het ene naar het volgende."
+    },
+    {
+      "glyph": "replace",
+      "title": "Zoeken en vervangen",
+      "text": "Vervang een woord in elke ondertitel, met hoofdlettergevoeligheid en reguliere expressies. Tags voor cursief, kleuren en posities blijven ongemoeid."
+    },
+    {
+      "glyph": "arrow-left-right",
+      "title": "Omzetten tussen ondertitelformaten",
+      "text": "Bestand › Opslaan als schrijft SRT, WebVTT, ASS, SSA, SBV, TTML of LRC. Voordat je een plek voor het bestand kiest, noemt de app wat het nieuwe formaat niet kan bevatten, zoals stijlen, posities of sprekersnamen."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI-assistent",
+      "text": "Met je eigen AI-aanbieder verbonden kan de assistent de tekst verbeteren, ondertitels opnieuw timen en de problemen doorlopen. Elke bewerking van de assistent is één stap om ongedaan te maken, en bij het verwijderen van meer dan de helft van de ondertitels wordt je eerst gevraagd."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ondertitelbestanden openen",
+      "paragraphs": [
+        "Bestanden die de regels een beetje overtreden, openen toch: SRT zonder nummers of lege regels, punten waar komma's horen, korte tijden. Een regel waarvan de tijd niet kan worden gelezen, blijft in het bestand, en de app meldt hoeveel het er zijn.",
+        "Oude ondertitels zijn vaak niet in UTF-8. De statusregel toont dan de codering, en je kunt een andere kiezen zolang je niets hebt bewerkt. Cyrillische, Griekse, Turkse, Arabische, Hebreeuwse, Thaise en Midden-Europese coderingen worden niet herkend, dus kies die zelf als de letters er verkeerd uitzien."
+      ]
+    },
+    {
+      "h2": "Opslaan en exporteren",
+      "paragraphs": [
+        "Opslaan wijzigt alleen de ondertitels die je hebt bewerkt. Stijlen, notities, ondertitelinstellingen en ingesloten lettertypen blijven in het bestand zoals ze waren, in de eigen codering, en een niet-bewerkt bestand wordt byte voor byte teruggeschreven.",
+        "Als bij Opslaan iets verloren zou gaan, zegt de app wat en gaat verder via Opslaan als, zodat het geopende bestand niet onverwacht wordt vervangen. Een bestand in een ander formaat wordt in UTF-8 geschreven."
+      ]
+    },
+    {
+      "h2": "Met andere apps",
+      "paragraphs": [
+        "Om ondertitels in het beeld van een video te tekenen, zodat ze in elke speler te zien zijn, sla je het bestand eerst op als SRT of WebVTT. Open daarna de [Video-editor](apps/movie), importeer dat bestand op de rij Ondertiteling en exporteer de video. **Spraak transcriberen…** daar schrijft ondertitels uit wat er wordt gezegd, die je kunt exporteren en hier verbeteren. Om een ondertitelbestand als platte tekst te zien, kies je Bestand › Openen met en dan [Code en tekst](apps/text)."
+      ]
+    },
+    {
+      "h2": "Beperkingen",
+      "list": [
+        {
+          "text": "De app schrijft geen ondertitels uit spraak en heeft geen eigen vertaalopdracht."
+        },
+        {
+          "text": "Stijlen en posities van ASS-bestanden blijven behouden en worden als codes in de tekst getoond; het beeld naast de ondertitels toont alleen de woorden."
+        },
+        {
+          "text": "Het wijzigen van de snelheid rekt de timing binnen een regel niet uit, zoals karaoke in ASS."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mijn ondertitels komen twee seconden te laat. Hoe los ik dat op?",
+      "a": "Kies Timing › **Tijden verschuiven…**, voer -2 seconden in en pas het toe op alle ondertitels. Als ze verder afdrijven naarmate de film vordert, gebruik dan **Synchroniseren op twee ondertitels…** met één ondertitel bij het begin en één bij het einde."
+    }
+  ],
+  "related": ["apps/movie", "apps/text", "apps/video"]
+}
