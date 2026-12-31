@@ -1,14 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
-// docs/spec/publish-site.md, 5. Cloudflare is the core's own fake; the export runs in the local
+// docs/spec/publish-site.md, 5 and 7. Cloudflare and GitHub are the core's own fakes; the export runs in the local
 // browser, as `convert --to html` does.
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { ACCOUNT, fakeCloudflare, TOKEN } from '../../cloud-storage/tests/fake-cloudflare'
+import { fakeGithub, GITHUB_TOKEN } from '../../cloud-storage/tests/fake-github'
 import { findBrowser } from '../src/formats/diagrams'
 import { readGladFile, run, tempDir, writeGladFile } from './helpers'
 
 const browser = !!findBrowser()
-const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off', CLOUDFLARE_API_TOKEN: TOKEN }
+const env = {
+  ...process.env,
+  GLADOFFICE_AUDIT_LOG: 'off',
+  CLOUDFLARE_API_TOKEN: TOKEN,
+  GITHUB_TOKEN,
+}
 const own = { account: ACCOUNT, name: 'bakery' }
 const address = 'https://bakery.bakery.workers.dev'
 
@@ -101,4 +107,71 @@ it('what cannot be published is refused before the export', async () => {
   for (const [args, code] of refusals)
     expect((await run([...args, '--json'], { env })).json().code, args.join(' ')).toBe(code)
   expect(cloud.log).toEqual([])
+})
+
+const onGithub = (file: string, ...more: string[]) =>
+  run(['publish', file, '--github', 'ada/bakery', ...more], { env })
+
+it.skipIf(!browser)(
+  'publish --github commits the website and says what connects it to Cloudflare',
+  async () => {
+    const github = fakeGithub('ada/bakery', { 'README.md': 'Mine' })
+    vi.stubGlobal('fetch', github.fetch)
+    const file = await design()
+    const done = await onGithub(file)
+    expect(done.code, done.stderr).toBe(0)
+    expect(done.stdout.split('\n')[0]).toBe('https://github.com/ada/bakery')
+    expect(done.stdout).toContain('project name bakery, branch main')
+    expect(done.stdout + done.stderr).not.toContain(GITHUB_TOKEN)
+    expect(github.files()['public/index.html']).toContain('<html')
+    const place = { repository: 'ada/bakery', branch: 'main' }
+    expect((await readGladFile(file)).site).toEqual({ publish: { github: place } })
+    const again = (await onGithub(file, '--json')).json()
+    expect(again.detail).toMatchObject({ ...place, uploaded: 0 })
+
+    const other = await design('site', (doc) => Object.assign(doc, { id: 'other', name: 'Other' }))
+    const refused = await onGithub(other, '--json')
+    expect(refused.json().code).toBe('output_exists')
+    expect((await onGithub(other, '--replace')).code).toBe(0)
+  },
+  240_000,
+)
+
+it.skipIf(!browser)(
+  'publish --github --astro --actions commits the project and its workflow',
+  async () => {
+    const github = fakeGithub('ada/bakery', { 'package.json': '{}' })
+    vi.stubGlobal('fetch', github.fetch)
+    const done = await onGithub(await design(), '--astro', '--actions', '--folder', 'web/')
+    expect(done.code, done.stderr).toBe(0)
+    expect(done.stdout).toContain('settings/secrets/actions')
+    const files = Object.keys(github.files())
+    expect(files).toContain('web/src/pages/index.astro')
+    expect(files).toContain('.github/workflows/gladoffice-website-web.yml')
+  },
+  240_000,
+)
+
+it('what cannot go to GitHub is refused before the export', async () => {
+  const github = fakeGithub('ada/bakery', {})
+  vi.stubGlobal('fetch', github.fetch)
+  const file = await design()
+  const refusals: [string[], string][] = [
+    [['--github', 'bakery'], 'invalid_argument'],
+    [['--github', 'ada/bakery', '--cloudflare'], 'missing_argument'],
+    [['--github', 'ada/bakery', '--name', 'x'], 'invalid_argument'],
+    [['--cloudflare', '--name', 'x', '--astro'], 'invalid_argument'],
+    [['--github', 'ada/bakery', '--folder', '../x'], 'invalid_argument'],
+    [['--github', 'ada/bakery', '--branch', "a'b"], 'invalid_argument'],
+  ]
+  for (const [args, code] of refusals)
+    expect(
+      (await run(['publish', file, ...args, '--json'], { env })).json().code,
+      args.join(' '),
+    ).toBe(code)
+  const none = await run(['publish', file, '--github', 'ada/bakery', '--json'], {
+    env: { ...env, GITHUB_TOKEN: '' },
+  })
+  expect(none.json().message).toContain('GITHUB_TOKEN')
+  expect(github.log).toEqual([])
 })

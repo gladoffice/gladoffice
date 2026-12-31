@@ -4,11 +4,16 @@ import type { CommandDef } from '../registry'
 export const publishCommand: CommandDef = {
   name: 'publish',
   summary:
-    'Put a website design on the web in your own Cloudflare account, where anyone can open it, and print its address (https://<name>.<account>.workers.dev). Publishing again sends only the changed files. Reads the API token from the environment variable CLOUDFLARE_API_TOKEN (permissions: Workers Scripts, Edit, and Account Settings, Read) and needs a local Chrome, Chromium or Edge for the export.',
+    'Put a website design on the web, where anyone can open it: with --cloudflare in your own Cloudflare account, printing its address (https://<name>.<account>.workers.dev), or with --github as a commit in your own repository, from which Cloudflare publishes it once you connect the two. Publishing again sends only the changed files. Reads the token from the environment: CLOUDFLARE_API_TOKEN (permissions: Workers Scripts, Edit, and Account Settings, Read) or GITHUB_TOKEN (fine-grained, for that repository: Contents, Read and write; with --actions Workflows too). Needs a local Chrome, Chromium or Edge for the export.',
   usage:
-    'publish <file.glad> --cloudflare --name <name> [--account <id>] [--replace]   (token: CLOUDFLARE_API_TOKEN)',
+    'publish <file.glad> --cloudflare --name <name> [--account <id>] [--replace] | --github <owner/repository> [--branch <name>] [--folder <path>] [--astro] [--actions] [--replace]   (token: CLOUDFLARE_API_TOKEN or GITHUB_TOKEN)',
   options: [
-    { name: 'cloudflare', description: 'publish to Cloudflare Workers, the one host there is' },
+    { name: 'cloudflare', description: 'publish to Cloudflare Workers' },
+    {
+      name: 'github',
+      value: 'owner/repository',
+      description: 'commit the website to your GitHub repository',
+    },
     {
       name: 'name',
       value: 'name',
@@ -21,8 +26,25 @@ export const publishCommand: CommandDef = {
       description: 'the Cloudflare account, when the token reaches several',
     },
     {
+      name: 'branch',
+      value: 'name',
+      description: 'the branch to commit to (default: the repository’s default branch)',
+    },
+    {
+      name: 'folder',
+      value: 'path',
+      description: 'the folder in the repository (default: its root)',
+    },
+    { name: 'astro', description: 'commit the Astro project instead of the HTML files' },
+    {
+      name: 'actions',
+      description:
+        'add a GitHub Actions workflow that publishes to Cloudflare with the repository’s secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID',
+    },
+    {
       name: 'replace',
-      description: 'write over a Worker of that name which this file did not publish',
+      description:
+        'write over a Worker of that name, or the website of another document in the repository; other files there are never written over',
     },
   ],
   run: (args, ctx) => import('./publish-run').then((m) => m.run(args, ctx)),

@@ -614,6 +614,19 @@ async function subtitles({ input }: ExportCall, to: 'srt' | 'vtt'): Promise<Prod
   return { bytes: new TextEncoder().encode(captionsFile(doc, to)), detail: { format: to, cues } }
 }
 
+/** the Astro project of a website or app, a zip */
+export async function designAstro(input: string, ctx: ExportCall['ctx']) {
+  const { bytes, made, fonts } = await headlessExport<{ bytes: number; missingFonts: string[] }>(
+    input,
+    ctx,
+    'gladofficeExportAstro',
+    { name: basename(input).replace(/\.[^.]+$/, '') },
+  )
+  warnFonts(ctx, fonts)
+  warnNotEmbedded(ctx, made.missingFonts)
+  return { bytes, fonts }
+}
+
 /** a website or app as an Astro project (docs/spec/editors/website-app.md, Export) */
 async function astro(call: ExportCall): Promise<Produced> {
   const { input, ctx } = call
@@ -629,14 +642,7 @@ async function astro(call: ExportCall): Promise<Produced> {
       { reason: 'unsupported', suggestion: 'export it with --to html' },
     )
   const written = dialogName(call, 'zip')
-  const { bytes, made, fonts } = await headlessExport<{ bytes: number; missingFonts: string[] }>(
-    input,
-    ctx,
-    'gladofficeExportAstro',
-    { name: basename(input).replace(/\.[^.]+$/, '') },
-  )
-  warnFonts(ctx, fonts)
-  warnNotEmbedded(ctx, made.missingFonts)
+  const { bytes, fonts } = await designAstro(input, ctx)
   return {
     bytes,
     ...(written !== call.output ? { output: written } : {}),

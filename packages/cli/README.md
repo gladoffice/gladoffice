@@ -46,6 +46,14 @@ never an argument. The file remembers its account, name and address, so the next
 several accounts; a Worker the file did not publish is written over only with `--replace`. The MCP
 server has no such tool: putting something online needs a person.
 
+`gladoffice publish <file.glad> --github <owner/repository>` commits the website to your own GitHub
+repository instead and prints what connects it to Cloudflare, once; from then on each publish updates
+the site. Set a fine-grained token for that repository (Contents, Read and write) in `GITHUB_TOKEN`.
+`--branch` and `--folder` choose the place, `--astro` commits the Astro project instead of the HTML
+files, and `--actions` adds a GitHub Actions workflow that deploys with the repository's secrets
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (the token then needs Workflows, Read and write,
+too). A repository with other files is left alone: name a new folder in it.
+
 On Linux (glibc), macOS and Windows, x64 and arm64, npm also installs a small platform
 package (`@gladoffice/cli-<os>-<arch>`), when the version has one for your system, with native
 code for AVIF out, Trace image and MP3 out, the desktop app's: the same files, several times
@@ -829,7 +837,7 @@ included (a host name's lookup keeps the system's own limit); a picture that can
 `.glad` design stays a reference and is never fetched. The only other requests are the OCR
 language data from gladoffice.com (OCR, above), library templates and music from its sites when
 a command needs one (Libraries, above), the release list from GitHub and the site you name for
-`verify-site`, Cloudflare's API for `publish`, and, in the MCP server's remote mode, the
+`verify-site`, Cloudflare's or GitHub's API for `publish`, and, in the MCP server's remote mode, the
 URLs a client passes for its files.
 
 ## Path policy and audit log

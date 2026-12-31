@@ -5,27 +5,38 @@ import { basename } from 'node:path'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
 import { publishToCloudflare } from '@gladoffice/cloud-storage/cloudflare-site'
 import { PublishError, siteFiles } from '@gladoffice/cloud-storage/site'
-import { type CloudflareSite, isAccountId, isSiteName } from '@gladoffice/platform/site-place'
+import {
+  type CloudflareSite,
+  isAccountId,
+  isSiteName,
+  type PublishedSites,
+} from '@gladoffice/platform/site-place'
 import { flagBool, flagString } from '../args'
 import { designHtml } from '../exports/design'
 import { assertNotOverNewer, newNotes, readDesignFile, saveDesign } from '../formats/design'
 import { extension, isGladFolder, preflightWrite, resolveInput } from '../fs'
 import type { CommandDef } from '../registry'
-import { CliError, EXIT, type ErrorHints } from '../result'
+import { CliError, EXIT } from '../result'
+import { publishOnGithub, usage } from './publish-github'
 
 const TOKEN = 'CLOUDFLARE_API_TOKEN'
 
-const usage = (message: string, hints: ErrorHints) =>
-  new CliError(EXIT.usage, message, undefined, { reason: 'invalid_argument', ...hints })
+const GITHUB_ONLY = ['branch', 'folder', 'astro', 'actions']
+const CLOUDFLARE_ONLY = ['name', 'account']
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const file = args.positionals[0]
   if (!file) throw usage('missing <file.glad> argument', { reason: 'missing_argument' })
-  if (!flagBool(args, 'cloudflare'))
+  const github = flagString(args, 'github')
+  if (flagBool(args, 'cloudflare') === (github !== undefined))
     throw usage('say where to publish', {
       reason: 'missing_argument',
-      suggestion: 'pass --cloudflare, the one host there is',
+      suggestion: 'pass either --cloudflare or --github <owner/repository>',
     })
+  const others = github === undefined ? GITHUB_ONLY : CLOUDFLARE_ONLY
+  const stray = others.find((name) => flagBool(args, name))
+  if (stray)
+    throw usage(`--${stray} is not for --${github === undefined ? 'cloudflare' : 'github'}`, {})
   const path = resolveInput(file, ctx)
   if (extension(path) !== 'glad')
     throw usage(`${basename(path)} is not a .glad design`, { reason: 'unsupported' })
@@ -36,6 +47,19 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       reason: 'unsupported',
       suggestion: 'publish a design of kind site; `convert --to html` exports the others',
     })
+  const keep = async (sites: PublishedSites) => {
+    const publish = { ...doc.site?.publish, ...sites }
+    if (JSON.stringify(publish) === JSON.stringify(doc.site?.publish)) return
+    doc.site = { ...doc.site, publish }
+    await saveDesign(path, doc, isGladFolder(path))
+  }
+  // the file keeps where its site is: one that cannot be written is not published
+  const writable = async () => {
+    assertNotOverNewer(notes, path, path)
+    await preflightWrite(path)
+  }
+  if (github !== undefined)
+    return publishOnGithub({ path, doc, repository: github, args, ctx, keep, writable })
   const published = doc.site?.publish?.cloudflare
   const name = flagString(args, 'name') ?? published?.name
   if (!name) throw usage('missing --name', { reason: 'missing_argument' })
@@ -55,15 +79,8 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       suggestion:
         'create a token with Workers Scripts, Edit, and Account Settings, Read, at https://dash.cloudflare.com/profile/api-tokens and set the variable; it is never an argument',
     })
-  // the file keeps where its site is: one that cannot be written is not published
-  assertNotOverNewer(notes, path, path)
-  await preflightWrite(path)
-
-  const remember = async (cloudflare: CloudflareSite) => {
-    if (JSON.stringify(cloudflare) === JSON.stringify(published)) return
-    doc.site = { ...doc.site, publish: { ...doc.site?.publish, cloudflare } }
-    await saveDesign(path, doc, isGladFolder(path))
-  }
+  await writable()
+  const remember = (cloudflare: CloudflareSite) => keep({ cloudflare })
   const { bytes, fonts } = await designHtml(path, doc, { format: 'folder', exact: false }, ctx)
   try {
     const site = await publishToCloudflare({
