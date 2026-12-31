@@ -102,10 +102,14 @@ export const phoneSeconds = (phones: PhoneName[]): number[] =>
     return hiss(name) && i > 0 && phoneOf(phones[i - 1]!).stop ? phone.d * 0.7 : phone.d
   })
 
+/** the consonants a syllable without a vowel is held on ("mm", ん) */
+const HUMS = ['M', 'N', 'NG'] as const
+type Hum = (typeof HUMS)[number]
+
 /** A sung syllable: the sounds before the held vowel, the vowel, the sounds after it. */
 export interface Syllable {
   on: PhoneName[]
-  held: VowelName
+  held: VowelName | Hum
   off: PhoneName[]
 }
 
@@ -115,11 +119,15 @@ export const phonesOf = (text: string): PhoneName[] =>
 
 /**
  * Phones as a syllable, holding vowel number `held` of them (the first by default); without a
- * vowel ("mm", "sh") a schwa is held after them. Undefined without phones.
+ * vowel a last m, n or ng is held ("mm", ん), else a schwa after them ("sh"). Undefined without phones.
  */
 export function syllableOf(phones: PhoneName[], held = 0): Syllable | undefined {
   const vowels = phones.flatMap((p, i) => (isVowelPhone(p) ? [i] : []))
   const at = vowels[Math.min(held, vowels.length - 1)]
-  if (at === undefined) return phones.length ? { on: phones, held: 'AX', off: [] } : undefined
+  if (at === undefined) {
+    const hum = HUMS.find((p) => p === phones.at(-1))
+    if (hum) return { on: phones.slice(0, -1), held: hum, off: [] }
+    return phones.length ? { on: phones, held: 'AX', off: [] } : undefined
+  }
   return { on: phones.slice(0, at), held: phones[at] as VowelName, off: phones.slice(at + 1) }
 }

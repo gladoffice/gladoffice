@@ -24,6 +24,8 @@ export interface PhraseNote {
 export interface PlacedPhrase {
   /** seconds in the piece of the first sample: the first note's start less its consonants */
   start: number
+  /** seconds in the piece of the first note */
+  first: number
   /** the timeline bar of its first note */
   bar: number
   notes: PhraseNote[]
@@ -76,14 +78,16 @@ function lines(events: ArrangedEvent[]): LineNote[][] {
   return out
 }
 
-/** Reads a line's words; a grace note takes the syllable of the note it leads to. */
+/** Reads a line's words; the first of the grace notes before a note takes its syllable. */
 function read(line: LineNote[], lang: string): void {
-  line.forEach((note, i) => {
-    const main = line[i + 1]
-    if (!note.sung.grace || note.sung.text || !main?.sung.text) return
+  for (let i = line.length - 2; i >= 0; i--) {
+    const [note, main] = [line[i]!, line[i + 1]!]
+    // grace notes that end a bar belong to the note before them
+    if (!note.sung.grace || note.sung.text || note.event.bar !== main.event.bar) continue
+    if (!main.sung.text) continue
     note.sung = main.sung
     main.sung = {}
-  })
+  }
   const sung = line.filter((n): n is LineNote & { sung: { text: string } } => !!n.sung.text)
   const syllables = readWords(
     sung.map((n) => n.sung),
@@ -115,6 +119,7 @@ export function sungPhrases(
     const from = (beat: number) => Math.round((at(beat) - start) * 1e5) / 1e5
     out.push({
       start,
+      first,
       bar: notes[0]!.event.bar,
       notes: notes.map(({ start: s, end, pitch, event, syllable }) => ({
         at: from(s),

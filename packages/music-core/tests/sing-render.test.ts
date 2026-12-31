@@ -38,6 +38,16 @@ describe('a sung score', () => {
     expect(off).toBeLessThan(1e-4)
   })
 
+  it('a section that cuts tails keeps a phrase whose consonants sound before it', () => {
+    const doc = song('C D E F', 'one me go so')
+    doc.sections.push({ ...structuredClone(doc.sections[0]!), id: 'b', cutTails: true })
+    doc.sections[1]!.bars[0]!.notes[doc.tracks[0]!.id]![0]!.lyric![0]!.text = 'sun'
+    doc.form = ['a', 'b']
+    const { left, sampleRate } = renderScore(doc)
+    const from = Math.round(2.2 * sampleRate)
+    expect(left.subarray(from, from + sampleRate).some((v) => Math.abs(v) > 0.05)).toBe(true)
+  })
+
   it('a sung score renders the same in chunks as whole', () => {
     const doc = song('C D z E | F G z A', 'one me go so we be')
     const pass = new MusicRenderer().progressive(doc)

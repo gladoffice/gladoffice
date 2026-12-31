@@ -39,10 +39,26 @@ describe('sung words', () => {
     expect(sung("don't in_the", 'en')[0]).toBe('D [O] ~UH N T')
   })
 
+  it('common words and irregular inflections keep their own sounds', () => {
+    expect(sung('is his has into says', 'en')).toEqual([
+      '[IH] Z',
+      'HH [IH] Z',
+      'HH [AE] Z',
+      '[IH] N T UW',
+      'S [EH] Z',
+    ])
+    expect(sung('great-est clo-ser', 'en')).toEqual([
+      'G R [E] ~IY',
+      'T [AX] S T',
+      'K L [O] ~UH',
+      'S [ER]',
+    ])
+  })
+
   it('a word the dictionary lacks is read by its letters', () => {
     expect(sung('blorp', 'en')).toEqual(['B L [AO] R P'])
     expect(sung("singin' ev'ry", 'en')[0]).toMatch(/^S \[IH\] NG/)
-    expect(sung('mm', 'en')).toEqual(['M [AX]'])
+    expect(sung('mm', 'en')).toEqual(['[M]'])
   })
 
   it('Chinese is read by character, and by word where the reading changes', () => {
@@ -83,6 +99,7 @@ describe('sung words', () => {
       'G [AX]',
     ])
     expect(sung('さ く ら しゃ カ', 'ja')).toEqual(['S [A]', 'K [EU]', 'DX [A]', 'SH [A]', 'K [A]'])
+    expect(sung('ほ ん', 'ja')).toEqual(['HH [O]', '[N]'])
     expect(sung('아 리 랑', 'ko')).toEqual(['[A]', 'DX [IY]', 'DX [A] NG'])
     // no rules of its own: plain letters without accents
     expect(sung('été', 'fr')).toEqual(['[E] T E'])

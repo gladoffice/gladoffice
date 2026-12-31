@@ -49,16 +49,18 @@ export function tailCuts(doc: MusicDoc, arrangement: Arrangement, sr: number): T
 export const fadeSamples = (sr: number) => Math.max(1, Math.round(CUT_FADE_SECONDS * sr))
 
 /**
- * A segment's fade before the first cut after its first sample: [from, to) as offsets into
- * it (it ends at `to`, the cut), or undefined when it ends before the cut.
+ * A segment's fade before the first cut after its first note: [from, to) as offsets into
+ * it (it ends at `to`, the cut), or undefined when it ends before the cut. A sung phrase starts
+ * before its first note, by its consonants.
  */
 export function segmentCut(
   cuts: number[] | undefined,
   start: number,
   length: number,
   fade: number,
+  firstNote = start,
 ): [number, number] | undefined {
-  const at = cuts?.find((c) => c > start)
+  const at = cuts?.find((c) => c > firstNote)
   return at !== undefined && at < start + length
     ? [Math.max(0, at - fade - start), at - start]
     : undefined

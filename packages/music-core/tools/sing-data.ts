@@ -6,13 +6,15 @@
  *   bun packages/music-core/tools/sing-data.ts [--speech packages/tts/files] [--dict packages/fonts/dict/source]
  *
  *   models/sing-en.txt  "word codes" (src/sing/arpabet.ts): CMUdict's words that the spelling
- *                       dictionary lists
+ *                       dictionary lists, and their inflections that the rules read otherwise
  *   models/sing-zh.txt  "zh-ong 中种…", every common character by its first reading, then
  *                       "=word reading reading…" for the words that read one otherwise
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
+import { decodePhones, derive } from '../src/sing/arpabet'
+import { letterToSound } from '../src/sing/letter-to-sound'
 import { DATA_DIR } from '../src/synth/data-disk'
 
 const ROOT = join(import.meta.dirname, '../../..')
@@ -35,15 +37,41 @@ const write = (name: string, all: string[]) => {
 const spelled = new Set(
   lines(join(values.dict, 'en_US.dic'), 'latin1').map((l) => l.split('/')[0]!.trim().toLowerCase()),
 )
+// common words the spelling dictionary keeps only as forms of others
+for (const word of ['is', 'has', 'his', 'into']) spelled.add(word)
+const spoken = new Map(
+  lines(join(values.speech, 'en/lexicon.txt')).map((line) => line.split(' ') as [string, string]),
+)
+const listed = (word: string) => word.length > 1 && spelled.has(word)
+/** what the singer would read with the listed words alone */
+const ruled = (word: string, depth = 0): string[] | undefined =>
+  listed(word) && spoken.has(word)
+    ? decodePhones(spoken.get(word)!)
+    : depth > 2
+      ? undefined
+      : derive(word, (stem) => ruled(stem, depth + 1))
+/** `derive` leaves out -est, and stems that lose an e, double a letter or turn y to i before -er */
+const inflected = (word: string) => {
+  if (derive(word, (stem) => (spelled.has(stem) ? [''] : undefined))) return true
+  const ending = /(?:est|ers?)$/.exec(word)?.[0]
+  if (!ending) return false
+  const stem = word.slice(0, -ending.length)
+  const shorter = stem.slice(0, -1)
+  return [stem, `${stem}e`, shorter, `${shorter}y`].some((s) => spelled.has(s))
+}
 write('sing-en.txt', [
   ...licence(
     'Words and sounds from the CMU Pronouncing Dictionary, a selection by GladOffice.',
     'en/LICENSE-cmudict.txt',
   ),
-  ...lines(join(values.speech, 'en/lexicon.txt')).filter((line) => {
-    const word = line.split(' ')[0]!
-    return word.length > 1 && spelled.has(word)
-  }),
+  ...[...spoken]
+    .filter(
+      ([word, codes]) =>
+        listed(word) ||
+        (inflected(word) &&
+          (ruled(word) ?? letterToSound(word)).join() !== decodePhones(codes).join()),
+    )
+    .map((entry) => entry.join(' ')),
   'a N',
   'i X',
   'o j',

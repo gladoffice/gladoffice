@@ -11,9 +11,12 @@ export interface Sung {
   grace?: true
 }
 
+/** A lyric that only holds the sound before it: ー, っ, or an importer's lone "-". */
+const holds = (text: string) => !/\p{L}/u.test(text.replace(/[ーっッ]/g, ''))
+
 /**
  * The words of a track's events by timeline bar (docs/spec/music/singer.md): the n-th time a bar
- * plays it sings verse n, or its highest verse below n.
+ * plays it sings verse n, or its highest verse below n. A second ending counts the passes of its repeat.
  */
 export function sungBy(
   doc: Pick<MusicDoc, 'lyrics'>,
@@ -23,19 +26,19 @@ export function sungBy(
   const passes = new Map<string, number>()
   const syllables = (event: NoteEvent) =>
     (event.lyric ?? []).filter((l) => l.version === doc.lyrics?.default)
-  const verses = bars.map(({ section, bar }) => {
+  const verses = bars.map(({ section, bar, repeatPass }) => {
     const key = `${section.id}:${bar}`
     const pass = (passes.get(key) ?? 0) + 1
     passes.set(key, pass)
     const written = (section.bars[bar - 1]!.notes[track.id] ?? []).flatMap((event) =>
       syllables(event).map((l) => l.verse ?? 1),
     )
-    return Math.max(0, ...written.filter((verse) => verse <= pass))
+    return Math.max(0, ...written.filter((verse) => verse <= Math.max(pass, repeatPass)))
   })
   return (event, bar) => {
     const lyric = syllables(event).find((l) => (l.verse ?? 1) === verses[bar])
     return {
-      ...(lyric ? { text: lyric.text } : {}),
+      ...(lyric && !holds(lyric.text) ? { text: lyric.text } : {}),
       ...(lyric?.syllabic ? { syllabic: lyric.syllabic } : {}),
       ...(lyric?.extend ? { extend: true } : {}),
       ...(event.grace ? { grace: true } : {}),

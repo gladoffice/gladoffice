@@ -57,7 +57,7 @@
       "src": ["docs/spec/music.md › MusicXML", "docs/spec/music.md › Synthesizer"]
     },
     {
-      "text": "Lyrics are not sung.",
+      "text": "Lyrics are sung only by the Robot singer instrument.",
       "src": ["docs/spec/music.md › Beta release"]
     },
     {

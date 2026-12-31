@@ -35,6 +35,24 @@ describe('sung phrases', () => {
     expect(vowels(refrain)).toEqual(['AH IY', 'AH IY'])
   })
 
+  it('a second ending sings its own verse, though it plays once', () => {
+    const doc = song('C D | E F | G A', 'one me go so we be')
+    const [first, one, two] = doc.sections[0]!.bars
+    first!.repeatStart = true
+    one!.repeatEnd = 2
+    one!.ending = [1]
+    two!.ending = [2]
+    for (const event of notesOf(doc, 2)) for (const lyric of event.lyric ?? []) lyric.verse = 2
+    expect(vowels(doc).at(-1)).toBe('IY IY')
+  })
+
+  it('a lyric that is only a sign holds the syllable before it', () => {
+    expect(vowels(song('C D E', 'さ ー く', 'ja'))).toEqual(['A . EU'])
+    const doc = song('C D E', 'hap-py me')
+    notesOf(doc)[1]!.lyric![0]!.text = '-'
+    expect(vowels(doc)).toEqual(['AE . IY'])
+  })
+
   it('a chord sings the same words in lines of their own', () => {
     const doc = song('C D', 'one me')
     notesOf(doc)[0]!.chord = [55]
@@ -76,6 +94,14 @@ describe('sung phrases', () => {
     const doc = song('C D', 'one me')
     notesOf(doc).splice(1, 0, { pitch: 52, dur: { base: 16 }, grace: 'appoggiatura' })
     expect(vowels(doc)).toEqual(['AH IY .'])
+    notesOf(doc).splice(1, 0, { pitch: 53, dur: { base: 16 }, grace: 'appoggiatura' })
+    expect(vowels(doc)).toEqual(['AH IY . .'])
+  })
+
+  it('a grace note that ends a bar goes on with the note before it', () => {
+    const doc = song('C D E F | G', 'one me go so we')
+    notesOf(doc).push({ pitch: 55, dur: { base: 16 }, grace: 'acciaccatura' })
+    expect(vowels(doc)).toEqual(['AH IY O O . IY'])
   })
 
   it('a track without words sings la', () => {

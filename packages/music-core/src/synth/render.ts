@@ -83,11 +83,11 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
     const volume = playedCurve(arrangement, track.id, 'volume', sr)
     const pan = playedCurve(arrangement, track.id, 'pan', sr)
     /** One segment: `placed` from the piece's sample `start`, in the section of `bar`. */
-    const add = (placed: SegmentSpec['events'], start: number, bar: number) => {
+    const add = (placed: SegmentSpec['events'], start: number, bar: number, firstNote = start) => {
       let length = Math.max(
         ...placed.map((e) => e.offset + voiceDataSamples(voice, params, e.hold, !!e.pizz, sr)),
       )
-      const cut = segmentCut(cuts.get(track.id), start, length, fadeSamples(sr))
+      const cut = segmentCut(cuts.get(track.id), start, length, fadeSamples(sr), firstNote)
       if (cut) length = cut[1]
       const part = (points: CurvePoint[]) => curvePart(points, start, start + length)
       const level = volume.length ? part(volume) : undefined
@@ -113,8 +113,11 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
     }
     if (sings(track)) {
       // phrases that start together share a segment: a track has one segment a start
-      const byStart = new Map<number, { bar: number; placed: SegmentSpec['events'] }>()
-      for (const { start, bar, notes } of sungPhrases(doc, arrangement, track, events)) {
+      const byStart = new Map<
+        number,
+        { bar: number; firstNote: number; placed: SegmentSpec['events'] }
+      >()
+      for (const { start, first, bar, notes } of sungPhrases(doc, arrangement, track, events)) {
         const at = Math.round(start * sr)
         const event = {
           offset: 0,
@@ -125,9 +128,9 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
         }
         const together = byStart.get(at)
         if (together) together.placed.push(event)
-        else byStart.set(at, { bar, placed: [event] })
+        else byStart.set(at, { bar, firstNote: Math.round(first * sr), placed: [event] })
       }
-      for (const [start, { bar, placed }] of byStart) add(placed, start, bar)
+      for (const [start, { bar, firstNote, placed }] of byStart) add(placed, start, bar, firstNote)
       continue
     }
     const byBar = new Map<number, number[]>()

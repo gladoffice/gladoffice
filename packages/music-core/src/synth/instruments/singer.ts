@@ -85,8 +85,8 @@ function timeline(notes: PhraseNote[]): Pose[] {
       vowelAt = Math.max(begin, seconds)
       run(on, vowelAt - seconds, seconds / sum(on), undefined, held)
     }
-    const { f, v } = phoneOf(held)
-    out.push({ from: vowelAt, f, v, h: 0 })
+    const { f, v, damped } = phoneOf(held)
+    out.push({ from: vowelAt, f, v, h: 0, damped })
     // this syllable's last consonants and the next one's first share the end of the note
     const nextOn = next?.on ?? []
     const wanted = sum(off) + sum(nextOn)

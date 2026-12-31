@@ -29,7 +29,8 @@ smaller, brighter one), `brightness`, `breath`, `glide` (s, from note to note), 
   first, and a note without words takes those of the note it starts with. So a chord, or two voices
   on a staff, sing the same words together.
 - A syllable is held over the notes after it that have none, and its last consonants are sung on the
-  last of them. A grace note takes the syllable of its main note. A phrase without any words is sung
+  last of them. The first of the grace notes before a note takes its syllable; one that
+  ends a bar goes on with the note before. A lyric that is only a sign (ー, っ, a lone "-") holds. A phrase without any words is sung
   on "la", a new one at each note that is not slurred to the one before.
 - A **phrase** is rendered in one piece, so the voice goes from note to note without a break. It
   ends at a rest or gap over 60 ms, before a new word once it has lasted 8 s, and where a section
@@ -56,8 +57,8 @@ that vowel, and the ones after.
 
 The script decides first, then the lyric version's language. The dictionary files load only when a
 singing track has such words. They are built by `bun packages/music-core/tools/sing-data.ts` from
-the speech package's CMUdict and pypinyin data: the English words a spelling dictionary lists, and the
-common characters. The licences stand at the top of the files.
+the speech package's CMUdict and pypinyin data: the English words a spelling dictionary lists with
+their irregular inflections, and the common characters. The licences stand at the top of the files.
 
 ## The voice (`packages/music-core/src/synth/instruments/singer.ts`)
 
@@ -80,21 +81,25 @@ choosing another verse or language than the score shows, and phonemes written by
 ## Acceptance
 
 `packages/music-core/tests/sing-words.test.ts`: `English words are read whole and shared out over
-their syllables`, `a word the dictionary lacks is read by its letters`, `Chinese is read by
+their syllables`, `common words and irregular inflections keep their own sounds`, `a word
+the dictionary lacks is read by its letters`, `Chinese is read by
 character, and by word where the reading changes`, `Spanish, Italian, German, Japanese and Korean are
 read by their own rules`, `words in a script without rules are sung on la`, `only the dictionaries the words
 need are loaded`.
 
 `packages/music-core/tests/sing-phrases.test.ts`: `a syllable is held over the notes without words`,
-`the second time a bar is played it sings the second verse`, `a chord sings the same words in
-lines of their own`, `a rest ends a phrase and a long phrase ends before a word`, `a phrase ends where a
+`the second time a bar is played it sings the second verse`, `a second ending sings its own verse, though
+it plays once`, `a lyric that is only a sign holds the syllable before it`, `a chord sings the same
+words in lines of their own`, `a rest ends a phrase and a long phrase ends before a word`, `a phrase ends where a
 section with its own mix or a cut tail starts`, `consonants sound before the beat and the vowel on
-it`, `a grace note takes the syllable of its main note`, `a track without words sings la`, `another instrument's events carry
+it`, `a grace note takes the syllable of its main note`, `a grace note that ends a bar goes
+on with the note before it`, `a track without words sings la`, `another instrument's events carry
 no words`.
 
 `packages/music-core/tests/instruments/singer.test.ts`: the family checks, `the singer's vowels have
 their resonances where the table says`, `the singer keeps every note of a phrase in tune`, `an s is
 noise above 4 kHz and a t is a silence`, `vowels are equally loud from low to high`.
 
-`packages/music-core/tests/sing-render.test.ts`: `a new word renders only its phrase again`, `a sung score
+`packages/music-core/tests/sing-render.test.ts`: `a new word renders only its phrase again`, `a section
+that cuts tails keeps a phrase whose consonants sound before it`, `a sung score
 renders the same in chunks as whole`, `a sung score without its dictionary loaded says which file is missing`.
