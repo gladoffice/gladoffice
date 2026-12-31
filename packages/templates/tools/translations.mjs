@@ -785,17 +785,17 @@ function measureFlowInPage(viewportWidth) {
     if (!el.checkVisibility({ opacityProperty: false, visibilityProperty: true })) continue
     const range = document.createRange()
     range.selectNodeContents(el)
+    // a left panel's colour reaches past the letters on purpose (auto-layout.md, A panel follows its column)
+    const ground = el.querySelector(':scope > [data-gl-col]')
+    if (ground) range.setStartAfter(ground)
     const rects = [...range.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5)
     if (!rects.length) continue
-    const ink = rects.reduce(
-      (a, r) => [
-        Math.min(a[0], r.left),
-        Math.min(a[1], r.top),
-        Math.max(a[2], r.right),
-        Math.max(a[3], r.bottom),
-      ],
-      [Infinity, Infinity, -Infinity, -Infinity],
-    )
+    const ink = [
+      Math.min(...rects.map((r) => r.left)),
+      Math.min(...rects.map((r) => r.top)),
+      Math.max(...rects.map((r) => r.right)),
+      Math.max(...rects.map((r) => r.bottom)),
+    ]
     // A fixed instrument may carry a scrolling tape beyond the viewport. Its parked
     // offscreen labels are intentional; visible labels still receive every fit check.
     if (ink[3] < 0 || ink[1] > innerHeight) {
