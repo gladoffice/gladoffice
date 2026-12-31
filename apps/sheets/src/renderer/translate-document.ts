@@ -85,9 +85,11 @@ export async function translateOpenWorkbook(
       ...result(tooLong),
       open: () =>
         linkHost.openNew?.({
+          id: crypto.randomUUID(),
           name: name.replace(/(\.[^.]+)$/, `-${choice.lang}$1`),
           bytes,
           mimeType,
+          lastModified: Date.now(),
         }),
     }
   }
@@ -145,12 +147,11 @@ export function writeTextEdits(
       for (const { row, column, text } of changed)
         setNote(runtime, sheets.get(sheet)!, row, column, text)
     // the direction of a sheet stays: the grid has no command for it
-    for (const { sheet, header, footer } of edits.pages)
-      if (header || footer)
-        recordPageSetup(state.editJournal, sheets.get(sheet)!.getSheetId(), {
-          ...(header && { header }),
-          ...(footer && { footer }),
-        })
+    for (const { sheet, header, footer } of edits.pages) {
+      const id = sheets.get(sheet)!.getSheetId()
+      if (header) recordPageSetup(state.editJournal, id, { header })
+      if (footer) recordPageSetup(state.editJournal, id, { footer })
+    }
     // last: until here the edits name the sheets as they were
     for (const { sheet, name } of edits.names) sheets.get(sheet)!.setName(name)
   })

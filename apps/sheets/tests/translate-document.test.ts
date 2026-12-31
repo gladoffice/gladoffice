@@ -128,7 +128,9 @@ it('a CSV is translated into a new .xlsx, and the tab stays', async () => {
   const file = openNew.mock.calls[0]![0] as { name: string; bytes: Uint8Array }
   expect(file.name).toBe('Plan-ar.xlsx')
   const parts = unzipSync(file.bytes)
-  const xml = Object.values(parts).map(strFromU8).join('\n')
+  const xml = Object.values(parts)
+    .map((part) => strFromU8(part))
+    .join('\n')
   for (const text of ['TASK', 'DAYS', 'PAINT']) expect(xml).toContain(text)
   expect(strFromU8(parts['xl/worksheets/sheet1.xml']!)).toContain('rightToLeft="1"')
 }, 60_000)
@@ -147,7 +149,11 @@ it('Replace is one undo step, with the sheet names in the formulas', async () =>
 })
 
 it('formats within a cell are written as rich text', async () => {
-  const rich = [{ text: 'TWO ' }, { text: 'words', bold: true }]
+  const plain = { bold: false, italic: false, underline: false, strikethrough: false }
+  const rich = [
+    { ...plain, text: 'TWO ' },
+    { ...plain, text: 'words', bold: true },
+  ]
   const { ctx, run } = grid({
     cells: [{ sheet: 'Data', row: 0, column: 1, value: 'TWO words', rich }],
   })

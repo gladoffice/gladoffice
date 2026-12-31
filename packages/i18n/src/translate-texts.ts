@@ -5,7 +5,7 @@ import { languageName } from './translate-languages'
 
 /** A stretch of a paragraph in one format, or (no `text`) something that is not text. */
 export interface TextRun {
-  text?: string
+  text?: string | undefined
   /** a link's words: a translation leaves some of them in it */
   link?: boolean
   /** belongs with another run (a bookmark's start and end): they keep their order */
@@ -34,7 +34,7 @@ export interface TranslatableText {
   /** the slide or page it is on, from 1 */
   page?: number
   /** where in a workbook: a sheet, or `Sheet!A1` */
-  at?: string
+  at?: string | undefined
   /** the paragraph with its marks */
   text: string
   runs: readonly TextRun[]
@@ -43,7 +43,7 @@ export interface TranslatableText {
 /** What stands where in a translated paragraph: a run as it was, or with new text. */
 export interface TranslatedPart {
   run: number
-  text?: string
+  text?: string | undefined
 }
 
 const LETTER = /\p{L}/u
@@ -163,7 +163,7 @@ export interface TranslateRequest {
 /** What is asked for: the language, and the user's list, `source = translation` on each line. */
 export interface TranslationTask {
   lang: string
-  terms?: string
+  terms?: string | undefined
 }
 
 /** Texts with their marks in, their translations by id out; one it has none for is left out. */

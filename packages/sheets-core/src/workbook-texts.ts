@@ -72,6 +72,8 @@ type Found = TranslatableText & { runs: readonly Run[] } & (
     | { kind: 'page'; sheet: string; half: 'header' | 'footer'; section: Section }
   )
 type Section = 'left' | 'center' | 'right'
+/** where a text is, without the text */
+type Spot<F = Found> = F extends Found ? Omit<F, keyof TranslatableText> : never
 
 interface Sheet {
   name: string
@@ -203,7 +205,7 @@ async function read(source: EntrySource) {
   )
   const theme = themeColors(await one('theme'))
 
-  const workbook: NamedCells & { sheets: { name: string; tables: Tables }[] } = {
+  const workbook: Omit<NamedCells, 'sheets'> & { sheets: { name: string; tables: Tables }[] } = {
     sheets: [],
     definedNames: all(book, 'definedName').map((el) => ({
       name: attr(el, 'name') ?? '',
@@ -229,15 +231,9 @@ async function read(source: EntrySource) {
       footer: {},
     }
     sheets.push(sheet)
-    const put = (
-      key: string,
-      place: TextPlace,
-      at: string,
-      runs: Run[],
-      rest: Pick<Found, 'kind'> & Record<string, unknown>,
-    ) => {
+    const put = (key: string, place: TextPlace, at: string, runs: Run[], spot: Spot) => {
       const text = markedText(runs)
-      if (text !== null) found.push({ id: `${id}/${key}`, place, at, text, runs, ...rest } as Found)
+      if (text !== null) found.push({ id: `${id}/${key}`, place, at, text, runs, ...spot } as Found)
     }
     put('name', 'sheetName', name, [{ text: name }], { kind: 'name', sheet: name })
     const tables: Tables = []
@@ -369,7 +365,7 @@ async function read(source: EntrySource) {
       }
     }
     for (const half of ['header', 'footer'] as const)
-      for (const [section, text] of Object.entries(sheet[half]))
+      for (const [section, text] of Object.entries(sheet[half]) as [Section, string][])
         put(`${half}/${section}`, half, name, headerRuns(text), {
           kind: 'page',
           sheet: name,
@@ -583,7 +579,7 @@ export async function workbookTextEdits(
     if (!parts) continue
     const words = written(text.runs, parts)
     const value = words.map((run) => run.text).join('')
-    if (value === text.runs.map((run) => run.text ?? run.raw).join('')) continue
+    if (value === (text.runs as readonly Run[]).map((run) => run.text ?? run.raw).join('')) continue
     if (text.kind === 'name') {
       taken.delete(text.sheet)
       const name = dedupeSheetName(value, taken)
@@ -672,7 +668,7 @@ export function workbookTextPlan({
       row,
       column,
       writeValue: true,
-      cell: { value, formula: null },
+      cell: { value },
       ...(rich && { rich }),
     })),
     sheets: names.length

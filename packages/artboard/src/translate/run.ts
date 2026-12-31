@@ -20,7 +20,7 @@ export async function translateOpenDocument(
   {
     askAi,
     onCreateDocument,
-    onCreatePptx = onCreateDocument,
+    onCreatePptx,
   }: Pick<EditorConfig, 'askAi' | 'onCreateDocument' | 'onCreatePptx'>,
   { lang, terms, replace }: Parameters<TranslateHost['run']>[0],
   { signal, onProgress }: Parameters<TranslateHost['run']>[1],
@@ -60,5 +60,5 @@ export async function translateOpenDocument(
   boxes = writeDesignTexts(translated, texts, lang, measurer)
   translated.id = uid()
   translated.name = `${original.name}-${lang}`
-  return { ...result(), open: () => onCreatePptx?.(translated) }
+  return { ...result(), open: () => (onCreatePptx ?? onCreateDocument)?.(translated) }
 }

@@ -225,9 +225,7 @@ it('sheet names are legal and unique, and the plan names the sheets anew', async
     { sheet: 'Income', name: 'zahlen_ alle (2)' },
   ])
   const plan = workbookTextPlan(edits)
-  expect(plan.cells).toMatchObject([
-    { sheetName: 'Zahlen_ alle', cell: { value: '=Miete', formula: null } },
-  ])
+  expect(plan.cells).toMatchObject([{ sheetName: 'Zahlen_ alle', cell: { value: '=Miete' } }])
   expect(plan.sheets?.renames[0]).toEqual({ sheetName: 'Costs', newName: 'Zahlen_ alle' })
 })
 
