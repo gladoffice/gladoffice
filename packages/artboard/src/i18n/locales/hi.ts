@@ -232,6 +232,7 @@ export default {
     'एक या अधिक फ़ॉर्मैट चुनें। हर फ़ॉर्मैट की अपनी कॉपी बनेगी, जिसका लेआउट नए आकार के अनुसार बदला जाएगा — यह डिज़ाइन जैसा है वैसा ही रहेगा।',
   W: 'चौ.',
   H: 'ऊँ.',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'तत्वों का लेआउट आकार के अनुसार बदलें (बिना खींचे)',
   Resize: 'आकार बदलें',
   'Create copies ({count})': 'कॉपियाँ बनाएँ ({count})',

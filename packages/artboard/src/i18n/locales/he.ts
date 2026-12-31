@@ -231,6 +231,7 @@ export default {
     'בחר פורמט אחד או יותר. כל פורמט מקבל עותק משלו, עם פריסה שעוצבה מחדש כך שתתאים — העיצוב הזה יישאר כפי שהוא.',
   W: 'רוחב',
   H: 'גובה',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'סידור מחדש של האלמנטים להתאמה (ללא מתיחה)',
   Resize: 'שינוי גודל',
   'Create copies ({count})': 'יצירת עותקים ({count})',

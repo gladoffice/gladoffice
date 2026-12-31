@@ -232,6 +232,7 @@ export default {
     'Wählen Sie ein oder mehrere Formate. Jedes erhält eine eigene, neu angepasste Kopie — dieses Design bleibt unverändert.',
   W: 'B',
   H: 'H',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'Elemente passend neu anordnen (ohne Strecken)',
   Resize: 'Größe ändern',
   'Create copies ({count})': 'Kopien erstellen ({count})',

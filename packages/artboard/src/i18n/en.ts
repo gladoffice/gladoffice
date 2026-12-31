@@ -441,6 +441,7 @@ export const en = {
     'Pick one or more formats. Each gets its own copy, re-laid-out to fit — this design stays as it is.',
   W: 'W',
   H: 'H',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'Re-lay-out elements to fit (no stretching)',
   Resize: 'Resize',
   'Create copies ({count})': 'Create copies ({count})',

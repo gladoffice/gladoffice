@@ -233,6 +233,7 @@ export default {
     'Scegli uno o più formati. Ognuno ottiene una propria copia, con il layout adattato — questo design rimane invariato.',
   W: 'L',
   H: 'A',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)':
     'Adatta il layout degli elementi (senza deformarli)',
   Resize: 'Ridimensiona',

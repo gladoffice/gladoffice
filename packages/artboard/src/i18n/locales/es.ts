@@ -234,6 +234,7 @@ export default {
     'Elige uno o más formatos. Cada uno recibe su propia copia, con los elementos reorganizados para encajar — este diseño no cambia.',
   W: 'An.',
   H: 'Al.',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)':
     'Reorganizar elementos para ajustarlos (sin deformar)',
   Resize: 'Cambiar tamaño',

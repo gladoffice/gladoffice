@@ -234,6 +234,7 @@ export default {
     'Kies een of meer formaten. Elk krijgt een eigen kopie met opnieuw ingedeelde elementen — dit ontwerp blijft ongewijzigd.',
   W: 'B',
   H: 'H',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'Elementen opnieuw indelen (zonder uitrekken)',
   Resize: 'Formaat aanpassen',
   'Create copies ({count})': 'Kopieën maken ({count})',

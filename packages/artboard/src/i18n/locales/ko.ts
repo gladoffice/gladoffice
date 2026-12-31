@@ -231,6 +231,7 @@ export default {
     '형식을 하나 이상 선택하세요. 각 형식마다 크기에 맞게 다시 배치한 사본이 만들어지며, 이 디자인은 그대로 유지됩니다.',
   W: '너비',
   H: '높이',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': '크기에 맞게 요소 재배치(늘리지 않음)',
   Resize: '크기 조정',
   'Create copies ({count})': '사본 만들기({count})',

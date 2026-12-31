@@ -233,6 +233,7 @@ export default {
     'Pilih satu atau lebih format. Setiap satu mendapat salinannya sendiri dengan susun atur disesuaikan — reka bentuk ini kekal seperti asal.',
   W: 'L',
   H: 'T',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'Susun semula elemen supaya muat (tanpa meregang)',
   Resize: 'Ubah saiz',
   'Create copies ({count})': 'Cipta salinan ({count})',

@@ -231,6 +231,7 @@ export default {
     'サイズを1つ以上選んでください。それぞれレイアウトを調整した別のコピーが作成され、このデザインはそのまま残ります。',
   W: '幅',
   H: '高さ',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': '要素をサイズに合わせて再配置（引き伸ばしなし）',
   Resize: 'サイズ変更',
   'Create copies ({count})': 'コピーを作成（{count}）',

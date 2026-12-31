@@ -231,6 +231,7 @@ export default {
     '选择一个或多个尺寸。每个尺寸都会生成一个重新排版的独立副本，当前设计保持不变。',
   W: '宽',
   H: '高',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': '重新排版元素以适应新尺寸（不拉伸变形）',
   Resize: '调整尺寸',
   'Create copies ({count})': '创建副本（{count}）',

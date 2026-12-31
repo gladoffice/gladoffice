@@ -235,6 +235,7 @@ export default {
     'Choisissez un ou plusieurs formats. Chacun obtient sa propre copie, remise en page pour s’adapter — ce design reste tel quel.',
   W: 'L',
   H: 'H',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'Remettre les éléments en page (sans déformation)',
   Resize: 'Redimensionner',
   'Create copies ({count})': 'Créer les copies ({count})',

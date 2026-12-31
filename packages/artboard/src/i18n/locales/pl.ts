@@ -233,6 +233,7 @@ export default {
     'Wybierz jeden lub więcej formatów. Każdy otrzyma własną kopię z dopasowanym układem — ten projekt pozostanie bez zmian.',
   W: 'Szer.',
   H: 'Wys.',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'Dopasuj układ elementów (bez rozciągania)',
   Resize: 'Zmień rozmiar',
   'Create copies ({count})': 'Utwórz kopie ({count})',

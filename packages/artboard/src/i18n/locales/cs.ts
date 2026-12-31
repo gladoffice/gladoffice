@@ -233,6 +233,7 @@ export default {
     'Vyberte jeden nebo více formátů. Každý dostane vlastní kopii s přeskupeným rozvržením — tento návrh zůstane beze změny.',
   W: 'Š',
   H: 'V',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'Přeskupit prvky, aby se vešly (bez roztažení)',
   Resize: 'Změnit velikost',
   'Create copies ({count})': 'Vytvořit kopie ({count})',

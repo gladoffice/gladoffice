@@ -231,6 +231,7 @@ export default {
     'Chọn một hoặc nhiều định dạng. Mỗi định dạng có một bản sao riêng, được bố trí lại cho vừa — thiết kế này vẫn được giữ nguyên.',
   W: 'R',
   H: 'C',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'Bố trí lại các phần tử cho vừa (không kéo giãn)',
   Resize: 'Đổi kích thước',
   'Create copies ({count})': 'Tạo bản sao ({count})',

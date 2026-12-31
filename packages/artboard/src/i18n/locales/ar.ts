@@ -233,6 +233,7 @@ export default {
     'اختر تنسيقًا واحدًا أو أكثر. يحصل كل تنسيق على نسخته الخاصة بتخطيط معاد ترتيبه ليناسب الحجم — ويبقى هذا التصميم كما هو.',
   W: 'ع',
   H: 'ا',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'إعادة ترتيب العناصر لتناسب الحجم (دون تمديد)',
   Resize: 'تغيير الحجم',
   'Create copies ({count})': 'إنشاء نسخ ({count})',

@@ -232,6 +232,7 @@ export default {
     'เลือกหนึ่งรูปแบบขึ้นไป แต่ละรูปแบบจะได้สำเนาของตัวเองที่จัดเลย์เอาต์ใหม่ให้พอดี — ดีไซน์นี้จะคงไว้ตามเดิม',
   W: 'กว้าง',
   H: 'สูง',
+  'Scale the content to fit': 'Scale the content to fit',
   'Re-lay-out elements to fit (no stretching)': 'จัดเลย์เอาต์องค์ประกอบใหม่ให้พอดี (ไม่ยืดภาพ)',
   Resize: 'ปรับขนาด',
   'Create copies ({count})': 'สร้างสำเนา ({count})',

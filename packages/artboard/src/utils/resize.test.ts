@@ -85,6 +85,22 @@ describe('layout-aware resize', () => {
     expect(at(doc.pages[0])[2]).toEqual([40, 900, 300, 100])
   })
 
+  it("a design scaled whole moves as a deck's slide does, its guides too", () => {
+    const doc = createDocument({ width: 1000, height: 500 })
+    doc.kind = 'design'
+    doc.guides = [{ orient: 'v', pos: 100 }]
+    doc.pages[0].elements.push(
+      createShape({ shapeId: 'rect', x: 0, y: 0, width: 1000, height: 500 }),
+      createShape({ shapeId: 'rect', x: 100, y: 100, width: 200, height: 100 }),
+    )
+    resizeDocument(doc, 2000, 500, 'whole')
+    expect(doc.pages[0].elements.map((e) => [e.x, e.y, e.width, e.height])).toEqual([
+      [0, 0, 2000, 500],
+      [600, 100, 200, 100],
+    ])
+    expect(doc.guides[0]!.pos).toBe(600)
+  })
+
   it("a deck's masters, layouts and guides move with its slides", () => {
     const doc = createDocument({ width: 1440, height: 1080 })
     doc.kind = 'deck'
