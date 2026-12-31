@@ -16,6 +16,7 @@ import { calcModule } from '../../calc/load'
 import { sanitizeField } from '../../lightfield/params'
 import type { FlyThroughShot } from '../../fly-through/shot'
 import { mediaFrameCss } from '../../media/frame'
+import { livingBox, livingMasks } from './living'
 
 /** the element's layer name, or a readable stand-in */
 function layerName(el: CanvasElement): string {
