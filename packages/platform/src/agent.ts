@@ -78,6 +78,8 @@ export type DestructiveKind =
   | 'use-other-tab'
   /** A picture made by the user's own provider, which charges for it (`name`: its description). */
   | 'generate-picture'
+  /** The same from a picture of the document, which is sent to the provider. */
+  | 'change-picture'
 /** What a `delete-content` count counts, so the dock names it. */
 export type DestructiveUnit = 'paragraphs' | 'lines' | 'bars' | 'elements' | 'seconds'
 export interface DestructiveNotice {

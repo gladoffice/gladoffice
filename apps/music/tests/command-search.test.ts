@@ -103,6 +103,8 @@ const DIRECT = [
   'music.triplet',
   'music.voiceN.1',
   'music.voiceN.2',
+  'music.voiceN.3',
+  'music.voiceN.4',
   'shortcuts.list',
   'zoom.fit-width',
   'zoom.in',

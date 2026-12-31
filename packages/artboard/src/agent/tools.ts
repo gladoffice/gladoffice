@@ -204,13 +204,14 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'generate_picture',
-        "Have the user's own AI provider draw one picture from prompt, which costs the user money and asks them first: only when they ask for a generated picture, or no library picture fits. Into the image element id in its frame's shape, else a new picture on the current page. One undo step.",
+        "Have the user's own AI provider draw one picture from prompt, which costs the user money and asks them first: only when they ask for a generated picture, or no library picture fits. Into the image element id in its frame's shape, else a new picture on the current page; with change, the picture in id is sent and comes back changed as prompt says. One undo step.",
         {
           type: 'object',
           properties: {
             prompt: { type: 'string', maxLength: 4000, description: 'subject, setting, style' },
             id: { type: 'string' },
             shape: { enum: ['landscape', 'square', 'portrait'], description: 'without id' },
+            change: { type: 'boolean', description: 'with id' },
           },
           required: ['prompt'],
         },

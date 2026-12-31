@@ -545,9 +545,10 @@
         "password": "value",
         "range": "value",
         "region": "value",
+        "texts": "switch",
         "with": "value"
       },
-      "usage": "pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>] [--author <name>] [--region <XX>]"
+      "usage": "pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] [--texts] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>] [--author <name>] [--region <XX>]"
     },
     "render": {
       "options": {
@@ -1357,6 +1358,7 @@
     "schema",
     "silent",
     "slur-open",
+    "tab-unplayable",
     "table_header",
     "text_numbers",
     "toc_stale",
@@ -19862,6 +19864,16 @@
                           "minItems": 1,
                           "type": "array"
                         },
+                        "strings": {
+                          "items": {
+                            "maximum": 10,
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          "maxItems": 16,
+                          "minItems": 1,
+                          "type": "array"
+                        },
                         "tech": {
                           "enum": [
                             "pizz",
@@ -20449,6 +20461,16 @@
                                 "spelled": {
                                   "items": {
                                     "type": "string"
+                                  },
+                                  "maxItems": 16,
+                                  "minItems": 1,
+                                  "type": "array"
+                                },
+                                "strings": {
+                                  "items": {
+                                    "maximum": 10,
+                                    "minimum": 0,
+                                    "type": "integer"
                                   },
                                   "maxItems": 16,
                                   "minItems": 1,
@@ -22224,6 +22246,23 @@
             "required": true,
             "type": "string"
           },
+          "strings": {
+            "anyOf": [
+              {
+                "items": {
+                  "maximum": 10,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "maxItems": 16,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "tie": {
             "type": "boolean"
           },
@@ -22770,6 +22809,58 @@
           }
         },
         "group": "sound"
+      },
+      "setTrackTab": {
+        "aliases": [
+          "set_track_tab"
+        ],
+        "fields": {
+          "capo": {
+            "maximum": 12,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "strings": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "guitar",
+                      "guitarDropD",
+                      "guitarDadgad",
+                      "bass",
+                      "bass5",
+                      "ukulele",
+                      "mandolin"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "maximum": 127,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "maxItems": 10,
+                    "minItems": 3,
+                    "type": "array"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "required": true,
+            "unit": "MIDI"
+          },
+          "track": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "tracks"
       },
       "setTrackTranspose": {
         "aliases": [
@@ -24622,6 +24713,19 @@
           }
         },
         "group": "markup"
+      },
+      "pdf_texts_write": {
+        "fields": {
+          "lang": {
+            "required": true,
+            "type": "string"
+          },
+          "texts": {
+            "required": true,
+            "type": "object"
+          }
+        },
+        "group": "document"
       },
       "pdf_watermark_add": {
         "aliases": [
@@ -37062,6 +37166,9 @@
         "range": {
           "type": "string"
         },
+        "texts": {
+          "type": "boolean"
+        },
         "with": {
           "type": "string"
         }
@@ -38088,6 +38195,7 @@
     "signature_removed",
     "silent_render",
     "slide_timeline_as_clicks",
+    "slides_beyond_clicks",
     "smartart_as_shapes",
     "sound_skipped",
     "stale_kept_value",
@@ -38102,6 +38210,8 @@
     "svg_pages_zip",
     "temporary_install",
     "text_in_picture",
+    "text_kept",
+    "text_overflow",
     "theme_colors_flattened",
     "track_changes_on",
     "unknown_entry",

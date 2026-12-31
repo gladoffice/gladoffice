@@ -19,7 +19,7 @@ export const LOOK = {
   font: 'Jost',
 }
 /** what tells names apart: the style's three colours, then tones that sit with them */
-const SERIES = [
+export const SERIES = [
   '#2B4C7E',
   '#C8402E',
   '#7A9A4A',
@@ -32,6 +32,10 @@ const SERIES = [
   '#5B5F66',
 ]
 export const colourOf = (i: number) => SERIES[i % SERIES.length]!
+
+/** ms: the opening and the closing scene */
+export const OPEN = 2400
+export const CLOSE = 3200
 
 /** the page and its margin */
 export interface Frame {

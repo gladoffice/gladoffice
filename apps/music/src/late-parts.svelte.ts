@@ -10,6 +10,7 @@ export const late = {
   IssueList: lazyPart(() => import('./IssueList.svelte')),
   MarksPanel: lazyPart(() => import('./MarksPanel.svelte')),
   MasterPanel: lazyPart(() => import('./MasterPanel.svelte')),
+  TrackTab: lazyPart(() => import('./TrackTab.svelte')),
 }
 // a failure here is silent: `need` loads the part again when it is used
 for (const part of Object.values(late)) part.load().catch(() => {})

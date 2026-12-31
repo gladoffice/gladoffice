@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** MusicXML parts: each part's preset, first clefs and unpitched instruments. */
 import { PRESETS, type InstrumentPreset, type Track, type TrackClef } from '../model'
+import type { TrackTab } from '../tab'
 import { presetForProgram } from './gm'
 import { VOICE, plainName } from './import-mix'
 import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
@@ -110,6 +111,8 @@ export interface SourcePart {
   lastLane: Map<string, string>
   /** each staff's first clef, when it is one a track can have (Tracks › Clef) */
   clefs: Map<string, TrackClef>
+  /** the tablature of each staff that has one (musicxml-tab.ts) */
+  tabs: Map<string, TrackTab>
   /** our export wrote it (`OUR_PART`) */
   ours: boolean
 }

@@ -721,6 +721,39 @@ describe('music command', () => {
     expect(pdf.json().detail.warnings.join(' ')).toMatch(/right-to-left lyrics/)
   })
 
+  it('music render spaces Hebrew and Arabic lyrics by the faces the PDF draws them in', async () => {
+    const dir = tempDir()
+    /** where the second of two whole-bar syllables' centres lands, from the first */
+    const apart = async (name: string, word: string) => {
+      const doc = newScore('Wide')
+      doc.sections[0]!.bars = doc.sections[0]!.bars.slice(0, 1)
+      const notes = Array.from({ length: 16 }, () => ({ pitch: 67, dur: { base: 16 as const } }))
+      doc.sections[0]!.bars[0]!.notes = { melody: notes }
+      for (const n of notes) Object.assign(n, { lyric: [{ text: word, version: 'und' }] })
+      doc.lyrics = { default: 'und', versions: { und: { lang: 'und' } } }
+      writeFileSync(join(dir, `${name}.gladmusic`), serializeText(doc))
+      const out = await cli(
+        ['music', 'render', `${name}.gladmusic`, '--format', 'svg', '--out', `${name}.svg`],
+        dir,
+      )
+      expect(out.code, out.stdout).toBe(0)
+      const svg = readFileSync(join(dir, `${name}.svg`), 'utf8')
+      const xs = [...svg.matchAll(/<text[^>]* x="([\d.]+)"[^>]*direction="rtl"/g)].map((m) =>
+        Number(m[1]),
+      )
+      expect(xs.length).toBeGreaterThan(8)
+      return Math.min(
+        ...xs
+          .slice(1)
+          .map((x, i) => x - xs[i]!)
+          .filter((gap) => gap > 0),
+      )
+    }
+    // Heebo at 16 px (12 pt): a shin is over 0.7 em wide, where the estimate says half an em (the
+    // bar's width gives a short word 50 px in any case)
+    expect(await apart('shin', 'ששששש')).toBeGreaterThan(5 * 0.7 * 16)
+  })
+
   it('music render PDF shapes Devanagari lyrics, which read back as written', async () => {
     const dir = tempDir()
     const doc = newScore('Hindi lyrics')

@@ -70,6 +70,7 @@ gladoffice convert deck.pptx --to glad                       # Slides' project f
 gladoffice convert notes.md --to docx --embed-fonts all      # embed the GladOffice fonts it uses (or --embed-fonts Lora,Inter); also docs/slides apply, design write
 gladoffice convert site.glad --to html                       # a website: its folder as site-html.zip (--html-format single: one file)
 gladoffice convert site.glad --to html --exact               # pages with auto layout export at their fixed size
+gladoffice convert deck.glad --to pptx --exact               # slides whose timeline clicks cannot carry become video clips
 gladoffice convert site.glad --to astro                      # a website or app as an Astro project: site-astro.zip
 gladoffice convert deck.pptx --to handouts                   # a deck's slide pictures and notes in Word: deck-handouts.docx
 gladoffice convert clip.glad --to hyperframes                # a HyperFrames video composition (alias --to zip), not a website
@@ -129,7 +130,7 @@ gladoffice design create --data '{"file":"stays.xlsx","range":"A1:F9","kind":"ra
 gladoffice design create --template mobile-app-marigold-harbor-kitchen-g13102 --out app.glad   # a library id or a template .json
 gladoffice design create --blank 1920x1080 --kind deck --design-md DESIGN.md --out deck.glad   # a project's DESIGN.md as the theme (also create --type pptx|docx)
 gladoffice design read launch.glad [--page 0] --json         # pages, elements with ids, geometry, text, fills, {{fields}}
-gladoffice docs read report.docx --texts --json             # every text with its id, to translate; write back with the op writeTexts (sheet, slides and design too)
+gladoffice docs read report.docx --texts --json             # every text with its id, to translate; write back with the op writeTexts (sheet, slides and design too; pdf with pdf_texts_write)
 gladoffice design read deck.glad --masters [--page 0] --json  # a deck's slide master (page 0) and layouts, placeholders and slides on each
 gladoffice design apply launch.glad --ops ops.json [--dry-run] [--out copy.glad]
 gladoffice design check launch.glad --json                   # the template validator CI runs, and layout findings

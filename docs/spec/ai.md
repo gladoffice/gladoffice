@@ -735,8 +735,10 @@ before undoing or redoing in another tab`), the dock asks once per tab and run: 
     tool says there is none; it was asked about with an empty name); a tab without a
     title is named by its kind (`the dock asks once per run before reading or
 editing another tab`).
-  - A cost: `generate_picture` (`generate-picture`) destroys nothing, but the user's provider
-    charges for each picture, so every call is asked about, with its description
+  - A cost: `generate_picture` (`generate-picture`, or `change-picture` when a picture of the
+    document is sent) and the Image editor's `generative_fill` (`change-picture`) destroy
+    nothing, but the user's provider charges for each, so every call is asked about, with its
+    description
     ([generated-pictures.md](generated-pictures.md), Assistant, CLI and MCP).
   - Kinds and thresholds: PDF `pdf_pages_delete` (`delete-pages`), `pdf_redact_text` and
     `pdf_redact_selection` (`redact`), `pdf_fields_flatten` (`flatten-form`) and

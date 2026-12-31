@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Notation conversion off the main thread, for Open and File › Import (import-score.ts).
- * A refusal travels as `{ failed }` so its name and limit survive the message (the page
- * names the XML part limit in the UI language).
+ * Notation conversion off the main thread, for Open and File › Import (import-score.ts), and
+ * the check of a long .gladmusic file. A refusal travels as `{ failed }` so its name, limit and
+ * path survive the message (the page says them in the UI language).
  */
-import { importScore, type ImportAnswer } from './import-score'
+import { MusicFileError, openMusicFile, type ImportResult } from '@gladoffice/music-core'
+import { importScore, type OpenedScore, type WorkerAnswer, type WorkerFile } from './import-score'
 
-export async function convert(file: { name: string; bytes: Uint8Array }): Promise<ImportAnswer> {
+export async function convert(file: WorkerFile): Promise<WorkerAnswer<ImportResult | OpenedScore>> {
   try {
-    return await importScore(file)
+    return await (file.own ? openMusicFile(file.bytes) : importScore(file))
   } catch (error) {
     const failed = error instanceof Error ? error : new Error(String(error))
     const limit = (failed as Error & { limit?: unknown }).limit
@@ -17,11 +18,12 @@ export async function convert(file: { name: string; bytes: Uint8Array }): Promis
         name: failed.name,
         message: failed.message,
         ...(typeof limit === 'number' ? { limit } : {}),
+        ...(failed instanceof MusicFileError ? { path: failed.path } : {}),
       },
     }
   }
 }
 
-addEventListener('message', async (event: MessageEvent<{ name: string; bytes: Uint8Array }>) => {
+addEventListener('message', async (event: MessageEvent<WorkerFile>) => {
   postMessage(await convert(event.data))
 })

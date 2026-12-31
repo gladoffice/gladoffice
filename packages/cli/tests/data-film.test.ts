@@ -59,6 +59,46 @@ describe('design create --data', () => {
     expect(texts(doc.pages[2]!.elements)).toContain('2.600,00')
   })
 
+  it('a long table with a hidden row, and the film made again from its changed data', async () => {
+    const dir = tempDir()
+    const csv = join(dir, 'long.csv')
+    const rows = ['Lisbon,2021,4', 'Lisbon,2022,5', 'Porto,2021,3', 'Porto,2022,6', 'Faro,2022,1']
+    writeFileSync(csv, `City,Year,Stays\n${rows.join('\n')}\nTotal,2022,12\n`)
+    const book = join(dir, 'long.xlsx')
+    await run(['create', '--type', 'xlsx', '--from', csv, '--out', book, '--json'])
+    const ops = join(dir, 'ops.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'setRowsHidden', row: 6, hidden: true }]))
+    const hide = await run(['sheet', 'apply', book, '--ops', ops, '--json'])
+    expect(hide.code, hide.stdout).toBe(0)
+    const { r, out } = await film(dir, { file: book, kind: 'race', style: 'swiss', seconds: 20 })
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().detail.film).toMatchObject({ names: 2, periods: 2, along: 'rows' })
+    expect(r.json().detail.film.notices.join()).toMatch(
+      /1 hidden.*1 row\(s\) or column\(s\) of totals/,
+    )
+
+    writeFileSync(csv, 'City,Year,Stays\nLisbon,2022,5\nLisbon,2023,77\n')
+    const again = join(dir, 'again.glad')
+    const spec = { file: csv, film: out, kind: 'line' }
+    const made = await run([
+      'design',
+      'create',
+      '--data',
+      JSON.stringify(spec),
+      '--out',
+      again,
+      '--json',
+    ])
+    expect(made.code, made.stdout).toBe(0)
+    expect(made.json().detail.film).toMatchObject({ kind: 'line', seconds: 20 })
+    const [before, after] = [await readGladFile(out), await readGladFile(again)]
+    expect(after.id).toBe(before.id)
+    expect(after.pages[1]!.background).toBe('#F5F5F2')
+    expect(texts(after.pages[1]!.elements)).toContain('77')
+    const wrong = await film(tempDir(), { file: csv, film: again, portrait: true })
+    expect(wrong.r.json().message).toContain('keeps its shape')
+  })
+
   it('says what is wrong with the table', async () => {
     const dir = tempDir()
     const csv = join(dir, 'stays.csv')

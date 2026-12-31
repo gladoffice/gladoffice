@@ -855,6 +855,9 @@ export default {
   Letter: 'Carta',
   'Black and white': 'Blanco y negro',
   'Print hidden slides': 'Imprimir diapositivas ocultas',
+  'As video clips: {list}': 'As video clips: {list}',
+  'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.':
+    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.',
   'Include hidden slides': 'Incluir diapositivas ocultas',
   'Frame slides': 'Enmarcar diapositivas',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':

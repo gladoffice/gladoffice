@@ -8070,6 +8070,17 @@
       "status": "covered"
     },
     {
+      "id": "dialog.export.slide-clips",
+      "label": "Export: As video clips",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/ExportDialog.svelte",
+      "manual": true,
+      "tests": [
+        "e2e/web/video-export.spec.ts › a slide clicks cannot carry goes to PowerPoint as clips"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "dialog.export.hidden-slides",
       "label": "Export: Include hidden slides",
       "surface": "dialog",

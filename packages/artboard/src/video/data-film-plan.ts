@@ -13,7 +13,13 @@ export interface FilmTable {
   unit?: FilmUnit
   /** what the values are, where the table says it */
   title?: string
+  /** how much the reading left out or put together, for the notices */
+  left?: { hidden?: number; totals?: number; summed?: number; unnamed?: number }
 }
+
+/** the looks a film is drawn in (data-film-look.ts), by their style's id; the first by default */
+export const FILM_STYLES = ['isotype', 'swiss', 'editorial', 'dark-tech', 'chalkboard'] as const
+export type FilmStyle = (typeof FILM_STYLES)[number]
 
 export const FILM_KINDS = ['race', 'columns', 'line', 'ring'] as const
 export type FilmKind = (typeof FILM_KINDS)[number]
@@ -22,6 +28,7 @@ export const FILM_SECONDS = [10, 180] as const
 
 export interface FilmOptions {
   kind: FilmKind
+  style?: FilmStyle
   title?: string
   seconds?: number
   portrait?: boolean
@@ -34,7 +41,7 @@ export interface FilmOptions {
 export type FilmProblem = 'no-names' | 'no-periods' | 'negative' | 'empty'
 /** what a film leaves out or fills in (the spec, Notices) */
 export interface FilmNotice {
-  code: 'periods' | 'names' | 'gaps' | 'rest' | 'last'
+  code: 'periods' | 'names' | 'gaps' | 'rest' | 'last' | 'hidden' | 'totals' | 'summed' | 'unnamed'
   n: number
   of?: number
   period?: string
@@ -53,6 +60,10 @@ const NOTICES: Record<FilmNotice['code'], (n: FilmNotice) => string> = {
   gaps: ({ n }) => `${n} missing value(s) were bridged between their neighbours`,
   rest: ({ n }) => `${n} names are together in Other`,
   last: ({ period, of }) => `only the last of ${of} periods is shown (${period})`,
+  hidden: ({ n }) => `${n} hidden row(s) or column(s) are left out`,
+  totals: ({ n }) => `${n} row(s) or column(s) of totals are left out`,
+  summed: ({ n }) => `${n} value(s) were added to another of the same name and period`,
+  unnamed: ({ n }) => `${n} value(s) without a name or a period are left out`,
 }
 export const noticeText = (n: FilmNotice): string => NOTICES[n.code](n)
 
@@ -105,7 +116,12 @@ export function filmPlan(
   source: FilmTable,
   { kind, portrait, rest = 'Other' }: Pick<FilmOptions, 'kind' | 'portrait' | 'rest'>,
 ): { table: FilmTable; notices: FilmNotice[]; problem?: FilmProblem; seconds: number } {
-  const notices: FilmNotice[] = []
+  const notices: FilmNotice[] = (['hidden', 'totals', 'summed', 'unnamed'] as const).flatMap(
+    (code) => {
+      const n = source.left?.[code]
+      return n ? [{ code, n }] : []
+    },
+  )
   const room = ROOM[kind][portrait ? 1 : 0]
   // values of no named period: a line goes along their labels; one row: a ring shares it out
   let table =

@@ -843,6 +843,9 @@ export default {
   Letter: 'Letter',
   'Black and white': 'ขาวดำ',
   'Print hidden slides': 'พิมพ์สไลด์ที่ซ่อนอยู่',
+  'As video clips: {list}': 'As video clips: {list}',
+  'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.':
+    'PowerPoint’s clicks cannot show all of their animation. Clips play it as it is, but in PowerPoint nothing on these slides can be edited, their links and click triggers stop working, and the file grows by about 1 MB for every ten seconds.',
   'Include hidden slides': 'รวมสไลด์ที่ซ่อนอยู่',
   'Frame slides': 'ใส่กรอบสไลด์',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':

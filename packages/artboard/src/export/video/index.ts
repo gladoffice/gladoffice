@@ -28,7 +28,7 @@ import {
 import { openPage, type CapturedPage, type PageSession } from './layers'
 import { codeToRun, type RunCode } from './code'
 import { hasMovingField, simplifiedEffects, stillArtwork } from './split'
-import { outputSize, pageFrames, placementIn, planVideo, type VideoPlan } from './plan'
+import { outputSize, pageFrames, placementIn, planPart, planVideo, type VideoPlan } from './plan'
 import { makeCanvas, runFrames, type PageSource, type VideoJob } from './run'
 import { videoTags } from './tags'
 import type { Picture } from './draw'
@@ -55,6 +55,8 @@ interface VideoExportOptions {
   perPage: number
   /** the document's page indexes, in order */
   pages: number[]
+  /** only this part of the one page asked for, ms on its clock; it stands at no pause point */
+  part?: { from: number; to: number }
   /** write its sound (a video; docs/spec/video.md, 4) */
   sound?: boolean
   /** burn its captions into the frames (a video; docs/spec/video.md, 10) */
@@ -115,9 +117,9 @@ interface VideoExportHooks {
 }
 
 /** the browser can export no video at all (no WebCodecs, no MediaRecorder) */
-class VideoUnsupportedError extends Error {
-  constructor() {
-    super('This browser cannot export video')
+export class VideoUnsupportedError extends Error {
+  constructor(message = 'This browser cannot export video') {
+    super(message)
     this.name = 'VideoUnsupportedError'
   }
 }
@@ -182,7 +184,8 @@ export async function exportVideo(
   doc = drawableDocument(doc, t('Needs a newer GladOffice'), t('Code'))
   const { pages, perPage, longest } = opts
   await loadPresetPlayer(doc.pages)
-  const plan = planVideo(doc, { pages, perPage, longest, holds: true })
+  const whole = planVideo(doc, { pages, perPage, longest, holds: !opts.part })
+  const plan = opts.part ? planPart(whole, opts.part) : whole
   if (!plan.pages.length) throw new Error('There are no pages to export')
   const size = outputSize(doc.width, doc.height, opts.resolution)
   const env = await browserEncoders(size.width, size.height, opts.fps)

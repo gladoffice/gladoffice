@@ -70,6 +70,8 @@ export default {
   undonePartly: '仅撤销了本次运行中靠后的部分。其余部分请使用编辑器的“撤销”。',
   partlyUndone: '已部分撤销',
   confirmUnchecked: '编辑器无法检查此操作会更改什么。',
+  confirmChangePicture:
+    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
     'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: '读取并更改另一个标签页：“{name}”',

@@ -74,6 +74,8 @@ export const agentPanelEnglish = {
   undonePartly: 'Only the later part of this run was undone. Use the editor’s Undo for the rest.',
   partlyUndone: 'Partly undone',
   confirmUnchecked: 'The editor could not check what this action would change.',
+  confirmChangePicture:
+    'Send the picture, or the part around the selection, to your AI provider, which changes it and charges you: “{name}”',
   confirmGeneratePicture:
     'Have your AI provider make a picture, which it charges you for: “{name}”',
   confirmUseOtherTab: 'Read and change another tab: “{name}”',

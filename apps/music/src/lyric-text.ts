@@ -5,16 +5,12 @@
  * left, gets no hyphen, and an Arabic-script word split over notes keeps its joined letters
  * through tatweels added here, never stored.
  */
+import { NON_JOINING, RIGHT_JOINING } from './arabic-joining'
 
 export const TATWEEL = '\u{640}'
 const RTL_LETTER =
   /[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Samaritan}\p{Script=Mandaic}\p{Script=Adlam}]/u
 const ARABIC_LETTER = /^(?=\p{L})\p{Script=Arabic}$/u
-/** Arabic-script letters that join only the letter before them (Unicode Joining_Type R). */
-const RIGHT_JOINING =
-  /[\u{622}-\u{625}\u{627}\u{629}\u{62F}-\u{632}\u{648}\u{671}-\u{673}\u{675}-\u{677}\u{688}-\u{699}\u{6C0}\u{6C3}-\u{6CB}\u{6CD}\u{6CF}\u{6D2}\u{6D3}\u{6D5}\u{6EE}\u{6EF}\u{759}-\u{75B}\u{76B}\u{76C}\u{771}\u{773}\u{774}\u{778}\u{779}\u{870}-\u{882}\u{8AA}-\u{8AC}\u{8AE}\u{8B1}\u{8B2}\u{8B9}]/u
-/** Arabic-script letters that join neither side (Joining_Type U). */
-const NON_JOINING = /[\u{621}\u{674}]/u
 
 /** Whether the text's first strong letter is right to left (digits and signs are weak). */
 export function isRtlText(text: string): boolean {

@@ -150,6 +150,8 @@ interface ReadOptions {
   maxRows?: number
   where?: ReadWhere
   stats?: boolean
+  /** which of the range's rows and columns the sheet hides */
+  hidden?: boolean
   /** a .csv's delimiter and decimal, pinned; none: the delimiter rule and the Region */
   csv?: CsvChoice
 }
@@ -194,6 +196,8 @@ interface SheetRead {
   matches?: number
   stats?: SheetStats
   features: SheetFeatures
+  /** with `hidden`: counted from the range's first */
+  hidden?: { rows: number[]; columns: number[] }
   /** with `formats`: styled cells of the range, by A1 address */
   formats?: Record<string, CellFormat>
   /** with `formats`: column widths in px (Calibri 11 characters × 7) for columns the file sizes */
@@ -416,6 +420,23 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
         ...(wider ? { columnsShown: width, columnsTotal: meta.columnCount } : {}),
         ...(keptColumns ? { columns: keptColumns.map(columnLabel) } : {}),
         features: sheetFeatures(wb, meta, result, bounds.startRow, lastRow),
+        ...(opts.hidden
+          ? {
+              hidden: {
+                rows: [...hiddenRowsInRange(meta, result, bounds.startRow, lastRow)].map(
+                  (row) => row - bounds.startRow,
+                ),
+                columns: Array.from({ length: width }, (_, c) => c).filter((c) =>
+                  meta.columnWidths?.some(
+                    (w) =>
+                      w.hidden &&
+                      w.startColumn <= bounds.startColumn + c &&
+                      w.endColumn >= bounds.startColumn + c,
+                  ),
+                ),
+              },
+            }
+          : {}),
         ...(wb.date1904 ? { date1904: true } : {}),
         ...(notEvaluated ? { not_evaluated: notEvaluated } : {}),
         ...(warnings.length ? { warnings } : {}),

@@ -88,11 +88,12 @@ async function read(
   const password = flagString(args, 'password')
   const sections = await readSections(flagString(args, 'with'))
   const find = flagString(args, 'find')
+  const wantsTexts = flagBool(args, 'texts')
   let windowed = false
   const select = (count: number): [number, number] => {
     if (page !== undefined) return parseSpan(page, count, '--page must be a 1-based page number')
     if (range !== undefined) return parseSpan(range, count, '--range must look like 3 or 3-10')
-    if (full) return [1, count]
+    if (full || wantsTexts) return [1, count]
     windowed = count > PDF_DEFAULT_PAGES
     return [1, Math.min(PDF_DEFAULT_PAGES, count)]
   }
@@ -113,13 +114,27 @@ async function read(
   // document's content: the text and field values are withheld, a content part refused
   const copy = await headless.pdfCopyAllowed(bytes, password)
   const guarded = sections.filter((s) => !headless.PDF_UNGUARDED_SECTIONS.includes(s))
-  if (!copy && (guarded.length || find))
+  if (!copy && (guarded.length || find || wantsTexts))
     throw new CliError(
       EXIT.usage,
-      `the PDF's permissions do not allow copying its content (${[...guarded, ...(find ? ['find'] : [])].join(', ')})`,
+      `the PDF's permissions do not allow copying its content (${[...guarded, ...(find ? ['find'] : []), ...(wantsTexts ? ['texts'] : [])].join(', ')})`,
       undefined,
       { reason: 'unsupported', suggestion: 'pass the owner password with --password' },
     )
+  if (wantsTexts) {
+    const pages = doc.pages_read.map((p) => p.page)
+    const detail = await headless.readPdfFileTexts(bytes, pages, password)
+    const scans = detail.notRead.length
+      ? `; ${plural(detail.notRead.length, 'page')} whose text cannot be read`
+      : ''
+    const kept = detail.kept
+      ? `; ${plural(detail.kept.length, 'paragraph')} that cannot be translated`
+      : ''
+    return {
+      summary: `${basename(path)}: ${plural(detail.texts.length, 'text')}${kept}${scans}`,
+      detail,
+    }
+  }
   const { formPages, ...text } = doc
   const first = doc.pages_read[0]?.page
   const last = doc.pages_read.at(-1)?.page

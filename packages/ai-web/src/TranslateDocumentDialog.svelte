@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { onDestroy } from 'svelte'
-  import type { Lang } from '@gladoffice/i18n'
+  import type { Lang, Params } from '@gladoffice/i18n'
   import { TRANSLATE_LANGUAGES } from '@gladoffice/i18n/translate-languages'
   import { recordUncaughtError } from '@gladoffice/platform/error-report'
   import { modal } from '@gladoffice/ui/modal'
@@ -42,7 +42,7 @@
     })
     return () => (current = false)
   })
-  const t = (key: keyof typeof translateDocumentEnglish, params?: Record<string, number>) =>
+  const t = (key: keyof typeof translateDocumentEnglish, params?: Params) =>
     text(strings, lang, key, params)
 
   // svelte-ignore state_referenced_locally
@@ -92,6 +92,7 @@
         !done.failed.length &&
         !done.kept?.length &&
         !done.overflow?.length &&
+        !done.notRead?.length &&
         !done.controls &&
         !done.labels
       ) {
@@ -152,6 +153,9 @@
         {#if list.length}{@render places(t(why), list)}{/if}
       {/each}
       {#if result.overflow?.length}{@render places(t('overflow'), result.overflow)}{/if}
+      {#if result.notRead?.length}<p data-translate-not-read>
+          {t('notRead', { pages: result.notRead.join(', ') })}
+        </p>{/if}
       {#if result.controls}<p>{t('controls')}</p>{/if}
       {#if result.labels}<p>{t('labels')}</p>{/if}
     </div>
@@ -192,6 +196,9 @@
               <input type="radio" name="{id}-result" value={false} bind:group={choice.replace} />
               <span>{t('copy')} <span class="hint">{t('copyHint')}</span></span>
             </label>
+            {#if host.unprotected}
+              <p class="hint" data-translate-unprotected>{t('copyUnprotected')}</p>
+            {/if}
             <label class="choice">
               <input
                 type="radio"

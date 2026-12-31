@@ -17,6 +17,7 @@ export const VOICE_MINOR = 1
 /**
  * The minor version that added curves of a track's volume and pan (score-model.md, Curves),
  * a part's written key (`transpose`; format-ops.md, Tracks › Written key), drum fills
- * (`global.fills`) and clef changes (`Bar.clefs`; Tracks › Clef changes).
+ * (`global.fills`), clef changes (`Bar.clefs`; Tracks › Clef changes) and tablature (`tab`,
+ * `strings`; Tracks › Tablature).
  */
 export const CURVE_MINOR = 2
