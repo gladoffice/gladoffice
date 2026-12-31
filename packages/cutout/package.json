@@ -15,6 +15,8 @@
     "./upscale-dialog": "./src/upscale-dialog.ts",
     "./colorize": "./src/colorize-client.ts",
     "./folder": "./src/folder.ts",
+    "./larger": "./src/larger.ts",
+    "./LargerModel.svelte": "./src/LargerModel.svelte",
     "./RemoveBackgroundDialog.svelte": "./src/RemoveBackgroundDialog.svelte"
   },
   "scripts": {
@@ -24,6 +26,7 @@
   "dependencies": {
     "@gladoffice/heavy-files": "*",
     "@gladoffice/i18n": "*",
+    "@gladoffice/platform": "*",
     "@gladoffice/ui": "*",
     "svelte": "^5.61.1"
   },

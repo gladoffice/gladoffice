@@ -109,7 +109,7 @@ let gpu: Promise<boolean> | undefined
  * (docs/spec/desktop.md, What the app carries)
  */
 async function sourceOf(folder: string, site: string, model: string): Promise<ModelSource> {
-  if (APP_DOWNLOADS.includes(model)) {
+  if (APP_DOWNLOADS.includes(model) || model.startsWith('larger/')) {
     const pieces = (await readDownloads(folder))[model]
     if (!pieces) throw new Error(`Cannot load ${model}: the build does not list it`)
     const store = await globalThis.caches?.open(MODELS_CACHE).catch(() => undefined)

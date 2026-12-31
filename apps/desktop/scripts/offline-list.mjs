@@ -49,9 +49,12 @@ export function offlineList({ dist, sites }) {
     for (const hash of readdirSync(cutout)) {
       const downloads = join(cutout, hash, 'downloads.json')
       if (!existsSync(downloads)) continue
-      for (const pieces of Object.values(JSON.parse(readFileSync(downloads, 'utf8'))))
+      for (const [name, pieces] of Object.entries(JSON.parse(readFileSync(downloads, 'utf8')))) {
+        // the larger models come only when asked for, one by one (docs/spec/desktop.md)
+        if (name.startsWith('larger/')) continue
         for (const { url, size, sha256 } of pieces)
           files[new URL(url, sites.models).href] = [size, sha256]
+      }
     }
   return { version: 1, pictures: sites.images.map((url) => new URL(url).origin), files }
 }

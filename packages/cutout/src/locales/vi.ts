@@ -56,4 +56,10 @@ export default {
   colorizeHelp:
     'Tô màu cho ảnh đen trắng. Màu sắc do hệ thống phỏng đoán; giảm cường độ để màu dịu hơn.',
   colorizeFailed: 'Tính năng Tô màu không hoạt động trên thiết bị này.',
+  largerName: 'Larger AI model for {tool} ({size})',
+  largerOffer: 'A larger model gives better results. It downloads {size} once.',
+  largerDownload: 'Download',
+  largerLater: 'Not now',
+  largerRemove: 'Remove',
+  largerFell: 'The larger model could not run here, so the standard one did the work.',
 } satisfies Record<keyof typeof en, string>

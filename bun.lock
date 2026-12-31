@@ -524,6 +524,7 @@
         "@gladoffice/bridge-protocol": "*",
         "@gladoffice/cloud-storage": "*",
         "@gladoffice/code": "*",
+        "@gladoffice/cutout": "*",
         "@gladoffice/docs-core": "*",
         "@gladoffice/ebook": "*",
         "@gladoffice/fonts": "*",
@@ -827,6 +828,7 @@
       "dependencies": {
         "@gladoffice/heavy-files": "*",
         "@gladoffice/i18n": "*",
+        "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",
         "svelte": "^5.61.1",
       },

@@ -98,6 +98,11 @@
         onclick={() => void appCommand('offline_remove')}>{s('settingsOfflineRemove')}</button
       >
     {/if}
+    {#await Promise.all( [import('@gladoffice/cutout/LargerModel.svelte'), import('@gladoffice/cutout/larger')] ) then [{ default: LargerModel }, { LARGER_MODELS }]}
+      {#each Object.keys(LARGER_MODELS) as id (id)}
+        <LargerModel id={id as keyof typeof LARGER_MODELS} lang={currentLang} manage />
+      {/each}
+    {/await}
     <label class="settings-choice"
       ><input
         type="checkbox"

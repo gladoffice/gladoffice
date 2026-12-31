@@ -54,4 +54,10 @@ export default {
   colorizeStrength: 'ความเข้มของสี',
   colorizeHelp: 'เติมสีให้ภาพถ่ายขาวดำ ระบบคาดเดาสีที่ใช้ หากลดความเข้มลง สีจะดูอ่อนลง',
   colorizeFailed: 'ฟีเจอร์เติมสีใช้ไม่ได้บนอุปกรณ์นี้',
+  largerName: 'Larger AI model for {tool} ({size})',
+  largerOffer: 'A larger model gives better results. It downloads {size} once.',
+  largerDownload: 'Download',
+  largerLater: 'Not now',
+  largerRemove: 'Remove',
+  largerFell: 'The larger model could not run here, so the standard one did the work.',
 } satisfies Record<keyof typeof en, string>
