@@ -1,9 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
-// Selection shapes made on use (docs/spec/image-editor.md, Budgets): Ellipse select's mask and
-// Select › Feather's softened edge, read by the Ellipse tool, the Feather row and the AI's ops,
+// Selection shapes made on use (docs/spec/image-editor.md, Budgets): a layer's shape, Ellipse
+// select's mask and Select › Feather's softened edge, read by the Layers panel, the Ellipse tool,
+// the Feather row and the AI's ops,
 // never by the first open; in the web build they travel with the long actions' chunk
 // (apps/web/config/shared-helpers.ts, imageOnUse). The rest of the selection is selection.ts.
+import type { Pixels } from './pixels'
 import { lassoMask } from './selection'
+
+/** a layer's alpha as a selection (Ctrl/⌘-click on its thumbnail) */
+export function alphaMask(p: Pixels): Uint8Array {
+  const mask = new Uint8Array(p.width * p.height)
+  for (let q = 0; q < mask.length; q++) mask[q] = p.data[q * 4 + 3]!
+  return mask
+}
 
 /** softens the mask's edge by `radius` px: three box blurs, close to a Gaussian */
 export function feather(mask: Uint8Array, width: number, height: number, radius: number) {

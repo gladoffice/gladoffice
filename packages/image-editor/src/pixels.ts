@@ -182,12 +182,6 @@ export function flatten(
   return out
 }
 
-/** whether any pixel is not fully opaque */
-export function hasTransparency(p: Pixels): boolean {
-  for (let i = 3; i < p.data.length; i += 4) if (p.data[i]! < 255) return true
-  return false
-}
-
 const tmp = new Float64Array(4)
 /** bilinear sample at (x, y) in pixel-centre coordinates; transparent outside */
 export function sample(p: Pixels, x: number, y: number): Float64Array {

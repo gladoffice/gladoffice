@@ -15,7 +15,7 @@ import type { Loss } from './formats/losses'
 import type { ImageInfo } from './agent/info'
 import type { PaperId } from './brush/ids'
 import { withoutHiddenColour } from '@gladoffice/cutout/colour'
-import { blank, flatten, hasTransparency, isAdvanced, type Layer, type Pixels } from './pixels'
+import { blank, flatten, isAdvanced, type Layer, type Pixels } from './pixels'
 // the save formats' small facts live with the format list, which the tab loads at once
 export { canvasWrites, QUALITY_START, typeFor } from './save-formats'
 
@@ -806,4 +806,10 @@ export async function icoBytes(
     pngs.push({ size, png: new Uint8Array(await (await encode(square)).arrayBuffer()) })
   }
   return encodeIco(pngs)
+}
+
+/** whether any pixel is not fully opaque */
+export function hasTransparency(p: Pixels): boolean {
+  for (let i = 3; i < p.data.length; i += 4) if (p.data[i]! < 255) return true
+  return false
 }
