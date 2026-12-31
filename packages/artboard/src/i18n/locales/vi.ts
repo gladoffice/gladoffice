@@ -1165,6 +1165,7 @@ export default {
   'Screen recording': 'Ghi màn hình',
   Recording: 'Đang ghi',
   'Stop recording': 'Dừng ghi',
+  'Smart Upscale': 'Phóng to thông minh',
   'Remove background': 'Xóa nền',
   'Edit image': 'Chỉnh sửa hình ảnh',
   SmartArt: 'SmartArt',

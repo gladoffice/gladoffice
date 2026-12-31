@@ -1164,6 +1164,7 @@ export default {
   'Screen recording': 'บันทึกหน้าจอ',
   Recording: 'กำลังบันทึก',
   'Stop recording': 'หยุดบันทึก',
+  'Smart Upscale': 'ขยายภาพอัจฉริยะ',
   'Remove background': 'เอาพื้นหลังออก',
   'Edit image': 'แก้ไขรูปภาพ',
   SmartArt: 'SmartArt',

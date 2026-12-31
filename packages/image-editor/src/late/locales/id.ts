@@ -60,6 +60,7 @@ export default {
   alignBottom: 'Sejajarkan tepi bawah',
   distributeH: 'Distribute horizontally',
   distributeV: 'Distribute vertically',
+  tooFar: 'The layer stays where it was: it cannot be kept that far from the canvas.',
   autoSelectGroup: 'Auto-select group',
   applyingFilter: 'Menerapkan filter… {percent}',
   upscaleEnhance: 'Perbesar dan sempurnakan secara cerdas',

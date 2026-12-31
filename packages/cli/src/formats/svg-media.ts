@@ -9,6 +9,7 @@
 import { mkdirSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { NO_BACKGROUND, hasBackground } from '@gladoffice/svg/model/background'
+import type { PdfExportOptions } from '@gladoffice/svg/io/pdf-export'
 import type { Project } from '@gladoffice/svg/model/types'
 import { writeChecked } from '../fs'
 import { designPageScript } from '../resources'
@@ -19,25 +20,35 @@ import { svgFontCss, svgTextOutlines } from './svg-fonts'
 
 type SvgMediaFormat = 'gif' | 'apng' | 'webp' | 'mp4' | 'webm' | 'frames'
 
-/** The drawing at `time` ms as the editor's vector PDF; its notices as `pdf_export` warnings. */
+/**
+ * The drawing at `time` ms as the editor's vector PDF; its notices as `pdf_export` warnings.
+ * `exact`: the page looks as the drawing does.
+ */
 export async function pdfFile(
   project: Project,
   time: number,
   env: NodeJS.ProcessEnv,
-): Promise<{ bytes: Uint8Array; warnings: Warning[]; pagePt: { width: number; height: number } }> {
+  paper?: PdfExportOptions['paper'],
+): Promise<{
+  bytes: Uint8Array
+  warnings: Warning[]
+  pagePt: { width: number; height: number }
+  exact: boolean
+}> {
   const [{ exportPdf }, { translate }] = await Promise.all([
     import('@gladoffice/svg/io/pdf-export'),
     import('@gladoffice/svg/i18n'),
   ])
-  const { bytes, notices, pagePt } = await exportPdf(project, {
+  const { bytes, notices, pagePt, exact } = await exportPdf(project, {
     timeMs: time,
+    ...(paper ? { paper } : {}),
     text: await svgTextOutlines(project, env),
   })
   const warnings = notices.map(({ key, vars }) => ({
     code: 'pdf_export',
     message: translate('en', key, vars),
   }))
-  return { bytes, warnings, pagePt }
+  return { bytes, warnings, pagePt, exact }
 }
 
 /** Video, GIF and frames need something that moves, as the Export dialog says. */

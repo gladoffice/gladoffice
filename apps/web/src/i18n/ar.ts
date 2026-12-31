@@ -329,6 +329,8 @@ export default {
   convertReasonOpenFailed: 'تعذّر فتح هذا الملف',
   convertReasonNotOffered: 'التنسيق {format} غير متاح لهذا الملف',
   convertReasonTooLong: 'استغرق التحويل وقتًا طويلًا',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'لا يدعم هذا المتصفح تصدير الفيديو',
   storageUnavailable: 'تخزين المتصفح غير متاح: {error}',
   errorDiskFull:

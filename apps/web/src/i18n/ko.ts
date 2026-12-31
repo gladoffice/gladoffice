@@ -333,6 +333,8 @@ export default {
   convertReasonOpenFailed: '이 파일을 열 수 없습니다',
   convertReasonNotOffered: '이 파일은 {format} 형식을 지원하지 않습니다',
   convertReasonTooLong: '변환하는 데 너무 오래 걸렸습니다',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: '이 브라우저에서는 동영상을 내보낼 수 없습니다',
   storageUnavailable: '브라우저 저장소를 사용할 수 없습니다: {error}',
   errorDiskFull:

@@ -475,6 +475,7 @@ describe('Smart Upscale & Enhance', () => {
   it('its command, dialog, client and tile maths are one chunk on use; the worker side stays out', () => {
     for (const file of [
       'image-editor/src/size/upscale-command.ts',
+      'image-editor/src/size/upscale-picture.ts',
       'image-editor/src/size/colorize-command.ts',
       'cutout/src/upscale-dialog.ts',
       'cutout/src/upscale-client.ts',

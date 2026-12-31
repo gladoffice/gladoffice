@@ -331,6 +331,8 @@ export default {
   convertReasonOpenFailed: 'เปิดไฟล์นี้ไม่ได้',
   convertReasonNotOffered: 'ไฟล์นี้ไม่รองรับ {format}',
   convertReasonTooLong: 'การแปลงใช้เวลานานเกินไป',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'เบราว์เซอร์นี้ส่งออกวิดีโอไม่ได้',
   storageUnavailable: 'ไม่สามารถใช้พื้นที่จัดเก็บของเบราว์เซอร์ได้: {error}',
   errorDiskFull:

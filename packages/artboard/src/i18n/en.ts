@@ -677,6 +677,7 @@ export const en = {
   'Screen recording': 'Screen recording',
   Recording: 'Recording',
   'Stop recording': 'Stop recording',
+  'Smart Upscale': 'Smart Upscale',
   'Remove background': 'Remove background',
   'Edit image': 'Edit image',
   SmartArt: 'SmartArt',

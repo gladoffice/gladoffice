@@ -60,6 +60,7 @@ export default {
   alignBottom: 'Wyrównaj dolne krawędzie',
   distributeH: 'Distribute horizontally',
   distributeV: 'Distribute vertically',
+  tooFar: 'The layer stays where it was: it cannot be kept that far from the canvas.',
   autoSelectGroup: 'Auto-select group',
   applyingFilter: 'Stosowanie filtra… {percent}',
   upscaleEnhance: 'Inteligentne powiększanie i ulepszanie',

@@ -1171,6 +1171,7 @@ export default {
   'Screen recording': 'स्क्रीन रिकॉर्डिंग',
   Recording: 'रिकॉर्डिंग जारी है',
   'Stop recording': 'रिकॉर्डिंग रोकें',
+  'Smart Upscale': 'स्मार्ट अपस्केल',
   'Remove background': 'बैकग्राउंड हटाएँ',
   'Edit image': 'इमेज संपादित करें',
   SmartArt: 'SmartArt',

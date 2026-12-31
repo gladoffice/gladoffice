@@ -326,6 +326,8 @@ export default {
   convertReasonOpenFailed: 'לא ניתן היה לפתוח את הקובץ הזה',
   convertReasonNotOffered: '{format} אינו זמין עבור קובץ זה',
   convertReasonTooLong: 'ההמרה ארכה זמן רב מדי',
+  convertSvgAsPicture:
+    'The PDF holds the drawing as a picture, because it has an effect, a mask or a font that vectors would not show the same.',
   convertReasonNoVideo: 'הדפדפן הזה אינו יכול לייצא וידאו',
   storageUnavailable: 'אחסון הדפדפן אינו זמין: {error}',
   errorDiskFull:

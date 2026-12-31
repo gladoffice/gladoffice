@@ -1162,6 +1162,7 @@ export default {
   'Screen recording': 'הקלטת מסך',
   Recording: 'מקליט',
   'Stop recording': 'עצור הקלטה',
+  'Smart Upscale': 'הגדלה חכמה',
   'Remove background': 'הסר רקע',
   'Edit image': 'עריכת תמונה',
   SmartArt: 'SmartArt',
