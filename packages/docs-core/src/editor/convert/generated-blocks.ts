@@ -12,6 +12,7 @@ import {
   setMarkRevisions,
   setPPrChange,
   stripPPrChange,
+  withPPrChild,
   symbolGlyph,
   symbolPuaChar,
   type Block,
@@ -95,6 +96,10 @@ export function applyRawPPr(generated: GeneratedBlock, original: Block): void {
           { ...unmodelledFormat(was, generated.format), ...generated.format },
           was,
         )
+  const now = generated.format
+  if (!now?.tabStops && was?.tabStops?.some(({ rel, inherited }) => !rel && !inherited))
+    rawPPr = withPPrChild(rawPPr, 'w:tabs', null)
+  if (was?.dropCap && !now?.dropCap && !now?.frame) rawPPr = withPPrChild(rawPPr, 'w:framePr', null)
   if (!structureSame) generated.restyled = true
   // Strip pPrChange when the user accepted/rejected it (pPrChange: null in generated block)
   if (generated.pPrChange === null && original.pPrChangeInfo !== undefined) {

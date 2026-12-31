@@ -230,6 +230,19 @@ describe('a table cell holding a content control', () => {
     },
   )
 
+  it('Enter in a controlled paragraph moved within its cell writes the control once', async () => {
+    const { editor, textAt, save } = await open()
+    const node = editor.state.doc.nodeAt(textAt('Alice') - 1)!
+    const from = textAt('Alice') - 1
+    const tr = editor.state.tr.delete(from, from + node.nodeSize)
+    editor.view.dispatch(tr.insert(from + tr.doc.nodeAt(from)!.nodeSize, node))
+    editor.commands.setTextSelection(textAt('Alice') + 2)
+    editor.commands.splitBlock()
+    const xml = await save()
+    expect(xml.split('w:val="Customer"')).toHaveLength(2)
+    expect(xml).toMatch(/>Notes<.*Customer.*>Al<.*>ice</s)
+  })
+
   it('of every paragraph attribute only the ones written in place leave a row in place', async () => {
     const { editor, textAt } = await open(TWO_ROWS)
     const at = textAt('Site') - 1

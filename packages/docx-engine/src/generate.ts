@@ -2471,7 +2471,7 @@ export function mergePPrFormat(
   onlyTags?: ReadonlySet<string>,
 ): string {
   format = withKeptUnits(format, original)
-  const open = /^<w:pPr(?: [^>]*)?>/.exec(rawPPr)?.[0]
+  const open = /^<w:pPr(?: [^>]*)?(?<!\/)>/.exec(rawPPr)?.[0]
   const fresh = formatPPrChildren(format)
   // an indent edit on a paragraph laid out with character-unit indents: the
   // twips-only rebuild also cancels the components the edit drops

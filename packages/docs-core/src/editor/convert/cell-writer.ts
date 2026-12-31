@@ -35,9 +35,9 @@ const shown = (row: TableCell[] = []) => row.filter((cell) => cell.vMerge !== 'c
 const isSame = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
 
 /** of what the cell looks like, what is as it was opened */
-const ownLook = (now: TableCell, was: TableCell, isAsWide: boolean): TableCell['ownLook'] => [
+const ownLook = (now: TableCell, was: TableCell, isInPlace: boolean): TableCell['ownLook'] => [
   ...(['fill', 'borders'] as const).filter((part) => isSame(now[part], was[part])),
-  ...(isAsWide && (now.colSpan ?? 1) === (was.colSpan ?? 1) ? (['width'] as const) : []),
+  ...(isInPlace && (now.colSpan ?? 1) === (was.colSpan ?? 1) ? (['width'] as const) : []),
 ]
 
 const isStruck = ({ attrs }: PmNode) =>
@@ -249,7 +249,7 @@ export function cellWriter(
         rows: model.rows.map((row, r) => {
           if (model.keepRows?.[r] != null) return row
           const cells = shown(row)
-          return row.map((cell) => {
+          return row.map((cell, i) => {
             const node = table?.content?.[r]?.content?.[cells.indexOf(cell)]
             if (cell.nestedTables)
               cell = {
@@ -277,10 +277,14 @@ export function cellWriter(
             })
             if (!was) return cell
             const contentXml = contentOf(node!, cell, was)
+            // a cell shifted or pasted elsewhere has the width of its new column
+            const column = row.slice(0, i).filter(({ gridGap }) => !gridGap).length
+            const isInPlace =
+              was.block.docxIndex === table!.attrs!.docxIndex && was.at[0]!.cell === column
             return {
               ...cell,
               ...(contentXml !== undefined && { contentXml }),
-              ownLook: ownLook(cell, was.model, isAsWide),
+              ownLook: ownLook(cell, was.model, isAsWide && isInPlace),
             }
           })
         }),

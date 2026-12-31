@@ -27,8 +27,8 @@ export type CellParaFormat = ParaFormat &
 type RichPatch = Exclude<CellParaPatch, string | null>
 
 /** a w:pPr with one child put in its place, or taken out (null) */
-function withPPrChild(pPr: string, name: string, xml: string | null): string {
-  const open = /^<w:pPr(?: [^>]*)?>/.exec(pPr)?.[0]
+export function withPPrChild(pPr: string, name: string, xml: string | null): string {
+  const open = /^<w:pPr(?: [^>]*)?(?<!\/)>/.exec(pPr)?.[0]
   const children = open ? splitXmlChildren(pPr.slice(open.length, -'</w:pPr>'.length)) : []
   const others = children.filter((child) => child.name !== name)
   if (xml) {
@@ -46,8 +46,8 @@ export function restyledPPr(
   fresh: ReadonlyArray<{ name: string; xml: string }>,
 ): string {
   const names = ['w:pStyle', 'w:numPr', 'w:outlineLvl']
-  // left and right turn with the direction the new style gives
-  if (format?.bidiInherited) names.push('w:jc')
+  // left and right turn with the direction the new style gives, unless the paragraph has its own
+  if (format?.bidiInherited && !stripPPrChange(rawPPr).includes('<w:bidi ')) names.push('w:jc')
   return names.reduce(
     (pPr, name) => withPPrChild(pPr, name, fresh.find((child) => child.name === name)?.xml ?? null),
     rawPPr,
@@ -316,7 +316,11 @@ export function editedCell(
           const { source, format, shell } = patches[w] ?? {}
           const own = source === undefined && format
           const xml = paras[w] === null ? '' : write(paras[w]!, own ? '' : originals[source ?? i]!)
-          const isMoved = source !== undefined && !places.includes(source)
+          // Enter after the move: the first half has the control
+          const isMoved =
+            source !== undefined &&
+            !places.includes(source) &&
+            patches.findIndex((patch) => patch?.source === source) === w
           return inShell(shell ?? (isMoved ? around(source) : undefined), xml)
         })
         .join('')

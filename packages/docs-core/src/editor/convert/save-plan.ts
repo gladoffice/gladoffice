@@ -170,9 +170,9 @@ export async function pmDocToSavePlanInSteps(
   isRtl: RtlByStyle | undefined,
   between: () => Promise<void>,
   budgetMs = 12,
-  recovery?: boolean,
+  dropControls?: boolean,
 ) {
-  const steps = savePlanSteps(inputDoc, originalBlocks, elements, comments, isRtl, recovery)
+  const steps = savePlanSteps(inputDoc, originalBlocks, elements, comments, isRtl, dropControls)
   let start = performance.now()
   for (let step = steps.next(); ; step = steps.next()) {
     if (step.done) return step.value
@@ -189,7 +189,7 @@ function* savePlanSteps(
   elements?: ElementRanges,
   comments?: CommentInfo[],
   isRtl?: RtlByStyle,
-  recovery?: boolean,
+  dropControls?: boolean,
 ): Generator<void, SavePlan & { materializedNumIds?: string[] }, void> {
   const separated = separateMovedComments(
     keepCommentEnds(inputDoc, originalBlocks, comments),
@@ -197,7 +197,7 @@ function* savePlanSteps(
   )
   inputDoc = separated.doc
   const plan = {
-    ...(yield* planSave(inputDoc, originalBlocks, isRtl, recovery)),
+    ...(yield* planSave(inputDoc, originalBlocks, isRtl, dropControls)),
     comments: separated.comments,
   }
   const groups = elements ? altChunkGroups(originalBlocks, elements) : []
@@ -226,7 +226,7 @@ function* savePlanSteps(
   }
   return {
     ...plan,
-    ...(yield* planSave(doc, originalBlocks, isRtl, recovery)),
+    ...(yield* planSave(doc, originalBlocks, isRtl, dropControls)),
     materializedNumIds: [...numIds],
   }
 }
@@ -235,7 +235,7 @@ function* planSave(
   inputDoc: PmNode,
   originalBlocks: Block[],
   isRtl?: RtlByStyle,
-  recovery?: boolean,
+  dropControls?: boolean,
 ): Generator<void, SavePlan, void> {
   const zoteroDoc = normalizeZoteroFieldParts(inputDoc)
   const originalByIndex = new Map<number, Block>()
@@ -449,7 +449,8 @@ function* planSave(
           const has = cellControls(xml)
           const lost = (row: PmNode, r: number) =>
             rows[r] === null && has[r]! - addedControls(model.rows[r]!) < cells.controls(row, idx!)
-          if (!recovery && node.content?.some(lost)) throw new Error(t('appDocsCellControlMoved'))
+          if (!dropControls && node.content?.some(lost))
+            throw new Error(t('appDocsCellControlMoved'))
           // a control around the table stays
           const [before = '', after = ''] = baseXml?.split(/<w:tbl[ >][^]*<\/w:tbl>/) ?? []
           pushBlock({

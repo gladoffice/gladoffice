@@ -75,9 +75,11 @@ rules those cases hold:
   allowed, and takes that row's controls only. A paragraph moved behind another one of its cell
   takes the control that holds it alone along. The recovery copy of a refused save is written
   without the control: it keeps the text and is saved as a new file first (Every field written
-  once). Budget: 25 lines of code, decision 2026-12-31.
+  once). Translate in place and mail merge build their file unchecked too, but refuse here as a
+  save does. Budget: 25 lines of code, decision 2026-12-31.
   - `a controlled paragraph moved within its cell keeps its control`
   - `the recovery copy of a row that loses its control keeps its text`
+  - `only a kept recovery copy is written without a cell's control` (`docx-build-off-thread.test.ts`)
   - `a row edited while another is deleted keeps its control and its bytes`
   - `a row written again without its controls refuses the save, also beside a deleted row`
 - A save declares on the document root the namespaces of what it writes (formulas `m:`,
@@ -331,6 +333,9 @@ rules those cases hold:
   - `a paragraph given a style, a heading level or a list keeps every property the editor does not hold`
   - `a restyled paragraph keeps its side under a right-to-left style`
   - `Enter after a heading leaves the look of its mark behind`
+  - `tabs and a drop cap taken off a restyled paragraph stay off`
+  - `a paragraph with an empty w:pPr is restyled to well-formed XML`
+  - `a restyled paragraph with a direction of its own keeps its side`
 - A rewritten table keeps the column widths it was read with, to the twip: the editor
   holds widths in whole pixels (15 twips), so a column the user did not resize saves
   its original `w:gridCol`/`w:tcW` (4000, not 4005; pagination corpus 23 in Word).
@@ -342,6 +347,7 @@ rules those cases hold:
   Budget: 35 lines of code, decision 2026-12-31 (`edited-paragraph.test.ts`).
   - `a row given a height keeps its cells' pattern, theme colours and percentage widths`
   - `a row added to a table wider than the page is as wide as the others`
+  - `Delete Cells, shift left, gives the moved cells the width of their new column`
 - Character formatting changed in a cell (bold, a colour, typing in another style) patches
   only the paragraphs whose runs changed: the table, its other cells and what a cell
   holds besides text (drawings, text boxes) stay as written. Only a change to the table,

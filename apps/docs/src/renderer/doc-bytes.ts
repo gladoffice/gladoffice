@@ -19,7 +19,13 @@ import type { FileActionContext } from './file-actions'
 /** Serialize the current editor/document state to .docx bytes; no dialogs, no state changes. */
 export async function buildDocBytes(
   ctx: FileActionContext,
-  options: { embedFonts?: boolean; recovery?: boolean; signal?: AbortSignal; left?: string[] } = {},
+  options: {
+    embedFonts?: boolean
+    recovery?: boolean
+    dropControls?: boolean
+    signal?: AbortSignal
+    left?: string[]
+  } = {},
 ): Promise<Uint8Array | null> {
   const lifecycle = fileLifecycle(ctx.editor)
   const generation = lifecycle.docGeneration
@@ -38,7 +44,7 @@ export async function buildDocBytes(
     rtlByStyle(doc.parsed),
     yieldToMain,
     undefined,
-    options.recovery,
+    options.dropControls,
   )
   // Ink must be passed whenever any annotation exists (not only when
   // dirty): a regenerated anchor paragraph loses its ink run, and the

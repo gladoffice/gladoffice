@@ -3,6 +3,7 @@
 // and saved as the app saves, leaves the rest of the paragraph's XML as it was.
 import { pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { applyCase } from '@gladoffice/docs-core/editor/case-transform'
+import { deleteCells } from '@gladoffice/docs-core/editor/table-ops'
 import { acceptAllRevisions, rejectAllRevisions } from '@gladoffice/docs-core/editor/revisions'
 import type { Editor } from '@tiptap/core'
 import { addRowAfter } from '@tiptap/pm/tables'
@@ -486,6 +487,21 @@ describe('a table written again', () => {
     expect(xml).not.toContain('pct50')
   })
 
+  it('Delete Cells, shift left, gives the moved cells the width of their new column', async () => {
+    const widths = [1000, 2000, 3000]
+    const tcW = (w: number) => `<w:tcW w:w="${w}" w:type="dxa"/>`
+    const row = (name: string) => widths.map((w, i) => cell(name + i, tcW(w))).join('')
+    const bodyXml = table('<w:tblW w:w="6000" w:type="dxa"/>', widths, [row('a'), row('b')])
+    const { xml } = saved(
+      await editAndSave(bodyXml, (editor) => {
+        editor.commands.setTextSelection(after(editor, 'a0'))
+        expect(deleteCells('shiftLeft')(editor.state, editor.view.dispatch)).toBe(true)
+      }),
+    )
+    expect(xml).toContain(cell('a1', tcW(1000)) + cell('a2', tcW(2000)))
+    expect(xml).toContain(row('b'))
+  })
+
   it('a row added to a table wider than the page is as wide as the others', async () => {
     const [wide, narrow] = [9000, 8000].map((w) => `<w:tcW w:w="${w}" w:type="dxa"/>`)
     const row = cell('one', wide!) + cell('two', narrow!)
@@ -556,6 +572,47 @@ describe('a restyled paragraph', () => {
       )
       expect(xml).toContain(`<w:pPr>${named(to!)}<w:jc w:val="${has}"/>${LOOK}</w:pPr>`)
     }
+  })
+
+  it('tabs and a drop cap taken off a restyled paragraph stay off', async () => {
+    const tabs = '<w:tabs><w:tab w:val="left" w:pos="720"/></w:tabs>'
+    const frame =
+      '<w:framePr w:dropCap="drop" w:lines="3" w:wrap="around" w:vAnchor="text" w:hAnchor="text"/>'
+    for (const [had, attr] of [
+      [tabs, 'tabStops'],
+      [frame, 'dropCap'],
+    ])
+      for (const style of ['Quote', null]) {
+        const xml = await restyle(pPr(had! + LOOK), (e) => {
+          expect(e.state.doc.firstChild!.attrs[attr!]).toBeTruthy()
+          e.view.dispatch(e.state.tr.setNodeAttribute(0, attr!, null))
+          if (style) applyParagraphStyleId(e, style, null)
+        })
+        const named = style ? `<w:pStyle w:val="${style}"/>` : ''
+        expect(xml).toContain(`<w:pPr>${named}${LOOK}</w:pPr>`)
+      }
+  })
+
+  it('a paragraph with an empty w:pPr is restyled to well-formed XML', async () => {
+    const bodyXml = `<w:p><w:pPr />${run('Text')}</w:p>`
+    const styled = await restyle(bodyXml, (e) => applyParagraphStyleId(e, 'Quote', null))
+    expect(styled).toContain('<w:p><w:pPr><w:pStyle w:val="Quote"/></w:pPr><w:r>')
+    const centred = await restyle(bodyXml, (e) =>
+      e.view.dispatch(e.state.tr.setNodeAttribute(0, 'align', 'center')),
+    )
+    expect(centred).toContain('<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r>')
+  })
+
+  it('a restyled paragraph with a direction of its own keeps its side', async () => {
+    const rtl =
+      '<w:style w:type="paragraph" w:styleId="Rtl"><w:name w:val="Rtl"/><w:pPr><w:bidi/></w:pPr></w:style>'
+    const had = `<w:bidi w:val="0"/><w:jc w:val="right"/>${LOOK}`
+    const xml = await restyle(
+      pPr(had),
+      (e) => e.view.dispatch(e.state.tr.setNodeAttribute(0, 'styleId', 'Rtl')),
+      rtl,
+    )
+    expect(xml).toContain(`<w:pPr><w:pStyle w:val="Rtl"/>${had}</w:pPr>`)
   })
 
   it('Enter after a heading leaves the look of its mark behind', async () => {
