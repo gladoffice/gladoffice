@@ -2515,6 +2515,7 @@
   "packages/artboard/src/sound/locales|cowbell-hit": ["pt"],
   "packages/artboard/src/sound/locales|crotales": ["fr", "de", "nl"],
   "packages/artboard/src/sound/locales|error": ["es"],
+  "packages/artboard/src/sound/locales|forklift-drive": ["id", "ms"],
   "packages/artboard/src/sound/locales|game-over": ["nl"],
   "packages/artboard/src/sound/locales|geyser": ["fr", "it"],
   "packages/artboard/src/sound/locales|glockenspiel": ["fr", "es", "pt", "it", "id", "ms"],
@@ -2643,6 +2644,7 @@
   "packages/artboard/src/sound/locales|temple-block": ["fr", "es"],
   "packages/artboard/src/sound/locales|tom-low": ["cs"],
   "packages/artboard/src/sound/locales|triangle-ting": ["fr"],
+  "packages/artboard/src/sound/locales|tui-call": ["fr", "de", "es", "pt", "it"],
   "packages/artboard/src/sound/locales|ui-marimba-error": ["es"],
   "packages/artboard/src/sound/locales|vibraphone": ["fr"],
   "packages/artboard/src/sound/locales|vibraslap": [
