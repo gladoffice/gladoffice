@@ -427,13 +427,13 @@ export function findFileVisual(
 }
 
 /**
- * editShape or deleteVisual on a file visual, merged into the batch's edit of that visual
+ * editShape, setAltText or deleteVisual on a file visual, merged into the batch's edit of that visual
  * (one per anchor); returns the message for the agent when it cannot apply.
  */
 export function addVisualEdit(
   edits: Map<string, WorkbookVisualEdit>,
   visual: FileVisual,
-  op: { op: string; text?: string; fillColor?: string; anchorCell?: string },
+  op: { op: string; text?: string; decorative?: true; fillColor?: string; anchorCell?: string },
 ): string | undefined {
   if (visual.drawingPath === undefined || visual.drawingIndex === undefined)
     return `${visual.id} is not in a drawing part of the file`
@@ -442,6 +442,15 @@ export function addVisualEdit(
   const at = { drawingPath: visual.drawingPath, drawingIndex: visual.drawingIndex }
   if (op.op === 'deleteVisual') {
     edits.set(visual.id, { ...at, remove: true })
+    return undefined
+  }
+  if (op.op === 'setAltText') {
+    const { altText: _, decorative: __, ...rest }: Partial<WorkbookVisualEdit> = prior ?? {}
+    edits.set(visual.id, {
+      ...rest,
+      ...at,
+      ...(op.text ? { altText: op.text } : { decorative: true }),
+    })
     return undefined
   }
   if (visual.kind !== 'shape') return `${visual.id} is a ${visual.kind}, not a shape`

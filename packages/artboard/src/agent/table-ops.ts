@@ -386,6 +386,8 @@ export function applyTableOp(doc: ArtboardDocument, op: TableOp): OpRecord {
       // the Header row and Banded rows options, as Table Styles' checkboxes set them
       const look = { style: 'none' as const, header: false, banded: false, ...t.look }
       if (op.header !== undefined) look.header = op.header
+      // a PowerPoint table's own option, which would win over the look
+      if (op.header !== undefined && t.firstRow !== undefined) t.firstRow = op.header
       if (op.banded !== undefined) look.banded = op.banded
       if (op.header !== undefined || op.banded !== undefined) t.look = look
       return { op: op.op, id: t.id }

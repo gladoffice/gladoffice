@@ -248,6 +248,7 @@ const line: Cases<LineElement> = {
 
 const chart: Cases<ChartElement> = {
   ...base,
+  alt: ['', 'Sales by quarter'],
   chart: [
     ...(['column', 'bar', 'line', 'area', 'pie', 'doughnut', 'scatter'] as const).map((t) =>
       sampleChart(t),

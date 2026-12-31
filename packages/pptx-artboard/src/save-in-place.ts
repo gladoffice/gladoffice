@@ -39,6 +39,7 @@ import {
   ensureRunLinkRels,
   escapeXmlAttr,
   generateParagraphXml,
+  labelAlt,
   patchedElementXml,
   patchPictureSrcRect,
   patchSlideXml,
@@ -46,6 +47,7 @@ import {
   type OpenedPptx,
   type SlideElement,
 } from '@gladoffice/pptx-engine'
+import { altOf } from './alt-text'
 import { carry, carryAttrs, insertedFirst, parseIn, put } from './carry'
 import { carryText, type LinkXml } from './carry-text'
 import { writtenData, type ChartBooks } from './chart'
@@ -158,9 +160,10 @@ function linkWriter({ opened, index, pages, made }: Writing): LinkXml {
   }
 }
 
-/** Writes a shape's name and link on its label. */
+/** Writes a shape's name, alternative text and link on its label. */
 function relabel(label: El, el: CanvasElement, was: CanvasElement, link: LinkXml): void {
   if (!same(el.name, was.name)) setAttr(label, 'name', escapeXmlAttr(el.name ?? ''))
+  if (altOf(el) !== altOf(was)) labelAlt(label, altOf(el))
   const have = child(label, 'a:hlinkClick')
   if (same(el.link, was.link) || (!have && onWords(el, was))) return
   relink(have ?? insertedFirst(label, '<a:hlinkClick/>'), el, link)
@@ -175,7 +178,7 @@ function relink(have: El, el: CanvasElement, link: LinkXml): void {
 }
 const NO_LINK = '<a:hlinkClick r:id="" action="ppaction://noaction"/>'
 
-/** The XML of a group in a group with its new name and link. */
+/** The XML of a group in a group with its new name, alternative text and link. */
 export function relabelled(
   on: OnSlide,
   xml: string,

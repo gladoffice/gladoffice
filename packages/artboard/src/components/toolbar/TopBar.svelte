@@ -89,6 +89,16 @@
               },
             ]
           : []),
+        // docs/spec/document-accessibility.md, Part D
+        ...(resolveKind(editor.doc) === 'deck' && !editor.masterView
+          ? [
+              {
+                label: t('Check accessibility'),
+                command: 'file.checkAccessibility',
+                onSelect: () => (editor.activePanel = 'accessibility'),
+              },
+            ]
+          : []),
         // the Info and the fonts the file embeds (document-info.md; font-embedding.md, 2)
         {
           label: t('Document properties…'),

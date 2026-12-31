@@ -20,7 +20,7 @@
 
   // anything the sheet added or applied is shown right away: close on change (Layers and
   // Design stay: their changes show in the sheet, and trying options takes several; so does
-  // Check design, where one fix follows another)
+  // the two checks, where one fix follows another)
   $effect(() => {
     if (
       version !== lastVersion &&
@@ -29,6 +29,7 @@
       editor.activePanel !== 'design' &&
       editor.activePanel !== 'draw' &&
       editor.activePanel !== 'check' &&
+      editor.activePanel !== 'accessibility' &&
       editor.activePanel !== 'living'
     )
       editor.activePanel = null

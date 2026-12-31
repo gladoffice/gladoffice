@@ -27,7 +27,7 @@ describe('the list', () => {
       'set_cell set_formula clear_cell set_range clear_range fill_range copy_range move_range ' +
         'convert_to_values format_range sort_range merge_cells unmerge_cells set_row_height ' +
         'set_col_width autofit_row_height autofit_col_width edit_chart add_chart add_shape ' +
-        'edit_shape add_image add_table add_table_row add_table_column delete_table_row ' +
+        'edit_shape add_image set_alt_text add_table add_table_row add_table_column delete_table_row ' +
         'delete_table_column add_pivot edit_pivot set_rows_hidden set_cols_hidden set_hyperlink ' +
         'protect_sheet set_filter clear_filter reapply_filter set_filter_criteria ' +
         'add_conditional_format clear_conditional_formats set_data_validation add_defined_name delete_defined_name ' +

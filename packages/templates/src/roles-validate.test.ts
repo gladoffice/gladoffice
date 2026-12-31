@@ -188,7 +188,7 @@ describe('validator: roles', () => {
         cat,
       ).join(),
     ).toMatch(/the nav band is not first/)
-    // alt belongs to a picture
+    // alt belongs to a picture, a chart or a group
     const titled = [text('t1', { role: 'title', alt: 'x' }), text('t2', { role: 'body', y: 300 })]
     expect(check('website', {}, titled).join()).toMatch(/alt is for pictures/)
   })

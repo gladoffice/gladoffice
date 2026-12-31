@@ -1092,6 +1092,9 @@ export const zh = {
   appGroupProofing: '校对',
   appWorkbookStatsLabel: '工作簿统计信息',
   appSheetsCellsFormulas: '工作表、单元格、公式',
+  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibilityDetail:
+    'Find what keeps readers who hear the workbook or see little from it',
   appTranslate: '翻译',
   appGroupLanguage: '语言',
   appTranslateTitle: '用AI翻译选区文本',

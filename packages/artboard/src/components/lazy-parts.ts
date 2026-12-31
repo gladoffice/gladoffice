@@ -72,6 +72,7 @@ export const lazyParts = {
   layers: lazyPart(() => import('./panels/LayersPanel.svelte')),
   comments: lazyPart(() => import('./panels/CommentsPanel.svelte')),
   check: lazyPart(() => import('./panels/CheckPanel.svelte')),
+  accessibility: lazyPart(() => import('./panels/AccessibilityPanel.svelte')),
   // a website's standard pages (docs/spec/editors/website-app.md): the pages bar's block, the
   // Auto-generated mark, the add menu and Post details; no other kind loads them
   standardPages: lazyPart(() => import('./panels/StandardPagesBlock.svelte')),

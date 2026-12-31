@@ -68,6 +68,11 @@ export const GUIDE_EDITS: [OpGroup, string | RegExp, string][] = [
     "put the member's id in `target.el`.\n",
     "put the member's id in `target.el`.\nTo edit a slide master or layout, as Slide Master view does, give\n`target:{part, el}` instead of `slide`: `part` is a layout's `path` from\n`slides read --layouts` or a `ppt/slideMasters/slideMasterN.xml` path.\n",
   ],
+  [
+    'element',
+    /### setElementAltText \(not-ai-callable\)\n\n[^\n]*\n\nSets `<p:cNvPr descr>`\. /,
+    '### setElementAltText\n\n`{text?,decorative?} — what a screen reader says of a picture, chart, diagram or group`\n\nGive `text` (empty removes it), or `"decorative": true` for one it passes over.\n\n```json\n{ "op": "setElementAltText", "target": { "slide": 0, "el": "e_PICTURE" }, "text": "Sales by region, highest in the north" }\n```\n\n',
+  ],
   ['element', /### setRedaction\n[\s\S]*?(?=\n### )/, NO_REDACTION],
   [
     'element',

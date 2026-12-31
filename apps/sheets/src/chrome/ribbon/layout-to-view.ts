@@ -434,6 +434,7 @@ export const REVIEW: RibbonTab = {
       label: 'appGroupProofing',
       items: [
         large('appWorkbookStatsLabel', 'appSheetsCellsFormulas', '🧮', 'workbook-statistics'),
+        large('appCheckAccessibility', 'appCheckAccessibilityDetail', '♿', 'check-accessibility'),
       ],
     },
     {

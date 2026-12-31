@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Saving onto the original: whether the user changed an element (save.ts).
 import type { CanvasElement } from '@gladoffice/artboard/model'
+import { altOf } from './alt-text'
 
 /** a text box as high as its text: the canvas measures the height */
 export const fitsText = (el: Partial<CanvasElement>) =>
@@ -61,8 +62,9 @@ export const unframed = (el: CanvasElement) => ({
 export const turnedDiagram = (el: CanvasElement, was: CanvasElement) =>
   el.type === 'group' && !!el.diagram && el.rotation !== was.rotation
 
-/** An element apart from its name and link too, which its shape's label has. */
+/** An element apart from its name, alternative text and link too, which its shape's label has. */
 export const unlabelled = (el: CanvasElement) => ({
   ...unframed(el),
   ...{ name: undefined, link: undefined },
+  ...(altOf(el) === undefined ? {} : { alt: undefined }),
 })

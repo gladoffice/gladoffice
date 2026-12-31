@@ -1203,6 +1203,9 @@ export const pt = {
   appGroupProofing: 'Revisão de Texto',
   appWorkbookStatsLabel: 'Estatísticas da Pasta de Trabalho',
   appSheetsCellsFormulas: 'Planilhas, células, fórmulas',
+  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibilityDetail:
+    'Find what keeps readers who hear the workbook or see little from it',
   appTranslate: 'Traduzir',
   appGroupLanguage: 'Idioma',
   appTranslateTitle: 'Traduzir a seleção com IA',

@@ -248,7 +248,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
       'layout(sortRange/mergeCells/unmergeCells/setRowHeight/setColWidth/autofitRowHeight/autofitColWidth/setRowsHidden/setColsHidden/groupRows/groupCols/setFreeze/setPageSetup) | ' +
       'structure(insertRows/deleteRows/insertCols/deleteCols/insertCells/deleteCells/addSheet/deleteSheet/' +
       'duplicateSheet/setSheetHidden/moveSheet/protectSheet/protectWorkbook/setAllowEditRanges/setTabColor) | ' +
-      'charts(addChart/editChart/deleteVisual/addSparkline/addShape/editShape/addImage) | ' +
+      'charts(addChart/editChart/deleteVisual/addSparkline/addShape/editShape/addImage/setAltText) | ' +
       'pivot(addPivot/editPivot/refreshPivot) | ' +
       'table(addTable/addTableRow/addTableColumn/deleteTableRow/deleteTableColumn/deleteTable) | ' +
       'data(setHyperlink/setFilter/clearFilter/reapplyFilter/setFilterCriteria/addConditionalFormat/' +

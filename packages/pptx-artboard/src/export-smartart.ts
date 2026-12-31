@@ -27,6 +27,7 @@ import {
   patchSlideXml,
   type OpenedPptx,
 } from '@gladoffice/pptx-engine'
+import { withAlt } from './alt-text'
 import type { ExportNotice } from './export-paint'
 import { emu } from './units'
 
@@ -231,7 +232,7 @@ export function writeSmartArt(
     `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="${name}"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr>` +
     `<p:xfrm><a:off x="${emu(group.x)}" y="${emu(group.y)}"/><a:ext cx="${emu(group.width)}" cy="${emu(group.height)}"/></p:xfrm>` +
     `<a:graphic>${relIdsXml({ dm, lo, qs, cs })}</a:graphic></p:graphicFrame>`
-  const done = appendRawElements(opened, index, [frame])
+  const done = appendRawElements(opened, index, [withAlt(frame, group)])
   const added = done?.slide.elements.at(-1)
   return added ? elementSpid(added) : null
 }

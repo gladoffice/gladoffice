@@ -88,6 +88,8 @@ export interface OpenedWorkbook {
     drawingIndex?: number
     anchor: DrawingAnchor
     text?: string
+    /** '': marked as decorative */
+    altText?: string
     chart?: ChartVisualState
   }[]
   date1904?: boolean

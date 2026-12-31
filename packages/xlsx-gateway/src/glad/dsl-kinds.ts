@@ -21,6 +21,7 @@ const LAYOUT_OPS = new Set([
   'protect_workbook',
   'set_allow_edit_ranges',
   'set_tab_color',
+  'set_alt_text',
   'set_theme',
   'set_calculation_mode',
   'calculate',

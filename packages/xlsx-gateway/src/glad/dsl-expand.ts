@@ -22,6 +22,7 @@ const FREE_OPS = new Set([
   'add_pivot',
   'edit_pivot',
   'edit_shape',
+  'set_alt_text',
   'edit_chart',
   'add_conditional_format',
   'set_page_setup',

@@ -1152,6 +1152,9 @@ export const vi = {
   appGroupProofing: 'Soát lỗi',
   appWorkbookStatsLabel: 'Thống kê sổ làm việc',
   appSheetsCellsFormulas: 'Trang tính, ô, công thức',
+  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibilityDetail:
+    'Find what keeps readers who hear the workbook or see little from it',
   appTranslate: 'Dịch',
   appGroupLanguage: 'Ngôn ngữ',
   appTranslateTitle: 'Dịch vùng chọn bằng AI',

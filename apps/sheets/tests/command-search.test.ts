@@ -321,6 +321,7 @@ const DIRECT: readonly string[] = [
   'ribbon.chart-type-doughnut',
   'ribbon.chart-type-line',
   'ribbon.chart-type-pie',
+  'ribbon.check-accessibility',
   'ribbon.consolidate-open',
   'ribbon.copy',
   'ribbon.csv-reopen-open',

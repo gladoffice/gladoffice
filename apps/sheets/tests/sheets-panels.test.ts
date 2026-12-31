@@ -18,6 +18,8 @@ import {
   comboSeriesSetDefaults,
   type ChartVisualState,
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import type { SheetFinding } from '@gladoffice/sheets-core/accessibility'
+import { accessibilityText } from '@gladoffice/ui/svelte/accessibility-strings'
 import { seriesReplaceable } from '@gladoffice/sheets-core/chart-series'
 import { applyChartEdit } from '@gladoffice/xlsx-gateway/gateway/xlsx-chart'
 import Dialogs from '../src/chrome/dialogs/Dialogs.svelte'
@@ -27,6 +29,7 @@ import Panels from '../src/chrome/panels/Panels.svelte'
 import SelectDataDialog from '../src/chrome/panels/SelectDataDialog.svelte'
 import SlicerPanels from '../src/chrome/panels/SlicerPanels.svelte'
 import TimelinePanels from '../src/chrome/panels/TimelinePanels.svelte'
+import AccessibilityWindow from '../src/chrome/panels/AccessibilityWindow.svelte'
 import WatchWindow from '../src/chrome/panels/WatchWindow.svelte'
 import type { ChartPanelState, SlicerUiState, TimelineUiState } from '../src/renderer/panel-models'
 import { translateSheets, type StringKey } from '../src/renderer/i18n/strings'
@@ -356,6 +359,49 @@ describe('Watch Window', () => {
   it('an empty Watch Window says so', () => {
     mounted = mountChromePart(WatchWindow, { cells: [] }, { actions: { resolveWatch: () => null } })
     expect(mounted.target.querySelector('.watch-empty')!.textContent).toBe(en('appWatchEmpty'))
+  })
+})
+
+describe('Check Accessibility', () => {
+  it('lists what it finds, goes there, describes a picture and follows the workbook', async () => {
+    vi.useFakeTimers()
+    const area = { startRow: 1, startColumn: 1, endRow: 4, endColumn: 4 }
+    const name: SheetFinding = { rule: 'sheet_name', sheetId: 's1', sheet: 'Sheet1', message: '' }
+    let found: SheetFinding[] = [
+      name,
+      { ...name, rule: 'missing_alt_text', area, visualId: 'photo' },
+    ]
+    const actions = {
+      accessibilityFindings: vi.fn(async () => found),
+      jumpToRange: vi.fn(),
+      setAltText: vi.fn(() => void (found = [name])),
+      closeAccessibility: vi.fn(),
+    }
+    mounted = mountChromePart(AccessibilityWindow, {}, { actions })
+    const settle = async (ms: number) => {
+      await vi.advanceTimersByTimeAsync(ms)
+      flushSync()
+    }
+    await settle(0)
+    const panel = mounted.target.querySelector<HTMLElement>('.accessibility-window')!
+    expect(panel.textContent).toContain('Sheet1!B2')
+    click([...panel.querySelectorAll('button')].find((b) => b.textContent!.includes('Sheet1!B2'))!)
+    expect(actions.jumpToRange).toHaveBeenCalledWith('s1', {
+      startRow: 1,
+      startColumn: 1,
+      endRow: 1,
+      endColumn: 1,
+    })
+    const input = panel.querySelector<HTMLInputElement>('input, textarea')!
+    input.value = ' A lake '
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    flushSync()
+    click(button(panel, accessibilityText('en', 'save')))
+    expect(actions.setAltText).toHaveBeenCalledWith('photo', 'A lake')
+    await settle(800)
+    expect(panel.textContent).not.toContain('Sheet1!B2')
+    keydown(panel, { key: 'Escape' })
+    expect(actions.closeAccessibility).toHaveBeenCalled()
   })
 })
 

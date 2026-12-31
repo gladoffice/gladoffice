@@ -80,11 +80,15 @@ export async function filePicture(
   path: string,
   sheet: string | undefined,
   by: { visual: string } | { cell: { row: number; column: number } },
-): Promise<Uint8Array | undefined> {
+): Promise<{ bytes: Uint8Array; altText?: string | undefined } | undefined> {
   return withOpenWorkbook(path, async (client, wb) => {
-    const found =
+    const visual =
       'visual' in by
         ? wb.visuals?.find(({ id, kind }) => id === by.visual && kind === 'image')
+        : undefined
+    const found =
+      'visual' in by
+        ? visual
         : wb.sheets
             .find(({ name }) => name === sheet)
             ?.cellImages?.find(
@@ -92,7 +96,7 @@ export async function filePicture(
             )
     if (!found) return undefined
     const { base64 } = await client.readMedia({ sessionId: wb.sessionId, visualId: found.id })
-    return Buffer.from(base64, 'base64')
+    return { bytes: Buffer.from(base64, 'base64'), altText: visual?.altText }
   })
 }
 

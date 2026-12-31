@@ -96,6 +96,7 @@ export const COMMON_ELEMENT_FIELDS: readonly string[] = [
 ]
 export const ELEMENT_FIELDS: Readonly<Record<string, readonly string[]>> = {
   chart: [
+    'alt',
     'animation',
     'animations',
     'blend',
@@ -259,6 +260,7 @@ export const ELEMENT_FIELDS: Readonly<Record<string, readonly string[]>> = {
     'y',
   ],
   group: [
+    'alt',
     'animation',
     'animations',
     'assetFrame',

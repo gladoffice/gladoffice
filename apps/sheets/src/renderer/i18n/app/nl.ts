@@ -1196,6 +1196,9 @@ export const nl = {
   appGroupProofing: 'Controle',
   appWorkbookStatsLabel: 'Werkmapstatistieken',
   appSheetsCellsFormulas: 'Werkbladen, cellen, formules',
+  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibilityDetail:
+    'Find what keeps readers who hear the workbook or see little from it',
   appTranslate: 'Vertalen',
   appGroupLanguage: 'Taal',
   appTranslateTitle: 'Selectie vertalen met AI',

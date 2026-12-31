@@ -55,6 +55,7 @@ const opNames = {
   refresh_pivot: 'refreshPivot',
   remove_duplicates: 'removeDuplicates',
   rename_sheet: 'renameSheet',
+  set_alt_text: 'setAltText',
   set_allow_edit_ranges: 'setAllowEditRanges',
   set_calculation_mode: 'setCalculationMode',
   set_cell: 'setCell',

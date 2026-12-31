@@ -56,6 +56,7 @@ const EXAMPLES: { [K in Op]: Example<K> } = {
   add_shape: { shapeType: 'rect', anchorCell: 'F2', text: 'AI' },
   edit_shape: { visualId: 'shape-1', text: 'AI' },
   add_image: { path: 'picture.png', anchorCell: 'F2' },
+  set_alt_text: { visualId: 'shape-1', text: 'AI' },
   add_table: { range: 'A1:C5', name: 'Regions' },
   add_table_row: { tableName: 'Sales' },
   add_table_column: { tableName: 'Sales', columnName: 'AI' },

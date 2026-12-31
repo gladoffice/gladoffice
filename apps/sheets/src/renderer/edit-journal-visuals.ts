@@ -197,6 +197,8 @@ export interface VisualEditEntry {
   readonly remove?: true
   readonly anchor?: WorkbookVisualObject['anchor']
   readonly image?: WorkbookVisualEdit['image']
+  /** '': decorative */
+  readonly altText?: string
   /// New xfrm ext in EMU (a rotated shape resized through its AABB).
   readonly frameSize?: { readonly width: number; readonly height: number }
 }
@@ -211,6 +213,7 @@ export function recordVisualEdit(
     remove?: true
     anchor?: WorkbookVisualObject['anchor']
     image?: WorkbookVisualEdit['image']
+    altText?: string
     frameSize?: { width: number; height: number }
   },
 ): boolean {
@@ -221,6 +224,7 @@ export function recordVisualEdit(
   const anchor = changes.anchor ?? previous?.anchor
   const frameSize = changes.frameSize ?? previous?.frameSize
   const image = changes.image ?? previous?.image
+  const altText = changes.altText ?? previous?.altText
   journal.visualEdits.set(visual.id, {
     sheetId: visual.sheetId,
     drawingPath: visual.drawingPath,
@@ -229,6 +233,7 @@ export function recordVisualEdit(
     ...(anchor ? { anchor } : {}),
     ...(frameSize ? { frameSize } : {}),
     ...(image ? { image } : {}),
+    ...(altText === undefined ? {} : { altText }),
   })
   return true
 }
@@ -252,6 +257,7 @@ export function updateVisualAdd(
     text?: string
     fillColor?: string
     imageDataUrl?: string
+    altText?: string
   },
 ): boolean {
   const index = journal.visualAdds.findIndex((visual) => visual.id === visualId)
@@ -262,6 +268,7 @@ export function updateVisualAdd(
     ...(changes.anchor === undefined ? {} : { anchor: changes.anchor }),
     ...(changes.text === undefined ? {} : { text: changes.text }),
     ...(changes.fillColor === undefined ? {} : { fillColor: changes.fillColor }),
+    ...(changes.altText === undefined ? {} : { altText: changes.altText }),
     ...(changes.imageDataUrl === undefined
       ? {}
       : { mediaDataUrl: changes.imageDataUrl, mediaType: 'image/png' }),
@@ -287,6 +294,8 @@ export function toSaveVisualEdits(journal: EditJournal): WorkbookVisualEdit[] {
       ...(entry.anchor ? { anchor: entry.anchor } : {}),
       ...(entry.frameSize ? { frameSize: entry.frameSize } : {}),
       ...(entry.image ? { image: entry.image } : {}),
+      ...(entry.altText ? { altText: entry.altText } : {}),
+      ...(entry.altText === '' ? { decorative: true as const } : {}),
     })
   }
   return edits
@@ -298,6 +307,7 @@ export function toSaveVisualAdds(journal: EditJournal): WorkbookVisualAdd[] {
   const additions: WorkbookVisualAdd[] = []
   for (const visual of journal.visualAdds) {
     if (isSheetRemoved(journal, visual.sheetId)) continue
+    const alt = visual.altText === undefined ? {} : { altText: visual.altText }
     if (visual.kind === 'image') {
       const mediaType = (['image/png', 'image/jpeg', 'image/gif'] as const).find(
         (type) => type === visual.mediaType,
@@ -307,7 +317,7 @@ export function toSaveVisualAdds(journal: EditJournal): WorkbookVisualAdd[] {
       additions.push({
         sheetId: visual.sheetId,
         anchor: visual.anchor,
-        image: { mediaType, base64 },
+        image: { mediaType, base64, ...alt },
       })
       continue
     }
@@ -319,6 +329,7 @@ export function toSaveVisualAdds(journal: EditJournal): WorkbookVisualAdd[] {
         anchor: visual.anchor,
         shape: {
           shapeType,
+          ...alt,
           ...(visual.fillColor === undefined ? {} : { fillColor: visual.fillColor }),
           ...(visual.text === undefined ? {} : { text: visual.text }),
           ...(visual.name === 'TextBox' ? { isTextBox: true } : {}),
@@ -362,6 +373,7 @@ export function toSaveVisualAdds(journal: EditJournal): WorkbookVisualAdd[] {
       chart: {
         chartType,
         title: visual.chart.title,
+        ...alt,
         ...(visual.chart.pivotTable === undefined ? {} : { pivotTable: visual.chart.pivotTable }),
         series: visual.chart.series.map((series) => ({
           ...seriesPlot(series),

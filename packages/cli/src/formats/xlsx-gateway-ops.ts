@@ -119,7 +119,7 @@ interface GatewayBuildInput {
   file: WorkbookFileState
   /** the file's charts by part, when an editChart changes series (xlsx-dsl.ts) */
   charts: Map<string, FileChart>
-  /** the file's visuals by id, when editShape or deleteVisual address them */
+  /** the file's visuals by id, when an op addresses them */
   visuals?: Map<string, FileVisual>
   /** the file's tables grown past their end or removed (xlsx-file-objects.ts) */
   tableEdits?: SheetTableGrowth[]
@@ -617,7 +617,8 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         break
       }
       case 'editShape':
-      case 'deleteVisual': {
+      case 'deleteVisual':
+      case 'setAltText': {
         // the visual was found when the op was read (xlsx-dsl.ts)
         const visual = findFileVisual(input.visuals ?? new Map(), op.visualId)!
         const problem = addVisualEdit(visualEdits, visual, op)
@@ -626,7 +627,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       }
       case 'addImage': {
         const sheet = name(op.sheetId)
-        const { mediaType, base64, width, height } = await loadImage(op.path, input.ctx, i, {
+        const { width, height, ...image } = await loadImage(op.path, input.ctx, i, {
           path: input.sourcePath,
           sheet: before.sheets.find(({ id }) => id === op.sheetId)?.name,
         })
@@ -646,6 +647,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
             )
           const row = merge?.startRow ?? base.row
           const column = merge?.startColumn ?? base.column
+          const { mediaType, base64 } = image
           cellImages.push({ sheetName: sheet, row, column, mediaType, base64 })
           break
         }
@@ -653,7 +655,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         visuals.push({
           sheetName: sheet,
           anchor: frame(base.row, base.column, rows, columns),
-          image: { mediaType, base64 },
+          image,
         })
         break
       }

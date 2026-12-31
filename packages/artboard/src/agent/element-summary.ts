@@ -282,6 +282,7 @@ export function summarize(el: CanvasElement): ElementSummary {
       )
       break
     case 'group':
+      if (el.alt !== undefined) out.alt = el.alt
       // a map's spec: what its ops change (docs/spec/map-element.md, 5)
       if (el.map) out.map = el.map
       out.children = el.children.map(summarize)
@@ -300,6 +301,7 @@ export function summarize(el: CanvasElement): ElementSummary {
       break
     }
     case 'chart': {
+      if (el.alt !== undefined) out.alt = el.alt
       const { type, categories, series, title, legend } = el.chart
       out.chart = {
         type,

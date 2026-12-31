@@ -90,8 +90,8 @@ function slotsOf(doc: ArtboardDocument): Slot[] {
     }
     for (const el of everyElement(page.elements)) {
       if (el.type === 'image')
-        // its text alternative holds 250 characters
-        plain(`${el.id}/alt`, 'altText', el.alt, (text) => (el.alt = text.slice(0, 250)))
+        // its text alternative holds 2,000 characters
+        plain(`${el.id}/alt`, 'altText', el.alt, (text) => (el.alt = text.slice(0, 2000)))
       else if (el.type === 'form') {
         plain(`${el.id}/label`, 'text', el.label, (text) => (el.label = text))
         plain(`${el.id}/placeholder`, 'text', el.placeholder, (text) => (el.placeholder = text))

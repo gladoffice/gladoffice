@@ -322,7 +322,8 @@ again keeps its alternative text, and a new one has none`, `tests/chart-books.te
   marked as decorative has an empty `alt`, and an empty one is written with that mark. A line break is written as `&#10;`, as an
   attribute keeps no other (`line breaks in alt text open as such and are written as
 references, and a decorative picture stays one`, `a picture's description is its alt text,
-kept when it is replaced or its slide is duplicated`).
+kept when it is replaced or its slide is duplicated`). Charts and groups have it the same way
+  (`tests/alt-text.test.ts`; docs/spec/document-accessibility.md, Part D).
 - **Natural size:** `naturalAspect` comes from `imageSizeFromBytes` (R/image-dpi.ts:105).
 - **EMF and WMF:** browsers cannot draw them. Rasterise them with `metafileToDataUrl`
   (`@gladoffice/docx-engine/metafile`, packages/docx-engine/src/metafile.ts:92). Pass it in as

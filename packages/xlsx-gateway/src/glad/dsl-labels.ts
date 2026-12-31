@@ -78,6 +78,8 @@ export function layoutOpLabel(op: LayoutOperation): string {
       ]
         .filter(Boolean)
         .join(', ')}`
+    case 'set_alt_text':
+      return `Alternative text of ${op.visualId}: ${op.text ?? 'decorative'}`
     case 'set_tab_color':
       return op.color === null ? 'Remove tab color' : `Tab color ${op.color}`
     case 'protect_workbook':

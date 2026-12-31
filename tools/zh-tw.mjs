@@ -76,7 +76,6 @@ export const SOURCES = [
   'packages/viewer-cad/src/locales/zh.ts',
   'packages/image-editor/src/late/locales/zh.ts',
   'apps/music/src/late/locales/zh.ts',
-  'packages/docs-core/src/i18n/accessibility/zh.ts',
   'packages/docs-core/src/i18n/ai/zh.ts',
   'packages/docs-core/src/i18n/app/zh.ts',
   'packages/docs-core/src/i18n/editor/zh.ts',
@@ -109,6 +108,7 @@ export const OPTIONAL_SOURCES = [
  */
 export const OPTIONAL_UI_SOURCES = [
   'packages/ui/src/ai-mark-locales/zh.ts',
+  'packages/ui/src/accessibility-strings/locales/zh.ts',
   'packages/ui/src/doc-info-strings/locales/zh.ts',
   'packages/ui/src/open-errors/zh.ts',
   'packages/ebook/src/locales/zh.ts',

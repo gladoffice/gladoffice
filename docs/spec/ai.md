@@ -33,7 +33,7 @@ Inputs are still validated against the full schema when they run.
 
 - **Design semantics** ([template-semantics.md](template-semantics.md#roles)). `addElement`
   and `updateElement` take an element `role`, a `section` kind on a group with role
-  `section`, and `alt` on images (up to 250 characters, empty for decoration). Changing
+  `section`, and `alt` on images (up to 2,000 characters, empty for decoration). Changing
   a group's role away from `section` clears its kind. `addElement` can create a group
   with `children` described like elements, with positions relative to the group.
   `addPage {…, role?}` and `setPage {page, role?, post?}` take page roles from the deck,

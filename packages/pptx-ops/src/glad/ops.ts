@@ -4,10 +4,13 @@ import { readNumber, regionMarks } from '@gladoffice/platform/region-number'
 import {
   firstSlideNumber,
   getSlideNotes,
+  materializeSlide,
   isChartexKind,
   reparseDeck,
   requestedFooter,
   replacedChartWorkbooks,
+  shapeAlt,
+  withShapeAlt,
   type HeaderFooterOptions,
   type Slide,
   type SlideElement,
@@ -272,6 +275,31 @@ function remainingMatches(ctx: OpContext, op: Op): string[] {
     ]
   })
 }
+
+extend('setElementAltText', (theirs) => ({
+  validate(op, ctx) {
+    if (op.decorative === undefined) return theirs.validate(op, ctx)
+    resolveElement(ctx, op)
+    if (op.decorative !== true || op.text !== undefined)
+      throw new GuidedError('op "setElementAltText" takes "text" or "decorative": true, not both.')
+  },
+  apply(op, ctx) {
+    const { index, slide, el } = resolveElement(ctx, op)
+    const xml = el.anchor.originalXml
+    // upstream's step knows no decorative mark, which a text ends
+    if (!op.decorative && shapeAlt(xml) !== '') return theirs.apply(op, ctx)
+    if (op.decorative && shapeAlt(xml) === '')
+      throw new GuidedError(`op "setElementAltText": element "${el.id}" is already decorative.`)
+    const at = slide.elements.indexOf(el)
+    el.anchor.originalXml = withShapeAlt(
+      xml,
+      op.decorative ? '' : (op.text as string).trim() || undefined,
+    )
+    slide.structureDirty = true
+    const fresh = materializeSlide(ctx.opened, index)
+    return { op, after: { elementId: fresh!.elements[at]!.id } }
+  },
+}))
 
 extend('applyHeaderFooter', (theirs) => ({
   apply(op, ctx) {

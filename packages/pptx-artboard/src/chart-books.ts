@@ -44,15 +44,13 @@ export function* framesIn(opened: OpenedPptx, base: PptxBase): Generator<Framed>
   }
 }
 
-/** A chart's workbook, the data it had with it and the chart's description */
-export type HeldBook = { book: ChartBook; data: string; descr?: string }
+/** A chart's workbook and the data it had with it */
+export type HeldBook = { book: ChartBook; data: string }
 
 export function heldBook(opened: OpenedPptx, { el, frame, slide }: Framed): HeldBook | undefined {
   const part = el.type === 'chart' && chartPartOf(opened.archive, slide.path, frame)
   if (!part) return undefined
-  // Earlier saves left the editing mark in the chart description.
-  const descr = /<p:cNvPr\b[^>]*?\sdescr="(?!aislides-)([^"]*)"/.exec(frame)?.[1]
-  return { book: chartBook(opened.archive, part), data: dataOf(el), descr }
+  return { book: chartBook(opened.archive, part), data: dataOf(el) }
 }
 
 /** The workbooks of the charts in `base`, read before the save changes anything in `opened`, and
@@ -104,15 +102,12 @@ export function chartBooks(
       removeRelationshipAndCollectOwnedTarget(opened.archive, chart, made.rel!.id)
       const xml = made.xml.replace(/<c:externalData\b[^>]*>[\s\S]*?<\/c:externalData>/, '')
       opened.archive.entries.set(chart, new TextEncoder().encode(xml))
-      return { kept: true }
+      return true
     }
     if (!held) return noChartBooks(el, chart)
     const sameData = held.data === data
     const from = sameData ? held.book : first(el, held.book, held.id)
-    return {
-      kept: putChartBook(opened, chart, held.book, sameData, false, from),
-      descr: held.descr,
-    }
+    return putChartBook(opened, chart, held.book, sameData, false, from)
   }
   return Object.assign(put, {
     first: (el: ChartElement, part: string) => first(el, chartBook(opened.archive, part)),

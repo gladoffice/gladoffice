@@ -2238,6 +2238,15 @@ fn anchor_properties_read_edit_as_alt_text_hyperlink_and_picture_xfrm() {
     assert_eq!(picture.frame_width, Some(914_400.0));
     assert_eq!(picture.frame_height, Some(457_200.0));
 
+    let marked = xml.replace(
+        r#" descr="A logo">"#,
+        r#"><a:extLst><a:ext uri="{C183D7F6-B498-43B3-948B-1728B52AA6E4}"><adec:decorative xmlns:adec="http://schemas.microsoft.com/office/drawing/2017/decorative" val="1"/></a:ext></a:extLst>"#,
+    );
+    let document = Document::parse(&marked).unwrap();
+    let anchor = document.descendants().find(|node| node.has_tag_name("twoCellAnchor"));
+    apply_anchor_properties(&mut picture, anchor.unwrap(), &relationships);
+    assert_eq!(picture.alt_text.as_deref(), Some(""));
+
     let mut shape = text_box_visual("");
     apply_anchor_properties(&mut shape, anchors[1], &relationships);
     assert!(shape.edit_as.is_none() && shape.alt_text.is_none() && shape.hyperlink.is_none());

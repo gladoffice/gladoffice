@@ -127,6 +127,7 @@ packages/templates/.render/
 /apps/svg/src/i18n/optimize/zh-TW.ts
 /apps/svg/src/i18n/trace/zh-TW.ts
 /packages/ui/src/command-search/locales/zh-TW.ts
+/packages/ui/src/accessibility-strings/locales/zh-TW.ts
 /packages/ui/src/doc-info-strings/locales/zh-TW.ts
 /packages/ui/src/open-errors/zh-TW.ts
 /packages/ui/src/ai-mark-locales/zh-TW.ts
@@ -188,7 +189,6 @@ packages/templates/.render/
 /packages/docs-core/src/i18n/app/zh-TW.ts
 /packages/docs-core/src/i18n/editor/zh-TW.ts
 /packages/docs-core/src/i18n/paste/zh-TW.ts
-/packages/docs-core/src/i18n/accessibility/zh-TW.ts
 /packages/docs-core/src/i18n/ribbon/zh-TW.ts
 /packages/docs-core/src/i18n/table/zh-TW.ts
 /packages/stylepick/src/prompt/strings-zh-TW.ts

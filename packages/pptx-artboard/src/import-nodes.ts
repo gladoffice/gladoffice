@@ -31,6 +31,7 @@ import {
 import {
   decodeNumericCharRefs,
   elementSpid,
+  shapeAlt,
   type PictureElement as PptxPicture,
   type SlideElement,
   type TableElement as PptxTable,
@@ -720,18 +721,15 @@ export function nodeElement(node: RenderNode, ctx: SlideContext): CanvasElement 
     const zoom = zoomOf(src)
     if (zoom) el.zoom = zoom
   }
-  // an equation GladOffice saved: a picture named Equation, its LaTeX the alternative text;
-  // the engine's own marks (ink, its charts and 3D models) are not text for a reader
-  if (el?.type === 'image' && src?.descr) {
-    const descr = decodeNumericCharRefs(src.descr)
-    if (src.type === 'picture' && /^Equation\b/.test(src.name ?? '')) el.equation = descr
-    else if (!descr.startsWith('aislides-')) el.alt = descr
-  } else if (el?.type === 'image' && src?.type === 'picture' && isDecorative(src)) el.alt = ''
+  // an equation GladOffice saved: a picture named Equation, its LaTeX the alternative text
+  if (el?.type === 'image' && src?.type === 'picture' && /^Equation\b/.test(src.name ?? '')) {
+    if (src.descr) el.equation = decodeNumericCharRefs(src.descr)
+  } else if ((el?.type === 'image' && !!el.src) || el?.type === 'chart' || el?.type === 'group') {
+    const alt = shapeAlt(src?.anchor?.originalXml ?? '')
+    if (alt !== undefined) el.alt = alt
+  }
   return el
 }
-
-const isDecorative = (src: SlideElement) =>
-  /<\w+:decorative\b[^>]*\bval="(?:1|true)"/.test(src.anchor?.originalXml ?? '')
 
 /**
  * A linked picture that is a zoom: PowerPoint's slide or section zoom (whose fallback

@@ -10,6 +10,7 @@
 import type { ToolExecution } from '@gladoffice/platform'
 import { RENDER_LONG_SIDE, canvasImage, sheetCanvas } from '@gladoffice/platform/agent-render'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
+import { resolveKind } from '../export/html/kind'
 import { loadTextFonts } from '../keep/measure'
 import type { ArtboardDocument, CanvasElement, Page, TextElement } from '../types'
 import { pageHeight } from '../utils/pages'
@@ -22,6 +23,7 @@ import {
   type GroundSample,
   type TextLayouter,
 } from './critic'
+import { checkDeck } from './accessibility'
 import { critiqueWithFixes } from './design-fix'
 import { documentStyle, type StyleRules } from './style-never'
 import type { DesignService } from '../restyle/service'
@@ -358,6 +360,19 @@ async function styleRulesOf(
   )
 }
 
+/** What Check accessibility finds in a presentation; the contrast is among the critic's issues. */
+function accessibilityOf(doc: ArtboardDocument, pages: number[]) {
+  if (resolveKind(doc) !== 'deck') return {}
+  const found = checkDeck(doc).filter((f) => pages.includes(f.page))
+  if (!found.length) return {}
+  return {
+    accessibility: {
+      count: found.length,
+      findings: found.slice(0, MAX_LISTED / 2),
+    },
+  }
+}
+
 export async function designCheck(
   doc: ArtboardDocument,
   input: Record<string, unknown>,
@@ -436,6 +451,7 @@ export async function designCheck(
     ...(estimate ? { estimate: true } : {}),
     ...(styleRules.unread ? { styleCheck: styleRules.unread } : {}),
     ...templatePictures(doc),
+    ...accessibilityOf(doc, pages),
     // a fail is the motion checker's, not the validator's: the design stays valid
     ...(motion ? { motion } : {}),
   }

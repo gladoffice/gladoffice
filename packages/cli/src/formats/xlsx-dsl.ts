@@ -93,7 +93,7 @@ export const OP_REJECTED: ErrorHints = {
   reason: 'op_rejected',
   suggestion: `fix the op against \`gladoffice guide sheets\`, ${RESEND}`,
 }
-export const VISUAL_OPS = new Set(['editChart', 'editShape', 'deleteVisual'])
+export const VISUAL_OPS = new Set(['editChart', 'editShape', 'deleteVisual', 'setAltText'])
 
 /** Pins a rejection to one op so a non-atomic `sheet apply` can drop that op and rerun the rest. */
 export function pinned(

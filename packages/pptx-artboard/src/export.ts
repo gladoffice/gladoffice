@@ -104,6 +104,7 @@ import {
   rotate,
   withOpacity,
 } from './export-paint'
+import { withAlt } from './alt-text'
 import { type PlaceholderSlot, engineRunLink, paragraphs, text } from './export-text'
 import {
   addEffects,
@@ -138,10 +139,6 @@ export {
 export { animatedOf, cameraAnimated, chained, writeTiming, writeTransition } from './export-timing'
 export { type PlaceholderSlot } from './export-text'
 
-/** what marks a picture as decorative, in its `p:cNvPr` */
-const DECORATIVE =
-  '<a:ext uri="{C183D7F6-B498-43B3-948B-1728B52AA6E4}"><adec:decorative xmlns:adec="http://schemas.microsoft.com/office/drawing/2017/decorative" val="1"/></a:ext>'
-
 async function picture(
   opened: OpenedPptx,
   slide: Slide,
@@ -158,11 +155,10 @@ async function picture(
     offset: box,
     ...(name ? { name } : {}),
     // an equation's LaTeX is its alternative text, and how it comes back
-    ...(el.equation || el.alt ? { descr: el.equation || el.alt } : {}),
+    ...(el.equation ? { descr: el.equation } : {}),
   })
   if (!added) return false
-  if (el.alt === '' && !el.equation)
-    added.anchor.originalXml = added.anchor.originalXml.replace('</a:extLst>', `${DECORATIVE}$&`)
+  added.anchor.originalXml = withAlt(added.anchor.originalXml, el)
   // its outline: a circle, rounded corners or a mask (addPicture writes a rectangle)
   const geometry = pictureGeometryXml(el, box.cx, box.cy)
   if (geometry)
@@ -360,15 +356,9 @@ export async function writeElements(
               path,
               new TextEncoder().encode(chartAreaXml(chartStyleXml(xml, el.chart), el.chart)),
             )
-            const { kept, descr } = books(el, path)
-            if (!kept) notice.push({ page: index, kind: 'workbook', element: name })
+            if (!books(el, path)) notice.push({ page: index, kind: 'workbook', element: name })
             const { anchor } = opened.deck.slides[index]!.elements.at(-1)!
-            anchor.originalXml = anchor.originalXml.replace(chartExtension, '')
-            if (descr)
-              anchor.originalXml = anchor.originalXml.replace(
-                '><a:extLst>',
-                () => ` descr="${descr}"><a:extLst>`,
-              )
+            anchor.originalXml = withAlt(anchor.originalXml.replace(chartExtension, ''), el)
           }
       } else if (el.type === 'table') {
         let missingImage = false

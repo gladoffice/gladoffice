@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-import { defineStrings } from '@gladoffice/i18n'
-import { zh } from './accessibility/zh'
-import { zhTW } from './accessibility/zh-TW'
+// Generated from zh.ts by tools/zh-tw.mjs; do not edit.
+import type { zh } from './zh'
 
-const en = {
+export const zhTW = {
   title: 'Accessibility',
   none: 'Nothing found.',
   missing_alt_text: 'No alternative text',
@@ -23,30 +22,5 @@ const en = {
   makeHeading: 'Make it Heading {level}',
   repeatRow: 'Repeat the first row on every page',
   setLanguage: 'Set to {language}',
-  setTitle: 'Use “{title}”',
-}
-
-/** The Check Accessibility panel's texts, loaded with it (docs/spec/document-accessibility.md). */
-export const accessibilityStrings = defineStrings({
-  zh,
-  'zh-TW': zhTW,
-  en,
-  ja: en,
-  ko: en,
-  fr: en,
-  de: en,
-  es: en,
-  th: en,
-  id: en,
-  ru: en,
-  ar: en,
-  pt: en,
-  it: en,
-  pl: en,
-  cs: en,
-  nl: en,
-  ms: en,
-  he: en,
-  hi: en,
-  vi: en,
-})
+  setTitle: 'Use 「{title}」',
+} satisfies Record<keyof typeof zh, string>

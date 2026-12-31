@@ -24,6 +24,7 @@ import {
 import { holdsRelationships } from '@gladoffice/ooxml-repair/opc'
 import { PartNames, removePartOverrides } from '../glad/xlsx-part-names'
 import { applyVisualContent } from '../glad/shape-content'
+import { GLAD } from '../glad/switch'
 
 export class VisualEditError extends Error {}
 
@@ -530,7 +531,7 @@ function applyOneEdit(
     const openEnd = selfClosing ? element[0].length - 2 : element[0].indexOf('>') + 1
     let open = selfClosing ? `${element[0].slice(0, openEnd)}>` : element[0].slice(0, openEnd)
     let inner = selfClosing ? '' : element[0].slice(openEnd, element[0].lastIndexOf('</'))
-    if (edit.altText !== undefined) {
+    if (edit.altText !== undefined && !(GLAD && edit.altText)) {
       open = setTagAttribute(open, 'descr', edit.altText === '' ? null : edit.altText)
     }
     if (edit.hyperlink !== undefined) {

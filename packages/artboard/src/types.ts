@@ -18,7 +18,7 @@ import type { ChartData } from './types-chart'
 export * from './types-chart'
 import type { Extensible } from './types-extensions'
 import type { FontsDoc, InfoDoc } from './types-fonts'
-import type { GroupArrangement } from './types-group'
+import type { Described, GroupArrangement } from './types-group'
 import type {
   AnimationEffect,
   DocMotion,
@@ -817,7 +817,7 @@ export interface ImageElement extends ElementBase, Effects, AssetProvenance, Pic
    * style, so the slot keeps the subject and kind of the template's picture
    */
   pictureOrigin?: string
-  alt?: string // its text alternative (<= 250 characters, "": decorative; template-semantics.md)
+  alt?: string // its text alternative (<= 2,000 characters, "": decorative; template-semantics.md)
   /** a zoom: the picture of its target slide (`link`) or section, played as a zoom */
   zoom?: ImageZoom
   /** an equation: its LaTeX (the picture is the formula drawn) */
@@ -1105,7 +1105,7 @@ export interface TableElement extends ElementBase, TableTextStyle {
   rtl?: boolean
 }
 
-export interface ChartElement extends ElementBase {
+export interface ChartElement extends ElementBase, Described {
   type: 'chart'
   chart: ChartData
 }

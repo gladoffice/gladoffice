@@ -631,7 +631,7 @@
         "texts": "switch",
         "units": "value"
       },
-      "usage": "slides <read|apply|audit|replace> <file.pptx> [options] | slides check <outline.json|page.json>"
+      "usage": "slides <read|apply|audit|replace> <file.pptx> [options] | slides check <file.pptx|outline.json|page.json>"
     },
     "subtitles": {
       "options": {
@@ -1269,6 +1269,7 @@
     }
   },
   "issue_codes": [
+    "accessibility (missing_alt_text, sheet_name, table_header, merged_header)",
     "bar-overfull",
     "bar-underfull",
     "below_ground",
@@ -27191,6 +27192,25 @@
         "group": "editor-only",
         "needs": "app"
       },
+      "setAltText": {
+        "aliases": [
+          "set_alt_text"
+        ],
+        "fields": {
+          "decorative": {
+            "const": true,
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string"
+          },
+          "visualId": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "visuals"
+      },
       "setCalculationMode": {
         "aliases": [
           "set_calculation_mode"
@@ -28960,6 +28980,14 @@
           "group": {},
           "material": {},
           "target": {}
+        },
+        "group": "element"
+      },
+      "setElementAltText": {
+        "fields": {
+          "decorative": {},
+          "target": {},
+          "text": {}
         },
         "group": "element"
       },
@@ -37271,6 +37299,9 @@
         "page": {
           "minimum": 0,
           "type": "integer"
+        },
+        "password": {
+          "type": "string"
         }
       }
     },

@@ -10,16 +10,16 @@ import { EMBED_FONTS_OPTION } from '../embed-fonts'
 export const slidesCommand: CommandDef = {
   name: 'slides',
   summary:
-    'Read, edit or audit a .pptx with the ops and layout audit the in-app AI uses; check an outline or page spec; rebuild one slide from its spec.',
+    'Read, edit or audit a .pptx with the ops and layout audit the in-app AI uses; check the accessibility of a deck, an outline or page spec; rebuild one slide from its spec.',
   usage:
-    'slides <read|apply|audit|replace> <file.pptx> [options] | slides check <outline.json|page.json>',
+    'slides <read|apply|audit|replace> <file.pptx> [options] | slides check <file.pptx|outline.json|page.json>',
   options: [
     FAIL_ON_OPTION,
     { name: 'password', value: 'pw', description: 'password of an encrypted .pptx (kept on save)' },
     {
       name: 'slide',
       value: 'n',
-      description: 'read/audit: only this 0-based slide; replace: the slide to rebuild',
+      description: 'read/audit/check: only this 0-based slide; replace: the slide to rebuild',
     },
     {
       name: 'full',

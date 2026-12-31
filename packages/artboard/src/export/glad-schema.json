@@ -5992,6 +5992,10 @@
     "type-chart": {
       "type": "object",
       "properties": {
+        "alt": {
+          "type": "string",
+          "maxLength": 2000
+        },
         "animation": {
           "$ref": "#/$defs/element-animation"
         },
@@ -7037,6 +7041,10 @@
     "type-group": {
       "type": "object",
       "properties": {
+        "alt": {
+          "type": "string",
+          "maxLength": 2000
+        },
         "animation": {
           "$ref": "#/$defs/element-animation"
         },
@@ -7689,7 +7697,7 @@
       "properties": {
         "alt": {
           "type": "string",
-          "maxLength": 250
+          "maxLength": 2000
         },
         "animation": {
           "$ref": "#/$defs/element-animation"

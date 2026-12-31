@@ -64,6 +64,8 @@ export interface ShapeEditChanges {
   readonly frameSize?: { readonly width: number; readonly height: number }
   readonly text?: string
   readonly imageDataUrl?: string
+  /** '': decorative */
+  readonly altText?: string
   readonly remove?: true
   /** the picture goes into this cell */
   readonly intoCell?: { sheetId: string; row: number; column: number; url: string }

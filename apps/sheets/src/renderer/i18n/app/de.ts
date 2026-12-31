@@ -1209,6 +1209,9 @@ export const de = {
   appGroupProofing: 'Rechtschreibung',
   appWorkbookStatsLabel: 'Arbeitsmappenstatistiken',
   appSheetsCellsFormulas: 'Blätter, Zellen, Formeln',
+  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibilityDetail:
+    'Find what keeps readers who hear the workbook or see little from it',
   appTranslate: 'Übersetzen',
   appGroupLanguage: 'Sprache',
   appTranslateTitle: 'Auswahl mit KI übersetzen',

@@ -97,6 +97,7 @@ gladoffice slides audit deck.pptx [--slide 0] --json        # overflow, off-slid
 gladoffice create --type pptx --ops deck.json --out deck.pptx
 gladoffice create --type pptx --spec deck/pages --outline deck/outline.json --out deck.pptx --audit
 gladoffice slides check deck/outline.json | deck/pages/03.json [--page 2]   # outline rules / build + audit one page file
+gladoffice slides check deck.pptx --json                     # accessibility: no_slide_title, missing_alt_text, table_header, low_contrast, reading_order…
 gladoffice slides replace deck.pptx --slide 2 --spec deck/pages/03.json
 
 gladoffice create --type xlsx --from table.json --out book.xlsx   # 2-D array or {sheets:[{name,rows}]}; "=..." cells are formulas
@@ -109,7 +110,7 @@ gladoffice sheet read data.csv --json                       # a CSV or TSV opens
 #   engine cannot load (data tables, parts named by absolute paths) still reads, those cells empty, with a formula_not_evaluated warning saying why
 gladoffice sheet apply book.xlsx --cells cells.json         # [{cell:"B2", value|formula, style?, sheet?}]
 gladoffice sheet apply book.xlsx --ops ops.json [--dry-run] # workbook DSL (`gladoffice guide sheets`)
-gladoffice sheet check book.xlsx --json                     # also mixed_types (stray text in a numeric column), text_numbers, broken_xml (a table, drawing or chart part Excel would repair)
+gladoffice sheet check book.xlsx --json                     # also mixed_types (stray text in a numeric column), text_numbers, broken_xml (a table, drawing or chart part Excel would repair), accessibility: missing_alt_text, sheet_name…
 gladoffice sheet check book.xlsx --fail-on warning          # exit 5 on a warning or an error, for CI
 
 gladoffice create --type docx --from report.md --out report.docx   # or --from fragment.html (restricted HTML)

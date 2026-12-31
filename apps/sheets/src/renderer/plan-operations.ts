@@ -53,6 +53,7 @@ import {
 } from './univer-sync'
 import { pivotAreas, pivotDefinition, sheetPivots } from './sheet-pivots'
 import { tablesOn } from './table-references'
+import { visualDescribable } from './visual-edit-sync'
 import { tableAndDefinedNames } from './workbook-names'
 import type { UniverRuntime, LazyWorkbookState } from './univer-state'
 import { convertibleType } from './visual-state'
@@ -299,6 +300,11 @@ export function proposeOperations(
                 ' (ids come from read_sheet_features); shapes that came with the file cannot be modified.',
             }
           }
+          continue
+        }
+        if (operation.op === 'set_alt_text') {
+          if (!visualDescribable(state, operation.visualId))
+            return { ok: false, error: `No visual to describe: ${operation.visualId}` }
           continue
         }
         if (operation.op === 'delete_visual') {

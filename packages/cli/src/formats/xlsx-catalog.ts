@@ -80,6 +80,7 @@ export const SHEET_OP_GROUPS: Record<string, readonly string[]> = {
     'addShape',
     'editShape',
     'deleteVisual',
+    'setAltText',
     'addSparkline',
   ],
   structure: [
@@ -149,6 +150,8 @@ const NOTES: Record<string, string> = {
   addShape: 'shapeType "textbox" for a text box',
   editShape:
     'visualId: a shape id from sheet read (features.visuals); text replaces its text (a line per paragraph), fillColor its fill, anchorCell moves it keeping its size',
+  setAltText:
+    'visualId: as in deleteVisual; text is what a screen reader says of it, decorative: true that it says nothing; give one of them',
   deleteVisual:
     'visualId: a picture or shape id from sheet read (features.visuals), or a chart id or part (features.charts)',
   addTableRow:

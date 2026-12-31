@@ -377,6 +377,9 @@ export const workbookSheetOpSchema = z.union([
   z.object({ kind: z.literal('reorder-sheets') }).strict(),
 ])
 
+/// '': decorative.
+const altTextSchema = z.string().max(2_000).optional()
+
 /// A visual created in the editor this session; the save writes charts as new
 /// chart + drawing parts, shapes as anchors on the sheet's drawing part.
 export const workbookVisualAddSchema = z
@@ -444,6 +447,7 @@ export const workbookVisualAddSchema = z
           .optional(),
         gapWidthPct: z.number().int().min(0).max(500).optional(),
         holeSizePct: z.number().int().min(10).max(90).optional(),
+        altText: altTextSchema,
         /// the PivotTable of the sheet the chart was made from, by name
         pivotTable: z.string().optional(),
       })
@@ -458,6 +462,7 @@ export const workbookVisualAddSchema = z
           .optional(),
         text: z.string().max(CELL_TEXT_MAX).optional(),
         isTextBox: z.boolean().optional(),
+        altText: altTextSchema,
       })
       .strict()
       .optional(),
@@ -466,6 +471,7 @@ export const workbookVisualAddSchema = z
         mediaType: z.enum(['image/png', 'image/jpeg', 'image/gif']),
         /// ~20MB decoded
         base64: z.string().min(1).max(28_000_000),
+        altText: altTextSchema,
       })
       .strict()
       .optional(),

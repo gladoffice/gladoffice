@@ -3597,6 +3597,7 @@ export const en = {
     'The slide plays on a clock and waits for a click at each pause point.',
   // ── Check design (docs/spec/editors/design-editing.md)
   'Check design': 'Check design',
+  'Check accessibility': 'Check accessibility',
   'Checking…': 'Checking…',
   'No problems found': 'No problems found',
   'The design could not be checked': 'The design could not be checked',

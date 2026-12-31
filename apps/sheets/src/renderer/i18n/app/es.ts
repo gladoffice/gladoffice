@@ -1199,6 +1199,9 @@ export const es = {
   appGroupProofing: 'Revisión',
   appWorkbookStatsLabel: 'Estadísticas del libro',
   appSheetsCellsFormulas: 'Hojas, celdas, fórmulas',
+  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibilityDetail:
+    'Find what keeps readers who hear the workbook or see little from it',
   appTranslate: 'Traducir',
   appGroupLanguage: 'Idioma',
   appTranslateTitle: 'Traducir la selección con IA',

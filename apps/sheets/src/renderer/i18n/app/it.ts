@@ -1201,6 +1201,9 @@ export const it = {
   appGroupProofing: 'Strumenti di correzione',
   appWorkbookStatsLabel: 'Statistiche cartella di lavoro',
   appSheetsCellsFormulas: 'Fogli, celle, formule',
+  appCheckAccessibility: 'Check Accessibility',
+  appCheckAccessibilityDetail:
+    'Find what keeps readers who hear the workbook or see little from it',
   appTranslate: 'Traduci',
   appGroupLanguage: 'Lingua',
   appTranslateTitle: "Traduci la selezione con l'AI",

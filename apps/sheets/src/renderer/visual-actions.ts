@@ -533,6 +533,11 @@ export function insertAiImageVisual(
   }
   // The picker-based insert's frame (picture-paste.ts).
   const { columns, rows } = pictureFrame(image.width, image.height)
+  // a copy of a picture of the workbook says what that one does
+  const from = [...state.file.visuals, ...state.editJournal.visualAdds].find(
+    ({ id }) => op.path === `visual:${id}`,
+  )
+  const altText = (from && state.editJournal.visualEdits.get(from.id)?.altText) ?? from?.altText
   const visual: WorkbookVisualObject = {
     id: `added-image-${Date.now().toString(36)}-${state.editJournal.visualAdds.length + 1}`,
     sheetId: op.sheetId,
@@ -550,6 +555,7 @@ export function insertAiImageVisual(
     mediaType: image.mediaType,
     mediaDataUrl: image.dataUrl,
     name: image.name ?? op.path.split('/').pop() ?? 'image',
+    ...(altText === undefined ? {} : { altText }),
   }
   pushVisualAddUndo(ctx, runtime, state, visual)
   queueCtxVisualInstall(ctx, runtime)
