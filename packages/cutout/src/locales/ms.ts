@@ -57,4 +57,14 @@ export default {
   colorizeHelp:
     'Mewarnakan foto hitam putih. Warna yang digunakan hanyalah anggaran; kurangkan keamatan untuk mendapatkan warna yang lebih lembut.',
   colorizeFailed: 'Ciri Warnakan tidak berfungsi pada peranti ini.',
+  recognizeText: 'Cam teks',
+  speechToText: 'Pertuturan ke teks',
+  largerName: 'Model AI lebih besar untuk {tool} ({size})',
+  largerOffer:
+    'Model yang lebih besar memberikan hasil yang lebih baik. {size} dimuat turun sekali sahaja.',
+  largerDownload: 'Muat turun',
+  largerLater: 'Bukan sekarang',
+  largerRemove: 'Alih keluar',
+  largerFell:
+    'Model yang lebih besar tidak dapat dijalankan di sini, jadi model standard yang melakukan kerja itu.',
 } satisfies Record<keyof typeof en, string>

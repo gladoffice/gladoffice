@@ -10,7 +10,8 @@
     rememberedOcrLanguage,
     rememberOcrLanguage,
   } from '@gladoffice/i18n/ocr-languages'
-  import { isPlatformCancellation } from '@gladoffice/platform'
+  import { recogniserFor } from '@gladoffice/ocr/large-models'
+  import { isPlatformCancellation, platform } from '@gladoffice/platform'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import DialogHeader from '../DialogHeader.svelte'
@@ -161,6 +162,11 @@
         data-pe-ocr-language=""
       />
     </div>
+    {#if platform.app === 'desktop' && recogniserFor([language])}
+      {#await import('@gladoffice/cutout/LargerModel.svelte') then { default: LargerModel }}
+        <LargerModel id="ocr" lang={() => ctx.lang ?? 'en'} />
+      {/await}
+    {/if}
     <p class="pe-ocr-row">
       <span>{ot('ocrArea')}</span><span data-pe-ocr-area
         >{selection ? ot('ocrAreaSelection') : ot('ocrAreaWhole')}</span

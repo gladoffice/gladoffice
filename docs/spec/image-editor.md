@@ -3552,9 +3552,10 @@ in its name; Search commands also finds it by its aliases (AI colorize, colouris
 colour, black and white to colour, old photo, and the Chinese words for "add colour" and
 "colour a black and white photo").
 
+- **Switched off, and not to ship with this model** (decision 2026-12-31: none whose training data is
+  for non-commercial research only). The notices no longer name it.
 - **Model:** DDColor tiny (`ddcolor_paper_tiny`; code and weights Apache-2.0; trained on
-  ImageNet, whose non-commercial research terms the owner accepted on 2026-12-10, as DIV2K and
-  Places2; disclosed on /licenses, in NOTICE.md and in ASSET-MODIFICATIONS.md), 55.0 M parameters,
+  ImageNet, whose terms allow non-commercial research; ASSET-MODIFICATIONS.md), 55.0 M parameters,
   converted by us from upstream's weights and code at pinned revisions
   (`packages/cutout/tools/convert-ddcolor.py`, pinned URLs and SHA-256; never a community ONNX
   file) to ONNX with fp16 weights and float32 input, output and arithmetic:
@@ -3568,8 +3569,7 @@ colour, black and white to colour, old photo, and the Chinese words for "add col
   carries) (owner decision D4, 2026-12-10:
   page-download on desktop too, so the desktop
   installer stays as it is). A build without the pack hides the row (`GLADOFFICE_COLORIZE=off`,
-  as the AI fill). Colorize ships in Beta (owner decision, 2026-12-10): until then a build uses
-  the pack only when the environment sets `GLADOFFICE_COLORIZE=on`.
+  as the AI fill). A build uses the pack only when the environment sets `GLADOFFICE_COLORIZE=on`.
 - **One pass, the picture's own lightness** (`src/colorize.ts`): the model sees the layer
   shrunk to 512 × 512 (each model pixel the mean of the layer pixels it covers) as grey of its
   own CIE L* (upstream's pre-processing: L* with a* = b* = 0, back to sRGB, 0–1), and answers

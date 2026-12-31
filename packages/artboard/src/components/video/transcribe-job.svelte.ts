@@ -79,6 +79,12 @@ export async function openTranscribe(config: EditorConfig, target: HTMLElement):
   await transcribeInBackground(request, config)
 }
 
+async function smallerModel(): Promise<string> {
+  const { stringsFor, text, uiLang } = await import('@gladoffice/tts-ui/strings')
+  const lang = uiLang(locale.current)
+  return text(await stringsFor(lang), lang, 'smallerModel')
+}
+
 /** transcribes and replaces the captions, one undo step */
 async function transcribeInBackground(
   request: TranscribeRequest,
@@ -111,7 +117,7 @@ async function transcribeInBackground(
     })
     if (signal.aborted) return
     if (result?.cues.length && !(await stillFits(doc, request, job, signal))) return
-    applyTranscript(result)
+    applyTranscript(result, result?.smaller && (await smallerModel()))
   } catch (error) {
     if (error instanceof SpeechTooLong)
       errorToast(t('The sound to transcribe is longer than an hour.'))

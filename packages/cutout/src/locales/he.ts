@@ -56,4 +56,12 @@ export default {
   colorizeHelp:
     'הפעולה מוסיפה צבע לתמונה בשחור־לבן. הצבעים משוערים, וככל שהעוצמה נמוכה יותר, הצבעים רכים יותר.',
   colorizeFailed: 'הצביעה אינה פועלת במכשיר זה.',
+  recognizeText: 'זיהוי טקסט',
+  speechToText: 'דיבור לטקסט',
+  largerName: 'מודל AI גדול יותר עבור {tool} ({size})',
+  largerOffer: 'מודל גדול יותר נותן תוצאות טובות יותר. ההורדה, בגודל {size}, היא חד־פעמית.',
+  largerDownload: 'הורדה',
+  largerLater: 'לא עכשיו',
+  largerRemove: 'הסרה',
+  largerFell: 'לא ניתן היה להריץ כאן את המודל הגדול יותר, ולכן המודל הרגיל ביצע את העבודה.',
 } satisfies Record<keyof typeof en, string>

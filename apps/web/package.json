@@ -21,6 +21,7 @@
     "@gladoffice/bridge-protocol": "*",
     "@gladoffice/cloud-storage": "*",
     "@gladoffice/code": "*",
+    "@gladoffice/cutout": "*",
     "@gladoffice/docs-core": "*",
     "@gladoffice/ebook": "*",
     "@gladoffice/fonts": "*",

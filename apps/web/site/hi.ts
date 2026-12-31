@@ -113,8 +113,7 @@ export default {
     'Real-ESRGAN (तस्वीरें बड़ी करने के लिए; इसके निर्माताओं ने इसे DF2K और OST चित्र संग्रहों पर प्रशिक्षित किया। DF2K का हिस्सा DIV2K “केवल अकादमिक शोध के लिए उपलब्ध है”);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba और pypinyin (ऑफ़लाइन टेक्स्ट-टू-स्पीच; Kokoro की चीनी आवाज़ों का प्रशिक्षण डेटा LongMaoData से लाइसेंस पर लिया गया है).',
-  builtOnSpeechToText:
-    'Whisper, Silero VAD और OpenCC (ऑफ़लाइन स्पीच-टू-टेक्स्ट; OpenAI ने Whisper को इंटरनेट से जुटाए गए 680,000 घंटे के ऑडियो और ट्रांसक्रिप्ट पर प्रशिक्षित किया, जिन्हें उसने प्रकाशित नहीं किया है);',
+  builtOnSpeechToText: 'Whisper, Silero VAD और OpenCC (ऑफ़लाइन स्पीच-टू-टेक्स्ट);',
   enginesText:
     'उनके लाइसेंस और श्रेय “{notices}” में हैं; अतिरिक्त आभार {notice} में व्यक्त किए गए हैं।',
   mtxText:

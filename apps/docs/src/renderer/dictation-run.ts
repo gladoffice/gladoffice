@@ -48,10 +48,11 @@ export async function runDictation(
       request,
       signal: ending,
       dropped: left,
-      onProgress: (share) =>
+      onProgress: (share, smaller) =>
         host.onAlert?.(
           share === null
-            ? say(strings, lang, 'listening')
+            ? (smaller ? `${say(strings, lang, 'smallerModel')} ` : '') +
+                say(strings, lang, 'listening')
             : say(strings, lang, 'sttDownloading', { percent: Math.floor(100 * share) }),
         ),
       onText: (text, spaced) => {

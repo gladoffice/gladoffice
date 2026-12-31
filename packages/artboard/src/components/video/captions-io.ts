@@ -51,15 +51,17 @@ export async function importSubtitles(file: File): Promise<boolean> {
   return true
 }
 
-/** A transcript into the captions as one undo step (docs/spec/stt.md, 4); null: nothing was heard. */
-export function applyTranscript(result: ResolvedTranscript | null): void {
+/**
+ * A transcript into the captions as one undo step (docs/spec/stt.md, 4); null: nothing was heard.
+ * `note`: said with the number of captions.
+ */
+export function applyTranscript(result: ResolvedTranscript | null, note = ''): void {
   if (!result?.cues.length) return toast(t('No speech was heard in this video.'))
   replaceCaptions(result.cues, result.within)
-  toast(
-    t('{count, plural, one {Transcribed # caption} other {Transcribed # captions}}', {
-      count: result.cues.length,
-    }),
-  )
+  const count = t('{count, plural, one {Transcribed # caption} other {Transcribed # captions}}', {
+    count: result.cues.length,
+  })
+  toast(note ? `${count}\n${note}` : count)
 }
 
 /** the captions as a subtitle file, named after the document */

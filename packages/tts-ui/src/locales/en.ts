@@ -40,6 +40,8 @@ export const en = {
   detectLanguage: 'Detect automatically',
   standardModel: 'Standard ({size})',
   betterModel: 'Better, slower ({size})',
+  bestModel: 'Best ({size})',
+  smallerModel: 'The larger model could not run here, so a smaller one did the work.',
   sttMissing: 'Speech to text is not available in this build.',
   staysHere: 'The speech stays on this device.',
   sttFailed: 'The speech could not be transcribed.',

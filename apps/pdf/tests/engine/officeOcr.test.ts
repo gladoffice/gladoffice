@@ -82,6 +82,57 @@ it('a page that is only a photo keeps it, whatever letters OCR reads into it', a
   expect(await prepareOfficePdf(bytes, { assets })).toBe(bytes);
 }, 240_000);
 
+/** the large model, which answers `lines` of words, each word `size` of the page */
+const largeReading = (lines: string[][], [w, h]: [number, number]) => ({
+  langPath: '/unavailable',
+  large: async () => ({
+    turn: async () => 0 as const,
+    recognize: async (png: Uint8Array) => {
+      const header = new DataView(png.buffer, png.byteOffset);
+      const [width, height] = [header.getUint32(16), header.getUint32(20)];
+      return {
+        blocks: [
+          {
+            paragraphs: [
+              {
+                lines: lines.map((line, row) => ({
+                  words: line.map((text, i) => {
+                    const [x0, y0] = [(0.1 + i * w * 1.2) * width, (0.1 + row * h * 1.5) * height];
+                    const bbox = { x0, y0, x1: x0 + w * width, y1: y0 + h * height };
+                    return { text, confidence: 96, bbox };
+                  }),
+                })),
+              },
+            ],
+          },
+        ],
+      };
+    },
+    terminate() {},
+  }),
+});
+
+it('a photo of a sign keeps its picture though the large model reads the sign well', async () => {
+  const [width, height] = [600, 800];
+  const rgba = new Uint8Array(width * height * 4).fill(255);
+  for (let y = 100; y < 700; y++) rgba.fill(90, (y * width + 80) * 4, (y * width + 520) * 4);
+  const photo = await imagesToPdf([{ rgba, width, height }], { pageSize: 'a4' });
+  const sign = largeReading(
+    [['STATION'], ['ROAD'], ['PRIVATE'], ['PARKING'], ['ONLY']],
+    [0.5, 0.08],
+  );
+  expect(await prepareOfficePdf(photo, { assets: sign })).toBe(photo);
+
+  const line = ['Every', 'printed', 'page', 'holds', 'several', 'words'];
+  const page = largeReading(Array<string[]>(12).fill(line), [0.1, 0.015]);
+  const converted = await PdfDocument.open(await prepareOfficePdf(photo, { assets: page }));
+  try {
+    expect(extractPageText(converted, 0)).toContain('printed');
+  } finally {
+    converted.dispose();
+  }
+}, 120_000);
+
 it('keeps image content when OCR finds no words', async () => {
   const source = await PdfDocument.open(await createBlankDocument(1, { width: 150, height: 100 }));
   try {

@@ -51,4 +51,12 @@ export default {
   colorizeStrength: '上色强度',
   colorizeHelp: '给黑白照片上色。颜色是推测出来的，降低上色强度可让色彩更柔和。',
   colorizeFailed: '此设备无法使用上色功能。',
+  recognizeText: '文字识别',
+  speechToText: '语音转文字',
+  largerName: '用于{tool}的更大AI模型（{size}）',
+  largerOffer: '更大的模型效果更好。只需下载一次，大小{size}。',
+  largerDownload: '下载',
+  largerLater: '暂不',
+  largerRemove: '删除',
+  largerFell: '更大的模型无法在此设备上运行，已改用标准模型完成。',
 } satisfies Record<keyof typeof en, string>

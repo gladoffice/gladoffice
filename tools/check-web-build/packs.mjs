@@ -177,6 +177,17 @@ export function packedCopyErrors({ dist, report, pins, deploy = false }) {
     errors.push(
       `The build lacks speech to text's models (dist/cutout/<hash>/downloads.json), which packs.json pins. Run ${fetchCommand(['stt'])} and rebuild.`,
     )
+  const larger = 'packages/cutout/larger/'
+  if (
+    deploy &&
+    pinnedIn(larger).some(
+      (rel) =>
+        !/LICEN[CS]E|NOTICE|\.md$/i.test(rel) && !downloads.has(rel.replace(larger, 'larger/')),
+    )
+  )
+    errors.push(
+      `The build lacks the desktop app's larger models (dist/cutout/<hash>/downloads.json), which packs.json pins. Run ${fetchCommand(['larger'])} and rebuild.`,
+    )
   const fix = () => `Run ${fetchCommand([...groups].filter(Boolean))} and rebuild.`
   if (differ.length)
     errors.push(

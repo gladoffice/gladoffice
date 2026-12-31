@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dictation with a stand-in for the microphone: what the room sounds like is `level`.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { SttProgress, Transcript } from '@gladoffice/stt'
+import type { SttModel, SttProgress, Transcript } from '@gladoffice/stt'
 
 let level = 0
 let takes = 0
@@ -10,7 +10,10 @@ const stream = { active: true, getTracks: () => [track] }
 
 type Options = { signal?: AbortSignal; onProgress?: (p: SttProgress) => void }
 const { transcribe } = vi.hoisted(() => ({
-  transcribe: vi.fn<(request: { audio: Float32Array }, options?: Options) => Promise<Transcript>>(),
+  transcribe:
+    vi.fn<
+      (request: { audio: Float32Array; model?: SttModel }, options?: Options) => Promise<Transcript>
+    >(),
 }))
 vi.mock('@gladoffice/stt/client', () => ({ transcriber: { transcribe } }))
 
@@ -75,27 +78,47 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-async function start() {
+async function start(model: SttModel = 'base') {
   const { dictate } = await import('../src/dictation')
   const texts: [string, boolean][] = []
   const steps: (number | null)[] = []
+  const smaller: boolean[] = []
   const ending = new AbortController()
   const left = new AbortController()
   const done = dictate({
-    request: { model: 'base' },
-    onProgress: (share) => steps.push(share),
+    request: { model },
+    onProgress: (share, stoodIn) => {
+      steps.push(share)
+      smaller.push(stoodIn)
+    },
     onText: (text, spaced) => texts.push([text, spaced]),
     signal: ending.signal,
     dropped: left.signal,
   })
   done.catch(() => {})
   await vi.advanceTimersByTimeAsync(0)
-  return { texts, steps, ending, left, done }
+  return { texts, steps, smaller, ending, left, done }
 }
 async function sound(volume: number, ms: number) {
   level = volume
   await vi.advanceTimersByTimeAsync(ms)
 }
+
+it('a dictation whose larger model fails goes on with the smaller one, and says so', async () => {
+  const { smaller, ending, done } = await start('turbo')
+  expect(smaller).toEqual([false])
+  transcribe.mockResolvedValueOnce({ ...said('Hello.'), instead: 'base' })
+  await sound(0.1, 1000)
+  await sound(0, 1000)
+  expect(smaller).toEqual([false, true])
+  // the next phrase does not wait for the larger model to fail again
+  await sound(0.1, 1000)
+  await sound(0, 1000)
+  expect(transcribe.mock.calls.map(([{ model }]) => model)).toEqual(['turbo', 'turbo', 'base'])
+  ending.abort()
+  await vi.advanceTimersByTimeAsync(200)
+  await done
+})
 
 it('the model is there before the microphone opens, and a pause ends a phrase', async () => {
   let loaded!: () => void

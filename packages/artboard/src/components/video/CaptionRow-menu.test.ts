@@ -19,7 +19,9 @@ const saved = vi.hoisted(() => [] as { blob: Blob; name: string }[])
 const busy = vi.hoisted(() => [] as (string | null)[])
 type Run = { signal: AbortSignal; onProgress: (p: { stage: 'transcribe'; done: number }) => void }
 const stt = vi.hoisted(() => ({
-  availability: vi.fn(async () => ({ state: 'ready', bytes: 66_000_000 })),
+  availability: vi.fn(async (model: string) =>
+    model === 'turbo' ? { state: 'missing' } : { state: 'ready', bytes: 66_000_000 },
+  ),
   transcribeVideo: vi.fn(async (_doc?: unknown, _request?: unknown, _run?: Run) => ({
     language: 'en',
     cues: [
@@ -310,6 +312,22 @@ it('Transcribe speech replaces the captions, one undo step', async () => {
   expect(busy).toEqual(['Closing this tab stops the transcription.', null])
   editor.undo()
   expect(editor.doc.captions!.cues.map((c) => c.id)).toEqual(['a', 'b'])
+  view.unmount()
+})
+
+it('Transcribe speech says when a smaller model did the work of the larger one', async () => {
+  const { view, run } = await transcribeDialog([])
+  const toasts: string[] = []
+  setToastEmitter(({ text }) => void toasts.push(text))
+  const result = { ...(await stt.transcribeVideo()), smaller: true }
+  stt.transcribeVideo.mockResolvedValueOnce(result)
+  await fireEvent.click(run)
+  await vi.waitFor(() =>
+    expect(toasts.at(-1)).toBe(
+      'Transcribed 1 caption\nThe larger model could not run here, so a smaller one did the work.',
+    ),
+  )
+  setToastEmitter(null)
   view.unmount()
 })
 

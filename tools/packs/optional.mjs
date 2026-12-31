@@ -16,6 +16,8 @@ export const OPTIONAL_FOLDERS = [
   'packages/cutout/colorize/',
   // 57 MB; the image editor hides Smart Denoise
   'packages/cutout/denoise/',
+  // no pack yet; the desktop app offers no larger model
+  'packages/cutout/larger/',
   // 13 MB; a video card draws its live render instead, and the build asks for no poster
   'packages/templates/assets/motion/',
   // 46 MB, for the library's Download › MusicXML only

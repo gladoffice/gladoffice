@@ -165,6 +165,13 @@ describe('ComputeServer (compute process)', () => {
     ])
   })
 
+  it('says how much memory is free, without the addon', async () => {
+    const { port } = server({})
+    port.receive({ id: 1, command: 'native_memory' })
+    await settle()
+    expect((port.sent[0] as { value: number }).value).toBeGreaterThan(0)
+  })
+
   it('an unknown command, a test command and a malformed call are refused', async () => {
     const native_test_panic = vi.fn()
     const { port } = server({ native_test_panic, read_file: vi.fn(), native_trace_run: 1 })

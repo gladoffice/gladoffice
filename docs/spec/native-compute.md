@@ -487,7 +487,7 @@ code; only the runtime they open changes. `@gladoffice/heavy-files/ort` has a th
   onnxruntime-web the models use (`packages/heavy-files/src/native-onnx.ts`):
   `InferenceSession.create(model)` (`native_onnx_load` with the model's bytes and
   `{ "providers": ["cuda", "directml", "coreml"] }`, unless the caller names others (speech to
-  text will ask for `cpu`, once it is turned on; [stt.md](stt.md), 6): a GPU or nothing, since native on the
+  text's larger model asks for `cpu`; [stt.md](stt.md), 6): a GPU or nothing, since native on the
   CPU is no faster than WebAssembly and slower than WebGPU; an answer whose `provider` was
   not asked for is released and refused, so the model takes its web path), a session's `inputNames`, `outputNames`,
   `run(feeds)` (`native_onnx_run`, the feeds' bytes one after another, `offset` and `length`
@@ -495,7 +495,8 @@ code; only the runtime they open changes. `@gladoffice/heavy-files/ort` has a th
   sends its uint8 feeds as 8-bit pixels, Commands) and `release()`
   (`native_onnx_release`), and `new Tensor(type, data, dims)` for `float32`, `int64`,
   `int32`, `uint8`, `int8` and `bool`. A tensor of another type (`float16`) is refused before
-  any call, so the model falls back. An output is copied out of the frame, since a typed
+  any call, so the model falls back. A model may also be given as a reader: it is read when its session
+  opens, and moves instead of being copied and kept. An output is copied out of the frame, since a typed
   array needs its element's alignment.
 - **Native first.** `withBackend` (the AI fill and speech) and Remove Background's
   `withFallback` (the cut-out and the upscaler) try `native` first when the page offers it,
@@ -1095,6 +1096,122 @@ memory, native engines may still run four (`native engines plan with their own m
 not held to two where it is unknown`, `packages/ocr/tests/pool.test.ts`). Leptonica's messages are off
 (`setMsgSeverity(L_SEVERITY_NONE)` when the library exports it, else its warnings are
 compiled out), so a new engine writes nothing to the app's error output.
+
+### OCR with the large model (PP-OCRv6)
+
+Desktop app only (decision 2026-12-31). Once its models are downloaded, `@gladoffice/ocr` reads
+pages with PaddleOCR's PP-OCRv6 small (Apache-2.0, code and weights) on the app's ONNX Runtime
+instead of Tesseract. The callers (the PDF editor's OCR and Office conversion, the image editor's
+Recognize text, the AI attachments) do not change: `createOcrWorker` answers a worker with the
+same `recognize` and `terminate`, whose words have a box, a confidence, a line and a block.
+
+**Which languages.** One recogniser reads a page, chosen by the languages asked for; English goes
+with every one. Any other mix, Vietnamese (the models lack its tone-marked letters), Hebrew
+(no model), Russian and Arabic (measured below) stay with Tesseract.
+
+| Languages                                                       | Recogniser             |
+| --------------------------------------------------------------- | ---------------------- |
+| eng chi_sim chi_tra jpn fra deu spa por ita nld pol ces ind msa | PP-OCRv6 small         |
+| kor, hin, tha                                                   | that script's PP-OCRv5 |
+
+**Measured** (31 December 2026, native ONNX Runtime 1.28.0 with 4 threads against tesseract.js with
+the same `tessdata_fast` files as the app; median character error, spaces left out). Drawn: one
+page of our help text at 300 dpi, straight, turned, slanted by 3° and photographed. Scans: proofread
+Wikisource pages taken at random, before any was read; their texts have marks the print lacks, so
+only the difference counts.
+
+| Language            | Drawn: PP-OCR | Tesseract | Scans: PP-OCR | Tesseract | Scans where PP-OCR is better |
+| ------------------- | ------------- | --------- | ------------- | --------- | ---------------------------- |
+| English             | 0.05 %        | 0.6 %     | 2.1 %         | 2.3 %     | 8 of 8                       |
+| German              | 0.05 %        | 0.4 %     | 20 %          | 27 %      | 5 of 6                       |
+| French              |               |           | 3.5 %         | 4.2 %     | 5 of 6                       |
+| Simplified Chinese  | 0.07 %        | 3.6 %     |               |           |                              |
+| Traditional Chinese | 0.13 %        | 3.9 %     | 25 %          | 103 %     | 6 of 6 (4 vertical)          |
+| Japanese            | 0.40 %        | 6.1 %     | 16 %          | 100 %     | 6 of 6 (5 vertical)          |
+| Korean              | 0.7 %         | 16 %      | 100 %         | 99 %      | 2 of 5 (old vertical books)  |
+| Hindi               | 2.6 %         | 3.6 %     | 9.6 %         | 13 %      | 6 of 6                       |
+| Thai                | 0.8 %         | 3.3 %     | 23 %          | 51 %      | 5 of 6                       |
+| Russian (left out)  | 3.7 %         | 0.6 %     | 14 %          | 16 %      | 4 of 6                       |
+| Arabic (left out)   | 26 %          | 17 %      | 41 %          | 49 %      | 6 of 6                       |
+
+The Russian and Arabic recognisers leave out the Latin words on a page. A scan takes about 3.5 s
+(Tesseract 4 to 9 s on level text), a 300 dpi page 5 to 9 s, on a busy computer; the processor time
+is two to three times Tesseract's. At most 2.5 GB of memory. PP-OCRv6 medium read about as well, took
+three to ten times as long and up to 5.8 GB, so it is not used. Its dictionary has no „ and no ¡: a German
+opening quotation mark is lost or read as another.
+
+**When.** The app's caps offer `onnx` (there is no WebAssembly path), the
+model is downloaded and fits (`withLarger`; desktop.md, Larger AI models), and the languages have a
+recogniser. Else the worker is the one of today: the app's Tesseract, then tesseract.js. From the
+first page that fails, that one reads the rest, the large model is ended at once and it is not opened
+again in that visit.
+
+**The models** are PaddlePaddle's official ONNX files with their first and last steps moved into the
+graph (`packages/ocr/tools/convert-ppocr.py`), so that only bytes cross the app's port: pixels go in
+as `uint8` `[N, H, W, 3]` RGB, the detector answers its map as `uint8`, and a recogniser answers
+the best character and its probability at each step (`int32`, `float32`) instead of 18,710 floats a
+step, 7 MB a line. The weights are not changed. One file, `ppocr-characters.json`, holds each
+recogniser's characters.
+
+**Reading a page** (`packages/ocr/src/large/`, no browser global, so tests run it in Node):
+
+1. The page's quarter turn, by the orientation model on a small copy. `recognizeBestOrientation`
+   asks it first and reads that way up; the other turns are read only when that reads poorly.
+2. Text regions, by the detector on a copy of at most 1,344 × 1,920 pixels by area, so that a long
+   screenshot's letters stay legible: connected areas of the map, each its smallest turned
+   rectangle, grown by the model's own ratio. A slanted line keeps its slant.
+3. Each region, straightened to 48 pixels high, goes through the recogniser in batches of like
+   width. One at least three times as tall as wide is read from top to bottom; from one and a half
+   times it is read both ways and the surer reading kept (a lone "1"). Only Chinese and Japanese
+   are kept as columns; other text on its side, as a chart's axis, is left out.
+4. Words: the recogniser gives spaces and each character's place along the line. A word's edges
+   are the clear columns between two words, and a line's top and bottom are its first and last rows
+   with ink, so the boxes fit the print as Tesseract's do. Chinese and
+   Japanese have no spaces: a run is cut every four characters, Thai at its words (`Intl.Segmenter`),
+   so that a slanted line's boxes stay as low as its print and a page's score counts more than its
+   lines. The cuts are where `joinOcrWords` puts no space. A column's words are its characters.
+5. Lines and blocks: regions side by side are one line, by the height of their letters; a clear
+   gutter between two sides of running text makes columns, a wide space makes a new block. A
+   table's rows stay rows. Columns of vertical text go from right to left, after the level text.
+
+It runs in one Web Worker for the page (`serveNativeOnnx` with `cpu`), however many workers the
+page pool asks for: the runtime already uses every core for one page, and the app keeps four
+sessions in all. The pool still draws the next pages meanwhile. The last `terminate` ends the
+Web Worker and its sessions.
+
+The Office conversion reads its pages in a worker of its own; it reaches the page's model through
+a `MessagePort` (`serveLarge`, `largeThrough`). It replaces a scan by its text only when the page is one
+of text. Tesseract reads a photo as unsure letters, so its score tells; the large model leaves out
+what it is unsure of, and four clear words on a sign score as a page does. With it the page
+also needs 60 letters over 3 % of its area, else the picture stays.
+
+Size budget: 1,050 lines of source without tests and the conversion script.
+
+Tables: not built. PaddleOCR's own figure for its small table model is 64 % and it needs another
+152 MB; the Office conversion finds ruled tables itself.
+
+Acceptance (`packages/ocr/tests/large.test.ts`, `large-worker.test.ts`):
+`a slanted region is its smallest turned rectangle, grown`, `a faint or tiny area is no region`,
+`a region is straightened, and as a column read from top to bottom`,
+`repeated steps are one character and spaces part words`,
+`word edges are the clear columns between words and the box fits the ink`,
+`a wide gap parts words in a script without spaces`,
+`a Chinese line is several words, and its text is joined without spaces`, `Thai is cut at its words`,
+`a slanted line's words are no taller than their print and slant`,
+`lines go by the height of their letters, not of a slanted box`,
+`columns of vertical text are read from right to left, after the level text`,
+`a long screenshot keeps the size of its letters for the detector`,
+`a tall region is a column only when it reads as Chinese or Japanese`,
+`a narrow single character is read upright and turned, and the surer reading kept`,
+`a page of columns is a page of text to the large model`,
+`a model that failed on a page is not opened again in the visit`,
+`two columns are read one after the other and a table by rows`,
+`one recogniser reads the languages asked for, or none does`,
+`the large model reads when it is here, else the worker of today`,
+`a page the large model cannot read is read by the worker of today`,
+`workers share one large model and the last to end closes it`,
+`the page's turn is asked first and read once`; `apps/pdf/tests/engine/officeOcr.test.ts`:
+`a photo of a sign keeps its picture though the large model reads the sign well`.
 
 ### Multi-core batch (owner, 2026-12-05; pulled forward 2026-12-10)
 

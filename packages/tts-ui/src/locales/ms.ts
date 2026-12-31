@@ -39,6 +39,9 @@ export default {
   detectLanguage: 'Kesan secara automatik',
   standardModel: 'Standard ({size})',
   betterModel: 'Lebih baik, lebih perlahan ({size})',
+  bestModel: 'Terbaik ({size})',
+  smallerModel:
+    'Model yang lebih besar tidak dapat dijalankan di sini, jadi model yang lebih kecil melakukan kerja itu.',
   sttMissing: 'Pertuturan kepada teks tidak tersedia dalam binaan ini.',
   staysHere: 'Pertuturan kekal pada peranti ini.',
   sttFailed: 'Pertuturan tidak dapat ditranskripsikan.',

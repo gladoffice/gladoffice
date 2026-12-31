@@ -114,8 +114,7 @@ export default {
     'Real-ESRGAN（画像の拡大に使用。開発者はDF2KとOSTの画像データセットで学習を行いました。DF2Kに含まれるDIV2Kは「学術研究目的に限って提供」されています）；',
   builtOnSpeech:
     'Kokoro、CMUdict、jieba、pypinyin（オフラインのテキスト読み上げ。Kokoroの中国語音声の学習データはLongMaoDataからライセンスを受けたもの）；',
-  builtOnSpeechToText:
-    'Whisper、Silero VAD、OpenCC（オフラインの音声テキスト変換。OpenAIはインターネットから収集した68万時間分の音声と書き起こしでWhisperを学習させましたが、そのデータは公開していません）；',
+  builtOnSpeechToText: 'Whisper、Silero VAD、OpenCC（オフラインの音声テキスト変換）；',
   enginesText: '各ライセンスとクレジットは{notices}に、その他の謝辞は{notice}に記載されています。',
   mtxText:
     'MicroType Express（MTX）デコーダーはMPL-2.0で提供されます。ソースコードはリポジトリ内の{mtx}にあります。',

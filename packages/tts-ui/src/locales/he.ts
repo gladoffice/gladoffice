@@ -39,6 +39,8 @@ export default {
   detectLanguage: 'זיהוי אוטומטי',
   standardModel: 'רגיל ({size})',
   betterModel: 'טוב יותר, איטי יותר ({size})',
+  bestModel: 'הטוב ביותר ({size})',
+  smallerModel: 'לא ניתן היה להריץ כאן את המודל הגדול יותר, ולכן מודל קטן יותר ביצע את העבודה.',
   sttMissing: 'המרת דיבור לטקסט אינה זמינה בגרסה זו.',
   staysHere: 'הדיבור נשאר במכשיר זה.',
   sttFailed: 'לא ניתן היה לתמלל את הדיבור.',

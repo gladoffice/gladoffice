@@ -56,4 +56,12 @@ export default {
   colorizeHelp:
     'تلوّن الصورة الملتقطة بالأبيض والأسود. الألوان تقديرية، وخفض شدتها يعطي ألوانًا أهدأ.',
   colorizeFailed: 'لا تعمل ميزة «تلوين» على هذا الجهاز.',
+  recognizeText: 'التعرّف على النص',
+  speechToText: 'تحويل الكلام إلى نص',
+  largerName: 'نموذج ذكاء اصطناعي أكبر لميزة {tool} ({size})',
+  largerOffer: 'يعطي النموذج الأكبر نتائج أفضل. يتطلب تنزيلًا لمرة واحدة بحجم {size}.',
+  largerDownload: 'تنزيل',
+  largerLater: 'ليس الآن',
+  largerRemove: 'إزالة',
+  largerFell: 'تعذر تشغيل النموذج الأكبر هنا، لذا تولى النموذج القياسي المهمة.',
 } satisfies Record<keyof typeof en, string>
