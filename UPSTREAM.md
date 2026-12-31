@@ -17,7 +17,7 @@ The commit above is the clone. The engine packages have moved on since; each has
 | font-metrics | `6f20ab6380`    | 14            |
 | html2docx    | `8dd25fb523`    | 229           |
 | file-parse   | `6f20ab6380`    | 8             |
-| pdf2docx     | `6f20ab6380`    | 382           |
+| pdf2docx     | `6f20ab6380`    | 404           |
 | pptx-engine  | `6f20ab6380`    | 1457          |
 | pptx-ops     | `6f20ab6380`    | 106           |
 | pptx-render  | `6f20ab6380`    | 91            |
@@ -173,7 +173,8 @@ that no test misses. A whole engine takes hours.
   to stay.
 - `src/analyze/furniture.ts`, `src/analyze/toc.ts` (`romanRank` exported), `src/rebuild/index.ts`: page
   numbers from 5, or i, ii, iii, are a PAGE field with their own start and format
-  (`src/glad/page-numbers.ts`). Test: `tests/glad/furniture.test.ts`, and `tests/furniture.test.ts`.
+  (`src/glad/page-numbers.ts`); numbers that start anew open a section of their own. Test:
+  `tests/glad/furniture.test.ts`, and `tests/furniture.test.ts`.
 - `src/analyze/vector.ts`: a watermark over the text is not rasterized with it, nor a small table
   whose borders are filled hairlines and that has nothing drawn in it. Tests: `tests/glad/watermark.test.ts`,
   `tests/glad/hairlines.test.ts`.

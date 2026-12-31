@@ -383,13 +383,13 @@ async function openDesign(
   return { doc }
 }
 
+/** Slide Master view takes no marks for the AI: an AI is sent the slides. */
+const takesMarks = () => !editor.masterView
+
 /**
  * Mount the editor into `container`. One artboard editor can be mounted at a time
  * (its store is a module singleton): mounting again disposes the previous one.
  */
-/** Slide Master view takes no marks for the AI: an AI is sent the slides. */
-const takesMarks = () => !editor.masterView
-
 export async function mountEditor(
   container: HTMLElement,
   context: ArtboardEditorContext,
