@@ -46,7 +46,7 @@ const SPAN = 0.9
 const CENTER_TOLERANCE = 0.04
 
 /** a text's own run sizes, the space around its paragraphs and its imported list markers */
-function scaleParagraphs(of: Pick<TextElement, 'paragraphs'>, s: number) {
+export function scaleParagraphs(of: Pick<TextElement, 'paragraphs'>, s: number) {
   scaleRunSizes(of, s, 4)
   for (const p of of.paragraphs ?? []) {
     if (p.spaceBefore) p.spaceBefore *= s

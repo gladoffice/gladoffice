@@ -706,6 +706,8 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'ABC नोटेशन (.abc)',
   saveFormat_glad: 'GladOffice डिज़ाइन (.glad)',
+  saveFormat_site: 'Website Design (.glad)',
+  saveFormat_video: 'Video Design (.glad)',
   saveFormat_gladdoc: 'GladOffice दस्तावेज़ (.gladdoc)',
   saveFormat_gladdoc_folder: 'GladOffice दस्तावेज़ फ़ोल्डर (.gladdoc)',
   saveFormat_gladsheet: 'GladOffice स्प्रेडशीट (.gladsheet)',

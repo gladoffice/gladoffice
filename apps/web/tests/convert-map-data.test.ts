@@ -14,7 +14,7 @@ describe('convert map data', () => {
     const from = (ext: string) => pairs.filter((p) => p.from === ext).map((p) => p.to)
     const docx = targetsFor('a.docx')
       .filter(({ target }) => target.via !== 'ui' && target.ext !== 'docx')
-      .map(({ target }) => target.ext)
+      .map(({ target }) => target.file ?? target.ext)
     expect(from('docx').sort()).toEqual([...new Set(docx)].sort())
     // jpeg is jpg, tif is tiff: one chip each, and the written extension is kept
     expect(pairs.some((p) => p.from === 'jpeg' || p.to === 'jpeg')).toBe(false)

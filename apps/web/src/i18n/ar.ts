@@ -693,6 +693,8 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'تدوين ABC (.abc)',
   saveFormat_glad: 'تصميم GladOffice (.glad)',
+  saveFormat_site: 'Website Design (.glad)',
+  saveFormat_video: 'Video Design (.glad)',
   saveFormat_gladdoc: 'مستند GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'مجلد مستند GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'جدول بيانات GladOffice (.gladsheet)',

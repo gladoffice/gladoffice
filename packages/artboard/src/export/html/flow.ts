@@ -900,7 +900,7 @@ export function flowMarkup(
           const pn = n.querySelector<HTMLElement>(elSel(p.id))
           if (pn) maskPicture(pn, p, [p], '')
         }
-        scaleLengths(n)
+        scaleLengths(n, (el as GroupElement).children)
         continue
       }
       if (scaled) continue

@@ -33,6 +33,7 @@ let behaviour: {
   saveFormats: SaveFormat[]
   exportFormats: SaveFormat[]
   save?: (format: string) => Promise<unknown>
+  exportAs?: (format: string) => Promise<unknown>
 } = { saveFormats: [], exportFormats: [] }
 const format = (id: string): SaveFormat => ({ id, extensions: [id], mimeType: 'x/y' })
 const openHidden = vi.hoisted(() => vi.fn())
@@ -99,14 +100,17 @@ beforeEach(() => {
               lastModified: 1,
             },
         ),
-        exportAs: vi.fn(async (id: string) => ({
-          id: 'x',
-          name: `out.${id}`,
-          bytes: new TextEncoder().encode(`${file.name}→${id}`),
-          mimeType: 'application/pdf',
-          lastModified: 1,
-          notices: ['Some fonts could not be downloaded'],
-        })),
+        exportAs: vi.fn(
+          async (id: string) =>
+            (await behaviour.exportAs?.(id)) ?? {
+              id: 'x',
+              name: `out.${id}`,
+              bytes: new TextEncoder().encode(`${file.name}→${id}`),
+              mimeType: 'application/pdf',
+              lastModified: 1,
+              notices: ['Some fonts could not be downloaded'],
+            },
+        ),
       }
       hosts.push(host)
       return {
@@ -363,6 +367,30 @@ it('a sheet becomes chart slides, a CSV as it is, a workbook through its CSV', a
   expect(hosts[0]!.save.mock.calls[0]![0]).toBe('csv')
   const deck = await readGlad(result.files[0]!.bytes)
   expect(deck.pages[1]!.elements.map((el) => el.type)).toEqual(['text', 'chart'])
+})
+
+it('a deck or a document becomes a website or a video, named for it', async () => {
+  const { readGlad, writeGlad } = await import('@gladoffice/artboard/export/glad-package')
+  const { outlineContent, outlineDeck } = await import('@gladoffice/artboard/agent/outline-content')
+  const markdown = '# Plan\n\n## Why\n\n- one'
+  const deck = await writeGlad(outlineDeck(outlineContent(markdown, 'plan')!))
+  behaviour.exportFormats = [format('glad')]
+  behaviour.exportAs = async () => ({ bytes: deck, mimeType: 'application/vnd.gladoffice' })
+  const turned = (kind: 'slides' | 'docs', id: string) => ({
+    kind,
+    target: target({ id, file: 'glad', via: kind === 'docs' ? 'outline-deck' : 'deck-turn' }),
+  })
+  behaviour.save = async () => ({
+    bytes: new TextEncoder().encode(markdown),
+    mimeType: 'text/markdown',
+  })
+  const result = await convertFiles([
+    job('talk.pptx', turned('slides', 'site')),
+    job('plan.docx', turned('docs', 'video')),
+  ])
+  expect(result.files.map((file) => file.name)).toEqual(['talk-site.glad', 'plan-video.glad'])
+  const kinds = await Promise.all(result.files.map(async (f) => (await readGlad(f.bytes)).kind))
+  expect(kinds).toEqual(['site', 'video'])
 })
 
 it('a document becomes a presentation through its Markdown', async () => {

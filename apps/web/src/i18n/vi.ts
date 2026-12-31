@@ -708,6 +708,8 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Ký hiệu ABC (.abc)',
   saveFormat_glad: 'Thiết kế GladOffice (.glad)',
+  saveFormat_site: 'Website Design (.glad)',
+  saveFormat_video: 'Video Design (.glad)',
   saveFormat_gladdoc: 'Tài liệu GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Thư mục tài liệu GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'Bảng tính GladOffice (.gladsheet)',

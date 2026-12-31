@@ -713,6 +713,8 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Notace ABC (.abc)',
   saveFormat_glad: 'Design GladOffice (.glad)',
+  saveFormat_site: 'Website Design (.glad)',
+  saveFormat_video: 'Video Design (.glad)',
   saveFormat_gladdoc: 'Dokument GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Složka dokumentu GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'Sešit GladOffice (.gladsheet)',

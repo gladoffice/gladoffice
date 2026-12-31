@@ -26,16 +26,18 @@ const DRAWN = [
   'zip',
   'docx',
 ]
+/** a deck as a website or a video to edit further, a .glad (conversions.md, 14) */
+const TURNED = ['site', 'video']
 export const DESIGN_EXPORTS: ExportArea = {
   name: 'design',
   routes: {
     // srt, vtt: a video's captions as a subtitle file (Captions › Export subtitles; video.md, 10)
-    glad: [...DRAWN, 'pptx', 'handouts', 'astro', 'remotion', 'srt', 'vtt'],
+    glad: [...DRAWN, 'pptx', 'handouts', 'astro', 'remotion', 'srt', 'vtt', ...TURNED],
     // a deck: the design exports of the deck its import opens, and Slides' project file
-    pptx: [...DRAWN, 'handouts', 'remotion', 'glad'],
-    pptm: ['glad', 'remotion'],
-    ppsx: ['glad', 'remotion'],
-    potx: ['glad', 'remotion'],
+    pptx: [...DRAWN, 'handouts', 'remotion', 'glad', ...TURNED],
+    pptm: ['glad', 'remotion', ...TURNED],
+    ppsx: ['glad', 'remotion', ...TURNED],
+    potx: ['glad', 'remotion', ...TURNED],
   },
   notes: [
     "glad,pptx → pdf, png, jpg (the app's export, local Chrome; png/jpg: a file per page)",
@@ -48,6 +50,7 @@ export const DESIGN_EXPORTS: ExportArea = {
     'glad → astro: a website or app as an Astro project (<name>-astro.zip)',
     'glad,pptx → remotion: a video or deck as a Remotion project (<name>-remotion.zip; React code to install and render with Remotion); detail.lossy names the motion it leaves out',
     "pptx,pptm,ppsx,potx → glad (Slides' project file, no browser)",
+    'glad,pptx,pptm,ppsx,potx, docx, md → site, video: a deck or an outline as a one-page website or a video to edit further (<name>-site.glad, <name>-video.glad; no AI, no browser); speaker notes only with --notes; then --to html or mp4 of that file',
   ],
   load: () => import('./design'),
 }

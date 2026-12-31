@@ -28,6 +28,8 @@ interface Section {
 /** the pictures met, which a content page has no place for */
 interface Left {
   pictures: number
+  /** a website has room for the whole text: nothing is shortened or moved to the notes */
+  whole?: boolean
 }
 
 export interface OutlineContent extends Left {
@@ -74,14 +76,15 @@ const firstSentence = (text: string): string => {
 }
 
 /** a text as it fits an entry of a slide: whole, else its start (the notes keep the whole) */
-const brief = (text: string, most: number): string => {
-  if (text.length <= most) return text
+const brief = (text: string, most: number, { whole }: Left): string => {
+  if (whole || text.length <= most) return text
   const first = firstSentence(text)
   return first.length <= most ? first : `${first.slice(0, most - 1).trimEnd()}…`
 }
 
 /** the texts shortened by `brief`, for the notes; undefined for none */
-const wholeOf = (texts: readonly string[], most: number) => {
+const wholeOf = (texts: readonly string[], most: number, { whole }: Left) => {
+  if (whole) return undefined
   const long = texts.filter((t) => t.length > most)
   return long.length ? { notes: long.join('\n\n') } : undefined
 }
@@ -105,7 +108,13 @@ function tableSlides(table: Tokens.Table, left: Left): ContentSlide[] {
   // Word's table without a header row comes with an empty one: its first row names the columns
   const [head, ...rows] = first!.some(Boolean) ? [first, ...rest] : rest
   if (!rows.length) return []
-  if (head!.length === 2 && rows.length <= 4 && rows.every(([, value]) => FIGURE.test(value!)))
+  // figures as stats leave the columns' names out
+  if (
+    !left.whole &&
+    head!.length === 2 &&
+    rows.length <= 4 &&
+    rows.every(([, value]) => FIGURE.test(value!))
+  )
     return [
       { role: 'stats', stats: rows.map(([label, value]) => ({ value: value!, label: label! })) },
     ]
@@ -118,10 +127,11 @@ function tableSlides(table: Tokens.Table, left: Left): ContentSlide[] {
   }))
   return chunks(items, MAX_CARDS).map((part) => ({
     role: 'content',
-    items: part.map((item) => ({ ...item, body: brief(item.body, SHORT_CARD) })),
+    items: part.map((item) => ({ ...item, body: brief(item.body, SHORT_CARD, left) })),
     ...wholeOf(
       part.map(({ body }) => body),
       SHORT_CARD,
+      left,
     ),
   }))
 }
@@ -135,32 +145,36 @@ function blockSlides(blocks: readonly Token[], left: Left): ContentSlide[] {
   for (const block of blocks) {
     if (block.type === 'list') bullets.push(...bulletsOf(block as Tokens.List, left))
     else if (block.type === 'table') more.push(...tableSlides(block as Tokens.Table, left))
-    else if (block.type === 'code') notes.push((block as Tokens.Code).text)
+    else if (block.type === 'code')
+      (left.whole ? paragraphs : notes).push((block as Tokens.Code).text)
     else if (block.type === 'blockquote') {
       const quote = blockText(block, left)
       if (quote)
         more.push({
           role: 'quote',
-          quote: brief(quote, SHORT_BODY),
-          ...wholeOf([quote], SHORT_BODY),
+          quote: brief(quote, SHORT_BODY, left),
+          ...wholeOf([quote], SHORT_BODY, left),
         })
     } else {
       const text = blockText(block, left)
       if (text) paragraphs.push(text)
     }
   }
-  const long = wholeOf(bullets, SHORT_BODY)
+  const long = wholeOf(bullets, SHORT_BODY, left)
   if (long) notes.push(long.notes)
   let body = paragraphs.join('\n')
-  if (body.length > SHORT_BODY) {
+  if (body.length > SHORT_BODY && !left.whole) {
     notes.unshift(body)
     bullets.unshift(...paragraphs.map(firstSentence))
     body = ''
   }
-  const shown = bullets.map((text) => brief(text, SHORT_BODY))
+  const shown = bullets.map((text) => brief(text, SHORT_BODY, left))
   const fit = Math.floor(SLIDE_TEXT / Math.max(1, ...shown.map((text) => text.length)))
   const own: ContentSlide[] = bullets.length
-    ? chunks(shown, Math.min(MAX_BULLETS, fit)).map((part) => ({ role: 'content', bullets: part }))
+    ? chunks(shown, left.whole ? shown.length : Math.min(MAX_BULLETS, fit)).map((part) => ({
+        role: 'content',
+        bullets: part,
+      }))
     : body || notes.length
       ? [{ role: 'content' }]
       : []
@@ -273,10 +287,15 @@ function sectionsOf(markdown: string, name: string, left: Left): Section {
 /**
  * The slides of a Markdown document (a Word document comes as its Markdown), its one top
  * heading or else `name` the title. Deep headings fold until the slides fit in a deck; null
- * when the main ones alone do not, or when there is no text.
+ * when the main ones alone do not, or when there is no text. `whole`, for a website: every
+ * heading and all of its text, however many slides.
  */
-export function outlineContent(markdown: string, name: string): OutlineContent | null {
-  const inTitles: Left = { pictures: 0 }
+export function outlineContent(
+  markdown: string,
+  name: string,
+  whole = false,
+): OutlineContent | null {
+  const inTitles: Left = { pictures: 0, whole }
   const top = sectionsOf(markdown, name, inTitles)
   if (!top.blocks.length && !top.children.length) return null
   for (let deepest = 6; deepest > 0; deepest--) {
@@ -295,7 +314,7 @@ export function outlineContent(markdown: string, name: string): OutlineContent |
       ...intro.map((slide) => ({ title: top.title, ...slide })),
       ...top.children.flatMap((child) => sectionSlides(child, undefined, deepest, left)),
     ]
-    if (slides.length <= MAX_SLIDES) return { slides, pictures: left.pictures }
+    if (whole || slides.length <= MAX_SLIDES) return { slides, pictures: left.pictures }
   }
   return null
 }

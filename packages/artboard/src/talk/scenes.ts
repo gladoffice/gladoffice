@@ -322,22 +322,7 @@ export function templateScenes(template: Template, whole = true): Template {
     pages,
     ...(flyThrough ? { flyThrough } : {}),
   }
-  // every slide, so that a page keeps its number
-  const plan = planVideo(deck, { pages: pages.map((_, i) => i), perPage: SCENE_DEFAULT })
-  const flat = slidesOf(plan.flyThrough?.flyThrough) === 'flat'
-  let at = 0
-  const slides = plan.pages.map(({ index, duration, clicks, move }): TalkSlide => {
-    const page = pages[index]!
-    const start = at
-    // the camera's way comes before the slide's own time
-    const from = start + (flat ? 0 : (move?.full ?? 0))
-    at = from + duration
-    const times = page.timeline
-      ? page.timeline.segments.slice(1).flatMap((s) => [s.start, s.start])
-      : clicks
-    return { page: page.id, at: start, clicks: times.map((ms) => from + ms) }
-  })
-  const video = talkScenes({ ...deck, recording: { duration: at, slides } }, undefined, false)
+  const video = deckScenes(deck)
   if (!video) return template
   return {
     ...template,
@@ -345,6 +330,32 @@ export function templateScenes(template: Template, whole = true): Template {
     pages: video.pages,
     ...(video.flyThrough ? { flyThrough: video.flyThrough } : {}),
   }
+}
+
+/** A deck's slides as the scenes of a video: the talk nobody gave, timed as the deck's own video. */
+export function deckScenes(
+  deck: ArtboardDocument,
+  perPage = SCENE_DEFAULT,
+  /** the least time a slide needs, ms */
+  least: (page: Page) => number = () => SCENE_MIN,
+): ArtboardDocument | null {
+  const { pages } = deck
+  // every slide, so that a page keeps its number
+  const plan = planVideo(deck, { pages: pages.map((_, i) => i), perPage })
+  const flat = slidesOf(plan.flyThrough?.flyThrough) === 'flat'
+  let at = 0
+  const slides = plan.pages.map(({ index, duration, clicks, move }): TalkSlide => {
+    const page = pages[index]!
+    const start = at
+    // the camera's way comes before the slide's own time
+    const from = start + (flat ? 0 : (move?.full ?? 0))
+    at = from + Math.max(duration, SCENE_MIN, least(page))
+    const times = page.timeline
+      ? page.timeline.segments.slice(1).flatMap((s) => [s.start, s.start])
+      : clicks
+    return { page: page.id, at: start, clicks: times.map((ms) => from + ms) }
+  })
+  return talkScenes({ ...deck, recording: { duration: at, slides } }, undefined, false)
 }
 
 /** the slide-number boxes as text: a scene's place in the video is not its slide's number */
