@@ -609,7 +609,24 @@ export const imageOnUse =
  * without the editor. In `long-actions` it made that chunk theirs, so Rollup cut the editor's
  * first open in two (2 KB Brotli).
  */
-export const imageOutside = /\/packages\/image-editor\/src\/(?:outside|doc-steps)\.ts$/
+export const imageOutside = /\/packages\/image-editor\/src\/(?:outside|doc-steps|whole)\.ts$/
+
+/**
+ * The picture document as the editor's first open and a batch recipe on the Convert page both
+ * take it: its layers, history, selection and the paint options, code only, as ONE chunk,
+ * `image-document`. Left to Rollup, the recipe reached these inside the editor's own code, so
+ * its first open was cut in seven (3 KB Brotli) and a recipe loaded the editor's screen.
+ */
+export const imageDocument =
+  /\/packages\/image-editor\/src\/(?:doc|history|save-formats|pixels|transform|selection|fill-mode|paint|brush\/start)\.ts$/
+
+/** The image editor's text layers, drawn and edited again: ONE chunk (8 KB instead of 9 KB in 6). */
+export const imageText =
+  /\/packages\/image-editor\/src\/text\/(?:commit|draw|extra|layout|on-path|psd-only|runs|warp)\.ts$/
+
+/** What changes a picture's size, frame or angle: ONE chunk (5 KB instead of 7 KB in 7). */
+export const imageSize =
+  /\/packages\/image-editor\/src\/(?:size\/(?:canvas|fit|map-texts|reframe|resize|scale-sources|turn)|rotate\/angle|text\/affine|tools\/select\/crop-frame)\.ts$/
 
 /**
  * The image editor's pixel filters (`src/filters/<name>.ts`, 0.3 to 1.4 KB Brotli each) as ONE
