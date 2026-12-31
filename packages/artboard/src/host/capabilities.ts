@@ -11,6 +11,7 @@
  */
 import type { TemplateLibrary } from './catalog-types'
 import type { EffectContext, MotionEffect } from '../animation/registry'
+import type { SavedPptx } from '../pptx/pptxSaver'
 import type { ArtboardDocument, ChartElement, ElementAnimation, TalkCameraLook } from '../types'
 
 /** `@gladoffice/templates` */
@@ -82,11 +83,13 @@ export interface PptxModule {
     leftOut: PptxLeftOut[]
     settings: string[]
   }
-  savePptxOnto(
-    doc: ArtboardDocument,
+  /** the saves of one open deck, each onto the file as it was opened */
+  saverOnto(
     base: PptxBase,
-    options?: { loadImage?: PptxLoadImage; copied?: ReadonlyMap<string, string> },
-  ): Promise<{ bytes: Uint8Array; notice: unknown[]; source: unknown }>
+  ): (
+    doc: ArtboardDocument,
+    options: { loadImage?: PptxLoadImage; copied?: ReadonlyMap<string, string> },
+  ) => Promise<SavedPptx>
   writeNarration(bytes: Uint8Array, talk: readonly SlideNarration[]): Promise<Uint8Array>
 }
 

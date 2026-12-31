@@ -149,12 +149,13 @@ async function roundTrip(pptx: Any, file: string) {
       keepSaved(file, 'text', out, edited)
     }
   }
-  /** edits, a save, more edits and a save onto that one, as an open deck is saved */
+  /** edits, a save, more edits and a save, both onto the opened file, as an open deck is saved */
   const atRandom = async (seed: number) => {
     const random = randomOf(basename(file), seed)
     const { doc, source } = await timed(pptx.importPptx(bytes))
     const before = structuredClone(doc)
-    let base = { bytes, source, snapshot: structuredClone(doc) }
+    const base = { bytes, source, snapshot: before }
+    let written = bytes
     const did: string[] = []
     const problems = new Set<string>()
     for (let round = 0; round < 2; round++) {
@@ -162,25 +163,24 @@ async function roundTrip(pptx: Any, file: string) {
       if (!now.length) break
       did.push(...(round ? ['save'] : []), ...now)
       try {
-        const saved = await timed(pptx.savePptxOnto(doc, base))
-        base = { bytes: saved.bytes, source: saved.source, snapshot: structuredClone(doc) }
+        written = (await timed(pptx.savePptxOnto(doc, base))).bytes
       } catch (error) {
         problems.add(`save failed: ${String((error as Error)?.message ?? error)}`)
         break
       }
-      const parts = normalizeParts(unzipSync(base.bytes))
+      const parts = normalizeParts(unzipSync(written))
       for (const problem of packageCheck('pptx', original, parts, { edited: new Set() }))
         if (/^(malformed|missing target|unknown r:id|no content type|ids)/.test(problem))
           problems.add(problem)
       try {
-        const again = (await timed(pptx.importPptx(base.bytes))).doc
+        const again = (await timed(pptx.importPptx(written))).doc
         for (const problem of differences(before, doc, again, pptx.compare)) problems.add(problem)
       } catch (error) {
         problems.add(`does not reopen: ${String((error as Error)?.message ?? error)}`)
       }
       if (problems.size) break
     }
-    keepSaved(file, `random-${seed}`, base.bytes, [...problems])
+    keepSaved(file, `random-${seed}`, written, [...problems])
     return did.length ? { seed, did, problems: [...problems] } : null
   }
   const sequences: { seed: number; did: string[]; problems: string[] }[] = []

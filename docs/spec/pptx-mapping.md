@@ -1445,11 +1445,26 @@ way keeps its bytes until it is edited`.
       them, whatever wrote them (`slideInOrder` in `packages/pptx-engine/src/glad/slide-order.ts`,
       run on every changed slide). Acceptance, on every deck of `fixtures/slides` and
       `CORPUS_DIRS`: `a save writes back what nobody edited, and a written slide is in order`.
-- **Rebase.** Each save returns the new bytes and source map; they become the base and
-  the snapshot becomes the saved document, so a slide changed once is not rewritten
-  again by later saves.
+- **One base** (`src/deck-saver.ts`). While a deck is open, every save of it (Save, Save As, a
+  recovery copy, Export › PowerPoint, a translated copy) is written onto the file as it was opened
+  and compared with the deck as it was loaded, never onto an earlier save. So whatever Undo brings
+  back, a slide, an object, a master's shape, a theme colour, is equal to the deck as loaded and has
+  its own XML and parts, also what Slides does not hold (`%s, saved and undone, is in the file as
+it was opened`, `%s, saved, undone and redone, is as in a first save`, `tests/save-undo.test.ts`). The
+  price is that each save writes all changes since the deck was opened. An added picture that had to
+  be drawn, as PNG or upright, is kept for the next saves, as long as the deck is open (`the saves of a
+deck draw a WebP picture once, and again only after it could not be drawn`,
+  `artboard/src/export/pptx-picture.test.ts`). A save of the document last saved, as after a recovery
+  copy, returns that file again (`the same document again is the file of the last save, and asks for no picture`). Such a
+  save finds every loss since the opening, and names each only once, by kind and element, since
+  slides move (`a loss is named once, also after its slide moved`); the page keeps those of a
+  recovery copy for the next save the user sees. Groups in
+  groups that were taken apart between two saves are taken apart in the file too, so their objects
+  keep their XML (`groups in a group taken apart in one save leave their shapes as the file has them`).
+  A program that changed the file on disk meanwhile changes nothing here: Save asks before it
+  replaces that file, and a file opened again is a new base.
 - **Off the main thread.** The save runs in a Web Worker (`gladoffice-pptx-save`) that
-  keeps the base between saves, so a large deck does not freeze the editor. It starts
+  keeps the base, so a large deck does not freeze the editor. It starts
   with the first save, so a deck only read never loads it. Pictures are drawn by the
   page on request (SVG and WebP become PNG; a worker has no `Image`). Where workers are
   missing, or the worker fails, saves run on the page from the base the page also

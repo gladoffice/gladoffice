@@ -24,7 +24,8 @@ export interface PptxImport {
   fonts?: FontSubstitution[]
   /** the deck as the editor loaded it: what later saves compare with */
   loaded(doc: ArtboardDocument): void
-  /** the deck as .pptx bytes, written onto the last saved package; `skipped` counts
+  /** the deck as .pptx bytes, written onto the file as it was opened, and what it loses that no
+   * save before (a recovery copy's too) has named; `skipped` counts
    * the objects or changes the file could not hold, `effects` names the elements whose
    * animations PowerPoint plays as others or leaves out, `workbooks` counts the changed
    * charts written without their old workbook, `pictures` the equations and embedded

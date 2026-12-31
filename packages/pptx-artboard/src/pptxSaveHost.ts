@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // The worker's side of saving a deck onto its .pptx (docs/spec/pptx-mapping.md, Saving
-// onto the original): it keeps the file the last save wrote, and asks the page for the
+// onto the original): it keeps the file as it was opened, and asks the page for the
 // pictures it needs (the page can draw SVG; a worker cannot).
 import { setRegionMark } from '@gladoffice/platform/region'
-import type { ArtboardDocument } from '@gladoffice/artboard/model'
 import type { FromSaver, Picture, ToSaver } from '@gladoffice/artboard/pptx-saver'
 import { slideObjects } from './carried'
-import { savePptxOnto, type PptxBase } from './save'
-import { exportLosses } from './export-paint'
+import { saverOnto } from './deck-saver'
+import type { PptxBase } from './save'
 
 /** the message handler of a save worker that posts its replies with `post` */
 export function saveHost(post: (message: FromSaver, transfer?: Transferable[]) => void) {
   let base: PptxBase | null = null
+  let saveDeck: ReturnType<typeof saverOnto> | undefined
   let next = 0
   let queue: Promise<void> = Promise.resolve()
   const pictures = new Map<number, (answer: { picture: Picture; failed?: string }) => void>()
@@ -25,15 +25,18 @@ export function saveHost(post: (message: FromSaver, transfer?: Transferable[]) =
       post({ kind: 'picture', id, src })
     })
 
-  async function save(id: number, doc: ArtboardDocument, copied: ReadonlyMap<string, string>) {
+  const open = (opened: PptxBase) => {
+    base = opened
+    saveDeck = saverOnto(opened)
+  }
+
+  async function save({ id, doc, copied }: Extract<ToSaver, { kind: 'save' }>) {
     try {
-      if (!base) throw new Error('No PowerPoint file to save onto.')
-      const saved = await savePptxOnto(doc, base, { loadImage, copied })
-      base = { bytes: saved.bytes, source: saved.source, snapshot: doc }
+      if (!saveDeck) throw new Error('No PowerPoint file to save onto.')
+      const saved = await saveDeck(doc, { loadImage, copied })
       // the worker keeps its own copy: the page gets the file to write
       const bytes = saved.bytes.slice()
-      const { lost, ...losses } = exportLosses(saved.notice)
-      post({ kind: 'saved', id, bytes, skipped: lost.length, ...losses }, [bytes.buffer])
+      post({ kind: 'saved', id, ...saved, bytes }, [bytes.buffer])
     } catch (error) {
       post({ kind: 'failed', id, message: String((error as Error)?.message ?? error) })
     }
@@ -41,9 +44,9 @@ export function saveHost(post: (message: FromSaver, transfer?: Transferable[]) =
 
   return (message: ToSaver) => {
     // the page's base is the one this package's import made (artboard holds it opaque)
-    if (message.kind === 'open') base = message.base as PptxBase
+    if (message.kind === 'open') open(message.base as PptxBase)
     else if (message.kind === 'loaded') {
-      if (base) base = { ...base, snapshot: message.snapshot }
+      if (base) open({ ...base, snapshot: message.snapshot })
     } else if (message.kind === 'picture') {
       pictures.get(message.id)?.(message)
       pictures.delete(message.id)
@@ -54,11 +57,10 @@ export function saveHost(post: (message: FromSaver, transfer?: Transferable[]) =
         post({ kind: 'objects', id, objects })
       })
     } else if (message.kind === 'save') {
-      // one save at a time: each writes onto the one before
-      const { id, doc, copied, region } = message
+      // one save at a time, each in the Region its page had
       queue = queue.then(() => {
-        setRegionMark('region', region)
-        return save(id, doc, copied)
+        setRegionMark('region', message.region)
+        return save(message)
       })
     }
   }

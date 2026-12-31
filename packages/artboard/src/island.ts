@@ -10,7 +10,7 @@ import { isCompositionFile, isPptx } from './export/formats'
 import { warmGladWorker } from './export/glad-worker'
 import type { SemanticAsk } from './export/semantic'
 import { pptxOpen, templates } from './host/capabilities'
-import { loadPicture, officeRepaired, toPptx, withStills } from './export/pptx-file'
+import { deckPictures, officeRepaired, toPptx, withStills } from './export/pptx-file'
 import type { ArtboardEditorContext, ArtboardEditorHandle, PptxImport } from './mount'
 import type { ArtboardDocument } from './types'
 
@@ -114,15 +114,12 @@ async function fromPptx(
   fillDeco(doc)
   // the deck's own fonts, before anything draws (and before the missing-font list)
   await registerDeckFonts(fonts)
-  // each save writes onto the previous one, in a worker so a large deck does not freeze
+  // each save writes onto the file as it was opened, in a worker so a large deck does not freeze
   // the deck's own pictures stay as they are; one added since loses its camera data
   // (docs/spec/office-hidden-data.md)
   let original = doc
   let own: Set<string> | undefined
-  const picture = async (src: string) => {
-    const loaded = await loadPicture(src)
-    return own?.has(src) ? loaded : (await import('./export/picture-metadata')).upright(loaded)
-  }
+  const picture = deckPictures((src) => !!own?.has(src))
   const saver = pptxSaver({ bytes, source, snapshot: doc }, picture, createPptxSaveWorker)
   const written = async (current: ArtboardDocument, save: typeof saver.save) => {
     const { stringsOf, inlineBlobImages } = await import('./export/picture-metadata')

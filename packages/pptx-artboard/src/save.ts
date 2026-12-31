@@ -110,7 +110,7 @@ export { type PptxBase } from './save-slides'
 
 type Saved = Promise<{ bytes: Uint8Array; notice: ExportNotice[]; source: PptxSource }>
 /** `copied`: what each copied page and element was copied from, by its new id */
-type SaveOptions = { loadImage?: LoadImage; copied?: ReadonlyMap<string, string> }
+export type SaveOptions = { loadImage?: LoadImage; copied?: ReadonlyMap<string, string> }
 
 // every kept shape is read back with its layout, master and theme; one parse of each serves the save
 export function savePptxOnto(
@@ -235,10 +235,12 @@ async function saveOnto(doc: ArtboardDocument, base: PptxBase, options: SaveOpti
     // `from` names its shapes by the ids the import gave them
     separateCreationIds(slideOfOwnIds(opened, index))
     const onPage = new Set(page.elements.map((e) => e.id))
-    // Ungroup in the file too, so the ordinary slide patch keeps the children's XML.
+    const reaches = (g: GroupElement): boolean =>
+      g.children.some((c) => onPage.has(c.id) || (c.type === 'group' && reaches(c)))
+    // Ungroup in the file too, so the ordinary slide patch keeps the children's XML. A group in
+    // this one joins the end of the list, so its turn comes too.
     for (const g of asOpened.elements) {
-      if (g.type !== 'group' || onPage.has(g.id) || !g.children.some((c) => onPage.has(c.id)))
-        continue
+      if (g.type !== 'group' || onPage.has(g.id) || !reaches(g)) continue
       const ids = from.elements[g.id]
       if (!Array.isArray(ids) || ids.length !== 1) continue
       const live = findBySpid(opened, index, ids[0]!)
