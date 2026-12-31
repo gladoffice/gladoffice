@@ -184,6 +184,7 @@
           { id: 'keep', label: t('Keep'), primary: true },
           { id: 'discard', label: t("Don't keep") },
         ],
+        unasked: 'keep',
       }).then((answer) => {
         if (answer === 'keep') editor.setPageTimings(times)
         return keepInk(tools.ink)
