@@ -45,7 +45,8 @@ Tests (`apps/docs/tests/table-style-place.test.ts`): `a table %s looks after %s 
 (also right to left, with merged cells, a nested table, `w:cnfStyle` in the file),
 `one Undo takes back a new row and the looks that moved with it, one Redo brings both again`,
 `typing in a styled table, and a new row in a plain one, change no look`,
-`with Track Changes on, the looks are no change of their own`.
+`with Track Changes on, the looks are no change of their own`,
+`with Track Changes on, Reject All puts a split table back whole`.
 Three things of a style stay as they were until the file is opened again: the cell margins of one of
 its parts, the paragraph spacing of one, and the height of a row with a height of its own whose
 lines change.

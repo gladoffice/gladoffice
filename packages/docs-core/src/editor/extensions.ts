@@ -285,8 +285,9 @@ export const editorExtensions = withHtmlInertAttributes([
   FieldCodesExtension,
   NativeTableSupport,
   TableHandle,
-  TrackChangesExtension,
+  // the last extension's plugin goes first: the recorder compares the rows before this restyles them
   TableStyleLook,
+  TrackChangesExtension,
   SectionBreakKeeper,
   NoteNumbers,
   LineFactorExtension,

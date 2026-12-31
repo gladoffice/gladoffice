@@ -318,8 +318,6 @@ const COPIED_CELL_ATTRS = [
   'textDirection',
   'noWrap',
   'align',
-  'bold',
-  'color',
 ] as const
 
 /** new rows/columns take the visual attrs of the neighbouring cell, like Word */

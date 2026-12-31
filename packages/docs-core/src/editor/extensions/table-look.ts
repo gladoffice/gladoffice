@@ -59,11 +59,12 @@ function changedTables(old: PmNode, doc: PmNode): [PmNode, number][] {
 
 /** what the style of `table` gives its cells, by their position in it, as the reader works it out */
 export function cellLooks(table: PmNode, styles: Map<string, StyleInfo>): Map<number, Look> {
-  const { tblStyleId, tblLook, tblRowBandSize } = table.attrs
+  const { tblStyleId, tblLook, tblRowBandSize, docxIndex } = table.attrs
   const style = styles.get(tblStyleId)?.tableDisplay
   const ownSide = defaultParagraphStyle(styles)?.display?.align
   const { map, width, height } = TableMap.get(table)
-  const cells = map.map((pos) => table.nodeAt(pos))
+  // 0 stands for a missing cell, until the table is mended
+  const cells = map.map((pos) => (pos ? table.nodeAt(pos) : null))
   // a row's columns count from its first cell, not from the grid space before it
   const rows = Array.from({ length: height }, (_, row) => {
     const isCell = cells.slice(row * width, (row + 1) * width).map((cell) => !cell?.attrs.gridGap)
@@ -86,7 +87,8 @@ export function cellLooks(table: PmNode, styles: Map<string, StyleInfo>): Map<nu
         col: (i % width) - rows[row]!.first,
         span: cell.attrs.colspan,
         cols,
-        bandSize: tblRowBandSize ?? undefined,
+        // the save writes none for a table that is not the file's
+        bandSize: (docxIndex !== null && tblRowBandSize) || undefined,
       },
     )
     starts.push(i)
@@ -123,12 +125,17 @@ const hasLook = (table: PmNode): boolean =>
   table.children.some((row) =>
     row.children.some(
       ({ attrs }) =>
-        attrs.styleFill || attrs.styleBorders || attrs.styleAlign || attrs.bold || attrs.color,
+        attrs.styleFill ||
+        attrs.styleBorders ||
+        attrs.styleAlign ||
+        attrs.bold ||
+        attrs.color ||
+        attrs.collapsedBw,
     ),
   )
 
-/** Attributes of table cells by the cells' positions, in one step: one per attribute took a quarter
- *  of a second in a table of 300 rows. */
+/** Attributes of a table's cells by the cells' positions, in one step: one per attribute took a
+ *  quarter of a second in a table of 300 rows. */
 class CellLooksStep extends Step {
   /** what it changes, for those who ask a step (carried-ranges.ts) */
   readonly from: number
@@ -206,15 +213,14 @@ export const TableStyleLook = Extension.create({
               edit.getMeta('addToHistory') === false,
           )
           if (!styles || isSettled) return null
-          const looks = changedTables(old, doc)
-            .filter(([table]) => hasLook(table))
-            .flatMap(([table, pos]) =>
-              [...cellLooks(table, styles)]
-                .filter(([at, look]) => !isLike(table.nodeAt(at)!.attrs, look))
-                .map(([at, look]): [number, Look] => [pos + 1 + at, look]),
-            )
-          if (!looks.length) return null
-          return tr.step(new CellLooksStep(looks)).setMeta(TRACK_IGNORE, true)
+          for (const [table, pos] of changedTables(old, doc)) {
+            if (!hasLook(table)) continue
+            const looks = [...cellLooks(table, styles)]
+              .filter(([at, look]) => !isLike(table.nodeAt(at)!.attrs, look))
+              .map(([at, look]): [number, Look] => [pos + 1 + at, look])
+            if (looks.length) tr.step(new CellLooksStep(looks))
+          }
+          return tr.docChanged ? tr.setMeta(TRACK_IGNORE, true) : null
         },
       }),
     ]

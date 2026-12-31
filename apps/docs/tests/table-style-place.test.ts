@@ -10,15 +10,18 @@ import {
   splitTableAtSelection,
 } from '@gladoffice/docs-core/editor/table-ops'
 import {
+  applyTablePreset,
   setTableLookOption,
   updateSelectedTableAttrs,
 } from '@gladoffice/docs-core/editor/table-properties'
-import { acceptAllRevisions } from '@gladoffice/docs-core/editor/revisions'
+import { acceptAllRevisions, rejectAllRevisions } from '@gladoffice/docs-core/editor/revisions'
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { Command } from '@tiptap/pm/state'
+import type { Step } from '@tiptap/pm/transform'
 import { deleteColumn } from '@tiptap/pm/tables'
 import { expect, it } from 'vitest'
+import { withinBatch } from '../src/renderer/ai/agent-steps'
 import { after, editAndSave, run, saved } from './helpers/checked-save'
 
 const part = (type: string, fill: string, rest = '', borders = '') =>
@@ -41,7 +44,12 @@ const styleOf = (id: string, first: string) =>
     '<w:pPr><w:jc w:val="center"/></w:pPr><w:rPr><w:b/><w:color w:val="FFFFFF"/></w:rPr>',
   ) +
   '</w:style>'
-const STYLES = styleOf('Parts', '4472C4') + styleOf('Other', '123456')
+const LINES =
+  '<w:tblStylePr w:type="lastCol"><w:tcPr><w:tcBorders><w:right w:val="single" w:sz="24" w:color="FF0000"/></w:tcBorders></w:tcPr></w:tblStylePr>'
+const STYLES =
+  styleOf('Parts', '4472C4') +
+  styleOf('Other', '123456') +
+  `<w:style w:type="table" w:styleId="Lines"><w:name w:val="Lines"/>${LINES}</w:style>`
 
 const LOOK =
   '<w:tblLook w:firstRow="1" w:lastRow="1" w:firstColumn="1" w:lastColumn="1" w:noHBand="0"/>'
@@ -111,6 +119,7 @@ const EDITS: Record<string, Edit> = {
   'the first column deleted': at('r4c0', deleteColumn),
   'the last column deleted': at('r4c2', deleteColumn),
   'the table split': at('r3c0', splitTableAtSelection()),
+  'the table split inside a band': at('r1c0', splitTableAtSelection()),
   'the header row switched off': at('r3c0', setTableLookOption('firstRow', false)),
   'another style': at('r3c0', updateSelectedTableAttrs({ tblStyleId: 'Other' })),
   'a row by the agent': (editor) =>
@@ -208,3 +217,54 @@ it('with Track Changes on, the looks are no change of their own', () =>
       'AA0000',
     ])
   }))
+
+it('with Track Changes on, Reject All puts a split table back whole', async () => {
+  const { xml } = saved(
+    await inEditor((editor) => {
+      editor.storage.trackChanges.enabled = true
+      EDITS['the table split']!(editor)
+      rejectAllRevisions(editor)
+      expect(editor.state.doc.textContent).toContain('r4c2')
+    }),
+  )
+  expect(xml.match(/<w:tr>/g)).toHaveLength(5)
+})
+
+it('Backspace over text and the first cell of a table leaves a whole table', () =>
+  inEditor(
+    (editor) => {
+      editor.commands.setTextSelection({ from: after(editor, 'be'), to: after(editor, 'r0c1', 2) })
+      editor.commands.deleteSelection()
+      expect(editor.state.doc.textContent).toContain('r4c2')
+    },
+    `<w:p>${run('before')}</w:p>${TABLES.plain}`,
+  ))
+
+it('each table of a batch has a step of its own, within what the agent may edit', () =>
+  inEditor((editor) => {
+    const steps: Step[] = []
+    editor.on('transaction', ({ transaction, appendedTransactions }) =>
+      [transaction, ...appendedTransactions].forEach((tr) => steps.push(...tr.steps)),
+    )
+    const ranges: { from: number; to: number }[] = []
+    editor.state.doc.forEach((node, from) => {
+      if (node.type.name === 'docTable') ranges.push({ from, to: from + node.nodeSize })
+    })
+    const look = { firstRow: false }
+    executeOps(
+      editor,
+      [0, 2].map((block) => ({ op: 'setTableStyle', target: { blockIndexes: [block] }, look })),
+    )
+    expect(withinBatch(steps, ranges)).toBe(true)
+  }, TABLES.plain! + TABLES.plain!))
+
+it('a preset takes the room of the old lines with them', () =>
+  inEditor(
+    (editor) => {
+      const preset = { headerFill: null, band1Fill: null, band2Fill: null, borderColor: '000000' }
+      at('r1c1', applyTablePreset(preset))(editor)
+      const insets = editor.state.doc.firstChild!.child(1).children.map((c) => c.attrs.collapsedBw)
+      expect(insets).toEqual(Array(3).fill({ l: 1, r: 1 }))
+    },
+    TABLES.plain!.replace('Parts', 'Lines'),
+  ))
