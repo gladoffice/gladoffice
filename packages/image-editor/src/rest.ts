@@ -67,7 +67,8 @@ function heldBox({ width, height, data }: Pixels): [number, number, number, numb
  * holds its `data` to write into: the array is dropped.
  */
 export function rest(p: Pixels): boolean {
-  if (!p.width || resting.has(p)) return false
+  // (a buffer that starts inside a word cannot be read by words)
+  if (!p.width || resting.has(p) || p.data.byteOffset % 4) return false
   const [x0, y0, x1, y1] = heldBox(p)
   const [w, h] = [x1 - x0, y1 - y0]
   if (w * h > p.width * p.height * 0.75) return false
