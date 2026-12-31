@@ -355,7 +355,7 @@ export function signInKeeper(options: KeeperOptions) {
         'repositories',
       ))
         if (!each.archived && each.permissions?.push !== false) names.push(each.full_name)
-    return names.sort((a, b) => a.localeCompare(b)).map((name) => ({ id: name, name }))
+    return names.sort((a, b) => a.localeCompare(b, 'en')).map((name) => ({ id: name, name }))
   }
 
   async function nameOf(service: SignInService, access: string): Promise<string> {
