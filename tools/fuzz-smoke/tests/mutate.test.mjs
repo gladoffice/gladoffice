@@ -12,13 +12,15 @@ for (const path of [
   'e2e/fixtures/conversion-matrix/viewers/drawing.svg',
   'e2e/fixtures/conversion-matrix/matrix.mid',
 ])
-  test(`case n of ${path} is the same file every time, and another than case n+1`, () => {
+  test(`case n of ${path} is the same file every time, and another than case n+1`, (t) => {
     const original = new Uint8Array(readFileSync(join(REPO, path)))
     const cases = () =>
       Array.from({ length: 12 }, (_, n) =>
         Buffer.from(mutate(path, original, rng(hash(`1:${path}:${n}`)))).toString('base64'),
       )
     const first = cases()
+    // a zip holds the time it was made, in steps of two seconds
+    t.mock.method(Date, 'now', () => 1_900_000_000_000)
     assert.deepEqual(cases(), first)
     assert.ok(new Set(first).size > 9)
   })

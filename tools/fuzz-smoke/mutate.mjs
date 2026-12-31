@@ -167,6 +167,8 @@ function mutatePackage(bytes, random) {
     Object.fromEntries(
       Object.entries(files).map(([n, d]) => [n, [d, { level: n === 'mimetype' ? 0 : 6 }]]),
     ),
+    // the present time would make the same case another file
+    { mtime: new Date(2026, 0, 1) },
   )
 }
 

@@ -216,9 +216,11 @@ async function work() {
 }
 
 if (!values.case) await checkSeeds()
-const until = Date.now() + Number(values.minutes) * 60_000
+const minutes = Number(values.minutes)
+if (!(minutes > 0)) throw new Error(`--minutes ${values.minutes} is no number of minutes`)
+const until = Date.now() + minutes * 60_000
 await Promise.all(Array.from({ length: values.case ? 1 : Number(values.jobs) }, work))
-const report = { seed: SEED, minutes: Number(values.minutes), counts, faults: [...faults.values()] }
+const report = { seed: SEED, minutes, counts, faults: [...faults.values()] }
 writeFileSync(join(OUT, 'report.json'), JSON.stringify(report, null, 2))
 for (const [kind, count] of Object.entries(counts))
   console.log(

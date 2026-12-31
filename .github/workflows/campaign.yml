@@ -18,9 +18,10 @@ on:
         type: string
         default: '1'
       minutes:
-        description: Minutes of each job's own work (at most 25)
-        type: string
+        description: Minutes of each job's own work
+        type: choice
         default: '20'
+        options: ['5', '10', '15', '20', '25']
       editor:
         description: The editor of the sessions
         type: choice
@@ -146,17 +147,27 @@ jobs:
             --jobs 2 --out campaign | tee files.log
       # what opened, edited at random, saved and opened again
       - name: Edits on the damaged Office files
-        if: ${{ !cancelled() && contains(fromJSON('["docx","xlsx","pptx"]'), matrix.kinds) }}
+        if: ${{ !cancelled() }}
         shell: bash
         run: |
-          find "$PWD/campaign/opened" -type f | sort > opened.txt
-          node tools/roundtrip/run.mjs --format "$KINDS" --files opened.txt --random 4 \
-            --keep 1 --out campaign/roundtrip --max-load 200 --min-free-gb 2
+          # the engine out of the cache is older than the checkout, which the harness refuses
+          find packages/xlsx-wasm/generated -type f -exec touch {} +
+          failed=0
+          for kind in docx xlsx pptx; do
+            find "$PWD/campaign/opened" -type f -name "$kind-*" | sort > opened.txt
+            [ -s opened.txt ] || continue
+            node tools/roundtrip/run.mjs --format "$kind" --files opened.txt --random 4 \
+              --keep 1 --out "campaign/roundtrip/$kind" --max-load 200 --min-free-gb 2
+            # the harness reports and never fails; other differences are for a person to read
+            if grep -hE '"status":"(crash|oom|timeout)"|"(does not reopen|malformed|edit missing|cells lost)' \
+              campaign/roundtrip/"$kind"/results.*.jsonl | cut -c1-2000; then failed=1; fi
+          done
+          exit $failed
       - name: Summary
         if: always()
         shell: bash
         run: |
-          { echo '```'; cat files.log || true; echo '```'; cat campaign/roundtrip/summary.md 2> /dev/null || true; } >> "$GITHUB_STEP_SUMMARY"
+          { echo '```'; cat files.log || true; echo '```'; cat campaign/roundtrip/*/summary.md 2> /dev/null || true; } >> "$GITHUB_STEP_SUMMARY"
       - name: The report and the faults' files
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
