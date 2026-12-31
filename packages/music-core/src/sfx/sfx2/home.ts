@@ -451,7 +451,7 @@ const kitchen: Sfx1Module[] = [
     }
     // one stroke on a small cup bell; each mode is a close pair, which beats
     const bell: Mode[] = [
-      [2210, 1, 0.62], [2211.5, 0.7, 0.6], [5080, 0.5, 0.3], [5084, 0.35, 0.28], [8650, 0.2, 0.13], [1105, 0.12, 0.3],
+      [2210, 1, 0.62], [2211.5, 0.2, 0.6], [5080, 0.5, 0.3], [5084, 0.1, 0.28], [8650, 0.2, 0.13], [1105, 0.12, 0.3],
     ]
     s.snap(0.84, 0.5, 4500, 0.9, 0.0025)
     s.ring(0.84, 0.8, bell, 0.0004)
@@ -534,7 +534,7 @@ const household: Sfx1Module[] = [
   sound('tap-loop', 'Running tap', 'tap', 6, 'faucet, water, sink, running water, kitchen', (s) => {
     const wave = (t: number) => 1 + 0.07 * Math.sin(3.7 * t) + 0.05 * Math.sin(11.3 * t + 1)
     // the jet drums on the steel sink and breaks into splash
-    s.rub(0, 6.25, 0.5, [[285, 9, 6], [640, 8, 3.2], [4300, 1, 0.5]], wave)
+    s.rub(0, 6.25, 0.5, [[285, 9, 3.5], [640, 8, 2], [4300, 1, 0.5]], wave)
     s.scatter(0, 6.2, () => 35, (t) => s.bubble(t, s.pick(0.15, 0.8), 480 + 1500 * s.pick(0, 1) ** 1.5, 0.08))
   }),
   sound('shower-loop', 'Shower', 'shower', 7, 'water, bathroom, bath, washing, spray', (s) => {
