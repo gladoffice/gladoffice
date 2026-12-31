@@ -47,7 +47,8 @@ interface ResolveOptions {
   rtl?: boolean
   /** an app screen (docs/spec/auto-layout.md, Apps): its own breakpoints, no fluid range */
   kind?: LayoutKind
-  /** apps: the viewport's height; a shorter screen grows to it, its bottom bar at the bottom */
+  /** apps: the viewport's height (absent: `designHeight`); a shorter screen grows to it, its
+   * bottom bar at the bottom */
   viewportHeight?: number
   /** the stored design's height, for a page without its own (`doc.height`) */
   designHeight?: number
@@ -286,6 +287,25 @@ export const hasRoom = (g: GroupElement): boolean =>
   sizing(g).height !== 'hug' || (sizing(g).minHeight ?? 0) > 0
 
 /**
+ * The share of a column's free space that a child of it takes; `siblings`: the column's children.
+ * In a column that only hugs, a picture starts at its stored height, the last relayout's: beside a
+ * filling text or group it takes nothing, else it would take a share more on every relayout.
+ */
+export function fillGrow(
+  c: CanvasElement,
+  siblings: CanvasElement[],
+  room: boolean,
+  bp: Width,
+): number {
+  const fills = (e: CanvasElement) => sizing(e).height === 'fill'
+  const { grow = 1, minHeight } = sizing(c)
+  if (!fills(c)) return 0
+  const open = (e: CanvasElement) =>
+    fills(e) && !e.hidden && !e.layout?.absolute && e.layout?.pin !== 'stay' && heldOpen(e, bp)
+  return room || minHeight || heldOpen(c, bp) || !siblings.some(open) ? grow : 0
+}
+
+/**
  * What a column's filling child takes before it grows: its content (its own filling children at
  * their least: they have room), else its minimum, else nothing; its stored height in a column
  * that only hugs, where it would vanish.
@@ -296,7 +316,9 @@ function fillBasis(c: CanvasElement, w: number, room: boolean, k: number, ctx: C
     const collapsed = ctx.bp !== 'desktop' && overrideAt(c.responsive, ctx.bp).collapse
     if (c.type === 'group' && !collapsed) return layoutGroup(c, 0, 0, w, undefined, ctx, false)
     const layout = { ...c.layout, height: 'hug', minHeight: 0 }
-    return heightAt({ ...c, layout } as CanvasElement, w, ctx)
+    // no width of its own: a measure takes the stored height for the text's at the stored width,
+    // and a filling text's is the share it had
+    return heightAt({ ...c, layout, width: 0 } as CanvasElement, w, ctx)
   }
   return minHeight ? minHeight * k : room ? 0 : c.height
 }
@@ -365,7 +387,7 @@ function layoutAuto(
           ? avail
           : Math.min(clampW(naturalWidth(c, ctx), s), avail)
       const width = clampW(wide, s)
-      const grow = s.height === 'fill' ? (s.grow ?? 1) : 0
+      const grow = fillGrow(c, flow, room, ctx.bp)
       const base = grow ? fillBasis(c, width, room, k, ctx) : heightAt(c, width, ctx)
       const min = grow ? (s.minHeight ?? 0) * k : 0
       return { c, w: width, h: Math.max(base, min), base, min, mm, grow }
@@ -679,7 +701,9 @@ export function resolveLayout(
     // a hugging page: lay out to find its height (an app screen: at least the viewport's),
     // then place its children
     let h: number | undefined
-    if (app && opts.viewportHeight) {
+    // never the page's own height, which is the last layout's
+    const screen = opts.viewportHeight ?? opts.designHeight
+    if (app && screen) {
       const content = layoutAuto(
         p.autoLayout,
         page.elements,
@@ -692,7 +716,7 @@ export function resolveLayout(
         false,
         true,
       )
-      h = Math.max(content, opts.viewportHeight)
+      h = Math.max(content, screen)
     }
     const height = layoutAuto(
       p.autoLayout,
