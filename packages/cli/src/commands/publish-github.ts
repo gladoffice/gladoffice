@@ -17,7 +17,6 @@ import { designAstro, designHtml } from '../exports/design'
 import type { CommandDef } from '../registry'
 import type { CliError } from '../result'
 import { exists, failed, sharedRefusal, usage } from './publish-refusal'
-import { usage } from './publish-run'
 
 const TOKEN = 'GITHUB_TOKEN'
 

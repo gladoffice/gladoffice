@@ -646,8 +646,8 @@ export const DOC_VALUES: Record<string, Schema> = {
           github: obj(
             {
               repository: pattern(/^[A-Za-z0-9][A-Za-z0-9_-]{0,38}\/[A-Za-z0-9_.-]{1,100}$/),
-              branch: pattern(/^[A-Za-z0-9_][A-Za-z0-9_.\/-]*$/),
-              folder: pattern(/^[A-Za-z0-9_][A-Za-z0-9_.\/-]*$/),
+              branch: pattern(/^[A-Za-z0-9_][A-Za-z0-9_./-]*$/),
+              folder: pattern(/^[A-Za-z0-9_][A-Za-z0-9_./-]*$/),
               astro: { const: true },
               actions: { const: true },
             },

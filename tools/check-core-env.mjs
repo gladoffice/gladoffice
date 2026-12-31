@@ -145,6 +145,7 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/stale-chunk',
   '@gladoffice/platform/unzip-capped',
   // where a published website is: a type and its checks
+  '@gladoffice/platform/github-place',
   '@gladoffice/platform/site-place',
   // an exported website file's media type: one table by extension
   '@gladoffice/platform/web-file-type',
