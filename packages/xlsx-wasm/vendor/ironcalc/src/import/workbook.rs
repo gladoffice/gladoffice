@@ -79,6 +79,11 @@ pub(super) fn load_workbook<R: Read + std::io::Seek>(
             .children()
             .find(|n| n.has_tag_name("workbookPr"))
             .is_some_and(|n| matches!(n.attribute("date1904"), Some("1" | "true"))),
+        iterate: doc
+            .root_element()
+            .children()
+            .find(|n| n.has_tag_name("calcPr"))
+            .is_some_and(|n| matches!(n.attribute("iterate"), Some("1" | "true"))),
         worksheets: sheets,
         defined_names,
     })

@@ -6,7 +6,7 @@ Source: crates.io `ironcalc` 0.7.1 and `ironcalc_base` 0.7.1; original repositor
 
 ## ironcalc
 
-`src/import/workbook.rs`, `worksheets.rs` and `mod.rs` carry the workbook's date1904 attribute into its settings.
+`src/import/workbook.rs`, `worksheets.rs` and `mod.rs` carry the workbook's date1904 and iterate attributes into its settings.
 
 The source is retained unchanged except for the edits below, each marked Modified by GladOffice. `ironcalc/Cargo.toml` changes only the ZIP dependency to `default-features = false, features = ["deflate"]`. OOXML ZIPs use DEFLATE/STORED. This excludes unused bzip2/zstd C build dependencies and AES encryption from the browser module; password-encrypted/other-codec files are not supported. Since 2026-12-23 it is `zip` 9.1 or later instead of 0.6 (advisories GHSA-m665-v7pm-7grj, GHSA-q7v9-x93c-xqv3 and GHSA-8hxf-qr8p-62x4), the version calamine and our own reader use, so every reader of a workbook in the engine resolves an archive the same way; `ironcalc/src/export/mod.rs` names the options type `SimpleFileOptions` for it.
 
@@ -40,6 +40,8 @@ Attributes the standard makes optional are optional to the reader (2026-12-24), 
   (SUMSQ). `statistical/devsq.rs` reports an empty sample as #NUM!,
   `gladoffice/statistics.rs` rejects MODE text literals, `text.rs` converts LEFT and RIGHT
   lengths, and `date_and_time.rs` offsets short DATE years. Tests in `src/test/test_gladoffice_limits.rs`.
+
+`src/model.rs` (2026-12-31): a formula that needs its own value is 0, as in Excel, and so is every other of its circle; its readers count from 0. Before, all of them were #CIRC!, which stays for a workbook that Excel iterates (`test/test_circular_references.rs`).
 
 `src/types.rs` and `new_empty.rs` store the workbook epoch. `constants.rs`, `formatter/dates.rs` and `formatter/format.rs` use the epoch scoped by the sidecar and preserve Excel's January zero and fictitious leap day. `functions/date_and_time.rs` shares those conversions and uses the short-span YEARFRAC denominator through the first anniversary.
 

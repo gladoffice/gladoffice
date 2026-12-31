@@ -259,7 +259,7 @@ pub(crate) fn not_computed(cell: CellReferenceIndex, reason: &str) -> CalcResult
     CalcResult::new_error(Error::NAME, cell, format!("{NOT_COMPUTED}: {reason}"))
 }
 
-fn is_not_computed(value: &CalcResult) -> bool {
+pub(crate) fn is_not_computed(value: &CalcResult) -> bool {
     matches!(value, CalcResult::Error { message, .. } if message.starts_with(NOT_COMPUTED))
 }
 

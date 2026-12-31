@@ -27,6 +27,8 @@ pub struct Metadata {
 #[derive(Encode, Decode, Debug, PartialEq, Eq, Clone)]
 pub struct WorkbookSettings {
     pub date1904: bool,
+    /// Excel calculates the circular formulas over and over
+    pub iterate: bool,
     pub tz: String,
     pub locale: String,
 }

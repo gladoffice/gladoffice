@@ -11,15 +11,13 @@ const ENTRIES = [
   '3.25',
   '-4',
   'apples',
-  '=K3+L4',
-  '=SUM(K1:K5)',
+  '=A1+B2',
+  '=SUM(A1:A5)',
   '2026-03-04',
   '12%',
   '城市',
-  '=L3&"x"',
+  '=C3&"x"',
 ]
-// the formulas read cells beside those typed in: what a circular one shows depends on the order
-// in which it was calculated
 const cellAt = (pick: At['pick']) => `${'ABCDEF'[pick(6)]}${1 + pick(14)}`
 const frameOf = (at: At) => at.root as FrameLocator
 const focus = (at: Pick<At, 'root'>) =>

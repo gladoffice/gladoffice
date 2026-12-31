@@ -399,9 +399,8 @@ relative reference as the active cell reads it`).
     (`=A42#+ H5#` reads `=A42#+H5#`).
   - Circular references (2026-11-27 run, 12 cells): Excel without iteration leaves a cycle's
     dependents at the value they had (circular.xlsx caches 0 for `=B2+1` over the cycle
-    `B2=B2`), and with iteration stops after its own count and change limits
-    (57535.xlsx, `=G2+1` of 00D4EE78301DA16F3BF92631CA9B68E6.xlsx); Univer iterates to its
-    own end. Neither is a rule a recalculation can follow.
+    `B2=B2`; here it is 1, Circular formulas below), and with iteration stops after its own
+    count and change limits (57535.xlsx, `=G2+1` of 00D4EE78301DA16F3BF92631CA9B68E6.xlsx).
   - `CELL("width")` (47804.xlsx, 9 cells): Univer answers the column width in pixels as a
     two-value array that spills; Excel's legacy formula shows the width in characters of the
     Normal font. The cells keep the file's value through the cached-value fallback.
@@ -4344,6 +4343,22 @@ its function comes`.
     `ask for parts and columns`,
     `get the name of the table they stand in, and another workbook does not`,
     `are stored without the @ a person writes`.
+- **Circular formulas (2026-12-31).** A formula whose result needs its own value, itself or through
+  others, is 0, as in Excel without iterative calculation, and what reads it is calculated from
+  that 0: the same after an edit, Undo, Redo and opening again, in the grid
+  (`circular-formulas.ts`) and in the headless engine (`Model::evaluate_cell`). What counts is
+  what the result needs, not what the formula names: `=IF(A1=1,0,D1)` breaks the circle while A1
+  is 1, and `=ROWS(A1:A5)` in A1 is 5. The grid tries each formula of a circle with its unknown
+  cells empty, an error and 0; one that always gives the same has that result. A workbook that Excel
+  calculates iteratively (`calcPr/@iterate`) is not covered: the grid runs each formula once, as
+  before, and the headless engine leaves the file's values. Nothing says that a formula is
+  circular: Error Checking lists error values, which 0 is not. Acceptance
+  (`apps/sheets/tests/circular-formulas.test.ts`):
+  `a circular formula is 0 and what reads it is calculated from 0, whatever is edited, undone or redone`,
+  `a formula that only seems circular has its result`,
+  `a workbook that Excel iterates is calculated as before`; (`packages/cli/tests/xlsx-engine-gaps.test.ts`)
+  `a circular formula is 0 and what reads it counts from 0`; (`test_circular_references.rs`)
+  `every_cell_of_a_cycle_is_0_and_its_readers_count_from_0`.
 - **Own row (2026-12-24).** Excel stores a formula it computes as an array with an array range or a
   mark (`cm`); any other formula of a file has one result, and Excel takes of a column the cell in
   the formula's row, of a row the cell in its column (`=Price*2` with `Price` for a column), and
