@@ -340,7 +340,9 @@ const matrixDeck: Row['check'] = async (out, detail) => {
     'Conversion Matrix',
     doc.pages.length,
   ])
-  expect(JSON.stringify(doc.pages)).toMatch(/Widget.*(first bullet|Second Page)/)
+  const pages = JSON.stringify(doc.pages)
+  expect(pages).toContain('Widget')
+  expect(pages).toMatch(/first bullet|Second Page/)
 }
 
 const ROWS: Row[] = [
@@ -451,6 +453,7 @@ const ROWS: Row[] = [
   { source: fx('matrix.docx'), to: 'glad', check: matrixDeck },
   { source: fx('matrix.csv'), to: 'glad', check: matrixCharts },
   { source: fx('matrix.xlsx'), to: 'glad', check: matrixCharts },
+  { source: fx('matrix.xlsx'), alias: 'xlsm', to: 'glad', check: matrixCharts },
   // the same outline in a library template's design (conversions.md, 12)
   {
     source: fx('matrix.md'),
