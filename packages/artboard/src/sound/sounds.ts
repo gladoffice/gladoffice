@@ -66,15 +66,20 @@ export function documentSounds(doc: Pick<ArtboardDocument, 'pages'>): Map<string
   return out
 }
 
-/** the document's built-in sounds with their recipes loaded: an export awaits it, then renders */
-export async function readySounds(doc: Pick<ArtboardDocument, 'pages' | 'audio'>): Promise<void> {
+/** the built-in sounds the document names; an imported sound's bytes are never read */
+export function builtInSounds(doc: Pick<ArtboardDocument, 'pages' | 'audio'>): SfxId[] {
   const used = new Set<unknown>(doc.audio?.map((clip) => clip.src))
   for (const page of doc.pages) {
     used.add(page.transitionSound)
     // every effect's, whatever starts it: PowerPoint files take them all
     forEachElement(page, (el) => effectsOf(el).forEach((effect) => used.add(effect.sound)))
   }
-  const ids = [...used].filter(isSfxId)
+  return [...used].filter(isSfxId)
+}
+
+/** the document's built-in sounds with their recipes loaded: an export awaits it, then renders */
+export async function readySounds(doc: Pick<ArtboardDocument, 'pages' | 'audio'>): Promise<void> {
+  const ids = builtInSounds(doc)
   if (ids.length) await (await import('@gladoffice/music-core/sfx')).loadSfx(ids)
 }
 

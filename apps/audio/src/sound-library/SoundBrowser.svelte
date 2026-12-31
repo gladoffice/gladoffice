@@ -158,9 +158,11 @@
       return
     }
     playing = id
-    const { sfxSamples } = await import('@gladoffice/music-core/sfx')
-    const samples = await sfxSamples(id, RATE)
+    const samples = await import('@gladoffice/music-core/sfx')
+      .then(({ sfxSamples }) => sfxSamples(id, RATE))
+      .catch(() => undefined)
     if (playing !== id) return
+    if (!samples) return void (playing = null)
     context ??= new AudioContext()
     const buffer = context.createBuffer(1, samples.length, RATE)
     buffer.copyToChannel(samples as Float32Array<ArrayBuffer>, 0)

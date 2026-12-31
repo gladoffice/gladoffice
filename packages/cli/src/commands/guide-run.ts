@@ -55,7 +55,7 @@ const DOCS_REVIEW_GUIDE = [
 
 /** `guide audio sounds`: the built-in sounds `query` finds, else their categories */
 const soundsGuide = async (query = '') =>
-  (await import('@gladoffice/music-core/sfx-find')).findSounds(query)
+  (await import('@gladoffice/music-core/sfx-find')).findSounds(query, 40)
 
 /** Long guides shared by topic browsing and keyword search. */
 const LONG_GUIDES: Partial<

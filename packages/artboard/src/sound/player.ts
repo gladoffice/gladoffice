@@ -94,6 +94,8 @@ export function createSoundPlayer(options: SoundPlayerOptions = {}): SoundPlayer
           const bytes = dataUrlBytes(sound.src)
           return await ctx.decodeAudioData(bytes.buffer.slice(0) as ArrayBuffer)
         } catch {
+          // its recipe did not load (offline): the next play tries again
+          if (typeof sound === 'string') buffers.delete(key)
           return null
         }
       })()

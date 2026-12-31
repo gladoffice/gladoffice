@@ -5,8 +5,9 @@
  * page's background picture as Format Background's Insert image sets it; an SVG asset as
  * native elements (a sample without the library metadata as a picture); a sound as an audio
  * element from its WAV file, in a video as a clip on the sound effects lane at the playhead,
- * or as the sound of the transition or effect whose menu asked for it; a template opens the editor's own library on its preview page. Loaded on the
- * first insert (the handle's `insertLibraryItem`).
+ * or as the sound of the transition or effect whose menu asked for it; a template opens the
+ * editor's own library on its preview page. Loaded on the first insert (the handle's
+ * `insertLibraryItem`).
  *
  * All or nothing (libraries.md, 3, One write gate): everything slow (reading, decoding,
  * loading code or the template) comes first and changes nothing; the answer is the one

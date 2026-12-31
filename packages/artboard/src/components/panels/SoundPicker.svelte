@@ -10,8 +10,6 @@
   import { dropSoundTarget, setSoundTarget } from '../../sound/library-target'
   import { soundMenu } from '../../sound/menu.svelte'
   import { previewSound } from '../../sound/player'
-  import { documentSounds } from '../../sound/sounds'
-  import { editor } from '../../store/editorStore.svelte'
   import type { EffectSound } from '../../types'
   import { getEditorConfig } from '../config'
   import { toast } from '../overlays.svelte'
@@ -42,7 +40,7 @@
   /** the row that opens the sound library */
   const LIBRARY = 'library'
   const { openLibrary } = getEditorConfig()
-  const menu = soundMenu(() => documentSounds(editor.doc).values())
+  const menu = soundMenu()
   const take = (sound: SfxId) => onChange(sound)
   onDestroy(() => dropSoundTarget(take))
   /** who made the chosen sound (docs/spec/sound-effects.md) */

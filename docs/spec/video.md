@@ -1979,7 +1979,7 @@ camera or transition variety`).
     and `DISSECTION.md` A 8-9), section 3 in the same four lines:
   - **the rule** (owner's words): library music or a built-in sound only where it fits really
     well; otherwise the AI composes the score on the anchor table with the music tools and
-    builds the effects from the 101 built-in sounds (there is no synthesiser op);
+    builds the effects from the built-in sounds (there is no synthesiser op);
   - **a score of its own in seven steps**: the pulse is the greatest common divisor of the
     anchor times; the gaps between hits become bars of eighths (5/8 as 2+3, 6/8 as 3+3, short
     gaps a second group), so cuts land on downbeats; an off-grid lock-up gets a ritardando bar

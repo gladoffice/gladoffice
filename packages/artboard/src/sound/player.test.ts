@@ -57,6 +57,23 @@ describe('sound player', () => {
     expect(ctx.resume).toHaveBeenCalled()
   })
 
+  it('a built-in sound that could not load is tried again', async () => {
+    const { ctx, started } = fakeAudio()
+    const sfxSamples = vi
+      .fn(async () => new Float32Array(10))
+      .mockRejectedValueOnce(new Error('offline'))
+    const player = createSoundPlayer({
+      context: () => ctx,
+      sfx: async () => ({ sfxSamples }) as never,
+    })
+    player.play('coin')
+    await settle()
+    expect(started).toEqual([])
+    player.play('coin')
+    await settle()
+    expect(started).toHaveLength(1)
+  })
+
   it('muted, it neither renders nor plays', async () => {
     const { ctx, started } = fakeAudio()
     const sfxSamples = vi.fn(async () => new Float32Array(10))
@@ -170,4 +187,13 @@ describe('sound player', () => {
     expect([...found.keys()].sort()).toEqual(['chime', soundKey(wav)].sort())
     expect(isEffectSound({ name: 'x', src: 'https://a/b.wav' })).toBe(false)
   })
+})
+
+it('the steps of a group sound as they start, their delays summed', () => {
+  const step = (delay: number, sound?: string) =>
+    ({ id: 'a', effect: 'fade', duration: 400, delay, ...(sound ? { sound } : {}) }) as never
+  expect(stepSounds([step(0, 'pop'), step(300), step(200, 'coin')])).toEqual([
+    { at: 0, key: 'pop' },
+    { at: 500, key: 'coin' },
+  ])
 })

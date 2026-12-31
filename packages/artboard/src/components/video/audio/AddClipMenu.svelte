@@ -10,7 +10,6 @@
   import { previewSound } from '../../../sound/player'
   import type { SfxId } from '@gladoffice/music-core/sfx-ids'
   import { soundMenu } from '../../../sound/menu.svelte'
-  import { documentSounds } from '../../../sound/sounds'
   import { editor } from '../../../store/editorStore.svelte'
   import type { AudioClip } from '../../../types'
   import {
@@ -116,13 +115,16 @@
   }
 
   // ── Sound effects: the common built-in sounds and the document's own
-  const menu = soundMenu(() => [
-    ...documentSounds(editor.doc).values(),
-    ...(editor.doc.audio ?? []).map((clip) => clip.src),
-  ])
-  function choose(id: SfxId) {
-    const sound = menu.info(id)
-    if (sound) take(clipFromSound(editor.doc, sound, at))
+  const menu = soundMenu()
+  let choice = 0
+  /** adds the sound once the list with its length is there; the last of several clicks counts */
+  async function choose(id: SfxId, name: string) {
+    const mine = ++choice
+    error = ''
+    const list = await import('@gladoffice/music-core/sfx-list').catch(() => undefined)
+    if (closed || mine !== choice) return
+    if (list) take(clipFromSound(editor.doc, list.sfxInfo(id), at))
+    else error = t('Could not import {name}', { name })
   }
 
   // ── Upload (Sound effects and Voice)
@@ -403,7 +405,7 @@
               type="button"
               class="menu-row sound-choose"
               data-add-sound-choose
-              onclick={() => choose(s.id)}
+              onclick={() => void choose(s.id, s.label)}
             >
               <span class="sound-name">{s.label}</span>
             </button>

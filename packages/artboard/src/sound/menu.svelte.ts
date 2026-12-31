@@ -4,11 +4,13 @@
  * ones the document uses, by name in the UI language. The sounds' list and names load as the
  * menu mounts.
  */
-import { COMMON_SFX, isSfxId, type SfxId } from '@gladoffice/music-core/sfx-ids'
+import { COMMON_SFX, type SfxId } from '@gladoffice/music-core/sfx-ids'
 import { locale } from '../i18n/locale.svelte'
+import { editor } from '../store/editorStore.svelte'
 import { soundLabelsIn } from './label-names'
+import { builtInSounds } from './sounds'
 
-export function soundMenu(used: () => Iterable<unknown>) {
+export function soundMenu() {
   let list = $state.raw<typeof import('@gladoffice/music-core/sfx-list')>()
   let names = $state.raw<Partial<Record<SfxId, string>>>({})
   $effect(() => {
@@ -24,7 +26,7 @@ export function soundMenu(used: () => Iterable<unknown>) {
     return () => (live = false)
   })
   const sounds = $derived(
-    [...new Set([...COMMON_SFX, ...[...used()].filter(isSfxId)])]
+    [...new Set([...COMMON_SFX, ...builtInSounds(editor.doc)])]
       .map((id) => ({ id, label: names[id] ?? id }))
       .sort((a, b) => a.label.localeCompare(b.label, locale.current)),
   )
