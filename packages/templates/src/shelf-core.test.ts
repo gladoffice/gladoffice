@@ -2,16 +2,35 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
-import { pickShelf } from '../../artboard/src/gallery/shelves'
+import { pickOnePerCategory, pickShelf } from '../../artboard/src/gallery/shelves'
+import { SHELF_CANDIDATES } from '.'
 import { readNames, shelfCard } from '../scripts/catalog-files.mjs'
 import { decodeShelf, decodeSummary } from '../scripts/summary-core.mjs'
 import {
+  MEASURED_DAY,
+  SHELF_CATEGORIES,
   SHELF_LANGS,
   SHELF_POOL,
   SHELF_VIDEO,
   shelfPool,
   withShelfVideo,
 } from '../scripts/shelf-core.mjs'
+
+// docs/spec/quality.md, Release checks: the catalogue can move another template to that day
+it('on the day Lighthouse measures, the first card of the Home strip has a picture over its whole page', () => {
+  const [first] = pickOnePerCategory(SHELF_CANDIDATES, {
+    categories: SHELF_CATEGORIES,
+    locale: 'en',
+    pool: SHELF_POOL,
+    date: new Date(MEASURED_DAY),
+  })
+  const { width, height, pages } = JSON.parse(
+    readFileSync(new URL(`../templates/${first!.id}.json`, import.meta.url), 'utf8'),
+  )
+  expect(pages[0].elements).toContainEqual(
+    expect.objectContaining({ type: 'image', x: 0, y: 0, width, height }),
+  )
+})
 
 // docs/spec/shell.md, Home › Templates › Home strip
 const langs = ['en', 'zh', 'fr', 'ja', 'und', undefined]
