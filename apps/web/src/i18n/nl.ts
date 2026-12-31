@@ -73,8 +73,6 @@ export default {
   untitled_audio: 'Naamloze audio',
   label_subtitles: 'Ondertitels',
   action_subtitles: 'Nieuwe ondertitels',
-  description_subtitles:
-    'Ondertitels naast de bijbehorende video bewerken, timen, controleren en converteren',
   untitled_subtitles: 'Naamloze ondertitels',
   label_scene3d: '3D',
   action_scene3d: 'Nieuwe 3D-scène',
@@ -110,6 +108,7 @@ export default {
   convertPerType: 'Een indeling per type',
   convertUseRecipe: 'Recept gebruiken',
   convertPictures: 'Afbeeldingen',
+  convertSubtitles: 'Ondertitels',
   convertQuality: 'Kwaliteit',
   convertResize: 'Formaat wijzigen',
   convertResizeNone: 'Geen',

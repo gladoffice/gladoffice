@@ -1316,9 +1316,10 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
   Video ([video.md](video.md), 2), PDF, Image ([image-editor.md](image-editor.md);
   kind id `image`; owner decisions, 2026-11-11), SVG Vector ([svg-editor.md](svg-editor.md); kind id `svg`; named on 2026-11-14), Code & Text,
-  Music ([music/interchange.md](music/interchange.md)), Audio ([audio.md](audio.md)), Subtitles
-  ([subtitles.md](subtitles.md)), 3D ([scene3d.md](scene3d.md)) and, last, Other viewers
-  ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11; Image and SVG Vector before
+  Music ([music/interchange.md](music/interchange.md)), Audio ([audio.md](audio.md)),
+  3D ([scene3d.md](scene3d.md)) and, last, Other viewers/editors
+  ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11; the Subtitle editor is on its
+  page and has no card, decision 2026-12-31; Image and SVG Vector before
   Code & Text, owner decision, 2026-11-14). Video, SVG and 3D are there
   only with their feature switches on ([architecture.md](architecture.md), Feature switches),
   so the Alpha build (3D off) shows fourteen cards and a build with every switch on fifteen.
@@ -1329,10 +1330,12 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
   the accessible description (accessibility.md, Label in name). Each card is a link to its New
   link (`#/new/doc`, `#/new/sheet`, `#/new/slides`, `#/new/design`, `#/new/site`,
   `#/new/video`, `#/new/pdf`, `#/new/text`, `#/new/music`, `#/new/image` (with `#/new/picture` and
-  `#/new/photo` as aliases), `#/new/audio`, `#/new/subtitles`); a plain click
-  makes the document in place. Other viewers is a link to the viewers page (`#/viewers`)
+  `#/new/photo` as aliases), `#/new/audio`); a plain click
+  makes the document in place. Other viewers/editors is a link to its page (`#/viewers`)
   and has no format bubbles and no count; a viewer's extensions are on no card. A layout
-  saved before Audio, Subtitles and Other viewers existed gets them after Image, after Audio and last; one saved
+  saved before Audio and Other viewers/editors existed gets them after Image and last; one that
+  names the former Subtitles card, moved or hidden, loses only that (`a layout saved with a
+Subtitles card, moved or hidden, loads without it`, `apps/web/tests/home-layout.test.ts`); one saved
   before Video gets it after Website & App. Video's card id is `movie` (its i18n keys
   `label_movie`, `action_movie`, `description_movie`, `untitled_movie`, its tile and CSS
   class), because `video` is the Video viewer's kind; a design tab holding a video
@@ -2848,7 +2851,7 @@ first`, `the installed app on a metered connection prefetches the editor used be
 ## New links
 
 `https://gladoffice.com/new/<type>` opens a new, unsaved document of one kind. The
-types are the Home cards; an alias is another way to write a type, matched
+types are the Home cards and the Subtitle editor; an alias is another way to write a type, matched
 case-insensitively (`/new/DOCX` is `/new/docx`):
 
 | Type     | Opens       | Aliases                                                |
@@ -2918,17 +2921,17 @@ offline too` (`apps/web/tests/service-worker-cache.test.ts`), `the manifest has 
   (`apps/web/tests/manifest.test.ts`); acceptance (`e2e/web/new-links.spec.ts`): `/new/doc
 opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
   `/new/md saves as .md`, `/new/music opens a new song`, `an unknown /new type opens Home`,
-  `/new opens Home`, `a viewer's new link without a click opens the Other viewers page`.
+  `/new opens Home`, `a viewer's new link without a click opens the Other viewers/editors page`.
 
 ## Batch convert page (owner, 2026-11-16, Alpha)
 
-- **Home card.** The last create card, after Other viewers: **Batch convert** (`label_convert`,
+- **Home card.** The last create card, after Other viewers/editors: **Batch convert** (`label_convert`,
   `description_convert` "Convert many files at once: documents, sheets, images, sound and
   more"), a link to `#/convert`. Its colour is the **logo's red and blue, split
   diagonally**, and its icon two arcs that convert back and forth (owner, 2026-11-17; Kind
   colours below). No format
   bubbles, no template count; Hide and Move like the other cards; a layout saved before it
-  existed gets it after Other viewers. Other viewers and Batch convert are the two **page
+  existed gets it after Other viewers/editors. Other viewers/editors and Batch convert are the two **page
   cards**: each is one entry of `homePageCards` in `apps/web/src/shell-registry.ts` (`id`,
   `route`, `icon`), which Home, its hidden-items list, the layout's card list
   (`home-layout.ts`) and the command palette read; nothing else names them one by one.
@@ -2957,10 +2960,10 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
   exact-path matching), the deploy check and the service worker's offline navigation do the
   same (`apps/web/STATIC-HOSTING.md`).
 - **Other viewers page.** Its Batch convert images button is gone (viewers.md, Shell).
-- Tests: `Home ends with Other viewers and Batch convert, both page cards from the
+- Tests: `Home ends with Other viewers/editors and Batch convert, both page cards from the
 registry` (`apps/web/tests/components/home.test.ts`), `the page cards are registry
 entries` (`apps/web/tests/shell-registry.test.ts`), `a layout saved before Batch convert
-gets it after Other viewers` (`apps/web/tests/home-layout.test.ts`), `the command palette
+gets it after Other viewers/editors` (`apps/web/tests/home-layout.test.ts`), `the command palette
 offers Batch convert` (`apps/web/tests/components/command-palette.test.ts`), `the convert
 route reads to and from from the hash or the search` (`apps/web/tests/convert-route.test.ts`),
   `/convert and /viewers redirect to their hash routes with the query, /convert/ files do
@@ -5421,7 +5424,7 @@ Sheets insert a link; Design, Slides, Website & App and Video open their command
 command-search.md, which replaced the design editor's own Commands palette on 2026-11-20):
 the editor's meaning wins, as
 in the desktop suites, and the palette opens from any editor that leaves the key
-unused. It offers: a new document for each of Home's create cards, in Home's order, with the
+unused. It offers: a new document for each of Home's create cards and for the Subtitle editor, in Home's order, with the
 card's name and action, then Batch convert (Batch convert page, above) (`homeCategories`, `createNew`: New Website opens a blank website as the
 Website & App card does, New Video a blank video; owner decision, 2026-11-14), open file (any, or a PDF), Install
 app (see Install), save and save as (while an editor tab is active), Home, switch tab, theme, language,
@@ -5749,7 +5752,7 @@ The editors per format, the first being the default, are one list,
 | `.svg`                          | SVG (edits it as a drawing), Code & Text, Image (rasterised)  |
 | `.txt`                          | Code & Text, Docs (conversions.md, 8. PDF)                    |
 | `.json`                         | Code & Text, Sheets (a JSON table; conversions.md, 6. Sheets) |
-| `.srt`, `.vtt`                  | Subtitles, Code & Text (subtitles.md, 9)                      |
+| `.srt`, `.vtt`                  | Subtitle editor, Code & Text (subtitles.md, 9)                |
 | `.mp4`, `.webm`, `.mov`, `.m4v` | the Video viewer, Audio (its sound; viewers.md, Video)        |
 
 A HyperFrames composition is not an editor choice: an `.html`/`.htm` file with a

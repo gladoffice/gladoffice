@@ -135,7 +135,10 @@ One catalogue (domain `subtitles`, times in seconds): group `cues` (`setCue`, `a
 `apps/subtitles` (kind `subtitles`), a page editor on the shared File menu, Quick access, menu
 bar and toolbar. `.srt` and `.vtt` open in it, with Code & Text as the other choice of Open
 with; ASS, SSA, SBV, TTML (`.dfxp`) and LRC open in it alone. A new document is
-`Untitled.srt`.
+`Untitled.srt`. Its name is **Subtitle editor**. It has no Home card: it is the first entry of
+Home's Other viewers/editors page, with New Subtitles and Open file (viewers.md, Shell; decision
+2026-12-31). File › New, the New tab menu, the command palette and `#/new/subtitles` make a new
+one too.
 
 - **Cues**: a table (number, start, end, text, characters a second, findings) that draws only the
   rows in view. Several cues can be selected. The selected cue's start, end, length and text are

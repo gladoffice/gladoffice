@@ -115,7 +115,7 @@
     },
   )
 
-  // A page card's page, Other viewers or Batch convert, loads the first time it opens
+  // A page card's page, Other viewers/editors or Batch convert, loads the first time it opens
   // (docs/spec/viewers.md, Shell; shell.md, Batch convert page).
   const pageLoaders: Record<HomePageId, () => Promise<{ default: unknown }>> = {
     viewers: () => import('./components/ViewersPage.svelte'),

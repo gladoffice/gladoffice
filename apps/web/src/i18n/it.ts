@@ -73,8 +73,6 @@ export default {
   untitled_audio: 'Audio senza titolo',
   label_subtitles: 'Sottotitoli',
   action_subtitles: 'Nuovi sottotitoli',
-  description_subtitles:
-    'Modifica, sincronizza, controlla e converti i sottotitoli accanto al loro video',
   untitled_subtitles: 'Sottotitoli senza titolo',
   label_scene3d: '3D',
   action_scene3d: 'Nuova scena 3D',
@@ -110,6 +108,7 @@ export default {
   convertPerType: 'Un formato per tipo',
   convertUseRecipe: 'Usa una ricetta',
   convertPictures: 'Immagini',
+  convertSubtitles: 'Sottotitoli',
   convertQuality: 'Qualità',
   convertResize: 'Ridimensiona',
   convertResizeNone: 'Nessuno',

@@ -72,8 +72,6 @@ export default {
   untitled_audio: 'Аудио без названия',
   label_subtitles: 'Субтитры',
   action_subtitles: 'Новые субтитры',
-  description_subtitles:
-    'Редактирование, синхронизация, проверка и преобразование субтитров рядом с видео',
   untitled_subtitles: 'Субтитры без названия',
   label_scene3d: '3D',
   action_scene3d: 'Новая 3D-сцена',
@@ -109,6 +107,7 @@ export default {
   convertPerType: 'Формат для каждого типа',
   convertUseRecipe: 'По рецепту',
   convertPictures: 'Изображения',
+  convertSubtitles: 'Субтитры',
   convertQuality: 'Качество',
   convertResize: 'Изменить размер',
   convertResizeNone: 'Нет',

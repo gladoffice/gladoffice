@@ -5,7 +5,14 @@
 // speech-input user can say what they see. The test names are the acceptance list in the spec.
 import { expect, test, type Frame, type Page } from '@playwright/test'
 import { homeCardRegistry, type HomeCardEntry } from '../../apps/web/src/shell-registry'
-import { editor, fallbackFileApis, feature3d, featureSvg, featureVideo } from './helpers'
+import {
+  editor,
+  fallbackFileApis,
+  feature3d,
+  featureSvg,
+  featureVideo,
+  newFromHome,
+} from './helpers'
 import { nameMismatches } from './label-in-name-helpers'
 
 test.beforeEach(async ({ page }) => {
@@ -40,8 +47,7 @@ for (const card of cards) {
   test(`${card.id}: each control's accessible name starts with its visible text`, async ({
     page,
   }) => {
-    await page.goto('./')
-    await page.locator(`.create-card.${card.id}`).click()
+    await newFromHome(page, card)
     await editor(page, card.kind)
     // the top bar with its open tab, then the editor's own chrome
     expect(await nameMismatches(page, '.shell-bar')).toEqual([])

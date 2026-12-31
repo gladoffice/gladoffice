@@ -19,6 +19,7 @@ export const enLate = {
   convertPerType: 'A format per type',
   convertUseRecipe: 'Use a recipe',
   convertPictures: 'Images',
+  convertSubtitles: 'Subtitles',
   convertQuality: 'Quality',
   convertResize: 'Resize',
   convertResizeNone: 'None',

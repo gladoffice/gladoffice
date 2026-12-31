@@ -447,9 +447,8 @@ test('home lists the categories in order', async ({ page }) => {
     code: 'Code & Text',
     music: 'Music & Scores',
     audio: 'Audio',
-    subtitles: 'Subtitles',
     scene3d: '3D',
-    viewers: 'Other viewers',
+    viewers: 'Other viewers/editors',
     convert: 'Batch convert',
   }
   // the spec's order (owner, 2026-11-14: Image and SVG before Code & Text)

@@ -144,7 +144,7 @@ function mountViewer(
   it was. A browser shows a file picker only right after a click or key, so a viewer's link
   that arrives without one (typed, pasted, opened from another page or app) shows the
   Other viewers page (`#/viewers`) instead, where the viewer's button asks for the file
-  (test `a viewer's new link without a click opens the Other viewers page`,
+  (test `a viewer's new link without a click opens the Other viewers/editors page`,
   `e2e/web/new-links.spec.ts`). The Video viewer's link is `#/new/player`: `#/new/video`
   makes a new video document ([video.md](video.md), 2).
 - A file that cannot be read gets the tab's failure panel through
@@ -177,14 +177,19 @@ buttons and the toggles say their state` (`packages/viewer-model/tests/actions.t
 ## Shell
 
 - **Home card.** Home keeps one balanced grid of cards (owner decision, 2026-11-11): after
-  Image comes **Audio** (`#/new/audio`, audio.md), then one card **Other viewers** (only
+  Image comes **Audio** (`#/new/audio`, audio.md), then one card **Other viewers/editors** (only
   Batch convert comes after it, shell.md, Batch convert page):
-  the same card shape, icon (`lucide` `eye`) and description ("E-books, archives, fonts,
-  email, calendars, notebooks, video, 3D models and any file as hex"), a link to `#/viewers`. It has no
+  the same card shape, icon (`lucide` `eye`) and description ("Subtitles, e-books, archives,
+  fonts, email, calendars, notebooks, video, 3D models and any file as hex"), a link to `#/viewers`. It has no
   format bubbles, no template count, and Hide and Move like the other cards.
-- **Other viewers page** (`#/viewers`). A shell page like the gallery's route: a heading
-  "Other viewers", a Back to Home link, and a grid of the eleven viewers in the table's
-  order, each a button with its tile, its name and the extensions it opens (lower case,
+- **Other viewers/editors page** (`#/viewers`; decision 2026-12-31, before that "Other
+  viewers"). Most entries are viewers, so an entry that is an editor says so in its name:
+  **Subtitle editor**, and **Hex editor**, which changes its file (`editsFile`). A shell page
+  like the gallery's route: a heading "Other viewers/editors", a Back to Home link, and a grid.
+  First the Subtitle editor (subtitles.md, 9): its tile, name and extensions, and two controls,
+  **New Subtitles** (a link to `#/new/subtitles`) and **Open file**. It is there by
+  `page: 'viewers'` in its `homeCardRegistry` entry, which also keeps it off Home; it is no
+  viewer (`isViewer`). Then the eleven viewers in the table's order, each a button with its tile, its name and the extensions it opens (lower case,
   as on the format bubbles). Choosing one asks for a file with that viewer's extensions
   and opens it in that viewer's tab. The last is the hex viewer (conversions.md,
   Unknown files; owner decision, 2026-11-15): it has no extensions, so its button reads
@@ -225,15 +230,17 @@ Acceptance:
 
 - `each viewer's extensions route to its kind` (`apps/web/tests/file-kind.test.ts`)
 - `an OOXML, EPUB, FBZ or CBZ file is never routed to the archive viewer` (same file)
-- `Home shows Audio and one Other viewers card after Picture` (`apps/web/tests/components/home.test.ts`)
-- `the Other viewers card is a link to the viewers page and has no format bubbles` (same file)
-- `the Other viewers page lists the eleven viewers with their names and extensions`
-  (`apps/web/tests/components/viewers-page.test.ts`)
+- `Home shows SVG Vector, Audio and one Other viewers/editors card after Image` (`apps/web/tests/components/home.test.ts`)
+- `the Other viewers/editors card is a link to the viewers page and has no format bubbles` (same file)
+- `the Other viewers/editors page lists the Subtitle editor, then the eleven viewers, with their
+names and extensions` (`apps/web/tests/components/viewers-page.test.ts`)
+- `the Subtitle editor on the page starts new subtitles and opens a file` (same file)
 - `choosing a viewer asks for a file of its formats and opens it in that viewer` (same file)
 - `choosing Hex asks for any file and opens it as hex whatever its type`
   (`apps/web/tests/workspace-viewers.test.ts`)
 - `a viewer's Save As keeps the tab on the original file` (`apps/web/tests/workspace-viewers.test.ts`)
-- E2E (`e2e/web/viewers.spec.ts`): `Home's Other viewers card opens the viewers page`,
+- E2E (`e2e/web/viewers.spec.ts`): `Home's Other viewers/editors card opens the viewers page`,
+  `the viewers page starts new subtitles and opens a subtitle file`,
   `a dropped zip opens in the Archive viewer without the viewers page`,
   `a viewer's File menu converts through Save As`.
 

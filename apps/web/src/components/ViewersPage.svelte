@@ -1,15 +1,24 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
-  // The Other viewers page (docs/spec/viewers.md, Shell): loaded the first time it opens,
-  // shown in Home's place. Choosing a viewer asks for a file of its formats.
+  // The Other viewers/editors page (docs/spec/viewers.md, Shell): loaded the first time it
+  // opens, shown in Home's place. Choosing a viewer asks for a file of its formats; an editor
+  // starts a new document too.
   import { plainClick } from '@gladoffice/ui/plain-click'
-  import { editors, pageViewers } from '../file-kind'
+  import type { EditorKind } from '@gladoffice/platform'
+  import { editors, homeCategories, pageViewers } from '../file-kind'
   import { fileTile } from '../icons'
   import { t } from '../i18n/runtime.svelte'
   import '../i18n/en-late'
+  import { createNew } from '../lib/new-link.svelte'
   import { ui } from '../lib/ui.svelte'
   import { activate, openFilesIn } from '../lib/workspace.svelte'
+  import { newCardRoute } from '../new-links'
+  import { homeCardRegistry } from '../shell-registry'
+
+  const pageEditors = homeCategories.filter(({ id }) =>
+    homeCardRegistry.some((card) => card.id === id && 'page' in card),
+  )
 
   function home(event: MouseEvent): void {
     if (!plainClick(event)) return
@@ -19,22 +28,45 @@
   }
 </script>
 
+{#snippet about(kind: EditorKind)}
+  {@const extensions = editors[kind].extensions}
+  <span class="viewer-tile">{@html trustedHtml(fileTile(kind))}</span>
+  <span class="viewer-name" id="viewer-name-{kind}">{t(`label_${kind}`)}</span>
+  <!-- the hex viewer has no formats of its own: it opens any file -->
+  <span class="viewer-formats"
+    >{extensions.length
+      ? extensions.map((extension) => `.${extension}`).join(' ')
+      : t('viewersOpenAsHex')}</span
+  >
+{/snippet}
+
 <div class="viewers-panel">
   <section class="viewers-page" aria-labelledby="viewers-page-title">
     <a class="viewers-back" href="#/home" onclick={home}>{t('backToHome')}</a>
     <h1 id="viewers-page-title">{t('label_viewers')}</h1>
     <div class="viewers-grid">
+      {#each pageEditors as category (category.id)}
+        {@const { id, kind } = category}
+        <div class="viewer-choice {kind}" role="group" aria-labelledby="viewer-name-{kind}">
+          {@render about(kind)}
+          <span class="viewer-actions">
+            <a
+              href={newCardRoute(id)}
+              data-command="home.new.{id}"
+              data-opens-document
+              onclick={(event) => {
+                if (!plainClick(event)) return
+                event.preventDefault()
+                createNew(category)
+              }}>{t(`action_${id}`)}</a
+            >
+            <button type="button" onclick={() => void openFilesIn(kind)}>{t('openFile')}</button>
+          </span>
+        </div>
+      {/each}
       {#each pageViewers as kind (kind)}
-        {@const extensions = editors[kind].extensions}
         <button type="button" class="viewer-choice {kind}" onclick={() => void openFilesIn(kind)}>
-          <span class="viewer-tile">{@html trustedHtml(fileTile(kind))}</span>
-          <span class="viewer-name">{t(`label_${kind}`)}</span>
-          <!-- the hex viewer has no formats of its own: it opens any file -->
-          <span class="viewer-formats"
-            >{extensions.length
-              ? extensions.map((extension) => `.${extension}`).join(' ')
-              : t('viewersOpenAsHex')}</span
-          >
+          {@render about(kind)}
         </button>
       {/each}
     </div>
@@ -84,9 +116,11 @@
     color: var(--text);
     font: inherit;
     text-align: start;
+  }
+  button.viewer-choice {
     cursor: pointer;
   }
-  .viewer-choice:hover {
+  button.viewer-choice:hover {
     border-color: var(--border-hover);
     background: var(--bg-hover-subtle);
   }
@@ -107,5 +141,27 @@
     color: var(--text-secondary);
     font-size: 12px;
     overflow-wrap: anywhere;
+  }
+  .viewer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .viewer-actions > * {
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 12px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .viewer-actions > :hover {
+    border-color: var(--border-hover);
+    background: var(--bg-hover-subtle);
   }
 </style>

@@ -367,8 +367,8 @@ One line each; the details are in the spec named, and the open questions are in
   editors. Design, Website & App, Video and Slides are `packages/artboard` with its templates in
   `packages/templates`; Image is `packages/image-editor`. The viewers are `packages/viewer-*`.
 - **Home categories, in order:** Document, Spreadsheet, Presentation, Design, Website & App,
-  Video, PDF, Image, SVG Vector, Code & Text, Music & Scores, Audio, Subtitles, then Other
-  viewers and Batch convert.
+  Video, PDF, Image, SVG Vector, Code & Text, Music & Scores, Audio, 3D, then Other
+  viewers/editors (with the Subtitle editor) and Batch convert.
 - **Storage model.** Every editor works on files.
   - Design, Website & App and Slides documents are saved as `.glad` (an artboard JSON
     project) or exported.

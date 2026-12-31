@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The viewers in the shell (docs/spec/viewers.md, Shell): Home's Other viewers card, a file
+// The viewers in the shell (docs/spec/viewers.md, Shell): Home's Other viewers/editors card, a file
 // routed straight to its viewer, and a viewer's File menu converting through Save As.
 import { gzipSync, zipSync } from 'fflate'
 import { expect, test } from '@playwright/test'
@@ -14,14 +14,14 @@ const notes = zipSync({
   'notes/todo.md': new TextEncoder().encode('# Todo\n'),
 })
 
-test("Home's Other viewers card opens the viewers page", async ({ page }) => {
+test("Home's Other viewers/editors card opens the viewers page", async ({ page }) => {
   await page.goto('./')
   await page.locator('.create-card.viewers').click()
   await expect(page).toHaveURL(/#\/viewers$/)
-  const heading = page.getByRole('heading', { name: 'Other viewers' })
+  const heading = page.getByRole('heading', { name: 'Other viewers/editors' })
   await expect(heading).toBeVisible()
-  await expect(page.locator('.viewer-choice')).toHaveCount(11)
-  await expect(page.locator('.viewer-choice').first()).toContainText('.epub')
+  await expect(page.locator('.viewer-choice')).toHaveCount(12)
+  await expect(page.locator('.viewer-choice').first()).toContainText('.srt')
   // choosing a viewer asks for a file of its formats; cancelling leaves the page
   const chooser = page.waitForEvent('filechooser')
   await page.getByRole('button', { name: /^Archive/ }).click()
@@ -34,12 +34,30 @@ test("Home's Other viewers card opens the viewers page", async ({ page }) => {
   await expect(heading).toBeVisible()
 })
 
+test('the viewers page starts new subtitles and opens a subtitle file', async ({ page }) => {
+  await page.goto('./#/viewers')
+  const entry = page.getByRole('group', { name: 'Subtitle editor' })
+  const chooser = page.waitForEvent('filechooser')
+  await entry.getByRole('button', { name: 'Open file' }).click()
+  const picker = await chooser
+  expect(await picker.element().getAttribute('accept')).toContain('.srt')
+  await picker.setFiles({
+    name: 'film.srt',
+    mimeType: 'application/x-subrip',
+    buffer: Buffer.from('1\n00:00:01,000 --> 00:00:02,000\nHello\n'),
+  })
+  await expect(await editor(page, 'subtitles')).toContainText('Hello')
+  await page.goto('./#/viewers')
+  await entry.getByRole('link', { name: 'New Subtitles' }).click()
+  await expect(page.locator('.tab.subtitles')).toHaveCount(2)
+})
+
 test('a dropped zip opens in the Archive viewer without the viewers page', async ({ page }) => {
   await page.goto('./')
   await dropFile(page, 'notes.zip', Buffer.from(notes), 'application/zip')
   const root = await editor(page, 'archive')
   await expect(root).toContainText('readme.txt')
-  await expect(page.getByRole('heading', { name: 'Other viewers' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Other viewers/editors' })).toHaveCount(0)
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('notes.zip')
 })
 

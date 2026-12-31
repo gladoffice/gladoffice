@@ -73,8 +73,6 @@ export default {
   untitled_audio: 'बिना शीर्षक का ऑडियो',
   label_subtitles: 'उपशीर्षक',
   action_subtitles: 'नए उपशीर्षक',
-  description_subtitles:
-    'उपशीर्षकों को उनके वीडियो के साथ संपादित करें, उनका समय तय करें, जाँचें और कन्वर्ट करें',
   untitled_subtitles: 'बिना शीर्षक के उपशीर्षक',
   label_scene3d: '3D',
   action_scene3d: 'नया 3D दृश्य',
@@ -109,6 +107,7 @@ export default {
   convertPerType: 'हर प्रकार के लिए एक फ़ॉर्मैट',
   convertUseRecipe: 'रेसिपी अपनाएँ',
   convertPictures: 'इमेज',
+  convertSubtitles: 'उपशीर्षक',
   convertQuality: 'गुणवत्ता',
   convertResize: 'आकार बदलें',
   convertResizeNone: 'कोई नहीं',
