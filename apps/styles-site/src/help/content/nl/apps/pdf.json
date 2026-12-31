@@ -62,12 +62,12 @@
     {
       "glyph": "shield-check",
       "title": "Beveiligen, gevoelige inhoud verwijderen en digitaal ondertekenen",
-      "text": "Stel een wachtwoord in of verwijder het, verwijder gevoelige tekst of gebieden definitief en wis verborgen metagegevens voordat je het bestand deelt. Onderteken of certificeer het bestand met een digitale ID uit een `.p12`-bestand of maak er zelf een. Je kunt ook bestaande handtekeningen controleren."
+      "text": "Stel een wachtwoord in of verwijder het, verwijder gevoelige tekst of gebieden definitief en wis metagegevens voordat je het bestand deelt. **Verborgen gegevens verwijderen** somt opmerkingen, bijlagen, formuliergegevens, scripts en al het andere op dat niet op de pagina’s wordt getekend, en herschrijft het bestand zonder dat; formuliervelden worden gewone pagina-inhoud, terwijl opmerkingen verdwijnen met alles wat ze tekenen, zoals tekstvakken, stempels en inkt. Onderteken of certificeer het bestand met een digitale ID uit een `.p12`-bestand of maak er zelf een. Je kunt ook bestaande handtekeningen controleren."
     },
     {
       "glyph": "minimize-2",
       "title": "Comprimeren en in batches verwerken",
-      "text": "**Comprimeren** verlaagt de resolutie van afbeeldingen naar 300, 150 of 96 dpi en kan metagegevens verwijderen of formulieren plat maken. **Batch** draait, comprimeert of maakt meerdere PDF's tegelijk plat en kan watermerken of Bates-nummers toevoegen. Je krijgt een ZIP met een rapport; de originele bestanden veranderen niet."
+      "text": "**Comprimeren** verlaagt de resolutie van afbeeldingen naar 300, 150 of 96 dpi en kan metagegevens verwijderen of formulieren plat maken. **Batch** draait, comprimeert of maakt meerdere PDF's tegelijk plat en kan watermerken of Bates-nummers toevoegen. Je krijgt een ZIP met een rapport; de originele bestanden veranderen niet. Om je logo op veel PDF’s te zetten, of tekstherkenning met andere stappen te combineren, gebruik je een recept in Bulkconversie ([Aan de slag](guides/getting-started))."
     },
     {
       "glyph": "bookmark",
@@ -78,6 +78,21 @@
       "glyph": "image-down",
       "title": "Converteren en extraheren",
       "text": "Via het tabblad **Converteren** sla je de PDF op als Word, Excel, PowerPoint, afbeeldingen of tekst zonder opmaak. **Afbeeldingen extraheren** slaat alle afbeeldingen op behalve kleine pictogrammen en duplicaten. **Tekst extraheren** kopieert of bewaart alle tekst. Klik met het selectiehulpmiddel met rechts op een afbeelding om die apart te kopiëren of op te slaan."
+    },
+    {
+      "glyph": "eye",
+      "title": "Een PDF toegankelijk maken",
+      "text": "**Documenteigenschappen** toont wat een schermlezer zou missen: geen titel of taal, geen tags, gescande pagina’s zonder tekst, formuliervelden zonder knopinfo of tabvolgorde, en afbeeldingen zonder alternatieve tekst. Schrijf daar de alternatieve tekst naast elke afbeelding, markeer die als decoratief of stel de tabvolgorde in. Het is geen controle op de PDF/UA-norm."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI-assistent",
+      "text": "Met je eigen AI-aanbieder verbonden kan de assistent vragen over de geopende PDF beantwoorden, de formulieren invullen en de pagina’s bewerken. Met **Annoteren voor AI** teken je markeringen en schrijf je notities op een pagina om te laten zien wat je bedoelt. Een PDF die kopiëren verbiedt, geeft de assistent geen enkele tekst."
+    },
+    {
+      "glyph": "languages",
+      "title": "Een hele PDF vertalen",
+      "text": "Met je eigen AI-aanbieder verbonden schrijft Controleren › **Document vertalen…** de tekst in een andere taal op dezelfde plaatsen, in een nieuwe kopie of in het geopende bestand. Het dialoogvenster somt op wat het moest laten zoals het was. De tekst gaat naar je aanbieder."
     }
   ],
   "sections": [
@@ -91,7 +106,7 @@
     {
       "h2": "Opslaan en exporteren",
       "paragraphs": [
-        "**Naar Word** en **Naar PowerPoint** voeren eerst tekstherkenning uit op een tijdelijke kopie van elke pagina met een afbeelding maar zonder tekst, in de interfacetaal en het Engels op 300 dpi. De herkende woorden vervangen in het nieuwe bestand de afbeeldingen en tekeningen op die pagina; je PDF verandert niet. **Naar Excel** behoudt gescande pagina's zoals ze zijn.",
+        "**Naar Word** en **Naar PowerPoint** voeren eerst tekstherkenning uit op een tijdelijke kopie van elke pagina met een afbeelding maar zonder tekst, in de interfacetaal en het Engels op 300 dpi. Een pagina die alleen een foto is, blijft een afbeelding. De herkende woorden vervangen in het nieuwe bestand de afbeeldingen en tekeningen op die pagina; je PDF verandert niet. **Naar Excel** behoudt gescande pagina's zoals ze zijn.",
         "Bij het converteren zijn de lettertypen op je apparaat niet toegankelijk. Daarom verwijst het nieuwe bestand naar gangbare lettertypen van Windows en Mac. De regels kunnen elders afbreken."
       ]
     },
@@ -116,6 +131,9 @@
         },
         {
           "text": "Een HTML-bestand van meer dan 5 MB kan niet worden omgezet in PDF."
+        },
+        {
+          "text": "**Verborgen gegevens verwijderen** weigert een ondertekende PDF en een PDF met weglakkingen die je niet hebt toegepast, en staat uit bij een beveiligde. Tekst die onder een afbeelding verborgen zit, weggesneden delen van afbeeldingen en tekst uit tekstherkenning blijven in het bestand."
         }
       ]
     }

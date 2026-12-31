@@ -37,22 +37,22 @@
     {
       "glyph": "pen-tool",
       "title": "Pen, laser en leeg scherm",
-      "text": "Teken tijdens de voorstelling met de pen op een dia, wijs aan met de laserpointer of maak het scherm leeg met B of W. Je kunt ook tijdsinstellingen oefenen en aangepaste diavoorstellingen maken."
+      "text": "Teken tijdens de voorstelling met de pen of de markeerstift op een dia, wijs aan met de laserpointer of maak het scherm leeg met B of W. Aan het einde vraagt de app of je je inkt op de dia's wilt bewaren. Je kunt ook tijdsinstellingen oefenen en aangepaste diavoorstellingen maken."
     },
     {
       "glyph": "sparkles",
       "title": "Animaties, overgangen en Morf",
-      "text": "Voeg begin-, nadruk-, eind- en bewegingspadanimaties toe, paginaovergangen en Morf, dat overeenkomstige objecten van de ene dia naar de volgende verplaatst."
+      "text": "Voeg begin-, nadruk-, eind- en bewegingspadanimaties toe, paginaovergangen en Morf, dat overeenkomstige objecten van de ene dia naar de volgende verplaatst. Zet **Tijdlijn** in het paneel Animeren aan om een dia in plaats daarvan op een klok te timen: de voorstelling speelt tot elk pauzepunt en wacht daar op je klik."
     },
     {
       "glyph": "table",
       "title": "Tabellen, grafieken, SmartArt en vergelijkingen",
-      "text": "Voeg tabellen en grafieken in, SmartArt-diagrammen zoals Eenvoudig proces en Organigram en vergelijkingen getypt in LaTeX."
+      "text": "Voeg tabellen en grafieken in, SmartArt-diagrammen zoals Eenvoudig proces en Organigram, mindmaps, stroomdiagrammen en vergelijkingen getypt in LaTeX. Met de knop **Infographic maken** van een geselecteerde tabel komen er zonder AI een grafiek, grote cijfers, een tijdlijn of kaarten voor in de plaats. Een mindmap of stroomdiagram kan ook uit Mermaid-tekst komen, geplakt in het **Overzicht…** ervan."
     },
     {
       "glyph": "layout-template",
       "title": "Diamodel en indelingen",
-      "text": "Met de knop **Diamodel** in de statusbalk open je het model en zijn indelingen in plaats van de dia's. Als je het sluit, volgen de dia's de indeling van het model. Opslaan als sjabloon bewaart de vormgeving van de presentatie in Mijn sjablonen."
+      "text": "Met de knop **Diamodel** in de statusbalk open je het model en zijn indelingen in plaats van de dia's. Als je het sluit, volgen de dia's de indeling van het model. Opslaan als sjabloon bewaart de vormgeving van de presentatie in Mijn sjablonen. In een presentatie die van een sjabloon is gemaakt, begint het menu **Indeling** met **Voorgesteld**: tot vier pagina's van het sjabloon die ruimte hebben voor alles op de dia, getoond met je eigen inhoud."
     },
     {
       "glyph": "film",
@@ -75,6 +75,11 @@
       "text": "Plaats opmerkingen op dia's en zoek of vervang tekst in de hele presentatie. In de werkbalk van een afbeelding staat **Achtergrond verwijderen**, waarvan Met één klik verwijderen het onderwerp vindt met U²-Net, een AI-model dat op je apparaat draait (ongeveer 5 of 7 MB, eenmalig gedownload van de eigen site van GladOffice), en **Afbeelding bewerken**, dat de [app Afbeelding](apps/image) over de dia opent."
     },
     {
+      "glyph": "images",
+      "title": "Dia’s van je foto’s",
+      "text": "Kies **Foto’s naar pagina’s…** in het paneel Uploads en kies je foto's. Ze worden dia's in de volgorde waarin je ze gaf, elke foto zo groot als hij past, met kleuren uit de foto's erachter. Er wordt niets ergens heen gestuurd."
+    },
+    {
       "glyph": "shield-check",
       "title": "Verborgen gegevens controleren en verwijderen",
       "text": "**Bestand › Document controleren…** laat zien wat het PowerPoint-bestand behalve dia’s bevat: de auteur en andere eigenschappen, opmerkingen, verborgen dia’s, sprekersnotities, aangepaste XML en locatiegegevens in foto’s. Vink aan wat je wilt verwijderen en klik op Verwijderen voordat je de presentatie verstuurt. Een verborgen dia wordt alleen verwijderd als je die aanvinkt."
@@ -83,6 +88,26 @@
       "glyph": "image-off",
       "title": "Gekoppelde afbeeldingen blijven ongeladen",
       "text": "Bij het openen van een presentatie wordt niets van een andere site geladen, zelfs geen afbeeldingen of video's waarnaar alleen wordt verwezen."
+    },
+    {
+      "glyph": "mic",
+      "title": "Je praatje opnemen",
+      "text": "Presenteren › **Opnemen…** neemt je stem op terwijl je presenteert, en je camerabeeld als je **Camera** aanvinkt. De opname wordt in de presentatie bewaard: speel haar af, neem één dia opnieuw op, exporteer haar als video of open haar als video om die te bewerken. Opgeslagen als `.pptx` wordt het de eigen gesproken tekst van PowerPoint met de diatimings."
+    },
+    {
+      "glyph": "monitor-smartphone",
+      "title": "Telefoonbediening",
+      "text": "In de desktopapp toont **Telefoonbediening** in de presentatorweergave een QR-code. Een telefoon in hetzelfde netwerk bladert dan door de dia's, toont de dia en je notities en wijst met je vinger als laser. De verbinding is niet versleuteld: iedereen die het netwerk kan meekijken, kan de dia's en notities zien, dus gebruik er een dat je vertrouwt."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Ontwerp en toegankelijkheid controleren",
+      "text": "**Bestand › Ontwerp controleren** somt op: tekst die niet past, zwak contrast, ongelijke tussenruimten en lege afbeeldingskaders; veel bevindingen hebben een knop **Los op**. **Bestand › Toegankelijkheid controleren** zoekt naar dia's zonder titel, afbeeldingen zonder alternatieve tekst en tekst die in de verkeerde volgorde wordt voorgelezen. Klik op een bevinding om erheen te gaan."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI-assistent en vertalen",
+      "text": "Met je eigen AI-aanbieder verbonden stelt de assistent dia's op en bewerkt hij ze, en **Document vertalen…** maakt een kopie van de presentatie in een andere taal, met haar indeling, notities en grafieken. **Afbeelding genereren…** in het paneel Elementen vraagt OpenAI, Google Gemini of OpenRouter om een afbeelding; die aanbieder ontvangt je beschrijving en rekent ervoor."
     }
   ],
   "sections": [
@@ -98,7 +123,10 @@
       "paragraphs": [
         "Een nieuwe presentatie wordt opgeslagen als `.glad`, het GladOffice-formaat dat alles bewaart wat de editor kan. Een vanuit PowerPoint geopende presentatie bewaart als PowerPoint. Je kunt altijd het andere formaat exporteren: PowerPoint via Bestand › Ontwerp exporteren of **Projectbestand** voor `.glad`.",
         "Sommige functies bestaan alleen in `.glad`: bijvoorbeeld andere letterdiktes dan normaal en vet en de schrijfmachine-animatie, die in PowerPoint een veeganimatie wordt. De export meldt hoeveel elementen niet konden worden geschreven.",
-        "Een MP4-export krijgt AAC-audio, ook in browsers zonder eigen AAC-encoder, zoals Firefox."
+        "Een MP4-export krijgt AAC-audio, ook in browsers zonder eigen AAC-encoder, zoals Firefox.",
+        "Als je een kopie opslaat of een presentatie exporteert waarvan deze computer de lettertypen niet heeft, noemt een melding ze en de vergelijkbare lettertypen waarin ze worden weergegeven. Het bestand houdt de oorspronkelijke lettertypenamen.",
+        "Sommige animaties kunnen in PowerPoint niet met klikken worden uitgevoerd, bijvoorbeeld een die over een pauzepunt doorloopt. De export noemt die dia's en biedt ze aan **Als videoclips**: ze zien er goed uit, maar niets erop kan in PowerPoint worden bewerkt.",
+        "Een afbeelding met **Levende foto** gaat als herhalende video die met zijn dia start in een PowerPoint-export. Het blijft een stilstaande foto als ze gedraaid, doorzichtig, afgerond of gemaskeerd is of effecten heeft, als de browser geen H.264-video kan encoderen en als je opslaat op een PowerPoint-bestand dat je hebt geopend."
       ]
     }
   ],

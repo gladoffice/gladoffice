@@ -32,7 +32,7 @@
     {
       "glyph": "table",
       "title": "Tabellen en draaitabellen",
-      "text": "Maak een bereik op als Excel-tabel, maak een draaitabel of draaigrafiek uit de selectie en filter die met slicers en tijdlijnen."
+      "text": "Maak een bereik op als Excel-tabel, maak een draaitabel of draaigrafiek uit de selectie en filter die met slicers en tijdlijnen. Vernieuwen haalt nieuwe rijen en leden op en tekent de draaigrafieken opnieuw; voordat je een kolom verwijdert die een draaitabel gebruikt, vraagt de app het."
     },
     {
       "glyph": "paintbrush",
@@ -72,17 +72,27 @@
     {
       "glyph": "image-minus",
       "title": "Afbeeldingen invoegen en achtergronden verwijderen",
-      "text": "Voeg afbeeldingen, pictogrammen, selectievakjes, tekstvakken, links, vergelijkingen en symbolen in. Klik met rechts op een afbeelding en kies **Achtergrond verwijderen**: **Met één klik verwijderen** vindt het onderwerp met U²-Net, een AI-model dat op je apparaat draait, of **Op kleur** verwijdert een gekozen kleur. Hiervoor wordt eenmalig ongeveer 5 of 7 MB van de eigen site van GladOffice gedownload; daarna werkt het offline. **Afbeelding bewerken** opent de afbeelding in de [app Afbeelding](apps/image)."
+      "text": "Voeg afbeeldingen, pictogrammen, selectievakjes, tekstvakken, links, vergelijkingen en symbolen in. **In cel plaatsen** zet een afbeelding in de cel zelf, **Over cellen plaatsen** legt haar op het werkblad. Klik met rechts op een afbeelding en kies **Achtergrond verwijderen**: **Met één klik verwijderen** vindt het onderwerp met U²-Net, een AI-model dat op je apparaat draait, of **Op kleur** verwijdert een gekozen kleur. Hiervoor wordt eenmalig ongeveer 5 of 7 MB van de eigen site van GladOffice gedownload; daarna werkt het offline. **Afbeelding bewerken** opent de afbeelding in de [app Afbeelding](apps/image)."
     },
     {
       "glyph": "sparkles",
       "title": "AI-assistent",
-      "text": "Nadat je de sleutel van je eigen AI-aanbieder hebt toegevoegd, open je met de AI-knop in de bovenbalk de assistent. Daar vind je AI-controle en AI-analyse. Vertalen staat op het tabblad Controleren. De assistent of een agent die je via MCP of de opdrachtregel koppelt, kan ook het schaalinterval van een grafiekas instellen, een reeks naar een secundaire as verplaatsen of een lineaire trendlijn toevoegen."
+      "text": "Nadat je de sleutel van je eigen AI-aanbieder hebt toegevoegd, open je met de AI-knop in de bovenbalk de assistent. Daar vind je AI-controle en AI-analyse. Vertalen staat op het tabblad Controleren, voor de selectie of, met **Document vertalen…**, voor de hele werkmap. Teksten waarmee een formule, filter of vervolgkeuzelijst vergelijkt, blijven zoals ze zijn en worden genoemd. De assistent of een agent die je via MCP of de opdrachtregel koppelt, kan ook het schaalinterval van een grafiekas instellen, een reeks naar een secundaire as verplaatsen of een lineaire trendlijn toevoegen."
     },
     {
       "glyph": "image-off",
       "title": "Afbeeldingen van andere sites",
       "text": "Een `IMAGE()`-formule die naar een andere website verwijst toont een tijdelijke aanduiding. Een werkmap laat de app nooit iets van een andere site laden."
+    },
+    {
+      "glyph": "clapperboard",
+      "title": "Van een tabel een grafiekvideo maken",
+      "text": "Selecteer een tabel met zijn koppen en kies Invoegen › Grafieken › **Grafiekvideo**: een balkenrace, groeiende kolommen, een getekende lijn of een ring. Stel de stijl, de titel, de lengte en liggend of staand in, en de film opent in de [app Video](apps/movie), waar je die kunt bewerken. Er blijft geen koppeling met de werkmap: als de getallen veranderen, tekent **Eerdere grafiekvideo bijwerken…** hem opnieuw en behoudt wat je eraan hebt toegevoegd."
+    },
+    {
+      "glyph": "eye",
+      "title": "Toegankelijkheid controleren",
+      "text": "Controleren › **Toegankelijkheid controleren** vindt afbeeldingen en grafieken zonder alternatieve tekst, werkbladen die nog Blad1 heten, tabellen zonder veldnamenrij en samengevoegde cellen in een koptekstrij. Je kunt de alternatieve tekst in hetzelfde paneel schrijven."
     }
   ],
   "sections": [
@@ -98,13 +108,19 @@
       "h2": "Beperkingen",
       "list": [
         {
-          "text": "Een `.xlsb`-bestand opent als nieuwe `.xlsx`-kopie met alleen waarden, formules en datumnotaties. Andere opmaak gaat niet mee."
+          "text": "Een `.xlsb`-bestand opent als nieuwe `.xlsx`-kopie met de waarden, formules, getalnotaties, namen en verborgen werkbladen. Lettertypen, opvullingen, randen en grafieken gaan niet mee."
         },
         {
-          "text": "Als de documentconverter niet kan draaien, opent een `.xls`- of `.ods`-bestand als een nieuwe `.xlsx`-kopie met de waarden en datumnotaties. Een `.ods` behoudt zijn formules. De meeste formules in een `.xls` worden vervangen door hun waarden."
+          "text": "Als de documentconverter niet kan draaien, opent een `.xls`- of `.ods`-bestand als een nieuwe `.xlsx`-kopie met de waarden, datumnotaties, namen en verborgen werkbladen. Een `.ods` behoudt zijn formules. De meeste formules in een `.xls` worden vervangen door hun waarden."
         },
         {
           "text": "Afdrukken en PDF exporteren verwerken maximaal 50,000 cellen tegelijk; stel voor grotere werkbladen een Afdrukbereik in."
+        },
+        {
+          "text": "Een tekstbestand van meer dan 250.000 cellen bewaart je getypte waarden en ingevoegde of verwijderde rijen en kolommen. Na een formule, een doorgevoerd bereik of verplaatste cellen sla je het op als `.xlsx`."
+        },
+        {
+          "text": "Rijen invoegen, verwijderen of sorteren kan niet worden opgeslagen in een werkblad waarvan de gegevens uitgepakt groter zijn dan 64 MiB. De app zegt dat en laat het bestand zoals het was."
         }
       ]
     }

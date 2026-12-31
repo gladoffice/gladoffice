@@ -24,7 +24,7 @@
     {
       "glyph": "download",
       "title": "PDF, afbeeldingen, webpagina's en e-books exporteren",
-      "text": "Bestand › PDF exporteren maakt een PDF met selecteerbare tekst en een bladwijzer voor elke kop. Pagina's exporteren als afbeeldingen… maakt een PNG per pagina. Bestand › Exporteren maakt een HTML-pagina, een map met een website of een EPUB-boek."
+      "text": "Bestand › PDF exporteren maakt een PDF met selecteerbare tekst, een bladwijzer voor elke kop en de tags, taal en alternatieve tekst die een schermlezer nodig heeft. Pagina's exporteren als afbeeldingen… maakt een PNG per pagina. Bestand › Exporteren maakt een HTML-pagina, een map met een website of een EPUB-boek met zijn noten. Bijgehouden wijzigingen worden geschreven alsof je ze had geaccepteerd; opmerkingen blijven buiten de webpagina en het boek."
     },
     {
       "glyph": "message-square-text",
@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Tabellen, afbeeldingen, vormen en vergelijkingen",
-      "text": "Via het tabblad **Invoegen** voeg je tabellen, afbeeldingen, grafieken, vormen, WordArt, tekstvakken, initiaalletters, voorbladen, symbolen, links, bladwijzers en kruisverwijzingen toe. Uit de bibliotheek **SVG-illustraties** voeg je tekeningen of pictogrammen toe. Vergelijkingen typ je in LaTeX. Ze worden weergegeven in Cambria Math als je apparaat dat lettertype heeft, anders in STIX Two Math, een wiskundelettertype dat GladOffice zelf levert."
+      "text": "Via het tabblad **Invoegen** voeg je tabellen, afbeeldingen, grafieken, SmartArt-diagrammen, mindmaps, stroomdiagrammen, vormen, WordArt, tekstvakken, initiaalletters, voorbladen, symbolen, links, bladwijzers en kruisverwijzingen toe. Uit de bibliotheek **SVG-illustraties** voeg je tekeningen of pictogrammen toe. Vergelijkingen typ je in LaTeX. Ze worden weergegeven in Cambria Math als je apparaat dat lettertype heeft, anders in STIX Two Math, een wiskundelettertype dat GladOffice zelf levert. **Overzicht…** van een mindmap of stroomdiagram accepteert Mermaid-tekst, en **Kopiëren als Mermaid** geeft je daar het diagram in die vorm."
     },
     {
       "glyph": "image-minus",
@@ -74,7 +74,22 @@
     {
       "glyph": "sparkles",
       "title": "AI-assistent",
-      "text": "Zodra je de sleutel van je eigen AI-aanbieder toevoegt, verschijnt de assistent. Die kan schrijven, vertalen, opmerkingen oplossen en revisies samenvatten. Zijn bewerkingen kun je net als je eigen werk ongedaan maken. Een agent die je zelf uitvoert, zoals Claude Code of Codex, kan ook aan het geopende document werken via MCP of de opdrachtregel. Achtergrond verwijderen heeft geen van beide nodig: het model is ingebouwd."
+      "text": "Zodra je de sleutel van je eigen AI-aanbieder toevoegt, verschijnt de assistent. Die kan schrijven, vertalen, opmerkingen oplossen en revisies samenvatten. Zijn bewerkingen kun je net als je eigen werk ongedaan maken. Controleren › Vertalen › **Document vertalen…** vertaalt het hele document naar een nieuwe kopie of ter plekke, met behoud van indeling en opmaak en met je eigen termenlijst. Een agent die je zelf uitvoert, zoals Claude Code of Codex, kan ook aan het geopende document werken via MCP of de opdrachtregel. Achtergrond verwijderen heeft geen van beide nodig: het model is ingebouwd."
+    },
+    {
+      "glyph": "contact",
+      "title": "Afdruk samenvoegen",
+      "text": "Schrijf velden zoals `{{name}}` in een brief, of open er een met de eigen samenvoegvelden van Word, en kies **Bestand › Afdruk samenvoegen…**. Plak rijen uit een spreadsheet of open een `.xlsx`-, `.csv`- of `.tsv`-tabel, blader door de records en maak dan één document met alle exemplaren of losse bestanden in een ZIP. **Etiketten** vult een vel adresetiketten vanuit de eerste cel van de tabel."
+    },
+    {
+      "glyph": "mic",
+      "title": "Typen door te spreken",
+      "text": "Start › Spraak › **Dicteren** schrijft wat je zegt achter de cursor, een zinsdeel tegelijk, en stopt na twee minuten stilte. Een spraakmodel draait op je apparaat: het wordt één keer van de eigen site van GladOffice gedownload, en je stem wordt niet verstuurd of opgeslagen."
+    },
+    {
+      "glyph": "eye",
+      "title": "Toegankelijkheid controleren",
+      "text": "Controleren › **Toegankelijkheid controleren** somt op wat lezers die een schermlezer gebruiken of slecht zien in de weg zit: afbeeldingen zonder alternatieve tekst, overgeslagen kopniveaus, tabellen zonder veldnamenrij, zwak contrast, een ontbrekende titel of taal. Selecteer een regel om naar de plek te gaan; waar er één juist antwoord is, voert een knop de wijziging uit."
     }
   ],
   "sections": [
@@ -103,7 +118,8 @@
     {
       "h2": "Beperkingen",
       "paragraphs": [
-        "Een zeer groot document opent in Leesmodus; druk op Esc om te bewerken. In grote documenten wordt tijdens het typen geen spelling gecontroleerd totdat je dit inschakelt onder Controleren › Spelling."
+        "Een zeer groot document opent in Leesmodus; druk op Esc om te bewerken. In grote documenten wordt tijdens het typen geen spelling gecontroleerd totdat je dit inschakelt onder Controleren › Spelling.",
+        "Afdruk samenvoegen verstuurt geen e-mail en heeft geen voorwaarden. Bij een vertaling blijven vergelijkingen, code, vergrendelde inhoudsbesturingselementen en tekst in afbeeldingen in hun eigen taal."
       ]
     }
   ],
