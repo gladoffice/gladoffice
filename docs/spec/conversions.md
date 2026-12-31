@@ -736,8 +736,11 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
   count otherwise (numbering from 5, or i, ii, iii), the PAGE field gets that start and format when
   the same numbering holds on every page that has one, in one place, those are at least 80 % of the
   pages, and no other page number is in the header or footer (2026-12-30; test: `page numbers from another number,
-or i, ii, iii, become a PAGE field that counts as they do`). Otherwise, as when i, ii is followed by
-  1, 2, 3, the line is removed from Word's text; Excel keeps it in its cells (2026-12-22). In a tagged PDF such a line stays when the page's
+or i, ii, iii, become a PAGE field that counts as they do`). Numbers that start anew, as 1, 2, 3 after
+  i, ii, get a new section there with a start of its own (2026-12-31): each part has two numbered pages
+  or more and the same text around the number, and pages without a number before a part's first one
+  belong to it while its count allows. Otherwise the line is removed from Word's text; Excel keeps it
+  in its cells (2026-12-22). In a tagged PDF such a line stays when the page's
   structure tree holds it: Word and others tag what belongs to the text, such as a table's years
   2022, 2023, 2024, and mark a page number as an artifact (2026-12-30; test: `a tagged number
 that counts with the pages stays in the text`). Without tags the two look the same, and

@@ -21,7 +21,12 @@
  */
 import type { PdfChar } from '../ir'
 import { groupIntoLines, isSpaceCode } from './lines'
-import { countingLines, ownNumbering, type PageNumbering } from '../glad/page-numbers'
+import {
+  countingLines,
+  ownNumbering,
+  type NumberingPart,
+  type PageNumbering,
+} from '../glad/page-numbers'
 
 /** a line is header/footer material only within this distance of the page edge */
 const BAND_PT = 96
@@ -147,6 +152,8 @@ export interface FurnitureHf {
   coversFirstPage: boolean
   /** the page numbers when they are not 1, 2, 3 */
   numbering?: PageNumbering
+  /** where they start anew, as 1, 2, 3 after i, ii, iii */
+  laterParts?: NumberingPart[]
 }
 
 export interface FurnitureResult {
@@ -380,7 +387,9 @@ export function detectFurniture(
       )
         continue
       const own = ownNumbering(
-        slot.lines.map((l) => ({ page: l.page, text: lineText(l.chars) })),
+        slot.lines
+          .map((l) => ({ page: l.page, text: lineText(l.chars) }))
+          .sort((a, b) => a.page - b.page),
         HF_PAGE_MARK,
       )
       const shell = own && hfShell(band, slot.lines[0]!, slot.pages.has(0))

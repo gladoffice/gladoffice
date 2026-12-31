@@ -1824,7 +1824,9 @@ export function pagesToSaveBlocks(
   // multi-section docs put w:titlePg on the FIRST section's sectPr (the
   // SaveOptions flag only reaches the trailing one); consumed on first use
   let titlePgPending = hf?.titlePg === true
-  let pageNumbering: Partial<PageNumbering> = furnitureHf.find((s) => s.numbering)?.numbering ?? {}
+  const ownNumbers = furnitureHf.find((s) => s.numbering)
+  let pageNumbering: Partial<PageNumbering> = ownNumbers?.numbering ?? {}
+  let nextNumbering: PageNumbering | undefined
   const numbering = new ListNumbering()
   const blocks: SaveBlock[] = []
   // OOXML forbids table-after-table and a table as the last body element
@@ -1870,7 +1872,8 @@ export function pagesToSaveBlocks(
       sig.pageHeightTwips = curSig.pageHeightTwips
     }
     blocks.push(sectionBreakParagraph(curSig, geo, curStart, titlePgPending, pageNumbering))
-    pageNumbering = { fmt: pageNumbering.fmt }
+    pageNumbering = nextNumbering ?? { fmt: pageNumbering.fmt }
+    nextNumbering = undefined
     // the break paragraph closes the PREVIOUS page; the new page starts after it
     if (atPageStart) {
       const cur = curRange()
@@ -1888,7 +1891,9 @@ export function pagesToSaveBlocks(
 
   for (const page of pages) {
     // a stitched cross-page paragraph flows naturally — no explicit break (P32)
-    needBreak = page.index > 0 && page.flowsFromPrev !== true
+    nextNumbering = ownNumbers?.laterParts?.find((part) => part.page === page.index)
+    if (nextNumbering) forceClose = true
+    needBreak = page.index > 0 && (page.flowsFromPrev !== true || nextNumbering !== undefined)
     const pageStartBlockCount = blocks.length
     const prevRange = curRange()
     if (prevRange) prevRange.end = blocks.length
