@@ -17,7 +17,11 @@ import { designTexts, writeDesignTexts, type OverflowingText } from './texts'
 
 export async function translateOpenDocument(
   store: typeof editor,
-  { askAi, onCreateDocument }: Pick<EditorConfig, 'askAi' | 'onCreateDocument'>,
+  {
+    askAi,
+    onCreateDocument,
+    onCreatePptx = onCreateDocument,
+  }: Pick<EditorConfig, 'askAi' | 'onCreateDocument' | 'onCreatePptx'>,
   { lang, terms, replace }: Parameters<TranslateHost['run']>[0],
   { signal, onProgress }: Parameters<TranslateHost['run']>[1],
 ): Promise<TranslateResult> {
@@ -56,5 +60,5 @@ export async function translateOpenDocument(
   boxes = writeDesignTexts(translated, texts, lang, measurer)
   translated.id = uid()
   translated.name = `${original.name}-${lang}`
-  return { ...result(), open: () => onCreateDocument?.(translated) }
+  return { ...result(), open: () => onCreatePptx?.(translated) }
 }

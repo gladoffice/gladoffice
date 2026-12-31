@@ -22,7 +22,9 @@ Related: [ai.md](ai.md), [ai-copy-prompt.md](ai-copy-prompt.md),
   written.
 - **The result.** A copy opens as a new unsaved document in its own tab, named after the document
   and the language (`Report-fr.docx`). A deck's or design's copy is a GladOffice document
-  (`.glad`), as every other copy those editors make; a workbook's is an .xlsx, or an .xlsm when it
+  (`.glad`), as every other copy those editors make, and a .pptx when the deck was opened from a
+  PowerPoint file: written onto that file as it was opened, without its macros, so what the editor
+  cannot edit stays, and the open deck's saves know nothing of it; a workbook's is an .xlsx, or an .xlsm when it
   has macros. Replace is one undo step. The dialog then
   says how many texts were translated and lists what stayed in its language, by place and first
   words; Slides and Design also list the text boxes whose text no longer fits. A copy with nothing
@@ -257,6 +259,11 @@ texts and to find what is compared.
 - `a copy leaves the document as it was, and a change meanwhile stops a replacement`
 - `writeTexts is a design op, and refuses wrong marks and ids`
 
+`packages/artboard/src/pptx/pptxSaver.test.ts`, `packages/artboard/src/mount.test.ts`:
+
+- `a copy is written onto the opened file, and the deck's own saves do not see it`
+- `a translated copy of a PowerPoint deck opens as a .pptx, and the deck's file stays`
+
 `apps/docs/tests/translate-document.test.ts`:
 
 - `a copy opens translated and leaves the document as it was`
@@ -302,5 +309,4 @@ E2E (`e2e/web/translate-document.spec.ts`, a scripted provider):
 
 ## Not in the first version
 
-Open in `TODO.md`: PDF; keeping a .pptx deck's
-copy a .pptx.
+Open in `TODO.md`: PDF.
