@@ -80,22 +80,28 @@ export async function withOfficePassword<T>(
 ): Promise<T> {
   if (!family) return run(false)
   if (!isEncryptedFile(abs)) {
-    const utf8 = family === 'xlsx' ? await utf8Input(abs) : null
-    return utf8 ? withHeldInput(abs, utf8, () => run(false)) : run(false)
+    if (family !== 'xlsx' || !(await utf16At(abs))) return run(false)
+    return withHeldInput(abs, await utf8Workbook(readInput(abs)), () => run(false))
   }
   const { plain, encrypt, asked = false } = await officePackage(abs, password, family)
-  return withHeldInput(abs, plain, () => run(asked), keep ? encrypt : undefined)
+  const read = family === 'xlsx' ? await utf8Workbook(plain) : plain
+  return withHeldInput(abs, read, () => run(asked), keep ? encrypt : undefined)
 }
 
-async function utf8Input(abs: string): Promise<Uint8Array | null> {
-  const { utf16Workbook, withWorkbookPart } = await import('./xlsx-package')
+async function utf16At(abs: string): Promise<boolean> {
+  const { utf16Workbook } = await import('./xlsx-package')
   try {
-    const part = withOpen(abs, utf16Workbook)
-    return part ? await withWorkbookPart(readInput(abs), part) : null
+    return !!withOpen(abs, utf16Workbook)
   } catch {
     // a damaged or oversized package: the command that reads it says what is wrong
-    return null
+    return false
   }
+}
+
+async function utf8Workbook(bytes: Uint8Array): Promise<Uint8Array> {
+  const { utf16Workbook, withWorkbookPart } = await import('./xlsx-package')
+  const part = utf16Workbook(bytes)
+  return part ? withWorkbookPart(bytes, part) : bytes
 }
 
 /** withOfficePassword for a command whose first argument is the file. */

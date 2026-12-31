@@ -12,7 +12,10 @@ import { canvasArt, sizedSvg } from '../canvas/paint'
 import { lookOpacities, objectLooks, sceneAt, type FixedLook } from './scene'
 
 /** the frame px of a unit and the left edge of the design frame, centred across `frame` (13.5) */
-export function fixedPlace(track: Track, frame: { width: number; height: number }) {
+export function fixedPlace(
+  track: Pick<Track, 'width' | 'height'>,
+  frame: { width: number; height: number },
+) {
   const unit = frame.height / UNIT_FRAME
   const design = (track.width / Math.max(1, track.height)) * UNIT_FRAME
   return { unit, left: frame.width / 2 - (design * unit) / 2 }

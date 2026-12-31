@@ -3,7 +3,7 @@
   import { t } from '../../../i18n'
   import { editor } from '../../../store/editorStore.svelte'
   import type { CanvasElement } from '../../../types'
-  import { UNIT_FRAME } from '../../../fly-through/canvas/camera'
+  import { fixedBox, fixedPlace } from '../../../fly-through/fixed/paint'
   import { startDrag } from '../../../utils/drag'
   import { angleFrom, rectCenter, resizeRotatedRect } from '../../../utils/geometry'
   import { handlesFor, handleStyle, keepAspectFor, settledTurn } from '../../canvas/handles'
@@ -34,22 +34,30 @@
   } = $props()
 
   const place = pageFrame()
+  /** the scene's frame on the screen: the document's size at the top of the page, which may be longer */
+  const frame = $derived.by(() => {
+    const { width, height } = editor.doc
+    const across = place.page?.width ?? width
+    return fixedPlace(editor.doc, { width: across, height: (across * height) / width })
+  })
   /** screen px of one scene unit */
-  const scale = $derived(place.page ? place.page.height / UNIT_FRAME : 1)
+  const scale = $derived(frame.unit)
   const chosen = $derived(objects.find((o) => o.element.id === picked)?.element)
 
-  const box = (el: CanvasElement) =>
-    [
-      `left:${place.page!.left - place.view!.left + el.x * scale}px`,
-      `top:${place.page!.top - place.view!.top + el.y * scale}px`,
-      `width:${el.width * scale}px`,
-      `height:${el.height * scale}px`,
+  const box = (el: CanvasElement) => {
+    const b = fixedBox(el, frame)
+    return [
+      `left:${place.page!.left - place.view!.left + b.left}px`,
+      `top:${place.page!.top - place.view!.top + b.top}px`,
+      `width:${b.width}px`,
+      `height:${b.height}px`,
       `transform:rotate(${el.rotation}deg)`,
     ].join(';')
+  }
 
   const tenth = (v: number) => Math.round(v * 10) / 10
   const pointAt = (e: { clientX: number; clientY: number }) => ({
-    x: (e.clientX - place.page!.left) / scale,
+    x: (e.clientX - place.page!.left - frame.left) / scale,
     y: (e.clientY - place.page!.top) / scale,
   })
 

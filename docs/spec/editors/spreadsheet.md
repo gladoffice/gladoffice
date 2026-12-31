@@ -2748,8 +2748,8 @@ stale cache sidecar converts with the engine's values`; (`packages/cli/tests/xls
     changes only when it is saved. Other parts in UTF-16 have not been seen. Acceptance: `a part in
 UTF-16 becomes UTF-8 and says so` (`packages/xlsx-gateway/tests/utf8-part.test.ts`), `a workbook part in UTF-16 is
 written as UTF-8 before the open, under its standard name` (`apps/sheets/tests/part-case.test.ts`),
-    `a workbook whose workbook part is UTF-16 is read, edited in place and read again`
-    (`packages/cli/tests/xlsx-utf16.test.ts`).
+    `a workbook whose workbook part is UTF-16 is read, edited in place and read again` and
+    `an encrypted one is read with its password` (`packages/cli/tests/xlsx-utf16.test.ts`).
   - **Part names in any letter case:** package part names are case-insensitive (Open
     Packaging Conventions), and Excel opens a workbook whose ZIP entries are spelled
     `xl/WorkBook.xml` or `xl/worksheets/Sheet1.xml` while its relationships say

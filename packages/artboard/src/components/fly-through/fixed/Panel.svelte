@@ -17,7 +17,7 @@
     removeFixedObject,
     setFixedState,
   } from '../../../fly-through/fixed/edit'
-  import { objectAtStop } from '../../../fly-through/fixed/scene'
+  import { objectAtStop, shownColour } from '../../../fly-through/fixed/scene'
   import NumberField from '../../ui/NumberField.svelte'
   import Overlay from './Overlay.svelte'
 
@@ -79,7 +79,9 @@
     if (!here || !stop || !picked) return
     const el = here.element
     const field = colourField
-    const own = object?.states?.[stop]
+    // a colour a state gave the object stays with it; its own needs no key
+    const shown = shownColour(here)
+    const own = field && (object!.element as unknown as Record<string, unknown>)[field]
     const state: FixedState = {
       x: el.x,
       y: el.y,
@@ -87,7 +89,7 @@
       height: el.height,
       rotation: el.rotation,
       opacity: el.opacity,
-      ...(field && own?.[field] !== undefined ? { [field]: own[field] } : {}),
+      ...(field && shown !== undefined && shown !== own ? { [field]: shown } : {}),
       ...patch,
     }
     const id = picked

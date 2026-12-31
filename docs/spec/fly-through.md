@@ -2482,7 +2482,8 @@ Engine (`fly-through/fixed/*.test.ts`, `animation/morph.test.ts`):
 Editor (`components/fly-through/fixed/Panel.test.ts`): `editing the picked object's place at a stop
 records its state there in one undo step`, `moving the selected elements into the scene makes
 them scene objects`, `dragging a scene object on the canvas moves, resizes and turns it there, one
-undo step each`.
+undo step each`, `a move at a stop keeps the colour an earlier stop gave the object, on a page taller than
+the frame too`.
 
 E2E (Chromium): `a fixed camera deck plays in Present: the objects tween to the next stop`, `a scene
 object is dragged and turned on the canvas, and undone`

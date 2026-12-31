@@ -26,14 +26,14 @@ function deck() {
 const scene = () => editor.documentNow.flyThrough as FixedFlyThrough
 
 /** the canvas under Fly-through mode's surface: its page at half size, 100 px in from the left */
-function canvas() {
+function canvas(pageHeight = 540) {
   const at = (x: number, width: number, height: number) => () => new DOMRect(x, 0, width, height)
   const [viewport, shell, surface] = [0, 1, 2].map(() => document.createElement('div'))
   viewport!.className = 'artboard-viewport'
   shell!.className = 'artboard-page-shell'
   surface!.setAttribute('data-fly-through-canvas', '')
   viewport!.getBoundingClientRect = at(0, 1200, 600)
-  shell!.getBoundingClientRect = at(100, 960, 540)
+  shell!.getBoundingClientRect = at(100, 960, pageHeight)
   viewport!.append(shell!)
   document.body.append(viewport!, surface!)
 }
@@ -151,5 +151,26 @@ describe('the fixed camera panel', () => {
 
     await fireEvent.keyDown(document.querySelector('[data-fixed-box="moon"]')!, { key: 'Delete' })
     expect(scene().objects!.map((o) => o.element.id)).toEqual(['sun'])
+  })
+
+  it('a move at a stop keeps the colour an earlier stop gave the object, on a page taller than the frame too', async () => {
+    canvas(2160)
+    editor.mapDocument((d) => {
+      ;(d.flyThrough as FixedFlyThrough).objects = [
+        {
+          element: { ...createShape(), id: 'sun', x: 0, y: 0, width: 100, height: 100 },
+          states: { a: { x: 600, y: 200, fill: '#ff0000' } },
+        },
+      ]
+    })
+    editor.setPageIndex(1)
+    render(Panel, { props: { target: {}, stop: 'b' } })
+    flushSync()
+    const box = document.querySelector<HTMLElement>('[data-fixed-box="sun"]')!
+    expect([box.style.left, box.style.top, box.style.width]).toEqual(['400px', '100px', '50px'])
+    await fireEvent.pointerDown(box, { button: 0, clientX: 420, clientY: 120 })
+    await fireEvent.pointerMove(window, { clientX: 470, clientY: 120 })
+    await fireEvent.pointerUp(window, { clientX: 470, clientY: 120 })
+    expect(scene().objects![0]!.states!.b).toMatchObject({ x: 700, y: 200, fill: '#ff0000' })
   })
 })

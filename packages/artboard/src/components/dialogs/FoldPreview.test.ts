@@ -12,7 +12,12 @@ import FoldPreview from './FoldPreview.svelte'
 
 vi.mock('../config', () => ({ getEditorConfig: () => ({}) }))
 vi.mock('../../export/rasterize', () => ({
-  rasterizePageToDataUrl: async (page: { id: string }) => `data:image/png,${page.id}`,
+  rasterizePageToDataUrl: async (
+    page: { id: string },
+    _width: number,
+    _height: number,
+    { number }: { number: number },
+  ) => `data:image/png,${page.id}-${number}`,
 }))
 
 afterEach(() => {
@@ -63,7 +68,7 @@ it("the preview shows each panel's two sides and closes with the slider", async 
   editor.addPage()
   flushSync()
   await vi.waitFor(() => {
-    for (const face of faces('inside')) expect(pictured(face)).toContain(editor.page.id)
+    for (const face of faces('inside')) expect(pictured(face)).toContain(`${editor.page.id}-2`)
     for (const face of faces('outside')) expect(pictured(face)).toContain(outside)
   })
   view.unmount()

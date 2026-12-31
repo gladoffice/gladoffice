@@ -52,7 +52,11 @@
     const make = async () => {
       const { rasterizePageToDataUrl } = await import('../../export/rasterize')
       const picture = (of: Page | undefined) =>
-        of && rasterizePageToDataUrl(of, doc.width, pageHeight(doc, of), { scale })
+        of &&
+        rasterizePageToDataUrl(of, doc.width, pageHeight(doc, of), {
+          scale,
+          number: pages.findIndex((p) => p.id === of.id) + 1,
+        })
       const made = { inside: await picture(inside), outside: await picture(outside) }
       if (live) pictures = made
     }
