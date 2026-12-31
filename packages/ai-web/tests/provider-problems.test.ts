@@ -168,6 +168,36 @@ describe('provider failures are classified by status and body', () => {
       vi.useRealTimers()
     }
   })
+  it('an answer or an error that falls silent in the middle ends, and says what happened', async () => {
+    vi.useFakeTimers()
+    try {
+      const begun = (text: string, status: number) =>
+        new Response(
+          new ReadableStream<Uint8Array>({
+            start: (controller) => controller.enqueue(new TextEncoder().encode(text)),
+          }),
+          { status, headers: { 'content-type': 'application/json' } },
+        )
+      const ask = (response: Response) => {
+        const ended = vi.fn()
+        const request = { system: '', messages: [{ role: 'user' as const, text: 'Hi' }] }
+        void complete(custom, request, { fetch: async () => response }).catch(ended)
+        return ended
+      }
+      // a whole answer, not streamed: the connection was lost, the settings are right
+      const answer = ask(begun('{"choices":[', 200))
+      await vi.advanceTimersByTimeAsync(14 * 60_000)
+      expect(answer).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(answer.mock.calls[0]?.[0]).toMatchObject({ problem: 'connection-lost' })
+      // the status says enough: the rest of the error is not waited for that long
+      const error = ask(begun('{"error":{"message":"Over', 503))
+      await vi.advanceTimersByTimeAsync(10_000)
+      expect(error.mock.calls[0]?.[0]).toMatchObject({ problem: 'server' })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
   it('each problem has a localized text', async () => {
     expect(await providerProblemText('not-found')).toBe(en.problem_notFound)
     expect(await providerProblemText('unreachable', 'en', true)).toBe(en.problem_unreachableDesktop)

@@ -958,8 +958,9 @@ not waited for`). An account with nothing left, at its own spend
   that long: `an answer that stops arriving in the middle is a lost connection, one not begun is
 waited for`; a run cut off ends and keeps its edits: `a run that goes offline after an edit
 ends, frees the editor and keeps the edit`) and `invalid-response`. The
-  body of a failed response is read (at most 8 KB) only to classify it; its text is
-  never shown or passed on. Each problem has one fixed English message (the transport's
+  body of a failed response is read (at most 8 KB, for 10 seconds) only to classify it; its text is
+  never shown or passed on (`an answer or an error that falls silent in the middle ends, and says
+what happened`). Each problem has one fixed English message (the transport's
   error) and one localized text (`providerProblemText`, the settings dictionaries'
   `problem_*` keys) that the dock and Test connection show
   (`provider failures are classified by status and body`, `an account out of balance is
