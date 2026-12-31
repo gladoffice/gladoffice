@@ -1927,7 +1927,7 @@ under the floor is B: apply never leaves a label under 28 px`.
 6. **Content**: realistic fictional copy — invented brands, venues, names, dates in 2026,
    plausible addresses/URLs/handles. NEVER lorem ipsum, NEVER real brands/celebrities.
 7. **Density**: a page needs ≥2 elements to validate, but a premium template typically has
-   8–25 (decor + structure + type). Multi-page: presentations 4–8 pages, brochures exactly 2
+   8–25 (decor + structure + type). Multi-page: presentations 4–8 pages (up to 11 with several layouts for one role), brochures exactly 2
    (outside/inside of one sheet), each with its `fold` (../../docs/spec/leaflets.md, Templates), so
    the editor shows the panels and prints the fold marks; docs/menus may use 1–2.
 
