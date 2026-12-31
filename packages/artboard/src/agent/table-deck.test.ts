@@ -56,11 +56,30 @@ describe('a table as chart slides', () => {
 
   it('reads decimal commas, currency and negative numbers, and leaves row numbers out', () => {
     const csv = 'Id;Item;Price;Change\n1;Tea;€ 1.234,50;-3,5\n2;Ink;€ 12,00;(2)'
-    expect(titles(csv).slice(1)).toEqual([['Price'], ['Change']])
+    expect(titles(csv).slice(1)).toEqual([['Price (€)'], ['Change']])
+    expect(charts(csv)[0]!.categories).toEqual(['Tea', 'Ink'])
     expect(charts(csv).map((c) => c.series[0]!.values)).toEqual([
       [1234.5, 12],
       [-3.5, -2],
     ])
+  })
+
+  it('a column of several currencies names none of them', () => {
+    const csv = 'Item,Price\nTea,"€1,200"\nInk,$900'
+    expect(titles(csv)[1]).toEqual(['Price'])
+    expect(charts(csv)[0]!.series[0]!.name).toBe('Price')
+  })
+
+  it('row keys label the rows when the words beside them repeat', () => {
+    const csv = 'Order ID,Amount,Status\nA-1,10,Paid\nA-2,20,Paid\nA-3,15,Open'
+    expect(charts(csv)[0]!.categories).toEqual(['A-1', 'A-2', 'A-3'])
+  })
+
+  it('percent labels keep the decimals of the data, the axis one at most', () => {
+    expect(charts('Town,Growth\nLyon,33.3333%\nNice,5%')[0]).toMatchObject({
+      dataLabelFmt: '0.0000"%"',
+      valAxisFmt: '0.0"%"',
+    })
   })
 
   it('a row of totals is not a category', () => {

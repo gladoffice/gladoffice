@@ -161,6 +161,7 @@ export function destructiveDesignCall(
       // a video takes a template whole (docs/spec/video.md, 1); one template page replaces
       // only an empty page or keeps the content (agent-editors.md, One template page)
       return input.templatePage === undefined &&
+        input.layout !== true &&
         (input.sampleContent === true || resolveKind(doc) === 'video') &&
         typeof input.id === 'string' &&
         templateExists(input.id) &&

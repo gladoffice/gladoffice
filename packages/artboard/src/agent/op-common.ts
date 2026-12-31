@@ -204,6 +204,8 @@ export interface OpRecord {
   copies?: Record<string, string>
   /** cursorPath: ms each press starts on the scene's clock (video-cursor.ts) */
   clicks?: number[]
+  /** tableToInfographic: the layout it took */
+  layout?: string
   /** best effort: what the op dropped to apply (kf-step-ease.ts) */
   warnings?: string[]
   /** recolorDesign: the text boxes whose font changed (`changed`: the colours moved) */

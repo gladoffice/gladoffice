@@ -150,6 +150,7 @@ gladoffice design pictures "coffee cup" [--orientation landscape] [--type painte
 gladoffice model3d search "race car" [--category vehicles] [--limit 5] --json   # 3D model library ids for addModel3d's "model:<id>" (with the model library: GLADOFFICE_MODEL_LIBRARY outside a checkout)
 gladoffice design apply-template deck.glad --template <id> [--sample-content]   # an empty design (or with --sample-content, any) takes the template whole; one with content is refused
 gladoffice design apply-template deck.glad --template <id> --template-page 2 [--page 0 --layout]   # one page of it: added, or its layout on page 0
+gladoffice design apply-template deck.glad --template <id> --page 0 --layout   # the page of it that fits page 0's content best
 gladoffice design write deck.glad --content slides.json [--template <id>]       # pages by role, laid out with a template
 gladoffice design unpack launch.glad launch-src.glad   # the package as a folder to keep in git (a folder works wherever a .glad does)
 gladoffice design pack launch-src.glad launch.glad [--force]   # the folder zipped back, the same bytes GladOffice writes

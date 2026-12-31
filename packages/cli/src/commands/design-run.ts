@@ -864,18 +864,17 @@ async function applyTemplate(
     })
   const templatePage = flagString(args, 'template-page')
   const page = flagString(args, 'page')
-  // one page's flags without the page never apply the whole template instead
-  if (templatePage === undefined && (page !== undefined || flagBool(args, 'layout')))
-    throw new CliError(EXIT.usage, '--page and --layout need --template-page <n>', undefined, {
+  const layout = flagBool(args, 'layout')
+  // a page named without what to do with it never applies the whole template instead
+  if (templatePage === undefined && page !== undefined && !layout)
+    throw new CliError(EXIT.usage, '--page needs --template-page <n> or --layout', undefined, {
       reason: 'missing_argument',
     })
   const result = applyTemplateTo(
     doc,
     template,
     flagBool(args, 'sample-content'),
-    templatePage === undefined
-      ? undefined
-      : { templatePage, page, layout: flagBool(args, 'layout') },
+    templatePage === undefined && !layout ? undefined : { templatePage, page, layout },
   )
   warnMissingImages(result.detail, ctx)
   await withTemplateMusic(result.doc, result.music ?? [], result.detail, ctx)

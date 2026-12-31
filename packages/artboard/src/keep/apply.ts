@@ -112,6 +112,68 @@ const isUntouched = (page: Page) =>
   !page.custom?.length &&
   (!page.notes || isSample(page))
 
+/** the template's pages laid out for `size`, with the slots of each */
+const candidatesOf = (laid: Page[], size: Size): Candidate[] =>
+  laid.map((page, index) => {
+    const roles = pageRoles(page, size, 'template', index, laid.length)
+    const entries = slotEntries(roles.slots)
+    return { page, index, room: slotRooms(roles.slots, page, size), entries, ...roles }
+  })
+
+/** page `i`'s content, with what an earlier template had no room for, which comes back first */
+function contentAt(doc: Pages, i: number, size: Size) {
+  const rests = restOf(doc.pages, i)
+  const count = doc.pages.length - rests.length
+  const parts = [doc.pages[i]!, ...rests].map((p) => pageContent(p, size, i, count))
+  const content: PageContent = { ...parts[0]!, items: parts.flatMap((p) => p.items) }
+  return { rests, count, content, things: parts.map((p) => p.things) }
+}
+
+/** the pages for this content, best first: those with its own page role before all others */
+function rank(
+  content: PageContent,
+  candidates: Candidate[],
+  at: { index: number; count: number; uses: Map<number, number>; previous: number; keep: boolean },
+): Candidate[] {
+  const entries = contentEntries(content.items)
+  return candidates
+    .map((cand) => ({
+      cand,
+      own: Number(content.ownRole && cand.ownRole && cand.role === content.role),
+      s: score(content, cand, {
+        index: at.index,
+        count: at.count,
+        templates: candidates.length,
+        uses: at.uses.get(cand.index) ?? 0,
+        previous: at.previous === cand.index,
+        keep: at.keep,
+        even: sameEntries(entries, cand.entries),
+      }),
+    }))
+    .sort((a, b) => b.own - a.own || b.s - a.s)
+    .map(({ cand }) => cand)
+}
+
+/**
+ * The template's pages `n` for the content of page `at`, best first; `holds`: each part of the
+ * content has a slot there.
+ */
+export function rankLayouts(
+  doc: Pages,
+  template: Pages,
+  at: number,
+): { n: number; holds: boolean }[] {
+  const size: Size = { width: doc.width, height: doc.height }
+  const { content, count } = contentAt(doc, at, size)
+  const same = template.width === size.width && template.height === size.height
+  const candidates = candidatesOf(copyPages(template, same ? undefined : size), size)
+  const place = { index: at, count, uses: new Map<number, number>(), previous: -1, keep: true }
+  return rank(content, candidates, place).map(({ index, slots, room }) => {
+    const { pairs, rest } = assign(content.items, slots, room, true)
+    return { n: index, holds: pairs.length > 0 && !rest.length }
+  })
+}
+
 /** Redesign a deck's pages with a template, keeping their content. */
 export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {}): KeepResult {
   const keep = !opts.reflow
@@ -121,11 +183,7 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
   // write_content lays a document out with its own pages too, whose samples are not new ones
   const idOf = 'schema' in template ? undefined : sampleId
   const laid = copyPages(template, differs ? size : undefined, idOf)
-  const candidates: Candidate[] = laid.map((page, index) => {
-    const roles = pageRoles(page, size, 'template', index, laid.length)
-    const entries = slotEntries(roles.slots)
-    return { page, index, room: slotRooms(roles.slots, page, size), entries, ...roles }
-  })
+  const candidates = candidatesOf(laid, size)
   const old = new Set(doc.pages.map((p) => p.id))
   const uses = new Map<number, number>()
   const firstUse = new Map<string, string>()
@@ -146,33 +204,10 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
   let previous = -1
   for (let i = opts.only ?? 0; i < doc.pages.length; i++) {
     const source = doc.pages[i]!
-    // what an earlier template had no room for comes back first
-    const rests = restOf(doc.pages, i)
-    const count = doc.pages.length - rests.length
-    const parts = [source, ...rests].map((p) => pageContent(p, size, i, count))
-    const content: PageContent = { ...parts[0]!, items: parts.flatMap((p) => p.items) }
-    const things = parts.map((p) => p.things)
-    // a page role of the page's own picks the template pages with the same own role
-    const same = content.ownRole
-      ? candidates.filter((c) => c.ownRole && c.role === content.role)
-      : []
-    const chosen = opts.layout !== undefined ? candidates[opts.layout] : undefined
-    const pool = chosen ? [chosen] : same.length ? same : candidates
-    const entries = contentEntries(content.items)
-    let best = pool[0]!
-    let bestScore = -Infinity
-    for (const cand of pool) {
-      const s = score(content, cand, {
-        index: i,
-        count,
-        templates: laid.length,
-        uses: uses.get(cand.index) ?? 0,
-        previous: previous === cand.index,
-        keep,
-        even: sameEntries(entries, cand.entries),
-      })
-      if (s > bestScore) [best, bestScore] = [cand, s]
-    }
+    const { rests, count, content, things } = contentAt(doc, i, size)
+    const best =
+      (opts.layout !== undefined ? candidates[opts.layout] : undefined) ??
+      rank(content, candidates, { index: i, count, uses, previous, keep })[0]!
     uses.set(best.index, (uses.get(best.index) ?? 0) + 1)
     previous = best.index
     if (!firstUse.has(best.page.id)) firstUse.set(best.page.id, source.id)

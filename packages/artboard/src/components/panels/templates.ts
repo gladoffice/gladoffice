@@ -7,7 +7,7 @@ import type { ArtboardDocument, Page, Template } from '../../types'
 import { editor } from '../../store/editorStore.svelte'
 import { locale, t } from '../../i18n'
 import { inlineTemplateImages, inlineTemplatePage } from '../../utils/inlineImages'
-import type { TemplateLibrary } from '../config'
+import type { EditorConfig, TemplateLibrary } from '../config'
 import { toastWithUndo } from '../actions'
 import { errorToast, missingPictures, toast } from '../overlays.svelte'
 import { copyPages } from '../../utils/resize'
@@ -26,6 +26,24 @@ import { templateApplied, templateMusicFor } from '../../utils/template-sound'
 import { videoTemplateTaken } from '../template-taken'
 import { endGestures } from '../../store/end-gestures'
 import type { TemplateMode } from '../library/choices'
+
+/** the template the document was made from, of the editor's library, My templates in it */
+export async function ownTemplate({
+  templates,
+  storage,
+}: Pick<EditorConfig, 'templates' | 'storage'>): Promise<Template | null> {
+  const id = editor.doc.template
+  if (!id || !templates) return null
+  const [{ loadMyTemplates, myTemplates }, { editorLibrary }] = await Promise.all([
+    import('./myTemplates.svelte'),
+    import('../library/scope'),
+  ])
+  await loadMyTemplates(storage)
+  const library = editorLibrary(templates, 'deck', myTemplates.list)
+  return library.index.some((summary) => summary.id === id)
+    ? library.load(id, locale.current)
+    : null
+}
 
 /** opens a document in a new tab (the host's openNew, `EditorConfig.onCreateDocument`) */
 type OpenNew = (
@@ -288,11 +306,39 @@ export async function previewPage(
   template: Template,
   n: number,
 ): Promise<Page | null> {
+  return (await laidOut(doc, index, template, n))?.pages[0] ?? null
+}
+
+async function laidOut(doc: ArtboardDocument, index: number, template: Template, n: number) {
   if (!previewsContent(doc, index, template.category)) return null
   const [{ layoutPage }, { keepFitted }] = await Promise.all([
     import('../../keep/template-page'),
     import('../../keep/measure'),
   ])
-  const kept = await keepFitted((measurer) => layoutPage(doc, template, n, index, measurer))
-  return kept?.pages[0] ?? null
+  return keepFitted((measurer) => layoutPage(doc, template, n, index, measurer))
+}
+
+const SUGGESTED = 4
+/** pages laid out to find them, each a pass over the fonts */
+const TRIED = 8
+
+/**
+ * Suggested layouts (docs/spec/editors/design-editing.md): the pages `n` of the template that
+ * hold everything on the page at `index`, best first, each drawn with that page's content.
+ */
+export async function suggestLayouts(
+  doc: ArtboardDocument,
+  index: number,
+  template: Template,
+): Promise<{ n: number; page: Page }[]> {
+  if (editor.masterView || !previewsContent(doc, index, template.category)) return []
+  const { rankLayouts } = await import('../../keep/apply')
+  const found: { n: number; page: Page }[] = []
+  const holding = rankLayouts(doc, template, index).filter((l) => l.holds)
+  for (const { n } of holding.slice(0, TRIED)) {
+    const kept = await laidOut(doc, index, template, n)
+    if (kept && !kept.added) found.push({ n, page: kept.pages[0]! })
+    if (found.length === SUGGESTED) break
+  }
+  return found
 }

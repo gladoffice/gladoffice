@@ -1455,7 +1455,8 @@ slide step`).
     URL or the picture of an image element already in the document; nothing is fetched.
   - Tables and charts (`utils/table.ts`, `chart/data.ts`): `addTable` (Insert ›
     Table's size, centred, optional cell text and style), `setTableCell`,
-    `tableStructure`, `tableMerge`, `setTableStyle`, `addChart` (Insert › Chart's
+    `tableStructure`, `tableMerge`, `setTableStyle`, `tableToInfographic`
+    (design-objects.md, A table as an infographic), `addChart` (Insert › Chart's
     size, the data given), `setChartData`. Both chart ops take the chart style fields
     (`lineWidth` 0.5–24, `barRadius` 0–0.5, `gridColor`, `fontSize` 8–120, `marker`;
     [editors/design-objects.md](editors/design-objects.md) › Charts › Style fields) within the ranges `.glad` keeps;
@@ -1722,15 +1723,17 @@ readable`), and
   (`endGestures`), so the page is its own undo step; the answer and the page shown follow
   what was done (a slide the ended edit left empty is replaced). With `layout: true` the page `page`
   takes that template page's layout and keeps its own content, as Use this layout on the
-  current page does (only with a template of the document's kind, never in a video). Each
+  current page does (only with a template of the document's kind, never in a video); without
+  `templatePage` it takes the template's page that fits the content best (`rankLayouts`), which
+  the answer names in `templatePage` (2026-12-31). Each
   is one undo step and becomes the current page. It is never a destructive call: it does
   not ask first. Errors name the problem: `templatePage: the template has pages 1 to N`,
-  `layout needs a template of the document's kind (…)`; `page` or `layout` without
-  `templatePage` is refused (`page and layout need templatePage`), never a whole-template
-  apply. The CLI is `gladoffice design
+  `layout needs a template of the document's kind (…)`; `page` with neither
+  `templatePage` nor `layout` is refused (`page needs templatePage or layout`), never a
+  whole-template apply. The CLI is `gladoffice design
 apply-template <file> --template <id> --template-page n [--page n] [--layout]` (`--page`
-  0-based, default the last page; `--layout` needs `--page`; `--page` or `--layout` without
-  `--template-page` is refused); MCP `design_apply_template` takes `template_page` and
+  0-based, default the last page; `--layout` needs `--page`; `--page` without
+  `--template-page` or `--layout` is refused); MCP `design_apply_template` takes `template_page` and
   `page` (integers) and `layout`. One function does it everywhere
   (`templatePageStep`, `packages/artboard/src/keep/template-page.ts`). Acceptance:
   `apply_template with templatePage adds that page after a page or lays one out, one undo
@@ -1739,8 +1742,9 @@ asks first`, `a template page from the agent has its pictures inlined, as the ed
 this page`, `a template picture that did not load is named in the answer, never a silent
 success`, `a crop left open never swallows the agent's template page undo step`, `the agent ends a
 text edit before it plans, and answers with the page it really made`
-  (`packages/artboard/src/agent/surface-templates.test.ts`), `page or layout
-without templatePage is refused, never a whole-template apply`
+  (`packages/artboard/src/agent/surface-templates.test.ts`), `page without
+templatePage is refused, never a whole-template apply`, `layout without templatePage takes the
+page that holds the content best`
   (`packages/artboard/src/keep/template-page.test.ts`), `apply-template
 --template-page adds one page of a template, or lays a page out with --layout`
   (`packages/cli/tests/design-content.test.ts`).
