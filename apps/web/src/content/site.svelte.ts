@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The opened website (docs/spec/site-content.md, 1 and 7). It stays open while the app runs: the page
 // in Home's place goes away with each change of tab.
+import { repositoriesOf } from '@gladoffice/cloud-storage/github-repo'
 import { PublishError } from '@gladoffice/cloud-storage/site'
 import { IndexedDbStorage } from '@gladoffice/platform'
 import { electron } from '@gladoffice/platform/desktop-window'
@@ -9,17 +10,21 @@ import { githubToken, keepGithubToken } from '@gladoffice/platform/github-token'
 import { githubFromTheDesktop, type PublishStatus } from '@gladoffice/platform/publish-site'
 import { signInText } from '@gladoffice/ui/svelte/sign-in-strings'
 import {
+  CONFIG_FILE,
   contentsOf,
   type Collection,
   type Media,
   type SingleFile,
   type SiteConfig,
 } from '@gladoffice/site-content/config'
-import { desktopStore } from '@gladoffice/site-content/desktop'
+import { rememberSite } from '@gladoffice/platform/known-sites'
+import { desktopRepositories, desktopStore } from '@gladoffice/site-content/desktop'
+import type { Proposal } from '@gladoffice/site-content/detect'
 import { draftsOf, type Draft } from '@gladoffice/site-content/drafts'
 import { DataError } from '@gladoffice/site-content/entry'
 import { inputFiles } from '@gladoffice/platform/browser'
 import { mediaAddress, newMediaPath } from '@gladoffice/site-content/files'
+import { websiteOf, type Website } from '@gladoffice/site-content/places'
 import { pictureReader, type Added } from '@gladoffice/site-content/preview'
 import { ContentConflict, contentOf, openContent } from '@gladoffice/site-content/repository'
 import type { Change } from '@gladoffice/site-content/store'
@@ -41,9 +46,11 @@ export interface View extends Place {
   entry?: string | undefined
   /** the entry a new one starts from */
   from?: string | undefined
+  /** which draft a new one is: several may wait on this device */
+  draft?: string | undefined
 }
 
-const NAMES = ['repository', 'branch', 'at', 'entry', 'from'] as const
+const NAMES = ['repository', 'branch', 'at', 'entry', 'from', 'draft'] as const
 
 export function viewIn(query: string): View {
   const params = new URLSearchParams(query)
@@ -94,8 +101,23 @@ export function failureText(error: unknown): string | undefined {
   }
 }
 
+export interface Failure {
+  text: string
+  /** another token may help */
+  token?: boolean
+}
+export const isTokenFailure = (error: unknown): error is PublishError =>
+  error instanceof PublishError && /^(?:token|permission|signed-out)$/.test(error.reason)
+
 /** what the drafts that were set aside in a conflict are called, before their time; no path has a line end */
 export const asideOf = (entry: string) => `aside\n${entry}\n`
+
+/** what the name of a draft says: its file, or `new:` with a collection and what the address needs */
+export function draftPlace({ entry }: Draft) {
+  const [first = '', second = '', draft = ''] = entry.split('\n')
+  if (!first.startsWith('new:')) return { path: first === 'aside' ? second : first, more: {} }
+  return { path: '', kind: first, more: { from: second || undefined, draft } }
+}
 
 /** the drafts of new entries that this tab has until it closes */
 const held = new Set<string>()
@@ -126,13 +148,16 @@ export class Site {
   /** the entry that was open writes its draft; the next one waits for it */
   leaving: Promise<void> = Promise.resolve()
   /** the last save of each entry: one that opens waits for its own */
-  readonly saves = new Map<string, Promise<unknown>>()
+  readonly saves = new Map<string, Promise<string | undefined>>()
   /** its path, where the list goes back to */
   left: string | undefined
+  /** the token reads no builds: nobody asks for them again in this visit */
+  blind = false
 
   constructor(
     private readonly store: Awaited<ReturnType<typeof contentOf>>,
     readonly config: SiteConfig,
+    readonly website: Website,
     readonly token: string | undefined,
     /** the name it was opened by: GitHub answers a renamed repository's old one too */
     readonly asked: string,
@@ -155,13 +180,20 @@ export class Site {
     return [...this.drafted].filter((each) => each === path || each.startsWith(asideOf(path)))
   }
 
-  /** what the draft of a new entry is called: one that no other tab has, or a name of its own */
-  async newDraft(collection: string, from: string | undefined, all: Draft[]): Promise<string> {
+  /** what the draft of a new entry is called: one that no other tab has, or a name never used before */
+  async newDraft(
+    collection: string,
+    from: string | undefined,
+    all: Draft[],
+    /** the one the address names */
+    asked?: string,
+  ): Promise<string> {
     const { repository, branch } = this.place
     const name = `new:${collection}\n${from ?? ''}`
     const left = all.map(({ entry }) => entry).filter((each) => `${each}\n`.startsWith(`${name}\n`))
     const own = `${name}\n${crypto.randomUUID()}`
-    for (const each of [...left, name, own])
+    const wanted = asked === undefined ? left : [asked ? `${name}\n${asked}` : name]
+    for (const each of [...wanted, own])
       if (await hold(`gladoffice-content\n${repository}\n${branch}\n${each}`)) return each
     return own
   }
@@ -206,22 +238,39 @@ export class Site {
     return this.store.load(paths, () => this.seen++)
   }
 
-  async save(changes: Change[], message: string): Promise<void> {
+  /** the name of the commit; none when there was nothing to save */
+  async save(changes: Change[], message: string): Promise<string | undefined> {
     try {
-      await this.store.save(changes, message)
+      return await this.store.save(changes, message)
     } finally {
       this.seen++
     }
   }
 
+  private reading = 0
+  private readonly waiting: (() => void)[] = []
+  /** A picture of a list: four are read at a time, and none that was scrolled away meanwhile. */
+  async thumbnail(address: string, wanted: () => boolean): Promise<string> {
+    // one that waited takes over the place of the one that ends
+    if (this.reading >= 4) await new Promise<void>((resolve) => this.waiting.push(resolve))
+    else this.reading++
+    try {
+      return wanted() ? await this.picture(address) : ''
+    } finally {
+      const next = this.waiting.shift()
+      if (next) next()
+      else this.reading--
+    }
+  }
+
   /**
-   * A file the person picks goes into a library: with the next save of `form`, or at once.
+   * A file, or one the person picks, goes into a library: with the next save of `form`, or at once.
    * Its address; none when there is no file, which was said unless the person chose none.
    */
-  async upload(media: Media, form?: { files: Added[] }): Promise<string | undefined> {
+  async upload(media: Media, form?: { files: Added[] }, given?: File): Promise<string | undefined> {
     try {
       const accept = media.extensions?.map((each) => `.${each}`)
-      const [file] = await inputFiles(accept ? { accept } : {})
+      const [file] = given ? [given] : await inputFiles(accept ? { accept } : {})
       if (!file) return undefined
       const added = form?.files ?? []
       const taken = [...this.content.paths(), ...added.map(({ path }) => path)]
@@ -275,40 +324,69 @@ let signedIn = false
 
 export const hasToken = async (): Promise<boolean> => (await githubStatus()).token
 
-/** none: the repository has no `.pages.yml` */
-export async function openSite(
-  { repository, branch }: Place,
-  given?: string,
-  remember = false,
-): Promise<Site | undefined> {
-  const desktop = electron()
+/** what a request in the page goes with: a new token, else the one that is kept */
+function connection(given?: string) {
   const token = given ?? githubToken()
-  let store: Awaited<ReturnType<typeof contentOf>>
-  if (desktop)
-    store = await contentOf(
-      await desktopStore((...call) => desktop.invoke(...call), {
-        repository,
-        branch,
-        token: given,
-      }),
-    )
-  else {
-    if (!token) throw new PublishError('token')
-    const fetch = (input: RequestInfo | URL, init?: RequestInit) => globalThis.fetch(input, init)
-    store = await openContent({ repository, branch, token, fetch })
-    if (given) keepGithubToken(given, remember)
+  if (!token) throw new PublishError('token')
+  const fetch = (input: RequestInfo | URL, init?: RequestInit) => globalThis.fetch(input, init)
+  return { token, fetch }
+}
+
+/** The repositories a token opens, by `owner/name`. A new one that GitHub takes is kept. */
+export async function repositories(given?: string, remember = false): Promise<string[]> {
+  const desktop = electron()
+  if (desktop) return desktopRepositories((...call) => desktop.invoke(...call), given)
+  const found = await repositoriesOf(connection(given))
+  if (given) keepGithubToken(given, remember)
+  return found
+}
+
+/** a website without `.pages.yml`: what was found, and what makes it one that can be opened */
+export interface Unset {
+  proposal: Proposal
+  use: (chosen: { name: string; label: string }[]) => Promise<Site | undefined>
+}
+
+export async function openSite({ repository, branch }: Place): Promise<Site | Unset> {
+  const desktop = electron()
+  const store = desktop
+    ? await contentOf(
+        await desktopStore((...call) => desktop.invoke(...call), { repository, branch }),
+      )
+    : await openContent({ repository, branch, ...connection() })
+  const site = async () => {
+    const config = await store.config()
+    if (!config) return undefined
+    const website = await websiteOf(store)
+    const token = desktop ? undefined : githubToken()
+    opened = new Site(store, config, website, token, repository)
+    rememberSite({ ...opened.place, name: website.name, address: website.address })
+    return opened
   }
-  const config = await store.config()
-  if (!config) return undefined
-  return (opened = new Site(store, config, desktop ? undefined : githubToken(), repository))
+  const found = await site()
+  if (found) return found
+  const { configText, findContent } = await import('@gladoffice/site-content/detect')
+  const proposal = await findContent(store)
+  return {
+    proposal,
+    async use(chosen) {
+      try {
+        const content = configText(proposal, chosen)
+        await store.save([{ path: CONFIG_FILE, content }], `Add ${CONFIG_FILE}`)
+      } catch (error) {
+        // another person made one meanwhile: that one counts
+        if (!(error instanceof ContentConflict)) throw error
+      }
+      return site()
+    },
+  }
 }
 
 /** says what went wrong with a change; a conflict here is a file that another person changed */
 export function sayFailure(error: unknown): void {
   const text =
     error instanceof ContentConflict ? t('failed', { error: error.message }) : failureText(error)
-  const token =
-    error instanceof PublishError && /^(?:token|permission|signed-out)$/.test(error.reason)
-  if (token && opened) opened.refused = { said: text, signedOut: error.reason === 'signed-out' }
+  if (isTokenFailure(error) && opened)
+    opened.refused = { said: text, signedOut: error.reason === 'signed-out' }
   else if (text) notify(text, true)
 }

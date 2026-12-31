@@ -77,8 +77,10 @@ it("a publish reaches only the repository's own paths at GitHub, while it runs",
   }
   for (const url of [
     'https://api.github.com/user',
-    'https://api.github.com/user/repos',
+    'https://api.github.com/user/repos/x',
     `${repository}/actions/secrets`,
+    `${repository}/actions/runs/1`,
+    `${repository}/commits/main/check-runs`,
     `${repository}/contents/README.md`,
     `${repository}/git/tags`,
     `${repository}/git/refs/../../keys`,
@@ -86,6 +88,16 @@ it("a publish reaches only the repository's own paths at GitHub, while it runs",
     'http://api.github.com/repos/ada/bakery',
   ])
     expect(publishMayReach({ url, method: 'GET' }, { requesting: true }), url).toBe(false)
+  // a token's repositories and a commit's builds are read, never made
+  for (const url of [
+    'https://api.github.com/user/repos?sort=pushed',
+    `${repository}/commits/${'a'.repeat(40)}/check-runs`,
+    `${repository}/actions/runs?head_sha=${'a'.repeat(40)}`,
+  ]) {
+    expect(publishMayReach({ url, method: 'GET' }, { requesting: true }), url).toBe(true)
+    expect(publishMayReach({ url, method: 'GET' }, { requesting: false }), url).toBe(false)
+    expect(publishMayReach({ url, method: 'POST' }, { requesting: true }), url).toBe(false)
+  }
 })
 
 it('a sign-in reaches only its own addresses, while it runs', () => {

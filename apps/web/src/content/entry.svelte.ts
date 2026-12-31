@@ -16,13 +16,15 @@ import {
 } from '@gladoffice/site-content/entry'
 import { localeOf, mediaAddress, newEntryPath, pathInLocale } from '@gladoffice/site-content/files'
 import type { Added } from '@gladoffice/site-content/preview'
+import { isData } from '@gladoffice/site-content/data'
+import { placesOf, type Places } from '@gladoffice/site-content/places'
 import { ContentConflict } from '@gladoffice/site-content/repository'
 import { problemsIn, type Problem } from '@gladoffice/site-content/validate'
 import { SvelteSet } from 'svelte/reactivity'
 import { messageForError } from '../lib/error-message'
 import { notify, dismiss } from '../lib/notices.svelte'
 import { asideOf, failureText, sayFailure, type Site } from './site.svelte'
-import { t } from './strings'
+import { t, type EntryState } from './strings'
 
 const notKept = (error: unknown) =>
   notify(() => t('draftNotKept', { error: messageForError(error) }), error)
@@ -38,7 +40,8 @@ export class EntryForm {
   /** a name the person writes for a new entry */
   name = $state('')
   saving = $state(false)
-  draftAt = $state<number>()
+  /** what the draft on this device has */
+  private kept: Draft | undefined
   /** own versions a person left for the one on GitHub, the oldest first */
   asides = $state.raw<Draft[]>([])
   conflict = $state.raw<ContentConflict>()
@@ -60,24 +63,39 @@ export class EntryForm {
 
   /** no `$derived`, which would be stale once the page went and the last draft is written */
   get dirty(): boolean {
-    if (this.stuck.size) return true
+    if (this.stuck.size || (!this.path && this.name.trim())) return true
     return this.text === undefined
       ? !same(this.values, this.started)
       : this.written() !== this.file?.text
   }
+
+  readonly places: Places
+  /** the last save, for its page on GitHub and the way to the website */
+  saved = $state.raw<string>()
+  /** whether the last save was to be a draft */
+  private asked: boolean | undefined
 
   constructor(
     readonly site: Site,
     readonly content: Collection | SingleFile,
     path: string,
     private readonly from?: string,
+    private readonly draft?: string,
   ) {
     this.path = path
+    this.places = placesOf(content)
     this.code = content.locales?.default ?? ''
   }
 
   get isNew(): boolean {
     return !this.file
+  }
+  /** by the file as it was saved: a publishing that failed leaves the entry what it was */
+  get state(): EntryState {
+    if (this.isNew) return 'new'
+    const { places, started } = this
+    if (places.draft && isData(started) && started[places.draft.name] === true) return 'draft'
+    return this.dirty ? 'changed' : 'live'
   }
   private get draftKey(): string {
     return this.path || this.newKey
@@ -100,23 +118,26 @@ export class EntryForm {
   }
 
   async open(): Promise<void> {
-    const { site, content, path } = this
+    const { site, content } = this
     await site.leaving
     const all = await site.drafts.all().catch(() => [])
-    if (!path) this.newKey = await site.newDraft(content.name, this.from, all)
-    // it was left while its save runs
-    await site.saves.get(this.draftKey)
+    if (!this.path) this.newKey = await site.newDraft(content.name, this.from, all, this.draft)
+    // it was left while its save runs, and a new one has a file then
+    this.path = (await site.saves.get(this.draftKey)) ?? this.path
     await this.look()
     if (this.from) await site.content.read(this.from)
-    const draft = await site.drafts.get(this.draftKey).catch(() => undefined)
     this.asides = all.filter(({ entry }) => entry.startsWith(asideOf(this.draftKey)))
+    const draft =
+      (await site.drafts.get(this.draftKey).catch(() => undefined)) ??
+      (this.gone ? this.asides.at(-1) : undefined)
     if (this.gone && !draft) return
     this.begin()
     if (!draft) return
     this.missing = this.gone = false
-    this.draftAt = draft.at
+    this.kept = draft
+    this.name = draft.name ?? ''
     if (isOutdated(draft, this.file?.sha)) {
-      this.conflict = new ContentConflict(path, this.file?.text, this.file?.sha)
+      this.conflict = new ContentConflict(this.path, this.file?.text, this.file?.sha)
       this.file = draft.base ? { sha: draft.base, text: draft.text ?? '' } : undefined
       this.begin()
     }
@@ -175,20 +196,23 @@ export class EntryForm {
     this.problems = this.problems.filter(({ at }) => at.split(/[.[]/)[0] !== name)
   }
 
-  /** what is typed goes to this device, and leaves it once it is as in the file */
+  /**
+   * What is typed goes to this device, and leaves it once it is as in the file. Only what differs from
+   * what this form kept last is written: another tab may have written since.
+   */
   keepDraft(): void {
-    const { site, draftKey: entry, file, dirty } = this
-    if (!dirty) {
-      if (this.draftAt !== undefined || site.drafted.has(entry)) this.dropDraft()
+    const { site, draftKey: entry, file, files, kept } = this
+    if (!this.dirty) return kept && this.dropDraft()
+    const name = this.path ? undefined : this.name.trim() || undefined
+    const now = { entry, name, base: file?.sha, values: this.text ?? this.values, files }
+    if (kept && Object.entries(now).every(([key, value]) => kept[key as keyof Draft] === value))
       return
-    }
-    const values = this.text ?? this.values
-    const base = file && { base: file.sha, text: file.text }
+    this.kept = { ...now, text: file?.text, at: Date.now() }
     site.drafted.add(entry)
-    site.drafts.keep({ entry, ...base, values, files: this.files, at: Date.now() }, notKept)
+    site.drafts.keep(this.kept, notKept)
   }
   private dropDraft(): void {
-    this.draftAt = undefined
+    this.kept = undefined
     this.site.forget(this.draftKey)
   }
   /** back to the file of now: the one the draft began from may be an older one */
@@ -224,10 +248,14 @@ export class EntryForm {
     )
   }
 
-  /** The path of the saved entry; none when it was not saved, which was said. */
-  async save(): Promise<string | undefined> {
+  /**
+   * The path of the saved entry; none when it was not saved, which was said, or had no change.
+   * `draft` says whether the website leaves it out, where the collection has a field for that.
+   */
+  async save(draft?: boolean): Promise<string | undefined> {
     if (this.saving) return undefined
     this.saving = true
+    this.asked = draft
     const run = this.commit().finally(() => (this.saving = false))
     this.site.saves.set(this.draftKey, run)
     return run
@@ -239,6 +267,15 @@ export class EntryForm {
     try {
       await this.settle()
       if (this.stuck.size) return void notify(() => t('notMarkdown'), true)
+      const { asked, places } = this
+      if (asked !== undefined && places.draft && this.text === undefined) {
+        const { name, required } = places.draft
+        const own = this.values as Data
+        // no mark is no draft, but one that is required has to be said
+        if ((own[name] ?? (required ? undefined : false)) !== asked)
+          this.values = { ...own, [name]: asked }
+      }
+      if (this.file && !this.dirty) return undefined
       const { site, content, file, values, text: said } = this
       this.mistake = undefined
       if (said === undefined) this.problems = this.check()
@@ -261,7 +298,7 @@ export class EntryForm {
           return address && [address, encodeURI(address)].some((form) => text.includes(form))
         }),
       )
-      await site.save(
+      this.saved = await site.save(
         [...used, { path, base: file?.sha, content: text }],
         `${file ? 'Update' : 'Add'} ${path}`,
       )
@@ -273,16 +310,6 @@ export class EntryForm {
       if (!this.path) this.dropDraft()
       this.path = path
       this.keepDraft()
-      this.draftAt = undefined
-      const { repository, branch } = site.place
-      const href = `https://github.com/${repository}/commits/${encodeURI(`${branch}/${path}`)}`
-      dismiss('content-saved')
-      notify(
-        () => t('saved'),
-        false,
-        { label: () => t('seeCommit'), href },
-        { key: 'content-saved' },
-      )
       return path
     } catch (error) {
       const its = error instanceof ContentConflict && this.files.every((f) => f.path !== error.path)
@@ -302,7 +329,7 @@ export class EntryForm {
     const { theirs, sha } = this.conflict!
     this.conflict = undefined
     this.file = sha ? { sha, text: theirs ?? '' } : undefined
-    return this.save()
+    return this.save(this.asked)
   }
 
   /** Keeps the own version as a draft of its own, which no later one writes over. */
@@ -360,6 +387,7 @@ export class EntryForm {
     this.conflict = undefined
     this.values = this.started
     this.text = undefined
+    this.name = ''
     this.dropDraft()
   }
 }

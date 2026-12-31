@@ -292,6 +292,8 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   content_files: { electron: true, args: { id: contentId } },
   content_texts: { electron: true, args: { id: contentId, shas: list(text(40), 100) } },
   content_blob: { electron: true, args: { id: contentId, sha: text(40) } },
+  content_build: { electron: true, args: { id: contentId, commit: text(40) } },
+  content_repositories: { electron: true, args: { token: optional(text(1_024)) } },
   content_save: {
     electron: true,
     args: {

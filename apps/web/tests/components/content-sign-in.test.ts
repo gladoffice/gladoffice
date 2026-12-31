@@ -68,7 +68,8 @@ it('a token out of sight is not used once somebody has signed in', async () => {
   await vi.waitFor(() =>
     expect(document.querySelector('[data-repository-choice]')!.textContent).toContain('ada/bakery'),
   )
-  await press('[data-content-open] > button')
+  expect(document.querySelector('[data-publish-token]')).toBeNull()
+  await press('[data-content-open-chosen]')
   await find('[data-content-list]')
   expect(main.opened).not.toContain('ghp_mine')
 })
@@ -85,9 +86,7 @@ it('a sign-in that ended is made again, and the same website opens', async () =>
   sayFailure(new PublishError('signed-out'))
   expect((await find('[data-content-failure]')).textContent).toContain('ended')
   await press('[data-sign-in="offered"]')
-  await find('[data-repository-choice]')
-  expect(document.querySelector('[data-content-failure]')).toBeNull()
-  await press('[data-content-open] > button')
   await find('[data-content-list]')
+  expect(document.querySelector('[data-content-failure]')).toBeNull()
   expect(main.opened).toHaveLength(before + 1)
 })

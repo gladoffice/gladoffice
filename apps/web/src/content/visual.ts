@@ -14,7 +14,11 @@ interface VisualOptions {
   /** where to show a picture from; '' for none: nothing is loaded from the address itself */
   picture: (address: string) => Promise<string>
   /** after each change and each move of the caret */
-  onchange: (edited: boolean) => void
+  onchange?: (edited: boolean) => void
+  /** files that were dropped at a place, or pasted at the caret */
+  onfiles?: (files: File[], at?: number) => unknown
+  /** the text is only shown, with what differs from another: the parts of each block, by its characters */
+  differences?: [from: number, to: number][][]
 }
 
 // The browser tells a new selection late. While the editor still has an old, empty one it leaves a cut
@@ -28,7 +32,7 @@ export async function mountVisual(options: VisualOptions): Promise<Editor> {
     modules(false),
     import('@tiptap/core'),
   ])
-  const { source, picture } = options
+  const { source, picture, onfiles, differences } = options
 
   // the article alone holds sources: inside of a quote or a list they have no Markdown
   const content = `(block | ${source.type})+`
@@ -40,8 +44,14 @@ export async function mountVisual(options: VisualOptions): Promise<Editor> {
     addDecorations: () => ({
       create({ state }) {
         const blocks: InstanceType<typeof Decoration>[] = []
-        state.doc.forEach((node, at) => {
-          blocks.push(Decoration.Node(at, at + node.nodeSize, { dir: 'auto' }))
+        state.doc.forEach((node, at, i) => {
+          const differs = differences?.[i] ?? []
+          const whole = differs.length > 0 && !node.isTextblock
+          const attributes = { dir: 'auto', ...(whole ? { 'data-differs': '' } : {}) }
+          blocks.push(Decoration.Node(at, at + node.nodeSize, attributes))
+          if (whole) return
+          for (const [from, to] of differs)
+            blocks.push(Decoration.Inline(at + 1 + from, at + 1 + to, { 'data-differs': '' }))
         })
         return blocks
       },
@@ -61,6 +71,7 @@ export async function mountVisual(options: VisualOptions): Promise<Editor> {
       dom.dataset.markdownSource = ''
       const area = document.createElement('textarea')
       area.spellcheck = false
+      area.readOnly = !!differences
       area.value = node.attrs.text
       dom.append(source.label, area)
       area.addEventListener('input', () => {
@@ -110,11 +121,35 @@ export async function mountVisual(options: VisualOptions): Promise<Editor> {
       Source,
     ],
     content: options.document,
+    editable: !differences,
     editorProps: {
       attributes: options.attributes,
-      handleDOMEvents: { copy: readSelection, cut: readSelection, dragstart: readSelection },
+      handleDOMEvents: {
+        copy: readSelection,
+        cut: readSelection,
+        dragstart: readSelection,
+        // where nothing can be typed the browser follows a link
+        click(_view, event) {
+          if (differences) event.preventDefault()
+          return false
+        },
+      },
+      handleDrop(view, event, _slice, moved) {
+        const files = [...(event.dataTransfer?.files ?? [])]
+        if (moved || !files.length || !onfiles) return false
+        event.preventDefault()
+        onfiles(files, view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos)
+        return true
+      },
+      handlePaste(_view, event) {
+        const data = event.clipboardData
+        // Word and Excel give a picture of the text beside the text
+        if (!data?.files.length || !onfiles || data.types.includes('text/html')) return false
+        onfiles([...data.files])
+        return true
+      },
     },
-    onTransaction: ({ transaction }) => options.onchange(transaction.docChanged),
+    onTransaction: ({ transaction }) => options.onchange?.(transaction.docChanged),
   })
   return editor
 }

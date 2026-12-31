@@ -9,10 +9,12 @@
     "./config": "./src/config.ts",
     "./data": "./src/data.ts",
     "./desktop": "./src/desktop.ts",
+    "./detect": "./src/detect.ts",
     "./drafts": "./src/drafts.ts",
     "./entry": "./src/entry.ts",
     "./files": "./src/files.ts",
     "./list": "./src/list.ts",
+    "./places": "./src/places.ts",
     "./preview": "./src/preview.ts",
     "./repository": "./src/repository.ts",
     "./rich-text": "./src/rich-text.ts",
@@ -29,6 +31,7 @@
     "@gladoffice/platform": "*",
     "@tiptap/core": "3.31.0",
     "marked": "^17.0.6",
+    "smol-toml": "1.9.1",
     "yaml": "^2.9.1"
   },
   "devDependencies": {

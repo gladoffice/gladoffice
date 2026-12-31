@@ -2,10 +2,17 @@
 // The content of published websites (docs/spec/site-content.md, 7): the page asks for files and saves, this
 // process alone has the token and talks to GitHub. A person agrees in the app's own dialog to the first
 // save to a repository; that holds until the app closes.
+import { repositoriesOf } from '@gladoffice/cloud-storage/github-repo'
 import type { SignInKeeper } from '@gladoffice/cloud-storage/sign-in'
 import { failureOf, PublishError } from '@gladoffice/cloud-storage/site'
 import { isBranchName, isRepository } from '@gladoffice/platform/github-place'
-import type { ContentFailure, OpenedContent, SentChange } from '@gladoffice/site-content/desktop'
+import { CONFIG_FILE } from '@gladoffice/site-content/config'
+import type {
+  ContentFailure,
+  OpenedContent,
+  SavedContent,
+  SentChange,
+} from '@gladoffice/site-content/desktop'
 import {
   AT_ONCE,
   ContentConflict,
@@ -72,6 +79,25 @@ export class ContentEditor {
     }
   }
 
+  /** what each request to GitHub needs, with the token that was given or the kept one */
+  private async connection(pasted?: string) {
+    const { tokens, noNetwork, wait } = this.options
+    const token = pasted || (await tokens.token('github'))
+    if (!token) throw new PublishError('token')
+    const fetch = tokens.lasting('github', this.options.fetch)
+    return {
+      token,
+      signal: this.life.signal,
+      // a call that waits to try again may do so after the network was switched off
+      fetch: (async (url: string, init: RequestInit) => {
+        if (noNetwork()) throw new Error('offline')
+        const signals = [this.stop.signal, ...(init.signal ? [init.signal] : [])]
+        return fetch(url, { ...init, signal: AbortSignal.any(signals) })
+      }) as typeof globalThis.fetch,
+      ...(wait ? { wait } : {}),
+    }
+  }
+
   async open(
     repository: string,
     branch: string | null,
@@ -81,29 +107,25 @@ export class ContentEditor {
     if (branch !== null && !isBranchName(branch)) return { failed: 'branch' }
     const pasted = given?.trim()
     return this.served(async () => {
-      const { tokens, noNetwork, wait } = this.options
-      const token = pasted || (await tokens.token('github'))
-      if (!token) throw new PublishError('token')
-      const fetch = tokens.lasting('github', this.options.fetch)
-      const { signal } = this.life
+      const connection = await this.connection(pasted)
       const store = await githubStore({
         repository,
         ...(branch ? { branch } : {}),
-        token,
-        signal,
-        // a call that waits to try again may do so after the network was switched off
-        fetch: (async (url: string, init: RequestInit) => {
-          if (noNetwork()) throw new Error('offline')
-          const signals = [this.stop.signal, ...(init.signal ? [init.signal] : [])]
-          return fetch(url, { ...init, signal: AbortSignal.any(signals) })
-        }) as typeof globalThis.fetch,
-        ...(wait ? { wait } : {}),
+        ...connection,
       })
       const files = [...(await store.files())]
-      if (signal.aborted) throw new PublishError('cancelled')
-      if (pasted) await tokens.paste('github', pasted)
+      if (connection.signal.aborted) throw new PublishError('cancelled')
+      if (pasted) await this.options.tokens.paste('github', pasted)
       this.stores.set(++this.opened, store)
-      return { id: this.opened, repository: store.repository, branch: store.branch, files }
+      const { repository: name, branch: at, open, homepage } = store
+      return {
+        id: this.opened,
+        repository: name,
+        branch: at,
+        open,
+        ...(homepage ? { homepage } : {}),
+        files,
+      }
     }, !!pasted)
   }
 
@@ -112,12 +134,14 @@ export class ContentEditor {
     message: string,
     sent: SentChange[],
     body: Uint8Array,
-  ): Promise<[string, string][] | ContentFailure> {
+  ): Promise<SavedContent | ContentFailure> {
     const store = this.store(id)
     let at = 0
     const changes = sent.map(({ path, base, size }) => {
-      // content never lies in a hidden folder; a workflow does, and it would run
-      if (path.split('/').some((part) => !part || part.startsWith('.')))
+      // content never lies in a hidden folder; a workflow does, and it would run. A website that has no
+      // .pages.yml gets one; without a base the store writes over none that is there
+      const config = path === CONFIG_FILE && base === null && size !== null
+      if (!config && path.split('/').some((part) => !part || part.startsWith('.')))
         throw new Error('Refused: not a file of a website.')
       const content = size === null ? undefined : body.subarray(at, (at += size))
       return { path, base: base ?? undefined, content }
@@ -137,7 +161,10 @@ export class ContentEditor {
       if (!agreed || this.stores.get(id) !== store) return { failed: 'cancelled' }
       this.agreed.add(store.repository)
     }
-    return this.served(async () => [...(await store.save(changes, message))])
+    return this.served(async () => {
+      const { files, commit } = await store.save(changes, message)
+      return { files: [...files], ...(commit ? { commit } : {}) }
+    })
   }
 
   /** ends the requests that run (Work fully offline); what is open stays open */
@@ -169,6 +196,21 @@ export class ContentEditor {
           return this.store(id).blob(sha)
         }),
       content_save: this.save.bind(this),
+      content_build: (id: number, commit: string) =>
+        this.served(() => {
+          if (!SHA.test(commit)) throw new Error('Refused: commit is not valid.')
+          return this.store(id).build(commit)
+        }),
+      content_repositories: (given: string | null) => {
+        const pasted = given?.trim()
+        return this.served(async () => {
+          const connection = await this.connection(pasted)
+          const found = await repositoriesOf(connection)
+          if (connection.signal.aborted) throw new PublishError('cancelled')
+          if (pasted) await this.options.tokens.paste('github', pasted)
+          return found
+        }, !!pasted)
+      },
     }
   }
 }

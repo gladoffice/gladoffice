@@ -60,6 +60,35 @@ it('a save is one commit with the entry and its pictures', async () => {
   expect(content.paths()).toContain('public/p.png')
 })
 
+it('the builds of a save are followed, by the workflow runs where the token reads no checks', async () => {
+  const { github, content } = await site({ 'posts/a.md': post('A') })
+  const change = { path: 'posts/a.md', base: content.shaOf('posts/a.md'), content: post('B') }
+  const commit = (await content.save([change], 'x'))!
+  expect(github.commits.has(commit)).toBe(true)
+  // the same once more is no commit
+  expect(await content.save([{ ...change, base: undefined }], 'x')).toBeUndefined()
+
+  expect(await content.build(commit)).toEqual({ state: 'none' })
+  const run = (status: string, conclusion: string | null) => ({ status, conclusion, html_url: 'p' })
+  for (const checks of [false, true]) {
+    github.state.checks = checks
+    github.state.builds = [run('completed', 'success'), run('in_progress', null)]
+    expect(await content.build(commit)).toEqual({ state: 'building' })
+    github.state.builds = [run('completed', 'success'), run('completed', 'skipped')]
+    expect(await content.build(commit)).toEqual({ state: 'live' })
+    // a build that was stopped, or none that ran, brings nothing to the website
+    for (const conclusions of [['success', 'cancelled'], ['skipped'], ['neutral', 'skipped']]) {
+      github.state.builds = conclusions.map((each) => run('completed', each))
+      expect(await content.build(commit)).toEqual({ state: 'failed', page: 'p' })
+    }
+    github.state.builds = [run('completed', 'failure'), run('queued', null)]
+    expect(await content.build(commit)).toEqual({ state: 'failed', page: 'p' })
+  }
+  github.state.checks = false
+  github.fail(/actions/, { status: 403 })
+  await expect(content.build(commit)).rejects.toMatchObject({ reason: 'permission' })
+})
+
 it('a rename is one commit, and a deleted entry is gone', async () => {
   const { github, content } = await site({ 'posts/a.md': post('A') })
   const base = content.shaOf('posts/a.md')

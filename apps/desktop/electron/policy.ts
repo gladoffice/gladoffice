@@ -166,6 +166,10 @@ const CLOUDFLARE_PATHS =
 const GITHUB_PATHS =
   /^\/(?:repos\/[\w-]+\/[\w.-]+|repositories\/\d+)(?:\/git\/(?:ref|refs|commits|trees|blobs)(?:\/[\w./%-]+)?|\/contents\/[\w./-]*\.gladoffice\.json)?$/
 
+/** what the content of a website reads besides: the repositories of a token and a commit's builds */
+const GITHUB_READS =
+  /^\/(?:user\/repos|repos\/[\w-]+\/[\w.-]+\/(?:commits\/[0-9a-f]{40}\/check-runs|actions\/runs))$/
+
 /** a request of the publishing session, as Electron describes it */
 interface Asked {
   url: string
@@ -201,7 +205,10 @@ export function publishMayReach(
   const asked = URL.parse(request.url)
   if (!asked || !runs.some(({ requesting }) => requesting)) return false
   if (asked.origin === 'https://api.github.com')
-    return asked.pathname === '/graphql' ? onlyReads(request) : GITHUB_PATHS.test(asked.pathname)
+    return asked.pathname === '/graphql'
+      ? onlyReads(request)
+      : GITHUB_PATHS.test(asked.pathname) ||
+          (request.method === 'GET' && GITHUB_READS.test(asked.pathname))
   return asked.origin === 'https://api.cloudflare.com' && CLOUDFLARE_PATHS.test(asked.pathname)
 }
 

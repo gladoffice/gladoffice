@@ -28,6 +28,7 @@ it('the entries of a collection are its files, without others', () => {
     'content/posts/a.png',
     'content/posts2/c.md',
     'content/posts/.x.md',
+    'content/posts/.drafts/d.md',
   ]
   const found = (more: string) => entriesIn(posts(more), paths).map(({ path }) => path)
   expect(found('exclude: [README.md],')).toEqual(['content/posts/a.md', 'content/posts/in/b.md'])

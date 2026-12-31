@@ -13,17 +13,24 @@ What a repository holds is described by its `.pages.yml`, the format of Pages CM
 code of Pages CMS is in it.
 
 **State.** All of it is built: the core `packages/site-content` without browser or UI, the page
-`apps/web/src/content/`, the desktop app's main process side and `gladoffice content`. Not tried yet with a
-real token.
+`apps/web/src/content/`, the desktop app's main process side and `gladoffice content`. The screens of part 1
+have the design of 2026-12-31: `Frame`, `Start`, `Articles`, `Article`, `Steps`, `Pictures`, `Versions`.
+
+To check with a real token: a save; whether `GET /user/repos` answers a fine-grained token with its own
+repositories only; whether such a token reads the check runs of a public repository.
+
+A website that has no `.pages.yml`, such as one GladOffice did not make, gets one from what its folders hold (11).
 
 Not in the first version: blocks, buttons that start workflows, changing branches, trees of folders,
-TOML and other front matter than `---`, rich text kept as HTML. We make no promise for sites GladOffice
-did not make. Never: invitations and roles, which need a server.
+front matter other than `---` and `+++`, whole files of TOML, rich text kept as HTML. Never: invitations
+and roles, which need a server.
 
 **Size budget:** the core 1,650 lines without tests (1,500 until the review of 2026-12-31, whose mends took the rest), its
-preview, drafts and desktop side 350; the desktop app's main process 200; the screens with preview and drafts 3,100 lines with their
-CSS, without the dictionary (decision 2026-12-31, after 1,150 and 2,000 had proved too small); `gladoffice
-content` 350.
+preview, drafts and desktop side 350; the desktop app's main process 200; the screens with preview and drafts 3,900 lines with their
+CSS, without the dictionary (2,940 before the new design, which may take a third more); `gladoffice
+content` 350. For a website without `.pages.yml` (11): `detect.ts` and `detect-fields.ts` 640 (480
+until the media folder and the forms of dates of real websites came in), `toml-edit.ts` 260, its component 170,
+the command 70.
 
 ## 1. The screens
 
@@ -37,24 +44,95 @@ It is a page of the shell in Home's place, as Batch convert is, loaded on first 
 same entry. Home, in the bar and in the page, leaves it; the opened website stays open for this visit and what
 was typed stays as a draft.
 
-**A. Open a website.** Only when no repository is given, or no token is kept.
-"Open a website" · "Each save is published with the next build of the website." · fields "Repository" (hint "owner/name"), "GitHub token" with the link "Create a token"
-and "Give it only this repository, with the permission Contents, Read and write." · checkbox "Remember
-the token in this browser, unencrypted" (not in the desktop app) · button "Open". The token field is the Publish dialog's component.
-In the desktop app "Sign in with GitHub" stands in its place, and then the repository is chosen from a list
-([publish-sign-in.md](publish-sign-in.md), 2).
+**For whom.** Somebody who runs a bakery's website and has never seen a repository, and a developer, at the
+same screen. The first finds nothing to learn; the second finds the file, its source and the commit one step
+away, under "Address and file". The words "repository", "commit", "entry", "front matter" and file names stand there
+only. A collection called `posts`, `blog`, `articles` or `news` holds articles; the texts for any other name
+nothing ("Add", "Nothing here yet"). Text is 14 px, controls are 36 px high and one accent marks the one next
+step of a view.
 
-**B. The list.** Left the content: groups with their collections and single files by label, below them
-the media libraries. Right the chosen collection: its name, "Search" field, button "New entry", and a
-table. The first column is the title, a link to the entry; then the configuration's columns; a click on a
-column's head sorts. An entry without its text yet shows its file's name; "Reading {done} of {total}"
-stands above the table meanwhile. Marks beside a title: "Draft on this device", "Draft" (its `draft`
-field), and the languages it has. Empty: "No entries yet." and with a search "Nothing found." A menu on
-the row: "Open", "Duplicate", "Rename…", "Delete…", "Open on GitHub".
+**A. Your websites.** Without a repository in the address. First the websites that were opened or published on
+this device: name, address or `owner/name`, when it was opened; a click opens one. "Add a website" unfolds
+three numbered steps; on a new device they are there at once under "Edit your website".
 
-**C. The entry.** The top bar: Back, the title, "Unsaved changes" or "Saved", "Preview" (a switch), "Save".
-With languages, tabs with their names; one without a file says "No {language} version yet." with the button
-"Create it", which starts from the default language's values. Below, one form:
+1. "Get a token from GitHub": what a token is, in one sentence, and "Open GitHub", which opens GitHub's page
+   with the name, the validity and Contents, Read and write, filled in (`name`, `expires_in`, `contents`,
+   and `target_name` where the owner is known: the parameters GitHub documents for it). The choice of the
+   repository has no parameter, so it is said, with GitHub's own English words for what to press.
+2. "Paste it here": the field, and "Remember it in this browser" with its warning (not in the desktop app). A
+   pasted token is tried at once, a typed one with "Continue". One that GitHub takes is kept, as the choice
+   above says.
+3. "Choose your website": what `GET /user/repos` answers and the person may write to, last changed first. "It is
+   not in the list" takes `owner/name` or an address. A repository without `.pages.yml` is answered here, below
+   its row, where the search for articles in repositories of others has its place (one component).
+
+A kept token skips to 3. An address with a repository and no token shows 1 and 2 and then opens it.
+
+In the desktop app there are two steps. The first, "Connect to GitHub", is one button, "Sign in with GitHub"
+([publish-sign-in.md](publish-sign-in.md)), and what 1 and 2 have stands behind "Use an access token instead". Somebody who signed in chooses among the repositories
+GladOffice may use, in place of the list of 3.
+
+**B. The list.** At the side the website: its name, its address, its collections and single files by label, its
+media, "All websites", "Back to Home". Beside it the collection: its label, "New article", search, "Show" (all,
+published, drafts, changes not published), the order, and rows or a table (kept on this device).
+
+- A row has the cover, the title, the date, the languages, the state and a menu ("Open", "Duplicate",
+  "Rename…", "Delete…", "Open on GitHub"). The whole row opens the article. A cover is read when its row comes
+  into view, one request each and four at a time; it is kept while the website is open, and a row that was
+  scrolled away before its turn asks nothing.
+- The table has the configuration's columns and the state; a click on a column's head sorts.
+- What is only on this device comes first: new articles, and drafts whose file was deleted on GitHub. A click goes on
+  with one.
+- What is not read yet is a grey shape of a row, never a file name. A file that could not be read has its name and
+  the state "Could not be read", never "Published".
+- Empty: "Write your first article" with one sentence; with a search or a filter "Nothing found." and "Show all".
+
+**C. The article.** The writing stands in the middle, as on a page: a large title, the cover with "Change" and
+"Remove" and its description, then the text, 680 px wide, 18 px. The toolbar of the text stays in view; it has
+Undo and Redo, for a phone has no Ctrl+Z.
+Everything else is at the side in Settings: "View on the website", the date and the short fields first, then
+folded groups. A group is called by what is in it: the fields of the type text by their labels ("Summary and
+Search result"), the others (color, groups, lists of groups, numbers) by theirs, with more than three the first
+two and "…"; the last is "Address and file" ("File" where the address is not known): the address, the file with
+its path, the last change with its commit, "Open on GitHub", "Earlier versions", "Edit as Markdown", keyboard
+shortcuts. A group with a problem or an empty required field is open.
+
+What a field is follows from the configuration (`placesOf`), never from the values:
+
+| Place       | Field                                                                                          |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| title       | the collection's `primary` field, when it is a string and no list                              |
+| text        | `body` when it is a rich text, else the first rich text                                        |
+| cover       | the first image, one called `image`, `cover`, `hero`, `thumbnail` or `banner` before others    |
+| description | the string called as the cover with `Alt`, or `alt`                                            |
+| date        | the first date, one called `date`, `published` or `pubDate` before others                      |
+| state       | the boolean `draft`; it has no switch of its own, the buttons set it                           |
+| tags        | a list of strings: words in one field, each with its "Remove"; still moved with the arrow keys |
+
+Without a title or a text (data files, single files) the plain form below is the whole view, one column of
+680 px with the same bar. A file that is a list has always the form, whatever its fields are called. A field in two languages stands in its place with the language that is chosen.
+
+**Draft and published.** One model for the `draft` field and the draft of this device:
+
+| State                   | When                                        | Buttons                     |
+| ----------------------- | ------------------------------------------- | --------------------------- |
+| "Only on this device"   | a new article that was never saved          | "Save draft", **"Publish"** |
+| "Draft"                 | the file says `draft: true`                 | "Save draft", **"Publish"** |
+| "Published"             | the file is there and says no draft         | "Update", which waits       |
+| "Changes not published" | a published one with a draft on this device | **"Update"**                |
+
+"Publish" and "Update" save with `draft: false`, "Save draft" with `draft: true`; "Take off the website" in the
+menu does so for a published one. A boolean nobody set is false: a file without `draft` stays without it, unless
+the field is required. Each is one commit, as before. What is typed is always kept on this device
+without a button. The state is read from the file as it was saved, never from the value in the form, so a
+publishing that failed leaves the article what it was. Without a `draft` field there is "Publish" and "Update"
+alone. Ctrl+S or ⌘S is "Save draft" for a draft and a new article, else "Update". "Update" is off while nothing
+has changed since the last publishing. The menu has "Discard changes" too ("Discard draft" for a new article),
+and, where the repository is public, one sentence: "Your files on GitHub are public: anybody can read a saved
+draft there."
+
+With languages, tabs with their names stand above the title; one without a file says "No {language} version yet." with the button
+"Create it", which starts from the default language's values. The fields, in Settings and in the plain form:
 
 - each field with its label, description and problem; required ones say "Required";
 - string, number and color as inputs, text as a growing text box, boolean as a switch, date as the date
@@ -67,7 +145,12 @@ With languages, tabs with their names; one without a file says "No {language} ve
 - a field of a kind the app does not know: its value as text and "This field cannot be changed here."
 - hidden fields are not shown.
 
-At the end of a new entry: "File name", when the configuration lets the person choose it. A single file
+A list of words is one field: Enter or a comma ends a word, Backspace takes the last one back, the arrow keys on
+a word's "Remove" move it. A word that still stands in the field when the entry is saved counts.
+
+A picture that is dropped or pasted into the text goes into the library with the next save, as "Upload" does.
+
+There a new entry has "File name", when the configuration lets the person choose it. A single file
 opens in C at once. A file of text alone is one text box. A file that cannot be read shows its text and
 "This file has a mistake: {reason}", and can be mended there.
 
@@ -81,8 +164,10 @@ measured in a build of 2026-12-31 (Brotli), its chunks are there for Docs, about
 ProseMirror, 28 KB for `editor.ts` and 34 KB for the extensions, besides marked and KaTeX. New are our own
 node view and toolbar, one chunk that should stay below 5 KB.
 
-**D. Media.** The library's files as a grid with their names, "Search", "Upload…", and for each "Copy
-address", "Open on GitHub", "Delete…" ("{count} entries use this file." when their texts name it).
+**D. Media.** The library's pictures as a grid, their names small below them, "Search" and "Upload"; files may
+be dropped anywhere on it. A click shows one large at the side, with its size, the articles that use it and a
+menu: "Copy address", "Open on GitHub", "Delete…" ("{count} entries use this file."). Where a picture is
+chosen for an article, the click chooses it.
 
 **Preview** shows the entry in the site's own article design (8).
 
@@ -91,18 +176,21 @@ address", "Open on GitHub", "Delete…" ("{count} entries use this file." when t
 - Delete: "Delete “{title}”? It leaves the website with the next build. The repository's history keeps
   it." · "Delete" · "Cancel"
 - Leaving is never asked about: the draft stays (9).
-- Conflict: "“{title}” was changed on GitHub while you were editing." with both texts side by side, "Yours"
-  and "On GitHub", differences marked · "Keep yours" · "Take the one on GitHub" · "Go on editing". Keep
-  yours saves over what is there now, after one more comparison; Take keeps the own version as a draft
-  that "Undo" brings back. Deleted there: "“{title}” was deleted on GitHub." · "Save it again" ·
-  "Discard yours".
+- Conflict: "Somebody else changed “{title}”" with both versions side by side as they look, "Your version"
+  and "The other version": what differs by its label, in every language and also what the configuration does not
+  name, then the text in the language that is chosen, changed blocks marked and
+  in a changed paragraph the words. The texts are drawn by the visual editor, read only, so nothing of the
+  repository runs. "Show source" has both files with their lines marked · "Use my version" · "Use the other
+  version" · "Decide later". Use mine saves over what is there now, after one more comparison; Use the
+  other keeps the own version as a draft that "Undo" brings back. Deleted there: "Somebody else deleted
+  “{title}”" · "Save it again" · "Discard yours".
 
 **During a save** everything can be used. A save takes the form as it is when Save is pressed; when it ends, only
 what the form is compared with moves on (the file's text and git's name of it), never the form. What was
-typed or added meanwhile is "Unsaved changes" and goes with the next save. This is the same when the entry
+typed or added meanwhile is "Changes not published" and goes with the next save. This is the same when the entry
 was left: its draft goes, or stays with what is newer, and only an entry that is still open changes the
 address. A new entry keeps its form and the focus after its first save. An entry that is opened again while
-its save runs waits for it. A new entry whose name another person took meanwhile gets the next free one.
+its save runs waits for it; a new one is then the saved one. A new entry whose name another person took meanwhile gets the next free one.
 
 A text the visual editor cannot write as Markdown is never saved as an empty or an older one: the save is refused
 with "This text cannot be written as Markdown. Undo the last step, or switch to Markdown, which has the text from
@@ -111,24 +199,39 @@ before it."
 A token GitHub turns down, or one without the permission to write, brings the token field of A with the reason;
 the same entry opens with its draft once another token is given.
 
-**After a save**: "Saved. The website shows it after its next build." with the link "See the commit".
+**After publishing** a small panel under the button: "Saved", "The website is being built", "On the website",
+then "View on the website". It asks GitHub for the commit's check runs, where the builds of Cloudflare and of
+GitHub Actions both report, every ten seconds while the page is visible, for ten minutes. A fine-grained token
+has no permission for check runs, so a private repository is asked for the workflow runs of the commit
+instead, which needs Actions, read. Where GitHub refuses both, the panel says "Saved. It is on the website in a
+few minutes." and asks no more in this visit: no further right is ever asked for. Only a build that
+succeeded is on the website; checks that were skipped beside it do not count. One that failed or was stopped, or
+where every one was skipped: "It did not go online. The website stays as it was before." with the link to the run. After "Save draft" the state
+beside Back says "Draft saved", without a panel. The panel lies over the settings, so it closes by itself six
+seconds after its last word, unless the pointer or the focus is in it; a failed build stays. The state beside
+Back then keeps "View on the website". No build within a minute counts as not known. An entry that was left
+while it was saved is said in a notice, with the commit.
+
+**The address of the website** is `site` in `astro.config.mjs`, else the repository's `homepage`. That of an
+article is known for GladOffice's own projects alone (`/blog/<slug>/`, where the repository has
+`src/pages/blog/[...slug]/index.astro`); elsewhere the link goes to the website's first page.
 
 **Failures** use Publish's reasons and texts, and add:
 
-| What                         | What it says                                                                                                       |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| no `.pages.yml`              | "This repository does not say what its content is. Publish the website again from GladOffice as an Astro project." |
-| a `.pages.yml` with mistakes | "Some parts of .pages.yml could not be read and are left out:" and the places                                      |
-| no `.pages.yml` that is YAML | ".pages.yml has a mistake: {reason}"                                                                               |
-| `required`                   | "Fill in this field."                                                                                              |
-| `type`                       | "This is not a number." / "…date." / "…color, such as #1a2b3c."                                                    |
-| `pattern`                    | the configuration's own message, or "This does not have the right form."                                           |
-| `short`, `long`              | "At least {n} characters." / "At most {n} characters."                                                             |
-| `low`, `high`                | "At least {n}." / "At most {n}."                                                                                   |
-| `few`, `many`                | "At least {n} items." / "At most {n} items."                                                                       |
-| `choice`                     | "Choose one of the list."                                                                                          |
-| upload `type`, `size`        | "This library does not take {extension} files." / "The file is larger than {size}."                                |
-| no connection                | "GitHub could not be reached. Your draft is kept on this device."                                                  |
+| What                         | What it says                                                                            |
+| ---------------------------- | --------------------------------------------------------------------------------------- |
+| no `.pages.yml`              | what was found (11); without anything: "No articles were found." and what is looked for |
+| a `.pages.yml` with mistakes | "Some parts of .pages.yml could not be read and are left out:" and the places           |
+| no `.pages.yml` that is YAML | ".pages.yml has a mistake: {reason}"                                                    |
+| `required`                   | "Fill in this field."                                                                   |
+| `type`                       | "This is not a number." / "…date." / "…color, such as #1a2b3c."                         |
+| `pattern`                    | the configuration's own message, or "This does not have the right form."                |
+| `short`, `long`              | "At least {n} characters." / "At most {n} characters."                                  |
+| `low`, `high`                | "At least {n}." / "At most {n}."                                                        |
+| `few`, `many`                | "At least {n} items." / "At most {n} items."                                            |
+| `choice`                     | "Choose one of the list."                                                               |
+| upload `type`, `size`        | "This library does not take {extension} files." / "The file is larger than {size}."     |
+| no connection                | "GitHub could not be reached. Your draft is kept on this device."                       |
 
 A save with problems is not sent: the first one gets the focus, and "{n} fields need attention" is said.
 
@@ -138,8 +241,9 @@ items move with their buttons (no drag alone). Each input has its label; problem
 never saved as empty. The list is a table with `aria-sort`. Focus goes to the heading
 of a view that opens and returns to the row that was left. Both themes.
 
-**Phone.** Under 700 px the content list is a menu above the table, the table shows title and date, the
-form is one column, and Preview takes the place of the form.
+**Narrow windows.** Under 1,000 px Settings is a sheet from below, opened by a button in the bar. Under 760 px
+the content is a menu above the list, there are rows only, "Save draft" and Preview are in the bar's menu, and
+every target is 44 px high. Preview takes the place of the writing.
 
 ## 2. What is read of `.pages.yml`
 
@@ -154,7 +258,7 @@ form is one column, and Preview takes the place of the form.
 - **media**: one or several libraries, `input`, `output`, `extensions`, `categories`, `rename`, `maxsize`.
 - **i18n**: languages, with one file each (`files`: by file name or folder) or in one file (`fields`).
 
-Formats: `yaml-frontmatter`, `yaml`, `json`, and files without fields as plain text. A field or format of
+Formats: `yaml-frontmatter`, `toml-frontmatter`, `yaml`, `json`, and files without fields as plain text. A field or format of
 another kind is `other`: shown, never changed, and saved as it was. So is a file whose whole content is
 `localized`.
 
@@ -167,7 +271,8 @@ and named in `problems`; the rest works. A path that leaves the repository is a 
 mistake never stops the change of another field. Read-only, hidden and unknown fields are not asked for.
 
 A date is kept in the field's own form (`format`) when that is made of year, month, day, hour, minute and
-second in digits; with names of months, 12 hours or a time zone the field is edited as text.
+second in digits, and an offset (`XXX`, `xx`) at its end, which a new entry gets from this device. With names of
+months, 12 hours or a `timezone` the field is edited as text.
 
 Some patterns take twice as long for each further letter, and a regular expression cannot be stopped. So
 ever longer pieces of the text are tried first, from both ends, and when a tenth of a second is over the
@@ -192,6 +297,18 @@ the order of keys, comments, quotes, blank lines, line ends, a byte order mark, 
   `2026-12-31`) is quoted, since site builders still do; the value of a date field is not.
 - An optional field that is made empty is taken out of the file. One that was empty before stays.
 - A file that changes keeps the line ends of its unchanged lines, also when they are mixed.
+
+**The file says how its front matter is written**, not the configuration: many Hugo sites have `---` in one
+article and `+++` in the next. The collection's format counts for a new file and for one without front matter.
+Front matter this app does not write (`---js` of Eleventy, `{` of Hugo) is a `DataError`, so nothing is put above it.
+
+**TOML front matter** (`toml-edit.ts`) is read by smol-toml. A change is cut into the text as in YAML: a small
+scanner finds the place of each key, in tables, with dots and in quotes, and of each item of a list. A new
+key goes behind its last neighbour, a new group in braces, a date without quotes unless the old one had
+them. A list or a group on one line is written item by item, and an item that did not change keeps its text and its
+comments, also at another place. A text with a line that begins with `+++` goes on one line, as it would end the
+front matter. The result is read again; there is no second way, so a change inside of `[[tables]]`, or in a
+group on one line that has keys with dots, is refused.
 
 **Rich text** (`rich-text.ts`) is Markdown through the shared editor schema of `packages/markdown-docx`, whose
 save writes every unchanged block as the file has it
@@ -242,11 +359,12 @@ and needs the token always. A folder of 500 posts costs:
 | an entry that is opened                  | 0        |
 | a save (3 to read again, 3 to commit)    | 6        |
 | each new picture of a save               | 1        |
+| the repositories a token opens           | 1        |
+| a look at the build of a save            | 1 or 2   |
 
 GitHub allows 5,000 REST requests an hour, and 5,000 points of GraphQL counted apart. Texts are kept by
 git's name of their content. A list reads the files' names again each time it opens (3 requests more, the first time too), and asks only
-for the texts that changed. The list shows itself at once
-with file names, and the titles come in parts of a hundred.
+for the texts that changed. The titles come in parts of a hundred; until then a row is a grey shape.
 
 - GitHub cuts long texts in GraphQL and mends broken ones. A text counts only when git's hash of it is the
   file's; any other is read alone when it is opened. A file that is no UTF-8 text is said, never taken for
@@ -265,9 +383,12 @@ works over a `ContentStore` (`store.ts`): in the web app and the CLI `githubStor
 `desktopStore` (`desktop.ts`), which asks the main process (`apps/desktop/electron/content.ts`), where
 `githubStore` runs with the token of the keychain.
 
-- The page may open a repository, and ask for its files, texts and pictures, without a question. A person agrees
+- The page may open a repository, and ask for its files, texts, pictures and the builds of a commit
+  (`content_build`), and for the names of the repositories (`content_repositories`), without a question; the guard
+  lets those addresses through for reading only. A person agrees
   in the native dialog to the first save to a repository, once until the app closes. Cancel is the default.
-- A save never touches a hidden file or folder, such as `.github`, whose workflows would run.
+- A save never touches a hidden file or folder, such as `.github`, whose workflows would run. The one exception
+  is a new `.pages.yml` (11); one that is there is never written.
 - The session's guard (`publishMayReach`) lets requests out only while a call is served, to Publish's paths at
   GitHub and to `/graphql`. That one address can change everything the token reaches, so only a `POST` whose
   text is a `query` passes; a `mutation` is refused, and so is a body the guard cannot read.
@@ -292,16 +413,18 @@ pause.
 
 `draftsOf` (`drafts.ts`). What is typed is kept in the browser (IndexedDB `gladoffice-content-v1`) by
 repository, branch and file, or by the collection (and the entry it is a copy of) for a new entry, once nothing was typed for a second and
-when the page is hidden. It holds the text it began from, git's name of it and the pictures that were added,
-and a save removes it. Export settings leaves drafts out. A draft opens again with "You have a draft from
-{time}." · "Discard". One whose file changed since opens as a conflict. Discard shows the file as it is on GitHub
+when the page is hidden. It holds the text it began from, git's name of it, the pictures that were added and the file name that was typed for a new entry,
+and a save removes it. It is written only when one of these differs from what this page kept last: a tab that only
+looked at a draft leaves what another one wrote. Export settings leaves drafts out. A draft opens again as it was left, with the state
+"Changes not published" and "Discard changes" in the menu. One whose file changed since opens as a conflict. Discard shows the file as it is on GitHub
 now, not the one the draft began from.
 
 A rename takes along the drafts of the entry, those of a language that has no file yet, and those of new entries that
-are a copy of it. The list marks the first two; the draft of a copy opens with "Duplicate".
+are a copy of it. The list marks the first two, and has every other draft of the collection as a row of its own: those of new entries,
+which their address names (`draft`), and those whose file is gone.
 
 A new entry's draft belongs to the browser tab that opened it, until that tab closes (a Web Lock): a new entry in another tab gets a
-draft of its own. "New entry" takes up a draft that no other tab has before it begins an empty one.
+draft of its own. "New article" begins an empty one; an address without `draft` takes up one that no other tab has.
 A version left for the one on GitHub is a draft of its own, which no typing, save or later conflict writes
 over: the notice "The version on GitHub is here now." has "Undo", and above the form it stays as "You have a
 draft from {time}." · "Undo" · "Discard" until one of them is pressed or the entry is deleted. Undo sets what
@@ -322,7 +445,71 @@ Drafts are of this device; the `draft` field of an article is the site's own mar
   field no one knows, a read-only one or one of another kind is refused. `--base <sha>` refuses a file that
   changed since it was read (`stale`), `--message` is the commit's, `--dry-run` prints the file only.
 
+- `init <owner/name>`: the proposal of 11 for a repository without `.pages.yml`, and the commit of it.
+  `--collection posts,authors` names what is taken, else what the screen has ticked; `--dry-run` prints the
+  file only. One that has a `.pages.yml` is refused.
+
 It has no deletion, rename or upload yet. No MCP tool: that list is at its cap.
+
+## 11. A website without `.pages.yml`
+
+`findContent` and `configText` (`detect.ts`; decision 2026-12-31). The list of files, which is there already, says
+where articles may be, and one request for at most 40 texts says what they are. Nothing is written before the
+person presses the button; then `.pages.yml` is one commit, and the list opens. A `.pages.yml` that is there
+is never overwritten, also when another person made it meanwhile (`ContentConflict`).
+
+**The screen** (`FoundContent.svelte`), in the place of the list: "We found these articles" · for each a check box, its
+name in a field, "{n} articles" or "Data file", and "Details" with the folder, the fields with their types, and what stays as it is ·
+what was found and cannot be edited, with the reason · the button "Use these". Nothing found: "No articles were
+found." and "GladOffice looks for folders with two or more Markdown files that begin with a title or other details." No editor for the
+types: the file can be edited, and Pages CMS reads it too. The component gets the proposal as data and gives back
+the choice.
+
+**Where is looked.**
+
+- Markdown and MDX below `content/<section>/` (Hugo, Astro, others), `pages/<section>/`, `data/<section>/`,
+  `_posts/`, `_drafts/` and any other `_name/` (Jekyll), the folders that `glob({ base })` in Astro's content
+  configuration names (read as text, never run), and any other folder with two or more such files or folders
+  with an `index.md`. Folders of years and months, and folders of one page each, belong to the one above. In `_posts` HTML files too.
+- What is in a folder that was found is sampled and counted as the list shows it (5): with the folders below it,
+  whatever their names, and without hidden ones.
+- Articles need front matter in at least half of the samples.
+- Files of data: YAML and JSON in `data/`, `_data/`, each as one file with its fields; two or more in a folder below as
+  a collection.
+- Left out: hidden folders, `node_modules`, `vendor`, themes, output, tests, `archetypes`, layouts; README,
+  LICENSE, CHANGELOG and their like; `_index.md`, which is a section and no article.
+- `.adoc`, `.org`, `.rst`, `.Rmd` in such a folder, and folders most of whose samples cannot be read, are named as not editable.
+- At most 12 collections and 10 files of data. Names that sound like a blog come first, then the larger
+  ones, files of data last and not ticked. A folder with `.md` and `.mdx` is two collections, since one has one extension.
+
+**What is said of a field**, from up to 8 samples a folder, spread over its files:
+
+| In the samples                         | In `.pages.yml`                                                                       |
+| -------------------------------------- | ------------------------------------------------------------------------------------- |
+| texts; texts and numbers               | `string`; `text` with line ends, over 100 characters or called description or summary |
+| dates of digits                        | `date` with their form (`format`, `time`), the most frequent one                      |
+| the address of a picture the media has | `image`                                                                               |
+| true and false, numbers                | `boolean`, `number`                                                                   |
+| a list of one kind                     | the same with `list: true`                                                            |
+| a group, a list of groups              | `object` with its `fields`; lists of groups not in TOML                               |
+| the same `layout` or `type` in all     | hidden, with that `default`, so that a new article has it                             |
+| the text below                         | `rich-text`; `code` in HTML, and in MDX with imports, components or braces            |
+| anything else, or only empty values    | not named: it stays as it is, and the details say so                                  |
+
+`required` only when each of three or more samples has it. `settings.content.merge: true` goes with it: Pages CMS
+would otherwise take out the keys that are not named. `{{ }}` and `{% %}` are named in `options.preserve` for its editor.
+
+**Media**: the pictures the samples name are looked for among the files; the pair of folder and address that most
+of them have is `input` and `output` (`src/assets` and `../../assets` too). Without any, a folder such as `images` in
+`public`, `static` or the root.
+
+**The names of new files** follow most of the old ones: a date before the name, a folder with `index.md`, folders
+of years and months, or the name alone.
+
+A tree GitHub cuts short is refused as everywhere (`too-many`).
+
+**Tried on 2026-12-31** with the public archives of 16 websites: see the list in the test `detect.test.ts` for the forms
+they brought. Each article was read and written back the same, and with one field changed only its line differed.
 
 ## Tests
 
@@ -353,6 +540,34 @@ It has no deletion, rename or upload yet. No MCP tool: that list is at its cap.
 - `a field left or made empty is not written, one the file has empty stays`
 - `a new entry starts with the defaults and today`
 - `a new file has its keys in the order of the configuration`
+
+- `the file says how its front matter is written`
+- `front matter this app does not write is refused`
+
+`toml-edit.test.ts`:
+
+- `a value that changes changes its own text alone`
+- `a new key goes behind its neighbours, and one taken away takes its line`
+- `a list keeps the text of its other items`
+- `a date and a text keep their kind`
+- `a group on one line and a moved item keep the text of what did not change`
+- `a list with several items on a line loses only the one`
+- `what has no place is refused`
+
+`detect.test.ts`:
+
+- `an Astro blog, with its pictures beside the source`
+- `a Hugo site with TOML and YAML front matter, sections and bundles`
+- `a Jekyll site: dated names, drafts, folders of years, data`
+- `any folder with two articles, and none of the others`
+- `what is counted is what is sampled and listed`
+- `a file of data may have a field named body`
+- `fields get the type all samples agree on`
+- `MDX with components and HTML are edited as text`
+- `what cannot be edited is named with the reason`
+- `the media folder is found from the addresses in the articles`
+- `one request for at most 40 texts`
+- `the file is read back without a problem, and has the chosen names`
 
 `rich-text.test.ts`:
 
@@ -420,9 +635,11 @@ It has no deletion, rename or upload yet. No MCP tool: that list is at its cap.
 - `the desktop app saves through its main process, and the page never gets the token`
 - `a person agrees to the first save to a repository, once until the app closes`
 - `a conflict reaches the page with the text that is there`
+- `a new .pages.yml is saved, and one that is there is never written over`
 - `what the page may not ask is refused, and offline nothing leaves`
 - `a call that waits to try again sends nothing once the network is switched off` (and once `the token is forgotten`)
 - `a website that was open asks for a token after Forget token, and goes on with another one`
+- `the page learns what a token opens and how far a build is`
 
 `apps/desktop/electron/policy.test.ts`: `GraphQL is reached for queries alone, while a call for content is
 served`.
@@ -434,8 +651,38 @@ served`.
 - `--dry-run shows the file and commits nothing`
 - `what cannot be written is refused, and nothing is committed`
 - `a repository without .pages.yml, and no token, are named`
+- `init shows what it found, writes it once, and never over a .pages.yml`
+
+`apps/web/tests/components/content-publishing.test.ts`:
+
+- `a build is followed every ten seconds until the article is on the website`
+- `a token that reads no builds is asked for no more rights, and no second time`
+- `no build within a minute, or no connection for ten, is no failure`
+- `the panel closes by itself once all is said, but not while it is used`
+- `two texts differ in their words, or in whole blocks`
 
 `apps/web/tests/components/content-list.test.ts` and `content-entry.test.ts`, the page over the fake GitHub:
+
+- `a website is chosen after a token was given, or written, and lists its entries`
+- `a pasted token is tried at once`
+- `a website that was opened is the first thing next time`
+- `in the desktop app a person signs in and chooses a website, or gives a token instead`
+- `the table sorts by its heads, stays chosen, and the search finds words`
+- `new articles that no file has yet stand first, each with its own draft`
+- `a draft whose file was deleted on GitHub stands in the list and opens`
+- `an article that could not be read says so`
+- `Back from an article far down goes to its row`
+- `a draft another tab wrote meanwhile stays when this tab only looked`
+- `a file that is a list stays one, whatever its fields are called`
+- `a new entry keeps the file name that was typed, and opens as the saved one while its save runs`
+- `a draft mark that is required is said for an article that is published at once`
+- `a conflict names what differs in every language and in fields nobody configured`
+- `covers are read four at a time and once`
+- `Save draft, Publish, Update and Take off set the draft field, and nothing changed is nothing to do`
+- `a publishing that failed leaves a draft a draft`
+- `words of a list are written in one field, moved with the arrow keys, and saved as they stand`
+- `a picture that is dropped into the text goes with the next save, and Undo takes it out`
+- `the fields beside the text stand in groups called by what is in them`
 
 - `a changed title is one commit that touches its own line`
 - `a rich text is edited as it looks, and what did not change keeps its source`
@@ -448,6 +695,9 @@ served`.
 - `a draft opens again, and Discard brings the file back`
 - `a single file opens at once, and one with a mistake is mended as text`
 - `each language has its tab, and a new version starts from the default one`
+- `a website without .pages.yml shows what was found, and the choice is one commit`
+- `a .pages.yml another person made meanwhile is opened, not written over`
+- `a website without articles says what is looked for`
 - `“Create it” says that GitHub could not be reached`
 - `what is typed or added while a save runs stays, and is what the next one saves`
 - `a save ends the same when the entry was left, or opened again, meanwhile`
@@ -486,3 +736,4 @@ served`.
 - `an article is written with a picture and saved as one commit`
 - `the content manager works with the keyboard and at phone width`
 - `a source block is cut, copied and dragged whole, however new the selection is`
+- `a website without .pages.yml opens with what was found`

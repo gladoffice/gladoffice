@@ -120,8 +120,6 @@ export default {
   tookTheirs: 'अब यहाँ GitHub वाला संस्करण है।',
   keptDraft: 'आपका मसौदा इस डिवाइस पर रखा गया है।',
   no: 'नहीं',
-  noConfig:
-    'यह रिपॉज़िटरी नहीं बताती कि इसकी सामग्री क्या है। GladOffice से वेबसाइट को Astro प्रोजेक्ट के रूप में फिर से प्रकाशित करें।',
   badConfig: '.pages.yml में गलती है: {reason}',
   configProblems: '.pages.yml के कुछ हिस्से पढ़े नहीं जा सके और छोड़ दिए गए हैं:',
   failedName: 'रिपॉज़िटरी owner/name के रूप में लिखें।',

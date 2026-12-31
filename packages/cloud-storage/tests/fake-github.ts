@@ -23,7 +23,15 @@ export function fakeGithub(repository = 'ada/bakery', start?: Record<string, str
   const log: string[] = []
   const bearers: string[] = []
   const faults: { match: RegExp; fault: Fault; times: number }[] = []
-  const state = { full_name: repository, workflows: true }
+  const state = {
+    full_name: repository,
+    workflows: true,
+    private: true,
+    homepage: '',
+    /** the builds of every commit; `checks`: the token may read check runs too */
+    builds: [] as { status: string; conclusion: string | null; html_url: string }[],
+    checks: false,
+  }
 
   const blob = (bytes: Buffer) => {
     const sha = nameOf('blob', bytes)
@@ -59,6 +67,11 @@ export function fakeGithub(repository = 'ada/bakery', start?: Record<string, str
   async function answer(method: string, path: string, request: Request): Promise<Response> {
     if (request.headers.get('Authorization') !== `Bearer ${GITHUB_TOKEN}`)
       return no(401, 'Bad credentials')
+    if (path.startsWith('/user/repos?'))
+      return ok([
+        { full_name: state.full_name, permissions: { push: true } },
+        { full_name: 'ada/of-others', permissions: { push: false } },
+      ])
     const asked = /^\/repos\/([^/]+\/[^/]+)(\/.*)?$/.exec(path)
     if (![repository, state.full_name].includes(asked?.[1] ?? '')) return no(404, 'Not Found')
     const rest = asked![2] ?? ''
@@ -68,7 +81,12 @@ export function fakeGithub(repository = 'ada/bakery', start?: Record<string, str
         full_name: state.full_name,
         default_branch: 'main',
         html_url: 'https://github.com',
+        private: state.private,
+        homepage: state.homepage,
       })
+    if (/^\/commits\/\w+\/check-runs$/.test(rest))
+      return state.checks ? ok({ check_runs: state.builds }) : no(403, 'Resource not accessible')
+    if (rest.startsWith('/actions/runs?head_sha=')) return ok({ workflow_runs: state.builds })
     if (rest.startsWith('/contents/') && method === 'PUT') {
       push({ [rest.slice('/contents/'.length)]: Buffer.from(body.content, 'base64').toString() })
       return ok({}, 201)
