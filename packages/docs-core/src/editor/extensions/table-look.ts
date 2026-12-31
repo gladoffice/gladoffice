@@ -186,7 +186,11 @@ class CellLooksStep extends Step {
     return new CellLooksStep(json.looks)
   }
 }
-Step.jsonID('gladofficeCellLooks', CellLooksStep)
+try {
+  Step.jsonID('gladofficeCellLooks', CellLooksStep)
+} catch {
+  // the module was loaded again (hot reload, tests): the first class reads the same JSON
+}
 
 export const TableStyleLook = Extension.create({
   name: 'tableStyleLook',
