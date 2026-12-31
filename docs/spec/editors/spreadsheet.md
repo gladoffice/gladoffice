@@ -2500,6 +2500,9 @@ an engine gap, or reads one that does, gets no value`.
     its text. When that one is cleared, another takes the text over; after an undo two hold
     it. A cell that holds the text keeps it whatever happens to the other
     (`apps/sheets/tests/shared-formula-undo.test.ts`; a patch of `@univerjs/engine-formula`).
+  - **A long session:** each redraw of the grid and each pause of a calculation closes the message
+    channel it made, so nothing is left in memory per edit
+    (`apps/sheets/tests/macro-task-channel.test.ts`; a patch of `@univerjs/core`).
   - **XML edits (Codex reviews 8 and 9):** every attribute edit in worksheet and workbook
     XML (a cell's `r` and `t`, `calcPr`, namespace prefixes) goes through one tag reader,
     `@gladoffice/platform/xml-tag`: attributes in either quote style, character references
