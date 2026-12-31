@@ -45,6 +45,17 @@
   position: relative;
 }
 
+/* the pieces of its floating tables stand from its top */
+.pv-col {
+  position: relative;
+}
+
+/* the space that takes the text past a split table's gaps goes with them, or it is measured
+   below the table and not beside it */
+.editor-scroll .doc-page.measuring-natural > .page-gap-carry {
+  display: none;
+}
+
 /* where the header rows repeated above its last part are not drawn in it */
 :is(.measuring-natural, .pv-content)
   > .doc-table:is(.doc-table-float-left, .doc-table-float-right) {

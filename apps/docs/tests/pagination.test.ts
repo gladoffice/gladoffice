@@ -1038,9 +1038,8 @@ describe('computeSectionedSlicesF2 — line-level pagination', () => {
   })
 
   it('a section break right after a page-filling floated table leaves it whole on its page', () => {
-    // a landscape form built as one positioned table: the float consumes no
-    // column height, and the next section must not cut into its band — the
-    // form page shows the whole table apart, the next page starts with the text
+    // a landscape form built as one positioned table: the form page shows the
+    // whole table apart, the next section's page starts with the text
     const geoms: SectionGeom[] = [
       { contentHeight: 900, forceBreak: false, topPx: 96 },
       { contentHeight: 550, forceBreak: true, topPx: 113 },
