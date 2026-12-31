@@ -486,7 +486,7 @@ test('a .pptx opens, presents and saves with a new picture for the first time of
   await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
   const uploads = frame.locator('[aria-label="Uploads"]')
   await uploads
-    .locator('input[type="file"]')
+    .locator('[data-uploads-input]')
     .setInputFiles(resolve(repoRoot, 'apps/web/public/icon-192.png'))
   await uploads.locator('[role="button"][draggable="true"]').first().click()
   await expect(pictures).toHaveCount(before + 1)

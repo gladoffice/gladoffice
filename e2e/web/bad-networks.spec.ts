@@ -266,8 +266,8 @@ test.describe('the connection lost after a document has opened', () => {
       await expect.poll(answer).toBe('lost')
       net.up()
       const { bytes } = await saveDownload(page, testInfo, 'kept')
-      // a new text file is empty
-      if (kind !== 'code') expect(bytes.length).toBeGreaterThan(0)
+      // a new text file is empty, and so is an .srt without cues
+      if (kind !== 'code' && kind !== 'subtitles') expect(bytes.length).toBeGreaterThan(0)
       await expect.poll(kept, { timeout: 60_000 }).toEqual([kind])
     })
 
