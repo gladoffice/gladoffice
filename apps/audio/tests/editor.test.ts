@@ -1580,8 +1580,8 @@ describe('audio editor usability', () => {
       reported: () => onEdit.mock.lastCall?.[0] ?? 0,
       saved: (file) => handle!.saved!(file, file.rev),
     })
-    // the capture's revision is that of the state the encoder mixed (shell.md, Save state)
-    expect([capture.rev, next.rev]).toEqual([2, 3])
+    // the keys wait while the encoder mixes, as the buttons do, so the edit made then is none
+    expect([capture.rev, next.rev]).toEqual([1, 2])
     expect(next.bytes.length).toBeGreaterThan(capture.bytes.length)
   })
 
