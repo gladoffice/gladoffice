@@ -343,6 +343,7 @@ export default {
   storageUnavailable: 'El almacenamiento del navegador no está disponible: {error}',
   errorDiskFull:
     'El disco está lleno. Libera espacio e inténtalo de nuevo, o guarda un documento abierto en otro lugar con «Guardar como».',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Este navegador no permite guardar la elección de idioma.',
   recoveryAvailable: 'Hay una copia de recuperación local de «{name}».',
   recoveryAvailableMany: 'Trabajo sin guardar de una sesión anterior: {n} documentos.',

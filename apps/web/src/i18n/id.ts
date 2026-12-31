@@ -340,6 +340,7 @@ export default {
   storageUnavailable: 'Penyimpanan browser tidak tersedia: {error}',
   errorDiskFull:
     'Disk penuh. Kosongkan ruang lalu coba lagi, atau simpan dokumen yang terbuka di tempat lain dengan Simpan Sebagai.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Browser ini tidak mengizinkan penyimpanan pilihan bahasa.',
   recoveryAvailable: 'Ada salinan pemulihan lokal untuk “{name}”.',
   recoveryAvailableMany: 'Pekerjaan yang belum disimpan dari sesi sebelumnya: {n} dokumen.',

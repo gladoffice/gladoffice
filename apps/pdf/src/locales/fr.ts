@@ -128,6 +128,7 @@ export default {
   'ribbon.protect.redactText': 'Marquer le texte',
   'ribbon.protect.redactArea': 'Marquer une zone',
   'ribbon.protect.applyRedactions': 'Appliquer',
+  'ribbon.protect.hiddenData': 'Remove hidden data',
   'ribbon.protect.removeMetadata': 'Supprimer les métadonnées',
   'ribbon.layout.insert': 'Insérer',
   'ribbon.layout.delete': 'Supprimer',
@@ -355,6 +356,13 @@ export default {
   'dialogs.properties.encrypted': 'Chiffré',
   'dialogs.properties.notEncrypted': 'Non chiffré',
   'dialogs.properties.signatures': 'Signatures numériques',
+  'dialogs.properties.accessibility': 'Accessibility',
+  'dialogs.properties.nothingMissing': 'Title, language, tags and form fields: nothing missing',
+  'dialogs.properties.noTitle': 'No title',
+  'dialogs.properties.noLanguage': 'No language',
+  'dialogs.properties.notTagged': 'No tags for screen readers',
+  'dialogs.properties.noTooltips': 'Form fields without a tooltip: {count} (pages: {pages})',
+  'dialogs.properties.noTabOrder': 'No Tab order set (pages: {pages})',
   'dialogs.protect.title': 'Protection par mot de passe',
   'dialogs.protect.body': 'Chiffrer le document avec AES-256.',
   'dialogs.protect.userPassword': "Mot de passe d'ouverture",
@@ -400,6 +408,24 @@ export default {
     'Champs de formulaire et commentaires également supprimés : {items}',
   'dialogs.applyRedactions.elsewhere': 'Le texte caviardé figure encore dans : {places}',
   'dialogs.applyRedactions.unsearched': 'Recherche non effectuée dans : {places}',
+  'dialogs.hiddenData.found':
+    'The PDF is written anew with only what its pages show, its links and its bookmarks. This is removed:',
+  'dialogs.hiddenData.none':
+    'No hidden data was found. Remove still writes the file anew, without what earlier saves may have left in it.',
+  'dialogs.hiddenData.stays':
+    'What the pages draw stays, also text that does not show, such as recognized text, and cropped parts of pictures.',
+  'dialogs.hiddenData.forms': 'Form fields (their values stay on the pages)',
+  'dialogs.hiddenData.scripts': 'Scripts and actions',
+  'dialogs.hiddenData.tags': 'Tags for screen readers',
+  'dialogs.hiddenData.other': 'Other data',
+  'dialogs.hiddenData.signed':
+    'This PDF is digitally signed, and its signatures would no longer be valid. Use a copy without signatures.',
+  'dialogs.hiddenData.redactions':
+    'Apply the redactions first: the text under the marks would stay in the file.',
+  'dialogs.hiddenData.refused':
+    'This PDF cannot be written anew safely: it has hidden layers, an XFA form or something that cannot be read. Nothing was changed.',
+  'dialogs.hiddenData.changed':
+    'The document changed in the meantime. Open Remove hidden data again.',
   'dialogs.removeMetadata.signed':
     'Ce PDF porte une signature numérique. La suppression des métadonnées réécrit tout le fichier et invalide ses signatures.',
   'dialogs.createId.title': 'Nouvel ID numérique',
@@ -685,6 +711,7 @@ export default {
   'forms.xfa.saveMessage':
     'L’enregistrement de ce PDF risque d’entraîner la perte des données du formulaire XFA. Conservez une copie du fichier original avant de continuer.',
   'forms.xfa.continueSave': 'Enregistrer quand même',
+  'protect.hiddenDataRemoved': 'Hidden data removed.',
   'protect.metadataRemoved': 'Métadonnées du document supprimées.',
   'protect.alreadyEncrypted':
     'Le document est déjà protégé. Supprimez d’abord la protection pour la modifier.',

@@ -12,7 +12,7 @@ import {
   type Metadata,
 } from '@gladoffice/gladformat/metadata';
 import type { PdfDocument } from './document';
-import { readUtf8, withUtf8 } from './memory';
+import { readUtf16, withUtf16 } from './memory';
 import { readMetadata, writeMetadata } from './metadata';
 
 /** The common metadata fields a PDF holds, in their order. */
@@ -24,7 +24,7 @@ export type PdfInfo = Pick<Metadata, (typeof PDF_INFO_FIELDS)[number]> & { creat
 /** The catalog's /Lang, '' without one. */
 function readLanguage(doc: PdfDocument): string {
   const m = doc.m;
-  return readUtf8(m, (buf, len) => m.FPDFCatalog_GetLanguage(doc.handle, buf, len)).trim();
+  return readUtf16(m, (buf, len) => m.FPDFCatalog_GetLanguage(doc.handle, buf, len)).trim();
 }
 
 /** The Info, its empty fields left out. */
@@ -59,7 +59,7 @@ export function writePdfInfo(doc: PdfDocument, info: PdfInfo): void {
   });
   // PDFium cannot remove /Lang: an emptied language writes an empty one, which reads as none
   if ('language' in info)
-    withUtf8(doc.m, info.language?.[0] ?? '', (ptr) =>
+    withUtf16(doc.m, info.language?.[0] ?? '', (ptr) =>
       doc.m.FPDFCatalog_SetLanguage(doc.handle, ptr),
     );
 }

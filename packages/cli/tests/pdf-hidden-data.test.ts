@@ -26,7 +26,7 @@ describe('gladoffice pdf read --with', () => {
       'read',
       pdf,
       '--with',
-      'sizes,attachments,security',
+      'sizes,attachments,security,accessibility',
       '--find',
       'due',
       '--json',
@@ -42,6 +42,13 @@ describe('gladoffice pdf read --with', () => {
       expect.objectContaining({ page: 2 }),
     ])
     expect(detail.security).toMatchObject({ encrypted: false, signatures: [] })
+    expect(detail.accessibility).toEqual({
+      tagged: false,
+      title: true,
+      language: false,
+      fields_without_tooltip: [],
+      pages_without_tab_order: [],
+    })
     expect(detail.matches).toEqual([expect.objectContaining({ page: 1, count: 3 })])
     expect(detail.notes).toBeUndefined()
   })

@@ -126,6 +126,7 @@ export default {
   'ribbon.protect.redactText': 'ทำเครื่องหมายข้อความ',
   'ribbon.protect.redactArea': 'ทำเครื่องหมายพื้นที่',
   'ribbon.protect.applyRedactions': 'ใช้',
+  'ribbon.protect.hiddenData': 'Remove hidden data',
   'ribbon.protect.removeMetadata': 'ลบเมตาดาตา',
   'ribbon.layout.insert': 'แทรก',
   'ribbon.layout.delete': 'ลบ',
@@ -350,6 +351,13 @@ export default {
   'dialogs.properties.encrypted': 'เข้ารหัสแล้ว',
   'dialogs.properties.notEncrypted': 'ไม่ได้เข้ารหัส',
   'dialogs.properties.signatures': 'ลายเซ็นดิจิทัล',
+  'dialogs.properties.accessibility': 'Accessibility',
+  'dialogs.properties.nothingMissing': 'Title, language, tags and form fields: nothing missing',
+  'dialogs.properties.noTitle': 'No title',
+  'dialogs.properties.noLanguage': 'No language',
+  'dialogs.properties.notTagged': 'No tags for screen readers',
+  'dialogs.properties.noTooltips': 'Form fields without a tooltip: {count} (pages: {pages})',
+  'dialogs.properties.noTabOrder': 'No Tab order set (pages: {pages})',
   'dialogs.protect.title': 'การป้องกันด้วยรหัสผ่าน',
   'dialogs.protect.body': 'เข้ารหัสเอกสารด้วย AES-256',
   'dialogs.protect.userPassword': 'รหัสผ่านสำหรับเปิด',
@@ -392,6 +400,24 @@ export default {
   'dialogs.applyRedactions.removed': 'ลบฟิลด์แบบฟอร์มและข้อคิดเห็นเหล่านี้ออกด้วย: {items}',
   'dialogs.applyRedactions.elsewhere': 'ข้อความที่ปกปิดยังคงอยู่ใน: {places}',
   'dialogs.applyRedactions.unsearched': 'ไม่ได้ค้นหาใน: {places}',
+  'dialogs.hiddenData.found':
+    'The PDF is written anew with only what its pages show, its links and its bookmarks. This is removed:',
+  'dialogs.hiddenData.none':
+    'No hidden data was found. Remove still writes the file anew, without what earlier saves may have left in it.',
+  'dialogs.hiddenData.stays':
+    'What the pages draw stays, also text that does not show, such as recognized text, and cropped parts of pictures.',
+  'dialogs.hiddenData.forms': 'Form fields (their values stay on the pages)',
+  'dialogs.hiddenData.scripts': 'Scripts and actions',
+  'dialogs.hiddenData.tags': 'Tags for screen readers',
+  'dialogs.hiddenData.other': 'Other data',
+  'dialogs.hiddenData.signed':
+    'This PDF is digitally signed, and its signatures would no longer be valid. Use a copy without signatures.',
+  'dialogs.hiddenData.redactions':
+    'Apply the redactions first: the text under the marks would stay in the file.',
+  'dialogs.hiddenData.refused':
+    'This PDF cannot be written anew safely: it has hidden layers, an XFA form or something that cannot be read. Nothing was changed.',
+  'dialogs.hiddenData.changed':
+    'The document changed in the meantime. Open Remove hidden data again.',
   'dialogs.removeMetadata.signed':
     'PDF นี้มีลายเซ็นดิจิทัล การลบเมตาดาตาจะเขียนไฟล์ใหม่ทั้งไฟล์ ทำให้ลายเซ็นทั้งหมดใช้ไม่ได้อีกต่อไป',
   'dialogs.createId.title': 'ID ดิจิทัลใหม่',
@@ -664,6 +690,7 @@ export default {
   'forms.xfa.saveMessage':
     'การบันทึก PDF นี้อาจทำให้ข้อมูลแบบฟอร์ม XFA สูญหาย โปรดเก็บสำเนาไฟล์ต้นฉบับก่อนดำเนินการต่อ',
   'forms.xfa.continueSave': 'บันทึกต่อไป',
+  'protect.hiddenDataRemoved': 'Hidden data removed.',
   'protect.metadataRemoved': 'ลบเมตาดาตาของเอกสารแล้ว',
   'protect.alreadyEncrypted':
     'เอกสารได้รับการป้องกันอยู่แล้ว ลบการรักษาความปลอดภัยก่อนจึงจะเปลี่ยนแปลงได้',

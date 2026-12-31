@@ -340,6 +340,7 @@ export default {
   storageUnavailable: 'Storan pelayar tidak tersedia: {error}',
   errorDiskFull:
     'Cakera penuh. Kosongkan ruang dan cuba lagi, atau simpan dokumen yang dibuka di tempat lain dengan Simpan Sebagai.',
+  errorFileTooLarge: 'The file is larger than {limit} MB, the most that can be opened here.',
   languageSaveFailed: 'Pelayar ini tidak membenarkan pilihan bahasa disimpan.',
   recoveryAvailable: 'Salinan pemulihan setempat untuk “{name}” tersedia.',
   recoveryAvailableMany: 'Kerja yang belum disimpan daripada sesi terdahulu: {n} dokumen.',

@@ -327,7 +327,9 @@ it('remove metadata drops the XMP and rewrites a signed PDF so no revision keeps
 it('remove metadata drops the XMP streams of the document, its pages and pictures', async () => {
   const source = buildClassicPdf(
     [
-      { num: 1, body: '<< /Type /Catalog /Pages 2 0 R /Metadata 4 0 R >>' },
+      { num: 1, body: '<< /Type /Catalog /Pages 2 0 R /Metadata 9 0 R >>' },
+      { num: 9, body: '10 0 R' },
+      { num: 10, body: '4 0 R' },
       { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
       {
         num: 3,

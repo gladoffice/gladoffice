@@ -35,6 +35,7 @@ export type DialogKind =
   | 'protect'
   | 'removeSecurity'
   | 'removeMetadata'
+  | 'hiddenData'
   | 'sign'
   | 'createId'
   | 'applyRedactions'
