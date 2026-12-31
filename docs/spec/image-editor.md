@@ -6075,7 +6075,8 @@ whole-layer step in the history (capped at 256 MB) and a working copy.
   by more than each layer's rounding.
 - **The file.** `deepFile` (`src/formats/deep-file.ts`) runs in the formats worker and on the command
   line. PNG is read and written a row at a time (`@gladoffice/platform/png16`, on fflate), so 24 MP is
-  never held whole; a TIFF is unpacked whole by UTIF.js. The new file is grey where the source is
+  never held whole; a TIFF is unpacked whole by UTIF.js. A noisy 24 MP PNG took 39 s and 165 MB on a
+  busy computer (load 50, 2026-12-31), about half of it in fflate; the page stays free meanwhile. The new file is grey where the source is
   and no adjustment tints it, has alpha where the source has, and no colour under transparent pixels. Info, EXIF,
   XMP and a TIFF's profile go with it as in every save.
 - **Files that keep 8 bits** and are told as before (What a file holds beside the picture): an
