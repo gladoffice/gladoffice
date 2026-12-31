@@ -740,7 +740,8 @@ release's notes. Trigger the suite afterwards anyway.
   No sample has a video inside an element's time: save one from the Video editor (Save As,
   HyperFrames Composition), unzip it into `../tmp/video-hf/video/hf` before the loop, and watch it once with the
   CLI's `render`. Write the version, the errors and the warnings into
-  [spec/video.md](spec/video.md) (5, Contract); an error becomes a TODO line.
+  [spec/video.md](spec/video.md) (5, Contract), which also names the one known error, of the 3D
+  viewer; any other error becomes a TODO line.
 
 - **Screen-reader spot checks** (owner, before every formal release, while the full suite
   runs): the five checks in [spec/quality.md](spec/quality.md) › Release checks › Screen
