@@ -44,9 +44,7 @@ class Tally {
     if (colour && weight > 0) this.#n.set(colour, (this.#n.get(colour) ?? 0) + weight)
   }
   sorted(): string[] {
-    return [...this.#n]
-      .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
-      .map(([c]) => c)
+    return [...this.#n].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([c]) => c)
   }
   top(): string | undefined {
     return this.sorted()[0]
@@ -275,7 +273,14 @@ function behind(all: Placed[], index: number, base: string | null): string | nul
   const fill = parseColour(firstColour(b.fill))
   const opacity = b.opacity ?? 1
   const share = fill ? fill.alpha * opacity : 0
-  const under = share >= 1 ? null : behind(all, all.findIndex((p) => p.el === b), base)
+  const under =
+    share >= 1
+      ? null
+      : behind(
+          all,
+          all.findIndex((p) => p.el === b),
+          base,
+        )
   const painted = share >= 1 ? fill!.hex : under && (fill ? mix(under, fill.hex, share) : under)
   return painted && textured(painted, b.fillImage, opacity)
 }
@@ -315,7 +320,7 @@ export function schemeContrast(doc: ArtboardDocument, scheme: ColorScheme): Cont
   const out: ContrastFailure[] = []
   for (const set of ['light', 'dark'] as const) {
     const shown = set === shownSet(scheme) ? doc : useScheme(doc, set, scheme)
-    shown.pages.forEach((p, i) => out.push(...pageFailures(p, i, set, wcagScale(doc))))
+    shown.pages.forEach((p, i) => out.push(...pageFailures(p, i, set, wcagScale(doc, p))))
   }
   return out
 }

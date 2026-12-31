@@ -285,7 +285,7 @@
             page={p}
             width={show.doc.width}
             height={pageHeight(show.doc, p)}
-            targetWidth={Math.min(96, (96 * show.doc.width) / show.doc.height)}
+            targetWidth={show.doc.width * fit(show.doc.width, pageHeight(show.doc, p), 96, 96)}
             number={i + 1}
             flyThrough={pageShot(show.doc, p, 'still', true)}
           />

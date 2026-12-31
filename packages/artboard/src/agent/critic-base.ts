@@ -6,7 +6,7 @@ import { navInk } from '../text/nav-state'
 import { resolveStyle, textParagraphs, verticalShift } from '../text/runs'
 import type { ArtboardDocument, CanvasElement, DocKind, Fill, Page, TextElement } from '../types'
 import { rectCenter, rotatePoint } from '../utils/geometry'
-import { designScaleOf, isPortraitDeck, wcagScale } from '../utils/pages'
+import { designScaleOf, isPortraitSlide, wcagScale } from '../utils/pages'
 import {
   clipOutline,
   clipPoly,
@@ -454,7 +454,7 @@ const SMALL_ROLES = new Set([
 /** the smallest comfortable size in page px for a text of this role */
 export function minimumSize(c: Ctx, role: string | undefined): number {
   const small = role !== undefined && SMALL_ROLES.has(role)
-  if (isPortraitDeck(c.doc)) return (small ? 28 : 36) * (c.W / 1080)
+  if (isPortraitSlide(c.doc, c.page)) return (small ? 28 : 36) * (c.W / 1080)
   if (c.kind === 'deck') return (small ? 20 : 24) * (c.W / 1920)
   if (c.kind === 'site') return small ? 12 : 14
   if (c.kind === 'app') return small ? 11 : 12
@@ -462,7 +462,7 @@ export function minimumSize(c: Ctx, role: string | undefined): number {
 }
 
 /** a size as WCAG reads it (CSS px on a laptop screen) */
-export const wcagSize = (c: Ctx, size: number): number => size * wcagScale(c.doc)
+export const wcagSize = (c: Ctx, size: number): number => size * wcagScale(c.doc, c.page)
 
 const MEASURED = new Set<CriticCheck>(['overflow', 'off-page', 'overlap', 'crossing', 'orphan'])
 

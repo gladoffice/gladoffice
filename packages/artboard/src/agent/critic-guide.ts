@@ -24,7 +24,7 @@ export const CRITIC_GUIDE = [
   'leftover: a note to the maker on the page ("insert photo", "picture frame", "placeholder", an image prompt, lorem ipsum) (error). Write content.',
   'letter-spacing: over 0.5 em (warn): letterSpacing is in em, a share of the font size (0.1 = 10 %), not px.',
   'text-on-picture: text on a busy picture with no scrim (warn); "not measured" (info) where pixels are not available. Add a translucent shape between, move the text to a calm area or give it a shadow.',
-  'contrast: WCAG AA against the real ground: 4.5:1 body, 3:1 large (24 px, 18.7 px bold; slides measured at 1280 wide). Below 2:1 is an error.',
+  'contrast: WCAG AA against the real ground: 4.5:1 body, 3:1 large (24 px, 18.7 px bold; slides measured at 1280 wide, a portrait slide at 400). Below 2:1 is an error.',
   'small-text: slides 24 px at 1920 wide (20 px captions, footers, dates, page numbers), a portrait slide 36 px at 1080 wide (28 px), web 14 px (12 px small roles), phone 12 px (11 px), a design 12 px × the short side / 1080.',
   'orphan: one word or one CJK character alone on the last line (warn on titles and headings). Widen the box by the px the fix names, or shorten.',
   'kinsoku: CJK line starting with closing punctuation or small kana, or ending with opening punctuation. Usually a manual line break; remove it.',
@@ -37,5 +37,5 @@ export const CRITIC_GUIDE = [
   'unlinked-page: a page of a website or app that no link on another page points to (warn; the first page is exempt). Link it from the navigation in the batch that adds it: copy a nav link with addElement and setLink {"id": <the copy>, "link": {"page": <the page id>}}, and from the footer nav when there is one.',
   'form-unsent: a website page with form controls (not a calculator: number inputs beside a calculated result) while the site has no form address, so the exported form sends nothing (warn). setSiteSettings {"form": {"action": "https://…" or "mailto:…"}}. cta-no-target: a button (role cta) with no link, exported as a button that does nothing (warn). setLink to a URL, a page, or a section of its own page ({"page": <page id>, "element": <section id>}).',
   "style (in the app): an element that uses what the document's style never uses: a design item's option, a gradient, a shadow, a glow, rounder corners or a colour family (warn). Apply the fix it names: the style's own option (restyle_design) or the plain edit.",
-  'stretched: a picture drawn out of its aspect (warn 5 %, error 15 %). upscaled: drawn larger than its source by 1.5× (3× error; slides at 1920 wide). Use a larger picture or show it smaller.',
+  'stretched: a picture drawn out of its aspect (warn 5 %, error 15 %). upscaled: drawn larger than its source by 1.5× (3× error; slides with the long side at 1920). Use a larger picture or show it smaller.',
 ].join('\n')

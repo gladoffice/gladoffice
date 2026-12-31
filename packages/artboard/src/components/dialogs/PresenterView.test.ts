@@ -107,7 +107,8 @@ const start = async (win: Window | null) => {
 
 describe('presenter view plays the show', () => {
   it('a portrait deck keeps its next slide and filmstrip small, so the notes have room', async () => {
-    editor.loadDoc({ ...deck(), width: 1080, height: 1920 })
+    const portrait = { ...deck(), width: 1080, height: 608 }
+    editor.loadDoc({ ...portrait, pages: portrait.pages.map((p) => ({ ...p, height: 1920 })) })
     const win = presenterWindow()
     const app = await start(win)
     const next = win.document.querySelector<HTMLElement>('.next-frame')!

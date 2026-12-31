@@ -2603,7 +2603,7 @@ a line through a picture that can have see-through parts`). A turned shape cover
     2026-11-18: the rainbow's seven bands were reported as too many colours).
   - `stretched`: a picture drawn more than 5 % out of its aspect (warn; 15 % error).
     `upscaled`: a picture drawn larger than its source by more than 1.5× (warn; 3×
-    error), at 1920 px wide for slides and 1× elsewhere. The source size is read from
+    error), with the long side at 1920 px for slides and 1× elsewhere. The source size is read from
     the picture's header (PNG, JPEG, WebP, GIF); vector and generated pictures are
     skipped.
   - `empty-frame`: a picture element with no picture (warn; ai.md, Design review, No empty

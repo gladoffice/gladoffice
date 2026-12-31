@@ -1099,6 +1099,10 @@ describe('design critic', () => {
       only(critique(doc('deck', texts, size)), 'small-text').flatMap((i) => i.ids)
     expect(small([1080, 1920])).toEqual(['small'])
     expect(small([1920, 1080])).toEqual([])
+    // the slide's own height counts, not the document's
+    const mixed = doc('deck', texts, [1080, 608])
+    mixed.pages[0]!.height = 1920
+    expect(only(critique(mixed), 'small-text').flatMap((i) => i.ids)).toEqual(['small'])
     const picture = createImage({ src: png(1080, 1920), x: 0, y: 0, width: 1080, height: 1920 })
     expect(only(critique(doc('deck', [picture], [1080, 1920])), 'upscaled')).toEqual([])
   })
