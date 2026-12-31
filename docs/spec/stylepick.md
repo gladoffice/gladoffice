@@ -1844,13 +1844,13 @@ in GladOffice's Video editor. The same words serve all three: durations in ms wi
   here (one phrase at a time, caused cuts, density, the reading formula, photos, realism,
   captions, the beat, loops) are the motion guide's now, and only there, so the prompt never
   says two different things.
-- **Craft of the medium** (2026-12-31, the first three families: photo, print, East Asian). The
+- **Craft of the medium** (2026-12-31, all 15 families). The
   Video section ends with one line of what a maker in the medium knows (`video.craft` by
-  family, at most 350 characters in English): the moves and the camera that are native to it,
+  family, at most 360 characters in English): the moves and the camera that are native to it,
   one pitfall with its mend, and its sounds. It names no tool, no style and no number the
-  Motion section or the guide gives. A family without a line, or a language whose line is not
-  translated yet, has none: `craft` is the one key `videoWords` does not ask for. The other
-  twelve families follow once these three have been judged on real films.
+  Motion section or the guide gives, and says nothing that is wrong for one of the family's
+  styles. A language whose lines are not translated yet has none: `craft` is the one key
+  `videoWords` does not ask for.
 - **Motion guide** (owner decision, 2026-11-18: every video uses the latest motion guide).
   A video prompt ends with the video motion guide in its tool-neutral form
   (`VIDEO_MOTION_NEUTRAL`, owner decision 2026-11-18: the same sections, rules and numbers as
@@ -1888,7 +1888,7 @@ in ms and frames at 30 fps, and no library calls`, `shot length follows the moti
 personality's energy`, `a video prompt without motion data keeps the Video rules`, `a video
 prompt plans shots around a carrier with a signature transition and never a cross-fade`, `exits are 40-50 %
 shorter than the style's title arrival`, `a video prompt ends with the motion guide and repeats none of its rules`, `a video prompt names the style's acting subject`, `a video prompt gives the medium's craft
-where its family has one`, `a language without craft lines keeps its own video words and leaves
+for every family`, `a language without craft lines keeps its own video words and leaves
 the line out`, `the shared family table is the style data, as
 tools/prompts/families.ts writes it`, `a language whose video words lack a key falls back to the English
 video words`, `every motion effect and transition in the data has words`, `the Motion and Video

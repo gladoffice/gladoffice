@@ -223,16 +223,19 @@ describe('video prompts', () => {
     for (const f of families) expect(PROMPT_EN.video!.subjects[f as PromptFamily], f).toBeTruthy()
   })
 
-  it("a video prompt gives the medium's craft where its family has one", async () => {
+  it("a video prompt gives the medium's craft for every family", async () => {
     const craft = PROMPT_EN.video!.craft!
-    expect(Object.keys(craft).sort()).toEqual(['east-asian', 'photo', 'print'])
-    const ai = (id: string, lang = 'en') =>
-      stylePrompt({ [id]: promptData(id, lang) }, id, { lang, purpose: 'ai', kind: 'video' })
-    expect(await ai('photo-golden-hour')).toContain(`\n- ${craft.photo}\n`)
-    expect(await ai('risograph')).toContain(`\n- ${craft.print}\n`)
-    expect(await ai('ukiyo-e')).toContain(`\n- ${craft['east-asian']}\n`)
-    const memphis = await ai('memphis')
-    for (const line of Object.values(craft)) expect(memphis).not.toContain(line)
+    const families = readJson<{ id: string }[]>('data/families.json').map((f) => f.id)
+    expect(Object.keys(craft).sort()).toEqual(families.sort())
+    for (const [family, line] of Object.entries(craft))
+      expect(line.length, family).toBeLessThanOrEqual(360)
+    const ai = (id: string) =>
+      stylePrompt({ [id]: promptData(id, 'en') }, id, { lang: 'en', purpose: 'ai', kind: 'video' })
+    for (const family of families) {
+      const text = await ai(FAMILY_STYLES[family]!.split(' ')[0]!)
+      for (const [other, line] of Object.entries(craft))
+        expect(text.includes(`\n- ${line}\n`), `${family}: ${other}`).toBe(other === family)
+    }
   })
 
   it('a language without craft lines keeps its own video words and leaves the line out', async () => {

@@ -359,9 +359,9 @@ export interface VideoStrings {
   subjects: Record<PromptFamily, string>
   /**
    * The medium's craft by family: its moves and camera, a pitfall with its mend, its sounds.
-   * A family or a language without one has no such line.
+   * A language without them has no such line.
    */
-  craft?: Partial<Record<PromptFamily, string>>
+  craft?: Record<PromptFamily, string>
 }
 
 /** The fixed words of a DESIGN.md, a specification: "use", "always", "never". */
