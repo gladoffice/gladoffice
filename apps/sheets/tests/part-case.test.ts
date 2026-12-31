@@ -297,7 +297,9 @@ it('a workbook part in UTF-16 is written as UTF-8 before the open, under its sta
     const parts = unzipSync(archive)
     if (command === 'readEntries')
       return (given as string[]).map((name) => ({ name, bytes: parts[name]! }))
-    const { replacements } = given as { replacements: { name: string; bytes: Uint8Array }[] }
+    const { replacements } = given as {
+      replacements: { name: string; bytes: Uint8Array<ArrayBuffer> }[]
+    }
     for (const part of replacements) parts[part.name] = part.bytes
     return zipSync(parts)
   }

@@ -27,7 +27,6 @@ import {
   nodeChain,
   partMatrixWith,
   poseAt,
-  setupPose,
   stretchedMatrices,
   withKnownBones,
 } from './pose'
