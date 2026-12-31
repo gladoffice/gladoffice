@@ -1,6 +1,6 @@
 {
   "title": "ASS-Untertiteldatei: was sie ist und wie man sie bearbeitet | GladOffice",
-  "description": ".ass enthält Untertitel mit Schriften, Farben, Positionen und Karaoke. Sehen Sie, was darin steckt, bearbeiten Sie Text und Zeiten und wandeln Sie sie in SRT um.",
+  "description": ".ass enthält Untertitel mit Schriften, Farben, Positionen und Karaoke. Sehen Sie, was darin steckt, bearbeiten Sie Text und Zeiten und wandeln Sie sie in SRT oder VTT um.",
   "h1": "ASS",
   "name": "Advanced-SubStation-Alpha-Untertitel",
   "lead": "ASS ist ein Untertitelformat mit Gestaltung: Jede Zeile kann eigene Schrift, Farbe, Position im Bild und eigenen Effekt haben. Es ist bei Anime und Karaoke verbreitet.",

@@ -1,6 +1,6 @@
 {
   "title": "Kostenloser Untertitel-Editor für SRT, VTT, ASS und mehr | GladOffice",
-  "description": "Untertitel im Browser bearbeiten, takten, prüfen und konvertieren. SRT, WebVTT, ASS, SBV, TTML und LRC öffnen, Video verknüpfen, Timing korrigieren. Ohne Upload.",
+  "description": "Untertitel im Browser bearbeiten, takten, prüfen und konvertieren. SRT, WebVTT, ASS, SBV, TTML und LRC öffnen, Video verknüpfen, Timing korrigieren. Ohne Upload und Konto.",
   "h1": "Untertitel neben ihrem Video bearbeiten und takten",
   "lead": "Korrigieren Sie den Text, verschieben oder strecken Sie die Zeiten, finden Sie zu schnelle oder überlappende Untertitel und speichern Sie die Datei in einem anderen Untertitelformat.",
   "fan": ["vtt", "ass", "srt", "lrc"],

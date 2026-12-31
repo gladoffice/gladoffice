@@ -11,7 +11,7 @@
     },
     {
       "q": "Eine Datei lässt sich nicht öffnen. Was kann ich tun?",
-      "a": "Wenn eine App nach 15 Sekunden nicht gestartet ist oder fehlschlägt oder eine Datei nach drei Minuten noch geöffnet wird, zeigt ihr Tab **Konnte nicht geöffnet werden**, **Erneut versuchen** und **Auf GitHub melden** an. Eine sehr große Datei kann sich danach noch öffnen, und die Meldung verschwindet dann. Lautet die Überschrift **Dieser Browser kann die Datei nicht öffnen**, fehlt dem Browser etwas, das für dieses Format nötig ist, etwa ein Decoder für HEIC-Fotos. Die Meldung sagt, was Sie stattdessen verwenden können."
+      "a": "Wenn eine App nach 15 Sekunden nicht gestartet ist oder fehlschlägt oder eine Datei nach drei Minuten noch geöffnet wird, zeigt ihr Tab **Konnte nicht geöffnet werden**, **Erneut versuchen** und **Auf GitHub melden** an. Eine sehr große Datei kann sich danach noch öffnen, und die Meldung verschwindet dann. Heißt es in der Überschrift, dass sich die Datei **in diesem Browser nicht öffnen** lässt, fehlt dem Browser etwas, das für dieses Format nötig ist, etwa ein Decoder für HEIC-Fotos. Die Meldung sagt, was Sie stattdessen verwenden können."
     },
     {
       "q": "Warum erscheint beim Öffnen einer App ein Downloadbalken?",

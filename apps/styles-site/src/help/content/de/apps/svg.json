@@ -37,7 +37,7 @@
     {
       "glyph": "layers",
       "title": "Effekte, Markierungen und Schnittmasken",
-      "text": "Unter **Effekte** erhält eine Form einen Mischmodus, eine Unschärfe oder einen Schlagschatten. Für Linien und Pfade können Sie Pfeil, Dreieck, Kreis, Quadrat oder Strich als **Startmarkierung** und **Endmarkierung** wählen. Füllungen unterstützen lineare und radiale Verläufe, die Sie mit Griffen an der Form drehen und strecken. Bearbeiten › Schnittmaske erstellen zeigt eine Form nur innerhalb einer anderen, und **Deckkraftmaske erstellen** blendet sie nach den Hell- und Dunkelwerten der darüberliegenden Form aus."
+      "text": "Unter **Effekte** erhält eine Form einen Mischmodus, eine Unschärfe oder einen Schlagschatten. Für Linien und Pfade können Sie Pfeil, Dreieck, Kreis, Quadrat oder Querstrich als **Startmarkierung** und **Endmarkierung** wählen. Füllungen unterstützen lineare und radiale Verläufe, die Sie mit Griffen an der Form drehen und strecken. Bearbeiten › Schnittmaske erstellen zeigt eine Form nur innerhalb einer anderen, und **Deckkraftmaske erstellen** blendet sie nach den Hell- und Dunkelwerten der darüberliegenden Form aus."
     },
     {
       "glyph": "clock",

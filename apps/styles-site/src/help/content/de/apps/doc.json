@@ -44,7 +44,7 @@
     {
       "glyph": "table",
       "title": "Tabellen, Bilder, Formen und Formeln",
-      "text": "Unter **Einfügen** ergänzen Sie Tabellen, Bilder, Diagramme, SmartArt-Grafiken, Mindmaps, Flussdiagramme, Formen, WordArt, Textfelder, Initialen, Deckblätter, Symbole, Links, Lesezeichen und Querverweise sowie Zeichnungen und Symbole aus der Bibliothek **SVG-Grafiken**. Formeln geben Sie in LaTeX ein. Sie werden in Cambria Math dargestellt, falls die Schrift installiert ist, andernfalls in STIX Two Math, einer von GladOffice bereitgestellten Mathematikschrift. Die **Gliederung…** einer Mindmap oder eines Flussdiagramms nimmt Mermaid-Text an, und **Als Mermaid kopieren** liefert dort das Diagramm in dieser Form."
+      "text": "Unter **Einfügen** ergänzen Sie Tabellen, Bilder, Diagramme, SmartArt-Grafiken, Mindmaps, Flussdiagramme, Formen, WordArt, Textfelder, Initialen, Deckblätter, Symbole, Links, Lesezeichen und Querverweise sowie Zeichnungen und Symbole aus der **SVG-Asset-Bibliothek**. Formeln geben Sie in LaTeX ein. Sie werden in Cambria Math dargestellt, falls die Schrift installiert ist, andernfalls in STIX Two Math, einer von GladOffice bereitgestellten Mathematikschrift. Die **Gliederung…** einer Mindmap oder eines Flussdiagramms nimmt Mermaid-Text an, und **Als Mermaid kopieren** liefert dort das Diagramm in dieser Form."
     },
     {
       "glyph": "image-minus",

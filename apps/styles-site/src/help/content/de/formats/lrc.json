@@ -1,6 +1,6 @@
 {
   "title": "LRC-Datei: synchrone Liedtexte und wie man sie bearbeitet | GladOffice",
-  "description": ".lrc enthält den Liedtext eines Songs mit der Zeit jeder Zeile. Sehen Sie, was darin steckt, korrigieren Sie Zeilen und Zeiten und wandeln Sie LRC in SRT um.",
+  "description": ".lrc enthält den Liedtext eines Songs mit der Zeit jeder Zeile. Sehen Sie, was darin steckt, korrigieren Sie Zeilen und Zeiten und wandeln Sie LRC in SRT oder VTT um.",
   "h1": "LRC",
   "name": "Synchroner LRC-Liedtext",
   "lead": "Eine LRC-Datei ist eine Textdatei mit dem Liedtext eines Songs und dem Zeitpunkt, zu dem jede Zeile gesungen wird. Musikplayer zeigen die Zeilen, während der Song läuft.",
