@@ -12,7 +12,7 @@ const BLOCK = 32
 /** the RMS of a held vowel at velocity 1 */
 const LEVEL = 0.17
 const BURST_SECONDS = 0.012
-const BREATH_AFTER_STOP_SECONDS = 0.04
+const BREATH_AFTER_STOP_SECONDS = 0.06
 /** the mouth starts to move this long before a sound begins */
 const AHEAD_SECONDS = 0.025
 /** harmonics up to here decide the level */
@@ -67,18 +67,30 @@ function poses(
   next?: PhoneName,
 ) {
   const phone = phoneOf(name)
-  const { v, h = 0, n, damped } = phone
+  const { v, h = 0, damped } = phone
+  let { f, n } = phone
   const nextPhone = next && phoneOf(next)
   // h is the breath of the vowel after it
-  const f = name === 'HH' && nextPhone ? nextPhone.f : phone.f
+  if (name === 'HH' && nextPhone) f = nextPhone.f
+  // the back of the tongue shuts the mouth where the vowel beside it has it, further front for "ee"
+  if (name === 'NG' && before && phoneOf(before).f[1] < 1600) f = [f[0], 1050, f[2]]
+  if ((name === 'K' || name === 'G') && nextPhone?.v) {
+    const f2 = 0.3 * f[1] + 0.7 * nextPhone.f[1]
+    f = [f[0], f2, f[2]]
+    n = [1.28 * f2 + 60, 700, n![2]]
+  }
+  // the l of "well" is darker than that of "let"
+  if (name === 'L' && !(nextPhone && nextPhone.v > 0.6)) f = phoneOf('DARK').f
   if (!phone.stop) return [{ from, f, v, h, n, damped, slide: name[0] === '~' }] as Pose[]
-  const hiss = nextPhone && nextPhone.n && !nextPhone.stop
+  const hiss = nextPhone && !nextPhone.stop ? nextPhone.n : undefined
   const breathed = phone.stop === 'breathed' && !hiss && before !== 'S' && before !== 'SH'
   const length = to - from
-  const breath = breathed ? Math.min(BREATH_AFTER_STOP_SECONDS, length * 0.4) : 0
+  const breath = breathed ? Math.min(BREATH_AFTER_STOP_SECONDS, length * 0.5) : 0
   const burst = Math.min(BURST_SECONDS, length * 0.3)
   const out: Pose[] = [{ from, f, v, h: 0 }]
-  if (!hiss) out.push({ from: to - breath - burst, f, v: 0, h: 0, n })
+  // ch and ts open with a burst of their own hiss
+  if (hiss) n = [hiss[0], hiss[1], hiss[2] * 1.6]
+  out.push({ from: to - breath - burst, f, v: 0, h: 0, n })
   if (breath) out.push({ from: to - breath, f: nextPhone?.f ?? f, v: 0, h: 0.3 })
   return out
 }
