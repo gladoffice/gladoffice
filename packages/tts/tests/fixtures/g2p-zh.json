@@ -19,7 +19,9 @@
     {
       "cat": "polyphone",
       "text": "他的头发很长。",
-      "expected": "ㄊㄚ1/ㄉㄜ5/ㄊㄡ2ㄈㄚ5/ㄏㄣ2ㄓㄤ3."
+      "expected": "ㄊㄚ1/ㄉㄜ5/ㄊㄡ2ㄈㄚ5/ㄏㄣ3/ㄔㄤ2.",
+      "misaki": "ㄊㄚ1/ㄉㄜ5/ㄊㄡ2ㄈㄚ5/ㄏㄣ2ㄓㄤ3.",
+      "reason": "our polyphone rules: chang2 (long)"
     },
     {
       "cat": "polyphone",
@@ -49,12 +51,16 @@
     {
       "cat": "polyphone",
       "text": "你得早点回家。",
-      "expected": "ㄋㄧ3/ㄉㄜ5/ㄗㄠ2ㄉ言3/ㄏ为2ㄐ压1."
+      "expected": "ㄋㄧ2ㄉㄟ3/ㄗㄠ2ㄉ言3/ㄏ为2ㄐ压1.",
+      "misaki": "ㄋㄧ3/ㄉㄜ5/ㄗㄠ2ㄉ言3/ㄏ为2ㄐ压1.",
+      "reason": "our polyphone rules: dei3 (must)"
     },
     {
       "cat": "polyphone",
       "text": "他得了第一名。",
-      "expected": "ㄊㄚ1/ㄉㄜ5/ㄌㄜ5/ㄉㄧ4ㄧ1ㄇ应2."
+      "expected": "ㄊㄚ1/ㄉㄜ2/ㄌㄜ5/ㄉㄧ4ㄧ1ㄇ应2.",
+      "misaki": "ㄊㄚ1/ㄉㄜ5/ㄌㄜ5/ㄉㄧ4ㄧ1ㄇ应2.",
+      "reason": "our polyphone rules: de2 (get)"
     },
     {
       "cat": "polyphone",
@@ -69,7 +75,9 @@
     {
       "cat": "polyphone",
       "text": "这块地很肥沃。",
-      "expected": "ㄓㄜ4ㄎ外4/ㄉㄜ5/ㄏㄣ3/ㄈㄟ2我4."
+      "expected": "ㄓㄜ4ㄎ外4/ㄉㄧ4/ㄏㄣ3/ㄈㄟ2我4.",
+      "misaki": "ㄓㄜ4ㄎ外4/ㄉㄜ5/ㄏㄣ3/ㄈㄟ2我4.",
+      "reason": "our polyphone rules: di4 (ground)"
     },
     {
       "cat": "polyphone",
@@ -109,7 +117,9 @@
     {
       "cat": "polyphone",
       "text": "他为人很好。",
-      "expected": "ㄊㄚ1/为4/ㄖㄣ2/ㄏㄣ2ㄏㄠ3."
+      "expected": "ㄊㄚ1/为2/ㄖㄣ2/ㄏㄣ2ㄏㄠ3.",
+      "misaki": "ㄊㄚ1/为4/ㄖㄣ2/ㄏㄣ2ㄏㄠ3.",
+      "reason": "our polyphone rules: wei2 ren2 (conduct)"
     },
     {
       "cat": "polyphone",
@@ -134,7 +144,9 @@
     {
       "cat": "polyphone",
       "text": "我数了数，一共有十个。",
-      "expected": "我3/ㄕㄨ4/ㄌㄜ5/ㄕㄨ4, ㄧ2ㄍ中4/又3/ㄕ十2ㄍㄜ5."
+      "expected": "我2ㄕㄨ3/ㄌㄜ5/ㄕㄨ3, ㄧ2ㄍ中4/又3/ㄕ十2ㄍㄜ5.",
+      "misaki": "我3/ㄕㄨ4/ㄌㄜ5/ㄕㄨ4, ㄧ2ㄍ中4/又3/ㄕ十2ㄍㄜ5.",
+      "reason": "our polyphone rules: shu3 (count)"
     },
     {
       "cat": "polyphone",
@@ -241,7 +253,9 @@
     {
       "cat": "polyphone",
       "text": "他把手表当了。",
-      "expected": "ㄊㄚ1/ㄅㄚ3ㄕㄡ2ㄅ要3/ㄉㄤ1/ㄌㄜ5."
+      "expected": "ㄊㄚ1/ㄅㄚ3ㄕㄡ2ㄅ要3/ㄉㄤ4/ㄌㄜ5.",
+      "misaki": "ㄊㄚ1/ㄅㄚ3ㄕㄡ2ㄅ要3/ㄉㄤ1/ㄌㄜ5.",
+      "reason": "our polyphone rules: dang4 (pawn)"
     },
     {
       "cat": "polyphone",
@@ -266,7 +280,9 @@
     {
       "cat": "polyphone",
       "text": "衣服已经干了。",
-      "expected": "ㄧ1ㄈㄨ5/ㄧ3ㄐ应1/ㄍㄢ4/ㄌㄜ5."
+      "expected": "ㄧ1ㄈㄨ5/ㄧ3ㄐ应1/ㄍㄢ1/ㄌㄜ5.",
+      "misaki": "ㄧ1ㄈㄨ5/ㄧ3ㄐ应1/ㄍㄢ4/ㄌㄜ5.",
+      "reason": "our polyphone rules: gan1 (dry)"
     },
     {
       "cat": "polyphone",
@@ -331,12 +347,16 @@
     {
       "cat": "polyphone",
       "text": "我今天没有空。",
-      "expected": "我3/ㄐ阴1ㄊ言1/ㄇㄟ2又3/ㄎ中1."
+      "expected": "我3/ㄐ阴1ㄊ言1/ㄇㄟ2又3/ㄎ中4.",
+      "misaki": "我3/ㄐ阴1ㄊ言1/ㄇㄟ2又3/ㄎ中1.",
+      "reason": "our polyphone rules: kong4 (free time)"
     },
     {
       "cat": "polyphone",
       "text": "请量一下体温。",
-      "expected": "ㄑ应3/ㄌ阳4/ㄧ2ㄒ压4/ㄊㄧ3文1."
+      "expected": "ㄑ应3/ㄌ阳2/ㄧ2ㄒ压4/ㄊㄧ3文1.",
+      "misaki": "ㄑ应3/ㄌ阳4/ㄧ2ㄒ压4/ㄊㄧ3文1.",
+      "reason": "our polyphone rules: liang2 (measure)"
     },
     {
       "cat": "polyphone",
@@ -1610,7 +1630,9 @@
     {
       "cat": "prose",
       "text": "这座城市有很长的历史。",
-      "expected": "ㄓㄜ4/ㄗ我4/ㄔㄥ2ㄕ十4/又3ㄏㄣ2ㄓㄤ3/ㄉㄜ5/ㄌㄧ4ㄕ十3."
+      "expected": "ㄓㄜ4/ㄗ我4/ㄔㄥ2ㄕ十4/又2ㄏㄣ3/ㄔㄤ2/ㄉㄜ5/ㄌㄧ4ㄕ十3.",
+      "misaki": "ㄓㄜ4/ㄗ我4/ㄔㄥ2ㄕ十4/又3ㄏㄣ2ㄓㄤ3/ㄉㄜ5/ㄌㄧ4ㄕ十3.",
+      "reason": "our polyphone rules: chang2 (long)"
     },
     {
       "cat": "prose",
@@ -1730,7 +1752,9 @@
     {
       "cat": "prose",
       "text": "长江是中国最长的河流。",
-      "expected": "ㄔㄤ2ㄐ阳1/ㄕ十4/ㄓ中1ㄍ我2/ㄗ为4ㄓㄤ3/ㄉㄜ5/ㄏㄜ2ㄌ又2."
+      "expected": "ㄔㄤ2ㄐ阳1/ㄕ十4/ㄓ中1ㄍ我2/ㄗ为4ㄔㄤ2/ㄉㄜ5/ㄏㄜ2ㄌ又2.",
+      "misaki": "ㄔㄤ2ㄐ阳1/ㄕ十4/ㄓ中1ㄍ我2/ㄗ为4ㄓㄤ3/ㄉㄜ5/ㄏㄜ2ㄌ又2.",
+      "reason": "our polyphone rules: chang2 (long)"
     },
     {
       "cat": "prose",
