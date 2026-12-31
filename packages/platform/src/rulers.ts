@@ -165,6 +165,7 @@ export interface RulerOptions {
 }
 
 export interface RuledImage extends RgbaImage {
+  data: Uint8ClampedArray<ArrayBuffer>
   /** where the page sits in the picture */
   offsetX: number
   offsetY: number
