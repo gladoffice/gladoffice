@@ -127,7 +127,7 @@ function mirrored(g: Graph): Graph {
 }
 
 /** the drawing's outer box, with a little air for lines and arrows on its edge */
-export function boundsOf(g: Graph): Rect {
+function boundsOf(g: Graph): Rect {
   const AIR = 0.15
   let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity]
   const take = (x: number, y: number) => {
