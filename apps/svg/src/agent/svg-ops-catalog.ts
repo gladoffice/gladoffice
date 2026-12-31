@@ -776,7 +776,7 @@ export const OPS = {
   },
   setBone: {
     group: 'bones',
-    note: 'Change a bone’s name or setup pose (x, y in its parent’s space)',
+    note: 'Change a bone’s name or setup pose',
     fields: {
       id: ref('bone'),
       name: text('the bone name'),

@@ -30,7 +30,7 @@ const HOW_TO: Record<string, string[]> = {
     'align and distribute move layers by their boxes on the artboard; layers inside a selected group move with it.',
   ],
   path: [
-    'How to: d is SVG path data in the path’s own coordinates (M, L, H, V, C, S, Q, T, A, Z, absolute or relative).',
+    'How to: d is SVG path data in the path’s own coordinates, every command.',
     'reversePath, simplifyPath, breakPath and joinPath keep curves and carry pathD keys along. Each M starts a subpath; a closing point on the start is not an anchor. offsetPath refuses a path with pathD keys.',
     'boolean flattens curves within 0.1 px and writes one path with the first shape’s style, at its place in the layer order; the shapes it used are removed. Text, images, lines and groups are refused.',
   ],

@@ -258,6 +258,7 @@ export async function startFakeApp(home = shortHome()): Promise<FakeApp> {
     answer: defaultAnswer,
     loading: 0,
     openChecks: [],
+    openPartly: undefined,
     pageTitle: 'GladOffice',
     openTabs: () => [],
     openDelay: 0,
