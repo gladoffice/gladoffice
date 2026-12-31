@@ -30,9 +30,9 @@ import {
   computePageSlices,
   computeSectionedSlices,
   computeSectionedSlicesF2,
-  planRowSplit,
   cellLinesOf,
   rowSplitCss,
+  placeRowMarks,
   effectiveHfRefs,
   hfVariantOf,
   insertParityBlanks,
@@ -45,7 +45,6 @@ import {
   pageNumbers,
   pageStartBlocks,
   applyBlockMeta,
-  applyRowNotes,
   fillLineBoxes,
   measureBlocks,
   sliceWithLineSplit,
@@ -60,6 +59,7 @@ import {
   type SectionGeom,
   type TableRowBox,
 } from '@gladoffice/docs-core/pagination'
+import { planRow } from './helpers/plan-row'
 import { rowFillAttrs } from '@gladoffice/docs-core/editor/pagination-gaps'
 import { bodyWindowHeight } from '../src/renderer/pagination-preview-model'
 
@@ -1037,10 +1037,9 @@ describe('computeSectionedSlicesF2 — line-level pagination', () => {
     expect(slices[1].start).toBe(150)
   })
 
-  it('a section break right after a page-filling floated table starts below its band', () => {
-    // a landscape form built as one positioned table: the float consumes no
-    // column height, but the next section must not cut into its band — the
-    // form page keeps the whole table, the next page starts below it
+  it('a section break right after a page-filling floated table leaves it whole on its page', () => {
+    // a landscape form built as one positioned table: the form page shows the
+    // whole table apart, the next section's page starts with the text
     const geoms: SectionGeom[] = [
       { contentHeight: 900, forceBreak: false, topPx: 96 },
       { contentHeight: 550, forceBreak: true, topPx: 113 },
@@ -1056,18 +1055,17 @@ describe('computeSectionedSlicesF2 — line-level pagination', () => {
       },
       block(25, 20, { section: 2 }),
     ]
-    // dy = 33 (margin target) → float band ends at 20 + 33 + 480 = 533
     const slices = computeSectionedSlicesF2(blocks, geoms, 553)
     expect(slices.map((s) => [s.start, s.end, s.section])).toEqual([
       [0, 20, 0],
-      [20, 533, 1],
-      [533, 553, 2],
+      [20, 25, 1],
+      [25, 45, 2],
     ])
+    expect(slices[1].tables).toEqual([{ block: 1, from: 53, to: 533, y: 33 }])
+    expect(slices[2].hides).toEqual([1])
   })
 
-  it('an empty section crossed after a float band claims its blank page below it, not above', () => {
-    // startPage resets the float bottom: the crossed empty section's second
-    // forced start must stay clamped at the previous start (no inverted slice)
+  it('an empty section crossed after a float band claims its blank page behind it', () => {
     const geoms: SectionGeom[] = [
       { contentHeight: 900, forceBreak: false },
       { contentHeight: 550, forceBreak: true },
@@ -1082,21 +1080,26 @@ describe('computeSectionedSlicesF2 — line-level pagination', () => {
     const slices = computeSectionedSlicesF2(blocks, geoms, 520)
     expect(slices.map((s) => [s.start, s.end, s.section])).toEqual([
       [0, 20, 0],
-      [20, 500, 1],
-      [500, 500, 2],
-      [500, 520, 3],
+      [20, 25, 1],
+      [25, 25, 2],
+      [25, 45, 3],
     ])
+    expect(slices.map((s) => s.tables?.length ?? 0)).toEqual([0, 1, 0, 0])
   })
 
   it('a margin-anchored floated table shifts down to its tblpY target on the landing page', () => {
     const out: SliceOutputs = { floatVShifts: [] }
     const blocks = [
       block(0, 100),
-      { ...block(100, 60), floated: true, pageRelVyPx: 150, pageRelVAnchor: 'margin' as const },
+      { ...block(100, 60), floated: true, pageRelVyPx: 130, pageRelVAnchor: 'margin' as const },
       block(100, 40),
     ]
     computeSectionedSlicesF2(blocks, geoms1, 140, out)
-    expect(out.floatVShifts).toEqual([{ blockTop: 100, dyPx: 50 }])
+    expect(out.floatVShifts).toEqual([{ blockTop: 100, dyPx: 30 }])
+    // no further than the page has room for it
+    blocks[1].pageRelVyPx = 150
+    computeSectionedSlicesF2(blocks, geoms1, 140, out)
+    expect(out.floatVShifts).toEqual([{ blockTop: 100, dyPx: 40 }])
   })
 
   it('a page-anchored tblpY target converts through the section top margin', () => {
@@ -1412,8 +1415,9 @@ describe('computeSectionedSlicesF2 — line-level pagination', () => {
     const heading = lineBlock(110, [30], { keepNext: true, keepLines: true })
     const table = block(140, 130, {
       footnoteExtraPx: 30,
+      noteBands: [{ offset: 5, height: 30 }],
       tableRows: [
-        { height: 20, contentBottom: 0, notesPx: 30 },
+        { height: 20, contentBottom: 0 },
         { height: 80, contentBottom: 0 },
       ],
     })
@@ -1610,10 +1614,10 @@ describe('computeSectionedSlicesF2 — table row-level page breaks', () => {
     // a 50px footnote: rows 0..1 would fit by height alone, but the note area
     // leaves room for row 0 only
     const rows: TableRowBox[] = Array.from({ length: 3 }, () => ({ height: 30 }))
-    rows[0].notesPx = 50
     const b = makeTableBlock(0, rows)
     b.height += 50
     b.footnoteExtraPx = 50
+    b.noteBands = [{ offset: 5, height: 50 }]
     const slices = computeSectionedSlicesF2([b], [{ contentHeight: 100, forceBreak: false }], 90)
     expect(slices.map((s) => s.start)).toEqual([0, 30])
   })
@@ -1621,10 +1625,11 @@ describe('computeSectionedSlicesF2 — table row-level page breaks', () => {
   it('a keepNext heading demands the table head together with its footnotes', () => {
     // filler 30 + heading 20 + head row 30 fit the 84px capacity, but the row's
     // 30px footnote does not: the chain pushes instead of orphaning the heading
-    const rows: TableRowBox[] = [{ height: 30, notesPx: 30 }]
+    const rows: TableRowBox[] = [{ height: 30 }]
     const table = makeTableBlock(50, rows)
     table.height += 30
     table.footnoteExtraPx = 30
+    table.noteBands = [{ offset: 5, height: 30 }]
     const blocks = [block(0, 30), block(30, 20, { keepNext: true }), table]
     const slices = computeSectionedSlicesF2(blocks, [{ contentHeight: 100, forceBreak: false }], 80)
     expect(slices.map((s) => s.start)).toEqual([0, 30])
@@ -2763,12 +2768,11 @@ describe('measureBlocks — break-only paragraphs', () => {
     const bands = [{ heightPx: 20 }, { heightPx: 40 }]
     applyBlockMeta(blocks, () => ({ footnoteExtraPx: 60, footnoteBands: bands }))
     expect(blocks[0].noteBands).toEqual([
-      { offset: 5, height: 20 },
-      { offset: 65, height: 40 },
+      { offset: 10, height: 20 },
+      { offset: 70, height: 40 },
     ])
-    const rows: TableRowBox[] = [{ height: 30 }, { height: 30 }, { height: 30 }]
-    applyRowNotes(el, rows, bands)
-    expect(rows.map((r) => r.notesPx)).toEqual([20, undefined, 40])
+    placeRowMarks(el, blocks[0].noteBands!)
+    expect(blocks[0].noteBands!.map(({ at }) => at?.row)).toEqual([0, 2])
   })
 
   it('applyBlockMeta charges footnotes through the height, never the space-after', () => {
@@ -2794,8 +2798,8 @@ describe('measureBlocks — break-only paragraphs', () => {
       footnoteBands: [{ heightPx: 10 }, { heightPx: 20 }],
     }))
     expect(blocks[0].noteBands).toEqual([
-      { offset: 10, height: 10 },
-      { offset: 52, height: 20 },
+      { offset: 14, height: 10 },
+      { offset: 56, height: 20 },
     ])
     expect(blocks[0].height).toBe(110)
   })
@@ -4903,22 +4907,18 @@ describe('computeSectionedSlicesF2 — multi-cell rows split per cell (Word row 
     }
     const pages = [20, 200]
     let n = -1
-    const plan = planRowSplit(row, 60, 200, () => pages[++n])
+    const plan = planRow(row, 60, 200, () => pages[++n])
     expect(plan).toEqual({
       lastFragment: 40,
-      target: 120,
+      target: 100,
       rules: [
         { from: 0, cell: 0, child: 0, clipBottom: 40 },
         { from: 0, cell: 0, child: 1, tail: true, hide: true },
-        { from: 60, cell: 0, child: 0, clipTop: 60, clipBottom: 40 },
-        { from: 60, cell: 0, child: 1, tail: true, hide: true },
-        { from: 80, cell: 0, child: 0, tail: true, dy: 20 },
-        { from: 80, cell: 0, child: 0, clipTop: 60 },
+        { from: 60, cell: 0, child: 0, clipTop: 60 },
       ],
     })
-    // pages that never hold two lines: the rule yields after one held page (no stall)
-    const tiny = planRowSplit(row, 60, 200, () => 20)
-    expect(tiny).toMatchObject({ lastFragment: 20, target: 120 })
+    // pages that never hold two lines: the rule yields
+    expect(planRow(row, 60, 20, () => 20)).toMatchObject({ lastFragment: 20, target: 100 })
   })
 
   it('a paragraph opening in the fragment carries two lines over instead of moving whole', () => {
@@ -4928,7 +4928,7 @@ describe('computeSectionedSlicesF2 — multi-cell rows split per cell (Word row 
       contentBottom: 100,
       cells: [{ ...linesOf(5, 20, 5), alignDy: 0, alignFrac: 0 }],
     }
-    const plan = planRowSplit(row, 80, 200, () => 200)
+    const plan = planRow(row, 80, 200, () => 200)
     expect(plan).toMatchObject({ lastFragment: 40, target: 120 })
     expect(plan !== 'nofit' && plan?.rules[0]).toEqual({
       from: 0,
@@ -5041,7 +5041,7 @@ describe('computeSectionedSlicesF2 — multi-cell rows split per cell (Word row 
       contentBottom: 80,
       cells: [{ ...linesOf(4, 20, 4), alignDy: 0, alignFrac: 0 }],
     }
-    const plan = planRowSplit(row, 85, 200, () => 200)
+    const plan = planRow(row, 85, 200, () => 200)
     expect(plan).toMatchObject({ lastFragment: 50, target: 135 })
     expect(plan !== 'nofit' && plan?.rules[0]).toEqual({
       from: 0,
@@ -5050,7 +5050,7 @@ describe('computeSectionedSlicesF2 — multi-cell rows split per cell (Word row 
       clipBottom: 40,
     })
     // the whole row box fits: no split
-    expect(planRowSplit(row, 90, 200, () => 200)).toEqual({
+    expect(planRow(row, 90, 200, () => 200)).toEqual({
       lastFragment: 90,
       target: 90,
       rules: [],
@@ -5252,7 +5252,7 @@ describe('row splits cut between line boxes (box-relative clips)', () => {
     // The boundary is the gap middle (80) and the inset counts from the 200px box
     // bottom: 120. The old ink-relative inset (197 - 83 = 114) left the top 3px
     // of line 5's glyphs on the page.
-    const plan = planRowSplit(bodyRow(), 90, 120, () => 120)
+    const plan = planRow(bodyRow(), 90, 120, () => 120)
     const rules = plan && plan !== 'nofit' ? plan.rules : []
     expect(rules).toContainEqual({ from: 0, cell: 0, child: 0, clipBottom: 120 })
     // the continuation opens at that boundary: line 5's box top lands on the page top

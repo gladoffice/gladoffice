@@ -122,7 +122,7 @@ describe('keyword-anchored float shifts in the slice engine', () => {
     expect(out.floatVShifts).toEqual([{ blockTop: 0, dyPx: -60 }])
   })
 
-  it('a float stacked under an earlier float measures its shift from where CSS put it', () => {
+  it('a float stacked under an earlier one measures its shift from where the first ends up', () => {
     const out: SliceOutputs = { floatVShifts: [] }
     const blocks = [
       block(0, 100, { floated: true, pageRelVyPx: 0, pageRelVAnchor: 'page', pageRelVSpec: 'top' }),
@@ -137,7 +137,7 @@ describe('keyword-anchored float shifts in the slice engine', () => {
     computeSectionedSlicesF2(blocks, geoms, 600, out)
     expect(out.floatVShifts).toEqual([
       { blockTop: 0, dyPx: -60 },
-      { blockTop: 100, dyPx: 440 },
+      { blockTop: 100, dyPx: 500 },
     ])
   })
 

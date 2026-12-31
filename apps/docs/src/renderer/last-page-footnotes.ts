@@ -7,6 +7,8 @@ import {
   verticalNotesBox,
   verticalNotePlacement,
   pageNumbers,
+  sectionBidi,
+  sectionColGeom,
   sectionFirstPages,
   type PageNoteItem,
   type PageSlice,
@@ -103,15 +105,16 @@ export function lastPageFootnoteAreaOf(input: CanvasNotes): FootnoteArea | null 
   })
 }
 
-export function endnoteRows(items: PageNoteItem[], top: number, slice: PageSlice) {
+/** What of the endnotes, `top` down the flow, stands between `start` and `end` there: the slicer
+ *  cut them at their lines, and this cuts them in the same places. */
+function endnoteRows(items: PageNoteItem[], top: number, slice: Pick<PageSlice, 'start' | 'end'>) {
   return items.flatMap((item, i) => {
     const height = (i === 0 ? FOOTNOTE_SEPARATOR_H : 0) + item.height
     const start = top
     top += height
-    if (start >= slice.end - 0.5) return []
-    if (start < slice.start - 0.5 && (!item.flow || top <= slice.start + 0.5)) return []
+    if (start >= slice.end - 0.5 || top <= slice.start + 0.5) return []
     const withSeparator = i === 0 && start >= slice.start - 0.5
-    if (!item.flow || (start >= slice.start - 0.5 && top <= slice.end + 0.5))
+    if (start >= slice.start - 0.5 && top <= slice.end + 0.5)
       return [{ item, top: start, height, withSeparator }]
     const fromPx = Math.max(0, slice.start - (top - item.height))
     const part = Math.min(top, slice.end) - Math.max(start, slice.start)
@@ -124,6 +127,38 @@ export function endnoteRows(items: PageNoteItem[], top: number, slice: PageSlice
       },
     ]
   })
+}
+
+/** The parts of a page's endnotes by the column they stand in: `top` and `left` px into the page's
+ *  text area, or below its first line on a page without columns. */
+export function endnoteColumns(
+  items: PageNoteItem[],
+  start: number,
+  slice: PageSlice,
+  sections: SectionInfo[],
+) {
+  type Window = Pick<PageSlice, 'start' | 'end' | 'repeatHeader' | 'endnotesY'>
+  const place = (window: Window, top = 0) => {
+    const rows = endnoteRows(items, start, window)
+    // their place in the flow is another one where a floating table moved or was cut
+    const inFlow = (window.repeatHeader?.height ?? 0) + (rows[0]?.top ?? 0) - window.start
+    return { rows, top: top + (window.endnotesY ?? inFlow) }
+  }
+  type Part = ReturnType<typeof place> & { left: number; width?: number }
+  const parts: Part[] = slice.regions?.flatMap((region): Part[] => {
+    const section = sections[region.section]
+    if (!section) return region.columns.map((col) => ({ ...place(col, region.top), left: 0 }))
+    const { cols, widths, gaps } = sectionColGeom(section)
+    const fill = [...widths, ...gaps].reduce((sum, w) => sum + w, 0)
+    let x = 0
+    return region.columns.map((column, c) => {
+      const width = cols > 1 ? widths[c] : fill
+      const left = sectionBidi(section) ? fill - x - width : x
+      x += width + (gaps[c] ?? 0)
+      return { ...place(column, region.top), left, width }
+    })
+  }) ?? [{ ...place(slice), left: 0 }]
+  return parts.filter(({ rows }) => rows.length > 0)
 }
 
 export function verticalEndnoteAreas(

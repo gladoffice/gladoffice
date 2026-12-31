@@ -7,9 +7,7 @@ import {
   cellLinesOf,
   computeSectionedSlicesF2,
   pageAt,
-  runOnNotes,
   type BlockBox,
-  type PageNoteItem,
   type SectionGeom,
 } from '@gladoffice/docs-core/pagination'
 
@@ -33,6 +31,8 @@ function random(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) % below
   }
 }
+const lineEnds = (height: number) =>
+  Array.from({ length: height / NOTE_LINE - 1 }, (_, n) => (n + 1) * NOTE_LINE)
 const sum = (heights: number[]) => heights.reduce((all, height) => all + height, 0)
 
 /** The faults of one layout of up to eight blocks: lines, one whole box, or rows of a table. */
@@ -40,9 +40,8 @@ function faultsOf(seed: number): string[] {
   const rnd = random(seed)
   const count = 1 + rnd(8)
   const [second, third] = [rnd(count + 1), rnd(count + 1)].sort((a, b) => a - b)
-  const notes: { y: number; height: number }[] = []
+  const notes: { y: number; height: number; block: number; mark: number }[] = []
   let top = 0
-  let kept = false
   const blocks = Array.from({ length: count }, (_, i): BlockBox => {
     const section = i < second ? 0 : i < third ? 1 : 2
     const kind = ['lines', 'lines', 'lines', 'box', 'rows'][rnd(5)]
@@ -51,11 +50,14 @@ function faultsOf(seed: number): string[] {
     const own = Array.from({ length: section === 2 || kind === 'box' ? 0 : rnd(3) }, () => ({
       offset: rnd(units) * LINE,
       height: NOTE_LINE * (1 + rnd(rnd(3) ? 6 : 90)),
-    })).sort((a, b) => a.offset - b.offset)
-    for (const { offset, height } of own) notes.push({ y: top + offset, height })
+    }))
+      .sort((a, b) => a.offset - b.offset)
+      .map((note) => ({ ...note, lineEndsPx: lineEnds(note.height) }))
+    own.forEach(({ offset, height }, mark) =>
+      notes.push({ y: top + offset, height, block: i, mark }),
+    )
     const extra = sum(own.map(({ height }) => height))
     const after = rnd(3) ? 0 : AFTER
-    const at = (unit: number) => own.filter(({ offset }) => offset === unit * LINE)
     const units0 = Array.from({ length: units }, (_, unit) => unit)
     const block: BlockBox = {
       top,
@@ -66,47 +68,37 @@ function faultsOf(seed: number): string[] {
         : {}),
       ...(after ? { spaceAfterPx: after } : {}),
       ...(rnd(6) ? {} : { breakBefore: true }),
-      // known gap, also in horizontal text: the separator above a note is not counted where
-      // the note hangs from the second or a later block of a chain
-      ...(rnd(6) || units > 6 || (extra && kept) ? {} : { keepNext: true }),
+      ...(rnd(6) || units > 6 ? {} : { keepNext: true }),
       ...(rnd(6) ? {} : { keepLines: true }),
       ...(rnd(4) ? {} : { widowControl: false }),
-      ...(extra ? { footnoteExtraPx: extra, noteLinePx: NOTE_LINE, noteBands: own } : {}),
+      ...(extra ? { footnoteExtraPx: extra, noteBands: own } : {}),
     }
     if (kind === 'rows') {
       const cutYs = units0.slice(1).map((n) => n * LINE)
       block.tableRows =
         section !== 2 && units > 6 && seed % 2
-          ? [{ height: units * LINE, cutYs, notesPx: extra }]
-          : units0.map((n) => ({ height: LINE, notesPx: sum(at(n).map(({ height }) => height)) }))
+          ? [{ height: units * LINE, cutYs }]
+          : units0.map(() => ({ height: LINE }))
     }
     top += units * LINE + after
-    kept = !!block.keepNext
     return block
   })
 
   const slices = computeSectionedSlicesF2(blocks, GEOMS, top)
-  const pages: PageNoteItem[][] = slices.map(() => [])
-  notes.forEach(({ y, height }, no) =>
-    pages[pageAt(slices, y + 0.5) - 1].push({
-      id: String(no),
-      no,
-      text: '',
-      height,
-      lineEndsPx: Array.from({ length: height / NOTE_LINE - 1 }, (_, n) => (n + 1) * NOTE_LINE),
-    }),
-  )
   const faults: string[] = []
   const shown = notes.map(() => 0)
-  runOnNotes(pages, slices).forEach((items, i) => {
-    for (const { no, fromPx = 0, height } of items) {
+  slices.forEach(({ notes: items = [] }, i) => {
+    for (const { block, mark, fromPx, toPx, onward } of items) {
+      const no = notes.findIndex((note) => note.block === block && note.mark === mark)
       if (fromPx !== shown[no]) faults.push(`note ${no} goes on at ${fromPx}, not at ${shown[no]}`)
-      shown[no] = fromPx + height
+      if (!onward && pageAt(slices, notes[no].y + 0.5) - 1 !== i)
+        faults.push(`page ${i}: note ${no} is not on the page of its mark`)
+      shown[no] = toPx
     }
     const { start, end, section } = slices[i]
     if (section === 2 && items.length)
       faults.push(`page ${i}: a note of vertical text on a horizontal page`)
-    const notesPx = sum(items.map(({ height }) => height))
+    const notesPx = sum(items.map(({ fromPx, toPx }) => toPx - fromPx))
     const used = end - start + (notesPx ? notesPx + FOOTNOTE_SEPARATOR_H : 0)
     const over = used - GEOMS[section].contentHeight
     if (over > AFTER + 1) faults.push(`page ${i}: ${Math.round(over)} px too full`)
@@ -162,28 +154,33 @@ function checkRow(
     top: 0,
     height: height + extra,
     footnoteExtraPx: extra,
-    noteLinePx: NOTE_LINE,
-    noteBands: notes,
-    tableRows: [{ height, cells, cutYs, notesPx: extra }],
+    noteBands: notes.map(({ cell, ...note }) => ({
+      ...note,
+      lineEndsPx: lineEnds(note.height),
+      at: { row: 0, cell },
+    })),
+    tableRows: [{ height, cells, cutYs }],
   }
   const geom = { ...GEOMS[0], vertical }
   const out = { rowSplits: [] }
   const pages = computeSectionedSlicesF2([block], [geom], height, out)
-  const used = pages.map(({ start, end }) => end - start)
-  for (const { cell, offset, height } of notes) {
-    const page = pageAt(pages, offset + 0.5) - 1
-    used[page] += height
+  const used = pages.map(({ start, end, notes: items }) => {
+    const notesPx = sum((items ?? []).map(({ fromPx, toPx }) => toPx - fromPx))
+    return end - start + (items ? notesPx + FOOTNOTE_SEPARATOR_H : 0)
+  })
+  notes.forEach(({ cell, offset }, mark) => {
+    const page = pages.findIndex((p) => p.notes?.some((n) => n.mark === mark))
     const [top, bottom] = cells[cell].lines.find(([, end]) => end > offset)!
     expect(pages.findIndex(({ start, end }) => start <= top && bottom <= end)).toBe(page)
-  }
-  expect(Math.max(...used) + FOOTNOTE_SEPARATOR_H).toBeLessThanOrEqual(geom.contentHeight)
+  })
+  expect(Math.max(...used)).toBeLessThanOrEqual(geom.contentHeight)
   expect(out.rowSplits).toEqual([])
   return pages.length
 }
 
 it('a long vertical row leaves room for a footnote on its last line', () => {
   for (const vertical of ['tbRl', 'btLr'] as const)
-    expect(checkRow(vertical, [{ cell: 0, offset: 1025, height: 120 }])).toBe(3)
+    expect(checkRow(vertical, [{ cell: 0, offset: 1025, height: 120 }])).toBe(2)
 })
 
 it("vertical cells with different line heights keep each footnote on its mark's page", () => {
@@ -223,9 +220,8 @@ function staggeredRow(offset: number, note: number): BlockBox {
     top: 0,
     height: height + note,
     footnoteExtraPx: note,
-    noteLinePx: NOTE_LINE,
-    noteBands: [{ offset, height: note }],
-    tableRows: [{ height, cells: staggered, cutYs, notesPx: note }],
+    noteBands: [{ offset, height: note, lineEndsPx: lineEnds(note), at: { row: 0, cell: 0 } }],
+    tableRows: [{ height, cells: staggered, cutYs }],
   }
 }
 
@@ -245,19 +241,11 @@ it('a footnote longer than a page starts beside its mark in a row without common
       rowSplits: [],
     })
     const marked = pageAt(slices, offset) - 1
-    const pages: PageNoteItem[][] = slices.map(() => [])
-    pages[marked].push({
-      id: '1',
-      no: 1,
-      text: '',
-      height: note,
-      lineEndsPx: Array.from({ length: note / NOTE_LINE - 1 }, (_, i) => (i + 1) * NOTE_LINE),
-    })
-    runOnNotes(pages, slices)
-    expect(pages[marked][0]?.height).toBeGreaterThanOrEqual(NOTE_LINE)
-    expect(sum(pages.flat().map((n) => n.height))).toBe(note)
+    const shown = slices.map(({ notes = [] }) => sum(notes.map((n) => n.toPx - n.fromPx)))
+    expect(shown[marked]).toBeGreaterThanOrEqual(NOTE_LINE)
+    expect(sum(shown)).toBe(note)
     for (const [i, { start, end }] of slices.entries()) {
-      const used = end - start + (pages[i].length ? pages[i][0].height + FOOTNOTE_SEPARATOR_H : 0)
+      const used = end - start + (shown[i] ? shown[i] + FOOTNOTE_SEPARATOR_H : 0)
       expect(used).toBeLessThanOrEqual(GEOMS[0].contentHeight)
     }
   }

@@ -2,7 +2,14 @@
 // Modified by GladOffice.
 import { rangeSlot } from '../dom-range'
 import { footnoteMarks } from '../pagination-measure'
-import type { BlockBox, RowCellBox, RowSplitPatch, TableRowBox } from '../pagination-types'
+import type {
+  BlockBox,
+  NoteBand,
+  PageSlice,
+  RowCellBox,
+  RowSplitPatch,
+  TableRowBox,
+} from '../pagination-types'
 import { linesDown } from '../upright-rects'
 import { tileBoxes } from './line-boxes'
 
@@ -23,6 +30,20 @@ export function outerTableRows(el: HTMLElement): HTMLElement[] {
   )
 }
 
+/** The window of the preview that begins at flow Y `y`: a page, or one of its columns. */
+export function windowSelector(slices: Pick<PageSlice, 'start' | 'regions'>[], y: number): string {
+  let page = 0
+  while (page + 1 < slices.length && slices[page + 1].start <= y + 0.5) page++
+  let window = `.pv-page[data-pv-page="${page}"]`
+  slices[page]?.regions?.forEach((region, r) =>
+    region.columns.forEach(({ start }, c) => {
+      if (start <= y + 0.5)
+        window = `.pv-page[data-pv-page="${page}"] .pv-region:nth-child(${r + 1}) > .pv-col:nth-child(${c + 1})`
+    }),
+  )
+  return window
+}
+
 /** Preview rules for Word-style split rows: stamp each split tr (data-pv-split, cloned
  *  with the block) and, on the page each fragment lands on, translate / clip / hide
  *  the cells' children so only that fragment's lines show, at its top, while the
@@ -30,16 +51,11 @@ export function outerTableRows(el: HTMLElement): HTMLElement[] {
 export function rowSplitCss(
   splits: RowSplitPatch[],
   blocks: BlockBox[],
-  slices: Array<{ start: number }>,
+  slices: Pick<PageSlice, 'start' | 'regions'>[],
 ): string {
   const root = blocks[0]?.el?.parentElement
   for (const el of root?.querySelectorAll('[data-pv-split]') ?? [])
     el.removeAttribute('data-pv-split')
-  const pageOf = (y: number) => {
-    let pg = 0
-    while (pg + 1 < slices.length && slices[pg + 1].start <= y + 0.5) pg++
-    return pg
-  }
   const px = (v: number) => `${v.toFixed(1)}px`
   const out: string[] = []
   splits.forEach((split, n) => {
@@ -61,27 +77,23 @@ export function rowSplitCss(
         decl = `clip-path:inset(${vertical ? `0 ${a} 0 ${b}` : `${a} 0 ${b} 0`})`
       }
       out.push(
-        `.pv-page[data-pv-page="${pageOf(r.from)}"] .pv-content tr[data-pv-split="${n}"] > :nth-child(${r.cell + 1}) > :nth-child(${r.tail ? 'n+' : ''}${r.child + 1}){${decl}}`,
+        `${windowSelector(slices, r.from)} .pv-content tr[data-pv-split="${n}"] > :nth-child(${r.cell + 1}) > :nth-child(${r.tail ? 'n+' : ''}${r.child + 1}){${decl}}`,
       )
     }
   })
   return out.join('\n')
 }
 
-/** Charge each footnote's height to the row holding its reference (bands and
- *  refs are both in document order); a count mismatch keeps the block-level
- *  reservation placed after the table */
-export function applyRowNotes(
-  el: HTMLElement,
-  rows: TableRowBox[],
-  bands: Array<{ heightPx: number }>,
-): void {
+/** Tells a table's footnote marks the row and cell they stand in. */
+export function placeRowMarks(el: HTMLElement, marks: NoteBand[]): void {
   const refs = footnoteMarks(el)
-  if (refs.length !== bands.length) return
+  if (refs.length !== marks.length) return
   const trs = outerTableRows(el)
   refs.forEach((ref, i) => {
-    const ri = trs.findIndex((tr) => tr.contains(ref))
-    if (ri >= 0 && rows[ri]) rows[ri].notesPx = (rows[ri].notesPx ?? 0) + bands[i].heightPx
+    const row = trs.findIndex((tr) => tr.contains(ref))
+    const cells = Array.from(trs[row]?.children ?? []).filter((c) => c.matches('td, th'))
+    const cell = cells.findIndex((c) => c.contains(ref))
+    if (cell >= 0) marks[i].at = { row, cell }
   })
 }
 

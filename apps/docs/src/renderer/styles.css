@@ -6533,12 +6533,12 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 /* floating tables (w:tblpPr): text flows around the free side */
 .doc-table.doc-table-float-left {
   float: left;
-  margin: 2px 12px 6px 0;
+  margin: 2px 12px var(--tblp-bottom, 6px) 0;
 }
 
 .doc-table.doc-table-float-right {
   float: right;
-  margin: 2px calc(100% - var(--doc-content-w, 100%)) 6px 12px;
+  margin: 2px calc(100% - var(--doc-content-w, 100%)) var(--tblp-bottom, 6px) 12px;
 }
 
 /* floating table with an over-page row: the engine flows it so the row page-breaks */

@@ -30,6 +30,17 @@ describe('footnotes beneath text (w:footnotePr w:pos="beneathText")', () => {
     expect(pageTextEnds(blocks, slices)).toEqual([250, 450])
   })
 
+  it('a floating table that ends below the text beside it ends the page text', () => {
+    const blocks: BlockBox[] = [
+      { top: 0, height: 450, el: el(), docxIndex: 0, floated: true },
+      { top: 0, height: 440, el: el(), docxIndex: 1 },
+      { top: 440, height: 40, el: el(), docxIndex: 2 },
+    ]
+    const tables = [{ block: 0, from: 0, to: 450, y: 0 }]
+    const slices = [{ ...slice(0, 440), tables }, slice(440, 480)]
+    expect(pageTextEnds(blocks, slices)).toEqual([450, 480])
+  })
+
   it('the flow-final block contributes its space after (Word lays the separator below it)', () => {
     const blocks: BlockBox[] = [
       { top: 0, height: 100, footnoteExtraPx: 20, el: el(), docxIndex: 0 },
@@ -90,7 +101,7 @@ describe('endnote area anchor', () => {
     const items: PageNoteItem[] = [{ no: 1, id: '1', text: 'n', height: 20 }]
     const out = appendEndnotesBlock(blocks, 100, items, 16)
     expect(out).toEqual({ top: 113, totalHeight: 149 })
-    expect(blocks[1]).toMatchObject({ top: 113, height: 36, isEndnotes: true })
+    expect(blocks[1]).toMatchObject({ top: 100, height: 49, spaceBeforePx: 13, isEndnotes: true })
   })
 
   it('a folded inter-block margin is not counted twice', () => {

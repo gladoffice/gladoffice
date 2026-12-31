@@ -58,6 +58,25 @@ interface BlockPatchesInput {
   gaps: PageGapSpec[]
 }
 
+/** How far each anchor of split floating tables moves down, to begin beside the last part of the
+ *  last one, by its place among the blocks; `tableAt` finds a split table there. */
+export function splitCarries(
+  blocks: BlockBox[],
+  splits: FloatSplitPatch[],
+  tableAt: (top: number) => number,
+): Map<number, number> {
+  const carries = new Map<number, number>()
+  for (const { blockTop, carryPx } of splits) {
+    const bi = tableAt(blockTop)
+    const at = bi < 0 ? -1 : blocks.findIndex((bb, i) => i > bi && !bb.floated)
+    const anchor = blocks[at]
+    if (!anchor) continue
+    const carry = blockTop + carryPx - (anchor.top - (anchor.carryAppliedPx ?? 0))
+    if (carry > 0.5) carries.set(at, Math.max(carries.get(at) ?? 0, carry))
+  }
+  return carries
+}
+
 /** Apply the slicer's patches. A moved picture band needs another wrap measurement. */
 export function applyBlockPatches(input: BlockPatchesInput): boolean {
   const {
@@ -109,6 +128,7 @@ export function applyBlockPatches(input: BlockPatchesInput): boolean {
     dyPx: number
     flow?: boolean
     carryPx?: number
+    headerPx?: number
   }> = []
   // blocks by rounded top: a scan per shift was floats × blocks on picture-heavy
   // documents; the first match in document order wins, as the scan did
@@ -147,6 +167,10 @@ export function applyBlockPatches(input: BlockPatchesInput): boolean {
       pictureBandMoved = true
   }
   const floatTableAt = blockAtTop((bb) => Boolean(bb.floatTable))
+  for (const { blockTop, headerPx } of floatSplits) {
+    const b = headerPx ? floatTableAt(blockTop) : undefined
+    if (b?.el) floatVEls.push({ el: b.el, dyPx: 0, headerPx })
+  }
   for (const f of floatFlows) {
     const b = floatTableAt(f.blockTop)
     if (b?.el) floatVEls.push({ el: b.el, dyPx: 0, flow: true })
@@ -154,12 +178,15 @@ export function applyBlockPatches(input: BlockPatchesInput): boolean {
   // split floating table: its anchor paragraph (the next block) starts
   // beside the last portion — a flow spacer carries it past the earlier
   // portions, a gap-sized spacer past the table's in-table gaps
+  const tableAt = (top: number) => blockIndex.firstAtTop(top, (bb) => !!bb.el && !!bb.floatTable)
+  for (const [at, carryPx] of splitCarries(blocks, floatSplits, tableAt)) {
+    const { el } = blocks[at]
+    if (el) floatVEls.push({ el, dyPx: 0, carryPx })
+  }
   for (const f of floatSplits) {
-    const bi = blockIndex.firstAtTop(f.blockTop, (bb) => !!bb.el && !!bb.floatTable)
-    const anchor = bi >= 0 ? blocks[bi + 1] : undefined
-    if (!anchor?.el || anchor.floated) continue
-    const carry = f.blockTop + f.carryPx - (anchor.top - (anchor.carryAppliedPx ?? 0))
-    if (carry > 0.5) floatVEls.push({ el: anchor.el, dyPx: 0, carryPx: carry })
+    const bi = tableAt(f.blockTop)
+    const anchor = bi >= 0 ? blocks.find((bb, i) => i > bi && !bb.floated) : undefined
+    if (!anchor?.el) continue
     const gapPx = carryGaps.get(f.blockTop) ?? 0
     if (gapPx > 0.5)
       gaps.push({

@@ -33,8 +33,8 @@ import {
   type PageSlice,
   type NoteFlow,
   type PageNoteItem,
-  runOnNotes,
   pageAt,
+  sectionColGeom,
   sectionColumns,
   sectionVertical,
   type SectionGeom,
@@ -126,6 +126,8 @@ export function createDocumentLayout(
 
   const noteRenderInfoOf = $derived.by(() => {
     void [st.doc, panels.footnotes, panels.endnotes, noteStyleOf, noteFlows]
+    // a font that arrives late may break the lines elsewhere
+    void panels.hfMeasureEpoch
     return (() => {
       const cache = new Map<
         string,
@@ -139,12 +141,18 @@ export function createDocumentLayout(
           indentLeftPx?: number
           indentFirstLinePx?: number
           flow?: NoteFlow
-          lineEndsPx?: number[]
+          lineEndsPx: number[]
         }
       >()
-      return (fn: NoteInfo | undefined, no: number, sec: SectionSettings, kind: NoteKind) => {
+      return (
+        fn: NoteInfo | undefined,
+        no: number,
+        sec: SectionSettings,
+        kind: NoteKind,
+        widthPx = twipsToPx(sec.pageWidth - sec.marginLeft - sec.marginRight),
+      ) => {
         const flow = noteFlows.get(sec)
-        const contentW = flow?.linePx ?? twipsToPx(sec.pageWidth - sec.marginLeft - sec.marginRight)
+        const contentW = flow?.linePx ?? widthPx
         const text = fn ? shownNoteText(fn) : ''
         const key = `${kind}|${fn?.id ?? ''}|${no}|${flow?.mode ?? ''}${Math.round(contentW)}|${fn?.styleId ?? ''}|${text}`
         let v = cache.get(key)
@@ -191,7 +199,8 @@ export function createDocumentLayout(
             spaceAfterPx,
             ...indent,
             ...(fontFamily ? { fontFamily } : {}),
-            ...(flow ? { flow, lineEndsPx } : {}),
+            lineEndsPx,
+            ...(flow ? { flow } : {}),
           }
           cache.set(key, v)
         }
@@ -241,9 +250,7 @@ export function createDocumentLayout(
           sec,
           'footnote',
         )
-        const ends = lineEndsPx && [0, ...lineEndsPx, height]
-        const linePx = ends && Math.max(...ends.slice(1).map((end, i) => end - ends[i]))
-        return { heightPx: height, linePx }
+        return { heightPx: height, lineEndsPx }
       })
     }
   })
@@ -486,34 +493,30 @@ export function createDocumentLayout(
       const out: PageNoteItem[][] = slices.map(() => [])
       if (!st.doc || panels.footnotes.length === 0 || !st.section) return out
       const noOf = new Map(panels.footnotes.map((f, i) => [f.id, noteNo('footnote', f.id, i)]))
-      for (const b of blocks) {
-        const ids = footnoteIdsOf(b.docxIndex, b.el)
-        const sec = ids.length > 0 && sectionSettingsOf(b.el)
-        if (!sec) continue
-        const blockPage = pageAt(slices, b.top + 0.5) - 1
-        for (let ri = 0; ri < ids.length; ri++) {
-          const id = ids[ri]
-          const fn = panels.footnotes.find((f) => f.id === id)
-          if (!fn) continue
-          // notes go to the page holding their reference line (a split
-          // paragraph spreads its notes like Word); marker offsets were
-          // resolved into noteBands (run order) by applyBlockMeta
-          const band = b.noteBands?.length === ids.length ? b.noteBands[ri] : undefined
-          const page = band
-            ? pageAt(slices, b.top + (b.spaceBeforePx ?? 0) + band.offset + 0.5) - 1
-            : blockPage
-          const info = noteRenderInfoOf(fn, noOf.get(id) ?? 0, sec, 'footnote')
-          out[page]?.push({
-            no: noOf.get(id) ?? 0,
-            id,
-            text: shownNoteText(fn),
-            ...(fn.richParas ? { richParas: fn.richParas } : {}),
-            ...(fn.noRefMark ? { noRefMark: true as const } : {}),
-            ...info,
-          })
+      slices.forEach(({ notes = [] }, page) => {
+        for (const { block, mark, fromPx, toPx } of notes) {
+          const b = blocks[block]
+          const ids = footnoteIdsOf(b.docxIndex, b.el)
+          const sec = sectionSettingsOf(b.el)
+          if (!sec) continue
+          for (const id of mark === undefined ? ids : [ids[mark]]) {
+            const fn = panels.footnotes.find((f) => f.id === id)
+            if (!fn) continue
+            const info = noteRenderInfoOf(fn, noOf.get(id) ?? 0, sec, 'footnote')
+            const part = mark !== undefined && toPx - fromPx < info.height - 0.5
+            out[page].push({
+              no: noOf.get(id) ?? 0,
+              id,
+              text: shownNoteText(fn),
+              ...(fn.richParas ? { richParas: fn.richParas } : {}),
+              ...(fn.noRefMark ? { noRefMark: true as const } : {}),
+              ...info,
+              ...(part ? { fromPx, height: toPx - fromPx } : {}),
+            })
+          }
         }
-      }
-      return runOnNotes(out, slices)
+      })
+      return out
     }
   })
 
@@ -521,10 +524,13 @@ export function createDocumentLayout(
     void [panels.endnotes, hf.hfSections, st.section, noteRenderInfoOf, noteNo]
     return (() => {
       if (!st.section || panels.endnotes.length === 0) return []
-      const sec = hf.hfSections[hf.hfSections.length - 1]?.settings ?? st.section
+      const last = hf.hfSections[hf.hfSections.length - 1]
+      const sec = last?.settings ?? st.section
+      // they go on in the columns of the text they follow
+      const width = last && Math.min(...sectionColGeom(last).widths)
       return notesInOrder('endnote').map((n, i) => {
         const no = noteNo('endnote', n.id, i)
-        const info = noteRenderInfoOf(n, no, sec, 'endnote')
+        const info = noteRenderInfoOf(n, no, sec, 'endnote', width)
         return {
           no,
           id: n.id,

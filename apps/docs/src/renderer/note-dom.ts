@@ -129,7 +129,7 @@ export function measureNoteHeightDom(
   lineHeightPx: number,
   fontSizePt: number,
   fontFamily?: string,
-  /** takes where the lines of a vertical note end */
+  /** takes where the note's lines end, without its last */
   lineEndsPx?: number[],
 ): number | null {
   if (typeof document === 'undefined' || !document.body || widthPx <= 0) return null
@@ -160,13 +160,13 @@ export function measureNoteHeightDom(
   noteMeasureHost.replaceChildren(row)
   const box = row.getBoundingClientRect()
   const h = flow ? box.width : box.height
-  if (flow && lineEndsPx) lineEndsPx.push(...noteLineEnds(row, flow))
+  if (lineEndsPx) lineEndsPx.push(...noteLineEnds(row, flow))
   noteMeasureHost.replaceChildren()
   return h > 0 ? h : null
 }
 
 /** Halfway between the middles of two lines, where neither has ink. */
-function noteLineEnds(row: HTMLElement, flow: NoteFlow): number[] {
+function noteLineEnds(row: HTMLElement, flow: NoteFlow | undefined): number[] {
   const box = row.getBoundingClientRect()
   const middles: number[] = []
   const texts = document.createTreeWalker(row, NodeFilter.SHOW_TEXT)
@@ -176,8 +176,11 @@ function noteLineEnds(row: HTMLElement, flow: NoteFlow): number[] {
     if (texts.currentNode.parentElement!.closest('sup, [style*="vertical-align"]')) continue
     range.selectNodeContents(texts.currentNode)
     for (const r of range.getClientRects?.() ?? []) {
-      const middle = (r.left + r.right) / 2
-      middles.push(flow.mode === 'btLr' ? middle - box.left : box.right - middle)
+      if (!flow) middles.push((r.top + r.bottom) / 2 - box.top)
+      else {
+        const middle = (r.left + r.right) / 2
+        middles.push(flow.mode === 'btLr' ? middle - box.left : box.right - middle)
+      }
     }
   }
   middles.sort((a, b) => a - b)

@@ -173,13 +173,26 @@ const NOTES_NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/20
 /** the mark of footnote `id`, for the end of a paragraph */
 const mark = (id: number) => `<w:r><w:footnoteReference w:id="${id}"/></w:r>`
 
+const endMark = (id: number) => `<w:r><w:endnoteReference w:id="${id}"/></w:r>`
+
 /** Opens a document whose last line is "Last again line 45", with footnotes 1, 2, 3… */
 async function openBody(
   page: Page,
   bodyXml: string,
   sectPrXml: string,
   notes: string[] = [],
+  endnotes: string[] = [],
 ): Promise<FrameLocator> {
+  const notesPart = (kind: 'footnote' | 'endnote', texts: string[]) => ({
+    path: `word/${kind}s.xml`,
+    contentType: `application/vnd.openxmlformats-officedocument.wordprocessingml.${kind}s+xml`,
+    xml: `<w:${kind}s ${NOTES_NS}>${texts
+      .map(
+        (text, i) =>
+          `<w:${kind} w:id="${i + 1}"><w:p><w:r><w:${kind}Ref/></w:r><w:r><w:t>${text}</w:t></w:r></w:p></w:${kind}>`,
+      )
+      .join('')}</w:${kind}s>`,
+  })
   const bytes = await buildDocx({
     bodyXml,
     sectPrXml,
@@ -187,19 +200,9 @@ async function openBody(
       'xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"',
     extraRels:
       '<Relationship Id="rIdPic" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/p.png"/>' +
-      '<Relationship Id="rIdNotes" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/>',
-    extraParts: [
-      {
-        path: 'word/footnotes.xml',
-        contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml',
-        xml: `<w:footnotes ${NOTES_NS}>${notes
-          .map(
-            (text, i) =>
-              `<w:footnote w:id="${i + 1}"><w:p><w:r><w:footnoteRef/></w:r><w:r><w:t>${text}</w:t></w:r></w:p></w:footnote>`,
-          )
-          .join('')}</w:footnotes>`,
-      },
-    ],
+      '<Relationship Id="rIdNotes" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/>' +
+      '<Relationship Id="rIdEndnotes" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/endnotes" Target="endnotes.xml"/>',
+    extraParts: [notesPart('footnote', notes), notesPart('endnote', endnotes)],
     binaryParts: [
       {
         path: 'word/media/p.png',
@@ -1047,6 +1050,135 @@ test('Docs hangs no stop under the digits, Latin letters or spaces after it', as
   await expect.poll(covered).toEqual([])
 })
 
+/** the space on each sheet from the lowest line or row to see down to the notes, where it has both */
+const roomAboveNotes = (body: Element) => {
+  // hidden behind the Print dialog, as in misdrawnVerticalLines
+  body.querySelector<HTMLElement>('.pagination-preview')!.style.visibility = 'visible'
+  return Array.from(body.querySelectorAll('.pv-page'), (sheet) => {
+    const notes = sheet.querySelector('.pv-footnotes')
+    if (!notes) return Infinity
+    const bottoms = Array.from(sheet.querySelectorAll('.pv-clip'), (clip) => {
+      const window = clip.getBoundingClientRect()
+      return Array.from(clip.querySelectorAll('p'))
+        .filter((el) => getComputedStyle(el).visibility === 'visible')
+        .map((el) => el.getBoundingClientRect())
+        .filter(({ top, bottom }) => top >= window.top - 1 && bottom <= window.bottom + 1)
+        .map(({ bottom }) => bottom)
+    })
+    return Math.round(notes.getBoundingClientRect().top - Math.max(...bottoms.flat()))
+  }).filter(Number.isFinite)
+}
+
+// at most 54 rows: a table that is taller than a page in any case is not floated (to-pm.ts)
+const headed = (tag: string, rows: number, width = 4000, place = floatRight) =>
+  table(tag, rows, width, place).replace('<w:tr>', '<w:tr><w:trPr><w:tblHeader/></w:trPr>')
+for (const [name, body, notes] of [
+  ['that repeats its header', lines('Before', 12) + headed('Row', 30) + lines('Beside', 60), 0],
+  [
+    'that repeats its header, over three pages',
+    lines('Before', 5) + headed('Row', 54) + lines('Beside', 60),
+    0,
+  ],
+  [
+    'with footnotes in its rows',
+    lines('Before', 5) +
+      headed('Row', 54).replace(/Row (10|30|50) a<\/w:t><\/w:r>/g, (cell, row) =>
+        cell.concat(mark([10, 30, 50].indexOf(Number(row)) + 1)),
+      ) +
+      lines('Beside', 60),
+    3,
+  ],
+  [
+    'behind another one at the same paragraph',
+    lines('Before', 5) + headed('Row', 50) + headed('Next', 50) + lines('Beside', 60),
+    0,
+  ],
+] as const)
+  test(`Docs prints every word once beside a floating table ${name}`, async ({ page }) => {
+    await fallbackFileApis(page)
+    await page.goto('/')
+    const texts = Array.from({ length: notes }, () => NOTE.repeat(12))
+    const docs = await openBody(page, body + p('Last again line 45'), sectPr(false), texts)
+    await docs.locator('.editor-scroll .tiptap').first().press('ControlOrMeta+p')
+    // the rows of the last part stand apart from the text, below their header
+    await expect(docs.locator('.pv-page .pv-table').first()).toBeAttached()
+    // a tagged PDF reads a repeated header once
+    await expect(docs.locator('.pv-repeated-rows .pv-table').first()).toBeAttached()
+    await expect
+      .poll(async () => {
+        const { missing, cut, doubled } = await docs.locator('body').evaluate(readPrintedText)
+        return { missing, cut, doubled }
+      })
+      .toEqual({ missing: [], cut: [], doubled: [] })
+    const { noteText } = await docs.locator('body').evaluate(readPrintedText)
+    expect(noteText.join('').replaceAll(' ', '')).toBe(
+      texts.map((text, i) => `${i + 1}${text}`).join(''),
+    )
+    const rooms = await docs.locator('body').evaluate(roomAboveNotes)
+    expect(rooms.length).toBeGreaterThanOrEqual(notes)
+    for (const room of rooms) expect(room).toBeGreaterThanOrEqual(0)
+  })
+
+const inColumns = sectPr(false).replace('</w:sectPr>', `${twoColumns}</w:sectPr>`)
+const inColumn = floatRight.replace('"margin" w:tblpX="5026"', '"text" w:tblpX="1"')
+/** marks footnotes 1, 2, 3 in the lines `at` */
+const markedLines = (body: string, at: number[]) =>
+  at.reduce(
+    (xml, line, i) =>
+      xml.replace(new RegExp(`( line ${line} must.*?)</w:p>`), `$1${mark(i + 1)}</w:p>`),
+    body,
+  )
+for (const [name, body, notes, endnotes] of [
+  ['above footnotes', markedLines(lines('Column', 200), [3, 60, 110]), 3, 0],
+  [
+    'that a table row is cut over',
+    table('Row', 1, 4000, '').replace(/<w:p>/, lines('Cell', 60) + '<w:p>') + lines('After', 60),
+    0,
+    0,
+  ],
+  [
+    'beside a floating table',
+    lines('Before', 20) + headed('Row', 50, 2000, inColumn) + lines('Beside', 90),
+    0,
+    0,
+  ],
+  [
+    'before endnotes',
+    lines('Column', 80) + p('Noted').replace('</w:p>', `${endMark(1)}</w:p>`),
+    0,
+    1,
+  ],
+] as const)
+  test(`Docs prints every word once in two columns ${name}`, async ({ page }) => {
+    await fallbackFileApis(page)
+    await page.goto('/')
+    const texts = Array.from({ length: notes }, () => NOTE.repeat(8))
+    const ends = Array.from({ length: endnotes }, () => NOTE.repeat(40))
+    const all = body + p('Last again line 45')
+    const docs = await openBody(page, all, inColumns, texts, ends)
+    await docs.locator('.editor-scroll .tiptap').first().press('ControlOrMeta+p')
+    await expect(docs.locator('.pv-page').nth(1)).toBeAttached()
+    await expect
+      .poll(async () => {
+        const { missing, cut, doubled, noteText } = await docs
+          .locator('body')
+          .evaluate(readPrintedText)
+        return { missing, cut, doubled, notes: noteText.join('').replaceAll(' ', '') }
+      })
+      .toEqual({
+        missing: [],
+        cut: [],
+        doubled: [],
+        // endnotes count in small Roman numerals
+        notes: [
+          ...texts.map((text, i) => `${i + 1}${text}`),
+          ...ends.map((text) => `i${text}`),
+        ].join(''),
+      })
+    for (const room of await docs.locator('body').evaluate(roomAboveNotes))
+      expect(room).toBeGreaterThanOrEqual(0)
+  })
+
 // each of the three directions after each: the paragraph with the note stands at every border
 const DIRECTIONS = ['', '', 'tbRl', 'tbRl', 'btLr', 'btLr', '', 'btLr', 'tbRl', '']
 for (const [name, long] of [
@@ -1067,8 +1199,7 @@ for (const [name, long] of [
       const sect = sectPr(false).replace('</w:sectPr>', `${turned}</w:sectPr>`)
       return `${words}<w:p><w:pPr>${sect}</w:pPr></w:p>`
     }).join('')
-    // horizontal pages never divide a note
-    const notes = DIRECTIONS.map((direction) => NOTE.repeat(direction ? long : 3))
+    const notes = DIRECTIONS.map(() => NOTE.repeat(long))
     const docs = await openBody(page, body + p('Last again line 45'), sectPr(false), notes)
     const canvas = docs.locator('.editor-scroll .tiptap').first()
     await expect(canvas.locator(':scope > .doc-vert-block').first()).toBeAttached()

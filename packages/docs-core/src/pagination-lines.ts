@@ -6,6 +6,7 @@
 export {
   carryStreamedSamples,
   isResumePage,
+  resumeAt,
   fillColWraps,
   splitFloatStyle,
   probeColWrap,
@@ -19,7 +20,8 @@ export {
 export {
   outerTableRows,
   rowSplitCss,
-  applyRowNotes,
+  windowSelector,
+  placeRowMarks,
   overlayLiveRowFlags,
   cellLinesOf,
   cellCutYs,

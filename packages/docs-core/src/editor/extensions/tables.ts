@@ -314,7 +314,7 @@ export const DocTable = Node.create({
       const left = Math.max(0, px(distance.left))
       const right = Math.max(0, px(distance.right))
       if (top) styles.push(`margin-top:${top.toFixed(1)}px`)
-      if (bottom) styles.push(`margin-bottom:${bottom.toFixed(1)}px`)
+      if (bottom) styles.push(`--tblp-bottom:${bottom.toFixed(1)}px`)
       // w:tblpX with horzAnchor="page" measures from the PAGE edge, not the
       // content box — subtract the left margin. And the offset is CLAMPED so
       // the table never hangs past the right content edge: unclamped

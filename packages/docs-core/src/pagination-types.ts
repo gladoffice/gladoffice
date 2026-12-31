@@ -68,6 +68,8 @@ export interface BlockBox {
   /** height of the float-carry spacer already in front of this block (the
    *  anchor paragraph of a split floating table sits beside the last portion) */
   carryAppliedPx?: number
+  /** the floatVShifts shift it already has */
+  dyAppliedPx?: number
   /** floating-anchor wrapper whose height is a column-spanning wrap band:
    *  Word keeps the box on its anchor's page and lets the band overflow the
    *  bottom margin — fill the column instead of pushing the block whole */
@@ -136,10 +138,7 @@ export interface BlockBox {
   /** per-reference reservations at their marker offsets (same in-block space
    *  as lineBoxes): a split paragraph charges each note on the page holding
    *  its reference line. Absent = the whole reservation rides the last line. */
-  noteBands?: Array<{ offset: number; height: number }>
-  /** vertical text only, whose notes may run on over pages: the thickest line of its notes, as
-   *  much as a page may leave empty where one is cut */
-  noteLinePx?: number
+  noteBands?: NoteBand[]
   /** break-only paragraph (page-break field, no other content): single line's height, drives absorb-vs-blank-page placement */
   breakOnlyLineH?: number
   /** ink height of the block's sole line when it exceeds the column capacity
@@ -173,6 +172,18 @@ export interface BlockBox {
   modernTableHeaders?: boolean
 }
 
+/** One footnote mark of a block and the room its note takes. */
+export interface NoteBand {
+  offset: number
+  height: number
+  /** where the note may be cut (px down it), its end left out */
+  lineEndsPx?: number[]
+  /** the row and cell of a table that hold the mark */
+  at?: { row: number; cell: number }
+  /** which of the block's marks, where these are not all */
+  mark?: number
+}
+
 /**
  * Table row box (for F2 table row-level page splitting).
  */
@@ -196,9 +207,6 @@ export interface TableRowBox {
   /** declared atLeast trHeight (px): reserved space Word never breaks inside —
    *  when it overflows the page remainder the whole row pushes to the next page */
   minHPx?: number
-  /** footnote heights of the row's references (px): the row only fits a page
-   *  that also holds its notes */
-  notesPx?: number
   /** per-cell line geometry of a multi-cell row (Word breaks each cell at its own
    *  line boundary); absent for single-cell rows and exact-height cells */
   cells?: RowCellBox[]
@@ -229,6 +237,10 @@ export interface PageColumn {
   end: number
   /** table continued into the column: header-row range repeated at column top (virtual coordinates) */
   repeatHeader?: { top: number; height: number }
+  /** floating tables apart from the column's text, `y` px down the region */
+  tables?: PageTablePiece[]
+  /** where the endnotes begin, px down the region */
+  endnotesY?: number
   /** spilled leading of the column's last line (px), see PageSlice.leadSpill */
   leadSpill?: number
 }
@@ -245,10 +257,40 @@ export interface PageRegion {
   columns: PageColumn[]
 }
 
+/** A part of a footnote at the foot of a page. `block` indexes the measured blocks. */
+export interface PageNotePiece {
+  block: number
+  /** which of the block's marks; undefined = all of them, their places unknown */
+  mark?: number
+  fromPx: number
+  toPx: number
+  /** began on a page before, or belongs to a line there */
+  onward?: true
+}
+
+/** The rows of a floating table that a page shows apart from the text beside them. */
+export interface PageTablePiece {
+  block: number
+  /** flow Y of the rows */
+  from: number
+  to: number
+  /** px down the page's text area */
+  y: number
+  repeatHeader?: { top: number; height: number }
+}
+
 /** Content range [start, end) shown on one page; height ≤ the owning section's page content height */
 export interface PageSlice {
   start: number
   end: number
+  /** the page's footnotes, in order (docs/spec/docs-page-pieces.md) */
+  notes?: PageNotePiece[]
+  /** floating tables one window cannot show with the text; a page with `regions` has them there */
+  tables?: PageTablePiece[]
+  /** the blocks of the floating tables shown so, here or before: the text's window hides them */
+  hides?: number[]
+  /** where the endnotes begin, px down the page; a page with `regions` has it there */
+  endnotesY?: number
   /** Automatic odd/even section padding: counted, but has no header or footer. */
   parityBlank?: true
   /** owning section index of this page */
@@ -292,9 +334,6 @@ export interface PageSlice {
    *  auto-multiple leading of a paragraph kept by its single-spacing extent
    *  (applyLeadSpills); the preview window grows by it so no glyph is clipped */
   leadSpill?: number
-  /** how far the footnotes of a vertical page run past it (px): that much, and up to a line
-   *  more, goes on on the next page (runOnNotes) */
-  noteOverPx?: number
 }
 
 /** Pagination geometry for one section */
@@ -370,6 +409,8 @@ export interface FloatSplitPatch {
   cutYs: number[]
   /** virtual distance from the table's flow top to the last portion's top */
   carryPx: number
+  /** the header repeated above the last portion: the text beside it wraps that much further */
+  headerPx?: number
 }
 
 /** Single line taller than its column (oversized inline picture): renderer-baked page-bottom clip */
@@ -636,7 +677,7 @@ export interface BlockMeta {
   footnoteExtraPx?: number
   /** per-reference reservation heights in run order (matched to the block's
    *  marker elements so a split paragraph charges each note at its line) */
-  footnoteBands?: Array<{ heightPx: number; linePx?: number }>
+  footnoteBands?: Array<{ heightPx: number; lineEndsPx?: number[] }>
 }
 
 /** `docxIndex` is undefined for a block new since the file was read; `el` tells its notes now */

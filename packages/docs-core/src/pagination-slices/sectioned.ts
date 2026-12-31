@@ -130,6 +130,8 @@ export function computeSectionedSlices(
  * capacity, continuous-break state).
  */
 export interface SliceResume {
+  /** place of the first sliced block among all blocks */
+  block?: number
   /** page start (absolute flow Y) */
   y: number
   section: number

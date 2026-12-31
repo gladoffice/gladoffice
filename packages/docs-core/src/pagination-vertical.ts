@@ -10,7 +10,6 @@ import type {
   ColumnBlockPlacement,
   FloatBox,
   NoteFlow,
-  PageNoteItem,
   PageSlice,
   SectionGeom,
 } from './pagination-types'
@@ -136,30 +135,6 @@ export function verticalNotesBox(
     width: thickness,
     height: flow.linePx,
   }
-}
-
-/**
- * Cuts the footnotes that run past their page (PageSlice.noteOverPx) at the end of a line; what
- * is left of them stands first on the next page.
- */
-export function runOnNotes(pages: PageNoteItem[][], slices: PageSlice[]): PageNoteItem[][] {
-  slices.forEach(({ noteOverPx }, i) => {
-    if (!noteOverPx || !pages[i + 1]) return
-    let room = pages[i].reduce((sum, note) => sum + note.height, 0) - noteOverPx
-    const at = pages[i].findIndex((note) => (room -= note.height) < -0.5)
-    if (at < 0) return
-    const note = pages[i][at]
-    const from = note.fromPx ?? 0
-    const limit = from + note.height + room + 0.5
-    const cut = note.lineEndsPx?.filter((end) => end > from + 0.5 && end <= limit).at(-1)
-    const rest = pages[i].splice(at)
-    if (cut) {
-      pages[i].push({ ...note, fromPx: from, height: cut - from })
-      rest[0] = { ...note, fromPx: cut, height: from + note.height - cut }
-    }
-    pages[i + 1].unshift(...rest)
-  })
-  return pages
 }
 
 /** Block-axis size of a vertical-text block's own box: its measured room less the space around it. */

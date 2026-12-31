@@ -29,7 +29,7 @@ import {
   effectiveTopPx,
   formatPageNumber,
   visiblePageCount,
-  isResumePage,
+  resumeAt,
   type PageSlice,
   type PassResume,
 } from '@gladoffice/docs-core/pagination'
@@ -240,15 +240,14 @@ export function mountPagination(context: PaginationContext): () => void {
   const sameBox = (a: BlockBox, b: BlockBox) =>
     a.el === b.el &&
     Math.abs(a.top - b.top) < 0.01 &&
-    Math.abs(a.height - b.height) < 0.01 &&
+    // the last pass's blocks have room for their footnotes in their height, the new ones not yet
+    Math.abs((a.domHeight ?? a.height) - (b.domHeight ?? b.height)) < 0.01 &&
     a.section === b.section &&
     a.docxIndex === b.docxIndex &&
     !!a.floated === !!b.floated &&
     !!a.emptyPara === !!b.emptyPara &&
     (a.spaceBeforePx ?? 0) === (b.spaceBeforePx ?? 0)
-  // pages above the first changed block paginate as before: slice again from
-  // the page before the one holding that block (keep-with-next and widow
-  // rules reach back at most one page), provided that page opens on a block top
+  // the pages before the first changed block that do not depend on it stay: slice again behind them
   const resumeFor = (
     blocks: BlockBox[],
     secSig: string,
@@ -289,7 +288,7 @@ export function mountPagination(context: PaginationContext): () => void {
               [
                 'el',
                 'top',
-                'height',
+                'domHeight',
                 'section',
                 'docxIndex',
                 'floated',
@@ -297,7 +296,7 @@ export function mountPagination(context: PaginationContext): () => void {
                 'spaceBeforePx',
               ] as const
             ).find((f) =>
-              f === 'top' || f === 'height'
+              f === 'top' || f === 'domHeight'
                 ? Math.abs((a[f] ?? 0) - (b[f] ?? 0)) >= 0.01
                 : (a[f] ?? null) !== (b[f] ?? null),
             )
@@ -306,32 +305,20 @@ export function mountPagination(context: PaginationContext): () => void {
     }
     if (d <= 0) return reject('top')
     if (d >= blocks.length) d = blocks.length - 1
-    const dirtyPage = pageAt(lastPre, blocks[d].top + 0.5) - 1
-    for (let p = dirtyPage - 1; p > 0; p--) {
-      if (!isResumePage(lastPre, p)) continue
-      const page = lastPre[p]
-      let k = -1
-      for (let i = 0; i < d; i++) {
-        if (Math.abs(blocks[i].top - page.start) < 0.5) {
-          k = i
-          break
-        }
-      }
-      if (k < 0 || blocks[k].floated) continue
-      // line samples and row boxes of the blocks above are geometry of the
-      // unchanged pages: carry them over instead of sampling the DOM again
-      for (let i = 0; i < k; i++) {
-        const prev = lastBlocks[i]
-        if (prev.lineBoxes) blocks[i].lineBoxes = prev.lineBoxes
-        if (prev.lineLeadPx !== undefined) blocks[i].lineLeadPx = prev.lineLeadPx
-        if (prev.tableRows) blocks[i].tableRows = prev.tableRows
-        if (prev.colWraps) blocks[i].colWraps = prev.colWraps
-        if (prev.oversizeLineH !== undefined) blocks[i].oversizeLineH = prev.oversizeLineH
-      }
-      resumePage = p
-      return { prevSlices: lastPre, page: p, block: k, prevOut: lastOut }
+    const at = resumeAt(lastPre, lastBlocks, d)
+    if (!at) return reject('page')
+    // line samples and row boxes of the blocks above are geometry of the
+    // unchanged pages: carry them over instead of sampling the DOM again
+    for (let i = 0; i < at.block; i++) {
+      const prev = lastBlocks[i]
+      if (prev.lineBoxes) blocks[i].lineBoxes = prev.lineBoxes
+      if (prev.lineLeadPx !== undefined) blocks[i].lineLeadPx = prev.lineLeadPx
+      if (prev.tableRows) blocks[i].tableRows = prev.tableRows
+      if (prev.colWraps) blocks[i].colWraps = prev.colWraps
+      if (prev.oversizeLineH !== undefined) blocks[i].oversizeLineH = prev.oversizeLineH
     }
-    return reject('page')
+    resumePage = at.page
+    return { prevSlices: lastPre, prevOut: lastOut, ...at }
   }
   // a keystroke that leaves its paragraph the same height moves no page
   // boundary: keep the previous slicing instead of re-measuring the document
