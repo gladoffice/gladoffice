@@ -5,13 +5,12 @@ import { z } from 'zod'
 import { ADDABLE_SHAPE_TYPES } from '@gladoffice/xlsx-gateway/shared/shape-types'
 import { PIVOT_AGGREGATIONS } from '@gladoffice/xlsx-gateway/domain/pivot-value-modes'
 import { savedShowDataAs } from '@gladoffice/xlsx-gateway/glad/pivot-show-as'
-import { CELL_TEXT_MAX } from '@gladoffice/xlsx-gateway/glad/excel-limits'
+import { CELL_TEXT_MAX, CHART_GRID_CELLS } from '@gladoffice/xlsx-gateway/glad/excel-limits'
 import {
   workbookStyleEditSchema,
   richRunSchema,
   drawingAnchorSchema,
   captionSchema,
-  CHART_POINTS,
   chartCategorySchema,
   hexColorSchema,
   workbookChartEditSchema,
@@ -412,8 +411,8 @@ export const workbookVisualAddSchema = z
             z
               .object({
                 name: captionSchema,
-                categories: z.array(chartCategorySchema).max(CHART_POINTS),
-                values: z.array(z.number().finite()).max(CHART_POINTS),
+                categories: z.array(chartCategorySchema).max(CHART_GRID_CELLS),
+                values: z.array(z.number().finite()).max(CHART_GRID_CELLS),
                 blanks: z.array(z.number().int().min(0)).optional(),
                 valuesRef: z.string().max(512).optional(),
                 categoriesRef: z.string().max(512).optional(),

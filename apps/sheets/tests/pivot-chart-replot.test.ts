@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/editors/spreadsheet.md, PivotCharts: a PivotTable that is built again builds its charts.
 import { readChartAxes } from '@gladoffice/sheets-core/chart-axes'
+import type { ChartVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { afterAll, afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -16,7 +17,7 @@ import {
 import { handleEditPivotApply } from '../src/renderer/pivot-dialog-actions'
 import { sheetPivots } from '../src/renderer/sheet-pivots'
 import { handleInsertChart, type VisualActionContext } from '../src/renderer/visual-actions'
-import type { WorkbookFile } from '../src/shared/desktop-api'
+import type { WorkbookFile, WorkbookVisualObject } from '../src/shared/desktop-api'
 import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
 import { InProcessWorker } from './helpers/in-process-worker'
 import { settle } from './ribbon-ops-harness'
@@ -171,12 +172,53 @@ it('another value of as many cells names the series and the chart anew', async (
   expect(f.state.editJournal.visualAdds[0]!.chart!.title).toBe('Count of Sales')
 })
 
-it('a new set of series drops the settings of the old ones by number', () => {
+/** The chart just inserted, as one of the file. */
+const asFileChart = (change: Partial<ChartVisualState> = {}) => {
+  const [visual] = f.state.editJournal.visualAdds.splice(0)
+  const { pivotTable: _pivotTable, ...chart } = visual!.chart!
+  const pivotSource = `${f.state.file.sheets[0]!.name}!Pivot1`
+  f.state.file.visuals.push({
+    ...visual!,
+    chartPath: CHART,
+    chart: { ...chart, pivotSource, ...change },
+  } as WorkbookVisualObject)
+}
+
+it.each(['Total', 'Ergebnis'])(
+  'a series named by a cell stays %s, and so does the title',
+  async (name) => {
+    await f.runOps([pivot()])
+    await settle()
+    await insertChart()
+    const { series } = f.state.editJournal.visualAdds[0]!.chart!
+    asFileChart({ title: name, series: [{ ...series[0]!, name, nameRef: "'Data'!$G$1" }] })
+    f.worksheet.getRange('A5').setValue('North')
+    await refresh()
+    const edit = f.state.editJournal.chartEdits.get(CHART)!
+    expect(edit.series![0]!.valuesRef).toContain('$G$2:$G$4')
+    expect(edit.series![0]!.name).toBeUndefined()
+    expect(edit.title).toBe(name)
+  },
+)
+
+it('a new set of series drops the settings of the old ones by number, Select Data does not', async () => {
+  await f.runOps([pivot('Rep')])
+  await settle()
+  await insertChart()
+  asFileChart()
   const { editJournal } = f.state
-  recordChartEdit(editJournal, CHART, { seriesAxis: { 1: 'secondary' }, title: 'Kept' })
-  const seriesSet = [{ name: 'One', values: [1] }]
-  recordChartEdit(editJournal, CHART, { seriesSet })
-  expect(editJournal.chartEdits.get(CHART)).toEqual({ title: 'Kept', seriesSet })
+  const seriesAxis = { 1: 'secondary' as const }
+  recordChartEdit(editJournal, CHART, { seriesAxis, title: 'Kept' })
+  f.worksheet.getRange('B5').setValue('Ann')
+  await refresh()
+  const edit = editJournal.chartEdits.get(CHART)!
+  expect(edit.seriesSet!.map(({ name }) => name)).toEqual(['Ann', 'Bob'])
+  expect(edit.title).toBe('Kept')
+  expect(edit).not.toHaveProperty('seriesAxis')
+  await undo()
+  expect(editJournal.chartEdits.get(CHART)).toEqual({ seriesAxis, title: 'Kept' })
+  recordChartEdit(editJournal, CHART, { seriesSet: [{ name: 'One', values: [1] }] })
+  expect(editJournal.chartEdits.get(CHART)!.seriesAxis).toEqual(seriesAxis)
 })
 
 it('a PivotChart of the file is built again too, one with other cells is not', async () => {

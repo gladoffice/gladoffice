@@ -4,7 +4,7 @@
 import { z } from 'zod'
 
 import { PATTERN_TYPES } from '../domain/style-color'
-import { cutText } from '../glad/excel-limits'
+import { CHART_GRID_CELLS, cutText } from '../glad/excel-limits'
 
 export const richRunSchema = z
   .object({
@@ -170,8 +170,6 @@ export const workbookStyleEditSchema = z
 /// whole text, so a long one must not fail the save.
 const cellCopy = (max: number) => z.string().overwrite((text) => cutText(text, max))
 export const captionSchema = cellCopy(255)
-/** As many cells as the grid reads for a chart (CHART_GRID_CELLS). */
-export const CHART_POINTS = 2_000
 export const chartCategorySchema = cellCopy(1_024)
 
 export const workbookChartEditSchema = z
@@ -248,11 +246,11 @@ export const workbookChartEditSchema = z
           .object({
             name: captionSchema,
             nameRef: z.string().max(512).optional(),
-            values: z.array(z.number().finite()).max(CHART_POINTS),
+            values: z.array(z.number().finite()).max(CHART_GRID_CELLS),
             /// The empty cells among `values`, which hold 0 there.
             blanks: z.array(z.number().int().min(0)).optional(),
             valuesRef: z.string().max(512).optional(),
-            categories: z.array(chartCategorySchema).max(CHART_POINTS).optional(),
+            categories: z.array(chartCategorySchema).max(CHART_GRID_CELLS).optional(),
             categoriesRef: z.string().max(512).optional(),
             /// Set when the category cells are numbers: their number format.
             categoryFormat: z.string().max(255).optional(),
@@ -277,10 +275,10 @@ export const workbookChartEditSchema = z
             index: z.number().int().min(0).max(255),
             name: captionSchema.optional(),
             valuesRef: z.string().max(512).optional(),
-            values: z.array(z.number().finite()).max(CHART_POINTS).optional(),
+            values: z.array(z.number().finite()).max(CHART_GRID_CELLS).optional(),
             blanks: z.array(z.number().int().min(0)).optional(),
             categoriesRef: z.string().max(512).optional(),
-            categories: z.array(chartCategorySchema).max(CHART_POINTS).optional(),
+            categories: z.array(chartCategorySchema).max(CHART_GRID_CELLS).optional(),
           })
           .strict()
           .refine(

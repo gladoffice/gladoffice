@@ -44,8 +44,8 @@ function replotted(
   const [only] = chart.series.length === 1 && series.length === 1 ? chart.series : []
   const now = series.map((one) => ({
     ...one,
-    // as Excel names the one series of a PivotTable
-    name: only?.name === 'Total' ? only.name : one.name,
+    // Excel's one series has the name of a cell, "Total" in its language; ours has a text
+    name: only?.nameRef ? only.name : one.name,
     values: [...one.values],
     categories: [...one.categories],
   }))
@@ -53,7 +53,7 @@ function replotted(
   if (now.length === chart.series.length && now.every((one) => one.valuesRef && one.categoriesRef))
     return {
       // the chart of one value is called after it
-      ...(only && chart.title === only.name ? { title: series[0]!.name } : {}),
+      ...(only && chart.title === only.name ? { title: now[0]!.name } : {}),
       series: now.map(({ name, ...one }, index) => ({
         ...one,
         index,
@@ -112,6 +112,11 @@ export function replotPivotCharts(ctx: PivotActionContext, sheetId: string, path
     const before = chartEdits.get(chartPath)
     const edit = replotted(applyChartStateEdit(chart, before), data)
     if (!edit) continue
+    if (edit.seriesSet && before) {
+      // these name the old series by number
+      const { seriesAxis: _axis, trendlines: _trendlines, ...rest } = before
+      chartEdits.set(chartPath, rest)
+    }
     recordChartEdit(state.editJournal, chartPath, edit)
     const after = chartEdits.get(chartPath)
     step((was) => {
