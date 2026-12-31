@@ -7,7 +7,7 @@ import { unzipSync } from 'fflate'
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { createDocument, createPage, createShape } from '../../packages/artboard/src/utils/factory'
 import { GLAD_MIME, gladBytes, gladDocument } from './glad-file'
-import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
+import { dropFile, editor, fallbackFileApis, repoRoot, savedSession } from './helpers'
 
 // the reader of the exported file goes in as an inline script, which the app's CSP forbids
 test.use({ bypassCSP: true })
@@ -164,6 +164,8 @@ test('a talk is recorded, saved, reopened and exported as a video', async ({ pag
   expect(recording.slides.map((s) => s.clicks?.length)).toEqual([1, undefined])
   expect(recording.duration - recording.slides[1]!.at).toBeGreaterThan(1000)
 
+  // reloaded before the session knows of the save, the app reports changes it does not have
+  await expect.poll(async () => (await savedSession(page)).tabs[0]?.dirty).toBe(false)
   await page.reload()
   await dropFile(page, 'Talk again.glad', saved, GLAD_MIME)
   frame = await editor(page, 'slides')
