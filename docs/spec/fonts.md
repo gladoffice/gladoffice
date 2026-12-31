@@ -1161,11 +1161,10 @@ the op the command line and MCP.
   the text in a chosen font. Null when the words cannot be told from the ground. When most of the fonts
   cannot be loaded it fails, and can be tried again.
 - **A font we do not serve** gets the nearest look-alikes; nothing says that it is not the font.
-- **The file** is `packages/fonts/hosted/font-shapes/<sha>.bin` (gzip, at most 150 KB), loaded
-  on first use from where the fonts are. `bun tools/font-shapes/make.ts` writes it and its name
-  in `src/identify/load.ts`: run it after a change of the hosted fonts, and add the file to
-  their asset pack. The font site and a build with its own fonts serve the folder beside the
-  families.
+- **The file** is `packages/fonts/src/identify/font-shapes.bin` (gzip, at most 150 KB), in git
+  beside the code that reads it, since the two change together. It is an asset of our own origin,
+  fetched on first use, and lies beside the bundle in the CLI's package.
+  `bun tools/font-shapes/make.ts` writes it: run it after a change of the hosted fonts.
 - **Measured** with `tools/font-shapes/made-set.py` (test pictures drawn by FreeType, not by
   our own rasteriser) and `measure.ts`: in 720 Latin lines of 60 families (16 to 40 px; clean, light on dark, JPEG,
   turned up to a few degrees; word boxes a little off, the words right) the right family is first
@@ -1181,8 +1180,8 @@ Japanese line is compared with the Japanese fonts, without descriptors`, `gives 
 words that cannot be told from the ground, and stops when asked`, `a sign below the baseline keeps
 its place in the file`, `Noto Sans Arabic shapes its own script in a line with Latin as it does
 alone` (and Thai), `a Thai tone mark stands above its vowel`, `fails when the fonts cannot be had,
-and is tried again`, `marks a line by its height, whichever way it runs`, `the hosted descriptors are
-the pinned file, small, and hold the fonts`.
+and is tried again`, `marks a line by its height, whichever way it runs`, `the descriptor file is
+small and holds the fonts as they are`.
 
 ## Rules that change
 

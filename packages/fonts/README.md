@@ -40,8 +40,9 @@ Exports `.`, `./device`, `./urls`, `./fallback`, `./metric-compatible`, `./width
 - `src/`: catalogue, loader, device fonts, fallback (`scripts.mjs`, plain JS shared with Node).
 - `hosted/`: font files, `manifest.json`, per-family `faces.json`; pinned in `packs.json`, fetched
   by `bun run assets:fetch`, written by `packages/templates/tools/fonts/fetch.mjs` and `slice.py`;
-  never hand-edit. `hosted/font-shapes/` is written by `bun tools/font-shapes/make.ts` (repository
-  root) after a change of the fonts.
+  never hand-edit.
+- `src/identify/font-shapes.bin` (in git): written by `bun tools/font-shapes/make.ts` (repository root)
+  after a change of the fonts.
 - `tools/`: `slice.py` (pinned non-Google families, `*.json` recipes); `woff2.mjs` (`packages/ui/src/fonts`).
 
 ## Test

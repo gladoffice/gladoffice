@@ -290,7 +290,7 @@ describe('the dialog', () => {
 
   it('Replace in a picture changed since it was read asks to recognize again', async () => {
     const { $, doc } = await opened()
-    doc.addLayer(solid(120, 80, [0, 0, 0, 0]), 'moved', 'addLayer')
+    doc.addLayer(solid(120, 80, [0, 0, 0, 0]), 'moved', 'text')
     await fireEvent.click($('[data-pe-ocr-replace]')!)
     await waitFor(() =>
       expect($('[data-pe-ocr-font-message]')!.textContent).toMatch(/picture has changed/),

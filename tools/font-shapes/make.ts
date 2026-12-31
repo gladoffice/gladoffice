@@ -2,11 +2,9 @@
 /**
  * The shape descriptors of the hosted fonts (docs/spec/fonts.md, Identify a font), read from
  * the fonts themselves: `bun tools/font-shapes/make.ts` after a change of the fonts. It writes
- * packages/fonts/hosted/font-shapes/<sha>.bin, for the fonts' asset pack, and its name into
- * packages/fonts/src/identify/load.ts.
+ * packages/fonts/src/identify/font-shapes.bin, which is in git.
  */
-import { createHash } from 'node:crypto'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { FONT_CATALOG } from '../../packages/fonts/src/catalog'
@@ -38,14 +36,9 @@ for (const { f: family, w } of FONT_CATALOG) {
 }
 
 const bytes = gzipSync(encodeShapes(faces), { level: 9 })
-const name = `${createHash('sha256').update(bytes).digest('hex').slice(0, 16)}.bin`
-const folder = fileURLToPath(new URL('../../packages/fonts/hosted/font-shapes/', import.meta.url))
-mkdirSync(folder, { recursive: true })
-writeFileSync(folder + name, bytes)
-const loader = fileURLToPath(new URL('../../packages/fonts/src/identify/load.ts', import.meta.url))
-writeFileSync(
-  loader,
-  readFileSync(loader, 'utf8').replace(/SHAPES_FILE = '[^']*'/, () => `SHAPES_FILE = '${name}'`),
+const file = fileURLToPath(
+  new URL('../../packages/fonts/src/identify/font-shapes.bin', import.meta.url),
 )
-console.log(`${faces.length} faces, ${bytes.length} bytes: ${folder}${name}`)
+writeFileSync(file, bytes)
+console.log(`${faces.length} faces, ${bytes.length} bytes: ${file}`)
 process.exit(0)

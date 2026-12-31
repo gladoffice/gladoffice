@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 /// <reference types="node" />
 // docs/spec/fonts.md, Identify a font. The pictures are made from the hosted fonts' outlines.
-import { createHash } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { gunzipSync } from 'node:zlib'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { identifyFont, inkMask, placeText, type Picture } from '../src/identify'
 import { valuesOf } from '../src/identify/describe'
 import { drawnFont } from '../src/identify/drawn'
-import { SHAPES_FILE } from '../src/identify/load'
 import { boundsOf, fill, type Box } from '../src/identify/raster'
 import { decodeShapes, encodeShapes, type Face, type FaceShapes } from '../src/identify/shapes'
 import { serveOwnOrigin } from './helpers'
@@ -201,21 +199,13 @@ describe('identify a font', () => {
     await expect(run).rejects.toThrow(/abort/i)
   })
 
-  const file = fileURLToPath(new URL(`../hosted/font-shapes/${SHAPES_FILE}`, import.meta.url))
-  // the file comes with the fonts' next asset pack
-  it.skipIf(!existsSync(file))(
-    'the hosted descriptors are the pinned file, small, and hold the fonts',
-    () => {
-      const bytes = readFileSync(file)
-      expect(createHash('sha256').update(bytes).digest('hex').slice(0, 16)).toBe(
-        SHAPES_FILE.replace('.bin', ''),
-      )
-      expect(bytes.length).toBeLessThan(150_000)
-      const faces = decodeShapes(new Uint8Array(gunzipSync(bytes)))
-      expect(new Set(faces.map((f) => f.family)).size).toBeGreaterThan(400)
-      const lato = faces.find((f) => f.family === 'Lato' && f.weight === 400)!
-      const own = shapes.find((f) => f.family === 'Lato' && f.weight === 400)!
-      own.values.forEach((v, i) => v && expect(lato.values[i]).toBe(v))
-    },
-  )
+  it('the descriptor file is small and holds the fonts as they are', async () => {
+    const file = new URL('../src/identify/font-shapes.bin', import.meta.url)
+    expect(statSync(fileURLToPath(file)).size).toBeLessThan(150_000)
+    const faces = decodeShapes(new Uint8Array(gunzipSync(readFileSync(fileURLToPath(file)))))
+    expect(new Set(faces.map((f) => f.family)).size).toBeGreaterThan(400)
+    const lato = faces.find((f) => f.family === 'Lato' && f.weight === 400)!
+    const own = shapes.find((f) => f.family === 'Lato' && f.weight === 400)!
+    own.values.forEach((v, i) => v && expect(lato.values[i]).toBe(v))
+  })
 })
