@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import {
   addElement,
   addPicture,
@@ -86,10 +86,35 @@ it('a master that differs only in its picture comes along with the slide', async
     pasteSlide(target!, 0, slide, { keepSourceFormatting: true })
   const masters = () =>
     [...target!.archive.entries.keys()].filter((p) => /slideMasters\/[^/]*\.xml$/.test(p))
-  paste()
+  // a browser has no global Buffer
+  vi.stubGlobal('Buffer', undefined)
+  try {
+    paste()
+  } finally {
+    vi.unstubAllGlobals()
+  }
   expect(masters()).toHaveLength(2)
   paste()
   expect(masters()).toHaveLength(2)
+})
+
+it('a master that differs only in the address of a linked picture comes along with the slide', async () => {
+  const [target, source] = await Promise.all(
+    ['one', 'two'].map(async (logo) => {
+      const deck = await openPptx(await createBlankPptx())
+      const rels = 'ppt/slideMasters/_rels/slideMaster1.xml.rels'
+      const image = `<Relationship Id="rId99" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="https://example.com/?logo=${logo}&amp;size=2" TargetMode="External"/></Relationships>`
+      const linked = deck.archive.readText(rels)!.replace('</Relationships>', image)
+      deck.archive.entries.set(rels, Buffer.from(linked))
+      return deck
+    }),
+  )
+  const masters = () =>
+    [...target!.archive.entries.keys()].filter((p) => /slideMasters\/[^/]*\.xml$/.test(p))
+  for (let i = 0; i < 2; i++) {
+    pasteSlide(target!, 0, copySlide(source!, 0)!, { keepSourceFormatting: true })
+    expect(masters()).toHaveLength(2)
+  }
 })
 
 it('a slide added with a layout is in the section of the slide before it', async () => {
