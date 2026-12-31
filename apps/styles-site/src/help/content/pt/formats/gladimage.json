@@ -42,7 +42,7 @@
       ]
     },
     {
-      "h2": "Como manter a pasta de trabalho no git",
+      "h2": "Como manter a imagem no git",
       "paragraphs": [
         "Salvar como oferece **Pasta de imagem em camadas do GladOffice (.gladimage)** onde o navegador consegue gravar pastas: Chrome, Edge e o aplicativo para computador. Um salvamento grava então somente as camadas que mudaram, e uma comparação no git indica a camada editada."
       ]
