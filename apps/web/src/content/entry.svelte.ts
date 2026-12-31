@@ -9,6 +9,7 @@ import {
   newValues,
   readEntry,
   same,
+  withLineEnds,
   withoutEmpty,
   writeEntry,
   type Data,
@@ -17,6 +18,7 @@ import { localeOf, mediaAddress, newEntryPath, pathInLocale } from '@gladoffice/
 import type { Added } from '@gladoffice/site-content/preview'
 import { ContentConflict } from '@gladoffice/site-content/repository'
 import { problemsIn, type Problem } from '@gladoffice/site-content/validate'
+import { SvelteSet } from 'svelte/reactivity'
 import { messageForError } from '../lib/error-message'
 import { notify, dismiss } from '../lib/notices.svelte'
 import { asideOf, failureText, sayFailure, type Site } from './site.svelte'
@@ -50,21 +52,26 @@ export class EntryForm {
   private started = $state.raw<unknown>({})
   /** fields that hand their value over a moment later */
   readonly pending = new Set<() => Promise<void>>()
+  /** those of them whose text has no Markdown: `values` has what they had before */
+  readonly stuck = new SvelteSet<unknown>()
+  /** '' for a new one */
+  path = $state('')
 
   /** no `$derived`, which would be stale once the page went and the last draft is written */
   get dirty(): boolean {
+    if (this.stuck.size) return true
     return this.text === undefined
       ? !same(this.values, this.started)
-      : this.text !== this.file?.text
+      : this.written() !== this.file?.text
   }
 
   constructor(
     readonly site: Site,
     readonly content: Collection | SingleFile,
-    /** '' for a new one */
-    private path: string,
+    path: string,
     private readonly from?: string,
   ) {
+    this.path = path
     this.code = content.locales?.default ?? ''
   }
 
@@ -72,7 +79,11 @@ export class EntryForm {
     return !this.file
   }
   private get draftKey(): string {
-    return this.path || `new:${this.content.name}`
+    return this.path || `new:${this.content.name}${this.from ? `?from=${this.from}` : ''}`
+  }
+  /** waits until every field has handed over what it shows */
+  settle(): Promise<unknown> {
+    return Promise.all([...this.pending].map((flush) => flush()))
   }
   /** the fields; a file that is a list is one field for all of it */
   get fields(): Field[] {
@@ -90,6 +101,8 @@ export class EntryForm {
   async open(): Promise<void> {
     const { site, content, path } = this
     await site.leaving
+    // it was left while its save runs
+    await site.saves.get(this.draftKey)
     this.file = path ? await site.content.read(path) : undefined
     if (path && !this.file) {
       const { locales } = content
@@ -167,8 +180,7 @@ export class EntryForm {
   }
   private dropDraft(): void {
     this.draftAt = undefined
-    this.site.drafted.delete(this.draftKey)
-    void this.site.drafts.remove(this.draftKey).catch(() => {})
+    this.site.forget(this.draftKey)
   }
   discard(): void {
     this.files = []
@@ -178,17 +190,17 @@ export class EntryForm {
 
   /** the file's text with what is in the form */
   written(): string {
-    const { content, values, started, file } = this
-    if (this.text !== undefined) return this.text
-    const kept = Array.isArray(values)
-      ? values
-      : withoutEmpty(values as Data, file ? started : undefined, content.fields)
-    return writeEntry(file?.text ?? '', kept, content)
+    const { content, values, file } = this
+    const old = file?.text ?? ''
+    if (this.text !== undefined) return withLineEnds(this.text, old)
+    const was = file && readEntry(old, content)
+    const kept = Array.isArray(values) ? values : withoutEmpty(values as Data, was, content.fields)
+    return writeEntry(old, kept, content)
   }
 
   private check(): Problem[] {
-    const { content, values, started, file } = this
-    const was = file ? started : undefined
+    const { content, values, file } = this
+    const was = file && readEntry(file.text, content)
     if (!Array.isArray(values)) return problemsIn(content.fields, values, was, content.locales)
     return values.flatMap((item, i) =>
       problemsIn(content.fields, item, Array.isArray(was) ? was[i] : undefined).map((each) => ({
@@ -202,20 +214,29 @@ export class EntryForm {
   async save(): Promise<string | undefined> {
     if (this.saving) return undefined
     this.saving = true
+    const run = this.commit().finally(() => (this.saving = false))
+    this.site.saves.set(this.draftKey, run)
+    return run
+  }
+
+  // Afterwards only what the form is compared with moves on, never the form: what was typed meanwhile is
+  // still to be saved, whether the entry is on the screen or not.
+  private async commit(): Promise<string | undefined> {
     try {
-      await Promise.all([...this.pending].map((flush) => flush()))
-      const { site, content, file } = this
-      if (this.text === undefined) this.problems = this.check()
+      await this.settle()
+      if (this.stuck.size) return void notify(() => t('notMarkdown'), true)
+      const { site, content, file, values, text: said } = this
+      this.mistake = undefined
+      if (said === undefined) this.problems = this.check()
       // a file that was mended has to be one again
-      else if (content.format !== 'other') readEntry(this.text, content)
+      else if (content.format !== 'other') readEntry(said, content)
       if (this.problems.length) return undefined
       const text = this.written()
-      const key = this.draftKey
       const path =
         this.path ||
         newEntryPath(
           content as Collection,
-          this.values,
+          values,
           localNow(),
           site.content.paths(),
           this.name.trim() || undefined,
@@ -226,23 +247,18 @@ export class EntryForm {
           return address && [address, encodeURI(address)].some((form) => text.includes(form))
         }),
       )
-      const values = this.values
       await site.save(
         [...used, { path, base: file?.sha, content: text }],
         `${file ? 'Update' : 'Add'} ${path}`,
       )
       this.file = await site.content.read(path)
-      // what was typed during the save is still to be saved
-      const typed = this.values !== values
-      const now = this.values
-      if (this.text === undefined || this.mistake) this.begin()
-      if (typed) this.values = now
-      this.files = []
-      if (key !== path) {
-        void site.drafts.remove(key).catch(() => {})
-        site.drafted.delete(key)
-      }
+      this.started = values
+      this.files = this.files.filter((each) => !used.includes(each))
+      // mended: it has fields again
+      if (said !== undefined && said === this.text && content.format !== 'text') this.begin()
+      if (!this.path) this.dropDraft()
       this.path = path
+      this.keepDraft()
       this.draftAt = undefined
       const { repository, branch } = site.place
       const href = `https://github.com/${repository}/commits/${encodeURI(`${branch}/${path}`)}`
@@ -255,15 +271,15 @@ export class EntryForm {
       )
       return path
     } catch (error) {
-      if (error instanceof ContentConflict && error.path === (this.path || error.path))
-        this.conflict = error
+      const its = error instanceof ContentConflict && this.files.every((f) => f.path !== error.path)
+      // another person's new entry has the name: this one takes the next
+      if (its && !this.path) return this.commit()
+      if (its) this.conflict = error
       else if (error instanceof DataError) this.mistake = error.message
       else if (error instanceof PublishError && error.reason === 'offline')
         notify(`${failureText(error)} ${t('keptDraft')}`, true)
       else sayFailure(error)
       return undefined
-    } finally {
-      this.saving = false
     }
   }
 
@@ -271,14 +287,7 @@ export class EntryForm {
   async keepMine(): Promise<string | undefined> {
     const { theirs, sha } = this.conflict!
     this.conflict = undefined
-    const values = this.values
-    const text = this.text
     this.file = sha ? { sha, text: theirs ?? '' } : undefined
-    if (this.text === undefined) {
-      this.begin()
-      this.values = values
-      this.text = undefined
-    } else this.text = text
     return this.save()
   }
 
@@ -297,7 +306,7 @@ export class EntryForm {
 
   /** a version that was set aside comes back; what is in the form takes its place */
   async bringBack(draft: Draft): Promise<void> {
-    await Promise.all([...this.pending].map((flush) => flush()))
+    await this.settle()
     if (!this.asides.includes(draft)) return
     if (this.dirty) this.setAside()
     if (typeof draft.values === 'string') this.text = draft.values
@@ -314,8 +323,7 @@ export class EntryForm {
 
   dropAside({ entry }: Draft): void {
     this.asides = this.asides.filter((each) => each.entry !== entry)
-    this.site.drafted.delete(entry)
-    void this.site.drafts.remove(entry).catch(() => {})
+    this.site.forget(entry)
   }
 
   /** a conflict: what is there now; the own version stays as a draft, which Undo brings back */

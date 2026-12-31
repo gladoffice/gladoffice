@@ -96,6 +96,8 @@ export const en = {
   saveAgain: 'Save it again',
   discardMine: 'Discard yours',
   markdown: 'Markdown',
+  notMarkdown:
+    'This text cannot be written as Markdown. Undo the last step, or switch to Markdown, which has the text from before it.',
   keptAsSource: 'Kept as source',
   formatting: 'Formatting',
   paragraphStyle: 'Paragraph style',

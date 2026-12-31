@@ -59,14 +59,16 @@
   let handing = Promise.resolve()
   /** hands over what the editor has; a save, and the page that goes, wait for it */
   function flush(): Promise<void> {
-    if (timer !== undefined && editor && read) handing = hand(editor, read)
+    if (editor && read && (timer || form.stuck.has(flush))) handing = hand(editor, read)
     return handing
   }
   async function hand(editor: Editor, read: RichText) {
     clearTimeout(timer)
     timer = undefined
-    const text = await writeRichText(editor.getJSON(), read)
-    if (text === known) return
+    const text = await writeRichText(editor.getJSON(), read).catch(() => undefined)
+    if (text !== undefined) form.stuck.delete(flush)
+    else if (!editor.isDestroyed) form.stuck.add(flush)
+    if (text === undefined || text === known) return
     known = text
     onchange(text)
   }
@@ -107,6 +109,7 @@
     return () => {
       gone = true
       void flush()
+      form.stuck.delete(flush)
       made?.destroy()
       editor = undefined
     }
@@ -231,9 +234,6 @@
     min-width: 32px;
     padding: 0 var(--space-2);
     border-color: transparent;
-  }
-  .bar .button[aria-pressed='true'] {
-    background: var(--bg-selected);
   }
   .switch {
     display: flex;

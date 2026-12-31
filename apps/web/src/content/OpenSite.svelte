@@ -47,7 +47,7 @@
 </script>
 
 <form class="open" novalidate onsubmit={submit} data-content-open>
-  <h1>{t('openTitle')}</h1>
+  <header><h1>{t('openTitle')}</h1></header>
   <label class="field">
     <span class="label">{t('repository')}</span>
     <input
@@ -91,7 +91,6 @@
   .open {
     display: flex;
     flex-direction: column;
-    align-items: stretch;
     gap: var(--space-5);
     box-sizing: border-box;
     width: 100%;
@@ -107,8 +106,5 @@
     display: flex;
     align-items: center;
     gap: var(--space-3);
-  }
-  p {
-    margin: 0;
   }
 </style>

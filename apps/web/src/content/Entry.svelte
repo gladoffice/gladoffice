@@ -10,7 +10,7 @@
   import Conflict from './Conflict.svelte'
   import { EntryForm } from './entry.svelte'
   import FieldInput from './FieldInput.svelte'
-  import { addressOf, failureText, type Site } from './site.svelte'
+  import { addressOf, failureText, sayFailure, type Site } from './site.svelte'
   import { t } from './strings'
 
   /** An entry or a single file (docs/spec/site-content.md, 1, C) */
@@ -45,12 +45,14 @@
   const primary = $derived(content.type === 'collection' ? primaryField(content) : undefined)
   const title = $derived(
     (primary && String(shownValue(form.values, primary, content) ?? '')) ||
-      (path ? path.split('/').pop()! : t('newEntry')),
+      (form.path ? form.path.split('/').pop()! : t('newEntry')),
   )
   const heading = $derived(content.type === 'file' ? content.label : title)
   const { locales } = $derived(content)
   const language = $derived(
-    locales?.scheme === 'fields' ? form.code : (localeOf(path, content).code ?? locales?.default),
+    locales?.scheme === 'fields'
+      ? form.code
+      : (localeOf(form.path, content).code ?? locales?.default),
   )
 
   const time = (at: number) =>
@@ -64,26 +66,34 @@
   // the page may go at any moment: what still waits is written
   async function flush() {
     if (!ready) return
-    await Promise.all([...form.pending].map((each) => each()))
+    await form.settle()
     form.keepDraft()
     await site.drafts.flush().catch(() => {})
   }
-  $effect(() => {
-    site.left = path
-    return () => void (site.leaving = flush())
+  let left = false
+  $effect(() => () => {
+    left = true
+    site.left = form.path
+    site.leaving = flush()
   })
+  async function show(code: string) {
+    await flush()
+    form.code = code
+  }
 
   const save = () => finish(() => form.save())
   const open = $derived(ready && !form.missing && !form.gone && content.format !== 'other')
   async function finish(run: () => Promise<string | undefined>) {
     if (!open) return
     const saved = await run()
-    if (saved && saved !== path) location.replace(address(saved))
+    if (left) return
+    // the form of a new entry goes on under its own address
+    if (saved && !path) history.replaceState(history.state, '', address(saved))
     if (!form.problems.length) return
     // the language of a field with several is a tab
     const [first] = form.problems
     const code = locales?.codes.find((each) => first!.at.split('.').includes(each.code))?.code
-    if (locales?.scheme === 'fields' && code) form.code = code
+    if (locales?.scheme === 'fields' && code) await show(code)
     await tick()
     const places = element?.querySelectorAll<HTMLElement>('[data-at]') ?? []
     const place = [...places].find((each) => each.dataset.at === first!.at)
@@ -109,7 +119,7 @@
     href={content.type === 'file' ? addressOf(site.place) : address()}
     data-content-back>{t('back')}</a
   >
-  <h1 tabindex="-1">{heading}</h1>
+  <h1 tabindex="-1"><bdi>{heading}</bdi></h1>
   {#if open}
     <span class="note" role="status" data-content-state>
       {form.problems.length
@@ -140,15 +150,15 @@
     >
   {/if}
 </header>
-{#if locales && path}
-  <nav aria-label={t('languages')}>
+{#if locales && (form.path || locales.scheme === 'fields')}
+  <nav class="tabs" aria-label={t('languages')}>
     {#each locales.codes as { code, label } (code)}
       {#if locales.scheme === 'fields'}
         <button
           type="button"
           class="button"
           aria-pressed={code === language}
-          onclick={() => (form.code = code)}>{label}</button
+          onclick={() => void show(code)}>{label}</button
         >
       {:else}
         <a
@@ -169,8 +179,11 @@
     {t('noVersion', {
       language: locales!.codes.find(({ code }) => code === language)?.label ?? '',
     })}
-    <button type="button" class="button" onclick={() => void form.create()} data-content-create
-      >{t('createIt')}</button
+    <button
+      type="button"
+      class="button"
+      onclick={() => void form.create().catch(sayFailure)}
+      data-content-create>{t('createIt')}</button
     >
   </p>
 {:else}
@@ -229,7 +242,7 @@
             />
           {/if}
         {/each}
-        {#if !path && content.type === 'collection' && content.filename.field}
+        {#if !form.path && content.type === 'collection' && content.filename.field}
           <label class="field">
             <span class="label">{t('fileName')}</span>
             <input bind:value={form.name} spellcheck="false" />
@@ -259,7 +272,8 @@
 <style>
   .both.preview {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     gap: var(--space-5);
   }
   .shown {
@@ -267,13 +281,10 @@
     top: 0;
     height: calc(100dvh - 160px);
   }
-  header .button[aria-pressed='true'] {
-    background: var(--bg-selected);
+  .form > :global(* + *) {
+    margin-top: var(--space-5);
   }
   @media (max-width: 1000px) {
-    .both.preview {
-      grid-template-columns: minmax(0, 1fr);
-    }
     .both.preview .form {
       display: none;
     }

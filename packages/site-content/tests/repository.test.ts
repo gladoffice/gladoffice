@@ -125,6 +125,15 @@ it('a slow look at the repository during a save hides no change of another perso
   expect(github.files()['posts/a.md']).toBe(post('Theirs'))
 })
 
+it('a list that is read again during a save does not forget what was saved', async () => {
+  const { content, slowly } = await site({ 'posts/a.md': post('A') })
+  const reading = slowly(() => content.refresh())
+  await reading.asked
+  await content.save([{ path: 'posts/b.md', content: post('B') }], 'Add')
+  await reading.end()
+  expect(content.textAt('posts/b.md')).toBe(post('B'))
+})
+
 it('a file that is no text is not taken for a missing one', async () => {
   const { github, content } = await site({ 'posts/a.md': post('A') })
   const { sha: base } = (await content.read('posts/a.md'))!

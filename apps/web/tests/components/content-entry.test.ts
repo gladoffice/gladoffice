@@ -39,6 +39,50 @@ const input = <E extends HTMLElement = HTMLInputElement>(field: string) =>
 const press = async (selector: string) => (await find<HTMLButtonElement>(selector)).click()
 const state = () => document.querySelector('[data-content-state]')?.textContent?.trim()
 
+const LIST = '#/content?repository=ada/bakery&at=posts'
+const editorOf = async (field = 'body') =>
+  ((await find(`[data-at^="${field}"] .ProseMirror`)) as unknown as { editor: Editor }).editor
+/** past the pause after which the visual editor hands its text over */
+const settled = () => new Promise((resolve) => setTimeout(resolve, 500))
+const drafts = async () =>
+  (await (storage.value as MemoryStorage).all<{ entry: string }>('settings', '')).map(
+    ({ entry }) => entry,
+  )
+/** the entry is saved, but GitHub's answer waits for what is returned */
+async function saveSlowly() {
+  const { fetch } = globalThis
+  let end = () => {}
+  const open = new Promise<void>((resolve) => (end = resolve))
+  const asked = new Promise<void>((resolve) =>
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      if (init?.method === 'PATCH') {
+        resolve()
+        await open
+      }
+      return fetch(url, init)
+    }),
+  )
+  await press('[data-content-save]')
+  await asked
+  return end
+}
+/** the person picks a picture once `button` is pressed */
+async function pickLoaf(button: HTMLButtonElement) {
+  const picture = new File([new Uint8Array([137, 80])], 'loaf.png', { type: 'image/png' })
+  vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementationOnce(function (
+    this: HTMLInputElement,
+  ) {
+    Object.defineProperty(this, 'files', { value: [picture] })
+    this.dispatchEvent(new Event('change'))
+  })
+  button.click()
+  await vi.waitFor(() =>
+    expect(document.querySelector('[data-at="image"] output')?.textContent).toBe(
+      '/assets/loaf.png',
+    ),
+  )
+}
+
 async function asMarkdown() {
   await press('[data-at="body"] [role="switch"]')
   return find<HTMLTextAreaElement>('[data-at="body"] textarea[aria-label]')
@@ -89,20 +133,7 @@ it('a new article is written with a picture and saved as one commit', async () =
   const { github } = await open('')
   type(await input('title'), 'Fresh Bread')
   await press('[data-at="image"] .button')
-  const upload = await find<HTMLButtonElement>('dialog [data-content-upload]')
-  const picture = new File([new Uint8Array([137, 80])], 'loaf.png', { type: 'image/png' })
-  vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementationOnce(function (
-    this: HTMLInputElement,
-  ) {
-    Object.defineProperty(this, 'files', { value: [picture] })
-    this.dispatchEvent(new Event('change'))
-  })
-  upload.click()
-  await vi.waitFor(() =>
-    expect(document.querySelector('[data-at="image"] output')?.textContent).toBe(
-      '/assets/loaf.png',
-    ),
-  )
+  await pickLoaf(await find('dialog [data-content-upload]'))
   await press('[data-at="links"] > .button')
   type(await input('links[0].url'), 'https://a.example')
   type(await asMarkdown(), 'Warm.\n')
@@ -257,4 +288,235 @@ content:
   type(await input('title'), 'Pain')
   await press('[data-content-save]')
   await vi.waitFor(() => expect(github.files()['posts/a.fr.md']).toBe('---\ntitle: Pain\n---\n'))
+})
+
+it('“Create it” says that GitHub could not be reached', async () => {
+  const languages = `i18n: { locales: [{ code: en, label: English }, { code: fr, label: French }], default: en }
+content:
+  - { name: posts, type: collection, path: posts, i18n: { scheme: files, path: { type: filename, position: suffix, separator: ., default: omit } }, fields: [{ name: title, type: string }] }
+`
+  site = harness({ '.pages.yml': languages, 'posts/a.md': '---\ntitle: Bread\n---\n' })
+  site.go(at('posts/a.fr.md'))
+  await signIn()
+  const button = await find<HTMLButtonElement>('[data-content-create]')
+  site.github.fail(/blobs/, 'cut', 9)
+  button.click()
+  await vi.waitFor(() => expect(notices).toHaveLength(1))
+  expect(document.querySelector('[data-content-create]')).not.toBeNull()
+})
+
+it('what is typed or added while a save runs stays, and is what the next one saves', async () => {
+  const text = '---\r\ntitle: A\r\n---\r\nOne.\r\n\r\nTwo.\r\n'
+  const { github } = await open(ONE, undefined, { ...POSTS, [ONE]: text })
+  const editor = await editorOf()
+  editor.commands.insertContentAt(1, 'First ')
+  await settled()
+  const end = await saveSlowly()
+  type(await input('title'), 'B')
+  editor.commands.insertContentAt(1, 'Late ')
+  await pickLoaf(
+    document.querySelectorAll<HTMLButtonElement>('[data-at="image"] .tools .button')[1]!,
+  )
+  end()
+  await vi.waitFor(() => expect(github.files()[ONE]).toBe(text.replace('One.', 'First One.')))
+  await settled()
+  expect(state()).toBe('Unsaved changes')
+  expect((await input('title')).value).toBe('B')
+  expect(await editorOf()).toBe(editor)
+  expect(editor.getText()).toContain('Late First One.')
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(state()).toBe('Saved'))
+  expect(github.files()[ONE]).toBe(
+    text
+      .replace('title: A\r\n', 'title: B\r\nimage: /assets/loaf.png\r\n')
+      .replace('One.', 'Late First One.'),
+  )
+  expect(github.files()).toHaveProperty(['public/assets/loaf.png'])
+  expect(await editorOf()).toBe(editor)
+})
+
+it('a save ends the same when the entry was left, or opened again, meanwhile', async () => {
+  const { go, github } = await open(ONE)
+  type(await input('title'), 'Mine')
+  const end = await saveSlowly()
+  go(LIST)
+  await vi.waitFor(async () => expect(await drafts()).toEqual([ONE]))
+  go(at(ONE))
+  end()
+  await vi.waitFor(() => expect(github.files()[ONE]).toContain('title: Mine'))
+  expect((await input('title')).value).toBe('Mine')
+  await settled()
+  expect(state()).toBe('Saved')
+  expect(document.querySelector('[data-content-conflict]')).toBeNull()
+  expect(await drafts()).toEqual([])
+})
+
+it('a new entry stays open after its first save, and one that was left does not come back', async () => {
+  const { go, github } = await open('')
+  type(await input('title'), 'Fresh')
+  const editor = await editorOf()
+  const end = await saveSlowly()
+  editor.commands.insertContentAt(1, 'Late ')
+  end()
+  await vi.waitFor(() => expect(location.hash).toContain('fresh.md'))
+  await settled()
+  expect(await editorOf()).toBe(editor)
+  expect(state()).toBe('Unsaved changes')
+  const [path] = Object.keys(github.files()).filter((each) => each.includes('fresh'))
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(github.files()[path!]).toContain('Late'))
+
+  go(LIST)
+  await find('[data-content-list]')
+  go(at(''))
+  await vi.waitFor(async () => expect((await input('title')).value).toBe(''))
+  type(await input('title'), 'Second')
+  const later = await saveSlowly()
+  go(at(ONE))
+  await vi.waitFor(async () => expect((await input('title')).value).toBe('One'))
+  later()
+  await vi.waitFor(() => expect(Object.keys(github.files()).join()).toContain('second'))
+  await settled()
+  expect(location.hash).toBe(at(ONE))
+  expect(await drafts()).toEqual([])
+})
+
+it('a text the visual editor cannot write is not saved, and Markdown is offered', async () => {
+  const { github } = await open(ONE)
+  const editor = await editorOf()
+  const { getJSON } = editor
+  const inside = { type: 'markdownSource', attrs: { text: '<b>x</b>' } }
+  const quote = { type: 'blockquote', content: [inside] }
+  editor.getJSON = () => ({ type: 'doc', attrs: {}, content: [quote] }) as never
+  editor.commands.insertContentAt(1, 'Late ')
+  await vi.waitFor(() => expect(state()).toBe('Unsaved changes'))
+  const commits = github.commits.size
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(notices).toHaveLength(1))
+  expect(github.commits.size).toBe(commits)
+  // what can be written again is saved
+  editor.getJSON = getJSON
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(github.files()[ONE]).toContain('Late First **text**.'))
+  expect(state()).toBe('Saved')
+})
+
+it('a block kept as source is not wrapped into a quote or a list', async () => {
+  const text = '---\ntitle: A\n---\nOne.\n\n<aside>Mine</aside>\n\nLast.\n'
+  const { github } = await open(ONE, undefined, { ...POSTS, [ONE]: text })
+  const editor = await editorOf()
+  for (const wrap of ['toggleBlockquote', 'toggleBulletList'] as const)
+    editor.chain().selectAll()[wrap]().run()
+  editor.commands.insertContentAt(1, 'Late ')
+  await vi.waitFor(() => expect(state()).toBe('Unsaved changes'))
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(github.files()[ONE]).toBe(text.replace('One.', 'Late One.')))
+})
+
+it('text typed right before a language is chosen stays in its own', async () => {
+  const languages = `i18n: { locales: [{ code: en, label: English }, { code: fr, label: French }], default: en }
+content:
+  - { name: posts, type: collection, path: posts, i18n: { scheme: fields }, fields: [{ name: title, type: string }, { name: text, type: rich-text, localized: true }] }
+`
+  const text =
+    '---\ntitle: Bread\ntext:\n  en: |\n    English text.\n  fr: |\n    Texte français.\n---\n'
+  const { github } = await open('posts/a.md', undefined, {
+    '.pages.yml': languages,
+    'posts/a.md': text,
+  })
+  const editor = await editorOf('text')
+  editor.commands.insertContentAt(1, 'Late ')
+  const [, french] = document.querySelectorAll<HTMLButtonElement>('nav[aria-label] button')
+  french!.click()
+  await vi.waitFor(() =>
+    expect(document.querySelector('.ProseMirror')?.textContent).toBe('Texte français.'),
+  )
+  await press('[data-content-save]')
+  await vi.waitFor(() =>
+    expect(github.files()['posts/a.md']).toBe(text.replace('English', 'Late English')),
+  )
+})
+
+it('a draft goes along when its entry is renamed', async () => {
+  const { go, github } = await open(ONE)
+  type(await input('title'), 'Typed')
+  go(LIST)
+  await vi.waitFor(() => expect(document.body.textContent).toContain('Draft on this device'))
+  await vi.waitFor(() => expect(document.querySelector('tbody')!.textContent).toContain('Two'))
+  ;[...document.querySelectorAll('tbody tr')]
+    .find((row) => row.textContent!.includes('Draft on this device'))!
+    .querySelector<HTMLButtonElement>('[aria-haspopup]')!
+    .click()
+  await find('[role="menu"]')
+  ;[...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+    .find((each) => each.textContent === 'Rename…')!
+    .click()
+  await vi.waitFor(() => expect(dialogs.confirm?.field).toBeTruthy())
+  dialogs.confirm!.field!.value = 'uno'
+  dialogs.confirm!.answer(true)
+  await vi.waitFor(() => expect(github.files()).toHaveProperty(['posts/uno.md']))
+  await vi.waitFor(async () => expect(await drafts()).toEqual(['posts/uno.md']))
+  go(at('posts/uno.md'))
+  await find('[data-content-draft]')
+  expect((await input('title')).value).toBe('Typed')
+  expect(document.querySelector('[data-content-conflict]')).toBeNull()
+})
+
+it('a duplicate and a new entry have drafts of their own', async () => {
+  const { go } = await open('')
+  type(await input('title'), 'Half written')
+  const copy = `${at('')}&from=${encodeURIComponent(ONE)}`
+  go(LIST)
+  await vi.waitFor(() => expect(document.querySelector('tbody')!.textContent).toContain('Two'))
+  go(copy)
+  await vi.waitFor(async () => expect((await input('title')).value).toBe('One'))
+  type(await input('title'), 'A copy')
+  go(at(''))
+  await vi.waitFor(async () => expect((await input('title')).value).toBe('Half written'))
+  go(copy)
+  await vi.waitFor(async () => expect((await input('title')).value).toBe('A copy'))
+})
+
+it('a new entry takes the next name when another person has its own', async () => {
+  const { github } = await open('')
+  type(await input('title'), 'Fresh')
+  const today = new Date().toLocaleDateString('sv')
+  const path = `posts/${today}-fresh.md`
+  github.push({ [path]: 'Theirs' })
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(location.hash).toContain('fresh-2.md'))
+  expect(github.files()[path]).toBe('Theirs')
+  expect(github.files()[`posts/${today}-fresh-2.md`]).toContain('title: Fresh')
+  expect(document.querySelector('[data-content-conflict]')).toBeNull()
+})
+
+it('a text file keeps its Windows line ends', async () => {
+  const text = 'one\r\ntwo\r\nthree\r\n'
+  const { github } = await open('robots.txt', '&at=robots', {
+    '.pages.yml': 'content: [{ name: robots, type: file, path: robots.txt }]\n',
+    'robots.txt': text,
+  })
+  const area = await find<HTMLTextAreaElement>('[data-content-entry] textarea')
+  type(area, area.value.replace('two', 'TWO'))
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(github.files()['robots.txt']).toBe(text.replace('two', 'TWO')))
+  await vi.waitFor(() => expect(state()).toBe('Saved'))
+})
+
+it('a token that may not write is asked for anew, and what was typed is there again', async () => {
+  const { github } = await open(ONE)
+  type(await input('title'), 'Mine')
+  const { fetch } = globalThis
+  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) =>
+    init?.method && !url.endsWith('/graphql')
+      ? Response.json({ message: 'Resource not accessible' }, { status: 403 })
+      : fetch(url, init),
+  )
+  await press('[data-content-save]')
+  expect((await find('[data-content-failure]')).textContent).toContain('lacks a permission')
+  vi.stubGlobal('fetch', fetch)
+  await signIn()
+  await find('[data-content-draft]')
+  await press('[data-content-save]')
+  await vi.waitFor(() => expect(github.files()[ONE]).toContain('title: Mine'))
 })

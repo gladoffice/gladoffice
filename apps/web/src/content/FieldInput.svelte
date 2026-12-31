@@ -149,7 +149,8 @@
   {#if problem}<p class="failure" id="{uid}-problem">{problem}</p>{/if}
 {/snippet}
 {#snippet name()}
-  {field.label}{#if field.required}<span class="note"> {t('required')}</span>{/if}
+  {field.label}
+  {#if field.required}<span class="note">{t('required')}</span>{/if}
 {/snippet}
 
 {#if field.hidden}
@@ -274,7 +275,7 @@
         {#await site.picture(text, form.files) then address}
           {#if address && field.type === 'image'}<img src={address} alt="" />{/if}
         {/await}
-        <output>{text}</output>
+        <output><bdi>{text}</bdi></output>
       {/if}
       <div class="tools">
         {#if media}
@@ -380,9 +381,6 @@
   }
   legend {
     padding: 0 var(--space-2);
-  }
-  p {
-    margin: 0;
   }
   .item {
     display: flex;

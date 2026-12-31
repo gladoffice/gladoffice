@@ -3,7 +3,7 @@
 import type { PlatformStorage } from '@gladoffice/platform'
 
 export interface Draft {
-  /** the entry's file; of a new one `new:` and its collection's name */
+  /** the entry's file; of a new one `new:`, its collection's name and what it is a copy of */
   entry: string
   /** git's name of the file it began from, and its text; none for a new entry */
   base?: string | undefined

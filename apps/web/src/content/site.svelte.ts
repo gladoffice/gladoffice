@@ -94,6 +94,8 @@ export const asideOf = (entry: string) => `aside\n${entry}\n`
 export class Site {
   /** counts what was read or saved: who shows it reads this */
   private seen = $state(0)
+  /** why GitHub turned the token down: the page asks for another one */
+  refused = $state<string>()
   /** the entries with a draft on this device */
   readonly drafted = new SvelteSet<string>()
   readonly drafts
@@ -101,6 +103,8 @@ export class Site {
   readonly picture
   /** the entry that was open writes its draft; the next one waits for it */
   leaving: Promise<void> = Promise.resolve()
+  /** the last save of each entry: one that opens waits for its own */
+  readonly saves = new Map<string, Promise<unknown>>()
   /** its path, where the list goes back to */
   left: string | undefined
 
@@ -108,6 +112,8 @@ export class Site {
     private readonly store: Awaited<ReturnType<typeof contentOf>>,
     readonly config: SiteConfig,
     readonly token: string | undefined,
+    /** the name it was opened by: GitHub answers a renamed repository's old one too */
+    readonly asked: string,
   ) {
     this.drafts = draftsOf(
       new IndexedDbStorage('gladoffice-content-v1'),
@@ -127,6 +133,22 @@ export class Site {
     return [...this.drafted].filter((each) => each === path || each.startsWith(asideOf(path)))
   }
 
+  forget(draft: string): void {
+    this.drafted.delete(draft)
+    void this.drafts.remove(draft).catch(() => {})
+  }
+  /** the drafts of an entry go along with its new name */
+  async rename(from: string, to: string): Promise<void> {
+    const keys = this.draftsFor(from)
+    for (const key of keys) {
+      const entry = key === from ? to : key.replace(asideOf(from), () => asideOf(to))
+      this.drafts.keep({ ...(await this.drafts.get(key))!, entry }, sayFailure)
+      this.drafted.add(entry)
+    }
+    await this.drafts.flush()
+    for (const key of keys) this.forget(key)
+  }
+
   get place(): Place {
     const { repository, branch } = this.store
     return { repository, branch }
@@ -136,6 +158,11 @@ export class Site {
   get content() {
     void this.seen
     return this.store
+  }
+
+  async refresh(): Promise<void> {
+    await this.store.refresh()
+    this.seen++
   }
 
   load(paths: string[]): Promise<void> {
@@ -192,8 +219,9 @@ let opened: Site | undefined
 /** the site that is open already for a place */
 export function siteAt({ repository, branch }: Place): Site | undefined {
   if (!opened || opened.token !== githubToken()) return undefined
-  const { place } = opened
-  const same = place.repository.toLowerCase() === repository.toLowerCase()
+  const { place, asked } = opened
+  const names = [place.repository, asked].map((name) => name.toLowerCase())
+  const same = names.includes(repository.toLowerCase())
   return same && (!branch || branch === place.branch) ? opened : undefined
 }
 
@@ -229,12 +257,14 @@ export async function openSite(
   }
   const config = await store.config()
   if (!config) return undefined
-  return (opened = new Site(store, config, desktop ? undefined : githubToken()))
+  return (opened = new Site(store, config, desktop ? undefined : githubToken(), repository))
 }
 
 /** says what went wrong with a change; a conflict here is a file that another person changed */
 export function sayFailure(error: unknown): void {
   const text =
     error instanceof ContentConflict ? t('failed', { error: error.message }) : failureText(error)
-  if (text) notify(text, true)
+  const token = error instanceof PublishError && /^(?:token|permission)$/.test(error.reason)
+  if (token && opened) opened.refused = text
+  else if (text) notify(text, true)
 }

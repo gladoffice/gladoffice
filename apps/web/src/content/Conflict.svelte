@@ -95,7 +95,7 @@
   }
   mark {
     background: var(--search-hit-bg);
-    color: var(--kind-code);
+    color: inherit;
   }
   @media (max-width: 700px) {
     .versions {

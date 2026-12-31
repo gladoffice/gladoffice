@@ -45,7 +45,10 @@ export async function contentOf(store: ContentStore) {
 
     /** the repository as it is now */
     async refresh(): Promise<void> {
-      files = await store.files()
+      const before = files
+      const now = await store.files()
+      // a save that ended meanwhile knows better
+      if (files === before) files = now
     },
 
     /** none when the repository has no `.pages.yml` */

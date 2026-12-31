@@ -46,7 +46,8 @@
   let drawn = $state(200)
   $effect(() => {
     site
-      .load(untrack(() => files))
+      .refresh()
+      .then(() => site.load(files))
       .catch(sayFailure)
       .finally(() => {
         reading = false
@@ -105,8 +106,7 @@
         all(row).map((path) => ({ path, base: site.content.shaOf(path) })),
         `Delete ${row.path}`,
       )
-      for (const draft of all(row).flatMap((path) => site.draftsFor(path)))
-        void site.drafts.remove(draft)
+      for (const draft of all(row).flatMap((path) => site.draftsFor(path))) site.forget(draft)
       notify(() => t('removed', { title: row.title }), false)
     } catch (error) {
       sayFailure(error)
@@ -134,7 +134,8 @@
         path,
         pathInLocale(to, code, collection),
       ])
-      const changes = (moves.length ? moves : [[row.path, to]]).map(async ([from, into]) => {
+      if (!moves.length) moves.push([row.path, to])
+      const changes = moves.map(async ([from, into]) => {
         const was = (await site.content.read(from!))!
         return [
           { path: from!, base: was.sha },
@@ -142,6 +143,7 @@
         ]
       })
       await site.save((await Promise.all(changes)).flat(), `Rename ${row.path} to ${to}`)
+      for (const [from, into] of moves) await site.rename(from!, into!)
     } catch (error) {
       sayFailure(error)
     }
@@ -273,6 +275,9 @@
   }
   .actions {
     width: 1px;
+  }
+  [data-date] {
+    white-space: nowrap;
   }
   @media (max-width: 700px) {
     input {

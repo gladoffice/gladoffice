@@ -73,6 +73,41 @@ it('a wrong token and a repository without .pages.yml are said', async () => {
   )
 })
 
+it('a repository that was renamed on GitHub opens once', async () => {
+  site = harness()
+  site.github.state.full_name = 'ada/bread'
+  site.go('#/content?repository=ada/bakery')
+  await signIn()
+  await vi.waitFor(() => expect(titles()).toEqual(['Two', 'One']))
+  const asked = site.github.log.length
+  await new Promise((resolve) => setTimeout(resolve, 200))
+  expect(site.github.log.length).toBe(asked)
+  expect(document.querySelector('nav .place')!.textContent).toBe('ada/bread')
+})
+
+it('a list is read again when it opens', async () => {
+  site = harness()
+  site.go('#/content?repository=ada/bakery&at=posts')
+  await signIn()
+  await vi.waitFor(() => expect(titles()).toEqual(['Two', 'One']))
+  site.github.push({ 'posts/2026-03-03-three.md': '---\ntitle: Three\ndate: 2026-03-03\n---\n' })
+  site.go('#/content?repository=ada/bakery&at=media:0')
+  await find('[data-content-media]')
+  site.go('#/content?repository=ada/bakery&at=posts')
+  await vi.waitFor(() => expect(titles()).toEqual(['Three', 'Two', 'One']))
+})
+
+it('a website whose first content is a single file shows it', async () => {
+  site = harness({
+    '.pages.yml':
+      'content: [{ name: about, type: file, path: about.json, fields: [{ name: motto, type: text }] }]\n',
+    'about.json': '{ "motto": "Fresh" }',
+  })
+  site.go('#/content?repository=ada/bakery')
+  await signIn()
+  expect((await find<HTMLTextAreaElement>('[data-at="motto"] textarea')).value).toBe('Fresh')
+})
+
 it('an entry is deleted after a question, and renamed with its text', async () => {
   site = harness()
   site.go('#/content?repository=ada/bakery')

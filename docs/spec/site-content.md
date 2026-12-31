@@ -95,6 +95,20 @@ address", "Open on GitHub", "Delete…" ("{count} entries use this file." when t
   that "Undo" brings back. Deleted there: "“{title}” was deleted on GitHub." · "Save it again" ·
   "Discard yours".
 
+**During a save** everything can be used. A save takes the form as it is when Save is pressed; when it ends, only
+what the form is compared with moves on (the file's text and git's name of it), never the form. What was
+typed or added meanwhile is "Unsaved changes" and goes with the next save. This is the same when the entry
+was left: its draft goes, or stays with what is newer, and only an entry that is still open changes the
+address. A new entry keeps its form and the focus after its first save. An entry that is opened again while
+its save runs waits for it. A new entry whose name another person took meanwhile gets the next free one.
+
+A text the visual editor cannot write as Markdown is never saved as an empty or an older one: the save is refused
+with "This text cannot be written as Markdown. Undo the last step, or switch to Markdown, which has the text from
+before it."
+
+A token GitHub turns down, or one without the permission to write, brings the token field of A with the reason;
+the same entry opens with its draft once another token is given.
+
 **After a save**: "Saved. The website shows it after its next build." with the link "See the commit".
 
 **Failures** use Publish's reasons and texts, and add:
@@ -184,6 +198,10 @@ does not have becomes a source block with its own text: HTML, footnotes, templat
 without a blank line beside such a one are in the same source block. If the parser does not give back the text exactly, the
 whole body is one source block.
 
+The article alone holds source blocks: a quote or a list does not take one in, since the writer has no form for it.
+A picture alone in its paragraph comes from the parser without the paragraph and gets one for the editor.
+`writeRichText` refuses a source inside of another block; it never answers an empty text for one.
+
 ## 5. Files
 
 `files.ts`. A collection's entries are the files below its path with the extension of its `filename`,
@@ -218,7 +236,8 @@ and needs the token always. A folder of 500 posts costs:
 | each new picture of a save               | 1        |
 
 GitHub allows 5,000 REST requests an hour, and 5,000 points of GraphQL counted apart. Texts are kept by
-git's name of their content, so a second look asks only for what changed. The list shows itself at once
+git's name of their content. A list reads the files' names again each time it opens (3 requests more, the first time too), and asks only
+for the texts that changed. The list shows itself at once
 with file names, and the titles come in parts of a hundred.
 
 - GitHub cuts long texts in GraphQL and mends broken ones. A text counts only when git's hash of it is the
@@ -263,9 +282,9 @@ pause.
 ## 9. Drafts
 
 `draftsOf` (`drafts.ts`). What is typed is kept in the browser (IndexedDB `gladoffice-content-v1`) by
-repository, branch and file, or by the collection for a new entry, once nothing was typed for a second and
+repository, branch and file, or by the collection (and the entry it is a copy of) for a new entry, once nothing was typed for a second and
 when the page is hidden. It holds the text it began from, git's name of it and the pictures that were added,
-and a save removes it. Export settings leaves drafts out. A draft opens again with "You have a draft from
+and a save removes it. A rename takes the entry's drafts along. Export settings leaves drafts out. A draft opens again with "You have a draft from
 {time}." · "Discard". One whose file changed since opens as a conflict.
 A version left for the one on GitHub is a draft of its own, which no typing, save or later conflict writes
 over: the notice "The version on GitHub is here now." has "Undo", and above the form it stays as "You have a
@@ -325,6 +344,7 @@ It has no deletion, rename or upload yet. No MCP tool: that list is at its cap.
 - `what the editor cannot show is a block of its source`
 - `a changed paragraph changes its own lines alone`
 - `a source block is edited, moved, added and deleted like any other`
+- `a source inside of another block is refused, never written as an empty text`
 - `an empty text gets its first paragraph`
 - `a source without a blank line beside it takes its neighbours alone`
 
@@ -361,6 +381,7 @@ It has no deletion, rename or upload yet. No MCP tool: that list is at its cap.
 - `another person’s change of another entry stays, and of the same one stops the save`
 - `an entry deleted meanwhile, and a new one whose name was taken, are conflicts too`
 - `a slow look at the repository during a save hides no change of another person`
+- `a list that is read again during a save does not forget what was saved`
 - `a file that is no text is not taken for a missing one`
 - `GitHub’s limit in an answer without texts is said`
 
@@ -409,6 +430,26 @@ served`.
 - `a draft opens again, and Discard brings the file back`
 - `a single file opens at once, and one with a mistake is mended as text`
 - `each language has its tab, and a new version starts from the default one`
+- `“Create it” says that GitHub could not be reached`
+- `what is typed or added while a save runs stays, and is what the next one saves`
+- `a save ends the same when the entry was left, or opened again, meanwhile`
+- `a new entry stays open after its first save, and one that was left does not come back`
+- `a text the visual editor cannot write is not saved, and Markdown is offered`
+- `a block kept as source is not wrapped into a quote or a list`
+- `text typed right before a language is chosen stays in its own`
+- `a draft goes along when its entry is renamed`
+- `a duplicate and a new entry have drafts of their own`
+- `a new entry takes the next name when another person has its own`
+- `a text file keeps its Windows line ends`
+- `a token that may not write is asked for anew, and what was typed is there again`
+- `a repository that was renamed on GitHub opens once`
+- `a list is read again when it opens`
+- `a website whose first content is a single file shows it`
+
+`apps/web/tests/components/content-visual.test.ts`, on articles with every kind of block:
+
+- `an edit of the first paragraph leaves every other block as the file has it`
+- `a command over any blocks gives a document that can be written, with its sources`
 
 `packages/artboard/src/publish/github.test.ts`, `a failure opens the option it asks for`: the link
 "Edit articles…" has the repository and the branch.

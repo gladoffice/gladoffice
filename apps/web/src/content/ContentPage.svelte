@@ -3,7 +3,7 @@
   import '@gladoffice/ui/form-controls.css'
   import { DataError } from '@gladoffice/site-content/entry'
   import type { Item } from '@gladoffice/site-content/config'
-  import { tick } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import '../i18n/en-late'
   import { t as shellText } from '../i18n/runtime.svelte'
   import Entry from './Entry.svelte'
@@ -33,9 +33,10 @@
 
   async function open(token?: string, remember?: boolean) {
     const { repository, branch } = view
-    failure = undefined
-    site = siteAt(view)
-    asks = !site && (!repository || (!token && !(await hasToken().catch(() => false))))
+    const known = token ? undefined : siteAt(view)
+    failure = known?.refused
+    site = failure ? undefined : known
+    asks = !site && (!repository || !!failure || (!token && !(await hasToken().catch(() => false))))
     if (site || asks) return
     try {
       const found = await openSite({ repository, branch }, token, remember)
@@ -49,8 +50,8 @@
     }
   }
   $effect(() => {
-    void [view.repository, view.branch]
-    void open()
+    void [view.repository, view.branch, site?.refused]
+    untrack(() => void open())
   })
 
   const shown = $derived(
@@ -129,11 +130,11 @@
       {/if}
       {#if library}
         {#key library}<Library {site} media={library} />{/key}
-      {:else if shown && view.entry !== undefined}
+      {:else if shown && (view.entry !== undefined || shown.type === 'file')}
         {#key `${shown.name}\n${view.entry}\n${view.from}`}
-          <Entry {site} content={shown} path={view.entry} from={view.from} />
+          <Entry {site} content={shown} path={view.entry ?? shown.path} from={view.from} />
         {/key}
-      {:else if shown?.type === 'collection'}
+      {:else if shown}
         {#key shown}<EntryList {site} collection={shown} />{/key}
       {/if}
     </div>
@@ -221,7 +222,7 @@
     :is(h1, h2):focus {
       outline: none;
     }
-    header {
+    :is(header, .tabs, .draft) {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -266,6 +267,9 @@
     .button:hover:not(:disabled) {
       background: var(--hover);
     }
+    .button:is([aria-pressed='true'], [aria-current]) {
+      background: var(--bg-selected);
+    }
     .button.primary {
       border-color: var(--accent);
       background: var(--accent);
@@ -274,11 +278,17 @@
     .button.primary:hover:not(:disabled) {
       background: var(--accent-dark);
     }
+    /* a text of the website has a direction of its own */
+    :is(pre, input, textarea, .ProseMirror :is(p, h1, h2, h3, h4)) {
+      unicode-bidi: plaintext;
+    }
     .failure {
+      margin: 0;
       color: var(--danger);
       overflow-wrap: anywhere;
     }
     .note {
+      margin: 0;
       color: var(--text-secondary);
       font-size: var(--text-sm);
     }

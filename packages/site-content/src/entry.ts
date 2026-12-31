@@ -37,7 +37,7 @@ export function readEntry(text: string, { format }: Shape): unknown {
 const lines = (text: string) => text.replace(/\r\n?/g, '\n')
 
 /** `now` with the line ends of `was`: in what did not change each line has its own */
-function withLineEnds(now: string, was: string): string {
+export function withLineEnds(now: string, was: string): string {
   if (!was.includes('\r')) return now
   const [old, made] = [was.split('\n'), lines(now).split('\n')]
   const bare = old.map((line) => line.replace(/\r$/, ''))
