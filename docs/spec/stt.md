@@ -6,9 +6,8 @@ Speech turned into timed text on the user's device, with no request to anyone el
 batch 1 (owner decisions, 2026-12-10, "all as recommended" on
 `docs/research/beta-plans/speech-to-text.md`): the core package, the Video editor's
 **Transcribe speech…**, the agent op `transcribeCaptions`, and the CLI and MCP `transcribe`.
-The desktop app's native runtime (6) is written and turned off. Dictate in Docs (9) and the
-transcript in Audio (10) came on 2026-12-31. Later: the subtitle editor's Transcribe and the turbo
-model. Notebook dictation waits for a notebook editor: notebooks open in a viewer, which has no
+The desktop app offers a larger model, Whisper large-v3-turbo, in its native runtime (6, 11). Dictate in Docs (9) and the
+transcript in Audio (10) came on 2026-12-31. Later: the subtitle editor's Transcribe. Notebook dictation waits for a notebook editor: notebooks open in a viewer, which has no
 cell to write in.
 
 ## 1. Decisions (owner, 2026-12-10)
@@ -112,7 +111,8 @@ open too), only chooses:
 - **Language:** Detect automatically, then Whisper's languages, the UI language's first.
   Chinese is there twice, in simplified and in traditional characters (`zh-Hans`,
   `zh-Hant`); detected Chinese follows the UI language (1).
-- **Model:** Standard (base) or Better (small), each with its download size. When the list of
+- **Model:** Standard (base) or Better (small), each with its download size; in the desktop app
+  Best (11), once it is downloaded. When the list of
   models cannot be fetched, the button is Retry.
 
 **Transcribe** closes the dialog. When there are captions to replace, a confirmation comes
@@ -151,20 +151,11 @@ captions stay. The in-app agent never starts the download.
 
 ## 6. Desktop: the native runtime
 
-**Written, and turned off: the desktop app transcribes in WebAssembly, as the web does.** The
-code was neither compiled nor run when it was written (2026-12-24). It is turned on when all of
-these hold:
-
-1. `onnx_tests.rs` and `native.test.ts` with the built addon pass on GitHub;
-2. its speed is measured against WebAssembly's on a cool machine and is better
-   (native-compute.md, Measurement rule); the numbers go into section 8.
-
-Turning it on is two lines: `serveNativeOnnx(worker, { cpu: true })` after the worker is made in
-`src/client.ts`, and `true` as `sttHandler`'s last argument in `src/worker.ts`.
-
-Turned on, Whisper's two graphs run in the app's ONNX Runtime
-([native-compute.md](native-compute.md), ONNX Runtime), on the CPU too; Silero VAD, a small
-model run thousands of times on 32 ms, stays in WebAssembly, where a call costs no crossing.
+The desktop app's larger model (11) runs in the app's ONNX Runtime
+([native-compute.md](native-compute.md), ONNX Runtime), on the processor. Base and small run in
+WebAssembly there, as on the web: moving them needs its own measurement (native-compute.md,
+Measurement rule). Silero VAD, a small model run thousands of times on 32 ms, always stays in
+WebAssembly, where a call costs no crossing.
 
 - **The caches stay in the app.** A token's caches are megabytes: sent to the page and back
   for every token they would cost more than the run. Each run keeps them in its session under
@@ -174,9 +165,6 @@ model run thousands of times on 32 ms, stays in WebAssembly, where a call costs 
 - **Processor only.** It asks for the `cpu` provider alone. The int8 graphs have not run on
   CUDA, DirectML or Core ML; none is asked for before its text and its speed are measured
   there (`PROVIDERS`, `src/worker.ts`). **Not run: CUDA, DirectML, Core ML.**
-- **Fallback.** A native runtime that is missing, or fails to open, leaves the WebAssembly one.
-  One that fails during a recording: the recording is transcribed again in WebAssembly, and
-  later ones start there. Cancel is not a failure. The console says which runtime runs.
 
 ## 7. Acceptance
 
@@ -199,8 +187,8 @@ failed is replaced for the next request`, `a worker whose runtime failed is repl
 ends its last request`.
 - `protocol.test.ts`: `a cancelled first download answers AbortError and the next request opens
 again`, `a model that failed to open is opened again for the next request`, `a runtime that
-failed is opened again for the next request, not after a Cancel`, `the desktop app’s runtime is
-not tried unless it is turned on`.
+failed is opened again for the next request, not after a Cancel`, `a larger model that fails gives
+the recording to a smaller one, which the transcript names`, `a small model that fails is an error`.
 - `native.test.ts`: with a stand-in session, the caches stay in the app and each step reads the
   right ones; with the built addon and a recording (`GLADOFFICE_ADDON`,
   `GLADOFFICE_NATIVE_RESOURCES`, `GLADOFFICE_STT_SPEECH`), the native runtime gives the text and
@@ -283,3 +271,36 @@ Acceptance: `apps/audio/tests/transcribe.test.ts` `Transcribe speech puts the wo
 in as labels, one undo step`, `Transcribe speech that hears no speech says so and changes nothing`,
 `Transcribe speech shows its download and stops on Cancel`; browser (`e2e/web/dictation.spec.ts`)
 `Transcribe speech in Audio puts the words in as labels`.
+
+## 11. Desktop: the larger model
+
+The desktop app offers Whisper **large-v3-turbo** (int8, all of Whisper's languages) for Transcribe
+speech and Dictate (decision 2026-12-31). Size budget: 200 source lines beside the shared part
+([desktop.md](desktop.md), Larger AI models), which downloads, keeps and removes it.
+
+- **Choice.** Under Model the dialog of 4 shows the shared offer, with the size, Download and Not
+  now. Once it is downloaded, the list of models gets **Best** and it is chosen. Settings › Offline
+  use removes it.
+- **Files.** `packages/cutout/larger/turbo/` (pack `larger`), listed as `larger/turbo/<name>.gzip`:
+  the two graphs, `config.json` and its own copies of the vocabulary and the VAD model (3 MB), so
+  that removing it leaves base and small whole. Each is gzipped; the name does not end in `.gz`,
+  which a host may announce as an encoding. No file is over 1 GB.
+- **Run.** The same pipeline (2), in the app's runtime (6). The graphs are read and opened one after
+  the other, and no copy of them stays beside the sessions: they are over a gigabyte. A recording
+  of any length keeps one window's sound and three caches in the app. Two and a half minutes
+  after the last work the model leaves memory (a dictation waits two for a voice).
+- **Cancel** answers at once. A window that is being encoded still finishes in the app, unseen.
+- **When it cannot run.** Too little free memory now, a runtime that fails or a file that is gone: small
+  does the work when this device holds it, else base, on the whole recording. The transcript names
+  it (`instead`), and Video, Audio and Dictate say so with their result. A model that failed is not
+  offered or tried again in that visit.
+- **The desktop app alone.** The in-app agent's `transcribeCaptions`, the CLI and MCP keep base and small:
+  the CLI runs in WebAssembly, where this model is too slow, and downloads nothing.
+
+Acceptance: `client.test.ts` `the larger model can be chosen once it is downloaded`, `the larger model
+gets the app’s runtime, and leaves memory when nothing is transcribed for a while`;
+`protocol.test.ts` (7); `packages/heavy-files/tests/native-onnx.test.ts` `reads a model given as a reader
+when a session opens, and gives its bytes away`; `packages/cutout/tests/larger.test.ts` `a model for the
+app’s own runtime needs that runtime, not a GPU`; `dictation.test.ts` `a dictation whose larger model fails
+goes on with the smaller one, and says so`; Audio and Video `Transcribe speech says when a smaller model did
+the work of the larger one`.

@@ -37,6 +37,8 @@ export default {
   detectLanguage: 'अपने-आप पहचानें',
   standardModel: 'मानक ({size})',
   betterModel: 'बेहतर, धीमा ({size})',
+  bestModel: 'Best ({size})',
+  smallerModel: 'The larger model could not run here, so a smaller one did the work.',
   sttMissing: 'इस बिल्ड में स्पीच-टू-टेक्स्ट उपलब्ध नहीं है।',
   staysHere: 'बोली इसी डिवाइस पर रहती है।',
   sttFailed: 'बोली को ट्रांसक्राइब नहीं किया जा सका।',

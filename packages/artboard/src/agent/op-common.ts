@@ -264,6 +264,8 @@ export interface ResolvedTranscript {
   cues: CueInput[]
   /** the captions it replaces: those that show between these times (one clip); absent: all */
   within?: { start: number; end: number }
+  /** a smaller model did the work of the larger one asked for (docs/spec/stt.md, 11) */
+  smaller?: true
 }
 
 /** what a host gives a batch beyond the document: audio it read, by `piece:<id>` or `file:<path>` */

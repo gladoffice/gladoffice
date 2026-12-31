@@ -3,7 +3,12 @@
 import { createHash } from 'node:crypto'
 import { beforeEach, expect, it, vi } from 'vitest'
 
-const machine = vi.hoisted(() => ({ app: 'desktop' as string | undefined, gb: 16, gpu: true }))
+const machine = vi.hoisted(() => ({
+  app: 'desktop' as string | undefined,
+  gb: 16,
+  gpu: true,
+  keeps: true,
+}))
 vi.mock('@gladoffice/platform', () => ({
   platform: {
     get app() {
@@ -12,7 +17,10 @@ vi.mock('@gladoffice/platform', () => ({
   },
 }))
 vi.mock('@gladoffice/platform/native-compute', () => ({ freeMemoryGb: async () => machine.gb }))
-vi.mock('@gladoffice/heavy-files/native-page', () => ({ nativeGpu: async () => machine.gpu }))
+vi.mock('@gladoffice/heavy-files/native-page', () => ({
+  nativeGpu: async () => machine.gpu,
+  nativeKeeps: async () => machine.keeps,
+}))
 vi.mock('@gladoffice/heavy-files/ort', () => ({ hasGpu: async () => false }))
 vi.mock('../src/folder', () => ({
   modelFolder: () => 'app://gladoffice/cutout/1/',
@@ -34,7 +42,7 @@ let full: boolean
 let asked: string[]
 beforeEach(() => {
   vi.resetModules()
-  Object.assign(machine, { app: 'desktop', gb: 16, gpu: true })
+  Object.assign(machine, { app: 'desktop', gb: 16, gpu: true, keeps: true })
   stored = new Map()
   served = new Map(parts.map((bytes, i) => [at(i), bytes]))
   full = false
@@ -71,6 +79,16 @@ it('a larger model is offered in the desktop app only, with a GPU and enough fre
   Object.assign(machine, { gpu: true, app: undefined })
   expect((await largerState('upscale')).state).toBe('none')
   expect(asked).toEqual([])
+})
+
+it('a model for the app’s own runtime needs that runtime, not a GPU', async () => {
+  const { LARGER_MODELS, largerState } = await load()
+  const list = Object.fromEntries(LARGER_MODELS.speech.files.map((file) => [file, pieces]))
+  vi.stubGlobal('fetch', async () => Response.json(list))
+  machine.gpu = false
+  expect((await largerState('speech')).state).toBe('offer')
+  machine.keeps = false
+  expect((await largerState('speech')).state).toBe('none')
 })
 
 it('a download checks and keeps each piece, goes on where it stopped and drops an earlier version', async () => {

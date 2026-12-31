@@ -682,7 +682,7 @@ export function generateWebNotices({
   const sttFiles = join(root, 'packages/stt/files')
   if (speech && existsSync(join(sttFiles, 'vad.onnx.gz'))) {
     add(
-      'Model: Whisper base and small, Silero VAD v6, OpenCC character tables (speech to text)',
+      'Model: Whisper base, small and large-v3-turbo (desktop app), Silero VAD v6, OpenCC character tables (speech to text)',
       'MIT (Whisper and Silero VAD, code and weights); Apache-2.0 (OpenCC data)',
       'https://github.com/openai/whisper',
       textsAt(sttFiles),

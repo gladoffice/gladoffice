@@ -3,7 +3,9 @@
 
 /** the models a build may carry, smallest first (docs/spec/stt.md, 1) */
 export const STT_MODELS = ['base', 'small'] as const
-export type SttModel = (typeof STT_MODELS)[number]
+/** the desktop app's larger model, Whisper large-v3-turbo; `missing` elsewhere (docs/spec/stt.md, 11) */
+export const LARGE_MODEL = 'turbo'
+export type SttModel = (typeof STT_MODELS)[number] | typeof LARGE_MODEL
 
 /** a recognised word; `p` is the model's mean token probability, 0 to 1 */
 export interface SttWord {
@@ -26,6 +28,8 @@ export interface Transcript {
   /** the audio's length */
   duration: number
   segments: SttSegment[]
+  /** the smaller model that did the work, when the larger one asked for could not */
+  instead?: SttModel
 }
 
 /** the longest sound a host decodes for one transcript, ms (docs/spec/stt.md, 4) */

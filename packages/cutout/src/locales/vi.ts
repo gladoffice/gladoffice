@@ -56,6 +56,7 @@ export default {
   colorizeHelp:
     'Tô màu cho ảnh đen trắng. Màu sắc do hệ thống phỏng đoán; giảm cường độ để màu dịu hơn.',
   colorizeFailed: 'Tính năng Tô màu không hoạt động trên thiết bị này.',
+  speechToText: 'Speech to text',
   largerName: 'Larger AI model for {tool} ({size})',
   largerOffer: 'A larger model gives better results. It downloads {size} once.',
   largerDownload: 'Download',

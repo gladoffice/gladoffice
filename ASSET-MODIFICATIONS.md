@@ -910,6 +910,11 @@ keep_io_types=True)`, so inputs and outputs stay float32 (2026-11-02). Compared 
   MatMul, Gather and Conv weights (`tools/stt/model/export.py`, `quantize.py`; 2026-12-10).
   Training data, disclosed by the decision of 2026-12-10: OpenAI trained Whisper on
   680,000 hours of audio and transcripts collected from the internet, not published.
+- The desktop app's `packages/cutout/larger/turbo/` (the `larger` pack): Whisper large-v3-turbo by OpenAI
+  (MIT, the same licence file), from OpenAI's own URL and checked in the same way, exported and
+  quantised by the same scripts; copies of the vocabulary and the VAD model below. Training data: about
+  5 million hours of audio collected from the internet, partly with transcripts made by an earlier
+  Whisper, not published. Each file gzipped (`<name>.gzip`).
 - `vocab.tiktoken`: Whisper's `multilingual.tiktoken` from the same commit, unmodified.
 - `vad.onnx`: Silero VAD v6 `silero_vad.onnx` (snakers4/silero-vad at
   `446da2ad95fc90d67a3b12e12ea3f5410b9b3ec4`, MIT), unmodified; `LICENSE-silero-vad.txt` unmodified.

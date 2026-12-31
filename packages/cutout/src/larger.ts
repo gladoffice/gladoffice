@@ -12,7 +12,7 @@ import {
   readDownloads,
   type Piece,
 } from '@gladoffice/heavy-files'
-import { nativeGpu } from '@gladoffice/heavy-files/native-page'
+import { nativeGpu, nativeKeeps } from '@gladoffice/heavy-files/native-page'
 import { hasGpu } from '@gladoffice/heavy-files/ort'
 import { platform } from '@gladoffice/platform'
 import { freeMemoryGb } from '@gladoffice/platform/native-compute'
@@ -26,6 +26,8 @@ interface LargerModel {
   name: Key
   /** runs on a GPU only, the app's own runtime's or WebGPU's */
   gpu: boolean
+  /** runs in the app's own runtime only, on the processor, and keeps values there between runs */
+  native?: true
   /** the free memory (GB) below which it is neither offered nor run */
   memoryGb: number
 }
@@ -36,6 +38,16 @@ export const LARGER_MODELS = {
     name: 'upscaleTitle',
     gpu: true,
     memoryGb: 3,
+  },
+  // speech to text's Whisper large-v3-turbo (docs/spec/stt.md, 11), each file gzipped
+  speech: {
+    files: ['encoder.onnx', 'decoder.onnx', 'config.json', 'vocab.tiktoken', 'vad.onnx'].map(
+      (name) => `larger/turbo/${name}.gzip`,
+    ),
+    name: 'speechToText',
+    gpu: false,
+    native: true,
+    memoryGb: 4,
   },
 } as const satisfies Record<string, LargerModel>
 
@@ -60,8 +72,9 @@ async function piecesOf(id: LargerId): Promise<Piece[]> {
   return files.every(Boolean) ? files.flatMap((pieces) => pieces!) : []
 }
 
-async function fits({ gpu, memoryGb }: LargerModel): Promise<boolean> {
+async function fits({ gpu, native, memoryGb }: LargerModel): Promise<boolean> {
   if (((await freeMemoryGb()) ?? 0) < memoryGb) return false
+  if (native && !(await nativeKeeps())) return false
   return !gpu || (await nativeGpu()) || hasGpu()
 }
 

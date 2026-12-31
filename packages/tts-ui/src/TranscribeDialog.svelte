@@ -1,7 +1,14 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { LANGUAGES, STT_MODELS, type SttAvailability, type SttModel } from '@gladoffice/stt'
+  import {
+    LANGUAGES,
+    LARGE_MODEL,
+    STT_MODELS,
+    type SttAvailability,
+    type SttModel,
+  } from '@gladoffice/stt'
   import { transcriber } from '@gladoffice/stt/client'
+  import LargerModel from '@gladoffice/cutout/LargerModel.svelte'
   import { languageRequest } from '@gladoffice/stt/language'
   import { dialogFrameStyles } from '@gladoffice/ui/dialog-frame-styles'
   import { modal, onBackdrop } from '@gladoffice/ui/modal'
@@ -38,6 +45,8 @@
   const t = (key: Key, params?: Record<string, string | number>) => say(strings, code, key, params)
 
   const id = $props.id()
+  const MODELS = [...STT_MODELS, LARGE_MODEL] as const
+  const LABELS = { base: 'standardModel', small: 'betterModel', turbo: 'bestModel' } as const
   /** Chinese in the script the interface uses, unless a script is chosen */
   const traditional = $derived(code === 'zh-TW')
   const uiLanguage = $derived(
@@ -55,8 +64,8 @@
   async function check() {
     failed = false
     try {
-      const [base, small] = await Promise.all(STT_MODELS.map((m) => transcriber.availability(m)))
-      found = { base: base!, small: small! }
+      const all = await Promise.all(MODELS.map((m) => transcriber.availability(m)))
+      found = Object.fromEntries(MODELS.map((m, i) => [m, all[i]!])) as typeof found
     } catch {
       failed = true
     }
@@ -85,9 +94,9 @@
     }).format(Math.max(1, a.bytes / 1_000_000))
   }
   const models = $derived(
-    STT_MODELS.filter((m) => found?.[m].state !== 'missing').map((m) => ({
+    MODELS.filter((m) => found?.[m].state !== 'missing').map((m) => ({
       value: m,
-      label: t(m === 'base' ? 'standardModel' : 'betterModel', { size: size(m) }),
+      label: t(LABELS[m], { size: size(m) }),
     })),
   )
   const usable = $derived(!found || models.length > 0)
@@ -157,6 +166,11 @@
         labelledby="{id}-model"
         data-transcribe-model=""
         options={models}
+      />
+      <LargerModel
+        id="speech"
+        lang={() => lang}
+        onReady={() => void check().then(() => (model = LARGE_MODEL))}
       />
     </div>
     <p class="note">{t('staysHere')}</p>

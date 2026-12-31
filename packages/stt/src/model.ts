@@ -3,6 +3,7 @@
 // encoder and decoder as tools/stt/model/export.py writes them, and Silero VAD. The names
 // are the exports'. Tensors stay the runtime's own between runs, never copied.
 import type * as Ort from 'onnxruntime-web'
+import { LARGE_MODEL, type SttModel } from './api'
 
 /** the model folder's files (gzipped, `<name>.gz`, on disk); `<model>/` holds a Whisper model's graphs */
 export const VOCAB_FILE = 'vocab.tiktoken'
@@ -12,8 +13,12 @@ export const modelFiles = (model: string) =>
 /** every file transcribing with a model reads */
 export const neededFiles = (model: string) => [VOCAB_FILE, VAD_FILE, ...modelFiles(model)]
 
-/** a file's name in the build's list of models downloaded on their own; its content is gzipped */
-export const listedName = (name: string) => `stt/${name}`
+/**
+ * A model's file in the build's list of models downloaded on their own; its content is gzipped. The
+ * larger model brings its own copies of the shared files, so that removing it leaves the others whole.
+ */
+export const listedName = (model: SttModel, name: string) =>
+  model === LARGE_MODEL ? `larger/${model}/${name.split('/').at(-1)}.gzip` : `stt/${name}`
 
 /** `<model>/config.json` */
 export interface WhisperConfig {

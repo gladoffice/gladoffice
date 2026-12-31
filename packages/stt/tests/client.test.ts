@@ -5,19 +5,23 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { listedName, neededFiles } from '../src/model'
 
 const inApp = vi.hoisted(() => ({ value: false }))
+const larger = vi.hoisted(() => ({ state: 'none', bytes: 70 }))
+vi.mock('@gladoffice/cutout/larger', () => ({ largerState: async () => ({ ...larger }) }))
+const serve = vi.hoisted(() => vi.fn())
+vi.mock('@gladoffice/heavy-files/native-page', () => ({ serveNativeOnnx: serve }))
 vi.mock('@gladoffice/heavy-files/in-app', () => ({ filesInApp: () => inApp.value }))
 
 const RUNTIME = 'ort-wasm-simd-threaded.wasm'
 const page = 'https://gladoffice.test/'
 const list = Object.fromEntries(
   neededFiles('base').map((name, i) => [
-    listedName(name),
-    [{ url: `models/${i}/${listedName(name)}`, size: 10, sha256: '' }],
+    listedName('base', name),
+    [{ url: `models/${i}/${listedName('base', name)}`, size: 10, sha256: '' }],
   ]),
 )
 
-async function client(stored: string[], downloads: object = list, app = false) {
-  inApp.value = app
+async function client(stored: string[], downloads: object = list, inside = false) {
+  inApp.value = inside
   vi.resetModules()
   vi.stubGlobal('document', { baseURI: page })
   vi.stubGlobal('caches', {
@@ -42,8 +46,8 @@ it('the first use reports what is still to download until every piece is stored'
 })
 
 it('in the apps the models download from our site and the runtime is there', async () => {
-  const app = await client([], list, true)
-  expect(await app.availability()).toEqual({ state: 'download', bytes: 50 })
+  const inside = await client([], list, true)
+  expect(await inside.availability()).toEqual({ state: 'download', bytes: 50 })
   expect(await (await client(models, list, true)).availability()).toMatchObject({ state: 'ready' })
 })
 
@@ -118,4 +122,93 @@ it('a worker whose runtime failed is replaced for the next request', async () =>
     [true, 1],
     [false, 2],
   ])
+})
+
+it('the larger model can be chosen once it is downloaded', async () => {
+  const transcriber = await client([])
+  const state = async (now: string) => {
+    larger.state = now
+    return transcriber.availability('turbo')
+  }
+  expect(await state('none')).toEqual({ state: 'missing' })
+  expect(await state('offer')).toEqual({ state: 'missing' })
+  expect(await state('ready')).toEqual({ state: 'ready', bytes: 70 })
+  // without the memory now, choosing it says so once and a smaller one does the work
+  expect(await state('unfit')).toEqual({ state: 'ready', bytes: 70 })
+})
+
+it('the larger model gets the app’s runtime, and leaves memory when nothing is transcribed for a while', async () => {
+  vi.useFakeTimers()
+  const workers: { stopped: boolean; onmessage: (event: unknown) => void }[] = []
+  const sent = vi.fn()
+  vi.stubGlobal(
+    'Worker',
+    class {
+      stopped = false
+      onmessage: (event: unknown) => void = () => {}
+      constructor() {
+        workers.push(this)
+      }
+      postMessage(message: unknown) {
+        sent(message)
+      }
+      terminate() {
+        this.stopped = true
+      }
+    },
+  )
+  const transcriber = await client([])
+  const posted = (id: number) => vi.waitFor(() => expect(sent).toHaveBeenCalledTimes(id))
+  const ask = (model: 'base' | 'turbo') =>
+    transcriber.transcribe({ audio: new Float32Array(1), model })
+  const answer = (id: number) =>
+    workers[0]!.onmessage({ data: { type: 'result', id, transcript: {} } })
+  const small = ask('base')
+  answer(1)
+  await small
+  expect(serve).not.toHaveBeenCalled()
+  vi.advanceTimersByTime(1_000_000)
+  expect(workers[0]!.stopped).toBe(false)
+
+  larger.state = 'unfit'
+  const refused = ask('turbo')
+  await posted(2)
+  expect(sent.mock.lastCall![0]).toMatchObject({ unfit: true })
+  answer(2)
+  await refused
+  expect(serve).not.toHaveBeenCalled()
+
+  larger.state = 'ready'
+  const first = ask('turbo')
+  await posted(3)
+  answer(3)
+  await first
+  expect(sent.mock.lastCall![0]).not.toHaveProperty('unfit')
+  expect(serve).toHaveBeenCalledExactlyOnceWith(workers[0], { cpu: true })
+  vi.advanceTimersByTime(100_000)
+  // the running model's own memory is no longer free
+  larger.state = 'unfit'
+  const second = ask('turbo')
+  await posted(4)
+  expect(sent.mock.lastCall![0]).not.toHaveProperty('unfit')
+  vi.advanceTimersByTime(1_000_000)
+  expect(workers[0]!.stopped).toBe(false)
+  answer(4)
+  await second
+  expect(serve).toHaveBeenCalledOnce()
+  vi.advanceTimersByTime(150_000)
+  expect(workers[0]!.stopped).toBe(true)
+
+  // one that failed is not tried again in this visit, nor offered
+  larger.state = 'ready'
+  const third = ask('turbo')
+  await posted(5)
+  const answered = { language: 'en', duration: 0, segments: [], instead: 'base' }
+  workers[1]!.onmessage({ data: { type: 'result', id: 5, transcript: answered } })
+  await third
+  expect(await transcriber.availability('turbo')).toEqual({ state: 'missing' })
+  void ask('turbo')
+  await posted(6)
+  expect(sent.mock.lastCall![0]).toMatchObject({ unfit: true })
+  vi.useRealTimers()
 })

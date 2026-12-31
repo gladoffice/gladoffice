@@ -14,6 +14,9 @@ const GPU_PROVIDERS = new Set(['cuda', 'directml', 'coreml'])
 export const nativeGpu = async (): Promise<boolean> =>
   Boolean((await nativeCaps())?.onnx?.providers.some((provider) => GPU_PROVIDERS.has(provider)))
 
+/** the app's runtime is there and keeps values with its sessions, on the processor too */
+export const nativeKeeps = async (): Promise<boolean> => (await nativeCaps())?.onnx?.keep === true
+
 type Call = { id: number; cmd: string; bytes: Uint8Array; meta: unknown }
 
 const release = (session: number) =>

@@ -313,6 +313,22 @@ it('Transcribe speech replaces the captions, one undo step', async () => {
   view.unmount()
 })
 
+it('Transcribe speech says when a smaller model did the work of the larger one', async () => {
+  const { view, run } = await transcribeDialog([])
+  const toasts: string[] = []
+  setToastEmitter(({ text }) => void toasts.push(text))
+  const result = await stt.transcribeVideo()
+  stt.transcribeVideo.mockResolvedValueOnce({ ...result!, smaller: true })
+  await fireEvent.click(run)
+  await vi.waitFor(() =>
+    expect(toasts).toEqual([
+      'Transcribed 1 caption. The larger model could not run here, so a smaller one did the work.',
+    ]),
+  )
+  setToastEmitter(null)
+  view.unmount()
+})
+
 it('Transcribe speech runs behind the editor, and Cancel stops it', async () => {
   const { view, run } = await transcribeDialog([])
   let heard!: AbortSignal

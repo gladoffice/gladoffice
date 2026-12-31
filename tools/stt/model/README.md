@@ -42,7 +42,7 @@ weights (the shipped web and CPU variant). `fp16` is for the desktop GPU path (b
 
 ```bash
 W=../tmp/stt
-python3 -I tools/stt/model/fetch.py $W/dl base small        # add large-v3-turbo for batch 2
+python3 -I tools/stt/model/fetch.py $W/dl base small
 for m in base small; do
   python3 -I tools/stt/model/export.py $W/dl $W/onnx $m
   python3 -I tools/stt/model/quantize.py $W/onnx/$m $W/q8/$m int8
@@ -55,6 +55,20 @@ gzip -9nc $W/dl/multilingual.tiktoken > packages/stt/files/vocab.tiktoken.gz
 gzip -9nc $W/dl/silero_vad.onnx > packages/stt/files/vad.onnx.gz
 cp $W/dl/LICENSE-whisper.txt $W/dl/LICENSE-silero-vad.txt packages/stt/files/
 python3 -I tools/stt/model/golden.py $W/dl packages/stt/tests/fixtures/mel.json   # test reference
+```
+
+The desktop app's larger model (docs/spec/stt.md, 11) goes to the `larger` pack instead:
+
+```bash
+W=../tmp/stt; OUT=packages/cutout/larger/turbo
+python3 -I tools/stt/model/fetch.py $W/dl large-v3-turbo
+python3 -I tools/stt/model/export.py $W/dl $W/onnx large-v3-turbo
+python3 -I tools/stt/model/quantize.py $W/onnx/large-v3-turbo $W/q8/large-v3-turbo int8
+mkdir -p $OUT
+for f in encoder.onnx decoder.onnx config.json; do gzip -9nc $W/q8/large-v3-turbo/$f > $OUT/$f.gzip; done
+gzip -9nc $W/dl/multilingual.tiktoken > $OUT/vocab.tiktoken.gzip
+gzip -9nc $W/dl/silero_vad.onnx > $OUT/vad.onnx.gzip
+cp $W/dl/LICENSE-whisper.txt $W/dl/LICENSE-silero-vad.txt $OUT/
 ```
 
 The files are gzipped here, once: a third smaller, and the build only cuts them into pieces.

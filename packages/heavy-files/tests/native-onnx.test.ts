@@ -74,6 +74,23 @@ describe('native ONNX session', () => {
     expect(calls[1]!.meta).toEqual({ session: 7 })
   })
 
+  it('reads a model given as a reader when a session opens, and gives its bytes away', async () => {
+    const seen: [number, boolean | undefined][] = []
+    const { invoke } = echoRuntime()
+    const spy: NativeInvoke = (cmd, bytes, meta, own) => {
+      if (cmd === 'native_onnx_load') seen.push([bytes.length, own])
+      return invoke(cmd, bytes, meta)
+    }
+    const read = vi.fn(async () => new Uint8Array(3))
+    await NativeSession.create(spy, read)
+    await NativeSession.create(spy, new Uint8Array(2))
+    expect(read).toHaveBeenCalledOnce()
+    expect(seen).toEqual([
+      [3, true],
+      [2, false],
+    ])
+  })
+
   it('round-trips float32, int64 and uint8 tensors through a frame', async () => {
     const { invoke, calls } = echoRuntime()
     const session = await NativeSession.create(invoke, new Uint8Array(1))

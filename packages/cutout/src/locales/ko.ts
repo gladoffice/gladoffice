@@ -55,6 +55,7 @@ export default {
   colorizeHelp:
     '흑백 사진에 색을 입힙니다. 추정한 색을 사용하며, 색상 강도를 낮추면 더 부드러운 색감이 됩니다.',
   colorizeFailed: '이 기기에서는 색 입히기 기능이 작동하지 않습니다.',
+  speechToText: 'Speech to text',
   largerName: 'Larger AI model for {tool} ({size})',
   largerOffer: 'A larger model gives better results. It downloads {size} once.',
   largerDownload: 'Download',

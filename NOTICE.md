@@ -629,12 +629,12 @@ phrase and character readings (https://github.com/mozillazg/python-pinyin, MIT).
 
 ### Offline speech to text models
 
-Speech to text (`packages/stt`) runs Whisper base and small by OpenAI
-(https://github.com/openai/whisper, MIT, Copyright (c) 2022 OpenAI) in the browser and the
-CLI, exported to ONNX and quantised to 8 bits by GladOffice (`ASSET-MODIFICATIONS.md`), with
+Speech to text (`packages/stt`) runs Whisper base and small, and in the desktop app large-v3-turbo, by OpenAI
+(https://github.com/openai/whisper, MIT, Copyright (c) 2022 OpenAI) on the device, exported to ONNX and quantised to 8 bits by GladOffice (`ASSET-MODIFICATIONS.md`), with
 Silero VAD v6 (https://github.com/snakers4/silero-vad, MIT, Copyright (c) 2020-present Silero
 Team) to find the speech. OpenAI trained Whisper on 680,000 hours of audio and transcripts
-collected from the internet; the data is not published. Chinese results are put into one script
+collected from the internet, and large-v3 and its turbo version on about 5 million hours, partly with
+transcripts made by an earlier Whisper; the data is not published. Chinese results are put into one script
 with character tables from OpenCC (https://github.com/BYVoid/OpenCC, Apache License 2.0). The
 models are downloaded from our own site on first use.
 

@@ -487,7 +487,7 @@ code; only the runtime they open changes. `@gladoffice/heavy-files/ort` has a th
   onnxruntime-web the models use (`packages/heavy-files/src/native-onnx.ts`):
   `InferenceSession.create(model)` (`native_onnx_load` with the model's bytes and
   `{ "providers": ["cuda", "directml", "coreml"] }`, unless the caller names others (speech to
-  text will ask for `cpu`, once it is turned on; [stt.md](stt.md), 6): a GPU or nothing, since native on the
+  text's larger model asks for `cpu`; [stt.md](stt.md), 6): a GPU or nothing, since native on the
   CPU is no faster than WebAssembly and slower than WebGPU; an answer whose `provider` was
   not asked for is released and refused, so the model takes its web path), a session's `inputNames`, `outputNames`,
   `run(feeds)` (`native_onnx_run`, the feeds' bytes one after another, `offset` and `length`
@@ -495,7 +495,8 @@ code; only the runtime they open changes. `@gladoffice/heavy-files/ort` has a th
   sends its uint8 feeds as 8-bit pixels, Commands) and `release()`
   (`native_onnx_release`), and `new Tensor(type, data, dims)` for `float32`, `int64`,
   `int32`, `uint8`, `int8` and `bool`. A tensor of another type (`float16`) is refused before
-  any call, so the model falls back. An output is copied out of the frame, since a typed
+  any call, so the model falls back. A model may also be given as a reader: it is read when its session
+  opens, and moves instead of being copied and kept. An output is copied out of the frame, since a typed
   array needs its element's alignment.
 - **Native first.** `withBackend` (the AI fill and speech) and Remove Background's
   `withFallback` (the cut-out and the upscaler) try `native` first when the page offers it,

@@ -37,6 +37,8 @@ export default {
   detectLanguage: 'Wykryj automatycznie',
   standardModel: 'Standardowy ({size})',
   betterModel: 'Lepszy, wolniejszy ({size})',
+  bestModel: 'Best ({size})',
+  smallerModel: 'The larger model could not run here, so a smaller one did the work.',
   sttMissing: 'Zamiana mowy na tekst nie jest dostępna w tej kompilacji.',
   staysHere: 'Mowa pozostaje na tym urządzeniu.',
   sttFailed: 'Nie udało się wykonać transkrypcji mowy.',

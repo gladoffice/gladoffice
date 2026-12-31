@@ -37,6 +37,8 @@ export default {
   detectLanguage: 'ตรวจหาโดยอัตโนมัติ',
   standardModel: 'มาตรฐาน ({size})',
   betterModel: 'ดีกว่า แต่ช้ากว่า ({size})',
+  bestModel: 'Best ({size})',
+  smallerModel: 'The larger model could not run here, so a smaller one did the work.',
   sttMissing: 'การแปลงเสียงพูดเป็นข้อความไม่พร้อมใช้งานในรุ่นนี้',
   staysHere: 'เสียงพูดจะอยู่ในอุปกรณ์นี้เท่านั้น',
   sttFailed: 'ถอดเสียงพูดไม่สำเร็จ',

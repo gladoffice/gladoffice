@@ -37,6 +37,8 @@ export default {
   detectLanguage: 'Detectar automáticamente',
   standardModel: 'Estándar ({size})',
   betterModel: 'Mejor, más lento ({size})',
+  bestModel: 'Best ({size})',
+  smallerModel: 'The larger model could not run here, so a smaller one did the work.',
   sttMissing: 'La conversión de voz a texto no está disponible en esta versión.',
   staysHere: 'La voz no sale de este dispositivo.',
   sttFailed: 'No se pudo transcribir la voz.',

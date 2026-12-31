@@ -56,6 +56,7 @@ export default {
   colorizeHelp:
     'Colorizza una foto in bianco e nero. I colori sono stimati e risultano più tenui se riduci l’intensità.',
   colorizeFailed: 'La funzione «Colorizza» non funziona su questo dispositivo.',
+  speechToText: 'Speech to text',
   largerName: 'Larger AI model for {tool} ({size})',
   largerOffer: 'A larger model gives better results. It downloads {size} once.',
   largerDownload: 'Download',

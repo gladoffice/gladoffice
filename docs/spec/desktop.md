@@ -258,7 +258,8 @@ without tests and strings; it took about 320, a third of them the line's compone
 - **This computer.** Free memory is asked of the compute process each time (`native_memory`, answered
   in GB without the addon; on macOS half of the installed memory, since its free figure leaves out
   what it can reclaim). No answer counts as none. A GPU is one of the native runtime's GPU
-  providers or a hardware WebGPU adapter; whether the GPU's own memory is enough shows only when
+  providers or a hardware WebGPU adapter; a model marked `native` runs on the processor and needs the
+  app's own runtime, which Intel Macs lack. Whether the GPU's own memory is enough shows only when
   the model runs.
 - **The choice.** `withLarger` runs the larger model when it is here and fits, else the standard one. A
   downloaded model that does not fit now, or that fails, leaves the work to the standard one; the
@@ -266,7 +267,8 @@ without tests and strings; it took about 320, a third of them the line's compone
   no failure.
 
 Acceptance: (`packages/cutout/tests/larger.test.ts`) `a larger model is offered in the desktop app
-only, with a GPU and enough free memory`, `a download checks and keeps each piece, goes on where it
+only, with a GPU and enough free memory`, `a model for the app’s own runtime needs that runtime, not a
+GPU`, `a download checks and keeps each piece, goes on where it
 stopped and drops an earlier version`, `a download the disk has no room for fails`, `a removed model is
 offered again, and other models stay`, `the standard model does the work when the larger one is
 absent, unfit or fails, and says so once`; (`apps/desktop/electron/compute.test.ts`) `says how much
