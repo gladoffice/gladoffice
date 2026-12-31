@@ -795,6 +795,14 @@ it alone`. A picture deleted is struck too. One's own insertion goes outright, a
     obstacle and stay round the joined paragraph: `a deleted mark joins its paragraph with the next past
 the end of a bookmark between them`.
     A section break in the mark stays. Settled marks leave the saved file.
+    - Before a table or block that is itself still to go the same way, a settled mark waits: it is
+      out of the list and joins its paragraph with the next when Accept or Reject takes the table
+      away, so changes settled one by one, in any order, end as all at once (`accept one by one
+joins a paragraph over a table that goes too, as all at once does`). A file saved meanwhile
+      still has the change, as the format cannot say that it waits. The wait ends in the same step
+      as its reason, and the paragraph then stays: a row that stays, a table deleted by hand, a
+      paragraph put between (`accept of a paragraph's mark never comes back or joins later when the
+table is deleted by hand`; `apps/docs/tests/tracked-rest.test.ts`).
   - Text alone never takes its paragraph along: rejecting text typed into an empty paragraph leaves
     the empty paragraph.
   - A move (`w:moveFrom`, `w:moveTo`) is a deletion and an insertion of the moved text and mark; live
